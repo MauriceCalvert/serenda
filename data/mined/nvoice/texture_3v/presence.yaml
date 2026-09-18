@@ -1,0 +1,174 @@
+fig13:
+  middle_tacet_by_metre:
+    12/8:
+      tacet: 6
+      bars: 72
+      share: 0.083
+    2/4:
+      tacet: 25
+      bars: 119
+      share: 0.21
+    3/4:
+      tacet: 0
+      bars: 97
+      share: 0.0
+    4/4:
+      tacet: 0
+      bars: 97
+      share: 0.0
+    6/8:
+      tacet: 0
+      bars: 29
+      share: 0.0
+    9/8:
+      tacet: 0
+      bars: 62
+      share: 0.0
+  middle_tacet_bars_total: 31
+  bars_total: 476
+  middle_rests_at_an_adjacent_lone_owner_change:
+    at_change: 0
+    rests: 30
+  negative_result:
+    negative_claim: a middle rest does not mark a runner-owner change
+    method: share of middle tacet bars from bar 2 on whose PREVIOUS and own bar are both lone-runner bars with different owners;
+      a count with no pre-registered baseline, so the negative is read as holding only at a count of zero -- a non-zero count
+      would need a baseline this measurement does not carry
+    evidence:
+      at_change: 0
+      rests: 30
+      share: 0.0
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2 (Presence)
+fig13_no_0405:
+  middle_tacet_by_metre:
+    12/8:
+      tacet: 6
+      bars: 72
+      share: 0.083
+    2/4:
+      tacet: 25
+      bars: 119
+      share: 0.21
+    3/4:
+      tacet: 0
+      bars: 97
+      share: 0.0
+    4/4:
+      tacet: 0
+      bars: 80
+      share: 0.0
+    6/8:
+      tacet: 0
+      bars: 29
+      share: 0.0
+  middle_tacet_bars_total: 31
+  bars_total: 397
+  middle_rests_at_an_adjacent_lone_owner_change:
+    at_change: 0
+    rests: 30
+  negative_result:
+    negative_claim: a middle rest does not mark a runner-owner change
+    method: share of middle tacet bars from bar 2 on whose PREVIOUS and own bar are both lone-runner bars with different owners;
+      a count with no pre-registered baseline, so the negative is read as holding only at a count of zero -- a non-zero count
+      would need a baseline this measurement does not carry
+    evidence:
+      at_change: 0
+      rests: 30
+      share: 0.0
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2 (Presence)
+fig3:
+  middle_tacet_by_metre:
+    12/8:
+      tacet: 6
+      bars: 72
+      share: 0.083
+    2/4:
+      tacet: 25
+      bars: 119
+      share: 0.21
+    3/4:
+      tacet: 0
+      bars: 97
+      share: 0.0
+    4/4:
+      tacet: 0
+      bars: 132
+      share: 0.0
+    6/8:
+      tacet: 0
+      bars: 29
+      share: 0.0
+    9/8:
+      tacet: 0
+      bars: 62
+      share: 0.0
+  middle_tacet_bars_total: 31
+  bars_total: 511
+  middle_rests_at_an_adjacent_lone_owner_change:
+    at_change: 0
+    rests: 30
+  negative_result:
+    negative_claim: a middle rest does not mark a runner-owner change
+    method: share of middle tacet bars from bar 2 on whose PREVIOUS and own bar are both lone-runner bars with different owners;
+      a count with no pre-registered baseline, so the negative is read as holding only at a count of zero -- a non-zero count
+      would need a baseline this measurement does not carry
+    evidence:
+      at_change: 0
+      rests: 30
+      share: 0.0
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2 (Presence)
+bwv846:
+  middle_tacet_by_metre:
+    4/4:
+      tacet: 0
+      bars: 35
+      share: 0.0
+  middle_tacet_bars_total: 0
+  bars_total: 35
+  middle_rests_at_an_adjacent_lone_owner_change:
+    at_change: 0
+    rests: 0
+  negative_result:
+    negative_claim: a middle rest does not mark a runner-owner change
+    method: share of middle tacet bars from bar 2 on whose PREVIOUS and own bar are both lone-runner bars with different owners;
+      a count with no pre-registered baseline, so the negative is read as holding only at a count of zero -- a non-zero count
+      would need a baseline this measurement does not carry
+    evidence:
+      at_change: 0
+      rests: 0
+      share: null
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2 (Presence)
+m11:
+  middle_tacet_by_metre:
+    12/8:
+      tacet: 2
+      bars: 16
+      share: 0.125
+    4/4:
+      tacet: 0
+      bars: 56
+      share: 0.0
+    6/8:
+      tacet: 0
+      bars: 29
+      share: 0.0
+  middle_tacet_bars_total: 2
+  bars_total: 101
+  middle_rests_at_an_adjacent_lone_owner_change:
+    at_change: 0
+    rests: 2
+  negative_result:
+    negative_claim: a middle rest does not mark a runner-owner change
+    method: share of middle tacet bars from bar 2 on whose PREVIOUS and own bar are both lone-runner bars with different owners;
+      a count with no pre-registered baseline, so the negative is read as holding only at a count of zero -- a non-zero count
+      would need a baseline this measurement does not carry
+    evidence:
+      at_change: 0
+      rests: 2
+      share: 0.0
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2 (Presence)

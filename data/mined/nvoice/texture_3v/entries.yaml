@@ -1,0 +1,415 @@
+fig13:
+  per_rank:
+    top:
+      at_zero: 7
+      inside_bar_1: 6
+      bar_2_or_later: 0
+      whole_notes_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.23
+      bars_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.25
+    mid:
+      at_zero: 7
+      inside_bar_1: 5
+      bar_2_or_later: 1
+      whole_notes_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.85
+      bars_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.83
+    bass:
+      at_zero: 13
+      inside_bar_1: 0
+      bar_2_or_later: 0
+      whole_notes_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.0
+      bars_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.0
+  per_piece:
+  - movement: BWV 821.1
+    metre: 4/4
+    top: 0.25
+    mid: 0.0
+    bass: 0.0
+  - movement: BWV 861.1
+    metre: 4/4
+    top: 0.0
+    mid: 0.0
+    bass: 0.0
+  - movement: BWV 863.1
+    metre: 6/8
+    top: 0.0
+    mid: 0.0
+    bass: 0.0
+  - movement: BWV 864.1
+    metre: 4/4
+    top: 0.0
+    mid: 0.875
+    bass: 0.0
+  - movement: BWV 868.1
+    metre: 4/4
+    top: 0.062
+    mid: 0.0
+    bass: 0.0
+  - movement: BWV 873.1
+    metre: 9/8
+    top: 0.556
+    mid: 0.667
+    bass: 0.0
+  - movement: BWV 874.1
+    metre: 12/8
+    top: 0.083
+    mid: 1.25
+    bass: 0.0
+  - movement: BWV 878.1
+    metre: 3/4
+    top: 0.167
+    mid: 0.5
+    bass: 0.0
+  - movement: BWV 881.1
+    metre: 2/4
+    top: 0.25
+    mid: 0.25
+    bass: 0.0
+  - movement: BWV 883.1
+    metre: 3/4
+    top: 0.0
+    mid: 0.167
+    bass: 0.0
+  - movement: BWV 901.1
+    metre: 12/8
+    top: 0.0
+    mid: 0.0
+    bass: 0.0
+  - movement: BWV 936.1
+    metre: 2/4
+    top: 0.0
+    mid: 0.0
+    bass: 0.0
+  - movement: BWV 966.1
+    metre: 4/4
+    top: 0.0
+    mid: 0.0
+    bass: 0.0
+fig13_no_0405:
+  per_rank:
+    top:
+      at_zero: 6
+      inside_bar_1: 5
+      bar_2_or_later: 0
+      whole_notes_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.12
+      bars_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.25
+    mid:
+      at_zero: 6
+      inside_bar_1: 4
+      bar_2_or_later: 1
+      whole_notes_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.88
+      bars_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.88
+    bass:
+      at_zero: 11
+      inside_bar_1: 0
+      bar_2_or_later: 0
+      whole_notes_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.0
+      bars_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.0
+  per_piece:
+  - movement: BWV 821.1
+    metre: 4/4
+    top: 0.25
+    mid: 0.0
+    bass: 0.0
+  - movement: BWV 861.1
+    metre: 4/4
+    top: 0.0
+    mid: 0.0
+    bass: 0.0
+  - movement: BWV 863.1
+    metre: 6/8
+    top: 0.0
+    mid: 0.0
+    bass: 0.0
+  - movement: BWV 864.1
+    metre: 4/4
+    top: 0.0
+    mid: 0.875
+    bass: 0.0
+  - movement: BWV 868.1
+    metre: 4/4
+    top: 0.062
+    mid: 0.0
+    bass: 0.0
+  - movement: BWV 874.1
+    metre: 12/8
+    top: 0.083
+    mid: 1.25
+    bass: 0.0
+  - movement: BWV 878.1
+    metre: 3/4
+    top: 0.167
+    mid: 0.5
+    bass: 0.0
+  - movement: BWV 881.1
+    metre: 2/4
+    top: 0.25
+    mid: 0.25
+    bass: 0.0
+  - movement: BWV 883.1
+    metre: 3/4
+    top: 0.0
+    mid: 0.167
+    bass: 0.0
+  - movement: BWV 901.1
+    metre: 12/8
+    top: 0.0
+    mid: 0.0
+    bass: 0.0
+  - movement: BWV 936.1
+    metre: 2/4
+    top: 0.0
+    mid: 0.0
+    bass: 0.0
+fig3:
+  per_rank:
+    top:
+      at_zero: 7
+      inside_bar_1: 7
+      bar_2_or_later: 0
+      whole_notes_q10_50_90:
+      - 0.0
+      - 0.03
+      - 0.21
+      bars_q10_50_90:
+      - 0.0
+      - 0.03
+      - 0.25
+    mid:
+      at_zero: 7
+      inside_bar_1: 6
+      bar_2_or_later: 1
+      whole_notes_q10_50_90:
+      - 0.0
+      - 0.03
+      - 0.84
+      bars_q10_50_90:
+      - 0.0
+      - 0.03
+      - 0.81
+    bass:
+      at_zero: 14
+      inside_bar_1: 0
+      bar_2_or_later: 0
+      whole_notes_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.0
+      bars_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.0
+  per_piece:
+  - movement: BWV 821.1
+    metre: 4/4
+    top: 0.25
+    mid: 0.0
+    bass: 0.0
+  - movement: BWV 846.1
+    metre: 4/4
+    top: 0.125
+    mid: 0.062
+    bass: 0.0
+  - movement: BWV 861.1
+    metre: 4/4
+    top: 0.0
+    mid: 0.0
+    bass: 0.0
+  - movement: BWV 863.1
+    metre: 6/8
+    top: 0.0
+    mid: 0.0
+    bass: 0.0
+  - movement: BWV 864.1
+    metre: 4/4
+    top: 0.0
+    mid: 0.875
+    bass: 0.0
+  - movement: BWV 868.1
+    metre: 4/4
+    top: 0.062
+    mid: 0.0
+    bass: 0.0
+  - movement: BWV 873.1
+    metre: 9/8
+    top: 0.556
+    mid: 0.667
+    bass: 0.0
+  - movement: BWV 874.1
+    metre: 12/8
+    top: 0.083
+    mid: 1.25
+    bass: 0.0
+  - movement: BWV 878.1
+    metre: 3/4
+    top: 0.167
+    mid: 0.5
+    bass: 0.0
+  - movement: BWV 881.1
+    metre: 2/4
+    top: 0.25
+    mid: 0.25
+    bass: 0.0
+  - movement: BWV 883.1
+    metre: 3/4
+    top: 0.0
+    mid: 0.167
+    bass: 0.0
+  - movement: BWV 901.1
+    metre: 12/8
+    top: 0.0
+    mid: 0.0
+    bass: 0.0
+  - movement: BWV 936.1
+    metre: 2/4
+    top: 0.0
+    mid: 0.0
+    bass: 0.0
+  - movement: BWV 966.1
+    metre: 4/4
+    top: 0.0
+    mid: 0.0
+    bass: 0.0
+bwv846:
+  per_rank:
+    top:
+      at_zero: 0
+      inside_bar_1: 1
+      bar_2_or_later: 0
+      whole_notes_q10_50_90:
+      - 0.12
+      - 0.12
+      - 0.12
+      bars_q10_50_90:
+      - 0.12
+      - 0.12
+      - 0.12
+    mid:
+      at_zero: 0
+      inside_bar_1: 1
+      bar_2_or_later: 0
+      whole_notes_q10_50_90:
+      - 0.06
+      - 0.06
+      - 0.06
+      bars_q10_50_90:
+      - 0.06
+      - 0.06
+      - 0.06
+    bass:
+      at_zero: 1
+      inside_bar_1: 0
+      bar_2_or_later: 0
+      whole_notes_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.0
+      bars_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.0
+  per_piece:
+  - movement: BWV 846.1
+    metre: 4/4
+    top: 0.125
+    mid: 0.062
+    bass: 0.0
+m11:
+  per_rank:
+    top:
+      at_zero: 3
+      inside_bar_1: 2
+      bar_2_or_later: 0
+      whole_notes_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.18
+      bars_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.18
+    mid:
+      at_zero: 5
+      inside_bar_1: 0
+      bar_2_or_later: 0
+      whole_notes_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.0
+      bars_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.0
+    bass:
+      at_zero: 5
+      inside_bar_1: 0
+      bar_2_or_later: 0
+      whole_notes_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.0
+      bars_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.0
+  per_piece:
+  - movement: BWV 821.1
+    metre: 4/4
+    top: 0.25
+    mid: 0.0
+    bass: 0.0
+  - movement: BWV 861.1
+    metre: 4/4
+    top: 0.0
+    mid: 0.0
+    bass: 0.0
+  - movement: BWV 863.1
+    metre: 6/8
+    top: 0.0
+    mid: 0.0
+    bass: 0.0
+  - movement: BWV 868.1
+    metre: 4/4
+    top: 0.062
+    mid: 0.0
+    bass: 0.0
+  - movement: BWV 901.1
+    metre: 12/8
+    top: 0.0
+    mid: 0.0
+    bass: 0.0

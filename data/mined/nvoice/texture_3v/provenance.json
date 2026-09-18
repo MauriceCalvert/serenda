@@ -1,0 +1,687 @@
+{
+ "tool": "tools/mine_texture_grammar.py",
+ "corpus": {
+  "schema": "canonical",
+  "db_label": "canonical.db",
+  "derivations": [
+   "decorate@2.0.0@2026-09-17T15:23:02",
+   "load@2.0.0@2026-09-17T15:23:02",
+   "pin@2.0.0@2026-09-17T15:23:02",
+   "quantise@2.0.0@2026-09-17T15:23:02",
+   "select@2.0.0@2026-09-17T15:23:02"
+  ]
+ },
+ "movements": [
+  1128,
+  1134,
+  1137,
+  1152,
+  1473,
+  1562,
+  1616,
+  1618,
+  1626,
+  1632,
+  1636,
+  1671,
+  1731,
+  1776
+ ],
+ "populations": {
+  "fig13": [
+   [
+    "BWV",
+    "821",
+    1
+   ],
+   [
+    "BWV",
+    "861",
+    1
+   ],
+   [
+    "BWV",
+    "863",
+    1
+   ],
+   [
+    "BWV",
+    "864",
+    1
+   ],
+   [
+    "BWV",
+    "868",
+    1
+   ],
+   [
+    "BWV",
+    "873",
+    1
+   ],
+   [
+    "BWV",
+    "874",
+    1
+   ],
+   [
+    "BWV",
+    "878",
+    1
+   ],
+   [
+    "BWV",
+    "881",
+    1
+   ],
+   [
+    "BWV",
+    "883",
+    1
+   ],
+   [
+    "BWV",
+    "901",
+    1
+   ],
+   [
+    "BWV",
+    "936",
+    1
+   ],
+   [
+    "BWV",
+    "966",
+    1
+   ]
+  ],
+  "fig13_no_0405": [
+   [
+    "BWV",
+    "821",
+    1
+   ],
+   [
+    "BWV",
+    "861",
+    1
+   ],
+   [
+    "BWV",
+    "863",
+    1
+   ],
+   [
+    "BWV",
+    "864",
+    1
+   ],
+   [
+    "BWV",
+    "868",
+    1
+   ],
+   [
+    "BWV",
+    "874",
+    1
+   ],
+   [
+    "BWV",
+    "878",
+    1
+   ],
+   [
+    "BWV",
+    "881",
+    1
+   ],
+   [
+    "BWV",
+    "883",
+    1
+   ],
+   [
+    "BWV",
+    "901",
+    1
+   ],
+   [
+    "BWV",
+    "936",
+    1
+   ]
+  ],
+  "fig3": [
+   [
+    "BWV",
+    "821",
+    1
+   ],
+   [
+    "BWV",
+    "846",
+    1
+   ],
+   [
+    "BWV",
+    "861",
+    1
+   ],
+   [
+    "BWV",
+    "863",
+    1
+   ],
+   [
+    "BWV",
+    "864",
+    1
+   ],
+   [
+    "BWV",
+    "868",
+    1
+   ],
+   [
+    "BWV",
+    "873",
+    1
+   ],
+   [
+    "BWV",
+    "874",
+    1
+   ],
+   [
+    "BWV",
+    "878",
+    1
+   ],
+   [
+    "BWV",
+    "881",
+    1
+   ],
+   [
+    "BWV",
+    "883",
+    1
+   ],
+   [
+    "BWV",
+    "901",
+    1
+   ],
+   [
+    "BWV",
+    "936",
+    1
+   ],
+   [
+    "BWV",
+    "966",
+    1
+   ]
+  ],
+  "bwv846": [
+   [
+    "BWV",
+    "846",
+    1
+   ]
+  ],
+  "m11": [
+   [
+    "BWV",
+    "821",
+    1
+   ],
+   [
+    "BWV",
+    "861",
+    1
+   ],
+   [
+    "BWV",
+    "863",
+    1
+   ],
+   [
+    "BWV",
+    "868",
+    1
+   ],
+   [
+    "BWV",
+    "901",
+    1
+   ]
+  ]
+ },
+ "caveats": [
+  "#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them; quote-class and checker-calibration results inherit this"
+ ],
+ "voices": 3,
+ "tables": [
+  "approach",
+  "arcs",
+  "articulation_plan_grain_strict",
+  "articulation_plan_grain_tolerance",
+  "articulation_runner_attacks_strict",
+  "articulation_runner_attacks_tolerance",
+  "attack_totals",
+  "clock",
+  "co_attack",
+  "density",
+  "downbeat_attack_palette_strict",
+  "entries",
+  "harmony_anchor",
+  "melodic_profile",
+  "middle_given_top_runner_bass_companion",
+  "presence",
+  "quality_tones",
+  "quotes_q0",
+  "roles",
+  "secondary_roles",
+  "strong_beat_members",
+  "non_trading",
+  "negative_results",
+  "predictions"
+ ],
+ "restaged": {
+  "when": "2026-09-17, the sec 10 S0 texture-grammar defect fixes",
+  "changed_values": [
+   "clock.yaml: the per-population `non_trading` rows are GONE. They were a SECOND non-trading test, run within each population, and it disagreed with the design's class (non_trading.yaml): lute's own near-zero rate let BWV 995/997/999 pass, and BWV 847.1 was non-trading for motion2 alone. Sec 4.3/4.4 decide the class once for all N, so the copy is deleted and `non_trading_class` names where it lives. non_trading.yaml is unchanged.",
+   "articulation_*.yaml at N=3 ONLY: hold_exchange.given_previous_holders is re-counted with the exchange state reset at an OWNER CHANGE, not only at a non-lone bar -- `principal` and `secondary` name different voices once the runner changes, so 15 of fig13's 164 rows had conditioned across one. fig13, plan grain, tolerance: 164 -> 149 rows, 12 -> 10 cells (mid|both and top|both had one row each), cells_backed_off 12 -> 9 (mid|secondary now stands on its own 6 rows at tie_legal 1.0). Every other table, and every N=2 table, is byte-identical: the exchange is a three-voice table.",
+   "articulation_*.yaml, EVERY population and both N: the carry table is RENAMED `after_last_live_window_start_state` (and `..._pooled`), its SECOND rename and the last. A NAME changed, no number did -- every cell key, attack count, n and share is identical under both renames. It was staged as `window_start_persistence`, which named the PREVIOUS window start although the carry does not reset when the runner changes; it was then `after_last_companion_state`, untrue twice over -- `position` claimed every strong beat, when the carry is read and written ONLY at a chord-window start (a 3/4 beat 3, a 12/8 beat 2, a 9/8 beat 2 is classed by every other table here and never enters it), and `companion` borrowed the C role name although the set read is a LIVE NON-RUNNER, C or H. The condition is that voice's state at the last chord-window-start position at which it was a live non-runner, which across a tacet bar or a return to an earlier owner can be many bars back (texture_grammar_artic module docstring, TWO CARRIES)."
+  ],
+  "added": [
+   "harmony_anchor.yaml: sec 4.3's owed negative, the wf2 anchor.py port (texture_grammar_anchor).",
+   "negative_results.yaml: every negative these tables decide, as records with method and evidence.",
+   "quotes_q0.yaml `negative_results` and (N=3) presence.yaml `negative_result`: the same outcomes the numeric fields beside them already carried, written as records. No measured value moved.",
+   "predictions.yaml: one reference row per design population for that owed negative's verdict, so a reader of the prediction rows meets it there. No pre-registered band was touched, added or moved."
+  ],
+  "unchanged": [
+   "every other table, and every pre-registered band and its in_band verdict in predictions.yaml.",
+   "the after_last_live_window_start_state ROWS: only the table's name moved (see changed_values)."
+  ],
+  "open_for_a_ruling": [
+   {
+    "table": "after_last_live_window_start_state",
+    "question": "should the carry reset at an OWNER CHANGE, as the hold exchange's `last_holders` does? It does NOT here: `last_holders` names a CLASS (principal/secondary), which means another voice once the runner changes, while this carry is one state per VOICE and stays that voice's own. Both readings are defensible -- `after_<state>` conditioned on a window start many bars back is a weaker claim than one conditioned on the previous window start, and this table is a reference field sec 4.3 does not list among the tables a plan object reads.",
+    "consequence_if_taken": "rows dropped at N=2: 335 of 1715 (34 cells change); at N=3: 412 of 3218 (148 cells change). Measured 2026-09-17 on the populations of this run, so the ruling can be taken without re-measuring.",
+    "status": "NOT taken: no defect finding names it, and moving 500 rows is a ruling, not a tidy-up."
+   }
+  ]
+ },
+ "press_share": 0.65,
+ "label_runs": {
+  "fig13": {
+   "slice": "preludes",
+   "corpus": {
+    "schema": "canonical",
+    "db_label": "canonical.db",
+    "derivations": [
+     "decorate@2.0.0@2026-08-03T17:58:17",
+     "load@2.0.0@2026-08-03T17:58:17",
+     "pin@2.0.0@2026-08-03T17:58:17",
+     "quantise@2.0.0@2026-08-03T17:58:17",
+     "select@2.0.0@2026-08-03T17:58:17"
+    ]
+   },
+   "unidentified_detected_piece_ids_of_that_run": [
+    1627,
+    1677,
+    1678,
+    1679
+   ],
+   "coverage": {
+    "pieces": {
+     "BWV 821.1": {
+      "bars": 18,
+      "labelled_bars": 17,
+      "last_labelled_bar_index": 17
+     },
+     "BWV 861.1": {
+      "bars": 19,
+      "labelled_bars": 19,
+      "last_labelled_bar_index": 18
+     },
+     "BWV 863.1": {
+      "bars": 29,
+      "labelled_bars": 25,
+      "last_labelled_bar_index": 28
+     },
+     "BWV 864.1": {
+      "bars": 24,
+      "labelled_bars": 24,
+      "last_labelled_bar_index": 23
+     },
+     "BWV 868.1": {
+      "bars": 19,
+      "labelled_bars": 17,
+      "last_labelled_bar_index": 18
+     },
+     "BWV 873.1": {
+      "bars": 62,
+      "labelled_bars": 62,
+      "last_labelled_bar_index": 61
+     },
+     "BWV 874.1": {
+      "bars": 56,
+      "labelled_bars": 52,
+      "last_labelled_bar_index": 55
+     },
+     "BWV 878.1": {
+      "bars": 54,
+      "labelled_bars": 51,
+      "last_labelled_bar_index": 53
+     },
+     "BWV 881.1": {
+      "bars": 71,
+      "labelled_bars": 25,
+      "last_labelled_bar_index": 70
+     },
+     "BWV 883.1": {
+      "bars": 43,
+      "labelled_bars": 42,
+      "last_labelled_bar_index": 42
+     },
+     "BWV 901.1": {
+      "bars": 16,
+      "labelled_bars": 15,
+      "last_labelled_bar_index": 15
+     },
+     "BWV 936.1": {
+      "bars": 48,
+      "labelled_bars": 26,
+      "last_labelled_bar_index": 47
+     },
+     "BWV 966.1": {
+      "bars": 17,
+      "labelled_bars": 15,
+      "last_labelled_bar_index": 16
+     }
+    },
+    "labels_past_the_last_live_bar": []
+   }
+  },
+  "fig13_no_0405": {
+   "slice": "preludes",
+   "corpus": {
+    "schema": "canonical",
+    "db_label": "canonical.db",
+    "derivations": [
+     "decorate@2.0.0@2026-08-03T17:58:17",
+     "load@2.0.0@2026-08-03T17:58:17",
+     "pin@2.0.0@2026-08-03T17:58:17",
+     "quantise@2.0.0@2026-08-03T17:58:17",
+     "select@2.0.0@2026-08-03T17:58:17"
+    ]
+   },
+   "unidentified_detected_piece_ids_of_that_run": [
+    1627,
+    1677,
+    1678,
+    1679
+   ],
+   "coverage": {
+    "pieces": {
+     "BWV 821.1": {
+      "bars": 18,
+      "labelled_bars": 17,
+      "last_labelled_bar_index": 17
+     },
+     "BWV 861.1": {
+      "bars": 19,
+      "labelled_bars": 19,
+      "last_labelled_bar_index": 18
+     },
+     "BWV 863.1": {
+      "bars": 29,
+      "labelled_bars": 25,
+      "last_labelled_bar_index": 28
+     },
+     "BWV 864.1": {
+      "bars": 24,
+      "labelled_bars": 24,
+      "last_labelled_bar_index": 23
+     },
+     "BWV 868.1": {
+      "bars": 19,
+      "labelled_bars": 17,
+      "last_labelled_bar_index": 18
+     },
+     "BWV 874.1": {
+      "bars": 56,
+      "labelled_bars": 52,
+      "last_labelled_bar_index": 55
+     },
+     "BWV 878.1": {
+      "bars": 54,
+      "labelled_bars": 51,
+      "last_labelled_bar_index": 53
+     },
+     "BWV 881.1": {
+      "bars": 71,
+      "labelled_bars": 25,
+      "last_labelled_bar_index": 70
+     },
+     "BWV 883.1": {
+      "bars": 43,
+      "labelled_bars": 42,
+      "last_labelled_bar_index": 42
+     },
+     "BWV 901.1": {
+      "bars": 16,
+      "labelled_bars": 15,
+      "last_labelled_bar_index": 15
+     },
+     "BWV 936.1": {
+      "bars": 48,
+      "labelled_bars": 26,
+      "last_labelled_bar_index": 47
+     }
+    },
+    "labels_past_the_last_live_bar": []
+   }
+  },
+  "fig3": {
+   "slice": "preludes",
+   "corpus": {
+    "schema": "canonical",
+    "db_label": "canonical.db",
+    "derivations": [
+     "decorate@2.0.0@2026-08-03T17:58:17",
+     "load@2.0.0@2026-08-03T17:58:17",
+     "pin@2.0.0@2026-08-03T17:58:17",
+     "quantise@2.0.0@2026-08-03T17:58:17",
+     "select@2.0.0@2026-08-03T17:58:17"
+    ]
+   },
+   "unidentified_detected_piece_ids_of_that_run": [
+    1627,
+    1677,
+    1678,
+    1679
+   ],
+   "coverage": {
+    "pieces": {
+     "BWV 821.1": {
+      "bars": 18,
+      "labelled_bars": 17,
+      "last_labelled_bar_index": 17
+     },
+     "BWV 846.1": {
+      "bars": 35,
+      "labelled_bars": 29,
+      "last_labelled_bar_index": 34
+     },
+     "BWV 861.1": {
+      "bars": 19,
+      "labelled_bars": 19,
+      "last_labelled_bar_index": 18
+     },
+     "BWV 863.1": {
+      "bars": 29,
+      "labelled_bars": 25,
+      "last_labelled_bar_index": 28
+     },
+     "BWV 864.1": {
+      "bars": 24,
+      "labelled_bars": 24,
+      "last_labelled_bar_index": 23
+     },
+     "BWV 868.1": {
+      "bars": 19,
+      "labelled_bars": 17,
+      "last_labelled_bar_index": 18
+     },
+     "BWV 873.1": {
+      "bars": 62,
+      "labelled_bars": 62,
+      "last_labelled_bar_index": 61
+     },
+     "BWV 874.1": {
+      "bars": 56,
+      "labelled_bars": 52,
+      "last_labelled_bar_index": 55
+     },
+     "BWV 878.1": {
+      "bars": 54,
+      "labelled_bars": 51,
+      "last_labelled_bar_index": 53
+     },
+     "BWV 881.1": {
+      "bars": 71,
+      "labelled_bars": 25,
+      "last_labelled_bar_index": 70
+     },
+     "BWV 883.1": {
+      "bars": 43,
+      "labelled_bars": 42,
+      "last_labelled_bar_index": 42
+     },
+     "BWV 901.1": {
+      "bars": 16,
+      "labelled_bars": 15,
+      "last_labelled_bar_index": 15
+     },
+     "BWV 936.1": {
+      "bars": 48,
+      "labelled_bars": 26,
+      "last_labelled_bar_index": 47
+     },
+     "BWV 966.1": {
+      "bars": 17,
+      "labelled_bars": 15,
+      "last_labelled_bar_index": 16
+     }
+    },
+    "labels_past_the_last_live_bar": []
+   }
+  },
+  "bwv846": {
+   "slice": "preludes",
+   "corpus": {
+    "schema": "canonical",
+    "db_label": "canonical.db",
+    "derivations": [
+     "decorate@2.0.0@2026-08-03T17:58:17",
+     "load@2.0.0@2026-08-03T17:58:17",
+     "pin@2.0.0@2026-08-03T17:58:17",
+     "quantise@2.0.0@2026-08-03T17:58:17",
+     "select@2.0.0@2026-08-03T17:58:17"
+    ]
+   },
+   "unidentified_detected_piece_ids_of_that_run": [
+    1627,
+    1677,
+    1678,
+    1679
+   ],
+   "coverage": {
+    "pieces": {
+     "BWV 846.1": {
+      "bars": 35,
+      "labelled_bars": 29,
+      "last_labelled_bar_index": 34
+     }
+    },
+    "labels_past_the_last_live_bar": []
+   }
+  },
+  "m11": {
+   "slice": "motion_preludes",
+   "corpus": {
+    "schema": "canonical",
+    "db_label": "canonical.db",
+    "derivations": [
+     "decorate@2.0.0@2026-08-03T17:58:17",
+     "load@2.0.0@2026-08-03T17:58:17",
+     "pin@2.0.0@2026-08-03T17:58:17",
+     "quantise@2.0.0@2026-08-03T17:58:17",
+     "select@2.0.0@2026-08-03T17:58:17"
+    ]
+   },
+   "unidentified_detected_piece_ids_of_that_run": [],
+   "coverage": {
+    "pieces": {
+     "BWV 821.1": {
+      "bars": 18,
+      "labelled_bars": 17,
+      "last_labelled_bar_index": 17
+     },
+     "BWV 861.1": {
+      "bars": 19,
+      "labelled_bars": 19,
+      "last_labelled_bar_index": 18
+     },
+     "BWV 863.1": {
+      "bars": 29,
+      "labelled_bars": 25,
+      "last_labelled_bar_index": 28
+     },
+     "BWV 868.1": {
+      "bars": 19,
+      "labelled_bars": 17,
+      "last_labelled_bar_index": 18
+     },
+     "BWV 901.1": {
+      "bars": 16,
+      "labelled_bars": 15,
+      "last_labelled_bar_index": 15
+     }
+    },
+    "labels_past_the_last_live_bar": []
+   }
+  }
+ },
+ "population_notes": {
+  "fig13": "R2/Q4: figural-13 = fig3 without 846 (35 bars); floor_exception at 13 < 16",
+  "fig13_no_0405": "#0405 sensitivity: key-conditioned tables run once without 873.1 and 966.1",
+  "fig3": "prelude_voices.md sec 3.2: the 14 figural 3-voice preludes; 846 is its own texture (R2)",
+  "bwv846": "fig3 restricted to ['BWV 846.1']",
+  "m11": "fig3 restricted to ['BWV 861.1', 'BWV 863.1', 'BWV 868.1', 'BWV 821.1', 'BWV 901.1']"
+ },
+ "definitions": {
+  "runner": "R1: 16th time-coverage >= half the bar (nvoice_corpus)",
+  "rank": "piece-median rank, 0 = top; melodic profile reads the per-bar rank",
+  "attack_tolerance_whole_notes": 0.020833333333333332,
+  "backoff": "texture_grammar_stats module docstring (sec 4.3); applied to every CATEGORICAL conditioned table (roles by device, secondary roles, attack given tie legality, hold exchange, arc shapes, melodic profile, quality-tone carriers, strong-beat members); quantile tables (density, attack totals, approach) record n per cell and are not backed off"
+ },
+ "floor_exception": "operator-ruling-2026-09-17-Q4-figural-3v-preludes-are-the-13-without-846",
+ "exclusions_0405_sensitivity": [
+  [
+   "BWV",
+   "873",
+   1
+  ],
+  [
+   "BWV",
+   "966",
+   1
+  ]
+ ]
+}

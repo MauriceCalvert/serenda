@@ -1,0 +1,1927 @@
+population: prel2fig
+cite: 'prelude_voices.md sec 3.5: the 15 keyboard R1-figural 2-voice preludes (the N=2 design population)'
+summary:
+  pieces: 15
+  movement_bars: 716
+  lone_owner:
+    lone_runner_bars: 477
+    top: 0.637
+    bass: 0.363
+  ranks:
+    top:
+      bar_median_home_q:
+      - 68.4
+      - 71.0
+      - 73.6
+      m1_home_q:
+      - 68.764
+      - 71.056
+      - 72.797
+      apex_h_q:
+      - 11.203
+      - 12.449
+      - 14.689
+      m1_apex_frac_q:
+      - 0.238
+      - 0.444
+      - 0.799
+      apex_first_occurrence_frac_median: 0.455
+      apex_last_occurrence_frac_median: 0.75
+      shapes:
+        late_singleton: 2
+        early_corridor: 6
+        mid_crest: 7
+      gather_q:
+      - -10.163
+      - -3.735
+      - 1.822
+      reach_low_q:
+      - -11.07
+      - -7.0
+      - -5.0
+      reach_high_q:
+      - 5.19
+      - 8.0
+      - 9.03
+      state_home_median_of_pieces:
+        top: 70.0
+        bass: 71.0
+        none: 68.0
+        multi: 72.0
+    bass:
+      bar_median_home_q:
+      - 51.4
+      - 54.0
+      - 55.0
+      m1_home_q:
+      - 52.719
+      - 53.368
+      - 55.098
+      apex_h_q:
+      - 11.009
+      - 13.901
+      - 17.587
+      m1_apex_frac_q:
+      - 0.13
+      - 0.588
+      - 0.911
+      apex_first_occurrence_frac_median: 0.563
+      apex_last_occurrence_frac_median: 0.636
+      shapes:
+        late_singleton: 4
+        mid_crest: 9
+        early_corridor: 2
+      gather_q:
+      - -13.023
+      - -6.205
+      - -1.65
+      reach_low_q:
+      - -12.45
+      - -7.0
+      - -3.2
+      reach_high_q:
+      - 6.3
+      - 7.3
+      - 9.39
+      state_home_median_of_pieces:
+        top: 52.25
+        bass: 54.0
+        none: 49.0
+        multi: 54.0
+  gaps:
+    top_bass:
+      bar_median_gap_q:
+      - 9.0
+      - 18.0
+      - 26.0
+      bars: 698
+      downbeat_gap_q:
+      - 8.0
+      - 17.0
+      - 28.0
+      downbeat_crossed_share: 0.0
+      downbeat_unison_share: 0.0
+      bar_median_gap_q_by_runner_state:
+        top:
+        - 9.0
+        - 18.0
+        - 27.0
+        bass:
+        - 10.0
+        - 18.0
+        - 24.0
+        none:
+        - 7.0
+        - 12.0
+        - 24.0
+        multi:
+        - 10.0
+        - 18.0
+        - 26.0
+  docks:
+    top as companion under bass runner minus as runner:
+      median: 1.5
+      q:
+      - -2.85
+      - 1.5
+      - 5.35
+      n: 12
+      positive: 7
+      negative: 3
+      zero: 2
+    bass as companion under top runner minus as runner:
+      median: -1.75
+      q:
+      - -4.9
+      - -1.75
+      - 1.8
+      n: 12
+      positive: 2
+      negative: 9
+      zero: 1
+  phi: {}
+  clearance:
+    bass runner / top companion / ALL:
+      bars: 164
+      G1_bar_extreme_gap_q:
+      - 0.0
+      - 8.5
+      - 15.0
+      G1_share_clear: 0.579
+      G1_share_reaching_runner: 0.128
+      G2_notes_clear_share: 0.743
+      G2_notes_own_side_share: 0.96
+      G2_notes: 967
+      G3_bar_median_gap_q:
+      - 10.0
+      - 18.0
+      - 24.0
+      G3_share_clear: 0.951
+      lane_gap_q:
+      - 5.0
+      - 12.0
+      - 19.0
+      per_piece_median_G1:
+        BWV 848.1: 9.0
+        BWV 858.1: 12.0
+        BWV 860.1: 3.0
+        BWV 871.1: 6.0
+        BWV 875.1: 4.0
+        BWV 877.1: 4.0
+        BWV 879.1: 12.0
+        BWV 882.1: 5.0
+        BWV 889.1: 2.5
+        BWV 935.1: 10.0
+        BWV 937.1: 7.0
+        BWV 938.1: 15.0
+    bass runner / top companion / C<=4:
+      bars: 55
+      G1_bar_extreme_gap_q:
+      - 4.0
+      - 9.0
+      - 15.6
+      G1_share_clear: 0.782
+      G1_share_reaching_runner: 0.018
+      G2_notes_clear_share: 0.889
+      G2_notes_own_side_share: 0.993
+      G2_notes: 144
+      G3_bar_median_gap_q:
+      - 10.0
+      - 16.0
+      - 21.0
+      G3_share_clear: 1.0
+      lane_gap_q:
+      - 8.0
+      - 12.0
+      - 17.0
+      per_piece_median_G1:
+        BWV 848.1: 9.0
+        BWV 875.1: 4.5
+        BWV 879.1: 15.0
+        BWV 935.1: 11.0
+        BWV 938.1: 12.0
+    bass runner / top companion / C>4:
+      bars: 54
+      G1_bar_extreme_gap_q:
+      - -1.0
+      - 6.0
+      - 12.0
+      G1_share_clear: 0.426
+      G1_share_reaching_runner: 0.241
+      G2_notes_clear_share: 0.671
+      G2_notes_own_side_share: 0.944
+      G2_notes: 413
+      G3_bar_median_gap_q:
+      - 7.0
+      - 18.0
+      - 24.7
+      G3_share_clear: 0.87
+      lane_gap_q:
+      - 4.0
+      - 12.0
+      - 19.0
+      per_piece_median_G1:
+        BWV 860.1: 3.0
+        BWV 875.1: 3.0
+        BWV 882.1: 11.0
+        BWV 889.1: 4.0
+        BWV 937.1: 7.5
+    bass runner / top companion / H:
+      bars: 10
+      G1_bar_extreme_gap_q:
+      - 7.5
+      - 10.5
+      - 12.7
+      G1_share_clear: 0.9
+      G1_share_reaching_runner: 0.0
+      G2_notes_clear_share: 0.923
+      G2_notes_own_side_share: 1.0
+      G2_notes: 13
+      G3_bar_median_gap_q:
+      - 14.7
+      - 16.0
+      - 21.3
+      G3_share_clear: 1.0
+      lane_gap_q:
+      - 7.5
+      - 12.0
+      - 18.1
+      per_piece_median_G1:
+        BWV 879.1: 12.0
+        BWV 935.1: 9.0
+    bass runner / top companion / R':
+      bars: 45
+      G1_bar_extreme_gap_q:
+      - 0.0
+      - 6.0
+      - 16.0
+      G1_share_clear: 0.444
+      G1_share_reaching_runner: 0.156
+      G2_notes_clear_share: 0.758
+      G2_notes_own_side_share: 0.962
+      G2_notes: 397
+      G3_bar_median_gap_q:
+      - 11.2
+      - 19.0
+      - 26.6
+      G3_share_clear: 0.978
+      lane_gap_q:
+      - 4.0
+      - 12.0
+      - 20.8
+      per_piece_median_G1:
+        BWV 871.1: 1.0
+        BWV 877.1: 4.0
+        BWV 879.1: 12.0
+        BWV 882.1: 5.0
+        BWV 889.1: 1.5
+        BWV 938.1: 16.0
+    top runner / bass companion / ALL:
+      bars: 296
+      G1_bar_extreme_gap_q:
+      - 0.0
+      - 8.0
+      - 16.0
+      G1_share_clear: 0.517
+      G1_share_reaching_runner: 0.135
+      G2_notes_clear_share: 0.672
+      G2_notes_own_side_share: 0.945
+      G2_notes: 1583
+      G3_bar_median_gap_q:
+      - 9.0
+      - 18.0
+      - 27.0
+      G3_share_clear: 0.939
+      lane_gap_q:
+      - 5.0
+      - 14.0
+      - 23.0
+      per_piece_median_G1:
+        BWV 848.1: 12.0
+        BWV 856.1: 0.0
+        BWV 858.1: 11.0
+        BWV 860.1: 5.0
+        BWV 871.1: 4.5
+        BWV 875.1: 0.0
+        BWV 877.1: 5.0
+        BWV 879.1: 15.0
+        BWV 882.1: 7.0
+        BWV 889.1: 7.0
+        BWV 924.1: 7.0
+        BWV 935.1: 12.0
+        BWV 937.1: 3.5
+        BWV 938.1: 10.5
+    top runner / bass companion / C<=4:
+      bars: 130
+      G1_bar_extreme_gap_q:
+      - 5.0
+      - 12.0
+      - 18.0
+      G1_share_clear: 0.777
+      G1_share_reaching_runner: 0.015
+      G2_notes_clear_share: 0.884
+      G2_notes_own_side_share: 0.995
+      G2_notes: 378
+      G3_bar_median_gap_q:
+      - 12.0
+      - 20.0
+      - 27.1
+      G3_share_clear: 0.977
+      lane_gap_q:
+      - 8.9
+      - 17.0
+      - 24.0
+      per_piece_median_G1:
+        BWV 848.1: 12.0
+        BWV 858.1: 11.0
+        BWV 875.1: 12.0
+        BWV 879.1: 15.0
+        BWV 882.1: 10.5
+        BWV 935.1: 12.0
+        BWV 938.1: 8.0
+    top runner / bass companion / C>4:
+      bars: 122
+      G1_bar_extreme_gap_q:
+      - -2.9
+      - 5.0
+      - 12.0
+      G1_share_clear: 0.27
+      G1_share_reaching_runner: 0.279
+      G2_notes_clear_share: 0.605
+      G2_notes_own_side_share: 0.91
+      G2_notes: 896
+      G3_bar_median_gap_q:
+      - 6.1
+      - 15.0
+      - 24.0
+      G3_share_clear: 0.885
+      lane_gap_q:
+      - 3.0
+      - 10.0
+      - 18.9
+      per_piece_median_G1:
+        BWV 856.1: 0.0
+        BWV 860.1: 7.0
+        BWV 871.1: 4.5
+        BWV 875.1: 0.0
+        BWV 877.1: 5.0
+        BWV 882.1: 7.0
+        BWV 889.1: 7.0
+        BWV 937.1: 3.5
+    top runner / bass companion / H:
+      bars: 10
+      G1_bar_extreme_gap_q:
+      - 6.8
+      - 12.5
+      - 25.4
+      G1_share_clear: 0.7
+      G1_share_reaching_runner: 0.0
+      G2_notes_clear_share: 0.824
+      G2_notes_own_side_share: 1.0
+      G2_notes: 17
+      G3_bar_median_gap_q:
+      - 22.5
+      - 28.5
+      - 34.7
+      G3_share_clear: 1.0
+      lane_gap_q:
+      - 17.6
+      - 23.5
+      - 31.7
+      per_piece_median_G1:
+        BWV 924.1: 11.0
+    top runner / bass companion / R':
+      bars: 34
+      G1_bar_extreme_gap_q:
+      - 0.6
+      - 5.5
+      - 14.0
+      G1_share_clear: 0.353
+      G1_share_reaching_runner: 0.118
+      G2_notes_clear_share: 0.592
+      G2_notes_own_side_share: 0.986
+      G2_notes: 292
+      G3_bar_median_gap_q:
+      - 12.0
+      - 19.0
+      - 24.0
+      G3_share_clear: 0.971
+      lane_gap_q:
+      - 7.0
+      - 13.5
+      - 20.7
+      per_piece_median_G1:
+        BWV 879.1: 6.0
+        BWV 882.1: 5.0
+        BWV 924.1: 4.0
+        BWV 938.1: 12.0
+floors:
+  each_floor_own_bars:
+    companion_companion: {}
+    companion_runner:
+      top:
+        bass: 5.0
+      bass:
+        top: 5.0
+  all_sounding_bars:
+    companion_companion: {}
+    companion_runner:
+      top:
+        bass: 5.0
+      bass:
+        top: 5.0
+floor_bar_sets:
+  defect: 'the A2 floor and the R7(b) floor were read on different bar sets, and neither definition named its set: A2 on lone-runner bars where
+    every rank sounds, R7(b) on every lone-runner bar where that one adjacent companion sounds. Both floors are now read on each set.'
+  readings:
+    each_floor_own_bars:
+      companion_companion: {}
+      companion_runner:
+        top:
+          bass: 5.0
+        bass:
+          top: 5.0
+      bars:
+        companion_runner top runner / bass companion: 296
+        companion_runner bass runner / top companion: 164
+    all_sounding_bars:
+      companion_companion: {}
+      companion_runner:
+        top:
+          bass: 5.0
+        bass:
+          top: 5.0
+      bars:
+        companion_runner top runner / bass companion: 296
+        companion_runner bass runner / top companion: 164
+  moved_between_readings: nothing moved
+  companion_companion_has_one_reading: 'BY CONSTRUCTION, and this field is not a check. `companion_companion_floors` reads `PieceFrame.bars`,
+    which `sounding_bars` fills with all-sounding bars only, so the A2 floor has no second bar set to be read on: `floor_readings` measures it
+    once and both readings above carry that one number. The field here said `companion_companion_identical_in_both_readings: true`, which compared
+    that number with itself and could not come out false -- it stated no evidence. What is measured is beside it: each reading''s bar counts (`readings.<set>.bars`),
+    and the R7(b) rows, which DO move between the sets (`moved_between_readings`). The construction is pinned by a test that builds a piece with
+    tacet bars and shows them absent from the frame.'
+  which_bar_set_each_design_row_should_use:
+    A2 (sec 4.5 row A2, companion_companion target gap): 'all_sounding_bars: the row constrains two companions that both sound, and only a bar
+      where both sound can measure their gap. A2''s own definition already reads that set, so its floor is the same number in both readings (by
+      construction: see companion_companion_has_one_reading).'
+    R7(b) (sec 4.5 A1, the runner-adjacent companion bound, if R7 rules (b)): 'all_sounding_bars: the row is evaluated at N>=3 windows in which
+      the runner, the middle and the principal all sound, so its floor belongs on the bar set where all three sound. each_floor_own_bars also
+      counts lone-runner bars whose third rank is tacet, which is two-voice texture, not the row''s geometry.'
+  pending_ruling: 'this states the BAR SET, not the option: R7 (a) vs (b) is owed (sec 9), and the census stages both R7(b) floors side by side
+    rather than choosing one.'
+seam_bounds:
+  top:
+    continuation:
+      p50: 2.271
+      p95: 7.959
+      p99: 12.205
+      n: 615
+      trusted: true
+    entry:
+      p50: null
+      p95: null
+      p99: null
+      n: 0
+      trusted: false
+    sequence_walk:
+      p50: 1.833
+      p95: 5.583
+      p99: 7.031
+      n: 31
+      trusted: false
+    exchange:
+      p50: 2.5
+      p95: 9.125
+      p99: 9.125
+      n: 8
+      trusted: false
+    gather:
+      p50: 2.167
+      p95: 9.097
+      p99: 11.141
+      n: 37
+      trusted: false
+  bass:
+    continuation:
+      p50: 2.367
+      p95: 8.83
+      p99: 12.331
+      n: 604
+      trusted: true
+    entry:
+      p50: null
+      p95: null
+      p99: null
+      n: 0
+      trusted: false
+    sequence_walk:
+      p50: 1.667
+      p95: 7.1
+      p99: 7.41
+      n: 31
+      trusted: false
+    exchange:
+      p50: 2.5
+      p95: 6.217
+      p99: 7.43
+      n: 8
+      trusted: false
+    gather:
+      p50: 4.5
+      p95: 13.064
+      p99: 15.635
+      n: 37
+      trusted: false
+imitative_members_entry_unclassified:
+- BWV 847.1
+- BWV 848.1
+- BWV 856.1
+- BWV 860.1
+- BWV 871.1
+- BWV 875.1
+- BWV 877.1
+- BWV 889.1
+- BWV 935.1
+- BWV 937.1
+- BWV 938.1
+sensitivity:
+  motion2:
+    pieces: 5
+    movement_bars: 124
+    lone_owner:
+      lone_runner_bars: 66
+      top: 0.545
+      bass: 0.455
+    ranks:
+      top:
+        bar_median_home_q:
+        - 68.4
+        - 70.0
+        - 74.3
+        m1_home_q:
+        - 68.469
+        - 70.581
+        - 74.339
+        apex_h_q:
+        - 12.072
+        - 13.419
+        - 15.12
+        m1_apex_frac_q:
+        - 0.313
+        - 0.444
+        - 0.799
+        apex_first_occurrence_frac_median: 0.455
+        apex_last_occurrence_frac_median: 0.757
+        shapes:
+          late_singleton: 2
+          mid_crest: 3
+        gather_q:
+        - -7.889
+        - -2.5
+        - 1.386
+        reach_low_q:
+        - -8.3
+        - -5.0
+        - -4.7
+        reach_high_q:
+        - 6.23
+        - 9.0
+        - 9.06
+        state_home_median_of_pieces:
+          top: 67.75
+          bass: 69.0
+          none: null
+          multi: 73.5
+      bass:
+        bar_median_home_q:
+        - 52.4
+        - 53.0
+        - 54.6
+        m1_home_q:
+        - 52.762
+        - 53.368
+        - 54.377
+        apex_h_q:
+        - 10.714
+        - 14.632
+        - 17.286
+        m1_apex_frac_q:
+        - 0.059
+        - 0.333
+        - 0.756
+        apex_first_occurrence_frac_median: 0.322
+        apex_last_occurrence_frac_median: 0.56
+        shapes:
+          late_singleton: 1
+          early_corridor: 1
+          mid_crest: 3
+        gather_q:
+        - -5.005
+        - -2.459
+        - 6.273
+        reach_low_q:
+        - -6.6
+        - -6.0
+        - -3.2
+        reach_high_q:
+        - 6.7
+        - 7.4
+        - 8.46
+        state_home_median_of_pieces:
+          top: 52.0
+          bass: 54.0
+          none: null
+          multi: 54.0
+    gaps:
+      top_bass:
+        bar_median_gap_q:
+        - 9.3
+        - 19.0
+        - 25.4
+        bars: 114
+        downbeat_gap_q:
+        - 9.0
+        - 19.0
+        - 36.0
+        downbeat_crossed_share: 0.0
+        downbeat_unison_share: 0.0
+        bar_median_gap_q_by_runner_state:
+          top:
+          - 10.0
+          - 15.0
+          - 24.0
+          bass:
+          - 6.0
+          - 17.0
+          - 21.0
+          none: null
+          multi:
+          - 12.0
+          - 21.0
+          - 27.0
+    docks:
+      top as companion under bass runner minus as runner:
+        median: 1.0
+        q:
+        - -1.0
+        - 1.0
+        - 1.8
+        n: 3
+        positive: 2
+        negative: 1
+        zero: 0
+      bass as companion under top runner minus as runner:
+        median: -1.5
+        q:
+        - -8.3
+        - -1.5
+        - -1.1
+        n: 3
+        positive: 0
+        negative: 3
+        zero: 0
+    phi: {}
+    clearance:
+      bass runner / top companion / ALL:
+        bars: 21
+        G1_bar_extreme_gap_q:
+        - 0.0
+        - 6.0
+        - 12.0
+        G1_share_clear: 0.429
+        G1_share_reaching_runner: 0.238
+        G2_notes_clear_share: 0.606
+        G2_notes_own_side_share: 0.941
+        G2_notes: 203
+        G3_bar_median_gap_q:
+        - 6.0
+        - 17.0
+        - 21.0
+        G3_share_clear: 0.857
+        lane_gap_q:
+        - 4.0
+        - 9.0
+        - 18.0
+        per_piece_median_G1:
+          BWV 860.1: 3.0
+          BWV 871.1: 6.0
+          BWV 937.1: 7.0
+      bass runner / top companion / C>4:
+        bars: 16
+        G1_bar_extreme_gap_q:
+        - 0.0
+        - 6.5
+        - 12.0
+        G1_share_clear: 0.438
+        G1_share_reaching_runner: 0.25
+        G2_notes_clear_share: 0.594
+        G2_notes_own_side_share: 0.94
+        G2_notes: 133
+        G3_bar_median_gap_q:
+        - 6.0
+        - 18.0
+        - 21.0
+        G3_share_clear: 0.812
+        lane_gap_q:
+        - 4.0
+        - 10.5
+        - 16.5
+        per_piece_median_G1:
+          BWV 860.1: 3.0
+          BWV 937.1: 7.5
+      bass runner / top companion / R':
+        bars: 5
+        G1_bar_extreme_gap_q:
+        - -1.4
+        - 5.0
+        - 11.8
+        G1_share_clear: 0.4
+        G1_share_reaching_runner: 0.2
+        G2_notes_clear_share: 0.629
+        G2_notes_own_side_share: 0.943
+        G2_notes: 70
+        G3_bar_median_gap_q:
+        - 9.4
+        - 14.0
+        - 22.8
+        G3_share_clear: 1.0
+        lane_gap_q:
+        - 5.4
+        - 7.0
+        - 18.6
+        per_piece_median_G1:
+          BWV 871.1: 1.0
+      top runner / bass companion / ALL:
+        bars: 36
+        G1_bar_extreme_gap_q:
+        - 0.0
+        - 3.5
+        - 14.0
+        G1_share_clear: 0.222
+        G1_share_reaching_runner: 0.333
+        G2_notes_clear_share: 0.56
+        G2_notes_own_side_share: 0.94
+        G2_notes: 302
+        G3_bar_median_gap_q:
+        - 10.0
+        - 15.0
+        - 24.0
+        G3_share_clear: 0.972
+        lane_gap_q:
+        - 3.5
+        - 8.5
+        - 19.0
+        per_piece_median_G1:
+          BWV 856.1: 0.0
+          BWV 860.1: 5.0
+          BWV 871.1: 4.5
+          BWV 937.1: 3.5
+      top runner / bass companion / C>4:
+        bars: 33
+        G1_bar_extreme_gap_q:
+        - 0.0
+        - 4.0
+        - 14.0
+        G1_share_clear: 0.212
+        G1_share_reaching_runner: 0.333
+        G2_notes_clear_share: 0.579
+        G2_notes_own_side_share: 0.937
+        G2_notes: 271
+        G3_bar_median_gap_q:
+        - 10.0
+        - 15.0
+        - 23.6
+        G3_share_clear: 0.97
+        lane_gap_q:
+        - 3.2
+        - 9.0
+        - 19.0
+        per_piece_median_G1:
+          BWV 856.1: 0.0
+          BWV 860.1: 7.0
+          BWV 871.1: 4.5
+          BWV 937.1: 3.5
+      top runner / bass companion / H:
+        bars: 1
+        G1_bar_extreme_gap_q:
+        - 38.0
+        - 38.0
+        - 38.0
+        G1_share_clear: 1.0
+        G1_share_reaching_runner: 0.0
+        G2_notes_clear_share: 1.0
+        G2_notes_own_side_share: 1.0
+        G2_notes: 1
+        G3_bar_median_gap_q:
+        - 41.0
+        - 41.0
+        - 41.0
+        G3_share_clear: 1.0
+        lane_gap_q:
+        - 38.0
+        - 38.0
+        - 38.0
+        per_piece_median_G1: {}
+      top runner / bass companion / R':
+        bars: 2
+        G1_bar_extreme_gap_q:
+        - 0.2
+        - 1.0
+        - 1.8
+        G1_share_clear: 0.0
+        G1_share_reaching_runner: 0.5
+        G2_notes_clear_share: 0.367
+        G2_notes_own_side_share: 0.967
+        G2_notes: 30
+        G3_bar_median_gap_q:
+        - 14.0
+        - 14.0
+        - 14.0
+        G3_share_clear: 1.0
+        lane_gap_q:
+        - 7.0
+        - 7.0
+        - 7.0
+        per_piece_median_G1: {}
+  inv2fig:
+    pieces: 13
+    movement_bars: 437
+    lone_owner:
+      lone_runner_bars: 278
+      top: 0.576
+      bass: 0.424
+    ranks:
+      top:
+        bar_median_home_q:
+        - 71.0
+        - 72.0
+        - 73.3
+        m1_home_q:
+        - 70.514
+        - 71.99
+        - 73.171
+        apex_h_q:
+        - 10.694
+        - 11.532
+        - 12.618
+        m1_apex_frac_q:
+        - 0.091
+        - 0.271
+        - 0.422
+        apex_first_occurrence_frac_median: 0.278
+        apex_last_occurrence_frac_median: 0.412
+        shapes:
+          late_singleton: 1
+          mid_crest: 7
+          early_corridor: 5
+        gather_q:
+        - -9.279
+        - -5.352
+        - 2.52
+        reach_low_q:
+        - -10.28
+        - -6.5
+        - -5.0
+        reach_high_q:
+        - 4.2
+        - 6.4
+        - 7.04
+        state_home_median_of_pieces:
+          top: 72.5
+          bass: 72.0
+          none: 74.5
+          multi: 71.0
+      bass:
+        bar_median_home_q:
+        - 52.0
+        - 54.0
+        - 58.3
+        m1_home_q:
+        - 52.035
+        - 54.582
+        - 56.978
+        apex_h_q:
+        - 10.759
+        - 13.296
+        - 16.166
+        m1_apex_frac_q:
+        - 0.133
+        - 0.322
+        - 0.495
+        apex_first_occurrence_frac_median: 0.322
+        apex_last_occurrence_frac_median: 0.474
+        shapes:
+          mid_crest: 8
+          early_corridor: 5
+        gather_q:
+        - -20.308
+        - -12.304
+        - -4.78
+        reach_low_q:
+        - -10.6
+        - -9.0
+        - -7.92
+        reach_high_q:
+        - 5.15
+        - 6.9
+        - 10.32
+        state_home_median_of_pieces:
+          top: 53.0
+          bass: 54.0
+          none: 56.5
+          multi: 54.0
+    gaps:
+      top_bass:
+        bar_median_gap_q:
+        - 9.0
+        - 18.0
+        - 27.0
+        bars: 429
+        downbeat_gap_q:
+        - 9.0
+        - 18.0
+        - 29.0
+        downbeat_crossed_share: 0.0
+        downbeat_unison_share: 0.0
+        bar_median_gap_q_by_runner_state:
+          top:
+          - 11.0
+          - 19.0
+          - 27.7
+          bass:
+          - 8.0
+          - 17.0
+          - 25.3
+          none:
+          - 9.5
+          - 19.0
+          - 30.5
+          multi:
+          - 9.0
+          - 17.0
+          - 26.0
+    docks:
+      top as companion under bass runner minus as runner:
+        median: -2.25
+        q:
+        - -4.9
+        - -2.25
+        - 2.9
+        n: 12
+        positive: 4
+        negative: 8
+        zero: 0
+      bass as companion under top runner minus as runner:
+        median: 1.0
+        q:
+        - -5.95
+        - 1.0
+        - 2.85
+        n: 12
+        positive: 7
+        negative: 5
+        zero: 0
+    phi: {}
+    clearance:
+      bass runner / top companion / ALL:
+        bars: 118
+        G1_bar_extreme_gap_q:
+        - 0.0
+        - 7.0
+        - 16.0
+        G1_share_clear: 0.432
+        G1_share_reaching_runner: 0.11
+        G2_notes_clear_share: 0.701
+        G2_notes_own_side_share: 0.969
+        G2_notes: 804
+        G3_bar_median_gap_q:
+        - 8.0
+        - 17.0
+        - 25.3
+        G3_share_clear: 0.949
+        lane_gap_q:
+        - 5.0
+        - 12.0
+        - 20.3
+        per_piece_median_G1:
+          BWV 772.1: 1.5
+          BWV 773.1: 0.0
+          BWV 774.1: 12.0
+          BWV 775.1: 8.0
+          BWV 776.1: 3.0
+          BWV 777.1: 14.0
+          BWV 778.1: 3.5
+          BWV 779.1: 7.0
+          BWV 780.1: 9.0
+          BWV 782.1: 10.5
+          BWV 784.1: 2.0
+          BWV 786.1: 8.5
+      bass runner / top companion / C<=4:
+        bars: 18
+        G1_bar_extreme_gap_q:
+        - 3.0
+        - 8.0
+        - 14.3
+        G1_share_clear: 0.5
+        G1_share_reaching_runner: 0.0
+        G2_notes_clear_share: 0.78
+        G2_notes_own_side_share: 1.0
+        G2_notes: 50
+        G3_bar_median_gap_q:
+        - 10.0
+        - 20.0
+        - 22.0
+        G3_share_clear: 1.0
+        lane_gap_q:
+        - 5.0
+        - 15.0
+        - 19.0
+        per_piece_median_G1:
+          BWV 774.1: 5.0
+          BWV 775.1: 9.0
+      bass runner / top companion / C>4:
+        bars: 40
+        G1_bar_extreme_gap_q:
+        - -1.0
+        - 3.0
+        - 14.1
+        G1_share_clear: 0.25
+        G1_share_reaching_runner: 0.25
+        G2_notes_clear_share: 0.547
+        G2_notes_own_side_share: 0.944
+        G2_notes: 287
+        G3_bar_median_gap_q:
+        - 8.0
+        - 14.0
+        - 24.1
+        G3_share_clear: 0.925
+        lane_gap_q:
+        - 4.9
+        - 9.5
+        - 19.1
+        per_piece_median_G1:
+          BWV 776.1: 3.0
+          BWV 779.1: 7.0
+          BWV 780.1: 6.0
+      bass runner / top companion / H:
+        bars: 7
+        G1_bar_extreme_gap_q:
+        - 8.0
+        - 22.0
+        - 25.4
+        G1_share_clear: 0.857
+        G1_share_reaching_runner: 0.0
+        G2_notes_clear_share: 0.857
+        G2_notes_own_side_share: 1.0
+        G2_notes: 7
+        G3_bar_median_gap_q:
+        - 11.8
+        - 26.0
+        - 28.4
+        G3_share_clear: 1.0
+        lane_gap_q:
+        - 8.0
+        - 22.0
+        - 25.4
+        per_piece_median_G1:
+          BWV 774.1: 23.0
+      bass runner / top companion / R':
+        bars: 53
+        G1_bar_extreme_gap_q:
+        - 2.0
+        - 7.0
+        - 14.8
+        G1_share_clear: 0.491
+        G1_share_reaching_runner: 0.057
+        G2_notes_clear_share: 0.787
+        G2_notes_own_side_share: 0.98
+        G2_notes: 460
+        G3_bar_median_gap_q:
+        - 9.6
+        - 18.0
+        - 24.0
+        G3_share_clear: 0.943
+        lane_gap_q:
+        - 5.2
+        - 14.0
+        - 19.0
+        per_piece_median_G1:
+          BWV 773.1: 0.0
+          BWV 774.1: 13.0
+          BWV 777.1: 14.0
+          BWV 778.1: 4.5
+          BWV 780.1: 9.0
+          BWV 782.1: 10.5
+          BWV 784.1: 2.0
+          BWV 786.1: 10.0
+      top runner / bass companion / ALL:
+        bars: 154
+        G1_bar_extreme_gap_q:
+        - 2.0
+        - 10.0
+        - 17.0
+        G1_share_clear: 0.578
+        G1_share_reaching_runner: 0.058
+        G2_notes_clear_share: 0.786
+        G2_notes_own_side_share: 0.974
+        G2_notes: 927
+        G3_bar_median_gap_q:
+        - 11.0
+        - 19.0
+        - 27.7
+        G3_share_clear: 0.974
+        lane_gap_q:
+        - 7.0
+        - 13.5
+        - 22.7
+        per_piece_median_G1:
+          BWV 772.1: 7.0
+          BWV 773.1: 2.5
+          BWV 774.1: 10.0
+          BWV 775.1: 12.0
+          BWV 776.1: 15.0
+          BWV 777.1: 10.0
+          BWV 778.1: 11.5
+          BWV 779.1: 14.0
+          BWV 780.1: 6.0
+          BWV 782.1: 8.0
+          BWV 783.1: 9.0
+          BWV 784.1: 2.0
+          BWV 786.1: 10.5
+      top runner / bass companion / C<=4:
+        bars: 33
+        G1_bar_extreme_gap_q:
+        - 7.0
+        - 12.0
+        - 15.6
+        G1_share_clear: 0.818
+        G1_share_reaching_runner: 0.0
+        G2_notes_clear_share: 0.902
+        G2_notes_own_side_share: 1.0
+        G2_notes: 92
+        G3_bar_median_gap_q:
+        - 9.6
+        - 17.0
+        - 25.6
+        G3_share_clear: 0.97
+        lane_gap_q:
+        - 7.6
+        - 14.0
+        - 21.8
+        per_piece_median_G1:
+          BWV 774.1: 10.5
+          BWV 775.1: 12.0
+          BWV 777.1: 12.0
+      top runner / bass companion / C>4:
+        bars: 52
+        G1_bar_extreme_gap_q:
+        - 2.0
+        - 10.5
+        - 19.0
+        G1_share_clear: 0.615
+        G1_share_reaching_runner: 0.038
+        G2_notes_clear_share: 0.863
+        G2_notes_own_side_share: 0.984
+        G2_notes: 387
+        G3_bar_median_gap_q:
+        - 17.0
+        - 23.0
+        - 28.9
+        G3_share_clear: 1.0
+        lane_gap_q:
+        - 9.0
+        - 17.5
+        - 24.0
+        per_piece_median_G1:
+          BWV 772.1: 7.5
+          BWV 776.1: 15.0
+          BWV 779.1: 14.0
+          BWV 783.1: 9.0
+          BWV 784.1: 2.0
+          BWV 786.1: 11.5
+      top runner / bass companion / H:
+        bars: 6
+        G1_bar_extreme_gap_q:
+        - 7.0
+        - 16.0
+        - 22.0
+        G1_share_clear: 0.667
+        G1_share_reaching_runner: 0.0
+        G2_notes_clear_share: 0.667
+        G2_notes_own_side_share: 1.0
+        G2_notes: 6
+        G3_bar_median_gap_q:
+        - 11.0
+        - 19.0
+        - 25.0
+        G3_share_clear: 1.0
+        lane_gap_q:
+        - 7.0
+        - 16.0
+        - 22.0
+        per_piece_median_G1:
+          BWV 774.1: 9.5
+      top runner / bass companion / R':
+        bars: 63
+        G1_bar_extreme_gap_q:
+        - 0.2
+        - 6.0
+        - 14.8
+        G1_share_clear: 0.413
+        G1_share_reaching_runner: 0.111
+        G2_notes_clear_share: 0.697
+        G2_notes_own_side_share: 0.959
+        G2_notes: 442
+        G3_bar_median_gap_q:
+        - 10.0
+        - 18.0
+        - 22.8
+        G3_share_clear: 0.952
+        lane_gap_q:
+        - 5.0
+        - 12.0
+        - 18.8
+        per_piece_median_G1:
+          BWV 772.1: 5.0
+          BWV 773.1: 2.5
+          BWV 774.1: 5.0
+          BWV 775.1: 14.0
+          BWV 777.1: 9.0
+          BWV 778.1: 9.0
+          BWV 780.1: 6.0
+          BWV 782.1: 6.5
+          BWV 786.1: 9.0
+  lute:
+    pieces: 3
+    movement_bars: 199
+    lone_owner:
+      lone_runner_bars: 161
+      top: 0.994
+      bass: 0.006
+    ranks:
+      top:
+        bar_median_home_q:
+        - 57.6
+        - 60.0
+        - 62.4
+        m1_home_q:
+        - 59.678
+        - 60.045
+        - 61.815
+        apex_h_q:
+        - 10.447
+        - 12.414
+        - 12.676
+        m1_apex_frac_q:
+        - 0.11
+        - 0.145
+        - 0.429
+        apex_first_occurrence_frac_median: 0.15
+        apex_last_occurrence_frac_median: 0.862
+        shapes:
+          early_corridor: 2
+          mid_crest: 1
+        gather_q:
+        - -2.57
+        - -2.508
+        - -2.471
+        reach_low_q:
+        - -6.8
+        - -6.0
+        - -3.6
+        reach_high_q:
+        - 5.32
+        - 7.0
+        - 7.8
+        state_home_median_of_pieces:
+          top: 60.0
+          bass: null
+          none: 64.0
+          multi: null
+      bass:
+        bar_median_home_q:
+        - 43.0
+        - 43.0
+        - 43.0
+        m1_home_q:
+        - 44.06
+        - 45.037
+        - 46.785
+        apex_h_q:
+        - 10.415
+        - 12.963
+        - 18.74
+        m1_apex_frac_q:
+        - 0.123
+        - 0.253
+        - 0.451
+        apex_first_occurrence_frac_median: 0.255
+        apex_last_occurrence_frac_median: 0.455
+        shapes:
+          mid_crest: 1
+          early_corridor: 2
+        gather_q:
+        - -2.63
+        - 0.111
+        - 1.478
+        reach_low_q:
+        - -11.0
+        - -7.0
+        - -5.4
+        reach_high_q:
+        - 5.92
+        - 9.6
+        - 10.72
+        state_home_median_of_pieces:
+          top: 43.0
+          bass: null
+          none: 40.0
+          multi: null
+    gaps:
+      top_bass:
+        bar_median_gap_q:
+        - 10.0
+        - 17.0
+        - 27.0
+        bars: 186
+        downbeat_gap_q:
+        - 6.0
+        - 16.0
+        - 28.0
+        downbeat_crossed_share: 0.0
+        downbeat_unison_share: 0.0
+        bar_median_gap_q_by_runner_state:
+          top:
+          - 10.0
+          - 16.0
+          - 24.0
+          bass:
+          - 9.0
+          - 9.0
+          - 9.0
+          none:
+          - 8.0
+          - 24.0
+          - 32.0
+          multi: null
+    docks: {}
+    phi: {}
+    clearance:
+      bass runner / top companion / ALL:
+        bars: 1
+        G1_bar_extreme_gap_q:
+        - 4.0
+        - 4.0
+        - 4.0
+        G1_share_clear: 0.0
+        G1_share_reaching_runner: 0.0
+        G2_notes_clear_share: 0.0
+        G2_notes_own_side_share: 1.0
+        G2_notes: 6
+        G3_bar_median_gap_q:
+        - 9.0
+        - 9.0
+        - 9.0
+        G3_share_clear: 1.0
+        lane_gap_q:
+        - 5.0
+        - 5.0
+        - 5.0
+        per_piece_median_G1: {}
+      bass runner / top companion / C>4:
+        bars: 1
+        G1_bar_extreme_gap_q:
+        - 4.0
+        - 4.0
+        - 4.0
+        G1_share_clear: 0.0
+        G1_share_reaching_runner: 0.0
+        G2_notes_clear_share: 0.0
+        G2_notes_own_side_share: 1.0
+        G2_notes: 6
+        G3_bar_median_gap_q:
+        - 9.0
+        - 9.0
+        - 9.0
+        G3_share_clear: 1.0
+        lane_gap_q:
+        - 5.0
+        - 5.0
+        - 5.0
+        per_piece_median_G1: {}
+      top runner / bass companion / ALL:
+        bars: 150
+        G1_bar_extreme_gap_q:
+        - 0.0
+        - 5.0
+        - 12.0
+        G1_share_clear: 0.267
+        G1_share_reaching_runner: 0.147
+        G2_notes_clear_share: 0.599
+        G2_notes_own_side_share: 0.944
+        G2_notes: 574
+        G3_bar_median_gap_q:
+        - 10.0
+        - 16.0
+        - 24.0
+        G3_share_clear: 0.973
+        lane_gap_q:
+        - 5.0
+        - 12.0
+        - 19.0
+        per_piece_median_G1:
+          BWV 995.1: 5.5
+          BWV 997.1: 3.5
+          BWV 999.1: 5.0
+      top runner / bass companion / C<=4:
+        bars: 89
+        G1_bar_extreme_gap_q:
+        - 0.8
+        - 5.0
+        - 12.0
+        G1_share_clear: 0.225
+        G1_share_reaching_runner: 0.101
+        G2_notes_clear_share: 0.573
+        G2_notes_own_side_share: 0.957
+        G2_notes: 302
+        G3_bar_median_gap_q:
+        - 9.8
+        - 16.0
+        - 24.0
+        G3_share_clear: 0.955
+        lane_gap_q:
+        - 5.0
+        - 12.0
+        - 20.0
+        per_piece_median_G1:
+          BWV 995.1: 4.0
+          BWV 997.1: 5.0
+          BWV 999.1: 5.0
+      top runner / bass companion / C>4:
+        bars: 38
+        G1_bar_extreme_gap_q:
+        - -1.3
+        - 3.0
+        - 11.9
+        G1_share_clear: 0.289
+        G1_share_reaching_runner: 0.237
+        G2_notes_clear_share: 0.632
+        G2_notes_own_side_share: 0.939
+        G2_notes: 231
+        G3_bar_median_gap_q:
+        - 11.7
+        - 15.0
+        - 22.0
+        G3_share_clear: 1.0
+        lane_gap_q:
+        - 4.7
+        - 10.0
+        - 18.3
+        per_piece_median_G1:
+          BWV 995.1: 4.5
+          BWV 997.1: 3.0
+      top runner / bass companion / H:
+        bars: 23
+        G1_bar_extreme_gap_q:
+        - -3.2
+        - 7.0
+        - 15.2
+        G1_share_clear: 0.391
+        G1_share_reaching_runner: 0.174
+        G2_notes_clear_share: 0.61
+        G2_notes_own_side_share: 0.878
+        G2_notes: 41
+        G3_bar_median_gap_q:
+        - 12.2
+        - 21.0
+        - 27.4
+        G3_share_clear: 1.0
+        lane_gap_q:
+        - 3.0
+        - 14.0
+        - 19.0
+        per_piece_median_G1:
+          BWV 995.1: 7.0
+          BWV 997.1: 12.0
+  plus850:
+    pieces: 1
+    movement_bars: 35
+    lone_owner:
+      lone_runner_bars: 31
+      top: 1.0
+      bass: 0.0
+    ranks:
+      top:
+        bar_median_home_q:
+        - 70.0
+        - 70.0
+        - 70.0
+        m1_home_q:
+        - 69.941
+        - 69.941
+        - 69.941
+        apex_h_q:
+        - 13.059
+        - 13.059
+        - 13.059
+        m1_apex_frac_q:
+        - 0.235
+        - 0.235
+        - 0.235
+        apex_first_occurrence_frac_median: 0.252
+        apex_last_occurrence_frac_median: 0.951
+        shapes:
+          early_corridor: 1
+        gather_q:
+        - 0.142
+        - 0.142
+        - 0.142
+        reach_low_q:
+        - -8.9
+        - -8.9
+        - -8.9
+        reach_high_q:
+        - 6.3
+        - 6.3
+        - 6.3
+        state_home_median_of_pieces:
+          top: 71.0
+          bass: null
+          none: null
+          multi: null
+      bass:
+        bar_median_home_q:
+        - 47.0
+        - 47.0
+        - 47.0
+        m1_home_q:
+        - 50.088
+        - 50.088
+        - 50.088
+        apex_h_q:
+        - 11.912
+        - 11.912
+        - 11.912
+        m1_apex_frac_q:
+        - 0.0
+        - 0.0
+        - 0.0
+        apex_first_occurrence_frac_median: 0.917
+        apex_last_occurrence_frac_median: 0.917
+        shapes:
+          early_corridor: 1
+        gather_q:
+        - 8.69
+        - 8.69
+        - 8.69
+        reach_low_q:
+        - -7.8
+        - -7.8
+        - -7.8
+        reach_high_q:
+        - 8.2
+        - 8.2
+        - 8.2
+        state_home_median_of_pieces:
+          top: 47.0
+          bass: null
+          none: null
+          multi: null
+    gaps:
+      top_bass:
+        bar_median_gap_q:
+        - 14.6
+        - 24.0
+        - 31.0
+        bars: 33
+        downbeat_gap_q:
+        - 22.8
+        - 28.0
+        - 33.6
+        downbeat_crossed_share: 0.0
+        downbeat_unison_share: 0.0
+        bar_median_gap_q_by_runner_state:
+          top:
+          - 14.0
+          - 24.0
+          - 31.0
+          bass: null
+          none: null
+          multi:
+          - 19.5
+          - 25.5
+          - 31.5
+    docks: {}
+    phi: {}
+    clearance:
+      top runner / bass companion / ALL:
+        bars: 31
+        G1_bar_extreme_gap_q:
+        - 0.0
+        - 7.0
+        - 16.0
+        G1_share_clear: 0.355
+        G1_share_reaching_runner: 0.161
+        G2_notes_clear_share: 0.692
+        G2_notes_own_side_share: 0.938
+        G2_notes: 130
+        G3_bar_median_gap_q:
+        - 14.0
+        - 24.0
+        - 31.0
+        G3_share_clear: 0.968
+        lane_gap_q:
+        - 9.0
+        - 15.0
+        - 23.0
+        per_piece_median_G1:
+          BWV 850.1: 7.0
+      top runner / bass companion / C<=4:
+        bars: 28
+        G1_bar_extreme_gap_q:
+        - 0.0
+        - 7.0
+        - 15.3
+        G1_share_clear: 0.357
+        G1_share_reaching_runner: 0.143
+        G2_notes_clear_share: 0.705
+        G2_notes_own_side_share: 0.964
+        G2_notes: 112
+        G3_bar_median_gap_q:
+        - 17.5
+        - 24.0
+        - 31.0
+        G3_share_clear: 1.0
+        lane_gap_q:
+        - 11.1
+        - 15.5
+        - 23.0
+        per_piece_median_G1:
+          BWV 850.1: 7.0
+      top runner / bass companion / C>4:
+        bars: 1
+        G1_bar_extreme_gap_q:
+        - 7.0
+        - 7.0
+        - 7.0
+        G1_share_clear: 0.0
+        G1_share_reaching_runner: 0.0
+        G2_notes_clear_share: 0.875
+        G2_notes_own_side_share: 1.0
+        G2_notes: 8
+        G3_bar_median_gap_q:
+        - 17.0
+        - 17.0
+        - 17.0
+        G3_share_clear: 1.0
+        lane_gap_q:
+        - 12.0
+        - 12.0
+        - 12.0
+        per_piece_median_G1: {}
+      top runner / bass companion / H:
+        bars: 1
+        G1_bar_extreme_gap_q:
+        - 20.0
+        - 20.0
+        - 20.0
+        G1_share_clear: 1.0
+        G1_share_reaching_runner: 0.0
+        G2_notes_clear_share: 1.0
+        G2_notes_own_side_share: 1.0
+        G2_notes: 1
+        G3_bar_median_gap_q:
+        - 27.0
+        - 27.0
+        - 27.0
+        G3_share_clear: 1.0
+        lane_gap_q:
+        - 20.0
+        - 20.0
+        - 20.0
+        per_piece_median_G1: {}
+      top runner / bass companion / R':
+        bars: 1
+        G1_bar_extreme_gap_q:
+        - -9.0
+        - -9.0
+        - -9.0
+        G1_share_clear: 0.0
+        G1_share_reaching_runner: 1.0
+        G2_notes_clear_share: 0.333
+        G2_notes_own_side_share: 0.556
+        G2_notes: 9
+        G3_bar_median_gap_q:
+        - 0.0
+        - 0.0
+        - 0.0
+        G3_share_clear: 0.0
+        lane_gap_q:
+        - -9.0
+        - -9.0
+        - -9.0
+        per_piece_median_G1: {}
+bands:
+- measure: prel2fig per-piece home median, top (rank schema)
+  value: 71.0
+  predicted_band: 70-72
+  in_band: 'yes'
+- measure: prel2fig per-piece home median, bass (rank schema)
+  value: 54.0
+  predicted_band: 53-55
+  in_band: 'yes'
+- measure: prel2fig G3 bar-median gap >= 8 share, top runner
+  value: 0.939
+  predicted_band: '>= .90'
+  in_band: 'yes'
+- measure: prel2fig G3 bar-median gap >= 8 share, bass runner
+  value: 0.951
+  predicted_band: '>= .90'
+  in_band: 'yes'
+caveats:
+- '#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them; quote-class and checker-calibration
+  results inherit this'
+schema_vs_register_frame_yaml:
+  per_piece:
+  - movement: BWV 847.1
+    in_register_frame_yaml: true
+    top:
+      rank_schema_home: 76.5
+      m1_home: 76.662
+      yaml_home: 76.66
+    bass:
+      rank_schema_home: 53.0
+      m1_home: 53.958
+      yaml_home: 53.96
+  - movement: BWV 848.1
+    in_register_frame_yaml: true
+    top:
+      rank_schema_home: 73.0
+      m1_home: 72.766
+      yaml_home: 72.77
+    bass:
+      rank_schema_home: 56.0
+      m1_home: 57.093
+      yaml_home: 57.09
+  - movement: BWV 856.1
+    in_register_frame_yaml: true
+    top:
+      rank_schema_home: 70.0
+      m1_home: 70.581
+      yaml_home: 70.58
+    bass:
+      rank_schema_home: 52.0
+      m1_home: 52.705
+      yaml_home: 52.7
+  - movement: BWV 858.1
+    in_register_frame_yaml: true
+    top:
+      rank_schema_home: 71.5
+      m1_home: 72.007
+      yaml_home: 72.01
+    bass:
+      rank_schema_home: 52.0
+      m1_home: 52.74
+      yaml_home: 52.74
+  - movement: BWV 860.1
+    in_register_frame_yaml: true
+    top:
+      rank_schema_home: 69.0
+      m1_home: 69.206
+      yaml_home: 69.21
+    bass:
+      rank_schema_home: 55.0
+      m1_home: 52.848
+      yaml_home: 52.85
+  - movement: BWV 871.1
+    in_register_frame_yaml: true
+    top:
+      rank_schema_home: 68.0
+      m1_home: 67.978
+      yaml_home: 67.98
+    bass:
+      rank_schema_home: 53.0
+      m1_home: 53.368
+      yaml_home: 53.37
+  - movement: BWV 875.1
+    in_register_frame_yaml: true
+    top:
+      rank_schema_home: 68.0
+      m1_home: 68.469
+      yaml_home: 68.47
+    bass:
+      rank_schema_home: 55.0
+      m1_home: 55.095
+      yaml_home: 55.1
+  - movement: BWV 877.1
+    in_register_frame_yaml: true
+    top:
+      rank_schema_home: 71.0
+      m1_home: 71.347
+      yaml_home: 71.35
+    bass:
+      rank_schema_home: 51.0
+      m1_home: 51.758
+      yaml_home: 51.76
+  - movement: BWV 879.1
+    in_register_frame_yaml: true
+    top:
+      rank_schema_home: 71.0
+      m1_home: 71.056
+      yaml_home: 71.06
+    bass:
+      rank_schema_home: 54.0
+      m1_home: 53.135
+      yaml_home: 53.14
+  - movement: BWV 882.1
+    in_register_frame_yaml: true
+    top:
+      rank_schema_home: 71.0
+      m1_home: 72.092
+      yaml_home: 72.09
+    bass:
+      rank_schema_home: 54.0
+      m1_home: 54.854
+      yaml_home: 54.85
+  - movement: BWV 889.1
+    in_register_frame_yaml: true
+    top:
+      rank_schema_home: 69.5
+      m1_home: 69.87
+      yaml_home: 69.87
+    bass:
+      rank_schema_home: 52.5
+      m1_home: 53.279
+      yaml_home: 53.28
+  - movement: BWV 924.1
+    in_register_frame_yaml: true
+    top:
+      rank_schema_home: 71.5
+      m1_home: 69.729
+      yaml_home: 69.73
+    bass:
+      rank_schema_home: 43.0
+      m1_home: 52.838
+      yaml_home: 52.84
+  - movement: BWV 935.1
+    in_register_frame_yaml: true
+    top:
+      rank_schema_home: 70.0
+      m1_home: 71.551
+      yaml_home: 71.55
+    bass:
+      rank_schema_home: 54.5
+      m1_home: 53.807
+      yaml_home: 53.81
+  - movement: BWV 937.1
+    in_register_frame_yaml: true
+    top:
+      rank_schema_home: 71.0
+      m1_home: 70.853
+      yaml_home: 70.85
+    bass:
+      rank_schema_home: 54.0
+      m1_home: 54.657
+      yaml_home: 54.66
+  - movement: BWV 938.1
+    in_register_frame_yaml: true
+    top:
+      rank_schema_home: 74.0
+      m1_home: 72.818
+      yaml_home: 72.82
+    bass:
+      rank_schema_home: 54.0
+      m1_home: 55.099
+      yaml_home: 55.1
+  differences:
+    top rank_schema minus yaml:
+      median: -0.21
+      q:
+      - -0.886
+      - -0.21
+      - 0.8
+      n: 15
+    top m1 minus yaml:
+      median: -0.001
+      q:
+      - -0.004
+      - -0.001
+      - 0.002
+      n: 15
+    bass rank_schema minus yaml:
+      median: -0.74
+      q:
+      - -1.096
+      - -0.74
+      - 0.792
+      n: 15
+    bass m1 minus yaml:
+      median: -0.002
+      q:
+      - -0.004
+      - -0.002
+      - 0.004
+      n: 15
+  reading: 'report only (C11): the engine''s N=2 rows stay register_frame.yaml''s M1 values; the rank schema is the N>=3 artefact''s home, measured
+    here beside it'

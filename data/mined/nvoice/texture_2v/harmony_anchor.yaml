@@ -1,0 +1,468 @@
+prel2fig:
+  definition: runner SET change over adjacent bar pairs with no tacet voice; anchors read at the second bar's downbeat (module
+    docstring). The two METRICAL anchors are reported beside the harmonic ones and decide no harmonic claim.
+  caveats:
+  - the five anchors are NOT independent and no multiple-comparison correction was pre-registered (the probe reported the
+    five rates side by side); read a single firing anchor as one test out of five.
+  - 'where a METRICAL anchor fires beside a harmonic one, the two are confounded: a population whose runner changes carry
+    a bar period (the engine''s own D.trade swaps on such a period) will show a harmonic anchor that lies on that period.
+    The record states both so the confound is visible, and resolves neither.'
+  - a Y group with no pairs leaves its rate None and cannot anchor; that is recorded, never read as no effect.
+  pooled:
+    changes: 304
+    pairs: 677
+    rate: 0.449
+  runner_set_tenure_bars_q10_50_90:
+  - 1.0
+  - 1.0
+  - 4.0
+  by_anchor:
+    keyarea_start: &id001
+      anchor:
+        changes: 109
+        pairs: 232
+        rate: 0.47
+      no_anchor:
+        changes: 195
+        pairs: 445
+        rate: 0.438
+      fisher_change_greater_at_anchor_p: 0.2407
+      anchored: false
+    local_key_change_at_downbeat: &id002
+      anchor:
+        changes: 63
+        pairs: 142
+        rate: 0.444
+      no_anchor:
+        changes: 241
+        pairs: 535
+        rate: 0.45
+      fisher_change_greater_at_anchor_p: 0.594
+      anchored: false
+    arrival_dominant_to_tonic: &id003
+      anchor:
+        changes: 31
+        pairs: 49
+        rate: 0.633
+      no_anchor:
+        changes: 273
+        pairs: 628
+        rate: 0.435
+      fisher_change_greater_at_anchor_p: 0.0057
+      anchored: true
+    odd_bar_number (METRICAL): &id004
+      anchor:
+        changes: 165
+        pairs: 332
+        rate: 0.497
+      no_anchor:
+        changes: 139
+        pairs: 345
+        rate: 0.403
+      fisher_change_greater_at_anchor_p: 0.0086
+      anchored: true
+    bar_starts_a_four_bar_group (METRICAL): &id005
+      anchor:
+        changes: 87
+        pairs: 163
+        rate: 0.534
+      no_anchor:
+        changes: 217
+        pairs: 514
+        rate: 0.422
+      fisher_change_greater_at_anchor_p: 0.0082
+      anchored: true
+  negative_result:
+    negative_claim: runner-set changes are not anchored to harmony
+    method: per adjacent bar pair with no tacet voice, P(runner-set change | anchor at the second bar's downbeat) against
+      P(change | no anchor), one-sided Fisher p < .05; the negative holds when no HARMONIC anchor reaches it
+    evidence:
+      pooled:
+        changes: 304
+        pairs: 677
+        rate: 0.449
+      harmonic_anchors_that_anchor:
+      - arrival_dominant_to_tonic
+      harmonic:
+        keyarea_start: *id001
+        local_key_change_at_downbeat: *id002
+        arrival_dominant_to_tonic: *id003
+      metrical_reported_beside_them:
+        odd_bar_number (METRICAL): *id004
+        bar_starts_a_four_bar_group (METRICAL): *id005
+    verdict: negative refuted
+    source: 'prelude_voices.md sec 4.3 (negative results: the wf2 anchor.py port S0 owed)'
+motion2:
+  definition: runner SET change over adjacent bar pairs with no tacet voice; anchors read at the second bar's downbeat (module
+    docstring). The two METRICAL anchors are reported beside the harmonic ones and decide no harmonic claim.
+  caveats:
+  - the five anchors are NOT independent and no multiple-comparison correction was pre-registered (the probe reported the
+    five rates side by side); read a single firing anchor as one test out of five.
+  - 'where a METRICAL anchor fires beside a harmonic one, the two are confounded: a population whose runner changes carry
+    a bar period (the engine''s own D.trade swaps on such a period) will show a harmonic anchor that lies on that period.
+    The record states both so the confound is visible, and resolves neither.'
+  - a Y group with no pairs leaves its rate None and cannot anchor; that is recorded, never read as no effect.
+  pooled:
+    changes: 49
+    pairs: 108
+    rate: 0.454
+  runner_set_tenure_bars_q10_50_90:
+  - 1.0
+  - 1.0
+  - 3.6
+  by_anchor:
+    keyarea_start: &id006
+      anchor:
+        changes: 14
+        pairs: 34
+        rate: 0.412
+      no_anchor:
+        changes: 35
+        pairs: 74
+        rate: 0.473
+      fisher_change_greater_at_anchor_p: 0.7882
+      anchored: false
+    local_key_change_at_downbeat: &id007
+      anchor:
+        changes: 9
+        pairs: 22
+        rate: 0.409
+      no_anchor:
+        changes: 40
+        pairs: 86
+        rate: 0.465
+      fisher_change_greater_at_anchor_p: 0.7604
+      anchored: false
+    arrival_dominant_to_tonic: &id008
+      anchor:
+        changes: 11
+        pairs: 15
+        rate: 0.733
+      no_anchor:
+        changes: 38
+        pairs: 93
+        rate: 0.409
+      fisher_change_greater_at_anchor_p: 0.0191
+      anchored: true
+    odd_bar_number (METRICAL): &id009
+      anchor:
+        changes: 27
+        pairs: 52
+        rate: 0.519
+      no_anchor:
+        changes: 22
+        pairs: 56
+        rate: 0.393
+      fisher_change_greater_at_anchor_p: 0.1303
+      anchored: false
+    bar_starts_a_four_bar_group (METRICAL): &id010
+      anchor:
+        changes: 12
+        pairs: 25
+        rate: 0.48
+      no_anchor:
+        changes: 37
+        pairs: 83
+        rate: 0.446
+      fisher_change_greater_at_anchor_p: 0.4698
+      anchored: false
+  negative_result:
+    negative_claim: runner-set changes are not anchored to harmony
+    method: per adjacent bar pair with no tacet voice, P(runner-set change | anchor at the second bar's downbeat) against
+      P(change | no anchor), one-sided Fisher p < .05; the negative holds when no HARMONIC anchor reaches it
+    evidence:
+      pooled:
+        changes: 49
+        pairs: 108
+        rate: 0.454
+      harmonic_anchors_that_anchor:
+      - arrival_dominant_to_tonic
+      harmonic:
+        keyarea_start: *id006
+        local_key_change_at_downbeat: *id007
+        arrival_dominant_to_tonic: *id008
+      metrical_reported_beside_them:
+        odd_bar_number (METRICAL): *id009
+        bar_starts_a_four_bar_group (METRICAL): *id010
+    verdict: negative refuted
+    source: 'prelude_voices.md sec 4.3 (negative results: the wf2 anchor.py port S0 owed)'
+inv2fig:
+  definition: runner SET change over adjacent bar pairs with no tacet voice; anchors read at the second bar's downbeat (module
+    docstring). The two METRICAL anchors are reported beside the harmonic ones and decide no harmonic claim.
+  caveats:
+  - the five anchors are NOT independent and no multiple-comparison correction was pre-registered (the probe reported the
+    five rates side by side); read a single firing anchor as one test out of five.
+  - 'where a METRICAL anchor fires beside a harmonic one, the two are confounded: a population whose runner changes carry
+    a bar period (the engine''s own D.trade swaps on such a period) will show a harmonic anchor that lies on that period.
+    The record states both so the confound is visible, and resolves neither.'
+  - a Y group with no pairs leaves its rate None and cannot anchor; that is recorded, never read as no effect.
+  pooled:
+    changes: 241
+    pairs: 415
+    rate: 0.581
+  runner_set_tenure_bars_q10_50_90:
+  - 1.0
+  - 1.0
+  - 3.0
+  by_anchor:
+    keyarea_start: &id011
+      anchor:
+        changes: 60
+        pairs: 106
+        rate: 0.566
+      no_anchor:
+        changes: 181
+        pairs: 309
+        rate: 0.586
+      fisher_change_greater_at_anchor_p: 0.6813
+      anchored: false
+    local_key_change_at_downbeat: &id012
+      anchor:
+        changes: 25
+        pairs: 49
+        rate: 0.51
+      no_anchor:
+        changes: 216
+        pairs: 366
+        rate: 0.59
+      fisher_change_greater_at_anchor_p: 0.8882
+      anchored: false
+    arrival_dominant_to_tonic: &id013
+      anchor:
+        changes: 21
+        pairs: 28
+        rate: 0.75
+      no_anchor:
+        changes: 220
+        pairs: 387
+        rate: 0.568
+      fisher_change_greater_at_anchor_p: 0.0438
+      anchored: true
+    odd_bar_number (METRICAL): &id014
+      anchor:
+        changes: 120
+        pairs: 204
+        rate: 0.588
+      no_anchor:
+        changes: 121
+        pairs: 211
+        rate: 0.573
+      fisher_change_greater_at_anchor_p: 0.4187
+      anchored: false
+    bar_starts_a_four_bar_group (METRICAL): &id015
+      anchor:
+        changes: 58
+        pairs: 100
+        rate: 0.58
+      no_anchor:
+        changes: 183
+        pairs: 315
+        rate: 0.581
+      fisher_change_greater_at_anchor_p: 0.5542
+      anchored: false
+  negative_result:
+    negative_claim: runner-set changes are not anchored to harmony
+    method: per adjacent bar pair with no tacet voice, P(runner-set change | anchor at the second bar's downbeat) against
+      P(change | no anchor), one-sided Fisher p < .05; the negative holds when no HARMONIC anchor reaches it
+    evidence:
+      pooled:
+        changes: 241
+        pairs: 415
+        rate: 0.581
+      harmonic_anchors_that_anchor:
+      - arrival_dominant_to_tonic
+      harmonic:
+        keyarea_start: *id011
+        local_key_change_at_downbeat: *id012
+        arrival_dominant_to_tonic: *id013
+      metrical_reported_beside_them:
+        odd_bar_number (METRICAL): *id014
+        bar_starts_a_four_bar_group (METRICAL): *id015
+    verdict: negative refuted
+    source: 'prelude_voices.md sec 4.3 (negative results: the wf2 anchor.py port S0 owed)'
+lute:
+  definition: runner SET change over adjacent bar pairs with no tacet voice; anchors read at the second bar's downbeat (module
+    docstring). The two METRICAL anchors are reported beside the harmonic ones and decide no harmonic claim.
+  caveats:
+  - the five anchors are NOT independent and no multiple-comparison correction was pre-registered (the probe reported the
+    five rates side by side); read a single firing anchor as one test out of five.
+  - 'where a METRICAL anchor fires beside a harmonic one, the two are confounded: a population whose runner changes carry
+    a bar period (the engine''s own D.trade swaps on such a period) will show a harmonic anchor that lies on that period.
+    The record states both so the confound is visible, and resolves neither.'
+  - a Y group with no pairs leaves its rate None and cannot anchor; that is recorded, never read as no effect.
+  pooled:
+    changes: 25
+    pairs: 177
+    rate: 0.141
+  runner_set_tenure_bars_q10_50_90:
+  - 1.0
+  - 2.0
+  - 11.7
+  by_anchor:
+    keyarea_start: &id016
+      anchor:
+        changes: 4
+        pairs: 42
+        rate: 0.095
+      no_anchor:
+        changes: 21
+        pairs: 135
+        rate: 0.156
+      fisher_change_greater_at_anchor_p: 0.8955
+      anchored: false
+    local_key_change_at_downbeat: &id017
+      anchor:
+        changes: 3
+        pairs: 32
+        rate: 0.094
+      no_anchor:
+        changes: 22
+        pairs: 145
+        rate: 0.152
+      fisher_change_greater_at_anchor_p: 0.8749
+      anchored: false
+    arrival_dominant_to_tonic: &id018
+      anchor:
+        changes: 2
+        pairs: 13
+        rate: 0.154
+      no_anchor:
+        changes: 23
+        pairs: 164
+        rate: 0.14
+      fisher_change_greater_at_anchor_p: 0.5749
+      anchored: false
+    odd_bar_number (METRICAL): &id019
+      anchor:
+        changes: 12
+        pairs: 88
+        rate: 0.136
+      no_anchor:
+        changes: 13
+        pairs: 89
+        rate: 0.146
+      fisher_change_greater_at_anchor_p: 0.6554
+      anchored: false
+    bar_starts_a_four_bar_group (METRICAL): &id020
+      anchor:
+        changes: 4
+        pairs: 42
+        rate: 0.095
+      no_anchor:
+        changes: 21
+        pairs: 135
+        rate: 0.156
+      fisher_change_greater_at_anchor_p: 0.8955
+      anchored: false
+  negative_result:
+    negative_claim: runner-set changes are not anchored to harmony
+    method: per adjacent bar pair with no tacet voice, P(runner-set change | anchor at the second bar's downbeat) against
+      P(change | no anchor), one-sided Fisher p < .05; the negative holds when no HARMONIC anchor reaches it
+    evidence:
+      pooled:
+        changes: 25
+        pairs: 177
+        rate: 0.141
+      harmonic_anchors_that_anchor: []
+      harmonic:
+        keyarea_start: *id016
+        local_key_change_at_downbeat: *id017
+        arrival_dominant_to_tonic: *id018
+      metrical_reported_beside_them:
+        odd_bar_number (METRICAL): *id019
+        bar_starts_a_four_bar_group (METRICAL): *id020
+    verdict: negative holds
+    source: 'prelude_voices.md sec 4.3 (negative results: the wf2 anchor.py port S0 owed)'
+plus850:
+  definition: runner SET change over adjacent bar pairs with no tacet voice; anchors read at the second bar's downbeat (module
+    docstring). The two METRICAL anchors are reported beside the harmonic ones and decide no harmonic claim.
+  caveats:
+  - the five anchors are NOT independent and no multiple-comparison correction was pre-registered (the probe reported the
+    five rates side by side); read a single firing anchor as one test out of five.
+  - 'where a METRICAL anchor fires beside a harmonic one, the two are confounded: a population whose runner changes carry
+    a bar period (the engine''s own D.trade swaps on such a period) will show a harmonic anchor that lies on that period.
+    The record states both so the confound is visible, and resolves neither.'
+  - a Y group with no pairs leaves its rate None and cannot anchor; that is recorded, never read as no effect.
+  pooled:
+    changes: 2
+    pairs: 32
+    rate: 0.062
+  runner_set_tenure_bars_q10_50_90:
+  - 2.2
+  - 3.0
+  - 23.0
+  by_anchor:
+    keyarea_start: &id021
+      anchor:
+        changes: 1
+        pairs: 9
+        rate: 0.111
+      no_anchor:
+        changes: 1
+        pairs: 23
+        rate: 0.043
+      fisher_change_greater_at_anchor_p: 0.4899
+      anchored: false
+    local_key_change_at_downbeat: &id022
+      anchor:
+        changes: 0
+        pairs: 0
+        rate: null
+      no_anchor:
+        changes: 2
+        pairs: 32
+        rate: 0.062
+      fisher_change_greater_at_anchor_p: 1.0
+      anchored: false
+    arrival_dominant_to_tonic: &id023
+      anchor:
+        changes: 0
+        pairs: 0
+        rate: null
+      no_anchor:
+        changes: 2
+        pairs: 32
+        rate: 0.062
+      fisher_change_greater_at_anchor_p: 1.0
+      anchored: false
+    odd_bar_number (METRICAL): &id024
+      anchor:
+        changes: 2
+        pairs: 16
+        rate: 0.125
+      no_anchor:
+        changes: 0
+        pairs: 16
+        rate: 0.0
+      fisher_change_greater_at_anchor_p: 0.2419
+      anchored: false
+    bar_starts_a_four_bar_group (METRICAL): &id025
+      anchor:
+        changes: 1
+        pairs: 8
+        rate: 0.125
+      no_anchor:
+        changes: 1
+        pairs: 24
+        rate: 0.042
+      fisher_change_greater_at_anchor_p: 0.4435
+      anchored: false
+  negative_result:
+    negative_claim: runner-set changes are not anchored to harmony
+    method: per adjacent bar pair with no tacet voice, P(runner-set change | anchor at the second bar's downbeat) against
+      P(change | no anchor), one-sided Fisher p < .05; the negative holds when no HARMONIC anchor reaches it
+    evidence:
+      pooled:
+        changes: 2
+        pairs: 32
+        rate: 0.062
+      harmonic_anchors_that_anchor: []
+      harmonic:
+        keyarea_start: *id021
+        local_key_change_at_downbeat: *id022
+        arrival_dominant_to_tonic: *id023
+      metrical_reported_beside_them:
+        odd_bar_number (METRICAL): *id024
+        bar_starts_a_four_bar_group (METRICAL): *id025
+    verdict: negative holds
+    source: 'prelude_voices.md sec 4.3 (negative results: the wf2 anchor.py port S0 owed)'

@@ -1,0 +1,3330 @@
+checker_call: check_piece(notes, metre) -- spans=None, harmonic_grid=None, voice_ranges=None, voice_bodies=None
+listing_rule: a kind is listed when its production tier is error or cadence_scoped (constants_piece.py) and, on a target population
+  (fig13 at N=3, fig4_solo_clean at N=4), its ioi-reading count is > 0 and its rate per 100 checked bars exceeds that kind's
+  rate on prel2fig OR on the calibration inventions. Rates per voice pair (or per voice) are shown beside it and are not used
+  to list. The gate and both-readings lists compare against prel2fig's same reading only (the calibration re-run has one reading).
+operator_list:
+- population: fig13
+  kind: exposed_second_over_sustain
+  tier: cadence_scoped
+  count: 20
+  rate_per_100_bars: 4.202
+  rate_per_100_bars_per_unit: 1.401
+  beyond:
+  - prel2fig
+  - calibration_inventions
+  references:
+    prel2fig: 2.332
+    calibration_inventions: 1.055
+- population: fig13
+  kind: masked_resolution
+  tier: cadence_scoped
+  count: 158
+  rate_per_100_bars: 33.193
+  rate_per_100_bars_per_unit: 11.064
+  beyond:
+  - prel2fig
+  - calibration_inventions
+  references:
+    prel2fig: 15.015
+    calibration_inventions: 5.907
+- population: fig13
+  kind: unprepared_dissonance
+  tier: cadence_scoped
+  count: 224
+  rate_per_100_bars: 47.059
+  rate_per_100_bars_per_unit: 15.686
+  beyond:
+  - prel2fig
+  - calibration_inventions
+  references:
+    prel2fig: 12.682
+    calibration_inventions: 10.338
+- population: fig4_solo_clean
+  kind: exposed_second_over_sustain
+  tier: cadence_scoped
+  count: 13
+  rate_per_100_bars: 4.221
+  rate_per_100_bars_per_unit: 0.703
+  beyond:
+  - prel2fig
+  - calibration_inventions
+  references:
+    prel2fig: 2.332
+    calibration_inventions: 1.055
+- population: fig4_solo_clean
+  kind: masked_resolution
+  tier: cadence_scoped
+  count: 142
+  rate_per_100_bars: 46.104
+  rate_per_100_bars_per_unit: 7.684
+  beyond:
+  - prel2fig
+  - calibration_inventions
+  references:
+    prel2fig: 15.015
+    calibration_inventions: 5.907
+- population: fig4_solo_clean
+  kind: unprepared_dissonance
+  tier: cadence_scoped
+  count: 150
+  rate_per_100_bars: 48.701
+  rate_per_100_bars_per_unit: 8.117
+  beyond:
+  - prel2fig
+  - calibration_inventions
+  references:
+    prel2fig: 12.682
+    calibration_inventions: 10.338
+operator_list_gate_reading:
+- population: fig13
+  kind: exposed_second_over_sustain
+  tier: cadence_scoped
+  count: 36
+  rate_per_100_bars: 7.563
+  rate_per_100_bars_per_unit: 2.521
+  beyond:
+  - prel2fig
+  references:
+    prel2fig: 0.729
+- population: fig13
+  kind: masked_resolution
+  tier: cadence_scoped
+  count: 56
+  rate_per_100_bars: 11.765
+  rate_per_100_bars_per_unit: 3.922
+  beyond:
+  - prel2fig
+  references:
+    prel2fig: 7.289
+- population: fig13
+  kind: unprepared_dissonance
+  tier: cadence_scoped
+  count: 384
+  rate_per_100_bars: 80.672
+  rate_per_100_bars_per_unit: 26.891
+  beyond:
+  - prel2fig
+  references:
+    prel2fig: 7.289
+- population: fig4_solo_clean
+  kind: exposed_second_over_sustain
+  tier: cadence_scoped
+  count: 13
+  rate_per_100_bars: 4.221
+  rate_per_100_bars_per_unit: 0.703
+  beyond:
+  - prel2fig
+  references:
+    prel2fig: 0.729
+- population: fig4_solo_clean
+  kind: unprepared_dissonance
+  tier: cadence_scoped
+  count: 249
+  rate_per_100_bars: 80.844
+  rate_per_100_bars_per_unit: 13.474
+  beyond:
+  - prel2fig
+  references:
+    prel2fig: 7.289
+operator_list_both_readings:
+- population: fig13
+  kind: exposed_second_over_sustain
+  tier: cadence_scoped
+  count: 16
+  rate_per_100_bars: 3.361
+  rate_per_100_bars_per_unit: 1.12
+  beyond:
+  - prel2fig
+  references:
+    prel2fig: 0.729
+- population: fig13
+  kind: masked_resolution
+  tier: cadence_scoped
+  count: 56
+  rate_per_100_bars: 11.765
+  rate_per_100_bars_per_unit: 3.922
+  beyond:
+  - prel2fig
+  references:
+    prel2fig: 7.289
+- population: fig13
+  kind: unprepared_dissonance
+  tier: cadence_scoped
+  count: 195
+  rate_per_100_bars: 40.966
+  rate_per_100_bars_per_unit: 13.655
+  beyond:
+  - prel2fig
+  references:
+    prel2fig: 6.56
+- population: fig4_solo_clean
+  kind: unprepared_dissonance
+  tier: cadence_scoped
+  count: 106
+  rate_per_100_bars: 34.416
+  rate_per_100_bars_per_unit: 5.736
+  beyond:
+  - prel2fig
+  references:
+    prel2fig: 6.56
+kinds_that_cannot_run:
+  note: 'these kinds are NOT measured by this calibration and their zero counts are not evidence: the call gives the checker
+    no spans and no harmonic grid, so the checks never run. R11(iv) must read them as unmeasured, and S3''s dark renders are
+    where they first fire.'
+  kinds:
+    chord_not_stated:
+      production_tier: warning
+      why: 'harmonic_grid=None: no planned chord whose tones could go unstated'
+    cross_relation:
+      production_tier: warning
+      why: 'harmonic_grid=None: no slot to read a pair of spellings against'
+    span_boundary:
+      production_tier: error
+      why: 'spans=None: there is no R016 structural span to bound'
+    unrooted_arrival:
+      production_tier: warning
+      why: 'harmonic_grid=None: no planned arrival whose root could be missing'
+    unwarranted_chromatic:
+      production_tier: error
+      why: 'harmonic_grid=None: no warranted chromatic to read a note against'
+  fired_in_this_run: []
+range_expectation:
+  expectation: 'PRE-STATED EXPECTATION (sec 4.11 / R11(iv)): voice_ranges=None, so every voice is judged against PIECE_DEFAULT_RANGE,
+    the harpsichord compass -- Bach''s own keyboard notes should sit inside it, so `range`, an unconditional ERROR kind, was
+    expected to fire 0 times on every population here. BREACHED, on the prel2fig 2-voice reference only (per_population below;
+    0 on both targets). The breach is reported, not tuned: the range is the production one and no band was moved. It is a
+    CORPUS-SOURCE question, not a checker question (triage).'
+  held: false
+  triage: 'TRIAGE NOTE, not a filed finding: every `range` firing in this run sits in ONE bar of one reference movement --
+    BWV 847.1 bar 30, top voice, four onsets, G6 and G#6 against the default compass top F6 (the lines are under per_population).
+    sec 4.11 reads it as a probable source-MIDI OCTAVE DISPLACEMENT in that bar, which is a CORPUS-SOURCE question, not a
+    checker or an engine one: it is settled by reading bar 30 of the source file against its neighbours, and filed against
+    the corpus only if the displacement is real. Nothing in this calibration rests on it -- `range` fires 0 on both target
+    populations, and prel2fig is a reference.'
+  per_population:
+    fig13:
+      count_ioi: 0
+      movements: []
+      lines: []
+    fig4_solo_clean:
+      count_ioi: 0
+      movements: []
+      lines: []
+    prel2fig:
+      count_ioi: 4
+      movements:
+      - BWV 847.1
+      lines:
+      - 'ioi bar 30+1/16 voices [0] range [error]: G6 is outside this voice''s range F1-F6'
+      - 'ioi bar 30+3/16 voices [0] range [error]: G6 is outside this voice''s range F1-F6'
+      - 'ioi bar 30+1/4 voices [0] range [error]: G#6 is outside this voice''s range F1-F6'
+      - 'ioi bar 30+3/4 voices [0] range [error]: G6 is outside this voice''s range F1-F6'
+    inv2fig:
+      count_ioi: 0
+      movements: []
+      lines: []
+    calibration_inventions:
+      count_ioi: 0
+      movements: []
+      lines: []
+bar_unit: checked_bars are MOVEMENT bars on the checker's own onsets; census_full_bars is the census's own unit for the same
+  population, cited from data/selection/populations.yaml (each population's own design_bars, in census full bars). Every rate
+  here is per 100 movement bars.
+owed_src_work:
+- '`_GENERATOR_CALIBRATED` is imported from `analysis.proof.corpus_check` although it is private, so the corpus_check_retiers_to_warning
+  column reads the SAME set the corpus rung applies (#0236) instead of a second copy (L017). OWED src work, outside S0''s
+  scope: promote it to a public name or a reader in that module and import that. Until then this column is exact but reads
+  a private name.'
+revisions:
+- 2026-09-17 post-run fixes (S0 verifier findings, prelude_voices.md sec 10 S0 'Calibration'); the corpus stamp, the populations
+  and every measured count are unchanged -- the run is the same run, re-derived.
+- 'ADDED to the artefact, nothing measured moved: census_full_bars beside checked_bars with the unit note (fig4''s 158 census
+  full bars against its 308 movement bars); range_expectation, which states the pre-stated 0-firing expectation, says it was
+  BREACHED on the prel2fig reference and stages every firing with its bar; the BWV 847.1 bar 30 triage note (a probable source-MIDI
+  octave displacement, NOT a filed finding); kinds_that_cannot_run, naming span_boundary, unwarranted_chromatic, cross_relation,
+  chord_not_stated and unrooted_arrival with why, so their absence is never read as evidence; owed_src_work for the private
+  import.'
+- the corpus-shape guards are named functions with reject fixtures (require_single_metre, require_grid_metre, require_bar_agreement,
+  require_calibration_voices), the 1-based bar arithmetic of fault_line is tested, and the actuator-count SQL and the two
+  YAML widths are constants.
+note_path_agreement:
+  agree:
+  - - BWV
+    - '858'
+    - 1
+  - - BWV
+    - '877'
+    - 1
+  - - BWV
+    - '879'
+    - 1
+  - - BWV
+    - '889'
+    - 1
+  - - BWV
+    - '935'
+    - 1
+  - - BWV
+    - '938'
+    - 1
+  - - BWV
+    - '772'
+    - 1
+  - - BWV
+    - '773'
+    - 1
+  - - BWV
+    - '774'
+    - 1
+  - - BWV
+    - '775'
+    - 1
+  - - BWV
+    - '776'
+    - 1
+  - - BWV
+    - '777'
+    - 1
+  - - BWV
+    - '778'
+    - 1
+  - - BWV
+    - '780'
+    - 1
+  - - BWV
+    - '782'
+    - 1
+  - - BWV
+    - '783'
+    - 1
+  - - BWV
+    - '784'
+    - 1
+  - - BWV
+    - '786'
+    - 1
+  differ: []
+  not_comparable:
+  - - BWV
+    - '847'
+    - 1
+  - - BWV
+    - '848'
+    - 1
+  - - BWV
+    - '856'
+    - 1
+  - - BWV
+    - '860'
+    - 1
+  - - BWV
+    - '871'
+    - 1
+  - - BWV
+    - '875'
+    - 1
+  - - BWV
+    - '882'
+    - 1
+  - - BWV
+    - '924'
+    - 1
+  - - BWV
+    - '937'
+    - 1
+  - - BWV
+    - '779'
+    - 1
+populations:
+  fig13:
+    voices: 3
+    cite: 'R2/Q4: figural-13 = fig3 without 846 (35 bars); floor_exception at 13 < 16'
+    checked_movements: 13
+    checked_bars: 476
+    bar_unit: checked_bars are MOVEMENT bars on the checker's own onsets; census_full_bars is the census's own unit for the
+      same population, cited from data/selection/populations.yaml (each population's own design_bars, in census full bars).
+      Every rate here is per 100 movement bars.
+    census_full_bars: null
+    refused: []
+    dropped_notes: 31
+    chord_groups: 38
+    collapse_refusals: 36
+    kinds:
+      ioi:
+        bar_shape_repeat:
+          tier: warning
+          arity:
+          - 1
+          count: 1
+          by_severity:
+            warning: 1
+          rate_per_100_bars: 0.21
+          rate_per_100_bars_per_unit: 0.07
+          movements_firing: 1
+          corpus_check_retiers_to_warning: false
+        exposed_second:
+          tier: warning
+          arity:
+          - 2
+          count: 12
+          by_severity:
+            warning: 12
+          rate_per_100_bars: 2.521
+          rate_per_100_bars_per_unit: 0.84
+          movements_firing: 7
+          corpus_check_retiers_to_warning: false
+        exposed_second_over_sustain:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 20
+          by_severity:
+            warning: 20
+          rate_per_100_bars: 4.202
+          rate_per_100_bars_per_unit: 1.401
+          movements_firing: 8
+          corpus_check_retiers_to_warning: false
+        literal_repeat:
+          tier: error
+          arity:
+          - 1
+          count: 2
+          by_severity:
+            error: 2
+          rate_per_100_bars: 0.42
+          rate_per_100_bars_per_unit: 0.14
+          movements_firing: 1
+          corpus_check_retiers_to_warning: true
+        masked_resolution:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 158
+          by_severity:
+            warning: 158
+          rate_per_100_bars: 33.193
+          rate_per_100_bars_per_unit: 11.064
+          movements_firing: 13
+          corpus_check_retiers_to_warning: false
+        parallel_perfect:
+          tier: warning
+          arity:
+          - 2
+          count: 8
+          by_severity:
+            warning: 8
+          rate_per_100_bars: 1.681
+          rate_per_100_bars_per_unit: 0.56
+          movements_firing: 6
+          corpus_check_retiers_to_warning: false
+        unprepared_dissonance:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 224
+          by_severity:
+            warning: 224
+          rate_per_100_bars: 47.059
+          rate_per_100_bars_per_unit: 15.686
+          movements_firing: 12
+          corpus_check_retiers_to_warning: false
+        voice_crossing:
+          tier: warning
+          arity:
+          - 2
+          count: 19
+          by_severity:
+            warning: 19
+          rate_per_100_bars: 3.992
+          rate_per_100_bars_per_unit: 1.331
+          movements_firing: 7
+          corpus_check_retiers_to_warning: false
+        voice_unison:
+          tier: warning
+          arity:
+          - 2
+          count: 36
+          by_severity:
+            warning: 36
+          rate_per_100_bars: 7.563
+          rate_per_100_bars_per_unit: 2.521
+          movements_firing: 10
+          corpus_check_retiers_to_warning: false
+      gate:
+        bar_shape_repeat:
+          tier: warning
+          arity:
+          - 1
+          count: 1
+          by_severity:
+            warning: 1
+          rate_per_100_bars: 0.21
+          rate_per_100_bars_per_unit: 0.07
+          movements_firing: 1
+          corpus_check_retiers_to_warning: false
+        exposed_second:
+          tier: warning
+          arity:
+          - 2
+          count: 29
+          by_severity:
+            warning: 29
+          rate_per_100_bars: 6.092
+          rate_per_100_bars_per_unit: 2.031
+          movements_firing: 9
+          corpus_check_retiers_to_warning: false
+        exposed_second_over_sustain:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 36
+          by_severity:
+            warning: 36
+          rate_per_100_bars: 7.563
+          rate_per_100_bars_per_unit: 2.521
+          movements_firing: 11
+          corpus_check_retiers_to_warning: false
+        literal_repeat:
+          tier: error
+          arity:
+          - 1
+          count: 2
+          by_severity:
+            error: 2
+          rate_per_100_bars: 0.42
+          rate_per_100_bars_per_unit: 0.14
+          movements_firing: 1
+          corpus_check_retiers_to_warning: true
+        masked_resolution:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 56
+          by_severity:
+            warning: 56
+          rate_per_100_bars: 11.765
+          rate_per_100_bars_per_unit: 3.922
+          movements_firing: 10
+          corpus_check_retiers_to_warning: false
+        parallel_perfect:
+          tier: warning
+          arity:
+          - 2
+          count: 8
+          by_severity:
+            warning: 8
+          rate_per_100_bars: 1.681
+          rate_per_100_bars_per_unit: 0.56
+          movements_firing: 6
+          corpus_check_retiers_to_warning: false
+        unprepared_dissonance:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 384
+          by_severity:
+            warning: 384
+          rate_per_100_bars: 80.672
+          rate_per_100_bars_per_unit: 26.891
+          movements_firing: 13
+          corpus_check_retiers_to_warning: false
+        voice_crossing:
+          tier: warning
+          arity:
+          - 2
+          count: 19
+          by_severity:
+            warning: 19
+          rate_per_100_bars: 3.992
+          rate_per_100_bars_per_unit: 1.331
+          movements_firing: 7
+          corpus_check_retiers_to_warning: false
+        voice_unison:
+          tier: warning
+          arity:
+          - 2
+          count: 36
+          by_severity:
+            warning: 36
+          rate_per_100_bars: 7.563
+          rate_per_100_bars_per_unit: 2.521
+          movements_firing: 10
+          corpus_check_retiers_to_warning: false
+      both:
+        bar_shape_repeat:
+          tier: warning
+          arity:
+          - 1
+          count: 1
+          by_severity:
+            warning: 1
+          rate_per_100_bars: 0.21
+          rate_per_100_bars_per_unit: 0.07
+          movements_firing: 1
+          corpus_check_retiers_to_warning: false
+        exposed_second:
+          tier: warning
+          arity:
+          - 2
+          count: 11
+          by_severity:
+            warning: 11
+          rate_per_100_bars: 2.311
+          rate_per_100_bars_per_unit: 0.77
+          movements_firing: 6
+          corpus_check_retiers_to_warning: false
+        exposed_second_over_sustain:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 16
+          by_severity:
+            warning: 16
+          rate_per_100_bars: 3.361
+          rate_per_100_bars_per_unit: 1.12
+          movements_firing: 8
+          corpus_check_retiers_to_warning: false
+        literal_repeat:
+          tier: error
+          arity:
+          - 1
+          count: 2
+          by_severity:
+            error: 2
+          rate_per_100_bars: 0.42
+          rate_per_100_bars_per_unit: 0.14
+          movements_firing: 1
+          corpus_check_retiers_to_warning: true
+        masked_resolution:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 56
+          by_severity:
+            warning: 56
+          rate_per_100_bars: 11.765
+          rate_per_100_bars_per_unit: 3.922
+          movements_firing: 10
+          corpus_check_retiers_to_warning: false
+        parallel_perfect:
+          tier: warning
+          arity:
+          - 2
+          count: 8
+          by_severity:
+            warning: 8
+          rate_per_100_bars: 1.681
+          rate_per_100_bars_per_unit: 0.56
+          movements_firing: 6
+          corpus_check_retiers_to_warning: false
+        unprepared_dissonance:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 195
+          by_severity:
+            warning: 195
+          rate_per_100_bars: 40.966
+          rate_per_100_bars_per_unit: 13.655
+          movements_firing: 12
+          corpus_check_retiers_to_warning: false
+        voice_crossing:
+          tier: warning
+          arity:
+          - 2
+          count: 19
+          by_severity:
+            warning: 19
+          rate_per_100_bars: 3.992
+          rate_per_100_bars_per_unit: 1.331
+          movements_firing: 7
+          corpus_check_retiers_to_warning: false
+        voice_unison:
+          tier: warning
+          arity:
+          - 2
+          count: 36
+          by_severity:
+            warning: 36
+          rate_per_100_bars: 7.563
+          rate_per_100_bars_per_unit: 2.521
+          movements_firing: 10
+          corpus_check_retiers_to_warning: false
+    length_reading_delta:
+      bar_shape_repeat:
+        ioi_only: 0
+        gate_only: 0
+      exposed_second:
+        ioi_only: 1
+        gate_only: 18
+      exposed_second_over_sustain:
+        ioi_only: 4
+        gate_only: 20
+      literal_repeat:
+        ioi_only: 0
+        gate_only: 0
+      masked_resolution:
+        ioi_only: 102
+        gate_only: 0
+      parallel_perfect:
+        ioi_only: 0
+        gate_only: 0
+      unprepared_dissonance:
+        ioi_only: 29
+        gate_only: 189
+      voice_crossing:
+        ioi_only: 0
+        gate_only: 0
+      voice_unison:
+        ioi_only: 0
+        gate_only: 0
+    movements:
+    - movement:
+      - BWV
+      - '821'
+      - 1
+      metre: 4/4
+      bars: 18
+      notes: 431
+      dropped_notes: 2
+      chord_groups: 1
+      collapse_refusals: 0
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          masked_resolution:warning: 3
+          parallel_perfect:warning: 1
+          unprepared_dissonance:warning: 2
+          voice_crossing:warning: 1
+          voice_unison:warning: 1
+        gate:
+          exposed_second_over_sustain:warning: 1
+          parallel_perfect:warning: 1
+          unprepared_dissonance:warning: 5
+          voice_crossing:warning: 1
+          voice_unison:warning: 1
+        both:
+          parallel_perfect:warning: 1
+          unprepared_dissonance:warning: 2
+          voice_crossing:warning: 1
+          voice_unison:warning: 1
+    - movement:
+      - BWV
+      - '861'
+      - 1
+      metre: 4/4
+      bars: 19
+      notes: 520
+      dropped_notes: 14
+      chord_groups: 0
+      collapse_refusals: 1
+      gate_ioi_median: 1.0
+      faults:
+        ioi:
+          masked_resolution:warning: 22
+          unprepared_dissonance:warning: 14
+        gate:
+          masked_resolution:warning: 22
+          unprepared_dissonance:warning: 14
+        both:
+          masked_resolution:warning: 22
+          unprepared_dissonance:warning: 14
+    - movement:
+      - BWV
+      - '863'
+      - 1
+      metre: 6/8
+      bars: 29
+      notes: 557
+      dropped_notes: 4
+      chord_groups: 0
+      collapse_refusals: 1
+      gate_ioi_median: 1.0
+      faults:
+        ioi:
+          exposed_second:warning: 3
+          exposed_second_over_sustain:warning: 2
+          masked_resolution:warning: 10
+          unprepared_dissonance:warning: 5
+          voice_unison:warning: 9
+        gate:
+          exposed_second:warning: 3
+          exposed_second_over_sustain:warning: 2
+          masked_resolution:warning: 10
+          unprepared_dissonance:warning: 5
+          voice_unison:warning: 9
+        both:
+          exposed_second:warning: 3
+          exposed_second_over_sustain:warning: 2
+          masked_resolution:warning: 10
+          unprepared_dissonance:warning: 5
+          voice_unison:warning: 9
+    - movement:
+      - BWV
+      - '864'
+      - 1
+      metre: 4/4
+      bars: 24
+      notes: 613
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: 1.0
+      faults:
+        ioi:
+          exposed_second_over_sustain:warning: 1
+          masked_resolution:warning: 9
+          parallel_perfect:warning: 1
+          unprepared_dissonance:warning: 17
+          voice_crossing:warning: 5
+          voice_unison:warning: 11
+        gate:
+          exposed_second_over_sustain:warning: 1
+          masked_resolution:warning: 9
+          parallel_perfect:warning: 1
+          unprepared_dissonance:warning: 17
+          voice_crossing:warning: 5
+          voice_unison:warning: 11
+        both:
+          exposed_second_over_sustain:warning: 1
+          masked_resolution:warning: 9
+          parallel_perfect:warning: 1
+          unprepared_dissonance:warning: 17
+          voice_crossing:warning: 5
+          voice_unison:warning: 11
+    - movement:
+      - BWV
+      - '868'
+      - 1
+      metre: 4/4
+      bars: 19
+      notes: 405
+      dropped_notes: 11
+      chord_groups: 6
+      collapse_refusals: 0
+      gate_ioi_median: 1.0
+      faults:
+        ioi:
+          masked_resolution:warning: 4
+          unprepared_dissonance:warning: 4
+          voice_unison:warning: 1
+        gate:
+          masked_resolution:warning: 4
+          unprepared_dissonance:warning: 4
+          voice_unison:warning: 1
+        both:
+          masked_resolution:warning: 4
+          unprepared_dissonance:warning: 4
+          voice_unison:warning: 1
+    - movement:
+      - BWV
+      - '873'
+      - 1
+      metre: 9/8
+      bars: 62
+      notes: 1191
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 1
+      gate_ioi_median: 0.958
+      faults:
+        ioi:
+          exposed_second:warning: 4
+          exposed_second_over_sustain:warning: 7
+          masked_resolution:warning: 19
+          parallel_perfect:warning: 1
+          unprepared_dissonance:warning: 42
+          voice_crossing:warning: 1
+          voice_unison:warning: 6
+        gate:
+          exposed_second:warning: 7
+          exposed_second_over_sustain:warning: 8
+          masked_resolution:warning: 4
+          parallel_perfect:warning: 1
+          unprepared_dissonance:warning: 77
+          voice_crossing:warning: 1
+          voice_unison:warning: 6
+        both:
+          exposed_second:warning: 4
+          exposed_second_over_sustain:warning: 6
+          masked_resolution:warning: 4
+          parallel_perfect:warning: 1
+          unprepared_dissonance:warning: 34
+          voice_crossing:warning: 1
+          voice_unison:warning: 6
+    - movement:
+      - BWV
+      - '874'
+      - 1
+      metre: 12/8
+      bars: 56
+      notes: 1489
+      dropped_notes: 0
+      chord_groups: 9
+      collapse_refusals: 0
+      gate_ioi_median: 0.958
+      faults:
+        ioi:
+          exposed_second:warning: 1
+          exposed_second_over_sustain:warning: 3
+          masked_resolution:warning: 27
+          parallel_perfect:warning: 1
+          unprepared_dissonance:warning: 51
+          voice_crossing:warning: 2
+          voice_unison:warning: 1
+        gate:
+          exposed_second:warning: 8
+          exposed_second_over_sustain:warning: 8
+          masked_resolution:warning: 1
+          parallel_perfect:warning: 1
+          unprepared_dissonance:warning: 100
+          voice_crossing:warning: 2
+          voice_unison:warning: 1
+        both:
+          exposed_second:warning: 1
+          exposed_second_over_sustain:warning: 3
+          masked_resolution:warning: 1
+          parallel_perfect:warning: 1
+          unprepared_dissonance:warning: 49
+          voice_crossing:warning: 2
+          voice_unison:warning: 1
+    - movement:
+      - BWV
+      - '878'
+      - 1
+      metre: 3/4
+      bars: 54
+      notes: 904
+      dropped_notes: 0
+      chord_groups: 10
+      collapse_refusals: 3
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          exposed_second:warning: 1
+          exposed_second_over_sustain:warning: 1
+          literal_repeat:error: 2
+          masked_resolution:warning: 19
+          unprepared_dissonance:warning: 25
+          voice_crossing:warning: 3
+          voice_unison:warning: 3
+        gate:
+          exposed_second:warning: 3
+          exposed_second_over_sustain:warning: 2
+          literal_repeat:error: 2
+          masked_resolution:warning: 1
+          unprepared_dissonance:warning: 38
+          voice_crossing:warning: 3
+          voice_unison:warning: 3
+        both:
+          exposed_second_over_sustain:warning: 1
+          literal_repeat:error: 2
+          masked_resolution:warning: 1
+          unprepared_dissonance:warning: 20
+          voice_crossing:warning: 3
+          voice_unison:warning: 3
+    - movement:
+      - BWV
+      - '881'
+      - 1
+      metre: 2/4
+      bars: 71
+      notes: 721
+      dropped_notes: 0
+      chord_groups: 3
+      collapse_refusals: 0
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          exposed_second:warning: 1
+          exposed_second_over_sustain:warning: 1
+          masked_resolution:warning: 16
+          parallel_perfect:warning: 3
+          unprepared_dissonance:warning: 22
+          voice_crossing:warning: 6
+          voice_unison:warning: 1
+        gate:
+          exposed_second:warning: 1
+          exposed_second_over_sustain:warning: 4
+          parallel_perfect:warning: 3
+          unprepared_dissonance:warning: 44
+          voice_crossing:warning: 6
+          voice_unison:warning: 1
+        both:
+          exposed_second:warning: 1
+          exposed_second_over_sustain:warning: 1
+          parallel_perfect:warning: 3
+          unprepared_dissonance:warning: 12
+          voice_crossing:warning: 6
+          voice_unison:warning: 1
+    - movement:
+      - BWV
+      - '883'
+      - 1
+      metre: 3/4
+      bars: 43
+      notes: 885
+      dropped_notes: 0
+      chord_groups: 6
+      collapse_refusals: 23
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          masked_resolution:warning: 12
+          unprepared_dissonance:warning: 10
+          voice_crossing:warning: 1
+        gate:
+          exposed_second:warning: 1
+          exposed_second_over_sustain:warning: 1
+          unprepared_dissonance:warning: 20
+          voice_crossing:warning: 1
+        both:
+          unprepared_dissonance:warning: 8
+          voice_crossing:warning: 1
+    - movement:
+      - BWV
+      - '901'
+      - 1
+      metre: 12/8
+      bars: 16
+      notes: 495
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 1
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          masked_resolution:warning: 7
+          unprepared_dissonance:warning: 24
+          voice_unison:warning: 2
+        gate:
+          exposed_second:warning: 1
+          exposed_second_over_sustain:warning: 1
+          masked_resolution:warning: 1
+          unprepared_dissonance:warning: 33
+          voice_unison:warning: 2
+        both:
+          masked_resolution:warning: 1
+          unprepared_dissonance:warning: 22
+          voice_unison:warning: 2
+    - movement:
+      - BWV
+      - '936'
+      - 1
+      metre: 2/4
+      bars: 48
+      notes: 473
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: 0.958
+      faults:
+        ioi:
+          bar_shape_repeat:warning: 1
+          exposed_second:warning: 1
+          exposed_second_over_sustain:warning: 4
+          masked_resolution:warning: 7
+        gate:
+          bar_shape_repeat:warning: 1
+          exposed_second:warning: 4
+          exposed_second_over_sustain:warning: 7
+          masked_resolution:warning: 1
+          unprepared_dissonance:warning: 19
+        both:
+          bar_shape_repeat:warning: 1
+          exposed_second:warning: 1
+          exposed_second_over_sustain:warning: 1
+          masked_resolution:warning: 1
+    - movement:
+      - BWV
+      - '966'
+      - 1
+      metre: 4/4
+      bars: 17
+      notes: 475
+      dropped_notes: 0
+      chord_groups: 3
+      collapse_refusals: 6
+      gate_ioi_median: 1.0
+      faults:
+        ioi:
+          exposed_second:warning: 1
+          exposed_second_over_sustain:warning: 1
+          masked_resolution:warning: 3
+          parallel_perfect:warning: 1
+          unprepared_dissonance:warning: 8
+          voice_unison:warning: 1
+        gate:
+          exposed_second:warning: 1
+          exposed_second_over_sustain:warning: 1
+          masked_resolution:warning: 3
+          parallel_perfect:warning: 1
+          unprepared_dissonance:warning: 8
+          voice_unison:warning: 1
+        both:
+          exposed_second:warning: 1
+          exposed_second_over_sustain:warning: 1
+          masked_resolution:warning: 3
+          parallel_perfect:warning: 1
+          unprepared_dissonance:warning: 8
+          voice_unison:warning: 1
+  fig4_solo_clean:
+    voices: 4
+    cite: 'R2/Q3: cleaned FIG_SOLO (texture; the pre-registered quote test''s inner voices)'
+    checked_movements: 6
+    checked_bars: 308
+    bar_unit: checked_bars are MOVEMENT bars on the checker's own onsets; census_full_bars is the census's own unit for the
+      same population, cited from data/selection/populations.yaml (each population's own design_bars, in census full bars).
+      Every rate here is per 100 movement bars.
+    census_full_bars: 158
+    refused: []
+    dropped_notes: 602
+    chord_groups: 19
+    collapse_refusals: 11
+    kinds:
+      ioi:
+        bar_shape_repeat:
+          tier: warning
+          arity:
+          - 1
+          count: 1
+          by_severity:
+            warning: 1
+          rate_per_100_bars: 0.325
+          rate_per_100_bars_per_unit: 0.081
+          movements_firing: 1
+          corpus_check_retiers_to_warning: false
+        exposed_second:
+          tier: warning
+          arity:
+          - 2
+          count: 8
+          by_severity:
+            warning: 8
+          rate_per_100_bars: 2.597
+          rate_per_100_bars_per_unit: 0.433
+          movements_firing: 4
+          corpus_check_retiers_to_warning: false
+        exposed_second_over_sustain:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 13
+          by_severity:
+            warning: 13
+          rate_per_100_bars: 4.221
+          rate_per_100_bars_per_unit: 0.703
+          movements_firing: 5
+          corpus_check_retiers_to_warning: false
+        literal_repeat:
+          tier: error
+          arity:
+          - 1
+          count: 2
+          by_severity:
+            error: 2
+          rate_per_100_bars: 0.649
+          rate_per_100_bars_per_unit: 0.162
+          movements_firing: 1
+          corpus_check_retiers_to_warning: true
+        masked_resolution:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 142
+          by_severity:
+            warning: 142
+          rate_per_100_bars: 46.104
+          rate_per_100_bars_per_unit: 7.684
+          movements_firing: 6
+          corpus_check_retiers_to_warning: false
+        parallel_perfect:
+          tier: warning
+          arity:
+          - 2
+          count: 28
+          by_severity:
+            warning: 28
+          rate_per_100_bars: 9.091
+          rate_per_100_bars_per_unit: 1.515
+          movements_firing: 6
+          corpus_check_retiers_to_warning: false
+        unprepared_dissonance:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 150
+          by_severity:
+            warning: 150
+          rate_per_100_bars: 48.701
+          rate_per_100_bars_per_unit: 8.117
+          movements_firing: 6
+          corpus_check_retiers_to_warning: false
+        voice_crossing:
+          tier: warning
+          arity:
+          - 2
+          count: 18
+          by_severity:
+            warning: 18
+          rate_per_100_bars: 5.844
+          rate_per_100_bars_per_unit: 0.974
+          movements_firing: 4
+          corpus_check_retiers_to_warning: false
+        voice_unison:
+          tier: warning
+          arity:
+          - 2
+          count: 31
+          by_severity:
+            warning: 31
+          rate_per_100_bars: 10.065
+          rate_per_100_bars_per_unit: 1.677
+          movements_firing: 4
+          corpus_check_retiers_to_warning: false
+      gate:
+        bar_shape_repeat:
+          tier: warning
+          arity:
+          - 1
+          count: 1
+          by_severity:
+            warning: 1
+          rate_per_100_bars: 0.325
+          rate_per_100_bars_per_unit: 0.081
+          movements_firing: 1
+          corpus_check_retiers_to_warning: false
+        exposed_second:
+          tier: warning
+          arity:
+          - 2
+          count: 20
+          by_severity:
+            warning: 20
+          rate_per_100_bars: 6.494
+          rate_per_100_bars_per_unit: 1.082
+          movements_firing: 3
+          corpus_check_retiers_to_warning: false
+        exposed_second_over_sustain:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 13
+          by_severity:
+            warning: 13
+          rate_per_100_bars: 4.221
+          rate_per_100_bars_per_unit: 0.703
+          movements_firing: 5
+          corpus_check_retiers_to_warning: false
+        literal_repeat:
+          tier: error
+          arity:
+          - 1
+          count: 2
+          by_severity:
+            error: 2
+          rate_per_100_bars: 0.649
+          rate_per_100_bars_per_unit: 0.162
+          movements_firing: 1
+          corpus_check_retiers_to_warning: true
+        masked_resolution:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 3
+          by_severity:
+            warning: 3
+          rate_per_100_bars: 0.974
+          rate_per_100_bars_per_unit: 0.162
+          movements_firing: 3
+          corpus_check_retiers_to_warning: false
+        parallel_perfect:
+          tier: warning
+          arity:
+          - 2
+          count: 28
+          by_severity:
+            warning: 28
+          rate_per_100_bars: 9.091
+          rate_per_100_bars_per_unit: 1.515
+          movements_firing: 6
+          corpus_check_retiers_to_warning: false
+        unprepared_dissonance:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 249
+          by_severity:
+            warning: 249
+          rate_per_100_bars: 80.844
+          rate_per_100_bars_per_unit: 13.474
+          movements_firing: 6
+          corpus_check_retiers_to_warning: false
+        voice_crossing:
+          tier: warning
+          arity:
+          - 2
+          count: 18
+          by_severity:
+            warning: 18
+          rate_per_100_bars: 5.844
+          rate_per_100_bars_per_unit: 0.974
+          movements_firing: 4
+          corpus_check_retiers_to_warning: false
+        voice_unison:
+          tier: warning
+          arity:
+          - 2
+          count: 31
+          by_severity:
+            warning: 31
+          rate_per_100_bars: 10.065
+          rate_per_100_bars_per_unit: 1.677
+          movements_firing: 4
+          corpus_check_retiers_to_warning: false
+      both:
+        bar_shape_repeat:
+          tier: warning
+          arity:
+          - 1
+          count: 1
+          by_severity:
+            warning: 1
+          rate_per_100_bars: 0.325
+          rate_per_100_bars_per_unit: 0.081
+          movements_firing: 1
+          corpus_check_retiers_to_warning: false
+        exposed_second:
+          tier: warning
+          arity:
+          - 2
+          count: 3
+          by_severity:
+            warning: 3
+          rate_per_100_bars: 0.974
+          rate_per_100_bars_per_unit: 0.162
+          movements_firing: 2
+          corpus_check_retiers_to_warning: false
+        literal_repeat:
+          tier: error
+          arity:
+          - 1
+          count: 2
+          by_severity:
+            error: 2
+          rate_per_100_bars: 0.649
+          rate_per_100_bars_per_unit: 0.162
+          movements_firing: 1
+          corpus_check_retiers_to_warning: true
+        masked_resolution:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 3
+          by_severity:
+            warning: 3
+          rate_per_100_bars: 0.974
+          rate_per_100_bars_per_unit: 0.162
+          movements_firing: 3
+          corpus_check_retiers_to_warning: false
+        parallel_perfect:
+          tier: warning
+          arity:
+          - 2
+          count: 28
+          by_severity:
+            warning: 28
+          rate_per_100_bars: 9.091
+          rate_per_100_bars_per_unit: 1.515
+          movements_firing: 6
+          corpus_check_retiers_to_warning: false
+        unprepared_dissonance:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 106
+          by_severity:
+            warning: 106
+          rate_per_100_bars: 34.416
+          rate_per_100_bars_per_unit: 5.736
+          movements_firing: 6
+          corpus_check_retiers_to_warning: false
+        voice_crossing:
+          tier: warning
+          arity:
+          - 2
+          count: 18
+          by_severity:
+            warning: 18
+          rate_per_100_bars: 5.844
+          rate_per_100_bars_per_unit: 0.974
+          movements_firing: 4
+          corpus_check_retiers_to_warning: false
+        voice_unison:
+          tier: warning
+          arity:
+          - 2
+          count: 31
+          by_severity:
+            warning: 31
+          rate_per_100_bars: 10.065
+          rate_per_100_bars_per_unit: 1.677
+          movements_firing: 4
+          corpus_check_retiers_to_warning: false
+    length_reading_delta:
+      bar_shape_repeat:
+        ioi_only: 0
+        gate_only: 0
+      exposed_second:
+        ioi_only: 5
+        gate_only: 17
+      exposed_second_over_sustain:
+        ioi_only: 13
+        gate_only: 13
+      literal_repeat:
+        ioi_only: 0
+        gate_only: 0
+      masked_resolution:
+        ioi_only: 139
+        gate_only: 0
+      parallel_perfect:
+        ioi_only: 0
+        gate_only: 0
+      unprepared_dissonance:
+        ioi_only: 44
+        gate_only: 143
+      voice_crossing:
+        ioi_only: 0
+        gate_only: 0
+      voice_unison:
+        ioi_only: 0
+        gate_only: 0
+    movements:
+    - movement:
+      - BWV
+      - '534'
+      - 1
+      metre: 3/4
+      bars: 76
+      notes: 1521
+      dropped_notes: 436
+      chord_groups: 8
+      collapse_refusals: 3
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          bar_shape_repeat:warning: 1
+          exposed_second:warning: 1
+          exposed_second_over_sustain:warning: 2
+          literal_repeat:error: 2
+          masked_resolution:warning: 53
+          parallel_perfect:warning: 5
+          unprepared_dissonance:warning: 51
+          voice_crossing:warning: 6
+          voice_unison:warning: 16
+        gate:
+          bar_shape_repeat:warning: 1
+          exposed_second_over_sustain:warning: 1
+          literal_repeat:error: 2
+          masked_resolution:warning: 1
+          parallel_perfect:warning: 5
+          unprepared_dissonance:warning: 54
+          voice_crossing:warning: 6
+          voice_unison:warning: 16
+        both:
+          bar_shape_repeat:warning: 1
+          literal_repeat:error: 2
+          masked_resolution:warning: 1
+          parallel_perfect:warning: 5
+          unprepared_dissonance:warning: 26
+          voice_crossing:warning: 6
+          voice_unison:warning: 16
+    - movement:
+      - BWV
+      - '571'
+      - 3
+      metre: 4/4
+      bars: 39
+      notes: 950
+      dropped_notes: 166
+      chord_groups: 5
+      collapse_refusals: 0
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          exposed_second_over_sustain:warning: 3
+          masked_resolution:warning: 15
+          parallel_perfect:warning: 3
+          unprepared_dissonance:warning: 7
+          voice_crossing:warning: 4
+          voice_unison:warning: 6
+        gate:
+          exposed_second:warning: 4
+          exposed_second_over_sustain:warning: 2
+          parallel_perfect:warning: 3
+          unprepared_dissonance:warning: 23
+          voice_crossing:warning: 4
+          voice_unison:warning: 6
+        both:
+          parallel_perfect:warning: 3
+          unprepared_dissonance:warning: 6
+          voice_crossing:warning: 4
+          voice_unison:warning: 6
+    - movement:
+      - BWV
+      - '821'
+      - 5
+      metre: 4/4
+      bars: 49
+      notes: 1249
+      dropped_notes: 0
+      chord_groups: 1
+      collapse_refusals: 0
+      gate_ioi_median: 0.958
+      faults:
+        ioi:
+          exposed_second:warning: 1
+          exposed_second_over_sustain:warning: 4
+          masked_resolution:warning: 17
+          parallel_perfect:warning: 8
+          unprepared_dissonance:warning: 5
+        gate:
+          exposed_second:warning: 7
+          exposed_second_over_sustain:warning: 6
+          parallel_perfect:warning: 8
+          unprepared_dissonance:warning: 30
+        both:
+          exposed_second:warning: 1
+          parallel_perfect:warning: 8
+          unprepared_dissonance:warning: 5
+    - movement:
+      - BWV
+      - '899'
+      - 1
+      metre: 3/4
+      bars: 27
+      notes: 452
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 2
+      gate_ioi_median: 0.958
+      faults:
+        ioi:
+          exposed_second_over_sustain:warning: 1
+          masked_resolution:warning: 15
+          parallel_perfect:warning: 2
+          unprepared_dissonance:warning: 23
+          voice_unison:warning: 6
+        gate:
+          masked_resolution:warning: 1
+          parallel_perfect:warning: 2
+          unprepared_dissonance:warning: 37
+          voice_unison:warning: 6
+        both:
+          masked_resolution:warning: 1
+          parallel_perfect:warning: 2
+          unprepared_dissonance:warning: 21
+          voice_unison:warning: 6
+    - movement:
+      - BWV
+      - '910'
+      - 3
+      metre: 3/4
+      bars: 65
+      notes: 1206
+      dropped_notes: 0
+      chord_groups: 5
+      collapse_refusals: 2
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          exposed_second:warning: 4
+          exposed_second_over_sustain:warning: 3
+          masked_resolution:warning: 30
+          parallel_perfect:warning: 7
+          unprepared_dissonance:warning: 21
+          voice_crossing:warning: 6
+          voice_unison:warning: 3
+        gate:
+          exposed_second:warning: 9
+          exposed_second_over_sustain:warning: 2
+          masked_resolution:warning: 1
+          parallel_perfect:warning: 7
+          unprepared_dissonance:warning: 42
+          voice_crossing:warning: 6
+          voice_unison:warning: 3
+        both:
+          exposed_second:warning: 2
+          masked_resolution:warning: 1
+          parallel_perfect:warning: 7
+          unprepared_dissonance:warning: 17
+          voice_crossing:warning: 6
+          voice_unison:warning: 3
+    - movement:
+      - BWV
+      - '964'
+      - 3
+      metre: 3/4
+      bars: 52
+      notes: 976
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 4
+      gate_ioi_median: 0.958
+      faults:
+        ioi:
+          exposed_second:warning: 2
+          masked_resolution:warning: 12
+          parallel_perfect:warning: 3
+          unprepared_dissonance:warning: 43
+          voice_crossing:warning: 2
+        gate:
+          exposed_second_over_sustain:warning: 2
+          parallel_perfect:warning: 3
+          unprepared_dissonance:warning: 63
+          voice_crossing:warning: 2
+        both:
+          parallel_perfect:warning: 3
+          unprepared_dissonance:warning: 31
+          voice_crossing:warning: 2
+  prel2fig:
+    voices: 2
+    cite: 'prelude_voices.md sec 3.5: the 15 keyboard R1-figural 2-voice preludes (the N=2 design population)'
+    checked_movements: 14
+    checked_bars: 686
+    bar_unit: checked_bars are MOVEMENT bars on the checker's own onsets; census_full_bars is the census's own unit for the
+      same population, cited from data/selection/populations.yaml (each population's own design_bars, in census full bars).
+      Every rate here is per 100 movement bars.
+    census_full_bars: null
+    refused:
+    - movement:
+      - BWV
+      - '858'
+      - 1
+      reason: 'metre 12/16: check_piece takes denominators [2, 4, 8] only; re-notating the bar would invent its beats, so
+        the movement is refused'
+    dropped_notes: 0
+    chord_groups: 22
+    collapse_refusals: 53
+    kinds:
+      ioi:
+        bar_shape_repeat:
+          tier: warning
+          arity:
+          - 1
+          count: 4
+          by_severity:
+            warning: 4
+          rate_per_100_bars: 0.583
+          rate_per_100_bars_per_unit: 0.292
+          movements_firing: 2
+          corpus_check_retiers_to_warning: false
+        exposed_second:
+          tier: warning
+          arity:
+          - 2
+          count: 18
+          by_severity:
+            warning: 18
+          rate_per_100_bars: 2.624
+          rate_per_100_bars_per_unit: 2.624
+          movements_firing: 7
+          corpus_check_retiers_to_warning: false
+        exposed_second_over_sustain:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 16
+          by_severity:
+            warning: 16
+          rate_per_100_bars: 2.332
+          rate_per_100_bars_per_unit: 2.332
+          movements_firing: 6
+          corpus_check_retiers_to_warning: false
+        literal_repeat:
+          tier: error
+          arity:
+          - 1
+          count: 18
+          by_severity:
+            error: 18
+          rate_per_100_bars: 2.624
+          rate_per_100_bars_per_unit: 1.312
+          movements_firing: 4
+          corpus_check_retiers_to_warning: true
+        masked_resolution:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 103
+          by_severity:
+            warning: 103
+          rate_per_100_bars: 15.015
+          rate_per_100_bars_per_unit: 15.015
+          movements_firing: 12
+          corpus_check_retiers_to_warning: false
+        parallel_perfect:
+          tier: warning
+          arity:
+          - 2
+          count: 8
+          by_severity:
+            warning: 8
+          rate_per_100_bars: 1.166
+          rate_per_100_bars_per_unit: 1.166
+          movements_firing: 4
+          corpus_check_retiers_to_warning: false
+        range:
+          tier: error
+          arity:
+          - 1
+          count: 4
+          by_severity:
+            error: 4
+          rate_per_100_bars: 0.583
+          rate_per_100_bars_per_unit: 0.292
+          movements_firing: 1
+          corpus_check_retiers_to_warning: false
+        unprepared_dissonance:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 87
+          by_severity:
+            warning: 87
+          rate_per_100_bars: 12.682
+          rate_per_100_bars_per_unit: 12.682
+          movements_firing: 12
+          corpus_check_retiers_to_warning: false
+        voice_crossing:
+          tier: warning
+          arity:
+          - 2
+          count: 34
+          by_severity:
+            warning: 34
+          rate_per_100_bars: 4.956
+          rate_per_100_bars_per_unit: 4.956
+          movements_firing: 2
+          corpus_check_retiers_to_warning: false
+        voice_unison:
+          tier: warning
+          arity:
+          - 2
+          count: 8
+          by_severity:
+            warning: 8
+          rate_per_100_bars: 1.166
+          rate_per_100_bars_per_unit: 1.166
+          movements_firing: 5
+          corpus_check_retiers_to_warning: false
+      gate:
+        bar_shape_repeat:
+          tier: warning
+          arity:
+          - 1
+          count: 4
+          by_severity:
+            warning: 4
+          rate_per_100_bars: 0.583
+          rate_per_100_bars_per_unit: 0.292
+          movements_firing: 2
+          corpus_check_retiers_to_warning: false
+        exposed_second:
+          tier: warning
+          arity:
+          - 2
+          count: 4
+          by_severity:
+            warning: 4
+          rate_per_100_bars: 0.583
+          rate_per_100_bars_per_unit: 0.583
+          movements_firing: 1
+          corpus_check_retiers_to_warning: false
+        exposed_second_over_sustain:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 5
+          by_severity:
+            warning: 5
+          rate_per_100_bars: 0.729
+          rate_per_100_bars_per_unit: 0.729
+          movements_firing: 1
+          corpus_check_retiers_to_warning: false
+        literal_repeat:
+          tier: error
+          arity:
+          - 1
+          count: 18
+          by_severity:
+            error: 18
+          rate_per_100_bars: 2.624
+          rate_per_100_bars_per_unit: 1.312
+          movements_firing: 4
+          corpus_check_retiers_to_warning: true
+        masked_resolution:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 50
+          by_severity:
+            warning: 50
+          rate_per_100_bars: 7.289
+          rate_per_100_bars_per_unit: 7.289
+          movements_firing: 4
+          corpus_check_retiers_to_warning: false
+        parallel_perfect:
+          tier: warning
+          arity:
+          - 2
+          count: 8
+          by_severity:
+            warning: 8
+          rate_per_100_bars: 1.166
+          rate_per_100_bars_per_unit: 1.166
+          movements_firing: 4
+          corpus_check_retiers_to_warning: false
+        range:
+          tier: error
+          arity:
+          - 1
+          count: 4
+          by_severity:
+            error: 4
+          rate_per_100_bars: 0.583
+          rate_per_100_bars_per_unit: 0.292
+          movements_firing: 1
+          corpus_check_retiers_to_warning: false
+        unprepared_dissonance:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 50
+          by_severity:
+            warning: 50
+          rate_per_100_bars: 7.289
+          rate_per_100_bars_per_unit: 7.289
+          movements_firing: 7
+          corpus_check_retiers_to_warning: false
+        voice_crossing:
+          tier: warning
+          arity:
+          - 2
+          count: 34
+          by_severity:
+            warning: 34
+          rate_per_100_bars: 4.956
+          rate_per_100_bars_per_unit: 4.956
+          movements_firing: 2
+          corpus_check_retiers_to_warning: false
+        voice_unison:
+          tier: warning
+          arity:
+          - 2
+          count: 8
+          by_severity:
+            warning: 8
+          rate_per_100_bars: 1.166
+          rate_per_100_bars_per_unit: 1.166
+          movements_firing: 5
+          corpus_check_retiers_to_warning: false
+      both:
+        bar_shape_repeat:
+          tier: warning
+          arity:
+          - 1
+          count: 4
+          by_severity:
+            warning: 4
+          rate_per_100_bars: 0.583
+          rate_per_100_bars_per_unit: 0.292
+          movements_firing: 2
+          corpus_check_retiers_to_warning: false
+        exposed_second:
+          tier: warning
+          arity:
+          - 2
+          count: 4
+          by_severity:
+            warning: 4
+          rate_per_100_bars: 0.583
+          rate_per_100_bars_per_unit: 0.583
+          movements_firing: 1
+          corpus_check_retiers_to_warning: false
+        exposed_second_over_sustain:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 5
+          by_severity:
+            warning: 5
+          rate_per_100_bars: 0.729
+          rate_per_100_bars_per_unit: 0.729
+          movements_firing: 1
+          corpus_check_retiers_to_warning: false
+        literal_repeat:
+          tier: error
+          arity:
+          - 1
+          count: 18
+          by_severity:
+            error: 18
+          rate_per_100_bars: 2.624
+          rate_per_100_bars_per_unit: 1.312
+          movements_firing: 4
+          corpus_check_retiers_to_warning: true
+        masked_resolution:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 50
+          by_severity:
+            warning: 50
+          rate_per_100_bars: 7.289
+          rate_per_100_bars_per_unit: 7.289
+          movements_firing: 4
+          corpus_check_retiers_to_warning: false
+        parallel_perfect:
+          tier: warning
+          arity:
+          - 2
+          count: 8
+          by_severity:
+            warning: 8
+          rate_per_100_bars: 1.166
+          rate_per_100_bars_per_unit: 1.166
+          movements_firing: 4
+          corpus_check_retiers_to_warning: false
+        range:
+          tier: error
+          arity:
+          - 1
+          count: 4
+          by_severity:
+            error: 4
+          rate_per_100_bars: 0.583
+          rate_per_100_bars_per_unit: 0.292
+          movements_firing: 1
+          corpus_check_retiers_to_warning: false
+        unprepared_dissonance:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 45
+          by_severity:
+            warning: 45
+          rate_per_100_bars: 6.56
+          rate_per_100_bars_per_unit: 6.56
+          movements_firing: 6
+          corpus_check_retiers_to_warning: false
+        voice_crossing:
+          tier: warning
+          arity:
+          - 2
+          count: 34
+          by_severity:
+            warning: 34
+          rate_per_100_bars: 4.956
+          rate_per_100_bars_per_unit: 4.956
+          movements_firing: 2
+          corpus_check_retiers_to_warning: false
+        voice_unison:
+          tier: warning
+          arity:
+          - 2
+          count: 8
+          by_severity:
+            warning: 8
+          rate_per_100_bars: 1.166
+          rate_per_100_bars_per_unit: 1.166
+          movements_firing: 5
+          corpus_check_retiers_to_warning: false
+    length_reading_delta:
+      bar_shape_repeat:
+        ioi_only: 0
+        gate_only: 0
+      exposed_second:
+        ioi_only: 14
+        gate_only: 0
+      exposed_second_over_sustain:
+        ioi_only: 11
+        gate_only: 0
+      literal_repeat:
+        ioi_only: 0
+        gate_only: 0
+      masked_resolution:
+        ioi_only: 53
+        gate_only: 0
+      parallel_perfect:
+        ioi_only: 0
+        gate_only: 0
+      range:
+        ioi_only: 0
+        gate_only: 0
+      unprepared_dissonance:
+        ioi_only: 42
+        gate_only: 5
+      voice_crossing:
+        ioi_only: 0
+        gate_only: 0
+      voice_unison:
+        ioi_only: 0
+        gate_only: 0
+    movements:
+    - movement:
+      - BWV
+      - '847'
+      - 1
+      metre: 4/4
+      bars: 39
+      notes: 1089
+      dropped_notes: 0
+      chord_groups: 2
+      collapse_refusals: 3
+      gate_ioi_median: 1.0
+      faults:
+        ioi:
+          literal_repeat:error: 4
+          range:error: 4
+          unprepared_dissonance:warning: 18
+        gate:
+          literal_repeat:error: 4
+          range:error: 4
+          unprepared_dissonance:warning: 18
+        both:
+          literal_repeat:error: 4
+          range:error: 4
+          unprepared_dissonance:warning: 18
+    - movement:
+      - BWV
+      - '848'
+      - 1
+      metre: 3/8
+      bars: 104
+      notes: 810
+      dropped_notes: 0
+      chord_groups: 3
+      collapse_refusals: 0
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          bar_shape_repeat:warning: 2
+          exposed_second:warning: 4
+          exposed_second_over_sustain:warning: 4
+          literal_repeat:error: 6
+          unprepared_dissonance:warning: 22
+        gate:
+          bar_shape_repeat:warning: 2
+          literal_repeat:error: 6
+        both:
+          bar_shape_repeat:warning: 2
+          literal_repeat:error: 6
+    - movement:
+      - BWV
+      - '856'
+      - 1
+      metre: 12/8
+      bars: 18
+      notes: 767
+      dropped_notes: 0
+      chord_groups: 3
+      collapse_refusals: 9
+      gate_ioi_median: 1.0
+      faults:
+        ioi:
+          masked_resolution:warning: 1
+          parallel_perfect:warning: 3
+          unprepared_dissonance:warning: 4
+        gate:
+          masked_resolution:warning: 1
+          parallel_perfect:warning: 3
+          unprepared_dissonance:warning: 4
+        both:
+          masked_resolution:warning: 1
+          parallel_perfect:warning: 3
+          unprepared_dissonance:warning: 4
+    - movement:
+      - BWV
+      - '860'
+      - 1
+      metre: 4/4
+      bars: 19
+      notes: 608
+      dropped_notes: 0
+      chord_groups: 1
+      collapse_refusals: 29
+      gate_ioi_median: 0.938
+      faults:
+        ioi:
+          literal_repeat:error: 1
+          masked_resolution:warning: 17
+          voice_crossing:warning: 4
+          voice_unison:warning: 3
+        gate:
+          literal_repeat:error: 1
+          voice_crossing:warning: 4
+          voice_unison:warning: 3
+        both:
+          literal_repeat:error: 1
+          voice_crossing:warning: 4
+          voice_unison:warning: 3
+    - movement:
+      - BWV
+      - '871'
+      - 1
+      metre: 4/4
+      bars: 28
+      notes: 691
+      dropped_notes: 0
+      chord_groups: 5
+      collapse_refusals: 0
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          exposed_second:warning: 2
+          masked_resolution:warning: 5
+          parallel_perfect:warning: 1
+          unprepared_dissonance:warning: 1
+        gate:
+          parallel_perfect:warning: 1
+        both:
+          parallel_perfect:warning: 1
+    - movement:
+      - BWV
+      - '875'
+      - 1
+      metre: 3/4
+      bars: 61
+      notes: 1081
+      dropped_notes: 0
+      chord_groups: 2
+      collapse_refusals: 2
+      gate_ioi_median: 1.0
+      faults:
+        ioi:
+          exposed_second:warning: 4
+          exposed_second_over_sustain:warning: 5
+          literal_repeat:error: 7
+          masked_resolution:warning: 39
+          unprepared_dissonance:warning: 12
+          voice_crossing:warning: 30
+          voice_unison:warning: 1
+        gate:
+          exposed_second:warning: 4
+          exposed_second_over_sustain:warning: 5
+          literal_repeat:error: 7
+          masked_resolution:warning: 39
+          unprepared_dissonance:warning: 12
+          voice_crossing:warning: 30
+          voice_unison:warning: 1
+        both:
+          exposed_second:warning: 4
+          exposed_second_over_sustain:warning: 5
+          literal_repeat:error: 7
+          masked_resolution:warning: 39
+          unprepared_dissonance:warning: 12
+          voice_crossing:warning: 30
+          voice_unison:warning: 1
+    - movement:
+      - BWV
+      - '877'
+      - 1
+      metre: 4/4
+      bars: 36
+      notes: 957
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          masked_resolution:warning: 6
+          unprepared_dissonance:warning: 3
+        gate: {}
+        both: {}
+    - movement:
+      - BWV
+      - '879'
+      - 1
+      metre: 3/8
+      bars: 108
+      notes: 938
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          bar_shape_repeat:warning: 2
+          masked_resolution:warning: 4
+          unprepared_dissonance:warning: 8
+        gate:
+          bar_shape_repeat:warning: 2
+          unprepared_dissonance:warning: 7
+        both:
+          bar_shape_repeat:warning: 2
+          unprepared_dissonance:warning: 4
+    - movement:
+      - BWV
+      - '882'
+      - 1
+      metre: 3/4
+      bars: 75
+      notes: 1318
+      dropped_notes: 0
+      chord_groups: 3
+      collapse_refusals: 7
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          exposed_second:warning: 5
+          exposed_second_over_sustain:warning: 4
+          masked_resolution:warning: 14
+          parallel_perfect:warning: 3
+          unprepared_dissonance:warning: 3
+          voice_unison:warning: 1
+        gate:
+          masked_resolution:warning: 2
+          parallel_perfect:warning: 3
+          voice_unison:warning: 1
+        both:
+          masked_resolution:warning: 2
+          parallel_perfect:warning: 3
+          voice_unison:warning: 1
+    - movement:
+      - BWV
+      - '889'
+      - 1
+      metre: 4/4
+      bars: 64
+      notes: 1542
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: 1.0
+      faults:
+        ioi:
+          masked_resolution:warning: 8
+          unprepared_dissonance:warning: 6
+          voice_unison:warning: 2
+        gate:
+          masked_resolution:warning: 8
+          unprepared_dissonance:warning: 6
+          voice_unison:warning: 2
+        both:
+          masked_resolution:warning: 8
+          unprepared_dissonance:warning: 6
+          voice_unison:warning: 2
+    - movement:
+      - BWV
+      - '924'
+      - 1
+      metre: 4/4
+      bars: 18
+      notes: 282
+      dropped_notes: 0
+      chord_groups: 1
+      collapse_refusals: 3
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          exposed_second:warning: 1
+          exposed_second_over_sustain:warning: 1
+          masked_resolution:warning: 3
+        gate: {}
+        both: {}
+    - movement:
+      - BWV
+      - '935'
+      - 1
+      metre: 3/8
+      bars: 48
+      notes: 429
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          exposed_second:warning: 1
+          exposed_second_over_sustain:warning: 1
+          masked_resolution:warning: 3
+          unprepared_dissonance:warning: 7
+        gate:
+          unprepared_dissonance:warning: 1
+        both: {}
+    - movement:
+      - BWV
+      - '937'
+      - 1
+      metre: 4/4
+      bars: 20
+      notes: 473
+      dropped_notes: 0
+      chord_groups: 2
+      collapse_refusals: 0
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          exposed_second:warning: 1
+          exposed_second_over_sustain:warning: 1
+          masked_resolution:warning: 2
+          unprepared_dissonance:warning: 2
+          voice_unison:warning: 1
+        gate:
+          voice_unison:warning: 1
+        both:
+          voice_unison:warning: 1
+    - movement:
+      - BWV
+      - '938'
+      - 1
+      metre: 3/8
+      bars: 48
+      notes: 417
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          masked_resolution:warning: 1
+          parallel_perfect:warning: 1
+          unprepared_dissonance:warning: 1
+        gate:
+          parallel_perfect:warning: 1
+          unprepared_dissonance:warning: 2
+        both:
+          parallel_perfect:warning: 1
+          unprepared_dissonance:warning: 1
+  inv2fig:
+    voices: 2
+    cite: 'sec 3.5 comparison: the 13 R1-figural two-part inventions'
+    checked_movements: 13
+    checked_bars: 437
+    bar_unit: checked_bars are MOVEMENT bars on the checker's own onsets; census_full_bars is the census's own unit for the
+      same population, cited from data/selection/populations.yaml (each population's own design_bars, in census full bars).
+      Every rate here is per 100 movement bars.
+    census_full_bars: null
+    refused: []
+    dropped_notes: 0
+    chord_groups: 1
+    collapse_refusals: 6
+    kinds:
+      ioi:
+        bar_shape_repeat:
+          tier: warning
+          arity:
+          - 1
+          count: 2
+          by_severity:
+            warning: 2
+          rate_per_100_bars: 0.458
+          rate_per_100_bars_per_unit: 0.229
+          movements_firing: 2
+          corpus_check_retiers_to_warning: false
+        exposed_second:
+          tier: warning
+          arity:
+          - 2
+          count: 7
+          by_severity:
+            warning: 7
+          rate_per_100_bars: 1.602
+          rate_per_100_bars_per_unit: 1.602
+          movements_firing: 3
+          corpus_check_retiers_to_warning: false
+        exposed_second_over_sustain:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 7
+          by_severity:
+            warning: 7
+          rate_per_100_bars: 1.602
+          rate_per_100_bars_per_unit: 1.602
+          movements_firing: 3
+          corpus_check_retiers_to_warning: false
+        literal_repeat:
+          tier: error
+          arity:
+          - 1
+          count: 11
+          by_severity:
+            error: 11
+          rate_per_100_bars: 2.517
+          rate_per_100_bars_per_unit: 1.259
+          movements_firing: 5
+          corpus_check_retiers_to_warning: true
+        masked_resolution:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 26
+          by_severity:
+            warning: 26
+          rate_per_100_bars: 5.95
+          rate_per_100_bars_per_unit: 5.95
+          movements_firing: 8
+          corpus_check_retiers_to_warning: false
+        parallel_perfect:
+          tier: warning
+          arity:
+          - 2
+          count: 15
+          by_severity:
+            warning: 15
+          rate_per_100_bars: 3.432
+          rate_per_100_bars_per_unit: 3.432
+          movements_firing: 6
+          corpus_check_retiers_to_warning: false
+        unprepared_dissonance:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 37
+          by_severity:
+            warning: 37
+          rate_per_100_bars: 8.467
+          rate_per_100_bars_per_unit: 8.467
+          movements_firing: 8
+          corpus_check_retiers_to_warning: false
+        voice_crossing:
+          tier: warning
+          arity:
+          - 2
+          count: 10
+          by_severity:
+            warning: 10
+          rate_per_100_bars: 2.288
+          rate_per_100_bars_per_unit: 2.288
+          movements_firing: 5
+          corpus_check_retiers_to_warning: false
+        voice_unison:
+          tier: warning
+          arity:
+          - 2
+          count: 5
+          by_severity:
+            warning: 5
+          rate_per_100_bars: 1.144
+          rate_per_100_bars_per_unit: 1.144
+          movements_firing: 4
+          corpus_check_retiers_to_warning: false
+      gate:
+        bar_shape_repeat:
+          tier: warning
+          arity:
+          - 1
+          count: 2
+          by_severity:
+            warning: 2
+          rate_per_100_bars: 0.458
+          rate_per_100_bars_per_unit: 0.229
+          movements_firing: 2
+          corpus_check_retiers_to_warning: false
+        exposed_second:
+          tier: warning
+          arity:
+          - 2
+          count: 3
+          by_severity:
+            warning: 3
+          rate_per_100_bars: 0.686
+          rate_per_100_bars_per_unit: 0.686
+          movements_firing: 2
+          corpus_check_retiers_to_warning: false
+        exposed_second_over_sustain:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 2
+          by_severity:
+            warning: 2
+          rate_per_100_bars: 0.458
+          rate_per_100_bars_per_unit: 0.458
+          movements_firing: 1
+          corpus_check_retiers_to_warning: false
+        literal_repeat:
+          tier: error
+          arity:
+          - 1
+          count: 11
+          by_severity:
+            error: 11
+          rate_per_100_bars: 2.517
+          rate_per_100_bars_per_unit: 1.259
+          movements_firing: 5
+          corpus_check_retiers_to_warning: true
+        masked_resolution:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 8
+          by_severity:
+            warning: 8
+          rate_per_100_bars: 1.831
+          rate_per_100_bars_per_unit: 1.831
+          movements_firing: 3
+          corpus_check_retiers_to_warning: false
+        parallel_perfect:
+          tier: warning
+          arity:
+          - 2
+          count: 15
+          by_severity:
+            warning: 15
+          rate_per_100_bars: 3.432
+          rate_per_100_bars_per_unit: 3.432
+          movements_firing: 6
+          corpus_check_retiers_to_warning: false
+        unprepared_dissonance:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 42
+          by_severity:
+            warning: 42
+          rate_per_100_bars: 9.611
+          rate_per_100_bars_per_unit: 9.611
+          movements_firing: 6
+          corpus_check_retiers_to_warning: false
+        voice_crossing:
+          tier: warning
+          arity:
+          - 2
+          count: 10
+          by_severity:
+            warning: 10
+          rate_per_100_bars: 2.288
+          rate_per_100_bars_per_unit: 2.288
+          movements_firing: 5
+          corpus_check_retiers_to_warning: false
+        voice_unison:
+          tier: warning
+          arity:
+          - 2
+          count: 5
+          by_severity:
+            warning: 5
+          rate_per_100_bars: 1.144
+          rate_per_100_bars_per_unit: 1.144
+          movements_firing: 4
+          corpus_check_retiers_to_warning: false
+      both:
+        bar_shape_repeat:
+          tier: warning
+          arity:
+          - 1
+          count: 2
+          by_severity:
+            warning: 2
+          rate_per_100_bars: 0.458
+          rate_per_100_bars_per_unit: 0.229
+          movements_firing: 2
+          corpus_check_retiers_to_warning: false
+        exposed_second:
+          tier: warning
+          arity:
+          - 2
+          count: 2
+          by_severity:
+            warning: 2
+          rate_per_100_bars: 0.458
+          rate_per_100_bars_per_unit: 0.458
+          movements_firing: 1
+          corpus_check_retiers_to_warning: false
+        exposed_second_over_sustain:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 2
+          by_severity:
+            warning: 2
+          rate_per_100_bars: 0.458
+          rate_per_100_bars_per_unit: 0.458
+          movements_firing: 1
+          corpus_check_retiers_to_warning: false
+        literal_repeat:
+          tier: error
+          arity:
+          - 1
+          count: 11
+          by_severity:
+            error: 11
+          rate_per_100_bars: 2.517
+          rate_per_100_bars_per_unit: 1.259
+          movements_firing: 5
+          corpus_check_retiers_to_warning: true
+        masked_resolution:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 8
+          by_severity:
+            warning: 8
+          rate_per_100_bars: 1.831
+          rate_per_100_bars_per_unit: 1.831
+          movements_firing: 3
+          corpus_check_retiers_to_warning: false
+        parallel_perfect:
+          tier: warning
+          arity:
+          - 2
+          count: 15
+          by_severity:
+            warning: 15
+          rate_per_100_bars: 3.432
+          rate_per_100_bars_per_unit: 3.432
+          movements_firing: 6
+          corpus_check_retiers_to_warning: false
+        unprepared_dissonance:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 15
+          by_severity:
+            warning: 15
+          rate_per_100_bars: 3.432
+          rate_per_100_bars_per_unit: 3.432
+          movements_firing: 6
+          corpus_check_retiers_to_warning: false
+        voice_crossing:
+          tier: warning
+          arity:
+          - 2
+          count: 10
+          by_severity:
+            warning: 10
+          rate_per_100_bars: 2.288
+          rate_per_100_bars_per_unit: 2.288
+          movements_firing: 5
+          corpus_check_retiers_to_warning: false
+        voice_unison:
+          tier: warning
+          arity:
+          - 2
+          count: 5
+          by_severity:
+            warning: 5
+          rate_per_100_bars: 1.144
+          rate_per_100_bars_per_unit: 1.144
+          movements_firing: 4
+          corpus_check_retiers_to_warning: false
+    length_reading_delta:
+      bar_shape_repeat:
+        ioi_only: 0
+        gate_only: 0
+      exposed_second:
+        ioi_only: 5
+        gate_only: 1
+      exposed_second_over_sustain:
+        ioi_only: 5
+        gate_only: 0
+      literal_repeat:
+        ioi_only: 0
+        gate_only: 0
+      masked_resolution:
+        ioi_only: 18
+        gate_only: 0
+      parallel_perfect:
+        ioi_only: 0
+        gate_only: 0
+      unprepared_dissonance:
+        ioi_only: 22
+        gate_only: 27
+      voice_crossing:
+        ioi_only: 0
+        gate_only: 0
+      voice_unison:
+        ioi_only: 0
+        gate_only: 0
+    movements:
+    - movement:
+      - BWV
+      - '772'
+      - 1
+      metre: 4/4
+      bars: 22
+      notes: 456
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 1
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          masked_resolution:warning: 2
+          unprepared_dissonance:warning: 6
+        gate:
+          masked_resolution:warning: 1
+          unprepared_dissonance:warning: 4
+        both:
+          masked_resolution:warning: 1
+          unprepared_dissonance:warning: 4
+    - movement:
+      - BWV
+      - '773'
+      - 1
+      metre: 4/4
+      bars: 27
+      notes: 642
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          exposed_second:warning: 4
+          exposed_second_over_sustain:warning: 3
+          masked_resolution:warning: 8
+          parallel_perfect:warning: 3
+          unprepared_dissonance:warning: 6
+          voice_crossing:warning: 1
+          voice_unison:warning: 2
+        gate:
+          masked_resolution:warning: 1
+          parallel_perfect:warning: 3
+          voice_crossing:warning: 1
+          voice_unison:warning: 2
+        both:
+          masked_resolution:warning: 1
+          parallel_perfect:warning: 3
+          voice_crossing:warning: 1
+          voice_unison:warning: 2
+    - movement:
+      - BWV
+      - '774'
+      - 1
+      metre: 3/8
+      bars: 60
+      notes: 503
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 2
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          bar_shape_repeat:warning: 1
+          exposed_second:warning: 1
+          literal_repeat:error: 2
+          masked_resolution:warning: 3
+          unprepared_dissonance:warning: 6
+        gate:
+          bar_shape_repeat:warning: 1
+          literal_repeat:error: 2
+          unprepared_dissonance:warning: 3
+        both:
+          bar_shape_repeat:warning: 1
+          literal_repeat:error: 2
+          unprepared_dissonance:warning: 2
+    - movement:
+      - BWV
+      - '775'
+      - 1
+      metre: 3/8
+      bars: 52
+      notes: 543
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: 1.0
+      faults:
+        ioi:
+          bar_shape_repeat:warning: 1
+          literal_repeat:error: 2
+          parallel_perfect:warning: 4
+        gate:
+          bar_shape_repeat:warning: 1
+          literal_repeat:error: 2
+          parallel_perfect:warning: 4
+        both:
+          bar_shape_repeat:warning: 1
+          literal_repeat:error: 2
+          parallel_perfect:warning: 4
+    - movement:
+      - BWV
+      - '776'
+      - 1
+      metre: 4/4
+      bars: 32
+      notes: 733
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: 0.917
+      faults:
+        ioi: {}
+        gate: {}
+        both: {}
+    - movement:
+      - BWV
+      - '777'
+      - 1
+      metre: 3/8
+      bars: 62
+      notes: 546
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          masked_resolution:warning: 2
+          unprepared_dissonance:warning: 5
+          voice_unison:warning: 1
+        gate:
+          exposed_second:warning: 1
+          unprepared_dissonance:warning: 29
+          voice_unison:warning: 1
+        both:
+          unprepared_dissonance:warning: 3
+          voice_unison:warning: 1
+    - movement:
+      - BWV
+      - '778'
+      - 1
+      metre: 4/4
+      bars: 23
+      notes: 628
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: 1.0
+      faults:
+        ioi:
+          literal_repeat:error: 1
+          parallel_perfect:warning: 4
+          unprepared_dissonance:warning: 1
+        gate:
+          literal_repeat:error: 1
+          parallel_perfect:warning: 4
+          unprepared_dissonance:warning: 1
+        both:
+          literal_repeat:error: 1
+          parallel_perfect:warning: 4
+          unprepared_dissonance:warning: 1
+    - movement:
+      - BWV
+      - '779'
+      - 1
+      metre: 3/4
+      bars: 34
+      notes: 596
+      dropped_notes: 0
+      chord_groups: 1
+      collapse_refusals: 1
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          exposed_second_over_sustain:warning: 2
+          literal_repeat:error: 4
+          masked_resolution:warning: 2
+        gate:
+          literal_repeat:error: 4
+        both:
+          literal_repeat:error: 4
+    - movement:
+      - BWV
+      - '780'
+      - 1
+      metre: 3/4
+      bars: 34
+      notes: 583
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: 1.0
+      faults:
+        ioi:
+          parallel_perfect:warning: 1
+          voice_crossing:warning: 1
+        gate:
+          parallel_perfect:warning: 1
+          voice_crossing:warning: 1
+        both:
+          parallel_perfect:warning: 1
+          voice_crossing:warning: 1
+    - movement:
+      - BWV
+      - '782'
+      - 1
+      metre: 4/4
+      bars: 23
+      notes: 571
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 2
+      gate_ioi_median: 0.917
+      faults:
+        ioi: {}
+        gate: {}
+        both: {}
+    - movement:
+      - BWV
+      - '783'
+      - 1
+      metre: 12/8
+      bars: 21
+      notes: 721
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          literal_repeat:error: 2
+          masked_resolution:warning: 1
+          parallel_perfect:warning: 1
+          unprepared_dissonance:warning: 3
+          voice_crossing:warning: 6
+          voice_unison:warning: 1
+        gate:
+          literal_repeat:error: 2
+          parallel_perfect:warning: 1
+          voice_crossing:warning: 6
+          voice_unison:warning: 1
+        both:
+          literal_repeat:error: 2
+          parallel_perfect:warning: 1
+          voice_crossing:warning: 6
+          voice_unison:warning: 1
+    - movement:
+      - BWV
+      - '784'
+      - 1
+      metre: 4/4
+      bars: 25
+      notes: 564
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: 1.0
+      faults:
+        ioi:
+          exposed_second:warning: 2
+          exposed_second_over_sustain:warning: 2
+          masked_resolution:warning: 6
+          unprepared_dissonance:warning: 1
+          voice_crossing:warning: 1
+        gate:
+          exposed_second:warning: 2
+          exposed_second_over_sustain:warning: 2
+          masked_resolution:warning: 6
+          unprepared_dissonance:warning: 1
+          voice_crossing:warning: 1
+        both:
+          exposed_second:warning: 2
+          exposed_second_over_sustain:warning: 2
+          masked_resolution:warning: 6
+          unprepared_dissonance:warning: 1
+          voice_crossing:warning: 1
+    - movement:
+      - BWV
+      - '786'
+      - 1
+      metre: 4/4
+      bars: 22
+      notes: 479
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: 0.917
+      faults:
+        ioi:
+          masked_resolution:warning: 2
+          parallel_perfect:warning: 2
+          unprepared_dissonance:warning: 9
+          voice_crossing:warning: 1
+          voice_unison:warning: 1
+        gate:
+          parallel_perfect:warning: 2
+          unprepared_dissonance:warning: 4
+          voice_crossing:warning: 1
+          voice_unison:warning: 1
+        both:
+          parallel_perfect:warning: 2
+          unprepared_dissonance:warning: 4
+          voice_crossing:warning: 1
+          voice_unison:warning: 1
+  calibration_inventions:
+    voices: 2
+    cite: 'the 2026-08-28 Bach tier calibration re-run on today''s checker and corpus: corpus_check_cli --catalog BWV --work-genre
+      invention (barrable, simultaneity refusals out), notes by analysis.proof.corpus_check.movement_notes'
+    checked_movements: 14
+    checked_bars: 474
+    bar_unit: checked_bars are MOVEMENT bars on the checker's own onsets; census_full_bars is the census's own unit for the
+      same population, cited from data/selection/populations.yaml (each population's own design_bars, in census full bars).
+      Every rate here is per 100 movement bars.
+    census_full_bars: null
+    refused:
+    - movement:
+      - BWV
+      - '779'
+      - 1
+      reason: 'movement 1392: 1 moments where one actuator sounds up to 3 notes at once. The engine''s `Note.voice` is a monophonic
+        line (`_assert_voices_monophonic` asserts it); an actuator is a hand and may double-stop. Neither splitting it into
+        sub-voices (an invented voice surface -- refused work) nor keeping the top note (a reduction, not the music) would
+        measure what R6 asks, so the movement is refused whole.'
+    dropped_notes: 0
+    chord_groups: 0
+    collapse_refusals: 0
+    kinds:
+      ioi:
+        bar_shape_repeat:
+          tier: warning
+          arity:
+          - 1
+          count: 2
+          by_severity:
+            warning: 2
+          rate_per_100_bars: 0.422
+          rate_per_100_bars_per_unit: 0.211
+          movements_firing: 2
+          corpus_check_retiers_to_warning: false
+        exposed_second:
+          tier: warning
+          arity:
+          - 2
+          count: 7
+          by_severity:
+            warning: 7
+          rate_per_100_bars: 1.477
+          rate_per_100_bars_per_unit: 1.477
+          movements_firing: 3
+          corpus_check_retiers_to_warning: false
+        exposed_second_over_sustain:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 5
+          by_severity:
+            warning: 5
+          rate_per_100_bars: 1.055
+          rate_per_100_bars_per_unit: 1.055
+          movements_firing: 2
+          corpus_check_retiers_to_warning: false
+        literal_repeat:
+          tier: error
+          arity:
+          - 1
+          count: 7
+          by_severity:
+            error: 7
+          rate_per_100_bars: 1.477
+          rate_per_100_bars_per_unit: 0.738
+          movements_firing: 4
+          corpus_check_retiers_to_warning: true
+        masked_resolution:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 28
+          by_severity:
+            warning: 28
+          rate_per_100_bars: 5.907
+          rate_per_100_bars_per_unit: 5.907
+          movements_firing: 8
+          corpus_check_retiers_to_warning: false
+        monotone_pitch_field:
+          tier: warning
+          arity:
+          - 0
+          count: 1
+          by_severity:
+            warning: 1
+          rate_per_100_bars: 0.211
+          rate_per_100_bars_per_unit: 0.211
+          movements_firing: 1
+          corpus_check_retiers_to_warning: false
+        parallel_perfect:
+          tier: warning
+          arity:
+          - 2
+          count: 15
+          by_severity:
+            warning: 15
+          rate_per_100_bars: 3.165
+          rate_per_100_bars_per_unit: 3.165
+          movements_firing: 6
+          corpus_check_retiers_to_warning: false
+        unprepared_dissonance:
+          tier: cadence_scoped
+          arity:
+          - 2
+          count: 49
+          by_severity:
+            warning: 49
+          rate_per_100_bars: 10.338
+          rate_per_100_bars_per_unit: 10.338
+          movements_firing: 10
+          corpus_check_retiers_to_warning: false
+        voice_crossing:
+          tier: warning
+          arity:
+          - 2
+          count: 10
+          by_severity:
+            warning: 10
+          rate_per_100_bars: 2.11
+          rate_per_100_bars_per_unit: 2.11
+          movements_firing: 5
+          corpus_check_retiers_to_warning: false
+        voice_unison:
+          tier: warning
+          arity:
+          - 2
+          count: 5
+          by_severity:
+            warning: 5
+          rate_per_100_bars: 1.055
+          rate_per_100_bars_per_unit: 1.055
+          movements_firing: 4
+          corpus_check_retiers_to_warning: false
+    length_reading_delta: null
+    movements:
+    - movement:
+      - BWV
+      - '772'
+      - 1
+      metre: 4/4
+      bars: 22
+      notes: 456
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: null
+      faults:
+        ioi:
+          masked_resolution:warning: 2
+          unprepared_dissonance:warning: 6
+    - movement:
+      - BWV
+      - '773'
+      - 1
+      metre: 4/4
+      bars: 27
+      notes: 642
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: null
+      faults:
+        ioi:
+          exposed_second:warning: 4
+          exposed_second_over_sustain:warning: 3
+          masked_resolution:warning: 8
+          parallel_perfect:warning: 3
+          unprepared_dissonance:warning: 6
+          voice_crossing:warning: 1
+          voice_unison:warning: 2
+    - movement:
+      - BWV
+      - '774'
+      - 1
+      metre: 3/8
+      bars: 60
+      notes: 503
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: null
+      faults:
+        ioi:
+          bar_shape_repeat:warning: 1
+          exposed_second:warning: 1
+          literal_repeat:error: 2
+          masked_resolution:warning: 3
+          unprepared_dissonance:warning: 6
+    - movement:
+      - BWV
+      - '775'
+      - 1
+      metre: 3/8
+      bars: 52
+      notes: 543
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: null
+      faults:
+        ioi:
+          bar_shape_repeat:warning: 1
+          literal_repeat:error: 2
+          parallel_perfect:warning: 4
+    - movement:
+      - BWV
+      - '776'
+      - 1
+      metre: 4/4
+      bars: 32
+      notes: 733
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: null
+      faults:
+        ioi: {}
+    - movement:
+      - BWV
+      - '777'
+      - 1
+      metre: 3/8
+      bars: 62
+      notes: 546
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: null
+      faults:
+        ioi:
+          masked_resolution:warning: 2
+          unprepared_dissonance:warning: 5
+          voice_unison:warning: 1
+    - movement:
+      - BWV
+      - '778'
+      - 1
+      metre: 4/4
+      bars: 23
+      notes: 628
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: null
+      faults:
+        ioi:
+          literal_repeat:error: 1
+          parallel_perfect:warning: 4
+          unprepared_dissonance:warning: 1
+    - movement:
+      - BWV
+      - '780'
+      - 1
+      metre: 3/4
+      bars: 34
+      notes: 583
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: null
+      faults:
+        ioi:
+          parallel_perfect:warning: 1
+          voice_crossing:warning: 1
+    - movement:
+      - BWV
+      - '781'
+      - 1
+      metre: 9/8
+      bars: 32
+      notes: 439
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: null
+      faults:
+        ioi:
+          monotone_pitch_field:warning: 1
+          unprepared_dissonance:warning: 9
+    - movement:
+      - BWV
+      - '782'
+      - 1
+      metre: 4/4
+      bars: 23
+      notes: 571
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: null
+      faults:
+        ioi: {}
+    - movement:
+      - BWV
+      - '783'
+      - 1
+      metre: 12/8
+      bars: 21
+      notes: 721
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: null
+      faults:
+        ioi:
+          literal_repeat:error: 2
+          masked_resolution:warning: 1
+          parallel_perfect:warning: 1
+          unprepared_dissonance:warning: 3
+          voice_crossing:warning: 6
+          voice_unison:warning: 1
+    - movement:
+      - BWV
+      - '784'
+      - 1
+      metre: 4/4
+      bars: 25
+      notes: 564
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: null
+      faults:
+        ioi:
+          exposed_second:warning: 2
+          exposed_second_over_sustain:warning: 2
+          masked_resolution:warning: 6
+          unprepared_dissonance:warning: 1
+          voice_crossing:warning: 1
+    - movement:
+      - BWV
+      - '785'
+      - 1
+      metre: 4/4
+      bars: 39
+      notes: 592
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: null
+      faults:
+        ioi:
+          masked_resolution:warning: 4
+          unprepared_dissonance:warning: 3
+    - movement:
+      - BWV
+      - '786'
+      - 1
+      metre: 4/4
+      bars: 22
+      notes: 479
+      dropped_notes: 0
+      chord_groups: 0
+      collapse_refusals: 0
+      gate_ioi_median: null
+      faults:
+        ioi:
+          masked_resolution:warning: 2
+          parallel_perfect:warning: 2
+          unprepared_dissonance:warning: 9
+          voice_crossing:warning: 1
+          voice_unison:warning: 1
+    recorded_2026_08_28_under_that_checker:
+      parallel_perfect: 16
+      voice_crossing: 10
+      voice_unison: 5
+      movements: 14
+caveats:
+- '#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them; quote-class
+  and checker-calibration results inherit this'
+- 'spans=None: no R016 span check and no cadence windows, so unprepared_dissonance, masked_resolution and exposed_second_over_sustain
+  return at WARNING here; in production each is an ERROR inside an authentic-cadence span. Their counts are listed under tier
+  cadence_scoped, not as errors fired'
+- a co-onset group inside one voice is read by the checker as its LOWEST member (theory.voice_line); its other members are
+  invisible to every vertical check (chord_groups counts them)
+- 'ioi (primary) is tNote.Duration, the inter-onset interval: a note sounds through a following rest. gate clips it to the
+  MIDI gate, a performance length. length_reading_delta names faults that exist in only one reading'
+- 'voice_bodies=None: every pair is one keyboard body, so an organ pedal line crossing a manual line is reported as voice_crossing'
+- '#0405 and #0404 do not reach this table: no key, chord or harmonic grid is read (harmonic_grid=None)'

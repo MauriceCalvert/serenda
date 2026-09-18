@@ -1,0 +1,266 @@
+hard_stop_rule: 'a number outside its band is a hard stop for interpretation: report it, never tune a definition to move it'
+rows:
+- measure: fig3 lone-owner share top
+  value: 0.651
+  predicted_band: .58-.68
+  in_band: 'yes'
+  source: sec 10 S0 (revision 2)
+- measure: fig3 lone-owner share bass
+  value: 0.244
+  predicted_band: .22-.32
+  in_band: 'yes'
+  source: sec 10 S0 (revision 2)
+- measure: fig3 lone-owner share mid
+  value: 0.105
+  predicted_band: .09-.14
+  in_band: 'yes'
+  source: sec 10 S0 (revision 2)
+- measure: fig3 pooled owner change
+  value: 0.22
+  predicted_band: .18-.30
+  in_band: 'yes'
+  source: sec 10 S0 (revision 2)
+- measure: fig3 palette middle C given a top runner + C bass (n=52)
+  value: 0.731
+  predicted_band: .65-.80
+  in_band: 'yes'
+  source: sec 10 S0 (revision 2)
+- measure: fig3 palette middle H given a top runner + C bass (n=52)
+  value: 0.192
+  predicted_band: .12-.26
+  in_band: 'yes'
+  source: sec 10 S0 (revision 2)
+- measure: fig3 palette middle T given a top runner + C bass (n=52)
+  value: 0.0
+  predicted_band: <= .02
+  in_band: 'yes'
+  source: sec 10 S0 (revision 2)
+- measure: fig3 downbeat attack top|bass|C (palette, strict; 45/52)
+  value: 0.865
+  predicted_band: .80-.93
+  in_band: 'yes'
+  source: sec 10 S0 (revision 2)
+- measure: fig3 downbeat attack top|mid|H (palette, strict; 11/50)
+  value: 0.22
+  predicted_band: <= .35
+  in_band: 'yes'
+  source: sec 10 S0 (revision 2)
+- measure: fig3 downbeat attack bass|top|C (palette, strict; 11/20)
+  value: 0.55
+  predicted_band: .40-.70
+  in_band: 'yes'
+  source: sec 10 S0 (revision 2)
+- measure: fig3 co-attack / chance (same-configuration baseline)
+  value: 0.814
+  predicted_band: <= 0.9
+  in_band: 'yes'
+  source: sec 10 S0 (revision 2)
+- measure: fig13 lone-owner share top
+  value: 0.602
+  predicted_band: .58-.68
+  in_band: 'yes'
+  source: sec 10 S0 (revision 2)
+- measure: fig13 lone-owner share bass
+  value: 0.278
+  predicted_band: .22-.32
+  in_band: 'yes'
+  source: sec 10 S0 (revision 2)
+- measure: fig13 lone-owner share mid
+  value: 0.12
+  predicted_band: .09-.14
+  in_band: 'yes'
+  source: sec 10 S0 (revision 2)
+- measure: fig13 pooled owner change
+  value: 0.263
+  predicted_band: .18-.30
+  in_band: 'yes'
+  source: sec 10 S0 (revision 2)
+- measure: fig13 palette middle C given a top runner + C bass (n=52)
+  value: 0.731
+  predicted_band: .65-.80
+  in_band: 'yes'
+  source: sec 10 S0 (revision 2)
+- measure: fig13 palette middle H given a top runner + C bass (n=52)
+  value: 0.192
+  predicted_band: .12-.26
+  in_band: 'yes'
+  source: sec 10 S0 (revision 2)
+- measure: fig13 palette middle T given a top runner + C bass (n=52)
+  value: 0.0
+  predicted_band: <= .02
+  in_band: 'yes'
+  source: sec 10 S0 (revision 2)
+- measure: fig13 downbeat attack top|bass|C (palette, strict; 45/52)
+  value: 0.865
+  predicted_band: .80-.93
+  in_band: 'yes'
+  source: sec 10 S0 (revision 2)
+- measure: fig13 downbeat attack top|mid|H (palette, strict; 11/16)
+  value: 0.688
+  predicted_band: <= .35
+  in_band: 'no'
+  source: sec 10 S0 (revision 2)
+- measure: fig13 downbeat attack bass|top|C (palette, strict; 11/20)
+  value: 0.55
+  predicted_band: .40-.70
+  in_band: 'yes'
+  source: sec 10 S0 (revision 2)
+- measure: fig13 co-attack / chance (same-configuration baseline)
+  value: 0.814
+  predicted_band: <= 0.9
+  in_band: 'yes'
+  source: sec 10 S0 (revision 2)
+- measure: fig3 runner-set shares
+  value:
+    none: 0.386
+    top: 0.35
+    bass: 0.131
+    mid: 0.057
+    top+bass: 0.041
+    top+mid: 0.018
+    mid+bass: 0.016
+    top+mid+bass: 0.002
+  predicted_band: no prediction (design value none .386 top .350 bass .131 mid .057 top+bass .041)
+  in_band: no prediction
+  source: sec 3.2
+- measure: fig3 roles, top runs
+  value:
+    n: 179
+    shares:
+      C/C: 0.324
+      H/H: 0.207
+      C/H: 0.123
+      H/C: 0.123
+      T/C: 0.106
+      C/T: 0.034
+      H/R': 0.034
+      R'/C: 0.022
+      C/R': 0.011
+      R'/H: 0.011
+      R'/R': 0.006
+  predicted_band: no prediction (design value C/C .32 H/H .21 C/H .12 H/C .12 T/C .11 (n=179))
+  in_band: no prediction
+  source: sec 3.2
+- measure: fig13 roles, top runs
+  value:
+    n: 145
+    shares:
+      C/C: 0.4
+      C/H: 0.152
+      H/C: 0.152
+      T/C: 0.131
+      C/T: 0.041
+      H/R': 0.041
+      R'/C: 0.028
+      H/H: 0.021
+      C/R': 0.014
+      R'/H: 0.014
+      R'/R': 0.007
+  predicted_band: no prediction (design value C/C .40 C/H .15 H/C .15 T/C .13 (n=145))
+  in_band: no prediction
+  source: sec 3.2
+- measure: fig3 before/after press change
+  value:
+  - 0.2
+  - 0.262
+  predicted_band: no prediction (design value .20/.26)
+  in_band: no prediction
+  source: sec 3.2
+- measure: fig3 tenure by turn-start third (means)
+  value:
+  - 3.22
+  - 1.9
+  - 1.76
+  predicted_band: no prediction (design value 3.22/1.90/1.76)
+  in_band: no prediction
+  source: sec 3.2
+- measure: fig13 adjacent turns same modal vector
+  value:
+    same: 30
+    pairs: 105
+    share: 0.286
+  predicted_band: no prediction (design value changes in 75/105)
+  in_band: no prediction
+  source: sec 3.2
+- measure: fig3 middle tacet bars
+  value: 31
+  predicted_band: no prediction (design value 31/511)
+  in_band: no prediction
+  source: sec 3.2
+- measure: fig13 co-attack observed / baseline
+  value:
+  - 0.459
+  - 0.564
+  predicted_band: no prediction (design value .438/.544 (all 14))
+  in_band: no prediction
+  source: sec 3.2
+- measure: fig13 contour ANY|ANY|all
+  value:
+    fall: 0.412
+    level: 0.353
+    arch: 0.071
+    other: 0.071
+    rise: 0.047
+    trough: 0.047
+  predicted_band: no prediction (design value fall .412 level .353 arch .071 rise .047 (85 turns))
+  in_band: no prediction
+  source: sec 3.2
+- measure: fig13 entry offsets per rank
+  value:
+    top:
+      at_zero: 7
+      inside_bar_1: 6
+      bar_2_or_later: 0
+      whole_notes_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.23
+      bars_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.25
+    mid:
+      at_zero: 7
+      inside_bar_1: 5
+      bar_2_or_later: 1
+      whole_notes_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.85
+      bars_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.83
+    bass:
+      at_zero: 13
+      inside_bar_1: 0
+      bar_2_or_later: 0
+      whole_notes_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.0
+      bars_q10_50_90:
+      - 0.0
+      - 0.0
+      - 0.0
+  predicted_band: no prediction (design value bass at 0 in 14/14; middle at 0 in 7, inside bar 1 in 5 (all 14))
+  in_band: no prediction
+  source: sec 3.2
+- measure: fig13 runner-set changes anchored to harmony (sec 4.3's negative, measured here)
+  value:
+    verdict: negative holds
+    harmonic_anchors_that_anchor: []
+  predicted_band: no prediction (design value sec 4.3 carries 'runner changes not anchored to harmony' as a negative result
+    and records it as NOT YET MEASURED (the wf2 anchor.py port was owed); this row is that measurement, so the design has
+    no number to compare and the verdict is the finding)
+  in_band: no prediction
+  source: sec 4.3 (negative results)
+- measure: fig3 runner-set changes anchored to harmony (sec 4.3's negative, measured here)
+  value:
+    verdict: negative holds
+    harmonic_anchors_that_anchor: []
+  predicted_band: no prediction (design value sec 4.3 carries 'runner changes not anchored to harmony' as a negative result
+    and records it as NOT YET MEASURED (the wf2 anchor.py port was owed); this row is that measurement, so the design has
+    no number to compare and the verdict is the finding)
+  in_band: no prediction
+  source: sec 4.3 (negative results)

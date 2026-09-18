@@ -1,0 +1,4106 @@
+references_from_the_b3_prompt:
+  root_any_voice_in_change_beat: .90 all contracts / .91 swap_dialogue
+  root_lower_voice_in_change_beat: .60 / .54
+  third_any_voice_in_change_beat: .88 / .94
+  fifth_any_voice_in_change_beat: .81 / .87
+  root_and_third_in_second_half: .84 / .91
+  exact_second_half_repeat: about 1 bar in 100
+  lower_voice_repeats_into_the_half_as_peer: .06-.08
+  peer_tritone_into_next_downbeat: '.05'
+caveats:
+- '#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them; quote-class
+  and checker-calibration results inherit this'
+population_status:
+  primary_design_population: prel2fig (the sec 10 S0 N=2 design population) and its sub-strata prel2fig_swap_dialogue and
+    motion2. Pinned before the data was read; this is the measurement.
+  widening_pending_an_operator_ruling: 'accepted_2v_preludes = prel2fig + lute + BWV 893, every accepted 2-stream prelude
+    a half-bar metre reaches. Selection-compliant, but added AFTER these numbers were first read: a post-hoc widening, staged
+    for a ruling and NOT to be read as the measurement (sec 10 S0 defect list).'
+  comparison_population: inv2fig, the two-voice inventions, staged as a comparison population only.
+primary_design_population:
+  bar_kinds:
+    motion2|compound_duple:
+      unnamed: 17
+    motion2|simple_duple:
+      one: 10
+      other: 42
+      unnamed: 46
+      two: 4
+    prel2fig_swap_dialogue|compound_duple:
+      unnamed: 45
+      one: 1
+    prel2fig_swap_dialogue|simple_duple:
+      two: 8
+      other: 67
+      unnamed: 77
+      one: 8
+    prel2fig|compound_duple:
+      unnamed: 45
+      one: 1
+    prel2fig|simple_duple:
+      one: 17
+      other: 92
+      unnamed: 100
+      two: 8
+  tables:
+    motion2|simple_duple|any_runner_context:
+      fifth_any_voice_in_change_beat:
+        hits: 4
+        n: 4
+        share: 1.0
+      fifth_in_second_half:
+        hits: 4
+        n: 4
+        share: 1.0
+      fifth_lower_voice_in_change_beat:
+        hits: 4
+        n: 4
+        share: 1.0
+      fifth_upper_voice_in_change_beat:
+        hits: 4
+        n: 4
+        share: 1.0
+      one_chord_bar_both_voices_exact:
+        hits: 8
+        n: 10
+        share: 0.8
+      root_and_third_in_second_half:
+        hits: 4
+        n: 4
+        share: 1.0
+      root_any_voice_in_change_beat:
+        hits: 4
+        n: 4
+        share: 1.0
+      root_in_second_half:
+        hits: 4
+        n: 4
+        share: 1.0
+      root_lower_voice_in_change_beat:
+        hits: 3
+        n: 4
+        share: 0.75
+      root_upper_voice_in_change_beat:
+        hits: 2
+        n: 4
+        share: 0.5
+      third_any_voice_in_change_beat:
+        hits: 2
+        n: 4
+        share: 0.5
+      third_in_second_half:
+        hits: 4
+        n: 4
+        share: 1.0
+      third_lower_voice_in_change_beat:
+        hits: 1
+        n: 4
+        share: 0.25
+      third_upper_voice_in_change_beat:
+        hits: 2
+        n: 4
+        share: 0.5
+      two_chord_bar_both_voices_exact:
+        hits: 0
+        n: 4
+        share: 0.0
+      fifth_change_beat_by_companion:
+        n: 3
+        shares:
+          later_in_beat: 0.667
+          attacked_at_half: 0.333
+      fifth_change_beat_by_runner:
+        n: 3
+        shares:
+          attacked_at_half: 0.667
+          later_in_beat: 0.333
+      fifth_change_beat_earliest:
+        n: 4
+        shares:
+          attacked_at_half: 1.0
+      one_chord_bar_restatement_bass:
+        n: 10
+        shares:
+          exact: 0.8
+          different_rhythm: 0.1
+          same_contour: 0.1
+      one_chord_bar_restatement_companion:
+        n: 2
+        shares:
+          different_rhythm: 0.5
+          same_contour: 0.5
+      one_chord_bar_restatement_runner:
+        n: 2
+        shares:
+          different_rhythm: 0.5
+          same_contour: 0.5
+      one_chord_bar_restatement_top:
+        n: 10
+        shares:
+          exact: 0.8
+          different_rhythm: 0.1
+          same_contour: 0.1
+      root_change_beat_by_companion:
+        n: 3
+        shares:
+          absent: 1.0
+      root_change_beat_by_runner:
+        n: 3
+        shares:
+          later_in_beat: 1.0
+      root_change_beat_earliest:
+        n: 4
+        shares:
+          later_in_beat: 1.0
+      second_half_division:
+        n: 3
+        shares:
+          runner:root+fifth+seventh | companion:third+fifth+seventh: 0.667
+          runner:root+third+fifth | companion:fifth: 0.333
+      third_change_beat_by_companion:
+        n: 3
+        shares:
+          absent: 1.0
+      third_change_beat_by_runner:
+        n: 3
+        shares:
+          absent: 0.667
+          attacked_at_half: 0.333
+      third_change_beat_earliest:
+        n: 4
+        shares:
+          absent: 0.5
+          attacked_at_half: 0.5
+      two_chord_bar_restatement_bass:
+        n: 4
+        shares:
+          same_contour: 0.75
+          exact: 0.25
+      two_chord_bar_restatement_companion:
+        n: 3
+        shares:
+          same_contour: 0.667
+          exact: 0.333
+      two_chord_bar_restatement_runner:
+        n: 3
+        shares:
+          same_contour: 1.0
+      two_chord_bar_restatement_top:
+        n: 4
+        shares:
+          same_contour: 0.75
+          different_rhythm: 0.25
+    motion2|simple_duple|any_runner_context|figure:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_approach_into_next_downbeat:
+        n: 2
+        shares:
+          fourth: 1.0
+      lower_half_to_next_downbeat:
+        n: 2
+        shares:
+          step: 1.0
+      lower_move_into_the_half:
+        n: 2
+        shares:
+          fourth: 1.0
+    motion2|simple_duple|any_runner_context|other:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_approach_into_next_downbeat:
+        n: 1
+        shares:
+          step: 1.0
+      lower_half_to_next_downbeat:
+        n: 1
+        shares:
+          fifth: 1.0
+      lower_move_into_the_half:
+        n: 1
+        shares:
+          step: 1.0
+    motion2|simple_duple|any_runner_context|peer:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      lower_sounds_next_root_at_downbeat:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_approach_into_next_downbeat:
+        n: 1
+        shares:
+          repeat: 1.0
+      lower_half_pitch_minus_next_root_pc:
+        n: 1
+        shares:
+          '10': 1.0
+      lower_half_to_next_downbeat:
+        n: 1
+        shares:
+          repeat: 1.0
+      lower_last_pitch_minus_next_root_pc:
+        n: 1
+        shares:
+          '10': 1.0
+      lower_move_into_the_half:
+        n: 1
+        shares:
+          repeat: 1.0
+    motion2|simple_duple|bass:
+      fifth_any_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      fifth_in_second_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      fifth_lower_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      fifth_upper_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 2
+        share: 0.0
+      root_and_third_in_second_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      root_any_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      root_in_second_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      root_lower_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      root_upper_voice_in_change_beat:
+        hits: 0
+        n: 2
+        share: 0.0
+      third_any_voice_in_change_beat:
+        hits: 0
+        n: 2
+        share: 0.0
+      third_in_second_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      third_lower_voice_in_change_beat:
+        hits: 0
+        n: 2
+        share: 0.0
+      third_upper_voice_in_change_beat:
+        hits: 0
+        n: 2
+        share: 0.0
+      two_chord_bar_both_voices_exact:
+        hits: 0
+        n: 2
+        share: 0.0
+      fifth_change_beat_by_companion:
+        n: 2
+        shares:
+          later_in_beat: 1.0
+      fifth_change_beat_by_runner:
+        n: 2
+        shares:
+          attacked_at_half: 1.0
+      fifth_change_beat_earliest:
+        n: 2
+        shares:
+          attacked_at_half: 1.0
+      one_chord_bar_restatement_bass:
+        n: 2
+        shares:
+          different_rhythm: 0.5
+          same_contour: 0.5
+      one_chord_bar_restatement_companion:
+        n: 2
+        shares:
+          different_rhythm: 0.5
+          same_contour: 0.5
+      one_chord_bar_restatement_runner:
+        n: 2
+        shares:
+          different_rhythm: 0.5
+          same_contour: 0.5
+      one_chord_bar_restatement_top:
+        n: 2
+        shares:
+          different_rhythm: 0.5
+          same_contour: 0.5
+      root_change_beat_by_companion:
+        n: 2
+        shares:
+          absent: 1.0
+      root_change_beat_by_runner:
+        n: 2
+        shares:
+          later_in_beat: 1.0
+      root_change_beat_earliest:
+        n: 2
+        shares:
+          later_in_beat: 1.0
+      second_half_division:
+        n: 2
+        shares:
+          runner:root+fifth+seventh | companion:third+fifth+seventh: 1.0
+      third_change_beat_by_companion:
+        n: 2
+        shares:
+          absent: 1.0
+      third_change_beat_by_runner:
+        n: 2
+        shares:
+          absent: 1.0
+      third_change_beat_earliest:
+        n: 2
+        shares:
+          absent: 1.0
+      two_chord_bar_restatement_bass:
+        n: 2
+        shares:
+          same_contour: 1.0
+      two_chord_bar_restatement_companion:
+        n: 2
+        shares:
+          same_contour: 1.0
+      two_chord_bar_restatement_runner:
+        n: 2
+        shares:
+          same_contour: 1.0
+      two_chord_bar_restatement_top:
+        n: 2
+        shares:
+          same_contour: 1.0
+    motion2|simple_duple|bass|figure:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_approach_into_next_downbeat:
+        n: 2
+        shares:
+          fourth: 1.0
+      lower_half_to_next_downbeat:
+        n: 2
+        shares:
+          step: 1.0
+      lower_move_into_the_half:
+        n: 2
+        shares:
+          fourth: 1.0
+    motion2|simple_duple|top:
+      fifth_any_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      fifth_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      fifth_lower_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      fifth_upper_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_and_third_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_any_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_lower_voice_in_change_beat:
+        hits: 0
+        n: 1
+        share: 0.0
+      root_upper_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_any_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_lower_voice_in_change_beat:
+        hits: 0
+        n: 1
+        share: 0.0
+      third_upper_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      two_chord_bar_both_voices_exact:
+        hits: 0
+        n: 1
+        share: 0.0
+      fifth_change_beat_by_companion:
+        n: 1
+        shares:
+          attacked_at_half: 1.0
+      fifth_change_beat_by_runner:
+        n: 1
+        shares:
+          later_in_beat: 1.0
+      fifth_change_beat_earliest:
+        n: 1
+        shares:
+          attacked_at_half: 1.0
+      root_change_beat_by_companion:
+        n: 1
+        shares:
+          absent: 1.0
+      root_change_beat_by_runner:
+        n: 1
+        shares:
+          later_in_beat: 1.0
+      root_change_beat_earliest:
+        n: 1
+        shares:
+          later_in_beat: 1.0
+      second_half_division:
+        n: 1
+        shares:
+          runner:root+third+fifth | companion:fifth: 1.0
+      third_change_beat_by_companion:
+        n: 1
+        shares:
+          absent: 1.0
+      third_change_beat_by_runner:
+        n: 1
+        shares:
+          attacked_at_half: 1.0
+      third_change_beat_earliest:
+        n: 1
+        shares:
+          attacked_at_half: 1.0
+      two_chord_bar_restatement_bass:
+        n: 1
+        shares:
+          exact: 1.0
+      two_chord_bar_restatement_companion:
+        n: 1
+        shares:
+          exact: 1.0
+      two_chord_bar_restatement_runner:
+        n: 1
+        shares:
+          same_contour: 1.0
+      two_chord_bar_restatement_top:
+        n: 1
+        shares:
+          same_contour: 1.0
+    motion2|simple_duple|top|peer:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      lower_sounds_next_root_at_downbeat:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_approach_into_next_downbeat:
+        n: 1
+        shares:
+          repeat: 1.0
+      lower_half_pitch_minus_next_root_pc:
+        n: 1
+        shares:
+          '10': 1.0
+      lower_half_to_next_downbeat:
+        n: 1
+        shares:
+          repeat: 1.0
+      lower_last_pitch_minus_next_root_pc:
+        n: 1
+        shares:
+          '10': 1.0
+      lower_move_into_the_half:
+        n: 1
+        shares:
+          repeat: 1.0
+    motion2|simple_duple|top+bass:
+      fifth_any_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      fifth_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      fifth_lower_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      fifth_upper_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      one_chord_bar_both_voices_exact:
+        hits: 8
+        n: 8
+        share: 1.0
+      root_and_third_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_any_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_lower_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_upper_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_any_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_lower_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_upper_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      two_chord_bar_both_voices_exact:
+        hits: 0
+        n: 1
+        share: 0.0
+      fifth_change_beat_earliest:
+        n: 1
+        shares:
+          attacked_at_half: 1.0
+      one_chord_bar_restatement_bass:
+        n: 8
+        shares:
+          exact: 1.0
+      one_chord_bar_restatement_top:
+        n: 8
+        shares:
+          exact: 1.0
+      root_change_beat_earliest:
+        n: 1
+        shares:
+          later_in_beat: 1.0
+      third_change_beat_earliest:
+        n: 1
+        shares:
+          attacked_at_half: 1.0
+      two_chord_bar_restatement_bass:
+        n: 1
+        shares:
+          same_contour: 1.0
+      two_chord_bar_restatement_top:
+        n: 1
+        shares:
+          different_rhythm: 1.0
+    motion2|simple_duple|top+bass|other:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_approach_into_next_downbeat:
+        n: 1
+        shares:
+          step: 1.0
+      lower_half_to_next_downbeat:
+        n: 1
+        shares:
+          fifth: 1.0
+      lower_move_into_the_half:
+        n: 1
+        shares:
+          step: 1.0
+    prel2fig_swap_dialogue|compound_duple|any_runner_context:
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 1
+        share: 0.0
+      one_chord_bar_restatement_bass:
+        n: 1
+        shares:
+          same_contour: 1.0
+      one_chord_bar_restatement_top:
+        n: 1
+        shares:
+          same_contour: 1.0
+    prel2fig_swap_dialogue|compound_duple|no_runner:
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 1
+        share: 0.0
+      one_chord_bar_restatement_bass:
+        n: 1
+        shares:
+          same_contour: 1.0
+      one_chord_bar_restatement_top:
+        n: 1
+        shares:
+          same_contour: 1.0
+    prel2fig_swap_dialogue|simple_duple|any_runner_context:
+      fifth_any_voice_in_change_beat:
+        hits: 7
+        n: 8
+        share: 0.875
+      fifth_in_second_half:
+        hits: 7
+        n: 8
+        share: 0.875
+      fifth_lower_voice_in_change_beat:
+        hits: 4
+        n: 8
+        share: 0.5
+      fifth_upper_voice_in_change_beat:
+        hits: 7
+        n: 8
+        share: 0.875
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 8
+        share: 0.0
+      root_and_third_in_second_half:
+        hits: 8
+        n: 8
+        share: 1.0
+      root_any_voice_in_change_beat:
+        hits: 8
+        n: 8
+        share: 1.0
+      root_in_second_half:
+        hits: 8
+        n: 8
+        share: 1.0
+      root_lower_voice_in_change_beat:
+        hits: 6
+        n: 8
+        share: 0.75
+      root_upper_voice_in_change_beat:
+        hits: 5
+        n: 8
+        share: 0.625
+      third_any_voice_in_change_beat:
+        hits: 4
+        n: 8
+        share: 0.5
+      third_in_second_half:
+        hits: 8
+        n: 8
+        share: 1.0
+      third_lower_voice_in_change_beat:
+        hits: 1
+        n: 8
+        share: 0.125
+      third_upper_voice_in_change_beat:
+        hits: 4
+        n: 8
+        share: 0.5
+      two_chord_bar_both_voices_exact:
+        hits: 0
+        n: 8
+        share: 0.0
+      fifth_change_beat_by_companion:
+        n: 7
+        shares:
+          absent: 0.571
+          later_in_beat: 0.286
+          attacked_at_half: 0.143
+      fifth_change_beat_by_runner:
+        n: 7
+        shares:
+          attacked_at_half: 0.429
+          later_in_beat: 0.429
+          absent: 0.143
+      fifth_change_beat_earliest:
+        n: 8
+        shares:
+          attacked_at_half: 0.625
+          later_in_beat: 0.25
+          absent: 0.125
+      one_chord_bar_restatement_bass:
+        n: 8
+        shares:
+          different_rhythm: 0.625
+          same_rhythm_only: 0.25
+          same_contour: 0.125
+      one_chord_bar_restatement_companion:
+        n: 5
+        shares:
+          different_rhythm: 0.6
+          same_contour: 0.2
+          same_rhythm_only: 0.2
+      one_chord_bar_restatement_runner:
+        n: 5
+        shares:
+          different_rhythm: 0.4
+          same_rhythm_only: 0.4
+          same_contour: 0.2
+      one_chord_bar_restatement_top:
+        n: 8
+        shares:
+          different_rhythm: 0.625
+          same_rhythm_only: 0.25
+          same_contour: 0.125
+      root_change_beat_by_companion:
+        n: 7
+        shares:
+          absent: 0.571
+          attacked_at_half: 0.286
+          held_over_half: 0.143
+      root_change_beat_by_runner:
+        n: 7
+        shares:
+          later_in_beat: 0.857
+          absent: 0.143
+      root_change_beat_earliest:
+        n: 8
+        shares:
+          later_in_beat: 0.625
+          attacked_at_half: 0.25
+          held_over_half: 0.125
+      second_half_division:
+        n: 7
+        shares:
+          runner:root+fifth+seventh | companion:third+fifth+seventh: 0.286
+          runner:root+third+fifth | companion:root+seventh: 0.286
+          runner:root+third+fifth | companion:fifth: 0.143
+          runner:root+third+fifth+seventh | companion:root: 0.143
+          runner:root+third+seventh | companion:seventh: 0.143
+      third_change_beat_by_companion:
+        n: 7
+        shares:
+          absent: 1.0
+      third_change_beat_by_runner:
+        n: 7
+        shares:
+          absent: 0.571
+          later_in_beat: 0.286
+          attacked_at_half: 0.143
+      third_change_beat_earliest:
+        n: 8
+        shares:
+          absent: 0.5
+          attacked_at_half: 0.25
+          later_in_beat: 0.25
+      two_chord_bar_restatement_bass:
+        n: 8
+        shares:
+          same_contour: 0.375
+          different_rhythm: 0.25
+          exact: 0.25
+          same_rhythm_only: 0.125
+      two_chord_bar_restatement_companion:
+        n: 7
+        shares:
+          different_rhythm: 0.286
+          exact: 0.286
+          same_contour: 0.286
+          same_rhythm_only: 0.143
+      two_chord_bar_restatement_runner:
+        n: 7
+        shares:
+          same_contour: 0.714
+          different_rhythm: 0.143
+          transposed: 0.143
+      two_chord_bar_restatement_top:
+        n: 8
+        shares:
+          same_contour: 0.625
+          different_rhythm: 0.25
+          transposed: 0.125
+    prel2fig_swap_dialogue|simple_duple|any_runner_context|figure:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_approach_into_next_downbeat:
+        n: 2
+        shares:
+          fourth: 1.0
+      lower_half_to_next_downbeat:
+        n: 2
+        shares:
+          step: 1.0
+      lower_move_into_the_half:
+        n: 2
+        shares:
+          fourth: 1.0
+    prel2fig_swap_dialogue|simple_duple|any_runner_context|other:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_approach_into_next_downbeat:
+        n: 1
+        shares:
+          step: 1.0
+      lower_half_to_next_downbeat:
+        n: 1
+        shares:
+          fifth: 1.0
+      lower_move_into_the_half:
+        n: 1
+        shares:
+          step: 1.0
+    prel2fig_swap_dialogue|simple_duple|any_runner_context|peer:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 4
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 4
+        n: 5
+        share: 0.8
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 5
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 1
+        n: 4
+        share: 0.25
+      lower_sounds_next_root_at_downbeat:
+        hits: 2
+        n: 3
+        share: 0.667
+      lower_approach_into_next_downbeat:
+        n: 4
+        shares:
+          fifth: 0.5
+          octave: 0.25
+          repeat: 0.25
+      lower_half_pitch_minus_next_root_pc:
+        n: 3
+        shares:
+          '0': 0.333
+          '10': 0.333
+          '5': 0.333
+      lower_half_to_next_downbeat:
+        n: 5
+        shares:
+          repeat: 0.6
+          fourth: 0.4
+      lower_last_pitch_minus_next_root_pc:
+        n: 3
+        shares:
+          '0': 0.333
+          '10': 0.333
+          '5': 0.333
+      lower_move_into_the_half:
+        n: 4
+        shares:
+          third: 0.5
+          octave: 0.25
+          repeat: 0.25
+    prel2fig_swap_dialogue|simple_duple|bass:
+      fifth_any_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      fifth_in_second_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      fifth_lower_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      fifth_upper_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 1
+        share: 0.0
+      root_and_third_in_second_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      root_any_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      root_in_second_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      root_lower_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      root_upper_voice_in_change_beat:
+        hits: 0
+        n: 2
+        share: 0.0
+      third_any_voice_in_change_beat:
+        hits: 0
+        n: 2
+        share: 0.0
+      third_in_second_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      third_lower_voice_in_change_beat:
+        hits: 0
+        n: 2
+        share: 0.0
+      third_upper_voice_in_change_beat:
+        hits: 0
+        n: 2
+        share: 0.0
+      two_chord_bar_both_voices_exact:
+        hits: 0
+        n: 2
+        share: 0.0
+      fifth_change_beat_by_companion:
+        n: 2
+        shares:
+          later_in_beat: 1.0
+      fifth_change_beat_by_runner:
+        n: 2
+        shares:
+          attacked_at_half: 1.0
+      fifth_change_beat_earliest:
+        n: 2
+        shares:
+          attacked_at_half: 1.0
+      one_chord_bar_restatement_bass:
+        n: 1
+        shares:
+          same_contour: 1.0
+      one_chord_bar_restatement_companion:
+        n: 1
+        shares:
+          same_contour: 1.0
+      one_chord_bar_restatement_runner:
+        n: 1
+        shares:
+          same_contour: 1.0
+      one_chord_bar_restatement_top:
+        n: 1
+        shares:
+          same_contour: 1.0
+      root_change_beat_by_companion:
+        n: 2
+        shares:
+          absent: 1.0
+      root_change_beat_by_runner:
+        n: 2
+        shares:
+          later_in_beat: 1.0
+      root_change_beat_earliest:
+        n: 2
+        shares:
+          later_in_beat: 1.0
+      second_half_division:
+        n: 2
+        shares:
+          runner:root+fifth+seventh | companion:third+fifth+seventh: 1.0
+      third_change_beat_by_companion:
+        n: 2
+        shares:
+          absent: 1.0
+      third_change_beat_by_runner:
+        n: 2
+        shares:
+          absent: 1.0
+      third_change_beat_earliest:
+        n: 2
+        shares:
+          absent: 1.0
+      two_chord_bar_restatement_bass:
+        n: 2
+        shares:
+          same_contour: 1.0
+      two_chord_bar_restatement_companion:
+        n: 2
+        shares:
+          same_contour: 1.0
+      two_chord_bar_restatement_runner:
+        n: 2
+        shares:
+          same_contour: 1.0
+      two_chord_bar_restatement_top:
+        n: 2
+        shares:
+          same_contour: 1.0
+    prel2fig_swap_dialogue|simple_duple|bass|figure:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_approach_into_next_downbeat:
+        n: 2
+        shares:
+          fourth: 1.0
+      lower_half_to_next_downbeat:
+        n: 2
+        shares:
+          step: 1.0
+      lower_move_into_the_half:
+        n: 2
+        shares:
+          fourth: 1.0
+    prel2fig_swap_dialogue|simple_duple|no_runner:
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 1
+        share: 0.0
+      one_chord_bar_restatement_bass:
+        n: 1
+        shares:
+          different_rhythm: 1.0
+      one_chord_bar_restatement_top:
+        n: 1
+        shares:
+          different_rhythm: 1.0
+    prel2fig_swap_dialogue|simple_duple|top:
+      fifth_any_voice_in_change_beat:
+        hits: 4
+        n: 5
+        share: 0.8
+      fifth_in_second_half:
+        hits: 4
+        n: 5
+        share: 0.8
+      fifth_lower_voice_in_change_beat:
+        hits: 1
+        n: 5
+        share: 0.2
+      fifth_upper_voice_in_change_beat:
+        hits: 4
+        n: 5
+        share: 0.8
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 4
+        share: 0.0
+      root_and_third_in_second_half:
+        hits: 5
+        n: 5
+        share: 1.0
+      root_any_voice_in_change_beat:
+        hits: 5
+        n: 5
+        share: 1.0
+      root_in_second_half:
+        hits: 5
+        n: 5
+        share: 1.0
+      root_lower_voice_in_change_beat:
+        hits: 3
+        n: 5
+        share: 0.6
+      root_upper_voice_in_change_beat:
+        hits: 4
+        n: 5
+        share: 0.8
+      third_any_voice_in_change_beat:
+        hits: 3
+        n: 5
+        share: 0.6
+      third_in_second_half:
+        hits: 5
+        n: 5
+        share: 1.0
+      third_lower_voice_in_change_beat:
+        hits: 0
+        n: 5
+        share: 0.0
+      third_upper_voice_in_change_beat:
+        hits: 3
+        n: 5
+        share: 0.6
+      two_chord_bar_both_voices_exact:
+        hits: 0
+        n: 5
+        share: 0.0
+      fifth_change_beat_by_companion:
+        n: 5
+        shares:
+          absent: 0.8
+          attacked_at_half: 0.2
+      fifth_change_beat_by_runner:
+        n: 5
+        shares:
+          later_in_beat: 0.6
+          absent: 0.2
+          attacked_at_half: 0.2
+      fifth_change_beat_earliest:
+        n: 5
+        shares:
+          attacked_at_half: 0.4
+          later_in_beat: 0.4
+          absent: 0.2
+      one_chord_bar_restatement_bass:
+        n: 4
+        shares:
+          different_rhythm: 0.75
+          same_rhythm_only: 0.25
+      one_chord_bar_restatement_companion:
+        n: 4
+        shares:
+          different_rhythm: 0.75
+          same_rhythm_only: 0.25
+      one_chord_bar_restatement_runner:
+        n: 4
+        shares:
+          different_rhythm: 0.5
+          same_rhythm_only: 0.5
+      one_chord_bar_restatement_top:
+        n: 4
+        shares:
+          different_rhythm: 0.5
+          same_rhythm_only: 0.5
+      root_change_beat_by_companion:
+        n: 5
+        shares:
+          absent: 0.4
+          attacked_at_half: 0.4
+          held_over_half: 0.2
+      root_change_beat_by_runner:
+        n: 5
+        shares:
+          later_in_beat: 0.8
+          absent: 0.2
+      root_change_beat_earliest:
+        n: 5
+        shares:
+          attacked_at_half: 0.4
+          later_in_beat: 0.4
+          held_over_half: 0.2
+      second_half_division:
+        n: 5
+        shares:
+          runner:root+third+fifth | companion:root+seventh: 0.4
+          runner:root+third+fifth | companion:fifth: 0.2
+          runner:root+third+fifth+seventh | companion:root: 0.2
+          runner:root+third+seventh | companion:seventh: 0.2
+      third_change_beat_by_companion:
+        n: 5
+        shares:
+          absent: 1.0
+      third_change_beat_by_runner:
+        n: 5
+        shares:
+          absent: 0.4
+          later_in_beat: 0.4
+          attacked_at_half: 0.2
+      third_change_beat_earliest:
+        n: 5
+        shares:
+          absent: 0.4
+          later_in_beat: 0.4
+          attacked_at_half: 0.2
+      two_chord_bar_restatement_bass:
+        n: 5
+        shares:
+          different_rhythm: 0.4
+          exact: 0.4
+          same_rhythm_only: 0.2
+      two_chord_bar_restatement_companion:
+        n: 5
+        shares:
+          different_rhythm: 0.4
+          exact: 0.4
+          same_rhythm_only: 0.2
+      two_chord_bar_restatement_runner:
+        n: 5
+        shares:
+          same_contour: 0.6
+          different_rhythm: 0.2
+          transposed: 0.2
+      two_chord_bar_restatement_top:
+        n: 5
+        shares:
+          same_contour: 0.6
+          different_rhythm: 0.2
+          transposed: 0.2
+    prel2fig_swap_dialogue|simple_duple|top|peer:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 4
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 4
+        n: 5
+        share: 0.8
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 5
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 1
+        n: 4
+        share: 0.25
+      lower_sounds_next_root_at_downbeat:
+        hits: 2
+        n: 3
+        share: 0.667
+      lower_approach_into_next_downbeat:
+        n: 4
+        shares:
+          fifth: 0.5
+          octave: 0.25
+          repeat: 0.25
+      lower_half_pitch_minus_next_root_pc:
+        n: 3
+        shares:
+          '0': 0.333
+          '10': 0.333
+          '5': 0.333
+      lower_half_to_next_downbeat:
+        n: 5
+        shares:
+          repeat: 0.6
+          fourth: 0.4
+      lower_last_pitch_minus_next_root_pc:
+        n: 3
+        shares:
+          '0': 0.333
+          '10': 0.333
+          '5': 0.333
+      lower_move_into_the_half:
+        n: 4
+        shares:
+          third: 0.5
+          octave: 0.25
+          repeat: 0.25
+    prel2fig_swap_dialogue|simple_duple|top+bass:
+      fifth_any_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      fifth_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      fifth_lower_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      fifth_upper_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 2
+        share: 0.0
+      root_and_third_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_any_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_lower_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_upper_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_any_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_lower_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_upper_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      two_chord_bar_both_voices_exact:
+        hits: 0
+        n: 1
+        share: 0.0
+      fifth_change_beat_earliest:
+        n: 1
+        shares:
+          attacked_at_half: 1.0
+      one_chord_bar_restatement_bass:
+        n: 2
+        shares:
+          different_rhythm: 0.5
+          same_rhythm_only: 0.5
+      one_chord_bar_restatement_top:
+        n: 2
+        shares:
+          different_rhythm: 1.0
+      root_change_beat_earliest:
+        n: 1
+        shares:
+          later_in_beat: 1.0
+      third_change_beat_earliest:
+        n: 1
+        shares:
+          attacked_at_half: 1.0
+      two_chord_bar_restatement_bass:
+        n: 1
+        shares:
+          same_contour: 1.0
+      two_chord_bar_restatement_top:
+        n: 1
+        shares:
+          different_rhythm: 1.0
+    prel2fig_swap_dialogue|simple_duple|top+bass|other:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_approach_into_next_downbeat:
+        n: 1
+        shares:
+          step: 1.0
+      lower_half_to_next_downbeat:
+        n: 1
+        shares:
+          fifth: 1.0
+      lower_move_into_the_half:
+        n: 1
+        shares:
+          step: 1.0
+    prel2fig|compound_duple|any_runner_context:
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 1
+        share: 0.0
+      one_chord_bar_restatement_bass:
+        n: 1
+        shares:
+          same_contour: 1.0
+      one_chord_bar_restatement_top:
+        n: 1
+        shares:
+          same_contour: 1.0
+    prel2fig|compound_duple|no_runner:
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 1
+        share: 0.0
+      one_chord_bar_restatement_bass:
+        n: 1
+        shares:
+          same_contour: 1.0
+      one_chord_bar_restatement_top:
+        n: 1
+        shares:
+          same_contour: 1.0
+    prel2fig|simple_duple|any_runner_context:
+      fifth_any_voice_in_change_beat:
+        hits: 7
+        n: 8
+        share: 0.875
+      fifth_in_second_half:
+        hits: 7
+        n: 8
+        share: 0.875
+      fifth_lower_voice_in_change_beat:
+        hits: 4
+        n: 8
+        share: 0.5
+      fifth_upper_voice_in_change_beat:
+        hits: 7
+        n: 8
+        share: 0.875
+      one_chord_bar_both_voices_exact:
+        hits: 8
+        n: 17
+        share: 0.471
+      root_and_third_in_second_half:
+        hits: 8
+        n: 8
+        share: 1.0
+      root_any_voice_in_change_beat:
+        hits: 8
+        n: 8
+        share: 1.0
+      root_in_second_half:
+        hits: 8
+        n: 8
+        share: 1.0
+      root_lower_voice_in_change_beat:
+        hits: 6
+        n: 8
+        share: 0.75
+      root_upper_voice_in_change_beat:
+        hits: 5
+        n: 8
+        share: 0.625
+      third_any_voice_in_change_beat:
+        hits: 4
+        n: 8
+        share: 0.5
+      third_in_second_half:
+        hits: 8
+        n: 8
+        share: 1.0
+      third_lower_voice_in_change_beat:
+        hits: 1
+        n: 8
+        share: 0.125
+      third_upper_voice_in_change_beat:
+        hits: 4
+        n: 8
+        share: 0.5
+      two_chord_bar_both_voices_exact:
+        hits: 0
+        n: 8
+        share: 0.0
+      fifth_change_beat_by_companion:
+        n: 7
+        shares:
+          absent: 0.571
+          later_in_beat: 0.286
+          attacked_at_half: 0.143
+      fifth_change_beat_by_runner:
+        n: 7
+        shares:
+          attacked_at_half: 0.429
+          later_in_beat: 0.429
+          absent: 0.143
+      fifth_change_beat_earliest:
+        n: 8
+        shares:
+          attacked_at_half: 0.625
+          later_in_beat: 0.25
+          absent: 0.125
+      one_chord_bar_restatement_bass:
+        n: 17
+        shares:
+          exact: 0.471
+          different_rhythm: 0.353
+          same_rhythm_only: 0.118
+          same_contour: 0.059
+      one_chord_bar_restatement_companion:
+        n: 6
+        shares:
+          different_rhythm: 0.667
+          same_contour: 0.167
+          same_rhythm_only: 0.167
+      one_chord_bar_restatement_runner:
+        n: 6
+        shares:
+          different_rhythm: 0.5
+          same_rhythm_only: 0.333
+          same_contour: 0.167
+      one_chord_bar_restatement_top:
+        n: 17
+        shares:
+          exact: 0.471
+          different_rhythm: 0.353
+          same_rhythm_only: 0.118
+          same_contour: 0.059
+      root_change_beat_by_companion:
+        n: 7
+        shares:
+          absent: 0.571
+          attacked_at_half: 0.286
+          held_over_half: 0.143
+      root_change_beat_by_runner:
+        n: 7
+        shares:
+          later_in_beat: 0.857
+          absent: 0.143
+      root_change_beat_earliest:
+        n: 8
+        shares:
+          later_in_beat: 0.625
+          attacked_at_half: 0.25
+          held_over_half: 0.125
+      second_half_division:
+        n: 7
+        shares:
+          runner:root+fifth+seventh | companion:third+fifth+seventh: 0.286
+          runner:root+third+fifth | companion:root+seventh: 0.286
+          runner:root+third+fifth | companion:fifth: 0.143
+          runner:root+third+fifth+seventh | companion:root: 0.143
+          runner:root+third+seventh | companion:seventh: 0.143
+      third_change_beat_by_companion:
+        n: 7
+        shares:
+          absent: 1.0
+      third_change_beat_by_runner:
+        n: 7
+        shares:
+          absent: 0.571
+          later_in_beat: 0.286
+          attacked_at_half: 0.143
+      third_change_beat_earliest:
+        n: 8
+        shares:
+          absent: 0.5
+          attacked_at_half: 0.25
+          later_in_beat: 0.25
+      two_chord_bar_restatement_bass:
+        n: 8
+        shares:
+          same_contour: 0.375
+          different_rhythm: 0.25
+          exact: 0.25
+          same_rhythm_only: 0.125
+      two_chord_bar_restatement_companion:
+        n: 7
+        shares:
+          different_rhythm: 0.286
+          exact: 0.286
+          same_contour: 0.286
+          same_rhythm_only: 0.143
+      two_chord_bar_restatement_runner:
+        n: 7
+        shares:
+          same_contour: 0.714
+          different_rhythm: 0.143
+          transposed: 0.143
+      two_chord_bar_restatement_top:
+        n: 8
+        shares:
+          same_contour: 0.625
+          different_rhythm: 0.25
+          transposed: 0.125
+    prel2fig|simple_duple|any_runner_context|figure:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_approach_into_next_downbeat:
+        n: 2
+        shares:
+          fourth: 1.0
+      lower_half_to_next_downbeat:
+        n: 2
+        shares:
+          step: 1.0
+      lower_move_into_the_half:
+        n: 2
+        shares:
+          fourth: 1.0
+    prel2fig|simple_duple|any_runner_context|other:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_approach_into_next_downbeat:
+        n: 1
+        shares:
+          step: 1.0
+      lower_half_to_next_downbeat:
+        n: 1
+        shares:
+          fifth: 1.0
+      lower_move_into_the_half:
+        n: 1
+        shares:
+          step: 1.0
+    prel2fig|simple_duple|any_runner_context|peer:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 4
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 4
+        n: 5
+        share: 0.8
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 5
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 1
+        n: 4
+        share: 0.25
+      lower_sounds_next_root_at_downbeat:
+        hits: 2
+        n: 3
+        share: 0.667
+      lower_approach_into_next_downbeat:
+        n: 4
+        shares:
+          fifth: 0.5
+          octave: 0.25
+          repeat: 0.25
+      lower_half_pitch_minus_next_root_pc:
+        n: 3
+        shares:
+          '0': 0.333
+          '10': 0.333
+          '5': 0.333
+      lower_half_to_next_downbeat:
+        n: 5
+        shares:
+          repeat: 0.6
+          fourth: 0.4
+      lower_last_pitch_minus_next_root_pc:
+        n: 3
+        shares:
+          '0': 0.333
+          '10': 0.333
+          '5': 0.333
+      lower_move_into_the_half:
+        n: 4
+        shares:
+          third: 0.5
+          octave: 0.25
+          repeat: 0.25
+    prel2fig|simple_duple|bass:
+      fifth_any_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      fifth_in_second_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      fifth_lower_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      fifth_upper_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 2
+        share: 0.0
+      root_and_third_in_second_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      root_any_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      root_in_second_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      root_lower_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      root_upper_voice_in_change_beat:
+        hits: 0
+        n: 2
+        share: 0.0
+      third_any_voice_in_change_beat:
+        hits: 0
+        n: 2
+        share: 0.0
+      third_in_second_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      third_lower_voice_in_change_beat:
+        hits: 0
+        n: 2
+        share: 0.0
+      third_upper_voice_in_change_beat:
+        hits: 0
+        n: 2
+        share: 0.0
+      two_chord_bar_both_voices_exact:
+        hits: 0
+        n: 2
+        share: 0.0
+      fifth_change_beat_by_companion:
+        n: 2
+        shares:
+          later_in_beat: 1.0
+      fifth_change_beat_by_runner:
+        n: 2
+        shares:
+          attacked_at_half: 1.0
+      fifth_change_beat_earliest:
+        n: 2
+        shares:
+          attacked_at_half: 1.0
+      one_chord_bar_restatement_bass:
+        n: 2
+        shares:
+          different_rhythm: 0.5
+          same_contour: 0.5
+      one_chord_bar_restatement_companion:
+        n: 2
+        shares:
+          different_rhythm: 0.5
+          same_contour: 0.5
+      one_chord_bar_restatement_runner:
+        n: 2
+        shares:
+          different_rhythm: 0.5
+          same_contour: 0.5
+      one_chord_bar_restatement_top:
+        n: 2
+        shares:
+          different_rhythm: 0.5
+          same_contour: 0.5
+      root_change_beat_by_companion:
+        n: 2
+        shares:
+          absent: 1.0
+      root_change_beat_by_runner:
+        n: 2
+        shares:
+          later_in_beat: 1.0
+      root_change_beat_earliest:
+        n: 2
+        shares:
+          later_in_beat: 1.0
+      second_half_division:
+        n: 2
+        shares:
+          runner:root+fifth+seventh | companion:third+fifth+seventh: 1.0
+      third_change_beat_by_companion:
+        n: 2
+        shares:
+          absent: 1.0
+      third_change_beat_by_runner:
+        n: 2
+        shares:
+          absent: 1.0
+      third_change_beat_earliest:
+        n: 2
+        shares:
+          absent: 1.0
+      two_chord_bar_restatement_bass:
+        n: 2
+        shares:
+          same_contour: 1.0
+      two_chord_bar_restatement_companion:
+        n: 2
+        shares:
+          same_contour: 1.0
+      two_chord_bar_restatement_runner:
+        n: 2
+        shares:
+          same_contour: 1.0
+      two_chord_bar_restatement_top:
+        n: 2
+        shares:
+          same_contour: 1.0
+    prel2fig|simple_duple|bass|figure:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_approach_into_next_downbeat:
+        n: 2
+        shares:
+          fourth: 1.0
+      lower_half_to_next_downbeat:
+        n: 2
+        shares:
+          step: 1.0
+      lower_move_into_the_half:
+        n: 2
+        shares:
+          fourth: 1.0
+    prel2fig|simple_duple|no_runner:
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 1
+        share: 0.0
+      one_chord_bar_restatement_bass:
+        n: 1
+        shares:
+          different_rhythm: 1.0
+      one_chord_bar_restatement_top:
+        n: 1
+        shares:
+          different_rhythm: 1.0
+    prel2fig|simple_duple|top:
+      fifth_any_voice_in_change_beat:
+        hits: 4
+        n: 5
+        share: 0.8
+      fifth_in_second_half:
+        hits: 4
+        n: 5
+        share: 0.8
+      fifth_lower_voice_in_change_beat:
+        hits: 1
+        n: 5
+        share: 0.2
+      fifth_upper_voice_in_change_beat:
+        hits: 4
+        n: 5
+        share: 0.8
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 4
+        share: 0.0
+      root_and_third_in_second_half:
+        hits: 5
+        n: 5
+        share: 1.0
+      root_any_voice_in_change_beat:
+        hits: 5
+        n: 5
+        share: 1.0
+      root_in_second_half:
+        hits: 5
+        n: 5
+        share: 1.0
+      root_lower_voice_in_change_beat:
+        hits: 3
+        n: 5
+        share: 0.6
+      root_upper_voice_in_change_beat:
+        hits: 4
+        n: 5
+        share: 0.8
+      third_any_voice_in_change_beat:
+        hits: 3
+        n: 5
+        share: 0.6
+      third_in_second_half:
+        hits: 5
+        n: 5
+        share: 1.0
+      third_lower_voice_in_change_beat:
+        hits: 0
+        n: 5
+        share: 0.0
+      third_upper_voice_in_change_beat:
+        hits: 3
+        n: 5
+        share: 0.6
+      two_chord_bar_both_voices_exact:
+        hits: 0
+        n: 5
+        share: 0.0
+      fifth_change_beat_by_companion:
+        n: 5
+        shares:
+          absent: 0.8
+          attacked_at_half: 0.2
+      fifth_change_beat_by_runner:
+        n: 5
+        shares:
+          later_in_beat: 0.6
+          absent: 0.2
+          attacked_at_half: 0.2
+      fifth_change_beat_earliest:
+        n: 5
+        shares:
+          attacked_at_half: 0.4
+          later_in_beat: 0.4
+          absent: 0.2
+      one_chord_bar_restatement_bass:
+        n: 4
+        shares:
+          different_rhythm: 0.75
+          same_rhythm_only: 0.25
+      one_chord_bar_restatement_companion:
+        n: 4
+        shares:
+          different_rhythm: 0.75
+          same_rhythm_only: 0.25
+      one_chord_bar_restatement_runner:
+        n: 4
+        shares:
+          different_rhythm: 0.5
+          same_rhythm_only: 0.5
+      one_chord_bar_restatement_top:
+        n: 4
+        shares:
+          different_rhythm: 0.5
+          same_rhythm_only: 0.5
+      root_change_beat_by_companion:
+        n: 5
+        shares:
+          absent: 0.4
+          attacked_at_half: 0.4
+          held_over_half: 0.2
+      root_change_beat_by_runner:
+        n: 5
+        shares:
+          later_in_beat: 0.8
+          absent: 0.2
+      root_change_beat_earliest:
+        n: 5
+        shares:
+          attacked_at_half: 0.4
+          later_in_beat: 0.4
+          held_over_half: 0.2
+      second_half_division:
+        n: 5
+        shares:
+          runner:root+third+fifth | companion:root+seventh: 0.4
+          runner:root+third+fifth | companion:fifth: 0.2
+          runner:root+third+fifth+seventh | companion:root: 0.2
+          runner:root+third+seventh | companion:seventh: 0.2
+      third_change_beat_by_companion:
+        n: 5
+        shares:
+          absent: 1.0
+      third_change_beat_by_runner:
+        n: 5
+        shares:
+          absent: 0.4
+          later_in_beat: 0.4
+          attacked_at_half: 0.2
+      third_change_beat_earliest:
+        n: 5
+        shares:
+          absent: 0.4
+          later_in_beat: 0.4
+          attacked_at_half: 0.2
+      two_chord_bar_restatement_bass:
+        n: 5
+        shares:
+          different_rhythm: 0.4
+          exact: 0.4
+          same_rhythm_only: 0.2
+      two_chord_bar_restatement_companion:
+        n: 5
+        shares:
+          different_rhythm: 0.4
+          exact: 0.4
+          same_rhythm_only: 0.2
+      two_chord_bar_restatement_runner:
+        n: 5
+        shares:
+          same_contour: 0.6
+          different_rhythm: 0.2
+          transposed: 0.2
+      two_chord_bar_restatement_top:
+        n: 5
+        shares:
+          same_contour: 0.6
+          different_rhythm: 0.2
+          transposed: 0.2
+    prel2fig|simple_duple|top|peer:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 4
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 4
+        n: 5
+        share: 0.8
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 5
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 1
+        n: 4
+        share: 0.25
+      lower_sounds_next_root_at_downbeat:
+        hits: 2
+        n: 3
+        share: 0.667
+      lower_approach_into_next_downbeat:
+        n: 4
+        shares:
+          fifth: 0.5
+          octave: 0.25
+          repeat: 0.25
+      lower_half_pitch_minus_next_root_pc:
+        n: 3
+        shares:
+          '0': 0.333
+          '10': 0.333
+          '5': 0.333
+      lower_half_to_next_downbeat:
+        n: 5
+        shares:
+          repeat: 0.6
+          fourth: 0.4
+      lower_last_pitch_minus_next_root_pc:
+        n: 3
+        shares:
+          '0': 0.333
+          '10': 0.333
+          '5': 0.333
+      lower_move_into_the_half:
+        n: 4
+        shares:
+          third: 0.5
+          octave: 0.25
+          repeat: 0.25
+    prel2fig|simple_duple|top+bass:
+      fifth_any_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      fifth_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      fifth_lower_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      fifth_upper_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      one_chord_bar_both_voices_exact:
+        hits: 8
+        n: 10
+        share: 0.8
+      root_and_third_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_any_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_lower_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_upper_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_any_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_lower_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_upper_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      two_chord_bar_both_voices_exact:
+        hits: 0
+        n: 1
+        share: 0.0
+      fifth_change_beat_earliest:
+        n: 1
+        shares:
+          attacked_at_half: 1.0
+      one_chord_bar_restatement_bass:
+        n: 10
+        shares:
+          exact: 0.8
+          different_rhythm: 0.1
+          same_rhythm_only: 0.1
+      one_chord_bar_restatement_top:
+        n: 10
+        shares:
+          exact: 0.8
+          different_rhythm: 0.2
+      root_change_beat_earliest:
+        n: 1
+        shares:
+          later_in_beat: 1.0
+      third_change_beat_earliest:
+        n: 1
+        shares:
+          attacked_at_half: 1.0
+      two_chord_bar_restatement_bass:
+        n: 1
+        shares:
+          same_contour: 1.0
+      two_chord_bar_restatement_top:
+        n: 1
+        shares:
+          different_rhythm: 1.0
+    prel2fig|simple_duple|top+bass|other:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_approach_into_next_downbeat:
+        n: 1
+        shares:
+          step: 1.0
+      lower_half_to_next_downbeat:
+        n: 1
+        shares:
+          fifth: 1.0
+      lower_move_into_the_half:
+        n: 1
+        shares:
+          step: 1.0
+widening_pending_an_operator_ruling:
+  bar_kinds:
+    accepted_2v_preludes|compound_duple:
+      unnamed: 45
+      one: 1
+    accepted_2v_preludes|simple_duple:
+      one: 53
+      other: 110
+      unnamed: 201
+      two: 72
+  tables:
+    accepted_2v_preludes|compound_duple|any_runner_context:
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 1
+        share: 0.0
+      one_chord_bar_restatement_bass:
+        n: 1
+        shares:
+          same_contour: 1.0
+      one_chord_bar_restatement_top:
+        n: 1
+        shares:
+          same_contour: 1.0
+    accepted_2v_preludes|compound_duple|no_runner:
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 1
+        share: 0.0
+      one_chord_bar_restatement_bass:
+        n: 1
+        shares:
+          same_contour: 1.0
+      one_chord_bar_restatement_top:
+        n: 1
+        shares:
+          same_contour: 1.0
+    accepted_2v_preludes|simple_duple|any_runner_context:
+      fifth_any_voice_in_change_beat:
+        hits: 63
+        n: 72
+        share: 0.875
+      fifth_in_second_half:
+        hits: 63
+        n: 72
+        share: 0.875
+      fifth_lower_voice_in_change_beat:
+        hits: 29
+        n: 72
+        share: 0.403
+      fifth_upper_voice_in_change_beat:
+        hits: 53
+        n: 72
+        share: 0.736
+      one_chord_bar_both_voices_exact:
+        hits: 8
+        n: 53
+        share: 0.151
+      root_and_third_in_second_half:
+        hits: 70
+        n: 72
+        share: 0.972
+      root_any_voice_in_change_beat:
+        hits: 72
+        n: 72
+        share: 1.0
+      root_in_second_half:
+        hits: 72
+        n: 72
+        share: 1.0
+      root_lower_voice_in_change_beat:
+        hits: 40
+        n: 72
+        share: 0.556
+      root_upper_voice_in_change_beat:
+        hits: 50
+        n: 72
+        share: 0.694
+      third_any_voice_in_change_beat:
+        hits: 66
+        n: 72
+        share: 0.917
+      third_in_second_half:
+        hits: 70
+        n: 72
+        share: 0.972
+      third_lower_voice_in_change_beat:
+        hits: 15
+        n: 72
+        share: 0.208
+      third_upper_voice_in_change_beat:
+        hits: 60
+        n: 72
+        share: 0.833
+      two_chord_bar_both_voices_exact:
+        hits: 0
+        n: 72
+        share: 0.0
+      fifth_change_beat_by_companion:
+        n: 38
+        shares:
+          absent: 0.553
+          later_in_beat: 0.263
+          attacked_at_half: 0.184
+      fifth_change_beat_by_runner:
+        n: 38
+        shares:
+          later_in_beat: 0.579
+          attacked_at_half: 0.237
+          absent: 0.184
+      fifth_change_beat_earliest:
+        n: 72
+        shares:
+          later_in_beat: 0.458
+          attacked_at_half: 0.417
+          absent: 0.125
+      one_chord_bar_restatement_bass:
+        n: 53
+        shares:
+          different_rhythm: 0.566
+          exact: 0.151
+          same_rhythm_only: 0.151
+          same_contour: 0.132
+      one_chord_bar_restatement_companion:
+        n: 12
+        shares:
+          different_rhythm: 0.75
+          same_contour: 0.167
+          same_rhythm_only: 0.083
+      one_chord_bar_restatement_runner:
+        n: 12
+        shares:
+          same_rhythm_only: 0.5
+          different_rhythm: 0.417
+          same_contour: 0.083
+      one_chord_bar_restatement_top:
+        n: 53
+        shares:
+          different_rhythm: 0.623
+          exact: 0.151
+          same_contour: 0.113
+          same_rhythm_only: 0.113
+      root_change_beat_by_companion:
+        n: 38
+        shares:
+          absent: 0.5
+          later_in_beat: 0.342
+          attacked_at_half: 0.132
+          held_over_half: 0.026
+      root_change_beat_by_runner:
+        n: 38
+        shares:
+          later_in_beat: 0.711
+          attacked_at_half: 0.184
+          absent: 0.105
+      root_change_beat_earliest:
+        n: 72
+        shares:
+          later_in_beat: 0.667
+          attacked_at_half: 0.306
+          held_over_half: 0.028
+      second_half_division:
+        n: 38
+        shares:
+          runner:root+third+fifth | companion:root+fifth: 0.079
+          runner:root+fifth+seventh | companion:third+fifth+seventh: 0.053
+          runner:root+third+fifth | companion:fifth: 0.053
+          runner:root+third+fifth | companion:none: 0.053
+          runner:root+third+fifth | companion:root: 0.053
+          runner:root+third+fifth | companion:root+seventh: 0.053
+          runner:root+third+fifth+seventh | companion:none: 0.053
+          runner:root+third+fifth+seventh | companion:root: 0.053
+          runner:root+third+fifth+seventh | companion:root+fifth: 0.053
+          runner:root+third+seventh | companion:fifth+seventh: 0.053
+          runner:root+fifth+seventh | companion:third: 0.026
+          runner:root+third | companion:third: 0.026
+          runner:root+third+fifth | companion:root+fifth+seventh: 0.026
+          runner:root+third+fifth | companion:root+third+fifth+seventh: 0.026
+          runner:root+third+fifth | companion:third: 0.026
+          runner:root+third+fifth+seventh | companion:fifth+seventh: 0.026
+          runner:root+third+fifth+seventh | companion:root+third: 0.026
+          runner:root+third+fifth+seventh | companion:seventh: 0.026
+          runner:root+third+fifth+seventh | companion:third: 0.026
+          runner:root+third+fifth+seventh | companion:third+fifth: 0.026
+          runner:root+third+seventh | companion:none: 0.026
+          runner:root+third+seventh | companion:root: 0.026
+          runner:root+third+seventh | companion:root+fifth+seventh: 0.026
+          runner:root+third+seventh | companion:seventh: 0.026
+          runner:third+fifth | companion:root+third: 0.026
+          runner:third+fifth+seventh | companion:root+fifth: 0.026
+          runner:third+fifth+seventh | companion:root+seventh: 0.026
+      third_change_beat_by_companion:
+        n: 38
+        shares:
+          absent: 0.789
+          later_in_beat: 0.132
+          attacked_at_half: 0.079
+      third_change_beat_by_runner:
+        n: 38
+        shares:
+          later_in_beat: 0.684
+          attacked_at_half: 0.184
+          absent: 0.132
+      third_change_beat_earliest:
+        n: 72
+        shares:
+          later_in_beat: 0.597
+          attacked_at_half: 0.264
+          absent: 0.083
+          held_over_half: 0.056
+      two_chord_bar_restatement_bass:
+        n: 72
+        shares:
+          different_rhythm: 0.708
+          same_contour: 0.139
+          same_rhythm_only: 0.111
+          exact: 0.028
+          transposed: 0.014
+      two_chord_bar_restatement_companion:
+        n: 38
+        shares:
+          different_rhythm: 0.868
+          exact: 0.053
+          same_contour: 0.053
+          same_rhythm_only: 0.026
+      two_chord_bar_restatement_runner:
+        n: 38
+        shares:
+          different_rhythm: 0.447
+          same_rhythm_only: 0.395
+          same_contour: 0.132
+          transposed: 0.026
+      two_chord_bar_restatement_top:
+        n: 72
+        shares:
+          different_rhythm: 0.597
+          same_rhythm_only: 0.236
+          same_contour: 0.153
+          transposed: 0.014
+    accepted_2v_preludes|simple_duple|any_runner_context|figure:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 2
+        n: 3
+        share: 0.667
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_approach_into_next_downbeat:
+        n: 2
+        shares:
+          fourth: 1.0
+      lower_half_to_next_downbeat:
+        n: 2
+        shares:
+          step: 1.0
+      lower_move_into_the_half:
+        n: 2
+        shares:
+          fourth: 1.0
+    accepted_2v_preludes|simple_duple|any_runner_context|other:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 1
+        n: 24
+        share: 0.042
+      lower_attacks_the_half:
+        hits: 25
+        n: 34
+        share: 0.735
+      lower_half_to_next_downbeat_tritone:
+        hits: 1
+        n: 24
+        share: 0.042
+      lower_repeats_into_the_half:
+        hits: 0
+        n: 25
+        share: 0.0
+      lower_sounds_next_root_at_downbeat:
+        hits: 7
+        n: 15
+        share: 0.467
+      lower_approach_into_next_downbeat:
+        n: 24
+        shares:
+          step: 0.542
+          seventh: 0.167
+          fifth: 0.083
+          third: 0.083
+          beyond_octave: 0.042
+          fourth: 0.042
+          tritone: 0.042
+      lower_half_pitch_minus_next_root_pc:
+        n: 15
+        shares:
+          '9': 0.267
+          '0': 0.2
+          '5': 0.133
+          '10': 0.067
+          '2': 0.067
+          '3': 0.067
+          '6': 0.067
+          '7': 0.067
+          '8': 0.067
+      lower_half_to_next_downbeat:
+        n: 24
+        shares:
+          step: 0.375
+          repeat: 0.208
+          sixth: 0.167
+          fifth: 0.083
+          beyond_octave: 0.042
+          seventh: 0.042
+          third: 0.042
+          tritone: 0.042
+      lower_last_pitch_minus_next_root_pc:
+        n: 15
+        shares:
+          '11': 0.4
+          '9': 0.2
+          '2': 0.133
+          '7': 0.133
+          '10': 0.067
+          '8': 0.067
+      lower_move_into_the_half:
+        n: 25
+        shares:
+          step: 0.52
+          third: 0.36
+          beyond_octave: 0.04
+          fifth: 0.04
+          seventh: 0.04
+    accepted_2v_preludes|simple_duple|any_runner_context|peer:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 14
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 22
+        n: 35
+        share: 0.629
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 15
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 4
+        n: 22
+        share: 0.182
+      lower_sounds_next_root_at_downbeat:
+        hits: 3
+        n: 8
+        share: 0.375
+      lower_approach_into_next_downbeat:
+        n: 14
+        shares:
+          third: 0.286
+          repeat: 0.214
+          step: 0.214
+          fifth: 0.143
+          beyond_octave: 0.071
+          octave: 0.071
+      lower_half_pitch_minus_next_root_pc:
+        n: 8
+        shares:
+          '10': 0.375
+          '5': 0.25
+          '0': 0.125
+          '11': 0.125
+          '2': 0.125
+      lower_half_to_next_downbeat:
+        n: 15
+        shares:
+          repeat: 0.333
+          step: 0.2
+          third: 0.2
+          fourth: 0.133
+          seventh: 0.067
+          sixth: 0.067
+      lower_last_pitch_minus_next_root_pc:
+        n: 8
+        shares:
+          '10': 0.25
+          '5': 0.25
+          '7': 0.25
+          '0': 0.125
+          '11': 0.125
+      lower_move_into_the_half:
+        n: 22
+        shares:
+          third: 0.227
+          repeat: 0.182
+          step: 0.182
+          octave: 0.136
+          seventh: 0.136
+          sixth: 0.091
+          fifth: 0.045
+    accepted_2v_preludes|simple_duple|bass:
+      fifth_any_voice_in_change_beat:
+        hits: 3
+        n: 3
+        share: 1.0
+      fifth_in_second_half:
+        hits: 3
+        n: 3
+        share: 1.0
+      fifth_lower_voice_in_change_beat:
+        hits: 3
+        n: 3
+        share: 1.0
+      fifth_upper_voice_in_change_beat:
+        hits: 2
+        n: 3
+        share: 0.667
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 2
+        share: 0.0
+      root_and_third_in_second_half:
+        hits: 3
+        n: 3
+        share: 1.0
+      root_any_voice_in_change_beat:
+        hits: 3
+        n: 3
+        share: 1.0
+      root_in_second_half:
+        hits: 3
+        n: 3
+        share: 1.0
+      root_lower_voice_in_change_beat:
+        hits: 2
+        n: 3
+        share: 0.667
+      root_upper_voice_in_change_beat:
+        hits: 1
+        n: 3
+        share: 0.333
+      third_any_voice_in_change_beat:
+        hits: 1
+        n: 3
+        share: 0.333
+      third_in_second_half:
+        hits: 3
+        n: 3
+        share: 1.0
+      third_lower_voice_in_change_beat:
+        hits: 1
+        n: 3
+        share: 0.333
+      third_upper_voice_in_change_beat:
+        hits: 1
+        n: 3
+        share: 0.333
+      two_chord_bar_both_voices_exact:
+        hits: 0
+        n: 3
+        share: 0.0
+      fifth_change_beat_by_companion:
+        n: 3
+        shares:
+          later_in_beat: 0.667
+          absent: 0.333
+      fifth_change_beat_by_runner:
+        n: 3
+        shares:
+          attacked_at_half: 0.667
+          later_in_beat: 0.333
+      fifth_change_beat_earliest:
+        n: 3
+        shares:
+          attacked_at_half: 0.667
+          later_in_beat: 0.333
+      one_chord_bar_restatement_bass:
+        n: 2
+        shares:
+          different_rhythm: 0.5
+          same_contour: 0.5
+      one_chord_bar_restatement_companion:
+        n: 2
+        shares:
+          different_rhythm: 0.5
+          same_contour: 0.5
+      one_chord_bar_restatement_runner:
+        n: 2
+        shares:
+          different_rhythm: 0.5
+          same_contour: 0.5
+      one_chord_bar_restatement_top:
+        n: 2
+        shares:
+          different_rhythm: 0.5
+          same_contour: 0.5
+      root_change_beat_by_companion:
+        n: 3
+        shares:
+          absent: 0.667
+          later_in_beat: 0.333
+      root_change_beat_by_runner:
+        n: 3
+        shares:
+          later_in_beat: 0.667
+          absent: 0.333
+      root_change_beat_earliest:
+        n: 3
+        shares:
+          later_in_beat: 1.0
+      second_half_division:
+        n: 3
+        shares:
+          runner:root+fifth+seventh | companion:third+fifth+seventh: 0.667
+          runner:third+fifth | companion:root+third: 0.333
+      third_change_beat_by_companion:
+        n: 3
+        shares:
+          absent: 0.667
+          attacked_at_half: 0.333
+      third_change_beat_by_runner:
+        n: 3
+        shares:
+          absent: 0.667
+          later_in_beat: 0.333
+      third_change_beat_earliest:
+        n: 3
+        shares:
+          absent: 0.667
+          attacked_at_half: 0.333
+      two_chord_bar_restatement_bass:
+        n: 3
+        shares:
+          same_contour: 0.667
+          different_rhythm: 0.333
+      two_chord_bar_restatement_companion:
+        n: 3
+        shares:
+          same_contour: 0.667
+          different_rhythm: 0.333
+      two_chord_bar_restatement_runner:
+        n: 3
+        shares:
+          same_contour: 0.667
+          different_rhythm: 0.333
+      two_chord_bar_restatement_top:
+        n: 3
+        shares:
+          same_contour: 0.667
+          different_rhythm: 0.333
+    accepted_2v_preludes|simple_duple|bass|figure:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 2
+        n: 3
+        share: 0.667
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_approach_into_next_downbeat:
+        n: 2
+        shares:
+          fourth: 1.0
+      lower_half_to_next_downbeat:
+        n: 2
+        shares:
+          step: 1.0
+      lower_move_into_the_half:
+        n: 2
+        shares:
+          fourth: 1.0
+    accepted_2v_preludes|simple_duple|no_runner:
+      fifth_any_voice_in_change_beat:
+        hits: 28
+        n: 33
+        share: 0.848
+      fifth_in_second_half:
+        hits: 28
+        n: 33
+        share: 0.848
+      fifth_lower_voice_in_change_beat:
+        hits: 10
+        n: 33
+        share: 0.303
+      fifth_upper_voice_in_change_beat:
+        hits: 22
+        n: 33
+        share: 0.667
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 31
+        share: 0.0
+      root_and_third_in_second_half:
+        hits: 31
+        n: 33
+        share: 0.939
+      root_any_voice_in_change_beat:
+        hits: 33
+        n: 33
+        share: 1.0
+      root_in_second_half:
+        hits: 33
+        n: 33
+        share: 1.0
+      root_lower_voice_in_change_beat:
+        hits: 19
+        n: 33
+        share: 0.576
+      root_upper_voice_in_change_beat:
+        hits: 16
+        n: 33
+        share: 0.485
+      third_any_voice_in_change_beat:
+        hits: 31
+        n: 33
+        share: 0.939
+      third_in_second_half:
+        hits: 31
+        n: 33
+        share: 0.939
+      third_lower_voice_in_change_beat:
+        hits: 6
+        n: 33
+        share: 0.182
+      third_upper_voice_in_change_beat:
+        hits: 26
+        n: 33
+        share: 0.788
+      two_chord_bar_both_voices_exact:
+        hits: 0
+        n: 33
+        share: 0.0
+      fifth_change_beat_earliest:
+        n: 33
+        shares:
+          later_in_beat: 0.455
+          attacked_at_half: 0.394
+          absent: 0.152
+      one_chord_bar_restatement_bass:
+        n: 31
+        shares:
+          different_rhythm: 0.645
+          same_rhythm_only: 0.194
+          same_contour: 0.161
+      one_chord_bar_restatement_top:
+        n: 31
+        shares:
+          different_rhythm: 0.839
+          same_contour: 0.161
+      root_change_beat_earliest:
+        n: 33
+        shares:
+          later_in_beat: 0.636
+          attacked_at_half: 0.333
+          held_over_half: 0.03
+      third_change_beat_earliest:
+        n: 33
+        shares:
+          later_in_beat: 0.576
+          attacked_at_half: 0.242
+          held_over_half: 0.121
+          absent: 0.061
+      two_chord_bar_restatement_bass:
+        n: 33
+        shares:
+          different_rhythm: 0.545
+          same_contour: 0.212
+          same_rhythm_only: 0.212
+          transposed: 0.03
+      two_chord_bar_restatement_top:
+        n: 33
+        shares:
+          different_rhythm: 0.758
+          same_contour: 0.182
+          same_rhythm_only: 0.061
+    accepted_2v_preludes|simple_duple|no_runner|other:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 1
+        n: 23
+        share: 0.043
+      lower_attacks_the_half:
+        hits: 24
+        n: 33
+        share: 0.727
+      lower_half_to_next_downbeat_tritone:
+        hits: 1
+        n: 23
+        share: 0.043
+      lower_repeats_into_the_half:
+        hits: 0
+        n: 24
+        share: 0.0
+      lower_sounds_next_root_at_downbeat:
+        hits: 7
+        n: 15
+        share: 0.467
+      lower_approach_into_next_downbeat:
+        n: 23
+        shares:
+          step: 0.522
+          seventh: 0.174
+          fifth: 0.087
+          third: 0.087
+          beyond_octave: 0.043
+          fourth: 0.043
+          tritone: 0.043
+      lower_half_pitch_minus_next_root_pc:
+        n: 15
+        shares:
+          '9': 0.267
+          '0': 0.2
+          '5': 0.133
+          '10': 0.067
+          '2': 0.067
+          '3': 0.067
+          '6': 0.067
+          '7': 0.067
+          '8': 0.067
+      lower_half_to_next_downbeat:
+        n: 23
+        shares:
+          step: 0.391
+          repeat: 0.217
+          sixth: 0.174
+          beyond_octave: 0.043
+          fifth: 0.043
+          seventh: 0.043
+          third: 0.043
+          tritone: 0.043
+      lower_last_pitch_minus_next_root_pc:
+        n: 15
+        shares:
+          '11': 0.4
+          '9': 0.2
+          '2': 0.133
+          '7': 0.133
+          '10': 0.067
+          '8': 0.067
+      lower_move_into_the_half:
+        n: 24
+        shares:
+          step: 0.5
+          third: 0.375
+          beyond_octave: 0.042
+          fifth: 0.042
+          seventh: 0.042
+    accepted_2v_preludes|simple_duple|top:
+      fifth_any_voice_in_change_beat:
+        hits: 31
+        n: 35
+        share: 0.886
+      fifth_in_second_half:
+        hits: 31
+        n: 35
+        share: 0.886
+      fifth_lower_voice_in_change_beat:
+        hits: 15
+        n: 35
+        share: 0.429
+      fifth_upper_voice_in_change_beat:
+        hits: 28
+        n: 35
+        share: 0.8
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 10
+        share: 0.0
+      root_and_third_in_second_half:
+        hits: 35
+        n: 35
+        share: 1.0
+      root_any_voice_in_change_beat:
+        hits: 35
+        n: 35
+        share: 1.0
+      root_in_second_half:
+        hits: 35
+        n: 35
+        share: 1.0
+      root_lower_voice_in_change_beat:
+        hits: 18
+        n: 35
+        share: 0.514
+      root_upper_voice_in_change_beat:
+        hits: 32
+        n: 35
+        share: 0.914
+      third_any_voice_in_change_beat:
+        hits: 33
+        n: 35
+        share: 0.943
+      third_in_second_half:
+        hits: 35
+        n: 35
+        share: 1.0
+      third_lower_voice_in_change_beat:
+        hits: 7
+        n: 35
+        share: 0.2
+      third_upper_voice_in_change_beat:
+        hits: 32
+        n: 35
+        share: 0.914
+      two_chord_bar_both_voices_exact:
+        hits: 0
+        n: 35
+        share: 0.0
+      fifth_change_beat_by_companion:
+        n: 35
+        shares:
+          absent: 0.571
+          later_in_beat: 0.229
+          attacked_at_half: 0.2
+      fifth_change_beat_by_runner:
+        n: 35
+        shares:
+          later_in_beat: 0.6
+          absent: 0.2
+          attacked_at_half: 0.2
+      fifth_change_beat_earliest:
+        n: 35
+        shares:
+          later_in_beat: 0.486
+          attacked_at_half: 0.4
+          absent: 0.114
+      one_chord_bar_restatement_bass:
+        n: 10
+        shares:
+          different_rhythm: 0.8
+          same_contour: 0.1
+          same_rhythm_only: 0.1
+      one_chord_bar_restatement_companion:
+        n: 10
+        shares:
+          different_rhythm: 0.8
+          same_contour: 0.1
+          same_rhythm_only: 0.1
+      one_chord_bar_restatement_runner:
+        n: 10
+        shares:
+          same_rhythm_only: 0.6
+          different_rhythm: 0.4
+      one_chord_bar_restatement_top:
+        n: 10
+        shares:
+          same_rhythm_only: 0.6
+          different_rhythm: 0.4
+      root_change_beat_by_companion:
+        n: 35
+        shares:
+          absent: 0.486
+          later_in_beat: 0.343
+          attacked_at_half: 0.143
+          held_over_half: 0.029
+      root_change_beat_by_runner:
+        n: 35
+        shares:
+          later_in_beat: 0.714
+          attacked_at_half: 0.2
+          absent: 0.086
+      root_change_beat_earliest:
+        n: 35
+        shares:
+          later_in_beat: 0.657
+          attacked_at_half: 0.314
+          held_over_half: 0.029
+      second_half_division:
+        n: 35
+        shares:
+          runner:root+third+fifth | companion:root+fifth: 0.086
+          runner:root+third+fifth | companion:fifth: 0.057
+          runner:root+third+fifth | companion:none: 0.057
+          runner:root+third+fifth | companion:root: 0.057
+          runner:root+third+fifth | companion:root+seventh: 0.057
+          runner:root+third+fifth+seventh | companion:none: 0.057
+          runner:root+third+fifth+seventh | companion:root: 0.057
+          runner:root+third+fifth+seventh | companion:root+fifth: 0.057
+          runner:root+third+seventh | companion:fifth+seventh: 0.057
+          runner:root+fifth+seventh | companion:third: 0.029
+          runner:root+third | companion:third: 0.029
+          runner:root+third+fifth | companion:root+fifth+seventh: 0.029
+          runner:root+third+fifth | companion:root+third+fifth+seventh: 0.029
+          runner:root+third+fifth | companion:third: 0.029
+          runner:root+third+fifth+seventh | companion:fifth+seventh: 0.029
+          runner:root+third+fifth+seventh | companion:root+third: 0.029
+          runner:root+third+fifth+seventh | companion:seventh: 0.029
+          runner:root+third+fifth+seventh | companion:third: 0.029
+          runner:root+third+fifth+seventh | companion:third+fifth: 0.029
+          runner:root+third+seventh | companion:none: 0.029
+          runner:root+third+seventh | companion:root: 0.029
+          runner:root+third+seventh | companion:root+fifth+seventh: 0.029
+          runner:root+third+seventh | companion:seventh: 0.029
+          runner:third+fifth+seventh | companion:root+fifth: 0.029
+          runner:third+fifth+seventh | companion:root+seventh: 0.029
+      third_change_beat_by_companion:
+        n: 35
+        shares:
+          absent: 0.8
+          later_in_beat: 0.143
+          attacked_at_half: 0.057
+      third_change_beat_by_runner:
+        n: 35
+        shares:
+          later_in_beat: 0.714
+          attacked_at_half: 0.2
+          absent: 0.086
+      third_change_beat_earliest:
+        n: 35
+        shares:
+          later_in_beat: 0.686
+          attacked_at_half: 0.257
+          absent: 0.057
+      two_chord_bar_restatement_bass:
+        n: 35
+        shares:
+          different_rhythm: 0.914
+          exact: 0.057
+          same_rhythm_only: 0.029
+      two_chord_bar_restatement_companion:
+        n: 35
+        shares:
+          different_rhythm: 0.914
+          exact: 0.057
+          same_rhythm_only: 0.029
+      two_chord_bar_restatement_runner:
+        n: 35
+        shares:
+          different_rhythm: 0.457
+          same_rhythm_only: 0.429
+          same_contour: 0.086
+          transposed: 0.029
+      two_chord_bar_restatement_top:
+        n: 35
+        shares:
+          different_rhythm: 0.457
+          same_rhythm_only: 0.429
+          same_contour: 0.086
+          transposed: 0.029
+    accepted_2v_preludes|simple_duple|top|peer:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 14
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 22
+        n: 35
+        share: 0.629
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 15
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 4
+        n: 22
+        share: 0.182
+      lower_sounds_next_root_at_downbeat:
+        hits: 3
+        n: 8
+        share: 0.375
+      lower_approach_into_next_downbeat:
+        n: 14
+        shares:
+          third: 0.286
+          repeat: 0.214
+          step: 0.214
+          fifth: 0.143
+          beyond_octave: 0.071
+          octave: 0.071
+      lower_half_pitch_minus_next_root_pc:
+        n: 8
+        shares:
+          '10': 0.375
+          '5': 0.25
+          '0': 0.125
+          '11': 0.125
+          '2': 0.125
+      lower_half_to_next_downbeat:
+        n: 15
+        shares:
+          repeat: 0.333
+          step: 0.2
+          third: 0.2
+          fourth: 0.133
+          seventh: 0.067
+          sixth: 0.067
+      lower_last_pitch_minus_next_root_pc:
+        n: 8
+        shares:
+          '10': 0.25
+          '5': 0.25
+          '7': 0.25
+          '0': 0.125
+          '11': 0.125
+      lower_move_into_the_half:
+        n: 22
+        shares:
+          third: 0.227
+          repeat: 0.182
+          step: 0.182
+          octave: 0.136
+          seventh: 0.136
+          sixth: 0.091
+          fifth: 0.045
+    accepted_2v_preludes|simple_duple|top+bass:
+      fifth_any_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      fifth_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      fifth_lower_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      fifth_upper_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      one_chord_bar_both_voices_exact:
+        hits: 8
+        n: 10
+        share: 0.8
+      root_and_third_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_any_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_lower_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_upper_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_any_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_lower_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_upper_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      two_chord_bar_both_voices_exact:
+        hits: 0
+        n: 1
+        share: 0.0
+      fifth_change_beat_earliest:
+        n: 1
+        shares:
+          attacked_at_half: 1.0
+      one_chord_bar_restatement_bass:
+        n: 10
+        shares:
+          exact: 0.8
+          different_rhythm: 0.1
+          same_rhythm_only: 0.1
+      one_chord_bar_restatement_top:
+        n: 10
+        shares:
+          exact: 0.8
+          different_rhythm: 0.2
+      root_change_beat_earliest:
+        n: 1
+        shares:
+          later_in_beat: 1.0
+      third_change_beat_earliest:
+        n: 1
+        shares:
+          attacked_at_half: 1.0
+      two_chord_bar_restatement_bass:
+        n: 1
+        shares:
+          same_contour: 1.0
+      two_chord_bar_restatement_top:
+        n: 1
+        shares:
+          different_rhythm: 1.0
+    accepted_2v_preludes|simple_duple|top+bass|other:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_approach_into_next_downbeat:
+        n: 1
+        shares:
+          step: 1.0
+      lower_half_to_next_downbeat:
+        n: 1
+        shares:
+          fifth: 1.0
+      lower_move_into_the_half:
+        n: 1
+        shares:
+          step: 1.0
+comparison_population:
+  bar_kinds:
+    inv2fig_comparison|compound_duple:
+      unnamed: 18
+      other: 1
+      one: 1
+    inv2fig_comparison|simple_duple:
+      unnamed: 114
+      other: 40
+      one: 10
+      two: 3
+  tables:
+    inv2fig_comparison|compound_duple|any_runner_context:
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 1
+        share: 0.0
+      one_chord_bar_restatement_bass:
+        n: 1
+        shares:
+          same_contour: 1.0
+      one_chord_bar_restatement_top:
+        n: 1
+        shares:
+          same_contour: 1.0
+    inv2fig_comparison|compound_duple|no_runner:
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 1
+        share: 0.0
+      one_chord_bar_restatement_bass:
+        n: 1
+        shares:
+          same_contour: 1.0
+      one_chord_bar_restatement_top:
+        n: 1
+        shares:
+          same_contour: 1.0
+    inv2fig_comparison|simple_duple|any_runner_context:
+      fifth_any_voice_in_change_beat:
+        hits: 3
+        n: 3
+        share: 1.0
+      fifth_in_second_half:
+        hits: 3
+        n: 3
+        share: 1.0
+      fifth_lower_voice_in_change_beat:
+        hits: 3
+        n: 3
+        share: 1.0
+      fifth_upper_voice_in_change_beat:
+        hits: 1
+        n: 3
+        share: 0.333
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 10
+        share: 0.0
+      root_and_third_in_second_half:
+        hits: 3
+        n: 3
+        share: 1.0
+      root_any_voice_in_change_beat:
+        hits: 3
+        n: 3
+        share: 1.0
+      root_in_second_half:
+        hits: 3
+        n: 3
+        share: 1.0
+      root_lower_voice_in_change_beat:
+        hits: 3
+        n: 3
+        share: 1.0
+      root_upper_voice_in_change_beat:
+        hits: 2
+        n: 3
+        share: 0.667
+      third_any_voice_in_change_beat:
+        hits: 3
+        n: 3
+        share: 1.0
+      third_in_second_half:
+        hits: 3
+        n: 3
+        share: 1.0
+      third_lower_voice_in_change_beat:
+        hits: 3
+        n: 3
+        share: 1.0
+      third_upper_voice_in_change_beat:
+        hits: 3
+        n: 3
+        share: 1.0
+      two_chord_bar_both_voices_exact:
+        hits: 0
+        n: 3
+        share: 0.0
+      fifth_change_beat_by_companion:
+        n: 1
+        shares:
+          later_in_beat: 1.0
+      fifth_change_beat_by_runner:
+        n: 1
+        shares:
+          later_in_beat: 1.0
+      fifth_change_beat_earliest:
+        n: 3
+        shares:
+          later_in_beat: 1.0
+      one_chord_bar_restatement_bass:
+        n: 10
+        shares:
+          different_rhythm: 0.7
+          same_rhythm_only: 0.2
+          same_contour: 0.1
+      one_chord_bar_restatement_companion:
+        n: 5
+        shares:
+          different_rhythm: 0.6
+          same_contour: 0.2
+          same_rhythm_only: 0.2
+      one_chord_bar_restatement_runner:
+        n: 5
+        shares:
+          different_rhythm: 0.4
+          same_rhythm_only: 0.4
+          same_contour: 0.2
+      one_chord_bar_restatement_top:
+        n: 10
+        shares:
+          different_rhythm: 0.8
+          same_contour: 0.1
+          same_rhythm_only: 0.1
+      root_change_beat_by_companion:
+        n: 1
+        shares:
+          absent: 1.0
+      root_change_beat_by_runner:
+        n: 1
+        shares:
+          attacked_at_half: 1.0
+      root_change_beat_earliest:
+        n: 3
+        shares:
+          attacked_at_half: 1.0
+      second_half_division:
+        n: 1
+        shares:
+          runner:root+third+fifth+seventh | companion:root+third+fifth: 1.0
+      third_change_beat_by_companion:
+        n: 1
+        shares:
+          attacked_at_half: 1.0
+      third_change_beat_by_runner:
+        n: 1
+        shares:
+          later_in_beat: 1.0
+      third_change_beat_earliest:
+        n: 3
+        shares:
+          attacked_at_half: 1.0
+      two_chord_bar_restatement_bass:
+        n: 3
+        shares:
+          different_rhythm: 1.0
+      two_chord_bar_restatement_companion:
+        n: 1
+        shares:
+          different_rhythm: 1.0
+      two_chord_bar_restatement_runner:
+        n: 1
+        shares:
+          different_rhythm: 1.0
+      two_chord_bar_restatement_top:
+        n: 3
+        shares:
+          different_rhythm: 1.0
+    inv2fig_comparison|simple_duple|any_runner_context|figure:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_sounds_next_root_at_downbeat:
+        hits: 1
+        n: 1
+        share: 1.0
+      lower_approach_into_next_downbeat:
+        n: 1
+        shares:
+          step: 1.0
+      lower_half_pitch_minus_next_root_pc:
+        n: 1
+        shares:
+          '3': 1.0
+      lower_half_to_next_downbeat:
+        n: 1
+        shares:
+          beyond_octave: 1.0
+      lower_last_pitch_minus_next_root_pc:
+        n: 1
+        shares:
+          '1': 1.0
+      lower_move_into_the_half:
+        n: 1
+        shares:
+          fourth: 1.0
+    inv2fig_comparison|simple_duple|any_runner_context|other:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_sounds_next_root_at_downbeat:
+        hits: 1
+        n: 2
+        share: 0.5
+      lower_approach_into_next_downbeat:
+        n: 2
+        shares:
+          step: 1.0
+      lower_half_pitch_minus_next_root_pc:
+        n: 2
+        shares:
+          '1': 0.5
+          '11': 0.5
+      lower_half_to_next_downbeat:
+        n: 2
+        shares:
+          seventh: 1.0
+      lower_last_pitch_minus_next_root_pc:
+        n: 2
+        shares:
+          '2': 0.5
+          '4': 0.5
+      lower_move_into_the_half:
+        n: 2
+        shares:
+          step: 1.0
+    inv2fig_comparison|simple_duple|bass:
+      fifth_any_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      fifth_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      fifth_lower_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      fifth_upper_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 2
+        share: 0.0
+      root_and_third_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_any_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_lower_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      root_upper_voice_in_change_beat:
+        hits: 0
+        n: 1
+        share: 0.0
+      third_any_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_in_second_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_lower_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      third_upper_voice_in_change_beat:
+        hits: 1
+        n: 1
+        share: 1.0
+      two_chord_bar_both_voices_exact:
+        hits: 0
+        n: 1
+        share: 0.0
+      fifth_change_beat_by_companion:
+        n: 1
+        shares:
+          later_in_beat: 1.0
+      fifth_change_beat_by_runner:
+        n: 1
+        shares:
+          later_in_beat: 1.0
+      fifth_change_beat_earliest:
+        n: 1
+        shares:
+          later_in_beat: 1.0
+      one_chord_bar_restatement_bass:
+        n: 2
+        shares:
+          different_rhythm: 0.5
+          same_rhythm_only: 0.5
+      one_chord_bar_restatement_companion:
+        n: 2
+        shares:
+          different_rhythm: 1.0
+      one_chord_bar_restatement_runner:
+        n: 2
+        shares:
+          different_rhythm: 0.5
+          same_rhythm_only: 0.5
+      one_chord_bar_restatement_top:
+        n: 2
+        shares:
+          different_rhythm: 1.0
+      root_change_beat_by_companion:
+        n: 1
+        shares:
+          absent: 1.0
+      root_change_beat_by_runner:
+        n: 1
+        shares:
+          attacked_at_half: 1.0
+      root_change_beat_earliest:
+        n: 1
+        shares:
+          attacked_at_half: 1.0
+      second_half_division:
+        n: 1
+        shares:
+          runner:root+third+fifth+seventh | companion:root+third+fifth: 1.0
+      third_change_beat_by_companion:
+        n: 1
+        shares:
+          attacked_at_half: 1.0
+      third_change_beat_by_runner:
+        n: 1
+        shares:
+          later_in_beat: 1.0
+      third_change_beat_earliest:
+        n: 1
+        shares:
+          attacked_at_half: 1.0
+      two_chord_bar_restatement_bass:
+        n: 1
+        shares:
+          different_rhythm: 1.0
+      two_chord_bar_restatement_companion:
+        n: 1
+        shares:
+          different_rhythm: 1.0
+      two_chord_bar_restatement_runner:
+        n: 1
+        shares:
+          different_rhythm: 1.0
+      two_chord_bar_restatement_top:
+        n: 1
+        shares:
+          different_rhythm: 1.0
+    inv2fig_comparison|simple_duple|bass|figure:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 1
+        n: 1
+        share: 1.0
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 0
+        n: 1
+        share: 0.0
+      lower_sounds_next_root_at_downbeat:
+        hits: 1
+        n: 1
+        share: 1.0
+      lower_approach_into_next_downbeat:
+        n: 1
+        shares:
+          step: 1.0
+      lower_half_pitch_minus_next_root_pc:
+        n: 1
+        shares:
+          '3': 1.0
+      lower_half_to_next_downbeat:
+        n: 1
+        shares:
+          beyond_octave: 1.0
+      lower_last_pitch_minus_next_root_pc:
+        n: 1
+        shares:
+          '1': 1.0
+      lower_move_into_the_half:
+        n: 1
+        shares:
+          fourth: 1.0
+    inv2fig_comparison|simple_duple|no_runner:
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 2
+        share: 0.0
+      one_chord_bar_restatement_bass:
+        n: 2
+        shares:
+          different_rhythm: 1.0
+      one_chord_bar_restatement_top:
+        n: 2
+        shares:
+          different_rhythm: 1.0
+    inv2fig_comparison|simple_duple|top:
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 3
+        share: 0.0
+      one_chord_bar_restatement_bass:
+        n: 3
+        shares:
+          different_rhythm: 0.333
+          same_contour: 0.333
+          same_rhythm_only: 0.333
+      one_chord_bar_restatement_companion:
+        n: 3
+        shares:
+          different_rhythm: 0.333
+          same_contour: 0.333
+          same_rhythm_only: 0.333
+      one_chord_bar_restatement_runner:
+        n: 3
+        shares:
+          different_rhythm: 0.333
+          same_contour: 0.333
+          same_rhythm_only: 0.333
+      one_chord_bar_restatement_top:
+        n: 3
+        shares:
+          different_rhythm: 0.333
+          same_contour: 0.333
+          same_rhythm_only: 0.333
+    inv2fig_comparison|simple_duple|top+bass:
+      fifth_any_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      fifth_in_second_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      fifth_lower_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      fifth_upper_voice_in_change_beat:
+        hits: 0
+        n: 2
+        share: 0.0
+      one_chord_bar_both_voices_exact:
+        hits: 0
+        n: 3
+        share: 0.0
+      root_and_third_in_second_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      root_any_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      root_in_second_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      root_lower_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      root_upper_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      third_any_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      third_in_second_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      third_lower_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      third_upper_voice_in_change_beat:
+        hits: 2
+        n: 2
+        share: 1.0
+      two_chord_bar_both_voices_exact:
+        hits: 0
+        n: 2
+        share: 0.0
+      fifth_change_beat_earliest:
+        n: 2
+        shares:
+          later_in_beat: 1.0
+      one_chord_bar_restatement_bass:
+        n: 3
+        shares:
+          different_rhythm: 1.0
+      one_chord_bar_restatement_top:
+        n: 3
+        shares:
+          different_rhythm: 1.0
+      root_change_beat_earliest:
+        n: 2
+        shares:
+          attacked_at_half: 1.0
+      third_change_beat_earliest:
+        n: 2
+        shares:
+          attacked_at_half: 1.0
+      two_chord_bar_restatement_bass:
+        n: 2
+        shares:
+          different_rhythm: 1.0
+      two_chord_bar_restatement_top:
+        n: 2
+        shares:
+          different_rhythm: 1.0
+    inv2fig_comparison|simple_duple|top+bass|other:
+      lower_approach_into_next_downbeat_tritone:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_attacks_the_half:
+        hits: 2
+        n: 2
+        share: 1.0
+      lower_half_to_next_downbeat_tritone:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_repeats_into_the_half:
+        hits: 0
+        n: 2
+        share: 0.0
+      lower_sounds_next_root_at_downbeat:
+        hits: 1
+        n: 2
+        share: 0.5
+      lower_approach_into_next_downbeat:
+        n: 2
+        shares:
+          step: 1.0
+      lower_half_pitch_minus_next_root_pc:
+        n: 2
+        shares:
+          '1': 0.5
+          '11': 0.5
+      lower_half_to_next_downbeat:
+        n: 2
+        shares:
+          seventh: 1.0
+      lower_last_pitch_minus_next_root_pc:
+        n: 2
+        shares:
+          '2': 0.5
+          '4': 0.5
+      lower_move_into_the_half:
+        n: 2
+        shares:
+          step: 1.0

@@ -1,0 +1,359 @@
+prel2fig:
+  caveat: '#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them;
+    quote-class and checker-calibration results inherit this'
+  note: 'descriptive: the quote class is decided by the pre-registered Q3 test on 4-voice FIG_SOLO inner voices (data/mined/nvoice/quotes_4v),
+    not here'
+  by_companion_rank:
+    bass:
+      near: &id001
+        hits: 1
+        n: 131
+        share: 0.008
+      near_non_generic:
+        hits: 1
+        n: 131
+        share: 0.008
+      corpus3_sliced_far:
+        hits: 2
+        n: 131
+        share: 0.015
+      far_window: &id002
+        hits: 3
+        n: 127
+        share: 0.024
+      far_window_non_generic:
+        hits: 3
+        n: 127
+        share: 0.024
+      fisher_near_greater_than_far_window_p: 0.9427
+      fisher_non_generic_near_greater_p: 0.9427
+      near_at_most_far_window: true
+    top:
+      near: &id003
+        hits: 0
+        n: 58
+        share: 0.0
+      near_non_generic:
+        hits: 0
+        n: 58
+        share: 0.0
+      corpus3_sliced_far:
+        hits: 2
+        n: 58
+        share: 0.034
+      far_window: &id004
+        hits: 1
+        n: 55
+        share: 0.018
+      far_window_non_generic:
+        hits: 1
+        n: 55
+        share: 0.018
+      fisher_near_greater_than_far_window_p: 1.0
+      fisher_non_generic_near_greater_p: 1.0
+      near_at_most_far_window: true
+  negative_results:
+  - negative_claim: 'a companion bar does not quote the runner: the near share is no greater than the far window''s (companion
+      rank bass)'
+    method: 'Q0 (module docstring): a 4-interval gram shared with another voice''s onset-role-R bar in bars b-2..b, against
+      the equal-bar far window b+8..b+10 (else b-10..b-8); the registered comparison is near <= far window, and the one-sided
+      Fisher p is reported beside it'
+    evidence:
+      near: *id001
+      far_window: *id002
+      fisher_near_greater_than_far_window_p: 0.9427
+      registered_comparison_near_at_most_far_window: true
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2, sec 3.5, sec 10 S0 (the prediction)
+  - negative_claim: 'a companion bar does not quote the runner: the near share is no greater than the far window''s (companion
+      rank top)'
+    method: 'Q0 (module docstring): a 4-interval gram shared with another voice''s onset-role-R bar in bars b-2..b, against
+      the equal-bar far window b+8..b+10 (else b-10..b-8); the registered comparison is near <= far window, and the one-sided
+      Fisher p is reported beside it'
+    evidence:
+      near: *id003
+      far_window: *id004
+      fisher_near_greater_than_far_window_p: 1.0
+      registered_comparison_near_at_most_far_window: true
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2, sec 3.5, sec 10 S0 (the prediction)
+motion2:
+  caveat: '#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them;
+    quote-class and checker-calibration results inherit this'
+  note: 'descriptive: the quote class is decided by the pre-registered Q3 test on 4-voice FIG_SOLO inner voices (data/mined/nvoice/quotes_4v),
+    not here'
+  by_companion_rank:
+    bass:
+      near: &id005
+        hits: 0
+        n: 33
+        share: 0.0
+      near_non_generic:
+        hits: 0
+        n: 33
+        share: 0.0
+      corpus3_sliced_far:
+        hits: 0
+        n: 33
+        share: 0.0
+      far_window: &id006
+        hits: 1
+        n: 32
+        share: 0.031
+      far_window_non_generic:
+        hits: 1
+        n: 32
+        share: 0.031
+      fisher_near_greater_than_far_window_p: 1.0
+      fisher_non_generic_near_greater_p: 1.0
+      near_at_most_far_window: true
+    top:
+      near: &id007
+        hits: 0
+        n: 16
+        share: 0.0
+      near_non_generic:
+        hits: 0
+        n: 16
+        share: 0.0
+      corpus3_sliced_far:
+        hits: 0
+        n: 16
+        share: 0.0
+      far_window: &id008
+        hits: 0
+        n: 16
+        share: 0.0
+      far_window_non_generic:
+        hits: 0
+        n: 16
+        share: 0.0
+      fisher_near_greater_than_far_window_p: 1.0
+      fisher_non_generic_near_greater_p: 1.0
+      near_at_most_far_window: true
+  negative_results:
+  - negative_claim: 'a companion bar does not quote the runner: the near share is no greater than the far window''s (companion
+      rank bass)'
+    method: 'Q0 (module docstring): a 4-interval gram shared with another voice''s onset-role-R bar in bars b-2..b, against
+      the equal-bar far window b+8..b+10 (else b-10..b-8); the registered comparison is near <= far window, and the one-sided
+      Fisher p is reported beside it'
+    evidence:
+      near: *id005
+      far_window: *id006
+      fisher_near_greater_than_far_window_p: 1.0
+      registered_comparison_near_at_most_far_window: true
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2, sec 3.5, sec 10 S0 (the prediction)
+  - negative_claim: 'a companion bar does not quote the runner: the near share is no greater than the far window''s (companion
+      rank top)'
+    method: 'Q0 (module docstring): a 4-interval gram shared with another voice''s onset-role-R bar in bars b-2..b, against
+      the equal-bar far window b+8..b+10 (else b-10..b-8); the registered comparison is near <= far window, and the one-sided
+      Fisher p is reported beside it'
+    evidence:
+      near: *id007
+      far_window: *id008
+      fisher_near_greater_than_far_window_p: 1.0
+      registered_comparison_near_at_most_far_window: true
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2, sec 3.5, sec 10 S0 (the prediction)
+inv2fig:
+  caveat: '#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them;
+    quote-class and checker-calibration results inherit this'
+  note: 'descriptive: the quote class is decided by the pre-registered Q3 test on 4-voice FIG_SOLO inner voices (data/mined/nvoice/quotes_4v),
+    not here'
+  by_companion_rank:
+    bass:
+      near: &id009
+        hits: 3
+        n: 55
+        share: 0.055
+      near_non_generic:
+        hits: 3
+        n: 55
+        share: 0.055
+      corpus3_sliced_far:
+        hits: 0
+        n: 55
+        share: 0.0
+      far_window: &id010
+        hits: 1
+        n: 50
+        share: 0.02
+      far_window_non_generic:
+        hits: 1
+        n: 50
+        share: 0.02
+      fisher_near_greater_than_far_window_p: 0.3458
+      fisher_non_generic_near_greater_p: 0.3458
+      near_at_most_far_window: false
+    top:
+      near: &id011
+        hits: 1
+        n: 41
+        share: 0.024
+      near_non_generic:
+        hits: 1
+        n: 41
+        share: 0.024
+      corpus3_sliced_far:
+        hits: 1
+        n: 41
+        share: 0.024
+      far_window: &id012
+        hits: 0
+        n: 35
+        share: 0.0
+      far_window_non_generic:
+        hits: 0
+        n: 35
+        share: 0.0
+      fisher_near_greater_than_far_window_p: 0.5395
+      fisher_non_generic_near_greater_p: 0.5395
+      near_at_most_far_window: false
+  negative_results:
+  - negative_claim: 'a companion bar does not quote the runner: the near share is no greater than the far window''s (companion
+      rank bass)'
+    method: 'Q0 (module docstring): a 4-interval gram shared with another voice''s onset-role-R bar in bars b-2..b, against
+      the equal-bar far window b+8..b+10 (else b-10..b-8); the registered comparison is near <= far window, and the one-sided
+      Fisher p is reported beside it'
+    evidence:
+      near: *id009
+      far_window: *id010
+      fisher_near_greater_than_far_window_p: 0.3458
+      registered_comparison_near_at_most_far_window: false
+    verdict: negative refuted
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2, sec 3.5, sec 10 S0 (the prediction)
+  - negative_claim: 'a companion bar does not quote the runner: the near share is no greater than the far window''s (companion
+      rank top)'
+    method: 'Q0 (module docstring): a 4-interval gram shared with another voice''s onset-role-R bar in bars b-2..b, against
+      the equal-bar far window b+8..b+10 (else b-10..b-8); the registered comparison is near <= far window, and the one-sided
+      Fisher p is reported beside it'
+    evidence:
+      near: *id011
+      far_window: *id012
+      fisher_near_greater_than_far_window_p: 0.5395
+      registered_comparison_near_at_most_far_window: false
+    verdict: negative refuted
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2, sec 3.5, sec 10 S0 (the prediction)
+lute:
+  caveat: '#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them;
+    quote-class and checker-calibration results inherit this'
+  note: 'descriptive: the quote class is decided by the pre-registered Q3 test on 4-voice FIG_SOLO inner voices (data/mined/nvoice/quotes_4v),
+    not here'
+  by_companion_rank:
+    bass:
+      near: &id013
+        hits: 3
+        n: 47
+        share: 0.064
+      near_non_generic:
+        hits: 3
+        n: 47
+        share: 0.064
+      corpus3_sliced_far:
+        hits: 0
+        n: 47
+        share: 0.0
+      far_window: &id014
+        hits: 6
+        n: 47
+        share: 0.128
+      far_window_non_generic:
+        hits: 6
+        n: 47
+        share: 0.128
+      fisher_near_greater_than_far_window_p: 0.9209
+      fisher_non_generic_near_greater_p: 0.9209
+      near_at_most_far_window: true
+    top:
+      near: &id015
+        hits: 1
+        n: 2
+        share: 0.5
+      near_non_generic:
+        hits: 1
+        n: 2
+        share: 0.5
+      corpus3_sliced_far:
+        hits: 0
+        n: 2
+        share: 0.0
+      far_window: &id016
+        hits: 0
+        n: 0
+        share: null
+      far_window_non_generic:
+        hits: 0
+        n: 0
+        share: null
+      fisher_near_greater_than_far_window_p: 1.0
+      fisher_non_generic_near_greater_p: 1.0
+      near_at_most_far_window: null
+  negative_results:
+  - negative_claim: 'a companion bar does not quote the runner: the near share is no greater than the far window''s (companion
+      rank bass)'
+    method: 'Q0 (module docstring): a 4-interval gram shared with another voice''s onset-role-R bar in bars b-2..b, against
+      the equal-bar far window b+8..b+10 (else b-10..b-8); the registered comparison is near <= far window, and the one-sided
+      Fisher p is reported beside it'
+    evidence:
+      near: *id013
+      far_window: *id014
+      fisher_near_greater_than_far_window_p: 0.9209
+      registered_comparison_near_at_most_far_window: true
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2, sec 3.5, sec 10 S0 (the prediction)
+  - negative_claim: 'a companion bar does not quote the runner: the near share is no greater than the far window''s (companion
+      rank top)'
+    method: 'Q0 (module docstring): a 4-interval gram shared with another voice''s onset-role-R bar in bars b-2..b, against
+      the equal-bar far window b+8..b+10 (else b-10..b-8); the registered comparison is near <= far window, and the one-sided
+      Fisher p is reported beside it'
+    evidence:
+      near: *id015
+      far_window: *id016
+      fisher_near_greater_than_far_window_p: 1.0
+      registered_comparison_near_at_most_far_window: null
+    verdict: not decidable at this n
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2, sec 3.5, sec 10 S0 (the prediction)
+plus850:
+  caveat: '#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them;
+    quote-class and checker-calibration results inherit this'
+  note: 'descriptive: the quote class is decided by the pre-registered Q3 test on 4-voice FIG_SOLO inner voices (data/mined/nvoice/quotes_4v),
+    not here'
+  by_companion_rank:
+    bass:
+      near: &id017
+        hits: 0
+        n: 1
+        share: 0.0
+      near_non_generic:
+        hits: 0
+        n: 1
+        share: 0.0
+      corpus3_sliced_far:
+        hits: 0
+        n: 1
+        share: 0.0
+      far_window: &id018
+        hits: 0
+        n: 1
+        share: 0.0
+      far_window_non_generic:
+        hits: 0
+        n: 1
+        share: 0.0
+      fisher_near_greater_than_far_window_p: 1.0
+      fisher_non_generic_near_greater_p: 1.0
+      near_at_most_far_window: true
+  negative_results:
+  - negative_claim: 'a companion bar does not quote the runner: the near share is no greater than the far window''s (companion
+      rank bass)'
+    method: 'Q0 (module docstring): a 4-interval gram shared with another voice''s onset-role-R bar in bars b-2..b, against
+      the equal-bar far window b+8..b+10 (else b-10..b-8); the registered comparison is near <= far window, and the one-sided
+      Fisher p is reported beside it'
+    evidence:
+      near: *id017
+      far_window: *id018
+      fisher_near_greater_than_far_window_p: 1.0
+      registered_comparison_near_at_most_far_window: true
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2, sec 3.5, sec 10 S0 (the prediction)

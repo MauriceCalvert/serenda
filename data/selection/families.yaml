@@ -1,0 +1,121 @@
+# HOW a movement is judged: the bar-role thresholds every reading shares, the two selection
+# FAMILIES and their gates, and the named SELECTIONS a population's recipe may ask for.
+#
+# SELECTION, NEVER SEPARATION (planner_authority_rejected.md sec 4). A movement enters a
+# population only when each of its streams is already one voice; nothing here splits a
+# stream. The `lines` family MERGES organ registration doublings -- one line sounded at
+# 16'/8'/4' on several actuators -- which collapses copies of one line, never divides one.
+#
+# The two families answer several of the same questions with DIFFERENT numbers and
+# different units, because each is the criterion its own populations were measured under
+# (`streams` chord share .10 against `lines` .05; `streams` liveness a .05 share against
+# `lines` 8 notes or a .03 share; `streams` crossing per adjacent PAIR against `lines`
+# crossing per onset SLICE). Reconciling them would move measured values, so they are
+# stated side by side rather than merged, and each gate says which family it belongs to.
+#
+# Read by `tools/nvoice_selection_load.py`. The five role tokens (R, R', C, H, T) are NOT
+# here: they are the vocabulary the readers switch on, they live in `nvoice_bar_role.py`,
+# and this file's `roles:` block holds only the thresholds that assign them.
+schema: nvoice_selection_families/1
+
+# --- bar roles: ONE reading at every N and in both families ---------------------------
+roles:
+  # R1 (ruling R1(a)): IOIs no longer than `runner_ioi_max` -- the last note to the bar end
+  # counted -- cover at least this share of the bar.
+  r1_coverage_min: 0.5
+  runner_ioi_max: 0.0625          # a 16th of a whole note: the ruled runner note value
+  # The revision-2 ONSET role, kept because fig3 was selected under it before R1 was ruled.
+  onset_runner_slot_share: 0.5    # onsets fill at least half the currency slots ...
+  onset_runner_unit_share: 0.5    # ... and half the in-bar IOIs sit at the currency unit
+  held_coverage_min: 0.5          # no onset, but sounding this much of the bar = H (else T)
+  held_slots_per_onset: 8         # at most max(1, round(slots / 8)) onsets still reads H
+  currency_ioi_max: 0.25          # the currency unit is the modal IOI no longer than a quarter
+  min_gate: 0.015625              # a 64th: the floor a MIDI gate is clamped to
+
+families:
+  # --- STREAMS: one actuator is one voice (N=2, N=3) ---------------------------------
+  streams:
+    why: >-
+      Live actuator share, chord share, gate overlap, stray share, rank stability, adjacent
+      median gap and crossing, over a movement whose actuators already hold one voice each.
+    # A movement is read AT a voice count, so one with another live count is no candidate at this N
+    # (it is one at its own). That is why a two-voice reject list never mentions a three-voice piece.
+    candidacy: matching_live_count
+    reject_duplicate_sources: true
+    reject_number_sets: [solo_string]
+    gates:
+      live_stream_share: 0.05     # an actuator carrying less than this share of the notes is a stray
+      chord_max: 0.10             # share of a stream's notes that may sound as a chord
+      overlap_max: 0.05           # share of a stream's gates that may run past the next onset
+      overlap_slack: 0.0625       # by more than a 16th of a whole note, that is
+      stray_share_max: 0.03       # total share of notes allowed to sit on stray actuators
+      rank_stability_min: 0.6     # share of full bars a stream spends at its modal rank
+      adjacent_median_min: 3      # semitones between adjacent ranks' pitch medians
+      crossing_max: 0.10          # share of an adjacent pair's onsets at which they cross
+  # --- LINES: distinct lines after a doubling merge (N=4 today) -----------------------
+  lines:
+    why: >-
+      corpus4's relaxed census: keyboard/organ scope, doubling merge, live line count,
+      monophony, then the trust gate, measured on the census's own per-bar test.
+    # The whole scope is censused at once and the live line count is recorded as a REFUSAL, so every
+    # scope member stays a candidate and says why it was refused.
+    candidacy: whole_scope
+    reject_duplicate_sources: false
+    reject_number_sets: []
+    gates:
+      doubling_count_slack: 0.02        # two actuators are one line within this note-count slack ...
+      doubling_onset_match_min: 0.98    # ... agreeing on this share of onset ticks ...
+      doubling_interval_match_min: 0.95 # ... at one multiple-of-12 offset, this often
+      line_live_notes_min: 8            # a live line carries at least this many notes ...
+      line_live_share: 0.03             # ... or this share of them, whichever is larger
+      line_chord_max: 0.05              # monophony: share of a line's notes sounding as a chord
+      line_overlap_max: 0.05            # monophony: share of releases past the next onset ...
+      line_overlap_slack_divisor: 8     # ... by more than ppq/8 ticks (a 32nd)
+      line_body_tail: 1                 # monophony leaves out the last two bars (final chords)
+      trust_stability_min: 0.8          # per line, share of full bars at its modal rank
+      trust_crossing_max: 0.2           # share of onset slices in which any two lines cross
+      trust_full_bars_min: 8            # a trusted movement has at least this many full bars
+      census_slice_grid: 48             # onset slices on a 1/48-whole grid
+      census_runner_fast_min: 0.5       # a census runner: this share of the bar in fast IOIs
+      census_held_coverage_min: 0.5     # no onset, sounding this much of the bar = H
+      census_tacet_one_onset_coverage: 0.25   # one onset covering less than this = T
+      census_tacet_coverage: 0.1              # any line covering less than this = T
+
+# --- the named selections a population's `derive.keep` may ask for --------------------
+# `test` names the predicate the reader implements; everything else on the row is that
+# predicate's data. A new selection is an edit here; a new KIND of test needs code.
+selections:
+  accepted:
+    family: streams
+    test: accepted
+    why: accepted by the family's own gates, with no texture test on top (the plus850 sensitivity)
+  r1_figural:
+    family: streams
+    test: figural
+    runner: r1
+    full_min: 0.5               # every stream sounds in at least this share of the bars ...
+    runner_min: 0.5             # ... and this share of the bars carries a runner
+    why: the ruled R1 reading, used for the N=2 design population and its sensitivities
+  rev2_figural:
+    family: streams
+    test: figural
+    runner: onset16
+    full_min: 0.5
+    runner_min: 0.5
+    why: >-
+      revision 2's onset-16th runner, which chose fig3 before R1 was ruled. Under R1-figural
+      fig3 keeps 11 of its 14 (873, 874 and 901 drop); that negative is staged beside the
+      re-derivation rather than resolved by re-selecting the population.
+  trusted:
+    family: lines
+    test: accepted
+    why: the LINES trust gate passed (rank stability, slice crossing, full bars)
+  fig_solo:
+    family: lines
+    test: one_runner
+    one_runner_min: 0.35        # share of FULL bars carrying exactly one census runner
+    exclude_corpus_genres: [fugue, fughetta]
+    why: >-
+      trusted, not a fugue, and one runner often enough to be the 4-voice reading of the
+      figural texture. `exclude_corpus_genres` are vMovement.genre labels -- the corpus's
+      own namespace, never data/genres/ (M010).

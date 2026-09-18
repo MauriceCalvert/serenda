@@ -1,0 +1,580 @@
+note: the sec 4.3 negatives these tables decide, each with its method, its evidence and its verdict. The three the TABLES
+  carry rather than decide -- no per-device secondary role table at this n (the backoff chain in secondary_roles), no reversal
+  veto (the arcs table's reversal_against_net) and no late halving at N=2 (the clock's quintiles) -- stay in their own tables,
+  where their counts are.
+by_population:
+  prel2fig:
+  - negative_claim: runner turns do not shorten late in the piece
+    method: per-piece sign test on the adjacent lone-pair change rate before vs after the press point, pieces with >= 3 pairs
+      each side, one-sided p < .05 (ties dropped)
+    evidence:
+      per_piece_signs:
+        late<early: 6
+        late>early: 5
+        equal: 1
+      pieces_decided: 11
+      sign_test_p: 0.7256
+      pooled_early_rate: 0.346
+      pooled_late_rate: 0.327
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.5, sec 10 S0
+  - negative_claim: runner-set changes are not anchored to harmony
+    method: per adjacent bar pair with no tacet voice, P(runner-set change | anchor at the second bar's downbeat) against
+      P(change | no anchor), one-sided Fisher p < .05; the negative holds when no HARMONIC anchor reaches it
+    evidence:
+      pooled:
+        changes: 304
+        pairs: 677
+        rate: 0.449
+      harmonic_anchors_that_anchor:
+      - arrival_dominant_to_tonic
+      harmonic:
+        keyarea_start:
+          anchor:
+            changes: 109
+            pairs: 232
+            rate: 0.47
+          no_anchor:
+            changes: 195
+            pairs: 445
+            rate: 0.438
+          fisher_change_greater_at_anchor_p: 0.2407
+          anchored: false
+        local_key_change_at_downbeat:
+          anchor:
+            changes: 63
+            pairs: 142
+            rate: 0.444
+          no_anchor:
+            changes: 241
+            pairs: 535
+            rate: 0.45
+          fisher_change_greater_at_anchor_p: 0.594
+          anchored: false
+        arrival_dominant_to_tonic:
+          anchor:
+            changes: 31
+            pairs: 49
+            rate: 0.633
+          no_anchor:
+            changes: 273
+            pairs: 628
+            rate: 0.435
+          fisher_change_greater_at_anchor_p: 0.0057
+          anchored: true
+      metrical_reported_beside_them:
+        odd_bar_number (METRICAL):
+          anchor:
+            changes: 165
+            pairs: 332
+            rate: 0.497
+          no_anchor:
+            changes: 139
+            pairs: 345
+            rate: 0.403
+          fisher_change_greater_at_anchor_p: 0.0086
+          anchored: true
+        bar_starts_a_four_bar_group (METRICAL):
+          anchor:
+            changes: 87
+            pairs: 163
+            rate: 0.534
+          no_anchor:
+            changes: 217
+            pairs: 514
+            rate: 0.422
+          fisher_change_greater_at_anchor_p: 0.0082
+          anchored: true
+    verdict: negative refuted
+    source: 'prelude_voices.md sec 4.3 (negative results: the wf2 anchor.py port S0 owed)'
+  - negative_claim: 'a companion bar does not quote the runner: the near share is no greater than the far window''s (companion
+      rank bass)'
+    method: 'Q0 (module docstring): a 4-interval gram shared with another voice''s onset-role-R bar in bars b-2..b, against
+      the equal-bar far window b+8..b+10 (else b-10..b-8); the registered comparison is near <= far window, and the one-sided
+      Fisher p is reported beside it'
+    evidence:
+      near:
+        hits: 1
+        n: 131
+        share: 0.008
+      far_window:
+        hits: 3
+        n: 127
+        share: 0.024
+      fisher_near_greater_than_far_window_p: 0.9427
+      registered_comparison_near_at_most_far_window: true
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2, sec 3.5, sec 10 S0 (the prediction)
+  - negative_claim: 'a companion bar does not quote the runner: the near share is no greater than the far window''s (companion
+      rank top)'
+    method: 'Q0 (module docstring): a 4-interval gram shared with another voice''s onset-role-R bar in bars b-2..b, against
+      the equal-bar far window b+8..b+10 (else b-10..b-8); the registered comparison is near <= far window, and the one-sided
+      Fisher p is reported beside it'
+    evidence:
+      near:
+        hits: 0
+        n: 58
+        share: 0.0
+      far_window:
+        hits: 1
+        n: 55
+        share: 0.018
+      fisher_near_greater_than_far_window_p: 1.0
+      registered_comparison_near_at_most_far_window: true
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2, sec 3.5, sec 10 S0 (the prediction)
+  motion2:
+  - negative_claim: runner turns do not shorten late in the piece
+    method: per-piece sign test on the adjacent lone-pair change rate before vs after the press point, pieces with >= 3 pairs
+      each side, one-sided p < .05 (ties dropped)
+    evidence:
+      per_piece_signs:
+        late<early: 1
+        late>early: 1
+      pieces_decided: 2
+      sign_test_p: 0.75
+      pooled_early_rate: 0.625
+      pooled_late_rate: 0.353
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.5, sec 10 S0
+  - negative_claim: runner-set changes are not anchored to harmony
+    method: per adjacent bar pair with no tacet voice, P(runner-set change | anchor at the second bar's downbeat) against
+      P(change | no anchor), one-sided Fisher p < .05; the negative holds when no HARMONIC anchor reaches it
+    evidence:
+      pooled:
+        changes: 49
+        pairs: 108
+        rate: 0.454
+      harmonic_anchors_that_anchor:
+      - arrival_dominant_to_tonic
+      harmonic:
+        keyarea_start:
+          anchor:
+            changes: 14
+            pairs: 34
+            rate: 0.412
+          no_anchor:
+            changes: 35
+            pairs: 74
+            rate: 0.473
+          fisher_change_greater_at_anchor_p: 0.7882
+          anchored: false
+        local_key_change_at_downbeat:
+          anchor:
+            changes: 9
+            pairs: 22
+            rate: 0.409
+          no_anchor:
+            changes: 40
+            pairs: 86
+            rate: 0.465
+          fisher_change_greater_at_anchor_p: 0.7604
+          anchored: false
+        arrival_dominant_to_tonic:
+          anchor:
+            changes: 11
+            pairs: 15
+            rate: 0.733
+          no_anchor:
+            changes: 38
+            pairs: 93
+            rate: 0.409
+          fisher_change_greater_at_anchor_p: 0.0191
+          anchored: true
+      metrical_reported_beside_them:
+        odd_bar_number (METRICAL):
+          anchor:
+            changes: 27
+            pairs: 52
+            rate: 0.519
+          no_anchor:
+            changes: 22
+            pairs: 56
+            rate: 0.393
+          fisher_change_greater_at_anchor_p: 0.1303
+          anchored: false
+        bar_starts_a_four_bar_group (METRICAL):
+          anchor:
+            changes: 12
+            pairs: 25
+            rate: 0.48
+          no_anchor:
+            changes: 37
+            pairs: 83
+            rate: 0.446
+          fisher_change_greater_at_anchor_p: 0.4698
+          anchored: false
+    verdict: negative refuted
+    source: 'prelude_voices.md sec 4.3 (negative results: the wf2 anchor.py port S0 owed)'
+  - negative_claim: 'a companion bar does not quote the runner: the near share is no greater than the far window''s (companion
+      rank bass)'
+    method: 'Q0 (module docstring): a 4-interval gram shared with another voice''s onset-role-R bar in bars b-2..b, against
+      the equal-bar far window b+8..b+10 (else b-10..b-8); the registered comparison is near <= far window, and the one-sided
+      Fisher p is reported beside it'
+    evidence:
+      near:
+        hits: 0
+        n: 33
+        share: 0.0
+      far_window:
+        hits: 1
+        n: 32
+        share: 0.031
+      fisher_near_greater_than_far_window_p: 1.0
+      registered_comparison_near_at_most_far_window: true
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2, sec 3.5, sec 10 S0 (the prediction)
+  - negative_claim: 'a companion bar does not quote the runner: the near share is no greater than the far window''s (companion
+      rank top)'
+    method: 'Q0 (module docstring): a 4-interval gram shared with another voice''s onset-role-R bar in bars b-2..b, against
+      the equal-bar far window b+8..b+10 (else b-10..b-8); the registered comparison is near <= far window, and the one-sided
+      Fisher p is reported beside it'
+    evidence:
+      near:
+        hits: 0
+        n: 16
+        share: 0.0
+      far_window:
+        hits: 0
+        n: 16
+        share: 0.0
+      fisher_near_greater_than_far_window_p: 1.0
+      registered_comparison_near_at_most_far_window: true
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2, sec 3.5, sec 10 S0 (the prediction)
+  inv2fig:
+  - negative_claim: runner turns do not shorten late in the piece
+    method: per-piece sign test on the adjacent lone-pair change rate before vs after the press point, pieces with >= 3 pairs
+      each side, one-sided p < .05 (ties dropped)
+    evidence:
+      per_piece_signs:
+        late>early: 5
+        late<early: 2
+      pieces_decided: 7
+      sign_test_p: 0.2266
+      pooled_early_rate: 0.324
+      pooled_late_rate: 0.373
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.5, sec 10 S0
+  - negative_claim: runner-set changes are not anchored to harmony
+    method: per adjacent bar pair with no tacet voice, P(runner-set change | anchor at the second bar's downbeat) against
+      P(change | no anchor), one-sided Fisher p < .05; the negative holds when no HARMONIC anchor reaches it
+    evidence:
+      pooled:
+        changes: 241
+        pairs: 415
+        rate: 0.581
+      harmonic_anchors_that_anchor:
+      - arrival_dominant_to_tonic
+      harmonic:
+        keyarea_start:
+          anchor:
+            changes: 60
+            pairs: 106
+            rate: 0.566
+          no_anchor:
+            changes: 181
+            pairs: 309
+            rate: 0.586
+          fisher_change_greater_at_anchor_p: 0.6813
+          anchored: false
+        local_key_change_at_downbeat:
+          anchor:
+            changes: 25
+            pairs: 49
+            rate: 0.51
+          no_anchor:
+            changes: 216
+            pairs: 366
+            rate: 0.59
+          fisher_change_greater_at_anchor_p: 0.8882
+          anchored: false
+        arrival_dominant_to_tonic:
+          anchor:
+            changes: 21
+            pairs: 28
+            rate: 0.75
+          no_anchor:
+            changes: 220
+            pairs: 387
+            rate: 0.568
+          fisher_change_greater_at_anchor_p: 0.0438
+          anchored: true
+      metrical_reported_beside_them:
+        odd_bar_number (METRICAL):
+          anchor:
+            changes: 120
+            pairs: 204
+            rate: 0.588
+          no_anchor:
+            changes: 121
+            pairs: 211
+            rate: 0.573
+          fisher_change_greater_at_anchor_p: 0.4187
+          anchored: false
+        bar_starts_a_four_bar_group (METRICAL):
+          anchor:
+            changes: 58
+            pairs: 100
+            rate: 0.58
+          no_anchor:
+            changes: 183
+            pairs: 315
+            rate: 0.581
+          fisher_change_greater_at_anchor_p: 0.5542
+          anchored: false
+    verdict: negative refuted
+    source: 'prelude_voices.md sec 4.3 (negative results: the wf2 anchor.py port S0 owed)'
+  - negative_claim: 'a companion bar does not quote the runner: the near share is no greater than the far window''s (companion
+      rank bass)'
+    method: 'Q0 (module docstring): a 4-interval gram shared with another voice''s onset-role-R bar in bars b-2..b, against
+      the equal-bar far window b+8..b+10 (else b-10..b-8); the registered comparison is near <= far window, and the one-sided
+      Fisher p is reported beside it'
+    evidence:
+      near:
+        hits: 3
+        n: 55
+        share: 0.055
+      far_window:
+        hits: 1
+        n: 50
+        share: 0.02
+      fisher_near_greater_than_far_window_p: 0.3458
+      registered_comparison_near_at_most_far_window: false
+    verdict: negative refuted
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2, sec 3.5, sec 10 S0 (the prediction)
+  - negative_claim: 'a companion bar does not quote the runner: the near share is no greater than the far window''s (companion
+      rank top)'
+    method: 'Q0 (module docstring): a 4-interval gram shared with another voice''s onset-role-R bar in bars b-2..b, against
+      the equal-bar far window b+8..b+10 (else b-10..b-8); the registered comparison is near <= far window, and the one-sided
+      Fisher p is reported beside it'
+    evidence:
+      near:
+        hits: 1
+        n: 41
+        share: 0.024
+      far_window:
+        hits: 0
+        n: 35
+        share: 0.0
+      fisher_near_greater_than_far_window_p: 0.5395
+      registered_comparison_near_at_most_far_window: false
+    verdict: negative refuted
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2, sec 3.5, sec 10 S0 (the prediction)
+  lute:
+  - negative_claim: runner turns do not shorten late in the piece
+    method: per-piece sign test on the adjacent lone-pair change rate before vs after the press point, pieces with >= 3 pairs
+      each side, one-sided p < .05 (ties dropped)
+    evidence:
+      per_piece_signs:
+        late<early: 1
+        equal: 2
+      pieces_decided: 1
+      sign_test_p: 1.0
+      pooled_early_rate: 0.011
+      pooled_late_rate: 0.0
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.5, sec 10 S0
+  - negative_claim: runner-set changes are not anchored to harmony
+    method: per adjacent bar pair with no tacet voice, P(runner-set change | anchor at the second bar's downbeat) against
+      P(change | no anchor), one-sided Fisher p < .05; the negative holds when no HARMONIC anchor reaches it
+    evidence:
+      pooled:
+        changes: 25
+        pairs: 177
+        rate: 0.141
+      harmonic_anchors_that_anchor: []
+      harmonic:
+        keyarea_start:
+          anchor:
+            changes: 4
+            pairs: 42
+            rate: 0.095
+          no_anchor:
+            changes: 21
+            pairs: 135
+            rate: 0.156
+          fisher_change_greater_at_anchor_p: 0.8955
+          anchored: false
+        local_key_change_at_downbeat:
+          anchor:
+            changes: 3
+            pairs: 32
+            rate: 0.094
+          no_anchor:
+            changes: 22
+            pairs: 145
+            rate: 0.152
+          fisher_change_greater_at_anchor_p: 0.8749
+          anchored: false
+        arrival_dominant_to_tonic:
+          anchor:
+            changes: 2
+            pairs: 13
+            rate: 0.154
+          no_anchor:
+            changes: 23
+            pairs: 164
+            rate: 0.14
+          fisher_change_greater_at_anchor_p: 0.5749
+          anchored: false
+      metrical_reported_beside_them:
+        odd_bar_number (METRICAL):
+          anchor:
+            changes: 12
+            pairs: 88
+            rate: 0.136
+          no_anchor:
+            changes: 13
+            pairs: 89
+            rate: 0.146
+          fisher_change_greater_at_anchor_p: 0.6554
+          anchored: false
+        bar_starts_a_four_bar_group (METRICAL):
+          anchor:
+            changes: 4
+            pairs: 42
+            rate: 0.095
+          no_anchor:
+            changes: 21
+            pairs: 135
+            rate: 0.156
+          fisher_change_greater_at_anchor_p: 0.8955
+          anchored: false
+    verdict: negative holds
+    source: 'prelude_voices.md sec 4.3 (negative results: the wf2 anchor.py port S0 owed)'
+  - negative_claim: 'a companion bar does not quote the runner: the near share is no greater than the far window''s (companion
+      rank bass)'
+    method: 'Q0 (module docstring): a 4-interval gram shared with another voice''s onset-role-R bar in bars b-2..b, against
+      the equal-bar far window b+8..b+10 (else b-10..b-8); the registered comparison is near <= far window, and the one-sided
+      Fisher p is reported beside it'
+    evidence:
+      near:
+        hits: 3
+        n: 47
+        share: 0.064
+      far_window:
+        hits: 6
+        n: 47
+        share: 0.128
+      fisher_near_greater_than_far_window_p: 0.9209
+      registered_comparison_near_at_most_far_window: true
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2, sec 3.5, sec 10 S0 (the prediction)
+  - negative_claim: 'a companion bar does not quote the runner: the near share is no greater than the far window''s (companion
+      rank top)'
+    method: 'Q0 (module docstring): a 4-interval gram shared with another voice''s onset-role-R bar in bars b-2..b, against
+      the equal-bar far window b+8..b+10 (else b-10..b-8); the registered comparison is near <= far window, and the one-sided
+      Fisher p is reported beside it'
+    evidence:
+      near:
+        hits: 1
+        n: 2
+        share: 0.5
+      far_window:
+        hits: 0
+        n: 0
+        share: null
+      fisher_near_greater_than_far_window_p: 1.0
+      registered_comparison_near_at_most_far_window: null
+    verdict: not decidable at this n
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2, sec 3.5, sec 10 S0 (the prediction)
+  plus850:
+  - negative_claim: runner turns do not shorten late in the piece
+    method: per-piece sign test on the adjacent lone-pair change rate before vs after the press point, pieces with >= 3 pairs
+      each side, one-sided p < .05 (ties dropped)
+    evidence:
+      per_piece_signs:
+        equal: 1
+      pieces_decided: 0
+      sign_test_p: 1.0
+      pooled_early_rate: 0.0
+      pooled_late_rate: 0.0
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.5, sec 10 S0
+  - negative_claim: runner-set changes are not anchored to harmony
+    method: per adjacent bar pair with no tacet voice, P(runner-set change | anchor at the second bar's downbeat) against
+      P(change | no anchor), one-sided Fisher p < .05; the negative holds when no HARMONIC anchor reaches it
+    evidence:
+      pooled:
+        changes: 2
+        pairs: 32
+        rate: 0.062
+      harmonic_anchors_that_anchor: []
+      harmonic:
+        keyarea_start:
+          anchor:
+            changes: 1
+            pairs: 9
+            rate: 0.111
+          no_anchor:
+            changes: 1
+            pairs: 23
+            rate: 0.043
+          fisher_change_greater_at_anchor_p: 0.4899
+          anchored: false
+        local_key_change_at_downbeat:
+          anchor:
+            changes: 0
+            pairs: 0
+            rate: null
+          no_anchor:
+            changes: 2
+            pairs: 32
+            rate: 0.062
+          fisher_change_greater_at_anchor_p: 1.0
+          anchored: false
+        arrival_dominant_to_tonic:
+          anchor:
+            changes: 0
+            pairs: 0
+            rate: null
+          no_anchor:
+            changes: 2
+            pairs: 32
+            rate: 0.062
+          fisher_change_greater_at_anchor_p: 1.0
+          anchored: false
+      metrical_reported_beside_them:
+        odd_bar_number (METRICAL):
+          anchor:
+            changes: 2
+            pairs: 16
+            rate: 0.125
+          no_anchor:
+            changes: 0
+            pairs: 16
+            rate: 0.0
+          fisher_change_greater_at_anchor_p: 0.2419
+          anchored: false
+        bar_starts_a_four_bar_group (METRICAL):
+          anchor:
+            changes: 1
+            pairs: 8
+            rate: 0.125
+          no_anchor:
+            changes: 1
+            pairs: 24
+            rate: 0.042
+          fisher_change_greater_at_anchor_p: 0.4435
+          anchored: false
+    verdict: negative holds
+    source: 'prelude_voices.md sec 4.3 (negative results: the wf2 anchor.py port S0 owed)'
+  - negative_claim: 'a companion bar does not quote the runner: the near share is no greater than the far window''s (companion
+      rank bass)'
+    method: 'Q0 (module docstring): a 4-interval gram shared with another voice''s onset-role-R bar in bars b-2..b, against
+      the equal-bar far window b+8..b+10 (else b-10..b-8); the registered comparison is near <= far window, and the one-sided
+      Fisher p is reported beside it'
+    evidence:
+      near:
+        hits: 0
+        n: 1
+        share: 0.0
+      far_window:
+        hits: 0
+        n: 1
+        share: 0.0
+      fisher_near_greater_than_far_window_p: 1.0
+      registered_comparison_near_at_most_far_window: true
+    verdict: negative holds
+    source: prelude_voices.md sec 4.3 (negative results), sec 3.2, sec 3.5, sec 10 S0 (the prediction)

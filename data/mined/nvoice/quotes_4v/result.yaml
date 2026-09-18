@@ -1,0 +1,761 @@
+schema: nvoice_quote_result
+version: 1
+tool: tools/mine_quote_class.py
+run_at: '2026-09-18T14:53:35+02:00'
+registration:
+  file: data/mined/nvoice/quotes_4v/preregistration.yaml
+  sha256: f1805df2243d3c459457f3c1114909624fbecbc48800e8797f2c2257148f7f1c
+  written_at: '2026-09-17T19:21:41+02:00'
+corpus:
+  schema: canonical
+  db_label: canonical.db
+  derivations:
+  - decorate@2.0.0@2026-09-17T15:23:02
+  - load@2.0.0@2026-09-17T15:23:02
+  - pin@2.0.0@2026-09-17T15:23:02
+  - quantise@2.0.0@2026-09-17T15:23:02
+  - select@2.0.0@2026-09-17T15:23:02
+revisions:
+- 2026-09-17 post-run fixes (S0 verifier findings, prelude_voices.md sec 10 S0 'Quotes'); the corpus stamp, the registration,
+  its sha256 and every measured count are unchanged.
+- 'negative_result: its window text is now built from the registration''s own windows instead of written by hand, and an INCONCLUSIVE
+  outcome no longer reads as a measured absence -- it reads ''no detectable excess, underpowered'', with the min-attainable
+  p that says why. The registered outcome and consequence are unchanged.'
+- 'the reference p, which can be unevaluable (an empty arm or no hits gives None), no longer reads as in band: such a row
+  reads ''not_evaluable'' and is listed under unevaluable_predictions. This run''s reference p is 0.288189, so no staged row
+  moved.'
+- the registration's placement_anchor block is now key-checked like every other block (it was read as a bare key), the registration
+  file is asserted present and non-empty before it is read, and the corpus-stamp gate is a named function with a reject fixture.
+- the cited census count (58 lone-runner bars, full-bar unit) is a named constant, not an inline string.
+port_check:
+  reproduces: true
+  per_rank:
+    0:
+      measured:
+        near:
+        - 12
+        - 61
+        near_non_generic:
+        - 6
+        - 61
+        far:
+        - 3
+        - 41
+        far_non_generic:
+        - 1
+        - 41
+      registered:
+        near:
+        - 12
+        - 61
+        near_non_generic:
+        - 6
+        - 61
+        far:
+        - 3
+        - 41
+        far_non_generic:
+        - 1
+        - 41
+      reproduces: true
+    1:
+      measured:
+        near:
+        - 13
+        - 91
+        near_non_generic:
+        - 7
+        - 91
+        far:
+        - 5
+        - 76
+        far_non_generic:
+        - 2
+        - 76
+      registered:
+        near:
+        - 13
+        - 91
+        near_non_generic:
+        - 7
+        - 91
+        far:
+        - 5
+        - 76
+        far_non_generic:
+        - 2
+        - 76
+      reproduces: true
+    2:
+      measured:
+        near:
+        - 3
+        - 72
+        near_non_generic:
+        - 0
+        - 72
+        far:
+        - 4
+        - 62
+        far_non_generic:
+        - 2
+        - 62
+      registered:
+        near:
+        - 3
+        - 72
+        near_non_generic:
+        - 0
+        - 72
+        far:
+        - 4
+        - 62
+        far_non_generic:
+        - 2
+        - 62
+      reproduces: true
+test:
+  population: fig4_solo_clean
+  members:
+  - - BWV
+    - '534'
+    - 1
+  - - BWV
+    - '571'
+    - 3
+  - - BWV
+    - '821'
+    - 5
+  - - BWV
+    - '899'
+    - 1
+  - - BWV
+    - '910'
+    - 3
+  - - BWV
+    - '964'
+    - 3
+  lines:
+  - alto
+  - tenor
+  movement_bars: 308
+  alpha: 0.05
+  near:
+    units: 59
+    hits: 1
+    non_generic_hits: 1
+    non_generic_share: 0.0169
+    non_generic_hits_resting_only_on_all_repeat_grams: 0
+  far:
+    units: 41
+    hits: 2
+    non_generic_hits: 1
+    non_generic_share: 0.0244
+    non_generic_hits_resting_only_on_all_repeat_grams: 0
+  all_grams_p_one_sided: 0.934075
+  non_generic_p_one_sided: 0.834343
+  min_attainable_p: 0.345657
+  registered_rule_would_read: INCONCLUSIVE
+  registered_rule_reason: min_attainable_p_not_below_alpha
+  paired_non_generic:
+    both: 0
+    near_only: 1
+    far_only: 1
+    neither: 39
+  outcome: INCONCLUSIVE
+  reason: min_attainable_p_not_below_alpha
+consequence: NO quote class. The first 3-voice audition carries per-turn arcs and the hold exchange only; companion_quote
+  is not built for S2/S3; quotes return only as an S4 A/B by ruling (Q3 (b), pre-chosen). The negative result is written into
+  the texture grammar ('no quote class').
+negative_result: 'NO DETECTABLE EXCESS, AND THE TEST IS UNDERPOWERED (outcome INCONCLUSIVE, min_attainable_p_not_below_alpha):
+  non-generic near 1/59, far 1/41 (near = lag 0-2 bars, far = 8-10 bars away). The most extreme allocation of the hits observed
+  gives p 0.345657, above alpha 0.05, so NO arrangement of this sample could have reached the registered level. This is NOT
+  evidence that Bach''s 4-voice inner lines do not quote the runner -- the sample cannot tell. The registered consequence
+  stands unchanged: no quote class is built. Arcs and the hold exchange only; quotes only as an S4 A/B, by the pre-chosen
+  branch (Q3 (b)).'
+placement_anchor:
+  run: false
+  why: 'outcome INCONCLUSIVE: registered to run on PASS only'
+  registered_rule: only when the outcome is PASS; otherwise recorded as not run
+sensitivity:
+  declared: reported beside the test; none of these decides
+  onset_role_basis:
+    near:
+      units: 65
+      hits: 3
+      non_generic_hits: 3
+      non_generic_share: 0.0462
+      non_generic_hits_resting_only_on_all_repeat_grams: 0
+    far:
+      units: 60
+      hits: 3
+      non_generic_hits: 2
+      non_generic_share: 0.0333
+      non_generic_hits_resting_only_on_all_repeat_grams: 0
+    all_grams_p_one_sided: 0.697409
+    non_generic_p_one_sided: 0.538077
+    min_attainable_p: 0.035219
+    registered_rule_would_read: FAIL
+    registered_rule_reason: fail
+    paired_non_generic:
+      both: 0
+      near_only: 3
+      far_only: 2
+      neither: 55
+  per_line:
+    alto:
+      near:
+        units: 28
+        hits: 1
+        non_generic_hits: 1
+        non_generic_share: 0.0357
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      far:
+        units: 21
+        hits: 2
+        non_generic_hits: 1
+        non_generic_share: 0.0476
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      all_grams_p_one_sided: 0.927812
+      non_generic_p_one_sided: 0.821429
+      min_attainable_p: 0.321429
+      registered_rule_would_read: INCONCLUSIVE
+      registered_rule_reason: min_attainable_p_not_below_alpha
+      paired_non_generic:
+        both: 0
+        near_only: 1
+        far_only: 1
+        neither: 19
+    tenor:
+      near:
+        units: 31
+        hits: 0
+        non_generic_hits: 0
+        non_generic_share: 0.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      far:
+        units: 20
+        hits: 0
+        non_generic_hits: 0
+        non_generic_share: 0.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      all_grams_p_one_sided: 1.0
+      non_generic_p_one_sided: null
+      min_attainable_p: null
+      registered_rule_would_read: INCONCLUSIVE
+      registered_rule_reason: no_hits
+      paired_non_generic:
+        both: 0
+        near_only: 0
+        far_only: 0
+        neither: 20
+  per_piece:
+    BWV 534.1:
+      near:
+        units: 15
+        hits: 0
+        non_generic_hits: 0
+        non_generic_share: 0.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      far:
+        units: 9
+        hits: 0
+        non_generic_hits: 0
+        non_generic_share: 0.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      all_grams_p_one_sided: 1.0
+      non_generic_p_one_sided: null
+      min_attainable_p: null
+      registered_rule_would_read: INCONCLUSIVE
+      registered_rule_reason: no_hits
+      paired_non_generic:
+        both: 0
+        near_only: 0
+        far_only: 0
+        neither: 9
+    BWV 571.3:
+      near:
+        units: 18
+        hits: 1
+        non_generic_hits: 1
+        non_generic_share: 0.0556
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      far:
+        units: 9
+        hits: 2
+        non_generic_hits: 1
+        non_generic_share: 0.1111
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      all_grams_p_one_sided: 0.971282
+      non_generic_p_one_sided: 0.897436
+      min_attainable_p: 0.435897
+      registered_rule_would_read: INCONCLUSIVE
+      registered_rule_reason: min_attainable_p_not_below_alpha
+      paired_non_generic:
+        both: 0
+        near_only: 1
+        far_only: 1
+        neither: 7
+    BWV 899.1:
+      near:
+        units: 8
+        hits: 0
+        non_generic_hits: 0
+        non_generic_share: 0.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      far:
+        units: 6
+        hits: 0
+        non_generic_hits: 0
+        non_generic_share: 0.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      all_grams_p_one_sided: 1.0
+      non_generic_p_one_sided: null
+      min_attainable_p: null
+      registered_rule_would_read: INCONCLUSIVE
+      registered_rule_reason: no_hits
+      paired_non_generic:
+        both: 0
+        near_only: 0
+        far_only: 0
+        neither: 6
+    BWV 910.3:
+      near:
+        units: 18
+        hits: 0
+        non_generic_hits: 0
+        non_generic_share: 0.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      far:
+        units: 17
+        hits: 0
+        non_generic_hits: 0
+        non_generic_share: 0.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      all_grams_p_one_sided: 1.0
+      non_generic_p_one_sided: null
+      min_attainable_p: null
+      registered_rule_would_read: INCONCLUSIVE
+      registered_rule_reason: no_hits
+      paired_non_generic:
+        both: 0
+        near_only: 0
+        far_only: 0
+        neither: 17
+  free_figuration:
+    members:
+    - - BWV
+      - '534'
+      - 1
+    - - BWV
+      - '899'
+      - 1
+    - - BWV
+      - '910'
+      - 3
+    near:
+      units: 41
+      hits: 0
+      non_generic_hits: 0
+      non_generic_share: 0.0
+      non_generic_hits_resting_only_on_all_repeat_grams: 0
+    far:
+      units: 32
+      hits: 0
+      non_generic_hits: 0
+      non_generic_share: 0.0
+      non_generic_hits_resting_only_on_all_repeat_grams: 0
+    all_grams_p_one_sided: 1.0
+    non_generic_p_one_sided: null
+    min_attainable_p: null
+    registered_rule_would_read: INCONCLUSIVE
+    registered_rule_reason: no_hits
+    paired_non_generic:
+      both: 0
+      near_only: 0
+      far_only: 0
+      neither: 32
+    r1_lone_runner_movement_bars: 104
+    cited_census_lone_runner_bars: 58 (sec 3.3, census definition over full bars)
+reference_3v:
+  label: 'ALREADY-SEEN DATA: fig3 middle line, the registered statistic; decides nothing'
+  population:
+  - - BWV
+    - '821'
+    - 1
+  - - BWV
+    - '846'
+    - 1
+  - - BWV
+    - '861'
+    - 1
+  - - BWV
+    - '863'
+    - 1
+  - - BWV
+    - '864'
+    - 1
+  - - BWV
+    - '868'
+    - 1
+  - - BWV
+    - '873'
+    - 1
+  - - BWV
+    - '874'
+    - 1
+  - - BWV
+    - '878'
+    - 1
+  - - BWV
+    - '881'
+    - 1
+  - - BWV
+    - '883'
+    - 1
+  - - BWV
+    - '901'
+    - 1
+  - - BWV
+    - '936'
+    - 1
+  - - BWV
+    - '966'
+    - 1
+  near:
+    units: 88
+    hits: 12
+    non_generic_hits: 8
+    non_generic_share: 0.0909
+    non_generic_hits_resting_only_on_all_repeat_grams: 0
+  far:
+    units: 73
+    hits: 6
+    non_generic_hits: 4
+    non_generic_share: 0.0548
+    non_generic_hits_resting_only_on_all_repeat_grams: 0
+  all_grams_p_one_sided: 0.202849
+  non_generic_p_one_sided: 0.288189
+  min_attainable_p: 0.000494
+  registered_rule_would_read: FAIL
+  registered_rule_reason: fail
+  paired_non_generic:
+    both: 2
+    near_only: 3
+    far_only: 2
+    neither: 66
+  per_piece:
+    BWV 821.1:
+      near:
+        units: 3
+        hits: 2
+        non_generic_hits: 2
+        non_generic_share: 0.6667
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      far:
+        units: 1
+        hits: 1
+        non_generic_hits: 1
+        non_generic_share: 1.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      all_grams_p_one_sided: 1.0
+      non_generic_p_one_sided: 1.0
+      min_attainable_p: 0.25
+      registered_rule_would_read: INCONCLUSIVE
+      registered_rule_reason: min_attainable_p_not_below_alpha
+      paired_non_generic:
+        both: 1
+        near_only: 0
+        far_only: 0
+        neither: 0
+    BWV 861.1:
+      near:
+        units: 15
+        hits: 0
+        non_generic_hits: 0
+        non_generic_share: 0.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      far:
+        units: 14
+        hits: 0
+        non_generic_hits: 0
+        non_generic_share: 0.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      all_grams_p_one_sided: 1.0
+      non_generic_p_one_sided: null
+      min_attainable_p: null
+      registered_rule_would_read: INCONCLUSIVE
+      registered_rule_reason: no_hits
+      paired_non_generic:
+        both: 0
+        near_only: 0
+        far_only: 0
+        neither: 14
+    BWV 863.1:
+      near:
+        units: 3
+        hits: 0
+        non_generic_hits: 0
+        non_generic_share: 0.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      far:
+        units: 3
+        hits: 0
+        non_generic_hits: 0
+        non_generic_share: 0.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      all_grams_p_one_sided: 1.0
+      non_generic_p_one_sided: null
+      min_attainable_p: null
+      registered_rule_would_read: INCONCLUSIVE
+      registered_rule_reason: no_hits
+      paired_non_generic:
+        both: 0
+        near_only: 0
+        far_only: 0
+        neither: 3
+    BWV 864.1:
+      near:
+        units: 6
+        hits: 1
+        non_generic_hits: 0
+        non_generic_share: 0.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      far:
+        units: 4
+        hits: 0
+        non_generic_hits: 0
+        non_generic_share: 0.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      all_grams_p_one_sided: 0.6
+      non_generic_p_one_sided: null
+      min_attainable_p: null
+      registered_rule_would_read: INCONCLUSIVE
+      registered_rule_reason: no_hits
+      paired_non_generic:
+        both: 0
+        near_only: 0
+        far_only: 0
+        neither: 4
+    BWV 868.1:
+      near:
+        units: 1
+        hits: 0
+        non_generic_hits: 0
+        non_generic_share: 0.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      far:
+        units: 0
+        hits: 0
+        non_generic_hits: 0
+        non_generic_share: null
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      all_grams_p_one_sided: null
+      non_generic_p_one_sided: null
+      min_attainable_p: null
+      registered_rule_would_read: INCONCLUSIVE
+      registered_rule_reason: empty_arm
+      paired_non_generic:
+        both: 0
+        near_only: 0
+        far_only: 0
+        neither: 0
+    BWV 874.1:
+      near:
+        units: 17
+        hits: 6
+        non_generic_hits: 3
+        non_generic_share: 0.1765
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      far:
+        units: 9
+        hits: 3
+        non_generic_hits: 1
+        non_generic_share: 0.1111
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      all_grams_p_one_sided: 0.634591
+      non_generic_p_one_sided: 0.568562
+      min_attainable_p: 0.159197
+      registered_rule_would_read: INCONCLUSIVE
+      registered_rule_reason: min_attainable_p_not_below_alpha
+      paired_non_generic:
+        both: 1
+        near_only: 0
+        far_only: 0
+        neither: 8
+    BWV 878.1:
+      near:
+        units: 14
+        hits: 0
+        non_generic_hits: 0
+        non_generic_share: 0.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      far:
+        units: 13
+        hits: 0
+        non_generic_hits: 0
+        non_generic_share: 0.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      all_grams_p_one_sided: 1.0
+      non_generic_p_one_sided: null
+      min_attainable_p: null
+      registered_rule_would_read: INCONCLUSIVE
+      registered_rule_reason: no_hits
+      paired_non_generic:
+        both: 0
+        near_only: 0
+        far_only: 0
+        neither: 13
+    BWV 883.1:
+      near:
+        units: 17
+        hits: 0
+        non_generic_hits: 0
+        non_generic_share: 0.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      far:
+        units: 17
+        hits: 0
+        non_generic_hits: 0
+        non_generic_share: 0.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      all_grams_p_one_sided: 1.0
+      non_generic_p_one_sided: null
+      min_attainable_p: null
+      registered_rule_would_read: INCONCLUSIVE
+      registered_rule_reason: no_hits
+      paired_non_generic:
+        both: 0
+        near_only: 0
+        far_only: 0
+        neither: 17
+    BWV 901.1:
+      near:
+        units: 5
+        hits: 0
+        non_generic_hits: 0
+        non_generic_share: 0.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      far:
+        units: 5
+        hits: 0
+        non_generic_hits: 0
+        non_generic_share: 0.0
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      all_grams_p_one_sided: 1.0
+      non_generic_p_one_sided: null
+      min_attainable_p: null
+      registered_rule_would_read: INCONCLUSIVE
+      registered_rule_reason: no_hits
+      paired_non_generic:
+        both: 0
+        near_only: 0
+        far_only: 0
+        neither: 5
+    BWV 966.1:
+      near:
+        units: 7
+        hits: 3
+        non_generic_hits: 3
+        non_generic_share: 0.4286
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      far:
+        units: 7
+        hits: 2
+        non_generic_hits: 2
+        non_generic_share: 0.2857
+        non_generic_hits_resting_only_on_all_repeat_grams: 0
+      all_grams_p_one_sided: 0.5
+      non_generic_p_one_sided: 0.5
+      min_attainable_p: 0.01049
+      registered_rule_would_read: FAIL
+      registered_rule_reason: fail
+      paired_non_generic:
+        both: 0
+        near_only: 3
+        far_only: 2
+        neither: 2
+predictions:
+- measure: port check (fig3, onset roles) reproduces m5b counts
+  value: true
+  band: exact
+  in_band: 'yes'
+  design_consequence: the code implements Q0 as probed
+- measure: 4v inner near units
+  value: 59
+  band:
+  - 50.0
+  - 340.0
+  in_band: 'yes'
+  design_consequence: sample size of the test
+- measure: 4v far units / near units
+  value: 0.6949
+  band:
+  - 0.6
+  - 1.0
+  in_band: 'yes'
+  design_consequence: far-arm coverage
+- measure: 4v near non-generic share
+  value: 0.0169
+  band:
+  - 0.0
+  - 0.15
+  in_band: 'yes'
+  design_consequence: quote rate if a class existed
+- measure: 4v far non-generic share
+  value: 0.0244
+  band:
+  - 0.0
+  - 0.1
+  in_band: 'yes'
+  design_consequence: chance rate within the piece
+- measure: 4v outcome
+  value: INCONCLUSIVE
+  band: FAIL or INCONCLUSIVE (not PASS)
+  in_band: 'yes'
+  design_consequence: decides the quote class (Q3)
+- measure: 3v middle (r1) near units
+  value: 88
+  band:
+  - 50.0
+  - 91.0
+  in_band: 'yes'
+  design_consequence: reference only
+- measure: 3v middle (r1) near non-generic hits
+  value: 8
+  band:
+  - 2.0
+  - 8.0
+  in_band: 'yes'
+  design_consequence: reference only
+- measure: 3v middle (r1) far non-generic hits
+  value: 4
+  band:
+  - 0.0
+  - 3.0
+  in_band: 'no'
+  design_consequence: reference only
+- measure: 3v middle (r1) one-sided p
+  value: 0.288189
+  band: above alpha
+  in_band: 'yes'
+  design_consequence: reference only (already-seen data)
+hard_stops:
+- '3v middle (r1) far non-generic hits: 4 outside the registered band [0.0, 3.0] -- a stop for interpretation, reported and
+  never tuned'
+unevaluable_predictions: []
+caveats:
+  power: 'Thin population: 6 movements; only 534.1, 899.1 and 910.3 are free figuration (58 lone-runner bars, sec 3.3, census
+    definition). A FAIL here is weak evidence of absence; the pre-chosen consequence applies regardless.'
+  unison_0471: '#0471: the canonical source MIDI stores a unison once, so a pitch two lines share can be missing from one
+    of them. A companion in unison with the runner at the moment of a quote loses notes and the 5-onset gram breaks or changes;
+    simultaneous unison doublings are invisible. Every count here inherits this.'
+  paired_arms: The near and far arms share companion bars, so Fisher's independent-arms assumption does not hold; the ruled
+    statistic is kept and the paired discordance is reported beside it.
+  lag0_parallel: The near window includes lag 0 (the same bar), where parallel motion in the runner's rhythm (thirds, sixths)
+    is a hit; the far window cannot contain it. This favours the near arm structurally; the placement anchor separates parallel_shadow
+    from displaced_quote.
+  exclusions_0405: '#0405 (873.1, 966.1 home keys) does not apply: neither is in the 4-voice population, and the quote statistic
+    is not key-conditioned.'
+  docstring_generic: m5b_quotes_all.generic()'s docstring and code disagree on all-repeat grams; the code's rule is registered
+    (see parameters.generic).

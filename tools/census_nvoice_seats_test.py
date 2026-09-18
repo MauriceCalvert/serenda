@@ -1,0 +1,235 @@
+"""tools/census_nvoice_seats: the N=3 feasibility census rows.
+
+Falsifiers first (E007): every admissibility row is shown REJECTING the middle seat it exists to refuse,
+the engine seat functions are read the way the census claims, and the pre-stated prediction test is shown
+to flip on its threshold. No corpus: the rows are pure, and the engine functions need only data/.
+"""
+from __future__ import annotations
+
+import sqlite3
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import census_nvoice_seats as cs  # noqa: E402
+import nvoice_corpus as nc  # noqa: E402
+
+ALL_PCS = frozenset(range(12))
+
+
+def _rows(r7: str = "a", *, upper: bool = True, floor: float = -1.0, a2: float = 3.0,
+          compass: tuple[int, int] = (29, 89)) -> cs.Rows:
+    return cs.Rows(fig_is_upper=upper, r7=r7, r7_floor=floor, a2_floor=a2, compass=compass)
+
+
+REACH = cs.hand_reach(nc.R8_HAND_SPAN)
+TOP_RUNNER = cs.RunnerSeat(seat=72, lane_low=68, lane_high=79)
+
+
+def check_r7a_refuses_a_middle_seven_below_the_runner_seat() -> None:
+    seats = cs.admissible_middles(TOP_RUNNER, 60, ALL_PCS, _rows(), REACH)
+    assert 64 in seats and 65 not in seats            # 72 - 64 = 8 clears; 72 - 65 = 7 does not
+
+
+def check_a2_refuses_a_middle_too_near_the_principal() -> None:
+    seats = cs.admissible_middles(TOP_RUNNER, 60, ALL_PCS, _rows(a2=3.0), REACH)
+    assert 63 in seats and 62 not in seats
+
+
+def check_the_order_row_keeps_the_middle_strictly_between() -> None:
+    seats = cs.admissible_middles(TOP_RUNNER, 60, ALL_PCS, _rows(a2=-24.0), REACH)
+    assert min(seats) == 61 and 60 not in seats and max(seats) == 64
+
+
+def check_a3_excludes_a_pitch_class_outside_the_members() -> None:
+    seats = cs.admissible_middles(TOP_RUNNER, 60, frozenset({0, 4, 7}), _rows(), REACH)
+    assert seats == (64,)                              # E only: C 60 is the principal, G 67 fails R7(a)
+
+
+def check_r7b_reads_the_lane_extreme_against_the_mined_floor() -> None:
+    seats = cs.admissible_middles(TOP_RUNNER, 48, ALL_PCS, _rows("b", floor=2.0), REACH)
+    assert 66 in seats and 67 not in seats            # lane 68: 68 - 66 = 2 meets the floor, 68 - 67 = 1 does not
+
+
+def check_the_lane_diagnostic_needs_eight_from_the_lane() -> None:
+    seats = cs.admissible_middles(TOP_RUNNER, 48, ALL_PCS, _rows(cs.R7_LANE_DIAGNOSTIC), REACH)
+    assert 60 in seats and 61 not in seats
+
+
+def check_a4_refuses_an_unholdable_vertical() -> None:
+    wide = cs.RunnerSeat(seat=80, lane_low=76, lane_high=90)
+    seats = cs.admissible_middles(wide, 30, ALL_PCS, _rows(), REACH)
+    assert 60 not in seats and 68 in seats            # 30/60/80 fits no two-hand assignment at span 12
+
+
+def check_the_compass_bounds_the_middle() -> None:
+    assert min(cs.admissible_middles(TOP_RUNNER, 48, ALL_PCS, _rows(compass=(29, 89)), REACH)) == 51
+    assert min(cs.admissible_middles(TOP_RUNNER, 48, ALL_PCS, _rows(compass=(53, 89)), REACH)) == 53
+
+
+def check_a_bass_runner_mirrors_every_row() -> None:
+    bass = cs.RunnerSeat(seat=48, lane_low=44, lane_high=52)
+    seats = cs.admissible_middles(bass, 72, ALL_PCS, _rows(upper=False), REACH)
+    assert 56 in seats and 55 not in seats and 69 in seats and 70 not in seats
+
+
+def check_the_minor_dominant_hides_its_raised_leading_tone() -> None:
+    dominant = [c for c in cs.chords("Am") if c.slot.root_pc == 4 and c.label == "major"]
+    assert len(dominant) == 1 and 8 in dominant[0].slot.chord_pcs and 8 not in dominant[0].members
+
+
+def check_a_major_key_lists_seven_triads_and_its_seventh_chord() -> None:
+    labels = [c.label for c in cs.chords("C")]
+    assert len(labels) == 8 and labels.count(cs.DOM7) == 1 and labels.count("diminished") == 1
+
+
+def check_the_principal_candidates_start_at_head_s_pick() -> None:
+    ctx_scoring = cs.keyboard_scoring(cs.INSTRUMENT, cs.VOICES)
+    roles = cs.roles_for(cs.LEAD_TOP, "C", ctx_scoring)
+    tonic = cs.chords("C")[0]
+    principal = cs.principal_candidates(tonic, roles, ctx_scoring, runner=72, home=52)
+    assert principal.head == 48 and not principal.relaxed and principal.candidates == (48, 60, 36)
+
+
+def check_a_relaxed_pick_is_not_a_candidate() -> None:
+    ctx_scoring = cs.keyboard_scoring(cs.INSTRUMENT, cs.VOICES)
+    roles = cs.roles_for(cs.LEAD_TOP, "C", ctx_scoring)
+    principal = cs.principal_candidates(cs.chords("C")[0], roles, ctx_scoring, runner=36, home=52)
+    assert principal.relaxed and principal.head not in principal.candidates
+
+
+def check_weighted_quantiles_take_the_weight_not_the_count() -> None:
+    assert cs.weighted_quantiles([(12, 3.0), (24, 1.0)], (0.5,)) == [12]
+    assert cs.weighted_quantiles([(12, 1.0), (24, 3.0)], (0.5,)) == [24]
+    assert cs.weighted_quantiles([], (0.5,)) is None
+
+
+def _outcome(span: int, weight: float = 1.0) -> cs.Outcome:
+    return cs.Outcome(cell=(cs.DEVICE_SPUN, "top", 2, "state", "a", "a"), quality="major", weight=weight,
+                      head_relaxed=False, head_span=12, k1_design=span == 12, admissible_design=True,
+                      admissible_geometry=True, admissible_rh_seat=True, admissible_at_head=span == 12, span=span, lane_gap=3)
+
+
+def check_the_prediction_holds_only_at_a_median_span_of_24() -> None:
+    assert cs.prediction([_outcome(24), _outcome(24), _outcome(12)])["holds"] is True
+    assert cs.prediction([_outcome(12), _outcome(12), _outcome(24)])["holds"] is False
+
+
+def check_the_prediction_ignores_other_cells() -> None:
+    other = cs.Outcome(**{**_outcome(24).__dict__, "cell": (cs.DEVICE_SPUN, "bass", 2, "state", "a", "a")})
+    assert cs.prediction([_outcome(12), other, other])["holds"] is False
+
+
+def check_the_prediction_names_its_own_seat_geometry_when_it_fails() -> None:
+    failed = cs.prediction([_outcome(12), _outcome(12), _outcome(24)])
+    assert failed["holds"] is False and "seat" in str(failed["geometry"])
+    assert "FAILED IN ITS OWN GEOMETRY" in str(failed["hard_stop"])
+    assert cs.R7_LANE_DIAGNOSTIC in str(failed["hard_stop"])              # revision 2's reading, named as diagnostic
+    assert f"diagnostic_cell_{cs.R7_LANE_DIAGNOSTIC}" in failed          # ... and kept beside the ruled cell
+    held = cs.prediction([_outcome(24), _outcome(24), _outcome(12)])
+    assert "hard_stop" not in held and f"diagnostic_cell_{cs.R7_LANE_DIAGNOSTIC}" not in held
+
+
+def check_an_unknown_r7_row_is_refused() -> None:
+    with pytest.raises(AssertionError, match="R7 row"):
+        _rows("c")
+
+
+def check_an_empty_compass_is_refused() -> None:
+    """The other guard on Rows, with the inputs it exists to reject. An inverted or empty compass would make
+    `admissible_middles` return no seat and the census would read that as an infeasible window, not as a
+    malformed row -- so the row refuses it at construction. A one-seat compass is legal and admits that seat."""
+    for compass in ((89, 29), (60, 59)):
+        with pytest.raises(AssertionError, match="is empty"):
+            _rows(compass=compass)
+    assert cs.admissible_middles(TOP_RUNNER, 48, ALL_PCS, _rows(compass=(64, 64)), REACH) == (64,)
+
+
+def check_the_ruled_hand_span_is_read_from_the_one_place_it_is_stated() -> None:
+    """A007: R8(b) was held twice, here and in nvoice_finals_census, under two names. One definition now."""
+    assert nc.R8_HAND_SPAN == 12
+    assert {a.span for a in cs.hand_reach(nc.R8_HAND_SPAN).actuators} == {nc.R8_HAND_SPAN}
+    assert {a.span for a in cs.load_instrument_reach(cs.INSTRUMENTS_DIR / f"{cs.INSTRUMENT}.yaml").actuators} != {
+        nc.R8_HAND_SPAN}, "the ruling must still differ from the instrument file, or it states nothing"
+
+
+def check_every_r7_option_is_censused_once() -> None:
+    assert cs.R7_CENSUSED == ("a", "b", "b_all_sounding", "a_lane")
+    assert set(cs.R7_FLOOR_BAR_SET) == {cs.R7_LANE_FLOOR, cs.R7_LANE_FLOOR_ALL_SOUNDING}
+    assert list(cs.R7_FLOOR_BAR_SET.values()) == list(cs.rl.FLOOR_BAR_SETS)
+
+
+def _floors(top_mid: float, a2: float = 3.0) -> "cs.rl.RankFloors":
+    return cs.rl.RankFloors(companion_companion={cs.RANK_TOP: a2, cs.RANK_BASS: a2},
+                            companion_runner={cs.RANK_TOP: {cs.MID: top_mid}, cs.MID: {cs.RANK_TOP: 2.0, cs.RANK_BASS: 1.1},
+                                              cs.RANK_BASS: {cs.MID: 2.0}})
+
+
+def _frame_floors(top_mid_own: float = -1.0, top_mid_shared: float = 0.0, a2_shared: float = 3.0) -> dict:
+    return {cs.rl.FLOOR_BAR_SETS[0]: _floors(top_mid_own), cs.rl.FLOOR_BAR_SETS[1]: _floors(top_mid_shared, a2_shared)}
+
+
+def check_each_lane_floor_option_reads_its_own_bar_set() -> None:
+    class _Ctx:
+        frame = type("F", (), {"floors": _frame_floors()})()
+    ctx = _Ctx()
+    assert cs.r7_floor(ctx, cs.RANK_TOP, cs.R7_LANE_FLOOR) == -1.0                 # type: ignore[arg-type]
+    assert cs.r7_floor(ctx, cs.RANK_TOP, cs.R7_LANE_FLOOR_ALL_SOUNDING) == 0.0     # type: ignore[arg-type]
+    assert cs.r7_floor(ctx, cs.RANK_TOP, cs.R7_CLEAR) == -1.0                      # type: ignore[arg-type]
+
+
+def check_a_frame_whose_a2_floor_moved_with_the_bar_set_is_refused() -> None:
+    cs.require_one_a2_floor(_frame_floors(), source="fixture")
+    with pytest.raises(AssertionError, match="ONE A2 floor"):
+        cs.require_one_a2_floor(_frame_floors(a2_shared=4.0), source="fixture")
+
+
+STAMP = {"schema": "canonical", "db_label": "canonical.db", "derivations": ["load@2.0.0@2026-09-17T15:23:02"]}
+
+
+def check_a_frame_from_another_corpus_generation_is_refused() -> None:
+    frame = type("F", (), {"corpus": dict(STAMP)})()
+    cs.require_frame_corpus(frame, dict(STAMP), source="fixture")   # type: ignore[arg-type]
+    for live in ({**STAMP, "derivations": ["load@2.0.0@2026-09-16T09:00:00"]}, {**STAMP, "db_label": "bach.db"}):
+        with pytest.raises(AssertionError, match="Re-mine the frame"):
+            cs.require_frame_corpus(frame, live, source="fixture")  # type: ignore[arg-type]
+
+
+def check_a_stale_interpret_layer_is_refused() -> None:
+    """The other gate main runs: a canonical DB whose Tier-2 layer predates the interpret code."""
+    from corpus.tools.canonical.canonical_interpret import INTERPRET_PASS, INTERPRET_VERSION
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE tMovement (ID INTEGER PRIMARY KEY)")
+    conn.execute("CREATE TABLE tDerivation (ID INTEGER PRIMARY KEY, pass TEXT, version TEXT, ran_at TEXT)")
+    conn.execute("INSERT INTO tDerivation (pass, version, ran_at) VALUES (?, 'stale', 'x')", (INTERPRET_PASS,))
+    with pytest.raises(AssertionError, match="no longer mean"):
+        cs.require_current_interpret(conn, "fixture.db")
+    conn.execute("INSERT INTO tDerivation (pass, version, ran_at) VALUES (?, ?, 'x')",
+                 (INTERPRET_PASS, INTERPRET_VERSION))
+    cs.require_current_interpret(conn, "fixture.db")
+
+
+def check_the_unleashed_pass_keeps_the_seats_the_leash_cuts() -> None:
+    scoring = cs.keyboard_scoring(cs.INSTRUMENT, cs.VOICES)
+    roles = cs.roles_for(cs.LEAD_TOP, "C", scoring)
+    tonic = cs.chords("C")[0]
+    leashed = cs.spun_runner_seats(tonic, roles, scoring, 5, 0, 64)
+    free = cs.spun_runner_seats(tonic, roles, scoring, 5, 0, 64, leash=False)
+    assert {s.seat for s in leashed} < {s.seat for s in free}
+    assert all(abs(s.seat - 64) <= cs._REGISTER_LEASH for s in leashed)
+    assert any(abs(s.seat - 64) > cs._REGISTER_LEASH for s in free)
+
+
+def check_the_middle_window_needs_a_measured_phi() -> None:
+    import register_frame_ranks_load as rl
+    scoring = cs.keyboard_scoring(cs.INSTRUMENT, cs.VOICES)
+    roles = cs.roles_for(cs.LEAD_TOP, "C", scoring)
+
+    class _Movement:
+        key = rl.nc.MovementKey("BWV", "861", 1)
+        phi = {"mid": {"top": None}}
+    assert not cs.has_phi(_Movement(), roles)  # type: ignore[arg-type]
+    with pytest.raises(AssertionError, match="phi"):
+        cs.middle_window(_Movement(), roles, TOP_RUNNER, 52.0)  # type: ignore[arg-type]

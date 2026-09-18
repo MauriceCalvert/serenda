@@ -1,0 +1,191 @@
+hard_stop_rule: 'a number outside its band is a hard stop for interpretation: report it, never tune a definition to move it'
+rows:
+- measure: prel2fig pooled owner change
+  value: 0.34
+  predicted_band: .30-.38
+  in_band: 'yes'
+  source: sec 10 S0
+- measure: prel2fig lone top share
+  value: 0.637
+  predicted_band: .60-.67
+  in_band: 'yes'
+  source: sec 10 S0
+- measure: prel2fig P(attack | tie legal, bass runner) [tolerance 1/48, full labels, runner-attack positions; 20/41]
+  value: 0.488
+  predicted_band: .40-.58
+  in_band: 'yes'
+  source: sec 10 S0
+- measure: prel2fig C density p50, bass companion under a top runner (n=250)
+  value: 8.0
+  predicted_band: 7.5-8.5
+  in_band: 'yes'
+  source: sec 10 S0
+- measure: prel2fig C density p50, top companion under a bass runner (n=108)
+  value: 8.0
+  predicted_band: 7.5-8.5
+  in_band: 'yes'
+  source: sec 10 S0
+- measure: prel2fig Q0 bass C near 1/131 vs far window 3/127
+  value: 0.008 vs 0.024
+  predicted_band: near <= far window
+  in_band: 'yes'
+  source: sec 10 S0
+- measure: prel2fig Q0 top C near 0/58 vs far window 1/55
+  value: 0.0 vs 0.018
+  predicted_band: near <= far window
+  in_band: 'yes'
+  source: sec 10 S0
+- measure: prel2fig runner-set shares
+  value:
+    top: 0.425
+    bass: 0.242
+    top+bass: 0.229
+    none: 0.105
+  predicted_band: no prediction (design value top .425 bass .242 top+bass .229 none .105)
+  in_band: no prediction
+  source: sec 3.5
+- measure: prel2fig per-piece change q10/50/90, X2/df
+  value:
+  - - 0.09
+    - 0.32
+    - 0.65
+  - 5.38
+  predicted_band: no prediction (design value .09/.32/.65, 5.38)
+  in_band: no prediction
+  source: sec 3.5
+- measure: prel2fig before/after press change
+  value:
+  - 0.346
+  - 0.327
+  predicted_band: no prediction (design value .346/.327)
+  in_band: no prediction
+  source: sec 3.5
+- measure: prel2fig tenure mean top/bass
+  value:
+  - 2.34
+  - 1.78
+  predicted_band: no prediction (design value 2.34/1.78)
+  in_band: no prediction
+  source: sec 3.5
+- measure: prel2fig first turn longer than later median
+  value:
+    pieces: 15
+    first_longer: 9
+    first_shorter: 1
+    equal: 5
+    first_q10_50_90:
+    - 1.0
+    - 2.0
+    - 7.6
+    later_median_q10_50_90:
+    - 1.0
+    - 1.0
+    - 5.0
+  predicted_band: no prediction (design value 9/15)
+  in_band: no prediction
+  source: sec 3.5
+- measure: prel2fig top share per piece q10/50/90
+  value:
+  - 0.46
+  - 0.67
+  - 0.84
+  predicted_band: no prediction (design value .46/.67/.84 (sec 3.5 '.46-.84'))
+  in_band: no prediction
+  source: sec 3.5
+- measure: prel2fig roles, top runs
+  value:
+    n: 304
+    shares:
+      C: 0.829
+      R': 0.112
+      H: 0.033
+      T: 0.026
+  predicted_band: no prediction (design value C .829 R' .112 H .033 T .026 (n=304))
+  in_band: no prediction
+  source: sec 3.5
+- measure: prel2fig roles, bass runs
+  value:
+    n: 173
+    shares:
+      C: 0.63
+      R': 0.26
+      H: 0.058
+      T: 0.052
+  predicted_band: no prediction (design value C .630 R' .260 H .058 T .052 (n=173))
+  in_band: no prediction
+  source: sec 3.5
+- measure: prel2fig arcs ANY|ANY|all
+  value:
+    fall: 0.337
+    level: 0.196
+    arch: 0.185
+    rise: 0.174
+    other: 0.065
+    trough: 0.043
+  predicted_band: no prediction (design value fall .337 level .196 arch .185 rise .174)
+  in_band: no prediction
+  source: sec 3.5
+- measure: prel2fig downbeat attack top|bass|principal|ALL|downbeat (tolerance)
+  value:
+  - 210
+  - 226
+  - 0.929
+  predicted_band: no prediction (design value .929 (210/226))
+  in_band: no prediction
+  source: sec 3.5
+- measure: prel2fig downbeat attack bass|top|principal|ALL|downbeat (tolerance)
+  value:
+  - 105
+  - 133
+  - 0.789
+  predicted_band: no prediction (design value .789 (105/133))
+  in_band: no prediction
+  source: sec 3.5
+- measure: prel2fig downbeat attack bass|top|principal|ALL|downbeat (strict)
+  value:
+  - 90
+  - 133
+  - 0.677
+  predicted_band: no prediction (design value .677)
+  in_band: no prediction
+  source: sec 3.5
+- measure: prel2fig P(attack | tie legal) bass under a top runner (tolerance, full)
+  value: 0.644
+  predicted_band: no prediction (design value .644)
+  in_band: no prediction
+  source: sec 3.5
+- measure: prel2fig P(attack | tie legal) top under a bass runner (tolerance, full)
+  value: 0.488
+  predicted_band: no prediction (design value .488)
+  in_band: no prediction
+  source: sec 3.5
+- measure: motion2 pooled owner change
+  value: 0.531
+  predicted_band: no prediction (design value .531)
+  in_band: no prediction
+  source: sec 3.5
+- measure: inv2fig pooled owner change
+  value: 0.337
+  predicted_band: no prediction (design value .337)
+  in_band: no prediction
+  source: sec 3.5
+- measure: lute pooled owner change
+  value: 0.007
+  predicted_band: no prediction (design value .007)
+  in_band: no prediction
+  source: sec 3.5
+- measure: plus850 pooled owner change
+  value: 0.0
+  predicted_band: no prediction (design value 0 (0/29))
+  in_band: no prediction
+  source: sec 3.5
+- measure: prel2fig runner-set changes anchored to harmony (sec 4.3's negative, measured here)
+  value:
+    verdict: negative refuted
+    harmonic_anchors_that_anchor:
+    - arrival_dominant_to_tonic
+  predicted_band: no prediction (design value sec 4.3 carries 'runner changes not anchored to harmony' as a negative result
+    and records it as NOT YET MEASURED (the wf2 anchor.py port was owed); this row is that measurement, so the design has
+    no number to compare and the verdict is the finding)
+  in_band: no prediction
+  source: sec 4.3 (negative results)

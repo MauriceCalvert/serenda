@@ -1,0 +1,1419 @@
+prel2fig:
+  pieces: 15
+  bars: 716
+  press_share: 0.65
+  runner_set_shares:
+    top: 0.425
+    bass: 0.242
+    top+bass: 0.229
+    none: 0.105
+  lone_owner_shares:
+    top: 0.637
+    bass: 0.363
+  lone_bars: 477
+  owner_change:
+    changes: 129
+    pairs: 379
+    pooled_rate: 0.34
+    per_piece_rate_q10_50_90:
+    - 0.09
+    - 0.32
+    - 0.65
+    per_piece_rate_min_max:
+    - 0.0
+    - 0.86
+    x2_per_df: 5.38
+  top_share_per_piece_q10_50_90:
+  - 0.46
+  - 0.67
+  - 0.84
+  tenure_by_owner:
+    top:
+      n: 130
+      mean: 2.34
+      median: 2.0
+      q10_50_90:
+      - 1.0
+      - 2.0
+      - 5.0
+      max: 9
+    bass:
+      n: 97
+      mean: 1.78
+      median: 1
+      q10_50_90:
+      - 1.0
+      - 1.0
+      - 4.0
+      max: 10
+  turn_ratio:
+    definition: mean top lone-turn length / mean bass lone-turn length
+    pooled_mean_ratio: 1.31
+    pooled_median_ratio: 2.0
+    per_piece_mean_ratio_q10_50_90:
+    - 0.76
+    - 1.28
+    - 2.07
+    pieces_with_both: 14
+    engine_constant_2v: TWO_VOICE_UPPER_LOWER_RATIO 2.27 measures onset counts, a different quantity (sec 3.5)
+  late_shortening:
+    test: per-piece sign test, pieces with >= 3 adjacent lone pairs before AND after the press point; shortening supported
+      iff late > early in more pieces than a fair coin at one-sided p < .05
+    per_piece_signs:
+      late<early: 6
+      late>early: 5
+      equal: 1
+    sign_test_p: 0.7256
+    supported: false
+    negative_result:
+      negative_claim: runner turns do not shorten late in the piece
+      method: per-piece sign test on the adjacent lone-pair change rate before vs after the press point, pieces with >= 3
+        pairs each side, one-sided p < .05 (ties dropped)
+      evidence:
+        per_piece_signs:
+          late<early: 6
+          late>early: 5
+          equal: 1
+        pieces_decided: 11
+        sign_test_p: 0.7256
+        pooled_early_rate: 0.346
+        pooled_late_rate: 0.327
+      verdict: negative holds
+      source: prelude_voices.md sec 4.3 (negative results), sec 3.5, sec 10 S0
+    pooled_early:
+      changes: 94
+      pairs: 272
+      rate: 0.346
+    pooled_late:
+      changes: 35
+      pairs: 107
+      rate: 0.327
+    pooled_fisher_late_greater_p: 0.6764
+    position_quintile_rates:
+    - rate: 0.217
+      pairs: 83
+    - rate: 0.386
+      pairs: 88
+    - rate: 0.435
+      pairs: 85
+    - rate: 0.35
+      pairs: 60
+    - rate: 0.302
+      pairs: 63
+    tenure_by_turn_start_third:
+      '0':
+        n: 73
+        mean: 2.53
+        median: 1
+        q10_50_90:
+        - 1.0
+        - 1.0
+        - 7.0
+        max: 10
+      '1':
+        n: 88
+        mean: 1.93
+        median: 1.0
+        q10_50_90:
+        - 1.0
+        - 1.0
+        - 4.0
+        max: 8
+      '2':
+        n: 66
+        mean: 1.85
+        median: 1.0
+        q10_50_90:
+        - 1.0
+        - 1.0
+        - 4.0
+        max: 7
+    tenure_by_turn_start_third_first_turn_excluded:
+      '0':
+        n: 59
+        mean: 2.37
+        median: 1
+        q10_50_90:
+        - 1.0
+        - 1.0
+        - 5.4
+        max: 10
+      '1':
+        n: 87
+        mean: 1.92
+        median: 1
+        q10_50_90:
+        - 1.0
+        - 1.0
+        - 4.0
+        max: 8
+      '2':
+        n: 66
+        mean: 1.85
+        median: 1.0
+        q10_50_90:
+        - 1.0
+        - 1.0
+        - 4.0
+        max: 7
+    first_turn_vs_later_median:
+      pieces: 15
+      first_longer: 9
+      first_shorter: 1
+      equal: 5
+      first_q10_50_90:
+      - 1.0
+      - 2.0
+      - 7.6
+      later_median_q10_50_90:
+      - 1.0
+      - 1.0
+      - 5.0
+  non_trading_class: 'decided once for all N from the DESIGN population''s pooled rate: mine_texture_grammar.non_trading_class
+    -> non_trading.yaml (sec 4.3/4.4). This report''s per_piece counts are its input; it is not a per-population verdict.'
+  per_piece:
+  - movement: BWV 847.1
+    metre: 4/4
+    bars: 39
+    lone: 10
+    top_share: 0.1
+    changes: 1
+    pairs: 8
+    rate: 0.125
+    early:
+    - 0
+    - 1
+    late:
+    - 1
+    - 7
+    turns: 3
+    mean_tenure: 3.33
+  - movement: BWV 848.1
+    metre: 3/8
+    bars: 104
+    lone: 68
+    top_share: 0.588
+    changes: 4
+    pairs: 60
+    rate: 0.067
+    early:
+    - 4
+    - 53
+    late:
+    - 0
+    - 7
+    turns: 12
+    mean_tenure: 5.67
+  - movement: BWV 856.1
+    metre: 12/8
+    bars: 18
+    lone: 8
+    top_share: 0.75
+    changes: 2
+    pairs: 3
+    rate: 0.667
+    early:
+    - 1
+    - 2
+    late:
+    - 1
+    - 1
+    turns: 7
+    mean_tenure: 1.14
+  - movement: BWV 858.1
+    metre: 12/16
+    bars: 30
+    lone: 18
+    top_share: 0.833
+    changes: 2
+    pairs: 10
+    rate: 0.2
+    early:
+    - 0
+    - 5
+    late:
+    - 2
+    - 5
+    turns: 10
+    mean_tenure: 1.8
+  - movement: BWV 860.1
+    metre: 4/4
+    bars: 19
+    lone: 10
+    top_share: 0.7
+    changes: 6
+    pairs: 7
+    rate: 0.857
+    early:
+    - 6
+    - 7
+    late:
+    - 0
+    - 0
+    turns: 9
+    mean_tenure: 1.11
+  - movement: BWV 871.1
+    metre: 4/4
+    bars: 28
+    lone: 19
+    top_share: 0.737
+    changes: 8
+    pairs: 14
+    rate: 0.571
+    early:
+    - 7
+    - 10
+    late:
+    - 1
+    - 4
+    turns: 13
+    mean_tenure: 1.46
+  - movement: BWV 875.1
+    metre: 3/4
+    bars: 61
+    lone: 48
+    top_share: 0.667
+    changes: 14
+    pairs: 42
+    rate: 0.333
+    early:
+    - 10
+    - 31
+    late:
+    - 4
+    - 11
+    turns: 20
+    mean_tenure: 2.4
+  - movement: BWV 877.1
+    metre: 4/4
+    bars: 36
+    lone: 19
+    top_share: 0.842
+    changes: 3
+    pairs: 11
+    rate: 0.273
+    early:
+    - 3
+    - 7
+    late:
+    - 0
+    - 4
+    turns: 11
+    mean_tenure: 1.73
+  - movement: BWV 879.1
+    metre: 3/8
+    bars: 108
+    lone: 57
+    top_share: 0.614
+    changes: 20
+    pairs: 38
+    rate: 0.526
+    early:
+    - 14
+    - 29
+    late:
+    - 6
+    - 9
+    turns: 39
+    mean_tenure: 1.46
+  - movement: BWV 882.1
+    metre: 3/4
+    bars: 75
+    lone: 50
+    top_share: 0.7
+    changes: 9
+    pairs: 40
+    rate: 0.225
+    early:
+    - 9
+    - 29
+    late:
+    - 0
+    - 11
+    turns: 19
+    mean_tenure: 2.63
+  - movement: BWV 889.1
+    metre: 4/4
+    bars: 64
+    lone: 58
+    top_share: 0.517
+    changes: 33
+    pairs: 52
+    rate: 0.635
+    early:
+    - 21
+    - 33
+    late:
+    - 12
+    - 19
+    turns: 39
+    mean_tenure: 1.49
+  - movement: BWV 924.1
+    metre: 4/4
+    bars: 18
+    lone: 16
+    top_share: 1.0
+    changes: 0
+    pairs: 14
+    rate: 0.0
+    early:
+    - 0
+    - 9
+    late:
+    - 0
+    - 5
+    turns: 2
+    mean_tenure: 8
+  - movement: BWV 935.1
+    metre: 3/8
+    bars: 48
+    lone: 40
+    top_share: 0.625
+    changes: 8
+    pairs: 32
+    rate: 0.25
+    early:
+    - 4
+    - 23
+    late:
+    - 4
+    - 9
+    turns: 16
+    mean_tenure: 2.5
+  - movement: BWV 937.1
+    metre: 4/4
+    bars: 20
+    lone: 19
+    top_share: 0.421
+    changes: 9
+    pairs: 17
+    rate: 0.529
+    early:
+    - 6
+    - 12
+    late:
+    - 3
+    - 5
+    turns: 11
+    mean_tenure: 1.73
+  - movement: BWV 938.1
+    metre: 3/8
+    bars: 48
+    lone: 37
+    top_share: 0.649
+    changes: 10
+    pairs: 31
+    rate: 0.323
+    early:
+    - 9
+    - 21
+    late:
+    - 1
+    - 10
+    turns: 16
+    mean_tenure: 2.31
+motion2:
+  pieces: 5
+  bars: 124
+  press_share: 0.65
+  runner_set_shares:
+    top+bass: 0.46
+    top: 0.29
+    bass: 0.242
+    none: 0.008
+  lone_owner_shares:
+    top: 0.545
+    bass: 0.455
+  lone_bars: 66
+  owner_change:
+    changes: 26
+    pairs: 49
+    pooled_rate: 0.531
+    per_piece_rate_q10_50_90:
+    - 0.29
+    - 0.57
+    - 0.78
+    per_piece_rate_min_max:
+    - 0.12
+    - 0.86
+    x2_per_df: 2.15
+  top_share_per_piece_q10_50_90:
+  - 0.23
+  - 0.7
+  - 0.74
+  tenure_by_owner:
+    top:
+      n: 25
+      mean: 1.44
+      median: 1
+      q10_50_90:
+      - 1.0
+      - 1.0
+      - 2.0
+      max: 4
+    bass:
+      n: 18
+      mean: 1.67
+      median: 1.0
+      q10_50_90:
+      - 1.0
+      - 1.0
+      - 3.0
+      max: 6
+  turn_ratio:
+    definition: mean top lone-turn length / mean bass lone-turn length
+    pooled_mean_ratio: 0.86
+    pooled_median_ratio: 1.0
+    per_piece_mean_ratio_q10_50_90:
+    - 0.48
+    - 1.17
+    - 1.53
+    pieces_with_both: 5
+    engine_constant_2v: TWO_VOICE_UPPER_LOWER_RATIO 2.27 measures onset counts, a different quantity (sec 3.5)
+  late_shortening:
+    test: per-piece sign test, pieces with >= 3 adjacent lone pairs before AND after the press point; shortening supported
+      iff late > early in more pieces than a fair coin at one-sided p < .05
+    per_piece_signs:
+      late<early: 1
+      late>early: 1
+    sign_test_p: 0.75
+    supported: false
+    negative_result:
+      negative_claim: runner turns do not shorten late in the piece
+      method: per-piece sign test on the adjacent lone-pair change rate before vs after the press point, pieces with >= 3
+        pairs each side, one-sided p < .05 (ties dropped)
+      evidence:
+        per_piece_signs:
+          late<early: 1
+          late>early: 1
+        pieces_decided: 2
+        sign_test_p: 0.75
+        pooled_early_rate: 0.625
+        pooled_late_rate: 0.353
+      verdict: negative holds
+      source: prelude_voices.md sec 4.3 (negative results), sec 3.5, sec 10 S0
+    pooled_early:
+      changes: 20
+      pairs: 32
+      rate: 0.625
+    pooled_late:
+      changes: 6
+      pairs: 17
+      rate: 0.353
+    pooled_fisher_late_greater_p: 0.9833
+    position_quintile_rates:
+    - rate: 0.375
+      pairs: 8
+    - rate: 0.9
+      pairs: 10
+    - rate: 0.727
+      pairs: 11
+    - rate: 0.4
+      pairs: 10
+    - rate: 0.2
+      pairs: 10
+    tenure_by_turn_start_third:
+      '0':
+        n: 16
+        mean: 1.44
+        median: 1.0
+        q10_50_90:
+        - 1.0
+        - 1.0
+        - 2.0
+        max: 3
+      '1':
+        n: 15
+        mean: 1.47
+        median: 1
+        q10_50_90:
+        - 1.0
+        - 1.0
+        - 2.6
+        max: 3
+      '2':
+        n: 12
+        mean: 1.75
+        median: 1.0
+        q10_50_90:
+        - 1.0
+        - 1.0
+        - 3.8
+        max: 6
+    tenure_by_turn_start_third_first_turn_excluded:
+      '0':
+        n: 12
+        mean: 1.33
+        median: 1.0
+        q10_50_90:
+        - 1.0
+        - 1.0
+        - 2.0
+        max: 3
+      '1':
+        n: 14
+        mean: 1.36
+        median: 1.0
+        q10_50_90:
+        - 1.0
+        - 1.0
+        - 2.0
+        max: 3
+      '2':
+        n: 12
+        mean: 1.75
+        median: 1.0
+        q10_50_90:
+        - 1.0
+        - 1.0
+        - 3.8
+        max: 6
+    first_turn_vs_later_median:
+      pieces: 5
+      first_longer: 3
+      first_shorter: 1
+      equal: 1
+      first_q10_50_90:
+      - 1.4
+      - 2.0
+      - 2.6
+      later_median_q10_50_90:
+      - 1.0
+      - 1.0
+      - 2.7
+  non_trading_class: 'decided once for all N from the DESIGN population''s pooled rate: mine_texture_grammar.non_trading_class
+    -> non_trading.yaml (sec 4.3/4.4). This report''s per_piece counts are its input; it is not a per-population verdict.'
+  per_piece:
+  - movement: BWV 847.1
+    metre: 4/4
+    bars: 39
+    lone: 10
+    top_share: 0.1
+    changes: 1
+    pairs: 8
+    rate: 0.125
+    early:
+    - 0
+    - 1
+    late:
+    - 1
+    - 7
+    turns: 3
+    mean_tenure: 3.33
+  - movement: BWV 856.1
+    metre: 12/8
+    bars: 18
+    lone: 8
+    top_share: 0.75
+    changes: 2
+    pairs: 3
+    rate: 0.667
+    early:
+    - 1
+    - 2
+    late:
+    - 1
+    - 1
+    turns: 7
+    mean_tenure: 1.14
+  - movement: BWV 860.1
+    metre: 4/4
+    bars: 19
+    lone: 10
+    top_share: 0.7
+    changes: 6
+    pairs: 7
+    rate: 0.857
+    early:
+    - 6
+    - 7
+    late:
+    - 0
+    - 0
+    turns: 9
+    mean_tenure: 1.11
+  - movement: BWV 871.1
+    metre: 4/4
+    bars: 28
+    lone: 19
+    top_share: 0.737
+    changes: 8
+    pairs: 14
+    rate: 0.571
+    early:
+    - 7
+    - 10
+    late:
+    - 1
+    - 4
+    turns: 13
+    mean_tenure: 1.46
+  - movement: BWV 937.1
+    metre: 4/4
+    bars: 20
+    lone: 19
+    top_share: 0.421
+    changes: 9
+    pairs: 17
+    rate: 0.529
+    early:
+    - 6
+    - 12
+    late:
+    - 3
+    - 5
+    turns: 11
+    mean_tenure: 1.73
+inv2fig:
+  pieces: 13
+  bars: 437
+  press_share: 0.65
+  runner_set_shares:
+    top: 0.366
+    bass: 0.27
+    top+bass: 0.254
+    none: 0.11
+  lone_owner_shares:
+    top: 0.576
+    bass: 0.424
+  lone_bars: 278
+  owner_change:
+    changes: 63
+    pairs: 187
+    pooled_rate: 0.337
+    per_piece_rate_q10_50_90:
+    - 0.01
+    - 0.32
+    - 0.58
+    per_piece_rate_min_max:
+    - 0.0
+    - 0.65
+    x2_per_df: 1.93
+  top_share_per_piece_q10_50_90:
+  - 0.44
+  - 0.61
+  - 0.72
+  tenure_by_owner:
+    top:
+      n: 86
+      mean: 1.86
+      median: 1.0
+      q10_50_90:
+      - 1.0
+      - 1.0
+      - 4.0
+      max: 6
+    bass:
+      n: 68
+      mean: 1.74
+      median: 1.0
+      q10_50_90:
+      - 1.0
+      - 1.0
+      - 3.0
+      max: 7
+  turn_ratio:
+    definition: mean top lone-turn length / mean bass lone-turn length
+    pooled_mean_ratio: 1.07
+    pooled_median_ratio: 1.0
+    per_piece_mean_ratio_q10_50_90:
+    - 0.71
+    - 1.03
+    - 1.56
+    pieces_with_both: 13
+    engine_constant_2v: TWO_VOICE_UPPER_LOWER_RATIO 2.27 measures onset counts, a different quantity (sec 3.5)
+  late_shortening:
+    test: per-piece sign test, pieces with >= 3 adjacent lone pairs before AND after the press point; shortening supported
+      iff late > early in more pieces than a fair coin at one-sided p < .05
+    per_piece_signs:
+      late>early: 5
+      late<early: 2
+    sign_test_p: 0.2266
+    supported: false
+    negative_result:
+      negative_claim: runner turns do not shorten late in the piece
+      method: per-piece sign test on the adjacent lone-pair change rate before vs after the press point, pieces with >= 3
+        pairs each side, one-sided p < .05 (ties dropped)
+      evidence:
+        per_piece_signs:
+          late>early: 5
+          late<early: 2
+        pieces_decided: 7
+        sign_test_p: 0.2266
+        pooled_early_rate: 0.324
+        pooled_late_rate: 0.373
+      verdict: negative holds
+      source: prelude_voices.md sec 4.3 (negative results), sec 3.5, sec 10 S0
+    pooled_early:
+      changes: 44
+      pairs: 136
+      rate: 0.324
+    pooled_late:
+      changes: 19
+      pairs: 51
+      rate: 0.373
+    pooled_fisher_late_greater_p: 0.3212
+    position_quintile_rates:
+    - rate: 0.244
+      pairs: 41
+    - rate: 0.417
+      pairs: 36
+    - rate: 0.367
+      pairs: 49
+    - rate: 0.257
+      pairs: 35
+    - rate: 0.423
+      pairs: 26
+    tenure_by_turn_start_third:
+      '0':
+        n: 55
+        mean: 1.96
+        median: 1
+        q10_50_90:
+        - 1.0
+        - 1.0
+        - 3.6
+        max: 7
+      '1':
+        n: 49
+        mean: 1.92
+        median: 1
+        q10_50_90:
+        - 1.0
+        - 1.0
+        - 4.0
+        max: 5
+      '2':
+        n: 50
+        mean: 1.52
+        median: 1.0
+        q10_50_90:
+        - 1.0
+        - 1.0
+        - 3.0
+        max: 6
+    tenure_by_turn_start_third_first_turn_excluded:
+      '0':
+        n: 42
+        mean: 1.83
+        median: 1.0
+        q10_50_90:
+        - 1.0
+        - 1.0
+        - 3.0
+        max: 7
+      '1':
+        n: 49
+        mean: 1.92
+        median: 1
+        q10_50_90:
+        - 1.0
+        - 1.0
+        - 4.0
+        max: 5
+      '2':
+        n: 50
+        mean: 1.52
+        median: 1.0
+        q10_50_90:
+        - 1.0
+        - 1.0
+        - 3.0
+        max: 6
+    first_turn_vs_later_median:
+      pieces: 13
+      first_longer: 7
+      first_shorter: 1
+      equal: 5
+      first_q10_50_90:
+      - 1.0
+      - 2.0
+      - 3.8
+      later_median_q10_50_90:
+      - 1.0
+      - 1.0
+      - 2.7
+  non_trading_class: 'decided once for all N from the DESIGN population''s pooled rate: mine_texture_grammar.non_trading_class
+    -> non_trading.yaml (sec 4.3/4.4). This report''s per_piece counts are its input; it is not a per-population verdict.'
+  per_piece:
+  - movement: BWV 772.1
+    metre: 4/4
+    bars: 22
+    lone: 13
+    top_share: 0.692
+    changes: 0
+    pairs: 8
+    rate: 0.0
+    early:
+    - 0
+    - 8
+    late:
+    - 0
+    - 0
+    turns: 5
+    mean_tenure: 2.6
+  - movement: BWV 773.1
+    metre: 4/4
+    bars: 27
+    lone: 13
+    top_share: 0.615
+    changes: 3
+    pairs: 5
+    rate: 0.6
+    early:
+    - 3
+    - 5
+    late:
+    - 0
+    - 0
+    turns: 11
+    mean_tenure: 1.18
+  - movement: BWV 774.1
+    metre: 3/8
+    bars: 60
+    lone: 48
+    top_share: 0.562
+    changes: 17
+    pairs: 40
+    rate: 0.425
+    early:
+    - 11
+    - 26
+    late:
+    - 6
+    - 14
+    turns: 25
+    mean_tenure: 1.92
+  - movement: BWV 775.1
+    metre: 3/8
+    bars: 52
+    lone: 32
+    top_share: 0.688
+    changes: 6
+    pairs: 21
+    rate: 0.286
+    early:
+    - 3
+    - 13
+    late:
+    - 3
+    - 8
+    turns: 17
+    mean_tenure: 1.88
+  - movement: BWV 776.1
+    metre: 4/4
+    bars: 32
+    lone: 30
+    top_share: 0.433
+    changes: 8
+    pairs: 29
+    rate: 0.276
+    early:
+    - 5
+    - 19
+    late:
+    - 3
+    - 10
+    turns: 9
+    mean_tenure: 3.33
+  - movement: BWV 777.1
+    metre: 3/8
+    bars: 62
+    lone: 29
+    top_share: 0.724
+    changes: 5
+    pairs: 12
+    rate: 0.417
+    early:
+    - 4
+    - 11
+    late:
+    - 1
+    - 1
+    turns: 22
+    mean_tenure: 1.32
+  - movement: BWV 778.1
+    metre: 4/4
+    bars: 23
+    lone: 14
+    top_share: 0.571
+    changes: 3
+    pairs: 8
+    rate: 0.375
+    early:
+    - 3
+    - 8
+    late:
+    - 0
+    - 0
+    turns: 9
+    mean_tenure: 1.56
+  - movement: BWV 779.1
+    metre: 3/4
+    bars: 34
+    lone: 23
+    top_share: 0.478
+    changes: 11
+    pairs: 17
+    rate: 0.647
+    early:
+    - 8
+    - 13
+    late:
+    - 3
+    - 4
+    turns: 17
+    mean_tenure: 1.35
+  - movement: BWV 780.1
+    metre: 3/4
+    bars: 34
+    lone: 26
+    top_share: 0.308
+    changes: 3
+    pairs: 21
+    rate: 0.143
+    early:
+    - 2
+    - 16
+    late:
+    - 1
+    - 5
+    turns: 8
+    mean_tenure: 3.25
+  - movement: BWV 782.1
+    metre: 4/4
+    bars: 23
+    lone: 11
+    top_share: 0.636
+    changes: 0
+    pairs: 4
+    rate: 0.0
+    early:
+    - 0
+    - 2
+    late:
+    - 0
+    - 2
+    turns: 7
+    mean_tenure: 1.57
+  - movement: BWV 783.1
+    metre: 12/8
+    bars: 21
+    lone: 5
+    top_share: 0.6
+    changes: 0
+    pairs: 0
+    rate: null
+    early:
+    - 0
+    - 0
+    late:
+    - 0
+    - 0
+    turns: 5
+    mean_tenure: 1
+  - movement: BWV 784.1
+    metre: 4/4
+    bars: 25
+    lone: 18
+    top_share: 0.611
+    changes: 3
+    pairs: 11
+    rate: 0.273
+    early:
+    - 2
+    - 7
+    late:
+    - 1
+    - 4
+    turns: 10
+    mean_tenure: 1.8
+  - movement: BWV 786.1
+    metre: 4/4
+    bars: 22
+    lone: 16
+    top_share: 0.75
+    changes: 4
+    pairs: 11
+    rate: 0.364
+    early:
+    - 3
+    - 8
+    late:
+    - 1
+    - 3
+    turns: 9
+    mean_tenure: 1.78
+lute:
+  pieces: 3
+  bars: 199
+  press_share: 0.65
+  runner_set_shares:
+    top: 0.804
+    none: 0.191
+    bass: 0.005
+  lone_owner_shares:
+    top: 0.994
+    bass: 0.006
+  lone_bars: 161
+  owner_change:
+    changes: 1
+    pairs: 146
+    pooled_rate: 0.007
+    per_piece_rate_q10_50_90:
+    - 0.0
+    - 0.0
+    - 0.01
+    per_piece_rate_min_max:
+    - 0.0
+    - 0.02
+    x2_per_df: 0.68
+  top_share_per_piece_q10_50_90:
+  - 0.99
+  - 1.0
+  - 1.0
+  tenure_by_owner:
+    top:
+      n: 15
+      mean: 10.67
+      median: 8
+      q10_50_90:
+      - 1.0
+      - 8.0
+      - 20.2
+      max: 42
+    bass:
+      n: 1
+      mean: 1
+      median: 1
+      q10_50_90:
+      - 1.0
+      - 1.0
+      - 1.0
+      max: 1
+  turn_ratio:
+    definition: mean top lone-turn length / mean bass lone-turn length
+    pooled_mean_ratio: 10.67
+    pooled_median_ratio: 8.0
+    per_piece_mean_ratio_q10_50_90:
+    - 6.55
+    - 6.55
+    - 6.55
+    pieces_with_both: 1
+    engine_constant_2v: TWO_VOICE_UPPER_LOWER_RATIO 2.27 measures onset counts, a different quantity (sec 3.5)
+  late_shortening:
+    test: per-piece sign test, pieces with >= 3 adjacent lone pairs before AND after the press point; shortening supported
+      iff late > early in more pieces than a fair coin at one-sided p < .05
+    per_piece_signs:
+      late<early: 1
+      equal: 2
+    sign_test_p: 1.0
+    supported: false
+    negative_result:
+      negative_claim: runner turns do not shorten late in the piece
+      method: per-piece sign test on the adjacent lone-pair change rate before vs after the press point, pieces with >= 3
+        pairs each side, one-sided p < .05 (ties dropped)
+      evidence:
+        per_piece_signs:
+          late<early: 1
+          equal: 2
+        pieces_decided: 1
+        sign_test_p: 1.0
+        pooled_early_rate: 0.011
+        pooled_late_rate: 0.0
+      verdict: negative holds
+      source: prelude_voices.md sec 4.3 (negative results), sec 3.5, sec 10 S0
+    pooled_early:
+      changes: 1
+      pairs: 87
+      rate: 0.011
+    pooled_late:
+      changes: 0
+      pairs: 59
+      rate: 0.0
+    pooled_fisher_late_greater_p: 1.0
+    position_quintile_rates:
+    - rate: 0.0
+      pairs: 16
+    - rate: 0.0
+      pairs: 29
+    - rate: 0.0
+      pairs: 35
+    - rate: 0.029
+      pairs: 34
+    - rate: 0.0
+      pairs: 32
+    tenure_by_turn_start_third:
+      '0':
+        n: 7
+        mean: 9.86
+        median: 5
+        q10_50_90:
+        - 1.0
+        - 5.0
+        - 24.0
+        max: 42
+      '1':
+        n: 6
+        mean: 11.5
+        median: 11.5
+        q10_50_90:
+        - 3.0
+        - 11.5
+        - 20.0
+        max: 21
+      '2':
+        n: 3
+        mean: 7.67
+        median: 8
+        q10_50_90:
+        - 7.2
+        - 8.0
+        - 8.0
+        max: 8
+    tenure_by_turn_start_third_first_turn_excluded:
+      '0':
+        n: 4
+        mean: 3.5
+        median: 3.0
+        q10_50_90:
+        - 1.0
+        - 3.0
+        - 6.4
+        max: 7
+      '1':
+        n: 6
+        mean: 11.5
+        median: 11.5
+        q10_50_90:
+        - 3.0
+        - 11.5
+        - 20.0
+        max: 21
+      '2':
+        n: 3
+        mean: 7.67
+        median: 8
+        q10_50_90:
+        - 7.2
+        - 8.0
+        - 8.0
+        max: 8
+    first_turn_vs_later_median:
+      pieces: 2
+      first_longer: 0
+      first_shorter: 2
+      equal: 0
+      first_q10_50_90:
+      - 2.1
+      - 6.5
+      - 10.9
+      later_median_q10_50_90:
+      - 8.0
+      - 12.0
+      - 16.0
+  non_trading_class: 'decided once for all N from the DESIGN population''s pooled rate: mine_texture_grammar.non_trading_class
+    -> non_trading.yaml (sec 4.3/4.4). This report''s per_piece counts are its input; it is not a per-population verdict.'
+  per_piece:
+  - movement: BWV 995.1
+    metre: 2/2
+    bars: 100
+    lone: 73
+    top_share: 0.986
+    changes: 1
+    pairs: 62
+    rate: 0.016
+    early:
+    - 1
+    - 35
+    late:
+    - 0
+    - 27
+    turns: 12
+    mean_tenure: 6.08
+  - movement: BWV 997.1
+    metre: 4/4
+    bars: 56
+    lone: 46
+    top_share: 1.0
+    changes: 0
+    pairs: 43
+    rate: 0.0
+    early:
+    - 0
+    - 25
+    late:
+    - 0
+    - 18
+    turns: 3
+    mean_tenure: 15.33
+  - movement: BWV 999.1
+    metre: 3/4
+    bars: 43
+    lone: 42
+    top_share: 1.0
+    changes: 0
+    pairs: 41
+    rate: 0.0
+    early:
+    - 0
+    - 27
+    late:
+    - 0
+    - 14
+    turns: 1
+    mean_tenure: 42
+plus850:
+  pieces: 1
+  bars: 35
+  press_share: 0.65
+  runner_set_shares:
+    top: 0.886
+    top+bass: 0.057
+    none: 0.057
+  lone_owner_shares:
+    top: 1.0
+    bass: 0.0
+  lone_bars: 31
+  owner_change:
+    changes: 0
+    pairs: 29
+    pooled_rate: 0.0
+    per_piece_rate_q10_50_90:
+    - 0.0
+    - 0.0
+    - 0.0
+    per_piece_rate_min_max:
+    - 0.0
+    - 0.0
+    x2_per_df: null
+  top_share_per_piece_q10_50_90:
+  - 1.0
+  - 1.0
+  - 1.0
+  tenure_by_owner:
+    top:
+      n: 2
+      mean: 15.5
+      median: 15.5
+      q10_50_90:
+      - 5.5
+      - 15.5
+      - 25.5
+      max: 28
+    bass:
+      n: 0
+  turn_ratio:
+    definition: mean top lone-turn length / mean bass lone-turn length
+    pooled_mean_ratio: null
+    pooled_median_ratio: null
+    per_piece_mean_ratio_q10_50_90: null
+    pieces_with_both: 0
+    engine_constant_2v: TWO_VOICE_UPPER_LOWER_RATIO 2.27 measures onset counts, a different quantity (sec 3.5)
+  late_shortening:
+    test: per-piece sign test, pieces with >= 3 adjacent lone pairs before AND after the press point; shortening supported
+      iff late > early in more pieces than a fair coin at one-sided p < .05
+    per_piece_signs:
+      equal: 1
+    sign_test_p: 1.0
+    supported: false
+    negative_result:
+      negative_claim: runner turns do not shorten late in the piece
+      method: per-piece sign test on the adjacent lone-pair change rate before vs after the press point, pieces with >= 3
+        pairs each side, one-sided p < .05 (ties dropped)
+      evidence:
+        per_piece_signs:
+          equal: 1
+        pieces_decided: 0
+        sign_test_p: 1.0
+        pooled_early_rate: 0.0
+        pooled_late_rate: 0.0
+      verdict: negative holds
+      source: prelude_voices.md sec 4.3 (negative results), sec 3.5, sec 10 S0
+    pooled_early:
+      changes: 0
+      pairs: 22
+      rate: 0.0
+    pooled_late:
+      changes: 0
+      pairs: 7
+      rate: 0.0
+    pooled_fisher_late_greater_p: 1.0
+    position_quintile_rates:
+    - rate: 0.0
+      pairs: 6
+    - rate: 0.0
+      pairs: 7
+    - rate: 0.0
+      pairs: 7
+    - rate: 0.0
+      pairs: 7
+    - rate: 0.0
+      pairs: 2
+    tenure_by_turn_start_third:
+      '0':
+        n: 1
+        mean: 28
+        median: 28
+        q10_50_90:
+        - 28.0
+        - 28.0
+        - 28.0
+        max: 28
+      '1':
+        n: 0
+      '2':
+        n: 1
+        mean: 3
+        median: 3
+        q10_50_90:
+        - 3.0
+        - 3.0
+        - 3.0
+        max: 3
+    tenure_by_turn_start_third_first_turn_excluded:
+      '0':
+        n: 0
+      '1':
+        n: 0
+      '2':
+        n: 1
+        mean: 3
+        median: 3
+        q10_50_90:
+        - 3.0
+        - 3.0
+        - 3.0
+        max: 3
+    first_turn_vs_later_median:
+      pieces: 1
+      first_longer: 1
+      first_shorter: 0
+      equal: 0
+      first_q10_50_90:
+      - 28.0
+      - 28.0
+      - 28.0
+      later_median_q10_50_90:
+      - 3.0
+      - 3.0
+      - 3.0
+  non_trading_class: 'decided once for all N from the DESIGN population''s pooled rate: mine_texture_grammar.non_trading_class
+    -> non_trading.yaml (sec 4.3/4.4). This report''s per_piece counts are its input; it is not a per-population verdict.'
+  per_piece:
+  - movement: BWV 850.1
+    metre: 4/4
+    bars: 35
+    lone: 31
+    top_share: 1.0
+    changes: 0
+    pairs: 29
+    rate: 0.0
+    early:
+    - 0
+    - 22
+    late:
+    - 0
+    - 7
+    turns: 2
+    mean_tenure: 15.5

@@ -1,0 +1,3481 @@
+fig13:
+  caveat: '#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them;
+    quote-class and checker-calibration results inherit this'
+  labels: tHarmony beat-window rows; a quality tone per theory.chord_spelling.quality_tone_pcs (HEAD)
+  windows_by_span:
+    all_windows:
+      n: 1215
+      shares:
+        under_half_bar: 0.785
+        half_bar_to_bar: 0.167
+        bar_or_longer: 0.048
+    altered_fifth:
+      n: 191
+      shares:
+        under_half_bar: 0.832
+        half_bar_to_bar: 0.168
+    seventh:
+      n: 761
+      shares:
+        under_half_bar: 0.769
+        half_bar_to_bar: 0.17
+        bar_or_longer: 0.062
+  lone_runner_bars_by_span_vs_bar:
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - tone
+    - span_vs_bar
+    - runner_seat
+    cells_backed_off: 12
+    cells:
+      altered_fifth|half_bar_to_bar|bass:
+        n: 10
+        observed:
+          runner: 0.5
+          principal: 0.2
+          secondary: 0.2
+          runner+principal: 0.1
+        used: altered_fifth
+        used_n: 86
+        distribution:
+          runner: 0.395
+          secondary: 0.279
+          principal: 0.244
+          runner+principal: 0.035
+          runner+secondary: 0.023
+          nobody: 0.012
+          principal+secondary: 0.012
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|half_bar_to_bar|bass
+          n: 10
+          kept: false
+        - level: altered_fifth|half_bar_to_bar
+          n: 22
+          kept: false
+        - level: altered_fifth
+          n: 86
+          kept: true
+        - level: (all)
+          n: 476
+          kept: true
+      altered_fifth|half_bar_to_bar|mid:
+        n: 3
+        observed:
+          runner: 0.667
+          secondary: 0.333
+        used: altered_fifth
+        used_n: 86
+        distribution:
+          runner: 0.395
+          secondary: 0.279
+          principal: 0.244
+          runner+principal: 0.035
+          runner+secondary: 0.023
+          nobody: 0.012
+          principal+secondary: 0.012
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|half_bar_to_bar|mid
+          n: 3
+          kept: false
+        - level: altered_fifth|half_bar_to_bar
+          n: 22
+          kept: false
+        - level: altered_fifth
+          n: 86
+          kept: true
+        - level: (all)
+          n: 476
+          kept: true
+      altered_fifth|half_bar_to_bar|top:
+        n: 9
+        observed:
+          runner: 0.444
+          secondary: 0.222
+          principal: 0.111
+          principal+secondary: 0.111
+          runner+secondary: 0.111
+        used: altered_fifth
+        used_n: 86
+        distribution:
+          runner: 0.395
+          secondary: 0.279
+          principal: 0.244
+          runner+principal: 0.035
+          runner+secondary: 0.023
+          nobody: 0.012
+          principal+secondary: 0.012
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|half_bar_to_bar|top
+          n: 9
+          kept: false
+        - level: altered_fifth|half_bar_to_bar
+          n: 22
+          kept: false
+        - level: altered_fifth
+          n: 86
+          kept: true
+        - level: (all)
+          n: 476
+          kept: true
+      altered_fifth|under_half_bar|bass:
+        n: 28
+        observed:
+          principal: 0.393
+          runner: 0.321
+          secondary: 0.25
+          runner+principal: 0.036
+        used: altered_fifth
+        used_n: 86
+        distribution:
+          runner: 0.395
+          secondary: 0.279
+          principal: 0.244
+          runner+principal: 0.035
+          runner+secondary: 0.023
+          nobody: 0.012
+          principal+secondary: 0.012
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|under_half_bar|bass
+          n: 28
+          kept: false
+        - level: altered_fifth|under_half_bar
+          n: 64
+          kept: false
+        - level: altered_fifth
+          n: 86
+          kept: true
+        - level: (all)
+          n: 476
+          kept: true
+      altered_fifth|under_half_bar|mid:
+        n: 3
+        observed:
+          secondary: 1.0
+        used: altered_fifth|under_half_bar|mid
+        used_n: 3
+        distribution:
+          secondary: 1.0
+        levels_dropped: 0
+        chain:
+        - level: altered_fifth|under_half_bar|mid
+          n: 3
+          kept: true
+        - level: altered_fifth|under_half_bar
+          n: 64
+          kept: false
+        - level: altered_fifth
+          n: 86
+          kept: true
+        - level: (all)
+          n: 476
+          kept: true
+      altered_fifth|under_half_bar|top:
+        n: 33
+        observed:
+          runner: 0.424
+          secondary: 0.273
+          principal: 0.212
+          nobody: 0.03
+          runner+principal: 0.03
+          runner+secondary: 0.03
+        used: altered_fifth
+        used_n: 86
+        distribution:
+          runner: 0.395
+          secondary: 0.279
+          principal: 0.244
+          runner+principal: 0.035
+          runner+secondary: 0.023
+          nobody: 0.012
+          principal+secondary: 0.012
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|under_half_bar|top
+          n: 33
+          kept: false
+        - level: altered_fifth|under_half_bar
+          n: 64
+          kept: false
+        - level: altered_fifth
+          n: 86
+          kept: true
+        - level: (all)
+          n: 476
+          kept: true
+      seventh|bar_or_longer|bass:
+        n: 5
+        observed:
+          principal+secondary: 0.4
+          runner+principal+secondary: 0.4
+          runner: 0.2
+        used: seventh|bar_or_longer|bass
+        used_n: 5
+        distribution:
+          principal+secondary: 0.4
+          runner+principal+secondary: 0.4
+          runner: 0.2
+        levels_dropped: 0
+        chain:
+        - level: seventh|bar_or_longer|bass
+          n: 5
+          kept: true
+        - level: seventh|bar_or_longer
+          n: 30
+          kept: true
+        - level: seventh
+          n: 390
+          kept: false
+        - level: (all)
+          n: 476
+          kept: true
+      seventh|bar_or_longer|mid:
+        n: 5
+        observed:
+          runner+principal: 0.4
+          runner: 0.2
+          runner+principal+secondary: 0.2
+          secondary: 0.2
+        used: seventh|bar_or_longer
+        used_n: 30
+        distribution:
+          runner: 0.267
+          secondary: 0.167
+          runner+principal: 0.133
+          runner+principal+secondary: 0.133
+          principal: 0.1
+          principal+secondary: 0.1
+          runner+secondary: 0.1
+        levels_dropped: 1
+        chain:
+        - level: seventh|bar_or_longer|mid
+          n: 5
+          kept: false
+        - level: seventh|bar_or_longer
+          n: 30
+          kept: true
+        - level: seventh
+          n: 390
+          kept: false
+        - level: (all)
+          n: 476
+          kept: true
+      seventh|bar_or_longer|top:
+        n: 20
+        observed:
+          runner: 0.3
+          secondary: 0.2
+          principal: 0.15
+          runner+secondary: 0.15
+          runner+principal: 0.1
+          principal+secondary: 0.05
+          runner+principal+secondary: 0.05
+        used: seventh|bar_or_longer
+        used_n: 30
+        distribution:
+          runner: 0.267
+          secondary: 0.167
+          runner+principal: 0.133
+          runner+principal+secondary: 0.133
+          principal: 0.1
+          principal+secondary: 0.1
+          runner+secondary: 0.1
+        levels_dropped: 1
+        chain:
+        - level: seventh|bar_or_longer|top
+          n: 20
+          kept: false
+        - level: seventh|bar_or_longer
+          n: 30
+          kept: true
+        - level: seventh
+          n: 390
+          kept: false
+        - level: (all)
+          n: 476
+          kept: true
+      seventh|half_bar_to_bar|bass:
+        n: 19
+        observed:
+          runner: 0.421
+          runner+principal: 0.263
+          principal: 0.158
+          secondary: 0.105
+          runner+secondary: 0.053
+        used: seventh|half_bar_to_bar|bass
+        used_n: 19
+        distribution:
+          runner: 0.421
+          runner+principal: 0.263
+          principal: 0.158
+          secondary: 0.105
+          runner+secondary: 0.053
+        levels_dropped: 0
+        chain:
+        - level: seventh|half_bar_to_bar|bass
+          n: 19
+          kept: true
+        - level: seventh|half_bar_to_bar
+          n: 85
+          kept: true
+        - level: seventh
+          n: 390
+          kept: false
+        - level: (all)
+          n: 476
+          kept: true
+      seventh|half_bar_to_bar|mid:
+        n: 4
+        observed:
+          runner: 0.75
+          principal: 0.25
+        used: seventh|half_bar_to_bar
+        used_n: 85
+        distribution:
+          runner: 0.518
+          principal: 0.235
+          runner+principal: 0.106
+          secondary: 0.071
+          runner+secondary: 0.059
+          principal+secondary: 0.012
+        levels_dropped: 1
+        chain:
+        - level: seventh|half_bar_to_bar|mid
+          n: 4
+          kept: false
+        - level: seventh|half_bar_to_bar
+          n: 85
+          kept: true
+        - level: seventh
+          n: 390
+          kept: false
+        - level: (all)
+          n: 476
+          kept: true
+      seventh|half_bar_to_bar|top:
+        n: 62
+        observed:
+          runner: 0.532
+          principal: 0.258
+          runner+principal: 0.065
+          runner+secondary: 0.065
+          secondary: 0.065
+          principal+secondary: 0.016
+        used: seventh|half_bar_to_bar
+        used_n: 85
+        distribution:
+          runner: 0.518
+          principal: 0.235
+          runner+principal: 0.106
+          secondary: 0.071
+          runner+secondary: 0.059
+          principal+secondary: 0.012
+        levels_dropped: 1
+        chain:
+        - level: seventh|half_bar_to_bar|top
+          n: 62
+          kept: false
+        - level: seventh|half_bar_to_bar
+          n: 85
+          kept: true
+        - level: seventh
+          n: 390
+          kept: false
+        - level: (all)
+          n: 476
+          kept: true
+      seventh|under_half_bar|bass:
+        n: 94
+        observed:
+          runner: 0.362
+          principal: 0.287
+          secondary: 0.138
+          runner+principal: 0.096
+          runner+secondary: 0.074
+          principal+secondary: 0.032
+          runner+principal+secondary: 0.011
+        used: (all)
+        used_n: 476
+        distribution:
+          runner: 0.42
+          principal: 0.218
+          secondary: 0.172
+          runner+principal: 0.082
+          runner+secondary: 0.067
+          principal+secondary: 0.021
+          runner+principal+secondary: 0.015
+          nobody: 0.004
+        levels_dropped: 3
+        chain:
+        - level: seventh|under_half_bar|bass
+          n: 94
+          kept: false
+        - level: seventh|under_half_bar
+          n: 275
+          kept: false
+        - level: seventh
+          n: 390
+          kept: false
+        - level: (all)
+          n: 476
+          kept: true
+      seventh|under_half_bar|mid:
+        n: 44
+        observed:
+          runner: 0.5
+          principal: 0.159
+          secondary: 0.159
+          runner+secondary: 0.136
+          runner+principal: 0.045
+        used: (all)
+        used_n: 476
+        distribution:
+          runner: 0.42
+          principal: 0.218
+          secondary: 0.172
+          runner+principal: 0.082
+          runner+secondary: 0.067
+          principal+secondary: 0.021
+          runner+principal+secondary: 0.015
+          nobody: 0.004
+        levels_dropped: 3
+        chain:
+        - level: seventh|under_half_bar|mid
+          n: 44
+          kept: false
+        - level: seventh|under_half_bar
+          n: 275
+          kept: false
+        - level: seventh
+          n: 390
+          kept: false
+        - level: (all)
+          n: 476
+          kept: true
+      seventh|under_half_bar|top:
+        n: 137
+        observed:
+          runner: 0.423
+          secondary: 0.197
+          principal: 0.19
+          runner+principal: 0.088
+          runner+secondary: 0.066
+          principal+secondary: 0.015
+          runner+principal+secondary: 0.015
+          nobody: 0.007
+        used: (all)
+        used_n: 476
+        distribution:
+          runner: 0.42
+          principal: 0.218
+          secondary: 0.172
+          runner+principal: 0.082
+          runner+secondary: 0.067
+          principal+secondary: 0.021
+          runner+principal+secondary: 0.015
+          nobody: 0.004
+        levels_dropped: 3
+        chain:
+        - level: seventh|under_half_bar|top
+          n: 137
+          kept: false
+        - level: seventh|under_half_bar
+          n: 275
+          kept: false
+        - level: seventh
+          n: 390
+          kept: false
+        - level: (all)
+          n: 476
+          kept: true
+  lone_runner_bars_by_span_vs_min_seventh_span:
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - tone
+    - span_vs_min_seventh_span
+    - runner_seat
+    cells_backed_off: 8
+    cells:
+      altered_fifth|at_most_min_seventh_span|bass:
+        n: 38
+        observed:
+          runner: 0.368
+          principal: 0.342
+          secondary: 0.237
+          runner+principal: 0.053
+        used: altered_fifth
+        used_n: 86
+        distribution:
+          runner: 0.395
+          secondary: 0.279
+          principal: 0.244
+          runner+principal: 0.035
+          runner+secondary: 0.023
+          nobody: 0.012
+          principal+secondary: 0.012
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|at_most_min_seventh_span|bass
+          n: 38
+          kept: false
+        - level: altered_fifth|at_most_min_seventh_span
+          n: 86
+          kept: false
+        - level: altered_fifth
+          n: 86
+          kept: true
+        - level: (all)
+          n: 476
+          kept: true
+      altered_fifth|at_most_min_seventh_span|mid:
+        n: 6
+        observed:
+          secondary: 0.667
+          runner: 0.333
+        used: altered_fifth|at_most_min_seventh_span|mid
+        used_n: 6
+        distribution:
+          secondary: 0.667
+          runner: 0.333
+        levels_dropped: 0
+        chain:
+        - level: altered_fifth|at_most_min_seventh_span|mid
+          n: 6
+          kept: true
+        - level: altered_fifth|at_most_min_seventh_span
+          n: 86
+          kept: false
+        - level: altered_fifth
+          n: 86
+          kept: true
+        - level: (all)
+          n: 476
+          kept: true
+      altered_fifth|at_most_min_seventh_span|top:
+        n: 42
+        observed:
+          runner: 0.429
+          secondary: 0.262
+          principal: 0.19
+          runner+secondary: 0.048
+          nobody: 0.024
+          principal+secondary: 0.024
+          runner+principal: 0.024
+        used: altered_fifth
+        used_n: 86
+        distribution:
+          runner: 0.395
+          secondary: 0.279
+          principal: 0.244
+          runner+principal: 0.035
+          runner+secondary: 0.023
+          nobody: 0.012
+          principal+secondary: 0.012
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|at_most_min_seventh_span|top
+          n: 42
+          kept: false
+        - level: altered_fifth|at_most_min_seventh_span
+          n: 86
+          kept: false
+        - level: altered_fifth
+          n: 86
+          kept: true
+        - level: (all)
+          n: 476
+          kept: true
+      seventh|at_most_min_seventh_span|bass:
+        n: 116
+        observed:
+          runner: 0.362
+          principal: 0.259
+          secondary: 0.129
+          runner+principal: 0.121
+          runner+secondary: 0.069
+          principal+secondary: 0.043
+          runner+principal+secondary: 0.017
+        used: (all)
+        used_n: 476
+        distribution:
+          runner: 0.42
+          principal: 0.218
+          secondary: 0.172
+          runner+principal: 0.082
+          runner+secondary: 0.067
+          principal+secondary: 0.021
+          runner+principal+secondary: 0.015
+          nobody: 0.004
+        levels_dropped: 3
+        chain:
+        - level: seventh|at_most_min_seventh_span|bass
+          n: 116
+          kept: false
+        - level: seventh|at_most_min_seventh_span
+          n: 376
+          kept: false
+        - level: seventh
+          n: 390
+          kept: false
+        - level: (all)
+          n: 476
+          kept: true
+      seventh|at_most_min_seventh_span|mid:
+        n: 50
+        observed:
+          runner: 0.5
+          principal: 0.16
+          secondary: 0.14
+          runner+secondary: 0.12
+          runner+principal: 0.08
+        used: (all)
+        used_n: 476
+        distribution:
+          runner: 0.42
+          principal: 0.218
+          secondary: 0.172
+          runner+principal: 0.082
+          runner+secondary: 0.067
+          principal+secondary: 0.021
+          runner+principal+secondary: 0.015
+          nobody: 0.004
+        levels_dropped: 3
+        chain:
+        - level: seventh|at_most_min_seventh_span|mid
+          n: 50
+          kept: false
+        - level: seventh|at_most_min_seventh_span
+          n: 376
+          kept: false
+        - level: seventh
+          n: 390
+          kept: false
+        - level: (all)
+          n: 476
+          kept: true
+      seventh|at_most_min_seventh_span|top:
+        n: 210
+        observed:
+          runner: 0.457
+          principal: 0.205
+          secondary: 0.157
+          runner+principal: 0.081
+          runner+secondary: 0.067
+          principal+secondary: 0.019
+          runner+principal+secondary: 0.01
+          nobody: 0.005
+        used: (all)
+        used_n: 476
+        distribution:
+          runner: 0.42
+          principal: 0.218
+          secondary: 0.172
+          runner+principal: 0.082
+          runner+secondary: 0.067
+          principal+secondary: 0.021
+          runner+principal+secondary: 0.015
+          nobody: 0.004
+        levels_dropped: 3
+        chain:
+        - level: seventh|at_most_min_seventh_span|top
+          n: 210
+          kept: false
+        - level: seventh|at_most_min_seventh_span
+          n: 376
+          kept: false
+        - level: seventh
+          n: 390
+          kept: false
+        - level: (all)
+          n: 476
+          kept: true
+      seventh|longer_than_min_seventh_span|bass:
+        n: 2
+        observed:
+          runner: 0.5
+          runner+principal+secondary: 0.5
+        used: seventh|longer_than_min_seventh_span
+        used_n: 14
+        distribution:
+          runner: 0.214
+          runner+principal+secondary: 0.214
+          secondary: 0.214
+          principal: 0.143
+          runner+secondary: 0.143
+          runner+principal: 0.071
+        levels_dropped: 1
+        chain:
+        - level: seventh|longer_than_min_seventh_span|bass
+          n: 2
+          kept: false
+        - level: seventh|longer_than_min_seventh_span
+          n: 14
+          kept: true
+        - level: seventh
+          n: 390
+          kept: false
+        - level: (all)
+          n: 476
+          kept: true
+      seventh|longer_than_min_seventh_span|mid:
+        n: 3
+        observed:
+          runner: 0.333
+          runner+principal+secondary: 0.333
+          secondary: 0.333
+        used: seventh|longer_than_min_seventh_span
+        used_n: 14
+        distribution:
+          runner: 0.214
+          runner+principal+secondary: 0.214
+          secondary: 0.214
+          principal: 0.143
+          runner+secondary: 0.143
+          runner+principal: 0.071
+        levels_dropped: 1
+        chain:
+        - level: seventh|longer_than_min_seventh_span|mid
+          n: 3
+          kept: false
+        - level: seventh|longer_than_min_seventh_span
+          n: 14
+          kept: true
+        - level: seventh
+          n: 390
+          kept: false
+        - level: (all)
+          n: 476
+          kept: true
+      seventh|longer_than_min_seventh_span|top:
+        n: 9
+        observed:
+          principal: 0.222
+          runner+secondary: 0.222
+          secondary: 0.222
+          runner: 0.111
+          runner+principal: 0.111
+          runner+principal+secondary: 0.111
+        used: seventh|longer_than_min_seventh_span
+        used_n: 14
+        distribution:
+          runner: 0.214
+          runner+principal+secondary: 0.214
+          secondary: 0.214
+          principal: 0.143
+          runner+secondary: 0.143
+          runner+principal: 0.071
+        levels_dropped: 1
+        chain:
+        - level: seventh|longer_than_min_seventh_span|top
+          n: 9
+          kept: false
+        - level: seventh|longer_than_min_seventh_span
+          n: 14
+          kept: true
+        - level: seventh
+          n: 390
+          kept: false
+        - level: (all)
+          n: 476
+          kept: true
+  every_bar_by_rank:
+    altered_fifth|half_bar_to_bar:
+      n: 32
+      shares:
+        bass: 0.344
+        top: 0.344
+        mid: 0.219
+        top+bass: 0.031
+        top+mid: 0.031
+        mid+bass: 0.031
+    altered_fifth|under_half_bar:
+      n: 159
+      shares:
+        top: 0.377
+        bass: 0.296
+        mid: 0.258
+        top+bass: 0.031
+        mid+bass: 0.019
+        top+mid: 0.013
+        nobody: 0.006
+    seventh|bar_or_longer:
+      n: 47
+      shares:
+        top: 0.319
+        top+mid+bass: 0.17
+        mid: 0.149
+        bass: 0.106
+        top+mid: 0.106
+        mid+bass: 0.085
+        top+bass: 0.064
+    seventh|half_bar_to_bar:
+      n: 129
+      shares:
+        top: 0.341
+        bass: 0.279
+        mid: 0.163
+        top+bass: 0.085
+        mid+bass: 0.078
+        top+mid: 0.047
+        top+mid+bass: 0.008
+    seventh|under_half_bar:
+      n: 585
+      shares:
+        top: 0.345
+        bass: 0.262
+        mid: 0.234
+        top+bass: 0.06
+        mid+bass: 0.055
+        top+mid: 0.036
+        top+mid+bass: 0.005
+        nobody: 0.003
+fig13_no_0405:
+  caveat: '#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them;
+    quote-class and checker-calibration results inherit this'
+  labels: tHarmony beat-window rows; a quality tone per theory.chord_spelling.quality_tone_pcs (HEAD)
+  windows_by_span:
+    all_windows:
+      n: 928
+      shares:
+        under_half_bar: 0.736
+        half_bar_to_bar: 0.204
+        bar_or_longer: 0.06
+    altered_fifth:
+      n: 145
+      shares:
+        under_half_bar: 0.779
+        half_bar_to_bar: 0.221
+    seventh:
+      n: 600
+      shares:
+        under_half_bar: 0.723
+        half_bar_to_bar: 0.2
+        bar_or_longer: 0.077
+  lone_runner_bars_by_span_vs_bar:
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - tone
+    - span_vs_bar
+    - runner_seat
+    cells_backed_off: 13
+    cells:
+      altered_fifth|half_bar_to_bar|bass:
+        n: 10
+        observed:
+          runner: 0.5
+          principal: 0.2
+          secondary: 0.2
+          runner+principal: 0.1
+        used: altered_fifth
+        used_n: 79
+        distribution:
+          runner: 0.405
+          secondary: 0.266
+          principal: 0.241
+          runner+principal: 0.038
+          runner+secondary: 0.025
+          nobody: 0.013
+          principal+secondary: 0.013
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|half_bar_to_bar|bass
+          n: 10
+          kept: false
+        - level: altered_fifth|half_bar_to_bar
+          n: 22
+          kept: false
+        - level: altered_fifth
+          n: 79
+          kept: true
+        - level: (all)
+          n: 435
+          kept: true
+      altered_fifth|half_bar_to_bar|mid:
+        n: 3
+        observed:
+          runner: 0.667
+          secondary: 0.333
+        used: altered_fifth
+        used_n: 79
+        distribution:
+          runner: 0.405
+          secondary: 0.266
+          principal: 0.241
+          runner+principal: 0.038
+          runner+secondary: 0.025
+          nobody: 0.013
+          principal+secondary: 0.013
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|half_bar_to_bar|mid
+          n: 3
+          kept: false
+        - level: altered_fifth|half_bar_to_bar
+          n: 22
+          kept: false
+        - level: altered_fifth
+          n: 79
+          kept: true
+        - level: (all)
+          n: 435
+          kept: true
+      altered_fifth|half_bar_to_bar|top:
+        n: 9
+        observed:
+          runner: 0.444
+          secondary: 0.222
+          principal: 0.111
+          principal+secondary: 0.111
+          runner+secondary: 0.111
+        used: altered_fifth
+        used_n: 79
+        distribution:
+          runner: 0.405
+          secondary: 0.266
+          principal: 0.241
+          runner+principal: 0.038
+          runner+secondary: 0.025
+          nobody: 0.013
+          principal+secondary: 0.013
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|half_bar_to_bar|top
+          n: 9
+          kept: false
+        - level: altered_fifth|half_bar_to_bar
+          n: 22
+          kept: false
+        - level: altered_fifth
+          n: 79
+          kept: true
+        - level: (all)
+          n: 435
+          kept: true
+      altered_fifth|under_half_bar|bass:
+        n: 24
+        observed:
+          principal: 0.417
+          runner: 0.333
+          secondary: 0.208
+          runner+principal: 0.042
+        used: altered_fifth
+        used_n: 79
+        distribution:
+          runner: 0.405
+          secondary: 0.266
+          principal: 0.241
+          runner+principal: 0.038
+          runner+secondary: 0.025
+          nobody: 0.013
+          principal+secondary: 0.013
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|under_half_bar|bass
+          n: 24
+          kept: false
+        - level: altered_fifth|under_half_bar
+          n: 57
+          kept: false
+        - level: altered_fifth
+          n: 79
+          kept: true
+        - level: (all)
+          n: 435
+          kept: true
+      altered_fifth|under_half_bar|mid:
+        n: 3
+        observed:
+          secondary: 1.0
+        used: altered_fifth|under_half_bar|mid
+        used_n: 3
+        distribution:
+          secondary: 1.0
+        levels_dropped: 0
+        chain:
+        - level: altered_fifth|under_half_bar|mid
+          n: 3
+          kept: true
+        - level: altered_fifth|under_half_bar
+          n: 57
+          kept: false
+        - level: altered_fifth
+          n: 79
+          kept: true
+        - level: (all)
+          n: 435
+          kept: true
+      altered_fifth|under_half_bar|top:
+        n: 30
+        observed:
+          runner: 0.433
+          secondary: 0.267
+          principal: 0.2
+          nobody: 0.033
+          runner+principal: 0.033
+          runner+secondary: 0.033
+        used: altered_fifth
+        used_n: 79
+        distribution:
+          runner: 0.405
+          secondary: 0.266
+          principal: 0.241
+          runner+principal: 0.038
+          runner+secondary: 0.025
+          nobody: 0.013
+          principal+secondary: 0.013
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|under_half_bar|top
+          n: 30
+          kept: false
+        - level: altered_fifth|under_half_bar
+          n: 57
+          kept: false
+        - level: altered_fifth
+          n: 79
+          kept: true
+        - level: (all)
+          n: 435
+          kept: true
+      seventh|bar_or_longer|bass:
+        n: 5
+        observed:
+          principal+secondary: 0.4
+          runner+principal+secondary: 0.4
+          runner: 0.2
+        used: seventh|bar_or_longer|bass
+        used_n: 5
+        distribution:
+          principal+secondary: 0.4
+          runner+principal+secondary: 0.4
+          runner: 0.2
+        levels_dropped: 0
+        chain:
+        - level: seventh|bar_or_longer|bass
+          n: 5
+          kept: true
+        - level: seventh|bar_or_longer
+          n: 30
+          kept: true
+        - level: seventh
+          n: 356
+          kept: false
+        - level: (all)
+          n: 435
+          kept: true
+      seventh|bar_or_longer|mid:
+        n: 5
+        observed:
+          runner+principal: 0.4
+          runner: 0.2
+          runner+principal+secondary: 0.2
+          secondary: 0.2
+        used: seventh|bar_or_longer
+        used_n: 30
+        distribution:
+          runner: 0.267
+          secondary: 0.167
+          runner+principal: 0.133
+          runner+principal+secondary: 0.133
+          principal: 0.1
+          principal+secondary: 0.1
+          runner+secondary: 0.1
+        levels_dropped: 1
+        chain:
+        - level: seventh|bar_or_longer|mid
+          n: 5
+          kept: false
+        - level: seventh|bar_or_longer
+          n: 30
+          kept: true
+        - level: seventh
+          n: 356
+          kept: false
+        - level: (all)
+          n: 435
+          kept: true
+      seventh|bar_or_longer|top:
+        n: 20
+        observed:
+          runner: 0.3
+          secondary: 0.2
+          principal: 0.15
+          runner+secondary: 0.15
+          runner+principal: 0.1
+          principal+secondary: 0.05
+          runner+principal+secondary: 0.05
+        used: seventh|bar_or_longer
+        used_n: 30
+        distribution:
+          runner: 0.267
+          secondary: 0.167
+          runner+principal: 0.133
+          runner+principal+secondary: 0.133
+          principal: 0.1
+          principal+secondary: 0.1
+          runner+secondary: 0.1
+        levels_dropped: 1
+        chain:
+        - level: seventh|bar_or_longer|top
+          n: 20
+          kept: false
+        - level: seventh|bar_or_longer
+          n: 30
+          kept: true
+        - level: seventh
+          n: 356
+          kept: false
+        - level: (all)
+          n: 435
+          kept: true
+      seventh|half_bar_to_bar|bass:
+        n: 18
+        observed:
+          runner: 0.444
+          runner+principal: 0.222
+          principal: 0.167
+          secondary: 0.111
+          runner+secondary: 0.056
+        used: (all)
+        used_n: 435
+        distribution:
+          runner: 0.421
+          principal: 0.23
+          secondary: 0.163
+          runner+principal: 0.083
+          runner+secondary: 0.062
+          principal+secondary: 0.021
+          runner+principal+secondary: 0.016
+          nobody: 0.005
+        levels_dropped: 3
+        chain:
+        - level: seventh|half_bar_to_bar|bass
+          n: 18
+          kept: false
+        - level: seventh|half_bar_to_bar
+          n: 84
+          kept: false
+        - level: seventh
+          n: 356
+          kept: false
+        - level: (all)
+          n: 435
+          kept: true
+      seventh|half_bar_to_bar|mid:
+        n: 4
+        observed:
+          runner: 0.75
+          principal: 0.25
+        used: (all)
+        used_n: 435
+        distribution:
+          runner: 0.421
+          principal: 0.23
+          secondary: 0.163
+          runner+principal: 0.083
+          runner+secondary: 0.062
+          principal+secondary: 0.021
+          runner+principal+secondary: 0.016
+          nobody: 0.005
+        levels_dropped: 3
+        chain:
+        - level: seventh|half_bar_to_bar|mid
+          n: 4
+          kept: false
+        - level: seventh|half_bar_to_bar
+          n: 84
+          kept: false
+        - level: seventh
+          n: 356
+          kept: false
+        - level: (all)
+          n: 435
+          kept: true
+      seventh|half_bar_to_bar|top:
+        n: 62
+        observed:
+          runner: 0.532
+          principal: 0.258
+          runner+principal: 0.065
+          runner+secondary: 0.065
+          secondary: 0.065
+          principal+secondary: 0.016
+        used: (all)
+        used_n: 435
+        distribution:
+          runner: 0.421
+          principal: 0.23
+          secondary: 0.163
+          runner+principal: 0.083
+          runner+secondary: 0.062
+          principal+secondary: 0.021
+          runner+principal+secondary: 0.016
+          nobody: 0.005
+        levels_dropped: 3
+        chain:
+        - level: seventh|half_bar_to_bar|top
+          n: 62
+          kept: false
+        - level: seventh|half_bar_to_bar
+          n: 84
+          kept: false
+        - level: seventh
+          n: 356
+          kept: false
+        - level: (all)
+          n: 435
+          kept: true
+      seventh|under_half_bar|bass:
+        n: 79
+        observed:
+          principal: 0.329
+          runner: 0.329
+          secondary: 0.127
+          runner+principal: 0.101
+          runner+secondary: 0.076
+          principal+secondary: 0.025
+          runner+principal+secondary: 0.013
+        used: (all)
+        used_n: 435
+        distribution:
+          runner: 0.421
+          principal: 0.23
+          secondary: 0.163
+          runner+principal: 0.083
+          runner+secondary: 0.062
+          principal+secondary: 0.021
+          runner+principal+secondary: 0.016
+          nobody: 0.005
+        levels_dropped: 3
+        chain:
+        - level: seventh|under_half_bar|bass
+          n: 79
+          kept: false
+        - level: seventh|under_half_bar
+          n: 242
+          kept: false
+        - level: seventh
+          n: 356
+          kept: false
+        - level: (all)
+          n: 435
+          kept: true
+      seventh|under_half_bar|mid:
+        n: 35
+        observed:
+          runner: 0.543
+          principal: 0.2
+          secondary: 0.143
+          runner+secondary: 0.086
+          runner+principal: 0.029
+        used: (all)
+        used_n: 435
+        distribution:
+          runner: 0.421
+          principal: 0.23
+          secondary: 0.163
+          runner+principal: 0.083
+          runner+secondary: 0.062
+          principal+secondary: 0.021
+          runner+principal+secondary: 0.016
+          nobody: 0.005
+        levels_dropped: 3
+        chain:
+        - level: seventh|under_half_bar|mid
+          n: 35
+          kept: false
+        - level: seventh|under_half_bar
+          n: 242
+          kept: false
+        - level: seventh
+          n: 356
+          kept: false
+        - level: (all)
+          n: 435
+          kept: true
+      seventh|under_half_bar|top:
+        n: 128
+        observed:
+          runner: 0.422
+          principal: 0.195
+          secondary: 0.188
+          runner+principal: 0.094
+          runner+secondary: 0.062
+          principal+secondary: 0.016
+          runner+principal+secondary: 0.016
+          nobody: 0.008
+        used: (all)
+        used_n: 435
+        distribution:
+          runner: 0.421
+          principal: 0.23
+          secondary: 0.163
+          runner+principal: 0.083
+          runner+secondary: 0.062
+          principal+secondary: 0.021
+          runner+principal+secondary: 0.016
+          nobody: 0.005
+        levels_dropped: 3
+        chain:
+        - level: seventh|under_half_bar|top
+          n: 128
+          kept: false
+        - level: seventh|under_half_bar
+          n: 242
+          kept: false
+        - level: seventh
+          n: 356
+          kept: false
+        - level: (all)
+          n: 435
+          kept: true
+  lone_runner_bars_by_span_vs_min_seventh_span:
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - tone
+    - span_vs_min_seventh_span
+    - runner_seat
+    cells_backed_off: 8
+    cells:
+      altered_fifth|at_most_min_seventh_span|bass:
+        n: 34
+        observed:
+          runner: 0.382
+          principal: 0.353
+          secondary: 0.206
+          runner+principal: 0.059
+        used: altered_fifth
+        used_n: 79
+        distribution:
+          runner: 0.405
+          secondary: 0.266
+          principal: 0.241
+          runner+principal: 0.038
+          runner+secondary: 0.025
+          nobody: 0.013
+          principal+secondary: 0.013
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|at_most_min_seventh_span|bass
+          n: 34
+          kept: false
+        - level: altered_fifth|at_most_min_seventh_span
+          n: 79
+          kept: false
+        - level: altered_fifth
+          n: 79
+          kept: true
+        - level: (all)
+          n: 435
+          kept: true
+      altered_fifth|at_most_min_seventh_span|mid:
+        n: 6
+        observed:
+          secondary: 0.667
+          runner: 0.333
+        used: altered_fifth|at_most_min_seventh_span|mid
+        used_n: 6
+        distribution:
+          secondary: 0.667
+          runner: 0.333
+        levels_dropped: 0
+        chain:
+        - level: altered_fifth|at_most_min_seventh_span|mid
+          n: 6
+          kept: true
+        - level: altered_fifth|at_most_min_seventh_span
+          n: 79
+          kept: false
+        - level: altered_fifth
+          n: 79
+          kept: true
+        - level: (all)
+          n: 435
+          kept: true
+      altered_fifth|at_most_min_seventh_span|top:
+        n: 39
+        observed:
+          runner: 0.436
+          secondary: 0.256
+          principal: 0.179
+          runner+secondary: 0.051
+          nobody: 0.026
+          principal+secondary: 0.026
+          runner+principal: 0.026
+        used: altered_fifth
+        used_n: 79
+        distribution:
+          runner: 0.405
+          secondary: 0.266
+          principal: 0.241
+          runner+principal: 0.038
+          runner+secondary: 0.025
+          nobody: 0.013
+          principal+secondary: 0.013
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|at_most_min_seventh_span|top
+          n: 39
+          kept: false
+        - level: altered_fifth|at_most_min_seventh_span
+          n: 79
+          kept: false
+        - level: altered_fifth
+          n: 79
+          kept: true
+        - level: (all)
+          n: 435
+          kept: true
+      seventh|at_most_min_seventh_span|bass:
+        n: 100
+        observed:
+          runner: 0.34
+          principal: 0.29
+          runner+principal: 0.12
+          secondary: 0.12
+          runner+secondary: 0.07
+          principal+secondary: 0.04
+          runner+principal+secondary: 0.02
+        used: (all)
+        used_n: 435
+        distribution:
+          runner: 0.421
+          principal: 0.23
+          secondary: 0.163
+          runner+principal: 0.083
+          runner+secondary: 0.062
+          principal+secondary: 0.021
+          runner+principal+secondary: 0.016
+          nobody: 0.005
+        levels_dropped: 3
+        chain:
+        - level: seventh|at_most_min_seventh_span|bass
+          n: 100
+          kept: false
+        - level: seventh|at_most_min_seventh_span
+          n: 342
+          kept: false
+        - level: seventh
+          n: 356
+          kept: false
+        - level: (all)
+          n: 435
+          kept: true
+      seventh|at_most_min_seventh_span|mid:
+        n: 41
+        observed:
+          runner: 0.537
+          principal: 0.195
+          secondary: 0.122
+          runner+principal: 0.073
+          runner+secondary: 0.073
+        used: (all)
+        used_n: 435
+        distribution:
+          runner: 0.421
+          principal: 0.23
+          secondary: 0.163
+          runner+principal: 0.083
+          runner+secondary: 0.062
+          principal+secondary: 0.021
+          runner+principal+secondary: 0.016
+          nobody: 0.005
+        levels_dropped: 3
+        chain:
+        - level: seventh|at_most_min_seventh_span|mid
+          n: 41
+          kept: false
+        - level: seventh|at_most_min_seventh_span
+          n: 342
+          kept: false
+        - level: seventh
+          n: 356
+          kept: false
+        - level: (all)
+          n: 435
+          kept: true
+      seventh|at_most_min_seventh_span|top:
+        n: 201
+        observed:
+          runner: 0.458
+          principal: 0.209
+          secondary: 0.149
+          runner+principal: 0.085
+          runner+secondary: 0.065
+          principal+secondary: 0.02
+          runner+principal+secondary: 0.01
+          nobody: 0.005
+        used: (all)
+        used_n: 435
+        distribution:
+          runner: 0.421
+          principal: 0.23
+          secondary: 0.163
+          runner+principal: 0.083
+          runner+secondary: 0.062
+          principal+secondary: 0.021
+          runner+principal+secondary: 0.016
+          nobody: 0.005
+        levels_dropped: 3
+        chain:
+        - level: seventh|at_most_min_seventh_span|top
+          n: 201
+          kept: false
+        - level: seventh|at_most_min_seventh_span
+          n: 342
+          kept: false
+        - level: seventh
+          n: 356
+          kept: false
+        - level: (all)
+          n: 435
+          kept: true
+      seventh|longer_than_min_seventh_span|bass:
+        n: 2
+        observed:
+          runner: 0.5
+          runner+principal+secondary: 0.5
+        used: seventh|longer_than_min_seventh_span
+        used_n: 14
+        distribution:
+          runner: 0.214
+          runner+principal+secondary: 0.214
+          secondary: 0.214
+          principal: 0.143
+          runner+secondary: 0.143
+          runner+principal: 0.071
+        levels_dropped: 1
+        chain:
+        - level: seventh|longer_than_min_seventh_span|bass
+          n: 2
+          kept: false
+        - level: seventh|longer_than_min_seventh_span
+          n: 14
+          kept: true
+        - level: seventh
+          n: 356
+          kept: false
+        - level: (all)
+          n: 435
+          kept: true
+      seventh|longer_than_min_seventh_span|mid:
+        n: 3
+        observed:
+          runner: 0.333
+          runner+principal+secondary: 0.333
+          secondary: 0.333
+        used: seventh|longer_than_min_seventh_span
+        used_n: 14
+        distribution:
+          runner: 0.214
+          runner+principal+secondary: 0.214
+          secondary: 0.214
+          principal: 0.143
+          runner+secondary: 0.143
+          runner+principal: 0.071
+        levels_dropped: 1
+        chain:
+        - level: seventh|longer_than_min_seventh_span|mid
+          n: 3
+          kept: false
+        - level: seventh|longer_than_min_seventh_span
+          n: 14
+          kept: true
+        - level: seventh
+          n: 356
+          kept: false
+        - level: (all)
+          n: 435
+          kept: true
+      seventh|longer_than_min_seventh_span|top:
+        n: 9
+        observed:
+          principal: 0.222
+          runner+secondary: 0.222
+          secondary: 0.222
+          runner: 0.111
+          runner+principal: 0.111
+          runner+principal+secondary: 0.111
+        used: seventh|longer_than_min_seventh_span
+        used_n: 14
+        distribution:
+          runner: 0.214
+          runner+principal+secondary: 0.214
+          secondary: 0.214
+          principal: 0.143
+          runner+secondary: 0.143
+          runner+principal: 0.071
+        levels_dropped: 1
+        chain:
+        - level: seventh|longer_than_min_seventh_span|top
+          n: 9
+          kept: false
+        - level: seventh|longer_than_min_seventh_span
+          n: 14
+          kept: true
+        - level: seventh
+          n: 356
+          kept: false
+        - level: (all)
+          n: 435
+          kept: true
+  every_bar_by_rank:
+    altered_fifth|half_bar_to_bar:
+      n: 32
+      shares:
+        bass: 0.344
+        top: 0.344
+        mid: 0.219
+        top+bass: 0.031
+        top+mid: 0.031
+        mid+bass: 0.031
+    altered_fifth|under_half_bar:
+      n: 113
+      shares:
+        top: 0.407
+        bass: 0.274
+        mid: 0.239
+        top+bass: 0.035
+        mid+bass: 0.018
+        top+mid: 0.018
+        nobody: 0.009
+    seventh|bar_or_longer:
+      n: 46
+      shares:
+        top: 0.326
+        top+mid+bass: 0.174
+        mid: 0.152
+        top+mid: 0.109
+        bass: 0.087
+        mid+bass: 0.087
+        top+bass: 0.065
+    seventh|half_bar_to_bar:
+      n: 120
+      shares:
+        top: 0.358
+        bass: 0.283
+        mid: 0.167
+        top+bass: 0.075
+        mid+bass: 0.058
+        top+mid: 0.05
+        top+mid+bass: 0.008
+    seventh|under_half_bar:
+      n: 434
+      shares:
+        top: 0.357
+        bass: 0.244
+        mid: 0.228
+        top+bass: 0.067
+        mid+bass: 0.058
+        top+mid: 0.035
+        top+mid+bass: 0.007
+        nobody: 0.005
+fig3:
+  caveat: '#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them;
+    quote-class and checker-calibration results inherit this'
+  labels: tHarmony beat-window rows; a quality tone per theory.chord_spelling.quality_tone_pcs (HEAD)
+  windows_by_span:
+    all_windows:
+      n: 1250
+      shares:
+        under_half_bar: 0.768
+        half_bar_to_bar: 0.166
+        bar_or_longer: 0.066
+    altered_fifth:
+      n: 195
+      shares:
+        under_half_bar: 0.821
+        half_bar_to_bar: 0.174
+        bar_or_longer: 0.005
+    seventh:
+      n: 781
+      shares:
+        under_half_bar: 0.754
+        half_bar_to_bar: 0.165
+        bar_or_longer: 0.081
+  lone_runner_bars_by_span_vs_bar:
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - tone
+    - span_vs_bar
+    - runner_seat
+    cells_backed_off: 12
+    cells:
+      altered_fifth|bar_or_longer|top:
+        n: 1
+        observed:
+          secondary: 1.0
+        used: altered_fifth
+        used_n: 90
+        distribution:
+          runner: 0.389
+          secondary: 0.289
+          principal: 0.233
+          runner+principal: 0.033
+          runner+secondary: 0.033
+          nobody: 0.011
+          principal+secondary: 0.011
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|bar_or_longer|top
+          n: 1
+          kept: false
+        - level: altered_fifth|bar_or_longer
+          n: 1
+          kept: false
+        - level: altered_fifth
+          n: 90
+          kept: true
+        - level: (all)
+          n: 500
+          kept: true
+      altered_fifth|half_bar_to_bar|bass:
+        n: 10
+        observed:
+          runner: 0.5
+          principal: 0.2
+          secondary: 0.2
+          runner+principal: 0.1
+        used: altered_fifth
+        used_n: 90
+        distribution:
+          runner: 0.389
+          secondary: 0.289
+          principal: 0.233
+          runner+principal: 0.033
+          runner+secondary: 0.033
+          nobody: 0.011
+          principal+secondary: 0.011
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|half_bar_to_bar|bass
+          n: 10
+          kept: false
+        - level: altered_fifth|half_bar_to_bar
+          n: 24
+          kept: false
+        - level: altered_fifth
+          n: 90
+          kept: true
+        - level: (all)
+          n: 500
+          kept: true
+      altered_fifth|half_bar_to_bar|mid:
+        n: 3
+        observed:
+          runner: 0.667
+          secondary: 0.333
+        used: altered_fifth
+        used_n: 90
+        distribution:
+          runner: 0.389
+          secondary: 0.289
+          principal: 0.233
+          runner+principal: 0.033
+          runner+secondary: 0.033
+          nobody: 0.011
+          principal+secondary: 0.011
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|half_bar_to_bar|mid
+          n: 3
+          kept: false
+        - level: altered_fifth|half_bar_to_bar
+          n: 24
+          kept: false
+        - level: altered_fifth
+          n: 90
+          kept: true
+        - level: (all)
+          n: 500
+          kept: true
+      altered_fifth|half_bar_to_bar|top:
+        n: 11
+        observed:
+          runner: 0.364
+          secondary: 0.273
+          runner+secondary: 0.182
+          principal: 0.091
+          principal+secondary: 0.091
+        used: altered_fifth
+        used_n: 90
+        distribution:
+          runner: 0.389
+          secondary: 0.289
+          principal: 0.233
+          runner+principal: 0.033
+          runner+secondary: 0.033
+          nobody: 0.011
+          principal+secondary: 0.011
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|half_bar_to_bar|top
+          n: 11
+          kept: false
+        - level: altered_fifth|half_bar_to_bar
+          n: 24
+          kept: false
+        - level: altered_fifth
+          n: 90
+          kept: true
+        - level: (all)
+          n: 500
+          kept: true
+      altered_fifth|under_half_bar|bass:
+        n: 28
+        observed:
+          principal: 0.393
+          runner: 0.321
+          secondary: 0.25
+          runner+principal: 0.036
+        used: altered_fifth
+        used_n: 90
+        distribution:
+          runner: 0.389
+          secondary: 0.289
+          principal: 0.233
+          runner+principal: 0.033
+          runner+secondary: 0.033
+          nobody: 0.011
+          principal+secondary: 0.011
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|under_half_bar|bass
+          n: 28
+          kept: false
+        - level: altered_fifth|under_half_bar
+          n: 65
+          kept: false
+        - level: altered_fifth
+          n: 90
+          kept: true
+        - level: (all)
+          n: 500
+          kept: true
+      altered_fifth|under_half_bar|mid:
+        n: 3
+        observed:
+          secondary: 1.0
+        used: altered_fifth|under_half_bar|mid
+        used_n: 3
+        distribution:
+          secondary: 1.0
+        levels_dropped: 0
+        chain:
+        - level: altered_fifth|under_half_bar|mid
+          n: 3
+          kept: true
+        - level: altered_fifth|under_half_bar
+          n: 65
+          kept: false
+        - level: altered_fifth
+          n: 90
+          kept: true
+        - level: (all)
+          n: 500
+          kept: true
+      altered_fifth|under_half_bar|top:
+        n: 34
+        observed:
+          runner: 0.441
+          secondary: 0.265
+          principal: 0.206
+          nobody: 0.029
+          runner+principal: 0.029
+          runner+secondary: 0.029
+        used: altered_fifth
+        used_n: 90
+        distribution:
+          runner: 0.389
+          secondary: 0.289
+          principal: 0.233
+          runner+principal: 0.033
+          runner+secondary: 0.033
+          nobody: 0.011
+          principal+secondary: 0.011
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|under_half_bar|top
+          n: 34
+          kept: false
+        - level: altered_fifth|under_half_bar
+          n: 65
+          kept: false
+        - level: altered_fifth
+          n: 90
+          kept: true
+        - level: (all)
+          n: 500
+          kept: true
+      seventh|bar_or_longer|bass:
+        n: 5
+        observed:
+          principal+secondary: 0.4
+          runner+principal+secondary: 0.4
+          runner: 0.2
+        used: seventh|bar_or_longer|bass
+        used_n: 5
+        distribution:
+          principal+secondary: 0.4
+          runner+principal+secondary: 0.4
+          runner: 0.2
+        levels_dropped: 0
+        chain:
+        - level: seventh|bar_or_longer|bass
+          n: 5
+          kept: true
+        - level: seventh|bar_or_longer
+          n: 46
+          kept: true
+        - level: seventh
+          n: 410
+          kept: false
+        - level: (all)
+          n: 500
+          kept: true
+      seventh|bar_or_longer|mid:
+        n: 5
+        observed:
+          runner+principal: 0.4
+          runner: 0.2
+          runner+principal+secondary: 0.2
+          secondary: 0.2
+        used: seventh|bar_or_longer|mid
+        used_n: 5
+        distribution:
+          runner+principal: 0.4
+          runner: 0.2
+          runner+principal+secondary: 0.2
+          secondary: 0.2
+        levels_dropped: 0
+        chain:
+        - level: seventh|bar_or_longer|mid
+          n: 5
+          kept: true
+        - level: seventh|bar_or_longer
+          n: 46
+          kept: true
+        - level: seventh
+          n: 410
+          kept: false
+        - level: (all)
+          n: 500
+          kept: true
+      seventh|bar_or_longer|top:
+        n: 36
+        observed:
+          runner: 0.444
+          principal: 0.222
+          secondary: 0.139
+          runner+secondary: 0.083
+          runner+principal: 0.056
+          principal+secondary: 0.028
+          runner+principal+secondary: 0.028
+        used: seventh|bar_or_longer
+        used_n: 46
+        distribution:
+          runner: 0.391
+          principal: 0.174
+          secondary: 0.13
+          runner+principal: 0.087
+          runner+principal+secondary: 0.087
+          principal+secondary: 0.065
+          runner+secondary: 0.065
+        levels_dropped: 1
+        chain:
+        - level: seventh|bar_or_longer|top
+          n: 36
+          kept: false
+        - level: seventh|bar_or_longer
+          n: 46
+          kept: true
+        - level: seventh
+          n: 410
+          kept: false
+        - level: (all)
+          n: 500
+          kept: true
+      seventh|half_bar_to_bar|bass:
+        n: 19
+        observed:
+          runner: 0.421
+          runner+principal: 0.263
+          principal: 0.158
+          secondary: 0.105
+          runner+secondary: 0.053
+        used: seventh|half_bar_to_bar|bass
+        used_n: 19
+        distribution:
+          runner: 0.421
+          runner+principal: 0.263
+          principal: 0.158
+          secondary: 0.105
+          runner+secondary: 0.053
+        levels_dropped: 0
+        chain:
+        - level: seventh|half_bar_to_bar|bass
+          n: 19
+          kept: true
+        - level: seventh|half_bar_to_bar
+          n: 85
+          kept: false
+        - level: seventh
+          n: 410
+          kept: false
+        - level: (all)
+          n: 500
+          kept: true
+      seventh|half_bar_to_bar|mid:
+        n: 4
+        observed:
+          runner: 0.75
+          principal: 0.25
+        used: (all)
+        used_n: 500
+        distribution:
+          runner: 0.422
+          principal: 0.22
+          secondary: 0.17
+          runner+principal: 0.078
+          runner+secondary: 0.07
+          principal+secondary: 0.022
+          runner+principal+secondary: 0.014
+          nobody: 0.004
+        levels_dropped: 3
+        chain:
+        - level: seventh|half_bar_to_bar|mid
+          n: 4
+          kept: false
+        - level: seventh|half_bar_to_bar
+          n: 85
+          kept: false
+        - level: seventh
+          n: 410
+          kept: false
+        - level: (all)
+          n: 500
+          kept: true
+      seventh|half_bar_to_bar|top:
+        n: 62
+        observed:
+          runner: 0.532
+          principal: 0.258
+          runner+principal: 0.065
+          runner+secondary: 0.065
+          secondary: 0.065
+          principal+secondary: 0.016
+        used: (all)
+        used_n: 500
+        distribution:
+          runner: 0.422
+          principal: 0.22
+          secondary: 0.17
+          runner+principal: 0.078
+          runner+secondary: 0.07
+          principal+secondary: 0.022
+          runner+principal+secondary: 0.014
+          nobody: 0.004
+        levels_dropped: 3
+        chain:
+        - level: seventh|half_bar_to_bar|top
+          n: 62
+          kept: false
+        - level: seventh|half_bar_to_bar
+          n: 85
+          kept: false
+        - level: seventh
+          n: 410
+          kept: false
+        - level: (all)
+          n: 500
+          kept: true
+      seventh|under_half_bar|bass:
+        n: 94
+        observed:
+          runner: 0.362
+          principal: 0.287
+          secondary: 0.138
+          runner+principal: 0.096
+          runner+secondary: 0.074
+          principal+secondary: 0.032
+          runner+principal+secondary: 0.011
+        used: (all)
+        used_n: 500
+        distribution:
+          runner: 0.422
+          principal: 0.22
+          secondary: 0.17
+          runner+principal: 0.078
+          runner+secondary: 0.07
+          principal+secondary: 0.022
+          runner+principal+secondary: 0.014
+          nobody: 0.004
+        levels_dropped: 3
+        chain:
+        - level: seventh|under_half_bar|bass
+          n: 94
+          kept: false
+        - level: seventh|under_half_bar
+          n: 279
+          kept: false
+        - level: seventh
+          n: 410
+          kept: false
+        - level: (all)
+          n: 500
+          kept: true
+      seventh|under_half_bar|mid:
+        n: 44
+        observed:
+          runner: 0.5
+          principal: 0.159
+          secondary: 0.159
+          runner+secondary: 0.136
+          runner+principal: 0.045
+        used: (all)
+        used_n: 500
+        distribution:
+          runner: 0.422
+          principal: 0.22
+          secondary: 0.17
+          runner+principal: 0.078
+          runner+secondary: 0.07
+          principal+secondary: 0.022
+          runner+principal+secondary: 0.014
+          nobody: 0.004
+        levels_dropped: 3
+        chain:
+        - level: seventh|under_half_bar|mid
+          n: 44
+          kept: false
+        - level: seventh|under_half_bar
+          n: 279
+          kept: false
+        - level: seventh
+          n: 410
+          kept: false
+        - level: (all)
+          n: 500
+          kept: true
+      seventh|under_half_bar|top:
+        n: 141
+        observed:
+          runner: 0.411
+          principal: 0.191
+          secondary: 0.191
+          runner+principal: 0.085
+          runner+secondary: 0.078
+          principal+secondary: 0.021
+          runner+principal+secondary: 0.014
+          nobody: 0.007
+        used: (all)
+        used_n: 500
+        distribution:
+          runner: 0.422
+          principal: 0.22
+          secondary: 0.17
+          runner+principal: 0.078
+          runner+secondary: 0.07
+          principal+secondary: 0.022
+          runner+principal+secondary: 0.014
+          nobody: 0.004
+        levels_dropped: 3
+        chain:
+        - level: seventh|under_half_bar|top
+          n: 141
+          kept: false
+        - level: seventh|under_half_bar
+          n: 279
+          kept: false
+        - level: seventh
+          n: 410
+          kept: false
+        - level: (all)
+          n: 500
+          kept: true
+  lone_runner_bars_by_span_vs_min_seventh_span:
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - tone
+    - span_vs_min_seventh_span
+    - runner_seat
+    cells_backed_off: 9
+    cells:
+      altered_fifth|at_most_min_seventh_span|bass:
+        n: 38
+        observed:
+          runner: 0.368
+          principal: 0.342
+          secondary: 0.237
+          runner+principal: 0.053
+        used: altered_fifth
+        used_n: 90
+        distribution:
+          runner: 0.389
+          secondary: 0.289
+          principal: 0.233
+          runner+principal: 0.033
+          runner+secondary: 0.033
+          nobody: 0.011
+          principal+secondary: 0.011
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|at_most_min_seventh_span|bass
+          n: 38
+          kept: false
+        - level: altered_fifth|at_most_min_seventh_span
+          n: 89
+          kept: false
+        - level: altered_fifth
+          n: 90
+          kept: true
+        - level: (all)
+          n: 500
+          kept: true
+      altered_fifth|at_most_min_seventh_span|mid:
+        n: 6
+        observed:
+          secondary: 0.667
+          runner: 0.333
+        used: altered_fifth|at_most_min_seventh_span|mid
+        used_n: 6
+        distribution:
+          secondary: 0.667
+          runner: 0.333
+        levels_dropped: 0
+        chain:
+        - level: altered_fifth|at_most_min_seventh_span|mid
+          n: 6
+          kept: true
+        - level: altered_fifth|at_most_min_seventh_span
+          n: 89
+          kept: false
+        - level: altered_fifth
+          n: 90
+          kept: true
+        - level: (all)
+          n: 500
+          kept: true
+      altered_fifth|at_most_min_seventh_span|top:
+        n: 45
+        observed:
+          runner: 0.422
+          secondary: 0.267
+          principal: 0.178
+          runner+secondary: 0.067
+          nobody: 0.022
+          principal+secondary: 0.022
+          runner+principal: 0.022
+        used: altered_fifth
+        used_n: 90
+        distribution:
+          runner: 0.389
+          secondary: 0.289
+          principal: 0.233
+          runner+principal: 0.033
+          runner+secondary: 0.033
+          nobody: 0.011
+          principal+secondary: 0.011
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|at_most_min_seventh_span|top
+          n: 45
+          kept: false
+        - level: altered_fifth|at_most_min_seventh_span
+          n: 89
+          kept: false
+        - level: altered_fifth
+          n: 90
+          kept: true
+        - level: (all)
+          n: 500
+          kept: true
+      altered_fifth|longer_than_min_seventh_span|top:
+        n: 1
+        observed:
+          secondary: 1.0
+        used: altered_fifth
+        used_n: 90
+        distribution:
+          runner: 0.389
+          secondary: 0.289
+          principal: 0.233
+          runner+principal: 0.033
+          runner+secondary: 0.033
+          nobody: 0.011
+          principal+secondary: 0.011
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|longer_than_min_seventh_span|top
+          n: 1
+          kept: false
+        - level: altered_fifth|longer_than_min_seventh_span
+          n: 1
+          kept: false
+        - level: altered_fifth
+          n: 90
+          kept: true
+        - level: (all)
+          n: 500
+          kept: true
+      seventh|at_most_min_seventh_span|bass:
+        n: 116
+        observed:
+          runner: 0.362
+          principal: 0.259
+          secondary: 0.129
+          runner+principal: 0.121
+          runner+secondary: 0.069
+          principal+secondary: 0.043
+          runner+principal+secondary: 0.017
+        used: (all)
+        used_n: 500
+        distribution:
+          runner: 0.422
+          principal: 0.22
+          secondary: 0.17
+          runner+principal: 0.078
+          runner+secondary: 0.07
+          principal+secondary: 0.022
+          runner+principal+secondary: 0.014
+          nobody: 0.004
+        levels_dropped: 3
+        chain:
+        - level: seventh|at_most_min_seventh_span|bass
+          n: 116
+          kept: false
+        - level: seventh|at_most_min_seventh_span
+          n: 380
+          kept: false
+        - level: seventh
+          n: 410
+          kept: false
+        - level: (all)
+          n: 500
+          kept: true
+      seventh|at_most_min_seventh_span|mid:
+        n: 50
+        observed:
+          runner: 0.5
+          principal: 0.16
+          secondary: 0.14
+          runner+secondary: 0.12
+          runner+principal: 0.08
+        used: (all)
+        used_n: 500
+        distribution:
+          runner: 0.422
+          principal: 0.22
+          secondary: 0.17
+          runner+principal: 0.078
+          runner+secondary: 0.07
+          principal+secondary: 0.022
+          runner+principal+secondary: 0.014
+          nobody: 0.004
+        levels_dropped: 3
+        chain:
+        - level: seventh|at_most_min_seventh_span|mid
+          n: 50
+          kept: false
+        - level: seventh|at_most_min_seventh_span
+          n: 380
+          kept: false
+        - level: seventh
+          n: 410
+          kept: false
+        - level: (all)
+          n: 500
+          kept: true
+      seventh|at_most_min_seventh_span|top:
+        n: 214
+        observed:
+          runner: 0.449
+          principal: 0.206
+          secondary: 0.154
+          runner+principal: 0.079
+          runner+secondary: 0.075
+          principal+secondary: 0.023
+          runner+principal+secondary: 0.009
+          nobody: 0.005
+        used: (all)
+        used_n: 500
+        distribution:
+          runner: 0.422
+          principal: 0.22
+          secondary: 0.17
+          runner+principal: 0.078
+          runner+secondary: 0.07
+          principal+secondary: 0.022
+          runner+principal+secondary: 0.014
+          nobody: 0.004
+        levels_dropped: 3
+        chain:
+        - level: seventh|at_most_min_seventh_span|top
+          n: 214
+          kept: false
+        - level: seventh|at_most_min_seventh_span
+          n: 380
+          kept: false
+        - level: seventh
+          n: 410
+          kept: false
+        - level: (all)
+          n: 500
+          kept: true
+      seventh|longer_than_min_seventh_span|bass:
+        n: 2
+        observed:
+          runner: 0.5
+          runner+principal+secondary: 0.5
+        used: seventh|longer_than_min_seventh_span
+        used_n: 30
+        distribution:
+          runner: 0.433
+          principal: 0.233
+          secondary: 0.133
+          runner+principal+secondary: 0.1
+          runner+secondary: 0.067
+          runner+principal: 0.033
+        levels_dropped: 1
+        chain:
+        - level: seventh|longer_than_min_seventh_span|bass
+          n: 2
+          kept: false
+        - level: seventh|longer_than_min_seventh_span
+          n: 30
+          kept: true
+        - level: seventh
+          n: 410
+          kept: false
+        - level: (all)
+          n: 500
+          kept: true
+      seventh|longer_than_min_seventh_span|mid:
+        n: 3
+        observed:
+          runner: 0.333
+          runner+principal+secondary: 0.333
+          secondary: 0.333
+        used: seventh|longer_than_min_seventh_span
+        used_n: 30
+        distribution:
+          runner: 0.433
+          principal: 0.233
+          secondary: 0.133
+          runner+principal+secondary: 0.1
+          runner+secondary: 0.067
+          runner+principal: 0.033
+        levels_dropped: 1
+        chain:
+        - level: seventh|longer_than_min_seventh_span|mid
+          n: 3
+          kept: false
+        - level: seventh|longer_than_min_seventh_span
+          n: 30
+          kept: true
+        - level: seventh
+          n: 410
+          kept: false
+        - level: (all)
+          n: 500
+          kept: true
+      seventh|longer_than_min_seventh_span|top:
+        n: 25
+        observed:
+          runner: 0.44
+          principal: 0.28
+          secondary: 0.12
+          runner+secondary: 0.08
+          runner+principal: 0.04
+          runner+principal+secondary: 0.04
+        used: seventh|longer_than_min_seventh_span
+        used_n: 30
+        distribution:
+          runner: 0.433
+          principal: 0.233
+          secondary: 0.133
+          runner+principal+secondary: 0.1
+          runner+secondary: 0.067
+          runner+principal: 0.033
+        levels_dropped: 1
+        chain:
+        - level: seventh|longer_than_min_seventh_span|top
+          n: 25
+          kept: false
+        - level: seventh|longer_than_min_seventh_span
+          n: 30
+          kept: true
+        - level: seventh
+          n: 410
+          kept: false
+        - level: (all)
+          n: 500
+          kept: true
+  every_bar_by_rank:
+    altered_fifth|bar_or_longer:
+      n: 1
+      shares:
+        mid: 1.0
+    altered_fifth|half_bar_to_bar:
+      n: 34
+      shares:
+        bass: 0.324
+        top: 0.324
+        mid: 0.235
+        top+mid: 0.059
+        top+bass: 0.029
+        mid+bass: 0.029
+    altered_fifth|under_half_bar:
+      n: 160
+      shares:
+        top: 0.381
+        bass: 0.294
+        mid: 0.256
+        top+bass: 0.031
+        mid+bass: 0.019
+        top+mid: 0.013
+        nobody: 0.006
+    seventh|bar_or_longer:
+      n: 63
+      shares:
+        top: 0.397
+        bass: 0.159
+        top+mid+bass: 0.127
+        mid: 0.127
+        top+mid: 0.079
+        mid+bass: 0.063
+        top+bass: 0.048
+    seventh|half_bar_to_bar:
+      n: 129
+      shares:
+        top: 0.341
+        bass: 0.279
+        mid: 0.163
+        top+bass: 0.085
+        mid+bass: 0.078
+        top+mid: 0.047
+        top+mid+bass: 0.008
+    seventh|under_half_bar:
+      n: 589
+      shares:
+        top: 0.343
+        bass: 0.261
+        mid: 0.233
+        top+bass: 0.059
+        mid+bass: 0.056
+        top+mid: 0.039
+        top+mid+bass: 0.005
+        nobody: 0.003
+bwv846:
+  caveat: '#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them;
+    quote-class and checker-calibration results inherit this'
+  labels: tHarmony beat-window rows; a quality tone per theory.chord_spelling.quality_tone_pcs (HEAD)
+  windows_by_span:
+    all_windows:
+      n: 35
+      shares:
+        bar_or_longer: 0.714
+        under_half_bar: 0.171
+        half_bar_to_bar: 0.114
+    altered_fifth:
+      n: 4
+      shares:
+        half_bar_to_bar: 0.5
+        bar_or_longer: 0.25
+        under_half_bar: 0.25
+    seventh:
+      n: 20
+      shares:
+        bar_or_longer: 0.8
+        under_half_bar: 0.2
+  lone_runner_bars_by_span_vs_bar:
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - tone
+    - span_vs_bar
+    - runner_seat
+    cells_backed_off: 5
+    cells:
+      altered_fifth|bar_or_longer|top:
+        n: 1
+        observed:
+          secondary: 1.0
+        used: altered_fifth
+        used_n: 4
+        distribution:
+          secondary: 0.5
+          runner: 0.25
+          runner+secondary: 0.25
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|bar_or_longer|top
+          n: 1
+          kept: false
+        - level: altered_fifth|bar_or_longer
+          n: 1
+          kept: false
+        - level: altered_fifth
+          n: 4
+          kept: true
+        - level: (all)
+          n: 24
+          kept: true
+      altered_fifth|half_bar_to_bar|top:
+        n: 2
+        observed:
+          runner+secondary: 0.5
+          secondary: 0.5
+        used: altered_fifth
+        used_n: 4
+        distribution:
+          secondary: 0.5
+          runner: 0.25
+          runner+secondary: 0.25
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|half_bar_to_bar|top
+          n: 2
+          kept: false
+        - level: altered_fifth|half_bar_to_bar
+          n: 2
+          kept: false
+        - level: altered_fifth
+          n: 4
+          kept: true
+        - level: (all)
+          n: 24
+          kept: true
+      altered_fifth|under_half_bar|top:
+        n: 1
+        observed:
+          runner: 1.0
+        used: altered_fifth
+        used_n: 4
+        distribution:
+          secondary: 0.5
+          runner: 0.25
+          runner+secondary: 0.25
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|under_half_bar|top
+          n: 1
+          kept: false
+        - level: altered_fifth|under_half_bar
+          n: 1
+          kept: false
+        - level: altered_fifth
+          n: 4
+          kept: true
+        - level: (all)
+          n: 24
+          kept: true
+      seventh|bar_or_longer|top:
+        n: 16
+        observed:
+          runner: 0.625
+          principal: 0.312
+          secondary: 0.062
+        used: (all)
+        used_n: 24
+        distribution:
+          runner: 0.458
+          principal: 0.25
+          runner+secondary: 0.125
+          secondary: 0.125
+          principal+secondary: 0.042
+        levels_dropped: 3
+        chain:
+        - level: seventh|bar_or_longer|top
+          n: 16
+          kept: false
+        - level: seventh|bar_or_longer
+          n: 16
+          kept: false
+        - level: seventh
+          n: 20
+          kept: false
+        - level: (all)
+          n: 24
+          kept: true
+      seventh|under_half_bar|top:
+        n: 4
+        observed:
+          runner+secondary: 0.5
+          principal: 0.25
+          principal+secondary: 0.25
+        used: seventh|under_half_bar
+        used_n: 4
+        distribution:
+          runner+secondary: 0.5
+          principal: 0.25
+          principal+secondary: 0.25
+        levels_dropped: 1
+        chain:
+        - level: seventh|under_half_bar|top
+          n: 4
+          kept: false
+        - level: seventh|under_half_bar
+          n: 4
+          kept: true
+        - level: seventh
+          n: 20
+          kept: false
+        - level: (all)
+          n: 24
+          kept: true
+  lone_runner_bars_by_span_vs_min_seventh_span:
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - tone
+    - span_vs_min_seventh_span
+    - runner_seat
+    cells_backed_off: 4
+    cells:
+      altered_fifth|at_most_min_seventh_span|top:
+        n: 3
+        observed:
+          runner: 0.333
+          runner+secondary: 0.333
+          secondary: 0.333
+        used: altered_fifth
+        used_n: 4
+        distribution:
+          secondary: 0.5
+          runner: 0.25
+          runner+secondary: 0.25
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|at_most_min_seventh_span|top
+          n: 3
+          kept: false
+        - level: altered_fifth|at_most_min_seventh_span
+          n: 3
+          kept: false
+        - level: altered_fifth
+          n: 4
+          kept: true
+        - level: (all)
+          n: 24
+          kept: true
+      altered_fifth|longer_than_min_seventh_span|top:
+        n: 1
+        observed:
+          secondary: 1.0
+        used: altered_fifth
+        used_n: 4
+        distribution:
+          secondary: 0.5
+          runner: 0.25
+          runner+secondary: 0.25
+        levels_dropped: 2
+        chain:
+        - level: altered_fifth|longer_than_min_seventh_span|top
+          n: 1
+          kept: false
+        - level: altered_fifth|longer_than_min_seventh_span
+          n: 1
+          kept: false
+        - level: altered_fifth
+          n: 4
+          kept: true
+        - level: (all)
+          n: 24
+          kept: true
+      seventh|at_most_min_seventh_span|top:
+        n: 4
+        observed:
+          runner+secondary: 0.5
+          principal: 0.25
+          principal+secondary: 0.25
+        used: seventh|at_most_min_seventh_span
+        used_n: 4
+        distribution:
+          runner+secondary: 0.5
+          principal: 0.25
+          principal+secondary: 0.25
+        levels_dropped: 1
+        chain:
+        - level: seventh|at_most_min_seventh_span|top
+          n: 4
+          kept: false
+        - level: seventh|at_most_min_seventh_span
+          n: 4
+          kept: true
+        - level: seventh
+          n: 20
+          kept: false
+        - level: (all)
+          n: 24
+          kept: true
+      seventh|longer_than_min_seventh_span|top:
+        n: 16
+        observed:
+          runner: 0.625
+          principal: 0.312
+          secondary: 0.062
+        used: (all)
+        used_n: 24
+        distribution:
+          runner: 0.458
+          principal: 0.25
+          runner+secondary: 0.125
+          secondary: 0.125
+          principal+secondary: 0.042
+        levels_dropped: 3
+        chain:
+        - level: seventh|longer_than_min_seventh_span|top
+          n: 16
+          kept: false
+        - level: seventh|longer_than_min_seventh_span
+          n: 16
+          kept: false
+        - level: seventh
+          n: 20
+          kept: false
+        - level: (all)
+          n: 24
+          kept: true
+  every_bar_by_rank:
+    altered_fifth|bar_or_longer:
+      n: 1
+      shares:
+        mid: 1.0
+    altered_fifth|half_bar_to_bar:
+      n: 2
+      shares:
+        mid: 0.5
+        top+mid: 0.5
+    altered_fifth|under_half_bar:
+      n: 1
+      shares:
+        top: 1.0
+    seventh|bar_or_longer:
+      n: 16
+      shares:
+        top: 0.625
+        bass: 0.312
+        mid: 0.062
+    seventh|under_half_bar:
+      n: 4
+      shares:
+        top+mid: 0.5
+        mid+bass: 0.25
+        bass: 0.25
+m11:
+  caveat: '#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them;
+    quote-class and checker-calibration results inherit this'
+  labels: tHarmony beat-window rows; a quality tone per theory.chord_spelling.quality_tone_pcs (HEAD)
+  windows_by_span:
+    all_windows:
+      n: 350
+      shares:
+        under_half_bar: 0.926
+        half_bar_to_bar: 0.06
+        bar_or_longer: 0.014
+    altered_fifth:
+      n: 64
+      shares:
+        under_half_bar: 0.984
+        half_bar_to_bar: 0.016
+    seventh:
+      n: 216
+      shares:
+        under_half_bar: 0.926
+        half_bar_to_bar: 0.06
+        bar_or_longer: 0.014
+  lone_runner_bars_by_span_vs_bar:
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - tone
+    - span_vs_bar
+    - runner_seat
+    cells_backed_off: 9
+    cells:
+      altered_fifth|half_bar_to_bar|bass:
+        n: 1
+        observed:
+          runner: 1.0
+        used: (all)
+        used_n: 132
+        distribution:
+          runner: 0.318
+          principal: 0.258
+          secondary: 0.235
+          runner+secondary: 0.076
+          runner+principal: 0.068
+          nobody: 0.015
+          principal+secondary: 0.015
+          runner+principal+secondary: 0.015
+        levels_dropped: 3
+        chain:
+        - level: altered_fifth|half_bar_to_bar|bass
+          n: 1
+          kept: false
+        - level: altered_fifth|half_bar_to_bar
+          n: 1
+          kept: false
+        - level: altered_fifth
+          n: 29
+          kept: false
+        - level: (all)
+          n: 132
+          kept: true
+      altered_fifth|under_half_bar|bass:
+        n: 8
+        observed:
+          principal: 0.375
+          runner: 0.25
+          secondary: 0.25
+          runner+principal: 0.125
+        used: (all)
+        used_n: 132
+        distribution:
+          runner: 0.318
+          principal: 0.258
+          secondary: 0.235
+          runner+secondary: 0.076
+          runner+principal: 0.068
+          nobody: 0.015
+          principal+secondary: 0.015
+          runner+principal+secondary: 0.015
+        levels_dropped: 3
+        chain:
+        - level: altered_fifth|under_half_bar|bass
+          n: 8
+          kept: false
+        - level: altered_fifth|under_half_bar
+          n: 28
+          kept: false
+        - level: altered_fifth
+          n: 29
+          kept: false
+        - level: (all)
+          n: 132
+          kept: true
+      altered_fifth|under_half_bar|mid:
+        n: 3
+        observed:
+          secondary: 1.0
+        used: altered_fifth|under_half_bar|mid
+        used_n: 3
+        distribution:
+          secondary: 1.0
+        levels_dropped: 0
+        chain:
+        - level: altered_fifth|under_half_bar|mid
+          n: 3
+          kept: true
+        - level: altered_fifth|under_half_bar
+          n: 28
+          kept: false
+        - level: altered_fifth
+          n: 29
+          kept: false
+        - level: (all)
+          n: 132
+          kept: true
+      altered_fifth|under_half_bar|top:
+        n: 17
+        observed:
+          runner: 0.529
+          secondary: 0.235
+          principal: 0.176
+          nobody: 0.059
+        used: (all)
+        used_n: 132
+        distribution:
+          runner: 0.318
+          principal: 0.258
+          secondary: 0.235
+          runner+secondary: 0.076
+          runner+principal: 0.068
+          nobody: 0.015
+          principal+secondary: 0.015
+          runner+principal+secondary: 0.015
+        levels_dropped: 3
+        chain:
+        - level: altered_fifth|under_half_bar|top
+          n: 17
+          kept: false
+        - level: altered_fifth|under_half_bar
+          n: 28
+          kept: false
+        - level: altered_fifth
+          n: 29
+          kept: false
+        - level: (all)
+          n: 132
+          kept: true
+      seventh|bar_or_longer|top:
+        n: 1
+        observed:
+          secondary: 1.0
+        used: (all)
+        used_n: 132
+        distribution:
+          runner: 0.318
+          principal: 0.258
+          secondary: 0.235
+          runner+secondary: 0.076
+          runner+principal: 0.068
+          nobody: 0.015
+          principal+secondary: 0.015
+          runner+principal+secondary: 0.015
+        levels_dropped: 3
+        chain:
+        - level: seventh|bar_or_longer|top
+          n: 1
+          kept: false
+        - level: seventh|bar_or_longer
+          n: 1
+          kept: false
+        - level: seventh
+          n: 103
+          kept: false
+        - level: (all)
+          n: 132
+          kept: true
+      seventh|half_bar_to_bar|bass:
+        n: 3
+        observed:
+          principal: 0.333
+          runner+secondary: 0.333
+          secondary: 0.333
+        used: (all)
+        used_n: 132
+        distribution:
+          runner: 0.318
+          principal: 0.258
+          secondary: 0.235
+          runner+secondary: 0.076
+          runner+principal: 0.068
+          nobody: 0.015
+          principal+secondary: 0.015
+          runner+principal+secondary: 0.015
+        levels_dropped: 3
+        chain:
+        - level: seventh|half_bar_to_bar|bass
+          n: 3
+          kept: false
+        - level: seventh|half_bar_to_bar
+          n: 7
+          kept: false
+        - level: seventh
+          n: 103
+          kept: false
+        - level: (all)
+          n: 132
+          kept: true
+      seventh|half_bar_to_bar|top:
+        n: 4
+        observed:
+          principal: 0.25
+          runner: 0.25
+          runner+secondary: 0.25
+          secondary: 0.25
+        used: (all)
+        used_n: 132
+        distribution:
+          runner: 0.318
+          principal: 0.258
+          secondary: 0.235
+          runner+secondary: 0.076
+          runner+principal: 0.068
+          nobody: 0.015
+          principal+secondary: 0.015
+          runner+principal+secondary: 0.015
+        levels_dropped: 3
+        chain:
+        - level: seventh|half_bar_to_bar|top
+          n: 4
+          kept: false
+        - level: seventh|half_bar_to_bar
+          n: 7
+          kept: false
+        - level: seventh
+          n: 103
+          kept: false
+        - level: (all)
+          n: 132
+          kept: true
+      seventh|under_half_bar|bass:
+        n: 34
+        observed:
+          principal: 0.324
+          runner: 0.294
+          secondary: 0.206
+          runner+secondary: 0.088
+          runner+principal: 0.059
+          principal+secondary: 0.029
+        used: (all)
+        used_n: 132
+        distribution:
+          runner: 0.318
+          principal: 0.258
+          secondary: 0.235
+          runner+secondary: 0.076
+          runner+principal: 0.068
+          nobody: 0.015
+          principal+secondary: 0.015
+          runner+principal+secondary: 0.015
+        levels_dropped: 3
+        chain:
+        - level: seventh|under_half_bar|bass
+          n: 34
+          kept: false
+        - level: seventh|under_half_bar
+          n: 95
+          kept: false
+        - level: seventh
+          n: 103
+          kept: false
+        - level: (all)
+          n: 132
+          kept: true
+      seventh|under_half_bar|mid:
+        n: 10
+        observed:
+          principal: 0.4
+          runner: 0.2
+          secondary: 0.2
+          runner+principal: 0.1
+          runner+secondary: 0.1
+        used: (all)
+        used_n: 132
+        distribution:
+          runner: 0.318
+          principal: 0.258
+          secondary: 0.235
+          runner+secondary: 0.076
+          runner+principal: 0.068
+          nobody: 0.015
+          principal+secondary: 0.015
+          runner+principal+secondary: 0.015
+        levels_dropped: 3
+        chain:
+        - level: seventh|under_half_bar|mid
+          n: 10
+          kept: false
+        - level: seventh|under_half_bar
+          n: 95
+          kept: false
+        - level: seventh
+          n: 103
+          kept: false
+        - level: (all)
+          n: 132
+          kept: true
+      seventh|under_half_bar|top:
+        n: 51
+        observed:
+          runner: 0.333
+          principal: 0.216
+          secondary: 0.196
+          runner+principal: 0.098
+          runner+secondary: 0.078
+          runner+principal+secondary: 0.039
+          nobody: 0.02
+          principal+secondary: 0.02
+        used: (all)
+        used_n: 132
+        distribution:
+          runner: 0.318
+          principal: 0.258
+          secondary: 0.235
+          runner+secondary: 0.076
+          runner+principal: 0.068
+          nobody: 0.015
+          principal+secondary: 0.015
+          runner+principal+secondary: 0.015
+        levels_dropped: 3
+        chain:
+        - level: seventh|under_half_bar|top
+          n: 51
+          kept: false
+        - level: seventh|under_half_bar
+          n: 95
+          kept: false
+        - level: seventh
+          n: 103
+          kept: false
+        - level: (all)
+          n: 132
+          kept: true
+  lone_runner_bars_by_span_vs_min_seventh_span:
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - tone
+    - span_vs_min_seventh_span
+    - runner_seat
+    cells_backed_off: 6
+    cells:
+      altered_fifth|at_most_min_seventh_span|bass:
+        n: 9
+        observed:
+          principal: 0.333
+          runner: 0.333
+          secondary: 0.222
+          runner+principal: 0.111
+        used: (all)
+        used_n: 132
+        distribution:
+          runner: 0.318
+          principal: 0.258
+          secondary: 0.235
+          runner+secondary: 0.076
+          runner+principal: 0.068
+          nobody: 0.015
+          principal+secondary: 0.015
+          runner+principal+secondary: 0.015
+        levels_dropped: 3
+        chain:
+        - level: altered_fifth|at_most_min_seventh_span|bass
+          n: 9
+          kept: false
+        - level: altered_fifth|at_most_min_seventh_span
+          n: 29
+          kept: false
+        - level: altered_fifth
+          n: 29
+          kept: false
+        - level: (all)
+          n: 132
+          kept: true
+      altered_fifth|at_most_min_seventh_span|mid:
+        n: 3
+        observed:
+          secondary: 1.0
+        used: altered_fifth|at_most_min_seventh_span|mid
+        used_n: 3
+        distribution:
+          secondary: 1.0
+        levels_dropped: 0
+        chain:
+        - level: altered_fifth|at_most_min_seventh_span|mid
+          n: 3
+          kept: true
+        - level: altered_fifth|at_most_min_seventh_span
+          n: 29
+          kept: false
+        - level: altered_fifth
+          n: 29
+          kept: false
+        - level: (all)
+          n: 132
+          kept: true
+      altered_fifth|at_most_min_seventh_span|top:
+        n: 17
+        observed:
+          runner: 0.529
+          secondary: 0.235
+          principal: 0.176
+          nobody: 0.059
+        used: (all)
+        used_n: 132
+        distribution:
+          runner: 0.318
+          principal: 0.258
+          secondary: 0.235
+          runner+secondary: 0.076
+          runner+principal: 0.068
+          nobody: 0.015
+          principal+secondary: 0.015
+          runner+principal+secondary: 0.015
+        levels_dropped: 3
+        chain:
+        - level: altered_fifth|at_most_min_seventh_span|top
+          n: 17
+          kept: false
+        - level: altered_fifth|at_most_min_seventh_span
+          n: 29
+          kept: false
+        - level: altered_fifth
+          n: 29
+          kept: false
+        - level: (all)
+          n: 132
+          kept: true
+      seventh|at_most_min_seventh_span|bass:
+        n: 37
+        observed:
+          principal: 0.324
+          runner: 0.27
+          secondary: 0.216
+          runner+secondary: 0.108
+          runner+principal: 0.054
+          principal+secondary: 0.027
+        used: (all)
+        used_n: 132
+        distribution:
+          runner: 0.318
+          principal: 0.258
+          secondary: 0.235
+          runner+secondary: 0.076
+          runner+principal: 0.068
+          nobody: 0.015
+          principal+secondary: 0.015
+          runner+principal+secondary: 0.015
+        levels_dropped: 3
+        chain:
+        - level: seventh|at_most_min_seventh_span|bass
+          n: 37
+          kept: false
+        - level: seventh|at_most_min_seventh_span
+          n: 102
+          kept: false
+        - level: seventh
+          n: 103
+          kept: false
+        - level: (all)
+          n: 132
+          kept: true
+      seventh|at_most_min_seventh_span|mid:
+        n: 10
+        observed:
+          principal: 0.4
+          runner: 0.2
+          secondary: 0.2
+          runner+principal: 0.1
+          runner+secondary: 0.1
+        used: (all)
+        used_n: 132
+        distribution:
+          runner: 0.318
+          principal: 0.258
+          secondary: 0.235
+          runner+secondary: 0.076
+          runner+principal: 0.068
+          nobody: 0.015
+          principal+secondary: 0.015
+          runner+principal+secondary: 0.015
+        levels_dropped: 3
+        chain:
+        - level: seventh|at_most_min_seventh_span|mid
+          n: 10
+          kept: false
+        - level: seventh|at_most_min_seventh_span
+          n: 102
+          kept: false
+        - level: seventh
+          n: 103
+          kept: false
+        - level: (all)
+          n: 132
+          kept: true
+      seventh|at_most_min_seventh_span|top:
+        n: 55
+        observed:
+          runner: 0.327
+          principal: 0.218
+          secondary: 0.2
+          runner+principal: 0.091
+          runner+secondary: 0.091
+          runner+principal+secondary: 0.036
+          nobody: 0.018
+          principal+secondary: 0.018
+        used: (all)
+        used_n: 132
+        distribution:
+          runner: 0.318
+          principal: 0.258
+          secondary: 0.235
+          runner+secondary: 0.076
+          runner+principal: 0.068
+          nobody: 0.015
+          principal+secondary: 0.015
+          runner+principal+secondary: 0.015
+        levels_dropped: 3
+        chain:
+        - level: seventh|at_most_min_seventh_span|top
+          n: 55
+          kept: false
+        - level: seventh|at_most_min_seventh_span
+          n: 102
+          kept: false
+        - level: seventh
+          n: 103
+          kept: false
+        - level: (all)
+          n: 132
+          kept: true
+      seventh|longer_than_min_seventh_span|top:
+        n: 1
+        observed:
+          secondary: 1.0
+        used: (all)
+        used_n: 132
+        distribution:
+          runner: 0.318
+          principal: 0.258
+          secondary: 0.235
+          runner+secondary: 0.076
+          runner+principal: 0.068
+          nobody: 0.015
+          principal+secondary: 0.015
+          runner+principal+secondary: 0.015
+        levels_dropped: 3
+        chain:
+        - level: seventh|longer_than_min_seventh_span|top
+          n: 1
+          kept: false
+        - level: seventh|longer_than_min_seventh_span
+          n: 1
+          kept: false
+        - level: seventh
+          n: 103
+          kept: false
+        - level: (all)
+          n: 132
+          kept: true
+  every_bar_by_rank:
+    altered_fifth|half_bar_to_bar:
+      n: 1
+      shares:
+        bass: 1.0
+    altered_fifth|under_half_bar:
+      n: 63
+      shares:
+        top: 0.381
+        mid: 0.286
+        bass: 0.27
+        top+bass: 0.032
+        nobody: 0.016
+        mid+bass: 0.016
+    seventh|bar_or_longer:
+      n: 3
+      shares:
+        mid: 0.667
+        top+mid+bass: 0.333
+    seventh|half_bar_to_bar:
+      n: 13
+      shares:
+        mid: 0.231
+        bass: 0.231
+        top: 0.231
+        mid+bass: 0.154
+        top+mid: 0.077
+        top+mid+bass: 0.077
+    seventh|under_half_bar:
+      n: 200
+      shares:
+        top: 0.32
+        mid: 0.26
+        bass: 0.235
+        mid+bass: 0.07
+        top+bass: 0.06
+        top+mid: 0.035
+        top+mid+bass: 0.01
+        nobody: 0.01

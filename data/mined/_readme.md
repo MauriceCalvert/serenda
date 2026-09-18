@@ -15,8 +15,22 @@ mines on the 2026-09-17 corpus. `motion_preludes` (20 preludes named by BWV numb
 --max-actuators 2`) stay on the **2026-08-03** stamp: no consumer of the current campaign
 reads them, and re-mining them is its own act. `canon2v` carries no `grammars/`,
 `figure_recipes.yaml`, `cell_vocabulary.yaml` or `run.json`, and is **evidence only**: three
-Tier-3 design docs cite its measurements and no code reads it, a legitimate state for a
-mined slice. `_corpus/` is not a slice: its corpus-wide tables have their own `_readme.md`.
+Tier-3 design docs cite its measurements and no code reads it, a legitimate state for a mined
+slice. `sinfonias/` holds one file, `weave_grammar.yaml`, written by
+`tools/mine_sinfonia_weave.py` rather than this pipeline; no `src/` or `tests/` code loads it.
+`nvoice/` is the N-voice prelude design's S0 measurement home (`docs/Tier3_Design/prelude_voices.md`
+§10), one folder per topic, each with a `provenance.json` holding the corpus stamp and its populations
+as (catalog, number, ordinal) triples; `nvoice/populations/` is written by `tools/nvoice_corpus.py` and records each pinned population's
+re-derivation, its rejects, the bar-clock census and the criteria the run read. It is the staged
+PROOF, not the pin: the authored populations and criteria are `data/selection/` (a different file,
+confusingly with the same name -- see that folder's `_readme.md`), and this one is what the corpus
+said about them.
+`_corpus/` is not a slice: its corpus-wide tables have their own `_readme.md`. Beside the
+pipeline's own files, three tools write into a slice folder: `tools/mine_prelude_journey.py`
+(`prelude_journey.yaml`), `tools/mine_prelude_cadence.py` (`prelude_interior_cadence.yaml`) and
+`tools/mine_prelude_break.py` (`break_grammar.yaml` — per piece the two-voice contract, the
+harmonic clock, the form events with their crest window, and the pooled rates; the prelude break
+plan's alphabet, `docs/Tier3_Design/prelude_break_plan.md` §5.2).
 
 **The prelude slice grew by six with the corpus.** The 2026-09-17 rebuild split the cello
 suites, so `--genre prelude --max-actuators 4` now also selects BWV 1007-1012 — six CELLO

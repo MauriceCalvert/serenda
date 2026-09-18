@@ -1,0 +1,154 @@
+{
+ "tool": "tools/mine_quote_class.py",
+ "corpus": {
+  "schema": "canonical",
+  "db_label": "canonical.db",
+  "derivations": [
+   "decorate@2.0.0@2026-09-17T15:23:02",
+   "load@2.0.0@2026-09-17T15:23:02",
+   "pin@2.0.0@2026-09-17T15:23:02",
+   "quantise@2.0.0@2026-09-17T15:23:02",
+   "select@2.0.0@2026-09-17T15:23:02"
+  ]
+ },
+ "movements": [
+  839,
+  1128,
+  1134,
+  1137,
+  1152,
+  1269,
+  1341,
+  1473,
+  1477,
+  1562,
+  1616,
+  1618,
+  1626,
+  1632,
+  1636,
+  1671,
+  1691,
+  1731,
+  1767,
+  1776
+ ],
+ "populations": {
+  "fig4_solo_clean": [
+   [
+    "BWV",
+    "534",
+    1
+   ],
+   [
+    "BWV",
+    "571",
+    3
+   ],
+   [
+    "BWV",
+    "821",
+    5
+   ],
+   [
+    "BWV",
+    "899",
+    1
+   ],
+   [
+    "BWV",
+    "910",
+    3
+   ],
+   [
+    "BWV",
+    "964",
+    3
+   ]
+  ],
+  "fig3": [
+   [
+    "BWV",
+    "821",
+    1
+   ],
+   [
+    "BWV",
+    "846",
+    1
+   ],
+   [
+    "BWV",
+    "861",
+    1
+   ],
+   [
+    "BWV",
+    "863",
+    1
+   ],
+   [
+    "BWV",
+    "864",
+    1
+   ],
+   [
+    "BWV",
+    "868",
+    1
+   ],
+   [
+    "BWV",
+    "873",
+    1
+   ],
+   [
+    "BWV",
+    "874",
+    1
+   ],
+   [
+    "BWV",
+    "878",
+    1
+   ],
+   [
+    "BWV",
+    "881",
+    1
+   ],
+   [
+    "BWV",
+    "883",
+    1
+   ],
+   [
+    "BWV",
+    "901",
+    1
+   ],
+   [
+    "BWV",
+    "936",
+    1
+   ],
+   [
+    "BWV",
+    "966",
+    1
+   ]
+  ]
+ },
+ "caveats": [
+  "#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them; quote-class and checker-calibration results inherit this"
+ ],
+ "registration_sha256": "f1805df2243d3c459457f3c1114909624fbecbc48800e8797f2c2257148f7f1c",
+ "result": "result.yaml",
+ "revisions": [
+  "2026-09-17 post-run fixes (S0 verifier findings, prelude_voices.md sec 10 S0 'Quotes'); the corpus stamp, the registration, its sha256 and every measured count are unchanged.",
+  "negative_result: its window text is now built from the registration's own windows instead of written by hand, and an INCONCLUSIVE outcome no longer reads as a measured absence -- it reads 'no detectable excess, underpowered', with the min-attainable p that says why. The registered outcome and consequence are unchanged.",
+  "the reference p, which can be unevaluable (an empty arm or no hits gives None), no longer reads as in band: such a row reads 'not_evaluable' and is listed under unevaluable_predictions. This run's reference p is 0.288189, so no staged row moved.",
+  "the registration's placement_anchor block is now key-checked like every other block (it was read as a bare key), the registration file is asserted present and non-empty before it is read, and the corpus-stamp gate is a named function with a reject fixture.",
+  "the cited census count (58 lone-runner bars, full-bar unit) is a named constant, not an inline string."
+ ]
+}

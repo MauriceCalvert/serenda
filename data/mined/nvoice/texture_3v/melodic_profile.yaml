@@ -1,0 +1,1430 @@
+fig13:
+  rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+    SE (child n, parent share); else use the parent, recursively
+  variables:
+  - bar_rank
+  - role
+  cells_backed_off: 0
+  cells:
+    bass|C:
+      n: 1032
+      observed:
+        step: 0.461
+        fourth_fifth: 0.174
+        third: 0.159
+        large: 0.125
+        repeat: 0.08
+      used: bass|C
+      used_n: 1032
+      distribution:
+        step: 0.461
+        fourth_fifth: 0.174
+        third: 0.159
+        large: 0.125
+        repeat: 0.08
+      levels_dropped: 0
+      chain:
+      - level: bass|C
+        n: 1032
+        kept: true
+      - level: bass
+        n: 3078
+        kept: true
+      - level: (all)
+        n: 8913
+        kept: true
+    bass|H:
+      n: 80
+      observed:
+        step: 0.4
+        fourth_fifth: 0.287
+        repeat: 0.15
+        large: 0.113
+        third: 0.05
+      used: bass|H
+      used_n: 80
+      distribution:
+        step: 0.4
+        fourth_fifth: 0.287
+        repeat: 0.15
+        large: 0.113
+        third: 0.05
+      levels_dropped: 0
+      chain:
+      - level: bass|H
+        n: 80
+        kept: true
+      - level: bass
+        n: 3078
+        kept: true
+      - level: (all)
+        n: 8913
+        kept: true
+    bass|R:
+      n: 1137
+      observed:
+        step: 0.718
+        third: 0.153
+        fourth_fifth: 0.066
+        large: 0.052
+        repeat: 0.011
+      used: bass|R
+      used_n: 1137
+      distribution:
+        step: 0.718
+        third: 0.153
+        fourth_fifth: 0.066
+        large: 0.052
+        repeat: 0.011
+      levels_dropped: 0
+      chain:
+      - level: bass|R
+        n: 1137
+        kept: true
+      - level: bass
+        n: 3078
+        kept: true
+      - level: (all)
+        n: 8913
+        kept: true
+    bass|R':
+      n: 829
+      observed:
+        step: 0.696
+        third: 0.105
+        fourth_fifth: 0.103
+        repeat: 0.053
+        large: 0.043
+      used: bass|R'
+      used_n: 829
+      distribution:
+        step: 0.696
+        third: 0.105
+        fourth_fifth: 0.103
+        repeat: 0.053
+        large: 0.043
+      levels_dropped: 0
+      chain:
+      - level: bass|R'
+        n: 829
+        kept: true
+      - level: bass
+        n: 3078
+        kept: true
+      - level: (all)
+        n: 8913
+        kept: true
+    mid|C:
+      n: 1150
+      observed:
+        step: 0.569
+        third: 0.152
+        fourth_fifth: 0.148
+        repeat: 0.107
+        large: 0.024
+      used: mid|C
+      used_n: 1150
+      distribution:
+        step: 0.569
+        third: 0.152
+        fourth_fifth: 0.148
+        repeat: 0.107
+        large: 0.024
+      levels_dropped: 0
+      chain:
+      - level: mid|C
+        n: 1150
+        kept: true
+      - level: mid
+        n: 2321
+        kept: true
+      - level: (all)
+        n: 8913
+        kept: true
+    mid|H:
+      n: 118
+      observed:
+        step: 0.466
+        repeat: 0.186
+        third: 0.169
+        fourth_fifth: 0.127
+        large: 0.051
+      used: mid|H
+      used_n: 118
+      distribution:
+        step: 0.466
+        repeat: 0.186
+        third: 0.169
+        fourth_fifth: 0.127
+        large: 0.051
+      levels_dropped: 0
+      chain:
+      - level: mid|H
+        n: 118
+        kept: true
+      - level: mid
+        n: 2321
+        kept: true
+      - level: (all)
+        n: 8913
+        kept: true
+    mid|R:
+      n: 551
+      observed:
+        step: 0.764
+        third: 0.114
+        fourth_fifth: 0.06
+        large: 0.04
+        repeat: 0.022
+      used: mid|R
+      used_n: 551
+      distribution:
+        step: 0.764
+        third: 0.114
+        fourth_fifth: 0.06
+        large: 0.04
+        repeat: 0.022
+      levels_dropped: 0
+      chain:
+      - level: mid|R
+        n: 551
+        kept: true
+      - level: mid
+        n: 2321
+        kept: true
+      - level: (all)
+        n: 8913
+        kept: true
+    mid|R':
+      n: 502
+      observed:
+        step: 0.711
+        third: 0.098
+        repeat: 0.092
+        fourth_fifth: 0.08
+        large: 0.02
+      used: mid|R'
+      used_n: 502
+      distribution:
+        step: 0.711
+        third: 0.098
+        repeat: 0.092
+        fourth_fifth: 0.08
+        large: 0.02
+      levels_dropped: 0
+      chain:
+      - level: mid|R'
+        n: 502
+        kept: true
+      - level: mid
+        n: 2321
+        kept: true
+      - level: (all)
+        n: 8913
+        kept: true
+    top|C:
+      n: 777
+      observed:
+        step: 0.592
+        repeat: 0.129
+        third: 0.129
+        fourth_fifth: 0.1
+        large: 0.05
+      used: top|C
+      used_n: 777
+      distribution:
+        step: 0.592
+        repeat: 0.129
+        third: 0.129
+        fourth_fifth: 0.1
+        large: 0.05
+      levels_dropped: 0
+      chain:
+      - level: top|C
+        n: 777
+        kept: true
+      - level: top
+        n: 3514
+        kept: true
+      - level: (all)
+        n: 8913
+        kept: true
+    top|H:
+      n: 53
+      observed:
+        step: 0.491
+        third: 0.226
+        repeat: 0.132
+        fourth_fifth: 0.094
+        large: 0.057
+      used: top|H
+      used_n: 53
+      distribution:
+        step: 0.491
+        third: 0.226
+        repeat: 0.132
+        fourth_fifth: 0.094
+        large: 0.057
+      levels_dropped: 0
+      chain:
+      - level: top|H
+        n: 53
+        kept: true
+      - level: top
+        n: 3514
+        kept: true
+      - level: (all)
+        n: 8913
+        kept: true
+    top|R:
+      n: 1861
+      observed:
+        step: 0.69
+        third: 0.139
+        fourth_fifth: 0.093
+        large: 0.047
+        repeat: 0.031
+      used: top|R
+      used_n: 1861
+      distribution:
+        step: 0.69
+        third: 0.139
+        fourth_fifth: 0.093
+        large: 0.047
+        repeat: 0.031
+      levels_dropped: 0
+      chain:
+      - level: top|R
+        n: 1861
+        kept: true
+      - level: top
+        n: 3514
+        kept: true
+      - level: (all)
+        n: 8913
+        kept: true
+    top|R':
+      n: 823
+      observed:
+        step: 0.68
+        third: 0.108
+        repeat: 0.095
+        fourth_fifth: 0.085
+        large: 0.032
+      used: top|R'
+      used_n: 823
+      distribution:
+        step: 0.68
+        third: 0.108
+        repeat: 0.095
+        fourth_fifth: 0.085
+        large: 0.032
+      levels_dropped: 0
+      chain:
+      - level: top|R'
+        n: 823
+        kept: true
+      - level: top
+        n: 3514
+        kept: true
+      - level: (all)
+        n: 8913
+        kept: true
+fig13_no_0405:
+  rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+    SE (child n, parent share); else use the parent, recursively
+  variables:
+  - bar_rank
+  - role
+  cells_backed_off: 2
+  cells:
+    bass|C:
+      n: 969
+      observed:
+        step: 0.474
+        fourth_fifth: 0.163
+        third: 0.156
+        large: 0.126
+        repeat: 0.082
+      used: bass|C
+      used_n: 969
+      distribution:
+        step: 0.474
+        fourth_fifth: 0.163
+        third: 0.156
+        large: 0.126
+        repeat: 0.082
+      levels_dropped: 0
+      chain:
+      - level: bass|C
+        n: 969
+        kept: true
+      - level: bass
+        n: 2389
+        kept: true
+      - level: (all)
+        n: 7131
+        kept: true
+    bass|H:
+      n: 64
+      observed:
+        step: 0.375
+        fourth_fifth: 0.281
+        repeat: 0.172
+        large: 0.125
+        third: 0.047
+      used: bass|H
+      used_n: 64
+      distribution:
+        step: 0.375
+        fourth_fifth: 0.281
+        repeat: 0.172
+        large: 0.125
+        third: 0.047
+      levels_dropped: 0
+      chain:
+      - level: bass|H
+        n: 64
+        kept: true
+      - level: bass
+        n: 2389
+        kept: true
+      - level: (all)
+        n: 7131
+        kept: true
+    bass|R:
+      n: 984
+      observed:
+        step: 0.694
+        third: 0.166
+        fourth_fifth: 0.072
+        large: 0.059
+        repeat: 0.009
+      used: bass|R
+      used_n: 984
+      distribution:
+        step: 0.694
+        third: 0.166
+        fourth_fifth: 0.072
+        large: 0.059
+        repeat: 0.009
+      levels_dropped: 0
+      chain:
+      - level: bass|R
+        n: 984
+        kept: true
+      - level: bass
+        n: 2389
+        kept: true
+      - level: (all)
+        n: 7131
+        kept: true
+    bass|R':
+      n: 372
+      observed:
+        step: 0.691
+        third: 0.134
+        fourth_fifth: 0.105
+        large: 0.065
+        repeat: 0.005
+      used: bass|R'
+      used_n: 372
+      distribution:
+        step: 0.691
+        third: 0.134
+        fourth_fifth: 0.105
+        large: 0.065
+        repeat: 0.005
+      levels_dropped: 0
+      chain:
+      - level: bass|R'
+        n: 372
+        kept: true
+      - level: bass
+        n: 2389
+        kept: true
+      - level: (all)
+        n: 7131
+        kept: true
+    mid|C:
+      n: 994
+      observed:
+        step: 0.575
+        third: 0.146
+        fourth_fifth: 0.145
+        repeat: 0.11
+        large: 0.024
+      used: mid|C
+      used_n: 994
+      distribution:
+        step: 0.575
+        third: 0.146
+        fourth_fifth: 0.145
+        repeat: 0.11
+        large: 0.024
+      levels_dropped: 0
+      chain:
+      - level: mid|C
+        n: 994
+        kept: true
+      - level: mid
+        n: 1867
+        kept: true
+      - level: (all)
+        n: 7131
+        kept: true
+    mid|H:
+      n: 106
+      observed:
+        step: 0.472
+        repeat: 0.179
+        third: 0.17
+        fourth_fifth: 0.123
+        large: 0.057
+      used: mid|H
+      used_n: 106
+      distribution:
+        step: 0.472
+        repeat: 0.179
+        third: 0.17
+        fourth_fifth: 0.123
+        large: 0.057
+      levels_dropped: 0
+      chain:
+      - level: mid|H
+        n: 106
+        kept: true
+      - level: mid
+        n: 1867
+        kept: true
+      - level: (all)
+        n: 7131
+        kept: true
+    mid|R:
+      n: 508
+      observed:
+        step: 0.772
+        third: 0.116
+        fourth_fifth: 0.059
+        large: 0.039
+        repeat: 0.014
+      used: mid|R
+      used_n: 508
+      distribution:
+        step: 0.772
+        third: 0.116
+        fourth_fifth: 0.059
+        large: 0.039
+        repeat: 0.014
+      levels_dropped: 0
+      chain:
+      - level: mid|R
+        n: 508
+        kept: true
+      - level: mid
+        n: 1867
+        kept: true
+      - level: (all)
+        n: 7131
+        kept: true
+    mid|R':
+      n: 259
+      observed:
+        step: 0.695
+        third: 0.116
+        fourth_fifth: 0.1
+        repeat: 0.062
+        large: 0.027
+      used: mid
+      used_n: 1867
+      distribution:
+        step: 0.64
+        third: 0.135
+        fourth_fifth: 0.114
+        repeat: 0.081
+        large: 0.031
+      levels_dropped: 1
+      chain:
+      - level: mid|R'
+        n: 259
+        kept: false
+      - level: mid
+        n: 1867
+        kept: true
+      - level: (all)
+        n: 7131
+        kept: true
+    top|C:
+      n: 642
+      observed:
+        step: 0.575
+        third: 0.129
+        repeat: 0.126
+        fourth_fifth: 0.111
+        large: 0.059
+      used: top|C
+      used_n: 642
+      distribution:
+        step: 0.575
+        third: 0.129
+        repeat: 0.126
+        fourth_fifth: 0.111
+        large: 0.059
+      levels_dropped: 0
+      chain:
+      - level: top|C
+        n: 642
+        kept: true
+      - level: top
+        n: 2875
+        kept: true
+      - level: (all)
+        n: 7131
+        kept: true
+    top|H:
+      n: 46
+      observed:
+        step: 0.5
+        third: 0.217
+        repeat: 0.13
+        fourth_fifth: 0.109
+        large: 0.043
+      used: top|H
+      used_n: 46
+      distribution:
+        step: 0.5
+        third: 0.217
+        repeat: 0.13
+        fourth_fifth: 0.109
+        large: 0.043
+      levels_dropped: 0
+      chain:
+      - level: top|H
+        n: 46
+        kept: true
+      - level: top
+        n: 2875
+        kept: true
+      - level: (all)
+        n: 7131
+        kept: true
+    top|R:
+      n: 1740
+      observed:
+        step: 0.676
+        third: 0.145
+        fourth_fifth: 0.1
+        large: 0.049
+        repeat: 0.03
+      used: top|R
+      used_n: 1740
+      distribution:
+        step: 0.676
+        third: 0.145
+        fourth_fifth: 0.1
+        large: 0.049
+        repeat: 0.03
+      levels_dropped: 0
+      chain:
+      - level: top|R
+        n: 1740
+        kept: true
+      - level: top
+        n: 2875
+        kept: true
+      - level: (all)
+        n: 7131
+        kept: true
+    top|R':
+      n: 447
+      observed:
+        step: 0.671
+        third: 0.136
+        fourth_fifth: 0.103
+        repeat: 0.049
+        large: 0.04
+      used: top
+      used_n: 2875
+      distribution:
+        step: 0.65
+        third: 0.141
+        fourth_fifth: 0.103
+        repeat: 0.056
+        large: 0.05
+      levels_dropped: 1
+      chain:
+      - level: top|R'
+        n: 447
+        kept: false
+      - level: top
+        n: 2875
+        kept: true
+      - level: (all)
+        n: 7131
+        kept: true
+fig3:
+  rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+    SE (child n, parent share); else use the parent, recursively
+  variables:
+  - bar_rank
+  - role
+  cells_backed_off: 0
+  cells:
+    bass|C:
+      n: 1032
+      observed:
+        step: 0.461
+        fourth_fifth: 0.174
+        third: 0.159
+        large: 0.125
+        repeat: 0.08
+      used: bass|C
+      used_n: 1032
+      distribution:
+        step: 0.461
+        fourth_fifth: 0.174
+        third: 0.159
+        large: 0.125
+        repeat: 0.08
+      levels_dropped: 0
+      chain:
+      - level: bass|C
+        n: 1032
+        kept: true
+      - level: bass
+        n: 3144
+        kept: true
+      - level: (all)
+        n: 9459
+        kept: true
+    bass|H:
+      n: 146
+      observed:
+        repeat: 0.425
+        step: 0.288
+        fourth_fifth: 0.199
+        large: 0.062
+        third: 0.027
+      used: bass|H
+      used_n: 146
+      distribution:
+        repeat: 0.425
+        step: 0.288
+        fourth_fifth: 0.199
+        large: 0.062
+        third: 0.027
+      levels_dropped: 0
+      chain:
+      - level: bass|H
+        n: 146
+        kept: true
+      - level: bass
+        n: 3144
+        kept: true
+      - level: (all)
+        n: 9459
+        kept: true
+    bass|R:
+      n: 1137
+      observed:
+        step: 0.718
+        third: 0.153
+        fourth_fifth: 0.066
+        large: 0.052
+        repeat: 0.011
+      used: bass|R
+      used_n: 1137
+      distribution:
+        step: 0.718
+        third: 0.153
+        fourth_fifth: 0.066
+        large: 0.052
+        repeat: 0.011
+      levels_dropped: 0
+      chain:
+      - level: bass|R
+        n: 1137
+        kept: true
+      - level: bass
+        n: 3144
+        kept: true
+      - level: (all)
+        n: 9459
+        kept: true
+    bass|R':
+      n: 829
+      observed:
+        step: 0.696
+        third: 0.105
+        fourth_fifth: 0.103
+        repeat: 0.053
+        large: 0.043
+      used: bass|R'
+      used_n: 829
+      distribution:
+        step: 0.696
+        third: 0.105
+        fourth_fifth: 0.103
+        repeat: 0.053
+        large: 0.043
+      levels_dropped: 0
+      chain:
+      - level: bass|R'
+        n: 829
+        kept: true
+      - level: bass
+        n: 3144
+        kept: true
+      - level: (all)
+        n: 9459
+        kept: true
+    mid|C:
+      n: 1150
+      observed:
+        step: 0.569
+        third: 0.152
+        fourth_fifth: 0.148
+        repeat: 0.107
+        large: 0.024
+      used: mid|C
+      used_n: 1150
+      distribution:
+        step: 0.569
+        third: 0.152
+        fourth_fifth: 0.148
+        repeat: 0.107
+        large: 0.024
+      levels_dropped: 0
+      chain:
+      - level: mid|C
+        n: 1150
+        kept: true
+      - level: mid
+        n: 2387
+        kept: true
+      - level: (all)
+        n: 9459
+        kept: true
+    mid|H:
+      n: 184
+      observed:
+        step: 0.408
+        repeat: 0.342
+        third: 0.125
+        fourth_fifth: 0.092
+        large: 0.033
+      used: mid|H
+      used_n: 184
+      distribution:
+        step: 0.408
+        repeat: 0.342
+        third: 0.125
+        fourth_fifth: 0.092
+        large: 0.033
+      levels_dropped: 0
+      chain:
+      - level: mid|H
+        n: 184
+        kept: true
+      - level: mid
+        n: 2387
+        kept: true
+      - level: (all)
+        n: 9459
+        kept: true
+    mid|R:
+      n: 551
+      observed:
+        step: 0.764
+        third: 0.114
+        fourth_fifth: 0.06
+        large: 0.04
+        repeat: 0.022
+      used: mid|R
+      used_n: 551
+      distribution:
+        step: 0.764
+        third: 0.114
+        fourth_fifth: 0.06
+        large: 0.04
+        repeat: 0.022
+      levels_dropped: 0
+      chain:
+      - level: mid|R
+        n: 551
+        kept: true
+      - level: mid
+        n: 2387
+        kept: true
+      - level: (all)
+        n: 9459
+        kept: true
+    mid|R':
+      n: 502
+      observed:
+        step: 0.711
+        third: 0.098
+        repeat: 0.092
+        fourth_fifth: 0.08
+        large: 0.02
+      used: mid|R'
+      used_n: 502
+      distribution:
+        step: 0.711
+        third: 0.098
+        repeat: 0.092
+        fourth_fifth: 0.08
+        large: 0.02
+      levels_dropped: 0
+      chain:
+      - level: mid|R'
+        n: 502
+        kept: true
+      - level: mid
+        n: 2387
+        kept: true
+      - level: (all)
+        n: 9459
+        kept: true
+    top|C:
+      n: 779
+      observed:
+        step: 0.591
+        third: 0.13
+        repeat: 0.128
+        fourth_fifth: 0.101
+        large: 0.05
+      used: top|C
+      used_n: 779
+      distribution:
+        step: 0.591
+        third: 0.13
+        repeat: 0.128
+        fourth_fifth: 0.101
+        large: 0.05
+      levels_dropped: 0
+      chain:
+      - level: top|C
+        n: 779
+        kept: true
+      - level: top
+        n: 3928
+        kept: true
+      - level: (all)
+        n: 9459
+        kept: true
+    top|H:
+      n: 53
+      observed:
+        step: 0.491
+        third: 0.226
+        repeat: 0.132
+        fourth_fifth: 0.094
+        large: 0.057
+      used: top|H
+      used_n: 53
+      distribution:
+        step: 0.491
+        third: 0.226
+        repeat: 0.132
+        fourth_fifth: 0.094
+        large: 0.057
+      levels_dropped: 0
+      chain:
+      - level: top|H
+        n: 53
+        kept: true
+      - level: top
+        n: 3928
+        kept: true
+      - level: (all)
+        n: 9459
+        kept: true
+    top|R:
+      n: 2273
+      observed:
+        step: 0.572
+        third: 0.172
+        fourth_fifth: 0.147
+        large: 0.084
+        repeat: 0.025
+      used: top|R
+      used_n: 2273
+      distribution:
+        step: 0.572
+        third: 0.172
+        fourth_fifth: 0.147
+        large: 0.084
+        repeat: 0.025
+      levels_dropped: 0
+      chain:
+      - level: top|R
+        n: 2273
+        kept: true
+      - level: top
+        n: 3928
+        kept: true
+      - level: (all)
+        n: 9459
+        kept: true
+    top|R':
+      n: 823
+      observed:
+        step: 0.68
+        third: 0.108
+        repeat: 0.095
+        fourth_fifth: 0.085
+        large: 0.032
+      used: top|R'
+      used_n: 823
+      distribution:
+        step: 0.68
+        third: 0.108
+        repeat: 0.095
+        fourth_fifth: 0.085
+        large: 0.032
+      levels_dropped: 0
+      chain:
+      - level: top|R'
+        n: 823
+        kept: true
+      - level: top
+        n: 3928
+        kept: true
+      - level: (all)
+        n: 9459
+        kept: true
+bwv846:
+  rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+    SE (child n, parent share); else use the parent, recursively
+  variables:
+  - bar_rank
+  - role
+  cells_backed_off: 4
+  cells:
+    bass|H:
+      n: 66
+      observed:
+        repeat: 0.758
+        step: 0.152
+        fourth_fifth: 0.091
+      used: bass
+      used_n: 66
+      distribution:
+        repeat: 0.758
+        step: 0.152
+        fourth_fifth: 0.091
+      levels_dropped: 1
+      chain:
+      - level: bass|H
+        n: 66
+        kept: false
+      - level: bass
+        n: 66
+        kept: true
+      - level: (all)
+        n: 546
+        kept: true
+    mid|H:
+      n: 66
+      observed:
+        repeat: 0.621
+        step: 0.303
+        third: 0.045
+        fourth_fifth: 0.03
+      used: mid
+      used_n: 66
+      distribution:
+        repeat: 0.621
+        step: 0.303
+        third: 0.045
+        fourth_fifth: 0.03
+      levels_dropped: 1
+      chain:
+      - level: mid|H
+        n: 66
+        kept: false
+      - level: mid
+        n: 66
+        kept: true
+      - level: (all)
+        n: 546
+        kept: true
+    top|C:
+      n: 2
+      observed:
+        fourth_fifth: 0.5
+        third: 0.5
+      used: top
+      used_n: 414
+      distribution:
+        fourth_fifth: 0.386
+        third: 0.324
+        large: 0.254
+        step: 0.036
+      levels_dropped: 1
+      chain:
+      - level: top|C
+        n: 2
+        kept: false
+      - level: top
+        n: 414
+        kept: true
+      - level: (all)
+        n: 546
+        kept: true
+    top|R:
+      n: 412
+      observed:
+        fourth_fifth: 0.386
+        third: 0.323
+        large: 0.255
+        step: 0.036
+      used: top
+      used_n: 414
+      distribution:
+        fourth_fifth: 0.386
+        third: 0.324
+        large: 0.254
+        step: 0.036
+      levels_dropped: 1
+      chain:
+      - level: top|R
+        n: 412
+        kept: false
+      - level: top
+        n: 414
+        kept: true
+      - level: (all)
+        n: 546
+        kept: true
+m11:
+  rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+    SE (child n, parent share); else use the parent, recursively
+  variables:
+  - bar_rank
+  - role
+  cells_backed_off: 5
+  cells:
+    bass|C:
+      n: 210
+      observed:
+        step: 0.619
+        fourth_fifth: 0.148
+        large: 0.081
+        repeat: 0.081
+        third: 0.071
+      used: bass|C
+      used_n: 210
+      distribution:
+        step: 0.619
+        fourth_fifth: 0.148
+        large: 0.081
+        repeat: 0.081
+        third: 0.071
+      levels_dropped: 0
+      chain:
+      - level: bass|C
+        n: 210
+        kept: true
+      - level: bass
+        n: 863
+        kept: true
+      - level: (all)
+        n: 2482
+        kept: true
+    bass|H:
+      n: 24
+      observed:
+        step: 0.375
+        fourth_fifth: 0.25
+        repeat: 0.25
+        large: 0.083
+        third: 0.042
+      used: bass|H
+      used_n: 24
+      distribution:
+        step: 0.375
+        fourth_fifth: 0.25
+        repeat: 0.25
+        large: 0.083
+        third: 0.042
+      levels_dropped: 0
+      chain:
+      - level: bass|H
+        n: 24
+        kept: true
+      - level: bass
+        n: 863
+        kept: true
+      - level: (all)
+        n: 2482
+        kept: true
+    bass|R:
+      n: 487
+      observed:
+        step: 0.704
+        third: 0.146
+        fourth_fifth: 0.074
+        large: 0.074
+        repeat: 0.002
+      used: bass|R
+      used_n: 487
+      distribution:
+        step: 0.704
+        third: 0.146
+        fourth_fifth: 0.074
+        large: 0.074
+        repeat: 0.002
+      levels_dropped: 0
+      chain:
+      - level: bass|R
+        n: 487
+        kept: true
+      - level: bass
+        n: 863
+        kept: true
+      - level: (all)
+        n: 2482
+        kept: true
+    bass|R':
+      n: 142
+      observed:
+        step: 0.69
+        third: 0.141
+        fourth_fifth: 0.127
+        large: 0.028
+        repeat: 0.014
+      used: bass
+      used_n: 863
+      distribution:
+        step: 0.672
+        third: 0.124
+        fourth_fifth: 0.105
+        large: 0.068
+        repeat: 0.03
+      levels_dropped: 1
+      chain:
+      - level: bass|R'
+        n: 142
+        kept: false
+      - level: bass
+        n: 863
+        kept: true
+      - level: (all)
+        n: 2482
+        kept: true
+    mid|C:
+      n: 279
+      observed:
+        step: 0.692
+        fourth_fifth: 0.14
+        third: 0.09
+        repeat: 0.061
+        large: 0.018
+      used: mid|C
+      used_n: 279
+      distribution:
+        step: 0.692
+        fourth_fifth: 0.14
+        third: 0.09
+        repeat: 0.061
+        large: 0.018
+      levels_dropped: 0
+      chain:
+      - level: mid|C
+        n: 279
+        kept: true
+      - level: mid
+        n: 661
+        kept: true
+      - level: (all)
+        n: 2482
+        kept: true
+    mid|H:
+      n: 21
+      observed:
+        step: 0.571
+        repeat: 0.19
+        fourth_fifth: 0.095
+        large: 0.095
+        third: 0.048
+      used: mid|H
+      used_n: 21
+      distribution:
+        step: 0.571
+        repeat: 0.19
+        fourth_fifth: 0.095
+        large: 0.095
+        third: 0.048
+      levels_dropped: 0
+      chain:
+      - level: mid|H
+        n: 21
+        kept: true
+      - level: mid
+        n: 661
+        kept: true
+      - level: (all)
+        n: 2482
+        kept: true
+    mid|R:
+      n: 213
+      observed:
+        step: 0.746
+        third: 0.164
+        fourth_fifth: 0.042
+        large: 0.033
+        repeat: 0.014
+      used: mid|R
+      used_n: 213
+      distribution:
+        step: 0.746
+        third: 0.164
+        fourth_fifth: 0.042
+        large: 0.033
+        repeat: 0.014
+      levels_dropped: 0
+      chain:
+      - level: mid|R
+        n: 213
+        kept: true
+      - level: mid
+        n: 661
+        kept: true
+      - level: (all)
+        n: 2482
+        kept: true
+    mid|R':
+      n: 148
+      observed:
+        step: 0.73
+        fourth_fifth: 0.108
+        third: 0.108
+        repeat: 0.041
+        large: 0.014
+      used: mid
+      used_n: 661
+      distribution:
+        step: 0.714
+        third: 0.116
+        fourth_fifth: 0.1
+        repeat: 0.045
+        large: 0.024
+      levels_dropped: 1
+      chain:
+      - level: mid|R'
+        n: 148
+        kept: false
+      - level: mid
+        n: 661
+        kept: true
+      - level: (all)
+        n: 2482
+        kept: true
+    top|C:
+      n: 139
+      observed:
+        step: 0.741
+        third: 0.094
+        fourth_fifth: 0.079
+        repeat: 0.058
+        large: 0.029
+      used: top|C
+      used_n: 139
+      distribution:
+        step: 0.741
+        third: 0.094
+        fourth_fifth: 0.079
+        repeat: 0.058
+        large: 0.029
+      levels_dropped: 0
+      chain:
+      - level: top|C
+        n: 139
+        kept: true
+      - level: top
+        n: 958
+        kept: true
+      - level: (all)
+        n: 2482
+        kept: true
+    top|H:
+      n: 14
+      observed:
+        step: 0.786
+        third: 0.143
+        fourth_fifth: 0.071
+      used: top
+      used_n: 958
+      distribution:
+        step: 0.733
+        third: 0.124
+        fourth_fifth: 0.092
+        large: 0.027
+        repeat: 0.024
+      levels_dropped: 1
+      chain:
+      - level: top|H
+        n: 14
+        kept: false
+      - level: top
+        n: 958
+        kept: true
+      - level: (all)
+        n: 2482
+        kept: true
+    top|R:
+      n: 569
+      observed:
+        step: 0.742
+        third: 0.123
+        fourth_fifth: 0.093
+        large: 0.028
+        repeat: 0.014
+      used: top
+      used_n: 958
+      distribution:
+        step: 0.733
+        third: 0.124
+        fourth_fifth: 0.092
+        large: 0.027
+        repeat: 0.024
+      levels_dropped: 1
+      chain:
+      - level: top|R
+        n: 569
+        kept: false
+      - level: top
+        n: 958
+        kept: true
+      - level: (all)
+        n: 2482
+        kept: true
+    top|R':
+      n: 236
+      observed:
+        step: 0.703
+        third: 0.144
+        fourth_fifth: 0.097
+        repeat: 0.03
+        large: 0.025
+      used: top
+      used_n: 958
+      distribution:
+        step: 0.733
+        third: 0.124
+        fourth_fifth: 0.092
+        large: 0.027
+        repeat: 0.024
+      levels_dropped: 1
+      chain:
+      - level: top|R'
+        n: 236
+        kept: false
+      - level: top
+        n: 958
+        kept: true
+      - level: (all)
+        n: 2482
+        kept: true

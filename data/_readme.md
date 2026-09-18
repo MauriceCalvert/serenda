@@ -66,6 +66,11 @@ doubt (CLAUDE.md coding rules).
 ### Meta
 
 - `lawcheck/` — configuration for the lawcheck tooling (recognised musical fields, R1 units).
+- `selection/` — **which corpus movements a measurement reads, and by what criteria**: the pinned
+  N-voice populations with the recipe that re-derives each, and the bar-role thresholds, selection
+  families and named selections that judge a movement. Read by the S0 N-voice tools
+  (`tools/nvoice_corpus.py` and its siblings), not by the composer. Adding a population, a selection
+  or a voice count is an edit here rather than to code — which is the whole reason the folder exists.
 
 ## Rebuilding
 

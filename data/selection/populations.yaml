@@ -1,0 +1,451 @@
+# The pinned CORPUS POPULATIONS every N-voice measurement reads, and the recipe that
+# re-derives each one from the live corpus.
+#
+# A population is a named set of canonical movements plus the criterion family that
+# selects it. It is addressed by CATALOGUE -- [catalog, number, ordinal] -- never by
+# movement id: `canonical.db` was rebuilt for the cello split (#0461) and every id above
+# about 375 moved (#0484), so an id pins different music after the next build.
+#
+# `members:` is the pinned list sec 3 measured. `derive:` is how that list is REPRODUCED:
+# a base (or a parent population), a named selection, and any number-set or exclusion-set
+# narrowing. `tools/nvoice_corpus.py` runs every recipe against the live corpus and stages
+# the result under `data/mined/nvoice/populations/`; a member that no longer passes is a
+# hard stop, not a silent drop.
+#
+# Read by `tools/nvoice_selection_load.py` (exact-key, throws naming the file and the key).
+# The gates and selections the recipes name live beside this file in `families.yaml`.
+# Adding a population, or a population at a new voice count, is an edit HERE -- there is no
+# python literal to change.
+#
+# Re-derive and re-stage:
+#   .venv\Scripts\python.exe tools\nvoice_corpus.py --db D:\projects\serenda\corpus\canonical.db
+schema: nvoice_populations/1
+
+# --- named movement-number sets -------------------------------------------------------
+# A set of CATALOGUE NUMBERS (not movements): every ordinal of those works. `staged_slice`
+# reads the numbers off a committed mined slice's own provenance query, so the set follows
+# the slice instead of restating it. A set a family REFUSES states its `reject_reason`, the
+# words that then stand against the movement in the re-derivation's reject list.
+number_sets:
+  solo_string:
+    why: >-
+      Solo-string sources: stops split across actuators, and no keyboard texture (the
+      slice's voice_roles is keyboard_2hand). The violin works were named in revision 2;
+      the #0461 split loaded the cello suites as movements, so they are named at source
+      rather than dropped by a reader.
+    reject_reason: solo string source
+    numbers: ['1001', '1002', '1003', '1004', '1005', '1006',
+              '1007', '1008', '1009', '1010', '1011', '1012']
+  lute:
+    why: >-
+      The lute works. R1-figural in their own right (the `lute` sensitivity population),
+      and kept OUT of prel2fig, whose design population is keyboard preludes.
+    numbers: ['995', '996', '997', '998', '999']
+  motion_preludes:
+    why: >-
+      The MOTION subfamily of the WTC preludes, the `prelude` genre's own schedule_type.
+      Taken from that committed slice's query so the two cannot drift apart.
+    staged_slice: motion_preludes
+    field: numbers
+
+# --- named movement sets --------------------------------------------------------------
+# A named set of movements with the reason it is named. A derivation drops one (`without:`)
+# or keeps only one (`only:`). Every member must be in the parent population: naming a
+# non-member is a typo, and the loader refuses it rather than letting it read as a no-op.
+movement_sets:
+  own_texture_846:
+    why: 'BWV 846.1 is a broken chord over held H/H companions (R2): its own texture, not the figural 3-voice one'
+    members:
+      - [BWV, '846', 1]
+  catalogue_key_wrong_0405:
+    why: '#0405: these two catalogue home keys are wrong, so key-conditioned tables run once without them'
+    members:
+      - [BWV, '873', 1]
+      - [BWV, '966', 1]
+  m11_device_labels:
+    why: >-
+      The five fig3 members the motion_preludes slice carries DEVICE LABELS for (the m11 run). It is a
+      label-coverage set, not a texture judgement: a table conditioned on device runs only these.
+    members:
+      - [BWV, '861', 1]
+      - [BWV, '863', 1]
+      - [BWV, '868', 1]
+      - [BWV, '821', 1]
+      - [BWV, '901', 1]
+  b3_widening_893:
+    why: >-
+      BWV 893's prelude, the one accepted two-stream prelude outside prel2fig and the lute sources. It
+      widens the B3 change-beat population POST-HOC, so the widened reading is staged apart and is not
+      the measurement until the operator rules on it.
+    members:
+      - [BWV, '893', 1]
+  contaminated_4v:
+    why: 'two chorales and the 852 double fugue: not the solo-figure texture FIG_SOLO is meant to hold'
+    members:
+      - [BWV, '606', 1]
+      - [BWV, '607', 1]
+      - [BWV, '852', 1]
+
+# --- duplicate sources ----------------------------------------------------------------
+# One piece of music encoded twice in the catalogue. Refused by any family that rejects
+# duplicates, so a population never counts the same bars under two numbers.
+duplicate_sources:
+  - movement: [BWV, '846a', 1]
+    why: near-identical duplicate of BWV 846.1 (the short version)
+
+# --- bases ----------------------------------------------------------------------------
+# Where a derivation STARTS before any selection runs.
+#   genre_slice  -- a catalogue genre slice, resolved by analysis.io.selection against the
+#                   live corpus (`genre` is the corpus's own vMovement.genre label, a
+#                   different namespace from data/genres/, M010)
+#   lines_scope  -- the relaxed keyboard/organ census scope: a movement in one of these
+#                   catalogue sections or scorings, or a genre slice bounded by actuator
+#                   count, carrying at least `min_sounding_actuators` sounding actuators
+bases:
+  preludes:
+    kind: genre_slice
+    slice: preludes
+    # This slice is also MINED and committed, so the re-derivation reports what the live corpus offers
+    # that the staged folder never held -- an artefact read against a base that has since grown.
+    staged_slice: preludes
+    corpus_genre: prelude
+    max_actuators: 4
+  inventions:
+    kind: genre_slice
+    slice: inventions
+    corpus_genre: invention
+  keyboard_lines:
+    kind: lines_scope
+    why: >-
+      corpus4's census scope. `scorings` are free-text catalogue strings, abbreviations
+      included, so a catalogue edit narrows this scope silently -- the re-derivation is
+      what catches it.
+    sections: [organ, keyboard]
+    scorings: [Organ, Keyboard, 'Org/man.', 'Kb (or) Org', Harpsichord]
+    corpus_genre: prelude
+    max_actuators: 4
+    min_sounding_actuators: 4
+
+# --- the pinned populations -----------------------------------------------------------
+populations:
+  prel2fig:
+    voices: 2
+    family: streams
+    selection: r1_figural
+    bar_measure: movement_bars
+    design_bars: 716
+    derive: {base: preludes, keep: r1_figural, numbers_not_in: lute}
+    cite: 'prelude_voices.md sec 3.5: the 15 keyboard R1-figural 2-voice preludes (the N=2 design population)'
+    members:
+      - [BWV, '847', 1]
+      - [BWV, '848', 1]
+      - [BWV, '856', 1]
+      - [BWV, '858', 1]
+      - [BWV, '860', 1]
+      - [BWV, '871', 1]
+      - [BWV, '875', 1]
+      - [BWV, '877', 1]
+      - [BWV, '879', 1]
+      - [BWV, '882', 1]
+      - [BWV, '889', 1]
+      - [BWV, '924', 1]
+      - [BWV, '935', 1]
+      - [BWV, '937', 1]
+      - [BWV, '938', 1]
+  motion2:
+    voices: 2
+    family: streams
+    selection: r1_figural
+    bar_measure: movement_bars
+    design_bars: 124
+    derive: {from: prel2fig, keep: accepted, numbers_in: motion_preludes}
+    cite: 'sec 3.5 sensitivity: prel2fig within motion_preludes'
+    members:
+      - [BWV, '847', 1]
+      - [BWV, '856', 1]
+      - [BWV, '860', 1]
+      - [BWV, '871', 1]
+      - [BWV, '937', 1]
+  lute:
+    voices: 2
+    family: streams
+    selection: r1_figural
+    bar_measure: movement_bars
+    design_bars: 199
+    derive: {base: preludes, candidates: r1_figural, keep: accepted, numbers_in: lute}
+    cite: 'sec 3.5 sensitivity (prel2lute): R1-figural lute sources'
+    members:
+      - [BWV, '995', 1]
+      - [BWV, '997', 1]
+      - [BWV, '999', 1]
+  inv2fig:
+    voices: 2
+    family: streams
+    selection: r1_figural
+    bar_measure: movement_bars
+    design_bars: 437
+    derive: {base: inventions, keep: r1_figural}
+    cite: 'sec 3.5 comparison: the 13 R1-figural two-part inventions'
+    members:
+      - [BWV, '772', 1]
+      - [BWV, '773', 1]
+      - [BWV, '774', 1]
+      - [BWV, '775', 1]
+      - [BWV, '776', 1]
+      - [BWV, '777', 1]
+      - [BWV, '778', 1]
+      - [BWV, '779', 1]
+      - [BWV, '780', 1]
+      - [BWV, '782', 1]
+      - [BWV, '783', 1]
+      - [BWV, '784', 1]
+      - [BWV, '786', 1]
+  plus850:
+    voices: 2
+    family: streams
+    selection: accepted
+    bar_measure: movement_bars
+    design_bars: 35
+    derive: {from: members, keep: accepted}
+    gate_overrides: {overlap_max: 0.08}
+    cite: 'sec 3.5 sensitivity: BWV 850 loaded at gate overlap <= .08'
+    members:
+      - [BWV, '850', 1]
+  accepted_2v_preludes:
+    voices: 2
+    family: streams
+    selection: accepted
+    bar_measure: movement_bars
+    design_bars: null
+    derive: {union: [prel2fig, lute], plus: b3_widening_893, keep: accepted}
+    cite: >-
+      every accepted 2-stream prelude in a half-bar metre's reach: prel2fig + lute + BWV 893. A
+      selection-compliant widening, but added AFTER the first reading of these numbers: POST-HOC, staged
+      apart under `widening_pending_an_operator_ruling`, and not the measurement until that ruling.
+    members:
+      - [BWV, '847', 1]
+      - [BWV, '848', 1]
+      - [BWV, '856', 1]
+      - [BWV, '858', 1]
+      - [BWV, '860', 1]
+      - [BWV, '871', 1]
+      - [BWV, '875', 1]
+      - [BWV, '877', 1]
+      - [BWV, '879', 1]
+      - [BWV, '882', 1]
+      - [BWV, '889', 1]
+      - [BWV, '924', 1]
+      - [BWV, '935', 1]
+      - [BWV, '937', 1]
+      - [BWV, '938', 1]
+      - [BWV, '995', 1]
+      - [BWV, '997', 1]
+      - [BWV, '999', 1]
+      - [BWV, '893', 1]
+
+  fig3:
+    voices: 3
+    family: streams
+    selection: rev2_figural
+    bar_measure: movement_bars
+    design_bars: 511
+    derive: {base: preludes, keep: rev2_figural}
+    cite: 'prelude_voices.md sec 3.2: the 14 figural 3-voice preludes; 846 is its own texture (R2)'
+    also_report_under: r1_figural
+    also_report_reading: >-
+      fig3 was chosen by revision 2's onset-16th runner before R1 was ruled. Under R1-figural
+      these members fall below half their bars carrying an R1 runner. fig3 stays the revision-2
+      population (sec 3.2); a table conditioned on R1 runner bars sees few bars from them.
+    members:
+      - [BWV, '821', 1]
+      - [BWV, '846', 1]
+      - [BWV, '861', 1]
+      - [BWV, '863', 1]
+      - [BWV, '864', 1]
+      - [BWV, '868', 1]
+      - [BWV, '873', 1]
+      - [BWV, '874', 1]
+      - [BWV, '878', 1]
+      - [BWV, '881', 1]
+      - [BWV, '883', 1]
+      - [BWV, '901', 1]
+      - [BWV, '936', 1]
+      - [BWV, '966', 1]
+  fig13:
+    voices: 3
+    family: streams
+    selection: rev2_figural
+    bar_measure: movement_bars
+    design_bars: 476
+    derive: {from: fig3, keep: accepted, without: own_texture_846}
+    cite: 'R2/Q4: figural-13 = fig3 without 846 (35 bars); floor_exception at 13 < 16'
+    members:
+      - [BWV, '821', 1]
+      - [BWV, '861', 1]
+      - [BWV, '863', 1]
+      - [BWV, '864', 1]
+      - [BWV, '868', 1]
+      - [BWV, '873', 1]
+      - [BWV, '874', 1]
+      - [BWV, '878', 1]
+      - [BWV, '881', 1]
+      - [BWV, '883', 1]
+      - [BWV, '901', 1]
+      - [BWV, '936', 1]
+      - [BWV, '966', 1]
+  fig13_no_0405:
+    voices: 3
+    family: streams
+    selection: rev2_figural
+    bar_measure: movement_bars
+    design_bars: null
+    derive: {from: fig13, keep: accepted, without: catalogue_key_wrong_0405}
+    cite: '#0405 sensitivity: key-conditioned tables run once without 873.1 and 966.1'
+    members:
+      - [BWV, '821', 1]
+      - [BWV, '861', 1]
+      - [BWV, '863', 1]
+      - [BWV, '864', 1]
+      - [BWV, '868', 1]
+      - [BWV, '874', 1]
+      - [BWV, '878', 1]
+      - [BWV, '881', 1]
+      - [BWV, '883', 1]
+      - [BWV, '901', 1]
+      - [BWV, '936', 1]
+  trusted4:
+    voices: 4
+    family: lines
+    selection: trusted
+    bar_measure: census_full_bars
+    design_bars: 2702
+    derive: {base: keyboard_lines, keep: trusted}
+    cite: 'sec 3.3: the 94 trusted 4-line keyboard/organ movements (register and harmony, pooled)'
+    members:
+      - [BWV, '534', 1]
+      - [BWV, '535', 2]
+      - [BWV, '537', 2]
+      - [BWV, '538', 2]
+      - [BWV, '540', 2]
+      - [BWV, '541', 2]
+      - [BWV, '542', 2]
+      - [BWV, '543', 2]
+      - [BWV, '544', 2]
+      - [BWV, '545', 2]
+      - [BWV, '547', 1]
+      - [BWV, '548', 2]
+      - [BWV, '550', 2]
+      - [BWV, '553', 2]
+      - [BWV, '555', 2]
+      - [BWV, '557', 2]
+      - [BWV, '563', 1]
+      - [BWV, '563', 2]
+      - [BWV, '566', 2]
+      - [BWV, '567', 1]
+      - [BWV, '570', 1]
+      - [BWV, '571', 2]
+      - [BWV, '571', 3]
+      - [BWV, '574', 1]
+      - [BWV, '577', 1]
+      - [BWV, '578', 1]
+      - [BWV, '579', 1]
+      - [BWV, '580', 1]
+      - [BWV, '588', 1]
+      - [BWV, '589', 1]
+      - [BWV, '591', 3]
+      - [BWV, '604', 1]
+      - [BWV, '605', 1]
+      - [BWV, '606', 1]
+      - [BWV, '607', 1]
+      - [BWV, '608', 1]
+      - [BWV, '636', 1]
+      - [BWV, '657', 1]
+      - [BWV, '706', 1]
+      - [BWV, '727', 1]
+      - [BWV, '812', 3]
+      - [BWV, '821', 5]
+      - [BWV, '825', 5]
+      - [BWV, '846', 2]
+      - [BWV, '850', 2]
+      - [BWV, '852', 1]
+      - [BWV, '857', 1]
+      - [BWV, '857', 2]
+      - [BWV, '859', 2]
+      - [BWV, '862', 2]
+      - [BWV, '863', 2]
+      - [BWV, '865', 2]
+      - [BWV, '868', 2]
+      - [BWV, '869', 2]
+      - [BWV, '870', 1]
+      - [BWV, '871', 2]
+      - [BWV, '872', 1]
+      - [BWV, '874', 2]
+      - [BWV, '876', 2]
+      - [BWV, '877', 2]
+      - [BWV, '878', 2]
+      - [BWV, '885', 1]
+      - [BWV, '885', 2]
+      - [BWV, '886', 2]
+      - [BWV, '891', 2]
+      - [BWV, '892', 2]
+      - [BWV, '895', 2]
+      - [BWV, '896', 2]
+      - [BWV, '899', 1]
+      - [BWV, '902', 1]
+      - [BWV, '904', 2]
+      - [BWV, '910', 3]
+      - [BWV, '913', 2]
+      - [BWV, '914', 2]
+      - [BWV, '915', 2]
+      - [BWV, '916', 2]
+      - [BWV, '945', 1]
+      - [BWV, '946', 1]
+      - [BWV, '949', 1]
+      - [BWV, '955', 1]
+      - [BWV, '957', 1]
+      - [BWV, '963', 3]
+      - [BWV, '964', 3]
+      - [BWV, '965', 4]
+      - [BWV, '965', 5]
+      - [BWV, '965', 6]
+      - [BWV, '965', 7]
+      - [BWV, '988', 5]
+      - [BWV, '988', 11]
+      - [BWV, '988', 23]
+      - [BWV, '988', 31]
+      - [BWV, '989', 11]
+      - [BWV, '990', 1]
+      - [BWV, '992', 2]
+  fig4_solo:
+    voices: 4
+    family: lines
+    selection: fig_solo
+    bar_measure: census_full_bars
+    design_bars: 243
+    derive: {from: trusted4, keep: fig_solo}
+    cite: 'sec 3.3: FIG_SOLO, 9 movements, contaminated'
+    members:
+      - [BWV, '534', 1]
+      - [BWV, '571', 3]
+      - [BWV, '606', 1]
+      - [BWV, '607', 1]
+      - [BWV, '821', 5]
+      - [BWV, '852', 1]
+      - [BWV, '899', 1]
+      - [BWV, '910', 3]
+      - [BWV, '964', 3]
+  fig4_solo_clean:
+    voices: 4
+    family: lines
+    selection: fig_solo
+    bar_measure: census_full_bars
+    design_bars: 158
+    derive: {from: fig4_solo, keep: trusted, without: contaminated_4v}
+    cite: 'R2/Q3: cleaned FIG_SOLO (texture; the pre-registered quote test''s inner voices)'
+    members:
+      - [BWV, '534', 1]
+      - [BWV, '571', 3]
+      - [BWV, '821', 5]
+      - [BWV, '899', 1]
+      - [BWV, '910', 3]
+      - [BWV, '964', 3]

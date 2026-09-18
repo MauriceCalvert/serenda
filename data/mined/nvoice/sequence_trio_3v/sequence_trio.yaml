@@ -1,0 +1,4227 @@
+design: 'docs/Tier3_Design/prelude_voices.md rev 4: sec 9 R15, sec 10 S0'
+device_rule: 'HEAD analysis.device.detect_seq via detect_slice.analyse_piece, voice-count blind: each half bar''s harmony
+  is the best-fit triad over ALL voices, duration-weighted (in-triad weight - 0.4 x out-of-triad weight; device_labels._implied);
+  a bar''s root is its FIRST-half root as a diatonic index against the corpus-stated home key (device_probe.piece_key); a
+  sequence is a maximal run of >= 3 consecutive body bars whose diatonic root step between successive bars is constant and
+  non-zero (folded to [-3, 3]); steps +3 / -1 / -2 are D.sequence.down, -3 / +1 / +2 D.sequence.up. Labels then take nvoice_corpus.DEVICE_PRECEDENCE
+  (close > solo > pedal > seq.up > seq.down > modulate > imitate > trade): a sequence bar that is also a close, solo or pedal
+  bar is not a sequence bar here; the raw detector count is staged beside.'
+definitions:
+  bars: bar index b = bar b+1; the movement's last bar is left out (the close is its own object, sec 4.9).
+  strata: sequence = precedence label in ['D.sequence.up', 'D.sequence.down']; baseline = every other body bar except ['D.close',
+    'D.solo', 'D.pedal'].
+  runner: R1 (16th time-coverage >= half the bar), nvoice_corpus. Config = the lone runner's rank name, 'none' or 'multi'.
+  principal: the register bass unless it runs, else the top (sec 2); secondaries = the other non-runner ranks.
+  pair_motion: 'co-attacks = onsets both voices strike (exact); consecutive co-attack pairs are PARALLEL when both verticals
+    are thirds {3,4} or both sixths {8,9} and both voices move the same non-zero direction. The vertical is the SOUNDING interval
+    class (`sounding_class`: abs semitone difference mod 12, the interval read up from whichever voice sounds lower), so tenths
+    count as thirds and a crossing is read as it is heard, never as its inversion.'
+  shadow: 'a voice shadows a partner in a bar when >= 2 co-attack pairs, at least half of them parallel, and at least half
+    of the voice''s own onsets co-attacked by the partner (HEAD spun_parallel: every shadow note co-attacks the figure in
+    parallel 6ths).'
+  root: the register bass sounds the tHarmony window's root at the downbeat (any note of its onset group); root time share
+    = time the bass sounds a window root / time it sounds.
+  suspension_vs_bass: at each strong beat (theory.metre.is_strong_beat_onset) an upper voice's note is a 7th {10,11}, 4th
+    {5} or 2nd/9th {1,2} ABOVE the sounding register bass -- the directed class `class_above` = (note - bass) mod 12, so a
+    voice that has crossed below the bass reads the interval it makes above it and never that interval's inversion -- PREPARED
+    (held into the beat, or re-struck at the pitch sounding up to it) and its next onset before the next strong beat steps
+    down 1-2 semitones to 6th {8,9} (7-6), 3rd {3,4} (4-3) or unison/octave (9-8) over the bass sounding then. Chain = a suspension
+    on consecutive strong beats in the same voice.
+  runner_lean: 'HEAD spun_suspension''s idiom: a non-runner''s prepared note is dissonant against the runner''s sounding note
+    at a strong beat and its next onset before the next strong beat steps down 1-2 semitones to a consonance with the runner''s
+    note sounding then. Consonance is MUTUAL, so it is read on the SOUNDING class (`sounding_class`, up from whichever note
+    is lower) and not above either voice: PIECE_CONSONANT_SEMITONE_CLASSES holds 7 and not 5, so a direction read here would
+    call the lower voice''s fourth a fifth.'
+  sevenths: 'a strong beat whose tHarmony window is a seventh quality; carriers = ranks sounding the seventh''s pc at the
+    beat, by preparation and note length; stratified by the window''s row span (#0404): short < half bar <= half_bar < bar
+    <= bar. tHarmony labels sevenths generously (sec 3.5 caveat).'
+  middle_behaviour: 'N=3, lone OUTER runner: the middle (the secondary) is tacet (T) > held (H) > shadow (of the runner) >
+    independent (any other sounding role), exclusive in that order; suspension and runner_lean are flags beside.'
+  signatures: 'per lone-outer-runner bar at N=3. a: the principal shadows the runner OR leans on it (HEAD''s 2-voice sequence
+    family) AND the middle sounds without shadowing (held or line). b: the middle shadows the runner AND the register bass
+    sounds the root at the downbeat. c: the middle carries a suspension vs the bass. N=2: a2 = the principal shadows or leans.'
+verdict_rule: 'An option is SUPPORTED when its signature share over lone-outer-runner SEQUENCE bars exceeds its share over
+  lone-outer-runner BASELINE bars by more than 2 binomial SE of the sequence share (sec 4.3''s backoff criterion). The SE
+  is the AGRESTI-COULL one at z = 2 (share re-estimated over n + z^2 trials with z^2 / 2 hits added): the plain SE sqrt(p(1-p)/n)
+  is 0 at an observed share of 0 or 1, where any positive difference cleared the bound however small the sample -- a defect
+  of this rule as first written, corrected and recomputed (see `revisions`), with every verdict unchanged. Among supported
+  options the data favour the largest sequence share. None supported = no option is a distinguishable Bach sequence idiom
+  in the population, a negative result.'
+signature_divergence_from_r15_option_text:
+  a: 'NONE. R15(a) is ''the principal carries HEAD''s 2-voice sequence family while the middle sounds a line''; the signature
+    reads exactly that: shadow (spun_parallel) OR lean (spun_suspension) in the principal, and the middle held or independent
+    (not shadowing).'
+  b: LOOSER. R15(b) asks that the register bass HOLD the root under the middle's shadow; the signature asks only that the
+    bass SOUND a window root at the downbeat (`root_downbeat`), a held or a struck root alike. The strict reading is measured
+    as b_strict (root_downbeat AND the bass's R1 role is H).
+  c: LOOSER. R15(c) asks for a suspension CHAIN in the middle (suspensions on consecutive strong beats in one voice, the `chains`
+    definition); the signature counts ANY single textbook suspension in the bar. The strict reading is measured as c_strict
+    (the bar carries a middle suspension that lies in a chain).
+  a2: 'NONE at N=2: a2 is R15(a)''s principal clause alone, the only clause a 2-voice texture has (no middle).'
+preregistered_inference:
+  E1: fig13 precedence sequence bars 40-120 (INFERENCE).
+  E2: 'a lone OUTER runner in .40-.80 of fig13 sequence bars (fig3 overall: none .386, top .350, bass .131).'
+  E3: the register bass sounds the root at the downbeat in >= .60 of top-runner sequence bars.
+  E4: no option's signature is present in more than half the outer-runner sequence bars.
+  E5: the middle's modal class in outer-runner sequence bars is independent; shadow <= .30.
+revisions:
+- 2026-09-17 post-run fixes (S0 verifier findings, prelude_voices.md sec 10 'Sequence and profile'); the corpus stamp and
+  the populations are unchanged, every table is re-derived from the same DB.
+- '(1) VERDICT SE: the plain binomial SE of the sequence share is 0 at an observed share of 0 or 1, so any positive difference
+  read as ''supported'' at any n (latent here: option b''s sequence share was 0 and its difference negative). It is now the
+  Agresti-Coull SE at z = 2. Recomputed at the 2026-09-17 re-run: fig13 a .052->.054, b .000->.029, c .031->.040; fig13_no_0405
+  a .053->.055, b .000->.029, c .032->.041; bwv846_own_texture a/b/c .000->.192; prel2fig a2 .041 (moved inside the third
+  place). NO verdict changed -- every option stays NOT SUPPORTED in every population, and each conclusion stays the negative
+  result.'
+- '(2) INTERVAL CLASS: abs(a - b) mod 12 was read where the definition says ''above the register bass'', which returns the
+  inversion when a voice crosses below the bass (a note 2 semitones under the bass read as a 2nd, not as the 7th it makes
+  above it). The directed `class_above` is now read for the bass figure (suspension kind, resolution target); `sounding_class`
+  (abs, up from the lower note) is kept where the judgement is mutual -- the pair-motion vertical and the runner-lean dissonance
+  -- because PIECE_CONSONANT_SEMITONE_CLASSES holds 7 and not 5, so a directed read there would call a lower voice''s fourth
+  a fifth. Measured effect at the re-run: ONE beat moved, in suspensions_vs_bass / baseline / mid / secondary (fig13 2nd 17->16
+  and 7th 26->27; fig13_no_0405 2nd 17->16 and 7th 24->25) -- a middle note under the register bass, now read as the 7th it
+  makes above it. No textbook suspension, chain, signature, evidence row, pair-motion, shadow, lean, root or seventh count
+  moved.'
+- (3) R15's option text vs the measured signatures is now stated per option (`signature_divergence_from_r15_option_text`)
+  and the strict reading is staged beside every signature table (`signatures_strict_r15_text`). No registered definition was
+  changed and no verdict was re-decided.
+- '(4) The duplicated quantile helper is gone: quantiles are the shared texture_grammar_stats definition, at this tool''s
+  3 places (unchanged values).'
+caveats:
+- '#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them; quote-class
+  and checker-calibration results inherit this'
+populations:
+  fig13:
+    members:
+    - - BWV
+      - '821'
+      - 1
+    - - BWV
+      - '861'
+      - 1
+    - - BWV
+      - '863'
+      - 1
+    - - BWV
+      - '864'
+      - 1
+    - - BWV
+      - '868'
+      - 1
+    - - BWV
+      - '873'
+      - 1
+    - - BWV
+      - '874'
+      - 1
+    - - BWV
+      - '878'
+      - 1
+    - - BWV
+      - '881'
+      - 1
+    - - BWV
+      - '883'
+      - 1
+    - - BWV
+      - '901'
+      - 1
+    - - BWV
+      - '936'
+      - 1
+    - - BWV
+      - '966'
+      - 1
+    voices: 3
+    device_recovery:
+      BWV 821.1:
+        sequence_bars_1based:
+        - 13
+        - 14
+        - 15
+        raw_detector_sequence_bars: 3
+        pre_empted_by: {}
+      BWV 861.1:
+        sequence_bars_1based:
+        - 7
+        - 8
+        - 9
+        - 12
+        - 13
+        - 14
+        raw_detector_sequence_bars: 6
+        pre_empted_by: {}
+      BWV 863.1:
+        sequence_bars_1based:
+        - 25
+        - 26
+        - 27
+        raw_detector_sequence_bars: 3
+        pre_empted_by: {}
+      BWV 864.1:
+        sequence_bars_1based:
+        - 6
+        - 7
+        - 8
+        - 9
+        - 10
+        - 11
+        - 12
+        - 17
+        - 18
+        - 19
+        raw_detector_sequence_bars: 10
+        pre_empted_by: {}
+      BWV 868.1:
+        sequence_bars_1based: []
+        raw_detector_sequence_bars: 0
+        pre_empted_by: {}
+      BWV 873.1:
+        sequence_bars_1based:
+        - 3
+        - 4
+        - 5
+        - 6
+        - 7
+        - 8
+        - 9
+        - 10
+        - 11
+        - 27
+        - 28
+        - 29
+        - 34
+        - 35
+        - 36
+        - 37
+        raw_detector_sequence_bars: 16
+        pre_empted_by: {}
+      BWV 874.1:
+        sequence_bars_1based:
+        - 32
+        - 33
+        - 34
+        - 35
+        raw_detector_sequence_bars: 4
+        pre_empted_by: {}
+      BWV 878.1:
+        sequence_bars_1based:
+        - 15
+        - 16
+        - 17
+        - 40
+        - 41
+        - 42
+        - 49
+        raw_detector_sequence_bars: 9
+        pre_empted_by:
+          D.pedal: 2
+      BWV 881.1:
+        sequence_bars_1based:
+        - 22
+        - 23
+        - 24
+        - 25
+        - 45
+        - 46
+        - 47
+        - 60
+        - 61
+        - 62
+        raw_detector_sequence_bars: 10
+        pre_empted_by: {}
+      BWV 883.1:
+        sequence_bars_1based:
+        - 13
+        - 14
+        - 15
+        - 16
+        - 17
+        - 18
+        - 21
+        - 22
+        - 23
+        - 24
+        - 25
+        - 26
+        - 27
+        - 28
+        raw_detector_sequence_bars: 14
+        pre_empted_by: {}
+      BWV 901.1:
+        sequence_bars_1based:
+        - 4
+        - 5
+        - 6
+        - 9
+        - 10
+        - 11
+        raw_detector_sequence_bars: 6
+        pre_empted_by: {}
+      BWV 936.1:
+        sequence_bars_1based: []
+        raw_detector_sequence_bars: 0
+        pre_empted_by: {}
+      BWV 966.1:
+        sequence_bars_1based: []
+        raw_detector_sequence_bars: 0
+        pre_empted_by: {}
+    tables:
+      bars:
+        sequence: 79
+        baseline: 371
+      runner_config:
+        sequence:
+          bass:
+          - 16
+          - 0.203
+          mid:
+          - 5
+          - 0.063
+          multi:
+          - 6
+          - 0.076
+          none:
+          - 24
+          - 0.304
+          top:
+          - 28
+          - 0.354
+        baseline:
+          bass:
+          - 51
+          - 0.137
+          mid:
+          - 22
+          - 0.059
+          multi:
+          - 31
+          - 0.084
+          none:
+          - 154
+          - 0.415
+          top:
+          - 113
+          - 0.305
+      roles:
+        baseline:
+          bass:
+            principal:
+              top:
+                C:
+                - 31
+                - 0.608
+                H:
+                - 6
+                - 0.118
+                R':
+                - 14
+                - 0.275
+            secondary:
+              mid:
+                C:
+                - 30
+                - 0.588
+                H:
+                - 12
+                - 0.235
+                R':
+                - 5
+                - 0.098
+                T:
+                - 4
+                - 0.078
+          mid:
+            principal:
+              bass:
+                C:
+                - 13
+                - 0.591
+                H:
+                - 7
+                - 0.318
+                R':
+                - 2
+                - 0.091
+            secondary:
+              top:
+                C:
+                - 7
+                - 0.318
+                H:
+                - 13
+                - 0.591
+                R':
+                - 1
+                - 0.045
+                T:
+                - 1
+                - 0.045
+          top:
+            principal:
+              bass:
+                C:
+                - 81
+                - 0.717
+                H:
+                - 20
+                - 0.177
+                R':
+                - 6
+                - 0.053
+                T:
+                - 6
+                - 0.053
+            secondary:
+              mid:
+                C:
+                - 71
+                - 0.628
+                H:
+                - 21
+                - 0.186
+                R':
+                - 5
+                - 0.044
+                T:
+                - 16
+                - 0.142
+        sequence:
+          bass:
+            principal:
+              top:
+                C:
+                - 12
+                - 0.75
+                H:
+                - 1
+                - 0.062
+                R':
+                - 2
+                - 0.125
+                T:
+                - 1
+                - 0.062
+            secondary:
+              mid:
+                C:
+                - 8
+                - 0.5
+                H:
+                - 1
+                - 0.062
+                R':
+                - 5
+                - 0.312
+                T:
+                - 2
+                - 0.125
+          mid:
+            principal:
+              bass:
+                C:
+                - 5
+                - 1.0
+            secondary:
+              top:
+                C:
+                - 3
+                - 0.6
+                H:
+                - 1
+                - 0.2
+                R':
+                - 1
+                - 0.2
+          top:
+            principal:
+              bass:
+                C:
+                - 22
+                - 0.786
+                H:
+                - 3
+                - 0.107
+                R':
+                - 3
+                - 0.107
+            secondary:
+              mid:
+                C:
+                - 14
+                - 0.5
+                H:
+                - 9
+                - 0.321
+                R':
+                - 2
+                - 0.071
+                T:
+                - 3
+                - 0.107
+      pairs:
+        baseline:
+          bass:
+            principal_secondary:
+              bars: 51
+              voice_onsets_coattacked:
+              - 60
+              - 142
+              - 0.423
+              parallel_pairs:
+              - 16
+              - 31
+              - 0.516
+              shadow_bars:
+              - 5
+              - 0.098
+            runner_principal:
+              bars: 51
+              voice_onsets_coattacked:
+              - 168
+              - 252
+              - 0.667
+              parallel_pairs:
+              - 21
+              - 123
+              - 0.171
+              shadow_bars:
+              - 8
+              - 0.157
+            runner_secondary:
+              bars: 51
+              voice_onsets_coattacked:
+              - 136
+              - 187
+              - 0.727
+              parallel_pairs:
+              - 26
+              - 97
+              - 0.268
+              shadow_bars:
+              - 8
+              - 0.157
+          mid:
+            principal_secondary:
+              bars: 22
+              voice_onsets_coattacked:
+              - 30
+              - 40
+              - 0.75
+              parallel_pairs:
+              - 1
+              - 13
+              - 0.077
+              shadow_bars:
+              - 1
+              - 0.045
+            runner_principal:
+              bars: 22
+              voice_onsets_coattacked:
+              - 78
+              - 115
+              - 0.678
+              parallel_pairs:
+              - 8
+              - 59
+              - 0.136
+              shadow_bars:
+              - 2
+              - 0.091
+            runner_secondary:
+              bars: 22
+              voice_onsets_coattacked:
+              - 19
+              - 75
+              - 0.253
+              parallel_pairs:
+              - 0
+              - 8
+              - 0.0
+              shadow_bars:
+              - 0
+              - 0.0
+          top:
+            principal_secondary:
+              bars: 113
+              voice_onsets_coattacked:
+              - 152
+              - 254
+              - 0.598
+              parallel_pairs:
+              - 24
+              - 85
+              - 0.282
+              shadow_bars:
+              - 7
+              - 0.062
+            runner_principal:
+              bars: 113
+              voice_onsets_coattacked:
+              - 385
+              - 470
+              - 0.819
+              parallel_pairs:
+              - 46
+              - 286
+              - 0.161
+              shadow_bars:
+              - 7
+              - 0.062
+            runner_secondary:
+              bars: 113
+              voice_onsets_coattacked:
+              - 277
+              - 374
+              - 0.741
+              parallel_pairs:
+              - 38
+              - 198
+              - 0.192
+              shadow_bars:
+              - 5
+              - 0.044
+        sequence:
+          bass:
+            principal_secondary:
+              bars: 16
+              voice_onsets_coattacked:
+              - 32
+              - 56
+              - 0.571
+              parallel_pairs:
+              - 10
+              - 22
+              - 0.455
+              shadow_bars:
+              - 2
+              - 0.125
+            runner_principal:
+              bars: 16
+              voice_onsets_coattacked:
+              - 62
+              - 93
+              - 0.667
+              parallel_pairs:
+              - 1
+              - 47
+              - 0.021
+              shadow_bars:
+              - 0
+              - 0.0
+            runner_secondary:
+              bars: 16
+              voice_onsets_coattacked:
+              - 65
+              - 91
+              - 0.714
+              parallel_pairs:
+              - 11
+              - 52
+              - 0.212
+              shadow_bars:
+              - 1
+              - 0.062
+          mid:
+            principal_secondary:
+              bars: 5
+              voice_onsets_coattacked:
+              - 9
+              - 18
+              - 0.5
+              parallel_pairs:
+              - 1
+              - 5
+              - 0.2
+              shadow_bars:
+              - 1
+              - 0.2
+            runner_principal:
+              bars: 5
+              voice_onsets_coattacked:
+              - 20
+              - 26
+              - 0.769
+              parallel_pairs:
+              - 2
+              - 15
+              - 0.133
+              shadow_bars:
+              - 1
+              - 0.2
+            runner_secondary:
+              bars: 5
+              voice_onsets_coattacked:
+              - 8
+              - 19
+              - 0.421
+              parallel_pairs:
+              - 1
+              - 4
+              - 0.25
+              shadow_bars:
+              - 1
+              - 0.2
+          top:
+            principal_secondary:
+              bars: 28
+              voice_onsets_coattacked:
+              - 29
+              - 68
+              - 0.426
+              parallel_pairs:
+              - 10
+              - 16
+              - 0.625
+              shadow_bars:
+              - 5
+              - 0.179
+            runner_principal:
+              bars: 28
+              voice_onsets_coattacked:
+              - 99
+              - 123
+              - 0.805
+              parallel_pairs:
+              - 4
+              - 71
+              - 0.056
+              shadow_bars:
+              - 2
+              - 0.071
+            runner_secondary:
+              bars: 28
+              voice_onsets_coattacked:
+              - 65
+              - 87
+              - 0.747
+              parallel_pairs:
+              - 5
+              - 41
+              - 0.122
+              shadow_bars:
+              - 0
+              - 0.0
+      register_bass_root:
+        sequence:
+          top:
+            root_at_downbeat:
+            - 15
+            - 21
+            - 0.714
+            held_root:
+            - 1
+            - 21
+            - 0.048
+            root_time_share: 0.318
+          mid:
+            root_at_downbeat:
+            - 1
+            - 4
+            - 0.25
+            held_root:
+            - 0
+            - 4
+            - 0.0
+            root_time_share: 0.271
+          bass:
+            root_at_downbeat:
+            - 4
+            - 9
+            - 0.444
+            held_root:
+            - 0
+            - 9
+            - 0.0
+            root_time_share: 0.296
+          none:
+            root_at_downbeat:
+            - 5
+            - 19
+            - 0.263
+            held_root:
+            - 0
+            - 19
+            - 0.0
+            root_time_share: 0.236
+          multi:
+            root_at_downbeat:
+            - 1
+            - 3
+            - 0.333
+            held_root:
+            - 0
+            - 3
+            - 0.0
+            root_time_share: 0.199
+        baseline:
+          top:
+            root_at_downbeat:
+            - 47
+            - 88
+            - 0.534
+            held_root:
+            - 9
+            - 88
+            - 0.102
+            root_time_share: 0.324
+          mid:
+            root_at_downbeat:
+            - 9
+            - 18
+            - 0.5
+            held_root:
+            - 5
+            - 18
+            - 0.278
+            root_time_share: 0.293
+          bass:
+            root_at_downbeat:
+            - 16
+            - 29
+            - 0.552
+            held_root:
+            - 0
+            - 29
+            - 0.0
+            root_time_share: 0.23
+          none:
+            root_at_downbeat:
+            - 44
+            - 92
+            - 0.478
+            held_root:
+            - 6
+            - 92
+            - 0.065
+            root_time_share: 0.311
+          multi:
+            root_at_downbeat:
+            - 12
+            - 21
+            - 0.571
+            held_root:
+            - 3
+            - 21
+            - 0.143
+            root_time_share: 0.279
+      suspensions_vs_bass:
+        baseline:
+          mid:
+            no_lone_runner:
+              observed_beats: 356
+              dissonant_vs_bass:
+                2nd: 29
+                4th: 32
+                7th: 24
+              prepared_dissonant: 25
+              suspensions:
+                4-3: 4
+                7-6: 1
+              suspension_rate: 0.014
+              in_chains: 0
+              other_step_down: 4
+            runner:
+              observed_beats: 36
+              dissonant_vs_bass:
+                2nd: 1
+                4th: 4
+                7th: 5
+              prepared_dissonant: 5
+              suspensions:
+                4-3: 3
+              suspension_rate: 0.083
+              in_chains: 0
+              other_step_down: 0
+            secondary:
+              observed_beats: 226
+              dissonant_vs_bass:
+                2nd: 16
+                4th: 11
+                7th: 27
+              prepared_dissonant: 37
+              suspensions:
+                4-3: 2
+                7-6: 6
+              suspension_rate: 0.035
+              in_chains: 2
+              other_step_down: 5
+          top:
+            no_lone_runner:
+              observed_beats: 380
+              dissonant_vs_bass:
+                2nd: 16
+                4th: 48
+                7th: 32
+              prepared_dissonant: 34
+              suspensions:
+                4-3: 5
+                7-6: 2
+                9-8: 2
+              suspension_rate: 0.024
+              in_chains: 0
+              other_step_down: 3
+            principal:
+              observed_beats: 87
+              dissonant_vs_bass:
+                2nd: 2
+                4th: 8
+                7th: 10
+              prepared_dissonant: 12
+              suspensions:
+                7-6: 2
+              suspension_rate: 0.023
+              in_chains: 0
+              other_step_down: 1
+            runner:
+              observed_beats: 185
+              dissonant_vs_bass:
+                2nd: 12
+                4th: 11
+                7th: 13
+              prepared_dissonant: 13
+              suspensions:
+                4-3: 2
+              suspension_rate: 0.011
+              in_chains: 0
+              other_step_down: 0
+            secondary:
+              observed_beats: 35
+              dissonant_vs_bass:
+                2nd: 2
+                4th: 2
+              prepared_dissonant: 4
+              suspensions:
+                4-3: 1
+              suspension_rate: 0.029
+              in_chains: 0
+              other_step_down: 0
+        sequence:
+          mid:
+            no_lone_runner:
+              observed_beats: 66
+              dissonant_vs_bass:
+                2nd: 8
+                4th: 5
+                7th: 4
+              prepared_dissonant: 1
+              suspensions: {}
+              suspension_rate: 0.0
+              in_chains: 0
+              other_step_down: 1
+            runner:
+              observed_beats: 9
+              dissonant_vs_bass:
+                4th: 2
+              prepared_dissonant: 1
+              suspensions: {}
+              suspension_rate: 0.0
+              in_chains: 0
+              other_step_down: 0
+            secondary:
+              observed_beats: 70
+              dissonant_vs_bass:
+                2nd: 6
+                4th: 1
+                7th: 6
+              prepared_dissonant: 11
+              suspensions:
+                4-3: 1
+                7-6: 1
+              suspension_rate: 0.029
+              in_chains: 0
+              other_step_down: 3
+          top:
+            no_lone_runner:
+              observed_beats: 78
+              dissonant_vs_bass:
+                2nd: 3
+                4th: 10
+                7th: 4
+              prepared_dissonant: 5
+              suspensions: {}
+              suspension_rate: 0.0
+              in_chains: 0
+              other_step_down: 0
+            principal:
+              observed_beats: 36
+              dissonant_vs_bass:
+                4th: 13
+                7th: 6
+              prepared_dissonant: 13
+              suspensions:
+                4-3: 2
+              suspension_rate: 0.056
+              in_chains: 0
+              other_step_down: 4
+            runner:
+              observed_beats: 52
+              dissonant_vs_bass:
+                2nd: 6
+                4th: 2
+                7th: 4
+              prepared_dissonant: 2
+              suspensions: {}
+              suspension_rate: 0.0
+              in_chains: 0
+              other_step_down: 0
+            secondary:
+              observed_beats: 10
+              dissonant_vs_bass:
+                2nd: 2
+                7th: 2
+              prepared_dissonant: 2
+              suspensions:
+                7-6: 1
+              suspension_rate: 0.1
+              in_chains: 0
+              other_step_down: 1
+      runner_lean:
+        baseline:
+          bass:
+            principal:
+              leans:
+              - 3
+              - 0.059
+              no_lean:
+              - 48
+              - 0.941
+            secondary:
+              leans:
+              - 3
+              - 0.059
+              no_lean:
+              - 48
+              - 0.941
+          mid:
+            principal:
+              no_lean:
+              - 22
+              - 1.0
+            secondary:
+              leans:
+              - 1
+              - 0.045
+              no_lean:
+              - 21
+              - 0.955
+          top:
+            principal:
+              leans:
+              - 1
+              - 0.009
+              no_lean:
+              - 112
+              - 0.991
+            secondary:
+              leans:
+              - 7
+              - 0.062
+              no_lean:
+              - 106
+              - 0.938
+        sequence:
+          bass:
+            principal:
+              leans:
+              - 4
+              - 0.25
+              no_lean:
+              - 12
+              - 0.75
+            secondary:
+              leans:
+              - 2
+              - 0.125
+              no_lean:
+              - 14
+              - 0.875
+          mid:
+            principal:
+              no_lean:
+              - 5
+              - 1.0
+            secondary:
+              no_lean:
+              - 5
+              - 1.0
+          top:
+            principal:
+              no_lean:
+              - 28
+              - 1.0
+            secondary:
+              leans:
+              - 1
+              - 0.036
+              no_lean:
+              - 27
+              - 0.964
+      strong_beat_sevenths:
+        sequence:
+          strong_beats_with_a_window: 140
+          labelled_seventh_share: 0.729
+          by_row_span:
+            short:
+              labelled_seventh_beats: 67
+              sounded:
+              - 48
+              - 0.716
+              carriers:
+                bass/no_lone_runner/held: 3
+                bass/no_lone_runner/struck: 4
+                bass/principal/held: 4
+                bass/runner/struck: 1
+                mid/no_lone_runner/struck: 2
+                mid/secondary/held: 4
+                mid/secondary/struck: 3
+                top/no_lone_runner/held: 7
+                top/no_lone_runner/struck: 5
+                top/principal/held: 7
+                top/principal/restruck: 1
+                top/principal/struck: 3
+                top/runner/held: 1
+                top/runner/struck: 2
+                top/secondary/held: 2
+              carrier_note_length_q10_50_90:
+              - 0.057
+              - 0.307
+              - 0.62
+            half_bar:
+              labelled_seventh_beats: 16
+              sounded:
+              - 2
+              - 0.125
+              carriers:
+                bass/no_lone_runner/struck: 1
+                top/runner/held: 1
+              carrier_note_length_q10_50_90:
+              - 0.143
+              - 0.216
+              - 0.289
+            bar:
+              labelled_seventh_beats: 19
+              sounded:
+              - 5
+              - 0.263
+              carriers:
+                mid/secondary/held: 3
+                top/runner/held: 2
+              carrier_note_length_q10_50_90:
+              - 0.099
+              - 0.182
+              - 0.282
+        baseline:
+          strong_beats_with_a_window: 553
+          labelled_seventh_share: 0.653
+          by_row_span:
+            short:
+              labelled_seventh_beats: 213
+              sounded:
+              - 130
+              - 0.61
+              carriers:
+                bass/no_lone_runner/held: 7
+                bass/no_lone_runner/struck: 9
+                bass/principal/held: 4
+                bass/principal/struck: 10
+                mid/no_lone_runner/held: 9
+                mid/no_lone_runner/struck: 13
+                mid/runner/struck: 4
+                mid/secondary/held: 18
+                mid/secondary/struck: 4
+                top/no_lone_runner/held: 24
+                top/no_lone_runner/struck: 8
+                top/principal/held: 9
+                top/runner/held: 7
+                top/runner/struck: 11
+                top/secondary/struck: 1
+              carrier_note_length_q10_50_90:
+              - 0.061
+              - 0.25
+              - 0.602
+            half_bar:
+              labelled_seventh_beats: 76
+              sounded:
+              - 32
+              - 0.421
+              carriers:
+                bass/no_lone_runner/struck: 4
+                bass/principal/held: 1
+                bass/principal/struck: 5
+                mid/no_lone_runner/held: 2
+                mid/no_lone_runner/struck: 5
+                mid/runner/held: 1
+                mid/secondary/held: 2
+                mid/secondary/struck: 2
+                top/no_lone_runner/held: 2
+                top/no_lone_runner/restruck: 1
+                top/no_lone_runner/struck: 4
+                top/principal/held: 1
+                top/runner/held: 1
+                top/runner/struck: 3
+              carrier_note_length_q10_50_90:
+              - 0.057
+              - 0.216
+              - 0.707
+            bar:
+              labelled_seventh_beats: 72
+              sounded:
+              - 28
+              - 0.389
+              carriers:
+                bass/no_lone_runner/held: 1
+                bass/no_lone_runner/struck: 4
+                bass/principal/struck: 2
+                mid/no_lone_runner/held: 1
+                mid/no_lone_runner/struck: 8
+                mid/runner/held: 1
+                mid/runner/struck: 1
+                mid/secondary/held: 1
+                mid/secondary/struck: 1
+                top/no_lone_runner/held: 1
+                top/no_lone_runner/struck: 3
+                top/principal/held: 1
+                top/principal/struck: 2
+                top/runner/struck: 1
+              carrier_note_length_q10_50_90:
+              - 0.057
+              - 0.245
+              - 0.37
+      middle_behaviour:
+        baseline:
+          bass:
+            held:
+            - 12
+            - 0.235
+            independent:
+            - 28
+            - 0.549
+            shadow:
+            - 7
+            - 0.137
+            tacet:
+            - 4
+            - 0.078
+          top:
+            held:
+            - 21
+            - 0.186
+            independent:
+            - 71
+            - 0.628
+            shadow:
+            - 5
+            - 0.044
+            tacet:
+            - 16
+            - 0.142
+          top_flags:
+            suspends:
+            - 5
+            - 0.044
+            leans_on_runner:
+            - 7
+            - 0.062
+          bass_flags:
+            suspends:
+            - 1
+            - 0.02
+            leans_on_runner:
+            - 3
+            - 0.059
+        sequence:
+          bass:
+            held:
+            - 1
+            - 0.062
+            independent:
+            - 12
+            - 0.75
+            shadow:
+            - 1
+            - 0.062
+            tacet:
+            - 2
+            - 0.125
+          top:
+            held:
+            - 9
+            - 0.321
+            independent:
+            - 16
+            - 0.571
+            tacet:
+            - 3
+            - 0.107
+          bass_flags:
+            suspends:
+            - 0
+            - 0.0
+            leans_on_runner:
+            - 2
+            - 0.125
+          top_flags:
+            suspends:
+            - 2
+            - 0.071
+            leans_on_runner:
+            - 1
+            - 0.036
+      signatures:
+        sequence:
+          top:
+            a:
+            - 2
+            - 28
+            - 0.071
+            b:
+            - 0
+            - 28
+            - 0.0
+            c:
+            - 2
+            - 28
+            - 0.071
+          bass:
+            a:
+            - 4
+            - 16
+            - 0.25
+            b:
+            - 0
+            - 16
+            - 0.0
+            c:
+            - 0
+            - 16
+            - 0.0
+        baseline:
+          top:
+            a:
+            - 8
+            - 113
+            - 0.071
+            b:
+            - 1
+            - 113
+            - 0.009
+            c:
+            - 5
+            - 113
+            - 0.044
+          bass:
+            a:
+            - 9
+            - 51
+            - 0.176
+            b:
+            - 4
+            - 51
+            - 0.078
+            c:
+            - 1
+            - 51
+            - 0.02
+      signatures_strict_r15_text:
+        note: 'R15''s OPTION TEXT read strictly, beside the registered signatures, because R15 is an OWED operator ruling
+          and both readings are evidence for it: b_strict adds the bass HOLDING the root, c_strict requires the middle''s
+          suspension to lie in a chain, a_strict is a as registered (no divergence). NOT pre-registered and NOT a verdict:
+          the 2-SE comparison is shown for each so the two readings can be compared, and `verdict` above is computed on the
+          registered signatures only. See `signature_divergence_from_r15_option_text`.'
+        divergence_from_registered:
+          a: 'NONE. R15(a) is ''the principal carries HEAD''s 2-voice sequence family while the middle sounds a line''; the
+            signature reads exactly that: shadow (spun_parallel) OR lean (spun_suspension) in the principal, and the middle
+            held or independent (not shadowing).'
+          b: LOOSER. R15(b) asks that the register bass HOLD the root under the middle's shadow; the signature asks only that
+            the bass SOUND a window root at the downbeat (`root_downbeat`), a held or a struck root alike. The strict reading
+            is measured as b_strict (root_downbeat AND the bass's R1 role is H).
+          c: LOOSER. R15(c) asks for a suspension CHAIN in the middle (suspensions on consecutive strong beats in one voice,
+            the `chains` definition); the signature counts ANY single textbook suspension in the bar. The strict reading is
+            measured as c_strict (the bar carries a middle suspension that lies in a chain).
+          a2: 'NONE at N=2: a2 is R15(a)''s principal clause alone, the only clause a 2-voice texture has (no middle).'
+        sequence:
+          top:
+            a_strict:
+            - 2
+            - 28
+            - 0.071
+            b_strict:
+            - 0
+            - 28
+            - 0.0
+            c_strict:
+            - 0
+            - 28
+            - 0.0
+          bass:
+            a_strict:
+            - 4
+            - 16
+            - 0.25
+            b_strict:
+            - 0
+            - 16
+            - 0.0
+            c_strict:
+            - 0
+            - 16
+            - 0.0
+        baseline:
+          top:
+            a_strict:
+            - 8
+            - 113
+            - 0.071
+            b_strict:
+            - 1
+            - 113
+            - 0.009
+            c_strict:
+            - 1
+            - 113
+            - 0.009
+          bass:
+            a_strict:
+            - 9
+            - 51
+            - 0.176
+            b_strict:
+            - 0
+            - 51
+            - 0.0
+            c_strict:
+            - 0
+            - 51
+            - 0.0
+        pooled_outer_runner_comparison:
+          a_strict:
+            sequence:
+            - 6
+            - 44
+            - 0.136
+            baseline:
+            - 17
+            - 164
+            - 0.104
+            se_sequence: 0.054
+            se_rule: agresti_coull
+            would_clear_2_se_on_this_unregistered_reading: false
+          b_strict:
+            sequence:
+            - 0
+            - 44
+            - 0.0
+            baseline:
+            - 1
+            - 164
+            - 0.006
+            se_sequence: 0.029
+            se_rule: agresti_coull
+            would_clear_2_se_on_this_unregistered_reading: false
+          c_strict:
+            sequence:
+            - 0
+            - 44
+            - 0.0
+            baseline:
+            - 1
+            - 164
+            - 0.006
+            se_sequence: 0.029
+            se_rule: agresti_coull
+            would_clear_2_se_on_this_unregistered_reading: false
+      post_hoc:
+        note: 'post hoc: recorded after the first read of the tables; not a pre-registered option and carries no verdict'
+        sequence:
+          top:
+            companion_pair_parallel:
+            - 5
+            - 28
+            - 0.179
+          bass:
+            companion_pair_parallel:
+            - 2
+            - 16
+            - 0.125
+        baseline:
+          top:
+            companion_pair_parallel:
+            - 7
+            - 113
+            - 0.062
+          bass:
+            companion_pair_parallel:
+            - 5
+            - 51
+            - 0.098
+      sequence_bar_evidence:
+        signature_a:
+        - BWV 864.1 b7 (bass runs)
+        - BWV 864.1 b8 (bass runs)
+        - BWV 864.1 b17 (bass runs)
+        - BWV 878.1 b17 (top runs)
+        - BWV 878.1 b40 (bass runs)
+        - BWV 881.1 b60 (top runs)
+        signature_b: []
+        signature_c:
+        - BWV 863.1 b26 (top runs)
+        - BWV 878.1 b17 (top runs)
+        principal_leans_on_runner:
+        - BWV 864.1 b7 (bass runs)
+        - BWV 864.1 b8 (bass runs)
+        - BWV 864.1 b17 (bass runs)
+        - BWV 878.1 b40 (bass runs)
+        principal_shadows_runner:
+        - BWV 878.1 b17 (top runs)
+        - BWV 881.1 b60 (top runs)
+        post_hoc_companion_pair_parallel:
+        - BWV 821.1 b14 (bass runs)
+        - BWV 864.1 b12 (top runs)
+        - BWV 878.1 b15 (bass runs)
+        - BWV 878.1 b17 (top runs)
+        - BWV 883.1 b22 (top runs)
+        - BWV 883.1 b24 (top runs)
+        - BWV 883.1 b28 (top runs)
+    verdict:
+      tests:
+        a:
+          sequence:
+          - 6
+          - 44
+          - 0.136
+          baseline:
+          - 17
+          - 164
+          - 0.104
+          se_sequence: 0.054
+          se_rule: agresti_coull
+          supported: false
+        b:
+          sequence:
+          - 0
+          - 44
+          - 0.0
+          baseline:
+          - 5
+          - 164
+          - 0.03
+          se_sequence: 0.029
+          se_rule: agresti_coull
+          supported: false
+        c:
+          sequence:
+          - 2
+          - 44
+          - 0.045
+          baseline:
+          - 6
+          - 164
+          - 0.037
+          se_sequence: 0.04
+          se_rule: agresti_coull
+          supported: false
+      conclusion:
+        supported: []
+        favoured: null
+        reading: 'no option''s signature exceeds its baseline by 2 SE: none is a distinguishable sequence idiom in this population
+          (negative result)'
+      negative_results:
+      - 'option a not supported: sequence 6/44 vs baseline 17/164, difference not beyond 2 SE'
+      - 'option b not supported: sequence 0/44 vs baseline 5/164, difference not beyond 2 SE'
+      - 'option c not supported: sequence 2/44 vs baseline 6/164, difference not beyond 2 SE'
+  fig13_no_0405:
+    members:
+    - - BWV
+      - '821'
+      - 1
+    - - BWV
+      - '861'
+      - 1
+    - - BWV
+      - '863'
+      - 1
+    - - BWV
+      - '864'
+      - 1
+    - - BWV
+      - '868'
+      - 1
+    - - BWV
+      - '874'
+      - 1
+    - - BWV
+      - '878'
+      - 1
+    - - BWV
+      - '881'
+      - 1
+    - - BWV
+      - '883'
+      - 1
+    - - BWV
+      - '901'
+      - 1
+    - - BWV
+      - '936'
+      - 1
+    voices: 3
+    device_recovery:
+      BWV 821.1:
+        sequence_bars_1based:
+        - 13
+        - 14
+        - 15
+        raw_detector_sequence_bars: 3
+        pre_empted_by: {}
+      BWV 861.1:
+        sequence_bars_1based:
+        - 7
+        - 8
+        - 9
+        - 12
+        - 13
+        - 14
+        raw_detector_sequence_bars: 6
+        pre_empted_by: {}
+      BWV 863.1:
+        sequence_bars_1based:
+        - 25
+        - 26
+        - 27
+        raw_detector_sequence_bars: 3
+        pre_empted_by: {}
+      BWV 864.1:
+        sequence_bars_1based:
+        - 6
+        - 7
+        - 8
+        - 9
+        - 10
+        - 11
+        - 12
+        - 17
+        - 18
+        - 19
+        raw_detector_sequence_bars: 10
+        pre_empted_by: {}
+      BWV 868.1:
+        sequence_bars_1based: []
+        raw_detector_sequence_bars: 0
+        pre_empted_by: {}
+      BWV 874.1:
+        sequence_bars_1based:
+        - 32
+        - 33
+        - 34
+        - 35
+        raw_detector_sequence_bars: 4
+        pre_empted_by: {}
+      BWV 878.1:
+        sequence_bars_1based:
+        - 15
+        - 16
+        - 17
+        - 40
+        - 41
+        - 42
+        - 49
+        raw_detector_sequence_bars: 9
+        pre_empted_by:
+          D.pedal: 2
+      BWV 881.1:
+        sequence_bars_1based:
+        - 22
+        - 23
+        - 24
+        - 25
+        - 45
+        - 46
+        - 47
+        - 60
+        - 61
+        - 62
+        raw_detector_sequence_bars: 10
+        pre_empted_by: {}
+      BWV 883.1:
+        sequence_bars_1based:
+        - 13
+        - 14
+        - 15
+        - 16
+        - 17
+        - 18
+        - 21
+        - 22
+        - 23
+        - 24
+        - 25
+        - 26
+        - 27
+        - 28
+        raw_detector_sequence_bars: 14
+        pre_empted_by: {}
+      BWV 901.1:
+        sequence_bars_1based:
+        - 4
+        - 5
+        - 6
+        - 9
+        - 10
+        - 11
+        raw_detector_sequence_bars: 6
+        pre_empted_by: {}
+      BWV 936.1:
+        sequence_bars_1based: []
+        raw_detector_sequence_bars: 0
+        pre_empted_by: {}
+    tables:
+      bars:
+        sequence: 63
+        baseline: 311
+      runner_config:
+        sequence:
+          bass:
+          - 15
+          - 0.238
+          mid:
+          - 5
+          - 0.079
+          multi:
+          - 6
+          - 0.095
+          none:
+          - 9
+          - 0.143
+          top:
+          - 28
+          - 0.444
+        baseline:
+          bass:
+          - 45
+          - 0.145
+          mid:
+          - 20
+          - 0.064
+          multi:
+          - 30
+          - 0.096
+          none:
+          - 108
+          - 0.347
+          top:
+          - 108
+          - 0.347
+      roles:
+        baseline:
+          bass:
+            principal:
+              top:
+                C:
+                - 28
+                - 0.622
+                H:
+                - 5
+                - 0.111
+                R':
+                - 12
+                - 0.267
+            secondary:
+              mid:
+                C:
+                - 28
+                - 0.622
+                H:
+                - 10
+                - 0.222
+                R':
+                - 3
+                - 0.067
+                T:
+                - 4
+                - 0.089
+          mid:
+            principal:
+              bass:
+                C:
+                - 13
+                - 0.65
+                H:
+                - 5
+                - 0.25
+                R':
+                - 2
+                - 0.1
+            secondary:
+              top:
+                C:
+                - 5
+                - 0.25
+                H:
+                - 13
+                - 0.65
+                R':
+                - 1
+                - 0.05
+                T:
+                - 1
+                - 0.05
+          top:
+            principal:
+              bass:
+                C:
+                - 81
+                - 0.75
+                H:
+                - 17
+                - 0.157
+                R':
+                - 4
+                - 0.037
+                T:
+                - 6
+                - 0.056
+            secondary:
+              mid:
+                C:
+                - 68
+                - 0.63
+                H:
+                - 19
+                - 0.176
+                R':
+                - 5
+                - 0.046
+                T:
+                - 16
+                - 0.148
+        sequence:
+          bass:
+            principal:
+              top:
+                C:
+                - 11
+                - 0.733
+                H:
+                - 1
+                - 0.067
+                R':
+                - 2
+                - 0.133
+                T:
+                - 1
+                - 0.067
+            secondary:
+              mid:
+                C:
+                - 8
+                - 0.533
+                H:
+                - 1
+                - 0.067
+                R':
+                - 4
+                - 0.267
+                T:
+                - 2
+                - 0.133
+          mid:
+            principal:
+              bass:
+                C:
+                - 5
+                - 1.0
+            secondary:
+              top:
+                C:
+                - 3
+                - 0.6
+                H:
+                - 1
+                - 0.2
+                R':
+                - 1
+                - 0.2
+          top:
+            principal:
+              bass:
+                C:
+                - 22
+                - 0.786
+                H:
+                - 3
+                - 0.107
+                R':
+                - 3
+                - 0.107
+            secondary:
+              mid:
+                C:
+                - 14
+                - 0.5
+                H:
+                - 9
+                - 0.321
+                R':
+                - 2
+                - 0.071
+                T:
+                - 3
+                - 0.107
+      pairs:
+        baseline:
+          bass:
+            principal_secondary:
+              bars: 45
+              voice_onsets_coattacked:
+              - 56
+              - 119
+              - 0.471
+              parallel_pairs:
+              - 16
+              - 30
+              - 0.533
+              shadow_bars:
+              - 5
+              - 0.111
+            runner_principal:
+              bars: 45
+              voice_onsets_coattacked:
+              - 146
+              - 206
+              - 0.709
+              parallel_pairs:
+              - 21
+              - 107
+              - 0.196
+              shadow_bars:
+              - 8
+              - 0.178
+            runner_secondary:
+              bars: 45
+              voice_onsets_coattacked:
+              - 119
+              - 154
+              - 0.773
+              parallel_pairs:
+              - 19
+              - 85
+              - 0.224
+              shadow_bars:
+              - 6
+              - 0.133
+          mid:
+            principal_secondary:
+              bars: 20
+              voice_onsets_coattacked:
+              - 28
+              - 35
+              - 0.8
+              parallel_pairs:
+              - 1
+              - 13
+              - 0.077
+              shadow_bars:
+              - 1
+              - 0.05
+            runner_principal:
+              bars: 20
+              voice_onsets_coattacked:
+              - 76
+              - 110
+              - 0.691
+              parallel_pairs:
+              - 8
+              - 59
+              - 0.136
+              shadow_bars:
+              - 2
+              - 0.1
+            runner_secondary:
+              bars: 20
+              voice_onsets_coattacked:
+              - 16
+              - 46
+              - 0.348
+              parallel_pairs:
+              - 0
+              - 7
+              - 0.0
+              shadow_bars:
+              - 0
+              - 0.0
+          top:
+            principal_secondary:
+              bars: 108
+              voice_onsets_coattacked:
+              - 143
+              - 243
+              - 0.588
+              parallel_pairs:
+              - 24
+              - 81
+              - 0.296
+              shadow_bars:
+              - 7
+              - 0.065
+            runner_principal:
+              bars: 108
+              voice_onsets_coattacked:
+              - 369
+              - 445
+              - 0.829
+              parallel_pairs:
+              - 44
+              - 275
+              - 0.16
+              shadow_bars:
+              - 7
+              - 0.065
+            runner_secondary:
+              bars: 108
+              voice_onsets_coattacked:
+              - 266
+              - 354
+              - 0.751
+              parallel_pairs:
+              - 34
+              - 192
+              - 0.177
+              shadow_bars:
+              - 4
+              - 0.037
+        sequence:
+          bass:
+            principal_secondary:
+              bars: 15
+              voice_onsets_coattacked:
+              - 31
+              - 52
+              - 0.596
+              parallel_pairs:
+              - 10
+              - 22
+              - 0.455
+              shadow_bars:
+              - 2
+              - 0.133
+            runner_principal:
+              bars: 15
+              voice_onsets_coattacked:
+              - 59
+              - 89
+              - 0.663
+              parallel_pairs:
+              - 1
+              - 45
+              - 0.022
+              shadow_bars:
+              - 0
+              - 0.0
+            runner_secondary:
+              bars: 15
+              voice_onsets_coattacked:
+              - 61
+              - 85
+              - 0.718
+              parallel_pairs:
+              - 11
+              - 49
+              - 0.224
+              shadow_bars:
+              - 1
+              - 0.067
+          mid:
+            principal_secondary:
+              bars: 5
+              voice_onsets_coattacked:
+              - 9
+              - 18
+              - 0.5
+              parallel_pairs:
+              - 1
+              - 5
+              - 0.2
+              shadow_bars:
+              - 1
+              - 0.2
+            runner_principal:
+              bars: 5
+              voice_onsets_coattacked:
+              - 20
+              - 26
+              - 0.769
+              parallel_pairs:
+              - 2
+              - 15
+              - 0.133
+              shadow_bars:
+              - 1
+              - 0.2
+            runner_secondary:
+              bars: 5
+              voice_onsets_coattacked:
+              - 8
+              - 19
+              - 0.421
+              parallel_pairs:
+              - 1
+              - 4
+              - 0.25
+              shadow_bars:
+              - 1
+              - 0.2
+          top:
+            principal_secondary:
+              bars: 28
+              voice_onsets_coattacked:
+              - 29
+              - 68
+              - 0.426
+              parallel_pairs:
+              - 10
+              - 16
+              - 0.625
+              shadow_bars:
+              - 5
+              - 0.179
+            runner_principal:
+              bars: 28
+              voice_onsets_coattacked:
+              - 99
+              - 123
+              - 0.805
+              parallel_pairs:
+              - 4
+              - 71
+              - 0.056
+              shadow_bars:
+              - 2
+              - 0.071
+            runner_secondary:
+              bars: 28
+              voice_onsets_coattacked:
+              - 65
+              - 87
+              - 0.747
+              parallel_pairs:
+              - 5
+              - 41
+              - 0.122
+              shadow_bars:
+              - 0
+              - 0.0
+      register_bass_root:
+        sequence:
+          top:
+            root_at_downbeat:
+            - 15
+            - 21
+            - 0.714
+            held_root:
+            - 1
+            - 21
+            - 0.048
+            root_time_share: 0.318
+          mid:
+            root_at_downbeat:
+            - 1
+            - 4
+            - 0.25
+            held_root:
+            - 0
+            - 4
+            - 0.0
+            root_time_share: 0.271
+          bass:
+            root_at_downbeat:
+            - 4
+            - 8
+            - 0.5
+            held_root:
+            - 0
+            - 8
+            - 0.0
+            root_time_share: 0.289
+          none:
+            root_at_downbeat:
+            - 3
+            - 6
+            - 0.5
+            held_root:
+            - 0
+            - 6
+            - 0.0
+            root_time_share: 0.217
+          multi:
+            root_at_downbeat:
+            - 1
+            - 3
+            - 0.333
+            held_root:
+            - 0
+            - 3
+            - 0.0
+            root_time_share: 0.199
+        baseline:
+          top:
+            root_at_downbeat:
+            - 44
+            - 83
+            - 0.53
+            held_root:
+            - 7
+            - 83
+            - 0.084
+            root_time_share: 0.329
+          mid:
+            root_at_downbeat:
+            - 9
+            - 16
+            - 0.562
+            held_root:
+            - 5
+            - 16
+            - 0.312
+            root_time_share: 0.299
+          bass:
+            root_at_downbeat:
+            - 14
+            - 25
+            - 0.56
+            held_root:
+            - 0
+            - 25
+            - 0.0
+            root_time_share: 0.227
+          none:
+            root_at_downbeat:
+            - 29
+            - 56
+            - 0.518
+            held_root:
+            - 4
+            - 56
+            - 0.071
+            root_time_share: 0.327
+          multi:
+            root_at_downbeat:
+            - 12
+            - 20
+            - 0.6
+            held_root:
+            - 3
+            - 20
+            - 0.15
+            root_time_share: 0.286
+      suspensions_vs_bass:
+        baseline:
+          mid:
+            no_lone_runner:
+              observed_beats: 239
+              dissonant_vs_bass:
+                2nd: 20
+                4th: 24
+                7th: 12
+              prepared_dissonant: 17
+              suspensions:
+                4-3: 4
+                7-6: 1
+              suspension_rate: 0.021
+              in_chains: 0
+              other_step_down: 4
+            runner:
+              observed_beats: 34
+              dissonant_vs_bass:
+                2nd: 1
+                4th: 2
+                7th: 5
+              prepared_dissonant: 3
+              suspensions:
+                4-3: 1
+              suspension_rate: 0.029
+              in_chains: 0
+              other_step_down: 0
+            secondary:
+              observed_beats: 206
+              dissonant_vs_bass:
+                2nd: 16
+                4th: 9
+                7th: 25
+              prepared_dissonant: 33
+              suspensions:
+                4-3: 2
+                7-6: 6
+              suspension_rate: 0.039
+              in_chains: 2
+              other_step_down: 5
+          top:
+            no_lone_runner:
+              observed_beats: 261
+              dissonant_vs_bass:
+                2nd: 11
+                4th: 33
+                7th: 25
+              prepared_dissonant: 28
+              suspensions:
+                4-3: 4
+                7-6: 2
+                9-8: 2
+              suspension_rate: 0.031
+              in_chains: 0
+              other_step_down: 3
+            principal:
+              observed_beats: 78
+              dissonant_vs_bass:
+                4th: 8
+                7th: 9
+              prepared_dissonant: 12
+              suspensions:
+                7-6: 2
+              suspension_rate: 0.026
+              in_chains: 0
+              other_step_down: 1
+            runner:
+              observed_beats: 173
+              dissonant_vs_bass:
+                2nd: 12
+                4th: 11
+                7th: 11
+              prepared_dissonant: 12
+              suspensions:
+                4-3: 2
+              suspension_rate: 0.012
+              in_chains: 0
+              other_step_down: 0
+            secondary:
+              observed_beats: 34
+              dissonant_vs_bass:
+                2nd: 2
+                4th: 1
+              prepared_dissonant: 3
+              suspensions: {}
+              suspension_rate: 0.0
+              in_chains: 0
+              other_step_down: 0
+        sequence:
+          mid:
+            no_lone_runner:
+              observed_beats: 29
+              dissonant_vs_bass:
+                2nd: 4
+                4th: 1
+              prepared_dissonant: 1
+              suspensions: {}
+              suspension_rate: 0.0
+              in_chains: 0
+              other_step_down: 1
+            runner:
+              observed_beats: 9
+              dissonant_vs_bass:
+                4th: 2
+              prepared_dissonant: 1
+              suspensions: {}
+              suspension_rate: 0.0
+              in_chains: 0
+              other_step_down: 0
+            secondary:
+              observed_beats: 68
+              dissonant_vs_bass:
+                2nd: 5
+                4th: 1
+                7th: 6
+              prepared_dissonant: 11
+              suspensions:
+                4-3: 1
+                7-6: 1
+              suspension_rate: 0.029
+              in_chains: 0
+              other_step_down: 3
+          top:
+            no_lone_runner:
+              observed_beats: 36
+              dissonant_vs_bass:
+                2nd: 1
+                4th: 3
+                7th: 2
+              prepared_dissonant: 3
+              suspensions: {}
+              suspension_rate: 0.0
+              in_chains: 0
+              other_step_down: 0
+            principal:
+              observed_beats: 33
+              dissonant_vs_bass:
+                4th: 13
+                7th: 5
+              prepared_dissonant: 13
+              suspensions:
+                4-3: 2
+              suspension_rate: 0.061
+              in_chains: 0
+              other_step_down: 4
+            runner:
+              observed_beats: 52
+              dissonant_vs_bass:
+                2nd: 6
+                4th: 2
+                7th: 4
+              prepared_dissonant: 2
+              suspensions: {}
+              suspension_rate: 0.0
+              in_chains: 0
+              other_step_down: 0
+            secondary:
+              observed_beats: 10
+              dissonant_vs_bass:
+                2nd: 2
+                7th: 2
+              prepared_dissonant: 2
+              suspensions:
+                7-6: 1
+              suspension_rate: 0.1
+              in_chains: 0
+              other_step_down: 1
+      runner_lean:
+        baseline:
+          bass:
+            principal:
+              leans:
+              - 3
+              - 0.067
+              no_lean:
+              - 42
+              - 0.933
+            secondary:
+              leans:
+              - 3
+              - 0.067
+              no_lean:
+              - 42
+              - 0.933
+          mid:
+            principal:
+              no_lean:
+              - 20
+              - 1.0
+            secondary:
+              leans:
+              - 1
+              - 0.05
+              no_lean:
+              - 19
+              - 0.95
+          top:
+            principal:
+              leans:
+              - 1
+              - 0.009
+              no_lean:
+              - 107
+              - 0.991
+            secondary:
+              leans:
+              - 7
+              - 0.065
+              no_lean:
+              - 101
+              - 0.935
+        sequence:
+          bass:
+            principal:
+              leans:
+              - 4
+              - 0.267
+              no_lean:
+              - 11
+              - 0.733
+            secondary:
+              leans:
+              - 2
+              - 0.133
+              no_lean:
+              - 13
+              - 0.867
+          mid:
+            principal:
+              no_lean:
+              - 5
+              - 1.0
+            secondary:
+              no_lean:
+              - 5
+              - 1.0
+          top:
+            principal:
+              no_lean:
+              - 28
+              - 1.0
+            secondary:
+              leans:
+              - 1
+              - 0.036
+              no_lean:
+              - 27
+              - 0.964
+      strong_beat_sevenths:
+        sequence:
+          strong_beats_with_a_window: 100
+          labelled_seventh_share: 0.78
+          by_row_span:
+            short:
+              labelled_seventh_beats: 48
+              sounded:
+              - 36
+              - 0.75
+              carriers:
+                bass/no_lone_runner/held: 2
+                bass/principal/held: 4
+                mid/secondary/held: 4
+                mid/secondary/struck: 3
+                top/no_lone_runner/held: 5
+                top/no_lone_runner/struck: 2
+                top/principal/held: 7
+                top/principal/restruck: 1
+                top/principal/struck: 3
+                top/runner/held: 1
+                top/runner/struck: 2
+                top/secondary/held: 2
+              carrier_note_length_q10_50_90:
+              - 0.12
+              - 0.312
+              - 0.62
+            half_bar:
+              labelled_seventh_beats: 11
+              sounded:
+              - 2
+              - 0.182
+              carriers:
+                bass/no_lone_runner/struck: 1
+                top/runner/held: 1
+              carrier_note_length_q10_50_90:
+              - 0.143
+              - 0.216
+              - 0.289
+            bar:
+              labelled_seventh_beats: 19
+              sounded:
+              - 5
+              - 0.263
+              carriers:
+                mid/secondary/held: 3
+                top/runner/held: 2
+              carrier_note_length_q10_50_90:
+              - 0.099
+              - 0.182
+              - 0.282
+        baseline:
+          strong_beats_with_a_window: 429
+          labelled_seventh_share: 0.688
+          by_row_span:
+            short:
+              labelled_seventh_beats: 160
+              sounded:
+              - 101
+              - 0.631
+              carriers:
+                bass/no_lone_runner/held: 4
+                bass/no_lone_runner/struck: 5
+                bass/principal/held: 4
+                bass/principal/struck: 9
+                mid/no_lone_runner/held: 4
+                mid/no_lone_runner/struck: 7
+                mid/runner/struck: 4
+                mid/secondary/held: 16
+                mid/secondary/struck: 4
+                top/no_lone_runner/held: 19
+                top/no_lone_runner/struck: 6
+                top/principal/held: 9
+                top/runner/held: 6
+                top/runner/struck: 10
+                top/secondary/struck: 1
+              carrier_note_length_q10_50_90:
+              - 0.062
+              - 0.25
+              - 0.559
+            half_bar:
+              labelled_seventh_beats: 66
+              sounded:
+              - 25
+              - 0.379
+              carriers:
+                bass/no_lone_runner/struck: 2
+                bass/principal/held: 1
+                bass/principal/struck: 5
+                mid/no_lone_runner/held: 1
+                mid/no_lone_runner/struck: 3
+                mid/runner/held: 1
+                mid/secondary/held: 2
+                mid/secondary/struck: 2
+                top/no_lone_runner/held: 1
+                top/no_lone_runner/struck: 3
+                top/principal/held: 1
+                top/runner/held: 1
+                top/runner/struck: 3
+              carrier_note_length_q10_50_90:
+              - 0.089
+              - 0.245
+              - 0.932
+            bar:
+              labelled_seventh_beats: 69
+              sounded:
+              - 28
+              - 0.406
+              carriers:
+                bass/no_lone_runner/held: 1
+                bass/no_lone_runner/struck: 4
+                bass/principal/struck: 2
+                mid/no_lone_runner/held: 1
+                mid/no_lone_runner/struck: 8
+                mid/runner/held: 1
+                mid/runner/struck: 1
+                mid/secondary/held: 1
+                mid/secondary/struck: 1
+                top/no_lone_runner/held: 1
+                top/no_lone_runner/struck: 3
+                top/principal/held: 1
+                top/principal/struck: 2
+                top/runner/struck: 1
+              carrier_note_length_q10_50_90:
+              - 0.057
+              - 0.245
+              - 0.37
+      middle_behaviour:
+        baseline:
+          bass:
+            held:
+            - 10
+            - 0.222
+            independent:
+            - 25
+            - 0.556
+            shadow:
+            - 6
+            - 0.133
+            tacet:
+            - 4
+            - 0.089
+          top:
+            held:
+            - 19
+            - 0.176
+            independent:
+            - 69
+            - 0.639
+            shadow:
+            - 4
+            - 0.037
+            tacet:
+            - 16
+            - 0.148
+          top_flags:
+            suspends:
+            - 5
+            - 0.046
+            leans_on_runner:
+            - 7
+            - 0.065
+          bass_flags:
+            suspends:
+            - 1
+            - 0.022
+            leans_on_runner:
+            - 3
+            - 0.067
+        sequence:
+          bass:
+            held:
+            - 1
+            - 0.067
+            independent:
+            - 11
+            - 0.733
+            shadow:
+            - 1
+            - 0.067
+            tacet:
+            - 2
+            - 0.133
+          top:
+            held:
+            - 9
+            - 0.321
+            independent:
+            - 16
+            - 0.571
+            tacet:
+            - 3
+            - 0.107
+          bass_flags:
+            suspends:
+            - 0
+            - 0.0
+            leans_on_runner:
+            - 2
+            - 0.133
+          top_flags:
+            suspends:
+            - 2
+            - 0.071
+            leans_on_runner:
+            - 1
+            - 0.036
+      signatures:
+        sequence:
+          top:
+            a:
+            - 2
+            - 28
+            - 0.071
+            b:
+            - 0
+            - 28
+            - 0.0
+            c:
+            - 2
+            - 28
+            - 0.071
+          bass:
+            a:
+            - 4
+            - 15
+            - 0.267
+            b:
+            - 0
+            - 15
+            - 0.0
+            c:
+            - 0
+            - 15
+            - 0.0
+        baseline:
+          top:
+            a:
+            - 8
+            - 108
+            - 0.074
+            b:
+            - 0
+            - 108
+            - 0.0
+            c:
+            - 5
+            - 108
+            - 0.046
+          bass:
+            a:
+            - 9
+            - 45
+            - 0.2
+            b:
+            - 2
+            - 45
+            - 0.044
+            c:
+            - 1
+            - 45
+            - 0.022
+      signatures_strict_r15_text:
+        note: 'R15''s OPTION TEXT read strictly, beside the registered signatures, because R15 is an OWED operator ruling
+          and both readings are evidence for it: b_strict adds the bass HOLDING the root, c_strict requires the middle''s
+          suspension to lie in a chain, a_strict is a as registered (no divergence). NOT pre-registered and NOT a verdict:
+          the 2-SE comparison is shown for each so the two readings can be compared, and `verdict` above is computed on the
+          registered signatures only. See `signature_divergence_from_r15_option_text`.'
+        divergence_from_registered:
+          a: 'NONE. R15(a) is ''the principal carries HEAD''s 2-voice sequence family while the middle sounds a line''; the
+            signature reads exactly that: shadow (spun_parallel) OR lean (spun_suspension) in the principal, and the middle
+            held or independent (not shadowing).'
+          b: LOOSER. R15(b) asks that the register bass HOLD the root under the middle's shadow; the signature asks only that
+            the bass SOUND a window root at the downbeat (`root_downbeat`), a held or a struck root alike. The strict reading
+            is measured as b_strict (root_downbeat AND the bass's R1 role is H).
+          c: LOOSER. R15(c) asks for a suspension CHAIN in the middle (suspensions on consecutive strong beats in one voice,
+            the `chains` definition); the signature counts ANY single textbook suspension in the bar. The strict reading is
+            measured as c_strict (the bar carries a middle suspension that lies in a chain).
+          a2: 'NONE at N=2: a2 is R15(a)''s principal clause alone, the only clause a 2-voice texture has (no middle).'
+        sequence:
+          top:
+            a_strict:
+            - 2
+            - 28
+            - 0.071
+            b_strict:
+            - 0
+            - 28
+            - 0.0
+            c_strict:
+            - 0
+            - 28
+            - 0.0
+          bass:
+            a_strict:
+            - 4
+            - 15
+            - 0.267
+            b_strict:
+            - 0
+            - 15
+            - 0.0
+            c_strict:
+            - 0
+            - 15
+            - 0.0
+        baseline:
+          top:
+            a_strict:
+            - 8
+            - 108
+            - 0.074
+            b_strict:
+            - 0
+            - 108
+            - 0.0
+            c_strict:
+            - 1
+            - 108
+            - 0.009
+          bass:
+            a_strict:
+            - 9
+            - 45
+            - 0.2
+            b_strict:
+            - 0
+            - 45
+            - 0.0
+            c_strict:
+            - 0
+            - 45
+            - 0.0
+        pooled_outer_runner_comparison:
+          a_strict:
+            sequence:
+            - 6
+            - 43
+            - 0.14
+            baseline:
+            - 17
+            - 153
+            - 0.111
+            se_sequence: 0.055
+            se_rule: agresti_coull
+            would_clear_2_se_on_this_unregistered_reading: false
+          b_strict:
+            sequence:
+            - 0
+            - 43
+            - 0.0
+            baseline:
+            - 0
+            - 153
+            - 0.0
+            se_sequence: 0.029
+            se_rule: agresti_coull
+            would_clear_2_se_on_this_unregistered_reading: false
+          c_strict:
+            sequence:
+            - 0
+            - 43
+            - 0.0
+            baseline:
+            - 1
+            - 153
+            - 0.007
+            se_sequence: 0.029
+            se_rule: agresti_coull
+            would_clear_2_se_on_this_unregistered_reading: false
+      post_hoc:
+        note: 'post hoc: recorded after the first read of the tables; not a pre-registered option and carries no verdict'
+        sequence:
+          top:
+            companion_pair_parallel:
+            - 5
+            - 28
+            - 0.179
+          bass:
+            companion_pair_parallel:
+            - 2
+            - 15
+            - 0.133
+        baseline:
+          top:
+            companion_pair_parallel:
+            - 7
+            - 108
+            - 0.065
+          bass:
+            companion_pair_parallel:
+            - 5
+            - 45
+            - 0.111
+      sequence_bar_evidence:
+        signature_a:
+        - BWV 864.1 b7 (bass runs)
+        - BWV 864.1 b8 (bass runs)
+        - BWV 864.1 b17 (bass runs)
+        - BWV 878.1 b17 (top runs)
+        - BWV 878.1 b40 (bass runs)
+        - BWV 881.1 b60 (top runs)
+        signature_b: []
+        signature_c:
+        - BWV 863.1 b26 (top runs)
+        - BWV 878.1 b17 (top runs)
+        principal_leans_on_runner:
+        - BWV 864.1 b7 (bass runs)
+        - BWV 864.1 b8 (bass runs)
+        - BWV 864.1 b17 (bass runs)
+        - BWV 878.1 b40 (bass runs)
+        principal_shadows_runner:
+        - BWV 878.1 b17 (top runs)
+        - BWV 881.1 b60 (top runs)
+        post_hoc_companion_pair_parallel:
+        - BWV 821.1 b14 (bass runs)
+        - BWV 864.1 b12 (top runs)
+        - BWV 878.1 b15 (bass runs)
+        - BWV 878.1 b17 (top runs)
+        - BWV 883.1 b22 (top runs)
+        - BWV 883.1 b24 (top runs)
+        - BWV 883.1 b28 (top runs)
+    verdict:
+      tests:
+        a:
+          sequence:
+          - 6
+          - 43
+          - 0.14
+          baseline:
+          - 17
+          - 153
+          - 0.111
+          se_sequence: 0.055
+          se_rule: agresti_coull
+          supported: false
+        b:
+          sequence:
+          - 0
+          - 43
+          - 0.0
+          baseline:
+          - 2
+          - 153
+          - 0.013
+          se_sequence: 0.029
+          se_rule: agresti_coull
+          supported: false
+        c:
+          sequence:
+          - 2
+          - 43
+          - 0.047
+          baseline:
+          - 6
+          - 153
+          - 0.039
+          se_sequence: 0.041
+          se_rule: agresti_coull
+          supported: false
+      conclusion:
+        supported: []
+        favoured: null
+        reading: 'no option''s signature exceeds its baseline by 2 SE: none is a distinguishable sequence idiom in this population
+          (negative result)'
+      negative_results:
+      - 'option a not supported: sequence 6/43 vs baseline 17/153, difference not beyond 2 SE'
+      - 'option b not supported: sequence 0/43 vs baseline 2/153, difference not beyond 2 SE'
+      - 'option c not supported: sequence 2/43 vs baseline 6/153, difference not beyond 2 SE'
+  bwv846_own_texture:
+    members:
+    - - BWV
+      - '846'
+      - 1
+    voices: 3
+    device_recovery:
+      BWV 846.1:
+        sequence_bars_1based:
+        - 9
+        - 10
+        raw_detector_sequence_bars: 10
+        pre_empted_by:
+          D.pedal: 8
+    tables:
+      bars:
+        sequence: 2
+        baseline: 6
+      runner_config:
+        sequence:
+          top:
+          - 2
+          - 1.0
+        baseline:
+          top:
+          - 6
+          - 1.0
+      roles:
+        baseline:
+          top:
+            principal:
+              bass:
+                H:
+                - 6
+                - 1.0
+            secondary:
+              mid:
+                H:
+                - 6
+                - 1.0
+        sequence:
+          top:
+            principal:
+              bass:
+                H:
+                - 2
+                - 1.0
+            secondary:
+              mid:
+                H:
+                - 2
+                - 1.0
+      pairs:
+        baseline:
+          top:
+            principal_secondary:
+              bars: 6
+              voice_onsets_coattacked:
+              - 0
+              - 12
+              - 0.0
+              parallel_pairs:
+              - 0
+              - 0
+              - null
+              shadow_bars:
+              - 0
+              - 0.0
+            runner_principal:
+              bars: 6
+              voice_onsets_coattacked:
+              - 0
+              - 12
+              - 0.0
+              parallel_pairs:
+              - 0
+              - 0
+              - null
+              shadow_bars:
+              - 0
+              - 0.0
+            runner_secondary:
+              bars: 6
+              voice_onsets_coattacked:
+              - 0
+              - 12
+              - 0.0
+              parallel_pairs:
+              - 0
+              - 0
+              - null
+              shadow_bars:
+              - 0
+              - 0.0
+        sequence:
+          top:
+            principal_secondary:
+              bars: 2
+              voice_onsets_coattacked:
+              - 0
+              - 4
+              - 0.0
+              parallel_pairs:
+              - 0
+              - 0
+              - null
+              shadow_bars:
+              - 0
+              - 0.0
+            runner_principal:
+              bars: 2
+              voice_onsets_coattacked:
+              - 0
+              - 4
+              - 0.0
+              parallel_pairs:
+              - 0
+              - 0
+              - null
+              shadow_bars:
+              - 0
+              - 0.0
+            runner_secondary:
+              bars: 2
+              voice_onsets_coattacked:
+              - 0
+              - 4
+              - 0.0
+              parallel_pairs:
+              - 0
+              - 0
+              - null
+              shadow_bars:
+              - 0
+              - 0.0
+      register_bass_root:
+        sequence:
+          top:
+            root_at_downbeat:
+            - 2
+            - 2
+            - 1.0
+            held_root:
+            - 2
+            - 2
+            - 1.0
+            root_time_share: 1.0
+        baseline:
+          top:
+            root_at_downbeat:
+            - 4
+            - 6
+            - 0.667
+            held_root:
+            - 4
+            - 6
+            - 0.667
+            root_time_share: 0.625
+      suspensions_vs_bass: {}
+      runner_lean:
+        baseline:
+          top:
+            principal:
+              no_lean:
+              - 6
+              - 1.0
+            secondary:
+              no_lean:
+              - 6
+              - 1.0
+        sequence:
+          top:
+            principal:
+              no_lean:
+              - 2
+              - 1.0
+            secondary:
+              no_lean:
+              - 2
+              - 1.0
+      strong_beat_sevenths:
+        sequence:
+          strong_beats_with_a_window: 4
+          labelled_seventh_share: 1.0
+          by_row_span:
+            short:
+              labelled_seventh_beats: 0
+              sounded:
+              - 0
+              - null
+              carriers: {}
+              carrier_note_length_q10_50_90: null
+            half_bar:
+              labelled_seventh_beats: 0
+              sounded:
+              - 0
+              - null
+              carriers: {}
+              carrier_note_length_q10_50_90: null
+            bar:
+              labelled_seventh_beats: 4
+              sounded:
+              - 0
+              - 0.0
+              carriers: {}
+              carrier_note_length_q10_50_90: null
+        baseline:
+          strong_beats_with_a_window: 12
+          labelled_seventh_share: 0.667
+          by_row_span:
+            short:
+              labelled_seventh_beats: 0
+              sounded:
+              - 0
+              - null
+              carriers: {}
+              carrier_note_length_q10_50_90: null
+            half_bar:
+              labelled_seventh_beats: 0
+              sounded:
+              - 0
+              - null
+              carriers: {}
+              carrier_note_length_q10_50_90: null
+            bar:
+              labelled_seventh_beats: 8
+              sounded:
+              - 0
+              - 0.0
+              carriers: {}
+              carrier_note_length_q10_50_90: null
+      middle_behaviour:
+        baseline:
+          top:
+            held:
+            - 6
+            - 1.0
+          top_flags:
+            suspends:
+            - 0
+            - 0.0
+            leans_on_runner:
+            - 0
+            - 0.0
+        sequence:
+          top:
+            held:
+            - 2
+            - 1.0
+          top_flags:
+            suspends:
+            - 0
+            - 0.0
+            leans_on_runner:
+            - 0
+            - 0.0
+      signatures:
+        sequence:
+          top:
+            a:
+            - 0
+            - 2
+            - 0.0
+            b:
+            - 0
+            - 2
+            - 0.0
+            c:
+            - 0
+            - 2
+            - 0.0
+          bass: {}
+        baseline:
+          top:
+            a:
+            - 0
+            - 6
+            - 0.0
+            b:
+            - 0
+            - 6
+            - 0.0
+            c:
+            - 0
+            - 6
+            - 0.0
+          bass: {}
+      signatures_strict_r15_text:
+        note: 'R15''s OPTION TEXT read strictly, beside the registered signatures, because R15 is an OWED operator ruling
+          and both readings are evidence for it: b_strict adds the bass HOLDING the root, c_strict requires the middle''s
+          suspension to lie in a chain, a_strict is a as registered (no divergence). NOT pre-registered and NOT a verdict:
+          the 2-SE comparison is shown for each so the two readings can be compared, and `verdict` above is computed on the
+          registered signatures only. See `signature_divergence_from_r15_option_text`.'
+        divergence_from_registered:
+          a: 'NONE. R15(a) is ''the principal carries HEAD''s 2-voice sequence family while the middle sounds a line''; the
+            signature reads exactly that: shadow (spun_parallel) OR lean (spun_suspension) in the principal, and the middle
+            held or independent (not shadowing).'
+          b: LOOSER. R15(b) asks that the register bass HOLD the root under the middle's shadow; the signature asks only that
+            the bass SOUND a window root at the downbeat (`root_downbeat`), a held or a struck root alike. The strict reading
+            is measured as b_strict (root_downbeat AND the bass's R1 role is H).
+          c: LOOSER. R15(c) asks for a suspension CHAIN in the middle (suspensions on consecutive strong beats in one voice,
+            the `chains` definition); the signature counts ANY single textbook suspension in the bar. The strict reading is
+            measured as c_strict (the bar carries a middle suspension that lies in a chain).
+          a2: 'NONE at N=2: a2 is R15(a)''s principal clause alone, the only clause a 2-voice texture has (no middle).'
+        sequence:
+          top:
+            a_strict:
+            - 0
+            - 2
+            - 0.0
+            b_strict:
+            - 0
+            - 2
+            - 0.0
+            c_strict:
+            - 0
+            - 2
+            - 0.0
+          bass: {}
+        baseline:
+          top:
+            a_strict:
+            - 0
+            - 6
+            - 0.0
+            b_strict:
+            - 0
+            - 6
+            - 0.0
+            c_strict:
+            - 0
+            - 6
+            - 0.0
+          bass: {}
+        pooled_outer_runner_comparison:
+          a_strict:
+            sequence:
+            - 0
+            - 2
+            - 0.0
+            baseline:
+            - 0
+            - 6
+            - 0.0
+            se_sequence: 0.192
+            se_rule: agresti_coull
+            would_clear_2_se_on_this_unregistered_reading: false
+          b_strict:
+            sequence:
+            - 0
+            - 2
+            - 0.0
+            baseline:
+            - 0
+            - 6
+            - 0.0
+            se_sequence: 0.192
+            se_rule: agresti_coull
+            would_clear_2_se_on_this_unregistered_reading: false
+          c_strict:
+            sequence:
+            - 0
+            - 2
+            - 0.0
+            baseline:
+            - 0
+            - 6
+            - 0.0
+            se_sequence: 0.192
+            se_rule: agresti_coull
+            would_clear_2_se_on_this_unregistered_reading: false
+      post_hoc:
+        note: 'post hoc: recorded after the first read of the tables; not a pre-registered option and carries no verdict'
+        sequence:
+          top:
+            companion_pair_parallel:
+            - 0
+            - 2
+            - 0.0
+          bass:
+            companion_pair_parallel:
+            - 0
+            - 0
+            - null
+        baseline:
+          top:
+            companion_pair_parallel:
+            - 0
+            - 6
+            - 0.0
+          bass:
+            companion_pair_parallel:
+            - 0
+            - 0
+            - null
+      sequence_bar_evidence:
+        signature_a: []
+        signature_b: []
+        signature_c: []
+        principal_leans_on_runner: []
+        principal_shadows_runner: []
+        post_hoc_companion_pair_parallel: []
+    verdict:
+      tests:
+        a:
+          sequence:
+          - 0
+          - 2
+          - 0.0
+          baseline:
+          - 0
+          - 6
+          - 0.0
+          se_sequence: 0.192
+          se_rule: agresti_coull
+          supported: false
+        b:
+          sequence:
+          - 0
+          - 2
+          - 0.0
+          baseline:
+          - 0
+          - 6
+          - 0.0
+          se_sequence: 0.192
+          se_rule: agresti_coull
+          supported: false
+        c:
+          sequence:
+          - 0
+          - 2
+          - 0.0
+          baseline:
+          - 0
+          - 6
+          - 0.0
+          se_sequence: 0.192
+          se_rule: agresti_coull
+          supported: false
+      conclusion:
+        supported: []
+        favoured: null
+        reading: 'no option''s signature exceeds its baseline by 2 SE: none is a distinguishable sequence idiom in this population
+          (negative result)'
+      negative_results:
+      - 'option a not supported: sequence 0/2 vs baseline 0/6, difference not beyond 2 SE'
+      - 'option b not supported: sequence 0/2 vs baseline 0/6, difference not beyond 2 SE'
+      - 'option c not supported: sequence 0/2 vs baseline 0/6, difference not beyond 2 SE'
+  prel2fig:
+    members:
+    - - BWV
+      - '847'
+      - 1
+    - - BWV
+      - '848'
+      - 1
+    - - BWV
+      - '856'
+      - 1
+    - - BWV
+      - '858'
+      - 1
+    - - BWV
+      - '860'
+      - 1
+    - - BWV
+      - '871'
+      - 1
+    - - BWV
+      - '875'
+      - 1
+    - - BWV
+      - '877'
+      - 1
+    - - BWV
+      - '879'
+      - 1
+    - - BWV
+      - '882'
+      - 1
+    - - BWV
+      - '889'
+      - 1
+    - - BWV
+      - '924'
+      - 1
+    - - BWV
+      - '935'
+      - 1
+    - - BWV
+      - '937'
+      - 1
+    - - BWV
+      - '938'
+      - 1
+    voices: 2
+    device_recovery:
+      BWV 847.1:
+        sequence_bars_1based:
+        - 5
+        - 6
+        - 7
+        - 8
+        - 9
+        - 12
+        - 13
+        - 14
+        - 15
+        raw_detector_sequence_bars: 9
+        pre_empted_by: {}
+      BWV 848.1:
+        sequence_bars_1based:
+        - 13
+        - 14
+        - 15
+        - 16
+        - 21
+        - 22
+        - 23
+        - 52
+        - 53
+        - 54
+        - 82
+        - 83
+        - 84
+        - 85
+        - 86
+        - 87
+        raw_detector_sequence_bars: 16
+        pre_empted_by: {}
+      BWV 856.1:
+        sequence_bars_1based:
+        - 7
+        - 8
+        - 9
+        - 12
+        - 13
+        - 14
+        raw_detector_sequence_bars: 6
+        pre_empted_by: {}
+      BWV 858.1:
+        sequence_bars_1based:
+        - 16
+        - 17
+        - 18
+        raw_detector_sequence_bars: 3
+        pre_empted_by: {}
+      BWV 860.1:
+        sequence_bars_1based:
+        - 17
+        raw_detector_sequence_bars: 3
+        pre_empted_by:
+          D.close: 2
+      BWV 871.1:
+        sequence_bars_1based:
+        - 4
+        - 5
+        - 6
+        - 7
+        - 13
+        - 14
+        - 15
+        - 16
+        raw_detector_sequence_bars: 8
+        pre_empted_by: {}
+      BWV 875.1:
+        sequence_bars_1based:
+        - 14
+        - 15
+        - 16
+        raw_detector_sequence_bars: 3
+        pre_empted_by: {}
+      BWV 877.1:
+        sequence_bars_1based:
+        - 6
+        - 7
+        - 8
+        - 9
+        - 18
+        - 19
+        - 20
+        - 25
+        - 26
+        - 27
+        - 31
+        - 32
+        - 33
+        - 34
+        - 35
+        raw_detector_sequence_bars: 16
+        pre_empted_by:
+          D.close: 1
+      BWV 879.1:
+        sequence_bars_1based:
+        - 32
+        - 33
+        - 34
+        - 48
+        - 49
+        - 50
+        - 83
+        - 84
+        - 85
+        - 86
+        - 87
+        - 88
+        - 95
+        - 96
+        - 97
+        raw_detector_sequence_bars: 15
+        pre_empted_by: {}
+      BWV 882.1:
+        sequence_bars_1based:
+        - 11
+        - 12
+        - 13
+        - 14
+        - 15
+        - 18
+        - 19
+        - 20
+        - 21
+        - 22
+        - 23
+        - 30
+        - 31
+        - 32
+        - 33
+        - 34
+        - 41
+        - 42
+        - 43
+        - 50
+        - 51
+        - 52
+        raw_detector_sequence_bars: 22
+        pre_empted_by: {}
+      BWV 889.1:
+        sequence_bars_1based:
+        - 6
+        - 7
+        - 8
+        - 12
+        - 13
+        - 14
+        - 22
+        - 23
+        - 24
+        - 28
+        - 29
+        - 30
+        - 35
+        - 36
+        - 37
+        - 51
+        - 52
+        - 53
+        raw_detector_sequence_bars: 18
+        pre_empted_by: {}
+      BWV 924.1:
+        sequence_bars_1based:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 6
+        raw_detector_sequence_bars: 6
+        pre_empted_by: {}
+      BWV 935.1:
+        sequence_bars_1based:
+        - 9
+        - 10
+        - 11
+        - 22
+        - 23
+        - 24
+        - 36
+        - 37
+        - 38
+        raw_detector_sequence_bars: 9
+        pre_empted_by: {}
+      BWV 937.1:
+        sequence_bars_1based:
+        - 15
+        - 16
+        - 17
+        raw_detector_sequence_bars: 3
+        pre_empted_by: {}
+      BWV 938.1:
+        sequence_bars_1based:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 15
+        - 16
+        - 17
+        - 18
+        - 26
+        - 27
+        - 28
+        - 29
+        - 36
+        - 37
+        - 38
+        raw_detector_sequence_bars: 15
+        pre_empted_by: {}
+    tables:
+      bars:
+        sequence: 149
+        baseline: 527
+      runner_config:
+        sequence:
+          bass:
+          - 40
+          - 0.268
+          multi:
+          - 41
+          - 0.275
+          none:
+          - 14
+          - 0.094
+          top:
+          - 54
+          - 0.362
+        baseline:
+          bass:
+          - 122
+          - 0.231
+          multi:
+          - 122
+          - 0.231
+          none:
+          - 53
+          - 0.101
+          top:
+          - 230
+          - 0.436
+      roles:
+        baseline:
+          bass:
+            principal:
+              top:
+                C:
+                - 83
+                - 0.68
+                H:
+                - 7
+                - 0.057
+                R':
+                - 32
+                - 0.262
+          top:
+            principal:
+              bass:
+                C:
+                - 209
+                - 0.909
+                H:
+                - 4
+                - 0.017
+                R':
+                - 17
+                - 0.074
+        sequence:
+          bass:
+            principal:
+              top:
+                C:
+                - 25
+                - 0.625
+                H:
+                - 2
+                - 0.05
+                R':
+                - 13
+                - 0.325
+          top:
+            principal:
+              bass:
+                C:
+                - 39
+                - 0.722
+                R':
+                - 15
+                - 0.278
+      pairs:
+        baseline:
+          bass:
+            runner_principal:
+              bars: 122
+              voice_onsets_coattacked:
+              - 481
+              - 678
+              - 0.709
+              parallel_pairs:
+              - 69
+              - 360
+              - 0.192
+              shadow_bars:
+              - 13
+              - 0.107
+          top:
+            runner_principal:
+              bars: 230
+              voice_onsets_coattacked:
+              - 869
+              - 1144
+              - 0.76
+              parallel_pairs:
+              - 64
+              - 642
+              - 0.1
+              shadow_bars:
+              - 20
+              - 0.087
+        sequence:
+          bass:
+            runner_principal:
+              bars: 40
+              voice_onsets_coattacked:
+              - 169
+              - 260
+              - 0.65
+              parallel_pairs:
+              - 27
+              - 130
+              - 0.208
+              shadow_bars:
+              - 5
+              - 0.125
+          top:
+            runner_principal:
+              bars: 54
+              voice_onsets_coattacked:
+              - 241
+              - 369
+              - 0.653
+              parallel_pairs:
+              - 39
+              - 189
+              - 0.206
+              shadow_bars:
+              - 8
+              - 0.148
+      register_bass_root:
+        sequence:
+          top:
+            root_at_downbeat:
+            - 20
+            - 40
+            - 0.5
+            held_root:
+            - 0
+            - 40
+            - 0.0
+            root_time_share: 0.306
+          bass:
+            root_at_downbeat:
+            - 15
+            - 26
+            - 0.577
+            held_root:
+            - 0
+            - 26
+            - 0.0
+            root_time_share: 0.206
+          none:
+            root_at_downbeat:
+            - 2
+            - 8
+            - 0.25
+            held_root:
+            - 1
+            - 8
+            - 0.125
+            root_time_share: 0.215
+          multi:
+            root_at_downbeat:
+            - 5
+            - 25
+            - 0.2
+            held_root:
+            - 0
+            - 25
+            - 0.0
+            root_time_share: 0.171
+        baseline:
+          top:
+            root_at_downbeat:
+            - 58
+            - 150
+            - 0.387
+            held_root:
+            - 2
+            - 150
+            - 0.013
+            root_time_share: 0.269
+          bass:
+            root_at_downbeat:
+            - 21
+            - 85
+            - 0.247
+            held_root:
+            - 0
+            - 85
+            - 0.0
+            root_time_share: 0.219
+          none:
+            root_at_downbeat:
+            - 14
+            - 32
+            - 0.438
+            held_root:
+            - 0
+            - 32
+            - 0.0
+            root_time_share: 0.208
+          multi:
+            root_at_downbeat:
+            - 30
+            - 80
+            - 0.375
+            held_root:
+            - 0
+            - 80
+            - 0.0
+            root_time_share: 0.181
+      suspensions_vs_bass:
+        baseline:
+          top:
+            no_lone_runner:
+              observed_beats: 322
+              dissonant_vs_bass:
+                2nd: 15
+                4th: 25
+                7th: 42
+              prepared_dissonant: 32
+              suspensions:
+                4-3: 1
+                7-6: 1
+              suspension_rate: 0.006
+              in_chains: 0
+              other_step_down: 5
+            principal:
+              observed_beats: 225
+              dissonant_vs_bass:
+                2nd: 11
+                4th: 19
+                7th: 8
+              prepared_dissonant: 17
+              suspensions:
+                4-3: 5
+                7-6: 2
+              suspension_rate: 0.031
+              in_chains: 0
+              other_step_down: 0
+            runner:
+              observed_beats: 427
+              dissonant_vs_bass:
+                2nd: 6
+                4th: 36
+                7th: 27
+              prepared_dissonant: 46
+              suspensions:
+                4-3: 13
+                7-6: 6
+                9-8: 1
+              suspension_rate: 0.047
+              in_chains: 12
+              other_step_down: 0
+        sequence:
+          top:
+            no_lone_runner:
+              observed_beats: 105
+              dissonant_vs_bass:
+                2nd: 12
+                4th: 5
+                7th: 9
+              prepared_dissonant: 9
+              suspensions:
+                4-3: 3
+                7-6: 4
+                9-8: 1
+              suspension_rate: 0.076
+              in_chains: 4
+              other_step_down: 0
+            principal:
+              observed_beats: 66
+              dissonant_vs_bass:
+                2nd: 1
+                4th: 6
+                7th: 4
+              prepared_dissonant: 7
+              suspensions:
+                4-3: 2
+              suspension_rate: 0.03
+              in_chains: 0
+              other_step_down: 3
+            runner:
+              observed_beats: 87
+              dissonant_vs_bass:
+                2nd: 1
+                4th: 6
+                7th: 5
+              prepared_dissonant: 10
+              suspensions:
+                4-3: 4
+                7-6: 2
+              suspension_rate: 0.069
+              in_chains: 6
+              other_step_down: 0
+      runner_lean:
+        baseline:
+          bass:
+            principal:
+              leans:
+              - 11
+              - 0.09
+              no_lean:
+              - 111
+              - 0.91
+          top:
+            principal:
+              leans:
+              - 4
+              - 0.017
+              no_lean:
+              - 226
+              - 0.983
+        sequence:
+          bass:
+            principal:
+              leans:
+              - 5
+              - 0.125
+              no_lean:
+              - 35
+              - 0.875
+          top:
+            principal:
+              leans:
+              - 1
+              - 0.019
+              no_lean:
+              - 53
+              - 0.981
+      strong_beat_sevenths:
+        sequence:
+          strong_beats_with_a_window: 222
+          labelled_seventh_share: 0.604
+          by_row_span:
+            short:
+              labelled_seventh_beats: 79
+              sounded:
+              - 23
+              - 0.291
+              carriers:
+                bass/no_lone_runner/struck: 7
+                bass/principal/struck: 1
+                top/no_lone_runner/held: 1
+                top/no_lone_runner/struck: 6
+                top/principal/held: 3
+                top/principal/struck: 1
+                top/runner/held: 1
+                top/runner/struck: 3
+              carrier_note_length_q10_50_90:
+              - 0.042
+              - 0.057
+              - 0.25
+            half_bar:
+              labelled_seventh_beats: 30
+              sounded:
+              - 6
+              - 0.2
+              carriers:
+                bass/no_lone_runner/struck: 1
+                bass/runner/struck: 1
+                top/principal/struck: 4
+              carrier_note_length_q10_50_90:
+              - 0.057
+              - 0.12
+              - 0.12
+            bar:
+              labelled_seventh_beats: 25
+              sounded:
+              - 6
+              - 0.24
+              carriers:
+                bass/no_lone_runner/struck: 2
+                bass/principal/struck: 1
+                top/no_lone_runner/struck: 3
+                top/runner/struck: 1
+              carrier_note_length_q10_50_90:
+              - 0.019
+              - 0.057
+              - 0.082
+        baseline:
+          strong_beats_with_a_window: 766
+          labelled_seventh_share: 0.544
+          by_row_span:
+            short:
+              labelled_seventh_beats: 240
+              sounded:
+              - 73
+              - 0.304
+              carriers:
+                bass/no_lone_runner/struck: 12
+                bass/principal/struck: 15
+                bass/runner/struck: 8
+                top/no_lone_runner/held: 3
+                top/no_lone_runner/struck: 11
+                top/principal/struck: 14
+                top/runner/held: 3
+                top/runner/struck: 9
+              carrier_note_length_q10_50_90:
+              - 0.042
+              - 0.12
+              - 0.156
+            half_bar:
+              labelled_seventh_beats: 56
+              sounded:
+              - 13
+              - 0.232
+              carriers:
+                bass/no_lone_runner/struck: 8
+                bass/principal/struck: 2
+                top/no_lone_runner/held: 3
+                top/no_lone_runner/struck: 1
+                top/runner/struck: 1
+              carrier_note_length_q10_50_90:
+              - 0.02
+              - 0.062
+              - 0.289
+            bar:
+              labelled_seventh_beats: 121
+              sounded:
+              - 29
+              - 0.24
+              carriers:
+                bass/no_lone_runner/struck: 7
+                bass/principal/struck: 8
+                bass/runner/held: 1
+                top/no_lone_runner/held: 2
+                top/no_lone_runner/struck: 8
+                top/principal/struck: 3
+                top/runner/struck: 2
+              carrier_note_length_q10_50_90:
+              - 0.019
+              - 0.062
+              - 0.182
+      middle_behaviour: null
+      signatures:
+        sequence:
+          top:
+            a2:
+            - 9
+            - 54
+            - 0.167
+          bass:
+            a2:
+            - 9
+            - 40
+            - 0.225
+        baseline:
+          top:
+            a2:
+            - 24
+            - 230
+            - 0.104
+          bass:
+            a2:
+            - 24
+            - 122
+            - 0.197
+      signatures_strict_r15_text:
+        note: 'R15''s OPTION TEXT read strictly, beside the registered signatures, because R15 is an OWED operator ruling
+          and both readings are evidence for it: b_strict adds the bass HOLDING the root, c_strict requires the middle''s
+          suspension to lie in a chain, a_strict is a as registered (no divergence). NOT pre-registered and NOT a verdict:
+          the 2-SE comparison is shown for each so the two readings can be compared, and `verdict` above is computed on the
+          registered signatures only. See `signature_divergence_from_r15_option_text`.'
+        divergence_from_registered:
+          a: 'NONE. R15(a) is ''the principal carries HEAD''s 2-voice sequence family while the middle sounds a line''; the
+            signature reads exactly that: shadow (spun_parallel) OR lean (spun_suspension) in the principal, and the middle
+            held or independent (not shadowing).'
+          b: LOOSER. R15(b) asks that the register bass HOLD the root under the middle's shadow; the signature asks only that
+            the bass SOUND a window root at the downbeat (`root_downbeat`), a held or a struck root alike. The strict reading
+            is measured as b_strict (root_downbeat AND the bass's R1 role is H).
+          c: LOOSER. R15(c) asks for a suspension CHAIN in the middle (suspensions on consecutive strong beats in one voice,
+            the `chains` definition); the signature counts ANY single textbook suspension in the bar. The strict reading is
+            measured as c_strict (the bar carries a middle suspension that lies in a chain).
+          a2: 'NONE at N=2: a2 is R15(a)''s principal clause alone, the only clause a 2-voice texture has (no middle).'
+        sequence:
+          top:
+            a2_strict:
+            - 9
+            - 54
+            - 0.167
+          bass:
+            a2_strict:
+            - 9
+            - 40
+            - 0.225
+        baseline:
+          top:
+            a2_strict:
+            - 24
+            - 230
+            - 0.104
+          bass:
+            a2_strict:
+            - 24
+            - 122
+            - 0.197
+        pooled_outer_runner_comparison:
+          a2_strict:
+            sequence:
+            - 18
+            - 94
+            - 0.191
+            baseline:
+            - 48
+            - 352
+            - 0.136
+            se_sequence: 0.041
+            se_rule: agresti_coull
+            would_clear_2_se_on_this_unregistered_reading: false
+      post_hoc: null
+      sequence_bar_evidence:
+        signature_a2:
+        - BWV 848.1 b82 (top runs)
+        - BWV 858.1 b17 (top runs)
+        - BWV 877.1 b35 (top runs)
+        - BWV 879.1 b50 (bass runs)
+        - BWV 882.1 b18 (top runs)
+        - BWV 882.1 b21 (bass runs)
+        - BWV 882.1 b33 (bass runs)
+        - BWV 882.1 b34 (top runs)
+        - BWV 889.1 b7 (bass runs)
+        - BWV 889.1 b12 (top runs)
+        - BWV 889.1 b23 (bass runs)
+        - BWV 889.1 b28 (top runs)
+        - BWV 889.1 b37 (bass runs)
+        - BWV 889.1 b53 (bass runs)
+        - BWV 935.1 b36 (top runs)
+        - BWV 938.1 b15 (bass runs)
+        - BWV 938.1 b16 (bass runs)
+        - BWV 938.1 b38 (top runs)
+        principal_leans_on_runner:
+        - BWV 877.1 b35 (top runs)
+        - BWV 879.1 b50 (bass runs)
+        - BWV 889.1 b7 (bass runs)
+        - BWV 889.1 b23 (bass runs)
+        - BWV 889.1 b37 (bass runs)
+        - BWV 889.1 b53 (bass runs)
+        principal_shadows_runner:
+        - BWV 848.1 b82 (top runs)
+        - BWV 858.1 b17 (top runs)
+        - BWV 879.1 b50 (bass runs)
+        - BWV 882.1 b18 (top runs)
+        - BWV 882.1 b21 (bass runs)
+        - BWV 882.1 b33 (bass runs)
+        - BWV 882.1 b34 (top runs)
+        - BWV 889.1 b12 (top runs)
+        - BWV 889.1 b28 (top runs)
+        - BWV 935.1 b36 (top runs)
+        - BWV 938.1 b15 (bass runs)
+        - BWV 938.1 b16 (bass runs)
+        - BWV 938.1 b38 (top runs)
+        post_hoc_companion_pair_parallel: []
+    verdict:
+      tests:
+        a2:
+          sequence:
+          - 18
+          - 94
+          - 0.191
+          baseline:
+          - 48
+          - 352
+          - 0.136
+          se_sequence: 0.041
+          se_rule: agresti_coull
+          supported: false
+      conclusion:
+        supported: []
+        favoured: null
+        reading: 'no option''s signature exceeds its baseline by 2 SE: none is a distinguishable sequence idiom in this population
+          (negative result)'
+      negative_results:
+      - 'option a2 not supported: sequence 18/94 vs baseline 48/352, difference not beyond 2 SE'

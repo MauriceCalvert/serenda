@@ -1,0 +1,397 @@
+{
+ "tool": "tools/mine_b3_change_beat.py",
+ "corpus": {
+  "schema": "canonical",
+  "db_label": "canonical.db",
+  "derivations": [
+   "decorate@2.0.0@2026-09-17T15:23:02",
+   "load@2.0.0@2026-09-17T15:23:02",
+   "pin@2.0.0@2026-09-17T15:23:02",
+   "quantise@2.0.0@2026-09-17T15:23:02",
+   "select@2.0.0@2026-09-17T15:23:02"
+  ]
+ },
+ "movements": [
+  8,
+  13,
+  16,
+  18,
+  1113,
+  1119,
+  1125,
+  1140,
+  1211,
+  1219,
+  1230,
+  1385,
+  1386,
+  1387,
+  1389,
+  1390,
+  1392,
+  1395,
+  1396,
+  1399,
+  1566,
+  1612,
+  1624,
+  1628,
+  1634,
+  1718,
+  1730,
+  1732,
+  1733,
+  1907,
+  1919,
+  1927
+ ],
+ "populations": {
+  "accepted_2v_preludes": [
+   [
+    "BWV",
+    "847",
+    1
+   ],
+   [
+    "BWV",
+    "848",
+    1
+   ],
+   [
+    "BWV",
+    "856",
+    1
+   ],
+   [
+    "BWV",
+    "858",
+    1
+   ],
+   [
+    "BWV",
+    "860",
+    1
+   ],
+   [
+    "BWV",
+    "871",
+    1
+   ],
+   [
+    "BWV",
+    "875",
+    1
+   ],
+   [
+    "BWV",
+    "877",
+    1
+   ],
+   [
+    "BWV",
+    "879",
+    1
+   ],
+   [
+    "BWV",
+    "882",
+    1
+   ],
+   [
+    "BWV",
+    "889",
+    1
+   ],
+   [
+    "BWV",
+    "924",
+    1
+   ],
+   [
+    "BWV",
+    "935",
+    1
+   ],
+   [
+    "BWV",
+    "937",
+    1
+   ],
+   [
+    "BWV",
+    "938",
+    1
+   ],
+   [
+    "BWV",
+    "995",
+    1
+   ],
+   [
+    "BWV",
+    "997",
+    1
+   ],
+   [
+    "BWV",
+    "999",
+    1
+   ],
+   [
+    "BWV",
+    "893",
+    1
+   ]
+  ],
+  "prel2fig": [
+   [
+    "BWV",
+    "847",
+    1
+   ],
+   [
+    "BWV",
+    "848",
+    1
+   ],
+   [
+    "BWV",
+    "856",
+    1
+   ],
+   [
+    "BWV",
+    "858",
+    1
+   ],
+   [
+    "BWV",
+    "860",
+    1
+   ],
+   [
+    "BWV",
+    "871",
+    1
+   ],
+   [
+    "BWV",
+    "875",
+    1
+   ],
+   [
+    "BWV",
+    "877",
+    1
+   ],
+   [
+    "BWV",
+    "879",
+    1
+   ],
+   [
+    "BWV",
+    "882",
+    1
+   ],
+   [
+    "BWV",
+    "889",
+    1
+   ],
+   [
+    "BWV",
+    "924",
+    1
+   ],
+   [
+    "BWV",
+    "935",
+    1
+   ],
+   [
+    "BWV",
+    "937",
+    1
+   ],
+   [
+    "BWV",
+    "938",
+    1
+   ]
+  ],
+  "motion2": [
+   [
+    "BWV",
+    "847",
+    1
+   ],
+   [
+    "BWV",
+    "856",
+    1
+   ],
+   [
+    "BWV",
+    "860",
+    1
+   ],
+   [
+    "BWV",
+    "871",
+    1
+   ],
+   [
+    "BWV",
+    "937",
+    1
+   ]
+  ],
+  "inv2fig_comparison": [
+   [
+    "BWV",
+    "772",
+    1
+   ],
+   [
+    "BWV",
+    "773",
+    1
+   ],
+   [
+    "BWV",
+    "774",
+    1
+   ],
+   [
+    "BWV",
+    "775",
+    1
+   ],
+   [
+    "BWV",
+    "776",
+    1
+   ],
+   [
+    "BWV",
+    "777",
+    1
+   ],
+   [
+    "BWV",
+    "778",
+    1
+   ],
+   [
+    "BWV",
+    "779",
+    1
+   ],
+   [
+    "BWV",
+    "780",
+    1
+   ],
+   [
+    "BWV",
+    "782",
+    1
+   ],
+   [
+    "BWV",
+    "783",
+    1
+   ],
+   [
+    "BWV",
+    "784",
+    1
+   ],
+   [
+    "BWV",
+    "786",
+    1
+   ]
+  ]
+ },
+ "caveats": [
+  "#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them; quote-class and checker-calibration results inherit this"
+ ],
+ "restaged": {
+  "when": "2026-09-17, the sec 10 S0 B3 change-beat defect fixes",
+  "changed_values": "none. Every one of the 882 staged cells holds the value it held before, and the bar kinds per population are the same counts.",
+  "changed_shape": [
+   "change_beat.yaml is GROUPED BY POPULATION STATUS: `primary_design_population` (prel2fig and its sub-strata), `widening_pending_an_operator_ruling` (accepted_2v_preludes = prel2fig + lute + BWV 893, added after the first reading) and `comparison_population` (inv2fig). The widening was staged beside the design population as an equal before, with nothing saying it was post-hoc.",
+   "the bar reading is this tool's own copy of mine_half_bar_clock's four steps, pinned to the original by a test that runs both, instead of calling that tool's privates.",
+   "each bar's reading is taken once per piece from a BarRoots reader built once, instead of rebuilding the quantised window grid for every bar and reading each bar twice."
+  ],
+  "2026-09-18": [
+   "ADDED the provenance field `metre_change_check`; no measured value touched. nvoice_corpus's metre-change census covers the eleven populations THAT module pins, and its reading said 'no pinned member of any population changes metre'. `accepted_2v_preludes` is the twelfth pinned population, it is defined here, and BWV 893.1 belongs to no other -- so the claim reached a movement nobody had measured. It is measured now, by the census's own function (`nvoice_corpus.members_that_change_metre`), over both populations this tool reads."
+  ]
+ },
+ "population_status": {
+  "primary_design_population": "prel2fig (the sec 10 S0 N=2 design population) and its sub-strata prel2fig_swap_dialogue and motion2. Pinned before the data was read; this is the measurement.",
+  "widening_pending_an_operator_ruling": "accepted_2v_preludes = prel2fig + lute + BWV 893, every accepted 2-stream prelude a half-bar metre reaches. Selection-compliant, but added AFTER these numbers were first read: a post-hoc widening, staged for a ruling and NOT to be read as the measurement (sec 10 S0 defect list).",
+  "comparison_population": "inv2fig, the two-voice inventions, staged as a comparison population only."
+ },
+ "contracts": {
+  "BWV 847.1": "interlocked_bass_engine",
+  "BWV 848.1": "fixed_leaping_bass",
+  "BWV 856.1": "swap_dialogue",
+  "BWV 858.1": "swap_dialogue",
+  "BWV 860.1": "swap_dialogue",
+  "BWV 871.1": "swap_dialogue",
+  "BWV 875.1": "swap_dialogue",
+  "BWV 877.1": "swap_dialogue",
+  "BWV 879.1": "swap_dialogue",
+  "BWV 882.1": "swap_dialogue",
+  "BWV 889.1": "swap_dialogue",
+  "BWV 924.1": "swap_dialogue",
+  "BWV 935.1": "swap_dialogue",
+  "BWV 937.1": "interlocked_bass_engine",
+  "BWV 938.1": "interlocked_bass_engine"
+ },
+ "metres": {
+  "BWV 847.1": "4/4",
+  "BWV 848.1": "3/8",
+  "BWV 856.1": "12/8",
+  "BWV 858.1": "12/16",
+  "BWV 860.1": "4/4",
+  "BWV 871.1": "4/4",
+  "BWV 875.1": "3/4",
+  "BWV 877.1": "4/4",
+  "BWV 879.1": "3/8",
+  "BWV 882.1": "3/4",
+  "BWV 889.1": "4/4",
+  "BWV 924.1": "4/4",
+  "BWV 935.1": "3/8",
+  "BWV 937.1": "4/4",
+  "BWV 938.1": "3/8",
+  "BWV 995.1": "2/2",
+  "BWV 997.1": "4/4",
+  "BWV 999.1": "3/4",
+  "BWV 893.1": "2/2",
+  "BWV 772.1": "4/4",
+  "BWV 773.1": "4/4",
+  "BWV 774.1": "3/8",
+  "BWV 775.1": "3/8",
+  "BWV 776.1": "4/4",
+  "BWV 777.1": "3/8",
+  "BWV 778.1": "4/4",
+  "BWV 779.1": "3/4",
+  "BWV 780.1": "3/4",
+  "BWV 782.1": "4/4",
+  "BWV 783.1": "12/8",
+  "BWV 784.1": "4/4",
+  "BWV 786.1": "4/4"
+ },
+ "metre_change_check": {
+  "members_that_change_metre": {
+   "accepted_2v_preludes": [],
+   "inv2fig": []
+  },
+  "reading": "the census's own test (nvoice_corpus.members_that_change_metre) over the populations THIS tool reads: populations/populations.yaml `bar_clock.metre_changes` censuses the eleven populations nvoice_corpus pins, and accepted_2v_preludes is the twelfth, defined here. An empty list means no member carries a tMovementMetre row, so every bar clock this tool uses is one its movement keeps for the whole movement; a named member would be a hard stop, not a caveat."
+ },
+ "prompt": "main checkout output/pruned_worktrees/prelude-b3-refit/continue_prelude_b3_beat.md"
+}

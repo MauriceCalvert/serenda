@@ -1,0 +1,615 @@
+{
+ "tool": "tools/mine_texture_grammar.py",
+ "corpus": {
+  "schema": "canonical",
+  "db_label": "canonical.db",
+  "derivations": [
+   "decorate@2.0.0@2026-09-17T15:23:02",
+   "load@2.0.0@2026-09-17T15:23:02",
+   "pin@2.0.0@2026-09-17T15:23:02",
+   "quantise@2.0.0@2026-09-17T15:23:02",
+   "select@2.0.0@2026-09-17T15:23:02"
+  ]
+ },
+ "movements": [
+  8,
+  13,
+  16,
+  18,
+  1113,
+  1119,
+  1125,
+  1140,
+  1211,
+  1230,
+  1385,
+  1386,
+  1387,
+  1389,
+  1390,
+  1392,
+  1395,
+  1396,
+  1399,
+  1566,
+  1570,
+  1612,
+  1624,
+  1628,
+  1634,
+  1718,
+  1730,
+  1732,
+  1733,
+  1907,
+  1919,
+  1927
+ ],
+ "populations": {
+  "prel2fig": [
+   [
+    "BWV",
+    "847",
+    1
+   ],
+   [
+    "BWV",
+    "848",
+    1
+   ],
+   [
+    "BWV",
+    "856",
+    1
+   ],
+   [
+    "BWV",
+    "858",
+    1
+   ],
+   [
+    "BWV",
+    "860",
+    1
+   ],
+   [
+    "BWV",
+    "871",
+    1
+   ],
+   [
+    "BWV",
+    "875",
+    1
+   ],
+   [
+    "BWV",
+    "877",
+    1
+   ],
+   [
+    "BWV",
+    "879",
+    1
+   ],
+   [
+    "BWV",
+    "882",
+    1
+   ],
+   [
+    "BWV",
+    "889",
+    1
+   ],
+   [
+    "BWV",
+    "924",
+    1
+   ],
+   [
+    "BWV",
+    "935",
+    1
+   ],
+   [
+    "BWV",
+    "937",
+    1
+   ],
+   [
+    "BWV",
+    "938",
+    1
+   ]
+  ],
+  "motion2": [
+   [
+    "BWV",
+    "847",
+    1
+   ],
+   [
+    "BWV",
+    "856",
+    1
+   ],
+   [
+    "BWV",
+    "860",
+    1
+   ],
+   [
+    "BWV",
+    "871",
+    1
+   ],
+   [
+    "BWV",
+    "937",
+    1
+   ]
+  ],
+  "inv2fig": [
+   [
+    "BWV",
+    "772",
+    1
+   ],
+   [
+    "BWV",
+    "773",
+    1
+   ],
+   [
+    "BWV",
+    "774",
+    1
+   ],
+   [
+    "BWV",
+    "775",
+    1
+   ],
+   [
+    "BWV",
+    "776",
+    1
+   ],
+   [
+    "BWV",
+    "777",
+    1
+   ],
+   [
+    "BWV",
+    "778",
+    1
+   ],
+   [
+    "BWV",
+    "779",
+    1
+   ],
+   [
+    "BWV",
+    "780",
+    1
+   ],
+   [
+    "BWV",
+    "782",
+    1
+   ],
+   [
+    "BWV",
+    "783",
+    1
+   ],
+   [
+    "BWV",
+    "784",
+    1
+   ],
+   [
+    "BWV",
+    "786",
+    1
+   ]
+  ],
+  "lute": [
+   [
+    "BWV",
+    "995",
+    1
+   ],
+   [
+    "BWV",
+    "997",
+    1
+   ],
+   [
+    "BWV",
+    "999",
+    1
+   ]
+  ],
+  "plus850": [
+   [
+    "BWV",
+    "850",
+    1
+   ]
+  ]
+ },
+ "caveats": [
+  "#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them; quote-class and checker-calibration results inherit this"
+ ],
+ "voices": 2,
+ "tables": [
+  "arcs",
+  "articulation_plan_grain_strict",
+  "articulation_plan_grain_tolerance",
+  "articulation_runner_attacks_strict",
+  "articulation_runner_attacks_tolerance",
+  "attack_totals",
+  "clock",
+  "density",
+  "entries",
+  "harmony_anchor",
+  "quality_tones",
+  "quotes_q0",
+  "roles",
+  "strong_beat_members",
+  "non_trading",
+  "negative_results",
+  "predictions"
+ ],
+ "restaged": {
+  "when": "2026-09-17, the sec 10 S0 texture-grammar defect fixes",
+  "changed_values": [
+   "clock.yaml: the per-population `non_trading` rows are GONE. They were a SECOND non-trading test, run within each population, and it disagreed with the design's class (non_trading.yaml): lute's own near-zero rate let BWV 995/997/999 pass, and BWV 847.1 was non-trading for motion2 alone. Sec 4.3/4.4 decide the class once for all N, so the copy is deleted and `non_trading_class` names where it lives. non_trading.yaml is unchanged.",
+   "articulation_*.yaml at N=3 ONLY: hold_exchange.given_previous_holders is re-counted with the exchange state reset at an OWNER CHANGE, not only at a non-lone bar -- `principal` and `secondary` name different voices once the runner changes, so 15 of fig13's 164 rows had conditioned across one. fig13, plan grain, tolerance: 164 -> 149 rows, 12 -> 10 cells (mid|both and top|both had one row each), cells_backed_off 12 -> 9 (mid|secondary now stands on its own 6 rows at tie_legal 1.0). Every other table, and every N=2 table, is byte-identical: the exchange is a three-voice table.",
+   "articulation_*.yaml, EVERY population and both N: the carry table is RENAMED `after_last_live_window_start_state` (and `..._pooled`), its SECOND rename and the last. A NAME changed, no number did -- every cell key, attack count, n and share is identical under both renames. It was staged as `window_start_persistence`, which named the PREVIOUS window start although the carry does not reset when the runner changes; it was then `after_last_companion_state`, untrue twice over -- `position` claimed every strong beat, when the carry is read and written ONLY at a chord-window start (a 3/4 beat 3, a 12/8 beat 2, a 9/8 beat 2 is classed by every other table here and never enters it), and `companion` borrowed the C role name although the set read is a LIVE NON-RUNNER, C or H. The condition is that voice's state at the last chord-window-start position at which it was a live non-runner, which across a tacet bar or a return to an earlier owner can be many bars back (texture_grammar_artic module docstring, TWO CARRIES)."
+  ],
+  "added": [
+   "harmony_anchor.yaml: sec 4.3's owed negative, the wf2 anchor.py port (texture_grammar_anchor).",
+   "negative_results.yaml: every negative these tables decide, as records with method and evidence.",
+   "quotes_q0.yaml `negative_results` and (N=3) presence.yaml `negative_result`: the same outcomes the numeric fields beside them already carried, written as records. No measured value moved.",
+   "predictions.yaml: one reference row per design population for that owed negative's verdict, so a reader of the prediction rows meets it there. No pre-registered band was touched, added or moved."
+  ],
+  "unchanged": [
+   "every other table, and every pre-registered band and its in_band verdict in predictions.yaml.",
+   "the after_last_live_window_start_state ROWS: only the table's name moved (see changed_values)."
+  ],
+  "open_for_a_ruling": [
+   {
+    "table": "after_last_live_window_start_state",
+    "question": "should the carry reset at an OWNER CHANGE, as the hold exchange's `last_holders` does? It does NOT here: `last_holders` names a CLASS (principal/secondary), which means another voice once the runner changes, while this carry is one state per VOICE and stays that voice's own. Both readings are defensible -- `after_<state>` conditioned on a window start many bars back is a weaker claim than one conditioned on the previous window start, and this table is a reference field sec 4.3 does not list among the tables a plan object reads.",
+    "consequence_if_taken": "rows dropped at N=2: 335 of 1715 (34 cells change); at N=3: 412 of 3218 (148 cells change). Measured 2026-09-17 on the populations of this run, so the ruling can be taken without re-measuring.",
+    "status": "NOT taken: no defect finding names it, and moving 500 rows is a ruling, not a tidy-up."
+   }
+  ]
+ },
+ "press_share": 0.65,
+ "label_runs": {
+  "prel2fig": {
+   "slice": "preludes",
+   "corpus": {
+    "schema": "canonical",
+    "db_label": "canonical.db",
+    "derivations": [
+     "decorate@2.0.0@2026-08-03T17:58:17",
+     "load@2.0.0@2026-08-03T17:58:17",
+     "pin@2.0.0@2026-08-03T17:58:17",
+     "quantise@2.0.0@2026-08-03T17:58:17",
+     "select@2.0.0@2026-08-03T17:58:17"
+    ]
+   },
+   "unidentified_detected_piece_ids_of_that_run": [
+    1627,
+    1677,
+    1678,
+    1679
+   ],
+   "coverage": {
+    "pieces": {
+     "BWV 847.1": {
+      "bars": 39,
+      "labelled_bars": 38,
+      "last_labelled_bar_index": 38
+     },
+     "BWV 848.1": {
+      "bars": 104,
+      "labelled_bars": 23,
+      "last_labelled_bar_index": 103
+     },
+     "BWV 856.1": {
+      "bars": 18,
+      "labelled_bars": 18,
+      "last_labelled_bar_index": 17
+     },
+     "BWV 858.1": {
+      "bars": 30,
+      "labelled_bars": 27,
+      "last_labelled_bar_index": 29
+     },
+     "BWV 860.1": {
+      "bars": 19,
+      "labelled_bars": 19,
+      "last_labelled_bar_index": 18
+     },
+     "BWV 871.1": {
+      "bars": 28,
+      "labelled_bars": 28,
+      "last_labelled_bar_index": 27
+     },
+     "BWV 875.1": {
+      "bars": 61,
+      "labelled_bars": 60,
+      "last_labelled_bar_index": 60
+     },
+     "BWV 877.1": {
+      "bars": 36,
+      "labelled_bars": 36,
+      "last_labelled_bar_index": 35
+     },
+     "BWV 879.1": {
+      "bars": 108,
+      "labelled_bars": 63,
+      "last_labelled_bar_index": 107
+     },
+     "BWV 882.1": {
+      "bars": 75,
+      "labelled_bars": 69,
+      "last_labelled_bar_index": 74
+     },
+     "BWV 889.1": {
+      "bars": 64,
+      "labelled_bars": 64,
+      "last_labelled_bar_index": 63
+     },
+     "BWV 924.1": {
+      "bars": 18,
+      "labelled_bars": 16,
+      "last_labelled_bar_index": 17
+     },
+     "BWV 935.1": {
+      "bars": 48,
+      "labelled_bars": 20,
+      "last_labelled_bar_index": 47
+     },
+     "BWV 937.1": {
+      "bars": 20,
+      "labelled_bars": 20,
+      "last_labelled_bar_index": 19
+     },
+     "BWV 938.1": {
+      "bars": 48,
+      "labelled_bars": 25,
+      "last_labelled_bar_index": 47
+     }
+    },
+    "labels_past_the_last_live_bar": []
+   }
+  },
+  "motion2": {
+   "slice": "preludes",
+   "corpus": {
+    "schema": "canonical",
+    "db_label": "canonical.db",
+    "derivations": [
+     "decorate@2.0.0@2026-08-03T17:58:17",
+     "load@2.0.0@2026-08-03T17:58:17",
+     "pin@2.0.0@2026-08-03T17:58:17",
+     "quantise@2.0.0@2026-08-03T17:58:17",
+     "select@2.0.0@2026-08-03T17:58:17"
+    ]
+   },
+   "unidentified_detected_piece_ids_of_that_run": [
+    1627,
+    1677,
+    1678,
+    1679
+   ],
+   "coverage": {
+    "pieces": {
+     "BWV 847.1": {
+      "bars": 39,
+      "labelled_bars": 38,
+      "last_labelled_bar_index": 38
+     },
+     "BWV 856.1": {
+      "bars": 18,
+      "labelled_bars": 18,
+      "last_labelled_bar_index": 17
+     },
+     "BWV 860.1": {
+      "bars": 19,
+      "labelled_bars": 19,
+      "last_labelled_bar_index": 18
+     },
+     "BWV 871.1": {
+      "bars": 28,
+      "labelled_bars": 28,
+      "last_labelled_bar_index": 27
+     },
+     "BWV 937.1": {
+      "bars": 20,
+      "labelled_bars": 20,
+      "last_labelled_bar_index": 19
+     }
+    },
+    "labels_past_the_last_live_bar": []
+   }
+  },
+  "inv2fig": {
+   "slice": "inventions",
+   "corpus": {
+    "schema": "canonical",
+    "db_label": "canonical.db",
+    "derivations": [
+     "decorate@2.0.0@2026-08-03T17:58:17",
+     "load@2.0.0@2026-08-03T17:58:17",
+     "pin@2.0.0@2026-08-03T17:58:17",
+     "quantise@2.0.0@2026-08-03T17:58:17",
+     "select@2.0.0@2026-08-03T17:58:17"
+    ]
+   },
+   "unidentified_detected_piece_ids_of_that_run": [],
+   "coverage": {
+    "pieces": {
+     "BWV 772.1": {
+      "bars": 22,
+      "labelled_bars": 22,
+      "last_labelled_bar_index": 21
+     },
+     "BWV 773.1": {
+      "bars": 27,
+      "labelled_bars": 27,
+      "last_labelled_bar_index": 26
+     },
+     "BWV 774.1": {
+      "bars": 60,
+      "labelled_bars": 33,
+      "last_labelled_bar_index": 59
+     },
+     "BWV 775.1": {
+      "bars": 52,
+      "labelled_bars": 25,
+      "last_labelled_bar_index": 51
+     },
+     "BWV 776.1": {
+      "bars": 32,
+      "labelled_bars": 32,
+      "last_labelled_bar_index": 31
+     },
+     "BWV 777.1": {
+      "bars": 62,
+      "labelled_bars": 20,
+      "last_labelled_bar_index": 61
+     },
+     "BWV 778.1": {
+      "bars": 23,
+      "labelled_bars": 23,
+      "last_labelled_bar_index": 22
+     },
+     "BWV 779.1": {
+      "bars": 34,
+      "labelled_bars": 34,
+      "last_labelled_bar_index": 33
+     },
+     "BWV 780.1": {
+      "bars": 34,
+      "labelled_bars": 34,
+      "last_labelled_bar_index": 33
+     },
+     "BWV 782.1": {
+      "bars": 23,
+      "labelled_bars": 23,
+      "last_labelled_bar_index": 22
+     },
+     "BWV 783.1": {
+      "bars": 21,
+      "labelled_bars": 21,
+      "last_labelled_bar_index": 20
+     },
+     "BWV 784.1": {
+      "bars": 25,
+      "labelled_bars": 25,
+      "last_labelled_bar_index": 24
+     },
+     "BWV 786.1": {
+      "bars": 22,
+      "labelled_bars": 22,
+      "last_labelled_bar_index": 21
+     }
+    },
+    "labels_past_the_last_live_bar": []
+   }
+  },
+  "lute": {
+   "slice": "preludes",
+   "corpus": {
+    "schema": "canonical",
+    "db_label": "canonical.db",
+    "derivations": [
+     "decorate@2.0.0@2026-08-03T17:58:17",
+     "load@2.0.0@2026-08-03T17:58:17",
+     "pin@2.0.0@2026-08-03T17:58:17",
+     "quantise@2.0.0@2026-08-03T17:58:17",
+     "select@2.0.0@2026-08-03T17:58:17"
+    ]
+   },
+   "unidentified_detected_piece_ids_of_that_run": [
+    1627,
+    1677,
+    1678,
+    1679
+   ],
+   "coverage": {
+    "pieces": {
+     "BWV 995.1": {
+      "bars": 100,
+      "labelled_bars": 68,
+      "last_labelled_bar_index": 99
+     },
+     "BWV 997.1": {
+      "bars": 56,
+      "labelled_bars": 47,
+      "last_labelled_bar_index": 55
+     },
+     "BWV 999.1": {
+      "bars": 43,
+      "labelled_bars": 4,
+      "last_labelled_bar_index": 42
+     }
+    },
+    "labels_past_the_last_live_bar": []
+   }
+  },
+  "plus850": {
+   "slice": "preludes",
+   "corpus": {
+    "schema": "canonical",
+    "db_label": "canonical.db",
+    "derivations": [
+     "decorate@2.0.0@2026-08-03T17:58:17",
+     "load@2.0.0@2026-08-03T17:58:17",
+     "pin@2.0.0@2026-08-03T17:58:17",
+     "quantise@2.0.0@2026-08-03T17:58:17",
+     "select@2.0.0@2026-08-03T17:58:17"
+    ]
+   },
+   "unidentified_detected_piece_ids_of_that_run": [
+    1627,
+    1677,
+    1678,
+    1679
+   ],
+   "coverage": {
+    "pieces": {
+     "BWV 850.1": {
+      "bars": 35,
+      "labelled_bars": 35,
+      "last_labelled_bar_index": 34
+     }
+    },
+    "labels_past_the_last_live_bar": []
+   }
+  }
+ },
+ "population_notes": {
+  "prel2fig": "prelude_voices.md sec 3.5: the 15 keyboard R1-figural 2-voice preludes (the N=2 design population)",
+  "motion2": "sec 3.5 sensitivity: prel2fig within motion_preludes",
+  "inv2fig": "sec 3.5 comparison: the 13 R1-figural two-part inventions",
+  "lute": "sec 3.5 sensitivity (prel2lute): R1-figural lute sources",
+  "plus850": "sec 3.5 sensitivity: BWV 850 loaded at gate overlap <= .08"
+ },
+ "definitions": {
+  "runner": "R1: 16th time-coverage >= half the bar (nvoice_corpus)",
+  "rank": "piece-median rank, 0 = top; melodic profile reads the per-bar rank",
+  "attack_tolerance_whole_notes": 0.020833333333333332,
+  "backoff": "texture_grammar_stats module docstring (sec 4.3); applied to every CATEGORICAL conditioned table (roles by device, secondary roles, attack given tie legality, hold exchange, arc shapes, melodic profile, quality-tone carriers, strong-beat members); quantile tables (density, attack totals, approach) record n per cell and are not backed off"
+ }
+}

@@ -1,0 +1,262 @@
+# PRE-REGISTRATION: does a 4-voice inner voice quote the runner's figure? (operator ruling Q3, 2026-09-17)
+#
+# Written BEFORE any quote measurement on the target population. The `parameters` block is read by the
+# tool that runs the test (exact keys; the tool refuses a registration it does not implement). Nothing
+# here may change after the result is seen. A registered choice that proves not computable is a STOP
+# and a report, never an improvisation.
+schema: nvoice_quote_preregistration
+version: 1
+written_at: '2026-09-17T19:21:41+02:00'
+written_before_measurement: true
+amendments:
+- at: '2026-09-17T19:23:43+02:00'
+  before_measurement: true
+  what: >-
+    placement_anchor: the tie-break left open after (lag, rank distance, companion occurrence, gram) and the
+    runner occurrence the metric relation reads were named. Also predictions.reference_3v_middle_r1.why: 'can only
+    fall' corrected to 'expected to fall' (an R1 runner bar need not be an onset-role runner bar). No test,
+    window, gram, population or outcome choice changed.
+git:
+  worktree: D:\projects\serenda-wt\prelude-voices
+  branch: s/prelude-voices
+  head: 7f1345ebebab3eef584ac0358df0d51cbc4b409d
+  status_short_at_writing:
+  - ' M data/mined/_readme.md'
+  - ' M src/realizer/realize_degree.py'
+  - ' M src/register/skeleton.py'
+  - ' M src/theory/grid_harmony.py'
+  - ' M workflow/findings/0480-a-gather-pedal-outside-the-home-key-mints-a-note-the-speller-refuses.md'
+  - '?? data/mined/nvoice/'
+  - '?? docs/Tier3_Design/prelude_voices.md'
+  - '?? tests/degree_of_pc_test.py'
+  - '?? tools/nvoice_corpus.py'
+  - '?? tools/nvoice_corpus_test.py'
+  - '?? workflow/findings/0481-staged-mined-slices-address-pre-cello-split-movement-ids.md'
+  note: >-
+    data/mined/nvoice/ held only populations/ at writing. No quote tool existed: the tool that runs this
+    registration is written after this file.
+ruling: >-
+  Q3 (a) with (b) pre-chosen (prelude_voices.md revision 4, sec 9): pre-register the quote definition, test
+  and placement anchor on the cleaned 4-voice FIG_SOLO inner voices. If the held-out test fails or is
+  inconclusive, the first 3-voice audition carries arcs and the hold exchange without quotes; quotes return
+  only as an S4 A/B.
+design_refs:
+- docs/Tier3_Design/prelude_voices.md sec 3.2 Quotes of the runner (3-voice counts; the reason a 3-voice test
+  can no longer be pre-written)
+- docs/Tier3_Design/prelude_voices.md sec 3.3 Four voices (FIG_SOLO, cleaned; 58 free-figuration lone-runner bars)
+- docs/Tier3_Design/prelude_voices.md sec 9 Q3; sec 10 S0 'Quote class per Q3'
+- probe scratchpad wf3/m5b_quotes_all.py (the Q0 grams, windows and generic rule, as executed) and wf3/m5_arcs.py
+  (grams, cls4)
+held_out: >-
+  The 4-voice population has no quote measurement before this file. A grep of the probe scripts (wf1, wf2, wf3
+  *.py) for 'quote' and 'grams' finds only the 3-voice and 2-voice quote probes (m5b_quotes_all.py, m5_arcs.py,
+  probe_q1.py); wf1/v4_pool.py matches only on 'histogram'. The 3-voice fig3 and 2-voice counts in sec 3.2 and
+  sec 3.5 are ALREADY SEEN: they are used here only as a port check of the implementation and as a labelled
+  reference, never as evidence for or against a quote class.
+corpus:
+  db: D:\projects\serenda\corpus\canonical.db
+  schema: canonical
+  db_label: canonical.db
+  derivations:
+  - decorate@2.0.0@2026-09-17T15:23:02
+  - load@2.0.0@2026-09-17T15:23:02
+  - pin@2.0.0@2026-09-17T15:23:02
+  - quantise@2.0.0@2026-09-17T15:23:02
+  - select@2.0.0@2026-09-17T15:23:02
+  rule: the run reads the stamp and refuses a corpus other than this one (a rebuilt corpus is a different sample)
+parameters:
+  population:
+    name: fig4_solo_clean
+    selection: >-
+      tools/nvoice_corpus.py FIG4_SOLO_CLEAN via load_population: LINES4 census (keyboard/organ scope, doubling
+      merge, 4 live monophonic lines, no metre change), trust gate (rank stability >= .8, slice crossing <= .2,
+      >= 8 full bars), FIG_SOLO (not a fugue, one census runner in >= .35 of full bars), minus the contaminated
+      three. A member that no longer passes selection stops the run.
+    voices: 4
+    members:
+    - [BWV, '534', 1]
+    - [BWV, '571', 3]
+    - [BWV, '821', 5]
+    - [BWV, '899', 1]
+    - [BWV, '910', 3]
+    - [BWV, '964', 3]
+    excluded:
+    - [BWV, '606', 1]
+    - [BWV, '607', 1]
+    - [BWV, '852', 1]
+    excluded_why: two chorales (606, 607) and the 852 double fugue contaminate FIG_SOLO (sec 3.3)
+    tested_ranks: [1, 2]
+    tested_ranks_are: >-
+      the alto and tenor LINES: NVoicePiece.voices[1] and [2], the streams ordered by whole-movement median pitch
+      (top first). Lines, not per-bar ranks; selection guarantees each line holds its modal rank in >= .8 of
+      full bars. Alto and tenor are POOLED into one test.
+    bars: movement_bars
+    bars_are: every bar index 0..n_bars-1 of the movement (bar index i is bar i+1), not only census full bars
+  roles:
+    basis: r1
+    basis_is: >-
+      ruling R1 at every N. Companion bar: the tested line's VoiceBar.role == 'C' (onset role C and not an R1
+      runner; R' and H and T are not companions). Runner bar: VoiceBar.role == 'R' (R1: IOIs <= a 16th cover
+      at least half the bar, the last onset to the bar end counted).
+    companion_role: C
+    runner_role: R
+    companion_min_onsets: 5
+    runner_lines: every_other_line
+    runner_lines_are: any of the other three lines, the other inner line included; never the tested line itself
+  gram:
+    intervals: 4
+    span: within_one_bar
+    pitch: highest_per_onset
+    step_max_semitones: 2
+    third_max_semitones: 4
+    ioi_decimals: 5
+    rhythm_scale: 1
+    transposition: intervals_only
+    definition: >-
+      Q0 (m5_arcs.grams mode 'class', scale 1). Per bar and line, the VoiceBar's distinct onsets inside the bar
+      with the highest pitch at each. Every 5 consecutive onsets give one gram of 4 (interval class, IOI) pairs.
+      Interval class of a semitone difference d: 0 if d == 0; sign(d) * 1 if |d| <= 2; sign(d) * 2 if |d| <= 4;
+      sign(d) * 3 otherwise. IOI: onset difference in whole notes rounded to 5 decimals, matched exactly (no
+      augmentation or diminution). Transposition invariant through intervals only; no octave folding beyond class
+      3. A gram never crosses a barline. A bar contributes the SET of its grams.
+  generic:
+    rule: four_steps_one_direction
+    definition: >-
+      A gram is GENERIC iff its four interval classes are all +1 or all -1 (a five-note stepwise run in one
+      direction, steps of 1 or 2 semitones), whatever its IOIs. Every other gram is NON-GENERIC: repeated notes,
+      turns, leaps, mixed directions. This is m5b_quotes_all.generic() AS EXECUTED, which produced the sec 3.2
+      non-generic counts the ruling cites. Its docstring also says 'or all repeats'; the code never executes that
+      clause (an all-repeat gram has no sign and fails the one-direction test), and it is NOT registered. How many
+      non-generic hits are all-repeat grams is reported descriptively.
+  windows:
+    near_lags: [0, 1, 2]
+    far_first_offset: 8
+    far_last_offset: 10
+    definition: >-
+      A companion bar b is a UNIT only if its NEAR set is non-empty. NEAR set: the grams of every runner bar of
+      every other line in bars b - lag for lag in near_lags (bars outside the movement skipped). FAR set: the
+      same from bars b+8..b+10 (clipped to the movement's last bar); only when b+8 is past the last bar, from
+      bars b-10..b-8 (clipped at bar index 0). NEAR ARM: every unit; hit iff its gram set meets the near set.
+      FAR ARM: the units whose far set is non-empty; hit iff its gram set meets the far set. A NON-GENERIC hit
+      needs at least one non-generic gram in the intersection. One companion bar can sit in both arms.
+  test:
+    statistic: fisher_exact
+    alternative: near_greater
+    grams: non_generic
+    alpha: 0.05
+    definition: >-
+      2x2 table: near arm a non-generic hits of n units; far arm c non-generic hits of m units. One-sided Fisher
+      exact p = P(X >= a), X ~ Hypergeometric(population n + m, successes a + c, draws n), computed exactly.
+  outcome:
+    inconclusive: [empty_arm, no_hits, min_attainable_p_not_below_alpha]
+    pass: p_below_alpha_and_near_share_above_far_share
+    otherwise: fail
+    definition: >-
+      INCONCLUSIVE when n == 0 or m == 0 (empty_arm), or a + c == 0 (no_hits), or when even the most extreme
+      table with these margins (min(a + c, n) hits in the near arm) has one-sided p >= alpha
+      (min_attainable_p_not_below_alpha: the test could not have passed). Otherwise PASS iff p < alpha and a/n >
+      c/m. Otherwise FAIL.
+  reference:
+    population: fig3
+    tested_ranks: [1]
+    label: already_seen
+    definition: >-
+      The same registered statistic (basis r1, non-generic, near vs far, one-sided Fisher) on the 3-voice fig3
+      middle line, reported for reference and labelled ALREADY-SEEN DATA. It decides nothing.
+  port_check:
+    population: fig3
+    basis: onset
+    definition: >-
+      Before the 4-voice population is read, the implementation is run on fig3 with the PROBE's roles (companion
+      VoiceBar.onset_role 'C', runner onset_role 'R', as m5b_quotes_all.py) and must reproduce m5b's fig3
+      counts exactly, per line (rank 0 top, 1 middle, 2 bass). A mismatch stops the run before any 4-voice
+      measurement: the code does not implement Q0.
+    counts:
+      0: {near: [12, 61], near_non_generic: [6, 61], far: [3, 41], far_non_generic: [1, 41]}
+      1: {near: [13, 91], near_non_generic: [7, 91], far: [5, 76], far_non_generic: [2, 76]}
+      2: {near: [3, 72], near_non_generic: [0, 72], far: [4, 62], far_non_generic: [2, 62]}
+  sensitivity:
+    free_figuration:
+    - [BWV, '534', 1]
+    - [BWV, '899', 1]
+    - [BWV, '910', 3]
+    declared: >-
+      Reported beside the test, never deciding: (1) the onset-role basis (the probe's roles) on the 4-voice
+      population; (2) all grams, generic included; (3) per line (alto, tenor); (4) per piece; (5) the
+      free-figuration subset 534.1, 899.1, 910.3; (6) paired discordance (units in both arms: near-only hits vs
+      far-only hits), because the two arms share bars and Fisher assumes independent arms; (7) all-repeat grams
+      among non-generic hits; (8) R1 lone-runner bars in the free-figuration subset, beside the cited 58.
+placement_anchor:
+  runs: only when the outcome is PASS; otherwise recorded as not run
+  definition: >-
+    For every near-arm unit with a non-generic hit, ONE chosen match: over its non-generic matched grams and every
+    (lag, runner line, runner occurrence) that supplies the gram, the smallest lag, then the smallest rank
+    distance between the runner line and the tested line, then the earliest companion occurrence in the bar,
+    then the smallest gram tuple. Recorded per chosen match: lag (0, 1, 2 bars); metric relation 'same_position'
+    iff the companion occurrence's in-bar start offset equals the runner occurrence's in-bar start offset
+    (within 1e-6 whole notes), else 'displaced'; rank relation 'adjacent' iff the rank distance is 1, else
+    'remote'; handover 'companion_runs_next_bar' iff the tested line is a runner (role R) in bar b+1, else 'not'.
+    Lag 0 with same_position is classified 'parallel_shadow' (a simultaneous doubling in the runner's rhythm,
+    which is shadow material, not imitation); every other chosen match is 'displaced_quote'.
+    AMENDED BEFORE MEASUREMENT (see amendments): ties left after those four keys go to the lower runner rank;
+    'same_position' holds iff ANY occurrence of the chosen gram in the chosen runner line's bar starts at the
+    companion occurrence's in-bar offset.
+  anchor_is: >-
+    the four measured distributions (lag, metric relation, rank relation, handover) and the parallel_shadow vs
+    displaced_quote split, with n. The planner draws from them (D018); no modal class is collapsed to a constant.
+    The quote share a planner could use counts displaced_quote matches only.
+consequence:
+  fail_or_inconclusive: >-
+    NO quote class. The first 3-voice audition carries per-turn arcs and the hold exchange only; companion_quote
+    is not built for S2/S3; quotes return only as an S4 A/B by ruling (Q3 (b), pre-chosen). The negative result
+    is written into the texture grammar ('no quote class').
+  pass: >-
+    A quote class is defined: Q0 non-generic grams of another line's runner bar, placed by the measured placement
+    anchor (displaced_quote matches), at the measured share. R16(b)'s quote material is built at S2/S3 per the
+    design.
+predictions:
+  basis: INFERENCE, written before measurement. An out-of-band number is a hard stop for INTERPRETATION (reported,
+    never tuned); the registered outcome rule still executes mechanically.
+  port_check_counts: exact equality with parameters.port_check.counts (the code is a port of the probe)
+  reference_3v_middle_r1:
+    near_units: [50, 91]
+    near_non_generic_hits: [2, 8]
+    far_non_generic_hits: [0, 3]
+    p_one_sided: above alpha
+    why: >-
+      R1 runner bars are fewer than onset-role runner bars (two-runner bars 7.5% vs 24.8%, sec 3.1) and R1
+      companions are a subset of onset-role companions, so near sets are expected to shrink and units and hits to
+      fall from the probe's 91 and 7 (not strictly: a bar can be an R1 runner without being an onset-role runner);
+      the probe's p was .136
+  target_4v_inner_pooled:
+    near_units: [50, 340]
+    far_units_over_near_units: [0.6, 1.0]
+    near_non_generic_share: [0.0, 0.15]
+    far_non_generic_share: [0.0, 0.10]
+    outcome: FAIL or INCONCLUSIVE (not PASS)
+    why: >-
+      158 census full bars over 6 movements, two inner lines, companions C in most bars when S runs (91% R-C-C-C),
+      perhaps half of them with >= 5 onsets, a runner within 2 bars in most; the 3-voice middle's non-generic
+      excess (.077 vs .026) reached only p .136 at n 91/76, and the 4-voice sample is of the same order with
+      three of six movements not free figuration
+caveats:
+  power: >-
+    Thin population: 6 movements; only 534.1, 899.1 and 910.3 are free figuration (58 lone-runner bars, sec 3.3,
+    census definition). A FAIL here is weak evidence of absence; the pre-chosen consequence applies regardless.
+  unison_0471: >-
+    #0471: the canonical source MIDI stores a unison once, so a pitch two lines share can be missing from one of
+    them. A companion in unison with the runner at the moment of a quote loses notes and the 5-onset gram breaks
+    or changes; simultaneous unison doublings are invisible. Every count here inherits this.
+  paired_arms: >-
+    The near and far arms share companion bars, so Fisher's independent-arms assumption does not hold; the ruled
+    statistic is kept and the paired discordance is reported beside it.
+  lag0_parallel: >-
+    The near window includes lag 0 (the same bar), where parallel motion in the runner's rhythm (thirds, sixths)
+    is a hit; the far window cannot contain it. This favours the near arm structurally; the placement anchor
+    separates parallel_shadow from displaced_quote.
+  exclusions_0405: >-
+    #0405 (873.1, 966.1 home keys) does not apply: neither is in the 4-voice population, and the quote statistic
+    is not key-conditioned.
+  docstring_generic: >-
+    m5b_quotes_all.generic()'s docstring and code disagree on all-repeat grams; the code's rule is registered
+    (see parameters.generic).

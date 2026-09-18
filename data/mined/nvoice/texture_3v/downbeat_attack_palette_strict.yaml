@@ -1,0 +1,201 @@
+fig13:
+  bass|mid|C:
+    attacks: 14
+    n: 19
+    share: 0.737
+  bass|mid|H:
+    attacks: 5
+    n: 9
+    share: 0.556
+  bass|top|C:
+    attacks: 11
+    n: 20
+    share: 0.55
+  bass|top|H:
+    attacks: 5
+    n: 6
+    share: 0.833
+  mid|bass|C:
+    attacks: 10
+    n: 11
+    share: 0.909
+  mid|bass|H:
+    attacks: 5
+    n: 7
+    share: 0.714
+  mid|top|C:
+    attacks: 7
+    n: 10
+    share: 0.7
+  mid|top|H:
+    attacks: 7
+    n: 7
+    share: 1.0
+  top|bass|C:
+    attacks: 45
+    n: 52
+    share: 0.865
+  top|bass|H:
+    attacks: 19
+    n: 22
+    share: 0.864
+  top|mid|C:
+    attacks: 34
+    n: 55
+    share: 0.618
+  top|mid|H:
+    attacks: 11
+    n: 16
+    share: 0.688
+fig13_no_0405:
+  bass|mid|C:
+    attacks: 13
+    n: 17
+    share: 0.765
+  bass|mid|H:
+    attacks: 4
+    n: 8
+    share: 0.5
+  bass|top|C:
+    attacks: 11
+    n: 18
+    share: 0.611
+  bass|top|H:
+    attacks: 5
+    n: 5
+    share: 1.0
+  mid|bass|C:
+    attacks: 10
+    n: 11
+    share: 0.909
+  mid|bass|H:
+    attacks: 2
+    n: 4
+    share: 0.5
+  mid|top|C:
+    attacks: 5
+    n: 7
+    share: 0.714
+  mid|top|H:
+    attacks: 7
+    n: 7
+    share: 1.0
+  top|bass|C:
+    attacks: 45
+    n: 52
+    share: 0.865
+  top|bass|H:
+    attacks: 16
+    n: 19
+    share: 0.842
+  top|mid|C:
+    attacks: 33
+    n: 53
+    share: 0.623
+  top|mid|H:
+    attacks: 10
+    n: 15
+    share: 0.667
+fig3:
+  bass|mid|C:
+    attacks: 14
+    n: 19
+    share: 0.737
+  bass|mid|H:
+    attacks: 5
+    n: 9
+    share: 0.556
+  bass|top|C:
+    attacks: 11
+    n: 20
+    share: 0.55
+  bass|top|H:
+    attacks: 5
+    n: 6
+    share: 0.833
+  mid|bass|C:
+    attacks: 10
+    n: 11
+    share: 0.909
+  mid|bass|H:
+    attacks: 5
+    n: 7
+    share: 0.714
+  mid|top|C:
+    attacks: 7
+    n: 10
+    share: 0.7
+  mid|top|H:
+    attacks: 7
+    n: 7
+    share: 1.0
+  top|bass|C:
+    attacks: 45
+    n: 52
+    share: 0.865
+  top|bass|H:
+    attacks: 53
+    n: 56
+    share: 0.946
+  top|mid|C:
+    attacks: 34
+    n: 55
+    share: 0.618
+  top|mid|H:
+    attacks: 11
+    n: 50
+    share: 0.22
+bwv846:
+  top|bass|H:
+    attacks: 34
+    n: 34
+    share: 1.0
+  top|mid|H:
+    attacks: 0
+    n: 34
+    share: 0.0
+m11:
+  bass|mid|C:
+    attacks: 6
+    n: 6
+    share: 1.0
+  bass|top|C:
+    attacks: 4
+    n: 4
+    share: 1.0
+  bass|top|H:
+    attacks: 3
+    n: 3
+    share: 1.0
+  mid|bass|C:
+    attacks: 1
+    n: 1
+    share: 1.0
+  mid|bass|H:
+    attacks: 1
+    n: 2
+    share: 0.5
+  mid|top|C:
+    attacks: 1
+    n: 1
+    share: 1.0
+  mid|top|H:
+    attacks: 2
+    n: 2
+    share: 1.0
+  top|bass|C:
+    attacks: 7
+    n: 8
+    share: 0.875
+  top|bass|H:
+    attacks: 7
+    n: 7
+    share: 1.0
+  top|mid|C:
+    attacks: 7
+    n: 9
+    share: 0.778
+  top|mid|H:
+    attacks: 2
+    n: 3
+    share: 0.667

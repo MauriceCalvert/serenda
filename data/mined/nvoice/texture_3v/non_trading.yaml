@@ -1,0 +1,279 @@
+test: per piece, change count below the fig13 pooled rate (own pairs removed) at one-sided binomial p < .05
+design_population: fig13
+reference_pooled:
+  changes: 44
+  pairs: 167
+class:
+- BWV 846.1
+- BWV 881.1
+- BWV 883.1
+by_population:
+  fig13:
+  - movement: BWV 821.1
+    changes: 2
+    pairs: 4
+    reference_rate: 0.258
+    p_lower: 0.9448
+    non_trading: false
+  - movement: BWV 861.1
+    changes: 1
+    pairs: 5
+    reference_rate: 0.265
+    p_lower: 0.6003
+    non_trading: false
+  - movement: BWV 863.1
+    changes: 5
+    pairs: 8
+    reference_rate: 0.245
+    p_lower: 0.9962
+    non_trading: false
+  - movement: BWV 864.1
+    changes: 3
+    pairs: 10
+    reference_rate: 0.261
+    p_lower: 0.7493
+    non_trading: false
+  - movement: BWV 868.1
+    changes: 2
+    pairs: 5
+    reference_rate: 0.259
+    p_lower: 0.8865
+    non_trading: false
+  - movement: BWV 873.1
+    changes: 0
+    pairs: 0
+    reference_rate: 0.263
+    p_lower: null
+    non_trading: false
+  - movement: BWV 874.1
+    changes: 4
+    pairs: 9
+    reference_rate: 0.253
+    p_lower: 0.9486
+    non_trading: false
+  - movement: BWV 878.1
+    changes: 17
+    pairs: 31
+    reference_rate: 0.199
+    p_lower: 1.0
+    non_trading: false
+  - movement: BWV 881.1
+    changes: 1
+    pairs: 35
+    reference_rate: 0.326
+    p_lower: 0.0
+    non_trading: true
+  - movement: BWV 883.1
+    changes: 4
+    pairs: 35
+    reference_rate: 0.303
+    p_lower: 0.0083
+    non_trading: true
+  - movement: BWV 901.1
+    changes: 1
+    pairs: 3
+    reference_rate: 0.262
+    p_lower: 0.8298
+    non_trading: false
+  - movement: BWV 936.1
+    changes: 2
+    pairs: 17
+    reference_rate: 0.28
+    p_lower: 0.1058
+    non_trading: false
+  - movement: BWV 966.1
+    changes: 2
+    pairs: 5
+    reference_rate: 0.259
+    p_lower: 0.8865
+    non_trading: false
+  fig13_no_0405:
+  - movement: BWV 821.1
+    changes: 2
+    pairs: 4
+    reference_rate: 0.258
+    p_lower: 0.9448
+    non_trading: false
+  - movement: BWV 861.1
+    changes: 1
+    pairs: 5
+    reference_rate: 0.265
+    p_lower: 0.6003
+    non_trading: false
+  - movement: BWV 863.1
+    changes: 5
+    pairs: 8
+    reference_rate: 0.245
+    p_lower: 0.9962
+    non_trading: false
+  - movement: BWV 864.1
+    changes: 3
+    pairs: 10
+    reference_rate: 0.261
+    p_lower: 0.7493
+    non_trading: false
+  - movement: BWV 868.1
+    changes: 2
+    pairs: 5
+    reference_rate: 0.259
+    p_lower: 0.8865
+    non_trading: false
+  - movement: BWV 874.1
+    changes: 4
+    pairs: 9
+    reference_rate: 0.253
+    p_lower: 0.9486
+    non_trading: false
+  - movement: BWV 878.1
+    changes: 17
+    pairs: 31
+    reference_rate: 0.199
+    p_lower: 1.0
+    non_trading: false
+  - movement: BWV 881.1
+    changes: 1
+    pairs: 35
+    reference_rate: 0.326
+    p_lower: 0.0
+    non_trading: true
+  - movement: BWV 883.1
+    changes: 4
+    pairs: 35
+    reference_rate: 0.303
+    p_lower: 0.0083
+    non_trading: true
+  - movement: BWV 901.1
+    changes: 1
+    pairs: 3
+    reference_rate: 0.262
+    p_lower: 0.8298
+    non_trading: false
+  - movement: BWV 936.1
+    changes: 2
+    pairs: 17
+    reference_rate: 0.28
+    p_lower: 0.1058
+    non_trading: false
+  fig3:
+  - movement: BWV 821.1
+    changes: 2
+    pairs: 4
+    reference_rate: 0.258
+    p_lower: 0.9448
+    non_trading: false
+  - movement: BWV 846.1
+    changes: 0
+    pairs: 33
+    reference_rate: 0.263
+    p_lower: 0.0
+    non_trading: true
+  - movement: BWV 861.1
+    changes: 1
+    pairs: 5
+    reference_rate: 0.265
+    p_lower: 0.6003
+    non_trading: false
+  - movement: BWV 863.1
+    changes: 5
+    pairs: 8
+    reference_rate: 0.245
+    p_lower: 0.9962
+    non_trading: false
+  - movement: BWV 864.1
+    changes: 3
+    pairs: 10
+    reference_rate: 0.261
+    p_lower: 0.7493
+    non_trading: false
+  - movement: BWV 868.1
+    changes: 2
+    pairs: 5
+    reference_rate: 0.259
+    p_lower: 0.8865
+    non_trading: false
+  - movement: BWV 873.1
+    changes: 0
+    pairs: 0
+    reference_rate: 0.263
+    p_lower: null
+    non_trading: false
+  - movement: BWV 874.1
+    changes: 4
+    pairs: 9
+    reference_rate: 0.253
+    p_lower: 0.9486
+    non_trading: false
+  - movement: BWV 878.1
+    changes: 17
+    pairs: 31
+    reference_rate: 0.199
+    p_lower: 1.0
+    non_trading: false
+  - movement: BWV 881.1
+    changes: 1
+    pairs: 35
+    reference_rate: 0.326
+    p_lower: 0.0
+    non_trading: true
+  - movement: BWV 883.1
+    changes: 4
+    pairs: 35
+    reference_rate: 0.303
+    p_lower: 0.0083
+    non_trading: true
+  - movement: BWV 901.1
+    changes: 1
+    pairs: 3
+    reference_rate: 0.262
+    p_lower: 0.8298
+    non_trading: false
+  - movement: BWV 936.1
+    changes: 2
+    pairs: 17
+    reference_rate: 0.28
+    p_lower: 0.1058
+    non_trading: false
+  - movement: BWV 966.1
+    changes: 2
+    pairs: 5
+    reference_rate: 0.259
+    p_lower: 0.8865
+    non_trading: false
+  bwv846:
+  - movement: BWV 846.1
+    changes: 0
+    pairs: 33
+    reference_rate: 0.263
+    p_lower: 0.0
+    non_trading: true
+  m11:
+  - movement: BWV 821.1
+    changes: 2
+    pairs: 4
+    reference_rate: 0.258
+    p_lower: 0.9448
+    non_trading: false
+  - movement: BWV 861.1
+    changes: 1
+    pairs: 5
+    reference_rate: 0.265
+    p_lower: 0.6003
+    non_trading: false
+  - movement: BWV 863.1
+    changes: 5
+    pairs: 8
+    reference_rate: 0.245
+    p_lower: 0.9962
+    non_trading: false
+  - movement: BWV 868.1
+    changes: 2
+    pairs: 5
+    reference_rate: 0.259
+    p_lower: 0.8865
+    non_trading: false
+  - movement: BWV 901.1
+    changes: 1
+    pairs: 3
+    reference_rate: 0.262
+    p_lower: 0.8298
+    non_trading: false

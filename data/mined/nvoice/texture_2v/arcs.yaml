@@ -1,0 +1,1539 @@
+prel2fig:
+  table:
+    ANY|ANY|2:
+      turns: 41
+      shares:
+        level: 0.415
+        rise: 0.293
+        fall: 0.293
+      monotone: 0.585
+      net_q10_50_90:
+      - -6.0
+      - -1.0
+      - 12.0
+      abs_net_q10_50_90:
+      - 1.0
+      - 3.0
+      - 12.0
+      reversal_against_net:
+        reversals: 0
+        turns_with_net: 34
+        share: 0.0
+    ANY|ANY|3-4:
+      turns: 34
+      shares:
+        fall: 0.529
+        arch: 0.265
+        rise: 0.118
+        other: 0.088
+      monotone: 0.647
+      net_q10_50_90:
+      - -10.7
+      - -3.0
+      - 7.0
+      abs_net_q10_50_90:
+      - 2.0
+      - 5.0
+      - 12.0
+      reversal_against_net:
+        reversals: 10
+        turns_with_net: 32
+        share: 0.312
+    ANY|ANY|5+:
+      turns: 17
+      shares:
+        arch: 0.471
+        trough: 0.235
+        other: 0.176
+        fall: 0.059
+        level: 0.059
+      monotone: 0.059
+      net_q10_50_90:
+      - -6.6
+      - 0.0
+      - 7.0
+      abs_net_q10_50_90:
+      - 0.0
+      - 2.0
+      - 8.4
+      reversal_against_net:
+        reversals: 8
+        turns_with_net: 9
+        share: 0.889
+    ANY|ANY|all:
+      turns: 92
+      shares:
+        fall: 0.337
+        level: 0.196
+        arch: 0.185
+        rise: 0.174
+        other: 0.065
+        trough: 0.043
+      monotone: 0.511
+      net_q10_50_90:
+      - -9.0
+      - -1.0
+      - 8.9
+      abs_net_q10_50_90:
+      - 1.0
+      - 4.0
+      - 12.0
+      reversal_against_net:
+        reversals: 18
+        turns_with_net: 75
+        share: 0.24
+    bass|top|2:
+      turns: 13
+      shares:
+        level: 0.462
+        rise: 0.308
+        fall: 0.231
+      monotone: 0.538
+      net_q10_50_90:
+      - -8.6
+      - -2.0
+      - 8.6
+      abs_net_q10_50_90:
+      - 1.2
+      - 3.0
+      - 9.8
+      reversal_against_net:
+        reversals: 0
+        turns_with_net: 11
+        share: 0.0
+    bass|top|3-4:
+      turns: 11
+      shares:
+        fall: 0.455
+        arch: 0.364
+        rise: 0.182
+      monotone: 0.636
+      net_q10_50_90:
+      - -6.0
+      - -2.0
+      - 13.0
+      abs_net_q10_50_90:
+      - 2.0
+      - 5.0
+      - 13.0
+      reversal_against_net:
+        reversals: 4
+        turns_with_net: 11
+        share: 0.364
+    bass|top|5+:
+      turns: 4
+      shares:
+        arch: 1.0
+      monotone: 0.0
+      net_q10_50_90:
+      - -6.3
+      - 0.0
+      - 5.6
+      abs_net_q10_50_90:
+      - 0.0
+      - 4.0
+      - 8.7
+      reversal_against_net:
+        reversals: 2
+        turns_with_net: 2
+        share: 1.0
+    bass|top|all:
+      turns: 28
+      shares:
+        arch: 0.286
+        fall: 0.286
+        rise: 0.214
+        level: 0.214
+      monotone: 0.5
+      net_q10_50_90:
+      - -9.3
+      - -1.5
+      - 9.0
+      abs_net_q10_50_90:
+      - 0.7
+      - 5.0
+      - 10.3
+      reversal_against_net:
+        reversals: 6
+        turns_with_net: 24
+        share: 0.25
+    principal|2:
+      turns: 41
+      shares:
+        level: 0.415
+        rise: 0.293
+        fall: 0.293
+      monotone: 0.585
+      net_q10_50_90:
+      - -6.0
+      - -1.0
+      - 12.0
+      abs_net_q10_50_90:
+      - 1.0
+      - 3.0
+      - 12.0
+      reversal_against_net:
+        reversals: 0
+        turns_with_net: 34
+        share: 0.0
+    principal|3-4:
+      turns: 34
+      shares:
+        fall: 0.529
+        arch: 0.265
+        rise: 0.118
+        other: 0.088
+      monotone: 0.647
+      net_q10_50_90:
+      - -10.7
+      - -3.0
+      - 7.0
+      abs_net_q10_50_90:
+      - 2.0
+      - 5.0
+      - 12.0
+      reversal_against_net:
+        reversals: 10
+        turns_with_net: 32
+        share: 0.312
+    principal|5+:
+      turns: 17
+      shares:
+        arch: 0.471
+        trough: 0.235
+        other: 0.176
+        fall: 0.059
+        level: 0.059
+      monotone: 0.059
+      net_q10_50_90:
+      - -6.6
+      - 0.0
+      - 7.0
+      abs_net_q10_50_90:
+      - 0.0
+      - 2.0
+      - 8.4
+      reversal_against_net:
+        reversals: 8
+        turns_with_net: 9
+        share: 0.889
+    principal|all:
+      turns: 92
+      shares:
+        fall: 0.337
+        level: 0.196
+        arch: 0.185
+        rise: 0.174
+        other: 0.065
+        trough: 0.043
+      monotone: 0.511
+      net_q10_50_90:
+      - -9.0
+      - -1.0
+      - 8.9
+      abs_net_q10_50_90:
+      - 1.0
+      - 4.0
+      - 12.0
+      reversal_against_net:
+        reversals: 18
+        turns_with_net: 75
+        share: 0.24
+    top|bass|2:
+      turns: 28
+      shares:
+        level: 0.393
+        fall: 0.321
+        rise: 0.286
+      monotone: 0.607
+      net_q10_50_90:
+      - -4.6
+      - -1.0
+      - 12.0
+      abs_net_q10_50_90:
+      - 1.0
+      - 3.0
+      - 12.3
+      reversal_against_net:
+        reversals: 0
+        turns_with_net: 23
+        share: 0.0
+    top|bass|3-4:
+      turns: 23
+      shares:
+        fall: 0.565
+        arch: 0.217
+        other: 0.13
+        rise: 0.087
+      monotone: 0.652
+      net_q10_50_90:
+      - -11.6
+      - -3.0
+      - 6.6
+      abs_net_q10_50_90:
+      - 2.2
+      - 5.0
+      - 12.0
+      reversal_against_net:
+        reversals: 6
+        turns_with_net: 21
+        share: 0.286
+    top|bass|5+:
+      turns: 13
+      shares:
+        arch: 0.308
+        trough: 0.308
+        other: 0.231
+        fall: 0.077
+        level: 0.077
+      monotone: 0.077
+      net_q10_50_90:
+      - -4.4
+      - 0.0
+      - 6.4
+      abs_net_q10_50_90:
+      - 0.0
+      - 2.0
+      - 7.0
+      reversal_against_net:
+        reversals: 6
+        turns_with_net: 7
+        share: 0.857
+    top|bass|all:
+      turns: 64
+      shares:
+        fall: 0.359
+        level: 0.188
+        rise: 0.156
+        arch: 0.141
+        other: 0.094
+        trough: 0.062
+      monotone: 0.516
+      net_q10_50_90:
+      - -8.1
+      - -1.0
+      - 7.0
+      abs_net_q10_50_90:
+      - 1.0
+      - 3.5
+      - 12.0
+      reversal_against_net:
+        reversals: 12
+        turns_with_net: 51
+        share: 0.235
+  backoff_shape_by_length_and_class:
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - turn_length
+    - class
+    cells_backed_off: 3
+    cells:
+      2|principal:
+        n: 41
+        observed:
+          level: 0.415
+          fall: 0.293
+          rise: 0.293
+        used: '2'
+        used_n: 41
+        distribution:
+          level: 0.415
+          fall: 0.293
+          rise: 0.293
+        levels_dropped: 1
+        chain:
+        - level: 2|principal
+          n: 41
+          kept: false
+        - level: '2'
+          n: 41
+          kept: true
+        - level: (all)
+          n: 92
+          kept: true
+      3-4|principal:
+        n: 34
+        observed:
+          fall: 0.529
+          arch: 0.265
+          rise: 0.118
+          other: 0.088
+        used: 3-4
+        used_n: 34
+        distribution:
+          fall: 0.529
+          arch: 0.265
+          rise: 0.118
+          other: 0.088
+        levels_dropped: 1
+        chain:
+        - level: 3-4|principal
+          n: 34
+          kept: false
+        - level: 3-4
+          n: 34
+          kept: true
+        - level: (all)
+          n: 92
+          kept: true
+      5+|principal:
+        n: 17
+        observed:
+          arch: 0.471
+          trough: 0.235
+          other: 0.176
+          fall: 0.059
+          level: 0.059
+        used: 5+
+        used_n: 17
+        distribution:
+          arch: 0.471
+          trough: 0.235
+          other: 0.176
+          fall: 0.059
+          level: 0.059
+        levels_dropped: 1
+        chain:
+        - level: 5+|principal
+          n: 17
+          kept: false
+        - level: 5+
+          n: 17
+          kept: true
+        - level: (all)
+          n: 92
+          kept: true
+motion2:
+  table:
+    ANY|ANY|2:
+      turns: 9
+      shares:
+        fall: 0.444
+        rise: 0.333
+        level: 0.222
+      monotone: 0.778
+      net_q10_50_90:
+      - -3.2
+      - -1.0
+      - 4.2
+      abs_net_q10_50_90:
+      - 0.8
+      - 3.0
+      - 4.2
+      reversal_against_net:
+        reversals: 0
+        turns_with_net: 7
+        share: 0.0
+    ANY|ANY|3-4:
+      turns: 3
+      shares:
+        arch: 0.667
+        fall: 0.333
+      monotone: 0.333
+      net_q10_50_90:
+      - -3.0
+      - 5.0
+      - 6.6
+      abs_net_q10_50_90:
+      - 5.0
+      - 5.0
+      - 6.6
+      reversal_against_net:
+        reversals: 2
+        turns_with_net: 3
+        share: 0.667
+    ANY|ANY|all:
+      turns: 12
+      shares:
+        fall: 0.417
+        rise: 0.25
+        level: 0.167
+        arch: 0.167
+      monotone: 0.667
+      net_q10_50_90:
+      - -3.9
+      - -0.5
+      - 5.0
+      abs_net_q10_50_90:
+      - 1.2
+      - 4.0
+      - 5.0
+      reversal_against_net:
+        reversals: 2
+        turns_with_net: 10
+        share: 0.2
+    bass|top|2:
+      turns: 1
+      shares:
+        fall: 1.0
+      monotone: 1.0
+      net_q10_50_90:
+      - -3.0
+      - -3.0
+      - -3.0
+      abs_net_q10_50_90:
+      - 3.0
+      - 3.0
+      - 3.0
+      reversal_against_net:
+        reversals: 0
+        turns_with_net: 1
+        share: 0.0
+    bass|top|3-4:
+      turns: 2
+      shares:
+        fall: 0.5
+        arch: 0.5
+      monotone: 0.5
+      net_q10_50_90:
+      - -4.0
+      - 0.0
+      - 4.0
+      abs_net_q10_50_90:
+      - 5.0
+      - 5.0
+      - 5.0
+      reversal_against_net:
+        reversals: 1
+        turns_with_net: 2
+        share: 0.5
+    bass|top|all:
+      turns: 3
+      shares:
+        fall: 0.667
+        arch: 0.333
+      monotone: 0.667
+      net_q10_50_90:
+      - -4.6
+      - -3.0
+      - 3.4
+      abs_net_q10_50_90:
+      - 3.4
+      - 5.0
+      - 5.0
+      reversal_against_net:
+        reversals: 1
+        turns_with_net: 3
+        share: 0.333
+    principal|2:
+      turns: 9
+      shares:
+        fall: 0.444
+        rise: 0.333
+        level: 0.222
+      monotone: 0.778
+      net_q10_50_90:
+      - -3.2
+      - -1.0
+      - 4.2
+      abs_net_q10_50_90:
+      - 0.8
+      - 3.0
+      - 4.2
+      reversal_against_net:
+        reversals: 0
+        turns_with_net: 7
+        share: 0.0
+    principal|3-4:
+      turns: 3
+      shares:
+        arch: 0.667
+        fall: 0.333
+      monotone: 0.333
+      net_q10_50_90:
+      - -3.0
+      - 5.0
+      - 6.6
+      abs_net_q10_50_90:
+      - 5.0
+      - 5.0
+      - 6.6
+      reversal_against_net:
+        reversals: 2
+        turns_with_net: 3
+        share: 0.667
+    principal|all:
+      turns: 12
+      shares:
+        fall: 0.417
+        rise: 0.25
+        level: 0.167
+        arch: 0.167
+      monotone: 0.667
+      net_q10_50_90:
+      - -3.9
+      - -0.5
+      - 5.0
+      abs_net_q10_50_90:
+      - 1.2
+      - 4.0
+      - 5.0
+      reversal_against_net:
+        reversals: 2
+        turns_with_net: 10
+        share: 0.2
+    top|bass|2:
+      turns: 8
+      shares:
+        fall: 0.375
+        rise: 0.375
+        level: 0.25
+      monotone: 0.75
+      net_q10_50_90:
+      - -3.3
+      - -0.5
+      - 4.3
+      abs_net_q10_50_90:
+      - 0.7
+      - 3.5
+      - 4.3
+      reversal_against_net:
+        reversals: 0
+        turns_with_net: 6
+        share: 0.0
+    top|bass|3-4:
+      turns: 1
+      shares:
+        arch: 1.0
+      monotone: 0.0
+      net_q10_50_90:
+      - 7.0
+      - 7.0
+      - 7.0
+      abs_net_q10_50_90:
+      - 7.0
+      - 7.0
+      - 7.0
+      reversal_against_net:
+        reversals: 1
+        turns_with_net: 1
+        share: 1.0
+    top|bass|all:
+      turns: 9
+      shares:
+        fall: 0.333
+        rise: 0.333
+        level: 0.222
+        arch: 0.111
+      monotone: 0.667
+      net_q10_50_90:
+      - -3.2
+      - 0.0
+      - 5.4
+      abs_net_q10_50_90:
+      - 0.8
+      - 4.0
+      - 5.4
+      reversal_against_net:
+        reversals: 1
+        turns_with_net: 7
+        share: 0.143
+  backoff_shape_by_length_and_class:
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - turn_length
+    - class
+    cells_backed_off: 2
+    cells:
+      2|principal:
+        n: 9
+        observed:
+          fall: 0.444
+          rise: 0.333
+          level: 0.222
+        used: (all)
+        used_n: 12
+        distribution:
+          fall: 0.417
+          rise: 0.25
+          arch: 0.167
+          level: 0.167
+        levels_dropped: 2
+        chain:
+        - level: 2|principal
+          n: 9
+          kept: false
+        - level: '2'
+          n: 9
+          kept: false
+        - level: (all)
+          n: 12
+          kept: true
+      3-4|principal:
+        n: 3
+        observed:
+          arch: 0.667
+          fall: 0.333
+        used: 3-4
+        used_n: 3
+        distribution:
+          arch: 0.667
+          fall: 0.333
+        levels_dropped: 1
+        chain:
+        - level: 3-4|principal
+          n: 3
+          kept: false
+        - level: 3-4
+          n: 3
+          kept: true
+        - level: (all)
+          n: 12
+          kept: true
+inv2fig:
+  table:
+    ANY|ANY|2:
+      turns: 25
+      shares:
+        level: 0.48
+        rise: 0.28
+        fall: 0.24
+      monotone: 0.52
+      net_q10_50_90:
+      - -5.2
+      - 0.0
+      - 5.6
+      abs_net_q10_50_90:
+      - 0.0
+      - 3.0
+      - 8.2
+      reversal_against_net:
+        reversals: 0
+        turns_with_net: 17
+        share: 0.0
+    ANY|ANY|3-4:
+      turns: 27
+      shares:
+        rise: 0.37
+        fall: 0.222
+        arch: 0.185
+        trough: 0.111
+        level: 0.074
+        other: 0.037
+      monotone: 0.593
+      net_q10_50_90:
+      - -5.0
+      - 3.0
+      - 9.0
+      abs_net_q10_50_90:
+      - 1.0
+      - 4.0
+      - 9.0
+      reversal_against_net:
+        reversals: 7
+        turns_with_net: 23
+        share: 0.304
+    ANY|ANY|5+:
+      turns: 7
+      shares:
+        rise: 0.429
+        arch: 0.143
+        level: 0.143
+        trough: 0.143
+        other: 0.143
+      monotone: 0.429
+      net_q10_50_90:
+      - -0.8
+      - 3.0
+      - 13.4
+      abs_net_q10_50_90:
+      - 1.2
+      - 3.0
+      - 13.4
+      reversal_against_net:
+        reversals: 2
+        turns_with_net: 6
+        share: 0.333
+    ANY|ANY|all:
+      turns: 59
+      shares:
+        rise: 0.339
+        level: 0.254
+        fall: 0.203
+        arch: 0.102
+        trough: 0.068
+        other: 0.034
+      monotone: 0.542
+      net_q10_50_90:
+      - -5.0
+      - 2.0
+      - 9.0
+      abs_net_q10_50_90:
+      - 0.0
+      - 4.0
+      - 9.0
+      reversal_against_net:
+        reversals: 9
+        turns_with_net: 46
+        share: 0.196
+    bass|top|2:
+      turns: 13
+      shares:
+        level: 0.462
+        rise: 0.385
+        fall: 0.154
+      monotone: 0.538
+      net_q10_50_90:
+      - -5.2
+      - 1.0
+      - 5.8
+      abs_net_q10_50_90:
+      - 0.0
+      - 4.0
+      - 8.4
+      reversal_against_net:
+        reversals: 0
+        turns_with_net: 8
+        share: 0.0
+    bass|top|3-4:
+      turns: 10
+      shares:
+        rise: 0.6
+        level: 0.1
+        fall: 0.1
+        arch: 0.1
+        trough: 0.1
+      monotone: 0.7
+      net_q10_50_90:
+      - 0.2
+      - 4.5
+      - 9.0
+      abs_net_q10_50_90:
+      - 1.9
+      - 6.0
+      - 9.0
+      reversal_against_net:
+        reversals: 2
+        turns_with_net: 9
+        share: 0.222
+    bass|top|5+:
+      turns: 3
+      shares:
+        rise: 0.667
+        other: 0.333
+      monotone: 0.667
+      net_q10_50_90:
+      - 3.0
+      - 3.0
+      - 11.0
+      abs_net_q10_50_90:
+      - 3.0
+      - 3.0
+      - 11.0
+      reversal_against_net:
+        reversals: 1
+        turns_with_net: 3
+        share: 0.333
+    bass|top|all:
+      turns: 26
+      shares:
+        rise: 0.5
+        level: 0.269
+        fall: 0.115
+        other: 0.038
+        arch: 0.038
+        trough: 0.038
+      monotone: 0.615
+      net_q10_50_90:
+      - -4.0
+      - 3.5
+      - 9.0
+      abs_net_q10_50_90:
+      - 0.5
+      - 4.5
+      - 9.0
+      reversal_against_net:
+        reversals: 3
+        turns_with_net: 20
+        share: 0.15
+    principal|2:
+      turns: 25
+      shares:
+        level: 0.48
+        rise: 0.28
+        fall: 0.24
+      monotone: 0.52
+      net_q10_50_90:
+      - -5.2
+      - 0.0
+      - 5.6
+      abs_net_q10_50_90:
+      - 0.0
+      - 3.0
+      - 8.2
+      reversal_against_net:
+        reversals: 0
+        turns_with_net: 17
+        share: 0.0
+    principal|3-4:
+      turns: 27
+      shares:
+        rise: 0.37
+        fall: 0.222
+        arch: 0.185
+        trough: 0.111
+        level: 0.074
+        other: 0.037
+      monotone: 0.593
+      net_q10_50_90:
+      - -5.0
+      - 3.0
+      - 9.0
+      abs_net_q10_50_90:
+      - 1.0
+      - 4.0
+      - 9.0
+      reversal_against_net:
+        reversals: 7
+        turns_with_net: 23
+        share: 0.304
+    principal|5+:
+      turns: 7
+      shares:
+        rise: 0.429
+        arch: 0.143
+        level: 0.143
+        trough: 0.143
+        other: 0.143
+      monotone: 0.429
+      net_q10_50_90:
+      - -0.8
+      - 3.0
+      - 13.4
+      abs_net_q10_50_90:
+      - 1.2
+      - 3.0
+      - 13.4
+      reversal_against_net:
+        reversals: 2
+        turns_with_net: 6
+        share: 0.333
+    principal|all:
+      turns: 59
+      shares:
+        rise: 0.339
+        level: 0.254
+        fall: 0.203
+        arch: 0.102
+        trough: 0.068
+        other: 0.034
+      monotone: 0.542
+      net_q10_50_90:
+      - -5.0
+      - 2.0
+      - 9.0
+      abs_net_q10_50_90:
+      - 0.0
+      - 4.0
+      - 9.0
+      reversal_against_net:
+        reversals: 9
+        turns_with_net: 46
+        share: 0.196
+    top|bass|2:
+      turns: 12
+      shares:
+        level: 0.5
+        fall: 0.333
+        rise: 0.167
+      monotone: 0.5
+      net_q10_50_90:
+      - -4.0
+      - -0.5
+      - 4.7
+      abs_net_q10_50_90:
+      - 1.0
+      - 2.5
+      - 6.8
+      reversal_against_net:
+        reversals: 0
+        turns_with_net: 9
+        share: 0.0
+    top|bass|3-4:
+      turns: 17
+      shares:
+        fall: 0.294
+        arch: 0.235
+        rise: 0.235
+        trough: 0.118
+        other: 0.059
+        level: 0.059
+      monotone: 0.529
+      net_q10_50_90:
+      - -5.0
+      - 0.0
+      - 7.8
+      abs_net_q10_50_90:
+      - 0.6
+      - 4.0
+      - 9.0
+      reversal_against_net:
+        reversals: 5
+        turns_with_net: 14
+        share: 0.357
+    top|bass|5+:
+      turns: 4
+      shares:
+        arch: 0.25
+        level: 0.25
+        trough: 0.25
+        rise: 0.25
+      monotone: 0.25
+      net_q10_50_90:
+      - -1.4
+      - 1.0
+      - 10.4
+      abs_net_q10_50_90:
+      - 0.6
+      - 2.0
+      - 10.4
+      reversal_against_net:
+        reversals: 1
+        turns_with_net: 3
+        share: 0.333
+    top|bass|all:
+      turns: 33
+      shares:
+        fall: 0.273
+        level: 0.242
+        rise: 0.212
+        arch: 0.152
+        trough: 0.091
+        other: 0.03
+      monotone: 0.485
+      net_q10_50_90:
+      - -4.8
+      - 0.0
+      - 8.6
+      abs_net_q10_50_90:
+      - 0.2
+      - 3.0
+      - 9.0
+      reversal_against_net:
+        reversals: 6
+        turns_with_net: 26
+        share: 0.231
+  backoff_shape_by_length_and_class:
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - turn_length
+    - class
+    cells_backed_off: 3
+    cells:
+      2|principal:
+        n: 25
+        observed:
+          level: 0.48
+          rise: 0.28
+          fall: 0.24
+        used: '2'
+        used_n: 25
+        distribution:
+          level: 0.48
+          rise: 0.28
+          fall: 0.24
+        levels_dropped: 1
+        chain:
+        - level: 2|principal
+          n: 25
+          kept: false
+        - level: '2'
+          n: 25
+          kept: true
+        - level: (all)
+          n: 59
+          kept: true
+      3-4|principal:
+        n: 27
+        observed:
+          rise: 0.37
+          fall: 0.222
+          arch: 0.185
+          trough: 0.111
+          level: 0.074
+          other: 0.037
+        used: 3-4
+        used_n: 27
+        distribution:
+          rise: 0.37
+          fall: 0.222
+          arch: 0.185
+          trough: 0.111
+          level: 0.074
+          other: 0.037
+        levels_dropped: 1
+        chain:
+        - level: 3-4|principal
+          n: 27
+          kept: false
+        - level: 3-4
+          n: 27
+          kept: true
+        - level: (all)
+          n: 59
+          kept: true
+      5+|principal:
+        n: 7
+        observed:
+          rise: 0.429
+          arch: 0.143
+          level: 0.143
+          other: 0.143
+          trough: 0.143
+        used: (all)
+        used_n: 59
+        distribution:
+          rise: 0.339
+          level: 0.254
+          fall: 0.203
+          arch: 0.102
+          trough: 0.068
+          other: 0.034
+        levels_dropped: 2
+        chain:
+        - level: 5+|principal
+          n: 7
+          kept: false
+        - level: 5+
+          n: 7
+          kept: false
+        - level: (all)
+          n: 59
+          kept: true
+lute:
+  table:
+    ANY|ANY|3-4:
+      turns: 1
+      shares:
+        trough: 1.0
+      monotone: 0.0
+      net_q10_50_90:
+      - 3.0
+      - 3.0
+      - 3.0
+      abs_net_q10_50_90:
+      - 3.0
+      - 3.0
+      - 3.0
+      reversal_against_net:
+        reversals: 1
+        turns_with_net: 1
+        share: 1.0
+    ANY|ANY|5+:
+      turns: 11
+      shares:
+        trough: 0.455
+        other: 0.273
+        arch: 0.182
+        fall: 0.091
+      monotone: 0.091
+      net_q10_50_90:
+      - -8.0
+      - 6.0
+      - 10.0
+      abs_net_q10_50_90:
+      - 3.0
+      - 8.0
+      - 10.0
+      reversal_against_net:
+        reversals: 9
+        turns_with_net: 10
+        share: 0.9
+    ANY|ANY|all:
+      turns: 12
+      shares:
+        trough: 0.5
+        other: 0.25
+        arch: 0.167
+        fall: 0.083
+      monotone: 0.083
+      net_q10_50_90:
+      - -7.7
+      - 4.5
+      - 9.9
+      abs_net_q10_50_90:
+      - 3.0
+      - 7.5
+      - 10.0
+      reversal_against_net:
+        reversals: 10
+        turns_with_net: 11
+        share: 0.909
+    principal|3-4:
+      turns: 1
+      shares:
+        trough: 1.0
+      monotone: 0.0
+      net_q10_50_90:
+      - 3.0
+      - 3.0
+      - 3.0
+      abs_net_q10_50_90:
+      - 3.0
+      - 3.0
+      - 3.0
+      reversal_against_net:
+        reversals: 1
+        turns_with_net: 1
+        share: 1.0
+    principal|5+:
+      turns: 11
+      shares:
+        trough: 0.455
+        other: 0.273
+        arch: 0.182
+        fall: 0.091
+      monotone: 0.091
+      net_q10_50_90:
+      - -8.0
+      - 6.0
+      - 10.0
+      abs_net_q10_50_90:
+      - 3.0
+      - 8.0
+      - 10.0
+      reversal_against_net:
+        reversals: 9
+        turns_with_net: 10
+        share: 0.9
+    principal|all:
+      turns: 12
+      shares:
+        trough: 0.5
+        other: 0.25
+        arch: 0.167
+        fall: 0.083
+      monotone: 0.083
+      net_q10_50_90:
+      - -7.7
+      - 4.5
+      - 9.9
+      abs_net_q10_50_90:
+      - 3.0
+      - 7.5
+      - 10.0
+      reversal_against_net:
+        reversals: 10
+        turns_with_net: 11
+        share: 0.909
+    top|bass|3-4:
+      turns: 1
+      shares:
+        trough: 1.0
+      monotone: 0.0
+      net_q10_50_90:
+      - 3.0
+      - 3.0
+      - 3.0
+      abs_net_q10_50_90:
+      - 3.0
+      - 3.0
+      - 3.0
+      reversal_against_net:
+        reversals: 1
+        turns_with_net: 1
+        share: 1.0
+    top|bass|5+:
+      turns: 11
+      shares:
+        trough: 0.455
+        other: 0.273
+        arch: 0.182
+        fall: 0.091
+      monotone: 0.091
+      net_q10_50_90:
+      - -8.0
+      - 6.0
+      - 10.0
+      abs_net_q10_50_90:
+      - 3.0
+      - 8.0
+      - 10.0
+      reversal_against_net:
+        reversals: 9
+        turns_with_net: 10
+        share: 0.9
+    top|bass|all:
+      turns: 12
+      shares:
+        trough: 0.5
+        other: 0.25
+        arch: 0.167
+        fall: 0.083
+      monotone: 0.083
+      net_q10_50_90:
+      - -7.7
+      - 4.5
+      - 9.9
+      abs_net_q10_50_90:
+      - 3.0
+      - 7.5
+      - 10.0
+      reversal_against_net:
+        reversals: 10
+        turns_with_net: 11
+        share: 0.909
+  backoff_shape_by_length_and_class:
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - turn_length
+    - class
+    cells_backed_off: 2
+    cells:
+      3-4|principal:
+        n: 1
+        observed:
+          trough: 1.0
+        used: (all)
+        used_n: 12
+        distribution:
+          trough: 0.5
+          other: 0.25
+          arch: 0.167
+          fall: 0.083
+        levels_dropped: 2
+        chain:
+        - level: 3-4|principal
+          n: 1
+          kept: false
+        - level: 3-4
+          n: 1
+          kept: false
+        - level: (all)
+          n: 12
+          kept: true
+      5+|principal:
+        n: 11
+        observed:
+          trough: 0.455
+          other: 0.273
+          arch: 0.182
+          fall: 0.091
+        used: (all)
+        used_n: 12
+        distribution:
+          trough: 0.5
+          other: 0.25
+          arch: 0.167
+          fall: 0.083
+        levels_dropped: 2
+        chain:
+        - level: 5+|principal
+          n: 11
+          kept: false
+        - level: 5+
+          n: 11
+          kept: false
+        - level: (all)
+          n: 12
+          kept: true
+plus850:
+  table:
+    ANY|ANY|3-4:
+      turns: 1
+      shares:
+        rise: 1.0
+      monotone: 1.0
+      net_q10_50_90:
+      - 27.0
+      - 27.0
+      - 27.0
+      abs_net_q10_50_90:
+      - 27.0
+      - 27.0
+      - 27.0
+      reversal_against_net:
+        reversals: 0
+        turns_with_net: 1
+        share: 0.0
+    ANY|ANY|5+:
+      turns: 1
+      shares:
+        other: 1.0
+      monotone: 0.0
+      net_q10_50_90:
+      - -5.0
+      - -5.0
+      - -5.0
+      abs_net_q10_50_90:
+      - 5.0
+      - 5.0
+      - 5.0
+      reversal_against_net:
+        reversals: 1
+        turns_with_net: 1
+        share: 1.0
+    ANY|ANY|all:
+      turns: 2
+      shares:
+        other: 0.5
+        rise: 0.5
+      monotone: 0.5
+      net_q10_50_90:
+      - -1.8
+      - 11.0
+      - 23.8
+      abs_net_q10_50_90:
+      - 7.2
+      - 16.0
+      - 24.8
+      reversal_against_net:
+        reversals: 1
+        turns_with_net: 2
+        share: 0.5
+    principal|3-4:
+      turns: 1
+      shares:
+        rise: 1.0
+      monotone: 1.0
+      net_q10_50_90:
+      - 27.0
+      - 27.0
+      - 27.0
+      abs_net_q10_50_90:
+      - 27.0
+      - 27.0
+      - 27.0
+      reversal_against_net:
+        reversals: 0
+        turns_with_net: 1
+        share: 0.0
+    principal|5+:
+      turns: 1
+      shares:
+        other: 1.0
+      monotone: 0.0
+      net_q10_50_90:
+      - -5.0
+      - -5.0
+      - -5.0
+      abs_net_q10_50_90:
+      - 5.0
+      - 5.0
+      - 5.0
+      reversal_against_net:
+        reversals: 1
+        turns_with_net: 1
+        share: 1.0
+    principal|all:
+      turns: 2
+      shares:
+        other: 0.5
+        rise: 0.5
+      monotone: 0.5
+      net_q10_50_90:
+      - -1.8
+      - 11.0
+      - 23.8
+      abs_net_q10_50_90:
+      - 7.2
+      - 16.0
+      - 24.8
+      reversal_against_net:
+        reversals: 1
+        turns_with_net: 2
+        share: 0.5
+    top|bass|3-4:
+      turns: 1
+      shares:
+        rise: 1.0
+      monotone: 1.0
+      net_q10_50_90:
+      - 27.0
+      - 27.0
+      - 27.0
+      abs_net_q10_50_90:
+      - 27.0
+      - 27.0
+      - 27.0
+      reversal_against_net:
+        reversals: 0
+        turns_with_net: 1
+        share: 0.0
+    top|bass|5+:
+      turns: 1
+      shares:
+        other: 1.0
+      monotone: 0.0
+      net_q10_50_90:
+      - -5.0
+      - -5.0
+      - -5.0
+      abs_net_q10_50_90:
+      - 5.0
+      - 5.0
+      - 5.0
+      reversal_against_net:
+        reversals: 1
+        turns_with_net: 1
+        share: 1.0
+    top|bass|all:
+      turns: 2
+      shares:
+        other: 0.5
+        rise: 0.5
+      monotone: 0.5
+      net_q10_50_90:
+      - -1.8
+      - 11.0
+      - 23.8
+      abs_net_q10_50_90:
+      - 7.2
+      - 16.0
+      - 24.8
+      reversal_against_net:
+        reversals: 1
+        turns_with_net: 2
+        share: 0.5
+  backoff_shape_by_length_and_class:
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - turn_length
+    - class
+    cells_backed_off: 2
+    cells:
+      3-4|principal:
+        n: 1
+        observed:
+          rise: 1.0
+        used: (all)
+        used_n: 2
+        distribution:
+          other: 0.5
+          rise: 0.5
+        levels_dropped: 2
+        chain:
+        - level: 3-4|principal
+          n: 1
+          kept: false
+        - level: 3-4
+          n: 1
+          kept: false
+        - level: (all)
+          n: 2
+          kept: true
+      5+|principal:
+        n: 1
+        observed:
+          other: 1.0
+        used: (all)
+        used_n: 2
+        distribution:
+          other: 0.5
+          rise: 0.5
+        levels_dropped: 2
+        chain:
+        - level: 5+|principal
+          n: 1
+          kept: false
+        - level: 5+
+          n: 1
+          kept: false
+        - level: (all)
+          n: 2
+          kept: true

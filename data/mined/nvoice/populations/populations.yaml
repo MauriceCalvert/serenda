@@ -1,0 +1,5150 @@
+populations:
+  prel2fig:
+    voices: 2
+    family: streams
+    selection: r1_figural
+    cite: 'prelude_voices.md sec 3.5: the 15 keyboard R1-figural 2-voice preludes (the N=2 design population)'
+    bar_measure: movement_bars
+    design_bars: 716
+    derived_bars: 716
+    reproduces: true
+    members:
+    - - BWV
+      - '847'
+      - 1
+    - - BWV
+      - '848'
+      - 1
+    - - BWV
+      - '856'
+      - 1
+    - - BWV
+      - '858'
+      - 1
+    - - BWV
+      - '860'
+      - 1
+    - - BWV
+      - '871'
+      - 1
+    - - BWV
+      - '875'
+      - 1
+    - - BWV
+      - '877'
+      - 1
+    - - BWV
+      - '879'
+      - 1
+    - - BWV
+      - '882'
+      - 1
+    - - BWV
+      - '889'
+      - 1
+    - - BWV
+      - '924'
+      - 1
+    - - BWV
+      - '935'
+      - 1
+    - - BWV
+      - '937'
+      - 1
+    - - BWV
+      - '938'
+      - 1
+    missing_from_derivation: []
+    extra_in_derivation: []
+    not_selected:
+    - movement:
+      - BWV
+      - '1009'
+      - 1
+      metre: 3/4
+      live_voices: 2
+      reasons:
+      - solo string source
+      - actuator 2 chordal 0.27
+      - crossing > 0.1 [1.0]
+      full_share: 0.023
+      r1_runner_share: 0.943
+      onset16_runner_share: 0.943
+    - movement:
+      - BWV
+      - '1010'
+      - 1
+      metre: 4/4
+      live_voices: 2
+      reasons:
+      - solo string source
+      - actuator 2 chordal 0.15
+      - adjacent medians within 3 st [54.0, 53.0]
+      - crossing > 0.1 [0.905]
+      full_share: 0.044
+      r1_runner_share: 0.143
+      onset16_runner_share: 0.165
+    - movement:
+      - BWV
+      - '1011'
+      - 1
+      metre: 4/4
+      live_voices: 2
+      reasons:
+      - metre changes (1)
+      full_share: 0.0
+      r1_runner_share: 0.0
+      onset16_runner_share: 0.0
+    - movement:
+      - BWV
+      - '1012'
+      - 1
+      metre: 12/8
+      live_voices: 2
+      reasons:
+      - solo string source
+      - adjacent medians within 3 st [57, 55.0]
+      - crossing > 0.1 [0.192]
+      full_share: 0.192
+      r1_runner_share: 0.077
+      onset16_runner_share: 0.077
+    - movement:
+      - BWV
+      - '806'
+      - 1
+      metre: 12/8
+      live_voices: 2
+      reasons:
+      - actuator 1 chordal 0.31
+      - actuator 1 overlapping 0.19
+      - actuator 2 overlapping 0.07
+      full_share: 0.919
+      r1_runner_share: 0.054
+      onset16_runner_share: 0.108
+    - movement:
+      - BWV
+      - '807'
+      - 1
+      metre: 3/4
+      live_voices: 2
+      reasons:
+      - actuator 1 chordal 0.15
+      - actuator 2 chordal 0.10
+      full_share: 0.945
+      r1_runner_share: 0.957
+      onset16_runner_share: 0.976
+    - movement:
+      - BWV
+      - '809'
+      - 1
+      metre: 4/4
+      live_voices: 2
+      reasons:
+      - actuator 1 chordal 0.31
+      full_share: 0.991
+      r1_runner_share: 0.981
+      onset16_runner_share: 0.991
+    - movement:
+      - BWV
+      - '810'
+      - 1
+      metre: 6/8
+      live_voices: 2
+      reasons:
+      - actuator 1 chordal 0.22
+      - actuator 1 overlapping 0.07
+      full_share: 0.904
+      r1_runner_share: 0.981
+      onset16_runner_share: 0.994
+    - movement:
+      - BWV
+      - '811'
+      - 1
+      metre: 9/8
+      live_voices: 2
+      reasons:
+      - actuator 1 chordal 0.15
+      - actuator 2 chordal 0.15
+      - actuator 2 overlapping 0.06
+      full_share: 0.964
+      r1_runner_share: 0.687
+      onset16_runner_share: 0.805
+    - movement:
+      - BWV
+      - 818a
+      - 1
+      metre: 2/2
+      live_voices: 2
+      reasons:
+      - actuator 1 chordal 0.33
+      full_share: 0.879
+      r1_runner_share: 0.414
+      onset16_runner_share: 0.81
+    - movement:
+      - BWV
+      - '829'
+      - 1
+      metre: 3/4
+      live_voices: 2
+      reasons:
+      - actuator 2 chordal 0.14
+      full_share: 0.789
+      r1_runner_share: 0.842
+      onset16_runner_share: 0.905
+    - movement:
+      - BWV
+      - '850'
+      - 1
+      metre: 4/4
+      live_voices: 2
+      reasons:
+      - actuator 2 overlapping 0.07
+      full_share: 0.943
+      r1_runner_share: 0.943
+      onset16_runner_share: 0.971
+    - movement:
+      - BWV
+      - '866'
+      - 1
+      metre: 4/4
+      live_voices: 2
+      reasons:
+      - actuator 1 chordal 0.13
+      - actuator 2 chordal 0.21
+      full_share: 1.0
+      r1_runner_share: 0.8
+      onset16_runner_share: 0.95
+    - movement:
+      - BWV
+      - '886'
+      - 1
+      metre: 3/4
+      live_voices: 2
+      reasons:
+      - stray share 0.06
+      full_share: 1.0
+      r1_runner_share: 0.857
+      onset16_runner_share: 0.974
+    - movement:
+      - BWV
+      - '893'
+      - 1
+      metre: 2/2
+      live_voices: 2
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 0.0
+      onset16_runner_share: 0.318
+    - movement:
+      - BWV
+      - '923'
+      - 1
+      metre: 4/4
+      live_voices: 2
+      reasons:
+      - actuator 3 chordal 0.46
+      full_share: 0.184
+      r1_runner_share: 0.918
+      onset16_runner_share: 1.0
+    - movement:
+      - BWV
+      - 924a
+      - 1
+      metre: 4/4
+      live_voices: 2
+      reasons:
+      - actuator 1 overlapping 0.05
+      - actuator 2 overlapping 0.07
+      full_share: 0.929
+      r1_runner_share: 0.929
+      onset16_runner_share: 0.929
+    - movement:
+      - BWV
+      - '926'
+      - 1
+      metre: 3/4
+      live_voices: 2
+      reasons: []
+      full_share: 0.938
+      r1_runner_share: 0.083
+      onset16_runner_share: 0.167
+    - movement:
+      - BWV
+      - '927'
+      - 1
+      metre: 4/4
+      live_voices: 2
+      reasons:
+      - actuator 1 chordal 0.17
+      - actuator 2 chordal 0.16
+      full_share: 1.0
+      r1_runner_share: 0.933
+      onset16_runner_share: 1.0
+    - movement:
+      - BWV
+      - '934'
+      - 1
+      metre: 3/4
+      live_voices: 2
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 0.0
+      onset16_runner_share: 0.0
+    - movement:
+      - BWV
+      - '939'
+      - 1
+      metre: 4/4
+      live_voices: 2
+      reasons:
+      - actuator 1 chordal 0.27
+      full_share: 1.0
+      r1_runner_share: 0.062
+      onset16_runner_share: 0.125
+    - movement:
+      - BWV
+      - '942'
+      - 1
+      metre: 9/8
+      live_voices: 2
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 0.294
+      onset16_runner_share: 0.294
+    - movement:
+      - BWV
+      - '995'
+      - 1
+      metre: 2/2
+      live_voices: 2
+      reasons: []
+      full_share: 0.88
+      r1_runner_share: 0.73
+      onset16_runner_share: 0.88
+    - movement:
+      - BWV
+      - '996'
+      - 1
+      metre: 3/8
+      live_voices: 2
+      reasons:
+      - actuator 1 chordal 0.28
+      - actuator 2 chordal 0.30
+      full_share: 0.808
+      r1_runner_share: 0.687
+      onset16_runner_share: 0.899
+    - movement:
+      - BWV
+      - '997'
+      - 1
+      metre: 4/4
+      live_voices: 2
+      reasons: []
+      full_share: 0.982
+      r1_runner_share: 0.821
+      onset16_runner_share: 0.857
+    - movement:
+      - BWV
+      - '998'
+      - 1
+      metre: 12/8
+      live_voices: 2
+      reasons:
+      - stray share 0.03
+      full_share: 1.0
+      r1_runner_share: 0.0
+      onset16_runner_share: 0.0
+    - movement:
+      - BWV
+      - '999'
+      - 1
+      metre: 3/4
+      live_voices: 2
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 0.977
+      onset16_runner_share: 0.977
+  motion2:
+    voices: 2
+    family: streams
+    selection: r1_figural
+    cite: 'sec 3.5 sensitivity: prel2fig within motion_preludes'
+    bar_measure: movement_bars
+    design_bars: 124
+    derived_bars: 124
+    reproduces: true
+    members:
+    - - BWV
+      - '847'
+      - 1
+    - - BWV
+      - '856'
+      - 1
+    - - BWV
+      - '860'
+      - 1
+    - - BWV
+      - '871'
+      - 1
+    - - BWV
+      - '937'
+      - 1
+    missing_from_derivation: []
+    extra_in_derivation: []
+    not_selected:
+    - movement:
+      - BWV
+      - '848'
+      - 1
+      metre: 3/8
+      live_voices: 2
+      reasons: []
+      full_share: 0.962
+      r1_runner_share: 0.692
+      onset16_runner_share: 0.692
+    - movement:
+      - BWV
+      - '858'
+      - 1
+      metre: 12/16
+      live_voices: 2
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 0.8
+      onset16_runner_share: 1.0
+    - movement:
+      - BWV
+      - '875'
+      - 1
+      metre: 3/4
+      live_voices: 2
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 0.984
+      onset16_runner_share: 0.984
+    - movement:
+      - BWV
+      - '877'
+      - 1
+      metre: 4/4
+      live_voices: 2
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 0.944
+      onset16_runner_share: 1.0
+    - movement:
+      - BWV
+      - '879'
+      - 1
+      metre: 3/8
+      live_voices: 2
+      reasons: []
+      full_share: 0.991
+      r1_runner_share: 0.954
+      onset16_runner_share: 0.981
+    - movement:
+      - BWV
+      - '882'
+      - 1
+      metre: 3/4
+      live_voices: 2
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 0.76
+      onset16_runner_share: 0.933
+    - movement:
+      - BWV
+      - '889'
+      - 1
+      metre: 4/4
+      live_voices: 2
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 0.906
+      onset16_runner_share: 1.0
+    - movement:
+      - BWV
+      - '924'
+      - 1
+      metre: 4/4
+      live_voices: 2
+      reasons: []
+      full_share: 0.944
+      r1_runner_share: 0.889
+      onset16_runner_share: 0.944
+    - movement:
+      - BWV
+      - '935'
+      - 1
+      metre: 3/8
+      live_voices: 2
+      reasons: []
+      full_share: 0.958
+      r1_runner_share: 1.0
+      onset16_runner_share: 1.0
+    - movement:
+      - BWV
+      - '938'
+      - 1
+      metre: 3/8
+      live_voices: 2
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 0.958
+      onset16_runner_share: 1.0
+  lute:
+    voices: 2
+    family: streams
+    selection: r1_figural
+    cite: 'sec 3.5 sensitivity (prel2lute): R1-figural lute sources'
+    bar_measure: movement_bars
+    design_bars: 199
+    derived_bars: 199
+    reproduces: true
+    members:
+    - - BWV
+      - '995'
+      - 1
+    - - BWV
+      - '997'
+      - 1
+    - - BWV
+      - '999'
+      - 1
+    missing_from_derivation: []
+    extra_in_derivation: []
+    not_selected:
+    - movement:
+      - BWV
+      - '847'
+      - 1
+      metre: 4/4
+      live_voices: 2
+      reasons: []
+      full_share: 0.769
+      r1_runner_share: 1.0
+      onset16_runner_share: 1.0
+    - movement:
+      - BWV
+      - '848'
+      - 1
+      metre: 3/8
+      live_voices: 2
+      reasons: []
+      full_share: 0.962
+      r1_runner_share: 0.692
+      onset16_runner_share: 0.692
+    - movement:
+      - BWV
+      - '856'
+      - 1
+      metre: 12/8
+      live_voices: 2
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 1.0
+      onset16_runner_share: 1.0
+    - movement:
+      - BWV
+      - '858'
+      - 1
+      metre: 12/16
+      live_voices: 2
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 0.8
+      onset16_runner_share: 1.0
+    - movement:
+      - BWV
+      - '860'
+      - 1
+      metre: 4/4
+      live_voices: 2
+      reasons: []
+      full_share: 0.947
+      r1_runner_share: 0.947
+      onset16_runner_share: 0.947
+    - movement:
+      - BWV
+      - '871'
+      - 1
+      metre: 4/4
+      live_voices: 2
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 1.0
+      onset16_runner_share: 1.0
+    - movement:
+      - BWV
+      - '875'
+      - 1
+      metre: 3/4
+      live_voices: 2
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 0.984
+      onset16_runner_share: 0.984
+    - movement:
+      - BWV
+      - '877'
+      - 1
+      metre: 4/4
+      live_voices: 2
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 0.944
+      onset16_runner_share: 1.0
+    - movement:
+      - BWV
+      - '879'
+      - 1
+      metre: 3/8
+      live_voices: 2
+      reasons: []
+      full_share: 0.991
+      r1_runner_share: 0.954
+      onset16_runner_share: 0.981
+    - movement:
+      - BWV
+      - '882'
+      - 1
+      metre: 3/4
+      live_voices: 2
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 0.76
+      onset16_runner_share: 0.933
+    - movement:
+      - BWV
+      - '889'
+      - 1
+      metre: 4/4
+      live_voices: 2
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 0.906
+      onset16_runner_share: 1.0
+    - movement:
+      - BWV
+      - '924'
+      - 1
+      metre: 4/4
+      live_voices: 2
+      reasons: []
+      full_share: 0.944
+      r1_runner_share: 0.889
+      onset16_runner_share: 0.944
+    - movement:
+      - BWV
+      - '935'
+      - 1
+      metre: 3/8
+      live_voices: 2
+      reasons: []
+      full_share: 0.958
+      r1_runner_share: 1.0
+      onset16_runner_share: 1.0
+    - movement:
+      - BWV
+      - '937'
+      - 1
+      metre: 4/4
+      live_voices: 2
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 1.0
+      onset16_runner_share: 1.0
+    - movement:
+      - BWV
+      - '938'
+      - 1
+      metre: 3/8
+      live_voices: 2
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 0.958
+      onset16_runner_share: 1.0
+  inv2fig:
+    voices: 2
+    family: streams
+    selection: r1_figural
+    cite: 'sec 3.5 comparison: the 13 R1-figural two-part inventions'
+    bar_measure: movement_bars
+    design_bars: 437
+    derived_bars: 437
+    reproduces: true
+    members:
+    - - BWV
+      - '772'
+      - 1
+    - - BWV
+      - '773'
+      - 1
+    - - BWV
+      - '774'
+      - 1
+    - - BWV
+      - '775'
+      - 1
+    - - BWV
+      - '776'
+      - 1
+    - - BWV
+      - '777'
+      - 1
+    - - BWV
+      - '778'
+      - 1
+    - - BWV
+      - '779'
+      - 1
+    - - BWV
+      - '780'
+      - 1
+    - - BWV
+      - '782'
+      - 1
+    - - BWV
+      - '783'
+      - 1
+    - - BWV
+      - '784'
+      - 1
+    - - BWV
+      - '786'
+      - 1
+    missing_from_derivation: []
+    extra_in_derivation: []
+    not_selected:
+    - movement:
+      - BWV
+      - '781'
+      - 1
+      metre: 9/8
+      live_voices: 2
+      reasons: []
+      full_share: 0.969
+      r1_runner_share: 0.188
+      onset16_runner_share: 0.219
+    - movement:
+      - BWV
+      - '785'
+      - 1
+      metre: 4/4
+      live_voices: 2
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 0.154
+      onset16_runner_share: 0.359
+  plus850:
+    voices: 2
+    family: streams
+    selection: accepted
+    cite: 'sec 3.5 sensitivity: BWV 850 loaded at gate overlap <= .08'
+    bar_measure: movement_bars
+    design_bars: 35
+    derived_bars: 35
+    reproduces: true
+    members:
+    - - BWV
+      - '850'
+      - 1
+    missing_from_derivation: []
+    extra_in_derivation: []
+    not_selected: []
+  accepted_2v_preludes:
+    voices: 2
+    family: streams
+    selection: accepted
+    cite: 'every accepted 2-stream prelude in a half-bar metre''s reach: prel2fig + lute + BWV 893. A selection-compliant
+      widening, but added AFTER the first reading of these numbers: POST-HOC, staged apart under `widening_pending_an_operator_ruling`,
+      and not the measurement until that ruling.'
+    bar_measure: movement_bars
+    design_bars: null
+    derived_bars: 981
+    reproduces: true
+    members:
+    - - BWV
+      - '847'
+      - 1
+    - - BWV
+      - '848'
+      - 1
+    - - BWV
+      - '856'
+      - 1
+    - - BWV
+      - '858'
+      - 1
+    - - BWV
+      - '860'
+      - 1
+    - - BWV
+      - '871'
+      - 1
+    - - BWV
+      - '875'
+      - 1
+    - - BWV
+      - '877'
+      - 1
+    - - BWV
+      - '879'
+      - 1
+    - - BWV
+      - '882'
+      - 1
+    - - BWV
+      - '889'
+      - 1
+    - - BWV
+      - '924'
+      - 1
+    - - BWV
+      - '935'
+      - 1
+    - - BWV
+      - '937'
+      - 1
+    - - BWV
+      - '938'
+      - 1
+    - - BWV
+      - '995'
+      - 1
+    - - BWV
+      - '997'
+      - 1
+    - - BWV
+      - '999'
+      - 1
+    - - BWV
+      - '893'
+      - 1
+    missing_from_derivation: []
+    extra_in_derivation: []
+    not_selected: []
+  fig3:
+    voices: 3
+    family: streams
+    selection: rev2_figural
+    cite: 'prelude_voices.md sec 3.2: the 14 figural 3-voice preludes; 846 is its own texture (R2)'
+    bar_measure: movement_bars
+    design_bars: 511
+    derived_bars: 511
+    reproduces: true
+    members:
+    - - BWV
+      - '821'
+      - 1
+    - - BWV
+      - '846'
+      - 1
+    - - BWV
+      - '861'
+      - 1
+    - - BWV
+      - '863'
+      - 1
+    - - BWV
+      - '864'
+      - 1
+    - - BWV
+      - '868'
+      - 1
+    - - BWV
+      - '873'
+      - 1
+    - - BWV
+      - '874'
+      - 1
+    - - BWV
+      - '878'
+      - 1
+    - - BWV
+      - '881'
+      - 1
+    - - BWV
+      - '883'
+      - 1
+    - - BWV
+      - '901'
+      - 1
+    - - BWV
+      - '936'
+      - 1
+    - - BWV
+      - '966'
+      - 1
+    missing_from_derivation: []
+    extra_in_derivation: []
+    not_selected:
+    - movement:
+      - BWV
+      - '1006'
+      - 1
+      metre: 3/4
+      live_voices: 3
+      reasons:
+      - solo string source
+      - adjacent medians within 3 st [73.0, 69.0, 69.0]
+      full_share: 0.196
+      r1_runner_share: 0.449
+      onset16_runner_share: 0.551
+    - movement:
+      - BWV
+      - '539'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - actuator 2 chordal 0.17
+      - actuator 2 overlapping 0.07
+      full_share: 0.953
+      r1_runner_share: 0.023
+      onset16_runner_share: 0.047
+    - movement:
+      - BWV
+      - '808'
+      - 1
+      metre: 3/8
+      live_voices: 3
+      reasons:
+      - actuator 1 chordal 0.28
+      - actuator 2 chordal 0.22
+      - actuator 3 chordal 0.10
+      - crossing > 0.1 [0.22, 0.02]
+      full_share: 0.394
+      r1_runner_share: 0.972
+      onset16_runner_share: 0.977
+    - movement:
+      - BWV
+      - '823'
+      - 1
+      metre: 3/8
+      live_voices: 3
+      reasons:
+      - adjacent medians within 3 st [68.0, 68, 48.0]
+      full_share: 0.263
+      r1_runner_share: 0.86
+      onset16_runner_share: 1.0
+    - movement:
+      - BWV
+      - 846a
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - near-identical duplicate of BWV 846.1 (the short version)
+      full_share: 1.0
+      r1_runner_share: 0.971
+      onset16_runner_share: 0.971
+    - movement:
+      - BWV
+      - '851'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - actuator 3 chordal 0.25
+      full_share: 0.269
+      r1_runner_share: 0.962
+      onset16_runner_share: 0.962
+    - movement:
+      - BWV
+      - '853'
+      - 1
+      metre: 3/4
+      live_voices: 3
+      reasons:
+      - actuator 1 chordal 0.17
+      - actuator 2 chordal 0.15
+      - actuator 3 chordal 0.29
+      full_share: 0.127
+      r1_runner_share: 0.177
+      onset16_runner_share: 0.468
+    - movement:
+      - BWV
+      - '855'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - actuator 2 chordal 0.63
+      full_share: 0.756
+      r1_runner_share: 0.976
+      onset16_runner_share: 0.976
+    - movement:
+      - BWV
+      - '859'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - actuator 2 chordal 0.21
+      full_share: 0.5
+      r1_runner_share: 0.958
+      onset16_runner_share: 0.958
+    - movement:
+      - BWV
+      - '862'
+      - 1
+      metre: 3/4
+      live_voices: 3
+      reasons:
+      - actuator 2 chordal 0.54
+      full_share: 0.386
+      r1_runner_share: 0.614
+      onset16_runner_share: 0.682
+    - movement:
+      - BWV
+      - '865'
+      - 1
+      metre: 9/8
+      live_voices: 3
+      reasons:
+      - crossing > 0.1 [0.0, 0.113]
+      full_share: 0.429
+      r1_runner_share: 0.714
+      onset16_runner_share: 0.893
+    - movement:
+      - BWV
+      - '869'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 0.021
+      onset16_runner_share: 0.021
+    - movement:
+      - BWV
+      - '876'
+      - 1
+      metre: 9/8
+      live_voices: 3
+      reasons: []
+      full_share: 0.465
+      r1_runner_share: 0.0
+      onset16_runner_share: 0.028
+    - movement:
+      - BWV
+      - '884'
+      - 1
+      metre: 3/4
+      live_voices: 3
+      reasons: []
+      full_share: 0.208
+      r1_runner_share: 0.979
+      onset16_runner_share: 1.0
+    - movement:
+      - BWV
+      - '887'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - actuator 2 chordal 0.11
+      full_share: 0.62
+      r1_runner_share: 0.96
+      onset16_runner_share: 1.0
+    - movement:
+      - BWV
+      - '888'
+      - 1
+      metre: 12/8
+      live_voices: 3
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 0.0
+      onset16_runner_share: 0.0
+    - movement:
+      - BWV
+      - '890'
+      - 1
+      metre: 6/8
+      live_voices: 3
+      reasons:
+      - crossing > 0.1 [0.173, 0.116]
+      full_share: 0.575
+      r1_runner_share: 0.874
+      onset16_runner_share: 0.989
+    - movement:
+      - BWV
+      - '891'
+      - 1
+      metre: 2/2
+      live_voices: 3
+      reasons: []
+      full_share: 0.952
+      r1_runner_share: 0.0
+      onset16_runner_share: 0.0
+    - movement:
+      - BWV
+      - '892'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons: []
+      full_share: 0.457
+      r1_runner_share: 0.957
+      onset16_runner_share: 0.957
+    - movement:
+      - BWV
+      - '894'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - actuator 1 chordal 0.13
+      - actuator 2 chordal 0.26
+      - crossing > 0.1 [0.118, 0.04]
+      full_share: 0.388
+      r1_runner_share: 0.929
+      onset16_runner_share: 0.99
+    - movement:
+      - BWV
+      - '896'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons: []
+      full_share: 0.917
+      r1_runner_share: 0.0
+      onset16_runner_share: 0.0
+    - movement:
+      - BWV
+      - '900'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons: []
+      full_share: 0.444
+      r1_runner_share: 1.0
+      onset16_runner_share: 1.0
+    - movement:
+      - BWV
+      - '921'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - actuator 2 chordal 0.61
+      - adjacent medians within 3 st [70, 70.0, 58.0]
+      full_share: 0.241
+      r1_runner_share: 0.352
+      onset16_runner_share: 0.611
+    - movement:
+      - BWV
+      - '922'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - actuator 1 chordal 0.22
+      - actuator 2 chordal 0.53
+      - actuator 3 chordal 0.14
+      full_share: 0.509
+      r1_runner_share: 0.208
+      onset16_runner_share: 0.509
+    - movement:
+      - BWV
+      - '925'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - actuator 1 chordal 0.12
+      full_share: 0.944
+      r1_runner_share: 0.667
+      onset16_runner_share: 0.944
+    - movement:
+      - BWV
+      - '928'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - actuator 2 chordal 0.49
+      full_share: 0.917
+      r1_runner_share: 0.75
+      onset16_runner_share: 0.958
+    - movement:
+      - BWV
+      - '933'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - actuator 2 chordal 0.20
+      - actuator 2 overlapping 0.09
+      full_share: 0.5
+      r1_runner_share: 0.688
+      onset16_runner_share: 1.0
+    - movement:
+      - BWV
+      - '941'
+      - 1
+      metre: 3/4
+      live_voices: 3
+      reasons:
+      - crossing > 0.1 [0.231, 0.0]
+      full_share: 0.636
+      r1_runner_share: 0.0
+      onset16_runner_share: 0.0
+    - movement:
+      - BWV
+      - '943'
+      - 1
+      metre: 3/4
+      live_voices: 3
+      reasons: []
+      full_share: 0.828
+      r1_runner_share: 0.0
+      onset16_runner_share: 0.017
+  fig13:
+    voices: 3
+    family: streams
+    selection: rev2_figural
+    cite: 'R2/Q4: figural-13 = fig3 without 846 (35 bars); floor_exception at 13 < 16'
+    bar_measure: movement_bars
+    design_bars: 476
+    derived_bars: 476
+    reproduces: true
+    members:
+    - - BWV
+      - '821'
+      - 1
+    - - BWV
+      - '861'
+      - 1
+    - - BWV
+      - '863'
+      - 1
+    - - BWV
+      - '864'
+      - 1
+    - - BWV
+      - '868'
+      - 1
+    - - BWV
+      - '873'
+      - 1
+    - - BWV
+      - '874'
+      - 1
+    - - BWV
+      - '878'
+      - 1
+    - - BWV
+      - '881'
+      - 1
+    - - BWV
+      - '883'
+      - 1
+    - - BWV
+      - '901'
+      - 1
+    - - BWV
+      - '936'
+      - 1
+    - - BWV
+      - '966'
+      - 1
+    missing_from_derivation: []
+    extra_in_derivation: []
+    not_selected:
+    - movement:
+      - BWV
+      - '846'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 0.971
+      onset16_runner_share: 0.971
+  fig13_no_0405:
+    voices: 3
+    family: streams
+    selection: rev2_figural
+    cite: '#0405 sensitivity: key-conditioned tables run once without 873.1 and 966.1'
+    bar_measure: movement_bars
+    design_bars: null
+    derived_bars: 397
+    reproduces: true
+    members:
+    - - BWV
+      - '821'
+      - 1
+    - - BWV
+      - '861'
+      - 1
+    - - BWV
+      - '863'
+      - 1
+    - - BWV
+      - '864'
+      - 1
+    - - BWV
+      - '868'
+      - 1
+    - - BWV
+      - '874'
+      - 1
+    - - BWV
+      - '878'
+      - 1
+    - - BWV
+      - '881'
+      - 1
+    - - BWV
+      - '883'
+      - 1
+    - - BWV
+      - '901'
+      - 1
+    - - BWV
+      - '936'
+      - 1
+    missing_from_derivation: []
+    extra_in_derivation: []
+    not_selected:
+    - movement:
+      - BWV
+      - '873'
+      - 1
+      metre: 9/8
+      live_voices: 3
+      reasons: []
+      full_share: 0.984
+      r1_runner_share: 0.113
+      onset16_runner_share: 0.629
+    - movement:
+      - BWV
+      - '966'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons: []
+      full_share: 1.0
+      r1_runner_share: 0.529
+      onset16_runner_share: 0.882
+  trusted4:
+    voices: 4
+    family: lines
+    selection: trusted
+    cite: 'sec 3.3: the 94 trusted 4-line keyboard/organ movements (register and harmony, pooled)'
+    bar_measure: census_full_bars
+    design_bars: 2702
+    derived_bars: 2702
+    reproduces: true
+    members:
+    - - BWV
+      - '534'
+      - 1
+    - - BWV
+      - '535'
+      - 2
+    - - BWV
+      - '537'
+      - 2
+    - - BWV
+      - '538'
+      - 2
+    - - BWV
+      - '540'
+      - 2
+    - - BWV
+      - '541'
+      - 2
+    - - BWV
+      - '542'
+      - 2
+    - - BWV
+      - '543'
+      - 2
+    - - BWV
+      - '544'
+      - 2
+    - - BWV
+      - '545'
+      - 2
+    - - BWV
+      - '547'
+      - 1
+    - - BWV
+      - '548'
+      - 2
+    - - BWV
+      - '550'
+      - 2
+    - - BWV
+      - '553'
+      - 2
+    - - BWV
+      - '555'
+      - 2
+    - - BWV
+      - '557'
+      - 2
+    - - BWV
+      - '563'
+      - 1
+    - - BWV
+      - '563'
+      - 2
+    - - BWV
+      - '566'
+      - 2
+    - - BWV
+      - '567'
+      - 1
+    - - BWV
+      - '570'
+      - 1
+    - - BWV
+      - '571'
+      - 2
+    - - BWV
+      - '571'
+      - 3
+    - - BWV
+      - '574'
+      - 1
+    - - BWV
+      - '577'
+      - 1
+    - - BWV
+      - '578'
+      - 1
+    - - BWV
+      - '579'
+      - 1
+    - - BWV
+      - '580'
+      - 1
+    - - BWV
+      - '588'
+      - 1
+    - - BWV
+      - '589'
+      - 1
+    - - BWV
+      - '591'
+      - 3
+    - - BWV
+      - '604'
+      - 1
+    - - BWV
+      - '605'
+      - 1
+    - - BWV
+      - '606'
+      - 1
+    - - BWV
+      - '607'
+      - 1
+    - - BWV
+      - '608'
+      - 1
+    - - BWV
+      - '636'
+      - 1
+    - - BWV
+      - '657'
+      - 1
+    - - BWV
+      - '706'
+      - 1
+    - - BWV
+      - '727'
+      - 1
+    - - BWV
+      - '812'
+      - 3
+    - - BWV
+      - '821'
+      - 5
+    - - BWV
+      - '825'
+      - 5
+    - - BWV
+      - '846'
+      - 2
+    - - BWV
+      - '850'
+      - 2
+    - - BWV
+      - '852'
+      - 1
+    - - BWV
+      - '857'
+      - 1
+    - - BWV
+      - '857'
+      - 2
+    - - BWV
+      - '859'
+      - 2
+    - - BWV
+      - '862'
+      - 2
+    - - BWV
+      - '863'
+      - 2
+    - - BWV
+      - '865'
+      - 2
+    - - BWV
+      - '868'
+      - 2
+    - - BWV
+      - '869'
+      - 2
+    - - BWV
+      - '870'
+      - 1
+    - - BWV
+      - '871'
+      - 2
+    - - BWV
+      - '872'
+      - 1
+    - - BWV
+      - '874'
+      - 2
+    - - BWV
+      - '876'
+      - 2
+    - - BWV
+      - '877'
+      - 2
+    - - BWV
+      - '878'
+      - 2
+    - - BWV
+      - '885'
+      - 1
+    - - BWV
+      - '885'
+      - 2
+    - - BWV
+      - '886'
+      - 2
+    - - BWV
+      - '891'
+      - 2
+    - - BWV
+      - '892'
+      - 2
+    - - BWV
+      - '895'
+      - 2
+    - - BWV
+      - '896'
+      - 2
+    - - BWV
+      - '899'
+      - 1
+    - - BWV
+      - '902'
+      - 1
+    - - BWV
+      - '904'
+      - 2
+    - - BWV
+      - '910'
+      - 3
+    - - BWV
+      - '913'
+      - 2
+    - - BWV
+      - '914'
+      - 2
+    - - BWV
+      - '915'
+      - 2
+    - - BWV
+      - '916'
+      - 2
+    - - BWV
+      - '945'
+      - 1
+    - - BWV
+      - '946'
+      - 1
+    - - BWV
+      - '949'
+      - 1
+    - - BWV
+      - '955'
+      - 1
+    - - BWV
+      - '957'
+      - 1
+    - - BWV
+      - '963'
+      - 3
+    - - BWV
+      - '964'
+      - 3
+    - - BWV
+      - '965'
+      - 4
+    - - BWV
+      - '965'
+      - 5
+    - - BWV
+      - '965'
+      - 6
+    - - BWV
+      - '965'
+      - 7
+    - - BWV
+      - '988'
+      - 5
+    - - BWV
+      - '988'
+      - 11
+    - - BWV
+      - '988'
+      - 23
+    - - BWV
+      - '988'
+      - 31
+    - - BWV
+      - '989'
+      - 11
+    - - BWV
+      - '990'
+      - 1
+    - - BWV
+      - '992'
+      - 2
+    missing_from_derivation: []
+    extra_in_derivation: []
+    not_selected:
+    - movement:
+      - BWV
+      - '1006'
+      - 1
+      metre: 3/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '525'
+      - 1
+      metre: 2/2
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '525'
+      - 2
+      metre: 12/8
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '525'
+      - 3
+      metre: 3/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '526'
+      - 1
+      metre: 2/2
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '526'
+      - 2
+      metre: 3/4
+      live_voices: 3
+      reasons:
+      - metre changes (1)
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '526'
+      - 3
+      metre: 2/2
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '527'
+      - 1
+      metre: 2/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '527'
+      - 2
+      metre: 6/8
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '527'
+      - 3
+      metre: 3/8
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '528'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '528'
+      - 2
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '529'
+      - 1
+      metre: 3/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '529'
+      - 3
+      metre: 2/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '530'
+      - 1
+      metre: 2/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '530'
+      - 2
+      metre: 6/8
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '530'
+      - 3
+      metre: 2/2
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '531'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 64 chord 0.361 overlap 0.005'', ''median 60 chord 0.198 overlap 0.035'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '531'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 57 chord 0.083 overlap 0.020'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '532'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 71 chord 0.082 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '532'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 66 chord 0.077 overlap 0.002'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '533'
+      - 1
+      metre: 4/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '533'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 64 chord 0.126 overlap 0.009'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '534'
+      - 2
+      metre: 2/2
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '535'
+      - 1
+      metre: 4/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '536'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 66 chord 0.052 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '536'
+      - 2
+      metre: None/None
+      live_voices: 0
+      reasons:
+      - unbarred / no metre
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '537'
+      - 1
+      metre: 6/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '538'
+      - 1
+      metre: 4/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '539'
+      - 2
+      metre: 4/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '540'
+      - 1
+      metre: 3/8
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 72 chord 0.323 overlap 0.010'', ''median 58 chord 0.183 overlap 0.011'', ''median 57
+        chord 0.161 overlap 0.007'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '541'
+      - 1
+      metre: 3/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 69 chord 0.328 overlap 0.008'', ''median 60 chord 0.297 overlap 0.018'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '542'
+      - 1
+      metre: 4/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '543'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 71 chord 0.097 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '544'
+      - 1
+      metre: 6/8
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 66 chord 0.107 overlap 0.012'', ''median 59 chord 0.100 overlap 0.011'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '545'
+      - 1
+      metre: 4/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '546'
+      - 1
+      metre: 2/2
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '546'
+      - 2
+      metre: 2/2
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '547'
+      - 2
+      metre: 4/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '548'
+      - 1
+      metre: 3/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 76 chord 0.070 overlap 0.001'', ''median 70 chord 0.293 overlap 0.012'', ''median 59
+        chord 0.062 overlap 0.025'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '549'
+      - 1
+      metre: 4/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '549'
+      - 2
+      metre: 4/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '550'
+      - 1
+      metre: 3/2
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '551'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 74 chord 0.052 overlap 0.007'', ''median 64 chord 0.051 overlap 0.004'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '552'
+      - 1
+      metre: 2/2
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '552'
+      - 2
+      metre: 2/2
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '553'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 62 chord 0.241 overlap 0.004'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '554'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 62 chord 0.083 overlap 0.000'', ''median 57 chord 0.094 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '554'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 57 chord 0.135 overlap 0.008'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '555'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 71 chord 0.140 overlap 0.000'', ''median 55 chord 0.057 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '556'
+      - 1
+      metre: 3/8
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '556'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 58 chord 0.081 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '557'
+      - 1
+      metre: 4/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '558'
+      - 1
+      metre: 3/2
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 70 chord 0.056 overlap 0.000'', ''median 55 chord 0.208 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '558'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - rank-unstable [0.79, 0.79, 1.0, 1.0]
+      census_full_bars: 19
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '559'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 57 chord 0.122 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '559'
+      - 2
+      metre: 6/8
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 66 chord 0.124 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '560'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 65 chord 0.294 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '560'
+      - 2
+      metre: 3/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 57 chord 0.072 overlap 0.023'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '562'
+      - 1
+      metre: 4/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '562'
+      - 2
+      metre: 6/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '564'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 72 chord 0.079 overlap 0.012'', ''median 67 chord 0.092 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '564'
+      - 2
+      metre: 4/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '564'
+      - 3
+      metre: 4/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '565'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 64 chord 0.096 overlap 0.010'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '566'
+      - 1
+      metre: 4/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '566'
+      - 3
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '566'
+      - 4
+      metre: 3/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 64 chord 0.123 overlap 0.013'', ''median 57 chord 0.152 overlap 0.026'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '568'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 72 chord 0.157 overlap 0.000'', ''median 62 chord 0.429 overlap 0.019'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '569'
+      - 1
+      metre: 3/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 59 chord 0.052 overlap 0.002'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '572'
+      - 1
+      metre: 4/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '573'
+      - 1
+      metre: 4/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '575'
+      - 1
+      metre: 4/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '576'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 64 chord 0.055 overlap 0.000'', ''median 57 chord 0.097 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '582'
+      - 1
+      metre: 3/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 67 chord 0.078 overlap 0.012'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '583'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '584'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '585'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '585'
+      - 2
+      metre: 2/2
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '586'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '587'
+      - 1
+      metre: 3/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '590'
+      - 1
+      metre: 12/8
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '591'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 65 chord 0.091 overlap 0.000'', ''median 52 chord 0.094 overlap 0.020'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '592'
+      - 1
+      metre: 2/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '592'
+      - 2
+      metre: 3/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '593'
+      - 1
+      metre: 4/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '593'
+      - 3
+      metre: 3/4
+      live_voices: 6
+      reasons:
+      - 6 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '594'
+      - 1
+      metre: 2/2
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '594'
+      - 2
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '594'
+      - 3
+      metre: 3/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '595'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 69 chord 0.564 overlap 0.000'', ''median 59 chord 0.053 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '596'
+      - 1
+      metre: 3/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '596'
+      - 2
+      metre: 4/4
+      live_voices: 6
+      reasons:
+      - 6 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '596'
+      - 3
+      metre: 4/4
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '596'
+      - 4
+      metre: 12/8
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '596'
+      - 5
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 74 chord 0.089 overlap 0.014'', ''median 73 chord 0.207 overlap 0.005'', ''median 62
+        chord 0.316 overlap 0.002'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '597'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '597'
+      - 2
+      metre: 12/8
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '599'
+      - 1
+      metre: 4/4
+      live_voices: 5
+      reasons:
+      - metre changes (1)
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '601'
+      - 1
+      metre: None/None
+      live_voices: 0
+      reasons:
+      - unbarred / no metre
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '602'
+      - 1
+      metre: None/None
+      live_voices: 0
+      reasons:
+      - unbarred / no metre
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '603'
+      - 1
+      metre: None/None
+      live_voices: 0
+      reasons:
+      - unbarred / no metre
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '622'
+      - 1
+      metre: 8/4
+      live_voices: 6
+      reasons:
+      - 6 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '639'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '655'
+      - 1
+      metre: 8/8
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '661'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - metre changes (1)
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '662'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - rank-unstable [0.69, 0.69, 1.0, 1.0]
+      - slice crossing 0.36
+      census_full_bars: 29
+      one_runner_share: 0.69
+    - movement:
+      - BWV
+      - '664'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '668'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 66 chord 0.109 overlap 0.062'', ''median 57 chord 0.194 overlap 0.050'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '721'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '769'
+      - 1
+      metre: 6/4
+      live_voices: 7
+      reasons:
+      - metre changes (1)
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '808'
+      - 1
+      metre: 3/8
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '808'
+      - 2
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '808'
+      - 3
+      metre: 3/2
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '812'
+      - 2
+      metre: 3/2
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 67 chord 0.065 overlap 0.085'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '815'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 65 chord 0.000 overlap 0.104'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '821'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '825'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - rank-unstable [0.5, 0.0, 0.5, 0.55]
+      - slice crossing 1.00
+      census_full_bars: 22
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '831'
+      - 1
+      metre: 2/2
+      live_voices: 4
+      reasons:
+      - rank-unstable [0.75, 0.75, 1.0, 1.0]
+      census_full_bars: 8
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '832'
+      - 3
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 64 chord 0.024 overlap 0.573'', ''median 47 chord 0.000 overlap 0.391'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '833'
+      - 1
+      metre: 3/2
+      live_voices: 4
+      reasons:
+      - 6 full bars
+      census_full_bars: 6
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '849'
+      - 1
+      metre: 6/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 68 chord 0.062 overlap 0.054'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '849'
+      - 2
+      metre: 2/2
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '851'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '854'
+      - 1
+      metre: 12/8
+      live_voices: 4
+      reasons:
+      - 3 full bars
+      census_full_bars: 3
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '855'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '861'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '861'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - rank-unstable [0.75, 0.75, 1.0, 1.0]
+      census_full_bars: 12
+      one_runner_share: 0.25
+    - movement:
+      - BWV
+      - '863'
+      - 1
+      metre: 6/8
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '867'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 73 chord 0.393 overlap 0.000'', ''median 69 chord 0.225 overlap 0.007'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '867'
+      - 2
+      metre: 2/2
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '868'
+      - 1
+      metre: 4/4
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '880'
+      - 1
+      metre: 3/2
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '886'
+      - 1
+      metre: 3/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 70 chord 0.054 overlap 0.004'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '895'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 60 chord 0.000 overlap 0.051'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '897'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - rank-unstable [0.29, 0.29, 0.43, 0.29]
+      - slice crossing 0.86
+      - 7 full bars
+      census_full_bars: 7
+      one_runner_share: 0.429
+    - movement:
+      - BWV
+      - '898'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 72 chord 0.169 overlap 0.008'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '901'
+      - 2
+      metre: 2/2
+      live_voices: 4
+      reasons:
+      - 3 full bars
+      census_full_bars: 3
+      one_runner_share: 0.333
+    - movement:
+      - BWV
+      - '904'
+      - 1
+      metre: 2/2
+      live_voices: 5
+      reasons:
+      - 5 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '906'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 74 chord 0.339 overlap 0.000'', ''median 71 chord 0.111 overlap 0.001'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '910'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 53 chord 0.072 overlap 0.015'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '910'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 71 chord 0.152 overlap 0.003'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '911'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 65 chord 0.093 overlap 0.006'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '913'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 64 chord 0.080 overlap 0.072'', ''median 53 chord 0.071 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '913'
+      - 3
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 62 chord 0.151 overlap 0.000'', ''median 55 chord 0.115 overlap 0.008'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '913'
+      - 4
+      metre: 3/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 65 chord 0.179 overlap 0.005'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '915'
+      - 1
+      metre: 12/16
+      live_voices: 4
+      reasons:
+      - metre changes (3)
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '930'
+      - 1
+      metre: 3/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 66 chord 0.095 overlap 0.158'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '940'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 57 chord 0.154 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '947'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 60 chord 0.060 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '963'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 73 chord 0.097 overlap 0.103'', ''median 69 chord 0.256 overlap 0.094'', ''median 62
+        chord 0.053 overlap 0.019'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '965'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 62 chord 0.070 overlap 0.049'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '976'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 74 chord 0.107 overlap 0.000'', ''median 65 chord 0.137 overlap 0.000'', ''median 56
+        chord 0.189 overlap 0.013'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '977'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 7 full bars
+      census_full_bars: 7
+      one_runner_share: 0.286
+    - movement:
+      - BWV
+      - '981'
+      - 1
+      metre: 3/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 60 chord 0.099 overlap 0.000'', ''median 51 chord 0.372 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '981'
+      - 4
+      metre: 3/8
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 65 chord 0.071 overlap 0.008'', ''median 58 chord 0.178 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '983'
+      - 2
+      metre: 3/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 69 chord 0.209 overlap 0.092'', ''median 57 chord 0.093 overlap 0.008'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '985'
+      - 1
+      metre: 3/8
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 67 chord 0.370 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '986'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 64 chord 0.414 overlap 0.000'', ''median 55 chord 0.188 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '987'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 64 chord 0.254 overlap 0.070'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '987'
+      - 3
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 74 chord 1.000 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '988'
+      - 1
+      metre: 3/4
+      live_voices: 4
+      reasons:
+      - rank-unstable [0.92, 0.31, 0.0, 0.15]
+      - slice crossing 1.00
+      census_full_bars: 26
+      one_runner_share: 0.154
+    - movement:
+      - BWV
+      - '988'
+      - 32
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - rank-unstable [1.0, 0.33, 0.0, 0.25]
+      - slice crossing 1.00
+      census_full_bars: 24
+      one_runner_share: 0.333
+    - movement:
+      - BWV
+      - '989'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 64 chord 0.045 overlap 0.059'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '990'
+      - 11
+      metre: 3/2
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 77 chord 0.054 overlap 0.171'', ''median 60 chord 0.097 overlap 0.119'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '992'
+      - 4
+      metre: 4/4
+      live_voices: 4
+      reasons:
+      - 'polyphonic line(s): [''median 70 chord 0.431 overlap 0.000'', ''median 67 chord 0.282 overlap 0.000'', ''median 56
+        chord 0.632 overlap 0.000'', ''median 50 chord 0.679 overlap 0.000'']'
+      census_full_bars: 0
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '998'
+      - 1
+      metre: 12/8
+      live_voices: 3
+      reasons:
+      - 3 live distinct lines
+      census_full_bars: 0
+      one_runner_share: 0.0
+  fig4_solo:
+    voices: 4
+    family: lines
+    selection: fig_solo
+    cite: 'sec 3.3: FIG_SOLO, 9 movements, contaminated'
+    bar_measure: census_full_bars
+    design_bars: 243
+    derived_bars: 243
+    reproduces: true
+    members:
+    - - BWV
+      - '534'
+      - 1
+    - - BWV
+      - '571'
+      - 3
+    - - BWV
+      - '606'
+      - 1
+    - - BWV
+      - '607'
+      - 1
+    - - BWV
+      - '821'
+      - 5
+    - - BWV
+      - '852'
+      - 1
+    - - BWV
+      - '899'
+      - 1
+    - - BWV
+      - '910'
+      - 3
+    - - BWV
+      - '964'
+      - 3
+    missing_from_derivation: []
+    extra_in_derivation: []
+    not_selected:
+    - movement:
+      - BWV
+      - '535'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 18
+      one_runner_share: 0.5
+    - movement:
+      - BWV
+      - '537'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 56
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '538'
+      - 2
+      metre: 2/2
+      live_voices: 4
+      reasons: []
+      census_full_bars: 115
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '540'
+      - 2
+      metre: 2/2
+      live_voices: 4
+      reasons: []
+      census_full_bars: 66
+      one_runner_share: 0.015
+    - movement:
+      - BWV
+      - '541'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 34
+      one_runner_share: 0.706
+    - movement:
+      - BWV
+      - '542'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 31
+      one_runner_share: 0.742
+    - movement:
+      - BWV
+      - '543'
+      - 2
+      metre: 6/8
+      live_voices: 4
+      reasons: []
+      census_full_bars: 44
+      one_runner_share: 0.841
+    - movement:
+      - BWV
+      - '544'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 30
+      one_runner_share: 0.633
+    - movement:
+      - BWV
+      - '545'
+      - 2
+      metre: 2/2
+      live_voices: 4
+      reasons: []
+      census_full_bars: 56
+      one_runner_share: 0.018
+    - movement:
+      - BWV
+      - '547'
+      - 1
+      metre: 9/8
+      live_voices: 4
+      reasons: []
+      census_full_bars: 44
+      one_runner_share: 0.318
+    - movement:
+      - BWV
+      - '548'
+      - 2
+      metre: 2/2
+      live_voices: 4
+      reasons: []
+      census_full_bars: 80
+      one_runner_share: 0.138
+    - movement:
+      - BWV
+      - '550'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 34
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '553'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 15
+      one_runner_share: 0.133
+    - movement:
+      - BWV
+      - '555'
+      - 2
+      metre: 3/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 43
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '557'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 15
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '563'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 18
+      one_runner_share: 0.056
+    - movement:
+      - BWV
+      - '563'
+      - 2
+      metre: 3/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 42
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '566'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 31
+      one_runner_share: 0.645
+    - movement:
+      - BWV
+      - '567'
+      - 1
+      metre: 3/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 22
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '570'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 35
+      one_runner_share: 0.143
+    - movement:
+      - BWV
+      - '571'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 11
+      one_runner_share: 0.091
+    - movement:
+      - BWV
+      - '574'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 42
+      one_runner_share: 0.357
+    - movement:
+      - BWV
+      - '577'
+      - 1
+      metre: 12/8
+      live_voices: 4
+      reasons: []
+      census_full_bars: 34
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '578'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 15
+      one_runner_share: 0.467
+    - movement:
+      - BWV
+      - '579'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 45
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '580'
+      - 1
+      metre: 2/2
+      live_voices: 4
+      reasons: []
+      census_full_bars: 45
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '588'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 51
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '589'
+      - 1
+      metre: 2/2
+      live_voices: 4
+      reasons: []
+      census_full_bars: 109
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '591'
+      - 3
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 15
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '604'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 11
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '605'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 24
+      one_runner_share: 0.083
+    - movement:
+      - BWV
+      - '608'
+      - 1
+      metre: 3/2
+      live_voices: 4
+      reasons: []
+      census_full_bars: 35
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '636'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 12
+      one_runner_share: 0.25
+    - movement:
+      - BWV
+      - '657'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 40
+      one_runner_share: 0.275
+    - movement:
+      - BWV
+      - '706'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 15
+      one_runner_share: 0.133
+    - movement:
+      - BWV
+      - '727'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 18
+      one_runner_share: 0.056
+    - movement:
+      - BWV
+      - '812'
+      - 3
+      metre: 3/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 23
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '825'
+      - 5
+      metre: 3/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 14
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '846'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 20
+      one_runner_share: 0.45
+    - movement:
+      - BWV
+      - '850'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 21
+      one_runner_share: 0.476
+    - movement:
+      - BWV
+      - '857'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 20
+      one_runner_share: 0.15
+    - movement:
+      - BWV
+      - '857'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 21
+      one_runner_share: 0.429
+    - movement:
+      - BWV
+      - '859'
+      - 2
+      metre: 6/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 12
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '862'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 14
+      one_runner_share: 0.643
+    - movement:
+      - BWV
+      - '863'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 23
+      one_runner_share: 0.13
+    - movement:
+      - BWV
+      - '865'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 53
+      one_runner_share: 0.264
+    - movement:
+      - BWV
+      - '868'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 14
+      one_runner_share: 0.5
+    - movement:
+      - BWV
+      - '869'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 27
+      one_runner_share: 0.741
+    - movement:
+      - BWV
+      - '870'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 28
+      one_runner_share: 0.321
+    - movement:
+      - BWV
+      - '871'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 8
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '872'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 24
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '874'
+      - 2
+      metre: 2/2
+      live_voices: 4
+      reasons: []
+      census_full_bars: 39
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '876'
+      - 2
+      metre: 2/2
+      live_voices: 4
+      reasons: []
+      census_full_bars: 34
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '877'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 22
+      one_runner_share: 0.091
+    - movement:
+      - BWV
+      - '878'
+      - 2
+      metre: 4/2
+      live_voices: 4
+      reasons: []
+      census_full_bars: 35
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '885'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 19
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '885'
+      - 2
+      metre: 3/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 49
+      one_runner_share: 0.347
+    - movement:
+      - BWV
+      - '886'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 15
+      one_runner_share: 0.667
+    - movement:
+      - BWV
+      - '891'
+      - 2
+      metre: 3/2
+      live_voices: 4
+      reasons: []
+      census_full_bars: 48
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '892'
+      - 2
+      metre: 2/2
+      live_voices: 4
+      reasons: []
+      census_full_bars: 44
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '895'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 11
+      one_runner_share: 0.182
+    - movement:
+      - BWV
+      - '896'
+      - 2
+      metre: 6/8
+      live_voices: 4
+      reasons: []
+      census_full_bars: 21
+      one_runner_share: 0.095
+    - movement:
+      - BWV
+      - '902'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 9
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '904'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 22
+      one_runner_share: 0.591
+    - movement:
+      - BWV
+      - '913'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 21
+      one_runner_share: 0.048
+    - movement:
+      - BWV
+      - '914'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 12
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '915'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 45
+      one_runner_share: 0.178
+    - movement:
+      - BWV
+      - '916'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 17
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '945'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 16
+      one_runner_share: 0.062
+    - movement:
+      - BWV
+      - '946'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 13
+      one_runner_share: 0.154
+    - movement:
+      - BWV
+      - '949'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 18
+      one_runner_share: 0.111
+    - movement:
+      - BWV
+      - '955'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 29
+      one_runner_share: 0.138
+    - movement:
+      - BWV
+      - '957'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 14
+      one_runner_share: 0.214
+    - movement:
+      - BWV
+      - '963'
+      - 3
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 13
+      one_runner_share: 0.077
+    - movement:
+      - BWV
+      - '965'
+      - 4
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 18
+      one_runner_share: 0.167
+    - movement:
+      - BWV
+      - '965'
+      - 5
+      metre: 3/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 18
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '965'
+      - 6
+      metre: 3/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 8
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '965'
+      - 7
+      metre: 12/8
+      live_voices: 4
+      reasons: []
+      census_full_bars: 14
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '988'
+      - 5
+      metre: 3/8
+      live_voices: 4
+      reasons: []
+      census_full_bars: 50
+      one_runner_share: 0.26
+    - movement:
+      - BWV
+      - '988'
+      - 11
+      metre: 2/2
+      live_voices: 4
+      reasons: []
+      census_full_bars: 8
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '988'
+      - 23
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 46
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '988'
+      - 31
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 14
+      one_runner_share: 0.071
+    - movement:
+      - BWV
+      - '989'
+      - 11
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 12
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '990'
+      - 1
+      metre: 3/2
+      live_voices: 4
+      reasons: []
+      census_full_bars: 24
+      one_runner_share: 0.0
+    - movement:
+      - BWV
+      - '992'
+      - 2
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 8
+      one_runner_share: 0.0
+  fig4_solo_clean:
+    voices: 4
+    family: lines
+    selection: fig_solo
+    cite: 'R2/Q3: cleaned FIG_SOLO (texture; the pre-registered quote test''s inner voices)'
+    bar_measure: census_full_bars
+    design_bars: 158
+    derived_bars: 158
+    reproduces: true
+    members:
+    - - BWV
+      - '534'
+      - 1
+    - - BWV
+      - '571'
+      - 3
+    - - BWV
+      - '821'
+      - 5
+    - - BWV
+      - '899'
+      - 1
+    - - BWV
+      - '910'
+      - 3
+    - - BWV
+      - '964'
+      - 3
+    missing_from_derivation: []
+    extra_in_derivation: []
+    not_selected:
+    - movement:
+      - BWV
+      - '606'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 10
+      one_runner_share: 0.4
+    - movement:
+      - BWV
+      - '607'
+      - 1
+      metre: 3/2
+      live_voices: 4
+      reasons: []
+      census_full_bars: 19
+      one_runner_share: 0.895
+    - movement:
+      - BWV
+      - '852'
+      - 1
+      metre: 4/4
+      live_voices: 4
+      reasons: []
+      census_full_bars: 56
+      one_runner_share: 0.429
+notes:
+  streams:
+    bases:
+      inventions:
+        scope_members: 15
+        by_voices:
+          2:
+            live: 15
+            accepted: 15
+            r1_figural: 13
+      preludes:
+        scope_members: 102
+        by_voices:
+          2:
+            live: 42
+            accepted: 22
+            r1_figural: 18
+          3:
+            live: 43
+            accepted: 23
+            rev2_figural: 14
+        staged_base_members: 92
+        members_absent_from_staged_base:
+        - 2_voices:
+            movement:
+            - BWV
+            - '1007'
+            - 1
+            metre: 4/4
+            live_voices: 1
+            reasons:
+            - 1 live streams
+            full_share: 0.0
+            r1_runner_share: 0.0
+            onset16_runner_share: 0.0
+          3_voices:
+            movement:
+            - BWV
+            - '1007'
+            - 1
+            metre: 4/4
+            live_voices: 1
+            reasons:
+            - 1 live streams
+            full_share: 0.0
+            r1_runner_share: 0.0
+            onset16_runner_share: 0.0
+        - 2_voices:
+            movement:
+            - BWV
+            - '1008'
+            - 1
+            metre: 3/4
+            live_voices: 1
+            reasons:
+            - 1 live streams
+            full_share: 0.0
+            r1_runner_share: 0.0
+            onset16_runner_share: 0.0
+          3_voices:
+            movement:
+            - BWV
+            - '1008'
+            - 1
+            metre: 3/4
+            live_voices: 1
+            reasons:
+            - 1 live streams
+            full_share: 0.0
+            r1_runner_share: 0.0
+            onset16_runner_share: 0.0
+        - 2_voices:
+            movement:
+            - BWV
+            - '1009'
+            - 1
+            metre: 3/4
+            live_voices: 2
+            reasons:
+            - solo string source
+            - actuator 2 chordal 0.27
+            - crossing > 0.1 [1.0]
+            full_share: 0.023
+            r1_runner_share: 0.943
+            onset16_runner_share: 0.943
+          3_voices:
+            movement:
+            - BWV
+            - '1009'
+            - 1
+            metre: 3/4
+            live_voices: 2
+            reasons:
+            - 2 live streams
+            full_share: 0.0
+            r1_runner_share: 0.0
+            onset16_runner_share: 0.0
+        - 2_voices:
+            movement:
+            - BWV
+            - '1010'
+            - 1
+            metre: 4/4
+            live_voices: 2
+            reasons:
+            - solo string source
+            - actuator 2 chordal 0.15
+            - adjacent medians within 3 st [54.0, 53.0]
+            - crossing > 0.1 [0.905]
+            full_share: 0.044
+            r1_runner_share: 0.143
+            onset16_runner_share: 0.165
+          3_voices:
+            movement:
+            - BWV
+            - '1010'
+            - 1
+            metre: 4/4
+            live_voices: 2
+            reasons:
+            - 2 live streams
+            full_share: 0.0
+            r1_runner_share: 0.0
+            onset16_runner_share: 0.0
+        - 2_voices:
+            movement:
+            - BWV
+            - '1011'
+            - 1
+            metre: 4/4
+            live_voices: 2
+            reasons:
+            - metre changes (1)
+            full_share: 0.0
+            r1_runner_share: 0.0
+            onset16_runner_share: 0.0
+          3_voices:
+            movement:
+            - BWV
+            - '1011'
+            - 1
+            metre: 4/4
+            live_voices: 2
+            reasons:
+            - 2 live streams
+            full_share: 0.0
+            r1_runner_share: 0.0
+            onset16_runner_share: 0.0
+        - 2_voices:
+            movement:
+            - BWV
+            - '1012'
+            - 1
+            metre: 12/8
+            live_voices: 2
+            reasons:
+            - solo string source
+            - adjacent medians within 3 st [57, 55.0]
+            - crossing > 0.1 [0.192]
+            full_share: 0.192
+            r1_runner_share: 0.077
+            onset16_runner_share: 0.077
+          3_voices:
+            movement:
+            - BWV
+            - '1012'
+            - 1
+            metre: 12/8
+            live_voices: 2
+            reasons:
+            - 2 live streams
+            full_share: 0.0
+            r1_runner_share: 0.0
+            onset16_runner_share: 0.0
+        - 2_voices:
+            movement:
+            - BWV
+            - '897'
+            - 1
+            metre: 4/4
+            live_voices: 1
+            reasons:
+            - 1 live streams
+            full_share: 0.0
+            r1_runner_share: 0.0
+            onset16_runner_share: 0.0
+          3_voices:
+            movement:
+            - BWV
+            - '897'
+            - 1
+            metre: 4/4
+            live_voices: 1
+            reasons:
+            - 1 live streams
+            full_share: 0.0
+            r1_runner_share: 0.0
+            onset16_runner_share: 0.0
+        - 2_voices:
+            movement:
+            - BWV
+            - '921'
+            - 1
+            metre: 4/4
+            live_voices: 3
+            reasons:
+            - 3 live streams
+            full_share: 0.0
+            r1_runner_share: 0.0
+            onset16_runner_share: 0.0
+          3_voices:
+            movement:
+            - BWV
+            - '921'
+            - 1
+            metre: 4/4
+            live_voices: 3
+            reasons:
+            - actuator 2 chordal 0.61
+            - adjacent medians within 3 st [70, 70.0, 58.0]
+            full_share: 0.241
+            r1_runner_share: 0.352
+            onset16_runner_share: 0.611
+        - 2_voices:
+            movement:
+            - BWV
+            - '922'
+            - 1
+            metre: 4/4
+            live_voices: 3
+            reasons:
+            - 3 live streams
+            full_share: 0.0
+            r1_runner_share: 0.0
+            onset16_runner_share: 0.0
+          3_voices:
+            movement:
+            - BWV
+            - '922'
+            - 1
+            metre: 4/4
+            live_voices: 3
+            reasons:
+            - actuator 1 chordal 0.22
+            - actuator 2 chordal 0.53
+            - actuator 3 chordal 0.14
+            full_share: 0.509
+            r1_runner_share: 0.208
+            onset16_runner_share: 0.509
+        - 2_voices:
+            movement:
+            - BWV
+            - '923'
+            - 1
+            metre: 4/4
+            live_voices: 2
+            reasons:
+            - actuator 3 chordal 0.46
+            full_share: 0.184
+            r1_runner_share: 0.918
+            onset16_runner_share: 1.0
+          3_voices:
+            movement:
+            - BWV
+            - '923'
+            - 1
+            metre: 4/4
+            live_voices: 2
+            reasons:
+            - 2 live streams
+            full_share: 0.0
+            r1_runner_share: 0.0
+            onset16_runner_share: 0.0
+    populations_under_another_selection:
+      fig3:
+        selection: r1_figural
+        selected:
+        - - BWV
+          - '821'
+          - 1
+        - - BWV
+          - '846'
+          - 1
+        - - BWV
+          - '861'
+          - 1
+        - - BWV
+          - '863'
+          - 1
+        - - BWV
+          - '864'
+          - 1
+        - - BWV
+          - '868'
+          - 1
+        - - BWV
+          - '878'
+          - 1
+        - - BWV
+          - '881'
+          - 1
+        - - BWV
+          - '883'
+          - 1
+        - - BWV
+          - '936'
+          - 1
+        - - BWV
+          - '966'
+          - 1
+        bars: 377
+        members_not_passing:
+        - movement:
+          - BWV
+          - '873'
+          - 1
+          metre: 9/8
+          live_voices: 3
+          reasons: []
+          full_share: 0.984
+          r1_runner_share: 0.113
+          onset16_runner_share: 0.629
+        - movement:
+          - BWV
+          - '874'
+          - 1
+          metre: 12/8
+          live_voices: 3
+          reasons: []
+          full_share: 0.911
+          r1_runner_share: 0.321
+          onset16_runner_share: 0.518
+        - movement:
+          - BWV
+          - '901'
+          - 1
+          metre: 12/8
+          live_voices: 3
+          reasons: []
+          full_share: 0.875
+          r1_runner_share: 0.438
+          onset16_runner_share: 0.938
+        reading: fig3 was chosen by revision 2's onset-16th runner before R1 was ruled. Under R1-figural these members fall
+          below half their bars carrying an R1 runner. fig3 stays the revision-2 population (sec 3.2); a table conditioned
+          on R1 runner bars sees few bars from them.
+  lines:
+    bases:
+      keyboard_lines:
+        scope_members: 261
+        by_voices:
+          4:
+            live: 172
+            accepted: 94
+            trusted: 94
+    populations_under_another_selection: {}
+caveats:
+- '#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them; quote-class
+  and checker-calibration results inherit this'
+criteria:
+  source:
+  - families.yaml
+  - populations.yaml
+  schema:
+  - nvoice_selection_families/1
+  - nvoice_populations/1
+  roles:
+    r1_coverage_min: 0.5
+    runner_ioi_max: 0.0625
+    onset_runner_slot_share: 0.5
+    onset_runner_unit_share: 0.5
+    held_coverage_min: 0.5
+    held_slots_per_onset: 8
+    currency_ioi_max: 0.25
+    min_gate: 0.015625
+  families:
+    streams:
+      candidacy: matching_live_count
+      reject_duplicate_sources: true
+      reject_number_sets:
+      - solo_string
+      gates:
+        adjacent_median_min: 3
+        chord_max: 0.1
+        crossing_max: 0.1
+        live_stream_share: 0.05
+        overlap_max: 0.05
+        overlap_slack: 0.0625
+        rank_stability_min: 0.6
+        stray_share_max: 0.03
+    lines:
+      candidacy: whole_scope
+      reject_duplicate_sources: false
+      reject_number_sets: []
+      gates:
+        census_held_coverage_min: 0.5
+        census_runner_fast_min: 0.5
+        census_slice_grid: 48
+        census_tacet_coverage: 0.1
+        census_tacet_one_onset_coverage: 0.25
+        doubling_count_slack: 0.02
+        doubling_interval_match_min: 0.95
+        doubling_onset_match_min: 0.98
+        line_body_tail: 1
+        line_chord_max: 0.05
+        line_live_notes_min: 8
+        line_live_share: 0.03
+        line_overlap_max: 0.05
+        line_overlap_slack_divisor: 8
+        trust_crossing_max: 0.2
+        trust_full_bars_min: 8
+        trust_stability_min: 0.8
+  selections:
+    accepted:
+      family: streams
+      test: accepted
+    r1_figural:
+      family: streams
+      test: figural
+      full_min: 0.5
+      runner: r1
+      runner_min: 0.5
+    rev2_figural:
+      family: streams
+      test: figural
+      full_min: 0.5
+      runner: onset16
+      runner_min: 0.5
+    trusted:
+      family: lines
+      test: accepted
+    fig_solo:
+      family: lines
+      test: one_runner
+      exclude_corpus_genres:
+      - fugue
+      - fughetta
+      one_runner_min: 0.35
+  number_sets:
+    solo_string:
+      reject_reason: solo string source
+      staged_slice: ''
+      numbers:
+      - '1001'
+      - '1002'
+      - '1003'
+      - '1004'
+      - '1005'
+      - '1006'
+      - '1007'
+      - '1008'
+      - '1009'
+      - '1010'
+      - '1011'
+      - '1012'
+    lute:
+      reject_reason: ''
+      staged_slice: ''
+      numbers:
+      - '995'
+      - '996'
+      - '997'
+      - '998'
+      - '999'
+    motion_preludes:
+      reject_reason: ''
+      staged_slice: motion_preludes
+      numbers:
+      - '821'
+      - '846'
+      - '847'
+      - '850'
+      - '851'
+      - '856'
+      - '860'
+      - '861'
+      - '863'
+      - '865'
+      - '866'
+      - '868'
+      - '871'
+      - '872'
+      - '888'
+      - '899'
+      - '901'
+      - '925'
+      - '927'
+      - '937'
+  movement_sets:
+    own_texture_846:
+      why: 'BWV 846.1 is a broken chord over held H/H companions (R2): its own texture, not the figural 3-voice one'
+      members:
+      - - BWV
+        - '846'
+        - 1
+    catalogue_key_wrong_0405:
+      why: '#0405: these two catalogue home keys are wrong, so key-conditioned tables run once without them'
+      members:
+      - - BWV
+        - '873'
+        - 1
+      - - BWV
+        - '966'
+        - 1
+    b3_widening_893:
+      why: BWV 893's prelude, the one accepted two-stream prelude outside prel2fig and the lute sources. It widens the B3
+        change-beat population POST-HOC, so the widened reading is staged apart and is not the measurement until the operator
+        rules on it.
+      members:
+      - - BWV
+        - '893'
+        - 1
+    contaminated_4v:
+      why: 'two chorales and the 852 double fugue: not the solo-figure texture FIG_SOLO is meant to hold'
+      members:
+      - - BWV
+        - '606'
+        - 1
+      - - BWV
+        - '607'
+        - 1
+      - - BWV
+        - '852'
+        - 1
+  duplicate_sources:
+  - - - BWV
+      - 846a
+      - 1
+    - near-identical duplicate of BWV 846.1 (the short version)
+  bases:
+    preludes:
+      kind: genre_slice
+      slice: preludes
+      staged_slice: preludes
+      corpus_genre: prelude
+      max_actuators: 4
+      sections: []
+      scorings: []
+      min_sounding_actuators: 0
+    inventions:
+      kind: genre_slice
+      slice: inventions
+      staged_slice: ''
+      corpus_genre: invention
+      max_actuators: 0
+      sections: []
+      scorings: []
+      min_sounding_actuators: 0
+    keyboard_lines:
+      kind: lines_scope
+      slice: ''
+      staged_slice: ''
+      corpus_genre: prelude
+      max_actuators: 4
+      sections:
+      - organ
+      - keyboard
+      scorings:
+      - Organ
+      - Keyboard
+      - Org/man.
+      - Kb (or) Org
+      - Harpsichord
+      min_sounding_actuators: 4
+bar_clock:
+  movements: 141
+  notes: 157374
+  disagreeing_notes: 0
+  members_with_an_anacrusis:
+  - movement:
+    - BWV
+    - '537'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.75
+  - movement:
+    - BWV
+    - '541'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.125
+  - movement:
+    - BWV
+    - '542'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.375
+  - movement:
+    - BWV
+    - '548'
+    - 2
+    metre: 2/2
+    anacrusis_whole_notes: 0.75
+  - movement:
+    - BWV
+    - '550'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.25
+  - movement:
+    - BWV
+    - '553'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.625
+  - movement:
+    - BWV
+    - '557'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.5
+  - movement:
+    - BWV
+    - '563'
+    - 2
+    metre: 3/4
+    anacrusis_whole_notes: 0.25
+  - movement:
+    - BWV
+    - '571'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.125
+  - movement:
+    - BWV
+    - '574'
+    - 1
+    metre: 4/4
+    anacrusis_whole_notes: 0.125
+  - movement:
+    - BWV
+    - '588'
+    - 1
+    metre: 4/4
+    anacrusis_whole_notes: 0.5
+  - movement:
+    - BWV
+    - '604'
+    - 1
+    metre: 4/4
+    anacrusis_whole_notes: 0.25
+  - movement:
+    - BWV
+    - '607'
+    - 1
+    metre: 3/2
+    anacrusis_whole_notes: 0.5
+  - movement:
+    - BWV
+    - '636'
+    - 1
+    metre: 4/4
+    anacrusis_whole_notes: 0.75
+  - movement:
+    - BWV
+    - '657'
+    - 1
+    metre: 4/4
+    anacrusis_whole_notes: 0.25
+  - movement:
+    - BWV
+    - '727'
+    - 1
+    metre: 4/4
+    anacrusis_whole_notes: 0.75
+  - movement:
+    - BWV
+    - '772'
+    - 1
+    metre: 4/4
+    anacrusis_whole_notes: 0.0625
+  - movement:
+    - BWV
+    - '773'
+    - 1
+    metre: 4/4
+    anacrusis_whole_notes: 0.125
+  - movement:
+    - BWV
+    - '774'
+    - 1
+    metre: 3/8
+    anacrusis_whole_notes: 0.25
+  - movement:
+    - BWV
+    - '779'
+    - 1
+    metre: 3/4
+    anacrusis_whole_notes: 0.125
+  - movement:
+    - BWV
+    - '821'
+    - 5
+    metre: 4/4
+    anacrusis_whole_notes: 0.125
+  - movement:
+    - BWV
+    - '846'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.125
+  - movement:
+    - BWV
+    - '850'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.25
+  - movement:
+    - BWV
+    - '857'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.25
+  - movement:
+    - BWV
+    - '859'
+    - 2
+    metre: 6/4
+    anacrusis_whole_notes: 0.25
+  - movement:
+    - BWV
+    - '862'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.25
+  - movement:
+    - BWV
+    - '863'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.25
+  - movement:
+    - BWV
+    - '865'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.125
+  - movement:
+    - BWV
+    - '868'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.125
+  - movement:
+    - BWV
+    - '869'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.125
+  - movement:
+    - BWV
+    - '871'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.125
+  - movement:
+    - BWV
+    - '874'
+    - 2
+    metre: 2/2
+    anacrusis_whole_notes: 0.125
+  - movement:
+    - BWV
+    - '877'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.125
+  - movement:
+    - BWV
+    - '881'
+    - 1
+    metre: 2/4
+    anacrusis_whole_notes: 0.25
+  - movement:
+    - BWV
+    - '885'
+    - 2
+    metre: 3/4
+    anacrusis_whole_notes: 0.25
+  - movement:
+    - BWV
+    - '886'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.125
+  - movement:
+    - BWV
+    - '895'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.125
+  - movement:
+    - BWV
+    - '910'
+    - 3
+    metre: 3/4
+    anacrusis_whole_notes: 0.125
+  - movement:
+    - BWV
+    - '913'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.375
+  - movement:
+    - BWV
+    - '914'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.25
+  - movement:
+    - BWV
+    - '915'
+    - 2
+    metre: 4/4
+    anacrusis_whole_notes: 0.125
+  - movement:
+    - BWV
+    - '945'
+    - 1
+    metre: 4/4
+    anacrusis_whole_notes: 0.25
+  - movement:
+    - BWV
+    - '946'
+    - 1
+    metre: 4/4
+    anacrusis_whole_notes: 0.125
+  - movement:
+    - BWV
+    - '955'
+    - 1
+    metre: 4/4
+    anacrusis_whole_notes: 0.25
+  - movement:
+    - BWV
+    - '957'
+    - 1
+    metre: 4/4
+    anacrusis_whole_notes: 0.0625
+  - movement:
+    - BWV
+    - '965'
+    - 4
+    metre: 4/4
+    anacrusis_whole_notes: 0.75
+  - movement:
+    - BWV
+    - '965'
+    - 5
+    metre: 3/4
+    anacrusis_whole_notes: 0.625
+  - movement:
+    - BWV
+    - '965'
+    - 6
+    metre: 3/4
+    anacrusis_whole_notes: 0.625
+  - movement:
+    - BWV
+    - '988'
+    - 31
+    metre: 4/4
+    anacrusis_whole_notes: 0.875
+  metre_changes:
+    metred_preferred_movements: 1272
+    with_a_tMovementMetre_row: 83
+    naming_a_metre_tMovement_does_not: 75
+    bar_clocks_disagree: 51
+    bar_clocks_disagree_and_metre_changes: 51
+    change_metre_yet_bar_clocks_agree: 32
+    unbarred_preferred_movements: 79
+    unbarred_yet_carrying_a_tMovementMetre_row: 65
+    populations_censused_here:
+    - prel2fig
+    - motion2
+    - lute
+    - inv2fig
+    - plus850
+    - accepted_2v_preludes
+    - fig3
+    - fig13
+    - fig13_no_0405
+    - trusted4
+    - fig4_solo
+    - fig4_solo_clean
+    pinned_members_that_change_metre:
+      prel2fig: []
+      motion2: []
+      lute: []
+      inv2fig: []
+      plus850: []
+      accepted_2v_preludes: []
+      fig3: []
+      fig13: []
+      fig13_no_0405: []
+      trusted4: []
+      fig4_solo: []
+      fig4_solo_clean: []
+    reading: 'Every disagreeing movement changes metre, and no movement without a tMovementMetre row disagrees; but the converse
+      fails, so a bar-clock check is a CONSEQUENCE test, never a detector. `metre_change_reason` (the relation) is what both
+      families refuse on, and `assert_bar_clock` is the hard stop for anything left. No pinned member of the populations censused
+      here changes metre (every list above is empty), so no staged S0 table is barred at a bar length its movement does not
+      keep. EVERY pinned population is censused here: `accepted_2v_preludes` used to be defined inside mine_b3_change_beat
+      and so escaped this census entirely; it is now declared in `data/selection/populations.yaml` like the other eleven,
+      and its BWV 893.1 changes no metre -- the conclusion that stood unmeasured is now measured. UNBARRED IS A DIFFERENT
+      REFUSAL, and counting the two together overstated this one: a movement whose tMovement states no metre is refused before
+      `metre_change_reason` is ever asked, and it may well carry tMovementMetre rows -- `unbarred_yet_carrying_a_tMovementMetre_row`
+      of `unbarred_preferred_movements` do. So of the movements the BASES reach and refuse, by name in each population''s
+      `not_selected` rows: BWV 1011.1 is the only METRE CHANGE in the preludes slice (STREAMS), and the LINES4 scope holds
+      FIVE -- BWV 526.2, 599.1, 661.1, 769.1 and 915.1 (three changes) -- beside FOUR refused UNBARRED, of which 601.1, 602.1
+      and 603.1 do carry a metre row and 536.2 carries none.'
+  reading: 'The pipeline''s device-label bars and this module''s bar index are the same clock, and this is the check sec 3.5
+    recorded as unmade. The pipeline bars a note through canonical_grid''s DERIVED grid (origin_tick + the per-change MetreMap)
+    and counts a piece''s bars as MAX(tNote.bar) (device_bars.total_bars); certify holds that derived grid equal to the stored
+    tNote.bar column on every metred movement, so comparing the stored column with floor(Offset / bar_len) compares the pipeline''s
+    clock with this geometry''s. An ANACRUSIS cannot rotate either: both tNote.bar and tNote.Offset are anchored on the same
+    tMovement.origin_tick, the NOTATED start (#0225), and a numerator-1 anacrusis marker never enters the corpus to be read
+    as a metre (tMovement and tMovementMetre both CHECK num > 1), so an upbeat sits inside bar 1 of both clocks. NEGATIVE
+    RESULT over the whole corpus (2026-09-17): 51 of 1272 metred preferred movements disagree, and every one of the 51 changes
+    metre mid-movement -- 0 of the 1189 carrying no tMovementMetre row disagree, anacrusis or not. The converse does NOT hold:
+    83 of the 1272 carry a tMovementMetre row (75 of them naming a metre tMovement does not), so 32 movements change metre
+    and still agree note for note. A bar-clock disagreement is therefore a CONSEQUENCE of a metre change, never a detector
+    of one. A single bar length is wrong by construction on a metre change (#0204), so both families refuse one outright on
+    the RELATION (metre_change_reason) instead of barring it, and select_streams / select_lines4 assert the agreement note
+    by note for every movement they assemble.'
+restaged: '2026-09-17, re-staged with the shared reader''s defect fixes. NEW: the `bar_clock` section -- the anacrusis/bar-number
+  check sec 3.5 recorded as unmade, now made note by note over every pinned member and asserted for every movement either
+  family assembles. CHANGED: one value. BWV 1011.1''s N=2 summary now reads reason ''metre changes (1)'' with zero stats,
+  where it read full_share .45 / r1_runner_share .7 / onset16_runner_share .83 -- those were measured at ONE bar length over
+  a movement whose metre changes mid-piece, so 1103 of its 1414 notes sat in a different bar than that geometry put them in,
+  and the shares were wrong rather than merely uncertain. The STREAMS family now refuses a metre change outright, as the line
+  census already did, in the same words. Nothing else moved: every population still reproduces on its design bar count.
+
+
+  2026-09-17, the S0 bar-arithmetic audit. NEW: `bar_clock.metre_changes` -- the metre-change census, re-derived on every
+  run instead of quoted, with the metre-changing members of every pinned population (none). CORRECTED, a denominator, not
+  a measurement: the `bar_clock.reading` said ''0 of the 1221 with ONE bar length disagree'', but 1221 was only 1272 minus
+  the 51 that disagree, and 83 of the 1272 carry a tMovementMetre row -- so 32 movements change metre and their bar clocks
+  still agree. The reading now says 0 of the 1189 carrying NO tMovementMetre row disagree, and states that a bar-clock disagreement
+  is a consequence of a metre change, never a detector of one. 51, 1272 and the note-by-note pinned-member counts are unchanged.
+
+
+  2026-09-18, verifier-defect re-stage. No measured value changed; three corrections and two added counts. (1) CORRECTED,
+  `bar_clock.metre_changes.reading`: it said the metre-changing movements the BASES reach are ''eight in the LINES4 scope''.
+  Five are (BWV 526.2, 599.1, 661.1, 769.1, 915.1). The other three -- BWV 601.1, 602.1, 603.1 -- state no metre at all, so
+  they are refused UNBARRED and never reach `metre_change_reason`, although each does carry a tMovementMetre row; BWV 536.2
+  is the fourth unbarred refusal and carries none. Unbarred and changes-metre are different refusals, and adding them made
+  one count eight. ADDED beside it, re-derived: `unbarred_preferred_movements` and `unbarred_yet_carrying_a_tMovementMetre_row`,
+  which is why the two cannot be pooled. (2) CORRECTED the same reading''s scope: it said NO pinned member of ANY population
+  changes metre, while the census then covered only the eleven populations this module pinned and not mine_b3_change_beat''s
+  `accepted_2v_preludes` (prel2fig + lute + BWV 893.1), the twelfth. The census names what it covers (`populations_censused_here`)
+  and the test is one function (`members_that_change_metre`). (3) The whole-corpus `bar_clocks_disagree` pass now excludes
+  tNoteJunk notes, as `read_actuators` does, so it reads the same NOTES as the `bar_clock_faults` arithmetic it claims to
+  reproduce. The count is 51 either way today: 54 junk notes lie in the 1272 metred preferred movements, 3 in a different
+  bar, both of their movements (BWV 106.1, 667.1) already disagreeing on 17 and 415 non-junk notes. The readings could part
+  on a later build; now they cannot.
+
+
+  2026-09-18, the selection data left the code. WHICH movements and BY WHAT CRITERIA are now `data/selection/families.yaml`
+  and `data/selection/populations.yaml`, read through their own loaders; this module binds them and spells no threshold, member
+  list or population of its own. NO MEASURED VALUE MOVED: every population reproduces on its design bar count, and every field
+  of every population row -- members, bars, cite, and each reject with its reasons and shares -- is identical to the run before
+  the move. FOUR things in this artefact did change, each deliberately. (1) The family `lines4` is now `lines`: the name is
+  not the voice count, and the census takes the population''s own `voices` where `LINES4_VOICES = 4` used to ignore it --
+  a population declared at any other count was silently censused at four. (2) `criteria` is the two data files ECHOED (their
+  keys, the numbers as loaded, the selections, number sets, movement sets and bases) instead of a code-side transcription
+  under python NAMES, so a threshold can no longer be edited in one place and reported from another. (3) `notes` is derived
+  per base and per voice count (`bases.<base>.by_voices.<n>` with the count clearing each selection asked of it) instead of
+  nine hand-named keys about one base; the numbers under the new names are the same, and fig3''s second reading under R1-figural
+  is now a declared `also_report_under` row rather than a bespoke block. (4) A TWELFTH population joins: `accepted_2v_preludes`,
+  which lived as a python literal in mine_b3_change_beat and so escaped this re-derivation and this metre-change census. It
+  reproduces (19 members, 981 bars) and changes no metre -- closing the hole the last re-stage reported. `bar_clock` therefore
+  reads 141 members and 157374 notes where it read 140 and 156490; the extra member is BWV 893.1 and no other count moved.
+
+
+  2026-09-18, and the reader was cut into cohesive modules. `nvoice_corpus` is now a FACADE over sixteen siblings, each under
+  M008''s 80-statement cap, so its own opt-out marker is gone: it was claimed on ''a flat list of single-purpose functions'',
+  which a bar-clock, two selection families and a derivation engine never were. Every name kept its home and its docstring;
+  no behaviour moved, and this artefact is unchanged by the cut.'

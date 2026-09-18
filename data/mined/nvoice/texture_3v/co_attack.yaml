@@ -1,0 +1,84 @@
+fig13:
+  bars: 90
+  observed: 0.459
+  same_configuration_other_bar_baseline: 0.564
+  ratio_observed_to_baseline: 0.814
+  uniform_chance: 0.355
+  union_over_sum_median: 0.778
+  by_runner_seat:
+    bass:
+      observed: 0.4
+      baseline: 0.545
+      attacks_upper: 140
+    mid:
+      observed: 0.316
+      baseline: 0.417
+      attacks_upper: 19
+    top:
+      observed: 0.504
+      baseline: 0.58
+      attacks_upper: 246
+fig13_no_0405:
+  bars: 89
+  observed: 0.466
+  same_configuration_other_bar_baseline: 0.564
+  ratio_observed_to_baseline: 0.826
+  uniform_chance: 0.354
+  union_over_sum_median: 0.778
+  by_runner_seat:
+    bass:
+      observed: 0.418
+      baseline: 0.545
+      attacks_upper: 134
+    mid:
+      observed: 0.316
+      baseline: 0.417
+      attacks_upper: 19
+    top:
+      observed: 0.504
+      baseline: 0.58
+      attacks_upper: 246
+fig3:
+  bars: 90
+  observed: 0.459
+  same_configuration_other_bar_baseline: 0.564
+  ratio_observed_to_baseline: 0.814
+  uniform_chance: 0.355
+  union_over_sum_median: 0.778
+  by_runner_seat:
+    bass:
+      observed: 0.4
+      baseline: 0.545
+      attacks_upper: 140
+    mid:
+      observed: 0.316
+      baseline: 0.417
+      attacks_upper: 19
+    top:
+      observed: 0.504
+      baseline: 0.58
+      attacks_upper: 246
+bwv846:
+  bars: 0
+  observed: null
+  same_configuration_other_bar_baseline: null
+  ratio_observed_to_baseline: null
+  uniform_chance: null
+  union_over_sum_median: null
+  by_runner_seat: {}
+m11:
+  bars: 15
+  observed: 0.359
+  same_configuration_other_bar_baseline: 0.442
+  ratio_observed_to_baseline: 0.812
+  uniform_chance: 0.331
+  union_over_sum_median: 0.842
+  by_runner_seat:
+    bass:
+      observed: 0.306
+      baseline: 0.425
+      attacks_upper: 49
+    top:
+      observed: 0.419
+      baseline: 0.45
+      attacks_upper: 43

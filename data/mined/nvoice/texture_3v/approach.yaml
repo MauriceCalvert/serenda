@@ -1,0 +1,332 @@
+fig13:
+  principal|all:
+    n: 1083
+    q50_90_99:
+    - 2.0
+    - 7.0
+    - 12.0
+    max: 17
+    within_octave: 0.993
+    beyond_octave:
+    - 'BWV 874.1 bar 26 bass: 17'
+    - 'BWV 878.1 bar 21 top: 15'
+    - 'BWV 878.1 bar 43 top: 15'
+    - 'BWV 881.1 bar 21 bass: 15'
+    - 'BWV 881.1 bar 53 bass: 13'
+    - 'BWV 901.1 bar 10 bass: 13'
+    - 'BWV 936.1 bar 40 bass: 14'
+    - 'BWV 966.1 bar 14 top: 14'
+  principal|into_held_bar:
+    n: 64
+    q50_90_99:
+    - 2.0
+    - 7.0
+    - 14.37
+    max: 15
+    within_octave: 0.969
+    beyond_octave:
+    - 'BWV 881.1 bar 21 bass: 15'
+    - 'BWV 966.1 bar 14 top: 14'
+  principal|re_entry_after_a_beat:
+    n: 20
+    q50_90_99:
+    - 2.0
+    - 7.1
+    - 13.67
+    max: 15
+    within_octave: 0.95
+    beyond_octave:
+    - 'BWV 881.1 bar 21 bass: 15'
+  secondary|all:
+    n: 858
+    q50_90_99:
+    - 2.0
+    - 5.0
+    - 11.43
+    max: 24
+    within_octave: 0.992
+    beyond_octave:
+    - 'BWV 863.1 bar 2 mid: 13'
+    - 'BWV 864.1 bar 8 mid: 14'
+    - 'BWV 868.1 bar 8 mid: 15'
+    - 'BWV 874.1 bar 20 mid: 24'
+    - 'BWV 881.1 bar 53 mid: 22'
+    - 'BWV 901.1 bar 8 mid: 13'
+    - 'BWV 901.1 bar 13 mid: 15'
+  secondary|into_held_bar:
+    n: 78
+    q50_90_99:
+    - 2.0
+    - 6.0
+    - 11.46
+    max: 13
+    within_octave: 0.987
+    beyond_octave:
+    - 'BWV 901.1 bar 8 mid: 13'
+  secondary|re_entry_after_a_beat:
+    n: 44
+    q50_90_99:
+    - 3.0
+    - 11.0
+    - 20.13
+    max: 24
+    within_octave: 0.909
+    beyond_octave:
+    - 'BWV 864.1 bar 8 mid: 14'
+    - 'BWV 874.1 bar 20 mid: 24'
+    - 'BWV 901.1 bar 8 mid: 13'
+    - 'BWV 901.1 bar 13 mid: 15'
+fig13_no_0405:
+  principal|all:
+    n: 1002
+    q50_90_99:
+    - 2.0
+    - 7.0
+    - 12.0
+    max: 17
+    within_octave: 0.993
+    beyond_octave:
+    - 'BWV 874.1 bar 26 bass: 17'
+    - 'BWV 878.1 bar 21 top: 15'
+    - 'BWV 878.1 bar 43 top: 15'
+    - 'BWV 881.1 bar 21 bass: 15'
+    - 'BWV 881.1 bar 53 bass: 13'
+    - 'BWV 901.1 bar 10 bass: 13'
+    - 'BWV 936.1 bar 40 bass: 14'
+  principal|into_held_bar:
+    n: 47
+    q50_90_99:
+    - 1.0
+    - 5.0
+    - 11.32
+    max: 15
+    within_octave: 0.979
+    beyond_octave:
+    - 'BWV 881.1 bar 21 bass: 15'
+  principal|re_entry_after_a_beat:
+    n: 18
+    q50_90_99:
+    - 2.0
+    - 7.3
+    - 13.81
+    max: 15
+    within_octave: 0.944
+    beyond_octave:
+    - 'BWV 881.1 bar 21 bass: 15'
+  secondary|all:
+    n: 764
+    q50_90_99:
+    - 2.0
+    - 5.0
+    - 12.0
+    max: 24
+    within_octave: 0.991
+    beyond_octave:
+    - 'BWV 863.1 bar 2 mid: 13'
+    - 'BWV 864.1 bar 8 mid: 14'
+    - 'BWV 868.1 bar 8 mid: 15'
+    - 'BWV 874.1 bar 20 mid: 24'
+    - 'BWV 881.1 bar 53 mid: 22'
+    - 'BWV 901.1 bar 8 mid: 13'
+    - 'BWV 901.1 bar 13 mid: 15'
+  secondary|into_held_bar:
+    n: 72
+    q50_90_99:
+    - 2.0
+    - 5.9
+    - 11.58
+    max: 13
+    within_octave: 0.986
+    beyond_octave:
+    - 'BWV 901.1 bar 8 mid: 13'
+  secondary|re_entry_after_a_beat:
+    n: 38
+    q50_90_99:
+    - 3.0
+    - 11.6
+    - 20.67
+    max: 24
+    within_octave: 0.895
+    beyond_octave:
+    - 'BWV 864.1 bar 8 mid: 14'
+    - 'BWV 874.1 bar 20 mid: 24'
+    - 'BWV 901.1 bar 8 mid: 13'
+    - 'BWV 901.1 bar 13 mid: 15'
+fig3:
+  principal|all:
+    n: 1148
+    q50_90_99:
+    - 2.0
+    - 7.0
+    - 12.0
+    max: 17
+    within_octave: 0.993
+    beyond_octave:
+    - 'BWV 874.1 bar 26 bass: 17'
+    - 'BWV 878.1 bar 21 top: 15'
+    - 'BWV 878.1 bar 43 top: 15'
+    - 'BWV 881.1 bar 21 bass: 15'
+    - 'BWV 881.1 bar 53 bass: 13'
+    - 'BWV 901.1 bar 10 bass: 13'
+    - 'BWV 936.1 bar 40 bass: 14'
+    - 'BWV 966.1 bar 14 top: 14'
+  principal|into_held_bar:
+    n: 129
+    q50_90_99:
+    - 1.0
+    - 5.4
+    - 13.44
+    max: 15
+    within_octave: 0.984
+    beyond_octave:
+    - 'BWV 881.1 bar 21 bass: 15'
+    - 'BWV 966.1 bar 14 top: 14'
+  principal|re_entry_after_a_beat:
+    n: 20
+    q50_90_99:
+    - 2.0
+    - 7.1
+    - 13.67
+    max: 15
+    within_octave: 0.95
+    beyond_octave:
+    - 'BWV 881.1 bar 21 bass: 15'
+  secondary|all:
+    n: 923
+    q50_90_99:
+    - 2.0
+    - 5.0
+    - 11.0
+    max: 24
+    within_octave: 0.992
+    beyond_octave:
+    - 'BWV 863.1 bar 2 mid: 13'
+    - 'BWV 864.1 bar 8 mid: 14'
+    - 'BWV 868.1 bar 8 mid: 15'
+    - 'BWV 874.1 bar 20 mid: 24'
+    - 'BWV 881.1 bar 53 mid: 22'
+    - 'BWV 901.1 bar 8 mid: 13'
+    - 'BWV 901.1 bar 13 mid: 15'
+  secondary|into_held_bar:
+    n: 143
+    q50_90_99:
+    - 1.0
+    - 5.0
+    - 9.74
+    max: 13
+    within_octave: 0.993
+    beyond_octave:
+    - 'BWV 901.1 bar 8 mid: 13'
+  secondary|re_entry_after_a_beat:
+    n: 44
+    q50_90_99:
+    - 3.0
+    - 11.0
+    - 20.13
+    max: 24
+    within_octave: 0.909
+    beyond_octave:
+    - 'BWV 864.1 bar 8 mid: 14'
+    - 'BWV 874.1 bar 20 mid: 24'
+    - 'BWV 901.1 bar 8 mid: 13'
+    - 'BWV 901.1 bar 13 mid: 15'
+bwv846:
+  principal|all:
+    n: 65
+    q50_90_99:
+    - 0.0
+    - 2.0
+    - 7.0
+    max: 7
+    within_octave: 1.0
+    beyond_octave: []
+  principal|into_held_bar:
+    n: 65
+    q50_90_99:
+    - 0.0
+    - 2.0
+    - 7.0
+    max: 7
+    within_octave: 1.0
+    beyond_octave: []
+  secondary|all:
+    n: 65
+    q50_90_99:
+    - 0.0
+    - 2.0
+    - 5.0
+    max: 5
+    within_octave: 1.0
+    beyond_octave: []
+  secondary|into_held_bar:
+    n: 65
+    q50_90_99:
+    - 0.0
+    - 2.0
+    - 5.0
+    max: 5
+    within_octave: 1.0
+    beyond_octave: []
+m11:
+  principal|all:
+    n: 265
+    q50_90_99:
+    - 2.0
+    - 5.6
+    - 12.0
+    max: 13
+    within_octave: 0.996
+    beyond_octave:
+    - 'BWV 901.1 bar 10 bass: 13'
+  principal|into_held_bar:
+    n: 23
+    q50_90_99:
+    - 1.0
+    - 5.0
+    - 7.0
+    max: 7
+    within_octave: 1.0
+    beyond_octave: []
+  principal|re_entry_after_a_beat:
+    n: 3
+    q50_90_99:
+    - 2.0
+    - 6.0
+    - 6.9
+    max: 7
+    within_octave: 1.0
+    beyond_octave: []
+  secondary|all:
+    n: 237
+    q50_90_99:
+    - 2.0
+    - 5.0
+    - 13.0
+    max: 15
+    within_octave: 0.983
+    beyond_octave:
+    - 'BWV 863.1 bar 2 mid: 13'
+    - 'BWV 868.1 bar 8 mid: 15'
+    - 'BWV 901.1 bar 8 mid: 13'
+    - 'BWV 901.1 bar 13 mid: 15'
+  secondary|into_held_bar:
+    n: 12
+    q50_90_99:
+    - 2.0
+    - 6.5
+    - 12.34
+    max: 13
+    within_octave: 0.917
+    beyond_octave:
+    - 'BWV 901.1 bar 8 mid: 13'
+  secondary|re_entry_after_a_beat:
+    n: 4
+    q50_90_99:
+    - 9.0
+    - 14.4
+    - 14.94
+    max: 15
+    within_octave: 0.5
+    beyond_octave:
+    - 'BWV 901.1 bar 8 mid: 13'
+    - 'BWV 901.1 bar 13 mid: 15'
