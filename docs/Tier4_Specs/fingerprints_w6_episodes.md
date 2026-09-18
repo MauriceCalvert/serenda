@@ -1,0 +1,358 @@
+# Spec: fingerprints W6 — the episode alphabet, and one episode that breathes
+
+**Status:** Specification, nothing built (2026-09-18). Session S6, the LAST of the campaign: after W7
+(the tail zones are unviable on a 1-bar subject) and after the ear has heard W1/W2. The common contract
+is `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`.
+
+**Rulings (2026-09-18, approved):** the suspension-chain / held-note release episode is wanted — yes,
+last, ear-gated on whole pieces before merge. The follower transform schedule stays mirrored (the
+2026-09-15 ruling comment in `episode_planner_build.py`) unless S0's item 6 says Bach's differs (§6).
+
+**What the extraction corrected (read before anything else):**
+1. The transform loop is `render_repetition_solve.py` (`_run_transform_loop`, `_transform_iteration`,
+   `_joint_solve`), not "lines 220–300 of `render_repetition.py`" (228 lines; `_render_repetition` is
+   AT the 30-statement function cap; the `_realised` wrapper exists because of it).
+2. `spun_suspension` has ONE importer, `realize_spun_delegate`; `spun_bar`, `spun_request`,
+   `spun_weave` do not reference it.
+3. `TransformSpec.scope` is validated and NEVER read by selection: `select_transform` rule 3 reads its
+   own `scope` PARAMETER — the genre's `scope:` (`duetto.yaml` `extended`; invention/sinfonia `medium`).
+   The YAML `scope: extended` on the two augment entries is inert data.
+4. "The countersubject is every skeleton's lower line" is true of MATERIAL ROLE, not register: the CS
+   material is always the FOLLOWER's line, seated in whichever voice follows. "CS as lead" means the
+   CS material becomes the skeleton's UPPER line.
+5. Augment carries a latent overfill: `_fill_schedule` fixes `n_reps` before the transform schedule
+   exists and `_compute_total_planned` then doubles every augment rep, so the last rep is forced full
+   and the renderer relies on R016 clipping. Widening augment beyond the duetto exposes it everywhere.
+6. Step 0 item 6's data is not in hand until S0's T6 (`episode_material.yaml`) is promoted.
+
+**Responsibility:** (1) the CS-led skeleton sources and their place in W1's preference lists; (2) a
+`D.sequence` panel that is a real 3–5-bar sequence (a drawn diatonic interval, the drift cap kept);
+(3) augment admitted on the RELEASE for every imitative genre, the fill made honest; (4) ONE
+suspension-chain release carrier, placed per piece at the corpus rate, seated in the carrier ladder;
+(5) the follower-transform reading from T6; tests, docs, #0381 kept honest.
+
+**Prerequisites:** W1 (`EpisodeSpec.device`, `skeleton_for`, `lead_for_gap`, the causes and stations),
+W2 (the ledger), W7 (2-bar subjects reach the duetto; the tail zones are viable), S0 T5/T6 promoted,
+the corpus frozen. W4 landed (the carrier's seat ranking reads `find_pair_beat_octaves`).
+
+**Depends on:** `episode.episode_planner_skeleton`, `.episode_planner_zone`, `.episode_planner_build`,
+`.episode_planner_schedule`, `.episode_planner_transposition`, `.rhythm_transform_*`,
+`.render_repetition`, `.render_repetition_frame`, `.render_certified_exchange` (`_seat`, `_positions`,
+`_sig`, `_clears_seams`, `_voice_ranges`), `.render_refusal.CarrierDecline`, `.render_types`,
+`realizer.spun_suspension._suspension`, `register.skeleton.PosMidi`, `planner.progression_planner`,
+`common.constants_form`, `common.domain_plan`.
+
+---
+
+## 1 · Scope
+
+### 1.1 In scope
+
+The four skeleton sources plus two CS-led ones; the sequence interval draw; the augment gate, its
+precedence on the release and the fill; the release carrier; the follower schedule rule; the ladder
+refactor that makes room for the carrier; invariants; tests; docs.
+
+### 1.2 Out of scope, deliberately
+
+- The woven sinfonia (W8): its episodes are the weave's marches; `EpisodeSpec` reaches its plan, not
+  its sound. W6 changes the invention and duetto in sound.
+- `#0381`: the release carrier re-derives NO root pin (it reads each slot's `root_pc` from
+  `ctx.harmonic_grid`, as the arpeggio's `_chord_at` does); `plan_root_pins` stays unwired and its
+  finding's scope stays `RootPin`. Say so in the finding.
+- The prelude's `spun_suspension` family: its docstring gains the second consumer; its behaviour is
+  untouched (the n-voice preludes campaign owns the realizer).
+- `cs2` as a skeleton source (the sinfonia's third line); `codetta` as a zone.
+
+---
+
+## 2 · The CS-led sources — `episode_planner_skeleton.py` (40/80), `episode_planner_zone.py` (56/80)
+
+```python
+_VALID_SKELETON_SOURCES = frozenset({"kopfmotiv", "kadenz", "fortspinnung", "inverted_kopfmotiv",
+                                     "cs_kopfmotiv", "cs_fortspinnung"})
+def extract_paired_skeleton(pair: GeneratedSubjectPair, source: str) -> PairedSkeleton
+    """Unchanged for the four subject-led sources. For a `cs_*` source: the zone is the base zone's
+    (`_zone_indices` maps cs_kopfmotiv -> the kopfmotiv span, cs_fortspinnung -> the fortspinnung
+    span); the extraction is the base extraction with the two lines EXCHANGED -- the concurrent CS
+    notes become upper_*, the subject-zone notes lower_*, pitch levels rebased on the new upper line's
+    first note, `lower_onset_offset` recomputed by `_best_rhythmic_offset(upper_durations=<cs>,
+    lower_durations=<subject>, metre=pair.metre)` (metre is required there). `source` records the
+    cs_ name. `_zone_viable` for a cs_ source is the base zone's viability (>= 2 notes in each line)."""
+```
+`_SKELETON_CYCLE` and `_select_skeleton` are deleted by W1; `extract_all_skeletons` iterates
+`_VALID_SKELETON_SOURCES` in a fixed tuple order (the six names, documented). `PairedSkeleton.source`'s
+comment lists the six; the truncated `lower_onset_offset` comment is completed.
+
+**W1's preference lists gain the CS-led sources** (`episode_planner_material.skeleton_for(*, device,
+skeletons, previous_treatment, previous_entry, layout)` — W1 §4.8 already carries `previous_entry:
+EntrySpec | None` and `layout` as this hook): a LINK gap after a `statement` entry whose
+`previous_entry.lead_voice == layout.top`: `("cs_kopfmotiv", "kopfmotiv", "inverted_kopfmotiv",
+"kadenz", "fortspinnung")` — the countersubject answers where the subject just led; a panel
+(`D.sequence.*`): `("kadenz", "fortspinnung", "cs_fortspinnung", "kopfmotiv", "inverted_kopfmotiv")`.
+The other lists are W1's. The preference is by device and previous entry; no index, no parity.
+`_realised`'s trace line already names `spec.skeleton.source`.
+
+---
+
+## 3 · The `D.sequence` panel as a sequence — new `src/episode/episode_planner_sequence_draw.py`
+
+**Root.** `transposition_for(from_key, to_key, bars)` returns 0 for a same-key gap, so a `D.sequence`
+panel inside one key has no per-rep drift; its "sequence" is only the moving-bass progression.
+
+```python
+SEED_EPISODE_SEQUENCE_SALT: int = 467      # common/constants_form.py; re-exported by common.constants
+def sequence_interval(*, device: str, seed: int, gap_index: int, table: SequenceSteps,
+                      statement_span: Fraction, bar_length: Fraction) -> int
+    """The signed diatonic interval per STATEMENT for a D.sequence panel. T5 records the step per
+    BAR (`data/mined/<slice>/sequence_spans.yaml`: `pooled.2.<direction>.steps`, a {step: count}
+    histogram at min_bars=2 -- S0 §4.5; D.sequence.down draws from the descending direction,
+    D.sequence.up from the ascending). Drawn per bar by random.Random(seed +
+    SEED_EPISODE_SEQUENCE_SALT + gap_index).choices(steps, weights), then converted ONCE to the
+    statement: interval = round_half_away(step * statement_span / bar_length) with |interval| floored
+    at 1 and the sign kept (a kadenz/fortspinnung statement of a 1-bar subject is sub-bar) -- marked
+    `# lawcheck: L028 a per-bar step converted to a per-statement interval`. Never 0."""
+def load_sequence_steps(*, slice_name: str) -> SequenceSteps
+    """Reads the artefact; refuses a table without a non-empty step histogram for both directions,
+    naming the file and the regenerate line."""
+```
+`_plan_one_episode`: for a gap whose `device` starts with `D.sequence`, `trans_interval =
+sequence_interval(...)`. (Every gap is single-key after `split_gaps_at_journeys`, so
+`transposition_for` returns 0 on every episode today; there is no key-crossing branch to keep.)
+`EPISODE_DRIFT_CAP_DIATONIC = 4` stays: `n_reps = min(n_reps, cap // |interval| + 1)`; a step of ±1
+admits 5 statements, ±2 admits 3, ±3 admits 2. **Two ladder consequences the session decides before
+code** (into the campaign doc): a non-zero interval switches the arpeggio carrier's whole-chord gate
+on (`_all_slots_diatonic(..., whole_chord=interval != 0)` GATES — it returns `None`, no assert — and
+a slot whose `chord_pcs` carries an altered tone, a minor-key V, then declines the arpeggio: counted
+per cell), and `arpeggiate_leader` becomes True on every rep (no per-bar role exchange on a sequence
+panel). The panel's progression (`assign_episode_progressions` → `plan_episode_progression`, a
+grammar walk with `max_root_run=1`) draws from the root-motion grammar independently of the interval
+— the session READS it first; the spec's position is that a sequence panel's roots FOLLOW the interval
+(`root_r = root_0 + interval·r`; one authority for the sequence), the walk supplying only the
+within-statement half-bar motion, and that coupling is settled into the campaign doc before code.
+
+---
+
+## 4 · Augment on the release — `rhythm_transform_select.py` (51/80; `select_transform` 30/30)
+
+**The release** = the last episode before the peroration (W1's `DevelopmentPlan`: the gap whose end
+is the `peroration` cause). ONE field, declared here and referred to by §5.1: `EpisodeSpec.release:
+str = ""` with values `""` (not the release), `"plain"`, `"suspension_chain"`, stamped by the planner
+(`domain_plan.py` measured 74 today; expected 79 after W1 (+2) / W2 (+1) / W5 (+1) / W6 (+1) —
+re-measure at session start; a further field moves `PairedSkeleton` to `common/domain_skeleton.py`
+first).
+
+```python
+def select_transform(repetition_index, total_repetitions, base_durations, *, release: bool,
+                     other_voice_onsets=None, previous_transform=None, transforms=None, tension=None) -> TransformSpec
+```
+- `scope` is REMOVED from the signature (its only reader was rule 3); `_build_transform_schedule`
+  passes `release=spec_release`. Rule 3 becomes `_augment_admitted(candidates, *, release,
+  total_repetitions)` in a sibling helper (statement-neutral inside the capped function): augment
+  admitted iff `release and total_repetitions >= 2`.
+- Rule 4 (last rep prefers the diminution accelerators) is inverted on the release: the last rep of
+  the release prefers `augment` (the breath before the return). Both are one function
+  `_last_rep_preference(*, release) -> frozenset[str]`.
+- `TransformSpec.scope`, `_VALID_SCOPES` and the YAML `scope:` key are retired (the loader stops
+  requiring the key; every entry in `data/episode/rhythm_transforms.yaml` drops it; `augment_head`,
+  functionally identical to `augment`, is deleted — one augment). `brief.scope` (the genre's) is
+  untouched: other readers keep it.
+- `_compute_fragmentation_schedule(skeleton, repetition_count, *, release, tension)`: the
+  `scope != "extended"` branch that fragments the penultimate rep becomes `not release` (the
+  penultimate stays full for augmentation on the release).
+
+**The fill made honest** — new `src/episode/episode_planner_fill.py`: `_fill_schedule` moves here
+and plans in two passes: `n_reps` from `available / statement_span`; the transform schedule; then while
+`_compute_total_planned(...) > available and n_reps > 1`: `n_reps -= 1` and rebuild both schedules.
+Deterministic; the two readers of `startswith("augment")` — `_compute_total_planned` and the
+underfill guard in `render_repetition.py` (`2 if ctx.spec.transform_schedule[-1].startswith("augment")
+else 1`, inside the assert that stands) — are unchanged.
+
+---
+
+## 5 · The release carrier — `src/episode/render_certified_suspension.py` (new) and the ladder
+
+### 5.1 Placement (planner, D010)
+
+`SEED_EPISODE_RELEASE_SALT: int = 469`. Once per piece: `random.Random(seed +
+SEED_EPISODE_RELEASE_SALT).random() < held_share` where `held_share` is T6's pooled held-EPISODE
+share for the genre's slice (`episode_material.yaml`: `held` episodes / episodes — S0 §4.6's
+per-episode flag, the rate at which one of Bach's episodes carries a held voice; the per-beat
+`held_beats / beats_counted` share is NOT the rate of a per-piece draw). When drawn, the release
+episode's `release` field (§4) is `"suspension_chain"` (else `"plain"`), its lead voice is
+`layout.top` (the suspending voice is the upper; a bass suspension is not this carrier), and its
+progression is the chain's own: a STEPWISE root line whose direction is drawn from T6's pooled
+`held_bass_steps` histogram (the bass's diatonic step under a held voice — S0 §4.6 records it; an
+absent or empty histogram is a stop, never a guessed direction), supplied to
+`assign_episode_progressions` as that episode's fixed progression (a new keyword `fixed: dict[int,
+tuple[int, ...]]`, index → progression; the grid builder's L021 assert unchanged). Restricted to
+DUPLE metres (§5.3): on a triple metre the draw still happens but the field is `"plain"` and the
+trace says why.
+
+### 5.2 The ladder — new `src/episode/render_carrier_ladder.py`
+
+`_render_repetition` (30 statements; the module is grandfathered, the cap is self-imposed and the
+code's own comment states it) replaces its carrier block (the four attempts between `declines = []`
+and the transform loop: scheduled exchange → compound → plain arpeggio → D3 exchange) with ONE call
+`certified_carriers(ctx=, frame=, sl=, r=, prev_close=, prev_exchange_sig=, prior_notes=, tracer=)
+-> _RepetitionOutput | tuple[CarrierDecline, ...]`. The ladder module runs the same steps in the same
+order, with one rule in front: on an episode with `ctx.spec.release == "suspension_chain"` the
+suspension carrier is tried FIRST — the plain certified arpeggio seats on every rep of a two-voice
+texture whose slots are frame-diatonic, which a stepwise diatonic release progression always is, so a
+carrier placed after it would never be reached and §9's prediction could not hold. On any other
+episode the suspension step does not run. The function shrinks; the decline record is unchanged;
+`reject_infeasible_rep` names the new path.
+
+### 5.3 The carrier
+
+```python
+_PATH: str = "certified suspension chain"
+def _suspension_chain_output(*, ctx: _EpisodeContext, frame: _RepFrame, sl: _RepSlice, r: int,
+                             prev_close: _Vertical | None, prior_notes: list[Note]) -> _RepetitionOutput | CarrierDecline
+```
+The episode grid is HALF-BAR in every metre (`_episode_bar_protos` builds two protos per episode
+bar unconditionally; B3's bar-clock exception is the prelude's). Per slot of `ctx.harmonic_grid`
+inside `[frame.rep_onset, frame.rep_end)`:
+- **slot 0 is the PREPARATION** (consonant): the UPPER (leader voice) states its arrival pitch over
+  slot 0 — `prev = nearest_diatonic_pos(target_midi=m, root_pc=ctx.root_pc, scale=ctx.scale)` with
+  `m = ctx.arrival.get(leader)` at `r == 0` (a voice silent at the seam → decline, traced) or
+  `prev_close[leader]` for `r > 0` (both are MIDI; `_suspension`'s `prev` is a diatonic POSITION —
+  reuse `_voice_near`'s pattern from `render_certified_arpeggio`, never a second conversion); a
+  must-reject when that pitch is already dissonant against slot 0's root (no preparation).
+- every later slot: the BASS (follower voice) states the slot's root for the slot's length — one
+  note at the root's ladder position in the follower's band (`_register_frame`-style interpolation
+  from `render_certified_arpeggio`, imported, not copied); the UPPER calls
+  `spun_suspension._suspension(onset=slot.start, end=slot.end, prev=<position>, fig_midi=<the bass
+  note>, base_pos=<root position>, fig_is_upper=False, clear_midi=<the bass note>, inst_low/high=
+  <compass>, pos_midi=key_pos_midi(ctx.key))` — the held tone dissonant over the new bass on the
+  strong half, resolving DOWN by step to a chord tone on the weak half. `_suspension` FILTERS both the
+  preparation and the resolution by `FIGURATION_SUPPORT_CLEARANCE` (≥ 8 semitones above
+  `clear_midi`, the one-note bass here), so the chain is a COMPOUND one — 11–10 / 9–8 / 7–6 over a
+  descending bass, never a close-spaced 4–3 (a 4th resolving to a 3rd is always `None`): the
+  follower's band is seated at least an octave-and-a-third below the upper's arrival.
+- `None` from `_suspension` — any of its seven causes: prep out of compass, prep fails the
+  clearance, prep consonant, resolution not a chord tone, resolution out of compass, resolution fails
+  the clearance, resolution still dissonant → `CarrierDecline(path=_PATH, candidates=k,
+  unspellable=False, refusals=((f"chain broken at slot {k}: <cause>", 1),))` — the `(gate, count)`
+  shape `render_refusal` renders (a bare string raises in `refusal_detail`): the ladder falls to the
+  next carrier (L021: no forced dissonance).
+- The pair is then gated as the certified carriers are (`_clears_seams`, cross-rep, crossing, unison)
+  and ranked by W4's `find_pair_beat_octaves` count if more than one register seat is admissible.
+- Output: `_RepetitionOutput(result=_seat(subject=<upper SliceVoice>, cs=<bass SliceVoice>, frame=frame),
+  leader_voice=frame.leader_voice, advance=ctx.statement_span, exchange_sig=None)`.
+
+**Emit.** `render_finalise._finalise_notes` routes the episode's notes through
+`theory.harmony.tie_suspensions` (`harmony_realise.py`), which merges the re-struck preparation into
+a tie ONLY when the re-strike's onset is a strong beat: both half-bar slots in 4/4, 2/4 and 2/2; the
+downbeat slot only in 3/4 and 3/8 (a mid-bar onset is not strong there, so the second slot's
+preparation would re-attack). Hence the carrier is admitted on DUPLE metres only (§5.1); on a triple
+metre it declines, traced, and the release is `"plain"`. On a duple metre the episode sounds a held
+voice across every chord change — the texture Bob missed ("nothing tied across a barline"). The
+harpsichord re-strike stays the prelude family's own choice.
+
+**Trace.** `_realised(..., path=_PATH)`; the planner traces `L2 Episode bars a-b ... device=D.x
+release=suspension_chain`.
+
+---
+
+## 6 · The follower schedule — a reading, then one rule
+
+T6's pooled `mirrored_bars / bars_counted` for the slice is the share of episode bars whose two
+voices carry the same duration multiset. **Rule:** if that share is at least one half, the follower
+mirrors (today's code, the 2026-09-15 comment kept and dated); if below, the follower schedule is
+`("original",) * n_reps` (only the leader diminishes) — `_build_transform_schedule` reads the share
+off the promoted artefact through `episode_planner_material` (data, never a literal — the index's
+"thresholds are data" clause). The
+majority rule is the design; the share is the measurement. Written into the campaign doc §4 W6
+before the code.
+
+---
+
+## 7 · Invariants (`plan_invariants_development.py`, W1's module, or a sibling if at cap)
+
+- `OneRelease`: exactly one episode has `release != ""` and it is the last before the peroration.
+- `ChainProgression`: a `suspension_chain` release's progression is stepwise (each consecutive root
+  differs by one diatonic step in one direction) and its lead voice is `layout.top`.
+- `SequencePanelDrifts`: a `D.sequence.*` episode has `transposition_interval != 0` and
+  `|interval| * (repetition_count - 1) <= EPISODE_DRIFT_CAP_DIATONIC`.
+- `AugmentOnlyOnRelease`: no `augment` in a non-release episode's schedules; the fill's
+  `total_planned <= available`.
+
+---
+
+## 8 · Tests (`check_*`; must-rejects; authored fixtures)
+
+- `tests/episode_planner_form_test.py`: `cs_kopfmotiv` extraction exchanges the lines and recomputes
+  the offset; a pair whose CS zone has one note refuses the cs_ source; `skeleton_for` prefers the cs_
+  source after a top-led statement and falls through when unviable.
+- `tests/episode_sequence_draw_test.py` (new): the draw is deterministic, never 0, signed by
+  direction; a table without steps is refused; the drift cap bounds reps.
+- `tests/rhythm_transform_select_test.py` (NEW — none exists): augment refused off the release
+  (must-reject), admitted on it with ≥ 2 reps, preferred on the release's last rep, never on rep 0;
+  the loader refuses an entry with the retired `scope` key (or ignores it — decide once, test it).
+- `tests/episode_planner_fill_test.py` (new): a release whose augment overfills drops one rep; a
+  1-rep episode never augments; `total_planned <= available` always.
+- `tests/render_certified_suspension_test.py` (new, authored grid, 4/4, concrete registers that
+  clear `FIGURATION_SUPPORT_CLEARANCE`): four half-bar slots with roots C3, B2, A2, G2 and an upper
+  arriving on E5 — slot 0 the preparation (E5 over C3, consonant), then the compound chain E5 held
+  over B2 → D5, D5 over A2 → C5, C5 over G2 → B4, the bass stating each root; must-reject: roots
+  C-G-C-G (no step: declines at slot 1, the decline's `(gate, count)` names the slot and cause);
+  must-reject: a compass that excludes the resolution; must-reject: an arrival already dissonant
+  against slot 0; must-reject: a 3/4 grid (declines, traced); the tie appears after
+  `tie_suspensions` at every slot start in 4/4.
+- `tests/render_repetition_ladder_test.py` (new): on a chain release the suspension carrier is tried
+  FIRST and the arpeggio never runs when it seats; elsewhere the order is exchange → compound →
+  arpeggio → D3 exchange and the suspension step never runs; the declines list names every declined
+  path in order (`reject_infeasible_rep`).
+- `tests/episode_renderer_solo_test.py::check_underfilled_episode_is_rejected_loudly` re-run (the
+  R016 assert must still fire on an authored underfill).
+- `tests/spun_second_voice_contract_test.py` unchanged; `tests/root_pin_test.py` unchanged (#0381's
+  scope untouched).
+
+---
+
+## 9 · Predictions
+
+- Duetto G/1 on a 2-bar subject (W7): the trace names ≥ 3 skeleton sources across the episodes,
+  including one `cs_*`; the `D.sequence` panel shows `transposition_interval = -1` or `-2` with 3–5
+  statements (and the arpeggio carrier's whole-chord declines counted); the release's last rep is
+  `augment`; for seeds drawn in (share = T6's held-episode share) the release is `realised by
+  certified suspension chain` — the FIRST carrier tried — and the `.note` carries a note held across
+  every chord change in the upper voice.
+- Invention C/1000 and Am/1000: same shape; the 1-bar seeds still fall through the tail sources (a
+  capability, traced).
+- Matrix: error-clean counts never worse; the chain's declines are counted per cell; a cell where the
+  carrier declines on EVERY seed drawn in is a stop (the chain's progression or seat is wrong, not the
+  draw).
+- Bob blind on the episodes describes each in different words; the release named as a breath.
+
+---
+
+## 10 · Gate and docs
+
+The index matrix; the tests above; lawcheck `--new-only`; M008 measured directly on
+`rhythm_transform_select.py` (the function must be ≤ 30 after the edit), `render_repetition.py`
+(`_render_repetition` shrinks), the new modules; Bob blind (episodes, one seed per genre); **the ear on
+whole pieces before merge** (invention and duetto; the release texture explicitly). Docs:
+`episode_planner_v2.md` §1 (fields), §2 (six sources), §3.1 steps 2/4/6/7, §3.2 (deleted), §5 (the
+two alternation tests retired); `episode_renderer_v2.md` §3.2 (the ladder described at last, the
+suspension step), §5 (`exchange_at`); `rhythm_transform.md` §3 (no `scope`), §4.2 rules 3/4, §6 ("the
+planner accounts for this" made true), §8.2 (tests now real); `src/episode/_readme.md` (the certified
+carriers listed, the ladder, the new modules); `episode_planner_skeleton.py` / `extract_all_skeletons`
+docstrings; `episode_planner_build.py` comments (lead alternation gone with W1; the follower rule
+dated); `domain_plan.py` comments; `spun_suspension.py` docstring (second consumer);
+`spun_request.py` docstring ("five second voices"); `bicinium_genre.md` §9 (Device E's home after
+W1/W6); `#0381` (the carrier re-derives no pin; scope stays `RootPin`); `domain_harmony.py` RootPin
+docstring (the re-derivation sites list: none added); `algorithmic_fingerprints.md` §4 W6 (the settled
+design, T6's numbers, the follower rule's reading); `data/episode/rhythm_transforms.yaml` header;
+`data/episode/_readme.md` (its augment gate "`scope == "extended"` and ≥ 4 repetitions" retired,
+`augment_head` deleted, the release rule stated).
+
+---
+
+## 11 · Hard stops
+
+- A held tone forced dissonant, or a chain continued past a `None` (L021).
+- A carrier reading a `RootPin` or re-deriving `state_root`.
+- A statement added to `_render_repetition` or `select_transform` above their caps.
+- A progression for the chain invented without the mined direction.
+- The one confirming compose per cell; a surprise is a stop.

@@ -669,13 +669,18 @@ Reference compose (from a checkout root):
 
 **What this doc is.** A campaign charter and a per-item brief: for each item the root with its
 file and line, the mechanism, the corpus ground, the prediction's shape, the gate, the doc-drift
-list, and (§9) what must not be re-proposed. **It is not a build spec, by design**
+list, and (§9) what must not be re-proposed. **It is not a build spec, by design** — the build
+specs are the Tier-4 files indexed by `docs/Tier4_Specs/algorithmic_fingerprints_specs.md` (written
+2026-09-18, one per item; the index carries the build order, the common contract, the reserved
+salts and the session protocol)
 (`way_of_working.md`: analysis is the deliverable; code is a transcription of a settled design).
 The implementing session for each item writes that item's design section into this doc — the
 settled data shapes, the exact call sites, the predictions per matrix cell — *before* code, and
 the operator reads it there. New modules are technique-named and inside M008's cap; a tool never
 names a genre or a slice (M010: they are arguments read off the roster); a threshold or a
-population is data under `data/`, never a python table (#0485).
+population is data under `data/`, never a python table (the `s/prelude-voices` branch's finding
+`the-s0-tools-pre-registered-bands-and-shared-vocabulary-are-still-python`, its #0485 there — cite the
+slug; master's #0485 is a mix finding and the integrator renumbers).
 
 **What each session must settle before it writes code.**
 
@@ -703,7 +708,8 @@ population is data under `data/`, never a python table (#0485).
 - **Cello prelude** (`solo_line`; S4a on `master` at `c55fcb10`; S4b block/apex, S4c sevenths,
   S3c, S5 and S6 owed). One voice, no pairs: no overlap with W1/W2/W4's seats/W6/W7. **Its corpus
   work is the shared surface**: the 2026-09-17 `canonical.db` rebuild is the cello-suite split, which
-  is what moved the movement ids and staled every mined slice (#0484 names it for the nvoice
+  is what moved the movement ids and staled every mined slice (that branch's finding
+  `staged-mined-slices-address-pre-cello-split-movement-ids`, its #0484, names it for the nvoice
   slices too), and #0474 (cello dance sections off the bar grid) may rebuild it again. **Rule: Step 0
   writes its tools now against the current DB, but its numbers are final — and the slices are
   regenerated for good — only once the corpus is declared frozen** (the split's open items resolved
@@ -714,3 +720,20 @@ population is data under `data/`, never a python table (#0485).
 W1 + W2 (imitative planner only); W7's sweeps and gate measurement (subject library only); W8 as
 #0411's session. After S1.0 lands and the corpus is frozen: Step 0's final numbers, then W3, W4, W5.
 W6 last. The external re-assessment of duetto G/1 runs after W4 and again after W7.
+
+**The build specs (2026-09-18).** Sessions are sequential (operator ruling); each item has a Tier-4
+spec — `fingerprints_s0_measure.md`, `fingerprints_w1_form.md`, `fingerprints_w2_devices.md`,
+`fingerprints_w3_seams.md`, `fingerprints_w4_octaves.md`, `fingerprints_w5_register.md`,
+`fingerprints_w6_episodes.md`, `fingerprints_w7_subjects.md`, `fingerprints_w8_weave.md` — indexed
+by `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`. W5–W8 open with the claims of THIS doc
+their read-only extraction refuted or sharpened (the sweep has no `--frame`; the sinfonia's lead
+order is round robin, not seed-varied; the duetto and sinfonia have no register plan at all; the
+mined weave grammar has no reader; the two augment YAML entries' `scope` is inert; item 9 is not
+measurable from any committed artefact); S0–W4 carry theirs in-line where the claim lives. Every
+spec was then checked against the code by a refutation pass (one refuter and one skeptic per spec,
+2026-09-18; 135 upheld findings folded in — among them: `interval_quality_cost` is on no live solver
+path, the ledger's owner is `imitative.build_spans`, the promoted grammar's `D.imitate` blocks and
+the dominant-prep gap needed a rule, the tonic-return reservation was short by a link, the ritornello
+rows are exact matches, the dwell reach was never written to data). Those corrections govern over
+the text above until a session writes the item's settled section here. The specs' predictions per
+cell are the ones step 2 of the session protocol holds the build to.

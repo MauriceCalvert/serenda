@@ -1,0 +1,348 @@
+# Spec: fingerprints W2 — the exhibition ledger (every certified combination once, in build order, by station)
+
+**Status:** Specification, nothing built (2026-09-18). Session S2, built with W1
+(`fingerprints_w1_form.md`) in one worktree; this file supersedes W1's transitional treatment table.
+The common contract is `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`.
+
+**Ruling record:** no ruling asked. The standing exhibition ruling (2026-08-23, `bicinium_genre.md`
+§2.1–§2.2: "every certified combination … where a subject certifies multiple stretto offsets the
+exhibition shows each") and the 2026-08-24 length ruling ("each technique shown ~once reads better than
+a padded exhibition") are both kept: every certified device × certified offset is exhibited exactly
+once, ordered as a build; no combination repeats.
+
+**Responsibility:** Replace the tension-band plateau (`treatment_for`: every development entry with
+`tension >= STRETTO_DEV_TENSION` takes the tightest device, then the peroration adds another) with a
+per-piece **exhibition ledger** — the certified combinations of the drawn pair, in build order —
+placed at the journey's stations on the entries W1's causes create. Devices stop reading the tension
+curve. The publish attestation stays as it is.
+
+**Design:** `algorithmic_fingerprints.md` §2 R2, §4 W2; `bicinium_genre.md` §2.2 rows 5–8 (the
+build). Corpus ground: `climax_placement`'s mined placement law ("maximum imitative compression at
+the tonal far point"), S0's T2 `pile_sizes` and `pile_stations`.
+
+**Depends on:** W1's `DevelopmentPlan`, causes and pile; `common.domain_subject.GeneratedSubjectPair`
+(`invertible_at`, `stretto_offsets`, `inversion_stretto_offsets`), `counterpoint.inversion_counter`,
+`planner.entry_planner_mirror` (`certified_inversion_stretto_delays`, `mirror_stretto_delay_candidates`),
+`planner.entry_planner_treatment.certified_stretto_delays`, `planner.climax_placement.fifths_distance`,
+`checker.device_attest`.
+
+---
+
+## 1 · Scope
+
+### 1.1 In scope
+
+Every `imitative` genre. The ledger type and its build; the placement law by station; `treatment_for`
+rewritten; the specific-offset hook in `_best_candidate_for_treatment`; the peroration after the
+tonic-return arrival; the plan invariants; the trace; tests and docs.
+
+### 1.2 Out of scope, deliberately
+
+- The arc curve (`arc_planner`) and `climax_placement`'s `CLIMAX_LATEST_END` are untouched; W2
+  reads `fifths_distance` only (a key fact). The remaining tension readers are not W2's:
+  `tension_at` in `cadence_planner` (:255, :276) and `periodic` (:83); `arc.tension_curve[...]`
+  indexed directly in `_plan_one_episode` (`episode_planner_build.py:209-210`) and in
+  `episode_planner_register.py:169`.
+- The weave's own device tables (`weave_stretto._DELTAS`; `weaver_station._INVERSION_AXES` /
+  `_SUBSTITUTE_DELTAS`, deploy-or-substitute in `entry_candidates`):
+  a sinfonia's ledger reaches its plan (`EntrySpec.treatment`, `delay`), and the weave reads only
+  `stretto` and `inversion` — W8 (#0411) owns making the woven body honour the ledger.
+- `fragmentation` (in `TREATMENT_VOCABULARY`, never deployed) stays undeployed.
+- The publish attestation's trigger (`publish.py`: duetto only, `deploy_exchange or
+  deploy_mirror_stretto`) and what it owes (#0370) are unchanged. An invention's or sinfonia's ledger
+  is plan-time discipline; nothing new is owed at publish.
+
+---
+
+## 2 · Domain — `src/common/domain_exhibition.py` (new, ≤ 80)
+
+```python
+COMBINATION_KINDS: frozenset[str] = frozenset({"exchange", "inversion", "mirror_stretto", "stretto"})
+STATIONS: tuple[str, ...] = ("panel", "first_arrival", "far_point_pile", "peroration")   # where a kind is exhibited
+
+@dataclass(frozen=True)
+class Combination:
+    kind: str                           # in COMBINATION_KINDS
+    offset: Fraction | None             # stretto / mirror_stretto: the certified delay (whole-note units); else None
+    interval: int | None                # exchange: 8 | 10 | 12; else None
+    station: str                        # in STATIONS
+    ordinal: int                        # position in the build (0-based)
+    def treatment(self) -> str: ...     # the EntrySpec.treatment it renders as ("statement" for exchange -- an episode device)
+
+@dataclass(frozen=True)
+class ExhibitionLedger:
+    combinations: tuple[Combination, ...]           # build order
+    placed: tuple[int, ...] = ()                    # ordinals placed so far (functional update)
+    def next_for(self, *, station: str) -> Combination | None: ...   # the first unplaced combination of that station
+    def exchange_for_panel(self, *, panel_ordinal: int) -> int | None: ...  # the interval of the panel_ordinal-th exchange, None beyond
+    def mark(self, *, ordinal: int) -> "ExhibitionLedger": ...      # asserts not already placed (no repeats)
+    def pile_floor(self) -> int: ...                # 1 + the number of far_point_pile combinations (the arrival entry is a statement)
+    def unplaced(self) -> tuple[Combination, ...]: ...
+```
+
+`EntrySpec` gains `combination: int | None = None` (the ordinal exhibited; `domain_plan.py` 76 → 77
+with W1's two fields). `common/domain.py` re-exports.
+
+---
+
+## 3 · Building the ledger — `src/planner/exhibition_ledger.py` (new)
+
+```python
+def build_ledger(*, pair: GeneratedSubjectPair, schedule: DeviceSchedule | None, stretto: str) -> ExhibitionLedger
+    """`schedule=None` is read as DeviceSchedule() (the byte-neutral defaults) -- one code path for
+    the off-schedule genres and the test fixtures."""
+```
+**Owner:** the ledger is built ONCE in `imitative.build_spans` — `ledger = build_ledger(pair=pair,
+schedule=DeviceSchedule.from_brief(brief), stretto=brief.stretto)` — BEFORE W1's `plan_development`
+(which needs `ledger.pile_floor()` for the pile draw), then threaded into `plan_entries` (which
+receives it, marks every placement and RETURNS it as `(entries, ledger)`), then into `plan_episodes`
+(W1 §4.8 marks the exchanges), and the marked ledger goes to the invariants (§6) and the trace (§7).
+`plan_entries` gains no `stretto`/`brief`.
+
+The build, in this order (bicinium §2.2 rows 2–8 compressed to the ruled compact scope):
+
+1. **Exchanges** — for each interval in `schedule.deploy_exchange` that is in `pair.invertible_at`, in
+   the schedule's order (8, 10, 12 = octave, tenth, twelfth): `Combination("exchange", None, i, "panel", k)`.
+   A genre with no schedule (`deploy_exchange == ()`) has none.
+2. **Inversion** — if `inversion_counter(pair) is not None`: one `Combination("inversion", None, None,
+   "first_arrival", k)`. (The inversion panel, mid-journey; an interior inversion on an arrival is
+   legal — ruling 2026-08-07, `piece_checker_harmony`.)
+3. **Mirror strettos** — for each `(offset, overlap, quality)` of `pair.inversion_stretto_offsets`
+   sorted best first (`certified_inversion_stretto_delays`), only when `schedule.deploy_mirror_stretto`:
+   `Combination("mirror_stretto", offset, None, "far_point_pile", k)`.
+4. **Self strettos** — the certified offsets `certified_stretto_delays(pair)` (best first) when
+   `stretto_viable(pair)` and `stretto != "none"`: the FIRST of that list — best by `(quality,
+   overlap)`, as `certified_stretto_delays` ranks; identical to bicinium §2.2 row 8's "tightest" on
+   every committed row today (they part only where a wider offset has the higher quality) — is
+   reserved for the peroration (`Combination("stretto", best, None, "peroration", k)`); every
+   further offset goes to the pile (`"far_point_pile"`), stacked after the mirror strettos (row 7,
+   the super-climax: a pair whose self- and mirror-offsets coincide has them abutting).
+5. Ordinals are the build positions; `placed = ()`.
+
+A pair with a legacy scalar `stretto_offset` and no list yields one self stretto whose
+`Combination.offset` IS that scalar, and the grid tries only it (§5) — one rule; this branch is
+reachable only from test fixtures (no live pair source sets the scalar: the DCP source and
+`pair_export` leave it `None`). A pair certifying nothing yields an empty ledger: every entry is a
+statement — lawful for the invention's line frame (`stretto: optional`), and the duetto's `grail`
+rung guarantees a non-empty one.
+
+---
+
+## 4 · Placement — the station law
+
+Stations come from W1's `DevelopmentPlan` and causes; the ledger never reads a bar index or the arc.
+**The mapping** (W1 §4.5 `DevelopmentPlan.station_for`, one rule): the `arrival` cause on the FIRST
+non-home arrival → `first_arrival` — even when that block is also the far-point pile (a journey
+without V/v, e.g. I–vi–ii–IV–I or i–III–iv–i, makes the first arrival the far point; the inversion
+carries an independent counter-line, #0368, so it may open the pile and the pile's combinations fill
+entries 2..n); the `pile` cause → `far_point_pile`; `peroration` → `peroration`; everything else →
+`None`. Exchanges are episode-side (`panel`), never an entry station.
+
+### 4.1 Panels → exchanges
+
+The `k`-th panel gap (a `D.sequence.*` or `D.modulate` episode, in bar order) exhibits
+`ledger.exchange_for_panel(panel_ordinal=k)`; beyond the certified list the panel is a plain
+sequence. W1's `_exchange_and_compound` calls this. A ledger with more exchanges than panels REFUSES
+at plan time: `"the exhibition owes {n} exchanges but the walk gave {m} panels; the grammar {slice} at
+{body_bars} bars cannot carry the certified set -- a longer body or a smaller deploy_exchange"` (L021).
+Predicted on duetto G/1: 3 exchanges over 1–3 panels — S0's T7 says how often the walk gives three;
+the refusal rate over the matrix is reported, and if it is not rare the operator rules between a
+longer duetto body (`GENRE_BARS_RANGE`) and fewer exchanges. Not a knob to tune here.
+
+### 4.2 The first non-home arrival → the inversion
+
+The `arrival` entry of the first key-journey arrival after the exposition exhibits the inversion.
+`treatment_for` returns `("inversion", combination)`; `_line_for_voice` gives the follower the
+constructed counter-line (#0368). (The seam pivot before it and the arrival's confirmation are W3's.)
+
+### 4.3 The far-point pile → mirror strettos, then the stacked self strettos
+
+The pile block's first entry is the arrival — the inversion when it is also the first non-home
+arrival, else a statement (the structural-arrival rule stands for strettos: no independent bass to
+plant the root at a key seam). Pile entries 2 … n exhibit the pile combinations
+in build order: each mirror stretto at its certified offset, then each further self stretto. W1's
+`draw_pile_size(..., floor=ledger.pile_floor())` guarantees `n >= 1 + pile combinations`; a drawn
+size larger than that leaves the remaining pile entries as statements (abutting entries — the trade at
+its densest). The delay owed is passed to the anchor grid (§5).
+
+A journey with no non-home arrival (no far point): when `ledger.pile_floor() == 1` (no pile
+combinations — the invention's line frame routinely) there is simply no pile (W1 §4.5 step 3); when
+the ledger holds pile combinations they cannot be placed and the plan REFUSES naming the journey
+(`subject_key_path`) — a duetto without a tonal excursion cannot exhibit a climax. The same
+conditional rule in both specs.
+
+### 4.4 The tonic return → the peroration's self stretto
+
+The return block starts at the tonic-return arrival (an `arrival` statement). The peroration entry is
+placed at `recap_bar` by `_append_peroration_entry` as today, with one change: its cause is
+`peroration`. W1 §4.7's reservation makes `recap_bar >= tonic_return + entry_bars` on every plan
+(the peroration can never coincide with the return arrival — the coincidence that today makes
+`treatment_for` refuse the stretto and `device_attest` then refuse the piece, "no {treatment} entry
+reached the plan -- the planner never placed it"), so `_append_peroration_entry` ASSERTS that
+precondition naming W1 §4.7 — no placement branch, no fallback (L021). Likewise
+`_on_structural_arrival` is False for the peroration on every W1 plan (under continuous flow
+`cadence_bars` holds only the final, and the peroration ends `DOMINANT_PREP_BARS_FINAL` before it):
+§5's peroration row asserts it rather than branching on it. The peroration exhibits
+`ledger.next_for(station="peroration")`; with none (a pair without a self stretto) it is a statement,
+as today.
+
+### 4.5 Every other caused entry
+
+`trade`, `panel_end`, and any pile entry beyond the combinations → `statement`. No device is ever
+placed by a bar's position on a curve.
+
+---
+
+## 5 · `treatment_for` rewritten (`entry_planner_treatment.py`, 27 statements today)
+
+```python
+def treatment_for(
+    *,
+    span: str,                                   # "exposition" | "development" | "peroration"
+    cause: str,                                  # an ENTRY_CAUSES member (W1) -- kept for the L2d Entry trace only
+    ledger: ExhibitionLedger,                    # encodes the pair's certification AND the schedule (§3): no `pair`, no `schedule` here
+    station: str | None,                         # the entry's exhibition station (W1's station_for), or None
+    on_structural_arrival: bool,
+) -> tuple[str, Combination | None]:
+```
+Table: `exposition` → `("statement", None)`. `development`: `station == "first_arrival"` →
+the inversion if unplaced else statement; `station == "far_point_pile"` and not
+`on_structural_arrival` → `ledger.next_for(station="far_point_pile")` (its `treatment()`) else
+statement; `station is None` → statement. `peroration` → asserts `not on_structural_arrival`
+(W1 §4.7's precondition) then `ledger.next_for(station="peroration")`, a statement when the
+ledger has none. Deleted: `tension`, `dev_index`, `voice_count`, `pair`, `schedule`,
+`INVERSION_DEV_PERIOD`, `STRETTO_DEV_TENSION`, the L028 marker at line 107. The docstring's "the
+table PROPOSES; `_build_entry` disposes … falls back to statement" is replaced by the no-fallback
+contract (`device_proposals` returns exactly the treatment; ruling 2026-08-24).
+
+**The owed offset reaches the grid.** `_best_candidate_for_treatment` gains
+`delay_candidates: list[Fraction | None] | None = None`: when given (the ledger's single certified
+offset), the anchor grid tries only it; an entry that renders no fault-free candidate at that offset
+keeps the treatment and surfaces its residual fault for E010 — never another offset, never another
+treatment. `_build_entry` gains the same keyword and threads it. When `None` the existing seeding
+(`certified_stretto_delays` / `mirror_stretto_delay_candidates` / `_stretto_delay_candidates`) applies
+— used only by callers outside the ledger (none on the imitative path after W2; the argument is kept
+so the grid is one code path).
+
+`_append_development_entries` and `_append_peroration_entry` (W1 §4.6) call the new signature; the
+`tension_at` reads at `entry_planner_spans.py:204` and `:302` go; `plan_entries` RECEIVES the ledger
+(built in `imitative.build_spans`, §3), every placement calls `ledger.mark(ordinal=...)`, and the
+marked ledger is returned as `(entries, ledger)` to `imitative.build_spans` for the episode planner
+(exchanges), the invariants and the trace. M008: `entry_planner_spans.py` (75/80) and
+`entry_planner_build.py` (69/80) are both capped; the `delay_candidates` branch in
+`_best_candidate_for_treatment` (20/30) and the keyword on `_build_entry` fit in build; spans must
+SHRINK under W1's removals — both counts are measured at the gate and a count above 80 is a stop
+(the station derivation lives in W1's `development_placer`, the marking in `exhibition_ledger`).
+
+---
+
+## 6 · Invariants — `src/planner/plan_invariants_exhibition.py` (new)
+
+- `EachCombinationOnce`: no two entries carry the same `(treatment, delay)` when the treatment is in
+  `GRAIL_DEVICE_TREATMENTS`; at most one `inversion` entry per ledger inversion; each
+  `EpisodeSpec.exchange_interval` value appears at most once.
+- `LedgerPlaced`: every combination in the ledger is placed (an entry's `combination` ordinal or an
+  episode's `exchange_interval`); a missing one raises `ValueError` naming it, its station and the
+  fix ("the far-point pile holds {n} entries; the ledger needs {m}" / "the walk gave {p} panels for
+  {q} exchanges"). **Call site:** `validate_plan_invariants` (grandfathered, 62) gains
+  `ledger: ExhibitionLedger | None = None` and calls `plan_invariants_exhibition.validate_exhibition(entries=,
+  episodes=, ledger=)` after `validate_device_specs` (vacuous on `None`); `imitative.build_spans`
+  passes the ledger as marked AFTER `plan_episodes`.
+- `StationHonoured`: an entry with a `combination` sits at that combination's station (the pile
+  entries in the far-point block; the inversion on the first non-home arrival; the peroration entry
+  for the peroration stretto).
+- `StrettoIffDelay` / `MirrorStrettoIffOffset` / `ExchangeIffShift` (existing,
+  `plan_invariants_device.py`) unchanged.
+Each ships a must-reject fixture.
+
+---
+
+## 7 · Trace
+
+`L1 Exhibition: [exchange@8 panel#0 bars 10-13, exchange@10 panel#1 ..., inversion bar 17, mirror_stretto@1/4 bar 28, stretto@1/4 bar 43]`
+(`tracer.trace_decision`, from `imitative.build_spans` after `assign_episode_progressions(plan_episodes(...))`,
+reading `EpisodeSpec.exchange_interval`/`start_bar`/`bars` for the exchanges and
+`EntrySpec.bar`/`combination` for the entries — it reports what was PLACED); `L2d Entry` gains
+`combination=<ordinal|None>`. Chaz reads this line against the pair's certification (every certified
+combination once) and the trace's `L2 Cause` lines (every device on its station).
+
+---
+
+## 8 · Predictions
+
+- Duetto G/1 (`prize_C_3_03`: `invertible_at [8,10,12]`, one self offset 1/4, one mirror offset
+  1/4): ledger = exchange 8, 10, 12 (panels), inversion (first arrival: D at its jittered bar),
+  mirror stretto 1/4 (pile entry 2 in the Bm block, the far point of G–D–Em–Bm–G), self stretto 1/4
+  (the peroration after the G return). Tight devices: 4 → 2, each once; three exchanges if the walk
+  gives three panels, else a plan-time refusal reported.
+- Invention C/1000 (line frame; `stretto: optional`): ledger = inversion (+ a self stretto only if the
+  row certifies one); the three tension-band strettos Bob heard collapse to at most one at the
+  peroration plus the pile's if certified; the `L1 Exhibition` line lists ≤ 2 items.
+- Sinfonia: the plan's treatments follow the ledger; the weave substitutes where its own tables cannot
+  certify (deploy-or-substitute) — W8's territory; read fresh.
+- No `parallel_perfect`-class change is predicted by W2 itself (that is W4).
+
+---
+
+## 9 · Gate
+
+The index matrix. Tests: `tests/exhibition_ledger_test.py` (build order per certification; the best
+self offset reserved; empty ledger; must-rejects: a repeat `mark`, an unknown kind, a schedule
+interval the pair does not certify is excluded), `tests/plan_invariants_exhibition_test.py` (each
+invariant's reject fixture), `tests/stretto_delay_test.py::CheckCertifiedStretto` rewritten to
+stations (`check_pile_entry_exhibits_the_next_mirror_stretto`, `check_arrival_entry_never_takes_a_stretto`,
+`check_peroration_takes_the_best_self_offset`), `tests/formal_planner_test.py::check_treatment_table`
+rewritten, `check_peroration_reserves_a_pre_cadential_bar` extended with a MUST-REJECT: a hand-built
+`key_journey` whose tonic return sits inside W1 §4.7's reserved bars trips the peroration's assertion
+(no placement case exists — the branch is unreachable by construction); every other `plan_entries`
+call in that file (nine sites) rewritten to the new inputs and return shape; a `StationHonoured` /
+`LedgerPlaced` fixture on a journey whose first arrival is the far point (I–vi–ii–IV–I);
+`tests/duetto_devices_test.py` extended (a pile that cannot hold the combinations refuses; the
+attestation still holds on a ledger-placed mirror stretto — the recover functions are unchanged).
+Lawcheck `--new-only`; `validate.py`; M008 direct counts (`domain_plan.py` 77 after W1+W2, cap 80;
+`entry_planner_treatment.py` (27) under 80 after the rewrite; `entry_planner_spans.py` and
+`entry_planner_build.py` measured, ≤ 80). Bob blind on the climax region and the return of one
+seed per genre; Chaz on the `L1 Exhibition` line; the operator's ear on whole pieces before merge.
+
+---
+
+## 10 · Doc drift (same commit)
+
+`docs/Tier4_Specs/entry_planner.md` (the `treatment_for` section: the new signature and table; the
+delay rule; the peroration paragraph; the test descriptions); `bicinium_genre.md` §2.1/§2.2 (record
+"each combination once, in build order, by station; the carrier is the ledger, not the arc"), §3.3
+("proposes mirror_stretto at the climax span" → by station), §4.2 (unchanged owed table — say so), §8
+("there is no bespoke sequencer" → the ledger), §9.3 (cross-reference W1); `algorithmic_fingerprints.md`
+§4 W2 (the settled design), §2 R2; `arc_planner.md` (its remaining readers); `axes.md` §4 (the arc
+realised as a build through the ledger, the #0207 lineage); `planner_authority_specs.md` §7.10 (the
+table row at line 3221 naming `STRETTO_DEV_TENSION`) and `planner_authority_measurements.md` §6
+lines 401/406 (retired); `workflow/todo.md` L028 item (closed by W1); docstrings/comments:
+`entry_planner_treatment.py` (module, constants block, the `treatment_for` docstring, the
+"byte-identical" comment), `entry_planner_build.py` (module docstring "falls back through the
+single-line treatments" — stale since 2026-08-24; the delay-seeding comment),
+`entry_planner_mirror.py` (`is_scheduled_device` docstring: "fallback chain stays intact
+(byte-identical)"), `entry_planner_spans.py` (`_recap_bar`, `_on_structural_arrival`, the development
+docstring), `domain_plan.py` (`DeviceSchedule` docstring "every non-duetto genre builds none …
+byte-identical" is false after W2; `EntrySpec.delay` "in beats" → whole-note units),
+`domain_brief.py` (the duetto block comments "at the climax", "OFF by default everywhere else …
+additive proof"), `imitative.py:232-235` (the schedule-threading "behave exactly as today (additive
+proof S1.5)" comment), `device_attest.py` (the owed-but-unplaced message "the planner never placed it
+(entry_planner_treatment.treatment_for refuses it on a structural arrival)" — reworded to the
+station rule), `duetto.yaml` comments ("at the climax" → "at the far-point pile"),
+`tests/formal_planner_test.py` docstring. The charter's §4 W2 text is rewritten with three explicit
+corrections recorded in its §9: the ledger is its own `ExhibitionLedger`, not a ride on
+`DeviceSchedule`; G/1's pile holds the mirror stretto alone (the single self offset is the
+peroration's); the inversion sits on the first arrival (D), not the Bm region.
+
+---
+
+## 11 · Hard stops
+
+- A ledger the plan cannot place (panels < exchanges; pile < combinations; no far point while the
+  ledger holds pile combinations): refuse at
+  source with the fix named; never drop a combination, never repeat one, never place one on a
+  structural arrival.
+- An entry whose owed offset renders no clean candidate: it surfaces its fault (E010) — never another
+  offset (the sweep certified this one) and never another treatment.
+- Any `tension` read reappearing on the entry path.
+- The one confirming compose per cell; a surprise is a stop.

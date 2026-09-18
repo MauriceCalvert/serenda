@@ -1,0 +1,546 @@
+# Spec: fingerprints W1 — the imitative development placed by causes (the walk with fixed points)
+
+**Status:** Specification, nothing built (2026-09-18). Session S2 of the campaign, built together with
+W2 (`fingerprints_w2_devices.md`) in one worktree: W1 gives every development entry a CAUSE and every
+episode a DEVICE; W2 decides which certified combination each caused entry exhibits. The common
+contract is `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`.
+
+**Rulings (2026-09-18, approved):** (1) the imitative development takes the device walk with fixed
+points, retiring the grid constant and the three generic clocks; each imitative genre names its
+grammar slice — `inventions` for the invention, and `inventions` as an EXPLICIT PROXY for the duetto
+and the sinfonia until their own mined grammars are promoted (ruling 5); (2) the Device E odd/even
+interleave (ear-approved 2026-08-24) is replaced by the device-driven choice.
+
+**Responsibility:** Replace the development grid (`entry_planner_grid.py`), the key-arrival snap
+(`entry_planner_alignment.py`), and the index clocks in `entry_planner_treatment`,
+`episode_planner_build` and `episode_planner_skeleton` with: a walk over the genre's promoted grammar
+tiled at the key journey's arrivals, trade cells inside the ground with corpus-drawn links, a pile at
+the far point, the peroration at the tonic return, and per-gap devices that choose skeleton, lead and
+carrier by cause. One engine (A002): the walk and the tiler are the prelude's, called as pure pieces.
+
+**Design:** `algorithmic_fingerprints.md` §2 R1, §4 W1, §9. Corpus ground: S0's
+`data/mined/<slice>/entry_spacing.yaml` (T2), `walk_panels.yaml` (T7), the promoted
+`data/grammars/device_schedule/inventions.yaml`.
+
+**Prerequisites:** S0 landed (the artefacts above exist on `master` with the frozen stamp). The
+corpus frozen.
+
+**Depends on:** `device_schedule.device_schedule_walk.walk_schedule`,
+`device_schedule.device_schedule_grammar_load.ScheduleGrammar`,
+`composition_model.device_schedule_geometry.grammar_for`, `.tile`, `.recipes`,
+`axis_draw.axis_hull.simplex_weights`, `planner.key_planner` (`allocate_key_bars`, `key_at_bar`),
+`planner.climax_placement.fifths_distance`, `common.domain_plan` (`EntrySpec`, `EpisodeSpec`,
+`LeadSchedule`, `DeviceSchedule`), `common.voice_layout.dense`, `common.constants`.
+
+---
+
+## 1 · Scope
+
+### 1.1 In scope
+
+The development span of every `imitative` genre (invention, duetto, sinfonia): from
+`dev_start = 1 + voice_count * entry_bars` to the peroration. The exposition (bars
+`1 + i * entry_bars`, one statement per voice, `exposition_key`) and the peroration placement
+(`_append_peroration_entry`, `_recap_bar`) are unchanged except where §4.6 names a change. The
+episode planner's per-gap choice of skeleton, lead voice, carrier and exchange interval. The genre
+declaration of the grammar slice. The trace and the invariants. The tests and docs listed.
+
+### 1.2 Out of scope, deliberately
+
+- The tension curve stays `f(bar / (total_bars − 1))` (`arc_planner.plan_arc`) for the register
+  frame and the episodes' fragmentation/transform density; W1 stops the FORM from reading it (the two
+  `tension_at` reads in `entry_planner_spans` go with W2's `treatment_for`). The curve is R2 debt,
+  named in the campaign doc.
+- The woven sinfonia reads `plan.entries`, `plan.body_bars`, `plan.voice_count` and
+  `plan.arc.register_apex` (`weave/weaver.py`); W1 changes only the first. Its gaps are its own
+  `march_candidates`. W1's causes reach its plan and its entries' sound; its panels do not (W8, #0411).
+- A 1-bar link is unrenderable today: an episode needs ≥ `MIN_EPISODE_BARS = 2` bars (two knots,
+  `constants_form.py`). Links are floored at that bound (§4.4); the distribution test excludes the
+  `1-2` bin (§8). A trade cell that renders its own 1-bar link is renderer work outside W1.
+- The harmonic grid, the seam pivot (W3), the register seats (W5), the carriers' contents (W4, W6).
+
+---
+
+## 2 · The genre declaration — `device_grammar`
+
+A new genre key, data not code (M010, L029):
+
+```yaml
+# data/genres/invention.yaml
+device_grammar: inventions        # the promoted grammar the development walks (data/grammars/device_schedule/<slice>.yaml)
+# data/genres/duetto.yaml and sinfonia.yaml
+device_grammar: inventions        # EXPLICIT PROXY (ruling 2026-09-18): no duetti/sinfonias grammar is promoted yet; replace when one is (ruling 5)
+```
+
+- `src/brief/brief_keys.py`: `device_grammar` added to the closed key list (#0380).
+- `src/common/domain_brief.py` `ResolvedBrief`: `device_grammar: str = ""` with the comment "the
+  promoted device grammar an imitative genre's development walks; `""` = the genre declares none,
+  which the imitative model REFUSES at plan time (L021). Distinct from `schedule_type` (the
+  device-schedule Form's own slice; its metre palette and mined gate read that key, never this one)."
+  71 → 72 statements.
+- `src/brief/brief_resolver.py`: `device_grammar=str(merged.get("device_grammar", ""))` inside the
+  existing `ResolvedBrief(...)` construction (a keyword line inside one call: no new statement; the
+  module is grandfathered at 90 and must not gain a statement under `--new-only`).
+- Path-component validation as `brief_resolver_subject_length` does (no `/`, `\`, `.`, `..`).
+- `data/genres/_readme.md`: document the key beside `schedule_type` and say why they are two keys.
+- `docs/Tier1_Normative/grammar.md` (the genre YAML grammar), `docs/Tier4_Specs/brief_resolver.md`:
+  the key.
+
+**Why not `schedule_type`:** `brief_resolver_metre` draws the composing metre from
+`mined_metres(schedule_type)` and `brief_mined_gate` keys on it; giving the invention
+`schedule_type: inventions` would route its metre through the inventions cell pool — collateral in a
+subsystem the campaign never named (`way_of_working.md` § *Implement the ruling, not its
+generalisation*).
+
+---
+
+## 3 · Domain types — `src/common/domain_development.py` (new, ≤ 80)
+
+```python
+ENTRY_CAUSES: frozenset[str] = frozenset({"exposition", "arrival", "trade", "pile", "panel_start", "panel_end", "peroration"})
+GROUND_DEVICES: frozenset[str] = frozenset({"D.trade", "D.imitate"})   # ground-class blocks realised by trade cells: D.imitate IS a subject statement in the imitative context (inventions.yaml: its detector reports a point; 8 of 15 member paths carry it)
+GROUND_DEVICE: str = "D.trade"          # the grammar's ground: the imitative fabric itself
+CLOSE_DEVICE: str = "D.close"
+PANEL_DEVICES: frozenset[str] = frozenset({"D.sequence.down", "D.sequence.up", "D.modulate", "D.pedal", "D.solo"})
+LINK_DEVICE: str = "link"               # an episode inside a ground block (between two trade entries)
+PREP_DEVICE: str = "dominant_prep"      # the episode after the peroration (DOMINANT_PREP_BARS_FINAL bars, outside the span)
+
+@dataclass(frozen=True)
+class DevelopmentBlock:
+    start_bar: int                      # 1-based
+    bars: int                           # >= 1
+    device: str                         # in GROUND_DEVICES | PANEL_DEVICES -- every walked device minus D.close is classed; an unclassified one is REFUSED by name (must-reject fixture)
+    starts_on_arrival: bool             # a key-journey arrival begins this block
+    station: str                        # journey_stations-style token: "middle" | "far_point" | "return"
+
+@dataclass(frozen=True)
+class EntryCause:
+    bar: int
+    cause: str                          # in ENTRY_CAUSES
+    block_index: int                    # index into DevelopmentPlan.blocks
+
+@dataclass(frozen=True)
+class DevelopmentPlan:
+    blocks: tuple[DevelopmentBlock, ...]
+    causes: tuple[EntryCause, ...]      # sorted by bar; the exposition is NOT here (it precedes dev_start)
+    link_members: tuple[str, ...]       # the S0 works whose link populations were blended ("BWV 772", ...)
+    link_weights: tuple[float, ...]
+    def block_at(self, bar: int) -> DevelopmentBlock: ...      # asserts the bar is inside the development span [dev_start, recap_bar - 1]; a caller with a bar outside it (the dominant-prep gap after the peroration) never calls this
+    def device_at_gap(self, *, gap_start: int, recap_bar: int) -> str: ...   # PREP_DEVICE when gap_start >= recap_bar; else LINK_DEVICE for a ground block, else the block's device
+    def __post_init__(self) -> None: ...                        # asserts: blocks contiguous, causes sorted and inside blocks, every cause in ENTRY_CAUSES
+```
+
+`EntrySpec` gains `cause: str = ""` and `EpisodeSpec` gains `device: str = ""` (`domain_plan.py`
+74 → 76 statements; the defaults keep every existing constructor call valid). `common/domain.py`
+re-exports the three new types. `plan_invariants_development.py` (§7) asserts the fields are set on
+every imitative plan.
+
+---
+
+## 4 · The mechanism
+
+### 4.1 `src/planner/development_grammar.py` (new)
+
+```python
+def development_grammar(*, brief: ResolvedBrief) -> ScheduleGrammar
+    """grammar_for(schedule_type=brief.device_grammar) after asserting brief.device_grammar is
+    non-empty: 'genre {brief.genre!r} declares no `device_grammar:`; an imitative development walks a
+    promoted grammar under data/grammars/device_schedule/<slice>.yaml -- name the slice in the genre
+    file (the invention names `inventions`; a genre without its own mine names `inventions` as an
+    explicit proxy, ruling 2026-09-18)'."""
+def bars_of_grammar(*, grammar: ScheduleGrammar) -> Callable[[str], int]
+    """lambda dev: grammar.bars_of(dev, base=recipes().span_bars(dev)) -- the same expression
+    span_bars_of builds from a brief; device_schedule_geometry is at 79/80 statements, so the
+    brief-keyed wrapper delegates to this one when that module is next touched, not now."""
+```
+
+### 4.2 `src/planner/development_walk.py` (new) — the walk, and the tiling at fixed points
+
+```python
+SEED_FORM_WALK_SALT: int = 457          # home: common/constants_form.py beside the other SEED_FORM_* salts; distinct from every salt listed there
+def walk_development(*, grammar: ScheduleGrammar, seed: int, span_bars: int, bars_of: Callable[[str], int]) -> tuple[str, ...]
+    """walk_schedule(grammar, rng=random.Random(seed + SEED_FORM_WALK_SALT), target_bars=span_bars,
+    bars_of=bars_of, forbid_start=recipes().non_tonic_pedal_openers(among=grammar.start)) with the
+    terminal D.close removed. Asserts the result is non-empty and contains GROUND_DEVICE at least
+    once: 'the grammar walk for {span_bars} bars yielded {devices}: no ground block; the promoted
+    grammar {grammar.type_name} cannot carry an imitative development'. (L021: no floor device.)"""
+def tile_development(*, first_bar: int, last_bar: int, devices: tuple[str, ...], bars_of: Callable[[str], int],
+                     boundaries: frozenset[int], far_point: int | None, floor: int) -> tuple[tuple[int, int, str], ...]
+    """device_schedule_geometry.tile(free_bars=list(range(first_bar, last_bar + 1)), devices=list(devices),
+    bars_of=bars_of, required_boundaries=boundaries) -- the prelude's own tiler, unchanged: proportional
+    to bars_of, then split so every boundary starts a block. Then two W1 rules the prelude's tiler
+    does not have: (1) a PANEL block shorter than `floor` (MIN_EPISODE_BARS) is REFUSED naming the
+    device and its span (the prelude's `tile` floors every chunk at 1 bar; a 1-bar D.solo opener --
+    D.solo is a start device with mined span 1 and no incoming transition -- would be an unrenderable
+    1-bar episode); (2) when `far_point` (the far-point arrival bar) begins a PANEL sub-block, the
+    panel is ROTATED to follow the ground block that the boundary then opens (the panel keeps its
+    span; the pile needs a ground block at the far point) -- traced. Asserts every boundary lies in
+    [first_bar, last_bar] (a boundary outside the span is a journey/jitter defect, named)."""
+```
+
+`walk_development`'s `forbid_start` is the recipes' `non_tonic_pedal_openers(...)` UNION
+`{"D.solo"}` (a named constant `IMITATIVE_FORBIDDEN_OPENERS` in `development_grammar.py`: the
+exposition already stated the subject solo; `forbid_start` is derived from recipes, so the imitative
+caller passes the union rather than changing a recipe). Rule (1) still ships its 1-bar-panel
+must-reject fixture.
+
+The span is `[dev_start, recap_bar − 1]` where `recap_bar = _recap_bar(cadences, key_journey,
+entry_bars)` (unchanged); the peroration occupies `[recap_bar, recap_bar + entry_bars)` and the
+dominant-prep episode follows it as today. The boundaries are the key journey's arrival bars inside
+the span (`{b for b, _ in key_journey if dev_start < b <= last_bar}`). The tiler may split one
+walked device into several same-device blocks at boundaries; each block keeps its device.
+
+**Precondition on the journey (established in §4.7, not assumed):** every arrival inside the span is
+≥ `dev_start + MIN_EPISODE_BARS` and the arrivals are ≥ `entry_bars + MIN_EPISODE_BARS` apart, so an
+arrival entry always has an episode bar before it (W3's seam pivot needs the bar before an arrival
+episode-owned) and a block can hold at least an entry and a link. Today's clamp
+(`key_planner_arrival_jitter`: `MIN_KEY_AREA_BARS = 3` between arrivals, no bound against
+`dev_start`) does NOT establish it for a 2-bar subject (3 < 4), and the snap that used to move
+arrivals (`entry_planner_alignment`) is deleted — so §4.7 adds the two bounds to the jitter.
+
+### 4.3 `src/planner/development_links.py` (new) — the trade-link draw (D018, hull blend)
+
+The corpus population is S0's `data/mined/<slice>/entry_spacing.yaml` → `per_work.<work>.links_in_ground`
+(gaps classed `link` inside the ruled population, in bars as `n/d` strings) for the works of the
+grammar's slice.
+
+```python
+SEED_FORM_LINK_SALT: int = 461          # constants_form.py
+HULL_MAX_WEIGHT: float = 0.50           # MOVED from axis_draw.axis_hull._HULL_MAX_WEIGHT to common/constants_planner_axes.py beside HULL_BLEND_K (L002: now two readers), re-exported through the common/constants.py facade (which defines no value); axis_hull imports it; the constants_planner_axes.py header comment saying it "belongs to axis_hull.py" changes in the same commit
+@dataclass(frozen=True)
+class LinkDraw:
+    members: tuple[str, ...]            # k works, sorted
+    weights: tuple[float, ...]          # simplex weights, max <= HULL_MAX_WEIGHT
+    populations: tuple[tuple[Fraction, ...], ...]   # each member's links_in_ground in bars
+def load_link_populations(*, slice_name: str, path: Path | None = None) -> dict[str, tuple[Fraction, ...]]
+    """Exact-key loader of entry_spacing.yaml (per_work.<work>.links_in_ground under the ruled
+    population); refuses a missing file naming tools/mine_entry_spacing.py, a missing key naming the
+    work, a non-'n/d' value, and a work with an EMPTY link population (it cannot be a member)."""
+def draw_links(*, slice_name: str, seed: int, k: int = HULL_BLEND_K) -> LinkDraw
+    """rng = random.Random(seed + SEED_FORM_LINK_SALT); members = rng.sample(sorted(works), k);
+    weights = axis_hull.simplex_weights(rng=rng, k=k, max_weight=HULL_MAX_WEIGHT). Asserts k <= the
+    number of works with a link population."""
+def next_link(*, draw: LinkDraw, rng: random.Random, floor: int) -> int
+    """One link span in whole bars: choose a member by its weight (rng.random() against the
+    cumulative weights), then a uniform member of its population (rng.choice), rounded to the
+    nearest whole bar (half rounds up), then max(floor, that). `floor` is MIN_EPISODE_BARS -- the
+    renderer's feasibility bound, passed in, never read here."""
+```
+
+The rng that draws each cell's link is one stream per piece (`random.Random(seed +
+SEED_FORM_LINK_SALT)` continued after the member draw), so the sequence of links is a function of
+the seed alone (A005). `HULL_BLEND_K` already exists in `common.constants`. This is the register
+frame's hull discipline (R5: a blend of k movements, never one movement's fingerprint), applied to
+one axis.
+
+### 4.4 `src/planner/development_cells.py` (new) — trade cells and the pile
+
+```python
+@dataclass(frozen=True)
+class TradeCell:
+    entry_bar: int
+    link_bars: int                      # 0 only inside a pile
+def trade_cells(*, block: DevelopmentBlock, entry_bars: int, links: LinkDraw, rng: random.Random,
+                pile_entries: int, floor: int) -> tuple[TradeCell, ...]
+    """The block realised as [entry][link][entry][link]... : the first `pile_entries` cells (0 when
+    the block is not the pile) take link_bars 0 (entries one subject-length apart -- the pile), every
+    later cell draws its link with next_link(draw=links, rng=rng, floor=floor). Cells are appended
+    while entry_bars + link fits before the block end; the LAST cell's link absorbs the remainder so
+    the block ENDS ON AN EPISODE BAR of at least `floor` bars (the next boundary is preceded by an
+    episode: the seam pivot's precondition). Refusals, each naming the block and the fix (the journey's
+    spacing, the body length; L021, never a shorter link, never a trimmed pile): a block with
+    bars < entry_bars + floor; a pile block with bars < pile_entries * entry_bars + floor (a pile of n
+    entries fills n * entry_bars exactly, so the bound must leave the trailing link; W2 needs every
+    pile combination placed). Fixture: a pile that exactly fills its block is refused."""
+def pile_entries_for(*, block: DevelopmentBlock, pile_size: int) -> int
+    """pile_size when block.station == 'far_point' and block.device in GROUND_DEVICES and
+    block.starts_on_arrival, else 0. The far-point block's pile includes its arrival entry."""
+def draw_pile_size(*, slice_name: str, seed: int, floor: int) -> int
+    """Weighted draw from entry_spacing.yaml pooled.<ruled>.pile_sizes (size -> count), rng =
+    random.Random(seed + SEED_FORM_PILE_SALT (463)); max(floor, drawn). `floor` is W2's ledger
+    requirement (1 + the combinations the pile must hold) -- a feasibility bound named by its
+    caller."""
+```
+
+The pile is the trade chain at its densest — BWV 802's bars 18–21 — and it is placed at the far
+point: the ruled placement law (`climax_placement`'s mined "maximum imitative compression at the
+tonal far point"), which S0's T2 `pooled.<ruled>.pile_stations` counts are the record for. The
+station is that ruled literal (`far_point`), not a read of the artefact; if T2's counts contradict the
+law (piles mostly elsewhere), that is a stop and a ruling, not a table lookup.
+
+### 4.5 `src/planner/development_placer.py` (new) — causes
+
+```python
+def plan_development(*, brief: ResolvedBrief, pair: GeneratedSubjectPair, key_journey: list[tuple[int, str]],
+                     cadences: list[CadenceSpec], voice_count: int, seed: int, pile_floor: int,
+                     tracer: Tracer = NULL_TRACER) -> DevelopmentPlan
+    """`pile_floor` = W2's ledger.pile_floor() (1 + the far-point-pile combinations). The ledger is
+    built in imitative.build_spans BEFORE this call (W2 §5) and threaded on into plan_entries."""
+```
+Algorithm, in order:
+1. `entry_bars = _entry_bars(pair)`; `dev_start = 1 + voice_count * entry_bars`;
+   `recap = _recap_bar(cadences, key_journey, entry_bars)`; `last_bar = recap − 1`. Assert
+   `last_bar − dev_start + 1 >= entry_bars + MIN_EPISODE_BARS` (else refuse: the body cannot hold a
+   development; name `body_bars`).
+2. `grammar = development_grammar(brief=brief)`; `devices = walk_development(grammar=, seed=,
+   span_bars=last_bar − dev_start + 1, bars_of=bars_of_grammar(grammar=))`.
+3. `boundaries` = the arrivals inside the span; `far_point` = the arrival with the greatest
+   `fifths_distance(key=arrival_key, home=key_journey[0][1])`, ties → the later arrival (as
+   `climax_block` ties), or `None` when the journey has no non-home arrival; `blocks =
+   tile_development(..., far_point=far_point, floor=MIN_EPISODE_BARS)` (§4.2's two rules), each
+   block stamped `starts_on_arrival` and `station` (`far_point` = the block starting at that bar;
+   `return` = a block inside the last home-key area; `middle` otherwise). **No far point:** no pile
+   when `pile_floor == 1` (the ledger holds no pile combinations — the invention's line frame
+   routinely: `invertible: false`, no mirror stretto), else REFUSE naming the journey (W2 §4.3 states
+   the same conditional rule). Traced either way.
+4. `links = draw_links(slice_name=brief.device_grammar, seed=seed)`; `pile_size =
+   draw_pile_size(slice_name=, seed=, floor=pile_floor)`.
+5. For each block: if `device in GROUND_DEVICES`: `trade_cells(...)` → causes `arrival` for the first
+   cell when `starts_on_arrival`, `pile` for the first `pile_entries` cells otherwise, `trade` for the
+   rest; the first cell of a ground block that follows a panel block and is not an arrival gets
+   `panel_end` (the sequence lands on a statement). If `device in PANEL_DEVICES`: ONE entry at the
+   panel's start — cause `arrival` when it starts on an arrival, else `panel_start` (the charter's
+   own mechanism: "each panel's onset and end places one — a sequence departs from a statement and
+   lands on one"; it also makes every gap a single block, §4.8) — then the panel realises after it;
+   a panel block of `bars < entry_bars + MIN_EPISODE_BARS` is refused naming the fix. Any other
+   device: refused by name (the must-reject fixture of §3).
+6. Trace: `L1 Development: walk=[D.trade:31, D.sequence.down:4, ...] links=[BWV 772, BWV 775, BWV 783] weights=[0.41, 0.34, 0.25] pile=3@bar 27` and one `L2 Cause bar N <cause> block=<i> station=<w2-station|->` per cause (`tracer.trace_decision`).
+7. Return `DevelopmentPlan(blocks, causes, link_members, link_weights)`.
+
+**The station mapping W2 reads** (one rule, here): the `arrival` cause on the FIRST non-home arrival
+→ W2 station `first_arrival` (even when that block is also the far-point pile: the inversion carries
+an independent counter-line, #0368, so it may open the pile; the pile's combinations then fill
+entries 2..n); the `pile` cause → `far_point_pile`; `peroration` → `peroration`; every other cause →
+`None`. `DevelopmentPlan` exposes `station_for(cause: EntryCause) -> str | None` computing exactly
+this; W2's `treatment_for(station=...)` receives it (§4.6).
+
+Invariants asserted here (and re-checked in §7): every boundary bar has an `arrival` cause; no two
+causes closer than `entry_bars`; no cause in the last `MIN_EPISODE_BARS` bars of its block unless the
+block is the last and the peroration follows; the bar before every boundary is not an entry bar; the
+bar before the block end of every block is not an entry bar (a pile never fills its block).
+
+### 4.6 `entry_planner_spans._append_development_entries` — rewritten to the causes
+
+Signature unchanged except `dev_index` bookkeeping and `schedule` become `development: DevelopmentPlan`
+and `schedule` (75 → fewer statements: the period walk, `abutted`, the collision nudge and the
+`tension_at` read are removed). Body: for each `EntryCause` in order: `lead =
+lead_schedule.lead_for(dev_index)` (the round-robin over voices: a cyclic index into the voice
+rotation, the existing marked identity); `local_key = key_at_bar(...)`; `treatment, combination =
+treatment_for(span="development", cause=cause.cause, ledger=ledger,
+station=development.station_for(cause), on_structural_arrival=_on_structural_arrival(...))` (W2's
+signature: no `pair`, no `schedule` — the ledger already encodes both); `spec = _build_entry(...,
+delay_candidates=...)` then `entries.append(replace(spec, cause=cause.cause, combination=...))` and
+`ledger = ledger.mark(...)` where a combination was placed. `_recap_bar` and
+`_append_peroration_entry` unchanged except: the peroration's cause is `peroration`, its treatment
+comes from the ledger (W2 §4.4), and the tonic-return reservation (§4.7).
+
+`entry_planner_grid.py` and `entry_planner_alignment.py` are DELETED; `imitative.align_journey`
+override removed (the base no-op stands); `plan_entries(...)` gains `development: DevelopmentPlan`
+and `ledger: ExhibitionLedger` and RETURNS `(entries, ledger)` — the marked ledger (W2 §5). Every
+`plan_entries` call in `tests/formal_planner_test.py` (nine sites, none passing a schedule, all
+indexing the list result) is rewritten to the new inputs and return shape (§10). `MIN_EPISODE_BARS`'s
+readers become `episode_planner_gaps.split_gaps_at_journeys` (kept as a guard: with every arrival on
+a block boundary it never cuts) and the new modules' `floor` arguments; `constants_form.py`'s comment
+is rewritten (it names the grid). `entry_planner_spans.py` is at 75/80 and `entry_planner_build.py` at
+69/80 (both capped): the session measures both after the rewrite; the station derivation and the
+ledger marking live in `development_placer` / W2's `exhibition_ledger`, not in spans, so spans
+SHRINKS (the period walk, `abutted`, the nudge and the tension read go) — a count above 80 in either
+is a stop.
+
+### 4.7 The journey's last area reserves the return
+
+`key_planner_arrival_jitter.jittered_journey` clamps every later arrival with `MIN_KEY_AREA_BARS = 3`
+and has no bound against `dev_start`. The journey is allocated over `body_bars` and the final is
+appended past it, so `final_start = body_bars + 1`; `_recap_bar` = `min(max(tonic_return,
+final_start − entry_bars − DOMINANT_PREP_BARS_FINAL), final_start − entry_bars − DOMINANT_PREP_BARS_INTERMEDIATE)`.
+The tonic return must hold an arrival statement, its link, the peroration and the dominant
+preparation — the return block `[tonic_return, recap − 1]` needs `entry_bars + MIN_EPISODE_BARS` bars
+(§4.4's bound), so the reservation is `2 * entry_bars + MIN_EPISODE_BARS + DOMINANT_PREP_BARS_FINAL`
+bars before `final_start` (with `entry_bars + entry_bars + DOMINANT_PREP_BARS_FINAL` the worked case
+body 30 / 2-bar subject / jitter 0 gives `tonic_return = 24`, `recap = 27`, a 3-bar return block, and
+§4.4 refuses it). Three keywords on `jittered_journey` and `allocate_key_bars`, passed by the
+imitative model's `plan_spine` override (new; `base.plan_spine` unchanged for the other models — it
+calls `allocate_key_bars` with the default `MIN_KEY_AREA_BARS`):
+- `last_area_min_bars = 2 * entry_bars + MIN_EPISODE_BARS + DOMINANT_PREP_BARS_FINAL`;
+- `min_area_bars = entry_bars + MIN_EPISODE_BARS` (every later arrival at least that far from the
+  previous; replaces the bare `MIN_KEY_AREA_BARS` for this caller);
+- `first_arrival_min_bar = dev_start + MIN_EPISODE_BARS`.
+This ESTABLISHES §4.2's precondition; a journey violating it after the clamp is the placer's
+refusal, never a snap. **Threading:** `plan_spine` receives no `pair` today (`base.py`; the seam in
+`formal_planner.plan` has it), so the override needs `entry_bars` (or `pair`) threaded through that
+seam — one keyword on `plan_spine`, named here so it is not rediscovered. Must-reject fixtures: a
+return block of exactly `entry_bars` bars; a first arrival inside the exposition; two arrivals
+`entry_bars + 1` apart. The values are arithmetic on real terms, no fraction of a total.
+
+### 4.8 The episode planner — device-driven choices (`episode_planner_build`, new `episode_planner_material.py`)
+
+`plan_episodes` gains `development: DevelopmentPlan`, `recap_bar: int` and `entries` already
+sorted. **One gap = one block:** `_find_gaps` merges contiguous uncovered bars, and with §4.5's
+`panel_start` entry every panel begins on an entry, so a ground block's trailing link and the
+following panel are always two gaps; `split_gaps_at_journeys` stays as a guard. Fixture: a
+`[ground link][panel]` adjacency yields two episodes with two devices. Per gap:
+
+- `device = development.device_at_gap(gap_start=gap_start, recap_bar=recap_bar)` →
+  `EpisodeSpec.device` (`PREP_DEVICE` for the dominant-prep gap after the peroration — outside the
+  span, 1 or 2 bars as today (`DOMINANT_PREP_BARS_INTERMEDIATE` / `_FINAL`); `LINK_DEVICE` inside a
+  ground block; else the panel's device). `EveryEntryCaused` (§7) covers the prep gap too.
+- **Skeleton** (`episode_planner_material.skeleton_for(*, device, skeletons, previous_treatment, previous_entry: EntrySpec | None, layout: VoiceLayout) -> PairedSkeleton`;
+  `previous_entry`/`layout` are the hook W6's CS-led sources condition on): the first VIABLE source
+  of a preference list — panels (`D.sequence.*`, `D.modulate`, `D.pedal`):
+  `("kadenz", "fortspinnung", "kopfmotiv", "inverted_kopfmotiv")` (a sequence runs on the subject's
+  tail); a link after an `inversion` entry: `("inverted_kopfmotiv", "kopfmotiv", "kadenz", "fortspinnung")`
+  (material continuity); any other link, `D.solo` and `PREP_DEVICE`: `("kopfmotiv",
+  "inverted_kopfmotiv", "kadenz", "fortspinnung")` (the head answers the head). Viability is
+  `extract_all_skeletons`' capability set (a 1-bar subject has no tail zone: the list falls through —
+  a capability, not a clock; W7's frame decision unlocks the tail). `_select_skeleton` and
+  `_SKELETON_CYCLE` are deleted.
+- **Lead voice** (`episode_planner_material.lead_for_gap(*, previous_entry: EntrySpec, layout: VoiceLayout) -> int`):
+  the voice that did not lead the preceding entry — the hand-off (`layout.top` if the previous lead
+  was `layout.bass`, else `layout.bass`; for three voices the next in `layout` order). The `gap_idx % 2`
+  line is deleted.
+- **Exchange** (`_exchange_and_compound` rewritten; W2 owns the interval order): an exchange fires on
+  a PANEL gap whose device is a sequence or modulation, at the interval W2's ledger assigns to that
+  panel's ordinal (`ledger.exchange_for_panel(ordinal)`; `None` beyond the certified list → a plain
+  panel). The compound carrier (Device E, when `schedule.implied_polyphony`) fires on a LINK gap of
+  `bars >= COMPOUND_LINK_MIN_BARS` — the relief between trades, where the two-band texture has room;
+  `COMPOUND_LINK_MIN_BARS: int = 3` is a feasibility bound of the carrier (three bars of two bands),
+  home `common/constants_figuration.py`. No parity. Off-schedule genres keep the generic
+  `voice_exchange_viable` exchange on panels only.
+- `_plan_one_episode` keeps the arc's tension read for `_fill_schedule` (fragmentation and transform
+  density) — that is the episode's density, not the form.
+
+---
+
+## 5 · Trace
+
+- `L1 Development: …` and `L2 Cause bar N <cause> block=<i>` (§4.5).
+- `tracer_plan_lines.plan_lines`: `L2 Entry   bar {e.bar} {e.local_key} {e.treatment} voice={e.lead_voice} cause={e.cause}`
+  and `L2 Episode bars {a}-{b} {from} -> {to} device={ep.device}` (18 statements; two f-strings
+  edited). `L2d Entry …` unchanged.
+
+---
+
+## 6 · Constants and their homes
+
+| name | value | home | kind |
+|---|---|---|---|
+| `SEED_FORM_WALK_SALT` | 457 | `common/constants_form.py` | mechanism (salt) |
+| `SEED_FORM_LINK_SALT` | 461 | same | mechanism (salt) |
+| `SEED_FORM_PILE_SALT` | 463 | same | mechanism (salt) |
+| `HULL_MAX_WEIGHT` | 0.50 | `common/constants_planner_axes.py` (moved; facade re-export) | mechanism |
+| `IMITATIVE_FORBIDDEN_OPENERS` | `{"D.solo"}` | `planner/development_grammar.py` | design bound (the exposition is the solo) |
+| `PREP_DEVICE` | `"dominant_prep"` | `common/domain_development.py` | vocabulary |
+| `COMPOUND_LINK_MIN_BARS` | 3 | `common/constants_figuration.py` | feasibility bound |
+| `MIN_EPISODE_BARS` | 2 (existing) | `constants_form.py` | feasibility bound (comment rewritten) |
+
+Retired: `DEVELOPMENT_EPISODE_GAP_BARS`, `INVERSION_DEV_PERIOD`, `STRETTO_DEV_TENSION` (W2),
+`_SKELETON_CYCLE`, `align_journey_to_entries` (`entry_planner_alignment.py`) and the imitative
+`align_journey` override. `ARRIVAL_JITTER_MAX` and `jittered_journey` stay (they gain the three
+bounds of §4.7). No new fixed musical number: the link, the pile size and the panel spans are drawn;
+the arrivals come from the journey.
+
+---
+
+## 7 · Invariants — `src/planner/plan_invariants_development.py` (new)
+
+Called from `validate_plan_invariants`, which gains `key_journey: list[tuple[int, str]]` and
+`development: DevelopmentPlan` keywords (its one production caller, `imitative.build_spans`, passes
+them; the `formal_planner_test` callers go through the re-export and are rewritten under §10, so no
+`None` default is needed), after `validate_device_specs`:
+
+- `EveryArrivalStated`: every key-journey arrival bar inside the development span is an entry bar
+  with `cause == "arrival"`.
+- `EveryEntryCaused`: every development entry's `cause` is in `ENTRY_CAUSES` and not `""`; every
+  episode's `device` is non-empty (the dominant-prep gap carries `PREP_DEVICE`).
+- `ArrivalPrecededByEpisode`: for every arrival bar `b > 1`, bar `b − 1` is episode-owned.
+- `NoOrphanBoundary`: the peroration's cause is `peroration`; the exposition entries' cause is
+  `exposition`.
+Each raises `ValueError` naming the bar and the fix; each ships a must-reject fixture.
+
+---
+
+## 8 · The distribution test (D018's falsifiable half) — `tests/development_distribution_test.py`
+
+Compose-free: build the plan (`formal_planner.plan` with a fixture brief whose `device_grammar` names
+the roster's invention slice via `tests/genre_fixture.form_field(form="imitative", field="device_grammar")`
+— M010) for seeds 1000–1004 on one pair, extract the development entry bars, and assert:
+- the five entry-bar lists are pairwise different (the D018 signature test);
+- each seed's gap histogram over the bins of `entry_spacing.yaml` (excluding `1-2`, the renderer's
+  floor, named in the test) has every bin share inside the corpus's per-work p10–p90 envelope read from
+  the committed artefact (`pooled.<ruled>.per_work_bin_shares`, which S0's T2 writes for this
+  purpose — `fingerprints_s0_measure.md` §4.2);
+- every arrival is an entry, every entry has a cause (the invariants, exercised end to end).
+
+---
+
+## 9 · Predictions (written before the one confirming compose per cell)
+
+Derived from S0's T2/T7 numbers at the session's start (re-derive there; the shape is fixed here):
+- Duetto G/1: journey G–D–Em–Bm–G unchanged; walk ≈ one ground + 1–3 panels; entries ≈ 2 (exposition)
+  + 4 (arrivals) + pile (drawn, ≥ W2's floor) + peroration + trades; every episode ≥ 2 bars, panels
+  3–5; no two of seeds 1000–1004 share the entry list.
+- Invention C/1000: Bob's "clockwork entries every three bars" leaves his read.
+- Sinfonia: entries and treatments change; the body is read fresh (never diffed).
+- Matrix error-clean counts not below the pre-W1 counts; a seed refusing on "block too short" is
+  reported with its journey (the refusal is the signal).
+
+---
+
+## 10 · Gate
+
+The index spec's matrix; `tests/formal_planner_test.py` (its `check_treatment_table` rewritten to
+W2's table; `_make_brief` gains `device_grammar` via the roster idiom; every `plan_entries` call
+rewritten to the `development`/`ledger` inputs and the `(entries, ledger)` return; the
+`validate_plan_invariants` callers pass `key_journey` and `development`), the new tests of §7–§8,
+`tests/episode_planner_form_test.py`, `tests/stretto_delay_test.py` (W2), `tests/device_schedule_walk_test.py`
+(unchanged, the walk is untouched), `workflow/tools/lawcheck/lawcheck_test.py` (a verbatim reject
+fixture for each retired clock; the `lead_for` cyclic index keeps its marker); lawcheck `--new-only`;
+`validate.py`; M008 counts measured directly. `tests/key_arrival_alignment_test.py` is deleted with
+its module. Blind Bob on the development of one seed per genre; Chaz reads each trace's walk against
+the grammar's transitions (an absent transition is a defect) and the causes against the journey; the
+operator's ear on whole pieces before merge.
+
+---
+
+## 11 · Doc drift (same commit)
+
+`docs/Tier4_Specs/entry_planner.md` (as-built deltas; `align_journey_to_entries` section removed; the
+`plan_entries` section: development by causes; `treatment_for` per W2; the Tests list rewritten to
+real `check_*` names); `episode_planner_v2.md` (§3.1 signature, step 2 skeleton by device, step 7
+lead by hand-off, §3.2 `_select_skeleton` removed, §5.2 tests); `planner.md` (`plan` signature, the
+order list); `key_planner.md` (`jitter_rng`, `last_area_min_bars`, the snap paragraph removed);
+`arc_planner.md` (the form no longer reads tension); `planner_authority_specs.md` §16.2 (rows for the
+retired constants) and §3.7/§3.8 (fixtures); `planner_authority_measurements.md` §6 lines 401/406
+(retired); `planner_authority.md` §9 (pointer); `bicinium_genre.md` §2.2 and §9.3 (the interleave
+replaced under the 2026-09-18 ruling; the 2026-08-24 ear approval recorded as superseded);
+`algorithmic_fingerprints.md` §2 R1 corrections named by the extraction (the spine route is the live
+prelude journey; `MIN_EPISODE_BARS` has no renderer reader; `brief_mined_gate` is vm-scoped) and the
+settled-design section; `workflow/todo.md` L028 inversion-clock item closed; docstrings and comments:
+`entry_planner_spans.py` (the BWV 775/780 grid text), `entry_planner_treatment.py`, `entry_planner_sequence.py`,
+`entry_planner.py` facade list, `episode_planner_build.py` (`_exchange_and_compound`, the lead comment,
+the follower comment stays), `episode_planner_skeleton.py`, `episode_planner_gaps.py`, `episode_planner.py`,
+`domain_plan.py` (`LeadSchedule`; `DeviceSchedule` per W2), `constants_form.py` (`MIN_EPISODE_BARS`),
+`imitative.py` (module docstring, `build_spans` comments, the `align_journey` override removed),
+`constants_planner_axes.py` (its header: `_HULL_MAX_WEIGHT` no longer "belongs to axis_hull.py"),
+`base.py` (`plan_spine`'s new keyword),
+`src/planner/_readme.md` (the `entry_planner_*` family and the `development_*` modules),
+`src/episode/_readme.md`, `src/device_schedule/_readme.md` (the walk has an imitative caller),
+`src/composition_model/_readme.md`, `data/genres/_readme.md`, `data/grammars/device_schedule/_readme.md`
+("the inventions half is not live" is false after this), `src/common/domain_brief.py` (`schedule_type`
+comment). Findings: #0468's resolution gains a note that W1 supersedes the grid; #0033's skeleton
+cycle is replaced (a note on the archived finding).
+
+---
+
+## 12 · Hard stops
+
+- The walk yields no ground block, or a block cannot hold an entry and a link: refuse, name the
+  journey and the length; never shorten a link below the floor or drop a cause.
+- A journey arrival inside the exposition or within `MIN_EPISODE_BARS` of `dev_start`: the journey
+  is wrong (jitter clamp), not the placer.
+- Any surviving `%` on an index selecting a musical value outside the one marked `lead_for` rotation
+  — `lawcheck_run.py` on every touched file before the gate; the retired parity line
+  (`episode_planner_build.py`'s `layout.bass if gap_idx % 2 == 0 else layout.top`, which the checker
+  DOES flag) becomes a verbatim reject fixture in `lawcheck_test.py`.
+- A follow-on fault at the first compose, a second recompose on one change, a surprise: stop and
+  re-analyse (`way_of_working.md`).
