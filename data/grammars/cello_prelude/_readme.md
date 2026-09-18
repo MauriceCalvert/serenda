@@ -16,7 +16,7 @@ YAML does not carry it, it stays in the doc.
 |---|---|---|
 | `walk.yaml` | layer 2 — the bar clock, which chord members must sound, the bass anchors and the phase degrees | §8.3 |
 | `walk_degrees.yaml` | its M007 companion — the degree-transition grammar, the root motion and the chains | §8.3 |
-| `walk_free.yaml` | its second companion — the walk's own FREE grammar (moves and holds outside the devices, at the downbeat) and Bach's downbeat grid the walk is judged against | §8.11 |
+| `walk_free.yaml` | its second companion — the walk's own FREE grammar (moves and holds outside the devices, at the downbeat), the applied-dominant shares before a falling fifth, and Bach's downbeat grid the walk is judged against | §8.11, §8.12 |
 | `line.yaml` | layer 3 — the graded tile distance, the exact-repeat rule, the re-fit and what a tile opens on | §8.4 |
 | `line_seam.yaml` | its M007 companion — the seam, the leap anchored to slot 0 and the scale-run joins | §8.4 |
 | `style.yaml` | the cello idiom AS STYLE (R2) — step sizes, the jump off the bass, the span of a tile, the compass | §2.12 |

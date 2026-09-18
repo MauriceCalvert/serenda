@@ -24,7 +24,9 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   every non-figural chromatic is a chord tone (`harmonic_planner_windows.py`,
   `harmonic_planner_sounding.py`, #0462); the woven sinfonia's entry bars, whose surface is laid after
   planning, keep the whole-bar best fit of the subject (`harmonic_planner_lines.py`, and
-  `harmonic_planner_answer.py` for its tonal answer).
+  `harmonic_planner_answer.py` for its tonal answer). A Form may also place applied dominants up
+  front (`plan_harmonic_grid(secondaries=...)`, stamped by `harmonic_planner_dominant.
+  apply_planned_secondaries`; the solo line's S3b, cello_prelude.md S8.12).
 - `half_bar_clock.py` — the half-bar harmonic clock's mined move tables, the per-piece draw
   context and the admitted draw (prelude break plan B3; the pivot and no-repeat rules are the B3
   refit, applied in `harmonic_planner_clock.py`).

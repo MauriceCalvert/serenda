@@ -1,0 +1,87 @@
+"""The solo line's APPLIED DOMINANTS (S3b): which chords of the walk become the dominant of the chord after
+them (`docs/Tier3_Design/cello_prelude.md` S8.12).
+
+A bar whose root falls a PERFECT fifth to the next bar's root -- a move into a major or minor triad, never
+onto a diminished one -- is where Bach puts an applied dominant, 15 times of his 19. Such a bar becomes one
+with the share the census measured for its degree and mode (`walk_free.yaml` `applied`). V is left alone:
+it is the key's own dominant, and the planner already makes it one wherever it resolves. A degree the table
+never saw before a falling fifth never becomes one. The draw continues the walk's own seeded stream, so a
+seed that repeats its walk repeats its colour.
+
+The result is the planner's own representation, `plan_harmonic_grid(secondaries=...)`: bar -> (the key whose
+dominant the bar is, its numeral). The seventh is not planned here -- on I (V7/IV) it is the whole of the
+difference, and it is the line's to sound (S4).
+"""
+from __future__ import annotations
+
+import os
+
+import yaml
+
+from common.constants import PITCH_CLASS_NAMES, PITCH_CLASS_NAMES_FLAT, _ROOT
+from common.domain import ModelPlan
+from composition_model.solo_line_walk_anchors import NUMERALS, natural_scale
+from planner.key_journey_resolver import SHARP_KEYS
+from rng import RngSource
+from theory.harmony_scale import parse_key
+
+_TABLE = ("data", "grammars", "cello_prelude", "walk_free.yaml")
+_PERFECT_FALLING_FIFTH = 5          # semitones UP to the next root: a perfect fifth below
+_KEY_DOMINANT = "V"
+_PITCH_CLASSES = 12
+_THIRD_STEPS, _FIFTH_STEPS, _SCALE_STEPS = 2, 4, 7
+_MAJOR = "major"
+_TRIADS = {(4, 7): _MAJOR, (3, 7): "minor"}   # (third, fifth) above the root -> a triad a dominant can serve
+
+
+def parse_applied(raw: dict) -> dict[str, dict[str, float]]:
+    """Mode -> degree -> the share of its chords before a perfect falling fifth that Bach made applied."""
+    shares: dict[str, dict[str, float]] = {}
+    for mode in ("major", "minor"):
+        shares[mode] = {}
+        for degree, counts in raw[mode].items():
+            applied, plain = counts["applied"], counts["plain"]
+            assert degree in NUMERALS and degree != _KEY_DOMINANT and type(applied) is int and type(plain) is int and (
+                applied >= 0 and plain >= 0 and applied + plain > 0), (
+                f"applied-dominant row {mode} {degree} {counts} is not a count of spans of a degree other than V")
+            shares[mode][degree] = applied / (applied + plain)
+    return shares
+
+
+def load_applied() -> dict[str, dict[str, float]]:
+    with open(os.path.join(_ROOT, *_TABLE), encoding="utf-8") as handle:
+        return parse_applied(yaml.safe_load(handle)["applied"]["counts"]["value"])
+
+
+def applied_dominants(*, plan: ModelPlan, walk: tuple[int, ...], shares: dict[str, dict[str, float]],
+                      rng: RngSource) -> dict[int, tuple[str, str]]:
+    """Bar -> (the key whose dominant it is, its numeral), for every bar the draw makes an applied dominant."""
+    keys = [parse_key(next(r.key for r in plan.regions if r.first_bar <= b <= r.last_bar))
+            for b in range(1, plan.bars + 1)]
+    roots = [natural_scale(key)[step - 1] for key, step in zip(keys, walk)]
+    out: dict[int, tuple[str, str]] = {}
+    for bar in range(1, plan.bars):
+        here, there, arriving = roots[bar - 1], roots[bar], keys[bar]
+        if (there - here) % _PITCH_CLASSES != _PERFECT_FALLING_FIFTH:  # lawcheck: L028 pitch-class interval fold
+            continue
+        leaving = NUMERALS[walk[bar - 1] - 1]
+        # A key's own V is major wherever it resolves (the planner forces it), even in minor.
+        target = _MAJOR if NUMERALS[walk[bar] - 1] == _KEY_DOMINANT else _triad(there, arriving)
+        if leaving == _KEY_DOMINANT or target is None:
+            continue
+        if rng.random() >= shares[keys[bar - 1][1]].get(leaving, 0.0):
+            continue
+        numeral = NUMERALS[walk[bar] - 1]
+        name = (PITCH_CLASS_NAMES if plan.home_key in SHARP_KEYS else PITCH_CLASS_NAMES_FLAT)[there]
+        minor = target == "minor"
+        out[bar] = (name + ("m" if minor else ""), "V/" + (numeral.lower() if minor else numeral))
+    return out
+
+
+def _triad(root: int, key: tuple[int, str]) -> str | None:
+    """The quality of `root`'s diatonic triad in `key` when a dominant can serve it; None for a diminished one."""
+    scale = natural_scale(key)
+    at = scale.index(root)
+    third = (scale[(at + _THIRD_STEPS) % _SCALE_STEPS] - root) % _PITCH_CLASSES  # lawcheck: L028 pc fold
+    fifth = (scale[(at + _FIFTH_STEPS) % _SCALE_STEPS] - root) % _PITCH_CLASSES  # lawcheck: L028 pc fold
+    return _TRIADS.get((third, fifth))

@@ -33,9 +33,9 @@ _CLOSE = "close"                    # the arch type the final cadence arrives on
 def token(*, root: int, key: tuple[int, str]) -> str | None:
     """A root's degree numeral in `key`, as the mined tables read it; None off the natural scale. The mines
     number a root by the corpus's `decorate_music.degree`, whose UNINFLECTED degrees are exactly the major
-    and the natural-minor scale steps -- so the index in `_scale` is the same numeral, read without
+    and the natural-minor scale steps -- so the index in `natural_scale` is the same numeral, read without
     reaching up into the corpus layer (A009)."""
-    scale = _scale(key)
+    scale = natural_scale(key)
     return NUMERALS[scale.index(root)] if root in scale else None
 
 
@@ -46,7 +46,7 @@ def admitted(*, plan: ModelPlan, keys: list[tuple[int, str]], regions: list[int]
     for bar in range(1, plan.bars + 1):
         roots = _admitted(plan=plan, bar=bar, keys=keys, cadence=close.first_bar)
         if bar > 1 and regions[bar - 1] != regions[bar - 2]:
-            roots &= set(_scale(keys[bar - 2]))
+            roots &= set(natural_scale(keys[bar - 2]))
         assert roots, f"{plan.model}: bar {bar} admits no root in {keys[bar - 1]}; its anchors contradict each other"
         out.append(tuple(sorted(roots)))
     return out
@@ -54,7 +54,7 @@ def admitted(*, plan: ModelPlan, keys: list[tuple[int, str]], regions: list[int]
 
 def _admitted(*, plan: ModelPlan, bar: int, keys: list[tuple[int, str]], cadence: int) -> set[int]:
     key = keys[bar - 1]
-    roots = set(_scale(key))
+    roots = set(natural_scale(key))
     if bar in (1, plan.bars, cadence):
         roots &= {_degree_root(key, _TONIC)}
     if bar in (cadence - 1, plan.pedals[plan.block].first_bar):
@@ -71,16 +71,17 @@ def _admitted(*, plan: ModelPlan, bar: int, keys: list[tuple[int, str]], cadence
     return roots
 
 
-def _scale(key: tuple[int, str]) -> list[int]:
+def natural_scale(key: tuple[int, str]) -> list[int]:
+    """The seven pitch classes of `key`'s major or natural-minor scale, tonic first."""
     steps = MAJOR_SCALE_ST if key[1] == "major" else MINOR_SCALE_ST
     return [(key[0] + s) % _PITCH_CLASSES for s in steps]  # lawcheck: L028 pitch-class fold
 
 
 def _degree_root(key: tuple[int, str], step: int) -> int:
-    return _scale(key)[step - 1]
+    return natural_scale(key)[step - 1]
 
 
 def _triad(root: int, key: tuple[int, str]) -> set[int]:
-    scale = _scale(key)
+    scale = natural_scale(key)
     at = scale.index(root)
     return {scale[(at + s) % _SCALE_STEPS] for s in _TRIAD}

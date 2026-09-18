@@ -13,7 +13,8 @@ STAGE: S3a of section 8.9 (sections 8.10, 8.11). The PLAN is the drawn model's: 
 composition (ruling R4), its metre (`pinned_metre`), its key itinerary as the key journey, one span
 per phase split at the key changes, and the whole architecture carried on `FormalPlan.model_plan`.
 The WALK is `solo_line_walk`: Bach's grammar conditioned on that architecture, the model's own devices
-held as link classes at their bars. The FIGURE is still a skeleton (`solo_line_body.bar_figure`,
+held as link classes at their bars; `solo_line_quality` then makes some falling-fifth chords APPLIED
+dominants (S3b, section 8.12). The FIGURE is still a skeleton (`solo_line_body.bar_figure`,
 replaced at S4). Nothing here appends a stamped close: like the canon
 Form, this model states its own final music (section 8.5) and returns no cadence request.
 """
@@ -30,6 +31,7 @@ from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.solo_line_body import bar_figure, bar_onsets
 from composition_model.solo_line_plan import (drawn_model, model_bars, model_labels, model_metre,
                                               model_plan, plan_spans)
+from composition_model.solo_line_quality import applied_dominants, load_applied
 from composition_model.solo_line_trace import plan_lines, spans_line
 from composition_model.solo_line_walk import draw_walk
 from composition_model.solo_line_walk_grammar import load_walk_grammar
@@ -129,6 +131,7 @@ class SoloLineModel(CompositionModel):
         plan = _plan(brief=brief)
         assert total_bars == plan.bars, f"the piece is {total_bars} bars but {plan.model} is {plan.bars}"
         walk = draw_walk(plan=plan, grammar=load_walk_grammar(), rng=content_rng)
+        secondaries = applied_dominants(plan=plan, walk=walk, shares=load_applied(), rng=content_rng)
         spans = plan_spans(plan=plan)
         tracer.trace_decision(spans_line(spans=spans))
         figurations = [
@@ -139,6 +142,7 @@ class SoloLineModel(CompositionModel):
         grid: HarmonicGrid = plan_harmonic_grid(
             key_journey=key_journey, cadences=cadences, entries=[], episodes=[],
             total_bars=total_bars, metre=brief.metre, figurations=figurations, tracer=tracer,
+            secondaries=secondaries,
         )
         return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=grid,
                          model_plan=plan)

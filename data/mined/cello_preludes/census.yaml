@@ -252,6 +252,17 @@ family:
       IV: {I: 1, V: 4}
       V: {I: 13, II: 2, IV: 1, VI: 2}
       VI: {V: 2}
+  applied_dominants:
+    major:
+      I: {applied: 2, plain: 3}
+      II: {applied: 4, plain: 8}
+      III: {applied: 1, plain: 4}
+      VI: {applied: 1, plain: 4}
+      VII: {applied: 0, plain: 2}
+    minor:
+      I: {applied: 2, plain: 5}
+      II: {applied: 2, plain: 2}
+      VII: {applied: 2, plain: 0}
   sevenths: {spans_with_a_seventh: 87, prepared: 54, resolves_down: 76, prepared_and_resolves: 48, next_root_differs: 86, minor_seventh: 80, major_seventh: 7}
   reader: {reader_has_a_chord: 175, root_agree: 130, quality_scored_where_roots_agree: 121, quality_agree: 101, root_and_quality_agree: 101}
 preludes:
@@ -431,6 +442,12 @@ preludes:
           V: {I: 6, II: 1}
           VI: {V: 1}
         minor: {}
+    applied_dominants:
+      major:
+        I: {applied: 1, plain: 1}
+        II: {applied: 2, plain: 2}
+        III: {applied: 1}
+      minor: {}
     rows:
     - where: '1.1'
       bars: '1'
@@ -2855,6 +2872,16 @@ preludes:
           IV: {I: 1, V: 4}
           V: {I: 12, II: 1, IV: 1, VI: 2}
           VI: {V: 2}
+    applied_dominants:
+      major:
+        II: {plain: 1}
+        III: {plain: 2}
+        VI: {plain: 2}
+        VII: {plain: 1}
+      minor:
+        I: {applied: 1, plain: 5}
+        II: {applied: 2, plain: 1}
+        VII: {applied: 2}
     rows:
     - where: '1.1'
       bars: '1'
@@ -7665,6 +7692,16 @@ preludes:
           I: {V: 1, VI: 1}
           II: {I: 1}
           V: {I: 1, II: 1}
+    applied_dominants:
+      major:
+        I: {applied: 1, plain: 2}
+        II: {applied: 2, plain: 5}
+        III: {plain: 2}
+        VI: {applied: 1, plain: 2}
+        VII: {plain: 1}
+      minor:
+        I: {applied: 1}
+        II: {plain: 1}
     rows:
     - where: '1.1'
       bars: 1-2

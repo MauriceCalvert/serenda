@@ -18,6 +18,8 @@ from common.constants import (
 from common.domain import CadenceSpec
 from planner.harmonic_planner_proto import Proto, _bar_window
 from planner.key_planner import dominant
+from theory.grid_harmony import natural_scale_pcs
+from theory.harmony import parse_key
 from tracer import NULL_TRACER, Tracer
 
 # Figure families the applied-dominant sequence pass must SKIP: a held pedal (a V/V under a dominant
@@ -29,6 +31,8 @@ from tracer import NULL_TRACER, Tracer
 # model layer (A009); the strings are the data values figure_family uses (base_recipes.yaml).
 _PEDAL_FAMILY: str = "pedal"
 _APPLIED_DOMINANT_SKIP_FAMILIES: frozenset[str] = frozenset({_PEDAL_FAMILY, "spun_dialogue"})
+_FIFTH_ABOVE = 7
+_PITCH_CLASSES = 12
 
 
 def _prep_zone(
@@ -207,3 +211,30 @@ def _apply_sequence_applied_dominants(
             f"(applied dominant into the dominant, corpus-sparse)"
         )
     return out
+
+
+def apply_planned_secondaries(
+    protos: list[Proto], planned: dict[int, tuple[str, str]], bl: Fraction, tracer: Tracer = NULL_TRACER,
+) -> list[Proto]:
+    """Stamp the applied dominants a Form PLACED up front, bar -> (the key whose dominant the bar is, its
+    numeral) -- the solo line draws them after its walk (cello_prelude.md S8.12). The same secondary_target
+    branch as the sequence bloom above: the bar's own root must already BE that key's dominant, so the chord
+    keeps its root and only its third is raised. A bar whose root is not the target's dominant is a Form
+    that planned an impossible chord, and refuses rather than re-rooting it."""
+    by_window: dict[tuple[Fraction, Fraction], int] = {(p.start, p.end): i for i, p in enumerate(protos)}
+    out: list[Proto] = list(protos)
+    for bar, (target, numeral) in sorted(planned.items()):
+        idx: int = by_window[_bar_window(bar=bar, bl=bl)]
+        here: Proto = out[idx]
+        root: int = natural_scale_pcs(key=here.local_key)[here.root_degree - 1]
+        assert root == dominant_root(target=target), (
+            f"bar {bar}: a planned {numeral} needs a root a fifth above {target}'s tonic, but the bar's "
+            f"root is pitch class {root} (degree {here.root_degree} of {here.local_key})")
+        out[idx] = replace(here, secondary_target=target, numeral_override=numeral)
+        tracer.trace_decision(f"L2h Harmony: bar {bar} is {numeral}, the applied dominant of {target}")
+    return out
+
+
+def dominant_root(*, target: str) -> int:
+    """The pitch class of the dominant of key `target`."""
+    return (parse_key(target)[0] + _FIFTH_ABOVE) % _PITCH_CLASSES  # lawcheck: L028 pitch-class fold

@@ -716,8 +716,8 @@ choice the mined data does not make for us):
 - **S3 — the walk.** Bar clock, degree grammar, chains per model, beat-3 in-bar changes, and the bass anchor per
   chord window seated by the role law (§8.3; S2 plans only the model's pedal RUNS). Gate: the realised degree and
   root-motion distributions sit inside Bach's bands. **S3a (the walk of roots) DONE 2026-09-18** (§8.11): Bach's free
-  grammar conditioned on the model's anchors and devices, gate met on both models. Next: S3b chord quality by
-  weight, S3c the beat-3 changes, S3d the bass anchors.
+  grammar conditioned on the model's anchors and devices, gate met on both models. **S3b (the applied dominants)
+  DONE 2026-09-18** (§8.12). Next: S3c the beat-3 changes, S3d the bass anchors.
 - **S4 — the line.** Tiles, graded distance, re-fit, seam and leap rules, pedal anchor reset. Gate: error-clean
   surface — including seed 1001's bars 6-8 and 81-88, where the skeleton turns a held chord into identical bars
   (§8.11) — and the style statistics (§2.12) of the output inside Bach's bands.
@@ -909,6 +909,43 @@ hold, which the rules allow and Bach makes himself (1009 bars 13-14, G held from
 prediction listed held chords by degree AND key, so a hold across a key change escaped it; the walk did what it is
 built to do, and the three identical bars are the skeleton's, like 81-88. No second compose. **S4's gate now names
 seed 1001 bars 6-8 and 81-88** (the S2 loop at 49-60 is gone with S1's walk).
+
+### 8.12 S3b, the applied dominants: design and prediction (2026-09-18)
+
+**The facts** [HAND, census statistic 7]: the three preludes carry 19 APPLIED dominants — a dominant seventh on a
+root other than V, or a major triad on a degree whose own triad is minor (1007's III7, I7 and two II7; 1009's A7s,
+D7s, C7s, B7, E7). 15 resolve by a perfect falling fifth into the chord they make a tonic (one after holding a bar,
+1009 59-60); the other 4 do not (1009 21 and 25 into a cadential 6-4 or a step, 31's C7 onto ii, 85's E7 onto the
+closing tonic). Before a perfect falling fifth, by degree, pooled: major I 2 of 5, ii 4 of 12, iii 1 of 5, vi 1
+of 5, vii 0 of 2; minor i 2 of 7, ii 2 of 4, VII 2 of 2. V is not counted: the planner already makes the key's
+own dominant a dominant wherever it resolves to I.
+
+**The design.** After the walk, every bar whose root falls a PERFECT fifth to the next bar's root (a move, into a
+major or minor triad — never onto a diminished one) becomes the applied dominant of that chord with the mined
+probability for its degree and mode; a degree the table does not list never does. The grid builds it as the
+secondary-dominant slot the planner already has (`secondary_target`, numeral `V/x`), so its third is raised and
+the checker warrants it; the opt-in is one new `plan_harmonic_grid` argument, `secondaries`, so every other genre
+is byte-identical. The draw continues the walk's own seeded stream. Not modelled: the 4 applied dominants that
+resolve otherwise, and the SEVENTH — on I (V7/IV) the chord differs from I only by its seventh, which is the
+line's to sound or not (S4, by weight); the grid will carry it when S4 does.
+
+**Gate and prediction.** Over 200 draws per model, each degree's applied share sits inside Bach's Wilson band at
+his count, and every applied bar's next root is its target's tonic. Since the draw IS the mined share at every
+eligible bar, the realised shares land on it — ii near 0.33, I near 0.40, iii and vi near 0.20, vii 0 (measured
+over 200 draws: ii 0.31-0.34, I 0.38-0.41, iii 0.16-0.25, vi 0.24, vii 0). The confirming compose uses the same walks
+as S3a; the draws, computed beforehand, make seed 1000's bar 29 V/V (its F♯ is already in the piece, so its pitch
+field stays at 9 classes and keeps its `monotone_pitch_field` warning) and seed 1001's bars 19 (V/V in D minor, a
+G♯), 38 (V/ii, an F♯), 44 (V/V) and 48 (V/IV, identical to I until the line sounds its seventh) — 11 classes, so
+its warning goes. The errors stay the skeleton's two at 1001 bars 6-8 and 81-88: no applied dominant touches a
+held chord. A minor key's V is major wherever it resolves, so a chord applied to it is named V/V, never V/v.
+
+**Outcome — the S3b gate met, the compose as predicted** (`output\s3b_confirm` in the worktree): every applied
+share inside Bach's band over 200 draws per model, every applied chord the dominant of the next, vii never applied.
+Seed 1000: V/V at bar 29, 0 errors, 9 pitch classes with its warning. Seed 1001: V/V, V/ii, V/V, V/IV at bars 19,
+38, 44, 48, 11 pitch classes and no `monotone_pitch_field` warning, the two skeleton errors at 6-8 and 81-88. One
+change the prediction did not name: the raised thirds at 38 and 44 alter the skeleton's interval pattern, so one
+`bar_shape_repeat` run (from 45) now reads as two (from 36 and 42) — a non-gating contour warning of the figure S4
+replaces.
 
 ## 9. Rulings on the design (operator, 2026-09-17)
 

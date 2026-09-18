@@ -68,6 +68,7 @@ from planner.harmonic_planner_cadence import _cadence_bar_protos
 from planner.harmonic_planner_dominant import (
     _apply_dominant_prep,
     _apply_sequence_applied_dominants,
+    apply_planned_secondaries,
 )
 from planner.harmonic_planner_seam import (
     _apply_seam_applied_dominant,
@@ -253,6 +254,7 @@ def plan_harmonic_grid(
     pivot_seams: bool = False,
     quality: QualityContext | None = None,
     clock: ClockContext | None = None,
+    secondaries: dict[int, tuple[str, str]] | None = None,
 ) -> HarmonicGrid:
     """Build the per-bar/half-bar functional grid for the whole piece.
 
@@ -289,7 +291,11 @@ def plan_harmonic_grid(
     prelude_break_plan.md S5.3 B3): after every functional pass, split each plain figuration bar
     at its half and draw its second chord (`harmonic_planner_clock`). A bar whose root falls a
     fifth into the next downbeat, and a bar a functional pass authored, keep one chord. Without
-    it every figuration bar keeps its one whole-bar slot, as before."""
+    it every figuration bar keeps its one whole-bar slot, as before.
+
+    `secondaries` (opt-in, default None; the solo line passes it, cello_prelude.md S8.12): the applied
+    dominants a Form PLACED up front, bar -> (the key whose dominant the bar is, its numeral), stamped on
+    the bar's own proto before any pass runs (`apply_planned_secondaries`). Without it no bar is touched."""
     bl: Fraction = bar_length(metre=metre)
     figurations = figurations or []
 
@@ -311,6 +317,8 @@ def plan_harmonic_grid(
             is_key_arrival=bar in key_arrival_bars,
         ))
 
+    protos = protos if secondaries is None else apply_planned_secondaries(
+        protos=protos, planned=secondaries, bl=bl, tracer=tracer)
     protos = _apply_harmony_passes(
         protos=protos, cadences=cadences, key_journey=key_journey, owner=owner,
         total_bars=total_bars, bl=bl,

@@ -105,6 +105,12 @@ INPUTS -- REUSED, never re-derived (A007); each asserted to carry this DB's corp
    seam). These are the solo line walk's own grammar (cello_prelude.md S8.11): the devices carry their own
    links at the model's bars, so the free walk must be measured where the devices are not -- the span
    transition table counts both, and the chains' falling fifths would be drawn twice.
+7. APPLIED DOMINANTS. Every hand span whose NEXT root lies a perfect fifth below (+5 semitones, never the
+   key's diminished fifth) is counted by the mode of its key and its degree there: APPLIED when its quality
+   makes it the dominant of the next chord -- a dom7, or a major triad on a degree whose own triad is not
+   major -- else PLAIN. The degree V is left out (the planner makes the key's own dominant a dominant
+   wherever it resolves), and so is a span whose third never sounds (nothing says whether it was raised).
+   The solo line draws its applied dominants from these shares (cello_prelude.md S8.12).
 
 VALIDATION. `_HAND_SPANS` holds spans read from a note dump of the DB: which of root / third / fifth /
 seventh sound at all, the lowest note with its degree, and the weighted quality, each scored against the
@@ -149,6 +155,13 @@ _SENSITIVITY_SHARES: tuple[float, ...] = (0.05, 0.10, 0.15)
 _RESOLUTION_STEPS: tuple[int, ...] = (1, 2)  # semitones below: a seventh resolves down by step
 _MEMBERS: tuple[str, ...] = ("root", "third", "fifth", "seventh", "ninth", "fourth", "sixth")
 _CORE: tuple[str, ...] = ("root", "third", "fifth", "seventh")
+_PERFECT_FALLING_FIFTH: int = 5      # semitones UP to the next root: a perfect fifth below
+_KEY_DOMINANT: str = "V"
+_DOMINANT_SEVENTH: str = "dom7"
+_MAJOR: str = "major"
+# The degrees whose own triad is major, by mode (natural minor): a major triad there is no alteration.
+_MAJOR_TRIAD_DEGREES: dict[str, frozenset[str]] = {"major": frozenset({"I", "IV", "V"}),
+                                                    "minor": frozenset({"III", "VI", "VII"})}
 _LOWEST_DEGREES: tuple[str, ...] = ("root", "third", "fifth", "seventh", "non_chord")
 # strands' interval map with 9 moved to the sixth and 1, 2, 5 added (see the docstring).
 _MEMBER_OF_INTERVAL: dict[int, str] = dict(STR._FUNCTION_OF_INTERVAL) | {1: "ninth", 2: "ninth",
@@ -911,6 +924,34 @@ def _pooled_free_holds(blocks: list[dict]) -> dict:
             for mode, by in out.items()}
 
 
+def stat_applied(p: Prelude, rows: list[dict]) -> dict:
+    """Per mode and degree, the spans before a perfect falling fifth: applied or plain (docstring 7)."""
+    out: dict[str, dict[str, Counter]] = {"major": defaultdict(Counter), "minor": defaultdict(Counter)}
+    for span, row, following in zip(p.spans, rows, p.spans[1:]):
+        key = p.keys[span.bar]
+        token = roman(root_pc=span.root, tonic_pc=key.tonic, tonic_mode=key.mode, token_mode="major")
+        quality = row["quality"]["name"]
+        if (following.root - span.root) % _OCTAVE != _PERFECT_FALLING_FIFTH or token == _KEY_DOMINANT:
+            continue
+        if not row["quality"]["decidable"]:
+            continue
+        own_major = token in _MAJOR_TRIAD_DEGREES[key.mode]
+        applied = quality == _DOMINANT_SEVENTH or (quality == _MAJOR and not own_major)
+        out[key.mode][token]["applied" if applied else "plain"] += 1
+    return {mode: {t: dict(sorted(c.items())) for t, c in sorted(by.items())} for mode, by in out.items()}
+
+
+def _pooled_applied(blocks: list[dict]) -> dict:
+    """The family's applied and plain spans before a perfect falling fifth, by mode and degree."""
+    out: dict[str, dict[str, Counter]] = {"major": defaultdict(Counter), "minor": defaultdict(Counter)}
+    for b in blocks:
+        for mode, by in b["applied_dominants"].items():
+            for token, counts in by.items():
+                out[mode][token].update(counts)
+    return {mode: {t: {"applied": c["applied"], "plain": c["plain"]} for t, c in sorted(by.items())}
+            for mode, by in out.items()}
+
+
 def _pooled_free_moves(blocks: list[dict]) -> dict:
     """The family's free moves by mode, leaving degree and arriving degree, pooled."""
     out: dict[str, dict[str, Counter]] = {"major": defaultdict(Counter), "minor": defaultdict(Counter)}
@@ -936,7 +977,8 @@ def measure(p: Prelude, docs: dict[str, dict]) -> dict:
             "lowest_note": stat_lowest_degrees(rows), "quality": stat_qualities(rows),
             "quality_weight_floor_sensitivity": stat_sensitivity(p),
             "reader_disagreement": stat_reader_disagreement(rows), "in_bar_changes": stat_in_bar(p, rows),
-            "sevenths": stat_sevenths(rows), "downbeats": stat_downbeats(p, docs), "rows": rows}
+            "sevenths": stat_sevenths(rows), "downbeats": stat_downbeats(p, docs),
+            "applied_dominants": stat_applied(p, rows), "rows": rows}
 
 
 def family(measured: dict[str, dict]) -> dict:
@@ -962,6 +1004,7 @@ def family(measured: dict[str, dict]) -> dict:
             "bars_with_an_in_bar_change": sum(b["in_bar_changes"]["bars_with_an_in_bar_change"] for b in blocks),
             "downbeat_free_holds": _pooled_free_holds(blocks),
             "downbeat_free_moves": _pooled_free_moves(blocks),
+            "applied_dominants": _pooled_applied(blocks),
             "sevenths": {k: sum(b["sevenths"][k] for b in blocks)
                          for k in ("spans_with_a_seventh", "prepared", "resolves_down", "prepared_and_resolves",
                                    "next_root_differs", "minor_seventh", "major_seventh")},

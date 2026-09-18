@@ -36,6 +36,21 @@ free_grammar:
         V: {held: 10, changed: 11}, VI: {held: 0, changed: 2}}, minor: {I: {held: 1, changed: 15}, II: {held: 0, changed: 3}, IV: {held: 0,
           changed: 5}, V: {held: 4, changed: 18}, VI: {held: 0, changed: 2}}}, source: [census.yaml, family, downbeat_free_holds]}
 
+# ------------------------------------------ applied dominants: which chords before a falling fifth
+applied:
+  note: >-
+    Every hand span whose next root lies a PERFECT fifth below, by the mode of its key and its degree:
+    `applied` when its quality makes it the dominant of the next chord (a dom7, or a major triad on a
+    degree whose own triad is not major), else `plain`. V is left out -- the planner makes the key's own
+    dominant a dominant wherever it resolves -- and so is a span whose third never sounds. The solo line
+    draws its applied dominants from these shares (cello_prelude.md S8.12). 15 of Bach's 19 applied
+    dominants resolve this way; the other 4 (a cadential 6-4, deceptive steps) are not modelled.
+  preludes: [BWV 1007, BWV 1008, BWV 1009]
+  basis: hand
+  counts: {value: {major: {I: {applied: 2, plain: 3}, II: {applied: 4, plain: 8}, III: {applied: 1, plain: 4}, VI: {applied: 1,
+          plain: 4}, VII: {applied: 0, plain: 2}}, minor: {I: {applied: 2, plain: 5}, II: {applied: 2, plain: 2}, VII: {applied: 2,
+          plain: 0}}}, source: [census.yaml, family, applied_dominants]}
+
 # ----------------------------------------------- the downbeat grid per model, for the walk's gate
 downbeats:
   note: >-
