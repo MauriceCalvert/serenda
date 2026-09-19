@@ -2546,3 +2546,89 @@ Recorded so they are not re-raised.
 
 His remaining faults are not the close: thirty bars with no register event (the arch, R9, unbuilt), the
 second strand switching off where the gap band is narrow, and the literal repeats of #0489.
+
+## 17. The clock generalised: operator rulings of 2026-09-19, and the family's own numbers [MEAS]
+
+Two rulings, given together, and the second is a correction of method:
+
+> **"Draw the pin at Bach's rate."** (the pedal pin)
+> **"Stop focussing on 'this piece' 'that piece'. Generalise."** (the pedal strike count)
+
+The second is the one that matters. S14.2 made the pedal clock EXACT -- every figure window carries the
+anchor and every one is pinned open on it -- and justified it as "where the periods were measured". The
+periods were measured on BWV **1007**, and 1007 is the family's outlier. The exact pedal clock
+generalised one piece's habit to every piece, which is precisely what the ruling forbids.
+
+### 17.1 The label is not the data (again)
+
+`strands.yaml` `pedals.bass.pedal_strike_rates` reads, temptingly:
+
+| | every_figure_window_or_faster | about_once_a_bar |
+|---|---|---|
+| 1007 | **6** of 6 runs | 0 |
+| 1008, 1009, 1010, 1011 intro | 1 | **24** |
+
+Read as English that says the family strikes its pedal about once a bar and 1007 does not. It does not
+say that. The miner computes `rate = "every_figure_window_or_faster" if per_bar >= 0.75 * windows_per_bar
+else "about_once_a_bar" if per_bar >= 0.75 else ...`, so on a 3-window bar "about_once_a_bar" is any rate
+from 0.75 up to 2.25 -- a bucket, not a rate. **The row's own `strikes_per_bar` is the data**, exactly as
+the slot object is the authority over the trace's prose.
+
+### 17.2 The family's pedal clock, pooled three ways
+
+Per-run `strikes_per_bar` over the runs the pedal table admits (>= 2 bars under >= 2 roots):
+
+| pooled over | runs | mean | median | slot-0 share |
+|---|---|---|---|---|
+| the grammar's family (1007/1008/1009) | 23 | **1.799** | 1.500 | **0.440** |
+| every prelude movement mined | 45 | 1.870 | 1.000 | **0.436** |
+| the two models only (R5) | 16 | 2.055 | 1.900 | 0.459 |
+
+And `census.yaml`'s `strikes_per_bar`, pooled over the grammar's family:
+
+| | bars | histogram | mean | mode | strikes ONCE |
+|---|---|---|---|---|---|
+| free | 116 | 1x82, 2x22, 3x10, 4x1, 10x1 | 1.466 | 1 | **0.707** |
+| pedal | 77 | 1x31, 2x23, 3x19, 5x1, 6x1, 7x1, 8x1 | **2.078** | **1** | 0.403 |
+
+**Three things this settles.**
+
+1. **The free/pedal split is real and survives pooling** -- 1.47 against 2.08 -- so the two contexts stay
+   two histograms. S3g's mechanism is right.
+2. **The pedal's MODE is 1, not every window.** The exact clock gives 2 on a 1007-shaped bar and 3 on a
+   1009-shaped one against the family's 2.08 mean; 1007 is right by accident and 1009 over-strikes by
+   half again.
+3. **The slot-0 share is a genuine family constant: 0.436-0.459 however the family is sliced** -- and it
+   is nowhere near the 1.0 the exact clock forces over a pedal. The pin also FRONT-LOADS, pooled over
+   the grammar's family: window 1 of the bar **0.554**, window 2 **0.439**, window 3 **0.290**, which is
+   the same asymmetry S3g already reads into which windows carry.
+
+### 17.3 The ruled design (S3h), and its promotion path
+
+- **The clock's numbers become the FAMILY's**, pooled over BWV 1007/1008/1009, and live in the GRAMMAR
+  (`data/grammars/cello_prelude/walk_bass.yaml`, which is already the family's bass habits) rather than
+  in each model file. The model files' `clock` block joins `restated` as promoted-but-unread data.
+- **The PEDAL loses its exemption.** Its count is drawn from the family's pooled pedal histogram, exactly
+  as a free bar's is drawn from the free one, clamped to the bar's window count.
+- **The PIN is drawn everywhere at the family's slot-0 share**, over a pedal as in a free bar -- by
+  window number if the per-window table is promoted, otherwise at the flat 0.440.
+- **Promotion, not hard-coding.** Neither pooled table is a verbatim leaf of a mined file today: the
+  family-level `bass_anchors` block of `census.yaml` carries `into_free`, `step_sizes`, `leap_sizes` and
+  `band` but not `strikes_per_bar`, and `strands.yaml` has no family-level `first_strike_slot` table. So
+  `mine_cello_prelude_census.py` and `mine_cello_prelude_strands.py` each gain the family aggregate, are
+  re-run against the main checkout's DB (both take `--db` and `--out`), and the values are promoted into
+  `walk_bass.yaml` where the grammar test re-derives them. **The numbers in S17.2 are this session's own
+  pooling and must be reproduced by the mine before any of them is read by code.**
+
+### 17.4 What it predicts
+
+- Pedal bars stop striking every window. 1007-shaped pieces barely move (2.17 against the family's 2.08);
+  **1009-shaped pieces fall by about a third**, which is #0487's residue (S14.7.8) closed by measurement
+  rather than by a special case.
+- **Far fewer cells are pinned to the bar's lowest note**: over a pedal the pin falls from 100% of
+  windows to about 0.55 / 0.44 / 0.29 by window number. In seed 1002, 48 cells of 168 were pedal-pinned;
+  roughly 20 would be. **This is the first change that actually addresses "the tessitura leans heavily to
+  the bottom"** (S15.4's third cause, and the operator's ruling (c)).
+- **The risk is the thing he approved.** The bass sounds less often and lands on the beat less often, so
+  the two-strand effect of S14.4 may weaken. That is his ear's call and he has asked for the change; the
+  measurement says the current setting is one piece's habit imposed on the family.
