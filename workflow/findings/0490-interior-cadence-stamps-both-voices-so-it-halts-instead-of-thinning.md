@@ -47,36 +47,57 @@ the lightest one there is and it still stops both voices dead. Shortening the te
 2026-07-12 fix, which cut the final's 1.5-bar stamp down to a 1-bar comma) reduces how LONG the
 halt is; it cannot make it stop being a halt, because the halt is the stamp's two-voice lockstep.
 
-## Corpus ground for the fix
+## The spec is Bob's sentence, not a mined ratio
 
-Bach's invention DOES cadence internally: `data/mined/inventions/interior_cadence.yaml` -- raw mean
-1.13 per movement, max 3, overwhelmingly PAC, usually at the `middle` station, with the mine's own
-caveat that the degree-arrival detector under-fires on ELIDED interior cadences ("about zero in the
-two-part inventions despite their known midpoint cadence"). So the true rate is a lower bound and
-"none" is not what the corpus says.
+**Operator, 2026-09-19, mid-session and twice: *"our aim is to produce nice music, not rigidly
+following Bach's statistics"* and *"rely more on Bob's opinion and less on statistics."*** So this
+finding does NOT carry an attack-rate target and no such measurement is to be taken. An earlier
+draft of it said "measure Bach's attack-rate ratio across an interior cadence bar; that is the
+number the fix is held to" -- **countermanded, and recorded here so it is not re-proposed.**
 
-And his own thinning device is measured, in a committed artefact:
-`data/mined/inventions/episode_material.yaml` -- **18 of 89 invention episodes (20%) hold one voice
-while the other attacks**, `held_beat_share` 0.068, with the direction of the bass under a held
-voice recorded as `held_bass_steps`. One voice holds, the other keeps running. That is the shape
-the ruling asks for, it is Bach's, and it is already mined.
+The spec is what Bob asked for, in his words:
 
-## Fix sketch
+> cadential arrivals with actual articulation -- **a held note against motion**, a rest, a break in
+> the semiquaver stream -- roughly every four to eight bars.
+
+and what the operator ruled by ear: **the motor should THIN, not HALT.** One voice holds, the other
+keeps moving. The judge is Bob, then the ear; there is no ratio to hit.
+
+Two corpus readings stay, and ONLY as diagnostics -- they say the device is real, they set no
+target. `interior_cadence.yaml`: Bach's invention movements carry interior cadences (lower-bound
+mean 1.13, max 3, mostly PAC at the `middle` station; the detector under-fires on elided ones, so
+"none" was never what the corpus said) -- this is why the arrival exists at all.
+`episode_material.yaml`: 18 of 89 invention episodes hold one voice while the other attacks -- this
+is why "held against motion" is an idiomatic gesture rather than an invention. Neither number is a
+quota.
+
+## Fix sketch, and what makes it its own session
 
 The interior arrival must be CARRIED by the running surface, not stamped over it: the cadential
-harmony arrives (the structural tones sound where the grid says), ONE voice takes the long note,
-and the other keeps its figuration through the bar. The attack count should roughly halve at the
-arrival, not fall by four fifths. Measure first what Bach's own surface does across an interior
-cadence bar in the inventions -- the mined `held_bass_steps` and `held_beat_share` are the starting
-point, and the attack-rate ratio across the arrival bar is the number the fix is held to.
+harmony arrives, ONE voice takes the long note, and the other keeps moving through the bar.
 
 `confirm_key_seams: true` (the elided applied-dominant pivot carried by the running figure) is the
-half of this that already exists and is already on for the invention; it announces the key and
-marks nothing rhythmically, which is why blind Bob heard the piece as never breathing. This finding
-is the other half: the same arrival, given a rhythmic event the ear can land on, without a stamp.
+half that already exists and is already on for the invention. It announces the key HARMONICALLY and
+marks nothing rhythmically -- which is exactly why blind Bob heard the piece as never breathing.
+This finding is the other half: the same arrival, given a rhythmic event the ear can land on.
 
-**Only then does `continuous_flow` come off the invention.** Flipping it first is what produced
-this audition, and the operator has judged that result: right idea, wrong gesture.
+**Two mechanical facts found while scoping it (2026-09-19), both of which make this a session of its
+own rather than a wiring change:**
+
+1. **The moving voice needs real pitch motion, and the only honest source is the episode's own
+   figuration.** Subdividing the template's bass into the running value without new pitches is a
+   restruck drum -- `literal_repeat` would catch it and Bob would say worse. So the non-held voice
+   must be figured over the cadence's harmony, and the machinery that does that
+   (`episode.render_certified_arpeggio`) is coupled to `_EpisodeContext` / `_RepFrame`: reaching it
+   from the cadence path is a seam to design, not a call to add. Inventing a second figuration
+   language instead would be the invented recipe the method forbids (A009).
+2. **`cadence_render_pipeline.py` is at 80/80 SLOC and was added 2026-07-05, so M008 caps it hard.**
+   The wiring cannot be added there until something moves out (`_deceptive_6_midi`, 2 statements, is
+   the obvious sibling). A post-pass over the rendered notes is not an option -- a function that
+   "fixes" the output is illegal, and this must be fixed at source.
+
+**Only after this lands does `continuous_flow` come off the invention.** Flipping it first is what
+produced the audition, and the operator has judged that result: right idea, wrong gesture.
 
 ## Repro
 
