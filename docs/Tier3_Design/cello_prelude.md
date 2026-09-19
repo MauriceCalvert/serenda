@@ -2794,6 +2794,10 @@ stated close (S6a).
 
 ### 18.6 The line DOES decompose into woven conjunct voices -- and the count is per PIECE [MEAS]
 
+> **PARTLY RETRACTED, see S18.9.** The rule is register-blind: it separates SMOOTH RUNS, not a
+> soprano from a bass. The cost/null result stands; the claim that the parts are VOICES does not.
+
+
 The probe. Assign every onset of the merged line to one of k voices so as to MINIMISE the total absolute
 melodic motion of all k voices summed, solved exactly by dynamic programming. **One parameter, k** -- no
 register threshold, no reach limit, no retirement window, none of the invented numbers a
@@ -2828,6 +2832,10 @@ BWV 1007's three voices over bars 1-24:
 
 ### 18.7 The number that convicts the anchor design
 
+> **WITHDRAWN, see S18.9.** The leap shares below are what minimising melodic motion produces, so
+> the comparison is circular. The rate argument of S18.3 is the one that survives.
+
+
 **Bach's real voices are CONJUNCT. Our modelled strands are not.**
 
 | | leap share |
@@ -2856,3 +2864,46 @@ the strongest single argument for the redirection and it is independent of the e
 - The probe is scratch, not a promoted miner: it reuses strands' `_tones` and `_select` (A007) but writes
   no `voices.yaml`. Promoting it is S18.5's job and should wait until the filler category exists, or the
   promoted numbers would have to be re-derived immediately.
+
+### 18.9 RETRACTION: S18.6's rule is circular, and S18.7's convicting number with it
+
+Read note by note against the music, the minimal-total-motion rule does not separate a soprano from a
+bass. It separates SMOOTH RUNS, which is not the same thing and in places is its opposite:
+
+- **BWV 1009 bar 1** is `C4 B3 A3 G3 F3 E3 D3 C3 | G2 E2 G2`. The rule puts the whole descending scale
+  in one voice and the three low notes in the other. Cheap, and register-blind: within that bar the voice
+  whose GLOBAL mean is lower is the high one.
+- **BWV 1007 bar 4** comes out bass `G3 A3 G3 G3 G3 A3 G3 F#3`, inner `G2 G2`, top `B3 B3 ...`. **The
+  actual bass, G2, is labelled "inner"**, because the labels rank by global mean pitch and the partition
+  does not respect register at all.
+
+**So S18.7 must be withdrawn.** Its table compared "Bach's voices leap 0.06 / 0.11 / 0.13" against our
+strands' 0.333 and 0.512 and called it three to eight times. Those small numbers are what MINIMISING
+MOTION produces -- the objective was low melodic motion, so its parts are conjunct by construction. The
+comparison was circular and the factor is not evidence of anything.
+
+**What survives, and why.**
+
+1. **The rate argument stands**, because it reads a promoted measurement and not a partition:
+   `figure_level.top.strikes_per_bar_mean` is **4.048** for BWV 1007 and the plan holds **one pitch a
+   bar** for it. That is S18.3 and it is untouched by this retraction.
+2. **The non-circular leap shares are the REGISTER reduction of S18.2** -- the mine's own per-window
+   lowest and highest note, where the leap share is measured AFTER the assignment rather than minimised
+   by it. BWV 1007: top step 0.479 / leap 0.271 / median move 1; bass step 0.188 / leap 0.458. Against
+   our composed top's 0.333 and bass's 0.512 that is **close, not a factor of three** -- so on the honest
+   measure our strands' motion is not the defect. The defect is the rate.
+3. **The decomposition COST result is not invalidated, but it means less than S18.6 claimed.** The real
+   line does partition into smooth strands more cheaply than a global shuffle (1007 k=3 1.75x), and the
+   k that wins does differ per piece. That says the surface is built of smooth runs, which is what an
+   arpeggiated figure is. It does NOT say those runs are a soprano and a bass.
+
+**What a valid rule needs:** register continuity as the assignment criterion, with melodic behaviour
+measured afterwards as an OUTPUT. The mine's per-window lowest/highest already is such a rule at the
+window grain, which is why S18.2's numbers are usable and S18.6's are not. A note-level version needs a
+voice to own a register band and keep it -- and the leap share it then reports is a finding rather than
+a restatement of the objective.
+
+**The lesson, which is the same one twice in one section.** S18.6 already recorded that the first null
+was wrong because it preserved the very structure it was meant to test. The rule had the mirror-image
+fault: it asserted the very property it was meant to discover. A measurement whose objective IS the
+quantity being reported measures nothing.
