@@ -21,7 +21,7 @@ from counterpoint.frame import SolveFrame
 from counterpoint.pair_export import to_generated_pair
 from counterpoint.solve_layered import FrozenVoice, solve_layered
 from midi.triple_demo import triple_capabilities
-from subject_generator.subject_dcp_bridge import _resolve_slots, _solver_ranges
+from subject_generator.subject_dcp_bridge import resolve_slots, _solver_ranges
 
 # The committed minor reference S+CS1 (data/counterpoint/subjects/cs2_reference/
 # prize01_minor_s522.yaml) -- a certified octave-invertible pair (S x CS1 at [8, 12]).
@@ -49,7 +49,7 @@ class _Brief:
 
 
 def _frame(ranges: dict[int, tuple[int, int]]) -> SolveFrame:
-    slots = _resolve_slots(home_key=_KEY, skeleton=["i"], n_bars=1, metre=_METRE)
+    slots = resolve_slots(home_key=_KEY, skeleton=["i"], n_bars=1, metre=_METRE)
     return SolveFrame(
         metre=_METRE, window=default_window(), slots=slots,
         voice_ranges=ranges, n_bars=1, n_voices=3,

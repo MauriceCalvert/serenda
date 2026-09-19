@@ -220,10 +220,23 @@ def check_the_rhythm_enters_on_the_downbeat_and_strikes_inside_its_beats(tmp_pat
         assert all((beat.figure == "hold") == (not beat.onsets) for beat in beats)
 
 
-def check_a_metre_without_mined_beat_patterns_is_refused(tmp_path: Path) -> None:
-    with pytest.raises(AssertionError, match="4/4 crotchet beat"):
-        draw_rhythm(subject_durations=(Fraction(3, 4),), metre=(3, 4), n_bars=1, table=_table(tmp_path),
+def check_a_metre_whose_beat_is_not_a_crotchet_is_refused(tmp_path: Path) -> None:
+    """The mine records the CROTCHET beat, so a metre whose beat is something else has no patterns.
+    6/8's beat is a dotted crotchet; x/4's is a crotchet whatever the numerator (2026-09-19)."""
+    with pytest.raises(AssertionError, match="CROTCHET beat"):
+        draw_rhythm(subject_durations=(Fraction(3, 4),), metre=(6, 8), n_bars=1, table=_table(tmp_path),
                     rng=random.Random(1))
+
+
+def check_any_crotchet_beat_metre_draws_its_numerator_of_beats_per_bar(tmp_path: Path) -> None:
+    """A 3/4 bar is three crotchet beats and a 2/4 bar is two: nothing in the draw knows about bars,
+    so the metre decides only the beat COUNT."""
+    table = _table(tmp_path)
+    for metre, bars, expected in (((3, 4), 4, 12), ((2, 4), 3, 6), ((4, 4), 2, 8)):
+        beats = draw_rhythm(subject_durations=(Fraction(metre[0] * bars, 4),), metre=metre,
+                            n_bars=bars, table=table, rng=random.Random(3))
+        assert len(beats) == expected, f"{metre} x {bars} bars gave {len(beats)} beats"
+        assert beats[0].onsets[:1] == (0,), "the countersubject still enters on the downbeat"
 
 
 def check_figure_verbs_keep_their_shapes(tmp_path: Path) -> None:

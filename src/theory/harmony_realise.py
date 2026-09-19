@@ -2,6 +2,7 @@
 
 from fractions import Fraction
 
+from theory.sg_constants import CONSONANT_INTERVAL_CLASSES
 from theory.harmony_scale import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
@@ -10,31 +11,72 @@ from theory.harmony_scale import (
 )
 
 
-def tie_suspensions(notes: list, metre: tuple[int, int]) -> list:
-    """Merge contiguous equal-pitch pairs whose second note attacks on a
-    strong beat into one held note (a suspension tie).
+# A suspension is a DISSONANCE: the diatonic interval classes that are not (unison, 3rd, 5th,
+# 6th) -- the project's one consonance set, so this cannot drift from the laws that price it.
+_DIATONIC: int = 7
+# "Resolves DOWN by step": a diatonic second below, which is one or two semitones.
+_STEP_SEMITONES: frozenset[int] = frozenset({1, 2})
 
-    Single source of truth for the suspension tie (#0037, A007): the
-    solver (#0037) emits a suspension as a re-articulated equal-pitch
-    repeat -- the prep struck on a weak beat, the held note re-struck on
-    the strong beat. Realised as two attacks, R015 reads it as an
-    unprepared dissonance (the held note ATTACKS, it does not sustain).
-    Merging the pair into one sustained note is what makes
-    piece_checker._dissonance_justified see a suspension (cur.onset <
-    position, resolving down by step). Every realiser that can carry a
-    suspension -- the statement realiser (the CS gate), the episode,
-    entry, and exordium renderers, and the cadence renderer (on the
-    soprano line its suspension splice writes, #0361) -- routes through
-    THIS function so the gate verdict and the rendered surface agree. A
-    material with no equal-pitch strong-beat repeat (every non-suspension
-    line) is returned unchanged, so the merge is byte-identical off the
-    suspension path.
 
-    The held note keeps every field it carries (its local key, its
-    ornament sign) and only lengthens. A re-struck note that itself
-    carries an ornament sign is refused: tying it away would silently
-    drop the sign (#0361 -- the cadence renderer is the first caller
-    whose notes can be signed at tie time)."""
+def _sounding_against(*, notes: list, voice: int, when: Fraction) -> list:
+    """Every OTHER voice's note sounding at *when* (onset inclusive, release exclusive)."""
+    return [n for n in notes
+            if n.voice != voice and n.onset <= when < n.onset + n.duration]
+
+
+def _resolves_down_by_step(*, later: list, held) -> bool:
+    """Does the held note move straight down by a step when it ends? A suspension resolves; a
+    repeated note that leaps away, holds on, or rises is not one."""
+    nxt = [n for n in later if n.onset == held.onset + held.duration]
+    return bool(nxt) and 0 < held.pitch - nxt[0].pitch <= max(_STEP_SEMITONES)
+
+
+def _is_suspension(*, notes: list, voice: int, prep, restruck) -> bool:
+    """Is this re-articulated pair a real suspension? It must be DISSONANT where it is held --
+    that is what distinguishes a suspension from an ordinary repeated note, and it is the whole
+    reason the tie exists -- and it must RESOLVE DOWN BY STEP.
+
+    Everything needed is already in *notes*: the function receives every voice. The old test
+    looked only at the pair's own silhouette (equal pitch, contiguous, strong beat), which is the
+    silhouette of any repeated note, and so rewrote 17% of the committed library's subjects."""
+    under: list = _sounding_against(notes=notes, voice=voice, when=restruck.onset)
+    dissonant: bool = any(
+        (restruck.degree - other.degree) % _DIATONIC not in CONSONANT_INTERVAL_CLASSES  # lawcheck: L028 degree difference mod 7 -> interval class (an identity, same unit)
+        for other in under)
+    later: list = [n for n in notes if n.voice == voice and n.onset > restruck.onset]
+    return bool(under) and dissonant and _resolves_down_by_step(later=later, held=restruck)
+
+
+def tie_suspensions(notes: list, metre: tuple[int, int],
+                    voices: frozenset[int] | None = None) -> list:
+    """Merge a re-articulated SUSPENSION into the one held note it was meant to be.
+
+    Single source of truth for the suspension tie (#0037, A007). The solver decides a suspension
+    with full harmonic context -- consonant at the prep, dissonant where it is held, resolving
+    down by step -- and then EMITS it as a re-articulated equal-pitch repeat, because the attack
+    pattern is drawn and pinned before pitch is solved, so the solve cannot remove an attack. The
+    intent is therefore not carried, and this function reconstructs it.
+
+    It reconstructs it by testing what a suspension IS, not what one looks like. A dissonance
+    where the note is held, and a resolution down by step. #0037 shipped the silhouette test
+    instead -- equal pitch, contiguous, second on a strong beat -- and claimed "off the
+    suspension path no equal-pitch strong-beat repeat exists, so the merge is byte-identical".
+    That is false and was never checked: 455 of the committed library's 2662 rows (17%) hold a
+    SUBJECT of exactly that shape, plus 157 countersubjects, and every one of them was being
+    silently rewritten at render -- a certified subject sounding as something else, with its note
+    count changed and no warning. An ordinary repeated note is now left alone.
+
+    *voices* restricts WHICH voices may be merged; every note is still read for the harmonic
+    test. The two are different questions -- who the caller means to tie, and whether what it
+    points at is a suspension -- and conflating them is what the cadence renderer had to work
+    around: it passed the soprano ALONE so the old shape test could not reach the template basses,
+    which "re-strike their dominant on strong beats by design". Passing a single voice also hides
+    the harmony, and nothing sounding under a line means nothing on it can be a suspension. None
+    (the default) makes every voice eligible.
+
+    The held note keeps every field it carries (its local key, its ornament sign) and only
+    lengthens. A re-struck note that itself carries an ornament sign is refused: tying it away
+    would silently drop the sign (#0361)."""
     from dataclasses import replace
     from theory.metre import is_strong_beat_onset
 
@@ -42,15 +84,18 @@ def tie_suspensions(notes: list, metre: tuple[int, int]) -> list:
     for n in notes:
         by_voice.setdefault(n.voice, []).append(n)
     merged: list = []
-    for _voice, vnotes in sorted(by_voice.items()):
+    for voice, vnotes in sorted(by_voice.items()):
         vnotes.sort(key=lambda n: n.onset)
         out: list = []
+        eligible: bool = voices is None or voice in voices
         for n in vnotes:
             if (
-                out
+                eligible
+                and out
                 and out[-1].pitch == n.pitch
                 and out[-1].onset + out[-1].duration == n.onset
                 and is_strong_beat_onset(onset=n.onset, metre=metre)
+                and _is_suspension(notes=notes, voice=voice, prep=out[-1], restruck=n)
             ):
                 assert n.ornament is None, (
                     f"tie_suspensions: the re-struck pitch {n.pitch} at onset {n.onset} "

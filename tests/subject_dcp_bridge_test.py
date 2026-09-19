@@ -11,13 +11,13 @@ import pytest
 import subject_generator.subject_dcp_bridge as bridge
 from counterpoint.frame import MODE_PLAIN
 from counterpoint.solve_register import neutral_voice_ranges
-from subject_generator.subject_dcp_bridge import _resolve_slots, _solver_ranges
+from subject_generator.subject_dcp_bridge import resolve_slots, _solver_ranges
 from subject_generator.subject_dcp_brief import build_search_brief
 
 
 def check_dominant_slot_raises_the_minor_leading_tone() -> None:
     # Am: natural 7th is G (pc 7); the dominant E major raises it to G# -> raised {7}.
-    slots = _resolve_slots(home_key="Am", skeleton=["i", "V"], n_bars=2, metre=(4, 4))
+    slots = resolve_slots(home_key="Am", skeleton=["i", "V"], n_bars=2, metre=(4, 4))
     assert len(slots) == 2
     tonic, dominant = slots
     assert tonic.local_key == "Am" and dominant.local_key == "Am"
@@ -29,7 +29,7 @@ def check_dominant_slot_raises_the_minor_leading_tone() -> None:
 
 
 def check_major_dominant_needs_no_raise() -> None:
-    slots = _resolve_slots(home_key="C", skeleton=["I", "V"], n_bars=1, metre=(4, 4))
+    slots = resolve_slots(home_key="C", skeleton=["I", "V"], n_bars=1, metre=(4, 4))
     assert all(s.raised_natural_pcs == frozenset() for s in slots), (
         "in major the dominant's third is already the diatonic leading tone"
     )

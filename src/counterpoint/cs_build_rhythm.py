@@ -18,8 +18,9 @@ from counterpoint.cs_build_table import ATTACK_BUCKETS, BEAT_SLOTS, CsFigureTabl
 
 CELL: Fraction = Fraction(1, 16)
 HOLD: str = "hold"
-_METRE: tuple[int, int] = (4, 4)
-_BEATS_PER_BAR: int = 4
+# The beat the mine records: a crotchet, i.e. a metre whose denominator is 4. Its LENGTH in grid slots is
+# BEAT_SLOTS; how many fill a bar is the metre's numerator, which is the only thing a metre decides here.
+_BEAT_DENOMINATOR: int = 4
 
 
 @dataclass(frozen=True)
@@ -46,10 +47,10 @@ def subject_attack_buckets(durations: tuple[Fraction, ...], n_beats: int) -> lis
 def draw_rhythm(*, subject_durations: tuple[Fraction, ...], metre: tuple[int, int], n_bars: int,
                 table: CsFigureTable, rng: random.Random) -> list[CsBeat]:
     """One countersubject rhythm over *n_bars* against the subject's *subject_durations*."""
-    assert tuple(metre) == _METRE, (
-        f"the countersubject figure mine records the 4/4 crotchet beat on the 16th grid; a {metre} frame has no "
-        f"beat patterns -- sweep a 4/4 line frame, or mine that metre's patterns first")
-    n_beats: int = _BEATS_PER_BAR * n_bars
+    assert metre[1] == _BEAT_DENOMINATOR, (
+        f"the countersubject figure mine records the CROTCHET beat on the 16th grid; a {metre} frame's beat is not "
+        f"a crotchet, so it has no patterns -- compose that metre in x/4, or mine its own beat first")
+    n_beats: int = metre[0] * n_bars  # lawcheck: L028 beats per bar (count) times bars (count) -- one unit, a coordinate conversion
     beats: list[CsBeat] = []
     for beat, subject_bucket in enumerate(subject_attack_buckets(subject_durations, n_beats)):
         row: dict[int, int] = table.beat_attacks[subject_bucket]

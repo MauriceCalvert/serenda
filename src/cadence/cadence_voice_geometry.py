@@ -118,13 +118,13 @@ def _tie_suspension(
 
     Scoped to the soprano line -- the one the splice writes -- and only when a suspension was
     drawn: the template basses re-strike their dominant on strong beats by design (composta's
-    5-5, doppia's doubled dominant, trillata's pulsing 5-5-5), which an all-voice tie would
-    merge."""
+    5-5, doppia's doubled dominant, trillata's pulsing 5-5-5), and those re-strikes are not the
+    splice's business. The scope is passed as `voices`, NOT by withholding the other parts: the
+    tie tests the soprano's dissonance against what sounds under it, so a soprano handed its own
+    line alone has no harmony to be dissonant with and can never tie."""
     if spec.suspension is None:
         return notes
-    soprano: list[Note] = [n for n in notes if n.voice == soprano_voice]
-    others: list[Note] = [n for n in notes if n.voice != soprano_voice]
-    return tie_suspensions(notes=soprano, metre=metre) + others
+    return tie_suspensions(notes=notes, metre=metre, voices=frozenset({soprano_voice}))
 
 
 def _voice_raw(

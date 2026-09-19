@@ -1,12 +1,16 @@
-"""The shared suspension tie keeps what it holds (#0361).
+"""The shared suspension tie: what it merges, what it keeps (#0361), and what it must not touch.
 
 `theory.harmony.tie_suspensions` is the single source of truth for merging a re-struck
-equal-pitch strong-beat pair into one held note. The cadence renderer is the first caller whose
-notes can carry an ornament sign and a local key at tie time, so the tie's contract is pinned
-here, each property with the input it must refuse:
-  * the held note keeps its local key and its ornament sign, and only lengthens;
-  * a re-struck note that carries a sign is refused (tying it away would drop the sign);
-  * a repeat into a WEAK beat is not a suspension and stays struck.
+equal-pitch pair into the one held note the solver meant. It reconstructs an intent the solver
+does not carry -- the attack pattern is drawn and pinned before pitch is solved, so the solve
+cannot remove an attack -- and it reconstructs it by testing what a suspension IS: a DISSONANCE
+where the note is held, RESOLVING DOWN BY STEP.
+
+It used to test the silhouette instead (equal pitch, contiguous, second on a strong beat), which
+is the silhouette of any repeated note. That rewrote the SUBJECT of 455 of the committed
+library's 2662 rows at render, and 157 countersubjects -- a certified line sounding as something
+else, with its note count changed and no warning -- so every must-reject below is a measured
+regression, not a hypothetical.
 """
 
 from dataclasses import replace
@@ -21,31 +25,96 @@ from theory.harmony import tie_suspensions
 _METRE: tuple[int, int] = (4, 4)
 _HALF: Fraction = Fraction(1, 2)
 _QUARTER: Fraction = Fraction(1, 4)
+_BEAT_2: Fraction = Fraction(1, 4)
+_BEAT_3: Fraction = Fraction(1, 2)
+_BEAT_4: Fraction = Fraction(3, 4)
 _C5: int = 72
+_B4: int = 71          # the step below C5: where a suspension on C5 resolves
+_G5: int = 79          # a leap away from C5: not a resolution
+_E3: int = 52          # a 6th under C5 -- consonant, the preparation
+_D3: int = 50          # a 7th under C5 -- dissonant, what makes it a suspension
+_C3: int = 48          # an octave under C5 -- consonant, an ordinary repeat
 
 
-def _note(onset: Fraction, duration: Fraction, **fields: object) -> Note:
-    return Note(pitch=_C5, onset=onset, duration=duration, voice=0, degree=1, **fields)
+def _upper(onset: Fraction, duration: Fraction, pitch: int = _C5, degree: int = 1,
+           **fields: object) -> Note:
+    return Note(pitch=pitch, onset=onset, duration=duration, voice=0, degree=degree, **fields)
+
+
+def _lower(onset: Fraction, duration: Fraction, pitch: int, degree: int) -> Note:
+    return Note(pitch=pitch, onset=onset, duration=duration, voice=1, degree=degree)
+
+
+def _texture(prep: Note, restruck: Note, resolution: Note) -> list[Note]:
+    """The upper line over a bass that is consonant at the prep and dissonant under the hold."""
+    return [prep, restruck, resolution,
+            _lower(_BEAT_2, _QUARTER, _E3, 3), _lower(_BEAT_3, _HALF, _D3, 2)]
+
+
+def _suspension(**restruck_fields: object) -> tuple[Note, list[Note]]:
+    """C5 prepared on beat 2 over a consonant E, re-struck on beat 3 where the bass has moved to
+    D (a dissonant 7th), resolving down by step to B4 on beat 4 -- a textbook 7-6 suspension.
+    Returns (the prep, the whole two-voice texture)."""
+    prep: Note = _upper(_BEAT_2, _QUARTER)
+    return prep, _texture(prep, _upper(_BEAT_3, _QUARTER, **restruck_fields),
+                          _upper(_BEAT_4, _QUARTER, pitch=_B4, degree=7))
+
+
+def check_a_real_suspension_is_tied() -> None:
+    """The one thing the function exists for: the re-articulation becomes one held note."""
+    _prep, texture = _suspension()
+    upper = [n for n in tie_suspensions(notes=texture, metre=_METRE) if n.voice == 0]
+    assert len(upper) == 2, upper
+    assert upper[0].onset == _BEAT_2 and upper[0].duration == _HALF, upper[0]
 
 
 def check_the_held_note_keeps_its_fields() -> None:
-    """A C5 held from beat 1 absorbs its beat-3 re-strike and keeps its key and trill sign."""
-    held: Note = _note(Fraction(0), _HALF, local_key="C", ornament=ORNAMENT_TRILL)
-    restruck: Note = _note(_HALF, _QUARTER, local_key="C")
-    tied: list[Note] = tie_suspensions(notes=[held, restruck], metre=_METRE)
-    assert tied == [replace(held, duration=_HALF + _QUARTER)], tied
+    """The held note keeps its local key and its trill sign, and only lengthens (#0361)."""
+    prep, texture = _suspension()
+    signed: Note = replace(prep, local_key="C", ornament=ORNAMENT_TRILL)
+    texture = [signed if n is prep else n for n in texture]
+    tied = [n for n in tie_suspensions(notes=texture, metre=_METRE) if n.voice == 0]
+    assert tied[0] == replace(signed, duration=_HALF), tied[0]
 
 
 def check_a_signed_restrike_is_refused() -> None:
-    """Must-reject: the re-struck note carries the sign, so merging it would lose the ornament."""
-    held: Note = _note(Fraction(0), _HALF)
-    restruck: Note = _note(_HALF, _QUARTER, ornament=ORNAMENT_TRILL)
+    """Must-reject: the re-struck note carries the sign, so merging it would drop the ornament."""
+    _prep, texture = _suspension(ornament=ORNAMENT_TRILL)
     with pytest.raises(AssertionError, match="ornament"):
-        tie_suspensions(notes=[held, restruck], metre=_METRE)
+        tie_suspensions(notes=texture, metre=_METRE)
 
 
 def check_a_weak_beat_restrike_stays_struck() -> None:
-    """Must-reject for the metre gate: a repeat into beat 2 of 4/4 is not tied."""
-    first: Note = _note(Fraction(0), _QUARTER)
-    weak: Note = _note(_QUARTER, _QUARTER)
+    """Must-reject for the metre gate: a repeat into beat 2 of 4/4 is not a suspension."""
+    first: Note = _upper(Fraction(0), _QUARTER)
+    weak: Note = _upper(_QUARTER, _QUARTER)
     assert tie_suspensions(notes=[first, weak], metre=_METRE) == [first, weak]
+
+
+def check_a_consonant_repeat_on_a_strong_beat_stays_struck() -> None:
+    """Must-reject, and THE regression: same shape, same strong beat, but consonant underneath.
+    An ordinary repeated note is melodic material, not a suspension, and must survive intact."""
+    texture: list[Note] = [
+        _upper(_BEAT_2, _QUARTER), _upper(_BEAT_3, _QUARTER),
+        _upper(_BEAT_4, _QUARTER, pitch=_B4, degree=7),
+        _lower(_BEAT_2, Fraction(3, 4), _C3, 1)]
+    upper = [n for n in tie_suspensions(notes=texture, metre=_METRE) if n.voice == 0]
+    assert len(upper) == 3, f"a consonant repeat was tied away: {upper}"
+
+
+def check_a_dissonant_repeat_that_does_not_resolve_stays_struck() -> None:
+    """Must-reject: dissonant where held, but it LEAPS away. A suspension resolves down by step;
+    without the resolution it is an unprepared dissonance and the checker should say so."""
+    prep: Note = _upper(_BEAT_2, _QUARTER)
+    texture: list[Note] = _texture(prep, _upper(_BEAT_3, _QUARTER),
+                                   _upper(_BEAT_4, _QUARTER, pitch=_G5, degree=5))
+    upper = [n for n in tie_suspensions(notes=texture, metre=_METRE) if n.voice == 0]
+    assert len(upper) == 3, f"a non-resolving dissonance was tied away: {upper}"
+
+
+def check_an_unaccompanied_line_is_never_tied() -> None:
+    """Must-reject: a solo statement has nothing sounding under it, so no note of it can be a
+    suspension. This is the exposition's opening subject -- the case that exposed the defect."""
+    solo: list[Note] = [_upper(Fraction(0), _HALF), _upper(_HALF, _QUARTER),
+                        _upper(_BEAT_4, _QUARTER, pitch=_B4, degree=7)]
+    assert tie_suspensions(notes=solo, metre=_METRE) == solo

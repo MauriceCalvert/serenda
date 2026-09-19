@@ -23,7 +23,7 @@ from counterpoint.library import fill_library
 from counterpoint.pair_export import subject_zones, to_generated_pair
 from counterpoint.solve_complex import solve_frozen_subject
 from counterpoint.solve_layered import FrozenVoice
-from subject_generator.subject_dcp_bridge import _resolve_slots, _solver_ranges
+from subject_generator.subject_dcp_bridge import resolve_slots, _solver_ranges
 
 
 class _Brief:
@@ -52,7 +52,7 @@ def _frozen_subject():
 def _frame(invertibility: str) -> SolveFrame:
     return SolveFrame(
         metre=(4, 4), window=default_window(),
-        slots=_resolve_slots(home_key="C", skeleton=["I"], n_bars=1, metre=(4, 4)),
+        slots=resolve_slots(home_key="C", skeleton=["I"], n_bars=1, metre=(4, 4)),
         voice_ranges=_solver_ranges(brief=_Brief()), n_bars=1, invertibility=invertibility)
 
 
