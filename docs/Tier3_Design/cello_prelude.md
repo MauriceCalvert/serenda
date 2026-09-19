@@ -2791,3 +2791,68 @@ than modelled. What it would REPLACE is the anchor-as-constraint layer (S3e's ro
 and its pin); what it KEEPS is the plan layer (S2), the harmonic walk and its applied dominants (S3a/S3b),
 the family's cell and shape vocabulary (S4d -- which becomes the rolling chord's own material), and the
 stated close (S6a).
+
+### 18.6 The line DOES decompose into woven conjunct voices -- and the count is per PIECE [MEAS]
+
+The probe. Assign every onset of the merged line to one of k voices so as to MINIMISE the total absolute
+melodic motion of all k voices summed, solved exactly by dynamic programming. **One parameter, k** -- no
+register threshold, no reach limit, no retirement window, none of the invented numbers a
+nearest-continuation rule needs and which would decide the answer by themselves.
+
+**The null matters and my first one was wrong.** Shuffling the notes' order WITHIN EACH BAR leaves the
+cost almost unchanged (1007 at k=2 came out 0.93x, i.e. the shuffle decomposed *cheaper*) -- because a
+within-bar shuffle preserves the bar's pitch multiset and therefore its register bands, which is exactly
+what the method measures. It cannot test them. The null that can is a GLOBAL shuffle, which breaks the
+bands. Recorded because the first number looked like a refutation and was an artefact of the test.
+
+Against the global-shuffle null, how much cheaper the real line decomposes:
+
+| | k=2, bars 1-12 | k=3, bars 1-12 | k=2, bars 1-24 | k=3, bars 1-24 | verdict |
+|---|---|---|---|---|---|
+| **BWV 1007** | 1.18x | **1.60x** | 1.36x | **1.75x** | **THREE voices** |
+| BWV 1008 | **1.23x** | 1.02x | **1.44x** | 1.27x | TWO voices |
+| BWV 1009 | **1.92x** | 1.69x | **1.64x** | 1.50x | TWO voices |
+
+**Stable across both window lengths, and the count is a property of the PIECE, not of the family.** 1007
+-- the piece the operator named -- is the three-voice one: a bass, a connective inner voice, and a
+soprano. That is his *"2 melodies... connected by the rolling chords"* with the connective tissue counted
+as the voice it is.
+
+BWV 1007's three voices over bars 1-24:
+
+| | notes | mean pitch | span | repeat | step | **leap** | median |move| |
+|---|---|---|---|---|---|---|---|
+| bass | 109 | 49.4 | 36-57 | 0.49 | 0.44 | **0.06** | 1 |
+| inner | 113 | 50.5 | 43-59 | 0.54 | 0.35 | **0.11** | **0** |
+| top | 160 | 56.7 | 50-63 | 0.42 | 0.46 | **0.13** | 1 |
+
+### 18.7 The number that convicts the anchor design
+
+**Bach's real voices are CONJUNCT. Our modelled strands are not.**
+
+| | leap share |
+|---|---|
+| BWV 1007's three decomposed voices | **0.06 / 0.11 / 0.13** |
+| BWV 1009's two decomposed voices | **0.16 / 0.17** |
+| our composed TOP strand, after S3e's improvement | **0.333** (S13.7) |
+| our composed BASS strand | **0.512** (S13.1) |
+
+Ours leap three to eight times more often than any voice in the family. That is not a tuning gap: an
+anchor is one pitch a bar joined to the next by whatever the figure happens to do, so its "melodic
+motion" is an artefact of the figure, not a line. **A voice is conjunct because it is a voice.** This is
+the strongest single argument for the redirection and it is independent of the ear.
+
+### 18.8 What the probe does NOT settle
+
+- **It has no FILLER category.** Every onset is assigned to some voice, so it answers *how many voices
+  does this line imply* but not *which notes are melody and which are the rolling chord*. 1007's bass
+  comes out at 4.5 notes a bar here against `figure_level`'s 2.71 bass strikes a bar, and the difference
+  is exactly the notes a filler category would absorb. S18.4's first two requirements stand unmet.
+- **The voices are not cleanly stacked.** Over 24 bars 1007's bass and inner have means 49.4 and 50.5 --
+  they overlap, and are told apart by MOTION (median move 1 against 0, repeat 0.49 against 0.54) rather
+  than by register. So a two- or three-band register model would not reproduce them.
+- **k is chosen by the measurement, not by the model file.** If the count is a per-piece property then a
+  model plan must carry it, and the two promoted models would carry 3 (1007) and 2 (1009).
+- The probe is scratch, not a promoted miner: it reuses strands' `_tones` and `_select` (A007) but writes
+  no `voices.yaml`. Promoting it is S18.5's job and should wait until the filler category exists, or the
+  promoted numbers would have to be re-derived immediately.
