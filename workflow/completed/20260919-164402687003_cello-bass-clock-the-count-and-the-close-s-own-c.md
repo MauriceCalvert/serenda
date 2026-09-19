@@ -61,7 +61,7 @@ convict the same thing S13.7 named; the same owed ruling.
 **Bob, blind, one reader per piece: NOT FIT on both**, converging on the unbuilt CLOSE (S6) as fault one
 on both pieces. One of his faults is ours and measured: runs of three identical adjacent semiquavers
 (1002 bars 17, 22; 1013 bars 42, 72). The cells are the family's three double-repeat shapes, which Bach
-wrote once each -- 3 cells in 598 -- and we draw at 1.2-1.9%. Filed #0489: `shape_matrices` normalises
+wrote once each -- 3 cells in 598 -- and we draw at 1.2-1.9%. Filed #0491: `shape_matrices` normalises
 each shape to its own total, so a shape whose tokens have no freedom keeps its whole mass where a leap
 shape loses most of its realisations to the band. His "dropped stitch" at 1002 bar 7 is refuted: the
 trace reports 0 rests and that cell drew the family's own `1.2.3|-1 -1`, whose onset grid starts at slot 1.

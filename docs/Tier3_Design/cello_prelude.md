@@ -764,7 +764,7 @@ choice the mined data does not make for us):
   error-clean piece the 1009 model has produced**. Owed by S3g: the exact PEDAL clock over-strikes on
   1009 (3.14 against his 2.194) and its ruling is the operator's (S14.7.8).
 - **S5 — the checker.** The three changes of §8.6 with their must-reject fixtures and the Bach calibration
-  test. Now also owes the style law of #0489: three identical ADJACENT notes inside one cell is a shape
+  test. Now also owes the style law of #0491: three identical ADJACENT notes inside one cell is a shape
   Bach wrote three times in 598 cells, and the line draws it two to four times as often.
 - **S6 — chords, close, render, and the ear.** Rolled chords, the VPO render, then seeds delivered for the operator's
   ear (the only acceptance gate). **S6a (the stated close) DONE 2026-09-19** (section 16): the last bar
@@ -2043,7 +2043,7 @@ knowingly, because it is what the approved audio was drawn with. `clock.strikes_
 - **`literal_repeat` got worse, not better**: pinning a window's opening note to the anchor makes
   consecutive windows start alike. Seed 1003 carries 5 and seed 1004 one, where S3e's carried 3 and 0.
   (Under S14.7 seed 1003 carries 8. A different repeat grain -- three identical ADJACENT notes inside
-  one cell -- is #0489.)
+  one cell -- is #0491.)
 - **The upper strand has no clock.** Everything here is the bass. Bach's top arrives at a LATER onset
   0.70-0.79 of the time (S13.2) and nothing draws that; the roof is still only a pitch.
 
@@ -2545,7 +2545,7 @@ Recorded so they are not re-raised.
   the model's, promoted and sourced.
 
 His remaining faults are not the close: thirty bars with no register event (the arch, R9, unbuilt), the
-second strand switching off where the gap band is narrow, and the literal repeats of #0489.
+second strand switching off where the gap band is narrow, and the literal repeats of #0491.
 
 ## 17. The clock generalised: operator rulings of 2026-09-19, and the family's own numbers [MEAS]
 

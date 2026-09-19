@@ -50,7 +50,7 @@ onsets at 1/16 and 1009's 11, straight into the chord. "The chord has no fifth":
 G2+B3+G4, root-third-root, and the omission is promoted and sourced.
 
 His remaining faults are not the close: thirty bars with no register event (the arch, R9, unbuilt), the
-second strand switching off where the gap band is narrow, and #0489's literal repeats.
+second strand switching off where the gap band is narrow, and #0491's literal repeats.
 
 Delivered `d:\downloads\serenda\cello_close` -- seeds 1002 and 1001, both error-clean, `--tempo 59
 --target vpo`. One rendering each, no before-version (his ruling of 2026-09-19).
