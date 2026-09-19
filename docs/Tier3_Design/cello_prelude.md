@@ -2299,3 +2299,130 @@ trimmed:
   `domain_top` (the roof it reaches) as the third strand of the plan in its own file.
 
 Confirmed a pure move: seeds 1000-1004 recompose byte-identical `.note` files.
+
+## 15. Where the line SITS: the tessitura, and a degree table counted twice (2026-09-19)
+
+The operator, on seed 1002: *"the tessitura leans heavily to the bottom"*. `register.yaml` says Bach's
+median pitch is **53 or 54 in every one of the six preludes, in every key**, and nothing in the engine
+reads it. This section measures which layer the drift is in, and fixes the one thing that is a bug.
+
+### 15.1 The band is right; the line sits LOW INSIDE it [MEAS]
+
+The scale-free quantity is the bar median's HEIGHT IN ITS OWN BAR, `(median - lo) / (hi - lo)`. It
+separates "the band is seated low" from "the line sits low inside its band". From `register.yaml`
+`per_bar` for Bach, and from the composed `.note` for ours:
+
+| | bars | piece median | bar lo | bar hi | span | **height in bar** |
+|---|---|---|---|---|---|---|
+| BWV 1007 | 42 | 54 | 44 | 60 | 16 | **0.653** |
+| BWV 1008 | 63 | 53 | 45 | 61 | 13 | **0.562** |
+| BWV 1009 | 88 | 53 | 43 | 60 | 15 | **0.600** |
+| BWV 1010 | 91 | 54 | 41 | 60 | 18 | **0.571** |
+| BWV 1011 intro | 26 | 53 | 40.5 | 60 | 17.5 | **0.707** |
+| BWV 1012 | 104 | 57 | 51 | 64 | 12 | **0.500** |
+| ours, 1002 (1007) | 42 | **50** | 43 | 58.5 | 16 | **0.525** |
+| ours, 1000 (1007) | 42 | 55 | 45 | 64 | 16 | **0.500** |
+| ours, 1003 (1007) | 42 | **50** | 43 | 57.5 | 16 | **0.500** |
+| ours, 1013 (1009) | 88 | 52 | 45 | 60 | 12.5 | **0.433** |
+| ours, 1001 (1009) | 88 | 53 | 47 | 60 | 12 | **0.444** |
+| ours, 1007 (1009) | 88 | 52 | 44 | 60 | 15 | **0.430** |
+
+**Every Bach prelude sits at 0.500 or above; every piece of ours sits at 0.525 or below.** The bands are
+Bach's -- our bar lo and hi are within a semitone or two of his, and the span is his -- so the drift is
+not the bass band and not the gap band. It is where the line's weight lies between the two anchors. On
+the 1007 pair it accounts for about two semitones of the three-and-a-half we are low; on the 1009 model,
+where we sit at 0.43 against his 0.60, it is the whole of it.
+
+### 15.2 The `opening` table counts DEGREES and is spent per POSITION [MEAS]
+
+`solo_line_cell_weights._opening` prices a cell's first note as `tables.opening[(position +
+root_offset) % 7]` -- the family's share of the diatonic degree that note takes above the chord root.
+Positions run from the bar's ANCHOR (0) to its ROOF, and a band of ten seats therefore sounds the low
+degrees TWICE: positions 0 and 7 are both the root, 1 and 8 both the second, 2 and 9 both the third.
+Each is given the degree's whole share, so a degree the band happens to sound twice is counted twice.
+
+Measured on seed 1002's own 168 cells:
+
+| degree above the root | ours | the family |
+|---|---|---|
+| 0 | **0.363** | 0.271 |
+| 1 | 0.030 | 0.038 |
+| 2 | **0.226** | 0.311 |
+| 3 | 0.065 | 0.060 |
+| 4 | **0.226** | 0.164 |
+| 5 | 0.012 | 0.047 |
+| 6 | 0.077 | 0.109 |
+
+And that is precisely what the two red opening-table checks report, seen from the free population's
+side: a cell that does NOT sound the anchor opens on the root **0.232** of the time on 1007 and
+**0.183** on 1009, against the family's [0.236, 0.309]. The arithmetic: in a ten-seat band a
+floor-excluded cell has one root seat (7) at 0.271 while the second and third degrees have two seats
+each, so the weights sum to 1.349 instead of 1 and the root's normalised share falls to 0.271/1.349 =
+**0.201**. The degrees that happen to sit twice in the band steal share from the ones that sit once.
+
+**The identical mistake was found and fixed one layer up, and its docstring records the cost.**
+`solo_line_top._offer`: *"The member's weight is spread over the pitches that sound it, never given to
+each of them... a per-pitch weight hands the count to whichever member happens to have most seats here.
+Measured that way the roof was a non-chord tone 0.486 of the time against this model's own 0.195."* The
+top anchor learned it; the cell's opening never did.
+
+### 15.3 The obvious repair is REFUTED by its own measurement (built, run once, reverted)
+
+The design was: spread a degree's measured share over the positions of this band that sound it, equally,
+in `_opening`. Prediction, written before the run: the per-position weights sum to 1 whatever the band's
+height, so the free population's root-opening share rises from 0.232 (1007) and 0.183 (1009) toward
+**0.271**, inside the family's [0.236, 0.309]; and the tessitura barely moves, because the spread halves
+positions 0-2 and 7-9 by the same factor and carries no upward push.
+
+**It went the wrong way.** Built, composed once on seed 1002, measured on its own 168 cells:
+
+| | before | after the spread | the family |
+|---|---|---|---|
+| degree 4 | 0.226 | **0.167** | 0.164 |
+| degree 5 | 0.012 | **0.060** | 0.047 |
+| degree 6 | 0.077 | 0.131 | 0.109 |
+| degree 2 | 0.226 | **0.190** | 0.311 |
+| degree 0 | 0.363 | **0.363** | 0.271 |
+| **root-opening share, cells that do NOT sound the anchor** | 0.169 | **0.103** | 0.271 |
+
+The middle degrees landed on the family's numbers, which is the spread working. But the quantity the two
+red checks actually measure moved AWAY from the family, and degree 0 did not move at all. Reverted.
+
+**The diagnosis, which is the deliverable.** The spread as written violates the very law it was copied
+from. `solo_line_top._offer` spreads a member's share over the **LIVE** pitches that sound it, and keeps
+the whole share when some are dead: *"A class whose pitches are all dead ends contributes nothing and
+keeps its share -- the draw renormalises what is left -- so a bar never borrows weight from a move the
+model did not make."* For a floor-excluded cell position 0 is DEAD -- the exclusive clock forbids it --
+so half of the root's share was spread onto a seat that cell can never use and was simply lost. That is
+why exactly the excluded population got worse.
+
+And degree 0 did not move because the table does not decide it: **83% of the cells that sound the anchor
+open ON it, and those are the clock's PIN, not a draw.**
+
+So the repair has to happen where LIVENESS is known, and that is the problem: `_opening` sits inside
+`shape_rows`, whose `lru_cache` key is `(shape, height, root_offset)` and carries no floor or pin. The
+floor and the pin are applied later, by `solo_line_cell_offer.offer`, to the already-summed matrices --
+by then the opening weights are baked in and cannot be renormalised per degree. **Moving the spread to
+the offer means moving the cache boundary**, and that cache is what makes 200 draws of a piece
+affordable (`solo_line_cell_weights`' own docstring: "Two bars whose register has the same shape share a
+cache entry"). Adding the floor bit to the key multiplies the entries; recomputing per window loses the
+cache. That trade is the design question, and it is not a one-line change.
+
+### 15.4 What is NOT built, with its target
+
+**Where the line's weight sits between the two anchors is still a by-product.** The target is measured
+and stated in S15.1: the bar median belongs at **0.56 of its band** at the family median, never below
+0.50, and Bach shapes it as an arc over the piece (`register.yaml` `arc.quarters`, 1007's four quarters
+at 55.0 / 52.0 / 54 / 57, `bar_median_trend` +0.87 semitones per 10 bars). Nothing reads either.
+
+**The degree table is still counted twice** (S15.2), which is a real bug on its own terms -- the weights
+sum to 1.349 rather than 1 in a ten-seat band -- and both red opening-table checks are its symptom. Its
+repair needs the cache boundary moved so the spread can see which seats the clock left live (S15.3).
+
+**The largest single downward pull is the PEDAL PIN, and it is the operator's own device.** 39.3% of seed
+1002's cells open at position 0, the bar's lowest note, and about 62 of those 66 are the pin, not the
+table. 1002 has 24 pedal bars of 42; the pedal clock carries every window and pins every one open, so 48
+cells of 168 -- 29% of the piece -- are required to start on the bar's lowest note. That is what he
+approved by ear at S14.4, and it is also what holds the tessitura down. The two cannot both be had as
+they stand, which makes this his ruling and not a number to move: either the pin stays and the cells
+above it must climb further, or the pin is drawn rather than exact over a pedal.
