@@ -131,15 +131,28 @@ def survivor_stem(*, result: DcpSubjectResult, rank: int) -> str:
 
 def write_top_n(
     *, ranked: list[DcpSubjectResult], n: int, out: Path, tempo: int,
+    stems: list[str] | None = None, prizes_always: bool = True,
 ) -> list[str]:
     """NAME every ranked survivor (survivor_stem) and write demo files for the top-*n* PLUS
     every prize ({tenth & twelfth} AND stretto) regardless of rank -- the rarest find is never
     left unrendered. Return the stem per survivor, parallel to *ranked*: every row is named,
     rendered or not (operator ruling 2026-09-15), so a name has demo files only when it is a
-    prize or in the top-n. Prizes get a `prize_` stem so their files stand out."""
-    stems: list[str] = [survivor_stem(result=r, rank=i) for i, r in enumerate(ranked)]
+    prize or in the top-n. Prizes get a `prize_` stem so their files stand out.
+
+    *stems* names the rows explicitly instead, for a caller whose rows are not a sweep's: the
+    `.mid` import (subject_dcp_import_write) names its rows after the operator's own import, so a
+    pinned stem says whose subject it is. None (the default) is the sweep's own naming.
+
+    *prizes_always* False renders exactly the top-*n* and no more. The prize override exists so a
+    RARE find is never buried; in an import every row is one subject with a different
+    countersubject, so if that subject strettos then nearly every row is a prize, and the override
+    would render the whole population instead of the shortlist asked for."""
+    assert stems is None or len(stems) == len(ranked), (
+        f"explicit stems ({len(stems or ())}) must be one per ranked survivor ({len(ranked)})")
+    if stems is None:
+        stems = [survivor_stem(result=r, rank=i) for i, r in enumerate(ranked)]
     for i, (result, stem) in enumerate(zip(ranked, stems)):
-        if i >= n and not result.is_prize:
+        if i >= n and not (prizes_always and result.is_prize):
             continue
         _write_survivor(result=result, stem=stem, out=out, tempo=tempo)
     return stems

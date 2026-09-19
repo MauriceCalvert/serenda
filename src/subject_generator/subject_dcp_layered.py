@@ -35,10 +35,10 @@ _LAYERED_SEED_BASE: int = 1000
 # CS2 rhythm-template draws per survivor. Gate 0 measured >= 4/6 first-solutions clean, so a
 # handful of draws reliably yields >= 1 admitted triple per octave-invertible survivor; the
 # per-subject dedup (subject_dcp_result_rank) keeps one, so more draws only raise the odds.
-_LAYERED_DRAW_LIMIT: int = 8
+LAYERED_DRAW_LIMIT: int = 8
 # Triple counterpoint at the octave: both new pairs (S x CS2, CS1 x CS2) octave-invertible,
 # the freedom the rotating-subject exposition needs (design S8 sec 2.1).
-_LAYERED_DISTANCES: tuple[int, int] = (7, 7)
+LAYERED_DISTANCES: tuple[int, int] = (7, 7)
 # The octave interval number a committed S x CS1 must certify for the triple to be admissible
 # (a non-octave S x CS1 can never yield an admitted triple, so it is not worth layering onto).
 _OCTAVE_INTERVAL: int = 8
@@ -154,7 +154,7 @@ def run_layered_sweep(
 
     task = partial(layer_one, length_bars=length_bars, metre=metre,
                    harmonic_rhythm=harmonic_rhythm,
-                   distances=_LAYERED_DISTANCES, limit=_LAYERED_DRAW_LIMIT)
+                   distances=LAYERED_DISTANCES, limit=LAYERED_DRAW_LIMIT)
     pairs_collected, ranked, completed_units, failed_units = run_pool(
         seeds=unit_seeds, unit_args=rows,
         unit_id=lambda s, ua: (ua["home_mode"], int(ua["subject_degrees"][0]), s),

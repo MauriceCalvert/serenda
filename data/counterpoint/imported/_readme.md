@@ -1,0 +1,147 @@
+# Imported subjects — subjects read from a `.mid`, not swept
+
+This tree holds subjects the OPERATOR wrote, imported from a monophonic `.mid`
+(`tools\dcp_subject_import.py`) and given a certified countersubject, answer and — on request —
+CS2 by the same machinery the sweep uses. It is the sibling of `..\subjects\`, the swept DCP
+library, and has that tree's layout exactly: one folder per frame
+(`<metre>_<bars>bar_<harmonic_rhythm>_<N>v`), one `subject_prizes.yaml` in it, the demo family
+beside it. Only two things differ, and both are the point (operator ruling 2026-09-19).
+
+**It is PIN-ONLY.** No blind seed draw reads it. A compose reaches an imported subject by naming
+both the library and the row:
+
+```
+.venv\Scripts\python.exe tools\compose.py --genre invention --subject-library imported --subject import_<name>_00
+```
+
+`DcpSubjectSource` resolves the tree from the brief's `subject_library` — a NAME
+(`common.constants.SUBJECT_LIBRARIES`), looked up in `subject_dcp_frame.library_root`, never a
+path built from text. `committed` is the default, so every existing brief draws exactly the
+library it always did.
+
+**It ACCUMULATES.** A sweep owns its frame folder and clears it before writing; an import must
+not, or a second imported subject would erase the first. So an import MERGES: the rows already in
+the frame are rebuilt from the manifest (`subject_dcp_render.result_from_survivor` — a row is a
+lossless render source), every row of the import NAME being written is dropped so a re-import
+replaces itself and nothing else, and the union is rewritten. **Every row keeps the stem it was
+written with**, because `--subject` pins by stem and a stem must not move when a later import is
+added beside it.
+
+## What one import writes
+
+One `.mid` gives ONE subject and a RANKED SHORTLIST OF COUNTERSUBJECTS for it — `import_<name>_00`
+best-first, `_01`, `_02`, … Each row is a full certified pair: the subject frozen, a solved
+countersubject, the derived tonal/real answer, the measured invertibility at the octave/tenth/
+twelfth and the viable stretto offsets. `--demos` renders the top few to `.mid`/`.note`/`.pdf` so
+the choice is made by ear, which is the only way it should be made.
+
+`--voices 3` then layers CS2 over the top `--layer-rows` of those rows (default 12) into the `_3v`
+frame beside it, through the sinfonia sweep's own per-survivor task. Uncapped it layers every row:
+87 rows of one probe import took eight minutes and produced 306 triples, far past what anyone
+auditions.
+
+## Both frame kinds, because a genre picks one
+
+An import writes the INVERTIBLE frame and its LINE frame (`..._2v` and `..._2v_line`) by default.
+The genre chooses which it draws -- the INVENTION draws the line frame, whose countersubject is
+CONSTRUCTED from Bach's countersubject figures; every other shipped genre draws the invertible
+frame, whose countersubject is SOLVED per invertibility mode. A subject written into one alone
+would be out of reach from half the roster. `--invertible true|false` narrows it to one; CS2
+(`--voices 3`) layers onto the invertible frame only, since a triple needs every pair
+octave-invertible.
+
+**A frame is a frame.** The folder is keyed by metre, bars and harmonic rhythm, so a compose
+reaches an imported subject only when its own brief resolves that same frame. The invention DRAWS
+its subject length per seed (1 or 2 bars, `subject_length_source: inventions`), so a 1-bar import
+is unreachable from a seed that drew 2 bars -- pick another seed, or import a 2-bar subject too.
+
+The rows are ranked by the sweep's own capability order, kept per COUNTERSUBJECT
+(`subject_dcp_result_rank.rank_countersubjects`): the sweep's dedup is by SUBJECT, which is right
+for a sweep and would collapse an import to one row, since every row here is the one subject.
+
+## Expect `ordinary`, not a prize
+
+A GRAIL (invertible at the tenth AND twelfth, strettable against both a delayed copy of itself and
+its melodic inversion) turned up in 33 of 75,896 swept pairs — 0.04%. An imported subject will
+usually list as `ordinary`, and that is not a failure: a certified countersubject and a clean
+answer are what a piece needs to play it. Whether the subject strettos is a property of the line
+the operator wrote, and the import measures it rather than chasing it.
+
+## What the import refuses, and what it only reports
+
+STRUCTURAL rules refuse, because the machinery cannot survive them:
+
+| refusal | why |
+|---|---|
+| more than one sounding note, or notes on two channels | the subject is one unaccompanied line |
+| an anacrusis, an off-grid onset, a line past its frame | the solver reads a budget-exact attack pattern on the 1/16 grid |
+| an opening degree other than 1 or 5 | the seat arithmetic (`degrees_to_midi_or_none`) and every library row reader rebuild only those two — and Bach opens on degree 3 in 2 of 54 measured expositions |
+| a close on no chord tone of ANY skeleton's final slot | a subject arrives on its closing harmony (`gesture_legal.arrives`) |
+| a note no skeleton can SPELL | the solver binds each attacked note to its slot's warranted spelling (`cell_pos_midi_table`); an alteration the table cannot offer makes every solve infeasible |
+| an ambitus beyond a twelfth | the register-neutral solve domain is built from that ceiling (`counterpoint.solve_register`) |
+
+Every OTHER check in `counterpoint.gesture_legal` — the six-note floor, two note values before the
+close, no augmented second, no four-note oscillation or palindrome — is the COMPOSER's own
+accept/reject. Those gate what the machine may write; an imported subject is the operator's. They
+are REPORTED by name and not enforced.
+
+## The subject chooses its own harmony
+
+The skeleton is not handed to the subject; the subject picks it. Every skeleton the frame can walk
+is enumerated, and one is kept only if the subject's last note is a chord tone of its FINAL slot and
+its slots can spell every note. The final slot is **drawn** rather than pinned to V
+(`subject_dcp_harmony`, operator ruling 2026-09-19): a sweep composes a subject to fit its harmony,
+so pinning costs it nothing, but an import must fit harmony to a GIVEN line, and a given line may
+cadence onto its own tonic. The engine already accepted exactly that on a 1-bar frame, whose single
+slot IS the tonic -- so the pin was never a principle, only what a multi-slot walk happened to do.
+
+Concretely: the full 4-bar Scarborough Fair phrase closes on its tonic. Under the pin no skeleton
+admitted it at all. Drawn, 17 do -- among them `i iv V i` and `i III V i`, the authentic cadence
+inside the subject -- and it yields 129 certified countersubjects.
+
+The sweep keeps the pin, so no committed frame changes.
+
+**Two refusals, two different fixes.** An empty skeleton set means either the close fits no final
+slot (re-end the line) or some note is unspellable (respell it, or import in a key whose scale
+contains it). The message says which; they are never reported as "no clean countersubject", which
+is a third thing entirely -- skeletons were solved and none certified.
+
+## A frame is more than its bars
+
+The line frame cannot be built outside 4/4: the countersubject figure mine records the crotchet beat
+of a 4/4 bar and nothing else (finding #0490). Since the INVENTION draws the line frame, a non-4/4
+import is reachable only through a brief that sets `invertible: true`, and even then the imitative
+Form's inversion device hits the same mine -- so an imitative piece in 3/4 cannot be composed today.
+The invertible frame itself sweeps fine in any metre; only the mined figures are 4/4.
+
+## Two things the import derives, and how to overrule them
+
+**The bar count** is the last note's release rounded up to the next bar. `--bars` overrides it.
+
+**The head's note count** decides the Kopf/Fortspinnung/Kadenz split (one number; `subject_zones`
+does the rest) and it is *not* bookkeeping: `counterpoint.answer.derive_answer_type` reads the head
+to decide whether the answer comes out TONAL or REAL. The derivation is that a head arrives on its
+first note longer than everything before it (`1/8 1/8 1/8 1/4` is a four-note head), bounded by
+`HEAD_MAX_NOTES`; when the rhythm gives no such signal, `subject_zones`' own proportional split
+stands in rather than a new invention. `--head-notes` overrides both, and the override is the last
+word.
+
+## What is NOT read from the `.mid`
+
+**Gate times.** A duration is the inter-onset interval; a MIDI release is a gate time, never
+notation (CLAUDE.md, *Musical Analysis*). The release is read for one thing — where the line ends,
+which fixes the bar count. No attempt is made to tell a short gate from a rest, because MIDI cannot
+distinguish them. The consequence, stated rather than hidden: **a rest written in the source reads
+as a longer preceding note.** A manifest row carries no per-note sounding length anyway
+(`subject_dcp_provenance.emit_gesture` refuses one), so a resting subject could not be committed
+even if it were detected.
+
+**The key.** `--key` names the key the `.mid` was written in, so its pitches read as degrees; the
+stored subject is keyless and is spelled in the accidental-free key of its MODE (C or Am), exactly
+as a swept row is. A chromatic pitch takes its sharp reading (ruling 2026-07-08).
+
+## Trap
+
+`tools\dcp_finalize_manifest.py` names a frame's rows by RANK and refuses a named row that
+disagrees with its rank. Imported rows are named after the import, not the rank, so **do not run
+the finalizer on this tree** — it is for a killed sweep of the committed library.

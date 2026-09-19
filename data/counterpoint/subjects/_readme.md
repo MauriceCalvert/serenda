@@ -117,6 +117,13 @@ came back the next day as complex sweeps, so `data/genres/canon.yaml` composes a
 
 `cs2_reference/` is a hand-kept reference, not a swept frame.
 
+**Subjects the operator wrote himself live NEXT DOOR, not here** (ruling 2026-09-19). A monophonic
+`.mid` imported by `tools\dcp_subject_import.py` gets its countersubject, answer and CS2 from this
+same machinery, but its rows are written to `data/counterpoint/imported/<frame>/` -- a PIN-ONLY
+tree no blind seed draw reads, which ACCUMULATES rather than being cleared, so a re-sweep of a
+frame here can never delete one. A compose names it with `--subject-library imported --subject
+import_<name>_00`. See `data/counterpoint/imported/_readme.md`.
+
 ## One manifest — the CS2 layerer unions its two spans
 
 A sweep writes a single `subject_prizes.yaml` (operator ruling 2026-09-01; the retired

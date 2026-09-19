@@ -18,7 +18,13 @@ from common.domain import GeneratedSubjectPair, ResolvedBrief
 
 PRODUCT_COMPLEX: str = "complex"
 PRODUCT_UNRECORDED: str = "unrecorded"
-_PRODUCTS: tuple[str, ...] = (PRODUCT_COMPLEX, PRODUCT_UNRECORDED)
+# The IMPORTED product (operator request 2026-09-19): the row's subject was not composed here at
+# all -- it was read from the operator's own monophonic `.mid` (subject_dcp_import) and frozen, and
+# only its countersubject was solved. Its stamp carries `source`, the import name, so a manifest
+# says whose subject it holds. Imported rows live in their own tree and no sweep writes them, so
+# this product never reaches a committed frame.
+PRODUCT_IMPORTED: str = "imported"
+_PRODUCTS: tuple[str, ...] = (PRODUCT_COMPLEX, PRODUCT_UNRECORDED, PRODUCT_IMPORTED)
 _SOURCE_KEY: str = "subject_source"
 _CONSTRUCTED: str = "constructed"
 # The gesture is written as a single-quoted YAML scalar; a quote inside it would end the scalar.

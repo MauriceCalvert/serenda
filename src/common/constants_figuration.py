@@ -223,6 +223,18 @@ HEAD_RHYTHM_DISTINCTIVE: str = "distinctive"
 HEAD_RHYTHM_CORPUS: str = "corpus"
 HEAD_RHYTHM_POLICIES: tuple[str, ...] = (HEAD_RHYTHM_DISTINCTIVE, HEAD_RHYTHM_CORPUS)
 
+# WHICH subject library a draw reads (operator ruling 2026-09-19). `committed` is the SWEPT DCP
+# library under data/counterpoint/subjects/ -- the seed-indexed pool every shipped genre draws.
+# `imported` is the separate tree under data/counterpoint/imported/, whose rows were built from
+# an operator's OWN monophonic .mid subject (tools/dcp_subject_import.py): it is PIN-ONLY, so no
+# blind seed draw can land on one, and a re-sweep of a committed frame cannot delete it. These are
+# an ENUM of two names, never a path fragment: the root is looked up by name
+# (subject_dcp_frame.library_root), so no operator text ever becomes a path component.
+SUBJECT_LIBRARY_COMMITTED: str = "committed"
+SUBJECT_LIBRARY_IMPORTED: str = "imported"
+SUBJECT_LIBRARY_DEFAULT: str = SUBJECT_LIBRARY_COMMITTED
+SUBJECT_LIBRARIES: tuple[str, ...] = (SUBJECT_LIBRARY_COMMITTED, SUBJECT_LIBRARY_IMPORTED)
+
 # A figural chromatic tone (passing/neighbour) is licit without a harmonic-grid
 # warrant only when it is brief -- a sustained chromatic note is a harmonic
 # member and must be warranted. Whole-note units (an eighth qualifies; a

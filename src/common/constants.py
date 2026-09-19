@@ -259,6 +259,10 @@ from common.constants_figuration import (
     HEAD_RHYTHM_CORPUS,
     HEAD_RHYTHM_DISTINCTIVE,
     HEAD_RHYTHM_POLICIES,
+    SUBJECT_LIBRARIES,
+    SUBJECT_LIBRARY_COMMITTED,
+    SUBJECT_LIBRARY_DEFAULT,
+    SUBJECT_LIBRARY_IMPORTED,
 )
 
 from common.constants_planner_axes import (

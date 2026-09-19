@@ -163,6 +163,26 @@ def _rank_for_line(results: list[DcpSubjectResult]) -> list[DcpSubjectResult]:
     return _interleave_rung(list(kept.values()))
 
 
+def rank_countersubjects(*, results: list[DcpSubjectResult]) -> list[DcpSubjectResult]:
+    """The capability order over survivors that all share ONE subject -- the `.mid` import path
+    (subject_dcp_import), where the sweep's own dedup is wrong. rank_results dedupes by the SUBJECT,
+    which is right for a sweep (many countersubjects of many subjects; the catalogue wants one entry
+    per subject) and collapses an import to a single row, since every row IS the one imported
+    subject and what differs is its countersubject. So this keeps every distinct COUNTERSUBJECT, in
+    the same _rank_key order, and the operator picks among them by ear."""
+    ordered: list[DcpSubjectResult] = sorted(results, key=_rank_key)
+    seen: set[tuple] = set()
+    unique: list[DcpSubjectResult] = []
+    for r in ordered:
+        key: tuple = (tuple(r.pair.cs1_degrees), tuple(r.pair.cs1_durations),
+                      tuple(r.pair.cs1_pitch_levels), tuple(r.pair.cs2_degrees or ()))
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(r)
+    return unique
+
+
 def rank_results(*, results: list[DcpSubjectResult]) -> list[DcpSubjectResult]:
     """Rank rung-first, dedupe by subject keeping the BEST-ranked pair per subject, then alternate each
     rung's rows over head class, and each class's rows over note count. Sort FIRST, then keep the first row

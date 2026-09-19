@@ -473,6 +473,48 @@ the floor's measurements (the ruler battery on canonical.db, and all four rules 
 
 ---
 
+## 6b. Compose on YOUR OWN subject (import a `.mid`)
+
+Write a subject in your notation program, export it as a single unaccompanied line, and the DCP
+machinery gives it a certified countersubject, an answer and (on request) a CS2 — after which a
+piece can be composed on it like any library subject. The subject is FROZEN, exactly as a composed
+one is; only the countersubject is solved, so your line comes back note for note.
+
+```
+.venv\Scripts\python.exe tools\dcp_subject_import.py --midi d:\subjects\mine.mid --key C --name mine
+```
+
+`--key` is the key the `.mid` was written in (major is the bare root, minor appends `m`); the
+stored subject is keyless. Add `--voices 3` for CS2, `--head-notes N` to say where the head ends
+(it decides whether the answer comes out tonal or real), `--bars N` if the derived bar count is
+wrong, `--demos N` for how many to render and hear.
+
+One import writes one subject and a RANKED SHORTLIST of countersubjects for it —
+`import_mine_00` best first — into `data\counterpoint\imported\<frame>\`. Listen to the demos,
+then compose on the one you like:
+
+```
+.venv\Scripts\python.exe tools\compose.py --genre invention --seed 1000 --subject-library imported --subject import_mine_00
+```
+
+The imported tree is PIN-ONLY (no blind seed draw reaches it) and it ACCUMULATES, so a second
+import does not disturb the first and a re-sweep of the committed library cannot delete either.
+Re-importing the same `--name` replaces its own rows and nothing else.
+
+**What it will refuse**, each naming its own fix: two notes sounding at once, notes on two
+channels, an anacrusis, an onset off the 1/16 grid, a line running past its frame, an opening
+degree other than 1 or 5, an ambitus beyond a twelfth, and -- the two that are about harmony, and
+are reported apart because their fixes differ -- a close that fits no skeleton's final slot, or a
+note no skeleton can SPELL (a chromaticism the diatonic legal set cannot carry).
+
+Your subject picks its own harmony: every skeleton is enumerated with its FINAL slot drawn, not
+pinned to V, so a line that cadences onto its tonic has somewhere to live. A non-4/4 subject
+imports, but no imitative piece can be composed in another metre yet (#0490). Everything *else* the composer checks (six notes, two note values before the close, no
+augmented second, no oscillation) is REPORTED and not enforced — it is your subject.
+
+**Do not expect a prize.** A grail turns up in 0.04% of swept pairs; yours will almost certainly
+list as `ordinary`, which is not a failure. Full detail: `data\counterpoint\imported\_readme.md`.
+
 ## 7. Log the work
 
 After the pipeline + Bob/Chaz checkpoint, write ONE activity-log entry (body on

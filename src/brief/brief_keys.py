@@ -59,7 +59,7 @@ GENRE_FILE_KEYS: frozenset[str] = (
 # borrow_mine, subject_stem) and the driver (driver_scoring.resolve_tension_curve: tension_curve).
 BRIEF_ONLY_KEYS: frozenset[str] = frozenset({
     "genre", "seed", "home_key", "key_journey", "archetype", "affect", "borrow_mine",
-    "subject_stem", "tension_curve",
+    "subject_stem", "subject_library", "tension_curve",
 })
 BRIEF_KEYS: frozenset[str] = GENRE_FILE_KEYS | BRIEF_ONLY_KEYS
 

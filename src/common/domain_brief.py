@@ -12,6 +12,7 @@ from common.constants import (
     HUMANISATION_DEFAULT_INTENSITY,
     INTRICACY_DEFAULT,
     LEAD_STRATEGY_DEFAULT,
+    SUBJECT_LIBRARY_DEFAULT,
     SUBJECT_RHYTHM_DEFAULT,
 )
 from common.domain_canon import CanonLock, CanonSpec
@@ -317,6 +318,13 @@ class ResolvedBrief:
     # the frame the brief resolves to, or the source throws. None = the normal
     # seed-indexed draw, so every existing brief is unaffected.
     subject_stem:           str | None = None
+    # WHICH subject library `subject_stem` is pinned FROM (operator ruling 2026-09-19). `committed`
+    # (the default) is the swept DCP library every genre draws; `imported` is the pin-only tree of
+    # subjects read from the operator's own `.mid` (tools/dcp_subject_import.py). A NAME from
+    # common.constants.SUBJECT_LIBRARIES, never a path: subject_dcp_frame.library_root looks the
+    # root up, so no brief text becomes a path component. Default `committed`, so every existing
+    # brief resolves the same library it always did.
+    subject_library:        str = SUBJECT_LIBRARY_DEFAULT
     # The INTRICACY of the counterpoint this movement draws (settled 2026-08-19): an
     # ORDERED rung over the DCP subject library's invertibility profile, so "sometimes"
     # the movement is a tour-de-force and otherwise it is not. `ordinary` (default) draws

@@ -42,28 +42,53 @@ def realise(degrees: tuple[int, ...], pitch_levels: tuple[int, ...],
     return [n.pitch for n in notes], alt
 
 
+# The check names legality_faults reports, in the order it applies them. Named so a caller can say
+# WHICH rule a line breaks: the composer only needs the bool, but the .mid import path
+# (subject_generator.subject_import_build) reports every broken rule to the operator, whose own subject is
+# held only to the structural ones. One list, so the names and the checks cannot drift apart.
+FAULT_NOTE_COUNT: str = "note_count"
+FAULT_NOTE_VALUES: str = "note_values"
+FAULT_COMPASS: str = "compass"
+FAULT_AMBITUS: str = "ambitus"
+FAULT_LEAP: str = "leap"
+FAULT_AUGMENTED_SECOND: str = "augmented_second"
+FAULT_ASYMMETRY: str = "asymmetry"
+
+
+def legality_faults(degrees: tuple[int, ...], pitch_levels: tuple[int, ...],
+                    durations: tuple[Fraction, ...], key: str,
+                    metre: tuple[int, int]) -> tuple[str, ...]:
+    """The names of the subject-legality checks the realised single line FAILS, empty when it is
+    legal. The composer reads only whether this is empty (is_legal); the import path reports the
+    names."""
+    faults: list[str] = []
+    if len(pitch_levels) < _MIN_NOTES:
+        faults.append(FAULT_NOTE_COUNT)
+    if len(set(durations[:-1])) < _MIN_VALUES_BEFORE_CLOSE:
+        faults.append(FAULT_NOTE_VALUES)
+    midi, _alt = realise(degrees, pitch_levels, durations, key, metre)
+    if any(m < _COMPASS_LO or m > _COMPASS_HI for m in midi):
+        faults.append(FAULT_COMPASS)
+    if max(midi) - min(midi) > AMBITUS_CAP_ST:
+        faults.append(FAULT_AMBITUS)
+    if any(abs(midi[i + 1] - midi[i]) > _LEAP_CEILING_ST for i in range(len(midi) - 1)):
+        faults.append(FAULT_LEAP)
+    if any(abs(pitch_levels[i + 1] - pitch_levels[i]) == 1 and abs(midi[i + 1] - midi[i]) == _AUG2_ST
+           for i in range(len(midi) - 1)):
+        faults.append(FAULT_AUGMENTED_SECOND)
+    iv = [pitch_levels[i + 1] - pitch_levels[i] for i in range(len(pitch_levels) - 1)]
+    oscillation = any(iv[i] == iv[i + 2] == -iv[i + 1] and iv[i] != 0 for i in range(len(iv) - 2))
+    palindrome = list(pitch_levels) == list(pitch_levels)[::-1] and len(set(pitch_levels)) > 1
+    if oscillation or palindrome:
+        faults.append(FAULT_ASYMMETRY)
+    return tuple(faults)
+
+
 def is_legal(degrees: tuple[int, ...], pitch_levels: tuple[int, ...],
              durations: tuple[Fraction, ...], key: str,
              metre: tuple[int, int]) -> bool:
     """True iff the realised single line passes every subject-legality check above."""
-    if len(pitch_levels) < _MIN_NOTES:
-        return False
-    if len(set(durations[:-1])) < _MIN_VALUES_BEFORE_CLOSE:
-        return False
-    midi, _alt = realise(degrees, pitch_levels, durations, key, metre)
-    if any(m < _COMPASS_LO or m > _COMPASS_HI for m in midi):
-        return False
-    if max(midi) - min(midi) > AMBITUS_CAP_ST:
-        return False
-    if any(abs(midi[i + 1] - midi[i]) > _LEAP_CEILING_ST for i in range(len(midi) - 1)):
-        return False
-    if any(abs(pitch_levels[i + 1] - pitch_levels[i]) == 1 and abs(midi[i + 1] - midi[i]) == _AUG2_ST
-           for i in range(len(midi) - 1)):
-        return False
-    iv = [pitch_levels[i + 1] - pitch_levels[i] for i in range(len(pitch_levels) - 1)]
-    oscillation = any(iv[i] == iv[i + 2] == -iv[i + 1] and iv[i] != 0 for i in range(len(iv) - 2))
-    palindrome = list(pitch_levels) == list(pitch_levels)[::-1] and len(set(pitch_levels)) > 1
-    return not (oscillation or palindrome)
+    return not legality_faults(degrees, pitch_levels, durations, key, metre)
 
 
 def arrives(degrees: tuple[int, ...], arrival_degrees: frozenset[int]) -> bool:

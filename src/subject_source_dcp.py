@@ -42,7 +42,8 @@ import yaml
 
 from common.constants import HEAD_RHYTHM_DISTINCTIVE, INTRICACY_SOLO
 from common.domain import GeneratedSubjectPair, ResolvedBrief, Subject
-from subject_generator.subject_dcp_frame import LIBRARY_ROOT, PRIZES_MANIFEST, frame_dirname
+from subject_generator.subject_dcp_frame import (
+    PRIZES_MANIFEST, frame_dirname, library_root)
 from subject_source_dcp_select import _select_row
 
 # The smallest voice count the apex-seating weave realizer drives (mirrors
@@ -94,8 +95,10 @@ class DcpSubjectSource:
     pair per (frame, mode, seed) -- deterministic, no retry loop (a committed row
     is already certified), so `max_attempts` is inert."""
 
-    def __init__(self, *, library_root: Path = LIBRARY_ROOT) -> None:
-        self._root: Path = library_root
+    def __init__(self, *, library_root: Path | None = None) -> None:
+        # None (production) = follow the brief's named library (`committed` by default); an
+        # explicit root is the test seam and wins, as it always did.
+        self._root: Path | None = library_root
 
     def generate_subject(self, *, brief: ResolvedBrief) -> Subject:
         """Compose ONE product-A subject on-demand (no committed library): a head class drawn from
@@ -148,7 +151,11 @@ class DcpSubjectSource:
             harmonic_rhythm=brief.harmonic_rhythm, voice_count=brief.voice_count,
             invertible=brief.invertible,
         )
-        manifest_path: Path = self._root / frame_dir / PRIZES_MANIFEST
+        # WHICH library the pin reads (operator ruling 2026-09-19): the swept `committed` tree by
+        # default, or the pin-only `imported` tree of subjects read from the operator's own `.mid`
+        # (tools/dcp_subject_import.py). A NAME is resolved to a root, never joined as a path.
+        root: Path = self._root or library_root(brief.subject_library)
+        manifest_path: Path = root / frame_dir / PRIZES_MANIFEST
         assert manifest_path.is_file(), (
             f"no committed DCP subjects for frame {frame_dir!r} (brief "
             f"metre={brief.metre} bars={brief.subject_length_bars} "
@@ -168,10 +175,10 @@ class DcpSubjectSource:
         # library that predates the ruling -- refused, never drawn anonymously.
         stem: object = row.get("stem")
         assert isinstance(stem, str) and stem, (
-            f"committed row (seed {row.get('seed')}, {row.get('home_mode')}) in {manifest_path} "
+            f"row (seed {row.get('seed')}, {row.get('home_mode')}) in {manifest_path} "
             f"carries no stem ({stem!r}): every library row must be named so a piece can say "
             f"which subject it played. Name the frame's rows with "
-            f"tools/dcp_finalize_manifest.py {self._root / frame_dir}, then compose again."
+            f"tools/dcp_finalize_manifest.py {root / frame_dir}, then compose again."
         )
         from subject_generator.subject_dcp_render import pair_from_survivor
         pair, _ = pair_from_survivor(row, manifest["frame"])

@@ -73,3 +73,53 @@ def check_trivial_frames() -> None:
     assert enumerate_harmonic_skeletons(brief=two_slot, length_bars=2) == [
         ("I", "V"),
     ]
+
+
+# --- the DRAWN final slot (operator ruling 2026-09-19, the .mid import) --------------------
+# `draw_final` lifts the pinned final V so a GIVEN subject can bring its own close -- a tune
+# that cadences onto its tonic has a harmony, and the engine already accepts exactly that on a
+# 1-bar frame. The sweep keeps the pin, so these check both that the wider space is a strict
+# SUPERSET (additive, never replacing) and that everything new in it is still a legal walk.
+
+def check_drawing_the_final_slot_keeps_every_pinned_skeleton() -> None:
+    pinned: set[tuple[str, ...]] = set(enumerate_harmonic_skeletons(
+        brief=_SIX_SLOT_BRIEF, length_bars=3))
+    drawn: set[tuple[str, ...]] = set(enumerate_harmonic_skeletons(
+        brief=_SIX_SLOT_BRIEF, length_bars=3, draw_final=True))
+    assert pinned <= drawn, "drawing the final slot LOST skeletons the pin produced"
+    assert drawn > pinned, "drawing the final slot added nothing"
+
+
+def check_every_drawn_final_skeleton_is_a_legal_walk() -> None:
+    for skeleton in enumerate_harmonic_skeletons(
+            brief=_SIX_SLOT_BRIEF, length_bars=3, draw_final=True):
+        assert skeleton[0] == "I", f"{skeleton} does not open on the tonic"
+        for before, after in zip(skeleton, skeleton[1:]):
+            assert after in MAJOR_PROGRESSIONS[before], (
+                f"{skeleton} steps {before} -> {after}, which the graph does not allow")
+
+
+def check_a_drawn_final_slot_is_not_always_the_dominant() -> None:
+    """The whole point: a subject may close on a chord other than V."""
+    finals: set[str] = {s[-1] for s in enumerate_harmonic_skeletons(
+        brief=_SIX_SLOT_BRIEF, length_bars=3, draw_final=True)}
+    assert finals > {"V"}, f"the final slot is still only the dominant: {finals}"
+    assert "I" in finals, "no skeleton cadences onto the tonic"
+
+
+def check_the_two_slot_frame_opens_up_too() -> None:
+    """A 2-slot frame short-circuits to [tonic, V] when pinned; drawn, it walks the graph."""
+    brief: ResolvedBrief = a_brief(subject_length_bars=2, harmonic_rhythm="bar")
+    assert enumerate_harmonic_skeletons(brief=brief, length_bars=2) == [("I", "V")]
+    drawn = enumerate_harmonic_skeletons(brief=brief, length_bars=2, draw_final=True)
+    assert ("I", "V") in drawn and len(drawn) == len(MAJOR_PROGRESSIONS["I"])
+
+
+def check_drawn_builder_and_enumerator_agree() -> None:
+    """The rng walk and the enumeration must describe one space under draw_final too (A007)."""
+    space: set[tuple[str, ...]] = set(enumerate_harmonic_skeletons(
+        brief=_SIX_SLOT_BRIEF, length_bars=3, draw_final=True))
+    for seed in range(300):
+        drawn = tuple(build_harmonic_skeleton(
+            brief=_SIX_SLOT_BRIEF, length_bars=3, rng=random.Random(seed), draw_final=True))
+        assert drawn in space, f"seed {seed} drew {drawn}, which the enumerator does not list"

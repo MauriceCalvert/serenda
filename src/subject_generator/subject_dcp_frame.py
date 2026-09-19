@@ -18,6 +18,7 @@ from pathlib import Path
 
 import yaml
 
+from common.constants import SUBJECT_LIBRARY_COMMITTED, SUBJECT_LIBRARY_IMPORTED
 from common.constants_root import _ROOT
 
 assert yaml.__with_libyaml__, (
@@ -40,6 +41,25 @@ PRIZES_MANIFEST: str = "subject_prizes.yaml"
 # the committed 2-voice frame without importing the compose-side source (subject_source_dcp), whose draw gates
 # reach instrument data the register-neutral sweep must not (counterpoint_solver_legal_set.md section 20).
 LIBRARY_ROOT: Path = _ROOT / "data" / "counterpoint" / "subjects"
+
+# The IMPORTED library (operator ruling 2026-09-19): rows built from an operator's own monophonic
+# .mid subject (tools/dcp_subject_import.py), in their OWN tree so a re-sweep of a committed frame
+# cannot delete them and no blind seed draw can land on one. Same per-frame layout and same manifest
+# filename -- only the root differs, so every reader below works on either tree unchanged.
+IMPORTED_ROOT: Path = _ROOT / "data" / "counterpoint" / "imported"
+
+# Name -> root. The lookup is the ONLY way a caller names a library: a brief carries the NAME
+# (common.constants SUBJECT_LIBRARIES), never a path, so no operator text becomes a path component.
+_LIBRARY_ROOTS: dict[str, Path] = {
+    SUBJECT_LIBRARY_COMMITTED: LIBRARY_ROOT, SUBJECT_LIBRARY_IMPORTED: IMPORTED_ROOT}
+
+
+def library_root(name: str) -> Path:
+    """The root of the subject library *name* (one of `common.constants.SUBJECT_LIBRARIES`).
+    External data: an unknown name is refused with the legal set named, never resolved."""
+    assert name in _LIBRARY_ROOTS, (
+        f"unknown subject library {name!r}; expected one of {sorted(_LIBRARY_ROOTS)}")
+    return _LIBRARY_ROOTS[name]
 
 
 # The folder suffix of a LINE frame (`invertible: false`, sg_engaging_subjects_solution.md 4.6): its

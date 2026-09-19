@@ -39,7 +39,8 @@ from driver_scoring import AFFECTS_DIR
 INLINE_ONLY_FLAGS: tuple[tuple[str, str], ...] = (
     ("form", "--form"), ("idiom", "--idiom"), ("home_key", "--home-key"),
     ("affect", "--affect"), ("realizer", "--realizer"), ("borrow_mine", "--borrow-mine"),
-    ("subject", "--subject"), ("intricacy", "--intricacy"), ("title", "--title"),
+    ("subject", "--subject"), ("subject_library", "--subject-library"),
+    ("intricacy", "--intricacy"), ("title", "--title"),
     ("consort", "--consort"),
 )
 
@@ -155,7 +156,8 @@ def brief_dict_from_args(args: argparse.Namespace) -> dict:
     # changes the engraved piece). Each overrides its genre-YAML counterpart, and each is in
     # INLINE_ONLY_FLAGS: a brief file returns above, so beside one it would do nothing.
     for arg_name, brief_key in (
-        ("realizer", "realizer"), ("subject", "subject_stem"), ("intricacy", "intricacy"),
+        ("realizer", "realizer"), ("subject", "subject_stem"),
+        ("subject_library", "subject_library"), ("intricacy", "intricacy"),
         ("title", "title"), ("consort", "consort"),
     ):
         value = getattr(args, arg_name, None)

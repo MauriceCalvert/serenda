@@ -26,10 +26,14 @@ subject_generator)."""
 import random
 from fractions import Fraction
 
-from common.domain import GeneratedSubjectPair, HarmonicSlot, ResolvedBrief
+from common.domain import GeneratedSubjectPair, HarmonicSlot, ResolvedBrief, Subject
 from counterpoint.duration_window import default_window
-from counterpoint.frame import INVERTIBILITY_MODES, SolveFrame
+from counterpoint.cs_build_pairs import constructed_pairs
+from counterpoint.cs_build_table import cs_figure_table
+from counterpoint.frame import (
+    INVERTIBILITY_MODES, MODE_PLAIN, SolveFrame, VOICE_SUBJECT)
 from counterpoint.gesture_close import triad_degrees
+from counterpoint.library import fill_library
 from counterpoint.pair_export import to_generated_pair
 from counterpoint.solve_layered import FrozenVoice, solve_layered
 from counterpoint.solve_register import neutral_voice_ranges
@@ -55,10 +59,12 @@ def _solver_ranges(brief: ResolvedBrief) -> dict[int, tuple[int, int]]:
     return neutral_voice_ranges(n_voices=brief.voice_count, n_bars=brief.subject_length_bars)
 
 
-def _resolve_slots(
+def resolve_slots(
     home_key: str, skeleton: list[str], n_bars: int, metre: tuple[int, int],
 ) -> tuple[HarmonicSlot, ...]:
-    """Roman-numeral skeleton -> contiguous HarmonicSlots over [0, n_bars*bar). local_key
+    """Roman-numeral skeleton -> contiguous HarmonicSlots over [0, n_bars*bar). Public because the
+    `.mid` import asks the slots what they can SPELL before spending a solve on them
+    (subject_import_spelling). local_key
     is the home key throughout (a subject does not modulate); the dominant slot carries the
     warranted leading tone via alterations_from_chord."""
     total: Fraction = bar_length(metre=metre) * n_bars
@@ -103,7 +109,7 @@ def collect_pairs_via_solver(
             brief=brief, length_bars=brief.subject_length_bars, rng=rng,
         )
     )
-    slots = _resolve_slots(
+    slots = resolve_slots(
         home_key=brief.home_key, skeleton=skeleton,
         n_bars=brief.subject_length_bars, metre=brief.metre,
     )
@@ -111,6 +117,48 @@ def collect_pairs_via_solver(
         brief=brief, seed=seed, slots=slots, ranges=_solver_ranges(brief=brief), modes=modes,
         arrival_degrees=arrival_degrees_for(slots[-1].numeral))
     return pairs, skeleton
+
+
+def frozen_subject_pairs(
+    *, brief: ResolvedBrief, subject: Subject, skeleton: list[str], seed: int,
+    per_mode_limit: int, modes: tuple[str, ...] = INVERTIBILITY_MODES,
+) -> list[GeneratedSubjectPair]:
+    """Every countersubject grown against one ALREADY-FROZEN subject over *skeleton*: the complex
+    product's second half, with an IMPORTED subject (subject_dcp_import) standing where
+    collect_pairs_via_solver composes one. Nothing else differs -- same slots, same register-neutral
+    domain, and the brief's own frame kind: an INVERTIBLE frame SOLVES a countersubject per
+    invertibility mode, a LINE frame (`invertible: false`) CONSTRUCTS one from Bach's
+    countersubject figures, exactly as subject_dcp_complex does for a composed subject.
+
+    The subject's own longest note lifts voice 0's sustain ceiling. A frozen voice is pinned cell by
+    cell (law_freeze.add_frozen_voice), so the duration window's cap on it constrains no solved
+    note; it is a feasibility artefact. Without the lift an imported subject holding longer than the
+    window's crotchet makes EVERY solve infeasible, and the run reports an empty result with nothing
+    to explain it."""
+    slots = resolve_slots(
+        home_key=brief.home_key, skeleton=skeleton,
+        n_bars=brief.subject_length_bars, metre=brief.metre,
+    )
+    window = default_window()
+    held: int = max(  # lawcheck: L028 note length (time) over the grid unit (time), a same-unit coordinate conversion
+        int(d / window.unit) for d in subject.durations)
+    ranges: dict[int, tuple[int, int]] = _solver_ranges(brief=brief)
+
+    def frame_for_mode(mode: str) -> SolveFrame:
+        return SolveFrame(
+            metre=brief.metre, window=window, slots=slots, voice_ranges=ranges,
+            n_bars=brief.subject_length_bars, invertibility=mode,
+            voice_max_cells={VOICE_SUBJECT: max(held, window.max_cells)})
+
+    rng: random.Random = random.Random(seed)
+    if not brief.invertible:
+        return constructed_pairs(
+            subject=subject, frame=frame_for_mode(MODE_PLAIN), draws=per_mode_limit * len(modes),
+            arrival_degrees=arrival_degrees_for(slots[-1].numeral), table=cs_figure_table(),
+            rng=rng)
+    return fill_library(
+        frame_for_mode=frame_for_mode, per_mode_limit=per_mode_limit,
+        rng=rng, modes=modes, subject=subject)
 
 
 def layer_cs2_on_survivor(
@@ -134,7 +182,7 @@ def layer_cs2_on_survivor(
        evaluate_pair via counterpoint.certify.certify_triple.
 
     Returns the (possibly empty) cs2-bearing pairs; the caller gates + ranks them."""
-    slots = _resolve_slots(
+    slots = resolve_slots(
         home_key=brief.home_key, skeleton=skeleton,
         n_bars=brief.subject_length_bars, metre=brief.metre,
     )

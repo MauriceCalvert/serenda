@@ -37,6 +37,28 @@ holds only the bridge, the shared checkers/library, and a few keep-modules the b
   `subject_dcp_progress.py` — serialisation, rendering (incl. the streamed-prize safety
   net and lossless row->result rebuild), and the sweep manifest / reports.
 
+**The `.mid` IMPORT -- the operator's own subject through the same pipeline**
+
+A subject the operator wrote is read from a monophonic `.mid` and FROZEN exactly where a composed
+one is, so everything downstream is the sweep's own code, unchanged (operator request 2026-09-19;
+`tools/dcp_subject_import.py`, `data/counterpoint/imported/_readme.md`).
+
+- `subject_import_read.py` -- the mido edge: one file -> one monophonic line, refusing a chord, a
+  second channel or an unreleased note. `subject_import_grid.py` -- the solver's 1/16 grid and the
+  bar-exact frame; each duration is the inter-onset interval, the release only says where the line
+  ends. `subject_import_degrees.py` -- pitches -> degrees + contour + alterations, the exact
+  INVERSE of `theory.harmony_scale.diatonic_pos_to_midi`, obtained by enumerating it so the two
+  cannot drift. `subject_import_zones.py` -- the head's note count, the one number
+  `pair_export.subject_zones` needs. `subject_import_build.py` -- the frozen `Subject`, refusing
+  what the machinery cannot survive (opening degree, ambitus) and REPORTING every other
+  `gesture_legal` rule the line breaks.
+- `subject_dcp_import.py` -- the run: every skeleton the subject's close admits, the countersubject
+  fill against the frozen subject (`subject_dcp_bridge.frozen_subject_pairs`), the sweep's own gate
+  and certification, ranked per COUNTERSUBJECT (`subject_dcp_result_rank.rank_countersubjects`).
+  `subject_dcp_import_layer.py` -- CS2 over this import's rows, via the sinfonia sweep's own
+  per-survivor task. `subject_dcp_import_write.py` -- the MERGE into the accumulating imported
+  tree. `subject_dcp_import_run.py` -- the shell that wires them and reports.
+
 **Keep-modules (relocated from the old engine, Phase 2)**
 
 - `subject_dcp_harmony.py` — the harmonic-skeleton builders.

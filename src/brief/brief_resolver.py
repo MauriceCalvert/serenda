@@ -18,6 +18,8 @@ from common.constants import (
     INTRICACY_SOLO,
     PIECE_VALID_METRE_DENOMINATORS,
     STRETTO_SEQUENCE_WARNING,  # noqa: F401  (re-exported for tests)
+    SUBJECT_LIBRARIES,
+    SUBJECT_LIBRARY_DEFAULT,
     SUBJECT_RHYTHM_DEFAULT,
     SUBJECT_RHYTHM_SOURCES,
 )
@@ -364,6 +366,8 @@ def resolve(
         # A pinned DCP subject (the `--subject <stem>` flag), passed straight
         # through to DcpSubjectSource. None (the default) for every normal brief.
         subject_stem=(str(brief["subject_stem"]) if brief.get("subject_stem") else None),
+        # WHICH library that pin reads (the `--subject-library` flag); `committed` unless named.
+        subject_library=_resolve_subject_library(brief),
         intricacy=intricacy,
         subject_rhythm_source=subject_rhythm_source,
         invertible=_resolve_invertible(merged=merged, intricacy=intricacy),
@@ -373,6 +377,16 @@ def resolve(
         pseudo_third_voice=pseudo_third_voice,
         implied_polyphony=implied_polyphony,
     )
+
+
+def _resolve_subject_library(brief: dict) -> str:
+    """The subject library a `subject_stem` pin reads: `committed` (the swept library every genre
+    draws) unless the brief names another. External data -- an unknown name is refused with the
+    legal set named, never resolved to a path."""
+    name: str = str(brief.get("subject_library") or SUBJECT_LIBRARY_DEFAULT)
+    assert name in SUBJECT_LIBRARIES, (
+        f"subject_library {name!r} is not one of {list(SUBJECT_LIBRARIES)}")
+    return name
 
 
 def _resolve_engrave(merged: dict) -> tuple[tuple[int, int] | None, bool]:

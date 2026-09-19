@@ -52,7 +52,7 @@ from pathlib import Path
 
 
 from brief.vector_resolver import resolve_vectors
-from common.constants import INTRICACY_LEVELS
+from common.constants import INTRICACY_LEVELS, SUBJECT_LIBRARIES
 from driver_scoring import GENRES_DIR
 from compose_brief_args import brief_dict_from_args
 from compose_flac import assert_render_request, render_batch
@@ -132,6 +132,15 @@ def _build_parser() -> argparse.ArgumentParser:
              "seed-indexed draw. The stem must exist in the frame the brief resolves to, and "
              "must be answer-clean when the genre's exposition sounds the countersubject "
              "against the answer (refused at selection otherwise). Inline only, like --home-key.",
+    )
+    parser.add_argument(
+        "--subject-library", choices=SUBJECT_LIBRARIES, default=None,
+        help="WHICH library --subject pins from: 'committed' (the default, the swept library "
+             "under data/counterpoint/subjects/ that every genre also draws blind) or 'imported' "
+             "(data/counterpoint/imported/, the PIN-ONLY tree of subjects read from your own "
+             "monophonic .mid by tools/dcp_subject_import.py). An imported subject is reachable "
+             "only by --subject, so a blind seed draw never lands on one. Inline only, like "
+             "--subject.",
     )
     parser.add_argument(
         "--title", default=None, metavar="NAME",
