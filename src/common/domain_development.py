@@ -97,8 +97,10 @@ class DevelopmentPlan:
         assert self.blocks, "a development plan with no blocks"
         for a, b in zip(self.blocks, self.blocks[1:]):
             # Ascending and non-overlapping rather than flush: an INTERIOR CADENCE inside the
-            # development span owns its own bars (the imitative genres are all continuous-flow,
-            # so this is empty in the roster today), and the blocks tile what is left.
+            # development span owns its own bars, and the blocks tile what is left. LIVE since
+            # #0490 (2026-09-19): the invention left the continuous class and takes carried
+            # interior cadences, so a development span now really does hold cadence bars -- this
+            # branch was written for the case and is exercised by every invention seed.
             assert a.start_bar + a.bars <= b.start_bar, (
                 f"blocks overlap: {a.device} at bar {a.start_bar} spans {a.bars} bars but the "
                 f"next block starts at bar {b.start_bar}")

@@ -24,8 +24,15 @@ from planner import arc_planner, entry_planner
 # identity). _octaves_for floors their soprano register at the instrument bottom
 # and anchors the top note at the band apex so every step has its lower octave.
 # cadenza_piana (a shorter 4-3-2-1) is intentionally NOT here: its seating is
-# operator-approved (P2) and lands the tonic in the upper register by design.
-_DESCENT_FINAL_TEMPLATES: frozenset[str] = frozenset({"cadenza_grande"})
+# operator-approved (P2) and lands the tonic in the upper register by design -- a fold
+# into a high tonic is a FLOURISH at the end of a piece.
+# comma_corrente IS here (#0490). It is the same shape as piana, a 5-4-3-2-1 descent, but it
+# is an INTERIOR arrival mid-flow and its whole point is that the upper voice RUNS INTO the
+# cadence: a fold is not a flourish there, it is a seventh leap in the middle of a run and it
+# breaks the one thing the gesture exists to do (invention C/1000 bar 20 seated D5-C5-B4-A5-G5
+# before this; bar 27, which happened not to reach the floor, seated A5-G5-F5-E5-D5 and is what
+# the template is for). So the set is no longer final-only.
+_DESCENT_TEMPLATES: frozenset[str] = frozenset({"cadenza_grande", "comma_corrente"})
 
 # How far below the soprano's closing register the FINAL cadence grounds its
 # bass root (P1.3): two octaves, vs the interior tenth+ (16). The final thus
@@ -149,7 +156,7 @@ def _octaves_for(
         voice=soprano_voice,
         bar=start_bar,
     )
-    if is_final and template_name in _DESCENT_FINAL_TEMPLATES:
+    if template_name in _DESCENT_TEMPLATES:
         # Floor the register at the instrument bottom and anchor the top note at
         # the fitted band's apex, so the long descent flows unbroken to a low-mid
         # tonic instead of folding up an octave (the apex cut-off, P3). Every

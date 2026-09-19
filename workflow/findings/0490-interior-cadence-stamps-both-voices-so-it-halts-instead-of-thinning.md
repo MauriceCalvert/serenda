@@ -124,3 +124,80 @@ Blind, on the CONTINUOUS build of the same cell (`output/bob_s2b_invention_C_100
 semiquaver in either part ... thirty-six bars of unbroken semiquaver motor with no punctuation at
 all."* His fix names the same device the operator did: *"a held note against motion, a rest, a
 break in the semiquaver stream."*
+
+## Built 2026-09-19, and blind Bob's verdict on it
+
+`comma_corrente` shipped: the comma's bass clausula note for note (so the declared harmonic rhythm
+is unchanged, #0393) with the soprano descending into the arrival in quavers -- four notes in 4/4
+and 3/2, two in 3/4, because the approach fills the DOMINANT's span and a cadence soprano note must
+stay >= 1/8 to carry a suspension (`cadence_voice_geometry` halves it against
+`theory.sg_constants.VALID_DURATIONS`, whose floor is 1/16). Drawn per genre by
+`carry_interior_cadence`; the invention takes it with `continuous_flow: false`.
+
+One follow-on fault, fixed at source with the answer already in the tree: the 5-note descent folded
+up an octave at bar 20 (`D5-C5-B4-A5-G5`) because `assign_octaves` prefers an in-register octave
+over the line's own contour. `cadence_planner_octaves` already floors the register and anchors the
+apex for a long descending FINAL (`cadenza_grande`, the "apex cut-off" P3 fix); `comma_corrente` is
+a descent too, so the set is no longer final-only. Both cadence bars are now unbroken descents.
+
+**Matrix, invention C/G/Am/Dm x 1000-1002: errors IDENTICAL in all twelve cells (9 of 12
+error-clean, the same three faulty cells at the same counts), warnings DOWN in six and unchanged in
+six (103 -> 85).** Duetto G/1 and sinfonia C/1000 byte-identical -- the change is confined to the
+one genre that opts in. 2101 targeted tests green, lawcheck clean.
+
+**THE RULING IS MET; BOB STILL REFUSES THE LANDING.** He confirms the halt is gone -- bars 20 and
+27 are "the only holes in the wall", 5 attacked slots against 11-15 elsewhere -- and credits the
+approaches: *"The approaches are sound... Credit for that."* Then he fails the arrival on three
+counts (`output/bob_corrente_invention_C_1000.md`):
+
+1. **The two arrivals are the SAME OBJECT.** *"Identical rhythm, identical contour, identical bass
+   motion. The second is not a second event; it is the first one again, a fifth up."* One fixed
+   template for every interior cadence is the same CONSTANT disease that S2b had just cured in the
+   episodes, reintroduced one layer down. Cheapest honest fix, and it needs no new machinery:
+   `draw_interior` already draws a `variant` off the cadence stream, so a small FAMILY of carried
+   commas can be picked from exactly as `draw_final` picks among the final family.
+2. **No release.** *"The minim is cut off by the barline and the semiquavers resume instantly, so
+   the ear gets a pause in the attack rate but never a release."* He asked for a rest in his first
+   report and the gesture still has none. **This cannot be done in the template layer at all**:
+   `cadence_template` asserts every voice's durations sum EXACTLY to the bar and has no rest
+   concept, so silence is not expressible in a cadence template. Giving the cadence format rests is
+   its own change.
+3. **Nothing is withheld.** *"The plainest cadential formula there is... nothing suspended, nothing
+   delayed."* The suspension machinery exists (`cadence_voice_geometry`, `suspension_for`) and the
+   interior weight model currently draws no tells; that is where a suspended interior would come
+   from.
+
+So the gesture thins the motor, which is what the ear ruled, and it does not yet ARRIVE, which is
+what Bob wants. Items 1-3 are this finding's remainder. Bob's other faults on the same piece are
+NOT this finding's and are already owned: the verbatim reprints and the bar-5 apex and bar-13
+spacing are #0466, the mutated answer head is #0489, bar 36's chromatic collision is the close.
+
+## Item 1 answered: the carried FAMILY (2026-09-19)
+
+One fixed template for every interior arrival was the same constant S2b had just cured in the
+episodes, one layer down. The gesture is now drawn from a family of three, and never repeats a
+member while another is fresh -- W2's exhibition law, the third place it has been applied today
+(the episode alphabet, the rhythm-transform schedule, and now the cadence gesture).
+
+| member | the gesture | against the others |
+|---|---|---|
+| `comma_corrente` | four quavers descending 5-4-3-2, tonic held | the running descent |
+| `comma_cantizans` | four quavers 4-3-2-7, tonic held | starts a third lower and resolves UP by semitone, not down by tone |
+| `comma_puntata` | dotted crotchet on 2, quaver leading tone, tonic held | two approach notes against four, and the only dotted rhythm in the interior vocabulary |
+
+Every member states the SAME bass clausula, deliberately: the bass line is the harmony (#0393), so
+varying it would vary what the cadence MEANS rather than how it is said. Bob named "identical bass
+motion" as one of his three identities and this is the one of the three that is refused on purpose.
+
+`_carried_gesture` picks from the family members the METRE declares (`templates_for_metre`), so a
+metre carrying one member gets it and nothing refuses; 3/4 declares only `comma_corrente`, because
+its dominant spans a crotchet and the other two shapes would either duplicate `cadenza_semplice` or
+need a semiquaver, which no cadence soprano may have (the suspension floor).
+
+Invention C/1000 now takes `comma_puntata` at bar 20 and `comma_corrente` at bar 27 -- different
+rhythm, different contour, different note count. All twelve matrix cells draw two different
+gestures; errors are IDENTICAL to the pre-#0490 matrix in every cell and warnings are down in six.
+2116 targeted tests green, 11 of them this finding's, lawcheck clean.
+
+**Items 2 and 3 remain open** and are the reason this finding stays open: no release (the cadence
+format cannot express a rest at all), and nothing withheld (no interior suspension).

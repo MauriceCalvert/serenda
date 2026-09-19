@@ -179,6 +179,14 @@ class ResolvedBrief:
     # Defaults False so every existing genre is byte-identical; inert for non-imitative
     # models (which pass their own seam flags).
     confirm_key_seams:      bool = False
+    # Carry the interior cadence on the running surface instead of stamping it (#0490, operator
+    # ruling 2026-09-19 by ear: "the motor should THIN, not HALT"). When True the interior draw
+    # takes `comma_corrente` -- the comma's bass clausula note for note, so the declared harmonic
+    # rhythm is unchanged (#0393), with the SOPRANO running four notes into the arrival instead of
+    # both voices halting on the same two long notes. Read from the genre YAML
+    # `carry_interior_cadence:`. Defaults False, so every genre without it is byte-identical; it
+    # does nothing on its own in a genre that takes no interior cadence at all (`continuous_flow`).
+    carry_interior_cadence: bool = False
     # Draw each diatonic grid slot's chord QUALITY from the mined table (imitative model only; #0384,
     # planner_authority.md S11.7e): when True the imitative model passes `plan_harmonic_grid(quality=...)`,
     # as the prelude always does. Read from the genre YAML `draw_chord_quality:`. Defaults False, and no

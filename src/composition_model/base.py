@@ -306,6 +306,7 @@ class CompositionModel(ABC):
             cadence_rng=cadence_rng,
             final=self.final_cadence_request(brief=brief, scoring=scoring),
             continuous=brief.continuous_flow,
+            carried=brief.carry_interior_cadence,
             tracer=tracer,
         )
         return key_journey, cadences

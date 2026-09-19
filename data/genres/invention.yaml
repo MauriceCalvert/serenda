@@ -58,21 +58,28 @@ subject_modulates:   false
 # surviving interior cadence was stamped with the same slow template as a final --
 # a 1.5-bar rhythmic halt mid-flow ("all the lightness of an anvil", operator
 # 2026-07-12), breaking the running surface D017 says an interior arrival must keep.
-# SUPERSEDED IN PRINCIPLE, operator ruling 2026-09-19 (by ear, on a `continuous_flow: false`
-# render of invention C/1000 -- d:\downloads\serenda\invention_joints): **the invention is NOT a
-# continuous genre.** It wants an audible interior arrival; what it does not want is the arrival
-# this engine can build. His words: "yes, but lighter than this -- the motor should THIN, not
-# HALT." The stamp puts BOTH voices in lockstep minims for a bar (4 attacks against 18 either
-# side), which is the same breach of D017's "light, not breaking the flow" that the 2026-07-12
-# anvil was; shortening the template made the halt briefer, not lighter. This flag stays TRUE only
-# until the interior arrival is carried by the running surface -- one voice held, the other still
-# moving, Bach's own device in 20% of invention episodes. #0490 owns it and must land first.
-continuous_flow:     true
+# RULED 2026-09-19 (operator, by ear, on a `continuous_flow: false` render of invention C/1000 --
+# d:\downloads\serenda\invention_joints): **the invention is NOT a continuous genre.** It wants an
+# audible interior arrival. What it did not want was the arrival the engine could build then: the
+# `comma` stamp puts BOTH voices on the same two long notes, 4 attacks against 18 either side --
+# "yes, but lighter than this; the motor should THIN, not HALT". That stamp was also the 2026-07-12
+# "anvil" ("all the lightness of an anvil"), and shortening it to one bar made the halt briefer
+# without making it lighter, because the halt is the two-voice lockstep and not its length. So
+# `continuous_flow: true` here was never a claim about the genre -- it was a workaround for an
+# interior cadence that breached D017's own "light: barely audible and not breaking the flow".
+# #0490 built the compliant gesture (`comma_corrente`: the comma's bass clausula note for note, the
+# soprano running four notes into the arrival), and with it the workaround comes off.
+continuous_flow:     false
+# Draw each interior arrival as the RUNNING comma rather than the stamp (#0490). Without this the
+# line above would restore the anvil.
+carry_interior_cadence: true
 # Announce each key-area arrival with an ELIDED applied-dominant pivot carried by the
 # running figure (interior-cadence confirmation design): the incoming key's leading tone
 # spins into the new tonic at the seam -- audible modulation with no cadence halt (D017
-# elided, axes.md S7). continuous_flow keeps the homophonic interior STAMP off; this turns
-# the figure-carried confirmation ON.
+# elided, axes.md S7). This is the HARMONIC half of the arrival and it marks nothing
+# rhythmically -- which is exactly why blind Bob heard the piece as never breathing
+# (2026-09-19). `carry_interior_cadence` above is the other half: the same arrival given a
+# rhythmic event the ear can land on. Both are on, and they do different jobs.
 confirm_key_seams:   true
 opening_octave:      4
 answer_interval:     8

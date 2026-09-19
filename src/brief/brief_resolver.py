@@ -42,7 +42,7 @@ logger = logging.getLogger(__name__)
 def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, bool, bool, str]:
     """The cadence / dance flow knobs read off the merged genre (defensive: external
     data). Returns (continuous_flow, final_family, bass_drone, confirm_key_seams,
-    subject_rhythm_source).
+    carry_interior_cadence, subject_rhythm_source).
 
     - continuous_flow (D017): a continuous idiom flows to one final cadence -- default
       it on from an inline idiom too, unless the YAML pins it.
@@ -61,13 +61,14 @@ def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, bool, bool, str]:
     final_family = str(merged.get("final_family", "authentic"))
     bass_drone = bool(merged.get("bass_drone", False))
     confirm_key_seams = bool(merged.get("confirm_key_seams", False))
+    carry_interior_cadence = bool(merged.get("carry_interior_cadence", False))
     subject_rhythm_source = str(merged.get("subject_rhythm_source", SUBJECT_RHYTHM_DEFAULT))
     assert subject_rhythm_source in SUBJECT_RHYTHM_SOURCES, (
         f"subject_rhythm_source must be one of {list(SUBJECT_RHYTHM_SOURCES)}, got "
         f"{subject_rhythm_source!r}; fix the genre file"
     )
     return (continuous_flow, final_family, bass_drone,
-            confirm_key_seams, subject_rhythm_source)
+            confirm_key_seams, carry_interior_cadence, subject_rhythm_source)
 
 
 def _resolve_contract(*, merged: dict) -> str:
@@ -201,7 +202,8 @@ def resolve(
     # confirm_key_seams) and the subject composer's rhythm source -- read defensively off the
     # merged genre.
     (continuous_flow, final_family, bass_drone,
-     confirm_key_seams, subject_rhythm_source) = _resolve_flow_knobs(merged)
+     confirm_key_seams, carry_interior_cadence,
+     subject_rhythm_source) = _resolve_flow_knobs(merged)
     # The duetto device schedule (bicinium_genre.md S1.2): byte-neutral ((),False,False) for
     # every genre without a `duetto:` block.
     deploy_exchange, deploy_mirror_stretto, pseudo_third_voice, implied_polyphony = (
@@ -342,6 +344,7 @@ def resolve(
         final_family=final_family,
         bass_drone=bass_drone,
         confirm_key_seams=confirm_key_seams,
+        carry_interior_cadence=carry_interior_cadence,
         draw_chord_quality=_resolve_draw_chord_quality(merged),
         answer_interval=journey.answer_interval,
         exordium=journey.exordium_name,

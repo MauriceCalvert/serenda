@@ -94,6 +94,15 @@ block, the key and the legal set:
 - `continuous_flow` — `true` inserts **no** interior cadence (a running surface spins straight
   through every key arrival; only the final PAC closes hard). Optional; defaults from whether
   `idiom` is a continuous-flow idiom.
+- `carry_interior_cadence` — the other answer for a running surface (#0490, operator ruling
+  2026-09-19 by ear): KEEP the interior arrivals and draw each as `comma_corrente` instead of the
+  `comma` stamp. The stamp puts both voices on the same two long notes, which mid-flow is a
+  homophonic block — "the motor should THIN, not HALT". The running comma states the cadence in the
+  BASS (the comma's clausula note for note, so the declared harmonic rhythm is unchanged, #0393)
+  and lets the SOPRANO descend into the arrival in quavers. Optional, defaults `false`, so a genre
+  without it is byte-identical. Set it with `continuous_flow: false`, never instead of it: on its
+  own it does nothing, because a continuous genre plans no interior cadence to carry. The invention
+  is the first genre to take both.
 
 ### Solo-line Form (`form: solo_line`)
 

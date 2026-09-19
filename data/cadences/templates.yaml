@@ -243,6 +243,102 @@ comma:
       degrees: [5, 1]
       durations: ["1/2", "1"]
 
+# The RUNNING comma (#0490, operator ruling 2026-09-19 by ear: at an interior arrival "the motor
+# should THIN, not HALT"). The plain `comma` above puts BOTH voices on the same two long notes, so
+# a bar of it is a homophonic block dropped into a running two-part texture -- 4 attacks against 18
+# either side, which is the halt the ruling refuses and the breach of D017's own "light: barely
+# audible and not breaking the flow" that `continuous_flow: true` has been a workaround for.
+#
+# Here the BASS is `comma`'s clausula NOTE FOR NOTE -- 5 then 1, one degree change at the half
+# bar -- so the harmonic rhythm this template declares is byte-identical to the comma's (#0393:
+# the bass line IS the cadence's harmonic rhythm, and a running bass would fabricate a chord per
+# note). The SOPRANO is what moves: four equal notes filling the dominant's span, descending
+# 5-4-3-2 to the tonic, then 1 held for the rest of the bar. So the upper voice runs INTO the
+# arrival instead of stopping a bar early, the bass states the cadence, and the bar lands while the
+# music keeps moving -- Bob's "a held note against motion" with the held note in the bass.
+#
+# One rule across the metres: the approach fills the dominant's span in QUAVERS, descending
+# stepwise to the tonic, which is then held for the remainder of the bar. Quavers and not the
+# surface's semiquavers because a cadence soprano note must be able to carry a SUSPENSION, and
+# `cadence_voice_geometry` splits it in half against `theory.sg_constants.VALID_DURATIONS`, whose
+# floor is 1/16 -- a semiquaver approach makes every one of these templates unsuspendable. So the
+# approach is four notes in 4/4 and 3/2, and two in 3/4, which is what the metre affords.
+comma_corrente:
+  "3/4":
+    bars: 1
+    soprano:
+      degrees: [3, 2, 1]
+      durations: ["1/8", "1/8", "1/2"]
+    bass:
+      degrees: [5, 1]
+      durations: ["1/4", "1/2"]
+  "4/4":
+    bars: 1
+    soprano:
+      degrees: [5, 4, 3, 2, 1]
+      durations: ["1/8", "1/8", "1/8", "1/8", "1/2"]
+    bass:
+      degrees: [5, 1]
+      durations: ["1/2", "1/2"]
+  "3/2":
+    bars: 1
+    soprano:
+      degrees: [5, 4, 3, 2, 1]
+      durations: ["1/8", "1/8", "1/8", "1/8", "1"]
+    bass:
+      degrees: [5, 1]
+      durations: ["1/2", "1"]
+
+# The carried family's second and third members (#0490, blind Bob 2026-09-19 on the first build:
+# "identical rhythm, identical contour, identical bass motion -- the second is not a second event,
+# it is the first one again, a fifth up"). One fixed template for every interior arrival is the
+# same CONSTANT that S2b had just cured in the episodes, one layer down. `draw_interior` picks
+# among whichever members the metre declares and never repeats one while another is fresh.
+#
+# The BASS is the same clausula in all three, deliberately: the bass line IS the harmony (#0393),
+# so varying it would vary what the cadence MEANS, not how it is said. The gesture above it varies.
+#
+# comma_cantizans -- the leading tone resolving UP to the tonic, against corrente's step DOWN. The
+# approach also starts a third lower, so the two do not share a contour.
+comma_cantizans:
+  "4/4":
+    bars: 1
+    soprano:
+      degrees: [4, 3, 2, 7, 1]
+      durations: ["1/8", "1/8", "1/8", "1/8", "1/2"]
+    bass:
+      degrees: [5, 1]
+      durations: ["1/2", "1/2"]
+  "3/2":
+    bars: 1
+    soprano:
+      degrees: [4, 3, 2, 7, 1]
+      durations: ["1/8", "1/8", "1/8", "1/8", "1"]
+    bass:
+      degrees: [5, 1]
+      durations: ["1/2", "1"]
+
+# comma_puntata -- the BROAD one: a dotted crotchet leaning on the second degree, a quaver leading
+# tone, then the tonic. Two approach notes against the others' four, and the only dotted rhythm in
+# the interior vocabulary, so it is the member the ear is least likely to confuse with another.
+comma_puntata:
+  "4/4":
+    bars: 1
+    soprano:
+      degrees: [2, 7, 1]
+      durations: ["3/8", "1/8", "1/2"]
+    bass:
+      degrees: [5, 1]
+      durations: ["1/2", "1/2"]
+  "3/2":
+    bars: 1
+    soprano:
+      degrees: [2, 7, 1]
+      durations: ["3/8", "1/8", "1"]
+    bass:
+      degrees: [5, 1]
+      durations: ["1/2", "1"]
+
 cadenza_grande:
   # The grand stepwise descent 6-5-4-3-2-1 (cadences.md S5.7), the 3-bar FINAL
   # flourish wired as a third final clausula (cadence_notes.md P3). The bass

@@ -121,6 +121,8 @@ def build_cadence_spec(
     inversion_interval: int,
     cadence_rng: RngSource,
     final: FinalCadenceRequest | None = None,
+    carried: bool = False,
+    exclude: frozenset[str] = frozenset(),
 ) -> CadenceSpec:
     """The canonical per-cadence pipeline shared by every composition_model:
     slot -> draw -> (type, template, weight, voicing, third) -> tells -> span -> octaves.
@@ -157,7 +159,8 @@ def build_cadence_spec(
         chosen.draw if chosen is not None
         else draw_interior(weight_model=weight_model, slot=slot,
                            available=templates_for_metre(templates_path, metre),
-                           variant=cadence_rng.randint(0, CADENCE_VARIANT_MAX))
+                           variant=cadence_rng.randint(0, CADENCE_VARIANT_MAX),
+                           carried=carried, exclude=exclude)
     )
     assert drawn is not None, "a template final carries its draw (FinalCadence.__post_init__)"
     draw: CadenceDraw = drawn
@@ -224,6 +227,7 @@ def plan_cadences(
     cadence_rng: RngSource,
     final: FinalCadenceRequest,
     continuous: bool = False,
+    carried: bool = False,
     tracer: Tracer = NULL_TRACER,
 ) -> list[CadenceSpec]:
     """One cadence per key arrival WITHIN THE BUDGET (inside the body) plus the final close,
@@ -245,7 +249,10 @@ def plan_cadences(
     # (tension, resolution_bar, slot, local_key) -- slot from role, not type.
     # A CONTINUOUS genre (D017) inserts no interior cadences at all: every key
     # arrival becomes a passing modulation and only the final closes, so the
-    # candidate list stays empty and the budget never runs.
+    # candidate list stays empty and the budget never runs. `carried` (#0490) is the
+    # other answer for a running texture: it KEEPS the arrivals and draws each as the
+    # running comma, which states the cadence in the bass and lets the soprano run into
+    # it. The FINAL is never carried -- it is the one hard close (D017).
     candidates: list[tuple[float, int, str, str]] = []
     if not continuous:
         for arrival_bar, arrival_key in key_journey[1:]:
@@ -264,13 +271,18 @@ def plan_cadences(
     # AT the body's last bar (its tension and register seat read the body arc's end) and then
     # APPENDED past it by the close engine, so it resolves at body_bars + its own span.
     specs: list[CadenceSpec] = []
+    # The gestures this piece has already sounded. Two interior arrivals stamped from the SAME
+    # template are one event said twice (blind Bob, #0490), so a carried draw takes a member the
+    # piece has not used while one is fresh -- the exhibition law, here over the cadence family.
+    sounded: set[str] = set()
     for tension, bar, slot, local_key in sorted(candidates, key=lambda c: c[1]):
         specs.append(build_cadence_spec(
             bar=bar, slot=slot, local_key=local_key, tension=tension,
             arc=arc, scoring=scoring, total_bars=body_bars, metre=metre,
             templates_path=templates_path, inversion_interval=inversion_interval,
-            cadence_rng=cadence_rng,
+            cadence_rng=cadence_rng, carried=carried, exclude=frozenset(sounded),
         ))
+        sounded.add(specs[-1].template)
     specs.append(build_cadence_spec(
         bar=body_bars, slot=CADENCE_SLOT_FINAL, local_key=home_key,
         tension=arc_planner.tension_at(arc=arc, bar=body_bars),

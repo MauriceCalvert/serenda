@@ -46,6 +46,13 @@ left a fork:
   lands the tonic on the downbeat.
 - **Interior lightness (D017):** every interior draws `comma`/`light` only; the binary
   dance's medial is now a one-bar comma, not the two-bar `cadenza_doppia` anvil.
+  **Shortening the anvil was not the same as lightening it (#0490, operator ruling 2026-09-19 by
+  ear).** The one-bar comma still stamps BOTH voices with the same two long notes, so in a RUNNING
+  texture it is a homophonic block — 4 attacks against 18 either side — and the halt is the
+  two-voice lockstep, not the template's length. A genre whose surface runs sets
+  `carry_interior_cadence` and draws `comma_corrente` instead: the comma's bass clausula note for
+  note, with the soprano descending into the arrival in quavers. The dance's medial is untouched —
+  a homophonic genre's phrase end SHOULD halt, which is why this is opt-in per genre.
 
 **Resolutions (design forks closed):**
 1. §7.3's independent close/voicing draws are inconsistent (a perfect close can't be a

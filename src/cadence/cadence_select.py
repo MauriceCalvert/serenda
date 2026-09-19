@@ -165,23 +165,60 @@ def draw_final(
                        close.close, voicing, third, close.suspension, close.figure)
 
 
+# The carried interior gestures, best-known first (#0490). Every member states the same bass
+# clausula -- the bass line IS the harmony (#0393), so varying it would vary what the cadence MEANS
+# rather than how it is said -- and differs above it in contour, rhythm and note count. A metre
+# declares as many of them as it can carry; `templates_for_metre` is what says which.
+_CARRIED_FAMILY: tuple[str, ...] = ("comma_corrente", "comma_cantizans", "comma_puntata")
+
+
+def _carried_gesture(*, available: frozenset[str], exclude: frozenset[str], variant: int) -> str:
+    """The carried gesture for one interior: a family member this piece has not sounded yet."""
+    offered: list[str] = [name for name in _CARRIED_FAMILY if name in available]
+    assert offered, (
+        f"a carried interior needs one of {list(_CARRIED_FAMILY)} for this metre, but none is "
+        f"declared (available={sorted(available)}); add the metre to data/cadences/templates.yaml")
+    fresh: list[str] = [name for name in offered if name not in exclude]
+    return (fresh or offered)[variant % len(fresh or offered)]  # lawcheck: L028 a plain index into a list of gesture names, not a musical quantity
+
+
 def draw_interior(
     *,
     weight_model: WeightModel,
     slot: str,
     available: frozenset[str],
     variant: int,
+    carried: bool = False,
+    exclude: frozenset[str] = frozenset(),
 ) -> CadenceDraw:
     """Draw the light interior gesture for a non-final slot (cadence_redesign.md sec 6.3).
 
     Every interior is `comma`/`light` (the weight table caps it, D017): a
     phrase-antecedent rests open on the dominant (a light half close), every other
     interior is a light authentic breath (the one-bar `comma`, V-I). The ceremonial
-    2-bar `doppia`/`composta` are unreachable at any interior slot by construction."""
+    2-bar `doppia`/`composta` are unreachable at any interior slot by construction.
+
+    *carried* draws from the CARRIED FAMILY instead (#0490, operator ruling 2026-09-19 by ear: at
+    an interior arrival "the motor should THIN, not HALT"). `comma` puts both voices on the same
+    two long notes, which in a running two-part texture is a homophonic block -- the halt the
+    ruling refuses. Every carried member keeps the comma's bass clausula note for note, so the
+    declared harmonic rhythm is identical (#0393), and lets the SOPRANO run into the arrival.
+    Opt-in per genre (`carry_interior_cadence`), so every genre without it is byte-identical. The
+    half close is untouched: a phrase-antecedent resting open on the dominant is already not a halt.
+
+    *exclude* is the gestures this piece has already sounded. Blind Bob on the first build, which
+    had ONE carried template: "identical rhythm, identical contour, identical bass motion -- the
+    second is not a second event, it is the first one again, a fifth up". So the family is drawn
+    from without repeating a member while another is fresh -- W2's exhibition law, the same one the
+    episode alphabet and the rhythm-transform schedule take. When the metre declares only one
+    member, or the piece has spent them all, the excluded one stands again rather than a gesture
+    being degraded to avoid it (L021)."""
     assert slot != CADENCE_SLOT_FINAL, "draw_interior called for the final slot"
     cur: _Cursor = _Cursor(variant)
     weight: str = str(cur.pick(list(weight_model.by_slot[slot])))
-    template: str = "half_cadence" if slot == CADENCE_SLOT_PHRASE_ANTECEDENT else "comma"
+    authentic: str = _carried_gesture(
+        available=available, exclude=exclude, variant=variant) if carried else "comma"
+    template: str = "half_cadence" if slot == CADENCE_SLOT_PHRASE_ANTECEDENT else authentic
     ctype: str = "HC" if template == "half_cadence" else "PAC"
     assert template in available, (
         f"the interior {slot!r} needs the {template!r} template for this metre, but it "

@@ -26,7 +26,8 @@ _READ_BY_GENRE_RESOLVER: frozenset[str] = frozenset({
 # _resolve_contract).
 _READ_BY_RESOLVER: frozenset[str] = frozenset({
     "subject_modulates", "continuous_flow", "final_family", "bass_drone",
-    "confirm_key_seams", "subject_rhythm_source", "duetto", "opening_octave", "default_affect",
+    "confirm_key_seams", "carry_interior_cadence", "subject_rhythm_source", "duetto",
+    "opening_octave", "default_affect",
     "tempo_term", "intricacy", "schedule_type", "realizer", "register_slice", "body_max_root_run",
     "cell_source", "cell_kind", "schedule_r", "schedule_lambda", "schedule_mold", "base_subdivision",
     "surface", "title", "engrave_metre", "engrave_solo", "canon", "ground", "invertible",
