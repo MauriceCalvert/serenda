@@ -46,14 +46,19 @@ _EXACT, _REFIT, _NEW = FIGURE_MOVES
 
 def draw_line(*, plan: ModelPlan, grid: HarmonicGrid, bass: tuple[BassAnchor, ...],
               top: tuple[TopAnchor, ...], bar_length: Fraction, cell: Fraction, seams: SeamWeights,
-              grammar: CellGrammar, habit: Habit, rng: RngSource) -> tuple[LineTile, ...]:
-    """One cell per notated beat of the piece, in order, on the one figure habit this piece drew."""
+              grammar: CellGrammar, habit: Habit, rng: RngSource,
+              onto: int) -> tuple[LineTile, ...]:
+    """One cell per notated beat of the DRAWN bars, in order, on the one figure habit this piece drew.
+
+    The bars handed in are the piece's own less its last: the final bar is not a figure at all but one
+    held chord the model states (S6a, `solo_line_close`), and `onto` is that chord's lowest note, which
+    the chain's last cell reaches for."""
     found = windows(plan=plan, grid=grid, bass=bass, top=top, bar_length=bar_length, cell=cell)
     struck, pinned = clock(windows=found, plan=plan, bass=bass, rng=rng)
     offers = tuple(offer(window=window, grammar=grammar, pin_open=pin, floor=floor)
                    for window, pin, floor in zip(found, pinned,
                                                  floors(windows=found, struck=struck, plan=plan)))
-    beta = backward(offers=offers, seams=seams, struck=struck)
+    beta = backward(offers=offers, seams=seams, struck=struck, onto=onto)
     out: list[LineTile] = []
     sounded = NEITHER
     for index, one in enumerate(offers):

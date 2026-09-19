@@ -26,6 +26,7 @@ from composition_model.solo_line_bass_grammar import load_bass_grammar
 from composition_model.solo_line_top import draw_top
 from composition_model.solo_line_top_grammar import load_top_grammar
 from composition_model.solo_line_cell_chain import backward
+from composition_model.solo_line_close import final_sonority
 from composition_model.solo_line_cell_grammar import draw_habit, load_cell_grammar
 from composition_model.solo_line_cell_offer import offer
 from composition_model.solo_line_cell_realise import realise
@@ -46,8 +47,12 @@ _HABIT_DRAWS = 40          # the move-share gate runs every habit against every 
 
 @functools.lru_cache(maxsize=None)
 def _drawn(bwv: str, home_key: str, habit_name: str, draws: int):
-    """`draws` whole lines of one model in one key on one figure habit, with the plan they were drawn on
-    and the seeds that no line joins (two anchors further apart than any cell can bridge, L030)."""
+    """`draws` lines of one model in one key on one figure habit, with the plan they were drawn on and
+    the seeds that no line joins (two anchors further apart than any cell can bridge, L030).
+
+    A line covers every bar of the piece but its LAST, exactly as the Form composes it: the final bar is
+    the stated final sonority (S6a), not a drawn figure, and the chain ends by reaching for that chord's
+    lowest note. The gate draws it the same way or it would not be comparing like with like."""
     plan = plan_of(bwv, home_key)
     seams, grammar = load_seams(slice_name=MODELS), load_cell_grammar(slice_name=MODELS)
     bass_grammar, top_grammar = load_bass_grammar(slice_name=MODELS), load_top_grammar(slice_name=MODELS)
@@ -57,14 +62,16 @@ def _drawn(bwv: str, home_key: str, habit_name: str, draws: int):
         grid, rng = drawn_grid(plan, seed)
         bass = draw_bass(plan=plan, grid=grid, bar_length=bar_length(plan.metre), grammar=bass_grammar,
                          compass=COMPASS, rng=rng)
+        close = final_sonority(plan=plan, grid=grid, anchor=bass[-1],
+                               bar_length=bar_length(plan.metre))
         try:                                  # lawcheck: L001 a rejected seed is the result being measured
             top = draw_top(plan=plan, grid=grid, bass=bass, bar_length=bar_length(plan.metre),
                            grammar=top_grammar, compass=COMPASS,
                            apex_midi=apex_seat(apex=plan.apex, compass=COMPASS), rng=rng)
-            out.append(draw_line(plan=plan, grid=grid, bass=bass, top=top,
+            out.append(draw_line(plan=plan, grid=grid, bass=bass[:-1], top=top[:-1],
                                  bar_length=bar_length(plan.metre),
                                  cell=beat_length(plan.metre), seams=seams, grammar=grammar,
-                                 habit=habit, rng=rng))
+                                 habit=habit, rng=rng, onto=close[0].midi))
         except AssertionError as refusal:
             refused.append((seed, str(refusal)))
     return plan, tuple(out), tuple(refused)
@@ -90,7 +97,9 @@ def check_every_draw_keeps_every_rule(bwv: str, home_key: str) -> None:
     apex = apex_seat(apex=plan.apex, compass=COMPASS)
     per_bar = bar_length(plan.metre) / beat_length(plan.metre)
     for tiles in draws:
-        assert len(tiles) == plan.bars * per_bar, "a cell per notated beat of the piece"
+        assert len(tiles) == (plan.bars - 1) * per_bar, (
+            "a cell per notated beat of every bar the line is DRAWN for -- the last bar is the stated "
+            "final sonority (S6a), not a drawn figure")
         for tile in tiles:
             seat = tile.window.seat
             assert tile.move in FIGURE_MOVES + (REST,) and (tile.move == REST) == (not tile.pitches)
@@ -110,7 +119,8 @@ def check_every_bar_sounds_the_bass_it_stands_on(bwv: str, home_key: str) -> Non
         lowest: dict[int, list[int]] = {}
         for tile in (t for t in tiles if t.pitches):
             lowest.setdefault(tile.window.seat.bar, []).append(min(tile.pitches))
-        assert len(lowest) == plan.bars, "every bar sounds"
+        assert len(lowest) == plan.bars - 1, (
+            "every DRAWN bar sounds; the last bar is the stated final sonority, not a drawn figure")
         for bar, found in lowest.items():
             seat = next(t.window.seat for t in tiles if t.window.seat.bar == bar)
             assert min(found) == seat.anchor, f"bar {bar}: the line never sounds its anchor {seat.anchor}"
@@ -127,7 +137,8 @@ def check_every_bar_reaches_the_roof_it_is_drawn_under(bwv: str, home_key: str) 
         highest: dict[int, list[int]] = {}
         for tile in (t for t in tiles if t.pitches):
             highest.setdefault(tile.window.seat.bar, []).append(max(tile.pitches))
-        assert len(highest) == plan.bars, "every bar sounds"
+        assert len(highest) == plan.bars - 1, (
+            "every DRAWN bar sounds; the last bar is the stated final sonority, which IS its own roof")
         for bar, found in highest.items():
             seat = next(t.window.seat for t in tiles if t.window.seat.bar == bar)
             assert max(found) == seat.ceiling, f"bar {bar}: the line never reaches its roof {seat.ceiling}"
@@ -352,9 +363,10 @@ def check_a_chain_with_no_window_refuses() -> None:
     _plan, draws = _draws(*CASES[0])
     grammar, seams = load_cell_grammar(slice_name=MODELS), load_seams(slice_name=MODELS)
     found = tuple(offer(window=t.window, grammar=grammar) for t in draws[0][:2])
-    assert len(backward(offers=found, seams=seams)) == 2, "two real windows join"
+    onto = found[0].seats[0]
+    assert len(backward(offers=found, seams=seams, onto=onto)) == 2, "two real windows join"
     with pytest.raises(AssertionError, match="at least one window"):
-        backward(offers=(), seams=seams)
+        backward(offers=(), seams=seams, onto=onto)
 
 
 @pytest.mark.parametrize("bwv, home_key", CASES)

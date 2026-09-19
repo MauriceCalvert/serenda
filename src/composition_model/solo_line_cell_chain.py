@@ -28,22 +28,26 @@ from __future__ import annotations
 import numpy as np
 
 from composition_model.solo_line_cell_offer import CellOffer
-from composition_model.solo_line_cell_weights import BOTH, FLOOR, MASKS, NEITHER, ROOF
+from composition_model.solo_line_cell_weights import BOTH, FLOOR, MASKS, ROOF
 from composition_model.solo_line_seam import SeamWeights, weight
 
 _BAR_LINE = "bar_line"
 
 
 def backward(*, offers: tuple[CellOffer, ...], seams: SeamWeights,
-             struck: tuple[bool, ...] = ()) -> list[np.ndarray]:
+             struck: tuple[bool, ...] = (), onto: int) -> list[np.ndarray]:
     """Per cell, a `(seats, 4)` array: the weight of finishing the piece from each seat and mask.
 
     `struck[i]` says whether the figure window cell `i` ends must have sounded the bass anchor -- the
-    clock's own draw. An empty `struck` asks it of every bar end only, which is S3e's behaviour."""
+    clock's own draw. An empty `struck` asks it of every bar end only, which is S3e's behaviour.
+
+    `onto` is the pitch the piece's STATED final sonority is entered on (S6a, S16): the drawn line stops
+    a bar short and the last bar is one held chord, so the chain ends by REACHING for that chord's lowest
+    note through the family's own seam, exactly as every other window reaches the next one."""
     assert offers, "a line needs at least one window"
     needs = struck or tuple(True for _o in offers)
     assert len(needs) == len(offers), f"{len(needs)} clock flags for {len(offers)} cells"
-    out: list[np.ndarray] = [_final(offer=offers[-1])]
+    out: list[np.ndarray] = [_final(offer=offers[-1], seams=seams, onto=onto)]
     for index in range(len(offers) - 2, -1, -1):
         found = _step(here=offers[index], ahead=offers[index + 1], beta=out[0], seams=seams)
         if _ends_a_figure(here=offers[index], ahead=offers[index + 1]) and needs[index]:
@@ -63,17 +67,24 @@ def backward(*, offers: tuple[CellOffer, ...], seams: SeamWeights,
     return out
 
 
-def _final(*, offer: CellOffer) -> np.ndarray:
-    """The last cell ends the last bar and its last figure window, so only a state that has sounded BOTH
-    anchors may finish -- and it must finish ON the bar's anchor, which is the piece's final note.
+def _final(*, offer: CellOffer, seams: SeamWeights, onto: int) -> np.ndarray:
+    """What finishing the piece from each seat of the last DRAWN cell is worth: the family's own seam
+    onto `onto`, the stated final sonority's lowest note, and only from a state that has sounded both of
+    its bar's anchors.
 
-    S8.13 measured that the final bar's anchor is the tonic at its lowest seat in 3 of 3 of the family
-    (G2, D2, C2), and S8.5 builds the final sonority on it. Until then the line simply ran past it: seed
-    1002 struck its C2 on the last beat and then left for E2, a semiquaver, mid-stride. Ending the chain
-    on seat 0 is the one line that makes the piece arrive rather than stop; the roof is a bar-level bit
-    and is already satisfied by an earlier cell, so nothing has to span the band in one gesture."""
+    The last bar is not drawn (S6a): it is one held chord the model states, whose lowest note S8.13
+    measured to be the tonic at its lowest seat in 3 of 3 of the family. So the chain's job at its end is
+    to REACH that chord, which is what every other window does to the one after it -- the seam decides
+    where the figuration may leave off, and a seat the family never leaps from weighs nothing.
+
+    Before the close was stated the chain instead had to finish ON its own last bar's anchor, because the
+    drawn line ran to the final bar itself and that pitch was the piece's last note."""
     found = np.zeros((len(offer.seats), len(MASKS)))
-    found[0, BOTH] = 1.0
+    for index, seat in enumerate(offer.seats):
+        found[index, BOTH] = weight(seams=seams, seam=onto - seat)
+    assert found.any(), (
+        f"bar {offer.window.seat.bar}: no seam the family writes joins any seat of the last drawn cell "
+        f"{offer.seats} to the final sonority's lowest note, MIDI {onto}")
     return found
 
 

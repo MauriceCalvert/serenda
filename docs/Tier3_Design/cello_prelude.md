@@ -767,7 +767,14 @@ choice the mined data does not make for us):
   test. Now also owes the style law of #0489: three identical ADJACENT notes inside one cell is a shape
   Bach wrote three times in 598 cells, and the line draws it two to four times as often.
 - **S6 — chords, close, render, and the ear.** Rolled chords, the VPO render, then seeds delivered for the operator's
-  ear (the only acceptance gate).
+  ear (the only acceptance gate). **S6a (the stated close) DONE 2026-09-19** (section 16): the last bar
+  is ONE event -- the model's own final chord, on the downbeat, held a whole bar -- where it had been
+  four more semiquavers of figuration, which was the fault two blind readers put FIRST on both
+  error-clean pieces. The chord was promoted and traced long before and never emitted. Owed by S6a: the
+  upper strand's ARRIVAL at that chord, which is Bach's habit in 2 of 2 but cannot be built until the
+  apex and the final chord stand in his relation -- his chord tops out 0 to 8 semitones below his apex,
+  ours twelve (S16.4). Still unbuilt in S6: the close REGION (Bob: 1009's has no dominant chord in its
+  last seven bars) and the render/ear leg.
 
 ### 8.10 S2, the plan layer: design and prediction (2026-09-18)
 
@@ -2426,3 +2433,116 @@ cells of 168 -- 29% of the piece -- are required to start on the bar's lowest no
 approved by ear at S14.4, and it is also what holds the tessitura down. The two cannot both be had as
 they stand, which makes this his ruling and not a number to move: either the pin stays and the cells
 above it must climb further, or the pin is drawn rather than exact over a pedal.
+
+## 16. S6a, the stated close: the last bar is ONE event (2026-09-19)
+
+Two blind readers, one per error-clean piece, put the same fault first on both: *"the piece does not
+cadence -- it runs off the edge of the page on an unaccented semiquaver"* and *"the final tonic is a
+crotchet on beat 3, metrically weak and rhythmically short, so the piece is truncated rather than
+concluded"*. This is that fault. It is structural, not distributional: the last bar was the wrong KIND
+of bar.
+
+### 16.1 The model data already said so, and nothing read it [MEAS]
+
+Both models' own `close.rows` last entry:
+
+| | bar | figure_class | onsets | multistops | modal_ioi |
+|---|---|---|---|---|---|
+| 1007 | 42 | **held** | **1** | 1 | null |
+| 1009 | 88 | **held** | **1** | 1 | null |
+
+**The final bar is not a figure at all -- it is ONE event, a chord, on the downbeat.** Ours was four more
+semiquavers of figuration. And the chord itself was promoted long ago at `close.final_chord`, read into
+`PlanClose.final_intervals`, printed in the trace on every compose -- and never emitted:
+
+| | final chord | intervals over the lowest |
+|---|---|---|
+| 1007 | G2+B3+G4 | **16, 24** (the fifth omitted) |
+| 1008 | D2+A2+F3+D4 | 7, **15**, 24 |
+| 1009 | C2+G2+E3+C4 | 7, 16, 24 |
+| 1010 | D#2+A#2+G3+D#4 | 7, 16, 24 |
+| 1011 | C2+G2+E3+C4 | 7, 16, 24 |
+
+The same shape in 5 of 5 preludes that write one: the tonic at its lowest seat, the fifth, the third an
+octave up, and **the root two octaves above the bass**. `downbeat` in 5 of 6, `open_string_lowest` in 3.
+
+### 16.2 The design, built
+
+- The line is drawn for bars 1..N-1; **bar N is stated, not drawn** (S8.5: this model states its own
+  final music). `solo_line_close.final_sonority` emits it.
+- Each interval is **seated on the bar's own chord** rather than added as a semitone count, so a piece
+  whose mode differs from its model's ends on its own triad -- the mined 16 is a major third plus an
+  octave, 15 its minor, and the snap picks whichever this piece has. Provably unambiguous for a triad.
+- **ONE onset, every member a whole bar long.** That is the mine's reading and the engine's own
+  invariant: `theory.voice_line` refuses a staggered roll outright as a partial overlap (D008), and a
+  co-onset equal-duration group IS a chord to every line reader, which reads its lowest member as the
+  line -- so the piece's melodic last note is the tonic at its lowest seat, held for a whole bar. R3's
+  "rolled" describes how a cellist sounds it, which is the performance's business, not the plan's.
+- `solo_line_cell_chain._final` no longer lands the chain on a pitch: the last drawn cell may end
+  anywhere the FAMILY can seam onto the chord's lowest note from, weighted by that seam. The chain ends
+  by REACHING the chord, exactly as every other window reaches the one after it.
+- The gate harness draws the same way, or it would not be comparing like with like.
+
+### 16.3 Outcome [MEAS]
+
+| | | |
+|---|---|---|
+| final chord, 1007 model in C | **C2+E3+C4** | its own shape, the fifth omitted |
+| final chord, 1009 model in C | **C2+G2+E3+C4** | identical in shape to Bach's own 1009 |
+| final chord, 1009 model in F | **F2+C3+A3+F4** | |
+| seeds 1000-1005 + 1013 | **7 of 7 compose**, 5 error-clean | 1001 joins the error-clean set |
+| gate | **5 red before, the same 5 after** | nothing new went red |
+| `no_line_joins[1009-F]` | 95 -> **78** of 200 | master was 182 |
+
+### 16.4 The ARRIVAL: measured 2 of 2, built, and REFUTED [MEAS]
+
+Blind Bob's surviving close fault after the chord landed: *"the final top note is unreached; motion ends
+on B2 and the chord's top is C4, a minor seventh of daylight. The highest voice of the final sonority
+arrives from nowhere."* The corpus agrees, in 2 of 2:
+
+| | penultimate bar's highest note | final chord's top |
+|---|---|---|
+| 1007 | F#4 (66) | **G4 (67)** -- a semitone below |
+| 1009 | C4 (60) | **C4 (60)** -- the same pitch |
+
+So the last drawn bar's ROOF was pinned to the chord's top or the semitone below it, and since the line
+must reach its roof (S3e) the upper strand would arrive at the close by step or unison. Built. It works
+where it works -- seed 1002's penultimate bar now peaks exactly on the chord's top C4 -- and it is
+**wrong**, two ways:
+
+1. **It cost a seed.** 1001 went from error-clean to refusing at bar 86: pinning that roof forces a band
+   the chain cannot always fill, which is S14.7.2's squeeze, whose cure is the unbuilt upper-strand clock.
+2. **It pulls the end of the piece DOWN, which is the opposite of the intent.** Seed 1002's penultimate
+   bar peaked at G4 before and at C4 after. The reason is upstream:
+
+| | apex | final chord's top | top - apex |
+|---|---|---|---|
+| 1007 | G4 (67) | G4 (67) | **+0** |
+| 1008 | G4 (67) | D4 (62) | -5 |
+| 1009 | G4 (67) | C4 (60) | -7 |
+| 1010 | F4 (65) | D#4 (63) | -2 |
+| 1011 | D#4 (63) | C4 (60) | -3 |
+| **ours, seed 1002** | **C5 (72)** | **C4 (60)** | **-12** |
+
+**Bach's final chord tops out 0 to 8 semitones below his apex. Ours sits twelve below -- outside his
+whole range.** The chord is built correctly (anchor + 24, exactly his); it is the APEX that is too high,
+because `apex_seat` transposes the model's apex by pitch class into a +/-6 band and 1007's G4 in G
+becomes C5 in C. So the piece climbs to a peak an octave above where it finally lands, and Bob heard
+precisely that: *"the climax and the ending are not connected to each other"*.
+
+**Reverted.** The arrival is right and cannot be built until the apex and the final chord stand in
+Bach's relation. That is the next piece of work and it has a measured band: 0 to -8 semitones, never -12.
+
+### 16.5 Two of Bob's close faults are REFUTED by the corpus
+
+Recorded so they are not re-raised.
+
+- *"No rhythmic broadening. The piece broadens four times elsewhere; at bar 41 it uses sixteen
+  semiquavers. The one cadence that needed the brake got none."* **Bach does not brake either**: 1007's
+  penultimate bar runs 16 onsets at 1/16 and 1009's runs 11 at 1/16, both straight into the chord.
+- *"The chord has no fifth. C2-E3-C4 is root, third, octave; at the final cadence of a piece in C the
+  fifth is not optional."* **1007's own chord is G2+B3+G4** -- root, third, root. The fifth's absence is
+  the model's, promoted and sourced.
+
+His remaining faults are not the close: thirty bars with no register event (the arch, R9, unbuilt), the
+second strand switching off where the gap band is narrow, and the literal repeats of #0489.

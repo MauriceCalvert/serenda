@@ -14,7 +14,7 @@ from collections import Counter
 from collections.abc import Callable
 
 from common.constants import PITCH_CLASS_NAMES, PITCH_CLASS_NAMES_FLAT
-from common.domain import BassAnchor, ModelPlan, PlanPedal, TopAnchor
+from common.domain import BassAnchor, LineNote, ModelPlan, PlanPedal, TopAnchor
 from common.note_event import midi_name
 from planner.key_journey_resolver import SHARP_KEYS
 
@@ -62,6 +62,16 @@ def top_line(*, anchors: tuple[TopAnchor, ...], bass: tuple[BassAnchor, ...]) ->
         + (" apex" if run[0][0].kind == "apex" else "")
         + f" +{min(gap for _a, gap in run)}"
         + ("" if len(run) == 1 else f"-{max(gap for _a, gap in run)}") for run in runs)
+
+
+def close_line(*, notes: tuple[LineNote, ...]) -> str:
+    """The `L1 Close` line: the stated final sonority (S6a) -- its pitches bottom up and the intervals
+    they take over the lowest, so a reader can see the last bar is ONE event and not a figure."""
+    low = notes[0].midi
+    return ("L1 Close: final chord "
+            + "+".join(midi_name(n.midi) for n in notes)
+            + " (" + " ".join(f"+{n.midi - low}" for n in notes[1:]) + ")"
+            + f", one onset of {notes[0].duration} -- the whole bar")
 
 
 def bass_line(*, anchors: tuple[BassAnchor, ...]) -> str:
