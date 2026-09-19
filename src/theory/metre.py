@@ -82,16 +82,60 @@ def has_half_bar(metre: tuple[int, int]) -> bool:
     return (metre[0] // 3 if is_compound_metre(metre=metre) else metre[0]) % 2 == 0  # lawcheck: L028 the parity of a count of felt beats -- one unit, no clock
 
 
+def is_pulse_onset(onset: Fraction, metre: tuple[int, int]) -> bool:
+    """True if onset falls on the bar's PULSE -- the tread an accompaniment walks on.
+
+    A TRIPLE bar treads every beat (a minuet is stepped one-two-three); a duple or quadruple bar
+    treads every second beat (a 4/4 gavotte treads the half-bar); a compound bar treads its dotted
+    beats. Every pulse is a beat, and in 4/4 the pulse and the accent coincide.
+
+    Distinct from `is_strong_beat_onset`, and the distinction is the point. That one is the
+    metrical ACCENT, which a dissonance is judged against: a 3/4 bar accents its downbeat ALONE.
+    This one is where a dance puts its feet and a continuo puts its roots, which in 3/4 is all
+    three beats.
+
+    They were one function, and the accent was standing in for the pulse. It went unnoticed
+    because the accent was computed with a `% 2` alternation that, in a triple bar, wrongly
+    marked beat 3 -- landing near enough to a tread to pass. Correcting the accent starved the
+    gait's melody of anchors until its bass could not harmonise it, which is how the conflation
+    surfaced. The gait, the continuo and the arioso accompaniment all read this; every one of
+    them already called the result `pulses`."""
+    beat_pos: Fraction = (onset % bar_length(metre=metre)) / Fraction(1, metre[1])
+    if beat_pos != int(beat_pos):
+        return False
+    if is_compound_metre(metre=metre):
+        return int(beat_pos) % 3 == 0  # lawcheck: L028 a compound bar IS groups of three beats; the modulus is that grouping, not a clock
+    if metre[0] % 2:  # lawcheck: L028 an odd beat count is the definition of a triple/irregular bar, not a period
+        return True
+    return int(beat_pos) % 2 == 0  # lawcheck: L028 a duple bar IS groups of two beats; the same grouping identity is_strong_beat_onset reads
+
+
 def is_strong_beat_onset(onset: Fraction, metre: tuple[int, int]) -> bool:
     """True if onset falls on a metrical strong beat.
 
-    Simple metre accents every second sub-unit (4/4 -> beats 1, 3). Compound
-    metre groups sub-units in threes, so the accent is each dotted-beat
-    downbeat (9/8 -> beats 1, 4, 7 = sub-unit positions 0, 3, 6). The former
-    unconditional ``% 2`` was written for 4/4 and wrongly marked the weak
-    beats of a compound bar strong -- a passing tone on the 3rd eighth of 9/8
-    then read as an unprepared strong-beat dissonance (R015), rejecting real
-    Bach counterpoint."""
+    A bar's accents fall at the head of each GROUP: two sub-units in a simple
+    metre (4/4 -> beats 1, 3), three in a compound one (9/8 -> beats 1, 4, 7 =
+    sub-unit positions 0, 3, 6). A bar that does not divide into whole groups
+    has exactly ONE accent, its downbeat: a 3/4 bar is three crotchets, which is
+    not two groups of anything, so beat 1 is strong and beats 2 AND 3 are weak.
+
+    Two corrections, the same mistake twice. The original unconditional ``% 2``
+    was written for 4/4 and marked the weak beats of a COMPOUND bar strong -- a
+    passing tone on the 3rd eighth of 9/8 read as an unprepared strong-beat
+    dissonance (R015), rejecting real Bach. That was repaired for compound metre
+    and left running for odd SIMPLE metre, where the alternation restarts each
+    bar and so lands on the last beat: 3/4 reported beats 1 and 3, making the
+    classic weak beat -- the upbeat into the next bar -- an accent. `minuet`,
+    `sarabande` (3/4) and `hornpipe` (3/2) ship on this, and 24 modules read it.
+
+    An odd bar UNDER-marks rather than guesses: 5/4 groups 2+3 or 3+2 and the
+    bar alone cannot say which, so only its downbeat is claimed. That is the
+    safe direction here -- a false accent invents dissonance faults, a missing
+    one is merely permissive.
+
+    This is the METRICAL hierarchy, not a genre's agogic accent. A sarabande
+    leans on beat 2; that is a style fact for the genre to place, and it does not
+    make beat 2 metrically strong."""
     bl: Fraction = bar_length(metre=metre)
     beat_unit: Fraction = Fraction(1, metre[1])
     bar_offset: Fraction = onset % bl
@@ -99,6 +143,8 @@ def is_strong_beat_onset(onset: Fraction, metre: tuple[int, int]) -> bool:
     if beat_pos != int(beat_pos):
         return False
     group: int = 3 if is_compound_metre(metre=metre) else 2
+    if metre[0] % group:
+        return int(beat_pos) == 0
     return int(beat_pos) % group == 0
 
 

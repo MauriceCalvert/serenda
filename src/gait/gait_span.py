@@ -40,7 +40,7 @@ from gait.gait_melody_walk import (
 )
 from gait.gait_rhythm import _phrase_rhythm, _strong_beat_offsets
 from theory.grid_harmony import slot_at
-from theory.metre import is_strong_beat_onset
+from theory.metre import is_pulse_onset
 from tracer import NULL_TRACER, Tracer
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -214,7 +214,7 @@ def _emit_gait_bars(
             onsets.append(t)
             t += d
         is_strong: list[bool] = [
-            is_strong_beat_onset(onset=o, metre=metre) for o in onsets
+            is_pulse_onset(onset=o, metre=metre) for o in onsets
         ]
         next_anchor_m: int = anchor_midi[i + 1] if i + 1 < n else anchor_midi[i]
         mel_positions: list[int] = _walk_melody_pitches(

@@ -1,11 +1,21 @@
 """Strong-beat detection across simple and compound metres (theory.metre).
 
-Falsifiable fixtures: the compound-metre cases below FAIL on the former
-unconditional ``% 2`` implementation (which marked the 3rd eighth of a 9/8 bar
-strong), and the simple-metre cases pin the unchanged behaviour so the fix is
-provably byte-identical off the compound path. The bug rejected real Bach:
-a passing tone on a weak compound-metre beat read as an unprepared strong-beat
-dissonance (R015).
+Falsifiable fixtures for both halves of the same mistake -- a ``% 2`` alternation
+written for 4/4 and applied to bars that do not divide in two.
+
+COMPOUND: the 9/8 cases FAIL on the original implementation, which marked the 3rd
+eighth of a 9/8 bar strong, so a passing tone there read as an unprepared
+strong-beat dissonance (R015) and rejected real Bach. Fixed first.
+
+ODD SIMPLE: the triple-metre cases FAIL on the implementation that followed, which
+kept the alternation for simple metre. It restarts at each downbeat, so in a
+3-beat bar it lands on the LAST beat -- the upbeat into the next bar -- and every
+3/4 piece judged its weakest beat as an accent. An earlier version of this file
+pinned that as "the existing even-position convention", which froze the defect.
+`minuet`, `sarabande` (3/4) and `hornpipe` (3/2) ship on this predicate and 24
+modules read it.
+
+4/4 and every compound metre are unchanged, and asserted so here.
 """
 
 from fractions import Fraction
@@ -24,17 +34,47 @@ def check_is_compound_metre_classification() -> None:
         assert not is_compound_metre(metre=metre), f"{metre} is simple (3/8 is simple triple)"
 
 
-def check_simple_metre_strong_beats_unchanged() -> None:
+def check_even_simple_metre_strong_beats() -> None:
     # 4/4: beats 1 and 3 strong (sub-unit positions 0, 2), 2 and 4 weak.
     assert is_strong_beat_onset(onset=Fraction(0), metre=(4, 4))
     assert is_strong_beat_onset(onset=Fraction(1, 2), metre=(4, 4))       # beat 3
     assert not is_strong_beat_onset(onset=Fraction(1, 4), metre=(4, 4))   # beat 2
     assert not is_strong_beat_onset(onset=Fraction(3, 4), metre=(4, 4))   # beat 4
-    # 3/4 keeps the existing even-position convention (beats 1, 3).
-    assert is_strong_beat_onset(onset=Fraction(1, 2), metre=(3, 4))       # beat 3
-    assert not is_strong_beat_onset(onset=Fraction(1, 4), metre=(3, 4))   # beat 2
+    # 2/4 and 2/2: the downbeat alone -- one group of two.
+    assert is_strong_beat_onset(onset=Fraction(0), metre=(2, 4))
+    assert not is_strong_beat_onset(onset=Fraction(1, 4), metre=(2, 4))   # beat 2
+    assert not is_strong_beat_onset(onset=Fraction(1, 2), metre=(2, 2))   # beat 2
     # off-beat onsets are never strong.
     assert not is_strong_beat_onset(onset=Fraction(1, 8), metre=(4, 4))
+
+
+def check_a_triple_simple_bar_accents_only_its_downbeat() -> None:
+    """Must-reject for the odd-numerator gate: a 3-beat bar is not two groups of anything, so
+    beat 3 -- the upbeat into the next bar -- is WEAK. The `% 2` alternation restarts each bar
+    and so landed on it, which made every 3/4 piece judge its weakest beat as an accent:
+    `minuet`, `sarabande` and `hornpipe` (3/2) all ship on this predicate."""
+    for metre, beat_2, beat_3 in (((3, 4), Fraction(1, 4), Fraction(1, 2)),
+                                  ((3, 2), Fraction(1, 2), Fraction(1)),
+                                  ((3, 8), Fraction(1, 8), Fraction(1, 4))):
+        assert is_strong_beat_onset(onset=Fraction(0), metre=metre), f"{metre} downbeat"
+        assert not is_strong_beat_onset(onset=beat_2, metre=metre), f"{metre} beat 2"
+        assert not is_strong_beat_onset(onset=beat_3, metre=metre), f"{metre} beat 3"
+
+
+def check_a_triple_bar_is_weak_in_every_bar_not_just_the_first() -> None:
+    """The alternation restarted at each downbeat, so the fault repeated bar after bar."""
+    bar: Fraction = Fraction(3, 4)
+    for n in range(4):
+        assert is_strong_beat_onset(onset=bar * n, metre=(3, 4))
+        assert not is_strong_beat_onset(onset=bar * n + Fraction(1, 2), metre=(3, 4))
+
+
+def check_an_irregular_bar_claims_only_its_downbeat() -> None:
+    """5/4 groups 2+3 or 3+2 and the bar alone cannot say which, so only the downbeat is
+    claimed. Under-marking is the safe direction: a false accent invents dissonance faults."""
+    assert is_strong_beat_onset(onset=Fraction(0), metre=(5, 4))
+    for beat in range(1, 5):
+        assert not is_strong_beat_onset(onset=Fraction(beat, 4), metre=(5, 4)), f"beat {beat + 1}"
 
 
 def check_compound_metre_strong_beats() -> None:

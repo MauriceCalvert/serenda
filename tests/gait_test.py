@@ -41,7 +41,7 @@ def _minuet(seed: int = 3331, home_key: str = "C"):
 
 
 def _melody_signature(result) -> list[tuple]:
-    """The upper (melody) voice as (onset, pitch, duration) — the perceptible
+    """The upper (melody) voice as (onset, pitch, duration) -- the perceptible
     tune, independent of the bass."""
     mel: int = min(n.voice for n in result.notes)
     return [
@@ -84,7 +84,7 @@ def check_minuet_gait_is_deterministic() -> None:
 
 
 def check_minuet_is_triple_metre() -> None:
-    """The gait is the dance's identity proper — triple time (Probe 2)."""
+    """The gait is the dance's identity proper -- triple time (Probe 2)."""
     from brief.brief_resolver import resolve
     from driver import AFFECTS_DIR, GENRES_DIR
 
@@ -97,7 +97,7 @@ def check_minuet_is_triple_metre() -> None:
 
 def check_minuet_melody_varies_by_seed() -> None:
     """Seed-driven melodic variety (M2 follow-up): the same key under different
-    seeds yields different tunes — the minuet is no longer one fixed melody per
+    seeds yields different tunes -- the minuet is no longer one fixed melody per
     key. Falsifiable: when the gait was deterministic-from-context these
     signatures were identical."""
     sigs = {s: tuple(_melody_signature(_minuet(seed=s))) for s in (13, 42, 3331)}
@@ -134,7 +134,7 @@ def check_minuet_melody_is_seed_stable() -> None:
 def check_minuet_gait_clean_across_seeds() -> None:
     """Every seed-drawn variant maps onto legal cells: across a seed sweep the
     gait stays hard-fault clean and consonant. This is the guarantee behind the
-    'no illegal variant' claim — the rank indexes modulo the candidate count, so
+    'no illegal variant' claim -- the rank indexes modulo the candidate count, so
     there is no draw that produces an unrenderable tune.
 
     `chord_not_stated` and `unrooted_arrival` are both warnings (operator ruling 2026-08-26):
@@ -150,7 +150,7 @@ def check_minuet_gait_clean_across_seeds() -> None:
 def check_gait_motif_rank_selects_distinct_cells() -> None:
     """The motif rank picks among the ranked candidate cells: rank 0 is the
     canonical (most-varied) statement cell, and at least one other rank selects a
-    different cell — the rhythmic lever behind the per-seed variety. Falsifiable:
+    different cell -- the rhythmic lever behind the per-seed variety. Falsifiable:
     if _gait_motif ignored the rank, every rank would return the same cell."""
     metre = (3, 4)
     bar_length = Fraction(3, 4)
@@ -188,16 +188,21 @@ def check_minuet_phrase_rhythm_has_internal_contrast() -> None:
     assert distinct_nonfinal(2) > 1, "an ABAB plan must give bar-to-bar contrast"
 
 
-def check_gait_motif_attacks_every_strong_beat() -> None:
-    """Both motif cells strike every strong beat, so the dance pulse is felt
-    and each strong beat carries a freshly-struck chord tone (no passing tone
-    sustains across a strong beat to clash with the bass). Falsifiable: a cell
-    that skipped a strong beat fails the check below."""
+def check_gait_motif_attacks_every_beat_of_the_bar() -> None:
+    """Both motif cells strike every BEAT, so the dance pulse is felt and each beat carries a
+    freshly-struck chord tone (no passing tone sustains across it to clash with the bass).
+
+    The PULSE, not the metrical accent. A 3/4 bar accents its downbeat alone
+    (`is_strong_beat_onset`); a dance steps on all three beats. The gait used to read the accent
+    and get [1, 3] -- the pulse it wanted, but only because the accent was computed with a `% 2`
+    alternation that wrongly marked beat 3 of a triple bar. Correcting the accent loosened the
+    gait's melody until its bass had lines it could not harmonise, which is how the conflation
+    surfaced. Falsifiable: a cell that skips a beat fails below."""
     metre = (3, 4)
     bar_length = Fraction(3, 4)
     statement, cadence = _gait_motif(bar_length=bar_length, metre=metre)
     strong = _strong_beat_offsets(bar_length=bar_length, metre=metre)
-    assert strong == [Fraction(0), Fraction(1, 2)]  # beats 1 and 3 of a 3/4 bar
+    assert strong == [Fraction(0), Fraction(1, 4), Fraction(1, 2)]  # all three beats of 3/4
     assert _attacks_all_strong_beats(statement, strong)
     assert _attacks_all_strong_beats(cadence, strong)
     # The falsifier: a cell that attacks only the downbeat must be rejected.

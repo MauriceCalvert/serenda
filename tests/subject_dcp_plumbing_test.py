@@ -55,19 +55,27 @@ def check_layer_one_opens_on_the_survivors_own_degree(monkeypatch) -> None:
 
 # --- step 7: the stretto shares theory.metre's strong-beat model ----------------------
 
-def check_stretto_treats_third_beat_of_three_four_as_strong() -> None:
-    """The stretto now asks theory.metre.is_strong_beat_onset which beats are strong, not a
-    hard-coded table that marked only beat 1 of 3/4 strong. So a struck fourth (a stretto
-    non-invertible dissonance) on BEAT 3 of a 3/4 bar is now refused, matching the solver's
-    model -- the same fourth on the weak beat 2 stays viable."""
+def check_stretto_reads_the_metre_for_which_beats_are_strong() -> None:
+    """The stretto asks theory.metre.is_strong_beat_onset which beats are strong, not a
+    hard-coded table -- so it refuses a struck fourth (a stretto non-invertible dissonance) on a
+    metrical ACCENT and tolerates the same fourth on a weak beat.
+
+    In a 3/4 bar the accent is the downbeat ALONE. This test used to assert the opposite -- it
+    was named `..._treats_third_beat_of_three_four_as_strong` and pinned beat 3 as strong -- which
+    canonised a defect: `is_strong_beat_onset` ran a `% 2` alternation over the bar's beats, and
+    in a 3-beat bar that restarts each bar and lands on its last beat, the upbeat into the next.
+    Beats 2 AND 3 of 3/4 are weak."""
     from theory.metre import is_strong_beat_onset
     from subject_generator.subject_dcp_stretto import evaluate_stretto_offset
     q, off, m = Fraction(1, 4), Fraction(1, 4), (3, 4)
-    assert is_strong_beat_onset(Fraction(1, 2), m), "beat 3 of 3/4 (onset 1/2) is strong"
+    assert is_strong_beat_onset(Fraction(0), m), "beat 1 of 3/4 is the accent"
     assert not is_strong_beat_onset(Fraction(1, 4), m), "beat 2 of 3/4 (onset 1/4) is weak"
-    # struck fourth on beat 3 (onset 1/2) -> strong -> refused.
-    on_beat3 = evaluate_stretto_offset([1, 1, 1, 1], [q] * 4, [1, 5, 1, 3], [q] * 4, off, m, "C")
-    assert not on_beat3.viable, "a strong-beat (beat 3) struck fourth rejects the offset"
-    # the SAME fourth on beat 2 (onset 1/4) -> weak -> tolerated, offset viable.
-    on_beat2 = evaluate_stretto_offset([1, 1, 1, 1], [q] * 4, [5, 1, 3, 1], [q] * 4, off, m, "C")
-    assert on_beat2.viable, "the same fourth on a weak beat is tolerated"
+    assert not is_strong_beat_onset(Fraction(1, 2), m), "beat 3 of 3/4 (onset 1/2) is weak"
+    # The answer is delayed a quarter, so its notes sound at 1/4, 1/2 and 3/4 -- beats 2 and 3 of
+    # bar 1, then the downbeat of bar 2. A struck fourth on that downbeat rejects the offset.
+    on_downbeat = evaluate_stretto_offset([1, 1, 1, 1], [q] * 4, [1, 1, 5, 3], [q] * 4, off, m, "C")
+    assert not on_downbeat.viable, "a struck fourth on the bar-2 downbeat rejects the offset"
+    # The SAME fourth on either weak beat of the triple bar is tolerated.
+    for ans, beat in (([5, 1, 1, 3], 2), ([1, 5, 1, 3], 3)):
+        weak = evaluate_stretto_offset([1, 1, 1, 1], [q] * 4, ans, [q] * 4, off, m, "C")
+        assert weak.viable, f"the same fourth on beat {beat} of 3/4 is tolerated"

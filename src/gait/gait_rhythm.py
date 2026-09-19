@@ -16,17 +16,20 @@ from common.constants import (
     GAIT_RHYTHM_PLANS,
 )
 from common.domain import GaitVariant
-from theory.metre import is_strong_beat_onset
+from theory.metre import is_pulse_onset
 from theory.rhythm_enumerate import enumerate_rhythm_patterns
 
 
 def _strong_beat_offsets(bar_length: Fraction, metre: tuple[int, int]) -> list[Fraction]:
-    """The in-bar offsets of the strong beats (e.g. beats 1 and 3 of a 3/4 bar)."""
+    """The in-bar offsets of the PULSE -- where the dance treads and the continuo puts its roots
+    (all three beats of a 3/4 bar, beats 1 and 3 of a 4/4 one). Not the metrical accent, which a
+    3/4 bar carries on its downbeat alone: `theory.metre.is_pulse_onset` against
+    `is_strong_beat_onset`."""
     beat_unit: Fraction = Fraction(1, metre[1])
     offs: list[Fraction] = []
     t: Fraction = Fraction(0)
     while t < bar_length:
-        if is_strong_beat_onset(onset=t, metre=metre):
+        if is_pulse_onset(onset=t, metre=metre):
             offs.append(t)
         t += beat_unit
     return offs
