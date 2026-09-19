@@ -84,12 +84,20 @@ def extract_paired_skeleton(pair: GeneratedSubjectPair, source: str) -> PairedSk
 comment lists the six; the truncated `lower_onset_offset` comment is completed.
 
 **W1's preference lists gain the CS-led sources** (`episode_planner_material.skeleton_for(*, device,
-skeletons, previous_treatment, previous_entry, layout)` — W1 §4.8 already carries `previous_entry:
-EntrySpec | None` and `layout` as this hook): a LINK gap after a `statement` entry whose
+skeletons, previous_entry, next_entry, layout)` — W1 §4.8 carries `previous_entry`, `next_entry`
+and `layout` as this hook): a LINK gap after a `statement` entry whose
 `previous_entry.lead_voice == layout.top`: `("cs_kopfmotiv", "kopfmotiv", "inverted_kopfmotiv",
 "kadenz", "fortspinnung")` — the countersubject answers where the subject just led; a panel
 (`D.sequence.*`): `("kadenz", "fortspinnung", "cs_fortspinnung", "kopfmotiv", "inverted_kopfmotiv")`.
 The other lists are W1's. The preference is by device and previous entry; no index, no parity.
+
+**Session S2b (2026-09-19) moved the CONDITION, not the lists.** `preference_for` now takes
+`GapSeams` and selects a list by the gap's two SEAMS in four ordered rules (W1 §4.8): an inversion
+touched on either side, then driving into a key arrival, then departing one or being a panel, then
+the head. W6 adds SOURCES to those four lists; it does not need a fifth condition, and the CS-led
+list above slots into rule 4 (the plain link) with the same `previous_entry.lead_voice` test.
+`_SPUN_FIRST` — `("fortspinnung", "kadenz", "kopfmotiv", "inverted_kopfmotiv")` — is the new list
+rule 2 names, and `cs_fortspinnung` is its natural CS-led member.
 `_realised`'s trace line already names `spec.skeleton.source`.
 
 ---
@@ -143,8 +151,14 @@ first).
 
 ```python
 def select_transform(repetition_index, total_repetitions, base_durations, *, release: bool,
-                     other_voice_onsets=None, previous_transform=None, transforms=None, tension=None) -> TransformSpec
+                     other_voice_onsets=None, used_transforms=frozenset(), transforms=None, tension=None) -> TransformSpec
 ```
+**`previous_transform` is GONE as of S2b (2026-09-19)**: "never the same as the previous one" over a
+static weight ranking is a 2-cycle, and a 2-cycle across a long gap is a `literal_repeat` (invention
+G/1000, bars 31-32). Rule 2 is now a LEDGER over the admissible set (`used_transforms`), placed
+AFTER the augment gate and the tension preference — a ledger over the raw set exhausts into the
+scope-gated augments and lands on the "original" fallback. W6's `release` rework inherits that
+ordering; the rules renumber 1-7 in `rhythm_transform.md` §4.2.
 - `scope` is REMOVED from the signature (its only reader was rule 3); `_build_transform_schedule`
   passes `release=spec_release`. Rule 3 becomes `_augment_admitted(candidates, *, release,
   total_repetitions)` in a sibling helper (statement-neutral inside the capped function): augment

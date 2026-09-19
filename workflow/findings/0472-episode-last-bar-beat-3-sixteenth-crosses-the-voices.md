@@ -76,3 +76,17 @@ last bars of a two-bar episode, soprano below bass.
 **Consequence for the fingerprints campaign:** invention C/1000 is the reference cell of the
 matrix and it does not compose. The audition of W1/W2 is blocked on this finding, the way #0481
 blocks the SG audition.
+
+**SUPERSEDED WITHIN THE SAME SESSION -- the table above is a mid-session reading.** The abort moved
+twice as W1's layout changed and was GONE by the commit: S2 shipped `d757106f` with error-clean 9 of
+12 and **zero** aborts on this gate, not 8 of 12 with one. Session S2b re-ran the same matrix
+(invention C/G/Am/Dm x seeds 1000-1002) after the episode-material and transform-ledger changes:
+**9 of 12 error-clean, 0 aborts, the same three faulty cells at the same counts as master.** The
+finding's substance is untouched -- the crossing seat is still unfixed and will fire again on some
+seed -- but the rate claim ("UNCHANGED") was read off an intermediate build and must not be quoted.
+
+## Further sighting: none in S2b (2026-09-19)
+
+Twelve invention cells plus duetto G/1 and sinfonia C/1000 composed without this gate firing once.
+The defect is seed-and-geometry dependent and both sessions moved the geometry, so its absence here
+is no evidence that the producing seat is fixed. It is not.

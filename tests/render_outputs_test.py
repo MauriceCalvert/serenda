@@ -73,12 +73,12 @@ class CheckTrillRealisation:
 
 
 class CheckTwoRenderContract:
-    def _compose(self, tmp_path, humanise_profile):
+    def _compose(self, tmp_path, humanise_profile, seed=42):
         from driver import compose
         buf = BufferMidiWriter()
         result = compose(
             brief_dict={"genre": "minuet", "affect": "Freude", "home_key": "C",
-                        "tension_curve": "arch", "seed": 42},
+                        "tension_curve": "arch", "seed": seed},
             output_dir=tmp_path, trace=False,
             humanise_profile=humanise_profile, mid_writer=buf,
         )
@@ -99,9 +99,20 @@ class CheckTwoRenderContract:
         assert result.human_mid_path is None
 
     def check_score_render_sounds_the_trill(self, tmp_path) -> None:
-        result, buf = self._compose(tmp_path, "harpsichord/baroque")
+        # The fixture needs a piece whose final cadence CARRIES a signed ornament, and the
+        # final cadence is drawn per seed (#0346's `cadence_final_draw`): seed 42 draws an
+        # IAC on `final_ninth`, whose tells are suspension-4-3 + hemiola and which signs
+        # nothing. This test pinned 42 and went stale the day that draw changed, asserting a
+        # property of one seed rather than the contract. Seed 2 draws the PAC on
+        # `cadenza_piana` with the `cadential-trill` tell -- a template that does NOT write
+        # the trill out, so the sign is what the render must sound. The precondition is
+        # asserted, so a future draw change fails LOUDLY here instead of silently.
+        result, buf = self._compose(tmp_path, "harpsichord/baroque", seed=2)
         signed = [n for n in result.notes if n.ornament is not None]
-        assert signed, "the minuet's final PAC carries the trill sign"
+        assert signed, (
+            "this seed's final cadence signs no ornament, so there is nothing for the render "
+            "contract to sound -- re-point the fixture at a seed whose final cadence draws "
+            "the cadential-trill tell on a template outside TRILL_WRITTEN_OUT_TEMPLATES")
         score_note_ons = sum(
             1 for track in buf.files[0].tracks for m in track
             if m.type == "note_on" and m.velocity > 0

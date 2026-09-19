@@ -13,6 +13,7 @@ import pytest
 
 from common.domain import GestureCell
 from common.constants import VALID_DURATIONS
+from common.constants_duration import LEGAL_GRID
 from planner.cell_transforms import (
     augment_cell,
     can_augment,
@@ -100,17 +101,19 @@ def check_augment_doubles_diminish_halves() -> None:
 
 
 def check_diminish_refuses_sub_grid() -> None:
-    # A cell already at the 1/16 grid unit cannot halve (composed 32nds are illegal);
-    # the guard must reject it and can_diminish must pre-report it.
-    sixteenth = GestureCell(intervals=(1,), durations=(Fraction(1, 16), Fraction(1, 16)))
-    assert not can_diminish(cell=sixteenth)
+    # A cell already at the FINEST legal unit cannot halve (the half is off the grid); the
+    # guard must reject it and can_diminish must pre-report it. The unit is read from
+    # `LEGAL_GRID`, not spelled: this fixture said 1/16 and went stale the day the grid
+    # became 1/32, at which point a 1/16 cell halves perfectly legally.
+    finest = GestureCell(intervals=(1,), durations=(LEGAL_GRID, LEGAL_GRID))
+    assert not can_diminish(cell=finest)
     with pytest.raises(AssertionError):
-        diminish_cell(cell=sixteenth)
+        diminish_cell(cell=finest)
 
 
 def check_diminish_refuses_dotted_quaver() -> None:
     # #0195 reject fixture: a dotted quaver (3/16) clears the old ``dur >= 1/8``
-    # bar and still halves to 3/32, which is OFF the 1/16 composed grid. The old
+    # bar and still halves to 3/32, which is not a legal duration. The old
     # guard passed this cell and the old snap returned 3/32 verbatim, which
     # score_source then refused. The vocabulary guard must reject it up front.
     dotted = GestureCell(

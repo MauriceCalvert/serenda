@@ -28,6 +28,7 @@ from common.domain import (
     Note,
     Scoring,
 )
+from planner.entry_seat_ledger import SeatKey, seat_key
 from planner.entry_planner_crossing import (
     crossing_vertical_count,
     deep_inversion_count,
@@ -66,6 +67,7 @@ def _build_entry(
     context_notes: list[Note] | None = None,
     schedule: DeviceSchedule | None = None,
     delay_candidates: list[Fraction | None] | None = None,
+    seats: frozenset[SeatKey] = frozenset(),
 ) -> EntrySpec:
     """Build a development/peroration entry.
 
@@ -81,6 +83,10 @@ def _build_entry(
     stretto fault for E010 rather than being papered over by a substituted
     treatment. D010: the choice is made here, deterministically, never
     adjusted after rendering.
+
+    seats: the seats the piece has already sounded (`entry_seat_ledger.seats_taken`), so an
+    entry alike in (key, treatment, lead) to an earlier one takes a DIFFERENT clean seat
+    rather than repeating its bars note for note. Empty for a caller with no piece behind it.
 
     context_notes (#0008 seam contract): the adjoining deterministic
     spans' rendered notes; candidates are judged WITH them, counting
@@ -110,7 +116,16 @@ def _build_entry(
         total_bars=total_bars,
         context_notes=context_notes,
         delay_candidates=delay_candidates,
+        seats=seats,
     )
+    if seat_key(spec=spec) in seats:
+        _logger.warning(
+            "entry at bar %d (%s, %s, voice %d): every other seat in the delay x lead-drop x "
+            "CS-anchor grid renders worse, so it REPEATS a seat this piece has already sounded "
+            "-- the bars will be note-for-note identical to that entry's (entry_seat_ledger; "
+            "never a degraded seat to avoid it, L021)",
+            bar, spec.treatment, local_key, lead_voice,
+        )
     if faults:
         _logger.warning(
             "entry at bar %d (%s, %s): no %s candidate is fault-free; keeping the least-faulty "
@@ -187,6 +202,7 @@ def _search_anchor_grid(
     context: list[Note],
     voice_ranges: dict[int, tuple[int, int]],
     baseline: Counter,
+    seats: frozenset[SeatKey],
 ) -> tuple[EntrySpec, list]:
     """Best (spec, faults) across the delay x lead-drop x CS-anchor grid.
 
@@ -195,13 +211,17 @@ def _search_anchor_grid(
     gate rejects on ERRORS (D012 tiers, item 10); among error-free
     candidates it prefers the fewest WARNINGS (item 7). Deterministic:
     first candidate with the best (errors, warnings) wins. With seam
-    context the candidate answers only for the faults it ADDS (#0008)."""
+    context the candidate answers only for the faults it ADDS (#0008).
+
+    *seats* is what the piece has already sounded (`entry_seat_ledger`): it is the LAST
+    term of the key and the early return requires it, so a seat is spent once while an
+    equally clean alternative remains, and never at the price of a fault."""
     from checker.piece_checker import check_piece
     from entry.entry_renderer import render_entry
 
     best_spec: EntrySpec | None = None
     best_errors: list | None = None
-    best_key: tuple[int, int, int, int, int] | None = None
+    best_key: tuple[int, int, int, int, int, int] | None = None
     for delay in delay_candidates:
         for lead_drop in (0, 12, 5, 17):
             for delta in CS_ANCHOR_CANDIDATES:
@@ -287,11 +307,15 @@ def _search_anchor_grid(
                 inverted: int = deep_inversion_count(
                     notes=notes, lead_voice=lead_voice, cs_voice=cs_voice,
                 )
+                # SEAT REUSE -- the last tiebreaker, below every quality term: two entries
+                # alike in (key, treatment, lead) render identical bars at the same seat, and
+                # the grid has 36 seats to spend (entry_seat_ledger).
+                reused: int = 1 if seat_key(spec=candidate) in seats else 0
                 if (not errors and inverted == 0 and warning_count == 0
-                        and crossing == 0 and muddy == 0):
+                        and crossing == 0 and muddy == 0 and reused == 0):
                     return candidate, []
-                key: tuple[int, int, int, int, int] = (
-                    len(errors), inverted, warning_count, crossing, muddy,
+                key: tuple[int, int, int, int, int, int] = (
+                    len(errors), inverted, warning_count, crossing, muddy, reused,
                 )
                 if best_key is None or key < best_key:
                     best_key = key
@@ -314,6 +338,7 @@ def _best_candidate_for_treatment(
     total_bars: int,
     context_notes: list[Note] | None = None,
     delay_candidates: list[Fraction | None] | None = None,
+    seats: frozenset[SeatKey] = frozenset(),
 ) -> tuple[EntrySpec, list]:
     """Best (spec, faults) over the anchor-candidate grid for one
     treatment; faults == [] means the realisation gate passed. With
@@ -408,4 +433,5 @@ def _best_candidate_for_treatment(
         context=context,
         voice_ranges=voice_ranges,
         baseline=baseline,
+        seats=seats,
     )

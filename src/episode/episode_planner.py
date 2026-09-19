@@ -52,8 +52,10 @@ from episode.episode_planner_offset import (  # noqa: F401
 )
 from episode.episode_planner_material import (  # noqa: F401
     lead_for_gap,
+    next_entry_after,
     preference_for,
     previous_entry_before,
+    seams_of,
     skeleton_for,
 )
 from episode.episode_planner_skeleton import (  # noqa: F401
@@ -149,6 +151,7 @@ def plan_episodes(
             scoring=scoring, scope=scope, bl=bl, transforms=transforms,
             device=device,
             previous_entry=previous_entry_before(entries=entries, bar=gap_start),
+            next_entry=next_entry_after(entries=entries, bar=gap_start + gap_bars),
             panel_ordinal=panel_ordinal, ledger=ledger,
             schedule=schedule,
         )

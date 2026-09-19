@@ -242,7 +242,9 @@ def skeleton_for(*, device, skeletons, previous_entry: EntrySpec | None, layout)
 def lead_for_gap(*, previous_entry: EntrySpec | None, layout: VoiceLayout) -> int
 ```
 
-`skeleton_for` returns the first VIABLE source of the device's preference list (S3.1 step 2).
+`skeleton_for` returns the first VIABLE source of the gap's preference list (S3.1 step 2) --
+chosen by the gap's two SEAMS since S2b (2026-09-19), the walked device deciding only when
+neither seam is marked (`fingerprints_w1_form.md` S4.8).
 `lead_for_gap` returns the voice that did NOT lead the entry this episode answers -- the hand-off,
 which is what makes an episode answer its statement instead of continuing it. It replaces
 `layout.bass if gap_idx % 2 == 0 else layout.top`, a parity on the gap's position in a list. Both

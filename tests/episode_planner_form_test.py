@@ -83,6 +83,7 @@ def check_skeletons_tolerate_unviable_kopfmotiv() -> None:
     from common.voice_layout import dense
     from common.domain import LINK_DEVICE, PREP_DEVICE
     from episode.episode_planner import extract_all_skeletons, preference_for, skeleton_for
+    from episode.episode_planner_material import GapSeams
     pair = _pair_unviable_kopfmotiv()
     skels = extract_all_skeletons(pair=pair)
     assert skels, "extraction returned no skeletons"
@@ -90,13 +91,27 @@ def check_skeletons_tolerate_unviable_kopfmotiv() -> None:
         "fixture should leave kopfmotiv unviable; check it still reproduces"
     )
     assert "fortspinnung" in skels, "fortspinnung zone should be viable"
-    # Selection must return a skeleton for every DEVICE despite no kopfmotiv: the preference
-    # lists fall through to what the pair yields, which is a capability, not a cycle.
+    # Selection must return a skeleton for every DEVICE and every SEAM pairing despite no
+    # kopfmotiv: the preference lists fall through to what the pair yields, which is a
+    # capability, not a cycle.
     devices = (LINK_DEVICE, PREP_DEVICE, "D.sequence.down", "D.modulate", "D.solo")
+    seam_cases = (
+        GapSeams(previous_treatment="statement", next_treatment="statement",
+                 from_arrival=False, into_arrival=False),
+        GapSeams(previous_treatment="inversion", next_treatment="statement",
+                 from_arrival=False, into_arrival=False),
+        GapSeams(previous_treatment="statement", next_treatment="inversion",
+                 from_arrival=False, into_arrival=True),
+        GapSeams(previous_treatment="statement", next_treatment="statement",
+                 from_arrival=True, into_arrival=False),
+        GapSeams(previous_treatment="statement", next_treatment="statement",
+                 from_arrival=False, into_arrival=True),
+    )
     for device in devices:
-        assert preference_for(device=device, previous_treatment="statement")
+        for seams in seam_cases:
+            assert preference_for(device=device, seams=seams)
         assert skeleton_for(
-            device=device, skeletons=skels, previous_entry=None,
+            device=device, skeletons=skels, previous_entry=None, next_entry=None,
             layout=dense(voice_count=2),
         ) is not None
 

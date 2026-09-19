@@ -460,16 +460,33 @@ following panel are always two gaps; `split_gaps_at_journeys` stays as a guard. 
   `EpisodeSpec.device` (`PREP_DEVICE` for the dominant-prep gap after the peroration — outside the
   span, 1 or 2 bars as today (`DOMINANT_PREP_BARS_INTERMEDIATE` / `_FINAL`); `LINK_DEVICE` inside a
   ground block; else the panel's device). `EveryEntryCaused` (§7) covers the prep gap too.
-- **Skeleton** (`episode_planner_material.skeleton_for(*, device, skeletons, previous_treatment, previous_entry: EntrySpec | None, layout: VoiceLayout) -> PairedSkeleton`;
-  `previous_entry`/`layout` are the hook W6's CS-led sources condition on): the first VIABLE source
-  of a preference list — panels (`D.sequence.*`, `D.modulate`, `D.pedal`):
-  `("kadenz", "fortspinnung", "kopfmotiv", "inverted_kopfmotiv")` (a sequence runs on the subject's
-  tail); a link after an `inversion` entry: `("inverted_kopfmotiv", "kopfmotiv", "kadenz", "fortspinnung")`
-  (material continuity); any other link, `D.solo` and `PREP_DEVICE`: `("kopfmotiv",
-  "inverted_kopfmotiv", "kadenz", "fortspinnung")` (the head answers the head). Viability is
-  `extract_all_skeletons`' capability set (a 1-bar subject has no tail zone: the list falls through —
-  a capability, not a clock; W7's frame decision unlocks the tail). `_select_skeleton` and
-  `_SKELETON_CYCLE` are deleted.
+- **Skeleton** (`episode_planner_material.skeleton_for(*, device, skeletons, previous_entry: EntrySpec | None, next_entry: EntrySpec | None, layout: VoiceLayout) -> PairedSkeleton`;
+  `previous_entry`/`next_entry`/`layout` are the hook W6's CS-led sources condition on): the first
+  VIABLE source of a preference list. **CORRECTED, session S2b 2026-09-19 — the device alone is a
+  CONSTANT, not a condition.** Most gaps in a development are links and every link has the same
+  device, so the rule below gave every link `_HEAD_FIRST` and consecutive episodes spun the same
+  skeleton at different transpositions: blind Bob's *"the same thought said louder"*. What differs
+  gap by gap is the two SEAMS — the statement the episode ANSWERS and the statement it DELIVERS —
+  and both are audible. `preference_for(*, device: str, seams: GapSeams)` reads them, in order:
+  1. the gap TOUCHES an inversion entry, behind it or in front of it →
+     `("inverted_kopfmotiv", "kopfmotiv", "kadenz", "fortspinnung")`. W1 had the backward half of
+     this rule only; the forward half is what separates two sequence panels that were otherwise the
+     same thought at the fifth.
+  2. the gap DRIVES INTO a key arrival (`next_entry.cause == "arrival"`) →
+     `("fortspinnung", "kadenz", "kopfmotiv", "inverted_kopfmotiv")`: the travelling episode spins
+     out, which is the idiom's modulating device.
+  3. the gap DEPARTS a key arrival, or it is a two-voice PANEL (`D.sequence.*`, `D.modulate`,
+     `D.pedal`) → `("kadenz", "fortspinnung", "kopfmotiv", "inverted_kopfmotiv")`: the settling
+     episode confirms the key it has just reached; W1's panel rule, unchanged.
+  4. anything else, `D.solo` and `PREP_DEVICE` included →
+     `("kopfmotiv", "inverted_kopfmotiv", "kadenz", "fortspinnung")`: the head answers the head.
+
+  `GapSeams` is a frozen DTO (`previous_treatment`, `next_treatment`, `from_arrival`,
+  `into_arrival`) built by `seams_of`; `next_entry_after(entries, bar)` is its forward reader.
+  Viability is `extract_all_skeletons`' capability set (a 1-bar subject has no tail zone: the list
+  falls through — a capability, not a clock; W7's frame decision unlocks the tail).
+  `_select_skeleton` and `_SKELETON_CYCLE` are deleted. Fixtures:
+  `tests/episode_material_seams_test.py`, each falsifiable against the constant.
 - **Lead voice** (`episode_planner_material.lead_for_gap(*, previous_entry: EntrySpec, layout: VoiceLayout) -> int`):
   the voice that did not lead the preceding entry — the hand-off (`layout.top` if the previous lead
   was `layout.bass`, else `layout.bass`; for three voices the next in `layout` order). The `gap_idx % 2`

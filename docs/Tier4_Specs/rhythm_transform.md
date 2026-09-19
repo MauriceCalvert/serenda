@@ -176,7 +176,7 @@ def select_transform(
     base_durations: tuple[Fraction, ...],
     scope: str,
     other_voice_onsets: frozenset[Fraction] | None = None,
-    previous_transform: str | None = None,
+    used_transforms: frozenset[str] = frozenset(),
     transforms: list[TransformSpec] | None = None,
     tension: float | None = None,
 ) -> TransformSpec:
@@ -184,19 +184,22 @@ def select_transform(
 
     Rules:
     1. Repetition 0: always "original" (establish the pattern).
-    2. Never the same transform as previous_transform (variety).
-    3. Augmentation only when scope is "extended" and total_repetitions >= 4.
-    3b. Tension preference (v1.1 item 3a): tension >=
-        TENSION_DENSE_THRESHOLD filters to diminish-class transforms
-        (denser surface); tension <= TENSION_CALM_THRESHOLD filters
-        to non-diminish (calmer). Mid-range or None: no preference.
-        A filter that would empty the candidate set is skipped.
-    4. Last repetition: prefer diminish_aggressive or diminish_two
+    2. Augmentation only when scope is "extended" and total_repetitions >= 4;
+       "original" belongs to repetition 0 and is dropped from the rest.
+    3. Tension preference (v1.1 item 3a): tension >=
+       TENSION_DENSE_THRESHOLD filters to diminish-class transforms
+       (denser surface); tension <= TENSION_CALM_THRESHOLD filters
+       to non-diminish (calmer). Mid-range or None: no preference.
+       A filter that would empty the candidate set is skipped.
+    4. VARIETY, a LEDGER: never a transform in *used_transforms*, until the
+       ADMISSIBLE set (what rules 2-3 left) is exhausted, at which point the
+       round ends and the whole admissible set reopens.
+    5. Last repetition: prefer diminish_aggressive or diminish_two
        (acceleration toward cadence), unless scope is "extended" and
        this is not the final repetition (then augment is valid).
-    5. If other_voice_onsets is provided, prefer transforms whose free
+    6. If other_voice_onsets is provided, prefer transforms whose free
        positions don't coincide with those onsets (complementary density).
-    6. Weight-based selection among remaining candidates (deterministic:
+    7. Weight-based selection among remaining candidates (deterministic:
        pick highest weight; break ties by name alphabetically).
 
     If no candidates survive filtering, return "original" as fallback.
@@ -451,23 +454,20 @@ spec = select_transform(
 assert spec.name == "original"
 ```
 
-#### `test_select_never_repeats_previous`
+#### `check_a_long_high_tension_run_does_not_settle_into_a_two_cycle` (`tests/rhythm_transform_variety_test.py`)
+
+Rule 4 was "never the same transform as `previous_transform`" until 2026-09-19, and over rule 7's
+STATIC weight ranking that is a 2-cycle: excluding only the last name returns the same
+highest-weighted admissible candidate every other repetition. Invention G/1000 looped a 5-event
+cell three times across bars 31-32 in both voices on exactly that -- a `literal_repeat` error.
+The intent of the rule was variety, not "differ from the last one"; the ledger states it, and it
+sits AFTER rules 2-3 because a ledger over the RAW set exhausts into the scope-gated augments,
+empties the list, and lands on the "original" fallback.
 
 ```python
-transforms = load_transforms()
-spec1 = select_transform(
-    repetition_index=1, total_repetitions=3,
-    base_durations=(Fraction(1, 4), Fraction(1, 8)),
-    scope="medium", transforms=transforms,
-    previous_transform=None,
-)
-spec2 = select_transform(
-    repetition_index=2, total_repetitions=3,
-    base_durations=(Fraction(1, 4), Fraction(1, 8)),
-    scope="medium", transforms=transforms,
-    previous_transform=spec1.name,
-)
-assert spec2.name != spec1.name
+names = _schedule(n_reps=12, tension=0.8)      # the module's own ledger discipline
+assert all(names[i] != names[i + 2] for i in range(len(names) - 2))
+assert names[0] == "original"
 ```
 
 #### `test_select_augment_only_extended`
@@ -494,7 +494,6 @@ for rep in range(1, 4):
         repetition_index=rep, total_repetitions=5,
         base_durations=(Fraction(1, 4), Fraction(1, 8)),
         scope="extended", transforms=transforms,
-        previous_transform=None,
     )
     names.add(spec.type)
 # At least one should be augment (it has non-zero weight for extended).

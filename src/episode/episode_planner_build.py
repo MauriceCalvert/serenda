@@ -50,21 +50,28 @@ def _build_transform_schedule(
     episode_tension: float,
     transforms: list[TransformSpec],
 ) -> tuple[str, ...]:
-    """Per-repetition leader transform names, never repeating the previous."""
+    """Per-repetition leader transform names: each admissible transform once, then a new round.
+
+    The ledger, not a memory of the last name only -- "never the previous" over a static weight
+    ranking IS a 2-cycle, and a 2-cycle across a long gap is a literal repeat
+    (`rhythm_transform_select.select_transform` rule 2). `select_transform` returns a name already
+    in *used* only when the admissible set is exhausted, which is the round's end."""
     transform_names: list[str] = []
-    prev_name: str | None = None
+    used: set[str] = set()
     for r in range(n_reps):
         t = select_transform(
             repetition_index=r,
             total_repetitions=n_reps,
             base_durations=skeleton.upper_durations[:frag_schedule[r]],
             scope=scope,
-            previous_transform=prev_name,
+            used_transforms=frozenset(used),
             transforms=transforms,
             tension=episode_tension,
         )
+        if t.name in used:
+            used.clear()
         transform_names.append(t.name)
-        prev_name = t.name
+        used.add(t.name)
     return tuple(transform_names)
 
 
@@ -185,6 +192,7 @@ def _plan_one_episode(
     transforms: list[TransformSpec],
     device: str,
     previous_entry: EntrySpec | None,
+    next_entry: EntrySpec | None,
     panel_ordinal: int | None = None,
     ledger: ExhibitionLedger | None = None,
     schedule: DeviceSchedule | None = None,
@@ -194,8 +202,10 @@ def _plan_one_episode(
     `device` is the walked block this gap realises (`DevelopmentPlan.device_at_gap`): it chooses
     the skeleton source, and with `panel_ordinal` and the exhibition `ledger` it chooses the voice
     exchange. `previous_entry` is the statement this episode answers -- its lead voice hands off,
-    its treatment carries material continuity. `schedule` carries the duetto's device knobs
-    (bicinium_genre.md Device B/E); None for every other genre."""
+    its treatment carries material continuity -- and `next_entry` the statement it DELIVERS; the
+    two SEAMS together choose the skeleton (`episode_planner_material.preference_for`).
+    `schedule` carries the duetto's device knobs (bicinium_genre.md Device B/E); None for every
+    other genre."""
     if gap_bars <= 0:
         return None
 
@@ -205,11 +215,12 @@ def _plan_one_episode(
         key_journey=key_journey, bar=gap_start + gap_bars - 1,
     )
 
-    # 2. Select skeleton -- by what this gap IS (the walked device), not by its index
+    # 2. Select skeleton -- by what this gap DOES: the two seams it touches (the statement it
+    # answers and the statement it delivers) and, failing both, the walked device. Never its index.
     layout: VoiceLayout = voice_layout.dense(voice_count=voice_count)
     skeleton: PairedSkeleton = skeleton_for(
-        device=device, skeletons=skeletons,
-        previous_entry=previous_entry, layout=layout,
+        device=device, skeletons=skeletons, previous_entry=previous_entry,
+        next_entry=next_entry, layout=layout,
     )
 
     # 3. Transposition interval

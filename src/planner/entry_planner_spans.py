@@ -34,6 +34,7 @@ from common.domain import (
     Scoring,
 )
 from planner.entry_planner_build import _build_entry
+from planner.entry_seat_ledger import seats_taken
 from planner.entry_planner_lines import _fit_and_assign
 from planner.entry_planner_treatment import treatment_for
 from planner.entry_planner_registers import _registers_for_entry
@@ -198,6 +199,9 @@ def _append_development_entries(
     (`development_placer`). The retired grid placed one every (subject + MIN_EPISODE_BARS) bars
     regardless, which is the clock Bob heard as "entries every three bars".
 
+    Each entry is seated against the seats the piece has already sounded (`entry_seat_ledger`),
+    so two entries alike in (key, treatment, lead) do not render the same bars twice.
+
     Returns (dev_index, ledger): how many development entries were placed -- which the peroration
     uses to pick its lead from the schedule -- and the ledger with each placement marked."""
     for dev_index, cause in enumerate(development.causes):
@@ -230,6 +234,7 @@ def _append_development_entries(
             ),
             schedule=schedule,
             delay_candidates=_owed_delays(combination),
+            seats=seats_taken(entries=entries),
         )
         entries.append(_stamped(spec=spec, cause=cause_entry.cause, combination=combination))
         if combination is not None:
@@ -305,6 +310,7 @@ def _append_peroration_entry(
         ),
         schedule=schedule,
         delay_candidates=_owed_delays(combination),
+        seats=seats_taken(entries=entries),
     )
     entries.append(_stamped(spec=spec, cause="peroration", combination=combination))
     return ledger if combination is None else ledger.mark(ordinal=combination.ordinal)

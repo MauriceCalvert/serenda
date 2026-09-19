@@ -743,6 +743,182 @@ realised on.
 **Owed before the ear:** items 2 and 3 above; #0472's crossing gate; and Bob on the duetto and
 sinfonia once the invention is fit.
 
+**Outcome — session S2b, 2026-09-19 (the two defects that blocked the audition).**
+
+Bob's items 2 and 3 above, root-caused before any code. Item 1 (register fusion) is W5's and was
+left alone. A THIRD root surfaced and is answered here because it blocked the gate; S2 had
+attributed it to item 2 and that attribution is wrong (§9's S2b table).
+
+**Defect 2 — the episodes do not differ. ROOT: the device is a constant, not a condition.** Most
+gaps in a development are LINKS and every link carries the same device, so `preference_for` gave
+every one of them `_HEAD_FIRST` and every one spun the kopfmotiv. Invention C/1000's seven episodes
+used three zones, four of them the head; G/1000's eight used ONE. What differs gap by gap is the
+two SEAMS — the statement the episode answers and the statement it delivers — and both are audible.
+`preference_for(*, device, seams: GapSeams)` reads them in four ordered rules (W1 spec §4.8): an
+inversion TOUCHED on either side keeps the inverted material (W1 had the backward half of that rule
+only, and the forward half is exactly what separated bars 11–12 from bars 19–20); a gap DRIVING
+INTO a key arrival spins out on the fortspinnung — the travelling episode; a gap DEPARTING one, and
+a two-voice panel, settle on the kadenz; anything else answers the head with the head. No rotation
+was restored: nothing here reads an index.
+
+Invention C/1000 (2-bar), predicted before the compose and confirmed exactly:
+
+| gap | seam | zone before | zone after |
+|---|---|---|---|
+| 7–8 | plain link | kopfmotiv | kopfmotiv |
+| 11–12 | delivers the bar-13 inversion | kadenz | **inverted_kopfmotiv** |
+| 15–16 | answers the bar-13 inversion | inverted_kopfmotiv | inverted_kopfmotiv |
+| 19–20 | drives into the bar-21 arrival | kadenz | **fortspinnung** |
+| 23–27 | between two arrivals | kopfmotiv | **fortspinnung** |
+| 30–31 | departs the bar-28 arrival | kopfmotiv | **kadenz** |
+| 34–35 | dominant prep | kopfmotiv | kopfmotiv |
+
+Both pairs Bob named are broken, and all four zones now sound where three did.
+
+**Defect 3 — two entries seat identically. ROOT: the seat search has no memory.** The seat is
+deterministic in `(bar, key, treatment, lead)` and that is correct (A005/D010), but
+`_search_anchor_grid` returns the FIRST of its 36 delay × lead-drop × CS-anchor candidates that
+renders perfectly, and that candidate does not depend on the bar. New `planner.entry_seat_ledger`:
+the seat identity is `(local_key, lead_voice, treatment, delay, octaves)` — everything that fixes
+the rendered pitches — and it is the LAST term of the grid's key, below every quality term, and a
+condition of the early return. A GENERATOR, not a guard (D010): the repeat is never rendered and
+then detected, it is never chosen. It never trades quality for novelty, so a piece with no clean
+alternative keeps its seat (L021) **and says so in a warning naming the bar**.
+
+The CAUSE mapping §4's Bob note suggested (`trade` vs `panel_end` seating differently) was
+REJECTED: a cause is not audible as an interval, and no measurement maps causes to spacings, so it
+would be an invented recipe. The ledger is W2's own exhibition law — each once, in order — applied
+to the seat.
+
+Result on invention C/1000: bars 17–18 stop being bars 3–4. **Bars 28–29 are still bars 9–10**, and
+the warning says why: at bar 28 exactly one of the 36 seats renders cleanly, because the register
+band leaves the grid no freedom to spend. **That residual is #0466 / W5, measured — not seat
+choice**, and it is recorded in that finding as its falsifiable half.
+
+**Defect 4 — `literal_repeat`, and S2's attribution of it was wrong.** S2 recorded G/1000's two
+`literal_repeat` errors as "the same defect Bob names (the link episodes spin the same skeleton)".
+They are not. `select_transform` rule 2 was *never the same transform as the previous one*, and over
+rule 7's STATIC weight ranking that IS a 2-cycle: excluding one name returns the same
+highest-weighted candidate every other repetition. G/1000's bars 31–32 ran
+diminish_two / diminish_one / diminish_two / diminish_one under constant figures — a 5-event cell
+three times. A zone change would have altered the cell and left the period. The rule's intent was
+variety, not "differ from the last one"; it is now a LEDGER over the admissible set, placed AFTER
+the augment gate and the tension preference (a ledger over the RAW set exhausts into the
+scope-gated augments, empties the list and lands on the "original" fallback — found and corrected
+at the first run). Period 2 → period 4, and the cell no longer triples.
+
+**Confirmed (one compose per cell, against the predictions):**
+
+| | master `b5c6baac` | S2 `d757106f` | S2b |
+|---|---|---|---|
+| error-clean of 12 | 8 | 9 | **9** |
+| hard aborts (#0472) | 1 | 0 | **0** |
+| cells with errors | G/1002 (12), Am/1002 (1), Dm/1002 (1) | those three **+ G/1000 (2)** | **those three only** |
+
+**S2's one regression is gone and nothing got worse.** Warnings are flat overall (101 → 103 across
+the twelve) and move both ways; every new one is `chord_not_stated`, the thin-two-part class
+(#0314) — a different skeleton zone sounds different chord tones, so the count is zone-sensitive.
+Duetto G/1: 47 bars, 12 errors / 2 warnings, **identical to S2** (the close's soprano range,
+untouched). Sinfonia C/1000: 31 bars, 0 errors, 0 warnings — unchanged, because the weave does not
+sound the plan (W8).
+
+**Gate:** 2008 targeted tests green, including `development_distribution_test` (D018's falsifiable
+half) and three new falsifiable modules — `episode_material_seams_test` (every check falsifiable
+against the old constant), `rhythm_transform_variety_test` (the 2-cycle is the must-reject) and
+`entry_seat_ledger_test` (which PINS the defect: two entries in the same situation share a seat
+without the ledger). `lawcheck --new-only` clean, `validate.py` 453, every touched module
+re-measured under M008 (`entry_planner_build` 75/80, `select_transform` 30/30 unchanged).
+
+**Nine PRE-EXISTING test failures were surfaced and drained** (operator ruling: *"'I didn't
+introduce this' is no excuse not to fix it"*), all test-stale, none code-regressed: four asserted
+the composition grid as the literal `1/16` after `LEGAL_GRID` became 1/32 (`cell_transforms_test`,
+`notation_source_test` — both now read the constant); six asserted a refusal message that no longer
+exists, one of whose cases (`""`) is not a traversal at all but the ABSENCE of a source and now has
+its own must-not-reject check (`subject_length_draw_test`); and one pinned minuet seed 42, whose
+final cadence is drawn per seed (#0346) and now draws an IAC on `final_ninth` that signs no
+ornament, so the render contract had nothing to sound (`render_outputs_test`, re-pointed at a seed
+that draws the `cadential-trill` tell, with the precondition asserted so the next draw change fails
+loudly).
+
+**Bob — blind, on the same cell (invention C/1000, 2-bar, error-clean): STILL NOT FIT, and the
+gate is NOT cleared.** Report: `output/bob_s2b_invention_C_1000_2bar.md`. He was asked S2's three
+questions verbatim so the two readings are of the same piece.
+
+**Defect 2 is RETRACTED by name, in his words.** *"Neighbouring episodes are **not** the same
+thought at a different pitch. Credit where it is due."* He tested every episode bar against every
+other for transposed repetition and found none, and he names the seven devices apart. The seam
+conditioning did what it was built to do.
+
+But he refuses the episodes on a ground he did not raise in S2 and which is NOT the material
+choice: *"they do not go anywhere"* — none of them cadences, lands or even slows; two are holding
+patterns; and above all **they weigh the same as the entries**, 10–12 semiquaver attacks a bar
+throughout. *"Differing in FIGURE while identical in DENSITY, register span and articulation is
+surface variety, not real variety."* His evidence is bars 23–26, the one passage that thins to 5–6
+attacks a bar and *"immediately the most convincing passage in the piece"*. **That is W6's** (the
+episode alphabet and one episode that breathes) and it is the operator's own standing note that
+surface variety is not real variety.
+
+**Defect 3 is NOT retracted, and its root is now measured rather than argued.** Bars 17–18 are no
+longer bars 3–4 (the ledger moved that seat), but he finds three pastes: bars 28–29 = bars 9–10,
+bar 18's bass = bar 4's bass, and bars 32–33 = bar 1–2's upper voice under bar 5–6's bass. His own
+root cause is exact and it is not the seat search: *"Invertible counterpoint means the lines may
+swap; it does not mean a line may be reused at an unrelated transposition without checking what it
+now sits against"* — the bar 5–6 bass sat a tenth under a subject at G5, and under a subject at G4
+it runs one to four semitones away for eleven consecutive positions. His fix: *"its counterpoint
+has to be RE-SOLVED against the register it now occupies."*
+
+**So the seat ledger was necessary and is not sufficient, and the session's own warning proves
+which.** It spends the grid's freedom where freedom exists and refuses to degrade where it does
+not; at bar 28 it logs that exactly one of 36 seats renders cleanly. **Every surviving paste is a
+place where the register left nothing to choose between — #0466 / W5, recorded there with this
+evidence.** Defect 3 does not close until the register authority lands, and no amount of choosing
+closes it first.
+
+**What Bob raises that is new, with its owner (none of it this session's, none of it re-derived
+here):**
+
+| his fault | owner |
+|---|---|
+| *"The piece never breathes"* — no rest over a semiquaver and no interior arrival in 37 bars | **D017, and it is a RULING not a bug**: the imitative genres are continuous-flow by law, interior cadences light and elided or absent. Bob is blind to that and argues against it. **The operator owes a ruling**: is a two-part invention a continuous genre, or does it want joints? |
+| the register peak is at bar 5 of 37, and the spacing runs 0–24 semitones with no principle | **W5 / #0466** — the same root as the pastes |
+| no stretto anywhere, *"at the close all but obligatory"* | **W2 / W7**: the invention line frame's ledger owes none (`stretto: optional`, `pile_floor() == 1`), which §4 W1's S5 predicted and the corpus permits. Whether the CLOSE should owe one regardless is W2's to answer |
+| the close DECELERATES — quavers three bars out, no prepared dominant, no 4–3, no trill | **W3** (arrivals that land) and `unified_close.md` |
+| the tonal answer's head opens on a leap and outlines a tritone where the subject stepped | the answer mutation (`543e4a29`). Bob said it in S2 too, in the same words. Not W1's, and it is his second-oldest unanswered complaint |
+| bars 15 and 30: the bass chatters 12–14 notes against 5–7 above | the episode's lead hand-off against its figuration density — **W6** |
+
+**RULED 2026-09-19, by ear, on the D017 question Bob forced.** The audition was
+`invention C/1000` (2-bar) composed with `continuous_flow: false` — harpsichord, Werckmeister III,
+A4=415, temperament verified — delivered at `d:\downloads\serenda\invention_joints\`. It landed two
+light interior cadences, bar 20 (G) and bar 27 (Dm), both 1-bar `comma` gestures at strength 3.
+Operator: **"Yes, but lighter than this. The arrival is right but a bar of 4 attacks is too much of
+a stop. Keep them and make the gesture thinner — the motor should THIN, not HALT."**
+
+**So the invention is NOT a continuous genre, and Bob's loudest fault is upheld.** It wants an
+audible interior arrival. What it does not want is the arrival this engine can currently build:
+`cadence_render_pipeline` stamps BOTH voices from the drawn template, so the bar becomes two
+lockstep minims — 4 attacks against 18 either side. That is the same breach of D017's own *"light:
+barely audible and not breaking the flow"* that the 2026-07-12 "anvil" was; the fix then shortened
+the template, which made the halt briefer without making it lighter, and `continuous_flow: true` on
+the imitative genres has been a workaround for the breach ever since rather than a claim about the
+genre. **D017 is unchanged — it was never honoured.**
+
+The corpus is on Bob's side twice: `interior_cadence.yaml` puts a lower-bound mean of 1.13 interior
+cadences on an invention movement (max 3, overwhelmingly PAC, usually at the `middle` station) with
+its own caveat that the detector misses the two-part inventions' known midpoint cadence; and
+`episode_material.yaml` measures the thinning device the ruling asks for — **18 of 89 invention
+episodes (20%) hold one voice while the other attacks.** One voice holds, the other keeps running.
+
+**#0490** owns the build: the interior arrival carried by the running surface rather than stamped
+over it, the attack rate roughly halving instead of falling by four fifths. `continuous_flow` comes
+off the invention only after it lands. This is W3's neighbourhood (arrivals that land) and W6's (the
+episode that breathes); it is ahead of both in the queue now, because the ear has ruled on it.
+
+**Gate status: 1 and 2 met, 3 half-met, 4 not reached.** The checker is clean (G/1000 restored, no
+cell worse), `development_distribution_test` is green, Bob retracts the episode-material defect by
+name and refuses the seat defect. **The ear is still NOT to be asked.** The next item is not a
+parameter on anything built here: it is the register authority, which now has a bar-by-bar witness.
+
+
 ### W2 — The peak is a build: the full certified set, each combination once, in order  *(F2)*
 
 **Goal.** "Why *here*?" answered: for every imitative genre, every certified device × certified
@@ -1166,6 +1342,18 @@ the same artefacts.** Recorded so neither the original claim nor its over-correc
 | the development span holds no cadence bar | **WEAKENED** | true of every imitative genre in the roster (all continuous-flow, D017), false in general. An interior cadence owns its own bars, so a segment stops at one and resumes after it, and `ArrivalPrecededByEpisode` counts a cadence as the joint |
 | W1 §4.7 needs `pair` threaded through `plan_spine` | **REFUTED** | `ResolvedBrief.subject_length_bars` is already on the brief `plan_spine` receives, and is the key the DCP frame is indexed by; the identity `_entry_bars(pair) == brief.subject_length_bars` is ASSERTED in `imitative.build_spans` instead. Four models the ruling never named keep their signatures |
 
+
+**Refuted by session S2b's root-cause pass, 2026-09-19.** Corrections to S2's own outcome notes,
+made on the composed evidence. Recorded so none is re-proposed.
+
+| S2 claim | Verdict | What the root-cause pass says |
+|---|---|---|
+| invention G/1000's two `literal_repeat` errors are "the same defect Bob names (the link episodes spin the same skeleton)", and W1's to answer | **REFUTED** | Different root. `select_transform` rule 2 was *never the same transform as the previous one*, and over rule 7's static weight ranking that IS a 2-cycle — bars 31–32 ran diminish_two / diminish_one / diminish_two / diminish_one under constant figures. Changing the skeleton zone changes the CELL and leaves the PERIOD, so the zone fix could not have cleared it. Rule 2 is now a ledger over the admissible set; period 2 → 4 |
+| a per-episode "variety ledger" can sit where the old `previous_transform` filter sat | **REFUTED at the first run** | A ledger over the RAW candidate set exhausts into the scope-gated augments, which rule 2's augment gate then empties, landing on the `"original"` fallback — `original` came back every fifth repetition. The ledger belongs AFTER the augment gate and the tension preference, over what is actually admissible |
+| the seat collision is answered by varying the entry's counter-line anchor by its CAUSE (a `trade` and a `panel_end` "could legitimately seat differently") | **REJECTED, not built** | A cause is not audible as an interval and no measurement maps causes to spacings, so the mapping would be an invented recipe. The seat is chosen against a per-piece LEDGER of seats already sounded instead — W2's own law, and a generator rather than a guard (D010) |
+| the episodes' material is conditioned on the walked DEVICE | **WEAKENED** | True of panels; vacuous for links, which are most of a development and all carry one device. The condition is the gap's two SEAMS — what it answers and what it delivers — with the device deciding only when neither seam is marked |
+| the seat ledger will separate every repeated entry | **REFUTED** | It separated bars 17–18 from bars 3–4 and could NOT separate bars 28–29 from bars 9–10: at bar 28 exactly one of the grid's 36 seats renders cleanly. When the register leaves no freedom there is nothing to choose between, so the residual paste is #0466 / W5's, not the seat's. The refusal now logs itself, naming the bar |
+| #0472's "the rate is UNCHANGED: 8 of 12 error-clean, 1 hard abort" under W1+W2 | **SUPERSEDED** | A mid-session reading; the abort moved twice as the layout changed and was gone by `d757106f` (9 of 12, 0 aborts). S2b re-ran the same matrix: 9 of 12, 0 aborts. The finding's substance stands, the rate claim does not |
 
 ---
 

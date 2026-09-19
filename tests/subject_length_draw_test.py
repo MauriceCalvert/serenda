@@ -32,9 +32,11 @@ def check_the_invention_mine_draws_both_lengths_deterministically() -> None:
     assert 0.2 < two_share < 0.47, f"the mine is 2 of 6 two-bar subjects; the draw gave {two_share:.2f}"
 
 
-@pytest.mark.parametrize("source", ["../genres", "a/b", "a\\b", ".", "..", ""])
+@pytest.mark.parametrize("source", ["../genres", "a/b", "a\\b", ".", ".."])
 def check_a_source_outside_the_mined_folder_is_refused(source: str) -> None:
-    with pytest.raises(AssertionError, match="single folder name"):
+    # `brief.genre_slice.slice_name`'s own words; the old regex ("single folder name")
+    # matched a message that no longer exists, so every case here passed vacuously-red.
+    with pytest.raises(AssertionError, match="must name ONE folder under data/"):
         resolve_subject_length(merged={"subject_length_source": source}, brief={}, seed=1, declared=1)
 
 
@@ -50,3 +52,12 @@ def check_a_malformed_mine_is_refused(tmp_path: Path, body: str, reason: str) ->
     path.write_text(body, encoding="utf-8")
     with pytest.raises(AssertionError, match=reason):
         mined_bar_shares(path=path)
+
+
+def check_an_empty_source_names_NO_mine_and_keeps_the_declared_length() -> None:
+    """The must-NOT-reject: "" is not a traversal, it is the ABSENCE of a source, and
+    `resolve_subject_length` keeps the genre's declared length. It sat in the refusal
+    parametrisation above, where it only ever passed because the regex matched nothing."""
+    assert resolve_subject_length(
+        merged={"subject_length_source": ""}, brief={}, seed=1, declared=3) == 3
+    assert resolve_subject_length(merged={}, brief={}, seed=1, declared=3) == 3

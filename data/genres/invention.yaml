@@ -58,6 +58,15 @@ subject_modulates:   false
 # surviving interior cadence was stamped with the same slow template as a final --
 # a 1.5-bar rhythmic halt mid-flow ("all the lightness of an anvil", operator
 # 2026-07-12), breaking the running surface D017 says an interior arrival must keep.
+# SUPERSEDED IN PRINCIPLE, operator ruling 2026-09-19 (by ear, on a `continuous_flow: false`
+# render of invention C/1000 -- d:\downloads\serenda\invention_joints): **the invention is NOT a
+# continuous genre.** It wants an audible interior arrival; what it does not want is the arrival
+# this engine can build. His words: "yes, but lighter than this -- the motor should THIN, not
+# HALT." The stamp puts BOTH voices in lockstep minims for a bar (4 attacks against 18 either
+# side), which is the same breach of D017's "light, not breaking the flow" that the 2026-07-12
+# anvil was; shortening the template made the halt briefer, not lighter. This flag stays TRUE only
+# until the interior arrival is carried by the running surface -- one voice held, the other still
+# moving, Bach's own device in 20% of invention episodes. #0490 owns it and must land first.
 continuous_flow:     true
 # Announce each key-area arrival with an ELIDED applied-dominant pivot carried by the
 # running figure (interior-cadence confirmation design): the incoming key's leading tone

@@ -4,6 +4,7 @@ from fractions import Fraction
 
 import pytest
 
+from common.constants_duration import LEGAL_GRID
 from common.testing.dto_builders import a_brief, a_grid, a_note, a_scoring, a_slot
 from output.score_source import build_score_source
 from output.score_types import NotatedNote
@@ -39,7 +40,10 @@ class CheckUnits:
         assert header.metre == (4, 4)
 
     def check_off_grid_duration_asserts(self) -> None:
-        with pytest.raises(AssertionError, match="off the 1/16"):
+        # The grid is `LEGAL_GRID`, read here rather than spelled: this test asserted the
+        # literal "1/16" and went stale silently when the composition grid became 1/32.
+        # 1/24 is off BOTH, so the fixture it rejects is unchanged.
+        with pytest.raises(AssertionError, match=f"off the {LEGAL_GRID} composition"):
             _build([a_note(duration=_f(1, 24))])
 
     def check_note_past_piece_end_asserts(self) -> None:

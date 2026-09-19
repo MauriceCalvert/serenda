@@ -82,3 +82,49 @@ Blind Bob: NOT FIT. The inversion entries are "the best bars in the passage"; th
   figure, striking tritones and ninths on the half-beats that neither prepare nor resolve. This is #0439/#0413's
   territory.
 - **Struck minor ninths:** bar 16 beat 1.5 (C5/B3) and bar 21 beats 1.5 and 3 (B♭4/A3).
+
+## Further sighting: the register leaves ONE clean seat, so an entry cannot avoid a paste (S2b, 2026-09-19)
+
+Session S2b gave `entry_planner_build._search_anchor_grid` a per-piece seat ledger
+(`planner.entry_seat_ledger`): among candidates the realisation gate scores EQUALLY, it prefers one
+whose seat this piece has not already sounded, so two entries alike in `(key, treatment, lead)` do
+not render note-for-note identical bars. It never trades quality for novelty -- a seat already
+taken still beats a faultier fresh one (L021).
+
+On `invention C/1000` (2-bar subject) it moved the bar-17 entry off the exposition answer's seat
+and bars 17-18 stopped being bars 3-4. It could NOT move the bar-28 entry, and the new warning says
+why in the log:
+
+```
+entry at bar 28 (statement, C, voice 1): every other seat in the delay x lead-drop x CS-anchor
+grid renders worse, so it REPEATS a seat this piece has already sounded
+```
+
+**That is this finding, measured.** The grid offers 4 lead-drops x 9 CS-anchors = 36 seats and at
+bar 28 exactly ONE of them renders cleanly: the register band the entry is handed is so narrow that
+the seat has no freedom left to spend. Bars 28-29 are therefore still note-for-note bars 9-10 --
+blind Bob's second literal paste, 2026-09-19 -- and no amount of choosing can fix it, because there
+is nothing to choose between. **The fix is register freedom (W5 / this finding), not seat choice.**
+
+The warning is the falsifiable half: when the register authority lands, a piece that still logs it
+has an entry whose band is too tight, named by bar.
+
+**Blind Bob on the same piece, after the ledger, names three pastes and gives this finding its own
+root cause** (`output/bob_s2b_invention_C_1000_2bar.md`, 2026-09-19). Bars 17-18 are no longer bars
+3-4. What survives: bars 28-29 = bars 9-10, bar 18's bass = bar 4's bass, and **bars 32-33 = bars
+1-2's upper voice under bars 5-6's bass**. On the last, his words:
+
+> Invertible counterpoint means the lines may swap; it does not mean a line may be reused at an
+> unrelated transposition without checking what it now sits against.
+
+The bar 5-6 bass was written under a subject at G5-B5, where it sat a tenth or more below. Under
+the peroration's subject at G4-B4 it runs **one to four semitones away for eleven consecutive
+semiquaver positions**, and on the downbeat of bar 33 the lower voice sounds E4 against a held F4.
+His fix is this finding's: *"its counterpoint has to be RE-SOLVED against the register it now
+occupies"*. He measures the bar-by-bar spacing between the parts at 24 semitones (bars 18, 36) down
+to 0 (bars 8, 13) and -2 (bar 33): *"Nothing regulates it."*
+
+That closes the argument about whose defect the literal pastes are. The seat ledger spends the
+grid's freedom; where the register leaves none there is nothing to spend, and the counter-line is
+transplanted whole. **Until this finding lands, the fingerprints campaign's W1/W2 audition stays
+blocked on it** -- Bob refuses the piece on this and on W6's episode weight, not on the form.

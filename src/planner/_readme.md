@@ -54,6 +54,11 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   key-arrival alignment, register fitting, the seam context and the realisation gate with its
   register-collision scoring; the exposition's answer entry keyed to the dominant, a tonal answer's
   fourth-answered runs kept in the home key (`entry_planner_answer.py`, #0436).
+- `entry_seat_ledger.py` -- the seats the piece has already sounded. The anchor grid returns the
+  first candidate that renders perfectly and that candidate does not depend on the bar, so two
+  entries alike in `(key, treatment, lead)` used to render note-for-note identical bars; among
+  EQUALLY clean candidates the grid now prefers an unspent seat. Never at the price of a fault --
+  a piece with no clean alternative repeats its seat and logs the bar (#0466 is why it can happen).
 - `figuration_variety.py` — the per-piece figuration variety draw.
 - `figure_register_trajectory.py` — the per-bar figure register: which OCTAVE each bar's figure
   sits in, stated as an exact target so the seat has no choice left to make (L025). Absolute-bar

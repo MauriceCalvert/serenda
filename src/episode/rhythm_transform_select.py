@@ -44,7 +44,7 @@ def select_transform(
     base_durations: tuple[Fraction, ...],
     scope: str,
     other_voice_onsets: frozenset[Fraction] | None = None,
-    previous_transform: str | None = None,
+    used_transforms: frozenset[str] = frozenset(),
     transforms: list[TransformSpec] | None = None,
     tension: float | None = None,
 ) -> TransformSpec:
@@ -52,15 +52,24 @@ def select_transform(
 
     Rules (applied as successive filters):
     1. Repetition 0 -> always "original".
-    2. Never the same transform as previous_transform.
-    3. Augmentation only when scope is "extended" and total_repetitions >= 4.
-    3b. Tension preference (v1.1 item 3a): high tension prefers
-        diminish-class transforms (denser surface), low tension prefers
-        non-diminish (calmer); mid-range tension expresses no
-        preference. Skipped when tension is None.
-    4. Last repetition: prefer diminish_aggressive or diminish_two.
-    5. Complementary density preference if other_voice_onsets provided.
-    6. Highest weight wins; ties broken alphabetically by name.
+    2. Augmentation only when scope is "extended" and total_repetitions >= 4;
+       "original" itself belongs to repetition 0 and is dropped from the rest.
+    3. Tension preference (v1.1 item 3a): high tension prefers
+       diminish-class transforms (denser surface), low tension prefers
+       non-diminish (calmer); mid-range tension expresses no
+       preference. Skipped when tension is None.
+    4. VARIETY, a ledger: never a transform this episode has already spun, until the
+       ADMISSIBLE set (what rules 2-3 left) is exhausted and a new round begins.
+       Excluding only the IMMEDIATELY previous one -- the rule until 2026-09-19 -- settles
+       into a 2-cycle on the two highest-weighted admissible transforms, because rule 7 is
+       a static ranking; that is what looped a 5-event cell three times across bars 31-32
+       of invention G/1000 and tripped `literal_repeat`. The intent was never "differ from
+       the last one", it was variety, and this states it. It sits AFTER the admissibility
+       filters on purpose: a ledger applied to the raw set exhausts into the
+       scope-gated augments, empties the list, and lands on the "original" fallback.
+    5. Last repetition: prefer diminish_aggressive or diminish_two.
+    6. Complementary density preference if other_voice_onsets provided.
+    7. Highest weight wins; ties broken alphabetically by name.
 
     Fallback: "original" if no candidates survive.
     """
@@ -78,23 +87,22 @@ def select_transform(
     # Start with all candidates
     candidates: list[TransformSpec] = list(specs)
 
-    # Rule 2: exclude previous
-    if previous_transform is not None:
-        candidates = [c for c in candidates if c.name != previous_transform]
-
-    # Rule 3: augmentation gate
+    # Rule 2: augmentation gate, and "original" belongs to repetition 0
     augment_allowed: bool = (scope == "extended" and total_repetitions >= 4)
     if not augment_allowed:
         candidates = [c for c in candidates if c.type != "augment"]
-
-    # Exclude "original" from later repetitions (it's for rep 0)
     candidates = [c for c in candidates if c.name != "original"]
 
-    # Rule 3b: tension preference (only when it leaves candidates)
+    # Rule 3: tension preference (only when it leaves candidates)
     if tension is not None:
         candidates = _prefer_by_tension(candidates=candidates, tension=tension)
 
-    # Rule 4: last repetition preference
+    # Rule 4: the variety LEDGER over what is admissible -- when nothing is fresh the
+    # round is over and the whole admissible set reopens.
+    fresh: list[TransformSpec] = [c for c in candidates if c.name not in used_transforms]
+    candidates = fresh if fresh else candidates
+
+    # Rule 5: last repetition preference
     is_last: bool = (repetition_index == total_repetitions - 1)
     if is_last:
         # Prefer acceleration transforms at the end
@@ -103,7 +111,7 @@ def select_transform(
         if len(accel) > 0:
             candidates = accel
 
-    # Rule 5: complementary density preference
+    # Rule 6: complementary density preference
     if other_voice_onsets is not None and len(candidates) > 1:
         candidates = _prefer_complementary(
             candidates=candidates,
@@ -111,7 +119,7 @@ def select_transform(
             other_voice_onsets=other_voice_onsets,
         )
 
-    # Rule 6: highest weight, alphabetical tiebreak
+    # Rule 7: highest weight, alphabetical tiebreak
     if len(candidates) == 0:
         # Fallback: original
         originals = [s for s in specs if s.name == "original"]
