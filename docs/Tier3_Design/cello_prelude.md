@@ -2692,3 +2692,102 @@ unbuilt in S14.6: Bach's top arrives at a LATER onset 0.70-0.79 of the time and 
 roof is a pitch with no clock while the floor has one. The per-window pin rates measured in S17.2 (0.554
 / 0.439 / 0.290 -- the pin FALLS through the bar) are the beginning of that clock and would not on their
 own close the hole: they move the all-pinned probability from 0.083 to 0.071 on a three-window bar.
+
+## 18. TWO VOICES WOVEN BY ROLLING CHORDS -- the operator's redirection (2026-09-19)
+
+> *"The brilliance of BWV 1007 is that there are 2 melodies, a soprano and a bass if you will, that are
+> played as a series of rolling chords. It's almost as if there are 2 voices playing different melodies
+> that are connected by the rolling chords. Maybe we should model this as two separate voices which are
+> woven by the rolling chords."*
+
+This section is the analysis that redirection asks for. **No engine code follows from it yet**: the
+measurement it depends on does not exist.
+
+### 18.1 Why this is right, and what it dissolves
+
+S8.1 held that implied polyphony is *"a constraint on the line, never an object"*. S3e made the roof an
+object -- **one pitch a bar**. S3f gave the floor a clock. Everything since has been spent making ONE
+line touch those two pitches, and the same hole has blocked three separate pieces of work in one day:
+
+- S14.7.2, a mid-piece bar whose roof could only be reached by a cell wedged between two anchor-pinned
+  windows;
+- S16.4, the arrival at the final chord, built and reverted;
+- S17.6, a pedal bar drawing every window carrying and pinned, so its roof is unreachable.
+
+**All three are the same fault, and it is architectural: a single line is required to touch two anchor
+pitches, and nothing guarantees it can.** Two woven voices have no "reach the roof" constraint to fail,
+because the roof is not a constraint -- it is a note in the soprano's own line. The redirection does not
+patch the hole; it removes the thing that has the hole.
+
+### 18.2 What the corpus already says [MEAS]
+
+`strands.yaml`'s `chord_window_series` is already a two-strand reduction -- a bass and a top pitch per
+chord window. Read as melodies, note to note:
+
+| | step | leap | median |move| | moves over a fifth | span |
+|---|---|---|---|---|---|
+| **BWV 1007 top** | **0.479** | 0.271 | **1** | **0.042** | 17 |
+| **BWV 1007 bass** | 0.188 | **0.458** | 2 | **0.188** | 25 |
+| 1008 top / bass | 0.426 / 0.412 | 0.456 / 0.426 | 2 / 2 | 0.029 / 0.074 | 21 / 20 |
+| 1009 top / bass | 0.326 / 0.337 | 0.461 / 0.337 | 2 / 2 | 0.067 / 0.135 | 19 / 23 |
+| 1010 top / bass | 0.293 / 0.315 | 0.337 / 0.380 | 1 / 2 | 0.054 / 0.152 | 14 / 19 |
+
+**In 1007 the two strands behave as different characters**: the top conjunct, moving a semitone at the
+median and almost never further than a fifth (0.042); the bass disjunct, leaping 0.458 of the time and
+past a fifth 0.188. That is a soprano and a bass, and it is why the operator named 1007. The contrast is
+weaker in the others -- in 1008 both strands are mixed -- so 1007 is the family's clearest case, not its
+average.
+
+A figure NOT to cite: the two strands never cross in any of the 659 chord windows measured. That is
+TAUTOLOGICAL -- the mine's `top` is the window's highest note and its `bass` the lowest -- and it is
+evidence of nothing.
+
+### 18.3 The number that convicts the present design [MEAS]
+
+`figure_level` strike rates, BWV 1007:
+
+| | strikes per bar | what the plan gives it |
+|---|---|---|
+| bass | 2.714 | one anchor a bar, struck 1-3 times by the clock -- **roughly modelled** |
+| **top** | **4.048** | **one pitch a bar** |
+
+**The soprano is a four-note-a-bar melody and the plan holds one pitch of it.** There is no soprano LINE
+anywhere in the engine -- only a ceiling for one. That is the whole of the operator's *"still only one
+voice jumping around, not 2 in harmony"*, and no amount of clock work on the floor can reach it.
+
+### 18.4 What the redirection requires that it does not address
+
+Three things, and the first blocks the other two.
+
+1. **Which notes are the soprano.** The mine's `top` is a REDUCTION -- the highest note in a window --
+   not a voice assignment. A soprano melody needs every note assigned: this note is the soprano's, that
+   one is the bass's, that one is neither. Nothing measures this.
+2. **What the FILLER is.** 1007's first half-bar is 8 notes. If the soprano holds ~2 of them and the bass
+   1, the other 5 belong to neither melody -- they are the rolling chord. So the Form is not two voices;
+   it is two voices AND an arpeggiation that fills between them, and the filler needs its own account
+   (which chord tones, at what rate, in which register).
+3. **The weave order, which cannot be a fixed pattern.** S2.10 measured that 0 of 81 re-fits keep their
+   slot-to-chord-member map. **That refutes a FIXED slot-to-voice assignment** -- slot 0 is always the
+   bass, slot 2 always the soprano -- and it is on the "must not be re-proposed" list for good reason.
+   It does NOT refute two voices woven irregularly. But it does mean the weave is drawn, not stamped,
+   and nothing measures what it is drawn from.
+
+### 18.5 The measurement this needs first
+
+A new miner, `tools/mine_cello_prelude_voices.py`, reusing strands' own `_tones` (A007, never
+re-deriving the note stream):
+
+- **Assign every note of the family's preludes to SOPRANO, BASS or FILLER** by a falsifiable rule, and
+  report the rule's own ambiguity rate -- how often two assignments are equally good. A decomposition
+  that cannot say how uncertain it is cannot be designed against.
+- Per voice: notes per bar, step/leap shares, span, contour, and **how often the voice is silent** for a
+  whole window or bar (a voice that rests is a voice; a ceiling cannot rest).
+- The FILLER: its share of onsets, which chord member it takes, where it sits between the two voices.
+- The WEAVE: within a window, the order the voices are visited, and how stable that order is -- the
+  direct successor to S2.10's refutation, measured this time rather than assumed.
+
+**Until that exists there is nothing to design against**, and the two-voice Form would be invented rather
+than modelled. What it would REPLACE is the anchor-as-constraint layer (S3e's roof, S3f/S3g's floor clock
+and its pin); what it KEEPS is the plan layer (S2), the harmonic walk and its applied dominants (S3a/S3b),
+the family's cell and shape vocabulary (S4d -- which becomes the rolling chord's own material), and the
+stated close (S6a).
