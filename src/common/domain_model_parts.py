@@ -5,7 +5,9 @@
 
 Split from `domain_model_plan` (M008): every piece of the architecture a Form that follows a model reads
 -- an arch span, a phase, a key region, a pedal run, the apex, the close and a harmonic device -- each
-checking its own shape at construction. Bars are 1-based and inclusive, as the model files state them.
+checking its own shape at construction. The BASS CLOCK moved out to `common.domain_clock` when this
+module reached the M008 cap, joining `domain_bass` and `domain_top` as a strand of the plan in its own
+file. Bars are 1-based and inclusive, as the model files state them.
 A pitch is carried twice: the model's own MIDI and its pitch class in the drawn key; its SEAT is not a
 plan fact (`docs/Tier3_Design/cello_prelude.md` S8.3, S8.10).
 """
@@ -82,31 +84,6 @@ class PlanPedal:
     def __post_init__(self) -> None:
         assert_span(first_bar=self.first_bar, last_bar=self.last_bar, what=f"pedal {self.degree!r}")
         assert 0 <= self.pitch_class < PITCH_CLASSES, f"pedal pitch class {self.pitch_class!r}"
-
-
-@dataclass(frozen=True)
-class PlanClock:
-    """The model's BASS CLOCK (S3f, cello_prelude.md S14): how often a figure window inside a longer chord
-    window re-strikes the bass pitch, and how often the bass is that window's FIRST onset.
-
-    `restated` is a KNOWN-WRONG derivation, kept because it is what the operator's approved audio was
-    drawn with and nothing better yet composes. Its denominator is the figure windows inside LONGER chord
-    windows, not "every window after the first", so it yields 1.79 strikes a bar on 1007 where Bach makes
-    2.17 and 2.23 on 1009 where he makes 1.86. The measured replacement is `bass_anchors.strikes_per_bar`
-    in `census.yaml`, split free/pedal -- see S14's outcome for why swapping it in refuses every seed.
-
-    The PERIOD itself is the model's `figure.window` -- 1007's half bar of 8 sixteenths is the modal strike
-    period of every one of its pedal runs but the two bariolage ones. A bass struck the right number of
-    times at arbitrary moments is not a voice: the ear segregates a stream it can predict, and measured on
-    S3e's output the gaps between strikes inside a bar took eleven different values where Bach's runs take
-    one."""
-    restated:     float
-    opens_window: float
-
-    def __post_init__(self) -> None:
-        assert 0.0 <= self.restated <= 1.0 and 0.0 <= self.opens_window <= 1.0, (
-            f"a clock's shares are proportions, got restated {self.restated!r} "
-            f"opens {self.opens_window!r}")
 
 
 @dataclass(frozen=True)

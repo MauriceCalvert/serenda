@@ -435,3 +435,9 @@ disagree.
   made public for `tools/mine_sequence_spans.py`, which must walk the same bars the DETECT pass
   walks; `detect_rules` still carries its own copy. One line to repoint, in a session that is
   already touching the detect pass.
+
+- **`workflow/tools/completed.py` cannot print the log on a cp1252 console.** `UnicodeEncodeError` on
+  `∩` from an older entry, identically on master and on any branch, so the log is unreadable from a
+  tool shell (and from any console whose stdout is not UTF-8). One line: reconfigure stdout to UTF-8
+  before writing. Surfaced 2026-09-19 while logging the cello clock work and deliberately NOT fixed
+  there -- a workflow reporting tool is not the subsystem that session was ruled onto.

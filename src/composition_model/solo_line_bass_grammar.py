@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from common.domain import PlanBass
-from common.domain_model_parts import PlanClock
+from common.domain_clock import PlanClock
 from common.domain_bass import ANCHOR_MEMBERS, BASS_MOVES
 from composition_model import solo_line_plan_parts as part
 from composition_model.solo_line_slice import read_grammar
@@ -76,10 +76,29 @@ def model_clock(*, model: dict, where: str) -> PlanClock:
     """The model file's `clock` block: WHEN the line re-strikes the anchor (S14).
 
     It lives beside `model_bass` because the clock is the BASS's -- the period is the model's own figure
-    window, and `restated`/`opens_window` say how often a window carries the anchor and opens on it."""
+    window, `strikes_free`/`strikes_pedal` say how many of a bar's windows carry the anchor in each
+    context (S14.7), and `opens_window` how often a carrying window opens on it. The model files' older
+    `restated` share is superseded and read by nothing; it stays promoted data, gated by its source."""
     block = part.need(model, "clock", dict, where)
-    return PlanClock(restated=float(part.need(block, "restated", float, where)),
-                     opens_window=float(part.need(block, "opens_window", float, where)))
+    return PlanClock(opens_window=float(part.need(block, "opens_window", float, where)),
+                     strikes_free=_strikes(block=block, name="strikes_free", where=where),
+                     strikes_pedal=_strikes(block=block, name="strikes_pedal", where=where))
+
+
+def _strikes(*, block: dict, name: str, where: str) -> tuple[tuple[int, int], ...]:
+    """One promoted strike histogram, as (strikes in the bar, bars seen) pairs in strike order.
+
+    The keys arrive as YAML strings because they are counts used as mapping keys, so they are parsed
+    rather than trusted: a key that is not a positive decimal integer is a malformed promotion and says
+    so, never a silently dropped bar."""
+    found = part.need(block, name, dict, where)
+    assert found, f"{where}: clock.{name} is empty; a model states the bars it was measured on"
+    for key, bars in found.items():
+        assert isinstance(key, str) and key.isdigit() and int(key) >= 1, (
+            f"{where}: clock.{name} key {key!r} is not a positive whole number of strikes")
+        assert type(bars) is int and bars >= 1, (
+            f"{where}: clock.{name}[{key!r}] = {bars!r} must be a positive count of bars")
+    return tuple(sorted((int(key), bars) for key, bars in found.items()))
 
 
 def _classes(counts: dict, where: str) -> dict[str, float]:

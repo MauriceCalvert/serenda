@@ -26,7 +26,7 @@ from composition_model.solo_line_cell_weights import BOTH, MASKS, NEITHER, ROOF,
 from composition_model.solo_line_cell_counts import Habit
 from composition_model.solo_line_cell_grammar import CellGrammar
 from composition_model.solo_line_cell_offer import CellOffer, shape_mass
-from composition_model.solo_line_cell_realise import path_weight, realise
+from composition_model.solo_line_cell_realise import realise, surviving
 from composition_model.solo_line_draw import pick
 from composition_model.solo_line_seam import SeamWeights, weight
 from composition_model.solo_line_shape import Shape
@@ -79,17 +79,19 @@ def mask_of(*, offer: CellOffer, pitches: tuple[int, ...]) -> int:
     return found
 
 
-def draw_cell(*, offer: CellOffer, grammar: CellGrammar, habit: Habit, weights: np.ndarray,
+def draw_cell(*, offer: CellOffer, grammar: CellGrammar, habit: Habit,
+              seats: list[tuple[float, tuple[int, int, int]]],
               pool: tuple[tuple[Shape, int], ...], two_back: Shape | None, barred: tuple[int, ...] | None,
               rng: RngSource) -> tuple[Shape, tuple[int, ...], int]:
     """A cell drawn from `pool`: where it runs, which shape, its notes, and which anchors it sounds.
 
-    `barred` is the cell before it, as positions, where the law forbids a repeat -- across a bar line or
-    a root change. Its weight comes off the seat it sits in before the seat is drawn, and the realiser
-    then draws around it, so the one realisation the law forbids is removed rather than retried."""
-    found = _seats(offer=offer, grammar=grammar, pool=pool, weights=weights, barred=barred)
-    assert found, f"bar {offer.window.seat.bar}: no cell of this pool fits the window"
-    mask, first, last = pick(options=found, rng=rng)
+    `seats` is `cell_seats`' own list, which the MOVE was gated on, so the move that was drawn is one
+    this window can really write. `barred` is the cell before it, as positions, where the law forbids a
+    repeat -- across a bar line or a root change. Its weight comes off the seat it sits in before the
+    seat is drawn, and the realiser then draws around it, so the one realisation the law forbids is
+    removed rather than retried."""
+    assert seats, f"bar {offer.window.seat.bar}: no cell of this pool fits the window"
+    mask, first, last = pick(options=seats, rng=rng)
     avoid = _avoid(offer=offer, barred=barred, mask=mask, first=first, last=last)
     shape = _shape(offer=offer, grammar=grammar, habit=habit, pool=pool, mask=mask,
                    first=first, last=last, two_back=two_back, barred=avoid, rng=rng)
@@ -113,14 +115,18 @@ def _avoid(*, offer: CellOffer, barred: tuple[int, ...] | None, mask: int, first
     return barred if _mask_of_path(barred=barred, height=offer.height) == mask else None
 
 
-def _seats(*, offer: CellOffer, grammar: CellGrammar, pool: tuple[tuple[Shape, int], ...],
-           weights: np.ndarray, barred: tuple[int, ...] | None) -> list:
+def cell_seats(*, offer: CellOffer, grammar: CellGrammar, pool: tuple[tuple[Shape, int], ...],
+               weights: np.ndarray, barred: tuple[int, ...] | None) -> list:
     """Every (mass, first, last) the window offers, with the barred realisation taken off its own seat.
 
     The seat's weight is its mass times one positive factor -- the seam onto the cell, and the weight of
     finishing the piece from it -- so removing a realisation from the MASS scales the seat's weight by
     the share that survives. A seat whose whole mass is the barred realisation is dropped: there is
-    nothing else to draw there."""
+    nothing else to draw there.
+
+    This is what a MOVE is gated on, not the raw mass of its weights: a move whose every cell here is
+    the one the law forbids has nothing to write, and gating on the mass instead offered it and then
+    refused it inside the draw ("no cell of this pool fits the window")."""
     found = [(float(weights[m][j][k]), (m, j, k))
              for m in MASKS for j in range(len(offer.seats)) for k in range(len(offer.seats))
              if weights[m][j][k] > 0]
@@ -141,12 +147,17 @@ def _mask_of_path(*, barred: tuple[int, ...], height: int) -> int:
 
 def _surviving(*, offer: CellOffer, grammar: CellGrammar, pool: tuple[tuple[Shape, int], ...],
                barred: tuple[int, ...], mask: int) -> float:
-    """The share of that seat's mass left once the barred realisation is removed, 0 when it is all of it."""
+    """The share of that seat's mass left once the barred realisation is removed, 0 when it is all of it.
+
+    The numerator is summed from each shape's OWN surviving weight rather than from the seat's mass less
+    the barred path: the pool's shapes and the realiser then agree exactly, so a seat whose every shape
+    has nothing left is dropped here instead of being drawn and refused two calls later."""
     mass = sum(count * shape_mass(offer=offer, shape=shape, grammar=grammar,
                                   mask=mask)[barred[0]][barred[-1]] for shape, count in pool)
-    off = sum(count * path_weight(tables=grammar.tables, shape=shape, height=offer.height,
-                                  root_offset=offer.root_offset, path=barred) for shape, count in pool)
-    return max(0.0, (mass - off) / mass) if mass > 0 else 0.0
+    kept = sum(count * _weight(offer=offer, grammar=grammar, shape=shape, mask=mask,
+                               first=barred[0], last=barred[-1], barred=barred)
+               for shape, count in pool)
+    return kept / mass if mass > 0 else 0.0
 
 
 def _shape(*, offer: CellOffer, grammar: CellGrammar, habit: Habit,
@@ -171,9 +182,11 @@ def _shape(*, offer: CellOffer, grammar: CellGrammar, habit: Habit,
 
 def _weight(*, offer: CellOffer, grammar: CellGrammar, shape: Shape, mask: int, first: int,
             last: int, barred: tuple[int, ...] | None) -> float:
-    """One shape's mass between two seats, less the barred realisation where that is one of its own."""
-    mass = float(shape_mass(offer=offer, shape=shape, grammar=grammar, mask=mask)[first][last])
+    """One shape's mass between two seats, less the barred realisation where that is one of its own.
+
+    Read from the realiser (`surviving`) so the weight a shape is drawn by and the weight the realiser
+    gates on are the same number, never two roundings of it."""
     if barred is None:
-        return mass
-    return max(0.0, mass - path_weight(tables=grammar.tables, shape=shape, height=offer.height,
-                                       root_offset=offer.root_offset, path=barred))
+        return float(shape_mass(offer=offer, shape=shape, grammar=grammar, mask=mask)[first][last])
+    return surviving(tables=grammar.tables, shape=shape, height=offer.height,
+                     root_offset=offer.root_offset, first=first, last=last, mask=mask, avoid=barred)

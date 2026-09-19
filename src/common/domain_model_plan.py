@@ -8,7 +8,7 @@ per composition and keeps its architecture: bar count, metre, phases, key itiner
 dominant block, the apex and its climb, the close, and the harmonic devices (its chains and period-2
 runs, S8.11). `ModelPlan` is that architecture after the draw, in the drawn key -- the plan layer
 (S8.10) -- carried on `FormalPlan.model_plan` so the walk, the line and the close read it instead of
-drawing it again (A005). Its parts live in `domain_model_parts` (M008).
+drawing it again (A005). Its parts live in `domain_model_parts`, and the bass clock in `domain_clock` (M008).
 
 Every part checks its own shape at construction and the aggregate checks how they fit, so a model file
 that parses into a malformed architecture fails here, naming the part, rather than as a wrong bar deep
@@ -17,10 +17,11 @@ in a later layer.
 from dataclasses import dataclass
 
 from common.domain_bass import PlanBass
+from common.domain_clock import PlanClock
 from common.domain_top import PlanTop
 from common.domain_figure import PlanFigure
-from common.domain_model_parts import (PITCH_CLASSES, PlanApex, PlanBars, PlanClose, PlanDevice, PlanPedal,
-                                       PlanPhase, PlanRegion, assert_tiles)
+from common.domain_model_parts import (PITCH_CLASSES, PlanApex, PlanBars, PlanClose, PlanDevice,
+                                       PlanPedal, PlanPhase, PlanRegion, assert_tiles)
 
 _TILE_ENDS = ("start", "end")
 

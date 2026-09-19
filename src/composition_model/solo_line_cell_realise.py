@@ -37,7 +37,8 @@ def realise(*, tables: CellTables, shape: Shape, height: int, root_offset: int, 
     onward = reaching(tables, shape, height, root_offset, last, mask)
     barred = _barred(tables=tables, shape=shape, root_offset=root_offset, avoid=avoid, last=last)
     bit = touching(first, NEITHER, height)
-    assert onward[0][(first, bit)] - (barred[0] if barred and avoid[0] == first else 0.0) > 0, (
+    assert surviving(tables=tables, shape=shape, height=height, root_offset=root_offset, first=first,
+                     last=last, mask=mask, avoid=avoid) > 0, (
         f"no realisation of {shape.profile} joins position {first} to {last} inside 0..{height} while "
         f"leaving the bar in mask {mask}; the chain offered an unreachable pair")
     found = [first]
@@ -82,15 +83,31 @@ def _barred(*, tables: CellTables, shape: Shape, root_offset: int, avoid: tuple[
     return tuple(out)
 
 
-def path_weight(*, tables: CellTables, shape: Shape, height: int, root_offset: int,
-                path: tuple[int, ...]) -> float:
-    """What one realisation is worth in the units `shape_matrices` uses -- its share of the shape's whole
-    mass in this register, so a chain can take it off the entry it sits in."""
-    barred = _barred(tables=tables, shape=shape, root_offset=root_offset, avoid=path, last=path[-1])
-    total = shape_total(tables, shape, height, root_offset)
-    if not barred or total <= 0 or not 0 <= path[0] <= height:
+def surviving(*, tables: CellTables, shape: Shape, height: int, root_offset: int, first: int,
+              last: int, mask: int, avoid: tuple[int, ...] | None) -> float:
+    """`shape_matrices`' own entry for this pair and mask, LESS the one realisation the law forbids --
+    in the units `shape_matrices` uses, so a draw can weigh a shape by what it has left to write.
+
+    The subtraction happens ONCE, in `reaching`'s own units, and the difference is scaled afterwards.
+    That is the whole point of this function: the realiser gates on `reaching` minus the barred path,
+    while a caller that scaled each term by the shape's total first and subtracted the two scaled
+    numbers could disagree with it by a rounding residue -- and it did. A three-token step shape joins
+    two positions exactly ONE way (a step token has no freedom: one diatonic step, in its own
+    direction), so when that one way is the barred one the true weight is exactly zero; scaled
+    separately it came out ~1e-19, the draw took the seat, and the realiser then refused the cell the
+    draw had promised it. Both sides read this, so they cannot disagree."""
+    if not 0 <= first <= height or not 0 <= last <= height:
         return 0.0
-    return tables.opening[(path[0] + root_offset) % 7] * barred[0] / total  # lawcheck: L028 degree wrap
+    total = shape_total(tables, shape, height, root_offset)
+    if total <= 0:
+        return 0.0
+    onward = reaching(tables, shape, height, root_offset, last, mask)
+    barred = _barred(tables=tables, shape=shape, root_offset=root_offset, avoid=avoid, last=last)
+    kept = onward[0][(first, touching(first, NEITHER, height))] - (
+        barred[0] if barred and avoid is not None and avoid[0] == first else 0.0)
+    if kept <= 0:
+        return 0.0
+    return tables.opening[(first + root_offset) % 7] * kept / total  # lawcheck: L028 degree wrap
 
 
 @functools.lru_cache(maxsize=None)

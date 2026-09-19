@@ -6,7 +6,7 @@
   BWV 1007-1012/1. The partita/suite assembly stays parked until one movement type passes his ear.
 - **Sections 1-5 are MEASUREMENTS** (three rounds, each independently verified); **section 6 holds the operator's
   rulings**, section 7 the state of the measurement tools, **section 8 the design** and section 9 the rulings the
-  design still owes. Built so far: S0-S3b, S3d, S4a and S4d (§8.9's ledger).
+  design still owes. Built so far: S0-S3b, S3d, S3e, S3f, S3g, S4a and S4d (§8.9's ledger).
 - **2026-09-18, the direction reset.** The operator heard S4a as *"very close to plagiarism of bwv1007"*
   and ruled twice: **R8**, the line is drawn from a shape grammar and never from one model's tiles
   (BUILT, sections 10-12.1); **R9**, the FORM is drawn from the family's bands, which retires R4 (NOT
@@ -751,7 +751,21 @@ choice the mined data does not make for us):
   habits, so no Bach tile is copied. Gate met on both models over 200 draws; four of five confirming
   seeds compose error-clean and warning-clean, the fifth tripping only the `literal_repeat` class S5
   scopes. `solo_line_new_shape` and `solo_line_reach` are superseded and deleted.
-- **S5 — the checker.** The three changes of §8.6 with their must-reject fixtures and the Bach calibration test.
+  **S3e (the top anchors) DONE 2026-09-18** (section 13): the upper strand becomes an object, one
+  planned roof per bar the line must REACH, so the walk hands the line a BAND and not a bound. S4b is
+  wired as a consequence of it, not as a stage. **S3f (the bass clock) DONE 2026-09-18/19** (section 14):
+  the anchor sounds at the head of a figure window and nowhere else, and the piece ends ON it -- the
+  first time a listener reported two strands in this Form. **S3g (the clock's COUNT) DONE 2026-09-19**
+  (section 14.7, closing #0487): the piece's last figure window always carries, because `_final` requires
+  the piece's last note to BE the anchor; and how many of a FREE bar's windows carry is drawn from the
+  model's own `strikes_free` histogram rather than from the mis-derived `restated` share. Free-bar strikes
+  per bar fall onto Bach's (1009 2.62 -> 1.75 against his 1.538; 1007 2.06 -> 1.78 against his 2.0) with
+  the period intact, refusals over seeds 1000-1014 fall from 5 to 1, and **seed 1013 is the first
+  error-clean piece the 1009 model has produced**. Owed by S3g: the exact PEDAL clock over-strikes on
+  1009 (3.14 against his 2.194) and its ruling is the operator's (S14.7.8).
+- **S5 — the checker.** The three changes of §8.6 with their must-reject fixtures and the Bach calibration
+  test. Now also owes the style law of #0489: three identical ADJACENT notes inside one cell is a shape
+  Bach wrote three times in 598 cells, and the line draws it two to four times as often.
 - **S6 — chords, close, render, and the ear.** Rolled chords, the VPO render, then seeds delivered for the operator's
   ear (the only acceptance gate).
 
@@ -1028,7 +1042,9 @@ is one segment, every other bar is its own.
   and its two `inversion_stepwise` chains (62-69) walk down chromatically through 6/5s and 4/2s. The grid carries
   triads (§8.12 left the seventh to the line), so those bars are drawn as free bars until the grid carries the
   seventh by weight; the anchor chain then gains the member and its step down.
-- **Where in the bar the anchor is struck and how often** (slot 0 in about half the bars; restated in 0.79 / 0.62 of
+- **Where in the bar the anchor is struck and how often** (slot 0 in about half the bars; the `restated`
+  share of 0.79 / 0.62 read here was the wrong quantity and S14.7 replaces it with the models' own
+  `strikes_free`/`strikes_pedal` histograms; restated in 0.79 / 0.62 of
   figure windows, §2.6): the line's, S4.
 - **The apex's seat**, which must agree with the block pedal's seat (the climb over the block): S4.
 - **No separate weight for an applied dominant's leading tone in the bass** (1007: 3 of 3 free) or for the pedal edges
@@ -1984,7 +2000,11 @@ Seed 1002, the operator's own comparison, at his approved tempo:
 close: *"fixed sounds right"*.** That is the first time in this Form's life that a listener has reported
 two strands. Seeds 1000 and 1002 compose error- and warning-clean.
 
-### 14.5 What is BROKEN, and the measurement that fixes it
+### 14.5 What WAS broken, and the measurement that fixed it (resolved 2026-09-19, S14.7)
+
+Kept as written because it is the diagnosis the repair was built on; S14.7 is the outcome.
+
+#### The diagnosis as it stood
 
 **The 1009 model does not compose at all** (seed 1001 refuses in its last bar). The carrying rate is
 derived from `restated`, which is the wrong quantity: its denominator is the figure windows inside LONGER
@@ -2007,11 +2027,275 @@ knowingly, because it is what the approved audio was drawn with. `clock.strikes_
 
 ### 14.6 What this does not address
 
+> SUPERSEDED IN PART by S14.7 (2026-09-19): the two red checks that were the 1009 model refusing are
+> resolved -- one is green, the other halved from 182 of 200 seeds to 95 -- and a different one turned
+> red. S14.7.9 carries the live ledger. The rest of this list stands.
+
 - **S6 is still unbuilt.** The piece now ends on its tonic, held for a beat; S8.5's final sonority (the
   root doubled two octaves above the bass, rolled) is not written.
 - **`literal_repeat` got worse, not better**: pinning a window's opening note to the anchor makes
   consecutive windows start alike. Seed 1003 carries 5 and seed 1004 one, where S3e's carried 3 and 0.
-- **The gate has 5 red checks**: the two opening-table ones (S13.7, structural and deliberately
-  unpatched), a 0.006 margin on the leap check, and two that are the 1009 model refusing.
+  (Under S14.7 seed 1003 carries 8. A different repeat grain -- three identical ADJACENT notes inside
+  one cell -- is #0489.)
 - **The upper strand has no clock.** Everything here is the bass. Bach's top arrives at a LATER onset
   0.70-0.79 of the time (S13.2) and nothing draws that; the roof is still only a pitch.
+
+### 14.7 S3g, the clock's COUNT: two mined tables that disagree, and the reading that reconciles them (2026-09-19)
+
+S14.5 named one defect (a wrong carrying rate) and reported that every attempt to replace it refused in
+the close. Both halves were true and they were two different faults. Read in the chain, the close refusal
+is not about the rate at all.
+
+#### 14.7.1 The close refusal: the clock forbade the note the close arrives on [MEAS]
+
+`solo_line_cell_chain._final` requires the piece's last cell to END on its bar's anchor -- S8.13 measured
+that anchor is the tonic at its lowest seat in 3 of 3 of the family, and it is the operator's *"fixed
+sounds right"*. The clock is EXCLUSIVE: a window it does not carry may not sound the anchor at all. So a
+piece whose LAST figure window fell off the clock forbade its own final note, and the backward pass died
+one cell earlier with every state zero. Read off seed 1001's own offers:
+
+| window | bar | figure | carries | live masks |
+|---|---|---|---|---|
+| 261 | 88 | 0 | yes | floor |
+| 262 | 88 | 1 | **no** | none, roof |
+| 263 | 88 | 2 | **no** | none, roof |
+
+Neither of the last two windows offers a single realisation that sounds the floor, and `_final` asks for
+`(seat 0, floor|roof)`. 1009 draws two windows a bar at 0.617, so its last window stayed off the clock
+0.383 of the time -- 38% of its seeds, dead, in the last bar. **The fix is one line and it is not a rate:
+the piece's last figure window carries, exactly as a bar's first one does, because the piece's last note
+IS a strike.** It is not additionally pinned open: `_final` fixes that cell's end, and pinning its start
+as well would decide where a one-cell arrival begins, which nothing measured.
+
+This is why the four attempts of S14.5 all died in the close whatever rate they drew: a lower rate leaves
+the last window off the clock MORE often, so every honest replacement made the contradiction likelier.
+The close had to be repaired first, and then the rate could move.
+
+#### 14.7.2 The second refusal is the roof, not the close [MEAS]
+
+With the close repaired, 1009 still refused on other seeds -- seed 1007 at bar 84, mid-piece. The chain
+says exactly why. Bar 85's three windows drew: window 0 carrying AND pinned open, window 1 free, window 2
+carrying AND pinned open. A pinned cell starts on the anchor, and bar 85's band is 21 semitones (MIDI 41
+to 62), so no pinned cell can reach the roof:
+
+| window | carries | pinned | the realisations it offers |
+|---|---|---|---|
+| 252 (85.0) | yes | yes | floor only, first note 0, **last note 0** |
+| 253 (85.1) | no | -- | roof-touching ones all **end on the roof, seat 12** |
+| 254 (85.2) | yes | yes | floor only, **first note 0** |
+
+So bar 85's roof could only be reached by window 253, only by ENDING on it, and window 254 then had to
+open 21 semitones lower on the anchor -- a seam the family never writes, weight 0. The bar was dead
+because reaching its roof left the line where the next pinned window could not be entered from.
+
+**The root is not the roof requirement and not the pin: it is the COUNT.** A bar that carries the anchor
+in every window has no window left for its roof, and the roof is a bar-level object while the floor is the
+window clock's (S14.3). Weakening the roof to a bound is refused (S13.1: bounded, the top leapt 0.634 of
+the time against Bach's 0.341), so the count is what must be right.
+
+#### 14.7.3 Two mined tables that appear to contradict each other [MEAS]
+
+`strands.yaml` `figure_level.bass.strikes_per_window` -- the share of figure windows in which a bass
+sounds at all:
+
+| | 1007 | 1008 | 1009 | 1010 | 1011 |
+|---|---|---|---|---|---|
+| windows | 84 | 187 | 254 | 181 | 52 |
+| share striking at least once | **0.988** | 0.947 | **0.992** | 1.000 | 1.000 |
+
+Read alone that says the carrying rate is ~1.0 and `restated`'s 0.792 / 0.617 are far too LOW. But
+`census.yaml` `bass_anchors.strikes_per_bar` says the opposite for a free bar:
+
+| | free bars | pedal bars |
+|---|---|---|
+| BWV 1007 (2 windows a bar) | 1x10, 2x6, 4x1, 10x1 | **2x14**, 1x6, 3x1, 6x1, 7x1, 8x1 |
+| BWV 1009 (3 windows a bar) | **1x33**, 2x10, 3x9 | **3x18**, 1x11, 2x7 |
+
+1009 strikes its anchor ONCE in 33 of 52 free bars, which cannot be 0.992 of three windows.
+
+**The two measure different pitches, and that is the whole answer.** `strikes_per_window` counts each
+window's OWN bass: in a free bar the bass MOVES window to window, so all three windows sound a bass and
+they sound three DIFFERENT notes. `strikes_per_bar` counts the bar's one planned ANCHOR, which is only one
+of those three. Over a pedal the window bass and the bar anchor are the same pitch, and the two tables
+agree: 1007's pedal mode is 2 of 2 windows, 1009's is 3 of 3.
+
+**Our model plans ONE anchor per bar.** So the clock's own quantity is `strikes_per_bar`, split by
+context, and `restated` -- one share, no context split, denominated in the figure windows inside longer
+chord windows -- could never have been it. The 0.99 window share is not a rate we can draw: it describes a
+bass that moves inside the bar, which is S13.6's inner strand and is not built.
+
+#### 14.7.4 The design (S3g)
+
+- **Per free bar, draw a strike count `k` from the model's `clock.strikes_free`.** The number of carrying
+  windows is `min(k, windows in the bar)`: our clock lets a window sound the anchor at most once, and
+  Bach's extra strikes inside one window are the cell vocabulary's business, not the clock's.
+- **The carrying windows are the bar's FIRST `c`.** The bass front-loads -- it opens the bar 0.45-0.51
+  (S14.1) -- and the top arrives at a LATER onset 0.70-0.79 of the time (S13.2), so the roof lives in the
+  windows the bass has left. That asymmetry is measured; an even spread of 2 in 3 is not.
+- **A pedal bar keeps its EXACT clock**, every window carrying and pinned open. That is Bob's *"a fixed
+  beat it sounds on, every bar, without exception"*, it is the modal strike period of S14.1, and it is
+  the MODE of `clock.strikes_pedal` in both models -- which `clock()` now asserts, so a model whose pedal
+  mode is not every window fails loudly instead of being quietly exact.
+- **The piece's last figure window carries** (S14.7.1), whatever the count drew.
+- The apex bars stay the architecture's, exempt as before (S14.2).
+
+#### 14.7.5 What this predicts
+
+- 1009's free bars fall from 2.23 carrying windows to **1.54**, so most free bars keep two windows clear
+  of the anchor and the S14.7.2 squeeze cannot form. 1009 composes on every seed.
+- 1007's free bars fall from 1.79 to **1.44**; its 24 pedal bars of 42 are untouched, so the change is
+  confined to 18 bars and the pedal -- where the two strands are actually audible -- is unchanged.
+- The realised strikes per bar FALLS on both models. That is not a regression toward S3e: S3e's fault was
+  eleven different gaps inside one bar, and the period is untouched here. The grid share should hold.
+- **1007's audio changes**, so the operator's ear decides it. His approved seed 1002 is a 1007 piece.
+
+#### 14.7.6 Outcome [MEAS]
+
+Measured on the composed `.note` against the trace's own planned anchor, bar by bar. A gap is in
+quarter-notes, so the figure window is 2 for the 1007 model (its half bar) and 1 for the 1009 model.
+
+| | 1007 model, seed 1002 | | 1009 model, seed 1001 | |
+|---|---|---|---|---|
+| | S3f | **S3g** | S3f | **S3g** |
+| strikes per bar | 2.12 | **2.00** | 2.86 | **2.32** |
+| free bars | 2.06 | **1.78** | 2.62 | **1.75** |
+| pedal bars | 2.17 | 2.17 | 3.22 | 3.14 |
+| strikes on the grid | 66% | **69%** | 77% | **81%** |
+| commonest gap | 2 = the half bar | **2** | 1 = the beat | **1** |
+| bars never sounding their anchor | 1 | 1 | 0 | 0 |
+
+Bach's own, from `census.yaml`: 1007 free 2.0 / pedal 2.42, 1009 free 1.538 / pedal 2.194.
+
+**The free bars are the win and they are now Bach's**: 1009's fell from 2.62 to 1.75 against his 1.538,
+1007's from 2.06 to 1.78 against his 2.0. The PERIOD did not loosen -- the grid share rose on both models
+and the commonest gap is still exactly the figure window -- so this is not a retreat toward S3e, whose
+fault was eleven different gaps in one bar.
+
+Composability, over seeds 1000-1014:
+
+| | before | after |
+|---|---|---|
+| seeds that refuse | 5 (1001, 1007, 1010, 1013, 1014) | **1 (1010)** |
+| seeds error-clean | 6 | **8** |
+
+1010's refusal is in the BASS layer (*"no bass honours every fixed anchor from bar 1 to the close"*),
+predates this work and is untouched by it. **Seed 1013 is the first error-clean piece the 1009 model has
+ever produced.**
+
+#### 14.7.7 Two latent holes this surfaced, both fixed
+
+Neither is the clock's; both were reachable before and the new draw reached them.
+
+1. **The barred literal repeat was subtracted twice, in two different scalings.** `solo_line_cell_pick`
+   weighed a shape by `shape_mass - path_weight`, each of which had already been divided by the shape's
+   own total, while `solo_line_cell_realise` gated on `reaching - barred` in unscaled units. A shape of
+   three step tokens joins two positions EXACTLY one way (a step token has no freedom: one diatonic step,
+   in its own direction), so when that one way is the barred one the true weight is zero -- and scaled
+   separately it came out ~1e-19. The draw took the seat and the realiser then refused the cell the draw
+   had promised it (*"the chain offered an unreachable pair"*, seed 1011). Both sides now read one
+   function, `solo_line_cell_realise.surviving`: one subtraction, in the realiser's units, scaled once.
+2. **The MOVE was gated on raw mass, not on what the bar left it.** `_tile` offered a move when
+   `weights[move].sum() > 0`, which does not know about the barred repeat, so a move whose every cell
+   here was the forbidden one could be drawn and then found empty (*"no cell of this pool fits the
+   window"*, seeds 1011 and 1014). The seat list is now built once by `cell_seats`, the move is gated on
+   it, and the draw is handed the same list -- one computation instead of two, and they cannot disagree.
+
+#### 14.7.8 What this does not address
+
+- **The PEDAL bars still over-strike on the 1009 model**: 3.14 against Bach's 2.194, because the exact
+  clock is pinned to the bar's window count and 1009 has three windows to 1007's two. Its own histogram
+  is 3x18, 2x7, 1x11 -- the mode is every window, which is why exactness stands, but the mode is not the
+  mean. Drawing the pedal count too would bring 1009 to ~1.8 overall and would also LOWER 1007's pedal
+  from 2.17 against his 2.42, where exactness is already the closest this clock can get. So the pedal is
+  left exactly as the operator approved it; whether it is drawn is his ruling, and it is an A/B of its
+  own, not a number to move under him.
+- **The tessitura invariant is still unread.** Bach's median pitch is 53-54 in all six preludes
+  (`register.yaml` `median_midi`: 54, 53, 53, 54, 53) and nothing draws it. Measured on the fourteen
+  seeds that compose: 53 or 52 in nine of them, but 50 in seeds 1002, 1003 and 1014 and 55 in 1000 and
+  1012. Seed 1002 is the one the operator heard as *"the tessitura leans heavily to the bottom"*, and it
+  is STILL at 50. Deliberately not built here: it moves where the whole piece sits, so auditioning it in
+  the same breath as the clock would confound the A/B this change needs.
+- `literal_repeat` is unchanged in kind (S14.6). Seed 1003 now carries 8 where it carried 5.
+- Everything S14.6 lists that is not the 1009 model: S6's rolled final sonority, the upper strand's own
+  clock, the inner strand.
+
+#### 14.7.9 The gate: one red fixed, one halved, one NEW [MEAS]
+
+`tests/solo_line_line_test.py`, 65 checks, measured on master and on this branch. This is the honest
+ledger, not a pass count: **5 red before, 5 red after, a different five.**
+
+| check | master | S3g |
+|---|---|---|
+| `check_the_moves_sit_inside_the_drawn_habits_bands[1009]` | red | **green** |
+| `check_a_seed_no_line_joins_is_rare_and_says_so[1009-F]` | red, **182 of 200** | red, **95 of 200** |
+| `check_every_bar_sounds_the_bass_it_stands_on[1009-F]` | green | **RED** |
+| `check_a_cell_opens_where_the_family_opens[1007-C]`, `[1009-F]` | red | red (unchanged) |
+| `check_a_leap_lands_where_the_family_lands[1007-C]` | red | red (unchanged) |
+
+**The halved one.** `no_line_joins` refuses where S14.7.2 says it would: bars 80, 82, 85, 87 -- the close,
+never the last bar any more. Halving it is what fixing the count bought; the residue is the squeeze
+itself, a bar whose roof can only be reached by a cell wedged between two anchor-pinned windows, and the
+cure for that is the upper strand's own clock, which is unbuilt (S14.6). The gate's figure is a WORST
+CASE, not the composed rate: it fixes `home_key: F` and runs one fixed figure habit (`_habits()[0]`),
+where compose draws the habit per seed -- over seeds 1000-1014 only one refuses, and that one is the
+bass layer.
+
+**The new one, and it is a real cost, not an artefact of counting.** `check_every_bar_sounds_the_bass_it
+_stands_on[1009-F]` fails on its population clause: *a cell that does not sound the anchor opens 0 steps
+above its root 0.183 of the time, outside the family's [0.236, 0.309]*. The mechanism is the EXCLUSIVE
+clock, not the count. A floor-excluded cell may not touch the anchor, and where the anchor IS the chord
+root -- which is most bars -- that cell cannot open on the root either. S3g gives a 1009 free bar two
+floor-excluded windows of three instead of roughly one, so the excluded population grows and its bias
+becomes visible. **Bach's non-anchor cells DO open on the root 0.24-0.31 of the time, because his bass is
+not exclusive**: he can sound the root in a cell that is not the clock's.
+
+That makes this the THIRD check to convict the same thing S13.7 named -- an anchor-conditioned population
+judged against an unconditioned family reference -- and it is the same owed ruling: is exclusivity a real
+cost we accept, or does the clock need to admit a root sounding that is not a clock strike? **Widening
+the band to pass is the knob the method forbids.**
+
+#### 14.7.10 Bob, blind, on the two error-clean pieces -- and one fault that is OURS [MEAS]
+
+Two isolated readers, one per piece, fed the `.note` and the rubric and nothing else. Both: **NOT FIT**.
+Their top-three faults converge, and only one of the three is this change's.
+
+**Not this change's, and already known unbuilt.** Both named the CLOSE first: *"the piece does not
+cadence -- it runs off the edge of the page on an unaccented semiquaver"* (1002, bar 42) and *"the last
+seven bars idle on the tonic and stop on a short bottom C on a weak beat"* (1013, bars 82-88, *"no
+dominant chord anywhere"*). That is S6, unbuilt (S14.6). The 1013 reader also convicted the 17-bar
+dominant pedal (bars 45-61, *"a fifth of the piece goes nowhere"*) and the apex being *"a stab, not a
+summit"* -- S13.8 and the architecture's, not the clock's.
+
+**Refuted by the corpus.** The 1002 reader called bar 7 beat 2 *"a dropped stitch -- one semiquaver of
+silence in an otherwise unbroken stream"*. The trace says **0 rests**; that cell drew the family's own
+shape `1.2.3|-1 -1`, whose onset grid starts at slot 1. Bach wrote it, twice in the mined vocabulary. Not
+a fault.
+
+**OURS, and measured.** Both readers independently named runs of three or more identical adjacent
+semiquavers as a top-three fault -- 1002 bars 17 and 22, 1013 bars 42 and 72 -- *"three separate bow
+strokes on one unchanging pitch for no harmonic reason"*. The planned cells are the family's three
+double-repeat shapes, `-1 +0 +0`, `+1 +0 +0` and `-2 +0 +0`. **Bach writes those three shapes exactly
+once each, 3 cells in 598 (0.5%).** We drew them 2 in 168 cells on seed 1002 (1.2%) and 5 in 264 on seed
+1001 (1.9%) -- and 0 in 647 before this change. The mechanism: when the chain asks a cell to move ONE
+diatonic step across four notes, a double-repeat shape is the only thing in the family that does it
+exactly, and `shape_matrices` normalises each shape to its own total, so a shape whose tokens have no
+freedom keeps its whole weight where a leap shape loses most of its realisations to the band. **A rarity
+Bach wrote three times is being drawn as an ordinary option.** Filed separately: it needs Bach's
+adjacent-repeat rate mined properly and a style law the checker can fail, which is S5's, and it is not
+the clock.
+
+Rests fell rather than rose: seed 1002 carried 4 holes before this change and 1 after, and the trace
+reports 0 rest cells.
+
+#### 14.7.11 Two modules split at the M008 cap
+
+The pre-commit hook refused the first commit: `solo_line_line` reached 85 logical statements and
+`domain_model_parts` 82, against M008's 80. Both were split along the seam the design already draws, not
+trimmed:
+
+- **`composition_model/solo_line_clock.py`** takes `clock`, `floors` and the two draws behind them. The
+  clock decides WHEN the anchor sounds; `solo_line_line` draws WHAT fills the window.
+- **`common/domain_clock.py`** takes `PlanClock`, joining `domain_bass` (which pitch a bar stands on) and
+  `domain_top` (the roof it reaches) as the third strand of the plan in its own file.
+
+Confirmed a pure move: seeds 1000-1004 recompose byte-identical `.note` files.
