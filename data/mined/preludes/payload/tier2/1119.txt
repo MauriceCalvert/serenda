@@ -1,0 +1,12 @@
+### Tier-2 layers, movement 1119
+KEY AREAS (7): b1-2 F# major [detected 0.08] -> b3-8 C# major [detected 0.16] -> b9-11 D# minor [detected 0.20] -> b12-15 A# minor [detected 0.16] -> b16-16 D# major [detected 0.02] -> b17-20 G# minor [detected 0.15] -> b21-30 F# major [detected 0.14]
+CADENCES (7): b6 PAC str5 in C# major [degree-arrival 0.90] | b11 PAC str5 in D# minor [degree-arrival 0.90] | b15 PAC str5 in A# minor [degree-arrival 0.90] | b18 PAC str5 in G# minor [degree-arrival 0.90] | b24 PAC str5 in F# major [degree-arrival 0.90] | b26 HC str2 in F# major [degree-arrival 0.60] | b30 PAC str5 FINAL in F# major [degree-arrival 0.90]
+SECTIONS (3): exordium b1-2 (F# major) [degree-arrival 0.40] | body b3-20 (modulating) [degree-arrival 0.40] | conclusion b21-30 (F# major) [degree-arrival 0.40]
+  (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
+THEMES (28): answer x1 spans 0.375-0.688 (head 0-0.312) [head-restatement 0.50-0.50] | episode x9 spans 0.688-22.3 (head 0-0.312) [head-restatement 0.40-0.40] | head x1 spans 0-0.312 (head 0-0.312) [head-restatement 0.90-0.90] | ritornello x1 spans 4.12-4.44 (head 0-0.312) [head-restatement 0.50-0.50] | subject x16 spans 2.06-21.4 (head 0-0.312) [head-restatement 0.50-0.50]
+  entry offsets (whole notes, subject/answer/head): 0, 0.375, 2.06, 4.5, 8.25, 8.67, 9, 9.56, 10.9, 11.2, 13.1, 13.5, +5 more
+CLASS: form binary [0.55] | idiom cantabile_melodic [0.47] | texture homophonic [0.70] | method authored-heuristic
+  (method 'authored-heuristic' means a rule in this repository decided it, not a source. Weigh it as a hypothesis to test against the notes.)
+HARMONY: 60 row(s) behind the key-area path above, deliberately not printed -- a movement's chord rows are a dump, not a digest. Query tHarmony directly if a specific bar needs its chord.
+
+EVERY value above carries its method and confidence because Tier 2 is a CALIBRATED snapshot, not a derivation: its labels may move between runs. Where a Tier-2 value and a heuristic in another digest disagree, THIS LAYER WINS -- it is what the corpus states -- but say which you used.

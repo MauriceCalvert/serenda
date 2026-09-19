@@ -1,0 +1,31 @@
+### BWV 777  (id 1390)
+metre 3/8 | 62 bars | 546 notes | 2 streams | durationDoubt 0
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 371 slots | 370 filled | occupancy 0.9973 | longest gap 1 @ 7.4375
+
+STREAMS
+  6555       B1-E4    29st  243 notes
+  6554       G#3-B5    27st  303 notes
+
+CURRENCY
+  8th x230 | 16th x158 | 32nd x152 | quarter x3 | d-8th x2 | 0.4375 x1
+
+TEXTURE
+  crossings 0 | dovetail 620
+  doubling  none
+
+LANDMARKS
+  climax  B5 b19 (6554)
+  nadir   B1 b20 (6555)
+
+RECURRENCE (19 bar pairs)
+  literal    b7~b45[+0,+0]
+  transposed b3~b27[+7,-5] b3~b49[+0,-12] b4~b28[+7] b7~b23[-5,+7] b8~b24[+7] b20~b62[+5] b23~b45[+5,-7] b27~b49[-7,-7]
+  exchanged  b3~b7[-24,+12] b3~b23[-17,+7] b3~b45[-24,+12] b7~b27[-17,+31] b7~b49[-24,+24] b23~b27[-12,+24] b23~b49[-19,+17] b27~b45[-31,+17] b45~b49[-24,+24]
+  loose      b46~b50[-24,+24]
+
+HYGIENE
+  rare duration '0.4375' (1x)
+  rare duration 'd-8th' (2x)

@@ -61,7 +61,11 @@ refuses a `surface:` key outside the five `SurfaceRecipe` families. Each refusal
 
 `subject_length_bars` is DRAWN when the genre names a `subject_length_source` and the brief states no
 length: the seed (salted `SEED_SUBJECT_LENGTH_SALT`) picks from `data/mined/<slice>/subject_length.yaml`'s
-`bars` counts (`brief_resolver_subject_length`, #0468).
+`bars` counts (`brief_resolver_subject_length`, #0468). That file is written by
+`tools/mine_subject_length.py` since 2026-09-18 (it had no tool before, only an untracked output
+script), and it now also carries a `theme_entry_*` series — the corpus's own head-to-answer
+distance. **The loader reads `bars:` and nothing else**, and `bars:` still counts only the onset
+measurements, so the draw is unchanged.
 
 After overlay, the following fields are available:
 `metre`, `voice_count`, `subject_length_bars`, `inversion_distances`,

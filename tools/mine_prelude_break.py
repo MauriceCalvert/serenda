@@ -9,7 +9,8 @@ with their crest window (`src/analysis/form/break_*`). Pooled rates are written 
 per-piece rows, for the whole slice and -- when the slice carries non-motion members (English
 Suite, lute, partita preludes) -- for the motion-only subset too.
 
-A010: argv parsed by hand out here. `--db` and `--slice` are REQUIRED (L021); the out path is
+A010: argv is read out here through `analysis.io.tool_args`; no `__main__` guard
+under `src/` (check_a010). `--db` and `--slice` are REQUIRED (L021); the out path is
 DERIVED from `analysis.io.paths.mined_dir`. Movements the reader or Tier 2 cannot serve are
 COUNTED and skipped, never silently dropped.
 """
@@ -35,9 +36,13 @@ from analysis.io.corpus_provenance import (
 from analysis.io.corpus_reader import Row, voices
 from analysis.io.mined_slice import slice_movements
 from analysis.io.paths import mined_dir
+from analysis.io.tool_args import required_flag
 from analysis.piece.piece_recurrence import bar_streams
 from common.constants import PITCH_CLASS_NAMES_MIXED
 from planner.climax_placement import fifths_distance
+
+# The one usage string this tool refuses a missing argument with (L021).
+_USAGE: str = "python tools/mine_prelude_break.py --db <canonical.db> --slice <name>"
 
 # tHarmony rows per bar at or under which the harmonic clock is the BAR (one chord a bar is
 # 1.0; 850 turns 1.2); above it the chord moves inside the bar (860/865 2.5, 856 5.5).
@@ -50,14 +55,6 @@ _NON_MOTION_WORK_GENRES: frozenset[str] = frozenset({"suite", "partita", "sonata
 _WORK_SQL = "SELECT catalog_number, work_title, work_genre FROM vMovement WHERE ID = ?"
 
 
-def _flag(argv: list[str], name: str) -> str:
-    """The value after `--name`, or throw (L021)."""
-    assert name in argv, (
-        f"missing required argument {name}; usage: "
-        f"python tools/mine_prelude_break.py --db <canonical.db> --slice <name>")
-    idx: int = argv.index(name)
-    assert idx + 1 < len(argv), f"{name} needs a value"
-    return argv[idx + 1]
 
 
 def _pctl(values: list[float], q: float) -> float:
@@ -226,8 +223,8 @@ def _report(result: dict, agg: dict) -> None:
 
 def main(argv: list[str]) -> int:
     """CLI entry taking argv without the program name (A010)."""
-    db = Path(_flag(argv, "--db"))
-    slice_name = _flag(argv, "--slice")
+    db = Path(required_flag(argv, "--db", usage=_USAGE))
+    slice_name = required_flag(argv, "--slice", usage=_USAGE)
     result = mine(db=db, slice_name=slice_name)
     agg = _aggregate(result["pieces"])
     out = Path(mined_dir(slice_name)) / OUT_NAME

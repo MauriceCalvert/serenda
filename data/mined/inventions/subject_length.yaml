@@ -1,20 +1,102 @@
-# The two-part inventions' subject lengths (#0468, SG Session 3, 2026-09-17).
-#
-# Measured on canonical.db: the P1 imitative windows of measure_bach_countersubjects.py (main checkout,
-# output\pruned_worktrees\f0464-seat-analysis\), BWV 772-786. A subject's length is the time from voice A's first
-# attack to voice B's entry. That is measurable only where the second voice ENTERS after the first. The accompanied
-# openings (BWV 776-778, 780, 782-786: both hands from the downbeat) give no length and are not counted.
-#
-# `bars` is the invention frame's length (4/4), the subject's whole-note span rounded UP to whole bars: the
-# library frame is whole bars, and a subject longer than one 4/4 bar needs two.
-source: canonical.db P1 windows, BWV 772-786 (voice B entering after voice A)
+# data/mined/inventions/subject_length.yaml
+# Subject length per movement, by two instruments. ONSET: the time from voice A's
+# first attack to voice B's entry, read off the notes; an accompanied opening
+# states no length and is skipped WITH ITS REASON. THEME: the corpus's own
+# head-to-answer distance, read off the Tier-2 labels, which also speaks for the
+# movements the onset method must skip. Method: src/analysis/form/subject_span.py.
+# `bars` is the subject library's 4/4 FRAME length (the onset span rounded up) and
+# is the only block brief_resolver_subject_length reads.
+# Regenerable:
+#   python tools/mine_subject_length.py --db <canonical.db> --slice inventions
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-17T15:23:02, load@2.0.0@2026-09-17T15:23:02, pin@2.0.0@2026-09-17T15:23:02, quantise@2.0.0@2026-09-17T15:23:02, select@2.0.0@2026-09-17T15:23:02]
+population:
+  slice: inventions
+  works_in_slice: 15
+  onset_measured: 6
+  onset_skipped: 9
+  theme_measured: 15
+  theme_overlapping: 2
+caveats:
+  - "A skipped movement is a REAL datum (the notes state no length there), not a failure; the `skipped` rows name which test refused it -- one of the four window tests, or a metre the corpus cannot give one bar length for."
+  - "bars_own_metre is the span divided by the movement's bar length; frame bars are 4/4 bars, so the two disagree for every movement not in 4/4."
+  - "`bars` counts ONLY the onset measurements, so a slice with few of them states few frames. The theme series is reported beside it and is NOT folded in; which series a genre draws from is W7's ruling, not this tool's."
+  - "The `head` row spans the head alone (interpret_theme.HEAD = five intervals, six notes) and is never a subject length. It is read here only to anchor the head-to-answer distance and to test the overlap."
+  - "`theme_entry_overlaps_head` true means the stated answer begins INSIDE the head: a stretto or a mislabelled accompanied opening, and no subject length at all."
+skipped:
+  - [BWV 776, short]
+  - [BWV 777, short]
+  - [BWV 778, short]
+  - [BWV 780, short]
+  - [BWV 782, short]
+  - [BWV 783, short]
+  - [BWV 784, short]
+  - [BWV 785, short]
+  - [BWV 786, short]
 subjects_whole_notes:
-  BWV 772: 1/2
-  BWV 773: 2
-  BWV 774: 3/4
-  BWV 775: 3/4
-  BWV 779: 3/4
-  BWV 781: 9/8
+  BWV 772: "1/2"
+  BWV 773: "2/1"
+  BWV 774: "3/4"
+  BWV 775: "3/4"
+  BWV 779: "3/4"
+  BWV 781: "9/8"
+subjects_bars_own_metre:
+  BWV 772: "1/2"
+  BWV 773: "2/1"
+  BWV 774: "2/1"
+  BWV 775: "2/1"
+  BWV 779: "1/1"
+  BWV 781: "1/1"
 bars:
   1: 4
   2: 2
+theme_entry_whole_notes:
+  BWV 772: "1/2"
+  BWV 773: "2/1"
+  BWV 774: "3/4"
+  BWV 775: "3/4"
+  BWV 776: "69/16"
+  BWV 777: "3/2"
+  BWV 778: "1/4"
+  BWV 779: "3/4"
+  BWV 780: "15/8"
+  BWV 781: "9/8"
+  BWV 782: "51/8"
+  BWV 783: "3/1"
+  BWV 784: "3/8"
+  BWV 785: "31/8"
+  BWV 786: "47/16"
+theme_entry_bars_own_metre:
+  BWV 772: "1/2"
+  BWV 773: "2/1"
+  BWV 774: "2/1"
+  BWV 775: "2/1"
+  BWV 776: "69/16"
+  BWV 777: "4/1"
+  BWV 778: "1/4"
+  BWV 779: "1/1"
+  BWV 780: "5/2"
+  BWV 781: "1/1"
+  BWV 782: "51/8"
+  BWV 783: "2/1"
+  BWV 784: "3/8"
+  BWV 785: "31/8"
+  BWV 786: "47/16"
+theme_entry_overlaps_head:
+  BWV 772: false
+  BWV 773: false
+  BWV 774: false
+  BWV 775: false
+  BWV 776: false
+  BWV 777: false
+  BWV 778: true
+  BWV 779: false
+  BWV 780: false
+  BWV 781: false
+  BWV 782: false
+  BWV 783: false
+  BWV 784: true
+  BWV 785: false
+  BWV 786: false

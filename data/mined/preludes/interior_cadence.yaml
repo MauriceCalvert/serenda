@@ -1,0 +1,326 @@
+# data/mined/preludes/interior_cadence.yaml
+# The INTERIOR-CADENCE vocabulary of a slice, for the interior-cadence
+# confirmation design (docs/Tier3_Design/interior_cadence_confirmation.md S5):
+# the type mix, the per-piece density, which home-relative area earns a
+# confirmation, and -- under `cleaned:` -- the same four after the hygiene passes
+# of src/analysis/harmony/cadence_hygiene.py, with the station each kept cadence
+# sits at on the movement's key journey. Area tokens are HOME-RELATIVE romans
+# (home = the first key area), cased by mode.
+# Regenerable:
+#   python tools/mine_interior_cadence.py --db <canonical.db> --slice preludes
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-17T15:23:02, load@2.0.0@2026-09-17T15:23:02, pin@2.0.0@2026-09-17T15:23:02, quantise@2.0.0@2026-09-17T15:23:02, select@2.0.0@2026-09-17T15:23:02]
+population:
+  slice: preludes
+  works_in_slice: 102
+  mined: 101
+  skipped: 1
+  confidence_floor: 0.5
+  raw_interior_cadences: 463
+  cleaned_interior_cadences: 219
+caveats:
+  - "LOWER BOUND. The degree-arrival detector under-fires on ELIDED interior cadences (about zero in the two-part inventions despite their known midpoint cadence), so these counts characterise the SHAPE of Bach's interior confirmation -- what type, which area -- never an absolute per-arrival RATE."
+  - "The arrest and elided arms of the detector are INDISTINGUISHABLE in tCadence: there is no arm field, and interior_arrivals drops an elided arrival only where an arrest sits at the same onset. No row here says which arm fired."
+  - "Only tCadence rows with is_final = 0 are read, at or above the stated confidence floor. The cleaned series removes four counted artefacts and is reported BESIDE the raw one, never instead of it: a reader who disagrees with a pass can add its count back."
+  - "A station is read off the corpus's tKeyArea rows, which are stated at BAR granularity: a movement whose opening area is one bar long has a one-bar exposition station. That is the detector's resolution, not a form claim."
+# how many interior cadences one movement carries (the confirmation DENSITY).
+per_piece_count: {median_low: 3, mean: 4.5842, min: 0, max: 44, zero_pieces: 19}
+# cadence TYPE mix (the EVASION vocabulary -- IAC/HC dominate).
+type_distribution:
+  PAC: {count: 150, share: 0.324}
+  IAC: {count: 169, share: 0.365}
+  HC: {count: 95, share: 0.2052}
+  Phrygian: {count: 15, share: 0.0324}
+  deceptive: {count: 15, share: 0.0324}
+  plagal: {count: 19, share: 0.041}
+  unknown: {count: 0, share: 0.0}
+strength_distribution:
+  2: {count: 110, share: 0.2376}
+  3: {count: 34, share: 0.0734}
+  4: {count: 169, share: 0.365}
+  5: {count: 150, share: 0.324}
+# which HOME-RELATIVE area earns an interior cadence (a lower bound).
+confirmed_area:
+  "I": {count: 136, share: 0.2937}
+  "V": {count: 97, share: 0.2095}
+  "i": {count: 89, share: 0.1922}
+  "v": {count: 39, share: 0.0842}
+  "vi": {count: 18, share: 0.0389}
+  "III": {count: 16, share: 0.0346}
+  "IV": {count: 15, share: 0.0324}
+  "ii": {count: 13, share: 0.0281}
+  "iv": {count: 13, share: 0.0281}
+  "iii": {count: 10, share: 0.0216}
+  "VII": {count: 10, share: 0.0216}
+  "II": {count: 3, share: 0.0065}
+type_by_area:
+  "I": {IAC: 48, HC: 45, PAC: 35, plagal: 5, deceptive: 2, Phrygian: 1}
+  "V": {IAC: 42, PAC: 34, HC: 14, plagal: 5, deceptive: 2}
+  "i": {IAC: 37, PAC: 22, HC: 11, Phrygian: 10, deceptive: 5, plagal: 4}
+  "v": {PAC: 16, IAC: 10, HC: 9, deceptive: 2, Phrygian: 1, plagal: 1}
+  "vi": {PAC: 9, IAC: 5, HC: 3, deceptive: 1}
+  "III": {IAC: 8, PAC: 4, Phrygian: 2, HC: 2}
+  "IV": {IAC: 8, PAC: 5, plagal: 2}
+  "ii": {PAC: 6, HC: 4, IAC: 2, deceptive: 1}
+  "iv": {PAC: 8, deceptive: 2, IAC: 1, plagal: 1, Phrygian: 1}
+  "iii": {PAC: 6, IAC: 3, HC: 1}
+  "VII": {HC: 5, IAC: 4, PAC: 1}
+  "II": {IAC: 1, plagal: 1, PAC: 1}
+# every mined movement: its interior cadences as [bar, type, strength, area].
+raw:
+  "BWV 1006": []
+  "BWV 1007": []
+  "BWV 1008": []
+  "BWV 1009": [[2, PAC, 5, "I"]]
+  "BWV 1010": []
+  "BWV 1012": []
+  "BWV 539": [[1, IAC, 4, "i"], [7, IAC, 4, "V"], [11, IAC, 4, "I"], [15, HC, 2, "v"], [17, IAC, 4, "II"], [19, HC, 2, "v"], [24, IAC, 4, "v"], [37, deceptive, 3, "i"]]
+  "BWV 806": [[3, PAC, 5, "I"], [9, PAC, 5, "V"], [24, PAC, 5, "V"], [27, HC, 2, "I"]]
+  "BWV 807": [[19, IAC, 4, "i"], [55, PAC, 5, "i"], [128, IAC, 4, "i"]]
+  "BWV 808": [[141, IAC, 4, "i"], [151, IAC, 4, "III"]]
+  "BWV 809": [[20, PAC, 5, "I"], [27, PAC, 5, "V"], [31, HC, 2, "V"], [42, PAC, 5, "iii"], [51, PAC, 5, "iii"], [60, PAC, 5, "vi"], [65, PAC, 5, "ii"], [89, PAC, 5, "I"]]
+  "BWV 810": [[40, PAC, 5, "i"], [44, PAC, 5, "VII"], [86, PAC, 5, "IV"], [109, PAC, 5, "i"]]
+  "BWV 811": [[3, Phrygian, 2, "i"], [4, deceptive, 3, "i"], [6, IAC, 4, "i"], [10, HC, 2, "v"], [20, HC, 2, "V"], [24, IAC, 4, "v"], [24, HC, 2, "v"], [24, IAC, 4, "v"], [27, HC, 2, "VII"], [44, IAC, 4, "III"], [45, Phrygian, 2, "III"], [45, IAC, 4, "III"], [49, IAC, 4, "III"], [58, IAC, 4, "VII"], [65, plagal, 3, "i"], [70, Phrygian, 2, "i"], [94, IAC, 4, "v"], [99, IAC, 4, "v"], [113, PAC, 5, "v"], [127, PAC, 5, "VI"], [132, PAC, 5, "I"], [148, PAC, 5, "i"], [150, IAC, 4, "i"], [151, IAC, 4, "i"], [153, IAC, 4, "III"], [154, Phrygian, 2, "III"], [154, IAC, 4, "III"], [167, IAC, 4, "VII"], [174, plagal, 3, "i"], [179, Phrygian, 2, "i"]]
+  "BWV 818a": [[18, PAC, 5, "III"], [27, PAC, 5, "v"], [50, PAC, 5, "i"], [57, HC, 2, "i"], [57, HC, 2, "i"]]
+  "BWV 821": []
+  "BWV 823": [[25, PAC, 5, "i"], [41, PAC, 5, "i"]]
+  "BWV 829": [[51, IAC, 4, "vi"], [74, PAC, 5, "I"], [88, PAC, 5, "I"]]
+  "BWV 833": []
+  "BWV 846": [[1, IAC, 4, "I"], [1, IAC, 4, "I"], [2, IAC, 4, "I"], [2, IAC, 4, "I"], [4, IAC, 4, "I"], [4, IAC, 4, "I"], [6, plagal, 3, "I"], [6, IAC, 4, "I"], [10, HC, 2, "V"], [10, HC, 2, "V"], [11, PAC, 5, "V"], [11, IAC, 4, "V"], [14, IAC, 4, "IV"], [14, IAC, 4, "IV"], [18, HC, 2, "I"], [18, HC, 2, "I"], [19, PAC, 5, "I"], [19, IAC, 4, "I"], [20, IAC, 4, "I"], [20, IAC, 4, "I"], [22, plagal, 3, "IV"], [22, IAC, 4, "IV"], [23, HC, 2, "I"], [23, HC, 2, "I"], [24, HC, 2, "I"], [24, HC, 2, "I"], [25, PAC, 5, "V"], [25, IAC, 4, "V"], [26, IAC, 4, "V"], [26, IAC, 4, "V"], [27, IAC, 4, "V"], [27, IAC, 4, "V"], [28, IAC, 4, "V"], [28, IAC, 4, "V"], [29, IAC, 4, "V"], [29, IAC, 4, "V"], [30, IAC, 4, "V"], [30, IAC, 4, "V"], [31, HC, 2, "I"], [31, HC, 2, "I"], [32, PAC, 5, "I"], [32, IAC, 4, "I"], [33, IAC, 4, "I"], [34, IAC, 4, "I"]]
+  "BWV 846a": [[1, IAC, 4, "I"], [1, IAC, 4, "I"], [2, IAC, 4, "I"], [2, IAC, 4, "I"], [4, IAC, 4, "I"], [4, IAC, 4, "I"], [6, plagal, 3, "I"], [6, IAC, 4, "I"], [10, HC, 2, "V"], [10, HC, 2, "V"], [11, PAC, 5, "V"], [11, IAC, 4, "V"], [14, IAC, 4, "IV"], [14, IAC, 4, "IV"], [18, HC, 2, "I"], [18, HC, 2, "I"], [19, PAC, 5, "I"], [19, IAC, 4, "I"], [20, IAC, 4, "I"], [20, IAC, 4, "I"], [22, plagal, 3, "IV"], [22, IAC, 4, "IV"], [23, HC, 2, "I"], [23, HC, 2, "I"], [24, HC, 2, "I"], [24, HC, 2, "I"], [25, PAC, 5, "V"], [25, IAC, 4, "V"], [26, IAC, 4, "V"], [26, IAC, 4, "V"], [27, IAC, 4, "V"], [27, IAC, 4, "V"], [28, IAC, 4, "V"], [28, IAC, 4, "V"], [29, IAC, 4, "V"], [29, IAC, 4, "V"], [30, IAC, 4, "V"], [30, IAC, 4, "V"], [31, HC, 2, "I"], [31, HC, 2, "I"], [32, PAC, 5, "I"], [32, IAC, 4, "I"], [33, IAC, 4, "I"], [34, IAC, 4, "I"]]
+  "BWV 847": [[28, plagal, 3, "V"], [34, IAC, 4, "i"]]
+  "BWV 848": [[103, HC, 2, "I"]]
+  "BWV 849": [[1, IAC, 4, "i"], [4, IAC, 4, "V"], [10, IAC, 4, "i"], [14, IAC, 4, "v"], [22, deceptive, 3, "iv"], [35, deceptive, 3, "i"], [39, PAC, 5, "i"]]
+  "BWV 850": []
+  "BWV 851": [[6, IAC, 4, "III"], [15, IAC, 4, "i"], [15, IAC, 4, "i"], [20, IAC, 4, "i"], [22, deceptive, 3, "i"], [23, Phrygian, 2, "i"], [23, HC, 2, "i"], [26, Phrygian, 2, "i"], [26, HC, 2, "i"]]
+  "BWV 852": [[8, IAC, 4, "V"], [15, HC, 2, "I"], [20, HC, 2, "V"], [21, deceptive, 3, "V"], [23, HC, 2, "I"], [24, IAC, 4, "V"], [27, IAC, 4, "I"], [32, IAC, 4, "iii"], [37, HC, 2, "ii"], [37, deceptive, 3, "ii"], [38, HC, 2, "ii"], [38, PAC, 5, "ii"], [39, HC, 2, "vi"], [39, IAC, 4, "vi"], [42, plagal, 3, "I"], [44, IAC, 4, "I"], [47, deceptive, 3, "I"], [50, HC, 2, "vi"], [53, deceptive, 3, "vi"], [56, PAC, 5, "ii"], [66, HC, 2, "I"], [67, HC, 2, "I"]]
+  "BWV 853": [[33, deceptive, 3, "v"], [37, deceptive, 3, "iv"], [45, IAC, 4, "iv"], [57, Phrygian, 2, "I"], [57, HC, 2, "I"], [59, HC, 2, "I"], [59, IAC, 4, "I"], [61, HC, 2, "I"], [75, IAC, 4, "i"], [77, plagal, 3, "I"]]
+  "BWV 854": [[1, IAC, 4, "I"], [5, HC, 2, "V"], [7, HC, 2, "V"], [8, PAC, 5, "V"], [15, IAC, 4, "IV"], [19, HC, 2, "I"], [21, HC, 2, "I"], [22, deceptive, 3, "I"]]
+  "BWV 855": []
+  "BWV 856": [[13, PAC, 5, "I"], [18, PAC, 5, "I"]]
+  "BWV 857": [[1, IAC, 4, "i"], [9, deceptive, 3, "v"], [12, HC, 2, "V"], [12, PAC, 5, "V"], [14, plagal, 3, "V"], [16, plagal, 3, "V"], [16, IAC, 4, "V"], [21, Phrygian, 2, "i"]]
+  "BWV 858": [[6, PAC, 5, "V"], [11, PAC, 5, "vi"], [15, PAC, 5, "iii"], [18, PAC, 5, "ii"], [24, PAC, 5, "I"], [26, HC, 2, "I"]]
+  "BWV 859": [[1, IAC, 4, "i"], [12, PAC, 5, "v"], [22, PAC, 5, "i"]]
+  "BWV 860": []
+  "BWV 861": [[18, HC, 2, "I"]]
+  "BWV 862": [[18, PAC, 5, "V"], [27, HC, 2, "I"]]
+  "BWV 863": [[1, IAC, 4, "i"], [8, IAC, 4, "VII"], [9, HC, 2, "VII"], [15, IAC, 4, "v"]]
+  "BWV 864": [[8, IAC, 4, "I"], [21, PAC, 5, "I"]]
+  "BWV 865": [[1, IAC, 4, "i"], [2, IAC, 4, "i"], [3, plagal, 3, "i"], [4, plagal, 3, "i"], [13, IAC, 4, "III"], [18, plagal, 3, "iv"], [26, PAC, 5, "I"], [26, IAC, 4, "I"], [27, IAC, 4, "I"]]
+  "BWV 866": [[13, HC, 2, "I"], [16, HC, 2, "I"], [18, plagal, 3, "I"], [18, HC, 2, "I"]]
+  "BWV 867": [[23, PAC, 5, "i"]]
+  "BWV 868": [[18, HC, 2, "I"]]
+  "BWV 869": [[17, Phrygian, 2, "i"], [34, Phrygian, 2, "i"], [63, IAC, 4, "i"]]
+  "BWV 870": [[7, plagal, 3, "V"], [8, plagal, 3, "II"], [9, deceptive, 3, "V"], [12, HC, 2, "ii"], [13, IAC, 4, "ii"], [17, IAC, 4, "ii"], [19, HC, 2, "ii"], [21, IAC, 4, "I"], [22, HC, 2, "I"], [26, HC, 2, "v"], [27, IAC, 4, "V"], [30, IAC, 4, "I"], [31, HC, 2, "I"]]
+  "BWV 871": [[9, PAC, 5, "III"]]
+  "BWV 872": [[6, PAC, 5, "V"]]
+  "BWV 873": [[1, PAC, 5, "I"], [13, HC, 2, "v"], [15, HC, 2, "v"], [17, PAC, 5, "v"], [17, PAC, 5, "v"], [27, PAC, 5, "bIII"], [33, PAC, 5, "iv"], [36, PAC, 5, "iv"], [49, HC, 2, "bVII"], [58, HC, 2, "i"], [60, HC, 2, "i"]]
+  "BWV 874": [[16, PAC, 5, "V"], [33, PAC, 5, "vi"]]
+  "BWV 875": [[57, PAC, 5, "i"]]
+  "BWV 876": [[12, PAC, 5, "V"], [24, PAC, 5, "vi"], [50, PAC, 5, "iii"]]
+  "BWV 877": [[16, PAC, 5, "v"], [24, PAC, 5, "iv"]]
+  "BWV 878": [[1, IAC, 4, "I"], [5, HC, 2, "I"], [8, IAC, 4, "V"], [10, HC, 2, "V"], [24, PAC, 5, "V"], [25, PAC, 5, "V"], [27, IAC, 4, "vi"], [32, PAC, 5, "vi"]]
+  "BWV 879": [[35, PAC, 5, "V"], [48, PAC, 5, "v"], [72, PAC, 5, "IV"], [91, PAC, 5, "I"]]
+  "BWV 881": [[9, PAC, 5, "i"], [57, PAC, 5, "i"]]
+  "BWV 882": [[14, PAC, 5, "V"], [17, PAC, 5, "V"]]
+  "BWV 883": [[1, IAC, 4, "i"], [2, IAC, 4, "i"], [5, Phrygian, 2, "i"], [7, HC, 2, "i"], [12, PAC, 5, "v"], [13, HC, 2, "I"], [15, HC, 2, "VII"], [19, HC, 2, "III"], [28, IAC, 4, "i"], [31, IAC, 4, "i"], [37, IAC, 4, "I"], [41, HC, 2, "i"]]
+  "BWV 884": [[1, IAC, 4, "I"], [33, IAC, 4, "V"], [65, plagal, 3, "V"]]
+  "BWV 885": [[1, IAC, 4, "i"], [2, IAC, 4, "i"], [3, HC, 2, "I"], [8, Phrygian, 2, "v"], [9, IAC, 4, "v"], [12, IAC, 4, "i"], [15, IAC, 4, "i"], [19, Phrygian, 2, "i"]]
+  "BWV 886": [[17, PAC, 5, "V"], [18, PAC, 5, "V"], [34, PAC, 5, "vi"], [50, PAC, 5, "IV"], [51, PAC, 5, "IV"]]
+  "BWV 887": []
+  "BWV 888": [[11, IAC, 4, "iii"], [13, IAC, 4, "iii"], [15, HC, 2, "vi"], [16, PAC, 5, "vi"], [30, PAC, 5, "I"], [33, IAC, 4, "I"]]
+  "BWV 889": [[48, PAC, 5, "i"], [64, PAC, 5, "i"]]
+  "BWV 890": [[1, IAC, 4, "I"], [15, PAC, 5, "I"], [18, IAC, 4, "I"], [20, IAC, 4, "V"], [21, IAC, 4, "V"], [28, HC, 2, "V"], [32, PAC, 5, "V"], [39, PAC, 5, "ii"], [85, PAC, 5, "I"], [87, PAC, 5, "I"]]
+  "BWV 891": [[1, IAC, 4, "i"], [10, IAC, 4, "v"], [31, PAC, 5, "III"], [54, Phrygian, 2, "iv"], [64, IAC, 4, "i"], [73, HC, 2, "i"], [75, HC, 2, "I"]]
+  "BWV 892": [[28, HC, 2, "iii"], [36, IAC, 4, "V"], [36, IAC, 4, "V"]]
+  "BWV 893": [[5, PAC, 5, "i"], [25, PAC, 5, "iv"], [43, PAC, 5, "v"]]
+  "BWV 894": [[40, PAC, 5, "v"], [49, PAC, 5, "I"], [75, PAC, 5, "IV"], [98, PAC, 5, "I"]]
+  "BWV 895": [[3, PAC, 5, "i"]]
+  "BWV 896": [[1, IAC, 4, "I"], [10, PAC, 5, "I"], [12, PAC, 5, "I"]]
+  "BWV 897": []
+  "BWV 899": [[6, IAC, 4, "v"], [19, PAC, 5, "v"], [22, HC, 2, "i"], [25, deceptive, 3, "i"]]
+  "BWV 900": []
+  "BWV 901": [[1, IAC, 4, "I"], [5, PAC, 5, "V"], [6, IAC, 4, "V"], [7, HC, 2, "V"], [8, IAC, 4, "vi"], [10, IAC, 4, "vi"], [11, PAC, 5, "iii"], [13, PAC, 5, "I"]]
+  "BWV 902": [[1, IAC, 4, "I"], [9, PAC, 5, "V"], [20, PAC, 5, "V"], [21, PAC, 5, "V"], [28, PAC, 5, "V"], [28, PAC, 5, "V"], [36, PAC, 5, "vi"], [41, IAC, 4, "I"]]
+  "BWV 921": []
+  "BWV 922": [[37, PAC, 5, "I"], [42, PAC, 5, "ii"], [46, PAC, 5, "#vi"], [58, PAC, 5, "i"], [87, PAC, 5, "i"]]
+  "BWV 923": []
+  "BWV 924": [[11, IAC, 4, "V"], [11, IAC, 4, "V"]]
+  "BWV 924a": [[5, PAC, 5, "vi"], [10, IAC, 4, "V"], [13, HC, 2, "I"]]
+  "BWV 925": []
+  "BWV 926": [[45, PAC, 5, "i"]]
+  "BWV 927": [[11, PAC, 5, "I"]]
+  "BWV 928": [[17, PAC, 5, "iii"], [19, PAC, 5, "V"]]
+  "BWV 930": [[12, HC, 2, "i"], [15, IAC, 4, "V"], [28, PAC, 5, "iv"], [35, IAC, 4, "V"]]
+  "BWV 933": [[8, PAC, 5, "V"], [16, PAC, 5, "V"], [24, PAC, 5, "I"], [32, PAC, 5, "I"]]
+  "BWV 934": [[20, PAC, 5, "III"], [32, PAC, 5, "v"], [40, PAC, 5, "i"]]
+  "BWV 935": []
+  "BWV 936": [[20, PAC, 5, "V"], [36, PAC, 5, "II"], [48, PAC, 5, "I"]]
+  "BWV 937": [[10, PAC, 5, "V"]]
+  "BWV 938": [[20, PAC, 5, "V"], [32, PAC, 5, "iv"]]
+  "BWV 939": []
+  "BWV 940": [[1, IAC, 4, "i"], [4, plagal, 3, "v"], [6, HC, 2, "V"], [7, HC, 2, "I"], [7, HC, 2, "I"], [8, HC, 2, "I"], [9, IAC, 4, "I"]]
+  "BWV 941": [[1, IAC, 4, "i"], [2, IAC, 4, "i"], [22, PAC, 5, "i"]]
+  "BWV 942": []
+  "BWV 943": [[44, IAC, 4, "IV"], [46, HC, 2, "I"], [53, PAC, 5, "I"], [55, IAC, 4, "I"]]
+  "BWV 966": [[7, IAC, 4, "i"], [8, HC, 2, "VII"], [10, HC, 2, "VII"], [10, IAC, 4, "VII"], [14, HC, 2, "III"]]
+  "BWV 995": [[12, PAC, 5, "v"], [26, HC, 2, "v"], [26, HC, 2, "v"], [65, PAC, 5, "iv"]]
+  "BWV 996": [[22, PAC, 5, "v"], [86, IAC, 4, "i"], [87, IAC, 4, "i"], [88, IAC, 4, "i"], [97, PAC, 5, "I"]]
+  "BWV 997": [[17, PAC, 5, "v"], [33, PAC, 5, "iv"]]
+  "BWV 998": [[42, PAC, 5, "I"]]
+  "BWV 999": [[13, PAC, 5, "v"]]
+cleaned:
+  hygiene: {dropped_duplicate: 39, dropped_spacing: 88, dropped_near_entry: 68, dropped_in_sequence: 49}
+  by_station:
+    exposition: {IAC: 4, HC: 2, PAC: 2, plagal: 1, Phrygian: 1}
+    middle: {PAC: 64, IAC: 47, HC: 21, deceptive: 7, Phrygian: 5, plagal: 5}
+    far_point: {PAC: 8, IAC: 7, HC: 3}
+    return: {PAC: 21, HC: 13, IAC: 6, deceptive: 1, plagal: 1}
+  # how many interior cadences one movement carries (the confirmation DENSITY).
+  per_piece_count: {median_low: 1, mean: 2.1683, min: 0, max: 17, zero_pieces: 23}
+  # cadence TYPE mix (the EVASION vocabulary -- IAC/HC dominate).
+  type_distribution:
+    PAC: {count: 95, share: 0.4338}
+    IAC: {count: 64, share: 0.2922}
+    HC: {count: 39, share: 0.1781}
+    Phrygian: {count: 6, share: 0.0274}
+    deceptive: {count: 8, share: 0.0365}
+    plagal: {count: 7, share: 0.032}
+    unknown: {count: 0, share: 0.0}
+  strength_distribution:
+    2: {count: 45, share: 0.2055}
+    3: {count: 15, share: 0.0685}
+    4: {count: 64, share: 0.2922}
+    5: {count: 95, share: 0.4338}
+  # which HOME-RELATIVE area earns an interior cadence (a lower bound).
+  confirmed_area:
+    "I": {count: 51, share: 0.2329}
+    "i": {count: 49, share: 0.2237}
+    "V": {count: 41, share: 0.1872}
+    "v": {count: 25, share: 0.1142}
+    "III": {count: 10, share: 0.0457}
+    "vi": {count: 10, share: 0.0457}
+    "iii": {count: 8, share: 0.0365}
+    "iv": {count: 6, share: 0.0274}
+    "ii": {count: 5, share: 0.0228}
+    "VII": {count: 5, share: 0.0228}
+    "IV": {count: 5, share: 0.0228}
+    "VI": {count: 1, share: 0.0046}
+  type_by_area:
+    "I": {PAC: 22, HC: 14, IAC: 12, plagal: 2, deceptive: 1}
+    "i": {PAC: 16, IAC: 15, HC: 9, Phrygian: 6, deceptive: 2, plagal: 1}
+    "V": {PAC: 17, IAC: 14, HC: 5, plagal: 3, deceptive: 2}
+    "v": {PAC: 11, IAC: 7, HC: 4, deceptive: 2, plagal: 1}
+    "III": {IAC: 5, PAC: 3, HC: 2}
+    "vi": {PAC: 7, IAC: 2, HC: 1}
+    "iii": {PAC: 4, IAC: 3, HC: 1}
+    "iv": {PAC: 4, deceptive: 1, IAC: 1}
+    "ii": {PAC: 3, IAC: 1, HC: 1}
+    "VII": {IAC: 3, PAC: 1, HC: 1}
+    "IV": {PAC: 4, IAC: 1}
+    "VI": {PAC: 1}
+  # every mined movement: its interior cadences as [bar, type, strength, area].
+  per_work:
+    "BWV 1006": []
+    "BWV 1007": []
+    "BWV 1008": []
+    "BWV 1009": []
+    "BWV 1010": []
+    "BWV 1012": []
+    "BWV 539": [[11, IAC, 4, "I"], [15, HC, 2, "v"], [24, IAC, 4, "v"], [37, deceptive, 3, "i"]]
+    "BWV 806": [[9, PAC, 5, "V"], [27, HC, 2, "I"]]
+    "BWV 807": []
+    "BWV 808": [[141, IAC, 4, "i"], [151, IAC, 4, "III"]]
+    "BWV 809": [[31, HC, 2, "V"], [51, PAC, 5, "iii"], [60, PAC, 5, "vi"], [65, PAC, 5, "ii"]]
+    "BWV 810": [[40, PAC, 5, "i"], [44, PAC, 5, "VII"], [86, PAC, 5, "IV"]]
+    "BWV 811": [[6, IAC, 4, "i"], [10, HC, 2, "v"], [20, HC, 2, "V"], [24, IAC, 4, "v"], [27, HC, 2, "VII"], [44, IAC, 4, "III"], [49, IAC, 4, "III"], [58, IAC, 4, "VII"], [70, Phrygian, 2, "i"], [94, IAC, 4, "v"], [113, PAC, 5, "v"], [127, PAC, 5, "VI"], [148, PAC, 5, "i"], [150, IAC, 4, "i"], [153, IAC, 4, "III"], [167, IAC, 4, "VII"], [179, Phrygian, 2, "i"]]
+    "BWV 818a": [[18, PAC, 5, "III"], [27, PAC, 5, "v"], [57, HC, 2, "i"]]
+    "BWV 821": []
+    "BWV 823": [[25, PAC, 5, "i"], [41, PAC, 5, "i"]]
+    "BWV 829": [[74, PAC, 5, "I"], [88, PAC, 5, "I"]]
+    "BWV 833": []
+    "BWV 846": [[19, PAC, 5, "I"], [25, PAC, 5, "V"], [27, IAC, 4, "V"], [29, IAC, 4, "V"], [34, IAC, 4, "I"]]
+    "BWV 846a": [[19, PAC, 5, "I"], [25, PAC, 5, "V"], [27, IAC, 4, "V"], [29, IAC, 4, "V"], [34, IAC, 4, "I"]]
+    "BWV 847": [[28, plagal, 3, "V"], [34, IAC, 4, "i"]]
+    "BWV 848": [[103, HC, 2, "I"]]
+    "BWV 849": [[4, IAC, 4, "V"], [39, PAC, 5, "i"]]
+    "BWV 850": []
+    "BWV 851": [[6, IAC, 4, "III"], [15, IAC, 4, "i"], [20, IAC, 4, "i"], [22, deceptive, 3, "i"], [26, HC, 2, "i"]]
+    "BWV 852": [[8, IAC, 4, "V"], [15, HC, 2, "I"], [21, deceptive, 3, "V"], [27, IAC, 4, "I"], [32, IAC, 4, "iii"], [42, plagal, 3, "I"], [44, IAC, 4, "I"], [47, deceptive, 3, "I"], [50, HC, 2, "vi"], [56, PAC, 5, "ii"], [66, HC, 2, "I"]]
+    "BWV 853": [[33, deceptive, 3, "v"], [37, deceptive, 3, "iv"], [45, IAC, 4, "iv"], [57, HC, 2, "I"], [59, IAC, 4, "I"], [61, HC, 2, "I"], [75, IAC, 4, "i"], [77, plagal, 3, "I"]]
+    "BWV 854": [[8, PAC, 5, "V"]]
+    "BWV 855": []
+    "BWV 856": [[18, PAC, 5, "I"]]
+    "BWV 857": [[9, deceptive, 3, "v"], [21, Phrygian, 2, "i"]]
+    "BWV 858": [[11, PAC, 5, "vi"], [15, PAC, 5, "iii"], [24, PAC, 5, "I"], [26, HC, 2, "I"]]
+    "BWV 859": [[1, IAC, 4, "i"], [12, PAC, 5, "v"], [22, PAC, 5, "i"]]
+    "BWV 860": []
+    "BWV 861": [[18, HC, 2, "I"]]
+    "BWV 862": [[18, PAC, 5, "V"]]
+    "BWV 863": [[15, IAC, 4, "v"]]
+    "BWV 864": []
+    "BWV 865": [[3, plagal, 3, "i"], [26, PAC, 5, "I"]]
+    "BWV 866": [[13, HC, 2, "I"]]
+    "BWV 867": [[23, PAC, 5, "i"]]
+    "BWV 868": [[18, HC, 2, "I"]]
+    "BWV 869": [[34, Phrygian, 2, "i"]]
+    "BWV 870": [[7, plagal, 3, "V"], [9, deceptive, 3, "V"], [13, IAC, 4, "ii"], [19, HC, 2, "ii"], [21, IAC, 4, "I"], [27, IAC, 4, "V"], [30, IAC, 4, "I"]]
+    "BWV 871": [[9, PAC, 5, "III"]]
+    "BWV 872": [[6, PAC, 5, "V"]]
+    "BWV 873": [[15, HC, 2, "v"], [17, PAC, 5, "v"], [49, HC, 2, "bVII"], [58, HC, 2, "i"], [60, HC, 2, "i"]]
+    "BWV 874": [[16, PAC, 5, "V"]]
+    "BWV 875": [[57, PAC, 5, "i"]]
+    "BWV 876": [[12, PAC, 5, "V"], [24, PAC, 5, "vi"], [50, PAC, 5, "iii"]]
+    "BWV 877": [[16, PAC, 5, "v"], [24, PAC, 5, "iv"]]
+    "BWV 878": [[8, IAC, 4, "V"], [10, HC, 2, "V"], [24, PAC, 5, "V"], [27, IAC, 4, "vi"], [32, PAC, 5, "vi"]]
+    "BWV 879": [[35, PAC, 5, "V"], [72, PAC, 5, "IV"], [91, PAC, 5, "I"]]
+    "BWV 881": [[57, PAC, 5, "i"]]
+    "BWV 882": [[17, PAC, 5, "V"]]
+    "BWV 883": [[5, Phrygian, 2, "i"], [7, HC, 2, "i"], [19, HC, 2, "III"], [37, IAC, 4, "I"], [41, HC, 2, "i"]]
+    "BWV 884": [[33, IAC, 4, "V"], [65, plagal, 3, "V"]]
+    "BWV 885": [[3, HC, 2, "I"], [9, IAC, 4, "v"], [12, IAC, 4, "i"], [15, IAC, 4, "i"], [19, Phrygian, 2, "i"]]
+    "BWV 886": [[50, PAC, 5, "IV"]]
+    "BWV 887": []
+    "BWV 888": [[11, IAC, 4, "iii"], [13, IAC, 4, "iii"], [16, PAC, 5, "vi"], [30, PAC, 5, "I"]]
+    "BWV 889": [[48, PAC, 5, "i"], [64, PAC, 5, "i"]]
+    "BWV 890": [[18, IAC, 4, "I"], [28, HC, 2, "V"], [32, PAC, 5, "V"], [85, PAC, 5, "I"], [87, PAC, 5, "I"]]
+    "BWV 891": [[10, IAC, 4, "v"], [64, IAC, 4, "i"], [73, HC, 2, "i"], [75, HC, 2, "I"]]
+    "BWV 892": [[28, HC, 2, "iii"], [36, IAC, 4, "V"]]
+    "BWV 893": [[43, PAC, 5, "v"]]
+    "BWV 894": [[49, PAC, 5, "I"], [75, PAC, 5, "IV"], [98, PAC, 5, "I"]]
+    "BWV 895": [[3, PAC, 5, "i"]]
+    "BWV 896": [[12, PAC, 5, "I"]]
+    "BWV 897": []
+    "BWV 899": [[6, IAC, 4, "v"], [19, PAC, 5, "v"], [22, HC, 2, "i"]]
+    "BWV 900": []
+    "BWV 901": [[8, IAC, 4, "vi"], [13, PAC, 5, "I"]]
+    "BWV 902": [[28, PAC, 5, "V"], [36, PAC, 5, "vi"]]
+    "BWV 921": []
+    "BWV 922": [[37, PAC, 5, "I"], [42, PAC, 5, "ii"], [46, PAC, 5, "#vi"], [87, PAC, 5, "i"]]
+    "BWV 923": []
+    "BWV 924": [[11, IAC, 4, "V"]]
+    "BWV 924a": [[5, PAC, 5, "vi"], [10, IAC, 4, "V"], [13, HC, 2, "I"]]
+    "BWV 925": []
+    "BWV 926": [[45, PAC, 5, "i"]]
+    "BWV 927": [[11, PAC, 5, "I"]]
+    "BWV 928": [[17, PAC, 5, "iii"]]
+    "BWV 930": [[12, HC, 2, "i"], [15, IAC, 4, "V"], [28, PAC, 5, "iv"], [35, IAC, 4, "V"]]
+    "BWV 933": [[16, PAC, 5, "V"], [24, PAC, 5, "I"], [32, PAC, 5, "I"]]
+    "BWV 934": [[20, PAC, 5, "III"], [32, PAC, 5, "v"], [40, PAC, 5, "i"]]
+    "BWV 935": []
+    "BWV 936": [[20, PAC, 5, "V"], [36, PAC, 5, "II"], [48, PAC, 5, "I"]]
+    "BWV 937": [[10, PAC, 5, "V"]]
+    "BWV 938": [[20, PAC, 5, "V"], [32, PAC, 5, "iv"]]
+    "BWV 939": []
+    "BWV 940": [[1, IAC, 4, "i"], [4, plagal, 3, "v"], [6, HC, 2, "V"], [9, IAC, 4, "I"]]
+    "BWV 941": [[22, PAC, 5, "i"]]
+    "BWV 942": []
+    "BWV 943": [[44, IAC, 4, "IV"], [46, HC, 2, "I"], [55, IAC, 4, "I"]]
+    "BWV 966": [[7, IAC, 4, "i"], [10, IAC, 4, "VII"], [14, HC, 2, "III"]]
+    "BWV 995": [[12, PAC, 5, "v"], [26, HC, 2, "v"], [65, PAC, 5, "iv"]]
+    "BWV 996": [[22, PAC, 5, "v"], [86, IAC, 4, "i"], [88, IAC, 4, "i"], [97, PAC, 5, "I"]]
+    "BWV 997": []
+    "BWV 998": [[42, PAC, 5, "I"]]
+    "BWV 999": [[13, PAC, 5, "v"]]

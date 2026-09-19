@@ -1,0 +1,189 @@
+{
+  "slice": {
+    "name": "duetti",
+    "catalog": "",
+    "numbers": [],
+    "ordinals": [],
+    "genre": "duet",
+    "work_genre": "",
+    "limit": 0,
+    "max_actuators": 0,
+    "voice_roles": "keyboard_2hand"
+  },
+  "phases": [
+    {
+      "number": 1,
+      "name": "corpus",
+      "seconds": 0.263,
+      "report": {
+        "db": "canonical.db",
+        "stamp": {
+          "schema": "canonical",
+          "db_label": "canonical.db",
+          "derivations": [
+            "decorate@2.0.0@2026-09-17T15:23:02",
+            "load@2.0.0@2026-09-17T15:23:02",
+            "pin@2.0.0@2026-09-17T15:23:02",
+            "quantise@2.0.0@2026-09-17T15:23:02",
+            "select@2.0.0@2026-09-17T15:23:02"
+          ]
+        },
+        "interpret": [
+          "3.0.0@2026-09-17"
+        ],
+        "layers": {
+          "tCadence": 6560,
+          "tCell": 16281,
+          "tCellOccurrence": 1510711,
+          "tDurHist": 53649,
+          "tFigureShape": 560271,
+          "tHarmony": 163207,
+          "tKeyArea": 27269,
+          "tMotion": 4468666,
+          "tMovementClass": 1351,
+          "tMovementMetric": 1351,
+          "tNoteDeco": 2249198,
+          "tNoteRole": 2020764,
+          "tSection": 3762,
+          "tSequenceCand": 16889,
+          "tSlice": 1187252,
+          "tStreamSpan": 5638,
+          "tTheme": 58676,
+          "tVertical": 7365719
+        }
+      }
+    },
+    {
+      "number": 2,
+      "name": "selection",
+      "seconds": 0.569,
+      "report": {
+        "movements": 4,
+        "selected": 4,
+        "first": 40,
+        "last": 1418,
+        "genre_bound": "genre: 561 of 1351 movements carry no genre in the catalogue, so slice 'duetti' is a LOWER BOUND on that family"
+      }
+    },
+    {
+      "number": 3,
+      "name": "piece",
+      "seconds": 0.596,
+      "report": {
+        "digests": 4
+      }
+    },
+    {
+      "number": 4,
+      "name": "features",
+      "seconds": 0.079,
+      "report": {
+        "rows": 4,
+        "path": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\duetti\\features.json"
+      }
+    },
+    {
+      "number": 5,
+      "name": "form",
+      "seconds": 0.096,
+      "report": {
+        "digests": 4
+      }
+    },
+    {
+      "number": 5,
+      "name": "tier2",
+      "seconds": 0.006,
+      "report": {
+        "reports": 4
+      }
+    },
+    {
+      "number": 6,
+      "name": "device",
+      "seconds": 0.584,
+      "report": {
+        "pieces": 4,
+        "path": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\duetti\\detected_raw.json"
+      }
+    },
+    {
+      "number": 7,
+      "name": "gesture",
+      "seconds": 0.096,
+      "report": {
+        "vectors": 4,
+        "dimensions": 29,
+        "scaled": 4,
+        "grammar_pieces": 4,
+        "grammar": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\duetti\\gesture_grammar.yaml",
+        "mined_from": 4
+      }
+    },
+    {
+      "number": 8,
+      "name": "payload",
+      "seconds": 0.794,
+      "report": {
+        "pieces": 4,
+        "path": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\duetti\\args.json",
+        "sampled": 4,
+        "note_lines": 20
+      }
+    },
+    {
+      "number": 9,
+      "name": "decorate",
+      "seconds": 0.45,
+      "report": {
+        "pieces": 4,
+        "dir": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\duetti\\decorated"
+      }
+    },
+    {
+      "number": 10,
+      "name": "grammar",
+      "seconds": 0.461,
+      "report": {
+        "pieces": 4,
+        "relations": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\duetti\\grammar.json",
+        "grammars": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\duetti\\grammars",
+        "types": [
+          "  duetti                  4 pieces -> data\\mined\\duetti\\grammars\\duetti.yaml",
+          "D.modulate          2   median of  2 episode runs (2..2 bars)",
+          "D.sequence.down     3   median of 15 episode runs (3..8 bars)",
+          "D.sequence.up       3   median of  9 episode runs (3..3 bars)",
+          "D.solo              4   median of  3 episode runs (1..8 bars)",
+          "D.trade            57   GROUND: median residual over 4/4 member paths (32..135 bars)",
+          "D.close             -   NOT MINED: its detector reports a point, not a duration (all 4 runs are 1..2 bars by construction) -- base_recipes stands",
+          "D.imitate           -   NOT MINED: its detector reports a point, not a duration (all 6 runs are 1..1 bars by construction) -- base_recipes stands"
+        ]
+      }
+    },
+    {
+      "number": 11,
+      "name": "figure",
+      "seconds": 0.042,
+      "report": {
+        "decorated": 4,
+        "figures": 9,
+        "coverage_pct": 100,
+        "covered_cells": 1007,
+        "residue_cells": 0
+      }
+    },
+    {
+      "number": 12,
+      "name": "cells",
+      "seconds": 0.051,
+      "report": {
+        "pieces": 4,
+        "cells": 3,
+        "excluded": {
+          "no invariant cell (through-composed)": 1
+        },
+        "path": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\duetti\\cell_vocabulary.yaml"
+      }
+    }
+  ]
+}

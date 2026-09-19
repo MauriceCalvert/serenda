@@ -1,0 +1,139 @@
+# data/mined/inventions/episode_material.yaml
+# Every stated episode of the slice's two-voice movements: which of head / tail /
+# countersubject / free each voice quotes (exact directed-interval match over a
+# sliding window), whether the episode sits inside a detected sequence, how many
+# of its bars the two voices mirror rhythmically, and whether one voice HOLDS
+# while the other attacks. Core: src/analysis/form/episode_material.py.
+# Regenerable:
+#   python tools/mine_episode_material.py --db <canonical.db> --slice inventions
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-17T15:23:02, load@2.0.0@2026-09-17T15:23:02, pin@2.0.0@2026-09-17T15:23:02, quantise@2.0.0@2026-09-17T15:23:02, select@2.0.0@2026-09-17T15:23:02]
+population:
+  slice: inventions
+  works_in_slice: 15
+  measured: 13
+  skipped: 2
+  voices: 2
+caveats:
+  - "`head` IS ZERO BY CONSTRUCTION and must not be read as a finding: the corpus defines an episode as the ABSENCE of the head from the whole texture, so an exact head restatement inside one is excluded before this mine sees it. The informative column is `tail`."
+  - "`free` means the voice quotes NONE of the three motifs at an exact directed-interval match, in SEMITONES. Bach's episodes spin the subject through DIATONIC sequence, which shifts semitone intervals, so a diatonically transposed quotation reads free here. The free share is an upper bound on free writing, and a large one; a diatonic matcher is W6's to specify, not this mine's to invent."
+  - The three motifs are cut from the movement's own opening by the subject length T1 measured; a movement T1 could not measure is counted out by name.
+  - "`held_bass_steps` are SIGNED SEMITONES, not diatonic steps: a diatonic step needs the local key, which this core is not given and must not guess."
+  - The episode spans are the corpus's own `tTheme` episode rows -- the absence of the head from the whole texture -- not a segmentation this mine performs.
+skipped:
+  - [BWV 778, no_subject_length]
+  - [BWV 784, no_subject_length]
+pooled:
+  episodes: 89
+  upper_material: {head: 0, tail: 11, countersubject: 0, free: 78}
+  lower_material: {head: 0, tail: 9, countersubject: 0, free: 80}
+  in_sequence: 33
+  held_episodes: 18
+  mirrored_bar_share: 0.0829
+  held_beat_share: 0.0675
+  held_bass_steps: {-12: 6, -10: 3, -7: 2, -6: 1, -4: 2, -3: 2, -2: 8, -1: 2, 0: 2, 1: 5, 2: 8, 3: 2, 4: 1, 5: 1, 6: 1, 7: 2, 9: 1, 12: 2}
+per_work:
+  BWV 772:
+    - {bars: "9/4", upper: free, lower: free, in_sequence: true, mirrored_bars: [0, 2], held_beats: [0, 9], held_bass_steps: []}
+    - {bars: "43/16", upper: free, lower: free, in_sequence: false, mirrored_bars: [1, 2], held_beats: [1, 11], held_bass_steps: [3]}
+    - {bars: "13/32", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 0], held_beats: [0, 2], held_bass_steps: []}
+  BWV 773:
+    - {bars: "27/16", upper: tail, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 7], held_bass_steps: []}
+    - {bars: "31/16", upper: free, lower: tail, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 8], held_bass_steps: []}
+    - {bars: "27/16", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 7], held_bass_steps: []}
+    - {bars: "7/4", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 7], held_bass_steps: []}
+    - {bars: "25/8", upper: free, lower: tail, in_sequence: true, mirrored_bars: [0, 3], held_beats: [0, 13], held_bass_steps: []}
+    - {bars: "31/16", upper: tail, lower: free, in_sequence: true, mirrored_bars: [0, 1], held_beats: [0, 8], held_bass_steps: []}
+    - {bars: "27/16", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 7], held_bass_steps: []}
+    - {bars: "25/8", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 3], held_beats: [0, 13], held_bass_steps: []}
+    - {bars: "27/16", upper: tail, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 7], held_bass_steps: []}
+    - {bars: "25/16", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 6], held_bass_steps: []}
+  BWV 774:
+    - {bars: "7/6", upper: tail, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 3], held_bass_steps: []}
+    - {bars: "7/6", upper: free, lower: tail, in_sequence: true, mirrored_bars: [0, 1], held_beats: [0, 3], held_bass_steps: []}
+    - {bars: "23/6", upper: free, lower: free, in_sequence: true, mirrored_bars: [0, 3], held_beats: [0, 11], held_bass_steps: []}
+    - {bars: "7/6", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [2, 3], held_bass_steps: [-2, -12]}
+    - {bars: "7/6", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [2, 3], held_bass_steps: [-10, -10]}
+    - {bars: "7/6", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [2, 3], held_bass_steps: [-2, -12]}
+    - {bars: "19/6", upper: free, lower: free, in_sequence: true, mirrored_bars: [0, 3], held_beats: [0, 9], held_bass_steps: []}
+    - {bars: "7/6", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [1, 3], held_bass_steps: [2]}
+    - {bars: "7/6", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [2, 3], held_bass_steps: [-2, -12]}
+    - {bars: "7/6", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [2, 3], held_bass_steps: [-12, 2]}
+    - {bars: "19/6", upper: free, lower: free, in_sequence: true, mirrored_bars: [1, 3], held_beats: [2, 9], held_bass_steps: [-2, -4]}
+    - {bars: "19/6", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 3], held_beats: [4, 9], held_bass_steps: [-1, -2, 4, 2]}
+    - {bars: "17/18", upper: free, lower: free, in_sequence: true, mirrored_bars: [0, 0], held_beats: [0, 3], held_bass_steps: []}
+    - {bars: "19/6", upper: tail, lower: free, in_sequence: true, mirrored_bars: [0, 3], held_beats: [0, 9], held_bass_steps: []}
+    - {bars: "31/6", upper: free, lower: tail, in_sequence: false, mirrored_bars: [0, 5], held_beats: [0, 15], held_bass_steps: []}
+    - {bars: "5/2", upper: free, lower: free, in_sequence: true, mirrored_bars: [0, 2], held_beats: [4, 7], held_bass_steps: [-1, -2, -7, -7]}
+  BWV 775:
+    - {bars: "7/6", upper: tail, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 3], held_bass_steps: []}
+    - {bars: "7/6", upper: free, lower: tail, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 3], held_bass_steps: []}
+    - {bars: "121/6", upper: tail, lower: free, in_sequence: true, mirrored_bars: [0, 20], held_beats: [2, 60], held_bass_steps: [-2, -4]}
+    - {bars: "3/2", upper: tail, lower: free, in_sequence: true, mirrored_bars: [0, 1], held_beats: [0, 4], held_bass_steps: []}
+    - {bars: "179/12", upper: free, lower: tail, in_sequence: true, mirrored_bars: [0, 14], held_beats: [6, 44], held_bass_steps: [-3, 2, -12, 2, 0, 0]}
+    - {bars: "7/6", upper: tail, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 3], held_bass_steps: []}
+    - {bars: "31/6", upper: free, lower: tail, in_sequence: false, mirrored_bars: [1, 5], held_beats: [5, 15], held_bass_steps: [9, -12, 1, 2, 2]}
+  BWV 776: []
+  BWV 777:
+    - {bars: "7/3", upper: free, lower: tail, in_sequence: true, mirrored_bars: [0, 2], held_beats: [0, 7], held_bass_steps: []}
+    - {bars: "7/3", upper: tail, lower: free, in_sequence: false, mirrored_bars: [0, 2], held_beats: [0, 7], held_bass_steps: []}
+    - {bars: "7/3", upper: free, lower: free, in_sequence: true, mirrored_bars: [0, 2], held_beats: [2, 7], held_bass_steps: [3, -3]}
+    - {bars: "14/1", upper: free, lower: free, in_sequence: false, mirrored_bars: [2, 14], held_beats: [8, 42], held_bass_steps: [7, 7, 6, -6, 5, 1, 12, 12]}
+  BWV 779:
+    - {bars: "4/3", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 4], held_bass_steps: []}
+    - {bars: "4/3", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 4], held_bass_steps: []}
+  BWV 780:
+    - {bars: "1/1", upper: free, lower: free, in_sequence: true, mirrored_bars: [0, 1], held_beats: [0, 3], held_bass_steps: []}
+    - {bars: "13/12", upper: free, lower: free, in_sequence: true, mirrored_bars: [0, 1], held_beats: [0, 3], held_bass_steps: []}
+    - {bars: "1/1", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 3], held_bass_steps: []}
+    - {bars: "7/12", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 0], held_beats: [0, 2], held_bass_steps: []}
+    - {bars: "1/1", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 3], held_bass_steps: []}
+    - {bars: "1/1", upper: free, lower: free, in_sequence: true, mirrored_bars: [0, 1], held_beats: [0, 3], held_bass_steps: []}
+    - {bars: "25/12", upper: free, lower: free, in_sequence: true, mirrored_bars: [0, 2], held_beats: [2, 6], held_bass_steps: [2, 1]}
+    - {bars: "1/1", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 3], held_bass_steps: []}
+    - {bars: "3/4", upper: free, lower: free, in_sequence: true, mirrored_bars: [0, 0], held_beats: [0, 2], held_bass_steps: []}
+    - {bars: "7/6", upper: free, lower: free, in_sequence: true, mirrored_bars: [0, 1], held_beats: [0, 3], held_bass_steps: []}
+    - {bars: "5/4", upper: free, lower: free, in_sequence: true, mirrored_bars: [0, 1], held_beats: [0, 4], held_bass_steps: []}
+    - {bars: "7/12", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 0], held_beats: [0, 2], held_bass_steps: []}
+    - {bars: "1/1", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 3], held_bass_steps: []}
+    - {bars: "1/1", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 3], held_bass_steps: []}
+    - {bars: "25/12", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 2], held_beats: [0, 6], held_bass_steps: []}
+  BWV 781:
+    - {bars: "4/3", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 4], held_bass_steps: []}
+    - {bars: "55/27", upper: free, lower: free, in_sequence: true, mirrored_bars: [0, 2], held_beats: [0, 7], held_bass_steps: []}
+    - {bars: "4/3", upper: free, lower: free, in_sequence: true, mirrored_bars: [0, 1], held_beats: [0, 4], held_bass_steps: []}
+    - {bars: "11/9", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 4], held_bass_steps: []}
+    - {bars: "13/3", upper: free, lower: free, in_sequence: true, mirrored_bars: [0, 4], held_beats: [0, 13], held_bass_steps: []}
+    - {bars: "7/9", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 0], held_beats: [0, 2], held_bass_steps: []}
+    - {bars: "14/9", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 4], held_bass_steps: []}
+    - {bars: "4/3", upper: free, lower: free, in_sequence: false, mirrored_bars: [1, 1], held_beats: [0, 4], held_bass_steps: []}
+  BWV 782:
+    - {bars: "49/12", upper: free, lower: free, in_sequence: true, mirrored_bars: [0, 4], held_beats: [0, 17], held_bass_steps: []}
+    - {bars: "9/8", upper: free, lower: free, in_sequence: true, mirrored_bars: [0, 1], held_beats: [0, 5], held_bass_steps: []}
+    - {bars: "27/16", upper: free, lower: free, in_sequence: true, mirrored_bars: [0, 1], held_beats: [0, 7], held_bass_steps: []}
+    - {bars: "9/4", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 2], held_beats: [0, 9], held_bass_steps: []}
+    - {bars: "7/8", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 0], held_beats: [0, 4], held_bass_steps: []}
+  BWV 783:
+    - {bars: "83/48", upper: tail, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 6], held_bass_steps: []}
+    - {bars: "83/48", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 6], held_bass_steps: []}
+    - {bars: "35/48", upper: free, lower: free, in_sequence: true, mirrored_bars: [0, 0], held_beats: [0, 2], held_bass_steps: []}
+    - {bars: "227/48", upper: free, lower: free, in_sequence: true, mirrored_bars: [1, 4], held_beats: [0, 18], held_bass_steps: []}
+    - {bars: "155/48", upper: free, lower: free, in_sequence: false, mirrored_bars: [1, 3], held_beats: [0, 12], held_bass_steps: []}
+    - {bars: "35/48", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 0], held_beats: [0, 2], held_bass_steps: []}
+    - {bars: "107/48", upper: free, lower: free, in_sequence: false, mirrored_bars: [1, 2], held_beats: [0, 8], held_bass_steps: []}
+    - {bars: "167/48", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 3], held_beats: [0, 13], held_bass_steps: []}
+  BWV 785:
+    - {bars: "91/16", upper: free, lower: free, in_sequence: false, mirrored_bars: [2, 5], held_beats: [2, 22], held_bass_steps: [1, 1]}
+    - {bars: "85/16", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 5], held_beats: [2, 21], held_bass_steps: [-10, -2]}
+    - {bars: "51/8", upper: free, lower: free, in_sequence: true, mirrored_bars: [2, 6], held_beats: [0, 26], held_bass_steps: []}
+    - {bars: "81/16", upper: free, lower: free, in_sequence: true, mirrored_bars: [3, 5], held_beats: [0, 20], held_bass_steps: []}
+  BWV 786:
+    - {bars: "27/16", upper: free, lower: tail, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 7], held_bass_steps: []}
+    - {bars: "35/16", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 2], held_beats: [0, 9], held_bass_steps: []}
+    - {bars: "17/8", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 2], held_beats: [0, 9], held_bass_steps: []}
+    - {bars: "55/16", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 3], held_beats: [0, 14], held_bass_steps: []}
+    - {bars: "27/16", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 7], held_bass_steps: []}
+    - {bars: "47/16", upper: free, lower: free, in_sequence: true, mirrored_bars: [0, 2], held_beats: [0, 12], held_bass_steps: []}
+    - {bars: "5/4", upper: free, lower: free, in_sequence: false, mirrored_bars: [0, 1], held_beats: [0, 5], held_bass_steps: []}

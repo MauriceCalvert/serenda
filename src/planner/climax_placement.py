@@ -27,6 +27,7 @@ D.trade), so binding those as develop modes would author a recipe the corpus doe
 from __future__ import annotations
 
 from planner.key_planner import key_at_bar, tonic_midi_class
+from theory.fifths import fifths_distance_pc
 
 # The climax panel's mined length. Every grounded instance runs 3-8 bars and 4 is the clear mode
 # (18 b13-16, 13 b29-32, 1357 b21-24, 1362 b13-16, 16 b13-16, 1353 b29-32; 9 b25-32 is the long
@@ -61,9 +62,6 @@ CLIMAX_LATEST_END: float = 0.75
 # prevailing density rather than close with it, so it is declined and the piece ends as before.
 LIQUIDATION_MAX_BARS: int = 4
 
-_SEMITONES_PER_FIFTH: int = 7
-_PITCH_CLASSES: int = 12
-
 
 def fifths_distance(*, key: str, home: str) -> int:
     """How far *key* sits from *home* on the circle of fifths, 0..6 (the shorter way round).
@@ -72,12 +70,11 @@ def fifths_distance(*, key: str, home: str) -> int:
     subdominant-side minor 1-3, the flat-side far point 4-6. Mode is deliberately NOT part of the
     measure -- the slice's far points are a MINOR-REGION chain whose relative major sits at the
     same remove, and counting the mode as extra distance would rank the relative minor above the
-    genuine flat-side arrival."""
-    steps: int = (tonic_midi_class(key) - tonic_midi_class(home)) % _PITCH_CLASSES
-    for k in range(_PITCH_CLASSES):
-        if (k * _SEMITONES_PER_FIFTH) % _PITCH_CLASSES == steps:
-            return min(k, _PITCH_CLASSES - k)
-    raise AssertionError(f"no circle-of-fifths position for {key!r} against home {home!r}")
+    genuine flat-side arrival.
+
+    The arithmetic itself is `theory.fifths.fifths_distance_pc` -- the analysis layer needs the
+    same measure and may not import the planner, so this is the key-name spelling of it."""
+    return fifths_distance_pc(pc=tonic_midi_class(key), home_pc=tonic_midi_class(home))
 
 
 def liquidation_block(

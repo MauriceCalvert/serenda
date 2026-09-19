@@ -1,0 +1,216 @@
+composer: duetti
+pieces: 4
+marginals:
+  melody:
+    tonal:
+      leap: 202
+      skip_up: 23
+      repeat: 11
+      scale_up: 49
+      scale_down: 46
+      neighbour: 25
+      skip_down: 5
+    rhythm:
+      run: 234
+      dotted: 30
+      sustain: 9
+      syncope: 35
+      plain: 24
+      other: 29
+  bass:
+    tonal:
+      leap: 208
+      repeat: 8
+      scale_up: 46
+      scale_down: 37
+      neighbour: 31
+      skip_up: 26
+      skip_down: 8
+    rhythm:
+      run: 227
+      dotted: 32
+      sustain: 6
+      plain: 29
+      other: 30
+      syncope: 40
+succession:
+  melody:
+    tonal:
+      leap:
+        leap: 152
+        skip_up: 11
+        repeat: 2
+        scale_down: 19
+        scale_up: 10
+        neighbour: 8
+      skip_up:
+        leap: 8
+        scale_down: 5
+        repeat: 2
+        scale_up: 6
+        neighbour: 2
+      scale_up:
+        leap: 17
+        neighbour: 6
+        scale_down: 9
+        scale_up: 12
+        skip_down: 5
+      scale_down:
+        leap: 15
+        scale_up: 9
+        neighbour: 2
+        repeat: 4
+        scale_down: 8
+        skip_up: 8
+      neighbour:
+        scale_up: 7
+        leap: 8
+        repeat: 2
+        neighbour: 5
+        scale_down: 3
+      repeat:
+        scale_up: 3
+        skip_up: 3
+        leap: 1
+      skip_down:
+        scale_down: 2
+        scale_up: 1
+        neighbour: 2
+    rhythm:
+      run:
+        run: 177
+        dotted: 13
+        sustain: 8
+        syncope: 12
+        other: 16
+        plain: 8
+      dotted:
+        dotted: 16
+        run: 13
+        syncope: 1
+      syncope:
+        plain: 1
+        run: 18
+        other: 5
+        syncope: 11
+      plain:
+        plain: 13
+        other: 2
+        run: 2
+        syncope: 7
+      other:
+        run: 21
+        dotted: 1
+        other: 3
+        syncope: 4
+      sustain:
+        run: 1
+        other: 3
+        plain: 1
+  bass:
+    tonal:
+      leap:
+        leap: 148
+        repeat: 3
+        scale_up: 11
+        scale_down: 14
+        neighbour: 12
+        skip_up: 17
+        skip_down: 2
+      scale_up:
+        scale_down: 6
+        leap: 20
+        neighbour: 5
+        scale_up: 10
+        skip_down: 5
+      scale_down:
+        scale_up: 9
+        leap: 14
+        scale_down: 8
+        skip_up: 5
+        neighbour: 1
+      neighbour:
+        scale_up: 7
+        leap: 11
+        scale_down: 4
+        repeat: 2
+        neighbour: 7
+      skip_up:
+        scale_up: 7
+        repeat: 2
+        leap: 10
+        scale_down: 5
+        neighbour: 2
+      repeat:
+        scale_up: 2
+        skip_up: 2
+        leap: 1
+      skip_down:
+        leap: 2
+        skip_down: 1
+        skip_up: 1
+        neighbour: 4
+    rhythm:
+      run:
+        run: 167
+        dotted: 15
+        sustain: 3
+        other: 16
+        plain: 11
+        syncope: 14
+      dotted:
+        run: 15
+        dotted: 15
+        plain: 1
+        syncope: 1
+      plain:
+        plain: 14
+        run: 6
+        other: 2
+        syncope: 7
+      other:
+        run: 18
+        sustain: 1
+        syncope: 6
+        plain: 1
+        dotted: 2
+        other: 2
+      syncope:
+        run: 20
+        other: 7
+        syncope: 12
+        sustain: 1
+      sustain:
+        other: 3
+conversation:
+  run:
+    run: 152
+    dotted: 9
+    plain: 19
+    other: 19
+    syncope: 32
+  dotted:
+    run: 8
+    dotted: 14
+    plain: 8
+  sustain:
+    sustain: 3
+    run: 3
+    plain: 2
+    syncope: 1
+  syncope:
+    run: 26
+    other: 7
+    syncope: 1
+  plain:
+    run: 15
+    dotted: 6
+    sustain: 2
+  other:
+    run: 17
+    dotted: 3
+    syncope: 6
+    other: 3
+imitation:
+  degree: 0.658008658008658
+  bass_sustain: 0.016483516483516484

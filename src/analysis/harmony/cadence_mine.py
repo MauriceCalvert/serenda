@@ -14,7 +14,7 @@ confidence 0.17, zero cadence detected). So every count here is a LOWER BOUND. T
 characterises the SHAPE of Bach's interior confirmation (what TYPE, and on WHICH area), which is
 robust to that under-count; it does NOT claim a per-arrival confirmation RATE, which is not.
 
-Pure over tuples the thin DB reader (`tools/mine_prelude_cadence.py`) pulls; reuses
+Pure over tuples the thin DB reader (`tools/mine_interior_cadence.py`) pulls; reuses
 `journey_mine`'s home-relative tokeniser rather than a hand-rolled `(root - tonic) % 12`.
 """
 from __future__ import annotations

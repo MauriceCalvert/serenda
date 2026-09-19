@@ -419,3 +419,18 @@ measure it before it is a finding.
   a musical value. It predates L028 and was moved verbatim under M008 at #0368, justified in place. Measure where Bach
   places inverted statements in the two-part inventions (position in the development, key area, distance from the
   previous one) and draw the placement.
+
+## A007 residue the fingerprints S0 session found and did not fix (2026-09-18)
+
+Both are pre-existing duplications outside that session's scope. Neither is a defect in behaviour;
+both are a second spelling of one definition, which is how two answers about one thing come to
+disagree.
+
+- **`analysis.device.extract_canon_rhythm_table._quantile` is `analysis.form.sample_spread.quantile`.**
+  Same rule (nearest-rank, lower-interpolation), written twice. Deliberately NOT repointed: canon
+  work is closed by operator ruling (2026-09-14) and a refactor of a canon module is exactly the
+  out-of-scope diff that ruling forbids. Fold it in whenever a canon session next opens.
+- **`analysis.device.detect_rules._body` duplicates `detect_devices.body_bars`.** The latter was
+  made public for `tools/mine_sequence_spans.py`, which must walk the same bars the DETECT pass
+  walks; `detect_rules` still carries its own copy. One line to repoint, in a session that is
+  already touching the detect pass.

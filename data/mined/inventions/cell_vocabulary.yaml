@@ -5,38 +5,18 @@
 # yet consumed: GestureCell carries intervals + durations only.
 meta:
   slice: inventions
-  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-08-03T17:58:17", "load@2.0.0@2026-08-03T17:58:17", "pin@2.0.0@2026-08-03T17:58:17", "quantise@2.0.0@2026-08-03T17:58:17", "select@2.0.0@2026-08-03T17:58:17"]}
-  excluded: {'no invariant cell (through-composed)': 7}
+  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-09-17T15:23:02", "load@2.0.0@2026-09-17T15:23:02", "pin@2.0.0@2026-09-17T15:23:02", "quantise@2.0.0@2026-09-17T15:23:02", "select@2.0.0@2026-09-17T15:23:02"]}
+  excluded: {'no invariant cell (through-composed)': 12}
 cells:
   - source: {catalog_number: '774', ordinal: 1, title: '', mode: major, metre: '3/8'}
-    evidence: {bars: 35, coverage: 0.583, anchor_degrees: {1: 5, 2: 6, 3: 9, 4: 5, 5: 5, 7: 5}}
+    evidence: {bars: 17, coverage: 0.283, anchor_degrees: {1: 2, 2: 5, 3: 5, 4: 1, 7: 4}}
     intervals: [-1, 2, -1, -1, -1]
     durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
   - source: {catalog_number: '775', ordinal: 1, title: 'No.4 in D, BWV775', mode: minor, metre: '3/8'}
-    evidence: {bars: 20, coverage: 0.385, anchor_degrees: {1: 2, 2: 4, 3: 1, 4: 4, 5: 3, 6: 1, 7: 5}}
+    evidence: {bars: 11, coverage: 0.212, anchor_degrees: {1: 1, 2: 1, 3: 1, 4: 2, 5: 2, 6: 1, 7: 3}}
     intervals: [6, -1, -1, -1, -1]
     durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
-  - source: {catalog_number: '776', ordinal: 1, title: '', mode: major, metre: '4/4'}
-    evidence: {bars: 10, coverage: 0.312, anchor_degrees: {1: 1, 2: 3, 3: 2, 6: 2, 7: 2}}
-    intervals: [-1, 1, 1, 1, 1]
-    durations: [1/16, 1/16, 1/8, 1/8, 1/4, 1/4]
   - source: {catalog_number: '777', ordinal: 1, title: '', mode: major, metre: '3/8'}
-    evidence: {bars: 34, coverage: 0.548, anchor_degrees: {1: 9, 2: 5, 3: 3, 4: 6, 5: 5, 6: 2, 7: 4}}
+    evidence: {bars: 12, coverage: 0.194, anchor_degrees: {1: 4, 4: 3, 5: 3, 6: 1, 7: 1}}
     intervals: [1, 1]
     durations: [1/8, 1/8, 1/8]
-  - source: {catalog_number: '779', ordinal: 1, title: '', mode: major, metre: '3/4'}
-    evidence: {bars: 8, coverage: 0.235, anchor_degrees: {1: 2, 2: 2, 3: 2, 4: 2, 6: 4}}
-    intervals: [2, -1, 1]
-    durations: [1/16, 1/16, 1/16, 1/16]
-  - source: {catalog_number: '780', ordinal: 1, title: 'No.9 in F, BWV780', mode: minor, metre: '3/4'}
-    evidence: {bars: 8, coverage: 0.235, anchor_degrees: {1: 1, 2: 1, 3: 1, 4: 1, 5: 3, 6: 1}}
-    intervals: [-1, -1, 1, -2, 5]
-    durations: [1/16, 1/16, 1/16, 1/8, 1/8, 1/4]
-  - source: {catalog_number: '781', ordinal: 1, title: '', mode: major, metre: '9/8'}
-    evidence: {bars: 8, coverage: 0.25, anchor_degrees: {1: 3, 2: 1, 5: 4}}
-    intervals: [2, 2, -2, -2, 4, -2, -2, 6]
-    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
-  - source: {catalog_number: '785', ordinal: 1, title: 'No.14 in Bb, BWV785', mode: major, metre: '4/4'}
-    evidence: {bars: 8, coverage: 0.205, anchor_degrees: {1: 1, 2: 1, 3: 1, 4: 1, 6: 4}}
-    intervals: [-2, 1, 1, -1, -1, 4, -2, 5, -3]
-    durations: [1/8, 1/16, 1/16, 1/16, 1/16, 1/8, 1/8, 1/8, 1/8, 1/8]

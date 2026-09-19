@@ -1,0 +1,34 @@
+### BWV 886 Prelude  (id 1642)
+metre 3/4 | 77 bars | 1582 notes | 4 streams | durationDoubt 42
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 913 slots | 901 filled | occupancy 0.9869 | longest gap 4 @ 55.6875
+
+STREAMS
+  7260       F3-C#6   32st  791 notes
+  7261       D#4-F5    14st  51 notes
+  7263       C#2-C5    35st  692 notes
+  7262       A#3-D5    16st  48 notes
+
+CURRENCY
+  16th x810 | 32nd x372 | d-8th x131 | 0.1562 x77 | 8th x68 | quarter x45 | 0.0208 x32 | 0.3125 x24 | 0.0417 x8 | 0.0156 x4 | d-half x4 | d-quarter x3 | half x2 | 0.2188 x1 | dd-8th x1
+
+TEXTURE
+  crossings 0 | dovetail 2226
+  doubling  none
+
+LANDMARKS
+  climax  C#6 b68 (7260)
+  nadir   C#2 b51 (7263)
+
+RECURRENCE (10 bar pairs)
+  literal    b8~b40[+0,+0]
+  transposed b2~b18[+7] b2~b51[+5] b4~b20[-5] b15~b48[-2,-2] b16~b49[-2,-2] b17~b50[-2,-2,-2] b18~b51[-2] b53~b55[-5,-5] b54~b56[-5,-5]
+
+HYGIENE
+  rare duration '0.2188' (1x)
+  rare duration 'dd-8th' (1x)
+  rare duration 'half' (2x)
+  stranded onset at 55.9375 (5 grid units clear)
+  stranded onset at 56.4375 (5 grid units clear)

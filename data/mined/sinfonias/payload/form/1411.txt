@@ -1,0 +1,18 @@
+### Piece 1411  (piece_id 1411)
+key A major | metre 4/4 | 31 bars | 765 notes | 3 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       16th    21.5   44:17  0.52  45-83      C#     
+b5  -8       16th    27.0   31:50  0.74  52-83      G#     
+b9  -12      16th    27.8   27:60  0.77  44-83      B      
+b13 -16      16th    23.8   40:34  0.68  49-78      C#     
+b17 -20      16th    23.5   31:40  0.68  49-83      E      
+b21 -24      16th    27.5   27:58  0.79  40-78      G#     
+b25 -28      16th    24.8   49:23  0.59  40-78      E      
+b29 -31      0.0156  15.5   28:10  0.57  40-81      E      
+
+TONAL PATH (bass-root per 4-bar window): C# G# B C# E G# E E
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

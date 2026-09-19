@@ -1,0 +1,56 @@
+# data/mined/duetti/subject_length.yaml
+# Subject length per movement, by two instruments. ONSET: the time from voice A's
+# first attack to voice B's entry, read off the notes; an accompanied opening
+# states no length and is skipped WITH ITS REASON. THEME: the corpus's own
+# head-to-answer distance, read off the Tier-2 labels, which also speaks for the
+# movements the onset method must skip. Method: src/analysis/form/subject_span.py.
+# `bars` is the subject library's 4/4 FRAME length (the onset span rounded up) and
+# is the only block brief_resolver_subject_length reads.
+# Regenerable:
+#   python tools/mine_subject_length.py --db <canonical.db> --slice duetti
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-17T15:23:02, load@2.0.0@2026-09-17T15:23:02, pin@2.0.0@2026-09-17T15:23:02, quantise@2.0.0@2026-09-17T15:23:02, select@2.0.0@2026-09-17T15:23:02]
+population:
+  slice: duetti
+  works_in_slice: 4
+  onset_measured: 3
+  onset_skipped: 1
+  theme_measured: 4
+  theme_overlapping: 0
+caveats:
+  - "A skipped movement is a REAL datum (the notes state no length there), not a failure; the `skipped` rows name which test refused it -- one of the four window tests, or a metre the corpus cannot give one bar length for."
+  - "bars_own_metre is the span divided by the movement's bar length; frame bars are 4/4 bars, so the two disagree for every movement not in 4/4."
+  - "`bars` counts ONLY the onset measurements, so a slice with few of them states few frames. The theme series is reported beside it and is NOT folded in; which series a genre draws from is W7's ruling, not this tool's."
+  - "The `head` row spans the head alone (interpret_theme.HEAD = five intervals, six notes) and is never a subject length. It is read here only to anchor the head-to-answer distance and to test the overlap."
+  - "`theme_entry_overlaps_head` true means the stated answer begins INSIDE the head: a stretto or a mislabelled accompanied opening, and no subject length at all."
+skipped:
+  - [BWV 802, a_silent]
+subjects_whole_notes:
+  BWV 803: "2/1"
+  BWV 804: "3/8"
+  BWV 805: "8/1"
+subjects_bars_own_metre:
+  BWV 803: "4/1"
+  BWV 804: "1/4"
+  BWV 805: "8/1"
+bars:
+  1: 1
+  2: 1
+  8: 1
+theme_entry_whole_notes:
+  BWV 802: "9/2"
+  BWV 803: "69/8"
+  BWV 804: "51/16"
+  BWV 805: "8/1"
+theme_entry_bars_own_metre:
+  BWV 802: "6/1"
+  BWV 803: "69/4"
+  BWV 804: "17/8"
+  BWV 805: "8/1"
+theme_entry_overlaps_head:
+  BWV 802: false
+  BWV 803: false
+  BWV 804: false
+  BWV 805: false

@@ -1,0 +1,32 @@
+### BWV 794  (id 1407)
+metre 4/4 | 23 bars | 583 notes | 3 streams | durationDoubt 1
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 361 slots | 323 filled | occupancy 0.8947 | longest gap 1 @ 0.0625
+
+STREAMS
+  6597       C2-E4    28st  247 notes
+  6596       D3-D#5   25st  143 notes
+  6595       C#4-A#5   21st  193 notes
+
+CURRENCY
+  16th x366 | 8th x131 | quarter x22 | 0.0208 x12 | d-quarter x11 | half x10 | 0.0417 x9 | 0.6250 x4 | 0.3125 x4 | 0.0156 x4 | d-8th x3 | 0.4375 x2 | 0.5625 x1 | 1.0625 x1 | d-half x1 | 32nd x1 | dd-8th x1
+
+TEXTURE
+  crossings 0 | dovetail 984
+  doubling  none
+
+LANDMARKS
+  climax  A#5 b9 (6595)
+  nadir   C2 b7 (6597)
+
+RECURRENCE (0 bar pairs)
+
+HYGIENE
+  rare duration '0.4375' (2x)
+  rare duration '0.5625' (1x)
+  rare duration '1.0625' (1x)
+  rare duration '32nd' (1x)
+  rare duration 'd-half' (1x)
+  rare duration 'dd-8th' (1x)

@@ -1,0 +1,28 @@
+### BWV 779  (id 1392)
+metre 3/4 | 34 bars | 596 notes | 2 streams | durationDoubt 1
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 395 slots | 373 filled | occupancy 0.9443 | longest gap 1 @ 0.1875
+
+STREAMS
+  6558       F3-C6    31st  297 notes
+  6559       C2-C5    36st  299 notes
+
+CURRENCY
+  16th x426 | 8th x165 | d-half x4 | quarter x1
+
+TEXTURE
+  crossings 0 | dovetail 276
+  doubling  none
+
+LANDMARKS
+  climax  C6 b4 (6558)
+  nadir   C2 b25 (6559)
+
+RECURRENCE (11 bar pairs)
+  transposed b4~b26[-7,-7] b5~b27[-7,-7] b6~b28[-7,-7] b7~b29[-7,-7] b8~b30[-7,-7] b9~b31[-7,-7] b10~b32[-7,-7] b11~b33[-7,-7] b21~b23[-3,-3]
+  exchanged  b2~b13[-17,+19] b15~b19[-17,+19]
+
+HYGIENE
+  rare duration 'quarter' (1x)

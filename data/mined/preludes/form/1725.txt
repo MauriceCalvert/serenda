@@ -1,0 +1,21 @@
+### Piece 1725  (piece_id 1725)
+key G minor | metre 3/4 | 42 bars | 426 notes | 4 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       8th     7.5    17:13  0.41  43-79      G      
+b5  -8       8th     10.0   24:16  0.67  36-75      D#     
+b9  -12      0.0417  11.2   26:10  0.5   38-74      D      
+b13 -16      0.0417  9.2    7:2    0.31  38-74      D      
+b17 -20      0.0417  9.8    21:18  0.52  38-77      D      
+b21 -24      0.0417  10.2   24:17  0.62  47-80      C      
+b25 -28      0.0417  9.8    21:18  0.43  36-80      D#     
+b29 -32      0.0417  13.0   37:15  0.27  36-77      C      
+b33 -36      0.0417  9.5    26:7   0.46  46-82      D      
+b37 -40      0.0417  12.2   1:18   0.59  38-72      F#     
+b41 -42      0.0104  4.0    6:1    0.17  43-67      G      
+
+TONAL PATH (bass-root per 4-bar window): G D# D D D C D# C D F# G
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

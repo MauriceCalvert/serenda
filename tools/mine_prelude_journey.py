@@ -9,7 +9,8 @@ vocabulary the "planned harmonic journey" planner composes from:
   (b) the FUNCTIONAL-STATION itinerary -- run-length-encoded `tHarmony.function` + whole-note
       span + the local degree of each station's opening root.
 
-A010: argv is parsed by hand out here, outside `src/`. Both `--db` and `--slice` are REQUIRED
+A010: argv is read out here through `analysis.io.tool_args`; no `__main__` guard
+under `src/` (check_a010). Both `--db` and `--slice` are REQUIRED
 and throw when absent (L021); the out path is DERIVED from `analysis.io.paths.mined_dir`, never
 taken from argv -- a mine writes to its slice's staged directory, not wherever a flag points.
 
@@ -31,18 +32,13 @@ from analysis.io.corpus_provenance import (
 )
 from analysis.io.mined_slice import slice_movements
 from analysis.io.paths import mined_dir
+from analysis.io.tool_args import required_flag
 from analysis.harmony.journey_mine_report import render, _OUT_NAME
 
+# The one usage string this tool refuses a missing argument with (L021).
+_USAGE: str = "python tools/mine_prelude_journey.py --db <canonical.db> --slice <name>"
 
-def _flag(argv: list[str], name: str) -> str:
-    """The value after `--name`, or throw. No defaults: a missing arg is a bug in the call, not
-    a licence to guess (L021)."""
-    assert name in argv, (
-        f"missing required argument {name}; usage: "
-        f"python tools/mine_prelude_journey.py --db <canonical.db> --slice <name>")
-    idx: int = argv.index(name)
-    assert idx + 1 < len(argv), f"{name} needs a value"
-    return argv[idx + 1]
+
 
 
 def _pctl(values: list[float], q: float) -> float:
@@ -155,8 +151,8 @@ def _aggregate(per_movement: list[dict]) -> dict:
 
 def main(argv: list[str]) -> int:
     """CLI entry taking argv without the program name (A010)."""
-    db = Path(_flag(argv, "--db"))
-    slice_name = _flag(argv, "--slice")
+    db = Path(required_flag(argv, "--db", usage=_USAGE))
+    slice_name = required_flag(argv, "--slice", usage=_USAGE)
     result = mine(db=db, slice_name=slice_name)
     out = Path(mined_dir(slice_name)) / _OUT_NAME
     out.parent.mkdir(parents=True, exist_ok=True)

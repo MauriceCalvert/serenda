@@ -929,7 +929,9 @@ toward Bach's 75 to 79%; the duetto grail pool grows. Ear gate: the canon A/B th
   fugues), 2 in 1, and every measurable invention opens on 1. The 18% share of degree 3 in `subject_geometry.yaml`
   is the top line of every opening, homophonic ones included, not an imitative subject.
 - **Invention length over 1-2 bars: LANDED (#0468).** Bach's measurable invention subjects round up to 4 one-bar
-  and 2 two-bar (`data/mined/inventions/subject_length.yaml`), and the invention now draws its length per seed from
+  and 2 two-bar (`data/mined/inventions/subject_length.yaml` — re-measured 2026-09-18 by
+  `tools/mine_subject_length.py` on the 2026-09-17 corpus: the same six works, the same lengths,
+  the same `bars: {1: 4, 2: 2}`), and the invention now draws its length per seed from
   that table (`subject_length_source`). The first 2-bar probe's bar-29 errors were a grid disagreement between the key
   alignment and the entry loop, now one grid (`entry_planner_grid`). Over 24 seeds, 2-bar pieces compose 22 (18
   error-clean) against the 1-bar 24 (15). Both refusals are one subject whose episodes cannot develop it (L030).

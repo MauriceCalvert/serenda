@@ -1,0 +1,204 @@
+{
+  "slice": {
+    "name": "sinfonias",
+    "catalog": "BWV",
+    "numbers": [
+      787,
+      788,
+      789,
+      790,
+      791,
+      792,
+      793,
+      794,
+      795,
+      796,
+      797,
+      798,
+      799,
+      800,
+      801
+    ],
+    "ordinals": [],
+    "genre": "sinfonia",
+    "work_genre": "",
+    "limit": 0,
+    "max_actuators": 0,
+    "voice_roles": "keyboard_2hand"
+  },
+  "phases": [
+    {
+      "number": 1,
+      "name": "corpus",
+      "seconds": 0.247,
+      "report": {
+        "db": "canonical.db",
+        "stamp": {
+          "schema": "canonical",
+          "db_label": "canonical.db",
+          "derivations": [
+            "decorate@2.0.0@2026-09-17T15:23:02",
+            "load@2.0.0@2026-09-17T15:23:02",
+            "pin@2.0.0@2026-09-17T15:23:02",
+            "quantise@2.0.0@2026-09-17T15:23:02",
+            "select@2.0.0@2026-09-17T15:23:02"
+          ]
+        },
+        "interpret": [
+          "3.0.0@2026-09-17"
+        ],
+        "layers": {
+          "tCadence": 6560,
+          "tCell": 16281,
+          "tCellOccurrence": 1510711,
+          "tDurHist": 53649,
+          "tFigureShape": 560271,
+          "tHarmony": 163207,
+          "tKeyArea": 27269,
+          "tMotion": 4468666,
+          "tMovementClass": 1351,
+          "tMovementMetric": 1351,
+          "tNoteDeco": 2249198,
+          "tNoteRole": 2020764,
+          "tSection": 3762,
+          "tSequenceCand": 16889,
+          "tSlice": 1187252,
+          "tStreamSpan": 5638,
+          "tTheme": 58676,
+          "tVertical": 7365719
+        }
+      }
+    },
+    {
+      "number": 2,
+      "name": "selection",
+      "seconds": 0.554,
+      "report": {
+        "movements": 15,
+        "selected": 15,
+        "first": 24,
+        "last": 1412,
+        "genre_bound": "genre: 561 of 1351 movements carry no genre in the catalogue, so slice 'sinfonias' is a LOWER BOUND on that family"
+      }
+    },
+    {
+      "number": 3,
+      "name": "piece",
+      "seconds": 0.779,
+      "report": {
+        "digests": 15
+      }
+    },
+    {
+      "number": 4,
+      "name": "features",
+      "seconds": 0.146,
+      "report": {
+        "rows": 15,
+        "path": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\sinfonias\\features.json"
+      }
+    },
+    {
+      "number": 5,
+      "name": "form",
+      "seconds": 0.179,
+      "report": {
+        "digests": 15
+      }
+    },
+    {
+      "number": 5,
+      "name": "tier2",
+      "seconds": 0.012,
+      "report": {
+        "reports": 15
+      }
+    },
+    {
+      "number": 6,
+      "name": "device",
+      "seconds": 0.648,
+      "report": {
+        "pieces": 15,
+        "path": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\sinfonias\\detected_raw.json"
+      }
+    },
+    {
+      "number": 7,
+      "name": "gesture",
+      "seconds": 0.011,
+      "report": {
+        "vectors": 0,
+        "dimensions": 0,
+        "scaled": 0,
+        "grammar_pieces": 0,
+        "grammar": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\sinfonias\\gesture_grammar.yaml",
+        "mined_from": 15
+      }
+    },
+    {
+      "number": 8,
+      "name": "payload",
+      "seconds": 1.031,
+      "report": {
+        "pieces": 15,
+        "path": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\sinfonias\\args.json",
+        "sampled": 15,
+        "note_lines": 20
+      }
+    },
+    {
+      "number": 9,
+      "name": "decorate",
+      "seconds": 0.497,
+      "report": {
+        "pieces": 15,
+        "dir": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\sinfonias\\decorated"
+      }
+    },
+    {
+      "number": 10,
+      "name": "grammar",
+      "seconds": 0.481,
+      "report": {
+        "pieces": 15,
+        "relations": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\sinfonias\\grammar.json",
+        "grammars": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\sinfonias\\grammars",
+        "types": [
+          "  sinfonias              15 pieces -> data\\mined\\sinfonias\\grammars\\sinfonias.yaml",
+          "D.modulate          2   median of  8 episode runs (2..4 bars)",
+          "D.sequence.down     3   median of 19 episode runs (3..7 bars)",
+          "D.sequence.up       3   median of  9 episode runs (3..3 bars)",
+          "D.trade            26   GROUND: median residual over 15/15 member paths (11..58 bars)",
+          "D.close             -   NOT MINED: its detector reports a point, not a duration (all 15 runs are 1..2 bars by construction) -- base_recipes stands",
+          "D.imitate           -   NOT MINED: its detector reports a point, not a duration (all 21 runs are 1..2 bars by construction) -- base_recipes stands"
+        ]
+      }
+    },
+    {
+      "number": 11,
+      "name": "figure",
+      "seconds": 0.082,
+      "report": {
+        "decorated": 15,
+        "figures": 9,
+        "coverage_pct": 100,
+        "covered_cells": 2057,
+        "residue_cells": 0
+      }
+    },
+    {
+      "number": 12,
+      "name": "cells",
+      "seconds": 0.07,
+      "report": {
+        "pieces": 15,
+        "cells": 2,
+        "excluded": {
+          "no invariant cell (through-composed)": 13
+        },
+        "path": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\sinfonias\\cell_vocabulary.yaml"
+      }
+    }
+  ]
+}

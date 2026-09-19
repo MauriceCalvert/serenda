@@ -1,0 +1,18 @@
+### Piece 1389  (piece_id 1389)
+key D# major | metre 4/4 | 32 bars | 741 notes | 2 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       16th    22.0   31:57  0.47  39-77      D#     
+b5  -8       16th    24.0   64:32  0.5   45-82      A#     
+b9  -12      16th    22.5   35:55  0.47  47-84      D#     
+b13 -16      16th    24.0   55:41  0.58  48-84      D      
+b17 -20      16th    24.0   41:55  0.58  45-80      C      
+b21 -24      16th    22.2   45:44  0.56  41-80      G#     
+b25 -28      16th    22.5   45:45  0.58  50-82      F      
+b29 -32      0.0156  24.0   43:53  0.6   39-82      F      
+
+TONAL PATH (bass-root per 4-bar window): D# A# D# D C G# F F
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

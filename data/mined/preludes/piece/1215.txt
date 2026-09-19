@@ -1,0 +1,35 @@
+### BWV 891 Prelude  (id 1215)
+metre 2/2 | 83 bars | 1191 notes | 3 streams | durationDoubt 7
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.125 wn | 657 slots | 646 filled | occupancy 0.9833 | longest gap 1 @ 0.625
+
+STREAMS
+  5579       G3-G#5   25st  359 notes
+  5580       C2-A#4   34st  475 notes
+  5578       C4-C6    24st  357 notes
+
+CURRENCY
+  8th x813 | quarter x295 | half x47 | whole x9 | d-quarter x8 | 0.6250 x6 | d-half x6 | 16th x2 | 2.2500 x1 | 1.1250 x1 | 2.5000 x1 | 1.6250 x1 | 3.2500 x1
+
+TEXTURE
+  crossings 3 | dovetail 1634
+  doubling  none
+
+LANDMARKS
+  climax  C6 b76 (5578)
+  nadir   C2 b15 (5580)
+
+RECURRENCE (4 bar pairs)
+  transposed b74~b76[+12,+12]
+  exchanged  b74~b75[+0,+12] b75~b76[+0,+12]
+  loose      b13~b67[-7,+5]
+
+HYGIENE
+  rare duration '1.1250' (1x)
+  rare duration '1.6250' (1x)
+  rare duration '16th' (2x)
+  rare duration '2.2500' (1x)
+  rare duration '2.5000' (1x)
+  rare duration '3.2500' (1x)

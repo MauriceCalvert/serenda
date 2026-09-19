@@ -30,3 +30,15 @@ re-derived interval.
 
 Finding #0291 question 3 — whether the renderer should voice a planned seventh literally —
 via `tools/mine_seventh_realisation.py`.
+
+- `beat_verticals.py` — how often two voices sound a perfect octave ON THE BEAT, and by what
+  motion they reach a second one a beat later (`held` / `oblique` / `similar` / `contrary`).
+  W4's ceiling: the checker's parallel rule is note-to-note and contrary-exempt, so a
+  beat-to-beat octave is invisible to it at every seat, and this is the rate Bach commits
+  them at. An OPEN beat — either voice silent — is counted apart and never folded into a
+  denominator; a share with no denominator is `None`, never `0.0`.
+- `cadence_hygiene.py` — the four artefacts of the `degree-arrival` detector, removed
+  SEPARATELY and COUNTED: duplicate rows, rows a bar apart (BWV 846 states one at every half
+  bar), a row sitting on a detected entry, and a row inside a detected sequence. The cleaned
+  series is reported beside the raw one, never instead of it, so a reader who disagrees with
+  a pass can add its count back.

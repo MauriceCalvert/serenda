@@ -1,0 +1,70 @@
+# data/mined/preludes/walk_panels.yaml
+# What the PROMOTED device walk yields per length target: how many panels a walk
+# cuts into the ground, how long they are, and how many bars are left for the
+# ground. A property of the grammar and the walk, NOT of the corpus -- the stamp
+# below is the grammar's own, carried from its meta.corpus block.
+# A panel is any device other than D.trade (the ground) and D.close.
+# Regenerable:
+#   python tools/mine_walk_panels.py --slice preludes --target-bars 30,40,45,50 --seeds 1000-1049
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-08-03T17:58:17, load@2.0.0@2026-08-03T17:58:17, pin@2.0.0@2026-08-03T17:58:17, quantise@2.0.0@2026-08-03T17:58:17, select@2.0.0@2026-08-03T17:58:17]
+population:
+  slice: preludes
+  targets: [30, 40, 45, 50]
+  seeds: [1000, 1049]
+  walks_per_target: 50
+caveats:
+  - "The walk here omits two things plan_devices does: forbid_start (a composition constraint on the OPENING, not a property of the grammar) and the pre-cadence gather deployment (a later, prelude-scoped edit of the chain). A composed piece's chain can therefore differ from the row here for the same seed."
+  - "A device's span is the slice grammar's own mined span where it has one and the shared authored base recipe otherwise, exactly as span_bars_of resolves it."
+  - "`panels_per_walk` counts EVERY non-ground device, including the per-bar points D.imitate and D.solo. `sequence_panels_per_walk` counts only the multi-bar sequence class -- the one the corpus's own `about two panels per invention` refers to. A prediction must name which of the two it means."
+  - "A negative ground residual means the walk's panels already overrun the target: the length walk stops when it has drawn enough, so overshoot is reported, not trimmed."
+target_bars_30:
+  walks: 50
+  distinct_paths: 11
+  panels_per_walk: {0: 34, 1: 7, 2: 2, 3: 1, 4: 1, 5: 1, 8: 1, 9: 2, 11: 1}
+  sequence_panels_per_walk: {0: 42, 1: 2, 2: 2, 3: 2, 4: 1, 7: 1}
+  panels_by_device: {D.sequence.up: 13, D.modulate: 12, D.solo: 11, D.pedal: 11, D.sequence.down: 10, D.imitate: 3}
+  panel_spans: {1: 11, 2: 23, 3: 23, 4: 3}
+  ground_residual_bars: {-1: 1, 7: 1, 9: 1, 10: 1, 21: 1, 22: 1, 24: 3, 28: 1, 29: 6, 30: 34}
+  commonest_paths:
+    - [D.trade D.close, 34]
+    - [D.solo D.trade D.close, 6]
+    - [D.sequence.down D.sequence.up D.trade D.close, 2]
+target_bars_40:
+  walks: 50
+  distinct_paths: 39
+  panels_per_walk: {1: 6, 2: 5, 3: 28, 4: 6, 5: 1, 8: 1, 9: 2, 13: 1}
+  sequence_panels_per_walk: {0: 6, 1: 17, 2: 20, 3: 5, 4: 1, 7: 1}
+  panels_by_device: {D.sequence.up: 45, D.sequence.down: 38, D.modulate: 27, D.imitate: 20, D.pedal: 20, D.solo: 18}
+  panel_spans: {1: 18, 2: 47, 3: 83, 4: 20}
+  ground_residual_bars: {6: 1, 17: 1, 19: 1, 20: 1, 30: 8, 31: 8, 32: 17, 33: 3, 34: 2, 36: 1, 37: 5, 38: 1, 39: 1}
+  commonest_paths:
+    - [D.trade D.sequence.up D.trade D.close, 3]
+    - [D.trade D.sequence.up D.modulate D.sequence.up D.close, 3]
+    - [D.trade D.imitate D.sequence.down D.trade D.close, 3]
+target_bars_45:
+  walks: 50
+  distinct_paths: 45
+  panels_per_walk: {1: 6, 2: 5, 3: 4, 4: 8, 5: 16, 6: 7, 8: 1, 9: 2, 13: 1}
+  sequence_panels_per_walk: {0: 5, 1: 11, 2: 9, 3: 19, 4: 5, 7: 1}
+  panels_by_device: {D.sequence.up: 58, D.sequence.down: 55, D.modulate: 35, D.pedal: 29, D.imitate: 23, D.solo: 21}
+  panel_spans: {1: 21, 2: 64, 3: 113, 4: 23}
+  ground_residual_bars: {11: 1, 22: 1, 24: 1, 25: 1, 29: 1, 30: 5, 31: 8, 32: 9, 33: 4, 34: 2, 35: 2, 36: 1, 37: 1, 38: 3, 39: 2, 41: 1, 42: 5, 43: 1, 44: 1}
+  commonest_paths:
+    - [D.trade D.sequence.up D.trade D.close, 3]
+    - [D.trade D.imitate D.sequence.down D.trade D.close, 3]
+    - [D.solo D.trade D.pedal D.trade D.close, 2]
+target_bars_50:
+  walks: 50
+  distinct_paths: 45
+  panels_per_walk: {1: 6, 2: 5, 3: 4, 4: 6, 5: 6, 6: 5, 7: 10, 8: 5, 9: 2, 13: 1}
+  sequence_panels_per_walk: {0: 5, 1: 10, 2: 8, 3: 12, 4: 12, 5: 2, 7: 1}
+  panels_by_device: {D.sequence.down: 64, D.sequence.up: 63, D.modulate: 44, D.pedal: 33, D.imitate: 25, D.solo: 24}
+  panel_spans: {1: 24, 2: 77, 3: 127, 4: 25}
+  ground_residual_bars: {16: 1, 27: 1, 29: 1, 30: 4, 31: 6, 32: 6, 33: 2, 35: 2, 36: 1, 37: 3, 38: 4, 39: 2, 40: 2, 41: 1, 42: 1, 43: 3, 44: 2, 46: 1, 47: 5, 48: 1, 49: 1}
+  commonest_paths:
+    - [D.trade D.sequence.up D.trade D.close, 3]
+    - [D.trade D.imitate D.sequence.down D.trade D.close, 3]
+    - [D.solo D.trade D.pedal D.trade D.close, 2]

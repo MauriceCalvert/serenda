@@ -1,0 +1,16 @@
+### Piece 1407  (piece_id 1407)
+key F major | metre 4/4 | 23 bars | 583 notes | 3 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       0.0208  24.5   27:40  0.72  41-81      G      
+b5  -8       16th    25.8   35:45  0.91  36-81      C      
+b9  -12      0.0208  25.0   31:47  0.83  45-82      A#     
+b13 -16      0.0208  25.5   37:44  0.89  38-77      F      
+b17 -20      16th    26.0   35:41  0.78  48-79      C      
+b21 -23      0.0156  19.0   28:30  0.93  36-79      C      
+
+TONAL PATH (bass-root per 4-bar window): G C A# F C C
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

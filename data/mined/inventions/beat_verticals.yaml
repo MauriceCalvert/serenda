@@ -1,0 +1,105 @@
+# data/mined/inventions/beat_verticals.yaml
+# How often the two voices sound a perfect octave ON THE BEAT, per movement.
+# The beat is the metre's own (quarter in 4/4 and 3/4, eighth in 3/8, dotted
+# quarter in 9/8 and 12/8). A beat where either voice rests is OPEN and is
+# counted apart, never folded into a denominator. A consecutive pair is two
+# successive sounding beats both at interval class 0, split by what the voices
+# did between them. Census: src/analysis/harmony/beat_verticals.py.
+# Regenerable:
+#   python tools/mine_beat_verticals.py --db <canonical.db> --slice inventions
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-17T15:23:02, load@2.0.0@2026-09-17T15:23:02, pin@2.0.0@2026-09-17T15:23:02, quantise@2.0.0@2026-09-17T15:23:02, select@2.0.0@2026-09-17T15:23:02]
+population:
+  slice: inventions
+  works_in_slice: 15
+  measured: 15
+  skipped: 0
+  voices: 2
+caveats:
+  - "TWO-ACTUATOR movements only. A slice bounded at four actuators holds thicker textures; they are skipped with their actuator count, so the numbers are over the stated subset, not over the slice."
+  - "An ACTUATOR is one producer of sound, not one line: where it sounds a double stop the TOP note is taken and the beat is counted in `polyphonic_beats`, so a reader can see how often the choice was made."
+  - "`duration` is the corpus's stored inter-onset interval, gate-truncated where an actuator is polyphonic, so a held note can read as shorter than notated and its beats as open. These octave shares are therefore lower bounds."
+  - A share whose denominator is zero is written null and the work is left out of the pooled envelope by name. Nothing is divided by zero and nothing defaults.
+skipped: []
+pooled:
+  octave_share: {works: 15, p10_p50_p90: [0.0429, 0.1047, 0.1364]}
+  downbeat_octave_share: {works: 15, p10_p50_p90: [0.0417, 0.0877, 0.1176]}
+  consecutive_octave_share: {works: 15, p10_p50_p90: [0.0, 0.0, 0.0286]}
+per_work:
+  BWV 772:
+    metre: [4, 4]
+    beat_whole_notes: "1/4"
+    census: {beats: 89, open_beats: 19, polyphonic_beats: 0, octave_beats: 3, fifth_beats: 8, downbeats: 19, downbeat_octaves: 1, consecutive_pairs: 62, consecutive_octaves: {held: 1, oblique: 0, similar: 0, contrary: 0}}
+    shares: {octave_share: 0.0429, downbeat_octave_share: 0.0526, consecutive_octave_share: 0.0}
+  BWV 773:
+    metre: [4, 4]
+    beat_whole_notes: "1/4"
+    census: {beats: 108, open_beats: 20, polyphonic_beats: 0, octave_beats: 12, fifth_beats: 9, downbeats: 24, downbeat_octaves: 1, consecutive_pairs: 77, consecutive_octaves: {held: 3, oblique: 0, similar: 1, contrary: 0}}
+    shares: {octave_share: 0.1364, downbeat_octave_share: 0.0417, consecutive_octave_share: 0.013}
+  BWV 774:
+    metre: [3, 8]
+    beat_whole_notes: "1/8"
+    census: {beats: 180, open_beats: 22, polyphonic_beats: 0, octave_beats: 14, fifth_beats: 17, downbeats: 51, downbeat_octaves: 6, consecutive_pairs: 152, consecutive_octaves: {held: 2, oblique: 0, similar: 0, contrary: 0}}
+    shares: {octave_share: 0.0886, downbeat_octave_share: 0.1176, consecutive_octave_share: 0.0}
+  BWV 775:
+    metre: [3, 8]
+    beat_whole_notes: "1/8"
+    census: {beats: 159, open_beats: 14, polyphonic_beats: 0, octave_beats: 18, fifth_beats: 17, downbeats: 51, downbeat_octaves: 5, consecutive_pairs: 139, consecutive_octaves: {held: 5, oblique: 0, similar: 0, contrary: 0}}
+    shares: {octave_share: 0.1241, downbeat_octave_share: 0.098, consecutive_octave_share: 0.0}
+  BWV 776:
+    metre: [4, 4]
+    beat_whole_notes: "1/4"
+    census: {beats: 128, open_beats: 13, polyphonic_beats: 0, octave_beats: 5, fifth_beats: 1, downbeats: 20, downbeat_octaves: 1, consecutive_pairs: 102, consecutive_octaves: {held: 1, oblique: 0, similar: 0, contrary: 1}}
+    shares: {octave_share: 0.0435, downbeat_octave_share: 0.05, consecutive_octave_share: 0.0098}
+  BWV 777:
+    metre: [3, 8]
+    beat_whole_notes: "1/8"
+    census: {beats: 186, open_beats: 17, polyphonic_beats: 0, octave_beats: 14, fifth_beats: 24, downbeats: 57, downbeat_octaves: 5, consecutive_pairs: 158, consecutive_octaves: {held: 0, oblique: 0, similar: 0, contrary: 2}}
+    shares: {octave_share: 0.0828, downbeat_octave_share: 0.0877, consecutive_octave_share: 0.0127}
+  BWV 778:
+    metre: [4, 4]
+    beat_whole_notes: "1/4"
+    census: {beats: 93, open_beats: 21, polyphonic_beats: 0, octave_beats: 8, fifth_beats: 6, downbeats: 20, downbeat_octaves: 2, consecutive_pairs: 60, consecutive_octaves: {held: 1, oblique: 0, similar: 0, contrary: 0}}
+    shares: {octave_share: 0.1111, downbeat_octave_share: 0.1, consecutive_octave_share: 0.0}
+  BWV 779:
+    metre: [3, 4]
+    beat_whole_notes: "1/4"
+    census: {beats: 102, open_beats: 10, polyphonic_beats: 3, octave_beats: 11, fifth_beats: 4, downbeats: 28, downbeat_octaves: 3, consecutive_pairs: 88, consecutive_octaves: {held: 2, oblique: 0, similar: 0, contrary: 1}}
+    shares: {octave_share: 0.1196, downbeat_octave_share: 0.1071, consecutive_octave_share: 0.0114}
+  BWV 780:
+    metre: [3, 4]
+    beat_whole_notes: "1/4"
+    census: {beats: 102, open_beats: 26, polyphonic_beats: 0, octave_beats: 3, fifth_beats: 4, downbeats: 13, downbeat_octaves: 1, consecutive_pairs: 50, consecutive_octaves: {held: 2, oblique: 0, similar: 0, contrary: 0}}
+    shares: {octave_share: 0.0395, downbeat_octave_share: 0.0769, consecutive_octave_share: 0.0}
+  BWV 781:
+    metre: [9, 8]
+    beat_whole_notes: "3/8"
+    census: {beats: 96, open_beats: 9, polyphonic_beats: 0, octave_beats: 8, fifth_beats: 7, downbeats: 31, downbeat_octaves: 3, consecutive_pairs: 82, consecutive_octaves: {held: 0, oblique: 1, similar: 0, contrary: 2}}
+    shares: {octave_share: 0.092, downbeat_octave_share: 0.0968, consecutive_octave_share: 0.0366}
+  BWV 782:
+    metre: [4, 4]
+    beat_whole_notes: "1/4"
+    census: {beats: 92, open_beats: 6, polyphonic_beats: 0, octave_beats: 9, fifth_beats: 5, downbeats: 22, downbeat_octaves: 2, consecutive_pairs: 81, consecutive_octaves: {held: 1, oblique: 0, similar: 0, contrary: 1}}
+    shares: {octave_share: 0.1047, downbeat_octave_share: 0.0909, consecutive_octave_share: 0.0123}
+  BWV 783:
+    metre: [12, 8]
+    beat_whole_notes: "3/8"
+    census: {beats: 84, open_beats: 14, polyphonic_beats: 0, octave_beats: 8, fifth_beats: 5, downbeats: 18, downbeat_octaves: 1, consecutive_pairs: 66, consecutive_octaves: {held: 0, oblique: 0, similar: 0, contrary: 0}}
+    shares: {octave_share: 0.1143, downbeat_octave_share: 0.0556, consecutive_octave_share: 0.0}
+  BWV 784:
+    metre: [4, 4]
+    beat_whole_notes: "1/4"
+    census: {beats: 102, open_beats: 20, polyphonic_beats: 0, octave_beats: 13, fifth_beats: 5, downbeats: 17, downbeat_octaves: 1, consecutive_pairs: 70, consecutive_octaves: {held: 2, oblique: 1, similar: 1, contrary: 0}}
+    shares: {octave_share: 0.1585, downbeat_octave_share: 0.0588, consecutive_octave_share: 0.0286}
+  BWV 785:
+    metre: [4, 4]
+    beat_whole_notes: "1/4"
+    census: {beats: 156, open_beats: 36, polyphonic_beats: 0, octave_beats: 11, fifth_beats: 4, downbeats: 29, downbeat_octaves: 1, consecutive_pairs: 110, consecutive_octaves: {held: 3, oblique: 0, similar: 0, contrary: 0}}
+    shares: {octave_share: 0.0917, downbeat_octave_share: 0.0345, consecutive_octave_share: 0.0}
+  BWV 786:
+    metre: [4, 4]
+    beat_whole_notes: "1/4"
+    census: {beats: 88, open_beats: 3, polyphonic_beats: 0, octave_beats: 9, fifth_beats: 9, downbeats: 21, downbeat_octaves: 3, consecutive_pairs: 82, consecutive_octaves: {held: 3, oblique: 0, similar: 0, contrary: 0}}
+    shares: {octave_share: 0.1059, downbeat_octave_share: 0.1429, consecutive_octave_share: 0.0}

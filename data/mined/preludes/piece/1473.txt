@@ -1,0 +1,32 @@
+### BWV 821 Praeludium  (id 1473)
+metre 4/4 | 18 bars | 433 notes | 4 streams | durationDoubt 7
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 285 slots | 268 filled | occupancy 0.9404 | longest gap 3 @ 0.0625
+
+STREAMS
+  6769       C4-F5    17st  141 notes
+  6770       F2-A4    28st  140 notes
+  6768       A#3-C6    26st  150 notes
+  6771       F2-A#2    5st  2 notes
+
+CURRENCY
+  16th x295 | 8th x73 | quarter x34 | 0.3125 x11 | d-8th x8 | half x5 | d-quarter x4 | 0.6250 x1 | 0.5625 x1 | 1.7500 x1
+
+TEXTURE
+  crossings 0 | dovetail 692
+  doubling  none
+
+LANDMARKS
+  climax  C6 b12 (6768)
+  nadir   F2 b15 (6770)
+
+RECURRENCE (0 bar pairs)
+
+HYGIENE
+  rare duration '0.5625' (1x)
+  rare duration '0.6250' (1x)
+  rare duration '1.7500' (1x)
+  stranded onset at 0.25 (4 grid units clear)
+  stranded onset at 1.25 (4 grid units clear)

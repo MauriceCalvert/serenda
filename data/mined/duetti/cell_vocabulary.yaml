@@ -1,0 +1,22 @@
+# Cell vocabulary for slice 'duetti' -- each source movement's invariant
+# cell (rhythm + contour + seat evidence), mined by analysis.device.extract_cell_vocab.
+# A movement below the tiling floors contributes nothing; the exclusions are counted
+# below rather than smoothed over. Seat evidence (anchor_degrees) is recorded, not
+# yet consumed: GestureCell carries intervals + durations only.
+meta:
+  slice: duetti
+  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-09-17T15:23:02", "load@2.0.0@2026-09-17T15:23:02", "pin@2.0.0@2026-09-17T15:23:02", "quantise@2.0.0@2026-09-17T15:23:02", "select@2.0.0@2026-09-17T15:23:02"]}
+  excluded: {'no invariant cell (through-composed)': 1}
+cells:
+  - source: {catalog_number: '802', ordinal: 1, title: '', mode: minor, metre: '3/4'}
+    evidence: {bars: 8, coverage: 0.11, anchor_degrees: {1: 4, 4: 1, 5: 2, 7: 1}}
+    intervals: [1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '803', ordinal: 1, title: '', mode: major, metre: '2/4'}
+    evidence: {bars: 8, coverage: 0.054, anchor_degrees: {1: 2, 4: 2, 5: 2, 7: 2}}
+    intervals: [2, -4, 2]
+    durations: [5/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '805', ordinal: 1, title: '', mode: minor, metre: '2/2'}
+    evidence: {bars: 16, coverage: 0.148, anchor_degrees: {1: 1, 2: 3, 3: 2, 5: 3, 6: 5, 7: 2}}
+    intervals: [-4, 4, 1, -1, -4, 4, 2]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8]

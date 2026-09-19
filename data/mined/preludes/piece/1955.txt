@@ -1,0 +1,29 @@
+### BWV 809 Prelude  (id 1955)
+metre 4/4 | 108 bars | 2941 notes | 2 streams | durationDoubt 67
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 1712 slots | 1691 filled | occupancy 0.9877 | longest gap 1 @ 17.0625
+
+STREAMS
+  8158       F#3-C6    30st  1651 notes
+  8159       C2-A4    33st  1290 notes
+
+CURRENCY
+  16th x2039 | 8th x642 | 0.1667 x113 | 32nd x70 | d-8th x44 | dd-8th x12 | 0.0156 x8 | 0.0208 x6 | 0.3125 x4 | 0.1562 x2 | quarter x1
+
+TEXTURE
+  crossings 0 | dovetail 1430
+  doubling  none
+
+LANDMARKS
+  climax  C6 b6 (8158)
+  nadir   C2 b10 (8159)
+
+RECURRENCE (16 bar pairs)
+  literal    b2~b90[+0,+0] b5~b93[+0,+0] b6~b94[+0,+0] b7~b95[+0,+0] b8~b96[+0,+0] b9~b97[+0,+0] b10~b98[+0,+0] b11~b99[+0,+0] b13~b101[+0,+0] b14~b102[+0,+0] b15~b103[+0,+0] b16~b104[+0,+0]  (+3 more)
+  exchanged  b35~b76[-19,+17]
+
+HYGIENE
+  rare duration '0.1562' (2x)
+  rare duration 'quarter' (1x)

@@ -1,0 +1,144 @@
+# data/mined/sinfonias/interior_cadence.yaml
+# The INTERIOR-CADENCE vocabulary of a slice, for the interior-cadence
+# confirmation design (docs/Tier3_Design/interior_cadence_confirmation.md S5):
+# the type mix, the per-piece density, which home-relative area earns a
+# confirmation, and -- under `cleaned:` -- the same four after the hygiene passes
+# of src/analysis/harmony/cadence_hygiene.py, with the station each kept cadence
+# sits at on the movement's key journey. Area tokens are HOME-RELATIVE romans
+# (home = the first key area), cased by mode.
+# Regenerable:
+#   python tools/mine_interior_cadence.py --db <canonical.db> --slice sinfonias
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-17T15:23:02, load@2.0.0@2026-09-17T15:23:02, pin@2.0.0@2026-09-17T15:23:02, quantise@2.0.0@2026-09-17T15:23:02, select@2.0.0@2026-09-17T15:23:02]
+population:
+  slice: sinfonias
+  works_in_slice: 15
+  mined: 15
+  skipped: 0
+  confidence_floor: 0.5
+  raw_interior_cadences: 38
+  cleaned_interior_cadences: 19
+caveats:
+  - "LOWER BOUND. The degree-arrival detector under-fires on ELIDED interior cadences (about zero in the two-part inventions despite their known midpoint cadence), so these counts characterise the SHAPE of Bach's interior confirmation -- what type, which area -- never an absolute per-arrival RATE."
+  - "The arrest and elided arms of the detector are INDISTINGUISHABLE in tCadence: there is no arm field, and interior_arrivals drops an elided arrival only where an arrest sits at the same onset. No row here says which arm fired."
+  - "Only tCadence rows with is_final = 0 are read, at or above the stated confidence floor. The cleaned series removes four counted artefacts and is reported BESIDE the raw one, never instead of it: a reader who disagrees with a pass can add its count back."
+  - "A station is read off the corpus's tKeyArea rows, which are stated at BAR granularity: a movement whose opening area is one bar long has a one-bar exposition station. That is the detector's resolution, not a form claim."
+# how many interior cadences one movement carries (the confirmation DENSITY).
+per_piece_count: {median_low: 1, mean: 2.5333, min: 0, max: 8, zero_pieces: 1}
+# cadence TYPE mix (the EVASION vocabulary -- IAC/HC dominate).
+type_distribution:
+  PAC: {count: 16, share: 0.4211}
+  IAC: {count: 9, share: 0.2368}
+  HC: {count: 8, share: 0.2105}
+  Phrygian: {count: 2, share: 0.0526}
+  deceptive: {count: 2, share: 0.0526}
+  plagal: {count: 1, share: 0.0263}
+  unknown: {count: 0, share: 0.0}
+strength_distribution:
+  2: {count: 10, share: 0.2632}
+  3: {count: 3, share: 0.0789}
+  4: {count: 9, share: 0.2368}
+  5: {count: 16, share: 0.4211}
+# which HOME-RELATIVE area earns an interior cadence (a lower bound).
+confirmed_area:
+  "v": {count: 7, share: 0.1842}
+  "i": {count: 6, share: 0.1579}
+  "I": {count: 6, share: 0.1579}
+  "V": {count: 5, share: 0.1316}
+  "iii": {count: 3, share: 0.0789}
+  "vi": {count: 3, share: 0.0789}
+  "iv": {count: 3, share: 0.0789}
+  "III": {count: 2, share: 0.0526}
+  "II": {count: 2, share: 0.0526}
+  "IV": {count: 1, share: 0.0263}
+type_by_area:
+  "v": {PAC: 7}
+  "i": {PAC: 2, HC: 2, Phrygian: 1, deceptive: 1}
+  "I": {IAC: 3, HC: 1, PAC: 1, deceptive: 1}
+  "V": {PAC: 2, HC: 1, plagal: 1, IAC: 1}
+  "iii": {IAC: 1, HC: 1, PAC: 1}
+  "vi": {PAC: 1, HC: 1, IAC: 1}
+  "iv": {IAC: 2, Phrygian: 1}
+  "III": {PAC: 2}
+  "II": {IAC: 1, HC: 1}
+  "IV": {HC: 1}
+# every mined movement: its interior cadences as [bar, type, strength, area].
+raw:
+  "BWV 787": [[6, IAC, 4, "iii"]]
+  "BWV 788": [[10, PAC, 5, "v"], [24, Phrygian, 2, "i"], [28, PAC, 5, "i"]]
+  "BWV 789": [[18, HC, 2, "IV"]]
+  "BWV 790": [[9, PAC, 5, "III"], [13, PAC, 5, "v"], [14, PAC, 5, "v"]]
+  "BWV 791": [[17, PAC, 5, "V"]]
+  "BWV 792": [[1, IAC, 4, "I"], [21, HC, 2, "I"]]
+  "BWV 793": [[14, PAC, 5, "v"]]
+  "BWV 794": [[15, PAC, 5, "vi"]]
+  "BWV 795": [[20, PAC, 5, "v"]]
+  "BWV 796": [[5, PAC, 5, "V"], [16, HC, 2, "V"], [18, HC, 2, "iii"], [22, PAC, 5, "iii"]]
+  "BWV 797": [[12, IAC, 4, "iv"], [16, PAC, 5, "III"], [24, IAC, 4, "II"], [36, PAC, 5, "v"], [41, Phrygian, 2, "iv"], [44, HC, 2, "i"], [45, IAC, 4, "iv"]]
+  "BWV 798": [[5, PAC, 5, "I"], [5, IAC, 4, "I"], [13, HC, 2, "vi"], [15, IAC, 4, "vi"], [18, plagal, 3, "V"], [24, IAC, 4, "I"], [26, deceptive, 3, "I"], [28, IAC, 4, "V"]]
+  "BWV 799": [[8, PAC, 5, "v"], [18, deceptive, 3, "i"], [50, PAC, 5, "i"], [60, HC, 2, "i"]]
+  "BWV 800": [[12, HC, 2, "II"]]
+  "BWV 801": []
+cleaned:
+  hygiene: {dropped_duplicate: 0, dropped_spacing: 3, dropped_near_entry: 12, dropped_in_sequence: 4}
+  by_station:
+    exposition: {}
+    middle: {PAC: 5, HC: 4, IAC: 3, Phrygian: 1, deceptive: 1}
+    far_point: {PAC: 3, HC: 1}
+    return: {Phrygian: 1}
+  # how many interior cadences one movement carries (the confirmation DENSITY).
+  per_piece_count: {median_low: 1, mean: 1.2667, min: 0, max: 4, zero_pieces: 4}
+  # cadence TYPE mix (the EVASION vocabulary -- IAC/HC dominate).
+  type_distribution:
+    PAC: {count: 8, share: 0.4211}
+    IAC: {count: 3, share: 0.1579}
+    HC: {count: 5, share: 0.2632}
+    Phrygian: {count: 2, share: 0.1053}
+    deceptive: {count: 1, share: 0.0526}
+    plagal: {count: 0, share: 0.0}
+    unknown: {count: 0, share: 0.0}
+  strength_distribution:
+    2: {count: 7, share: 0.3684}
+    3: {count: 1, share: 0.0526}
+    4: {count: 3, share: 0.1579}
+    5: {count: 8, share: 0.4211}
+  # which HOME-RELATIVE area earns an interior cadence (a lower bound).
+  confirmed_area:
+    "v": {count: 3, share: 0.1579}
+    "V": {count: 3, share: 0.1579}
+    "i": {count: 2, share: 0.1053}
+    "III": {count: 2, share: 0.1053}
+    "vi": {count: 2, share: 0.1053}
+    "iii": {count: 2, share: 0.1053}
+    "iv": {count: 2, share: 0.1053}
+    "II": {count: 2, share: 0.1053}
+    "I": {count: 1, share: 0.0526}
+  type_by_area:
+    "v": {PAC: 3}
+    "V": {PAC: 1, HC: 1, IAC: 1}
+    "i": {Phrygian: 1, deceptive: 1}
+    "III": {PAC: 2}
+    "vi": {PAC: 1, HC: 1}
+    "iii": {HC: 1, PAC: 1}
+    "iv": {IAC: 1, Phrygian: 1}
+    "II": {IAC: 1, HC: 1}
+    "I": {HC: 1}
+  # every mined movement: its interior cadences as [bar, type, strength, area].
+  per_work:
+    "BWV 787": []
+    "BWV 788": [[24, Phrygian, 2, "i"]]
+    "BWV 789": []
+    "BWV 790": [[9, PAC, 5, "III"]]
+    "BWV 791": []
+    "BWV 792": [[21, HC, 2, "I"]]
+    "BWV 793": [[14, PAC, 5, "v"]]
+    "BWV 794": [[15, PAC, 5, "vi"]]
+    "BWV 795": [[20, PAC, 5, "v"]]
+    "BWV 796": [[5, PAC, 5, "V"], [16, HC, 2, "V"], [18, HC, 2, "iii"], [22, PAC, 5, "iii"]]
+    "BWV 797": [[12, IAC, 4, "iv"], [16, PAC, 5, "III"], [24, IAC, 4, "II"], [41, Phrygian, 2, "iv"]]
+    "BWV 798": [[13, HC, 2, "vi"], [28, IAC, 4, "V"]]
+    "BWV 799": [[8, PAC, 5, "v"], [18, deceptive, 3, "i"]]
+    "BWV 800": [[12, HC, 2, "II"]]
+    "BWV 801": []

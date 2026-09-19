@@ -1,0 +1,28 @@
+### BWV 938  (id 1733)
+metre 3/8 | 48 bars | 447 notes | 2 streams | durationDoubt 3
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 284 slots | 282 filled | occupancy 0.993 | longest gap 1 @ 7.3125
+
+STREAMS
+  7542       E2-A4    29st  209 notes
+  7541       C4-C6    24st  238 notes
+
+CURRENCY
+  16th x299 | 8th x92 | 0.0208 x32 | 0.0833 x12 | d-8th x9 | 0.3333 x3
+
+TEXTURE
+  crossings 0 | dovetail 302
+  doubling  none
+
+LANDMARKS
+  climax  C6 b12 (7541)
+  nadir   E2 b1 (7542)
+
+RECURRENCE (3 bar pairs)
+  literal    b10~b12[+0]
+  transposed b21~b23[+5,-7] b22~b24[+5,+5]
+
+HYGIENE
+  clean

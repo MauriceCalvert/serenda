@@ -1,4 +1,4 @@
-# D:/projects/Barok/barok/source/serenda-wt/journey-calibration/data/mined/inventions/invention_journey.yaml
+# data/mined/inventions/invention_journey.yaml
 # The KEY-AREA JOURNEY alphabet of the Bach two-part inventions, PER HOME MODE, for the
 # invention route (composition_model.imitative.journey_labels). Regenerable:
 #   python tools/mine_invention_journey.py --slice inventions
@@ -11,7 +11,7 @@
 corpus:
   schema:      canonical
   db_label:    canonical.db
-  derivations: [decorate@2.0.0@2026-08-03T17:58:17, load@2.0.0@2026-08-03T17:58:17, pin@2.0.0@2026-08-03T17:58:17, quantise@2.0.0@2026-08-03T17:58:17, select@2.0.0@2026-08-03T17:58:17]
+  derivations: [decorate@2.0.0@2026-09-17T15:23:02, load@2.0.0@2026-09-17T15:23:02, pin@2.0.0@2026-09-17T15:23:02, quantise@2.0.0@2026-09-17T15:23:02, select@2.0.0@2026-09-17T15:23:02]
 population:
   slice:            inventions
   works_in_slice:   15

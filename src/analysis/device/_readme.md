@@ -86,6 +86,12 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
   emitter. Driven by `tools/mine_canon_rhythm.py` into `data/mined/_corpus/canon_rhythm.yaml`, which
   the subject composer draws its duration window, seam breath and close arrival from.
 
+- `detect_seq_runs.py` — the sequence search under `detect_seq`, with the run kept WHOLE and
+  its floor a PARAMETER. The flat bar list the DETECT pass returns cannot tell one six-bar
+  run from two three-bar ones and throws away the STEP; and its three-bar floor hides Bach's
+  two-bar sequences from every measurement (campaign item 5). `detect_seq` keeps the pass's
+  floor and delegates here, so one walk serves both.
+
 ## Outputs
 
 All of it into `data/mined/<slice>/` (see that directory's `_readme.md`).

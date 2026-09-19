@@ -1,0 +1,19 @@
+### Piece 1392  (piece_id 1392)
+key F major | metre 3/4 | 34 bars | 596 notes | 2 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       16th    13.8   34:21  0.47  53-84      A      
+b5  -8       16th    21.0   42:42  0.86  55-81      G      
+b9  -12      16th    16.2   27:38  0.66  43-74      G      
+b13 -16      16th    17.0   34:34  0.68  45-84      C      
+b17 -20      16th    17.2   29:40  0.57  43-82      G      
+b21 -24      16th    18.0   42:30  0.57  38-82      D      
+b25 -28      16th    21.0   42:42  0.86  36-77      C      
+b29 -32      16th    19.8   38:41  0.76  45-74      C      
+b33 -34      16th    5.0    9:11   0.64  36-65      C      
+
+TONAL PATH (bass-root per 4-bar window): A G G C G D C C C
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

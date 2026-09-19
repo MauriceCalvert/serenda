@@ -60,3 +60,30 @@ def slice_movements(*, conn: sqlite3.Connection, db: str,
         f"{path}: {len(ids) - len(works)} of {len(ids)} movement ids are absent from "
         f"{db} despite a matching corpus stamp -- the slice or the DB is corrupt")
     return works
+
+
+def works_to_movements(works: dict[int, str]) -> dict[str, int]:
+    """Invert `slice_movements`: `{"BWV 846" -> movement id}`.
+
+    A measurement keyed by catalogue number needs the key to name ONE movement, and a
+    multi-movement work would key twice through the same string -- silently, keeping
+    whichever came last. The four slices this campaign measures are single-movement works,
+    so the collision is refused by name rather than guarded against by ordinal."""
+    out: dict[str, int] = {}
+    for movement, work in sorted(works.items()):
+        assert work not in out, (
+            f"work {work!r} contributes more than one movement to this slice "
+            f"(ids {out[work]} and {movement}); a measurement keyed by catalogue number "
+            f"needs one movement per key -- slice by ordinal, or key by movement id")
+        out[work] = movement
+    return out
+
+
+def work_sort_key(work: str) -> tuple[str, int, str]:
+    """Catalogue order for a `"BWV 846"` key: by catalogue, then NUMERICALLY.
+
+    Sorted as text, `BWV 1007` falls between `BWV 100` and `BWV 101`, which puts a cello
+    suite in the middle of the organ works in every artefact this campaign writes."""
+    catalog, _, number = work.partition(" ")
+    digits: str = "".join(ch for ch in number if ch.isdigit())
+    return (catalog, int(digits) if digits else 0, number)

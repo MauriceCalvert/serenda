@@ -1,0 +1,52 @@
+# Mined figure recipes (item 1). Regenerable: python tools/analysis/mine_figure_recipes.py.
+# Only `currency` is a mined distribution (#0293); the shape fields (contour/direction/
+# axis_interval/notes_per_run) are classifier-DIAGNOSTICS under evidence, never picked from.
+# See analysis/docs/figure_recipe_mining.md. NOT the live base_recipes.yaml.
+figures:
+  F.arpeggio:
+    realize: broken_chord
+    n: {cells: 178, pieces: 14, runs: 196, notes: 637, maj: 8, min: 6}
+    distinctiveness: genre-general
+    currency: {16: 51, 8: 49}
+    evidence: {chordtone_pct: 100, classifier_diagnostics: {'contour': {'arch': 55, 'up': 27, 'down': 18}, 'notes_per_run': [3, 3]}}
+  F.hold:
+    realize: hold
+    n: {cells: 718, pieces: 15, runs: 795, notes: 1027, maj: 8, min: 7}
+    distinctiveness: genre-general
+    evidence: {chordtone_pct: 88, classifier_diagnostics: {'notes_per_run': [1, 1]}, currency_censored: {4: 83, 2: 14, 1: 3}}
+  F.osc_axis:
+    realize: oscillate
+    n: {cells: 156, pieces: 13, runs: 190, notes: 991, maj: 7, min: 6}
+    distinctiveness: genre-general
+    currency: {16: 65, 32: 27, 8: 8}
+    evidence: {chordtone_pct: 79, classifier_diagnostics: {'axis_interval': {5: 33, 4: 24, 3: 24, 7: 19}, 'notes_per_run': [3, 6]}}
+  F.scale:
+    realize: scale
+    n: {cells: 449, pieces: 14, runs: 553, notes: 2206, maj: 8, min: 6}
+    distinctiveness: genre-general
+    currency: {16: 72, 8: 26, 32: 2}
+    evidence: {chordtone_pct: 47, classifier_diagnostics: {'direction': {'down': 60, 'up': 40}, 'notes_per_run': [3, 4]}}
+  F.subject:
+    realize: state_subject
+    n: {cells: 0, pieces: 0, runs: 0, notes: 0, maj: 0, min: 0}
+    provenance: insufficient_n
+  F.suspension:
+    realize: suspend
+    n: {cells: 91, pieces: 14, runs: 93, notes: 97, maj: 8, min: 6}
+    distinctiveness: genre-general
+    evidence: {chordtone_pct: 57, classifier_diagnostics: {}, currency_censored: {8: 62, 4: 33, 2: 4, 1: 1}}
+  F.trill:
+    realize: oscillate
+    n: {cells: 173, pieces: 15, runs: 204, notes: 861, maj: 8, min: 7}
+    distinctiveness: genre-general
+    evidence: {chordtone_pct: 48, classifier_diagnostics: {'axis_interval': {2: 63, 1: 37}, 'notes_per_run': [1, 6]}, currency_censored: {16: 47, 8: 28, 32: 21, 64: 4}}
+  V.neighbour:
+    realize: oscillate
+    n: {cells: 279, pieces: 15, runs: 321, notes: 888, maj: 8, min: 7}
+    distinctiveness: genre-general
+    evidence: {chordtone_pct: 51, classifier_diagnostics: {'axis_interval': {2: 55, 1: 45}, 'notes_per_run': [3, 3]}, currency_censored: {16: 81, 8: 18, 32: 1}}
+  V.turn:
+    realize: oscillate
+    n: {cells: 13, pieces: 5, runs: 13, notes: 63, maj: 3, min: 2}
+    distinctiveness: dialect
+    evidence: {chordtone_pct: 54, classifier_diagnostics: {'axis_interval': {2: 92, 1: 8}, 'notes_per_run': [5, 5]}, currency_censored: {16: 83, 8: 17}}

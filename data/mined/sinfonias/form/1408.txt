@@ -1,0 +1,19 @@
+### Piece 1408  (piece_id 1408)
+key F minor | metre 4/4 | 35 bars | 660 notes | 3 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       32nd    16.0   13:29  0.62  36-84      C      
+b5  -8       32nd    18.0   25:14  0.48  53-84      G      
+b9  -12      0.0208  22.0   39:23  0.64  39-83      D#     
+b13 -16      32nd    18.8   26:30  0.77  44-77      G#     
+b17 -20      32nd    19.2   19:33  0.79  36-80      C      
+b21 -24      32nd    19.5   23:24  0.74  46-78      C#     
+b25 -28      32nd    20.0   23:31  0.77  43-80      A      
+b29 -32      32nd    18.8   25:32  0.78  48-78      E      
+b33 -35      0.0156  12.8   25:11  0.48  36-84      C      
+
+TONAL PATH (bass-root per 4-bar window): C G D# G# C C# A E C
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

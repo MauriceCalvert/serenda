@@ -1,0 +1,57 @@
+{
+  "slice": {
+    "name": "sinfonias",
+    "catalog": "BWV",
+    "numbers": [
+      787,
+      788,
+      789,
+      790,
+      791,
+      792,
+      793,
+      794,
+      795,
+      796,
+      797,
+      798,
+      799,
+      800,
+      801
+    ],
+    "ordinals": [],
+    "genre": "sinfonia",
+    "work_genre": "",
+    "limit": 0,
+    "max_actuators": 0,
+    "voice_roles": "keyboard_2hand"
+  },
+  "corpus": {
+    "schema": "canonical",
+    "db_label": "canonical.db",
+    "derivations": [
+      "decorate@2.0.0@2026-09-17T15:23:02",
+      "load@2.0.0@2026-09-17T15:23:02",
+      "pin@2.0.0@2026-09-17T15:23:02",
+      "quantise@2.0.0@2026-09-17T15:23:02",
+      "select@2.0.0@2026-09-17T15:23:02"
+    ]
+  },
+  "movements": [
+    24,
+    25,
+    29,
+    30,
+    32,
+    36,
+    1401,
+    1403,
+    1404,
+    1405,
+    1407,
+    1408,
+    1410,
+    1411,
+    1412
+  ]
+}

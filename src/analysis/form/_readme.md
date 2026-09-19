@@ -23,6 +23,46 @@ reconstructing them.
   two deleted markers' questions are now answered, and the reason deleting them left an
   answer rather than a silence.
 
+## The algorithmic-fingerprints measurements (Step 0)
+
+The campaign's Step 0 (`docs/Tier3_Design/algorithmic_fingerprints.md` S3) asks seven
+questions of the corpus and these are its form half. Every one is a PURE core with the
+tool's IO outside it, and every population and caveat is stated in the artefact it feeds.
+
+- `journey_stations.py` — WHERE on its key journey a bar sits: `exposition` before the
+  first departure, `far_point` in the area farthest round the circle of fifths (ties to the
+  later, as `climax_placement` ties), `return` in the LAST home area, `middle` for the rest.
+  Turns "the piles are at bar 18" into something a form engine can place an entry by. The
+  home is the FIRST `tKeyArea` row's key, and the rows are stated at BAR granularity, so a
+  one-bar opening area gives a one-bar exposition — the detector's resolution showing
+  through, reported rather than smoothed.
+- `beat_grid.py` — the shared floor under the censuses: the metre's own beat onsets
+  (`theory.metre_beats`), the note a voice sounds at a time, how many notes it sounds there
+  (an actuator can double-stop), and `as_fraction`, which REFUSES an offset that is not on
+  the corpus's fine grid rather than snapping it (D008: a repair downstream of the fact is
+  illegal).
+- `sample_spread.py` — the `statistics.median_low` discipline as a function: a nearest-rank
+  quantile and the p10/p50/p90 a per-piece distribution is reported at. On fifteen
+  inventions a mean is a fiction and an interpolated quantile invents a value no piece has.
+- `subject_span.py` — how long a subject is, by two instruments: the ONSET method (voice B's
+  entry after voice A, read off the notes, with the four skip tests that keep an accompanied
+  opening out of the population) and the ANSWER method (the corpus's own head-to-answer
+  distance). They agree exactly on all six inventions the first can measure, which is why
+  the second is trusted where it is silent.
+- `entry_population.py` — WHICH `tTheme` rows are entries. The `exact` flag is DERIVED from
+  (role, confidence), not thresholded: `head`, `answer` and `ritornello` are exact by the
+  corpus's own construction, and only `subject` discriminates at 0.85 against 0.5. Two rows
+  at one offset in two actuators are ONE entry.
+- `entry_spacing.py` — the gaps and their shape: `pile` / `link` / `stretch` relative to the
+  movement's OWN subject (the only definition that survives a metre change), a fixed bin
+  grid for reporting, and the maximal pile runs.
+- `entry_spacing_report.py` — the hand-rolled YAML of that mine, with both confidence
+  populations and the per-work envelope W1's five-seed test is held to.
+- `episode_material.py` — what an episode is made of: which of head / tail / countersubject
+  / free each voice quotes at an exact directed-interval match, whether the two voices
+  mirror rhythmically, and whether one HOLDS while the other attacks (the release texture,
+  with the bass's own step out of each held beat).
+
 ## Outputs
 
 One digest text file and one Tier-2 report per movement, written into the run directory.

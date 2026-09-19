@@ -1,0 +1,33 @@
+### BWV 869 Prelude  (id 1155)
+metre 4/4 | 94 bars | 1500 notes | 3 streams | durationDoubt 3
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.125 wn | 749 slots | 742 filled | occupancy 0.9907 | longest gap 3 @ 63.625
+
+STREAMS
+  5349       A3-F#5   21st  374 notes
+  5350       C#2-G4    30st  740 notes
+  5348       D4-C6    22st  386 notes
+
+CURRENCY
+  8th x1022 | quarter x220 | half x102 | 0.0208 x48 | d-quarter x35 | 0.6250 x30 | 16th x24 | d-half x8 | 32nd x6 | whole x2 | 1.5000 x2 | 0.4062 x1
+
+TEXTURE
+  crossings 0 | dovetail 2506
+  doubling  none
+
+LANDMARKS
+  climax  C6 b45 (5348)
+  nadir   C#2 b44 (5350)
+
+RECURRENCE (63 bar pairs)
+  literal    b1~b9[+0] b1~b18[+0] b1~b26[+0] b2~b19[+0,+0] b3~b20[+0,+0] b4~b21[+0] b5~b22[+0] b6~b23[+0,+0] b7~b24[+0,+0] b8~b25[+0] b9~b18[+0] b9~b26[+0]  (+39 more)
+  transposed b1~b13[+5] b1~b30[+5] b9~b13[+5] b9~b30[+5] b13~b18[-5] b13~b26[-5] b18~b30[+5] b26~b30[+5]
+  loose      b42~b56[-7] b42~b86[-7] b56~b72[+7] b72~b86[-7]
+
+HYGIENE
+  rare duration '0.4062' (1x)
+  rare duration '1.5000' (2x)
+  rare duration 'whole' (2x)
+  stranded onset at 64 (4 grid units clear)

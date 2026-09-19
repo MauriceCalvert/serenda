@@ -7,7 +7,6 @@ under the statement cap.
 from __future__ import annotations
 
 from analysis.harmony.journey_mine import STATIONS
-from analysis.io.paths import mined_dir
 
 _OUT_NAME: str = "prelude_journey.yaml"
 # How many of each ranked table to write; the full per-movement itineraries follow the summaries.
@@ -28,7 +27,9 @@ def _render_head(*, result: dict, agg: dict, stamp: dict) -> list[str]:
     pm = result["per_movement"]
     size = agg["size"]
     head: list[str] = [
-        f"# {mined_dir(result['slice_name'])}/{_OUT_NAME}".replace("\\", "/"),
+        # REPO-RELATIVE, never the writing checkout's absolute path: a pointer into
+        # someone else's filesystem points nowhere (analysis.io.mined_report).
+        f"# data/mined/{result['slice_name']}/{_OUT_NAME}",
         "# The HARMONIC JOURNEY vocabulary of the Bach prelude slice, for the planned-journey",
         "# spine (docs/Tier3_Design/harmonic_journey_spine.md S6.1/S6.2). Regenerable:",
         f"#   python tools/mine_prelude_journey.py --slice {result['slice_name']}",

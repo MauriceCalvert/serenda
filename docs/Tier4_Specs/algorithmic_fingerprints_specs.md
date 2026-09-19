@@ -7,7 +7,7 @@ operator manages sessions; each session builds ONE spec (S2 builds two) in its o
 
 | Session | Item | Spec | Builds after | Ear-gated |
 |---|---|---|---|---|
-| S1 | Step 0 measurements | [`fingerprints_s0_measure.md`](fingerprints_s0_measure.md) | nothing (tools now; FINAL numbers only once the corpus is frozen) | no |
+| S1 | Step 0 measurements | [`fingerprints_s0_measure.md`](fingerprints_s0_measure.md) | **BUILT 2026-09-18**; numbers PROVISIONAL until the corpus freeze | no |
 | S2 | W1 form + W2 devices | [`fingerprints_w1_form.md`](fingerprints_w1_form.md), [`fingerprints_w2_devices.md`](fingerprints_w2_devices.md) | S1 | yes (form) |
 | S3 | W3 seams | [`fingerprints_w3_seams.md`](fingerprints_w3_seams.md) | S1; the PRELUDE arm after the n-voice preludes' S1.0 is on `master` | yes (arrival rhetoric) |
 | S4 | W4 octaves | [`fingerprints_w4_octaves.md`](fingerprints_w4_octaves.md) | S1; the n-voice preludes' S1.0; the cello prelude's S5 (checker) landed or in one session | no (corrective, corpus-grounded) |
@@ -15,6 +15,14 @@ operator manages sessions; each session builds ONE spec (S2 builds two) in its o
 | S6 | W6 episodes | [`fingerprints_w6_episodes.md`](fingerprints_w6_episodes.md) | S2, S4, S5; the ear has heard S2 | yes (texture; the release explicitly) |
 | own | W5 register | [`fingerprints_w5_register.md`](fingerprints_w5_register.md) | §2–§5 any time after S1; §6 after the n-voice preludes' S1.0 and the two rulings | yes (#0466's drain) |
 | own | W8 weave | [`fingerprints_w8_weave.md`](fingerprints_w8_weave.md) | S2, S3 (the plan's causes, combinations and seam grades reach the woven plan) | yes (whole pieces) |
+
+**S1 is done (2026-09-18):** the seven tools, their cores, and `inventions` / `preludes` / `duetti`
+/ `sinfonias` re-mined on the 2026-09-17 corpus. Read `algorithmic_fingerprints.md` §3 before
+predicting anything — three of its numbers REFUTE mechanisms the charter states, the largest being
+that the far point does not attract entry piles (2 of 43, at its own base rate) while the
+exposition holds 27 of 43 on 12 % of the bars. One ruling is owed before S3's prelude arm and any
+re-mine of the prelude standalone artefacts: the six cello preludes the rebuild put into the
+`preludes` slice (§3.0).
 
 **Order, therefore:** S1 (tools and provisional numbers, in parallel with both external campaigns) →
 S2 → W8 may start (it needs S2 + S3's plan data; if S3 is not yet in, W8 builds against W3's

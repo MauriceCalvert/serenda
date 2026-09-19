@@ -1,0 +1,18 @@
+# Cell vocabulary for slice 'sinfonias' -- each source movement's invariant
+# cell (rhythm + contour + seat evidence), mined by analysis.device.extract_cell_vocab.
+# A movement below the tiling floors contributes nothing; the exclusions are counted
+# below rather than smoothed over. Seat evidence (anchor_degrees) is recorded, not
+# yet consumed: GestureCell carries intervals + durations only.
+meta:
+  slice: sinfonias
+  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-09-17T15:23:02", "load@2.0.0@2026-09-17T15:23:02", "pin@2.0.0@2026-09-17T15:23:02", "quantise@2.0.0@2026-09-17T15:23:02", "select@2.0.0@2026-09-17T15:23:02"]}
+  excluded: {'no invariant cell (through-composed)': 13}
+cells:
+  - source: {catalog_number: '793', ordinal: 1, title: 'No.7 in E, BWV793', mode: minor, metre: '3/4'}
+    evidence: {bars: 8, coverage: 0.182, anchor_degrees: {1: 3, 2: 3, 6: 2}}
+    intervals: [2, -1, -1, -1]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/4]
+  - source: {catalog_number: '797', ordinal: 1, title: '', mode: minor, metre: '3/8'}
+    evidence: {bars: 12, coverage: 0.167, anchor_degrees: {1: 3, 2: 1, 3: 1, 5: 4, 6: 1, 7: 2}}
+    intervals: [-2, -2, 5]
+    durations: [1/16, 1/16, 1/16, 3/16]

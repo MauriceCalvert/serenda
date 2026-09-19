@@ -2,8 +2,20 @@
 
 **Status: LANDED (Steps 1+2) in `3afd3a65` — `s/audible-modulation` is integrated and gone.**
 The ear gate is CLOSED without an audition (operator ruling 2026-09-15: skip). The deferred grading
-and density steps below stay unbuilt, and so do the consumers of
-`data/mined/preludes/prelude_interior_cadence.yaml` that waited on this gate.
+and density steps below stay unbuilt, and so do the consumers of the mined vocabulary that waited on
+this gate.
+
+> **§5's MEASURED VOCABULARY IS SUPERSEDED (2026-09-18).** It was mined from the 2026-08-03 corpus.
+> The 2026-09-17 rebuild changed what the `degree-arrival` detector states on the SAME 96 works: 338
+> rows became 462, every old row surviving and the 124 additions almost all PAC at strength 5, so
+> the type mix went from IAC 50 % / HC 28 % / **PAC 7.4 %** to IAC 36.6 % / **PAC 32.3 %** / HC
+> 20.6 %. §5's reading — "PAC is the minority; IAC + HC is the vocabulary" — does not survive that,
+> and the mapping §4.4 pins rests on it. **W3 re-derives its grade table from
+> `data/mined/<slice>/interior_cadence.yaml`** (the slice-neutral artefact
+> `tools/mine_interior_cadence.py` writes, raw and cleaned, with the journey station of each
+> survivor), and **the six cello preludes the rebuild put into the prelude slice must be ruled on
+> first**. Measurement and diagnosis:
+> [`algorithmic_fingerprints.md`](algorithmic_fingerprints.md) §3.0 and §3.4.
 Grounded in the measured baseline ([`harmonic_journey_spine.md`](harmonic_journey_spine.md) §2.2), the
 mined vocabulary (§5), and the render-path map that corrected the mechanism (§3). Builds on the landed
 graded-cadence engine ([`cadence_redesign.md`](cadence_redesign.md)); additive to it, not a replacement.
@@ -112,12 +124,22 @@ reads `Mod G (V/V)` · `Mod Dm (V/v)` · `Mod C (V/bVII)` · `PAC (final)`.
 - **Density (ear-gated):** the pivot fires on every journey seam (3 on this invention). The mined median
   is 1/piece; whether to budget it down is the operator's ear.
 
-## 5 · Corpus grounding — MINED (2026-08-24)
+## 5 · Corpus grounding — MINED (2026-08-24), SUPERSEDED (2026-09-18)
 
-`data/mined/preludes/prelude_interior_cadence.yaml` (tool `tools/mine_prelude_cadence.py`, pure core
-`src/analysis/harmony/cadence_mine.py`, test `tests/cadence_mine_test.py`) mines the corpus's stated
-interior cadences (`tCadence`, `is_final = 0`) over the 96-movement staged prelude slice — the SAME
-population the journey was mined from. 338 interior cadences, all confidence ≥ 0.55.
+**Read the status header first: every share in this section is from the 2026-08-03 corpus and the
+2026-09-17 rebuild changed them.** It is kept verbatim as the record of what was measured when the
+design was written, and because the SHAPE it argues (an interior confirmation is light and evasive,
+not a heavy halt) is what §4.4's grading rests on; the SHARES are not.
+
+`data/mined/preludes/prelude_interior_cadence.yaml` (its tool, `tools/mine_prelude_cadence.py`, has
+been replaced by the slice-neutral `tools/mine_interior_cadence.py`, so that file is now a frozen
+RECORD rather than a regenerable artefact; pure core `src/analysis/harmony/cadence_mine.py`, test
+`tests/cadence_mine_test.py`) mines the corpus's stated interior cadences (`tCadence`,
+`is_final = 0`) over the then-96-movement staged prelude slice — the SAME population the journey was
+mined from. 338 interior cadences, all confidence ≥ 0.55.
+
+**On today's corpus the same command over the same slice gives 462 raw rows and 219 after the four
+hygiene passes (median 1 per piece), and the slice itself now holds 102 movements.**
 
 **The measured vocabulary — "subtle & idiomatic", quantified:**
 
@@ -198,6 +220,7 @@ across a strong beat, no repose required). Did not block this change (the prelud
 
 **Provenance.** Baseline measured this session (invention / C / 1000, `.note` accidental counts).
 Vocabulary mined this session (`data/mined/preludes/prelude_interior_cadence.yaml`, 96 preludes / 338
-interior cadences). Root-cause citations: `laws.md` D017, `axes.md` §4/§7, `cadence_planner.py:270-285`,
+interior cadences) — superseded 2026-09-18 by `data/mined/<slice>/interior_cadence.yaml` on the
+2026-09-17 corpus (see the status header). Root-cause citations: `laws.md` D017, `axes.md` §4/§7, `cadence_planner.py:270-285`,
 `base.py:201`. Builds on `cadence_redesign.md` (graded cadence engine) and `harmonic_journey_spine.md`
 (the key journey whose arrivals this makes audible).

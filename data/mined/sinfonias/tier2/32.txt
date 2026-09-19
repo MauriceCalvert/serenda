@@ -1,0 +1,12 @@
+### Tier-2 layers, movement 32
+KEY AREAS (13): b1-2 D major [detected 0.12] -> b3-8 A major [detected 0.08] -> b9-10 E major [detected 0.02] -> b11-11 B minor [detected 0.04] -> b12-12 F# minor [detected 0.11] -> b13-13 B minor [detected 0.01] -> b14-14 B major [detected 0.02] -> b15-15 F# minor [detected 0.09] -> b16-16 D major [detected 0.02] -> b17-18 G major [detected 0.03] -> b19-19 D major [detected 0.08] -> b20-20 G major [detected 0.00] -> b21-25 D major [detected 0.20]
+CADENCES (2): b18 HC str2 in G major [degree-arrival 0.60] | b25 PAC str5 FINAL in D major [degree-arrival 0.90]
+SECTIONS (3): exordium b1-2 (D major) [degree-arrival 0.40] | body b3-20 (modulating) [degree-arrival 0.40] | conclusion b21-25 (D major) [degree-arrival 0.40]
+  (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
+THEMES (3): head x1 spans 0-1.38 (head 0-1.38) [head-restatement 0.90-0.90] | subject x2 spans 0.5-1.88 (head 0-1.38) [head-restatement 0.50-0.50]
+  entry offsets (whole notes, subject/answer/head): 0, 0.5, 1
+CLASS: form through_composed [0.50] | idiom running_figuration [0.76] | texture homophonic [0.70] | method authored-heuristic
+  (method 'authored-heuristic' means a rule in this repository decided it, not a source. Weigh it as a hypothesis to test against the notes.)
+HARMONY: 69 row(s) behind the key-area path above, deliberately not printed -- a movement's chord rows are a dump, not a digest. Query tHarmony directly if a specific bar needs its chord.
+
+EVERY value above carries its method and confidence because Tier 2 is a CALIBRATED snapshot, not a derivation: its labels may move between runs. Where a Tier-2 value and a heuristic in another digest disagree, THIS LAYER WINS -- it is what the corpus states -- but say which you used.

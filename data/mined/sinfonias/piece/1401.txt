@@ -1,0 +1,30 @@
+### BWV 788  (id 1401)
+metre 12/8 | 32 bars | 868 notes | 3 streams | durationDoubt 15
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 757 slots | 557 filled | occupancy 0.7358 | longest gap 1 @ 0.0625
+
+STREAMS
+  6577       D4-C6    22st  325 notes
+  6579       C2-G#4   32st  315 notes
+  6578       F3-F5    24st  228 notes
+
+CURRENCY
+  8th x324 | 16th x283 | 32nd x132 | quarter x54 | d-quarter x35 | half x9 | whole x5 | 0.6250 x5 | 0.8750 x5 | 0.8125 x5 | d-half x3 | 0.4375 x3 | 0.6667 x2 | 0.3125 x1 | 1.1875 x1 | 1.1250 x1
+
+TEXTURE
+  crossings 4 | dovetail 1522
+  doubling  none
+
+LANDMARKS
+  climax  C6 b22 (6577)
+  nadir   C2 b17 (6579)
+
+RECURRENCE (0 bar pairs)
+
+HYGIENE
+  rare duration '0.3125' (1x)
+  rare duration '0.6667' (2x)
+  rare duration '1.1250' (1x)
+  rare duration '1.1875' (1x)

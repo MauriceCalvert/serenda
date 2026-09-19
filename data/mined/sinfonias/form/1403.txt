@@ -1,0 +1,16 @@
+### Piece 1403  (piece_id 1403)
+key D minor | metre 4/4 | 23 bars | 564 notes | 3 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       0.0208  24.8   38:25  0.53  45-81      A      
+b5  -8       16th    24.8   33:35  0.91  41-82      G      
+b9  -12      16th    24.2   31:37  0.7   48-82      C      
+b13 -16      16th    24.2   33:38  0.82  40-82      E      
+b17 -20      16th    25.8   36:33  0.58  45-82      A      
+b21 -23      16th    17.2   12:28  0.62  38-74      D      
+
+TONAL PATH (bass-root per 4-bar window): A G C E A D
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

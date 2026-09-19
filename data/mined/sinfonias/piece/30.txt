@@ -1,0 +1,38 @@
+### BWV 801 No.15 in B, BWV801  (id 30)
+metre 9/16 | 38 bars | 693 notes | 3 streams | durationDoubt 8
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.03125 wn | 667 slots | 440 filled | occupancy 0.6597 | longest gap 11 @ 17.6562
+
+STREAMS
+  56         G3-B5    28st  304 notes
+  58         C#2-B4    34st  260 notes
+  57         E3-D5    22st  129 notes
+
+CURRENCY
+  16th x320 | 32nd x275 | d-8th x38 | 0.0156 x25 | 0.6250 x8 | quarter x5 | 0.5625 x4 | d-quarter x4 | 8th x4 | 0.0469 x2 | 0.1719 x2 | 1.1250 x2 | whole x2 | 0.1667 x1 | 0.0234 x1
+
+TEXTURE
+  crossings 5 | dovetail 840
+  doubling  none
+
+LANDMARKS
+  climax  B5 b3 (56)
+  nadir   C#2 b15 (58)
+
+RECURRENCE (5 bar pairs)
+  transposed b8~b10[-2,-14] b8~b21[-7,-7] b10~b21[-5,+7]
+  exchanged  b2~b5[-12,+12]
+  loose      b9~b14[-7,-19]
+
+HYGIENE
+  rare duration '0.0234' (1x)
+  rare duration '0.0469' (2x)
+  rare duration '0.1667' (1x)
+  rare duration '0.1719' (2x)
+  rare duration '1.1250' (2x)
+  rare duration 'whole' (2x)
+  stranded onset at 17.625 (6 grid units clear)
+  stranded onset at 18 (12 grid units clear)
+  stranded onset at 20.5625 (4 grid units clear)

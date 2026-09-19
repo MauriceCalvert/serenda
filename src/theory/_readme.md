@@ -39,6 +39,10 @@ decisions are made here, only computations.
 
 - `metre.py` — metre, beat, duration and onset helpers; `metre_beats.py` — every BEAT's onset
   (not only the accented ones), the grid the toccata's leaping bass strikes on.
+- `fifths.py` — how far one pitch class sits from another on the circle of fifths, the
+  shorter way round. The tree's ONE such arithmetic: `planner.climax_placement.fifths_distance`
+  is the key-name spelling of it, and the analysis layer (`analysis.form.journey_stations`)
+  needs the same measure and may not import the planner. Mode is deliberately not part of it.
 - `rhythm_partition.py`, `rhythm_enumerate.py` — constrained duration-partition enumeration and
   the public pattern enumeration the subject generator uses.
 - `rhythm_order.py` — orderings of a duration multiset by zone character.

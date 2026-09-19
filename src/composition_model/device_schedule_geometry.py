@@ -45,7 +45,10 @@ from planner.key_planner import dominant
 # and the cell draw in device_schedule_cells (L002: one home, not a copy per reader).
 GRAMMARS_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "grammars" / "device_schedule"
 
-_SCHEDULE_RNG_SALT: int = 0x5C4ED   # the walk stream (A005: seed-derived, replicated by plan_spine)
+# The walk stream (A005: seed-derived, replicated by plan_spine). PUBLIC so a measurement
+# of what the walk yields can name COMPOSE seeds -- the same stream plan_devices draws
+# from -- rather than inventing a second one (tools/mine_walk_panels.py).
+SCHEDULE_RNG_SALT: int = 0x5C4ED
 
 # The shared device recipes, loaded once (S2: not per type). A module cache -- the file is read a
 # single time across every compose in the process.
@@ -98,7 +101,7 @@ def plan_devices(*, brief: ResolvedBrief) -> list[str]:
     fill that many bars), so the SEED varies content and the REQUEST fixes length (any seed ->
     ~schedule_bars); otherwise length is EMERGENT from R."""
     grammar = grammar_for(schedule_type=brief.schedule_type)
-    rng = random.Random(brief.seed + _SCHEDULE_RNG_SALT)
+    rng = random.Random(brief.seed + SCHEDULE_RNG_SALT)
     target: int | None = brief.schedule_bars
     devices: list[str] = walk_schedule(
         grammar, rng=rng, r=brief.schedule_r,

@@ -1,0 +1,36 @@
+### BWV 798  (id 1411)
+metre 4/4 | 31 bars | 765 notes | 3 streams | durationDoubt 1
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 489 slots | 461 filled | occupancy 0.9427 | longest gap 3 @ 0.5625
+
+STREAMS
+  6607       E4-B5    19st  277 notes
+  6609       E2-F#4   26st  292 notes
+  6608       F#3-F#5   24st  196 notes
+
+CURRENCY
+  16th x535 | 8th x126 | quarter x21 | d-8th x20 | d-quarter x17 | 0.3125 x13 | 0.6250 x13 | half x6 | 0.0156 x4 | 0.0208 x2 | 1.5000 x1 | 1.5625 x1 | 0.6667 x1 | 2.0625 x1 | 0.0417 x1 | 0.1042 x1 | 32nd x1 | dd-8th x1
+
+TEXTURE
+  crossings 0 | dovetail 1486
+  doubling  none
+
+LANDMARKS
+  climax  B5 b3 (6607)
+  nadir   E2 b23 (6609)
+
+RECURRENCE (0 bar pairs)
+
+HYGIENE
+  rare duration '0.0208' (2x)
+  rare duration '0.0417' (1x)
+  rare duration '0.1042' (1x)
+  rare duration '0.6667' (1x)
+  rare duration '1.5000' (1x)
+  rare duration '1.5625' (1x)
+  rare duration '2.0625' (1x)
+  rare duration '32nd' (1x)
+  rare duration 'dd-8th' (1x)
+  stranded onset at 0.75 (4 grid units clear)

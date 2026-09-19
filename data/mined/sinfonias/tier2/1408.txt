@@ -1,0 +1,12 @@
+### Tier-2 layers, movement 1408
+KEY AREAS (11): b1-1 F minor [detected 0.00] -> b2-4 F major [detected 0.01] -> b5-9 F minor [detected 0.15] -> b10-12 G# major [detected 0.09] -> b13-16 D# major [detected 0.05] -> b17-20 C minor [detected 0.10] -> b21-22 G# major [detected 0.10] -> b23-26 C# major [detected 0.09] -> b27-28 G# major [detected 0.04] -> b29-32 F minor [detected 0.04] -> b33-35 F major [detected 0.08]
+CADENCES (2): b20 PAC str5 in C minor [degree-arrival 0.90] | b35 PAC str5 FINAL in F minor [degree-arrival 0.90]
+SECTIONS (3): exordium b1-1 (F minor) [degree-arrival 0.40] | body b2-32 (modulating) [degree-arrival 0.40] | conclusion b33-35 (F major) [degree-arrival 0.40]
+  (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
+THEMES (33): answer x1 spans 1.25-1.88 (head 0-1.25) [head-restatement 0.50-0.50] | countersubject x3 spans 1.25-33.9 (head 0-1.25) [head-restatement 0.30-0.30] | episode x3 spans 3.88-29.5 (head 0-1.25) [head-restatement 0.40-0.40] | head x1 spans 0-1.25 (head 0-1.25) [head-restatement 0.90-0.90] | subject x25 spans 2-33.9 (head 0-1.25) [head-restatement 0.50-0.85]
+  entry offsets (whole notes, subject/answer/head): 0, 1.25, 2, 3.25, 6, 7.25, 7.5, 8.62, 9.94, 11.2, 11.4, 12, +15 more
+CLASS: form through_composed [0.50] | idiom cantabile_melodic [0.57] | texture imitative [0.95] | method authored-heuristic
+  (method 'authored-heuristic' means a rule in this repository decided it, not a source. Weigh it as a hypothesis to test against the notes.)
+HARMONY: 61 row(s) behind the key-area path above, deliberately not printed -- a movement's chord rows are a dump, not a digest. Query tHarmony directly if a specific bar needs its chord.
+
+EVERY value above carries its method and confidence because Tier 2 is a CALIBRATED snapshot, not a derivation: its labels may move between runs. Where a Tier-2 value and a heuristic in another digest disagree, THIS LAYER WINS -- it is what the corpus states -- but say which you used.

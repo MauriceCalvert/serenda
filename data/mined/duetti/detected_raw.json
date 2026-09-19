@@ -1,0 +1,314 @@
+{
+ "corpus": {
+  "schema": "canonical",
+  "db_label": "canonical.db",
+  "derivations": [
+   "decorate@2.0.0@2026-09-17T15:23:02",
+   "load@2.0.0@2026-09-17T15:23:02",
+   "pin@2.0.0@2026-09-17T15:23:02",
+   "quantise@2.0.0@2026-09-17T15:23:02",
+   "select@2.0.0@2026-09-17T15:23:02"
+  ]
+ },
+ "pieces": [
+  {
+   "piece_id": 40,
+   "mode": "major",
+   "tonic": "G",
+   "voices": 2,
+   "figures": [
+    {
+     "name": "F.arpeggio",
+     "bars": "S:8,22-23,27,35-36,38;A:3,36",
+     "definition": "detected in 9 voice-bar cells"
+    },
+    {
+     "name": "F.hold",
+     "bars": "S:8,17,39;A:39",
+     "definition": "detected in 4 voice-bar cells"
+    },
+    {
+     "name": "F.osc_axis",
+     "bars": "S:2,6,9-10,13-15,19,30,35,38;A:4-5,8,17,20-23,25,27",
+     "definition": "detected in 21 voice-bar cells"
+    },
+    {
+     "name": "F.scale",
+     "bars": "S:1-4,6-19,23-25,28-29,31-38;A:3-22,24-26,28-32,34-38",
+     "definition": "detected in 64 voice-bar cells"
+    },
+    {
+     "name": "F.trill",
+     "bars": "S:4,11,15,20-21;A:10-12,16,19,28",
+     "definition": "detected in 11 voice-bar cells"
+    },
+    {
+     "name": "V.neighbour",
+     "bars": "S:2-8,10-12,16-17,19-20,22-27,31-34,38;A:4,8-12,17-18,21,25,30-33",
+     "definition": "detected in 39 voice-bar cells"
+    }
+   ],
+   "devices": [
+    {
+     "name": "D.close",
+     "bars": "39",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.trade",
+     "bars": "1-38",
+     "definition": "detected: 38 bars"
+    },
+    {
+     "name": "D.modulate",
+     "bars": "16-17",
+     "definition": "detected: 2 bars"
+    },
+    {
+     "name": "D.sequence.down",
+     "bars": "13-15,18-20",
+     "definition": "detected: 6 bars"
+    }
+   ],
+   "rules": [
+    {
+     "name": "R.motoPerpetuo",
+     "definition": "detected: >=90% of body bars run a fast stream"
+    }
+   ]
+  },
+  {
+   "piece_id": 1415,
+   "mode": "minor",
+   "tonic": "E",
+   "voices": 2,
+   "figures": [
+    {
+     "name": "F.arpeggio",
+     "bars": "S:5,24-28,38-39,65;A:9-11,31-33,51-56,69-70",
+     "definition": "detected in 23 voice-bar cells"
+    },
+    {
+     "name": "F.hold",
+     "bars": "S:8-12,14,16,30-34,41,43,45,50-56,67-70,72-73;A:2-6,13,15,17,22-28,36-40,42,44,62-65,71-73",
+     "definition": "detected in 57 voice-bar cells"
+    },
+    {
+     "name": "F.osc_axis",
+     "bars": "S:4-5,25,27,38-39,64-65;A:10-11,32-33,52-53,55,70",
+     "definition": "detected in 16 voice-bar cells"
+    },
+    {
+     "name": "F.scale",
+     "bars": "S:1-4,6-7,18-24,29-30,35-38,40,46-49,57-64,66-67;A:7-10,18-21,29-32,35-36,41,46-52,57-62,66-69",
+     "definition": "detected in 66 voice-bar cells"
+    },
+    {
+     "name": "F.suspension",
+     "bars": "S:34",
+     "definition": "detected in 1 voice-bar cells"
+    },
+    {
+     "name": "F.trill",
+     "bars": "S:72",
+     "definition": "detected in 1 voice-bar cells"
+    },
+    {
+     "name": "V.neighbour",
+     "bars": "S:1,6,13,15,17,19-21,29,35,40,42,44,46-49,57,59,61,66,71-72;A:7,12,14,16,18-21,29,34-35,41,43,45,47-49,58,60-61,66",
+     "definition": "detected in 44 voice-bar cells"
+    }
+   ],
+   "devices": [
+    {
+     "name": "D.solo",
+     "bars": "1",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.close",
+     "bars": "73",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.trade",
+     "bars": "19-21,29-30,35-36,47-49,57-62,66-67",
+     "definition": "detected: 18 bars"
+    },
+    {
+     "name": "D.imitate",
+     "bars": "7,18,20,47,49,66",
+     "definition": "detected: 6 bars"
+    },
+    {
+     "name": "D.sequence.down",
+     "bars": "26-28,45-47,54-56",
+     "definition": "detected: 9 bars"
+    },
+    {
+     "name": "D.sequence.up",
+     "bars": "42-44,49-51,59-61,66-68",
+     "definition": "detected: 12 bars"
+    }
+   ],
+   "rules": [
+    {
+     "name": "R.motoPerpetuo",
+     "definition": "detected: >=90% of body bars run a fast stream"
+    }
+   ]
+  },
+  {
+   "piece_id": 1416,
+   "mode": "major",
+   "tonic": "F",
+   "voices": 2,
+   "figures": [
+    {
+     "name": "F.arpeggio",
+     "bars": "S:6,9-16,22-30,33-35,68-69,118,121-128,134-142,145-147;A:10-18,20-25,27-28,34-35,68,74,96,122-130,132-137,139-140,146-147",
+     "definition": "detected in 85 voice-bar cells"
+    },
+    {
+     "name": "F.hold",
+     "bars": "S:1-2,6,17-18,37,39,41-42,44,46-47,49,55-57,61-62,64,66,70,74-75,84-86,90-91,93,95,98,100-101,103,105-106,108,112-114,118,129-130,149;A:5-6,18,29-30,36,40-42,46-47,49,54,56-57,59,61-62,64,69-70,75,83,85-86,88,90-91,93,99-101,105-106,108,117-118,130,141-142,148-149",
+     "definition": "detected in 86 voice-bar cells"
+    },
+    {
+     "name": "F.osc_axis",
+     "bars": "S:4,8,30-32,35,43,58,69,77,87,102,111,116,120,142-144,147;A:8,26,32,37,43,58,72,81,87,102,120,138,144,149",
+     "definition": "detected in 33 voice-bar cells"
+    },
+    {
+     "name": "F.scale",
+     "bars": "S:3,5,8-9,19,21,29,32-33,39,42-43,45,48,50,59,67,70-73,76,78-82,88,96,98,101-102,104,107,109,115,117,120-121,131,133,141,144-145;A:7,9,21,31,33,44,51,54,57-58,60,63,65,71,73,75-80,83,86-87,89,92,94,103,110,112-115,119,121,133,143,145",
+     "definition": "detected in 82 voice-bar cells"
+    },
+    {
+     "name": "F.trill",
+     "bars": "S:36,52",
+     "definition": "detected in 2 voice-bar cells"
+    },
+    {
+     "name": "V.neighbour",
+     "bars": "S:7,36,40,51,54,63,65,72-73,79-80,83,92,94,99,110,148;A:19-20,39,48,50,52,55,66,77-80,84,95,98,107,109,111,132",
+     "definition": "detected in 36 voice-bar cells"
+    },
+    {
+     "name": "V.turn",
+     "bars": "S:44,60,89,103,119;A:45,59,88,104,131",
+     "definition": "detected in 10 voice-bar cells"
+    }
+   ],
+   "devices": [
+    {
+     "name": "D.solo",
+     "bars": "1-4",
+     "definition": "detected: 4 bars"
+    },
+    {
+     "name": "D.close",
+     "bars": "148-149",
+     "definition": "detected: 2 bars"
+    },
+    {
+     "name": "D.trade",
+     "bars": "7-16,19-28,31-35,43-45,50-52,58-60,67-68,72-73,77-80,87-89,102-104,109-111,119-128,131-140,143-147",
+     "definition": "detected: 76 bars"
+    },
+    {
+     "name": "D.modulate",
+     "bars": "106-107",
+     "definition": "detected: 2 bars"
+    },
+    {
+     "name": "D.sequence.down",
+     "bars": "11-17,25-29,59-61,96-98,122-129,137-141",
+     "definition": "detected: 31 bars"
+    },
+    {
+     "name": "D.sequence.up",
+     "bars": "64-66,105-107,115-117",
+     "definition": "detected: 9 bars"
+    }
+   ],
+   "rules": []
+  },
+  {
+   "piece_id": 1418,
+   "mode": "minor",
+   "tonic": "A",
+   "voices": 2,
+   "figures": [
+    {
+     "name": "F.arpeggio",
+     "bars": "S:27,78,86,88,90-91;A:59,65,67-68",
+     "definition": "detected in 10 voice-bar cells"
+    },
+    {
+     "name": "F.hold",
+     "bars": "S:9-12,17-30,32-36,41,43-51,54-55,58-73,79-80,82-85,95,97-103,105-108;A:1-4,9,11-19,22-23,26-44,49-62,72-81,83-84,86-99,105-108",
+     "definition": "detected in 148 voice-bar cells"
+    },
+    {
+     "name": "F.osc_axis",
+     "bars": "S:13-16,29,37-40,52,56,74-77,81,86-89,91-92,97;A:5-8,20,24,34,45-48,61,63-70,82,85,95,100-103",
+     "definition": "detected in 50 voice-bar cells"
+    },
+    {
+     "name": "F.scale",
+     "bars": "S:21,25,31,52-53,56-57,78,81,93,96,104-105;A:17,20-21,24-25,33,53,57,82,85,104",
+     "definition": "detected in 24 voice-bar cells"
+    },
+    {
+     "name": "F.suspension",
+     "bars": "S:14-15,17,26,28,30,38-39,41,75-76,86-87,89,91,93,96,104,107",
+     "definition": "detected in 19 voice-bar cells"
+    },
+    {
+     "name": "F.trill",
+     "bars": "S:11-12,35-36,43,50-51,54-55,72-73,79-80,86,91,93-94,98,107;A:3-4,11,18-19,22-23,33,35,43-44,49,72,83-84,98-99",
+     "definition": "detected in 36 voice-bar cells"
+    },
+    {
+     "name": "V.neighbour",
+     "bars": "S:26,28,30,42,45,53,57,64,66,68,82,96,100,107;A:10,13,21,25,37,58,60,62,71,74,87,89,91,105-106",
+     "definition": "detected in 29 voice-bar cells"
+    },
+    {
+     "name": "V.turn",
+     "bars": "S:49",
+     "definition": "detected in 1 voice-bar cells"
+    }
+   ],
+   "devices": [
+    {
+     "name": "D.solo",
+     "bars": "1-8",
+     "definition": "detected: 8 bars"
+    },
+    {
+     "name": "D.close",
+     "bars": "108",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.trade",
+     "bars": "13-14,16-31,37-38,45-46,48-63,74-75,79-85,92-94,100-101,103-107",
+     "definition": "detected: 57 bars"
+    },
+    {
+     "name": "D.sequence.down",
+     "bars": "23-25,34-36,40-42,84-86",
+     "definition": "detected: 12 bars"
+    },
+    {
+     "name": "D.sequence.up",
+     "bars": "4-6,89-91",
+     "definition": "detected: 6 bars"
+    }
+   ],
+   "rules": []
+  }
+ ]
+}

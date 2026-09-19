@@ -230,7 +230,11 @@ genre           ::= form: STRING                          # the retired `composi
                     subject_length_source: STRING         # optional; a data/mined slice whose
                                                           # subject_length.yaml the seed draws
                                                           # subject_length_bars from (#0468); a
-                                                          # brief stating subject_length_bars pins it
+                                                          # brief stating subject_length_bars pins it.
+                                                          # That artefact carries a corpus stamp, a
+                                                          # population and a second `theme_entry_*`
+                                                          # series since 2026-09-18; the loader reads
+                                                          # its `bars:` mapping and nothing else
                     subject_rhythm_source: "inventions" | "canon"
                                                           # optional; default "inventions". WHICH mined
                                                           # table the product-A composer draws its

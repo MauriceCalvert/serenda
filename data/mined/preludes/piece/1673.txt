@@ -1,0 +1,54 @@
+### BWV 902 Prelude  (id 1673)
+metre 4/4 | 56 bars | 1279 notes | 4 streams | durationDoubt 159
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.057292 wn | 974 slots | 871 filled | occupancy 0.8943 | longest gap 4 @ 27.7866
+
+STREAMS
+  7363       C2-C5    36st  367 notes
+  7362       D2-B5    45st  241 notes
+  7361       E2-C6    44st  570 notes
+  7360       B3-A5    22st  101 notes
+
+CURRENCY
+  16th x460 | 8th x277 | 0.0573 x219 | 32nd x110 | quarter x30 | d-8th x21 | 0.1198 x20 | 0.0365 x12 | 0.1146 x9 | 0.5573 x9 | 0.1823 x9 | d-quarter x8 | 0.0286 x8 | 0.0417 x7 | 0.0104 x7 | 0.0260 x7 | 0.1302 x6 | 0.0677 x6 | 0.0052 x5 | 0.3125 x4 | 0.0208 x4 | 2.1250 x3 | 2.0000 x3 | 0.3177 x3 | 0.1510 x3 | 0.2188 x2 | 0.4375 x2 | 0.3073 x2 | half x2 | 0.1562 x2 | 1.3802 x1 | 0.5677 x1 | 0.3802 x1 | whole x1 | 1.1198 x1 | 0.8073 x1 | 0.5052 x1 | 0.2292 x1 | 0.2448 x1 | 1.5000 x1 | 0.8125 x1 | 0.5469 x1 | 0.4427 x1 | 0.4062 x1 | 0.2812 x1 | 0.2760 x1 | 0.1042 x1 | 1.1250 x1 | 0.0469 x1
+
+TEXTURE
+  crossings 0 | dovetail 3265
+  doubling  none
+
+LANDMARKS
+  climax  C6 b16 (7361)
+  nadir   C2 b38 (7363)
+
+RECURRENCE (4 bar pairs)
+  literal    b1~b41[+0,+0] b2~b42[+0,+0] b3~b43[+0,+0]
+  exchanged  b9~b10[-12,+12]
+
+HYGIENE
+  rare duration '0.0469' (1x)
+  rare duration '0.1042' (1x)
+  rare duration '0.1562' (2x)
+  rare duration '0.2188' (2x)
+  rare duration '0.2292' (1x)
+  rare duration '0.2448' (1x)
+  rare duration '0.2760' (1x)
+  rare duration '0.2812' (1x)
+  rare duration '0.3073' (2x)
+  rare duration '0.3802' (1x)
+  rare duration '0.4062' (1x)
+  rare duration '0.4375' (2x)
+  rare duration '0.4427' (1x)
+  rare duration '0.5052' (1x)
+  rare duration '0.5469' (1x)
+  rare duration '0.5677' (1x)
+  rare duration '0.8073' (1x)
+  rare duration '0.8125' (1x)
+  rare duration '1.1198' (1x)
+  rare duration '1.1250' (1x)
+  rare duration '1.3802' (1x)
+  rare duration '1.5000' (1x)
+  rare duration 'half' (2x)
+  rare duration 'whole' (1x)
+  stranded onset at 28 (4 grid units clear)

@@ -1,6 +1,12 @@
 # Algorithmic fingerprints — the campaign
 
-**Status: PLAN v2, 2026-09-18. Nothing built.** Seeded by the external 25/30 assessment of
+**Status: PLAN v2 + STEP 0 MEASURED (session S1, 2026-09-18).** The measurement tools are built
+and the four slices are re-mined on the 2026-09-17 corpus; §3 now carries the numbers with their
+populations, and §9 records what they refuted. **No engine code is built.** The numbers are
+PROVISIONAL until the operator declares the corpus frozen, and one ruling is owed before W3's
+prelude arm: the six cello preludes the rebuild put into the `preludes` slice (§3.0).
+
+Seeded by the external 25/30 assessment of
 `publish/001_Duetto_G_Major_Harpsichord` (its `assessment.md`), read against that piece's `.trace`,
 `.note` and `.brief`, the live designs (`planner_authority.md` + `_rejected`, `bicinium_genre.md`,
 `interior_cadence_confirmation.md`, `register_authority.md`), the mined invention slice
@@ -157,109 +163,277 @@ detector's floor is 3 (`detect_seq.SEQ_MIN_BARS`); the grid never gives an episo
 
 ---
 
-## 3 · Corpus facts in hand, and what Step 0 measures
+## 3 · The Step 0 measurements — MEASURED 2026-09-18 (session S1)
 
-**Caveat that governs everything below: the mined invention slice is stale.**
-`data/mined/inventions/run.json` is stamped against the 2026-08-03 corpus; `canonical.db` was rebuilt
-2026-09-17 and the movement ids moved (mined 1348 now denotes BWV 578, 1352 BWV 582, 1359 BWV 588;
-BWV 772 is now id 1385), the tier2 listings cap at 12 entries, and even a stable id disagrees with
-today's `tTheme` (id 13: 7 listed entries, 6 today). Nothing below is quoted from that slice as a
-population; Step 0 regenerates it first and keys every measurement by `catalog_number`.
+**Provenance.** Four slices re-mined on the 2026-09-17 `canonical.db`
+(`load/quantise/select/pin/decorate @2.0.0@2026-09-17T15:23:02`, `interpret 3.0.0@2026-09-17`);
+every artefact below carries that stamp and states its own population and caveats. The tools are
+`tools/mine_{subject_length,entry_spacing,beat_verticals,interior_cadence,sequence_spans,episode_material,walk_panels}.py`,
+each taking `--slice` as an argument (M010) with a pure core under `src/analysis/`. The stale
+2026-08-03 figures this section used to quote are gone.
 
-**In hand, with the population stated:**
+**Numbers here are PROVISIONAL until the corpus is declared frozen** (the specs' §6 rule; master's
+#0474 and the cello-split's open items can rebuild the DB, and a rebuild invalidates every id-carrying
+artefact). Everything is re-runnable: one command chain plus seven tools.
 
-- **Inter-entry gaps in the inventions are not one period, and they are not two modes either.**
-  Over the 10 inventions with fewer than 25 detected entries (`tTheme`, `head-restatement`, exact
-  0.85 and contour 0.5 rows; n = 127 gaps in bars by each movement's metre) the histogram is
-  0–0.5: 15 · 0.5–1: 27 · 1–2: 26 · 2–3: 31 · 3–5: 17 · 5–8: 6 · ≥8: 5 — a plateau from 0.5 to 3
-  bars with a right tail. Per piece: BWV 775 (3/8) 2.0, 23.0, 2.3, 15.7, 2.0; BWV 777 (3/8) 4.0,
-  20.0, 18.0, 4.0; BWV 783 (12/8) 2.0, 2.0, 1.0, 5.0, 3.5, 1.0, 2.5; BWV 785 (4/4) 1.0, 2.9, 6.1,
-  1.0, 2.9, 5.7, 7.3, then 1.0 ×4; BWV 782 (4/4) 4.8, 1.6, 2.0, 0.9, 0.3, 8.3, 2.5, 1.0; **BWV 773
-  runs ~2 bars for 8 of 12 gaps** (2.0, 2.3, 2.0, 2.1, 0.3, 3.4, 2.3, 2.0, 2.1, 0.3, 3.4, 2.0). The
-  other five (776, 778, 779, 780, 784) carry 32–125 contour rows each — head restatements inside
-  running figuration, not entries. **So the D018 argument is "no fixed period shared by every
-  seed", not "Bach never runs a period."**
-- **Bach's sequence panels run 3–5 bars, with a 3-bar detector floor.** `grammars/inventions.yaml`
-  `span_bars`: `D.sequence.down` 3 (21 runs, 3–5), `D.sequence.up` 3 (12 runs, 3–4), `D.modulate` 2
-  (2–4), `D.pedal` 4, `D.solo` 1 (1–2); `D.trade` is the **ground** (median 20 bars, the residual,
-  detected across ~95 % of each movement) and `D.imitate` a per-bar point. `detect_seq.SEQ_MIN_BARS
-  = 3`, so a 2-bar sequence is undetectable; ~2.2 sequence panels per invention. What the grammar
-  states is: one ground block with about two panels cut into it.
-- **The Duetti** (today's `tTheme` = `head-restatement`, exact 0.85 / contour 0.5; `tCadence` =
-  `degree-arrival`, 0.55–0.9, arrest and elided arms indistinguishable; `authored-heuristic` is the
-  classification method, not these tables'). BWV 802 (Em, 3/4, 73 bars): 19 entry rows (17 subject
-  at 0.85), **piles** at 18–21 and 46–49 (four entries one bar apart), residual spans between
-  detected entries 0.6–10.6 bars, one cadence (final). BWV 803 (F, 2/4, 149 bars, the operator's
-  target): 46 entry rows, **41 at contour confidence**, in four blocks (39–49, 54–66, 83–95, 98–108)
-  each repeating the identical gap string 0.5 / 2.0 / 0.5 / 2.0 / 0.5 / 1.25 / 0.5 / 2.0 / 0.5 in
-  both voices — a sequential, invertible passage read as entries; between blocks 5.3, 12, 21, 6.4,
-  10.5 and 2.9 bars; 36 `degree-arrival` rows (14 PAC incl. a duplicated final, 11 IAC, 9 HC,
-  2 deceptive), consecutive PACs 1–2 bars apart at 18→20 and 130→132, 12 of 35 within a bar of a
-  detected entry — **a detector hypothesis, not "36 cadences"**. BWV 804 (G, 12/8, 39 bars): 38
-  entry rows, 37 contour; 4 cadences (PAC G b3, HC Em b11, PAC Bm b20, final). BWV 805 (Am, 2/2,
-  108 bars): 29 rows (27 contour); the gap pattern 8 / 0.5 / 10.6 / 4 / 0.9 / 2.1 / 2 recurs exactly
-  (sectional); episode rows 2.6–9.4 bars; 11 cadences (9 IAC at 0.75, PAC G b65, final).
-  **Shape, as a hypothesis for Step 0: entry piles at the peaks, long modulating episodes between,
-  and stated interior arrivals in three of four.** The duetti's subject lengths are not in the corpus
-  (`tTheme` heads read 0.4–2 bars); "four bars and more" is musicological until measured.
-- **Preludes** (`prelude_interior_cadence.yaml`, 96 movements, 338 interior rows, the file's own
-  header: a **lower bound**, 43 of 96 at zero, 26 % of rows from BWV 846/846a duplicated at every
-  half-bar): IAC 50 %, HC 28 %, PAC 7.4 %, deceptive 4.4 %; median 1 per piece. The PAC is not
-  dominant-specific (V: 8 of 71; I: 8 of 109). After #0326's elided arm the inventions carry 0–3
-  interior rows each (17 over 15).
-- **Bach's parallel rate under the note-to-note rule**: 16 `parallel_perfect` over the 14 barrable
-  inventions (`checker_bach_calibration.md`). No beat-level rate exists yet.
-- **Subject length**: `subject_length.yaml` bars {1: 4, 2: 2}, from the 6 of 15 inventions whose
-  second voice enters after a solo opening.
+### 3.0 What the regeneration itself said
 
-**Step 0 — one measuring session, before any code. Every number keyed by `catalog_number`, in
-bars by the movement's own metre, per piece (D018 wants the spread), exact and contour rows
-reported apart, same-offset two-voice rows excluded, half-bar head restatements inside a sequence
-excluded.**
+| slice | selected / barrable | against §2.2's expectation |
+|---|---|---|
+| `inventions` | 15 / 15 | as expected |
+| `preludes` | **102 / 102** | expected 97 / 96 — see below |
+| `duetti` | 4 / 4 | as expected |
+| `sinfonias` | 15 / 15 | as expected |
 
-1. **Regenerate `data/mined/inventions`** (and its `decorated/`, `tier2/`) on the 2026-09-17
-   `canonical.db`; **mine the duetti slice** (`tools\analyse.cmd --genre duet --name duetti`, main
-   checkout only — the DBs live there; four preferred movements); re-mine `sinfonias` as a full slice
-   if the sinfonia is to name its own grammar. Promotion of any new grammar to
-   `data/grammars/device_schedule/` is a separate act that needs the operator's ruling before a genre
-   names it.
-2. **Entry population and spacing**, inventions + duetti (+ sinfonias): define the population first
-   (exact rows; contour rows only where a hand-check confirms them — BWV 779's 125 rows and BWV 803's
-   blocks are the test cases), then the gap list per piece, and **define pile and stretch
-   numerically before measuring** (proposed: pile = gap ≤ subject length; stretch = gap ≥ 2 ×
-   subject length). Then **where the piles sit**: at which key-journey station (far point? tonic
-   return?) and at which panel seam. No pile detector exists (`D.imitate` is a per-bar point); this
-   item defines one.
-3. **Strong-beat octaves in Bach**, from the regenerated `decorated/` files (inventions, preludes,
-   duetti): share of beats where the two voices sound a perfect octave/unison, share of consecutive
-   beats forming octave→octave with a passing note between, contrary octaves — with the beat unit
-   per metre class (`theory.metre_beats`: the eighth in 3/8, the quarter in 4/4 and 3/4, the dotted
-   quarter in 9/8 and 12/8) and **a per-piece distribution, not one mean**. W4's ceiling.
-4. **Interior cadence vocabulary by station**, inventions + duetti, after cadence hygiene:
-   deduplicate `tCadence` (187 duplicate movement/bar/type rows in the corpus; BWV 803's final stored
-   twice; BWV 846 at every half-bar), exclude rows within a bar of a detected entry or inside a
-   detected sequence, impose a minimum spacing, and separate the arrest and elided arms if the
-   detector can be made to say which fired. W3's table.
-5. **Sub-3-bar sequences**: measure 2-bar sequence panels directly (the detector floor hides them)
-   before any claim about Bach's shortest episode.
-6. **Episode material and follower transforms** in the duetti and inventions: head vs tail vs
-   countersubject vs free; the rate of held-note / suspension textures; whether the follower's rhythm
-   transform mirrors the leader's (the code keeps it mirrored "deliberately, operator ruling
-   2026-09-15", `episode_planner_build._plan_one_episode`). W6's alphabet.
-7. **How many panels a walk yields** on the promoted inventions grammar (member paths: one ground +
-   1–4 panels), so W1's prediction is derived, not asserted.
-8. **The duetti's subject lengths** (voice-B entry after voice-A, as `subject_length.yaml` measures;
-   BWV 802 opens solo), before W7 leans on "four bars".
-9. **The 2-bar frames' stretto failure**: of the complex 2-bar survivors, how many pass the self-stretto
-   gate alone, the answer-stretto gate alone, and both — the double gate's cost, per frame (R6).
-10. **Per-genre affect curves in use** and the band each puts above `STRETTO_DEV_TENSION` (R2), for
-    the record only: W2 stops reading the curve for devices.
-11. **The F♯1 cause** in duetto G/1 bars 5/17/41: which of `_compute_register`, `_assign_octaves` or
-    the carrier ranking seats the bass band at the compass floor. Added to #0466 with the answer.
+**The prelude slice grew by six, and it matters.** The 2026-09-17 rebuild split the cello suites, so
+`--genre prelude --max-actuators 4` now also selects **BWV 1007–1012**, six CELLO preludes, beside
+the 96 keyboard/lute ones (measured, not inferred: `added` is exactly those six, `dropped` is empty;
+the 97th of the old run was its one unbarrable movement). They are not distinguishable by texture —
+their encodings carry two actuators like the keyboard ones. Consequences: W3's prelude cadence table
+would pool six one-instrument works with 96 keyboard ones, and `tools/mine_cello_prelude_arc.py`
+reads `data/mined/preludes/{break_grammar,prelude_interior_cadence,prelude_journey}.yaml` as its
+**keyboard reference**, which regenerating would put the cello preludes inside their own comparator.
+**So those three files and `register_frame.yaml` were deliberately LEFT on the 2026-08-03 stamp**,
+visibly stale rather than silently contaminated, and every new artefact names the six in its
+`caveats:`. **Whether the prelude slice should exclude them is an operator ruling, owed before W3's
+prelude arm.**
 
-Every number goes into this doc with population and confidence (`planner_authority.md`'s
-discipline). Nothing here learns a structure (rejected §4): rates and spans informing an authored
-form.
+The mined device grammar is unmoved by the rebuild: `inventions.yaml` still states `D.modulate` 2
+(2–4), `D.pedal` 4, `D.sequence.down` 3 (21 runs, 3–5), `D.sequence.up` 3 (12 runs, 3–4), `D.solo` 1
+(9 runs, 1–2), `D.trade` 20 (ground, 12–54), and `invention_journey.yaml` regenerated
+byte-identically apart from its stamp. `git status data/grammars` is empty: nothing was promoted.
+
+### 3.1 Item 8 first — the subject length, and the instrument that could measure it
+
+`data/mined/<slice>/subject_length.yaml`. **The ONSET method the campaign inherited (voice B's entry
+after voice A, read off the notes) measures the inventions and almost nothing else**, and that is a
+property of the repertoire, not a bug: it measured 6 of 15 inventions, **3 of 4 duetti and 0 of 15
+sinfonias**. In every sinfonia the low actuator sounds at offset 0 and a second enters a 16th or an
+8th later (the anacrusis pickup), so the first-onset gap is under a beat; and BWV 802 is refused by
+the method's own `a_silent` test because its top voice states the subject and then RESTS while the
+bass answers — a fugal exposition, which a test built for the inventions' continuous countersubject
+reads as a solo handover.
+
+**So a second instrument was built: the corpus's own head-to-answer distance (`tTheme`).** It agrees
+with the onset method EXACTLY on all six inventions the latter can measure (1/2, 2, 3/4, 3/4, 3/4,
+9/8 whole notes), which is why it is trusted where the first is silent, and it carries an
+`overlaps_head` flag for the case it must not be trusted at all (an answer beginning inside the head
+is a stretto or a mislabelled accompanied opening, not a distance: BWV 778, 784, 794, 797).
+
+- **Inventions.** `bars: {1: 4, 2: 2}` from the same six works — the P1 census reproduced exactly, and
+  the map `brief_resolver_subject_length` draws from is unchanged.
+- **Duetti (item 8, answered).** By the corpus's own instrument, in bars of each movement's metre:
+  **BWV 802 = 6 (3/4), BWV 803 = 17.25 (2/4), BWV 804 = 2.125 (12/8), BWV 805 = 8 (2/2)**; none
+  overlaps its head. "Four bars and more" holds for three of four. BWV 803's 17.25 bars is an
+  outlier — the detector's first stated answer is far into the piece — and **W7 must weigh it rather
+  than average it.** The onset method's own three (2, 3/8 and 8 whole notes) disagree with it for
+  802 and 804 and are the weaker reading.
+- **Sinfonias.** 14 of 15 carry a stated answer (BWV 789 none), 2 of those overlap. The 12 usable
+  distances run **0.875 to 15.6 bars** — no central value worth quoting, which is itself the finding:
+  a sinfonia's subject length is not one number.
+- **`bars:` counts ONLY the onset measurements**, so the duetti's is `{1: 1, 2: 1, 8: 1}` and the
+  sinfonias' is empty. Neither is fit to draw from. **W7's ruling owes which series a genre draws.**
+
+### 3.2 Item 2 — entries, their spacing, and where the piles actually sit
+
+`data/mined/<slice>/entry_spacing.yaml`. Populations are stated apart: `exact` (the corpus's exact
+head restatements — `head`, `answer`, `ritornello`, and `subject` at 0.85) and `all` (those plus the
+contour `subject` rows at 0.5). **The hand-check verdict (§4.2.1 of the spec) is `exact` for every
+slice**, and the artefacts record it as `population_ruling`. The classes are defined against each
+movement's OWN subject: `pile` ≤ subject, `stretch` ≥ 2 × subject, `link` between.
+
+| slice | works measured | exact histogram (bars: 0–0.5 / 0.5–1 / 1–2 / 2–3 / 3–5 / 5–8 / 8+) | per-work median gap p10/p50/p90 |
+|---|---|---|---|
+| inventions | 13 (2 refused: no stated length) | 2 / 6 / 10 / 15 / 8 / 7 / 14 | 1 / 2.83 / 6 bars |
+| duetti | 4 | 4 / 0 / 6 / 2 / 1 / 4 / 13 | 1 / 8 / 15 bars |
+| sinfonias | 12 (3 refused) | 0 / 1 / 5 / 5 / 9 / 3 / 10 | 2.25 / 4.81 / 13.9 bars |
+
+On the `all` population the inventions' median gap falls to 1.6 bars and the mass moves under half a
+bar (192 of 373 gaps), which is what a contour row is: a head shape inside running figuration.
+**BWV 773's ~2-bar string is reproduced exactly** (2.0, 2.25, 2.0, 2.06, 0.25, 3.44, 2.25, 2.0, 2.06,
+0.25, 3.44, 2.0), and 776/778/779/780/784 carry ≤ 8 exact entries each — both the predictions this
+campaign made before the tool existed. **The D018 claim stands as stated and no wider**: there is no
+period shared across the slice, and BWV 773 runs one.
+
+**THE PILE IS AN EXPOSITION PHENOMENON, AND THE FAR POINT DOES NOT ATTRACT IT.** Read against each
+station's own share of the slice's bars — the denominator without which a station count means
+nothing:
+
+| slice | piles by station (exposition / middle / far_point / return) | that station's share of bars |
+|---|---|---|
+| inventions | 13 / 5 / **2** / 3 | 0.137 / 0.572 / **0.083** / 0.209 |
+| duetti | 2 / 4 / **0** / 0 | 0.060 / 0.840 / **0.030** / 0.070 |
+| sinfonias | 12 / 1 / **0** / 1 | 0.125 / 0.644 / **0.080** / 0.151 |
+
+Across the three slices **2 of 43 piles sit at the far point**, against ~3.4 expected at the base
+rate; the exposition holds 27 of 43 on 12 % of the bars. **This refutes W1's stated mechanism ("the
+far point places a pile") and W2's ("the far point takes the pile") on Bach's own data**, and it
+refutes the reading of BWV 802 the v2 charter rested them on: the piles at bars 18–21 and 46–49 are
+reproduced exactly by the tool — and both sit at the `middle` station, not the far point. W1 and W2
+must re-derive their placement law from this table before they build; §9 records the refutation.
+
+**The `link` class is nearly empty in the exact population** (6 gaps in the inventions, 6 in the
+duetti, 4 in the sinfonias), because for a subject of length *s* the link band is the open interval
+(*s*, 2*s*) — one quarter-note wide for a half-note subject. W1's "link population the engine blends"
+has no corpus ground at `exact`; on `all` it is populated. That is a definition question W1 owes, not
+a number to widen here.
+
+Two caveats the artefacts carry and a reader must weigh. Same-offset rows in two actuators are merged
+as ONE entry (37 merges in the inventions, 7 in the sinfonias, 2 in the duetti). And a station is read
+off `tKeyArea` rows stated at BAR granularity, so a movement opening with a one-bar home area has a
+one-bar exposition — the detector's resolution, not a form claim.
+
+### 3.3 Item 3 — W4's ceiling: beat-level octaves, measured
+
+`data/mined/<slice>/beat_verticals.yaml`, over the TWO-ACTUATOR movements of each slice, on the
+metre's own beat. A beat where either voice rests is OPEN and stays out of every denominator.
+
+| slice | works | octave-beat share p10/p50/p90 | downbeat-octave share | consecutive-octave share |
+|---|---|---|---|---|
+| inventions | 15 | 0.043 / **0.105** / 0.136 | 0.042 / 0.088 / 0.118 | 0.0 / **0.0** / 0.029 |
+| duetti | 4 | 0.040 / **0.060** / 0.060 | 0.010 / 0.037 / 0.079 | 0.0 / 0.008 / 0.014 |
+| preludes (2-voice subset) | 40 | 0.0 / **0.063** / 0.195 | 0.0 / 0.056 / 0.167 | 0.0 / 0.0 / 0.009 |
+
+**Bach sounds an octave on about a tenth of the sounding beats of an invention** — the prediction
+that no piece measures zero is met — **and he reaches a second octave a beat later, with the voices
+moving, 11 times in 1,379 consecutive pairs (0.8 %).** The split of those beat-to-beat octaves is the
+part W4's predicate has to get right:
+
+| slice | held (one sonority) | oblique | similar | contrary | consecutive pairs |
+|---|---|---|---|---|---|
+| inventions | 26 | 2 | 2 | 7 | 1,379 |
+| duetti | 6 | 1 | 3 | 0 | 715 |
+| preludes (2-voice) | 35 | 9 | 3 | 3 | 4,353 |
+
+Two things follow. The `held` class — neither voice moved — is the majority of every slice's
+beat-to-beat octaves and is **one sonority, not a fault**; a metric predicate that counted it would
+report a fault on a tied note. And **contrary motion is the commonest MOVING case in the inventions
+(7 of 11)**, which is exactly the class D013 exempts by design and the class the duetto's bar 32 is
+made of. W4's ceiling is the per-piece p90 of the moving share: **2.9 % (inventions), 1.4 % (duetti),
+0.9 % (preludes)** — not a mean, and not zero.
+
+### 3.4 Item 4 — interior cadences, raw, cleaned, and by station
+
+`data/mined/<slice>/interior_cadence.yaml`. Four hygiene passes, each counted: duplicate rows, rows
+closer than two bars (keep the stronger), rows within one bar of an exact entry, rows inside a
+detected sequence.
+
+| slice | raw rows | cleaned rows | raw median/piece | cleaned median/piece | hygiene (dup / spacing / entry / sequence) |
+|---|---|---|---|---|---|
+| preludes | 463 | **219** | 3 | **1** | 39 / 88 / 68 / 49 |
+| inventions | 17 | 9 | 1 | 1 | 0 / 0 / 7 / 1 |
+| duetti | 48 | 25 | 3 | 1 | 0 / 4 / 9 / 10 |
+| sinfonias | 38 | 19 | 1 | 1 | 0 / 3 / 12 / 4 |
+
+The prediction — preludes well under 338 cleaned, median 1 — is met. **The type mix is not.**
+
+**THE CORPUS REBUILD CHANGED THE PRELUDE CADENCE VOCABULARY, and the pinned W3 grading rests on the
+superseded one.** Over the SAME 96 works, the old artefact holds 338 rows at IAC 50 % / HC 28 % /
+**PAC 7.4 %**; today's holds 462 at IAC 36.6 % / **PAC 32.3 %** / HC 20.6 %. Every old row survives —
+the 124 additions are almost all PAC at strength 5 (BWV 806 went from one interior row to four, BWV
+810 from none to four). The interpret pass is the same version; its INPUT changed. This is a
+measurement, not a judgement about which reading is better, and it is recorded here because
+`interior_cadence_confirmation.md` §5's mapping ("PAC is the minority; the IAC/HC pair is the
+vocabulary") was derived from the superseded mix. **W3 re-derives its grade table from the cleaned
+series here, and the six cello preludes must be ruled on first.**
+
+By station, on the cleaned series, the stations are not equally served: the preludes put PAC 64 /
+IAC 47 / HC 21 in the middle, PAC 21 / HC 13 / IAC 6 at the return and only PAC 8 / IAC 7 / HC 3 at
+the far point; the inventions state 7 PACs in the middle and nothing at all at the exposition or the
+far point; the duetti IAC 14 / PAC 8 / HC 1 in the middle and nothing at the far point. **Across all
+four slices the far point earns 4 interior cadences** — the same shape as the pile finding, from a
+different instrument.
+
+### 3.5 Item 5 — how much the detector's three-bar floor hides
+
+`data/mined/<slice>/sequence_spans.yaml`, the same search at `min_bars` 2 and 3.
+
+| slice | runs at floor 3 (down / up) | runs at floor 2 (down / up) | of which 2 bars long |
+|---|---|---|---|
+| inventions | 21 / 12 | 99 / 100 | 78 / 88 |
+| duetti | 17 / 9 | 87 / 62 | 70 / 53 |
+| sinfonias | 21 / 9 | 117 / 89 | 96 / 80 |
+| preludes | 198 / 113 | 1,230 / 989 | 1,032 / 876 |
+
+Floor 3 reproduces the mined grammar exactly (21 and 12 runs for the inventions, 3–5 and 3–4 bars),
+which cross-validates the whole chain. **Five of every six constant-root-motion runs are two bars
+long** — but a two-bar run is ONE repetition of a root step, a progression that may or may not be
+heard as a sequence, and the artefact says so. Read it as the ceiling on how many short sequences
+there could be, never as a count of sequences Bach wrote. The per-direction step histograms are in
+the artefact (`D.sequence.down` in the inventions: 40 runs at −1, 30 at +3, 29 at −2) and are what
+W6's sequence-interval draw reads.
+
+**`in_sequence` is read at floor 3, not floor 2, and that is measured**: at floor 2 the flag
+SATURATES — all twelve of BWV 772's exact entries sit inside a two-bar run — because this music is
+made of constant root motion. The spec's `min_bars=2` for that predicate is corrected in §9.
+
+### 3.6 Item 6 — what an episode is made of
+
+`data/mined/<slice>/episode_material.yaml`, over the two-voice movements with a stated subject length.
+
+| slice | episodes | upper: head / tail / cs / free | in a sequence | held episodes | mirrored-bar share | held-beat share |
+|---|---|---|---|---|---|---|
+| inventions | 89 (13 works) | 0 / 11 / 0 / 78 | 33 | 18 (20 %) | **0.083** | 0.068 |
+| duetti | 40 (4 works) | 0 / 2 / 0 / 38 | 15 | 4 (10 %) | **0.009** | 0.042 |
+
+Three readings, in order of how much weight they carry.
+
+1. **`head` is zero BY CONSTRUCTION and is not a finding.** The corpus defines an episode as the
+   ABSENCE of the head from the whole texture, so an exact head restatement inside one is excluded
+   before the mine sees it. The informative column is `tail`: **12 % of invention episodes spin the
+   subject's tail at an exact match.**
+2. **The `free` share is an upper bound, and a large one.** The match is exact over SEMITONE
+   intervals, and Bach spins the subject through DIATONIC sequence, which shifts them. A diatonic
+   matcher is W6's to specify; this mine must not invent one.
+3. **The mirrored-bar share is the number against the standing ruling.** `episode_planner_build`
+   keeps the follower's rhythm schedule mirrored ("deliberately, operator ruling 2026-09-15"). Bach
+   mirrors the two voices' duration multiset in **8.3 % of invention episode bars and 0.9 % of duetto
+   episode bars.** W6 owes an answer to that, and the ruling owes a re-reading.
+
+The pooled `held_bass_steps` (inventions: −2 and +2 eight times each, −12 six times, +1 five) are the
+direction of the bass under a held voice — W6's chain progression reads them. They are SIGNED
+SEMITONES, not diatonic steps: a diatonic step needs the local key, which the core is not given.
+
+### 3.7 Item 7 — how many panels a walk yields
+
+`data/mined/<slice>/walk_panels.yaml`, 50 compose seeds per length target on the promoted grammar,
+driven from `seed + SCHEDULE_RNG_SALT` (the stream `plan_devices` draws) without `forbid_start` and
+without the gather pass.
+
+Inventions at 45 target bars: 36 distinct device paths in 50 walks; **panels per walk 2–11**, and
+**SEQUENCE panels per walk 1 / 2 / 3 in 42 of 50 walks** (20 / 14 / 8). Panel spans 3 bars in 111 of
+204 panels. Ground residual 12–40 bars, median ~35.
+
+**The charter's "one ground block with two or three panels" was a claim about the SEQUENCE class and
+is met there; it is refuted for the all-device count**, which includes the per-bar points `D.imitate`
+and `D.solo`. Both counts are now written, and W1's prediction must name which it means (§9). For the
+preludes the same grammar yields 0–13 panels and 0–7 sequence panels at the same targets.
+
+### 3.8 Item 10 — the tension band each affect curve puts above `STRETTO_DEV_TENSION`
+
+Arithmetic over `data/rhetoric/tension_curves.yaml` at the piecewise-linear crossings of 0.75. For
+the record only: W2 stops reading the curve for devices.
+
+| curve | positions ≥ 0.75 | share of the span |
+|---|---|---|
+| `arch` (invention, duetto, sinfonia default) | 0.5625–0.825 | 0.262 |
+| `cumulative` | 0.745–1.0 | 0.255 |
+| `dramatic` | 0.21–0.5 | 0.290 |
+| `episodic` | 0.719–0.792 | 0.073 |
+| `calm`, `dance` | never | 0.0 |
+
+### 3.9 Still owed
+
+- **Item 9** (the 2-bar frames' stretto gates, per gate) needs a `src/subject_generator` per-gate
+  tally and is run at W7's start — `fingerprints_w7_subjects.md` §2–§3, deliberately out of S1's
+  no-`src`-engine scope.
+- **Item 11** (which seat puts the duetto's bass band at F♯1) needs a compose and the register trace;
+  it is W5's first step.
+- **The operator's ruling on the six cello preludes in the `preludes` slice** (§3.0), owed before
+  W3's prelude arm, W4's prelude cells and any re-mine of `break_grammar.yaml`,
+  `prelude_journey.yaml` or `register_frame.yaml`.
+- **The corpus freeze.** Until it is declared, every number above is provisional and the slices are
+  re-mined for good afterwards.
 
 ---
 
@@ -663,6 +837,24 @@ Reference compose (from a checkout root):
 | "V earns the occasional PAC" (preludes) | WEAKENED | I earns the same 8; dropped |
 | Sinfonia "reached" by F3/F4/F7 | WEAKENED | in the plan, not in sound; W8 named |
 
+**Refuted by the Step 0 measurements themselves (session S1, 2026-09-18).** These are corrections
+to the v2 charter and to `fingerprints_s0_measure.md`, made ON THE NUMBERS; the specs are corrected
+in the same commit.
+
+| v2 / spec claim | Verdict | What the measurement says |
+|---|---|---|
+| "the far point places a pile" (W1's entry-cause law, W2's pile placement) | **REFUTED** | 2 of 43 piles across three slices sit at the far point, against ~3.4 expected at its own share of bars; 27 of 43 sit in the exposition on 12 % of the bars. BWV 802's piles at 18–21 and 46–49 — the charter's own warrant — are reproduced exactly and are at the `middle` station (§3.2) |
+| the prelude slice is 97 selected / 96 barrable | **REFUTED** | 102 / 102: the cello-suite split put BWV 1007–1012 into `--genre prelude --max-actuators 4`. Nothing was dropped; the old 97th was its one unbarrable movement (§3.0) |
+| the prelude interior-cadence mix is IAC 50 % / HC 28 % / PAC 7.4 % | **REFUTED** | over the SAME 96 works the 2026-09-17 corpus states 462 rows at IAC 36.6 % / PAC 32.3 % / HC 20.6 %. Every old row survives; the 124 additions are almost all PAC at strength 5. `interior_cadence_confirmation.md` §5's mapping rests on the superseded mix (§3.4) |
+| the onset method measures a subject length for the duetti and sinfonias | **REFUTED** | 3 of 4 duetti, 0 of 15 sinfonias. A sinfonia's low actuator sounds at offset 0; BWV 802's top voice rests under its answer. A second instrument (the corpus's head-to-answer distance) was built and agrees exactly on all six inventions the first can measure (§3.1) |
+| the `head` row's span is a usable fallback subject length | **REFUTED** | `interpret_theme.HEAD` is five intervals, so it is six notes by construction and never a subject length. T2 falls back to the head-to-answer distance instead, and refuses a work that has neither |
+| `in_sequence` is read at a two-bar sequence floor (spec §4.2, §4.4) | **REFUTED** | at floor 2 the flag saturates: all twelve of BWV 772's exact entries sit inside a two-bar run. Both T2 and T4's hygiene read the DETECT floor of 3 (§3.5) |
+| "1–3 panels per walk at 40–50 bars" (spec §6) | **WEAKENED** | true of the SEQUENCE class (42 of 50 walks at 45 bars), false of the all-device count (2–11), which includes the per-bar points `D.imitate` and `D.solo`. Both are written; a prediction must name which it means (§3.7) |
+| "the PAC share stays a minority" in the cleaned preludes (spec §6) | **WEAKENED** | a minority of all rows (32 %) but the plurality type, and the largest at every station |
+| `episode_material` can measure the head share of an episode | **REFUTED as posed** | the corpus DEFINES an episode as the absence of the head, so `head` is zero by construction. The informative column is `tail` (12 % of invention episodes) and the `free` share is a large upper bound, because the match is exact over semitone intervals and Bach spins diatonically (§3.6) |
+| `theory/metre.py` is at 80 statements | corrected | it is 82, grandfathered; untouched either way |
+
+
 ---
 
 ## 10 · Handoff — what this doc is, and the session plan with the two parallel campaigns
@@ -686,7 +878,7 @@ slug; master's #0485 is a mix finding and the integrator renumbers).
 
 | Session | Item | Settle first (into this doc) |
 |---|---|---|
-| S1 | Step 0 | the measurement tools under `tools/` (genre and slice as arguments), their outputs committed under `data/mined/<slice>/` with provenance, the eleven numbers into §3 with population and confidence; the pile/stretch definition; the entry population definition. Stops: a detector artefact is recorded, never tuned; a number outside its stated band is re-measured or re-read. |
+| S1 | Step 0 | **DONE 2026-09-18.** Seven tools under `tools/` (slice as an argument), eight shared modules under `src/analysis/` and `src/theory/`, their outputs committed under `data/mined/<slice>/` with provenance, and items 1–8 and 10 written into §3 with their populations and caveats. The pile / link / stretch definition is the subject-relative one; the entry population is `exact` by the hand-check, with `all` always written beside it. Items 9 and 11 stay with W7 and W5. Every number is PROVISIONAL until the corpus freeze, and §9 records the five claims the measurements refuted. |
 | S2 | W1 + W2 | the fixed-point conditioning of `walk_schedule` and the journey reconciliation (a design, new); the entry-cause law and its data shape; the exhibition ledger's shape on `DeviceSchedule`; the retirement list (the constant, the three clocks, the interleave) and what replaces each in the same commit; predictions per matrix cell derived from Step 0 item 7. |
 | S3 | W3 | the grade table per genre from Step 0 item 4; which proto carries the approach in duple metres under B3; the annotation labels; the misattribution fix. |
 | S4 | W4 | the predicate's signature (beat length per metre class); the bill per call site (10 note-list sites, 10 four-pitch sites, the CP-SAT law); the cost term; the kind and tier entries; authored must-reject fixtures. |

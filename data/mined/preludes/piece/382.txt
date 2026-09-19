@@ -1,0 +1,41 @@
+### BWV 1009 Prelude  (id 382)
+metre 3/4 | 88 bars | 1033 notes | 2 streams | durationDoubt 5
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 1045 slots | 985 filled | occupancy 0.9426 | longest gap 11 @ 57.0625
+
+STREAMS
+  1817       C2-G4    31st  945 notes
+  1818       C2-D4    26st  88 notes
+
+CURRENCY
+  16th x969 | quarter x38 | 32nd x21 | 8th x2 | half x2 | 0.3125 x1
+
+TEXTURE
+  crossings 10 | dovetail 2
+  doubling  none
+
+LANDMARKS
+  climax  G4 b48 (1817)
+  nadir   C2 b2 (1817)
+
+RECURRENCE (15 bar pairs)
+  literal    b55~b57[+0]
+  transposed b3~b5[+12] b15~b17[+7] b21~b62[-2] b21~b64[-4] b21~b66[-9] b21~b68[-11] b37~b43[+5] b38~b40[+2] b62~b64[-2] b62~b66[-7] b62~b68[-9] b64~b66[-5]  (+2 more)
+
+HYGIENE
+  rare duration '0.3125' (1x)
+  rare duration '8th' (2x)
+  rare duration 'half' (2x)
+  stranded onset at 1.0625 (5 grid units clear)
+  stranded onset at 57.75 (12 grid units clear)
+  stranded onset at 59.25 (12 grid units clear)
+  stranded onset at 60 (12 grid units clear)
+  stranded onset at 60.25 (4 grid units clear)
+  stranded onset at 60.5 (4 grid units clear)
+  stranded onset at 60.75 (4 grid units clear)
+  stranded onset at 61 (4 grid units clear)
+  stranded onset at 61.75 (4 grid units clear)
+  stranded onset at 62.5 (4 grid units clear)
+  stranded onset at 63.25 (4 grid units clear)

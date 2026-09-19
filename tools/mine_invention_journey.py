@@ -15,7 +15,8 @@ their FIRST area's mode and aggregates bars-weighted dwell within each partition
 is read -- the invention route needs the alphabet, not the prelude's functional-station bar
 budget (its bar placement is the 35%/80% shape in key_planner_journey_shape, not a station mix).
 
-A010: argv parsed by hand out here. Both `--db` and `--slice` are REQUIRED (L021). The out path
+A010: argv is read out here through `analysis.io.tool_args`; no `__main__` guard
+under `src/` (check_a010). Both `--db` and `--slice` are REQUIRED (L021). The out path
 is DERIVED from `analysis.io.paths.mined_dir` -- a mine writes to its slice's staged directory.
 """
 import sqlite3
@@ -31,19 +32,15 @@ from analysis.io.corpus_provenance import (
 )
 from analysis.io.mined_slice import slice_movements
 from analysis.io.paths import mined_dir
+from analysis.io.tool_args import required_flag
+
+# The one usage string this tool refuses a missing argument with (L021).
+_USAGE: str = "python tools/mine_invention_journey.py --db <canonical.db> --slice <name>"
 
 _OUT_NAME: str = "invention_journey.yaml"
 _MODES: tuple[str, ...] = ("major", "minor")
 
 
-def _flag(argv: list[str], name: str) -> str:
-    """The value after `--name`, or throw (L021): a missing arg is a bug in the call."""
-    assert name in argv, (
-        f"missing required argument {name}; usage: "
-        f"python tools/mine_invention_journey.py --db <canonical.db> --slice <name>")
-    idx: int = argv.index(name)
-    assert idx + 1 < len(argv), f"{name} needs a value"
-    return argv[idx + 1]
 
 
 def _read_areas(conn: sqlite3.Connection, movement: int):
@@ -99,7 +96,9 @@ def _render(*, result: dict, by_mode: dict) -> str:
     stamp = result["stamp"]
     pm = result["per_movement"]
     lines: list[str] = [
-        f"# {mined_dir(result['slice_name'])}/{_OUT_NAME}".replace("\\", "/"),
+        # REPO-RELATIVE, never the writing checkout's absolute path: a pointer into
+        # someone else's filesystem points nowhere (analysis.io.mined_report).
+        f"# data/mined/{result['slice_name']}/{_OUT_NAME}",
         "# The KEY-AREA JOURNEY alphabet of the Bach two-part inventions, PER HOME MODE, for the",
         "# invention route (composition_model.imitative.journey_labels). Regenerable:",
         f"#   python tools/mine_invention_journey.py --slice {result['slice_name']}",
@@ -141,8 +140,8 @@ def _render(*, result: dict, by_mode: dict) -> str:
 
 def main(argv: list[str]) -> int:
     """CLI entry taking argv without the program name (A010)."""
-    db = Path(_flag(argv, "--db"))
-    slice_name = _flag(argv, "--slice")
+    db = Path(required_flag(argv, "--db", usage=_USAGE))
+    slice_name = required_flag(argv, "--slice", usage=_USAGE)
     result = mine(db=db, slice_name=slice_name)
     by_mode = _dwell_by_mode(result["per_movement"])
     out = Path(mined_dir(slice_name)) / _OUT_NAME

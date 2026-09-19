@@ -1,0 +1,45 @@
+# data/mined/sinfonias/beat_verticals.yaml
+# How often the two voices sound a perfect octave ON THE BEAT, per movement.
+# The beat is the metre's own (quarter in 4/4 and 3/4, eighth in 3/8, dotted
+# quarter in 9/8 and 12/8). A beat where either voice rests is OPEN and is
+# counted apart, never folded into a denominator. A consecutive pair is two
+# successive sounding beats both at interval class 0, split by what the voices
+# did between them. Census: src/analysis/harmony/beat_verticals.py.
+# Regenerable:
+#   python tools/mine_beat_verticals.py --db <canonical.db> --slice sinfonias
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-17T15:23:02, load@2.0.0@2026-09-17T15:23:02, pin@2.0.0@2026-09-17T15:23:02, quantise@2.0.0@2026-09-17T15:23:02, select@2.0.0@2026-09-17T15:23:02]
+population:
+  slice: sinfonias
+  works_in_slice: 15
+  measured: 0
+  skipped: 15
+  voices: 2
+caveats:
+  - "TWO-ACTUATOR movements only. A slice bounded at four actuators holds thicker textures; they are skipped with their actuator count, so the numbers are over the stated subset, not over the slice."
+  - "An ACTUATOR is one producer of sound, not one line: where it sounds a double stop the TOP note is taken and the beat is counted in `polyphonic_beats`, so a reader can see how often the choice was made."
+  - "`duration` is the corpus's stored inter-onset interval, gate-truncated where an actuator is polyphonic, so a held note can read as shorter than notated and its beats as open. These octave shares are therefore lower bounds."
+  - A share whose denominator is zero is written null and the work is left out of the pooled envelope by name. Nothing is divided by zero and nothing defaults.
+skipped:
+  - [BWV 787, voices, 3]
+  - [BWV 788, voices, 3]
+  - [BWV 789, voices, 3]
+  - [BWV 790, voices, 3]
+  - [BWV 791, voices, 3]
+  - [BWV 792, voices, 3]
+  - [BWV 793, voices, 3]
+  - [BWV 794, voices, 3]
+  - [BWV 795, voices, 3]
+  - [BWV 796, voices, 3]
+  - [BWV 797, voices, 3]
+  - [BWV 798, voices, 3]
+  - [BWV 799, voices, 3]
+  - [BWV 800, voices, 3]
+  - [BWV 801, voices, 3]
+pooled:
+  octave_share: {works: 0, p10_p50_p90: []}
+  downbeat_octave_share: {works: 0, p10_p50_p90: []}
+  consecutive_octave_share: {works: 0, p10_p50_p90: []}
+per_work:

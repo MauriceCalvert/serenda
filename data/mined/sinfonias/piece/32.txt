@@ -1,0 +1,27 @@
+### BWV 789 No.3 in D, BWV789  (id 32)
+metre 4/4 | 25 bars | 668 notes | 3 streams | durationDoubt 0
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 393 slots | 382 filled | occupancy 0.972 | longest gap 1 @ 0.0625
+
+STREAMS
+  64         C#2-E4    27st  229 notes
+  62         E4-C6    20st  258 notes
+  63         F#3-F#5   24st  181 notes
+
+CURRENCY
+  16th x482 | 8th x124 | quarter x35 | half x15 | d-half x5 | d-quarter x3 | d-8th x3 | whole x1
+
+TEXTURE
+  crossings 0 | dovetail 1032
+  doubling  none
+
+LANDMARKS
+  climax  C6 b15 (62)
+  nadir   C#2 b14 (64)
+
+RECURRENCE (0 bar pairs)
+
+HYGIENE
+  rare duration 'whole' (1x)

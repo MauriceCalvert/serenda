@@ -44,7 +44,12 @@ and `currency` is the one mined distribution (the shape fields are classifier-di
 Over the decorated piece (which now carries the per-half-bar `harm N:M` labels —
 `decorated_read` extended to keep them):
 - **`D.sequence.down` / `.up`** — EASY. The bar-initial harmonic root falls / rises by a
-  consistent interval across ≥ `SEQ_MIN_BARS` bars (read the root straight off `harm`).
+  consistent interval across ≥ `SEQ_MIN_BARS` bars (read the root straight off `harm`). The SEARCH
+  is `detect_seq_runs.sequence_runs`, which keeps each run whole — `(first_bar, length, step)` —
+  and takes the floor as a parameter; `detect_seq` holds this pass's floor of 3 and expands the
+  runs into the flat bar list the discovery schema wants. A MEASUREMENT can therefore look below
+  the floor (`tools/mine_sequence_spans.py`) without moving it for the composer, which matters:
+  five of every six constant-root-motion runs in these slices are two bars long and invisible here.
 - **`D.pedal`** — a single bass scale-degree sustained or restruck across ≥ `PEDAL_MIN_BARS`.
 - **`D.solo`** — a run of bars with exactly one sounding voice.
 - **`D.close`** — the final cadence: a dominant→tonic `harm` motion in the last bars.

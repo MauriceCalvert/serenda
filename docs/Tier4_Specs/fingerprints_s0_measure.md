@@ -1,8 +1,36 @@
 # Spec: fingerprints S0 — the measurements (Step 0 of `algorithmic_fingerprints.md`)
 
-**Status:** Specification, nothing built (2026-09-18). Session S0 of the campaign; the common
-contract (gates, matrix, conventions) is `docs/Tier4_Specs/algorithmic_fingerprints_specs.md` and
-governs this file.
+**Status: BUILT, session S1, 2026-09-18.** The seven tools, their cores and the four regenerated
+slices are in the tree; the numbers are in `docs/Tier3_Design/algorithmic_fingerprints.md` §3 and
+what they refuted is in its §9. The common contract (gates, matrix, conventions) is
+`docs/Tier4_Specs/algorithmic_fingerprints_specs.md` and governs this file.
+
+### What the build corrected in this spec
+
+Each was found ON THE NUMBERS or by re-measuring the code, and is recorded here so it is not
+re-proposed (the specs' §1 rule). The campaign doc's §9 carries the same list with its evidence.
+
+| This spec said | Built as | Why |
+|---|---|---|
+| preludes phase 2: 97 selected, 96 barrable (§2.2) | **102 / 102** | the cello-suite split put BWV 1007–1012 into the slice; nothing was dropped |
+| every tool-written file in a regenerated folder is re-run so the folder carries one stamp (§2.3) | `break_grammar.yaml`, `prelude_journey.yaml`, `register_frame.yaml` and `prelude_interior_cadence.yaml` LEFT on 2026-08-03 | `tools/mine_cello_prelude_arc.py` pins the first three as its KEYBOARD reference; re-mining them would put the six cello preludes inside their own comparator. Visibly stale beats silently contaminated. Owed: an operator ruling on the slice |
+| `prelude_interior_cadence.yaml` is deleted and its consumers updated (§4.4) | the file KEPT as a frozen record, its TOOL deleted, its one runtime reader annotated | same reason; repointing it is the ruling, not a rename |
+| T1 measures the duetti and sinfonias by the onset method (§4.1) | a SECOND instrument added: the corpus's head-to-answer distance, with an `overlaps_head` guard | the onset method measures 3 of 4 duetti and 0 of 15 sinfonias. The two agree exactly on all six inventions the first can measure |
+| a work T1 skipped is measured with the `head` row's span (§4.2) | that fallback REMOVED; the theme distance is used, else the work is refused by name | `interpret_theme.HEAD` is five intervals, so a head row is six notes by construction and never a subject length |
+| `in_sequence` reads a T5 run at `min_bars=2` (§4.2, §4.4 pass 4) | the DETECT floor, `min_bars=3` | at floor 2 the flag saturates — all twelve of BWV 772's exact entries sit inside a two-bar run |
+| the second entry series is named `contour` (§4.2) | named **`all`** | it holds the exact rows too; calling it `contour` would be a lie in the data |
+| `SubjectSpan` carries a `work` field (§4.1) | it does not | the core is not given one; the tool keys by work |
+| a metre change is refused by assertion (§4) | a REFUSAL TOKEN (`movement_voices.METRE_REFUSALS`) the tool counts | the spec asks for "refused AND counted, naming the work"; an assertion ends the run instead |
+| `mined_report` has four functions (§3.2) | five: `render_flow` added, and `render_scalar` refuses the three characters it cannot escape | a container needs one spelling, not one per call site |
+| `beat_grid` has three functions (§3.3) | four: `polyphony_at` added, and `BeatCensus` gains `polyphonic_beats` | an actuator can double-stop (2,809 such onsets in the prelude slice); a census must report how often it chose a note |
+| the shared modules are the two of §3.1–3.2 plus the cores of §3.3 | plus `analysis/io/movement_voices.py` and `analysis/form/sample_spread.py` | four tools would otherwise repeat the same three DB reads, and three the same quantile (A007) |
+| `detect_seq_runs` imports the primitives from `detect_seq` (§4.5) | the primitives MOVED to `detect_seq_runs`; `detect_seq` re-exports `DEGREE_SEMI` and delegates | the other direction is an import cycle. Equivalence verified over all 117 decorated pieces of two slices: DETECT's output is unchanged |
+| `detect_devices._body` (§4.5, implicitly) | made public as `body_bars` | the tool must walk the same bars, and a second definition of "the body" makes a mined span and a detected one incomparable |
+| `_SCHEDULE_RNG_SALT` is imported from `device_schedule_geometry` (§4.7) | renamed **`SCHEDULE_RNG_SALT`** | a tool importing another module's private name is the smell the rename removes |
+| `theory/metre.py` is at 80 statements (§3.3) | 82, grandfathered | untouched either way |
+| T7 reports "panels per walk" (§4.7) | two counts: `panels_per_walk` and `sequence_panels_per_walk` | the charter's "about two panels" is about the multi-bar sequence class; the all-device count includes the per-bar points `D.imitate` and `D.solo` |
+| `held_bass_steps` are diatonic steps (§4.6) | SIGNED SEMITONES | a diatonic step needs the local key, which the core is not given and must not guess |
+| T6 measures the head share of an episode (§4.6) | `head` is reported and is ZERO BY CONSTRUCTION | the corpus defines an episode as the absence of the head; the informative column is `tail` |
 
 **Responsibility:** Regenerate the stale mined slices on the current corpus, mine the duetti and
 the sinfonias, and write the measurement tools that give W1–W7 their populations — every number

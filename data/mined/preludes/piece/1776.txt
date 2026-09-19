@@ -1,0 +1,39 @@
+### BWV 966 Praeludium  (id 1776)
+metre 4/4 | 17 bars | 481 notes | 3 streams | durationDoubt 15
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.03125 wn | 521 slots | 384 filled | occupancy 0.737 | longest gap 21 @ 0.0312
+
+STREAMS
+  7680       C4-C6    24st  206 notes
+  7681       G3-D5    19st  148 notes
+  7682       C2-F4    29st  127 notes
+
+CURRENCY
+  32nd x272 | 16th x64 | 8th x26 | d-8th x19 | half x18 | 0.0130 x16 | 0.0156 x14 | quarter x13 | dd-8th x10 | 0.0208 x6 | 0.5625 x4 | whole x4 | d-quarter x3 | d-half x2 | 0.2812 x2 | 0.3438 x1 | 1.5000 x1 | 0.5312 x1 | 0.5938 x1 | 0.1562 x1 | 0.3125 x1 | 0.0260 x1 | 0.1094 x1
+
+TEXTURE
+  crossings 0 | dovetail 1246
+  doubling  none
+
+LANDMARKS
+  climax  C6 b6 (7680)
+  nadir   C2 b16 (7682)
+
+RECURRENCE (0 bar pairs)
+
+HYGIENE
+  rare duration '0.0260' (1x)
+  rare duration '0.1094' (1x)
+  rare duration '0.1562' (1x)
+  rare duration '0.2812' (2x)
+  rare duration '0.3125' (1x)
+  rare duration '0.3438' (1x)
+  rare duration '0.5312' (1x)
+  rare duration '0.5938' (1x)
+  rare duration '1.5000' (1x)
+  rare duration 'd-half' (2x)
+  stranded onset at 0.6875 (22 grid units clear)
+  stranded onset at 1.1875 (6 grid units clear)
+  stranded onset at 16.25 (8 grid units clear)

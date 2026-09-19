@@ -1,0 +1,33 @@
+### BWV 885 Prelude  (id 1199)
+metre 4/4 | 21 bars | 518 notes | 4 streams | durationDoubt 329
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.03125 wn | 665 slots | 346 filled | occupancy 0.5203 | longest gap 2 @ 0.0312
+
+STREAMS
+  5511       D2-C4    22st  82 notes
+  5508       A3-A#5   25st  185 notes
+  5510       G2-A4    26st  132 notes
+  5509       G3-D5    19st  119 notes
+
+CURRENCY
+  0.0234 x143 | 0.0833 x78 | dd-8th x63 | 32nd x57 | quarter x38 | half x28 | 0.3333 x22 | d-8th x18 | 0.0156 x15 | 0.2188 x14 | 8th x12 | whole x6 | 0.3438 x6 | 0.0469 x4 | d-quarter x4 | 16th x3 | d-half x2 | 0.1406 x1 | 0.6667 x1 | 0.5938 x1 | 0.4688 x1 | 2.0000 x1
+
+TEXTURE
+  crossings 0 | dovetail 1854
+  doubling  none
+
+LANDMARKS
+  climax  A#5 b15 (5508)
+  nadir   D2 b10 (5511)
+
+RECURRENCE (0 bar pairs)
+
+HYGIENE
+  rare duration '0.1406' (1x)
+  rare duration '0.4688' (1x)
+  rare duration '0.5938' (1x)
+  rare duration '0.6667' (1x)
+  rare duration '2.0000' (1x)
+  rare duration 'd-half' (2x)

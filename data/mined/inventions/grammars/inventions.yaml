@@ -17,7 +17,7 @@ meta:
   corpus:
     schema: canonical
     db_label: canonical.db
-    derivations: [decorate@2.0.0@2026-08-03T17:58:17, load@2.0.0@2026-08-03T17:58:17, pin@2.0.0@2026-08-03T17:58:17, quantise@2.0.0@2026-08-03T17:58:17, select@2.0.0@2026-08-03T17:58:17]
+    derivations: [decorate@2.0.0@2026-09-17T15:23:02, load@2.0.0@2026-09-17T15:23:02, pin@2.0.0@2026-09-17T15:23:02, quantise@2.0.0@2026-09-17T15:23:02, select@2.0.0@2026-09-17T15:23:02]
 schedule:
   R: 0.90          # length knob (repeatability), operator-tuneable
   start: {D.trade: 9, D.solo: 5, D.sequence.down: 1}
@@ -52,13 +52,13 @@ members:
   - {piece_id: 13, mode: minor, bars: 52, path: [D.solo, D.imitate, D.sequence.up, D.trade, D.sequence.down, D.close]}
   - {piece_id: 16, mode: minor, bars: 23, path: [D.trade, D.sequence.down, D.sequence.up, D.close]}
   - {piece_id: 18, mode: minor, bars: 34, path: [D.trade, D.sequence.down, D.imitate, D.sequence.up, D.modulate, D.close]}
-  - {piece_id: 1348, mode: major, bars: 22, path: [D.trade, D.sequence.up, D.close]}
-  - {piece_id: 1349, mode: minor, bars: 27, path: [D.solo, D.trade, D.imitate, D.sequence.up, D.close]}
-  - {piece_id: 1350, mode: major, bars: 60, path: [D.solo, D.trade, D.sequence.up, D.pedal, D.sequence.down, D.close]}
-  - {piece_id: 1352, mode: major, bars: 32, path: [D.trade, D.sequence.up, D.sequence.down, D.imitate, D.close]}
-  - {piece_id: 1353, mode: major, bars: 62, path: [D.sequence.down, D.trade, D.sequence.up, D.close]}
-  - {piece_id: 1355, mode: major, bars: 34, path: [D.solo, D.trade, D.imitate, D.sequence.down, D.modulate, D.close]}
-  - {piece_id: 1357, mode: major, bars: 32, path: [D.solo, D.trade, D.sequence.down, D.sequence.up, D.imitate, D.close]}
-  - {piece_id: 1358, mode: minor, bars: 23, path: [D.trade, D.sequence.up, D.modulate, D.close]}
-  - {piece_id: 1359, mode: major, bars: 21, path: [D.trade, D.sequence.down, D.imitate, D.close]}
-  - {piece_id: 1362, mode: minor, bars: 22, path: [D.trade, D.sequence.up, D.close]}
+  - {piece_id: 1385, mode: major, bars: 22, path: [D.trade, D.sequence.up, D.close]}
+  - {piece_id: 1386, mode: minor, bars: 27, path: [D.solo, D.trade, D.imitate, D.sequence.up, D.close]}
+  - {piece_id: 1387, mode: major, bars: 60, path: [D.solo, D.trade, D.sequence.up, D.pedal, D.sequence.down, D.close]}
+  - {piece_id: 1389, mode: major, bars: 32, path: [D.trade, D.sequence.up, D.sequence.down, D.imitate, D.close]}
+  - {piece_id: 1390, mode: major, bars: 62, path: [D.sequence.down, D.trade, D.sequence.up, D.close]}
+  - {piece_id: 1392, mode: major, bars: 34, path: [D.solo, D.trade, D.imitate, D.sequence.down, D.modulate, D.close]}
+  - {piece_id: 1394, mode: major, bars: 32, path: [D.solo, D.trade, D.sequence.down, D.sequence.up, D.imitate, D.close]}
+  - {piece_id: 1395, mode: minor, bars: 23, path: [D.trade, D.sequence.up, D.modulate, D.close]}
+  - {piece_id: 1396, mode: major, bars: 21, path: [D.trade, D.sequence.down, D.imitate, D.close]}
+  - {piece_id: 1399, mode: minor, bars: 22, path: [D.trade, D.sequence.up, D.close]}

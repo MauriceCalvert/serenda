@@ -1,0 +1,148 @@
+# data/mined/sinfonias/entry_spacing.yaml
+# Entry spacing per movement, in bars of the movement's OWN metre. `exact` counts
+# the corpus's exact head restatements; `all` adds the contour rows. A gap is
+# classed against that movement's subject length: pile (<= subject), stretch
+# (>= 2x subject), link otherwise. Stations are the movement's key-area journey
+# (src/analysis/form/journey_stations.py). Cores: entry_population, entry_spacing.
+# Regenerable:
+#   python tools/mine_entry_spacing.py --db <canonical.db> --slice sinfonias --population exact
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-17T15:23:02, load@2.0.0@2026-09-17T15:23:02, pin@2.0.0@2026-09-17T15:23:02, quantise@2.0.0@2026-09-17T15:23:02, select@2.0.0@2026-09-17T15:23:02]
+population:
+  slice: sinfonias
+  works_in_slice: 15
+  measured: 12
+  refused: 3
+  population_ruling: exact
+  merged_same_offset: 7
+caveats:
+  - "The entry population is the corpus's `tTheme` head restatements, not a score reading: a sequential invertible passage can read as a block of entries, and a head restatement inside running figuration can too. `in_sequence` counts the entries the sequence detector places inside a run, at a two-bar floor."
+  - "Two rows at one offset in two actuators are ONE entry (parallel thirds, not two entries); `merged_same_offset` counts the merges."
+  - "A station is read off the corpus's `tKeyArea` rows, which are stated at BAR granularity: a movement whose opening area is one bar long has a one-bar exposition station. That is the detector's resolution, not a form claim."
+refused:
+  - [BWV 789, no_subject_length]
+  - [BWV 794, no_subject_length]
+  - [BWV 797, no_subject_length]
+pooled:
+  exact:
+    histogram: {"0-0.5": 0, "0.5-1": 1, "1-2": 5, "2-3": 5, "3-5": 9, "5-8": 3, "8+": 10}
+    per_work_median_gap_bars: ["9/4", "77/16", "167/12"]
+    per_work_bin_shares: {"0-0.5": [0.0, 0.0, 0.0], "0.5-1": [0.0, 0.0, 0.0], "1-2": [0.0, 0.0, 0.2857], "2-3": [0.0, 0.0, 0.4286], "3-5": [0.0, 0.2857, 1.0], "5-8": [0.0, 0.0, 1.0], "8+": [0.0, 0.1429, 1.0]}
+    pile_sizes: {2: 10, 3: 4}
+    pile_stations: {exposition: 12, middle: 1, far_point: 0, return: 1}
+    station_bar_shares: {exposition: 0.125, middle: 0.6439, far_point: 0.0802, return: 0.1509}
+  all:
+    histogram: {"0-0.5": 57, "0.5-1": 24, "1-2": 80, "2-3": 26, "3-5": 22, "5-8": 10, "8+": 5}
+    per_work_median_gap_bars: ["1/2", "5/4", "35/12"]
+    per_work_bin_shares: {"0-0.5": [0.0, 0.08, 0.4286], "0.5-1": [0.0, 0.0208, 0.3077], "1-2": [0.1458, 0.2692, 0.6154], "2-3": [0.0385, 0.125, 0.3333], "3-5": [0.0, 0.0417, 0.375], "5-8": [0.0, 0.0385, 0.1429], "8+": [0.0, 0.0, 0.1667]}
+per_work:
+  BWV 787:
+    metre: [4, 4]
+    subject_whole_notes: "77/16"
+    subject_source: theme
+    exact: {n_entries: 2, in_sequence: 0, gaps_bars: ["77/16"], histogram: {"0-0.5": 0, "0.5-1": 0, "1-2": 0, "2-3": 0, "3-5": 1, "5-8": 0, "8+": 0}, classes: [pile]}
+    all: {n_entries: 9, in_sequence: 0, gaps_bars: ["13/8", "9/4", "15/16", "31/32", "81/32", "31/32", "51/32", "41/8"], histogram: {"0-0.5": 0, "0.5-1": 3, "1-2": 2, "2-3": 2, "3-5": 0, "5-8": 1, "8+": 0}, classes: [pile, pile, pile, pile, pile, pile, pile, link]}
+    piles: [[2, "0/1", "77/16", exposition]]
+    stretches: []
+    links_in_ground: []
+  BWV 788:
+    metre: [12, 8]
+    subject_whole_notes: "27/8"
+    subject_source: theme
+    exact: {n_entries: 8, in_sequence: 1, gaps_bars: ["9/4", "7/4", "9/2", "4/1", "29/2", "1/2", "3/2"], histogram: {"0-0.5": 0, "0.5-1": 1, "1-2": 2, "2-3": 1, "3-5": 2, "5-8": 0, "8+": 1}, classes: [pile, pile, stretch, link, stretch, pile, pile]}
+    all: {n_entries: 27, in_sequence: 4, gaps_bars: ["1/4", "2/1", "13/12", "2/3", "1/1", "1/1", "1/2", "2/1", "1/4", "2/1", "7/4", "1/1", "1/1", "1/2", "3/1", "1/4", "1/4", "3/2", "1/4", "1/4", "13/2", "1/2", "1/2", "1/2", "1/2", "1/2"], histogram: {"0-0.5": 6, "0.5-1": 8, "1-2": 7, "2-3": 3, "3-5": 1, "5-8": 1, "8+": 0}, classes: [pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, link, pile, pile, pile, pile, pile, stretch, pile, pile, pile, pile, pile]}
+    piles: [[3, "0/1", "6/1", exposition], [3, "81/2", "87/2", return]]
+    stretches: [["9/2", exposition], ["29/2", middle]]
+    links_in_ground: ["4/1"]
+  BWV 790:
+    metre: [4, 4]
+    subject_whole_notes: "21/8"
+    subject_source: theme
+    exact: {n_entries: 3, in_sequence: 0, gaps_bars: ["21/8", "79/8"], histogram: {"0-0.5": 0, "0.5-1": 0, "1-2": 0, "2-3": 1, "3-5": 0, "5-8": 0, "8+": 1}, classes: [pile, stretch]}
+    all: {n_entries: 9, in_sequence: 3, gaps_bars: ["21/8", "39/8", "1/2", "1/2", "4/1", "9/8", "17/16", "61/16"], histogram: {"0-0.5": 0, "0.5-1": 2, "1-2": 2, "2-3": 1, "3-5": 3, "5-8": 0, "8+": 0}, classes: [pile, link, pile, pile, link, pile, pile, link]}
+    piles: [[2, "0/1", "21/8", exposition]]
+    stretches: [["79/8", middle]]
+    links_in_ground: []
+  BWV 791:
+    metre: [3, 4]
+    subject_whole_notes: "167/16"
+    subject_source: theme
+    exact: {n_entries: 3, in_sequence: 2, gaps_bars: ["167/12", "169/12"], histogram: {"0-0.5": 0, "0.5-1": 0, "1-2": 0, "2-3": 0, "3-5": 0, "5-8": 0, "8+": 2}, classes: [pile, link]}
+    all: {n_entries: 26, in_sequence: 9, gaps_bars: ["1/1", "1/1", "1/1", "1/1", "1/1", "2/1", "1/1", "2/1", "47/12", "1/3", "7/4", "1/1", "1/1", "1/1", "1/1", "1/1", "5/1", "2/1", "1/1", "1/1", "1/1", "1/1", "1/1", "1/1", "2/1"], histogram: {"0-0.5": 1, "0.5-1": 0, "1-2": 18, "2-3": 4, "3-5": 1, "5-8": 1, "8+": 0}, classes: [pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile]}
+    piles: [[2, "1/16", "21/2", exposition]]
+    stretches: []
+    links_in_ground: ["169/12"]
+  BWV 792:
+    metre: [9, 8]
+    subject_whole_notes: "35/2"
+    subject_source: theme
+    exact: {n_entries: 2, in_sequence: 1, gaps_bars: ["140/9"], histogram: {"0-0.5": 0, "0.5-1": 0, "1-2": 0, "2-3": 0, "3-5": 0, "5-8": 0, "8+": 1}, classes: [pile]}
+    all: {n_entries: 15, in_sequence: 4, gaps_bars: ["8/1", "68/9", "2/9", "2/9", "1/1", "13/9", "2/9", "88/9", "19/9", "53/9", "19/9", "2/9", "1/3", "2/9"], histogram: {"0-0.5": 6, "0.5-1": 0, "1-2": 2, "2-3": 2, "3-5": 0, "5-8": 2, "8+": 2}, classes: [pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile]}
+    piles: [[2, "0/1", "35/2", exposition]]
+    stretches: []
+    links_in_ground: []
+  BWV 793:
+    metre: [3, 4]
+    subject_whole_notes: "35/8"
+    subject_source: theme
+    exact: {n_entries: 2, in_sequence: 0, gaps_bars: ["35/6"], histogram: {"0-0.5": 0, "0.5-1": 0, "1-2": 0, "2-3": 0, "3-5": 0, "5-8": 1, "8+": 0}, classes: [pile]}
+    all: {n_entries: 10, in_sequence: 3, gaps_bars: ["35/6", "9/1", "13/12", "2/1", "2/1", "71/12", "13/12", "35/12", "6/1"], histogram: {"0-0.5": 0, "0.5-1": 0, "1-2": 2, "2-3": 3, "3-5": 0, "5-8": 3, "8+": 1}, classes: [pile, link, pile, pile, pile, link, pile, pile, link]}
+    piles: [[2, "0/1", "35/8", exposition]]
+    stretches: []
+    links_in_ground: []
+  BWV 795:
+    metre: [4, 4]
+    subject_whole_notes: "5/4"
+    subject_source: theme
+    exact: {n_entries: 3, in_sequence: 0, gaps_bars: ["5/4", "123/4"], histogram: {"0-0.5": 0, "0.5-1": 0, "1-2": 1, "2-3": 0, "3-5": 0, "5-8": 0, "8+": 1}, classes: [pile, stretch]}
+    all: {n_entries: 27, in_sequence: 0, gaps_bars: ["5/4", "3/4", "5/4", "11/4", "5/4", "1/4", "9/8", "21/16", "21/16", "3/16", "9/16", "5/4", "13/4", "7/4", "11/8", "1/1", "1/1", "3/2", "9/8", "3/4", "5/4", "13/4", "7/4", "3/4", "5/4", "3/16"], histogram: {"0-0.5": 3, "0.5-1": 4, "1-2": 16, "2-3": 1, "3-5": 2, "5-8": 0, "8+": 0}, classes: [pile, pile, pile, stretch, pile, pile, pile, link, link, pile, pile, pile, stretch, link, link, pile, pile, link, pile, pile, pile, stretch, link, pile, pile, pile]}
+    piles: [[2, "0/1", "5/4", exposition]]
+    stretches: [["123/4", exposition]]
+    links_in_ground: []
+  BWV 796:
+    metre: [3, 4]
+    subject_whole_notes: "81/16"
+    subject_source: theme
+    exact: {n_entries: 2, in_sequence: 0, gaps_bars: ["27/4"], histogram: {"0-0.5": 0, "0.5-1": 0, "1-2": 0, "2-3": 0, "3-5": 0, "5-8": 1, "8+": 0}, classes: [pile]}
+    all: {n_entries: 7, in_sequence: 0, gaps_bars: ["1/1", "1/1", "19/4", "15/1", "2/1", "25/12"], histogram: {"0-0.5": 0, "0.5-1": 0, "1-2": 2, "2-3": 2, "3-5": 1, "5-8": 0, "8+": 1}, classes: [pile, pile, pile, stretch, pile, pile]}
+    piles: [[2, "0/1", "81/16", exposition]]
+    stretches: []
+    links_in_ground: []
+  BWV 798:
+    metre: [4, 4]
+    subject_whole_notes: "2/1"
+    subject_source: theme
+    exact: {n_entries: 8, in_sequence: 1, gaps_bars: ["2/1", "2/1", "9/4", "31/4", "19/4", "17/4", "3/2"], histogram: {"0-0.5": 0, "0.5-1": 0, "1-2": 1, "2-3": 3, "3-5": 2, "5-8": 1, "8+": 0}, classes: [pile, pile, link, stretch, stretch, stretch, pile]}
+    all: {n_entries: 26, in_sequence: 4, gaps_bars: ["2/1", "11/8", "5/8", "9/4", "13/8", "9/8", "1/1", "1/1", "7/8", "13/8", "1/4", "1/4", "23/16", "25/16", "7/4", "5/4", "1/1", "1/1", "1/1", "3/2", "11/4", "3/4", "1/2", "1/2", "9/16"], histogram: {"0-0.5": 2, "0.5-1": 6, "1-2": 14, "2-3": 3, "3-5": 0, "5-8": 0, "8+": 0}, classes: [pile, pile, pile, link, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, link, pile, pile, pile, pile]}
+    piles: [[3, "0/1", "4/1", exposition], [2, "23/1", "49/2", middle]]
+    stretches: [["31/4", exposition], ["19/4", middle], ["17/4", middle]]
+    links_in_ground: ["9/4"]
+  BWV 799:
+    metre: [3, 8]
+    subject_whole_notes: "9/8"
+    subject_source: theme
+    exact: {n_entries: 8, in_sequence: 1, gaps_bars: ["3/1", "1/1", "8/1", "49/3", "4/1", "16/1", "11/1"], histogram: {"0-0.5": 0, "0.5-1": 0, "1-2": 1, "2-3": 0, "3-5": 2, "5-8": 0, "8+": 4}, classes: [pile, pile, stretch, stretch, link, stretch, stretch]}
+    all: {n_entries: 25, in_sequence: 3, gaps_bars: ["3/1", "1/1", "1/3", "10/3", "13/3", "1/3", "4/3", "17/6", "23/6", "11/3", "1/3", "3/1", "1/1", "4/1", "5/1", "3/1", "1/1", "4/3", "2/1", "1/3", "3/2", "11/6", "11/3", "22/3"], histogram: {"0-0.5": 4, "0.5-1": 0, "1-2": 7, "2-3": 2, "3-5": 9, "5-8": 2, "8+": 0}, classes: [pile, pile, pile, link, link, pile, pile, pile, link, link, pile, pile, pile, link, link, pile, pile, pile, pile, pile, pile, pile, link, stretch]}
+    piles: [[3, "0/1", "3/2", exposition]]
+    stretches: [["8/1", middle], ["49/3", middle], ["16/1", middle], ["11/1", middle]]
+    links_in_ground: ["4/1"]
+  BWV 800:
+    metre: [4, 4]
+    subject_whole_notes: "3/1"
+    subject_source: theme
+    exact: {n_entries: 2, in_sequence: 0, gaps_bars: ["3/1"], histogram: {"0-0.5": 0, "0.5-1": 0, "1-2": 0, "2-3": 0, "3-5": 1, "5-8": 0, "8+": 0}, classes: [pile]}
+    all: {n_entries: 6, in_sequence: 0, gaps_bars: ["3/1", "49/16", "17/16", "4/1", "8/1"], histogram: {"0-0.5": 0, "0.5-1": 0, "1-2": 1, "2-3": 0, "3-5": 3, "5-8": 0, "8+": 1}, classes: [pile, link, pile, link, stretch]}
+    piles: [[2, "0/1", "3/1", exposition]]
+    stretches: []
+    links_in_ground: []
+  BWV 801:
+    metre: [9, 16]
+    subject_whole_notes: "15/8"
+    subject_source: theme
+    exact: {n_entries: 2, in_sequence: 0, gaps_bars: ["10/3"], histogram: {"0-0.5": 0, "0.5-1": 0, "1-2": 0, "2-3": 0, "3-5": 1, "5-8": 0, "8+": 0}, classes: [pile]}
+    all: {n_entries: 49, in_sequence: 27, gaps_bars: ["1/3", "1/3", "1/3", "1/3", "2/1", "1/3", "1/3", "1/3", "5/3", "1/3", "1/1", "1/3", "1/3", "1/3", "1/1", "11/3", "1/3", "1/3", "1/3", "1/3", "5/3", "1/3", "1/3", "1/3", "1/3", "2/1", "1/3", "1/3", "1/3", "1/3", "1/3", "1/3", "1/3", "1/3", "1/3", "1/3", "1/3", "1/3", "1/1", "10/3", "2/3", "1/3", "1/3", "1/3", "1/1", "8/3", "4/3", "1/3"], histogram: {"0-0.5": 35, "0.5-1": 1, "1-2": 7, "2-3": 3, "3-5": 2, "5-8": 0, "8+": 0}, classes: [pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, link, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile, pile]}
+    piles: [[2, "0/1", "15/8", exposition]]
+    stretches: []
+    links_in_ground: []

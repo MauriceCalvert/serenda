@@ -8,16 +8,16 @@
     13,
     16,
     18,
-    1348,
-    1349,
-    1350,
-    1352,
-    1353,
-    1355,
-    1357,
-    1358,
-    1359,
-    1362
+    1385,
+    1386,
+    1387,
+    1389,
+    1390,
+    1392,
+    1394,
+    1395,
+    1396,
+    1399
   ],
   "sample": [
     8,
@@ -25,16 +25,16 @@
     13,
     16,
     18,
-    1348,
-    1349,
-    1350,
-    1352,
-    1353,
-    1355,
-    1357,
-    1358,
-    1359,
-    1362
+    1385,
+    1386,
+    1387,
+    1389,
+    1390,
+    1392,
+    1394,
+    1395,
+    1396,
+    1399
   ],
   "feats": [
     {
@@ -158,7 +158,7 @@
       "work_genre": "invention"
     },
     {
-      "n": 1348,
+      "n": 1385,
       "key": "C",
       "mode": "major",
       "key_auth": "catalogue",
@@ -182,7 +182,7 @@
       "work_genre": "invention"
     },
     {
-      "n": 1349,
+      "n": 1386,
       "key": "C",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -206,7 +206,7 @@
       "work_genre": "invention"
     },
     {
-      "n": 1350,
+      "n": 1387,
       "key": "D",
       "mode": "major",
       "key_auth": "catalogue",
@@ -230,7 +230,7 @@
       "work_genre": "invention"
     },
     {
-      "n": 1352,
+      "n": 1389,
       "key": "D#",
       "mode": "major",
       "key_auth": "catalogue",
@@ -254,7 +254,7 @@
       "work_genre": "invention"
     },
     {
-      "n": 1353,
+      "n": 1390,
       "key": "E",
       "mode": "major",
       "key_auth": "catalogue",
@@ -278,7 +278,7 @@
       "work_genre": "invention"
     },
     {
-      "n": 1355,
+      "n": 1392,
       "key": "F",
       "mode": "major",
       "key_auth": "catalogue",
@@ -302,7 +302,7 @@
       "work_genre": "invention"
     },
     {
-      "n": 1357,
+      "n": 1394,
       "key": "G",
       "mode": "major",
       "key_auth": "catalogue",
@@ -326,7 +326,7 @@
       "work_genre": "invention"
     },
     {
-      "n": 1358,
+      "n": 1395,
       "key": "G",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -350,7 +350,7 @@
       "work_genre": "invention"
     },
     {
-      "n": 1359,
+      "n": 1396,
       "key": "A",
       "mode": "major",
       "key_auth": "catalogue",
@@ -374,7 +374,7 @@
       "work_genre": "invention"
     },
     {
-      "n": 1362,
+      "n": 1399,
       "key": "B",
       "mode": "minor",
       "key_auth": "catalogue",

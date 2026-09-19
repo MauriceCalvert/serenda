@@ -1,0 +1,30 @@
+### BWV 892 Prelude  (id 1217)
+metre 4/4 | 46 bars | 1091 notes | 3 streams | durationDoubt 18
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 721 slots | 721 filled | occupancy 1.0 | longest gap 0 @ 0
+
+STREAMS
+  5587       B1-F#4   31st  439 notes
+  5585       C#3-B5    34st  547 notes
+  5586       C#3-G#5   31st  105 notes
+
+CURRENCY
+  16th x756 | 8th x237 | 32nd x66 | quarter x9 | dd-8th x7 | 0.6250 x5 | 0.5625 x4 | 0.3125 x2 | d-quarter x2 | half x2 | d-8th x1
+
+TEXTURE
+  crossings 0 | dovetail 902
+  doubling  none
+
+LANDMARKS
+  climax  B5 b24 (5585)
+  nadir   B1 b20 (5587)
+
+RECURRENCE (0 bar pairs)
+
+HYGIENE
+  rare duration '0.3125' (2x)
+  rare duration 'd-8th' (1x)
+  rare duration 'd-quarter' (2x)
+  rare duration 'half' (2x)

@@ -1,0 +1,32 @@
+### BWV 797  (id 1410)
+metre 3/8 | 72 bars | 538 notes | 3 streams | durationDoubt 2
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 427 slots | 364 filled | occupancy 0.8525 | longest gap 2 @ 0.8125
+
+STREAMS
+  6606       D2-A4    31st  166 notes
+  6604       A#3-C6    26st  224 notes
+  6605       C3-D#5   27st  148 notes
+
+CURRENCY
+  16th x267 | 8th x113 | d-8th x32 | quarter x31 | d-quarter x30 | 0.0208 x18 | 0.4375 x16 | 0.3125 x13 | half x5 | 0.5625 x4 | 0.0417 x3 | 32nd x2 | 2.0000 x2 | d-half x1 | 0.3333 x1
+
+TEXTURE
+  crossings 0 | dovetail 1308
+  doubling  none
+
+LANDMARKS
+  climax  C6 b41 (6604)
+  nadir   D2 b36 (6606)
+
+RECURRENCE (18 bar pairs)
+  literal    b1~b65[+0] b2~b30[+0] b2~b66[+0] b4~b68[+0] b30~b66[+0]
+  transposed b4~b10[-7] b4~b32[-12] b10~b32[-5] b10~b68[+7] b11~b51[-9] b12~b17[-5] b18~b49[-12] b23~b43[+5] b26~b60[-7] b27~b61[-7] b32~b68[+12] b37~b39[+10]  (+1 more)
+
+HYGIENE
+  rare duration '0.3333' (1x)
+  rare duration '2.0000' (2x)
+  rare duration '32nd' (2x)
+  rare duration 'd-half' (1x)

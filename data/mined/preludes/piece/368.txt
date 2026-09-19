@@ -1,0 +1,29 @@
+### BWV 1007 Prelude  (id 368)
+metre 4/4 | 42 bars | 661 notes | 2 streams | durationDoubt 3
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 657 slots | 654 filled | occupancy 0.9954 | longest gap 2 @ 21.4375
+
+STREAMS
+  1793       C2-G4    31st  631 notes
+  1794       D3-D4    12st  30 notes
+
+CURRENCY
+  16th x656 | whole x3 | d-8th x1 | 8th x1
+
+TEXTURE
+  crossings 0 | dovetail 0
+  doubling  none
+
+LANDMARKS
+  climax  G4 b39 (1793)
+  nadir   C2 b21 (1793)
+
+RECURRENCE (2 bar pairs)
+  literal    b3~b18[+0]
+  transposed b6~b15[-7]
+
+HYGIENE
+  rare duration '8th' (1x)
+  rare duration 'd-8th' (1x)

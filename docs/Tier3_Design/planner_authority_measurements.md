@@ -1015,6 +1015,15 @@ them. Reruns regenerate the tables; the per-slice hull artefacts land at
 
 ### 11.0 · Shared conventions (pre-registered once; every instrument inherits)
 
+> **The corpus below is the 2026-08-03 generation and has been REBUILT since (2026-09-17, the
+> cello-suite split).** Every population and every count in §11 is against the older stamp:
+> movement ids moved, the strict-2-voice population changed size, and the Tier-2 detectors state
+> different things on the same works (measured instance: the prelude interior cadences went from
+> 338 rows to 462 over the same 96 movements). Nothing here is repointed — artefacts are
+> regenerated, never repointed — so these numbers must be RE-MEASURED before they are compared
+> with anything mined on the current corpus
+> (`docs/Tier3_Design/algorithmic_fingerprints.md` §3.0).
+
 - **Corpus**: `canonical.db`, stamp `{decorate, load, pin, quantise, select}@2.0.0@2026-08-03`
   (interpret excluded from identity, currency policed by `require_current_interpret`).
 - **Population base**: `vMovement` (preferred baked in) `WHERE actuators = 2` — the strict-2-voice

@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from analysis.form.break_contract import CONTRACTS
 from analysis.form.break_events import EVENT_KINDS
-from analysis.io.paths import mined_dir
 
 OUT_NAME: str = "break_grammar.yaml"
 _BUSY_KEYS: tuple[str, ...] = ("upper", "lower", "equal")
@@ -23,7 +22,9 @@ def render(*, result: dict, agg: dict) -> str:
 def _head(*, result: dict) -> list[str]:
     stamp = result["stamp"]
     head: list[str] = [
-        f"# {mined_dir(result['slice_name'])}/{OUT_NAME}".replace("\\", "/"),
+        # REPO-RELATIVE, never the writing checkout's absolute path: a pointer into
+        # someone else's filesystem points nowhere (analysis.io.mined_report).
+        f"# data/mined/{result['slice_name']}/{OUT_NAME}",
         "# The BREAK GRAMMAR of the Bach prelude slice: per piece, the two-voice CONTRACT, the",
         "# harmonic CLOCK and the form EVENTS with their crest window and its relation to the",
         "# tonal far point (docs/Tier3_Design/prelude_break_plan.md S5.2). Regenerable:",

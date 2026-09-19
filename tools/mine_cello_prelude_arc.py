@@ -143,6 +143,13 @@ _OUT_YAML: Path = _OUT_DIR / "arc.yaml"
 _HARMONY_YAML: Path = _OUT_DIR / "implied_harmony.yaml"
 _FIGURES_YAML: Path = _OUT_DIR / "figures.yaml"
 _KEYBOARD_BREAK: Path = _REPO / "data" / "mined" / "preludes" / "break_grammar.yaml"
+# DELIBERATELY the FROZEN 2026-08-03 artefact, not the current `interior_cadence.yaml`.
+# The 2026-09-17 rebuild split the cello suites, so the prelude slice now SELECTS BWV
+# 1007-1012 -- and a keyboard reference that contains the cello preludes is no longer a
+# comparator for them. It also changed what the degree-arrival detector states on the
+# same 96 works (338 interior rows -> 462, the additions almost all PAC). Repointing
+# this is an operator ruling on the prelude slice, not a rename
+# (data/mined/_readme.md; docs/Tier3_Design/algorithmic_fingerprints.md S3).
 _KEYBOARD_CADENCE: Path = _REPO / "data" / "mined" / "preludes" / "prelude_interior_cadence.yaml"
 _KEYBOARD_JOURNEY: Path = _REPO / "data" / "mined" / "preludes" / "prelude_journey.yaml"
 

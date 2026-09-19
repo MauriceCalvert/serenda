@@ -1,0 +1,30 @@
+### BWV 774  (id 1387)
+metre 3/8 | 60 bars | 546 notes | 2 streams | durationDoubt 0
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 351 slots | 351 filled | occupancy 1.0 | longest gap 0 @ 0.25
+
+STREAMS
+  6548       A3-B5    26st  298 notes
+  6549       D2-B4    33st  248 notes
+
+CURRENCY
+  16th x391 | 8th x77 | 0.0208 x46 | 0.0417 x11 | d-8th x10 | quarter x3 | 0.8125 x3 | 0.1667 x2 | d-quarter x2 | 0.4375 x1
+
+TEXTURE
+  crossings 0 | dovetail 374
+  doubling  none
+
+LANDMARKS
+  climax  B5 b17 (6548)
+  nadir   D2 b60 (6549)
+
+RECURRENCE (41 bar pairs)
+  literal    b2~b44[+0] b3~b45[+0] b4~b46[+0,+0] b6~b8[+0] b7~b9[+0] b10~b30[+0] b10~b36[+0] b11~b18[+0] b28~b53[+0] b30~b36[+0] b48~b50[+0]
+  transposed b2~b10[+7] b2~b30[+7] b2~b36[+7] b2~b52[+12] b10~b44[-7] b10~b52[+5] b11~b28[-7] b11~b53[-7] b12~b54[+5,-7] b14~b32[-7] b14~b55[-14] b15~b25[-5]  (+18 more)
+
+HYGIENE
+  rare duration '0.1667' (2x)
+  rare duration '0.4375' (1x)
+  rare duration 'd-quarter' (2x)

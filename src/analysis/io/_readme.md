@@ -68,6 +68,20 @@ above this folder works on the harness's own `Piece` / `Row` types and never wri
   survive a rebuild, so identity has to be checked before absence — a stale id is
   *present* in the new corpus, just pointing at something else.
 
+- `tool_args.py` — the mining tools' shared argv reader. Four `tools/mine_*.py` hand-rolled
+  the same `_flag`; this is it, with the optional-flag and switch variants. No `argparse`: a
+  mine must refuse a missing required argument with a message naming its own usage (L021),
+  where argparse would exit from inside a library call.
+- `mined_report.py` — the head and the scalar spelling every mined artefact shares: the
+  REPO-RELATIVE path (three emitters embedded the writing checkout's absolute path, which is
+  why committed artefacts name a directory that exists on no machine here), the purpose, the
+  regenerate line, the corpus stamp, the population and the caveats. It escapes nothing by
+  design, so a value it cannot spell is refused rather than mangled.
+- `movement_voices.py` — one movement as its VOICES on the exact grid, plus the metre they
+  are measured in and each actuator's MIDI ordinal. A voice here is an ACTUATOR, the corpus's
+  given read unit. A metre change is a REFUSAL TOKEN the caller counts, not an exception:
+  a movement with no single bar length is counted out of its population by name.
+
 ## Outputs
 
 No files. It yields loaded `Piece` / `Row` objects, the resolved movement list for a slice,

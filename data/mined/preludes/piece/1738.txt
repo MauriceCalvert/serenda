@@ -1,0 +1,34 @@
+### BWV 943  (id 1738)
+metre 3/4 | 58 bars | 604 notes | 3 streams | durationDoubt 11
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.125 wn | 346 slots | 346 filled | occupancy 1.0 | longest gap 0 @ 0.125
+
+STREAMS
+  7554       B3-C6    25st  214 notes
+  7556       C2-A4    33st  244 notes
+  7555       D3-F5    27st  146 notes
+
+CURRENCY
+  8th x472 | quarter x65 | d-quarter x15 | half x14 | 0.8750 x9 | d-half x8 | 16th x4 | whole x4 | 0.0417 x4 | 0.6250 x3 | 1.2500 x1 | 1.7500 x1 | 0.0833 x1 | 1.5000 x1 | 2.7500 x1 | 1.3333 x1
+
+TEXTURE
+  crossings 0 | dovetail 962
+  doubling  none
+
+LANDMARKS
+  climax  C6 b51 (7554)
+  nadir   C2 b47 (7556)
+
+RECURRENCE (4 bar pairs)
+  transposed b2~b6[+7] b4~b8[+7,+7] b34~b55[-14]
+  loose      b21~b51[+12]
+
+HYGIENE
+  rare duration '0.0833' (1x)
+  rare duration '1.2500' (1x)
+  rare duration '1.3333' (1x)
+  rare duration '1.5000' (1x)
+  rare duration '1.7500' (1x)
+  rare duration '2.7500' (1x)

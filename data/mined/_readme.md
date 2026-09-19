@@ -7,20 +7,26 @@ folder and is **committed** — a mined grammar is corpus work, not scratch, and
 that produced it are the same claim about the same corpus generation (operator ruling
 2026-08-02; `src/analysis/io/paths.py`).
 
-**The slices on disk** (corrected 2026-09-15: this readme named two; five are committed).
-`inventions` (15 movements), `preludes` (96, `--max-actuators 4`) and `motion_preludes` (20
-preludes named by BWV number; the `prelude` genre's `schedule_type`) are full device-schedule
-mines. `canon2v` (11 movements, `--genre canon --max-actuators 2`) carries no `grammars/`,
+**The slices on disk** (corrected 2026-09-18: seven are committed, four of them on the
+current corpus). `inventions` (15 movements), `preludes` (102, `--max-actuators 4`),
+`duetti` (4, `--genre duet`) and `sinfonias` (15, BWV 787-801) are full device-schedule
+mines on the 2026-09-17 corpus. `motion_preludes` (20 preludes named by BWV number; the
+`prelude` genre's `schedule_type`) and `canon2v` (11 movements, `--genre canon
+--max-actuators 2`) stay on the **2026-08-03** stamp: no consumer of the current campaign
+reads them, and re-mining them is its own act. `canon2v` carries no `grammars/`,
 `figure_recipes.yaml`, `cell_vocabulary.yaml` or `run.json`, and is **evidence only**: three
-Tier-3 design docs cite its measurements and no code reads it, a legitimate state for a mined
-slice. `sinfonias/` holds one file, `weave_grammar.yaml`, written by
-`tools/mine_sinfonia_weave.py` rather than this pipeline; no `src/` or `tests/` code loads it.
-`_corpus/` is not a slice: its corpus-wide tables have their own `_readme.md`. Beside the
-pipeline's own files, three tools write into a slice folder: `tools/mine_prelude_journey.py`
-(`prelude_journey.yaml`), `tools/mine_prelude_cadence.py` (`prelude_interior_cadence.yaml`) and
-`tools/mine_prelude_break.py` (`break_grammar.yaml` — per piece the two-voice contract, the
-harmonic clock, the form events with their crest window, and the pooled rates; the prelude break
-plan's alphabet, `docs/Tier3_Design/prelude_break_plan.md` §5.2).
+Tier-3 design docs cite its measurements and no code reads it, a legitimate state for a
+mined slice. `_corpus/` is not a slice: its corpus-wide tables have their own `_readme.md`.
+
+**The prelude slice grew by six with the corpus.** The 2026-09-17 rebuild split the cello
+suites, so `--genre prelude --max-actuators 4` now also selects BWV 1007-1012 — six CELLO
+preludes, one instrument each, beside the 96 keyboard/lute ones. Nothing was dropped. Every
+artefact regenerated here names them in its `caveats:`; `break_grammar.yaml`,
+`prelude_journey.yaml`, `register_frame.yaml` and `prelude_interior_cadence.yaml` are
+deliberately LEFT on the 2026-08-03 stamp, because `tools/mine_cello_prelude_arc.py` reads
+the first three as its **keyboard reference** and regenerating them would put the cello
+preludes inside their own comparator. Whether the slice should exclude them is an operator
+ruling, not a silent choice made here.
 
 Produced whole, or not at all, by one fail-fast run:
 
@@ -29,7 +35,14 @@ tools\analyse.cmd --genre invention --name inventions
 ```
 
 Twelve phases in order, from the **main checkout** (the corpus DBs are gitignored and live
-only there). Re-running a slice overwrites its folder; there is no partial update.
+only there) — or from a worktree with `--corpus <main checkout>\corpus`.
+
+**Re-running a slice does NOT clean its folder.** The engine makes the output directory and
+writes `<dir>/<id><suffix>` per CURRENT movement id; ids are assigned afresh by every corpus
+build, so after a rebuild the old per-id files SURVIVE beside the new ones and phase 11 then
+reads both. Delete `piece/`, `form/`, `tier2/`, `payload/` and `decorated/` before re-mining
+a slice across a rebuild. (Earlier wording here — "re-running a slice overwrites its folder"
+— was false at file level.)
 
 ## What each phase leaves behind
 
@@ -53,6 +66,33 @@ only there). Re-running a slice overwrites its folder; there is no partial updat
 | `<kind>_result.json` | workflows | The `opening`/`form` workflow's structured return — `{coverage, taxonomy, vocab, [reuse,] verds}`, validated against `src/analysis/contract/`. The DELIVERABLE. `coverage` states how many movements the analysis actually read against how many the slice holds; there are no per-movement profiles, which never left the workflow runtime (#0277). |
 | `<kind>_dossier.md` | workflows | The readable face of that result, rendered and contract-validated by `tools/analysis/dossier.py` — regenerable from the JSON at any time, and no longer written by an agent (#0277). A dossier is analysis DATA and lives here (operator ruling 2026-08-04), never under `docs/`. |
 
+## Tools that write into a slice folder
+
+Beside the pipeline's own twelve phases, these `tools/mine_*.py` write one file each into
+`data/mined/<slice>/`. Every one takes `--slice` as an ARGUMENT and names no genre (M010),
+and every one writes its head through `analysis.io.mined_report` — repo-relative path,
+purpose, regenerate line, corpus stamp, population, caveats.
+
+| File | Tool | Holds |
+|---|---|---|
+| `subject_length.yaml` | `mine_subject_length.py` | The subject's length by two instruments: the ONSET method (voice B's entry after voice A) with its skip reasons, and the corpus's own head-to-answer distance. `bars:` is the 4/4 frame map `brief_resolver_subject_length` draws from. |
+| `entry_spacing.yaml` | `mine_entry_spacing.py` | Entry gaps in bars of the movement's own metre, both confidence populations, their histograms, the pile / link / stretch classes against that movement's subject, the piles with their journey station, and the per-work envelope. |
+| `beat_verticals.yaml` | `mine_beat_verticals.py` | Per two-voice movement, how often the voices sound a perfect octave ON THE BEAT and by what motion they reach a second one a beat later. W4's ceiling, as a per-piece distribution. |
+| `interior_cadence.yaml` | `mine_interior_cadence.py` | The interior-cadence vocabulary, RAW and after four counted hygiene passes, with the journey station of each survivor. Replaces `prelude_interior_cadence.yaml`, which was prelude-named and prelude-only. |
+| `sequence_spans.yaml` | `mine_sequence_spans.py` | Sequence runs at two floors — `runs_3` reproduces the DETECT pass, `runs_2` counts the two-bar runs its floor hides — each row `[first_bar, length, step]`. |
+| `episode_material.yaml` | `mine_episode_material.py` | Per stated episode: which of head / tail / countersubject / free each voice quotes, whether it sits inside a sequence, the mirrored-bar count and the held-beat count with the bass's step out of each. |
+| `walk_panels.yaml` | `mine_walk_panels.py` | What the PROMOTED device walk yields per length target: panels per walk, their spans, the ground residual. Reads no corpus — a property of the grammar and the walk. |
+| `invention_journey.yaml` | `mine_invention_journey.py` | The key-area journey alphabet per home mode. |
+| `prelude_journey.yaml` | `mine_prelude_journey.py` | The harmonic-journey vocabulary for the planned-journey spine. |
+| `break_grammar.yaml` | `mine_prelude_break.py` | Per piece the two-voice contract, the harmonic clock, the form events with their crest window, and the pooled rates. |
+| `register_frame.yaml` | `mine_register_frame.py` | The register-authority hull artefact (its `--slice` is a SELECTION genre, not a staged slice, and its population differs). |
+| `weave_grammar.yaml` | `mine_sinfonia_weave.py` | The chop-and-weave grammar of the sinfonias. |
+
+A file whose tool no longer exists is a RECORD, not a regenerable artefact:
+`preludes/prelude_interior_cadence.yaml` is one — its tool was replaced by
+`mine_interior_cadence.py`, and it is kept on the 2026-08-03 stamp because
+`tools/mine_cello_prelude_arc.py` pins it as a keyboard reference.
+
 ## Reading it
 
 - **"What is this music?"** → `piece/` for the surface, `form/` for the shape over time,
@@ -74,11 +114,13 @@ There is no classifier assigning types within a slice; sub-families are discover
 evidence, by the analysis workflows.
 
 A folder also reflects the pipeline **as it stood when that slice was mined** — read
-`meta.corpus.derivations` and `provenance.json` before comparing two slices. The three
-device-schedule slices (corrected 2026-09-15: this said "both current slices")
-carry `span_bars`, and all five are stamped against the 2026-08-03 corpus: `preludes/`
-was re-mined at `ac02613e` against it (96 movements at `--genre prelude --max-actuators 4`,
-92 of them reaching the payload — the other four expose one stream in their opening window).
-The sentence that stood here said the preludes were stamped against the PRE-2026-08-03
-corpus and had to be re-mined before any number was quoted; that was true when written and
-the re-mine is what made it false.
+`meta.corpus.derivations` and `provenance.json` before comparing two slices. Four slices
+(`inventions`, `preludes`, `duetti`, `sinfonias`) are stamped against the **2026-09-17**
+corpus; `motion_preludes` and `canon2v` against **2026-08-03**, and the two stamps must
+never be pooled: the rebuild reassigned every movement id AND changed what the Tier-2
+detectors state. The clearest instance is the prelude interior cadences, where the same 96
+works carry 338 stated rows on the old corpus and 462 on the new one, the additions almost
+all PAC (`docs/Tier3_Design/algorithmic_fingerprints.md` §3).
+
+Earlier wording here said "all five are stamped against the 2026-08-03 corpus"; the
+2026-09-18 re-mine is what made it false.

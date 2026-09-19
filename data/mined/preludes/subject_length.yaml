@@ -1,0 +1,347 @@
+# data/mined/preludes/subject_length.yaml
+# Subject length per movement, by two instruments. ONSET: the time from voice A's
+# first attack to voice B's entry, read off the notes; an accompanied opening
+# states no length and is skipped WITH ITS REASON. THEME: the corpus's own
+# head-to-answer distance, read off the Tier-2 labels, which also speaks for the
+# movements the onset method must skip. Method: src/analysis/form/subject_span.py.
+# `bars` is the subject library's 4/4 FRAME length (the onset span rounded up) and
+# is the only block brief_resolver_subject_length reads.
+# Regenerable:
+#   python tools/mine_subject_length.py --db <canonical.db> --slice preludes
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-17T15:23:02, load@2.0.0@2026-09-17T15:23:02, pin@2.0.0@2026-09-17T15:23:02, quantise@2.0.0@2026-09-17T15:23:02, select@2.0.0@2026-09-17T15:23:02]
+population:
+  slice: preludes
+  works_in_slice: 102
+  onset_measured: 13
+  onset_skipped: 89
+  theme_measured: 64
+  theme_overlapping: 8
+caveats:
+  - "A skipped movement is a REAL datum (the notes state no length there), not a failure; the `skipped` rows name which test refused it -- one of the four window tests, or a metre the corpus cannot give one bar length for."
+  - "bars_own_metre is the span divided by the movement's bar length; frame bars are 4/4 bars, so the two disagree for every movement not in 4/4."
+  - "`bars` counts ONLY the onset measurements, so a slice with few of them states few frames. The theme series is reported beside it and is NOT folded in; which series a genre draws from is W7's ruling, not this tool's."
+  - "The `head` row spans the head alone (interpret_theme.HEAD = five intervals, six notes) and is never a subject length. It is read here only to anchor the head-to-answer distance and to test the overlap."
+  - "`theme_entry_overlaps_head` true means the stated answer begins INSIDE the head: a stretto or a mislabelled accompanied opening, and no subject length at all."
+skipped:
+  - [BWV 539, short]
+  - [BWV 806, a_silent]
+  - [BWV 811, thin_cs]
+  - [BWV 818a, short]
+  - [BWV 821, short]
+  - [BWV 823, thin_cs]
+  - [BWV 833, a_silent]
+  - [BWV 846, short]
+  - [BWV 846a, short]
+  - [BWV 847, short]
+  - [BWV 848, short]
+  - [BWV 849, short]
+  - [BWV 850, short]
+  - [BWV 851, short]
+  - [BWV 852, short]
+  - [BWV 853, short]
+  - [BWV 854, short]
+  - [BWV 855, short]
+  - [BWV 856, short]
+  - [BWV 857, short]
+  - [BWV 858, thin_cs]
+  - [BWV 859, short]
+  - [BWV 860, short]
+  - [BWV 861, short]
+  - [BWV 862, short]
+  - [BWV 863, short]
+  - [BWV 864, short]
+  - [BWV 865, short]
+  - [BWV 866, short]
+  - [BWV 867, short]
+  - [BWV 868, short]
+  - [BWV 869, short]
+  - [BWV 870, short]
+  - [BWV 871, short]
+  - [BWV 872, short]
+  - [BWV 873, thin_cs]
+  - [BWV 874, short]
+  - [BWV 875, short]
+  - [BWV 876, short]
+  - [BWV 877, short]
+  - [BWV 878, short]
+  - [BWV 879, short]
+  - [BWV 881, short]
+  - [BWV 882, short]
+  - [BWV 883, short]
+  - [BWV 884, short]
+  - [BWV 885, short]
+  - [BWV 886, short]
+  - [BWV 887, short]
+  - [BWV 888, short]
+  - [BWV 889, short]
+  - [BWV 890, short]
+  - [BWV 891, short]
+  - [BWV 892, short]
+  - [BWV 893, short]
+  - [BWV 895, a_silent]
+  - [BWV 896, short]
+  - [BWV 897, a_silent]
+  - [BWV 899, short]
+  - [BWV 900, short]
+  - [BWV 901, short]
+  - [BWV 902, short]
+  - [BWV 921, a_silent]
+  - [BWV 924, short]
+  - [BWV 924a, short]
+  - [BWV 925, short]
+  - [BWV 926, short]
+  - [BWV 927, short]
+  - [BWV 930, a_silent]
+  - [BWV 933, short]
+  - [BWV 934, short]
+  - [BWV 936, short]
+  - [BWV 937, short]
+  - [BWV 938, short]
+  - [BWV 939, short]
+  - [BWV 940, short]
+  - [BWV 941, short]
+  - [BWV 942, short]
+  - [BWV 966, short]
+  - [BWV 995, short]
+  - [BWV 997, short]
+  - [BWV 998, short]
+  - [BWV 999, short]
+  - [BWV 1007, a_silent]
+  - [BWV 1008, a_silent]
+  - [BWV 1009, a_silent]
+  - [BWV 1010, a_silent]
+  - [BWV 1011, metre_change]
+  - [BWV 1012, short]
+subjects_whole_notes:
+  BWV 807: "3/4"
+  BWV 808: "5/8"
+  BWV 809: "1/1"
+  BWV 810: "17/8"
+  BWV 829: "1/2"
+  BWV 894: "1/2"
+  BWV 922: "53/8"
+  BWV 923: "247/32"
+  BWV 928: "1/2"
+  BWV 935: "3/4"
+  BWV 943: "3/2"
+  BWV 996: "63/16"
+  BWV 1006: "23/16"
+subjects_bars_own_metre:
+  BWV 807: "1/1"
+  BWV 808: "5/3"
+  BWV 809: "1/1"
+  BWV 810: "17/6"
+  BWV 829: "2/3"
+  BWV 894: "1/2"
+  BWV 922: "53/8"
+  BWV 923: "247/32"
+  BWV 928: "1/2"
+  BWV 935: "2/1"
+  BWV 943: "2/1"
+  BWV 996: "21/2"
+  BWV 1006: "23/12"
+bars:
+  1: 7
+  2: 2
+  3: 1
+  4: 1
+  7: 1
+  8: 1
+theme_entry_whole_notes:
+  BWV 539: "25/4"
+  BWV 806: "235/8"
+  BWV 807: "3/4"
+  BWV 809: "1/1"
+  BWV 810: "9/2"
+  BWV 823: "11/4"
+  BWV 846: "353/16"
+  BWV 846a: "353/16"
+  BWV 847: "1/8"
+  BWV 848: "11/4"
+  BWV 849: "3/2"
+  BWV 850: "497/16"
+  BWV 854: "3/1"
+  BWV 855: "55/4"
+  BWV 856: "7/4"
+  BWV 857: "59/4"
+  BWV 858: "3/8"
+  BWV 860: "5/2"
+  BWV 861: "1/16"
+  BWV 863: "3/4"
+  BWV 864: "3/1"
+  BWV 865: "9/2"
+  BWV 866: "65/4"
+  BWV 869: "107/16"
+  BWV 871: "1/1"
+  BWV 873: "29/2"
+  BWV 875: "397/16"
+  BWV 877: "1/1"
+  BWV 878: "7/4"
+  BWV 881: "155/16"
+  BWV 882: "175/8"
+  BWV 883: "3/4"
+  BWV 884: "9/4"
+  BWV 885: "523/32"
+  BWV 887: "7/1"
+  BWV 888: "3/8"
+  BWV 889: "1/1"
+  BWV 891: "2/1"
+  BWV 893: "3/2"
+  BWV 896: "0/1"
+  BWV 900: "65/16"
+  BWV 901: "65/16"
+  BWV 902: "1/2"
+  BWV 921: "677/16"
+  BWV 922: "1023/32"
+  BWV 924a: "1/16"
+  BWV 926: "23/4"
+  BWV 928: "1/2"
+  BWV 930: "3/4"
+  BWV 933: "13/4"
+  BWV 934: "29/4"
+  BWV 935: "3/4"
+  BWV 936: "13/4"
+  BWV 937: "2/1"
+  BWV 938: "15/4"
+  BWV 941: "39/8"
+  BWV 942: "9/4"
+  BWV 943: "3/2"
+  BWV 995: "131/4"
+  BWV 996: "277/16"
+  BWV 997: "23/8"
+  BWV 999: "1/8"
+  BWV 1007: "67/2"
+  BWV 1009: "129/2"
+theme_entry_bars_own_metre:
+  BWV 539: "25/4"
+  BWV 806: "235/12"
+  BWV 807: "1/1"
+  BWV 809: "1/1"
+  BWV 810: "6/1"
+  BWV 823: "22/3"
+  BWV 846: "353/16"
+  BWV 846a: "353/16"
+  BWV 847: "1/8"
+  BWV 848: "22/3"
+  BWV 849: "1/1"
+  BWV 850: "497/16"
+  BWV 854: "2/1"
+  BWV 855: "55/4"
+  BWV 856: "7/6"
+  BWV 857: "59/4"
+  BWV 858: "1/2"
+  BWV 860: "5/2"
+  BWV 861: "1/16"
+  BWV 863: "1/1"
+  BWV 864: "3/1"
+  BWV 865: "4/1"
+  BWV 866: "65/4"
+  BWV 869: "107/16"
+  BWV 871: "1/1"
+  BWV 873: "116/9"
+  BWV 875: "397/12"
+  BWV 877: "1/1"
+  BWV 878: "7/3"
+  BWV 881: "155/8"
+  BWV 882: "175/6"
+  BWV 883: "1/1"
+  BWV 884: "3/1"
+  BWV 885: "523/32"
+  BWV 887: "7/1"
+  BWV 888: "1/4"
+  BWV 889: "1/1"
+  BWV 891: "2/1"
+  BWV 893: "3/2"
+  BWV 896: "0/1"
+  BWV 900: "65/16"
+  BWV 901: "65/24"
+  BWV 902: "1/2"
+  BWV 921: "677/16"
+  BWV 922: "1023/32"
+  BWV 924a: "1/16"
+  BWV 926: "23/3"
+  BWV 928: "1/2"
+  BWV 930: "1/1"
+  BWV 933: "13/4"
+  BWV 934: "29/3"
+  BWV 935: "2/1"
+  BWV 936: "13/2"
+  BWV 937: "2/1"
+  BWV 938: "10/1"
+  BWV 941: "13/2"
+  BWV 942: "2/1"
+  BWV 943: "2/1"
+  BWV 995: "131/4"
+  BWV 996: "277/6"
+  BWV 997: "23/8"
+  BWV 999: "1/6"
+  BWV 1007: "67/2"
+  BWV 1009: "86/1"
+theme_entry_overlaps_head:
+  BWV 539: false
+  BWV 806: false
+  BWV 807: false
+  BWV 809: false
+  BWV 810: false
+  BWV 823: false
+  BWV 846: false
+  BWV 846a: false
+  BWV 847: true
+  BWV 848: false
+  BWV 849: false
+  BWV 850: false
+  BWV 854: false
+  BWV 855: false
+  BWV 856: false
+  BWV 857: false
+  BWV 858: false
+  BWV 860: false
+  BWV 861: true
+  BWV 863: false
+  BWV 864: false
+  BWV 865: false
+  BWV 866: false
+  BWV 869: false
+  BWV 871: false
+  BWV 873: false
+  BWV 875: false
+  BWV 877: false
+  BWV 878: true
+  BWV 881: false
+  BWV 882: false
+  BWV 883: false
+  BWV 884: false
+  BWV 885: false
+  BWV 887: false
+  BWV 888: true
+  BWV 889: false
+  BWV 891: false
+  BWV 893: false
+  BWV 896: true
+  BWV 900: false
+  BWV 901: false
+  BWV 902: true
+  BWV 921: false
+  BWV 922: false
+  BWV 924a: true
+  BWV 926: false
+  BWV 928: false
+  BWV 930: false
+  BWV 933: false
+  BWV 934: false
+  BWV 935: false
+  BWV 936: false
+  BWV 937: false
+  BWV 938: false
+  BWV 941: false
+  BWV 942: false
+  BWV 943: false
+  BWV 995: false
+  BWV 996: false
+  BWV 997: false
+  BWV 999: true
+  BWV 1007: false
+  BWV 1009: false
