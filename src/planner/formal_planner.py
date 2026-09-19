@@ -207,6 +207,32 @@ def _resolve_body_length(
         bars = draw_debt_body_bars(
             genre=genre, seed=brief.seed, final_bars=final_bars, lengths=lengths,
             bars_range=bars_range)
+    # The model's OWN floor. A model reserves bars for spans it must carry -- the imitative one
+    # needs the exposition, an area per key arrival and the tonic return, all of them multiples
+    # of the SUBJECT's length -- and neither the mined CDF nor the authored range knows the
+    # subject or the key path. Every model that reserves nothing returns 0, so this is the
+    # identity for every other model and for every subject short enough that the floor sits under
+    # the range (1- and 2-bar subjects: floor 11-17 against a 30-40 bar draw).
+    #
+    # This is a FLOOR on the drawn value, which is the honest description: the canonical form
+    # would draw from the distribution already restricted to [floor, inf) so the length still
+    # varied with the seed instead of pinning to the floor. It is not done here because pinning
+    # has a musical consequence that needs the ear, not a refactor -- a development at exactly
+    # the floor has room for one block per key area and no panel, so it comes out as a uniform
+    # statement+episode clock (finding #0494). The floor itself is not a preference that could be
+    # relaxed: a body under it cannot have its own key journey allocated at all.
+    # It does NOT refuse a subject the genre's authored range cannot house. "An imported subject
+    # must be dealt with, regardless" (operator, 2026-09-19): refusing a long subject at IMPORT
+    # time was proposed and rejected, and refusing it here is the same refusal moved one seam
+    # down. A long subject makes a long piece -- a 4-bar subject is not a 30-bar invention -- so
+    # the floor is stated in the log where it binds, and the piece is composed.
+    floor: int = model.minimum_body_bars(brief=brief)
+    if floor > bars:
+        _logger.warning(
+            "%s: a %d-bar subject over %s needs %d body bars and the length draw gave %d; "
+            "composing at the floor", genre, brief.subject_length_bars,
+            "-".join(brief.subject_key_path), floor, bars)
+    bars = max(bars, floor)
     # Close-INDEPENDENT, so it stays here. The genre floor is a statement about the
     # length the PIECE will actually have, so it moves to the post-close gate (S4.3
     # step 6).

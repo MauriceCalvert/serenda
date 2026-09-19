@@ -22,6 +22,33 @@ MIN_KEY_AREA_BARS: int = 3
 ARRIVAL_JITTER_MAX: int = 2
 
 
+def minimum_total_bars(
+    *,
+    arrivals: int,
+    min_area_bars: int = MIN_KEY_AREA_BARS,
+    last_area_min_bars: int = MIN_KEY_AREA_BARS,
+    first_arrival_min_bar: int = 1,
+) -> int:
+    """The shortest body `jittered_journey` can clamp *arrivals* arrivals into.
+
+    The clamp below bounds arrival `idx` between `first_arrival_min_bar` and
+    `total_bars - last_area_min_bars - min_area_bars * remaining + 1`; a body admits the journey
+    exactly when that window is non-empty at the FIRST arrival, and the later ones follow because
+    each is clamped against its predecessor. So this is one inequality solved for `total_bars` --
+    the same three bounds, read the other way round, which is why it takes the caller's bounds by
+    the same keywords and cannot drift from them.
+
+    `arrivals` is counted AFTER the duplicate merge (`key_planner.arrival_count`): the opening
+    tonic is not an arrival, and an octave-answer exposition that repeats it does not add one."""
+    assert arrivals >= 0, f"a journey cannot have {arrivals} arrivals"
+    if arrivals == 0:
+        return first_arrival_min_bar - 1 + last_area_min_bars
+    return (
+        first_arrival_min_bar - 1
+        + min_area_bars * (arrivals - 1)
+        + last_area_min_bars)
+
+
 def jittered_journey(
     *,
     journey: list[tuple[int, str]],

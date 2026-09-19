@@ -255,6 +255,18 @@ class CompositionModel(ABC):
         _ = brief
         return {}
 
+    def minimum_body_bars(self, *, brief: ResolvedBrief) -> int:
+        """The shortest body that can carry this model's own spans for THIS brief -- a floor on
+        the length draw (`planner.formal_planner._resolve_body_length`), not a length.
+
+        Zero by default, so every model that states no span arithmetic is untouched and the
+        drawn length stands exactly as before. A model that DOES reserve bars (the imitative
+        one, whose `journey_bounds` reserves the exposition, each key area and the tonic return)
+        states the same arithmetic here, so a length can never be drawn that its own journey
+        cannot then be allocated over."""
+        _ = brief
+        return 0
+
     def plan_spine(
         self,
         *,

@@ -59,6 +59,8 @@ from planner.entry_planner_spans import _entry_bars, _recap_bar
 from planner.exhibition_ledger import build_ledger, exhibition_line, mark_exchanges
 from imitative.imitative_journey import draw_route, invention_dwell
 from planner.harmonic_planner import plan_harmonic_grid
+from planner.key_planner import arrival_count
+from planner.key_planner_arrival_jitter import minimum_total_bars
 from planner.plan_invariants import validate_plan_invariants
 from planner.progression_planner import assign_episode_progressions
 from planner.quality_source import quality_context
@@ -219,8 +221,20 @@ class ImitativeModel(CompositionModel):
             "last_area_min_bars": (
                 2 * entry_bars + MIN_EPISODE_BARS + DOMINANT_PREP_BARS_FINAL),
             "first_arrival_min_bar": (
-                1 + brief.voice_count * entry_bars + MIN_EPISODE_BARS),
+                1 + brief.voice_count * entry_bars + entry_bars + MIN_EPISODE_BARS),
         }
+
+    def minimum_body_bars(self, *, brief: ResolvedBrief) -> int:
+        """The shortest body this brief's key journey can be allocated over.
+
+        `journey_bounds` reserves the exposition, each key area and the tonic return, all of
+        them arithmetic on the SUBJECT's own length; `key_planner_arrival_jitter` clamps the
+        arrivals by those three bounds and `minimum_total_bars` is that clamp solved for the
+        total. Both are handed the same dict by the same keywords, so the reservation and the
+        floor cannot drift -- there is no second authority on the span arithmetic here."""
+        return minimum_total_bars(
+            arrivals=arrival_count(keys=brief.subject_key_path),
+            **self.journey_bounds(brief=brief))
 
     def build_spans(
         self,

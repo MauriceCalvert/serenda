@@ -434,9 +434,18 @@ calls `allocate_key_bars` with the default `MIN_KEY_AREA_BARS`):
 - `last_area_min_bars = 2 * entry_bars + MIN_EPISODE_BARS + DOMINANT_PREP_BARS_FINAL`;
 - `min_area_bars = entry_bars + MIN_EPISODE_BARS` (every later arrival at least that far from the
   previous; replaces the bare `MIN_KEY_AREA_BARS` for this caller);
-- `first_arrival_min_bar = dev_start + MIN_EPISODE_BARS`.
+- `first_arrival_min_bar = dev_start + entry_bars + MIN_EPISODE_BARS` — **CORRECTED
+  2026-09-19**, from `dev_start + MIN_EPISODE_BARS`. The development is cut at its arrivals
+  and EVERY segment, the first one included, must hold a statement and an episode
+  (`development_tiler._fill`), so the first arrival sits a full `min_area_bars` past the
+  exposition — which is what this section's own prose already said ("the first arrival sits
+  that far past the exposition") and what the code did not do. Invisible at 1–2 bars, where
+  the drawn body puts the first arrival near bar 13 and the clamp never binds; at 4 bars it
+  left a 2-bar first segment no block fits in, and every walk was refused.
 This ESTABLISHES §4.2's precondition; a journey violating it after the clamp is the placer's
-refusal, never a snap. **Threading — CORRECTED (S2, 2026-09-19): none is needed.** `plan_spine`
+refusal, never a snap. **The three bounds also FLOOR the length draw** (2026-09-19):
+`ImitativeModel.minimum_body_bars` is `key_planner_arrival_jitter.minimum_total_bars`, the clamp
+inequality solved for `total_bars`, read off this same dict — see §4.7a. **Threading — CORRECTED (S2, 2026-09-19): none is needed.** `plan_spine`
 receives no `pair`, but it receives the BRIEF, and `ResolvedBrief.subject_length_bars` is the very
 key the DCP subject-library frame is indexed by, so `_entry_bars(pair) == brief.subject_length_bars`
 by construction. The override reads the brief; `imitative.build_spans` ASSERTS the identity naming
@@ -447,6 +456,43 @@ their signatures — four models this ruling never named (`way_of_working.md` §
 ruling, not its generalisation*). Must-reject fixtures: a
 return block of exactly `entry_bars` bars; a first arrival inside the exposition; two arrivals
 `entry_bars + 1` apart. The values are arithmetic on real terms, no fraction of a total.
+
+### 4.7a The length draw is FLOORED by the reservation (2026-09-19)
+
+§4.7 reserves bars at the arrival DRAW, but the body those arrivals are drawn over was resolved
+earlier, by `formal_planner._resolve_body_length`, from a mined per-genre CDF that knows neither
+the subject's length nor the key path. Everything downstream scales with the subject — the
+exposition costs `voice_count x entry_bars`, each area `entry_bars + MIN_EPISODE_BARS` — and the
+draw respected none of it. Invisible while every invention subject was 1–2 bars (a 12–16 bar
+need against a 30–40 bar draw); an imported 4-bar subject over `Dm-Am-F-Dm` needs 38 and drew 35,
+and the placer refused all 64 walks.
+
+The circularity breaks cleanly: `allocate_key_bars` takes its KEYS from the brief, so the arrival
+COUNT is known before the length is drawn — only the arrivals' bars depend on it. So:
+
+- `CompositionModel.minimum_body_bars(brief) -> int` returns 0. Every other model is untouched
+  and its drawn length stands exactly as before.
+- `ImitativeModel` overrides it as `minimum_total_bars(arrivals=arrival_count(...),
+  **self.journey_bounds(brief=brief))` — the same dict, by the same keywords, as the clamp. There
+  is no second authority on the span arithmetic, and no number restated in two places.
+- `_resolve_body_length` floors the drawn body by it. A CONSTRAINT on the draw, not a repair of
+  one (L021); if the genre's range cannot reach the floor it refuses, naming the subject length,
+  the key path and the floor.
+
+`minimum_total_bars` lives in `key_planner_arrival_jitter` beside the clamp it inverts: the clamp
+bounds arrival `idx` between `first_arrival_min_bar` and
+`total - last_area_min_bars - min_area_bars * remaining + 1`, and a body admits the journey
+exactly when that window is non-empty at the first arrival. Solved for the total that is
+`(first_arrival_min_bar - 1) + min_area_bars * (arrivals - 1) + last_area_min_bars`.
+
+**The two authorities agree exactly, and that is the check that the number is derived rather than
+tuned.** At the floor the development span comes out at `min_area_bars * (arrivals + 1)` — the
+placer's own stated necessary bound ("with N key arrivals splitting the span this needs at least
+`minimum * (N + 1)` bars"). Worked: Dm, 4-bar subject, 2 voices, `Dm-Am-F-Dm` → floor 38, journey
+1/15/21/27, development 9–32 = 24 bars in four 6-bar segments, and the conditioned draw finds
+`[D.trade, D.imitate]` — two GROUND-class devices, no panel — on attempt 6. A panel would need
+its own `minimum` on top of the segment's ground block, which 6 bars cannot hold; that is the
+draw's condition working, not a defect.
 
 ### 4.8 The episode planner — device-driven choices (`episode_planner_build`, new `episode_planner_material.py`)
 

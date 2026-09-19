@@ -24,6 +24,25 @@ _logger: logging.Logger = logging.getLogger(__name__)
 MIN_JOURNEY_BARS: int = 8
 
 
+def merged_keys(*, keys: list[str]) -> list[str]:
+    """*keys* with consecutive duplicates collapsed -- the journey's real areas.
+
+    The resolver's octave-answer exposition repeats the tonic, and two adjacent entries naming
+    the same key are ONE area however they were written. Every reader of the journey's SHAPE
+    counts areas after this merge, so it is one function rather than the same loop twice."""
+    merged: list[str] = [keys[0]]
+    for key in keys[1:]:
+        if key != merged[-1]:
+            merged.append(key)
+    return merged
+
+
+def arrival_count(*, keys: list[str]) -> int:
+    """How many ARRIVALS this key path makes: its merged areas less the opening tonic, which is
+    where the piece starts rather than somewhere it arrives."""
+    return len(merged_keys(keys=keys)) - 1
+
+
 def allocate_key_bars(
     keys: list[str],
     total_bars: int,
@@ -57,10 +76,7 @@ def allocate_key_bars(
     )
     assert len(keys) >= 1, "empty key journey"
 
-    merged: list[str] = [keys[0]]
-    for k in keys[1:]:
-        if k != merged[-1]:
-            merged.append(k)
+    merged: list[str] = merged_keys(keys=keys)
 
     if len(merged) == 1:
         return [(1, merged[0])]

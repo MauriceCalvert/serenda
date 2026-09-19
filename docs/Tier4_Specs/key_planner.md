@@ -36,6 +36,13 @@ that centre. A composition_model may BOUND the draw through its `journey_bounds`
 - `last_area_min_bars` -- bars reserved after the last arrival;
 - `first_arrival_min_bar` -- the earliest the first arrival may sit.
 
+`minimum_total_bars` (same module, same three keywords, same defaults) is that clamp solved for
+`total_bars`: the shortest body a given arrival count fits in. `formal_planner` floors the length
+draw by it through `CompositionModel.minimum_body_bars`, so a body can never be drawn that its own
+journey cannot then be allocated over (the imported 4-bar subject, 2026-09-19). `merged_keys` and
+`arrival_count` are the one place consecutive duplicates are collapsed -- the opening tonic is not
+an arrival, and an octave-answer exposition that repeats it does not add one.
+
 All three default to `MIN_KEY_AREA_BARS`/bar 1, so a model that says nothing is unchanged. The
 IMITATIVE model passes its own (fingerprints W1 S4.7): a key arrival is ESTABLISHED by a subject
 statement preceded by an episode, so an area is one subject plus the shortest renderable episode,
