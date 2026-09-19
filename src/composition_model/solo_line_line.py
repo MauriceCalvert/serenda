@@ -19,47 +19,107 @@ from fractions import Fraction
 
 import numpy as np
 
-from common.domain import BassAnchor, HarmonicGrid, LineNote, ModelPlan
+from common.domain import BassAnchor, HarmonicGrid, LineNote, ModelPlan, TopAnchor
 from common.domain_figure import FIGURE_CONTEXTS, FIGURE_MOVES
 from composition_model.solo_line_cell_chain import backward
 from composition_model.solo_line_cell_counts import Habit
 from composition_model.solo_line_cell_grammar import CellGrammar
 from composition_model.solo_line_cell_offer import CellOffer, offer
 from composition_model.solo_line_tiles import to_pos
-from composition_model.solo_line_cell_pick import (cell_weights, draw_cell, exact_weight,
+from composition_model.solo_line_cell_pick import (cell_weights, draw_cell, exact_weight, mask_of,
                                                     pool_masses, shape_masses)
+from composition_model.solo_line_cell_weights import FLOOR, NEITHER, ROOF
 from composition_model.solo_line_draw import pick
 from composition_model.solo_line_move import LineTile, exact_repeat
 from composition_model.solo_line_seam import SeamWeights
 from composition_model.solo_line_shape import Shape
 from composition_model.solo_line_tiles import degree
-from composition_model.solo_line_windows import apex_seat, windows
+from composition_model.solo_line_windows import LineWindow, apex_seat, windows
 from rng import RngSource
 
 REST = "rest"                       # a window the family's vocabulary cannot fill at all
+_PEDAL = "pedal"                    # the anchor kind whose clock is exact, never drawn (S14)
 _BAR_LINE, _INSIDE = "bar_line", "inside"
 _SAME_ROOT = FIGURE_CONTEXTS[0]
 _EXACT, _REFIT, _NEW = FIGURE_MOVES
 
 
-def draw_line(*, plan: ModelPlan, grid: HarmonicGrid, bass: tuple[BassAnchor, ...], bar_length: Fraction,
-              cell: Fraction, seams: SeamWeights, grammar: CellGrammar, habit: Habit,
-              compass: tuple[int, int], rng: RngSource) -> tuple[LineTile, ...]:
+def draw_line(*, plan: ModelPlan, grid: HarmonicGrid, bass: tuple[BassAnchor, ...],
+              top: tuple[TopAnchor, ...], bar_length: Fraction, cell: Fraction, seams: SeamWeights,
+              grammar: CellGrammar, habit: Habit, rng: RngSource) -> tuple[LineTile, ...]:
     """One cell per notated beat of the piece, in order, on the one figure habit this piece drew."""
-    found = windows(plan=plan, grid=grid, bass=bass, bar_length=bar_length, cell=cell,
-                    apex_midi=apex_seat(apex=plan.apex, compass=compass))
-    offers = tuple(offer(window=window, grammar=grammar) for window in found)
-    beta = backward(offers=offers, seams=seams)
+    found = windows(plan=plan, grid=grid, bass=bass, top=top, bar_length=bar_length, cell=cell)
+    struck, pinned = clock(windows=found, plan=plan, bass=bass, rng=rng)
+    offers = tuple(offer(window=window, grammar=grammar, pin_open=pin, floor=floor)
+                   for window, pin, floor in zip(found, pinned,
+                                                 _floors(windows=found, struck=struck, plan=plan)))
+    beta = backward(offers=offers, seams=seams, struck=struck)
     out: list[LineTile] = []
-    touched = False
+    sounded = NEITHER
     for index, one in enumerate(offers):
-        touched = touched and one.window.place != _BAR_LINE
+        sounded = sounded & ~((ROOF if one.window.place == _BAR_LINE else 0)
+                              | (FLOOR if one.window.opens_figure else 0))
         out.append(_tile(offer=one, beta=beta[index], grammar=grammar, habit=habit, seams=seams,
-                         touched=touched,
+                         sounded=sounded,
                          before=out[-1] if out else None,
                          two_back=out[-2].shape if len(out) > 1 else None, rng=rng))
-        touched = touched or out[-1].touched
+        sounded = sounded | out[-1].sounded
     return tuple(out)
+
+
+def clock(*, windows: tuple[LineWindow, ...], plan: ModelPlan, bass: tuple[BassAnchor, ...],
+          rng: RngSource) -> tuple[tuple[bool, ...], tuple[bool, ...]]:
+    """The bass CLOCK (S14), drawn per FIGURE WINDOW and returned per cell: which windows must sound the
+    anchor, and which of those strike it on their very first note.
+
+    HOW MANY of a bar's figure windows carry the anchor is drawn from the model's `restated` rate, which
+    is a KNOWN-WRONG derivation kept because it is what the operator's approved audio was drawn with: its
+    denominator is the figure windows inside LONGER chord windows, not "every window after the first", so
+    it yields 1.79 strikes a bar on 1007 where Bach makes 2.17 and 2.23 on 1009 where he makes 1.86. The
+    measured replacement is `census.yaml`'s `bass_anchors.strikes_per_bar`, split free/pedal and promoted
+    beside it -- swapping it in refuses every seed in the close, and S14's outcome records why.
+
+    A bar's FIRST figure window always carries it: that is where the chord window's bass strikes. A
+    carrying window OPENS on the anchor at `opens_window` (0.524 / 0.437), and that second draw is what
+    makes the period audible -- a strike somewhere in an eight-sixteenth window can fall on any of them.
+    Over a PEDAL the clock is exact rather than drawn: those runs are measurably periodic (1007's are 8,
+    8, 2, 8, 8, 16, 8, 2 onsets), and it is where a listener can hold a second voice at all."""
+    held = {a.bar for a in bass if a.kind == _PEDAL}
+    carries: dict[tuple[int, int], bool] = {}
+    opens: dict[tuple[int, int], bool] = {}
+    for one in windows:
+        key = (one.seat.bar, one.figure)
+        if key in carries:
+            continue
+        if one.seat.bar in plan.apex.bars:
+            # The apex bar is the architecture's, not the clock's: it is already exempt from the gap
+            # band (S13.4), so its band can span three octaves and a floor pinned to the first cell
+            # would force the whole climb inside one bar, which no seam the family makes can join.
+            carries[key], opens[key] = one.figure == 0, False
+            continue
+        if one.seat.bar in held:
+            carries[key], opens[key] = True, True
+            continue
+        carries[key] = one.figure == 0 or rng.random() < plan.clock.restated
+        opens[key] = carries[key] and rng.random() < plan.clock.opens_window
+    return (tuple(carries[(one.seat.bar, one.figure)] for one in windows),
+            tuple(opens[(one.seat.bar, one.figure)] and one.opens_figure for one in windows))
+
+
+def _floors(*, windows: tuple[LineWindow, ...], struck: tuple[bool, ...],
+            plan: ModelPlan) -> tuple[bool | None, ...]:
+    """Per cell, whether it may sound the bar's bass anchor at all -- the clock, made EXCLUSIVE (S14).
+
+    Exactly the cell that OPENS a carrying figure window sounds it; every other cell of the bar stays
+    above it. Letting any cell touch the anchor is what kept the gaps ragged after the grid was pinned:
+    the strikes landed on the grid AND between it, so there was still no period to hear.
+
+    A bar the clock does not drive -- the apex bars, whose band is the architecture's and can span three
+    octaves -- is left UNCONSTRAINED rather than forbidden, so the bar can still sound its anchor
+    somewhere; forbidding it outright leaves the piece's last cell unable to hold both bits at once."""
+    free = set(plan.apex.bars)
+    return tuple(None if one.seat.bar in free else (one.opens_figure and carries)
+                 for one, carries in zip(windows, struck))
 
 
 def line_notes(*, tiles: tuple[LineTile, ...], window: Fraction) -> tuple[LineNote, ...]:
@@ -73,16 +133,16 @@ def line_notes(*, tiles: tuple[LineTile, ...], window: Fraction) -> tuple[LineNo
 
 
 def _tile(*, offer: CellOffer, beta: np.ndarray, grammar: CellGrammar, habit: Habit,
-          seams: SeamWeights, touched: bool, before: LineTile | None, two_back: Shape | None,
+          seams: SeamWeights, sounded: int, before: LineTile | None, two_back: Shape | None,
           rng: RngSource) -> LineTile:
     """One window: the move drawn from the family's counts, then the cell that move offers."""
     last = before.pitches[-1] if before is not None and before.pitches else None
     pools = _pools(offer=offer, grammar=grammar, before=before)
-    weights = {move: cell_weights(offer=offer, masses=masses, last_midi=last, touched=touched,
+    weights = {move: cell_weights(offer=offer, masses=masses, last_midi=last, sounded=sounded,
                                   beta=beta, seams=seams) for move, (masses, _pool) in pools.items()}
     copied = exact_repeat(window=offer.window, before=before)
     kept = 0.0 if copied is None else exact_weight(offer=offer, pitches=copied[0], last_midi=last,
-                                                   touched=touched, beta=beta, seams=seams)
+                                                   sounded=sounded, beta=beta, seams=seams)
     counts = habit.moves[(offer.window.context, offer.window.place)]
     options = [(float(counts[move]), move) for move in FIGURE_MOVES if counts[move] > 0
                and (kept > 0 if move == _EXACT else move in weights and weights[move].sum() > 0)]
@@ -101,7 +161,7 @@ def _filled(*, offer: CellOffer, move: str, weights: dict, pools: dict, copied, 
         assert copied is not None and before is not None, "an exact repeat where the window offers none"
         return LineTile(window=offer.window, move=move, offered=offered, pitches=copied[0],
                         onsets=copied[1], shape=before.shape,
-                        touched=min(copied[0]) == offer.seats[0])
+                        sounded=mask_of(offer=offer, pitches=copied[0]))
     _masses, pool = pools[move]
     shape, pitches, sounded = draw_cell(offer=offer, grammar=grammar, habit=habit,
                                         weights=weights[move], pool=pool,
@@ -109,7 +169,7 @@ def _filled(*, offer: CellOffer, move: str, weights: dict, pools: dict, copied, 
                                         barred=_barred(offer=offer, before=before), rng=rng)
     return LineTile(window=offer.window, move=move, offered=offered, pitches=pitches,
                     onsets=tuple(o * grammar.currency for o in shape.onsets), shape=shape,
-                    touched=sounded)
+                    sounded=sounded)
 
 
 def _barred(*, offer: CellOffer, before: LineTile | None) -> tuple[int, ...] | None:

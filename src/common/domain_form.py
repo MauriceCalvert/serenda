@@ -7,6 +7,7 @@
 from dataclasses import dataclass, field
 from fractions import Fraction
 from common.domain_bass import BassAnchor
+from common.domain_top import TopAnchor
 from common.domain_figure import LineNote
 from common.domain_cadence import CadenceSpec, DramaturgicArc
 from common.domain_harmony import HarmonicGrid
@@ -88,6 +89,10 @@ class FormalPlan:
     # The planned bass, one anchor per bar (cello_prelude.md S8.13), carried from `PlanSpans.bass`: the
     # line stands on it (S4). Empty for every Form that plans no bass of its own.
     bass:               tuple[BassAnchor, ...] = ()
+    # The planned upper strand, one anchor per bar (cello_prelude.md S13), carried from `PlanSpans.top`:
+    # the line reaches it as it stands on the bass, which is what makes the texture compound. Empty for
+    # every Form that plans no upper strand of its own.
+    top:                tuple[TopAnchor, ...] = ()
     # The planned LINE, note by note (cello_prelude.md S8.14), carried from `PlanSpans.line`: the Form
     # planned it with the grid so the grid can carry what it sounds, and the render only emits it. Empty
     # for every Form whose render lays its own surface.

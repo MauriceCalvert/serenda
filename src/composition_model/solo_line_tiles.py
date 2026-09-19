@@ -44,6 +44,16 @@ def to_pos(midi: int, key: Key) -> int:
     return pos
 
 
+def writable(midi: int, key: Key, raised: frozenset[int]) -> bool:
+    """Whether a solo line can write this pitch at all: a natural of `key`, or a natural its slot raises.
+
+    The line reads NATURAL pitches and lets the grid raise what each chord declares, so a plan that hands
+    it a pitch outside this set hands it one it cannot spell. Both anchors are filtered by it before they
+    are drawn (`solo_line_bass`, `solo_line_top`), which is why `natural` may assert rather than choose."""
+    return ((midi - key[0]) % _OCTAVE in scale(key)  # lawcheck: L028 pitch-class fold
+            or (midi - 1) % _OCTAVE in raised)      # lawcheck: L028 pitch-class fold
+
+
 def natural(midi: int, key: Key, raised: frozenset[int]) -> int:
     """The NATURAL pitch of `key` that `midi` sounds: itself, or the natural its slot raises a semitone."""
     if (midi - key[0]) % _OCTAVE in scale(key):  # lawcheck: L028 pitch-class fold

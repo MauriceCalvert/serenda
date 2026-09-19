@@ -2,21 +2,21 @@
 
 `solo_line_cell_weights` says what every realisation of a shape between two notes is worth, in total;
 this module draws one of them. The cell is constrained at BOTH ends -- the seam before it chose its
-first note, the chain after it chose its last, and the bar says whether this is the cell that sounds its
-anchor -- so the draw is the same exact conditioned sampling the rest of this Form uses: a backward pass
-inside the cell gives, per slot and state, the weight of finishing the cell as asked, and the forward
+first note, the chain after it chose its last, and the bar says which of its two anchors this cell is the
+one to sound -- so the draw is the same exact conditioned sampling the rest of this Form uses: a backward
+pass inside the cell gives, per slot and state, the weight of finishing the cell as asked, and the forward
 draw takes each note in proportion to its own weight times that.
 
-Positions are diatonic steps from the bar's anchor throughout, and the state carries the same anchor bit
-the transfer pass carries, so a cell asked to sound the anchor draws only from realisations that do.
-Nothing here reads a model piece, a template or a Bach tile.
+Positions are diatonic steps from the bar's anchor to its roof throughout, and the state carries the same
+two-bit MASK the transfer pass carries, so a cell asked to sound the bass, or to reach the roof, or both,
+draws only from realisations that do. Nothing here reads a model piece, a template or a Bach tile.
 """
 from __future__ import annotations
 
 import functools
 
 from composition_model.solo_line_cell_tables import CellTables
-from composition_model.solo_line_cell_weights import (TOUCHED, UNTOUCHED, shape_total, tone_weight,
+from composition_model.solo_line_cell_weights import (MASKS, NEITHER, shape_total, tone_weight,
                                                       touching)
 from composition_model.solo_line_draw import pick
 from composition_model.solo_line_shape import Shape
@@ -24,22 +24,22 @@ from rng import RngSource
 
 
 def realise(*, tables: CellTables, shape: Shape, height: int, root_offset: int, first: int, last: int,
-            sounds_anchor: bool, rng: RngSource,
+            mask: int, rng: RngSource,
             avoid: tuple[int, ...] | None = None) -> tuple[int, ...]:
     """One realisation of `shape` from position `first` to position `last`, drawn in proportion to weight.
 
-    `sounds_anchor` picks which of the two masses to draw from: the realisations that sound the bar's
-    anchor along the way, or those that never do. `avoid` is one realisation this cell may not be -- the
-    cell before it, where the law forbids a repeat -- and it is removed EXACTLY: the weight of finishing
-    along it is subtracted from whichever option continues along it, so every other realisation keeps
-    its own share and nothing is retried."""
-    target = TOUCHED if sounds_anchor else UNTOUCHED
-    onward = reaching(tables, shape, height, root_offset, last, target)
+    `mask` picks which of the four masses to draw from: the realisations that sound the bar's bass along
+    the way, or reach its roof, or both, or neither. `avoid` is one realisation this cell may not be --
+    the cell before it, where the law forbids a repeat -- and it is removed EXACTLY: the weight of
+    finishing along it is subtracted from whichever option continues along it, so every other realisation
+    keeps its own share and nothing is retried."""
+    assert mask in MASKS, f"a cell asked for mask {mask}, not one of {MASKS}"
+    onward = reaching(tables, shape, height, root_offset, last, mask)
     barred = _barred(tables=tables, shape=shape, root_offset=root_offset, avoid=avoid, last=last)
-    bit = touching(first, UNTOUCHED)
+    bit = touching(first, NEITHER, height)
     assert onward[0][(first, bit)] - (barred[0] if barred and avoid[0] == first else 0.0) > 0, (
         f"no realisation of {shape.profile} joins position {first} to {last} inside 0..{height} while "
-        f"{'sounding' if sounds_anchor else 'clearing'} the anchor; the chain offered an unreachable pair")
+        f"leaving the bar in mask {mask}; the chain offered an unreachable pair")
     found = [first]
     on_barred = bool(barred) and avoid[0] == first
     for slot, token in enumerate(shape.profile):
@@ -51,7 +51,7 @@ def realise(*, tables: CellTables, shape: Shape, height: int, root_offset: int, 
                 continue
             gain = share * tone_weight(tables=tables, token=token, position=landing,
                                        root_offset=root_offset)
-            weight = gain * onward[slot + 1][(landing, touching(landing, bit))]
+            weight = gain * onward[slot + 1][(landing, touching(landing, bit, height))]
             if on_barred and landing == avoid[slot + 1]:
                 weight -= gain * barred[slot + 1]
             if weight > 0:
@@ -59,9 +59,9 @@ def realise(*, tables: CellTables, shape: Shape, height: int, root_offset: int, 
         assert live, f"the backward pass promised a realisation the forward draw cannot continue at slot {slot}"
         found.append(pick(options=live, rng=rng))
         on_barred = on_barred and found[-1] == avoid[slot + 1]
-        bit = touching(found[-1], bit)
-    assert found[-1] == last and bit == target, (
-        f"a realisation ended at {found[-1]} in state {bit}, not at {last} in {target}")
+        bit = touching(found[-1], bit, height)
+    assert found[-1] == last and bit == mask, (
+        f"a realisation ended at {found[-1]} in mask {bit}, not at {last} in {mask}")
     assert avoid is None or tuple(found) != tuple(avoid), "the barred realisation was drawn anyway"
     return tuple(found)
 
@@ -96,17 +96,17 @@ def path_weight(*, tables: CellTables, shape: Shape, height: int, root_offset: i
 @functools.lru_cache(maxsize=None)
 def reaching(tables: CellTables, shape: Shape, height: int, root_offset: int, last: int,
              target: int) -> tuple[dict[tuple[int, int], float], ...]:
-    """Per slot, the weight of finishing the cell at `last` in state `target` from each state."""
+    """Per slot, the weight of finishing the cell at `last` in mask `target` from each state."""
     assert 0 <= last <= height, f"a cell ending at {last} outside 0..{height}"
     out: list[dict[tuple[int, int], float]] = [
         {(p, bit): 1.0 if (p, bit) == (last, target) else 0.0
-         for p in range(height + 1) for bit in (TOUCHED, UNTOUCHED)}]
+         for p in range(height + 1) for bit in MASKS}]
     for slot in range(len(shape.profile) - 1, -1, -1):
         ahead, token = out[0], shape.profile[slot]
         out.insert(0, {
             (p, bit): sum(share * tone_weight(tables=tables, token=token, position=p + size,
                                               root_offset=root_offset)
-                          * ahead[(p + size, touching(p + size, bit))]
+                          * ahead[(p + size, touching(p + size, bit, height))]
                           for size, share in tables.size_table(token) if 0 <= p + size <= height)
-            for p in range(height + 1) for bit in (TOUCHED, UNTOUCHED)})
+            for p in range(height + 1) for bit in MASKS})
     return tuple(out)

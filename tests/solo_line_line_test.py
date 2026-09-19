@@ -2,9 +2,9 @@
 
 A cell per notated beat: an exact repeat of the cell before it, a re-fit of it -- that shape restated on
 this chord -- or a NEW SHAPE from the FAMILY's pooled vocabulary, realised into pitches by the family's
-own habits. Every draw keeps every rule: every note between its bar's anchor and its ceiling, only an
-apex bar reaching the apex, every pitch natural in its bar's key, every bar SOUNDING the anchor it
-stands on, and an exact repeat only inside a bar under one root.
+own habits. Every draw keeps every rule: every note between its bar's two ANCHORS -- the bass it stands
+on and the ROOF it reaches (S3e, section 13) -- every pitch natural in its bar's key, every bar sounding
+BOTH of its anchors, and an exact repeat only inside a bar under one root.
 
 THE GATE compares like with like. The realised cells must be the family's shapes and nothing else; the
 realisation must obey the shape it drew, interval for interval; the moves drawn must sit inside the
@@ -23,11 +23,13 @@ import pytest
 from common.domain_figure import FIGURE_CONTEXTS, FIGURE_MOVES, FIGURE_PLACES, LineNote
 from composition_model.solo_line_bass import draw_bass
 from composition_model.solo_line_bass_grammar import load_bass_grammar
+from composition_model.solo_line_top import draw_top
+from composition_model.solo_line_top_grammar import load_top_grammar
 from composition_model.solo_line_cell_chain import backward
 from composition_model.solo_line_cell_grammar import draw_habit, load_cell_grammar
 from composition_model.solo_line_cell_offer import offer
 from composition_model.solo_line_cell_realise import realise
-from composition_model.solo_line_cell_weights import shape_matrices
+from composition_model.solo_line_cell_weights import BOTH, NEITHER, shape_matrices
 from composition_model.solo_line_line import REST, draw_line, line_notes
 from composition_model.solo_line_seam import load_seams
 from composition_model.solo_line_shape import Shape, parse_shape
@@ -48,7 +50,7 @@ def _drawn(bwv: str, home_key: str, habit_name: str, draws: int):
     and the seeds that no line joins (two anchors further apart than any cell can bridge, L030)."""
     plan = plan_of(bwv, home_key)
     seams, grammar = load_seams(slice_name=MODELS), load_cell_grammar(slice_name=MODELS)
-    bass_grammar = load_bass_grammar(slice_name=MODELS)
+    bass_grammar, top_grammar = load_bass_grammar(slice_name=MODELS), load_top_grammar(slice_name=MODELS)
     habit = next(h for h in grammar.habits if h.name == habit_name)
     out, refused = [], []
     for seed in range(draws):
@@ -56,12 +58,21 @@ def _drawn(bwv: str, home_key: str, habit_name: str, draws: int):
         bass = draw_bass(plan=plan, grid=grid, bar_length=bar_length(plan.metre), grammar=bass_grammar,
                          compass=COMPASS, rng=rng)
         try:                                  # lawcheck: L001 a rejected seed is the result being measured
-            out.append(draw_line(plan=plan, grid=grid, bass=bass, bar_length=bar_length(plan.metre),
+            top = draw_top(plan=plan, grid=grid, bass=bass, bar_length=bar_length(plan.metre),
+                           grammar=top_grammar, compass=COMPASS,
+                           apex_midi=apex_seat(apex=plan.apex, compass=COMPASS), rng=rng)
+            out.append(draw_line(plan=plan, grid=grid, bass=bass, top=top,
+                                 bar_length=bar_length(plan.metre),
                                  cell=beat_length(plan.metre), seams=seams, grammar=grammar,
-                                 habit=habit, compass=COMPASS, rng=rng))
+                                 habit=habit, rng=rng))
         except AssertionError as refusal:
             refused.append((seed, str(refusal)))
     return plan, tuple(out), tuple(refused)
+
+
+def _tiles(draws) -> tuple:
+    """The lines alone, where a check does not need the roofs they were drawn under."""
+    return tuple(tiles for _top, tiles in draws)
 
 
 def _habits() -> tuple[str, ...]:
@@ -85,7 +96,7 @@ def check_every_draw_keeps_every_rule(bwv: str, home_key: str) -> None:
             assert tile.move in FIGURE_MOVES + (REST,) and (tile.move == REST) == (not tile.pitches)
             assert all(seat.anchor <= midi <= seat.ceiling for midi in tile.pitches), (
                 f"bar {seat.bar}: {tile.pitches} leaves [{seat.anchor}, {seat.ceiling}]")
-            assert seat.ceiling == apex - (0 if seat.bar in plan.apex.bars else 1), "only an apex bar reaches it"
+            assert seat.bar not in plan.apex.bars or seat.roof == apex, "an apex bar's roof is the apex"
             assert all(to_pos(midi, seat.key) >= 0 for midi in tile.pitches), "every pitch natural in its key"
             assert len(tile.onsets) == len(tile.pitches) and all(
                 0 <= onset < beat_length(plan.metre) for onset in tile.onsets), f"bar {seat.bar}: {tile.onsets}"
@@ -103,6 +114,23 @@ def check_every_bar_sounds_the_bass_it_stands_on(bwv: str, home_key: str) -> Non
         for bar, found in lowest.items():
             seat = next(t.window.seat for t in tiles if t.window.seat.bar == bar)
             assert min(found) == seat.anchor, f"bar {bar}: the line never sounds its anchor {seat.anchor}"
+
+
+@pytest.mark.parametrize("bwv, home_key", CASES)
+def check_every_bar_reaches_the_roof_it_is_drawn_under(bwv: str, home_key: str) -> None:
+    """THE S3e GATE (section 13). The roof is the bar's plan exactly as the bass is, so the chain refuses
+    a bar that never reaches it -- and that is the whole difference between a strand and a bound. Bounded
+    by a constant apex, the composed top leapt 0.634 of the time against BWV 1007's 0.341 and moved four
+    semitones at the median against his one: it was never aimed at anything."""
+    plan, draws = _draws(bwv, home_key)
+    for tiles in draws:
+        highest: dict[int, list[int]] = {}
+        for tile in (t for t in tiles if t.pitches):
+            highest.setdefault(tile.window.seat.bar, []).append(max(tile.pitches))
+        assert len(highest) == plan.bars, "every bar sounds"
+        for bar, found in highest.items():
+            seat = next(t.window.seat for t in tiles if t.window.seat.bar == bar)
+            assert max(found) == seat.ceiling, f"bar {bar}: the line never reaches its roof {seat.ceiling}"
 
 
 @pytest.mark.parametrize("bwv, home_key", CASES)
@@ -234,7 +262,7 @@ def check_a_cell_opens_where_the_family_opens(bwv: str, home_key: str) -> None:
     for tiles in draws:
         for tile in (t for t in tiles if t.pitches):
             _root, steps = _positions(tile)
-            (held if tile.touched else free)[steps[0]] += 1
+            (held if tile.sounded != NEITHER else free)[steps[0]] += 1
     read = tables.slots[0][0]                  # the family's own count of cells, so the band is Bach's
     total = sum(free.values())
     for step in range(7):
@@ -299,17 +327,17 @@ def check_a_shape_no_register_admits_weighs_nothing() -> None:
     """A cell whose contour cannot fit between the bar's anchor and its ceiling offers no realisation."""
     tables = load_cell_grammar(slice_name=MODELS).tables
     wide = parse_shape("0.1|+2", "fixture")
-    touch, above = shape_matrices(tables, wide, 8, 0)
-    assert touch.sum() + above.sum() == pytest.approx(1.0), "a shape that fits is normalised to one"
-    narrow = shape_matrices(tables, wide, 0, 0)
-    assert narrow[0].sum() + narrow[1].sum() == 0.0, "a bar of one seat admits no leap at all"
+    assert sum(m.sum() for m in shape_matrices(tables, wide, 8, 0)) == pytest.approx(1.0), (
+        "a shape that fits is normalised to one, over all four masks")
+    assert sum(m.sum() for m in shape_matrices(tables, wide, 0, 0)) == 0.0, (
+        "a bar of one seat admits no leap at all")
 
 
 def check_a_realisation_must_walk_its_own_shape() -> None:
     """The realiser is asked for a cell between two seats; every note it writes obeys the shape."""
     grammar = load_cell_grammar(slice_name=MODELS)
     found = realise(tables=grammar.tables, shape=parse_shape("0.1.2.3|-1 -1 -1", "fixture"), height=8,
-                    root_offset=0, first=6, last=3, sounds_anchor=False, rng=random.Random(0))
+                    root_offset=0, first=6, last=3, mask=NEITHER, rng=random.Random(0))
     assert found == (6, 5, 4, 3), f"a falling scale of three steps from 6 must land on 3, got {found}"
 
 

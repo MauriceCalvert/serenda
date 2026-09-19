@@ -1,0 +1,59 @@
+# THE TOP ANCHORS of a solo-cello prelude -- the family's habits the UPPER strand's chain draws with: the
+# band the tops live in, how a bar line reaches one (by the member it reaches), the sizes of those lines,
+# and the GAP between the two strands. Layer 2 of docs/Tier3_Design/cello_prelude.md S13 (build stage S3e),
+# which answers the operator's question of 2026-09-18 -- compound melody -- by making the upper strand an
+# object as the bass anchor already is, and supersedes S8.1's "a constraint on the line, never an object".
+# A companion of walk.yaml (M007), read with it and under the same contract: every `value` is a verbatim
+# leaf of data/mined/cello_preludes/, named by its `source`, and re-derived by
+# tests/analysis/cello_prelude_grammar_test.py. Contract: _readme.md beside this file.
+# The MODEL's own numbers -- which members its tops take, the tie to its own bass's move, and its gap band
+# -- are promoted into the model files (`top`), because a piece follows one model (R4) and because that tie
+# INVERTS between models: BWV 1007's bass leaps while its top steps, every other prelude's strands leap
+# together (S13.3). Everything here is the census's statistic 9, one top per bar, over the body.
+schema_version: 1
+measure: S3e the top anchors, promoted from the census's top-anchor statistic
+reads: [census.yaml]
+models_built_first: [BWV 1007, BWV 1009]
+
+corpus:
+  preludes: [BWV 1007, BWV 1008, BWV 1009]
+  stamp: {value: {schema: canonical, db_label: canonical.db, derivations: ['decorate@2.0.0@2026-09-17T15:23:02', 'load@2.0.0@2026-09-17T15:23:02', 'pin@2.0.0@2026-09-17T15:23:02', 'quantise@2.0.0@2026-09-17T15:23:02', 'select@2.0.0@2026-09-17T15:23:02']}, source: [census.yaml, meta, corpus]}
+
+# ------------------------------------------------------------------ where the tops live
+register:
+  note: >-
+    The lowest and highest top anchor over the BODY -- every bar before the close phase, whose top is the
+    final sonority's and is fixed rather than drawn. As with the bass (walk_bass.yaml) this is a band of
+    REGISTER, not of key: every top of every key is seated inside it.
+  preludes: [BWV 1007, BWV 1008, BWV 1009]
+  basis: meas
+  band: {value: [A#2, G4], source: [census.yaml, family, top_anchors, band]}
+
+# ------------------------------------------------------------- how a bar line reaches a top
+bar_lines:
+  note: >-
+    Every bar line of the body, pooled. `into_free` counts them by the member the top REACHES and the class
+    of the move: the two are tied, as they are for the bass -- a top that HOLDS becomes a non-chord tone (9
+    of its 25 holds) while a third is reached by a step (27 of 52) -- so a top's member and its move are
+    drawn together. Unlike the bass a repeat is an ordinary class here and not a pedal, so there are five
+    classes; and `non_chord` is a member of its own, because the top reaches one in 25 of 179 body bars.
+    `steps` and `leaps` are the sizes of all the moving lines.
+  preludes: [BWV 1007, BWV 1008, BWV 1009]
+  basis: meas
+  source_base: [census.yaml, family, top_anchors]
+  into_free: {value: {root: {same: 4, step_down: 10, step_up: 6, leap_down: 10, leap_up: 15}, third: {same: 2, step_down: 15, step_up: 12, leap_down: 13, leap_up: 10}, fifth: {same: 10, step_down: 4, step_up: 5, leap_down: 7, leap_up: 3}, seventh: {same: 4, step_down: 2, step_up: 6, leap_down: 7, leap_up: 6}, non_chord: {same: 9, step_down: 2, step_up: 6, leap_down: 2, leap_up: 6}}, source: [into_free]}
+  steps: {value: {1: 32, 2: 36}, source: [step_sizes]}
+  leaps: {value: {3: 19, 4: 5, 5: 19, 6: 7, 7: 18, 8: 6, 9: 3, 11: 1, 12: 1}, source: [leap_sizes]}
+
+# ------------------------------------------------------------- the gap between the two strands
+gap:
+  note: >-
+    The top anchor above the BASS ANCHOR in each body bar -- not above the bar's lowest note, because the
+    anchor is what the chain draws and what the line stands on (S8.13). The family writes bars far tighter
+    than the engine ever did: 1007 bar 35 spins sixteen notes between A3 and C4. A drawn top outside this
+    band is refused.
+  preludes: [BWV 1007, BWV 1008, BWV 1009]
+  basis: meas
+  source_base: [census.yaml, family, top_anchors, gap]
+  band: {value: [3, 26], source: [band]}
+  sizes: {value: {3: 1, 5: 1, 6: 2, 7: 9, 8: 16, 9: 10, 10: 12, 11: 2, 12: 29, 13: 3, 14: 3, 15: 25, 16: 18, 17: 12, 18: 8, 19: 6, 20: 5, 21: 8, 22: 6, 23: 1, 24: 1, 26: 1}, source: [sizes]}

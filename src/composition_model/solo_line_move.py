@@ -34,15 +34,16 @@ Filling = tuple[tuple[int, ...], tuple[Fraction, ...]]
 class LineTile:
     """One window as the line filled it: the move drawn, the moves it could have drawn, and the filling.
 
-    `shape` is the cell's rhythm and contour, which the window two on reads to draw a RETURN; `touched`
-    says whether this cell sounded the bar's own anchor, which the chain carries to the bar's end."""
+    `shape` is the cell's rhythm and contour, which the window two on reads to draw a RETURN; `sounded`
+    is which of the bar's two ANCHORS this cell touched -- its bass, its roof, both or neither
+    (`solo_line_cell_weights.MASKS`) -- which the chain carries to the bar's end (S13)."""
     window:  LineWindow
     move:    str
     offered: tuple[str, ...]
     pitches: tuple[int, ...]
     onsets:  tuple[Fraction, ...]
     shape:   "Shape | None" = None
-    touched: bool = False
+    sounded: int = 0
 
 
 def exact_repeat(*, window: LineWindow, before: LineTile | None) -> "Filling | None":

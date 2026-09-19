@@ -29,6 +29,7 @@ from pathlib import Path
 
 from common.domain import (
     BassAnchor,
+    TopAnchor,
     CadenceSpec,
     DramaturgicArc,
     EntrySpec,
@@ -99,6 +100,10 @@ class PlanSpans:
     # The planned bass anchors, one per bar (cello_prelude.md S8.13), handed to `FormalPlan.bass`. Empty
     # for every Form that plans no bass of its own.
     bass: tuple[BassAnchor, ...] = ()
+    # The planned top anchors, one per bar (cello_prelude.md S13), handed to `FormalPlan.top`: the upper
+    # strand the line must REACH, where `bass` is the floor it stands on. Empty for every Form that plans
+    # no upper strand of its own.
+    top: tuple[TopAnchor, ...] = ()
     # The planned line (cello_prelude.md S8.14), handed to `FormalPlan.line`. Empty for every Form
     # that lays its surface at render time instead of planning it.
     line: tuple[LineNote, ...] = ()

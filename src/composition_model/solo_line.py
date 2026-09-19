@@ -16,7 +16,9 @@ per phase split at the key changes, and the whole architecture carried on `Forma
 The WALK is `solo_line_walk`: Bach's grammar conditioned on that architecture, the model's own devices
 held as link classes at their bars; `solo_line_quality` then makes some falling-fifth chords APPLIED
 dominants (S3b, section 8.12); `solo_line_bass` plans one BASS ANCHOR per bar on the grid (S3d,
-section 8.13), carried on `FormalPlan.bass`. The LINE is `solo_line_line`: one CELL per notated beat, its shape drawn
+section 8.13), carried on `FormalPlan.bass`, and `solo_line_top` one TOP ANCHOR per bar above it (S3e,
+section 13), carried on `FormalPlan.top` -- the two together are the bar's band, which is what makes the
+texture COMPOUND rather than a line inside a bound. The LINE is `solo_line_line`: one CELL per notated beat, its shape drawn
 from the FAMILY's own vocabulary and realised onto this window's chord by the family's habits (S4d,
 sections 11-12, ruling R8: no model's tile is ever copied), planned here and carried on
 `FormalPlan.line` so the render only emits it. The data comes
@@ -41,7 +43,9 @@ from composition_model.solo_line_plan import (SOLO_VOICE, drawn_model, model_bar
                                               model_metre, model_plan, plan_spans, walk_grid)
 from composition_model.solo_line_quality import applied_dominants, load_applied
 from composition_model.solo_line_seam import load_seams
-from composition_model.solo_line_trace import bass_line, line_lines, plan_lines, spans_line
+from composition_model.solo_line_top import draw_top
+from composition_model.solo_line_top_grammar import load_top_grammar
+from composition_model.solo_line_trace import bass_line, line_lines, plan_lines, spans_line, top_line
 from composition_model.solo_line_walk import draw_walk
 from composition_model.solo_line_walk_grammar import load_walk_grammar
 from composition_model.solo_line_windows import apex_seat
@@ -134,7 +138,8 @@ class SoloLineModel(CompositionModel):
     ) -> PlanSpans:
         """One span per phase, split at the key changes, each carrying the harmonic walk (S3a: Bach's
         grammar conditioned on the model's architecture) as degrees of its own key; then the bass anchors
-        on the grid that walk builds (S3d), and the LINE that stands on them (S4a)."""
+        on the grid that walk builds (S3d), the top anchors above them (S3e), and the LINE that stands on
+        the one and reaches the other (S4d)."""
         plan = _plan(brief=brief)
         assert total_bars == plan.bars, f"the piece is {total_bars} bars but {plan.model} is {plan.bars}"
         family = _models({"plan_models": brief.plan_models})
@@ -148,16 +153,21 @@ class SoloLineModel(CompositionModel):
         bass = draw_bass(plan=plan, grid=grid, bar_length=bar_length(metre=brief.metre),
                          grammar=load_bass_grammar(slice_name=family), compass=compass, rng=content_rng)
         tracer.trace_decision(bass_line(anchors=bass))
+        top = draw_top(plan=plan, grid=grid, bass=bass, bar_length=bar_length(metre=brief.metre),
+                       grammar=load_top_grammar(slice_name=family), compass=compass,
+                       apex_midi=apex_seat(apex=plan.apex, compass=compass), rng=content_rng)
+        tracer.trace_decision(top_line(anchors=top, bass=bass))
         cell = beat_length(metre=brief.metre)
         cells = load_cell_grammar(slice_name=family)
-        tiles = draw_line(plan=plan, grid=grid, bass=bass, bar_length=bar_length(metre=brief.metre),
+        tiles = draw_line(plan=plan, grid=grid, bass=bass, top=top,
+                          bar_length=bar_length(metre=brief.metre),
                           cell=cell, seams=load_seams(slice_name=family), grammar=cells,
-                          habit=draw_habit(grammar=cells, seed=brief.seed), compass=compass,
-                          rng=content_rng)
+                          habit=draw_habit(grammar=cells, seed=brief.seed), rng=content_rng)
         for text in line_lines(tiles=tiles, apex_midi=apex_seat(apex=plan.apex, compass=compass)):
             tracer.trace_decision(text)
         return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=grid,
-                         model_plan=plan, bass=bass, line=line_notes(tiles=tiles, window=cell))
+                         model_plan=plan, bass=bass, top=top,
+                         line=line_notes(tiles=tiles, window=cell))
 
     def render_model_body(
         self, *, brief: ResolvedBrief, plan: FormalPlan,
@@ -198,13 +208,3 @@ def _plan(*, brief: ResolvedBrief) -> ModelPlan:
     return model_plan(model=_drawn(brief=brief), home_key=brief.home_key,
                       key_path=brief.subject_key_path, metre=brief.metre)
 
-
-def _degree_of(*, slot: HarmonicSlot) -> int:
-    """The slot's root as a diatonic degree of its own local key (1-7)."""
-    to_midi = key_pos_midi(slot.local_key)
-    for degree in range(1, _DEGREES_IN_SCALE + 1):
-        if to_midi(degree - 1) % _PITCH_CLASSES == slot.root_pc % _PITCH_CLASSES:
-            return degree
-    assert False, (
-        f"the grid's root pitch class {slot.root_pc} is not diatonic in {slot.local_key!r} "
-        f"(bar starting {slot.start}); a solo line's walk states only diatonic roots until S3")

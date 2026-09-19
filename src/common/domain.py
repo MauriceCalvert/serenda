@@ -69,5 +69,6 @@ from common.domain_model_parts import (
 )
 from common.domain_model_plan import ModelPlan
 from common.domain_bass import BassAnchor, PlanBass
+from common.domain_top import PlanTop, TopAnchor
 from common.domain_figure import LineNote, PlanFigure, PlanTemplate
 from common.domain_form import FormalPlan

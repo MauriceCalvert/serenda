@@ -85,6 +85,31 @@ class PlanPedal:
 
 
 @dataclass(frozen=True)
+class PlanClock:
+    """The model's BASS CLOCK (S3f, cello_prelude.md S14): how often a figure window inside a longer chord
+    window re-strikes the bass pitch, and how often the bass is that window's FIRST onset.
+
+    `restated` is a KNOWN-WRONG derivation, kept because it is what the operator's approved audio was
+    drawn with and nothing better yet composes. Its denominator is the figure windows inside LONGER chord
+    windows, not "every window after the first", so it yields 1.79 strikes a bar on 1007 where Bach makes
+    2.17 and 2.23 on 1009 where he makes 1.86. The measured replacement is `bass_anchors.strikes_per_bar`
+    in `census.yaml`, split free/pedal -- see S14's outcome for why swapping it in refuses every seed.
+
+    The PERIOD itself is the model's `figure.window` -- 1007's half bar of 8 sixteenths is the modal strike
+    period of every one of its pedal runs but the two bariolage ones. A bass struck the right number of
+    times at arbitrary moments is not a voice: the ear segregates a stream it can predict, and measured on
+    S3e's output the gaps between strikes inside a bar took eleven different values where Bach's runs take
+    one."""
+    restated:     float
+    opens_window: float
+
+    def __post_init__(self) -> None:
+        assert 0.0 <= self.restated <= 1.0 and 0.0 <= self.opens_window <= 1.0, (
+            f"a clock's shares are proportions, got restated {self.restated!r} "
+            f"opens {self.opens_window!r}")
+
+
+@dataclass(frozen=True)
 class PlanApex:
     """The piece's highest note, where it sounds, and how the line climbs to it (S2.4)."""
     pitch_class:     int

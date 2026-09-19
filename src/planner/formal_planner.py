@@ -241,6 +241,7 @@ def _finalize_plan(
         crossing_exempt_pairs=spans.crossing_exempt_pairs,
         model_plan=spans.model_plan,
         bass=spans.bass,
+        top=spans.top,
         line=spans.line,
         coverage_validated=True,
         figurations=spans.figurations,

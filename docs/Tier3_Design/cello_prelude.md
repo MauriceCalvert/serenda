@@ -575,6 +575,10 @@ So the piece is planned in three layers and realised as one voice:
 
 Implied polyphony is a **constraint on the line**, never an object: a sounded seventh resolves down by step in the
 same register, a leading tone rises in register (§2.11). Those are checks, not voices.
+*(**SUPERSEDED at S3e, §13**, on the operator's question of 2026-09-18. The paragraph above it stands -- a strand is
+still never a planned voice projected onto the figure's slots, which §2.10 refutes -- but the UPPER strand becomes an
+object exactly as the bass anchor is one: a pitch per bar the line must reach. The measured reason is §13.1: the
+lower strand is planned and behaves like Bach's, the upper strand is not and does not.)*
 
 ### 8.2 Layer 1: the plan (R4 — one model per piece)
 
@@ -1610,3 +1614,404 @@ Bob's verdict is that the piece is still not fit, and four of his five faults ar
 never touched — S4b (unwired), S6 (unbuilt), the seam's pooling (S4a's, recorded) and the bar-level
 organisation (§12's own named gap). **The next work is S4b, and it is the smallest of them: the climb is
 measured, promoted and carried on the plan, and only the ceiling reads the apex.**
+
+## 13. The upper strand: compound melody as an object (2026-09-18)
+
+The operator asked: *"bach's cello suites demonstrated compound melody. are we doing this?"* The answer
+was **no, the bass half only** — §8.1 decided that implied polyphony is *"a CONSTRAINT on the line, never
+an object ... Those are checks, not voices."* He then chose this over R9 and over S4b. This section
+overturns §8.1's second paragraph and nothing else: the bass anchors (S3d), the walk, the cell grammar
+(S4d) and the seam all stand exactly as built, and an upper anchor joins the lower one.
+
+### 13.1 The output convicts the design, in one table [MEAS]
+
+Per bar, the lowest note is the strand the plan draws and the highest is the one it does not. Bach at the
+bar grain (`strands.yaml`'s `chord_window_series`, windows folded to bars) against the two S4d composes:
+
+| | BWV 1007 | seed 1000 (its model) | BWV 1009 | seed 1001 (its model) |
+|---|---|---|---|---|
+| top moves by STEP | 0.463 | **0.220** | 0.333 | 0.299 |
+| top moves by LEAP | 0.341 | **0.634** | 0.448 | 0.529 |
+| top median move | **1** semitone | **4** | 2 | 3 |
+| bass moves by LEAP | 0.390 | 0.512 | 0.322 | 0.460 |
+| bass-to-top gap, median | 16 | 18 | 15 | 14 |
+| gap p10 / p90 / max | 8 / 22 / 26 | 12 / 26 / 33 | 8 / 22 / 26 | 9 / 20 / 23 |
+
+**The lower strand is an object and it behaves like Bach's; the upper strand is not an object and it does
+not.** That asymmetry is exactly the asymmetry in the code, and it is the whole diagnosis.
+
+Two refinements matter, because the obvious reading of the table is wrong:
+
+- **The BAND is not the fault.** Seed 1001's gap sits inside 1009's at every point. A band that lands
+  right on one model and 4-6 semitones wide on the other is a band nobody drew — it is the arithmetic of
+  `[bass anchor, constant apex]` — but width is the *consequence*. The object is the MOTION.
+- **The motion is wrong on both models**, and worst where Bach is most conjunct. 1007's top moves one
+  semitone at the median and steps in 0.463 of its bar lines; seed 1000's moves four and steps in 0.220.
+  A top that leaps 0.634 of the time belongs to no prelude in the family — the family's widest is 1011's
+  0.552, and the three models' are 0.341 / 0.452 / 0.448.
+
+**Why it comes out near the family's average rather than near the model's.** Nothing plans the top, so it
+is whatever the pooled cell grammar leaves. This is §12.1's sixth finding again, one layer up: *the exact
+repeat is a habit of a PIECE, not of the family*, and pooling describes no prelude. 1009 sits at the
+family's leapy end, so seed 1001 looks nearly right by accident; 1007 is the conjunct outlier, so seed
+1000 is furthest from its own model.
+
+This is also the cause of **Bob's fault 1 and fault 4** stated as one number. He heard *"corrugation, not
+an arch"* and *"register thrown about"*; both are `top median move = 4 semitones, leap 0.634`.
+
+### 13.2 The upper strand is a VOICE, and the measurement says so three ways [MEAS]
+
+All from `strands.yaml`, which has carried this since M3 and which no code has ever read.
+
+- **It is conjunct where the bass is disjunct.** Top step 0.463 / 0.484 / 0.333 against bass step
+  0.188 / 0.418 / 0.314; top median move 1-2 semitones against the bass's 2-3. The bass is a series of
+  re-struck pedals joined by leaps (§2.6); the top is a line.
+- **It arrives late, where the bass opens.** `top_first_strike_position` first_onset 0.167-0.265 against
+  `bass_first_strike_position` 0.352-0.720. The bass plants the window; the top is reached inside it.
+- **Its tendency tones resolve IN ITS OWN REGISTER, which is what makes it a strand and not a statistic.**
+  A sounded seventh steps down in the next window 0.75-0.935 of the time, against 0.245-0.528 for the same
+  step an octave away, and `negative_results.seventh_test_not_register_specific` is empty — no part fails
+  the control. Leading tones rise at 0.714-1.0 against 0.389-0.938.
+- **It carries pedals of its own**: `top_pedals_2_plus_bars_under_moving_roots` is 6 in 1007 (all
+  *alternating* — the bars 31-36 bariolage, where the A3 is the half bar's top in 7 of 12 and its bass in
+  only 2) and 4 in 1008. §8.3's pedal machinery is bass-only and this is its mirror.
+
+### 13.3 Two joint tables, derived from the same file, that forbid the obvious design [MEAS]
+
+S3d's gate failed once already on independent weights that Bach ties (§8.13's outcome: *"a falling step
+lands on an inversion, never on a root"*). Both ties exist for the top as well, and this time they were
+found on paper.
+
+- **The top's move is conditioned on the BASS's move at the same bar line.** Top leap share, given what
+  the bass did:
+
+  | | bass same | bass step | bass leap | unconditional |
+  |---|---|---|---|---|
+  | 1008 | 0.091 | 0.429 | **0.621** | 0.456 |
+  | 1009 | 0.483 | 0.300 | **0.600** | 0.461 |
+  | 1010 | 0.214 | 0.172 | **0.571** | 0.337 |
+  | 1012 | 0.133 | 0.344 | **0.560** | 0.354 |
+  | 1007 | 0.353 | 0.444 | **0.136** | 0.271 |
+
+  In five of six the strands move TOGETHER — the bass leaps and the top leaps, the bass holds and the top
+  holds (1010 bass-same to top-same 0.500, 1012 0.622). **1007 is the exception and it inverts the rule**:
+  its bass leaps while its top steps, 0.500 of the time. That is a per-model table, never a family one.
+- **The arriving member is conditioned on the move.** A top LEAP lands on the root (1007 0.54, 1009 0.34);
+  a top STEP lands on the third (1007 0.35, 1008 0.45) or a non-chord tone (1007 0.22); a top that HOLDS
+  becomes a non-chord tone (1008 0.75). A held top over a changing chord *is* the suspension, and the
+  measurement names it without being asked.
+
+### 13.4 The design (S3e, the top anchors)
+
+The walk plans a BAND per bar — a floor and a roof — where it planned only a floor. Everything is the
+mirror of §8.13, deliberately, because the bass chain works and its gate taught the lesson.
+
+- **The object.** A `TopAnchor` per bar: its pitch, the member of the bar's chord it sounds, and what
+  decided it (drawn, a top pedal run, the apex, the close). `FormalPlan` carries it beside `bass`.
+- **Drawn after the bass, conditioned on it.** The bass chain runs first and is untouched — S3d stays
+  byte-identical — and the top chain then draws with every bass anchor known, so the joint tables of
+  §13.3 are available to it and the gap never has to be repaired afterwards.
+- **The chain** is the same exact conditioned sampling: backward messages over segments, then a forward
+  draw. **Fixed by the architecture:** a top pedal run holds one pitch (`strands.yaml` `pedals.top.runs`);
+  the apex bars take the apex seat — so `apex_seat` stops being a global ceiling and becomes one anchor of
+  this chain. **Drawn elsewhere:** the member and octave, weighted by the model's own
+  `into_free[member][move]` times the family's size shares, **times the bass-move conditioning of §13.3**,
+  and refused outside the model's own gap band.
+- **The climb wires S4b as a consequence, not as a stage.** `PlanApex.climb`, `climb_start_bar`,
+  `climb_semitones` and `climb_bars` are parsed and carried and read only by the trace. They become the
+  top chain's constraint over the climb's bars: the roof is what climbs, which is what a register arc IS.
+- **The line reads the roof as its ceiling, and must REACH it.** `solo_line_windows._seat` sets
+  `ceiling = apex_midi - (0 if the bar holds the apex else 1)` for every bar; it reads the bar's top
+  anchor instead. `positions()` then runs from the bass anchor at position 0 to the top anchor at
+  position `height`, and the cell machinery carries **two** state bits where it carries one — touched the
+  floor, touched the roof — because a roof that is only a bound reproduces the same corrugation one
+  octave lower. `solo_line_cell_weights` already proves the pattern: *"carrying the bit rather than
+  restricting the register is what lets the realiser draw from either mass exactly."*
+- **What is NOT done: no slot-to-voice map.** §8.1's first refutation stands and is untouched — across 81
+  re-fits the figure never once keeps its slot-to-chord-member map (§2.10), so a strand may not be a
+  planned voice projected onto the figure's slots. A strand here is a PITCH per bar that the line must
+  reach, exactly as the bass anchor is a pitch per bar the line must sound. Which cell inside the bar
+  carries it is drawn, never fixed: Bach's top arrives at the window's first onset only 0.167-0.265 of
+  the time, and the existing `touched` machinery already lets any cell of the bar carry the anchor.
+
+**The measurement comes first (M-K).** Under R7 every promoted number is a verbatim mined leaf, and the
+two joint tables of §13.3 exist in no mined file — they were derived here from `chord_window_series`. So
+`tools/mine_cello_prelude_census.py` gains a `top_anchors` statistic mirroring its `bass_anchors` (one per
+bar, on the same hand roots, over the R1 family): `into_free[member][move]`, `into_fixed`, the step and
+leap sizes, the band, **`by_bass_move`**, and the gap band. That is promoted into
+`data/grammars/cello_prelude/walk_top.yaml` and a `top` block in each model file, and
+`cello_prelude_grammar_test.py` re-derives every number as it does for the bass.
+
+### 13.5 What this predicts
+
+Written before the build, on paper, per `way_of_working.md`:
+
+- Seed 1000's top step share moves from 0.220 onto 1007's own 0.463 and its median move from 4 semitones
+  to 1, because the top series is drawn from the model's table instead of falling out of a pooled cell
+  grammar. Seed 1001's moves from 0.299 onto 1009's 0.333 — a small change, because it was already near.
+- Its gap moves from median 18 / p90 26 / max 33 onto 1007's 16 / 22 / 26, as a consequence of the roof
+  being drawn rather than by any width rule.
+- The apex is reached at the plan's climb instead of the ceiling being touched in 9 of 42 bars, because
+  no two bars share a ceiling any more.
+- Bob's fault 4 shrinks but does not vanish: a seam *inside* a bar now crosses a drawn band, but a seam
+  *across* a bar line still draws from the census pooled over the three harmonic contexts (§8.15).
+- **The narrow bars come back, and that is the point.** Bach's gap p10 is 8 semitones and he writes bars
+  far tighter — 1007 bar 35 spins 16 notes inside 5 semitones, 1010 bar 57 inside 4 — while seed 1000's
+  narrowest bar of 42 is 9 and its p10 is 12. The composed line has no narrow bars at all. Narrow windows
+  are 1.1%-10.9% of the family and they are full-length windows, not short ones (checked before designing,
+  because a cell needs room: a 4-6 semitone band is 3-4 diatonic positions, which the cell grammar fills).
+
+### 13.6 What the goal requires that this does not address
+
+- **The close (S6), the bar-level shape organisation (§12's gap), `literal_repeat` (S5) and R9** are all
+  untouched. Bob's faults 2 and 3 survive this entirely.
+- **The INNER strand is still nothing.** `inner_chord_tone_share` is 0.607-0.856 and the inner non-chord
+  tones are lines rather than arpeggio members — passing 0.484-0.694 against a chord-tone baseline of
+  0.149-0.239, leap-both 0.105 against 0.457 — so there is a third measured strand between the two anchors
+  and this design draws only the outer pair.
+- **The seventh's resolution is a weight on the chain, not a guarantee.** §2.11 counts 76 of 87 sevenths
+  resolving down in register and exactly 1 genuinely unresolved; a drawn chain reproduces a rate, and only
+  a rule would reproduce the 1. Whether that gap is audible is the ear's.
+- **The gap band is per model and the models are two.** R5 builds 1007 and 1009; 1008's numbers are
+  family-pooled, so a piece on the 1008 model draws a band nobody measured for it.
+
+### 13.7 S3e as built: what the measurement settled, and what it cost (2026-09-18)
+
+**A note on the two gap figures.** §13.1's table reads `strands.yaml`, whose gap is the top above the bar's
+LOWEST SOUNDING NOTE; the promoted `gap` (census statistic 9, `walk_top.yaml`) is the top above the bar's
+BASS ANCHOR, which is what the chain draws and what the line stands on. They differ in the bars where the
+anchor is not the bar's lowest note (§8.13's own definition: a passing note below the anchor is not the
+bass). The design uses the anchor figure throughout; §13.1's is the diagnosis, not the target.
+
+**Three things the build settled, each found by the gate rather than by reading the output.**
+
+- **A class's share must be applied to the CLASS, not to each of its pitches.** A repeat offers exactly one
+  pitch and it is always writable and in band; a step offers four, each of which must be diatonic in this
+  bar's key, inside this model's gap over this bar's bass, and on a member the model's tops take. Weighing
+  every pitch on its own therefore let FILTERING decide the class, and the roof repeated 0.389 of the time
+  against BWV 1007's 0.195. Drawing the class first at its measured share and the pitch within it second --
+  the order `solo_line_line` already draws a move and then the cell that fills it -- put it on 0.204.
+- **The gap is a HISTOGRAM, not a range.** Admitting the model's band uniformly crowded the line into
+  registers Bach barely used: he wrote a gap of 3 semitones once in 179 bars and one of 12 twenty-nine
+  times, and a bar of three diatonic seats must still sound both its anchors and land where the chain asks.
+  12 seeds of 200 had no line at all. The census had promoted `gap.sizes` and nothing read it; weighting by
+  it dropped the refusals to nothing and put the realised gap exactly on Bach's -- p10 8, median 16, p90 22
+  against his 8 / 16 / 22.
+- **A member's weight is spread over the pitches that sound it.** The same error one level down: `members`
+  counts MEMBERS, and a diatonic window holds four non-chord degrees against the triad's three, so a
+  per-pitch weight hands the count to whichever member has most seats. The roof was a non-chord tone 0.486
+  of the time against the model's own 0.195.
+
+**Outcome: the prediction of §13.5 is met on the model it was measured against.** Five confirming composes
+in C, seeds 1000-1004, against the same seeds at S4d:
+
+| | Bach 1007 | S4d | S3e |
+|---|---|---|---|
+| top moves by STEP | 0.463 | 0.220 | **0.464** |
+| top moves by LEAP | 0.341 | 0.634 | **0.333** |
+| top repeats | 0.195 | 0.146 | **0.206** |
+| top median move | 1 | 4 | **2** |
+| bar span p10 / median / p90 | 8 / 16 / 22 | 12 / 18 / 26 | **8 / 16 / 22** |
+| bars touching the piece's ceiling (of 42) | -- | 8 | **3** |
+
+The 1009 model keeps its class shares (repeat 0.199) but steps 0.264 against Bach's 0.333 and leaps 0.537
+against his 0.448. **The cause is upstream and this is what makes it visible:** the top's class is drawn
+conditioned on the BASS's class at the same bar line (§13.3), and S3d's own bass leaps 0.460 on this model
+against Bach's 0.322. A strand drawn faithfully from a bass that leaps too much leaps too much. That is a
+finding about S3d, not about S3e, and it could not be seen before the top was an object.
+
+**Composes.** Seeds 1001, 1002 and 1004 are error- and warning-clean. Seed 1000 carries one
+`literal_repeat` and seed 1003 four -- every error of the five is that one kind, the class §2.13 measured
+on Bach's own 1009 in seven bars and §8.6 assigns to S5, not to the line. S4d's seeds carried 0 and 3 of
+it; the tighter band makes an identical cell likelier, because fewer pitches are available to distinguish
+two cells on one chord.
+
+**Gate.** 65 checks over 200 draws per model, plus the move-share sweep of every habit against every model.
+Every draw keeps every rule; every bar sounds the bass it stands on **and reaches the roof it is drawn
+under** (the new check, and S3e's own heart); an exact repeat never crosses a bar line or a root change;
+the moves sit inside the drawn habit's bands; a leap lands on a chord tone inside the family's band; no
+seed is refused. lawcheck clean; every new and edited module measured directly against M008 (the largest is
+63 statements of 80).
+
+**One gate check is RED and is not patched.** `check_a_cell_opens_where_the_family_opens` compares the cells
+that sound NEITHER anchor against the family's opening table, and that population is now doubly selected:
+with the band at Bach's own width the root above the anchor is frequently reachable only AT the anchor, so
+root-opening cells are recruited into the anchor-carrying masks and the residue is depleted (1009 opens on
+the root 0.195 of the time there against the family's [0.236, 0.309]). Pooled it is the mirror image --
+0.312 against the same band -- because two anchors now pull more of the line than S4d's one did: 0.63 to
+0.75 of cells touch an anchor. **Both populations fail by about four points and every anchor-keyed split is
+biased the same way, so there is no fair population to move the check to, and widening its band to pass
+would be exactly the knob the method forbids.** The realiser's own table is unchanged and its other
+distributions all sit inside the family's. This wants the operator's ruling: it is either a real cost of
+planning two anchors (and the check must be rebuilt against a reference measured the same way, which the
+mined files do not carry) or a reason to weaken the roof from "must reach" to "may reach".
+
+### 13.8 What S3e does not address
+
+Everything in §13.6 stands. Added by the build:
+
+- **The roof can never be a SEVENTH.** The grid carries triads (§8.12 left the seventh to the line), so no
+  pitch class of a bar's chord is a seventh and the model's own count for it -- 0.171 of 1007's tops, 0.138
+  of 1009's -- is unspendable. That mass falls to the non-chord tone, which is why the roof is one 0.44 and
+  0.33 of the time against the models' 0.195 and 0.100. It is the same limitation §8.13 records for the
+  bass, and it closes when the grid carries the seventh by weight.
+- **The apex bars are not held to the gap**, by design (§13.4), and they are now the only place the band is
+  open: the composed maximum span rose from 33 to 36 semitones, three octaves, in the three bars that hold
+  the apex. Whether an apex reached over a bass three octaves below reads as an arch or as a hole is the
+  ear's -- and blind Bob answered it without being told to look: seed 1002's bar 41 is *"three low notes dumped into the middle of the final climb, puncturing it"*. It is the one thing S3e made wider rather than narrower.
+- **The top's median move is 2 semitones against BWV 1007's 1.** The class shares are exact; the size
+  within a class is drawn from the family's pooled step and leap histograms, and the models' own medians
+  differ. Recorded, not gated.
+- **The INNER strand is still nothing**, and S6, S5, R9 and the bar-level shape organisation are all
+  untouched. Bob's faults 2 (the repeated cell) and 3 (no close) survive S3e entirely.
+
+### 13.9 The apex must be RESERVED, not merely placed (found by Bob, 2026-09-18)
+
+S4a bounded every bar by `apex_midi - (0 if the bar holds the apex else 1)`, so no free bar could reach
+the piece's highest note. Replacing that constant with a drawn roof dropped the guarantee silently: the
+apex pitch sits inside the family's own top band, so a free bar could draw it. BWV 1009 places its apex at
+**bar 48** and a free roof reached it at **bar 6**, after which the ceiling was touched in 9 of 88 bars.
+
+Blind Bob heard exactly that, without being told what to look for: *"The piece reaches its highest note in
+bar 6. It never goes higher. Bars 21, 24, 34, 36, 44, 48, 49, 66 all rise and bump the same ceiling and
+come down again, so the ear stops believing in the ascents -- they are the same gesture eight times, not an
+intensification."* Holding every non-apex bar strictly below the apex seat puts it back: 1 of 88 bars, and
+that bar is 48. The 1007 model is unchanged (3 of 42, its own three apex bars), which is why the regression
+was invisible on the model S3e was measured against -- 1007's apex in C sits at the top of the band anyway.
+
+### 13.10 Bob, blind, on the two error-clean seeds (2026-09-18)
+
+Fed the `.note` file and the rubric, nothing else. **Both: NOT fit to audition** -- but the two readings
+settle what S3e did and what it did not, because they disagree about the arc and agree about the strands.
+
+**The register arc is FIXED, and he says so unprompted** (seed 1002, the 1007 model, where the rubric
+forbids unearned praise): *"it genuinely goes somewhere over the whole span: a rise through bars 7-15, a
+real sag into a narrow G2-D3 trough at bars 21-24, then a long climb to a top C at bars 39-42 and a descent
+off it. That arch is audible and it is the only structural thing in the piece that works."* At S4d the same
+reader called the same model *"corrugation, not an arch"*. That is the measurement of S13.7 heard rather
+than counted, and it closes Bob's fault 1 of S12.1.
+
+**Compound melody is HALF built, and both readings name the missing half identically.** Neither hears two
+strands. Seed 1002: *"One line. Not two strands, and this is not close ... these low notes recur at no
+consistent pitch, on no consistent beat, and at no consistent interval ... The ear cannot hold a bass it
+cannot predict."* Seed 1001 states the principle outright: ***"Compound melody needs registral AND metrical
+invariance; only the first is here, and intermittently ... A pedal the listener cannot predict is not a
+pedal -- the ear re-folds it into the one line."***
+
+**That is precisely the half S3e built and the half it did not.** The two anchors now have planned PITCHES
+and the gate proves every bar sounds both. Where in the bar they are struck is drawn by nothing:
+S8.13 deferred it in its own words -- *"Where in the bar the anchor is struck and how often (slot 0 in
+about half the bars; restated in 0.79 / 0.62 of figure windows, S2.6): the line's, S4"* -- and S4 never
+built it. Measured on seed 1002: the bar's lowest note falls on beat 1 in **0.405** of bars and scatters
+over 12 distinct pitches across 19 semitones, against Bach's `bass_first_strike_slot_0_share` of
+0.449-0.720 and a role law that seats his bass on D3, G2 and A3. Bob's prescription -- *"the bass needs a
+clock: a fixed register and a fixed beat it sounds on, every bar, without exception"* -- is a restatement
+of two facts `strands.yaml` already carries (`first_strike_slot`, `first_strike_metric_level_in_bar`,
+`strikes_per_bar`) and no code reads.
+
+**His other faults are all stages this ruling never touched.** No close, on both (S6, unbuilt) -- *"I did
+not hear the piece finish; I heard it get cut off"*. Literal half-bar self-repetition at 1002's bars 21,
+24, 31, 34 (S5, and the drawn habit). Static single-harmony bars. Unreturned register tears at 1002's bars
+10, 15 and 41, of which he calls bar 41 the damaging one -- *"three low notes dumped into the middle of the
+final climb, puncturing it"* -- which is the apex bars' exemption from the gap band (S13.8), the one place
+S3e made the register wider rather than narrower.
+
+**So the next work is the CLOCK, and it is measured, promoted-able and unbuilt.** It is worth more than
+S6 or R9 on the evidence of two independent blind readings that named it without being asked.
+
+## 14. S3f, the bass clock: WHEN the anchor sounds (2026-09-18/19)
+
+S3e gave the two strands planned PITCHES and the operator heard one voice: *"still only one voice jumping
+around, not 2 in harmony"*. Blind Bob had said the same thing twice without being asked, and said what was
+missing: *"compound melody needs registral AND metrical invariance; only the first is here"*, and *"the
+bass needs a clock -- a fixed register and a fixed beat it sounds on, every bar, without exception"*.
+
+### 14.1 The measurement: Bach's bass is PERIODIC, ours was not [MEAS]
+
+The strike RATE was already right. What was wrong was the moment.
+
+| | S3e | Bach 1007 |
+|---|---|---|
+| anchor strikes per bar | 1.93 | 2.17 |
+| bass opens the bar | 0.38 | 0.45-0.51 |
+| **gaps between strikes inside a bar** | **11 different values** | **one per pedal run** |
+
+`strands.yaml` reads a `modal_strike_period_onsets` off every one of 1007's bass pedal runs and gets a
+single number each time: **8, 8, 2, 8, 8, 16, 8, 2**. Eight onsets is the half bar -- the model's own
+`figure.window`. Ours took gaps of 1, 2, 3, 4, 5, 6, 7, 8, 9, 12 and 14 in one piece. A stream the ear
+cannot predict does not segregate, which is exactly what both readers reported.
+
+**The `figure` block gets its new role.** S12 retired it from the line and said "section 13 gives it its
+new role"; this is it. The figure unit is not what the line draws any more -- it is what the BASS counts.
+
+### 14.2 The design
+
+- **The clock's period is the model's `figure.window`** -- 1007's half bar of 8 sixteenths, 1009's beat.
+- **Which windows carry the anchor** is drawn per bar; over a PEDAL it is exact, because that is where
+  the periods were measured and where a listener can hold a second voice at all.
+- **A carrying window OPENS on the anchor** at `opens_window` (0.524 / 0.437), pinned in the OFFER so the
+  backward pass and the forward draw cannot disagree. This second draw is what makes the period audible:
+  a strike somewhere in an eight-sixteenth window can fall on any of them, and pinning the grid while
+  leaving the pitch free elsewhere left the gaps as ragged as before.
+- **The clock is EXCLUSIVE**: a cell outside a carrying window may not sound the anchor at all. Bach's
+  1007 pedal strikes 0.113 of its onsets against the 0.125 a strict period would give -- he sounds his
+  bass slightly LESS often than the grid allows and never off it.
+- **The piece ends ON its anchor** (`solo_line_cell_chain._final`). S8.13 measured that the final bar's
+  anchor is the tonic at its lowest seat in 3 of 3 of the family, and the line simply ran past it: seed
+  1002 struck its C2 on the last beat and left for a semiquaver E2. That is the operator's *"final
+  cadence note missing"*, and it is one line -- not S6, which is still unbuilt.
+
+### 14.3 The two bits run on DIFFERENT clocks, and that broke the invariant
+
+The roof is a bar-level object; the floor now resets at every figure window. Requiring BOTH at the bar
+line therefore contradicts the window clock -- at a bar end the floor bit only ever reflects the LAST
+window -- and the gate caught it as bars that never sound the bass they stand on, on both models. The
+bar line requires the ROOF; the floor is the window clock's, and every bar still sounds its bass because
+every bar has at least one carrying window. **The apex bars, which the clock exempts (their band is the
+architecture's and spans three octaves), carry their first window for exactly that reason.**
+
+### 14.4 Outcome [MEAS]
+
+Seed 1002, the operator's own comparison, at his approved tempo:
+
+| | S3e | clock |
+|---|---|---|
+| strikes on the grid (slot 0 or the half bar) | 28% | **62%** |
+| commonest gap between strikes | 4 | **8 -- the half bar** |
+| strikes per bar | 1.93 | **2.19** (Bach 2.17) |
+
+**Operator, on the rendered pair: *"clock2 is very close, starting to hear 2 voices well"*, and on the
+close: *"fixed sounds right"*.** That is the first time in this Form's life that a listener has reported
+two strands. Seeds 1000 and 1002 compose error- and warning-clean.
+
+### 14.5 What is BROKEN, and the measurement that fixes it
+
+**The 1009 model does not compose at all** (seed 1001 refuses in its last bar). The carrying rate is
+derived from `restated`, which is the wrong quantity: its denominator is the figure windows inside LONGER
+chord windows, not "every window after the first", so it yields 1.79 strikes a bar on 1007 where Bach
+makes 2.17, and 2.23 on 1009 where he makes 1.86. On 1009, whose figure window is one cell wide, that
+puts the bass in 2.2 of every 3 cells and leaves the upper strand no cell of its own.
+
+**The right quantity is measured and promoted and NOT read**: `census.yaml`'s new
+`bass_anchors.strikes_per_bar`, split by context because the two are different habits --
+
+| | free bars | pedal bars |
+|---|---|---|
+| BWV 1007 | 1x10, 2x6, 4x1, 10x1 | **2x14**, 1x6, 3x1, 6x1, 7x1, 8x1 |
+| BWV 1009 | **1x33**, 2x10, 3x9 | **3x18**, 1x11, 2x7 |
+
+1009 strikes its anchor ONCE in 33 of its 52 free bars. Four attempts to draw from this histogram instead
+all refused in the CLOSE region, on every seed, for a reason not isolated -- so the wrong rate is kept,
+knowingly, because it is what the approved audio was drawn with. `clock.strikes_free` and
+`clock.strikes_pedal` sit in both model files, promoted and unused, for whoever picks this up.
+
+### 14.6 What this does not address
+
+- **S6 is still unbuilt.** The piece now ends on its tonic, held for a beat; S8.5's final sonority (the
+  root doubled two octaves above the bass, rolled) is not written.
+- **`literal_repeat` got worse, not better**: pinning a window's opening note to the anchor makes
+  consecutive windows start alike. Seed 1003 carries 5 and seed 1004 one, where S3e's carried 3 and 0.
+- **The gate has 5 red checks**: the two opening-table ones (S13.7, structural and deliberately
+  unpatched), a 0.006 margin on the leap check, and two that are the 1009 model refusing.
+- **The upper strand has no clock.** Everything here is the bass. Bach's top arrives at a LATER onset
+  0.70-0.79 of the time (S13.2) and nothing draws that; the roof is still only a pitch.

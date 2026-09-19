@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from common.domain import PlanBass
+from common.domain_model_parts import PlanClock
 from common.domain_bass import ANCHOR_MEMBERS, BASS_MOVES
 from composition_model import solo_line_plan_parts as part
 from composition_model.solo_line_slice import read_grammar
@@ -69,6 +70,16 @@ def model_bass(*, model: dict, where: str) -> PlanBass:
     assert set(members) == set(ANCHOR_MEMBERS), (
         f"{where}: bass.members {sorted(members)} must count each of {ANCHOR_MEMBERS}")
     return PlanBass(members=tuple((m, members[m]) for m in ANCHOR_MEMBERS))
+
+
+def model_clock(*, model: dict, where: str) -> PlanClock:
+    """The model file's `clock` block: WHEN the line re-strikes the anchor (S14).
+
+    It lives beside `model_bass` because the clock is the BASS's -- the period is the model's own figure
+    window, and `restated`/`opens_window` say how often a window carries the anchor and opens on it."""
+    block = part.need(model, "clock", dict, where)
+    return PlanClock(restated=float(part.need(block, "restated", float, where)),
+                     opens_window=float(part.need(block, "opens_window", float, where)))
 
 
 def _classes(counts: dict, where: str) -> dict[str, float]:

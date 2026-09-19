@@ -5,7 +5,8 @@ and its transposition, the arch, the phases, the key regions, the pedal runs and
 apex and its climb, the close, and the spans the Form planned from them. Every bar is 1-based, as the
 model file states it; a plan pitch is named by its pitch class in the drawn key, because its seat is
 decided later -- by the bass anchors (S8.13), whose `L1 Bass` line names each seated pitch in the internal
-sharp spelling.
+sharp spelling, and by the top anchors above them (S13), whose `L1 Top` line names the same and prints the
+gap between the two strands, which is the band the line is written inside.
 """
 from __future__ import annotations
 
@@ -13,7 +14,7 @@ from collections import Counter
 from collections.abc import Callable
 
 from common.constants import PITCH_CLASS_NAMES, PITCH_CLASS_NAMES_FLAT
-from common.domain import BassAnchor, ModelPlan, PlanPedal
+from common.domain import BassAnchor, ModelPlan, PlanPedal, TopAnchor
 from common.note_event import midi_name
 from planner.key_journey_resolver import SHARP_KEYS
 
@@ -44,6 +45,23 @@ def plan_lines(*, plan: ModelPlan) -> list[str]:
             f"{d.kind} {'+'.join(d.classes)} {_bars(d.first_bar, d.last_bar)}"
             + (f" bass {d.bass}" if d.bass else "") for d in plan.devices) or "none"),
     ]
+
+
+def top_line(*, anchors: tuple[TopAnchor, ...], bass: tuple[BassAnchor, ...]) -> str:
+    """The `L1 Top` line: each run of one roof once with its bars, the member of its chord it sounds, and
+    the gap above that bar's bass -- the two anchors are the bar's band, and the line must reach both."""
+    runs: list[list[tuple[TopAnchor, int]]] = []
+    for roof, floor in zip(anchors, bass):
+        gap = roof.midi - floor.midi
+        if runs and (runs[-1][-1][0].midi, runs[-1][-1][0].kind) == (roof.midi, roof.kind):
+            runs[-1].append((roof, gap))
+            continue
+        runs.append([(roof, gap)])
+    return "L1 Top: " + " | ".join(
+        f"{_bars(run[0][0].bar, run[-1][0].bar)} {midi_name(run[0][0].midi)} {run[0][0].member}"
+        + (" apex" if run[0][0].kind == "apex" else "")
+        + f" +{min(gap for _a, gap in run)}"
+        + ("" if len(run) == 1 else f"-{max(gap for _a, gap in run)}") for run in runs)
 
 
 def bass_line(*, anchors: tuple[BassAnchor, ...]) -> str:

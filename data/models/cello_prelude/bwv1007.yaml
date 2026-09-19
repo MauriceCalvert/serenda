@@ -19,6 +19,7 @@ mined:
   texture: data/mined/cello_preludes/texture.yaml
   figures: data/mined/cello_preludes/figures.yaml
   census: data/mined/cello_preludes/census.yaml
+  strands: data/mined/cello_preludes/strands.yaml
 
 identity:
   mined_part: BWV 1007
@@ -226,6 +227,38 @@ bass:
   members: {root: 5, third: 8, fifth: 4, seventh: 0}
   sources:
     members: census#preludes.BWV 1007.bass_anchors.free_members
+
+# The UPPER strand's own numbers for this model (S3e, cello_prelude.md S13). `members` counts which member
+# of its bar's chord each body bar's top sounds; `by_bass_move` ties the top's move to what the BASS did at
+# the same bar line, three-way both sides -- the table that inverts between models and so cannot be pooled;
+# `gap` is this model's own band between the two anchors. The family's tables are in walk_top.yaml.
+top:
+  members: {root: 11, third: 11, fifth: 4, seventh: 7, non_chord: 8}
+  by_bass_move: {same: {same: 3, step: 7, leap: 6}, step: {same: 0, step: 4, leap: 4}, leap: {same: 5, step: 7, leap: 4}}
+  gap_band: [3, 26]
+  sources:
+    members: census#preludes.BWV 1007.top_anchors.members
+    by_bass_move: census#preludes.BWV 1007.top_anchors.by_bass_move
+    gap_band: census#preludes.BWV 1007.top_anchors.gap.band
+
+# The bass CLOCK (S3f, cello_prelude.md S14): WHEN the line re-strikes the anchor it stands on. The
+# period is this model's own `figure.unit_notes` onsets -- 8 here is Bach's modal strike period for
+# every one of its pedal runs bar the two bariolage ones (2) and one at 16. `restated` is how often a
+# bar strikes the pitch its anchor stands on, counted apart for a PEDAL bar and a FREE one because the
+# two are different habits -- 1009 strikes once in 33 of its 52 free bars and on every beat in 18 of
+# its 36 pedal bars, so a pooled rate describes neither; `opens_window` says how often the
+# bass is the window's FIRST onset. A bass struck the right number of times at arbitrary moments is not
+# a voice: the ear needs the period (blind Bob, "a pedal the listener cannot predict is not a pedal").
+clock:
+  restated: 0.792
+  strikes_free: {'1': 10, '2': 6, '4': 1, '10': 1}
+  strikes_pedal: {'1': 6, '2': 14, '3': 1, '6': 1, '7': 1, '8': 1}
+  opens_window: 0.524
+  sources:
+    restated: strands#parts.BWV 1007.restated_in_figure_windows.same_bass_pitch_share
+    strikes_free: census#preludes.BWV 1007.bass_anchors.strikes_per_bar.free
+    strikes_pedal: census#preludes.BWV 1007.bass_anchors.strikes_per_bar.pedal
+    opens_window: strands#parts.BWV 1007.figure_level.bass.first_strike_slot_0_share
 
 # The close: the last 8 bars, bar by bar. `multistops` > 0 is a chord, `silence` non-empty is a
 # rest, `modal_ioi` 1/32 would be a trill (this model has none), `figure_class` is the bar's

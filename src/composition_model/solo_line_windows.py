@@ -5,8 +5,12 @@ needs to fill it and nothing it draws: the bar's phase, its local key and chord 
 on as a NATURAL pitch of that key (the grid raises what its chord declares when the line is spelled), the
 highest pitch its line may reach, and its harmony against the window before it.
 
-The CEILING is the apex: the apex pitch class seated in the model apex's own 12-semitone band, which only an
-apex bar may reach. The CONTEXT is the mine's, read from the plan the layers below already drew (S8.14): inside
+The CEILING is the bar's own TOP ANCHOR, the roof `solo_line_top` drew for it (S3e, section 13) -- not a
+constant. It was the apex of the whole piece for every bar until then, which bounded the line without ever
+aiming it: Bob heard "corrugation, not an arch", and the measurement was that the composed top leaps 0.634
+of the time against BWV 1007's 0.341. The line must REACH the roof as it must sound the floor, so a bar's
+two anchors are the two ends of its register and compound melody is a property of the plan. The CONTEXT is
+the mine's, read from the plan the layers below already drew (S8.14): inside
 a bar the walk holds one chord, so it is always `same_root`; at a bar line the root decides, and where it
 changes, the bass anchor says whether it held or moved with it.
 """
@@ -15,7 +19,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 
-from common.domain import BassAnchor, HarmonicGrid, ModelPlan, PlanApex
+from common.domain import BassAnchor, HarmonicGrid, ModelPlan, PlanApex, TopAnchor
 from common.domain_figure import FIGURE_CONTEXTS
 from composition_model.solo_line_tiles import Key, natural, scale, to_pos
 from theory.grid_harmony import slot_at
@@ -31,8 +35,9 @@ _STEPS = 7
 @dataclass(frozen=True)
 class BarSeat:
     """One bar of the piece: its phase, key and chord root (pitch class and diatonic class), the anchor it
-    stands on -- as the line writes it, as the diatonic class it takes above the root, and as the plan drew it
-    -- and the highest pitch it may reach."""
+    stands on -- as the line writes it, as the diatonic class it takes above the root, and as the plan drew
+    it -- the highest pitch it may reach, and the roof the plan drew as the line WRITES it (the ceiling is
+    that roof folded onto the bar's own scale, so the line can seat it)."""
     bar:          int
     phase:        str
     key:          Key
@@ -42,16 +47,24 @@ class BarSeat:
     anchor_class: int
     planned:      int
     ceiling:      int
+    roof:         int
 
 
 @dataclass(frozen=True)
 class LineWindow:
-    """One figure window: the bar it sits in, where it starts, whether it opens the bar, and its harmony
-    against the window before it."""
+    """One CELL: the bar it sits in, where it starts, whether it opens the bar, its harmony against the
+    cell before it, and which of its bar's FIGURE WINDOWS it belongs to.
+
+    The figure window is the model's own (`plan.figure.window`) and it is the bass's CLOCK (S14): 1007's
+    half bar of 8 sixteenths is the modal strike period of its pedal runs. A cell that OPENS a figure
+    window is where the anchor may be re-struck, so the two grains are both carried -- the cell is what
+    the line draws, the figure window is what the ear counts."""
     seat:    BarSeat
     start:   Fraction
     place:   str
     context: str
+    figure:  int = 0
+    opens_figure: bool = True
 
 
 def apex_seat(*, apex: PlanApex, compass: tuple[int, int]) -> int:
@@ -65,8 +78,8 @@ def apex_seat(*, apex: PlanApex, compass: tuple[int, int]) -> int:
     return found[0]
 
 
-def windows(*, plan: ModelPlan, grid: HarmonicGrid, bass: tuple[BassAnchor, ...], bar_length: Fraction,
-            cell: Fraction, apex_midi: int) -> tuple[LineWindow, ...]:
+def windows(*, plan: ModelPlan, grid: HarmonicGrid, bass: tuple[BassAnchor, ...],
+            top: tuple[TopAnchor, ...], bar_length: Fraction, cell: Fraction) -> tuple[LineWindow, ...]:
     """Every window of the piece in order, each seated on its bar.
 
     The window is the family's own CELL -- the notated beat, the one grain all three preludes share
@@ -74,17 +87,24 @@ def windows(*, plan: ModelPlan, grid: HarmonicGrid, bass: tuple[BassAnchor, ...]
     per_bar = bar_length / cell
     assert per_bar.denominator == 1, (
         f"{plan.model}: a {bar_length} bar does not hold a whole number of {cell} cells")
-    seats = tuple(_seat(plan=plan, grid=grid, anchor=a, bar_length=bar_length, apex_midi=apex_midi) for a in bass)
+    assert len(top) == len(bass), f"{plan.model}: {len(top)} roofs for {len(bass)} bass anchors"
+    seats = tuple(_seat(plan=plan, grid=grid, anchor=a, roof=r, bar_length=bar_length)
+                  for a, r in zip(bass, top))
+    per_figure = plan.figure.window / cell
+    assert per_figure.denominator == 1 and per_figure >= 1, (
+        f"{plan.model}: a figure window of {plan.figure.window} does not hold a whole number of "
+        f"{cell} cells; the bass clock counts cells")
     return tuple(
         LineWindow(seat=seat, start=(seat.bar - 1) * bar_length + index * cell,
                    place=_BAR_LINE if index == 0 else _INSIDE,
-                   context=_context(seat=seat, before=before, anchor=anchor) if index == 0 else _SAME_ROOT)
+                   context=_context(seat=seat, before=before, anchor=anchor) if index == 0 else _SAME_ROOT,
+                   figure=index // int(per_figure), opens_figure=index % int(per_figure) == 0)
         for seat, before, anchor in zip(seats, (None,) + seats[:-1], (None,) + bass[:-1])
         for index in range(int(per_bar)))
 
 
-def _seat(*, plan: ModelPlan, grid: HarmonicGrid, anchor: BassAnchor, bar_length: Fraction,
-          apex_midi: int) -> BarSeat:
+def _seat(*, plan: ModelPlan, grid: HarmonicGrid, anchor: BassAnchor, roof: TopAnchor,
+          bar_length: Fraction) -> BarSeat:
     slot = slot_at(grid=grid, onset=(anchor.bar - 1) * bar_length)
     key = parse_key(slot.local_key)
     rel = (slot.root_pc - key[0]) % _PITCH_CLASSES  # lawcheck: L028 pitch-class fold
@@ -96,7 +116,7 @@ def _seat(*, plan: ModelPlan, grid: HarmonicGrid, anchor: BassAnchor, bar_length
     return BarSeat(bar=anchor.bar, phase=_phase(plan=plan, bar=anchor.bar), key=key, root_pc=slot.root_pc,
                    root_class=root_class, anchor=stands, planned=anchor.midi,
                    anchor_class=(to_pos(stands, key) - root_class) % _STEPS,  # lawcheck: L028 diatonic-degree wrap
-                   ceiling=apex_midi - (0 if anchor.bar in plan.apex.bars else 1))
+                   ceiling=natural(roof.midi, key, slot.raised_natural_pcs), roof=roof.midi)
 
 
 def _context(*, seat: BarSeat, before: BarSeat | None, anchor: BassAnchor | None) -> str:
