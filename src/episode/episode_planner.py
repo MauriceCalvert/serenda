@@ -15,10 +15,13 @@ from fractions import Fraction
 
 from common.domain import (
     CadenceSpec,
+    DevelopmentPlan,
     DeviceSchedule,
     DramaturgicArc,
     EntrySpec,
     EpisodeSpec,
+    EXCHANGE_DEVICES,
+    ExhibitionLedger,
     GeneratedSubjectPair,
     PairedSkeleton,
     Scoring,
@@ -47,8 +50,13 @@ from episode.episode_planner_offset import (  # noqa: F401
     _best_rhythmic_offset,
     _onset_list,
 )
+from episode.episode_planner_material import (  # noqa: F401
+    lead_for_gap,
+    preference_for,
+    previous_entry_before,
+    skeleton_for,
+)
 from episode.episode_planner_skeleton import (  # noqa: F401
-    _select_skeleton,
     extract_all_skeletons,
     extract_paired_skeleton,
     voice_exchange_viable,
@@ -89,13 +97,23 @@ def plan_episodes(
     arc: DramaturgicArc,
     scoring: Scoring,
     scope: str,
+    development: DevelopmentPlan,
+    recap_bar: int,
+    ledger: ExhibitionLedger | None = None,
     schedule: DeviceSchedule | None = None,
 ) -> list[EpisodeSpec]:
     """Return EpisodeSpecs filling every gap between entries and cadences.
 
-    A gap is a contiguous bar range not covered by any EntrySpec or
-    CadenceSpec.  Zero-bar gaps produce no episode. `schedule` carries the duetto's
-    device exhibition (bicinium_genre.md Device B); None for every other genre.
+    A gap is a contiguous bar range not covered by any EntrySpec or CadenceSpec. Zero-bar gaps
+    produce no episode.
+
+    ONE GAP IS ONE BLOCK (fingerprints W1): the development's walk gave every panel its own
+    `panel_start` entry, so a ground block's trailing link and the panel after it are always two
+    gaps, each realising one walked device. `split_gaps_at_journeys` stays as a GUARD -- with
+    every arrival on a block boundary it never cuts -- rather than as the mechanism.
+    `development` names each gap's device, `ledger` which certified exchange each exchange-capable
+    panel exhibits, and `schedule` carries the duetto's device knobs (bicinium_genre.md Device
+    B/E); None for every other genre.
     """
     assert len(key_journey) >= 1, "key_journey must have at least one entry"
     assert total_bars >= 1, f"total_bars must be >= 1, got {total_bars}"
@@ -115,16 +133,41 @@ def plan_episodes(
     transforms = load_transforms()
 
     episodes: list[EpisodeSpec] = []
+    panels_seen: int = 0
 
     for gap_idx, (gap_start, gap_bars) in enumerate(gaps):
+        device: str = development.device_at_gap(
+            gap_start=gap_start, recap_bar=recap_bar)
+        panel_ordinal: int | None = None
+        if device in EXCHANGE_DEVICES:
+            panel_ordinal = panels_seen
+            panels_seen += 1
         episode: EpisodeSpec | None = _plan_one_episode(
             gap_idx=gap_idx, gap_start=gap_start, gap_bars=gap_bars,
             key_journey=key_journey, skeletons=skeletons, pair=pair,
             voice_count=voice_count, total_bars=total_bars, arc=arc,
             scoring=scoring, scope=scope, bl=bl, transforms=transforms,
+            device=device,
+            previous_entry=previous_entry_before(entries=entries, bar=gap_start),
+            panel_ordinal=panel_ordinal, ledger=ledger,
             schedule=schedule,
         )
         if episode is not None:
             episodes.append(episode)
 
+    _assert_exhibition_fits(ledger=ledger, panels=panels_seen)
     return episodes
+
+
+def _assert_exhibition_fits(*, ledger: ExhibitionLedger | None, panels: int) -> None:
+    """A walk that gave fewer exchange-capable panels than the exhibition owes is a REFUSAL.
+
+    `development_walk.walk_development` conditions the draw on exactly this count, so reaching
+    here means the tiler lost a panel the walk had (it can only add them) -- a defect, not an
+    unlucky seed. Never a dropped combination (L021)."""
+    owed: int = 0 if ledger is None else len(ledger.exchanges())
+    assert panels >= owed, (
+        f"the exhibition owes {owed} voice exchange(s) and the walk's tiling gave {panels} "
+        f"exchange-capable panel(s): the conditioned walk should have made this impossible "
+        f"(development_walk.walk_development draws until the count is met), so this is a tiling "
+        f"defect -- never a dropped combination")

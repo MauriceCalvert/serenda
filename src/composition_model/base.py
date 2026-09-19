@@ -244,6 +244,17 @@ class CompositionModel(ABC):
 
     # --- Seam 2a: spine ------------------------------------------------------
 
+    def journey_bounds(self, *, brief: ResolvedBrief) -> dict[str, int]:
+        """Extra bounds this model puts on the key journey's arrival draw, as
+        `allocate_key_bars` keywords. Empty by default, so a model that says nothing keeps the
+        generic `MIN_KEY_AREA_BARS` spacing. The imitative model reserves the bars its
+        development and its tonic return must hold (fingerprints W1 S4.7): a key arrival is
+        ESTABLISHED by a subject statement preceded by an episode, so the spacing is the
+        subject's own length plus the shortest renderable episode -- imposed at the DRAW, never
+        by moving an arrival afterwards (D008)."""
+        _ = brief
+        return {}
+
     def plan_spine(
         self,
         *,
@@ -279,6 +290,7 @@ class CompositionModel(ABC):
             keys=brief.subject_key_path,
             total_bars=body_bars,
             jitter_rng=jitter_rng,
+            **self.journey_bounds(brief=brief),
         )
         # The FINAL is built from this model's one statement of it (`final_cadence_request`: a
         # retrieved Bach final for a running or continuous piece, else the family-drawn template),

@@ -167,3 +167,22 @@ still sets one fails at load
 (`brief_resolver_genre._RETIRED_KNOBS`, which names where each capability went, or why it went). These, the retired
 `composition_model:` field and a `borrow_mine` declared in a genre file are refused by name before
 the #0380 allowlist, so each reports its own fix rather than an unknown key.
+
+## `device_grammar:` and `schedule_type:` are two keys, deliberately
+
+Both name a promoted device grammar under `data/grammars/device_schedule/<slice>.yaml`, and they
+must stay apart.
+
+- **`schedule_type:`** is the device-schedule FORM's own slice -- the prelude family's. It also
+  keys the composing-metre draw (`brief_resolver_metre` reads `mined_metres(schedule_type)`) and
+  the mined gate (`brief_mined_gate`).
+- **`device_grammar:`** is the grammar an IMITATIVE genre's development WALKS (fingerprints W1):
+  the walk cuts the development into a ground block and its panels, and the ground's trade cells
+  draw their link lengths from the same slice's `data/mined/<slice>/entry_spacing.yaml`.
+
+Giving the invention `schedule_type: inventions` to save a key would route its metre through the
+inventions cell pool -- collateral in a subsystem the ruling never named. The invention, duetto
+and sinfonia all declare `device_grammar: inventions`; the duetto's and sinfonia's are EXPLICIT
+PROXIES (ruling 2026-09-18) until their own grammars are promoted, named rather than defaulted so
+the line to change is visible. A genre on the imitative Form that declares none is REFUSED at
+plan time (L021: no default slice).

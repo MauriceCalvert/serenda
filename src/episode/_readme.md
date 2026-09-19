@@ -8,6 +8,10 @@ realised by a constraint solver rather than by a template.
 
 - `episode_planner.py` — fill every gap between entries and cadences; `episode_planner_gaps.py`
   finds those gaps and their keys, `episode_planner_build.py` builds one `EpisodeSpec`.
+- `episode_planner_material.py` — WHICH material a gap spins and WHICH voice leads it, chosen by
+  the gap's walked DEVICE and by the entry it answers (fingerprints W1). It replaces two index
+  clocks: the skeleton source cycled by episode index (`_SKELETON_CYCLE`) and the lead alternating
+  on `gap_idx % 2`.
 - `episode_planner_skeleton.py`, `episode_planner_zone.py` — paired-skeleton extraction and
   subject-zone / concurrent-countersubject indexing.
 - `episode_planner_schedule.py`, `episode_planner_transposition.py` — the fragmentation

@@ -76,6 +76,9 @@ from common.constants_form import (
     MELODY_HEAD_COMPOSERS_DEFAULT,
     MELODY_HEAD_VOCAB_DIR,
     MIN_EPISODE_BARS,
+    SEED_FORM_LINK_SALT,
+    SEED_FORM_PILE_SALT,
+    SEED_FORM_WALK_SALT,
     SEED_EPISODE_HARMONY_SALT,
     SEED_FORM_BARS_SALT,
     SEED_FORM_EXORDIUM_SALT,
@@ -198,6 +201,7 @@ from common.constants_humanisation import (
 
 from common.constants_figuration import (
     CHROMATIC_RAISE_SEMITONES,
+    COMPOUND_LINK_MIN_BARS,
     ORNAMENT_HEADROOM_ST,
     DESCENDING_FIFTH_STEP,
     DIATONIC_DEGREE_COUNT,
@@ -264,6 +268,7 @@ from common.constants_planner_axes import (
     CLOSE_LENGTH_MAX,
     CLOSE_TAIL_BARS,
     HULL_BLEND_K,
+    HULL_MAX_WEIGHT,
     HULL_MAX_WORK_SHARE,
     HULL_MIN_POPULATION,
     MIN_BODY_BARS,

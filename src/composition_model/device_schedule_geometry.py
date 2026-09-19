@@ -33,17 +33,16 @@ from composition_model.device_schedule_gather import (
     deploy_pre_cadence_gather,
     widen_gather_backward,
 )
+# GRAMMARS_DIR and grammar_for live in the LOADER now: the imitative development's walk reads
+# them too, and `planner` may not import `composition_model` (the models import the planner, so
+# the dependency runs one way only). Re-exported here so every existing importer resolves
+# unchanged -- device_schedule_cells among them.
 from device_schedule.device_schedule_grammar_load import ScheduleGrammar, load_schedule_grammar
+from device_schedule.device_schedule_grammars import GRAMMARS_DIR, grammar_for  # noqa: F401
 from device_schedule.device_schedule_grammar_recipes import load_recipes
 from device_schedule.device_schedule_recipe_types import Recipes
 from device_schedule.device_schedule_walk import walk_schedule
 from planner.key_planner import dominant
-
-# The mined per-slice grammars (data-generation: analysis/extract_type_grammars.py), and
-# the per-slice cell vocabularies beside them (analysis/extract_cell_vocab.py). Public
-# because two modules in this package address the directory -- the schedule loader here
-# and the cell draw in device_schedule_cells (L002: one home, not a copy per reader).
-GRAMMARS_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "grammars" / "device_schedule"
 
 # The walk stream (A005: seed-derived, replicated by plan_spine). PUBLIC so a measurement
 # of what the walk yields can name COMPOSE seeds -- the same stream plan_devices draws
@@ -60,14 +59,6 @@ def recipes() -> Recipes:
     if _RECIPES_CACHE is None:
         _RECIPES_CACHE = load_recipes()
     return _RECIPES_CACHE
-
-
-def grammar_for(*, schedule_type: str) -> ScheduleGrammar:
-    assert schedule_type, (
-        "device_schedule model needs `schedule_type` on the brief (the prelude type: "
-        f"one of {sorted(p.stem for p in GRAMMARS_DIR.glob('*.yaml'))}); set it in the genre YAML"
-    )
-    return load_schedule_grammar(GRAMMARS_DIR / f"{schedule_type}.yaml")
 
 
 def mine_inputs() -> dict:

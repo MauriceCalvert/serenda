@@ -10,9 +10,8 @@ import random
 
 from axis_draw.axis_artefact import MovementRow, PlannerAxes
 from axis_draw.axis_quote import quote_free_sample
-from common.constants import HULL_BLEND_K
+from common.constants import HULL_BLEND_K, HULL_MAX_WEIGHT
 
-_HULL_MAX_WEIGHT: float = 0.50
 _WEIGHT_MAX_ATTEMPTS: int = 64
 
 
@@ -60,7 +59,7 @@ def blend_vectors(
     the refused planner-axis artefact. `rows` are stated in the trace (D003).
     """
     rows = quote_free_sample(rng=rng, axes=axes, k=k)
-    weights = simplex_weights(rng=rng, k=k, max_weight=_HULL_MAX_WEIGHT)
+    weights = simplex_weights(rng=rng, k=k, max_weight=HULL_MAX_WEIGHT)
     vector = _combine(rows=rows, weights=weights, axes=axes, k=k)
     for value, decl in zip(vector, axes.axes):
         assert decl.lo <= value <= decl.hi, (

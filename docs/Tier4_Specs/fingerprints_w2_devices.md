@@ -16,6 +16,12 @@ per-piece **exhibition ledger** — the certified combinations of the drawn pair
 placed at the journey's stations on the entries W1's causes create. Devices stop reading the tension
 curve. The publish attestation stays as it is.
 
+**CORRECTED BY SESSION S2's SETTLE STEP, 2026-09-19** (`algorithmic_fingerprints.md` §4 W2's
+settled §S1–§S3 and §9's S2 table). Two claims are corrected in place: the far-point pile's
+WARRANT (§4.3 — the station stands, its justification is restated and the pile is optional), and
+§4.1's assumption that the exchange refusal is rare (it would fire on about half of all duetto
+seeds; the walk is CONDITIONED instead).
+
 **Design:** `algorithmic_fingerprints.md` §2 R2, §4 W2; `bicinium_genre.md` §2.2 rows 5–8 (the
 build). Corpus ground: `climax_placement`'s mined placement law ("maximum imitative compression at
 the tonal far point"), S0's T2 `pile_sizes` and `pile_stations`.
@@ -75,6 +81,7 @@ class ExhibitionLedger:
     placed: tuple[int, ...] = ()                    # ordinals placed so far (functional update)
     def next_for(self, *, station: str) -> Combination | None: ...   # the first unplaced combination of that station
     def exchange_for_panel(self, *, panel_ordinal: int) -> int | None: ...  # the interval of the panel_ordinal-th exchange, None beyond
+    def exchanges(self) -> tuple[Combination, ...]: ...             # the `panel`-station combinations, build order -- W1 S4.2's `min_exchange_panels` is its length
     def mark(self, *, ordinal: int) -> "ExhibitionLedger": ...      # asserts not already placed (no repeats)
     def pile_floor(self) -> int: ...                # 1 + the number of far_point_pile combinations (the arrival entry is a statement)
     def unplaced(self) -> tuple[Combination, ...]: ...
@@ -145,9 +152,23 @@ The `k`-th panel gap (a `D.sequence.*` or `D.modulate` episode, in bar order) ex
 sequence. W1's `_exchange_and_compound` calls this. A ledger with more exchanges than panels REFUSES
 at plan time: `"the exhibition owes {n} exchanges but the walk gave {m} panels; the grammar {slice} at
 {body_bars} bars cannot carry the certified set -- a longer body or a smaller deploy_exchange"` (L021).
-Predicted on duetto G/1: 3 exchanges over 1–3 panels — S0's T7 says how often the walk gives three;
-the refusal rate over the matrix is reported, and if it is not rare the operator rules between a
-longer duetto body (`GENRE_BARS_RANGE`) and fewer exchanges. Not a knob to tune here.
+
+**CORRECTED (S2, 2026-09-19): that refusal is NOT rare, and the walk is conditioned so it stays
+rare.** The duetto owes **3** exchanges (`duetto.yaml` `deploy_exchange: [8, 10, 12]`, all three
+certified by a `grail` pair). An exchange needs a two-voice MOVING panel, so its hosts are
+`EXCHANGE_DEVICES` = `D.sequence.up` / `D.sequence.down` / `D.modulate` alone — `D.pedal` holds its
+bass and `D.solo` sounds one voice, so widening the host set is musically wrong, not merely
+unruled. `walk_panels.yaml` at 45 target bars gives those three `59 + 52 + 33 = 144` panels over 50
+walks: **a mean of 2.88 against 3 owed** (3.02 at 50 target bars), so the refusal would fire on
+roughly half of all duetto seeds. The three ways out are a longer body (the genre is already at
+`scope: extended`), a smaller `deploy_exchange` (which overturns the 2026-08-23 full-set ruling),
+or **conditioning the walk on the exhibition's own requirement** — the same move W1 already makes
+for the journey's arrivals, and the only one that overturns nothing. W1 §4.2's
+`walk_development(min_exchange_panels=len(ledger.exchanges()), ...)` draws successive walks from
+its one salted stream until the requirement is met, refusing after `WALK_ATTEMPTS_MAX`. The
+condition is conservative (the tiler can only raise the realised count) and the attempt count is
+traced, so the confirming compose MEASURES the conditional rate. The refusal above therefore stays
+as the last line of defence — reported, never tuned away.
 
 ### 4.2 The first non-home arrival → the inversion
 
@@ -164,6 +185,16 @@ in build order: each mirror stretto at its certified offset, then each further s
 `draw_pile_size(..., floor=ledger.pile_floor())` guarantees `n >= 1 + pile combinations`; a drawn
 size larger than that leaves the remaining pile entries as statements (abutting entries — the trade at
 its densest). The delay owed is passed to the anchor grid (§5).
+
+**The pile is OPTIONAL, and its warrant is the engine's, not a mined attractor (S2, 2026-09-19).**
+S0's T2 cannot confirm or refute "the far point takes the pile": 27 of the slice's 43 piles are the
+movement's own EXPOSITION (a pile by construction in 27 of 29 works), and against the 16 interior
+ones each station is at its own base rate — far point 2 observed, 1.27 expected. The law W2
+inherited is `climax_placement`'s, which names a stretto pile-up, a diminution wave and a raw
+density surge as *interchangeable* devices for one placement; T2 sees only the first. The station
+stands because **the engine owns ONE climax concept** and the entry pile is the one of those three
+devices it can state as an entry event. And 18 of the 29 works carry no interior pile at all, so a
+plan whose ledger owes none places none — the rule below, now grounded rather than incidental.
 
 A journey with no non-home arrival (no far point): when `ledger.pile_floor() == 1` (no pile
 combinations — the invention's line frame routinely) there is simply no pile (W1 §4.5 step 3); when
@@ -273,8 +304,10 @@ combination once) and the trace's `L2 Cause` lines (every device on its station)
 - Duetto G/1 (`prize_C_3_03`: `invertible_at [8,10,12]`, one self offset 1/4, one mirror offset
   1/4): ledger = exchange 8, 10, 12 (panels), inversion (first arrival: D at its jittered bar),
   mirror stretto 1/4 (pile entry 2 in the Bm block, the far point of G–D–Em–Bm–G), self stretto 1/4
-  (the peroration after the G return). Tight devices: 4 → 2, each once; three exchanges if the walk
-  gives three panels, else a plan-time refusal reported.
+  (the peroration after the G return) — six combinations, each once. `pile_floor() == 2`, so the
+  far-point pile holds the arrival statement and the mirror stretto. Tight devices: 4 → 2. The
+  three exchanges are guaranteed by the CONDITIONED walk (§4.1), predicted in 1–3 attempts and
+  traced; a refusal at `WALK_ATTEMPTS_MAX` is then a reported event, not a coin flip.
 - Invention C/1000 (line frame; `stretto: optional`): ledger = inversion (+ a self stretto only if the
   row certifies one); the three tension-band strettos Bob heard collapse to at most one at the
   peroration plus the pile's if certified; the `L1 Exhibition` line lists ≤ 2 items.

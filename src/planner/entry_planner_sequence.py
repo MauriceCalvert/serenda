@@ -13,9 +13,11 @@ from fractions import Fraction
 from common.constants import LEAD_STRATEGY_DEFAULT
 from common.domain import (
     CadenceSpec,
+    DevelopmentPlan,
     DeviceSchedule,
     DramaturgicArc,
     EntrySpec,
+    ExhibitionLedger,
     GeneratedSubjectPair,
     LeadSchedule,
     Scoring,
@@ -86,17 +88,26 @@ def plan_entries(
     voice_count: int,
     total_bars: int,
     scoring: Scoring,
+    development: DevelopmentPlan,
+    ledger: ExhibitionLedger,
     entry_voice_order: list[int] | None = None,
     lead_strategy: str = LEAD_STRATEGY_DEFAULT,
     lead_rng: "RngSource | None" = None,
     schedule: DeviceSchedule | None = None,
     answer_voices: frozenset[int] = frozenset(),
     answer_runs: tuple[tuple[Fraction, int], ...] = (),
-) -> list[EntrySpec]:
-    """Entries for exposition, development, and peroration. `schedule` carries the duetto's
-    device exhibition (bicinium_genre.md S3); None for every other genre (byte-identical).
-    `answer_voices` are the voices the exordium recipe states the answer in (keyed to the dominant), and
-    `answer_runs` where the answer's step changes (counterpoint.answer_transposition.answer_step_runs)."""
+) -> tuple[list[EntrySpec], ExhibitionLedger]:
+    """Entries for exposition, development and peroration, and the ledger with every combination
+    this plan placed MARKED.
+
+    `development` is where each development entry goes and why (`planner.development_placer`);
+    `ledger` is which certified device x offset each station exhibits
+    (`planner.exhibition_ledger`). Both are built once, in `imitative.build_spans`, because the
+    pile's size reads the ledger and the episodes' exchanges read it after this call. `schedule`
+    carries the duetto's device knobs for the realisation gate's wording (bicinium_genre.md S3);
+    None for every other genre. `answer_voices` are the voices the exordium recipe states the
+    answer in (keyed to the dominant), and `answer_runs` where the answer's step changes
+    (counterpoint.answer_transposition.answer_step_runs)."""
     # Two-voice keyboard or three-voice consort (three_voice_texture.md,
     # TV-1/TV-3). The exposition, development and peroration layout below is
     # written over entry_voice_order / range(voice_count), so it carries N
@@ -142,7 +153,7 @@ def plan_entries(
         answer_voices=answer_voices,
         answer_runs=answer_runs,
     )
-    dev_index: int = _append_development_entries(
+    dev_index, ledger = _append_development_entries(
         entries=entries,
         cadences=cadences,
         cadence_bars=cadence_bars,
@@ -154,9 +165,11 @@ def plan_entries(
         scoring=scoring,
         pair=pair,
         voice_count=voice_count,
+        development=development,
+        ledger=ledger,
         schedule=schedule,
     )
-    _append_peroration_entry(
+    ledger = _append_peroration_entry(
         entries=entries,
         dev_index=dev_index,
         cadences=cadences,
@@ -169,6 +182,7 @@ def plan_entries(
         scoring=scoring,
         pair=pair,
         voice_count=voice_count,
+        ledger=ledger,
         schedule=schedule,
     )
-    return _dedup_entries(entries=entries)
+    return _dedup_entries(entries=entries), ledger

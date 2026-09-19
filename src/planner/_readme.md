@@ -66,3 +66,25 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 One validated `FormalPlan` — the complete specification of the piece — plus its trace. A seed
 must vary everything: a seed-invariant melody is a defect, and the fix belongs here, not
 downstream.
+
+## The `development_*` family — where a development entry goes, and why
+
+`entry_planner_grid.py` (a density clock) and `entry_planner_alignment.py` (a snap that moved the
+key journey onto that clock) are DELETED (fingerprints W1, 2026-09-19). What replaces them:
+
+- `development_grammar.py` — which promoted grammar this genre's development walks
+  (`ResolvedBrief.device_grammar`), and how long each device runs.
+- `development_walk.py` — one draw of the walk, its acceptance tests, and the far-point rotation.
+  The walk is the prelude's own (`device_schedule_walk.walk_schedule`), called unchanged.
+- `development_tiler.py` — the layout, per ARRIVAL SEGMENT: the walk's panels at their mined
+  spans, the ground taking the residual. NOT the prelude's proportional tiler, which cannot
+  respect a journey it did not derive (that module's header carries the measurement).
+- `development_links.py` — the trade link drawn from the slice's measured entry spacing, blended
+  over k works with the register frame's hull discipline.
+- `development_cells.py` — a ground block as `[entry][link][entry][link]...`, and the far-point
+  pile.
+- `development_stations.py` — the tonal far point and the tonic return, off the planned journey.
+- `development_placer.py` — the conditioned draw, and a CAUSE for every entry.
+- `exhibition_ledger.py` — the piece's certified device x offset combinations, in build order, each
+  placed exactly once (fingerprints W2).
+- `plan_invariants_development.py`, `plan_invariants_exhibition.py` — the falsifiable half of both.

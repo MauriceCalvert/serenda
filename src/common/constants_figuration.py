@@ -388,3 +388,11 @@ GROUND_DEGREES: tuple[int, ...] = (1, 4, 5, 1)
 # layering solve; it is anchored on the tonic (degree 1) inside its own
 # register, and its per-repetition opening/closing knots return to that anchor.
 MIDDLE_VOICE_ANCHOR_DEGREE: int = 1
+
+
+# The compound-melody carrier (Device E, bicinium_genre.md S3.3b) needs three bars of two
+# bands to read as two implied voices: a shorter episode states the axis once and sounds as
+# one decorated line. A feasibility bound of the carrier, so it gates which LINK gap of the
+# imitative development can host it (fingerprints W1: no parity, no gap index -- the device
+# is chosen by what the gap IS and whether it is long enough to carry it).
+COMPOUND_LINK_MIN_BARS: int = 3

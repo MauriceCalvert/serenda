@@ -19,6 +19,7 @@ from planner.entry_planner import (
     treatment_for,
 )
 from planner.entry_planner_spans import _on_structural_arrival
+from planner.exhibition_ledger import build_ledger
 
 
 METRE: tuple[int, int] = (4, 4)
@@ -111,36 +112,58 @@ class CheckCertifiedStretto:
     def check_no_certified_delays_without_a_list(self) -> None:
         assert certified_stretto_delays(a_pair()) == []
 
-    def check_dcp_pair_proposes_stretto_at_the_peak(self) -> None:
+    def check_pile_entry_exhibits_the_next_mirror_stretto(self) -> None:
+        """The far-point pile takes the ledger's pile combinations, in build order."""
         pair = dataclasses.replace(
             a_pair(), stretto_offset=None,
-            stretto_offsets=((Fraction(3, 16), 0.81, 0.91),),
+            stretto_offsets=((Fraction(3, 16), 0.81, 0.91), (Fraction(1, 4), 0.60, 0.70)),
         )
-        assert treatment_for(
-            "development", tension=0.9, voice_count=2, pair=pair,
-        ) == "stretto"
+        ledger = build_ledger(pair=pair, schedule=None, stretto="expected")
+        treatment, combination = treatment_for(
+            span="development", cause="pile", ledger=ledger, station="far_point_pile",
+            on_structural_arrival=False,
+        )
+        # The BEST offset is reserved for the peroration; the pile takes the next.
+        assert treatment == "stretto" and combination is not None
+        assert combination.offset == Fraction(1, 4)
 
-    def check_dcp_pair_without_stretto_inverts_at_the_peak(self) -> None:
-        assert treatment_for(
-            "development", tension=0.9, voice_count=2, pair=a_pair(),
-        ) == "inversion"
-
-    def check_stretto_refused_on_a_structural_arrival(self) -> None:
-        # Viable stretto, but the entry sits on a structural arrival: a stretto
-        # cannot plant the arrival's root (both voices are the subject), so the
-        # peak inverts and the peroration states plainly.
+    def check_arrival_entry_never_takes_a_stretto(self) -> None:
+        """A stretto states the subject in BOTH voices, so it has no independent bass to plant a
+        structural arrival's chord root: the pile entry that lands on one states plainly."""
         pair = dataclasses.replace(
             a_pair(), stretto_offset=None,
-            stretto_offsets=((Fraction(3, 16), 0.81, 0.91),),
+            stretto_offsets=((Fraction(3, 16), 0.81, 0.91), (Fraction(1, 4), 0.60, 0.70)),
         )
+        ledger = build_ledger(pair=pair, schedule=None, stretto="expected")
         assert treatment_for(
-            "development", tension=0.9, voice_count=2, pair=pair,
+            span="development", cause="pile", ledger=ledger, station="far_point_pile",
             on_structural_arrival=True,
-        ) == "inversion"
+        ) == ("statement", None)
+
+    def check_peroration_takes_the_best_self_offset(self) -> None:
+        """The peroration is the piece's last word, so it takes the best certified offset --
+        ranked by (quality, overlap), which `certified_stretto_delays` already orders."""
+        pair = dataclasses.replace(
+            a_pair(), stretto_offset=None,
+            stretto_offsets=((Fraction(1, 4), 0.60, 0.70), (Fraction(3, 16), 0.81, 0.91)),
+        )
+        ledger = build_ledger(pair=pair, schedule=None, stretto="expected")
+        treatment, combination = treatment_for(
+            span="peroration", cause="peroration", ledger=ledger, station="peroration",
+            on_structural_arrival=False,
+        )
+        assert treatment == "stretto" and combination is not None
+        assert combination.offset == Fraction(3, 16)
+
+    def check_a_pair_without_a_stretto_exhibits_none(self) -> None:
+        """`stretto_viable` is False: the ledger holds no self stretto and every station that
+        would take one states plainly. The inversion is a separate capability."""
+        ledger = build_ledger(pair=a_pair(), schedule=None, stretto="expected")
+        assert all(c.kind != "stretto" for c in ledger.combinations)
         assert treatment_for(
-            "peroration", tension=0.9, voice_count=2, pair=pair,
-            on_structural_arrival=True,
-        ) == "statement"
+            span="peroration", cause="peroration", ledger=ledger, station="peroration",
+            on_structural_arrival=False,
+        ) == ("statement", None)
 
 
 class CheckStructuralArrivalPredicate:

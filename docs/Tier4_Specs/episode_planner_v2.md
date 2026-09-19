@@ -155,23 +155,37 @@ def plan_episodes(
     arc: DramaturgicArc,
     scoring: Scoring,
     scope: str,
+    development: DevelopmentPlan,
+    recap_bar: int,
+    ledger: ExhibitionLedger | None = None,
+    schedule: DeviceSchedule | None = None,
 ) -> list[EpisodeSpec]:
 ```
 
-Gap-finding logic is **unchanged** from the old spec: find contiguous
-bar ranges not covered by any EntrySpec or CadenceSpec.
+Gap-finding logic is **unchanged**: find contiguous bar ranges not covered by any EntrySpec or
+CadenceSpec. What changed (fingerprints W1) is that **one gap is one walked BLOCK**: the
+development's walk gave every panel its own `panel_start` entry, so a ground block's trailing link
+and the panel after it are always two gaps, each realising one device.
+`split_gaps_at_journeys` stays as a GUARD -- with every arrival on a block boundary it never cuts
+-- rather than as the mechanism.
 
 For each gap:
 
 1. **Determine keys**: `from_key` from key_journey at gap start,
    `to_key` at gap end (same logic as old spec).
 
-2. **Select skeleton**: cycle through the sources from the episode index:
-   "kopfmotiv", "kadenz", "inverted_kopfmotiv", "fortspinnung", returning
-   the first one AVAILABLE (a source is unavailable when its zone has too
-   few notes). This provides cross-episode variety. #0033: kopfmotiv may be
-   unavailable (a fast gesture head); the cycle then returns the next
-   available source (e.g. fortspinnung) rather than aborting.
+1b. **Name the device**: `development.device_at_gap(gap_start=, recap_bar=)` -- `link` inside a
+   ground block, `dominant_prep` after the peroration, else the panel's own device. Stamped on
+   `EpisodeSpec.device`, and it drives steps 2, 7 and the exchange.
+
+2. **Select skeleton BY DEVICE** (`episode_planner_material.skeleton_for`): a PANEL spins the
+   subject's tail (`kadenz`, `fortspinnung`, ...) -- a sequence runs on fortspinnung, which is
+   what the zone is named for; a LINK after an INVERSION entry stays with the inverted material;
+   every other link, a `D.solo` and the preparation answer the HEAD with the head. Each list falls
+   through to what the pair actually yields, which is a CAPABILITY (a one-bar subject has no tail
+   zone) -- #0033: kopfmotiv may be unavailable and the list then reaches fortspinnung rather than
+   aborting. The retired `_SKELETON_CYCLE` rotated the source by the episode INDEX, which is a
+   clock (L028) and a rotation no listener can account for.
 
 3. **Compute transposition interval**: `transposition_for(from_key, to_key, bars)` — same algorithm as old spec (§3.4 below).
 
@@ -220,18 +234,19 @@ Zero-bar gaps produce no episode. One-bar gaps produce
 `repetition_count=1`, `fragmentation_schedule=(len_km,)`,
 `transform_schedule=("original",)`.
 
-### 3.2 select_skeleton
+### 3.2 skeleton_for / lead_for_gap (`episode_planner_material`)
 
 ```python
-def _select_skeleton(
-    skeletons: dict[str, PairedSkeleton],
-    episode_index: int,
-) -> PairedSkeleton:
+def preference_for(*, device: str, previous_treatment: str) -> tuple[str, ...]
+def skeleton_for(*, device, skeletons, previous_entry: EntrySpec | None, layout) -> PairedSkeleton
+def lead_for_gap(*, previous_entry: EntrySpec | None, layout: VoiceLayout) -> int
 ```
 
-Cycles through skeleton sources in priority order. Returns the
-skeleton for the given episode index. Falls back to "kopfmotiv"
-if the preferred source is not available.
+`skeleton_for` returns the first VIABLE source of the device's preference list (S3.1 step 2).
+`lead_for_gap` returns the voice that did NOT lead the entry this episode answers -- the hand-off,
+which is what makes an episode answer its statement instead of continuing it. It replaces
+`layout.bass if gap_idx % 2 == 0 else layout.top`, a parity on the gap's position in a list. Both
+`previous_entry` and `layout` are the hook W6's countersubject-led sources will condition on.
 
 ### 3.3 compute_fragmentation_schedule
 

@@ -22,6 +22,7 @@ from common.constants import (
     SUBJECT_RHYTHM_SOURCES,
 )
 from brief.brief_mined_gate import assert_mined_or_borrowed
+from brief.brief_slice import slice_name
 from brief.brief_resolver_genre import GenreResolution, resolve_genre, resolved_harmonic_rhythm
 from brief.brief_resolver_canon import resolve_canon_spec
 from brief.brief_resolver_instrument import resolve_instrument
@@ -305,6 +306,7 @@ def resolve(
         composition_model=genre.composition_model,
         schedule_type=str(merged.get("schedule_type", "")),
         register_slice=str(merged.get("register_slice", "")),
+        device_grammar=slice_name(merged=merged, key="device_grammar"),
         plan_models=str(merged.get("plan_models", "")),
         body_max_root_run=int(merged.get("body_max_root_run", 2)),
         cell_source=str(merged.get("cell_source", "mined")),

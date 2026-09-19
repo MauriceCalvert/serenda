@@ -18,6 +18,25 @@ tiled at the key journey's arrivals, trade cells inside the ground with corpus-d
 the far point, the peroration at the tonic return, and per-gap devices that choose skeleton, lead and
 carrier by cause. One engine (A002): the walk and the tiler are the prelude's, called as pure pieces.
 
+**CORRECTED AT THE FIRST COMPOSE, 2026-09-19: §4.2's tiler.** `device_schedule_geometry.tile`
+allocates PROPORTIONALLY over the whole run and then splits a chunk at every required boundary, so
+the ground (mined span 20 against a ~30-bar target) takes two thirds of the development, the
+panels compress into the tail, and an arrival near a chunk's end leaves a two-bar block. Every
+block must hold a statement and its episode, and the arrivals are fixed at least that far apart,
+so an eight-bar arrival gap admits exactly ONE chunk edge — **64 draws of invention C/1000 were
+rejected, every one for a block under the minimum.** The prelude's tiler is proportional BECAUSE a
+prelude derives its journey from its own walk. `planner.development_tiler` replaces it with this
+spec's own brief: each ARRIVAL SEGMENT takes a share of the walked PANELS at their MINED spans and
+the GROUND takes the residual. Two consequences recorded with it: a groundless walk is a rejected
+DRAW (the grammar does not guarantee one) and an interior cadence owns its own bars (a segment
+stops at one and resumes after it). §9 of the campaign doc carries all three.
+
+**CORRECTED BY SESSION S2's SETTLE STEP, 2026-09-19** (`algorithmic_fingerprints.md` §4 W1's
+settled §S1–§S4 and §9's S2 table — read them before this file). Six claims below were found false
+on S0's own artefacts and are corrected in place: the pile-size population (§4.4), the trade-link
+population (§4.3, wrong twice over), the pile's universality (§4.5), the walk's exchange capacity
+(§4.2, W2 §4.1), the panel count a prediction names (§9), and the `plan_spine` threading (§4.7).
+
 **Design:** `algorithmic_fingerprints.md` §2 R1, §4 W1, §9. Corpus ground: S0's
 `data/mined/<slice>/entry_spacing.yaml` (T2), `walk_panels.yaml` (T7), the promoted
 `data/grammars/device_schedule/inventions.yaml`.
@@ -102,6 +121,7 @@ GROUND_DEVICES: frozenset[str] = frozenset({"D.trade", "D.imitate"})   # ground-
 GROUND_DEVICE: str = "D.trade"          # the grammar's ground: the imitative fabric itself
 CLOSE_DEVICE: str = "D.close"
 PANEL_DEVICES: frozenset[str] = frozenset({"D.sequence.down", "D.sequence.up", "D.modulate", "D.pedal", "D.solo"})
+EXCHANGE_DEVICES: frozenset[str] = frozenset({"D.sequence.down", "D.sequence.up", "D.modulate"})  # the panels a voice EXCHANGE can be exhibited on: two voices, both moving. D.pedal holds its bass and D.solo sounds one voice, so neither can exchange -- W2 S4.1's host set, named here beside the classes it subsets
 LINK_DEVICE: str = "link"               # an episode inside a ground block (between two trade entries)
 PREP_DEVICE: str = "dominant_prep"      # the episode after the peroration (DOMINANT_PREP_BARS_FINAL bars, outside the span)
 
@@ -158,12 +178,28 @@ def bars_of_grammar(*, grammar: ScheduleGrammar) -> Callable[[str], int]
 
 ```python
 SEED_FORM_WALK_SALT: int = 457          # home: common/constants_form.py beside the other SEED_FORM_* salts; distinct from every salt listed there
-def walk_development(*, grammar: ScheduleGrammar, seed: int, span_bars: int, bars_of: Callable[[str], int]) -> tuple[str, ...]
+WALK_ATTEMPTS_MAX: int = 64             # the conditioned walk's attempt bound (a design bound, not a musical number)
+def walk_development(*, grammar: ScheduleGrammar, seed: int, span_bars: int, bars_of: Callable[[str], int],
+                     min_exchange_panels: int, tracer: Tracer = NULL_TRACER) -> tuple[str, ...]
     """walk_schedule(grammar, rng=random.Random(seed + SEED_FORM_WALK_SALT), target_bars=span_bars,
-    bars_of=bars_of, forbid_start=recipes().non_tonic_pedal_openers(among=grammar.start)) with the
-    terminal D.close removed. Asserts the result is non-empty and contains GROUND_DEVICE at least
-    once: 'the grammar walk for {span_bars} bars yielded {devices}: no ground block; the promoted
-    grammar {grammar.type_name} cannot carry an imitative development'. (L021: no floor device.)"""
+    bars_of=bars_of, forbid_start=IMITATIVE_FORBIDDEN_OPENERS | recipes().non_tonic_pedal_openers(among=grammar.start))
+    with the terminal D.close removed. Asserts the result is non-empty and contains GROUND_DEVICE at
+    least once: 'the grammar walk for {span_bars} bars yielded {devices}: no ground block; the
+    promoted grammar {grammar.type_name} cannot carry an imitative development'. (L021: no floor
+    device.)
+
+    **CONDITIONED on the exhibition (S2, 2026-09-19).** `min_exchange_panels` is W2's owed exchange
+    count (`len(ledger.exchanges())`; 0 for every genre without a device schedule -- the invention
+    and the sinfonia, whose walk is therefore byte-unconditioned). Successive walks are drawn from
+    the ONE salted stream until one carries at least that many EXCHANGE_DEVICES blocks; after
+    WALK_ATTEMPTS_MAX it REFUSES naming the grammar, the span and the owed count (L021: a
+    conditioned draw, never a relaxed requirement). MEASURED WHY: the duetto owes 3 exchanges and
+    the promoted inventions grammar gives 2.88 exchange-capable panels per walk at 45 target bars
+    (`walk_panels.yaml`: 59 + 52 + 33 over 50 walks), 3.02 at 50 -- so W2 S4.1's refusal would
+    otherwise fire on about half of all duetto seeds. The condition is CONSERVATIVE: tile_development
+    may split a walked device at a journey boundary into several same-device blocks, which can only
+    raise the realised panel count. The attempt count is traced, so the confirming compose measures
+    the conditional rate rather than assuming it."""
 def tile_development(*, first_bar: int, last_bar: int, devices: tuple[str, ...], bars_of: Callable[[str], int],
                      boundaries: frozenset[int], far_point: int | None, floor: int) -> tuple[tuple[int, int, str], ...]
     """device_schedule_geometry.tile(free_bars=list(range(first_bar, last_bar + 1)), devices=list(devices),
@@ -179,10 +215,9 @@ def tile_development(*, first_bar: int, last_bar: int, devices: tuple[str, ...],
 ```
 
 `walk_development`'s `forbid_start` is the recipes' `non_tonic_pedal_openers(...)` UNION
-`{"D.solo"}` (a named constant `IMITATIVE_FORBIDDEN_OPENERS` in `development_grammar.py`: the
-exposition already stated the subject solo; `forbid_start` is derived from recipes, so the imitative
-caller passes the union rather than changing a recipe). Rule (1) still ships its 1-bar-panel
-must-reject fixture.
+`IMITATIVE_FORBIDDEN_OPENERS = {"D.solo"}` (`development_grammar.py`: the exposition already stated
+the subject solo; `forbid_start` is derived from recipes, so the imitative caller passes the union
+rather than changing a recipe). Rule (1) still ships its 1-bar-panel must-reject fixture.
 
 The span is `[dev_start, recap_bar − 1]` where `recap_bar = _recap_bar(cadences, key_journey,
 entry_bars)` (unchanged); the peroration occupies `[recap_bar, recap_bar + entry_bars)` and the
@@ -200,9 +235,24 @@ arrivals (`entry_planner_alignment`) is deleted — so §4.7 adds the two bounds
 
 ### 4.3 `src/planner/development_links.py` (new) — the trade-link draw (D018, hull blend)
 
-The corpus population is S0's `data/mined/<slice>/entry_spacing.yaml` → `per_work.<work>.links_in_ground`
-(gaps classed `link` inside the ruled population, in bars as `n/d` strings) for the works of the
-grammar's slice.
+**CORRECTED (S2, 2026-09-19): `links_in_ground` is NOT the population, twice over.** Read against
+`entry_spacing_report._stations`, that key is every gap classed `link` as an ONSET-TO-ONSET
+distance. (1) A trade cell is `[entry: entry_bars][link: L]`, so the quantity wanted is
+`L = gap − subject`, not `gap` — drawing the gap makes every episode one whole subject too long
+(a 2× error on the duetti). (2) The `link` CLASS is the one-subject-wide window
+`0 < L < subject`: the inventions' six values are L = 0.33, 0.33, 0.5, 1.0, 1.5, 2.25 bars,
+**five of six below `MIN_EPISODE_BARS`**, and normalised by the subject the pooled sixteen are
+roughly uniform on (0, 1) — a window, not a mode. The name is also a misnomer: nothing in the
+artefact knows where a ground block is.
+
+The corpus population is S0's `data/mined/<slice>/entry_spacing.yaml` →, for each work of the
+grammar's slice, the **positive `gap − subject` series over the ruled population**: every
+`per_work.<work>.<ruled>.gaps_bars` value minus that work's subject length in bars
+(`subject_whole_notes / Fraction(*metre)`), keeping only the strictly positive ones (a `pile` gap
+yields 0 or less and is not free material). The `link` class is its low tail. Populated for every
+slice: inventions n = 30 over 10 works (p10 0.50 / p50 5.50 / p90 14.0 / max 19.0), duetti n = 15
+over 4 works (1.88 / 6.75 / 17.5 / 24.0), sinfonias n = 15 over 6 works (0.25 / 5.00 / 13.3 /
+29.5). `HULL_BLEND_K = 3` fits every member count.
 
 ```python
 SEED_FORM_LINK_SALT: int = 461          # constants_form.py
@@ -213,9 +263,12 @@ class LinkDraw:
     weights: tuple[float, ...]          # simplex weights, max <= HULL_MAX_WEIGHT
     populations: tuple[tuple[Fraction, ...], ...]   # each member's links_in_ground in bars
 def load_link_populations(*, slice_name: str, path: Path | None = None) -> dict[str, tuple[Fraction, ...]]
-    """Exact-key loader of entry_spacing.yaml (per_work.<work>.links_in_ground under the ruled
-    population); refuses a missing file naming tools/mine_entry_spacing.py, a missing key naming the
-    work, a non-'n/d' value, and a work with an EMPTY link population (it cannot be a member)."""
+    """Exact-key loader of entry_spacing.yaml: per work, the POSITIVE `gap - subject` values of the
+    ruled population, in bars (`per_work.<work>.<population_ruling>.gaps_bars` minus
+    `subject_whole_notes / Fraction(*metre)`). Refuses a missing file naming
+    tools/mine_entry_spacing.py, a missing key naming the work, a non-'n/d' value, a
+    non-positive subject length, and a work with an EMPTY positive population (it cannot be a
+    member). NEVER reads `links_in_ground` -- see the correction above."""
 def draw_links(*, slice_name: str, seed: int, k: int = HULL_BLEND_K) -> LinkDraw
     """rng = random.Random(seed + SEED_FORM_LINK_SALT); members = rng.sample(sorted(works), k);
     weights = axis_hull.simplex_weights(rng=rng, k=k, max_weight=HULL_MAX_WEIGHT). Asserts k <= the
@@ -256,17 +309,31 @@ def pile_entries_for(*, block: DevelopmentBlock, pile_size: int) -> int
     """pile_size when block.station == 'far_point' and block.device in GROUND_DEVICES and
     block.starts_on_arrival, else 0. The far-point block's pile includes its arrival entry."""
 def draw_pile_size(*, slice_name: str, seed: int, floor: int) -> int
-    """Weighted draw from entry_spacing.yaml pooled.<ruled>.pile_sizes (size -> count), rng =
-    random.Random(seed + SEED_FORM_PILE_SALT (463)); max(floor, drawn). `floor` is W2's ledger
-    requirement (1 + the combinations the pile must hold) -- a feasibility bound named by its
-    caller."""
+    """Weighted draw from the INTERIOR pile-size series, rng = random.Random(seed +
+    SEED_FORM_PILE_SALT (463)); max(floor, drawn). `floor` is W2's ledger requirement (1 + the
+    combinations the pile must hold) -- a feasibility bound named by its caller.
+
+    **CORRECTED (S2, 2026-09-19): NOT `pooled.<ruled>.pile_sizes`.** That series is 63 % EXPOSITION
+    by construction (27 of the slice's 43 piles are the movement's own exposition, which is a pile
+    in 27 of 29 works), so drawing from it draws the exposition. The interior series is derived
+    exactly from the committed artefact -- `per_work.<work>.piles` carries `[size, lo, hi, station]`
+    per run -- by keeping the runs whose station is not `exposition`; no re-mine. Pooled over the
+    three imitative slices it is `{2: 8, 3: 2, 4: 5, 5: 1}` (mode 2; every size >= 4 comes from
+    BWV 781 or BWV 802). `pile_sizes_interior(*, slice_name, path=None) -> dict[int, int]` is the
+    loader, beside load_link_populations."""
 ```
 
 The pile is the trade chain at its densest — BWV 802's bars 18–21 — and it is placed at the far
-point: the ruled placement law (`climax_placement`'s mined "maximum imitative compression at the
-tonal far point"), which S0's T2 `pooled.<ruled>.pile_stations` counts are the record for. The
-station is that ruled literal (`far_point`), not a read of the artefact; if T2's counts contradict the
-law (piles mostly elsewhere), that is a stop and a ruling, not a table lookup.
+point. **The warrant, restated after S2's re-derivation (campaign §4 W1 settled §S1):** not "Bach
+piles entries there" (T2 cannot measure it: `climax_placement`'s law names a stretto pile-up, a
+diminution wave and a raw density surge as *interchangeable*, and T2 sees only the first), but that
+**the engine owns ONE climax concept** — the tonal far point `climax_placement.fifths_distance`
+already computes — and the entry pile is the one of those three devices this engine can state as an
+entry event. The corpus PERMITS it: against the 16 INTERIOR piles and each station's share of the
+non-exposition bars the distribution is flat (middle 10 / 11.67 expected, return 4 / 3.06, far point
+2 / 1.27). The station is that ruled literal (`far_point`), not a read of the artefact. And the
+pile is OPTIONAL: 18 of the 29 measured works carry no interior pile at all, so a plan whose ledger
+owes no pile combination places none (§4.5 step 3).
 
 ### 4.5 `src/planner/development_placer.py` (new) — causes
 
@@ -283,7 +350,10 @@ Algorithm, in order:
    `last_bar − dev_start + 1 >= entry_bars + MIN_EPISODE_BARS` (else refuse: the body cannot hold a
    development; name `body_bars`).
 2. `grammar = development_grammar(brief=brief)`; `devices = walk_development(grammar=, seed=,
-   span_bars=last_bar − dev_start + 1, bars_of=bars_of_grammar(grammar=))`.
+   span_bars=last_bar − dev_start + 1, bars_of=bars_of_grammar(grammar=),
+   min_exchange_panels=len(ledger.exchanges()), tracer=tracer)` — the exhibition's own fixed point
+   (§4.2; 0 for every genre without a device schedule, so the invention's and sinfonia's walks are
+   unconditioned).
 3. `boundaries` = the arrivals inside the span; `far_point` = the arrival with the greatest
    `fifths_distance(key=arrival_key, home=key_journey[0][1])`, ties → the later arrival (as
    `climax_block` ties), or `None` when the journey has no non-home arrival; `blocks =
@@ -366,9 +436,15 @@ calls `allocate_key_bars` with the default `MIN_KEY_AREA_BARS`):
   previous; replaces the bare `MIN_KEY_AREA_BARS` for this caller);
 - `first_arrival_min_bar = dev_start + MIN_EPISODE_BARS`.
 This ESTABLISHES §4.2's precondition; a journey violating it after the clamp is the placer's
-refusal, never a snap. **Threading:** `plan_spine` receives no `pair` today (`base.py`; the seam in
-`formal_planner.plan` has it), so the override needs `entry_bars` (or `pair`) threaded through that
-seam — one keyword on `plan_spine`, named here so it is not rediscovered. Must-reject fixtures: a
+refusal, never a snap. **Threading — CORRECTED (S2, 2026-09-19): none is needed.** `plan_spine`
+receives no `pair`, but it receives the BRIEF, and `ResolvedBrief.subject_length_bars` is the very
+key the DCP subject-library frame is indexed by, so `_entry_bars(pair) == brief.subject_length_bars`
+by construction. The override reads the brief; `imitative.build_spans` ASSERTS the identity naming
+the fix ('the frame {brief.subject_length_bars}-bar subject spans {entry_bars} bars: the journey
+reservation and the entry grid would disagree'), so the assumption is falsifiable rather than
+silent. `base.plan_spine` and the canon / device_schedule / periodic / solo_line overrides keep
+their signatures — four models this ruling never named (`way_of_working.md` § *Implement the
+ruling, not its generalisation*). Must-reject fixtures: a
 return block of exactly `entry_bars` bars; a first arrival inside the exposition; two arrivals
 `entry_bars + 1` apart. The values are arithmetic on real terms, no fraction of a total.
 
@@ -429,6 +505,8 @@ following panel are always two gaps; `split_gaps_at_journeys` stays as a guard. 
 | `SEED_FORM_PILE_SALT` | 463 | same | mechanism (salt) |
 | `HULL_MAX_WEIGHT` | 0.50 | `common/constants_planner_axes.py` (moved; facade re-export) | mechanism |
 | `IMITATIVE_FORBIDDEN_OPENERS` | `{"D.solo"}` | `planner/development_grammar.py` | design bound (the exposition is the solo) |
+| `EXCHANGE_DEVICES` | `{D.sequence.down, D.sequence.up, D.modulate}` | `common/domain_development.py` | vocabulary (the panels a voice exchange can sound on) |
+| `WALK_ATTEMPTS_MAX` | 64 | `planner/development_walk.py` | design bound (the conditioned walk's search cap) |
 | `PREP_DEVICE` | `"dominant_prep"` | `common/domain_development.py` | vocabulary |
 | `COMPOUND_LINK_MIN_BARS` | 3 | `common/constants_figuration.py` | feasibility bound |
 | `MIN_EPISODE_BARS` | 2 (existing) | `constants_form.py` | feasibility bound (comment rewritten) |
@@ -475,11 +553,21 @@ the roster's invention slice via `tests/genre_fixture.form_field(form="imitative
 
 ## 9 · Predictions (written before the one confirming compose per cell)
 
-Derived from S0's T2/T7 numbers at the session's start (re-derive there; the shape is fixed here):
-- Duetto G/1: journey G–D–Em–Bm–G unchanged; walk ≈ one ground + 1–3 panels; entries ≈ 2 (exposition)
-  + 4 (arrivals) + pile (drawn, ≥ W2's floor) + peroration + trades; every episode ≥ 2 bars, panels
-  3–5; no two of seeds 1000–1004 share the entry list.
-- Invention C/1000: Bob's "clockwork entries every three bars" leaves his read.
+Re-derived by S2 on the committed S0 artefacts; the campaign doc §4 W1 settled §S5 carries the same
+list with its numbers. **The panel count a prediction names is W1's OWN class, which is NEITHER of
+S0's two keys** (`panels_per_walk` 2–11 counts `D.imitate`, which W1 puts in the ground;
+`sequence_panels_per_walk` 1–6 omits `D.modulate` / `D.pedal` / `D.solo`, which W1 puts in the
+panels). From `panels_by_device` at 45 target bars, W1's class is `(59 + 52 + 33 + 13 + 8) / 50` =
+**3.3 panels per walk, range 2–8**.
+- Duetto G/1: journey G–D–Em–Bm–G unchanged in KEY (L017), arrival BARS moved by §4.7's
+  reservation; walk = one ground + 2–8 panels (mean 3.3), drawn under the exhibition's
+  `min_exchange_panels = 3` in 1–3 attempts; entries ≈ 2 (exposition) + 4 (arrivals) + 1–2 panel
+  causes + a 2-entry pile + peroration + trades ≈ **8–13, down from 17**; every episode ≥ 2 bars;
+  no two of seeds 1000–1004 share the entry list.
+- Invention C/1000 (1-bar and 2-bar): no exchanges, `stretto: optional`, `invertible: false`, so
+  `ledger.pile_floor() == 1` on most rows and **there is no pile** — the corpus's majority case (18
+  of 29 works). Bob's "clockwork entries every three bars" leaves his read: the ground's links are
+  drawn, not a period.
 - Sinfonia: entries and treatments change; the body is read fresh (never diffed).
 - Matrix error-clean counts not below the pre-W1 counts; a seed refusing on "block too short" is
   reported with its journey (the refusal is the signal).

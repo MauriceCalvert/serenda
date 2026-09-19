@@ -255,9 +255,8 @@ bar (192 of 373 gaps), which is what a contour row is: a head shape inside runni
 campaign made before the tool existed. **The D018 claim stands as stated and no wider**: there is no
 period shared across the slice, and BWV 773 runs one.
 
-**THE PILE IS AN EXPOSITION PHENOMENON, AND THE FAR POINT DOES NOT ATTRACT IT.** Read against each
-station's own share of the slice's bars — the denominator without which a station count means
-nothing:
+**THE PILE IS AN EXPOSITION PHENOMENON** — and read against each station's own share of the
+slice's bars, the denominator without which a station count means nothing:
 
 | slice | piles by station (exposition / middle / far_point / return) | that station's share of bars |
 |---|---|---|
@@ -266,17 +265,31 @@ nothing:
 | sinfonias | 12 / 1 / **0** / 1 | 0.125 / 0.644 / **0.080** / 0.151 |
 
 Across the three slices **2 of 43 piles sit at the far point**, against ~3.4 expected at the base
-rate; the exposition holds 27 of 43 on 12 % of the bars. **This refutes W1's stated mechanism ("the
-far point places a pile") and W2's ("the far point takes the pile") on Bach's own data**, and it
-refutes the reading of BWV 802 the v2 charter rested them on: the piles at bars 18–21 and 46–49 are
-reproduced exactly by the tool — and both sit at the `middle` station, not the far point. W1 and W2
-must re-derive their placement law from this table before they build; §9 records the refutation.
+rate; the exposition holds 27 of 43 on 12 % of the bars. BWV 802's piles at bars 18–21 and 46–49 —
+the v2 charter's own warrant — are reproduced exactly by the tool, and both sit at the `middle`
+station, not the far point.
+
+**READ THIS WITH §4 W1's settled §S1 (session S2, 2026-09-19): the "~3.4 expected" comparison is
+CONFOUNDED and must not be quoted alone.** 27 of the 43 piles ARE the movement's own exposition —
+a chain of entries one subject-length apart is what an imitative exposition is — so pooling them
+with the interior piles guarantees the exposition looks enriched and every other station depleted.
+Against the **16 interior** piles and each station's share of the NON-exposition bars the
+distribution is flat: middle 10 (11.67 expected), return 4 (3.06), **far point 2 (1.27)**. And the
+placement law this was read against (`climax_placement.py`, quoting the deleted 2026-08-04
+dossier) names **three interchangeable** peak devices — a stretto pile-up, a diminution wave, a
+raw density surge — of which T2 can see only the first. **The far point is neither confirmed nor
+refuted as the pile's seat; what IS established is that an interior pile is OPTIONAL (11 of 29
+works), station-indifferent, and small (sizes `{2: 8, 3: 2, 4: 5, 5: 1}`).** §9 carries both rows.
 
 **The `link` class is nearly empty in the exact population** (6 gaps in the inventions, 6 in the
 duetti, 4 in the sinfonias), because for a subject of length *s* the link band is the open interval
 (*s*, 2*s*) — one quarter-note wide for a half-note subject. W1's "link population the engine blends"
-has no corpus ground at `exact`; on `all` it is populated. That is a definition question W1 owes, not
-a number to widen here.
+has no corpus ground at `exact`; on `all` it is populated. **W1 answered the definition question in
+§4's settled §S2 (S2, 2026-09-19): `links_in_ground` is not the population, twice over — it is an
+ONSET-TO-ONSET distance (one subject-length longer than the episode W1 draws) and the `link` CLASS
+is a one-subject-wide window, five of whose six invention values fall below `MIN_EPISODE_BARS`. The
+settled population is the positive `gap − subject` series over the ruled population, of which the
+`link` class is the low tail.**
 
 Two caveats the artefacts carry and a reader must weigh. Same-offset rows in two actuators are merged
 as ONE entry (37 merges in the inventions, 7 in the sinfonias, 2 in the duetti). And a station is read
@@ -406,7 +419,10 @@ Inventions at 45 target bars: 36 distinct device paths in 50 walks; **panels per
 
 **The charter's "one ground block with two or three panels" was a claim about the SEQUENCE class and
 is met there; it is refuted for the all-device count**, which includes the per-bar points `D.imitate`
-and `D.solo`. Both counts are now written, and W1's prediction must name which it means (§9). For the
+and `D.solo`. Both counts are now written, and W1's prediction must name which it means (§9). **W1
+answered in §4's settled §S3 (S2, 2026-09-19): NEITHER.** W1 classes `D.imitate` as GROUND and
+`D.modulate` / `D.pedal` / `D.solo` as panels, so its own count sits between the two mined keys —
+derivable from `panels_by_device` as a mean of 3.3 per walk at 45 target bars, range 2–8. For the
 preludes the same grammar yields 0–13 panels and 0–7 sequence panels at the same targets.
 
 ### 3.8 Item 10 — the tension band each affect curve puts above `STRETTO_DEV_TENSION`
@@ -504,6 +520,229 @@ entries for the period; `docs/Tier4_Specs/entry_planner.md` (the grid period, `I
 **Ruling.** (1) The imitative development takes the walk with fixed points; each genre's slice. (2)
 The Device E odd/even interleave, ear-approved 2026-08-24, is replaced by the device-driven choice.
 
+**Settled design — session S2, 2026-09-19 (written before code, spec index §5.1).**
+
+**S1 · The placement law, re-derived.** §3.2's headline — *the far point does not attract the
+pile* — is **overstated in two independent ways, and the measurement refutes neither W1's
+mechanism nor W2's.**
+
+1. *It pools two different objects.* **27 of the 43 piles ARE the movement's own exposition.** A
+   chain of entries one subject-length apart is what an imitative exposition is, and 27 of the 29
+   measured works carry one (all but BWV 803 and BWV 804, which carry no pile at all). The engine
+   already builds that chain (`_append_exposition_entries`, bars `1 + i * entry_bars`). Against a
+   base rate over bars the exposition station is therefore guaranteed to look hugely enriched and
+   every other station depleted — the comparison is confounded, not informative. The object W1 and
+   W2 place is the **interior** pile, and there are **16** of those. Read against each station's
+   share of the NON-exposition bars they are flat:
+
+   | station | interior piles | expected at its own share of interior bars |
+   |---|---|---|
+   | middle | 10 | 11.67 |
+   | return | 4 | 3.06 |
+   | far point | **2** | **1.27** |
+
+   The far point sits at 1.6× its base rate on n = 2 — which is nothing. Not an attractor; not a
+   repellent either. (Per slice: inventions 5 / 3 / 2 against 6.62 / 2.42 / 0.96; duetti 4 / 0 / 0
+   against 3.57 / 0.30 / 0.13; sinfonias 1 / 1 / 0 against 1.47 / 0.34 / 0.18. Derived from
+   `per_work.<work>.piles` — `[size, lo, hi, station]` per run — against `station_bar_shares`.)
+
+2. *It tests one of three interchangeable devices.* The placement law W1 and W2 inherited is
+   `climax_placement.py`'s, and that module carries the deleted 2026-08-04 dossier's words
+   verbatim: *"PLACE the intensity peak at or just after the tonal far point using one of three
+   interchangeable devices — a stretto pile-up of entries, a diminution wave (currency halves), or
+   a raw density surge"*, and *"the devices themselves are generic; the placement contract is the
+   reusable law"*. S0's T2 sees only the first of the three, and only over exact head
+   restatements. A far point realised by a diminution wave or a density surge is invisible to it.
+   **T2 could not have confirmed the law and did not refute it.**
+
+**What the numbers DO establish, and W1/W2 honour:**
+
+- **L-P1 — the exposition is the pile** (27 of 29). Already built; nothing to place.
+- **L-P2 — an interior pile is OPTIONAL and uncommon.** 11 of 29 works carry one: none in 18, one
+  in 8, two in BWV 777 and BWV 781, four in BWV 802. **A development with no pile at all is
+  Bach's majority case.**
+- **L-P3 — no station attracts it** (the table above).
+- **L-P4 — it is small.** Interior sizes `{2: 8, 3: 2, 4: 5, 5: 1}`; mode 2, and every size ≥ 4
+  comes from BWV 781 or BWV 802, the two densest imitative fabrics in the set.
+
+**The settled law.** The far point keeps the exhibition pile, with its warrant restated: not
+"Bach piles entries there" (which nothing available can measure) but **the engine owns ONE climax
+concept** — the tonal far point that `climax_placement.fifths_distance` already computes and
+`CLIMAX_PANEL_BARS` already widens — **and the entry pile is the one of the dossier's three peak
+devices this engine can state as an entry event.** The corpus permits it: interior piles occur at
+every station at that station's own rate, the far point included. Two corrections follow and are
+built:
+
+- **the pile exists only when the ledger owes pile combinations** (W2's `pile_floor() > 1`). A
+  piece whose ledger owes none takes a plain `arrival` entry at the far point — L-P2's majority
+  case, and already the invention line frame's norm.
+- **`draw_pile_size` draws from the INTERIOR series, never the pooled one.**
+  `pooled.<ruled>.pile_sizes` is 63 % exposition by construction, so drawing from it is drawing
+  from the exposition. The interior series is derived exactly from the committed artefact
+  (`per_work.<work>.piles` filtered on `station != "exposition"`), pooled over the three imitative
+  slices: `{2: 8, 3: 2, 4: 5, 5: 1}`. No re-mine.
+
+**S2 · The link population — `links_in_ground` is not it, twice over.** The spec's
+`development_links.load_link_populations` reads `per_work.<work>.links_in_ground`. Read against
+`entry_spacing_report._stations`, that key is **every gap classed `link`, as an ONSET-TO-ONSET
+distance** — not the free material between two statements, and not "in a ground block" (nothing in
+the artefact knows where the ground blocks are; the name is a misnomer).
+
+1. **It is one subject-length too long.** A trade cell is `[entry: entry_bars][link: L]`, so the
+   corpus quantity W1 wants is `L = gap − subject`, not `gap`. Drawing the gap would make every
+   episode one whole subject longer than measured — a 2× error on the duetti (subject 6–8 bars).
+2. **The `link` CLASS is a one-subject-wide band and is unrenderable below a 2-bar subject.** By
+   definition `subject < gap < 2 × subject`, so `0 < L < subject`. The inventions' six values are
+   L = 0.33, 0.33, 0.5, 1.0, 1.5, 2.25 bars — **five of six below `MIN_EPISODE_BARS = 2`.** The
+   duetti's six (2.08–5.0 bars) are all renderable only because their subjects are 4–8 bars.
+   Normalised by the subject, the pooled 16 values are roughly uniform on (0, 1): the class
+   carries no shape, because it is a window, not a mode.
+
+**The settled population.** `next_link` draws from **the POSITIVE `gap − subject` series over the
+ruled population** — every class, the piles' zeros and negatives excluded — in bars, floored at
+`MIN_EPISODE_BARS`. That is exactly "the free material between two consecutive statements", it
+subsumes the `link` class as its low tail, and it is populated for every slice: inventions n = 30
+over 10 works (p10 0.50, p50 5.50, p90 14.0, max 19.0), duetti n = 15 over 4 works (1.88 / 6.75 /
+17.5 / 24.0), sinfonias n = 15 over 6 works (0.25 / 5.00 / 13.3 / 29.5). `HULL_BLEND_K = 3` fits
+every slice's member count. **Risk named:** a long draw inside a ground block yields FEWER cells
+there (BWV 775 puts 19 bars between two exact statements; BWV 782 states its subject exactly twice
+in the whole movement). That is the corpus, not a bug — in this engine the long material is the
+panels' — and §8's distribution test is the ruler.
+
+**S3 · Which panel count W1's prediction means (§3.7's owed answer): NEITHER mined key.** W1
+classes `D.imitate` as GROUND (`GROUND_DEVICES`), so `panels_per_walk` (2–11) over-counts; it
+classes `D.modulate`, `D.pedal` and `D.solo` as panels, so `sequence_panels_per_walk` (1–6, mode
+1) under-counts. W1's own count is derivable from the committed `panels_by_device` as a mean: at
+45 target bars, `(59 + 52 + 33 + 13 + 8) / 50 = 3.3` W1-panels per walk, bounded below by
+`sequence_panels_per_walk` and above by `panels_per_walk`. **W1's prediction therefore names a
+mean of 3.3 W1-panels, range 2–8**, and the confirming compose reports the realised count per
+cell. The per-walk distribution of W1's own class is not in the artefact and is not re-mined here
+(every number is provisional until the corpus freeze).
+
+**S4 · The journey reservation needs no new `plan_spine` keyword.** §4.7 proposes threading `pair`
+(or `entry_bars`) through `plan_spine` so the jitter can take W1's three bounds — five signature
+edits across four models the ruling never named. **`ResolvedBrief.subject_length_bars` is already
+on the brief `plan_spine` receives**, and it is the key the DCP subject-library frame is indexed
+by, so `_entry_bars(pair) == brief.subject_length_bars` by construction. The imitative model
+overrides `plan_spine` and reads the brief; `imitative.build_spans` ASSERTS the identity naming
+the fix, so the assumption is falsifiable rather than silent. `base.plan_spine` and the other
+three overrides are untouched.
+
+**S5 · Predictions (falsifiable, before the confirming compose).**
+
+- **Duetto G/1 and G/1000–1004.** Journey G–D–Em–Bm–G unchanged in KEY (L017); arrival BARS move
+  under §4.7's reservation. Walk: one `D.trade` ground plus 2–8 W1-panels (mean 3.3). Development
+  entries: 4 arrivals + 1–2 panel_start/panel_end + the far-point pile (2, drawn, floored at
+  `ledger.pile_floor()`) + trades from the ground's cells + 1 peroration — **8–13, down from 17**.
+  Every episode ≥ 2 bars. No two of seeds 1000–1004 share the entry-bar list.
+- **Invention C/1000 (1-bar and 2-bar).** No exchanges (no `duetto:` block), `stretto: optional`,
+  `invertible: false`: the ledger holds the inversion and at most one self stretto, so
+  `pile_floor() == 1` on most rows and **there is no pile** — L-P2's majority case. Bob's
+  "clockwork entries every three bars" leaves his read because the ground's links are drawn, not
+  a period.
+- **Sinfonia.** Entries and treatments change; the body is read fresh, never diffed (E008).
+- **Matrix.** Error-clean counts not below the pre-W1 counts. A seed refusing on "block too short"
+  or "the walk gave fewer panels than the exhibition owes" is REPORTED with its journey — the
+  refusal is the signal, never a shortened link or a dropped cause.
+
+**Outcome — session S2, 2026-09-19 (BUILT, uncommitted on `s/fingerprints-s2`).**
+
+Built as settled above, with ONE spec claim found false at the first compose and corrected in
+place (§9's S2 table carries it): **§4.2's `device_schedule_geometry.tile` cannot lay out a fixed
+journey.** It allocates proportionally over the whole run, so the ground (mined span 20 against a
+~30-bar target) takes two thirds of the development and the panels are compressed into the tail;
+it then splits a chunk at every required boundary, so an arrival near a chunk's end leaves a
+two-bar block. Every block must hold a statement and its episode and the arrivals are fixed at
+least that far apart, so an eight-bar arrival gap admits exactly ONE chunk edge — and **64 draws
+of invention C/1000 were rejected, every one for a two-bar block.** The prelude's tiler is
+proportional BECAUSE a prelude derives its journey from its own walk. `planner.development_tiler`
+replaces it with W1's brief in its own words: each ARRIVAL SEGMENT takes a share of the walked
+PANELS at their MINED spans, and the GROUND takes the residual.
+
+The walk is CONDITIONED, and all three conditions are properties of the draw, never repairs of
+it: it must carry a ground block (the promoted grammar does not guarantee one — `D.sequence.down
+D.modulate` is a legal walk), it must give the exhibition at least as many exchange-capable panels
+as it owes, and its layout must leave every block able to hold a statement and an episode.
+
+**Confirmed (one compose per cell, read against the predictions):**
+
+| cell | result |
+|---|---|
+| duetto G/1 | 47 bars. `L1 Exhibition: [exchange@8 bars 13-14, exchange@10 bars 16-17, inversion bar 18, exchange@12 bars 23-24, mirror_stretto@1/4 bar 29, stretto@1/4 bar 43]` — **six combinations, each once, at their stations**, as predicted. Walk drawn in **2 attempts** (predicted 1–3). Pile 2 entries at the far point (Bm). 12 errors, all `range` on the soprano in bars 46–47 and **byte-identical to master's** — the close's register, untouched by W1/W2 |
+| invention C/1000 (1-bar) | 37 bars, **0 errors**, 2 warnings. Walk = one ground + 3 panels; entries caused 2 + 5 + 1; links 2/3/4/2/4/3 bars — **not a period**; `pile=0` (the line frame's ledger owes none — the corpus's majority case) |
+| invention C/1000 (2-bar) | 37 bars, **0 errors**, 6 warnings |
+| sinfonia C/1000 | 31 bars, **0 errors, 0 warnings** |
+
+**The prediction that MISSED, reported rather than trimmed:** §S5 predicted 8–13 entries for the
+duetto, down from 17. The realised count is **16** — 2 exposition + 4 arrivals + 4 panel causes +
+4 trades + 1 pile + 1 peroration. The count is not the win and the prediction should not have
+claimed it: the ground's trade cells and the panel causes together place about as many entries as
+the old grid did. What changed is that every one of them has a REASON, the spacing is drawn
+(2–5 bars, not a fixed 2), and no combination is exhibited twice.
+
+**Matrix, invention keys C/G/Am/Dm x seeds 1000–1002, against master `b5c6baac`: error-clean 8 of
+12 BEFORE, 9 of 12 AFTER, and master's one HARD ABORT is gone.**
+
+| | master `b5c6baac` | W1 + W2 |
+|---|---|---|
+| error-clean | 8 | **9** |
+| hard aborts (#0472's episode-crossing gate) | 1 (Am/1000) | **0** |
+| cells with errors | G/1002 (12), Am/1002 (1), Dm/1002 (1) | G/1002 (12), Am/1002 (1), Dm/1002 (1), **G/1000 (2)** |
+
+The one regression is **G/1000, 0 → 2 errors, both `literal_repeat`** — a five-event cell looped
+three times across bars 31–32 in both voices. That is the same defect Bob names below (the link
+episodes spin the same skeleton), caught here by the checker instead of by ear, and it is W1's to
+answer. #0472's abort did not go away: it is seed-and-geometry dependent, it moved twice during
+this session as the layout changed, and its evidence is recorded in that finding.
+
+**Gate:** 1394 targeted tests green (the planner, episode, entry, invariant, brief, device, canon
+and weave modules), including the new `exhibition_ledger_test`,
+`plan_invariants_{development,exhibition}_test`, `development_layout_test` and
+`development_distribution_test` — the last being D018's falsifiable half: **five seeds, pairwise
+different entry grids, every gap-bin share inside Bach's per-work envelope.** `lawcheck --new-only`
+clean, `validate.py` 453 findings, every touched module re-measured under M008.
+
+**Chaz — one defect found and fixed.** Chaz reads each trace's walk against the promoted
+grammar's own transitions, and an adjacency the corpus never carries is a defect. The first
+layout kept only the walk's PANELS and prepended one ground per segment, which produced
+`D.sequence.down → D.sequence.down` and `D.trade → D.modulate` — both count ZERO in
+`inventions.yaml`. Corrected: each segment takes a CONTIGUOUS slice of the walk, so every seam
+inside a segment is a transition the walk drew. The trace now prints `walk=[...]` and
+`blocks=[...]` APART, because only the first is the grammar's: two block seams are the journey's,
+not the grammar's — where an arrival cuts a ground in two, and where a segment opening on a panel
+is given the ground its arrival is stated by. Re-checked on duetto G/1: **every walked transition
+is in the grammar and the opener is in its start distribution.**
+
+**Bob — blind, on invention C/1000 (2-bar subject, error-clean): NOT FIT.** Three causes, and only
+two of them are W1's:
+
+1. **Register fusion — NOT W1's, and the loudest fault.** *"No voice in this piece owns a register
+   band"*: at the final tonic statement the subject and its partner sit a semitone to a minor third
+   apart for a whole bar, and in the middle there is nothing below E4 for two bars. Bob's own root
+   cause is exact — one partner of an entry is transposed and the other is not. That is the
+   register authority (W5 / #0466), untouched here.
+2. **The episodes do not differ — W1's regression.** *"Neighbouring episodes are distinguished
+   mainly by transposition, which is not difference."* The retired `_SKELETON_CYCLE` rotated the
+   source by episode index: a clock, and W1 was right to kill it — but the device-driven
+   replacement gives EVERY ground link the same preference list, so consecutive links spin the
+   same skeleton. **W1 traded a clock for a constant.** The fix is not to restore the rotation but
+   to condition the link's material on something audible (the entry it answers already reaches
+   `skeleton_for` as `previous_entry`; W6's countersubject-led sources are the designed home).
+3. **Literal pastes — W1 makes an existing defect more likely.** Bars 3–4 recur note-for-note at
+   17–18 and 9–10 at 28–29: two entries in the same key, same lead, similar register seat produce
+   identical bars. W1 puts MORE entries in the home key than the grid did (the ground's trade cells
+   sit where the ground sits), so the collision rate rises. The seat is deterministic in
+   `(bar, key, treatment, lead)` and nothing downstream notices the repeat.
+
+Bob's verdict stands as the gate: **not fit to audition, so the operator's ear is not asked yet.**
+What he confirms in passing is that the FORM reads: the exposition is clear, the tonal plan is
+*"real and audible as key change"* with a registral apex answering bar 5, and the entry spacing is
+*"not mechanical in its arithmetic"* — the clock is gone. What he refuses is the surface it is
+realised on.
+
+**Owed before the ear:** items 2 and 3 above; #0472's crossing gate; and Bob on the duetto and
+sinfonia once the invention is fit.
+
 ### W2 — The peak is a build: the full certified set, each combination once, in order  *(F2)*
 
 **Goal.** "Why *here*?" answered: for every imitative genre, every certified device × certified
@@ -542,6 +781,62 @@ one mirror, plus the peroration). Invention C/1000: strettos 3 → 1 pile + the 
 
 **Ruling.** Record only: the full certified set, each combination once (consistent with 2026-08-23
 and 2026-08-24). No overturn asked.
+
+**Settled design — session S2, 2026-09-19 (written before code, spec index §5.1).**
+
+**S1 · The station law stands, on W1's restated warrant.** W2's `far_point_pile` station is
+unchanged; what changes is why it is there. See W1's settled §S1: §3.2's refutation pooled the 27
+structural exposition piles with the 16 interior ones, and it tested one of the three
+interchangeable peak devices `climax_placement.py` records. Against the interior bars the far
+point is at its own base rate (2 observed, 1.27 expected). The pile stays at the far point because
+**the engine owns one climax concept**, and it exists **only when the ledger owes pile
+combinations** — which is also Bach's majority case (18 of 29 works carry no interior pile).
+
+**S2 · The exchange capacity is short, and the walk is CONDITIONED rather than the ruling
+weakened.** §4.1's refusal ("the exhibition owes n exchanges but the walk gave m panels") is not
+rare — it is predicted to fire on roughly half of all duetto seeds, and that is a measurement, not
+a guess:
+
+- the duetto owes **3** exchanges (`data/genres/duetto.yaml` `deploy_exchange: [8, 10, 12]`, all
+  three certified by a `grail`-rung pair);
+- an exchange needs a two-voice MOVING panel, so its hosts are `D.sequence.up`, `D.sequence.down`
+  and `D.modulate` only. `D.pedal` holds its bass and `D.solo` sounds one voice — neither can
+  exchange, so widening the host set is musically wrong, not merely unruled;
+- `data/mined/inventions/walk_panels.yaml` at 45 target bars gives those three devices
+  `59 + 52 + 33 = 144` panels over 50 walks — **a mean of 2.88 per walk against 3 owed**. At 50
+  target bars it is 3.02. `sequence_panels_per_walk` reaches ≥ 3 in 16 of 50 walks; adding the
+  0.66 modulates per walk puts the joint at roughly half.
+
+The three ways out are a longer duetto body (the genre is already at `scope: extended`), a smaller
+`deploy_exchange` (which overturns the 2026-08-23 full-set ruling), or **conditioning the walk on
+the exhibition's own requirement** — and the third is the one that overturns nothing. It is the
+same move W1 already makes for the journey: the walk is drawn with FIXED POINTS, and "the piece
+owes three exchange-capable panels" is a fixed point of the same kind.
+
+`walk_development` therefore takes `min_exchange_panels: int` (0 for every genre whose ledger owes
+no exchange — the invention and the sinfonia are untouched) and draws successive walks from its
+ONE salted stream until one carries at least that many `EXCHANGE_DEVICES` blocks, refusing after
+`WALK_ATTEMPTS_MAX` with the grammar, the body length and the owed count named (L021 — a
+conditioned draw, never a relaxed requirement). The condition is conservative: `tile_development`
+may SPLIT a walked device at a journey boundary into several same-device blocks, which can only
+raise the realised panel count. The attempt count is traced, so **the confirming compose measures
+the conditional rate directly** — predicted 1–3 attempts typically, and a refusal at
+`WALK_ATTEMPTS_MAX = 64` is then a 1-in-10⁻¹⁹ event rather than a coin flip.
+
+**S3 · Predictions (falsifiable, before the confirming compose).**
+
+- **Duetto G/1.** Ledger = exchange 8, 10, 12 (`panel`), inversion (`first_arrival`), mirror
+  stretto 1/4 (`far_point_pile`), self stretto 1/4 (`peroration`) — six combinations, each once.
+  `pile_floor() == 2`, so the far-point pile holds 2 entries: the arrival statement and the mirror
+  stretto. `L1 Exhibition` lists six items; `L1 Development` reports the walk's attempt count.
+  Tight devices 4 → 2.
+- **Invention C/1000.** Line frame, `stretto: optional`, no device schedule: the ledger holds the
+  inversion and a self stretto only where the row certifies one — `L1 Exhibition` lists ≤ 2 items,
+  `pile_floor() == 1`, **no pile**. The three tension-band strettos Bob heard collapse to at most
+  one, at the peroration.
+- **Sinfonia.** The plan's treatments follow the ledger; the weave substitutes where its own
+  tables cannot certify (W8's territory). Read fresh.
+- No `parallel_perfect`-class change is predicted by W2 (that is W4).
 
 ### W3 — Arrivals that land  *(F3)*
 
@@ -853,6 +1148,23 @@ in the same commit.
 | "the PAC share stays a minority" in the cleaned preludes (spec §6) | **WEAKENED** | a minority of all rows (32 %) but the plurality type, and the largest at every station |
 | `episode_material` can measure the head share of an episode | **REFUTED as posed** | the corpus DEFINES an episode as the absence of the head, so `head` is zero by construction. The informative column is `tail` (12 % of invention episodes) and the `free` share is a large upper bound, because the match is exact over semitone intervals and Bach spins diatonically (§3.6) |
 | `theory/metre.py` is at 80 statements | corrected | it is 82, grandfathered; untouched either way |
+
+**Refuted by session S2's re-derivation, 2026-09-19 — corrections to §3 and to the S0 spec, made on
+the same artefacts.** Recorded so neither the original claim nor its over-correction is re-proposed.
+
+| §3 / spec claim | Verdict | What the re-derivation says |
+|---|---|---|
+| "the far point does not attract entry piles — 2 of 43 against ~3.4 expected" as a refutation of W1's and W2's pile placement | **OVER-CORRECTED** | The 43 pool two objects. **27 of them ARE the movement's exposition**, which is a pile by construction in 27 of the 29 measured works, and which this engine already builds. Against the **16 interior** piles and each station's share of the NON-exposition bars the distribution is FLAT: middle 10 / 11.67 expected, return 4 / 3.06, far point **2 / 1.27**. The far point is neither attractor nor repellent (§4 W1 settled §S1) |
+| T2 can test the charter's far-point placement law | **REFUTED** | The law is `climax_placement.py`'s, quoting the deleted 2026-08-04 dossier verbatim: the intensity peak sits at or just after the tonal far point *"using one of three interchangeable devices — a stretto pile-up of entries, a diminution wave (currency halves), or a raw density surge"*, and *"the devices themselves are generic; the placement contract is the reusable law"*. T2 sees only the first, and only over exact head restatements. **It could not have confirmed the law and did not refute it** |
+| the pile's size is drawn from `pooled.<ruled>.pile_sizes` (W1 §4.4) | **REFUTED** | that series is 63 % exposition, so drawing from it draws the exposition. The INTERIOR series, derived exactly from the committed `per_work.<work>.piles` on `station != "exposition"`, is `{2: 8, 3: 2, 4: 5, 5: 1}` pooled over the three imitative slices |
+| the pile is placed on every imitative plan | **REFUTED** | **18 of 29 works carry no interior pile at all** (one in 8, two in BWV 777 / 781, four in BWV 802). The pile exists only where the ledger owes pile combinations, and the invention's line frame routinely owes none |
+| `links_in_ground` is the trade-link population (W1 §4.3) | **REFUTED, twice** | it is every gap classed `link`, as an ONSET-TO-ONSET distance — **one subject-length longer than the episode W1 draws** (a 2× error on the duetti) — and the `link` CLASS is a one-subject-wide window: five of the inventions' six values (L = 0.33, 0.33, 0.5, 1.0, 1.5, 2.25 bars) fall below `MIN_EPISODE_BARS`. Settled population: the positive `gap − subject` series over the ruled population (n = 30 / 15 / 15) |
+| "1–3 panels per walk" names one of S0's two panel counts (W1 §9) | **REFUTED as posed** | W1's class is NEITHER: it puts `D.imitate` in the ground and `D.modulate` / `D.pedal` / `D.solo` in the panels. Its own count is a mean of **3.3 per walk at 45 target bars** (`panels_by_device`), bounded by the two mined keys |
+| the duetto's certified exchange set fits the walk (W2 §4.1's refusal is rare) | **REFUTED** | the duetto owes 3 exchanges and an exchange needs a two-voice MOVING panel, so its hosts are `D.sequence.*` and `D.modulate` alone: **2.88 per walk at 45 target bars, 3.02 at 50** — the refusal would fire on roughly half of all seeds. Settled: the walk is CONDITIONED on the exhibition's requirement (W2 settled §S2), overturning no ruling |
+| W1 §4.2 lays the development out with `device_schedule_geometry.tile` and the arrivals as `required_boundaries` | **REFUTED at the first compose** | proportional allocation cannot respect a journey it did not derive: the ground takes two thirds of the span, the panels compress into the tail, and a boundary splitting a chunk near its end leaves a two-bar block. With three arrivals, **64 draws of invention C/1000 were rejected, every one for a block under the minimum**. `planner.development_tiler` lays out per ARRIVAL SEGMENT instead — panels at their mined spans, the ground as the residual — which is W1's brief in its own words |
+| the promoted grammar always yields a ground block (W1 §4.2's assertion) | **REFUTED** | `D.sequence.down D.modulate` is a legal walk of the inventions grammar. A groundless walk is a REJECTED DRAW, not a defect in the grammar; the assertion becomes the refusal after `WALK_ATTEMPTS_MAX` |
+| the development span holds no cadence bar | **WEAKENED** | true of every imitative genre in the roster (all continuous-flow, D017), false in general. An interior cadence owns its own bars, so a segment stops at one and resumes after it, and `ArrivalPrecededByEpisode` counts a cadence as the joint |
+| W1 §4.7 needs `pair` threaded through `plan_spine` | **REFUTED** | `ResolvedBrief.subject_length_bars` is already on the brief `plan_spine` receives, and is the key the DCP frame is indexed by; the identity `_entry_bars(pair) == brief.subject_length_bars` is ASSERTED in `imitative.build_spans` instead. Four models the ruling never named keep their signatures |
 
 
 ---

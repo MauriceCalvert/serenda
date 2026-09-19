@@ -24,13 +24,13 @@ def plan_lines(*, plan: FormalPlan, tempo: int) -> list[str]:
         spans.append((
             e.bar,
             f"L2 Entry   bar {e.bar} {e.local_key} {e.treatment} "
-            f"voice={e.lead_voice}",
+            f"voice={e.lead_voice} cause={e.cause or '-'}",
         ))
     for ep in plan.episodes:
         spans.append((
             ep.start_bar,
             f"L2 Episode bars {ep.start_bar}-{ep.start_bar + ep.bars - 1} "
-            f"{ep.from_key} -> {ep.to_key}",
+            f"{ep.from_key} -> {ep.to_key} device={ep.device or '-'}",
         ))
     for c in plan.cadences:
         prov: str = ""

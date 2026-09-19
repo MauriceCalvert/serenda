@@ -20,11 +20,17 @@ from axis_draw.axis_artefact import AxisDecl, CorpusStampFields, MovementRow, Pl
 from axis_draw.axis_distribution import ks_two_sample_exceeds, spread_is_acceptable
 from axis_draw.axis_hull import _uniform_simplex, blend_vectors, simplex_weights
 from axis_draw.axis_streams import axis_rng
-from common.constants import AXIS_SALTS, REG_FRAME_SALT_BASES, REG_VOICE_SALT_STRIDE
+from common.constants import AXIS_SALTS
+from common.constants import REG_FRAME_SALT_BASES, REG_VOICE_SALT_STRIDE
+from common import constants_cadence, constants_form
 
 # The EIGHT existing public salts. The distinctness fixture asserts against the tree, never
 # against a doc's enumeration -- a fixture that reads a list inherits that list's staleness.
-_EXISTING_SALTS: tuple[int, ...] = (2, 101, 211, 307, 313, 409, 419, 523)
+# The non-axis salts, IMPORTED rather than re-typed: a hand list drifts (it already omitted 421,
+# 431, 433 and 443 before fingerprints W1 added 457/461/463 to the same module).
+_EXISTING_SALTS: tuple[int, ...] = tuple(
+    value for name, value in sorted(vars(constants_form).items()) + sorted(vars(constants_cadence).items())
+    if name.startswith("SEED_") and isinstance(value, int))
 _MIN_AXIS_SALT: int = 601
 
 _AXES: tuple[AxisDecl, ...] = (

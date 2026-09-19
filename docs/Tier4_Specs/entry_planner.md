@@ -38,37 +38,26 @@ As-built deltas from the original draft (code wins):
   arc registers are only ~7 semitones wide.
 - v1 plans exactly two voices (v1_plan ruling 2).
 
-### `align_journey_to_entries(key_journey: list[tuple[int, str]], pair: GeneratedSubjectPair, voice_count: int, cadences: list[CadenceSpec]) -> list[tuple[int, str]]`
+### The key-arrival SNAP is RETIRED (fingerprints W1, 2026-09-19)
 
-Snap every key ARRIVAL onto a development-entry START bar (exported from
-`entry_planner`; implemented in `entry_planner_alignment.py`). A new key must be
-ESTABLISHED by a subject entry in that key, so each arrival is moved to the nearest
-start an entry is actually placed on, ascending and distinct: `development_starts`
-(`dev_start + k*(entry_bars + DEVELOPMENT_EPISODE_GAP_BARS)`, each statement ending by
-the recap, the last abutted to the recap where it would strand a gap shorter than
-`MIN_EPISODE_BARS` -- the grid `_append_development_entries` walks) and the recap bar
-(`_recap_bar`, which ties the peroration to the tonic return). An arrival on a start
-no statement fits (a 2-bar subject one bar before the recap) fell inside an episode
-(#0468). Then NO entry and NO episode straddles a
-key change: every note's degree frame matches its slot's key, so the engraver spells
-it (`output/spelling.py`) and the checker raises no cross-key naturalisation clang
-(the `unwarranted_chromatic` a straddle produced). The journey's KEY SEQUENCE (L017,
-from the brief) is untouched — only the bars move, and they were a proportional
-centre, not a stamp (`key_planner.allocate_key_bars`). Must run BEFORE `plan_entries`
-/ `plan_episodes` / `plan_harmonic_grid` so all three read the aligned bars. Returns
-`key_journey` unchanged when it has <= 1 arrival.
+`align_journey_to_entries` and `entry_planner_grid.development_starts` are DELETED. The snap
+moved a planned key arrival onto the density grid's nearest entry start so nothing straddled a
+key change; W1 removes the grid, so there is nothing to snap to, and the constraint is imposed at
+the DRAW instead. `ImitativeModel.journey_bounds` hands `key_planner.allocate_key_bars` three
+bounds -- an area at least one subject plus the shortest renderable episode, a first arrival past
+the exposition by the same, and a last area holding the return statement, its link, the peroration
+and the dominant preparation -- so the jitter can only place arrivals the development can state
+(D008: nothing downstream repairs a musical decision). The journey's KEY SEQUENCE (L017, from the
+brief) was untouched by the snap and is untouched by this.
 
-The imitative model applies this through its `align_journey` override
-(`composition_model/imitative.py`), which `formal_planner` calls after `plan_spine`
-and before both `build_spans` and the trace — so the aligned journey is the
-single source of truth and the trace's `L1 KeyJourney` line shows the aligned bars.
-The base `CompositionModel.align_journey` is a no-op (the proportional journey
-stands) for models that do not establish keys by subject entry.
+### `plan_entries(key_journey, cadences, arc, pair, voice_count, total_bars, scoring, *, development: DevelopmentPlan, ledger: ExhibitionLedger, entry_voice_order=None, ...) -> tuple[list[EntrySpec], ExhibitionLedger]`
 
-### `plan_entries(key_journey: list[tuple[int, str]], cadences: list[CadenceSpec], arc: DramaturgicArc, pair: GeneratedSubjectPair, voice_count: int, total_bars: int, scoring: Scoring, entry_voice_order: list[int] | None = None) -> list[EntrySpec]`
-
-Returns a list of EntrySpecs covering the exposition, development, and
-peroration.
+Returns the EntrySpecs covering the exposition, development and peroration, AND the exhibition
+ledger with every combination this span placed MARKED. `development` is where each development
+entry goes and why (`planner.development_placer`); `ledger` is which certified device x offset
+each station exhibits (`planner.exhibition_ledger`). Both are built once, in
+`imitative.build_spans`, because the pile's size reads the ledger's floor and the episodes' voice
+exchanges read it after this call.
 
 **Exposition:** One entry per voice. Entry `i` is assigned to
 `entry_voice_order[i]`. If `entry_voice_order` is None, defaults to
@@ -84,25 +73,24 @@ Note: for 3–5 voice fugues the opening voice is musically significant
 The caller should derive `entry_voice_order` from the affect or pass
 None to accept the default.
 
-**Development:** The subject re-enters on a DENSITY GRID across the whole
-development span -- one entry every `entry_bars + DEVELOPMENT_EPISODE_GAP_BARS`
-bars (the gap floored at 2 so each connective episode has >= 2 knots), keyed by
-the journey so the subject travels the tour keys. Grounded in the Bach two-part
-inventions (BWV 775/780: ~1 entry per 3 bars, ~30% inverted). The grid runs from
-the end of the exposition to the reserved peroration bar. This REPLACES the former
-"one entry 1 bar after each intermediate cadence" rule: `continuous_flow` (the
-imitative-form default) removes interior cadences, and a real invention re-enters
-far more densely than its cadences allow (the old rule left ~3 entries in 32 bars
-over 6-9 bar static-tonic episodes -- the noodling root). Device chosen by
-`treatment_for("development", tension, voice_count, pair, dev_index)`: prime
-between, INVERSION on a rotating ~1/3 schedule (`INVERSION_DEV_PERIOD`), STRETTO
-near the dramaturgic peak (`STRETTO_DEV_TENSION`); an inversion is admitted only when
-`counterpoint.inversion_counter(pair)` constructs a free counter-line against the inverted subject
-(#0368), else that entry is a statement, as a stretto needs a certified offset; augmentation/diminution are
-fugue devices, not deployed on the invention arc. Lead voice cycles the lead
-schedule. When the chosen treatment is `"stretto"`, set `spec.delay` to the best
-viable offset; for all other treatments, set `spec.delay = None` (domain.md: delay
-is None iff treatment != "stretto").
+**Development:** Every entry has a CAUSE, and `planner.development_placer` assigns them before
+this module runs (fingerprints W1, `docs/Tier4_Specs/fingerprints_w1_form.md`). The walk over the
+genre's promoted `device_grammar` cuts the span into a GROUND block and its PANELS, laid out
+segment by segment between the key arrivals (`development_tiler`); then a key arrival places a
+statement that establishes its key, a panel places one to depart from and the ground block after
+it one to land on, the far point's ground block stacks the exhibition PILE where the ledger owes
+one, and the ground's remaining cells are TRADES whose links are drawn from the slice's measured
+entry spacing (`development_links`: the positive `gap - subject` series, blended over k works with
+the register frame's hull discipline). Between causes there is no entry.
+
+This retires the DENSITY GRID -- one entry every `entry_bars + DEVELOPMENT_EPISODE_GAP_BARS` bars
+from the end of the exposition to the recap -- which placed statements on a period no listener
+could account for (Bob: "clockwork entries every three bars") and which every seed of a genre
+shared. `tests/development_distribution_test.py` is D018's falsifiable half: five seeds, pairwise
+different entry grids, every gap-bin share inside Bach's per-work envelope.
+
+The DEVICE each caused entry enters under comes from the piece's exhibition LEDGER by STATION
+(`treatment_for`, below), never from the tension curve.
 
 **Peroration:** One entry ending `DOMINANT_PREP_BARS_FINAL` (2) bars
 before the final cadence begins (v1.2 Phase H item 4): the gap left
@@ -120,7 +108,7 @@ left the terminal PAC with no bar for its preparation, so
 `_apply_dominant_prep` skipped the dominant preparation entirely
 (finding #0035). A terminal PAC's preparation is a reserved obligation
 (D002), not discretionary fill. Treatment chosen by
-`treatment_for("peroration", tension, voice_count, pair)`.
+`treatment_for(span="peroration", cause="peroration", ledger=..., station="peroration", ...)`.
 Same `delay` assignment rule as development.
 Peroration lead voice: the alternation continues from development.
 Treat the peroration entry as index `len(development_entries)` in the
@@ -210,30 +198,39 @@ counterpoint.
 No entry may overlap with a cadence's bar range. If a development entry
 would land inside a cadence, it is shifted 1 bar earlier.
 
-### `treatment_for(section: str, tension: float, voice_count: int, pair: SubjectPair) -> str`
+### `treatment_for(*, span: str, cause: str, ledger: ExhibitionLedger, station: str | None, on_structural_arrival: bool) -> tuple[str, Combination | None]`
 
-Stretto is only returned if `pair.stretto_offsets` is non-empty and
-`max(q for _, q in pair.stretto_offsets) >= 0.6`. If stretto is
-unviable, the next row in the table applies. At development tension
->= 0.7 with stretto unviable, "next row" yields "inversion": return
-"inversion" regardless of the [0.5, 0.7) range on the inversion row.
-The tension range on each row is the primary selection condition only,
-not a guard on fallback behaviour.
+The DEVICE an entry enters under, and the ledger COMBINATION it exhibits (fingerprints W2,
+`docs/Tier4_Specs/fingerprints_w2_devices.md`). The tension-band table this replaces gave the
+tightest device to every development entry above `STRETTO_DEV_TENSION` and another to the
+peroration, so a piece's devices were a function of `f(bar / total_bars)` and one combination
+could sound three times. Both constants are RETIRED with the table.
 
-| section        | tension          | voice_count | result          |
-|---|---|---|---|
-| "exposition"   | any              | any         | "statement"     |
-| "development"  | >= 0.7           | >= 2        | "stretto"*      |
-| "development"  | 0.5 <= t < 0.7   | >= 2        | "inversion"     |
-| "development"  | 0.3 <= t < 0.5   | any         | "fragmentation" |
-| "development"  | < 0.3            | any         | "statement"     |
-| "peroration"   | >= 0.6           | >= 2        | "stretto"*      |
-| "peroration"   | < 0.6            | any         | "statement"     |
+The piece's `ExhibitionLedger` is built ONCE in `imitative.build_spans`
+(`planner.exhibition_ledger.build_ledger`) and already encodes the pair's certification AND the
+genre's device schedule, so neither reaches here. `station` comes from
+`DevelopmentPlan.station_for`; `cause` is carried for the trace alone.
 
-\* Subject to stretto viability check above.
+| span | station | result |
+|---|---|---|
+| `exposition` | any | `("statement", None)` |
+| `development` | `first_arrival` | the ledger's inversion, else a statement |
+| `development` | `far_point_pile`, not on a structural arrival | the next pile combination, else a statement |
+| `development` | `far_point_pile`, ON a structural arrival | `("statement", None)` |
+| `development` | `None` | `("statement", None)` |
+| `peroration` | `peroration` | the best certified self offset, else a statement |
 
-All returned strings are valid `EntrySpec.treatment` values from the
-treatment vocabulary.
+A stretto states the subject in BOTH voices, so it has no independent bass to plant a structural
+arrival's chord root -- which is why the pile refuses one there, and why the INVERSION may stand
+on an arrival (its constructed counter-line can, #0368, ruling 2026-08-07). The peroration
+ASSERTS that it is not on an arrival: W1's journey reservation makes the recap at least one
+subject after the tonic return, so no branch is needed.
+
+There is no fallback: `device_proposals` returns exactly the planned treatment (ruling
+2026-08-24), and an entry that renders no fault-free candidate surfaces its residual fault for
+E010. The ledger owes at most one OFFSET per entry, and `_build_entry(delay_candidates=[offset])`
+seeds the anchor grid with that offset alone -- the sweep certified this combination, and a
+cleaner-sounding neighbour would be a different one.
 
 ### `register_fits(pair: SubjectPair, spec: EntrySpec, scoring: Scoring) -> bool`
 
@@ -318,114 +315,20 @@ judgement, not a derivation from rules. It is the intended behaviour.
 
 ## Tests
 
-### `test_plan_entries_first_bar_is_one`
-Assert the first EntrySpec has `bar == 1`.
+The real `check_*` names, and what each holds the module to.
 
-### `test_plan_entries_voice_order_respected`
-For `entry_voice_order=[1, 0]` with `voice_count=2`: assert the first
-EntrySpec has `lead_voice == 1` and the second has `lead_voice == 0`.
-
-### `test_plan_entries_voice_order_default`
-For `entry_voice_order=None` with `voice_count=2`: assert the first
-EntrySpec has `lead_voice == 0`.
-
-### `test_plan_entries_voice_order_invalid`
-For `entry_voice_order=[0, 0]` with `voice_count=2`: assert `ValueError`
-is raised (not a permutation).
-
-### `test_plan_entries_exposition_treatment`
-Assert all exposition entries have `treatment == "statement"`.
-
-### `test_plan_entries_at_least_voice_count`
-Assert `len(entries) >= voice_count`.
-
-### `test_plan_entries_no_overlap_with_cadences`
-For every EntrySpec, assert no bar in the entry's range overlaps any
-CadenceSpec's bar range.
-
-### `test_plan_entries_register_fits`
-For every EntrySpec in the result, assert `register_fits(pair, spec,
-scoring)` is True.
-
-### `test_plan_entries_register_keys_active_only`
-For a 2-voice plan: assert every EntrySpec has `len(spec.register) == 2`
-and `spec.lead_voice in spec.register.keys()`.
-
-### `test_plan_entries_entry_bars_set`
-For every EntrySpec in the result, assert
-`spec.entry_bars == ceil(sum(pair.subject_durations) / pair.bar_length)`.
-
-### `test_treatment_for_development_high`
-With a pair whose `stretto_offsets` contains a quality >= 0.6:
-assert `treatment_for("development", 0.8, 2, pair) == "stretto"`.
-
-### `test_plan_entries_stretto_delay_set`
-With a pair whose `stretto_offsets` is non-empty and max quality >= 0.6,
-for any development EntrySpec with `treatment == "stretto"`:
-assert `spec.delay == max(pair.stretto_offsets, key=lambda t: t[1])[0]`.
-
-### `test_plan_entries_non_stretto_delay_none`
-For any EntrySpec with treatment other than `"stretto"`:
-assert `spec.delay is None`.
-
-### `test_treatment_for_development_high_no_stretto`
-With a pair whose `stretto_offsets` is empty:
-assert `treatment_for("development", 0.8, 2, pair) == "inversion"`.
-
-### `test_treatment_for_development_low`
-Assert `treatment_for("development", 0.2, 2, pair) == "statement"`.
-
-### `test_treatment_for_peroration_high`
-With a pair whose `stretto_offsets` contains a quality >= 0.6:
-assert `treatment_for("peroration", 0.7, 2, pair) == "stretto"`.
-
-### `test_treatment_for_peroration_high_no_stretto`
-With a pair whose `stretto_offsets` is empty:
-assert `treatment_for("peroration", 0.7, 2, pair) == "statement"`.
-
-### `test_register_fits_true`
-For generous register bounds, assert `register_fits` returns True.
-
-### `test_register_fits_false`
-For a 2-semitone register, assert `register_fits` returns False.
-
-### `test_octave_placement_centres`
-For degree 1 in "C", register (60, 84): assert pitch is in [60, 72].
-
-### `test_octave_placement_impossible`
-For register (61, 62): assert `octave_placement` raises `ValueError`.
-
-### `test_plan_entries_register_adjustment_widens`
-Construct a scenario where the initial register target is too narrow
-for the subject; assert `plan_entries` succeeds (does not raise) and
-the resulting register is wider than the initial target.
-
-### `test_plan_entries_registers_non_overlapping`
-Construct a `Scoring` whose `arc_planner.register_target` would return
-overlapping registers for voice 0 (high) and voice 1 (low) at bar 1 —
-e.g. both centred near MIDI 60. Assert that `plan_entries` raises
-`ValueError` naming the two voices and their register bounds, rather
-than silently producing an overlapping plan.
-
-### `test_assign_octaves_subsequent_prefers_register`
-Construct a register `(60, 72)` and a degree sequence whose second degree
-would be nearest to the previous pitch at an octave below the register
-floor (e.g. degrees [5, 1] in "C": degree 5 at octave 4 = G4 = 67;
-nearest degree 1 globally is C4 = 60, which is in register; the octave
-below, C3 = 48, is outside). Assert `assign_octaves` returns octave 4
-for degree 1 (pitch 60), not octave 3 (pitch 48).
-
-### `test_plan_entries_register_too_far_apart_raises`
-Construct a `Scoring` and arc whose `register_target` returns
-`(72, 84)` for voice 0 and `(36, 48)` for voice 1 at bar 1 —
-a gap of 24 semitones (72 - 48 = 24). Assert that `plan_entries`
-raises `ValueError` naming the two voices and the gap, because
-compression cannot close a 24-semitone gap without violating the
-minimum register width or the S10 non-overlap invariant.
-
-### `test_plan_entries_register_proximity_compresses`
-Construct a `Scoring` and arc whose `register_target` returns
-`(68, 80)` for voice 0 and `(48, 60)` for voice 1 at bar 1 —
-a gap of 8 semitones (68 - 60 = 8), within the 16-semitone limit.
-Assert `plan_entries` succeeds and `register[0][0] - register[1][1] <= 16`
-for the resulting EntrySpec.
+| test | holds |
+|---|---|
+| `formal_planner_test::check_treatment_table` | the station table above, including that a placed combination is not placed twice |
+| `formal_planner_test::check_the_peroration_refuses_a_structural_arrival` | the peroration's assertion (no branch) |
+| `formal_planner_test::check_peroration_reserves_a_pre_cadential_bar` | #0035: the recap slot is free and the peroration never lands flush |
+| `formal_planner_test::check_a_blocked_recap_refuses_rather_than_sliding` | MUST REJECT: the retired one-bar-prep fallback |
+| `formal_planner_test::check_plan_*` | coverage, octaves, the appended final, the tonal answer's windows |
+| `stretto_delay_test::check_pile_entry_exhibits_the_next_mirror_stretto` | the pile takes the ledger's combinations in build order |
+| `stretto_delay_test::check_arrival_entry_never_takes_a_stretto` | the structural-arrival refusal |
+| `stretto_delay_test::check_peroration_takes_the_best_self_offset` | the reservation of the best offset |
+| `exhibition_ledger_test` | build order, stations, and eight must-rejects |
+| `plan_invariants_exhibition_test` | each combination once, all placed, each on its station |
+| `plan_invariants_development_test` | every entry caused, every arrival stated, every arrival preceded by a joint |
+| `development_layout_test` | the segment layout, the trade cells, the corpus populations |
+| `development_distribution_test` | D018: five seeds differ, and the gap histogram sits inside Bach's |

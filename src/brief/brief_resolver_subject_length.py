@@ -15,6 +15,7 @@ import yaml
 
 from common.constants import SEED_SUBJECT_LENGTH_SALT
 from common.constants_root import _ROOT
+from brief.brief_slice import slice_name
 
 _MINED: Path = _ROOT / "data" / "mined"
 _TABLE: str = "subject_length.yaml"
@@ -25,12 +26,9 @@ def resolve_subject_length(*, merged: dict, brief: dict, seed: int, declared: in
     mined lengths when the genre names a `subject_length_source`, else the genre's *declared* length."""
     if "subject_length_bars" in brief:
         return declared
-    source: object = merged.get("subject_length_source")
-    if source is None:
+    source: str = slice_name(merged=merged, key="subject_length_source")
+    if not source:
         return declared
-    assert isinstance(source, str) and source and "/" not in source and "\\" not in source and source not in (".", ".."), (
-        f"subject_length_source must name a data/mined slice (a single folder name), got {source!r}"
-    )
     shares: dict[int, int] = mined_bar_shares(path=_MINED / source / _TABLE)
     lengths: list[int] = sorted(shares)
     return random.Random(seed + SEED_SUBJECT_LENGTH_SALT).choices(

@@ -11,6 +11,10 @@ form:                imitative
 idiom:               dialogue
 
 voice_count:         2
+# The promoted DEVICE GRAMMAR the DEVELOPMENT walks. An EXPLICIT PROXY (ruling 2026-09-18): no
+# duetti grammar is promoted yet, so the duetto walks the inventions' -- named here rather than
+# defaulted, so the day a duetti mine is promoted (ruling 5) this line is what changes.
+device_grammar:      inventions
 metre:               [4, 4]
 subject_length_bars: 1
 harmonic_rhythm:     bar

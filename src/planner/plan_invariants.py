@@ -23,8 +23,10 @@ from common.constants_cadence import (
 )
 from common.domain import (
     CadenceSpec,
+    DevelopmentPlan,
     EntrySpec,
     EpisodeSpec,
+    ExhibitionLedger,
     FigurationSpec,
     FormalPlan,
 )
@@ -33,7 +35,9 @@ from planner.plan_invariants_checks import (
     assert_voice_coverage,
     build_plan_owners,
 )
+from planner.plan_invariants_development import validate_development
 from planner.plan_invariants_device import validate_device_specs
+from planner.plan_invariants_exhibition import validate_exhibition
 
 
 def validate_cadence_invariants(cadences: list[CadenceSpec]) -> None:
@@ -108,9 +112,16 @@ def validate_plan_invariants(
     cadences: list[CadenceSpec],
     total_bars: int,
     voice_count: int,
+    key_journey: list[tuple[int, str]] | None = None,
+    development: DevelopmentPlan | None = None,
+    ledger: ExhibitionLedger | None = None,
 ) -> None:
     """Raise ValueError on any violated plan invariant (the
-    imitative model's full set: coverage + the entry-coverage family)."""
+    imitative model's full set: coverage + the entry-coverage family).
+
+    `key_journey` + `development` add W1's caused-development set and `ledger` W2's exhibition
+    set; all three default to None so a plan built without them (a test DTO) keeps the historical
+    checks alone."""
     # Coverage map: bar -> owning spans.
     owners: dict[int, list[str]] = build_plan_owners(
         entries=entries, episodes=episodes, cadences=cadences, total_bars=total_bars,
@@ -120,6 +131,13 @@ def validate_plan_invariants(
     # The duetto device spec-invariants (StrettoIffDelay widened + MirrorStrettoIffOffset +
     # ExchangeIffShift, bicinium_genre.md S3.4); vacuously true on every non-duetto plan.
     validate_device_specs(entries=entries, episodes=episodes)
+
+    # The caused development (W1) and the exhibition (W2). Both vacuous without their plan.
+    if development is not None and key_journey is not None:
+        validate_development(
+            entries=entries, episodes=episodes, cadences=cadences,
+            key_journey=key_journey, development=development)
+    validate_exhibition(entries=entries, episodes=episodes, ledger=ledger)
 
     validate_cadence_invariants(cadences=cadences)
 

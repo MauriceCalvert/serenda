@@ -1,10 +1,17 @@
 """Development/peroration entry building and the realisation gate.
 
 Splits out of entry_planner.py under the M008 size law. Renders the
-proposed treatment across the anchor-candidate grid, judges each
-candidate with the piece checker (counting only the faults it adds over
-the seam-context baseline), and falls back through the single-line
-treatments when the proposal cannot render fault-free.
+proposed treatment across the anchor-candidate grid and judges each
+candidate with the piece checker, counting only the faults it adds over
+the seam-context baseline. There is NO fallback through the single-line
+treatments: the entry always renders AS the treatment the planner chose
+(ruling 2026-08-24), and a residual fault is E010's business.
+
+`delay_candidates` (fingerprints W2): when the exhibition ledger owes this entry ONE certified
+offset, the grid is seeded with exactly that offset and no other -- the sweep certified this
+combination, so a cleaner-sounding neighbour would be a different one, and the ledger holds each
+exactly once. Without it the historical seeding applies (the certified list, the mirror list, or
+the canonical + beat grid for a legacy scalar), which is the path every non-imitative caller takes.
 """
 
 import logging
@@ -58,6 +65,7 @@ def _build_entry(
     voice_count: int,
     context_notes: list[Note] | None = None,
     schedule: DeviceSchedule | None = None,
+    delay_candidates: list[Fraction | None] | None = None,
 ) -> EntrySpec:
     """Build a development/peroration entry.
 
@@ -101,6 +109,7 @@ def _build_entry(
         scoring=scoring,
         total_bars=total_bars,
         context_notes=context_notes,
+        delay_candidates=delay_candidates,
     )
     if faults:
         _logger.warning(
@@ -304,11 +313,17 @@ def _best_candidate_for_treatment(
     scoring: Scoring,
     total_bars: int,
     context_notes: list[Note] | None = None,
+    delay_candidates: list[Fraction | None] | None = None,
 ) -> tuple[EntrySpec, list]:
     """Best (spec, faults) over the anchor-candidate grid for one
     treatment; faults == [] means the realisation gate passed. With
     context_notes the check runs over context + candidate and counts
-    only the faults the candidate ADDS (#0008 seam contract)."""
+    only the faults the candidate ADDS (#0008 seam contract).
+
+    `delay_candidates`, when given, is the ONLY offset the grid tries: the exhibition ledger owes
+    this entry that certified combination and no other (W2). An entry that renders no fault-free
+    candidate at it keeps its treatment and surfaces the residual fault for E010 -- never another
+    offset, never another treatment."""
     # The CS rides the opposite OUTER voice; when the lead is itself an
     # interior voice (a development entry can lead from the middle) the CS
     # falls to the top voice instead so it never collides with the lead.
@@ -335,8 +350,11 @@ def _best_candidate_for_treatment(
     # when a cleaner delay exists, and the canonical delay stands when it
     # does not. Canonical-first makes the result byte-identical wherever
     # the canonical delay is already best.
-    delay_candidates: list[Fraction | None] = [None]
-    if treatment == "stretto":
+    seeded: list[Fraction | None] | None = delay_candidates
+    delay_candidates = [None]
+    if seeded is not None:
+        delay_candidates = list(seeded)
+    elif treatment == "stretto":
         # A DCP pair carries the sweep's CERTIFIED viable offsets (best first);
         # they seed the grid directly -- each is a proven invertible-consonant
         # stretto, so no beat-grid padding is needed (padding would re-admit

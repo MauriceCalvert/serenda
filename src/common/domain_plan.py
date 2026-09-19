@@ -83,6 +83,15 @@ class EntrySpec:
     # entry sounds in local_key. Set only on the exposition's tonal answer, whose head notes answered at the
     # fourth sound in the home key and the rest in the dominant (#0436).
     key_windows: tuple[tuple[Fraction, str], ...] = ()
+    # WHY this entry is here (common.domain_development.ENTRY_CAUSES) -- the exposition's chain,
+    # a key-journey arrival, a trade cell, the far-point pile, a panel's departure or landing, the
+    # peroration. Empty only on a bare test DTO; plan_invariants_development refuses an imitative
+    # plan whose development entry carries none (fingerprints W1).
+    cause:       str = ""
+    # The ExhibitionLedger ordinal this entry EXHIBITS, or None for a plain statement. The ledger
+    # holds each certified device x offset once, so this is the record that it was placed here and
+    # nowhere else (fingerprints W2).
+    combination: int | None = None
 
 @dataclass(frozen=True)
 class LeadSchedule:
@@ -168,6 +177,11 @@ class EpisodeSpec:
     # it can call the grammar walker the episode layer must not import). Empty only on a bare test DTO;
     # the grid builder ASSERTS it present -- there is no held-chord fallback (L021).
     harmonic_progression:   tuple[int, ...] = ()
+    # The walked DEVICE this episode realises: `link` inside a ground block, `dominant_prep` after
+    # the peroration, else the panel's own device (`D.sequence.up`, `D.modulate`, ...). It chooses
+    # the episode's skeleton source, its lead voice and whether it carries an exchange -- the three
+    # index clocks it replaces (fingerprints W1). Empty only on a bare test DTO.
+    device:                 str = ""
 
 @dataclass(frozen=True)
 class GaitVariant:

@@ -80,7 +80,9 @@ def check_skeletons_tolerate_unviable_kopfmotiv() -> None:
     """#0033: an unviable kopfmotiv zone must NOT abort skeleton extraction
     when another zone is viable, and selection must still return a skeleton.
     Falsifiable: the old `assert "kopfmotiv" in skeletons` raised here."""
-    from episode.episode_planner import _select_skeleton, extract_all_skeletons
+    from common.voice_layout import dense
+    from common.domain import LINK_DEVICE, PREP_DEVICE
+    from episode.episode_planner import extract_all_skeletons, preference_for, skeleton_for
     pair = _pair_unviable_kopfmotiv()
     skels = extract_all_skeletons(pair=pair)
     assert skels, "extraction returned no skeletons"
@@ -88,9 +90,15 @@ def check_skeletons_tolerate_unviable_kopfmotiv() -> None:
         "fixture should leave kopfmotiv unviable; check it still reproduces"
     )
     assert "fortspinnung" in skels, "fortspinnung zone should be viable"
-    # Selection must return a skeleton for any episode index despite no kopfmotiv.
-    for idx in range(4):
-        assert _select_skeleton(skeletons=skels, episode_index=idx) is not None
+    # Selection must return a skeleton for every DEVICE despite no kopfmotiv: the preference
+    # lists fall through to what the pair yields, which is a capability, not a cycle.
+    devices = (LINK_DEVICE, PREP_DEVICE, "D.sequence.down", "D.modulate", "D.solo")
+    for device in devices:
+        assert preference_for(device=device, previous_treatment="statement")
+        assert skeleton_for(
+            device=device, skeletons=skels, previous_entry=None,
+            layout=dense(voice_count=2),
+        ) is not None
 
 
 def check_extract_skeletons_asserts_when_none_viable() -> None:

@@ -283,6 +283,26 @@ sections double as the modulating episodes; the strettos crown the approach home
 
 ### 2.2 The exhibition schedule (over the imitative spans, §0.5)
 
+**AS BUILT since 2026-09-19 (fingerprints W2): the carrier is the LEDGER, not the arc.** The rows
+below are the design's build ORDER and stay the authority for it; what changed is how a piece
+places them. `planner.exhibition_ledger.build_ledger` enumerates this pair's certified
+combinations ONCE per piece, in exactly this order — exchanges (8, 10, 12) → inversion → mirror
+strettos → the further self strettos → the best self stretto — and each is placed EXACTLY ONCE, at
+a journey STATION rather than at a fraction of the tension curve:
+
+| ledger station | where it lands | rows |
+|---|---|---|
+| `panel` | the exchange-capable panels the walk cut, in bar order | 2, 3, 4 |
+| `first_arrival` | the first non-home key arrival | 5 |
+| `far_point_pile` | the far point's ground block, entries one subject apart | 6, 7 |
+| `peroration` | the recap, at the tonic return | 8 |
+
+The tension-band plateau this replaces (`STRETTO_DEV_TENSION`) gave the tightest device to EVERY
+development entry above 0.75 and then another at the peroration, so one combination could sound
+three times; `plan_invariants_exhibition` now refuses a plan that repeats one or leaves one owing.
+Row 7's super-climax is the stacking rule: a pair whose self- and mirror-offsets coincide has them
+abutting in the pile.
+
 The full combination set for a grail, ordered as a build. Bars are for a **2-bar-subject,
 duetto-scale** piece (`scope: long`, ~90–110 bars — operator-ruled, §2.3); each statement ≈ its
 subject length, each device-section ≈ 4–8 bars with its episode approach.
@@ -876,11 +896,25 @@ running episodes is Phase 1; flavor B (the subject/CS, offline) is Phase 2, DEFE
 guarded against a compound-dense ∩ grail-seating library deadlock — carry pervasiveness via a compound
 CS, not the subject pick).
 
-**Scheduling (interleave):** `episode/episode_planner_build._exchange_and_compound` — when
-`implied_polyphony` is scheduled, ODD-index gaps carry the compound texture (Device E, no exchange) and
-EVEN-index gaps exhibit an exchange (Device B). No episode is both; the near-3-voice texture interleaves
-with the exchange displays, and the exchange count thins toward "each roughly once" (the operator's
-density note). Gated additively via the `pseudo_third`/`implied_polyphony` flag pattern on
+**Scheduling — BY DEVICE since 2026-09-19 (fingerprints W1, operator ruling 2026-09-18).** The
+odd/even INTERLEAVE this replaces gave the compound texture to odd-index gaps and an exchange to
+even ones, and cycled 8/10/12 across them: a rotation on a position in the gap list, which no
+listener can account for, and which let one combination sound twice. It was ear-approved on
+2026-08-24 and that approval is SUPERSEDED by the 2026-09-18 ruling; what it bought — no episode
+both, and the exchange count thinned toward "each roughly once" — is kept by construction.
+
+`episode/episode_planner_build._exchange_and_compound` now asks what the gap IS:
+
+- a voice EXCHANGE (Device B) rides a two-voice MOVING panel — `D.sequence.up`,
+  `D.sequence.down`, `D.modulate` — at the interval the EXHIBITION LEDGER assigns to that panel's
+  ordinal (`exchange_for_panel`, which returns None past the certified list and never cycles). A
+  pedal holds its bass and a solo sounds one voice, so neither can exchange;
+- the COMPOUND carrier (Device E) takes a ground LINK of at least `COMPOUND_LINK_MIN_BARS` — the
+  relief between two trades, where the two-band texture has room to read as two voices.
+
+No episode is ever both, because a link is never a panel. The walk is CONDITIONED on giving the
+exhibition at least as many exchange-capable panels as it owes, so the full certified set still
+lands (fingerprints_w2_devices.md S4.1). Gated additively via the `pseudo_third`/`implied_polyphony` flag pattern on
 `brief`/`DeviceSchedule`/`EpisodeSpec` — every non-duetto genre byte-identical (invention/prelude/minuet
 proven by fresh pristine-baseline diff). Confirmed: seed 1003 → 46 bars, **~14–18% wide-leap density in
 BOTH voices**, distributed across the movement (the operator's chosen TEMPORAL rotation — one implied

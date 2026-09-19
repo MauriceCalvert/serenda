@@ -25,6 +25,10 @@ metre:               [4, 4]
 # Three voices: the sinfonia's defining texture (three_voice_texture.md). The exposition
 # migrates the subject down through all three (three_part_exposition).
 voice_count:         3
+# The promoted DEVICE GRAMMAR the DEVELOPMENT walks. An EXPLICIT PROXY (ruling 2026-09-18): no
+# sinfonias grammar is promoted yet, so the sinfonia walks the inventions' -- named here rather
+# than defaulted, so the day a sinfonias mine is promoted (ruling 5) this line is what changes.
+device_grammar:      inventions
 # The DCP subject-library frame (with metre + harmonic_rhythm): 4/4 + 1 bar + bar.
 subject_length_bars: 1
 # Triple counterpoint at the octave: TWO distances (imitative.py binds len == voice_count - 1),

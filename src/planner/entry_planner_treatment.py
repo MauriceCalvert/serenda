@@ -3,23 +3,20 @@
 Split from entry_planner_lines under M008 (2026-09-17, when #0368 made the inversion a capability). A device is
 proposed only where the pair admits it: a stretto needs a certified offset, a mirror stretto a certified inversion
 offset, and an inversion a free counter-line constructed against the inverted subject
-(counterpoint.inversion_counter).
+(counterpoint.inversion_counter) -- all three certifications are read ONCE, into the piece's
+exhibition ledger (planner.exhibition_ledger), not re-tested per entry.
+
+The table below reads that LEDGER and the entry's STATION, never the tension curve (fingerprints
+W2). The retired plateau gave the tightest device to every development entry above
+STRETTO_DEV_TENSION and then added another at the peroration, so a piece's devices were a function
+of `f(bar / total_bars)` and one combination could sound three times. The ledger holds each
+certified device x offset exactly once, in build order, and the stations W1's causes create are
+where they land.
 """
 
 from fractions import Fraction
 
-from common.domain import DeviceSchedule, GeneratedSubjectPair
-from counterpoint.inversion_counter import inversion_counter
-from planner.entry_planner_mirror import mirror_stretto_viable
-
-
-# Development device arc (grounded in the Bach two-part inventions, BWV 775/780):
-# the subject re-enters densely under prime + INVERSION (~1/3 of entries, BWV775's
-# ~30%), with STRETTO concentrated near the dramaturgic peak. Augmentation and
-# diminution are fugue/sinfonia devices -- ABSENT from the two-part inventions --
-# so the invention/dialogue arc does not deploy them (a fugue may, on its own band).
-INVERSION_DEV_PERIOD: int = 3        # every 3rd development entry inverts (~30%)
-STRETTO_DEV_TENSION: float = 0.75    # stretto only near the dramaturgic peak
+from common.domain import Combination, ExhibitionLedger, GeneratedSubjectPair
 
 
 def certified_stretto_delays(pair: GeneratedSubjectPair) -> list[Fraction]:
@@ -45,74 +42,48 @@ def stretto_viable(pair: GeneratedSubjectPair) -> bool:
 
 
 def treatment_for(
+    *,
     span: str,
-    tension: float,
-    voice_count: int,
-    pair: GeneratedSubjectPair,
-    dev_index: int = 0,
-    on_structural_arrival: bool = False,
-    schedule: DeviceSchedule | None = None,
-) -> str:
-    """Select the contrapuntal DEVICE the subject enters under (entry_planner.md).
+    cause: str,
+    ledger: ExhibitionLedger,
+    station: str | None,
+    on_structural_arrival: bool,
+) -> tuple[str, Combination | None]:
+    """The DEVICE this entry enters under, and the ledger combination it EXHIBITS.
 
-    The development travels the tour keys re-stating the subject densely under a
-    device arc: prime between, INVERSION on a rotating ~1/3 schedule
-    (INVERSION_DEV_PERIOD), and STRETTO near the climax (STRETTO_DEV_TENSION) --
-    the shape a real invention's middle draws (BWV 775/780). Stretto requires a
-    viable offset on the pair -- the old generator's single scalar, or the DCP
-    library's certified viable offsets (`stretto_viable`).
+    The ledger already encodes both the pair's certification and the genre's device schedule
+    (`exhibition_ledger.build_ledger`), so neither reaches here. `cause` is carried for the trace
+    alone; `station` (`domain_development.DevelopmentPlan.station_for`) is what selects:
 
-    A stretto is REFUSED on a structural arrival (a key-area start or cadence): it
-    states the subject in BOTH voices, so it has no independent bass to plant the
-    arrival's chord root when the subject does not open on it -- the arrival would
-    sound unrooted, a fault the pre-grid entry gate cannot see (the harmonic grid
-    is planned after entries). There the peak inverts instead; its independent CS
-    can carry the root.
+      * `first_arrival` -- the inversion, whose independently constructed counter-line (#0368) can
+        plant the new key's chord root, which is why an inversion ON an arrival is legal;
+      * `far_point_pile` -- the next pile combination (a mirror stretto, then any further self
+        stretto). REFUSED on a structural arrival: a stretto states the subject in both voices, so
+        it has no independent bass to plant the arrival's root;
+      * `peroration` -- the best certified self offset, the piece's last word.
 
-    The table PROPOSES; _build_entry's realisation gate disposes: a proposed
-    device is admitted only if some anchor candidate renders fault-free, else the
-    entry falls back to statement (v1.1 item 2, finding #0009)."""
-    admits_stretto: bool = stretto_viable(pair) and not on_structural_arrival
-    # An inversion sets a free counter-line against the inverted subject (#0368); a pair against whose
-    # inversion none constructs and certifies admits no inversion entry, as one without an offset admits
-    # no stretto.
-    admits_inversion: bool = inversion_counter(pair) is not None
-    # The duetto's mirror stretto (bicinium_genre.md Device C/S2.2): the leader states the prime
-    # subject, the follower its own melodic INVERSION at a certified delay -- the fourth grail
-    # capability, the dramatic apex. Deployed only under the device schedule and only when the pair
-    # certifies one; like the self-stretto it states the subject in both voices, so it is REFUSED on
-    # a rooting arrival (no independent bass to plant the chord root). Off the schedule this is False
-    # for every entry, so the invention's peak is byte-identical.
-    admits_mirror_stretto: bool = (
-        schedule is not None
-        and schedule.deploy_mirror_stretto
-        and mirror_stretto_viable(pair)
-        and not on_structural_arrival
-    )
+    Every other caused entry is a statement. There is no fallback: `device_proposals` returns
+    exactly the planned treatment (ruling 2026-08-24), and an entry that renders no fault-free
+    candidate surfaces its residual fault for E010 rather than becoming something else."""
     if span == "exposition":
-        return "statement"
-    if span == "development":
-        if tension >= STRETTO_DEV_TENSION and voice_count >= 2:
-            # The peak deploys the tightest device: the duetto's mirror stretto when scheduled,
-            # else a self-stretto if the pair admits one (and the entry is not a rooting arrival),
-            # else the subject inverted against itself.
-            if admits_mirror_stretto:
-                return "mirror_stretto"
-            if admits_stretto:
-                return "stretto"
-            return "inversion" if admits_inversion else "statement"
-        if (
-            voice_count >= 2
-            and admits_inversion
-            and dev_index % INVERSION_DEV_PERIOD == INVERSION_DEV_PERIOD - 1  # lawcheck: L028 the pre-L028 rotating inversion schedule, moved verbatim from entry_planner_lines under M008 (#0368); its conversion to a drawn placement is in workflow/todo.md
-        ):
-            return "inversion"
-        return "statement"
+        return "statement", None
     if span == "peroration":
-        # The climactic entry driving into the close: the tightest statement (a
-        # stretto) when viable and not landing on a rooting arrival, else a plain
-        # statement.
-        if voice_count >= 2 and admits_stretto:
-            return "stretto"
-        return "statement"
-    assert False, f"Unknown span {span!r}"
+        assert not on_structural_arrival, (
+            f"the peroration ({cause!r}) lands on a structural arrival; W1's journey reservation "
+            f"(fingerprints_w1_form.md S4.7) puts the recap at least one subject after the tonic "
+            f"return, so no W1 plan can reach here")
+        return _placed(ledger.next_for(station="peroration"))
+    assert span == "development", f"Unknown span {span!r}"
+    if station == "first_arrival":
+        return _placed(ledger.next_for(station="first_arrival"))
+    if station == "far_point_pile" and not on_structural_arrival:
+        return _placed(ledger.next_for(station="far_point_pile"))
+    return "statement", None
+
+
+def _placed(combination: Combination | None) -> tuple[str, Combination | None]:
+    """The treatment a combination renders as, or a plain statement when the ledger holds none for
+    that station (a pair that certifies nothing -- lawful for the invention's line frame)."""
+    if combination is None:
+        return "statement", None
+    return combination.treatment(), combination

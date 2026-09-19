@@ -27,15 +27,25 @@ Bar proportions: first area ~35% of total; middle areas divide the
 span up to the tonic return equally; the tonic return begins at ~80%
 of total. All positions are rounded to whole bars.
 
-These arrival bars are a **proportional centre, not a final stamp.** A
-composition_model may re-place them once the subject pair and cadence spine are
-known, through its `align_journey` hook (`composition_model/base.align_journey`,
-applied by `formal_planner`): the imitative model snaps each arrival onto a
-development-entry START bar (`entry_planner.align_journey_to_entries`) so a new key
-is established by a subject entry in it and no entry or episode straddles a key
-change. The KEY SEQUENCE (L017, from `subject_key_path`) is preserved by the hook;
-only the bars move. `allocate_key_bars` owns the proportional placement; the hook
-owns the entry-aligned refinement.
+These arrival bars are a **proportional centre, not a final stamp**, and the jitter draws around
+that centre. A composition_model may BOUND the draw through its `journey_bounds` hook
+(`composition_model/base.journey_bounds`, splatted into `allocate_key_bars`), which hands
+`key_planner_arrival_jitter.jittered_journey` three keywords:
+
+- `min_area_bars` -- every later arrival at least this far from the previous;
+- `last_area_min_bars` -- bars reserved after the last arrival;
+- `first_arrival_min_bar` -- the earliest the first arrival may sit.
+
+All three default to `MIN_KEY_AREA_BARS`/bar 1, so a model that says nothing is unchanged. The
+IMITATIVE model passes its own (fingerprints W1 S4.7): a key arrival is ESTABLISHED by a subject
+statement preceded by an episode, so an area is one subject plus the shortest renderable episode,
+and the LAST area holds the return statement, its link, the peroration and the dominant
+preparation. A journey that cannot fit is REFUSED naming the fix, never squeezed.
+
+**The `align_journey` SNAP is retired** (2026-09-19). It re-placed each arrival onto the
+development's density-grid entry starts AFTER the fact; W1 deletes that grid, and moving an
+arrival to suit the entries is exactly the post-hoc repair D008 forbids. The bound is imposed at
+the draw instead. The KEY SEQUENCE (L017, from `subject_key_path`) was never touched by either.
 
 Asserts `total_bars >= 8`, ascending bar positions, and all bars in
 [1, total_bars].

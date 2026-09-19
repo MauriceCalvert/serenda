@@ -123,3 +123,17 @@ too.
   escaping sources refused.
 - Targeted gate: 999 passed. Its 2 failures were already red on master and are fixed here: `driver_refusal` was
   missing from `pyproject.toml`, and #0438's pedal seat typed `(0, 127)` instead of `FULL_MIDI_RANGE`.
+
+## Superseded mechanism (2026-09-19, fingerprints W1)
+
+The resolution above is intact as HISTORY and its premise is gone: `entry_planner_grid`
+(`development_starts` / `abutted` / `DEVELOPMENT_EPISODE_GAP_BARS`) and
+`entry_planner_alignment.align_journey_to_entries` are DELETED. There is no density grid to snap
+a key arrival onto, so the class of defect this finding names -- an arrival landing on a start no
+statement fits -- cannot recur by that route.
+
+What replaces it: the journey's arrivals are BOUNDED at the draw
+(`ImitativeModel.journey_bounds` -> `key_planner_arrival_jitter`), so an area is at least one
+subject plus the shortest renderable episode; the development is laid out per arrival SEGMENT
+(`planner.development_tiler`), so every arrival BEGINS a block and is stated by its first entry;
+and `plan_invariants_development.EveryArrivalStated` refuses a plan where one is not.

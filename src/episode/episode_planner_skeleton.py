@@ -1,11 +1,15 @@
-"""Paired-skeleton extraction and per-episode selection.
+"""Paired-skeleton EXTRACTION, and whether a voice exchange fits.
 
-Assembles the two-voice structural skeleton (subject zone + concurrent CS)
-for each subject zone, cycles skeleton sources across episodes, and decides
-whether voice exchange is feasible for a skeleton against a register.  The
-zone indexing/CS extraction lives in episode_planner_zone and the
-rhythmic-offset choice in episode_planner_offset.  Split out of
-episode_planner for M008 size.
+Assembles the two-voice structural skeleton (subject zone + concurrent CS) for each subject zone
+and decides whether voice exchange is feasible for a skeleton against a register. The zone
+indexing/CS extraction lives in episode_planner_zone and the rhythmic-offset choice in
+episode_planner_offset. Split out of episode_planner for M008 size.
+
+WHICH of the extracted skeletons an episode spins is no longer here: `_SKELETON_CYCLE` rotated the
+source by episode index, and fingerprints W1 replaced that clock with a choice conditioned on the
+gap's walked DEVICE (`episode_planner_material.skeleton_for`). The tuple below survives as the
+extraction ORDER -- the zones to try, not a rotation -- and the dict it fills is a CAPABILITY set:
+a one-bar subject has no tail zone, so the preference lists fall through to what exists.
 """
 from __future__ import annotations
 
@@ -42,10 +46,10 @@ def voice_exchange_viable(
 
 
 # ---------------------------------------------------------------------------
-# Skeleton source cycle for cross-episode variety
+# The zones extraction tries
 # ---------------------------------------------------------------------------
 
-_SKELETON_CYCLE: tuple[str, ...] = (
+_SKELETON_ZONES: tuple[str, ...] = (
     "kopfmotiv", "kadenz", "inverted_kopfmotiv", "fortspinnung",
 )
 
@@ -136,8 +140,8 @@ def extract_all_skeletons(
     Returns a dict keyed by source name, including each of "kopfmotiv",
     "kadenz", "fortspinnung", "inverted_kopfmotiv" whose zone boundaries
     produce a viable skeleton (>= 2 notes in each voice). At least one is
-    always present; episode selection cycles over whatever is available
-    (see _select_skeleton), so no single source is required.
+    always present; episode selection picks from whatever is available by the gap's device
+    (episode_planner_material.skeleton_for), so no single source is required.
 
     #0033: kopfmotiv is NOT guaranteed viable. A fast gesture head can fill
     the kopfmotiv zone with < 2 CS notes (e.g. a single sustained CS note
@@ -147,7 +151,7 @@ def extract_all_skeletons(
     """
     skeletons: dict[str, PairedSkeleton] = {}
 
-    for source in _SKELETON_CYCLE:
+    for source in _SKELETON_ZONES:
         if _zone_viable(pair=pair, source=source):
             skeletons[source] = extract_paired_skeleton(pair=pair, source=source)
 
@@ -159,26 +163,3 @@ def extract_all_skeletons(
     return skeletons
 
 
-# ---------------------------------------------------------------------------
-# Skeleton selection (per episode)
-# ---------------------------------------------------------------------------
-
-
-def _select_skeleton(
-    skeletons: dict[str, PairedSkeleton],
-    episode_index: int,
-) -> PairedSkeleton:
-    """Cycle through skeleton sources in priority order from episode_index,
-    returning the first one available.
-
-    Falls back to whatever viable skeleton exists when the preferred source
-    is absent (#0033: kopfmotiv is not guaranteed -- a fast gesture head can
-    leave only fortspinnung viable). extract_all_skeletons guarantees the
-    dict is non-empty, so the cycle below always returns.
-    """
-    for offset in range(len(_SKELETON_CYCLE)):
-        source: str = _SKELETON_CYCLE[(episode_index + offset) % len(_SKELETON_CYCLE)]
-        if source in skeletons:
-            return skeletons[source]
-    # Unreachable: the cycle covers every source and skeletons is non-empty.
-    return next(iter(skeletons.values()))

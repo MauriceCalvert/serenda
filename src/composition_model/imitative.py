@@ -18,6 +18,8 @@ from fractions import Fraction
 from pathlib import Path
 
 from common.constants import (
+    DOMINANT_PREP_BARS_FINAL,
+    MIN_EPISODE_BARS,
     SEED_FORM_JOURNEY_SALT,
     SEED_FORM_LEAD_SALT,
     SEED_FORM_TIER2_SALT,
@@ -30,9 +32,12 @@ from common.constants import (
 )
 from common.domain import (
     CadenceSpec,
+    DevelopmentPlan,
     DeviceSchedule,
     DramaturgicArc,
     EntrySpec,
+    EpisodeSpec,
+    ExhibitionLedger,
     FormalPlan,
     GeneratedSubjectPair,
     HarmonicGrid,
@@ -49,6 +54,9 @@ from exordium.exordium_recipe import answer_voices, load_recipe
 from exordium.exordium_span import render_exordium
 from entry.entry_renderer import render_entry
 from planner import entry_planner
+from planner.development_placer import plan_development
+from planner.entry_planner_spans import _entry_bars, _recap_bar
+from planner.exhibition_ledger import build_ledger, exhibition_line, mark_exchanges
 from imitative.imitative_journey import draw_route, invention_dwell
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_plan_invariants
@@ -190,22 +198,29 @@ class ImitativeModel(CompositionModel):
 
     # --- Seam 2: plan --------------------------------------------------------
 
-    def align_journey(
-        self,
-        *,
-        key_journey: list[tuple[int, str]],
-        pair: GeneratedSubjectPair | None,
-        voice_count: int,
-        cadences: list[CadenceSpec],
-    ) -> list[tuple[int, str]]:
-        """Snap each key arrival onto a development-entry start so nothing straddles
-        a key change (the engraver can then spell every note). KEY SEQUENCE (L017)
-        untouched -- only the arrival bars move."""
-        assert pair is not None, "the imitative model needs a subject pair"
-        return entry_planner.align_journey_to_entries(
-            key_journey=key_journey, pair=pair,
-            voice_count=voice_count, cadences=cadences,
-        )
+    def journey_bounds(self, *, brief: ResolvedBrief) -> dict[str, int]:
+        """The bars the development and the tonic return must hold, imposed on the arrival DRAW
+        (fingerprints W1 S4.7).
+
+        Every key arrival is ESTABLISHED by a subject statement, and W3's seam pivot needs the bar
+        before an arrival episode-owned, so an area is at least one subject plus the shortest
+        renderable episode, and the first arrival sits that far past the exposition. The LAST area
+        carries four things: the return statement, its link, the peroration and the dominant
+        preparation of the close. All four are arithmetic on real spans -- never a fraction of a
+        total -- and they are imposed HERE so nothing downstream has to move an arrival afterwards.
+        The key-arrival SNAP that used to do exactly that (`entry_planner_alignment`) is deleted
+        with this change (D008: nothing downstream repairs).
+
+        `brief.subject_length_bars` is the frame the subject library is INDEXED by, so it is the
+        statement's length; `build_spans` asserts the identity against the drawn pair."""
+        entry_bars: int = brief.subject_length_bars
+        return {
+            "min_area_bars": entry_bars + MIN_EPISODE_BARS,
+            "last_area_min_bars": (
+                2 * entry_bars + MIN_EPISODE_BARS + DOMINANT_PREP_BARS_FINAL),
+            "first_arrival_min_bar": (
+                1 + brief.voice_count * entry_bars + MIN_EPISODE_BARS),
+        }
 
     def build_spans(
         self,
@@ -229,11 +244,35 @@ class ImitativeModel(CompositionModel):
                 brief.seed + SEED_FORM_TIER2_SALT,
             ).choice([[0, 1], [1, 0]])
 
-        # The duetto device schedule (bicinium_genre.md S3): threaded (via DeviceSchedule.from_brief)
-        # to the entry and episode planners so the grail's certified devices deploy over the imitative
-        # spans. Every other genre leaves the brief knobs at their byte-neutral defaults, so
-        # `any_scheduled` is False and the planners behave exactly as today (additive proof S1.5).
-        entries: list[EntrySpec] = entry_planner.plan_entries(
+        # The EXHIBITION LEDGER (fingerprints W2) is built ONCE, here, before anything reads it:
+        # the development's pile draws its size against the ledger's own floor, the entries mark
+        # each combination as they place it, and the episodes read the exchanges out of it. The
+        # duetto device schedule (bicinium_genre.md S3) is what the ledger reads its deployable
+        # set from; every other genre leaves those knobs at their byte-neutral defaults, so its
+        # ledger holds only what the PAIR certifies.
+        schedule: DeviceSchedule = DeviceSchedule.from_brief(brief)
+        ledger: ExhibitionLedger = build_ledger(
+            pair=pair, schedule=schedule, stretto=brief.stretto)
+        entry_bars: int = _entry_bars(pair)
+        assert entry_bars == brief.subject_length_bars, (
+            f"the {brief.subject_length_bars}-bar subject frame drew a pair spanning "
+            f"{entry_bars} bar(s): the journey reservation (journey_bounds) was computed from the "
+            f"frame and the entry grid from the pair, so the two would disagree. Fix the library "
+            f"row's durations or the frame it is filed under")
+        development: DevelopmentPlan = plan_development(
+            brief=brief,
+            entry_bars=entry_bars,
+            key_journey=key_journey,
+            dev_start=1 + brief.voice_count * entry_bars,
+            recap_bar=_recap_bar(
+                cadences=cadences, key_journey=key_journey, entry_bars=entry_bars),
+            ledger=ledger,
+            cadence_bars=frozenset(
+                bar for c in cadences for bar in range(c.bar - c.bars + 1, c.bar + 1)),
+            tracer=tracer,
+        )
+        entries: list[EntrySpec]
+        entries, ledger = entry_planner.plan_entries(
             key_journey=key_journey,
             cadences=cadences,
             arc=arc,
@@ -241,12 +280,14 @@ class ImitativeModel(CompositionModel):
             voice_count=brief.voice_count,
             total_bars=total_bars,
             scoring=scoring,
+            development=development,
+            ledger=ledger,
             entry_voice_order=entry_voice_order,
             lead_strategy=brief.lead_strategy,
             # The woven lead schedule is seed-varied (A005: drawn in the
             # planner, replayed in the executor). round_robin ignores it.
             lead_rng=random.Random(brief.seed + SEED_FORM_LEAD_SALT),
-            schedule=DeviceSchedule.from_brief(brief),
+            schedule=schedule,
             answer_voices=answer_voices(brief.exordium),
             answer_runs=answer_step_runs(pair),
         )
@@ -255,7 +296,7 @@ class ImitativeModel(CompositionModel):
         # the bar (operator ruling 2026-08-21). Wrapped around plan_episodes -- above both the
         # planner and episode layers -- so it can call the mined grammar walker the episode layer
         # must not import (planner already imports episode).
-        episodes = assign_episode_progressions(
+        episodes: list[EpisodeSpec] = assign_episode_progressions(
             # voice_count gates the diminished-degree withholding: a two-voice episode
             # cannot state a root-position diminished triad, so the walk never plans one.
             plan_episodes(
@@ -268,17 +309,28 @@ class ImitativeModel(CompositionModel):
                 arc=arc,
                 scoring=scoring,
                 scope=brief.scope,
-                schedule=DeviceSchedule.from_brief(brief),
+                development=development,
+                recap_bar=_recap_bar(
+                    cadences=cadences, key_journey=key_journey, entry_bars=entry_bars),
+                ledger=ledger,
+                schedule=schedule,
             ),
             seed=brief.seed,
             voice_count=brief.voice_count,
         )
+        # The exchanges are the last combinations placed, so the ledger is complete only here.
+        ledger = mark_exchanges(ledger=ledger, episodes=episodes)
+        tracer.trace_decision(
+            exhibition_line(ledger=ledger, entries=entries, episodes=episodes))
         validate_plan_invariants(
             entries=entries,
             episodes=episodes,
             cadences=cadences,
             total_bars=total_bars,
             voice_count=brief.voice_count,
+            key_journey=key_journey,
+            development=development,
+            ledger=ledger,
         )
         harmonic_grid: HarmonicGrid = plan_harmonic_grid(
             key_journey=key_journey,
@@ -352,6 +404,7 @@ class ImitativeModel(CompositionModel):
             tracer.trace_render_span(spec=e, notes=entry_notes, plan=plan)
             tracer.trace_decision(
                 f"L2d Entry bar {e.bar}: treatment={e.treatment} "
+                f"cause={e.cause or '-'} combination={e.combination} "
                 f"delay={e.delay} octaves={ {v: o[0] for v, o in e.octaves.items()} }"
             )
         return notes

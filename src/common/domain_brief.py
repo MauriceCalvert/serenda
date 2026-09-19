@@ -203,6 +203,15 @@ class ResolvedBrief:
     # not off a slice (register_authority_specs.md S4.7/S4.8). Read from the genre YAML
     # `register_slice:` (M010: membership is data, never a genre name in code -- finding #0339).
     register_slice:         str = ""
+    # The promoted DEVICE GRAMMAR an imitative genre's development walks
+    # (data/grammars/device_schedule/<slice>.yaml): the walk cuts the development into a ground
+    # block and its panels, and the ground's trade cells draw their links from the same slice's
+    # mined entry spacing (fingerprints W1). "" = the genre declares none, which the imitative
+    # model REFUSES at plan time (L021: no default slice). DISTINCT from `schedule_type`, which is
+    # the device-schedule Form's own slice -- the composing-metre draw and the mined gate key on
+    # THAT, never on this one, so naming the invention's grammar here cannot route its metre
+    # through the inventions cell pool.
+    device_grammar:         str = ""
     # The corpus slice whose model plans (`data/models/<slice>/`) and promoted grammar
     # (`data/grammars/<slice>/`) a Form follows, named by the genre YAML's `plan_models:` (M010:
     # membership is DATA, never a genre name in code). The solo line follows ONE of its models per

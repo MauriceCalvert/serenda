@@ -14,6 +14,11 @@ form:                imitative
 # (data/mined/inventions/register_frame.yaml, the 15 two-part inventions -- floor_exception
 # ruling 2026-08-27). Declared here so no genre name lives in the driver (M010, finding #0339).
 register_slice:      inventions
+# The promoted DEVICE GRAMMAR the DEVELOPMENT walks (data/grammars/device_schedule/inventions.yaml):
+# the walk cuts the span into a ground block and its panels, and the ground's trade cells draw their
+# links from data/mined/inventions/entry_spacing.yaml. Distinct from `schedule_type` (the
+# device-schedule Form's own slice, which also keys the composing-metre draw and the mined gate).
+device_grammar:      inventions
 # Humanisation expressive intensity in [0, 1] (the one performance knob;
 # 0 = mechanical, ~1 = blatant). Twiddle to taste per genre.
 humanisation_intensity: 0.4

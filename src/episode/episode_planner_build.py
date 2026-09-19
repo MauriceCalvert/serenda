@@ -10,12 +10,17 @@ from __future__ import annotations
 import logging
 from fractions import Fraction
 
-from common.constants import EPISODE_DRIFT_CAP_DIATONIC
+from common.constants import COMPOUND_LINK_MIN_BARS, EPISODE_DRIFT_CAP_DIATONIC
 from common.domain import (
     DeviceSchedule,
     DramaturgicArc,
+    EntrySpec,
     EpisodeSpec,
+    EXCHANGE_DEVICES,
+    ExhibitionLedger,
     GeneratedSubjectPair,
+    LINK_DEVICE,
+    PANEL_DEVICES,
     PairedSkeleton,
     Scoring,
 )
@@ -29,10 +34,8 @@ from episode.episode_planner_schedule import (
     _compute_total_planned,
     _statement_span,
 )
-from episode.episode_planner_skeleton import (
-    _select_skeleton,
-    voice_exchange_viable,
-)
+from episode.episode_planner_material import lead_for_gap, skeleton_for
+from episode.episode_planner_skeleton import voice_exchange_viable
 from episode.episode_planner_transposition import transposition_for
 from episode.rhythm_transform import TransformSpec, select_transform
 
@@ -125,37 +128,42 @@ def _fill_schedule(
 def _exchange_and_compound(
     *,
     schedule: DeviceSchedule | None,
-    pair: GeneratedSubjectPair,
-    gap_idx: int,
+    ledger: ExhibitionLedger | None,
+    device: str,
+    panel_ordinal: int | None,
+    gap_bars: int,
     n_reps: int,
     skeleton: PairedSkeleton,
     register: dict[int, tuple[int, int]],
 ) -> tuple[int | None, int | None, bool]:
-    """(exchange_interval, exchange_at, compound_episode) for one gap.
+    """(exchange_interval, exchange_at, compound_episode) for one gap, chosen by its DEVICE.
 
-    The duetto EXHIBITS a certified double-counterpoint interval (bicinium_genre.md Device B),
-    cycling the scheduled 8/10/12 across the EXCHANGE episodes and FORCING the exchange (dropping the
-    ambitus `voice_exchange_viable` gate -- the certified interval lift, not a register swap, makes it
-    clean). Device E interleave (S3.3b): when implied polyphony is scheduled, ODD-index gaps carry the
-    compound two-band texture (no exchange) and EVEN-index gaps exhibit an exchange -- so no episode is
-    both, the near-3-voice texture interleaves with the exchange displays, and the exchange count thins
-    toward "each roughly once" (operator 2026-08-24). Every non-duetto genre has no schedule, so it
-    takes the generic ambitus-chosen exchange, byte-identical."""
-    certified_intervals: tuple[int, ...] = (
-        tuple(i for i in schedule.deploy_exchange if i in pair.invertible_at)
-        if schedule is not None else ()
-    )
-    schedule_compound: bool = schedule is not None and schedule.implied_polyphony
-    if schedule_compound and gap_idx % 2 == 1:  # lawcheck: L028 gap-index parity (odd/even), an identity, not cross-unit arithmetic
+    The odd/even interleave this replaces (ear-approved 2026-08-24, ruled out 2026-09-18) gave the
+    compound texture to odd gaps and an exchange to even ones, and cycled 8/10/12 across them -- so
+    a combination could sound twice and the texture alternated on nothing audible. Now:
+
+      * a voice EXCHANGE rides a two-voice MOVING panel (`EXCHANGE_DEVICES`: a sequence or a
+        modulation -- a pedal holds its bass and a solo sounds one voice, so neither can exchange),
+        at the interval the exhibition ledger assigns to that panel's ordinal. Beyond the certified
+        list the panel is a plain sequence. The certified interval is FORCED (the ambitus
+        `voice_exchange_viable` gate is dropped: the certified lift, not a register swap, makes it
+        clean);
+      * the COMPOUND carrier (Device E) takes a LINK gap of at least COMPOUND_LINK_MIN_BARS -- the
+        relief between two trades, where the two-band texture has room to read as two voices;
+      * a genre with no device schedule keeps the generic ambitus-chosen exchange, on panels only.
+
+    No episode is ever both, because a link is never a panel."""
+    if (schedule is not None and schedule.implied_polyphony
+            and device == LINK_DEVICE and gap_bars >= COMPOUND_LINK_MIN_BARS):
         return None, None, True
-    if certified_intervals:
-        # Two plain indices selecting an interval: exch_ord is the gap's position among the exchange
-        # episodes (every 2nd gap when compound is interleaved), then a cyclic index into the list.
-        exch_ord: int = gap_idx // 2 if schedule_compound else gap_idx  # lawcheck: L028 gap-index step, an identity like degree % 7, not cross-unit arithmetic
-        return certified_intervals[exch_ord % len(certified_intervals)], n_reps // 2, False  # lawcheck: L028 cyclic index into the certified-interval list, not cross-unit arithmetic
+    if device in EXCHANGE_DEVICES and ledger is not None and panel_ordinal is not None:
+        owed: int | None = ledger.exchange_for_panel(panel_ordinal=panel_ordinal)
+        if owed is not None:
+            return owed, n_reps // 2, False
     exchange: int | None = (
         n_reps // 2
-        if n_reps >= 3 and voice_exchange_viable(skeleton=skeleton, register=register)
+        if device in PANEL_DEVICES and n_reps >= 3
+        and voice_exchange_viable(skeleton=skeleton, register=register)
         else None
     )
     return None, exchange, False
@@ -175,10 +183,19 @@ def _plan_one_episode(
     scope: str,
     bl: Fraction,
     transforms: list[TransformSpec],
+    device: str,
+    previous_entry: EntrySpec | None,
+    panel_ordinal: int | None = None,
+    ledger: ExhibitionLedger | None = None,
     schedule: DeviceSchedule | None = None,
 ) -> EpisodeSpec | None:
-    """Plan one gap into an EpisodeSpec, or None for a zero-bar gap. `schedule` carries the
-    duetto's device exhibition (bicinium_genre.md Device B); None for every other genre."""
+    """Plan one gap into an EpisodeSpec, or None for a zero-bar gap.
+
+    `device` is the walked block this gap realises (`DevelopmentPlan.device_at_gap`): it chooses
+    the skeleton source, and with `panel_ordinal` and the exhibition `ledger` it chooses the voice
+    exchange. `previous_entry` is the statement this episode answers -- its lead voice hands off,
+    its treatment carries material continuity. `schedule` carries the duetto's device knobs
+    (bicinium_genre.md Device B/E); None for every other genre."""
     if gap_bars <= 0:
         return None
 
@@ -188,9 +205,11 @@ def _plan_one_episode(
         key_journey=key_journey, bar=gap_start + gap_bars - 1,
     )
 
-    # 2. Select skeleton
-    skeleton: PairedSkeleton = _select_skeleton(
-        skeletons=skeletons, episode_index=gap_idx,
+    # 2. Select skeleton -- by what this gap IS (the walked device), not by its index
+    layout: VoiceLayout = voice_layout.dense(voice_count=voice_count)
+    skeleton: PairedSkeleton = skeleton_for(
+        device=device, skeletons=skeletons,
+        previous_entry=previous_entry, layout=layout,
     )
 
     # 3. Transposition interval
@@ -218,14 +237,14 @@ def _plan_one_episode(
         gap_bars=gap_bars,
     )
 
-    # 7. Lead of the skeleton's outer pair alternates between the two
-    # outer voices, starting at the bottom voice. For two voices that is
-    # {1, 0}; for a three-voice consort {2, 0} (the middle voice is
-    # layered, not a skeleton line -- three_voice_texture.md T1b). Both are the
-    # layout's OUTER seats, named rather than re-derived as `voice_count - 1` (#0156);
-    # the lead may be the LOW voice, so it is never collapsed to the top.
-    layout: VoiceLayout = voice_layout.dense(voice_count=voice_count)
-    lead_voice: int = layout.bass if gap_idx % 2 == 0 else layout.top
+    # 7. Lead of the skeleton's outer pair: the HAND-OFF -- whichever outer voice did not lead
+    # the entry this episode answers. For two voices that is {1, 0}; for a three-voice consort
+    # {2, 0} (the middle voice is layered, not a skeleton line -- three_voice_texture.md T1b).
+    # Both are the layout's OUTER seats, named rather than re-derived as `voice_count - 1`
+    # (#0156); the lead may be the LOW voice, so it is never collapsed to the top. The retired
+    # `gap_idx % 2` alternation rotated on a position in the gap list, which is exactly the clock
+    # L028 forbids -- and a listener cannot hear a gap index.
+    lead_voice: int = lead_for_gap(previous_entry=previous_entry, layout=layout)
 
     # 8. Register and octaves
     register: dict[int, tuple[int, int]] = _compute_register(
@@ -242,8 +261,8 @@ def _plan_one_episode(
     follower_schedule: tuple[str, ...] = transform_schedule
 
     exchange_interval, exchange, compound_episode = _exchange_and_compound(
-        schedule=schedule, pair=pair, gap_idx=gap_idx, n_reps=n_reps,
-        skeleton=skeleton, register=register,
+        schedule=schedule, ledger=ledger, device=device, panel_ordinal=panel_ordinal,
+        gap_bars=gap_bars, n_reps=n_reps, skeleton=skeleton, register=register,
     )
 
     opening_oct: dict[int, int] = {
@@ -276,6 +295,7 @@ def _plan_one_episode(
             and exchange_interval == 10
         ),
         implied_polyphony=compound_episode,
+        device=device,
         # Drift-capped episodes end in a directed free tail that
         # settles near the final statement's own anchor (the next
         # span re-anchors independently).

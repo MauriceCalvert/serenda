@@ -18,62 +18,17 @@ import yaml
 from brief.brief_keys import BRIEF_KEYS, BRIEF_ONLY_KEYS, GENRE_FILE_KEYS
 from brief.brief_resolver_genre import _load_and_overlay
 from common.constants import _ROOT
+from tests.brief_key_scan import (
+    READ_BY_CONCATENATION,
+    READ_TO_REFUSE,
+    keys_read_by_the_readers,
+    literal_keys_read,
+)
 from tests.genre_fixture import a_composable_genre
 
 _GENRES: Path = _ROOT / "data" / "genres"
 _BRIEFS: Path = _ROOT / "briefs"
 # The modules handed a genre/brief dict, and the names they hold it under.
-_READER_SOURCES: tuple[Path, ...] = (
-    *sorted((_ROOT / "src" / "brief").glob("*.py")),
-    *sorted((_ROOT / "src" / "composition_model").glob("*.py")),
-    _ROOT / "src" / "driver.py",
-    _ROOT / "src" / "driver_scoring.py",
-)
-_DICT_NAMES: frozenset[str] = frozenset({"merged", "brief", "brief_dict", "pf", "genre_file"})
-# Read only to be refused by NAME (the retired Form-axis field): read, and never legal.
-_READ_TO_REFUSE: frozenset[str] = frozenset({"composition_model"})
-# Legal, but invisible to a literal scan: CanonEngineModel.journey_labels reads
-# `"development_journey_" + mode_key`.
-_READ_BY_CONCATENATION: frozenset[str] = frozenset({
-    "development_journey_major", "development_journey_minor",
-})
-
-
-def _string_key(node: ast.AST) -> set[str]:
-    """The key when `node` is a string literal, else nothing."""
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        return {node.value}
-    return set()
-
-
-def _names_a_dict(node: ast.AST) -> bool:
-    return isinstance(node, ast.Name) and node.id in _DICT_NAMES
-
-
-def _key_read_by(node: ast.AST) -> set[str]:
-    """The literal key `node` reads off a genre/brief dict: `d["k"]`, `d.get("k", ...)`, `"k" in d`."""
-    if isinstance(node, ast.Subscript) and _names_a_dict(node.value):
-        return _string_key(node.slice)
-    if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
-            and node.func.attr == "get" and _names_a_dict(node.func.value) and node.args):
-        return _string_key(node.args[0])
-    if (isinstance(node, ast.Compare) and len(node.ops) == 1
-            and isinstance(node.ops[0], (ast.In, ast.NotIn)) and _names_a_dict(node.comparators[0])):
-        return _string_key(node.left)
-    return set()
-
-
-def _literal_keys_read(source: str) -> set[str]:
-    return {key for node in ast.walk(ast.parse(source)) for key in _key_read_by(node)}
-
-
-def _keys_read_by_the_readers() -> set[str]:
-    return {
-        key for path in _READER_SOURCES
-        for key in _literal_keys_read(path.read_text(encoding="utf-8"))
-    }
-
-
 def _genre_copy_with(tmp_path: Path, **extra: object) -> str:
     """A shipped genre file copied into `tmp_path` with `extra` keys added; returns its stem."""
     stem: str = a_composable_genre()
@@ -145,7 +100,7 @@ def check_the_retired_form_field_keeps_its_rename_message(tmp_path: Path) -> Non
 
 def check_every_key_a_reader_reads_is_legal() -> None:
     """The allowlist covers its readers: no reader reads a key the allowlist would refuse."""
-    illegal: set[str] = _keys_read_by_the_readers() - BRIEF_KEYS - _READ_TO_REFUSE
+    illegal: set[str] = keys_read_by_the_readers() - BRIEF_KEYS - READ_TO_REFUSE
     assert not illegal, (
         f"readers read {sorted(illegal)}, which brief_keys does not declare -- add each to its "
         f"reader's set in src/brief/brief_keys.py"
@@ -155,8 +110,8 @@ def check_every_key_a_reader_reads_is_legal() -> None:
 def check_every_legal_key_has_a_reader() -> None:
     """The allowlist keeps nothing its readers dropped: every legal key is read, save the keys read
     by concatenation. No unread key is kept legal -- the one there was, `name`, is retired (#0380)."""
-    unread: set[str] = set(BRIEF_KEYS) - _keys_read_by_the_readers()
-    expected: frozenset[str] = _READ_BY_CONCATENATION
+    unread: set[str] = set(BRIEF_KEYS) - keys_read_by_the_readers()
+    expected: frozenset[str] = READ_BY_CONCATENATION
     assert unread == expected, (
         f"legal but read by no reader: {sorted(unread)}; expected exactly {sorted(expected)} -- "
         f"retire the key from src/brief/brief_keys.py, or wire it"
@@ -177,5 +132,5 @@ def check_the_reader_scan_catches_an_undeclared_read() -> None:
         "    second = brief['other_typo']\n"
         "    return 'third_typo' in merged\n"
     )
-    reported: set[str] = _literal_keys_read(source) - BRIEF_KEYS - _READ_TO_REFUSE
+    reported: set[str] = literal_keys_read(source) - BRIEF_KEYS - READ_TO_REFUSE
     assert reported == {"typo_knob", "other_typo", "third_typo"}, reported

@@ -398,12 +398,16 @@ until the rhythm plan exists (refused 2026-09-15, so those 60 need another route
 * **interpolation over position** — the whole of `arc_planner` (7 sites), `melody_skeleton_contour`,
   `gait_renderer_melody_walk._arch_offset`, `solver_path`'s `phrase_frac`;
 * **moduli** — `_RELIEF_PERIOD = 3`; `_PEER_SHAPE_CYCLE[bar_index % 7]`; `_develop_specs`' `i % 2`;
-  inversion on `dev_index % INVERSION_DEV_PERIOD`; `PRELUDE_FORMS[seed % len(...)]`, which picks the
+  ~~inversion on `dev_index % INVERSION_DEV_PERIOD`~~ (RETIRED 2026-09-19, fingerprints W1: the
+  inversion stands on the first non-home key ARRIVAL, drawn from the exhibition ledger);
+  `PRELUDE_FORMS[seed % len(...)]`, which picks the
   *form* by a seed modulus; `cadence_policy_select`'s `variant % len(allowed)` in three places,
   which is the identical-close root;
 * **thresholds on a fabricated curve** — `tension >= 0.7` picks the suspension type,
   `TENSION_DENSE_THRESHOLD = 0.65` the rhythm transform, `FRAGMENTATION_TENSION_THRESHOLD = 0.6`
-  fragmentation, `STRETTO_DEV_TENSION = 0.75` stretto. The curve is itself `f(bar / total_bars)`, so
+  fragmentation, ~~`STRETTO_DEV_TENSION = 0.75` stretto~~ (RETIRED 2026-09-19, fingerprints W2:
+  every device is placed at a journey STATION from the per-piece exhibition ledger, and the entry
+  path reads no tension at all). The curve is itself `f(bar / total_bars)`, so
   the arithmetic reaches into the counterpoint.
 
 **The common root:** `planner/formal_planner.py:197` draws the piece's length up front, and every

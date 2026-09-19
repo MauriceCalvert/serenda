@@ -2,7 +2,7 @@
 
 L002 governs where each constant lives: cross-module or normative here, single-module
 private to that module, single-function local to it. The module-private ones are NOT
-here by design -- `_HULL_MAX_WEIGHT` and `_WEIGHT_MAX_ATTEMPTS` belong to axis_hull.py,
+here by design -- `_WEIGHT_MAX_ATTEMPTS` belongs to axis_hull.py,
 `_QUOTE_MAX_ATTEMPTS` to axis_quote.py, and the S9 statistics to axis_distribution.py,
 each beside its only reader. The per-slice planner-axis artefact and the rhythm plan were
 refused 2026-09-15 (planner_authority_rejected.md S9); the constants only they read went
@@ -81,6 +81,11 @@ REG_FRAME_SALT_BASES: tuple[int, ...] = (
 
 # --- The hull blend (R5, R4e) -------------------------------------------------------
 HULL_BLEND_K:          int = 3      # R4e "k >= 3", at its floor; read by S6.4
+HULL_MAX_WEIGHT:     float = 0.50   # the cap on any ONE member's simplex weight, so a blend can
+                                    # never collapse onto one movement's fingerprint (R5). Moved
+                                    # here from axis_hull._HULL_MAX_WEIGHT when the imitative
+                                    # development's trade-link draw became its second reader
+                                    # (fingerprints W1, planner.development_links) -- L002.
 HULL_MIN_POPULATION:   int = 16     # read by every hull artefact's loader and mine. 15 is
                                     # exactly the census size R5 calls unsafe, so 16 is the
                                     # first it does not -- and 15 is the inventions slice's size.

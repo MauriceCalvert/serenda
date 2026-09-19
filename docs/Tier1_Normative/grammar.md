@@ -235,6 +235,17 @@ genre           ::= form: STRING                          # the retired `composi
                                                           # population and a second `theme_entry_*`
                                                           # series since 2026-09-18; the loader reads
                                                           # its `bars:` mapping and nothing else
+                    device_grammar: STRING                # optional; the promoted device grammar an
+                                                          # IMITATIVE genre's development walks
+                                                          # (data/grammars/device_schedule/<slice>.yaml).
+                                                          # One folder name, never a path: `/`, `\`,
+                                                          # `.` and `..` are refused. The ground's
+                                                          # trade links are drawn from the same
+                                                          # slice's entry_spacing.yaml. DISTINCT from
+                                                          # schedule_type, which is the device-schedule
+                                                          # Form's own slice and also keys the metre
+                                                          # draw. An imitative genre declaring none is
+                                                          # REFUSED at plan time (L021)
                     subject_rhythm_source: "inventions" | "canon"
                                                           # optional; default "inventions". WHICH mined
                                                           # table the product-A composer draws its

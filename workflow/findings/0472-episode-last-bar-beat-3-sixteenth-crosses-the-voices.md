@@ -55,3 +55,24 @@ produced the crossing, which no by-construction gate sees.
 Trace one repro to the seat that places the beat-3 sixteenth of the episode's closing bar: which rep, which pitch,
 which gate should have seen it (#0438's note: the emit gate covers alone only "the post-seat pedal reps that no
 by-construction gate sees"). Fix at the producing seat; never loosen the assert (D010).
+
+## Further sighting: fingerprints W1/W2, 2026-09-19 (`s/fingerprints-s2`)
+
+The same gate, the same shape, and the rate is UNCHANGED -- which is the useful part of this
+sighting. Over invention keys C/G/Am/Dm x seeds 1000-1002:
+
+| | master `b5c6baac` | W1+W2 |
+|---|---|---|
+| error-clean cells | 8 of 12 | 8 of 12 |
+| hard aborts on this gate | 1 (Am/1000) | 1 (**C/1000**) |
+| cells with errors | G/1002 (12), Am/1002 (1), Dm/1002 (1) | the same three, the same counts |
+
+W1 changes which voice leads which episode (the hand-off replaces `gap_idx % 2`) and which bars
+the episodes occupy, so a different seed reaches the defect -- exactly what this finding already
+records for the register-neutral branch ("different seeds reach the same defect; the defect itself
+is on master"). C/1000's crossing is in the dominant-preparation episode (bars 34-35 of 37), the
+last bars of a two-bar episode, soprano below bass.
+
+**Consequence for the fingerprints campaign:** invention C/1000 is the reference cell of the
+matrix and it does not compose. The audition of W1/W2 is blocked on this finding, the way #0481
+blocks the SG audition.
