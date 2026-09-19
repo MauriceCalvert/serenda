@@ -1,5 +1,5 @@
 ---
-id: 491
+id: 493
 slug: suspension-tie-swallows-a-subjects-own-repeated-note
 severity: high
 disposition: implemented
@@ -7,6 +7,8 @@ scope: theory/harmony_realise
 rules: [A007, D008]
 blocked_by: []
 ---
+
+<!-- filed as #0491 on s/mid-subject-import; renumbered to #0493 on integration, master having taken that id (CLAUDE.md: cross-branch id collisions are expected; the integrator renumbers). -->
 
 # The suspension tie identified a suspension by its silhouette, and rewrote 17% of the library
 
@@ -90,7 +92,10 @@ nothing downstream infers anything. That requires the rhythm/pitch ordering to c
 become a field the representation carries, and it would let this function be deleted rather than
 corrected. Left open deliberately; the correctness bug is closed.
 
-Related: `theory.metre.is_strong_beat_onset` applies a `% 2` alternation to the bar's beats, so a
-3-beat bar reports beats 1 AND 3 strong. Beat 3 of 3/4 is the classic weak beat, and a sarabande's
-accent is on beat 2, which it calls weak. 24 modules read that predicate and `minuet`, `sarabande`
-(3/4) and `hornpipe` (3/2) ship on it. Separate defect, not filed here.
+Related, and FIXED in the same branch: `theory.metre.is_strong_beat_onset` applied a `% 2`
+alternation to the bar's beats, so a 3-beat bar reported beats 1 AND 3 strong -- beat 3 of 3/4 being
+the classic weak beat. A bar that does not divide into whole groups now accents its downbeat alone.
+That correction exposed a third instance of the same conflation: the gait read the ACCENT to place
+its melody's chord tones when it wanted the PULSE a dance treads, so `is_pulse_onset` is now its own
+predicate (the gait, the continuo and the arioso accompaniment read it; all three already called the
+result `pulses`).

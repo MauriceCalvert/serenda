@@ -1,5 +1,5 @@
 ---
-id: 490
+id: 492
 slug: countersubject-figure-mine-is-4-4-only
 severity: medium
 disposition: open
@@ -7,6 +7,8 @@ scope: counterpoint/cs_build
 rules: []
 blocked_by: []
 ---
+
+<!-- filed as #0490 on s/mid-subject-import; renumbered to #0492 on integration, master having taken that id (CLAUDE.md: cross-branch id collisions are expected; the integrator renumbers). -->
 
 # The countersubject figure mine is 4/4-only, so no imitative piece can be composed in 3/4
 

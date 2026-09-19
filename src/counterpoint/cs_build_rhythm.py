@@ -7,7 +7,18 @@ Bach's countersubject answers its subject's rhythm, it does not copy it: per bea
 drawn from the mine's row for the subject's own attacks in that beat, which 16th slots they strike from the mine's
 patterns for that many attacks, and which figure they make from the figures beats of that many attacks made. A
 beat of no attack HOLDS the previous note; the first beat always strikes its downbeat, because the countersubject
-enters with its subject (a rest is not constructed). Only the 4/4 crotchet beat is mined; any other metre refuses.
+enters with its subject (a rest is not constructed).
+
+The mine is a CROTCHET-BEAT table, not a 4/4 table: the buckets are taken per crotchet and the draw reads only
+per-beat rows, so nothing here knows what a bar is. Any x/4 metre therefore works unchanged -- a 3/4 bar is three
+crotchet beats -- and the metre decides only the beat COUNT. A denominator other than 4 is a different beat (6/8's
+is a dotted crotchet) and genuinely has no patterns; that refuses.
+
+Caveat, recorded rather than hidden (#0492): the mine's `beat_patterns` table was filtered by the MINER to 4/4
+movements (183 of its 420 beats), a metre test standing in for a beat-length test, so Bach's own 3/4 and 2/4
+crotchet beats are missing from it while its sibling tables pool every metre. Drawing a 3/4 line here uses
+patterns measured on 4/4 crotchet beats -- sound on the crotchet-beat abstraction the whole table is built on,
+but not yet measured on 3/4's own.
 """
 import random
 from dataclasses import dataclass

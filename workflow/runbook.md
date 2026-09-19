@@ -509,7 +509,7 @@ note no skeleton can SPELL (a chromaticism the diatonic legal set cannot carry).
 
 Your subject picks its own harmony: every skeleton is enumerated with its FINAL slot drawn, not
 pinned to V, so a line that cadences onto its tonic has somewhere to live. A non-4/4 subject
-imports, but no imitative piece can be composed in another metre yet (#0490). Everything *else* the composer checks (six notes, two note values before the close, no
+imports, but no imitative piece can be composed in another metre yet (#0492). Everything *else* the composer checks (six notes, two note values before the close, no
 augmented second, no oscillation) is REPORTED and not enforced — it is your subject.
 
 **Do not expect a prize.** A grail turns up in 0.04% of swept pairs; yours will almost certainly
