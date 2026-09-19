@@ -32,6 +32,15 @@ def clock(*, windows: tuple[LineWindow, ...], plan: ModelPlan, bass: tuple[BassA
     windows that sound a bass is a DIFFERENT pitch: each window's own bass, which MOVES inside a free bar,
     where this model plans one anchor for the whole bar (S14.7.3).
 
+    A PEDAL bar draws the same way, from `clock.strikes_pedal` (operator ruling 2026-09-19: *"stop
+    focussing on 'this piece' 'that piece'. generalise"*). It used to be EXACT -- every window carrying,
+    every one pinned open -- justified as the modal strike period, and that period was measured on BWV
+    1007, which is the family's outlier: its six pedal runs are the only ones the mine classes "every
+    figure window or faster" among the preludes. Pooled over the grammar's family a pedal bar strikes
+    2.078 times with MODE 1 (S17.2), where exactness gives 2 on a 1007-shaped bar and 3 on a 1009-shaped
+    one. The free/pedal split stays, because it survives pooling (1.466 against 2.078); only the
+    exemption goes.
+
     The carrying windows are the bar's FIRST ones. The bass front-loads -- it opens the bar 0.45-0.51 --
     and the top arrives at a LATER onset 0.70-0.79 of the time (S13.2), so the roof belongs in the windows
     the bass has left. That asymmetry is measured; an even spread of two strikes over three windows is not.
@@ -46,12 +55,11 @@ def clock(*, windows: tuple[LineWindow, ...], plan: ModelPlan, bass: tuple[BassA
 
     A carrying window OPENS on the anchor at `opens_window` (0.524 / 0.437), and that second draw is what
     makes the period audible -- a strike somewhere in an eight-sixteenth window can fall on any of them.
-    Over a PEDAL the clock is exact rather than drawn: those runs are measurably periodic (1007's are 8,
-    8, 2, 8, 8, 16, 8, 2 onsets), it is where a listener can hold a second voice at all, and it is the
-    MODE of `clock.strikes_pedal` in both models -- which is asserted here, so a model whose pedal habit
-    is not every window fails loudly instead of being made exact against its own measurement."""
+    It is drawn over a PEDAL too, at the same rate: the family's share of figure windows whose first bass
+    strike is at slot 0 is 0.436-0.459 however the family is sliced (S17.2), nowhere near the 1.0 that
+    forcing it gave, and that forced pin was 29% of a piece's cells pinned to the bar's lowest note --
+    what held the tessitura down (S15.4)."""
     per_bar = 1 + max(one.figure for one in windows)
-    _assert_pedal_is_exact(plan=plan, per_bar=per_bar)
     held = {a.bar for a in bass if a.kind == _PEDAL}
     final = (windows[-1].seat.bar, windows[-1].figure)
     carries: dict[tuple[int, int], bool] = {}
@@ -67,37 +75,22 @@ def clock(*, windows: tuple[LineWindow, ...], plan: ModelPlan, bass: tuple[BassA
             # would force the whole climb inside one bar, which no seam the family makes can join.
             carries[key], opens[key] = one.figure == 0, False
             continue
-        if one.seat.bar in held:
-            carries[key], opens[key] = True, True
-            continue
         if one.seat.bar not in counts:
-            counts[one.seat.bar] = _carrying(plan=plan, per_bar=per_bar, rng=rng)
+            counts[one.seat.bar] = _carrying(plan=plan, per_bar=per_bar,
+                                             pedal=one.seat.bar in held, rng=rng)
         carries[key] = one.figure < counts[one.seat.bar] or key == final
         opens[key] = carries[key] and rng.random() < plan.clock.opens_window
     return (tuple(carries[(one.seat.bar, one.figure)] for one in windows),
             tuple(opens[(one.seat.bar, one.figure)] and one.opens_figure for one in windows))
 
 
-def _carrying(*, plan: ModelPlan, per_bar: int, rng: RngSource) -> int:
-    """How many of a FREE bar's figure windows sound its anchor, drawn from the model's own histogram.
+def _carrying(*, plan: ModelPlan, per_bar: int, pedal: bool, rng: RngSource) -> int:
+    """How many of a bar's figure windows sound its anchor, drawn from the histogram for its context.
 
     A bar measured at more strikes than it has windows carries all of them: the surplus is one window
     struck twice, which is the cell's business and not the clock's, so those histogram rows pool."""
     return pick(options=[(float(bars), min(strikes, per_bar))
-                         for strikes, bars in plan.clock.strikes(pedal=False)], rng=rng)
-
-
-def _assert_pedal_is_exact(*, plan: ModelPlan, per_bar: int) -> None:
-    """The exact pedal clock, checked against the measurement it claims (S14.7.4).
-
-    Over a pedal every window carries; the model's own `strikes_pedal` must say that is its commonest
-    bar, or the exactness is an invention. 1007's mode is 2 of its 2 windows and 1009's is 3 of its 3."""
-    found = plan.clock.strikes(pedal=True)
-    mode = max(found, key=lambda row: row[1])[0]
-    assert mode >= per_bar, (
-        f"{plan.model}: the commonest pedal bar sounds its anchor {mode} time(s) but the bar holds "
-        f"{per_bar} figure window(s), so an exact pedal clock would strike more often than the model "
-        f"ever does; its strikes_pedal histogram is {dict(found)}")
+                         for strikes, bars in plan.clock.strikes(pedal=pedal)], rng=rng)
 
 
 def floors(*, windows: tuple[LineWindow, ...], struck: tuple[bool, ...],

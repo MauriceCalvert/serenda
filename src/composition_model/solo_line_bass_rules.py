@@ -1,10 +1,16 @@
 """The solo line's bass anchors: what the ARCHITECTURE fixes, bar by bar (S3d, cello_prelude.md S8.13).
 
 The anchors are drawn as one chain over SEGMENTS: a pedal run is one segment (every bar of it on one
-pitch), the arch's close is one (every bar on the final bass), every other bar is its own. Each segment
-offers its pitches inside the band, with an emission weight:
+pitch), the piece's FINAL BAR is one (the final bass), every other bar is its own. Each segment offers
+its pitches inside the band, with an emission weight:
 
-- the CLOSE: the tonic on its lowest seat in the band, the final bass (3 of 3 in the family);
+- the FINAL BAR: the tonic on its lowest seat in the band, the final bass (3 of 3 in the family). It is
+  the final BAR and not the arch's close phase, which is S17.5's correction: the measured fact is about
+  one bar, and pinning the whole phase to it removed the cadence. Bach's close bass LEAVES the tonic --
+  1008's is the dominant A2 for four bars and then D2, and 1009's is C2 for five, then C4, then E2,
+  then C2 -- so 2 of 3 of the family disagree with "every bar of the close on the final bass" and the
+  third has a one-bar close and cannot disagree. A close-phase bar is owned like any other: a pedal bar
+  if a model pedal covers it, a root bar inside a rooted chain, otherwise free;
 - a pedal BLOCK whose pitch class is an open string: that string (5 of 5 in the major models);
 - any other pedal: its pitch class in every octave of the band;
 - a bar of a chain whose bass is its ROOT: the bar's root in every octave;
@@ -57,11 +63,11 @@ def member_of(*, pitch: int, chord: Chord) -> str:
 def segments(*, plan: ModelPlan, chords: tuple[Chord, ...], grammar: BassGrammar) -> tuple[Segment, ...]:
     """Every bar in exactly one segment, in order, each offering at least one pitch."""
     assert len(chords) == plan.bars, f"{plan.model}: {len(chords)} chords for {plan.bars} bars"
-    close = next(a.first_bar for a in plan.arch if a.name == _CLOSE)
-    assert all(p.last_bar < close or p.first_bar >= close for p in plan.pedals), (
-        f"{plan.model}: a pedal run straddles the close at bar {close}; which of them holds its bass is undecided")
+    assert not any(p.first_bar <= plan.bars <= p.last_bar for p in plan.pedals), (
+        f"{plan.model}: a pedal run covers the final bar {plan.bars}; which of them holds its bass -- the "
+        f"pedal's pitch or the final tonic -- is undecided")
     out = []
-    for owner, bars in groupby(range(1, plan.bars + 1), key=lambda bar: _owner(plan=plan, bar=bar, close=close)):
+    for owner, bars in groupby(range(1, plan.bars + 1), key=lambda bar: _owner(plan=plan, bar=bar)):
         found = tuple(bars)
         options = _options(plan=plan, owner=owner, chord=chords[found[0] - 1], grammar=grammar)
         assert options, f"{plan.model} bars {found[0]}-{found[-1]}: no {owner[0]} anchor fits the band {grammar.band}"
@@ -69,9 +75,14 @@ def segments(*, plan: ModelPlan, chords: tuple[Chord, ...], grammar: BassGrammar
     return tuple(out)
 
 
-def _owner(*, plan: ModelPlan, bar: int, close: int) -> tuple[str, int]:
-    """What decides the bar's anchor, and which instance of it: bars sharing an owner are one segment."""
-    if bar >= close:
+def _owner(*, plan: ModelPlan, bar: int) -> tuple[str, int]:
+    """What decides the bar's anchor, and which instance of it: bars sharing an owner are one segment.
+
+    Only the piece's FINAL BAR is the close's (S17.5). Every other bar of the arch's close phase is owned
+    the way any bar is, so the harmony there is the walk's and the cadence survives: reading the whole
+    phase as one tonic segment is what left a 1009-shaped close with no dominant under any of its eight
+    bars, which a blind reader heard as a plagal wash."""
+    if bar == plan.bars:
         return _CLOSE, 0
     pedal = next((i for i, p in enumerate(plan.pedals) if p.first_bar <= bar <= p.last_bar), None)
     if pedal is not None:

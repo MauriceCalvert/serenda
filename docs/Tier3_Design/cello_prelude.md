@@ -2632,3 +2632,63 @@ And `census.yaml`'s `strikes_per_bar`, pooled over the grammar's family:
 - **The risk is the thing he approved.** The bass sounds less often and lands on the beat less often, so
   the two-strand effect of S14.4 may weaken. That is his ear's call and he has asked for the change; the
   measurement says the current setting is one piece's habit imposed on the family.
+
+### 17.5 The close's BASS was one pitch for eight bars, and that is why it had no cadence [MEAS]
+
+`solo_line_bass_rules` owned every bar from the arch's close phase onward as ONE segment on ONE pitch --
+its docstring: *"the arch's close is one (every bar on the final bass)"*, justified as *"the final bass
+(3 of 3 in the family)"*. The measured fact is about the final BAR (S8.13); it was generalised to a phase
+of up to eight bars. **The family disagrees in every case that can disagree:**
+
+| | close bars | distinct bass pitches | what the bass does |
+|---|---|---|---|
+| 1007 | 1 (bar 42) | 1 -- G2 | its close IS one bar, so it cannot disagree |
+| 1008 | 5 (59-63) | **2** | the DOMINANT A2 for four bars, then D2 |
+| 1009 | 8 (81-88) | **3** | C2 for five (its model pedal is 81-85), then C4, then E2, then C2 |
+
+With the tonic under all eight bars there **cannot** be a dominant, which is exactly what the blind
+reader reported of a 1009-shaped piece: *"bars 82-88 contain no dominant chord anywhere... a plagal
+wash"*. The family's close phase is not tonic-only either: pooled over the three,
+`chains.yaml` `family.root_degrees_by_phase_type_hand.close` is **I 0.651, V 0.209, III 0.07, IV 0.07**,
+and `two_chord_bar_contexts.close` says 0 of 14 close bars split into two chords -- one chord a bar,
+moving.
+
+**Built:** only the piece's FINAL BAR is the close segment. Every other bar of the close phase is owned
+the way any bar is -- a pedal bar where a model pedal covers it, a root bar inside a rooted chain,
+otherwise FREE and drawn on its own chord. The old "a pedal straddles the close" refusal becomes "a pedal
+covers the final bar", which is the ambiguity that actually exists, and its reject fixture still
+falsifies.
+
+### 17.6 Outcome, and the hole all of this keeps hitting [MEAS]
+
+S17.5 and the pedal draw of S17.3 are ONE change: correcting the bass made bars 81-85 genuine PEDAL bars,
+and the exact pedal clock then over-constrained them, so the close correction cannot land without the
+clock generalisation. Both, together, over ten seeds:
+
+| | before | after |
+|---|---|---|
+| seeds composing | 7 of 7 (of a smaller set) | **9 of 10** |
+| error-clean | 5 | **6** (1000, 1001, 1002, 1004, 1006, 1007) |
+| seed 1003's errors | 8 | **3** |
+| `key_corr` | 0.810 / 0.867 / 0.814 / 0.820 | **0.902 / 0.880 / 0.847 / 0.840** -- up on every seed |
+| the line gate | 5 red | **4 red** |
+| `check_every_bar_sounds_the_bass_it_stands_on[1009-F]` | red | **green** -- S3g's population cost, gone |
+| the BASS gate | 3 red (the old rule, in tests) | **30 passed** |
+| `check_a_seed_no_line_joins_is_rare_and_says_so[1009-F]` | 78 of 200 | **102 of 200 -- WORSE** |
+
+The close now cadences. Seed 1001's bass reads `81-85 F3 pedal | 86 C3 fifth | 87 C2 fifth | 88 F2 close`
+-- a tonic pedal, then the DOMINANT for two bars, then the tonic. The rise in `key_corr` on every seed is
+that harmony returning.
+
+**The cost is one number and it has one cause, now met from three directions.** `no_line_joins` rose
+because a pedal bar may now draw every window carrying AND every one pinned open, and a cell pinned to
+position 0 of a thirteen-seat band cannot reach that bar's roof -- so the bar is dead. Seed 1013's bar 85
+is exactly that. **Nothing in the design guarantees a bar's roof is reachable**, and this is the third
+piece of work the same hole has blocked: S14.7.2 (the mid-piece squeeze), S16.4 (the arrival, reverted),
+and now this. The apex bars are already exempted from the floor for precisely this reason (S14.2).
+
+**That makes the UPPER STRAND'S OWN CLOCK the blocking stage, not another patch.** It is already named
+unbuilt in S14.6: Bach's top arrives at a LATER onset 0.70-0.79 of the time and nothing draws it, so the
+roof is a pitch with no clock while the floor has one. The per-window pin rates measured in S17.2 (0.554
+/ 0.439 / 0.290 -- the pin FALLS through the bar) are the beginning of that clock and would not on their
+own close the hole: they move the all-pinned probability from 0.083 to 0.071 on a three-window bar.

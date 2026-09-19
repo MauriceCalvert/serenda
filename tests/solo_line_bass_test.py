@@ -1,7 +1,7 @@
 """The solo line's bass anchors (S3d, `docs/Tier3_Design/cello_prelude.md` S8.13).
 
 After the walk and its applied dominants, one anchor is drawn per bar on the grid they build: a pedal run on
-one pitch (an open-string block on its string), the close on the tonic's lowest seat, a root chain on its
+one pitch (an open-string block on its string), the FINAL BAR on the tonic's lowest seat, a root chain on its
 roots, every other bar on a member of its own chord -- all inside the family's band, never the same pitch
 across a segment boundary, each line weighed by the member it reaches. Every draw keeps every rule (Bach's
 own anchors keep them too: tests/analysis/cello_prelude_bass_rules_test.py). THE GATE compares like with
@@ -62,6 +62,8 @@ def _bach(bwv: str) -> dict:
 
 
 def _close(plan: ModelPlan) -> int:
+    """The arch's close PHASE's first bar. It is not the close SEGMENT: only the piece's final bar takes
+    the fixed final bass (S17.5), and the phase's other bars are owned like any others."""
     return next(a.first_bar for a in plan.arch if a.name == "close")
 
 
@@ -94,9 +96,13 @@ def check_every_draw_keeps_every_rule(bwv: str, home_key: str) -> None:
     for _grid, anchors in draws:
         assert [a.bar for a in anchors] == list(range(1, plan.bars + 1))
         assert all(grammar.band[0] <= a.midi <= grammar.band[1] for a in anchors), "an anchor left the band"
-        assert all(a.midi == seat and a.kind == "close" for a in anchors[close - 1:]), "the close is not the final bass"
+        assert anchors[-1].midi == seat and anchors[-1].kind == "close", (
+            "the piece's FINAL BAR is the final bass, the tonic on its lowest seat (3 of 3)")
+        assert all(a.kind != "close" for a in anchors[:-1]), (
+            "only the final bar is the close's: pinning the whole close PHASE to the final bass is what "
+            "left a close with no dominant under any of its bars (S17.5)")
         for i, pedal in enumerate(plan.pedals):
-            if pedal.first_bar >= close:
+            if pedal.first_bar >= plan.bars:
                 continue
             run = anchors[pedal.first_bar - 1:pedal.last_bar]
             assert {a.midi for a in run} == {run[0].midi} and run[0].midi % _PITCH_CLASSES == pedal.pitch_class, (
@@ -157,13 +163,18 @@ def check_the_lines_into_fixed_anchors_sit_inside_bachs_bands(bwv: str, home_key
 
 
 def check_the_segments_follow_the_architecture() -> None:
-    """1009: the rooted chains at 9-13 and 71-76 stand on their roots where no pedal holds them, the close
-    is one segment from bar 81, the dominant block one from 45 to 61 on its open string."""
+    """1009: the rooted chains at 9-13 and 71-76 stand on their roots where no pedal holds them, the
+    dominant block is one segment from 45 to 61 on its open string, and the CLOSE is the final bar ALONE
+    (S17.5) -- its phase runs 81-88, but the model's own tonic pedal holds 81-85 and bars 86-87 are free,
+    which is what lets the harmony cadence instead of sitting on the tonic for eight bars."""
     plan, grammar, draws = _draws(*CASES[1])
     found = {(s.first_bar, s.last_bar): s for s in segments(plan=plan, chords=_chords(plan, draws[0][0]),
                                                             grammar=grammar)}
     assert [b for (b, _l), s in found.items() if s.kind == "root"] == [13, 71, 72, 73, 74, 75, 76]
-    assert found[(81, 88)].kind == "close" and found[(45, 61)].kind == "pedal"
+    assert found[(88, 88)].kind == "close" and found[(45, 61)].kind == "pedal"
+    assert found[(81, 85)].kind == "pedal", "the model's closing tonic pedal is 81-85, not the whole close"
+    assert found[(86, 86)].kind == "free" and found[(87, 87)].kind == "free", (
+        "a close-phase bar outside a pedal is a FREE bar, drawn on its own chord")
     dominant = plan.pedals[plan.block].pitch_class
     assert [m for m, _w, _member in found[(45, 61)].options] == [
         m for m in grammar.open_strings if m % _PITCH_CLASSES == dominant]
@@ -244,11 +255,12 @@ def check_a_band_outside_the_instrument_refuses() -> None:
                   compass=(grammar.band[0] + 1, grammar.band[1]), rng=random.Random(0))
 
 
-def check_a_pedal_straddling_the_close_refuses() -> None:
-    """1007's static pedal at 32-34 stretched into the close at 42: which of them holds bar 42 is undecided."""
+def check_a_pedal_covering_the_final_bar_refuses() -> None:
+    """REJECT: 1007's static pedal at 32-34 stretched over the final bar 42. Which holds it -- the pedal's
+    own pitch or the final tonic -- is undecided, so the plan is refused rather than silently resolved."""
     plan, grammar, draws = _draws(*CASES[0])
     stretched = replace(plan, pedals=plan.pedals[:6] + (replace(plan.pedals[6], last_bar=42),) + plan.pedals[7:])
-    with pytest.raises(AssertionError, match="straddles the close"):
+    with pytest.raises(AssertionError, match="covers the final bar"):
         segments(plan=stretched, chords=_chords(plan, draws[0][0]), grammar=grammar)
 
 
