@@ -70,6 +70,20 @@ family:
       nothing in it says how often a move is a step
     value: 4.05
     source: [family, move_size, value]
+  move_size_histogram:
+    note: >-
+      every family move that moved, by semitone size. READ IT WITHIN A CLASS, never across one. Its
+      own step share is 0.327 -- below five of the six preludes -- because pooling weights by move
+      count and BWV 1007, the most conjunct of them, is the shortest and contributes 48 of the 710.
+      Drawing a size from this and reading its class off afterwards realises 0.327 conjunctness
+      whatever `conjunctness` is pinned to, which is precisely the hole this layer exists to close.
+      Draw the CLASS from the pin, then the size from this histogram restricted to that class
+    value: {1: 114, 2: 118, 3: 135, 4: 68, 5: 96, 6: 45, 7: 44, 8: 35, 9: 19, 10: 14, 11: 1, 12: 13,
+            14: 1, 15: 2, 18: 2, 20: 2, 21: 1}
+    source: [family, move_size, pooled_histogram, counts]
+  move_size_n:
+    value: 710
+    source: [family, move_size, pooled_histogram, n]
   clock:
     note: >-
       the metrical half of compound melody. The BAR is the wrong grain and so is the window -- the

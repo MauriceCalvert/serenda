@@ -127,6 +127,11 @@ family:
   move_size:
     definition: mean absolute move in semitones over the moves that moved
     value: 4.05
+    pooled_histogram:
+      definition: every family move that moved, by semitone size -- what S22.7(4) says the size is drawn from
+      n: 710
+      counts: {1: 114, 2: 118, 3: 135, 4: 68, 5: 96, 6: 45, 7: 44, 8: 35, 9: 19, 10: 14, 11: 1, 12: 13, 14: 1, 15: 2,
+        18: 2, 20: 2, 21: 1}
     per_part: {BWV 1007: 3.29, BWV 1008: 3.95, BWV 1009: 4.06, BWV 1010: 4.46, BWV 1011 intro: 3.74, BWV 1012: 4.78}
     band: [3.29, 4.78]
     spread_ratio: 1.45

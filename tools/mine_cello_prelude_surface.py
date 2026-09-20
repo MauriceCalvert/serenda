@@ -255,8 +255,17 @@ def constant_move_size(strands: dict, family: tuple[str, ...]) -> dict:
     per_part = {label: round(_mean_of(strands["parts"][label]["figure_level"]["top"]["motion"]
                                       ["size_semitones_when_moved"]), 2) for label in family}
     values = list(per_part.values())
+    pooled: dict[int, int] = {}
+    for label in family:
+        for size, count in (strands["parts"][label]["figure_level"]["top"]["motion"]
+                            ["size_semitones_when_moved"].items()):
+            pooled[int(size)] = pooled.get(int(size), 0) + count
     return {"definition": "mean absolute move in semitones over the moves that moved",
             "value": round(statistics.fmean(values), 2),
+            "pooled_histogram": {"definition": "every family move that moved, by semitone size -- "
+                                               "what S22.7(4) says the size is drawn from",
+                                 "n": sum(pooled.values()),
+                                 "counts": dict(sorted(pooled.items()))},
             "per_part": per_part, "band": [min(values), max(values)],
             "spread_ratio": round(max(values) / min(values), 2),
             "supersedes": "S22.2's row read 3.43 / 4.00 / 4.03 / 4.55 / 3.87 / 4.80 and could not be "
