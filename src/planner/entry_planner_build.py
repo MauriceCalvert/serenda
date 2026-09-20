@@ -15,7 +15,6 @@ the canonical + beat grid for a legacy scalar), which is the path every non-imit
 """
 
 import logging
-import math
 from collections import Counter
 from fractions import Fraction
 
@@ -140,31 +139,6 @@ def _build_entry(
     return spec
 
 
-def _occupied_bars(
-    *, entry_bars: int, delay: Fraction | None, pair: GeneratedSubjectPair, bl: Fraction,
-) -> int:
-    """The bars an entry actually OCCUPIES -- the reserved `entry_bars` for an undelayed entry,
-    and `ceil((subject span + delay) / bar_length)` for a delayed one.
-
-    A delayed entry's follower starts a delay in and still owes the WHOLE subject, so it needs
-    `delay` more time than the leader. `entry_planner_spans._entry_bars` is the subject's own
-    length with no delay term, and `entry_renderer` emits the follower against the LEADER's end
-    and drops every note past it -- so before this, a stretto follower sounded exactly
-    `bar_length - delay` of its line and no more, in every genre, at every certified offset
-    (#0500: the duetto's peroration stretto, the genre's whole premise, sounded 7 of 8 notes;
-    the invention's at a half-bar delay sounded 2 of 7).
-
-    Stamped on the EntrySpec here, where the delay is first known, so every per-entry consumer
-    -- the renderer's write window, the episode gap finder, the checker's R016 spans, the
-    harmonic windows, the overlap dedup -- reads one honest footprint. The certifier bounds a
-    delay at half the subject's span (subject_dcp_stretto_offsets), so this is `entry_bars` or
-    `entry_bars + 1`, never more."""
-    if delay is None:
-        return entry_bars
-    span: Fraction = sum(pair.subject_durations, Fraction(0)) + delay
-    return max(entry_bars, math.ceil(span / bl))
-
-
 def _stretto_delay_candidates(
     canonical: Fraction,
     subject_durations: list[Fraction],
@@ -270,11 +244,7 @@ def _search_anchor_grid(
                     treatment=treatment,
                     register=register,
                     delay=delay,
-                    # The footprint the DELAY makes, not the subject's length alone (#0500).
-                    # Also the honest input to the ranking below: the candidate is now rendered
-                    # WHOLE, so a longer delay no longer hides its own notes from check_piece.
-                    entry_bars=_occupied_bars(
-                        entry_bars=entry_bars, delay=delay, pair=pair, bl=bl),
+                    entry_bars=entry_bars,
                     octaves=octaves,
                 )
                 notes = render_entry(

@@ -2,7 +2,7 @@
 id: 500
 slug: the-stretto-follower-is-cut-at-the-barline-after-two-notes
 severity: high
-disposition: implemented
+disposition: open
 scope: EVERY delayed entry (stretto, mirror_stretto) in every genre; W2's exhibition ledger
 rules: [L030]
 blocked_by: []
@@ -261,7 +261,7 @@ re-renders" that step 2 was always going to carry. (2) is the least disruptive t
 never stretto and the most likely to surprise. Both need his ear afterwards either way.
 
 
-## Resolution (2026-09-20): the stretto sounds
+## Attempt 2, REVERTED (2026-09-20): the stretto sounded, and left a hole
 
 Two changes, neither of which counts bars.
 
@@ -303,3 +303,51 @@ outside this voice's range F1-F6` at bar 49. That is **#0481**'s open class (epi
 above the voice's compass, measured at 16 of 200 pieces), reached because the stretto at bar 47
 now runs into bar 48 and shifts what follows. No new fault class; a re-render landing on a
 pre-existing hole, as the #0497 reshuffle did on #0472 and #0499.
+
+
+### Why it was reverted, within the hour
+
+**The footprint was rounded UP into a whole bar, and the entry claimed territory it does not
+fill.** A stretto entry on a 1-bar subject at a 1/4 delay occupies 1 1/4 bars of MUSIC.
+`_occupied_bars` gave it 2 bars of TERRITORY; `episode_planner_gaps._find_gaps` covers
+`range(entry.bar, entry.bar + entry.entry_bars)` and so handed it both bars whole; and the
+remaining 3/4 bar was written by nobody. Silence.
+
+That is the same error the operator had just refused in its first form: **reasoning in bars.** The
+entry occupies a SPAN; rounding a span to a bar-count and claiming the bar is not a fix, it is the
+defect wearing different clothes.
+
+Measured over both voices (silent windows where nothing at all sounds):
+
+| piece | master | with the footprint change |
+|---|---|---|
+| duetto C/1000 | **no silent gaps** | bar 30 beat 2 -> bar 31, and bar 45 beat 2 -> bar 46 (3/4 whole-note each) |
+| invention C/1000 pinned | two 1/8 gaps at bars 20 and 28 (pre-existing, at cadences) | those two, PLUS bar 34 beat 3 -> bar 35 (1/2 whole-note) |
+
+Three delayed entries, three holes. Operator, on hearing it: *"bar 45 is a complete fail,
+unacceptable."* Blind Bob, independently and without being told: *"Twice the music stops dead --
+bar 30 and bar 45, three beats of nothing, with the lower voice trailing off alone into each one.
+Nothing cadences into either. It reads as a fault, not a pause."*
+
+Reverted in `entry_planner_build`; duetto C/1000 is back to master's exact surface (820 notes, 0
+errors, 2 warnings, no gaps). **The #0502 tiler fix is KEPT** -- it is independently correct and,
+with this reverted, inert: no committed piece currently opens a tail window shorter than one tile.
+The #0500 attestation gate is kept too, and correctly reports every stretto clipped again.
+
+### What the real fix has to do
+
+The hole says what is missing. When the follower runs past the leader's bar, **the leader must
+keep playing.** Today `_emit_stretto` emits exactly two lines -- leader = subject from `start`,
+follower = subject from `start + delay` -- and nothing else, so the moment the leader finishes its
+subject the texture is one voice, and the moment the follower finishes it is none. Bach's stretto
+does not stop: the first voice continues in free counterpoint against the second's tail.
+
+So the entry owes a CONTINUATION for the leader over `[start + span, start + delay + span)`, and
+only then does its footprint genuinely fill the bars it claims. That is composition, not plumbing
+-- what the leader plays there is a musical decision (the countersubject picked up from where the
+subject ended, or a free line solved against the follower) and it is ear-gated.
+
+**And it is necessary, not sufficient.** Bob refused the piece in which both strettos DID sound
+their full lines, for a reason upstream of all of this -- see **#0503**: the drawn subject outlines
+a single triad, so stacked against itself it can only make thirds, sixths, tenths and octaves, and
+"two voices arpeggiating the same chord a beat apart is doubling with a delay, not counterpoint".
