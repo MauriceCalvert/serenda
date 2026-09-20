@@ -1,0 +1,103 @@
+---
+id: 493
+slug: the-invention-can-only-stamp-its-subject-block-never-develop-it
+severity: high
+scope: the invention's DCP subject frame (4-4_{1,2}bar_bar_2v_line) and what the W2 exhibition ledger can therefore owe
+disposition: open
+rules: []
+blocked_by: []
+---
+
+# The invention's subject is welded to its countersubject as a two-bar block it can only transpose and stamp
+
+## Problem
+
+Blind Bob, on `invention C/1000` (2-bar subject) after #0490's carried arrivals landed, asked for
+the single biggest obstacle to the piece being worth hearing (`output/bob_release_invention_C_1000.md`,
+2026-09-20):
+
+> **The subject is welded to its countersubject as a two-bar block that the piece can only
+> transpose and stamp down whole.** Seven statements, never inverted, never in stretto, never
+> re-counterpointed, fragmented exactly once in 37 bars.
+>
+> Everything above is downstream of that. The episodes are anonymous because there is no motivic
+> residue to sequence. The recapitulation is literal because a piece with no developmental
+> vocabulary has no other way to return. The punctuation is uniform because the joints are all the
+> same joint -- the end of the same tile.
+
+And explicitly, on the work that had just been done:
+
+> **Do not treat this as a cadence problem.** Inserting rests or varying the beat-four octaves
+> would give you a better-ventilated version of the same inert object. The fix is upstream.
+
+His measurement: the head bar appears seven times, its consequent follows every single time, and
+its countersubject accompanies every statement after the first -- **14 of the 37 bars, 38 % of the
+piece, only ever transposed and laid down whole.** Entry spacings 2, 2, 4, 12, 7, 4 -- never under
+two, so never in stretto.
+
+## The root is the FRAME, not the planner
+
+The trace's exhibition line for that piece is the whole story:
+
+```
+L1 Exhibition: [inversion@None bar 13]
+```
+
+One combination. W2 built a ledger that exhibits every certified device once, in order -- and for
+this genre the ledger has almost nothing to exhibit, because `data/genres/invention.yaml` draws
+from the DCP **line frame** (`4-4_{1,2}bar_bar_2v_line`, `invertible: false`), promoted 2026-09-16
+after the operator's blind ear preferred its countersubject 11-4. A line-frame row certifies no
+invertible counterpoint and, on these draws, no stretto offsets -- so `stretto: optional` and
+`pile_floor() == 1` are not a planner choice, they are the frame reporting that it has nothing.
+
+So the engine is working as built and the material it is given cannot be developed. That is why
+the episodes fall back on generic scale-and-arpeggio work: there is no motivic residue to sequence
+because the subject has never been taken apart.
+
+## Two of Bob's sub-faults are already owned elsewhere
+
+- *"Never inverted"* is perceptually true and mechanically false: there IS an inversion, at bar 13,
+  and Bob said in his previous report that it is *"the one place a listener most needs to hear the
+  line ... the bar where the two voices collapse into each other"*. The inversion is inaudible
+  because the register fuses -- **#0466**.
+- The literal reprints (bars 28-29 and 32-33 against 5-6 and 9-10, note for note in both voices)
+  are **#0466** too, measured there: the seat search has one to four real choices of thirty-six.
+
+What is left over, and is this finding's, is the absence of a developmental vocabulary at all.
+
+## Also observed, unowned, and worth its own look
+
+> Six times -- bars 4, 6, 10, 22, 29 and 33 -- the piece does the identical thing: both voices
+> strike a bare octave, a quarter long, on *beat four*, and then the sixteenths resume on the next
+> downbeat. A bare octave is the thinnest sonority available and it is being used as the recurring
+> full stop. It does not land. It clears its throat. Six times.
+
+Nothing in the campaign names that gesture; it is not a planned cadence (the piece has exactly
+three) and it is not the carried arrival. Whatever places it is placing one thing six times.
+
+## Why this is filed rather than fixed
+
+It lands in **W7** (the subject frame -- "ruling first" in the campaign) and in what **W2**'s ledger
+can be given to exhibit. The campaign's own order has W7 late, and its ruling names the real fork:
+deeper sweeps and the double gate on the numbers, a declared rung per frame, or stay where we are.
+Choosing between an invertible frame (which the ear ranked BELOW the line frame in 2026-09-16's
+blind test, 11-4) and a developable one is exactly an operator ruling, not a session's call.
+
+**It also reframes the campaign's binding constraint.** #0466 blocks the audition; this blocks the
+music being worth auditioning. A better-ventilated inert object is still inert -- Bob's words, and
+he said them about work that had just landed.
+
+## Repro
+
+```
+genre: invention
+home_key: C
+subject_length_bars: 2
+```
+
+```
+.venv\Scripts\python.exe tools\compose.py <brief> --seed 1000 --out output\f0493 --no-pdf --mechanical
+```
+
+37 bars, 0 errors. `L1 Exhibition` names one combination; the head bar recurs at bars 1, 3, 5, 9,
+21, 28 and 32 with its consequent and countersubject each time.

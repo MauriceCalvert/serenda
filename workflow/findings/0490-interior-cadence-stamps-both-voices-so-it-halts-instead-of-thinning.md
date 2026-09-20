@@ -233,3 +233,24 @@ onsets at which the bass MOVES. It now compares `bass_harmonic_rhythm` itself, w
 real contract and a stronger assertion.
 
 **Item 3 (nothing withheld -- no interior suspension) is all that remains.**
+
+**BOB ON THE RELEASE: it works, and he says STOP HERE** (`output/bob_release_invention_C_1000.md`,
+2026-09-20). He credits both arrivals by name:
+
+> Bars 20 and 27 are genuine arrivals: they sit on the two real harmonic pillars (G, then D minor),
+> they are prepared, and the eighth of silence after them is **the only air in the piece**.
+
+He prefers bar 27 to bar 20 -- *"the upper voice walks A-G-F-E-D into the landing over a held A, so
+you hear it coming"*, against bar 20's *"arrival without approach"* -- which is `comma_corrente`
+against `comma_puntata`, and is a ranking for the ear to confirm, not a defect.
+
+And then, unprompted, about item 3 and anything else in this finding:
+
+> **Do not treat this as a cadence problem.** Inserting rests or varying the beat-four octaves
+> would give you a better-ventilated version of the same inert object. The fix is upstream.
+
+So **item 3 is not to be built next.** The interior suspension would be a refinement of a gesture
+that already does its job, on a piece whose binding constraint is elsewhere: #0493 (the subject is
+welded to its countersubject as a block that can only be transposed and stamped) and #0466 (the
+register, which makes the one inversion inaudible and the reprints literal). This finding stays
+open at item 3 and is NOT the next thing to work on.
