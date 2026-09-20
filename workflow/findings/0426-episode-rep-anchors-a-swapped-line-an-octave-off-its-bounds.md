@@ -2,7 +2,7 @@
 id: 426
 slug: episode-rep-anchors-a-swapped-line-an-octave-off-its-bounds
 severity: medium
-disposition: open
+disposition: implemented
 scope: episode.render_repetition_frame, episode.render_grids_register
 rules: [L017]
 blocked_by: []
@@ -75,3 +75,55 @@ carrying both could not tell them apart.
 - a re-anchored leader must not newly cross its pedal or follower;
 - the three weaver anchors are unaffected: the sinfonia is woven, not episode-rendered, so they are
   predicted byte-identical.
+
+
+## Resolution (2026-09-20)
+
+**The anchor is now the octave the bounds were measured in, carried once on `_RepSlice`.**
+`_build_rep_slice` calls `_pl_range_and_octave` instead of `_compute_pl_range` (which discards the
+octave, and whose own docstring says that is correct only for callers whose planned octave is always
+the chosen one) and sets `leader_base_pos` / `follower_base_pos` from it. The same two octaves are
+read by the three other consumers the finding names, so nothing downstream can disagree with the
+frame:
+
+* `render_repetition_store._finalise_repetition` (the seated opening octave),
+* `render_repetition_solve._pedal_clears_leader` (the crossing test, which explicitly reads "the
+  SAME seated anchor the emit path stores"),
+* `render_repetition_boundary` (the next rep's leader/follower MIDI).
+
+### The measured case had moved, and the sweep found the live one
+
+C/1000's prep zone -- this finding's worked example -- no longer mismatches: at bar 34 the planned
+and chosen octaves now AGREE, and the piece is **byte-identical** before and after. The geometry has
+moved under it (#0481, #0490, W1/W2, #0505), exactly as #0472 records for its own repro.
+
+Instrumenting the STORE (the transform/joint path, the only one that reads this anchor -- the
+certified carriers take their register elsewhere) over invention C/G/Am/Dm x seeds 1000-1009:
+**2 of 40 seeds reach it, Am/1003 and Am/1006, once each.** The other 38 are byte-identical by
+construction, and C/1000 was diffed to confirm it.
+
+Both are the symptom this finding describes, and both are corrected:
+
+| seed | bar | before | after |
+|---|---|---|---|
+| Am/1003 | 12, soprano | A3 G3 A3 (57, 55, 57) | **A4 G4 A4** (69, 67, 69) |
+| Am/1006 | 22, bass | A2 D3 A2 (45, 50, 45) | **A3 D4 A3** (57, 62, 57) |
+
+The soprano's band there is (61, 75): A3 was four semitones under its floor. Am/1003 also **loses a
+warning** as a consequence -- `bar 12: chord_not_stated -- the VII of A minor plans D G B, but G
+never sounds` -- because the re-anchored line sounds the G. No fault is gained in either piece.
+
+### What this does NOT fix, stated plainly
+
+Both pieces still carry one pre-existing `unwarranted_chromatic` ERROR, untouched and in other bars
+(Am/1003 bar 35, the close's G#3 in a iv slot, which is **#0406**'s class; Am/1006 bar 2, an A#4 in
+the tonic slot). So neither is audition-fit under E010, and this change was judged on the register
+measurement and the fault diff rather than by ear.
+
+`render_free_tail_prep` still calls `_compute_pl_range` and so carries the same latent assumption
+for the directed free tail. It was NOT changed here: no case was measured for it, and widening this
+change to an unmeasured caller is the scope creep the method forbids.
+
+Test: `tests/episode_rep_anchor_test.py`, whose reject fixture asserts BOTH ends -- the bounds stay
+inside the band when realised from the returned octave, and leave it when realised from the
+planner's, which is what the rep slice did before.

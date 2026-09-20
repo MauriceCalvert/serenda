@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from episode.render_grids import (
-    _compute_pl_range,
+    _pl_range_and_octave,
     _get_transform,
     _slice_lower_to_span,
     _transpose_voice,
@@ -66,6 +66,8 @@ class _RepSlice:
     phrase_end: float
     leader_base_pos: int
     follower_base_pos: int
+    leader_anchor_oct: int
+    follower_anchor_oct: int
     leader_cap: object
     follower_cap: object
     is_consort: bool
@@ -154,10 +156,22 @@ def _build_rep_slice(
     lower_deg_t, lower_pls_t = _transpose_voice(
         degrees=lower_deg, pitch_levels=lower_pls, diatonic_steps=trans,
     )
-    leader_transform, follower_transform = _rep_transforms(ctx=ctx, r=r)
+    # The (leader, follower) rhythm transforms scheduled for this rep.
+    leader_transform: TransformSpec = _get_transform(
+        name=ctx.spec.transform_schedule[r], transforms=ctx.transforms)
+    follower_transform: TransformSpec = _get_transform(
+        name=ctx.spec.follower_transform_schedule[r], transforms=ctx.transforms)
     upper_opening = upper_deg_t[0]
     lower_opening = lower_deg_t[0]
-    pl_low_upper, pl_high_upper = _compute_pl_range(
+    # The bounds AND the octave they are measured in (#0426). The planner assigned
+    # opening_octave for the voice's UNTRANSPOSED line; a rep that hands a line to the other
+    # voice -- an exchange rep, or a dominant-prep rep whose roles swap so the pedal rides the
+    # bass -- gives this voice the OTHER line's opening degree, and `_pl_range_and_octave`
+    # re-anchors to an octave that lands inside the band. Discarding that octave and realising
+    # from the planner's, as `_compute_pl_range` does, applies the bounds a whole octave from the
+    # frame they were measured in, and the line leaves its band. Carried here once so the solve,
+    # the store, the pedal crossing test and the cross-rep boundary all read the same anchor.
+    pl_low_upper, pl_high_upper, leader_anchor_oct = _pl_range_and_octave(
         spec=spec, voice=leader_voice,
         opening_degree=upper_opening, key=ctx.key,
         instrument_range=(
@@ -165,7 +179,7 @@ def _build_rep_slice(
             scoring.assignments[leader_voice].sounding_high,
         ),
     )
-    pl_low_lower, pl_high_lower = _compute_pl_range(
+    pl_low_lower, pl_high_lower, follower_anchor_oct = _pl_range_and_octave(
         spec=spec, voice=follower_voice,
         opening_degree=lower_opening, key=ctx.key,
         instrument_range=(
@@ -175,12 +189,8 @@ def _build_rep_slice(
     )
     phrase_start = r / max(spec.repetition_count, 1)
     phrase_end = (r + 1) / max(spec.repetition_count, 1)
-    leader_base_pos: int = (
-        spec.opening_octave[leader_voice] * 7 + (upper_opening - 1)
-    )
-    follower_base_pos: int = (
-        spec.opening_octave[follower_voice] * 7 + (lower_opening - 1)
-    )
+    leader_base_pos: int = leader_anchor_oct * 7 + (upper_opening - 1)
+    follower_base_pos: int = follower_anchor_oct * 7 + (lower_opening - 1)
     is_consort: bool = len(set(scoring.voice_bodies().values())) > 1
     return _RepSlice(
         upper_dur=upper_dur, lower_dur=lower_dur,
@@ -193,6 +203,7 @@ def _build_rep_slice(
         pl_low_lower=pl_low_lower, pl_high_lower=pl_high_lower,
         phrase_start=phrase_start, phrase_end=phrase_end,
         leader_base_pos=leader_base_pos, follower_base_pos=follower_base_pos,
+        leader_anchor_oct=leader_anchor_oct, follower_anchor_oct=follower_anchor_oct,
         leader_cap=scoring.voice_capability(leader_voice),
         follower_cap=scoring.voice_capability(follower_voice),
         is_consort=is_consort,
@@ -204,16 +215,3 @@ def _build_rep_slice(
              _get_transform(name="original", transforms=ctx.transforms)),
         ),
     )
-
-
-def _rep_transforms(
-    *, ctx: _EpisodeContext, r: int,
-) -> tuple[TransformSpec, TransformSpec]:
-    """The (leader, follower) rhythm transforms scheduled for rep *r*."""
-    leader_transform: TransformSpec = _get_transform(
-        name=ctx.spec.transform_schedule[r], transforms=ctx.transforms,
-    )
-    follower_transform: TransformSpec = _get_transform(
-        name=ctx.spec.follower_transform_schedule[r], transforms=ctx.transforms,
-    )
-    return leader_transform, follower_transform

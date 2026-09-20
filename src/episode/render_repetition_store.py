@@ -29,14 +29,13 @@ def _finalise_repetition(
     """Store the solved rep as a `RepetitionResult` at its seated opening octave
     (#0111 Stage 2.3) and advance the cumulative offset by one statement span
     (doubled under augmentation)."""
-    spec = ctx.spec
-    leader_open_oct = spec.opening_octave[frame.leader_voice] + win.leader_seat
+    leader_open_oct = sl.leader_anchor_oct + win.leader_seat
     if win.pedal_opening is not None:
         lower_open_deg, follower_open_oct = win.pedal_opening
     else:
         lower_open_deg = sl.lower_opening
         follower_open_oct = (
-            spec.opening_octave[frame.follower_voice] + win.follower_seat
+            sl.follower_anchor_oct + win.follower_seat
         )
     leader_result = win.leader_result
     follower_result = win.follower_result

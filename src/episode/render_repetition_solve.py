@@ -161,7 +161,7 @@ def _pedal_clears_leader(
     if bodies.get(frame.leader_voice) != bodies.get(frame.follower_voice):
         return True
     leader_base: int = (
-        ctx.spec.opening_octave[frame.leader_voice] + lead.seat
+        sl.leader_anchor_oct + lead.seat
     ) * 7 + (sl.upper_opening - 1)
     leader_midis: list[int] = [
         _pl_to_midi(pl=pl, base_pos=leader_base,

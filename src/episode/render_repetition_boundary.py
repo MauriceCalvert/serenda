@@ -80,12 +80,12 @@ def _next_rep_boundary(
     )
     return PairBoundary(
         next_leader_midi=diatonic_pos_to_midi(
-            pos=spec.opening_octave[frame.leader_voice] * 7
+            pos=sl.leader_anchor_oct * 7
             + (n_up_deg[0] - 1) + n_up_pls[0],
             root_pc=ctx.root_pc, scale=ctx.scale,
         ),
         next_follower_midi=diatonic_pos_to_midi(
-            pos=spec.opening_octave[frame.follower_voice] * 7
+            pos=sl.follower_anchor_oct * 7
             + (n_lo_deg[0] - 1) + n_lo_pls[0],
             root_pc=ctx.root_pc, scale=ctx.scale,
         ),
