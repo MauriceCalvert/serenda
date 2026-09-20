@@ -190,3 +190,27 @@ same, with the pair's spacing as the thing decided rather than each voice's band
 Its first design lowered the whole exposition and Bob refused it ("a tenor statement"); the built
 one keeps the subject's band and drops the answer. So the development entry's ranking is an ear
 question too, and must not be settled on paper here.
+
+## The seat grid is rewarded for dropping notes (2026-09-20, from #0500's root-cause)
+
+This finding's measured core -- *the entry seat is chosen by the CHECKER, not by the plan* -- has a
+consequence nobody had priced. `entry_planner_build.py:225-262` builds each candidate over the
+delay x lead-drop x CS-anchor grid, calls `render_entry(spec=candidate, ...)`, and ranks the
+candidates by `check_piece` over the rendered notes.
+
+**The render CLIPS a delayed follower before the tally sees it** (#0500: the follower is emitted
+with `start + delay` against the leader's unchanged `end`, and notes past that end are dropped).
+So a candidate with a larger delay presents FEWER notes to be faulted, and scores better for it.
+Nothing in the grid prices the music that was dropped.
+
+That makes two faults one workstream:
+
+- the ranking is a fault-count minimisation over a musical choice (this finding), and
+- the thing being ranked is a mutilated render (#0500).
+
+Fixing the span arithmetic without fixing the ranking leaves a chooser that now sees MORE notes and
+therefore more faults, and will prefer whichever seat still hides the most. Fixing the ranking
+without the span leaves it choosing between clipped candidates. **Treat #0466 and #0500 as one
+piece of work**, in that order: the span first (so the candidates are honest), then the ranking
+(#0464's "one decision for the pair", whose ranking blind Bob settled after its first design was
+refused).
