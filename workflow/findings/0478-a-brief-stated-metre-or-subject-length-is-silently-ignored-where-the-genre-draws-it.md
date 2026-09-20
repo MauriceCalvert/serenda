@@ -102,3 +102,12 @@ Blind Bob refused the 3/4 prelude and answered the metre question directly: the 
 cell groups 6+6, so it reads as compound duple with the barline doing no perceptual work, and beat 2
 is unarticulated in fourteen of twenty-three bars. That is **not the pin's doing** -- seed 33 DRAWS
 3/4 with no pin and carries the same cell. Filed as **#0507** with both pieces as evidence.
+
+
+### The `.brief` premise is restored (2026-09-20, same day)
+
+**#0506 landed**, so a written `.brief` now re-composes byte-identically. The scenario this finding
+originally argued from -- a re-compose reading the file's `metre` -- is therefore real after all,
+and the pin above is what makes that reading reproduce the piece across a palette change rather than
+silently draw another metre. The correction stands as written: the fix was justified on a
+hand-written brief, and did not depend on the round trip working.

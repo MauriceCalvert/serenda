@@ -2,7 +2,7 @@
 id: 506
 slug: a-written-brief-cannot-be-composed-it-sets-nineteen-refused-keys
 severity: high
-disposition: open
+disposition: implemented
 scope: brief.brief_dump (the .brief writer), brief.brief_keys (the input allowlist), brief.brief_resolver_genre (the retired-field guard)
 rules: [L021]
 blocked_by: []
@@ -78,3 +78,50 @@ snapshot nobody could load survived a rename.
 - #0478 (the metre/subject-length pins): its fix stands, its `.brief` round-trip premise does not.
 - `publish.cmd` re-composes a published piece; whether it goes through the `.brief` or re-runs the
   original invocation should be checked while fixing this, because one of those two is broken.
+
+
+## Resolution (2026-09-20)
+
+**The fork is answered: a `.brief` both RECORDS and COMMANDS, and the two are told apart by
+authority rather than by which keys the file carries.** The dump keeps every field -- it is still the
+provenance record D003/#0377 requires -- and the keys the SEED derived are legal input that the
+resolver VERIFIES instead of obeying. So the file re-composes, and it can never contradict its own
+seed: a recorded value that disagrees with the resolution is a refusal naming the field and both
+values.
+
+That is deliberately not the "allowlist grows into a full override surface" branch this finding
+warned about. Nothing about what a brief can COMMAND has changed.
+
+### The three parts
+
+* **`brief_keys.RECORDED_KEYS`** -- the seventeen ResolvedBrief fields the dump writes that no
+  reader reads as input, plus `drawn_subject` (the dumper's own provenance key, which names a row
+  the resolver has not drawn yet and so is legal and unverified there).
+* **`brief_recorded.assert_recorded_agree`**, called at the end of `brief_resolver.resolve`. It
+  compares through `brief_dump.brief_mapping`, the same projection the dumper writes, so YAML's own
+  round trip (Fraction -> str, tuple -> list) cannot read as a disagreement.
+* **`brief_mapping` speaks the INPUT vocabulary.** It writes the Form axis as `form:`, not
+  `composition_model:` -- the resolved layer still calls the field the old name, and the dumper was
+  writing a file that is read as input, so every `.brief` was refused on its own first field.
+
+### One more collision the round trip exposed, not in the original report
+
+A CONSORT-scored genre dumped **both** `consort:` and the `instrumentation:` it resolves to, and the
+resolver refuses a brief naming both ("a genre/brief names BOTH consort 'sinfonia_trio' and
+instrumentation ..."). So sinfonia and cello_prelude stayed unloadable after the nineteen keys were
+fixed. The consort IS the record of the scoring, so `brief_mapping` drops the derived list when a
+consort names it; a piece that named no consort keeps its own.
+
+### Verified
+
+Compose, then re-compose the written `.brief`, across seven genres -- invention, duetto, sinfonia,
+canon, minuet, cello_prelude, toccata_prelude, and prelude: **`.note` byte-identical in every one**,
+and for the prelude the re-written `.brief` is byte-identical too, so the file is a FIXPOINT rather
+than merely loadable. Composing itself is untouched: prelude, invention and sinfonia at C/1000 are
+byte-identical to master.
+
+`tests/brief_round_trip_test.py` is the test the finding said was missing -- the round trip per Form
+family, the fixpoint, the consort collision, and a reject fixture that edits `tempo_bpm` to 999 and
+requires the refusal. `brief_keys_test` gains the rule that no key may be both RECORDED and input.
+
+`publish.cmd` is unaffected and still extracts its allowlisted subset; it no longer has to.

@@ -61,7 +61,28 @@ BRIEF_ONLY_KEYS: frozenset[str] = frozenset({
     "genre", "seed", "home_key", "key_journey", "archetype", "affect", "borrow_mine",
     "subject_stem", "subject_library", "tension_curve",
 })
-BRIEF_KEYS: frozenset[str] = GENRE_FILE_KEYS | BRIEF_ONLY_KEYS
+# RECORDED, not commanded (#0506). `brief_dump` writes every ResolvedBrief field into the `.brief`,
+# because that file is also the piece's provenance record (D003/#0377: a refused compose still names
+# the subject it drew). These are the fields the SEED derived rather than the ones a brief states, so
+# they were legal in no allowlist and every `.brief` this system wrote was refused as input on
+# eighteen keys at once.
+#
+# They are legal here and NOT authoritative: `brief_recorded.assert_recorded_agree` refuses a brief
+# whose recorded value disagrees with what the resolution derived, so a `.brief` can be re-composed,
+# can never contradict its own seed, and says so loudly when the engine has drifted under it. Read by
+# that verifier by ITERATION over this set, which the reader scan cannot see as a literal -- the same
+# exemption `READ_BY_CONCATENATION` carries.
+#
+# `drawn_subject` is the dumper's own provenance key rather than a ResolvedBrief field (the resolver
+# cannot know which row an unpinned seed will draw), so it is legal and unverified at resolve time.
+RECORDED_KEYS: frozenset[str] = frozenset({
+    "answer_key_path", "canon_spec", "contour", "deploy_exchange", "deploy_mirror_stretto",
+    "draw_offset", "drawn_subject", "ground_degrees", "implied_polyphony", "interval_vocabulary",
+    "mode", "notes_per_bar", "pseudo_third_voice", "rhythmic_archetype", "schedule_bars",
+    "sequenceability_weight", "subject_key_path", "tempo_bpm",
+})
+
+BRIEF_KEYS: frozenset[str] = GENRE_FILE_KEYS | BRIEF_ONLY_KEYS | RECORDED_KEYS
 
 
 def assert_known_keys(*, genre_file: dict, genre_path_name: str, brief: dict) -> None:

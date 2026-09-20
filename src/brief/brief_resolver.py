@@ -24,6 +24,7 @@ from common.constants import (
     SUBJECT_RHYTHM_SOURCES,
 )
 from brief.brief_mined_gate import assert_mined_or_borrowed
+from brief.brief_recorded import assert_recorded_agree
 from brief.brief_slice import slice_name
 from brief.brief_resolver_genre import GenreResolution, resolve_genre, resolved_harmonic_rhythm
 from brief.brief_resolver_canon import resolve_canon_spec
@@ -303,7 +304,7 @@ def resolve(
         realizer=str(merged.get("realizer", "legacy")), borrow_mine=borrow_mine,
     )
 
-    return ResolvedBrief(
+    resolved: ResolvedBrief = ResolvedBrief(
         genre=brief["genre"],
         occasion=genre.occasion,
         idiom=genre.idiom,
@@ -383,6 +384,10 @@ def resolve(
         pseudo_third_voice=pseudo_third_voice,
         implied_polyphony=implied_polyphony,
     )
+    # A `.brief` records the seed's own derivations beside its inputs (brief_dump), so a brief
+    # that carries them is verified against this resolution rather than obeyed (#0506).
+    assert_recorded_agree(brief=brief, resolved=resolved)
+    return resolved
 
 
 def _resolve_subject_library(brief: dict) -> str:

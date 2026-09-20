@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from brief.brief_keys import BRIEF_KEYS, BRIEF_ONLY_KEYS, GENRE_FILE_KEYS
+from brief.brief_keys import BRIEF_KEYS, BRIEF_ONLY_KEYS, GENRE_FILE_KEYS, RECORDED_KEYS
 from brief.brief_resolver_genre import _load_and_overlay
 from common.constants import _ROOT
 from tests.brief_key_scan import (
@@ -108,14 +108,25 @@ def check_every_key_a_reader_reads_is_legal() -> None:
 
 
 def check_every_legal_key_has_a_reader() -> None:
-    """The allowlist keeps nothing its readers dropped: every legal key is read, save the keys read
-    by concatenation. No unread key is kept legal -- the one there was, `name`, is retired (#0380)."""
+    """The allowlist keeps nothing its readers dropped: every legal key is read, save the keys the
+    source scan cannot SEE as a literal -- those read by concatenation, and the RECORDED keys
+    (#0506), which `brief_recorded.assert_recorded_agree` reads by iterating `RECORDED_KEYS`. No
+    other unread key is kept legal -- the one there was, `name`, is retired (#0380)."""
     unread: set[str] = set(BRIEF_KEYS) - keys_read_by_the_readers()
-    expected: frozenset[str] = READ_BY_CONCATENATION
+    expected: frozenset[str] = READ_BY_CONCATENATION | RECORDED_KEYS
     assert unread == expected, (
         f"legal but read by no reader: {sorted(unread)}; expected exactly {sorted(expected)} -- "
         f"retire the key from src/brief/brief_keys.py, or wire it"
     )
+
+
+def check_no_recorded_key_is_also_an_input_key() -> None:
+    """#0506: a key is either a brief's INPUT or the seed's own derivation, never both. An overlap
+    would make `assert_recorded_agree` verify a value the resolver was supposed to obey."""
+    overlap: frozenset[str] = RECORDED_KEYS & (GENRE_FILE_KEYS | BRIEF_ONLY_KEYS)
+    assert not overlap, (
+        f"{sorted(overlap)} are declared both RECORDED and legal input -- a recorded key is "
+        f"verified against the resolution, so one the resolver READS cannot be in that set")
 
 
 def check_no_per_run_key_is_also_a_genre_file_key() -> None:

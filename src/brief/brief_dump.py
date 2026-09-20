@@ -44,6 +44,33 @@ def _yamlify(obj: object) -> object:
     )
 
 
+def brief_mapping(brief: object) -> dict:
+    """A ResolvedBrief as the `.brief`'s YAML mapping: every field, YAML-safe, and the Form axis
+    under its INPUT name.
+
+    The resolved layer still calls the Form `composition_model`; the input layer renamed that field
+    to `form:` in the Phase-0 hard migration, and `brief_resolver_genre` refuses the old name. The
+    dumper writes a file that is READ AS INPUT, so it speaks the input vocabulary -- before #0506 it
+    wrote `composition_model:` and every `.brief` this system produced was refused on its own first
+    field. One mapping, because `brief_recorded` compares a re-resolved brief against a written one
+    and the two must be the same projection (A007)."""
+    assert dataclasses.is_dataclass(brief), (
+        f"brief_mapping expects a ResolvedBrief dataclass, got {type(brief).__name__}")
+    data: object = _yamlify(dataclasses.asdict(brief))
+    assert isinstance(data, dict) and "form" not in data, (
+        "a ResolvedBrief field is already called `form`, so the Form axis can no longer be written "
+        "under that name without colliding -- rename one of them")
+    out: dict = {
+        ("form" if key == "composition_model" else key): value for key, value in data.items()}
+    # A CONSORT names the scoring and `instrumentation` is what it resolved to, so writing both
+    # makes the file contradict the resolver's own rule ("a genre/brief names BOTH consort X and
+    # instrumentation Y") and every consort piece's `.brief` was unloadable on that alone. The
+    # consort IS the record of the scoring; a piece that named no consort keeps its own list.
+    if out.get("consort"):
+        out.pop("instrumentation", None)
+    return out
+
+
 def dump_brief(brief: object, path: Path, *, drawn_subject: str | None) -> Path:
     """Write ``brief`` (a ResolvedBrief) to ``path`` as YAML; returns ``path``.
 
@@ -54,14 +81,11 @@ def dump_brief(brief: object, path: Path, *, drawn_subject: str | None) -> Path:
     meaning, the pin the brief ASKED for: the brief is the input and cannot know which row an
     unpinned seed draws, so the choice rides beside it, not inside it. A pin names exactly one
     row, so a pinned brief and the subject it played must agree."""
-    assert dataclasses.is_dataclass(brief), (
-        f"dump_brief expects a ResolvedBrief dataclass, got {type(brief).__name__}"
-    )
-    data: object = _yamlify(dataclasses.asdict(brief))
-    assert isinstance(data, dict) and "subject_stem" in data and "drawn_subject" not in data, (
-        f"dump_brief writes `drawn_subject` directly after the brief's `subject_stem`; this brief "
-        f"has no subject_stem field or already has a drawn_subject one -- a brief field was "
-        f"renamed or collides with the provenance key, rename one of them"
+    data: dict = brief_mapping(brief)
+    assert "subject_stem" in data and "drawn_subject" not in data, (
+        "dump_brief writes `drawn_subject` directly after the brief's `subject_stem`; this brief "
+        "has no subject_stem field or already has a drawn_subject one -- a brief field was "
+        "renamed or collides with the provenance key, rename one of them"
     )
     pinned: object = data["subject_stem"]
     assert pinned is None or pinned == drawn_subject, (
