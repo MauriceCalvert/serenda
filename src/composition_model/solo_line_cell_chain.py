@@ -3,23 +3,26 @@
 S4a's backward pass ran over a window's enumerated fillings; a cell grammar offers too many to
 enumerate, so this one runs over POSITIONS -- the diatonic seat of a cell's last note above its bar's
 bass anchor -- with the cell's own transfer matrices as the emission. The state carries two more bits
-than S4a's: which of the bar's two ANCHORS it has sounded so far, the bass it stands on and the roof it
-reaches. A bar that never sounds one of them is dead, so the pass refuses such a line rather than writing
-a bar whose planned bass is never heard or whose planned roof is never touched -- which is what makes the
-texture compound rather than a line inside a bound (S13.1: bounded, the top leapt 0.634 of the time
-against BWV 1007's 0.341).
+than S4a's: which of the window's two ANCHORS it has sounded so far, the bass it stands on and the roof
+it reaches. A window that never sounds one of them is dead, so the pass refuses such a line rather than
+writing one whose planned bass is never heard or whose planned roof is never touched -- which is what
+makes the texture compound rather than a line inside a bound (S13.1: bounded, the top leapt 0.634 of the
+time against BWV 1007's 0.341).
 
-The two anchors are counted on DIFFERENT clocks (S14): the ROOF once a bar, the FLOOR once per figure
-window the clock drew. The floor bit therefore RESETS at each window, so a bar-end check for it would only
-ever see the last window -- requiring both bits at the bar line contradicts the window clock outright and
-kills the tail of the chain. Every bar still sounds its bass, because every bar has at least one carrying
-window; the apex bars, which the clock exempts, carry their first one for exactly that reason. The bass is required once per FIGURE WINDOW that the clock drew -- 1007's half bar, 1009's
-beat -- because that period is what makes it a voice rather than a low note: measured on S3e's output the
-gaps between strikes inside a bar took eleven different values, where every one of Bach's pedal runs takes
-exactly one. So the FLOOR bit resets at each figure window and the ROOF bit at the bar line.
+BOTH anchors are counted on the FIGURE WINDOW's clock (S19; at S14 the roof was counted once a BAR). The
+floor is required once per figure window the clock drew -- 1007's half bar, 1009's beat -- because that
+period is what makes it a voice rather than a low note: measured on S3e's output the gaps between strikes
+inside a bar took eleven different values, where every one of Bach's pedal runs takes exactly one. The
+roof is required once per figure window because that is the grain at which the soprano's pitch CHANGES:
+Bach strikes a top in 82 of BWV 1007's 84 windows and in all 254 of BWV 1009's, and a window's top IS its
+highest note by construction. Asking it once a BAR instead asked one cell in two or three to climb to a
+roof seated from the BAR's gap -- nine or ten diatonic seats, that gap being the max over the bar's
+windows -- and that is the hole S18.1 names: one line forced to touch two anchor pitches with nothing
+guaranteeing it can. A bar line opens a figure window too, so this subsumes the bar-end check rather than
+dropping it.
 
-Read a state as "window `w` ended on seat `k`, and the bar so far has sounded exactly the anchors in
-`mask`". The weight of finishing the piece from there sums, over every seat the next cell could open on,
+Read a state as "window `w` ended on seat `k`, and the figure window so far has sounded exactly the
+anchors in `mask`". The weight of finishing the piece from there sums, over every seat the next cell could open on,
 the family's seam onto it times the weight of every cell that leaves it. Weights are rescaled window by
 window; only their ratios matter.
 """
@@ -31,15 +34,17 @@ from composition_model.solo_line_cell_offer import CellOffer
 from composition_model.solo_line_cell_weights import BOTH, FLOOR, MASKS, ROOF
 from composition_model.solo_line_seam import SeamWeights, weight
 
-_BAR_LINE = "bar_line"
-
 
 def backward(*, offers: tuple[CellOffer, ...], seams: SeamWeights,
              struck: tuple[bool, ...] = (), onto: int) -> list[np.ndarray]:
     """Per cell, a `(seats, 4)` array: the weight of finishing the piece from each seat and mask.
 
     `struck[i]` says whether the figure window cell `i` ends must have sounded the bass anchor -- the
-    clock's own draw. An empty `struck` asks it of every bar end only, which is S3e's behaviour.
+    clock's own draw. An empty `struck` asks it of every figure window, the clock exempting none.
+
+    The ROOF is asked of every figure window unconditionally: unlike the floor, which the clock may leave
+    a window clear of so that the two strands separate, a window HAS a highest note and the plan says
+    which pitch it is.
 
     `onto` is the pitch the piece's STATED final sonority is entered on (S6a, S16): the drawn line stops
     a bar short and the last bar is one held chord, so the chain ends by REACHING for that chord's lowest
@@ -50,13 +55,9 @@ def backward(*, offers: tuple[CellOffer, ...], seams: SeamWeights,
     out: list[np.ndarray] = [_final(offer=offers[-1], seams=seams, onto=onto)]
     for index in range(len(offers) - 2, -1, -1):
         found = _step(here=offers[index], ahead=offers[index + 1], beta=out[0], seams=seams)
-        if _ends_a_figure(here=offers[index], ahead=offers[index + 1]) and needs[index]:
+        if _ends_a_figure(here=offers[index], ahead=offers[index + 1]):
             for mask in MASKS:
-                if not mask & FLOOR:
-                    found[:, mask] = 0.0
-        if _ends_a_bar(here=offers[index], ahead=offers[index + 1]):
-            for mask in MASKS:
-                if not mask & ROOF:
+                if not mask & ROOF or (needs[index] and not mask & FLOOR):
                     found[:, mask] = 0.0
         top = found.max()
         assert top > 0, (
@@ -91,11 +92,10 @@ def _final(*, offer: CellOffer, seams: SeamWeights, onto: int) -> np.ndarray:
 def _step(*, here: CellOffer, ahead: CellOffer, beta: np.ndarray, seams: SeamWeights) -> np.ndarray:
     """One cell back: the seam onto every seat of the next cell, times what that cell can reach.
 
-    A cell carrying mask `m` moves the state from `b` to `b | m`, and each bit is cleared on its own
-    clock: the cell that opens a FIGURE WINDOW clears the floor bit, the cell that opens a BAR clears
-    both, whatever came before (S14)."""
-    kept = ~((ROOF if ahead.window.place == _BAR_LINE else 0)
-             | (FLOOR if ahead.window.opens_figure else 0))
+    A cell carrying mask `m` moves the state from `b` to `b | m`, and both bits run on the one clock: the
+    cell that opens a FIGURE WINDOW clears them, whatever came before (S19). A bar line opens a figure
+    window, so a bar's first cell starts clear exactly as it did when the roof was the bar's (S14)."""
+    kept = ~(BOTH if ahead.window.opens_figure else 0)
     onward = np.stack([sum(ahead.masses[m] @ beta[:, (before & kept) | m] for m in MASKS)
                        for before in MASKS], axis=1)
     return _seams(here=here, ahead=ahead, seams=seams) @ onward
@@ -106,12 +106,8 @@ def _seams(*, here: CellOffer, ahead: CellOffer, seams: SeamWeights) -> np.ndarr
     return np.array([[weight(seams=seams, seam=nxt - last) for nxt in ahead.seats] for last in here.seats])
 
 
-def _ends_a_bar(*, here: CellOffer, ahead: CellOffer) -> bool:
-    """A cell ends its bar when the cell after it opens one."""
-    assert here.window.seat.bar <= ahead.window.seat.bar, "the windows are not in bar order"
-    return ahead.window.place == _BAR_LINE
-
-
 def _ends_a_figure(*, here: CellOffer, ahead: CellOffer) -> bool:
-    """A cell ends its figure window when the cell after it opens one -- the bass's clock (S14)."""
+    """A cell ends its figure window when the cell after it opens one -- the clock BOTH anchors run on
+    (S19). A bar line opens one, so this is true at every bar end as well."""
+    assert here.window.seat.bar <= ahead.window.seat.bar, "the windows are not in bar order"
     return ahead.window.opens_figure

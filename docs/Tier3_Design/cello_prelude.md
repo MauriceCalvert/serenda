@@ -752,7 +752,8 @@ choice the mined data does not make for us):
   seeds compose error-clean and warning-clean, the fifth tripping only the `literal_repeat` class S5
   scopes. `solo_line_new_shape` and `solo_line_reach` are superseded and deleted.
   **S3e (the top anchors) DONE 2026-09-18** (section 13): the upper strand becomes an object, one
-  planned roof per bar the line must REACH, so the walk hands the line a BAND and not a bound. S4b is
+  planned roof per bar the line must REACH, so the walk hands the line a BAND and not a bound (the roof
+  became one per FIGURE WINDOW at S3i, section 19). S4b is
   wired as a consequence of it, not as a stage. **S3f (the bass clock) DONE 2026-09-18/19** (section 14):
   the anchor sounds at the head of a figure window and nowhere else, and the piece ends ON it -- the
   first time a listener reported two strands in this Form. **S3g (the clock's COUNT) DONE 2026-09-19**
@@ -1726,6 +1727,12 @@ found on paper.
 
 ### 13.4 The design (S3e, the top anchors)
 
+> **SUPERSEDED IN ITS GRAIN by S3i (section 19), 2026-09-19.** Everything below stands except that the
+> roof is drawn once per FIGURE WINDOW and not once per bar: the strand whose motion this models changes
+> pitch 2.0 times a bar in BWV 1007 and 3.0 in BWV 1009, and one pitch a bar is a quarter of that rate.
+> The per-bar `by_bass_move` table survives and still governs the move that crosses a bar line.
+
+
 The walk plans a BAND per bar — a floor and a roof — where it planned only a floor. Everything is the
 mirror of §8.13, deliberately, because the bass chain works and its gate taught the lesson.
 
@@ -1968,6 +1975,12 @@ cannot predict does not segregate, which is exactly what both readers reported.
 new role"; this is it. The figure unit is not what the line draws any more -- it is what the BASS counts.
 
 ### 14.2 The design
+
+> **The ROOF's half of this is superseded by S3i (section 19):** both anchors now run on the FIGURE
+> WINDOW's clock, where S14 ran the floor on the window and the roof on the bar. The floor's clock, which
+> is what this section measures, is unchanged -- but it is now DRAWN BEFORE the roof, because what a
+> window's cells may do decides which roofs they could ever reach (S19.4).
+
 
 - **The clock's period is the model's `figure.window`** -- 1007's half bar of 8 sixteenths, 1009's beat.
 - **Which windows carry the anchor** is drawn per bar; over a PEDAL it is exact, because that is where
@@ -2786,7 +2799,16 @@ re-deriving the note stream):
 - The WEAVE: within a window, the order the voices are visited, and how stable that order is -- the
   direct successor to S2.10's refutation, measured this time rather than assumed.
 
-**Until that exists there is nothing to design against**, and the two-voice Form would be invented rather
+> **BUILT AND ANSWERED at S20 (section 20): the miner exists and the answer is NO.** Register continuity
+> does not decompose the surface into voices -- the bands do not beat a null that keeps each window's own
+> range, the strands come out spanning two octaves each and overlapping, and none of them ever rests. What
+> survives is the WINDOW-grain reduction, not a note-level one.
+
+**Built at S19 (section 19), in part: the RATE, not the voices.** The measurement below is still owed --
+nothing yet assigns a note to a voice -- but the top strand now carries a LINE at the grain its pitch
+changes at, which is what S18.3's surviving argument asked for.
+
+**Until the rest exists there is nothing more to design against**, and the two-voice Form would be invented rather
 than modelled. What it would REPLACE is the anchor-as-constraint layer (S3e's roof, S3f/S3g's floor clock
 and its pin); what it KEEPS is the plan layer (S2), the harmonic walk and its applied dominants (S3a/S3b),
 the family's cell and shape vocabulary (S4d -- which becomes the rolling chord's own material), and the
@@ -2907,3 +2929,788 @@ a restatement of the objective.
 was wrong because it preserved the very structure it was meant to test. The rule had the mirror-image
 fault: it asserted the very property it was meant to discover. A measurement whose objective IS the
 quantity being reported measures nothing.
+
+## 19. S3i, THE SOPRANO AS A LINE: the redirection built at the figure-window grain (2026-09-19)
+
+S18 is the analysis of the operator's redirection -- *"two separate voices which are woven by the rolling
+chords"* -- and it ends without engine code. This section is the build, its measurements, and the one
+thing it does not yet reach.
+
+**What it does NOT claim.** It does not separate voices. Nothing here assigns a note to a soprano or a
+bass, and S18.9's retraction stands: the only rule that ever did assign notes was register-blind and was
+withdrawn. What is built is narrower and is exactly what S18.3 said was missing -- the top strand gets a
+LINE of its own, at the rate its pitch actually changes, instead of one pitch a bar.
+
+### 19.1 The rate, and the grain that carries it [MEAS]
+
+`figure_level.top.strikes_per_bar_mean` is **4.048** in BWV 1007 and the plan held **one pitch a bar** for
+it. But the strike count is not the number of distinct pitches: `strikes_per_window` is `{1: 34, 2: 16,
+3: 26}` over 84 windows, so the top is RE-ARTICULATED two to three times inside a window and CHANGES once
+per window. The figure already writes re-articulation; what was missing was a line for it to re-articulate.
+
+So the grain is the FIGURE WINDOW, and the mine agrees twice over: it measures the top's motion there and
+nowhere else (83 moves over BWV 1007's 84 windows, 249 over BWV 1009's 254), and a window's top is struck
+in 82 of 1007's 84 and in all 254 of 1009's. Two roofs a bar for 1007's half-bar figure, three for 1009's
+beat.
+
+| | windows | moves | same | step | leap | median move |
+|---|---|---|---|---|---|---|
+| BWV 1007 | 84 | 83 | 0.422 | 0.301 | **0.277** | 1 semitone |
+| BWV 1009 | 254 | 249 | 0.365 | 0.229 | **0.406** | 2 semitones |
+
+The two models disagree outright, so this table is the MODEL's and never the family's. It is promoted as
+`top.window_motion`, and its `by_class` histogram -- `same 35, down_step 14, up_step 11, down_third 6,
+up_third 5, up_fourth 3, down_fourth 3, up_seventh 2, up_sixth 2, down_sixth 1, down_octave 1` for 1007 --
+is the one table the draw chains on. The promoted `same_step_leap`, `up_share` and `down_share` are its
+own summary; the loader re-derives all three from `by_class` and refuses a model whose two tables came
+from different runs of the mine.
+
+The existing `top.by_bass_move` is the BAR LINE's table -- one move in four on 1007 -- so it could never
+be the soprano's line. It is kept and still governs the one move that crosses a bar line, because it is
+measured there and because it INVERTS between models (S13.3).
+
+### 19.2 The bar's gap is the MAX over its windows, and seating a window from it puts every window a fourth too high [MEAS]
+
+This is the measurement the build turned on, and it was not in the plan.
+
+| | bar-grain gap (census `top_anchors.gap`) | window-grain gap (`figure_level.bass_top_interval`) |
+|---|---|---|
+| BWV 1007 | median **16** semitones | median **12**, p10 5, p90 18 |
+| BWV 1009 | median **15** | median **8**, p10 4, p90 19 |
+
+A bar's top anchor is the highest note of the whole bar, so the bar's gap is a maximum over two or three
+windows. Seating a per-window roof from it asks every window to climb to what only one of them reached:
+nine or ten diatonic seats, in a window of four or eight notes. **The upper end of the bar band is still a
+valid bound at window grain and its lower end is not** -- a window's top can never exceed its bar's top,
+but it certainly sits below it -- and the old family band's floor of MIDI 46 was clipping 71 of BWV 1009's
+88 bars, which is what decided the register rather than any measurement.
+
+So the mine gained the window-grain histogram (`bass_top_interval.sizes` and `.band`, `stat_interval`),
+promoted as `top.window_gap`. BWV 1009 writes **144 of its 254 windows 3 to 8 semitones apart**, where its
+BAR gaps have their mass at 15. Re-running the mine reproduced every other value byte for byte, which also
+proves the shared motion vocabulary extracted into `theory.melodic_motion` classes exactly as the miner's
+private table did.
+
+### 19.3 What was built
+
+- `theory.melodic_motion` -- the signed melodic-motion vocabulary, ONE definition, read by the strands
+  mine that publishes `by_class` and by the soprano that draws on it (the sibling of `theory.root_motion`).
+- `top.window_motion` and `top.window_gap` promoted into both models, gated by the model test and by the
+  loader's own re-derivation.
+- `solo_line_top` draws one `TopAnchor` per figure window; `TopAnchor` carries its window index.
+- `solo_line_windows` splits `BarGround` (everything a bar gives all of its windows) from `BarSeat` (that
+  plus THIS window's roof), so the soprano can read a bar before any roof exists.
+- `solo_line_cell_chain` runs BOTH anchor bits on the figure clock; a bar line opens a window, so this
+  subsumes the old bar-end check rather than dropping it.
+- `solo_line_clock` is drawn BEFORE the soprano and returns its flags per window (S19.4 says why).
+- `solo_line_top_reach` -- the new law, below.
+
+### 19.4 A roof must be one the window's own CELLS can reach [MEAS]
+
+L030 says a line is never bridged by a leap the family never makes. That law was enforced after the fact:
+the roof was drawn blind, the cell chain found no line, the SEED was refused. S18.1 named the cost and
+counted three pieces of work blocked by it in one day. Asked of the family's vocabulary, the reach is not
+uniform:
+
+| phase, bar position | shapes | heights at which ONE cell can sound BOTH anchors |
+|---|---|---|
+| **close, bar_line** | **3 (14 cells, 12 of them a single note)** | **1 at 3 root offsets of 7, and 2 -- nothing above** |
+| close, inside | 7 | 1, 3-12 |
+| opening, bar_line | 9 | 2-12 |
+| excursion / home_stretch / pedal_block | 8-40 | every height measured |
+
+**Bach's close opens its bars on one note.** A single note cannot sound two anchors that are apart -- but
+it sounds both when they are the SAME, which is the gap-0 window the mine finds once in BWV 1009's 254 and
+never in BWV 1007's 84. So `positions` now admits a one-seat window, weighted by each model's own gap
+histogram, which is why 1007 can never collapse onto its bass and 1009 can, rarely.
+
+What the cells may do depends on the CLOCK -- a carrying window's opening cell must sound the bass, on its
+first note if the clock pinned it, while every other cell must stay clear. Those three states admit
+different heights, and requiring all three at once admits nothing at all at BWV 1009's close. **So the
+clock is drawn before the soprano** and the roof is tested against the state actually drawn. That is the
+right dependency in any case: WHEN the bass sounds is a bass-layer decision.
+
+### 19.5 Outcome [MEAS]
+
+| | roofs | per bar | drawn motion (same/step/leap) | model's | drawn gap median | model's |
+|---|---|---|---|---|---|---|
+| BWV 1007 in C | 82 over 41 bars | **2.00** | 0.33 / 0.34 / 0.33 | 0.42 / 0.30 / 0.28 | **12** | **12** |
+| BWV 1009 in F | 261 over 87 bars | **3.00** | 0.31 / 0.25 / 0.45 | 0.37 / 0.23 / 0.41 | 12 | 8 |
+
+The rate is Bach's, the soprano draws on every seed of both models, and 1007's realised gap median is its
+model's exactly (it was 15 before the window-grain histogram was promoted). 1009's is still four semitones
+high: its band's low end is where the reach filter bites hardest.
+
+**BWV 1007 in C passes every line-gate check it passed at master.** BWV 1009 in F does not, and the
+refusal count is essentially unmoved:
+
+| line gate | master | after S3i |
+|---|---|---|
+| `no_line_joins[1009-F]` | red, **102 of 200** refused | red, **111 of 200** |
+| `leap_lands[1007-C]` | red, 0.006 outside the band | red, 0.011 outside |
+| `leap_lands[1009-F]` | green | **red, 0.004 outside** |
+| `cell_opens[1007-C]`, `[1009-F]` | red (S13.7, structural) | red, unchanged |
+| every other check, both models | green | green |
+
+**A number published inside this session and then withdrawn.** Before the rest was closed off (S19.6) the
+same gate read 53 of 200, which looked like a halving. It was not: 58 of those "successful" seeds had
+written a REST into a planned window, so the line had not joined, it had gone quiet. Refusing instead of
+resting put the count back to 111. **The rest was hiding the failure, and a figure measured against a
+fallback measures the fallback.**
+
+### 19.6 What blocks BWV 1009, and why it must not be patched
+
+Every surviving refusal is the same fact: **for BWV 1009 a figure window IS one notated beat, so it is one
+cell.** 1007's window holds two, which is why it passes. One cell must now sound both anchors AND seam to
+its neighbours, and the refusals sit at the bar-line seam (13 of 18 measured) in the two TAILS of the gap
+histogram -- gap 0, and gap 21-24.
+
+The seam is a forward/backward disagreement, not a reachability one: the backward pass sums over the
+previous window's seats, the forward draw commits to one of them, and where that pitch seams into nothing
+the window used to be written as a REST -- a hole where the plan had named two anchors, which the gates
+then read as a bar that never sounds its bass. **That fallback is now closed**: a window the family's
+vocabulary cannot fill AT ALL is still a rest, but a window it CAN fill that this draw has left no move
+into refuses the seed and says so (operator: *"fallback is a sin"*). The failure is the same failure; it
+is now counted rather than hidden.
+
+**Four follow-on faults came out of one change** -- the blind roof, the clock's order, the one-seat window,
+and now the seam. That is the coupled-space signal `way_of_working.md` names, so the attempt stops here
+rather than chasing the fifth. Two things are owed before it resumes, and neither is a knob:
+
+1. **The seam belongs in the plan or nowhere.** Either the soprano's chain weighs a PAIR of roofs by
+   whether some cell can seam between their windows -- the same move S19.4 made for the anchors, one
+   level up -- or the roof requirement is wrong for a one-cell window and a measurement has to say what
+   replaces it. Guessing between those two is what the hard stop forbids.
+2. **`leap_lands` has drifted 0.004-0.011 outside its band on both models.** A downward leap lands on a
+   chord tone slightly less often than the family does. It was already out on BWV 1007 at master (0.006),
+   so this is a nudge and not a new class of fault -- but it is the gate that says the line states broken
+   chords rather than wandering, and the per-window roof is what moved it.
+
+### 19.7 What this does not address
+
+- **The soprano is still not a VOICE, only a line of window tops.** S18.4's three requirements stand:
+  which notes are the soprano, what the filler is, and what the weave order is drawn from. This changes
+  the rate and nothing else about the Form.
+- **The apex is unmeasured at this grain.** Every window of an apex bar takes the apex seat, which is
+  S3e's rule read at the new grain; whether Bach holds his apex across a whole bar's windows is not
+  measured.
+- **`TopGrammar.gap` and `.gap_sizes` and `PlanTop.gap_band` are no longer read** by the window draw --
+  all three are BAR-grain. They stay promoted and checked at load, because the check is what makes a stale
+  promotion a red test.
+- **The ear has not heard any of this.** No audition was rendered: BWV 1009 does not compose cleanly, and
+  delivering only the model that does would be delivering half the family.
+
+## 20. M4, THE ASSIGNMENT MINER: register does not decompose the line into voices [MEAS]
+
+S18.5 asked for a note-level assignment with a falsifiable rule and a reported ambiguity rate, and S18.9
+said what it must not be. `tools/mine_cello_prelude_voices.py` is that miner; it writes
+`data/mined/cello_preludes/voices.yaml` and it reproduces byte for byte.
+
+**The answer is no.** Register continuity does not find a soprano, a bass and a filler in the surface of
+these preludes. Recording why, and how far the rule got, is the result.
+
+### 20.1 The rule, and why its outputs are findings
+
+Inside each window the struck tones are sorted and cut into `k` CONTIGUOUS register groups, the cut chosen
+to minimise each group's squared deviation from its own mean -- exact 1-D k-means, every cut enumerated,
+so there is no initialisation, tolerance or iteration to tune. Strand `i` is the `i`-th lowest group.
+Across windows a strand is that register ORDER **and nothing else**: no nearest-continuation, no reach
+limit, no retirement window. The only free parameter is `k`, and every part is published at k = 2, 3, 4
+with none chosen.
+
+Because the objective is within-window register compactness, everything else the file reports -- step and
+leap shares, median move, span, silence, drift, weave order, the middle strands' chord functions -- is
+unconstrained by it and is therefore a finding. That is the shape S18.9 demanded and S18.6 failed.
+
+Its own validation: the strands mine's 33 hand-read passages. A pitch a human read as the window's bass
+must land in the lowest strand and one read as its top in the highest. **30 of 30 asked agree.** The other
+three are not asked and are named: two BWV 1008 windows hold fewer notes than strands, and one's top is
+HELD IN from the window before, so it was struck -- and assigned -- there.
+
+### 20.2 The null that works, and the one that does not [MEAS]
+
+`null_flat_within_window` keeps each window's note count and its two extremes -- so its tessitura and its
+span are untouched -- and redraws every interior pitch uniformly between them. The only thing it destroys
+is the grouping under test.
+
+`null_global_shuffle` is kept in the file as a recorded failure. Shuffling the part's pitches globally
+draws each window from the whole piece's three-octave range where a real arpeggio spans one, so it
+separates into register groups BETTER than Bach: 1007's band gaps came out 5 and 4 semitones against the
+music's 4 and 2. **It is the mirror of S18.6's first null** -- that one preserved the structure it meant to
+test, this one relaxes a structure the test depends on -- and it is the second time on this campaign that
+a null had to be thrown away. A null holds everything constant except the claim.
+
+### 20.3 What the measurement says [MEAS]
+
+Against the null that works, at k = 3, figure windows:
+
+| | band gaps, real | band gaps, null | strand spans (semitones) | silent window share |
+|---|---|---|---|---|
+| BWV 1007 | 4, 2 | 3, 3 | 23, 22, 20 | 0.000, 0.000, 0.000 |
+| BWV 1008 | 3, 3 | 3, 3 | | |
+| BWV 1009 | 4, 3 | 3, 4 | 26, 26, 26 | 0.000, 0.000, 0.000 |
+| BWV 1010 | 5, 4 | 5, 5 | | |
+| BWV 1011 intro | 4, 2 | 3, 3 | | |
+| BWV 1011 fugue | 2, 2 | 3, 3 | | |
+| BWV 1012 | 2.5, 3 | 3, 3 | | |
+
+**Three findings, and all three say the same thing.**
+
+1. **The bands do not separate.** Not one part's gaps beat the null; three are worse than it. Bach's
+   windows are no more banded than a window with random interior pitches in the same range.
+2. **The strands are not bands at all -- they are the whole compass, three times over.** BWV 1007's come
+   out C2-B3, F#2-E4, B2-G4, each spanning close to two octaves and overlapping almost entirely. A
+   listener cannot track a "voice" whose range is the other voices' range.
+3. **No strand ever rests** -- 0.000 in every part at every k. That is forced by the rule (each window is
+   cut into k non-empty groups), and it is exactly the property S18.5 named as the test of a voice: *a
+   voice that rests is a voice; a ceiling cannot rest.* The rule cannot produce one.
+
+The one thing that does beat the null is conjunctness, and only in one piece:
+
+| BWV 1007, k=3 | strand 0 | strand 1 | strand 2 |
+|---|---|---|---|
+| leap share, real | 0.178 | 0.155 | 0.145 |
+| leap share, null | 0.258 | 0.298 | 0.249 |
+
+| BWV 1009, k=3 | strand 0 | strand 1 | strand 2 |
+|---|---|---|---|
+| leap share, real | 0.383 | 0.263 | 0.306 |
+| leap share, null | 0.344 | 0.495 | 0.319 |
+
+1007's slices are genuinely smoother than random-within-range; 1009's are not -- its lowest strand is
+*less* conjunct than the null. **So the conjunctness is a property of one piece, not of the decomposition**,
+and on its own it cannot carry a three-voice reading. This is the third time a conjunctness number has had
+to be read against a null on this campaign, and the first time the null was fair.
+
+### 20.4 What this refutes, and what it does not
+
+**Refuted: that the surface can be labelled note by note into a soprano, a bass and a filler by register.**
+S18.4's first requirement has now been attempted by the only rule S18.9 left open, and answered no. A
+three-voice reading of these preludes is not available below the window grain.
+
+**NOT refuted, and untouched:**
+
+- **The operator's redirection.** "Two melodies woven by rolling chords" is a claim about what the music
+  *sounds like*, and the WINDOW-grain reduction that supports it -- the window's lowest and highest --
+  still stands, still has the seventh-resolution proof behind it (0.84 / 0.90 in register against 0.26 /
+  0.34 an octave away), and is what S3i already draws on.
+- **The rate argument (S18.3).** Untouched; it reads a promoted measurement, not a partition.
+- **That there is FILLER.** 417 of BWV 1007's 654 onset groups and 689 of 1009's 975 are neither their
+  window's lowest nor its highest, and the middle strands here take 0.35-0.42 of the surface. The filler
+  is real; what is refuted is that it is a third VOICE rather than arpeggiation.
+
+### 20.5 What the next attempt would have to be
+
+Register was the last criterion S18.9 left standing, so a fourth attempt needs a new kind of evidence, not
+a new partition. Two are available and neither has been tried:
+
+1. **Assign by voice-leading obligation rather than by position.** A seventh that resolves down by step,
+   a leading tone that rises -- the strands mine already proves those happen IN REGISTER and not an octave
+   away, over hundreds of windows. A rule that assigns a note to the strand whose *obligation* it
+   discharges would be measuring something the objective does not contain. It needs the resolution pairs
+   as its seed and would only ever label a minority of notes -- which is honest, and its coverage would be
+   the finding.
+2. **Stop looking for a third voice and model what is measured**: two window-grain strands and an
+   arpeggiation between them whose grammar is already mined (70% / 75% chord tones; of the rest 48% / 69%
+   passing and 32% / 13% neighbour, every one stepwise-connected to a neighbour within two onset groups,
+   1.000 against a 0.70 / 0.59 baseline). That requires no new assignment at all.
+
+The second is the cheaper and is what S19.6's open question already needs an answer to.
+
+## 21. S4e, THE WEAVE: the surface is two strands and what the harmony leaves between them (2026-09-20)
+
+Operator, 2026-09-20, choosing between S20.5's two ways on: *"do the second one"* -- stop looking for a
+third voice and model what is measured. This is that design. It replaces the CELL as the generator of the
+solo line's surface (S4d), which is the cost, and it is stated plainly in S21.5.
+
+### 21.1 The measurement that makes it buildable [MEAS]
+
+The filler was the unknown: 417 of BWV 1007's 654 onset groups and 689 of 1009's 975 are neither their
+window's lowest note nor its highest, and 70-75% of those state a chord tone. The question was how much
+freedom that leaves, because freedom would need a contour model and no contour model is measured.
+
+**It leaves almost none.** For each inner chord tone, counting the seats of its OWN chord member that lie
+strictly between the window's bass and its top (`voices.yaml` `filler_seats`):
+
+| | inner chord tones | one seat | two seats | forced share | two-seat: Bach takes the UPPER |
+|---|---|---|---|---|---|
+| BWV 1007 | 247 | 218 | 29 | **0.883** | 0.793 |
+| BWV 1008 | 193 | 191 | 2 | **0.990** | 0.500 |
+| BWV 1009 | 373 | 325 | 48 | **0.871** | 0.833 |
+| BWV 1010 | 368 | 290 | 78 | **0.788** | 0.910 |
+| BWV 1011 intro | 74 | 61 | 13 | **0.824** | 0.923 |
+| BWV 1012 | 543 | 493 | 50 | **0.908** | 0.580 |
+
+**Fix a window's two extremes and say which chord member a note states, and the pitch follows.** That is
+the operator's *"2 melodies connected by the rolling chords"* read literally: the rolling chord is not free
+material woven between the voices, it is what is LEFT once the two voices and the harmony are fixed. There
+is nothing else in it to model.
+
+### 21.2 The weave is measured per SLOT, and it is a distribution, not a map [MEAS]
+
+`strands.yaml` `harmony_stated.figure_slots.rows` already gives, for every slot of the figure window, how
+often that slot sounds the window's bass, how often it sounds its top, and the chord function of everything
+else. BWV 1007, eight sixteenths to the half bar:
+
+| slot | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| sounds the BASS | **0.524** | 0.099 | 0.207 | 0.061 | 0.024 | 0.122 | 0.122 | 0.222 |
+| sounds the TOP | 0.238 | 0.160 | 0.293 | 0.146 | **0.524** | 0.098 | **0.451** | 0.160 |
+| chord-tone share | 0.890 | 0.873 | 0.800 | **0.487** | 0.817 | 0.854 | 0.646 | 0.914 |
+
+The bass owns the downbeat, the top owns slots 4 and 6, and slot 3 is where the passing notes go (its
+chord-tone share collapses to 0.487 against 0.89 at the downbeat). The shares do not sum to one because a
+strand's pitch may sound at several slots of one window -- 1.381 slots for the bass, 2.070 for the top --
+which is the same fact as `strikes_per_window`.
+
+**This does not contradict S2.10.** That refuted a FIXED slot-to-chord-member map, 0 of 81 re-fits keeping
+theirs. A per-slot DISTRIBUTION is drawn, not stamped, and two windows on the same chord differ.
+
+Every note is on the grid: `off_grid_notes` is 0 at figure level in both models, so a slot model loses
+nothing.
+
+### 21.3 The generator
+
+Per figure window, given the bar's bass anchor (S3d), the window's roof (S3i/S19), the clock (S3f/S3g) and
+the window's chord:
+
+1. **The bass's slots.** If the clock says the window carries, draw the strike count from the model's own
+   `strikes_per_window` for the bass and the slots from `bass_share`; slot 0 is forced in when the clock
+   pinned it. A window the clock leaves clear takes none.
+2. **The top's slots.** Draw the count from the top's `strikes_per_window` and the slots from `top_share`,
+   over the slots the bass did not take.
+3. **Every remaining slot** draws a chord function from that slot's own measured distribution and takes the
+   seat of that member strictly between the two strands -- the only one, 79-99% of the time, and the upper
+   of two at the model's measured share.
+4. **An `nct` draw** steps between its neighbours: every inner non-chord tone in the corpus is
+   stepwise-connected to a neighbour within two onset groups (1.000 against a 0.70 / 0.59 chord-tone
+   baseline), 48% / 69% of them passing and 32% / 13% neighbour.
+
+### 21.4 What it predicts
+
+- **Nothing can fail.** No note has to REACH anything: the two strands are PLACED at their own slots and
+  the rest is filled. `no_line_joins` stops existing as a failure mode, and with it S19.6's seam, S18.1's
+  hole, and the three pieces of work it blocked (S14.7.2, S16.4, S17.6).
+- The realised per-slot chord-tone shares reproduce the model's -- that is the gate.
+- The bass sounds 1.381 slots a window and the top 2.070 in BWV 1007: Bach's own rates, by construction.
+- The two strands' realised interval is the planned gap, also by construction, so `bass_top_interval`
+  stops being something to hope for.
+
+### 21.5 What the goal requires that this does not address
+
+- **R8 is superseded for the surface.** *"No Bach tile is ever copied, transposed or re-seated: what the
+  output shares with the corpus is the shape."* Under this design the family's 65 shapes are no longer the
+  generator; they become a GATE -- the output's shape distribution is measured against theirs. That is a
+  replacement of a working, ear-approved layer and it is the operator's call, taken on 2026-09-20.
+- **The `nct` slots are the one real freedom left** -- about 30% of BWV 1007's filler -- and they are
+  constrained only to step. Passing and neighbour are measured as shares, not as a rule for choosing
+  between them at a given slot.
+- **Double stops are not written.** BWV 1009 sounds 283 notes at slot 0 over 254 windows, so some of its
+  downbeats are two notes; this writes one note per slot.
+- **The move grammar goes unread.** S4d's exact-repeat / re-fit / new-shape counts (`line_moves`,
+  `line_habits`) have no place in a weave, so whether the output repeats a window as Bach does (a habit
+  measured per piece: 0.02 / 0.06 / 0.26) becomes an OUTPUT to measure rather than an input to draw.
+- **It does not make the soprano a VOICE.** S20 closed that off: the strands are a window-grain reduction
+  and nothing here labels a note as belonging to a melody. What this builds is the texture the reduction
+  describes, which is as far as the measurements reach.
+
+### 21.6 As built: every seed draws, and the two residuals are measured [MEAS]
+
+Built as `solo_line_weave` over `common.domain_weave` and `solo_line_weave_grammar`, with the weave table
+promoted into both models and gated by the model test. `solo_line_top_reach` is DELETED: S19.4 filtered the
+roof by what the family's cells could span, and a roof that is placed never has to be spanned.
+
+**The prediction held exactly.** 200 seeds of 200 draw a surface for BOTH models -- BWV 1007 in C at 656
+notes over its 41 drawn bars and BWV 1009 in F at 1044 over its 87 -- against `no_line_joins` refusing 102
+of 200 at master and 111 after S3i. **The failure mode is gone, not reduced**, and with it S18.1's hole and
+the three pieces of work it blocked. `check_every_seed_draws_a_surface` states it as a law.
+
+The realised weave reproduces the model's shape. BWV 1007's top peaks on slots 4 and 6 (0.510 and 0.427
+against the model's 0.524 and 0.451) and its bass owns the downbeat; slot 3's chord-tone share stays down
+where the model puts the passing notes. **BWV 1007 in C passes every gate.** BWV 1009 in F misses two, and
+both are measured rather than guessed:
+
+1. **Its bass sounds slot 0 0.455 of the time against a band topping out at 0.451** -- three thousandths
+   over. A first version was far worse, at 0.627 against 0.524 in BWV 1007, because slot 0 was FORCED by
+   the clock's pin and then offered again on its own share: the downbeat was counted twice, which in turn
+   squeezed the top off a slot it owns 0.238 of the time. The clock's pin means precisely that the bass's
+   first strike is slot 0, so an unpinned carrying window now strikes anywhere but there. What is left is
+   the windows the clock leaves clear, where the lowest note is whatever filler happens to be lowest.
+2. **Its slot 0 states a chord tone 0.800 of the time against a band from 0.848** -- and the breakdown
+   names the cause. Of that slot's notes, the filler is a non-chord tone 0.112 of the time where the model
+   says 0.110 of ALL its slot-0 notes are, so the filler's own rate is about double. **A narrow window is
+   why**: each chord member has ONE diatonic step and may have no seat between the two strands, while the
+   non-chord steps are three and almost always do, so the draw renormalises onto them. The arpeggiation is
+   pushed off the chord exactly where the two strands sit closest.
+
+The second is the more interesting, because it is not a coding fault: it says the planned GAP is sometimes
+too narrow to arpeggiate the harmony, which is a fact about the interaction of S3d's bass, S3i's roof and
+the chord the walk chose. It needs a measurement -- how often Bach's own windows are that narrow, and what
+he states in them -- before it is worth changing anything.
+
+### 21.7 Outstanding
+
+- **S4d's generator path is now unread by the Form.** `solo_line_line`, `solo_line_cell_chain`,
+  `solo_line_cell_pick`, `solo_line_cell_realise`, `solo_line_move` and `solo_line_seam` still load and
+  are still tested, but nothing composes with them. S21.5 says the family's shapes become the GATE; until
+  that gate is written they are a library with one caller, the tests. Whether to keep them is the
+  operator's call and it should not be taken by drift.
+- **The shape gate itself is not written.** Nothing yet measures whether the woven surface's figures are
+  the family's, which was R8's whole content.
+- **No audition.** The ear has heard none of this.
+
+### 21.8 Bob, blind, on the woven surface: NOT FIT -- there is no figuration [MEAS]
+
+Composed `cello_prelude` in C, seeds 1000-1002. Seeds 1001 (88 bars, the 1009 model) and 1002 (42 bars,
+the 1007 model) are error- AND warning-clean at the checker, so E010 is satisfied and the Bob checkpoint
+ran on 1002. His verdict is **not fit to be heard**, and his sentence is the spec:
+
+> *"There is no figuration. The piece has a bar-by-bar chord plan and a register arch, and then fills each
+> bar with sixteen unordered notes, roughly one in seven of them a repeat of the note before it... it is
+> texture without a surface."*
+
+Every number he read off the file is confirmed:
+
+| Bob's observation | measured |
+|---|---|
+| "one in seven is a repeat of the note before" | **102 immediate repeats of 659 notes = 0.155** |
+| "35 of the 41 bars have at least one repeated pitch" | **36 of 42** |
+| bar 13 "seven F3s out of eight notes" | that bar spans **3 semitones over 16 notes** |
+| bar 30 "wobbling between three adjacent pitches" | spans **4 semitones over 16 notes** |
+| "most bars carry three chords' worth of pitch classes" | **median 5 pitch classes a bar** against a triad's 3 |
+| bar 11's C natural beside a C#, and an A#2 "in no chord in earshot" | `G2 A2 C#3 C#3 C3 A#2 E3 C#3 ...` |
+
+**The root cause is the one S21.5 named and understated.** `filler_seats` asked *given the member, is the
+pitch forced?* -- and it is, 0.883 of the time. It never asked whether the MEMBER SEQUENCE across slots is
+correlated, and the generator draws each slot's member independently. Two adjacent slots drawing the same
+member take the same forced seat, which is a repeated note; adjacent slots drawing distant members zigzag.
+Bach's bar 1 rolls -- `G2 D3 B3 A3 B3 D3 B3 D3` -- and ours scatters: `E3 D3 E3 G2 E3 C2 C2 C3 C2 E3 G2 C2
+E2 E2 E3 E3`. **The forcing decides which pitch states a member; the ORDER of the members is the figure,
+and nothing models it.**
+
+**One of his faults is REFUTED by the corpus.** He called the harmony smeared -- "most bars carry three
+chords' worth of pitch classes", bar 4 holding C, E, B, A, G and D. Bach's own median is **5 pitch classes
+a bar** in both BWV 1007 and 1009, which is ours exactly. The figure states more than a triad because it
+passes and neighbours between chord tones, and that is the idiom rather than a fault. Recorded here, as
+S16.5 records his two refuted close faults, so it is not re-raised.
+
+**And the repeat fault is confirmed against both Bach and the layer this replaced** (20 draws):
+
+| | immediate repeats | bars carrying one |
+|---|---|---|
+| Bach BWV 1007 | 0.026 | 0.167 |
+| Bach BWV 1009 | 0.006 | 0.057 |
+| the CELL path (S4d) on 1007 | **0.018** | 0.173 |
+| the WEAVE (S4e) on 1007 | **0.155** | 0.857 |
+
+**The cell vocabulary was already writing Bach's figuration to within a thousandth, and the weave undid it
+eight and a half times over.** (Both figuration rows are BWV 1007, which drew 20 of 20 on either path, so
+they compare like with like.)
+
+What the cell path canNOT do is draw BWV 1009 reliably, and the rate depends on which state it is read in:
+**102 of 200 refused at master** (the roof once a BAR), **111 of 200 after S19** (the roof per figure
+window, with its reach filter and the rest closed off), and **20 of 20 in this branch as it now stands**,
+because S19.4's reach filter was deleted when the weave made it unnecessary. The last number is this
+branch's own intermediate state and must not be quoted as the cell path's: the honest figure is that the
+cell path refuses BWV 1009 about half the time, always in the close, and always because one cell is asked
+to sound both anchors and still seam to its neighbours. Nor is it the cell path's *only* defect --
+`cell_opens` is red on both models (S13.7, structural) and `leap_lands[1007-C]` on master.
+
+That is the argument of S21.9: the figuration is the cell's and must be kept; the roof-as-target is what
+1009 cannot satisfy and is what must go.
+
+Two further faults of his are not the weave's and are recorded so they are not re-raised against it: the final
+sonority C2+E3+C4 is BWV 1007's own last chord transposed (G2+B3+G4), and it is written as one sustained
+event where Bach rolls it -- a realisation matter (S6a); and the register fusion of bars 1-5 and 16-19 is
+the bass anchor and the roof sitting in one octave, which is S3d and S3i, not S4e.
+
+### 21.9 What the three attempts of 2026-09-19/20 settle, taken together
+
+Each of the session's designs failed in a way that rules out a direction, and the three together leave one
+standing.
+
+1. **S3i/S19 -- the strands as TARGETS the figure must hit.** Architecturally infeasible: a cell asked to
+   touch two planned pitches cannot always do it, and patching that spawned four follow-on faults (the
+   blind roof, the clock's order, the one-seat window, the seam). BWV 1009 refused 111 of 200.
+2. **S20 -- the strands as a note-level VOICE assignment.** Refuted by measurement: register continuity
+   does not decompose the surface, the bands do not beat a fair null, and no strand can rest.
+3. **S4e/S21 -- the strands PLACED and the harmony filling the rest.** Every seed draws and the harmony is
+   right, and Bob says the result is gravel, because the cell vocabulary was carrying the figuration all
+   along and this design threw it away.
+
+**What is left is the synthesis, and all three point at it: keep the CELL as the generator -- it is what
+makes a surface a surface -- and make the strands WEIGHTS on it rather than targets it must hit or slots
+it must yield.** Concretely, the cell chain's state carries the window's realised highest seat and its
+window-to-window transition is weighted by the model's `window_motion`; the roof is then an OUTPUT the
+chain is steered toward, never a pitch that must be struck, so nothing can fail and nothing has to be
+placed. That is the answer given on 2026-09-20 before S21 was built, and S21 is the measurement that earns
+it: **the figure is not decoration over a plan, it is the thing itself, and the plan has to be expressed
+through it rather than instead of it.**
+
+> **R10 (operator, 2026-09-20) RETIRES R4 for the second time and supersedes this document's plan layer.**
+> *"study bach's cello preludes... write that out as a set of rules... totally ignoring what we studied in 1,
+> draw from 2."* The master design is `cello_prelude_rules_layer.md`; this section is the measurement it
+> rests on, and `cello_prelude_phrasing.md` is its phrasing half. Sections 8.2, 8.10 and 9-10's R4 material
+> describe a plan layer that R10 replaces.
+
+## 22. S4f, THE POOLING SETTLEMENT: which of the five per-piece tables are really per-piece (2026-09-20)
+
+Five tables carry a docstring that says they cannot be pooled across the models, and every one of them is
+a reason the generator needs a `model:` key at all. If a table is not really per-piece, the key is dead
+weight and the piece is a random draw from a family it could have drawn from directly. This section reads
+the actual mined values for all six preludes and settles each of the five, one of three ways:
+
+- **BIMODAL** -- the pieces fall into `k` NAMED ways. The rule is *draw one of these ways*, not average them.
+- **SCATTERED** -- no centre and no modes. No rule can be made from the family; the quantity has to come
+  from somewhere else.
+- **POOLABLE** -- they agree, and the docstring's claim is wrong.
+
+Sources: `data/mined/cello_preludes/{census,strands}.yaml`, read with the worktree's own venv. `census.yaml`
+covers BWV 1007/1008/1009 only (`meta.slice.catalog_numbers`); `strands.yaml` covers 1007, 1008, 1009, 1010,
+1011 intro, 1011 fugue and 1012. The 1011 fugue is excluded throughout: its `harmony_stated.figure_slots.level`
+is `chord window (the bar)`, not a figure window, and it has no `figure_level` block at all.
+
+### 22.0 The finding that reorganises the other five [MEAS]
+
+The six pieces' hold rates, measured independently on each strand at that piece's own figure window:
+
+| | 1007 | 1008 | 1009 | 1010 | 1011 intro | 1012 |
+|---|---|---|---|---|---|---|
+| top holds (`window_motion.same`) | 0.422 | 0.162 | 0.365 | 0.111 | 0.157 | 0.295 |
+| bass holds (`figure_level.bass.motion.same`) | 0.494 | 0.130 | 0.410 | 0.144 | 0.020 | 0.300 |
+| `clock.restated` | 0.792 | 0.456 | 0.617 | 0.631 | 0.533 | 0.675 |
+
+**r(top holds, bass holds) = +0.945 over the six, +0.982 with the 1011 intro dropped.** r(bass holds,
+`restated`) = +0.783. The two strands do not have two hold rates; the PIECE has one, and both strands and
+the clock inherit it. Everything below is a consequence: the tables look per-piece because they are each
+reading one per-piece number through a different window, and they disagree about that number's value only
+where they disagree about the grain.
+
+### 22.1 `top.by_bass_move` -- BIMODAL (tied / untied), on evidence that no longer exists for four of the five pieces [MEAS]
+
+The docstring says: *"1008, 1009, 1010 and 1012 leap both strands together (bass leap to top leap 0.56-0.62
+against their own 0.34-0.46 unconditional), and BWV 1007 inverts it, its bass leaping while its top steps."*
+
+Neither half survives a re-read.
+
+**The quoted numbers are stale.** They are S13.3's table, and the mine has been re-run since:
+
+| | S13.3 bass-leap to top-leap | current | S13.3 unconditional | current |
+|---|---|---|---|---|
+| 1008 | 0.621 | **0.679** | 0.456 | **0.491** |
+| 1009 | 0.600 | **0.643** | 0.461 | **0.468** |
+| 1007 | 0.136 | **0.250** | 0.271 | **0.350** |
+
+**And four of the five rows cannot be re-derived at all.** `census.yaml`'s slice is 1007/1008/1009; there is
+no `top_anchors` block for 1010, 1011 or 1012, and no joint bass/top move table exists anywhere at any grain
+for them. S13.3's 1010 and 1012 rows are unfalsifiable against the mine as it now stands.
+
+**The "inversion" is not there.** 1007's bass-leap row is `same 5 / step 7 / leap 4` = 0.312 / 0.438 / 0.250
+against an unconditional 0.200 / 0.450 / 0.350. Its top does *not* step more after a bass leap -- 0.438
+against 0.450, a lift of -0.012. What rises is `same` (0.312 against 0.200). "Its bass leaping while its top
+steps" describes a cell that did not move.
+
+Tested properly, on (bass leaps vs not) x (top leaps vs not), Haldane-corrected:
+
+| | odds ratio | 95% CI | G-test of the full 3x3 against its own marginal |
+|---|---|---|---|
+| 1007 | **0.497** | 0.13 - 1.90 | G=5.12, df=4, **p=0.275 (no signal)** |
+| 1008 | **4.429** | 1.49 - 13.20 | G=12.83, df=4, p=0.012 |
+| 1009 | **2.937** | 1.14 - 7.54 | G=8.76, df=4, p=0.067 |
+
+Heterogeneity of the three odds ratios: **Q=6.67, df=2, p=0.036** -- one common tie is rejected. 1007
+against 1008+1009 pooled: **z=-2.52, p=0.012**.
+
+**Verdict: BIMODAL, k=2, and the second mode is UNTIED, not inverted.** Mode A *tied*: bass leap raises top
+leap, pooled OR 3.4 (1008, 1009). Mode B *untied*: the top's class is independent of the bass's, OR 1
+(1007, whose CI straddles 1 and whose own table carries no signal at n=40). Nothing in the mine supports a
+third, inverting mode, and 1007's n is too small to establish one even if it were real.
+
+### 22.2 `top.window_motion` -- SCATTERED in the class mix, POOLABLE in the size [MEAS]
+
+| | 1007 | 1008 | 1009 | 1010 | 1011 intro | 1012 | spread |
+|---|---|---|---|---|---|---|---|
+| same | 0.422 | 0.162 | 0.365 | 0.111 | 0.157 | 0.295 | 3.80x |
+| step | 0.301 | 0.292 | 0.229 | 0.100 | 0.353 | 0.290 | 3.53x |
+| leap | 0.277 | 0.546 | 0.406 | 0.789 | 0.490 | 0.415 | 2.85x |
+
+Homogeneity across the six: **G=117.74, df=10, p=1.4e-20.** Not poolable as it stands, and the docstring is
+right that 1007 and 1009 disagree.
+
+**But the grain is not the reason, and re-expressing at a common one makes it worse.** Windows per bar are
+2.00 / 2.97 / 2.89 / 1.99 / 2.00 / 2.00. Converting each share to a rate per bar:
+
+| | same | step | leap |
+|---|---|---|---|
+| spread as stored (per window) | 3.80x | 3.53x | 2.85x |
+| spread re-expressed per bar | **4.70x** | **4.33x** | 2.93x |
+
+Sorted, `leap` runs 0.277, 0.406, 0.415, 0.490, 0.546, 0.789 -- a continuum with 1010 trailing off the end,
+not two modes. So: **SCATTERED**, and it is a real per-piece property, not a measurement artefact. The
+grain confound would push the other way (a longer window should show *less* holding) and does not: 1012's
+window is the longest at 3/4 of a whole note and holds 0.295, while 1008's is the shortest at 1/4 and holds
+0.162.
+
+**The size inside a move is a different story and it pools.** Mean absolute move over non-`same` moves:
+
+| 1007 | 1008 | 1009 | 1010 | 1011 intro | 1012 |
+|---|---|---|---|---|---|
+| 3.43 | 4.00 | 4.03 | 4.55 | 3.87 | 4.80 semitones |
+
+1.40x across the family against 3.80x for the class mix. (The full size-class histogram is still
+inhomogeneous, G=167.62, df=40 -- 1010 writes 0.55 thirds against 1007's 0.23 -- but its first moment is
+family-flat.) **The table is two quantities welded together: a per-piece mix and a family-wide size.**
+
+### 22.3 `top.window_gap` -- BIMODAL on the octave, SCATTERED in location [MEAS]
+
+Semitones are semitones, so this table is already at a common unit; only the sampling rate differs, and a
+normalised histogram is insensitive to it. This one needs no re-expression at all.
+
+| | 1007 | 1008 | 1009 | 1010 | 1011 intro | 1012 |
+|---|---|---|---|---|---|---|
+| p10 / median / p90 | 5 / 12 / 18 | 3 / 7 / 14 | 4 / 8 / 19 | 6 / 12 / 22 | 3 / 10 / 20 | 4 / 9 / 15 |
+| mean | 12.23 | 7.59 | 10.04 | 12.93 | 11.15 | 9.88 |
+| octave-class share | 0.131 | 0.075 | 0.028 | **0.243** | 0.077 | **0.245** |
+| n at 12, vs a local background of 10/11/13/14 | 4.00x | 2.00x | **0.60x** | **13.82x** | 2.00x | **6.19x** |
+
+**Location: SCATTERED.** Means run 7.59 to 12.93 in an unbroken line; medians 7, 8, 9, 10, 12, 12. No modes.
+Nothing in the mine predicts it either -- r with window length +0.40, with notes per window +0.37, with the
+top's strike rate -0.01. The centre of this distribution is a register fact, and register is decided
+elsewhere; the family cannot supply it.
+
+**Shape: BIMODAL, and the mode has a name.** The octave-class share splits cleanly with a gap between 0.077
+and 0.131: **{1010 0.243, 1012 0.245, 1007 0.131}** against **{1009 0.028, 1008 0.075, 1011 intro 0.077}**.
+The Poisson test against a smooth local background agrees -- 1010 p<1e-6, 1012 p<1e-6, 1007 p=5.5e-4 against
+1008 p=0.025, 1011 intro p=0.19, **1009 p=0.88 (no spike whatever)**. The two ways are *octave weave*, where
+the strands habitually sit an octave apart, and *close weave*, where they sit inside one. The docstring
+treats the whole histogram as per-piece and so never names this.
+
+### 22.4 `clock.strikes_free` / `strikes_pedal` / `opens_window` -- POOLABLE, at the BEAT [MEAS]
+
+The docstring defends splitting free bars from pedal bars: *"1009 strikes once in 33 of its 52 free bars and
+on every beat in 18 of its 36 pedal bars, so a pooled rate describes neither."* The split is real but it is
+the *smaller* of the two effects in the table, and the larger one is unhandled.
+
+| mean strikes | 1007 (4/4) | 1008 (3/4) | 1009 (3/4) | spread |
+|---|---|---|---|---|
+| free, **per bar** (as stored) | 2.000 | 1.174 | 1.538 | **1.70x** |
+| pedal, **per bar** (as stored) | 2.417 | 1.353 | 2.194 | **1.79x** |
+| free, per WINDOW | 1.000 | 0.396 | 0.533 | 2.53x |
+| free, **per BEAT** | 0.500 | 0.391 | 0.513 | **1.31x** |
+| pedal, per beat | 0.604 | 0.451 | 0.731 | 1.62x |
+| pedal / free ratio | 1.208 | 1.153 | 1.426 | -- |
+
+**The bar is the wrong grain and so is the window.** The bass strikes on BEATS, and 1007 is in 4/4 while
+1008 and 1009 are in 3/4, so a per-bar histogram encodes the metre as if it were a habit. Re-expressed per
+beat the free rate tightens to 1.31x; per window -- the grain the rest of S19 uses -- it *loosens* to 2.53x.
+
+**And the free/pedal split is one shared number.** Homogeneity of the three pedal/free ratios:
+**Q=0.695, df=2, p=0.707 -- one ratio holds, and it is 1.302.** The docstring is right that a pooled RATE
+describes neither context, and wrong about the fix: the two histograms are not two independent facts but one
+per-piece base rate times a family-wide pedal multiplier.
+
+`opens_window` is 0.524 / 0.406 / 0.437 / 0.425 / 0.615 / 0.389; homogeneity G=11.96, df=5, p=0.035, which is
+carried almost entirely by the 1011 intro's 0.615 on n=52. The other five span 0.389-0.524 around 0.42.
+`restated` (0.456-0.792, G=37.08, p=5.8e-07) is not poolable, but S22.0 shows it is not an independent
+quantity either -- it is the piece's hold rate read through the bass.
+
+**Verdict: POOLABLE.** The docstring's claim is about the wrong axis.
+
+### 22.5 The whole `weave` block -- POOLABLE at the window HEAD, SCATTERED below it [MEAS]
+
+This is the table the "each piece's own window" objection is really about, so it gets the re-expression in
+full. The slot grids are genuinely different -- 1007 and the 1011 intro run 8 sixteenths to a half bar,
+1008 and 1009 run 4 sixteenths to a beat, 1010 runs 4 eighths to a half bar, 1012 runs 6 eighths to a dotted
+half. **Re-expressed as a fraction of the window they become directly comparable, and 1008, 1009 and 1010
+land on the identical 0, 1/4, 1/2, 3/4 grid while 1007's even slots land on it too.**
+
+| window fraction | 1007 | 1008 | 1009 | 1010 | 1011 intro | 1012 | spread |
+|---|---|---|---|---|---|---|---|
+| **sounds the BASS** | | | | | | | |
+| 0 | 0.524 | 0.409 | 0.392 | 0.393 | 0.356 | 0.363 | **0.168** |
+| 1/4 | 0.207 | 0.148 | 0.239 | 0.147 | 0.250 | -- | 0.103 |
+| 1/2 | 0.024 | 0.168 | 0.119 | 0.000 | 0.143 | 0.205 | 0.205 |
+| 3/4 | 0.122 | 0.396 | 0.263 | 0.413 | 0.059 | -- | **0.354** |
+| **sounds the TOP** | | | | | | | |
+| 0 | 0.238 | 0.403 | 0.272 | 0.383 | 0.311 | 0.206 | 0.197 |
+| 1/2 | 0.524 | 0.161 | 0.320 | 0.131 | 0.357 | 0.174 | **0.393** |
+| 3/4 | 0.451 | 0.352 | 0.342 | 0.061 | 0.235 | -- | **0.390** |
+| **chord-tone share** | | | | | | | |
+| 0 | 0.890 | 0.935 | 0.890 | 0.944 | 0.930 | 0.951 | **0.061** |
+| 1/2 | 0.817 | 0.690 | 0.877 | 0.949 | 0.810 | 0.879 | 0.259 |
+| 3/4 | 0.646 | 0.679 | 0.663 | 0.922 | 0.529 | -- | 0.393 |
+
+**The head pools and nothing else does.** Chord-tone share at the window head is 0.890-0.951 across all six,
+a spread of 0.061 -- one number, 0.92. Bass share at the head is 0.356-0.524 (five of six inside
+0.356-0.409). Below the head the spreads are 0.20-0.40 on quantities whose whole range is 0-1, which is no
+constraint at all.
+
+**And the grain is NOT the excuse for the interior.** BWV 1007 and BWV 1010 are both in 4/4, both take a
+half bar as the figure window, and after re-expression they sit on the same fractions. They still disagree
+by 0.29 on bass share at 3/4 (0.122 against 0.413) and by 0.39 on top share at 3/4 (0.451 against 0.061).
+Same metre, same window, same grain, opposite answers. The interior of the weave is per-piece for real.
+
+**Verdict: POOLABLE at fraction 0, SCATTERED at every other fraction.**
+
+### 22.6 What the common grain buys, and what it does not
+
+The question this section was set was whether "cannot pool" really means "never re-measured at a shared
+grain". Both answers occur, and they are not the same table:
+
+- **Re-measuring FIXES the clock.** Per bar its free rate spreads 1.70x; per beat, 1.31x. The per-bar
+  histogram was encoding 4/4-versus-3/4 as a stylistic habit. This was never a per-piece fact.
+- **Re-measuring EXPOSES the weave's head.** At the raw slot index, 1007's slot 3 and 1009's slot 3 are
+  different metrical objects and the table looks hopeless. At the window fraction, the head lines up across
+  all six and gives one number.
+- **Re-measuring makes `window_motion` WORSE.** Per bar the spread rises from 3.80x to 4.70x. There was
+  never a grain problem here; the pieces simply differ.
+- **`window_gap` never had a grain problem.** Semitones are semitones. Its location is scattered because it
+  is a register fact, not a habit.
+- **`by_bass_move` cannot be re-measured at all** for four of the five pieces S13.3 cites, because the
+  census slice no longer covers them.
+
+### 22.7 The rule shapes to code
+
+One per-piece number survives -- the hold rate of S22.0 -- and everything else is either a family constant,
+a named mode, or a register decision made elsewhere. A piece-free generator draws:
+
+1. **`hold` in [0, 1], ONE draw per piece, given to BOTH strands and to the clock.** The observed six are
+   0.111, 0.157, 0.162, 0.295, 0.365, 0.422; draw uniformly from that band, or from the six as a discrete
+   set. `top.window_motion.same` = `hold`; `bass.motion.same` = `hold` (r=+0.945 justifies the single
+   number); `clock.restated` follows it (r=+0.783) and is not stored separately.
+2. **`weave_mode` in {octave, close}, ONE draw per piece.** `octave` sets the gap's octave-class share to
+   ~0.24 and its median to 12; `close` sets ~0.05 and a median of 7-8. Nothing else in the gap table is
+   drawn -- see (6).
+3. **`tie` in {tied, untied}, ONE draw per piece**, replacing `by_bass_move` entirely. `tied` applies an
+   odds ratio of 3.4 to the top's leap probability when the bass leaps at a bar line; `untied` applies 1.0,
+   i.e. the top's class is drawn from its own marginal and the bass is not consulted. Weight the draw 2:1
+   toward `tied` on the evidence that exists, and note that the evidence is three pieces.
+4. **Move SIZE is a family constant.** Mean absolute move 4.1 semitones over non-`same` moves; draw the size
+   from the pooled family histogram, never a per-piece one.
+5. **The clock is `strikes_per_beat_free` x a family multiplier.** Store one per-piece free rate near 0.47
+   strikes per beat, multiply by **1.302** on a pedal bar, and convert to the bar by the metre's beat count.
+   Delete `strikes_free` / `strikes_pedal` as separate histograms. `opens_window` is a family constant of
+   0.42.
+6. **The gap's LOCATION comes from the register plan, not from the family.** The family supplies only the
+   shape: the mode's octave preference from (2), and a spread of p90-p10 = 11-17 semitones. The centre is
+   whatever the piece's bass seat and the top's compass make it.
+7. **The weave is a family constant at the window head and a free choice below it.** At fraction 0: chord-tone
+   share 0.92, bass share 0.40, top share 0.30. At every other fraction the family constrains nothing, so
+   the generator is free to let the CELL decide -- which is exactly what S21.9 concluded on other grounds.
+
+**Net: the model file's five per-piece tables collapse to three per-piece scalars (`hold`, `weave_mode`,
+`tie`), four family constants, and one register decision that was never the family's to make.**
+
+### 22.8 What this does not address
+
+- **Three pieces is not a sample for `tie`.** The BIMODAL verdict on `by_bass_move` rests on 1007 against
+  1008 and 1009, and 1007's own table carries no signal at n=40. Re-mining `top_anchors` over the full
+  six-piece slice is the only thing that would settle it, and it is the prerequisite for (3) above.
+- **The docstrings and S13.3 are now wrong on the record** and must be corrected in the same commit as any
+  code change here: `solo_line_top_tables.py`'s module docstring, `domain_top.py` lines 15 and 124, and
+  S13.3's table, all of which quote values the current mine does not produce.
+- **`hold` is measured, not explained.** It correlates with nothing else in the mine that was tested. It is
+  a per-piece scalar because the family gives no way to derive it, which is the honest version of "cannot
+  be pooled" -- one number, not five tables.
+- **Nothing here has been heard.** Every verdict is a measurement; whether a piece drawn from three scalars
+  sounds like a prelude is Bob's question and then the operator's.

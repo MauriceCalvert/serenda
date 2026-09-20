@@ -87,15 +87,23 @@ def _pinned(masses: tuple[np.ndarray, ...]) -> tuple[np.ndarray, ...]:
 
 
 def positions(*, window: LineWindow) -> tuple[int, ...]:
-    """Every diatonic pitch from the bar's anchor up to its roof, the anchor first and the roof last."""
+    """Every diatonic pitch from the bar's anchor up to this window's roof, the anchor first and the roof
+    last.
+
+    ONE seat is legal (S19): a window whose roof IS its floor is a window of a single pitch, which is what
+    a one-note cell writes -- and the family's close opens its bars with one, 12 of the 14 cells it wrote
+    at a close bar line. The mine finds exactly such a window once in BWV 1009's 254 and never in BWV
+    1007's 84, and each model's own gap histogram carries that share, so a window collapses to one seat
+    only where the model measured it. `solo_line_cell_weights.touching` already reads the single seat as
+    both anchors at once, because position 0 is the floor and position `height` the roof."""
     seat = window.seat
     start = to_pos(seat.anchor, seat.key)
     found: list[int] = []
     while to_midi(start + len(found), seat.key) <= seat.ceiling:
         found.append(to_midi(start + len(found), seat.key))
-    assert len(found) > 1, (
-        f"bar {seat.bar}: the anchor MIDI {seat.anchor} and the roof {seat.ceiling} leave "
-        f"{len(found)} diatonic seat(s); a bar needs a floor and a roof to be a band")
+    assert found, (
+        f"bar {seat.bar}: the anchor MIDI {seat.anchor} and the roof {seat.ceiling} leave no diatonic "
+        f"seat at all; a roof below its own floor is not a window")
     return tuple(found)
 
 

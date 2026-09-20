@@ -49,10 +49,15 @@ def plan_lines(*, plan: ModelPlan) -> list[str]:
 
 def top_line(*, anchors: tuple[TopAnchor, ...], bass: tuple[BassAnchor, ...]) -> str:
     """The `L1 Top` line: each run of one roof once with its bars, the member of its chord it sounds, and
-    the gap above that bar's bass -- the two anchors are the bar's band, and the line must reach both."""
+    the gap above that bar's bass -- the two anchors are the window's band, and the line must reach both.
+
+    The soprano moves once per FIGURE WINDOW (S19), so a bar carries two or three roofs; a run that holds
+    one pitch across several of them prints once, and a bar whose windows differ prints each. The bar
+    range therefore reads the same as it always did -- a reader counts bars, not windows."""
+    floors = {anchor.bar: anchor.midi for anchor in bass}
     runs: list[list[tuple[TopAnchor, int]]] = []
-    for roof, floor in zip(anchors, bass):
-        gap = roof.midi - floor.midi
+    for roof in anchors:
+        gap = roof.midi - floors[roof.bar]
         if runs and (runs[-1][-1][0].midi, runs[-1][-1][0].kind) == (roof.midi, roof.kind):
             runs[-1].append((roof, gap))
             continue
@@ -62,6 +67,16 @@ def top_line(*, anchors: tuple[TopAnchor, ...], bass: tuple[BassAnchor, ...]) ->
         + (" apex" if run[0][0].kind == "apex" else "")
         + f" +{min(gap for _a, gap in run)}"
         + ("" if len(run) == 1 else f"-{max(gap for _a, gap in run)}") for run in runs)
+
+
+def weave_line(*, notes: tuple[LineNote, ...], plan: ModelPlan) -> str:
+    """The `L1 Weave` line: what the surface came out as (S4e, S21). The two strands are PLACED, so what a
+    reader wants is the rate they were placed at and how much of the surface the arpeggiation took -- the
+    three numbers the model's own weave table was drawn from."""
+    slots = plan.weave.slots
+    return (f"L1 Weave: {len(notes)} notes over {len(notes) // slots} figure windows of {slots} slots, "
+            f"{len(set(n.midi for n in notes))} distinct pitches, "
+            f"MIDI {min(n.midi for n in notes)}-{max(n.midi for n in notes)}")
 
 
 def close_line(*, notes: tuple[LineNote, ...]) -> str:

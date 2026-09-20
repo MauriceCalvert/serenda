@@ -20,6 +20,7 @@ mined:
   figures: data/mined/cello_preludes/figures.yaml
   census: data/mined/cello_preludes/census.yaml
   strands: data/mined/cello_preludes/strands.yaml
+  voices: data/mined/cello_preludes/voices.yaml
 
 identity:
   mined_part: BWV 1009
@@ -265,6 +266,34 @@ top:
     members: census#preludes.BWV 1009.top_anchors.members
     by_bass_move: census#preludes.BWV 1009.top_anchors.by_bass_move
     gap_band: census#preludes.BWV 1009.top_anchors.gap.band
+  # The soprano's OWN LINE, window to window (S19, the operator's redirection: two voices
+  # woven by the rolling chords). The bar tables above hold ONE pitch a bar for a strand that
+  # strikes 3.248 times a bar, so the top was a ceiling and never a line; these two are
+  # measured at the FIGURE WINDOW, which is the grain at which its pitch changes. `by_class` is
+  # the table the draw chains on; `same_step_leap`, `up_share` and `down_share` are its own
+  # summary, re-derived and asserted against it at load. `window_gap` is how far above the bass
+  # the top then sits -- the window's histogram, never the bar's, whose top is the max over its
+  # windows (this model's bar gaps have their median at 15 semitones against 8 here).
+  window_motion:
+    same_step_leap: {same: 0.365, step: 0.229, leap: 0.406}
+    by_class: {same: 91, up_step: 36, down_third: 22, down_fourth: 21, down_step: 21, up_fourth: 13, down_fifth: 9, up_third: 9, up_fifth: 8, up_sixth: 7, up_tritone: 4, down_tritone: 3, down_sixth: 2, up_octave: 2, down_octave: 1}
+    median_size_semitones: 2
+    up_share: 0.317
+    down_share: 0.317
+    sources:
+      same_step_leap: strands#parts.BWV 1009.figure_level.top.motion.same_step_leap
+      by_class: strands#parts.BWV 1009.figure_level.top.motion.by_class
+      median_size_semitones: strands#parts.BWV 1009.figure_level.top.motion.median_size_semitones
+      up_share: strands#parts.BWV 1009.figure_level.top.motion.up_share
+      down_share: strands#parts.BWV 1009.figure_level.top.motion.down_share
+  window_gap:
+    band: [0, 24]
+    sizes: {'0': 1, '1': 1, '2': 1, '3': 17, '4': 8, '5': 50, '6': 10, '7': 26, '8': 33, '9': 7, '10': 11, '11': 1, '12': 3, '13': 1, '14': 7, '15': 13, '16': 18, '17': 17, '18': 2, '19': 8, '20': 2, '21': 7, '22': 5, '23': 1, '24': 4}
+    median_semitones: 8
+    sources:
+      band: strands#parts.BWV 1009.figure_level.bass_top_interval.band
+      sizes: strands#parts.BWV 1009.figure_level.bass_top_interval.sizes
+      median_semitones: strands#parts.BWV 1009.figure_level.bass_top_interval.median_semitones
 
 # The bass CLOCK (S3f, cello_prelude.md S14): WHEN the line re-strikes the anchor it stands on. The
 # period is this model's own `figure.unit_notes` onsets -- 8 here is Bach's modal strike period for
@@ -327,6 +356,32 @@ close:
       lowest: texture#g7_multistops.final_chord.BWV 1009.last_multistop.lowest
       intervals_from_lowest: texture#g7_multistops.final_chord.BWV 1009.last_multistop.intervals_from_lowest
       open_strings_sounding: texture#g7_multistops.final_chord.BWV 1009.last_multistop.open_strings_sounding
+
+# The WEAVE (S4e, cello_prelude.md S21): the surface as two strands and what the harmony leaves
+# between them. Per SLOT of the figure window: how often that slot sounds the window's BASS, how
+# often it sounds its TOP, and the chord function of every note that is neither. The shares do not
+# sum to 1 -- a strand's pitch may sound at several slots of one window, which is what `strikes`
+# counts. A per-slot DISTRIBUTION is drawn, never stamped: S2.10 refuted a FIXED slot-to-member map
+# (0 of 81 re-fits keep theirs) and this is not one. `forced_share` is why the filler needs no
+# contour of its own -- fix the window's two extremes and the member, and the seat is the only one
+# between them that often; `two_seats_upper_share` breaks the rest.
+weave:
+  rows:
+  - {slot: 0, notes: 283, bass_share: 0.392, top_share: 0.272, root: 73, third: 75, fifth: 59, seventh: 45, nct: 31}
+  - {slot: 1, notes: 243, bass_share: 0.239, top_share: 0.148, root: 42, third: 60, fifth: 49, seventh: 22, nct: 70}
+  - {slot: 2, notes: 244, bass_share: 0.119, top_share: 0.32, root: 58, third: 79, fifth: 36, seventh: 41, nct: 30}
+  - {slot: 3, notes: 243, bass_share: 0.263, top_share: 0.342, root: 53, third: 33, fifth: 52, seventh: 23, nct: 82}
+  strikes_bass: {'0': 2, '1': 242, '2': 10}
+  strikes_top: {'1': 233, '2': 21}
+  forced_share: 0.871
+  two_seats_lower_share: 0.167
+  row_source: strands#parts.BWV 1009.harmony_stated.figure_slots.rows
+  row_fields: {slot: slot, notes: notes, bass_share: bass_share, top_share: top_share, root: root, third: third, fifth: fifth, seventh: seventh, nct: nct}
+  sources:
+    strikes_bass: strands#parts.BWV 1009.figure_level.bass.strikes_per_window
+    strikes_top: strands#parts.BWV 1009.figure_level.top.strikes_per_window
+    forced_share: voices#parts.BWV 1009.figure_level.filler_seats.forced_share
+    two_seats_lower_share: voices#parts.BWV 1009.figure_level.filler_seats.two_seats_lower_share
 
 # The figure window: one beat of 4 sixteenths, 3 tiles to the bar.
 figure:

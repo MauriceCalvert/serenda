@@ -39,18 +39,19 @@ from composition_model.solo_line_bass import draw_bass
 from composition_model.solo_line_bass_grammar import load_bass_grammar
 from composition_model.solo_line_cell_grammar import draw_habit, load_cell_grammar
 from composition_model.solo_line_close import final_sonority
-from composition_model.solo_line_line import draw_line, line_notes
+from composition_model.solo_line_weave import draw_weave
 from composition_model.solo_line_plan import (SOLO_VOICE, drawn_model, model_bars, model_labels,
                                               model_metre, model_plan, plan_spans, walk_grid)
 from composition_model.solo_line_quality import applied_dominants, load_applied
 from composition_model.solo_line_seam import load_seams
 from composition_model.solo_line_top import draw_top
 from composition_model.solo_line_top_grammar import load_top_grammar
-from composition_model.solo_line_trace import (bass_line, close_line, line_lines, plan_lines,
+from composition_model.solo_line_trace import (bass_line, close_line, plan_lines, weave_line,
                                                spans_line, top_line)
 from composition_model.solo_line_walk import draw_walk
 from composition_model.solo_line_walk_grammar import load_walk_grammar
-from composition_model.solo_line_windows import apex_seat
+from composition_model.solo_line_clock import clock
+from composition_model.solo_line_windows import apex_seat, grounds
 from emission.emit import RawVoices, spell_and_emit
 from rng import RngSource
 from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
@@ -155,27 +156,29 @@ class SoloLineModel(CompositionModel):
         bass = draw_bass(plan=plan, grid=grid, bar_length=bar_length(metre=brief.metre),
                          grammar=load_bass_grammar(slice_name=family), compass=compass, rng=content_rng)
         tracer.trace_decision(bass_line(anchors=bass))
-        top = draw_top(plan=plan, grid=grid, bass=bass, bar_length=bar_length(metre=brief.metre),
+        cell = beat_length(metre=brief.metre)
+        # The floor's CLOCK: which figure windows sound the bar's bass anchor, and which open on it.
+        drawn = clock(grounds=grounds(plan=plan, grid=grid, bass=bass[:-1],
+                                      bar_length=bar_length(metre=brief.metre)),
+                      plan=plan, bass=bass[:-1],
+                      per_bar=plan.figure.windows_per_bar(bar_length(metre=brief.metre)),
+                      rng=content_rng)
+        top = draw_top(plan=plan, grid=grid, bass=bass[:-1], bar_length=bar_length(metre=brief.metre),
                        grammar=load_top_grammar(slice_name=family), compass=compass,
                        apex_midi=apex_seat(apex=plan.apex, compass=compass), rng=content_rng)
         tracer.trace_decision(top_line(anchors=top, bass=bass))
-        cell = beat_length(metre=brief.metre)
-        cells = load_cell_grammar(slice_name=family)
-        # The last bar is the model's own stated sonority (S8.5, S16), not a drawn figure, so the cell
-        # chain covers every bar but that one and ends by reaching for the chord's lowest note.
+        # The last bar is the model's own stated sonority (S8.5, S16), not a drawn figure, so the
+        # surface covers every bar but that one.
         close = final_sonority(plan=plan, grid=grid, anchor=bass[-1],
                                bar_length=bar_length(metre=brief.metre))
-        tiles = draw_line(plan=plan, grid=grid, bass=bass[:-1], top=top[:-1],
-                          bar_length=bar_length(metre=brief.metre),
-                          cell=cell, seams=load_seams(slice_name=family), grammar=cells,
-                          habit=draw_habit(grammar=cells, seed=brief.seed), rng=content_rng,
-                          onto=close[0].midi)
-        for text in line_lines(tiles=tiles, apex_midi=apex_seat(apex=plan.apex, compass=compass)):
-            tracer.trace_decision(text)
+        # S4e (S21): the surface is WOVEN -- the two strands PLACED at their own slots and the harmony
+        # filling what is left -- rather than a cell drawn and the strands read off what it touched.
+        woven = draw_weave(plan=plan, grid=grid, bass=bass[:-1], top=top,
+                           bar_length=bar_length(metre=brief.metre), drawn=drawn, rng=content_rng)
+        tracer.trace_decision(weave_line(notes=woven, plan=plan))
         tracer.trace_decision(close_line(notes=close))
         return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=grid,
-                         model_plan=plan, bass=bass, top=top,
-                         line=line_notes(tiles=tiles, window=cell) + close)
+                         model_plan=plan, bass=bass, top=top, line=woven + close)
 
     def render_model_body(
         self, *, brief: ResolvedBrief, plan: FormalPlan,

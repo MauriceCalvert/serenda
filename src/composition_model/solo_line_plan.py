@@ -22,6 +22,7 @@ from common.domain import CadenceSpec, FigurationSpec, HarmonicGrid, ModelPlan, 
 from composition_model import solo_line_plan_parts as part
 from composition_model.solo_line_bass_grammar import model_bass, model_clock
 from composition_model.solo_line_top_grammar import model_top
+from composition_model.solo_line_weave_grammar import model_weave
 from composition_model.solo_line_figure import model_figure
 from composition_model.solo_line_slice import slice_dir
 from composition_model.solo_line_walk_anchors import NUMERALS
@@ -106,7 +107,8 @@ def model_plan(
         devices=part.devices(model, where), phase_degrees=_phase_degrees(model=model),
         bass=model_bass(model=model, where=where), top=model_top(model=model, where=where),
         clock=model_clock(model=model, where=where),
-        figure=model_figure(model=model, where=where))
+        figure=model_figure(model=model, where=where),
+        weave=model_weave(model=model, where=where))
 
 
 def plan_spans(*, plan: ModelPlan) -> tuple[tuple[int, int, str, str], ...]:

@@ -16,7 +16,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from common.domain_top import COARSE_MOVES, PlanTop, TOP_MEMBERS, TOP_MOVES
+from common.domain_top import (COARSE_MOVES, PlanTop, TOP_MEMBERS, TOP_MOVES, SHARE_TOLERANCE, WindowGap,
+                               WindowMotion)
 from composition_model import solo_line_plan_parts as part
 from composition_model.solo_line_slice import read_grammar
 
@@ -75,7 +76,8 @@ def load_top_grammar(*, slice_name: str) -> TopGrammar:
 
 
 def model_top(*, model: dict, where: str) -> PlanTop:
-    """The model file's `top` block: its own members, the tie to its bass's move, and its gap band."""
+    """The model file's `top` block: its own members, the tie to its bass's move, its gap band, and the two
+    WINDOW-grain tables the soprano is drawn from (S19)."""
     block = part.need(model, "top", dict, where)
     members = part.need(block, "members", dict, where)
     assert set(members) == set(TOP_MEMBERS), (
@@ -91,7 +93,49 @@ def model_top(*, model: dict, where: str) -> PlanTop:
     return PlanTop(members=tuple((m, members[m]) for m in TOP_MEMBERS),
                    by_bass_move=tuple((c, tuple((k, tied[c][k]) for k in COARSE_MOVES))
                                       for c in COARSE_MOVES),
-                   gap_band=(band[0], band[1]))
+                   gap_band=(band[0], band[1]),
+                   window_motion=_window_motion(block=block, where=where),
+                   window_gap=_window_gap(block=block, where=where))
+
+
+def _window_motion(*, block: dict, where: str) -> WindowMotion:
+    """The model's `top.window_motion`, with its own summary read back as a GATE.
+
+    The promoted `same_step_leap`, `up_share` and `down_share` are not carried: `by_class` already states
+    all three, so they are re-derived from it and compared here. A model file therefore keeps the summary
+    a reader needs while a promotion that disagrees with itself -- one table re-mined, the other not --
+    fails at load naming the entry, instead of composing a soprano on two grammars at once."""
+    found = part.need(block, "window_motion", dict, where)
+    motion = WindowMotion(by_class=tuple(
+        (name, n) for name, n in part.need(found, "by_class", dict, where).items()))
+    coarse = motion.coarse()
+    stated = part.need(found, "same_step_leap", dict, where)
+    assert set(stated) == set(COARSE_MOVES), (
+        f"{where}: top.window_motion.same_step_leap {sorted(stated)} must key each of {COARSE_MOVES}")
+    for name in COARSE_MOVES:
+        assert abs(coarse[name] - stated[name]) <= SHARE_TOLERANCE, (
+            f"{where}: top.window_motion states {name} at {stated[name]} but its by_class counts "
+            f"{coarse[name]:.3f} -- the two tables were promoted from different runs of the mine")
+    up, down = motion.directions()
+    for field, computed in (("up_share", up), ("down_share", down)):
+        want = part.need(found, field, float, where)
+        assert abs(computed - want) <= SHARE_TOLERANCE, (
+            f"{where}: top.window_motion states {field} at {want} but its by_class counts {computed:.3f}")
+    return motion
+
+
+def _window_gap(*, block: dict, where: str) -> WindowGap:
+    """The model's `top.window_gap`: the band between the two strands ONE FIGURE WINDOW at a time, and the
+    histogram inside it that seats a drawn roof."""
+    found = part.need(block, "window_gap", dict, where)
+    band = part.need(found, "band", list, where)
+    assert len(band) == 2 and all(type(g) is int for g in band), (
+        f"{where}: top.window_gap.band {band} must be [lowest, highest] semitones")
+    sizes = part.need(found, "sizes", dict, where)
+    assert sizes and all(str(size).lstrip("-").isdigit() for size in sizes), (
+        f"{where}: top.window_gap.sizes {sizes} must count semitone sizes")
+    return WindowGap(band=(band[0], band[1]),
+                     sizes=tuple((int(size), n) for size, n in sorted(sizes.items(), key=lambda kv: int(kv[0]))))
 
 
 def _classes(counts: dict, where: str) -> dict[str, int]:

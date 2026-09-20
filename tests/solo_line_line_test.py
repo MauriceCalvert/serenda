@@ -1,4 +1,10 @@
-"""The solo line's LINE (S4d, `docs/Tier3_Design/cello_prelude.md` sections 11-12, ruling R8).
+"""The solo line's CELL layer (S4d, `docs/Tier3_Design/cello_prelude.md` sections 11-12, ruling R8).
+
+SUPERSEDED AS THE FORM'S SURFACE by S4e (S21): the Form now WEAVES its surface -- the two strands placed
+at their own slots, the harmony filling the rest (`tests/solo_line_weave_test.py`) -- and no longer draws
+a cell and reads the strands off whatever it touched. These checks are kept because the cell grammar is
+still promoted and still measured, and because S21.5 makes the family's shapes the GATE the woven surface
+will be judged against; they exercise the cell modules directly, not the Form's output.
 
 A cell per notated beat: an exact repeat of the cell before it, a re-fit of it -- that shape restated on
 this chord -- or a NEW SHAPE from the FAMILY's pooled vocabulary, realised into pitches by the family's
@@ -35,7 +41,8 @@ from composition_model.solo_line_line import REST, draw_line, line_notes
 from composition_model.solo_line_seam import load_seams
 from composition_model.solo_line_shape import Shape, parse_shape
 from composition_model.solo_line_tiles import degree, profile, to_pos
-from composition_model.solo_line_windows import apex_seat
+from composition_model.solo_line_clock import clock
+from composition_model.solo_line_windows import apex_seat, grounds
 from tests.solo_line_fixtures import CASES, COMPASS, DRAWS, MODELS, drawn_grid, plan_of, wilson
 from theory.metre import bar_length, beat_length
 
@@ -65,13 +72,17 @@ def _drawn(bwv: str, home_key: str, habit_name: str, draws: int):
         close = final_sonority(plan=plan, grid=grid, anchor=bass[-1],
                                bar_length=bar_length(plan.metre))
         try:                                  # lawcheck: L001 a rejected seed is the result being measured
-            top = draw_top(plan=plan, grid=grid, bass=bass, bar_length=bar_length(plan.metre),
+            drawn = clock(grounds=grounds(plan=plan, grid=grid, bass=bass[:-1],
+                                          bar_length=bar_length(plan.metre)),
+                          plan=plan, bass=bass[:-1],
+                          per_bar=plan.figure.windows_per_bar(bar_length(plan.metre)), rng=rng)
+            top = draw_top(plan=plan, grid=grid, bass=bass[:-1], bar_length=bar_length(plan.metre),
                            grammar=top_grammar, compass=COMPASS,
                            apex_midi=apex_seat(apex=plan.apex, compass=COMPASS), rng=rng)
-            out.append(draw_line(plan=plan, grid=grid, bass=bass[:-1], top=top[:-1],
+            out.append(draw_line(plan=plan, grid=grid, bass=bass[:-1], top=top,
                                  bar_length=bar_length(plan.metre),
                                  cell=beat_length(plan.metre), seams=seams, grammar=grammar,
-                                 habit=habit, rng=rng, onto=close[0].midi))
+                                 habit=habit, drawn=drawn, rng=rng, onto=close[0].midi))
         except AssertionError as refusal:
             refused.append((seed, str(refusal)))
     return plan, tuple(out), tuple(refused)
@@ -127,21 +138,25 @@ def check_every_bar_sounds_the_bass_it_stands_on(bwv: str, home_key: str) -> Non
 
 
 @pytest.mark.parametrize("bwv, home_key", CASES)
-def check_every_bar_reaches_the_roof_it_is_drawn_under(bwv: str, home_key: str) -> None:
-    """THE S3e GATE (section 13). The roof is the bar's plan exactly as the bass is, so the chain refuses
-    a bar that never reaches it -- and that is the whole difference between a strand and a bound. Bounded
-    by a constant apex, the composed top leapt 0.634 of the time against BWV 1007's 0.341 and moved four
-    semitones at the median against his one: it was never aimed at anything."""
+def check_every_figure_window_reaches_the_roof_it_is_drawn_under(bwv: str, home_key: str) -> None:
+    """THE S3e GATE, at S19's grain (sections 13, 19). The roof is the WINDOW's plan exactly as the bass is
+    the bar's, so the chain refuses a window that never reaches it -- and that is the whole difference
+    between a strand and a bound. Bounded by a constant apex, the composed top leapt 0.634 of the time
+    against BWV 1007's 0.341 and moved four semitones at the median against his one: it was never aimed at
+    anything. Aimed once a BAR it was aimed at a quarter of the rate its strand moves."""
     plan, draws = _draws(bwv, home_key)
+    per_bar = plan.figure.windows_per_bar(bar_length(plan.metre))
     for tiles in draws:
-        highest: dict[int, list[int]] = {}
+        highest: dict[tuple[int, int], list[int]] = {}
         for tile in (t for t in tiles if t.pitches):
-            highest.setdefault(tile.window.seat.bar, []).append(max(tile.pitches))
-        assert len(highest) == plan.bars - 1, (
-            "every DRAWN bar sounds; the last bar is the stated final sonority, which IS its own roof")
-        for bar, found in highest.items():
-            seat = next(t.window.seat for t in tiles if t.window.seat.bar == bar)
-            assert max(found) == seat.ceiling, f"bar {bar}: the line never reaches its roof {seat.ceiling}"
+            highest.setdefault((tile.window.seat.bar, tile.window.figure), []).append(max(tile.pitches))
+        assert len(highest) == (plan.bars - 1) * per_bar, (
+            "every DRAWN window sounds; the last bar is the stated final sonority, which IS its own roof")
+        for (bar, figure), found in highest.items():
+            seat = next(t.window.seat for t in tiles
+                        if (t.window.seat.bar, t.window.figure) == (bar, figure))
+            assert max(found) == seat.ceiling, (
+                f"bar {bar} window {figure}: the line never reaches its roof {seat.ceiling}")
 
 
 @pytest.mark.parametrize("bwv, home_key", CASES)

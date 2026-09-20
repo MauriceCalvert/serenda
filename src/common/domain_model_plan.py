@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from common.domain_bass import PlanBass
 from common.domain_clock import PlanClock
 from common.domain_top import PlanTop
+from common.domain_weave import PlanWeave
 from common.domain_figure import PlanFigure
 from common.domain_model_parts import (PITCH_CLASSES, PlanApex, PlanBars, PlanClose, PlanDevice,
                                        PlanPedal, PlanPhase, PlanRegion, assert_tiles)
@@ -55,6 +56,7 @@ class ModelPlan:
     top:            PlanTop
     clock:          PlanClock
     figure:         PlanFigure
+    weave:          PlanWeave
 
     def __post_init__(self) -> None:
         for spans, what in ((self.arch, "arch"), (self.phases, "phases"), (self.regions, "key regions")):

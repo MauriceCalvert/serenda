@@ -90,5 +90,6 @@ from common.domain_model_plan import ModelPlan
 from common.domain_bass import BassAnchor, PlanBass
 from common.domain_clock import PlanClock
 from common.domain_top import PlanTop, TopAnchor
+from common.domain_weave import PlanWeave, WeaveSlot
 from common.domain_figure import LineNote, PlanFigure, PlanTemplate
 from common.domain_form import FormalPlan

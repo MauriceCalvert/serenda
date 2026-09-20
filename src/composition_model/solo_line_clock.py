@@ -8,21 +8,55 @@ output the gaps between strikes inside a bar took eleven different values where 
 pedal runs takes exactly one.
 
 Split out of `solo_line_line` at the M008 cap: the clock decides WHEN, `solo_line_line` draws WHAT.
+
+IT IS DRAWN BEFORE THE SOPRANO (S19). A window's roof may only be a pitch the window's own cells can
+reach, and what those cells are allowed to do is the clock's to say -- a carrying window's opening cell
+has to sound the bass, and every other cell of it has to stay clear. Drawn after the roof, as it was
+through S17, the clock left the roof blind to its own realisability and the roof was planned where no
+cell could follow. So the clock reads the bars' GROUNDS, which exist before any roof does, and returns
+its flags per FIGURE WINDOW; `solo_line_line` reads them onto that window's cells.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from common.domain import BassAnchor, ModelPlan
 from composition_model.solo_line_draw import pick
-from composition_model.solo_line_windows import LineWindow
+from composition_model.solo_line_windows import BarGround, LineWindow
 from rng import RngSource
 
 _PEDAL = "pedal"                    # the anchor kind whose clock is exact, never drawn (S14)
 
 
-def clock(*, windows: tuple[LineWindow, ...], plan: ModelPlan, bass: tuple[BassAnchor, ...],
-          rng: RngSource) -> tuple[tuple[bool, ...], tuple[bool, ...]]:
-    """The bass CLOCK (S14, its count S14.7), drawn per FIGURE WINDOW and returned per cell: which windows
-    must sound the anchor, and which of those strike it on their very first note.
+@dataclass(frozen=True)
+class WindowClock:
+    """Per FIGURE WINDOW in time order, `per_bar` of them to each drawn bar: whether the window sounds
+    its bar's bass anchor, and whether it strikes it on its very first note."""
+    carries: tuple[bool, ...]
+    opens:   tuple[bool, ...]
+    per_bar: int
+
+    def __post_init__(self) -> None:
+        assert self.per_bar >= 1 and len(self.carries) == len(self.opens), (
+            f"a clock of {len(self.carries)} carries and {len(self.opens)} pins, {self.per_bar} a bar")
+        assert all(carrying or not opening for carrying, opening in zip(self.carries, self.opens)), (
+            "a window that does not sound the anchor cannot open on it")
+
+    def window(self, *, bar: int, figure: int) -> int:
+        """Where a bar's figure window sits in the clock. Bars are 1-based and the drawn bars run from 1."""
+        found = (bar - 1) * self.per_bar + figure
+        assert 0 <= found < len(self.carries), f"bar {bar} window {figure} is outside the clock"
+        return found
+
+    def state(self, *, bar: int, figure: int) -> tuple[bool, bool]:
+        """`(carries, opens)` for one window -- what the SOPRANO asks before it plans that window's roof."""
+        index = self.window(bar=bar, figure=figure)
+        return self.carries[index], self.opens[index]
+
+
+def clock(*, grounds: tuple[BarGround, ...], plan: ModelPlan, bass: tuple[BassAnchor, ...],
+          per_bar: int, rng: RngSource) -> WindowClock:
+    """The bass CLOCK (S14, its count S14.7), drawn per FIGURE WINDOW.
 
     HOW MANY of a FREE bar's figure windows carry the anchor is drawn from the model's own strike
     histogram, `clock.strikes_free`, clamped to the bar's window count: this clock lets a window sound the
@@ -59,29 +93,22 @@ def clock(*, windows: tuple[LineWindow, ...], plan: ModelPlan, bass: tuple[BassA
     strike is at slot 0 is 0.436-0.459 however the family is sliced (S17.2), nowhere near the 1.0 that
     forcing it gave, and that forced pin was 29% of a piece's cells pinned to the bar's lowest note --
     what held the tessitura down (S15.4)."""
-    per_bar = 1 + max(one.figure for one in windows)
+    assert grounds, "a clock needs at least one bar"
     held = {a.bar for a in bass if a.kind == _PEDAL}
-    final = (windows[-1].seat.bar, windows[-1].figure)
-    carries: dict[tuple[int, int], bool] = {}
-    opens: dict[tuple[int, int], bool] = {}
-    counts: dict[int, int] = {}
-    for one in windows:
-        key = (one.seat.bar, one.figure)
-        if key in carries:
-            continue
-        if one.seat.bar in plan.apex.bars:
-            # The apex bar is the architecture's, not the clock's: it is already exempt from the gap
-            # band (S13.4), so its band can span three octaves and a floor pinned to the first cell
-            # would force the whole climb inside one bar, which no seam the family makes can join.
-            carries[key], opens[key] = one.figure == 0, False
-            continue
-        if one.seat.bar not in counts:
-            counts[one.seat.bar] = _carrying(plan=plan, per_bar=per_bar,
-                                             pedal=one.seat.bar in held, rng=rng)
-        carries[key] = one.figure < counts[one.seat.bar] or key == final
-        opens[key] = carries[key] and rng.random() < plan.clock.opens_window
-    return (tuple(carries[(one.seat.bar, one.figure)] for one in windows),
-            tuple(opens[(one.seat.bar, one.figure)] and one.opens_figure for one in windows))
+    final = (grounds[-1].bar, per_bar - 1)
+    carries: list[bool] = []
+    opens: list[bool] = []
+    for ground in grounds:
+        apex = ground.bar in plan.apex.bars
+        # The apex bar is the architecture's, not the clock's: it is already exempt from the gap band
+        # (S13.4), so its band can span three octaves and a floor pinned to the first cell would force
+        # the whole climb inside one bar, which no seam the family makes can join.
+        count = 1 if apex else _carrying(plan=plan, per_bar=per_bar, pedal=ground.bar in held, rng=rng)
+        for figure in range(per_bar):
+            carrying = figure < count or (ground.bar, figure) == final
+            carries.append(carrying)
+            opens.append(carrying and not apex and rng.random() < plan.clock.opens_window)
+    return WindowClock(carries=tuple(carries), opens=tuple(opens), per_bar=per_bar)
 
 
 def _carrying(*, plan: ModelPlan, per_bar: int, pedal: bool, rng: RngSource) -> int:
@@ -93,8 +120,19 @@ def _carrying(*, plan: ModelPlan, per_bar: int, pedal: bool, rng: RngSource) -> 
                          for strikes, bars in plan.clock.strikes(pedal=pedal)], rng=rng)
 
 
+def struck_cells(*, windows: tuple[LineWindow, ...], drawn: WindowClock) -> tuple[bool, ...]:
+    """Per cell, whether the figure window it belongs to must sound the bar's bass anchor."""
+    return tuple(drawn.carries[drawn.window(bar=one.seat.bar, figure=one.figure)] for one in windows)
+
+
+def pinned_cells(*, windows: tuple[LineWindow, ...], drawn: WindowClock) -> tuple[bool, ...]:
+    """Per cell, whether it must strike the anchor on its FIRST note -- the cell that opens the window."""
+    return tuple(drawn.opens[drawn.window(bar=one.seat.bar, figure=one.figure)] and one.opens_figure
+                 for one in windows)
+
+
 def floors(*, windows: tuple[LineWindow, ...], struck: tuple[bool, ...],
-            plan: ModelPlan) -> tuple[bool | None, ...]:
+           plan: ModelPlan) -> tuple[bool | None, ...]:
     """Per cell, whether it may sound the bar's bass anchor at all -- the clock, made EXCLUSIVE (S14).
 
     Exactly the cell that OPENS a carrying figure window sounds it; every other cell of the bar stays

@@ -107,6 +107,7 @@ from corpus.tools.canonical.canonical_interpret import INTERPRET_VERSION
 from corpus.tools.canonical.decorate_key import home_key
 from corpus.tools.canonical.decorate_music import name_to_pc
 from theory.chord_spelling import QUALITY_OFFSETS, SEVENTH_QUALITIES
+from theory.melodic_motion import COARSE_CLASSES, coarse_class, motion_class
 
 _REPO: Path = Path(__file__).resolve().parents[1]
 _OUT_DIR: Path = _REPO / "data" / "mined" / "cello_preludes"
@@ -159,9 +160,6 @@ _CLAIM_DOMINANT_FROM, _CLAIM_DOMINANT_TO = 0.51, 0.74   # the earlier claim's ra
 _CLAIM_TONIC_FROM: float = 0.8
 _CLAIM_MARGIN: float = 0.02                  # a start this close to a claimed range is reported as a near miss
 _TIE_BY_BASS: tuple[str, ...] = ("tie:bass_in_chord", "tie:bass_root")
-_MOTION_NAMES: tuple[tuple[int, str], ...] = (
-    (0, "same"), (2, "step"), (4, "third"), (5, "fourth"), (6, "tritone"), (7, "fifth"), (9, "sixth"),
-    (11, "seventh"), (12, "octave"))
 
 # HAND-READ PASSAGES, read from the notes (a tick dump of the DB) BEFORE this tool first ran:
 # (part, level, bar, window number in the bar (1-based), bass, bass slot, top, top slot); a slot of
@@ -595,14 +593,6 @@ def _head(s: Strand, midi: int) -> bool:
     return first is not None and _position(s, first) == "first_onset"
 
 
-def _motion(interval: int) -> str:
-    size = abs(interval)
-    name = next((n for limit, n in _MOTION_NAMES if size <= limit), "beyond_octave")
-    if interval == 0:
-        return name
-    return f"{'up' if interval > 0 else 'down'}_{name}"
-
-
 def _level(part: Part, tone: Tone) -> str:
     pos = tone.onset - part.bar_start(tone.bar)
     levels: list[tuple[Fraction, str]] = [(part.bar_len, "bar")]
@@ -704,13 +694,13 @@ def stat_motion(strands: list[Strand], which: str, heads_only: bool = False) -> 
         if heads_only and not (_head(a, pa) and _head(b, pb)):
             continue
         d = pb - pa
-        moves[_motion(d)] += 1
-        coarse["same" if d == 0 else "step" if abs(d) <= PIECE_STEP_MAX_SEMITONES else "leap"] += 1
+        moves[motion_class(d)] += 1
+        coarse[coarse_class(d)] += 1
         sizes.append(abs(d))
     up = sum(v for k, v in moves.items() if k.startswith("up_"))
     down = sum(v for k, v in moves.items() if k.startswith("down_"))
     n = sum(moves.values())
-    return {"moves": n, "same_step_leap": _shares(coarse, ("same", "step", "leap")),
+    return {"moves": n, "same_step_leap": _shares(coarse, COARSE_CLASSES),
             "up_share": _share(up, n), "down_share": _share(down, n),
             "median_size_semitones": sorted(sizes)[len(sizes) // 2] if sizes else None,
             "by_class": dict(moves.most_common())}
@@ -804,6 +794,10 @@ def stat_restated(figures: list[Strand], chord_strands: list[Strand]) -> dict:
 
 
 def stat_interval(strands: list[Strand]) -> dict:
+    """How far the window's TOP sits above its BASS. `sizes` is the whole histogram and not merely its
+    percentiles, because it is what SEATS a planned roof: a band admitted uniformly, or weighted by the
+    BAR's own histogram, puts every window at the bar's maximum -- the bar's top being the max over its
+    windows, its median gap is 16 semitones in BWV 1007 against 12 here, and 15 against 8 in BWV 1009."""
     spans = sorted(s.top - s.bass for s in strands)
     classes = Counter()
     for s in strands:
@@ -813,6 +807,8 @@ def stat_interval(strands: list[Strand]) -> dict:
     n = len(spans)
     return {"median_semitones": spans[n // 2] if n else None,
             "p10": spans[n // 10] if n else None, "p90": spans[(9 * n) // 10] if n else None,
+            "band": [spans[0], spans[-1]] if n else None,
+            "sizes": {str(size): spans.count(size) for size in sorted(set(spans))},
             "class_shares": _shares(classes, ("single_pitch", "perfect_octave_class", "perfect_fifth_class", "other"))}
 
 

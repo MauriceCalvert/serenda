@@ -89,7 +89,7 @@ class FormalPlan:
     # The planned bass, one anchor per bar (cello_prelude.md S8.13), carried from `PlanSpans.bass`: the
     # line stands on it (S4). Empty for every Form that plans no bass of its own.
     bass:               tuple[BassAnchor, ...] = ()
-    # The planned upper strand, one anchor per bar (cello_prelude.md S13), carried from `PlanSpans.top`:
+    # The planned upper strand, one anchor per FIGURE WINDOW (cello_prelude.md S19), from `PlanSpans.top`:
     # the line reaches it as it stands on the bass, which is what makes the texture compound. Empty for
     # every Form that plans no upper strand of its own.
     top:                tuple[TopAnchor, ...] = ()

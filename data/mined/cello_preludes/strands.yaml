@@ -858,6 +858,9 @@ parts:
         median_semitones: 14
         p10: 6
         p90: 22
+        band: [2, 26]
+        sizes: {'2': 1, '5': 3, '6': 1, '7': 2, '8': 3, '9': 3, '10': 3, '12': 7, '14': 2, '15': 1, '16': 5, '17': 8, '18': 2, '21': 2, '22': 4,
+          '24': 1, '26': 1}
         class_shares: {single_pitch: 0.0, perfect_octave_class: 0.163, perfect_fifth_class: 0.041, other: 0.796}
       parallels:
         adjacent_pairs_with_two_pitches: 48
@@ -955,6 +958,9 @@ parts:
         median_semitones: 12
         p10: 5
         p90: 18
+        band: [3, 26]
+        sizes: {'3': 2, '4': 2, '5': 5, '6': 3, '7': 6, '8': 8, '9': 5, '10': 8, '11': 1, '12': 9, '15': 3, '16': 10, '17': 12, '18': 4, '21': 1,
+          '22': 2, '24': 2, '26': 1}
         class_shares: {single_pitch: 0.0, perfect_octave_class: 0.131, perfect_fifth_class: 0.071, other: 0.798}
       parallels:
         adjacent_pairs_with_two_pitches: 83
@@ -1512,6 +1518,9 @@ parts:
         median_semitones: 12
         p10: 8
         p90: 18
+        band: [6, 24]
+        sizes: {'6': 1, '7': 5, '8': 4, '9': 5, '10': 6, '11': 1, '12': 13, '13': 3, '15': 11, '16': 8, '17': 4, '18': 2, '19': 1, '20': 1, '21': 3,
+          '24': 1}
         class_shares: {single_pitch: 0.0, perfect_octave_class: 0.203, perfect_fifth_class: 0.087, other: 0.71}
       parallels:
         adjacent_pairs_with_two_pitches: 67
@@ -1613,6 +1622,9 @@ parts:
         median_semitones: 7
         p10: 3
         p90: 14
+        band: [0, 24]
+        sizes: {'0': 6, '1': 5, '2': 4, '3': 17, '4': 10, '5': 34, '6': 13, '7': 9, '8': 18, '9': 21, '10': 17, '11': 2, '12': 11, '14': 3, '16': 6,
+          '17': 6, '18': 2, '24': 3}
         class_shares: {single_pitch: 0.032, perfect_octave_class: 0.075, perfect_fifth_class: 0.048, other: 0.845}
       parallels:
         adjacent_pairs_with_two_pitches: 173
@@ -2166,6 +2178,9 @@ parts:
         median_semitones: 15
         p10: 8
         p90: 22
+        band: [1, 26]
+        sizes: {'1': 1, '7': 3, '8': 9, '9': 7, '10': 9, '11': 1, '12': 8, '14': 1, '15': 13, '16': 7, '17': 4, '18': 3, '19': 7, '20': 3, '21': 5,
+          '22': 3, '24': 5, '26': 1}
         class_shares: {single_pitch: 0.0, perfect_octave_class: 0.144, perfect_fifth_class: 0.111, other: 0.744}
       parallels:
         adjacent_pairs_with_two_pitches: 86
@@ -2265,6 +2280,9 @@ parts:
         median_semitones: 8
         p10: 4
         p90: 19
+        band: [0, 24]
+        sizes: {'0': 1, '1': 1, '2': 1, '3': 17, '4': 8, '5': 50, '6': 10, '7': 26, '8': 33, '9': 7, '10': 11, '11': 1, '12': 3, '13': 1, '14': 7,
+          '15': 13, '16': 18, '17': 17, '18': 2, '19': 8, '20': 2, '21': 7, '22': 5, '23': 1, '24': 4}
         class_shares: {single_pitch: 0.004, perfect_octave_class: 0.028, perfect_fifth_class: 0.134, other: 0.835}
       parallels:
         adjacent_pairs_with_two_pitches: 247
@@ -3033,6 +3051,9 @@ parts:
         median_semitones: 18
         p10: 9
         p90: 24
+        band: [4, 27]
+        sizes: {'4': 3, '5': 2, '6': 1, '7': 1, '9': 3, '10': 1, '12': 3, '14': 1, '15': 8, '16': 9, '17': 11, '18': 14, '19': 3, '20': 6, '21': 7,
+          '22': 9, '23': 1, '24': 6, '25': 1, '27': 3}
         class_shares: {single_pitch: 0.0, perfect_octave_class: 0.097, perfect_fifth_class: 0.043, other: 0.86}
       parallels:
         adjacent_pairs_with_two_pitches: 92
@@ -3129,6 +3150,9 @@ parts:
         median_semitones: 12
         p10: 6
         p90: 22
+        band: [0, 27]
+        sizes: {'0': 1, '1': 1, '3': 1, '4': 9, '5': 6, '6': 8, '7': 7, '8': 11, '9': 21, '10': 3, '12': 38, '13': 3, '14': 5, '15': 8, '16': 6,
+          '17': 9, '18': 11, '19': 2, '20': 5, '21': 7, '22': 8, '23': 1, '24': 6, '25': 1, '27': 3}
         class_shares: {single_pitch: 0.006, perfect_octave_class: 0.243, perfect_fifth_class: 0.05, other: 0.702}
       parallels:
         adjacent_pairs_with_two_pitches: 178
@@ -4100,6 +4124,8 @@ parts:
         median_semitones: 17
         p10: 9
         p90: 24
+        band: [8, 27]
+        sizes: {'8': 2, '9': 4, '10': 2, '12': 1, '15': 2, '16': 2, '17': 6, '18': 2, '20': 3, '22': 1, '23': 1, '24': 3, '27': 1}
         class_shares: {single_pitch: 0.0, perfect_octave_class: 0.133, perfect_fifth_class: 0.0, other: 0.867}
       parallels:
         adjacent_pairs_with_two_pitches: 29
@@ -4196,6 +4222,9 @@ parts:
         median_semitones: 10
         p10: 3
         p90: 20
+        band: [3, 27]
+        sizes: {'3': 7, '4': 1, '5': 8, '6': 2, '7': 1, '8': 1, '9': 4, '10': 3, '11': 2, '12': 3, '14': 1, '15': 3, '16': 3, '17': 4, '18': 2,
+          '20': 4, '22': 1, '24': 1, '27': 1}
         class_shares: {single_pitch: 0.0, perfect_octave_class: 0.077, perfect_fifth_class: 0.019, other: 0.904}
       parallels:
         adjacent_pairs_with_two_pitches: 51
@@ -4599,6 +4628,9 @@ parts:
         median_semitones: 8
         p10: 5
         p90: 17
+        band: [3, 24]
+        sizes: {'3': 8, '4': 10, '5': 24, '6': 21, '7': 9, '8': 33, '9': 26, '10': 13, '11': 1, '12': 14, '13': 2, '14': 2, '15': 5, '16': 9,
+          '17': 7, '18': 4, '19': 3, '20': 5, '21': 1, '24': 3}
         class_shares: {single_pitch: 0.0, perfect_octave_class: 0.085, perfect_fifth_class: 0.06, other: 0.855}
       parallels:
         adjacent_pairs_with_two_pitches: 197
@@ -5688,6 +5720,9 @@ parts:
         median_semitones: 12
         p10: 6
         p90: 20
+        band: [4, 28]
+        sizes: {'4': 4, '5': 7, '6': 3, '7': 5, '8': 6, '9': 11, '10': 13, '11': 2, '12': 40, '13': 3, '14': 2, '15': 3, '16': 3, '17': 3, '18': 3,
+          '19': 7, '20': 2, '21': 4, '22': 2, '24': 3, '26': 1, '28': 1}
         class_shares: {single_pitch: 0.0, perfect_octave_class: 0.336, perfect_fifth_class: 0.094, other: 0.57}
       parallels:
         adjacent_pairs_with_two_pitches: 127
@@ -5785,6 +5820,9 @@ parts:
         median_semitones: 9
         p10: 4
         p90: 15
+        band: [3, 26]
+        sizes: {'3': 2, '4': 19, '5': 15, '6': 7, '7': 17, '8': 14, '9': 34, '10': 21, '11': 5, '12': 48, '13': 2, '14': 3, '15': 3, '16': 3,
+          '17': 3, '18': 1, '19': 2, '21': 2, '22': 2, '24': 3, '26': 2}
         class_shares: {single_pitch: 0.0, perfect_octave_class: 0.245, perfect_fifth_class: 0.091, other: 0.663}
       parallels:
         adjacent_pairs_with_two_pitches: 207
@@ -6891,6 +6929,9 @@ comparator:
         median_semitones: 10
         p10: 5
         p90: 20
+        band: [4, 24]
+        sizes: {'4': 2, '5': 15, '6': 8, '7': 9, '8': 9, '9': 11, '10': 24, '11': 5, '12': 21, '13': 1, '14': 4, '15': 3, '16': 2, '17': 3, '18': 5,
+          '19': 9, '20': 5, '21': 2, '22': 1, '23': 1, '24': 7}
         class_shares: {single_pitch: 0.0, perfect_octave_class: 0.19, perfect_fifth_class: 0.122, other: 0.687}
       parallels:
         adjacent_pairs_with_two_pitches: 146
@@ -6994,6 +7035,9 @@ comparator:
         median_semitones: 7
         p10: 3
         p90: 12
+        band: [0, 24]
+        sizes: {'0': 1, '1': 19, '2': 8, '3': 32, '4': 22, '5': 59, '6': 27, '7': 51, '8': 40, '9': 62, '10': 37, '11': 10, '12': 19, '13': 1,
+          '14': 2, '15': 2, '16': 6, '17': 6, '18': 4, '19': 2, '22': 1, '24': 3}
         class_shares: {single_pitch: 0.002, perfect_octave_class: 0.053, perfect_fifth_class: 0.128, other: 0.816}
       parallels:
         adjacent_pairs_with_two_pitches: 412

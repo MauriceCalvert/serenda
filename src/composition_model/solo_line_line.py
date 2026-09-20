@@ -22,14 +22,14 @@ import numpy as np
 from common.domain import BassAnchor, HarmonicGrid, LineNote, ModelPlan, TopAnchor
 from common.domain_figure import FIGURE_CONTEXTS, FIGURE_MOVES
 from composition_model.solo_line_cell_chain import backward
-from composition_model.solo_line_clock import clock, floors
+from composition_model.solo_line_clock import WindowClock, floors, pinned_cells, struck_cells
 from composition_model.solo_line_cell_counts import Habit
 from composition_model.solo_line_cell_grammar import CellGrammar
 from composition_model.solo_line_cell_offer import CellOffer, offer
 from composition_model.solo_line_tiles import to_pos
 from composition_model.solo_line_cell_pick import (cell_seats, cell_weights, draw_cell, exact_weight,
                                                     mask_of, pool_masses, shape_masses)
-from composition_model.solo_line_cell_weights import FLOOR, NEITHER, ROOF
+from composition_model.solo_line_cell_weights import BOTH, NEITHER
 from composition_model.solo_line_draw import pick
 from composition_model.solo_line_move import LineTile, exact_repeat
 from composition_model.solo_line_seam import SeamWeights
@@ -46,7 +46,7 @@ _EXACT, _REFIT, _NEW = FIGURE_MOVES
 
 def draw_line(*, plan: ModelPlan, grid: HarmonicGrid, bass: tuple[BassAnchor, ...],
               top: tuple[TopAnchor, ...], bar_length: Fraction, cell: Fraction, seams: SeamWeights,
-              grammar: CellGrammar, habit: Habit, rng: RngSource,
+              grammar: CellGrammar, habit: Habit, drawn: WindowClock, rng: RngSource,
               onto: int) -> tuple[LineTile, ...]:
     """One cell per notated beat of the DRAWN bars, in order, on the one figure habit this piece drew.
 
@@ -54,7 +54,8 @@ def draw_line(*, plan: ModelPlan, grid: HarmonicGrid, bass: tuple[BassAnchor, ..
     held chord the model states (S6a, `solo_line_close`), and `onto` is that chord's lowest note, which
     the chain's last cell reaches for."""
     found = windows(plan=plan, grid=grid, bass=bass, top=top, bar_length=bar_length, cell=cell)
-    struck, pinned = clock(windows=found, plan=plan, bass=bass, rng=rng)
+    struck = struck_cells(windows=found, drawn=drawn)
+    pinned = pinned_cells(windows=found, drawn=drawn)
     offers = tuple(offer(window=window, grammar=grammar, pin_open=pin, floor=floor)
                    for window, pin, floor in zip(found, pinned,
                                                  floors(windows=found, struck=struck, plan=plan)))
@@ -62,8 +63,9 @@ def draw_line(*, plan: ModelPlan, grid: HarmonicGrid, bass: tuple[BassAnchor, ..
     out: list[LineTile] = []
     sounded = NEITHER
     for index, one in enumerate(offers):
-        sounded = sounded & ~((ROOF if one.window.place == _BAR_LINE else 0)
-                              | (FLOOR if one.window.opens_figure else 0))
+        # Both anchors run on the FIGURE WINDOW's clock (S19), so the forward draw clears them where the
+        # backward pass does; a bar line opens a window, so a bar still starts clear of both.
+        sounded = sounded & ~(BOTH if one.window.opens_figure else 0)
         out.append(_tile(offer=one, beta=beta[index], grammar=grammar, habit=habit, seams=seams,
                          sounded=sounded,
                          before=out[-1] if out else None,
@@ -100,6 +102,15 @@ def _tile(*, offer: CellOffer, beta: np.ndarray, grammar: CellGrammar, habit: Ha
     options = [(float(counts[move]), move) for move in FIGURE_MOVES if counts[move] > 0
                and (kept > 0 if move == _EXACT else bool(seats.get(move)))]
     if not options:
+        # A window the family's vocabulary cannot fill AT ALL is a rest; a window it can fill, which this
+        # particular forward draw has left no move into, is a REFUSAL (S19.6). The backward pass sums over
+        # every seat the window before could end on and the draw then commits to one of them, so the two
+        # can disagree -- and writing silence there puts a hole where the plan named two anchors, which
+        # the gates then read as a bar that never sounds its bass. Refusing says so instead.
+        assert not offer.sounds(), (
+            f"bar {offer.window.seat.bar} window {offer.window.figure}: the family can fill this window, "
+            f"but nothing it plays joins the cell before it to one that sounds this window's anchors "
+            f"-- no line runs through here")
         return LineTile(window=offer.window, move=REST, offered=(), pitches=(), onsets=())
     return _filled(offer=offer, move=pick(options=options, rng=rng), seats=seats, pools=pools,
                    copied=copied, before=before, grammar=grammar, habit=habit, barred=barred,

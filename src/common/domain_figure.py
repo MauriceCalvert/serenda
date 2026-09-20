@@ -58,6 +58,15 @@ class PlanFigure:
     def counts(self, *, context: str, place: str) -> dict[str, int]:
         return {m: n for c, p, m, n in self.moves if (c, p) == (context, place)}
 
+    def windows_per_bar(self, bar_length: Fraction) -> int:
+        """How many figure windows this figure tiles a bar into -- BWV 1007's two half bars, BWV 1009's
+        three beats. It is the grain the bass's clock counts (S14) and the grain the SOPRANO is planned
+        at, one roof to each window (S19)."""
+        found = bar_length / self.window
+        assert found.denominator == 1 and found >= 1, (
+            f"a {bar_length} bar does not hold a whole number of {self.window} figure windows")
+        return int(found)
+
 
 @dataclass(frozen=True)
 class LineNote:
