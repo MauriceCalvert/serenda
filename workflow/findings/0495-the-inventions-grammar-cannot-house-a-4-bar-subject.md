@@ -2,7 +2,7 @@
 id: 495
 slug: the-inventions-grammar-cannot-house-a-4-bar-subject
 severity: high
-disposition: open
+disposition: implemented
 scope: planner/development_walk
 rules: [L021, D008]
 blocked_by: []
@@ -109,3 +109,30 @@ A separate measurement worth recording either way: neither accounting matches th
 panels take about 20% of the development (6 bars of 30 at a 1-bar subject); sizing the walk in the
 tiler's currency instead would give them 57%; the mine's own figure is about 33% (the ground's
 median residual is 20 of a ~30-bar development). Both are wrong, in opposite directions.
+
+## Resolution
+
+**Operator ruling 2026-09-20, by ear on the published piece: "excellent, approved."** Reading (3)
+stands -- a long subject walks an ALL-GROUND development, trade cells only, no sequence panels
+between its statements -- and it is now the built behaviour rather than a stopgap. Readings (1)
+and (2) are REFUSED for this purpose: neither is to be re-proposed as a fix for a long subject
+failing to compose, because nothing is failing to compose.
+
+What his ear approved, so that it is on the record and not re-litigated as a defect: six
+statements of the 4-bar subject (bars 1, 5, 9, 16, 23, 30, 36), each followed by a 2-3 bar link,
+with carried commas at bars 22 and 29. I flagged that shape as the entry GRID fingerprints W1
+deleted -- a clock -- and predicted blind Bob would call it a metronome. **He heard it and
+approved it.** A regular statement-and-episode period is what a four-bar subject wants; the
+"clock" objection was mine, from the page, and the ear overruled it. `way_of_working.md` is
+explicit that the ear is the oracle and Claude cannot perceive the objective, so this is recorded
+as a CORRECTION of my own reading, not as a compromise.
+
+The three mechanisms that got here all stand and all remain load-bearing:
+`ImitativeModel.minimum_body_bars` (the length draw knows the subject and the key path),
+`cadence_interior_span.interior_arrival_bars` (an area pays for the carried cadence bar the next
+arrival takes), and `development_walk.affordable_devices` (the walk carries no more devices than
+the span can lay out as blocks). Every other genre is byte-identical.
+
+Published as slot `003` at 126 bpm (93 x 1.35, his revised figure); `--tempo` is a playback
+override applied after the brief resolves and cannot reach the plan, so the published notes are
+the ones he approved.
