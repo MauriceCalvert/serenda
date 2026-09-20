@@ -303,16 +303,39 @@ that R4's "one piece per composition" used to do. Two findings inside that numbe
   afterwards threw away four fifths of the seeds. Moving that draw (and the close, the departure and the
   return) to where the length is known took acceptance from **17% to 41%**. The rule is now explicit in
   `SynthPlan`: the triple-pure half holds only what resolve time asks for.
-- **The largest single remaining rejection is the FLOOR of the longest-phase band** (0.127), which says
-  every prelude has one phase of real weight. It is a floor on a maximum over n = 3, it costs about 5% of
-  all draws, and it is the one band here whose evidence I would not defend without the operator's ear. The
-  rest — the home share, the away-region lengths, the longest phase's ceiling — reject on their own merits.
+- **The largest single rejection was the FLOOR of the longest-phase band** (0.127), which says every
+  prelude has one phase of real weight. It looked like the one band here whose evidence would not survive
+  the operator's ear — and **§6.6 shows it was the DRAW that was wrong, not the band**. Left on the record
+  as how close a measured constraint came to being relaxed to suit a generator that was sampling it wrong.
 
-**The length is the open question S2 does not answer.** §3.3 says to draw it from "the genre's own
-machinery (`genre_length.yaml` / the caller's scale)", which is two different answers, and `synth_spans`
-therefore takes `bars` as a parameter. There is a third and better one that only became visible here: the
-Form owns `body_bars`, so it could draw the length **that its own architecture admits** rather than being
-handed one and rejecting. That would take acceptance close to 1 and is a decision the operator owns.
+### 6.6 The length is DRAWN, not handed over — operator ruling 2026-09-20 [MEAS]
+
+> *"draw the length its own architecture admits instead of being handed one."*
+
+`admissible_lengths(rules, lo, hi)` returns the lengths in a caller's range at which an architecture can
+be built at all, and `draw_bars` picks from those. Only the length-only constraints are decidable there —
+a phase count must exist, and a close length must exist that opens the last pedal block where the family
+opens it — so the draw-level bands still reject; what it removes is every refusal that was arithmetic
+about the length alone. **Over 30–120 bars, 60 of 91 lengths are admissible, and the admissible set is
+42–101.** Bach's own 42, 63 and 88 are all inside it, which is the check that matters: a rule excluding
+the pieces it was measured from would be describing something else. The floor of 42 is exactly 8 × 5.25,
+the shortest piece the phase band allows, and 42 is BWV 1007's length.
+
+**And the ruling immediately falsified a rule of §3.2.** Drawing the length dropped acceptance to 338 of
+1000 — *lower* than handing over five hand-picked lengths, three of which were Bach's own and therefore
+flattered the bands. Every new rejection was the longest phase landing *below* the family's floor, and the
+cause is a real modelling error: **the phase-length histogram cannot be sampled independently and
+normalised.** It pools thirty phases from pieces of 8, 10 and 12, so its own mean share is 0.099 — a
+ten-phase piece. Draw twelve from it and the set sums to about 1.19; normalising divides every share by
+that, and the longest lands near 0.116 where the floor is 0.127. **The phase count and the share
+distribution are not independent, and sampling them as if they were makes every long piece flatter than
+any prelude the family wrote.** The set is now drawn from the support its own band admits — the same move
+the ruling makes one level up — and acceptance is **462 of 1000**, with the remaining rejections spread
+across the home share, the away-region lengths and rounding at the longest phase rather than dominated by
+one cause.
+
+That also resolves the question §6.5 put to the operator about the longest-phase floor: it was not the
+band that was wrong, it was the draw.
 
 ## 7. Build order, each with its gate
 

@@ -23,13 +23,16 @@ import pytest
 
 from composition_model.solo_line_form_rules import load_form_rules
 from composition_model.solo_line_synth import synthesized_plan
+from composition_model.solo_line_synth_draw import admissible_lengths, draw_bars
 from composition_model.solo_line_synth_spans import bar_at, synth_spans
 
 _SLICE = "cello_prelude"
 _MAJOR, _MINOR = "major", "minor"
 _SEEDS = range(1000, 1100)
 _LENGTHS = (42, 50, 63, 70, 88)
-# Measured at 407 of 1000 over five lengths; the floor is well under it so that ordinary drift does
+# The range a caller offers; the Form draws from the admissible lengths inside it.
+_RANGE = (30, 120)
+# Measured at 462 of 1000 with the length drawn; the floor is well under it so ordinary drift does
 # not fail the suite, while a collapse does.
 _MIN_ACCEPTANCE = 0.25
 
@@ -148,15 +151,35 @@ def check_the_mine_s_fraction_convention_is_the_one_used() -> None:
 # ------------------------------------------------------------------------------------------------
 # what is refused, and how often
 
+def check_the_form_draws_a_length_its_architecture_admits(rules) -> None:
+    """Operator ruling 2026-09-20: the Form owns `body_bars`, so it picks a length it can build at.
+
+    Bach's own three are inside the admissible set, which is the check that matters -- a rule that
+    excluded the pieces it was measured from would be describing something else."""
+    lengths = admissible_lengths(rules=rules, lo=_RANGE[0], hi=_RANGE[1])
+    assert lengths, "no length at all is admissible"
+    for bach in (42, 63, 88):
+        assert bach in lengths, f"{bach} bars is a prelude the family wrote, and it is refused"
+    for seed in _SEEDS:
+        assert draw_bars(plan=_plan(seed), rules=rules, **dict(zip(("lo", "hi"), _RANGE))) in lengths
+
+
+def check_a_range_with_no_admissible_length_is_refused(rules) -> None:
+    """Twenty bars cannot hold eight phases of three; the refusal says so rather than squeezing."""
+    assert not admissible_lengths(rules=rules, lo=10, hi=20)
+    with pytest.raises(AssertionError, match="admits an architecture"):
+        draw_bars(plan=_plan(1000), rules=rules, lo=10, hi=20)
+
+
 def check_the_acceptance_rate_is_recorded_and_has_not_collapsed(rules) -> None:
-    """Independent draws held to the family's bands: about two seeds in five survive."""
+    """Independent draws held to the family's bands, the length drawn: about one seed in two."""
     counts = Counter()
-    for bars in _LENGTHS:
-        for seed in _SEEDS:
-            counts[_accepted(rules, seed, bars) is not None] += 1
+    for seed in _SEEDS:
+        bars = draw_bars(plan=_plan(seed), rules=rules, lo=_RANGE[0], hi=_RANGE[1])
+        counts[_accepted(rules, seed, bars) is not None] += 1
     rate = counts[True] / sum(counts.values())
     assert rate >= _MIN_ACCEPTANCE, (
-        f"only {rate:.0%} of recombinations land inside the family's bands (was 41%). Either a band "
+        f"only {rate:.0%} of recombinations land inside the family's bands (was 46%). Either a band "
         f"tightened or a draw stopped respecting one -- do NOT widen a band to fix this")
 
 

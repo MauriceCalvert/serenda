@@ -31,6 +31,11 @@ from common.domain_synth import SynthForm, SynthPedal, SynthPlan
 # The span draw's own stream, taken from the piece's seed so that the two plan-time callers
 # (`plan_spine`, `build_spans`) see one architecture, as they do for the triple's half.
 _SPANS_RNG_SALT = 4271
+# The length draw's own stream, kept apart so that adding it did not move any other draw.
+_LENGTH_RNG_SALT = 6607
+# A bounded redraw: the phase set is drawn from the support its own band admits, and a
+# count at which the histogram cannot reach that band is a refusal, never a loosened band.
+_REDRAW_LIMIT = 64
 
 
 def _feasible(*, band: tuple[int, int], lo: int, hi: int, what: str, where: str) -> tuple[int, int]:
@@ -42,25 +47,80 @@ def _feasible(*, band: tuple[int, int], lo: int, hi: int, what: str, where: str)
     return (low, high)
 
 
+def _phase_counts(*, rules: FormRules, bars: int) -> tuple[int, int]:
+    """The phase counts this length leaves open, before any draw: the attested band narrowed."""
+    return (max(rules.phase_count[0], math.ceil(bars / rules.bars_per_phase[1])),
+            min(rules.phase_count[1], math.floor(bars / rules.bars_per_phase[0])))
+
+
+def _closes(*, rules: FormRules, bars: int) -> list[int]:
+    """The close lengths that open the last pedal block inside its own attested placement."""
+    last = rules.block_at[-1]
+    return [length for length in range(rules.close_bars[0], rules.close_bars[1] + 1)
+            if last[0] <= (bars - length) / bars <= last[1]]
+
+
+def admissible_lengths(*, rules: FormRules, lo: int, hi: int) -> tuple[int, ...]:
+    """The lengths in `lo..hi` an architecture can actually be built at (operator ruling 2026-09-20).
+
+    The Form owns `body_bars`, so it draws a length its own architecture ADMITS rather than being
+    handed one and rejecting it. Only the length-only constraints are decidable here -- a phase
+    count must exist, and a close length must exist that opens the last pedal block where the
+    family opens it. The rest (the home share, the away regions, the longest phase) depend on draws
+    this cannot see, so they still reject; what this removes is every refusal that was arithmetic
+    about the length alone, which was most of them."""
+    assert 1 <= lo <= hi, f"a length range of {lo}..{hi}"
+    return tuple(bars for bars in range(lo, hi + 1)
+                 if _phase_counts(rules=rules, bars=bars)[0] <= _phase_counts(rules=rules, bars=bars)[1]
+                 and _closes(rules=rules, bars=bars))
+
+
+def draw_bars(*, plan: SynthPlan, rules: FormRules, lo: int, hi: int) -> int:
+    """A length for this piece, drawn from the ones its architecture admits."""
+    lengths = admissible_lengths(rules=rules, lo=lo, hi=hi)
+    assert lengths, (
+        f"{plan.where}: no length in {lo}..{hi} admits an architecture -- the family's proportions "
+        f"describe no prelude of that size, and there is nothing to draw")
+    return random.Random(plan.seed + _LENGTH_RNG_SALT).choice(lengths)
+
+
 def _phase_shares(rng: random.Random, rules: FormRules, bars: int, where: str) -> tuple[float, ...]:
-    """One length per phase, the COUNT drawn from what the piece's bars leave open."""
-    band = _feasible(band=rules.phase_count, what="phase count", where=where,
-                     lo=math.ceil(bars / rules.bars_per_phase[1]),
-                     hi=math.floor(bars / rules.bars_per_phase[0]))
-    drawn = rng.choices(rules.phase_centres, weights=rules.phase_weights, k=rng.randint(*band))
-    total = sum(drawn)
-    return tuple(share / total for share in drawn)
+    """One length per phase, the COUNT drawn from what the bars leave open and the SET from what the
+    family's longest-phase band admits.
+
+    THE HISTOGRAM CANNOT BE SAMPLED INDEPENDENTLY AND NORMALISED, which is not obvious and cost a
+    measurement to find. It pools thirty phases from pieces of 8, 10 and 12 phases, so its own mean
+    share is 0.099 -- a ten-phase piece. Draw twelve from it and the set sums to about 1.19, and
+    normalising then divides every share by that: the longest phase lands near 0.116 where the
+    family's floor is 0.127. The count and the share distribution are NOT independent, and sampling
+    them as if they were makes every long piece flatter than any prelude the family wrote.
+
+    So the set is drawn from the support the family's own band admits, which is the same move the
+    operator's length ruling makes one level up: draw what is admissible rather than draw blind and
+    reject. Its own sub-stream, so a redraw never moves the pedal blocks that follow it."""
+    counts = _phase_counts(rules=rules, bars=bars)
+    band = _feasible(band=rules.phase_count, lo=counts[0], hi=counts[1],
+                     what="phase count", where=where)
+    count = rng.randint(*band)
+    shares = random.Random(rng.random())
+    sets = [shares.choices(rules.phase_centres, weights=rules.phase_weights, k=count)
+            for _ in range(_REDRAW_LIMIT)]
+    fits = [drawn for drawn in sets
+            if rules.longest_phase[0] <= max(drawn) / sum(drawn) <= rules.longest_phase[1]]
+    assert fits, (
+        f"{where}: {_REDRAW_LIMIT} draws of {count} phases never put the longest between "
+        f"{rules.longest_phase[0]} and {rules.longest_phase[1]}; at this count the family's "
+        f"histogram cannot reach its own band, which is a fact about the two together")
+    return tuple(share / sum(fits[0]) for share in fits[0])
 
 
 def _close_bars(rng: random.Random, rules: FormRules, bars: int, where: str) -> int:
     """The close's length. It PLACES the last pedal block (a law), so only the lengths that put that
     block inside its own attested band are drawn from."""
-    last = rules.block_at[-1]
-    fits = [length for length in range(rules.close_bars[0], rules.close_bars[1] + 1)
-            if last[0] <= (bars - length) / bars <= last[1]]
+    fits = _closes(rules=rules, bars=bars)
     assert fits, (
         f"{where}: no close of {rules.close_bars[0]}-{rules.close_bars[1]} bars opens the last "
-        f"pedal block within {last} in a piece of {bars} bars")
+        f"pedal block within {rules.block_at[-1]} in a piece of {bars} bars")
     return rng.choice(fits)
 
 
