@@ -15,7 +15,7 @@ import logging
 from pathlib import Path
 
 from compose_run import _SeedResult
-from humanisation.target import load_target
+from humanisation.target import flat_dynamics_allowed as _target_allows_flat, load_target
 from publisher.render import render_flac
 
 _logger: logging.Logger = logging.getLogger("compose")
@@ -43,12 +43,10 @@ def assert_render_request(*, render: bool, publish: bool, mechanical: bool,
 
 
 def flat_dynamics_allowed(target: str | None) -> bool:
-    """Whether the render may skip reaper_render's moving-CC dynamics guard. With no --target,
-    or a velocity-mode one, the .human.mid carries its dynamic in note velocity and writes no
-    CC stream -- the plucked/keyboard path, which the guard would wrongly refuse. A cc-mode
-    target (VPO, SINE) puts its dynamic curve on a CC, so the guard stays ON and refuses a
-    render whose curve never reached the MIDI."""
-    return target is None or load_target(target).dynamic_mode == "velocity"
+    """Whether the --render may skip reaper_render's moving-CC dynamics guard, by target NAME.
+    The rule itself lives on the target (humanisation.target.flat_dynamics_allowed, L017 -- the
+    publish path reads the same one); this resolves the CLI's name and defers to it."""
+    return _target_allows_flat(load_target(target) if target else None)
 
 
 def _render_seed(result: _SeedResult, *, reverb: bool, allow_flat_dynamics: bool) -> Path:

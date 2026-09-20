@@ -151,13 +151,17 @@ def _run_publish(*, brief_dict: dict, seeds: list[int], args: argparse.Namespace
     piece renders audio and compiles a PDF (heavy IO), and a shared publish/
     index must be allocated without races. An infeasible seed aborts loudly
     (its assert names the cause) -- publishing is deliberate, so a failure is
-    surfaced, not swallowed."""
+    surfaced, not swallowed.
+
+    --humanise and --target ride through to the bundle's performance (#0488): a
+    sustained consort publishes the same reading it auditioned, not a flat one."""
     from publisher.publish import publish_piece
 
-    assert not args.target, (
-        "--target is not yet wired into --publish (publish_piece composes with no "
-        "target); compose to --out with --target --render, which renders each seed's "
-        ".human.mid through that target (runbook section 1)"
+    assert not args.mechanical, (
+        "--mechanical beside --publish: a bundle's .flac is its PERFORMANCE, and a "
+        "mechanical render carries no dynamic at all -- publishing one would ship the "
+        "dead-flat reading E010 exists to keep out; drop --mechanical, or compose to "
+        "--out to get the mechanical .mid"
     )
     assert args.index is None or len(seeds) == 1, (
         f"--index publishes ONE seed into the chosen slot; got {len(seeds)} seeds "
@@ -167,6 +171,7 @@ def _run_publish(*, brief_dict: dict, seeds: list[int], args: argparse.Namespace
         published = publish_piece(
             brief_dict=brief_dict, seed=seed, tempo=args.tempo, bars=args.bars,
             reverb=args.reverb, pdf=args.pdf, index=args.index, annotate=args.annotate,
+            humanise_profile=args.humanise, target=args.target,
         )
         _logger.info("published seed %d -> %s", seed, published.folder)
     return EXIT_OK

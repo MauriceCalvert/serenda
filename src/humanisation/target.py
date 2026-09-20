@@ -120,6 +120,19 @@ class RenderTarget:
         )
 
 
+def flat_dynamics_allowed(target: RenderTarget | None) -> bool:
+    """Whether a render of this target's ``.human.mid`` may skip the REAPER interface's
+    moving-CC dynamics guard (``--allow-flat-dynamics``). The single authority (L017) for a
+    rule two edges need: ``tools/compose_flac.py`` (--render) and ``publisher.publish``
+    (--publish).
+
+    With NO target, or a velocity-mode one, the performance carries its dynamic in note
+    velocity and writes no CC stream -- the plucked/keyboard path, which the guard would
+    wrongly refuse. A cc-mode target (VPO, SINE) puts the dynamic curve on a CC, so the
+    guard stays ON and refuses a render whose curve never reached the MIDI."""
+    return target is None or target.dynamic_mode == "velocity"
+
+
 @dataclass(frozen=True)
 class VoiceCurves:
     """The per-voice performance curves handed to the writer (spec 3): a

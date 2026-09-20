@@ -75,7 +75,7 @@ instrument compass chart:
 | Path | Role |
 |---|---|
 | [`fx_sources/`](fx_sources) | **the saved Sforzando projects** — one `.rpp` per instrument (the manual step), plus `reverb_bus.rpp` and the IR under `fx_sources/ir/`. |
-| `publish.py` | `publish_piece()` — compose one seed, render, engrave, bundle it. |
+| `publish.py` | `publish_piece()` — compose one seed, render, engrave, bundle it. `humanise_profile`/`target` shape the bundled performance only (#0488): a sustained consort needs its cc-mode target or the `.flac` is dead-flat. |
 | `render.py` | `render_flac()` — shells out to `tools/reaper_render.py` to voice a `.human.mid` → FLAC through an consort. |
 | `score_pdf.py` | engrave the branded LilyPond `.pdf` (+ compressed `.mxl`). |
 | `naming.py` | the `NNN_Title_Key_Mode_Consort` bundle-stem + Roman-month date. |

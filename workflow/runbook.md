@@ -342,7 +342,8 @@ To publish a piece already composed to a folder (the one you auditioned), give t
 publish.cmd d:\downloads\serenda\duetto
 ```
 
-(`tools/publish_folder.py`.) The folder must hold exactly one `<stem>.human.mid` with its
+(`tools/publish_folder.py`; `--target` / `--humanise` as below.) The folder must hold exactly
+one `<stem>.human.mid` with its
 `<stem>.brief` and `<stem>.note`. It re-composes the piece from the `.brief`'s own inputs
 through this same publish procedure, then exits 1 unless the bundle's `.note` equals the
 folder's byte for byte, so it never ships a different piece under that name. The `.human.mid`
@@ -360,6 +361,16 @@ and FLAC are re-humanised at the publish condition (0.4).
 - Annotate defaults **OFF** for publish (clean urtext); `--annotate` re-enables a
   self-describing published PDF.
 - `--reverb`/`--no-reverb`, `--pdf`/`--no-pdf` apply.
+- **`--humanise` and `--target` apply (#0488).** They shape the bundled `.human.mid` and
+  `.flac` only, never the engraved surface, so the `.note` is byte-identical whatever they
+  are. A **sustained** consort (VPO, SINE) needs its cc-mode `--target` or the bundle ships
+  a dead-flat performance of a piece you auditioned through one:
+  `--target vpo_ks --humanise cello/cantabile --publish`. A **plucked** consort
+  (harpsichord, organ) is velocity-only by nature and needs no target. `publish.cmd` takes
+  the same two flags — a `.brief` records neither, so a folder's performance pair must be
+  re-stated there: `publish.cmd <folder> --target vpo_ks --humanise cello/cantabile`.
+  `--mechanical` beside `--publish` is **refused**: a mechanical render carries no dynamic
+  at all.
 - The genre must **bind an ensemble** to be publishable (publishing renders through
   the ensemble's Sforzando fx_sources; there is no default render).
 - **Publish REFUSES an error-carrying piece (E010).** `publish_piece` gates on the

@@ -23,6 +23,7 @@ from pathlib import Path
 
 import yaml
 
+from common.constants import HUMANISATION_DEFAULT_PROFILE
 from publisher.publish import Published, publish_piece
 
 _HUMAN_MID: str = ".human.mid"
@@ -65,11 +66,19 @@ def _brief_dict(brief_path: Path) -> tuple[dict, int, int | None]:
     return brief, seed, bars
 
 
-def publish_folder(folder: Path) -> int:
+def publish_folder(folder: Path, *, humanise: str = HUMANISATION_DEFAULT_PROFILE,
+                   target: str | None = None) -> int:
+    """Re-compose the folder's piece through publish_piece and bundle it. ``humanise`` and
+    ``target`` are the PERFORMANCE pair (#0488): a ``.brief`` records neither -- they live
+    past the engraved surface -- so a sustained consort's folder must be re-stated here, or
+    the bundle ships a flat reading of a piece auditioned through a cc target. Neither
+    touches the notes, so the byte-identity check below holds either way."""
     brief_path, note = _piece(folder)
     brief, seed, bars = _brief_dict(brief_path)
-    logger.info("publishing %s: %s seed %d", folder, brief, seed)
-    published: Published = publish_piece(brief_dict=brief, seed=seed, bars=bars)
+    logger.info("publishing %s: %s seed %d (humanise %s, target %s)",
+                folder, brief, seed, humanise, target or "none")
+    published: Published = publish_piece(
+        brief_dict=brief, seed=seed, bars=bars, humanise_profile=humanise, target=target)
     bundled: list[Path] = sorted(published.folder.glob("*.note"))
     assert len(bundled) == 1, f"the bundle {published.folder} holds {len(bundled)} .note files"
     if bundled[0].read_bytes() != note.read_bytes():
@@ -88,9 +97,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("folder", type=Path,
                         help="the folder holding the composed piece's .human.mid, .brief and .note")
+    parser.add_argument("--humanise", type=str, default=HUMANISATION_DEFAULT_PROFILE,
+                        metavar="INSTRUMENT/STYLE",
+                        help=f"humanisation profile for the bundled performance (default "
+                             f"{HUMANISATION_DEFAULT_PROFILE}); the .note stays mechanical")
+    parser.add_argument("--target", type=str, default=None, metavar="NAME",
+                        help="render-engine target (data/humanisation/targets/<name>.yaml). A "
+                             "SUSTAINED consort needs its cc-mode target (vpo, vpo_ks, sine) or "
+                             "the bundled .flac is dead-flat; a plucked one needs none")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    return publish_folder(args.folder)
+    return publish_folder(args.folder, humanise=args.humanise, target=args.target)
 
 
 if __name__ == "__main__":
