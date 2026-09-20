@@ -134,3 +134,52 @@ if it collapses, the anti-correlation is intrinsic and the genre must choose.
 
 **No ratio here is a target** (operator, 2026-09-19). The quality numbers are how the certifier
 scores today, quoted to show what it rewards -- not a dial to turn.
+
+
+## THE EXPERIMENT WAS RUN, and the anti-correlation is NOT intrinsic (2026-09-20 drain)
+
+The fork above ends "if the count collapses, the anti-correlation is intrinsic and the genre must
+choose". It does not collapse. `4-4_1bar_half_bar_2v` -- the frame `frame_dirname` has always
+supported and nobody had swept -- was swept to a scratch root, 96 units, **0 failed**:
+
+```
+.venv\Scripts\python.exe tools\dcp_subject_search.py --length-bars 1 --harmonic-rhythm half_bar
+    --mode both --voices 2 --seeds 24 --demos 0 --out <dir> --workers 4
+```
+
+| | 1bar / **bar** (the invention's) | **1bar / half_bar** (swept here) | 2bar / bar |
+|---|---|---|---|
+| distinct chords per subject | **1** | **2** | 2 |
+| pairs collected | -- | 22,228 | -- |
+| invertible subjects | -- | 1,106 (1,100 at all three) | -- |
+| rows with a certified STRETTO | 126 of 533 | **46** | 3 of 500 |
+| rows with a certified MIRROR stretto | -- | **109** | -- |
+| certified stretto offsets / mean quality | 128 / 0.903 | **65 / 0.877** | 3 / 0.760 |
+| certified mirror offsets / mean quality | 117 / 0.820 | **78 / 0.798** | 4 / 0.782 |
+| prizes | 33 | **16** | 0 |
+
+**So a subject CAN span two harmonies and still certify strettos in quantity, at a quality the
+committed single-harmony frames barely beat (0.877 against 0.903).** What was anti-correlated with
+stretto viability was never the harmonic motion -- it was the LENGTH that the 2-bar frames were
+using to get that motion. Shorten the subject to one bar and refine the harmonic rhythm instead, and
+the two properties stop fighting.
+
+The mirror count is the one that matters for the rungs: `grail` needs a viable MIRROR stretto, and
+this frame certifies 109 rows' worth against the 2-bar frames' seven offsets in total. It is also
+why #0497's "no 2-bar subject reaches tour_de_force" cannot be fixed by sweeping those frames
+deeper, and can be by sweeping this one.
+
+### What this does NOT show, stated plainly
+
+**Certified is not audible.** This frame's rows pass the consonance test that #0503 says asks the
+wrong question; nothing here shows that their strettos produce counterpoint the ear can follow. Bob
+refused `prize_C_21_20` on a piece whose two strettos both sounded in full. The only thing that
+settles that is a piece: install this frame under the `imported` library root, pin one of its 16
+prizes with `--subject`, compose, and let Bob read it blind.
+
+The sweep manifest is kept at `output/f0503_halfbar/subject_prizes.yaml` (gitignored, main checkout)
+so the numbers can be re-read without a 20-minute re-run.
+
+**Nothing was promoted or committed.** Adding a frame to `data/counterpoint/subjects/` changes what
+every imitative genre can draw, and the campaign's own W7 ruling ("ruling first") is the operator's.
+This is the measurement that ruling was missing, not the ruling.
