@@ -123,6 +123,14 @@ derived, none estimated.** Promoted to `data/grammars/cello_prelude/form.yaml` b
 
 ### 3.2 What BANDS — draw within these
 
+> **SUPERSEDED for the phase tiling and the length by §9 (ruling 2026-09-20).** `bars_per_phase` here is
+> published as `[5.25, 8.8]` and the quantity is **bimodal with an empty interior** — 5.20 / 5.25 / 5.25
+> against 8.80 / 9.45 / 10.11, and no prelude between. Drawing uniformly inside that band draws from a
+> void, which is where most of §6.5's 54% rejection rate came from. §9 replaces the tiling with two
+> archetypes and makes the length a product rather than a draw. **The other bands below are not
+> withdrawn, but every one of them is now suspect in the same way and must be re-read for modes before
+> it is trusted: a min–max is honest only where the interior is populated.**
+
 **Every band below is the OBSERVED MINIMUM AND MAXIMUM, verbatim.** The first draft of this table wrote
 several of them rounded to two decimals, and S0's build showed why that is not a readability choice:
 rounding to the *nearest* hundredth produces a band that **excludes an observation** — the first pedal
@@ -418,3 +426,135 @@ Audition after S3 and again after S5: checker (E010) → blind Bob on the `.note
 - **A coherent architecture is not a good one.** Nothing here says a recombined form is musical. That is
   Bob's question and then the operator's, and it cannot be answered before S3 renders.
 - **Nothing in this document has been heard.**
+
+---
+
+## 9. ARCHETYPES — the genre has TWO coherent forms, and a piece draws one (ruling 2026-09-20)
+
+> Operator, after reading §3–§6: *"we've spent several hours trying to fit approaches to statistics and
+> failed often. the current pieces are worse than the simplistic ones we started with yesterday. are we
+> over-engineering? ... we have 6 cello preludes. we want to understand their vocabulary, grammar, etc,
+> knowing that they are cut from the same cloth but very different clothes. i think that statistics is
+> not the efficient approach."*
+>
+> Ruling, in two parts: **"the genre has N coherent form-archetypes, draw one and realise it"**, and —
+> on which feature to split them by — **"more musical"**.
+
+**This section supersedes §3.2 for the phase tiling and the length.** §3.1's laws stand entirely; so do
+§2's valve, §6.1's purity contract and the S0/S1 promotion chain. What it retires is the idea that a
+piece is assembled by drawing each quantity from its own band and hoping the result coheres.
+
+### 9.1 Why the bands could not work, in one number [MEAS]
+
+**Bars per phase, all six, sorted: 5.20, 5.25, 5.25 ‖ 8.80, 9.45, 10.11.** The distribution is bimodal
+and the gap between 5.25 and 8.80 **contains no prelude at all**. §3.2's promoted band is `[5.25, 8.8]`,
+drawn from uniformly — that is, drawn overwhelmingly from the void.
+
+Three consequences follow, and all three were visible before this section was written:
+
+- **The 54% rejection rate was the model discovering its own incoherence**, not the family being strict.
+  §6.5 recorded the rate as a quantity to improve, and improved it twice (17% → 41% → 46%). It was a
+  verdict on the method, and reading it as a parameter is the error this section exists to correct.
+- **A "band" over a bimodal quantity is not a weak measurement, it is a wrong one.** Every other §3.2
+  band is suspect for the same reason and must be re-read for modes before it is trusted; a min–max is
+  honest only where the interior is populated.
+- **Bob's refusal of the woven surface names the same failure from the other end**: *"there is no
+  figuration. The piece has a bar-by-bar chord plan and a register arch, and then fills each bar with
+  sixteen unordered notes."* Sixteen unordered notes is the output signature of satisfying marginals —
+  every histogram hit, no gesture anywhere.
+
+### 9.2 The two archetypes [MEAS]
+
+Split on the **sequence** — a multi-bar melodic sequence, `definitions.md`'s own term — because the
+ruling asks for the audible feature rather than the proportion. The count is binary across all six:
+**0, 0, 4, 4, 0, 0.** No prelude writes one, two or three.
+
+| | preludes | phases | bars each | sequences | opening | close |
+|---|---|---|---|---|---|---|
+| **`spun`** | 1007, 1008 | 8, 12 | **5.25, 5.25** | 0 | head pedal / statement | dominant pedal |
+| **`sequential`** | 1009, 1010 | 10, 9 | **8.80, 10.11** | 4 | statement / head pedal | tonic pedal |
+
+**Three independent features agree on one 2–2 split**, and each archetype is attested twice rather than
+once. Phase length is now a PROPERTY each archetype carries, not the thing that defines it — which is
+what the ruling bought: a definition you can hear, and a proportion that follows from it.
+
+The **opening** cuts across both 1–1, so it is a free choice inside an archetype and not part of it.
+That factorises: two archetypes × two openings, and every combination is attested.
+
+The excluded pieces corroborate rather than contradict. 1011's intro sits with `spun` at 5.20; 1012 has
+`sequential`'s long phases at 9.45 but no sequences, and it is the 12/8 texture R1 refuses. **Under the
+ruling 1012 belongs to `spun`, where it is the one member whose phase length disagrees** — recorded here
+rather than smoothed away, because it is the price of splitting on the audible feature and it is worth
+paying.
+
+### 9.3 An archetype scales by adding PHASES, never by stretching them [MEAS]
+
+Length is the product, exactly, in all six:
+
+| 1007 | 1008 | 1009 | 1010 | 1011 intro | 1012 |
+|---|---|---|---|---|---|
+| 8 × 5.25 = **42** | 12 × 5.25 = **63** | 10 × 8.80 = **88** | 9 × 10.11 = **91** | 5 × 5.20 = **26** | 11 × 9.45 = **104** |
+
+`spun`'s two members are 42 and 63 bars at an **identical** 5.25 bars per phase: the longer piece is not
+a stretched shorter one, it has four more phases of the same size.
+
+**This answers R4's objection and narrows it.** R4 held that *"block lengths do not scale with the piece
+(5 / 4 / 17 bars against 42 / 63 / 88), so there is no measured basis for stretching an architecture"* —
+right that stretching is unfounded, wrong that nothing scales. The basis is here, and it is not
+stretching.
+
+**So the LENGTH IS NOT DRAWN.** It falls out of the archetype and its phase count, which retires
+`admissible_lengths`, `draw_bars` and the whole feasibility apparatus of §6.6 with them. The operator's
+earlier length ruling — *draw the length its own architecture admits* — is satisfied in a stronger form
+than it asked for: the architecture does not admit a length, it **determines** one.
+
+### 9.4 The grammar inside an archetype [MEAS]
+
+Four rules, each holding 4/4 across the complete preludes:
+
+1. **Travel, then home.** Every `modulating_spin` precedes every `home_spin`. The same fact the key
+   itinerary states as first-departure and final-return, seen at the phase level.
+2. **The first interior phase is the archetype's own device** — a spin in `spun`, a sequence in
+   `sequential`.
+3. **The opening and closing vocabularies are positional** (already §3.1's `positional_phase_vocabulary`
+   law, 6/6): no interior phase carries an opening or a closing name.
+4. **The close opens on the last pedal block** (§3.1, 3/3 spec), and WHICH pedal is the archetype's:
+   `spun` closes over the dominant, `sequential` over the tonic.
+
+Interior vocabularies, pooled per archetype:
+
+- **`spun`** — `modulating_spin` 5, `home_spin` 6, three interior pedals (`pedal_on_I`,
+  `pedal_on_IV_of_v`, `dominant_pedal`), one `spin_in_V` and one `upper_reiterated_pedal_on_II`.
+  Sixteen interior phases, no sequences.
+- **`sequential`** — `sequence` 8, `modulating_spin` 3, `home_spin` 2, `dominant_pedal` 1, `spin_in_iii`
+  1. Fifteen interior phases, and the sequences are interleaved with the spins rather than blocked.
+
+### 9.5 What an archetype carries, and what realising one means
+
+An archetype is a whole SHAPE, abstracted from the preludes that attest it and naming none of them —
+which is all A003 and §2's valve ever asked for. **The purity concern and the coherence concern are
+different, and dissolving the pieces into marginals answered the first by destroying the second.**
+
+It carries: the phase-count range, the phase length, the interior device vocabulary with its counts, the
+attested openings, the closing type and its pedal degree, and the key-itinerary shapes attested for it.
+It does NOT carry any per-piece surface table — the five S22 tables and the four scalars of §7's S4 stay
+exactly where they are, which is what keeps this from being R4 again.
+
+Realising one: draw the archetype, draw a phase count inside its range, take the length as the product,
+lay the interior out under §9.4's grammar, then put it in the drawn key and hand it to the surface.
+
+### 9.6 What this does not address
+
+- **Two archetypes is what four preludes support, and no more.** Each is attested twice. If the ear
+  wants a third kind of prelude, the family does not contain one — that would be composition, not
+  measurement, and it would have to be declared as such.
+- **`spun` holds 1012 uncomfortably.** Splitting on the audible feature puts a 9.45-bar-per-phase piece
+  in the 5.25 archetype. R1 excludes 1012 anyway, so nothing is composed from it, but the tension is
+  real and belongs on the record rather than in a footnote.
+- **The interior ORDER is a vocabulary with four rules, not a template.** §3.3's refusal of a phase-type
+  template stands: 1009 puts a `home_spin` at phase 5 between a `modulating_spin` at 4 and sequences at
+  6 and 8. What §9.4 adds is that the vocabulary and the counts are per ARCHETYPE, which is what the
+  pooled version could not say.
+- **Nothing here has been heard**, and the point of the ruling was that the last thing built was worse
+  than the simple thing before it. That is Bob's question and then the operator's, and this section is
+  owed a piece before it is owed any more measurement.
