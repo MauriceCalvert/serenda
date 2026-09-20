@@ -257,6 +257,13 @@ comma:
 # arrival instead of stopping a bar early, the bass states the cadence, and the bar lands while the
 # music keeps moving -- Bob's "a held note against motion" with the held note in the bass.
 #
+# THE RELEASE (#0490, blind Bob twice: "the ear gets a pause in the attack rate but never a
+# release"). Every carried member ends SHORT and the shortfall is a trailing REST -- both voices
+# fall silent together before the barline, which is the breath a pause in the attack rate is not.
+# The tonic gives back the smallest LEGAL amount: a quaver in 4/4 and 3/4, a crotchet in 3/2 where
+# 7/8 is not a duration the notation has. `cadence_template` admits a short template for exactly
+# this and refuses a shortfall that is not a legal rest, so a mistyped close still fails loudly.
+#
 # One rule across the metres: the approach fills the dominant's span in QUAVERS, descending
 # stepwise to the tonic, which is then held for the remainder of the bar. Quavers and not the
 # surface's semiquavers because a cadence soprano note must be able to carry a SUSPENSION, and
@@ -268,26 +275,26 @@ comma_corrente:
     bars: 1
     soprano:
       degrees: [3, 2, 1]
-      durations: ["1/8", "1/8", "1/2"]
+      durations: ["1/8", "1/8", "3/8"]
     bass:
       degrees: [5, 1]
-      durations: ["1/4", "1/2"]
+      durations: ["1/4", "3/8"]
   "4/4":
     bars: 1
     soprano:
       degrees: [5, 4, 3, 2, 1]
-      durations: ["1/8", "1/8", "1/8", "1/8", "1/2"]
+      durations: ["1/8", "1/8", "1/8", "1/8", "3/8"]
     bass:
       degrees: [5, 1]
-      durations: ["1/2", "1/2"]
+      durations: ["1/2", "3/8"]
   "3/2":
     bars: 1
     soprano:
       degrees: [5, 4, 3, 2, 1]
-      durations: ["1/8", "1/8", "1/8", "1/8", "1"]
+      durations: ["1/8", "1/8", "1/8", "1/8", "3/4"]
     bass:
       degrees: [5, 1]
-      durations: ["1/2", "1"]
+      durations: ["1/2", "3/4"]
 
 # The carried family's second and third members (#0490, blind Bob 2026-09-19 on the first build:
 # "identical rhythm, identical contour, identical bass motion -- the second is not a second event,
@@ -305,18 +312,18 @@ comma_cantizans:
     bars: 1
     soprano:
       degrees: [4, 3, 2, 7, 1]
-      durations: ["1/8", "1/8", "1/8", "1/8", "1/2"]
+      durations: ["1/8", "1/8", "1/8", "1/8", "3/8"]
     bass:
       degrees: [5, 1]
-      durations: ["1/2", "1/2"]
+      durations: ["1/2", "3/8"]
   "3/2":
     bars: 1
     soprano:
       degrees: [4, 3, 2, 7, 1]
-      durations: ["1/8", "1/8", "1/8", "1/8", "1"]
+      durations: ["1/8", "1/8", "1/8", "1/8", "3/4"]
     bass:
       degrees: [5, 1]
-      durations: ["1/2", "1"]
+      durations: ["1/2", "3/4"]
 
 # comma_puntata -- the BROAD one: a dotted crotchet leaning on the second degree, a quaver leading
 # tone, then the tonic. Two approach notes against the others' four, and the only dotted rhythm in
@@ -326,18 +333,18 @@ comma_puntata:
     bars: 1
     soprano:
       degrees: [2, 7, 1]
-      durations: ["3/8", "1/8", "1/2"]
+      durations: ["3/8", "1/8", "3/8"]
     bass:
       degrees: [5, 1]
-      durations: ["1/2", "1/2"]
+      durations: ["1/2", "3/8"]
   "3/2":
     bars: 1
     soprano:
       degrees: [2, 7, 1]
-      durations: ["3/8", "1/8", "1"]
+      durations: ["3/8", "1/8", "3/4"]
     bass:
       degrees: [5, 1]
-      durations: ["1/2", "1"]
+      durations: ["1/2", "3/4"]
 
 cadenza_grande:
   # The grand stepwise descent 6-5-4-3-2-1 (cadences.md S5.7), the 3-bar FINAL

@@ -10,11 +10,13 @@ from fractions import Fraction
 
 from cadence.cadence_select import draw_interior
 from cadence.cadence_renderer import load_cadence_template
+from cadence.cadence_template import bass_harmonic_rhythm
 from common.constants import CADENCE_WEIGHT_PATH
 from common.constants_root import _ROOT
 from cadence.cadence_grammar import load_weight_model
 from cadence.cadence_select import _CARRIED_FAMILY
 from planner.cadence_planner_octaves import _DESCENT_TEMPLATES
+from common.constants import CADENCE_BROADENING_DURATIONS
 from theory.sg_constants import VALID_DURATIONS
 
 _TEMPLATES = _ROOT / "data" / "cadences" / "templates.yaml"
@@ -39,15 +41,17 @@ def _family(metre: tuple[int, int]) -> dict:
     return out
 
 
-def check_every_carried_member_keeps_the_stamps_bass_note_for_note() -> None:
+def check_every_carried_member_declares_the_stamps_HARMONY() -> None:
     """#0393: the BASS line IS the cadence's harmonic rhythm, so a running bass would fabricate a
     chord per note, and varying it between members would vary what the cadence MEANS rather than
-    how it is said. Every member must declare exactly the comma's harmony."""
+    how it is said. The contract is the DEGREES and the onsets at which the bass moves --
+    `bass_harmonic_rhythm` itself -- not the last note's length, which the release shortens."""
     for metre in _METRES:
         comma, _ = _both(metre)
+        expected = bass_harmonic_rhythm(template=comma)
         for name, t in _family(metre).items():
             assert t.bass.degrees == comma.bass.degrees, f"{name} {metre}"
-            assert t.bass.durations == comma.bass.durations, f"{name} {metre}"
+            assert bass_harmonic_rhythm(template=t) == expected, f"{name} {metre}"
 
 
 def check_the_family_members_are_audibly_DIFFERENT_gestures() -> None:
@@ -159,3 +163,38 @@ def check_the_descent_seating_covers_the_carried_comma() -> None:
     in-register octave over the line's contour -- the apex cut-off already fixed for the grand
     final descent. invention C/1000 bar 20 seated D5-C5-B4-A5-G5 before this."""
     assert "comma_corrente" in _DESCENT_TEMPLATES
+
+
+def check_every_carried_member_ENDS_SHORT_so_both_voices_breathe() -> None:
+    """The RELEASE (#0490). Blind Bob on the build without it, twice: "the minim is cut off by
+    the barline and the semiquavers resume instantly, so the ear gets a pause in the attack rate
+    but never a release". Both voices must give the tail of the bar back TOGETHER -- a pause in
+    one voice is not silence. Falsifiable against every earlier build, in which
+    `cadence_template` demanded the durations sum to the bar exactly."""
+    for metre in _METRES:
+        bar: Fraction = Fraction(metre[0], metre[1])
+        for name, t in _family(metre).items():
+            sop: Fraction = sum(t.soprano.durations, Fraction(0))
+            bass: Fraction = sum(t.bass.durations, Fraction(0))
+            assert sop == bass, f"{name} {metre}: voices stop apart ({sop} vs {bass})"
+            assert sop < bar, f"{name} {metre}: fills the bar, so there is no release"
+
+
+def check_the_release_is_a_legal_rest_value() -> None:
+    """A template that ends short must give back a duration the notation has, or a mistyped
+    close would silently shorten instead of failing."""
+    for metre in _METRES:
+        bar: Fraction = Fraction(metre[0], metre[1])
+        for name, t in _family(metre).items():
+            release: Fraction = bar - sum(t.soprano.durations, Fraction(0))
+            assert (release in VALID_DURATIONS
+                    or release in CADENCE_BROADENING_DURATIONS), f"{name} {metre}: {release}"
+
+
+def check_the_stamp_still_fills_its_bar() -> None:
+    """The must-NOT-change: `comma` is what a homophonic genre's medial draws, and a phrase end
+    there SHOULD halt. Only the carried family breathes."""
+    for metre in _METRES:
+        comma, _ = _both(metre)
+        assert sum(comma.soprano.durations, Fraction(0)) == Fraction(metre[0], metre[1]), metre
+        assert sum(comma.bass.durations, Fraction(0)) == Fraction(metre[0], metre[1]), metre

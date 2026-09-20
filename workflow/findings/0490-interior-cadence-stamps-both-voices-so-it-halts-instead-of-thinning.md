@@ -201,3 +201,35 @@ gestures; errors are IDENTICAL to the pre-#0490 matrix in every cell and warning
 
 **Items 2 and 3 remain open** and are the reason this finding stays open: no release (the cadence
 format cannot express a rest at all), and nothing withheld (no interior suspension).
+
+## Item 2 answered: the release (2026-09-20)
+
+Bob asked for it twice -- *"a held note against motion, a rest, a break in the semiquaver
+stream"*, then *"the minim is cut off by the barline and the semiquavers resume instantly, so the
+ear gets a pause in the attack rate but never a release"*. The earlier note here said it could not
+be done in the template layer at all, because `cadence_template` asserted every voice's durations
+sum EXACTLY to the bar. **That assertion was the whole obstacle, and it is the thing to change.**
+
+A template may now end SHORT, and the shortfall is a trailing REST. Both voices give the tail of
+the bar back TOGETHER -- a pause in one voice is not silence -- so the arrival is followed by real
+air before the surface resumes. The tonic gives back the smallest LEGAL amount: a quaver in 4/4 and
+3/4, a crotchet in 3/2, where 7/8 is not a duration the notation has. The loader refuses a
+shortfall that is not a legal rest value, so a mistyped close still fails loudly instead of
+silently shortening.
+
+No rest CONCEPT was added -- no degree-0 sentinel, no new field. The bar's remainder is silence by
+arithmetic, which is what it already was for any reader that trusted the onsets.
+
+On invention C/1000 both voices now stop at 19.875 and bar 21 begins at 20.0: a quaver of total
+silence at the arrival. **Matrix identical** -- 9 of 12 error-clean, the same three faulty cells at
+the same counts and the same warning counts as before the release. Duetto G/1 still byte-identical,
+so the change is still confined to the genre that opts in, and `comma` still fills its bar, which
+is what a homophonic genre's medial must keep doing. 1913 targeted tests green, 3 new falsifiable
+ones; lawcheck clean.
+
+One test of this finding's own was asserting the wrong invariant and is corrected: it demanded the
+carried bass match `comma`'s durations note for note, when #0393's contract is the DEGREES and the
+onsets at which the bass MOVES. It now compares `bass_harmonic_rhythm` itself, which is both the
+real contract and a stronger assertion.
+
+**Item 3 (nothing withheld -- no interior suspension) is all that remains.**

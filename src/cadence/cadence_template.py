@@ -82,9 +82,21 @@ def load_cadence_template(
                 f"(L006; cadential broadening allows {sorted(CADENCE_BROADENING_DURATIONS)})"
             )
         total: Fraction = sum(durations, Fraction(0))
-        assert total == bl * bars, (
-            f"Template {name!r} {voice_name}: durations sum to {total}, "
-            f"expected {bl * bars} ({bars} bar(s) of {metre_key})"
+        # A template may end SHORT, and the shortfall is a trailing REST -- the release
+        # (#0490). Blind Bob on the carried interior arrival, twice: "the minim is cut off by
+        # the barline and the semiquavers resume instantly, so the ear gets a pause in the
+        # attack rate but never a release". A rest is the one thing a cadence could not say,
+        # because this assertion demanded the voices fill the bar exactly. Now they may give
+        # the tail back, and both voices falling silent together is the breath.
+        # It must be a LEGAL duration, so a mistyped template still fails loudly rather than
+        # silently shortening a close.
+        release: Fraction = bl * bars - total
+        assert total <= bl * bars and (
+            release == 0 or release in VALID_DURATIONS or release in CADENCE_BROADENING_DURATIONS
+        ), (
+            f"Template {name!r} {voice_name}: durations sum to {total} against a bar of "
+            f"{bl * bars} ({bars} bar(s) of {metre_key}); a template may end short, but the "
+            f"{release} it gives back must be a legal rest value (L006)"
         )
         lines[voice_name] = CadenceVoiceLine(degrees=degrees, durations=durations)
 
