@@ -250,7 +250,7 @@ And then, unprompted, about item 3 and anything else in this finding:
 > would give you a better-ventilated version of the same inert object. The fix is upstream.
 
 So **item 3 is not to be built next.** The interior suspension would be a refinement of a gesture
-that already does its job, on a piece whose binding constraint is elsewhere: #0493 (the subject is
+that already does its job, on a piece whose binding constraint is elsewhere: #0496 (the subject is
 welded to its countersubject as a block that can only be transposed and stamped) and #0466 (the
 register, which makes the one inversion inaudible and the reprints literal). This finding stays
 open at item 3 and is NOT the next thing to work on.

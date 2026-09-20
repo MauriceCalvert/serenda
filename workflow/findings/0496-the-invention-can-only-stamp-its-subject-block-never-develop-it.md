@@ -1,5 +1,5 @@
 ---
-id: 493
+id: 496
 slug: the-invention-can-only-stamp-its-subject-block-never-develop-it
 severity: high
 scope: the invention's DCP subject frame (4-4_{1,2}bar_bar_2v_line) and what the W2 exhibition ledger can therefore owe
