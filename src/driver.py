@@ -361,7 +361,7 @@ def compose(
 
     faults, scores = _gate_and_score(
         all_notes=all_notes, brief=brief, scoring=scoring, plan=plan,
-        spans=spans, bl=bl, tracer=tracer, free_tail_spans=free_tail_spans,
+        spans=spans, bl=bl, tracer=tracer, pair=pair, free_tail_spans=free_tail_spans,
         woven=is_woven(brief=brief, pair=pair),
     )
 

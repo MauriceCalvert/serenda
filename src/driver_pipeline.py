@@ -7,9 +7,11 @@ fault/score gate. Each stage is a verbatim
 lift of the corresponding ``compose`` block; the caller keeps the exact stage order
 and evaluation. ``driver`` imports these; they are internal (not re-exported).
 """
+import logging
 from fractions import Fraction
 
 from cadence.cadence_renderer import render_cadence
+from checker.entry_attest import attest_entries
 from checker.piece_checker import (
     PieceFault,
     PieceSpan,
@@ -49,6 +51,8 @@ from driver_spans import (
     _voice_pitches_within,
 )
 from driver_reprise import _faults_to_trace
+
+_logger: logging.Logger = logging.getLogger(__name__)
 
 
 def _resolve_scoring(
@@ -256,6 +260,7 @@ def _gate_and_score(
     spans: list[PieceSpan],
     bl: Fraction,
     tracer: object,
+    pair: GeneratedSubjectPair | None = None,
     free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = (),
     woven: bool = False,
 ) -> tuple[list[PieceFault], PieceScores]:
@@ -305,6 +310,13 @@ def _gate_and_score(
     tracer.trace_faults(faults=_faults_to_trace(
         faults=faults, metre=brief.metre,
     ))
+    # Entry attestation (#0500): does every planned entry SOUND the line the plan owes it? Runs
+    # for EVERY genre -- unlike checker.device_attest, whose sole call site is gated on keys only
+    # the duetto sets, so an invention's stretto was attested by nothing at all. It REPORTS and
+    # does not gate: the breaches are the instrument, and their severity is the operator's call.
+    for line in attest_entries(plan=plan, pair=pair, notes=all_notes, woven=woven):
+        _logger.warning("%s", line)
+        tracer.trace_decision(line)
     # The ONE console report, on the final accepted surface. check_piece no longer
     # logs (it is an internal oracle called many times); this gate owns the display.
     report_faults(faults=faults, metre=brief.metre)
