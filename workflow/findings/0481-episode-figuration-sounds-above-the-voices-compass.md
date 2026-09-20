@@ -157,3 +157,57 @@ the guarantee cannot pass vacuously.
 
 Docs updated in the same commit: `unified_close.md` (seatability as a draw filter, the clamp),
 `Tier4_Specs/cadence_renderer.md` (what `scoring` now supplies), `src/cadence/_readme.md`.
+
+## CORRECTION, same day: a follow-on fault in the fix, and two wrong numbers
+
+The commit above (`082c2f60`) carried a defect of its own and two misreported figures. Both are
+corrected here rather than quietly; the commit message on `082c2f60` still has the wrong numbers
+and cannot be rewritten (it is on `master`), so **this section supersedes it**.
+
+### The follow-on fault
+
+`render_retrieved` computed the SHARED seat clamp for every draw, including the N-voice path that
+never reads it. An N-voice gesture seats each voice independently, so the draw only requires that no
+single line is stuck -- it never requires one shift legal for all lines at once, and 18 (key, final)
+pairs on the sinfonia's own consort have no such shared shift. `sinfonia C` seeds **1003 and 1008**
+therefore aborted on the clamp's own refusal: a final the draw had already approved.
+
+Fixed by passing `compasses` to `_octave_shift` only for the two-voice frame. Both seeds now compose
+(25 bars / 475 notes / 0 errors and 32 bars / 554 notes / 0 errors). `_seat_to_compass`'s
+`if seat else shift` -- a silent fallback I had introduced on the N-voice path -- is now an assert,
+and `seat` is a required argument so no caller can omit it.
+
+**Why the tests missed it, and what changed.** They built their scoring with `keyboard_scoring`,
+whose two hands union into ONE body compass (29-89) so wide that a shared seat almost always exists:
+on it, **zero** three-voice finals lack one. The sinfonia composes on `sinfonia_trio`, seated
+(60, 91) / (53, 76) / (34, 69), where **18** do. The end-to-end checks now resolve the ROSTER's own
+scorings through `driver_pipeline._resolve_scoring`, one per distinct compass shape, and walk every
+distinct start of the seeded pool. Re-introducing the bug now fails them on `sinfonia`, which was
+verified rather than assumed.
+
+### The two wrong numbers
+
+| claimed | actual |
+|---|---|
+| "144 of 160 fully error-clean" | **128 of the 144 produced pieces** are error-clean |
+| (silently) 160 pieces swept | **144 produced; 16 refused** |
+
+The first sweep was tallied over `.trace` files, and a REFUSED seed still writes one (#0377 writes
+the brief and trace at the subject draw), so 18 refusals were counted as clean pieces. The corrected
+sweep, on the fixed build:
+
+| genre | produced | refused | range errors | error-clean |
+|---|---|---|---|---|
+| invention | 40 | 0 | **1** | 28 |
+| duetto | 24 | **16** | 0 | 20 |
+| sinfonia | 40 | 0 | 0 | 40 |
+| canon | 40 | 0 | 0 | 40 |
+
+**The headline stands and is unchanged**: 122 range errors in 16 of 200 pieces became **1 in 1 of
+144 produced**, and the sinfonia's 14 bass range errors are still 0.
+
+**None of the 16 duetto refusals is caused by this fix.** Checked directly rather than assumed: for
+every one of the 18 refusing seeds the seat filter is a NO-OP -- the same BWV and the same bar count
+is drawn with and without it. They are three pre-existing refusal classes (the far-point pile
+against its block, #0499's episode underfill, and a message-less assert in the seam reader), now
+measured and filed as **#0505** at a rate of 16 of 40 duetto seeds.

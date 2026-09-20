@@ -96,8 +96,7 @@ def _octave_shift(
             lines=retrieved.lines, delta_pc=delta_pc, compasses=compasses))
 
 
-def _seat_to_compass(pitches: list[int], lo: int, hi: int,
-                     seat: tuple[int, ...] = ()) -> int:
+def _seat_to_compass(pitches: list[int], lo: int, hi: int, seat: tuple[int, ...]) -> int:
     """The octave shift (a multiple of 12) that places a voice's key-transposed line best within its
     own compass ``[lo, hi]``: centre the line in the band, then nudge by whole octaves into range
     while the far end still fits. This is what makes a retrieved close usable in ANY key and register
@@ -116,7 +115,13 @@ def _seat_to_compass(pitches: list[int], lo: int, hi: int,
         shift += 12
     while line_hi + shift > hi and line_lo + shift - 12 >= lo:
         shift -= 12
-    return nearest_seat(ideal=shift, shifts=seat) if seat else shift
+    assert seat, (
+        f"no whole-octave shift places this retrieved line inside its voice's compass "
+        f"[{lo}, {hi}] -- the N-voice draw filters every line for one (`is_seatable(shared=False)`, "
+        f"#0481), so reaching here with none means the draw and the render disagree about the "
+        f"compass or the key delta; fix that, never seat the line out of range"
+    )
+    return nearest_seat(ideal=shift, shifts=seat)
 
 
 def _render_voice_line(
@@ -176,16 +181,6 @@ def render_retrieved(
     # one body), top to bottom -- the bound a `range` fault is measured against, and so the one the
     # seat must respect (#0481). The per-hand `sounding_*` values above stay the MUSICAL seat.
     body: dict[int, tuple[int, int]] = scoring.voice_compass()
-    compasses: tuple[tuple[int, int], ...] = voice_layout.body_compasses(scoring=scoring)
-    shift: int = _octave_shift(
-        retrieved=retrieved, delta_pc=delta_pc, bass_floor=bass_floor, top_floor=top_floor,
-        top_target=top_target, bass_target=bass_target, top_ceiling=top_ceiling,
-        compasses=compasses)
-    transpose: int = delta_pc + shift
-
-    bl: Fraction = bar_length(metre=metre)
-    start_offset: Fraction = bl * (spec.bar - spec.bars)
-    end_offset: Fraction = bl * spec.bar
 
     assert len(retrieved.lines) == layout.voice_count, (
         f"retrieved final has {len(retrieved.lines)} lines but the scoring seats "
@@ -196,6 +191,22 @@ def render_retrieved(
     # so it is stamped verbatim (clamped to the bar): a voice that resolved early and rests before
     # the barline stays silent, rather than being sustained through the close.
     is_two_voice_frame: bool = len(retrieved.lines) == 2
+    # The SHARED seat clamp belongs to the two-voice frame alone, because only the frame moves as one
+    # body -- an N-voice draw seats each voice independently in `_render_voice_line` and never reads
+    # this shift. Computing the shared window anyway asked for a placement legal for every line AT
+    # ONCE, which an N-voice gesture need not have and the draw never required of it; sinfonia C/1003
+    # and C/1008 aborted on exactly that. The compass is the CHECKER's (`voice_compass`, a keyboard's
+    # two hands unioned into their one body) -- the bound a `range` fault is measured against; the
+    # per-hand `sounding_*` values above stay the MUSICAL seat.
+    shift: int = _octave_shift(
+        retrieved=retrieved, delta_pc=delta_pc, bass_floor=bass_floor, top_floor=top_floor,
+        top_target=top_target, bass_target=bass_target, top_ceiling=top_ceiling,
+        compasses=voice_layout.body_compasses(scoring=scoring) if is_two_voice_frame else None)
+    transpose: int = delta_pc + shift
+
+    bl: Fraction = bar_length(metre=metre)
+    start_offset: Fraction = bl * (spec.bar - spec.bars)
+    end_offset: Fraction = bl * spec.bar
     notes: list[Note] = []
     # lines run top -> bottom, layout.present is the seated voice indices top -> bottom, so line k
     # sounds in voice present[k]; the two-voice case is the old (hi, top), (lo, bass) mapping.

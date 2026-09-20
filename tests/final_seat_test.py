@@ -23,11 +23,45 @@ from cadence.final_seat import (
 )
 from common import voice_layout
 from common.domain import CadenceSpec
-from driver_scoring import keyboard_scoring
+from brief.brief_resolver import resolve
+from driver_pipeline import _resolve_scoring
+from driver_scoring import AFFECTS_DIR, GENRES_DIR
 from theory.harmony import parse_key
 
 _SIXTEENTH: Fraction = Fraction(1, 16)
 _KEYS: tuple[str, ...] = ("C", "G", "D", "F", "Bb", "Am", "Dm", "Em", "Gm")
+# One key per mode for the exhaustive walk, which is quadratic in the pool size.
+_EXHAUSTIVE_KEYS: tuple[str, ...] = ("G", "Dm")
+_WALK_STARTS: int = 50   # >= the largest finals pool, so every distinct start is walked
+
+
+def _roster_scorings() -> dict[str, object]:
+    """Every DISTINCT scoring the roster's genres are composed on, keyed by genre (M010: read
+    from `data/genres/`, never a literal).
+
+    This matters more than it looks. A keyboard default gives both hands the one BODY compass
+    (29-89 on the harpsichord), which is so wide that almost any seat fits -- and a test written
+    on it cannot see a narrow instrument's problem at all. The sinfonia's own consort seats
+    (60, 91) / (53, 76) / (34, 69), and it was `sinfonia C` that aborted on the seat clamp."""
+    out: dict[str, object] = {}
+    for path in sorted(GENRES_DIR.glob("*.yaml")):
+        if "_" in path.stem:
+            continue                    # compound presets; their atoms are already here
+        brief = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
+                        brief={"genre": path.stem, "home_key": "C", "seed": 1})
+        scoring = _resolve_scoring(brief=brief, humanise_profile=None)[0]
+        if len(scoring.assignments) >= 2:
+            out[path.stem] = scoring
+    assert out, f"no multi-voice genre under {GENRES_DIR}"
+    return out
+
+
+def _distinct_scorings() -> list[tuple[str, object]]:
+    """One representative genre per distinct (voice count, compasses) shape."""
+    seen: dict[tuple, tuple[str, object]] = {}
+    for genre, scoring in _roster_scorings().items():
+        seen.setdefault(voice_layout.body_compasses(scoring=scoring), (genre, scoring))
+    return sorted(seen.values(), key=lambda pair: pair[0])
 
 
 def _line(*pitches: int) -> tuple:
@@ -122,12 +156,12 @@ def _spec(*, final, key: str) -> CadenceSpec:
                        bars=final.bars, octaves={}, retrieved=final)
 
 
-@pytest.mark.parametrize("voice_count", [2, 3])
-def check_every_drawn_final_sounds_inside_the_checker_s_compass(voice_count: int) -> None:
-    """THE GUARANTEE (#0481): across keys and variants, the final the draw returns -- seated by the
-    real renderer -- puts every note inside the compass the checker gates a `range` fault on. This
-    is what `invention G/1002` failed: 12 errors, 15 otherwise-clean pieces lost to the class."""
-    scoring = keyboard_scoring("harpsichord", voice_count)
+@pytest.mark.parametrize("genre,scoring", _distinct_scorings(), ids=lambda v: v if isinstance(v, str) else "")
+def check_every_drawn_final_sounds_inside_the_checker_s_compass(genre: str, scoring) -> None:
+    """THE GUARANTEE (#0481), on every distinct instrument the roster actually composes on: the
+    final the draw returns -- seated by the real renderer -- puts every note inside the compass the
+    checker gates a `range` fault on. This is what `invention G/1002` failed: 12 errors, 15
+    otherwise-clean pieces lost to the class."""
     compasses = voice_layout.body_compasses(scoring=scoring)
     seated = voice_layout.from_scoring(scoring=scoring).present
     checked: int = 0
@@ -136,22 +170,54 @@ def check_every_drawn_final_sounds_inside_the_checker_s_compass(voice_count: int
         for variant in range(0, 24, 5):
             final = cr.draw_retrieved_final(
                 mode=mode, metre=(4, 4), subdivision=_SIXTEENTH, variant=variant,
-                voice_count=voice_count, tonic_pc=tonic_pc, compasses=compasses)
+                voice_count=len(compasses), tonic_pc=tonic_pc, compasses=compasses)
             for note in render_retrieved(
                     spec=_spec(final=final, key=key), metre=(4, 4), scoring=scoring):
                 lo, hi = compasses[seated.index(note.voice)]
                 assert lo <= note.pitch <= hi, (
-                    key, variant, final.bwv, note.voice, note.pitch, (lo, hi))
+                    genre, key, variant, final.bwv, note.voice, note.pitch, (lo, hi))
                 checked += 1
     assert checked > 0, "no note was judged; the sweep did not reach the renderer"
+
+
+@pytest.mark.parametrize("genre,scoring", _distinct_scorings(), ids=lambda v: v if isinstance(v, str) else "")
+def check_every_walk_start_renders(genre: str, scoring) -> None:
+    """EXHAUSTIVE over the seeded walk, and the case a sampled sweep on a keyboard default cannot
+    reach.
+
+    An N-voice draw seats each voice INDEPENDENTLY, so it only asks that no single line is stuck;
+    it never requires one shift legal for every line at once. The renderer asked for that shared
+    placement anyway, on a path that then discards it, and `sinfonia C` seeds 1003 and 1008 aborted
+    on the clamp's own refusal -- a piece the draw had already approved. On the sinfonia's real
+    consort, 18 (key, final) pairs are admitted by the draw and would be refused by a shared clamp;
+    on a keyboard default, none are, which is why this walks the roster's own scorings."""
+    compasses = voice_layout.body_compasses(scoring=scoring)
+    seated = voice_layout.from_scoring(scoring=scoring).present
+    seen: set[tuple[str, str]] = set()
+    for key in _EXHAUSTIVE_KEYS:
+        tonic_pc, mode = parse_key(key=key)
+        # The walk starts at `variant % len(pool)` and rounds the pool once, so every distinct
+        # start is reached inside the largest pool (50 today); `CADENCE_VARIANT_MAX` is a million
+        # and every value above the pool size repeats a start already walked.
+        for variant in range(_WALK_STARTS):
+            final = cr.draw_retrieved_final(
+                mode=mode, metre=(4, 4), subdivision=_SIXTEENTH, variant=variant,
+                voice_count=len(compasses), tonic_pc=tonic_pc, compasses=compasses)
+            if (key, final.bwv) in seen:
+                continue
+            seen.add((key, final.bwv))
+            for note in render_retrieved(
+                    spec=_spec(final=final, key=key), metre=(4, 4), scoring=scoring):
+                lo, hi = compasses[seated.index(note.voice)]
+                assert lo <= note.pitch <= hi, (genre, key, variant, final.bwv, note.pitch, (lo, hi))
+    assert len(seen) > 1, f"{genre}: only {len(seen)} distinct (key, final) pairs walked"
 
 
 def check_the_draw_refuses_the_final_that_cannot_be_seated() -> None:
     """FALSIFIABLE against the live vocabulary: at least one fit final is UNSEATABLE on the
     keyboard in some key, and the draw never returns it. Without this the filter could be a no-op
     and the guarantee above would pass vacuously."""
-    scoring = keyboard_scoring("harpsichord", 2)
-    compasses = voice_layout.body_compasses(scoring=scoring)
+    compasses = voice_layout.body_compasses(scoring=_roster_scorings()["invention"])
     unseatable: list[tuple[str, str]] = []
     for key in _KEYS:
         tonic_pc, mode = parse_key(key=key)
