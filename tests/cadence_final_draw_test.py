@@ -23,6 +23,7 @@ from common.constants import (
 )
 from common.domain import CadenceSpec, DramaturgicArc, Instrument, Scoring
 from planner import arc_planner
+from common import voice_layout
 from planner.cadence_final_draw import (
     FinalCadenceRequest,
     appended_close_bars,
@@ -58,7 +59,10 @@ def _arc(body_bars: int) -> DramaturgicArc:
 def _request(*, key: str, metre: tuple[int, int], subdivision: Fraction | None,
              seed: int) -> FinalCadenceRequest:
     return FinalCadenceRequest(local_key=key, metre=metre, voice_count=2, final_family="authentic",
-                               running_subdivision=subdivision, seed=seed)
+                               running_subdivision=subdivision, seed=seed,
+                               # #0481: the final is filtered for a legal seat, so the request
+                               # states the compasses -- _scoring()'s own, top to bottom.
+                               compasses=voice_layout.body_compasses(scoring=_scoring()))
 
 
 def _plan(*, request: FinalCadenceRequest, journey: list[tuple[int, str]], body_bars: int,

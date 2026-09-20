@@ -2,8 +2,8 @@
 id: 481
 slug: episode-figuration-sounds-above-the-voices-compass
 severity: medium
-disposition: open
-scope: episode (the figure realiser and its register seat), planner.register (the apex the frame plans)
+disposition: implemented
+scope: cadence.final_seat, cadence.cadence_retrieval (the seat filter), cadence.cadence_gesture_render (the seat clamp), planner.cadence_final_draw
 rules: [L003, E010]
 blocked_by: []
 ---
@@ -60,3 +60,100 @@ seats the chosen figure) and hold it to the voice's compass AND to the register 
 never by transposing the result afterwards (D008), and never by dropping the figure (L030: refuse rather than
 degrade). Distinct from #0466 (the hands' spacing lurches between entries and episodes, same neighbourhood) and from
 #0439 (the operator's ear on invention episodes); both may share the seat this one exposes.
+
+## Resolution -- and a corrected diagnosis
+
+**The title and scope of this finding were wrong.** The faults are in the CLOSE, not an episode.
+
+Root-causing the finding's own worked case (`invention G/1002`, drawn `subject_C_7_339`): the piece
+plans `38 bars (36 body + 2 close)`, its last episode ends at bar 36, and every one of its 12 range
+errors is in bars 37-38 -- the appended final cadence, whose 23 v0 notes the trace attributes to
+`L3 Cadence bar 38`. The register plan shows both voices TACET across those bars, because the close
+is appended past the body. The G6/F#6 "stream of figuration" is the retrieved Bach final's own
+soprano.
+
+### The root
+
+A retrieved final is Bach's own pitches, so it is never respelled -- it is transposed by a pitch-class
+delta and shifted by WHOLE OCTAVES, which is what keeps his spacing and internal chromatic intervals
+intact. `cadence_gesture_render._octave_shift` chose that shift on musical grounds and then applied
+three safeties, each SINGLE-ENDED: raise until the bass clears its floor, raise until the soprano
+clears the top voice's floor (#0316), lower while the soprano is over its ceiling *and* the bass
+would stay above its floor. Where two of them disagree the loop simply exits with the gesture still
+out of compass.
+
+That is exactly G/1002. The gesture sat at soprano 79-91, bass 38-50, against compasses of 29-89:
+
+| | |
+|---|---|
+| soprano needs 12k | in [29-79, 89-91] = [-50, -2] -> -12, -24, -36, -48 |
+| bass needs 12k | in [29-38, 89-50] = [-9, 39] -> 0, +12, +24, +36 |
+| intersection | **empty** |
+
+No whole-octave placement seats it -- although the gesture (53 semitones) is narrower than the
+compass (60). The ceiling safety was blocked because dropping 12 would have put the bass at C#1
+under an F1 floor. The renderer had no move left; the only place an alternative still existed was
+the DRAW.
+
+### The fix
+
+`src/cadence/final_seat.py` is the new authority for where a gesture may sit: the whole-octave
+shifts that put every line inside its own voice's compass, read two ways -- one SHARED shift for the
+two-voice frame (which moves as one body, and can be stuck where each line alone would fit), an
+independent shift per voice for an N-voice draw.
+
+* **The draw filters on it.** `FinalCadenceRequest` carries `compasses` (top to bottom, the per-BODY
+  range `voice_compass()` gives -- the bound the CHECKER measures a `range` fault against, not the
+  narrower per-hand band), and `_draw_outer_frame` / `draw_voices` pass over an unseatable final and
+  walk to the next. Certify what you deploy (L030).
+* **The renderer clamps into it.** `_octave_shift` and `_seat_to_compass` keep their musical choice
+  -- the gather target, the top voice's floor, #0316, the per-hand band -- and then take the legal
+  seat nearest it. A shift already legal is returned unchanged, which is why a close that seats
+  cleanly today is not moved.
+* `voice_layout.body_compasses` pairs the ordering with the compass in one place (L017).
+
+**Why the pool is not emptied** (measured before coding, over the real vocabulary, harpsichord
+compasses): of the fit two-voice finals, **1 of 31** is unseatable in G major and 0 in C, Am, Dm;
+**no** three-voice final is unseatable in any of the four. `close_coverage_guarantee_test` now
+carries the seat as a dimension and holds it over the whole roster x every affect x both modes x
+every offered metre x 4 seeds.
+
+### The measurement
+
+Predicted, then run once: the draw rejects the unseatable final, walks to the next, range errors go
+to zero. `invention G/1002` went from **12 errors** to **0** at the same 38 bars and the same 5
+warnings, its close seated at v0 66-69 / v1 38-64, both inside 29-89.
+
+A 160-piece sweep (invention, duetto, sinfonia, canon x C, G, Am, Dm x seeds 1000-1009 -- the
+finding's own set, less the 1-bar/2-bar split, which #0468 now draws per seed):
+
+| | before (this finding) | after |
+|---|---|---|
+| range errors | 122 | **1** |
+| pieces carrying one | 16 of 200 | **1 of 160** |
+| sinfonia bass range errors | 14 | **0** |
+| fully error-clean pieces | -- | 144 of 160 |
+
+The sinfonia's 14 bass errors were the SAME class, not episode figuration: the N-voice per-voice
+seat, fixed by the same clamp.
+
+### What is left, and where it went
+
+The single surviving error -- `invention C/1009` bar 36, one F#6 a semitone over an F6 ceiling in a
+`plain certified arpeggio` -- IS the episode-figuration class this finding described, at 1/122 of
+the rate. It is filed as **#0504** rather than kept here, because it is a different subsystem and a
+different root, and because leaving it inside a finding whose diagnosis has been corrected would
+bury both.
+
+### Tests
+
+`tests/final_seat_test.py` (13 cases). Must-reject fixtures: a line wider than its compass; a line
+NARROWER than its compass whose window falls between two octaves (the case the module exists for);
+two lines each individually seatable with no shared shift (the G/1002 shape); a mismatched compass
+count; clamping with no legal seat. The guarantee is end to end over the real vocabulary and the
+real renderer -- 9 keys x 5 variants x both voice counts, every rendered note inside the compass the
+checker gates on -- plus a check that at least one real final IS unseatable and is never drawn, so
+the guarantee cannot pass vacuously.
+
+Docs updated in the same commit: `unified_close.md` (seatability as a draw filter, the clamp),
+`Tier4_Specs/cadence_renderer.md` (what `scoring` now supplies), `src/cadence/_readme.md`.

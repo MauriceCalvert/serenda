@@ -84,7 +84,13 @@ def render_cadence(
   path); `None` takes the pre-grid rules (Minor mode, below).
 - `scoring` supplies the bass instrument's compass for the deceptive-6
   fit, and seats a retrieved final's register (a retrieved final
-  requires it).
+  requires it). Since #0481 it supplies BOTH compasses the seat reads:
+  the per-hand `sounding_low`/`sounding_high` chooses the musical
+  register, and `voice_compass()` (the per-BODY range the checker gates
+  a `range` fault on) is the legal seat the chosen shift is clamped
+  into. The gesture moves by whole octaves, so those can disagree, and
+  when they did the piece carried `range` errors; the DRAW now filters
+  for a seatable final (`cadence.final_seat`), so one always exists.
 
 - The cadence occupies bars `[spec.bar - spec.bars + 1 .. spec.bar]`
   (1-based; resolution bar last); offsets

@@ -32,6 +32,7 @@ from common.constants import (
 )
 from common.domain import CadenceSpec, RetrievedFinal
 from planner.key_planner import is_major
+from theory.harmony import parse_key
 
 # Templates rendered WITHOUT the added cadential suspension: the grande's soprano sits degree-3 on
 # the dominant, so a 4-3 prep would re-attack a strong-beat 7th (the 727ea56 trap). The family closes
@@ -58,6 +59,13 @@ class FinalCadenceRequest:
     final_family: str
     running_subdivision: Fraction | None
     seed: int
+    # The voices' compasses, TOP TO BOTTOM, as the CHECKER gates on them (`Scoring.voice_compass()`,
+    # which unions a keyboard's two hands into their one body). A retrieved gesture shifts by whole
+    # octaves, so a compass decides whether it can be seated at all -- and an unseatable one must be
+    # rejected HERE, where another final can be walked to, not at the render where it cannot (#0481).
+    # Part of the request because it is part of the final's IDENTITY: the same seed in the same key
+    # draws a different final on a narrower instrument, and the span routes must see that too.
+    compasses: tuple[tuple[int, int], ...] = ()
     force_template: str | None = None
 
 
@@ -73,6 +81,13 @@ class FinalCadence:
         assert (self.retrieved is None) != (self.draw is None), (
             f"a final cadence is EITHER a retrieved Bach gesture or a template draw; got "
             f"retrieved={self.retrieved is not None}, draw={self.draw is not None}")
+
+
+def key_tonic_pc(*, key: str) -> int:
+    """The pitch class a key's tonic sits on -- the delta a retrieved final is transposed by, and so
+    what decides where its gesture lands and whether it can be seated (#0481)."""
+    root_pc, _mode = parse_key(key=key)
+    return root_pc
 
 
 def final_variant(*, seed: int) -> int:
@@ -108,9 +123,14 @@ def draw_final_cadence(*, request: FinalCadenceRequest, templates_path: Path) ->
     variant: int = final_variant(seed=request.seed)
     mode: str = "major" if is_major(key=request.local_key) else "minor"
     if request.running_subdivision is not None and request.force_template is None:
+        assert len(request.compasses) == request.voice_count, (
+            f"the final request carries {len(request.compasses)} compasses for "
+            f"{request.voice_count} voices; a retrieved final is filtered for a legal whole-octave "
+            f"seat in each voice's compass (#0481), so every caller must pass them top to bottom")
         retrieved: RetrievedFinal = draw_retrieved_final(
             mode=mode, metre=request.metre, subdivision=request.running_subdivision,
-            variant=variant, voice_count=request.voice_count)
+            variant=variant, voice_count=request.voice_count,
+            tonic_pc=key_tonic_pc(key=request.local_key), compasses=request.compasses)
         assert retrieved.bars in _RETRIEVED_SPANS, f"retrieved final spans {retrieved.bars} bars"
         return FinalCadence(bars=retrieved.bars, retrieved=retrieved, draw=None)
     draw: CadenceDraw = _template_draw(

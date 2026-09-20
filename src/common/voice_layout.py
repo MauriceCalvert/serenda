@@ -141,3 +141,16 @@ def from_present(*, indices: Iterable[int]) -> VoiceLayout:
 def from_scoring(*, scoring: Scoring) -> VoiceLayout:
     """The layout the scorer seated -- the SEAT truth (driver_scoring)."""
     return from_present(indices=scoring.assignments)
+
+
+def body_compasses(*, scoring: Scoring) -> tuple[tuple[int, int], ...]:
+    """The voices' compasses TOP TO BOTTOM, as the CHECKER gates on them.
+
+    `Scoring.voice_compass()` is the per-BODY range -- a keyboard's two hands union into the one
+    instrument they share -- which is the bound a `range` fault is measured against; the per-hand
+    `sounding_low`/`sounding_high` is the narrower MUSICAL seat. Ordering is this module's own job,
+    so the one place that pairs the two lives here (L017): the retrieved final's lines run top to
+    bottom, and its seat filter (`cadence.final_seat`), its renderer and the coverage guarantee all
+    need them in that order."""
+    compass: dict[int, tuple[int, int]] = scoring.voice_compass()
+    return tuple(compass[voice] for voice in from_scoring(scoring=scoring).present)

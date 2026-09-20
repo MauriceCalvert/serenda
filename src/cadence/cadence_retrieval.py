@@ -91,6 +91,7 @@ from common.constants import (
 from common.constants_duration import LEGAL_GRID
 from common.domain import RetrievedFinal
 from cadence.finals_geometry import landing_voice_lines, pair_distinctness
+from cadence.final_seat import is_seatable
 from cadence.finals_surface import closes_a_matching_body, keeps_running
 from theory.metre import bar_length
 
@@ -287,6 +288,7 @@ def _lands(lines: tuple, *, metre: tuple[int, int], subdivision: Fraction, bars:
 
 def draw_retrieved_final(
     *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int, voice_count: int,
+    tonic_pc: int, compasses: tuple[tuple[int, int], ...],
 ) -> RetrievedFinal:
     """The appropriate Bach final for a running piece at ``voice_count`` voices, seed-picked among
     the fit.
@@ -294,27 +296,56 @@ def draw_retrieved_final(
     A TWO-voice draw takes the two landing voices of any appropriate final (#0394). A THREE-or-more-
     voice draw takes the true per-actuator VOICES of a final, reducing Bach's richer closes to the
     essential N by register (`cadence_retrieval_voices`, a split for M008). Both start at the seeded
-    index and walk to the first STAMPABLE, FIT, LANDING survivor (no fallback, L030)."""
+    index and walk to the first STAMPABLE, FIT, LANDING, SEATABLE survivor (no fallback, L030).
+
+    SEATABLE is the piece-dependent one (#0481): the gesture moves by whole octaves only, so one
+    narrower than the compass can still have no placement that fits, and the renderer then has no
+    move left -- `invention G/1002` closed on G6 over an F6 ceiling because dropping an octave would
+    have put its bass under the keyboard. `tonic_pc` and `compasses` (top to bottom, the compass the
+    CHECKER gates on) are what make that decidable here, where another final can still be walked to,
+    rather than at the render where it cannot."""
     if voice_count == 2:
-        return _draw_outer_frame(mode=mode, metre=metre, subdivision=subdivision, variant=variant)
+        return _draw_outer_frame(mode=mode, metre=metre, subdivision=subdivision, variant=variant,
+                                 tonic_pc=tonic_pc, compasses=compasses)
     from cadence.cadence_retrieval_voices import draw_voices  # function-level: breaks the import cycle
     return draw_voices(
-        mode=mode, metre=metre, subdivision=subdivision, variant=variant, voice_count=voice_count)
+        mode=mode, metre=metre, subdivision=subdivision, variant=variant, voice_count=voice_count,
+        tonic_pc=tonic_pc, compasses=compasses)
+
+
+def seatable_in(
+    *, final: RetrievedFinal, tonic_pc: int, compasses: tuple[tuple[int, int], ...], shared: bool,
+) -> bool:
+    """Whether this final has a legal whole-octave seat in a piece whose tonic is ``tonic_pc``
+    (#0481). The key delta is the draw's own: a final is transposed by pitch class, so WHICH key
+    the piece is in decides where the gesture lands and therefore whether it fits at all."""
+    return is_seatable(
+        lines=final.lines,
+        delta_pc=(tonic_pc - final.source_tonic_pc) % 12,  # lawcheck: L028 pc minus pc, mod 12 = the transposing pc delta
+        compasses=compasses, shared=shared)
 
 
 def _draw_outer_frame(
     *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int,
+    tonic_pc: int, compasses: tuple[tuple[int, int], ...],
 ) -> RetrievedFinal:
-    """The two-voice outer-frame draw: the first final of the seeded walk (`outer_frame_finals`)."""
+    """The two-voice outer-frame draw: the first SEATABLE final of the seeded walk
+    (`outer_frame_finals`). The frame moves as ONE body, so its two lines must fit their compasses
+    under a SHARED shift (#0481)."""
     drawn: RetrievedFinal | None = next(
-        outer_frame_finals(mode=mode, metre=metre, subdivision=subdivision, variant=variant), None)
+        (f for f in outer_frame_finals(
+            mode=mode, metre=metre, subdivision=subdivision, variant=variant)
+         if seatable_in(final=f, tonic_pc=tonic_pc, compasses=compasses, shared=True)), None)
     assert drawn is not None, (
         f"no appropriate, STAMPABLE, FIT, LANDING two-voice Bach final for mode={mode} "
         f"metre={metre[0]}/{metre[1]} at a running {subdivision} surface: none closes a body in that "
         f"currency with the motion reaching its close, or every one carries sub-1/32 ornament detail, "
         f"collapses to a unison run / an unplayable leap, runs through the barline, or has no distinct "
         f"landing pair. The brief resolver offers only metres final_coverage.final_drawable admits, so "
-        f"a caller bypassed it -- widen the vocabulary or the brief (no fallback, L030)"
+        f"a caller bypassed it -- widen the vocabulary or the brief (no fallback, L030). It may also "
+        f"be that every fit final is UNSEATABLE in compasses {compasses} for tonic pc {tonic_pc} "
+        f"(#0481): the gesture shifts by WHOLE OCTAVES, so a narrow compass can admit none even "
+        f"where each line alone would fit -- widen the compass or the finals vocabulary"
     )
     return drawn
 

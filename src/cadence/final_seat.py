@@ -1,0 +1,110 @@
+"""Where a retrieved Bach final may be SEATED: the whole-octave shifts that put every one of its
+lines inside its own voice's compass (#0481).
+
+A retrieved gesture is Bach's own pitches, so it is never respelled -- it is transposed by a
+pitch-class delta and shifted by WHOLE OCTAVES, which is what keeps his spacing and internal
+chromatic intervals intact (`cadence_gesture_render`). That quantisation is the whole problem
+this module exists for: a gesture NARROWER than the compass can still have no legal placement,
+because every octave position overshoots one end or the other. `invention G/1002` closed on G6
+against an F6 ceiling with nothing able to bring it down -- dropping an octave would have pushed
+its bass under the keyboard's bottom F, so the renderer's ceiling safety was blocked and the
+piece carried 12 `range` errors (E010: not fit for audition).
+
+Two readings, because the renderer seats two ways:
+
+* a TWO-voice draw is the outer FRAME (#0394) and takes ONE shared shift, so its legal seats are
+  the multiples of 12 in the INTERSECTION of the per-line windows -- which can be empty even
+  when each line alone would fit;
+* a THREE-or-more-voice draw carries the true voices and seats each into its own compass
+  independently, so each line has its own window and the gesture is seatable when none is empty.
+
+The compass here is the one the CHECKER gates on (`Scoring.voice_compass()`, which unions a
+keyboard's two hands into the one body they share), never the narrower per-hand band. That is
+deliberate: this decides whether a `range` FAULT is possible, so it must use the fault's own
+bound. The renderer keeps its per-hand musical seating (a soprano gesture in the soprano
+register, #0316) and merely clamps the result into this window, so a final that already seats
+cleanly is not moved.
+
+Used by the DRAW (reject an unseatable final and walk on -- certify what you deploy, L030) and
+by the RENDERER (clamp its musically-chosen shift into the legal set). One authority for both,
+so the final a piece draws and the seat it is given cannot disagree (L017).
+"""
+from __future__ import annotations
+
+# A gesture is shifted by whole octaves only; these are the octave counts scanned. The widest
+# possible move is bounded by the MIDI span itself (128 semitones, under 11 octaves), so this
+# covers every placement that can exist rather than a guessed range.
+_OCTAVE_SHIFTS: tuple[int, ...] = tuple(12 * k for k in range(-10, 11))
+
+Line = tuple[tuple[object, object, int], ...]
+Compass = tuple[int, int]
+
+
+def _line_bounds(*, line: Line, delta_pc: int) -> tuple[int, int]:
+    """The key-transposed line's lowest and highest MIDI, before any octave shift."""
+    pitches: list[int] = [midi + delta_pc for _onset, _dur, midi in line]
+    assert pitches, "a retrieved final's line carries no notes"
+    return min(pitches), max(pitches)
+
+
+def line_seat_shifts(*, line: Line, delta_pc: int, compass: Compass) -> tuple[int, ...]:
+    """The whole-octave shifts that place ONE key-transposed line wholly inside ``compass``.
+
+    Empty when the line is wider than the compass, and -- the case that motivates this module --
+    also when it is narrower but no octave position happens to fit (a window shorter than 12
+    semitones can fall between two multiples of 12)."""
+    lo, hi = compass
+    assert lo <= hi, f"compass {compass} is inverted"
+    line_lo, line_hi = _line_bounds(line=line, delta_pc=delta_pc)
+    return tuple(s for s in _OCTAVE_SHIFTS if lo <= line_lo + s and line_hi + s <= hi)
+
+
+def shared_seat_shifts(
+    *, lines: tuple[Line, ...], delta_pc: int, compasses: tuple[Compass, ...],
+) -> tuple[int, ...]:
+    """The whole-octave shifts that seat EVERY line inside its own compass under ONE shift.
+
+    The intersection of the per-line sets: the two-voice frame moves as one body, so a shift
+    legal for the soprano and a shift legal for the bass are of no use unless they are the same
+    shift."""
+    assert len(lines) == len(compasses), (
+        f"{len(lines)} retrieved lines against {len(compasses)} compasses; the caller must pass "
+        f"one compass per line, top to bottom"
+    )
+    legal: set[int] = set(_OCTAVE_SHIFTS)
+    for line, compass in zip(lines, compasses):
+        legal &= set(line_seat_shifts(line=line, delta_pc=delta_pc, compass=compass))
+    return tuple(sorted(legal))
+
+
+def is_seatable(
+    *, lines: tuple[Line, ...], delta_pc: int, compasses: tuple[Compass, ...], shared: bool,
+) -> bool:
+    """Whether this gesture has ANY legal seat in these compasses -- the draw's filter.
+
+    ``shared`` for the two-voice frame (one shift for the whole gesture); otherwise each voice is
+    seated independently, so it is enough that no single line is stuck."""
+    if shared:
+        return bool(shared_seat_shifts(lines=lines, delta_pc=delta_pc, compasses=compasses))
+    return all(
+        line_seat_shifts(line=line, delta_pc=delta_pc, compass=compass)
+        for line, compass in zip(lines, compasses)
+    )
+
+
+def nearest_seat(*, ideal: int, shifts: tuple[int, ...]) -> int:
+    """The legal seat nearest ``ideal`` -- the renderer's clamp.
+
+    ``ideal`` is the shift the renderer chose on MUSICAL grounds (the register handover's gather
+    target, or the top voice's floor). When it is already legal this returns it unchanged, so a
+    final that seats cleanly today is not moved; otherwise it is pulled to the closest placement
+    that is in compass. A tie takes the LOWER shift: a close sits under its body rather than over
+    it. Refuses an empty set -- the draw is what guarantees one exists, and a gesture with no
+    seat must be rejected there, never squeezed here (L030)."""
+    assert shifts, (
+        "no whole-octave shift seats this retrieved final inside the voices' compasses, so it "
+        "should never have been drawn -- the draw filters on `is_seatable` (#0481). A gesture "
+        "with no legal seat is REJECTED at the draw and another final walked to; it is never "
+        "squeezed, respelled or rendered out of compass here (L030)"
+    )
+    return min(shifts, key=lambda s: (abs(s - ideal), s))

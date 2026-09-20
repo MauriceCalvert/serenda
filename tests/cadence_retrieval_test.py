@@ -13,6 +13,18 @@ small hand-built voice lists. The reductions themselves are tested in cadence_fi
 
 from fractions import Fraction
 
+# #0481: a retrieved final is filtered for a legal whole-octave SEAT in the piece's compasses, so
+# every draw now states them. These are a two-hand keyboard's BODY compass (both hands unioned,
+# what the checker gates on) -- wide, so these vocabulary invariants keep testing the vocabulary
+# rather than the instrument. `check_a_narrow_compass_...` below is where the seat itself is tested.
+_TONIC_PC: int = 0                       # C: the draw is tested on its own vocabulary, any key does
+_KEYBOARD_BODY: tuple[int, int] = (29, 89)
+
+
+def _compasses(voice_count: int) -> tuple[tuple[int, int], ...]:
+    return (_KEYBOARD_BODY,) * voice_count
+
+
 import pytest
 
 from cadence import cadence_retrieval as cr
@@ -383,7 +395,8 @@ def check_draw_never_returns_a_non_arrival_final() -> None:
         for variant in range(0, 30, 7):
             try:
                 final = cr.draw_retrieved_final(
-                    mode=mode, metre=metre, subdivision=_SIXTEENTH, variant=variant, voice_count=2)
+                    mode=mode, metre=metre, subdivision=_SIXTEENTH, variant=variant, voice_count=2,
+            tonic_pc=_TONIC_PC, compasses=_compasses(2))
             except AssertionError:
                 continue  # no landing fit for this slice -- a throw, not a non-arrival draw
             end = bar_length(metre=metre) * final.bars
@@ -394,7 +407,8 @@ def check_draw_never_returns_a_non_arrival_final() -> None:
 def check_draws_a_rooted_octave_major_final() -> None:
     """POSITIVE: a 4/4 major two-voice running draw ends BOTH voices on the tonic."""
     final = cr.draw_retrieved_final(
-        mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=0, voice_count=2)
+        mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=0, voice_count=2,
+            tonic_pc=_TONIC_PC, compasses=_compasses(2))
     assert final.bars in (2, 3)
     assert final.hi[-1][2] % 12 == final.source_tonic_pc
     assert final.lo[-1][2] % 12 == final.source_tonic_pc
@@ -403,9 +417,11 @@ def check_draws_a_rooted_octave_major_final() -> None:
 def check_draw_is_deterministic() -> None:
     """Same brief + variant -> same final (A005)."""
     a = cr.draw_retrieved_final(
-        mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=3, voice_count=2)
+        mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=3, voice_count=2,
+            tonic_pc=_TONIC_PC, compasses=_compasses(2))
     b = cr.draw_retrieved_final(
-        mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=3, voice_count=2)
+        mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=3, voice_count=2,
+            tonic_pc=_TONIC_PC, compasses=_compasses(2))
     assert a.bwv == b.bwv and a.lines == b.lines
 
 
@@ -413,7 +429,8 @@ def check_no_fitting_final_throws() -> None:
     """No fallback (L030): an unsatisfiable request throws, never degrades."""
     with pytest.raises(AssertionError):
         cr.draw_retrieved_final(
-            mode="major", metre=(5, 4), subdivision=_SIXTEENTH, variant=0, voice_count=2)
+            mode="major", metre=(5, 4), subdivision=_SIXTEENTH, variant=0, voice_count=2,
+            tonic_pc=_TONIC_PC, compasses=_compasses(2))
 
 
 def check_draw_never_returns_offgrid_final() -> None:
@@ -422,7 +439,8 @@ def check_draw_never_returns_offgrid_final() -> None:
     from common.constants_duration import LEGAL_GRID
     for variant in range(40):
         final = cr.draw_retrieved_final(
-            mode="minor", metre=(4, 4), subdivision=_SIXTEENTH, variant=variant, voice_count=2)
+            mode="minor", metre=(4, 4), subdivision=_SIXTEENTH, variant=variant, voice_count=2,
+            tonic_pc=_TONIC_PC, compasses=_compasses(2))
         for onset, dur, _m in (*final.hi, *final.lo):
             assert (onset / LEGAL_GRID).denominator == 1, (onset, variant)
             assert (dur / LEGAL_GRID).denominator == 1, (dur, variant)
@@ -496,14 +514,17 @@ def check_three_voice_draw_is_a_real_rooted_full_close() -> None:
     """POSITIVE over the real vocabulary: a 4/4 major three-voice draw returns three coherent voice
     lines whose bass resolves to the tonic with every voice sounding at the close."""
     final = cr.draw_retrieved_final(
-        mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=0, voice_count=3)
+        mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=0, voice_count=3,
+            tonic_pc=_TONIC_PC, compasses=_compasses(3))
     assert len(final.lines) == 3
     assert crv._closes_rooted_triad(final.lines, mode="major", tonic_pc=final.source_tonic_pc)
 
 
 def check_three_voice_draw_is_deterministic() -> None:
     a = cr.draw_retrieved_final(
-        mode="minor", metre=(4, 4), subdivision=_SIXTEENTH, variant=5, voice_count=3)
+        mode="minor", metre=(4, 4), subdivision=_SIXTEENTH, variant=5, voice_count=3,
+            tonic_pc=_TONIC_PC, compasses=_compasses(3))
     b = cr.draw_retrieved_final(
-        mode="minor", metre=(4, 4), subdivision=_SIXTEENTH, variant=5, voice_count=3)
+        mode="minor", metre=(4, 4), subdivision=_SIXTEENTH, variant=5, voice_count=3,
+            tonic_pc=_TONIC_PC, compasses=_compasses(3))
     assert a.bwv == b.bwv and a.lines == b.lines

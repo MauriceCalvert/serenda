@@ -23,6 +23,10 @@ into notes. Policy is data: the templates live in `data/cadences/templates.yaml`
   `data/cadences/bach_finals.json`.
 - `cadence_retrieval_voices.py` — the three-or-more-voice walk (`voice_finals`), reducing Bach's
   richer closes to the piece's voice count.
+- `final_seat.py` — WHERE a gesture may be seated: the whole-octave shifts that put every line
+  inside its own voice's compass (#0481). The draw filters on it (an unseatable final is passed
+  over) and the renderer clamps into it, so the final a piece draws and the seat it is given
+  cannot disagree.
 - `finals_geometry.py` — the voice lines, landing pair and strata a stored window is read as.
 - `finals_surface.py` — the surface filter: the source body's currency and the stamped lines'
   running motion.

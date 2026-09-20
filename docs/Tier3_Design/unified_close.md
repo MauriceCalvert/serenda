@@ -100,6 +100,19 @@ resolution, together a tonic triad (`_closes_rooted_triad`, anchored on the bass
 a bass-dropout junk close is rejected, and requiring all voices present so no upper voice vanishes).
 Plus STAMPABILITY, FIT (leap / parallel-unison run), LANDING. No fallback (L030).
 
+**SEATABILITY** (#0481, 2026-09-20) is the piece-dependent filter beside those. The gesture moves by
+WHOLE OCTAVES, so one narrower than the compass can still have no legal placement -- every octave
+position overshoots one end or the other -- and the renderer then has nothing left to do. The draw is
+where an alternative still exists, so it filters there: `cadence.final_seat` computes the legal
+whole-octave seats, `FinalCadenceRequest.compasses` carries the piece's voice compasses (top to
+bottom, the per-BODY range the CHECKER gates a `range` fault on, not the narrower per-hand band), and
+an unseatable final is passed over for the next in the walk. The two-voice frame needs ONE SHARED
+shift legal for both lines -- which can fail where each line alone would fit -- while an N-voice draw
+seats each voice independently and needs only that no single line is stuck. Measured over the
+vocabulary: 1 of 31 fit two-voice G-major finals is unseatable on the harpsichord, and no three-voice
+one is, so the pool is never emptied; `close_coverage_guarantee_test` holds that over the whole
+roster x every affect x both modes x every offered metre.
+
 **Domain.** `RetrievedFinal.lines: tuple[line, …]` top→bottom; `hi = lines[0]`, `lo = lines[-1]`
 as properties (back-compat).
 
@@ -109,6 +122,15 @@ N-voice close **seats each voice into its own instrument's compass** (`_seat_to_
 register-independent — the "relative pitches, any key" requirement) and stamps Bach's own durations
 and **rests** (a voice that resolved early stays silent; the two-voice frame's last note is still
 held to the barline).
+
+Both seats choose the shift on MUSICAL grounds first (the register handover's gather target, the top
+voice's floor, the #0316 no-plummet safety, the per-hand band) and are then **clamped into the legal
+seat set** (`final_seat.nearest_seat`, #0481). The old safeties were single-ended — each raised or
+lowered until its own bound was met and stopped — so where two of them disagreed the loop exited with
+the gesture still out of compass: `invention G/1002` closed on G6 against an F6 ceiling because
+dropping an octave would have put its bass under the keyboard's bottom F, and the piece carried 12
+`range` errors. A shift already inside the legal set is returned unchanged, so a close that seats
+cleanly is not moved.
 
 **Two coupling fixes the append surfaced (both scoped to the retrieved-cadence span, additive):**
 the checker's `exposed_second_over_sustain` now takes `retrieved_spans` (a transplanted Bach

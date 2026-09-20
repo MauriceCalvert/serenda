@@ -18,6 +18,7 @@ Deterministic (A005): the same spec + scoring yields the same notes.
 
 from fractions import Fraction
 
+from cadence.final_seat import line_seat_shifts, nearest_seat, shared_seat_shifts
 from common.domain import CadenceSpec, Note, RetrievedFinal, Scoring
 from common import voice_layout
 from theory.harmony import MAJOR_SCALE_ST, MINOR_SCALE_ST, parse_key
@@ -38,7 +39,7 @@ def _degree(pitch: int, root_pc: int, scale: tuple[int, ...]) -> int:
 def _octave_shift(
     retrieved: RetrievedFinal, delta_pc: int, bass_floor: int, top_floor: int,
     top_target: int | None = None, bass_target: int | None = None,
-    top_ceiling: int | None = None,
+    top_ceiling: int | None = None, compasses: tuple[tuple[int, int], ...] | None = None,
 ) -> int:
     """The whole-gesture octave shift (a multiple of 12) that seats the retrieved final.
 
@@ -81,16 +82,33 @@ def _octave_shift(
     while (top_ceiling is not None and hi_high + shift > top_ceiling
            and lo_low + shift - 12 >= bass_floor):    # ceiling safety: soprano inside its compass
         shift -= 12
-    return shift
+    if compasses is None:
+        return shift
+    # #0481: the three safeties above are SINGLE-ENDED -- each raises or lowers until its own bound
+    # is met, and stops. Where they disagree (dropping the soprano under its ceiling would push the
+    # bass under its floor) the loop simply exits with the gesture still out of compass, and the
+    # piece carries `range` errors it cannot recover from. The legal seats are a SET, not a
+    # direction, so the musically-chosen shift is clamped into it. When it is already legal this
+    # returns it unchanged, which is why a final that seats cleanly today does not move.
+    return nearest_seat(
+        ideal=shift,
+        shifts=shared_seat_shifts(
+            lines=retrieved.lines, delta_pc=delta_pc, compasses=compasses))
 
 
-def _seat_to_compass(pitches: list[int], lo: int, hi: int) -> int:
+def _seat_to_compass(pitches: list[int], lo: int, hi: int,
+                     seat: tuple[int, ...] = ()) -> int:
     """The octave shift (a multiple of 12) that places a voice's key-transposed line best within its
     own compass ``[lo, hi]``: centre the line in the band, then nudge by whole octaves into range
     while the far end still fits. This is what makes a retrieved close usable in ANY key and register
     -- each voice sits in its own instrument's band rather than inheriting the source movement's
-    absolute register (a line wider than the band keeps its centre; the deployment gate judges any
-    residual overflow)."""
+    absolute register.
+
+    ``seat`` is the line's legal whole-octave placements in the compass the CHECKER gates on (the
+    voice's BODY, which for a keyboard unions both hands). The nudges above work on the narrower
+    per-hand band and are single-ended, so they can exit with the line still outside the body's
+    range; clamping into ``seat`` makes the result in-compass by construction (#0481). Already-legal
+    shifts are returned unchanged, so a close that seats cleanly today does not move."""
     line_lo: int = min(pitches)
     line_hi: int = max(pitches)
     shift: int = round(((lo + hi) / 2 - (line_lo + line_hi) / 2) / 12) * 12
@@ -98,13 +116,13 @@ def _seat_to_compass(pitches: list[int], lo: int, hi: int) -> int:
         shift += 12
     while line_hi + shift > hi and line_lo + shift - 12 >= lo:
         shift -= 12
-    return shift
+    return nearest_seat(ideal=shift, shifts=seat) if seat else shift
 
 
 def _render_voice_line(
     *, line: tuple, voice: int, delta_pc: int, whole_transpose: int, is_two_voice_frame: bool,
     scoring: Scoring, start_offset: Fraction, end_offset: Fraction, root_pc: int,
-    scale: tuple[int, ...], local_key: str,
+    scale: tuple[int, ...], local_key: str, body_compass: tuple[int, int],
 ) -> list[Note]:
     """Render one retrieved voice line into its seated ``voice``. A two-voice frame keeps Bach's
     exact spacing (the whole-gesture shift) and holds its last note to the barline; an N-voice draw
@@ -116,7 +134,8 @@ def _render_voice_line(
         inst = scoring.assignments[voice]
         transpose = delta_pc + _seat_to_compass(
             pitches=[m + delta_pc for _o, _d, m in line],
-            lo=inst.sounding_low, hi=inst.sounding_high)
+            lo=inst.sounding_low, hi=inst.sounding_high,
+            seat=line_seat_shifts(line=line, delta_pc=delta_pc, compass=body_compass))
     out: list[Note] = []
     for i, (onset, dur, midi) in enumerate(line):
         pitch: int = midi + transpose
@@ -153,9 +172,15 @@ def render_retrieved(
     top_target: int | None = gather.get(layout.top) if gather is not None else None
     bass_target: int | None = gather.get(layout.bass) if gather is not None else None
     top_ceiling: int = scoring.assignments[layout.top].sounding_high
+    # The compass the CHECKER gates on (`voice_compass`, a keyboard's two hands unioned into their
+    # one body), top to bottom -- the bound a `range` fault is measured against, and so the one the
+    # seat must respect (#0481). The per-hand `sounding_*` values above stay the MUSICAL seat.
+    body: dict[int, tuple[int, int]] = scoring.voice_compass()
+    compasses: tuple[tuple[int, int], ...] = voice_layout.body_compasses(scoring=scoring)
     shift: int = _octave_shift(
         retrieved=retrieved, delta_pc=delta_pc, bass_floor=bass_floor, top_floor=top_floor,
-        top_target=top_target, bass_target=bass_target, top_ceiling=top_ceiling)
+        top_target=top_target, bass_target=bass_target, top_ceiling=top_ceiling,
+        compasses=compasses)
     transpose: int = delta_pc + shift
 
     bl: Fraction = bar_length(metre=metre)
@@ -178,6 +203,7 @@ def render_retrieved(
         notes.extend(_render_voice_line(
             line=line, voice=voice, delta_pc=delta_pc, whole_transpose=transpose,
             is_two_voice_frame=is_two_voice_frame, scoring=scoring, start_offset=start_offset,
-            end_offset=end_offset, root_pc=root_pc, scale=scale, local_key=spec.local_key))
+            end_offset=end_offset, root_pc=root_pc, scale=scale, local_key=spec.local_key,
+            body_compass=body[voice]))
     notes.sort(key=lambda n: (n.onset, n.voice))
     return notes

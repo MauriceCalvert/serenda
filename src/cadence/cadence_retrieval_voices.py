@@ -30,6 +30,7 @@ from cadence.cadence_retrieval import (
     _lines_fit,
     _triad_pcs,
     _voices_frac,
+    seatable_in,
 )
 
 
@@ -144,6 +145,7 @@ def _n_voice_appropriate(
 
 def draw_voices(
     *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int, voice_count: int,
+    tonic_pc: int, compasses: tuple[tuple[int, int], ...],
 ) -> RetrievedFinal:
     """The N-voice draw: the true per-actuator voices of a final with AT LEAST ``voice_count``
     monophonic voices, reduced to the essential ``voice_count`` by register (`_reduce_to_n_voices`),
@@ -153,11 +155,21 @@ def draw_voices(
     Two tiers, not two filters (#0347 addendum): prefer a final whose resolution SOUNDS the third --
     a full triad -- over one that closes on bare octaves, and fall to the full set when none does.
     The admitted set is identical either way, so this cannot empty a pool; the seeded index stays the
-    tiebreak WITHIN each tier, the same discipline cadence_retrieval uses."""
+    tiebreak WITHIN each tier, the same discipline cadence_retrieval uses.
+
+    Every tier is filtered for a legal SEAT in ``compasses`` first (#0481). An N-voice draw seats
+    each voice into its OWN compass independently (`cadence_gesture_render._seat_to_compass`), so
+    here it is enough that no single line is stuck -- unlike the two-voice frame, which moves as one
+    body and can be stuck with every line individually fine."""
     request: dict = dict(mode=mode, metre=metre, subdivision=subdivision, variant=variant,
                          voice_count=voice_count)
-    drawn: RetrievedFinal | None = (next(voice_finals(**request, require_third=True), None)
-                                    or next(voice_finals(**request, require_third=False), None))
+
+    def _seatable(final: RetrievedFinal) -> bool:
+        return seatable_in(final=final, tonic_pc=tonic_pc, compasses=compasses, shared=False)
+
+    drawn: RetrievedFinal | None = (
+        next(filter(_seatable, voice_finals(**request, require_third=True)), None)
+        or next(filter(_seatable, voice_finals(**request, require_third=False)), None))
     assert drawn is not None, (
         f"no appropriate, STAMPABLE, FIT, LANDING {voice_count}-voice Bach final for mode={mode} "
         f"metre={metre[0]}/{metre[1]} at a running {subdivision} surface: none with >= {voice_count} "
@@ -165,7 +177,8 @@ def draw_voices(
         f"none reduces to voices that are stampable on the grid, root a full tonic triad, stay "
         f"singable and broaden the close. The brief resolver offers only metres "
         f"final_coverage.final_drawable admits, so a caller bypassed it -- widen the vocabulary or "
-        f"the brief (no fallback, L030)"
+        f"the brief (no fallback, L030). It may also be that every fit final is UNSEATABLE in compasses "
+        f"{compasses} for tonic pc {tonic_pc} (#0481) -- widen the compass or the vocabulary"
     )
     return drawn
 
