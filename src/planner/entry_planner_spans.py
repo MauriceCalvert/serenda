@@ -149,15 +149,14 @@ def _recap_bar(
 
 
 def _entry_bars(pair: GeneratedSubjectPair) -> int:
-    """The RESERVATION unit: bars one subject statement occupies (ceil of its span), with no
-    delay term. Shared by the development placer, the journey reservation and plan_entries --
-    one definition (A007).
+    """Bars one subject statement occupies (ceil of its span), with no delay term. Shared by the
+    development placer, the journey reservation and plan_entries -- one definition (A007).
 
-    A DELAYED entry occupies more, because its follower starts a delay in and still owes the
-    whole subject; that true footprint is stamped on the EntrySpec where the delay is first
-    known (`entry_planner_build._occupied_bars`, #0500). This value is what the placers BUDGET
-    with, and it is a bar short for a delayed entry -- which is why the peroration's prep and a
-    pile's cells can come out one bar tighter than reserved."""
+    A DELAYED entry needs MORE time than this, because its follower starts a delay in and still
+    owes the whole subject, so the renderer cuts that follower at this boundary (#0500, open).
+    Widening the claim is NOT the repair: an entry that claims a bar it does not fill leaves the
+    remainder silent, which is what the attempt of 2026-09-20 produced and why it was reverted.
+    The follower's tail needs the LEADER to keep playing under it, not more territory."""
     subject_bars: Fraction = sum(pair.subject_durations, Fraction(0)) / (
         Fraction(pair.metre[0], pair.metre[1])
     )
