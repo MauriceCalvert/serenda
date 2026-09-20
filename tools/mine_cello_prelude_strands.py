@@ -703,6 +703,11 @@ def stat_motion(strands: list[Strand], which: str, heads_only: bool = False) -> 
     return {"moves": n, "same_step_leap": _shares(coarse, COARSE_CLASSES),
             "up_share": _share(up, n), "down_share": _share(down, n),
             "median_size_semitones": sorted(sizes)[len(sizes) // 2] if sizes else None,
+            # The SIZE histogram over the moves that moved. S22.2 found the size pools across the
+            # family (1.40x) where the class mix does not (3.80x), and the class counts below cannot
+            # re-derive it -- a `third` is three semitones or four. Published so the family constant
+            # is a reading rather than a mapping someone invented between names and semitones.
+            "size_semitones_when_moved": dict(sorted(Counter(s for s in sizes if s).items())),
             "by_class": dict(moves.most_common())}
 
 

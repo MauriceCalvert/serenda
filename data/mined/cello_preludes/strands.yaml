@@ -796,6 +796,7 @@ parts:
           up_share: 0.271
           down_share: 0.375
           median_size_semitones: 2
+          size_semitones_when_moved: {1: 5, 2: 4, 3: 2, 5: 4, 6: 1, 7: 6, 8: 1, 9: 1, 10: 2, 11: 2, 14: 1, 16: 1, 18: 1}
           by_class: {same: 17, down_step: 7, down_fifth: 4, up_step: 2, down_seventh: 2, up_seventh: 2, down_fourth: 2, up_beyond_octave: 2, up_fourth: 2,
             up_fifth: 2, up_tritone: 1, up_third: 1, down_sixth: 1, down_beyond_octave: 1, up_sixth: 1, down_third: 1}
         motion_between_window_opening_basses:
@@ -804,6 +805,7 @@ parts:
           up_share: 0.231
           down_share: 0.077
           median_size_semitones: 0
+          size_semitones_when_moved: {1: 2, 3: 1, 6: 1}
           by_class: {same: 9, up_tritone: 1, up_third: 1, up_step: 1, down_step: 1}
         at_chord_changes:
           at_root_change: {n: 37, same: 0.324, step: 0.216, leap: 0.459}
@@ -840,6 +842,7 @@ parts:
           up_share: 0.354
           down_share: 0.396
           median_size_semitones: 1
+          size_semitones_when_moved: {1: 15, 2: 8, 3: 5, 4: 1, 5: 1, 6: 1, 7: 3, 8: 2}
           by_class: {down_step: 13, same: 12, up_step: 10, down_third: 4, down_fifth: 2, up_third: 2, up_sixth: 2, up_fourth: 1, up_fifth: 1,
             up_tritone: 1}
         contour:
@@ -899,6 +902,7 @@ parts:
           up_share: 0.205
           down_share: 0.301
           median_size_semitones: 1
+          size_semitones_when_moved: {1: 7, 2: 11, 3: 1, 4: 3, 5: 7, 7: 4, 9: 3, 10: 2, 12: 2, 14: 1, 18: 1}
           by_class: {same: 41, down_step: 15, up_fourth: 5, up_third: 3, up_step: 3, down_seventh: 2, up_octave: 2, down_sixth: 2, down_fourth: 2,
             down_fifth: 2, up_fifth: 2, down_third: 1, up_sixth: 1, down_beyond_octave: 1, up_beyond_octave: 1}
         motion_between_window_opening_basses:
@@ -907,6 +911,7 @@ parts:
           up_share: 0.182
           down_share: 0.121
           median_size_semitones: 0
+          size_semitones_when_moved: {1: 3, 2: 2, 3: 1, 5: 1, 7: 1, 9: 1, 12: 1}
           by_class: {same: 23, down_step: 4, up_fourth: 1, up_third: 1, up_step: 1, up_sixth: 1, up_octave: 1, up_fifth: 1}
         at_chord_changes:
           at_root_change: {n: 35, same: 0.343, step: 0.343, leap: 0.314}
@@ -940,6 +945,7 @@ parts:
           up_share: 0.277
           down_share: 0.301
           median_size_semitones: 1
+          size_semitones_when_moved: {1: 16, 2: 9, 3: 7, 4: 4, 5: 6, 8: 2, 9: 1, 10: 2, 12: 1}
           by_class: {same: 35, down_step: 14, up_step: 11, down_third: 6, up_third: 5, up_fourth: 3, down_fourth: 3, up_seventh: 2, up_sixth: 2,
             down_sixth: 1, down_octave: 1}
         contour:
@@ -1458,6 +1464,7 @@ parts:
           up_share: 0.433
           down_share: 0.403
           median_size_semitones: 2
+          size_semitones_when_moved: {1: 16, 2: 12, 3: 4, 4: 3, 5: 11, 6: 1, 7: 4, 8: 1, 10: 2, 13: 2}
           by_class: {up_step: 18, same: 11, down_step: 10, up_fourth: 7, down_third: 5, down_fifth: 4, down_fourth: 4, up_third: 2, down_seventh: 2,
             up_beyond_octave: 2, down_sixth: 1, down_tritone: 1}
         motion_between_window_opening_basses:
@@ -1466,6 +1473,7 @@ parts:
           up_share: 0.611
           down_share: 0.222
           median_size_semitones: 2
+          size_semitones_when_moved: {1: 5, 2: 5, 3: 1, 5: 2, 7: 2}
           by_class: {up_step: 9, same: 3, down_fifth: 2, down_step: 1, up_third: 1, up_fourth: 1, down_fourth: 1}
         at_chord_changes:
           at_root_change: {n: 63, same: 0.143, step: 0.429, leap: 0.429}
@@ -1500,6 +1508,7 @@ parts:
           up_share: 0.478
           down_share: 0.403
           median_size_semitones: 2
+          size_semitones_when_moved: {1: 14, 2: 15, 3: 7, 4: 5, 5: 6, 6: 5, 7: 5, 9: 1, 11: 1}
           by_class: {up_step: 15, down_step: 14, same: 8, up_third: 7, down_third: 5, up_tritone: 4, down_fifth: 4, up_fourth: 4, down_fourth: 2,
             down_tritone: 1, down_seventh: 1, up_sixth: 1, up_fifth: 1}
         contour:
@@ -1560,6 +1569,7 @@ parts:
           up_share: 0.351
           down_share: 0.519
           median_size_semitones: 4
+          size_semitones_when_moved: {1: 28, 2: 18, 3: 21, 4: 16, 5: 17, 6: 12, 7: 19, 8: 3, 9: 5, 10: 9, 11: 1, 12: 2, 13: 2, 14: 5, 16: 1, 18: 2}
           by_class: {down_step: 30, down_third: 24, same: 24, up_step: 16, down_fourth: 13, up_third: 13, down_fifth: 11, down_tritone: 9, up_fifth: 8,
             up_seventh: 8, up_beyond_octave: 7, up_sixth: 4, down_sixth: 4, up_fourth: 4, up_tritone: 3, down_beyond_octave: 3, up_octave: 2,
             down_seventh: 2}
@@ -1569,6 +1579,7 @@ parts:
           up_share: 0.714
           down_share: 0.286
           median_size_semitones: 5
+          size_semitones_when_moved: {1: 3, 2: 4, 3: 1, 4: 2, 5: 2, 6: 1, 7: 3, 9: 2, 12: 1, 18: 2}
           by_class: {up_step: 6, up_fifth: 2, down_third: 2, up_fourth: 2, up_beyond_octave: 2, up_sixth: 1, down_sixth: 1, down_fifth: 1, down_step: 1,
             down_tritone: 1, up_octave: 1, up_third: 1}
         at_chord_changes:
@@ -1604,6 +1615,7 @@ parts:
           up_share: 0.422
           down_share: 0.416
           median_size_semitones: 3
+          size_semitones_when_moved: {1: 28, 2: 26, 3: 27, 4: 15, 5: 22, 6: 11, 7: 10, 8: 5, 9: 6, 10: 4, 11: 1}
           by_class: {down_step: 31, same: 30, up_third: 23, up_step: 23, down_third: 19, up_fourth: 14, down_fifth: 8, down_fourth: 8, up_tritone: 8,
             down_sixth: 6, up_sixth: 5, up_seventh: 3, down_tritone: 3, down_seventh: 2, up_fifth: 2}
         contour:
@@ -2118,6 +2130,7 @@ parts:
           up_share: 0.256
           down_share: 0.407
           median_size_semitones: 2
+          size_semitones_when_moved: {1: 13, 2: 14, 3: 1, 4: 3, 5: 4, 6: 1, 7: 9, 8: 2, 9: 4, 10: 2, 11: 1, 12: 1, 19: 1, 23: 1}
           by_class: {same: 29, down_step: 19, up_step: 8, down_fifth: 6, down_third: 4, up_sixth: 4, up_fifth: 3, up_fourth: 2, down_fourth: 2,
             up_seventh: 2, down_sixth: 2, up_tritone: 1, up_octave: 1, down_seventh: 1, up_beyond_octave: 1, down_beyond_octave: 1}
         motion_between_window_opening_basses:
@@ -2126,6 +2139,7 @@ parts:
           up_share: 0.038
           down_share: 0.192
           median_size_semitones: 0
+          size_semitones_when_moved: {1: 4, 7: 1, 23: 1}
           by_class: {same: 20, down_step: 4, down_fifth: 1, up_beyond_octave: 1}
         at_chord_changes:
           at_root_change: {n: 78, same: 0.333, step: 0.321, leap: 0.346}
@@ -2160,6 +2174,7 @@ parts:
           up_share: 0.372
           down_share: 0.407
           median_size_semitones: 2
+          size_semitones_when_moved: {1: 9, 2: 17, 3: 8, 5: 13, 6: 2, 7: 12, 8: 3, 9: 2, 12: 1}
           by_class: {same: 19, down_step: 14, up_step: 12, up_fourth: 10, down_fifth: 9, down_third: 6, up_sixth: 5, up_fifth: 3, down_fourth: 3,
             down_tritone: 2, up_third: 2, down_octave: 1}
         contour:
@@ -2220,6 +2235,7 @@ parts:
           up_share: 0.237
           down_share: 0.353
           median_size_semitones: 2
+          size_semitones_when_moved: {1: 17, 2: 29, 3: 16, 4: 17, 5: 12, 6: 3, 7: 26, 8: 3, 9: 3, 10: 9, 11: 3, 12: 2, 14: 1, 16: 6}
           by_class: {same: 102, down_step: 33, down_third: 21, down_fifth: 13, up_fifth: 13, up_step: 13, up_third: 12, down_fourth: 10, up_seventh: 8,
             down_seventh: 4, up_sixth: 4, up_beyond_octave: 4, down_beyond_octave: 3, up_octave: 2, down_sixth: 2, up_fourth: 2, down_tritone: 2,
             up_tritone: 1}
@@ -2229,6 +2245,7 @@ parts:
           up_share: 0.181
           down_share: 0.028
           median_size_semitones: 0
+          size_semitones_when_moved: {1: 1, 3: 1, 7: 9, 9: 2, 12: 1, 14: 1}
           by_class: {same: 57, up_fifth: 8, up_sixth: 2, up_octave: 1, up_step: 1, down_third: 1, down_fifth: 1, up_beyond_octave: 1}
         at_chord_changes:
           at_root_change: {n: 78, same: 0.282, step: 0.372, leap: 0.346}
@@ -2262,6 +2279,7 @@ parts:
           up_share: 0.317
           down_share: 0.317
           median_size_semitones: 2
+          size_semitones_when_moved: {1: 22, 2: 35, 3: 18, 4: 13, 5: 34, 6: 7, 7: 17, 8: 5, 9: 4, 12: 3}
           by_class: {same: 91, up_step: 36, down_third: 22, down_fourth: 21, down_step: 21, up_fourth: 13, down_fifth: 9, up_third: 9, up_fifth: 8,
             up_sixth: 7, up_tritone: 4, down_tritone: 3, down_sixth: 2, up_octave: 2, down_octave: 1}
         contour:
@@ -2991,6 +3009,7 @@ parts:
           up_share: 0.25
           down_share: 0.446
           median_size_semitones: 2
+          size_semitones_when_moved: {1: 14, 2: 15, 3: 4, 4: 8, 5: 5, 6: 1, 7: 3, 8: 3, 9: 1, 10: 2, 11: 2, 12: 2, 14: 1, 15: 1, 16: 2}
           by_class: {same: 28, down_step: 23, down_third: 9, up_step: 6, up_seventh: 3, up_fourth: 3, up_third: 3, up_sixth: 2, down_fifth: 2,
             up_octave: 2, down_beyond_octave: 2, up_beyond_octave: 2, down_sixth: 2, down_fourth: 2, down_seventh: 1, up_tritone: 1, up_fifth: 1}
         motion_between_window_opening_basses:
@@ -2999,6 +3018,7 @@ parts:
           up_share: 0.173
           down_share: 0.423
           median_size_semitones: 1
+          size_semitones_when_moved: {1: 8, 2: 9, 3: 1, 4: 5, 5: 2, 7: 1, 10: 2, 11: 1, 12: 1, 15: 1}
           by_class: {same: 21, down_step: 17, down_third: 4, up_seventh: 3, up_fourth: 2, up_third: 2, up_octave: 1, up_beyond_octave: 1, down_fifth: 1}
         at_chord_changes:
           at_root_change: {n: 57, same: 0.158, step: 0.368, leap: 0.474}
@@ -3033,6 +3053,7 @@ parts:
           up_share: 0.239
           down_share: 0.391
           median_size_semitones: 1
+          size_semitones_when_moved: {1: 21, 2: 6, 3: 9, 4: 7, 5: 6, 6: 2, 7: 2, 8: 2, 9: 2, 12: 1}
           by_class: {same: 34, down_step: 18, down_third: 12, up_step: 9, down_fourth: 5, up_sixth: 4, up_third: 4, up_fifth: 2, up_tritone: 1,
             down_tritone: 1, up_fourth: 1, up_octave: 1}
         contour:
@@ -3091,6 +3112,7 @@ parts:
           up_share: 0.383
           down_share: 0.472
           median_size_semitones: 5
+          size_semitones_when_moved: {1: 12, 2: 21, 3: 9, 4: 14, 5: 23, 6: 6, 7: 29, 8: 13, 9: 7, 10: 4, 11: 5, 12: 6, 14: 3, 16: 1, 19: 1}
           by_class: {same: 26, down_step: 23, down_fifth: 17, down_third: 14, up_fifth: 12, down_fourth: 12, up_sixth: 12, up_fourth: 11, up_step: 10,
             up_third: 9, down_sixth: 8, up_octave: 5, up_seventh: 5, down_seventh: 4, up_tritone: 3, down_tritone: 3, down_beyond_octave: 3, up_beyond_octave: 2,
             down_octave: 1}
@@ -3100,6 +3122,7 @@ parts:
           up_share: 0.667
           down_share: 0.333
           median_size_semitones: 8
+          size_semitones_when_moved: {1: 1, 4: 1, 6: 1, 7: 1, 8: 1, 11: 2, 12: 2}
           by_class: {up_octave: 2, up_tritone: 1, up_seventh: 1, up_step: 1, up_third: 1, down_seventh: 1, down_sixth: 1, down_fifth: 1}
         at_chord_changes:
           at_root_change: {n: 57, same: 0.018, step: 0.298, leap: 0.684}
@@ -3132,6 +3155,7 @@ parts:
           up_share: 0.406
           down_share: 0.483
           median_size_semitones: 3
+          size_semitones_when_moved: {1: 10, 2: 8, 3: 62, 4: 26, 5: 15, 6: 18, 7: 5, 8: 1, 9: 6, 10: 3, 12: 3, 14: 1, 18: 1, 20: 1}
           by_class: {down_third: 56, up_third: 32, same: 20, up_step: 11, down_tritone: 10, down_fourth: 8, up_tritone: 8, up_fourth: 7, down_step: 7,
             up_sixth: 4, up_fifth: 4, up_octave: 3, down_sixth: 3, up_beyond_octave: 2, up_seventh: 2, down_fifth: 1, down_beyond_octave: 1, down_seventh: 1}
         contour:
@@ -4065,6 +4089,7 @@ parts:
           up_share: 0.414
           down_share: 0.414
           median_size_semitones: 7
+          size_semitones_when_moved: {1: 4, 2: 2, 3: 1, 4: 1, 7: 4, 8: 3, 9: 1, 10: 3, 11: 2, 12: 1, 16: 2}
           by_class: {same: 5, down_seventh: 3, up_sixth: 3, down_step: 3, up_step: 3, up_fifth: 2, down_fifth: 2, up_seventh: 2, down_third: 2,
             up_beyond_octave: 1, down_beyond_octave: 1, down_sixth: 1, up_octave: 1}
         motion_between_window_opening_basses:
@@ -4073,6 +4098,7 @@ parts:
           up_share: 0.4
           down_share: 0.3
           median_size_semitones: 7
+          size_semitones_when_moved: {1: 2, 7: 2, 8: 2, 11: 1}
           by_class: {same: 3, up_step: 2, down_seventh: 1, up_fifth: 1, up_sixth: 1, down_sixth: 1, down_fifth: 1}
         at_chord_changes:
           at_root_change: {n: 25, same: 0.16, step: 0.2, leap: 0.64}
@@ -4106,6 +4132,7 @@ parts:
           up_share: 0.448
           down_share: 0.379
           median_size_semitones: 3
+          size_semitones_when_moved: {1: 5, 2: 3, 3: 4, 4: 4, 5: 3, 7: 2, 8: 1, 9: 1, 14: 1}
           by_class: {up_step: 6, same: 5, down_third: 5, up_third: 3, down_fourth: 2, down_step: 2, up_sixth: 1, up_fifth: 1, down_fifth: 1, up_fourth: 1,
             down_sixth: 1, up_beyond_octave: 1}
         contour:
@@ -4163,6 +4190,8 @@ parts:
           up_share: 0.431
           down_share: 0.549
           median_size_semitones: 10
+          size_semitones_when_moved: {1: 4, 2: 3, 3: 2, 4: 1, 6: 2, 7: 5, 8: 6, 9: 1, 10: 3, 11: 1, 12: 9, 14: 7, 15: 1, 16: 2, 17: 1, 18: 1,
+            19: 1}
           by_class: {up_octave: 7, down_beyond_octave: 7, up_beyond_octave: 6, down_step: 6, down_fifth: 5, up_sixth: 4, down_sixth: 3, down_octave: 2,
             down_third: 2, up_seventh: 2, down_seventh: 2, up_third: 1, same: 1, up_tritone: 1, down_tritone: 1, up_step: 1}
         motion_between_window_opening_basses:
@@ -4171,6 +4200,7 @@ parts:
           up_share: 0.526
           down_share: 0.474
           median_size_semitones: 8
+          size_semitones_when_moved: {1: 1, 3: 1, 6: 2, 7: 2, 8: 5, 12: 7, 16: 1}
           by_class: {up_octave: 5, up_sixth: 3, down_octave: 2, down_sixth: 2, down_fifth: 2, down_step: 1, up_beyond_octave: 1, up_tritone: 1,
             down_tritone: 1, down_third: 1}
         at_chord_changes:
@@ -4204,6 +4234,7 @@ parts:
           up_share: 0.412
           down_share: 0.431
           median_size_semitones: 2
+          size_semitones_when_moved: {1: 8, 2: 10, 3: 10, 4: 1, 5: 4, 6: 2, 7: 3, 8: 3, 10: 1, 12: 1}
           by_class: {up_step: 10, same: 8, down_step: 8, down_third: 8, up_third: 3, up_fourth: 2, down_fourth: 2, up_fifth: 2, down_sixth: 2,
             up_tritone: 1, up_seventh: 1, down_fifth: 1, up_sixth: 1, down_tritone: 1, up_octave: 1}
         contour:
@@ -4566,6 +4597,7 @@ parts:
           up_share: 0.467
           down_share: 0.411
           median_size_semitones: 3
+          size_semitones_when_moved: {1: 24, 2: 33, 3: 27, 4: 20, 5: 23, 6: 16, 7: 14, 8: 3, 9: 6, 11: 3, 12: 2, 14: 1, 16: 1}
           by_class: {up_step: 36, up_third: 26, same: 24, down_step: 21, down_third: 21, up_fourth: 12, down_fifth: 12, down_tritone: 11, down_fourth: 11,
             up_sixth: 6, up_tritone: 5, up_seventh: 3, down_sixth: 3, up_fifth: 2, up_octave: 1, down_octave: 1, up_beyond_octave: 1, down_beyond_octave: 1}
         motion_between_window_opening_basses:
@@ -4574,6 +4606,7 @@ parts:
           up_share: 0.568
           down_share: 0.135
           median_size_semitones: 1
+          size_semitones_when_moved: {1: 8, 2: 6, 3: 1, 4: 1, 5: 1, 6: 2, 7: 3, 9: 2, 11: 1, 12: 1}
           by_class: {up_step: 12, same: 11, up_sixth: 2, up_tritone: 2, down_step: 2, up_third: 2, down_fifth: 2, up_fourth: 1, down_octave: 1,
             up_fifth: 1, up_seventh: 1}
         at_chord_changes:
@@ -4610,6 +4643,7 @@ parts:
           up_share: 0.406
           down_share: 0.447
           median_size_semitones: 2
+          size_semitones_when_moved: {1: 37, 2: 37, 3: 27, 4: 20, 5: 17, 6: 5, 7: 14, 8: 1, 9: 8, 10: 2}
           by_class: {down_step: 42, up_step: 32, same: 29, down_third: 27, up_third: 20, up_fourth: 12, up_fifth: 8, down_fifth: 6, up_sixth: 5,
             down_fourth: 5, down_sixth: 4, down_tritone: 3, up_tritone: 2, down_seventh: 1, up_seventh: 1}
         contour:
@@ -5658,6 +5692,7 @@ parts:
           up_share: 0.244
           down_share: 0.402
           median_size_semitones: 2
+          size_semitones_when_moved: {1: 15, 2: 17, 3: 6, 4: 10, 5: 15, 6: 2, 7: 5, 8: 1, 9: 2, 10: 1, 11: 2, 13: 1, 14: 1, 15: 2, 16: 1, 18: 1}
           by_class: {same: 45, down_step: 23, down_third: 14, up_step: 9, up_fourth: 8, down_fourth: 7, up_beyond_octave: 4, down_fifth: 3, up_third: 2,
             up_fifth: 2, up_seventh: 2, up_sixth: 2, up_tritone: 2, down_beyond_octave: 2, down_sixth: 1, down_seventh: 1}
         motion_between_window_opening_basses:
@@ -5666,6 +5701,7 @@ parts:
           up_share: 0.185
           down_share: 0.259
           median_size_semitones: 0
+          size_semitones_when_moved: {1: 5, 2: 3, 6: 1, 7: 1, 11: 1, 15: 1}
           by_class: {same: 15, down_step: 6, up_step: 2, up_beyond_octave: 1, down_fifth: 1, up_tritone: 1, up_seventh: 1}
         at_chord_changes:
           at_root_change: {n: 94, same: 0.287, step: 0.298, leap: 0.415}
@@ -5702,6 +5738,7 @@ parts:
           up_share: 0.252
           down_share: 0.386
           median_size_semitones: 2
+          size_semitones_when_moved: {1: 14, 2: 22, 3: 7, 4: 10, 5: 5, 6: 2, 7: 7, 9: 7, 10: 1, 12: 3, 13: 1, 14: 1, 19: 1}
           by_class: {same: 46, down_step: 26, down_third: 11, up_step: 10, up_sixth: 6, up_third: 6, down_fifth: 5, up_fourth: 3, down_fourth: 2,
             up_fifth: 2, down_octave: 2, up_beyond_octave: 2, down_sixth: 1, up_seventh: 1, down_tritone: 1, up_octave: 1, up_tritone: 1, down_beyond_octave: 1}
         contour:
@@ -5761,6 +5798,7 @@ parts:
           up_share: 0.275
           down_share: 0.425
           median_size_semitones: 2
+          size_semitones_when_moved: {1: 16, 2: 38, 3: 14, 4: 17, 5: 19, 6: 4, 7: 10, 8: 2, 9: 5, 10: 8, 11: 1, 12: 1, 14: 2, 15: 4, 16: 3, 17: 1}
           by_class: {same: 62, down_step: 38, down_third: 20, up_step: 16, down_fourth: 13, up_third: 11, down_fifth: 7, up_beyond_octave: 7,
             up_fourth: 6, up_seventh: 6, up_tritone: 4, down_sixth: 4, up_sixth: 3, down_beyond_octave: 3, down_seventh: 3, up_fifth: 3, up_octave: 1}
         motion_between_window_opening_basses:
@@ -5769,6 +5807,7 @@ parts:
           up_share: 0.128
           down_share: 0.34
           median_size_semitones: 0
+          size_semitones_when_moved: {1: 2, 2: 7, 3: 2, 4: 5, 5: 1, 6: 2, 7: 1, 10: 1, 15: 1}
           by_class: {same: 25, down_step: 9, down_third: 5, up_third: 2, up_tritone: 2, down_seventh: 1, up_beyond_octave: 1, down_fifth: 1, up_fourth: 1}
         at_chord_changes:
           at_root_change: {n: 90, same: 0.244, step: 0.267, leap: 0.489}
@@ -5801,6 +5840,7 @@ parts:
           up_share: 0.329
           down_share: 0.377
           median_size_semitones: 2
+          size_semitones_when_moved: {1: 30, 2: 30, 3: 11, 4: 9, 5: 15, 6: 7, 7: 9, 8: 19, 9: 2, 10: 4, 12: 5, 15: 2, 18: 1, 20: 1, 21: 1}
           by_class: {same: 61, down_step: 37, up_step: 23, up_sixth: 14, down_third: 13, up_fourth: 9, down_sixth: 7, down_fifth: 7, up_third: 7,
             up_tritone: 6, down_fourth: 6, down_octave: 3, down_beyond_octave: 3, up_seventh: 3, up_octave: 2, up_beyond_octave: 2, up_fifth: 2,
             down_seventh: 1, down_tritone: 1}
@@ -6868,6 +6908,7 @@ comparator:
           up_share: 0.308
           down_share: 0.438
           median_size_semitones: 2
+          size_semitones_when_moved: {1: 33, 2: 29, 3: 9, 4: 13, 5: 6, 6: 1, 7: 6, 8: 2, 9: 1, 10: 4, 12: 3, 14: 1, 19: 1}
           by_class: {down_step: 44, same: 37, up_step: 18, up_third: 16, down_third: 6, down_fourth: 4, up_fifth: 3, down_fifth: 3, down_seventh: 3,
             down_octave: 2, up_fourth: 2, down_sixth: 2, up_beyond_octave: 2, up_octave: 1, up_seventh: 1, up_tritone: 1, up_sixth: 1}
         motion_between_window_opening_basses:
@@ -6876,6 +6917,7 @@ comparator:
           up_share: 0.474
           down_share: 0.132
           median_size_semitones: 2
+          size_semitones_when_moved: {1: 2, 2: 5, 3: 5, 4: 8, 5: 1, 10: 1, 19: 1}
           by_class: {same: 15, up_third: 12, up_step: 4, down_step: 3, down_third: 1, up_fourth: 1, down_seventh: 1, up_beyond_octave: 1}
         at_chord_changes:
           at_root_change: {n: 111, same: 0.18, step: 0.468, leap: 0.351}
@@ -6911,6 +6953,7 @@ comparator:
           up_share: 0.377
           down_share: 0.37
           median_size_semitones: 2
+          size_semitones_when_moved: {1: 25, 2: 18, 3: 14, 4: 6, 5: 21, 6: 4, 7: 9, 8: 2, 9: 2, 10: 2, 11: 2, 12: 3, 15: 1}
           by_class: {same: 37, down_step: 25, up_step: 18, up_fourth: 13, up_third: 13, down_fourth: 8, down_third: 7, up_fifth: 5, down_fifth: 4,
             down_seventh: 3, down_sixth: 3, up_tritone: 2, down_tritone: 2, up_octave: 2, down_beyond_octave: 1, up_sixth: 1, up_seventh: 1, down_octave: 1}
         contour:
@@ -6972,6 +7015,8 @@ comparator:
           up_share: 0.269
           down_share: 0.385
           median_size_semitones: 2
+          size_semitones_when_moved: {1: 39, 2: 57, 3: 31, 4: 32, 5: 28, 6: 11, 7: 22, 8: 10, 9: 10, 10: 6, 11: 7, 12: 7, 13: 2, 14: 3, 16: 3,
+            17: 2}
           by_class: {same: 143, down_step: 69, down_third: 36, up_third: 27, up_step: 27, down_fourth: 19, up_sixth: 15, up_fifth: 11, down_fifth: 11,
             up_fourth: 9, up_seventh: 8, down_tritone: 8, up_beyond_octave: 6, down_seventh: 5, down_sixth: 5, up_octave: 5, down_beyond_octave: 4,
             up_tritone: 3, down_octave: 2}
@@ -6981,6 +7026,7 @@ comparator:
           up_share: 0.789
           down_share: 0.184
           median_size_semitones: 7
+          size_semitones_when_moved: {1: 3, 2: 3, 3: 2, 4: 5, 5: 2, 6: 3, 7: 9, 8: 2, 9: 1, 12: 3, 14: 2, 16: 2}
           by_class: {up_fifth: 7, up_step: 6, up_third: 4, up_beyond_octave: 4, down_third: 3, up_sixth: 3, up_octave: 3, up_fourth: 2, down_fifth: 2,
             down_tritone: 2, same: 1, up_tritone: 1}
         at_chord_changes:
@@ -7016,6 +7062,7 @@ comparator:
           up_share: 0.281
           down_share: 0.31
           median_size_semitones: 2
+          size_semitones_when_moved: {1: 29, 2: 45, 3: 52, 4: 18, 5: 47, 6: 8, 7: 22, 8: 4, 9: 7, 10: 4, 11: 1, 12: 6, 16: 1}
           by_class: {same: 169, down_third: 47, down_step: 42, up_step: 32, up_fourth: 30, up_third: 23, down_fourth: 17, up_fifth: 17, up_sixth: 9,
             down_octave: 5, down_fifth: 5, down_tritone: 5, down_seventh: 4, up_tritone: 3, down_sixth: 2, down_beyond_octave: 1, up_seventh: 1,
             up_octave: 1}
