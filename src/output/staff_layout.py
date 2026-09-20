@@ -32,6 +32,33 @@ def config_for(scoring: Scoring) -> LayoutConfig:
     return LayoutConfig(policy=policy)
 
 
+def body_runs(scoring: Scoring, voices: list[int]) -> list[tuple[str | None, list[int]]]:
+    """*voices* split into consecutive runs that ride ONE physical body, top to bottom (#0401).
+
+    `one_per_voice` gives every voice its own staff, which is right for a consort of distinct
+    instruments and wrong for a KEYBOARD among them: `flute_harpsichord` is a flute over a
+    harpsichord whose two hands are one instrument, and it engraved as three unbraced staves. The
+    run's body id is None where it is a single voice, so a solo instrument is never braced to
+    itself; a run of two or more is one body and the writers brace it.
+
+    A body's voices must be adjacent, because a brace spans a contiguous run of staves and nothing
+    can be engraved for an interleaved one -- refused here rather than silently regrouped (L021)."""
+    bodies: dict[int, str] = scoring.voice_bodies()
+    runs: list[tuple[str | None, list[int]]] = []
+    for voice in voices:
+        body: str = bodies[voice]
+        if runs and runs[-1][0] == body:
+            runs[-1][1].append(voice)
+            continue
+        runs.append((body, [voice]))
+    seen: list[str | None] = [b for b, _vs in runs]
+    assert len(seen) == len(set(seen)), (
+        f"voices {voices} put one body's staves apart: {[(b, vs) for b, vs in runs]}. A brace spans "
+        f"a contiguous run of staves, so a body's voices must be adjacent in voice order -- fix the "
+        f"consort's voice order, never the grouping")
+    return [(body if len(vs) > 1 else None, vs) for body, vs in runs]
+
+
 def vacant_bars(
     notes: tuple[NotatedNote, ...],
     tags: tuple[LayoutTag, ...],

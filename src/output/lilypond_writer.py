@@ -19,7 +19,7 @@ from output.staff_clef import marked_clef
 from output.ly_score_frame import layout_block, file_preamble, global_spine
 from output.ly_staves import filler_tokens, shared_voice_slots, staff_block
 from output.ly_voice import voice_music
-from output.staff_layout import hidden_rest_indices, vacant_bars
+from output.staff_layout import body_runs, hidden_rest_indices, vacant_bars
 from output.score_types import NotatedNote, ScoreHeader
 
 
@@ -120,6 +120,7 @@ def write_lilypond(
     lines.extend(_score_body(
         config=config, notes=notes, tags=tags, geometry=geometry, music=music,
         homes=homes, voices=voices, opening_clefs=opening_clefs, annotation=annotation,
+        runs=body_runs(header.scoring, voices),
     ))
     block: str = layout_block(mark_left=annotation is not None)
     lines.append("  " + block.replace("\n", "\n  "))
@@ -131,11 +132,15 @@ def _score_body(
     *, config: LayoutConfig, notes: tuple[NotatedNote, ...], tags: tuple[LayoutTag, ...],
     geometry: BarGeometry, music: dict[int, list[str]], homes: dict[int, int],
     voices: list[int], opening_clefs: dict[int, str], annotation: Annotation | None,
+    runs: list[tuple[str | None, list[int]]],
 ) -> list[str]:
     """The staff topology inside ``\\score`` (split from write_lilypond, M008): a braced PianoStaff
     (grand_staff), ONE Staff carrying every voice in the clef its register chose (single_staff / solo
     -- the \\voiceOne/\\voiceTwo spans already ride in `music`, no PianoStaff/StaffGroup), or a bracketed
-    StaffGroup of one Staff per voice (one_per_voice)."""
+    StaffGroup of one Staff per voice (one_per_voice) -- with the staves of any voice run that
+    shares ONE physical body braced into a PianoStaff inside it, so a flute over an obbligato
+    harpsichord reads as a flute staff above a braced pair rather than three loose staves
+    (#0401)."""
     if config.policy == "grand_staff":
         return _grand_body(notes, tags, geometry, music, homes, voices, annotation)
     if config.policy == "single_staff":
@@ -145,8 +150,16 @@ def _score_body(
         return staff_block("solo", [music[v] for v in voices],
                            marked_clef(tuple(t.clef_here for t in tags)))
     lines: list[str] = ["  \\new StaffGroup <<"]
-    for v in voices:
-        lines.extend(staff_block(f"p{v}", [music[v]], opening_clefs[v]))
+    for body, run in runs:
+        staves: list[str] = []
+        for v in run:
+            staves.extend(staff_block(f"p{v}", [music[v]], opening_clefs[v]))
+        if body is None:
+            lines.extend(staves)
+            continue
+        lines.append("    \\new PianoStaff <<")
+        lines.extend(f"  {line}" for line in staves)
+        lines.append("    >>")
     lines.append("  >>")
     return lines
 

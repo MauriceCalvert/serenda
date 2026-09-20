@@ -25,7 +25,8 @@ from output.staff_clef import marked_clef
 from output.mx_support import duration_to_divisions, sub
 from output.musicxml_file import write_document
 from output.score_types import NotatedNote, ScoreHeader
-from output.staff_layout import hidden_rest_indices, vacant_bars
+from output.musicxml_parts import part_list
+from output.staff_layout import body_runs, hidden_rest_indices, vacant_bars
 
 _DOCTYPE: str = (
     '<!DOCTYPE score-partwise PUBLIC '
@@ -33,20 +34,6 @@ _DOCTYPE: str = (
     '"http://www.musicxml.org/dtds/partwise.dtd">'
 )
 
-
-def _part_list(header: ScoreHeader, parts: list[tuple[str, str, bool]]) -> Element:
-    """<part-list>: the brace wraps the ONE keyboard part (S5.2)."""
-    el: Element = Element("part-list")
-    for part_id, name, braced in parts:
-        if braced:
-            group: Element = SubElement(el, "part-group", {"number": "1", "type": "start"})
-            sub(group, "group-symbol", "brace")
-            sub(group, "group-barline", "yes")
-        part: Element = SubElement(el, "score-part", {"id": part_id})
-        sub(part, "part-name", name, **{"print-object": "no"} if braced else {})
-        if braced:
-            SubElement(el, "part-group", {"number": "1", "type": "stop"})
-    return el
 
 
 def _shared_staves(notes, tags, bar_indices: list[int]) -> set[int]:
@@ -180,7 +167,7 @@ def write_musicxml(
         # grand_staff=False => staves=1, no <staff> element, both voices looped
         # with a <backup> between them; the part's ONE clef is the one the layout read off its
         # register (staff_assign), treble for a violin part and bass for a cello line.
-        root.append(_part_list(header, [("P1", "", False)]))
+        root.append(part_list(header, [("P1", "", None)]))
         root.append(_build_part(
             part_id="P1", voices=voices, notes=notes, tags=tags, header=header,
             geometry=geometry, grand_staff=False, clefs={1: marked_clef(tuple(t.clef_here for t in tags))},
@@ -191,7 +178,7 @@ def write_musicxml(
     else:
         clefs, openers = initial_clefs(notes, tags, voices, config.policy == "grand_staff")
         if config.policy == "grand_staff":
-            root.append(_part_list(header, [("P1", "", True)]))
+            root.append(part_list(header, [("P1", "", "keyboard")]))
             root.append(_build_part(
                 part_id="P1", voices=voices, notes=notes, tags=tags, header=header,
                 geometry=geometry, grand_staff=True, clefs=clefs,
@@ -203,8 +190,12 @@ def write_musicxml(
             names: dict[int, str] = {
                 v: inst.name for v, inst in header.scoring.assignments.items()
             }
-            root.append(_part_list(
-                header, [(f"P{v + 1}", names[v], False) for v in voices],
+            # A run of voices on ONE body (a keyboard's two hands among a consort) braces
+            # together; a voice riding its own instrument does not (#0401).
+            part_body: dict[int, str | None] = {
+                v: body for body, run in body_runs(header.scoring, voices) for v in run}
+            root.append(part_list(
+                header, [(f"P{v + 1}", names[v], part_body[v]) for v in voices],
             ))
             # A consort: all directions on the FIRST part (analysis reads in one place, no dupes).
             for pos, v in enumerate(voices):

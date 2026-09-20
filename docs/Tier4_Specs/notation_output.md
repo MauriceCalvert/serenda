@@ -392,8 +392,13 @@ private to the passes -- never surface to the writers.
   single body id) => `grand_staff`: one braced 2-staff part, register
   distribution. A 3-voice keyboard fugue is STILL grand staff.
 - **Distinct bodies across voices** (consort / trio) => `one_per_voice`: one
-  staff per voice, no brace. This is the old behaviour, now explicit and
-  correct.
+  staff per voice. The staves of any run of voices that shares ONE body are
+  GROUPED (#0401): `staff_layout.body_runs` splits the voices into consecutive
+  same-body runs, and a run of two or more is braced -- a flute over an
+  obbligato harpsichord is a flute staff above the harpsichord's braced pair,
+  not three loose staves. A run of one is never braced to itself, so a consort
+  of distinct instruments is unchanged. A body whose voices are not adjacent is
+  REFUSED: a brace spans a contiguous run of staves.
 
 The orchestrator is a strict one-direction fold (no back-patching, D008):
 `chord_group` (A0) -> `staff_assign` (A1) -> `stem_assign` (A2) ->
@@ -863,8 +868,11 @@ a `<part-group>brace`. Correct model:
   is the keyboard body's name, or a consort's distinct instrument names
   (`ScoreHeader.instrument_label`).
 
-For `one_per_voice` policy, emit one `<score-part>` per voice, no brace, no
-`<staves>`. (This is the old behaviour, now correct and explicit.)
+For `one_per_voice` policy, emit one `<score-part>` per voice and no
+`<staves>`. Parts riding ONE body are wrapped in a braced `<part-group>`
+(#0401), carrying a `<group-name>` when the run spans more than one part (the
+individual hands then print no part name); a part riding its own body is not
+grouped. `<part-list>` lives in `output/musicxml_parts.py`.
 
 ### 5.3 `<attributes>` -- divisions and signatures
 
@@ -1087,7 +1095,9 @@ the MusicXML file.
 ##f` (kill the LilyPond footer). A shared `global = { \key ... \time ... \tempo
 ... }` spliced into both staves so key/time/tempo cannot drift between hands.
 `\score` wraps a `\new PianoStaff << \new Staff = "up" ... \new Staff = "down"
-... >>` (grand staff) or one `\new Staff` per voice (one_per_voice). `\layout`
+... >>` (grand staff) or one `\new Staff` per voice inside a `\new
+StaffGroup`, with each shared-body run wrapped in its own `\new PianoStaff`
+(one_per_voice, #0401). `\layout`
 and `\paper` carry the optical settings (sections 6.7, 6.8). The staff NAMES
 (`"up"`, `"down"`) are load-bearing anchors for `\change Staff`.
 
