@@ -2,7 +2,7 @@
 id: 480
 slug: a-gather-pedal-outside-the-home-key-mints-a-note-the-speller-refuses
 severity: medium
-disposition: open
+disposition: implemented
 scope: composition_model.device_schedule_gather_harmony, realizer (pedal path), output.spelling
 rules: [D008, L021]
 blocked_by: []
@@ -57,11 +57,37 @@ So the "Suspected root" above -- `apply_gather_arc_harmony` labelling with the h
 pedal sits in `from_key` -- is **withdrawn**. It is recorded here so it is not re-investigated: the
 gather plan is not the defect.
 
-**Status: fixed, not integrated.** That branch is 2 commits ahead of `master` and 48 behind, and
-its second commit is the large `nvoice_corpus` refactor, so the ff needs a rebase. This drain did
-NOT merge it: rebasing another session's in-flight branch across 48 commits, carrying a refactor
-whose output only the prelude ear can judge, is not a findings-drain decision. The integration is
-owed to the prelude-voices session (its own next step is S0's N=2 census), or to the operator.
+**Status: LANDED on master by cherry-pick (2026-09-20 drain).** `1eebbdc3` touches three source
+files and adds one test; it carries none of the `nvoice_corpus` refactor that sits beside it on
+`s/prelude-voices`, so it was picked alone rather than rebasing another session's in-flight branch
+across 48 commits. The prelude-voices branch keeps its own copy; git will absorb the duplicate when
+it rebases.
 
-Left `open` deliberately: the defect is not gone from `master`, so a compose on master still
-refuses. Close it when `1eebbdc3` lands.
+
+## Resolution (2026-09-20)
+
+Cherry-picked `1eebbdc3` onto master. The root is the one that commit names, not this finding's
+original suspicion: `realize_degree.degree_in_key` tested "natural or raised" degree by degree in
+ONE loop, so a raised lower degree won wherever two naturals sit a semitone apart -- F in C read as
+a raised E (degree 3, spelled E#), and G# in a D#-named key area as a raised F## the speller
+refuses. `theory.grid_harmony.degree_of_pc` is now the one definition: the natural reading is tried
+across the WHOLE scale before any raised one, and it ASSERTS rather than defaulting, since every pc
+of a well-formed major or natural-minor key is either a natural or a raised natural.
+
+Verified on master's own code:
+
+| piece | before | after |
+|---|---|---|
+| `prelude --affect klage --seed 1001` (the repro) | refused at ENGRAVE, note 44 three semitones off letter F | **41 bars, 259 notes, 0 errors**, 14 warnings |
+| `prelude --seed 34` | 23 bars, 536 notes | byte-identical `.note` |
+| `invention --home-key Dm --seed 1000` | 37 bars, 535 notes | byte-identical `.note` |
+
+The gather-defect hypothesis stays withdrawn above: `apply_gather_arc_harmony` is not the cause,
+and `gather_block_range` was not re-investigated.
+
+**What the unblocked piece then shows is not this finding's.** All 14 of its warnings are one class
+-- `chord_not_stated`, "the planned chord is not the chord heard" -- which is #0467's class, here in
+a prelude rather than an imitative entry window. The piece is also sparse and leapy for its length
+(mean melodic interval 8.15 semitones, smoothness 0.171 against ~0.5 for the other preludes). Both
+are properties of a piece that previously did not compose at all, not of the spelling fix, which
+leaves every already-composing piece byte-identical.

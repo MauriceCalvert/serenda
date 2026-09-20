@@ -46,7 +46,7 @@ the register package rather than common/.
 from typing import Callable
 
 from common.domain import HarmonicSlot
-from theory.grid_harmony import natural_scale_pcs
+from theory.grid_harmony import degree_of_pc
 from theory.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
@@ -62,17 +62,9 @@ PosMidi = Callable[[int], int]
 def _root_degree_in_frame(slot: HarmonicSlot, frame_key: str) -> int:
     """The slot chord's root as a 1-based degree of *frame_key*'s natural
     scale. A raised root (a cross-frame secondary dominant) maps to the
-    degree one semitone below it, as chord_degrees_in_frame does."""
-    pcs: tuple[int, ...] = natural_scale_pcs(key=frame_key)
-    for d in range(1, 8):
-        if pcs[d - 1] == slot.root_pc:
-            return d
-    for d in range(1, 8):
-        if (pcs[d - 1] + 1) % 12 == slot.root_pc:
-            return d
-    assert False, (
-        f"slot root pc {slot.root_pc} maps to no degree in frame {frame_key!r}"
-    )
+    degree one semitone below it, as chord_degrees_in_frame does (one definition:
+    `theory.grid_harmony.degree_of_pc`)."""
+    return degree_of_pc(pc=slot.root_pc, key=frame_key)
 
 
 def octave_seats(

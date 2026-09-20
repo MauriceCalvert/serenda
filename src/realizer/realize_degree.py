@@ -2,21 +2,19 @@
 
 A companion works in absolute MIDI (the chord-tone ladder is MIDI), but a `RawNote` carries a
 1-based diatonic degree the emit tail hands to `Note.degree`. `degree_in_key` recovers that degree
-from a realised pitch, mapping a raised chromatic tone to the degree one below (as
-`register.skeleton._root_degree_in_frame` does). The degree is inert past `spell_and_emit` (the
-grid drives chromatic spelling), so a plausible diatonic degree is sufficient. One definition (A007).
+from a realised pitch through the one pc-to-degree definition, `theory.grid_harmony.degree_of_pc`
+(A007): a natural pc is its own degree, any other pc a raised natural of the degree below.
+
+The degree is NOT inert. With the note's `local_key` it names the letter the engraver spells, and a
+pitch that sits off that letter refuses at engrave (#0179). A degree read from the wrong natural --
+F in C as a raised E -- misspells the note, or refuses it outright in a sharp-named key area (#0480).
 """
 from __future__ import annotations
 
-from theory.grid_harmony import natural_scale_pcs
+from theory.grid_harmony import degree_of_pc
 
 
 def degree_in_key(*, pitch: int, local_key: str) -> int:
     """The 1-based diatonic degree of *pitch* in *local_key*'s natural scale; a raised chromatic tone
-    maps to the degree one below. Defaults to 1 for a pc that is neither diatonic nor a raised tone."""
-    pcs: tuple[int, ...] = natural_scale_pcs(local_key)
-    pc: int = pitch % 12
-    for d in range(1, 8):
-        if pcs[d - 1] == pc or (pcs[d - 1] + 1) % 12 == pc:
-            return d
-    return 1
+    maps to the degree one below."""
+    return degree_of_pc(pc=pitch % 12, key=local_key)  # lawcheck: L028 midi -> pitch class

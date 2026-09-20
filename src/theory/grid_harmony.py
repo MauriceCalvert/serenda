@@ -27,6 +27,26 @@ def natural_scale_pcs(key: str) -> tuple[int, ...]:
     return tuple((root_pc + s) % 12 for s in scale)
 
 
+def degree_of_pc(*, pc: int, key: str) -> int:
+    """The 1-based degree of pitch class *pc* in *key*'s natural scale. A natural pc is its own
+    degree; any other pc is a raised natural and maps to the degree one semitone below it.
+
+    The natural reading is tried across the WHOLE scale before any raised one. A single loop that
+    tested "natural or raised" degree by degree let a raised lower degree win wherever two naturals
+    sit a semitone apart: F in C read as a raised E (degree 3, spelled E#), and G# in D# read as a
+    raised F## that the speller refuses (#0480). Every pc of every major or natural-minor key is
+    either a natural or a raised natural, so a miss is a malformed key, not a default."""
+    assert 0 <= pc < 12, f"pitch class {pc} outside [0, 12)"  # lawcheck: L028 a pitch class is 0..11
+    pcs: tuple[int, ...] = natural_scale_pcs(key=key)
+    if pc in pcs:
+        return pcs.index(pc) + 1
+    raised: tuple[int, ...] = tuple((n + 1) % 12 for n in pcs)  # lawcheck: L028 a raised natural's pitch class
+    assert pc in raised, (
+        f"pitch class {pc} is neither a natural nor a raised natural of {key!r}; natural_scale_pcs "
+        f"returned {pcs}, which covers every pc for a well-formed major or minor key -- fix the key")
+    return raised.index(pc) + 1
+
+
 def triad_pcs(key: str, root_degree: int) -> frozenset[int]:
     """Natural-scale triad pitch classes on *root_degree* of *key*."""
     assert 1 <= root_degree <= 7, f"root_degree {root_degree} outside [1, 7]"
