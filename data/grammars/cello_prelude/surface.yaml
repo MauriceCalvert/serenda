@@ -1,0 +1,108 @@
+# The SURFACE rules -- R10 stage S4, promoted from data/mined/cello_preludes/surface.yaml.
+# Every value is a verbatim mined leaf; tests/analysis/cello_prelude_grammar_test.py re-opens the
+# path in each `source` and asserts the two agree. Nothing here is authored.
+#
+# THE GOAL THIS LAYER SERVES IS COMPOUND MELODY (operator, 2026-09-20: "no more, no less"). Blind Bob
+# named its two halves at S14 -- registral and metrical invariance -- and both are here: the clock is
+# the metrical one, `conjunctness` the registral one.
+#
+# S22 reduced five per-piece tables to three scalars and four constants. This file carries FOUR
+# scalars: the fourth, `conjunctness`, is the one S22.7 did not name, and it is the one the goal
+# turns on. `tie` is absent, not forgotten -- it is BLOCKED (see the mined file).
+schema_version: 1
+preludes: [BWV 1007, BWV 1008, BWV 1009]
+source_base: [surface.yaml]
+
+per_piece:
+  note: >-
+    drawn once per piece and held for its whole length. `hold` goes to BOTH strands and to the clock,
+    because r(top hold, bass hold) is +0.945 and r(bass hold, the clock's restated share) +0.783 --
+    what looked like three tables is one number read three ways
+  hold:
+    note: the share of figure windows in which a strand does not move; a discrete set, never a mean
+    attested:
+      value: [0.111, 0.157, 0.162, 0.295, 0.365, 0.422]
+      source: [per_piece, hold, observed]
+    top_vs_bass_r:
+      value: 0.945
+      source: [per_piece, hold, correlations, top_vs_bass]
+    bass_vs_restated_r:
+      value: 0.783
+      source: [per_piece, hold, correlations, bass_vs_restated]
+  conjunctness:
+    note: >-
+      the share of the top's MOVES that are steps rather than leaps -- the compound-melody dial, and
+      the widest spread of any quantity on the top strand (4.65x, against 1.45x for move size).
+      PINNED at the conjunct end by operator ruling 2026-09-20, not drawn from `attested`: drawing it
+      would draw a prelude that is not a compound melody at all, which is what "no more, no less"
+      rules out. The pinned value is the family's own maximum and it is BWV 1007's -- the piece that
+      demonstrates the technique best -- so the rule reaches the family's best case by construction
+      rather than its average. `hold` cannot stand in for it: r = 0.692, an r-squared of 0.48
+    pinned:
+      value: 0.521
+      source: [per_piece, conjunctness, observed_max]
+    attested:
+      value: [0.112, 0.348, 0.361, 0.411, 0.419, 0.521]
+      source: [per_piece, conjunctness, observed]
+  weave_mode:
+    note: >-
+      whether the two strands habitually sit an octave apart or inside one. It sets the gap's SHAPE
+      only: the centre is a register decision the family does not make. The cut is a judgement -- six
+      observations admit two splits, and this is S22.3's
+    cut:
+      value: 0.104
+      source: [per_piece, weave_mode, chosen, cut]
+    octave_class_share_when_octave:
+      value: [0.131, 0.245]
+      source: [per_piece, weave_mode, by_mode, octave, octave_class_share]
+    octave_class_share_when_close:
+      value: [0.028, 0.077]
+      source: [per_piece, weave_mode, by_mode, close, octave_class_share]
+
+family:
+  note: >-
+    one value for every piece. Each of these was a per-piece table before S22 re-measured it at a
+    common grain and found the pieces agreeing
+  move_size_semitones:
+    note: >-
+      mean absolute move over the moves that moved. It POOLS (1.45x) where the class mix does not,
+      which is exactly why `conjunctness` has to be a separate dial: the size says how far, and
+      nothing in it says how often a move is a step
+    value: 4.05
+    source: [family, move_size, value]
+  clock:
+    note: >-
+      the metrical half of compound melody. The BAR is the wrong grain and so is the window -- the
+      bass strikes on BEATS, and a per-bar histogram encodes 4/4-against-3/4 as if it were a habit.
+      Store the free rate, multiply it on a pedal bar, and convert to the bar by the metre
+    free_strikes_per_beat:
+      value: 0.468
+      source: [family, clock, free_strikes_per_beat, value]
+    pedal_multiplier:
+      value: 1.262
+      source: [family, clock, pedal_multiplier, value]
+    opens_window:
+      note: the five-piece reading, the 1011 intro's 0.615 set aside as what carries the inhomogeneity
+      value: 0.436
+      source: [family, clock, opens_window, without_the_outlier]
+  weave_head:
+    note: >-
+      the window's FIRST slot, and the only fraction of the weave that pools -- chord-tone share
+      spreads 0.061 across all six. Below the head the spreads run 0.20-0.40 on quantities whose whole
+      range is 0-1, which is no constraint at all, so the cell decides there
+    chord_tone_share:
+      value: 0.923
+      source: [family, weave_head, value, chord_tone]
+    bass_share:
+      value: 0.406
+      source: [family, weave_head, value, bass]
+    top_share:
+      value: 0.302
+      source: [family, weave_head, value, top]
+  gap_spread_semitones:
+    note: >-
+      p90 minus p10 of the distance between the strands. The family supplies the SPREAD and the
+      mode's octave preference and nothing else -- the gap's CENTRE is whatever the bass seat and the
+      top's compass make it, which was never the family's to decide
+    value: [11, 17]
+    source: [family, gap_spread, band]

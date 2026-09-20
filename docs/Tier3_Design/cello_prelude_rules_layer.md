@@ -375,8 +375,25 @@ band that was wrong, it was the draw.
   wrote).
 - **S3 — cut the model path.** Delete `data/models/cello_prelude/` from the compose path. **Gate:** the
   acceptance test — compose with the directory absent. **Blocked on S4 and S5** (§6.4).
-- **S4 — the three scalars.** Replace the five per-piece tables per S22.7. **Gate:** the realised hold rate,
-  weave mode and tie land in the family's observed sets.
+- **S4 — the scalars. MEASURED AND PROMOTED; the engine swap is not done.** `tools/mine_cello_prelude_surface.py`
+  → `data/mined/cello_preludes/surface.yaml` → `data/grammars/cello_prelude/surface.yaml`. Every S22
+  number reproduces exactly, and three averaging disagreements with it are published side by side rather
+  than resolved silently. **There are FOUR scalars, not three** — see below — and **`tie` is BLOCKED**: it
+  rests on `_HAND_ROOTS`, a hand-read root grid covering three preludes, so widening it is hand analysis
+  on three more, not the re-run S22.8 implies. Replacing the five readers in the engine is deliberately
+  NOT here: they sit in the surface path S21 half-rewrote and S5 finishes, and changing both at once in a
+  coupled space is what the method exists to prevent. **Gate:** the R7 promotion test and the piece-free
+  valve, both of which the new file joined unchanged.
+
+  **The fourth scalar is the goal.** Operator, 2026-09-20: *"the goal is compound melody, no more, no
+  less."* S14's blind Bob had already named its two halves — registral and metrical invariance — and the
+  clock is the metrical one. The registral one is **`conjunctness`**, the share of the top's moves that
+  are steps: it runs 0.112 to 0.521 across the family, 4.65x, the widest spread of any quantity on the
+  top strand, and S22.7 could not set it. Its only top dial is `hold` (r = 0.692, r² = 0.48) and move
+  size correctly went to a pooled constant, which left nothing choosing step against leap — so a
+  generator built to S22.7 gives every piece the family's *average* conjunctness. **It is PINNED at
+  0.521 by the same ruling**, the family's own maximum, rather than drawn: drawing it would draw a
+  prelude that is not a compound melody at all. The first pinned rule in this layer.
 - **S5 — restore the pooled surface.** Re-point the Form at the cell grammar (S21.9's synthesis), which
   makes `line_cells.yaml` and its four siblings live code again.
 - **S6 — M5, phrasing.** Per `cello_prelude_phrasing.md`.

@@ -33,6 +33,8 @@ per_piece:
     definition: the share of the top's MOVES that are steps rather than leaps
     observed: [0.112, 0.348, 0.361, 0.411, 0.419, 0.521]
     per_part: {BWV 1007: 0.521, BWV 1008: 0.348, BWV 1009: 0.361, BWV 1010: 0.112, BWV 1011 intro: 0.419, BWV 1012: 0.411}
+    observed_max: 0.521
+    observed_min: 0.112
     spread_ratio: 4.65
     most_conjunct: BWV 1007
     least_conjunct: BWV 1010

@@ -3698,8 +3698,27 @@ a named mode, or a register decision made elsewhere. A piece-free generator draw
    share 0.92, bass share 0.40, top share 0.30. At every other fraction the family constrains nothing, so
    the generator is free to let the CELL decide -- which is exactly what S21.9 concluded on other grounds.
 
-**Net: the model file's five per-piece tables collapse to three per-piece scalars (`hold`, `weave_mode`,
-`tie`), four family constants, and one register decision that was never the family's to make.**
+8. **`conjunctness` in [0, 1], ONE value per piece -- and PINNED, not drawn (added 2026-09-20).** The
+   share of the top's MOVES that are steps rather than leaps. It runs 0.112 (1010) to 0.521 (1007)
+   across the family: **4.65x, the widest spread of any quantity on the top strand**, and (1)-(7)
+   above cannot set it. `hold` is the only top dial they have and r(hold, conjunctness) = 0.692 --
+   an r-squared of 0.48, against the 0.945 that justified collapsing the top's hold into the bass's
+   -- while (4) correctly sends move SIZE to a pooled constant, which leaves nothing choosing step
+   against leap. A generator built to (1)-(7) therefore gives every piece the family's AVERAGE
+   conjunctness, and 1007 is as unreachable as 1010.
+
+   **This is the register half of compound melody**, which S14's blind Bob named as one of its two
+   requirements and S13.1 convicted the design on: Bach's 1007 top steps 0.463 of its bar lines and
+   moves one semitone at the median, where the composed seed stepped 0.220 and moved four.
+   **Operator ruling 2026-09-20 -- the goal is compound melody, "no more, no less" -- pins it at the
+   conjunct end, 0.521**, rather than drawing it from the attested range: drawing it would draw a
+   prelude that is not a compound melody at all. It is the first pinned rule in this layer, and the
+   pinned value is the family's own maximum.
+
+**Net: the model file's five per-piece tables collapse to FOUR per-piece scalars (`hold`,
+`conjunctness`, `weave_mode`, `tie`), four family constants, and one register decision that was
+never the family's to make.** Of the four scalars, three are drawn and `conjunctness` is pinned; and
+`tie` is blocked on a hand-read root grid that covers three preludes (S22.8).
 
 ### 22.8 What this does not address
 

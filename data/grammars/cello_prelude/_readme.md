@@ -21,6 +21,7 @@ Design sections are `cello_prelude.md`'s, except the four `form_*` files, whose 
 | `form_arc.yaml` | its M007 companion — the tonal arc: first departure, final return, home share, and the key regions with their two distance ceilings | rules_layer §3.2 |
 | `form_phases.yaml` | its second companion — the phase tiling (count, bars per phase, the pooled length histogram with its floor and ceiling) and the close's length | rules_layer §3.2 |
 | `form_pedals.yaml` | its third companion — where the three blocks sit, how long they run, and the home-dominant pedal measured over every spec block rather than one per piece | rules_layer §3.2 |
+| `surface.yaml` | the SURFACE rules (R10 S4) — four per-piece scalars (`hold`, `conjunctness` PINNED at the conjunct end, `weave_mode`; `tie` is blocked) and the family constants around them: move size, the bass clock, the weave head and the gap spread. The layer that serves COMPOUND MELODY — the clock is its metrical half, `conjunctness` its registral one | `cello_prelude.md` S22 |
 | `walk.yaml` | layer 2 — the bar clock, which chord members must sound, the bass anchors and the phase degrees | §8.3 |
 | `walk_degrees.yaml` | its M007 companion — the degree-transition grammar, the root motion and the chains | §8.3 |
 | `walk_free.yaml` | its second companion — the walk's own FREE grammar (moves and holds outside the devices, at the downbeat), the applied-dominant shares before a falling fifth, and Bach's downbeat grid the walk is judged against | §8.11, §8.12 |

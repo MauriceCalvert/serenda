@@ -163,6 +163,9 @@ def scalar_conjunctness(strands: dict, family: tuple[str, ...]) -> dict:
     values = sorted(share.values())
     return {"definition": "the share of the top's MOVES that are steps rather than leaps",
             "observed": values, "per_part": share,
+            # Named leaves for the two ends, so a promotion cites a measurement rather than a list
+            # index: which of them a rule takes is a decision, and it is made in the grammar.
+            "observed_max": values[-1], "observed_min": values[0],
             "spread_ratio": round(values[-1] / values[0], 2),
             "most_conjunct": max(share, key=lambda label: share[label]),
             "least_conjunct": min(share, key=lambda label: share[label]),
