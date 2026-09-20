@@ -12119,7 +12119,7 @@
   title: Well-Tempered Clavier II, P. & F. No. 4
   section: keyboard
   genre: prelude-and-fugue
-  key: C♯ major
+  key: C♯ minor
   scoring: Keyboard
   date: 1739–1742 1744
   time_sig_aggregate: 12/16; 9/8
@@ -13787,14 +13787,18 @@
   movements:
   - ordinal: 1
     title: Adagio
+    key: G minor
   - ordinal: 2
     title: Fuga
     genre: fugue
+    key: G minor
   - ordinal: 3
     title: Siciliana
     genre: siciliano
+    key: B♭ major
   - ordinal: 4
     title: Presto
+    key: G minor
 - catalog: BWV
   number: '1002'
   title: 'Partitas and sonatas for solo violin No. 2: Partita No. 1'
@@ -13807,27 +13811,35 @@
   - ordinal: 1
     title: Allemanda
     genre: allemande
+    key: B minor
   - ordinal: 2
     title: Double
     genre: double
+    key: B minor
   - ordinal: 3
     title: Corrente
     genre: courante
+    key: B minor
   - ordinal: 4
     title: Double (Presto)
     genre: double
+    key: B minor
   - ordinal: 5
     title: Sarabande
     genre: sarabande
+    key: B minor
   - ordinal: 6
     title: Double
     genre: double
+    key: B minor
   - ordinal: 7
     title: Tempo di Borea
     genre: bourree
+    key: B minor
   - ordinal: 8
     title: Double
     genre: double
+    key: B minor
 - catalog: BWV
   number: '1003'
   title: 'Sonatas and partitas for solo violin No. 3: Sonata No. 2'
@@ -13839,13 +13851,17 @@
   movements:
   - ordinal: 1
     title: Grave
+    key: A minor
   - ordinal: 2
     title: Fuga
     genre: fugue
+    key: A minor
   - ordinal: 3
     title: Andante
+    key: C major
   - ordinal: 4
     title: Allegro
+    key: A minor
 - catalog: BWV
   number: '1004'
   title: 'Partitas and sonatas for solo violin No. 4: Partita No. 2'
@@ -13858,15 +13874,19 @@
   - ordinal: 1
     title: Allemanda
     genre: allemande
+    key: D minor
   - ordinal: 2
     title: Corrente
     genre: courante
+    key: D minor
   - ordinal: 3
     title: Sarabanda
     genre: sarabande
+    key: D minor
   - ordinal: 4
     title: Giga
     genre: gigue
+    key: D minor
   - ordinal: 5
     title: Ciaccona
     # `ciacona`, not `chaccone`: genre_vocabulary.yaml makes `ciacona` canonical because it
@@ -13874,6 +13894,7 @@
     # was the corpus's only movement spelling it the other way, so the two spellings named
     # one form and `interpret_class._GROUND`, which matches `ciacona`, could not see it.
     genre: ciacona
+    key: D minor
 - catalog: BWV
   number: '1005'
   title: 'Sonatas and partitas for solo violin No. 5: Sonata No. 3'
@@ -13885,13 +13906,17 @@
   movements:
   - ordinal: 1
     title: Adagio
+    key: C major
   - ordinal: 2
     title: Fuga
     genre: fugue
+    key: C major
   - ordinal: 3
     title: Largo
+    key: F major
   - ordinal: 4
     title: Allegro assai
+    key: C major
 - catalog: BWV
   number: '1006'
   title: Suite
@@ -13902,21 +13927,27 @@
   - ordinal: 1
     title: Preludio
     genre: prelude
+    key: E major
   - ordinal: 2
     title: Loure
     genre: loure
+    key: E major
   - ordinal: 3
     title: Gavotte en Rondeau
     genre: gavotte
+    key: E major
   - ordinal: 4
     title: Menuet I and II
     genre: menuet
+    key: E major
   - ordinal: 5
     title: Bourree
     genre: bourree
+    key: E major
   - ordinal: 6
     title: Gigue
     genre: gigue
+    key: E major
 - catalog: BWV
   number: '1007'
   title: Suite for cello No. 1

@@ -54,3 +54,31 @@ Author a `key` on each movement record of BWV 1001 to 1006, as #0461 did for 100
 Then rebuild. `catalogue_agreement.cmd` projects the change first. Update
 `tests/corpus/canonical_catalogue_test.py` only if the movement or work counts move. Adding keys moves
 neither.
+
+
+## Corrected AT SOURCE, rebuild owed (2026-09-20 drain)
+
+Every movement of BWV 1001-1006 now carries a `key` in `bach_catalogue.yaml` -- 31 records, exactly
+the keys this finding's own sketch names:
+
+| work | movement keys |
+|---|---|
+| 1001 | G minor, G minor, B♭ major, G minor |
+| 1002 | B minor x 8 |
+| 1003 | A minor, A minor, C major, A minor |
+| 1004 | D minor x 5 |
+| 1005 | C major, C major, F major, C major |
+| 1006 | E major x 6 |
+
+Verified structurally against `HEAD`: 1497 works and 834 movements before and after, and the only
+records that differ at all are BWV 873 (#0405, same commit) and 1001-1006.
+`canonical_catalogue_test`, `canonical_catalogue_reject_test` and `canonical_certify_test` are green.
+
+**Left `open`: the corpus still holds the wrong keys.** The catalogue is the source, but the stored
+`tMovement.key` only changes on a rebuild, and this drain did not run one. Three reasons, all of them
+outside a findings drain's authority: #0473 says the smart build cannot SEE a catalogue change (it
+would report CURRENT), so the DB must be deleted and built from scratch; that same finding measured
+the source roster as having moved under the DB (17 `.mid` files added, 8 gone), so a rebuild would
+also pull in corpus content nobody has reviewed; and a CORPUS FREEZE ruling is owed by the operator.
+
+Close it when the rebuild lands and `canonical_certify` passes.

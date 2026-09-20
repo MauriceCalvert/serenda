@@ -34,3 +34,29 @@ Correct the catalogue row BWV 873 to C-sharp minor at its source in the canonica
 `src/corpus/tools/canonical/` loads), rebuild with `tools\corpus\build_canonical.cmd`, let `canonical_certify` gate
 it, and re-mine the corpus-wide tables that transpose by key (the countersubject figure mine among them). Check
 whether other WTC work keys were loaded from a neighbouring work the same way.
+
+
+## Corrected AT SOURCE, and the audit this finding asked for (2026-09-20 drain)
+
+`bach_catalogue.yaml` gave BWV 873 the key `C♯ major` -- BWV 872's. It is WTC II No. 4, so it is
+now `C♯ minor`. The fugue movement still carries no key of its own, which is how the wrong work
+key reached it; correcting the work key corrects both readings.
+
+**"Check whether other WTC work keys were loaded from a neighbouring work the same way" -- done, and
+873 is the only one.** All 48 WTC work keys were read off the catalogue and compared with the
+chromatic order of the two books. Three rows differ from a naive expectation and only one is a
+defect:
+
+| work | catalogue | verdict |
+|---|---|---|
+| BWV 853 (I/8) | `E♭ minor / D♯ minor` | **correct** -- Bach writes the prelude in E♭ minor and the fugue in D♯ minor, and the compound label says so |
+| BWV 877 (II/8) | `D♯ minor` | **correct** -- WTC II's eighth pair is D♯ minor, not E♭ minor |
+| BWV 873 (II/4) | `C♯ major` | **the defect**, fixed here |
+
+BWV 853's compound label is accurate but is not a single key string; whether every downstream reader
+parses it is a separate question this drain did not test.
+
+**Left `open` for the same reason as #0475** (same commit): the stored key only changes on a corpus
+rebuild, which needs the DB deleted (#0473), would pull in a roster that has moved underneath it, and
+waits on the operator's corpus-freeze ruling. The countersubject figure mine's 7 affected windows
+re-mine with it.
