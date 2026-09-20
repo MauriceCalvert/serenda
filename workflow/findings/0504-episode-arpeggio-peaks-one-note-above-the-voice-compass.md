@@ -1,7 +1,7 @@
 ---
 id: 504
 slug: episode-arpeggio-peaks-one-note-above-the-voice-compass
-severity: low
+severity: medium
 disposition: open
 scope: episode (the certified-arpeggio realiser and its register seat), planner.register (the apex the frame plans)
 rules: [L003, E010]
@@ -65,3 +65,59 @@ It is a different subsystem from the close #0481 fixed, at a hundredth of the ra
 reaches every episode's register seat -- the neighbourhood of #0466 (hand spacing lurching between
 entries and episodes) and #0439 (the operator's ear on invention episodes), either of which may
 share the seat. Low severity: one note, one piece in a hundred and sixty.
+
+
+## ROOT, TRACED AND MEASURED (2026-09-20 drain) -- and it is NOT the octave assignment
+
+The fix sketch above points at `episode_planner_octaves._assign_octaves` calling
+`nearest_register_octave` without its `compass` argument. **That is not the cause**, and the seat is
+not chosen there at all: a `plain certified arpeggio` is seated by `render_certified_arpeggio`,
+which ranks candidates through `rank_seated_refusing` -> `certify_slice.seat_faults` -> `check_piece`
+with `_voice_ranges` -- the actuators' real compasses, and `range` IS in `_SEAT_HARD_KINDS`. The gate
+is present, correctly wired, and it passed this seat.
+
+**It passed because it judged a different note.** Instrumenting the winning candidate at the
+repro's rep (invention C/1009, episode bars 36-37, `device=dominant_prep`, rep onset 35):
+
+| | voice 0 (soprano), first four notes |
+|---|---|
+| what the SEAT GATE realised | 86, **89**, 86, 81 |
+| what the piece RENDERED | 86, **90**, 86, 81 |
+| compass | (53, 89) |
+
+One semitone, on one note, and it is the whole finding. The slot is **V/V -- a D major chord in C**.
+The candidate is built in DEGREES (`_chord_at` returns `scale.index(slot.root_pc) + 1`, so the chord
+is "degree 2" and its third is degree 4 = F), and `theory.harmony_realise.realise_statement_voices`
+spells those degrees in the plain key: F natural, MIDI 89, exactly ON the ceiling, no fault. The
+renderer then applies the slot's raised natural and sounds F#, MIDI 90, one over.
+
+So the arpeggio's own model of this chord is **D minor** while the piece sounds **D major**. The
+range error is the visible symptom of that; every other check `seat_faults` runs -- parallels,
+dissonance, masked resolution -- is being judged on the same mis-spelled surface wherever a grid
+chord carries a raised natural. That is why this is no longer `low`.
+
+`_all_slots_diatonic` does not catch it: off a modulating episode it is called with
+`whole_chord=False`, so it tests only that the chord's ROOT is diatonic. D is; its third is not.
+
+### What a fix has to do, and why it was not done here
+
+`realise_statement_voices` ALREADY takes what is needed: an optional fifth element on each voice,
+`alterations: list[int] | None`, a per-note chromatic delta, documented as byte-identical when absent.
+So the shape of the fix is to build the arpeggio's candidate voices carrying the slot's alteration
+per note, and the gate then judges what will sound.
+
+The obstacle is where the candidates are built. `counterpoint.arpeggiate.arpeggio_dovetail_candidates`
+works purely in degrees and receives only `chord_at: (onset) -> (degree, slot_start)`; the pitch
+classes, and therefore `raised_natural_pcs`, never reach it. Threading the alteration means changing
+that contract and every SliceVoice construction site in a module the certified-exchange path shares.
+
+Two narrower routes were considered and REJECTED, so they are not re-proposed:
+
+* **Tighten the seat compass by a semitone.** A magic margin for a case that is not about margins.
+* **Pass `whole_chord=True` always**, so a chord with any non-diatonic member declines the arpeggio.
+  It would remove the symptom by removing the music: every secondary-dominant episode rep would fall
+  through to the joint path, and the arpeggio the renderer spells there is CORRECT -- a proper D
+  major. Only the gate's copy of it is wrong.
+
+The repro is unchanged and still fires on master (`invention C/1009`, bar 36 beat 1.5, F#6 outside
+F1-F6, the piece's only error).

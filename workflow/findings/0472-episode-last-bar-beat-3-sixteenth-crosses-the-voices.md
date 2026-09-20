@@ -90,3 +90,17 @@ seed -- but the rate claim ("UNCHANGED") was read off an intermediate build and 
 Twelve invention cells plus duetto G/1 and sinfonia C/1000 composed without this gate firing once.
 The defect is seed-and-geometry dependent and both sessions moved the geometry, so its absence here
 is no evidence that the producing seat is fixed. It is not.
+
+
+## The first repro no longer fires (2026-09-20 drain)
+
+`invention Dm, 2-bar subject, seed 1000` -- the row this finding calls "reproduces on master" --
+composes clean on master `de0bf2cb`: 37 bars, **0 errors**, 6 warnings, no crossing. Between the
+filing and now, #0481's seat clamp, #0490's carried arrivals, W1/W2's episode layout and #0505's
+far-point pile have all moved the geometry, which is exactly the sensitivity this finding already
+documents ("different seeds reach the same defect").
+
+So the finding currently has **no live repro**, and the table above must not be read as one. That
+does not close it: the producing seat is unfixed and the gate will fire again. Whoever takes it
+should sweep first (the last sightings were 3 of 80 invention seeds) and work from a repro found
+on the tip, not from these rows.
