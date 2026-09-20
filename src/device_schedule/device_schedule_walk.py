@@ -22,7 +22,7 @@ from typing import Callable
 from device_schedule.device_schedule_grammar_load import Member, ScheduleGrammar
 
 _TERMINAL: frozenset[str] = frozenset({"D.close", "END"})
-_MAX_DEVICES = 100          # defensive bound; R<1 makes the continue-prob R^k vanish long before
+MAX_DEVICES = 100          # defensive bound; R<1 makes the continue-prob R^k vanish long before
 
 
 def _degenerate(member: Member) -> tuple[dict[str, int], dict[str, dict[str, int]]]:
@@ -77,7 +77,7 @@ def _walk_by_r(
     cur: str = _sample(rng, start_dist())
     plan: list[str] = []
     m: float = 1.0
-    while cur not in _TERMINAL and len(plan) < _MAX_DEVICES:
+    while cur not in _TERMINAL and len(plan) < MAX_DEVICES:
         plan.append(cur)
         m *= r
         develop = {k: v for k, v in succ_dist(cur).items() if k not in _TERMINAL}
@@ -93,6 +93,7 @@ def _walk_to_length(
     bars_of: Callable[[str], int],
     start_dist: Callable[[], dict[str, float]],
     succ_dist: Callable[[str], dict[str, float]],
+    max_devices: int = MAX_DEVICES,
 ) -> list[str]:
     """Length-TARGETED walk: draw mined devices (the seed varies WHICH, from the real transitions)
     until their spans fill ~*target_bars* -- the BODY the walk is asked for -- then cadence. The
@@ -104,7 +105,7 @@ def _walk_to_length(
     cur: str = _sample(rng, start_dist())
     plan: list[str] = []
     acc: int = 0
-    while cur not in _TERMINAL and len(plan) < _MAX_DEVICES:
+    while cur not in _TERMINAL and len(plan) < max_devices:
         plan.append(cur)
         acc += bars_of(cur)
         develop = {k: v for k, v in succ_dist(cur).items() if k not in _TERMINAL}
@@ -125,12 +126,21 @@ def walk_schedule(
     target_bars: int | None = None,
     bars_of: Callable[[str], int] | None = None,
     forbid_start: frozenset[str] = frozenset(),
+    max_devices: int = MAX_DEVICES,
 ) -> list[str]:
     """Walk the schedule -> a device plan (list of devices, terminated by D.close).
 
     *target_bars* (with *bars_of*, a device span-cost) selects the LENGTH-TARGETED walk: the plan is
     drawn to fill ~target_bars regardless of R, so length is a request the seed fills (any seed ->
     ~target_bars). Omit it and length is EMERGENT from R (the per-seed spun-tour length).
+
+    *max_devices* caps how many devices the LENGTH-TARGETED walk may draw, for a caller whose
+    consumer cannot lay out an arbitrary number of them: the imitative development charges every
+    block a whole subject statement plus an episode, so past a certain count no layout exists and
+    filling the target would draw a walk that is refused every time
+    (`planner.development_walk.affordable_devices`). It defaults to the defensive bound, so every
+    caller that does not pass it -- the prelude's own schedule among them -- is byte-identical.
+    Capping the DRAW is not shortening a block (L021): the walk stops, it is never trimmed.
 
     *forbid_start* names devices that may NOT be the FIRST device: their mass is dropped from the
     start distribution and it is renormalised (the transition tables are untouched, so a forbidden
@@ -174,5 +184,5 @@ def walk_schedule(
             "the drawn devices have filled the target")
         return _walk_to_length(
             rng=rng, target_bars=target_bars, bars_of=bars_of,
-            start_dist=start_dist, succ_dist=succ_dist)
+            start_dist=start_dist, succ_dist=succ_dist, max_devices=max_devices)
     return _walk_by_r(rng=rng, r=r, start_dist=start_dist, succ_dist=succ_dist)

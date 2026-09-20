@@ -19,6 +19,7 @@ import pytest
 from common.constants import DOMINANT_PREP_BARS_FINAL, MIN_EPISODE_BARS
 from composition_model.base import CompositionModel
 from composition_model.imitative import ImitativeModel
+from planner.development_walk import affordable_devices, tileable_bars
 from planner.key_planner import allocate_key_bars
 from tests.formal_planner_fixtures import make_brief
 
@@ -85,3 +86,36 @@ def check_the_floor_does_not_bind_on_the_subjects_the_repertoire_composes() -> N
     for subject_bars in (1, 2):
         brief = make_brief(subject_length_bars=subject_bars)
         assert ImitativeModel().minimum_body_bars(brief=brief) < 30
+
+
+# ---------------------------------------------------------------------------
+# The development's own two bounds (#0495): what the blocks GET, and how many they may be
+# ---------------------------------------------------------------------------
+
+
+def check_the_walk_is_sized_to_the_bars_the_blocks_get_not_the_span() -> None:
+    """An interior cadence owns its bars, so the span and the tileable count differ. Before #0490
+    every imitative genre was continuous-flow and they were equal, which is why the walk could be
+    drawn against the raw span without anyone noticing."""
+    assert tileable_bars(
+        first_bar=9, last_bar=35, boundaries=frozenset({16, 23, 30}),
+        cadence_bars=frozenset({22, 29})) == 25
+    assert tileable_bars(
+        first_bar=9, last_bar=35, boundaries=frozenset({16, 23, 30}),
+        cadence_bars=frozenset()) == 27
+
+
+def check_the_device_budget_is_what_the_span_can_lay_out_as_blocks() -> None:
+    """25 tileable bars at 6 bars a block is 4 blocks; three of the four arrival segments must
+    keep one for themselves, so the walk may carry ONE device. That is the 4-bar Scarborough
+    subject, and it is why its development is all ground."""
+    assert affordable_devices(tileable=25, segments=4, minimum=6) == 1
+    # A 1-bar subject over the same journey: 9 blocks, budget 6 -- roughly twice what a walk of
+    # the inventions grammar draws, so the cap never binds and no existing piece moves.
+    assert affordable_devices(tileable=28, segments=4, minimum=3) == 6
+
+
+def check_the_device_budget_never_falls_below_one() -> None:
+    """A walk must carry its ground block; a budget of zero would refuse every draw rather than
+    say what is wrong (L021 -- the span floor is `minimum_body_bars`' job, and it refuses there)."""
+    assert affordable_devices(tileable=6, segments=4, minimum=6) == 1

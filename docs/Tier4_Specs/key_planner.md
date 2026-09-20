@@ -36,6 +36,10 @@ that centre. A composition_model may BOUND the draw through its `journey_bounds`
 - `last_area_min_bars` -- bars reserved after the last arrival;
 - `first_arrival_min_bar` -- the earliest the first arrival may sit.
 
+The imitative `min_area_bars` also pays for the CARRIED interior cadence, which resolves at the
+next arrival minus one and so takes the area's last bar (#0490; `cadence_interior_span`). It is 0
+for a continuous-flow genre.
+
 `minimum_total_bars` (same module, same three keywords, same defaults) is that clamp solved for
 `total_bars`: the shortest body a given arrival count fits in. `formal_planner` floors the length
 draw by it through `CompositionModel.minimum_body_bars`, so a body can never be drawn that its own

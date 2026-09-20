@@ -49,7 +49,7 @@ inverts; 78 now.
 
 The floor is TIGHT, and `max(drawn, floor)` PINS the body to it. The piece is four bars of
 subject and two of episode, six times over, for forty bars, with no phrase of any other length
-anywhere: the entry GRID fingerprints W1 deleted, rebuilt by arithmetic. Filed #0494 with the two
+anywhere: the entry GRID fingerprints W1 deleted, rebuilt by arithmetic. Filed #0495 (filed as #0494; renumbered and RE-DIAGNOSED on the 2026-09-20 rebase) with the
 candidate fixes (redraw from the distribution restricted to `[floor, inf)`; or reserve panel room
 explicitly) and the ruling that picks between them -- whether a 4-bar subject SHOULD have sequence
 panels between its statements at all.

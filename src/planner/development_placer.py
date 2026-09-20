@@ -43,8 +43,10 @@ from planner.development_walk import (
     blocks_fit,
     draw_walk,
     exchange_panels,
+    affordable_devices,
     has_ground,
     tile_development,
+    tileable_bars,
 )
 from tracer import NULL_TRACER, Tracer
 
@@ -106,11 +108,21 @@ def _blocks(
     far_point: int | None = far_point_bar(key_journey=key_journey, span=span)
     tonic_return: int = tonic_return_bar(key_journey=key_journey)
     minimum: int = entry_bars + MIN_EPISODE_BARS
+    tileable: int = tileable_bars(
+        first_bar=dev_start, last_bar=last_bar, boundaries=boundaries,
+        cadence_bars=cadence_bars)
     rng: random.Random = random.Random(brief.seed + SEED_FORM_WALK_SALT)
     rejected: Counter = Counter()
     for attempt in range(1, WALK_ATTEMPTS_MAX + 1):
         devices: tuple[str, ...] = draw_walk(
-            grammar=grammar, rng=rng, span_bars=len(span), bars_of=bars_of)
+            grammar=grammar, rng=rng, bars_of=bars_of,
+            # Not `len(span)`: an interior cadence owns its bars and the blocks tile what is
+            # left, so the walk is drawn against the bars it can actually occupy (#0490 made
+            # that set non-empty for the invention), and it carries no more devices than that
+            # many bars can be laid out as blocks (#0495).
+            span_bars=tileable,
+            max_devices=affordable_devices(
+                tileable=tileable, segments=len(boundaries) + 1, minimum=minimum))
         if not has_ground(devices=devices):
             rejected["no ground block"] += 1
             continue

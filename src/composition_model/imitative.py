@@ -18,6 +18,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from common.constants import (
+    CADENCE_TEMPLATES_PATH,
     DOMINANT_PREP_BARS_FINAL,
     MIN_EPISODE_BARS,
     SEED_FORM_JOURNEY_SALT,
@@ -58,6 +59,7 @@ from planner.development_placer import plan_development
 from planner.entry_planner_spans import _entry_bars, _recap_bar
 from planner.exhibition_ledger import build_ledger, exhibition_line, mark_exchanges
 from imitative.imitative_journey import draw_route, invention_dwell
+from cadence.cadence_interior_span import interior_arrival_bars
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import arrival_count
 from planner.key_planner_arrival_jitter import minimum_total_bars
@@ -216,12 +218,21 @@ class ImitativeModel(CompositionModel):
         `brief.subject_length_bars` is the frame the subject library is INDEXED by, so it is the
         statement's length; `build_spans` asserts the identity against the drawn pair."""
         entry_bars: int = brief.subject_length_bars
+        # An area states the subject, runs the shortest renderable episode, and -- since #0490
+        # took the invention out of the continuous class -- gives up its last bar to the CARRIED
+        # interior cadence that resolves at the next arrival minus one. Those bars are owned by
+        # the cadence and `development_tiler` tiles around them, so an area that did not pay for
+        # its cadence bar is an area the tiler cannot fit a block in.
+        min_area: int = entry_bars + MIN_EPISODE_BARS + interior_arrival_bars(
+            brief=brief, templates_path=CADENCE_TEMPLATES_PATH)
         return {
-            "min_area_bars": entry_bars + MIN_EPISODE_BARS,
+            "min_area_bars": min_area,
             "last_area_min_bars": (
                 2 * entry_bars + MIN_EPISODE_BARS + DOMINANT_PREP_BARS_FINAL),
-            "first_arrival_min_bar": (
-                1 + brief.voice_count * entry_bars + entry_bars + MIN_EPISODE_BARS),
+            # The exposition, then one whole area: the first arrival sits a full `min_area` past
+            # the exposition, written as that term so the two cannot drift (the bug this line
+            # carried until 2026-09-19 was exactly a restatement that had).
+            "first_arrival_min_bar": 1 + brief.voice_count * entry_bars + min_area,
         }
 
     def minimum_body_bars(self, *, brief: ResolvedBrief) -> int:

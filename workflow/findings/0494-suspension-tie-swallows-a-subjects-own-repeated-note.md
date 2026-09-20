@@ -1,5 +1,5 @@
 ---
-id: 493
+id: 494
 slug: suspension-tie-swallows-a-subjects-own-repeated-note
 severity: high
 disposition: implemented
@@ -8,7 +8,7 @@ rules: [A007, D008]
 blocked_by: []
 ---
 
-<!-- filed as #0491 on s/mid-subject-import; renumbered to #0493 on integration, master having taken that id (CLAUDE.md: cross-branch id collisions are expected; the integrator renumbers). -->
+<!-- filed as #0491 on s/mid-subject-import, renumbered to #0493, and renumbered again to #0494 on the 2026-09-20 rebase: master took 0492 for the solo_line integration finding and the branch shifted by one (CLAUDE.md: cross-branch id collisions are expected; the integrator renumbers). -->
 
 # The suspension tie identified a suspension by its silhouette, and rewrote 17% of the library
 

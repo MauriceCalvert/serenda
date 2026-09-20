@@ -488,11 +488,36 @@ exactly when that window is non-empty at the first arrival. Solved for the total
 **The two authorities agree exactly, and that is the check that the number is derived rather than
 tuned.** At the floor the development span comes out at `min_area_bars * (arrivals + 1)` — the
 placer's own stated necessary bound ("with N key arrivals splitting the span this needs at least
-`minimum * (N + 1)` bars"). Worked: Dm, 4-bar subject, 2 voices, `Dm-Am-F-Dm` → floor 38, journey
-1/15/21/27, development 9–32 = 24 bars in four 6-bar segments, and the conditioned draw finds
-`[D.trade, D.imitate]` — two GROUND-class devices, no panel — on attempt 6. A panel would need
-its own `minimum` on top of the segment's ground block, which 6 bars cannot hold; that is the
-draw's condition working, not a defect.
+`minimum * (N + 1)` bars").
+
+**`min_area_bars` also pays for the interior cadence** (2026-09-20, after #0490). An area gives up
+its LAST bar to the carried comma that resolves at the next arrival minus one, and
+`development_tiler` tiles around those bars, so an area that did not reserve one is an area no
+block fits in. `cadence_interior_span.interior_arrival_bars` reads the span off the templates (the
+carried family declares one bar in every metre, and the assert holds the members to one number)
+and returns 0 for a continuous-flow genre — which is every imitative genre except the invention,
+so nothing else moves. Worked: Dm, 4-bar subject, 2 voices, `Dm-Am-F-Dm` → `min_area` 7, floor 41,
+journey 1/16/23/30, development 9–35.
+
+### 4.7b The development's own two bounds (#0495)
+
+The span is not what the blocks get, and the blocks are not free:
+
+- **`development_walk.tileable_bars`** — an interior cadence owns its bars, so `draw_walk` is
+  targeted at what `segments_of` leaves, read off that same function. Equal to the raw span for
+  every continuous-flow genre, which is why the difference went unnoticed until #0490.
+- **`development_walk.affordable_devices`** — `tileable // minimum` blocks is all the span can
+  hold, less the ground each unreached arrival segment keeps, and `walk_schedule` takes that as
+  `max_devices` (defaulting to its old defensive bound, so the prelude's schedule is untouched).
+
+The second exists because the tiler's block floor is SUBJECT-relative while the grammar's device
+spans are bar-absolute. The inventions grammar was mined on 1- and 2-bar subjects: a device costs
+about 3 bars and the budget is roughly twice what a walk draws, so the cap never binds. At 4 bars
+every block costs 6 while the walk still adds a device every 3 bars — it over-populates two to one
+at EVERY length, and no body length converges. Capping the draw is not a shortened block (L021):
+the walk stops, and the ground takes the bars it would have filled, which is what a ground is. The
+result is an all-ground development (four trade blocks for the 4-bar subject); whether that is
+what a long subject should sound like is #0495's open ruling.
 
 ### 4.8 The episode planner — device-driven choices (`episode_planner_build`, new `episode_planner_material.py`)
 

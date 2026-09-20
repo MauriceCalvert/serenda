@@ -169,14 +169,14 @@ def draw_final(
 # clausula -- the bass line IS the harmony (#0393), so varying it would vary what the cadence MEANS
 # rather than how it is said -- and differs above it in contour, rhythm and note count. A metre
 # declares as many of them as it can carry; `templates_for_metre` is what says which.
-_CARRIED_FAMILY: tuple[str, ...] = ("comma_corrente", "comma_cantizans", "comma_puntata")
+CARRIED_FAMILY: tuple[str, ...] = ("comma_corrente", "comma_cantizans", "comma_puntata")
 
 
 def _carried_gesture(*, available: frozenset[str], exclude: frozenset[str], variant: int) -> str:
     """The carried gesture for one interior: a family member this piece has not sounded yet."""
-    offered: list[str] = [name for name in _CARRIED_FAMILY if name in available]
+    offered: list[str] = [name for name in CARRIED_FAMILY if name in available]
     assert offered, (
-        f"a carried interior needs one of {list(_CARRIED_FAMILY)} for this metre, but none is "
+        f"a carried interior needs one of {list(CARRIED_FAMILY)} for this metre, but none is "
         f"declared (available={sorted(available)}); add the metre to data/cadences/templates.yaml")
     fresh: list[str] = [name for name in offered if name not in exclude]
     return (fresh or offered)[variant % len(fresh or offered)]  # lawcheck: L028 a plain index into a list of gesture names, not a musical quantity

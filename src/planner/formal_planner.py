@@ -217,10 +217,10 @@ def _resolve_body_length(
     # This is a FLOOR on the drawn value, which is the honest description: the canonical form
     # would draw from the distribution already restricted to [floor, inf) so the length still
     # varied with the seed instead of pinning to the floor. It is not done here because pinning
-    # has a musical consequence that needs the ear, not a refactor -- a development at exactly
-    # the floor has room for one block per key area and no panel, so it comes out as a uniform
-    # statement+episode clock (finding #0494). The floor itself is not a preference that could be
-    # relaxed: a body under it cannot have its own key journey allocated at all.
+    # has a musical consequence that needs the ear, not a refactor (#0495). The floor itself is
+    # not a preference that could be relaxed: a body under it cannot have its own key journey
+    # allocated at all. It is also NOT sufficient for a subject much longer than the ones the
+    # device grammar was mined on -- #0495 has that arithmetic, and it is a ruling, not a bound.
     # It does NOT refuse a subject the genre's authored range cannot house. "An imported subject
     # must be dealt with, regardless" (operator, 2026-09-19): refusing a long subject at IMPORT
     # time was proposed and rejected, and refusing it here is the same refusal moved one seam

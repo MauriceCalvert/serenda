@@ -109,7 +109,7 @@ is a third thing entirely -- skeletons were solved and none certified.
 ## A frame is more than its bars
 
 The line frame cannot be built outside 4/4: the countersubject figure mine records the crotchet beat
-of a 4/4 bar and nothing else (finding #0492). Since the INVENTION draws the line frame, a non-4/4
+of a 4/4 bar and nothing else (finding #0493). Since the INVENTION draws the line frame, a non-4/4
 import is reachable only through a brief that sets `invertible: true`, and even then the imitative
 Form's inversion device hits the same mine -- so an imitative piece in 3/4 cannot be composed today.
 The invertible frame itself sweeps fine in any metre; only the mined figures are 4/4.

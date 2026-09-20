@@ -1,5 +1,5 @@
 ---
-id: 492
+id: 493
 slug: countersubject-figure-mine-is-4-4-only
 severity: medium
 disposition: open
@@ -8,7 +8,7 @@ rules: []
 blocked_by: []
 ---
 
-<!-- filed as #0490 on s/mid-subject-import; renumbered to #0492 on integration, master having taken that id (CLAUDE.md: cross-branch id collisions are expected; the integrator renumbers). -->
+<!-- filed as #0490 on s/mid-subject-import, renumbered to #0492, and renumbered again to #0493 on the 2026-09-20 rebase: master took 0492 for the solo_line integration finding (CLAUDE.md: cross-branch id collisions are expected; the integrator renumbers). -->
 
 # The countersubject figure mine is 4/4-only, so no imitative piece can be composed in 3/4
 

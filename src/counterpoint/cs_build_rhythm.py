@@ -14,7 +14,7 @@ per-beat rows, so nothing here knows what a bar is. Any x/4 metre therefore work
 crotchet beats -- and the metre decides only the beat COUNT. A denominator other than 4 is a different beat (6/8's
 is a dotted crotchet) and genuinely has no patterns; that refuses.
 
-Caveat, recorded rather than hidden (#0492): the mine's `beat_patterns` table was filtered by the MINER to 4/4
+Caveat, recorded rather than hidden (#0493): the mine's `beat_patterns` table was filtered by the MINER to 4/4
 movements (183 of its 420 beats), a metre test standing in for a beat-length test, so Bach's own 3/4 and 2/4
 crotchet beats are missing from it while its sibling tables pool every metre. Drawing a 3/4 line here uses
 patterns measured on 4/4 crotchet beats -- sound on the crotchet-beat abstraction the whole table is built on,

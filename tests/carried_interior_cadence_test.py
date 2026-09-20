@@ -14,7 +14,7 @@ from cadence.cadence_template import bass_harmonic_rhythm
 from common.constants import CADENCE_WEIGHT_PATH
 from common.constants_root import _ROOT
 from cadence.cadence_grammar import load_weight_model
-from cadence.cadence_select import _CARRIED_FAMILY
+from cadence.cadence_select import CARRIED_FAMILY
 from planner.cadence_planner_octaves import _DESCENT_TEMPLATES
 from common.constants import CADENCE_BROADENING_DURATIONS
 from theory.sg_constants import VALID_DURATIONS
@@ -32,7 +32,7 @@ def _both(metre: tuple[int, int]):
 def _family(metre: tuple[int, int]) -> dict:
     """Every carried member this metre declares, by name."""
     out: dict = {}
-    for name in _CARRIED_FAMILY:
+    for name in CARRIED_FAMILY:
         try:  # lawcheck: L001 load_cadence_template signals an undeclared metre by raising
             out[name] = load_cadence_template(
                 templates_path=_TEMPLATES, name=name, metre=metre)
@@ -83,25 +83,25 @@ def check_a_carried_draw_does_not_repeat_a_gesture_while_one_is_fresh() -> None:
     member the first did not. Falsifiable against the one-template build, where both arrivals
     were the same object."""
     model = load_weight_model(CADENCE_WEIGHT_PATH)
-    available = frozenset({"comma", "half_cadence", *_CARRIED_FAMILY})
+    available = frozenset({"comma", "half_cadence", *CARRIED_FAMILY})
     first = draw_interior(
         weight_model=model, slot=_SLOT, available=available, variant=0, carried=True)
     second = draw_interior(
         weight_model=model, slot=_SLOT, available=available, variant=0, carried=True,
         exclude=frozenset({first.template}))
     assert second.template != first.template
-    assert second.template in _CARRIED_FAMILY
+    assert second.template in CARRIED_FAMILY
 
 
 def check_a_spent_family_repeats_rather_than_degrading() -> None:
     """L021: with every member spent the draw stands on one again -- it never falls back to the
     stamp, which is the halt the whole finding exists to remove."""
     model = load_weight_model(CADENCE_WEIGHT_PATH)
-    available = frozenset({"comma", "half_cadence", *_CARRIED_FAMILY})
+    available = frozenset({"comma", "half_cadence", *CARRIED_FAMILY})
     drawn = draw_interior(
         weight_model=model, slot=_SLOT, available=available, variant=0, carried=True,
-        exclude=frozenset(_CARRIED_FAMILY))
-    assert drawn.template in _CARRIED_FAMILY, drawn.template
+        exclude=frozenset(CARRIED_FAMILY))
+    assert drawn.template in CARRIED_FAMILY, drawn.template
 
 
 def check_the_soprano_moves_where_the_stamps_did_not() -> None:
