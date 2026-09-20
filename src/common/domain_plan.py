@@ -77,7 +77,7 @@ class EntrySpec:
     treatment:  str                          # see TREATMENT_VOCABULARY
     register:   dict[int, tuple[int, int]]   # voice_index -> (min_midi, max_midi)
     delay:      Fraction | None              # stretto/imitation offset in beats; None for all other treatments
-    entry_bars: int                          # bars occupied: ceil(sum(pair.subject_durations) / pair.bar_length)
+    entry_bars: int                          # bars OCCUPIED: ceil((subject span + delay) / bar_length) -- the delay counts, because the follower starts a delay in and still owes the whole subject (entry_planner_build._occupied_bars, #0500)
     octaves:    dict[int, list[int]]         # voice_index -> [octave per note in that voice's rendered sequence]
     # (offset from the entry's start, key) at 0 and at each key change INSIDE the entry; empty when the whole
     # entry sounds in local_key. Set only on the exposition's tonal answer, whose head notes answered at the

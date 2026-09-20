@@ -2,7 +2,7 @@
 id: 500
 slug: the-stretto-follower-is-cut-at-the-barline-after-two-notes
 severity: high
-disposition: open
+disposition: implemented
 scope: EVERY delayed entry (stretto, mirror_stretto) in every genre; W2's exhibition ledger
 rules: [L030]
 blocked_by: []
@@ -192,3 +192,114 @@ The shape of the gate that is missing already exists in the repo, on another pat
 "every dux note must have exactly one comes note a `distance` later, so a comes that deviates by a
 single note fails in both directions at once" -- and it is called unguarded from
 `composition_model/canon_model.py:187`. The imitative entry path has no equivalent.
+
+## Step 2 attempted: the fix is right, the RESERVATION is a bar short (2026-09-20)
+
+**The change, in the working tree and NOT committed.** `entry_planner_build._occupied_bars`
+stamps the true footprint on each grid candidate, where the delay is first known:
+`entry_bars` for an undelayed entry, `ceil((subject span + delay) / bar_length)` for a delayed
+one. That is `entry_bars` or `entry_bars + 1` and never more, because the certifier bounds a
+delay at half the subject's span. Every per-entry consumer then reads one honest footprint --
+the renderer's write window, the episode gap finder, the checker's R016 spans, the harmonic
+windows, the overlap dedup -- with no change to any of them.
+
+It also fixes #0466's second half for free: `entry_planner_build`'s seat grid renders each
+candidate and ranks it by `check_piece`, so with the candidate now rendered WHOLE a longer delay
+no longer hides its own notes from the tally.
+
+**It works, and then the piece refuses.** Invention C/1000 pinned `prize_C_24_1000`:
+
+```
+L2 Entry   bar 33 C stretto voice=1 cause=peroration     <- now occupies bars 33-34
+L2 Episode bars 35-35 C -> C device=dominant_prep        <- was bars 34-35
+FAILED: rhythm_grid must have >= 2 positions, got 1
+```
+
+The entry takes its second bar, the gap finder correctly yields it up, and the D major arpeggio
+that used to overwrite the follower is gone. What breaks is downstream: the dominant preparation
+is left ONE bar and `episode.solver_path:917` refuses a window that small. Filed separately as
+**#0502** -- three constants disagree about the shortest episode
+(`DOMINANT_PREP_BARS_INTERMEDIATE = 1`, `MIN_EPISODE_BARS = 2`, the solver's `>= 2`), and
+`_recap_bar`'s `latest_slot` reaches that 1-bar prep on master with no entry change at all.
+
+**This is the first follow-on fault, so the attempt stops here** (way_of_working: a fix that
+spawns a new fault is the coupled-space signal; the cure is analysis, not another tweak).
+
+### The root of the follow-on, and why it cannot be patched locally
+
+The footprint is stamped correctly. What is a bar short is the RESERVATION:
+`entry_planner_spans._recap_bar` places the peroration at
+`final_start - entry_bars - DOMINANT_PREP_BARS_FINAL`, budgeting one bar for an entry that will
+need two.
+
+It cannot simply be told the delay, because the order is circular:
+
+```
+pero_bar = _recap_bar(..., entry_bars)          # the bar, from the RESERVED width
+treatment, combination = treatment_for(
+    ..., on_structural_arrival=_on_structural_arrival(bar=pero_bar, ...))   # needs the bar
+delay = _owed_delays(combination)                # the delay comes from the treatment
+```
+
+The bar is needed to choose the treatment, and the treatment determines the delay that decides
+how wide the bar must be.
+
+### Three ways out, each a change to the FORM, each the operator's
+
+1. **Reserve the worst case always.** A peroration (and a development pile) reserves
+   `entry_bars + 1`. Deterministic, no circularity, one line. Cost: every piece's peroration
+   moves a bar earlier, including pieces that never draw a stretto -- so every layout changes,
+   not just the delayed ones.
+2. **Two-pass placement.** Place provisionally, take the treatment, re-place if the footprint
+   grew. Cost: `on_structural_arrival` was computed at the provisional bar, so the treatment can
+   change when the bar moves; it needs a fixed point or a stated tie-break, and can oscillate.
+3. **Make the treatment bar-independent**, so it is chosen before the slot. Cost: it changes what
+   the exhibition ledger places where, which is W2's own subject matter.
+
+(1) is the smallest and the most predictable, and its cost is exactly the "every piece
+re-renders" that step 2 was always going to carry. (2) is the least disruptive to pieces that
+never stretto and the most likely to surprise. Both need his ear afterwards either way.
+
+
+## Resolution (2026-09-20): the stretto sounds
+
+Two changes, neither of which counts bars.
+
+1. **`entry_planner_build._occupied_bars`** stamps an entry's true footprint on each grid
+   candidate, at the one place the delay is first known: `entry_bars` for an undelayed entry,
+   `ceil((subject span + delay) / bar_length)` for a delayed one -- `entry_bars` or
+   `entry_bars + 1` and never more, since the certifier bounds a delay at half the subject's
+   span. Every per-entry consumer then reads one honest footprint with no change to any of them:
+   the renderer's write window, the episode gap finder, the checker's R016 spans, the harmonic
+   windows, the overlap dedup.
+
+2. **`render_grids_tile._tiled_tail_grid`** renders a directed tail in a window of any size
+   (#0502). Without it the widened entry left the dominant preparation one bar and the episode
+   solver refused it -- which the first attempt read as "the reservation is a bar short" and
+   proposed to fix by moving the peroration. The operator refused that framing: *"the number of
+   bars before/after is irrelevant. the solution must be canonical for N-bar episodes."* He was
+   right, and the bar arithmetic never had to change.
+
+(1) also closes #0466's second half: `entry_planner_build`'s seat grid renders each candidate and
+ranks it by `check_piece`, so with candidates now rendered WHOLE a longer delay no longer hides
+its own notes from the tally.
+
+### Measured, by the #0500 gate itself
+
+| piece | before | after |
+|---|---|---|
+| invention C/1000 `prize_C_24_1000` | stretto follower **2 of 7** | **7 of 7**, 0 breaches, 0 errors |
+| duetto C/1000 | 2 strettos breach (7/8 each) | 0 breaches, 0 errors, warnings 2 -> 1 |
+| duetto C/1001 | 2 strettos breach (7/10 each) | 0 breaches |
+| duetto C/1003 | 2 strettos breach (9/11 each) | 0 breaches, 0 errors |
+| invention blind x3 (no delayed entry) | -- | **byte-identical**: same bars, notes and faults |
+| sinfonia C/1000 | -- | unchanged, 0 errors 0 warnings |
+
+The invention's bar 33 now sounds `C4 D4 | E4 C4 G4 G4 G4` in the follower against the leader's
+whole subject -- the first stretto this engine has ever completed, in either genre.
+
+**One seed moved the wrong way.** Duetto C/1001 goes 0 errors to 2: `range -- soprano: F#6 is
+outside this voice's range F1-F6` at bar 49. That is **#0481**'s open class (episode figuration
+above the voice's compass, measured at 16 of 200 pieces), reached because the stretto at bar 47
+now runs into bar 48 and shifts what follows. No new fault class; a re-render landing on a
+pre-existing hole, as the #0497 reshuffle did on #0472 and #0499.
