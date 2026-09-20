@@ -128,3 +128,65 @@ That closes the argument about whose defect the literal pastes are. The seat led
 grid's freedom; where the register leaves none there is nothing to spend, and the counter-line is
 transplanted whole. **Until this finding lands, the fingerprints campaign's W1/W2 audition stays
 blocked on it** -- Bob refuses the piece on this and on W6's episode weight, not on the form.
+
+## MEASURED, 2026-09-20: the seat is chosen by the CHECKER, and the search is mostly theatre
+
+The finding asked for Bach's inter-hand spacing to be measured first. That measurement is NOT what
+was needed, and taking it would have designed against an assumption. What was needed was a
+measurement of OUR OWN engine, and it is decisive.
+
+`tools/probe_entry_seat_freedom.py` re-walks the entry grid's own 4 lead-drops x 9 CS-anchors = 36
+candidates through `_fit_and_assign` and counts the DISTINCT realised (lead octave, partner octave)
+pairs:
+
+| entry | band, lead | band, partner | distinct seats of 36 |
+|---|---|---|---|
+| bar 5, C, v0 leads | (67, 78) | (43, 54) | **4** |
+| bar 9, C, v1 leads | (45, 55) | (69, 79) | **2** |
+| bar 28, C, v1 leads | (55, 63) | (78, 86) | **1** |
+| bar 32, C, v0 leads | (71, 79) | (47, 55) | **4** |
+| bar 21, Dm, v0 leads | (75, 83) | (51, 59) | **2** |
+
+**The 36-candidate search has between one and four real choices.** Thirty-two to thirty-five of
+every thirty-six candidates are duplicates. Two causes compound:
+
+1. **The per-voice bands are NARROWER THAN AN OCTAVE** -- 8 to 11 semitones. A band that cannot
+   hold an octave cannot offer the anchor a second octave to choose between.
+2. **`pl_anchored_octaves` CLAMPS the vertical anchor into the voice's own band** (+/-
+   `PL_ANCHOR_REGISTER_MARGIN_SEMITONES` = 7, the "bounded coupling" of #0015/OD-4). The CS anchor
+   exists to encode the vertical relationship to the lead, and the band overrides it. So the nine
+   anchors from 5 to 24 semitones collapse onto one or two octaves.
+
+That independently confirms the S2b seat ledger's own warning, which reported exactly one clean
+seat at bar 28 -- and it explains it: there is one seat because the search can only reach one.
+
+**And the seat that wins is the one that RENDERS with the fewest faults, not the one the register
+plan asked for.** The code says so in place: *"a register is a soft hint (L003)"*. At bar 5 voice 0
+seats at octave 5 with a band of (67, 78); at bar 32 the same voice's band has moved UP to (71, 79)
+and it seats at octave **4** -- lower, against a higher band, because that candidate rendered
+cleaner. That is Bob's fault in one line: *"Nothing keeps the gap between the hands steady ... I
+hear no plan in the register."* There is a plan; the fault count outranks it.
+
+**It is also the paste mechanism.** Between bar 9 and bar 28 both bands rise by nine to ten
+semitones -- less than an octave -- so the seat QUANTISES to the same octave pair (3, 4) at both,
+and the two entries render note for note identical. An arc that moves the register by less than
+twelve semitones moves the music not at all.
+
+## What this changes about the fix
+
+The earlier note in this finding -- "the fix is register freedom" -- is right but too vague, and
+the S2b seat ledger's premise (that among equally clean candidates one can prefer an unspent seat)
+is now measured: at bar 28 there were no equally clean candidates because there was only ONE
+candidate. Widening the bands alone would hand the fault-ranking more choices without giving it a
+reason to prefer any, so the seat would still be chosen by the checker.
+
+The shape the fix has to take is the one #0464 already took for the EXPOSITION and which its
+resolution states: **the register is ONE decision for the pair, made at plan time, and the
+realisation gate refuses what does not seat rather than ranking seats by fault count.** #0464 walks
+candidate registers and takes the first at which EVERY event seats; the development entry needs the
+same, with the pair's spacing as the thing decided rather than each voice's band.
+
+**And #0464's other lesson governs: the RANKING was decided by blind Bob, not by the first design.**
+Its first design lowered the whole exposition and Bob refused it ("a tenor statement"); the built
+one keeps the subject's band and drops the answer. So the development entry's ranking is an ear
+question too, and must not be settled on paper here.
