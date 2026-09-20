@@ -39,6 +39,14 @@ _ANNOTATION_KEYS: frozenset[str] = frozenset({"preludes", "basis", "note", "sour
 _UNSOURCED_NUMBER_KEYS: frozenset[str] = frozenset({"schema_version"})
 _MINED_SUFFIX: str = ".yaml"
 _M007_LINES: int = 200
+# The preludes an entry may declare. R1's three are what a piece is COMPOSED from; this is what a
+# promoted number may be MEASURED over, and the two stopped being the same list at R10's S9. The
+# `sequential` archetype is attested by BWV 1009 and BWV 1010, and 1010 is excluded from R1 for its
+# home share and its key itinerary, not for its phase structure -- so citing it is honest evidence
+# for a SHAPE while the laws that exclude it still govern what gets written. The gate's purpose is
+# that an entry announce its population; restricting that announcement to R1 was incidental.
+_ATTESTABLE: tuple[str, ...] = ("BWV 1007", "BWV 1008", "BWV 1009", "BWV 1010", "BWV 1011 intro",
+                                "BWV 1012")
 
 
 def _load_yaml(path: Path) -> Any:
@@ -245,8 +253,7 @@ def check_every_entry_says_which_preludes_it_came_from(name: str) -> None:
     for trail, _entry, _base, preludes in _entries(doc, trail=name, base=None, preludes=None):
         assert isinstance(preludes, list) and preludes, f"{trail}: `preludes` is not a list"
         for work in preludes:
-            assert work in ("BWV 1007", "BWV 1008", "BWV 1009"), (
-                f"{trail}: '{work}' is outside the R1 family")
+            assert work in _ATTESTABLE, f"{trail}: '{work}' is outside the mined family"
 
 
 def _cited_mines() -> set[str]:

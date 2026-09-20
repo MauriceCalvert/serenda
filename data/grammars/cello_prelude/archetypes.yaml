@@ -1,0 +1,115 @@
+# The FORM ARCHETYPES -- R10 stage S9, promoted from data/mined/cello_preludes/archetypes.yaml.
+# Every value is a verbatim mined leaf; tests/analysis/cello_prelude_grammar_test.py re-opens the
+# path in each `source` and asserts the two agree. Nothing here is authored.
+#
+# THE GENRE HAS TWO COHERENT FORMS AND A PIECE DRAWS ONE (operator ruling 2026-09-20). This
+# SUPERSEDES form_phases.yaml's tiling: that file bands bars-per-phase at [5.25, 8.8] and the
+# quantity is bimodal with nothing in the interior, so drawing inside the band drew from a void.
+#
+# An archetype carries a SHAPE and no per-piece surface table -- that is what keeps it from being R4
+# again. The split is the SEQUENCE because it is audible; the count is binary across all six preludes
+# (0, 0, 4, 4, 0, 0), so no threshold is chosen and none can be argued over.
+schema_version: 1
+source_base: [archetypes.yaml]
+
+scaling:
+  note: >-
+    the length of a piece is NOT drawn. It is the phase count times the phase length, which is exact
+    in all six preludes: 8 x 5.25 = 42, 12 x 5.25 = 63, 10 x 8.8 = 88, 9 x 10.111 = 91. An archetype
+    scales by ADDING phases at its own fixed phase length, never by stretching them -- `spun`'s 42-
+    and 63-bar members sit at an identical 5.25, so the longer one has four more phases of the same
+    size. This is what retires the length band and the whole feasibility apparatus around it
+  preludes: [BWV 1007, BWV 1008, BWV 1009]
+  exact_in:
+    value: 6
+    source: [scaling, exact_in]
+  of:
+    value: 6
+    source: [scaling, of]
+
+archetypes:
+  spun:
+    note: >-
+      no sequences: the piece spins figuration and stands it on pedal points, and its climax and its
+      close are the same dominant pedal. Short phases, and more of them as the piece grows
+    preludes: [BWV 1007, BWV 1008]
+    attested_by:
+      value: 2
+      source: [archetypes, spun, attested_by]
+    phase_count:
+      value: [8, 12]
+      source: [archetypes, spun, phase_count]
+    phase_bars:
+      note: both members sit on the SAME value; the pair is a band of one number, not a range to draw in
+      value: [5.25, 5.25]
+      source: [archetypes, spun, phase_bars]
+    sequences:
+      value: 0
+      source: [archetypes, spun, sequences]
+    interior:
+      note: >-
+        the interior phases pooled, reduced to KINDS. The mine's own names carry a degree
+        (`spin_in_iii`, `pedal_on_IV_of_v`) which binds a phase to an itinerary the generator may not
+        have drawn, so the vocabulary is what a generator can always honour
+      value: {travel_spin: 6, home_spin: 6, pedal: 4}
+      source: [archetypes, spun, interior]
+    phase_lengths:
+      note: >-
+        the phase LENGTHS attested, as three pools. Within a piece the phases are not equal --
+        BWV 1007's run 5, 4, 6, 3, 6, 6, 6, 6 -- so `phase_bars` above is a mean and cannot be an
+        input. These can: draw a length per phase and the piece's length is their SUM, which is
+        what "scales by adding phases" means literally. Nothing is reconciled afterwards
+      opening:
+        value: {4: 1, 5: 1}
+        source: [archetypes, spun, phase_lengths, opening, counts]
+      interior:
+        value: {3: 1, 4: 4, 5: 4, 6: 4, 7: 2, 8: 1}
+        source: [archetypes, spun, phase_lengths, interior, counts]
+      close:
+        value: {5: 1, 6: 1}
+        source: [archetypes, spun, phase_lengths, close, counts]
+    travel_then_home:
+      note: every travelling spin precedes every home spin -- the key itinerary seen at the phase level
+      value: 2
+      source: [archetypes, spun, travel_then_home, holds]
+  sequential:
+    note: >-
+      four multi-bar melodic sequences, interleaved with the spins rather than blocked, and a close
+      over the TONIC pedal rather than the dominant. Long phases, and few of them
+    preludes: [BWV 1009, BWV 1010]
+    attested_by:
+      value: 2
+      source: [archetypes, sequential, attested_by]
+    phase_count:
+      value: [9, 10]
+      source: [archetypes, sequential, phase_count]
+    phase_bars:
+      value: [8.8, 10.111]
+      source: [archetypes, sequential, phase_bars]
+    sequences:
+      note: >-
+        EXACTLY four, not a share of the interior: 1009 writes four among eight interior phases and
+        1010 four among seven. The count does not scale with the piece
+      value: 4
+      source: [archetypes, sequential, sequences]
+    interior:
+      value: {sequence: 8, travel_spin: 4, home_spin: 2, pedal: 1}
+      source: [archetypes, sequential, interior]
+    phase_lengths:
+      note: >-
+        the phase LENGTHS attested, as three pools. Within a piece the phases are not equal --
+        BWV 1007's run 5, 4, 6, 3, 6, 6, 6, 6 -- so `phase_bars` above is a mean and cannot be an
+        input. These can: draw a length per phase and the piece's length is their SUM, which is
+        what "scales by adding phases" means literally. Nothing is reconciled afterwards
+      opening:
+        value: {6: 1, 14: 1}
+        source: [archetypes, sequential, phase_lengths, opening, counts]
+      interior:
+        value: {6: 4, 7: 2, 8: 1, 9: 2, 11: 1, 12: 3, 13: 1, 17: 1}
+        source: [archetypes, sequential, phase_lengths, interior, counts]
+      close:
+        value: {8: 1, 10: 1}
+        source: [archetypes, sequential, phase_lengths, close, counts]
+    travel_then_home:
+      value: 2
+      source: [archetypes, sequential, travel_then_home, holds]

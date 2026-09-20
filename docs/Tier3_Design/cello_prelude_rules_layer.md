@@ -402,6 +402,16 @@ band that was wrong, it was the draw.
   generator built to S22.7 gives every piece the family's *average* conjunctness. **It is PINNED at
   0.521 by the same ruling**, the family's own maximum, rather than drawn: drawing it would draw a
   prelude that is not a compound melody at all. The first pinned rule in this layer.
+- **S9 — the ARCHETYPES. BUILT (ruling 2026-09-20).** `tools/mine_cello_prelude_archetypes.py` →
+  `data/mined/cello_preludes/archetypes.yaml` → `data/grammars/cello_prelude/archetypes.yaml`;
+  `solo_line_archetype_grammar.load_archetypes` reads them and `solo_line_archetype.realise` draws
+  one. **Gate:** `tests/solo_line_archetype_test.py`, 13 checks — the phases tile, the opening and
+  close stay positional, the piece travels then comes home, the interior opens on the archetype's
+  own device, the sequence count is exact, and **the two archetypes do not overlap in
+  bars-per-phase**, which is the whole argument in one assertion: a generator whose output filled
+  the family's empty gap would have reinvented the fault. Three refusals besides.
+  **This renders S2's length machinery dead** — `admissible_lengths`, `draw_bars` and the
+  feasibility intersections have no caller once the Form reads an archetype.
 - **S5 — restore the pooled surface.** Re-point the Form at the cell grammar (S21.9's synthesis), which
   makes `line_cells.yaml` and its four siblings live code again.
 - **S6 — M5, phrasing.** Per `cello_prelude_phrasing.md`.

@@ -17,6 +17,7 @@ Design sections are `cello_prelude.md`'s, except the four `form_*` files, whose 
 
 | File | What it decides | Design section |
 |---|---|---|
+| `archetypes.yaml` | **layer 0 — the genre's TWO whole forms** (`spun`, `sequential`), split on the sequence count. A piece draws one and realises it; its LENGTH is the sum of the phases drawn, never a quantity drawn first. **Supersedes `form_phases.yaml`'s tiling**, whose bars-per-phase band spanned a gap containing no prelude | rules_layer §9 |
 | `form.yaml` | layer 1 — the FORM's seven laws (exactly three pedal blocks; the close opens on the last of them; the apex inside a home-dominant one; the apex ceiling; the two-octave final sonority; the positional phase vocabulary; tonic to tonic) and the frame, being the metre and the figure window | rules_layer §3.1 |
 | `form_arc.yaml` | its M007 companion — the tonal arc: first departure, final return, home share, and the key regions with their two distance ceilings | rules_layer §3.2 |
 | `form_phases.yaml` | its second companion — the phase tiling (count, bars per phase, the pooled length histogram with its floor and ceiling) and the close's length | rules_layer §3.2 |
