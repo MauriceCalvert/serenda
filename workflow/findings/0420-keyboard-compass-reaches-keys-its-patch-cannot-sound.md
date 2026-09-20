@@ -100,3 +100,59 @@ VCSL "Harpsichord, English - Normal.sfz", which sounds keys 34-89. So:
   re-certified over the full compass [29, 89].
 - **The organ half is unchanged and still open:** compass [36, 96], patch 36-89. Its ruled narrowing had the
   same wide-reach problem.
+
+## The organ half MEASURED, and a third option the harpsichord's own solution opens (2026-09-20)
+
+Measured during the findings drain, on the live library and a 20-piece organ sweep. Two results,
+and together they say the organ's ruled narrowing should NOT be the move.
+
+### 1. The organ's silence is far worse than "a visit, not a habit"
+
+That phrase above is about the HARPSICHORD, whose planning ceiling (84) sits below its patch's top.
+The organ has no such headroom -- `tessitura_high` equals its range top -- so lines are planned into
+the silent keys freely, and they are:
+
+```
+invention x {C, G, Am, Dm} x seeds 1000-1004, --consort organ
+20 pieces, 11,443 notes -> 227 notes on the silent keys 90-96, in 20 of 20 pieces
+```
+
+**Every single piece has holes in its render**, from 1 note (C/1000) to 44 (G/1003). Each patch is
+confirmed against the library today: `Renaissance Organ - 4'`, `- 8'`, `- 4'+8'`, `- Full` and
+`- Keyswitch` all sound 36-89, so keys **90-96 are silent** in every organ render.
+
+### 2. A patch that covers the compass exists -- the harpsichord's own fix, unused here
+
+When the harpsichord's narrowing was reopened, the operator's question settled it: *"why is
+harpsichord capped at c6? it's capable of f6"*, and the answer was to change the PATCH, not the
+compass. The same option exists for the organ and was never checked:
+
+| patch | sounds | covers the compass 36-96 |
+|---|---|---|
+| `Renaissance Organ - *` (all five) | 36-89 | no -- 7 silent keys |
+| **`Pipe Organ - Quiet`** | **36-97** | **yes, 0 holes** |
+| **`Pipe Organ - Loud`** | **36-97** | **yes, 0 holes** |
+| **`Pipe Organ - Keyswitch`** | **36-97** | **yes, 0 holes** |
+| `Pipe Organ - * Pedal` | 36-67 | no (a pedal stop) |
+
+So the organ can keep the TRUE 8' compass to C7 that the 2026-08-24 ruling deliberately widened it
+to, with **no note changes at all** -- exactly the outcome the operator chose for the harpsichord.
+
+### Why this drain did not act on either option
+
+**Narrowing (the standing 2026-09-16 ruling) is now the weaker option and this drain did not do it.**
+It reverses the 2026-08-24 widening, it changes every organ piece (13-21 bars each, measured on
+`s/f0420-narrow-compass`), and the operator's own later reasoning on the harpsichord argues against
+capping an instrument below what it can play. One of its two recorded blockers IS gone: *"two organ
+closes still landed on a silent A6"* was the retrieved final's seat escaping the compass, which
+**#0481 fixed on 2026-09-20** -- the close is now filtered and clamped to `voice_compass()`, so a
+narrowed organ could no longer close above its top. That removes the blocker but not the objection.
+
+**Swapping to the Pipe Organ is a TIMBRE change and is the operator's ear, not a drain's.** A
+Renaissance organ and a pipe organ are different instruments, not two harpsichord builds; the
+harpsichord swap was ruled only after a Flemish / English / Unk audition on approved pieces. The
+parallel step here is an organ timbre audition (`Renaissance 4'+8'` against `Pipe Organ Quiet` and
+`Loud`) on a piece he has already approved.
+
+**Owed to the operator: which of the two.** The measurement above is what the ruling needs; it is
+recorded here so the ruling costs him a listen, not a session. Finding stays open.
