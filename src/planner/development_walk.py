@@ -7,28 +7,29 @@ REQUIRED BOUNDARIES so every arrival begins a block. Both pieces are the prelude
 (`device_schedule_walk.walk_schedule`), called unchanged; the LAYOUT is this package's own
 (`development_tiler` -- the prelude's proportional tiler cannot respect a fixed journey).
 
-The walk is CONDITIONED (`development_placer` draws until both conditions hold, then refuses):
-the exhibition needs at least as many exchange-capable panels as the ledger owes, and the tiling
-must leave every block able to hold a statement and an episode. Neither is a repair -- both are
-properties of the draw, tested before it is accepted.
+The walk is CONDITIONED (`development_placer` draws until every condition holds, then refuses):
+the exhibition needs at least as many exchange-capable panels as the ledger owes, the tiling must
+leave every block able to hold a statement and an episode, and where the ledger owes far-point
+pile combinations the block that opens the far point must be able to stack them. None is a repair
+-- all are properties of the draw, tested before it is accepted.
 """
 from __future__ import annotations
 
 import random
 from typing import Callable
 
-from common.constants import SEED_FORM_WALK_SALT
-from common.domain import EXCHANGE_DEVICES, GROUND_DEVICE, PANEL_DEVICES
+from common.domain import EXCHANGE_DEVICES, GROUND_DEVICE, GROUND_DEVICES, PANEL_DEVICES
 from planner.development_tiler import lay_out, segments_of
 from device_schedule.device_schedule_grammar_load import ScheduleGrammar
 from device_schedule.device_schedule_walk import MAX_DEVICES, walk_schedule
 from planner.development_grammar import forbidden_openers
 from tracer import NULL_TRACER, Tracer
 
-# The conditioned draw's search cap. A design bound, not a musical number. Two conditions are
-# imposed on the walk (planner.development_placer): it must give the exhibition at least as many
-# exchange-capable panels as the ledger owes, and its tiling must leave every block able to hold
-# a statement and an episode. The first alone is met by about half of all walks on the promoted
+# The conditioned draw's search cap. A design bound, not a musical number. Four conditions are
+# imposed on the walk (planner.development_placer): it must carry a ground block, it must give the
+# exhibition at least as many exchange-capable panels as the ledger owes, its tiling must leave
+# every block able to hold a statement and an episode, and its far point must seat the pile the
+# ledger owes there. The exchange one alone is met by about half of all walks on the promoted
 # inventions grammar (2.88 per walk at 45 target bars against a duetto's 3), so a generous cap
 # makes a refusal a real impossibility rather than an unlucky seed.
 WALK_ATTEMPTS_MAX: int = 64
@@ -84,6 +85,25 @@ def exchange_panels(*, devices: tuple[str, ...]) -> int:
     """How many of these devices can exhibit a voice exchange: a two-voice MOVING panel. A pedal
     holds its bass and a solo sounds one voice, so neither counts (W2 S4.1's host set)."""
     return sum(1 for d in devices if d in EXCHANGE_DEVICES)
+
+
+def pile_seats(
+    *, blocks: tuple[tuple[int, int, str], ...], far_point: int, needs_bars: int,
+) -> bool:
+    """Whether the far point opens on a GROUND block long enough to stack the pile the exhibition
+    owes there -- its combinations, the arrival statement that opens them, and the episode that
+    must still follow the pile (`development_cells._assert_fits`).
+
+    The pile is the one requirement the LEDGER makes of the layout, and before #0505 nothing
+    tested it: the walk was accepted on the other three conditions and the pile discovered
+    afterwards whether the block that happened to land on the far point could hold it. On a
+    five-key journey that block is routinely three or four bars, and the duetto refused two fifths
+    of its seeds. Only what the ledger OWES is conditioned here -- the corpus surplus above it is
+    clamped to the block instead (`development_cells.draw_pile_size`), because a flavour draw may
+    not overrule the journey."""
+    return any(
+        start == far_point and device in GROUND_DEVICES and bars >= needs_bars
+        for start, bars, device in blocks)
 
 
 def blocks_fit(*, blocks: tuple[tuple[int, int, str], ...], minimum: int) -> bool:

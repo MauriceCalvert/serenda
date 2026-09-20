@@ -97,6 +97,23 @@ def _build_rep_frame(
         ctx.episode_end,
     )
     n_notes: int = spec.fragmentation_schedule[r]
+    # Illegal-overrun guard, the twin of _render_repetition's UNDERFILL assert (fix-at-source, no
+    # fallback): a rep that OPENS at or past the episode's end has no span to render at all, and
+    # every reader downstream of here -- the prep-span test first -- is handed an empty window.
+    # Before #0505 this was a message-less `assert start < end` two calls down, so the operator
+    # got `FAILED: AssertionError` and nothing else.
+    assert rep_onset < ctx.episode_end, (
+        f"episode fill OVERRUNS its gap: rep {r} of {spec.repetition_count} opens at "
+        f"{rep_onset}, at or past the episode's end {ctx.episode_end} (the episode opens at "
+        f"{ctx.episode_onset}, one statement spans {ctx.statement_span}, transforms "
+        f"{list(spec.transform_schedule)}, fragmentation {list(spec.fragmentation_schedule)}). "
+        f"The count is the PLANNER's and it counts raw statement spans "
+        f"(episode_planner_build._fill_schedule), while the offset is the RENDERER's and each rep "
+        f"advances by what its PATH realised -- a certified exchange or arpeggio by one span "
+        f"whatever its transform, the generic path by two under an augment. So a gap can be full "
+        f"before its last statement opens. That disagreement is #0499's, measured there; do not "
+        f"repair it here by trimming the count, which drops statements the plan owes.")
+
     is_prep_rep: bool = _span_is_dominant_prep(
         harmonic_grid=ctx.harmonic_grid, start=rep_onset, end=rep_end,
     )
@@ -183,25 +200,20 @@ def _build_rep_slice(
         follower_transform=follower_transform,
         transform_pairs=(
             (leader_transform, follower_transform),
-            (_named_transform(ctx=ctx, name="original"),
-             _named_transform(ctx=ctx, name="original")),
+            (_get_transform(name="original", transforms=ctx.transforms),
+             _get_transform(name="original", transforms=ctx.transforms)),
         ),
     )
-
-
-def _named_transform(*, ctx: _EpisodeContext, name: str) -> TransformSpec:
-    """The transform named *name* from the episode's schedule table."""
-    return _get_transform(name=name, transforms=ctx.transforms)
 
 
 def _rep_transforms(
     *, ctx: _EpisodeContext, r: int,
 ) -> tuple[TransformSpec, TransformSpec]:
     """The (leader, follower) rhythm transforms scheduled for rep *r*."""
-    leader_transform: TransformSpec = _named_transform(
-        ctx=ctx, name=ctx.spec.transform_schedule[r],
+    leader_transform: TransformSpec = _get_transform(
+        name=ctx.spec.transform_schedule[r], transforms=ctx.transforms,
     )
-    follower_transform: TransformSpec = _named_transform(
-        ctx=ctx, name=ctx.spec.follower_transform_schedule[r],
+    follower_transform: TransformSpec = _get_transform(
+        name=ctx.spec.follower_transform_schedule[r], transforms=ctx.transforms,
     )
     return leader_transform, follower_transform

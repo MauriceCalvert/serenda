@@ -20,6 +20,7 @@ from planner.development_links import (
     pile_sizes_interior,
 )
 from planner.development_stations import far_point_bar, station_of, tonic_return_bar
+from planner.development_walk import pile_seats
 from planner.development_tiler import lay_out, segments_of
 from tests.genre_fixture import form_field
 
@@ -216,4 +217,38 @@ def check_a_drawn_link_is_never_below_the_renderable_floor() -> None:
 
 def check_the_drawn_pile_size_respects_the_ledgers_floor() -> None:
     """The ledger's requirement is a feasibility bound the corpus draw may exceed, never undercut."""
-    assert draw_pile_size(slice_name=_SLICE, seed=1000, floor=4) >= 4
+    assert draw_pile_size(slice_name=_SLICE, seed=1000, floor=4, ceiling=9) >= 4
+
+
+def check_the_drawn_pile_size_is_held_to_the_blocks_capacity() -> None:
+    """#0505: the surplus above the ledger's floor is corpus flavour and fits the room it is
+    given. Seeds 1004/1005 draw 3 and 4 against a floor of 2 -- the two shapes that refused ten
+    duetto seeds -- and a block seating two must take two."""
+    assert draw_pile_size(slice_name=_SLICE, seed=1004, floor=2, ceiling=9) == 3
+    assert draw_pile_size(slice_name=_SLICE, seed=1005, floor=2, ceiling=9) == 4
+    assert draw_pile_size(slice_name=_SLICE, seed=1004, floor=2, ceiling=2) == 2
+    assert draw_pile_size(slice_name=_SLICE, seed=1005, floor=2, ceiling=2) == 2
+
+
+def check_a_pile_ceiling_under_the_floor_is_refused() -> None:
+    """The clamp may never drop a combination the exhibition owes: an empty range is the caller's
+    defect (it must refuse the block), not a pile silently trimmed below the floor."""
+    with pytest.raises(AssertionError, match="ceiling"):
+        draw_pile_size(slice_name=_SLICE, seed=1004, floor=3, ceiling=2)
+
+
+def check_the_far_point_must_seat_the_pile_the_ledger_owes() -> None:
+    """The fourth condition on the conditioned walk. The ten refusing duetto seeds all owed two
+    entries of one bar, needing 2 + MIN_EPISODE_BARS; a three-bar far-point block is the shape
+    that could not seat them, and a ground block one bar longer can."""
+    needs: int = 2 * 1 + MIN_EPISODE_BARS
+    short = ((3, 3, "D.sequence.up"), (29, 3, "D.trade"), (32, 3, "D.sequence.down"))
+    assert not pile_seats(blocks=short, far_point=29, needs_bars=needs)
+    long = ((3, 3, "D.sequence.up"), (29, 4, "D.trade"), (33, 3, "D.sequence.down"))
+    assert pile_seats(blocks=long, far_point=29, needs_bars=needs)
+
+
+def check_a_panel_on_the_far_point_cannot_seat_the_pile() -> None:
+    """Only a GROUND block carries entries, however long the panel that opens the far point is."""
+    panel = ((3, 3, "D.trade"), (29, 9, "D.sequence.down"))
+    assert not pile_seats(blocks=panel, far_point=29, needs_bars=2 * 1 + MIN_EPISODE_BARS)

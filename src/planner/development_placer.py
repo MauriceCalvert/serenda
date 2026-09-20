@@ -34,7 +34,7 @@ from common.domain import (
     GROUND_DEVICES,
     ResolvedBrief,
 )
-from planner.development_cells import TradeCell, draw_pile_size, pile_entries_for, trade_cells
+from planner.development_cells import TradeCell, pile_entries_for, pile_size_for, trade_cells
 from planner.development_grammar import bars_of_grammar, development_grammar
 from planner.development_links import LinkDraw, draw_links
 from planner.development_stations import far_point_bar, station_of, tonic_return_bar
@@ -45,6 +45,7 @@ from planner.development_walk import (
     exchange_panels,
     affordable_devices,
     has_ground,
+    pile_seats,
     tile_development,
     tileable_bars,
 )
@@ -72,13 +73,14 @@ def plan_development(
     blocks, devices, attempts = _blocks(
         brief=brief, key_journey=key_journey, dev_start=dev_start, last_bar=last_bar,
         entry_bars=entry_bars, min_exchange_panels=len(ledger.exchanges()),
-        cadence_bars=cadence_bars, tracer=tracer)
+        pile_floor=ledger.pile_floor(), cadence_bars=cadence_bars, tracer=tracer)
     # ONE link stream per piece (A005): the blend's members are drawn from it and every cell's
     # link CONTINUES it, so the sequence of links is a function of the seed alone and cannot
     # correlate with the member draw.
     link_rng: random.Random = random.Random(brief.seed + SEED_FORM_LINK_SALT)
     links: LinkDraw = draw_links(slice_name=brief.device_grammar, rng=link_rng)
-    pile_size: int = _pile_size(brief=brief, blocks=blocks, ledger=ledger)
+    pile_size: int = pile_size_for(
+        brief=brief, blocks=blocks, ledger=ledger, entry_bars=entry_bars)
     causes: tuple[EntryCause, ...] = _causes(
         blocks=blocks, entry_bars=entry_bars, links=links, rng=link_rng, pile_size=pile_size)
     _trace(tracer=tracer, devices=devices, blocks=blocks, links=links, pile_size=pile_size,
@@ -90,17 +92,20 @@ def plan_development(
 
 def _blocks(
     *, brief: ResolvedBrief, key_journey: list[tuple[int, str]], dev_start: int, last_bar: int,
-    entry_bars: int, min_exchange_panels: int, cadence_bars: frozenset[int], tracer: Tracer,
+    entry_bars: int, min_exchange_panels: int, pile_floor: int, cadence_bars: frozenset[int],
+    tracer: Tracer,
 ) -> tuple[tuple[DevelopmentBlock, ...], tuple[str, ...], int]:
     """The CONDITIONED walk, tiled at the journey's arrivals and stamped with its stations.
 
-    Three conditions, all properties of the DRAW rather than repairs of it: the walk must carry a
+    Four conditions, all properties of the DRAW rather than repairs of it: the walk must carry a
     ground block (the imitative fabric -- the grammar does not guarantee one), it must give the
     exhibition at least as many exchange-capable panels as it owes (W2 S4.1 -- the promoted
     inventions grammar yields 2.88 per walk at 45 target bars against a duetto's 3, so an
-    unconditioned walk would refuse about half of all duetto seeds), and its tiling must leave
-    every block able to hold a statement and an episode. Successive walks come from the ONE salted
-    stream, so the accepted walk is still a function of the seed alone (A005)."""
+    unconditioned walk would refuse about half of all duetto seeds), its tiling must leave every
+    block able to hold a statement and an episode, and its far point must seat the pile the ledger
+    owes there (#0505 -- the fourth, added last because nothing tested it and the duetto refused
+    two fifths of its seeds on the block that happened to land there). Successive walks come from
+    the ONE salted stream, so the accepted walk is still a function of the seed alone (A005)."""
     grammar = development_grammar(brief=brief)
     bars_of: Callable[[str], int] = bars_of_grammar(grammar=grammar)
     span: range = range(dev_start, last_bar + 1)
@@ -136,6 +141,11 @@ def _blocks(
         if tiled is None:
             rejected["the segments cannot carry this device count"] += 1
             continue
+        if far_point is not None and pile_floor > 1 and not pile_seats(
+                blocks=tiled, far_point=far_point,
+                needs_bars=pile_floor * entry_bars + MIN_EPISODE_BARS):
+            rejected["the far point cannot seat the pile"] += 1
+            continue
         assert blocks_fit(blocks=tiled, minimum=minimum), (
             f"the layout produced a block under {minimum} bars: "
             f"[{', '.join(f'{d}:{b}@{s}' for s, b, d in tiled)}]. development_tiler builds every "
@@ -149,37 +159,16 @@ def _blocks(
             for start, bars, device in tiled), devices, attempt
     assert False, (
         f"{WALK_ATTEMPTS_MAX} walks of {grammar.type_name} over the {len(span)}-bar development "
-        f"span {dev_start}-{last_bar} met none of the three conditions: the walk must carry a "
+        f"span {dev_start}-{last_bar} met none of the four conditions: the walk must carry a "
         f"{GROUND_DEVICE} ground block, every block must hold {entry_bars} "
-        f"bar(s) of subject plus a {MIN_EPISODE_BARS}-bar episode, and the exhibition owes "
-        f"{min_exchange_panels} exchange-capable panel(s). With {len(boundaries)} key arrival(s) "
+        f"bar(s) of subject plus a {MIN_EPISODE_BARS}-bar episode, the exhibition owes "
+        f"{min_exchange_panels} exchange-capable panel(s), and the far point at bar {far_point} "
+        f"must open on a ground block of {pile_floor * entry_bars + MIN_EPISODE_BARS} bar(s) to "
+        f"seat the {pile_floor - 1} pile combination(s) the ledger owes there. With "
+        f"{len(boundaries)} key arrival(s) "
         f"splitting the span this needs at least {minimum * (len(boundaries) + 1)} bars -- "
         f"lengthen the body (GENRE_BARS_RANGE), shorten the key path, or narrow the genre's "
         f"deploy_exchange. Never a shortened block (L021). Draws rejected: {dict(rejected)}")
-
-
-def _pile_size(
-    *, brief: ResolvedBrief, blocks: tuple[DevelopmentBlock, ...], ledger: ExhibitionLedger,
-) -> int:
-    """The far-point pile's entry count, or 0 when this plan places no pile.
-
-    The ledger's `pile_floor()` is 1 when it owes the pile nothing, and then there is NO pile --
-    the corpus's majority case (18 of the 29 measured works carry no interior pile). A ledger that
-    DOES owe pile combinations and a journey with no far-point ground block to hold them is a
-    refusal naming the journey: a duetto without a tonal excursion cannot exhibit a climax."""
-    floor: int = ledger.pile_floor()
-    seated: bool = any(
-        b.station == "far_point" and b.device in GROUND_DEVICES and b.starts_on_arrival
-        for b in blocks)
-    assert seated or floor == 1, (
-        f"the exhibition owes {floor - 1} combination(s) at the far-point pile, and the journey "
-        f"{'-'.join(brief.subject_key_path)} gives {brief.genre}'s development no far-point ground "
-        f"block to stack them on (the piece never leaves home inside its development, or the far "
-        f"point's block is a panel that could not be rotated). Widen `subject_key_path` or turn "
-        f"off deploy_mirror_stretto -- never a dropped combination")
-    if floor == 1 or not seated:
-        return 0
-    return draw_pile_size(slice_name=brief.device_grammar, seed=brief.seed, floor=floor)
 
 
 def _causes(

@@ -175,7 +175,10 @@ def _span_is_dominant_prep(
     end: Fraction,
 ) -> bool:
     """True iff every slot overlapping [start, end) is dominant prep."""
-    assert start < end
+    assert start < end, (
+        f"an empty or inverted span [{start}, {end}) has no slots to read: a prep test on it "
+        f"answers nothing. The caller built the window -- render_repetition_frame asserts the "
+        f"rep opens inside its episode, so a span reaching here unguarded is a new caller")
     covered: bool = False
     for s in harmonic_grid.slots:
         if s.end <= start or s.start >= end:
