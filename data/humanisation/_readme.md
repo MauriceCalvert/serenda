@@ -30,17 +30,23 @@ are the rules themselves.
 
 **The per-metre metric hierarchy** (Lerdahl & Jackendoff well-formedness): how strong each
 position in the bar is, so the performance pass can lean on strong beats and lift weak ones.
-Loaded once by `src/humanisation/analysis_metric.py` (`_load_metric_weights`); a missing file
-yields an empty table and every note falls back to `HUMANISATION_DEFAULT_METRIC_WEIGHT`.
+Loaded once by `src/humanisation/analysis_metric.py` (`_load_metric_weights`). A missing or
+empty file is **refused** (#0477): without it no metre has a hierarchy and every piece would be
+performed flat, which is a degrading fallback (L021) in the one sanctioned non-deterministic pass.
 
-Top level is a mapping keyed by metre STRING (`"4/4"`, `"3/4"`, `"2/4"`, `"6/8"`, `"3/8"`,
-`"12/8"`, `"9/8"`, `"2/2"`). A metre absent from the table gives every note the default weight --
-flat, downbeats included, so a metre a genre can draw needs its row (9/8 got one 2026-09-17 with the
-9/8 prelude; hornpipe's 3/2 still has none, finding #0477). Each metre value is a mapping:
+Top level is a mapping keyed by metre STRING (`"4/4"`, `"3/4"`, `"3/2"`, `"2/4"`, `"6/8"`,
+`"3/8"`, `"12/8"`, `"9/8"`, `"2/2"`). **A metre absent from the table is refused**, naming the
+row to author (#0477, 2026-09-20): it used to give every note the default weight -- flat,
+downbeats included -- silently, which is what a hornpipe's 3/2 got until its row was authored
+that day (9/8 had got one on 2026-09-17 with the 9/8 prelude). `tests/humanisation_metric_row_test.py`
+holds the roster check: every metre a shipped genre can DRAW, read out of the same palette sources
+`brief_resolver_metre` uses, must have a row -- so the next metre the roster gains fails a test
+instead of rendering flat. Each metre value is a mapping:
 
-- `bar_duration` -- the bar length in whole-note units (`1.0` for 4/4, `0.75` for 3/4). Present
-  for reference / documentation; **not read** by `analysis_metric.py`, which is handed the bar
-  length externally (`bar_whole`). Grep confirms no live consumer.
+- `bar_duration` -- the bar length in whole-note units (`1.0` for 4/4, `0.75` for 3/4, `1.5` for
+  3/2). **Read since #0477**: `_metre_row` cross-checks it against the bar length the caller was
+  handed (`bar_whole`), so a row authored for the wrong bar -- whose beat positions would then all
+  miss their grid and read as the default weight -- is refused instead of absorbed.
 - `beats` -- **the load-bearing map.** `{position: weight}`, where `position` is the onset offset
   from the bar line in whole-note units (`0.0` = downbeat, `0.25` = the second quarter of a 4/4
   bar, `0.5` = the mid-bar) and `weight` is `0.0`..`1.0` (`1.0` = strongest, `0.0` = weakest). A

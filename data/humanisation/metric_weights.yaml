@@ -91,6 +91,25 @@
   subdivisions:
     0.0625: 0.15
 
+# Simple TRIPLE on a MINIM beat: three half-note beats. The BEAT pattern is 3/4's -- the triple
+# hierarchy is about the COUNT of beats, not their note value (primary, weak, slightly stronger).
+# The SUBDIVISION levels are 2/2's, not 3/4's: 3/2 shares 2/2's minim beat, so its half-beat is a
+# CROTCHET and its quarter-beat a QUAVER, which carry more weight than the eighth and sixteenth a
+# crotchet-beat metre subdivides into. This is the NOTATED hierarchy; the triple hornpipe's felt
+# two dotted-half beats per bar are a separate overlay (#0134 step 4, wontfix 2026-08-25, unbuilt)
+# and are deliberately not encoded here -- the table is keyed by metre, never by genre. Authored
+# 2026-09-20 with #0477's missing-row refusal; 3/2 was the one reachable metre with no row, so
+# every hornpipe note, downbeats included, took the flat off-grid default.
+"3/2":
+  bar_duration: 1.5
+  beats:
+    0.0: 1.0     # beat 1 = primary
+    0.5: 0.4     # beat 2 = weak
+    1.0: 0.5     # beat 3 = slightly stronger
+  subdivisions:
+    0.25: 0.3    # crotchet = half-beat
+    0.125: 0.15  # quaver = quarter-beat
+
 "2/2":
   bar_duration: 1.0
   beats:

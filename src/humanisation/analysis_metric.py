@@ -3,8 +3,14 @@ and syncopation flags, and the beat subdivision for each note from its bar
 position.
 
 The per-metre weight tables are loaded once from
-`data/humanisation/metric_weights.yaml`; a missing file yields an empty table
-and every note falls back to the default weight.
+`data/humanisation/metric_weights.yaml`. A metre with no row there, and a missing
+or empty table, are both REFUSED (#0477): they used to yield an empty row that
+matched no beat and no subdivision, so EVERY note -- downbeats included -- took the
+off-grid default weight and the performance pass had no metric hierarchy at all.
+That is a degrading fallback (L021/L030) in the one sanctioned non-deterministic
+pass, and a silent one: a hornpipe performed without a metre just "sounds a bit
+flat". The off-grid default itself stays -- a note on no named grid is a real
+weight, not a missing one.
 """
 from pathlib import Path
 from typing import Any
@@ -32,22 +38,46 @@ _SUBDIVISION_LEVELS: tuple[int, ...] = (1, 2, 4, 8, 16)
 
 
 def _load_metric_weights() -> dict[str, Any]:
-    if not _METRIC_WEIGHTS_PATH.exists():
-        return {}
+    assert _METRIC_WEIGHTS_PATH.exists(), (
+        f"the metric-weight table {_METRIC_WEIGHTS_PATH} is missing; without it the "
+        f"humanisation pass has no metric hierarchy for any metre and would perform "
+        f"every piece flat (L021) -- restore the file, never render without it"
+    )
     with open(_METRIC_WEIGHTS_PATH, "r", encoding="utf-8") as handle:
         loaded: Any = yaml.safe_load(handle)
-    assert loaded is None or isinstance(loaded, dict), (
-        f"{_METRIC_WEIGHTS_PATH}: expected a mapping, got "
+    assert isinstance(loaded, dict) and loaded, (
+        f"{_METRIC_WEIGHTS_PATH}: expected a non-empty mapping of metre -> weight row, got "
         f"{type(loaded).__name__}"
     )
-    return loaded or {}
+    return loaded
 
 
-def _metric_weight(beat_pos: float, metre: str, table: dict[str, Any],
-                   bar_whole: float) -> float:
-    metre_data: dict[str, Any] = table.get(metre, {})
-    beats: dict[Any, Any] = metre_data.get("beats", {})
-    subdivisions: dict[Any, Any] = metre_data.get("subdivisions", {})
+def _metre_row(*, metre: str, table: dict[str, Any], bar_whole: float) -> dict[str, Any]:
+    """This metre's weight row, or a REFUSAL naming the row to author (#0477).
+
+    `bar_duration` is cross-checked against the caller's own bar length: a row authored
+    for the wrong bar puts every beat position off its grid, which the old
+    `table.get(metre, {})` would have absorbed silently into the default weight."""
+    row: Any = table.get(metre)
+    assert isinstance(row, dict) and row.get("beats"), (
+        f"no metric-weight row for metre {metre!r} in {_METRIC_WEIGHTS_PATH} "
+        f"(rows: {sorted(table)}). Author one -- the Lerdahl & Jackendoff beat hierarchy "
+        f"for this metre, as the 9/8 row followed 12/8's -- rather than humanising every "
+        f"note of it, downbeats included, at the flat off-grid default"
+    )
+    declared: Any = row.get("bar_duration")
+    assert isinstance(declared, (int, float)) and not isinstance(declared, bool) and (
+        abs(float(declared) - bar_whole) < HUMANISATION_GRID_EPSILON), (
+        f"{_METRIC_WEIGHTS_PATH} row {metre!r}: bar_duration {declared!r} is not this "
+        f"metre's bar length {bar_whole} in whole notes; every beat position in the row "
+        f"would miss its grid and take the default weight"
+    )
+    return row
+
+
+def _metric_weight(beat_pos: float, row: dict[str, Any]) -> float:
+    beats: dict[Any, Any] = row.get("beats", {})
+    subdivisions: dict[Any, Any] = row.get("subdivisions", {})
     for pos_key, weight in beats.items():
         if abs(beat_pos - float(pos_key)) < HUMANISATION_GRID_EPSILON:
             return float(weight)
@@ -93,11 +123,12 @@ def _is_syncopation(beat_pos: float, weight: float, duration: float,
 
 def analyze_metric(notes: list[PerfNote], metre: str,
                    bar_whole: float) -> list[MetricContext]:
-    table: dict[str, Any] = _load_metric_weights()
+    row: dict[str, Any] = _metre_row(
+        metre=metre, table=_load_metric_weights(), bar_whole=bar_whole)
     contexts: list[MetricContext] = []
     for n in notes:
         beat_pos: float = n.onset % bar_whole
-        weight: float = _metric_weight(beat_pos, metre, table, bar_whole)
+        weight: float = _metric_weight(beat_pos, row)
         contexts.append(MetricContext(
             metric_weight=weight,
             is_downbeat=beat_pos < HUMANISATION_CONSECUTIVE_EPSILON_WHOLE,
