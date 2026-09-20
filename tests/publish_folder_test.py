@@ -25,7 +25,7 @@ def _folder(tmp_path: Path, *stems: str, brief: str | None = None, note: bool = 
 _BRIEF: str = ("genre: duetto\naffect: Freude\nhome_key: G\nseed: 1\nconsort: harpsichord\n"
                "title: null\nschedule_bars: null\nrealizer: legacy\nborrow_mine: ''\n"
                "subject_stem: null\ndrawn_subject: prize_C_3_03\nintricacy: grail\n"
-               "tempo_bpm: 100\n")
+               "tempo_bpm: 100\nmetre:\n- 9\n- 8\n")
 
 
 def check_a_folder_yields_its_one_pieces_brief_and_note(tmp_path: Path) -> None:
@@ -49,13 +49,15 @@ def check_a_piece_without_its_brief_or_note_is_refused(tmp_path: Path) -> None:
 
 
 def check_the_brief_passes_back_the_inputs_it_resolved(tmp_path: Path) -> None:
-    """HOLD: the flag-set keys that carry a value, the seed and bars; unset ones (null, '') and
-    derived ones (drawn_subject, tempo_bpm) stay out."""
+    """HOLD: the flag-set keys that carry a value, the METRE the piece was composed in (#0478 --
+    no flag sets it and a drawing genre would otherwise re-draw it), the seed and bars; unset ones
+    (null, '') and derived ones (drawn_subject, tempo_bpm) stay out."""
     path = tmp_path / "x.brief"
     path.write_text(_BRIEF, encoding="utf-8")
     brief, seed, bars = pf._brief_dict(path)
     assert brief == {"genre": "duetto", "home_key": "G", "affect": "Freude",
-                     "consort": "harpsichord", "realizer": "legacy", "intricacy": "grail"}
+                     "consort": "harpsichord", "realizer": "legacy", "intricacy": "grail",
+                     "metre": [9, 8]}
     assert (seed, bars) == (1, None)
 
 

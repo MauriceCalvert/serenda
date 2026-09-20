@@ -23,8 +23,23 @@ _TABLE: str = "subject_length.yaml"
 
 def resolve_subject_length(*, merged: dict, brief: dict, seed: int, declared: int) -> int:
     """The subject length in bars: the brief's own value when it states one, else a seeded draw from the genre's
-    mined lengths when the genre names a `subject_length_source`, else the genre's *declared* length."""
+    mined lengths when the genre names a `subject_length_source`, else the genre's *declared* length.
+
+    `declared` is what the Form's `resolve_knobs` returned. Two of the five Forms read the brief through `merged`
+    (imitative, periodic), so for them `declared` IS the brief's value and stating it pins it. The other three --
+    device_schedule, prelude_arch, solo_line -- have no subject at all and return an INERT length nothing reads,
+    so a brief that states a different one was silently dropped (#0478, the "input that looks accepted and does
+    nothing" failure). It is refused here instead of in each of those three models, because this is the seam that
+    knows both what the brief asked for and what the Form answered. Restating the inert value is not a
+    contradiction and still round-trips, which every `.brief` written by a compose of such a genre does."""
     if "subject_length_bars" in brief:
+        stated: object = brief["subject_length_bars"]
+        assert stated == declared, (
+            f"the brief states subject_length_bars {stated!r} and this Form resolved {declared}: its "
+            f"`resolve_knobs` does not read the brief, because the Form states no subject at all (a "
+            f"device_schedule, prelude_arch or solo_line piece spins a mined one-bar cell -- there is nothing "
+            f"for a subject length to size). A stated value is pinned or refused, never silently dropped "
+            f"(#0478, L021): drop the key, or compose this brief under an imitative Form")
         return declared
     source: str = slice_name(merged=merged, key="subject_length_source")
     if not source:

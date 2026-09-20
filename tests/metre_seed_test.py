@@ -26,6 +26,10 @@ Reject fixtures -- each FAILS on the pre-change behaviour or a wrong shortcut:
   * `check_a_metre_with_no_table_still_throws` fails on a blanket beat-split/beam default: a metre
     the tables do not cover must still refuse, not be served a guessed subdivision (A003).
   * `check_8_4_has_no_cadence_template` fails if the dead 8/4 cadences were left in the file.
+  * `check_a_brief_stated_metre_is_pinned` fails on the pre-#0478 resolver, which read the stated
+    metre only as the no-pool fallback and let the seed re-draw over it.
+  * `check_a_brief_metre_outside_the_palette_is_refused` fails on a pin that falls back to the draw
+    instead of refusing (L021), and on one that skips the palette's close filter.
 """
 from fractions import Fraction
 
@@ -51,8 +55,9 @@ _ALL_PRELUDE_METRES = ((2, 2), (2, 4), (3, 4), (3, 8), (4, 4), (6, 8), (9, 8))
 
 
 def _draw(merged: dict, seed: int, *, mode: str = "major", surface: Fraction | None = _SIXTEENTH,
-          voices: int = 2) -> tuple[int, int]:
-    return resolve_metre(merged=merged, seed=seed, mode=mode, final_surface=surface, voice_count=voices)
+          voices: int = 2, brief: dict | None = None) -> tuple[int, int]:
+    return resolve_metre(merged=merged, brief=brief or {}, seed=seed, mode=mode,
+                         final_surface=surface, voice_count=voices)
 
 
 def _palette(merged: dict, *, mode: str, surface: Fraction | None = _SIXTEENTH,
@@ -141,6 +146,27 @@ def check_resolve_metre_is_deterministic() -> None:
     for s in (1000, 1007, 1042, 1234):
         assert _draw(_MOTION, s) == _draw(_MOTION, s)
         assert _draw(_MOTION, s, mode="minor") == _draw(_MOTION, s, mode="minor")
+
+
+def check_a_brief_stated_metre_is_pinned() -> None:
+    """#0478. A `.brief` names the metre its compose drew, and a re-compose must reproduce the
+    piece. Seed 1000 draws something else from the motion pool, and every seed must yield the
+    pinned metre instead -- the draw is not consulted at all."""
+    drawn_without = {_draw(_MOTION, s) for s in range(1000, 1050)}
+    assert len(drawn_without) > 1, "the fixture needs a pool the seed really varies"
+    for metre in ((3, 4), (6, 8), (2, 2)):
+        pinned = {_draw(_MOTION, s, brief={"metre": list(metre)}) for s in range(1000, 1050)}
+        assert pinned == {metre}, f"brief pinned {metre}, resolver gave {sorted(pinned)}"
+
+
+def check_a_brief_metre_outside_the_palette_is_refused() -> None:
+    """THE REJECT FIXTURE for the pin. 8/4 is attested by the corpus-wide pool and dropped by the
+    peer-rhythm profile; 9/8 is a pool metre with no minor two-voice close. Neither may be served
+    by falling back to the draw -- a stated metre is pinned or refused (L021)."""
+    with pytest.raises(AssertionError, match="cannot compose in"):
+        _draw(_CORPUS_WIDE, 1000, surface=None, brief={"metre": [8, 4]})
+    with pytest.raises(AssertionError, match="cannot compose in"):
+        _draw(_MOTION, 1000, mode="minor", brief={"metre": [9, 8]})
 
 
 def check_a_dance_keeps_its_declared_metre() -> None:

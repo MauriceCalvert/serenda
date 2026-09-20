@@ -1,8 +1,8 @@
 """#0468: the invention's subject length is drawn per seed from Bach's measured subjects (L029).
 
-Fixtures that must reject: a malformed mine, a non-positive count, a source that escapes data/mined. And the draw's
-contract: a brief that states the length pins it, a genre with no source keeps its declared length, and the draw is a
-pure function of the seed.
+Fixtures that must reject: a malformed mine, a non-positive count, a source that escapes data/mined, and (#0478) a
+brief that states a length the Form cannot honour. And the draw's contract: a brief that states the length pins it, a
+genre with no source keeps its declared length, and the draw is a pure function of the seed.
 """
 from __future__ import annotations
 
@@ -61,3 +61,17 @@ def check_an_empty_source_names_NO_mine_and_keeps_the_declared_length() -> None:
     assert resolve_subject_length(
         merged={"subject_length_source": ""}, brief={}, seed=1, declared=3) == 3
     assert resolve_subject_length(merged={}, brief={}, seed=1, declared=3) == 3
+
+
+def check_a_stated_length_a_subjectless_form_cannot_honour_is_refused() -> None:
+    """#0478's REJECT FIXTURE. device_schedule, prelude_arch and solo_line resolve an INERT length of
+    1 without reading the brief, so a brief asking for 2 used to be accepted and dropped. `declared`
+    is what the Form answered, so a disagreement is the drop, and it refuses."""
+    with pytest.raises(AssertionError, match="states no subject"):
+        resolve_subject_length(merged={}, brief={"subject_length_bars": 2}, seed=1000, declared=1)
+
+
+def check_restating_the_inert_length_still_round_trips() -> None:
+    """Every `.brief` a compose writes names the length the Form resolved, so re-composing one from
+    a subjectless Form must not refuse: agreement is a record, not a contradiction."""
+    assert resolve_subject_length(merged={}, brief={"subject_length_bars": 1}, seed=1000, declared=1) == 1

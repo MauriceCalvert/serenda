@@ -235,10 +235,16 @@ def resolve(
     # A Form that follows a model piece composes in THAT piece's metre instead (`pinned_metre`,
     # cello_prelude.md S8.10); every other Form pins none and keeps the draw.
     base_subdivision: int = int(merged.get("base_subdivision", 16))
-    metre = genre.model.pinned_metre(
-        merged=merged, seed=journey.seed, mode=journey.mode,
-    ) or resolve_metre(
-        merged=merged, seed=journey.seed,
+    model_metre: tuple[int, int] | None = genre.model.pinned_metre(
+        merged=merged, seed=journey.seed, mode=journey.mode)
+    # A Form that follows a model piece composes in THAT piece's metre, so a brief stating a
+    # different one is not a pin this resolver can honour -- refused rather than dropped (#0478).
+    assert model_metre is None or "metre" not in brief or tuple(brief["metre"]) == model_metre, (
+        f"the brief states metre {list(brief['metre'])} and this Form composes in its model "
+        f"piece's metre {model_metre[0]}/{model_metre[1]} (CompositionModel.pinned_metre): a "
+        f"stated metre is pinned or refused, never silently dropped. Remove the key.")
+    metre = model_metre or resolve_metre(
+        merged=merged, brief=brief, seed=journey.seed,
         mode="major" if is_major(key=journey.home_key) else "minor",
         final_surface=genre.model.final_running_subdivision(
             rhythmic_archetype=affect.rhythmic_archetype, continuous_flow=continuous_flow,
