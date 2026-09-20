@@ -29,6 +29,16 @@ per_piece:
     correlations: {top_vs_bass: 0.945, bass_vs_restated: 0.783}
     read: draw ONE hold per piece from `observed` -- as a discrete set, not a mean -- and give it to the top strand,
       the bass strand and the clock alike. The three were five tables and are one number; the correlations are why.
+  conjunctness:
+    definition: the share of the top's MOVES that are steps rather than leaps
+    observed: [0.112, 0.348, 0.361, 0.411, 0.419, 0.521]
+    per_part: {BWV 1007: 0.521, BWV 1008: 0.348, BWV 1009: 0.361, BWV 1010: 0.112, BWV 1011 intro: 0.419, BWV 1012: 0.411}
+    spread_ratio: 4.65
+    most_conjunct: BWV 1007
+    least_conjunct: BWV 1010
+    read: the largest spread of any quantity on the top strand, and the one the goal turns on. Drawing it from the
+      family's range draws a prelude that may not be a compound melody at all; pinning it at the conjunct end is
+      a musical decision and is the operator's, not this measurement's.
   weave_mode:
     definition: the octave-class share of the gap between the two strands
     chosen:

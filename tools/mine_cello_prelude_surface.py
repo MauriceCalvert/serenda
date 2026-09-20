@@ -139,6 +139,39 @@ def scalar_hold(strands: dict, family: tuple[str, ...]) -> dict:
                     "five tables and are one number; the correlations are why."}
 
 
+def scalar_conjunctness(strands: dict, family: tuple[str, ...]) -> dict:
+    """How often the top STEPS rather than leaps when it moves -- the compound-melody dial (S13, S22.2).
+
+    THE FOURTH SCALAR, AND S22.7 DOES NOT HAVE IT. The operator's goal for this genre is compound
+    melody and nothing else, and blind Bob already named its two halves: registral and metrical
+    invariance. S14 built the metrical one -- Bach's bass strikes on a period the ear can predict.
+    This is the registral one, and it is the quantity S13.1 convicted the design on: Bach's 1007 top
+    steps 0.463 of its bar lines and moves one semitone at the median, where the composed seed
+    stepped 0.220 and moved four.
+
+    IT CANNOT BE REACHED THROUGH THE OTHER SCALARS, WHICH IS WHY IT IS PUBLISHED SEPARATELY.
+    r(hold, this) = 0.69 over the six -- an r-squared of 0.48, against the 0.945 that justified
+    collapsing the top's hold into the bass's. And S22.7 sends move SIZE to a pooled family constant,
+    correctly (it spreads 1.45x), which leaves nothing at all choosing step against leap. So a
+    generator built to S22.7 gives every piece the family's average conjunctness, and the piece that
+    demonstrates compound melody best -- 1007, at 0.521 -- is exactly as unreachable as the piece
+    that barely demonstrates it at all -- 1010, at 0.112."""
+    motion = {label: strands["parts"][label]["figure_level"]["top"]["motion"]["same_step_leap"]
+              for label in family}
+    share = {label: round(row["step"] / (row["step"] + row["leap"]), _ROUND)
+             for label, row in motion.items()}
+    values = sorted(share.values())
+    return {"definition": "the share of the top's MOVES that are steps rather than leaps",
+            "observed": values, "per_part": share,
+            "spread_ratio": round(values[-1] / values[0], 2),
+            "most_conjunct": max(share, key=lambda label: share[label]),
+            "least_conjunct": min(share, key=lambda label: share[label]),
+            "read": "the largest spread of any quantity on the top strand, and the one the goal "
+                    "turns on. Drawing it from the family's range draws a prelude that may not be a "
+                    "compound melody at all; pinning it at the conjunct end is a musical decision "
+                    "and is the operator's, not this measurement's."}
+
+
 def _spike(gap: dict) -> float | None:
     """How far the count AT the octave stands above its own neighbourhood (S22.3's Poisson test).
 
@@ -314,6 +347,7 @@ def build(strands: dict, census: dict, voices: dict) -> dict[str, Any]:
                                  "hand_read": sorted(census["preludes"])},
                  "parameters": {"head_slot": _HEAD_SLOT, "derived_precision": _ROUND}},
         "per_piece": {"hold": scalar_hold(strands, family),
+                      "conjunctness": scalar_conjunctness(strands, family),
                       "weave_mode": scalar_weave_mode(strands, family),
                       "tie": scalar_tie(census)},
         "family": {"move_size": constant_move_size(strands, family),
@@ -333,6 +367,9 @@ def report(doc: dict[str, Any]) -> None:
     print(f"HOLD      observed {hold['observed']}  r(top,bass)="
           f"{hold['correlations']['top_vs_bass']}  r(bass,restated)="
           f"{hold['correlations']['bass_vs_restated']}")
+    conj = doc["per_piece"]["conjunctness"]
+    print(f"CONJUNCT  observed {conj['observed']}  spread {conj['spread_ratio']}x  "
+          f"most {conj['most_conjunct']}  least {conj['least_conjunct']}")
     mode = doc["per_piece"]["weave_mode"]
     print(f"WEAVE     chosen cut {mode['chosen']['cut']} (gap {mode['chosen']['gap']}), "
           f"{len(mode['candidate_cuts'])} candidates  "
