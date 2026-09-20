@@ -74,3 +74,26 @@ differently.
   scheduled pair actually varies the rhythm.
 - (c) Planner: do not fragment an all-short-note zone into repeated identical reps at
   transposition 0.
+
+
+## The repro no longer fires; the ASYMMETRY does (2026-09-20 drain)
+
+`duetto C/1002` composes clean on master `4942bf69`: 49 bars, **0 errors**, 1 warning. The
+`literal_repeat` this finding was filed on is gone, and so is the `chord_not_stated` pair beside it.
+The piece is not the one the finding measured -- today's geometry has moved under it (#0481, #0490,
+W1/W2, #0505), the same expiry #0472 and #0426 both record for their own repros.
+
+**The mechanism is untouched, and was re-read on the tip rather than assumed.**
+`render_repetition_solve._run_transform_loop` still takes no `prior_notes`: its parameters are
+`ctx, r, frame, sl, boundary, figure_history, tracer, declines`. The certified paths still do take
+it -- `render_certified_arpeggio` computes `base_cross_rep = cross_rep_fault_count(notes=prior_notes,
+...)` and passes it down its gate, and `render_certified_chord` builds `context = prior_notes + cand`.
+So a rep realised by the transform loop still cannot see the loop it closes, and a rep realised by a
+carrier still can. Point 1 of the mechanism above stands verbatim.
+
+**What is therefore still owed, and what is NOT.** The finding's own "Not measured" is now the whole
+of it: how many composing pieces carry a transform-realised `literal_repeat`. Until that number
+exists, choosing between its three fix directions is a guess -- (a) the accumulating-context gate
+raises the refusal rate by an unknown amount, and the duetto is the genre that already refuses 8 of
+40 (#0505). Whoever takes this should sweep for the fault first and work from a repro found on the
+tip, not from bars 25-26 of C/1002.

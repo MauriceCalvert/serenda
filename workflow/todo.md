@@ -441,3 +441,30 @@ disagree.
   tool shell (and from any console whose stdout is not UTF-8). One line: reconfigure stdout to UTF-8
   before writing. Surfaced 2026-09-19 while logging the cello clock work and deliberately NOT fixed
   there -- a workflow reporting tool is not the subsystem that session was ruled onto.
+
+## Findings whose repro has expired under 2026-09-20's geometry (drain observation)
+
+Three findings were opened this drain and none of their recorded repros still fires, on master
+`4942bf69`:
+
+- **#0472** (episode last bar crosses the voices): `invention Dm 2-bar seed 1000` -- the row the
+  finding calls "reproduces on master" -- composes clean, 0 errors.
+- **#0413** (transform reps loop a literal cell): `duetto C/1002` composes clean, 0 errors.
+- **#0426** (a rep anchored an octave off its bounds): C/1000's prep zone no longer mismatches, so
+  that piece is byte-identical across the fix. The defect was real and was fixed, but only because
+  a 40-seed sweep found two OTHER seeds that reach it.
+
+In every case the DEFECT was still there -- #0426's was fixed, #0472's and #0413's mechanisms were
+re-read on the tip and stand -- so a dead repro is not evidence of a fix. What it means is that a
+finding's seed-and-bar evidence has a short shelf life whenever the entry grid, the episode layout
+or the walk changes, and four such changes landed between 2026-09-17 and today (#0481, #0490, W1/W2,
+#0505).
+
+Two consequences worth acting on, neither of them this drain's to decide:
+
+- A finding filed on a composed piece should say WHAT makes the repro reproduce (the seed, and the
+  plan line it depends on) rather than the seed alone, so a reader can tell expiry from a fix.
+- Before working any episode- or entry-shaped finding, sweep for a live case first. Two of the three
+  above cost a full sweep to re-evidence, and one (#0426) would have shipped as a silent no-op
+  without it.
+
