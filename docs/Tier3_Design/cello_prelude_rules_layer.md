@@ -1,0 +1,380 @@
+# The cello prelude's RULES LAYER — study, rules, compose, with a one-way valve
+
+Operator ruling, 2026-09-20, given as three steps:
+
+> 1. *study bach's cello preludes, their vocabulary, grammar, phrasing, etc.*
+> 2. *write that out as a set of rules/guides when we want to compose a cello prelude*
+> 3. *totally ignoring what we studied in 1, draw from 2 to get the shapes to write our prelude*
+
+**Call it R10.** The operative words are *totally ignoring what we studied in 1*: composing may read the
+rules and must never reach past them to a named Bach piece. This is not a preference — it is **A003,
+"rules are data (YAML)"**, a Tier-1 axiom, and `grammar_yaml_schema.md` already states the same split for
+every other genre: *"one grammar file per genre (mined by the analyser), one general-purpose executor
+(genre-agnostic)… the grammar must be generative, not descriptive."* The solo cello prelude is the genre
+that does not obey it.
+
+R10 **retires R4** (*one prelude per piece*) for the second time — R9 retired it on 2026-09-18 and was
+never built — and it goes further than R9, which named a list of fields. R10 names the discipline.
+
+Companion documents, both commissioned by this one and both already written:
+`cello_prelude.md` **S22** (the pooling settlement: which per-piece tables are really per-piece) and
+`cello_prelude_phrasing.md` (M5: what phrasing can and cannot be mined).
+
+---
+
+## 1. Where the three stages actually stand [MEAS]
+
+| stage | artefact | state |
+|---|---|---|
+| 1. study | `data/mined/cello_preludes/*.yaml`, 17 files | **done**, and in the wrong shape |
+| 2. rules | `data/grammars/cello_prelude/*.yaml`, 14 files | **5 of 14 are piece-free**; no FORM rules at all |
+| 3. compose | must read only (2) | **reads (1) directly, 29 sites to 3** |
+
+**The composer's spine is a named Bach piece.** One draw — `solo_line_plan.drawn_model`, a `randrange`
+over the two files in `data/models/cello_prelude/` — picks BWV 1007 or 1009, and `ModelPlan` then supplies
+every structural decision: bar count, metre, arch and phase tiling, key itinerary and region bars, pedal
+runs, the dominant block, apex pitch and bars, the final chord's intervals, device link classes at their
+own bars, the figure window and currency, the bass clock, the soprano's window tables, and the whole
+surface weave. **29 model read-sites against 3 grammar read-sites.** The pooled family survives in exactly
+four thin roles: the free bar-line move table, the applied-dominant shares, the bass band and size
+histograms, the top band and size histograms. Nothing pooled decides a structure.
+
+**It is wired above the Form as well.** `brief_resolver.py:234` takes the metre from `pinned_metre` and
+`brief_resolver_journey.py:103` takes the key journey from `journey_labels`; both call `drawn_model`. Then
+`solo_line_plan.py:95-99` **asserts** the brief's key path and metre *are* the model's, with the message
+*"a brief key_journey cannot steer it"*. Routing around the model is a hard refusal three layers up.
+
+**Step 1 measured everything per piece and never reduced it.** All 17 mined files are keyed by named BWV.
+`strands.yaml` is the only file in the project carrying explicit family min/max bands — 23 of them, all
+about behaviour inside a chord window. Every form quantity a generator needs exists per named piece and in
+**no pooled band anywhere**. The raw material is `arc.yaml`, which covers six preludes; nobody had ever
+computed a range from it. Section 3 below is that computation.
+
+**And the family's surface vocabulary is now dead code.** `line_cells.yaml`, `line_moves.yaml`,
+`line_realise.yaml`, `line_habits.yaml` and `line_seam.yaml` are read by nothing. `solo_line.py` still
+imports `load_cell_grammar`, `draw_habit` and `load_seams` and never calls them. S21 (2026-09-20) replaced
+a pooled surface grammar with per-slot tables measured on one piece; `solo_line_weave_grammar.py` says so
+outright — *"One source only, and it is the MODEL's… Pooling those would describe no prelude."* The surface
+went from pooled to per-model while the module kept the word "grammar" in its name. **That is R10 run
+backwards, and it happened on the same day R10 was given.**
+
+## 2. The contract
+
+Three artefacts and a valve.
+
+- **STUDY** — `data/mined/cello_preludes/`, written by `tools/mine_cello_prelude_*.py`, read by nobody
+  except the promotion tools. Free to be per-piece; that is what analysis is.
+- **RULES** — `data/grammars/cello_prelude/`, promoted from the mined files by a deliberate act, each file
+  re-asserting its own published statistics at load and **rejecting a re-mine against a different
+  population rather than adopting it silently** (the `close_shape.yaml` contract, `data/grammars/_readme.md`).
+  A rule file may name no piece, and no number in it may be **one piece's coordinate**.
+- **COMPOSE** — `src/composition_model/solo_line*.py`, which may read RULES and the drawn brief and nothing
+  else.
+
+**The acceptance test, and it is brutal: delete `data/models/cello_prelude/` and a cello prelude still
+composes.** Today the composer cannot start. Put it in the gate as a test that constructs a plan with the
+directory absent.
+
+**A rule file may not name a piece.** Enforce mechanically: a test greps every file in
+`data/grammars/cello_prelude/` for `bwv`, `BWV` and a four-digit catalogue number and fails on a hit,
+excluding a `provenance:` block that names the population.
+
+**"No piece's coordinate" is the half no grep can judge, so state what it means.** The first draft of this
+section banned *any absolute bar number*, and S3.2 then made the family's tightest quantity exactly one —
+**bars 5–8 for the first departure, whatever the total**. The two are not in conflict once the real
+distinction is named: what is forbidden is a number that only means something inside ONE piece's own
+numbering. "The close opens at bar 37" is 1007's bar 37 and is nothing at all in a 63-bar prelude; "the
+first departure lands in bars 5–8, counted from the start" holds across 42, 63 and 88 bars and is the
+measurement, not a coordinate. A bar COUNT — close length 5–8, pedal block 3–5, phase floor 3 — is never a
+coordinate. The test that can be written is the grep; that a promoted number is scale-free is a **named
+review-gate** (E007), and every entry in `form.yaml` carries the population it was measured over so the
+question can be asked of it.
+
+### 2.1 The objection this overrules, stated fairly
+
+R4's own justification was: *"The devices are not recombined: with n = 3 and one instance of each device
+per piece, there is no evidence that a mixed architecture works."* That is an **evidence** objection, not a
+musical one, and it is correct as far as it goes: nobody has heard a prelude whose length came from one
+piece and whose proportions came from another.
+
+The operator has now overruled it twice (R9, R10). The safeguards that replace it are (a) the constraints
+*between* quantities in section 3 — which are what stop a recombination being incoherent — and (b) the ear.
+The measurement that made the objection look fatal, and does not, is in section 4: the five tables that
+"cannot be pooled" collapse to three scalars once they are read at a common grain.
+
+## 3. The FORM rules — computed, not assumed [MEAS]
+
+Read from `data/mined/cello_preludes/arc.yaml` and `figures.yaml` over the six family preludes; R1's three
+(BWV 1007, 1008, 1009) are the spec and the other three are a sanity envelope. **Every number is read or
+derived, none estimated.** Promoted to `data/grammars/cello_prelude/form.yaml` by a new
+`tools/mine_cello_prelude_form.py`.
+
+### 3.1 What is INVARIANT — code these as laws, not draws
+
+| law | evidence |
+|---|---|
+| **exactly 3 pedal blocks** (bass pedal, `harmony == pedal`, ≥ 3 bars) | 3/3 R1, and 1011 intro |
+| **the close's first bar IS the third pedal block's first bar** | 3/3 R1 (bars 37 / 59 / 81), 4/6 family |
+| **the apex sits INSIDE a home-dominant pedal block** | 3/3 R1, 5/6 family; `arc.yaml` computes the claim itself |
+| **apex pitch = MIDI 67 (G4)** — in G major, D minor AND C major | 3/3 R1. The ceiling is the instrument's, not the key's |
+| **final sonority spans exactly 24 semitones, bottom pc = top pc = tonic** | 4/4 of the family preludes that end on a chord |
+| **phase 1 is the opening, the last phase is the close** | 6/6 |
+| **the itinerary opens on the tonic and closes on the tonic** | 5/6 (1011 intro is an introduction and ends on v) |
+
+### 3.2 What BANDS — draw within these
+
+**Every band below is the OBSERVED MINIMUM AND MAXIMUM, verbatim.** The first draft of this table wrote
+several of them rounded to two decimals, and S0's build showed why that is not a readability choice:
+rounding to the *nearest* hundredth produces a band that **excludes an observation** — the first pedal
+block's 0.302 falls outside a 0.30 ceiling and the third block's 0.857 outside a 0.86 floor. The extremes
+themselves are published instead, and the `rule` column below now quotes them.
+
+| quantity | R1 per piece | rule |
+|---|---|---|
+| first departure from home | bars 5 / 6 / 8 (0.095 / 0.079 / 0.080) | **bars 5–8, whatever the length** — the tightest quantity in the set (the fractions spread 0.016). Code the bar form, not the fraction |
+| final return home | 0.286 / 0.413 / 0.318 | `uniform(0.286, 0.413)` |
+| home share of bars | 0.810 / 0.667 / 0.761 | assert `0.667 ≤ home/total ≤ 0.810` — the 1010/1011/1012 class R1 excludes sits at 0.341–0.462, far below, so the floor separates on evidence and not on a rounded margin |
+| phase count | 8 / 12 / 10 | `randint(8, 12)`; assert `5.2 ≤ bars/phases ≤ 10.111` (the family band — 1011's intro at 5.2 and 1010 at 10.111 are the extremes, and the spec's own is 5.25–8.8) |
+| phase length | pooled n=30 | histogram, six bins of width 0.025 **on the centres** 0.0625 / 0.0875 / 0.1125 / 0.1375 / 0.1625 / 0.1875, weights 9/8/5/7/0/1; normalise to 1.0, ×total bars, then **largest-remainder apportionment** — the bars handed out one at a time to the largest fractional remainders (§6.5: the first draft put the whole residue on the longest phase, which at this phase count pushed it outside the family's own band in one draw in six). **Floor 3 bars**; ceiling **0.148** — the largest spec phase that is not a dominant pedal — waived to 0.193 for the dominant-pedal phase alone |
+| key regions | 4 / 6 / 4 | 4 or 6 (2 or 4 non-home) — an **enumeration**, never a range: 5 is not attested. **Hard constraint: reject any region whose signature distance from home > 1 or weber distance > 2** — that alone forces the {V, ii, vi, III, iv, v} vocabulary |
+| pedal block placement | — | block 1 `uniform(0.0, 0.302)`, block 2 `uniform(0.357, 0.667)`, block 3 `uniform(0.857, 0.921)`; snap to bar lines, assert no overlap |
+| pedal block length | 8 of 9 are 3–5 bars | `randint(3, 5)`, and **1 in 3** pieces gets one long block instead — 1009's 17 bars, 0.193 of the piece, which is the dominant pedal and the same phase the length ceiling exempts |
+| home-dominant pedal | 5/6 family; 4 blocks over R1 | exactly one (optionally two), 4–17 bars, **any** of them starting in [0.5, 0.921] — the band is over every spec block, not one per piece, because 1008 carries two — **carrying ≥ 2 distinct chord roots above it** (the thinnest carries 2, the widest 8): a pedal under changing harmony, never a drone |
+| close length | 6 / 5 / 8 bars | `randint(5, 8)` — stable across 42-, 63- and 88-bar pieces where the fraction is not. **Not** `arc.yaml`'s `close` array, which is a fixed 8-bar diagnostic window |
+| figure window | 1/2 bar / none / 1/3 bar | with p ≈ 2/3 (2 of 3 spec, 4 of 6 family) give the piece a window, an exact metrical division of the bar that never crosses the bar line; otherwise **none**, and write a through-composed line (1008's case, a real negative at coverage 0.03) |
+
+### 3.3 What does NOT band — do not invent a range
+
+- **Apex position as a fraction**: 0.534 / 0.683 / 0.905, spread 0.371 on n=3. **The apex-inside-the-block
+  law replaces it and reproduces all three fractions as a consequence.** The only honest positional claim
+  is "in the second half".
+- **Total bar count**: 42 / 63 / 88, gaps larger than any plausible band. Draw a length from the *genre's*
+  own machinery (`genre_length.yaml` / the caller's scale), then derive every phase from the fractions —
+  the family constrains the proportions, not the size.
+- **Phase type ORDER**: only the first and last are fixed, and that is their own law — the opening names
+  (`tonic_pedal_head`, `opening_statement`) and the closing ones (`close`, `tonic_pedal_close`,
+  `dominant_pedal_to_close`) are each exclusive to their position, 6/6, and no interior phase carries one.
+  Inside them there is no template: 1009 puts a `home_spin` at phase 5 between a `modulating_spin` at 4 and
+  `sequence`s at 6 and 8.
+- **Metre**: three observations cannot support a probability. Enumerate {4/4, 3/4}; never 12/8 (R1 refuses
+  1012's texture).
+- **Any confidence interval on anything above.** Every range is an observed min–max over 3 or 6 pieces, and
+  must be read as "no member of the family lies outside this", never as an estimated distribution.
+
+## 4. The pooling settlement — five tables collapse to three scalars
+
+Full measurement in `cello_prelude.md` **S22**. The finding that reorganises it:
+
+**The pieces do not have five independent per-piece tables. They have ONE per-piece scalar read through
+five windows.** r(top hold rate, bass hold rate) = **+0.945** over the six preludes (+0.982 without the
+1011 intro); r(bass hold, `clock.restated`) = **+0.783**. `top.window_motion.same` and `clock.restated`
+are the same quantity measured twice.
+
+| table | verdict |
+|---|---|
+| `top.by_bass_move` | BIMODAL — but the second mode is **untied**, not inverted, and the docstrings quote values the current mine no longer produces |
+| `top.window_motion` | SCATTERED in class mix, POOLABLE in size — the table welds two quantities together |
+| `top.window_gap` | SCATTERED in location, BIMODAL in shape (octave weave vs close weave) |
+| `clock.strikes_*` | **POOLABLE once re-expressed at the BEAT** — the per-bar histogram was encoding 4/4-vs-3/4 as if it were a habit (spread 1.70× per bar, 1.31× per beat) |
+| `weave` | POOLABLE at the window HEAD, SCATTERED below it |
+
+**The grain question, answered both ways.** Re-measuring at a shared grain *fixes* the clock and *exposes*
+the weave's head; it makes `window_motion` worse; and the gap never had a grain problem. The decisive
+control against "it was simply never re-measured at a shared grain": BWV 1007 and 1010 are both 4/4, both
+take a half bar as the window, land on the same fractions after re-expression — and still disagree by 0.29
+on bass share and 0.39 on top share at fraction 3/4. **Same metre, same window, same grain, opposite
+answers: the weave interior is per-piece for real.**
+
+So the rules layer stores **three per-piece scalars** — `hold` ∈ [0,1] given to both strands and the clock,
+`weave_mode` ∈ {octave, close}, `tie` ∈ {tied, untied} — and **four family constants**: move size 4.1
+semitones, pedal-strike multiplier 1.302, `opens_window` 0.42, and the weave head (chord-tone 0.92, bass
+0.40, top 0.30). The gap's *centre* is a register decision that was never the family's to make.
+
+**S22.7 point 7 converges with S21.9 from the opposite direction**: below the window head the family
+constrains nothing, so the CELL decides — which is exactly what the failed weave experiment concluded.
+
+## 5. PHRASING — mineable as grouping, never as articulation
+
+Full design in `cello_prelude_phrasing.md`. The three facts that settle it:
+
+1. **Velocity is the single value 127 in every note of all six preludes.** No dynamics exist to mine.
+2. **`release_tick` is a flat 0.95 scaling of the notated length** (gates 92/183/274/365… against notated
+   96/192/288/384…). Because the shortfall is a *ratio*, a gate-derived "breath" fires wherever the note is
+   long — which is exactly where a phrase ends — and **would confirm any breath hypothesis by
+   construction**. This is the S18.9 circularity trap, caught before it was built.
+3. **Four silences in 193 bars.** BWV 1007 has none, and 651 of its 653 IOIs are identical. There is no
+   distribution to fit.
+
+What *is* mineable is the **joint**: the coincidence of harmonic arrival, figure change, bass event, rhythm
+break, register event and restatement — and the coincidence test already exists, with a circular-shift
+null, at `texture.yaml alignment_whole_part`. Nothing in the project currently occupies the 2–4 bar band
+between the cell and the phase.
+
+## 6. The engine change
+
+### 6.1 The constraint that governs everything
+
+**A piece's architecture is derived five separate times** — twice above the Form (`pinned_metre`,
+`journey_labels`) and three times inside it (`body_bars`, `plan_spine`, `build_spans`) — and the five agree
+today only because `drawn_model` is a pure function of `(slice, seed, mode)`. **That purity is the whole
+contract and is the hardest constraint on any synthesis.**
+
+The resolve-time hooks see **only** `(slice_name, seed, mode)` — no home key, no compass, no brief. So:
+
+> `synthesized_plan(*, slice_name, seed, mode) -> SynthPlan` must be **pure and memoized on exactly that
+> triple**, consuming one dedicated RNG stream in a fixed order. Anything key-, compass- or tempo-dependent
+> is unreachable at hook time and would make the two resolve-time answers disagree with the three
+> plan-time ones.
+
+The existing asserts at `solo_line.py:131` and `:147` are the tripwire that catches impurity; keep them and
+re-message them as the R10 determinism gate.
+
+### 6.2 Blast radius: small
+
+**`ModelPlan` is read nowhere outside `src/composition_model/` and `src/common/`.** The only other mention
+in all of `src/`, `tests/` and `tools/` is `formal_planner.py:242`, which passes it through. `ModelPlan` is
+a frozen dataclass assembled from typed parts, and `model_plan()` is its only constructor on this path, so
+the swap is **a new builder returning the same aggregate**, not a new plan type.
+
+### 6.3 The blocking sites
+
+| file:line | today | must become |
+|---|---|---|
+| `solo_line_plan.py:55` | `drawn_model(slice, seed, mode)` picks one model file | `synthesized_plan(...)`, memoized on the triple |
+| `solo_line_plan.py:39` | `model_files()` lists `data/models/<slice>/*.yaml` | `form_bands(slice)` reading `data/grammars/<slice>/form.yaml` |
+| `solo_line_plan.py:95` | asserts the key path IS the model's | assert against the **synthesized** itinerary |
+| `solo_line_plan.py:98` | asserts the metre IS the model's | assert against the synthesized metre |
+| `solo_line_plan.py:103` | `ModelPlan(model=where…)` where `where` names a model file | a synthesized provenance label, e.g. `synth:<slice>#seed=<n>,<mode>` |
+| `solo_line.py:86 / :90 / :108` | `pinned_metre` / `journey_labels` / `body_bars` each call `drawn_model` | each reads the memoized synthesis |
+| `solo_line.py:211 / :217` | `_drawn` returns a raw YAML mapping | deleted — nothing downstream holds a raw mapping again |
+| `brief_resolver_journey.py:97` | a brief `key_journey` silently overrides the Form | **decide, do not defer**: either refuse it for this Form, or let it win and drop the assert. Both are legal; leaving both is not |
+| `domain_model_plan.py:46` | `transpose` = "the rise from the model's own tonic" | a synthesized plan has no source tonic — delete it or redefine it against the drawn home key |
+| `domain_model_parts.py:77 / :93` | `PlanPedal.model_midi`, `PlanApex.model_midi` | rename to a register fact the synthesis can state (`seat_midi`), drawn from the family's register band |
+
+Plus 13 non-blocking sites and two test files that assert `[42, 88]` and must become assertions about the
+band and about purity.
+
+### 6.4 What S2 found: the swap is NOT a new builder for the same aggregate [MEAS]
+
+§6.2 said the blast radius is small because `ModelPlan` is a frozen aggregate with one constructor, so the
+swap is "a new builder returning the same aggregate". Building S2 showed that is wrong, and the reason is
+not architectural — it is that **more than half of `ModelPlan` has no piece-free source to build it from.**
+
+Of its fifteen fields, the FORM rules of §3 supply **six** outright (`metre`, `arch`, `phases`, `regions`,
+`pedals`, `block`) and the brief supplies two (`home_key`, `bars`, the latter once a length source is
+chosen). Two more are partly supplied: `apex` gives its pitch (the ceiling law) and its window (the
+dominant block) but not `climb`, `climb_start_bar`, `climb_semitones` or `climb_bars`; `close` gives its
+bars and its span but not the final chord's inner intervals. And **seven have no family source at all**:
+
+| field | why not |
+|---|---|
+| `bass`, `top`, `clock`, `figure`, `weave` | the five per-piece surface tables. **S4 and S5 are exactly the work of replacing them** — S22.7's three scalars and four constants, and re-pointing the Form at the pooled cell grammar |
+| `devices` | the chains and period-2 runs at their own bars. `chains.yaml` is mined but nothing is promoted and §3 never reduced it |
+| `phase_degrees` | `walk_degrees.yaml` carries it and is one of the eight files still keyed by named piece |
+| `block_tile_end`, `PlanPedal.degree`, `transpose` | measured per piece, or (for `transpose`) meaningless without a source tonic, as §6.3 already noted |
+
+**This re-orders the build.** S3's acceptance test — delete `data/models/cello_prelude/` and a prelude still
+composes — cannot pass until S4 and S5 land, because until then the model file is the only source for the
+surface. And the three hooks must NOT be re-pointed one at a time: `solo_line_plan.py:95-99` asserts the
+brief's key path and metre ARE the drawn model's, so a synthesised metre reaching `pinned_metre` while
+`model_plan` still reads a file makes every compose refuse. **Wiring is one atomic step, after S4 and S5.**
+
+That is why S2 stops at `SynthPlan` rather than `ModelPlan`, which is in fact what §6.1 always named. The
+architecture it produces is complete and gated; what it cannot do is fill fields whose data does not exist
+yet, and inventing them would be the authored constant this whole document exists to remove.
+
+### 6.5 Two things S2 measured that change §3 [MEAS]
+
+**The residue rule was wrong at this phase count.** §3.2 said to round each phase share and put the residue
+on the longest phase. With eight to twelve phases and a three-bar floor the residue is routinely several
+bars, and giving them all to one phase pushed the longest phase outside the family's own 0.127–0.193 in
+about one draw in six. It is now **largest-remainder apportionment** — the bars handed out one at a time to
+the largest fractional remainders — which is the same intent without inventing a long phase the shares
+never asked for. §3.2 is corrected.
+
+**The acceptance rate is R4's objection, quantified: 407 of 1000.** Over five lengths and 200 seeds each,
+drawing the family's quantities independently and holding the result to the family's own bands accepts
+about two seeds in five. The rejections are not noise — they are the constraints of §2.1 doing the work
+that R4's "one piece per composition" used to do. Two findings inside that number:
+
+- Drawing a quantity before its constraint is visible is what a rejection usually is, not strictness.
+  `bars_per_phase` ties the phase count to the length so tightly that **42 bars admit exactly one of the
+  five attested counts and 88 bars admit three**; drawing the count against the open band 8–12 and testing
+  afterwards threw away four fifths of the seeds. Moving that draw (and the close, the departure and the
+  return) to where the length is known took acceptance from **17% to 41%**. The rule is now explicit in
+  `SynthPlan`: the triple-pure half holds only what resolve time asks for.
+- **The largest single remaining rejection is the FLOOR of the longest-phase band** (0.127), which says
+  every prelude has one phase of real weight. It is a floor on a maximum over n = 3, it costs about 5% of
+  all draws, and it is the one band here whose evidence I would not defend without the operator's ear. The
+  rest — the home share, the away-region lengths, the longest phase's ceiling — reject on their own merits.
+
+**The length is the open question S2 does not answer.** §3.3 says to draw it from "the genre's own
+machinery (`genre_length.yaml` / the caller's scale)", which is two different answers, and `synth_spans`
+therefore takes `bars` as a parameter. There is a third and better one that only became visible here: the
+Form owns `body_bars`, so it could draw the length **that its own architecture admits** rather than being
+handed one and rejecting. That would take acceptance close to 1 and is a decision the operator owns.
+
+## 7. Build order, each with its gate
+
+- **S0 — the form mine. BUILT.** `tools/mine_cello_prelude_form.py` →
+  `data/mined/cello_preludes/form.yaml`, computing section 3 from `arc.yaml`/`figures.yaml`. **Gate:**
+  `tests/analysis/cello_prelude_form_test.py`, 23 checks — the whole document re-derives (`build()` is run
+  again over the two mined inputs and compared leaf for leaf, which catches a hand-edit, a re-mine that
+  moves a number under an unchanged key, and a reduction changed but never regenerated); every law holds
+  across the whole spec and accounts for all six family parts; every band contains its own observations and
+  sits inside the family's; and **seven rejection fixtures** — a raised apex, a shortened pedal, a moved
+  close, an itinerary ending on V, a narrowed final chord, an apex moved off the pedal and an opening name
+  reused inside each break exactly one law and leave the others standing.
+- **S1 — promote. BUILT.** → `data/grammars/cello_prelude/form.yaml` and, at M007, three companions:
+  `form_arc.yaml` (the tonal arc), `form_phases.yaml` (the tiling and the close) and
+  `form_pedals.yaml` (the blocks). **Only the SPEC band is promoted** — R1's three are the rule's
+  population, and the family band stays in the mined file as the envelope; that the existing R7
+  contract makes every entry declare `preludes:` out of exactly those three is the same constraint
+  arriving from the other side. **Gates:** the R7 promotion test already walks every `*.yaml` here,
+  so all four joined it unchanged (65 checks), and `form.yaml` is now one of its `_CORE_FILES`;
+  `tests/analysis/cello_prelude_rules_piece_free_test.py` is the valve — no piece named as a mapping
+  key or inside a `value`, with `preludes:`/`source:`/`note:` exempt as provenance the generator
+  cannot read. **Eight pre-R10 files are still keyed by named piece** (`line`, `line_habits`,
+  `line_seam`, `style`, `style_open_strings`, `walk`, `walk_degrees`, `walk_free`); they are carried
+  as a list that may only shrink — a file that comes clean fails until it is struck off — and S4/S5
+  are what clear them.
+- **S2 — the synthesis. BUILT, and it does NOT return a `ModelPlan` — see §6.4.** `synthesized_plan(slice,
+  seed, mode) -> SynthPlan` is pure and memoized on the triple (`solo_line_synth`); the length-bound half
+  is `draw_form` (`solo_line_synth_draw`), the tiling `synth_spans` (`solo_line_synth_spans`) and the band
+  judgement `check_spans` (`solo_line_synth_bands`), over `FormRules` read by `solo_line_form_rules`.
+  **Nothing is wired**: §6.4 says why wiring is one atomic step and why it is blocked. **Gate:**
+  `tests/solo_line_synth_test.py`, 12 checks — the same triple always answers the same object, seed and
+  mode both reach the draw, the tiling is deterministic in `(plan, bars)` so `plan_spine` and
+  `build_spans` cannot disagree, the tiled regions ARE the itinerary the resolver was handed, every draw
+  stays inside the attested metre / window / degree vocabulary, the window is as common as the family
+  makes it, every tiled form obeys the five laws re-measured on realised bars, and three refusals fire by
+  name (a length the proportions cannot describe, a close that places no block, a mode the family never
+  wrote).
+- **S3 — cut the model path.** Delete `data/models/cello_prelude/` from the compose path. **Gate:** the
+  acceptance test — compose with the directory absent. **Blocked on S4 and S5** (§6.4).
+- **S4 — the three scalars.** Replace the five per-piece tables per S22.7. **Gate:** the realised hold rate,
+  weave mode and tie land in the family's observed sets.
+- **S5 — restore the pooled surface.** Re-point the Form at the cell grammar (S21.9's synthesis), which
+  makes `line_cells.yaml` and its four siblings live code again.
+- **S6 — M5, phrasing.** Per `cello_prelude_phrasing.md`.
+
+Audition after S3 and again after S5: checker (E010) → blind Bob on the `.note` → Chaz → the ear.
+
+## 8. What the goal requires that this does not address
+
+- **No confidence anywhere.** n = 3, or 6 with an envelope. Every band is an observed min–max. The project's
+  own floor for a pooled length distribution is 16 movements (`genre_length.yaml`); this family is a fifth
+  of that. The honest form at this n is **enumerated attested alternatives plus the constraints between
+  them** — draw a mode, never an average — and what makes that different from R4 is that the quantities are
+  drawn *independently and recombined*, which is precisely what R4 forbade.
+- **`tie` rests on three pieces**, and 1007's own table carries no signal at n=40 (G = 5.12, p = 0.275).
+  Re-mining `top_anchors` over the full six-piece slice is the prerequisite for coding it.
+- **`hold` is measured, not explained.** It correlates with nothing else tested. One number, not five
+  tables — but still a number the family cannot derive.
+- **Doc drift, now on the record and owed by whatever commit touches this code**: the `by_bass_move`
+  docstrings in `solo_line_top_tables.py` and `domain_top.py` (lines 15, 124) and S13.3's table all quote
+  values the current mine no longer produces, and four of S13.3's five rows cite pieces that carry no
+  `top_anchors` block at all.
+- **A coherent architecture is not a good one.** Nothing here says a recombined form is musical. That is
+  Bob's question and then the operator's, and it cannot be answered before S3 renders.
+- **Nothing in this document has been heard.**

@@ -1,0 +1,95 @@
+# The FORM's laws and its frame -- R10 stage S1, promoted from data/mined/cello_preludes/form.yaml.
+# Every value is a verbatim mined leaf; tests/analysis/cello_prelude_grammar_test.py re-opens the
+# path in each `source` and asserts the two agree. Nothing here is authored.
+#
+# The laws are S3.1's invariants: NOT draws. A synthesis satisfies them or rejects itself; there is
+# no band to sample and no fallback if one cannot be met (L021).
+schema_version: 1
+preludes: [BWV 1007, BWV 1008, BWV 1009]
+source_base: [form.yaml]
+
+population:
+  note: how many preludes every count on this page is out of
+  n:
+    value: 3
+    source: [refusals, confidence, spec_n]
+
+laws:
+  pedal_blocks_per_piece:
+    note: >-
+      a bass pedal under changing harmony, running at least three bars, is a BLOCK; a prelude carries
+      exactly three of them and they are its structural spine
+    count:
+      value: 3
+      source: [laws, pedal_blocks_per_piece, value]
+    holds:
+      value: 3
+      source: [laws, pedal_blocks_per_piece, spec_holds]
+  close_opens_the_last_pedal_block:
+    note: >-
+      the closing phase begins on the very bar the third pedal block begins -- the close is not
+      appended to the arc, it IS the last block heard as an ending
+    holds:
+      value: 3
+      source: [laws, close_opens_the_last_pedal_block, spec_holds]
+  apex_inside_a_home_dominant_block:
+    note: >-
+      the highest note of the piece sounds over a dominant pedal. This law PLACES the apex; there is
+      no apex position to draw (refusals.apex_position)
+    holds:
+      value: 3
+      source: [laws, apex_inside_a_home_dominant_block, spec_holds]
+  apex_ceiling:
+    note: >-
+      one apex pitch across three different home keys, so the ceiling is the instrument's and not the
+      key's. A transposed piece does not transpose it
+    midi:
+      value: 67
+      source: [laws, apex_ceiling, value]
+    holds:
+      value: 3
+      source: [laws, apex_ceiling, spec_holds]
+  final_sonority:
+    note: >-
+      the closing chord spans exactly two octaves, the tonic under the tonic. Silent about a prelude
+      that ends on a single note, which is why its own population is published beside it
+    span_semitones:
+      value: 24
+      source: [laws, final_sonority, value]
+    holds:
+      value: 3
+      source: [laws, final_sonority, spec_holds]
+  positional_phase_vocabulary:
+    note: >-
+      the opening and the close have phase names of their own and no interior phase carries one. The
+      first and last positions are the only ones fixed (refusals.phase_type_order)
+    holds:
+      value: 3
+      source: [laws, positional_phase_vocabulary, spec_holds]
+  itinerary_tonic_to_tonic:
+    note: the key backbone opens on the tonic and closes on the tonic
+    holds:
+      value: 3
+      source: [laws, itinerary_tonic_to_tonic, spec_holds]
+
+frame:
+  note: the two decisions taken before a bar is planned -- the metre, and whether the bar has a window
+  metre:
+    note: >-
+      an ENUMERATION of what is attested, never a probability: three observations cannot support one.
+      12/8 is in the family and outside the spec, excluded by R1's slice rather than by a count
+    attested:
+      value: ['3/4', '4/4']
+      source: [bands, metre, spec_observed]
+  figure_window:
+    note: >-
+      the exact metrical division of the bar a figure repeats on, which never crosses the bar line.
+      A piece may have NONE and be through-composed: that is 1008, an attested member of the family
+      at coverage 0.03, not a failed measurement. Draw the window from `attested` for
+      `pieces_with_one` out of `population.n` pieces
+    attested:
+      value: ['1/2', '1/3']
+      source: [bands, figure_window, unit_bars, spec_observed]
+    pieces_with_one:
+      value: 2
+      source: [bands, figure_window, with_a_window, spec_with]

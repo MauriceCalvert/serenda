@@ -1,0 +1,80 @@
+# The FORM's three pedal blocks -- R10 stage S1, an M007 companion of form.yaml.
+# Promoted from data/mined/cello_preludes/form.yaml; every value is a verbatim mined leaf.
+#
+# form.yaml makes three laws out of these blocks: there are exactly three, the close opens on the last
+# one, and the apex sounds inside a home-dominant one. This file is the rest -- where they sit and how
+# long they run. Placement is a fraction of the piece, so it carries no piece's coordinate.
+schema_version: 1
+preludes: [BWV 1007, BWV 1008, BWV 1009]
+source_base: [form.yaml]
+
+placement:
+  note: >-
+    where each block opens, as a fraction, snapped to a bar line; the three may not overlap. These are
+    observed extremes and not rounded ones -- 0.302 and 0.857 are readings, and a band rounded to the
+    nearer hundredth would have excluded both
+  block_1_at:
+    value: [0.0, 0.302]
+    source: [bands, pedal_blocks, placement, block_1_at, spec]
+  block_2_at:
+    value: [0.357, 0.667]
+    source: [bands, pedal_blocks, placement, block_2_at, spec]
+  block_3_at:
+    value: [0.857, 0.921]
+    source: [bands, pedal_blocks, placement, block_3_at, spec]
+
+length:
+  note: >-
+    eight of the nine spec blocks run three to five bars. The ninth is 1009's seventeen-bar dominant
+    pedal -- one piece in three gets one long block instead of a short one, and it is the same phase
+    form_phases.yaml exempts from the length ceiling. Draw the ordinary band; the long one is the
+    home-dominant block or nothing
+  ordinary_bars:
+    value: [3, 5]
+    source: [bands, pedal_blocks, length_bars, ordinary]
+  ordinary_n:
+    value: 8
+    source: [bands, pedal_blocks, length_bars, ordinary_n]
+  blocks_n:
+    value: 9
+    source: [bands, pedal_blocks, length_bars, n]
+  long_fractions:
+    note: >-
+      the long block as a fraction of its piece, which is how it must be placed: seventeen bars is
+      0.193 of an 88-bar prelude and would be 0.40 of a 42-bar one. Enumerated, not banded -- there
+      is exactly one observation, and `long_in_pieces` out of `population.n` is how often to take it
+    value: [0.193]
+    source: [bands, pedal_blocks, length_bars, long_fractions]
+  long_in_pieces:
+    value: 1
+    source: [bands, pedal_blocks, length_bars, long_in_pieces]
+
+home_dominant:
+  note: >-
+    the block the apex sings over. A piece carries one, sometimes two, so every band here is over
+    EVERY spec block and not one per piece -- placing the second by a per-piece band would put it
+    where no block was ever heard. `distinct_roots` is what makes it a pedal and not a drone: the
+    thinnest carries two chord roots above it, the widest eight
+  count_attested:
+    value: [1, 2]
+    source: [bands, home_dominant_pedal, count, spec_observed]
+  opens_at:
+    value: [0.5, 0.921]
+    source: [bands, home_dominant_pedal, blocks, opens_at]
+  length_bars:
+    value: [4, 17]
+    source: [bands, home_dominant_pedal, blocks, length_bars]
+  ordinary_bars:
+    note: >-
+      the same four blocks with the long one set aside. The full band 4-17 is not a band to draw
+      from -- the observations are 4, 4, 5 and 17, so drawing uniformly across it would make
+      ten-bar dominant pedals ordinary when the family has none. Draw here, and take the long one
+      from `length.long_fractions` instead
+    value: [4, 5]
+    source: [bands, home_dominant_pedal, blocks, ordinary_bars]
+  distinct_roots:
+    value: [2, 8]
+    source: [bands, home_dominant_pedal, blocks, distinct_roots]
+  blocks_n:
+    value: 4
+    source: [bands, home_dominant_pedal, blocks, n]

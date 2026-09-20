@@ -10,10 +10,17 @@ mined file named in each entry's `source:` and asserts the two agree. A number t
 traced to a mined leaf does not belong in these files — if the design doc states it and the mined
 YAML does not carry it, it stays in the doc.
 
-## The eight files (three grammars and their M007 companions)
+## The files (four grammars and their M007 companions)
+
+Design sections are `cello_prelude.md`'s, except the four `form_*` files, whose sections are
+`cello_prelude_rules_layer.md`'s.
 
 | File | What it decides | Design section |
 |---|---|---|
+| `form.yaml` | layer 1 — the FORM's seven laws (exactly three pedal blocks; the close opens on the last of them; the apex inside a home-dominant one; the apex ceiling; the two-octave final sonority; the positional phase vocabulary; tonic to tonic) and the frame, being the metre and the figure window | rules_layer §3.1 |
+| `form_arc.yaml` | its M007 companion — the tonal arc: first departure, final return, home share, and the key regions with their two distance ceilings | rules_layer §3.2 |
+| `form_phases.yaml` | its second companion — the phase tiling (count, bars per phase, the pooled length histogram with its floor and ceiling) and the close's length | rules_layer §3.2 |
+| `form_pedals.yaml` | its third companion — where the three blocks sit, how long they run, and the home-dominant pedal measured over every spec block rather than one per piece | rules_layer §3.2 |
 | `walk.yaml` | layer 2 — the bar clock, which chord members must sound, the bass anchors and the phase degrees | §8.3 |
 | `walk_degrees.yaml` | its M007 companion — the degree-transition grammar, the root motion and the chains | §8.3 |
 | `walk_free.yaml` | its second companion — the walk's own FREE grammar (moves and holds outside the devices, at the downbeat), the applied-dominant shares before a falling fifth, and Bach's downbeat grid the walk is judged against | §8.11, §8.12 |
@@ -29,8 +36,18 @@ YAML does not carry it, it stays in the doc.
 A file splits into a companion in this directory at about 200 lines (M007); the test walks **every**
 `*.yaml` here, so a split never drops a number from the gate.
 
-Layer 1 (the model preludes themselves) is **not** here: R4 gives each piece one named model, and
-those files live at `data/models/cello_prelude/` (authored at S0 with this grammar).
+Layer 1 used to be absent from this directory: R4 gave each piece one named model and those files
+live at `data/models/cello_prelude/`. **R10 retires that** (`cello_prelude_rules_layer.md`) — the
+form is a rule like every other layer, and the four `form_*` files above are it. The model files are
+still on the compose path until stage S3 cuts them; the acceptance test for that stage is that the
+directory can be deleted and a prelude still composes.
+
+**No file here may name a piece where the composer can read it** — not as a mapping key, not inside
+a `value`. `preludes:`, `source:` and a prose `note:` are provenance and stay legal, because a
+generator draws from `value` and cannot read English.
+`tests/analysis/cello_prelude_rules_piece_free_test.py` enforces it, and carries the eight files
+promoted before R10 that are still keyed by named piece as a list that may only SHRINK: a file that
+comes clean fails the test until it is struck off.
 
 ## Which preludes a number comes from
 

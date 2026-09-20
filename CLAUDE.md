@@ -14,6 +14,7 @@ touches it**, not at startup.
 | BNF, YAML file grammars | `docs/Tier1_Normative/grammar.md` |
 | Diagnosing architecture | `workflow/chaz.md` |
 | Judging music | `workflow/bob.md` |
+| The solo cello prelude | `docs/Tier3_Design/cello_prelude_rules_layer.md` — **R10: study -> rules -> compose, and composing never reads a named Bach piece.** Its measurement halves are `cello_prelude.md` S22 and `cello_prelude_phrasing.md` |
 | Parsing `.note` | `corpus/samples/README.md` |
 | Compose / render / engrave / publish | `workflow/runbook.md` — the command cheat-sheet |
 | Worktrees, integration, prune | `workflow/git_sop.md` |

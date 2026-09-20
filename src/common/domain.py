@@ -87,6 +87,9 @@ from common.domain_model_parts import (
     PlanRegion,
 )
 from common.domain_model_plan import ModelPlan
+from common.domain_form_rules import FormMode, FormRules
+from common.domain_synth import SynthForm, SynthPedal, SynthPlan
+from common.domain_synth_spans import SynthBlock, SynthRegion, SynthSpan, SynthSpans
 from common.domain_bass import BassAnchor, PlanBass
 from common.domain_clock import PlanClock
 from common.domain_top import PlanTop, TopAnchor

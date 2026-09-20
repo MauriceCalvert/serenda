@@ -27,7 +27,7 @@ import yaml
 _ROOT: Path = Path(__file__).resolve().parents[2]
 _GRAMMAR_DIR: Path = _ROOT / "data" / "grammars" / "cello_prelude"
 _MINED_DIR: Path = _ROOT / "data" / "mined" / "cello_preludes"
-_CORE_FILES: tuple[str, ...] = ("walk.yaml", "line.yaml", "style.yaml")
+_CORE_FILES: tuple[str, ...] = ("walk.yaml", "line.yaml", "style.yaml", "form.yaml")
 # Each core file may carry M007 companions in the same directory (walk_degrees, line_seam,
 # style_open_strings); every one of them is checked, so a split never drops a number from the gate.
 _GRAMMAR_FILES: tuple[str, ...] = tuple(sorted(p.name for p in _GRAMMAR_DIR.glob("*.yaml")))
@@ -206,7 +206,7 @@ def assert_no_unsourced_number(doc: Any, *, name: str) -> None:
 
 
 def check_the_grammar_directory_holds_the_three_promoted_files() -> None:
-    """S0 promotes the walk, the line and the style, beside the readme that states the contract."""
+    """S0 promotes the walk, the line and the style; R10's S1 adds the form, beside the readme."""
     assert _GRAMMAR_DIR.is_dir(), f"{_GRAMMAR_DIR}: the promoted grammar directory is missing"
     assert (_GRAMMAR_DIR / "_readme.md").is_file(), "the grammar directory needs its _readme.md"
     for name in _CORE_FILES:
