@@ -183,3 +183,100 @@ so the numbers can be re-read without a 20-minute re-run.
 **Nothing was promoted or committed.** Adding a frame to `data/counterpoint/subjects/` changes what
 every imitative genre can draw, and the campaign's own W7 ruling ("ruling first") is the operator's.
 This is the measurement that ruling was missing, not the ruling.
+
+
+## THE PIECES WERE COMPOSED AND BOB READ THEM BLIND, THREE TIMES. This finding's fix is refuted (2026-09-20)
+
+The section above ends "the only thing that settles that is a piece". Three were composed off the
+swept frame -- one genre, one key, one seed, changing only the pinned row -- and blind Bob refused
+every one. The frame was installed under the PIN-ONLY `imported` root
+(`data/counterpoint/imported/4-4_1bar_half_bar_2v/`, documented in that tree's readme), so no blind
+seed draw in any genre can reach it and nothing else the engine composes moved.
+
+`harmonic_rhythm: half_bar` turns out to be a genuine single variable on the imitative path. The
+imitative Form owns no `figuration` spans, so `harmonic_planner_clock._splits` never fires -- the
+trace carries no CLOCK node and the grid is planned exactly as a bar-clock duetto's -- and an entry
+bar is already cut into half-bar windows whose chord is read off what the lines sound (#0462).
+
+| | run 1 `prize_C_16_12` | run 2 `prize_C_3_04` | run 3 `prize_C_17_00` |
+|---|---|---|---|
+| head | `scale(0,1,2,3,4)` | `resolved_leap(0,-4,-2,0)` | `scale(0,-1,-2,-3)`, odd offset |
+| subject | C D E F G \| B D | G C E G \| G D | G F E D C \| A B |
+| non-chord-tone share | 0.25 | **0.00** | **0.38**, one held across the midpoint |
+| compose | 0 errors, 3 warnings | 0 errors, **0 warnings** | 0 errors, 1 warning |
+| parallel motion in the stretto | **0.40** | 0.00 | 0.00 |
+| blind Bob | refused | refused | refused |
+
+### What the frame DID deliver, and it is not nothing
+
+All three times Bob read the harmony off the notes, unprompted and correctly. Run 1: *"one bar, I
+then V, with the tipping point exactly at the crotchet."* Run 2: *"**I for half a bar, V for half a
+bar.**"* Run 3: *"Implied harmony: tonic under the whole descent, dominant under the last two
+notes."* On the realised grid, **12 or 13 of each piece's 13 entry bars carry two different chords**.
+So the measurement above stands, the sweep was correct, and a one-bar subject at half-bar harmonic
+rhythm does imply two harmonies audibly. That is simply not the property that was missing.
+
+### Why each was refused, and none of it is the harmonic span
+
+*Run 1 -- the lines move together.* "The two statements never rub against each other, they fuse into
+one thickened line." Measured afterwards: a scalar head plus a delay that is a whole number of its
+own note values gives parallel motion whatever the harmony, and the certifier compares SEMITONE
+classes so a chain of diatonic tenths is invisible to it. Filed as **#0509**. Run 1 pinned the one
+subject in the frame that cannot stretto for reasons of contour -- my selection error.
+
+*Run 2 -- the subject cannot disagree with itself.* Parallels gone, truncation down to one note, 0
+warnings, and still refused: "a tonic arpeggio followed by a dominant tail. Set it against itself at
+any displacement and you get tonic-over-tonic, tonic-over-dominant, or dominant-over-tonic -- **all
+consonant by construction**." He is describing a pure CHORD-TONE LINE, and `prize_C_3_04` is exactly
+that: 0.00 of its sounding duration is a non-chord tone. Only 4 of the 16 prizes are, and the screen
+I picked it with had selected for the fault -- a note that distinguishes I from V is by definition a
+chord tone of one of them.
+
+*Run 3 -- the dissonance is there and the gate will not let it be prepared.* Pinned the highest
+non-chord-tone content in the frame (0.38), a C held from the tonic half across the midpoint into
+the dominant half. Bob confirmed the contour fix -- *"oblique then contrary throughout, **no
+parallels at all**: this is the better of the two"* -- and refused it anyway:
+
+> in 48 bars of two-part counterpoint there is, so far as I can find, **exactly one dissonance that
+> is prepared and resolved at a duration you could hear** ... [bar 44's compound major seventh] is
+> the only dissonance of real duration in the piece, **and it is unprepared**.
+>
+> **Root cause, one sentence:** the piece ... denies itself both engines of forward pull -- it never
+> displaces an entry and **it never lets a dissonance last long enough to need resolving** -- so it
+> fills the resulting vacuum by repeating bars.
+
+That is **#0511**, found independently by an ear that knows nothing about the gate, down to the
+detail. `subject_dcp_stretto._check_verdict` REJECTS an offset outright for any 2nd, 4th, 7th or
+tritone on a strong beat, and merely COSTS one on a weak beat. A suspension's dissonance falls on
+the strong beat, by definition. So the only dissonances that can survive into a certified stretto
+are weak-beat ones -- which is to say unprepared ones -- and that is precisely what Bob found: the
+one seventh with any duration sits on beat 4, and it is unprepared.
+
+### The result, stated plainly
+
+**A one-bar subject spanning two harmonies is real, audible, and not the fix.** This finding's
+diagnosis was that the subject could not disagree with itself; the true constraint is that the
+CERTIFIER refuses every offset in which it would. Give the subject two harmonies and the gate still
+throws away every stretto that would make anything of them.
+
+That unifies the cluster, and #0511 holds the mechanism: `quality = consonant / total` plus a hard
+strong-beat consonance gate means every property that removes friction survives -- a chord-tone line
+(this finding), a static tail (#0497), a stalled pair (#0498), a parallel chain (#0509) -- and the one
+figure that creates friction legitimately is refused before it can be scored.
+
+### Consequences for the operator's queue
+
+- **The frame fork is settled and needs no ruling.** `4-4_1bar_half_bar_2v` should NOT be promoted
+  into `data/counterpoint/subjects/`: it would change what every imitative genre draws and buy none
+  of what it was swept for. The manifest stays pin-only, reachable only by `--subject-library
+  imported`, so all three pieces are reproducible and nothing is at risk. **One fewer ruling owed.**
+- **#0497's "no 2-bar frame holds a grail" needs no deeper sweep**, for the same reason.
+- **#0500 remains necessary and is not sufficient.** On this frame the follower structurally cannot
+  sound its dominant half; Bob on run 3: *"The part that gets dropped is precisely the part that
+  makes the subject a subject ... What overlaps is a descending scale."*
+- **The next experiment is #0511's measurement**, not another sweep: how often Bach's strettos sound
+  a PREPARED strong-beat dissonance. If the answer is "routinely", the gate gains the preparation
+  test the checker already implements, every frame is re-swept, and this experiment is worth running
+  again on the frame it produces.
+
+**No ratio here is a target** (operator, 2026-09-19).

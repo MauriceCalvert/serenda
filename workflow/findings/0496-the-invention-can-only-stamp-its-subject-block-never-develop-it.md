@@ -101,3 +101,23 @@ subject_length_bars: 2
 
 37 bars, 0 errors. `L1 Exhibition` names one combination; the head bar recurs at bars 1, 3, 5, 9,
 21, 28 and 32 with its consequent and countersubject each time.
+
+## The material half of this finding has an answer, and it is not the material (2026-09-20)
+
+This finding has been read as a MATERIAL problem for three sessions: #0497 measured which rows can
+stretto and swept for better ones, #0503 measured that the harmonic span is the frame's and swept a
+frame that gives a 1-bar subject two chords. That frame was built, three duetti were composed off it
+and blind Bob refused every one -- see #0503 for the full result, and do not promote the frame.
+
+Two roots came out of it, both in the certifier rather than the library:
+
+- **#0511**: `subject_dcp_stretto._check_verdict` rejects any offset whose overlap sounds a 2nd,
+  4th, 7th or tritone on a STRONG beat, so no certified stretto in any frame can contain a
+  suspension -- the one figure that makes the device audible as counterpoint. The system's own
+  `checker.piece_checker_dissonance` admits exactly that figure, so the two halves disagree.
+- **#0509**: the same gate compares semitone classes, so a chain of diatonic tenths (a scalar head
+  delayed by a whole number of its own note values) certifies as perfect counterpoint.
+
+So "the invention can only stamp its subject, never develop it" is not going to be fixed by a deeper
+sweep or a better screen over rows. The exhibition ledger's devices are drawn from a certified set
+that is selected for frictionlessness, and #0500 then truncates what does fire.

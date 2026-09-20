@@ -145,3 +145,38 @@ as a swept row is. A chromatic pitch takes its sharp reading (ruling 2026-07-08)
 `tools\dcp_finalize_manifest.py` names a frame's rows by RANK and refuses a named row that
 disagrees with its rank. Imported rows are named after the import, not the rank, so **do not run
 the finalizer on this tree** — it is for a killed sweep of the committed library.
+
+## One frame here was SWEPT, not imported: `4-4_1bar_half_bar_2v` (2026-09-20, #0503)
+
+Every other folder holds rows built from an operator `.mid`. This one is a `dcp_subject_search`
+sweep, parked here rather than in `..\subjects\` **because this tree is pin-only**: promoting a
+frame into the committed library changes what every imitative genre draws, and that is the
+operator's ruling (campaign W7, *ruling first*). Here it is reachable only by
+`--subject-library imported --subject <stem>`, so no blind seed draw in any genre can land on it
+and no committed piece moves.
+
+It exists to settle **#0503**'s fork -- whether a ONE-bar subject at HALF-BAR harmonic rhythm, which
+carries two chords where every committed frame carries one, makes a stretto the ear can follow. It
+is the only frame in either tree whose `harmonic_skeleton` is `['I', 'V']` inside a single bar. The
+sweep: 96 units, 0 failed, 22,228 pairs, 1,106 invertible subjects, 46 rows with a certified stretto,
+109 with a mirror stretto, **16 prizes**.
+
+```
+.venv\Scripts\python.exe tools\dcp_subject_search.py --length-bars 1 --harmonic-rhythm half_bar ^
+    --mode both --voices 2 --seeds 24 --demos 0 --out <dir> --workers 4
+```
+
+Reaching it needs a BRIEF, not flags: `harmonic_rhythm` is a brief key with no CLI switch, and the
+frame folder is named from it. The experiment's three briefs are recorded in #0503; the shape is
+
+```yaml
+genre:            duetto
+home_key:         C
+seed:             1000
+harmonic_rhythm:  half_bar
+subject_library:  imported
+subject_stem:     prize_C_17_00
+```
+
+**It is a record, not a promotion**, and it is not a template for putting sweeps here. Read #0503
+for what the pieces sounded like before drawing from it.

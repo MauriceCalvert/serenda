@@ -351,3 +351,43 @@ subject ended, or a free line solved against the follower) and it is ear-gated.
 their full lines, for a reason upstream of all of this -- see **#0503**: the drawn subject outlines
 a single triad, so stacked against itself it can only make thirds, sixths, tenths and octaves, and
 "two voices arpeggiating the same chord a beat apart is doubling with a delay, not counterpoint".
+
+
+## Measured again from the #0503 experiment: on a half-bar frame the clip is not merely lossy, it is TARGETED (2026-09-20)
+
+Three duetti were composed off the never-promoted `4-4_1bar_half_bar_2v` frame to settle #0503's
+fork (see that finding). Every one clipped, exactly as the arithmetic above says, and the clip lands
+somewhere worse than it did on the committed frames.
+
+**The loss is structurally unavoidable on this frame.** `loss = delay - slack`, and
+`slack = entry_bars * bar_length - subject_span`. All **500** distinct rows of the frame -- its whole
+listed span, the sixteen prizes among them -- have a subject span of exactly 1 whole note, so slack
+is 0 for every one of them and the loss is the full delay, always.
+5/16, 3/8 and 1/2, so the follower loses between a quarter and a half of its line, with no row and
+no offset escaping.
+
+**And the frame puts its harmonic change in the half that gets cut.** A `half_bar` frame's skeleton
+is I->V, one chord per half bar, so the notes that state the DOMINANT are the ones at the end -- and
+they are precisely the ones at or past the leader's barline. In every run the follower sounded its
+tonic half and lost its dominant half:
+
+| run | pinned row | delay | follower | notes lost |
+|---|---|---|---|---|
+| 1 | `prize_C_16_12` | 1/4 | C D E F G | B, D -- the whole dominant triad |
+| 2 | `prize_C_3_04` | 1/4 | G C E G G | D -- the only note distinguishing V from I |
+| 3 | `prize_C_17_00` | 5/16 | G F E D C | A, B -- including the held C's resolution |
+
+So for the one frame built to give a stretto TWO harmonies, the renderer guarantees the follower
+sounds only ONE. **#0500 is strictly upstream of #0503's ruling**: until the follower completes, no
+half-bar-frame stretto can be judged by ear for the property the frame exists to supply.
+
+**Both blind reads found it unaided**, with no knowledge of this finding or of each other. Run 1:
+*"The lower statement is incomplete ... the B is missing -- the leading-note, the sixth note of the
+subject, the note that makes the tail sound like the tail."* Run 2: *"**Five notes of six** -- the
+closing note never arrives; the voice leaps down to A3 for bar 30 instead."* That is the third and
+fourth independent blind detection of this defect.
+
+**It is not, however, the whole of why those pieces were refused.** Bob refused all three for
+reasons that survive the truncation entirely -- parallel motion (#0509) and a subject made of chord
+tones (#0503). Fixing this is necessary and still not sufficient, which is what the section above
+already says and what three more pieces now confirm.

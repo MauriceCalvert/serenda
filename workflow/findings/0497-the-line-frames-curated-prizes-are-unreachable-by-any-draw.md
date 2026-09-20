@@ -247,3 +247,23 @@ The rungs are unreachable in the 2-bar frames for the same reason the music is b
 So sweeping those frames deeper will not populate them, and the experiment worth running instead is
 a frame whose harmonic rhythm is finer than its bar (`4-4_1bar_half_bar_2v` -- supported by
 `frame_dirname`, never swept). Recorded in #0503.
+
+## The half-bar experiment was run, and the static tail is downstream of #0511 (2026-09-20)
+
+`4-4_1bar_half_bar_2v` was swept and three duetti were composed off it. Blind Bob refused all three;
+the full result is in #0503, and the frame should NOT be promoted. Two consequences for this finding.
+
+**Its proposed experiment is spent.** The fork above -- sweep a frame whose harmonic rhythm is finer
+than its bar -- was the right next step and it has been taken. It yielded 16 prizes, 46 rows with a
+certified stretto and 109 with a mirror stretto, so the rungs ARE reachable there; the pieces were
+still refused, for reasons no frame reaches.
+
+**The static tail is a symptom of the gate, not of the ranking.** #0511 measures why a pedal tail
+certifies so easily: `subject_dcp_stretto._check_verdict` rejects any offset whose overlap sounds a
+2nd, 4th, 7th or tritone on a strong beat, so a held note -- which is consonant against everything by
+construction -- is the safest tail a subject can have, and the one figure that would justify a
+strong-beat dissonance (a prepared suspension) is refused outright. Raising the intricacy rung draws
+MORE static tails because the rung is a query over exactly what that gate certified.
+
+So the tail screen this finding calls for is worth having and is not the root. Read #0511 before
+designing it: if the gate learns the preparation test, what a tail must avoid changes.

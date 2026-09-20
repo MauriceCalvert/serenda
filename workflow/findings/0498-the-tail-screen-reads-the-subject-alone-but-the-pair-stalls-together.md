@@ -107,3 +107,16 @@ it.** #0497's screen is measuring one voice of a two-voice property.
 reported fault go away, and it is wrong on Bob's own evidence: he says the same tail WORKS at bars
 3, 10 and 29. The number is not the defect. Measure the joint property first (the three items
 above), then decide whether the answer is a screen at all or `counterpoint.cs_build_*`.
+
+## The joint stall is the same gate's output (#0511, 2026-09-20)
+
+The measurement this finding asks for still stands, and #0511 now says what it will find. The stretto
+gate (`subject_dcp_stretto._check_verdict`) rejects an offset for a single strong-beat 2nd, 4th, 7th
+or tritone, and scores what survives as `consonant / total`. Two voices standing still together hold
+one interval across the strong beat -- the cheapest possible way to pass -- so the pair that stalls is
+not slipping past the criterion, it is what the criterion selects for.
+
+That does not make this finding a duplicate: #0511 is about which VERTICALS certify, and this is about
+two lines agreeing to stop moving, which the gate cannot see either way. But it does mean the joint
+property should be measured against a gate that admits a prepared suspension, not against today's --
+otherwise the screen will be calibrated on a population the fix is about to change.
