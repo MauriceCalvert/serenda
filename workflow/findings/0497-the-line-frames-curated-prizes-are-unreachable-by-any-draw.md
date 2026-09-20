@@ -2,7 +2,7 @@
 id: 497
 slug: the-line-frames-curated-prizes-are-unreachable-by-any-draw
 severity: high
-scope: data/counterpoint/subjects/4-4_1bar_bar_2v_line (promotion), subject_source_dcp_select._select_row
+scope: subject_source_dcp_select._select_row (the blind draw's population), the draw's row screen
 disposition: open
 rules: []
 blocked_by: []
@@ -145,3 +145,82 @@ So a developable subject is available at no cost in faults: **`prize_C_67_2641`*
 **The selection criterion this yields, in Bob's terms and not a ratio:** a subject whose last half
 does not stop moving. The static-tail fraction above is how to read that off a committed row; it is
 a screen for choosing among rows, never a target to optimise.
+
+## ATTEMPTED AND REVERTED, 2026-09-20 -- what was learned, and why the code is not in the tree
+
+Built on `s/f0497-prizes` (`eb67a23a`, `8948a757`) and **reverted at the operator's instruction**
+after the result was measured. The code is gone; the measurements below are the finding's, and the
+next attempt starts from them.
+
+### The root is confirmed, and it is not the promotion
+
+Promotion copies a sweep's manifest VERBATIM, so nothing about the committed line frame is wrong.
+The `subjects:` span is the ranked body CAPPED at `--manifest-limit` (500 of 4,095 survivors);
+`prizes:` is the grail stratum emitted whole *so the cap cannot drop it*. The writer's comment
+claims a prize "also appears, ranked, in `subjects:`" -- true only when the RANK floats it inside
+the cap. An invertible frame groups rows by intricacy rung, grail first, so every prize does; a
+LINE frame has no rung, so its prizes scatter over 4,095 rows and the cap keeps 1 of 13.
+
+**So the library is the UNION of both spans, and the blind draw reads one of them.** Three of the
+four readers already say so in place: `subject_dcp_layered` (operator ruling 2026-09-01 -- the
+IDENTICAL defect, found and fixed once in the CS2 path and never propagated: reading `subjects:`
+alone "would have starved" it of 1,716 grail subjects), the `_readme.csv` index, and
+`_select_row`'s own pinned-stem lookup. The blind DRAW is the last reader taking a proper subset.
+That part of the diagnosis stands and needs no re-derivation.
+
+### What the repair measured
+
+Union + a moving-tail screen (a trailing run restriking or holding ONE pitch for >= 1/2 the
+subject's duration, refused from a blind pool):
+
+| frame | major | minor |
+|---|---|---|
+| `4-4_1bar_bar_2v_line` (the invention's) | 272 -> 264 | 228 -> 224 |
+| `4-4_1bar_bar_2v` | 290 -> 272 | 210 -> 202 |
+| `4-4_1bar_bar_3v` | 241 -> 224 | 150 -> 142 |
+| every `2bar` frame | unchanged | unchanged |
+
+The union adds rows only on the line frame (+12); the screen refuses 4-7% of 1-bar rows and
+nothing on any 2-bar frame (their tails top out at 0.34 against the 1-bar histogram's 0.62).
+Grails reachable on the invention's frame: **6 major / 7 minor**, 5 / 7 after the screen. The
+operator then ruled the invention's rung to `grail` (the line-frame rung guard in
+`brief_resolver._resolve_invertible` was removed for it: its premise, that a line frame "never
+selects for" the tenth and twelfth, does not reach the QUERY -- a line sweep certifies and stamps
+every row, which is how these 13 prizes exist). At grail, seeds 1000-1006 C major: 6 composed, all
+0 errors; 1001 refused on the 2-bar hole (no committed 2-bar frame holds a grail, and the length is
+drawn 1-or-2 per seed at Bach's 4:2, so ~1 seed in 3 refuses). Seed 1003 drew `prize_C_67_2641`
+BLIND -- slot 004's ear-approved subject -- 36 bars, 0 errors, 0 warnings.
+
+### Why it was reverted: the premise of this finding's own evidence was wrong
+
+**This finding's "Evidence that the material fixes the music" table is evidence about the PLAN, not
+the piece.** Its `exhibition` column is the trace's `L1 Exhibition` line -- what the planner
+SCHEDULED. Nobody checked it against the notes. When blind Bob read the realised surface of
+`prize_C_24_1000` at seed 1000 -- the row whose ledger says `[inversion@None bar 13, stretto@1/2
+bar 33]` -- he found the stretto's follower sounds two notes of seven and is cut at the barline
+(**#0500**). So a row CERTIFIED strettable, SCHEDULED to stretto, with the ledger REPORTING it
+fired, does not sound one, and no amount of better material changes that.
+
+Bob also refused the piece for two reasons this finding never touched, both #0466: inter-hand
+spacing of 24-36 semitones across bars 4-6 ("two people playing in different rooms"), and bars 3,
+10 and 29 being one bar of counterpoint at three octave positions.
+
+Measured cost of the screen, which is the other half of why it was reverted: the duetto draws the
+INVERTIBLE frame at `grail`, where the screen removes exactly one row (`prize_C_10_07`, tail 0.625,
+the twin of the row Bob refused), so its pool went 15 -> 14 and every seed re-indexed. Seeds
+1000-1004: **4 of 5 clean on master, 2 of 5 with the screen** -- no new fault CLASS (the crashes are
+#0472's open crossing gate and #0499), but a real yield loss, because the draw is
+`(seed + offset) % len(pool)` and removing any row re-indexes every seed.
+
+### What the next attempt must do differently
+
+1. **Verify a scheduled device against the NOTES before believing any exhibition claim.** That gate
+   does not exist, and its absence is what let this finding's evidence table be read as musical.
+   See #0500.
+2. The union half (prizes unreachable by a blind draw) is a correctness defect and stands on its
+   own; it was never what Bob refused.
+3. The screen half is superseded by **#0498**: two blind reads, two subjects, tails 0.25 and 0.375,
+   one root -- the PAIR stalls, not the subject. Do not re-implement a subject-only tail screen, and
+   do not tune its threshold.
+4. Any pool change re-indexes every seed. Either land it with the crash findings (#0472, #0499)
+   already closed, or measure the yield delta across seeds before committing, not after.
