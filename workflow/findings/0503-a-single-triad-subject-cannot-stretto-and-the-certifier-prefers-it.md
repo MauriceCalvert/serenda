@@ -77,3 +77,60 @@ WHERE the fix goes, not what to optimise.
 Drawn subject `prize_C_21_20`: degrees [1, 1, 7, 1, 2, 3, 3, 1] over pitch levels
 [0, 7, 6, 7, 8, 9, 9, 7] -- C, C, B, C, D, E, E, C, which is the tonic triad with a lower
 neighbour and a passing note. Bars 29 and 44 are its two strettos.
+
+
+## MEASURED (2026-09-20 drain): the harmonic span is the FRAME's, not the row's
+
+The finding's step 2 -- "how many rows carry a subject confined to one triad, and what is their
+stretto quality relative to the rest?" -- is answered by the library's own data, and the answer is
+not a ranking result. **Every committed row records its implied harmony in `harmonic_skeleton`, and
+its length is fixed by the frame**: one bar at `bar` harmonic rhythm is ONE chord, by construction.
+
+| frame | rows | distinct chords in the skeleton | rows with a certified stretto | mean stretto quality |
+|---|---|---|---|---|
+| `4-4_1bar_bar_2v` | 533 | **1 for all 533** | 126 (24%) | 0.903 |
+| `4-4_1bar_bar_2v_line` | 513 | **1 for all 513** | 27 (5%) | 0.927 |
+| `4-4_1bar_bar_3v` | 417 | **1 for all 417** | 92 (22%) | 0.894 |
+| `4-4_2bar_bar_2v` | 500 | **2 for all 500** | **3 (0.6%)** | 0.760 |
+| `4-4_2bar_bar_2v_line` | 500 | **2 for all 500** | **0** | -- |
+| `4-4_2bar_bar_3v` | 199 | **2 for all 199** | **2 (1%)** | 0.700 |
+
+**So there is no variation to screen for.** Bob's "a stretto subject needs successive notes that
+imply DIFFERENT harmonies" cannot be satisfied by ANY row of a 1-bar frame: the frame gives the
+subject one bar and the harmonic rhythm gives that bar one chord, so every subject in it implies
+exactly one harmony. A screen over rows, a change to the ranking, and a constraint on the subject
+composer are all equally powerless inside these frames -- they can only reorder rows that share the
+property.
+
+**And the anti-correlation is exactly as this finding predicted, at frame granularity.** The 1-bar
+frames certify strettos 24 to 40 times more often than the 2-bar frames and at markedly higher
+quality (0.89-0.93 against 0.70-0.76). That is the consonance test doing what Bob described: a
+subject confined to one triad is trivially consonant against a delayed copy of itself, and a subject
+that moves between two harmonies is not.
+
+It also explains #0497's dead end from the other side. That finding measured "no committed 2-bar
+frame holds a single `grail`" and read it as a sweep depth problem. It is not: `tour_de_force` and
+`grail` both require a viable stretto, and a 2-bar subject at bar harmonic rhythm almost never
+certifies one -- 5 certified stretto offsets across 1,199 two-bar rows. The rungs are unreachable
+there for the same reason the music is better there.
+
+### What this points at, and what it rules out
+
+RULED OUT: any fix confined to choosing among the committed rows. The property is upstream of the
+row.
+
+POINTED AT: **a frame whose harmonic rhythm is finer than its bar.** `subject_dcp_frame.
+frame_dirname`'s own docstring example is `4-4_2bar_half_bar_2v`, so the shape is supported and has
+simply never been swept -- every committed frame is `bar`. A 1-bar subject at HALF-BAR harmonic
+rhythm would carry two chords in the length that certifies strettos freely, which is precisely the
+combination the engine has never had: the shortness that makes the device fire and the harmonic
+motion that makes it audible.
+
+That is a sweep and a ruling, not a session's own call, and it is the same fork #0497 and #0496
+already put to the operator. This measurement narrows it to one concrete experiment: sweep
+`4-4_1bar_half_bar_2v` and count how many rows certify a stretto at what quality. If the count
+survives the finer harmonic rhythm, the whole cluster (#0496, #0497, #0498, #0503) has its answer;
+if it collapses, the anti-correlation is intrinsic and the genre must choose.
+
+**No ratio here is a target** (operator, 2026-09-19). The quality numbers are how the certifier
+scores today, quoted to show what it rewards -- not a dial to turn.

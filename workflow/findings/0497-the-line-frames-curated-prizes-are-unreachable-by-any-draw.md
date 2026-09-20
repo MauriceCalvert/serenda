@@ -224,3 +224,26 @@ the twin of the row Bob refused), so its pool went 15 -> 14 and every seed re-in
    do not tune its threshold.
 4. Any pool change re-indexes every seed. Either land it with the crash findings (#0472, #0499)
    already closed, or measure the yield delta across seeds before committing, not after.
+
+
+## The 2-bar dead end is EXPLAINED, not a sweep-depth problem (2026-09-20 drain)
+
+This finding reads "no 2-bar subject in ANY committed frame reaches `tour_de_force`" as something a
+deeper sweep would fix ("that is a sweep, and it is W7's"). **It is not.** Measured over the
+committed library (#0503 carries the table): every row of a 2-bar frame records TWO distinct chords
+in its `harmonic_skeleton` and every row of a 1-bar frame records ONE, because the length and the
+harmonic rhythm fix it by construction -- and the certified strettos follow that split exactly:
+
+| | 1-bar frames | 2-bar frames |
+|---|---|---|
+| rows with a certified stretto | 126 / 27 / 92 (5-24%) | **3 / 0 / 2 (0-1%)** |
+| mean stretto quality | 0.89-0.93 | 0.70-0.76 |
+
+`tour_de_force` and `grail` both require a viable stretto, and the viability test is a CONSONANCE
+reading. A 2-bar subject moves between two harmonies, so its overlap is dissonant and it fails;
+a 1-bar subject implies one harmony and is trivially consonant against a delayed copy of itself.
+The rungs are unreachable in the 2-bar frames for the same reason the music is better there.
+
+So sweeping those frames deeper will not populate them, and the experiment worth running instead is
+a frame whose harmonic rhythm is finer than its bar (`4-4_1bar_half_bar_2v` -- supported by
+`frame_dirname`, never swept). Recorded in #0503.
