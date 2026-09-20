@@ -568,3 +568,73 @@ lay the interior out under §9.4's grammar, then put it in the drawn key and han
 - **Nothing here has been heard**, and the point of the ruling was that the last thing built was worse
   than the simple thing before it. That is Bob's question and then the operator's, and this section is
   owed a piece before it is owed any more measurement.
+
+---
+
+## 10. The HARMONIC DEVICES — what a sequence is in chords (ruling 2026-09-20)
+
+S9 made the form drawable and the wiring immediately found a hole. `ModelPlan.devices` carries the
+drawn piece's period-2 runs **at that piece's own bar numbers**, so a form realised at other bars has
+nothing to put there, and §6.4 had already recorded that nothing piece-free supplies them. The
+operator's instruction was *"do the device reduction"*, and this is it.
+
+**Why it could not simply be dropped.** The piece composed on the current path to answer *"let me hear
+one"* came back warned for **nine distinct pitch classes in forty-two bars** — harmonic monotony, on
+a path that still HAS its devices. Removing them is the most likely way to make that worse. A
+falling-fifth chain is what walks the harmony into new keys; without one the walk has nowhere to go.
+
+### 10.1 Two objects share the word "sequence" and this section measures the second [MEAS]
+
+- A **melodic** sequence is a multi-bar melodic pattern. `arc.yaml` names a PHASE by it, and §9's
+  archetypes split on how many a piece has (0 or 4).
+- A **harmonic** device is a **period-2 run**: two root-motion classes alternating down a chain of
+  chords. That is what `ModelPlan.devices` holds and what the walk reads as link classes.
+
+**They are not the same object.** BWV 1009 writes four of the first and six of the second, and its
+runs fall in every phase type *including the opening*. Reading one for the other would put a
+harmonic pattern where a melodic one belongs, and the two counts disagreeing is the evidence.
+
+### 10.2 The law: every run turns on a falling fifth [MEAS]
+
+**10 of 10** period-2 runs across the hand-read preludes contain `falling_fifth`, and it is the
+first of the two links in **8** of them. So the spine is not drawn — it is fixed — and what varies is
+its partner:
+
+| partner | runs |
+|---|---|
+| `rising_step` | 5 |
+| `falling_third` | 2 |
+| `falling_step` | 2 |
+| `rising_fifth` | 1 |
+
+Four partners over ten runs. That is an enumeration drawn in proportion to what the family wrote, not
+a distribution fitted to it — the same discipline §9 applies to the phase-length pools.
+
+### 10.3 The archetypes differ sharply here too [MEAS]
+
+| | preludes | runs | bars each | chords | one run per | share of bars |
+|---|---|---|---|---|---|---|
+| **`spun`** | 1007, 1008 | 4 | 5–6 | 5–10 | 26.25 bars | **0.219** |
+| **`sequential`** | 1009 | 6 | 6–10 | 5–10 | 14.67 bars | **0.511** |
+
+**`sequential` is half sequence by bar coverage where `spun` is a fifth** — the sharpest difference
+between the two forms after the phase length itself, and an independent one: §9 split them on
+*melodic* sequences and they separate again on *harmonic* density without being asked to.
+
+**And a run is about ONE PHASE long, in both.** `spun`'s runs are 5–6 bars against its 5.25-bar
+phase; `sequential`'s are 6–10 against its 8.8. The harmonic device and the phase tiling are the same
+length scale, which is why dropping devices would have left each phase with nothing moving inside it.
+
+### 10.4 What this does not address
+
+- **`sequential` rests on ONE prelude.** `chains.yaml` is built on the hand-read root grid, which
+  covers BWV 1007, 1008 and 1009 alone. BWV 1010 attests this archetype's SHAPE (§9) but not its
+  devices, so the run count, the coverage and the pair vocabulary here are 1009's. **The same
+  hand-reading limit blocks S4's `tie`** — two separate rules now wait on the same three missing
+  root grids, which makes hand-reading 1010, 1011 and 1012 a single piece of work that unblocks both.
+- **Where a run SITS is not measured here.** The bars a device covers are published per run, but
+  nothing yet says which phase kinds admit one, or whether two may overlap. 1009's runs land in every
+  phase type, so the honest first rule is that any interior phase may carry one — and that is an
+  assumption, flagged as such, until someone measures it.
+- **Nothing here has been heard**, and it is the third section in a row to end that way. The device
+  reduction exists so the archetype can be wired; the wiring is what produces a piece.
