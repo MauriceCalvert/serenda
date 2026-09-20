@@ -1,6 +1,6 @@
 """How much octave freedom does the entry grid ACTUALLY have? (#0466)
 
-    PYTHONPATH=. .venv\Scripts\python.exe tools/probe_entry_seat_freedom.py
+    PYTHONPATH=. .venv/Scripts/python.exe tools/probe_entry_seat_freedom.py
 
 `entry_planner_build._search_anchor_grid` walks 4 lead-drops x 9 CS-anchors = 36 candidates and
 picks the one that RENDERS with the fewest faults. This measures how many of those 36 are
