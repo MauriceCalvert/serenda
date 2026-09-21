@@ -2,7 +2,7 @@
 id: 398
 slug: gait-seam-rules-stricter-than-bach
 severity: low
-disposition: open
+disposition: wontfix
 scope: gait.gait_bass, gait.gait_span
 rules: [D012, D013]
 blocked_by: [389]
@@ -193,3 +193,59 @@ set by hand to dodge bar 16 (that is reaching for a knob to silence a reported f
 
 Instrument: `output/f0398_measure/measure_gait_seam.py` (gitignored with the rest of
 `output/`; the tables above are the durable record).
+
+## Resolution -- wontfix: the seam rule is dance-only code, and the dances stay shelved
+
+Closed by the operator's 2026-09-21 shelving ruling (*"it's still generating hornpipes and
+bourrees, tell it to stop that"*), the same ruling that closes
+`archive/0372-render-surface-opt-in-cannot-be-taken.md`. **No dance was composed to close
+this.** The route is a reachability trace of this finding's own root, taken independently of
+#0389's -- this Resolution does not rest on that one.
+
+**Which half was tested: where the seam rule LIVES, not where Bob heard it.** This finding's
+root is two code sites, both named in its Repro: the `seam_mel_midi` branch of
+`gait.gait_bass._gait_bass_candidates`, and the two `seam_mel = ...` assignments in
+`gait.gait_span._bass_beats`. Traced by grep on `s/f0403-shelve`:
+
+- both symbols are private to `src/gait/`; `gait_bass` and `gait_span` are imported only by
+  `gait.gait_renderer`, `gait.gait_span` and `gait.gait_dev_span`;
+- `src/gait/` is entered from outside at five sites and only ONE is a body path,
+  `src/composition_model/periodic.py:52` -> `render_gait`. The four `surface/*` importers
+  take the leaf helpers `_strong_beat_offsets`, `_nearest_chord_tone` and
+  `_walk_melody_pitches` only, and none of them touches a seam;
+- `render_gait` has exactly one production caller, `periodic.py:353`;
+- `periodic` is in `legal_forms` in `data/taxonomy/legality.yaml` for exactly four occasions
+  -- sarabande (line 149), minuet (150), bourree (151), hornpipe (152); the other five
+  `periodic` matches (lines 27, 32, 34, 35, 36) are inside the retired-occasion COMMENT
+  block. All four are shelved dances.
+
+So the seam rule cannot fire in `prelude`, `invention`, `sinfonia`, `duetto` or
+`cello_prelude`, and it cannot be re-verified without composing a dance -- which its own
+step 4 requires (*"compare the realised seam intervals over a seed sweep with Bach's"*).
+
+**The one shared thing this finding touches, checked and NOT taken.** Its fix sketch step 2
+wants the span renderer to see the abutting cadence stamp's first vertical, which means
+reordering `driver_pipeline._render_cadences` against `model.render_body` -- shared plumbing
+that seats every genre. The finding already forbids that route from inside `src/gait/`
+(*"Making the real check means reordering the driver's render stages for every genre. Do not
+attempt it from inside `src/gait/`"*), and taking it would be a change to live code made
+solely to serve shelved code. Not taken. The shared module is untouched and stays clean.
+
+**`blocked_by: [389]` is discharged, not inherited.** #0389 is closed `wontfix` on the same
+shelving, so the register-aware ranking this finding waits on will not be built. That is a
+reason this finding cannot proceed, not the reason it closes: it closes because its own root
+is unreachable from every live genre.
+
+**What is banked for a future un-shelving** -- the corpus work is DONE, do not re-measure it:
+Bach's 113 two-actuator barred dance movements over nine genres, position A (span->cadence
+seam) perfect 28.4% / fourth 8.8%, over a held bass 31.1% / 10.4%, penultimate bar
+20.0% / 25.5%; position B (cadence->span seam) phrase-opening downbeats perfect 23.3%,
+thirds 38.9%. The rule is a SPINE (refuse the perfect classes, kept as the anti-parallel
+proxy) plus ONE partner (admit the fourth), at the span CLOSE only -- P3 failed and fixed
+that scope. And the hard stop stands: the admission was built, composed error-clean, and
+blind Bob returned NOT FIT TO AUDITION naming the bar the change moved, because widening a
+candidate set in front of #0389's register-blind ranking is how a measured improvement
+becomes an audible regression.
+
+**Still do NOT do, if reopened:** relax the consonance clause on its own; relax the PERFECT
+force from inside `src/gait/`; or narrow the newly admitted set by hand to dodge bar 16.

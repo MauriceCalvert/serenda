@@ -227,8 +227,25 @@ counterpoint at the octave, `inversion_interval == 7`), 4-3 suspensions
 are forbidden because they invert to a resolution moving toward a more
 dissonant interval. When `inversion_interval == 7` and tension >= 0.7,
 fall back to "7-6" instead of "4-3". At Jv = -9 and Jv = -11, "4-3" is
-permitted. The `inversion_interval` parameter is read from the
-`SubjectPair` passed to `plan_cadences`.
+permitted.
+
+**Where `inversion_interval` comes from, and why the 4-3 column is dead
+(#0479).** It is NOT read from a `SubjectPair` — that sentence was stale.
+`formal_planner.plan` passes `brief.inversion_distances[0]` into
+`model.plan_spine`, which hands it to `build_cadence_spec`. The four
+subject-less Forms — `periodic`, `device_schedule`, `prelude_arch`,
+`solo_line` — supply a literal `[7] * (voice_count - 1)` because they have no
+subject to invert, and every genre in `data/genres/` that states the knob also
+opens it with 7 (`invention`, `duetto` and the plain canons `[7]`, `sinfonia`
+`[7, 7]`, the accompanied canons and `canon_engine` `[7, 9]`). So **no genre
+in the repo reaches the "4-3" column**: the table collapses to "7-6" above
+0.4 everywhere, and the subject-less Forms' literal selects exactly what the
+real knob selects. The column stays specified because a genre stating `[9]`
+or `[11]` re-opens it.
+
+`suspension_for` is also only consulted when the drawn clausula declares no
+figure of its own: `build_cadence_spec` prefers `draw.suspension_figure`
+(`final_family.yaml` `figure`) and falls back to this table otherwise.
 
 Note: the 0.4 boundary is not aligned with the treatment boundaries in
 `entry_planner` (which are at 0.3, 0.5, 0.7). Consequently, in the

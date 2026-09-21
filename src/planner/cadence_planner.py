@@ -64,7 +64,25 @@ _STRENGTH_INTERIOR: int = 3
 
 
 def suspension_for(tension: float, inversion_interval: int) -> str | None:
-    """Suspension table; PR-021: no 4-3 at Jv = -7."""
+    """Suspension table; PR-021: no 4-3 at Jv = -7.
+
+    `inversion_interval` is the SUBJECT's inversion distance, handed down by
+    `formal_planner.plan` as `brief.inversion_distances[0]` -- not by a
+    `SubjectPair` (that spec sentence was stale, #0479).
+
+    **The Jv = -7 branch is the only one any genre reaches today (#0479).** The
+    four subject-less Forms (periodic, device_schedule, prelude_arch, solo_line)
+    pass a literal 7 because they have no subject to invert, and every genre in
+    `data/genres/` that DOES state the knob also opens it with 7 (invention,
+    duetto and the canons `[7]`, sinfonia `[7, 7]`, the accompanied canons and
+    the canon engine `[7, 9]`). So the `else "4-3"` arm is unreachable repo-wide
+    and this table collapses to "7-6" above 0.4: the literal decides nothing a
+    real subject knob would decide differently. Kept as written because a genre
+    stating `[9]` or `[11]` re-opens the arm the moment one exists.
+
+    This is a reachability fact about today's roster, NOT a licence to drop the
+    parameter -- PR-021 is a real invertibility constraint (`pair_rules.md`).
+    """
     if tension >= 0.7:
         return "7-6" if inversion_interval == 7 else "4-3"
     if tension >= 0.4:

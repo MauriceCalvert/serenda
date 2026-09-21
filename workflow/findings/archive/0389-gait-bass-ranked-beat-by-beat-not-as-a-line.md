@@ -2,7 +2,7 @@
 id: 389
 slug: gait-bass-ranked-beat-by-beat-not-as-a-line
 severity: low
-disposition: open
+disposition: wontfix
 scope: gait.gait_bass
 rules: [D013]
 blocked_by: []
@@ -414,3 +414,51 @@ the bass takes, three consecutive bars must not share it.
 
 **Reverted, not committed.** The measurements above and the two-item do-not-re-propose list
 are what this session banks.
+
+## Resolution -- wontfix: the root is dance-only code, and the dances stay shelved
+
+Closed by the operator's 2026-09-21 shelving ruling (*"it's still generating hornpipes and
+bourrees, tell it to stop that"*), applied the way
+`archive/0372-render-surface-opt-in-cannot-be-taken.md` applies it. **No dance was composed
+to close this** -- the route is a reachability trace, not a run.
+
+**Which half was tested: the ROOT's reachability, not the symptom's.** The root named here
+is the per-beat ranking in `gait.gait_bass._gait_bass_candidates`. Traced by grep on
+`s/f0403-shelve`:
+
+- `_gait_bass_candidates` and `_gait_bass_line` are imported only by `gait.gait_span`,
+  `gait.gait_dev_span` and `gait.gait_renderer` -- every importer inside `src/gait/`.
+- `src/gait/` is entered from outside at five sites and only ONE is a body path:
+  `src/composition_model/periodic.py:52` -> `render_gait`. The other four
+  (`surface/arioso_accompaniment.py`, `surface/arioso_fill.py`, `surface/melody_fill.py`,
+  `surface/surface_continuo.py`) import the leaf helpers `_strong_beat_offsets`,
+  `_nearest_chord_tone` and `_walk_melody_pitches` only -- never the bass line.
+- `render_gait` has exactly one production caller: `periodic.py:353`.
+- `periodic` sits in `legal_forms` in `data/taxonomy/legality.yaml` for exactly four
+  occasions -- sarabande (line 149), minuet (150), bourree (151), hornpipe (152). The other
+  five lines matching `legal_forms` with `periodic` (27, 32, 34, 35, 36) are inside the
+  retired-occasion COMMENT block and select nothing. All four live occasions are shelved
+  dances.
+
+So no live genre (`prelude`, `invention`, `sinfonia`, `duetto`, `cello_prelude`) executes a
+single line of this ranking, and the finding cannot be exercised, verified or auditioned
+without composing a dance.
+
+**There is no shared half.** `gait_bass` exports nothing outside `src/gait/`. `canon_bass.py`
+says it *"mirrors `gait.gait_dev_span._dev_solve_bass`"* and a read confirms a copy, not an
+import, so no canon path reaches this code either.
+
+**What this finding banks, and what must not be re-proposed if the dances are ever
+un-shelved.** Both designs are refuted by measurement on the population the finding is about:
+1. an unconditional last-place sort on the previous bass PITCH (2026-09-16) -- the line
+   escapes into the same pitch an octave away (+/-12 went to 35.6%, register fell 6.3 st, and
+   the across-bar re-strike Bach DOES use died to 0.0%);
+2. a bar-scoped last-place sort on the previous chord MEMBER (2026-09-21) -- every bar under
+   one chord then writes the same two notes, and 11 of 80 pieces gained a `literal_repeat`
+   ERROR.
+The untried mechanism is a line-level criterion inside `_gait_bass_line`, which already
+enumerates the complete legal lines. Penalising leap size stays wrong in either case: the
+generated bass leaps too LITTLE (mean 3.67 st against Bach's 4.15, a sixth-or-more 4.3%
+against 14.8%).
+
+Reopen from here, not from the top, if the shelving is lifted.

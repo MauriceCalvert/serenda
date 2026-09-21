@@ -2,7 +2,7 @@
 id: 403
 slug: periodic-dance-spans-all-close-on-the-same-cell
 severity: medium
-disposition: open
+disposition: wontfix
 scope: theory.rhythm_enumerate, gait.gait_rhythm
 rules: [V001, D012]
 blocked_by: []
@@ -405,3 +405,97 @@ rule of the shared partition engine, in every metre and every genre.
 4. **Do NOT re-propose** a per-span variant draw (step 2 bounded it at 51.4% -> 23.7%), a widened
    `GAIT_MOTIF_COUNT_RANGE` (measured here: 4/4 goes 11 -> 23 cells and stays 0 sustaining), or a
    rule stated as a spine plus partners over the bar's attack pattern (P3 refutes the shape).
+
+## Resolution -- wontfix: BOTH roots are dance-only, the "shared partition engine" claim was stale
+
+Closed by the operator's 2026-09-21 shelving ruling (*"it's still generating hornpipes and
+bourrees, tell it to stop that"*), as
+`archive/0372-render-surface-opt-in-cannot-be-taken.md` closes. **No dance was composed to
+close this.**
+
+Step 3 corrected this finding's scope to TWO roots and said one of them was shared. Both were
+re-checked here, and the shared one is not shared any more.
+
+**Root 1, `gait.gait_rhythm` (`_attacks_all_strong_beats`, `_statement_candidates`,
+`_phrase_rhythm`) -- dance-only.** `gait_rhythm` is imported only by `gait.gait_renderer`,
+`gait.gait_span` and `gait.gait_dev_span`. `src/gait/` is entered from outside at five sites
+and only ONE is a body path, `src/composition_model/periodic.py:52` -> `render_gait`, whose
+only production caller is `periodic.py:353`. `periodic` is in `legal_forms` in
+`data/taxonomy/legality.yaml` for exactly four occasions -- sarabande (line 149), minuet
+(150), bourree (151), hornpipe (152); the other five `periodic` matches (lines 27, 32, 34,
+35, 36) sit in the retired-occasion COMMENT block. All four are shelved dances.
+
+**Root 2, `theory.rhythm_enumerate` / `theory.rhythm_shape._check_grid_alignment` -- ALSO
+dance-only today. Step 3's reason for calling it shared is a STALE DOCSTRING.** Step 3 wrote:
+*"`enumerate_rhythm_patterns` is the same partition engine the subject generator, the ground
+bass, the countersubject and the rhythm budget use (its own `_derive_zone_note_counts`
+docstring names four non-subject callers)"*. Measured on this branch:
+
+- `enumerate_rhythm_patterns` has exactly ONE production caller module --
+  `src/gait/gait_rhythm.py`, at lines 65 and 86 (the docstring's "gait_renderer_rhythm x2").
+  Every other reference is in `tests/`.
+- `_check_grid_alignment` has exactly one caller, `rhythm_enumerate.py:135`;
+  `_derive_zone_note_counts` exactly one, `rhythm_enumerate.py:188`.
+- The other two callers the docstring names **no longer exist**: `ground_bass_walk.py` was
+  deleted on 2026-08-07 by `eef62753` (*"excise: delete the six genre-less Form families
+  (D3)"*) and `rhythm_budget.py` on 2026-08-14 by `ea2e17f3` (*"delete FigurationModel and
+  the budget figure family (T10)"*). `src/theory/rhythm_shape.py` was last touched on
+  2026-08-01 (`d035c4603619a6a846cccfae477359f44e714a94`), i.e. BEFORE both deletions -- so
+  its docstring has simply never been updated.
+- The subject generator does not use this engine at all: nothing under
+  `src/subject_generator/` imports `theory.rhythm_enumerate`.
+
+So the "real cost" step 3 feared -- *"relaxing either clause perturbs subsystems this finding
+never named"* -- does not exist. There are no other subsystems. The grid rule, including the
+*"no note may cross a bar boundary"* clause that is the other half of Bob's sentence, is
+reachable in production only through the gait, and therefore only from the four shelved
+dances. **That is what makes this closable rather than a live design.**
+
+**The corpus half, RE-MEASURED here rather than quoted** (`output/f0403_shelve/
+measure_dance_bar_spine.py`, against `corpus/canonical.db` from the main checkout). Population:
+the 114 barred two-actuator movements of the nine corpus dance genres (allemande 19, bourree
+11, courante 17, gavotte 7, gigue 18, menuet 17, passepied 1, polonaise 3, sarabande 20); 1
+movement excluded for a metre CHANGE. MELODY = the actuator of higher median pitch; a bar's
+attack pattern = the distinct `beat` positions it strikes. **Deliberately WITHOUT step 1's
+section collapse**: a collapse can only remove duplicated stretches, so this is an UPPER BOUND
+on the commonest pattern's share, and the conclusion does not depend on reproducing a collapse
+heuristic.
+
+Predictions were written before the run (commonest 3/4 share 5-20%, falsifier at 40%+;
+distinct 3/4 patterns >= 150; 4/4 commonest under 20%).
+
+| metre | bars | distinct patterns | commonest | top five |
+|---|---|---|---|---|
+| 3/4 | 2119 | 348 | 330 (**15.6%**) | 36.3% |
+| 4/4 | 1106 | 392 | 113 (**10.2%**) | 30.4% |
+| 3/8 | 1414 | 177 | 344 (24.3%) | 60.9% |
+| 2/2 | 587 | 121 | 137 (23.3%) | 45.1% |
+| 3/2 | 262 | 86 | 16 (6.1%) | 23.7% |
+
+**P3's result REPRODUCES: Bach's dance bar has no spine.** The falsifier did not fire -- even
+without the collapse, and on a 3/4 population 2.3x larger than step 3's (2119 bars against
+935, the corpus rebuild having added 35 menuets), the commonest 3/4 bar covers 15.6% and the
+top five 36.3%. Step 3's collapsed figure was 9.8% / 27.7%; the difference is the collapse and
+the larger population, and the shape is identical. **So the 2026-09-20 rule shape -- a spine
+plus a short partner list -- still does not fit the dance bar's attack pattern.**
+
+**Stated plainly, because it would be a false finish to blur it: this measurement refutes the
+FIX SHAPE, not the remaining premise.** The engine's divergence is real and large -- 6
+distinct 3/4 bar shapes over 696 bars with the top five at 96.1%, against Bach's 348 and
+36.3%. What closes this finding is the SHELVING plus the reachability trace above, not the
+corpus. If the dances are un-shelved the divergence is still there and still wants a per-bar
+cell vocabulary varying by phrase position.
+
+**Banked, and still do NOT re-propose:** a per-span `GaitVariant` draw (step 2 bounded it at
+51.4% -> 23.7% of `rhythm_only`, roughly half the defect, against Bach's 2.62%); a widened
+`GAIT_MOTIF_COUNT_RANGE` (4/4 goes 11 -> 23 cells and stays 0 sustaining); a rule stated as a
+spine plus partners over the bar's attack pattern (refuted again above). And step 1's P4
+stands: Bach repeats exact 2-bar material ~16x more per movement than the engine, so the
+original "phrase closes replayed note for note" premise was already dead.
+
+**Carried, not filed (no new finding without the operator):** `src/theory/rhythm_shape.py`'s
+`_derive_zone_note_counts` docstring still names `ground_bass_walk` and `rhythm_budget` as
+live callers thirteen months after they were deleted. It is left in place deliberately -- it
+is the evidence this Resolution rests on, and rewriting it is an edit to a module no live
+genre reaches. Anyone touching that module should correct it to name `gait_rhythm` x2 as the
+only caller.
