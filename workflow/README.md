@@ -64,7 +64,7 @@ disposition: open              open | implemented | wontfix | duplicate | supers
 scope: subject_generator       package/module the fix lands in
 rules: [D010, D013]            law ids from docs/Tier1_Normative/laws.md
 blocked_by: []                 finding ids that must close first
-assignee:                      optional
+assignee:                      optional; `operator` means the NEXT action is his
 ---
 ```
 
@@ -74,7 +74,16 @@ changed) and flip `disposition` to `implemented` in the same commit as
 the fix — the commit is the atomic close.
 
 `blocked_by` is the only dependency direction stored; the inverse is
-derived. The work queue is **ready = open AND every blocker closed**.
+derived. The work queue is **ready = open AND every blocker closed AND not the
+operator's**.
+
+`assignee: operator` marks a finding whose next action only he can take -- a ruling he
+owes, or a listen. `todo.py` prints those under **AWAITING OPERATOR**, apart from READY,
+because a session cannot pick one up: listing them together told every session to act on
+work it could not, and seven were sitting in READY on 2026-09-21. It is not "ear-gated
+later" -- almost every fix is that. It is "nothing can start until he answers". Reject
+fixtures: `tests/todo_queue_test.py`. A blocked finding stays under BLOCKED whatever its
+assignee, so a finding appears in exactly one section.
 
 ## Lifecycle
 

@@ -5,7 +5,7 @@ severity: high
 scope: subject_source_dcp_select._select_row (the blind draw's population), the draw's row screen
 disposition: open
 rules: []
-blocked_by: []
+blocked_by: [511]
 ---
 
 # Twelve of the invention frame's thirteen best subjects are in a list the draw never reads

@@ -3,9 +3,15 @@ from __future__ import annotations
 import graphlib
 import sys
 from finding_links import broken_finding_links
-from findings_lib import DISPOSITIONS, Finding, FindingStore, SEVERITIES
+from findings_lib import ARCHIVE_SUBDIR, DISPOSITIONS, Finding, FindingStore, SEVERITIES
 
 IMPLEMENTED = "implemented"
+# workflow/README.md: cleanup.py moves every CLOSED finding out of findings/ "so the live
+# finding dir holds only open (and reference) work". That invariant had no check, and
+# nothing calls cleanup.py -- so between 2026-09-16 and 2026-09-21 it went unrun and 34
+# closed findings accumulated in the live directory, making the queue read 102 where the
+# open work was 68. Checked here because this is what the pre-commit hook runs.
+_ARCHIVE_FIX = "run: .venv/Scripts/python.exe workflow/tools/cleanup.py"
 
 
 def _cycle_errors(
@@ -50,6 +56,16 @@ def _structural_errors(
     return errors
 
 
+def _unarchived_errors(store: FindingStore) -> list[str]:
+    """A CLOSED finding still sitting in the live findings dir. One message per finding, each
+    naming the one command that fixes every one of them."""
+    return [
+        f"#{f.id}: {f.disposition} but still in findings/ -- {_ARCHIVE_FIX}"
+        for f in store.all()
+        if not f.is_open() and f.path.parent.name != ARCHIVE_SUBDIR
+    ]
+
+
 def main() -> int:
     """Run every check; report violations; return 1 if any, else 0 (L016: not print)."""
     store = FindingStore()
@@ -57,6 +73,7 @@ def main() -> int:
     present = {f.id for f in findings}
     errors = _structural_errors(store, store.spec_rule_ids())
     errors.extend(_cycle_errors(findings, present))
+    errors.extend(_unarchived_errors(store))
     errors.extend(broken_finding_links())
     if not errors:
         sys.stdout.write(f"OK: {len(findings)} findings valid\n")

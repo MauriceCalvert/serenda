@@ -2,7 +2,7 @@
 id: 503
 slug: a-single-triad-subject-cannot-stretto-and-the-certifier-prefers-it
 severity: high
-disposition: open
+disposition: superseded
 scope: subject_generator.subject_dcp_stretto (the stretto viability criterion), the committed library's ranking
 rules: []
 blocked_by: []
@@ -280,3 +280,24 @@ figure that creates friction legitimately is refused before it can be scored.
   again on the frame it produces.
 
 **No ratio here is a target** (operator, 2026-09-19).
+
+
+## Resolution — SUPERSEDED by #0511 (2026-09-21)
+
+No code. This finding's hypothesis was tested to destruction by its own experiment and its
+work is relocated, which is what `superseded` is for.
+
+The hypothesis was that a subject confined to one triad cannot stretto and that the certifier
+prefers exactly that. `4-4_1bar_half_bar_2v` was swept (96 units, 0 failed, 46 rows with a
+certified stretto, 16 prizes), three pieces were composed off it changing only the pinned row,
+and blind Bob refused all three. A one-bar subject spanning two harmonies is real and audible
+-- he read the harmony off the notes unprompted all three times -- and it is not the fix.
+
+Every consequence this finding reached is either settled here or owned elsewhere:
+the frame fork needs no ruling (do not promote `4-4_1bar_half_bar_2v`); #0497 needs no deeper
+sweep; #0500 stays necessary and insufficient; and the live question -- what the certifier
+must admit -- is #0511's.
+
+Body kept verbatim as the record of the experiment and its negative result, so neither the
+frame nor the single-triad screen is re-proposed (`way_of_working.md`: write the negative
+result into the data).

@@ -6,6 +6,7 @@ disposition: open
 scope: data/consorts/flute_harpsichord.yaml, mix.consort_keyboard_seat (the seat the accompaniment rule stacks on)
 rules: []
 blocked_by: []
+assignee: operator
 ---
 
 # flute_harpsichord's left hand came up 3 dB when the global keyboard seat went to unity

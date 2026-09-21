@@ -2,7 +2,7 @@
 id: 365
 slug: canon-seat-chosen-from-subject-applied-to-body
 severity: medium
-disposition: open
+disposition: wontfix
 scope: canon.canon_engine
 rules: [D010, L017]
 blocked_by: []
@@ -67,3 +67,24 @@ which `solve_pair` asserts against.
 Found 2026-09-14 while building canon subject selection. Carried on that session's outstanding
 list, not fixed there: it is a register question, not a selection one, and any change to it moves
 every canon and needs its own ear gate.
+
+
+## Resolution — WONTFIX: the canon genre is closed (operator, 2026-09-21)
+
+No code. `wontfix` is terminal-by-decision, and the decision is the genre's.
+
+The operator closed canons on **2026-09-14** -- *"approved, reluctantly, we've gone as far as
+we can on canons"* -- after the Bob/Chaz checkpoint refused both sides of the subject-selection
+A/B for reasons no canon lever reaches: no chromaticism, image and free bass entering together,
+the appended close, the circling bass. Subject selection was not the binding constraint, and the
+remaining constraints are the scope ruling's own deliberate cuts.
+
+Open canon findings were kept in the queue after that ruling. On **2026-09-21** the operator
+ruled they go to `wontfix`: with the genre closed they are not work any session will take, and
+listing them told every session to act on a genre that is not being worked. Reopen only if the
+operator reopens canons -- the defect each describes is still in the tree, and this file, kept
+verbatim in archive/, is the record of it.
+
+Scope note: this closes the canon GENRE findings only. The `corpus.canonical` findings (#0390,
+#0405, #0471, #0473) are the canonical DB and are untouched, as is #0351 -- its scope is
+`checker.repetition`, a false positive on any ground-bass opening, which every genre shares.

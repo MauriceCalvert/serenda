@@ -6,6 +6,7 @@ disposition: open
 scope: docs/Tier6_Reference/bach_catalogue.yaml (BWV 1001-1005 movement records)
 rules: [L021]
 blocked_by: []
+assignee: operator
 ---
 
 # The solo-violin sonatas and partitas are keyed in the corpus by their key signatures, so the minor movements read as major

@@ -6,6 +6,7 @@ disposition: open
 scope: corpus.canonical
 rules: []
 blocked_by: []
+assignee: operator
 ---
 
 ## Problem

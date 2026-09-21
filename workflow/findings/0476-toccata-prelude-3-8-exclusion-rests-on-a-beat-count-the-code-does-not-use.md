@@ -6,6 +6,7 @@ disposition: open
 scope: data/genres/toccata_prelude.yaml, theory.metre_beats, realizer.spun_leapbass
 rules: [E007]
 blocked_by: []
+assignee: operator
 ---
 
 # The toccata-prelude's 3/8 exclusion rests on a beat count the code does not use

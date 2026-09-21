@@ -6,6 +6,7 @@ disposition: open
 scope: realizer.spun_bar, realizer.spun_cell, planner.figure_register_trajectory, planner.harmonic_grammar
 rules: [D019, D010]
 blocked_by: []
+assignee: operator
 ---
 
 # A returning root replays its bar note for note in the device-schedule prelude

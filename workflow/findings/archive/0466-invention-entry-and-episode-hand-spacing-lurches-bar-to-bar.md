@@ -2,7 +2,7 @@
 id: 466
 slug: invention-entry-and-episode-hand-spacing-lurches-bar-to-bar
 severity: medium
-disposition: open
+disposition: superseded
 scope: planner.entry_planner (entry octaves), episode.episode_planner_octaves, entry.entry_renderer.seat_into_compass
 rules: [L004]
 blocked_by: []
@@ -311,3 +311,23 @@ distribution.
 **Disposition:** left open, but what it asks for has changed. It is no longer "steady the gap". It
 is #0521's target -- reproduce `gap_q` from the plan rather than from the fault count -- and
 #0521 is where that work belongs.
+
+
+## Resolution — SUPERSEDED by #0521 (2026-09-21)
+
+No code. Closed terminal because the measurement above refutes the premise outright and the
+work it now asks for belongs to another finding, which is what `superseded` is for.
+
+`tools/probe_hand_gap.py` reads Bach at p10/p50/p90 10.8 / 18.0 / 25.1 and master at
+10.3 / 17.5 / 23.3 -- inside a semitone at every quantile, within-piece spread included. So
+"nothing keeps the gap between the hands steady" asks for something Bach does not do. The
+built fix (#0520, `s/w5-entryseat`) moves every quantile 2-3 semitones WIDER and is marked
+do-not-merge.
+
+What survives is stated in #0521: the frame mines the JOINT hand gap and the DP places each
+voice from its own MARGINAL, and two marginals cannot reproduce a joint distribution. The
+falsifiable target lives there (`gap_q` from the plan, within about a semitone of the slice's
+own), not here.
+
+This finding's body is kept verbatim as the record of the eight commits of analysis that
+reached that conclusion; it is archived, not deleted, and `FindingStore` still resolves `#466`.

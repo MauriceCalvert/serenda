@@ -6,6 +6,7 @@ disposition: open
 scope: planner/tempo
 rules: []
 blocked_by: []
+assignee: operator
 ---
 
 # The tempo's density pull counts notes per BAR, so the bar LENGTH sets the speed

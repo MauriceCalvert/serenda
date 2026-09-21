@@ -6,6 +6,7 @@ disposition: open
 scope: data/instruments, src/publisher/fx_sources
 rules: [L003, L021]
 blocked_by: []
+assignee: operator
 ---
 
 # The harpsichord and organ compasses reach keys their patches cannot sound, so those notes are silent
