@@ -226,8 +226,18 @@ def _append_development_entries(
                 key_journey=key_journey, cadence_bars=cadence_bars,
             ),
         )
+        # Every bar another stamp will own. All of them are known before the first entry is
+        # built: the development's own causes, the exposition's entries, the recap slot and the
+        # cadences. A delayed entry may overhang into the next bar only if none claims it (#0500).
+        claimed: frozenset[int] = frozenset(
+            {c.bar for c in development.causes}
+            | {e.bar for e in entries}
+            | set(cadence_bars)
+            | {_recap_bar(cadences=cadences, key_journey=key_journey, entry_bars=entry_bars)}
+        )
         spec: EntrySpec = _build_entry(
             bar=cause_entry.bar,
+            claimed_bars=claimed,
             local_key=key_at_bar(key_journey=key_journey, bar=cause_entry.bar),
             lead_voice=lead_schedule.lead_for(dev_index),
             treatment=treatment,
@@ -304,6 +314,9 @@ def _append_peroration_entry(
     )
     spec: EntrySpec = _build_entry(
         bar=pero_bar,
+        # The peroration is the LAST entry, so every other stamp is already placed: `taken`
+        # holds them and `cadence_bars` the close (#0500).
+        claimed_bars=frozenset(taken | set(cadence_bars)),
         local_key=key_at_bar(key_journey=key_journey, bar=pero_bar),
         lead_voice=lead_schedule.lead_for(dev_index),
         treatment=treatment,

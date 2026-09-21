@@ -851,3 +851,46 @@ Two things are deliberately NOT closed by this and are recorded so they are not 
    change did not create that seat; it stopped hiding it behind a truncation.
 
 `#0496` was blocked on this finding and is released by it.
+
+## 2026-09-21 FOLLOW-UP: the grant had to move to the SEAT, not sit after it (D008 on master)
+
+Landed hours after the closure above, and it is the closure's own defect. `grant_overhangs` was a
+pass over the FINISHED entry list. The seat search is not after that pass -- it is
+`entry_planner_build._search_anchor_grid`, which RENDERS each candidate and judges it with
+`check_piece(notes=context + notes)`, where `context` is the adjoining stamps' own notes. So every
+candidate was rendered with its full overhang, including candidates whose neighbour is another
+stamp, and where that happened the candidate's continuation overlapped the neighbour note-on-note.
+
+**It reached master and turned `tests/compose_brief_output_test.py` red** -- 2 of 4, both dying on
+`theory.voice_line`'s D008 assertion before their own fixture refusal:
+
+```
+voice 0 has co-onset notes of unequal duration at onset 465/16 -- that is a partial
+overlap, not a chord ... fix the renderer (D008)
+```
+
+The colliding pair, read out of the assertion: `('465/16', '1/4', 62)` against
+`('465/16', '1/16', 65)`. Two notes, one voice, one onset, different lengths -- a quarter and a
+semiquaver, which is a continuation laid over a stamp that was already there.
+
+**The repair is one decision moved, not a new mechanism.** `_build_entry` now takes
+`claimed_bars` -- every bar another stamp will own -- and each candidate's `overhang` is granted
+or zeroed inside the delay x lead-drop x CS-anchor loop. The candidate is therefore judged in
+exactly the shape it will be planned in. `grant_overhangs` is DELETED: holding the same rule in
+two places, one of which ran too late, is the defect and not a safety net.
+
+Both call sites can supply the set, which is why this works at all -- **every stamp's bar is known
+before the first entry is built**: `development.causes` holds every development bar, `entries` the
+exposition's, `_recap_bar` the peroration's, and `cadence_bars` the closes. The peroration, built
+last, takes `taken | cadence_bars`.
+
+**The piece is unchanged.** `duetto G/1005` recomposes byte-identical (`e86b2e5a`) to the file Bob
+read, so the blind-read verdict above stands unaltered: follower 7/7 at bars 23 and 45, leader 8,
+0 errors, no attest warnings.
+
+**Why the original gate missed it.** The #0500 targeted band was `entry or episode or stretto or
+attest or duetto or plan_invariant` and it was green at 520 passed. `compose_brief_output_test.py`
+matches none of those words -- it is named for its OUTPUT, not its subject, and its subject is a
+compose that refuses. The lesson is not "run the full suite" (the operator has ruled against that):
+it is that a change to the PLANNER is not covered by a band selected from the planner's own
+vocabulary, because the tests that exercise a whole compose are named for what they assert about.

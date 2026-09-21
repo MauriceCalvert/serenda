@@ -66,6 +66,7 @@ def _build_entry(
     total_bars: int,
     voice_count: int,
     context_notes: list[Note] | None = None,
+    claimed_bars: frozenset[int] = frozenset(),
     schedule: DeviceSchedule | None = None,
     delay_candidates: list[Fraction | None] | None = None,
     seats: frozenset[SeatKey] = frozenset(),
@@ -116,6 +117,7 @@ def _build_entry(
         scoring=scoring,
         total_bars=total_bars,
         context_notes=context_notes,
+        claimed_bars=claimed_bars,
         delay_candidates=delay_candidates,
         seats=seats,
     )
@@ -204,6 +206,7 @@ def _search_anchor_grid(
     voice_ranges: dict[int, tuple[int, int]],
     baseline: Counter,
     seats: frozenset[SeatKey],
+    claimed_bars: frozenset[int],
 ) -> tuple[EntrySpec, list]:
     """Best (spec, faults) across the delay x lead-drop x CS-anchor grid.
 
@@ -252,10 +255,22 @@ def _search_anchor_grid(
                     entry_bars=entry_bars,
                     octaves=octaves,
                     # A delayed entry's follower opens `delay` in and still owes the whole
-                    # subject, so its material outlives the bars claimed above (#0500). Zero
-                    # for every undelayed treatment, so this is inert off the stretto path.
-                    overhang=entry_overhang(
-                        pair=pair, delay=delay, entry_bars=entry_bars, bar_length=bl),
+                    # subject, so its material outlives the bars claimed above (#0500) -- but
+                    # only where the NEXT bar is free to carry it as a `start_offset`, which an
+                    # episode can and another stamp cannot.
+                    #
+                    # Decided HERE, per candidate, and NOT in a pass over the finished entry
+                    # list: the search below renders this very spec and judges it against
+                    # `context`, the adjoining stamps' own notes. An overhang granted afterwards
+                    # would be judged in one shape and rendered in another, and where the
+                    # neighbour IS a stamp the candidate would overlap it note-on-note -- a D008
+                    # co-onset of unequal duration, which is how this was found.
+                    #
+                    # Zero off the delayed path, so every other treatment is unchanged.
+                    overhang=(
+                        Fraction(0) if (bar + entry_bars) in claimed_bars
+                        else entry_overhang(
+                            pair=pair, delay=delay, entry_bars=entry_bars, bar_length=bl)),
                 )
                 notes = render_entry(
                     spec=candidate, pair=pair, bar_length=bl,
@@ -360,6 +375,7 @@ def _best_candidate_for_treatment(
     scoring: Scoring,
     total_bars: int,
     context_notes: list[Note] | None = None,
+    claimed_bars: frozenset[int] = frozenset(),
     delay_candidates: list[Fraction | None] | None = None,
     seats: frozenset[SeatKey] = frozenset(),
 ) -> tuple[EntrySpec, list]:
@@ -457,4 +473,5 @@ def _best_candidate_for_treatment(
         voice_ranges=voice_ranges,
         baseline=baseline,
         seats=seats,
+        claimed_bars=claimed_bars,
     )
