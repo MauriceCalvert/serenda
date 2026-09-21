@@ -143,7 +143,7 @@ not fit to publish until heard.
 
 ### EAR-APPROVED 2026-09-21 -- the owed listen is done
 
-Operator on both, delivered at `d:\downloads\serenda0486_tempo\`: **"both correct"**.
+Operator on both, delivered at `d:\downloads\serenda\f0486_tempo\`: **"both correct"**.
 
 | | metre, surface | before | after |
 |---|---|---|---|

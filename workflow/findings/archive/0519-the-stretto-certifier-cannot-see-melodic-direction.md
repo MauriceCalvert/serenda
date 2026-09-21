@@ -230,3 +230,39 @@ diatonic-vs-semitone reading of one parallel-tenth chain (constant 16 diatonic, 
 semitones). `tests/subject_dcp_plumbing_test.py`: every consonance set is closed under
 `c -> 12 - c` (adding the perfect fourth without its inversion fails it), and the direction
 `detect_parallel_faults` consumes is the composed one.
+
+### What this left divergent, measured after the fact (2026-09-21)
+
+The Resolution above says "no composed piece changes until a re-sweep", which is true and is not
+the whole story. **The committed library and the certifier now disagree, and the composer is still
+handed the library's side.**
+
+Measured on master by an independent audit, classified with `probe_stretto_gate.classify_offset`:
+**49 recorded offsets would now be refused by the certifier, against 0 before this drain.** The
+attribution splits, and the larger half is this finding's:
+
+| cause | offsets refused |
+|---|---|
+| `parallel` -- THIS finding's contour change | **29** |
+| `lockstep` -- #0509's fault | 20 |
+
+By frame: `4-4_1bar_bar_2v` 25 refused over 25 rows that lose their stretto entirely,
+`4-4_1bar_bar_3v` 17/17, `4-4_1bar_bar_2v_line` 7/7; the three 2-bar frames 0. All six
+`subject_prizes.yaml` last changed at `fd28ee68` (2026-09-17), before any of this. Three invention
+prizes are affected at delay 1/4: `prize_Am_71_05`, `prize_C_83_08`, `prize_C_29_26`.
+
+This is the expected consequence of the operator's own ruling -- he ruled FIX IT AND ACCEPT
+RE-CERTIFICATION, and named "fix only if nothing moves" as REFUSED -- so it is a debt, not a
+regression to undo. The debt is tracked in #0496, #0497, #0500, #0509 and #0511, and the re-sweep
+is ear-gated. It is recorded HERE because a reader of this Resolution alone would not have known
+the library was left divergent by it.
+
+The opposite direction (offsets now viable but unrecorded) is **254**, against 275 before the
+drain -- pre-existing and slightly improved, not introduced here.
+
+### One correction to the follow-up commit's message
+
+`622586c1` states that `b716cb29 already dropped 519 from #0511's blocked_by`. That object is not
+reachable from master; the edit that actually landed is in **`911f170d`**. The outcome is right --
+#0511 is unblocked -- but the sha credited is wrong and cannot be corrected in place, so it is
+corrected here.

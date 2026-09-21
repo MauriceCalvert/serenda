@@ -120,4 +120,4 @@ Note the old values were not even consistently the relative major: BWV 1001 is G
 whose relative major is B-flat, yet every movement read `F major`. The finding's title
 describes the symptom on BWV 1002/1003 and understates it on BWV 1001.
 
-Co-resolved with #0405.
+Co-resolved with #0405, whose Resolution carries the caveat on the certify run both closures rest on.

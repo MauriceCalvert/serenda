@@ -91,7 +91,7 @@ finding closes on delivery.
 
 **EAR-APPROVED.** Operator on `sinfonia_A_1000` through `flute_harpsichord`, rendered at the
 CURRENT balance with nothing adjusted first: **"lovely"**. Delivered at
-`d:\downloads\serenda0485_flute_balance\`.
+`d:\downloads\serenda\f0485_flute_balance\`.
 
 So the 3 dB is accepted and the left hand stays at -6.0. The 2026-09-18 harpsichord ruling
 SUPERSEDES the 2026-09-16 pair approval for this consort, now by ear rather than by inference --

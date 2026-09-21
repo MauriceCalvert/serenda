@@ -133,7 +133,11 @@ Found 2026-09-15 by the `workflow/todo.md` triage that followed the 2026-09-14 u
 survey. The survey's three surface entries stopped at "unreached in production" and did not notice the
 path would throw if reached. Measured and half-fixed 2026-09-21 on `s/f0372-surface`.
 
-## Resolution (precondition half only -- the finding stays OPEN for the ruling above)
+## What landed first: the precondition half (s/f0372-surface, superseded by the ruling below)
+
+This section was written while the finding was still open and asked for a ruling. The ruling
+came, and it is the `## Resolution` below -- this half is the code that had already landed, kept
+for the record. **The finding is CLOSED; nothing here is outstanding.**
 
 A precondition belongs to the primitive that READS the input.
 

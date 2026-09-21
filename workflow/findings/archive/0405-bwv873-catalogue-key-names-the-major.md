@@ -144,3 +144,25 @@ judged, not a refresh.
 
 This finding stays CLOSED: its own scope is the catalogue/DB key disagreement, which is
 fixed and verified. The propagation is #0523's open work.
+
+### The caveat on the certify run these closures rest on
+
+Both this finding and #0475 are closed on a `canonical_certify` run that returned GREEN -- and a
+GREEN certify is weaker evidence than it looks, which a near-miss in the same session proved.
+
+The FIRST from-scratch rebuild attempt was run with forward-slash sources
+(`--sources E:/Music/midi/Bach`). It stored every one of the 1823 `tFile.path` values in a mixed
+form, `E:/Music/midi/Bach` followed by a backslash and the filename, instead of the canonical
+all-backslash spelling the build's own default produces. **Certify passed it GREEN, 0 violations.**
+Nothing downstream would have noticed until someone re-ran `build_canonical.cmd` with its default
+and saw all 1823 inputs appear to have changed at once -- and `tFileReject` is keyed by PATH, so a
+refused file would not have matched its own record either.
+
+It was caught by diffing the new DB against the parked `corpus/canonical.db.prerebuild`, by hand,
+not by any gate. The DB that these closures certify is the SECOND build, run with
+`--sources E:\Music\midi\Bach`, verified to contain 1823 backslash paths and zero forward-slash
+paths.
+
+This is the same blind spot #0473 was filed for -- the build stamps CODE versions, so no INPUT
+change is visible to them -- and it is now recorded there as evidence. #0473 has since closed, and
+the input fingerprint it added (`tBuildInput`) is what would catch this class in future.

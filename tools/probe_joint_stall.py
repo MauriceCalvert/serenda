@@ -40,7 +40,7 @@ from pathlib import Path
 
 import yaml
 
-from analysis.device.countersubject_types import CsLine, CsWindow
+from analysis.device.countersubject_types import CsLine
 from analysis.device.extract_countersubject import extract_windows
 from analysis.device.extract_countersubject_io import read_movements
 from common.constants import _ROOT
