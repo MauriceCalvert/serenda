@@ -126,6 +126,42 @@ keep the cell as the generator and make the strands weights on it. That synthesi
 strands. It does not address this, because a weighted chain over an unheld figure still writes a
 different figure in every bar.
 
+## Where the principal shape SITS, which settles how to build the fix
+
+Knowing the share is 0.200 is not enough to build to: a per-window coin flip at p = 0.2 would also
+produce 0.200. So where do the principal shape's windows actually fall?
+
+| | principal shape's windows | its runs of CONSECUTIVE windows | mean run |
+|---|---|---|---|
+| BWV 1007 | 16 / 82 (0.195) | **8, 6, 2** -- windows 0-7, 14-15, 30-35 | 5.33 |
+| BWV 1009 | 52 / 258 (0.202) | **23, 6, 5, 5, 5, 2, 2, 2, 2** | 5.78 |
+| BWV 1010 | 64 / 215 (0.298) | sixty-two runs of ONE -- windows 1, 3, 5, 7, 9, ... | 1.03 |
+
+> **The principal shape is never scattered. It either runs in STRETCHES -- BWV 1007 holds it over the
+> first four bars unbroken, BWV 1009 over twenty-three consecutive windows -- or it takes a FIXED
+> SLOT of every bar, which is BWV 1010's second half-bar, sixty-two times running.**
+
+**This refutes the obvious fix.** Boosting one shape's weight so it wins one window in five, or
+flipping a p = 0.2 coin per window, reproduces the share and none of the music: it scatters the
+figure where Bach holds it. A mean run of 5.3-5.8 windows is roughly half a phase.
+
+So the requirement is Bob's sentence, and the corpus agrees with him:
+
+> hold that shape constant [...] re-voicing it bar by bar to the changing harmony, so that what the
+> listener hears changing is the chord and the register, never the pattern
+
+## The design this points at, for whoever takes it
+
+1. A piece draws a PRINCIPAL SHAPE, not a per-window sample -- the archetype ruling one level down.
+2. It is held over a STRETCH of windows, mean 5.3-5.8, up to a whole opening (BWV 1007's bars 1-4)
+   or twenty-three windows (BWV 1009); OR it occupies one fixed slot of every bar (BWV 1010).
+   **Which of those two a piece does is not yet measured, and is the one open question** -- 1007 and
+   1009 do the first, 1010 the second, and nothing yet says what decides it.
+3. Between stretches the existing grammar draws as it does now. Nothing needs restricting, so no
+   window becomes unfillable -- which is the failure mode S19.6 hit and must not be re-invited.
+4. The gate is this finding's own table: the commonest window shape's share, at the piece's own
+   figure window, must land near 0.200 with runs of about five, not 0.024 with runs of one.
+
 ## What else it touches
 
 Bob's other complaints follow from it mechanically and should NOT be chased separately:

@@ -799,6 +799,26 @@ four-note window instead, the separation collapses and inverts -- our seed 1006 
 BWV 1008's 0.093 -- because four notes cut BWV 1007's eight-note figure in half. #0513 carries that
 control so a later session does not reach for a fixed window and conclude there is no case.
 
+### 11.2b The principal shape runs in STRETCHES, which refutes the obvious fix [MEAS]
+
+A share of 0.200 is not enough to build to -- a p = 0.2 coin flip per window would also produce it.
+Where the principal shape's windows actually fall:
+
+| | its windows | runs of CONSECUTIVE windows | mean run |
+|---|---|---|---|
+| BWV 1007 | 16 / 82 | **8, 6, 2** -- windows 0-7 (bars 1-4), 14-15, 30-35 | 5.33 |
+| BWV 1009 | 52 / 258 | **23, 6, 5, 5, 5, 2, 2, 2, 2** | 5.78 |
+| BWV 1010 | 64 / 215 | sixty-two runs of ONE -- windows 1, 3, 5, 7, ... | 1.03 |
+
+> **It is never scattered. It either runs in stretches -- BWV 1007 holds it over the first four bars
+> unbroken -- or it takes a fixed SLOT of every bar, which is BWV 1010's second half-bar, sixty-two
+> times running.**
+
+So boosting one shape's weight to win a fifth of windows would reproduce the share and none of the
+music. A mean run of 5.3-5.8 windows is about half a phase. **Which of the two patterns a piece does
+is not yet measured and is the open question**: 1007 and 1009 hold stretches, 1010 fills a slot, and
+nothing says what decides it. #0513 carries the design this points at.
+
 ### 11.3 What this does to S5
 
 S5 is *restore the pooled surface*, and S21.9's synthesis is to keep the cell as the generator and
