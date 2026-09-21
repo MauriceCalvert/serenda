@@ -140,6 +140,13 @@ Logging, for instance (body on stdin):
 workflow/tools/log.py`.) The `.cmd` wrappers stay the **operator's** interactive convenience — when
 handing HIM one to run in PowerShell, prefix it `.\` (`.\log.cmd "…"`, `.\todo.cmd`).
 
+**A BACKSLASH IN A BASH HEREDOC IS EATEN, even a quoted one.** `python - <<'PY'` on this machine's
+Git Bash does NOT pass `\\n` through: a Python source line written `"...\\n"` arrives as a real
+newline and the file you write is then a syntax error — silently, because the patch script itself
+still runs. So never put a backslash in a heredoc body. Build one with `chr(92)`, or write the
+patch script to a file first and run that. The same applies to `\t`, `\Scripts` and any Windows
+path inside a heredoc.
+
 ## Communication
 
 - Verdict first, rationale second
