@@ -97,7 +97,7 @@ def _interpolated_centre(
     note of the band is playable -- the ONE register decision for the carrier (no post-hoc fit)."""
     start: int = arrival if arrival is not None else (departure if departure is not None else planned)
     end: int = departure if departure is not None else start
-    centre: int = int(start + (end - start) * rep_mid / episode_len + Fraction(1, 2))  # lawcheck: L028 a register target interpolated between two REALISED seam pitches by the rep's position in the episode (the free tail's directed-target semantics), same unit both sides; that they are realised and not planned is #0518, which is a provenance defect and not a unit one
+    centre: int = int(start + (end - start) * rep_mid / episode_len + Fraction(1, 2))  # lawcheck: L028 a register target interpolated between two PLANNED seam pitches by the rep's position in the episode (the free tail's directed-target semantics), same unit both sides
     lo, hi = compass
     return min(max(centre, lo + _BAND_REACH_SEMITONES), hi - _BAND_REACH_SEMITONES)
 
@@ -106,8 +106,11 @@ def _register_frame(*, ctx: _EpisodeContext, voice: int, frame: _RepFrame) -> tu
     """The (octave, degree) at pitch level 0 for *voice* in this rep -- the centre of the one-octave
     band `counterpoint.arpeggiate` voices every slot's chord in. It is the voice's register at the
     episode's boundaries, interpolated across the episode by the rep's position: from the ARRIVAL
-    pitch (the voice's own last note before the episode, `ctx.arrival`) to the DEPARTURE pitch (its
-    own first note in the next stamp, `ctx.departure`). So the carrier continues in the register the ear
+    pitch (the voice's own last PLANNED note before the episode, `ctx.arrival`) to the DEPARTURE
+    pitch (its own first planned note in the next stamp, `ctx.departure`). Both are stated by the
+    adjacent stamps' own plans and never read back out of the rendered stream (#0518,
+    `driver_spans.planned_stamp_pitches`): the plan owns the octave (L025), and a cadence-adjacent
+    episode therefore has a departure at all. So the carrier continues in the register the ear
     just heard and lands in the register the next entry opens -- the free tail's directed-toward-
     the-target semantics for the whole episode, and the corpus's: BWV 784 b1-2 voices i then V
     inside one band, BWV 772 b3-4 walks the band with the sequence. A voice absent from one seam

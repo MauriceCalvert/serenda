@@ -5,7 +5,7 @@ severity: medium
 disposition: open
 scope: planner.register_script_costs._material_span (the imitative EPISODE span), register_authority.md S3
 rules: [L003]
-blocked_by: [518]
+blocked_by: []
 ---
 
 # The episode half of the register plan is still the placeholder, so every entry/episode seam is measured between two different conventions
@@ -171,3 +171,11 @@ it settled, so neither has to be re-derived:
    after (certified arpeggio 29% -> 30%) -- because it changes where the carrier's interpolated
    band comes FROM, never its relationship to the band the plan claims. So this finding's
    falsifiable target survives intact and is the only thing left to move.
+
+## UNBLOCKED: #0518 landed (2026-09-21)
+
+`blocked_by` cleared. The episode carrier's band endpoints now come from the plan
+(`driver_spans.planned_stamp_pitches`), so an episode's window IS statable at plan time -- the
+prerequisite this finding was waiting on. It moved no note: the share of episode notes outside
+the planned band is 21% before and after over six pieces, which is this finding's target and not
+#0518's, exactly as #0518's Fact 4 said.

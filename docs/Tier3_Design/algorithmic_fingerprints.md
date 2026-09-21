@@ -1154,11 +1154,14 @@ the plan-seated build is the closer of the two (+1.1 and -0.3 against -1.8 and -
 *"the two hands are being written against a shared chord rather than against each other"* --
 which is W7's.
 
-Still blocked on, and measured rather than assumed: **#0518** — the certified arpeggio (330 of
-356 apportioned episode bar-voices) takes its register from the voice's REALISED arrival and
-departure pitches, the one seating `register_authority.md` §7 rejects by name, so an episode's
-window is not statable at plan time until that interpolation is planned from the DP's own chain.
-That is what the rest of **#0515** turns out to be. **#0516 is NOT one of them any more** —
+No longer blocked on it: **#0518 is CLOSED (2026-09-21).** The certified arpeggio (330 of 356
+apportioned episode bar-voices) took its register from the voice's REALISED arrival and
+departure pitches, the one seating `register_authority.md` §7 rejects by name; it now takes them
+from `driver_spans.planned_stamp_pitches` — the adjacent entry and cadence specs' own statement,
+not the DP chain (which covers no duetto and no cadence) — so an episode's window is statable at
+plan time and no note moved. The rest of **#0515** is the band's own width, which this does not
+touch: the share of episode notes outside the planned band is 21% before and after, because the
+band is not what the carrier follows. **#0516 is NOT one of them any more** —
 closed `wontfix` 2026-09-21: the three apexes one hand carries (the arc's 78, the instrument's
 tessitura 84, the frame's drawn 85) are three JOBS and must not be unified, the drawn apex is
 already bounded by the compass, and the six residual 1-semitone breaches are a marginal edge on a

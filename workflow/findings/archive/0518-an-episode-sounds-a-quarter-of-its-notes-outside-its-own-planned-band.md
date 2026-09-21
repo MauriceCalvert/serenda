@@ -2,7 +2,7 @@
 id: 518
 slug: an-episode-sounds-a-quarter-of-its-notes-outside-its-own-planned-band
 severity: medium
-disposition: open
+disposition: implemented
 scope: episode.render_certified_arpeggio (_register_frame / _interpolated_centre), driver_pipeline (the seam pitches it is handed), register_authority.md S3 and S7 item 5
 rules: [L025]
 blocked_by: []
@@ -228,3 +228,71 @@ own planned band moves **21% -> 22%** (transform realiser 4% -> 4%; the certifie
 29% is bar RE-ATTRIBUTION, its bar-voice count rising 90 -> 96 as mixed-realiser bars fall 44 ->
 42). The share does not track the episode's notes because the band is not what the carrier
 follows, which is this finding's own body. It remains #0515's target, not this one's.
+
+## Resolution
+
+**IMPLEMENTED 2026-09-21 on `s/f0518-plan`. The S7 breach is closed and NOT ONE NOTE MOVED.**
+
+The owed half was "the cadence must state its own opening register", and it does -- but not from
+where this finding's Fact 3 guessed. The source is each adjacent span's OWN authority, and both
+are pure functions of the plan (A005: no RNG, no read of anything sounded), so an episode's
+window is statable before a note exists:
+
+* the ENTRIES through `composition_model.imitative_sounding.entries_sounding` -- already "the one
+  statement of what an imitative plan's entries sound" (#0462), the exposition through the
+  exordium's own recipe and each later entry through `entry_raw`, R016-truncated exactly as it
+  will be rendered;
+* each CADENCE through the stamp `render_cadence` makes of its own spec -- template close and
+  retrieved Bach final alike. A `CadenceSpec` field was not needed and would have been a second
+  home for the stamp's geometry (L017): the template's suspension split and the grid's spelling
+  live behind the renderer, which is exactly why `CadenceSpec.octaves` alone could not state the
+  opening pitch.
+
+`driver_spans.planned_stamp_pitches` builds that statement; `planned_pitches_before` /
+`planned_pitches_within` replace `_voice_pitches_before` / `_voice_pitches_within`, which are
+deleted. `driver_pipeline._render_episodes` now takes `pair` and reads the seam from the
+statement. Episode notes are structurally absent from it -- an episode is the one adaptive
+renderer, and its notes are the render-time state this read must not depend on.
+
+### Three things measured first, which is why the build was byte-inert
+
+`tools/probe_planned_seam.py`, over 5 inventions and 3 duetti:
+
+| | inventions | duetti |
+|---|---|---|
+| episode CLOSING borders | 37 entry, 0 cadence, 0 episode | 35 entry |
+| episode OPENING borders | 22 entry, **15 cadence** | 32 entry, 3 cadence |
+| voice-seams the plan states exactly | **236 of 236** | **140 of 140** |
+
+1. **Every episode seam borders a stamp** -- no episode borders another episode in either genre,
+   so nothing is lost by refusing to read episode notes.
+2. **The cadence half is exact**, retrieved final included: 15 of 37 invention episode openings
+   are cadence-bordered (39%, this finding's own census figure) and all 36 voice-seams agree.
+3. **`EntrySpec.octaves` + `entry_line` is NOT exact, and this finding's Fact 1 did not see it
+   because inventions do not exhibit it.** Three duetto closing seams disagree, every one a
+   STRETTO FOLLOWER whose line is cut at its entry bar (#0500): the full line's last degree is not
+   the note it ends on (planned 52 against a sounded 60). `entries_sounding` reads the renderer's
+   own R016 truncation and gets all three right, which is why it is the source and the octaves
+   are not.
+
+### The confirming compose
+
+Six pieces -- invention C/1000, C/1002, G/1001, Am/1000, Dm/1001 and duetto C/1014 -- recomposed
+and diffed against the same seeds on master: **all six `.note` files BYTE-IDENTICAL**. The
+2026-09-02 interpolation the ear approved is reproduced note for note; only the provenance moved.
+So blind Bob's bar-27 -> 28 seam on invention C/1000 stays at **+9**, and the `+21` teleport the
+reverted build produced cannot recur: a cadence-adjacent episode now has a departure by
+construction. Prelude C/1000 and sinfonia C/1000 recompose error-clean (the figuration and woven
+paths ask the plan for no seam at all).
+
+### What this does NOT do, deliberately
+
+The share of episode notes outside the episode's own planned band is **21% before and 21% after**
+(`tools/probe_episode_band_overflow.py`, the same six pieces; certified arpeggio 31% both sides).
+Fact 4 already refuted any link, and the measurement holds a third time. That share is **#0515's**
+-- the band is not what the carrier follows -- and this finding must not be re-opened on it.
+
+Docs corrected in the same commit: `register_authority.md` S3 and S7 item 5,
+`register_authority_specs.md` S3, `algorithmic_fingerprints.md` W5, and
+`render_certified_arpeggio._register_frame` / `_interpolated_centre`'s L028 justification, all of
+which said the endpoints were realised. #0414's `blocked_by: [518]` is cleared by this.

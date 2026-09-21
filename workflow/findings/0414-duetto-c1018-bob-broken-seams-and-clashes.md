@@ -5,7 +5,7 @@ severity: medium
 disposition: open
 scope: episode.render_certified_exchange, episode.render_certified_arpeggio, episode.solver_pair, driver_pipeline._render_episodes
 rules: [L004, R015, D012]
-blocked_by: [518]
+blocked_by: []
 ---
 
 # Bob finds duetto C/1018 broken at two exchange seams and two clash-dense bars
@@ -152,3 +152,11 @@ The `solver_pair` position-0 DP seed (it seeds `cost_map[0]` with both voices' f
 tests no vertical there, so its crossing/unison vetoes only run from position 1) fires **not at
 all** on this pool: zero `voice_crossing` and zero `voice_unison` faults across all twenty-two
 composed pieces. It is a real hole and it belongs to #0472; it is not what Bob heard here.
+
+## UNBLOCKED: #0518 landed (2026-09-21)
+
+`blocked_by` cleared. The arrival/departure interpolation this finding waits on is now stated
+from the PLAN (`driver_spans.planned_stamp_pitches` -- the adjacent entry and cadence specs'
+own statement), and it is exact at every seam measured, the stretto follower's truncated line
+included. Nothing about this finding's own diagnosis changed: #0518 moved no note, so the seams
+described here are unchanged and still need their own fix.

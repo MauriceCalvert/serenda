@@ -853,7 +853,12 @@ escalation reference), **already-scheduled** (named stage), or **permanent revie
 5. **Realized-feedback seating** (renderer reads the predecessor's notes and adapts its seat).
    Harm: re-imports render-time decision-making (R2/A005 breach), and it is `_thread_bar_octave`
    again — the deleted repair whose tombstone names the pattern. The plan must own the octave
-   (L025); the renderer proves, never chooses.
+   (L025); the renderer proves, never chooses. **The one live breach of this is CLOSED (#0518,
+   2026-09-21):** the episode carrier's arrival/departure pitches were read out of `all_notes`
+   and now come from `driver_spans.planned_stamp_pitches` — the entries as `entries_sounding`
+   states them, each cadence as `render_cadence` stamps it from its own spec. The seating the
+   ear approved on 2026-09-02 is reproduced note for note (six pieces byte-identical); only the
+   provenance moved.
 6. **Letting the cadence adopt the body's register.** Harm: Bob Q4 — the close's floor is the
    idiom; a body-register cadence produces the unfloored ending, "and no listener forgives it."
    The gather walks TO the cadence; the cadence does not come up to meet the body.
@@ -1005,14 +1010,23 @@ M008/M009 govern the new modules (technique-named, ≤ 80 SLOC).
   was tried first and refuted: the skeleton across its reps gives 5 semitones against a
   9-semitone realised span and 63% outside, because the figuration reaches past the skeleton it
   decorates. **The unit for an episode is the band; for an entry, the line.**
-  What remains of S3 is **#0518, and it is not what the staging assumed**: the certified
-  arpeggio does not follow the band at all — it seats itself between the voice's REALISED arrival
+  **#0518 is DONE (2026-09-21), and it was not what the staging assumed**: the certified
+  arpeggio does not follow the band at all — it seated itself between the voice's REALISED arrival
   and departure pitches, which is §7's rejected alternative 5 ("realized-feedback seating"), live
   since 2026-09-02 on its own ear evidence, five days after that rejection was registered. So S3
-  is not "place the band better" — a better-placed band would move only the fallback. It is to
-  **state the same interpolation in the plan**, from the DP chain's own seats: the shape the ear
-  approved, with the octave authored instead of read back (L025). The band's borrowed width goes
-  with it. S3's stage analysis must also close the **pedal-rep mid-rep crossing**
+  was never "place the band better" — a better-placed band moves only the fallback. It was to
+  **state the same interpolation in the plan**: the shape the ear approved, with the octave
+  authored instead of read back (L025). **Not from the DP chain, which this section used to name
+  as the source and which cannot be it** — the register script covers only `register_slice`
+  genres, and the duetto (which renders the same carrier) declares none, while the chain holds no
+  cadence span at all against 39% of episodes running into one. The source is each adjacent
+  span's OWN authority: `entries_sounding` for the entries (exposition and development alike,
+  R016-truncated, so a stretto follower states the note it really ends on) and `render_cadence`
+  for the cadence, template close and retrieved final alike — the close stating its own opening
+  register, which is the half the first build could not state and blind Bob caught missing.
+  Both are pure functions of the plan, so an episode's window is statable before a note exists.
+  The band's borrowed width is #0515's, not this. S3's stage analysis must also close the
+  **pedal-rep mid-rep crossing**
   hole (§6.5): the pedal line is taken *instead of* the pair solve and so bypasses its
   crossing veto, and boundary-vertical ledger rows do not see a mid-rep cross under
   overlapping windows — add the concurrent-window separation row for pedal spans, or route

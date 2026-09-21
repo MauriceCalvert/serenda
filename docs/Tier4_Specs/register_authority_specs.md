@@ -359,15 +359,20 @@ def solve_register_script(*, frame: RegisterFrame, events: tuple[RegisterEvent, 
   certified arpeggio's FALLBACK — so `planner.episode_band_seats` carries that width to a
   chord-root seat. 65% outside → 35%. The asymmetry with the entry (line) is the materials', not
   an inconsistency.
-- **STILL OWED at S3, and #0518 changed what it is.** The certified arpeggio — 330 of 356
-  apportioned episode bar-voices — does not follow the band at all: it seats itself between the
-  voice's REALISED arrival and departure pitches (`_interpolated_centre`, endpoints built from
-  `all_notes` in `driver_pipeline`), which is S7's rejected alternative 5, "realized-feedback
-  seating", live since 2026-09-02 on its own ear evidence. So S3 is not "place the band better";
-  it is **state that interpolation in the PLAN**, from the DP chain's own seats, which keeps the
-  behaviour the ear approved and makes an episode's window statable at plan time. The band's
-  borrowed width (`episode_planner_register._compute_register`, a second arc interpolation) goes
-  with it.
+- **DONE at S3 (#0518, 2026-09-21).** The certified arpeggio — 330 of 356 apportioned episode
+  bar-voices — does not follow the band at all: it seats itself between the voice's arrival and
+  departure pitches (`_interpolated_centre`), and those endpoints were built from `all_notes` in
+  `driver_pipeline`, which is S7's rejected alternative 5, "realized-feedback seating", live
+  since 2026-09-02 on its own ear evidence. S3 was never "place the band better" — a better-placed
+  band moves only the fallback. It was to **state that interpolation in the PLAN**, and it now is:
+  `driver_spans.planned_stamp_pitches` states what the adjacent spans' own specs sound —
+  `entries_sounding` for the entries, `render_cadence` for the cadence — so the endpoints are
+  authored (L025) and an episode's window is statable before a note exists. **Not from the DP
+  chain**, which this bullet used to name: it covers only `register_slice` genres (the duetto
+  renders the same carrier and declares none) and holds no cadence span against 39% of episodes
+  running into one. Six pieces byte-identical, so the 2026-09-02 seating the ear approved is
+  reproduced exactly. The band's borrowed width
+  (`episode_planner_register._compute_register`, a second arc interpolation) is #0515's.
 - **The apex ceiling is priced in the node cost** (#0514): the semitones a candidate's window
   sounds above `frame.apex.midi_by_voice`, for corridor-shaped voices only (a `late_singleton`
   is allowed to reach its apex inside the apex bars, §4.5). A PRICE, co-equal in semitones

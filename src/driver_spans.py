@@ -2,23 +2,32 @@
 
 Split out of ``driver`` (M008 size). ``_plan_spans`` turns a ``FormalPlan`` into
 the checker's ``PieceSpan`` list; ``_phrase_bounds`` partitions the piece into
-exact Fraction phrase spans; the seam helpers read the sounded vertical at a span
-boundary (#0008 seam contract). ``driver`` re-imports every name below so callers
-resolve them unchanged. Pure move: the bodies are byte-for-byte the historic
-``driver`` definitions.
+exact Fraction phrase spans; the VERTICAL seam helpers read the sounded vertical at a
+span boundary (#0008 seam contract). ``driver`` re-imports every name below so callers
+resolve them unchanged.
+
+The PER-VOICE seam pitches are a different thing, and since #0518 they do not read the
+sounded stream at all: ``planned_stamp_pitches`` states what the plan's own entry and
+cadence stamps sound, and the episode carrier takes its band endpoints from there.
 """
 from fractions import Fraction
 
+from cadence.cadence_renderer import render_cadence
 from checker.piece_checker import (
     PieceSpan,
     _note_sounding_at,
     _pair_common_offsets,
 )
+from common.constants import CADENCE_TEMPLATES_PATH
 from common.domain import (
     EntrySpec,
     FormalPlan,
+    GeneratedSubjectPair,
     Note,
+    ResolvedBrief,
+    Scoring,
 )
+from composition_model.imitative_sounding import entries_sounding
 
 
 def _plan_spans(plan: FormalPlan) -> list[PieceSpan]:
@@ -162,21 +171,78 @@ def _last_vertical_before(
     )
 
 
-def _voice_pitches_before(notes: list[Note], boundary: Fraction) -> dict[int, int]:
-    """Each voice's OWN last sounded pitch before *boundary* -- the register the voice arrives
-    at the boundary with, as the ear tracks it per line (not the outer pair's last common
-    vertical, which at an offset attack reads the other voice's later note). Voices silent before
-    the boundary are absent."""
-    return {v: vn[-1].pitch for v, vn in _by_voice_sorted(
-        [n for n in notes if n.onset < boundary]).items()}
+def planned_stamp_pitches(
+    *,
+    plan: FormalPlan,
+    pair: GeneratedSubjectPair | None,
+    brief: ResolvedBrief,
+    scoring: Scoring,
+) -> tuple[tuple[int, Fraction, int], ...]:
+    """(voice, onset, pitch) for every note the PLAN's own stamps state, in onset order.
+
+    This is where the episode carrier's band endpoints come from (#0518). They used to be read
+    back out of the rendered stream, which is `register_authority.md` S7's rejected alternative 5
+    -- realized-feedback seating -- by name: the plan must own the octave (L025) and the renderer
+    proves, never chooses. Both sources below are pure functions of the plan, with no RNG (A005)
+    and no read of anything sounded, so an episode's window is statable before a note exists:
+
+    * the ENTRIES through `entries_sounding`, the ONE statement of what an imitative plan's
+      entries sound (#0462) -- the exposition through the exordium's own recipe and each later
+      entry through `entry_raw`, R016-truncated exactly as it will be rendered, so a stretto
+      follower cut off at its entry bar states the note it really ends on rather than the one its
+      full line would have reached (measured: the three duetto seams where those differ are the
+      only ones `EntrySpec.octaves` alone gets wrong). The pitches are UNSPELLED natural MIDI: an
+      accidental is the harmonic grid's decision, and a register is not a spelling.
+    * each CADENCE through the stamp `render_cadence` makes of its own spec -- template close and
+      retrieved Bach final alike. That is the close stating its own opening register, which is the
+      half #0518's first build had no way to state: it gave the 39% of episodes that run into a
+      cadence no departure at all, and blind Bob heard the peak "teleported to".
+
+    Episode notes are deliberately absent: an episode is the one adaptive renderer, so its notes
+    are the render-time state this read must not depend on."""
+    assert pair is not None or not plan.entries, (
+        "planned_stamp_pitches was handed a plan with entries but no subject pair; the entries' "
+        "own material is what states their register (entries_sounding), and there is no second "
+        "source for it")
+    rows: list[tuple[int, Fraction, int]] = [
+        (n.voice, n.onset, n.pitch)
+        for n in entries_sounding(entries=plan.entries, pair=pair, brief=brief, scoring=scoring,
+                                  bar_length=plan.bar_length)
+    ] if plan.entries else []
+    for c in plan.cadences:
+        rows.extend(
+            (n.voice, n.onset, n.pitch)
+            for n in render_cadence(spec=c, metre=brief.metre,
+                                    templates_path=CADENCE_TEMPLATES_PATH,
+                                    harmonic_grid=plan.harmonic_grid, scoring=scoring))
+    return tuple(sorted(rows, key=lambda row: (row[1], row[0])))
 
 
-def _voice_pitches_within(notes: list[Note], start: Fraction, end: Fraction) -> dict[int, int]:
-    """Each voice's OWN first sounded pitch inside [start, end) -- where the voice's line resumes
+def planned_pitches_before(
+    stamped: tuple[tuple[int, Fraction, int], ...], boundary: Fraction,
+) -> dict[int, int]:
+    """Each voice's OWN last PLANNED pitch before *boundary* -- the register the voice arrives at
+    the boundary with, as the ear tracks it per line (not the outer pair's last common vertical,
+    which at an offset attack reads the other voice's later note). Voices with no planned note
+    before the boundary are absent."""
+    out: dict[int, int] = {}
+    for voice, onset, pitch in stamped:
+        if onset < boundary:
+            out[voice] = pitch
+    return out
+
+
+def planned_pitches_within(
+    stamped: tuple[tuple[int, Fraction, int], ...], start: Fraction, end: Fraction,
+) -> dict[int, int]:
+    """Each voice's OWN first PLANNED pitch inside [start, end) -- where the voice's line resumes
     in the adjacent stamp (a stretto follower's first note, not the pair's first common attack).
-    Voices silent in the span are absent."""
-    return {v: vn[0].pitch for v, vn in _by_voice_sorted(
-        [n for n in notes if start <= n.onset < end]).items()}
+    Voices with no planned note in the span are absent."""
+    out: dict[int, int] = {}
+    for voice, onset, pitch in stamped:
+        if start <= onset < end:
+            out.setdefault(voice, pitch)
+    return out
 
 
 def _first_vertical_within(

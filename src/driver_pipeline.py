@@ -47,8 +47,9 @@ from driver_scoring import (
 from driver_spans import (
     _first_vertical_within,
     _last_vertical_before,
-    _voice_pitches_before,
-    _voice_pitches_within,
+    planned_pitches_before,
+    planned_pitches_within,
+    planned_stamp_pitches,
 )
 from driver_reprise import _faults_to_trace
 
@@ -195,6 +196,7 @@ def _render_episodes(
     plan: FormalPlan,
     spans: list[PieceSpan],
     brief: ResolvedBrief,
+    pair: GeneratedSubjectPair | None,
     scoring: Scoring,
     bl: Fraction,
     all_notes: list[Note],
@@ -206,11 +208,20 @@ def _render_episodes(
     and, when the next span is a stamp, that stamp's opening vertical
     (render-ahead). Extends `all_notes` in place, exactly as the inline loop did.
 
+    The D013 seam VERTICALS are read from that sounded music; each voice's own band
+    ENDPOINTS are not (#0518). Those come from `planned_stamp_pitches` -- what the plan's
+    entry and cadence stamps state -- so the carrier's register is authored rather than
+    read back, and so a cadence-adjacent episode has a departure at all.
+
     Returns the directed FREE-TAIL spans [tail_onset, episode_end) of every episode
     that renders one (finding 0314): the gate makes the chordal third omissible over
     these spans, since a directed 2-voice transition implies its harmony rather than
     stating it -- mirroring the retrieved-cadence span exemption."""
+    if not plan.episodes:
+        return ()  # a figuration genre states no episode, and so asks the plan for no seam
     free_tail_spans: list[tuple[Fraction, Fraction]] = []
+    stamped: tuple[tuple[int, Fraction, int], ...] = planned_stamp_pitches(
+        plan=plan, pair=pair, brief=brief, scoring=scoring)
     for ep in sorted(plan.episodes, key=lambda e: e.start_bar):
         ep_start: Fraction = (ep.start_bar - 1) * bl
         ep_end: Fraction = ep_start + ep.bars * bl
@@ -235,12 +246,11 @@ def _render_episodes(
                 if next_stamp is not None else None
             ),
             # Each voice's own boundary pitch (bar23_register): the register the voice arrives
-            # with and the one it must reach, the episode carrier's band endpoints.
-            arrival=_voice_pitches_before(notes=all_notes, boundary=ep_start),
+            # with and the one it must reach, the episode carrier's band endpoints -- taken from
+            # the adjacent stamps' PLANNED lines, never from the notes rendered so far (#0518).
+            arrival=planned_pitches_before(stamped, ep_start),
             departure=(
-                _voice_pitches_within(
-                    notes=all_notes, start=next_stamp.start, end=next_stamp.end,
-                )
+                planned_pitches_within(stamped, next_stamp.start, next_stamp.end)
                 if next_stamp is not None else {}
             ),
             tracer=tracer,

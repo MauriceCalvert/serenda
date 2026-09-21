@@ -130,8 +130,8 @@ def _render_body_stages(
         brief=brief, plan=plan, pair=pair, scoring=scoring, bar_length=bl, tracer=tracer))
     _render_cadences(plan=plan, brief=brief, scoring=scoring, all_notes=all_notes, tracer=tracer)
     free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = _render_episodes(
-        plan=plan, spans=spans, brief=brief, scoring=scoring, bl=bl, all_notes=all_notes,
-        tracer=tracer)
+        plan=plan, spans=spans, brief=brief, pair=pair, scoring=scoring, bl=bl,
+        all_notes=all_notes, tracer=tracer)
     return free_tail_spans, pair
 
 
