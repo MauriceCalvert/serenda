@@ -293,3 +293,66 @@ A blind Bob read on an error-clean piece with the directed tail --
 his sentence was written about. This session could not take it: it ran as a subagent with no way
 to spawn the isolated evaluator the rubric requires mechanically, and a self-administered Bob is
 the leniency leak `workflow/bob.md` forbids. The change is measured, not heard.
+
+## 2026-09-21 BOB READ of the directed tail: a FAULT-SCOPED PASS, and the episode seams are in his PRAISE
+
+The read the section above said was owed has been taken. Blind, isolated, notes only --
+`duetto_G_1005.note` (49 bars, 735 notes, 0 errors, 2 warnings), the piece Bob's original #0435
+sentence was written about.
+
+**His verdict was REFUSE, and it does not end this change**, under the operator's 2026-09-21
+fault-scoping rule: a refusal ends the change whose fault he NAMES. The fault he named is not this
+one, and the seams this change built are in the half of his read that earns praise.
+
+### The fault he named, asked for in one sentence
+
+> *"Bars 1-16 have no harmonic event of any kind -- seven subject entries at only two pitch levels
+> (G4 and G2/G3), not a single accidental in sixteen bars, and bars 3, 9 and 16 note-for-note
+> identical in both voices -- so a third of the piece circles instead of moving."*
+
+He classed it (d), inertness/direction, and called it the root: *"a listener stops listening at bar
+10 and never reaches the good material at bars 22-38."* That is the exposition, not a seam. It is
+the duetto's face of what #0496 records for the invention -- a subject that can only be stamped,
+never developed -- and it is neither this finding's population nor reachable from `src/episode/`.
+
+### The episode seams this change directed are the ones he calls WELL MADE
+
+Unprompted, in his own seam section: bar 16->17, bar 28->29 (*"you hear the door open"*), bar
+36->37 (*"a real hinge, correctly weighted"*), bar 37->38 into the apex (*"the best-built join in
+the file"*), and bar 44->45->46 (*"register kept clean throughout"*). Every one is an episode or
+pivot handover. The class this change aimed is the class he praises.
+
+### Every seam he calls LURCHING is byte-identical on master
+
+Verified by composing seed 1005 on master (`51af0433`) and diffing bar by bar. Of the bars he
+names -- 4, 7, 20, 23, 39, 40 -- **all six are identical note-for-note between master and this
+branch**. The only bars this change moves in the whole piece are **5 and 21**, and he names
+neither. So:
+
+- **Bar 23**, his fourth-worst fault (*"the upper voice vanishes for two beats, reappears far
+  below... then hurls itself back up"*), is the ENTRY-preceded class this finding's residue
+  section already attributes and deliberately does not re-propose. It is mechanically **#0500**:
+  the attestation for this very piece reports `bar 23 mirror_stretto follower v0 2/7 notes`, so
+  the vanishing IS the clipped follower. His own reading confirms the attribution from the other
+  side -- *"bar 45 repeats the disappearing trick of bar 23 and does it CORRECTLY... So the thing
+  knows how. It simply didn't bother at bar 23."*
+- Bars 4, 39-40 and 43 are the plunge classes named as cadence-preceded or out of reach by
+  construction, unchanged here.
+
+**Conclusion: PASS for the episode half.** #0435 stays OPEN on its residue, which is what the
+section above already says.
+
+### Surfaced by this read, NOT this finding's and NOT filed
+
+Bob names parallel octaves at bar 7 beats 1-3 and direct perfects at four barlines, on a surface
+the checker calls 0 errors. Read at source, the checker is behaving as designed and he is still
+right about the sound: `piece_checker_parallels.is_parallel_perfect_pair` is D013, which fires only
+on two CONSECUTIVE common-offset verticals, and its docstring scopes the hidden-motion class out by
+name. At bar 7 the lower voice's passing A3 at 6.125 puts a non-perfect vertical between the two
+octaves (G4/G3 at 6.0, B4/B3 at 6.25), so D013 cannot see it -- while the ear hears the upper voice
+LEAP a third into an octave the lower voice steps into, three beats running, the texture thinning
+to one doubled line. That is a direct/hidden octave, which no rule in `src/checker/` judges.
+
+Pre-existing (bar 7 is identical on master), and a NEW LAW is design work, so it is neither fixed
+here nor filed: **the operator must approve a finding and he is asleep.** Recorded here, on the
+session's outstanding list, and in the log, with the evidence above so it is not re-derived.
