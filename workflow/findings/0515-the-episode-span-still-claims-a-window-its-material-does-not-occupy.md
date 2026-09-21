@@ -267,3 +267,11 @@ the method forbids. The lattice is the thing to fix, and fixing it is not a home
    survives that because the interpolation and the compass hold are both monotone, so the image
    of the centres is exactly the interval between the two held endpoints. Anything wanting the
    per-rep band in the plan must plan the rep schedule first.
+
+### One number disagrees with an earlier one, and the unit is why
+
+`episode_band_seats`' docstring reports a *"realised span of 9"*; the table above reports 14. They
+are not the same quantity. This session's is per episode-VOICE across the WHOLE episode -- the
+outer bound any single window for that voice would have to cover, which is what a span-level
+window claim must be judged against. The earlier 9 is the narrower per-window figure carried over
+from the 2026-09-21 build. Both stand; whoever quotes one names the unit.
