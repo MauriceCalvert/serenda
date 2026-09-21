@@ -75,6 +75,29 @@ population measurement before it earns an id is the operator's call and nobody e
 practical consequence for you is immediate, though -- before working any finding, measure the
 population its symptom belongs to FIRST.** Six of fourteen would have ended at that step.
 
+**A GREP FOR A LOG IS NOT A MEASUREMENT OF A DECISION.** Same family as the gates above:
+something that looks like evidence and is not.
+
+I measured how often a delayed entry is denied its overhang by grepping the log line the code
+emitted when it denied one, got **0 in 5 pieces**, and wrote "the residue is rare" into a finding.
+Re-measured against the thing the decision actually produces -- the L2a entry attest, which fires
+exactly when an overhang is denied -- it is **7 denials across 8 pieces**. The conclusion reversed
+completely.
+
+Two failure modes in one, and they compound:
+
+- **The log was not the decision.** It fired on one path through a rule that had more than one
+  path. Measure the OUTCOME the decision produces, not the narration the code happens to print
+  beside it.
+- **The rule got BROADER underneath the number.** The figure was taken before `84b38847` moved
+  the decision into the seat search, where it began testing every development cause, the
+  exposition's entries, the recap slot and the cadences rather than just other entries' start
+  bars. **A measurement has a shelf life the moment the thing it measures is edited**, and nothing
+  warns you: the old number sits in the document looking exactly as authoritative as a fresh one.
+
+Both are worse on a CLOSED finding, where the number is read as settled. Re-measure before
+quoting your own figure, and date every figure you write.
+
 **MASTER SHIPS 14 DELIBERATE RED TESTS.** `tests/solo_line_line_test.py` (11) and
 `tests/solo_line_weave_test.py` (3). **None is a regression and none may be made green by editing
 the test.** They are named, with the reason each is correct, in `workflow/todo.md` under *"Master
