@@ -453,10 +453,13 @@ band that was wrong, it was the draw.
   6 of 6 in BWV 1007/1008/1009 against 0 of 2283 onsets on a stopped pitch; never more than three, 0 of
   2283; a run of two is a SEAM event, 11 of 13) and `solo_line_weave_deal` satisfies it by construction.
   It removes the fault blind Bob refused an error-clean prelude on — repeat links per note fall from
-  0.1657 to 0.0194 against Bach's 0.0110, longest run 14 to 2. **It does not land as built:** it costs
-  the S4e gate `check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]`, because the deal pays
-  for the no-adjacency legality out of the chord-tone marginal. #0491 carries the root cause and the
-  candidate repair. The band is Bach's own and is not to be widened.
+  0.1657 to 0.0203 against Bach's 0.0110, longest run 14 to 2. **It does not land as built:** it costs
+  the S4e gate `check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]`, green on master and
+  red here at 0.769 against a floor of 0.780. The first root cause proposed — the deal paying for the
+  no-adjacency legality out of the chord-tone marginal — was BUILT and is REFUTED as the cause (it put
+  `[1009-F]` back on master's own share and moved `[1007-C]` the wrong way). The live suspects are
+  `_strand_slots`' no-adjacency rule and `solo_line_top._floor`, and measuring them is a session.
+  #0491 carries it. The band is Bach's own and is not to be widened.
 - **S6 — M5, phrasing.** Per `cello_prelude_phrasing.md`.
 
 Audition after S3 and again after S5: checker (E010) → blind Bob on the `.note` → Chaz → the ear.

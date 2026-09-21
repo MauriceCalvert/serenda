@@ -291,3 +291,79 @@ number. **Not to be re-proposed: widening the S4e band.** The band is Bach's own
 **Disposition: stays OPEN.** The checker half is finished, gated and correct. The generator half
 delivers the music and fails the architectural gate, and which of the two gives way is the design
 session this finding was filed for.
+
+## The repair: the legality binds the SEAT, never the member draw (2026-09-21) [MEAS]
+
+Built on `s/f0491-repeat` rebased onto master `ed4a6c5d`. The `[1007-C]` regression recorded above
+was confirmed independently on master (BWV 1007 GREEN there, 2 failed / 6 passed, both `[1009-F]`),
+so it was this branch's alone.
+
+**The defect was a legality silently deducting from a measured quantity.** `solo_line_weave_deal._filler`
+struck the previous slot's seat out of `offers` *before* drawing the chord function, so every member
+whose only interior seat was that one vanished from `live` and its mined count was shared out among
+the survivors. The repeat rule was being paid for out of the chord-tone marginal — the one quantity
+S4e pins to Bach's own. That is a fix at source, not a tolerance: the rule belongs to the SEAT.
+
+`offers` is now every interior seat stating a member, exactly as before this law existed; the member
+is drawn at the mine's own count; the seat is then taken clear of `before`; and only a member with no
+seat the law leaves falls through to `_boxed`, which redraws over the members that still have one.
+
+### The fall-through fires only where the window is narrow, which is what the design predicted
+
+The owed measurement. Three composed pieces, 1135 filler draws, counted by instrumenting `_filler`
+and `_boxed` through `compose.py` and reverting:
+
+| interior seats | filler draws | fell through | rate |
+|---|---|---|---|
+| 0–2 (**narrow**) | 172 | 46 | **0.2674** |
+| 3–6 | 533 | 53 | 0.0994 |
+| 7–9 | 231 | 8 | 0.0346 |
+| **10 and wider** | **199** | **0** | **0.0000** |
+| **all** | **1135** | **107** | **0.0943** |
+
+So the conditioning that remains is confined to windows with one or two interior seats, where a
+member genuinely has nowhere else to sit; from ten interior seats up it never fires at all, over 199
+draws. The standing deduction is gone and what is left is the window's geometry.
+
+### The music is unmoved by the repair
+
+| | master | law, before the repair | law, after the repair | Bach |
+|---|---|---|---|---|
+| repeat links per note | 0.1657 | 0.0194 | **0.0203** | 0.0110 |
+| onsets inside a run of 3+ | 0.0969 | 0 | **0** | 0.0079 |
+| longest run | 14 | 2 | **2** | 3 |
+
+All three seeds compose **0 errors and 0 warnings** (seed 1013's lone `unseated_repeat` is gone).
+
+### THE REPAIR DOES NOT RECOVER THE GATE, AND IT MOVES THE NUMBER THE WRONG WAY [MEAS]
+
+Stopped here rather than chased. `tests/solo_line_weave_test.py` is still **3 failed, 9 passed**:
+
+| check | master | before the repair | after the repair | band |
+|---|---|---|---|---|
+| `states_the_chord[1007-C]` slot 1 | **PASS** | 0.776 | **0.769** | floor 0.780 |
+| `states_the_chord[1009-F]` slot 0 | 0.784 FAIL | 0.791 FAIL | **0.786** FAIL | floor 0.848 |
+| `strands_sit[1009-F]` | FAIL | FAIL | FAIL | — |
+
+**So the deduction was real but it was NOT the cause, and this measurement refutes the root cause
+written above.** Restoring the unconditioned member draw moved `[1009-F]` back to master's own value
+(0.791 -> 0.786 against master's 0.784), which is exactly what restoring master's marginal should do
+and is the check that the repair does what it claims. It moved `[1007-C]` FURTHER from the band
+(0.776 -> 0.769, now short by 0.0110 rather than 0.0039). The conditioning was therefore *flattering*
+slot 1 by accident — the member it deleted at a taken seat was disproportionately a NON-chord tone
+there, so removing the deduction removed an accidental credit as well.
+
+**What that leaves as the live suspect, NOT investigated and not to be guessed at.** Two other things
+in this branch move slot 1's chord-tone share and neither is `_filler`: `_strand_slots`' own
+no-adjacency rule, which relocates where the bass and the top sound and so changes which slots are
+fillers at all, and `solo_line_top._floor`, which raises the roof and rebuilds the seat ladder every
+member is drawn onto. Slot 1 is the slot immediately after the pinned bass, so it is precisely the
+slot a bass-adjacency rule displaces. That is the next measurement, and it is a design session's.
+
+**The repair is KEPT even though its number is worse**, because a legality silently deducting from a
+measured marginal is wrong on principle whatever the arithmetic happens to be, and reverting to a
+construction known to be wrong because its number sat nearer the band is tuning to the gate — the
+thing the method forbids. Reverting it is one revert of this commit if the operator disagrees.
+
+**Still not to be re-proposed:** widening the S4e band, and now also "fix `_filler`" — it is fixed,
+and the gate did not move with it.

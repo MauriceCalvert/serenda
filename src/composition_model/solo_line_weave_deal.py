@@ -7,14 +7,32 @@ that slot's own measured share (S4e, `docs/Tier3_Design/cello_prelude.md` S21). 
 the module reached M008's cap.
 
 **NO SLOT SOUNDS WHAT THE SLOT BEFORE IT SOUNDED (finding #0491).** Inside a window this is a
-LEGALITY, not a weight: the seat the previous slot took is struck out of the live set before the
-draw, exactly as `solo_line_weave_figure.draw_figure` already strikes it out of the principal
-figure's own path. It was the free windows that had no such rule, and the three ways they broke it
-are each one line of this module: the bass sounding two ADJACENT slots (the same anchor twice), the
-top sounding two adjacent slots (the same roof twice), and two adjacent fillers drawing the same
-member -- which, since `forced_share` gives an interior member exactly one seat 0.79 to 0.99 of the
-time, is the same pitch again. Nine composed seeds sounded 0.1435 repeat links per note against the
-family's 0.0110, with 549 of 6709 onsets inside a run of three or more against Bach's 18 of 2283.
+LEGALITY, not a weight, exactly as `solo_line_weave_figure.draw_figure` already refuses the seat the
+slot before took on the principal figure's own path. It was the free windows that had no such rule,
+and the three ways they broke it are each one line of this module: the bass sounding two ADJACENT
+slots (the same anchor twice), the top sounding two adjacent slots (the same roof twice), and two
+adjacent fillers drawing the same member -- which, since `forced_share` gives an interior member
+exactly one seat 0.79 to 0.99 of the time, is the same pitch again. Nine composed seeds sounded
+0.1435 repeat links per note against the family's 0.0110, with 549 of 6709 onsets inside a run of
+three or more against Bach's 18 of 2283.
+
+**THE LEGALITY BINDS THE SEAT, NEVER THE DRAW THAT CHOOSES A MEMBER.** A strand's slots are chosen
+under it (`_strand_slots` filters the count histogram by the room the rule leaves, so the draw never
+asks for a count it would have to abandon half-placed), and a filler draws its chord function at the
+mine's own count and only then takes a seat clear of the slot before (`_filler`). Conditioning the
+FUNCTION on the taken seat is the one thing this module must not do: it deletes every member whose
+single interior seat is that one, shares its count out among the rest, and so pays for the repeat
+rule out of the chord-tone marginal that S4e pins to Bach. `_boxed` is the forced residue of that
+rule, and it is the window's geometry talking rather than a standing charge -- it fires on 0.0943 of
+filler draws, 0.2674 where a window has two interior seats or fewer and **0 of 199 from ten up**.
+
+**This did NOT recover `check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]`** (#0491).
+Drawing the function unconditioned puts `[1009-F]` back on master's own share to three decimals,
+which is the check that this does what it claims; `[1007-C]` moved the other way, 0.776 to 0.769
+against a floor of 0.780, so the deduction was real but was not that gate's cause and was in fact
+flattering slot 1. The live suspects are `_strand_slots`' own no-adjacency rule and
+`solo_line_top._floor`, neither measured. Kept because a legality must not deduct from a measured
+marginal whatever the arithmetic does; the band is Bach's and is never the knob.
 
 **The window BOUNDARY is left alone, and that is the law rather than an omission.** Bach's runs of
 two are seam events -- 11 of 13 straddle a beat or a bar line -- and a figure window IS a beat
@@ -122,22 +140,55 @@ def _filler(*, plan: ModelPlan, seat_count: int, row: WeaveSlot, root_offset: in
             before: int | None, after: int | None, forward_edge: bool, rng: RngSource) -> int:
     """One slot that sounds neither strand: the chord function it states, then the seat that states it.
 
-    The function is drawn over the members that HAVE a seat strictly between the two strands and clear of
-    `before`, each at this slot's own measured count -- a member with nowhere to sit is not drawn rather
-    than drawn and repaired, and the seat the slot before sounded is nowhere to sit (#0491)."""
+    THE FUNCTION IS DRAWN UNCONDITIONED, AND ONLY THEN SEATED CLEAR OF `before` (#0491). Striking the
+    taken seat out before the function is drawn deletes from `live` every member whose only interior
+    seat it is, and that member's measured count is then shared out among the rest -- so the
+    no-adjacency legality was being paid for out of the CHORD-TONE MARGINAL, which is the one quantity
+    S4e pins to Bach's own. The legality is a property of the SEAT, so it is applied to the seat: each
+    member keeps the count the mine gave it, and the draw is conditioned only where the window
+    genuinely forces it (`_boxed`). The module docstring records what this did and did NOT recover.
+
+    `offers` is therefore every interior seat stating a member, exactly as it was before this law
+    existed -- a member with nowhere to sit AT ALL is still not drawn, which is the window's geometry
+    and not the repeat rule."""
     inside = range(1, seat_count - 1)
-    offers = {name: [p for p in inside
-                     if p != before and member(position=p, root_offset=root_offset) == name]
+    offers = {name: [p for p in inside if member(position=p, root_offset=root_offset) == name]
               for name in WEAVE_MEMBERS}
     live = [(float(row.member(name)), name) for name in WEAVE_MEMBERS
             if row.member(name) > 0 and offers[name]]
     if not live:
         return _end(row=row, seat_count=seat_count, before=before, after=after,
                     forward_edge=forward_edge, rng=rng)
-    found = offers[pick(options=live, rng=rng)]
-    if len(found) == 1:
-        return found[0]
-    return found[0] if rng.random() < plan.weave.two_seats_lower_share else found[-1]
+    found = [p for p in offers[pick(options=live, rng=rng)] if p != before]
+    if not found:
+        return _boxed(plan=plan, offers=offers, row=row, seat_count=seat_count, before=before,
+                      after=after, forward_edge=forward_edge, rng=rng)
+    return _seat(plan=plan, seats=found, rng=rng)
+
+
+def _seat(*, plan: ModelPlan, seats: list[int], rng: RngSource) -> int:
+    """Which of a member's seats states it: its only one, or the model's own lower/upper split."""
+    if len(seats) == 1:
+        return seats[0]
+    return seats[0] if rng.random() < plan.weave.two_seats_lower_share else seats[-1]
+
+
+def _boxed(*, plan: ModelPlan, offers: dict[str, list[int]], row: WeaveSlot, seat_count: int,
+           before: int | None, after: int | None, forward_edge: bool, rng: RngSource) -> int:
+    """The member drawn has exactly ONE interior seat and the slot before sounded it.
+
+    This is the only place the repeat law reaches the member draw, and here it is a genuine forcing by
+    the window rather than a standing deduction from every slot: the draw falls back to the members
+    that still have a seat the law leaves, each at its own measured count, and to the window's ends
+    when none of them does. A narrow window is where it fires -- the narrower the register, the fewer
+    seats a member has to move to."""
+    live = [(float(row.member(name)), name) for name in WEAVE_MEMBERS
+            if row.member(name) > 0 and any(p != before for p in offers[name])]
+    if not live:
+        return _end(row=row, seat_count=seat_count, before=before, after=after,
+                    forward_edge=forward_edge, rng=rng)
+    return _seat(plan=plan, seats=[p for p in offers[pick(options=live, rng=rng)] if p != before],
+                 rng=rng)
 
 
 def _end(*, row: WeaveSlot, seat_count: int, before: int | None, after: int | None,

@@ -3396,8 +3396,12 @@ and nothing models it.**
 > member SEQUENCE proper -- the roll of Bach's `G2 D3 B3 A3 B3 D3 B3 D3` -- because forbidding the
 > restatement removes the stall without supplying the contour. And the construction is **not gated**: it
 > costs `tests/solo_line_weave_test.py::check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]`,
-> which goes red at 0.776 against the model's floor of 0.780. Root cause and the candidate repair are in
-> finding #0491; the band is Bach's own and is NOT to be widened.
+> green on master and red here at **0.769** against the model's floor of 0.780. The first root cause
+> proposed for that — the filler's member draw being conditioned on the taken seat, so the repeat rule
+> was deducted from the chord-tone marginal — was BUILT and is REFUTED as the cause: it put `[1009-F]`
+> back on master's own share and moved `[1007-C]` from 0.776 to 0.769. The live suspects are
+> `_strand_slots`' no-adjacency rule and `solo_line_top._floor`, neither measured. #0491 carries it;
+> the band is Bach's own and is NOT to be widened.
 
 **One of his faults is REFUTED by the corpus.** He called the harmony smeared -- "most bars carry three
 chords' worth of pitch classes", bar 4 holding C, E, B, A, G and D. Bach's own median is **5 pitch classes
