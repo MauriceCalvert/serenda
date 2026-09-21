@@ -550,3 +550,41 @@ No code written. `#0502`'s tiler stays landed and inert; the attestation gate st
 reporting every stretto clipped, which it did in this session's own confirming compose (duetto
 C/1000 bar 44: the follower sounds `C4 C5 B4 C5 D5 E5 E5`, seven of eight, and bar 45 beat 1 is
 `G3`). `disposition` stays `open`.
+
+### A SECOND fault of the same entry, found by blind Bob in this session's own compose
+
+Bob read duetto C/1000's `.note` in the dark and refused it, naming bar 44 -- the peroration
+stretto, the piece's single device:
+
+> They take it in the same octave. On the last sixteenth of beat 3 both voices sound E5, the
+> identical note; through the whole of beat 4 the lower voice sits a third *above* the upper. It
+> is the only unison in 815 notes and the only crossing in 815 notes... You do not hear a stretto
+> there. You hear one hand, briefly fumbling.
+
+He measured the piece's hand gap at a median of nineteen semitones and bar 44's at **two**.
+
+The plan says the same thing: `L2d Entry bar 44 ... octaves={0: 4, 1: 4}`, and bar 29's
+mirror_stretto likewise. **For a delayed entry the two voices carry the SAME line**, so a seat
+that puts them in one octave makes them identical in pitch wherever the delay brings the same
+notes together -- unisons and crossings are then arithmetic, not bad luck. For an undelayed
+entry the two voices carry DIFFERENT lines (subject and cs1), so one octave is merely tight.
+
+**The obvious generalisation is refuted, measured over the three duetti's plans**: same-octave
+seating is neither peculiar to delayed entries nor universal among them. C/1000 seats both of its
+delayed entries at `{0:4, 1:4}`; C/1001 seats its at `{0:4, 1:3}` and `{1:3, 0:5}`, C/1002 at
+`{0:5, 1:4}` and `{1:3, 0:4}`. And two UNDELAYED statements share an octave too (C/1002 bars 25
+and 37). So this is the seat grid's ranking landing badly on one piece, not a structural rule --
+and the reason it can land there at all is that nothing in the grid knows a delayed entry's two
+voices are the same line.
+
+**Not fixed here, deliberately.** `entry_planner_build` ranks candidate seats by `check_piece`
+over a RENDERED candidate, and that render is still the clipped one this finding is about, so a
+seat rule tuned now is tuned under a broken renderer. Reaching for a seat to make a reported
+fault go away is a named hard stop (`way_of_working.md`). It belongs with the rest of #0500, and
+whoever takes the ruled fix should take this with it: the repair is a complete follower AND a
+pitch level at which it can be heard as a second voice.
+
+Bob's own instruction, recorded verbatim so it is not softened: *"throw out the stretto at bar 44
+and rebuild it -- not at a shorter delay, not at a longer one, but at a different pitch level, so
+the follower is a fourth or a sixth away from the leader and can actually be heard as a second
+voice."*
