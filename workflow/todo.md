@@ -622,7 +622,14 @@ No repro, no id, and it is nobody's finding: recorded here so the next session t
 
 Recorded 2026-09-22 because a session that runs these will otherwise spend an hour bisecting its
 own innocent branch. **None of these is a regression and none may be made green by editing the
-test.** Counts are on master at the time of writing; re-measure rather than trusting them.
+test.**
+
+**Both counts are MEASURED, and by two different sessions, so you need not re-run them to trust
+them.** The 3 in `solo_line_weave_test.py` were measured by the session that landed #0491
+(`3 failed, 9 passed in 149s`), and the 11 in `solo_line_line_test.py` were measured independently
+afterwards by the supervising session (`11 failed, 54 passed in 387s`) -- deliberately by someone
+who had not written the register. The second run is the slow one: **six and a half minutes**, which
+is the other reason not to repeat it idly.
 
 **`tests/solo_line_line_test.py` — 11 failures, and they are CORRECT.** It gates the CELL path
 (`draw_line`, `solo_line_cell_chain`), which has exactly one caller in the repository: that test
