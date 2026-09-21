@@ -157,6 +157,18 @@ third: B2 licenses the leading tone where dominant function HOLDS,
 and a passing step of a descending sequence is not a functioning
 dominant. This is the deliberate reading of the amended L007/L010.
 
+**The corpus refutes this rule and the rule STANDS until the operator rules** (#0411, sixth
+pass, 2026-09-22). Over Bach's 15 Sinfonias a minor key area of >= 3 bars sounds its own
+leading tone in 33 of 36 cases (91.7%), and a degree-5-rooted chord in a minor local key
+carries it in 99 of 130 (76.2%) -- against our 0%, while our MAJOR degree-5 slots carry it at
+100% because there the plain triad already is the dominant. No discriminator was found: the
+successor chord, the position in the key area (the interior is MORE raised than the cadential
+edge) and the metric position all fail, and the constant "always raise" beats every conditional
+tested. So the decision is a DRAW at ~75%, its one lawful home is S18's `draw_quality`, and
+that is itself blocked -- a chord-quality table must be mined per SLICE and the sinfonias slice
+is 15 movements against `HULL_MIN_POPULATION` 16. Do not re-derive any of this, and do not
+widen the rule to the deceptive V -> VI: that was measured at 58%, BELOW the base rate.
+
 Secondary dominants currently deployed by construction: V/V (first
 bar of the 2-bar final prep). The slot type supports any V/x; V/vi
 and chromatic enrichment beyond dominants await the third listening.

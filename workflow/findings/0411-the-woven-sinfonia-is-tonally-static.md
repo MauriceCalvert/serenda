@@ -781,3 +781,175 @@ That is not the weave's -- it is the harmonic planner's, and it is the same `v`-
 the build already recorded: `functions.yaml` gives minor degree 5 the numeral `v` and
 `resolve_protos` upgrades it only where it resolves down a fifth, so a station whose warrant is
 empty cannot be raised by any weave change. **#0411 stays OPEN on that half.**
+
+## Progress 2026-09-22 (sixth pass) -- the `v` is a TIER1 LAW, and the corpus refutes the law
+
+**NOTHING BUILT, and the reason is not scope: `harmonic_grid.md`'s dominant-upgrade rule is a
+restatement of Tier1 L010's own final sentence. The corpus refutes that sentence. Amending it is an
+operator ruling, and the canonical alternative is blocked by a second measured floor.** This pass
+takes the measurement the 2026-09-22 Bob read asked for, and it lands somewhere neither the read nor
+the fifth pass predicted.
+
+### Bach's minor stations are not modal -- three independent measures, one discarded as circular
+
+15 Sinfonias, `corpus/canonical.db`, BWV 787-801, `preferred = 1`.
+
+| measure | source | minor | major |
+|---|---|---|---|
+| key areas >= 3 bars sounding their OWN leading tone | `vNoteStrict` (no detector) | **33/36 = 91.7%** | 35/37 = 94.6% |
+| degree-5-rooted chords carrying the leading tone | `tHarmony`, unrestricted by function label | **99/130 = 76.2%** | 97/120 = 80.8% |
+| vertical slices with the area's degree 5 in the BASS: raised 7th vs natural 7th | `tSlice` (no detector) | **114 raised / 51 natural = 69.1%** | -- |
+
+All areas together: **68 of 73 (93.2%)**, which confirms the first pass's 37-of-42 (88%) in
+direction and raises it; the denominators differ because this pass takes every area >= 3 bars in all
+fifteen movements.
+
+**DISCARDED as circular, and recorded so nobody cites it.** `tHarmony` restricted to
+`function = 'dominant'` gives 96/96 = 100% in minor -- worthless, because
+`corpus/tools/canonical/interpret_chords.function` returns `"dominant"` only if the chord already
+contains the local leading tone. The 76.2% row above is the same population with that label ignored.
+
+**So a modal `v` as the unconditional default is REFUTED.** Ours is 0%.
+
+### There is no predicate hiding in the data -- three candidate discriminators, all refuted
+
+The engine's rule is not "always natural"; it is "natural unless the dominant FUNCTIONS". So the
+question is whether Bach's 31 natural cases are distinguishable from his 95 raised ones. They are
+not:
+
+- **What follows it.** Raised -> degree 1 in 46.3%; natural -> degree 1 in 16.1%. But the natural
+  ones' own top destinations (III 19.4%, VI 16.1%) overlap the raised ones'. The best conditional
+  rule this supports -- *raise unless the next chord is III or a key change* -- scores **93 of 126**
+  against the constant "always raise"'s **95 of 126**. **The constant beats every conditional tested.**
+- **Position in the key area.** Interior **80.0%** raised (n=65), penultimate bar 84.2% (n=19),
+  **last bar 69.2%** (n=13). The INTERIOR of a station is MORE raised than its cadential edge --
+  the exact opposite of the hypothesis that the leading tone belongs where the dominant cadences.
+- **Metric position.** Downbeat 66.7%, off the downbeat 79.0%. No signal.
+
+**The raise is near-uniform at ~75%, conditioned on nothing.** That makes it a DRAW, not a predicate
+and not a fixed property -- which is the ruling question stated exactly.
+
+### The engine's real defect is an ASYMMETRY, and it is 100 points wide
+
+In a MAJOR local key the plain diatonic degree-5 triad IS the dominant: `triad_pcs(key=F,
+root_degree=5)` is C-E-G and E is F's leading tone. No upgrade rule is consulted and none is needed,
+so **every** major-key degree-5 slot carries its leading tone. In a MINOR local key the plain triad
+is A-C-E in D minor and carries nothing, so only `_should_force_dominant` can raise it.
+
+| | major local key | minor local key |
+|---|---|---|
+| Bach | 80.8% | 76.2% |
+| ours | **100%** | **0%** |
+
+Bach makes a **4.6-point** distinction between the modes here. The engine makes a **100-point** one,
+and it is an artefact of which mode's triad happens to contain its own leading tone -- not a decision
+anybody took.
+
+### Why nothing is built: the rule is Tier1 law, and no reading of it reaches these slots
+
+`docs/Tier4_Specs/harmonic_grid.md` sec *The dominant upgrade rule* calls the narrow rule "the
+deliberate reading of the amended L007/L010". It is more than a reading -- it is the law's own words:
+
+> **L010** ... *"A sequence-interior minor v that resolves nowhere is not a functioning dominant and
+> stays natural."*
+> **L007** *"Raised 6/7 exactly where the HarmonicGrid declares a functioning dominant."*
+
+And the implementation is **not** narrower than the law where it matters. C/1002's two `Dm v` slots
+genuinely resolve nowhere in L010's sense: bar 15+1/2 -> `Dm ii` (root E) and bar 16+1/2 -> `Dm VI`
+(root B-flat), neither a fifth below A. **No widening consistent with L010 as written reaches
+either.** The one widening that looked plausible -- the deceptive V -> VI -- was tested and refuted:
+of Bach's twelve minor degree-5 chords that move to degree 6, **7 are raised and 5 natural (58%)**,
+*below* the 75% base rate. Do not re-propose it.
+
+So the measurement refutes the LAW, not the code. That is an operator ruling and not session work.
+
+### And the canonical alternative is blocked by a second floor, measured
+
+If the decision is a draw, A007 forbids inventing a second mechanism for it: the engine already has
+exactly one chord-quality draw -- `planner/quality_draw.draw_quality` over a `QualityTable` (S18,
+#0290) -- and the imitative/woven model simply passes `quality=None`, which is that design's own
+adoption gate. Adopting it needs a table mined over the SLICE, because chord quality is
+texture-dependent (ruled 2026-08-07: *"a four-note chord cannot sound in two voices"*).
+
+**The sinfonias slice is 15 movements. `HULL_MIN_POPULATION` is 16**, and its own comment in
+`common/constants_planner_axes.py` reads: *"15 is exactly the census size R5 calls unsafe, so 16 is
+the first it does not."* `quality_table.load_quality_table` asserts on it. So a sinfonia
+chord-quality table **cannot be built, by design, by one movement** -- and pooling the inventions
+(15 more) is precisely what the texture ruling forbids, two voices against three. The table that
+does exist, `data/mined/_corpus/chord_quality.yaml`, is **prelude-mined, staged, un-promoted and
+un-auditioned** by its own header.
+
+### Bob's prescription, tested against the corpus -- the dominant he wants is INSIDE the station, not at its seam
+
+His sentence was *"put dominants under the three places it changes colour (bars 13, 19, 25)"*. As a
+structural practice the corpus does not corroborate it, and the numbers say where the audible
+dominant actually lives:
+
+- **At an interior key-area boundary Bach's bass does V -> I in 4 of 66 cases (6.1%)**; 80.3% are
+  neither on the incoming tonic nor on its dominant (`tSlice` bass across every station boundary,
+  stations >= 3 bars).
+- `data/mined/sinfonias/interior_cadence.yaml`, already on disk and **read by no module in `src/`**:
+  cleaned interior-cadence count per movement median **1**, mean 1.27, and **4 of 15 movements carry
+  ZERO**. Our C/1002 plans **exactly one cadence, the final PAC at bar 32** -- so *"one cadence in
+  thirty bars"* is literally exact, and it is inside Bach's range.
+- Against that, his minor stations sound their **own leading tone 91.7% of the time**.
+
+**So the contrast is 91.7% inside the station against 6.1% at its boundary.** Bob is not missing a
+cadence at the seam; he is missing the leading tone in the middle of the station -- which is the one
+thing L010 forbids us.
+
+Two of his three seams also cannot be made audible by any chromatic means. Bar 17+1/2 is
+`Dm V/bIII`, the dominant of F, whose chord is **C-E-G -- every pitch class diatonic to D minor AND
+to F major**. There is nothing to hear, and a seventh would only add B-flat, also diatonic to both.
+That seam needs the BASS, which is the weave's and not this pass's.
+
+### A correction the finding needs: the fifth pass's C-sharp is NOT in the station
+
+C/1002's `Dm` station is bars 13-17 and sounds **zero C-sharps**: its pitch classes are
+`C D E F G A A#`. The C-sharp the landed half added sits at **bar 12**, inside the outgoing **C**
+station, as `C V/ii`. So the fifth pass took the piece from 8 to 10 pitch classes **without changing
+the 0-of-6 headline at all** -- no station of ours sounds its own leading tone, before it or after it.
+
+Stated at slot granularity over the four census pieces (all recomposed this pass; 605 / 644 / 778 /
+471 notes, all 0 errors, identical to the fifth pass's census), there are **nine** minor-local-key
+degree-5 slots in total:
+
+- **four `Dm v`** -- C/1000 bars 20+1/2 and 21+1/2, C/1002 bars 15+1/2 and 16+1/2. Every one a minor
+  STATION inside a major home. **Zero upgraded.**
+- **four `Am V`** -- Am/1000 bars 29, 29+1/2, 30+1/2, 31: the minor HOME key's final cadence and its
+  prep, all inside the last three bars of a 31-bar piece.
+- **one `Em V`** -- Am/1000 bar 16+1/2, whose D-sharp `spell_lines._revert_augmented_seconds` then
+  reverted (the fifth pass recorded this).
+
+**So across four pieces the body of a woven sinfonia mints a minor key's leading tone exactly once,
+and that once was reverted.**
+
+### The two rulings this pass parks, stated so they can be answered without re-deriving anything
+
+1. **Does a minor station's dominant carry its leading tone where it does not resolve down a fifth?**
+   This is an L007/L010 amendment, not a code change. Corpus: yes, at 69-76%, conditioned on nothing
+   the data exposes; the station INTERIOR is more raised than its edge; and the best rule available
+   without a draw is the constant, which beats every conditional tested. Cost of the constant: it
+   overshoots Bach's minor rate by 24 points -- the same overshoot the engine already accepts in
+   major (100% against 80.8%), and it would take a 100-point mode asymmetry down to none.
+2. **If it is a draw, the sinfonia cannot have a table.** 15 movements against
+   `HULL_MIN_POPULATION = 16`, and the 2026-08-07 texture ruling forbids pooling with the
+   inventions. Either the floor moves for this artefact, or the decision stays a fixed property, or
+   the slice definition changes. Nothing can be drawn until one of those is answered.
+
+### What this finding still owes (unchanged in content; item 5's second half is now RULING-BLOCKED)
+
+1. Bullet 2 -- prepared dissonance and ties over the bar, still blocked by the `surface_sorted` trap.
+2. Bullet 3 -- episode variety (`fingerprints_w8_weave.md` sec 5). Bob's binding fault as of the third pass.
+3. Bullet 4 -- the literal repeats at bars 4, 8, 25 and 28 (sec 6, the disjoint namespaces).
+4. Bullets 5 and 6 -- downbeat coincidence and the close.
+5. The pivot channel -- its MINT is built (fifth pass). Two halves remain:
+   - **sec 4's stated-pivot GATE**, so a station whose material never touches the raised degree
+     refuses instead of sounding natural. Eight of eighteen warranted half-bars, fifth pass.
+   - **the planner's `v` -- RULING-BLOCKED, this pass.** It is Tier1 L007/L010, not
+     `resolve_protos`, and the draw that would replace it has no table it is allowed to mine.
+6. **NEW, and not this finding's: the arrival has no BASS.** The grid warrants pitch classes and
+   obliges no voice to state a root, so an applied dominant sharing every pitch class with its
+   surroundings (`Dm V/bIII` = C-E-G) is completely silent. Measured on C/1002: bar-to-bar lowest
+   notes move 1-4 semitones at 29 of 31 transitions. That is the weave's and is recorded here rather
+   than filed.
