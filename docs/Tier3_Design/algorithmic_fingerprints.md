@@ -1125,10 +1125,19 @@ PAIR and states the material's real extent instead of the authored `_DEFAULT_REA
 and the apex ceiling is priced where the seat is chosen; **#0517** — the dark imitative regime
 reports instead of refusing the seed through a ladder meant for the gating one.
 
-Blocked on, and measured rather than assumed: **#0515** (the EPISODE span is still the placeholder,
-so entry and episode compare across two conventions and the chain lands an octave apart at their
-seam — `register_authority.md` S3, which the staging already puts first) and **#0516** (one hand
-carries three different apexes: the arc's 78, the instrument's tessitura 84, the frame's drawn 85).
+**#0515's first half also landed the same day**: an episode span's window is now the width of the
+band its renderers seat into, so 65% of an episode's notes outside the planned window became 35%,
+and both span kinds state their seat in one space. Building that window from the episode's own
+MATERIAL was tried and refuted (5 semitones against a 9-semitone realised span, 63% outside): the
+skeleton does not predict an episode's register, the figuration does. **The unit for an episode is
+the band; for an entry, the line.**
+
+Still blocked on, and measured rather than assumed: **#0518** (27% of an episode's notes already
+fall outside its OWN band — the renderers overflow the bound they are given, and that is the floor
+no plan-time window beats), the rest of **#0515** (the authority must PLACE the band and derive
+`EpisodeSpec.register` from it — a change to the notes, so it goes to the ear), and **#0516** (one
+hand carries three different apexes: the arc's 78, the instrument's tessitura 84, the frame's
+drawn 85).
 The S4 pre-code analysis W5 owes — what `_search_anchor_grid` buys besides register — is done and
 recorded in #0466.
 

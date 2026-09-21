@@ -350,11 +350,20 @@ def solve_register_script(*, frame: RegisterFrame, events: tuple[RegisterEvent, 
   rather than a register move); only the WINDOW is the line's, and
   `entry_line_seats.line_home_seat` is the home conversion, through the line's own centre
   offset.
-- **STILL OWED: the episode span.** It keeps `_DEFAULT_REACH = (2, 2)` through the cell budget,
-  so its window is not its material's and its home conversion differs from the entry's by the
-  line's offset. That mismatch is measured in **#0515** — eight `reach ... 12 > 10` rows over
-  twelve pieces, every one at an entry/episode boundary — and it is S3's work, which is why
-  the staging puts S3 before S4.
+- **An EPISODE span's unit is the BAND, not the material** (#0515, 2026-09-21). Building its
+  window from the skeleton across its reps was tried and MEASURED: 5 semitones wide against a
+  9-semitone realised span, 63% of notes outside — no better than the `_DEFAULT_REACH`
+  placeholder's 65%. The skeleton does not predict an episode's register; the figuration does,
+  and it is drawn at render time from a vocabulary the plan cannot enumerate. What bounds it is
+  `EpisodeSpec.register`, the band `render_certified_arpeggio._register_frame`,
+  `render_grids_register` and `render_seams` seat into, so `planner.episode_band_seats` carries
+  that width to a chord-root seat. 65% outside → 35%. The asymmetry with the entry (line) is the
+  materials', not an inconsistency.
+- **STILL OWED at S3: the width is BORROWED.** It comes from
+  `episode_planner_register._compute_register`, a second arc interpolation this authority exists
+  to replace. S3 places the band here and derives `EpisodeSpec.register` from it — a change to
+  the notes, so it goes to the ear — and **#0518 precedes it**: 27% of an episode's notes already
+  fall outside its own band, so the renderers overflow the bound they are given.
 - **The apex ceiling is priced in the node cost** (#0514): the semitones a candidate's window
   sounds above `frame.apex.midi_by_voice`, for corridor-shaped voices only (a `late_singleton`
   is allowed to reach its apex inside the apex bars, §4.5). A PRICE, co-equal in semitones

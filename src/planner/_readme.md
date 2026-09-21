@@ -62,6 +62,10 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   exist because the figure-cell seat budget (`register.seat_window.fig_seat_window`) reserves a
   SNAP cushion a melodic line has no use for, and on a subject descending eight diatonic steps it
   leaves no seat at all.
+- `episode_band_seats.py` -- where an EPISODE span may sit: the width of the band its renderers
+  seat into (`EpisodeSpec.register`), carried to a chord-root seat so the seam against an entry
+  measures a register move. Its docstring holds the measurement that refuted building the window
+  from the episode's own material instead (#0515).
 - `entry_seat_ledger.py` -- the seats the piece has already sounded. The anchor grid returns the
   first candidate that renders perfectly and that candidate does not depend on the bar, so two
   entries alike in `(key, treatment, lead)` used to render note-for-note identical bars; among

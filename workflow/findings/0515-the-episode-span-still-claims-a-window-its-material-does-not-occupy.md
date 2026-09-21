@@ -71,3 +71,47 @@ work is well-posed; it is not small.
 **S4 -- the entry seat reading the plan (#0466 / fingerprints W5).** Seating entries from a plan
 whose neighbouring spans are still fiction would move every entry to a seat the episodes beside it do
 not agree with, and the seam it must not lurch across is the one this finding measures. Do S3 first.
+
+## PARTLY FIXED, and the first design REFUTED on the way (2026-09-21)
+
+**What landed.** `planner/episode_band_seats.py`: an episode span's window is the width of the
+band its renderers seat into (`EpisodeSpec.register`), carried to a chord-ROOT seat -- the entry's
+space. `_material_span` and its `_DEFAULT_REACH` placeholder are gone from the imitative chain
+entirely; the constant survives only for a figuration span's walk voice. Byte-inert: twelve
+inventions identical to master by hash.
+
+| | before | after |
+|---|---|---|
+| episode notes outside the window the plan claims | **65%** | **35%** |
+| planned window width (median) vs realised span | 6 vs 9 | 12 vs 9 |
+| apex_supremacy rows over twelve pieces | 6 | 5 |
+| seam reach rows | 8 | 9 |
+
+**The first design was built and refuted.** The obvious move was to give the episode the entry's
+treatment: its window from its own MATERIAL, the skeleton transposed across its reps
+(`transposition_interval * r + pl_offset`, cut to `fragmentation_schedule[r]`). Measured: median
+width **5** semitones against a realised span of 9, and **63%** of notes outside -- no better than
+the placeholder it replaced. **The skeleton does not predict an episode's register.** The
+figuration does, and the figures are drawn at render time from a vocabulary the plan cannot
+enumerate; what bounds them is the band. That is why the unit for an episode is the BAND and for
+an entry the LINE, and the asymmetry is not an inconsistency.
+
+## What is still owed, and it is not what this finding first said
+
+The seam rows did not go away -- there are nine, and every one is still exactly 12 semitones. They
+are no longer an artefact of two anchor conventions: both sides are root-anchored now, so each one
+is a genuine octave disagreement between where the entry's plan wants its root and where the
+episode's does. The entry's home is corrected for its line's centre offset (a subject sitting above
+its root wants that root lower) and the episode's band is centred on its own seat, so the two pull
+3 semitones apart on a lattice whose rungs are 12 apart. **That is #0466's lurch, now reported by
+the plan instead of hidden by it** -- which is what a dark stage is for.
+
+So the remaining S3 work is the real one: the register authority PLACES the episode's band and
+`EpisodeSpec.register` derives from it, retiring
+`episode_planner_register._compute_register` -- a second arc interpolation the authority exists to
+replace. That moves notes and goes to the ear.
+
+**And #0518 comes first.** 27% of an episode's notes already fall outside its OWN band, so the
+renderers overflow the bound they are given before any plan is involved. Placing a band they leave
+a quarter of the time would move the overflow rather than remove it, and the ear would be judging
+two changes at once.

@@ -24,6 +24,7 @@ from common.domain_register import RegisterFrame
 from common.voice_layout import from_scoring
 from planner.entry_line_seats import line_home_seat, line_seats, voice_compass
 from planner.entry_material_line import entry_line
+from planner.episode_band_seats import episode_bands
 from register.seat_window import fig_seat_window
 from register.skeleton import _root_degree_in_frame, octave_seats
 from register.span_frame import span_roles
@@ -31,9 +32,9 @@ from theory.grid_harmony import slot_at
 
 _SEMITONES_PER_OCTAVE: int = 12
 _LATE_SINGLETON: str = "late_singleton"
-# The reach an EPISODE span claims: a moderate melodic ambitus, still authored. An ENTRY span
-# reads its line's own (`entry_material_reach`); the episode's material is drawn per rep and is
-# S3's concern, so the placeholder stays here, named, rather than being silently shared.
+# The reach a FIGURATION span's walk voice claims. Both imitative span kinds read their own
+# bound now -- the entry its line's extent, the episode the band its renderers seat into -- so
+# this authored default no longer stands in for a line anywhere.
 _DEFAULT_REACH: tuple[int, int] = (2, 2)   # moderate melodic ambitus for a non-figuration voice
 
 
@@ -111,15 +112,24 @@ def _figuration_bars(*, fg: FigurationSpec, scoring: Scoring, layout,
     return out
 
 
-def _material_span(*, start_bar: int, bars: int, key: str, voices: tuple[int, ...],
-                   frame: RegisterFrame, scoring: Scoring) -> DPSpan:
-    cands, homes, windows = {}, {}, {}
-    for voice in voices:
-        c, h, w = voice_candidates(voice=voice, home_centre=frame.home[voice].centre,
-                                   reach=_DEFAULT_REACH, frame_key=key, scoring=scoring)
-        cands[voice], homes[voice], windows[voice] = c, h, w
-    return DPSpan(bars=tuple(range(start_bar, start_bar + bars)), voices=tuple(sorted(voices)),
-                  candidates=cands, home_seat=homes, window=windows)
+def _episode_span(*, episode: EpisodeSpec, frame: RegisterFrame, scoring: Scoring) -> DPSpan:
+    """One episode's DPSpan, its window the width of the band its renderers seat into.
+
+    The authored `_DEFAULT_REACH` claimed a 6-semitone window against a 9-semitone realised span
+    and left 65% of an episode's notes outside it (#0515), so no compass, apex or seam proof over
+    an episode meant anything and its seat was stated in a different space from the entry beside
+    it. `episode_band_seats` carries the honest width to a chord-ROOT seat, which is the entry's
+    space too. Its docstring holds the measurements, including the one that refuted building the
+    window from the skeleton."""
+    seats_by_voice = episode_bands(episode=episode, scoring=scoring)
+    cands = {v: tuple(root for root, _lo, _hi in seats) for v, seats in seats_by_voice.items()}
+    return DPSpan(
+        bars=tuple(range(episode.start_bar, episode.start_bar + episode.bars)),
+        voices=tuple(sorted(cands)), candidates=cands,
+        home_seat={v: round(frame.home[v].centre) for v in cands},
+        window={v: {root: (lo, hi) for root, lo, hi in seats}
+                for v, seats in seats_by_voice.items()},
+        ceiling=_corridor_ceilings(frame=frame, voices=cands))
 
 
 def _entry_span(*, entry: EntrySpec, pair: GeneratedSubjectPair, frame: RegisterFrame,
@@ -179,7 +189,6 @@ def build_dp_spans(*, frame: RegisterFrame, figurations: list[FigurationSpec],
     is required there. Stating both as the branch requires is what lets the entry seat solve this
     chain BEFORE the harmonic grid exists -- the grid is built from the notes the seated entries
     sound, so a seat that waited for it could never be a seat input."""
-    voices = tuple(sorted(scoring.assignments))
     if figurations:
         assert grid is not None, "build_dp_spans: a figuration chain seats off the bar's chord root"
         layout = from_scoring(scoring=scoring)
@@ -192,7 +201,5 @@ def build_dp_spans(*, frame: RegisterFrame, figurations: list[FigurationSpec],
             "-- without it the span would claim the authored default reach and the plan would "
             "hold one root octave per voice per key (entry_line_seats)")
         spans = [_entry_span(entry=e, pair=pair, frame=frame, scoring=scoring) for e in entries]
-        spans += [_material_span(start_bar=ep.start_bar, bars=ep.bars, key=ep.from_key,
-                                 voices=voices, frame=frame, scoring=scoring)
-                  for ep in episodes]
+        spans += [_episode_span(episode=ep, frame=frame, scoring=scoring) for ep in episodes]
     return tuple(sorted(spans, key=lambda s: s.bars[0]))

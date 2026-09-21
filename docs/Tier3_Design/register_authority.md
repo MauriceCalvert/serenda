@@ -972,14 +972,18 @@ M008/M009 govern the new modules (technique-named, ≤ 80 SLOC).
   familiar; its four patched behaviours are *predictions* of the script, verified per case).
 - **S3 — the episode path.** Episode register planned per-span from the script (not one band
   at `gap_start`); seats read it; ledger proves every rep and boundary seam; delete
-  `reseat_rep_seams`. **Its FIRST obligation, added 2026-09-21 (#0515): the episode span's own
-  window.** S1 gave every imitative span the authored placeholder `_DEFAULT_REACH = (2, 2)`,
-  and #0514 replaced the ENTRY half with the line's real extent; the episode half is still the
-  placeholder, so the two spans compare across different candidate sets and different home
-  conversions and the chain lands an octave apart at their seam (8 measured `reach ... 12 > 10`
-  rows over twelve inventions). **This is why S3 precedes S4 and the order is not negotiable**:
-  an entry seated from a plan whose neighbours are fiction lands where the episode beside it
-  does not agree. S3's stage analysis must also close the **pedal-rep mid-rep crossing**
+  `reseat_rep_seams`. **Its first obligation is DONE, and it changed what the rest of S3 is
+  (#0515, 2026-09-21).** The episode span's window is now the width of the band its renderers
+  seat into, carried to a chord-root seat — 65% of an episode's notes outside the planned window
+  became 35%, and both span kinds state their seat in one space. Building it from the MATERIAL
+  was tried first and refuted: the skeleton across its reps gives 5 semitones against a
+  9-semitone realised span and 63% outside, because the figuration reaches past the skeleton it
+  decorates. **The unit for an episode is the band; for an entry, the line.**
+  What remains of S3 is the real inversion — the authority PLACES the band and
+  `EpisodeSpec.register` derives from it, retiring `_compute_register`'s second arc
+  interpolation — and **#0518 precedes it**: 27% of an episode's notes already fall outside its
+  own band, so the renderers overflow the bound they are given and placing it better would move
+  the overflow rather than remove it. S3's stage analysis must also close the **pedal-rep mid-rep crossing**
   hole (§6.5): the pedal line is taken *instead of* the pair solve and so bypasses its
   crossing veto, and boundary-vertical ledger rows do not see a mid-rep cross under
   overlapping windows — add the concurrent-window separation row for pedal spans, or route
