@@ -2,7 +2,7 @@
 id: 500
 slug: the-stretto-follower-is-cut-at-the-barline-after-two-notes
 severity: high
-disposition: open
+disposition: implemented
 scope: EVERY delayed entry (stretto, mirror_stretto) in every genre; W2's exhibition ledger
 rules: [L030]
 blocked_by: []
@@ -813,3 +813,41 @@ entry -- suggested that would be common. Measured over `duetto G/1000-1003` plus
 **0 withdrawals in 5 pieces**. Every delayed entry in them is followed by an episode and gets
 its full overhang. The residue is real but far rarer than the estimate, and it is what an
 `EntrySpec.start_offset` would close.
+
+
+## Resolution -- implemented: the operator's ruling is built, and Bob hears the device
+
+Closed `implemented` at `s/f0500-stretto` (`791a48f7` the build, `6fbbd952` the ear). The
+ruling of 2026-09-21 -- *"the first voice carries on its companion line while the second
+finishes its statement past the barline"* -- is in the tree, whole, claim and continuation in
+one change as this finding required.
+
+**The defect is gone on its own terms.** A delayed entry's follower goes **2/7 notes to 7/7**
+at both delayed entries of `duetto G/1005`, the piece this finding's arithmetic was taken from;
+its leader carries cs1's tail under it; and **all four L2a entry-attest warnings** -- the
+instrument this finding is measured by -- are silent. 0 errors before and after.
+
+**The ear confirms it, blind.** Told nothing about strettos, Bob named the bar-45 stretto
+*"a real piece of craft and the best thing in the file"* and listed it among what is genuinely
+sound; asked to name every place a voice stops part-way through a statement it had begun, he
+named two bars and **neither delayed entry**. His refusal names bar 43, whose -14 semitone drop
+is byte-identical on master, is an episode-internal transfer, and belongs to **#0414**.
+
+**What closes with it and what does not.** The design separates an entry's OWNERSHIP (bars,
+untouched) from its ENTRY (time): `EntrySpec.overhang` and `EpisodeSpec.start_offset`, both
+defaulting to zero, so every genre off the delayed path is byte-identical -- verified, with
+`invention C/1000` and `prelude C/1000` composing identical to master.
+
+Two things are deliberately NOT closed by this and are recorded so they are not lost:
+
+1. **The residue**: `grant_overhangs` withdraws the overhang where the next bar belongs to
+   another entry or a cadence, because only an episode can be entered late. Measured over five
+   pieces, **0 withdrawals** -- far rarer than this finding's own three-of-six estimate.
+   Closing it means a symmetric `EntrySpec.start_offset`, which cascades.
+2. **The follow-on this change caused**, stated plainly: the lead's vault out of the low
+   register over bars 22-26 widens **+14 -> +17 semitones**, because a follower that completes
+   makes its low SEAT audible for a full bar instead of half of one. The seat is not touched --
+   that is the named hard stop -- and it is #0435's open entry-preceded plunge residue. This
+   change did not create that seat; it stopped hiding it behind a truncation.
+
+`#0496` was blocked on this finding and is released by it.
