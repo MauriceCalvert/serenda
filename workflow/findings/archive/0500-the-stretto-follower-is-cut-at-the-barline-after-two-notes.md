@@ -810,9 +810,27 @@ truncation, which is the honest state to leave it in.
 `grant_overhangs` withdraws the overhang where the next bar belongs to another entry or a
 cadence. The finding's earlier estimate -- three of six delayed entries followed by another
 entry -- suggested that would be common. Measured over `duetto G/1000-1003` plus `G/1005`:
-**0 withdrawals in 5 pieces**. Every delayed entry in them is followed by an episode and gets
-its full overhang. The residue is real but far rarer than the estimate, and it is what an
-`EntrySpec.start_offset` would close.
+**0 withdrawals in 5 pieces**.
+
+> **CORRECTED 2026-09-22, and the original figure was WRONG.** Re-measured over eight duetti
+> (`G/1000-1003`, `G/1005-1008`): **7 denials across 8 pieces**, in six of them --
+> 1000/1001/1002/1006/1007 one each, 1008 two, and only 1003 and 1005 clean. The residue is
+> common, not rare.
+>
+> It was wrong for TWO reasons and both are worth keeping. First, the count was taken by
+> grepping a log line inside `grant_overhangs`, and a grep for a log is not a measurement of a
+> decision -- the decision is now observable instead as the L2a entry attest, which fires
+> exactly when an overhang is denied. Second, the rule itself got BROADER when `84b38847` moved
+> the decision into the seat search: `grant_overhangs` tested only other entries' START bars,
+> while `claimed_bars` tests every development cause, the exposition's entries, the recap slot
+> AND the cadences. So the original number was both mis-measured and measured against a weaker
+> rule than the one that now runs.
+>
+> **The conclusion it supported is therefore reversed.** `duetto G/1005`, the piece this finding
+> is measured on, is one of the two clean ones -- which is why both its delayed entries got
+> their full overhang and why the fix reads as complete there. Across the genre it is not.
+> `EntrySpec.start_offset`, the symmetric field that would close this, is worth more than this
+> finding's own text claims.
 
 
 ## Resolution -- implemented: the operator's ruling is built, and Bob hears the device

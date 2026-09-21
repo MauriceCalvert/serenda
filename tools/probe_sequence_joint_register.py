@@ -34,7 +34,6 @@ Mechanical only: it reports where the registers are, never whether they belong t
 # two sides in different modules, which is the thing it exists to avoid. It sat at exactly 80
 # by luck; adding the __main__ guard its ten siblings carry cost one statement and tipped it.
 # Every function stays inside the 30-statement function cap on its own terms.
-  # lawcheck: M008 a measurement script -- one function per statistic
 from __future__ import annotations
 
 import csv
