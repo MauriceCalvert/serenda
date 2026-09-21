@@ -172,11 +172,37 @@ no genre asks for, and 2/8 disappears entirely because its only entry (BWV 1066/
 close mislabelled by its head signature.
 
 **Population census** (`--mechanical --no-pdf`, 6 genres x 2 keys x seeds 1000-1003): invention,
-duetto, prelude, toccata_prelude, sinfonia and canon. **After: 47 of 48 error-clean.** The one
-piece carrying an error is `invention C/1001` -- a `literal_repeat` at bar 35, the LAST BODY bar,
-not the close. No `unwarranted_chromatic` of any severity anywhere in the 48 traces. The
-BEFORE-side run of the same census was still outstanding when this was committed; its answer, and
-whether that `literal_repeat` is pre-existing, is recorded in the commit that follows.
+duetto, prelude, toccata_prelude, sinfonia and canon, 48 pieces a side. Both sides run on the SAME
+code (master `186ce6f3`); the only difference is the library, `4bdcc064`'s against this one.
+
+| | before | after |
+|---|---|---|
+| error-clean | **42 of 48** | **47 of 48** |
+| checker errors, total | 6 | 1 |
+| bar counts changed | -- | 0 of 48 |
+
+Five pieces go error-clean: duetto Am/1002, duetto Am/1003, invention Am/1002, invention Am/1003
+(#0406's own repro) and toccata_prelude Am/1002. **The one remaining error is PRE-EXISTING**:
+`invention C/1001` reports `literal_repeat` at bar 35 -- the last BODY bar, not the close -- and
+the fault line is byte-identical on both sides. Nothing regressed: no piece gained an error, and
+no `unwarranted_chromatic` of any severity appears in either side's traces.
+
+**The close's register seam (#0417's class) does not worsen**, measured over the same 48 pieces a
+side: the leap into the close's first bass note has median -6 -> -4 semitones, worst -29 -> -23,
+and octave-or-worse drops 14 -> 11. The close's bass floor still sinks below the body's in 20
+pieces (18 before), worst 14 semitones either way -- that is #0417, open, whose partial fix landed
+separately at `438fc5ad`, and blind Bob named it on invention Am/1003 ("the bass falls off a cliff
+into a register it has never once visited in thirty-four bars"). It is not this cut's.
+
+**BOB (blind, invention Am/1003, error-clean): NOT FIT -- and the target is confirmed fixed.** On
+the close he wrote: *"the tonic does not land on a downbeat. Bar 36 opens on the dominant ... and
+the tonic A arrives on beat 3 -- on a beat, yes, a secondary accent ... so the ending is CLIPPED
+RATHER THAN DISPLACED."* Displacement is what this finding is: #0346's Bob heard "each note a
+quaver late, the tonic arrives off the beat". He now hears the arrival ON a beat and says in so
+many words that it is not displaced. His refusal is for faults tracked elsewhere: the subject is
+"four repeated quavers on one pitch" with five bars literal duplicates of two (#0496, #0497), the
+close's bass drops into an unvisited register (#0417), and the lower voice out-chatters the upper
+at bars 19-23. None of those is the window's phase.
 
 **#0394's fold-in, measured and NOT taken.** The finding asked that the legality gate and
 `hi_range` be judged on the landing voices when re-mining. Judging `_is_legal` on

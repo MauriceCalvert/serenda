@@ -117,10 +117,14 @@ gesture moved (17 verticals to 25). Re-running both of this finding's named repr
 | `invention --home-key Am --seed 1003` | 2 errors, then 1 once #0394 landed | **36 bars, 0 errors**, 4 warnings |
 | `invention --home-key Em --seed 1105` | 1 error (`D#5 in the iv (PD) slot`) | **37 bars, 0 errors**, 5 warnings |
 
-**And the fault class is absent from the population.** A 49-piece census across every genre that
-borrows a Bach close (invention, duetto, prelude, toccata_prelude, sinfonia, canon at C and Am,
-seeds 1000-1003, plus canon_engine) carries **zero** checker errors and **zero**
-`unwarranted_chromatic` of any severity in its traces.
+**And the fault class is absent from the population.** A 48-piece census across every genre that
+borrows a Bach close (invention, duetto, prelude, toccata_prelude, sinfonia and canon, at C and Am,
+seeds 1000-1003) carries **zero** `unwarranted_chromatic` of any severity in its traces, on either
+side of the re-cut. Run both ways on the same code, it goes from **42 error-clean to 47 of 48** --
+invention Am/1003 is one of the five that flip -- and the single remaining error is a pre-existing
+`literal_repeat` in invention C/1001's last body bar, byte-identical on both sides.
+(`canon_engine` is not in the census: one compose exceeds a 15-minute budget, and the closed canon
+family's retrieved-close path is covered by `canon`.)
 
 **Which of the two candidate roots it was is no longer separable, and that is recorded rather than
 guessed.** The finding named two: the window PHASE (#0425) and the retrieved final's fixed
