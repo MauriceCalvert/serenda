@@ -1188,15 +1188,54 @@ whole pieces before merge.
 corpus twin (the invention draws 1 or 2 at Bach's 4:2; the duetto and sinfonia are fixed at 1), and a
 2-bar row that certifies the devices the genre exhibits.
 
-**The fact (R6).** Every 2-bar frame holds 0 prizes because the composed product rarely strettos
-under the double gate (self AND answer stretto at ≤ half the span: 3, 3 and 2 survivors); the
-certifier's offset grid is not the cause. The joint product that did stretto was retired by the
-operator's blind ranking (2026-09-15) and is not re-proposed.
+**The fact (R6) -- MEASURED AND ROOT-CAUSED 2026-09-21; the mechanism stated here was WRONG.**
+Every 2-bar frame held 0 prizes, and it was not the double gate, not the offset grid, not the
+subject's harmonic span (#0503) and not the strong-beat consonance rule (#0511). It was
+`_follower_onsets_aligned`, which refused **88.5 % of the 1-bar frame's candidate delays and
+97.2 % of the 2-bar frame's** before a single vertical was judged -- so every account above
+concerned a gate that sees at most 3 % of them. The joint product that did stretto was retired
+by the operator's blind ranking (2026-09-15) and is not re-proposed.
+
+The gate has two clauses and its docstring stated only one. **Straddle:** a follower note still
+sounding at the leader's next attack is refused -- syncopation, and the one shape a FOLLOWER
+suspension needs, which is why `lower suspends` is 0 of the 174 strong-beat points the
+consonance rule rejects (one gate above #0511's account of the same absence). **Tail:** a
+follower onset past the leader's LAST onset was refused because the lookahead returned nothing,
+although no attack remained there to be straddled. The tail was a pure LENGTH artefact -- the
+leader's final note is a larger share of a short subject, which is why it dominated the 1-bar
+frame (60.9 %) and the straddle clause the 2-bar (66.9 %).
+
+**The tail clause is relaxed (operator ruling 2026-09-21).** Straddle and the half-span
+tightness bound are untouched. On the rows ALREADY COMMITTED, with no re-sweep, prizes go
+**33 / 13 / 0 / 0 / 0 -> 94 / 48 / 4 / 1 / 1** across the five frames: every 2-bar frame off
+zero, which is this item's founding problem. Corroborated on the corpus -- Bach's own duetto
+subjects went from 2 of 23 self-delays admitted to 14 of 23, all three now admitting one, and
+his invention subjects from 36 of 39 to 38 of 39.
+
+**Why his subjects passed the gate and ours did not: the RHYTHM.** Five of Bach's six measured
+invention subjects use exactly ONE note value, and a single-valued subject lands on its own
+onset lattice at every delay by arithmetic (those five admit 23 of 23). The operator's
+2026-09-15 subject rule requires ours to use at least two values before the close, and the
+2-bar frame holds **one two-value row in 500**. Measured on our own rows: 2-value rows get
+36.4 % of their delays past the gate and certify 48 of 112; 3-value rows 5.5 % and 44 of 375.
+Instruments: `tools/probe_stretto_gate.py`, `tools/mine_stretto_alignment.py`,
+`src/analysis/harmony/stretto_alignment.py`, `data/mined/{inventions,duetti}/stretto_alignment.yaml`.
+
+**Owed next, in order.** (1) A re-sweep and promotion of all six frames -- the manifests record
+certified sets the old gate produced and are now stale -- which is **ear-gated**: blind Bob on
+the `.note`, then the operator's blind ranking. (2) The straddle rule's zero tolerance: Bach
+straddles on ~10 % of his off-grid notes and the gate permits none, and 1,718 of the 2-bar
+frame's 2,970 straddle-refused delays straddle exactly ONCE. A budget rather than a veto would
+also re-admit the follower suspension #0511 wants; it needs its own corpus read, because what a
+STRETTO's straddle rate may be is not what a free texture's is. (3) The subject rule itself --
+a subject meant to stretto and a subject meant to sing are being asked for by two rules that
+disagree, and the frame may have to declare which it wants.
 
 **Options, for the ruling:**
-1. **Deeper complex sweeps of the 2-bar frames and a measured look at the double gate** (Step 0
-   item 9: how many survivors pass each gate alone). If the answer-stretto gate is what starves the
-   2-bar frames, relaxing it is a certifier-criteria ruling, made on the numbers.
+1. **RULED AND DONE 2026-09-21 -- relax the alignment gate, on the numbers.** The measured look
+   at "how many survivors pass each gate alone" is above; the answer was neither the answer-stretto
+   gate nor sweep depth. The tail clause is relaxed; the straddle rule's tolerance is item (2) of
+   *Owed next* and is a separate corpus read.
 2. **A genre-declared rung per frame** — `duetto.yaml` names the rung it draws at 2 bars (`rich`,
    `tour_de_force` or `grail`), throwing at source when the frame has none (L021); the exhibition
    then shows what the row certifies (the attestation already owes schedule ∩ certification, #0370).
@@ -1341,7 +1380,7 @@ Reference compose (from a checkout root):
 | The Device E interleave is an L028 clock to retire | REFUTED as stated | its markers are self-authored, but the interleave is ear-approved (2026-08-24): W1 asks for its replacement |
 | "Placed by arc position" | REFUTED | the arc is `f(bar/total_bars)`, R1/L028 debt; W2 places by journey station |
 | Re-baseline the weaver anchors; dance byte-identity as a gate | REFUTED | E008: read fresh, never diffed; pristine diffs are evidence only |
-| "Fix the certifier's offset grid" (W7 option 1) | REFUTED | the grid scales with the subject; the zero is the composed product under the double gate |
+| "Fix the certifier's offset grid" (W7 option 1) | REFUTED, and its correction OVER-CORRECTED | the grid does scale with the subject, so the grid is not the cause -- but "the zero is the composed product under the double gate" is refuted in turn (2026-09-21): the double gate sees 3 % of the delays and `_follower_onsets_aligned` refuses 97.2 % of them. W7's own account of its founding fact was wrong for three days |
 | Skeleton sources are two; the tail is new | REFUTED | four zones exist; the tail is unviable on 1-bar subjects, so W6 follows W7 |
 | `spun_suspension` is "built and unwired" (#0381) | REFUTED | it is a live prelude carrier; #0381 is `RootPin`; an episode carrier is new work |
 | "The one sanctioned interior arrival, `axes.md` §7" | REFUTED | an in-repo misattribution; fixed under W3 |

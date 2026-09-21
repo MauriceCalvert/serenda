@@ -100,19 +100,32 @@ Full recipes and reasons: `workflow/git_sop.md`.
 
 Format and invariants: `workflow/README.md`.
 
-**When you find an issue** (ruling 2026-08-03, full procedure in `workflow/way_of_working.md`
-§ *When you find an issue*): write a **summary analysis** — never a fix on the spot. Then
-triage on one question: *is this a separate problem, worth firing up its own session?* If yes,
-file a finding. If no, it is a bug in the work at hand — no finding; carry it on the session's
-**outstanding list**, and at the **next clean state resolve every outstanding issue before
-resuming**. The list must be empty at the commit gate.
+**When you find an issue** (rulings 2026-08-03 and **2026-09-21**, full procedure in
+`workflow/way_of_working.md` § *When you find an issue*). The default is **FIX, NOT FILE**:
+*"fix things before creating findings. a finding is justified only if it involves design work
+that absolutely requires its own session. always ask before creating a finding."* A defect you
+can repair correctly, now, inside the change in flight is repaired. One you cannot reach gets a
+**summary analysis** and goes on the session's **outstanding list**, to be resolved at the
+**next clean state before resuming**; the list must be empty at the commit gate. And a finding
+whose premise a later measurement refutes is CLOSED (`superseded` / `wontfix`, with a
+`## Resolution`), never re-framed in place and left open.
 
-- **Findings** = a defect with a concrete repro **that deserves its own session** —
+**⚠ NEVER create a finding without asking the operator first** — say what you would file and
+why it can be neither fixed nor carried, and wait. The queue went 9 → 68 open in eight days
+without one down day, at 2.25 filed per closure, which is what this rule ends.
+
+- **Findings** = design work whose answer is not yet known and which **absolutely requires its
+  own session** — never merely "out of scope" (that is the outstanding list), never merely "has
+  a repro" (that is a reason to fix it), never merely "needs the ear" (that is `assignee:
+  operator`, or a log line). **Ask first, always.** —
   `workflow/findings/NNNN-slug.md` with front-matter (`id`, `slug`, `severity`, `disposition`,
   `scope`, `rules`, `blocked_by`). Use the next free id (scan `workflow/findings/` **and**
   `.../archive/`). Cross-branch id collisions are expected; the integrator renumbers. An
   `implemented` finding needs a `## Resolution`.
-- `todo.cmd` prints the queue. Run `workflow/tools/validate.py` before every commit.
+- `todo.cmd` prints the queue in three sections: READY (session work), **AWAITING OPERATOR**
+  (`assignee: operator` — his ruling or his ear, not session work) and BLOCKED. Run
+  `workflow/tools/validate.py` before every commit; it refuses a CLOSED finding left in
+  `findings/` and names `cleanup.py` as the fix.
 - Loose items without a repro go in `workflow/todo.md`.
 - Log an entry (body on stdin) — one file per entry, never hand-edited. From a tool shell run the
   `.py` directly, **not** the bare `.cmd` (Environment/Shell):

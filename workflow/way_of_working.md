@@ -57,37 +57,63 @@ When a stop fires, the correct output is a written diagnosis and a question to t
 operator — **"I don't understand X yet"** or **"the analysis says this is hard
 because Y"** — not a fake win.
 
-## When you find an issue (operator ruling 2026-08-03)
+## When you find an issue (operator rulings 2026-08-03 and 2026-09-21)
 
 Discovering a defect mid-work is normal; it must neither derail the change in flight
 nor be laundered into a queue entry. The old default — file a finding — turned every
-workstream into a backlog of its own bugs, and at 265 open findings the operator ended
-it: *"don't file findings, we're drowning in them. when you get to a suitable state,
-solve your problems before continuing."* The replacement is three steps.
+workstream into a backlog of its own bugs, and the operator ended it twice.
 
-1. **Write a summary analysis, at once.** What is wrong, the evidence (repro,
-   measurement, bar numbers), the suspected root, and what else it touches. A
-   paragraph of diagnosis, not a fix. It goes where the work lives — the campaign or
-   design doc under `docs/Tier3_Design/` — and onto the session's **outstanding list**.
-   Do not repair it on the spot: a mid-flight side-fix *is* whack-a-mole, and the hard
-   stops above still govern.
-2. **Triage on one question: is this a separate problem, worth firing up its own
-   session?** File a finding only when the answer is yes — the issue sits outside the
-   current change's scope, needs its own analysis or corpus measurement, waits on an
-   operator ruling, is blocked by other work, or is big enough that folding its fix
-   into the change in flight would make that change unreviewable. Otherwise the answer
-   is no: it is a bug in the work at hand, it gets **no finding**, and it stays on the
-   outstanding list.
+**2026-08-03:** *"don't file findings, we're drowning in them. when you get to a
+suitable state, solve your problems before continuing."*
+
+**2026-09-21, because it came back:** *"fix things before creating findings. a finding
+is justified only if it involves design work that absolutely requires its own session.
+always ask before creating a finding."* The measurement that provoked it: the open
+queue went 9 → 68 in eight days and **never fell once**, against 13 open on the day of
+the first ruling and an all-time high before then of 29. Filing ran at 2.25 new
+findings per closure, and 24 of the 26 filed over 09-20/09-21 were filed BY a session
+already working a named finding — the forbidden case, at scale.
+
+**The default is FIX, not file.** In order:
+
+1. **Fix it, if it is in reach.** A defect you can repair correctly, now, inside the
+   change in flight is repaired — not written down. This reverses the old step 1 for
+   the common case, and it is the point of the 2026-09-21 ruling.
+2. **If it is not in reach, write a summary analysis** — what is wrong, the evidence
+   (repro, measurement, bar numbers), the suspected root, what else it touches. A
+   paragraph of diagnosis, not a fix. It goes where the work lives (the campaign or
+   design doc under `docs/Tier3_Design/`) and onto the session's **outstanding list**.
+   A mid-flight side-fix of something you do NOT understand is whack-a-mole, and the
+   hard stops above still govern.
 3. **At the next clean state, drain the list, then resume.** A clean state is a natural
    seam — the change is complete, its targeted tests are green, the pipeline has been
    run and read, nothing is half-done. At that seam every carried issue is fixed
    *before* the next piece of work begins: solve your problems before continuing.
 
+**When a finding is justified, and it is rarer than it looks.** One test, and it is
+narrow: *does this require DESIGN WORK that absolutely cannot be done inside any other
+session?* Not "it is out of scope" — that is what the outstanding list is for. Not "it
+has a clean repro" — a repro is a reason to fix it. Not "it needs the ear" — that is
+`assignee: operator` on work that already exists, or a line in the log. A finding is
+for a problem whose ANSWER is not yet known and whose analysis is a session's work.
+
+**ALWAYS ASK before creating one.** Not after drafting it, not while filing it: ask,
+say what you would file and why it cannot be fixed or carried, and wait. A finding
+filed without asking is a violation of this rule whatever its merit.
+
 An issue that **blocks** the change in flight is not an outstanding issue at all — it
 is the change. A hard stop has fired; re-analyse (step 1 of the loop).
 
 **The invariant:** the outstanding list is empty at the commit gate. Anything still on
-it must by then have become a fix or a finding; it may not merely persist.
+it must by then have become a fix, or a finding the operator approved; it may not
+merely persist.
+
+**Closing is part of the job.** A finding whose premise a later measurement refutes is
+`superseded` or `wontfix` — terminal, with a `## Resolution` naming what replaced it —
+not re-framed in place and left open. `cleanup.py` then moves it out of `findings/`,
+and `validate.py` refuses a closed finding left behind. Five days of unrun cleanup put
+34 closed findings in the live directory and made the queue read 102 where the open
+work was 68.
 
 This supersedes "prefer a finding when there is a repro". The finding queue is for work
 that deserves a session of its own, not for the debris of the session you are in.

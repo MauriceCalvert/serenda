@@ -5,7 +5,7 @@ severity: high
 scope: the invention's DCP subject frame (4-4_{1,2}bar_bar_2v_line) and what the W2 exhibition ledger can therefore owe
 disposition: open
 rules: []
-blocked_by: []
+blocked_by: [500, 509, 511]
 ---
 
 # The invention's subject is welded to its countersubject as a two-bar block it can only transpose and stamp
@@ -121,3 +121,33 @@ Two roots came out of it, both in the certifier rather than the library:
 So "the invention can only stamp its subject, never develop it" is not going to be fixed by a deeper
 sweep or a better screen over rows. The exhibition ledger's devices are drawn from a certified set
 that is selected for frictionlessness, and #0500 then truncates what does fire.
+
+
+## STATUS 2026-09-21 -- the alignment gate's TAIL clause is fixed, and it was the largest rejector
+
+Measured gate-by-gate over the committed frames' own rows (`tools/probe_stretto_gate.py`,
+verified against the live certifier on 8,000+ offsets with zero disagreements, its prize counts
+reproducing each manifest's own `prize_count`):
+
+| refusal | `4-4_1bar_bar_2v` (2,514 delays) | `4-4_2bar_bar_2v` (4,621 delays) |
+|---|---|---|
+| align: straddle | 693 (27.6%) | **3,091 (66.9%)** |
+| align: past_last_onset | **1,532 (60.9%)** | 1,399 (30.3%) |
+| parallel | 27 | 70 |
+| strong dissonance | 99 | 50 |
+| viable | 157 (6.2%) | **8 (0.17%)** |
+
+`_follower_onsets_aligned` refused 88.5% and **97.2%** of all candidate delays before a single
+vertical was judged, so every gate this cluster names saw at most 3% of them. The TAIL branch
+(`nxt is None` -- a follower onset past the leader's LAST onset, refused although no attack
+remains there to be straddled) was never the rule the gate's docstring stated, and it is now
+relaxed by operator ruling. The straddle rule and the half-span bound are untouched.
+
+Effect on the committed rows, no re-sweep: prizes **33 / 13 / 0 / 0 / 0 -> 94 / 48 / 4 / 1 / 1**
+across the five frames. **Every 2-bar frame is off zero**, which is W7's founding problem.
+Corroborated on the corpus: Bach's own duetto subjects went from 2 of 23 self-delays admitted to
+14 of 23, and all three now admit one (`data/mined/duetti/stretto_alignment.yaml`).
+
+The manifests are now STALE -- they record certified sets the old gate produced -- so a re-sweep
+and promotion is owed, and that is ear-gated (blind Bob on the `.note`, then the operator's blind
+ranking). Full analysis: `docs/Tier3_Design/algorithmic_fingerprints.md` section 4, W7.

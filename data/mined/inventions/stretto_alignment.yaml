@@ -1,0 +1,96 @@
+# data/mined/inventions/stretto_alignment.yaml
+# Would Bach's own lines pass the stretto certifier's FOLLOWER-ONSET gate?
+# `texture` counts how each voice's notes sit against the other's onset grid,
+# both directions pooled: on_grid, nested, STRADDLE (still sounding at the
+# other's next attack -- the shape the gate refuses, and the shape a suspension
+# needs), past_last_onset. `subject` runs the gate itself on each measured
+# subject against a delayed copy of ITSELF, at its own note onsets within the
+# half-span the offset walker allows -- exactly what a swept subject is judged
+# on. Rule: src/analysis/harmony/stretto_alignment.py. For W7, #0511, #0519.
+# Regenerable:
+#   python tools/mine_stretto_alignment.py --db <canonical.db> --slice inventions
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-17T15:23:02, load@2.0.0@2026-09-17T15:23:02, pin@2.0.0@2026-09-17T15:23:02, quantise@2.0.0@2026-09-17T15:23:02, select@2.0.0@2026-09-17T15:23:02]
+population:
+  slice: inventions
+  works_in_slice: 15
+  measured: 15
+  skipped: 0
+  voices: 2
+  no_measured_subject_length: [BWV 776, BWV 777, BWV 778, BWV 780, BWV 782, BWV 783, BWV 784, BWV 785, BWV 786]
+caveats:
+  - "TWO-ACTUATOR movements only. Thicker textures in the slice are skipped with their actuator count, so the numbers are over the stated subset."
+  - "`duration` is the corpus's stored INTER-ONSET INTERVAL, truncated where a gate is held under a polyphonic stream. A truncated note reads SHORT, so it can only lose a straddle and never invent one: every straddle count here is a FLOOR, and the gate refuses Bach at least this often."
+  - "A work with no ONSET-measured subject length carries no `subject` block and is named in `no_measured_subject_length`. The theme series is a head-to-answer distance, which subject_length.yaml itself says is never a subject length, so it is not substituted -- a missing measurement is reported, never filled."
+  - "The subject's final note is CLIPPED to the measured span, so the leader's end and the half-span offset bound are the measured length and not a tail."
+  - "No share here is a target (operator, 2026-09-19). They locate a gate; they do not set a dial."
+skipped: []
+texture_totals:
+  on_grid: 5736
+  nested: 3191
+  straddle: 355
+  past_last_onset: 11
+  straddle_share: 0.0382
+  off_grid_straddle_share: 0.0998
+subject_totals:
+  works: 6
+  distinct_note_values_per_subject: {1: 5, 4: 1}
+  delays: 39
+  admitted: 38
+  works_with_any_admitted: 6
+  step_share_p50: 0.8182
+  refusals: {first_off_grid: 0, straddle: 1}
+per_work:
+  BWV 772:
+    metre: [4, 4]
+    texture: {on_grid: 244, nested: 211, straddle: 20, past_last_onset: 3}
+    subject: {notes: 8, values: ["1/16"], distinct_values: 1, delays: 4, admitted: 4, refusals: {first_off_grid: 0, straddle: 0}, step_share: 0.5714}
+  BWV 773:
+    metre: [4, 4]
+    texture: {on_grid: 486, nested: 227, straddle: 4, past_last_onset: 0}
+    subject: {notes: 36, values: ["1/48", "1/32", "1/24", "1/16"], distinct_values: 4, delays: 16, admitted: 15, refusals: {first_off_grid: 0, straddle: 1}, step_share: 0.8857}
+  BWV 774:
+    metre: [3, 8]
+    texture: {on_grid: 320, nested: 214, straddle: 12, past_last_onset: 0}
+    subject: {notes: 12, values: ["1/16"], distinct_values: 1, delays: 6, admitted: 6, refusals: {first_off_grid: 0, straddle: 0}, step_share: 0.8182}
+  BWV 775:
+    metre: [3, 8]
+    texture: {on_grid: 378, nested: 159, straddle: 6, past_last_onset: 0}
+    subject: {notes: 12, values: ["1/16"], distinct_values: 1, delays: 6, admitted: 6, refusals: {first_off_grid: 0, straddle: 0}, step_share: 0.8182}
+  BWV 776:
+    metre: [4, 4]
+    texture: {on_grid: 464, nested: 271, straddle: 6, past_last_onset: 0}
+  BWV 777:
+    metre: [3, 8]
+    texture: {on_grid: 208, nested: 169, straddle: 168, past_last_onset: 0}
+  BWV 778:
+    metre: [4, 4]
+    texture: {on_grid: 400, nested: 216, straddle: 15, past_last_onset: 0}
+  BWV 779:
+    metre: [3, 4]
+    texture: {on_grid: 444, nested: 151, straddle: 1, past_last_onset: 0}
+    subject: {notes: 6, values: ["1/8"], distinct_values: 1, delays: 3, admitted: 3, refusals: {first_off_grid: 0, straddle: 0}, step_share: 0.0}
+  BWV 780:
+    metre: [3, 4]
+    texture: {on_grid: 350, nested: 204, straddle: 29, past_last_onset: 0}
+  BWV 781:
+    metre: [9, 8]
+    texture: {on_grid: 420, nested: 194, straddle: 19, past_last_onset: 2}
+    subject: {notes: 9, values: ["1/8"], distinct_values: 1, delays: 4, admitted: 4, refusals: {first_off_grid: 0, straddle: 0}, step_share: 0.0}
+  BWV 782:
+    metre: [4, 4]
+    texture: {on_grid: 444, nested: 181, straddle: 21, past_last_onset: 2}
+  BWV 783:
+    metre: [12, 8]
+    texture: {on_grid: 540, nested: 358, straddle: 22, past_last_onset: 0}
+  BWV 784:
+    metre: [4, 4]
+    texture: {on_grid: 334, nested: 209, straddle: 17, past_last_onset: 4}
+  BWV 785:
+    metre: [4, 4]
+    texture: {on_grid: 350, nested: 232, straddle: 10, past_last_onset: 0}
+  BWV 786:
+    metre: [4, 4]
+    texture: {on_grid: 354, nested: 195, straddle: 5, past_last_onset: 0}

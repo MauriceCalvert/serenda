@@ -40,15 +40,30 @@ The move is physical only — `findings_lib.FindingStore` reads both
 and `blocked_by` integrity hold regardless of where a finding lives.
 Re-running is a no-op.
 
-## What earns a finding (ruling 2026-08-03)
+## What earns a finding (rulings 2026-08-03 and 2026-09-21)
 
-A finding is **not** the default home for a defect you trip over. When you
-find an issue, write a summary analysis, then triage on one question: *is
-this a separate problem, worth firing up its own session?* Only then does it
-get a file here. A bug in the work you are already doing does not: it goes on
-the session's outstanding list and is fixed at the next clean state, before
-the next piece of work starts. The full procedure — and why the old
-file-everything default was ended at 265 open findings — is
+A finding is **not** the default home for a defect you trip over. The default
+is **FIX IT**. The operator's 2026-09-21 ruling: *"fix things before creating
+findings. a finding is justified only if it involves design work that
+absolutely requires its own session. always ask before creating a finding."*
+
+So the test is one question and it is narrow: *does this need DESIGN WORK
+whose answer is not yet known, that cannot be done inside any other session?*
+Not "out of scope" — that is the outstanding list. Not "it has a clean repro"
+— that is a reason to fix it. Not "it needs the ear" — that is
+`assignee: operator` on work that already exists, or a line in the log.
+
+**Ask the operator before creating one, every time**, naming what you would
+file and why it can be neither fixed nor carried.
+
+A bug in the work you are already doing gets no file here: it goes on the
+session's outstanding list and is fixed at the next clean state, before the
+next piece of work starts. And a finding whose premise a later measurement
+refutes is closed — `superseded` or `wontfix`, with a `## Resolution` — not
+re-framed in place and left open.
+
+The full procedure, and the arithmetic that forced the second ruling (9 → 68
+open in eight days with no down day, 2.25 filed per closure), is
 `way_of_working.md` § *When you find an issue*.
 
 ## Finding file format

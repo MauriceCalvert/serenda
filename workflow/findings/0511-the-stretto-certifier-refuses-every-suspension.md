@@ -5,7 +5,7 @@ severity: high
 disposition: open
 scope: subject_generator.subject_dcp_stretto._check_verdict (the strong-beat gate); every certified stretto and mirror-stretto offset in every frame; the duetto's peroration, the fugue when it ships
 rules: []
-blocked_by: []
+blocked_by: [519]
 ---
 
 # No certified stretto can contain a suspension, because the strong-beat gate rejects the offset
@@ -280,3 +280,43 @@ and not reasoned about (see #0504's own resolution). Implementing 1 and 3 withou
 suspension test that is wrong on 6% of the step-downs it judges and self-contradictory on 2%.
 
 The ruling is unchanged and the measurement above still stands. What changed is the price.
+
+
+## STATUS 2026-09-21 -- the alignment gate's TAIL clause is fixed, and it was the largest rejector
+
+Measured gate-by-gate over the committed frames' own rows (`tools/probe_stretto_gate.py`,
+verified against the live certifier on 8,000+ offsets with zero disagreements, its prize counts
+reproducing each manifest's own `prize_count`):
+
+| refusal | `4-4_1bar_bar_2v` (2,514 delays) | `4-4_2bar_bar_2v` (4,621 delays) |
+|---|---|---|
+| align: straddle | 693 (27.6%) | **3,091 (66.9%)** |
+| align: past_last_onset | **1,532 (60.9%)** | 1,399 (30.3%) |
+| parallel | 27 | 70 |
+| strong dissonance | 99 | 50 |
+| viable | 157 (6.2%) | **8 (0.17%)** |
+
+`_follower_onsets_aligned` refused 88.5% and **97.2%** of all candidate delays before a single
+vertical was judged, so every gate this cluster names saw at most 3% of them. The TAIL branch
+(`nxt is None` -- a follower onset past the leader's LAST onset, refused although no attack
+remains there to be straddled) was never the rule the gate's docstring stated, and it is now
+relaxed by operator ruling. The straddle rule and the half-span bound are untouched.
+
+Effect on the committed rows, no re-sweep: prizes **33 / 13 / 0 / 0 / 0 -> 94 / 48 / 4 / 1 / 1**
+across the five frames. **Every 2-bar frame is off zero**, which is W7's founding problem.
+Corroborated on the corpus: Bach's own duetto subjects went from 2 of 23 self-delays admitted to
+14 of 23, and all three now admit one (`data/mined/duetti/stretto_alignment.yaml`).
+
+The manifests are now STALE -- they record certified sets the old gate produced -- so a re-sweep
+and promotion is owed, and that is ear-gated (blind Bob on the `.note`, then the operator's blind
+ranking). Full analysis: `docs/Tier3_Design/algorithmic_fingerprints.md` section 4, W7.
+
+**And #0511's ruled fix admits ZERO offsets on the committed library.** With corrections 1 and 3
+applied and the true contour threaded (#0519's fix, simulated in the probe from each row's own
+`subject_pitch_levels`), it moves nothing in any frame; with the tail relaxed it adds two prizes
+in the 1-bar frame, one in the 1-bar line frame, none in any 2-bar frame. The reason is upstream:
+of 174 strong-beat points the consonance rule rejects across both frames, 85% have NEITHER voice
+sustaining -- both strike together, which is not a suspension -- and the straddle rule had already
+deleted every delay in which the FOLLOWER could suspend (`lower suspends` is 0 of 174). So this
+finding's statement of the rule stands; its predicted COST ("every frame's certified set grows")
+does not, and #0519's contract change need not be bought for it yet.

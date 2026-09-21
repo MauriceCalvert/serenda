@@ -71,7 +71,24 @@ def _follower_onsets_aligned(
     """andante's follower-onset alignment: the follower's FIRST onset in the
     overlap must coincide with a leader onset, and any later follower onset that
     does not must finish on or before the next leader onset (never straddle one).
-    Rejects rhythmically impossible strettos."""
+    Rejects rhythmically impossible strettos.
+
+    THE TAIL (operator ruling 2026-09-21, #0522). A follower onset later than the
+    leader's LAST onset used to be refused too, because the lookahead for "the next
+    leader onset" returned nothing -- although no leader attack remains there to be
+    straddled, so the rule stated above is vacuously satisfied. That branch was not
+    the stated rule, and it was the single largest rejector in the certifier:
+    measured over the committed frames it refused 60.9% of the 1-bar frame's
+    candidate delays and 30.3% of the 2-bar frame's. It is a pure LENGTH artefact --
+    the leader's final note is a larger share of a short subject -- and it refuses
+    Bach: 14 of his 62 measured self-delays across the inventions and duetti die on
+    it alone (`data/mined/*/stretto_alignment.yaml`).
+
+    Nothing else is relaxed. The straddle rule stands, the half-span tightness bound
+    is untouched (the follower still enters by the subject's midpoint), and the
+    harmony in the leader's final note is judged exactly as before: `find_common_offsets`
+    samples every attack of either voice, so a follower attack inside that note is a
+    check point like any other."""
     leader_onsets: list[Fraction] = sorted({e.onset for e in events_leader})
     leader_onset_set: frozenset[Fraction] = frozenset(leader_onsets)
     leader_end: Fraction = events_leader[-1].end
@@ -87,7 +104,9 @@ def _follower_onsets_aligned(
         nxt: Fraction | None = next(
             (o for o in leader_onsets if o > ev.onset), None,
         )
-        if nxt is None or ev.end > nxt:
+        if nxt is None:
+            continue  # past the leader's last onset: no attack left to straddle
+        if ev.end > nxt:
             return False
     return True
 

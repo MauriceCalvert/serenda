@@ -1,0 +1,60 @@
+# data/mined/duetti/stretto_alignment.yaml
+# Would Bach's own lines pass the stretto certifier's FOLLOWER-ONSET gate?
+# `texture` counts how each voice's notes sit against the other's onset grid,
+# both directions pooled: on_grid, nested, STRADDLE (still sounding at the
+# other's next attack -- the shape the gate refuses, and the shape a suspension
+# needs), past_last_onset. `subject` runs the gate itself on each measured
+# subject against a delayed copy of ITSELF, at its own note onsets within the
+# half-span the offset walker allows -- exactly what a swept subject is judged
+# on. Rule: src/analysis/harmony/stretto_alignment.py. For W7, #0511, #0519.
+# Regenerable:
+#   python tools/mine_stretto_alignment.py --db <canonical.db> --slice duetti
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-17T15:23:02, load@2.0.0@2026-09-17T15:23:02, pin@2.0.0@2026-09-17T15:23:02, quantise@2.0.0@2026-09-17T15:23:02, select@2.0.0@2026-09-17T15:23:02]
+population:
+  slice: duetti
+  works_in_slice: 4
+  measured: 4
+  skipped: 0
+  voices: 2
+  no_measured_subject_length: [BWV 802]
+caveats:
+  - "TWO-ACTUATOR movements only. Thicker textures in the slice are skipped with their actuator count, so the numbers are over the stated subset."
+  - "`duration` is the corpus's stored INTER-ONSET INTERVAL, truncated where a gate is held under a polyphonic stream. A truncated note reads SHORT, so it can only lose a straddle and never invent one: every straddle count here is a FLOOR, and the gate refuses Bach at least this often."
+  - "A work with no ONSET-measured subject length carries no `subject` block and is named in `no_measured_subject_length`. The theme series is a head-to-answer distance, which subject_length.yaml itself says is never a subject length, so it is not substituted -- a missing measurement is reported, never filled."
+  - "The subject's final note is CLIPPED to the measured span, so the leader's end and the half-span offset bound are the measured length and not a tail."
+  - "No share here is a target (operator, 2026-09-19). They locate a gate; they do not set a dial."
+skipped: []
+texture_totals:
+  on_grid: 2978
+  nested: 1851
+  straddle: 195
+  past_last_onset: 4
+  straddle_share: 0.0388
+  off_grid_straddle_share: 0.0951
+subject_totals:
+  works: 3
+  distinct_note_values_per_subject: {1: 1, 3: 1, 4: 1}
+  delays: 23
+  admitted: 14
+  works_with_any_admitted: 3
+  step_share_p50: 0.5106
+  refusals: {first_off_grid: 0, straddle: 9}
+per_work:
+  BWV 802:
+    metre: [3, 4]
+    texture: {on_grid: 488, nested: 406, straddle: 97, past_last_onset: 0}
+  BWV 803:
+    metre: [2, 4]
+    texture: {on_grid: 868, nested: 527, straddle: 61, past_last_onset: 4}
+    subject: {notes: 13, values: ["1/16", "1/8", "1/4", "3/8"], distinct_values: 4, delays: 5, admitted: 2, refusals: {first_off_grid: 0, straddle: 3}, step_share: 0.5833}
+  BWV 804:
+    metre: [12, 8]
+    texture: {on_grid: 930, nested: 435, straddle: 7, past_last_onset: 0}
+    subject: {notes: 3, values: ["1/24"], distinct_values: 1, delays: 1, admitted: 1, refusals: {first_off_grid: 0, straddle: 0}, step_share: 0.0}
+  BWV 805:
+    metre: [2, 2]
+    texture: {on_grid: 692, nested: 483, straddle: 30, past_last_onset: 0}
+    subject: {notes: 48, values: ["1/8", "1/4", "1/2"], distinct_values: 3, delays: 17, admitted: 11, refusals: {first_off_grid: 0, straddle: 6}, step_share: 0.5106}
