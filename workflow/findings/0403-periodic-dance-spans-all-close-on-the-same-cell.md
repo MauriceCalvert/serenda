@@ -229,3 +229,64 @@ The operator ruled it its own session on 2026-09-15.
 - **It is byte-identical on both sides of #0393.**
 - **It changes the melody** of every periodic dance that composes today, so it needs its own
   prediction and an ear verdict.
+
+## Step 2 is BOUNDED BEFORE IT IS BUILT (2026-09-21): a per-span draw can reach at most half
+
+Step 1 re-aimed the lever at a per-span `GaitVariant` draw, and closed by asking for a
+two-sided prediction of what it does to `rhythm_only`. That prediction can be made on paper
+and then checked, and it is: **a per-span draw can only change what differs BETWEEN spans,
+so it cannot touch a window pair whose two windows lie inside ONE span.**
+
+`output/f0398_measure/measure_window_rhythm.py`, on this finding's own population -- the ten
+sarabandes Am 1000-1009, composed on master, window pairs counted as step 1 counted them
+(every ordered pair of 2-bar windows; `exact` when both voices agree on pitch AND duration
+at the same bar-relative onsets, `rhythm_only` when the onsets and durations agree and the
+pitches do not). Spans read from the `.trace`'s `L2g Gait bars A-B` lines; a pair is INSIDE
+a span only when both windows lie wholly within one.
+
+| | 2026-09-16 | 2026-09-21 |
+|---|---|---|
+| window pairs | 5003 | 6148 |
+| exact | 0.04% | **0.08%** |
+| rhythm_only | 41.42% | **51.43%** (3162 of 6148) |
+| ...INSIDE one gait span | not measured | **1458 of 3162 (46.1%)** |
+| ...across spans | not measured | 1704 of 3162 (53.9%) |
+
+**Predictions, written before the run.** P1: `rhythm_only` reproduces step 1's 41.42% within
+15 points -- **HELD** (51.43%, +10.0; the tree has moved through #0346, #0486, #0509, #0511
+and #0519 since). P2: the within-span share is the MAJORITY, which would show the lever
+cannot reach most of the defect -- **FAILED narrowly, 46.1%**. Its falsifier (under 25%,
+meaning the per-span draw IS the right lever and should be built) **did not fire either**.
+
+**So the answer is neither, and it is a bound.** The per-span draw can touch at most the
+53.9% of rhythm_only pairs that cross a span boundary -- and only those where two spans
+actually draw different ranks. Its ceiling is therefore about **51.4% -> 23.7%**, roughly
+halving the figure, against Bach's 2.62%. It would leave the engine at some nine times his
+rate and the finding would reopen. **Build it knowing that, or do not build it.**
+
+**The root is one level deeper, and it is inside the span.** `gait_rhythm._phrase_rhythm`
+arranges a PRIMARY and a SECONDARY cell across a span's bars by one rhythm plan, with the
+cadence cell in the last bar. Two attack patterns for a whole span means every 2-bar window
+inside that span re-uses them, and no per-span draw can change that, because the draw is per
+span. The finding's TITLE remains literally right -- every span closes on the same cell --
+but the cell vocabulary, not the variant, is what makes the piece rhythmically uniform.
+
+**Bob says the same thing, blind, on an error-clean dance.** Read of bourree C/2003
+(18 bars, 98 notes, 0 errors, 0 warnings) during the #0398 session, given the `.note` and
+nothing else:
+
+> *"It brakes every single bar. Two quick notes, a shorter one, then a long note that sits
+> there until the barline. Twelve of eighteen bars do exactly this, in exactly the same
+> place (bars 1-6, 10-15). Nothing crosses a barline. The piece accelerates and stops,
+> eighteen times. This is a dance that never leaves the ground."*
+
+He also named the verbatim replay this finding was filed for -- *"bars 13 and 14 are the
+same bar twice over; bars 15-16 are bars 6-7 again. Six bars of material stretched over
+eighteen"* -- and put the CELL first. His sentence is the spec, and it is about the bar cell
+inside the span, not about the span sharing a variant with its neighbours.
+
+**Still open, and deliberately not built here.** The work is a per-bar cell vocabulary
+varying by phrase position (V001's own terms: `phrase_index`, `bar_idx`), which changes the
+melody of every periodic dance and is a session's design. What this session banks is the
+BOUND -- so the next one does not build the per-span draw and discover it reaches half --
+and Bob's sentence naming the real target.
