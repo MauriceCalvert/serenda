@@ -17,9 +17,9 @@ Three passes per row, the three the sweep runs:
   mirror    subject vs its melodic inversion (viable_inversion_stretto_offsets)
 
 Melodic facts (suspension, resolution) are read off each voice's TRUE diatonic contour --
-the row's ``subject_pitch_levels``, the answer's levels + ``answer_steps``, the inversion's
-own levels -- never off the register-normalised MIDI, which is wrong about direction on 6%
-of step-downs (#0519).
+the row's ``subject_pitch_levels``, the answer's own levels, the inversion's own levels.
+Since #0519 the certifier realises the same contour, so the probe's levels and the gate's
+MIDI are two readings of one line rather than two different lines.
 
 Usage:
     .venv/Scripts/python tools/probe_stretto_gate.py data/counterpoint/subjects/4-4_2bar_bar_2v
@@ -37,8 +37,7 @@ for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUME
 import yaml
 
 from common.domain import GeneratedSubjectPair, IntervalPoint, VoiceEvent
-from counterpoint.answer import answer_steps
-from theory.harmony_degrees import melodic_inversion
+from theory.harmony_degrees import answer_pitch_levels, melodic_inversion
 from analysis.harmony.stretto_alignment import ALIGNED, align_verdict, note_placements
 from theory.metre import is_strong_beat_onset
 from subject_generator.subject_checker_voices import (
@@ -79,7 +78,7 @@ _VARIANTS: tuple[str, ...] = ("ruled", "prepared", "fourth")
 
 @dataclass(frozen=True)
 class Voice:
-    """One realised line plus the TRUE diatonic contour the certifier never sees (#0519)."""
+    """One realised line plus the diatonic contour it was realised from (#0519)."""
     events: list[VoiceEvent]
     levels: list[int]
 
@@ -114,7 +113,7 @@ def _sustains(voice: Voice, onset: Fraction) -> bool:
 def _suspends(voice: Voice, onset: Fraction) -> bool:
     """Is this voice SUSPENDED at *onset*: attacked earlier (a sustain, not a fresh strike)
     and resolving DOWN BY ONE DIATONIC STEP to its contiguous successor? Read off the true
-    contour, so a register flip cannot turn a step down into a leap up (#0519)."""
+    contour, which since #0519 is also what the realised MIDI follows."""
     i: int = _sounding_index(voice=voice, onset=onset)
     if voice.events[i].onset >= onset:
         return False
@@ -297,28 +296,20 @@ def _voice(
     """One realised voice plus its true contour."""
     return Voice(
         events=build_voice_events(
-            degrees=list(degrees), durations=list(durations), onset_offset=offset,
-            key=key, reference_reg=register, alterations=alteration),
+            degrees=list(degrees), pitch_levels=list(levels), durations=list(durations),
+            onset_offset=offset, key=key, reference_reg=register, alterations=alteration),
         levels=list(levels),
     )
 
 
 def _answer_levels(pair: GeneratedSubjectPair) -> list[int]:
-    """The answer's TRUE contour: the subject's levels plus the per-note diatonic shift the
-    answer applies (counterpoint.answer.answer_steps). An octave answer is the subject."""
-    if pair.answer_type == "octave":
-        return list(pair.subject_pitch_levels)
-    steps: list[int] = answer_steps(
+    """The answer's TRUE contour, from the system's single source of truth for it
+    (theory.harmony_degrees.answer_pitch_levels, #0056) -- the same contour the certifier
+    now realises, so probe and gate cannot drift apart."""
+    return answer_pitch_levels(
         subject_degrees=list(pair.subject_degrees),
-        subject_pitch_levels=list(pair.subject_pitch_levels),
-        answer_type=pair.answer_type, head_len=_head_len(pair))
-    return [lv + st for lv, st in zip(pair.subject_pitch_levels, steps)]
-
-
-def _head_len(pair: GeneratedSubjectPair) -> int:
-    """The kopfmotiv length the answer was derived at -- the same head pair_from_survivor
-    passed to generate_answer, so the shift map is the certified one."""
-    return int(pair.zones.kopfmotiv_end)
+        answer_degrees=list(pair.answer_degrees),
+        subject_pitch_levels=list(pair.subject_pitch_levels))
 
 
 def _follower(
@@ -630,8 +621,12 @@ def verify(*, row: dict, frame: dict) -> tuple[int, int]:
     census: RowCensus = census_row(row=row, frame=frame)
     live_self: set[Fraction] = {
         r.offset for r in viable_stretto_offsets(
-            subject_degrees=pair.subject_degrees, subject_durations=pair.subject_durations,
-            answer_degrees=pair.answer_degrees, answer_durations=pair.answer_durations,
+            subject_degrees=pair.subject_degrees,
+            subject_pitch_levels=list(pair.subject_pitch_levels),
+            subject_durations=pair.subject_durations,
+            answer_degrees=pair.answer_degrees,
+            answer_pitch_levels=_answer_levels(pair),
+            answer_durations=pair.answer_durations,
             metre=pair.metre, key=pair.home_key,
             subject_alteration=pair.subject_alteration,
             answer_alteration=pair.answer_alteration)}

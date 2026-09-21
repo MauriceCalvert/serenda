@@ -68,8 +68,9 @@ def _emit_developments(
                  offset=off)])
         n += 1
     for r in sorted(viable_inversion_stretto_offsets(
-        subject_degrees=s_deg, subject_durations=s_dur,
-        inversion_degrees=inv_deg, metre=metre, key=key), key=lambda o: o.offset):
+        subject_degrees=s_deg, subject_pitch_levels=s_pl, subject_durations=s_dur,
+        inversion_degrees=inv_deg, inversion_pitch_levels=inv_pl,
+        metre=metre, key=key), key=lambda o: o.offset):
         tl.pair_lines(
             f"{n}. Mirror stretto @ {r.offset} (q={round(float(r.quality), 2)})", lines=[
                 dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
@@ -125,7 +126,8 @@ def _build_triple_demo(
         n += 1
     inv_deg, inv_pl = melodic_inversion(degrees=s_deg, pitch_levels=s_pl, opening_degree=s_deg[0])
     for r in sorted(viable_inversion_stretto_offsets(
-            subject_degrees=s_deg, subject_durations=s_dur, inversion_degrees=inv_deg,
+            subject_degrees=s_deg, subject_pitch_levels=s_pl, subject_durations=s_dur,
+            inversion_degrees=inv_deg, inversion_pitch_levels=inv_pl,
             metre=metre, key=key), key=lambda o: o.offset):
         tl.pair_lines(f"{n}. Mirror stretto @ {r.offset} (q={round(float(r.quality), 2)})", lines=[
             dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,

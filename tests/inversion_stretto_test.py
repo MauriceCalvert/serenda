@@ -21,20 +21,19 @@ _METRE: tuple[int, int] = (4, 4)
 _KEY: str = "C"
 
 
-def _subject() -> tuple[list[int], list[Fraction]]:
-    """A plain 8-note diatonic subject (one bar of quavers, arch then descent)."""
+def _subject() -> tuple[list[int], list[int], list[Fraction]]:
+    """A plain 8-note diatonic subject (one bar of quavers, arch then descent),
+    with its own contour: stepwise, so the level is the degree delta."""
     degrees: list[int] = [1, 2, 3, 4, 5, 4, 3, 2]
+    levels: list[int] = [d - degrees[0] for d in degrees]
     durations: list[Fraction] = [Fraction(1, 8)] * 8
-    return degrees, durations
+    return degrees, levels, durations
 
 
-def _inversion(degrees: list[int]) -> list[int]:
-    inv_deg, _ = melodic_inversion(
-        degrees=degrees,
-        pitch_levels=[d - degrees[0] for d in degrees],  # stepwise: level == degree delta
-        opening_degree=degrees[0],
+def _inversion(degrees: list[int], levels: list[int]) -> tuple[list[int], list[int]]:
+    return melodic_inversion(
+        degrees=degrees, pitch_levels=levels, opening_degree=degrees[0],
     )
-    return inv_deg
 
 
 def _candidate_onsets(durations: list[Fraction]) -> list[Fraction]:
@@ -52,24 +51,27 @@ def check_matches_independent_evaluation_over_bounded_onsets() -> None:
     """The function equals: evaluate the inversion follower at every candidate
     onset inside the half-span bound, keep the viable ones. Independent oracle, so
     this is a real check of what the function computes, not a tautology."""
-    degrees, durations = _subject()
-    inv_deg: list[int] = _inversion(degrees)
+    degrees, levels, durations = _subject()
+    inv_deg, inv_pl = _inversion(degrees, levels)
     max_offset: Fraction = sum(durations, Fraction(0)) / 2
     expected: list[Fraction] = []
     for offset in _candidate_onsets(durations):
         if offset > max_offset:
             break
         r = evaluate_stretto_offset(
-            leader_degrees=degrees, leader_durations=durations,
-            follower_degrees=inv_deg, follower_durations=durations,
+            leader_degrees=degrees, leader_pitch_levels=levels, leader_durations=durations,
+            follower_degrees=inv_deg, follower_pitch_levels=inv_pl,
+            follower_durations=durations,
             offset=offset, metre=_METRE, key=_KEY,
         )
         if r.viable:
             expected.append(offset)
     got: list[Fraction] = [
         r.offset for r in viable_inversion_stretto_offsets(
-            subject_degrees=degrees, subject_durations=durations,
-            inversion_degrees=inv_deg, metre=_METRE, key=_KEY,
+            subject_degrees=degrees, subject_pitch_levels=levels,
+            subject_durations=durations,
+            inversion_degrees=inv_deg, inversion_pitch_levels=inv_pl,
+            metre=_METRE, key=_KEY,
         )
     ]
     assert got == expected, (got, expected)
@@ -77,12 +79,12 @@ def check_matches_independent_evaluation_over_bounded_onsets() -> None:
 
 def check_every_returned_offset_is_viable_and_bounded() -> None:
     """Invariants: only viable offsets, each strictly inside (0, span/2]."""
-    degrees, durations = _subject()
-    inv_deg: list[int] = _inversion(degrees)
+    degrees, levels, durations = _subject()
+    inv_deg, inv_pl = _inversion(degrees, levels)
     max_offset: Fraction = sum(durations, Fraction(0)) / 2
     results = viable_inversion_stretto_offsets(
-        subject_degrees=degrees, subject_durations=durations,
-        inversion_degrees=inv_deg, metre=_METRE, key=_KEY,
+        subject_degrees=degrees, subject_pitch_levels=levels, subject_durations=durations,
+        inversion_degrees=inv_deg, inversion_pitch_levels=inv_pl, metre=_METRE, key=_KEY,
     )
     for r in results:
         assert r.viable, r
@@ -90,12 +92,14 @@ def check_every_returned_offset_is_viable_and_bounded() -> None:
 
 
 def check_is_deterministic() -> None:
-    degrees, durations = _subject()
-    inv_deg: list[int] = _inversion(degrees)
+    degrees, levels, durations = _subject()
+    inv_deg, inv_pl = _inversion(degrees, levels)
     runs = [
         [r.offset for r in viable_inversion_stretto_offsets(
-            subject_degrees=degrees, subject_durations=durations,
-            inversion_degrees=inv_deg, metre=_METRE, key=_KEY,
+            subject_degrees=degrees, subject_pitch_levels=levels,
+            subject_durations=durations,
+            inversion_degrees=inv_deg, inversion_pitch_levels=inv_pl,
+            metre=_METRE, key=_KEY,
         )]
         for _ in range(3)
     ]

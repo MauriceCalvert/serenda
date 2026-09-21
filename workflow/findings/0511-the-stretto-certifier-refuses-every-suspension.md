@@ -5,7 +5,7 @@ severity: high
 disposition: open
 scope: subject_generator.subject_dcp_stretto._check_verdict (the strong-beat gate); every certified stretto and mirror-stretto offset in every frame; the duetto's peroration, the fugue when it ships
 rules: []
-blocked_by: [519]
+blocked_by: []
 ---
 
 # No certified stretto can contain a suspension, because the strong-beat gate rejects the offset

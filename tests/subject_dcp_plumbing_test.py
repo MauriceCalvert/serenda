@@ -73,9 +73,70 @@ def check_stretto_reads_the_metre_for_which_beats_are_strong() -> None:
     assert not is_strong_beat_onset(Fraction(1, 2), m), "beat 3 of 3/4 (onset 1/2) is weak"
     # The answer is delayed a quarter, so its notes sound at 1/4, 1/2 and 3/4 -- beats 2 and 3 of
     # bar 1, then the downbeat of bar 2. A struck fourth on that downbeat rejects the offset.
-    on_downbeat = evaluate_stretto_offset([1, 1, 1, 1], [q] * 4, [1, 1, 5, 3], [q] * 4, off, m, "C")
+    lead, lead_pl = [1, 1, 1, 1], [0, 0, 0, 0]
+    on_downbeat = evaluate_stretto_offset(
+        lead, lead_pl, [q] * 4, [1, 1, 5, 3], [0, 0, 4, 2], [q] * 4, off, m, "C")
     assert not on_downbeat.viable, "a struck fourth on the bar-2 downbeat rejects the offset"
     # The SAME fourth on either weak beat of the triple bar is tolerated.
-    for ans, beat in (([5, 1, 1, 3], 2), ([1, 5, 1, 3], 3)):
-        weak = evaluate_stretto_offset([1, 1, 1, 1], [q] * 4, ans, [q] * 4, off, m, "C")
+    for ans, ans_pl, beat in (
+            ([5, 1, 1, 3], [0, 3, 3, 5], 2), ([1, 5, 1, 3], [0, 4, 7, 9], 3)):
+        weak = evaluate_stretto_offset(
+            lead, lead_pl, [q] * 4, ans, ans_pl, [q] * 4, off, m, "C")
         assert weak.viable, f"the same fourth on beat {beat} of 3/4 is tolerated"
+
+
+# --- #0519: the contour reaches the gate, and only the DIRECTION gate can move ---------
+
+def check_every_consonance_set_is_closed_under_interval_inversion() -> None:
+    """The gate's classification must not depend on which voice the seat puts on top.
+
+    A stretto does not fix the lower voice, and the realised interval is `abs(a - b)`, so
+    displacing either voice by an octave maps a class `c` to `12 - c`. Every set the verdict
+    reads is therefore required to be closed under that map -- which is what makes the
+    consonance half of the gate invariant to the register seat, and leaves the melodic
+    direction (which #0519 fixed) as the only thing the seat could corrupt. Falsifiable:
+    adding the perfect fourth (5) to the strong-beat set without its inversion (7), or
+    dropping either, fails here."""
+    from subject_generator.subject_dcp_stretto import (
+        INVERTIBLE_CONSONANCE_ST,
+        WEAK_CONSONANCE_ST,
+        _SEMITONE_ST,
+        _TRITONE_ST,
+    )
+    for name, classes in (
+        ("INVERTIBLE_CONSONANCE_ST", INVERTIBLE_CONSONANCE_ST),
+        ("WEAK_CONSONANCE_ST", WEAK_CONSONANCE_ST),
+        ("_SEMITONE_ST", _SEMITONE_ST),
+        ("tritone", frozenset({_TRITONE_ST})),
+    ):
+        missing = {c for c in classes if (12 - c) % 12 not in classes}
+        assert not missing, f"{name} is not closed under c -> 12 - c; {sorted(missing)} unpaired"
+
+
+def check_realised_direction_is_the_composed_direction() -> None:
+    """The quantity `detect_parallel_faults` consumes is the composed contour's direction.
+
+    `compute_interval_sequence` derives dir_a / dir_b from consecutive MIDI. The old realiser
+    folded a line back into a 14-semitone window, so a composed step DOWN out of that window
+    arrived as a leap UP and the parallel test read the wrong direction (#0519). A plain
+    descending scale must now report dir = -1 at every point after the first."""
+    from fractions import Fraction as F
+    from subject_generator.subject_checker_voices import (
+        CHECKER_CS_REGISTER, CHECKER_LEAD_REGISTER, build_voice_events,
+        compute_interval_sequence, find_common_offsets,
+    )
+    degrees, levels = [5, 4, 3, 2, 1, 7, 6, 5], [0, -1, -2, -3, -4, -5, -6, -7]
+    durations = [F(1, 8)] * 8
+    lead = build_voice_events(
+        degrees=degrees, pitch_levels=levels, durations=durations, onset_offset=F(0),
+        key="Am", reference_reg=CHECKER_LEAD_REGISTER)
+    low = build_voice_events(
+        degrees=degrees, pitch_levels=levels, durations=durations, onset_offset=F(0),
+        key="Am", reference_reg=CHECKER_CS_REGISTER)
+    points = compute_interval_sequence(
+        events_a=lead, events_b=low,
+        common_offsets=find_common_offsets(events_a=lead, events_b=low))
+    assert len(points) == 8, points
+    assert all(p.dir_a == -1 and p.dir_b == -1 for p in points[1:]), (
+        [(p.dir_a, p.dir_b) for p in points]
+    )

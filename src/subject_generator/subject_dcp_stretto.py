@@ -19,8 +19,11 @@ plain fourth):
 
 Constants are andante's (shared/constants.py): quality floor 0.6, tritone 6,
 semitone cost 4. serenda works in 1-based diatonic degrees + Fraction whole-note
-durations; the vertical is realised to MIDI via the checker's reference registers
-(interval class is register-invariant).
+durations; the vertical is realised to MIDI by SEATING each line's head in the
+checker's reference register and following that line's own composed contour from
+there (#0519). Every consonance set here is closed under ``c -> 12 - c``, so the
+verdicts are invariant to which voice the seat puts on top; the CONTOUR is not
+invariant, which is why the line is realised and not re-derived.
 """
 from dataclasses import dataclass
 from fractions import Fraction
@@ -131,8 +134,10 @@ def _check_verdict(*, is_strong: bool, interval_st: int) -> tuple[bool, int, int
 
 def evaluate_stretto_offset(
     leader_degrees: list[int],
+    leader_pitch_levels: list[int],
     leader_durations: list[Fraction],
     follower_degrees: list[int],
+    follower_pitch_levels: list[int],
     follower_durations: list[Fraction],
     offset: Fraction,
     metre: tuple[int, int],
@@ -148,18 +153,25 @@ def evaluate_stretto_offset(
     in the judged verticals; None on both is byte-identical. The caller chooses each voice's:
     the subject's own on a self-stretto follower, the answer's exact-transposition accidentals on
     an answer follower (viable_stretto_offsets), none on a melodic inversion
-    (viable_inversion_stretto_offsets)."""
+    (viable_inversion_stretto_offsets).
+
+    Each voice carries its own composed CONTOUR (pl[0] = 0, its own head): the register is a
+    seat for that head, not a window the line is folded into, so the direction a voice moves --
+    which `detect_parallel_faults` reads and every melodic rule needs -- is the direction the
+    composer wrote (#0519)."""
     reject: OffsetResult = OffsetResult(
         offset=offset, viable=False, consonant_count=0, total_count=0,
         dissonance_cost=0, quality=Fraction(0),
     )
     events_leader: list[VoiceEvent] = build_voice_events(
-        degrees=list(leader_degrees), durations=list(leader_durations),
+        degrees=list(leader_degrees), pitch_levels=list(leader_pitch_levels),
+        durations=list(leader_durations),
         onset_offset=Fraction(0), key=key, reference_reg=CHECKER_LEAD_REGISTER,
         alterations=leader_alteration,
     )
     events_follower: list[VoiceEvent] = build_voice_events(
-        degrees=list(follower_degrees), durations=list(follower_durations),
+        degrees=list(follower_degrees), pitch_levels=list(follower_pitch_levels),
+        durations=list(follower_durations),
         onset_offset=offset, key=key, reference_reg=CHECKER_CS_REGISTER,
         alterations=follower_alteration,
     )

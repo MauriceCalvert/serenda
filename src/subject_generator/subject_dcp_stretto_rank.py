@@ -10,7 +10,7 @@ is the OffsetResult.quality field (consonant/total), which is serenda's explicit
 from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair
-from theory.harmony_degrees import melodic_inversion
+from theory.harmony_degrees import answer_pitch_levels, melodic_inversion
 from subject_generator.subject_dcp_stretto import OffsetResult
 from subject_generator.subject_dcp_stretto_offsets import (
     viable_inversion_stretto_offsets,
@@ -63,8 +63,14 @@ def subject_stretto_richness(pair: GeneratedSubjectPair) -> float:
     )
     offsets: list[OffsetResult] = viable_stretto_offsets(
         subject_degrees=pair.subject_degrees,
+        subject_pitch_levels=list(pair.subject_pitch_levels),
         subject_durations=pair.subject_durations,
         answer_degrees=pair.answer_degrees,
+        answer_pitch_levels=answer_pitch_levels(
+            subject_degrees=pair.subject_degrees,
+            answer_degrees=pair.answer_degrees,
+            subject_pitch_levels=pair.subject_pitch_levels,
+        ),
         answer_durations=pair.answer_durations,
         metre=pair.metre,
         key=pair.home_key,
@@ -79,14 +85,16 @@ def inversion_stretto_offsets(pair: GeneratedSubjectPair) -> list[OffsetResult]:
     INVERSION (the mirror stretto) -- the counterpart of viable_stretto_offsets for
     an inverted follower. Pure; the melodic inversion is a transform of the subject's
     own explicit pitch levels (theory.harmony_degrees.melodic_inversion)."""
-    inv_degrees, _ = melodic_inversion(
+    inv_degrees, inv_levels = melodic_inversion(
         degrees=pair.subject_degrees, pitch_levels=pair.subject_pitch_levels,
         opening_degree=pair.subject_degrees[0],
     )
     return viable_inversion_stretto_offsets(
         subject_degrees=list(pair.subject_degrees),
+        subject_pitch_levels=list(pair.subject_pitch_levels),
         subject_durations=list(pair.subject_durations),
-        inversion_degrees=inv_degrees, metre=pair.metre, key=pair.home_key,
+        inversion_degrees=inv_degrees, inversion_pitch_levels=inv_levels,
+        metre=pair.metre, key=pair.home_key,
         subject_alteration=pair.subject_alteration,
     )
 

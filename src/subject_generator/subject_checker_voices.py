@@ -2,17 +2,15 @@
 parallel-fault detection -- the low-level counterpoint primitives shared by the
 treatment and cell-stretch checks.
 
-Verbatim move out of subject_checker (M008 size split): every def and constant
-below is byte-identical to its original body.
+Moved out of subject_checker (M008 size split). `build_voice_events` since realises
+each line on its OWN composed contour rather than re-deriving one inside a register
+window (#0519); the rest is byte-identical to its original body.
 """
 import logging
 from fractions import Fraction
 
 from common.domain import IntervalPoint, ParallelFault, VoiceEvent
-from subject_generator.subject_checker_pitch import (
-    _assign_octaves,
-    _degree_and_octave_to_midi,
-)
+from subject_generator.subject_checker_pitch import line_midi
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -23,15 +21,21 @@ PERFECT_INTERVALS_MOD12: frozenset[int] = frozenset({0, 7})
 
 def build_voice_events(
     degrees: list[int],
+    pitch_levels: list[int],
     durations: list[Fraction],
     onset_offset: Fraction,
     key: str,
     reference_reg: tuple[int, int],
     alterations: list[int] | None = None,
 ) -> list[VoiceEvent]:
-    """Build the event sequence for one voice. *alterations* (optional, per note, aligned to
-    *degrees*) is a chromatic delta -- the solver's raised leading tone -- added to the realised
-    MIDI so the stretto scorer judges what SOUNDS. None is byte-identical to before."""
+    """Build the event sequence for one voice, on the line's OWN contour.
+
+    *pitch_levels* is the composed diatonic contour (pl[0] = 0, relative to the head): the
+    head seats in *reference_reg* and every later note follows the contour, so a step down
+    is a step down wherever the line goes (#0519). It is REQUIRED -- a contour re-derived
+    from the degrees alone is a different line, which is the defect this replaces.
+    *alterations* (optional, per note) is a chromatic delta -- the solver's raised leading
+    tone -- added to the realised MIDI so the stretto scorer judges what SOUNDS."""
     assert len(degrees) == len(durations), (
         f"degrees length ({len(degrees)}) != durations length ({len(durations)})"
     )
@@ -45,27 +49,22 @@ def build_voice_events(
         f"onset_offset must be >= 0; got {onset_offset}"
     )
 
-    octaves: list[int] = _assign_octaves(
+    midis: list[int] = line_midi(
         degrees=degrees,
+        pitch_levels=pitch_levels,
         key=key,
         register=reference_reg,
+        alterations=alterations,
     )
 
     events: list[VoiceEvent] = []
     current_onset: Fraction = onset_offset
     for i in range(len(degrees)):
-        midi: int = _degree_and_octave_to_midi(
-            degree=degrees[i],
-            octave=octaves[i],
-            key=key,
-        )
-        if alterations is not None:
-            midi += alterations[i]
         events.append(VoiceEvent(
             onset=current_onset,
             end=current_onset + durations[i],
             degree=degrees[i],
-            midi=midi,
+            midi=midis[i],
         ))
         current_onset = current_onset + durations[i]
     return events

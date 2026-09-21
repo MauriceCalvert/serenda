@@ -73,7 +73,10 @@ one is, so everything downstream is the sweep's own code, unchanged (operator re
 **Shared infrastructure**
 
 - `subject_checker_voices.py` / `subject_checker_pitch.py` — the falsifiable parallel-fault
-  checks (voice events, common offsets, intervals) and key/degree→MIDI resolution.
+  checks (voice events, common offsets, intervals) and the realisation under them. A line is
+  realised by SEATING its head in the reference register and following that line's own composed
+  contour (`pitch_levels`, required), never by re-deriving a contour that fits inside the
+  register — #0519, which is what made the certifier's melodic direction a fiction.
 
 The tonal / real / octave answer transform is `counterpoint.answer` (wrapped by
 `subject_dcp_answer.py`); the retired duplicate `answer_generator.py` and the unused

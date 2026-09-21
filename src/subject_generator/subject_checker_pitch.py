@@ -1,126 +1,123 @@
-"""Key parsing and deterministic (degree, octave, key) -> MIDI placement.
+"""Register SEATING and contour-faithful realisation for the stretto certifier.
 
-Extracted from subject_checker (M008 size split). The oversized _assign_octaves
-is decomposed here: its two structurally-identical octave searches (first note
-targets the register centre, later notes target the previous MIDI) collapse into
-one pure helper _best_octave_for_target, called with the two targets. No logic
-change: same search range, same strict-less tie-break, same assert.
+The certifier judges two realised lines, so it must realise the line the composer
+WROTE. It used to re-derive one: `_assign_octaves` chose every note's octave to keep
+the line inside the reference register's 14-semitone window, targeting the previous
+note, so a diatonic step DOWN out of the window came back as a leap UP of an octave
+less a step (#0519). The vertical survived that -- an interval class is invariant
+under an octave displacement of either voice -- but the LINE did not: 6.0% of the
+committed library's true step-downs read as something else in the leader's register,
+3.6% in the follower's, and the two registers disagreed with each other on 1.9% of
+all note pairs. Any rule reading CONTOUR (a resolution, an approach, a parallel
+direction) was therefore silently wrong.
+
+A line's absolute pitch is `(degree, pitch_level)` against an opening octave
+(`theory.harmony_scale`): the HEAD is seated in the reference register and every later
+note follows the composed contour, wherever it goes. That is the system's own realiser,
+the one the subject demo already SOUNDS, so the certifier and the audible line are now
+the same line. The register is a seat, not a clamp.
 """
 import logging
 
-from common.constants import NATURAL_PC
-from theory.sg_constants import MAJOR_SEMITONES, MINOR_SEMITONES
+from theory.harmony_scale import (
+    MAJOR_SCALE_ST,
+    MINOR_SCALE_ST,
+    degrees_to_midi_with_octave,
+    diatonic_pos_to_midi,
+    parse_key,
+)
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
 _OCTAVE_SEARCH_RANGE: range = range(0, 11)
 
 
-def _parse_key(key: str) -> tuple[int, str]:
-    """Parse a key string into (root_pitch_class, mode).
-
-    Returns (root_pc 0-11, 'major' or 'minor').
-    Convention: uppercase root = major ("C", "F#"), lowercase root + "m" = minor ("Am", "F#m").
-    """
-    if key.endswith("m"):
-        mode = "minor"
-        root_str = key[:-1]
-    else:
-        mode = "major"
-        root_str = key
-
-    # Extract base letter (uppercase)
-    base_letter: str = root_str[0].upper()
-    assert base_letter in NATURAL_PC, (
-        f"Unknown root letter {base_letter!r} in key {key!r}; "
-        f"expected one of {sorted(NATURAL_PC)}"
-    )
-    pc: int = NATURAL_PC[base_letter]
-
-    # Apply accidentals
-    accidentals: str = root_str[1:]
-    for ch in accidentals:
-        if ch == "#":
-            pc = (pc + 1) % 12
-        elif ch == "b":
-            pc = (pc - 1) % 12
-        else:
-            assert False, (
-                f"Unknown accidental {ch!r} in key {key!r}; expected '#' or 'b'"
-            )
-    return pc, mode
-
-
-def _degree_and_octave_to_midi(
+def seat_octave(
     degree: int,
-    octave: int,
     key: str,
-) -> int:
-    """Deterministic MIDI from (degree, octave, key). raise_degree_7 always False."""
-    root_pc, mode = _parse_key(key=key)
-    semitone_table: dict[int, int] = (
-        MAJOR_SEMITONES if mode == "major" else MINOR_SEMITONES
-    )
-    return root_pc + semitone_table[degree] + 12 * octave
-
-
-def _best_octave_for_target(
-    semitone_offset: int,
     register: tuple[int, int],
-    target: float,
-    degree: int,
 ) -> int:
-    """Octave in range placing semitone_offset within register nearest *target*.
+    """The opening octave placing *degree* INSIDE *register*, nearest its centre.
 
-    Strict-less tie-break keeps the lowest octave on ties. Asserts when no octave
-    lands in register (degree quoted for the message)."""
+    The head seat only -- the contour places every other note. Ascending search with a
+    strict-less tie-break keeps the lowest octave on a tie, and no octave in register is
+    an error (the caller asked for a seat that does not exist), never a nearest guess."""
+    assert 1 <= degree <= 7, f"scale degree must be in 1-7, got {degree}"
     reg_low, reg_high = register
+    assert reg_low <= reg_high, f"register must be (low, high), got {register}"
+    centre: float = (reg_low + reg_high) / 2.0
+    root_pc, mode = parse_key(key)
+    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
     best_octave: int = -1
     best_dist: float = float("inf")
-    for oct_candidate in _OCTAVE_SEARCH_RANGE:
-        midi_candidate: int = semitone_offset + 12 * oct_candidate
-        if reg_low <= midi_candidate <= reg_high:
-            dist: float = abs(midi_candidate - target)
-            if dist < best_dist:
-                best_dist = dist
-                best_octave = oct_candidate
+    for opening_octave in _OCTAVE_SEARCH_RANGE:
+        midi: int = diatonic_pos_to_midi(
+            pos=opening_octave * 7 + (degree - 1), root_pc=root_pc, scale=scale)
+        if not reg_low <= midi <= reg_high:
+            continue
+        dist: float = abs(midi - centre)
+        if dist < best_dist:
+            best_dist = dist
+            best_octave = opening_octave
     assert best_octave >= 0, (
-        f"No octave places degree {degree} (semitone offset {semitone_offset}) "
-        f"within register ({reg_low}, {reg_high})"
+        f"No octave places degree {degree} of {key} within register {register}"
     )
     return best_octave
 
 
-def _assign_octaves(
+def _seated_head_position(
     degrees: list[int],
+    pitch_levels: list[int],
+    key: str,
+    register: tuple[int, int],
+) -> int:
+    """The head's absolute diatonic position once seated -- the anchor both readings share."""
+    assert len(degrees) > 0, "an empty line has no head to seat"
+    assert len(degrees) == len(pitch_levels), (
+        f"degrees ({len(degrees)}) != pitch_levels ({len(pitch_levels)})"
+    )
+    assert pitch_levels[0] == 0, (
+        f"pitch_levels must be relative to the line's own head (pl[0] == 0), got "
+        f"{pitch_levels[0]}; normalise before seating"
+    )
+    seat: int = seat_octave(degree=degrees[0], key=key, register=register)
+    return seat * 7 + (degrees[0] - 1)
+
+
+def line_midi(
+    degrees: list[int],
+    pitch_levels: list[int],
+    key: str,
+    register: tuple[int, int],
+    alterations: list[int] | None = None,
+) -> list[int]:
+    """Every note's MIDI: the head seated in *register*, the rest on the composed contour.
+
+    *alterations* is the per-note chromatic delta (the solver's raised leading tone), added
+    by the realiser so the certifier judges what SOUNDS."""
+    head: int = _seated_head_position(
+        degrees=degrees, pitch_levels=pitch_levels, key=key, register=register)
+    return degrees_to_midi_with_octave(
+        degrees=degrees,
+        pitch_levels=pitch_levels,
+        home_key=key,
+        opening_degree=degrees[0],
+        opening_octave=head // 7,
+        alterations=alterations,
+    )
+
+
+def diatonic_positions(
+    degrees: list[int],
+    pitch_levels: list[int],
     key: str,
     register: tuple[int, int],
 ) -> list[int]:
-    """Assign octaves so notes fall within register; first note nearest centre.
+    """The line's absolute DIATONIC positions on the same seat `line_midi` realises.
 
-    raise_degree_7 is always False (natural minor convention).
-    """
-    assert len(degrees) > 0, "degrees list must not be empty"
-    reg_low, reg_high = register
-    centre: float = (reg_low + reg_high) / 2.0
-    root_pc, mode = _parse_key(key=key)
-    semitone_table: dict[int, int] = (
-        MAJOR_SEMITONES if mode == "major" else MINOR_SEMITONES
-    )
-
-    octaves: list[int] = []
-    prev_midi: int = 0
-
-    for i, deg in enumerate(degrees):
-        semitone_offset: int = root_pc + semitone_table[deg]
-        # First note targets the register centre; later notes target prev_midi.
-        target: float = centre if i == 0 else float(prev_midi)
-        best_octave: int = _best_octave_for_target(
-            semitone_offset=semitone_offset,
-            register=register,
-            target=target,
-            degree=deg,
-        )
-        octaves.append(best_octave)
-        prev_midi = semitone_offset + 12 * best_octave
-    return octaves
+    The unit in which a third is a third wherever it falls: the semitone distance of a
+    diatonic interval alternates with the scale's tone/semitone pattern, so a chain of
+    tenths is three different semitone classes and one diatonic interval (#0509)."""
+    head: int = _seated_head_position(
+        degrees=degrees, pitch_levels=pitch_levels, key=key, register=register)
+    return [head + pl for pl in pitch_levels]

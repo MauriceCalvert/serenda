@@ -2,7 +2,7 @@
 id: 519
 slug: the-stretto-certifier-cannot-see-melodic-direction
 severity: high
-disposition: open
+disposition: implemented
 scope: subject_generator.subject_checker_voices.build_voice_events and subject_checker_pitch._assign_octaves; subject_dcp_stretto_offsets (the caller that has the contour and does not pass it)
 rules: []
 blocked_by: []
@@ -154,3 +154,79 @@ name-based grep missing a caller -- and prove the certified set for every commit
 changing anything.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+## Resolution -- implemented (s/f0519-stretto)
+
+**The certifier now realises each line on the line's OWN composed contour.** The register is a
+SEAT for the head, not a window the line is folded into.
+
+- `subject_checker_pitch` is rewritten around the system's own realiser
+  (`theory.harmony_scale.degrees_to_midi_with_octave`, the one the subject demo already SOUNDS):
+  `seat_octave` places the head in the reference register nearest its centre -- the old `i == 0`
+  rule, byte-for-byte, so no head moves -- and the contour places every other note. The
+  window-fitting `_assign_octaves` / `_best_octave_for_target` and the duplicated `_parse_key` /
+  `_degree_and_octave_to_midi` are gone; the module shrank from 126 lines to 33 statements.
+- `pitch_levels` is a REQUIRED parameter of `build_voice_events`, `evaluate_stretto_offset`,
+  `viable_stretto_offsets` and `viable_inversion_stretto_offsets` -- no default, so a caller
+  cannot silently get a re-derived line. Every call site supplies the composed contour: the
+  sweep and the richness rank from the pair, the answer's from
+  `theory.harmony_degrees.answer_pitch_levels` (its documented single source of truth, #0056),
+  the mirror's from `melodic_inversion`'s second return value, which two callers were discarding.
+- `diatonic_positions` is added beside it: the line's absolute diatonic positions on the same
+  seat. That is the unit #0509 needs and the semitone class cannot provide.
+
+### The blast radius, measured not reasoned (the shape search this finding demanded)
+
+`build_voice_events` has exactly three callers (`subject_dcp_stretto`, `tools/probe_stretto_gate`,
+`tests/subject_checker_test`) and `subject_checker_pitch` exactly one. The offset walkers add
+`subject_dcp_search`, `subject_dcp_stretto_rank`, `src/midi/subject_demo` and the probe.
+**The compose path is not among them**: `pair_from_survivor` reads `stretto_offsets` /
+`inversion_stretto_offsets` off the manifest ROW, so the certifier runs at SWEEP time only. No
+composed piece changes until a re-sweep. Confirming compose (duetto C seed 1000): 48 bars, 819
+notes, **0 errors**, 3 warnings -- the pre-existing seat-repeat / chord_not_stated set.
+
+### The verticals: PREDICTED invariant, and they are
+
+Every set the verdict reads -- `INVERTIBLE_CONSONANCE_ST` {0,3,4,8,9}, `WEAK_CONSONANCE_ST`
+{0,3,4,5,7,8,9}, `_SEMITONE_ST` {1,11}, the tritone {6} -- is closed under `c -> 12 - c`. An
+octave displacement of either voice maps a realised class to itself or its inversion, so the
+CONSONANCE half of the gate cannot move. `PERFECT_INTERVALS_MOD12` {0,7} is NOT closed, and
+`detect_parallel_faults` reads melodic direction off consecutive MIDI -- so the prediction was
+that the parallel gate is the ONLY gate whose verdict can change.
+
+Measured over all six committed frames, 36,284 candidate delays, 18 passes
+(`tools/probe_stretto_gate.py`, re-verified against the live certifier at **0 disagreements**):
+in **every one of the 18 passes** the rise in `parallel` refusals is exactly equal to the fall in
+every other reason combined. Nothing else moved by a single offset.
+
+| | parallel refusals | |
+|---|---|---|
+| total over all frames and passes | 8,889 | **9,474 (+585, +6.6%)** |
+
+So the fold was HIDING real parallels more often than inventing false ones, and the gate is now
+stricter. Certified sets, re-derived over the committed rows (the manifests on disk are NOT
+touched):
+
+| frame | self-stretto rows | mirror rows | prizes |
+|---|---|---|---|
+| `4-4_1bar_bar_2v` | 146 -> 138 | 307 -> 299 | 94 -> 92 |
+| `4-4_1bar_bar_2v_line` | 99 -> 104 | 304 -> 292 | 48 -> 43 |
+| `4-4_1bar_bar_3v` | 112 -> 105 | 236 -> 226 | 72 -> 70 |
+| `4-4_2bar_bar_2v` | 12 -> 13 | 94 -> 81 | 4 -> 3 |
+| `4-4_2bar_bar_2v_line` | 12 -> 11 | 76 -> 71 | **1 -> 0** |
+| `4-4_2bar_bar_3v` | 4 -> 6 | 37 -> 33 | **1 -> 0** |
+
+**The re-sweep and promotion this compounds is NOT done here and is ear-gated** -- it was already
+owed from W7 (the manifests record the pre-W7 gate's certified sets) and it now owes this too.
+Two 2-bar frames lose their only prize to real parallel motion the old reading could not see,
+which is a result about the MATERIAL, not a reason to loosen the gate.
+
+### Falsifiable fixtures shipped
+
+`tests/subject_checker_test.py`: this finding's own repro (a descending Am scale must descend --
+it used to read 60 then 71, a leap UP of eleven semitones); **rejects** a (degree, pitch_level)
+pair describing two different lines; **rejects** levels not anchored on their own head; and the
+diatonic-vs-semitone reading of one parallel-tenth chain (constant 16 diatonic, 27/27/28
+semitones). `tests/subject_dcp_plumbing_test.py`: every consonance set is closed under
+`c -> 12 - c` (adding the perfect fourth without its inversion fails it), and the direction
+`detect_parallel_faults` consumes is the composed one.

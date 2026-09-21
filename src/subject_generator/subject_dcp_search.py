@@ -38,6 +38,7 @@ from subject_generator.subject_dcp_rhythm_life import (
     RHYTHM_VARIETY_WEIGHT,
 )
 from counterpoint.span_draw import span_ceiling
+from theory.harmony_degrees import answer_pitch_levels
 from subject_generator.subject_dcp_statement_gate import (
     cs_meets_onsets_per_bar,
     statement_pair_faults,
@@ -229,8 +230,14 @@ def evaluate_pair(
         return None
     offsets: list[OffsetResult] = viable_stretto_offsets(
         subject_degrees=pair.subject_degrees,
+        subject_pitch_levels=list(pair.subject_pitch_levels),
         subject_durations=list(pair.subject_durations),
         answer_degrees=pair.answer_degrees,
+        answer_pitch_levels=answer_pitch_levels(
+            subject_degrees=pair.subject_degrees,
+            answer_degrees=pair.answer_degrees,
+            subject_pitch_levels=pair.subject_pitch_levels,
+        ),
         answer_durations=list(pair.answer_durations),
         metre=pair.metre,
         key=pair.home_key,

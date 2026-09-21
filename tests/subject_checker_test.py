@@ -1,7 +1,9 @@
 from fractions import Fraction
 
 from common.domain import IntervalPoint, VoiceEvent
+from subject_generator.subject_checker_pitch import diatonic_positions
 from subject_generator.subject_checker_voices import (
+    CHECKER_CS_REGISTER,
     CHECKER_LEAD_REGISTER,
     build_voice_events,
     compute_interval_sequence,
@@ -18,6 +20,7 @@ def check_build_voice_events_basic() -> None:
     """Build events for [5, 4, 3] in C, CHECKER_LEAD_REGISTER."""
     events = build_voice_events(
         degrees=[5, 4, 3],
+        pitch_levels=[0, -1, -2],
         durations=[Fraction(1, 4), Fraction(1, 4), Fraction(1, 4)],
         onset_offset=Fraction(0),
         key="C",
@@ -37,12 +40,99 @@ def check_build_voice_events_onset_offset() -> None:
     """First event onset should equal onset_offset."""
     events = build_voice_events(
         degrees=[1],
+        pitch_levels=[0],
         durations=[Fraction(1, 4)],
         onset_offset=Fraction(1),
         key="C",
         reference_reg=CHECKER_LEAD_REGISTER,
     )
     assert events[0].onset == Fraction(1)
+
+
+def check_build_voice_events_follows_the_composed_contour() -> None:
+    """#0519's own repro: a plain descending scale must come out descending.
+
+    `subject_Am_57_39` of the committed `4-4_1bar_bar_2v` frame -- degrees
+    [5,4,3,2,...] over levels [0,-1,-2,-3,...], every step down by one diatonic
+    step. The old window-fitting realiser flipped the octave when the line left
+    the leader register's 14-semitone window, so its third and fourth notes came
+    out 60 then 71: a leap UP of eleven semitones where the composer wrote a step
+    down. Nothing that reads direction could survive that."""
+    degrees = [5, 4, 3, 2, 4, 3, 2, 1, 1, 1]
+    levels = [0, -1, -2, -3, -1, -2, -3, -4, 3, 3]
+    events = build_voice_events(
+        degrees=degrees,
+        pitch_levels=levels,
+        durations=[Fraction(1, 8)] * 10,
+        onset_offset=Fraction(0),
+        key="Am",
+        reference_reg=CHECKER_LEAD_REGISTER,
+    )
+    midis = [e.midi for e in events]
+    assert midis[:4] == [64, 62, 60, 59], midis
+    assert all(b < a for a, b in zip(midis[:4], midis[1:4])), (
+        f"the composer's descending scale must descend; got {midis[:4]}"
+    )
+
+
+def check_build_voice_events_rejects_a_contour_that_is_not_the_degrees() -> None:
+    """MUST REJECT: degrees and pitch levels that describe different lines.
+
+    Level 2 above an opening degree 1 is degree 3, never degree 2. A realiser that
+    took one and ignored the other would silently sound a line nobody wrote."""
+    try:
+        build_voice_events(
+            degrees=[1, 2],
+            pitch_levels=[0, 2],
+            durations=[Fraction(1, 4)] * 2,
+            onset_offset=Fraction(0),
+            key="C",
+            reference_reg=CHECKER_LEAD_REGISTER,
+        )
+    except AssertionError:
+        return
+    assert False, "an inconsistent (degree, pitch_level) pair must be refused"
+
+
+def check_build_voice_events_rejects_unanchored_pitch_levels() -> None:
+    """MUST REJECT: a contour not relative to its own head (pl[0] != 0).
+
+    The seat is the HEAD's; levels anchored elsewhere would seat the whole line
+    wrong, silently, which is how an answer's levels would arrive if a caller
+    forgot to normalise them."""
+    try:
+        build_voice_events(
+            degrees=[1, 2],
+            pitch_levels=[3, 4],
+            durations=[Fraction(1, 4)] * 2,
+            onset_offset=Fraction(0),
+            key="C",
+            reference_reg=CHECKER_LEAD_REGISTER,
+        )
+    except AssertionError:
+        return
+    assert False, "pitch levels not anchored on the head must be refused"
+
+
+def check_diatonic_positions_track_the_realised_line() -> None:
+    """The diatonic reading and the MIDI reading are one line -- and they are not
+    interchangeable. Two lines rising in parallel tenths hold ONE diatonic interval
+    and sound THREE semitone distances (27, 27, 28, classes 3, 3, 4), which is why
+    a semitone-class test cannot see a parallel chain (#0509)."""
+    hi_deg, lo_deg, levels = [1, 2, 3], [6, 7, 1], [0, 1, 2]
+    lead = build_voice_events(
+        degrees=hi_deg, pitch_levels=levels, durations=[Fraction(1, 4)] * 3,
+        onset_offset=Fraction(0), key="C", reference_reg=CHECKER_LEAD_REGISTER)
+    low = build_voice_events(
+        degrees=lo_deg, pitch_levels=levels, durations=[Fraction(1, 4)] * 3,
+        onset_offset=Fraction(0), key="C", reference_reg=CHECKER_CS_REGISTER)
+    pos_hi = diatonic_positions(
+        degrees=hi_deg, pitch_levels=levels, key="C", register=CHECKER_LEAD_REGISTER)
+    pos_lo = diatonic_positions(
+        degrees=lo_deg, pitch_levels=levels, key="C", register=CHECKER_CS_REGISTER)
+    assert [h - l for h, l in zip(pos_hi, pos_lo)] == [16, 16, 16], (pos_hi, pos_lo)
+    semitones = [h.midi - l.midi for h, l in zip(lead, low)]
+    assert semitones == [27, 27, 28], semitones
 
 
 # ---------------------------------------------------------------------------

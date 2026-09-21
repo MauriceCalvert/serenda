@@ -25,8 +25,10 @@ def _leader_onsets(durations: list[Fraction]) -> list[Fraction]:
 
 def viable_stretto_offsets(
     subject_degrees: list[int],
+    subject_pitch_levels: list[int],
     subject_durations: list[Fraction],
     answer_degrees: list[int],
+    answer_pitch_levels: list[int],
     answer_durations: list[Fraction],
     metre: tuple[int, int],
     key: str,
@@ -55,16 +57,20 @@ def viable_stretto_offsets(
         if offset > max_offset:
             break
         ss: OffsetResult = evaluate_stretto_offset(
-            leader_degrees=subject_degrees, leader_durations=subject_durations,
-            follower_degrees=subject_degrees, follower_durations=subject_durations,
+            leader_degrees=subject_degrees, leader_pitch_levels=subject_pitch_levels,
+            leader_durations=subject_durations,
+            follower_degrees=subject_degrees, follower_pitch_levels=subject_pitch_levels,
+            follower_durations=subject_durations,
             offset=offset, metre=metre, key=key,
             leader_alteration=subject_alteration, follower_alteration=subject_alteration,
         )
         if not ss.viable:
             continue
         sa: OffsetResult = evaluate_stretto_offset(
-            leader_degrees=subject_degrees, leader_durations=subject_durations,
-            follower_degrees=answer_degrees, follower_durations=answer_durations,
+            leader_degrees=subject_degrees, leader_pitch_levels=subject_pitch_levels,
+            leader_durations=subject_durations,
+            follower_degrees=answer_degrees, follower_pitch_levels=answer_pitch_levels,
+            follower_durations=answer_durations,
             offset=offset, metre=metre, key=key,
             leader_alteration=subject_alteration, follower_alteration=answer_alteration,
         )
@@ -75,8 +81,10 @@ def viable_stretto_offsets(
 
 def viable_inversion_stretto_offsets(
     subject_degrees: list[int],
+    subject_pitch_levels: list[int],
     subject_durations: list[Fraction],
     inversion_degrees: list[int],
+    inversion_pitch_levels: list[int],
     metre: tuple[int, int],
     key: str,
     subject_alteration: list[int] | None = None,
@@ -97,8 +105,10 @@ def viable_inversion_stretto_offsets(
         if offset > max_offset:
             break
         r: OffsetResult = evaluate_stretto_offset(
-            leader_degrees=subject_degrees, leader_durations=subject_durations,
-            follower_degrees=inversion_degrees, follower_durations=subject_durations,
+            leader_degrees=subject_degrees, leader_pitch_levels=subject_pitch_levels,
+            leader_durations=subject_durations,
+            follower_degrees=inversion_degrees, follower_pitch_levels=inversion_pitch_levels,
+            follower_durations=subject_durations,
             offset=offset, metre=metre, key=key,
             leader_alteration=subject_alteration, follower_alteration=None,
         )
