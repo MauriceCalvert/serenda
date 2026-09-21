@@ -56,15 +56,42 @@ def _free_tail_openings(
 ) -> _FreeTailOpenings:
     """Derive the free tail's register frame from the last repetition's handoff
     (`results[-1]`): the start pitch levels, the target pitch levels, each
-    voice's realised opening degree, and its `_compute_pl_range` bounds. The
-    leader is the last rep's leader; `pair_other` is the follower voice."""
+    voice's opening degree, and its `_compute_pl_range` bounds. The leader is
+    the last rep's leader; `pair_other` is the follower voice.
+
+    THE TAIL INHERITS THE PREVIOUS REPETITION'S FRAME ENTIRE -- its opening degree
+    as well as its opening octave (#0472). The frame is only a pl-zero reference,
+    and keeping it means three things line up that could not before:
+
+      * the tail OPENS where the repetition CLOSED. Its first knot is the carried
+        pitch level, and read in the repetition's own frame that level realises the
+        repetition's own last pitch, in BOTH voices. The former
+        `((open_deg - 1 + pl) % 7) + 1` re-derivation built a THIRD frame: it kept
+        the repetition's octave but took its degree modulo seven, so a carried level
+        that had walked past a seventh moved that voice's opening by whole octaves --
+        independently in each voice. The two could then open on opposite sides of each
+        other, which is #0472's crossing: the joint solve's hard non-crossing veto
+        runs from the SECOND position on (`solver_pair`: the DP SEEDS position 0 from
+        the two voices' first knots and tests no vertical there), so a crossed opening
+        is accepted by construction and survives to the emit gate, which rejects the
+        whole piece. One grid position long -- exactly the sighting every row of
+        #0472 records;
+      * `target_pitch_level` reads as written. It is `(0, 0)` and the spec says the
+        tail "settles near the final statement's own anchor"; pl zero is that anchor
+        only in the statement's own frame;
+      * the tail's stored frame is the repetition's, so the two lines are one line.
+
+    The DP seed remains untested by the solver's own veto; that is a second, deeper
+    hole recorded on #0472 and not repaired here (`solver_pair` is one file every
+    pair solve goes through). What is repaired is the seat that PRODUCED the crossed
+    seed."""
     prev: RepetitionResult = results[-1]
     start_upper_pl: int = prev.upper_pitch_levels[-1]
     start_lower_pl: int = prev.lower_pitch_levels[-1]
     target_upper_pl: int = spec.target_pitch_level[0]
     target_lower_pl: int = spec.target_pitch_level[1]
-    upper_open: int = ((prev.upper_opening_degree - 1 + start_upper_pl) % 7) + 1
-    lower_open: int = ((prev.lower_opening_degree - 1 + start_lower_pl) % 7) + 1
+    upper_open: int = prev.upper_opening_degree
+    lower_open: int = prev.lower_opening_degree
     pl_lo_u, pl_hi_u = _compute_pl_range(
         spec=spec, voice=leader_voice,
         opening_degree=upper_open, key=key,

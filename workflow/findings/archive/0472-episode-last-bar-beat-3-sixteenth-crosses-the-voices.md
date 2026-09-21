@@ -2,7 +2,7 @@
 id: 472
 slug: episode-last-bar-beat-3-sixteenth-crosses-the-voices
 severity: medium
-disposition: open
+disposition: implemented
 scope: episode (the seat that realises an episode's last bar)
 rules: [L004, L030]
 blocked_by: []
@@ -104,3 +104,76 @@ So the finding currently has **no live repro**, and the table above must not be 
 does not close it: the producing seat is unfixed and the gate will fire again. Whoever takes it
 should sweep first (the last sightings were 3 of 80 invention seeds) and work from a repro found
 on the tip, not from these rows.
+
+## Resolution (2026-09-21, `s/f0413-ep2`)
+
+**Implemented. The producing seat is found, traced and fixed; both live repros now compose,
+and the gate fires zero times over 22 cells.**
+
+### The sweep this finding asked for
+
+Two live repros on the tip, found before any code was written: `invention Am/1001` (bar 12
+beat 3, one sixteenth) on master's own behaviour, and `invention E/1126` (bar 20 beat 1) once
+this session's other work moved the geometry. Both are the documented shape -- the soprano
+below the bass for exactly ONE grid position, at the opening of an episode's directed free tail.
+
+### Root, traced. The first hypothesis was REFUTED by measurement, not by argument
+
+The obvious suspect was the SEAT: the solve is handed an UNSEATED `base_pos` while the emit
+stores `opening_octave + seat`, so two voices seated differently would be judged at pitches
+they do not sound. A trace line added for the purpose -- and kept, `L2e Episode bar N: free
+tail seats ...` -- shows **both seats are 0** at E/1126's bar-20 tail. Dead end, recorded so it
+is not walked again.
+
+The real seat is `render_free_tail_prep._free_tail_openings`, and it is two faults meeting:
+
+1. **The tail re-derived its opening degree as `((open_deg - 1 + carried_pl) % 7) + 1` while
+   keeping the repetition's OCTAVE** -- a third frame, neither the repetition's nor its own. The
+   `% 7` throws away the octave part of the carried pitch level, so a voice whose level had
+   walked past a seventh opened whole octaves from where it had just been -- **independently in
+   each voice**. Two voices moved by different octaves can open on opposite sides of each other.
+   The same expression also meant `target_pitch_level = (0, 0)`, documented as "settles near the
+   final statement's own anchor", was not read in the statement's frame, so the tail was not
+   aiming where the spec says it aims.
+2. **Nothing downstream catches a crossed OPENING.** `solver_pair` seeds DP position 0 from the
+   two voices' first knots (`cost_map[0][seed] = 0.0`) and tests no vertical there; its spacing,
+   unison and crossing vetoes all live inside `for p in range(1, n)`. So the hard non-crossing
+   veto runs from the SECOND position on, a crossed opening is accepted by construction, and the
+   emit gate `_assert_no_episode_crossing` -- which correctly refuses to repair it -- rejects the
+   whole piece. **That is why every sighting is exactly one grid position long**, and why the
+   position moves with the geometry while the shape never does.
+
+`render_knots_build._uncrossed_span_knots` states the guarantee that fails here: "the pair
+solve's hard non-crossing veto refuses a crossed realisation, and the emit gate proves none
+survives". It is true from position 1 on.
+
+### What changed
+
+`_free_tail_openings` takes the previous repetition's opening degrees unchanged, so **the tail
+inherits the repetition's frame entire, octave and degree.** Its first knot is the carried pitch
+level, and read in that frame the level realises the repetition's own last pitch, in both voices
+-- so an uncrossed close is an uncrossed tail opening, by construction, and `target_pitch_level`
+reads as written.
+
+### Residual, stated and NOT repaired here
+
+Fault 2 stands: the pair solve's DP seed is still untested by the solver's own vetoes, so any
+other caller that hands it a crossed pair of opening knots produces the same breach. Repairing
+it means pruning the seed inside `solver_pair.py` -- the one file every pair solve in the engine
+goes through, and a change there is its own measured piece of work with its own yield sweep.
+This session fixed the seat that PRODUCED the crossed seed, which is where all recorded
+sightings sit, and leaves the general hole named rather than silent. The emit gate is untouched
+(D010: never loosen the assert) and remains the proof.
+
+### Confirming composes
+
+`invention Am/1001`: was a hard refusal on this gate; now **37 bars, 0 errors**.
+`invention E/1126`: **41 bars, 0 errors**.
+Over invention C/G/Am/Dm x seeds 1000-1002 and duetto C seeds 1000-1009 -- 22 cells -- this gate
+fires **zero** times.
+
+Blind Bob read Am/1001 and refused the PIECE, for a cause outside this finding: at each of the
+three lower-voice subject entries the countersubject has sunk into the subject's own octave and
+strikes unisons with it, *"the two parts are being placed against a chord rather than against
+each other"*. That is the entry/countersubject register, the #0466 class the register campaign
+already owns, and it is what the piece owes next -- not this gate.
