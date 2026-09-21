@@ -19,9 +19,10 @@ Determinism (A005): every pitch is a function of the drawn cell and the grid; no
 
 from fractions import Fraction
 
-from common.domain import Note
+from common.domain import Note, RootPin
 from register.skeleton import PosMidi
 from realizer.spun_cell import _SUPPORT_OFFSETS, RawNote
+from realizer.spun_request import owes_root
 from realizer.spun_vertical import (
     _FIG_V,
     _consonance_rank,
@@ -109,7 +110,8 @@ def _ranked_support_positions(
                 continue
             if not on_own_side(midi=m, clear_midi=clear_midi, fig_is_upper=fig_is_upper):
                 continue
-            if m % 12 in raised_pcs:            # never drone on an applied-dominant leading tone
+            # never drone on an applied-dominant leading tone
+            if m % 12 in raised_pcs:  # lawcheck: L028 midi -> pitch class
                 continue
             cands.append((pos, _consonance_rank(fig_midi - m)))
     assert cands, (
@@ -120,8 +122,8 @@ def _ranked_support_positions(
     )
     target: int = prev_pos if prev_pos is not None else base_pos
     # The pin is owed only when the FIGURE does not itself state the root this beat: its precise
-    # condition is "the figure's sounding pitch-class is not the root", not the `fig_is_upper` proxy
-    # the caller uses. Where the figure already sounds the root (a cadential bass, a root-opening
+    # condition is "the figure's sounding pitch-class is not the root", not the register proxy the
+    # plan's pin answers. Where the figure already sounds the root (a cadential bass, a root-opening
     # figure), forcing the low voice onto it too collapses the two voices into a unison/octave
     # (voice_unison, #0325) -- so the pin stands down, the figure having already discharged it.
     owe_root: bool = state_root and (fig_midi % 12) != (pos_midi(base_pos) % 12)  # lawcheck: L028 midi -> pitch class
@@ -133,7 +135,8 @@ def _ranked_support_positions(
         # AND only where the figure is not already on the root -- so a support on the root is a
         # 3rd/10th against the figure's third, an imperfect consonance, never a unison. ``base_pos``
         # is this voice's root seat, so a diatonic-octave of it IS the root. Constant 1 when not
-        # owed, leaving the sort below byte-identical.
+        # owed, leaving the sort below byte-identical. ``state_root`` is the PLAN's pin read
+        # through ``owes_root``, never a register test re-derived here (#0381).
         0 if (owe_root and (ps[0] - base_pos) % 7 == 0) else 1,  # lawcheck: L028 diatonic-octave of the root seat
         ps[1],                                          # an imperfect consonance first
         _clearance_rank(midi=pos_midi(ps[0]), clear_midi=clear_midi,
@@ -146,7 +149,7 @@ def _ranked_support_positions(
         # a triad (and off the elaborate path), so the term is a constant and the sort byte-identical.
         0 if (pos_midi(ps[0]) % 12) in want else 1,  # lawcheck: L028 midi -> pitch class
         0 if abs(ps[0] - base_pos) <= _SUPPORT_BAND else 1,  # then stay near the register seat
-        0 if (ps[0] - base_pos) % 7 == 0 else 1,        # then the root
+        0 if (ps[0] - base_pos) % 7 == 0 else 1,  # lawcheck: L028 diatonic-octave residue: the root
         abs(ps[0] - target),                            # then voice-led (stepwise)
     ))
     return [pos for pos, _c in ranked]
@@ -155,7 +158,8 @@ def _ranked_support_positions(
 def spin_bar_support(
     *, fig_notes: list[RawNote], sup_base_pos: int, fig_is_upper: bool,
     strong_onsets: list[Fraction], bar_end: Fraction, inst_low: int, inst_high: int,
-    prev_pos: int | None, pos_midi: PosMidi, raised_pcs: frozenset[int] = frozenset(),
+    prev_pos: int | None, pos_midi: PosMidi, root_pin: "RootPin | None",
+    raised_pcs: frozenset[int] = frozenset(),
     prev_fig: tuple[Note, ...] = (), prev_sup: tuple[Note, ...] = (),
 ) -> tuple[list[RawNote], int]:
     """One bar's support voice: a chord tone per strong beat, held to the next strong beat (or the
@@ -165,6 +169,10 @@ def spin_bar_support(
     hidden octaves/fifths (#0163 class 1). ``raised_pcs`` (the slot's applied-dominant leading tone)
     is kept out of the drone (see _ranked_support_positions). Returns the notes and the last support
     position (threaded to the next bar for voice-leading).
+
+    ``root_pin`` is the PLAN's root statement for this window's support voice, or None where it
+    owes none (#0381): the planner stamps the family's rule, the span renderer resolves it per
+    window, and this loop only asks ``owes_root`` which onset states it -- no register test here.
 
     ``prev_fig`` / ``prev_sup`` are the PREVIOUS bar's (or span's) closing figure and support notes,
     the SpunCarry the span renderer threads. They SEED the detector's two lines, so a support that
@@ -184,10 +192,11 @@ def spin_bar_support(
             clear_midi=clear_midi, base_pos=sup_base_pos, fig_is_upper=fig_is_upper,
             prev_pos=prev, inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi,
             raised_pcs=raised_pcs,
-            # Honour the RootPin on the slot ANCHOR only: an upper-led figure opens on its third,
-            # so this held low voice owes the root at the bar's first strong beat, where that
-            # opening third makes the root a consonant 3rd/10th (spun_support docstring, root_pin.md).
-            state_root=(fig_is_upper and j == 0))
+            # Honour the planned RootPin at this window's FIRST strike: an upper-led figure opens
+            # on its third, so this held low voice owes the root there, where that opening third
+            # makes the root a consonant 3rd/10th (root_pin.md). Which windows, and which voice,
+            # is the planner's stamped rule -- read, never re-derived (#0381).
+            state_root=owes_root(pin=root_pin, onset_index=j))
         pos: int = _first_parallel_free(
             ranked=ranked, onset=onset, dur=end - onset, prev_notes=notes,
             fig_objs=fig_objs, pos_midi=pos_midi, seed_objs=prev_sup)

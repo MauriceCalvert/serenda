@@ -82,8 +82,8 @@ def _make_moving_peer(
             fig_notes=req.fig_notes, peer_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
             peer_onsets=_window_onsets(req=req, pattern=pattern, rates=rates),
             bar_end=req.bar_end, metre=req.metre, inst_low=req.inst_low, inst_high=req.inst_high,
-            prev_pos=req.prev_pos, pos_midi=req.pos_midi, raised_pcs=req.raised_pcs,
-            quality_pcs=req.quality_pcs,
+            prev_pos=req.prev_pos, pos_midi=req.pos_midi, root_pin=req.root_pin,
+            raised_pcs=req.raised_pcs, quality_pcs=req.quality_pcs,
             approach_midi=approach_midi, window=window,
             # A window opening INSIDE the bar: its first onset is a line onset onto the new chord, not a
             # second downbeat (prelude_break_plan.md S5.3 B3 refit (f)).

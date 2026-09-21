@@ -46,7 +46,12 @@ from realizer.spun_carry import (
 )
 from realizer.realize_window import ChordWindow, bar_windows
 from realizer.spun_cell import RawNote
-from realizer.spun_request import SecondVoice, SecondVoiceRequest, window_strikes
+from realizer.spun_request import (
+    SecondVoice,
+    SecondVoiceRequest,
+    window_root_pin,
+    window_strikes,
+)
 from realizer.spun_seat import _bar_bases
 from register.seat_window import cell_reach
 from register.skeleton import PosMidi
@@ -110,6 +115,12 @@ def render_spun_span(
         f"{label} span carries no cell -- the planner must draw the mined gesture and "
         "carry it on the FigurationSpec (A005); an empty cell means the executor ran "
         "without its planner draw. Fix the planner."
+    )
+    assert spec.root_pin is not None, (
+        f"{label} span at bar {spec.start_bar} carries no root-pin rule -- the planner must stamp "
+        f"one on EVERY spun span (planner.root_pin.stamp_root_pins, whose family table must name "
+        f"this family). An unstamped span would silently owe no root statement, which is a "
+        f"degrade, not a default (#0381, L030). Fix the planner's table, never default here."
     )
     roles: SpanRoles = span_roles(
         spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
@@ -186,6 +197,12 @@ def _spin_window(
         quality_pcs=(quality_tone_pcs(chord_pcs=slot.chord_pcs, root_pc=slot.root_pc)
                      if spec.elaborate else frozenset()),
         chord_pcs=slot.chord_pcs,
+        # The PLANNED root statement for this window's second voice (#0381): the planner stamped
+        # the family's rule on the span, and this is the one place it becomes a pin. The families
+        # read it; none of them re-derives which voice owes the root or on which onset.
+        root_pin=window_root_pin(
+            rule=spec.root_pin, slot=slot, second_voice=roles.walk_voice,
+            win_start=window.win_start, bar_start=bar_start),
         prev_fig=seam.tail(voice=roles.fig_voice),
         prev_sup=seam.tail(voice=roles.walk_voice),
     ))
@@ -207,8 +224,8 @@ def _strong_beat_support(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
         fig_notes=req.fig_notes, sup_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
         strong_onsets=window_strikes(req),
         bar_end=req.bar_end, inst_low=req.inst_low, inst_high=req.inst_high,
-        prev_pos=req.prev_pos, pos_midi=req.pos_midi, raised_pcs=req.raised_pcs,
-        prev_fig=req.prev_fig, prev_sup=req.prev_sup)
+        prev_pos=req.prev_pos, pos_midi=req.pos_midi, root_pin=req.root_pin,
+        raised_pcs=req.raised_pcs, prev_fig=req.prev_fig, prev_sup=req.prev_sup)
 
 
 def _render_spun_gesture_span(

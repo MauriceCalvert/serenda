@@ -54,7 +54,8 @@ def _request(*, prev_pos: int | None = _PREV_POS) -> SecondVoiceRequest:
         bar_start=Fraction(0), bar_end=Fraction(1), bar_span=(Fraction(0), Fraction(1)),
         metre=(4, 4),
         inst_low=_LOW, inst_high=_HIGH, prev_pos=prev_pos, pos_midi=key_pos_midi("C"),
-        raised_pcs=frozenset(), quality_pcs=frozenset(), chord_pcs=frozenset(), prev_fig=(), prev_sup=())
+        raised_pcs=frozenset(), quality_pcs=frozenset(), chord_pcs=frozenset(), root_pin=None,
+        prev_fig=(), prev_sup=())
 
 
 def check_every_second_voice_accepts_the_orchestrator_request():

@@ -25,10 +25,11 @@ the peer is byte-identical.
 
 from fractions import Fraction
 
-from common.domain import Note
+from common.domain import Note, RootPin
 from register.skeleton import PosMidi
 from realizer.spun_cell import RawNote
 from realizer.spun_peer_change import change_rank
+from realizer.spun_request import owes_root
 from realizer.spun_vertical import (
     _FIG_V,
     _consonance_rank,
@@ -139,7 +140,7 @@ def _band_candidates(
 
 def _ranked_peer_positions(
     *, fig_midi: int, clear_midi: int, base_pos: int, fig_is_upper: bool,
-    prev_pos: int | None, fig_dir: int, is_strong: bool, is_downbeat: bool,
+    prev_pos: int | None, fig_dir: int, is_strong: bool, states_root: bool,
     inst_low: int, inst_high: int, pos_midi: PosMidi, prev_dir: int = 0,
     raised_pcs: frozenset[int] = frozenset(), want: frozenset[int] = frozenset(),
     approach_midi: int | None = None, window: "tuple[int, int] | None" = None,
@@ -158,8 +159,10 @@ def _ranked_peer_positions(
     consonances is admitted (idiomatic). Among equal moves the peer prefers CONTRARY motion to the
     figure then actually moving. A005: pure function of the grid.
 
-    **On the BAR'S DOWNBEAT, when the peer is the LOWER voice, it states the chord's ROOT IN ITS
-    OWN REGISTER** -- the functional bass, added 2026-08-05 (campaign section 5.15). This ranking had no
+    **On the PINNED onset -- the bar-starting window's first, when the peer is the plan's root
+    voice -- it states the chord's ROOT IN ITS OWN REGISTER** -- the functional bass, added
+    2026-08-05 (campaign section 5.15); ``states_root`` is that pin, resolved once by the span
+    renderer and read here, never re-derived from a register name (#0381, D011). This ranking had no
     root term at all, so the bass took whichever chord tone voice-led most smoothly and the
     engine's harmony was heard permanently inverted: the lowest sounding voice stated the planned
     root on 1.7% of bars, which is Bob's blind "functional support is absent throughout, which is
@@ -171,8 +174,8 @@ def _ranked_peer_positions(
     then picks WHICH octave of that root: the one nearest `base_pos`, the bass's own seat for this
     bar. Ranking roots by distance to the PREVIOUS note instead let the line climb to whichever
     octave voice-led most cheaply and stay there -- the right pitch class in the wrong register,
-    measured at 4.1% -> 23.9% of bars sitting at G3 or above. Both apply to the downbeat ONLY,
-    leaving the rest of the bar the free counter-line it was.
+    measured at 4.1% -> 23.9% of bars sitting at G3 or above. Both apply to the PINNED onset
+    ONLY, leaving the rest of the bar the free counter-line it was.
 
     ``prev_dir`` is the peer's OWN previous direction, and it is what makes that free counter-line
     a LINE. Everywhere the root branch does not reach, every objective here was local to one onset
@@ -242,7 +245,7 @@ def _ranked_peer_positions(
         # it when every in-window candidate parallels (a wider leap beats a parallel perfect, #0278).
         # 0 (unset -- off the scripted path) is a constant, so the sort is byte-identical there.
         in_window: int = 0 if (window is None or window[0] <= pos_midi(pos) <= window[1]) else 1
-        if is_downbeat and fig_is_upper:   # the peer is the BASS exactly when the figure is upper
+        if states_root:   # the plan pinned this onset's root to THIS voice (the functional bass)
             # `seat` before `step`: state the root NEAREST THE REGISTER SEAT, not the one nearest
             # the previous note. `base_pos` is the bass's own seat for this bar's chord, chosen in
             # this voice's compass, so it IS the register authority; ranking roots by distance to
@@ -285,7 +288,8 @@ def spin_bar_peer(
     *, fig_notes: list[RawNote], peer_base_pos: int, fig_is_upper: bool,
     peer_onsets: list[Fraction], bar_end: Fraction, metre: tuple[int, int],
     inst_low: int, inst_high: int, prev_pos: int | None, pos_midi: PosMidi,
-    raised_pcs: frozenset[int] = frozenset(), quality_pcs: frozenset[int] = frozenset(),
+    root_pin: "RootPin | None", raised_pcs: frozenset[int] = frozenset(),
+    quality_pcs: frozenset[int] = frozenset(),
     approach_midi: int | None = None, window: "tuple[int, int] | None" = None,
     change_pcs: frozenset[int] = frozenset(),
 ) -> tuple[list[RawNote], int]:
@@ -295,8 +299,8 @@ def spin_bar_peer(
     candidate is parallel-vetoed by the checker's OWN D013 authority (find_pair_parallels,
     sustain-aware, _first_parallel_free) -- the SAME single source of truth every other generator
     uses (L017), so a sustained note over the moving figure cannot slide into hidden
-    octaves/fifths. The DOWNBEAT states the chord's ROOT when the peer is the
-    lower voice (the functional bass, 2026-08-05); other strong beats land on chord tones
+    octaves/fifths. The PINNED onset states the chord's ROOT (``root_pin``, the
+    plan's own functional bass, 2026-08-05); other strong beats land on chord tones
     consonant with the figure; weak 8ths admit stepwise passing tones; the line never crosses the
     figure. Returns the notes + last pos.
 
@@ -312,7 +316,12 @@ def spin_bar_peer(
 
     ``change_pcs`` is the chord of a window that starts INSIDE the bar (the half-bar clock): its first
     onset is then a line onset onto that chord, not the bar's downbeat (`_ranked_peer_positions`).
-    Empty for a window that starts the bar, which ranks exactly as before."""
+    Empty for a window that starts the bar, which ranks exactly as before.
+
+    ``root_pin`` is the PLAN's root statement for this window's peer, or None where it owes none
+    (#0381). The moving peer's rule is stamped as "only a window that STARTS its bar", which is
+    exactly what the B3 refit's ``change_pcs`` test used to say inline, so a mid-bar window arrives
+    with no pin and its first onset stays a line onset."""
     notes: list[RawNote] = []
     prev: int | None = prev_pos
     # The peer's own direction, restarted each bar so no cross-bar state is threaded: the first
@@ -333,7 +342,8 @@ def spin_bar_peer(
             fig_midi=_fig_sounding(fig_notes=fig_notes, onset=onset), clear_midi=clear_midi,
             base_pos=peer_base_pos, fig_is_upper=fig_is_upper, prev_pos=prev,
             fig_dir=_fig_dir_at(fig_notes=fig_notes, onset=onset, prev_onset=prev_onset),
-            is_strong=is_strong_beat_onset(onset, metre), is_downbeat=(j == 0 and not change_pcs),
+            is_strong=is_strong_beat_onset(onset, metre),
+            states_root=owes_root(pin=root_pin, onset_index=j),
             inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi, prev_dir=prev_dir,
             raised_pcs=raised_pcs, want=frozenset(want),
             approach_midi=approach_midi if j == len(peer_onsets) - 1 else None, window=window,

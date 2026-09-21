@@ -358,7 +358,7 @@ def _request(*, window: tuple[Fraction, Fraction], bar: tuple[Fraction, Fraction
         fig_notes=fig, base_pos=24, fig_is_upper=True, bar_start=window[0], bar_end=window[1],
         bar_span=bar, metre=metre, inst_low=29, inst_high=89, prev_pos=None,
         pos_midi=key_pos_midi("C"), raised_pcs=frozenset(), quality_pcs=frozenset(),
-        chord_pcs=frozenset(), prev_fig=(), prev_sup=())
+        chord_pcs=frozenset(), root_pin=None, prev_fig=(), prev_sup=())
 
 
 def check_a_held_support_strikes_a_window_start_even_on_a_weak_beat() -> None:
@@ -386,11 +386,11 @@ def check_the_peer_attacks_a_window_start_and_reads_nothing_outside_it() -> None
     assert onsets[0] == Fraction(1, 2) and all(Fraction(1, 2) <= o < 1 for o in onsets)
 
 
-def _ranked(*, prev_pos: int, fig_midi: int, change_pcs: frozenset[int], is_downbeat: bool) -> list[int]:
+def _ranked(*, prev_pos: int, fig_midi: int, change_pcs: frozenset[int], states_root: bool) -> list[int]:
     # C major; the peer is the bass (the figure above it), seated on G2 (position 18).
     return _ranked_peer_positions(
         fig_midi=fig_midi, clear_midi=fig_midi, base_pos=18, fig_is_upper=True, prev_pos=prev_pos,
-        fig_dir=0, is_strong=True, is_downbeat=is_downbeat, inst_low=29, inst_high=89,
+        fig_dir=0, is_strong=True, states_root=states_root, inst_low=29, inst_high=89,
         pos_midi=key_pos_midi("C"), change_pcs=change_pcs)
 
 
@@ -399,14 +399,14 @@ def check_a_change_onset_is_a_line_onset_never_a_tritone() -> None:
     pos_midi = key_pos_midi("C")
     # From B2 under a D5 figure the downbeat's ranking takes F2 -- a tritone down, the imperfect
     # consonance nearest the seat. The change onset ranks the tritone out.
-    as_downbeat = _ranked(prev_pos=20, fig_midi=74, change_pcs=frozenset(), is_downbeat=True)
+    as_downbeat = _ranked(prev_pos=20, fig_midi=74, change_pcs=frozenset(), states_root=True)
     assert abs(pos_midi(as_downbeat[0]) - pos_midi(20)) % 12 == 6, "the fixture must reach a tritone"
-    as_change = _ranked(prev_pos=20, fig_midi=74, change_pcs=g_major, is_downbeat=False)
+    as_change = _ranked(prev_pos=20, fig_midi=74, change_pcs=g_major, states_root=False)
     assert abs(pos_midi(as_change[0]) - pos_midi(20)) % 12 != 6, pos_midi(as_change[0])
     # From C3 under a D5 figure: B2, a chord tone a step below, over the downbeat's seat-nearest pick.
-    step = _ranked(prev_pos=21, fig_midi=74, change_pcs=g_major, is_downbeat=False)
+    step = _ranked(prev_pos=21, fig_midi=74, change_pcs=g_major, states_root=False)
     assert pos_midi(step[0]) == 47, pos_midi(step[0])
-    assert pos_midi(_ranked(prev_pos=21, fig_midi=74, change_pcs=frozenset(), is_downbeat=True)[0]) != 47
+    assert pos_midi(_ranked(prev_pos=21, fig_midi=74, change_pcs=frozenset(), states_root=True)[0]) != 47
 
 
 # --- the draw gate ---------------------------------------------------------------------------------

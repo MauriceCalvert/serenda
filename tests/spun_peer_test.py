@@ -12,9 +12,15 @@ NOT a hand-rolled attack-sampled copy (finding 0163).
 from fractions import Fraction
 
 from checker.piece_checker import find_pair_parallels
+from common.constants import (
+    ROOT_PIN_WINDOW_BAR_START,
+    ROOT_PIN_WINDOW_EVERY,
+    ROOT_PIN_WINDOW_NONE,
+)
 from common.constants_two_voice_texture import CARRIER_SWAP_COPRIME_BARS
-from common.domain import Note
+from common.domain import HarmonicSlot, Note, RootPin, RootPinRule
 from realizer.spun_peer import peer_onsets_in_bar, spin_bar_peer
+from realizer.spun_request import window_root_pin
 from realizer.spun_vertical import _first_parallel_free
 
 # A representative 4/4 slot-weight profile (the mined shape: downbeat highest, strong beats next,
@@ -25,6 +31,11 @@ _RATES_44: tuple[float, ...] = (
 # A full 4/4 pattern (every slot), so the pitch tests below drive the peer at the figure's own
 # onsets (capped at the figure). The rhythm tests pass their own drawn pattern.
 _FULL_44: tuple[int, ...] = tuple(range(16))
+# One bar of C major, for the pin-resolve checks: only `root_pc` is read off it.
+_SLOT: HarmonicSlot = HarmonicSlot(
+    start=Fraction(0), end=Fraction(1), local_key="C", function="T", numeral="I",
+    root_pc=0, chord_pcs=frozenset({0, 4, 7}), raised_natural_pcs=frozenset(),
+    is_dominant_prep=False)
 
 
 def _pm(p: int) -> int:
@@ -32,12 +43,16 @@ def _pm(p: int) -> int:
 
 
 def _run_peer(fig_raw, fig_is_upper, base_pos, bar_start, bar_end, pattern=_FULL_44):
+    """One bar of peer, with the ROOT PIN the planner stamps for a bar-starting window whose peer
+    is the register bass (#0381) -- i.e. exactly where the figure leads above it. A bass-led figure
+    leaves the peer above, so the plan pins it nothing and `root_pin` stays None."""
     onsets = peer_onsets_in_bar(
         bar_start=bar_start, bar_end=bar_end, metre=(4, 4), fig_notes=fig_raw,
         pattern=pattern, rates=_RATES_44)
     notes, _ = spin_bar_peer(
         fig_notes=fig_raw, peer_base_pos=base_pos, fig_is_upper=fig_is_upper, peer_onsets=onsets,
-        bar_end=bar_end, metre=(4, 4), inst_low=0, inst_high=127, prev_pos=None, pos_midi=_pm)
+        bar_end=bar_end, metre=(4, 4), inst_low=0, inst_high=127, prev_pos=None, pos_midi=_pm,
+        root_pin=RootPin(voice=1, onset=bar_start, root_pc=0) if fig_is_upper else None)
     return notes
 
 
@@ -187,7 +202,7 @@ def check_the_downbeat_bass_takes_the_root_NEAREST_ITS_SEAT():
         "the fixture must make the two roots equally consonant, or it tests consonance")
     ranked = _ranked_peer_positions(
         fig_midi=87, clear_midi=87, base_pos=0, fig_is_upper=True,
-        prev_pos=4, fig_dir=0, is_strong=True, is_downbeat=True,
+        prev_pos=4, fig_dir=0, is_strong=True, states_root=True,
         inst_low=0, inst_high=127, pos_midi=_pm)
     assert 0 in ranked and 7 in ranked, f"both roots must be candidates; got {ranked}"
     assert ranked[0] == 0, (
@@ -220,7 +235,7 @@ def check_the_downbeat_bass_leaps_to_a_clean_root_over_a_near_non_root():
         "the near root octave (7) must be figure-blocked, else a clean near root defeats the test")
     ranked = _ranked_peer_positions(
         fig_midi=87, clear_midi=74, base_pos=0, fig_is_upper=True,
-        prev_pos=7, fig_dir=0, is_strong=True, is_downbeat=True,
+        prev_pos=7, fig_dir=0, is_strong=True, states_root=True,
         inst_low=0, inst_high=127, pos_midi=_pm)
     assert 0 in ranked and 6 in ranked, f"both the far root and the near non-root must be candidates; got {ranked}"
     assert ranked[0] == 0, (
@@ -228,7 +243,7 @@ def check_the_downbeat_bass_leaps_to_a_clean_root_over_a_near_non_root():
         f"got {ranked[0]} (ranked {ranked[:5]})")
 
 
-def check_the_root_preference_is_downbeat_only():
+def check_the_root_preference_is_the_pinned_onset_only():
     """It must not flatten the counter-line into a root drone -- the rest of the bar stays the
     free moving peer. Falsifiable: applying the term to every onset would return one repeated
     root position across the whole running bar."""
@@ -249,25 +264,43 @@ def check_the_root_preference_never_admits_a_strong_beat_clash():
     fig_midi = _pm(0)                                        # figure on the root, one octave up
     ranked = _ranked_peer_positions(
         fig_midi=fig_midi, clear_midi=fig_midi, base_pos=-7, fig_is_upper=True,
-        prev_pos=None, fig_dir=0, is_strong=True, is_downbeat=True,
+        prev_pos=None, fig_dir=0, is_strong=True, states_root=True,
         inst_low=0, inst_high=127, pos_midi=_pm)
     best = ranked[0]
     assert _consonance_rank(fig_midi - _pm(best)) == 0, (
         f"the downbeat bass must still be consonant against the figure; position {best} is not")
 
 
-def check_the_peer_is_not_forced_to_the_root_when_it_is_the_upper_voice():
-    """The rule is about the BASS. When the figure is bass-led the peer is above it and keeps its
-    free counter-line ranking. Falsifiable: keying the term on the downbeat alone, without the
-    voice test, would pin the upper peer to a root too."""
-    from realizer.spun_peer import _ranked_peer_positions
-    lower = _ranked_peer_positions(
-        fig_midi=_pm(-14), clear_midi=_pm(-14), base_pos=0, fig_is_upper=False,
-        prev_pos=3, fig_dir=1, is_strong=True, is_downbeat=True,
-        inst_low=0, inst_high=127, pos_midi=_pm)
-    assert lower, "the upper peer must still rank candidates"
-    assert (lower[0] - 0) % 7 != 0 or lower[0] == 3, (
-        "an upper peer must be ranked by its own melodic keys, not pinned to a root")
+def check_the_peer_is_not_pinned_when_it_is_the_upper_voice():
+    """The rule is about the BASS, and since #0381 that test lives ONCE, in the plan's pin resolve
+    -- `_ranked_peer_positions` is handed the answer, it does not re-derive it. When the figure is
+    bass-led the peer is the upper voice, is not the rule's `voice`, and gets no pin at all.
+
+    Falsifiable: resolving the pin without the voice test returns a pin here, which is exactly the
+    `is_downbeat and fig_is_upper` coupling this wire replaced."""
+    rule = RootPinRule(voice=1, windows=ROOT_PIN_WINDOW_EVERY)   # the register bass is voice 1
+    upper_peer = window_root_pin(
+        rule=rule, slot=_SLOT, second_voice=0, win_start=Fraction(0), bar_start=Fraction(0))
+    assert upper_peer is None, (
+        f"an upper peer is not the plan's root voice and must get no pin; got {upper_peer}")
+    lower_peer = window_root_pin(
+        rule=rule, slot=_SLOT, second_voice=1, win_start=Fraction(0), bar_start=Fraction(0))
+    assert lower_peer is not None and lower_peer.root_pc == _SLOT.root_pc, (
+        f"the register bass IS the plan's root voice and must get the slot's root; got {lower_peer}")
+
+
+def check_a_mid_bar_window_pins_the_peer_nothing():
+    """The moving peer's own onset rule, now planner data: only a window that STARTS its bar
+    carries the pin, because a mid-bar window's first onset is a LINE onset onto the new chord
+    (prelude_break_plan.md S5.3, the B3 refit (f)). Falsifiable: the held families' `every` rule
+    DOES pin the same mid-bar window, so this is the rule and not the geometry."""
+    at_half = dict(slot=_SLOT, second_voice=1, win_start=Fraction(1, 2), bar_start=Fraction(0))
+    assert window_root_pin(rule=RootPinRule(voice=1, windows=ROOT_PIN_WINDOW_BAR_START), **at_half) is None, (
+        "the peer's mid-bar window must carry no root pin")
+    assert window_root_pin(rule=RootPinRule(voice=1, windows=ROOT_PIN_WINDOW_EVERY), **at_half) is not None, (
+        "a held family's mid-bar window DOES carry one -- the difference is the rule, not the bar")
+    assert window_root_pin(rule=RootPinRule(voice=1, windows=ROOT_PIN_WINDOW_NONE), **at_half) is None, (
+        "the locked parallel shadow carries no root pin anywhere")
 
 
 def check_first_parallel_free_rejects_a_paralleling_candidate():
@@ -329,7 +362,7 @@ def check_approach_leans_the_close_toward_the_planned_entry():
     assert _consonance_rank(87 - _pm(0)) == _consonance_rank(87 - _pm(7)) == 0, (
         "the fixture must make the two roots equally consonant, or it tests consonance")
     common = dict(fig_midi=87, clear_midi=87, base_pos=0, fig_is_upper=True,
-                  prev_pos=4, fig_dir=0, is_strong=True, is_downbeat=True,
+                  prev_pos=4, fig_dir=0, is_strong=True, states_root=True,
                   inst_low=0, inst_high=127, pos_midi=_pm)
     plain = _ranked_peer_positions(**common)
     to_high = _ranked_peer_positions(**common, approach_midi=_pm(7))
@@ -355,7 +388,7 @@ def check_approach_never_beats_the_safety_keys():
     assert clears_the_figure(midi=_pm(0), clear_midi=74, fig_is_upper=True), "the far root must clear"
     ranked = _ranked_peer_positions(
         fig_midi=87, clear_midi=74, base_pos=0, fig_is_upper=True,
-        prev_pos=7, fig_dir=0, is_strong=True, is_downbeat=True,
+        prev_pos=7, fig_dir=0, is_strong=True, states_root=True,
         inst_low=0, inst_high=127, pos_midi=_pm, approach_midi=_pm(7))
     assert ranked[0] == 0, (
         f"approach must not buy the figure-blocked octave 7 (nor the non-root 6) to reach the "
@@ -374,7 +407,7 @@ def check_peer_candidates_span_the_whole_band_not_just_a_sixth_of_prev():
     from realizer.spun_peer import _ranked_peer_positions, _PEER_MAX_STEP, _PEER_BAND
     ranked = _ranked_peer_positions(
         fig_midi=_pm(20), clear_midi=_pm(20), base_pos=0, fig_is_upper=True,
-        prev_pos=0, fig_dir=0, is_strong=True, is_downbeat=False,
+        prev_pos=0, fig_dir=0, is_strong=True, states_root=False,
         inst_low=0, inst_high=127, pos_midi=_pm)
     steps = [abs(p - 0) for p in ranked]
     assert max(steps) > _PEER_MAX_STEP, (

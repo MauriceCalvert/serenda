@@ -8,7 +8,8 @@ The fifth second voice on `render_spun_span`'s seam (A007). It differs from the 
 attack is a SHORT strike -- an eighth per quarter beat in 4/4, as 850 notates its bass (eighth,
 eighth rest) -- so the bass kicks rather than holds. It chooses its pitches with the support's own
 candidate authority (`_ranked_support_positions`: compass, own side of the figure, the applied-
-dominant leading-tone exclusion, imperfect consonance first, the RootPin on the bar's first beat)
+dominant leading-tone exclusion, imperfect consonance first, the planned RootPin on the window's
+first beat)
 re-ordered so a LEAP from the previous strike comes before a step, and vetoes every candidate
 against the checker's parallel authority exactly as the support does (`_first_parallel_free`,
 seeded with the seam carry) -- the design's own first follow-on fault, closed at source.
@@ -23,7 +24,7 @@ from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
 from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
 from realizer.spun_cell import RawNote
 from realizer.spun_gesture import render_spun_span
-from realizer.spun_request import SecondVoiceRequest
+from realizer.spun_request import SecondVoiceRequest, owes_root
 from realizer.spun_support import _ranked_support_positions
 from realizer.spun_vertical import _FIG_V, _fig_sounding, _first_parallel_free, figure_clear_midi
 from register.skeleton import PosMidi
@@ -89,9 +90,10 @@ def _leaping_bass(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
             base_pos=req.base_pos, fig_is_upper=req.fig_is_upper, prev_pos=prev,
             inst_low=req.inst_low, inst_high=req.inst_high, pos_midi=req.pos_midi,
             raised_pcs=req.raised_pcs, want=req.quality_pcs,
-            # The RootPin on the bar's first beat only, as the held support honours it: an
-            # upper-led figure opens on its third, so the bass owes the root there.
-            state_root=(req.fig_is_upper and j == 0))
+            # The planned RootPin on this window's first beat only, as the held support honours it
+            # at its first strike: an upper-led figure opens on its third, so the bass owes the
+            # root there. The rule is the planner's stamp, read here, never re-derived (#0381).
+            state_root=owes_root(pin=req.root_pin, onset_index=j))
         ordered: list[int] = _strike_order(
             ranked=ranked, prev_midi=None if prev is None else req.pos_midi(prev),
             seat_midi=req.pos_midi(req.base_pos), pos_midi=req.pos_midi)

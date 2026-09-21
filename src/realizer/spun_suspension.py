@@ -19,12 +19,12 @@ spun families via ``render_spun_span`` (A007); only the second voice differs. De
 """
 from fractions import Fraction
 
-from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
+from common.domain import FigurationSpec, HarmonicGrid, Note, RootPin, Scoring
 from register.skeleton import PosMidi
 from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
 from realizer.spun_cell import RawNote, _SUPPORT_OFFSETS
 from realizer.spun_gesture import render_spun_span
-from realizer.spun_request import SecondVoiceRequest, window_strikes
+from realizer.spun_request import SecondVoiceRequest, owes_root, window_strikes
 from checker.piece_checker_parallels import is_parallel_perfect_pair
 from realizer.spun_support import _ranked_support_positions
 from realizer.spun_vertical import (
@@ -46,7 +46,7 @@ _DISSONANT: int = 2
 def _is_chord_tone(*, pos: int, base_pos: int) -> bool:
     """True if *pos* is a chord tone (root/third/fifth) of the bar's chord seated at *base_pos* --
     the same root/third/fifth offsets the support voice draws from, any octave."""
-    return (pos - base_pos) % 7 in _SUPPORT_OFFSETS
+    return (pos - base_pos) % 7 in _SUPPORT_OFFSETS  # lawcheck: L028 diatonic-octave residue
 
 
 def _resolution_planes_a_parallel(
@@ -102,8 +102,9 @@ def _suspension(
         return None                                       # the resolution must release the dissonance
     half: Fraction = (end - onset) / 2                    # lean, then release at the beat's midpoint
     return (
-        [(onset, half, prev_m, (prev % 7) + 1),
-         (onset + half, end - onset - half, res_m, (res % 7) + 1)],
+        # (x % 7) + 1 is a diatonic position read as the RawNote's own 1-based degree.
+        [(onset, half, prev_m, (prev % 7) + 1),  # lawcheck: L028 position -> degree
+         (onset + half, end - onset - half, res_m, (res % 7) + 1)],  # lawcheck: L028 ditto
         res,
     )
 
@@ -111,7 +112,8 @@ def _suspension(
 def spin_bar_suspension(
     *, fig_notes: list[RawNote], sup_base_pos: int, fig_is_upper: bool,
     strong_onsets: list[Fraction], bar_end: Fraction, inst_low: int, inst_high: int,
-    prev_pos: "int | None", pos_midi: PosMidi, raised_pcs: frozenset[int] = frozenset(),
+    prev_pos: "int | None", pos_midi: PosMidi, root_pin: "RootPin | None",
+    raised_pcs: frozenset[int] = frozenset(),
     prev_fig: tuple[Note, ...] = (), prev_sup: tuple[Note, ...] = (),
     quality_pcs: frozenset[int] = frozenset(),
 ) -> tuple[list[RawNote], int]:
@@ -121,6 +123,10 @@ def spin_bar_suspension(
     held support off the applied-dominant leading tone (see _ranked_support_positions; the
     suspension path itself needs it not -- it re-strikes a carried pitch and resolves one step, so
     it neither leaps nor chooses a new chord tone). Returns notes + last position.
+
+    ``root_pin`` is the PLAN's root statement for this window's support voice, or None where it
+    owes none (#0381) -- the same stamped rule the plain held support reads, since the fall-through
+    path here IS that support.
 
     ``prev_fig`` / ``prev_sup`` (the SpunCarry) seed the D013 detector with the previous bar's / span's
     closing pair, so the PLAIN-support path cannot plane into a parallel across the bar line -- where
@@ -161,10 +167,11 @@ def spin_bar_suspension(
             fig_is_upper=fig_is_upper, prev_pos=prev, inst_low=inst_low,
             inst_high=inst_high, pos_midi=pos_midi, raised_pcs=raised_pcs,
             want=frozenset(want),
-            # Honour the RootPin on a PLAIN downbeat (spun_support): a suspension owns the downbeat
-            # when it fires (j==0 with a carried pitch, handled above), but a suspension-span's first
-            # bar has no carried pitch, falls through here, and owes the root like any held support.
-            state_root=(fig_is_upper and j == 0))
+            # Honour the planned RootPin on a PLAIN window start (spun_support): a suspension owns
+            # that onset when it fires (j==0 with a carried pitch, handled above), but a
+            # suspension-span's first bar has no carried pitch, falls through here, and owes the
+            # root like any held support. Which windows and which voice is the planner's (#0381).
+            state_root=owes_root(pin=root_pin, onset_index=j))
         pos: int = _first_parallel_free(
             ranked=ranked, onset=onset, dur=end - onset, prev_notes=notes,
             fig_objs=fig_objs, pos_midi=pos_midi, seed_objs=prev_sup)
@@ -183,8 +190,8 @@ def _suspension_support(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
         fig_notes=req.fig_notes, sup_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
         strong_onsets=window_strikes(req),
         bar_end=req.bar_end, inst_low=req.inst_low, inst_high=req.inst_high,
-        prev_pos=req.prev_pos, pos_midi=req.pos_midi, raised_pcs=req.raised_pcs,
-        prev_fig=req.prev_fig, prev_sup=req.prev_sup,
+        prev_pos=req.prev_pos, pos_midi=req.pos_midi, root_pin=req.root_pin,
+        raised_pcs=req.raised_pcs, prev_fig=req.prev_fig, prev_sup=req.prev_sup,
         quality_pcs=req.quality_pcs)
 
 

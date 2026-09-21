@@ -21,7 +21,12 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Callable
 
-from common.domain import Note
+from common.constants import (
+    ROOT_PIN_WINDOW_BAR_START,
+    ROOT_PIN_WINDOW_EVERY,
+    ROOT_PIN_WINDOW_NONE,
+)
+from common.domain import HarmonicSlot, Note, RootPin, RootPinRule
 from register.skeleton import PosMidi
 from realizer.spun_cell import RawNote
 from theory.metre import strong_beat_onsets_in_range
@@ -53,6 +58,9 @@ class SecondVoiceRequest:
                                        # changes INSIDE the bar (the B3 refit's line onset)
     prev_fig:     tuple[Note, ...]     # the seam carry: previous close, figure voice
     prev_sup:     tuple[Note, ...]     # the seam carry: previous close, second voice
+    root_pin:     "RootPin | None"    # the plan's ROOT PIN for this window's second voice
+                                       # (#0381), or None where it owes no root statement:
+                                       # the family reads it, never re-derives it
 
 
 # A second-voice builder: given the bar's request, produce the second voice's notes and its
@@ -69,3 +77,43 @@ def window_strikes(req: SecondVoiceRequest) -> list[Fraction]:
     starts on its downbeat, which is already strong, so a bar-clock bar strikes exactly as before."""
     return sorted(set(strong_beat_onsets_in_range(
         start=req.bar_start, end=req.bar_end, metre=req.metre)) | {req.bar_start})
+
+
+def window_root_pin(
+    *, rule: "RootPinRule | None", slot: HarmonicSlot, second_voice: int,
+    win_start: Fraction, bar_start: Fraction,
+) -> "RootPin | None":
+    """The plan's ROOT PIN for one chord window's second voice, or None where it owes no root.
+
+    THE one home of the root-statement decision in the executor (#0381, L017). It used to be
+    re-derived inline in four families as ``fig_is_upper and j == 0`` (and, in the moving peer, as
+    ``is_downbeat and fig_is_upper``); all four now read the pin this returns.
+
+    Two questions, both answered from the PLANNER's stamped rule and neither from a register name:
+    is this second voice the one the plan pinned (``rule.voice`` -- the register bass, which is
+    exactly what ``fig_is_upper`` used to stand for), and is this window one the family pins
+    (``rule.windows``). The moving peer pins only a window that STARTS its bar, because a mid-bar
+    window's first onset is a LINE onset onto the new chord and carries no root obligation
+    (prelude_break_plan.md S5.3, the B3 refit (f)); the held families pin every window; the locked
+    parallel shadow pins none. The pin's ANCHOR is the window's own start -- the family then states
+    it at its own first onset in the window (``owes_root``)."""
+    if rule is None or rule.voice != second_voice or rule.windows == ROOT_PIN_WINDOW_NONE:
+        return None
+    assert rule.windows in (ROOT_PIN_WINDOW_EVERY, ROOT_PIN_WINDOW_BAR_START), (
+        f"root-pin window rule {rule.windows!r} has no resolve here: a rule admitted by "
+        f"ROOT_PIN_WINDOW_RULES must be answered in window_root_pin, or a span silently takes the "
+        f"pin on every window. Teach this function the new rule, never widen the constant alone")
+    if rule.windows == ROOT_PIN_WINDOW_BAR_START and win_start != bar_start:
+        return None
+    return RootPin(voice=rule.voice, onset=win_start, root_pc=slot.root_pc)
+
+
+def owes_root(*, pin: "RootPin | None", onset_index: int) -> bool:
+    """True where this second-voice onset is the one that states the window's pinned ROOT.
+
+    The pin anchors on the window (``window_root_pin``); a family realises it at its OWN first
+    onset there -- the window's first strike for the held support and the suspension support, its
+    first beat for the leaping bass, its first drawn onset for the moving peer. That is the
+    earliest moment the voice can sound the root, and it is the onset all four families already
+    used; carrying the rule as planner data changed which SPELLING they read, not which note."""
+    return pin is not None and onset_index == 0

@@ -9,6 +9,7 @@ from fractions import Fraction
 
 import pytest
 
+from common.domain import RootPin
 from realizer.spun_leapbass import _STRIKE_SHARE, _leaping_bass
 from realizer.spun_request import SecondVoiceRequest
 from register.skeleton import key_pos_midi
@@ -35,7 +36,11 @@ def _request(*, prev_pos: int | None, metre: tuple[int, int] = (4, 4)) -> Second
         fig_notes=list(_FIG), base_pos=_BASE_POS, fig_is_upper=True,
         bar_start=Fraction(0), bar_end=bar_end, bar_span=(Fraction(0), bar_end), metre=metre,
         inst_low=_LOW, inst_high=_HIGH, prev_pos=prev_pos, pos_midi=key_pos_midi("C"),
-        raised_pcs=frozenset(), quality_pcs=frozenset(), chord_pcs=frozenset(), prev_fig=(), prev_sup=())
+        raised_pcs=frozenset(), quality_pcs=frozenset(), chord_pcs=frozenset(),
+        # The pin the planner stamps for a leaping bass at a window start (#0381): the bass voice
+        # owes this chord's root at the window's first beat.
+        root_pin=RootPin(voice=1, onset=Fraction(0), root_pc=key_pos_midi("C")(_BASE_POS) % 12),
+        prev_fig=(), prev_sup=())
 
 
 def check_beat_onsets_strike_every_beat_simple_and_compound():
