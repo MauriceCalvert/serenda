@@ -6,6 +6,7 @@ disposition: open
 scope: weave
 rules: [D017]
 blocked_by: []
+assignee: operator
 ---
 
 ## Problem
@@ -33,10 +34,22 @@ different consorts), names the same binding fault both times and calls everythin
 ## Repro
 
 ```
-.venv\Scripts\python.exe tools\compose.py --genre sinfonia --home-key C --seed 1000 --subject prize_C_1010_13 --no-pdf --out output\sinfonia
+.venv\Scripts\python.exe tools\compose.py --genre sinfonia --home-key C --seed 1002 --no-pdf --out output\sinfonia
 ```
 
 The checker passes it (0 errors), so nothing in the gate sees this.
+
+> **CORRECTED 2026-09-22 -- the original command no longer runs.** It named
+> `--subject prize_C_1010_13`, and that row **no longer exists in the committed frame**; the
+> command fails rather than reproducing anything. Seed 1002 without a pinned subject is the
+> live repro and is what every measurement in the later passes uses. **A finding whose repro
+> does not run is a trap**, and this one had been one for long enough that three sessions
+> worked the finding without ever executing its own § Repro.
+>
+> Related, and the same trap one level up: pinning `--subject` at all composes a DIFFERENT
+> piece from the seed-drawn default, because the invention's and sinfonia's subject length
+> is drawn per seed. #0496 found two prior sessions comparing two pieces under one name that
+> way. Prefer the bare seed.
 
 ## Coverage
 
