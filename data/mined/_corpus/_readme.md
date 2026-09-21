@@ -28,9 +28,11 @@ not an oversight:
 
 - `countersubject_span.yaml` — its `span_draw` section is the counterpoint solver's live DATA
   CONTRACT (`src/counterpoint/span_draw.py`, whose loader refuses any other shape), so every
-  countersubject solve would change. Its header's note that BWV 873's catalogue key says major
-  for a minor fugue describes the table AS STAGED and stays true of it; the catalogue itself has
-  since been fixed, which is exactly why regenerating is a change and not a refresh.
+  countersubject solve would change. Its header no longer reads as a claim about the catalogue
+  NOW — the catalogue was fixed at source, and the header says so while recording that THIS
+  STAGED TABLE predates the fix and keeps the old reading for BWV 873's rows alone. That is
+  exactly why regenerating it is a change and not a refresh. The bound is small and stated: a
+  span or a leap is a letter count, so no value can move by more than a letter at a chromatic tone.
 - `close_shape.yaml` — its population is corpus-WIDE (`length_cdf` over 433 movements,
   `dominant_upper` over 68 two-voice closes). The #0461 rebuild's roster change moves it to
   441 / 71, i.e. for a reason that is neither BWV 873 nor the ruled solo-string exclusion. That

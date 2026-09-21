@@ -939,9 +939,10 @@ def _emit(movements: list[Movement], imitation: list[Movement], lost: dict[str, 
         "# counterpoint solver's span law (src/counterpoint/span_draw.py); `adjacent_distance_max` sits beside it.",
         "# Register-free: spans in diatonic steps of the key-transposed sharp spelling, distances in",
         "# semitones. Definitions: meta.definitions, imitation_located.meta.definitions, the tool's docstring",
-        "# and data/mined/_corpus/_readme.md. BWV 873's catalogue key (C-sharp major for a C-sharp minor",
-        "# fugue) is used as it stands; a span or a leap is a letter count, so it cannot move by more than a",
-        "# letter at a chromatic tone. Regenerable: python tools/mine_countersubject_span.py",
+        "# and data/mined/_corpus/_readme.md. BWV 873's catalogue key is CORRECT as of 2026-09-21: it read",
+        "# C-sharp major for a C-sharp minor fugue until it was fixed at source (#0523). A span or a leap is",
+        "# a letter count, so a key respelling moves no value here by more than a letter at a chromatic",
+        "# tone. Regenerable: python tools/mine_countersubject_span.py",
     ]
     body: list[str] = _meta(movements, stamp_json=stamp_json, rev=rev, clean=clean) + _tables(movements)
     body += _entry_order(movements)

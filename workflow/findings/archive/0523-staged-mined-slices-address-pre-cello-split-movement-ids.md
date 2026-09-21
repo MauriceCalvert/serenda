@@ -2,7 +2,7 @@
 id: 523
 slug: staged-mined-slices-address-pre-cello-split-movement-ids
 severity: medium
-disposition: open
+disposition: implemented
 scope: data/mined (preludes, motion_preludes, inventions, canon2v), analysis.io.mined_slice, tools/analysis
 rules: [L017, E007]
 blocked_by: []
@@ -223,3 +223,107 @@ moved.
 it — *"2 ground devices (D.modulate, D.trade) ... this slice is not one texture with episodes"* — so
 the run fails fast at phase 10b every time. That, not an omission, is why it carries no `grammars/`,
 `figure_recipes.yaml`, `cell_vocabulary.yaml` or `run.json`.
+
+## Resolution (2026-09-21, third pass -- the id question is answered and closed)
+
+**Every staged id that the engine or a mine can reach is current. The one artefact still
+carrying pre-split ids is unreachable by any id join, proven rather than asserted.** What
+remains under `data/mined/` is not stale ids -- it is corpus-WIDE tables whose populations the
+#0461 roster change moved, and those are ruled decisions, carried below.
+
+### Measured
+
+Against `canonical.db` @ `2026-09-21T16:14:30` (certified GREEN; read read-only from the main
+checkout, never rebuilt). Corpus counts confirmed independently: 1976 movements, 1507 works,
+1823 files, 3,516,907 notes.
+
+- **All six pipeline slices are CURRENT** (`preludes` 96 ids, `motion_preludes` 20,
+  `inventions` 15, `sinfonias` 15, `canon2v` 11, `duetti` 4). `motion_preludes`' 20 current
+  ids land 20/20 inside its own declared BWV list.
+- **Only ONE staged artefact on a stale stamp carries raw movement ids**:
+  `motion_preludes/break_grammar.yaml` (20 `movement:` ids, 2026-08-03). Every other
+  stale-stamped artefact carries VALUES and no ids -- `{preludes,inventions}/register_frame.yaml`,
+  `{preludes,inventions}/walk_panels.yaml`, `preludes/prelude_interior_cadence.yaml`,
+  `motion_preludes/prelude_journey.yaml`, `sinfonias/weave_grammar.yaml`,
+  `_corpus/{close_shape,genre_length,countersubject_span}.yaml`. Grepped `movement:` and
+  `movement_id` across all of them: zero hits outside `break_grammar.yaml`.
+- **Those 20 ids are indeed wrong, all 20.** Resolved through the full join chain
+  (`tMovement -> tFile -> tWork`, NOT `vMovement`, which is preferred-only and so silently hides
+  a stale id that landed on a non-preferred row): **16 now address a different WORK** -- BWV 245
+  chorales, BWV 1016 / 1019 violin sonatas, BWV 815 / 830 / 831 dances, BWV 606 / 645 chorales,
+  BWV 882 / 907 / 912 -- and the remaining 4 address a NON-PREFERRED row of the right work
+  (BWV 861, 846, 856, 851), which the slice would never have selected. The finding's worked
+  example reproduces exactly: staged id 1091 ("G minor, 4/4, 19 bars" = BWV 861) is now
+  BWV 1019 ordinal 2, and BWV 861's prelude is now id 1128.
+- **No live path joins those ids.** Its two readers were read end to end:
+  `planner.break_grammar_vocabulary.load_break_grammar` -- the COMPOSE-time reader, via
+  `composition_model.device_schedule_break` -- keys members by the `work` label (`"BWV 860"`)
+  and reads `bars` / `contract` / `events` only; it never touches `movement:`.
+  `tools/mine_half_bar_clock._members` does read the ids and stamp-checks first, so it refuses
+  today. Every `tools/mine_*.py` that joins a slice population goes through
+  `mined_slice.slice_movements`; `tools/nvoice_device_labels.py` cross-checks `args.json` feats
+  and `detected_raw.json` against `provenance.json`. The L017 sweep is therefore clean: no
+  second, weaker authority survives.
+
+### The premise "movement ids do not survive a rebuild" is REFUTED, and the docs said it in four places
+
+A rebuild does not move ids; a **ROSTER** change does. Measured both directions:
+
+| change | effect | evidence |
+|---|---|---|
+| ROSTER change (2026-08-03 -> 2026-09-17 cello split, +42 movements) | every id above ~375 moved by +37 | the 20 `break_grammar.yaml` ids above, 20/20 wrong |
+| SAME-ROSTER rebuild (2026-09-17 -> 2026-09-21; 1823 files byte-identical) | **no id moved** | **598 of 598** staged ids re-select to the SAME id: all 592 across the twelve `nvoice/` topics (re-running each topic's own `(catalog, number, ordinal)` selection -- the query `cello_preludes/provenance.json` records for itself), plus `cello_preludes`' six (BWV 1007-1012) and its BWV 1006 comparator, id 770, which the independently-staged 2026-09-21 `preludes` slice also gives |
+
+Consequence that matters right now: **`cello_preludes/` and all twelve `nvoice/` topics read
+STALE against today's DB while their ids are in fact correct.** A session acting on stamp
+evidence alone would re-mine the live N-voice workstream's corpus half to change nothing. The
+gate is still right to refuse them -- a stamp cannot tell the two events apart -- but it must
+not be read as proof the ids moved. Corrected in `analysis.io.mined_slice`'s assertion message,
+`analysis.io.corpus_provenance`'s identity docstring (keeping `ran_at` in the identity, and
+saying why that conservatism is deliberate), `src/analysis/io/_readme.md`, and
+`data/mined/_readme.md`, which now carries the table above so the measurement need not be redone.
+
+**The gate was NOT relaxed.** No behaviour changed: assertion messages and docstrings only.
+
+### `countersubject_span.yaml`: header corrected, not one datum touched
+
+It is both hard-stopped and stale, and that is resolvable without picking a side. Its header
+read as a present-tense claim that BWV 873's catalogue key says major for a minor fugue -- false
+since the catalogue was fixed at source. The DATA legitimately still reads the old key. So the
+header now states that the catalogue is correct as of 2026-09-21, that THIS STAGED TABLE
+predates the fix and is deliberately not regenerated (`span_draw` is the counterpoint solver's
+live data contract), and the bound: a span or a leap is a letter count, so no value can move by
+more than a letter at a chromatic tone. Fixed in `tools/mine_countersubject_span.py`'s emitter
+too, so a future regeneration writes a header that is true, and in `_corpus/_readme.md`, which
+described the header in words it no longer uses.
+
+`sinfonias/weave_grammar.yaml` was missing from `data/mined/_readme.md`'s enumeration of
+artefacts deliberately left on an older stamp -- it spells its stamp `corpus_stamp:` rather than
+`corpus:`, so a sweep that greps the latter misses it. It is values-only but READ LIVE at compose
+time (`src/weave/weave_support.GRAMMAR_PATH`), so it belongs in that list and is now in it.
+
+### Still owed -- operator decisions, NOT code, and NOT id staleness
+
+Every one is a corpus-WIDE population moved by the #0461 roster change, i.e. neither BWV 873 nor
+the ruled solo-string exclusion. Each changes composed output the moment it is rewritten, so each
+is a ruling plus an ear, not a refresh. Recorded here rather than filed (the operator approves
+every finding):
+
+- `{preludes,inventions}/register_frame.yaml` -- `seam_bounds` / `apex_h_log_slope` are measured
+  corpus-wide; `planner.register_frame_load` reads them live.
+- `_corpus/close_shape.yaml` -- `length_cdf` 433 -> 441 movements, `dominant_upper` 68 -> 71.
+- `_corpus/genre_length.yaml` -- nine genres gain movements; gavotte and bourree cross the
+  16-movement floor into `lengths`.
+- `_corpus/countersubject_span.yaml` -- the solver's live data contract (header now correct).
+- `motion_preludes/{break_grammar,prelude_journey}.yaml` -- read live at compose time; the
+  2026-08-03 stamp is deliberate and now proven safe (above).
+- `sinfonias/weave_grammar.yaml` -- same class, newly named.
+- `data/mined/nvoice/` and `cello_preludes/` -- stamp-stale, **ids verified correct**; re-stamping
+  them is the N-voice / R10 workstreams' call, and is cosmetic as far as the ids go.
+- The refuted "ids do not survive a rebuild" wording also survives in `selection.py`,
+  `selection_source.py`, `workflow_args.py`, `src/analysis/_readme.md`,
+  `tools/analysis/analysis_engine.py` (x3) and five `docs/Tier3_Design/` documents, including
+  `canonical_corpus_spec.md` S13. S13 is NORMATIVE -- "ids do not survive" is a design contract
+  there, and softening it to a measurement needs a ruling, so none of those were touched.
+
+Nothing here is ear-gated: no artefact datum and no engine-read value changed.

@@ -31,7 +31,7 @@ above this folder works on the harness's own `Piece` / `Row` types and never wri
 - `ornament_collapse.py` — collapsing a written-out ornament to the note it decorates, so a
   figure miner does not read a mordent as four melodic events.
 - `selection.py` — which canonical movements a slice contains, addressed by CATALOGUE
-  (`BWV 846`), never by row id — ids are reassigned by every rebuild. It replaces the six
+  (`BWV 846`), never by row id — a change to the corpus ROSTER reassigns them. It replaces the six
   deleted work-set descriptors, whose dedup tiebreak is gone rather than repointed because
   `vMovement` already exposes one canonical encoding per movement. `--genre` and
   `--work-genre` address a FAMILY, and both are catalogue-authored: nothing here infers a
@@ -76,9 +76,13 @@ above this folder works on the harness's own `Piece` / `Row` types and never wri
 - `corpus_provenance.py` — corpus identity: the schema probe (`is_canonical_schema`) and the
   `CorpusStamp` an artefact carries to say which corpus generation its ids address.
 - `membership.py` — the id-carrying-artefact gate: right corpus first
-  (`assert_same_corpus`), then membership (`assert_pieces_present`). Movement ids do not
-  survive a rebuild, so identity has to be checked before absence — a stale id is
-  *present* in the new corpus, just pointing at something else.
+  (`assert_same_corpus`), then membership (`assert_pieces_present`). A movement id can be
+  reassigned under an artefact, so identity has to be checked before absence — a stale id is
+  *present* in the new corpus, just pointing at something else. What reassigns one is a
+  ROSTER change, not the rebuild as such: measured over #0523, the 2026-09-17 cello split
+  moved every id above ~375 by +37, while the 2026-09-21 same-roster rebuild moved none of
+  the 598 staged ids checked. The stamp refuses both, deliberately — it cannot tell them
+  apart — so a mismatch means *check the roster*, never *the ids certainly moved*.
 
 - `tool_args.py` — the mining tools' shared argv reader. Four `tools/mine_*.py` hand-rolled
   the same `_flag`; this is it, with the optional-flag and switch variants. No `argparse`: a

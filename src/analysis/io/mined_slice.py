@@ -49,8 +49,13 @@ def slice_movements(*, conn: sqlite3.Connection, db: str,
     assert staged == live, (
         f"{path} was staged against a DIFFERENT corpus generation than {db}:\n"
         f"  slice: {staged.derivations}\n  db:    {live.derivations}\n"
-        f"Movement ids do not survive a rebuild, so these ids address different music. "
-        f"Re-mine the slice; artefacts are regenerated, never repointed")
+        f"These ids may therefore address different music. Re-mine the slice; artefacts "
+        f"are regenerated, never repointed.\n"
+        f"What MOVES an id is a ROSTER change: the 2026-09-17 cello split shifted every id "
+        f"above ~375 by +37 (#0523). A SAME-ROSTER rebuild does not -- 598 of 598 staged "
+        f"ids re-selected to the same id across the 2026-09-21 rebuild. This gate cannot "
+        f"tell the two apart from a stamp, so it refuses both: check which happened before "
+        f"concluding the slice's numbers are wrong.")
     ids = raw.get("movements")
     assert isinstance(ids, list) and ids, (
         f"{path}: `movements` must be a non-empty list, got {type(ids).__name__}")

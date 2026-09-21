@@ -18,9 +18,15 @@ Identity is `(schema, db_label, derivations)`:
     from the main checkout, while telemann.db and corelli.db stay distinguishable. For
     legacy that basename is the ONLY discriminator: those DBs carry no derivation rows;
   * `derivations` -- every `tDerivation` row as `pass@version@ran_at`. `ran_at` is IN the
-    identity deliberately: a rebuild reassigns movement ids even at an unchanged pass
-    version, so a rebuild must invalidate every id-carrying artefact rather than silently
-    outlive one. Relax this only if the build is ever made id-reproducible.
+    identity deliberately, and it is deliberately CONSERVATIVE: what actually reassigns a
+    movement id is a ROSTER change (#0523 -- the 2026-09-17 cello split loaded 42 movements
+    and shifted every id above ~375 by +37), while a SAME-ROSTER rebuild was measured to
+    preserve them -- 598 of 598 staged ids re-selected to the same id across the 2026-09-21
+    rebuild. A stamp cannot distinguish the two, so it refuses both rather than let one
+    roster change silently outlive an artefact. DO NOT read this as "every rebuild
+    scrambles the ids": a stamp mismatch is a reason to CHECK the roster, not a proof that
+    the ids moved. Relax the gate only if the build is ever made id-reproducible BY
+    CONTRACT rather than in practice.
 
 The DB path beyond its basename is NOT identity (S13 says "DB path"; a path would make
 the same corpus stamp differently per checkout, which is a false mismatch).

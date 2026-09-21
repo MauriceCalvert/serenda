@@ -184,11 +184,27 @@ FOUR artefacts deliberately left behind on an older stamp — `preludes/register
 `preludes/prelude_interior_cadence.yaml`, `motion_preludes/break_grammar.yaml` and
 `motion_preludes/prelude_journey.yaml` (`inventions/register_frame.yaml` and the two
 `walk_panels.yaml` likewise, the latter dated by the PROMOTED grammar rather than by a corpus
-read). A rebuild reassigns every movement id AND changes what the Tier-2 detectors state: the
+read), and `sinfonias/weave_grammar.yaml`, which spells its stamp `corpus_stamp:` rather than
+`corpus:` and is therefore missed by a sweep that greps only the latter. A ROSTER change
+reassigns movement ids, and a re-interpretation changes what the Tier-2 detectors state: the
 clearest instance is the prelude interior cadences, where the same 96 works carry 338 stated rows
 on the 2026-08-03 corpus and 462 on the 2026-09-17 one, the additions almost all PAC
 (`docs/Tier3_Design/algorithmic_fingerprints.md` §3). That is the same re-interpretation that
 moved `motion_preludes/tier2/` in 8 of 20 movements when it was re-mined.
+
+**A STALE STAMP IS NOT A STALE ID — check which change happened before re-mining anything**
+(measured 2026-09-21, #0523). The stamp is deliberately conservative: it puts `ran_at` in the
+identity and so refuses *any* rebuild, because it cannot tell a roster change from a re-run.
+The two are not the same event, and only one moves ids.
+
+| change | effect on ids | measured |
+|---|---|---|
+| ROSTER change (2026-08-03 → 2026-09-17, the cello split loaded 42 movements) | every id above ~375 moved by +37 | `motion_preludes/break_grammar.yaml`'s 20 staged ids: **16 now address a different WORK** (BWV 245 chorales, BWV 1016/1019 violin sonatas, BWV 815/830/831 dances) and the other 4 a NON-PREFERRED row of the right work — so all 20 are wrong |
+| SAME-ROSTER rebuild (2026-09-17 → 2026-09-21; 1823 files, byte-identical) | none | **598 of 598** staged ids re-selected to the same id: all 592 across the twelve `nvoice/` slices, plus `cello_preludes/`'s six (BWV 1007-1012) and its BWV 1006 comparator (id 770, which the 2026-09-21 `preludes/` slice independently also gives) |
+
+So `cello_preludes/` and every `nvoice/` topic read STALE against today's DB while their ids
+are in fact correct. **Do not re-mine them on stamp evidence alone** — that would spend the
+N-voice workstream's corpus half to change nothing.
 
 Earlier wording here said "all five are stamped against the 2026-08-03 corpus", then "four
 slices ... 2026-09-17"; the 2026-09-18 and 2026-09-21 re-mines are what made each false in turn.
