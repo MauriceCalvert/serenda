@@ -266,3 +266,23 @@ drain -- pre-existing and slightly improved, not introduced here.
 reachable from master; the edit that actually landed is in **`911f170d`**. The outcome is right --
 #0511 is unblocked -- but the sha credited is wrong and cannot be corrected in place, so it is
 corrected here.
+
+### Correction to the divergence count above: it is 98, not 49 (2026-09-21)
+
+The figure of **49** recorded above counted the SELF-stretto half only. Re-measured against the
+live certifier while closing #0509 and #0511: the certifier refuses **98 of the 406 recorded
+offsets**. The self half is exactly 49 and reproduces the audit's number, so the audit was right
+about what it measured -- but `entry_planner_mirror` reads the MIRROR offsets too, and those were
+never counted.
+
+So the committed library's divergence from the certifier is twice what this Resolution first
+stated, and the re-sweep debt is correspondingly larger. The debt itself is unchanged in kind and
+still tracked in #0496, #0497, #0500, #0509 and #0511; the re-sweep remains ear-gated and is not
+a code session's to promote.
+
+One further correction, to this finding's own reasoning rather than its count: its correction 3
+assumed "the leader is always the upper voice, by register construction". **That assumption became
+false with this very change** -- measured, the follower sounds above the leader at **164 of 12,878
+strong-beat points**. Orientation is now read from the realised MIDI per point, and
+`tools/probe_stretto_gate.py`, which had restated the same wrong assumption in three modelled
+variants, imports the live predicate instead.
