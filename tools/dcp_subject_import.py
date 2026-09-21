@@ -33,9 +33,16 @@ A note on expectations: a PRIZE (invertible at the tenth and twelfth, self- AND 
 turns up in about 0.04% of swept pairs, so your subject will almost certainly list as `ordinary`.
 That is not a failure -- a certified countersubject and a clean answer are what a piece needs.
 
+The source .mid must live UNDER THE REPOSITORY, in
+`data/counterpoint/imported/_sources/`. Copy it there first -- an out-of-repo path is
+refused. The row this writes records its source's path and sha256 in the frame's
+`provenance.json`, and a path the repository does not keep cannot be resolved later, which
+is how the four `scarborough` frames became unreproducible: they name a 4/4 source that no
+longer exists anywhere in the tree.
+
 Usage (PowerShell, from the checkout root, with the checkout's own venv python):
-    .venv\Scripts\python.exe tools\dcp_subject_import.py --midi d:\subjects\mine.mid --key C --name mine
-    .venv\Scripts\python.exe tools\dcp_subject_import.py --midi ... --key Am --name mine --voices 3
+    .venv\Scripts\python.exe tools\dcp_subject_import.py --midi data\counterpoint\imported\_sources\mine.mid --key C --name mine
+    .venv\Scripts\python.exe tools\dcp_subject_import.py --midi data\counterpoint\imported\_sources\mine.mid --key Am --name mine --voices 3
 """
 import argparse
 import os
@@ -59,7 +66,9 @@ def _metre(text: str) -> tuple[int, int]:
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Import a .mid subject into the DCP library")
     parser.add_argument("--midi", type=Path, required=True,
-                        help="the .mid holding ONE monophonic soprano subject")
+                        help="the .mid holding ONE monophonic soprano subject; it must live under "
+                             "data/counterpoint/imported/_sources/ so the row it writes stays "
+                             "reproducible -- an out-of-repo path is refused")
     parser.add_argument("--key", required=True,
                         help="the key the .mid is WRITTEN in, so its pitches read as degrees: "
                              "major is the bare root (C, Eb, F#), minor appends m (Am, Ebm). The "
