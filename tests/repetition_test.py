@@ -74,6 +74,32 @@ def check_loop_in_one_voice_flags_even_while_other_moves() -> None:
     assert [w.voice for w in warnings] == [0], warnings
 
 
+def check_looping_voice_is_flagged_in_either_register() -> None:
+    """The gate is ROLE-BLIND: register decides nothing. The SAME cell looping
+    under a live upper line and over a live lower line yields the same verdict.
+
+    This is the falsifiable guard on finding #0351's closure (`wontfix`,
+    2026-09-21): no voice may be spared for being the bass, and no heuristic may
+    guess which voice is a ground. It fails the moment one is slipped in."""
+    cell: list[int] = [55, 52, 60, 59, 57, 53, 50, 48]  # 8 distinct, ~1 bar of 8ths
+    high_partner: list[Note] = _voice(cells=list(range(72, 72 + 24)),
+                                      dur=Fraction(1, 8), voice=1)
+    low_partner: list[Note] = _voice(cells=list(range(36, 36 + 24)),
+                                     dur=Fraction(1, 8), voice=1)
+    as_bass = find_loops_in_notes(
+        notes=_voice(cells=cell * 3, dur=Fraction(1, 8), voice=0) + high_partner,
+        metre=_METRE)
+    as_treble = find_loops_in_notes(
+        notes=_voice(cells=[p + 24 for p in cell] * 3, dur=Fraction(1, 8), voice=0)
+        + low_partner,
+        metre=_METRE)
+    assert [w.voice for w in as_bass] == [0], as_bass
+    assert [w.voice for w in as_treble] == [0], as_treble
+    assert [(w.period_events, w.copies, w.start_bar, w.end_bar) for w in as_bass] == [
+        (w.period_events, w.copies, w.start_bar, w.end_bar) for w in as_treble
+    ], (as_bass, as_treble)
+
+
 # --------------------------------------------------------------------------
 # ...and stay SILENT on the idioms a rut is confused with.
 # --------------------------------------------------------------------------
@@ -189,14 +215,17 @@ def check_pass_fixtures_all_clean() -> None:
         assert not warnings, f"pass fixture {path.name} was wrongly flagged: {warnings}"
 
 
-# The gate's tolerance on real Bach. It is NOT zero, by the gate's own design: a literal GROUND
-# BASS or continuo ostinato is a genuinely looping voice, and `checker.repetition` says it warns on
-# any voice that loops "which is what the ear hears". Measured over all 1221 openings in
-# `corpus/samples/bach`: 10 flagged (0.8%), and every one is that class -- BWV 1074 / 1076 / 1078
-# (canons a 4 / a 6 / a 7), BWV 1087 (the 14 canons on the Goldberg ground), the Peasant Cantata's
-# ground movement. So the guard is a CEILING on the false-positive rate, not an absolute: the gate
-# may not creep into flagging real Bach at large. Whether the ground class should be spared outright
-# is a calibration question with its own finding, not a threshold to tune here.
+# The gate's tolerance on real Bach. It is NOT zero, by the gate's own design: a genuinely looping
+# voice is flagged whatever it is, and `checker.repetition` says it warns on any voice that loops
+# "which is what the ear hears". Re-measured 2026-09-21 over all 1221 openings in
+# `corpus/samples/bach`: 10 flagged (0.8%) -- continuo ostinati (BWV 1014/3, 979/1, 997/1, 978/1),
+# canon grounds (BWV 1074 / 1076 / 1078, BWV 1087's canons on the Goldberg ground, the Peasant
+# Cantata) and, NOT a ground at all, BWV 972/1 voice 1: the TOP line (mean pitch 76.8 against the
+# bass's 56.8) looping an 8-event ritornello figure 3x across bars 4-7. So the class is not
+# uniformly a ground, which is one of the three measurements that closed #0351 `wontfix`
+# (`workflow/findings/archive/0351-repetition-gate-flags-ground-bass-canons.md`). The guard is a
+# CEILING on the false-positive rate, not an absolute: the gate may not creep into flagging real
+# Bach at large. It is a ceiling, never a target -- do not tune a threshold to approach it.
 _BACH_FALSE_POSITIVE_CEILING: float = 0.02
 
 

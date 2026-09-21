@@ -15,7 +15,13 @@ preludes the operator flagged):
 - Literal per-voice loops are near-absent in real Bach; the residue is pedal
   points and bariolage (a single reiterated pitch, period 1) which
   `_MIN_PERIOD_EVENTS` (in `checker.repetition_scan`) exempts. The collapsing
-  generated tails DO contain them.
+  generated tails DO contain them. Re-measured 2026-09-21 over all 1221
+  `corpus/samples/bach` openings: 10 flagged, 0.8%, and the residue is NOT only
+  pedals and bariolage -- it is continuo ostinati (BWV 1014/3, 979/1, 997/1,
+  978/1), canon grounds (BWV 1074, 1076, 1078, 1087, the Peasant Cantata) and
+  ONE repeated ritornello figure in the TOP voice (BWV 972/1, voice 1 at mean
+  pitch 76.8 over a bass at 56.8, an 8-event cell 3x across bars 4-7). That last
+  is the figure rut this gate exists for, sounded by Bach in the leading line.
 - Harmonic / figural monotony (same figure re-lit by changing harmony; a
   repeating chord progression) does NOT separate from real Bach -- Bach's own
   preludes score equal or worse on every harmonic-loop measure tried. Gating it
@@ -30,6 +36,17 @@ preludes the operator flagged):
   surface is one such voice; in composed output, pre-performance, that is the
   defect we want surfaced, not a written-out structural repeat -- repeats are
   performance, A004.)
+- And ROLE-BLIND, deliberately: no voice is spared for being the bass, the
+  lowest line, or a declared ground. Finding #0351 proposed sparing a voice the
+  PLAN declares a ground and was closed `wontfix` (2026-09-21, see
+  `workflow/findings/archive/`): nothing declares one. `GeneratorSpec.material
+  == "cantus"` is the only ground declaration the system has, it is written in
+  two constructors and read by none, `data/cantus/` does not exist, no preset
+  sets it and no genre is a ground-bass form -- so no composable piece HAS a
+  ground for the gate to cry wolf on. Reopen the question when a ground-bass
+  genre exists; until then a heuristic guessing which voice is a ground would be
+  a fixer (D008) and a fallback, and the falsifiable guard on that is
+  `repetition_test.check_looping_voice_is_flagged_in_either_register`.
 
 Deterministic and pure (A005/A008). A diagnostic: it reports, never raises and
 never fixes (D008/D015). Warning tier (D012): it informs the ear before the

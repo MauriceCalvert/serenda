@@ -1293,9 +1293,14 @@ the remaining §8 work, and it belongs with the journey.
 **Two pre-existing faults these measurements surfaced, neither caused nor cured here.** #0352: the
 **2-voice** appended close hammers the final tonic as 28 32nd-note attacks of one pitch (bars 17-18
 of `canon_third`), byte-identical before and after, invisible to every checker because a period-1
-loop is exempt as a pedal. #0351: the repetition gate flags 10 of 1221 real Bach openings, every one
-a ground bass or continuo ostinato — the class it warns on by design, now measured against the live
-corpus and left as a rate ceiling in `repetition_test` rather than an absolute zero.
+loop is exempt as a pedal. #0351: the repetition gate flags 10 of 1221 real Bach openings — the
+class it warns on by design, now measured against the live corpus and left as a rate ceiling in
+`repetition_test` rather than an absolute zero. **#0351 is CLOSED `wontfix` (2026-09-21,
+`workflow/findings/archive/`)**: its proposed cure was to spare a voice the plan declares a ground,
+and nothing declares one — `GeneratorSpec.material == "cantus"` is written in two constructors and
+read by none, `data/cantus/` does not exist, no preset sets it and no genre is a ground-bass form.
+The class claim was refuted too: BWV 972/1's flagged voice is the TOP line looping a ritornello
+figure, not a ground.
 
 **Regression footing.** Additive in mechanism, but **no engine canon is byte-identical** — the body
 of every one is re-composed, which is the point. The derivation invariant is asserted unchanged on
