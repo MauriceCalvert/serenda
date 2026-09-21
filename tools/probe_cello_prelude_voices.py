@@ -2,7 +2,7 @@
 # would scatter the measurement away from the report it builds (laws.md M008's documented opt-out)
 r"""PROBE: can the family's single line be decomposed into k woven melodies?
 
-    .venv\Scripts\python.exe probe_voices.py --db D:\projects\serenda\corpus\canonical.db
+    .venv\Scripts\python.exe tools\probe_cello_prelude_voices.py --db D:\projects\serenda\corpus\canonical.db
 
 THE RULE, and it has one parameter only. Assign every onset of the merged line to one of k voices so as
 to MINIMISE the total absolute melodic motion of all k voices summed. No register threshold, no reach
@@ -18,8 +18,15 @@ THE NULL. The same measure on the same notes with their ORDER SHUFFLED inside ea
 that is no cheaper than the shuffle's has found nothing -- the method can always split a sequence into
 k parts, so its cost must be read against what chance gives it.
 
-Reuses strands' `_tones` and `_select` (A007), never re-deriving the note stream -- the same
-private-sibling reuse `mine_cello_prelude_census.py` documents and depends on.
+Reuses strands' `_tones` and `_select` (A007), never re-deriving the note stream -- by bare name,
+the same private-sibling reuse every `mine_cello_prelude_*.py` depends on: a tools/ script run by
+path has the flat tools dir at sys.path[0], so no bootstrap is needed and none is legal here
+(tests/import_root_test.py).
+
+PARTLY RETRACTED -- `cello_prelude.md` S18.9. The rule is register-blind: it separates SMOOTH RUNS,
+not a soprano from a bass, and its objective IS the quantity it reports, so the "the parts are
+VOICES" reading is withdrawn as circular. What stands is the cost-against-null result below, which
+is why this probe is kept and kept runnable. `tools/mine_cello_prelude_voices.py` is the successor.
 """
 from __future__ import annotations
 
@@ -28,10 +35,6 @@ import random
 import statistics
 import sys
 from pathlib import Path
-
-ROOT = Path(r"D:\projects\serenda-wt\cello-clock")
-sys.path.insert(0, str(ROOT / "tools"))
-sys.path.insert(0, str(ROOT / "src"))
 
 import mine_cello_prelude_strands as STR
 from analysis.io.corpus_reader import open_ro

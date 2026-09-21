@@ -2,7 +2,7 @@
 id: 512
 slug: master-ships-a-red-import-root-test-for-a-dead-probe
 severity: medium
-disposition: open
+disposition: implemented
 scope: tools/probe_cello_prelude_voices.py; tests/import_root_test.py check_only_the_sanctioned_bootstraps_survive
 rules: []
 blocked_by: []
@@ -73,3 +73,36 @@ something the editable install can serve (drop the `tools/` import, read the min
 ```
 
 One failure, naming the file. Green once the file goes.
+
+## Resolution
+
+Fixed by making the probe runnable: the dead `ROOT` constant and its two `sys.path.insert`
+lines are gone, which is exactly what the test's own message instructs, and
+`import mine_cello_prelude_strands` now resolves the way it does in every sibling.
+`tests/import_root_test.py` is GREEN (6 passed); neither allowlist grew.
+
+**This finding's premise for "why it cannot simply be repaired" was wrong.** It says deleting
+the two lines "would leave `import mine_cello_prelude_strands` failing, because the flat
+`tools/` dir is deliberately outside the distribution". The flat dir is outside the
+DISTRIBUTION -- `import tools.x` is refused, and `import_root_test` pins that -- but a
+`tools/` script run BY PATH has that same flat dir at `sys.path[0]`, which is precisely how
+all twenty `mine_cello_prelude_*.py` siblings import each other today (`census` imports
+`chains`, `harmony`, `register` and `strands` by bare name, with no bootstrap). The bootstrap
+was never load-bearing; it was a copy of the pruned worktree's own path.
+
+So the operator's call was never needed: the third option the finding costed as "more work
+than a retracted probe is worth" was free, and neither of the two it offered (delete, or
+re-point at another absolute worktree path -- which would reproduce the defect the day that
+worktree is pruned) had to be taken.
+
+Keeping it, rather than deleting it, on the evidence: `cello_prelude.md` S18.6 is retracted
+**in part** -- "The cost/null result stands; the claim that the parts are VOICES does not."
+A surviving measurement whose code can no longer be run is not a record. The probe's docstring
+now carries that retraction itself, so the withdrawn reading cannot be re-cited from the file,
+and names `tools/mine_cello_prelude_voices.py` as the successor. Its stale usage line
+(`probe_voices.py`, the name it had in `cello-clock`) is corrected to the repo-relative one.
+
+Verified by running it: `--bars 2` over BWV 1007/1008/1009 prints the three blocks at k=2
+and k=3 with both nulls, exit 0.
+
+Commit: see the branch tip for `fix(#0512)`.
