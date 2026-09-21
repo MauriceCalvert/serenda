@@ -8,9 +8,10 @@ Branches survive as refs. What follows is the part that does not.
 
 ---
 
-## 1. READ FIRST — five ways the gates read FALSELY GREEN
+## 1. READ FIRST — the ways the gates read FALSELY GREEN
 
-All five were hit in one session. Any one lets you ship a regression believing you gated it.
+Every one of these was hit in a real session. Any one lets you ship a regression believing you
+gated it. The list has grown twice since it was written; treat it as open, not closed.
 
 1. **`lawcheck_run.py` with NO file arguments lints nothing and exits 0.**
 2. **A directory argument (`src/`) is filtered out too** — anything not ending `.py` is dropped, so
@@ -41,6 +42,39 @@ breach reached master that way. The pre-ff lawcheck above is the only cover.
 
 **Measure a module's statement count DIRECTLY** against the M008 cap of 80 when you add to one. A
 green lawcheck does not prove it.
+
+**THE BIGGEST HOLE IS NOT IN LAWCHECK AT ALL — IT IS IN HOW YOU PICK THE TARGETED TESTS.** E009
+says run the tests only at the gate, and the operator has ruled against the full suite, so what you
+run is a band you choose. The trap is choosing it from the vocabulary of the thing you changed.
+
+A planner change of mine ran `-k "entry or episode or stretto or attest or duetto or plan_invariant"`
+and was green at **520 passed**. It had put a D008 co-onset on master.
+`tests/compose_brief_output_test.py` caught it — and that file matches **none** of those words,
+because it is named for what it PRODUCES (a `.brief`, a `.trace`) and its subject is a compose that
+REFUSES. It was found by another session hours later, not by the gate.
+
+That is general, not an incident: **a band drawn from the changed module's own vocabulary
+systematically excludes every test named for its OUTPUT — which is precisely the set of
+compose-level tests that catch a planner or renderer regression.** The tests that share your diff's
+words are unit tests of the thing you already understand.
+
+So when you pick a band, **add at least one test named for the OUTPUT of what you changed, not only
+tests matching its vocabulary. A compose-level test whose name shares no word with your diff is the
+one that catches you.** For anything touching the planner, the renderer or the driver, that means
+at least `compose_brief_output_test.py` and its neighbours in `tests/` named for artefacts
+(`.brief`, `.trace`, `.note`, output, refusal) rather than for subsystems.
+
+**And `--new-only` hides a pre-existing violation permanently.** `src/theory/grid_harmony_spelling.py`
+carries five L028b3 hits, byte-identical at master, that **no committer has ever seen**: the
+`pre-commit` hook runs `--new-only`, which baselines against HEAD and subtracts them. Measured on
+the same file, same interpreter — plain exits 1 with five hits, `--new-only` exits 0 and silent. A
+pre-ff gate run in plain mode will therefore report violations the committer never saw, and a
+session editing that file inherits five it did not write.
+
+**The known-violations list is NOT authoritative.** The figure of four in circulation was measured
+only over the `.py` files changed since a particular commit, not over the tree; adding the five
+above makes nine in five files, and that is still not a whole-tree run. Measure the files you
+touch rather than trusting any list, including this one.
 
 ---
 
