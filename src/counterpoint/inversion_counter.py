@@ -16,10 +16,16 @@ subject is the renderer's mirror, degrees about the first degree and pitch level
 (`entry_renderer_treatments._inverted_degrees`). The line lands on a degree consonant with the inverted subject's
 last note, never a second or seventh from it.
 
+The counter-line carries the KEEP-MOVING obligation with the rest of the construction (#0498,
+`cs_build_motion`): it may not stand still through a half bar the inverted subject stands still through, so an
+inversion entry cannot go limp with both lines marking time. Measured over the first 200 rows of each frame the
+live genres draw, that changes the line on 4 line-frame and 6 invertible-frame rows, and costs one of the 200 its
+inversion entry.
+
 Deterministic, and one statement for every reader: the draw is seeded by the pair's own lines, in its mode's
 canonical key, so the planner, the harmonic planner and the renderer read the same line in any key. None when no
-draw constructs and certifies one: the pair does not admit an inversion entry, as a pair without a certified
-offset admits no stretto.
+draw constructs, keeps moving and certifies: the pair does not admit an inversion entry, as a pair without a
+certified offset admits no stretto.
 """
 import random
 import zlib

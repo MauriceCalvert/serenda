@@ -2,7 +2,7 @@
 id: 498
 slug: the-tail-screen-reads-the-subject-alone-but-the-pair-stalls-together
 severity: high
-disposition: open
+disposition: implemented
 scope: the committed library's row selection; counterpoint.cs_build_* (the constructed line-frame countersubject)
 rules: []
 blocked_by: []
@@ -138,3 +138,101 @@ his ear. If the numbers want recalibrating once #0511's population lands, recali
 is a tuning step, not a reason to delay the rule.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+
+## Resolution
+
+Implemented on `s/f0497-prizes`. **The companion line gained the KEEP-MOVING obligation, exactly as ruled** --
+a construction rule in `counterpoint.cs_build_motion`, applied where the composer already refuses a draft and
+draws again (`cs_build_compose`), never a screen over the committed library and never a wait on #0511.
+
+**THE RULE: across a half bar in which the SUBJECT sounds ONE pitch, the companion must sound at least THREE.**
+It counts PITCHES, not attacks: a held note and a restruck one are the same stillness, and so is the two-note
+alternation this finding named. That is the distinction the mined `beat_attacks` table cannot make -- it counts
+attacks -- which is why the draw already never rested against a resting beat and the pair still went limp.
+
+**MEASURED ON BACH BEFORE IT WAS DESIGNED** (`tools/probe_joint_stall.py`, the countersubject-figure mine's own
+54 windows, voice A against the first answer). This is item 1 of *What must be measured*:
+
+| grain (x/4, the 35 movements the construction builds for) | spans | subject sounds ONE pitch | companion also one | companion three or more |
+|---|---|---|---|---|
+| crotchet beat | 249 | 71 | **20** | 29 |
+| half bar | 126 | 11 | **0** | **10** |
+| bar | 49 | 1 | 0 | 1 |
+
+**The grain is the HALF BAR, and two other conditions were REFUTED by the corpus -- do not re-propose them:**
+
+* **Not the crotchet beat.** Bach's two voices stand still together in 20 of 71 x/4 beats (33 of 135 over every
+  metre) -- better than one beat in four. "The companion must attack whenever the subject rests", the rule the
+  per-beat rhythm draw would naturally carry, has no spine in the corpus.
+* **Not "the subject slows".** Conditioned on the subject sounding at most TWO pitches over an x/4 half bar, the
+  companion sounds three or more in only 26 of 37. The condition had to be the subject sounding exactly ONE.
+* Outside x/4 it does not hold (10 of 22); all three complete joint stalls in the corpus are alla breve 2/2,
+  where a half bar is one minim. `cs_build_rhythm` refuses any beat but the crotchet, so x/4 is the whole
+  population the rule governs.
+
+A span the subject RESTS through is not a span it stands still through -- there is no vertical there to be
+inaudible. Admitting one moves the crotchet census by two spans, and the probe states the rule explicitly.
+
+**ITS REACH -- and this corrected a wrong model held mid-session.** `compose_countersubject` has TWO callers:
+
+* `cs_build_pairs.constructed_pairs`, the SWEEP. A compose draws a committed row whose exposition countersubject
+  is already built, so that half reaches a piece only at the next sweep of a line frame. The committed rows were
+  NOT re-swept or promoted (the re-sweep is ear-gated and owed separately).
+* `inversion_counter._construct`, **AT COMPOSE TIME** -- the free counter-line an inversion entry sets against the
+  inverted subject (#0368). That is a companion line against a frozen subject exactly as the exposition's is, so
+  the obligation governs it, and it changes pieces today.
+
+**Blast radius, measured over the first 200 rows of each frame the live genres draw:** the inversion counter-line
+changes for **4 of 200** line-frame rows (the invention's) and **6 of 200** invertible-frame rows (the duetto's);
+**one** of those 200 stops admitting an inversion entry at all, its twenty draws having all stalled. Narrow,
+because a refused DRAFT costs only a redraw: the obligation refuses **52 of 240** drafts against a still-tailed
+subject and still builds all 240 lines. The certified stretto-offset set is untouched -- no sweep was run, no
+manifest rewritten.
+
+Item 3 of *What must be measured* -- **whether it is a screen at all** -- was answered by the operator's ruling,
+not by a measurement: it is `counterpoint.cs_build_*`, and screening the committed library was refused. Item 2
+(the per-row distribution over the committed library) was therefore not taken: it was decision-relevant only
+while "is it a screen?" was open, and the ruling closed that.
+
+**Confirming composes, read.** Invention and duetto C/1000 are byte-identical before and after (their drawn rows
+are not among the ones that move), so the change has no collateral reach. Pinned to a row that DOES move
+(`subject_C_5_31`), the invention's diff is confined to bar 13's companion voice -- the inversion entry -- which
+is exactly where the rule applies; 0 checker errors.
+
+**BOB -- two blind reads, and the refusal is fault-scoped elsewhere.**
+
+The first read was on a row (`subject_C_0_24`) picked for mechanical reasons, and it has an ambitus of a MAJOR
+THIRD with five of seven notes on the tonic. Bob refused it on the subject itself -- *"The subject is not a
+subject ... Fix the subject. Nothing downstream of it can be fixed while it is this"* -- and found the joint stall
+at eight entries. That is a confounded read: those entries play the COMMITTED countersubject, which this rule
+reaches only at the sweep, and the static subject tail is the screen the operator ruled OUT of #0497.
+
+The second read, on `subject_C_5_31` (ambitus 7, moving tail), is the honest one. Asked explicitly where both
+voices mark time together, Bob answers **bar 34 and nowhere else** -- and bar 34 is `device=dominant_prep`, an
+episode pedal, not an entry and not a constructed companion line. **Every entry is clear of the strict joint
+stall.** On bar 13, the one entry this change governs, he reports turn-taking rather than stasis: *"it is the
+lower voice that holds -- D3 through beats 1-2.75 -- while the upper descends B4-A4-G4 ... In the second half
+they swap."* That is the obligation doing its work.
+
+He still refuses the piece, for faults this change does not touch and which are separately tracked: the episodes
+are arpeggiated pedal points that keep the cell and drop the tune (bars 8, 22, 24 -- all `Episode` rows in the
+trace) and bars 23 and 25 begin note for note identical. Those belong to **#0496** (the invention stamps its
+subject block and never develops it), **#0439** (invention episodes) and **#0415** (a returning root replays its
+bar note for note).
+
+**The rule's measured LIMIT, recorded rather than tuned.** Under a definition one pitch looser than the rule's --
+a companion confined to a three-note wiggle -- Bob still hears half-bars at 3, 7, 10, 16, 29 and 33 as inert.
+Three pitches is NECESSARY and not SUFFICIENT. **Do not raise `_COMPANION_PITCHES` to chase this**: the corpus
+picked three (Bach's companion sounds three or more in 10 of 11), and moving a threshold to make a reported fault
+go away is the knob-turn this finding already forbade once. The next lever is the subject and the episode, which
+is where Bob points in both reads.
+
+Falsifiers shipped in `tests/counterpoint/cs_build_test.py`: a restruck and an alternating companion sound as few
+pitches as a held one; a companion that marks time under a still subject is refused while a moving one passes; a
+two-note alternation is refused although it never stops changing pitch; the obligation is vacuous where the
+subject itself moves; a metre with no whole-cell half bar is refused; and every constructed line keeps moving.
+
+Doc drift closed in the same commit: `sg_engaging_subjects_solution.md` 4.7 gains the rule as step 4b, and
+`counterpoint.inversion_counter`'s docstring records that its counter-line now carries the obligation and what
+that costs.

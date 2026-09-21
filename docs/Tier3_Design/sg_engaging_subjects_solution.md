@@ -625,6 +625,24 @@ unit's rng (A005), no CP-SAT.
    non-consonance); (e) where both voices attack, the vertical does not repeat a unison/octave, fifth or FOURTH
    class in similar motion (parallel fourths invert to parallel fifths). The minor leading tone is spelled by `theory.leading_tone` on the whole line, provisionally
    raised while its successor is unknown; the finished line is re-verified with its final spelling.
+4b. *The KEEP-MOVING obligation: the pair may not go limp together* (#0498, operator ruling 2026-09-21,
+   `counterpoint.cs_build_motion`). Across a half bar in which the SUBJECT sounds ONE pitch, the companion must
+   sound at least THREE; a draft that does not is refused and the composer draws again, like any other refusal.
+   It counts PITCHES, not attacks -- a held note and a restruck one are the same stillness, and so is a two-note
+   alternation, which is the figure blind Bob named ("the same two-note alternation, played twice ... both marking
+   time in the same beat"). The mined `beat_attacks` table cannot make that distinction, which is why the draw
+   already never rested against a resting beat and the pair still went limp. MEASURED on Bach first
+   (`tools/probe_joint_stall.py`, the figure mine's own 54 windows): over the 35 x/4 movements the construction
+   builds for, the subject sounds one pitch through 11 of 126 half bars and the companion sounds three or more in
+   10 of those 11, never standing still with it (0 of 11, and 0 of 5 whole bars). Two conditions the corpus
+   REFUTED, which is why the rule is stated per HALF BAR on the subject sounding exactly ONE pitch: at the crotchet
+   beat there is no spine (both voices stand still together in 20 of 71 x/4 beats, 33 of 135 over every metre), and
+   "the subject merely slows" is no condition either (at most two pitches over an x/4 half bar: the companion
+   sounds three or more in only 26 of 37). Screening the committed library instead was REFUSED by the same ruling.
+   Reach: the sweep's countersubjects at the next sweep, and -- today -- the inversion entry's free counter-line,
+   which `inversion_counter` constructs through the same composer at COMPOSE time (4 of 200 line-frame rows and 6
+   of 200 invertible-frame rows draw a different one; one of the 200 stops admitting an inversion entry). It costs
+   no yield: 52 of 240 drafts against a still-tailed subject are refused and all 240 still build.
 5. *Pairs and the gate.* Each subject gets the invertible sweep's per-subject budget, four draws in each of the five
    modes, as twenty constructed countersubjects, deduplicated by content; each becomes a `GeneratedSubjectPair`
    through `pair_export.to_generated_pair` (profile, answer, answer-clean stamped exactly as for a solved pair),

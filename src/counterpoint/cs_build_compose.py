@@ -7,7 +7,9 @@ One countersubject against one frozen composed subject: a rhythm drawn beat by b
 subject (cs_build_rhythm), a span bound drawn from Bach's countersubject spans (span_draw,
 counterpoint_solver_legal_set.md sec 20), pitches walked beat by beat from Bach's countersubject figures within that
 bound and inside the envelope that keeps the pair gate and the octave inversion clean (cs_build_walk,
-cs_build_envelope), the finished line replayed through the envelope with its final minor spelling. A draft that will not place, or will not verify, is refused and
+cs_build_envelope), the finished line replayed through the envelope with its final minor spelling and through the
+KEEP-MOVING obligation that forbids the pair going limp together (cs_build_motion, #0498). A draft that will not
+place, will not verify, or stands still through a half bar the subject stands still through, is refused and
 the composer draws again, up to *attempts* times; nothing is patched (D008). Deterministic in its rng (A005); no
 CP-SAT. The sweep's gates (`evaluate_pair`) remain the authority over the pair it becomes.
 """
@@ -18,6 +20,7 @@ from fractions import Fraction
 from common.domain import Subject
 from counterpoint.cs_build_envelope import verify_line
 from counterpoint.cs_build_line import CELL, degree_of, line_tones, spelled, subject_tones
+from counterpoint.cs_build_motion import keeps_moving
 from counterpoint.cs_build_rhythm import draw_rhythm
 from counterpoint.cs_build_table import CsFigureTable
 from counterpoint.cs_build_walk import walk
@@ -57,6 +60,7 @@ def compose_countersubject(*, subject: Subject, arrival_degrees: frozenset[int],
         positions, cells = placed
         line = line_tones(positions, cells, subject.home_key)
         if (not verify_line(subject=tones, line=line, metre=subject.metre)
+                or not keeps_moving(subject=tones, line=line, metre=subject.metre)
                 or degree_of(positions[-1]) not in arrival_degrees):
             continue
         alterations: list[int] = spelled(positions, subject.home_key)

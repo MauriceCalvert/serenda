@@ -5,7 +5,8 @@ guarantees.
 
 Covers the figure-mine reader's must-reject fixtures (cs_build_table), the envelope's must-reject fixtures -- each
 refusal set beside the admitted neighbour that proves the refusal is the rule's (cs_build_envelope, cs_build_clash)
--- the rhythm draw (cs_build_rhythm), the figure verbs (cs_build_figure), and the composer over composed subjects on
+-- the rhythm draw (cs_build_rhythm), the figure verbs (cs_build_figure), the KEEP-MOVING obligation and its own
+must-reject fixtures (cs_build_motion, #0498), and the composer over composed subjects on
 the real mine: deterministic, verified, below its subject, arriving on the tonic triad, and NOT plunging (the
 plain-mode solve this replaces made 77-88% one-way countersubjects, 4.6).
 """
@@ -22,6 +23,7 @@ from counterpoint.cs_build_clash import FREE, Departure
 from counterpoint.cs_build_envelope import admit, verify_line
 from counterpoint.cs_build_figure import figure_moves
 from counterpoint.cs_build_line import line_tones, subject_tones
+from counterpoint.cs_build_motion import keeps_moving, pitches_sounded
 from counterpoint.cs_build_rhythm import draw_rhythm
 from counterpoint.cs_build_table import CsFigureTable, cs_figure_table
 from counterpoint.cs_build_tone import Tone
@@ -316,3 +318,82 @@ def check_moves_into_a_beat_step_like_moves_inside_it_and_the_close_rarely_repea
     entry, inside = (steps / n for steps, n in tally.values())
     assert inside - entry <= 0.15, f"moves into a beat step {entry:.0%}, moves inside one {inside:.0%}"
     assert close_repeats / len(lines) <= 0.15, f"{close_repeats} of {len(lines)} lines close on a repeat"
+
+
+# ---- cs_build_motion: the keep-moving obligation (#0498) ---------------------------------------
+
+# A subject standing on one pitch through the first half bar (C5 for two crotchets), then moving.
+_STILL_SUBJECT: list[Tone] = [_t(0, 4, "C5"), _t(4, 4, "C5"), _t(8, 4, "D5"), _t(12, 4, "E5")]
+
+
+def check_a_restruck_and_an_alternating_companion_sound_as_few_pitches_as_a_held_one() -> None:
+    """PITCHES, not attacks: the distinction the mined `beat_attacks` table cannot make. Over the first
+    half bar a companion that restrikes one pitch four times sounds ONE, one that alternates two
+    pitches sounds TWO however often it repeats, and one that holds sounds one -- although the first
+    two attack equally often. Three pitches is the obligation."""
+    restruck: list[Tone] = [_t(0, 2, "E4"), _t(2, 2, "E4"), _t(4, 2, "E4"), _t(6, 2, "E4")]
+    alternating: list[Tone] = [_t(0, 2, "E4"), _t(2, 2, "D4"), _t(4, 2, "E4"), _t(6, 2, "D4")]
+    held: list[Tone] = [_t(0, 8, "E4")]
+    three: list[Tone] = [_t(0, 2, "E4"), _t(2, 2, "D4"), _t(4, 2, "C4"), _t(6, 2, "D4")]
+    assert pitches_sounded(restruck, 0, 8) == 1
+    assert pitches_sounded(alternating, 0, 8) == 2
+    assert pitches_sounded(held, 0, 8) == 1
+    assert pitches_sounded(three, 0, 8) == 3
+
+
+def check_a_companion_that_marks_time_under_a_still_subject_is_refused() -> None:
+    """THE falsifier, and Bob's sentence: over the half bar the subject spends on one pitch the companion
+    must sound at least three pitches. Bach x/4, 10 of the 11 such half bars in the countersubject mine.
+    Two pitches -- his "two pitches in each voice and no motion in either" -- is refused; three passes."""
+    limp: list[Tone] = [_t(0, 4, "E4"), _t(4, 4, "D4"), _t(8, 4, "C4"), _t(12, 4, "B3")]
+    moving: list[Tone] = [_t(0, 2, "E4"), _t(2, 2, "D4"), _t(4, 4, "C4"), _t(8, 4, "D4"), _t(12, 4, "E4")]
+    assert not keeps_moving(subject=_STILL_SUBJECT, line=limp, metre=(4, 4))
+    assert keeps_moving(subject=_STILL_SUBJECT, line=moving, metre=(4, 4))
+
+
+def check_a_two_note_alternation_is_refused_although_it_never_stops_moving() -> None:
+    """The figure Bob named by name -- "the same two-note alternation, played twice" -- changes pitch
+    three times over the half bar and sounds only two pitches, so counting CHANGES admits it and
+    counting PITCHES refuses it. That choice is what separates this rule from a motion counter."""
+    alternating: list[Tone] = [_t(0, 2, "E4"), _t(2, 2, "D4"), _t(4, 2, "E4"), _t(6, 2, "D4"),
+                               _t(8, 4, "C4"), _t(12, 4, "B3")]
+    assert not keeps_moving(subject=_STILL_SUBJECT, line=alternating, metre=(4, 4))
+
+
+def check_the_obligation_is_vacuous_where_the_subject_itself_moves() -> None:
+    """The rule is CONDITIONAL on the subject standing still, because the corpus says so: conditioned on
+    the subject merely SLOWING (at most two pitches over an x/4 half bar) Bach's companion sounds three
+    or more in only 26 of 37, and at the crotchet BEAT both voices stand still together in 33 of 135. So
+    a companion holding one pitch through a half bar the subject moves through is admitted, not refused."""
+    moving_subject: list[Tone] = [_t(0, 4, "C5"), _t(4, 4, "D5"), _t(8, 4, "C5"), _t(12, 4, "D5")]
+    held_companion: list[Tone] = [_t(0, 8, "E4"), _t(8, 2, "E4"), _t(10, 2, "D4"), _t(12, 4, "C4")]
+    assert keeps_moving(subject=moving_subject, line=held_companion, metre=(4, 4))
+
+
+def check_a_metre_with_no_whole_half_bar_on_the_grid_is_refused() -> None:
+    """FALSIFIABLE: the obligation is stated per HALF BAR, so a metre whose half bar is not a whole number
+    of 16th cells is refused naming the rule, never measured over a rounded span."""
+    with pytest.raises(AssertionError, match="no whole-cell half bar"):
+        keeps_moving(subject=_STILL_SUBJECT, line=_STILL_SUBJECT, metre=(1, 32))
+
+
+def check_every_constructed_line_keeps_moving() -> None:
+    """The construction guarantee, on the subjects that can trip it: 6 of these 48 composed subjects stand
+    on one pitch through a half bar, and against those the composer returned a stalling companion in 52 of
+    240 draws -- better than one draw in five. It now returns none, and it costs NO yield: all 240 draws
+    still build, because the obligation refuses a DRAFT and the composer simply draws again."""
+    built: int = 0
+    for key in ("C", "Am"):
+        for i, subject in enumerate(_subjects(key)):
+            tones = subject_tones(subject)
+            if all(pitches_sounded(tones, lo, lo + 8) > 1 for lo in (0, 8)):
+                continue        # the obligation is vacuous where the subject moves in both half bars
+            for seed in range(40):
+                line = _compose(subject, seed * 131 + i)
+                if line is None:
+                    continue
+                built += 1
+                positions = [line.pitch_levels[j] + 28 + line.degrees[0] - 1 for j in range(len(line.degrees))]
+                assert keeps_moving(subject=tones, metre=(4, 4),
+                                    line=line_tones(positions, [int(d * 16) for d in line.durations], key))
+    assert built >= 180, f"only {built} of 240 draws against a still-tailed subject built a countersubject"
