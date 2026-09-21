@@ -179,3 +179,91 @@ it settled, so neither has to be re-derived:
 prerequisite this finding was waiting on. It moved no note: the share of episode notes outside
 the planned band is 21% before and after over six pieces, which is this finding's target and not
 #0518's, exactly as #0518's Fact 4 said.
+
+## THE RULED CURE IS MEASURED AND REFUTED; THE ROOT IS THE ROOT-SEAT LATTICE (2026-09-22)
+
+The glide was stated in the plan -- as a measurement, not a build -- and held against the notes.
+It does not state the episode's window, and the thing that costs the window its honesty is not
+the glide's absence. Five inventions on `9710d4de0` (C/1000, C/1002, G/1001, Am/1000, Dm/1001 --
+#0518's own invention set), 74 episode-voices, `tools/probe_episode_glide_hull.py`.
+
+### The three windows, same notes, same width
+
+| window | median width | notes outside | median \|centre - material\| |
+|---|---|---|---|
+| `EpisodeSpec.register` (the arc band) | 12 | **20%** | 2.2 |
+| the register DP's `_episode_span` -- this finding's scope | 12 | **40%** | 4.2 |
+| the glide hull, stated from the plan for **74 of 74** | 4 | 52% | **1.5** |
+
+**The 40% is the LATTICE's, not the band's.** `episode_band_seats` borrows the band's WIDTH and
+discards its CENTRE, re-anchoring the same 12 semitones onto tonic-root octaves 12 apart -- a
+window as wide as the spacing of the rungs it may sit on. The identical width, left where the band
+put it, is 20% outside. Carrying it to a root seat doubles the overflow. That is the whole defect
+this finding names, and it was introduced by this finding's own 2026-09-21 partial fix, which
+measured the 65% -> 35% it bought and did not measure the 20% it was already beside.
+
+### Half one of the ruled cure -- the glide as a WIDTH -- is refuted
+
+Median glide width **4** against a median realised episode-voice span of **14**, and **28 of 74**
+glides are 2 semitones wide or less: the two seams simply agree, and an episode whose endpoints
+agree still roams. The endpoints bound where an episode STARTS and ENDS, never how far it travels
+between. Opened by a reach, the glide is indistinguishable from the arc band at matched width:
+
+| claimed width | 12 | 14 | 16 | 18 | 20 | 22 | 24 |
+|---|---|---|---|---|---|---|---|
+| arc band, outside | 20% | 15% | 9% | 7% | 4% | 3% | 2% |
+| glide hull, outside | 21% | 12% | 11% | 5% | 5% | 2% | 2% |
+
+So the width must still be borrowed, and the glide cannot supply it. `episode_band_seats`' own
+sentence -- *the unit for an episode is the BAND* -- survives this measurement intact.
+
+### Half two -- the glide as an ANCHOR -- is confirmed and then bounded by the lattice
+
+The glide's centre is the best of the three (1.5 against the band's 2.2 and the DP's 4.2), so it
+is a true statement of where an episode sits. It cannot be spent: the seat it picks is a rung.
+
+| the episode seat chosen by | notes outside |
+|---|---|
+| today -- `round(frame.home[v].centre)` | 40% |
+| a BAND-centred home | **30%** |
+| a GLIDE-centred home | **31%** |
+| the BEST of the candidates (the ceiling on ANY home) | **23%** |
+
+Median 2 candidates per episode-voice. (Integrity check on the row above: 0 of 74 DP hulls were
+overwritten by an overlapping span, so every one is the episode span's own.)
+
+**The glide beats a band-centred home by one point on 74 rows** -- and the band's centre is a
+field `_episode_span` already holds. The ruled cure therefore buys, over a one-line alternative,
+nothing that is measurable here; and the lattice caps every home at 23%, still worse than the 20%
+the band reaches by not being carried at all.
+
+### Why no code was shipped
+
+The only change the measurement supports at this scope is `_episode_span`'s home, 40% -> 30%.
+It is not byte-inert: `register_driver_step._body_floor` reads the solved `script.window` lows
+over the body bars and stamps them on the retrieved final's `body_floor` (#0417), so moving the
+episode seats moves the close. That spends an ear on a partial move to a number that stays 10
+points worse than the band it was borrowed from, for a diagnostic no renderer reads -- the knob
+the method forbids. The lattice is the thing to fix, and fixing it is not a home swap.
+
+### What is owed, corrected
+
+1. **The window half.** An episode's seat is quantised to tonic-root octaves so that it states
+   its seat in the entry's space. That quantisation costs 20 points and no home recovers more
+   than half. Either the episode's seat stops being root-quantised (and the two span kinds stop
+   sharing one space -- the cost `episode_band_seats` was built to pay), or the window stops
+   being the band's width at a rung. **Do not re-propose:** the glide as the episode's WIDTH;
+   widening the claim to make the share fall; a home swap alone.
+2. **The seam half is NOT measured here and the glide may still own it.** This measures the
+   WINDOW -- the finding's title. The operator's ruling names a second purpose, *"the octave jump
+   between a statement and the link after it stops being an accident of two seatings
+   disagreeing"*, and a glide-centred seat aligns the episode with its neighbours by construction.
+   The nine 12-semitone `reach` rows are untouched by anything above. Whoever takes that half
+   measures the LEDGER rows, not the band overflow, and `tools/probe_episode_glide_hull.py`
+   does not answer it.
+3. **The per-rep glide is not statable at plan time; the HULL is.** `episode_renderer` advances
+   `cumulative_offset += rep_out.advance`, so a rep's position in the episode depends on which
+   PATH realised every rep before it (the #0499 disagreement the overrun assert names). The hull
+   survives that because the interpolation and the compass hold are both monotone, so the image
+   of the centres is exactly the interval between the two held endpoints. Anything wanting the
+   per-rep band in the plan must plan the rep schedule first.

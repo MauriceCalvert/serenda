@@ -1022,6 +1022,30 @@ M008/M009 govern the new modules (technique-named, ≤ 80 SLOC).
   was tried first and refuted: the skeleton across its reps gives 5 semitones against a
   9-semitone realised span and 63% outside, because the figuration reaches past the skeleton it
   decorates. **The unit for an episode is the band; for an entry, the line.**
+  **And CARRYING that band to a root seat is what the window costs (#0515, 2026-09-22).** Measured
+  over five inventions, 74 episode-voices: the band left where it is, 20% of episode notes
+  outside it; the SAME width carried to a tonic-root seat, **40%**. The candidates are one per
+  tonic octave, 12 apart, and the window is 12 wide, so the seat is quantised at the scale of the
+  claim. No home recovers more than half of it -- `frame.home` 40%, a band-centred home 30%, a
+  glide-centred home 31%, the BEST candidate **23%**, which is the ceiling on any home and still
+  worse than not carrying the band at all. So the choice this stage owes is stated: either an
+  episode's seat stops being root-quantised -- giving up the one space both span kinds state
+  their seat in, which is exactly what the carrying was built to buy -- or its window stops being
+  the band's width at a rung.
+  **The 2026-09-21 ruling's cure is refuted for the WINDOW and open for the SEAM.** Stating the
+  live glide in the plan was measured, not built: the plan states a glide hull for 74 of 74
+  episode-voices, and its centre is the truest of the three (median 1.5 semitones from the
+  material, against the band's 2.2 and the DP's 4.2) -- but its median WIDTH is 4 against a median
+  realised span of 14, because 28 of 74 glides are 2 semitones wide or less (the two seams agree,
+  and an episode whose endpoints agree still roams). Opened by a reach it is indistinguishable
+  from the arc band at matched width (18 -> 7%/5%, 20 -> 4%/5%, 24 -> 2%/2%), and as an anchor it
+  beats a band-centred home -- a field `_episode_span` already holds -- by ONE point. What the
+  ruling's second purpose names, the octave jump at a statement/link seam, is a LEDGER measurement
+  and is untouched by any of this; the glide may still own it.
+  **The per-rep glide is not statable at plan time and the hull is**: `episode_renderer` advances
+  `cumulative_offset += rep_out.advance`, so a rep's position depends on which path realised every
+  rep before it (#0499), while the hull survives because the interpolation and the compass hold
+  are both monotone.
   **#0518 is DONE (2026-09-21), and it was not what the staging assumed**: the certified
   arpeggio does not follow the band at all — it seated itself between the voice's REALISED arrival
   and departure pitches, which is §7's rejected alternative 5 ("realized-feedback seating"), live

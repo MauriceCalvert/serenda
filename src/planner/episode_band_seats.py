@@ -17,6 +17,16 @@ candidates are the local tonic's octaves at which the band fits the hand, and th
 band carried to each. Median width 12 against a realised span of 9, and 35% of notes outside --
 the honest measure of how far the episode's own seat is from the one the plan would choose.
 
+**What CARRYING costs, measured (#0515, 2026-09-22; five inventions, 74 episode-voices).** The
+band left where `_compute_register` put it is 20% outside; the SAME width carried here is 40%.
+The candidates are one per tonic octave -- 12 apart, against a window 12 wide -- so the seat is
+quantised at the scale of the claim, and the best of them is 23%, which is the ceiling on ANY
+home and still worse than not carrying at all. Every home was tried against it and none reaches
+that ceiling: `frame.home` 40%, a band-centred home 30%, a glide-centred home 31%. So the width
+above is honest and its ANCHOR is not, and the 35%/40% is the cost of one space for both span
+kinds -- a price, not an accident. Whoever changes it gives up that shared space or stops
+borrowing the band's width; a home swap alone is measured and refused.
+
 **The width is borrowed, and that is the shape of what is owed.** It comes from
 `episode_planner_register._compute_register`, a SECOND arc interpolation the register authority
 exists to replace. S3's real content turned out to be #0518: the certified arpeggio -- 330 of 356
