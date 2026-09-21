@@ -301,7 +301,7 @@ was deleted; its commits are pinned at `rescue/f0508-figure` (`358b60dd`) and
 
 ---
 
-## 3b. ONE ROOT UNDER #0414, #0417 AND #0435 — read this before working any of them
+## 3b. ONE ROOT UNDER #0414, #0417, #0435 AND #0515 — read this before working any of them
 
 Found 2026-09-22, by three independent measurements on three different modules and then named
 outright by a blind read that was asked only about joins:
