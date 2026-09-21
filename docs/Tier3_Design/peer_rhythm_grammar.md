@@ -25,6 +25,18 @@ grammar; a number chosen because it sounded right is a template and is forbidden
 
 ## 2 · The measured grammar (canonical.db, 262 two-voice movements, 14,325 bars)
 
+> **The census moved to 251 movements / 13,590 bars on 2026-09-21 (#0523).** The mine now refuses
+> solo-string sources — the peer is the second voice of a CLAVIER dialogue, and an unaccompanied
+> violin or cello is one line whose double stops the encoding spreads across two actuators, which
+> `actuators == 2` alone reads as a dialogue it never was. Eleven BWV 1002 / 1003 / 1004 / 1007
+> movements left, **none entered, and not one surviving movement's own row moved**; only the four
+> metres those eleven sat in (4/4, 3/4, 6/8, 12/8) changed a bar count. The POOLED numbers below
+> therefore shift by the eleven's own weight and no more, and the shape of every claim survives:
+> per-piece density median 0.60 unchanged with the spread 0.35–0.83 now 0.33–0.80 (§2.1), and the
+> 4/4 profile over 2,916 bars now reading 0.89 downbeat / 0.72 / 0.77 / 0.73 against 0.87 / 0.71 /
+> 0.75 / 0.71 (§2.3). The numbers in place below are the ones the design was built on and are left
+> as the dated measurement; `data/mined/_corpus/_readme.md` and the artefact carry the live ones.
+
 **2.1 — peer/figure onset-density ratio is a PER-PIECE DRAW, not 1.** Pooled per-bar median 0.57,
 mean 0.60; **per-piece median 0.60, spread 0.35–0.83**. Buckets: ~½ 32%, 0.6–1 30%, <½ 22%,
 =1 (equal count) 15%. So the peer runs at ~60% of the figure's density, drawn per piece from the

@@ -72,9 +72,33 @@ def check_shipped_artefact_loads():
     if not _ARTEFACT.is_file():
         pytest.skip(f"mined artefact absent: {_ARTEFACT}")
     table = load_peer_rhythm_table(path=_ARTEFACT)
-    assert len(table.densities) == 262          # peer_rhythm_grammar.md section 2
+    # 251, not peer_rhythm_grammar.md section 2's 262: the 2026-09-21 re-mine refuses
+    # solo-string sources (#0523), which took out 11 BWV 1002/1003/1004/1007 movements and
+    # put nothing in. The count alone would not catch them coming back, so `check_shipped_
+    # artefact_refuses_solo_strings` states the rule itself.
+    assert len(table.densities) == 251
     assert table.profile(metre="4/4").slots == 16
     assert all(0.0 < v <= 1.0 for v in table.density_values())
+
+
+def check_shipped_artefact_refuses_solo_strings():
+    """No unaccompanied violin or cello work sits in the peer population (operator, #0523).
+
+    The peer is the second voice of a CLAVIER dialogue. An unaccompanied string is one line whose
+    double stops the encoding spreads across two actuators, so `actuators == 2` alone admits it --
+    which is what `tools/mine_peer_rhythm.py`'s solo-string clause exists to stop. The works are
+    named here rather than resolved from `tWork.scoring` because a test over the SHIPPED artefact
+    has no corpus in front of it; the mine itself must never name a number (`selection_source`).
+    BWV 1006 is deliberately absent from this list: the catalogue files it under `lute`.
+    """
+    if not _ARTEFACT.is_file():
+        pytest.skip(f"mined artefact absent: {_ARTEFACT}")
+    solo_string = {str(n) for n in (*range(1001, 1006), *range(1007, 1013))}
+    table = load_peer_rhythm_table(path=_ARTEFACT)
+    present = sorted({row.catalog_number for row in table.densities} & solo_string)
+    assert not present, (
+        f"the shipped peer-rhythm table holds unaccompanied string works {present}; the mine's "
+        f"solo-string clause is not firing (tools/mine_peer_rhythm.py, #0523)")
 
 
 def check_missing_metre_throws(tmp_path):

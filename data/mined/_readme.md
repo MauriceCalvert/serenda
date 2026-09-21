@@ -7,16 +7,26 @@ folder and is **committed** — a mined grammar is corpus work, not scratch, and
 that produced it are the same claim about the same corpus generation (operator ruling
 2026-08-02; `src/analysis/io/paths.py`).
 
-**The slices on disk** (corrected 2026-09-21: seven are committed, four of them on the
-current corpus). `inventions` (15 movements), `preludes` (96, `--max-actuators 4`),
-`duetti` (4, `--genre duet`) and `sinfonias` (15, BWV 787-801) are full device-schedule
-mines on the 2026-09-17 corpus. `motion_preludes` (20 preludes named by BWV number; the
-`prelude` genre's `schedule_type`) and `canon2v` (11 movements, `--genre canon
---max-actuators 2`) stay on the **2026-08-03** stamp: no consumer of the current campaign
-reads them, and re-mining them is its own act. `canon2v` carries no `grammars/`,
-`figure_recipes.yaml`, `cell_vocabulary.yaml` or `run.json`, and is **evidence only**: three
-Tier-3 design docs cite its measurements and no code reads it, a legitimate state for a mined
-slice. `sinfonias/` holds one file, `weave_grammar.yaml`, written by
+**The slices on disk** (corrected 2026-09-21, second pass: six pipeline slices are committed
+and ALL SIX are now on the current corpus). `inventions` (15 movements), `preludes` (96,
+`--max-actuators 4`), `duetti` (4, `--genre duet`), `sinfonias` (15, BWV 787-801),
+`motion_preludes` (20 preludes named by BWV number; the `prelude` genre's `schedule_type`) and
+`canon2v` (11 movements, `--genre canon --max-actuators 2`) are full device-schedule mines on
+the **2026-09-21** corpus. The last two had stayed on the 2026-08-03 stamp, which is #0523's
+own subject: their stored ids addressed other music after the #0461 rebuild renumbered every
+movement from about 375 upward. Re-mining moved their ids and NOTHING else — every feature row,
+every detected figure and device, every member's mode / bars / device path is identical, and
+`piece/` and `payload/opening/` move only by ACTUATOR id. The two exceptions are recorded where
+they belong: `motion_preludes/tier2/` moves in 8 of its 20 movements (the 2026-09-17 Tier-2
+re-interpretation, mostly an added PAC — see the interior-cadence note at the end of this file),
+and two additive schema fields arrived in the mining code between the runs (`features.json`'s
+`inner_*` columns, `figure_recipes.yaml`'s `distinctiveness`). `canon2v` carries no `grammars/`,
+`figure_recipes.yaml`, `cell_vocabulary.yaml` or `run.json`, and that is the ENGINE's ruling, not
+an omission: phase 10's type-grammar step refuses the slice — *"2 ground devices (D.modulate,
+D.trade) ... this slice is not one texture with episodes"* — so the run fails fast at phase 10b
+every time, leaving phases 1-10a staged. It is **evidence only**: three Tier-3 design docs cite
+its measurements and no code reads it, a legitimate state for a mined slice.
+`sinfonias/` also holds `weave_grammar.yaml`, written by
 `tools/mine_sinfonia_weave.py` rather than this pipeline; no `src/` or `tests/` code loads it.
 `nvoice/` is the N-voice prelude design's S0 measurement home (`docs/Tier3_Design/prelude_voices.md`
 §10), one folder per topic, each with a `provenance.json` holding the corpus stamp and its populations
@@ -64,6 +74,20 @@ strict-2-voice population (312 movements, 283 after the solo-string exclusion), 
 the prelude population, and `src/planner/register_frame_load` reads them LIVE at compose time.
 Regenerating it is an ear-gated change and needs the operator. `prelude_interior_cadence.yaml`
 has no regenerator and stays a RECORD.
+
+**`motion_preludes/break_grammar.yaml` and `motion_preludes/prelude_journey.yaml` stay on the
+2026-08-03 stamp for the same reason, and the mismatch with their own folder's 2026-09-21
+`provenance.json` is DELIBERATE.** `data/genres/prelude.yaml` and `toccata_prelude.yaml` declare
+`schedule_type: motion_preludes`, and the engine reads both artefacts LIVE from
+`data/mined/<schedule_type>/` at compose time — `composition_model.device_schedule_break` the
+break grammar, `composition_model.device_schedule_spine` the journey. Rewriting either moves
+every composed prelude, so it is an ear-gated act and not a refresh (operator ruling 2026-09-21:
+hard-stop at each table the engine reads as a live contract). Nothing breaks meanwhile: each
+carries its OWN stamp and every reader of their raw `movement:` ids checks it
+(`tools/mine_half_bar_clock._members`), so a stale read fails loudly rather than addressing other
+music. The same ruling is why `data/mined/_corpus/countersubject_span.yaml`, `close_shape.yaml`
+and `genre_length.yaml` were not regenerated either — that folder's `_readme.md` says which and
+why.
 
 Produced whole, or not at all, by one fail-fast run:
 
@@ -152,13 +176,19 @@ There is no classifier assigning types within a slice; sub-families are discover
 evidence, by the analysis workflows.
 
 A folder also reflects the pipeline **as it stood when that slice was mined** — read
-`meta.corpus.derivations` and `provenance.json` before comparing two slices. Four slices
-(`inventions`, `preludes`, `duetti`, `sinfonias`) are stamped against the **2026-09-17**
-corpus; `motion_preludes` and `canon2v` against **2026-08-03**, and the two stamps must
-never be pooled: the rebuild reassigned every movement id AND changed what the Tier-2
-detectors state. The clearest instance is the prelude interior cadences, where the same 96
-works carry 338 stated rows on the old corpus and 462 on the new one, the additions almost
-all PAC (`docs/Tier3_Design/algorithmic_fingerprints.md` §3).
+`meta.corpus.derivations` and `provenance.json` before comparing two slices. All six pipeline
+slices (`inventions`, `preludes`, `duetti`, `sinfonias`, `motion_preludes`, `canon2v`) are now
+stamped against the **2026-09-21** corpus, so a cross-slice comparison no longer has to check
+which generation each came from. What still must never be pooled is a slice's folder with the
+FOUR artefacts deliberately left behind on an older stamp — `preludes/register_frame.yaml`,
+`preludes/prelude_interior_cadence.yaml`, `motion_preludes/break_grammar.yaml` and
+`motion_preludes/prelude_journey.yaml` (`inventions/register_frame.yaml` and the two
+`walk_panels.yaml` likewise, the latter dated by the PROMOTED grammar rather than by a corpus
+read). A rebuild reassigns every movement id AND changes what the Tier-2 detectors state: the
+clearest instance is the prelude interior cadences, where the same 96 works carry 338 stated rows
+on the 2026-08-03 corpus and 462 on the 2026-09-17 one, the additions almost all PAC
+(`docs/Tier3_Design/algorithmic_fingerprints.md` §3). That is the same re-interpretation that
+moved `motion_preludes/tier2/` in 8 of 20 movements when it was re-mined.
 
-Earlier wording here said "all five are stamped against the 2026-08-03 corpus"; the
-2026-09-18 re-mine is what made it false.
+Earlier wording here said "all five are stamped against the 2026-08-03 corpus", then "four
+slices ... 2026-09-17"; the 2026-09-18 and 2026-09-21 re-mines are what made each false in turn.

@@ -3,11 +3,11 @@
   "schema": "canonical",
   "db_label": "canonical.db",
   "derivations": [
-   "decorate@2.0.0@2026-08-03T17:58:17",
-   "load@2.0.0@2026-08-03T17:58:17",
-   "pin@2.0.0@2026-08-03T17:58:17",
-   "quantise@2.0.0@2026-08-03T17:58:17",
-   "select@2.0.0@2026-08-03T17:58:17"
+   "decorate@2.0.0@2026-09-21T16:14:30",
+   "load@2.0.0@2026-09-21T16:14:30",
+   "pin@2.0.0@2026-09-21T16:14:30",
+   "quantise@2.0.0@2026-09-21T16:14:30",
+   "select@2.0.0@2026-09-21T16:14:30"
   ]
  },
  "pieces": [
@@ -456,7 +456,7 @@
    ]
   },
   {
-   "piece_id": 529,
+   "piece_id": 563,
    "mode": "major",
    "tonic": "G",
    "voices": 2,
@@ -482,7 +482,7 @@
    ]
   },
   {
-   "piece_id": 530,
+   "piece_id": 564,
    "mode": "major",
    "tonic": "G",
    "voices": 2,
@@ -508,7 +508,7 @@
    ]
   },
   {
-   "piece_id": 531,
+   "piece_id": 565,
    "mode": "major",
    "tonic": "G",
    "voices": 2,
@@ -539,7 +539,7 @@
    ]
   },
   {
-   "piece_id": 532,
+   "piece_id": 566,
    "mode": "major",
    "tonic": "G",
    "voices": 2,
@@ -570,7 +570,7 @@
    ]
   },
   {
-   "piece_id": 600,
+   "piece_id": 634,
    "mode": "major",
    "tonic": "G",
    "voices": 2,

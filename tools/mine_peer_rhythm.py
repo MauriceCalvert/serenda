@@ -11,9 +11,13 @@ reader live in `analysis.device.extract_peer_rhythm`; this is the thin argv-and-
 
 **The population is every two-actuator movement, corpus-wide** -- NOT a genre slice. The peer
 is the shared second voice of `spun_dialogue`, used by every device-schedule spun genre, so its
-grammar is measured over Bach's whole two-voice clavier texture, not one genre's. `actuators==2`
-is the selector; the mine reproduces peer_rhythm_grammar.md section 2 (262 movements, 14,325
-two-voice bars, per-piece density median 0.60, 4/4 downbeat attack 0.86).
+grammar is measured over Bach's whole two-voice CLAVIER texture, not one genre's. `actuators==2`
+is the texture selector, and the solo-string refusal is what makes the population the clavier one
+its own sentence claims (operator ruling 2026-09-21, #0523): an unaccompanied violin or cello is
+ONE line whose double stops the encoding spreads across two actuators, so `actuators == 2` alone
+reads it as a two-voice dialogue it never was. peer_rhythm_grammar.md section 2's census (262
+movements, 14,325 two-voice bars) was taken before that refusal and before the #0461 rebuild split
+the cello suites; the density median 0.60 and the 4/4 downbeat attack 0.86 are what to reproduce.
 
 The mine STAGES to `data/mined/_corpus/`; promotion into `data/grammars/device_schedule/` is a
 separate, deliberate manual act (the `mine_chord_quality.py` precedent, S10.3).
@@ -27,16 +31,22 @@ from analysis.device.extract_peer_rhythm_io import (
     emit, mine_slice_peer_rhythm,
 )
 from analysis.io.corpus_provenance import stamp_of, to_json
+from analysis.io.selection_source import solo_string_clause
 
 _DEFAULT_DB: str = "corpus/canonical.db"
 # The mine stages here; the leading underscore keeps `_corpus` out of the slice namespace,
 # exactly as `mine_chord_quality.py` stages its corpus-wide table.
 _DEFAULT_OUT: str = "data/mined/_corpus/peer_rhythm.yaml"
 
-# The population: every movement of exactly two actuators. Two actuators is one producer of
-# sound per voice (CLAUDE.md), so a two-actuator movement IS a two-voice texture -- the one
-# the spun peer plays. No genre filter: the peer grammar is shared across spun genres.
-_POPULATION_QUERY: str = "SELECT ID FROM vMovement WHERE actuators = 2 ORDER BY ID"
+# The population: every movement of exactly two actuators, solo-string sources refused. Two
+# actuators is one producer of sound per voice (CLAUDE.md), so a two-actuator KEYBOARD movement
+# IS a two-voice texture -- the one the spun peer plays. No genre filter: the peer grammar is
+# shared across spun genres. `{source}` is `selection_source.solo_string_clause`, IMPORTED rather
+# than restated: this query is a second selection authority beside `analysis.io.selection`
+# (L017), and a second spelling of "which sources" is a second authority that goes stale behind
+# the first (operator ruling 2026-09-21, #0523).
+_POPULATION_QUERY: str = (
+    "SELECT ID FROM vMovement WHERE actuators = 2 AND {source} ORDER BY ID")
 
 
 def main(argv: list[str]) -> int:
@@ -47,7 +57,9 @@ def main(argv: list[str]) -> int:
         f"corpus DB not found: {db}. The canonical corpus is gitignored and lives in the "
         f"main checkout only (CLAUDE.md); run this mine from there.")
     conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
-    movements = [int(r[0]) for r in conn.execute(_POPULATION_QUERY)]
+    clause, params = solo_string_clause(conn, slice_name="peer_rhythm")
+    movements = [int(r[0])
+                 for r in conn.execute(_POPULATION_QUERY.format(source=clause), params)]
     assert movements, f"{db}: no two-actuator movement to mine the peer rhythm from"
     vocab = mine_slice_peer_rhythm(conn, movements)
     stamp_json = json.dumps(to_json(stamp_of(conn, db.name)))

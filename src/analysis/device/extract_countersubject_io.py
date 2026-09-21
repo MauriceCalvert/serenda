@@ -43,9 +43,11 @@ _HEADER: tuple[str, ...] = (
     "# Bach's GENUINE countersubject figures -- the line the first voice plays against the first",
     "# answer -- mined by analysis.device.extract_countersubject over the preferred inventions,",
     "# sinfonias and WTC fugues (meta.population). Pitch is transposed by each movement's key label to",
-    "# C major / A minor and spelled with sharps. BWV 873's catalogue key is used AS IT STANDS: it says",
-    "# C-sharp major for a C-sharp minor fugue, so its countersubject is spelled three accidentals off.",
-    "# That is a known catalogue defect, not corrected here (fix at source). Every table and key is",
+    "# C major / A minor and spelled with sharps. BWV 873's catalogue key WAS the defect this header",
+    "# used to name -- C-sharp major for a C-sharp minor fugue, spelling its countersubject three",
+    "# accidentals off. It was fixed at source and the catalogue now says minor, so this table reads",
+    "# the corrected key: that is the whole of its movement since the 2026-08-03 mine, and it is one",
+    "# leap re-spelled from an augmented second to a third. Every table and key is",
     "# defined in data/mined/_corpus/_readme.md; the design is sg_engaging_subjects_solution.md 4.7.",
     "# Regenerable: python tools/mine_countersubject_figures.py")
 

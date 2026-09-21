@@ -1,13 +1,15 @@
 # Bach's GENUINE countersubject figures -- the line the first voice plays against the first
 # answer -- mined by analysis.device.extract_countersubject over the preferred inventions,
 # sinfonias and WTC fugues (meta.population). Pitch is transposed by each movement's key label to
-# C major / A minor and spelled with sharps. BWV 873's catalogue key is used AS IT STANDS: it says
-# C-sharp major for a C-sharp minor fugue, so its countersubject is spelled three accidentals off.
-# That is a known catalogue defect, not corrected here (fix at source). Every table and key is
+# C major / A minor and spelled with sharps. BWV 873's catalogue key WAS the defect this header
+# used to name -- C-sharp major for a C-sharp minor fugue, spelling its countersubject three
+# accidentals off. It was fixed at source and the catalogue now says minor, so this table reads
+# the corrected key: that is the whole of its movement since the 2026-08-03 mine, and it is one
+# leap re-spelled from an augmented second to a third. Every table and key is
 # defined in data/mined/_corpus/_readme.md; the design is sg_engaging_subjects_solution.md 4.7.
 # Regenerable: python tools/mine_countersubject_figures.py
 meta:
-  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-08-03T17:58:17", "load@2.0.0@2026-08-03T17:58:17", "pin@2.0.0@2026-08-03T17:58:17", "quantise@2.0.0@2026-08-03T17:58:17", "select@2.0.0@2026-08-03T17:58:17"]}
+  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-09-21T16:14:30", "load@2.0.0@2026-09-21T16:14:30", "pin@2.0.0@2026-09-21T16:14:30", "quantise@2.0.0@2026-09-21T16:14:30", "select@2.0.0@2026-09-21T16:14:30"]}
   population: 'preferred movements of BWV 772-801 of corpus genre invention or sinfonia and BWV 846-893 of genre fugue; voice A = the actuator sounding first (tie: lower MIDI ordinal), voice B = the next to start, L = onset(B) - onset(A), window [onset(B), onset(B) + L); the countersubject is A''s line in the window, the answer B''s, one note per onset keeping the side away from the other voice; skipped: L under one beat, A silent for more than half the window, fewer than 3 countersubject attacks'
   movements: 78
   used: 54
@@ -15,7 +17,7 @@ meta:
   windows: 54
   beats: 420
   beats_4_4: 183
-  excluded: {'beat_patterns: 4/4 beat with a CS attack off the 16th grid': 13, 'leap_sizes: augmented second (1 diatonic step)': 3, 'leap_sizes: wider than an octave (> 7 diatonic steps)': 3}
+  excluded: {'beat_patterns: 4/4 beat with a CS attack off the 16th grid': 13, 'leap_sizes: augmented second (1 diatonic step)': 2, 'leap_sizes: wider than an octave (> 7 diatonic steps)': 3}
 beat_attacks:
   0: [0, 5, 3, 1, 3]
   1: [4, 30, 44, 30, 15]
@@ -38,4 +40,4 @@ skeleton_moves: {'repeat': 69, 'step': 109, 'third': 77, 'fourth-fifth': 51, 'si
 skeleton_turns: {'continue': 86, 'turn': 107}
 note_moves: {'repeat': 34, 'step': 681, 'leap': 192}
 note_turns: {'continue': 396, 'turn': 423}
-leap_sizes: {2: 88, 3: 40, 4: 33, 5: 15, 6: 5, 7: 5}
+leap_sizes: {2: 89, 3: 40, 4: 33, 5: 15, 6: 5, 7: 5}

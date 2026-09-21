@@ -19,6 +19,31 @@ scripts were destroyed and its numbers could not be re-derived (#0510). `final_s
 and `half_bar_clock.yaml` carry **no section below** — a documentation gap that predates this
 sentence and is not filled by guessing.
 
+**Which tables are on the current corpus, after #0523 (2026-09-21).** Seven are:
+`chord_quality`, `countersubject_figures`, `half_bar_clock`, `peer_rhythm`, `canon_rhythm`,
+`canon_register`, `final_sonority` (and `tonal_answer`, mined the same day). Each was
+regenerated and each moved only where it was predicted to — see its own section. **Three were
+deliberately NOT regenerated**, and that is a hard stop under the operator's 2026-09-21 ruling,
+not an oversight:
+
+- `countersubject_span.yaml` — its `span_draw` section is the counterpoint solver's live DATA
+  CONTRACT (`src/counterpoint/span_draw.py`, whose loader refuses any other shape), so every
+  countersubject solve would change. Its header's note that BWV 873's catalogue key says major
+  for a minor fugue describes the table AS STAGED and stays true of it; the catalogue itself has
+  since been fixed, which is exactly why regenerating is a change and not a refresh.
+- `close_shape.yaml` — its population is corpus-WIDE (`length_cdf` over 433 movements,
+  `dominant_upper` over 68 two-voice closes). The #0461 rebuild's roster change moves it to
+  441 / 71, i.e. for a reason that is neither BWV 873 nor the ruled solo-string exclusion. That
+  is the `register_frame.yaml` class of stop, and it moves the close of every piece.
+- `genre_length.yaml` — likewise corpus-wide and likewise roster-moved: the split cello suites
+  and the solo violin works add whole movements to nine genres (allemande 35 → 40, courante
+  32 → 37, sarabande 36 → 41, gigue 31 → 35, prelude 126 → 132, and gavotte and bourree cross
+  the 16-movement floor). Those are real Bach bar counts and the growth may well be correct —
+  which is precisely why it is a decision and not a refresh.
+
+All three stay on the **2026-08-03** stamp. Every reader of a raw movement id out of one of them
+checks that stamp, so a stale read fails loudly (L017).
+
 ## chord_quality.yaml
 
 `P(quality | degree, mode)` for the harmonic-colour draw. Read **live from here** by
@@ -26,6 +51,14 @@ sentence and is not filled by guessing.
 yaml`), parsed via `planner/quality_table.py`. Population is the `preludes` SLICE (chord quality
 is texture-dependent: a four-note chord cannot sound in two voices, so it is mined over
 <=4-actuator movements). Regenerable: `tools/mine_chord_quality.py --slice preludes`.
+
+Regenerated 2026-09-21 (#0523) and decomposed exactly: the same 96 works, the same 9,791 chords,
+the same `marginal`, and **not one of the 95 `profiles` rows moved a value** — 94 of them moved
+only their movement id, which is the finding's own subject. `rows` shifts 29 chords from `major`
+to `minor`, and BWV 873 accounts for all 29: adding its own contribution back cell by cell gives
+a non-negative implied old row everywhere and sums to exactly its 247 chords. The cause is the
+catalogue key fix (C♯ major → C♯ minor) reaching `tHarmony.local_key`, which is what `rows` is
+keyed on — never the movement's own key label.
 
 - `corpus` — the corpus stamp.
 - `population` — `slice`, `movements`, `chords`, `profile_movements`, `profile_min_chords`.
@@ -45,6 +78,17 @@ Read **live from here** by **`planner/peer_rhythm_source.py`** (`PEER_RHYTHM_TAB
 .../data/mined/_corpus/peer_rhythm.yaml`), parsed via `planner/peer_rhythm_table.py`; stamped
 onto every `spun_dialogue` span. Mined over the two-actuator clavier corpus by
 `analysis.device.extract_peer_rhythm`. Regenerable: `tools/mine_peer_rhythm.py`.
+
+**The population is CLAVIER, and since 2026-09-21 the query says so (#0523).**
+`actuators == 2` alone is a texture test, and an unaccompanied violin or cello is ONE line whose
+double stops the encoding spreads across two actuators — read as a two-voice dialogue it never
+was. `tools/mine_peer_rhythm.py` now ANDs in `selection_source.solo_string_clause`, imported
+rather than restated (a second spelling of "which sources" is a second authority, L017). The
+2026-09-21 re-mine decomposes exactly: 262 → 251 density rows, the 11 that left are every one a
+BWV 1002 / 1003 / 1004 / 1007 movement, **none entered, and not one shared row moved**; the four
+metres those 11 sat in (4/4, 3/4, 6/8, 12/8) are the only profiles whose bar counts change, and
+`excluded` / `profile_excluded` are unchanged. Without the clause the same re-mine reads 272
+movements, gaining BWV 1008-1012 — the cello suites the #0461 rebuild split.
 
 - `meta` — `corpus` stamp, `movements`, `two_voice_bars`, and the `excluded` /
   `profile_excluded` census.
@@ -133,8 +177,14 @@ the other voice (CS above = A's median attacked MIDI in the window over B's). Sk
 `meta.skipped`: L under one beat, A silent for more than half the window, fewer than 3 CS attacks.
 Pitch is transposed by the movement's key label (`tMovement.key`, else the catalogue `work_key`) to
 C major / A minor and spelled with sharps, so motion KIND is decided in semitones and letters give
-only sizes. BWV 873's catalogue key (C♯ major for a C♯ minor fugue) is used as it stands — a known
-catalogue defect. The beat is 3/den in a compound metre (numerator divisible by 3 and above 3, 6/4
+only sizes. **BWV 873's catalogue key WAS the defect named here** — C♯ major for a C♯ minor fugue,
+spelling its countersubject three accidentals off. It was fixed at source in `bach_catalogue.yaml`
+and the 2026-09-21 re-mine reads the corrected key (#0523). That is the whole of this table's
+movement since the 2026-08-03 mine, measured against a control that forced the old label back and
+reproduced the committed file exactly: one leap re-spells from an augmented second to a third
+(`leap_sizes` 2: 88 → 89, `excluded` augmented-second 3 → 2). Every other table is unchanged.
+`countersubject_span.yaml` still carries the OLD reading and says so.
+The beat is 3/den in a compound metre (numerator divisible by 3 and above 3, 6/4
 included), else 1/den; every beat table reads only the beats lying wholly inside a window.
 
 - `meta` — `corpus` stamp, `population` (the rule in words), `movements` (queried), `used`,
@@ -259,6 +309,10 @@ Read by **`close/close_shape.py`** — whose live path is `data/grammars/close_s
 `_corpus` copy here is the STAGED mine (its header says so). Regenerable:
 `tools/mine_close_shape.py`. Moves the close of every piece, so promotion is deliberate.
 
+**Still on the 2026-08-03 stamp: a #0523 HARD STOP, see the top of this file.** A re-mine
+today reads 441 movements and 71 nameable two-voice closes against the staged 433 / 68 --
+the #0461 roster change, not BWV 873 and not the solo-string exclusion.
+
 - `population` — the movement count behind `length_cdf` (433).
 - `corpus` — the corpus stamp.
 - `length_cdf` — `[bars, cumulative_prob]` pairs; the distribution of close length.
@@ -272,6 +326,10 @@ Per-genre whole-PIECE bar counts, corpus-wide. Read by **`planner/genre_length.p
 live path is `data/grammars/genre_length.yaml`; the `_corpus` copy here is the staged mine.
 Regenerable: `tools/mine_genre_length.py`. A genre absent here draws from the authored
 `GENRE_BARS_RANGE` instead.
+
+**Still on the 2026-08-03 stamp: a #0523 HARD STOP, see the top of this file.** A re-mine
+today adds the split cello suites and the solo violin works to nine genres, and two of them
+(gavotte, bourree) cross the 16-movement floor into `lengths` -- again the roster change.
 
 - `corpus` — the corpus stamp.
 - `counts` — movement count per genre (inline comments mark those below the 16-movement floor,

@@ -8,28 +8,29 @@
     "work_genre": "",
     "limit": 0,
     "max_actuators": 0,
-    "voice_roles": "keyboard_2hand"
+    "voice_roles": "keyboard_2hand",
+    "admit_solo_string": false
   },
   "phases": [
     {
       "number": 1,
       "name": "corpus",
-      "seconds": 0.263,
+      "seconds": 0.259,
       "report": {
         "db": "canonical.db",
         "stamp": {
           "schema": "canonical",
           "db_label": "canonical.db",
           "derivations": [
-            "decorate@2.0.0@2026-09-17T15:23:02",
-            "load@2.0.0@2026-09-17T15:23:02",
-            "pin@2.0.0@2026-09-17T15:23:02",
-            "quantise@2.0.0@2026-09-17T15:23:02",
-            "select@2.0.0@2026-09-17T15:23:02"
+            "decorate@2.0.0@2026-09-21T16:14:30",
+            "load@2.0.0@2026-09-21T16:14:30",
+            "pin@2.0.0@2026-09-21T16:14:30",
+            "quantise@2.0.0@2026-09-21T16:14:30",
+            "select@2.0.0@2026-09-21T16:14:30"
           ]
         },
         "interpret": [
-          "3.0.0@2026-09-17"
+          "3.0.0@2026-09-21"
         ],
         "layers": {
           "tCadence": 6560,
@@ -56,7 +57,7 @@
     {
       "number": 2,
       "name": "selection",
-      "seconds": 0.569,
+      "seconds": 0.58,
       "report": {
         "movements": 4,
         "selected": 4,
@@ -68,7 +69,7 @@
     {
       "number": 3,
       "name": "piece",
-      "seconds": 0.596,
+      "seconds": 0.592,
       "report": {
         "digests": 4
       }
@@ -79,13 +80,13 @@
       "seconds": 0.079,
       "report": {
         "rows": 4,
-        "path": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\duetti\\features.json"
+        "path": "D:\\projects\\serenda-wt\\f0523-slices\\data\\mined\\duetti\\features.json"
       }
     },
     {
       "number": 5,
       "name": "form",
-      "seconds": 0.096,
+      "seconds": 0.098,
       "report": {
         "digests": 4
       }
@@ -93,7 +94,7 @@
     {
       "number": 5,
       "name": "tier2",
-      "seconds": 0.006,
+      "seconds": 0.004,
       "report": {
         "reports": 4
       }
@@ -101,10 +102,10 @@
     {
       "number": 6,
       "name": "device",
-      "seconds": 0.584,
+      "seconds": 0.578,
       "report": {
         "pieces": 4,
-        "path": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\duetti\\detected_raw.json"
+        "path": "D:\\projects\\serenda-wt\\f0523-slices\\data\\mined\\duetti\\detected_raw.json"
       }
     },
     {
@@ -116,17 +117,17 @@
         "dimensions": 29,
         "scaled": 4,
         "grammar_pieces": 4,
-        "grammar": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\duetti\\gesture_grammar.yaml",
+        "grammar": "D:\\projects\\serenda-wt\\f0523-slices\\data\\mined\\duetti\\gesture_grammar.yaml",
         "mined_from": 4
       }
     },
     {
       "number": 8,
       "name": "payload",
-      "seconds": 0.794,
+      "seconds": 0.816,
       "report": {
         "pieces": 4,
-        "path": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\duetti\\args.json",
+        "path": "D:\\projects\\serenda-wt\\f0523-slices\\data\\mined\\duetti\\args.json",
         "sampled": 4,
         "note_lines": 20
       }
@@ -134,20 +135,20 @@
     {
       "number": 9,
       "name": "decorate",
-      "seconds": 0.45,
+      "seconds": 0.445,
       "report": {
         "pieces": 4,
-        "dir": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\duetti\\decorated"
+        "dir": "D:\\projects\\serenda-wt\\f0523-slices\\data\\mined\\duetti\\decorated"
       }
     },
     {
       "number": 10,
       "name": "grammar",
-      "seconds": 0.461,
+      "seconds": 0.523,
       "report": {
         "pieces": 4,
-        "relations": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\duetti\\grammar.json",
-        "grammars": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\duetti\\grammars",
+        "relations": "D:\\projects\\serenda-wt\\f0523-slices\\data\\mined\\duetti\\grammar.json",
+        "grammars": "D:\\projects\\serenda-wt\\f0523-slices\\data\\mined\\duetti\\grammars",
         "types": [
           "  duetti                  4 pieces -> data\\mined\\duetti\\grammars\\duetti.yaml",
           "D.modulate          2   median of  2 episode runs (2..2 bars)",
@@ -163,7 +164,7 @@
     {
       "number": 11,
       "name": "figure",
-      "seconds": 0.042,
+      "seconds": 0.044,
       "report": {
         "decorated": 4,
         "figures": 9,
@@ -175,14 +176,14 @@
     {
       "number": 12,
       "name": "cells",
-      "seconds": 0.051,
+      "seconds": 0.053,
       "report": {
         "pieces": 4,
         "cells": 3,
         "excluded": {
           "no invariant cell (through-composed)": 1
         },
-        "path": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\duetti\\cell_vocabulary.yaml"
+        "path": "D:\\projects\\serenda-wt\\f0523-slices\\data\\mined\\duetti\\cell_vocabulary.yaml"
       }
     }
   ]

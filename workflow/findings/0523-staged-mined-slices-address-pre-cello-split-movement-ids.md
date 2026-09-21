@@ -147,3 +147,79 @@ those carry their own question the operator has to answer first:
   music now. Regenerating them moves every number in them — correctly, since they are currently wrong
   — but `data/genres/prelude.yaml` reads `motion_preludes` live at compose time, so it is an ear-gated
   change and not a refresh.
+
+## The remaining five slices and the `_corpus` tables (2026-09-21, second pass)
+
+Operator's ruling for this pass: **continue, but HARD-STOP at each table the engine reads as a
+live contract.** Regenerated against `canonical.db` @ `2026-09-21T16:14:30` (certified GREEN, read
+from the main checkout, never rebuilt). Every gate below is the ruling's own: a regenerated number
+may move only because (a) BWV 873 or a solo-violin movement is in that population, or (b) the
+ruled solo-string exclusion removes pieces from it. Anything else stops.
+
+### Regenerated, and what moved
+
+| artefact | moved | cause |
+|---|---|---|
+| `inventions`, `duetti`, `sinfonias` (12 phases + every sibling mine) | **nothing but the corpus stamp** and the descriptor's new `admit_solo_string: false` | ids were already current; no solo string, no BWV 873 |
+| `motion_preludes` (12 phases) | movement ids, actuator ids, `tier2/` in 8 of 20 | the #0461 renumbering (this finding's subject) + the 2026-09-17 Tier-2 re-interpretation |
+| `canon2v` (phases 1-10a) | 5 movement ids (529-532 -> 563-566, 600 -> 634), actuator ids | the same renumbering |
+| `_corpus/chord_quality.yaml` | 29 chords `major` -> `minor` rows; 94 of 95 profile ids | BWV 873 (a) |
+| `_corpus/countersubject_figures.yaml` | one leap, augmented second -> third | BWV 873 (a) |
+| `_corpus/peer_rhythm.yaml` | 11 movements out, 4 metre profiles | the ruled exclusion (b) |
+| `_corpus/half_bar_clock.yaml`, `canon_rhythm.yaml` | movement ids only | the renumbering |
+| `_corpus/canon_register.yaml`, `final_sonority.yaml` | the stamp only | — |
+
+Three decompositions were taken against a CONTROL rather than argued:
+
+- **`chord_quality`**: same 96 works, same 9,791 chords, same `marginal`, and **not one of the 95
+  `profiles` rows moved a value**. `rows` is keyed on `tHarmony.local_key`, so adding BWV 873's own
+  per-cell contribution back to `old − new` must give a non-negative implied old row everywhere and
+  sum to its chord count. It does, exactly: 247.
+- **`countersubject_figures`**: re-running the mine with BWV 873's OLD catalogue key (`C♯ major`)
+  forced back through `CsMovementRow.key_label` reproduces the committed file exactly. The catalogue
+  fix is therefore the entire cause, and it is one re-spelled leap.
+- **`peer_rhythm`**: 262 -> 251 density rows; the 11 that left are every one a BWV 1002 / 1003 /
+  1004 / 1007 movement, **none entered, no surviving row moved**, and only the four metres those 11
+  sat in changed a bar count.
+
+### Fixed at source
+
+`tools/mine_peer_rhythm.py`'s population was `actuators = 2`, a second selection authority (L017)
+whose own module docstring calls the population "the two-actuator CLAVIER corpus". An unaccompanied
+violin or cello is ONE line whose double stops the encoding spreads across two actuators, so that
+query read 11 of them as two-voice dialogues, and the #0461 split would have added 19 more. It now
+ANDs in `selection_source.solo_string_clause`, imported rather than restated — the
+`mine_register_common.strict_two_voice` idiom from this finding's first pass.
+`tests/peer_rhythm_table_test.py` gains `check_shipped_artefact_refuses_solo_strings`, verified
+falsifiable: it rejects the no-clause control (7 solo-string works present) and passes the shipped
+table.
+
+`src/analysis/device/extract_countersubject_io.py`'s emitted HEADER stated the BWV 873 catalogue
+defect as live. It is fixed in the catalogue, so the header now says so and names what the fix
+moved.
+
+### HARD STOPS — still owed, and why each stopped
+
+- **`_corpus/countersubject_span.yaml`** — `span_draw` is the counterpoint solver's live data
+  contract (`src/counterpoint/span_draw.py`, whose loader refuses any other shape). Not regenerated,
+  so its header's BWV 873 note stands as a description of the table as staged.
+- **`_corpus/close_shape.yaml`** — corpus-WIDE population, moved by the #0461 roster change:
+  `length_cdf` 433 -> 441 movements, `dominant_upper` 68 -> 71 closes. Neither BWV 873 nor the ruled
+  exclusion. Same class as `register_frame.yaml`, and it moves the close of every piece.
+- **`_corpus/genre_length.yaml`** — likewise: the split cello suites and the solo violin works add
+  movements to nine genres (allemande 35 -> 40, courante 32 -> 37, sarabande 36 -> 41, gigue
+  31 -> 35, prelude 126 -> 132), and gavotte and bourree cross the 16-movement floor into `lengths`.
+  The growth may well be CORRECT — which is exactly why it is a decision, not a refresh.
+- **`motion_preludes/break_grammar.yaml` and `motion_preludes/prelude_journey.yaml`** — read LIVE at
+  compose time for every genre declaring `schedule_type: motion_preludes` (`prelude.yaml`,
+  `toccata_prelude.yaml`) by `composition_model.device_schedule_break` and `..._spine`. They stay on
+  the 2026-08-03 stamp beside their folder's now-2026-09-21 `provenance.json`; the mismatch is
+  deliberate and safe, because each carries its OWN stamp and every reader of their raw `movement:`
+  ids checks it (`tools/mine_half_bar_clock._members`).
+- **`{preludes,inventions}/register_frame.yaml`** — unchanged from the first pass's stop.
+- **`data/mined/nvoice/`** — held by the N-voice prelude workstream, not touched here.
+
+`canon2v` also records an engine fact worth not rediscovering: phase 10's type-grammar step REFUSES
+it — *"2 ground devices (D.modulate, D.trade) ... this slice is not one texture with episodes"* — so
+the run fails fast at phase 10b every time. That, not an omission, is why it carries no `grammars/`,
+`figure_recipes.yaml`, `cell_vocabulary.yaml` or `run.json`.

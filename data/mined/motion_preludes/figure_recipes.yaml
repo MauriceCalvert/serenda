@@ -6,20 +6,24 @@ figures:
   F.arpeggio:
     realize: broken_chord
     n: {cells: 197, pieces: 19, runs: 218, notes: 921, maj: 13, min: 6}
+    distinctiveness: genre-general
     currency: {16: 63, 8: 34, 32: 3}
     evidence: {chordtone_pct: 100, classifier_diagnostics: {'contour': {'arch': 55, 'up': 34, 'down': 11}, 'notes_per_run': [3, 4]}}
   F.hold:
     realize: hold
     n: {cells: 497, pieces: 20, runs: 578, notes: 880, maj: 13, min: 7}
+    distinctiveness: genre-general
     evidence: {chordtone_pct: 85, classifier_diagnostics: {'notes_per_run': [1, 2]}, currency_censored: {4: 72, 2: 24, 1: 4}}
   F.osc_axis:
     realize: oscillate
     n: {cells: 215, pieces: 20, runs: 258, notes: 1479, maj: 13, min: 7}
+    distinctiveness: genre-general
     currency: {16: 54, 8: 31, 32: 15}
     evidence: {chordtone_pct: 77, classifier_diagnostics: {'axis_interval': {3: 45, 4: 27, 5: 18, 9: 10}, 'notes_per_run': [3, 7]}}
   F.scale:
     realize: scale
     n: {cells: 342, pieces: 20, runs: 465, notes: 1713, maj: 13, min: 7}
+    distinctiveness: genre-general
     currency: {16: 71, 8: 20, 32: 9}
     evidence: {chordtone_pct: 48, classifier_diagnostics: {'direction': {'down': 52, 'up': 48}, 'notes_per_run': [3, 4]}}
   F.subject:
@@ -29,16 +33,20 @@ figures:
   F.suspension:
     realize: suspend
     n: {cells: 27, pieces: 8, runs: 29, notes: 29, maj: 5, min: 3}
+    distinctiveness: dialect
     evidence: {chordtone_pct: 31, classifier_diagnostics: {}, currency_censored: {8: 83, 4: 17}}
   F.trill:
     realize: oscillate
     n: {cells: 252, pieces: 17, runs: 278, notes: 1785, maj: 10, min: 7}
+    distinctiveness: genre-general
     evidence: {chordtone_pct: 62, classifier_diagnostics: {'axis_interval': {2: 48, 1: 41, 0: 11}, 'notes_per_run': [1, 8]}, currency_censored: {16: 77, 8: 18, 32: 3, 64: 2}}
   V.neighbour:
     realize: oscillate
     n: {cells: 320, pieces: 18, runs: 430, notes: 1224, maj: 11, min: 7}
+    distinctiveness: genre-general
     evidence: {chordtone_pct: 52, classifier_diagnostics: {'axis_interval': {2: 60, 1: 40}, 'notes_per_run': [3, 3]}, currency_censored: {16: 76, 8: 15, 32: 9}}
   V.turn:
     realize: oscillate
     n: {cells: 44, pieces: 10, runs: 46, notes: 223, maj: 7, min: 3}
+    distinctiveness: dialect
     evidence: {chordtone_pct: 52, classifier_diagnostics: {'axis_interval': {2: 100}, 'notes_per_run': [5, 5]}, currency_censored: {8: 42, 16: 40, 32: 18}}

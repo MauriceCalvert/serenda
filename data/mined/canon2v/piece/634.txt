@@ -1,0 +1,28 @@
+### BWV 988 Variatio 27 a 2 Clav. Canone alla Nona  (id 634)
+metre 6/8 | 64 bars | 1076 notes | 2 streams | durationDoubt 0
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 768 slots | 734 filled | occupancy 0.9557 | longest gap 5 @ 11.6875
+
+STREAMS
+  2785       D2-C5    34st  544 notes
+  2784       B3-D6    27st  532 notes
+
+CURRENCY
+  16th x788 | 32nd x128 | 8th x126 | 0.4375 x8 | 0.3125 x5 | quarter x5 | d-half x4 | d-8th x4 | d-quarter x4 | 0.3438 x4
+
+TEXTURE
+  crossings 0 | dovetail 626
+  doubling  none
+
+LANDMARKS
+  climax  D6 b35 (2784)
+  nadir   D2 b16 (2785)
+
+RECURRENCE (32 bar pairs)
+  literal    b1~b17[+0] b2~b18[+0] b3~b19[+0] b4~b20[+0] b5~b21[+0] b6~b22[+0,+0] b7~b23[+0,+0] b8~b24[+0,+0] b9~b25[+0] b10~b26[+0] b11~b27[+0] b12~b28[+0]  (+20 more)
+
+HYGIENE
+  stranded onset at 12 (6 grid units clear)
+  stranded onset at 24 (6 grid units clear)

@@ -8,24 +8,13 @@
 # profiling floor is dropped and counted, never authored. See peer_rhythm_grammar.md.
 # Regenerable: python tools/mine_peer_rhythm.py
 meta:
-  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-08-03T17:58:17", "load@2.0.0@2026-08-03T17:58:17", "pin@2.0.0@2026-08-03T17:58:17", "quantise@2.0.0@2026-08-03T17:58:17", "select@2.0.0@2026-08-03T17:58:17"]}
-  movements: 262
-  two_voice_bars: 14325
+  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-09-21T16:14:30", "load@2.0.0@2026-09-21T16:14:30", "pin@2.0.0@2026-09-21T16:14:30", "quantise@2.0.0@2026-09-21T16:14:30", "select@2.0.0@2026-09-21T16:14:30"]}
+  movements: 251
+  two_voice_bars: 13590
   excluded: {'fewer than 8 two-voice bars': 32}
   profile_excluded: {'4/2': 26, '8/4': 35, '9/4': 24}
 density_population:
-  - {catalog_number: '1002', ordinal: 7, title: 'Tempo di Borea', metre: '4/4', bars: 130, density: 0.6667, equal_rate: 0.3077, curve: [0.6667, 0.619, 0.5, 0.75, 0.45, 0.8, 0.619, 0.75]}
-  - {catalog_number: '1003', ordinal: 4, title: 'Allegro', metre: '4/4', bars: 10, density: 1.0, equal_rate: 0.8, curve: [1.0, 1.0, 0.0714, 1.0, 0.0714, 1.0, 1.0, 1.0]}
-  - {catalog_number: '1004', ordinal: 1, title: 'Allemanda', metre: '4/4', bars: 64, density: 0.559, equal_rate: 0.0, curve: [0.5, 0.75, 0.5, 0.7101, 0.5936, 0.5, 0.5936, 0.5]}
-  - {catalog_number: '1004', ordinal: 2, title: 'Corrente', metre: '3/4', bars: 104, density: 0.625, equal_rate: 0.0192, curve: [0.5, 0.5556, 0.6, 0.5556, 0.6667, 0.6667, 0.6667, 0.6667]}
-  - {catalog_number: '1004', ordinal: 4, title: 'Giga', metre: '12/8', bars: 80, density: 0.5, equal_rate: 0.0, curve: [0.5, 0.4564, 0.5, 0.4564, 0.5, 0.4375, 0.5, 0.4375]}
   - {catalog_number: '1006', ordinal: 5, title: 'Bourree', metre: '2/2', bars: 16, density: 0.1667, equal_rate: 0.1875, curve: [0.5833, 0.1548, 0.1548, 0.1667, 0.1548, 0.5833, 0.1667, 0.5714]}
-  - {catalog_number: '1007', ordinal: 2, title: 'Allemande', metre: '4/4', bars: 65, density: 0.95, equal_rate: 0.4462, curve: [1.0, 0.9487, 1.0, 0.9487, 0.9459, 0.975, 0.9459, 1.0]}
-  - {catalog_number: '1007', ordinal: 3, title: 'Courante', metre: '3/4', bars: 85, density: 1.0, equal_rate: 0.6588, curve: [0.95, 0.9286, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
-  - {catalog_number: '1007', ordinal: 4, title: 'Sarabande', metre: '3/4', bars: 32, density: 1.0, equal_rate: 0.7812, curve: [0.9354, 1.0, 0.9375, 1.0, 1.0, 1.0, 1.0, 1.0]}
-  - {catalog_number: '1007', ordinal: 5, title: 'Menuet I', metre: '3/4', bars: 48, density: 0.9583, equal_rate: 0.5, curve: [0.9286, 0.8869, 1.0, 0.8452, 1.0, 0.9286, 0.9286, 0.9286]}
-  - {catalog_number: '1007', ordinal: 6, title: 'Menuet II', metre: '3/4', bars: 48, density: 1.0, equal_rate: 0.5417, curve: [0.9286, 0.8571, 1.0, 0.9286, 0.9286, 1.0, 0.8452, 1.0]}
-  - {catalog_number: '1007', ordinal: 7, title: 'Gigue', metre: '6/8', bars: 69, density: 1.0, equal_rate: 1.0, curve: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
   - {catalog_number: '1032', ordinal: 1, title: '1.Vivace', metre: '4/4', bars: 53, density: 0.625, equal_rate: 0.0189, curve: [0.8512, 0.8571, 0.5146, 0.4737, 0.4667, 0.5625, 0.6667, 0.625]}
   - {catalog_number: '1075', ordinal: 1, title: 'Canon a2 perpetuus_BWV1075', metre: '3/2', bars: 10, density: 0.8333, equal_rate: 0.1, curve: [0.8333, 0.8333, 0.8333, 0.8333, 0.8333, 0.8333, 0.8333, 0.9167]}
   - {catalog_number: '1079', ordinal: 9, title: '9.Canon a2 quaerendo invenietis', metre: '4/4', bars: 78, density: 0.5774, equal_rate: 0.0769, curve: [0.5833, 0.619, 0.5357, 0.4917, 0.6667, 0.5357, 0.625, 0.5357]}
@@ -277,13 +266,13 @@ density_population:
   - {catalog_number: '998', ordinal: 3, title: 'Allegro', metre: '3/8', bars: 128, density: 0.3333, equal_rate: 0.0312, curve: [0.5, 0.3333, 0.5, 0.3333, 0.3667, 0.3333, 0.3333, 0.5]}
   - {catalog_number: '999', ordinal: 1, title: '', metre: '3/4', bars: 43, density: 0.3333, equal_rate: 0.0, curve: [0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333]}
 metre_profiles:
-  '3/4': {slots: 12, bars: 4266, rates: [0.8586, 0.1414, 0.4447, 0.181, 0.7321, 0.1219, 0.4198, 0.1294, 0.7187, 0.1362, 0.4196, 0.1601]}
-  '4/4': {slots: 16, bars: 3185, rates: [0.8684, 0.1303, 0.4301, 0.1874, 0.7083, 0.129, 0.4744, 0.1595, 0.7532, 0.1328, 0.417, 0.1721, 0.7055, 0.141, 0.454, 0.1714]}
+  '3/4': {slots: 12, bars: 3949, rates: [0.8997, 0.1236, 0.4558, 0.1919, 0.7377, 0.1064, 0.4373, 0.1375, 0.7204, 0.12, 0.43, 0.1712]}
+  '4/4': {slots: 16, bars: 2916, rates: [0.8906, 0.1211, 0.4444, 0.179, 0.7191, 0.1163, 0.4832, 0.1505, 0.7716, 0.1241, 0.4348, 0.168, 0.7246, 0.1334, 0.4757, 0.1646]}
   '3/8': {slots: 6, bars: 2070, rates: [0.8024, 0.1725, 0.6266, 0.2097, 0.7357, 0.1488]}
   '2/2': {slots: 16, bars: 896, rates: [0.8527, 0.0346, 0.2321, 0.0357, 0.6797, 0.0446, 0.3281, 0.0435, 0.75, 0.0435, 0.25, 0.0469, 0.7143, 0.0402, 0.3214, 0.058]}
   '2/4': {slots: 8, bars: 892, rates: [0.8318, 0.0818, 0.4406, 0.0863, 0.7276, 0.0706, 0.5078, 0.1043]}
-  '6/8': {slots: 12, bars: 861, rates: [0.9106, 0.1173, 0.3926, 0.1928, 0.5505, 0.1696, 0.8049, 0.1231, 0.381, 0.2416, 0.662, 0.1847]}
-  '12/8': {slots: 24, bars: 597, rates: [0.8258, 0.0754, 0.5327, 0.1357, 0.665, 0.1055, 0.8124, 0.1072, 0.598, 0.1843, 0.7069, 0.1005, 0.8007, 0.0888, 0.5595, 0.1072, 0.6734, 0.0955, 0.8057, 0.1189, 0.5913, 0.1441, 0.6801, 0.1039]}
+  '6/8': {slots: 12, bars: 792, rates: [0.9545, 0.1275, 0.3649, 0.2096, 0.5215, 0.1843, 0.8157, 0.1338, 0.3497, 0.2626, 0.6654, 0.2008]}
+  '12/8': {slots: 24, bars: 517, rates: [0.8182, 0.087, 0.4603, 0.1567, 0.6402, 0.1219, 0.7872, 0.1238, 0.5358, 0.2128, 0.6886, 0.1122, 0.7737, 0.1025, 0.4913, 0.1238, 0.6925, 0.1103, 0.795, 0.1373, 0.528, 0.1663, 0.7002, 0.1199]}
   '3/2': {slots: 24, bars: 376, rates: [0.9574, 0.0, 0.1117, 0.0, 0.4176, 0.0, 0.2314, 0.0053, 0.6888, 0.0, 0.1569, 0.0053, 0.6569, 0.0, 0.1915, 0.0, 0.7447, 0.0, 0.1277, 0.0, 0.5878, 0.0, 0.2234, 0.0106]}
   '9/8': {slots: 18, bars: 356, rates: [0.9607, 0.0871, 0.4522, 0.0983, 0.5702, 0.0983, 0.6601, 0.0871, 0.5618, 0.0955, 0.8062, 0.1011, 0.8933, 0.0674, 0.5421, 0.0646, 0.7416, 0.0674]}
   '12/16': {slots: 12, bars: 324, rates: [0.9475, 0.3704, 0.4167, 0.7593, 0.4506, 0.534, 0.8241, 0.5185, 0.5957, 0.9043, 0.4846, 0.6173]}
