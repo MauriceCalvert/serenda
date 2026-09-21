@@ -685,3 +685,44 @@ import root is declared once in `pyproject.toml`.
 
 Recorded here and NOT filed (no finding without the operator's approval): it has a repro but no
 design question, which is the definition of something to fix rather than to file.
+
+## A delayed entry is SCHEDULED with no room, and #0500's fix cannot reach it
+
+Measured 2026-09-22. This is the live half of a finding that is closed, so it needs a home that
+is not inside it. It is **not** a re-frame of #0500: that finding's ruling was *"the first voice
+carries on its companion line while the second finishes its statement past the barline"*, and
+that IS built and works wherever there is room. This is about there being no room.
+
+**The measurement.** Eight duetti, `G/1000-1003` and `G/1005-1008`. A delayed entry is denied its
+overhang -- correctly -- whenever another stamp owns the next bar, and the denial is exactly what
+stops it colliding with that stamp (the D008 co-onset repaired at `84b38847`). **Six of the eight
+contain a denial, and in every one of them the follower is still cut:**
+
+| piece | entry | follower sounds |
+|---|---|---|
+| G/1000 | bar 29 mirror_stretto | 7 of 8 |
+| G/1001 | bar 29 mirror_stretto | 7 of 10 |
+| **G/1002** | **bar 26 mirror_stretto** | **2 of 7** |
+| G/1006 | bar 31 mirror_stretto | 5 of 6 |
+| G/1007 | bar 23 mirror_stretto | 5 of 8 |
+| G/1008 | bars 29, 30 mirror_stretto | 5 of 7, 4 of 7 |
+
+**`G/1002` loses five notes of seven -- the exact severity of #0500's original repro**, which was
+`bar 23 mirror_stretto follower v0 2/7 notes`. So the defect that finding is named for survives
+unchanged in at least one piece of eight.
+
+**Why the fix cannot reach it, and what that means.** The overhang is denied because a stamp owns
+the next bar. Granting it anyway is the regression that was just repaired. So **the repair is not
+in the renderer or the seat -- it is in the PLANNER, which schedules a delayed entry immediately
+before another stamp without reserving the delay it will owe.** Either the schedule leaves room,
+or the next stamp is entered late (the symmetric `EntrySpec.start_offset` #0500 names and does not
+build, which cascades because a shifted entry overhangs further in its turn).
+
+**And #0500's ear evidence does not generalise, which nobody knew when it was released.**
+`duetto G/1005` is **one of only two clean pieces in the eight**. Blind Bob released the fix on the
+least representative piece available -- not anyone's fault, it is the piece the finding was written
+on, but it means the release covers the case where the overhang IS granted and says nothing about
+the six where it is not.
+
+**Not filed as a finding** -- the operator must approve every one and he is asleep. Recorded here
+with its measurement so it is a work item rather than a paragraph inside an archived file.

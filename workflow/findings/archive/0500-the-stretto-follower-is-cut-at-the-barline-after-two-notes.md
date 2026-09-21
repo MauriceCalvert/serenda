@@ -831,6 +831,22 @@ entry -- suggested that would be common. Measured over `duetto G/1000-1003` plus
 > their full overhang and why the fix reads as complete there. Across the genre it is not.
 > `EntrySpec.start_offset`, the symmetric field that would close this, is worth more than this
 > finding's own text claims.
+>
+> **Measured further, and it changes what this closure means.** In all six pieces with a denial
+> the follower is STILL CUT -- 7/8, 7/10, **2/7**, 5/6, 5/8, and 5/7 with 4/7. `G/1002` loses five
+> notes of seven, the exact severity of this finding's own original repro. The ruled fix is
+> implemented and correct; the defect it is named for survives wherever the schedule leaves no
+> room, which is three quarters of the genre.
+>
+> **The live half now lives in `workflow/todo.md`** ("A delayed entry is SCHEDULED with no room"),
+> because a Resolution is a record and not a work item. It is a PLANNER problem, not a renderer or
+> seat one: the overhang is denied correctly, and granting it anyway is the D008 regression
+> repaired at `84b38847`.
+>
+> **And this finding's ear evidence does not generalise.** `duetto G/1005` is one of the two clean
+> pieces in eight, so the blind read that released this fix was taken on the least representative
+> piece available. It covers the case where the overhang is granted and says nothing about the six
+> where it is not.
 
 
 ## Resolution -- implemented: the operator's ruling is built, and Bob hears the device
