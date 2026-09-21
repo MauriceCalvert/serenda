@@ -442,3 +442,111 @@ verification. This is the finding that makes a stretto SOUND at all -- until it 
 exhibition ledger reports devices that never happen.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+## LEFT OPEN 2026-09-21 (s/f0511-stretto3). The ruled continuation is NECESSARY AND NOT SUFFICIENT, measured
+
+Taken with the ruling in hand and stopped before writing code, because the arithmetic says the
+ruled fix closes one half of attempt 2's hole and not the other. Nothing here contradicts the
+ruling; what it adds is the size of what the ruling does not reach, and where that half lives.
+
+### The ruled continuation is real music, not a token
+
+The leader is free from `start + span`; the certified pairing puts `cs1[u]` under the follower's
+`subject[u]`, so the material certified against *exactly the tune the second voice is playing
+there* is **cs1's tail, of length `delay`**. Measured on the three duetti that actually plan a
+delayed entry:
+
+| piece | row | delay | certified continuation | unfilled remainder of the claimed bar |
+|---|---|---|---|---|
+| duetto C/1000 | `prize_C_21_20` | 1/4 | **4 notes** | **3/4** |
+| duetto C/1001 | `prize_C_57_21` | 5/16 | **3 notes** | **11/16** |
+| duetto C/1002 | `prize_C_67_23` | 1/2 | **6 notes** | **1/2** |
+
+So the ruling is worth building: three to six notes of certified counterpoint where the texture
+is one voice today.
+
+### And it cannot fill the bar the entry must then claim
+
+`delay <= span / 2` by the certifier's own tightness bound, so the continuation is at most half a
+bar and the claimed extra bar keeps **a half to three quarters of a bar with nothing in it** --
+the identical hole the operator refused (*"bar 45 is a complete fail, unacceptable"*) and blind
+Bob found unaided (*"three beats of nothing ... It reads as a fault, not a pause"*). Extending the
+continuation past `delay` is exactly what the ruling's own rationale forbids: beyond that point
+cs1 is exhausted, and restarting it from its head puts cs1's HEAD under the subject's TAIL, which
+is **not** the certified alignment.
+
+### Why the overhang cannot simply cross into the next span instead
+
+Measured over the survey (`output/f0500-survey`), for every delayed entry, what owns the bar it
+would overhang into:
+
+| piece | delayed entry | next span |
+|---|---|---|
+| duetto C/1000 | mirror_stretto bar 29 | **entry** bar 30 |
+| duetto C/1000 | stretto bar 44 | episode bars 45-46 |
+| duetto C/1001 | mirror_stretto bar 29 | **entry** bar 30 |
+| duetto C/1001 | stretto bar 47 | episode |
+| duetto C/1002 | mirror_stretto bar 26 | **entry** bar 27 |
+| duetto C/1002 | stretto bar 45 | episode |
+
+**Half of all delayed entries are immediately followed by another ENTRY**, whose lead voice is the
+very voice still sounding the overhang -- a per-voice collision, not a mixing question. So
+"write past the claim and let the next span have the bar" is unavailable even as a special case.
+
+### The root, stated once
+
+A stretto's music occupies `span + delay`. `span` is a whole number of bars by construction
+(`entry_bars = ceil(span / bar_length)`, and every committed subject fills its bars exactly, so
+`slack = 0`), and `delay` is not. **The 2-voice path allocates territory in whole bars** --
+`EntrySpec.entry_bars`, and `episode_planner_gaps._find_gaps` covering
+`range(entry.bar, entry.bar + entry.entry_bars)`. A stretto is therefore the one device whose
+music cannot be expressed in that unit, and the two horns this finding already records are the
+two ways of rounding it:
+
+- **widen the CLAIM** -> the entry owns time it cannot fill -> silence (attempt 2, reverted);
+- **widen the WRITE and not the claim** -> the overhang lands in a span someone else is writing,
+  which is another entry half the time -> collision.
+
+`domain_plan.py:80` states the first horn (*"a continuation for the leader, not a wider claim"*)
+and the revert states the second. Both are right; neither is a fix on its own, because the unit
+is wrong.
+
+### Where the answer lives, and why not in this session
+
+Two routes close it, and **both are outside this session's territory** (held elsewhere):
+
+1. **Open the next span at a TIME rather than at a barline** -- `src/episode/episode_planner_gaps`.
+   This is the literal reading of the operator's earlier ruling that killed attempt 1: *"the
+   number of bars before/after is irrelevant. the solution must be canonical for N-bar episodes."*
+   #0502's tiler already landed and renders a directed tail in a window of any size; it is inert
+   today precisely because nothing yet opens a window that is not a whole bar.
+2. **Render the 2-voice imitative surface as ONE continuous body**, as the N-voice path already
+   does -- `piece_checker.check_span_boundary=False`, `src/weave/`. That path renders a complete
+   follower today and says so in its own comment. This is the structural answer rather than a
+   patch, and it is why the sinfonia has never had this defect.
+
+A third route sits in `src/entry/` and is reachable from here, but it is **not the ruling**: let
+the leader play cs1 from its START at `start + span`, filling the claimed bar entirely and
+accepting an uncertified vertical (cs1's head under the subject's tail) for `delay`. That
+forfeits the exact property the operator chose the companion line for, so it is his call and not
+a session's. It is recorded so it is neither re-discovered nor silently built.
+
+### Blast radius, measured -- smaller than this finding states, and it matters for #0496
+
+This finding says "EVERY delayed entry in every genre". That is true of the MECHANISM and not of
+the current plans. Over six inventions (C, seeds 1000-1005) and three sinfonias (C, seeds
+1000-1002), **not one delayed entry is planned at all** -- every exhibition ledger reads
+`[inversion@None bar N]`. Only the duetto plans them, exactly two per piece (a mirror_stretto in
+the development pile and the peroration stretto). The invention repro in this finding used
+`intricacy: grail`, which is reverted.
+
+So for the **duetto** this is the live defect it is described as. For the **invention**, #0496's
+"never once heard to stretto" is not currently reached by #0500 at all: the device is never
+scheduled, which is a separate cause upstream of the renderer and belongs with #0496 / #0497.
+
+### State
+
+No code written. `#0502`'s tiler stays landed and inert; the attestation gate stays and keeps
+reporting every stretto clipped, which it did in this session's own confirming compose (duetto
+C/1000 bar 44: the follower sounds `C4 C5 B4 C5 D5 E5 E5`, seven of eight, and bar 45 beat 1 is
+`G3`). `disposition` stays `open`.
