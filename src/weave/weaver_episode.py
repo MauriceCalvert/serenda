@@ -44,17 +44,23 @@ def ordered_models(cx: WeaveComplex, copies: int, direction: int) -> list[Model]
 
 
 def march_candidates(*, cx: WeaveComplex, onset: Fraction, copies: int, direction: int, seed: int,
-                     used: frozenset):
+                     used: frozenset, last: dict[int, int]):
     """Yield every certified sequence-model march for one chunk at ``(onset, copies)`` as
     ``(block, coord)`` -- the alternating ``direction`` first then the other, each direction's whole
     table walked from a position-seeded start (variety), skipping any cell pair already in ``used``
     (novelty), and REFUSING a model whose copies at this chunk do not all hold a lawful dwell
     (``episode_notes`` returns None: never a copy without its middle voice). No cap, no fallback:
-    the backtracking keeps the first that leaves the surface clean."""
+    the backtracking keeps the first that leaves the surface clean.
+
+    ``last`` is each voice's last sounding pitch on the surface in front of this chunk
+    (``weave_note.last_pitches``): the dwell voice's entry is what the march's FIRST dwell is drawn
+    nearest and bounded an octave from, so the held line continues its own register rather than
+    restarting at the lane's floor (#0430). An empty ``last`` is the lowest-first order."""
     n: int = len(cx.lines)
     assert n == 3, (
         f"episode weave built for the 3-voice certified primitive (2 weave + 1 dwell); {n}-voice "
         "folds in later (2-voice both-weave, 4-voice two-dwell per weave_example_b)")
+    dwell_voice: int = n - 2   # the register position between the two weaving outer voices
     for prefer_novel in (True, False):   # novel cell pairs first (the novelty rule as a preference),
         for d in (direction, -direction):   # then repeats as a backstop -- never a hard refuse
             ordered: list[Model] = ordered_models(cx, copies, d)
@@ -64,8 +70,9 @@ def march_candidates(*, cx: WeaveComplex, onset: Fraction, copies: int, directio
                 if (coord in used) == prefer_novel:
                     continue
                 block: list[Placed] | None = episode_notes(
-                    cx=cx, model=model, weave_voices=(0, n - 1), dwell_voice=1, onset=onset,
-                    copies=copies, prov=f"ep@{onset}.{d:+d}.{j}", exchange=True)
+                    cx=cx, model=model, weave_voices=(0, n - 1), dwell_voice=dwell_voice,
+                    onset=onset, copies=copies, prov=f"ep@{onset}.{d:+d}.{j}", exchange=True,
+                    prev=last.get(dwell_voice))
                 if block is None:
                     continue
                 yield block, coord

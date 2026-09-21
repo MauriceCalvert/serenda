@@ -86,9 +86,9 @@ def check_the_search_stops_at_the_first_arrival_at_an_empty_entry(monkeypatch) -
     arrivals: list[int] = []
     real = weaver_search.entry_candidates
 
-    def empty_at_bar(*, cx, entry, onset, used):
+    def empty_at_bar(*, cx, entry, onset, used, last):
         if entry.bar != _EMPTY_BAR:
-            return real(cx=cx, entry=entry, onset=onset, used=used)
+            return real(cx=cx, entry=entry, onset=onset, used=used, last=last)
         arrivals.append(calls[0])
         return iter(())
     monkeypatch.setattr(weaver_search, "entry_candidates", empty_at_bar)
@@ -101,10 +101,10 @@ def check_an_entry_empty_only_under_the_novelty_set_keeps_the_search_going(monke
     calls = _count_gate(monkeypatch)
     real = weaver_search.entry_candidates
 
-    def empty_while_used(*, cx, entry, onset, used):
+    def empty_while_used(*, cx, entry, onset, used, last):
         if entry.bar == _EMPTY_BAR and used:
             return iter(())
-        return real(cx=cx, entry=entry, onset=onset, used=used)
+        return real(cx=cx, entry=entry, onset=onset, used=used, last=last)
     monkeypatch.setattr(weaver_search, "entry_candidates", empty_while_used)
     monkeypatch.setattr(weaver_search, "_NODE_CAP", 60)
     assert weave_itinerary(cx=_CX, entries=_ITINERARY, body_bars=_BODY_BARS) is None

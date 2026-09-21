@@ -12,8 +12,14 @@ keyboard Sinfonias, finding #0410):
   voice in 129 of 129 cases and never under the bass, so a dwell sounds from the lower voice's attack
   up to the upper voice's, no higher than its voice's planned apex (the ceiling its entries seat
   under) and inside its band;
-- within REACH of its line: Bach moves into a held tone by at most an octave (303 holds), so
-  consecutive dwells of one device lie within an octave of each other.
+- within REACH of its line: Bach moves into a held tone by at most an octave (303 holds, median a
+  step), so consecutive dwells of one device lie within an octave of each other AND a device's
+  FIRST dwell lies within an octave of the voice's own last sounding pitch, drawn nearest it
+  (``prev``; operator ruling on finding #0430, 2026-09-21: MOVE THE HELD NOTES -- the middle voice
+  holds near its OWN line's register, which Bach's inner voice does in 302 of 302 approaches, not
+  at the bottom of its lane next to the bass). ``prev`` is None only where no surface precedes the
+  dwell -- the certified tables and the demonstrations -- and the lane's lowest-first order stands
+  there.
 
 ``dwell_note`` returns the first lawful tone that keeps the surface gate-clean, or None. None is a
 REFUSAL: the device that needs the dwell (a march model, a stretto delay) is not certified there, and
@@ -72,9 +78,11 @@ def dwell_lane(*, band: Band, apex: int | None, upper: int, lower: int) -> Band:
 def dwell_candidates(*, key: str, lane: Band, harmony: list[int], prev: int | None) -> list[int]:
     """The chord tones in ``lane`` consonant with the copy's ``harmony`` (its attacking pitches),
     not doubling the lowest harmony pitch class (the dwell law forbids the doubled root), and within
-    an octave of ``prev`` (the device's previous dwell) -- ordered nearest ``prev`` first (a stepwise
-    connection), lowest first when there is none. Empty when the lane holds no lawful tone. Passing
-    clashes against the moving cells are left to the gate to excuse as neighbour/passing tones."""
+    an octave of ``prev`` -- the DWELL VOICE'S OWN PREVIOUS NOTE: the device's previous dwell, or,
+    for a device's first copy, the voice's last sounding pitch on the surface before it (#0430).
+    Ordered nearest ``prev`` first (a stepwise connection), lowest first when there is none. Empty
+    when the lane holds no lawful tone within reach. Passing clashes against the moving cells are
+    left to the gate to excuse as neighbour/passing tones."""
     assert harmony, "dwell needs a sounding copy"
     bass_pc: int = min(harmony) % 12
     candidates: list[int] = [

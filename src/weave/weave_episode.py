@@ -88,12 +88,15 @@ def _seat(cx: WeaveComplex, cell: WeaveLine, voice: int) -> int:
 
 def episode_notes(
     *, cx: WeaveComplex, model: Model, weave_voices: tuple[int, int], dwell_voice: int,
-    onset: Fraction, copies: int, prov: str, exchange: bool = False,
+    onset: Fraction, copies: int, prov: str, exchange: bool = False, prev: int | None = None,
 ) -> list[Placed] | None:
     """Realise ``copies`` of the sequence ``model``: the two ``weave_voices`` carry the marching
     cells (higher voice on top), ``dwell_voice`` holds a lawful dwell per copy -- in the lane between
     the copy's attacking pair, under its planned apex, within an octave of the previous dwell
-    (weave_dwell). With ``exchange`` the two voices trade the top and bottom cells on alternate
+    (weave_dwell). ``prev`` is the dwell voice's last sounding pitch BEFORE this episode, so the
+    FIRST copy's dwell is drawn nearest the voice's own line and within an octave of it too, instead
+    of at the lane's floor next to the lower voice (#0430); None where no surface precedes it.
+    With ``exchange`` the two voices trade the top and bottom cells on alternate
     copies (voice-exchange -- roles rotate continuously) while the register positions hold.
     None when any copy holds no lawful dwell: the model is not certified at this chunk."""
     top, bot, direction = model
@@ -104,7 +107,6 @@ def episode_notes(
         (bot.name, v_hi): _seat(cx, bot, v_hi), (top.name, v_lo): _seat(cx, top, v_lo)}
     apex: int | None = None if cx.apex is None else cx.apex[dwell_voice]
     out: list[Placed] = []
-    prev: int | None = None
     for c in range(copies):
         level: int = direction * c
         base: Fraction = onset + c * stride

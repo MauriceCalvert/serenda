@@ -45,6 +45,20 @@ def to_notes(placed: list[Placed], key: str) -> list[Note]:
                  degree=p.degree, local_key=p.local_key or key) for p in placed]
 
 
+def last_pitches(placed: list[Placed]) -> dict[int, int]:
+    """Each voice's LAST sounding pitch in ``placed`` -- the note that voice's line continues from
+    when the next block is laid. The dwell law reads it (finding #0430): a device's FIRST held tone
+    is drawn nearest its voice's own previous note and within an octave of it, so the hold sits in
+    the line's register instead of at the floor of its lane. A voice that has not sounded yet is
+    absent, and the dwell then falls back to the lane's lowest-first order (the tables' own path,
+    which has no surface in front of it)."""
+    latest: dict[int, tuple[Fraction, int]] = {}
+    for p in placed:
+        if p.voice not in latest or p.onset > latest[p.voice][0]:
+            latest[p.voice] = (p.onset, p.pitch)
+    return {voice: pitch for voice, (_, pitch) in latest.items()}
+
+
 def surface_sorted(placed: list[Placed]) -> list[Placed]:
     """Canonical order (onset, voice, pitch), asserting a voice is monophonic: no two notes of
     one voice share an onset and none overlaps its successor."""

@@ -25,12 +25,15 @@ _DELTAS: tuple[Fraction, ...] = (Fraction(1, 4), Fraction(1, 2), Fraction(3, 4))
 
 def stretto_notes(
     *, cx: WeaveComplex, delta: Fraction, lead_voice: int, follow_voice: int,
-    dwell_voice: int, level: int, onset: Fraction, prov: str,
+    dwell_voice: int, level: int, onset: Fraction, prov: str, prev: int | None = None,
 ) -> list[Placed] | None:
     """The subject in ``lead_voice`` at ``onset`` and again in ``follow_voice`` a ``delta`` later
     (both transposed ``level``), over a held dwell in ``dwell_voice`` -- the register position
     between them, its dwell in the lane between the two subjects' first notes, under its planned
-    apex (weave_dwell). None when no lawful dwell holds: the delay is not a stretto here."""
+    apex (weave_dwell) and, given ``prev`` (the dwell voice's last sounding pitch on the surface
+    before this stretto), nearest that note and within an octave of it, so the hold stays in the
+    line's own register (#0430). None when no lawful dwell holds: the delay is not a stretto here
+    -- which, with a ``prev``, includes a delay the table certified under the unbounded reach."""
     assert min(lead_voice, follow_voice) < dwell_voice < max(lead_voice, follow_voice), (
         f"stretto dwell voice {dwell_voice} must lie between lead {lead_voice} and follower "
         f"{follow_voice}: the dwell is the middle voice")
@@ -51,7 +54,7 @@ def stretto_notes(
         lane=dwell_lane(band=cx.bands[dwell_voice],
                         apex=None if cx.apex is None else cx.apex[dwell_voice],
                         upper=upper, lower=lower),
-        prev=None, onset=onset, duration=subject.total, voice=dwell_voice, prov=f"{prov}.dwell")
+        prev=prev, onset=onset, duration=subject.total, voice=dwell_voice, prov=f"{prov}.dwell")
     return None if dwell is None else surface_sorted(lead + fol + [dwell])
 
 

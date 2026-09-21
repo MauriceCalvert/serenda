@@ -24,7 +24,7 @@ from functools import partial
 from common.domain import EntrySpec, HarmonicGrid
 from weave.weave_complex import WeaveComplex
 from weave.weave_gate import gate_faults
-from weave.weave_note import Placed, surface_sorted, to_notes
+from weave.weave_note import Placed, last_pitches, surface_sorted, to_notes
 from weave.weave_station_key import station_complex
 from weave.weaver_episode import march_candidates
 from weave.weaver_exposition import exposition_candidates
@@ -100,7 +100,13 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
     Every block's candidates are drawn against its STATION complex (``weave_station_key``): ``cx``
     read in the key the plan sounds at that block's onset, so the block is a REAL transposition to
     its station and sounds the station's own scale (#0411). ``cx`` itself stays the HOME complex --
-    the compass, the metre and the surface gate are key-independent."""
+    the compass, the metre and the surface gate are key-independent.
+
+    A block that holds a DWELL (a march, a stretto) is also handed ``last_pitches(prefix)`` -- each
+    voice's last sounding pitch -- so its first held tone continues the dwell voice's own line
+    instead of restarting at the floor of its lane (#0430). The novelty-blind stream a FIXED station
+    is probed with passes an EMPTY map, which drops the reach bound and so enumerates a superset:
+    ``Unplaceable`` stays a proof."""
     n: int = len(cx.lines)
     bar: Fraction = Fraction(cx.metre[0], cx.metre[1])
     half: Fraction = bar / 2
@@ -112,6 +118,7 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
             exposition_candidates, cx=at, entries=entries, k=k, onset=onset, used=frozenset()))
         return _try(cx, entries, body_bars, prefix, k + 1, used, budget, stream, fixed, grid)
     cursor: Fraction = _end(prefix)
+    last: dict[int, int] = last_pitches(prefix)
     target: Fraction = (entries[k].bar - 1) * bar if k < len(entries) else body_bars * bar
     chunk = _next_chunk(cursor, target, half)
     if chunk is not None:
@@ -119,16 +126,16 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
         direction: int = -1 if int(onset / half) % 2 == 0 else 1  # lawcheck: L028 half-bar index parity, a plain count not a musical unit
         stream = march_candidates(cx=station_complex(cx=cx, grid=grid, onset=onset), onset=onset,
                                   copies=copies, direction=direction, seed=int(onset / half),
-                                  used=used)
+                                  used=used, last=last)
         return _try(cx, entries, body_bars, prefix, k, used, budget, stream, None, grid)
     if k >= len(entries):
         return prefix
     entry: EntrySpec = entries[k]
     at = station_complex(cx=cx, grid=grid, onset=target)
-    stream = entry_candidates(cx=at, entry=entry, onset=target, used=used)
+    stream = entry_candidates(cx=at, entry=entry, onset=target, used=used, last=last)
     fixed = (f"the bar-{entry.bar} {entry.treatment} entry ({entry.local_key}, subject in voice "
              f"{entry.lead_voice})", partial(entry_candidates, cx=at, entry=entry, onset=target,
-                                            used=frozenset()))
+                                            used=frozenset(), last={}))
     return _try(cx, entries, body_bars, prefix, k + 1, used, budget, stream, fixed, grid)
 
 

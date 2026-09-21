@@ -1,6 +1,6 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
 
-"""Guards for the dwell law's register (finding #0410, src/weave/weave_dwell.py).
+"""Guards for the dwell law's register (findings #0410 and #0430, src/weave/weave_dwell.py).
 
 The held tone of the voice between two weaving voices sits in the LANE between them -- never above
 the upper voice's attack, never under the lower voice's, never above its voice's planned apex --
@@ -8,10 +8,15 @@ and consecutive dwells of one device lie within an octave: where Bach's held inn
 (tools/mine_sinfonia_dwell.py). A copy with no lawful dwell REFUSES its device (None), never plays
 without its middle voice.
 
+#0430 adds the OTHER end of the reach: a device's FIRST dwell is drawn nearest the dwell voice's own
+last sounding pitch (``weave_note.last_pitches``, threaded by the search) and within an octave of it,
+so the hold continues the line's register instead of restarting at the lane's floor beside the bass.
+
 REJECT halves (E007): each register bound is fixed on a candidate the band-wide law offered and the
 lane must drop -- the #0410 repro's own C5 over the flute's F4 among them; the refusals are fixed on
 a complex whose dwell band lies wholly above the texture, where every episode, march and stretto must
-refuse rather than emit a dwell-less copy.
+refuse rather than emit a dwell-less copy; and on a line more than an octave from every tone its lane
+offers, where the device must refuse rather than drop to the floor.
 """
 from dataclasses import replace
 from fractions import Fraction
@@ -22,7 +27,7 @@ import pytest
 from weave.weave_complex import WeaveComplex, example_a
 from weave.weave_dwell import dwell_candidates, dwell_lane, dwell_note
 from weave.weave_episode import episode_notes, sequence_models
-from weave.weave_note import Placed
+from weave.weave_note import Placed, last_pitches
 from weave.weave_stretto import stretto_entries, stretto_notes
 from weave.weaver_episode import march_candidates
 
@@ -82,6 +87,57 @@ def check_consecutive_dwells_lie_within_an_octave() -> None:
     assert bound and all(abs(m - 57) <= 12 for m in bound), bound
 
 
+def check_a_device_enters_its_first_dwell_from_the_voices_own_line() -> None:
+    # #0430: with no previous note the lane's lowest tone wins, next to the lower weaving voice;
+    # handed the voice's own last sounding pitch the draw is nearest THAT, within an octave of it.
+    lane = dwell_lane(band=_BAND, apex=_APEX, upper=81, lower=57)
+    floor_first = dwell_candidates(key="C", lane=lane, harmony=[57, 81], prev=None)
+    assert floor_first[0] == min(floor_first), floor_first   # the fixture is live: lowest-first
+    assert floor_first[0] <= 60, floor_first
+    from_line = dwell_candidates(key="C", lane=lane, harmony=[57, 81], prev=76)
+    assert from_line, from_line
+    assert all(abs(m - 76) <= 12 for m in from_line), from_line
+    assert abs(from_line[0] - 76) == min(abs(m - 76) for m in floor_first), (from_line, floor_first)
+
+
+def check_a_line_out_of_reach_of_its_lane_refuses_the_device() -> None:
+    # REJECT: the voice's own line is more than an octave from every lawful tone of the lane, so
+    # the copy has no dwell at all -- the device refuses rather than dropping to the lane's floor.
+    lane = dwell_lane(band=_BAND, apex=_APEX, upper=65, lower=57)
+    assert dwell_candidates(key="C", lane=lane, harmony=[65, 57], prev=None), "fixture is dead"
+    assert dwell_candidates(key="C", lane=lane, harmony=[65, 57], prev=84) == []
+    pair = [Placed(pitch=65, onset=Fraction(0), duration=Fraction(1, 2), voice=0, degree=4,
+                   role="x", prov="hi"),
+            Placed(pitch=57, onset=Fraction(0), duration=Fraction(1, 2), voice=2, degree=6,
+                   role="y", prov="lo")]
+    assert dwell_note(key="C", metre=(4, 4), surface=pair, lane=lane, harmony=[65, 57], prev=84,
+                      onset=Fraction(0), duration=Fraction(1, 2), voice=1, prov="d") is None
+
+
+def check_the_surfaces_last_pitch_per_voice_is_what_the_dwell_reads() -> None:
+    surface = [Placed(pitch=60, onset=Fraction(0), duration=Fraction(1, 4), voice=1, degree=1,
+                      role="S", prov="a"),
+               Placed(pitch=67, onset=Fraction(1, 2), duration=Fraction(1, 4), voice=1, degree=5,
+                      role="S", prov="b"),
+               Placed(pitch=48, onset=Fraction(1, 4), duration=Fraction(1, 4), voice=2, degree=1,
+                      role="CS2", prov="c")]
+    assert last_pitches(surface) == {1: 67, 2: 48}
+    assert last_pitches([]) == {}
+
+
+def check_a_march_holds_its_first_dwell_near_the_voices_last_note() -> None:
+    cx = example_a()
+    prev: int = 74
+    (block, _), = islice(march_candidates(cx=cx, onset=Fraction(0), copies=3, direction=-1, seed=0,
+                                          used=frozenset(), last={1: prev}), 1)
+    first = min((p for p in block if p.role == "dwell"), key=lambda p: p.onset)
+    assert abs(first.pitch - prev) <= 12, (first.pitch, prev)
+    (floor_block, _), = islice(march_candidates(cx=cx, onset=Fraction(0), copies=3, direction=-1,
+                                                seed=0, used=frozenset(), last={}), 1)
+    floor = min((p for p in floor_block if p.role == "dwell"), key=lambda p: p.onset)
+    assert abs(first.pitch - prev) < abs(floor.pitch - prev), (first.pitch, floor.pitch, prev)
+
+
 def check_a_crossed_pair_leaves_no_lawful_dwell() -> None:
     lane = dwell_lane(band=_BAND, apex=_APEX, upper=55, lower=60)
     assert lane[0] > lane[1], lane
@@ -120,11 +176,11 @@ def check_an_episode_with_no_lawful_dwell_is_refused() -> None:
 
 def check_the_march_stream_never_yields_a_dwell_less_copy() -> None:
     kept = list(islice(march_candidates(cx=example_a(), onset=Fraction(0), copies=3, direction=-1,
-                                        seed=0, used=frozenset()), 3))
+                                        seed=0, used=frozenset(), last={}), 3))
     assert len(kept) == 3
     assert all(sum(1 for p in block if p.role == "dwell") == 3 for block, _ in kept)
     refused = list(march_candidates(cx=_above_the_texture(), onset=Fraction(0), copies=3,
-                                    direction=-1, seed=0, used=frozenset()))
+                                    direction=-1, seed=0, used=frozenset(), last={}))
     assert refused == []
 
 

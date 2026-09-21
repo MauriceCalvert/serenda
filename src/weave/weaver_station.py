@@ -82,13 +82,22 @@ def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
                                       breaths=breaths, displace=displace), coord
 
 
-def stretto_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset):
+def stretto_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset,
+                       last: dict[int, int]):
     """The stretto device at the key-journey level: every certified follower delay (the Stretto
     table), bass leading, treble following, inner dwelling -- deployed if the complex strettos, else
-    nothing (the caller substitutes a statement, design point 2). A tabled delay holds its lawful
-    dwell by construction: the table realised this very stretto, a bar-aligned onset earlier."""
+    nothing (the caller substitutes a statement, design point 2).
+
+    ``last`` is each voice's last sounding pitch on the surface in front of the entry: the dwell is
+    drawn nearest the dwell voice's own previous note and within an octave of it (#0430). The table
+    certifies the delay under the UNBOUNDED reach (``prev=None``), so with a ``last`` the deployment
+    asks the strictly narrower question and a tabled delay whose lane holds no tone within reach of
+    the line is simply not a stretto HERE -- skipped, and the statement progression below is its
+    substitute. With no ``last`` the two questions coincide, and a tabled delay that then fails to
+    deploy is a real disagreement the assert names."""
     n: int = len(cx.lines)
     lead_v, follow_v, dwell_v = n - 1, 0, n - 2
+    prev: int | None = last.get(dwell_v)
     for level in _levels(cx, level_for_key(cx.key, entry.local_key)):
         if not (seatable(line=cx.lines[0], key=cx.key, level=level, band=cx.bands[lead_v])
                 and seatable(line=cx.lines[0], key=cx.key, level=level, band=cx.bands[follow_v])):
@@ -99,10 +108,12 @@ def stretto_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, u
                 continue
             block = stretto_notes(cx=cx, delta=delta, lead_voice=lead_v, follow_voice=follow_v,
                                   dwell_voice=dwell_v, level=level, onset=onset,
-                                  prov=f"st.b{entry.bar}")
-            assert block is not None, (
+                                  prov=f"st.b{entry.bar}", prev=prev)
+            assert prev is not None or block is not None, (
                 f"bar {entry.bar}: the stretto table certified delay {delta} at level {level:+d}, "
                 f"but its deployment holds no lawful dwell -- the table and the deployment disagree")
+            if block is None:
+                continue   # the reach into this voice's own line leaves the lane no lawful tone
             yield block, coord
 
 
@@ -122,12 +133,18 @@ def inversion_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
                                   prov=f"inv{axis}.b{entry.bar}", displace=displace), coord
 
 
-def entry_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset):
+def entry_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset,
+                     last: dict[int, int]):
     """The full ordered candidate stream for a development station: the plan's DEVICE first (stretto /
     inversion, deploy-or-substitute), then the plain statement progression as the device's substitute
-    and the default. Yielded lazily; the backtracking keeps the first that leaves the surface clean."""
+    and the default. Yielded lazily; the backtracking keeps the first that leaves the surface clean.
+
+    ``last`` (each voice's last sounding pitch before the entry) reaches only the stretto's DWELL
+    (#0430); statements and inversions carry no held tone, so their candidates do not depend on the
+    prefix and a station's novelty-blind ``Unplaceable`` probe -- which passes an EMPTY ``last`` --
+    still enumerates a SUPERSET of what any prefix admits."""
     if entry.treatment == "stretto":
-        yield from stretto_candidates(cx=cx, entry=entry, onset=onset, used=used)
+        yield from stretto_candidates(cx=cx, entry=entry, onset=onset, used=used, last=last)
     if entry.treatment == "inversion":
         yield from inversion_candidates(cx=cx, entry=entry, onset=onset, used=used)
     yield from statement_candidates(cx=cx, entry=entry, onset=onset, used=used)

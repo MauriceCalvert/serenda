@@ -177,11 +177,37 @@ The gate is the **sole authority** — the tables only *propose*, the gate *disp
     anchors carry unisons with the flute); the corpus's third margin and its any-instant bass bound are
     evidence, not imposed.
   - **The reach.** Bach moves into a held tone by at most an octave (all 302 measured approaches;
-    median a step), so consecutive dwells of one device lie within an octave (`dwell_candidates`).
+    median a step), so consecutive dwells of one device lie within an octave (`dwell_candidates`)
+    — **and so does a device's FIRST dwell, measured from the dwell voice's own last sounding
+    pitch**, which it is also drawn *nearest* instead of lowest-first (finding #0430, operator
+    ruling 2026-09-21: *MOVE THE HELD NOTES* — the held line holds at its own register, which
+    Bach's inner voice does in 302 of 302 approaches, not at the floor of its lane beside the
+    bass; moving the ENTRIES down instead was refused, being a much wider change to cure a fault
+    that lives in the holds). The search supplies it: `weave_note.last_pitches(prefix)` is threaded
+    into `march_candidates` and `stretto_candidates` as `last`, and each reads its dwell voice's
+    entry. Two consequences:
+    - A FIXED station's novelty-blind `Unplaceable` probe passes an **empty** `last`, which drops
+      the reach bound and so enumerates a superset of what any prefix admits — the proof stands.
+    - The Stretto table certifies a delay under that same unbounded reach, so at deployment a
+      tabled delay whose lane holds no tone within reach of the line is **not a stretto here**:
+      `stretto_candidates` skips it and the statement progression substitutes (design point 2).
+      The table-vs-deployment assert therefore holds only where `last` is empty, which is where the
+      two ask the same question.
+    - What it does NOT reach is the seam *out* of a device's last dwell into the next block, whose
+      register is the entry's. Measured after the change (sinfonia, seeds 1000–1011 × C/Am, 24
+      pieces, 1219 holds): **no approach into a first or subsequent dwell exceeds an octave
+      anywhere**, and 9 departures do — every one of them at an entry or exposition step, i.e. in
+      the entry register the ruling refused to move, and 0.7% of holds against Bach's own 1%.
   - **The refusal.** A copy whose lane holds no gate-clean lawful tone refuses its device:
     `episode_notes` / `stretto_notes` return `None`, the march model or stretto delay is not a candidate
     there, and the search takes the next. A device is never emitted with a copy missing its dwell — that
     rest would be named by the gate, the §9.10 fallback.
+
+  Before #0430 a device's first dwell had no previous note at all — `episode_notes` started every
+  march with `prev=None` and `stretto_notes` always passed `None` — so it took the lane's LOWEST
+  tone, which is the lower weaving voice's attack (#0410's lane floor), and the rest of the march
+  stepped from there. The voice then parked beside the bass between its statements and leapt up to
+  two octaves to deliver the next one; Bob failed it outright on Direction.
 
   Before #0410 the law read the voice's whole planning band, ordered by distance to the previous dwell,
   and dropped the dwell silently when every candidate faulted. On a consort whose band is wider than its
@@ -319,7 +345,7 @@ tables:   weaver_tables (orbit, admissible) · weave_entry (transposition, tonal
           weave_displace (displacement) · weave_stretto (stretto) · weave_episode (sequence models)
 seating:  weave_place (realized_midis, realize_line, seat_octave_for, seat_to_apex, min_apex_excursion)
 keys:     weaver_key (level_for_key, entry_orders, entry_breaths)
-support:  weave_dwell (dwell_candidates)
+support:  weave_dwell (dwell_candidates) · weave_note (last_pitches — the dwell's reach into its line)
 ```
 
 ---
@@ -371,7 +397,10 @@ subject strettos against itself cleanly: **bass leads, treble follows `delta` la
 dwells** a held tone (the dwell law, §2.4: in the lane between the two subjects' first notes, under the
 inner voice's planned apex). Built by realizing that three-voice overlap at each delta and gating it.
 The dwell is part of the entry, not an afterthought: a delay whose inner voice holds no lawful dwell
-(`stretto_notes` returns `None`) is not in the table, so a tabled delay always deploys with its dwell.
+(`stretto_notes` returns `None`) is not in the table. The table is built under the **unbounded reach**
+(`prev=None`), like every other table's unbounded ranges, so a tabled delay always deploys with its
+dwell *at that question*; the deployment adds the #0430 reach into the dwell voice's own line, which
+is strictly narrower, and a delay it excludes is simply not a stretto there (§2.4).
 
 ### 4.5 Sequence models — the episode table
 
@@ -489,7 +518,7 @@ attack, not the exit.
 
 ### 6.3 Episode marches (`weaver_episode.py`)
 
-`march_candidates(cx, onset, copies, direction, seed, used)` yields the **whole** certified sequence-
+`march_candidates(cx, onset, copies, direction, seed, used, last)` yields the **whole** certified sequence-
 model table for one chunk, ordered `ordered_models` (the reference's M1 = an S-tail over a CS1-head
 first, then the other S-bearing pairs, then the rest), walked from a **position-seeded** start
 (`seed = int(onset/half)`, so consecutive episodes weave different cells), skipping any cell pair already
@@ -497,7 +526,9 @@ in `used` (novelty), both directions offered. `episode_notes` realises `copies` 
 voices carry the marching cells (**voice-exchanged** on alternate copies — roles rotate continuously),
 the third voice holds a **dwell** chosen by `dwell_note` (§2.4: a chord tone of the copy's downbeat dyad,
 not the doubled bass root, in the lane between that dyad and under the voice's planned apex, within an
-octave of the previous dwell, nearest it first), each dwell gate-checked before it is kept. A model any
+octave of the previous dwell, nearest it first — and the FIRST copy's dwell measured the same way
+from `last[dwell_voice]`, the voice's own last sounding pitch on the surface in front of the chunk,
+#0430), each dwell gate-checked before it is kept. A model any
 of whose copies holds no lawful dwell at this chunk is **refused** (`episode_notes` returns `None`) and
 `march_candidates` never yields it.
 
@@ -649,6 +680,10 @@ Every one of these is a real defect the build hit; each is closed by a specific,
    the gate admits one, so on a band wider than its arc it sat above the lead and leapt 22-28 semitones
    between copies. Avoided by the lane and the reach (§2.4); a copy that cannot hold a lawful dwell
    refuses its device rather than playing without its middle voice (pitfall 10).
+   **The parked dwell (#0430).** A device whose first dwell has no previous note takes the lane's LOWEST
+   tone — the lower weaving voice's own attack — so the held voice sits beside the bass between its
+   statements and leaps up to two octaves to deliver the next one: filler, not a line. Avoided by
+   threading the voice's last sounding pitch into the first dwell (§2.4).
 9. **Table emptiness ("what if a search returns nothing?").** A device with an empty table is
    *substituted*, never forced. A development entry or exposition step with NO candidate at all (no
    orbit order puts the subject in the plan's lead voice, or no line seats) is closed per itinerary
@@ -888,8 +923,14 @@ three anchors were re-composed with the recipe above (`--target vpo`):
 - All three: 31 bars, 0 errors, 0 warnings. The two C FLACs were re-rendered through `sinfonia_trio`
   (certified; LUFS -34.0 and -33.9, normalised to -23).
 
-**The regression is now: re-compose, and all three anchors' `.note`/`.mid` are byte-identical to the committed
-post-#0410 files.**
+**[2026-09-21] That sentence is STALE and the line below replaces it.** It read *"the regression is now:
+re-compose, and all three anchors' `.note`/`.mid` are byte-identical to the committed post-#0410 files"*,
+which the RETIREMENT four paragraphs above had already ended: no anchor stem exists in a committed frame,
+so `--subject prize_C_1010_13` asserts on the subject library and there is nothing to re-compose. The
+`composes/` and `subjects/` bundles are the RECORD of what was approved, not a runnable regression, and
+the operator's #0430 price (*"those three are re-rendered and re-heard"*) cannot be paid against them
+until anchors are drawn afresh from the re-layered frame and approved. The live regression is the
+targeted weave tests plus a seed census read on the committed frame.
 
 ---
 
@@ -914,6 +955,7 @@ level_for_key / entry_orders / entry_breaths               weaver_key.py
 realized_midis / realize_line / seat_octave_for / seat_to_apex / min_apex_excursion / seat / can_seat / seatable   weave_place.py
 breathe_tail / transposed / sliced / inverted              weave_line.py
 dwell_lane / dwell_candidates / dwell_note / degree_of   weave_dwell.py    the dwell law
+Placed / to_notes / surface_sorted / last_pitches          weave_note.py   the working note + surface reads
 planned_apex / complex_from_scoring / window               weave_register.py
 apex_perforations / Perforation          weave_register_check.py   the perforation diagnostic
 realise_notes / _warn_perforations       weave_realise.py  driver entry + Step 4 + final gate
