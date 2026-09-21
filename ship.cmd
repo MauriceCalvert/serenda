@@ -10,3 +10,4 @@ REM auto-reconcile (resolve, `git rebase --continue`, then `ship`). This is what
 REM retired sync.cmd.
 REM Anchored to this file's location, so it runs from anywhere.
 python "%~dp0workflow\tools\git_ship.py" %*
+pause
