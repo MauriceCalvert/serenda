@@ -12,7 +12,7 @@ recipe); register fit is a deployment concern gated on the assembled surface.
 from fractions import Fraction
 
 from common.constants import FULL_MIDI_RANGE
-from weave.weave_complex import WeaveComplex
+from weave.weave_complex import WeaveComplex, certified_seating, certify_complex
 from weave.weave_gate import gate_faults
 from weave.weave_line import breathe_tail
 from weave.weave_note import Placed, surface_sorted, to_notes
@@ -24,6 +24,8 @@ Breaths = dict[int, tuple[int, int]]
 FictaByLine = dict[int, dict[int, int]]
 # Content-keyed memo of the deterministic tonal-answer/level-feasibility probe (recomputed per entry
 # candidate otherwise, each a full check_piece run -- the realizer's hot path); L025 memoisation.
+# Keyed on the material AND ``certified_seating`` (the centres), which is everything the band-cleared
+# answer depends on -- NOT the compass or the apex, which the band-clear removes (#0379 point 3).
 _REPAIR_MEMO: dict[tuple, FictaByLine | None] = {}
 
 
@@ -64,7 +66,18 @@ def _home(cx: WeaveComplex) -> tuple[int, ...]:
 
 
 def _stmt_clean(cx: WeaveComplex, level: int, ficta_by_line: FictaByLine | None) -> bool:
-    placed = entry_notes(cx=cx, order=_home(cx), level=level, onset=Fraction(0), prov="c",
+    """Is the home-order statement at ``level`` COUNTERPOINT-clean? Realised on the BAND-CLEARED
+    copy (``certify_complex``: unbounded bands, no apex, centres kept), exactly as the orbit and
+    displacement tables are -- so the question is the level's counterpoint and nothing else.
+
+    Before #0379 it realised on the complex it was handed, which at a development station is the
+    DEPLOYMENT complex: the consort compass and the plan's apex. It therefore answered "is this
+    level clean WHEN EACH LINE IS SEATED TO THE APEX INSIDE THE CONSORT COMPASS", not what its
+    name, its docstring and weaver_algorithm.md sec 4 all say -- and a home-order line that fits no
+    octave of its voice's compass tripped ``seat_to_apex``'s assert (`no compass seat for CS1@-1 in
+    (53, 76) (F)`), crashing the compose where the table should simply have answered."""
+    wide: WeaveComplex = certify_complex(cx)
+    placed = entry_notes(cx=wide, order=_home(cx), level=level, onset=Fraction(0), prov="c",
                          ficta_by_line=ficta_by_line)
     return not gate_faults(notes=to_notes(surface_sorted(placed), cx.key),
                            metre=cx.metre, compass=_UNBOUNDED)
@@ -78,7 +91,7 @@ def transposition_levels(cx: WeaveComplex, lo: int = -3, hi: int = 4) -> tuple[i
 def _answer_repair(cx: WeaveComplex, level: int) -> FictaByLine | None:
     """The minimal one-note ficta recertifying the home statement at ``level``: ``{}`` if the level
     is already clean, a single ``{line: {idx: alt}}`` if a one-note repair exists, else ``None``."""
-    key: tuple = (cx.key, cx.metre, level,
+    key: tuple = (cx.key, cx.metre, level, certified_seating(cx),
                   tuple((ln.degrees, ln.durations, ln.pitch_levels) for ln in cx.lines))
     if key in _REPAIR_MEMO:
         return _REPAIR_MEMO[key]

@@ -19,15 +19,15 @@ from fractions import Fraction
 from itertools import permutations
 
 from common.constants import FULL_MIDI_RANGE
-from weave.weave_complex import WeaveComplex
-from weave.weave_displace import certify_complex
+from weave.weave_complex import WeaveComplex, certified_seating, certify_complex
 from weave.weave_entry import entry_notes, level_feasible, transposition_levels
 from weave.weave_episode import sequence_models
 from weave.weave_gate import gate_faults
 from weave.weave_note import surface_sorted, to_notes
 
 _UNBOUNDED: dict[int, tuple[int, int]] = dict.fromkeys(range(8), FULL_MIDI_RANGE)
-# Content-keyed memo of the deterministic orbit table (recomputed identically per candidate otherwise).
+# Content-keyed memo of the deterministic orbit table (recomputed identically per candidate otherwise),
+# keyed on the material AND certified_seating -- the centres the band-clear keeps (#0379 point 3).
 _ORBIT_MEMO: dict[tuple, tuple[tuple[int, ...], ...]] = {}
 
 
@@ -37,7 +37,8 @@ def orbit(cx: WeaveComplex) -> tuple[tuple[int, ...], ...]:
     in the fixed order ``itertools.permutations`` yields. Certified under UNBOUNDED ranges (register
     fit is screened at deployment); the complex is octave-invertible, so typically all ``n!`` certify;
     the realizer walks this set as the entry's seat candidates."""
-    key: tuple = (cx.key, cx.metre, tuple((ln.degrees, ln.durations, ln.pitch_levels) for ln in cx.lines))
+    key: tuple = (cx.key, cx.metre, certified_seating(cx),
+                  tuple((ln.degrees, ln.durations, ln.pitch_levels) for ln in cx.lines))
     if key in _ORBIT_MEMO:
         return _ORBIT_MEMO[key]
     wide: WeaveComplex = certify_complex(cx)

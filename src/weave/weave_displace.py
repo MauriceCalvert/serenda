@@ -2,6 +2,9 @@
 
 """The Displacement table: certified single-voice time-shifts (weave_solution_from_fable Step 1).
 
+The band-clear this table certifies under is ``weave_complex.certify_complex`` -- it moved there so
+every table can reach it, this module importing ``weave_entry`` (finding #0379).
+
 A displacement enters ONE voice a fraction late over the otherwise-aligned complex -- the certified
 DOVETAIL candidate (Example A: CS2 +1/4 clean in the four perms where S is not the bass). Staggering
 the voices this way is what makes the weave DOVETAILED rather than a lockstep block (sec 2.1): at the
@@ -10,11 +13,10 @@ is the shifts that stay counterpoint-clean at level 0 in the home order; the rea
 an entry coordinate (``weave_entry.entry_notes``'s ``displace``), the gate disposing on the assembled
 surface.
 """
-from dataclasses import replace
 from fractions import Fraction
 
 from common.constants import FULL_MIDI_RANGE
-from weave.weave_complex import WeaveComplex
+from weave.weave_complex import WeaveComplex, certified_seating, certify_complex
 from weave.weave_entry import entry_notes
 from weave.weave_gate import gate_faults
 from weave.weave_note import surface_sorted, to_notes
@@ -28,18 +30,10 @@ _MEMO: dict[tuple, tuple] = {}
 
 
 def _key(cx: WeaveComplex) -> tuple:
-    return (cx.key, cx.metre, tuple((ln.degrees, ln.durations, ln.pitch_levels) for ln in cx.lines))
-
-
-def certify_complex(cx: WeaveComplex) -> WeaveComplex:
-    """The complex with UNBOUNDED seating bands (the register CENTRES kept, so the voices still seat
-    spread top/mid/bass). Every Step-1 table certifies COUNTERPOINT under unbounded ranges (the
-    design: register fit is a deployment concern gated later), so a wide line never asserts on a
-    narrow consort band while the table is being computed. The register APEX is cleared too, so the
-    table seats nearest the centre (not to the apex) -- register fit is a deployment concern, not the
-    counterpoint certification's."""
-    wide: dict[int, tuple[int, int]] = dict.fromkeys(range(len(cx.lines)), FULL_MIDI_RANGE)
-    return replace(cx, bands=wide, apex=None)
+    """The table's memo key: the material AND ``certified_seating`` -- the seating centres, which
+    survive the band-clear and so still decide the answer (#0379 point 3)."""
+    return (cx.key, cx.metre, certified_seating(cx),
+            tuple((ln.degrees, ln.durations, ln.pitch_levels) for ln in cx.lines))
 
 
 def displacements(cx: WeaveComplex) -> tuple[tuple[int, Fraction], ...]:

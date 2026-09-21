@@ -352,17 +352,26 @@ support:  weave_dwell (dwell_candidates) · weave_note (last_pitches — the dwe
 
 ## 4 · The certified tables and Step-0 admission
 
-Every table is computed **by the gate, once per complex, deterministically**, and memoised by the
-complex's material (`(key, metre, per-line (degrees, durations, pitch_levels))`) so it is never
-recomputed and never returns another complex's table (L025). Every table certifies **counterpoint only,
-under UNBOUNDED ranges** — register fit is a *deployment* concern, screened later on the assembled
-surface. This is why the tables must be built on a **band-cleared** copy of the complex:
+Every table is computed **by the gate, once per complex, deterministically**, and memoised so it is
+never recomputed and never returns another complex's table (L025). Every table certifies
+**counterpoint only, under UNBOUNDED ranges** — register fit is a *deployment* concern, screened
+later on the assembled surface. This is why the tables must be built on a **band-cleared** copy of
+the complex:
 
-`weave_displace.certify_complex(cx)` returns `cx` with `bands = {v:(0,127)}` **and `apex=None`** — so
+`weave_complex.certify_complex(cx)` returns `cx` with `bands = {v:(0,127)}` **and `apex=None`** — so
 the tables seat lines nearest their tessitura *centre* under wide ranges, never asserting on a narrow
 consort band or biasing toward the register plan. (Forgetting to clear `apex` here is a real bug: the
 table build would seat to the apex inside the counterpoint certification, and a wide line would fail
-to seat.)
+to seat.) It lives on the **complex**, not beside any one table, because every table needs it and
+`weave_displace` — where it used to live — imports `weave_entry`, so the level tables could not have
+reached it there (finding #0379).
+
+**The memo key is the material AND `weave_complex.certified_seating(cx)`** — the per-voice seating
+**centres**, which the band-clear deliberately keeps and which therefore still decide the answer
+(moving Example A's inner centre from 64 to 76 takes its level table from all eight levels to none).
+The compass and the apex are **not** in the key, and may not be: the band-clear removes them. Before
+#0379 the key was the material alone, so one process weaving the same lines under two consorts reused
+the first consort's answer.
 
 ### 4.1 Orbit — the register-permutation table
 
@@ -377,7 +386,15 @@ voice) — the seat candidates for a development entry led by that voice.
 ### 4.2 Transposition + Tonal-answer — the key-station table
 
 `weave_entry.transposition_levels(cx, lo=-3, hi=4)` → the whole-complex diatonic levels whose home-order
-statement is clean (`_stmt_clean`, gated under unbounded ranges). `weave_entry._answer_repair(cx, level)`
+statement is clean (`_stmt_clean`, realised on `certify_complex(cx)` and gated under unbounded ranges
+— the same band-cleared reading orbit and displacement use). **Before #0379 `_stmt_clean` realised on
+the complex it was HANDED**, which at a development station is the deployment complex carrying the
+consort compass and the plan's apex, so the table answered *"is this level clean when each line is
+seated to the apex inside the consort compass"* — and a home-order line fitting no octave of its
+voice's compass tripped `seat_to_apex`'s assert (`no compass seat for CS1@-1 in (53, 76) (F)`),
+crashing the compose where the table should have answered. Measured cost of the correction, which the
+operator accepted: **5 of 24** sinfonias (seeds 1000–1011 × C/Am) take different entry levels, all 24
+still 0 errors. `weave_entry._answer_repair(cx, level)`
 → the **minimal one-note ficta** that recertifies a level that faults: `{}` if already clean, a single
 `{line: {idx: ±1}}` if a one-note repair exists (the classic tonal answer — e.g. CS2's F→F♯ turning a
 B/F tritone into a legal 6/4), else `None`. `tonal_answer_ficta` asserts a ≤1-note repair exists;
@@ -945,7 +962,8 @@ _weave_body_substituting                 driver_weave.py   substitute-on-refuse 
 pair_material / from_pair                weave_complex.py  the pair fields the weave reads
 orbit / orbit_for_lead / admissible      weaver_tables.py  register-permutation table + Step-0
 transposition_levels / _answer_repair / tonal_answer_ficta / level_feasible / entry_notes   weave_entry.py
-displacements / certify_complex          weave_displace.py dovetail table + band-clear
+displacements                            weave_displace.py the dovetail table
+certify_complex / certified_seating      weave_complex.py  the band-clear every table certifies under
 stretto_entries / stretto_notes          weave_stretto.py  self-overlap table
 half_bar_cells / sequence_models / episode_notes           weave_episode.py
 march_candidates / ordered_models        weaver_episode.py episode candidate stream

@@ -1,15 +1,16 @@
 """Fixtures for the weaver's Step-1 Displacement table (`weave.weave_displace`).
 
 `displacements` decides which single-voice dovetail shifts the woven sinfonia may deploy, and
-`certify_complex` is the widening it certifies under. Neither was tested nor reached by any test, so a
-band or apex change could silently alter which entries dovetail.
+`weave_complex.certify_complex` is the widening it certifies under -- as every other certified table
+does since #0379. Neither was tested nor reached by any test, so a band or apex change could silently
+alter which entries dovetail.
 """
 from dataclasses import replace
 from fractions import Fraction
 
 from common.constants import FULL_MIDI_RANGE
-from weave.weave_complex import example_a
-from weave.weave_displace import certify_complex, displacements
+from weave.weave_complex import certify_complex, example_a
+from weave.weave_displace import displacements
 
 _DELTAS: tuple[Fraction, ...] = (Fraction(1, 4), Fraction(1, 2), Fraction(3, 4))
 

@@ -2,7 +2,7 @@
 id: 379
 slug: weave-level-tables-certify-on-the-deployment-seat
 severity: medium
-disposition: open
+disposition: implemented
 scope: weave
 rules: [L030]
 blocked_by: []
@@ -77,3 +77,46 @@ Consequence, accepted: different theme entries become available, so sinfonia, in
 output changes and owes one ear pass after it is built.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+
+## Resolution
+
+**Implemented on `s/f0411-weave2` -- the design's own rule, applied where it was not: clear RANGE
+first, then judge the clashes on their own.**
+
+### What changed
+
+`weave_entry._stmt_clean` now realises the home-order statement on `certify_complex(cx)` -- unbounded
+bands, no apex, the seating centres kept -- exactly as `weaver_tables.orbit` and
+`weave_displace.displacements` already did. All three of the finding's points close with it:
+
+1. **What it measures.** `transposition_levels`, `_answer_repair`, `tonal_answer_ficta` and
+   `level_feasible` now answer the question their names, their docstrings and `weaver_algorithm.md`
+   sec 4 state, with no register in it.
+2. **The crash is gone at its cause, not guarded.** The table never seats in a consort compass, so
+   `seat_to_apex`'s `no compass seat for CS1@-1 in (53, 76) (F)` cannot be reached from it. No
+   "infeasible" conversion was added -- the design's refused local patch.
+3. **The memo key now carries what the answer depends on.** After the band-clear that is the
+   material plus the seating CENTRES (`weave_complex.certified_seating`): moving Example A's inner
+   centre from 64 to 76 takes its level table from all eight levels to none, and its level-0 repair
+   from `{}` to `{1: {3: -1}}`. The compass and the apex are NOT in the key and may not be -- the
+   band-clear removes them. `_ORBIT_MEMO` and the displacement `_MEMO` carried the identical wrong
+   key for the identical reason and are corrected in the same commit.
+
+`certify_complex` MOVED from `weave_displace` to `weave_complex`, its proper home: every table needs
+it, and `weave_displace` imports `weave_entry`, so the level tables could not have reached it where
+it was. `weave_displace` and `weaver_tables` import it from there; behaviour is unchanged for both.
+
+### Measured
+
+Sinfonia, seeds 1000-1011 x C/Am (24 pieces): **5 take different entry levels** (C/1000, C/1004,
+C/1007, C/1010, Am/1011 -- 2 to 82 changed `.note` lines), 19 are byte-identical, and **all 24 stay
+at 0 errors**. That is the consequence the ruling accepted: different theme entries become available.
+The confirming seed C/1002 is byte-identical to its pre-change self.
+
+Docs: `weaver_algorithm.md` sec 4 (the band-clear's home, the memo key) and sec 4.2 (what the level
+table certifies on, with the old behaviour and its crash recorded), sec 13.
+Guards: `tests/weave_level_table_test.py` (new) -- three, each with its live REJECT half: an arch
+below the tessitura whose deployment seat refuses a level the counterpoint admits; a compass no
+octave of a line fits, which makes the deployment seat raise while the table answers; and two
+complexes alike but for a centre, which must not share a memo entry.

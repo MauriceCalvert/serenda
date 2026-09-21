@@ -3,14 +3,18 @@
 """The weave complex -- the realizer's input -- with the Example-A literal and a cs2-source adapter.
 
 A ``WeaveComplex`` bundles the certified lines with their register plan (per-register-position
-hard compass, soft seating band, seating centre). ``example_a`` is the concrete certified complex
+hard compass, soft seating band, seating centre). ``certify_complex`` is the band-cleared,
+apex-cleared reading of it every certified TABLE is built on, and ``certified_seating`` is what
+remains of the register in that reading -- the pair a table memo keys on beside the material
+(weaver_algorithm.md sec 4, finding #0379). ``example_a`` is the concrete certified complex
 of weave_problem_for_fable.md Example A (the demonstration input this session); ``from_pair``
 adapts a cs2-source triple (a ``GeneratedSubjectPair``, design S8) into the same shape so the
 production loader is a drop-in once the dep-a library lands.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction as F
 
+from common.constants import FULL_MIDI_RANGE
 from common.domain import GeneratedSubjectPair
 from counterpoint.certify import triple_lines
 from weave.weave_line import WeaveLine
@@ -42,6 +46,30 @@ class WeaveComplex:
     @property
     def roles(self) -> tuple[str, ...]:
         return tuple(ln.name for ln in self.lines)
+
+
+def certify_complex(cx: WeaveComplex) -> WeaveComplex:
+    """``cx`` as every CERTIFIED TABLE must read it: UNBOUNDED seating bands and NO register apex,
+    the seating CENTRES kept so the voices still seat spread top/mid/bass (weaver_algorithm.md
+    sec 4). Every Step-1 table certifies COUNTERPOINT alone -- register fit is a DEPLOYMENT concern,
+    screened later on the assembled surface -- so a wide line never asserts on a narrow consort band
+    while the table is being computed, and the table never biases toward the register plan.
+
+    It lives here, on the complex, rather than beside any one table: ALL of them need it
+    (`weaver_tables.orbit`, `weave_displace.displacements`, `weave_entry._stmt_clean`), and
+    `weave_displace` -- where it used to live -- imports `weave_entry`, so the transposition table
+    could not have reached it there (finding #0379)."""
+    wide: dict[int, Band] = dict.fromkeys(range(len(cx.lines)), FULL_MIDI_RANGE)
+    return replace(cx, bands=wide, apex=None)
+
+
+def certified_seating(cx: WeaveComplex) -> tuple:
+    """Everything a table's answer depends on BESIDES the material: the seating centres, which
+    `certify_complex` deliberately keeps. A table memo keys on this beside the material, so one
+    process weaving the same lines under two consorts cannot reuse the first consort's answer
+    (finding #0379, point 3). The compass and the apex are NOT here -- `certify_complex` clears
+    them, which is precisely why they may not key the memo."""
+    return tuple(sorted(cx.centres.items()))
 
 
 # Example-A register plan (voice 0 = treble, 1 = inner, 2 = bass), from the problem doc.
