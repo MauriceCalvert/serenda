@@ -616,3 +616,41 @@ violations -- but the gap should be a known quantity rather than a surprise at t
 
 No repro, no id, and it is nobody's finding: recorded here so the next session that touches
 `grid_harmony_spelling.py` is not ambushed, and so the known-violations list is nine, not four.
+
+
+## Master ships RED TESTS on purpose — know which, or you will think you broke them
+
+Recorded 2026-09-22 because a session that runs these will otherwise spend an hour bisecting its
+own innocent branch. **None of these is a regression and none may be made green by editing the
+test.** Counts are on master at the time of writing; re-measure rather than trusting them.
+
+**`tests/solo_line_line_test.py` — 11 failures, and they are CORRECT.** It gates the CELL path
+(`draw_line`, `solo_line_cell_chain`), which has exactly one caller in the repository: that test
+file. `solo_line.py` composes with `draw_weave`, so **no composed note is affected**. Five of its
+checks were previously green over a population of ZERO and three died of a `ZeroDivisionError`
+while shipping none of the input they reject; the failures are that being fixed, not broken. It
+cannot go green without build item S5 of `cello_prelude_rules_layer.md`. See #0492.
+
+**`tests/solo_line_weave_test.py` — 3 failures.** Two, both `[1009-F]`, are long-standing and
+pre-date tonight. The third, `check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]`,
+**was green until #0491's repeat-run law landed** and is declared there rather than hidden: band
+floor 0.780, actual 0.769.
+
+That third one is worth understanding before anyone "fixes" it. **Two contracts both measured on
+Bach now disagree.** #0491's law is categorical over the spec family -- a stopped pitch sounds
+three times running 0 of 2283 onsets -- and forbidding a slot the seat the slot before it sounded
+necessarily spends part of the chord-tone marginal S4e pins, because the chord tone you may not
+repeat is sometimes the only one the window offers. Measured in sequence: master GREEN, law alone
+0.776, law + its repair 0.769. **There is no version of the fix that keeps it green.**
+
+So the likely mis-specification is **S4e's reference population, which was measured WITHOUT the
+no-adjacency constraint the generator now obeys**. Re-deriving that band is NOT a session's call:
+re-deriving a band so a test passes is indistinguishable from widening it unless the operator
+rules the population wrong, and *"widening the band to pass is the knob the method forbids"* is
+that document's own line. It needs a ruling.
+
+**What the law bought, so the trade is judgeable:** immediate repeat links on `cello_prelude
+C/1006` go **95 -> 12** of 659 notes (0.144 -> 0.018 against Bach's 0.011), runs of three or more
+go 650/6709 -> **0/2366**, longest run 14 -> 2. Blind Bob, who had called this defect *"one note in
+six is an immediate repeat"*, separately identified the open-string bariolage the law exempts as
+*"the best writing in the piece"*.
