@@ -51,3 +51,23 @@ Questions for the session:
 
 It is the harmonic planner's chord choice for every entry window, independent of the counter-line that exposed it
 here. The rule needs a corpus measurement, and the change reaches every imitative genre's harmony.
+
+## Operator ruling 2026-09-21
+
+**PREFER THE SOUNDING BASS.** When two chords fit a bar equally well, the tie is broken by the note
+the BASS is actually playing.
+
+It is the smallest change that removes a real disagreement between the plan and what is heard, and
+it touches only bars that are genuinely tied. The four warned bars of the minor invention go clean.
+
+Weighting the root above thirds and fifths everywhere is REFUSED: it would change bars that are not
+tied today, so the blast radius is far wider and more pieces move for no additional gain.
+
+Leaving it as a warning is REFUSED: the chosen label DRIVES the figuration written over it, so a
+label that disagrees with the ear is not cosmetic -- it decorates four bars against a chord nobody
+hears.
+
+Note for the session: because the label drives figuration, harmony can move wherever an entry sits
+on a tie. Measure which bars actually change before committing, and read the result.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

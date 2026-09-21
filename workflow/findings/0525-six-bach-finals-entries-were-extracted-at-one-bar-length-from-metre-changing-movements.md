@@ -60,3 +60,23 @@ shared with whatever else bars a movement (L017; `analysis.io.canonical_grid` al
 and `tools/nvoice_corpus.py::bar_clock_faults` asserts note-by-note agreement). Then re-extract the
 library on the current corpus generation, and hear a close set before and after, since every running
 genre's final comes through this vocabulary.
+
+## Operator ruling 2026-09-21
+
+**CHECK THE SIX AND DROP ANY THAT ARE WRONG. Do not re-cut the library here.**
+
+Six stored endings were cut using a single bar length from pieces that CHANGE METRE partway
+through, so they may not be the real closing bars. Verify those six against the corpus; drop the
+ones that are wrong. Cheap, bounded, and only pieces that actually drew a bad ending change.
+
+Losing BWV 212.4 removes the only three-voice 3/4 major close. Accepted: nothing live needs it
+today, and a wrong ending is worse than a missing one.
+
+The FULL re-cut is not refused -- it is SCHEDULED ELSEWHERE. It rides with the corpus freeze
+rebuild (#0405 / #0475, ruled the same day), so its ear cost is paid once rather than twice. Do not
+start it here.
+
+Method note: a movement that changes metre has no single bar length. It must be refused by name and
+counted out of the population, never averaged.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

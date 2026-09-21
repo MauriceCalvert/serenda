@@ -71,3 +71,23 @@ every retrieved close moves, the three weaver anchors included. That is ear-gate
 **Fold in #0394's reading when re-mining.** The miner's legality gate and `hi_range` still judge the
 outer strata; judge them on the landing voices (`finals_geometry.landing_voice_lines`). Measure what that
 re-admits.
+
+## Operator ruling 2026-09-21
+
+**RE-CUT ALL 405 STORED ENDINGS ON THE BARLINE, with the anacrusis check folded into the same
+session.**
+
+179 of the 405 start mid-bar, and the operator has already heard the result: *"each note a quaver
+late, the tonic arrives off the beat"*. The barline is the only anchor that puts Bach's downbeat on
+ours.
+
+The anacrusis check is part of THIS work, not a follow-up: without it the re-cut would straighten
+endings the corpus already had right. A numerator-1 signature is an anacrusis marker, never a
+metre.
+
+Anchoring on the moment the final chord arrives is REFUSED: it is safer where OUR barring is wrong,
+which is exactly why it is worse -- it inherits a barring error silently instead of exposing it.
+
+Consequence, accepted: every piece that borrows an ending re-renders; ear check after.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

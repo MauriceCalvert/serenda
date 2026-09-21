@@ -6,7 +6,6 @@ disposition: open
 scope: data/consorts/flute_harpsichord.yaml, mix.consort_keyboard_seat (the seat the accompaniment rule stacks on)
 rules: []
 blocked_by: []
-assignee: operator
 ---
 
 # flute_harpsichord's left hand came up 3 dB when the global keyboard seat went to unity
@@ -52,3 +51,23 @@ If the answer is that the left hand must go back down, the lever is a **per-voic
 `duck_depth_db`** on that hand (or an authored seat, were the left-hand rule to release its
 claim), NOT the global `keyboard_bass_seat_db`: that key is now carrying the operator's
 2026-09-18 harpsichord ruling and must not be moved to fix a different consort.
+
+## Operator ruling 2026-09-21
+
+**RENDER ONE AND DELIVER IT FOR HIS EAR.** Change nothing else.
+
+The code session's whole job here is to produce ONE `flute_harpsichord` sinfonia render (flac +
+mid, Werckmeister III, A4 = 415) into `d:\downloads\serenda\f0485_flute_balance\` and STOP. Do not
+adjust the balance first -- he is judging what the engine currently produces, and he judges B
+alone, never an A/B.
+
+Why a listen rather than a blind restore: he approved the flute+harpsichord hands as a PAIR on
+2026-09-16, and a later harpsichord ruling made on a DIFFERENT consort raised the left hand 3 dB.
+Restoring blind would overrule one of his own rulings with the other, unheard.
+
+After he hears it: if the left hand is too loud, the lever is a per-voice `duck_depth_db` on that
+one hand -- NEVER `keyboard_bass_seat_db`, which now carries his 2026-09-18 harpsichord ruling and
+must not be moved to fix a different consort. This is the only consort where a keyboard accompanies
+solo instruments, so nothing else moves either way.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

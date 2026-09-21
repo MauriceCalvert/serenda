@@ -117,3 +117,30 @@ all. It seats itself between the voice's REALISED arrival and departure pitches,
 `register_authority.md` S7's rejected alternative 5 by name, live since 2026-09-02 on its own ear
 evidence. So placing the band better would move only the fallback; what S3 has to do is state that
 same interpolation in the PLAN, from the DP chain's own seats. Read #0518 before taking this.
+
+## Operator ruling 2026-09-21
+
+**DO IT NOW -- state the live glide in the PLAN.** (The operator ruled against the recommendation
+to park it; this is his call and it stands.)
+
+The plan states where a linking passage SITS instead of guessing, using the seating Bob already
+approved on 2026-09-02. So the episode's window becomes statable at plan time, which is what the
+remaining half of S3 needs, and the octave jump between a statement and the link after it stops
+being an accident of two seatings disagreeing.
+
+REFUSED, so it is not re-proposed: letting the planner OVERRULE that seating. It would replace
+something Bob settled by ear and put an ear-settled question back on the table.
+
+Read #0518 before taking this -- it turned out to BE the rest of S3, not merely to precede it: the
+certified arpeggio (330 of 356 apportioned episode bar-voices) does not follow the band at all, it
+seats itself between the voice's REALISED arrival and departure pitches. The interpolation this
+finding states in the plan must come from the DP chain's own seats, not from `all_notes`.
+
+One design choice belongs to the session, not to the operator: the DP's window is per-candidate
+while an interpolated band is per-TRANSITION (it depends on both neighbours' seats), so either the
+window becomes transition-dependent or the episode takes the union of its endpoints' bands. Decide
+it on a measurement and say which.
+
+Consequence, accepted: notes shift slightly across all inventions; one blind listen after.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

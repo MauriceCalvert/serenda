@@ -83,3 +83,23 @@ that it refused at engrave and nobody had read it.)
 - Bob also notes the piece ends on a bare octave. That is NOT per se a fault: #0399's corpus
   calibration found unison/octave is 87.5% of Bach's two-voice final upper pitches. His objection is
   that it is the fortieth consecutive octave, which is this finding.
+
+## Operator ruling 2026-09-21
+
+**THE LONG NOTE TAKES THE CONSONANCE, AND A SECOND FIGURE IS FORCED INTO EACH PIECE.** Both halves,
+in one change.
+
+Half one: the note that actually SOUNDS long takes the consonance; the quick flick may take the
+clash. Today it is the wrong way round, which is precisely why forty bars of C minor produce no
+grief -- the ear never hears the dissonance that is notionally there.
+
+Half two: a second figure is required per piece. One octave-flicking ornament running forty bars is
+the other half of the complaint, and fixing only the length rule leaves both the monotony and the
+fake four-octave range in place.
+
+Dropping the octave figure outright is REFUSED: it loses a figure Bach attests, and it would leave
+the wrong-note-gets-the-length rule broken for every other figure.
+
+Consequence, accepted: every prelude's figure schedule moves; ear check after.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

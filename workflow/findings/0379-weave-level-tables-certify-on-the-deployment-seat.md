@@ -58,3 +58,22 @@ The fix is a design decision with an audible consequence, not a guard:
 
 #0376 deliberately checks empty stations in search order, so that this assert is never reached out of
 order.
+
+## Operator ruling 2026-09-21
+
+**FIX IT AS THE DESIGN ALREADY SAYS: clear RANGE first, then judge clashes on their own.**
+
+The weaver currently merges two different questions -- "does this entry clash?" and "does it fit
+the instrument's range?" -- and can crash the composer instead of refusing an entry. 7 of 110
+probed combinations reach the crash; no real compose has hit it yet only because the search refuses
+earlier.
+
+Guarding the crash alone is REFUSED: it would bless as intended the very behaviour the design
+document calls a bug, force the design to be rewritten to describe the merged version, and leave
+the same confusion to resurface. It would also keep suppressing entry choices and accidental
+repairs the music is entitled to.
+
+Consequence, accepted: different theme entries become available, so sinfonia, invention and canon
+output changes and owes one ear pass after it is built.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

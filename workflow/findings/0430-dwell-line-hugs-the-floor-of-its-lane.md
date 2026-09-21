@@ -67,3 +67,21 @@ the corpus's two facts above. Measure first whether the entries' apex seat, not 
 corpus's inner voice holds at its local median, so the question is which of the two registers is the line's.
 Related: the stretto dwell is judged against the two subjects' first notes only, so the follower's second
 attack can sit a tritone from it (bars 22 and 27 of the repro; Bob: "sour on beat 3").
+
+## Operator ruling 2026-09-21
+
+**MOVE THE HELD NOTES.** The middle voice holds near its OWN line's register instead of at the
+bottom of its lane, and it never moves into or out of a hold by more than an octave.
+
+Bach settles it: his inner voice holds at the line's own register in **302 of 302** cases. Bob
+failed this voice outright on Direction -- it parks next to the bass between statements, then jumps
+up to two octaves to deliver the next one, which is why it reads as filler rather than a line.
+
+Moving the tune ENTRIES down instead is REFUSED: it is a much wider change that touches the
+subject's register everywhere, not just the episodes, to cure a fault that lives in the holds.
+
+Consequence, accepted and explicitly authorised: this moves the first held note of most episodes in
+all three trio pieces the operator has ALREADY approved by ear. Those three are re-rendered and
+re-heard. He has agreed to that price.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
