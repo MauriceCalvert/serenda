@@ -2,7 +2,7 @@
 id: 510
 slug: the-tonal-answer-flattens-a-stepwise-rise-to-the-dominant
 severity: medium
-disposition: open
+disposition: implemented
 scope: counterpoint.answer.tonal_notes (and its mirror subject_generator.subject_dcp_answer); every imitative exposition whose subject rises by step to a degree 5 it then leaves by leap
 rules: []
 blocked_by: []
@@ -132,3 +132,48 @@ once rather than edited twice.
 Do NOT take this finding on its own -- doing so forces the same measurement to be paid twice.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+## Resolution
+
+FIXED. One corpus read settled this finding and #0489 together, as the ruling required:
+`tools/mine_tonal_answer.py` -> `data/mined/_corpus/tonal_answer.yaml`, over the countersubject
+mine's own 78-movement population (53 expositions pair; 24 of them are tonal answers). The
+measurement is committed this time, because the 2026-09-16 scripts were lost.
+
+**The rule, as a spine plus partners.** Bach's tonal answer NEVER FLATTENS the subject's own move
+into a repeated note: 1 of 357 answered intervals is flattened at all, and it is the mirror case
+(BWV 876, leaving the fourth on a FALLING step), never this one. Partners, each n/n:
+
+- the fourth is a contiguous RUN — 22 of the 24 tonal answers hold exactly one, and 21 of the 26
+  runs are a single note;
+- **a run never begins on a rising step: 0 of 26.** They begin at the subject's first note (12),
+  at a leap (10), at a falling step (3) or at a repeat (1);
+- an opening degree 5 is answered at the fourth 10 of 10 times; a tonic opening 0 of 11, which is
+  why a run cannot simply be extended back over the climb to reach the crest.
+
+**The code.** `counterpoint.answer.tonal_notes` now drops any fourth run whose ENTRY would flatten
+a rising step (`flattens`, `_without_flattened_entries`). This subject's crest is the only
+structural dominant in its head and no legal run reaches it, so the whole answer is REAL and the
+climb survives. Confirmed on the finding's own repro brief: bar 2 is now `G3 A3 B3 C4 **D4** F#3
+A3`, the real fifth where it repeated C4. 0 checker errors, 3 warnings.
+
+**What the corpus KILLED, recorded so it is not re-proposed.** Bach's OTHER repair — carrying a run
+forward over an exit that would flatten a FALLING step (BWV 870 answers 5 4 5 1 with 1 7 1 5) — is
+deliberately NOT written. It would have changed `prize_C_17_00`, the control named in this very
+finding, whose 5 4 3 2 1 head is answered 1 1 7 6 5 and which blind Bob read as *"Orthodox, and
+right"*. The ear outranks the count, and the clause stops at the rising step.
+
+**Blast radius, measured.** Over the committed library the clause moves 163 of 3778 rows: 43 lose
+their tonal answer entirely, 120 keep a shorter fourth run. A row stores no answer, so nothing is
+left claiming an answer it no longer has -- but it did store the sweep-time `answer_clean` stamp,
+and 8 rows were stamped clean whose transported countersubject now carries a hard fault against the
+answer they actually sound. That cache is removed at source: `subject_dcp_render.pair_from_survivor`
+now always RECOMPUTES the verdict (1.8 ms a row), which also covers every pre-stage-D frame. The
+only stale artefact left is the certified stretto set of **9** of the 163 rows, which joins the
+re-sweep already owed for the stretto gate's own 2026-09-21 relaxation rather than opening a second.
+
+Docs updated in the same commit: `counterpoint/answer.py`'s docstring, `data/counterpoint/subjects/
+_readme.md` (both the mutation rule and the answer-clean paragraph) and `data/mined/_corpus/
+_readme.md`. Fixtures: `tests/counterpoint/answer_derive_test.py` pins the climb (must-reject), the
+mid-head rise-arrival, the `prize_C_17_00` control that must NOT move, the leap-reached 5 that must
+still mutate, and the BWV 866 falling-step entry that must still take both fourths.

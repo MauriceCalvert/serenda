@@ -200,9 +200,13 @@ refuses every pair that is not answer-clean — see below.)
 
 **Answer-clean (stage D, 2026-09-02).** The sweep refuses a pair whose countersubject, transported
 to sound against the answer, carries a hard fault there, and stamps `answer_clean` on every row it
-writes. A frame swept before 2026-09-02 carries no stamp: the composer recomputes the verdict per
-row, skips a non-clean row in a draw, and refuses a pin on one wherever the exposition sounds the
-countersubject against the answer (`subject_source_dcp_select`).
+writes. **The composer never reads that stamp** (2026-09-21): it is a sweep-time cache of a pure
+function of the row, and it goes stale whenever `counterpoint.answer` moves — the flattening clause
+below left 8 committed rows stamped clean whose transported countersubject now carries a hard fault
+against the answer they sound. So the verdict is RECOMPUTED per row (`subject_dcp_render.
+pair_from_survivor`, 1.8 ms a row), which skips a non-clean row in a draw and refuses a pin on one
+wherever the exposition sounds the countersubject against the answer (`subject_source_dcp_select`).
+This also covers a frame swept before 2026-09-02, which carries no stamp at all.
 
 **The second entry as it sounds (2026-09-16, #0436 / #0391).** The verdict judges the answer as an
 EXACT transposition of the subject (its contour following its steps, its accidentals making every note
@@ -211,14 +215,34 @@ answer, where the exposition sounds it (`counterpoint.answer_transposition.secon
 `counterpoint.certify.answer_profile`). The two frames an answer exposition draws were re-swept under it:
 `4-4_1bar_bar_2v` (the duetto) and `4-4_1bar_bar_2v_line` (the invention). The 3-voice frame was re-layered onto the re-swept invertible frame.
 
-**Which notes a tonal answer mutates (2026-09-16).** Only the head's STRUCTURAL dominant is answered a fourth up: a
-degree 5 that opens the subject or is reached or left by a leap (`counterpoint.answer.tonal_notes`). A 5 the head
-passes through by step, and every neighbour of a mutated 5, takes the real fifth, and a subject with no structural
-dominant in its head is answered real. Measured over Bach's imitative expositions: 12 of 14 opening 5s mutate, 3 of
-50 passing 5s do, and the neighbours of a mutated 5 keep the fifth. The former rule mutated every head degree 5, 6
-and 7, which turned a head running up through its dominant into a repeated note and a chromatic slide. A prize's
-stretto against its answer is judged against this answer, with the answer's own accidentals. All three frames were
-re-swept under it.
+**Which notes a tonal answer mutates (2026-09-16, amended 2026-09-21).** Only the head's STRUCTURAL dominant is
+answered a fourth up: a degree 5 that opens the subject or is reached or left by a leap
+(`counterpoint.answer.tonal_notes`). A 5 the head passes through by step, and every neighbour of a mutated 5, takes
+the real fifth, and a subject with no structural dominant in its head is answered real. Measured over Bach's
+imitative expositions: 12 of 14 opening 5s mutate, 3 of 50 passing 5s do, and the neighbours of a mutated 5 keep the
+fifth. The former rule mutated every head degree 5, 6 and 7, which turned a head running up through its dominant
+into a repeated note and a chromatic slide. A prize's stretto against its answer is judged against this answer, with
+the answer's own accidentals. All three frames were re-swept under it.
+
+**And a mutation may never FLATTEN a rising step into a repeated note** (2026-09-21, #0510; the fresh corpus read is
+`data/mined/_corpus/tonal_answer.yaml`, `tools/mine_tonal_answer.py`). The test above judges each degree 5 alone, so
+a subject that CLIMBS by step to its dominant and then leaves it by a leap had that crest mutated — and the answer
+then sounded the note it had just sung, which blind Bob heard as *"the stair isn't there"*. Over the 24 tonal answers
+of the same population the fourth is a contiguous RUN (22 answers hold exactly one), **no run begins on a rising step
+(0 of 26)**, and one answered interval in 357 is flattened to a repeat at all. So a run whose entry would flatten a
+rise is DROPPED, and a head left with nothing to mutate takes a REAL answer. The mirror clause — a run LEFT on a
+falling step, which Bach repairs by carrying it forward (BWV 870) — is deliberately NOT written: blind Bob read our
+unrepaired form of it (`prize_C_17_00`, 5 4 3 2 1 answered 1 1 7 6 5) and called it *"Orthodox, and right"*. Over the
+committed library the clause moves 163 of 3778 rows: 43 lose their tonal answer entirely and 120 keep a shorter run.
+**Every frame here predates it, and a row stores no answer** — the answer, its type and its `answer_clean` verdict
+are all recomputed from the row's own pitches at draw time — so no frame is left claiming an answer it no longer has.
+The one thing a row DOES store that the answer feeds is its certified stretto set, and **9 of the 163 carry one**;
+those 9 join the re-sweep already owed for the stretto gate's own 2026-09-21 relaxation, rather than opening a
+second one.
+
+The same read REFUTED **#0489**, which asked for the head's opening INTERVAL to be protected from turning a step into
+a leap: Bach opens it 7 times in his 24 tonal answers, closes it 6 and keeps it 11 (BWV 847's G A-flat is answered C
+E-flat). Changing the first interval's class is his practice, and no clause guards it.
 
 A 1-bar subject self-strettos trivially; a 2-bar subject rarely — so the **2-bar frame was ≈14×
 prize-poorer** at equal depth (≈400k pairs each, both joint). "Lots of 2-bar prizes" therefore needs a **large seed

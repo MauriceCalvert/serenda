@@ -17,23 +17,37 @@ from common.testing.dto_builders import a_brief
 from subject_generator.subject_dcp_frame import frame_dirname
 from subject_source import SubjectSource
 from subject_source_dcp import DcpSubjectSource
+from theory.harmony_degrees import compute_pitch_levels
 
 _FRAME: dict = {"metre": [4, 4], "bars": 1, "harmonic_rhythm": "bar"}
 
 
-def _row(*, seed: int, home_mode: str, degrees: list[int]) -> dict:
-    """A committed, NAMED library row (every committed row carries a stem) stamped answer-clean, as a frame swept
-    since stage D is. The synthetic pairs here are not musical: unstamped, the second-entry gate would judge them
-    (and, since #0391 judges every answer as it sounds, refuse them) -- selection is what these fixtures test."""
+# The countersubject's diatonic offset from the subject: a THIRD above makes a trivially legal
+# pair (parallel thirds, no hard fault against the answer either), a UNISON makes an illegal one.
+# The fixtures carry no `answer_clean` stamp: `pair_from_survivor` recomputes the verdict from the
+# pitches (2026-09-21, #0510), so a row must genuinely BE what it claims. The old fixtures stamped
+# `answer_clean: True` on pairs the gate refuses, and the stamp is no longer read.
+_CS_CLEAN_STEPS: int = 2
+_CS_DIRTY_STEPS: int = 0
+_CS2_STEPS: int = -2
+
+
+def _row(*, seed: int, home_mode: str, degrees: list[int], cs_steps: int = _CS_CLEAN_STEPS) -> dict:
+    """A committed, NAMED library row (every committed row carries a stem) whose countersubject sits
+    *cs_steps* diatonic steps from the subject. The subject's pitch levels are DERIVED from its
+    degrees, so the row is internally consistent and the second-entry gate can judge it truthfully;
+    selection is what these fixtures test, so the default offset is one the gate passes."""
     n: int = len(degrees)
+    levels: list[int] = compute_pitch_levels(degrees)
+    cs_levels: list[int] = [level + cs_steps for level in levels]
     return {
         "stem": f"subject_{home_mode}_{seed}_{''.join(str(d) for d in degrees)}",
         "seed": seed, "home_mode": home_mode, "subject_degrees": degrees,
         "subject_durations": ["1/4"] * n,
-        "subject_pitch_levels": list(range(n)),
-        "cs_degrees": [((d + 2 - 1) % 7) + 1 for d in degrees],
-        "cs_durations": ["1/4"] * n, "cs_pitch_levels": [-i for i in range(n)],
-        "kopfmotiv_notes": 2, "answer_clean": True,
+        "subject_pitch_levels": levels,
+        "cs_degrees": [((degrees[0] - 1 + level) % 7) + 1 for level in cs_levels],
+        "cs_durations": ["1/4"] * n, "cs_pitch_levels": cs_levels,
+        "kopfmotiv_notes": 2,
     }
 
 
@@ -48,9 +62,10 @@ def _triple_row(*, seed: int, home_mode: str, degrees: list[int]) -> dict:
     lists; the source realises it to a cs2-bearing pair."""
     r: dict = _row(seed=seed, home_mode=home_mode, degrees=degrees)
     n: int = len(degrees)
-    r["cs2_degrees"] = [((d + 4 - 1) % 7) + 1 for d in degrees]
+    cs2_levels: list[int] = [level + _CS2_STEPS for level in r["subject_pitch_levels"]]
+    r["cs2_degrees"] = [((degrees[0] - 1 + level) % 7) + 1 for level in cs2_levels]
     r["cs2_durations"] = ["1/4"] * n
-    r["cs2_pitch_levels"] = [-i - 2 for i in range(n)]
+    r["cs2_pitch_levels"] = cs2_levels
     r["harmonic_skeleton"] = ["I"]
     return r
 
@@ -297,9 +312,12 @@ def check_intricacy_empty_stratum_is_refused(tmp_path: Path) -> None:
 # --- the answer-clean draw gate (fixes the committed-library crash) --------------------
 
 def _ac_row(*, seed: int, clean: bool) -> dict:
-    """A major row carrying an explicit answer_clean field (pair_from_survivor reads it), so a
-    test can place a NON-answer-clean row at a chosen seed index."""
-    return dict(_row(seed=seed, home_mode="major", degrees=[1, 4, 2, 3, 5]), answer_clean=clean)
+    """A major row that GENUINELY is, or is not, answer-clean, so a test can place a non-clean row
+    at a chosen seed index. Cleanliness is carried by the countersubject's own offset and verified
+    by the gate itself (`pair_from_survivor` -> `answer_profile`), never by a stamp: a stamp is a
+    sweep-time cache and the composer stopped reading it when the answer transform moved (#0510)."""
+    return _row(seed=seed, home_mode="major", degrees=[1, 4, 2, 3, 5],
+                cs_steps=_CS_CLEAN_STEPS if clean else _CS_DIRTY_STEPS)
 
 
 def _exp_brief(*, seed: int, exordium: str):

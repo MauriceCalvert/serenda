@@ -77,12 +77,13 @@ def _recipe_needs_answer_clean(exordium: str) -> bool:
 
 
 def _row_answer_clean(row: dict, frame: dict) -> bool:
-    """Whether a committed row's reconstructed pair is answer-clean: the row's stamped field when
-    present, else RECOMPUTED (pair_from_survivor already recomputes answer_profile for a legacy row
-    that predates the stamp). The seam that filters a non-answer-clean row out of an answer-recipe
-    draw and refuses a pin on one -- the DCP sweep refuses such pairs (subject_dcp_search), but a
-    frame swept before stage D (2026-09-02) carries no stamp and can hold non-clean rows (287 of 982
-    on the pre-stage-D 1-bar frame)."""
+    """Whether a committed row's reconstructed pair is answer-clean, always RECOMPUTED from the
+    row's own pitches (`pair_from_survivor` -> `answer_profile`); the row's `answer_clean` stamp is
+    a sweep-time cache and is not read, because it goes stale whenever the answer transform moves.
+    The seam that filters a non-answer-clean row out of an answer-recipe draw and refuses a pin on
+    one -- the DCP sweep refuses such pairs (subject_dcp_search), but a frame swept before stage D
+    (2026-09-02) can hold non-clean rows (287 of 982 on the pre-stage-D 1-bar frame), and so can any
+    frame swept before a change to `counterpoint.answer` (8 rows, 2026-09-21, #0510)."""
     from subject_generator.subject_dcp_render import pair_from_survivor
     return pair_from_survivor(row, frame)[0].answer_clean
 

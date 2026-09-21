@@ -8,11 +8,16 @@ canonical corpus (or a texture-defined subset of it), and each is regenerable by
 `tools/mine_*.py` script. Every file carries a `corpus:`/`meta.corpus` stamp (schema, db
 label, `derivations`) so a stale artefact read against a later corpus is caught.
 
-Five of the seven are read live straight from here (a deliberate choice — the engine reads what
-was actually mined, not a promoted copy nobody compared against): `chord_quality`,
-`peer_rhythm`, `canon_rhythm`, `canon_register` and `countersubject_figures`. The other two
+Six are read live straight from here (a deliberate choice — the engine reads what was actually
+mined, not a promoted copy nobody compared against): `chord_quality`, `peer_rhythm`,
+`canon_rhythm`, `canon_register`, `countersubject_figures` and `countersubject_span`. Two
 (`close_shape`, `genre_length`) have their live loader pointed at `data/grammars/`, and the
-`_corpus` copy is the **staged** mine output awaiting a separate, considered promotion.
+`_corpus` copy is the **staged** mine output awaiting a separate, considered promotion. One
+(`tonal_answer`) is **evidence**: no code loads it, and the rule it grounds is written in
+`counterpoint.answer` — the reason it is committed is that the previous answer measurement's
+scripts were destroyed and its numbers could not be re-derived (#0510). `final_sonority.yaml`
+and `half_bar_clock.yaml` carry **no section below** — a documentation gap that predates this
+sentence and is not filled by guessing.
 
 ## chord_quality.yaml
 
@@ -272,3 +277,49 @@ Regenerable: `tools/mine_genre_length.py`. A genre absent here draws from the au
 - `counts` — movement count per genre (inline comments mark those below the 16-movement floor,
   which are omitted from `lengths`).
 - `lengths` — `genre -> [bars, cumulative_prob]` CDF, only for genres at or above the floor.
+
+## tonal_answer.yaml
+
+What Bach's TONAL ANSWER does to the subject, note by note — the fresh corpus read behind
+findings #0489 and #0510 (2026-09-21). **Evidence, not a live table**: nothing loads it, and the
+rule it grounds is written in `counterpoint.answer` (`tonal_notes`, whose docstring states every
+count below). It is committed because the 2026-09-16 answer measurement's scripts were destroyed
+by a `worktree remove --force` and its two numbers could not be re-derived. Regenerable:
+`python tools/mine_tonal_answer.py --db <main checkout>/corpus/canonical.db`; the tool's
+docstring states every definition.
+
+**Population.** `countersubject_figures.yaml`'s P1 reader and its 78 movements (it reuses
+`read_movements` / `streams_of` / `metre_of`), but a different window: the SUBJECT is voice A's
+line over [onset(A), onset(B)) and the ANSWER voice B's over [onset(B), onset(B) + L). The two
+are paired by offset from their own entries, and the pairing STOPS at the first offset that
+disagrees — a varied tail is excluded, never measured. 53 movements pair; 23 are skipped because
+B enters less than a beat after A and 2 pair fewer than 4 notes.
+
+A paired note's TRANSPOSITION is `(answer position − subject position) mod 7`: 4 a fifth, 3 a
+fourth, 0 the octave. The modulus is deliberate — an answer entering a fifth BELOW states each
+degree at the fourth above it, and the tonal question is about degrees, never octaves. By it the
+53 answers are 24 `tonal`, 17 `real`, 5 `octave` and 7 `varied`.
+
+- `degree_by_reach` — `deg<N>_<opening|repeat|step_up|step_down|leap_up|leap_down>` → how many
+  notes of that degree, reached that way, the answer states at the fourth against the fifth. The
+  cut `tonal_notes` has to make. An opening degree 5 mutates 10 of 10; a degree 5 reached by a
+  leap 10 of 27; one reached by a step 3 of 37; a tonic opening 0 of 11.
+- `degree_by_context` — the same notes cut by their fuller context (`passing`, `from_leap`,
+  `rise_arrival` = stepped up into and left by a leap, `fall_arrival`, `final`). #0510's third
+  case is `deg5_rise_arrival`: 2 of 13.
+- `fourth_runs_per_answer`, `fourth_run_lengths` — the fourth is a contiguous RUN: 22 of the 24
+  tonal answers hold exactly one, and 21 of the 26 runs are a single note.
+- `fourth_run_starts_at` / `fourth_run_ends_at` / `subject_move_at_switch` — the subject's own
+  move at each boundary. **No run begins on a rising step: 0 of 26.** They begin at the subject's
+  first note (12), at a leap (10), at a falling step (3) or at a repeat (1).
+- `first_interval`, `every_interval` — what the answer does to each subject interval: `kept`,
+  `opened` (a step widened to a leap), `closed` (a leap narrowed) or `FLATTENED` (a step
+  collapsed to a repeat). **FLATTENED is 1 of 357** — the spine both findings turn on. The
+  first interval is opened 7 times, closed 6 and kept 11 of 24, which is what REFUTED #0489.
+- `meta.flattened` — the one flattening answer NAMED (BWV 876), because a rule is only as good
+  as its exceptions are known.
+- `head_outline_*`, `head_fresh_tritone` — the semitone interval across the first three notes,
+  subject against answer. The answer outlines a tritone its subject does not in 1 of 24: #0489's
+  second sentence, and as rare as its first.
+- `answers` — every used movement's row: its degrees, its levels relative to its own first note,
+  the per-note transposition, and both lines' MIDI, so any count above can be re-derived by hand.

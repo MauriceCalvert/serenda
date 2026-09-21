@@ -3,7 +3,7 @@ id: 489
 slug: tonal-answer-loses-the-subjects-opening-interval
 severity: medium
 scope: theory.harmony_degrees (the tonal answer's head mutation), planner.entry_planner_answer
-disposition: open
+disposition: wontfix
 rules: [L025]
 blocked_by: []
 ---
@@ -85,3 +85,45 @@ Bob has refused this cell twice naming exactly this, so the invention audition i
 Consequence, accepted: every imitative piece's second entry changes; ear check after.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+## Resolution
+
+WONTFIX -- **the premise is refuted by the corpus.** This finding asked for a measurement before any
+code ("what does Bach's tonal answer do to the subject's opening interval -- preserve its size, its
+direction, its class?") and the operator's ruling made that measurement the price of both this
+finding and #0510. It was taken: `tools/mine_tonal_answer.py` ->
+`data/mined/_corpus/tonal_answer.yaml`, over the countersubject mine's 78-movement population, 24
+tonal answers, 357 answered intervals. It killed the fix this finding proposed, and that is the
+result, not a setback.
+
+**Both of Bob's sentences are things Bach does.**
+
+1. *"the ANSWER's head opens with a leap where the subject opened with a step."* Bach's tonal
+   answer changes the class of the subject's FIRST interval in **13 of 24** answers -- it OPENS a
+   step into a leap in **7**, CLOSES a leap into a step in **6**, and keeps it in only **11**.
+   Narrowed to this exact shape -- a subject OPENING on degree 5 and then stepping up -- he mutates
+   the opening note alone and lets the step become a third in **4 of 4**: BWV 848, 856, 857, 861.
+   BWV 847 is the same device one note in: its subject's G A-flat is answered C E-flat. There is no
+   rule to write here; a class change at the mutation is his practice.
+2. *"outlines a tritone in its first three notes."* Measured too (`head_fresh_tritone`): the answer
+   outlines a tritone its subject does not in **1 of 24** -- and that one, **BWV 858**, is the
+   identical mechanism. Subject C#5 F#5 F5 (degrees 5 1 7, a major-third outline); answer F#4 C#5
+   C5, a diminished fifth, because the opening 5 is pulled to the tonic while the rest takes the
+   real fifth with the dominant's own accidentals. Rare, but his.
+
+So the proposed rule -- *"decide whether the structural-5 mutation may change the head's first
+interval class at all, or must be deferred to the next structural degree when it would"* -- is
+refused by the evidence it asked for. Replacing a rule grounded in a real Bach count with a
+stricter one Bach does not observe is what the operator's ruling forbade outright.
+
+**What the same measurement DID change is #0510's half**, and only that: a run of fourths may never
+be ENTERED on a rising step (Bach: 0 of 26 runs), because that alone flattens the subject's move
+into a repeated note (1 of 357 intervals). The two findings really were one rule breaking on two
+notes; one of the two notes turned out not to be broken.
+
+**Stale cross-reference.** The "Blocks" section above ties this to a joint audition with #0466.
+#0466 is `superseded` (2026-09-21: Bach's hand gap swings ~14 semitones inside one piece and master
+reproduces his quantiles to within a semitone), so that framing is dead and neither this finding nor
+its absence blocks the fingerprints W1/W2 audition.
+
+Closed alongside #0510, whose `## Resolution` carries the full rule and the code that implements it.

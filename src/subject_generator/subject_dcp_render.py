@@ -148,15 +148,15 @@ def pair_from_survivor(
         stretto_offsets=stretto_offsets,
         inversion_stretto_offsets=inversion_stretto_offsets,
     )
-    # The second-entry verdict (stage D): read it off the row on a re-swept frame; a pre-D
-    # manifest omits it, so recompute from the concrete pitches (answer_profile) rather than
-    # assume clean -- the exposition's counter_subject_with_answer relies on a truthful verdict.
-    if "answer_clean" in row:
-        pair = dataclasses.replace(pair, answer_clean=bool(row["answer_clean"]))
-    else:
-        from counterpoint.certify import answer_profile
-        pair = dataclasses.replace(pair, answer_clean=answer_profile(pair))
-    return pair, brief
+    # The second-entry verdict (stage D) is RECOMPUTED from the concrete pitches, never read off
+    # the row's `answer_clean` stamp. It is a pure function of the row, and the stamp is a cache
+    # that goes stale the moment the answer transform moves: the 2026-09-21 flattening clause
+    # (#0510) changed the answer of 163 committed rows, and 8 of them are stamped clean while
+    # their transported countersubject now carries a hard fault against the answer they actually
+    # sound. One truthful path, 1.8 ms a row, and no frame owes a re-sweep for it.
+    # Lazy import: counterpoint.certify reaches the piece checker, and this module is a leaf.
+    from counterpoint.certify import answer_profile
+    return dataclasses.replace(pair, answer_clean=answer_profile(pair)), brief
 
 
 def result_from_survivor(*, row: dict, frame: dict):
