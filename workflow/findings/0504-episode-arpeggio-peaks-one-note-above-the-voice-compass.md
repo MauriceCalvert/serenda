@@ -121,3 +121,50 @@ Two narrower routes were considered and REJECTED, so they are not re-proposed:
 
 The repro is unchanged and still fires on master (`invention C/1009`, bar 36 beat 1.5, F#6 outside
 F1-F6, the piece's only error).
+
+## BLAST RADIUS MEASURED (2026-09-21), and this finding's own obstacle is overstated
+
+The section above says threading the alteration means "changing that contract and every SliceVoice
+construction site **in a module the certified-exchange path shares**". Measured over the tree, that
+is not so, and the fix is a great deal narrower than it reads.
+
+**1. The realiser is already tolerant, by construction.** `theory.harmony_realise.
+realise_statement_voices` reads its voices positionally and takes the alteration as an optional
+fifth element:
+
+```python
+degrees, durations, pls, anchor_oct = vt[0], vt[1], vt[2], vt[3]
+alterations: list[int] | None = vt[4] if len(vt) > 4 else None
+```
+
+So a 5-tuple is legal at every one of its twelve call sites today, and a 4-tuple stays
+byte-identical. `SliceVoice` is a tuple ALIAS with zero constructor calls, and
+`certify_slice.slice_faults` passes `voices` straight through without unpacking. Nothing on the
+shared gate path has to change at all.
+
+**2. `chord_at` lives in exactly two modules.** `counterpoint.arpeggiate` declares and consumes it
+(seven mentions, all internal), and `episode.render_certified_arpeggio` builds the single closure
+that is passed in. `counterpoint.arpeggiate` has exactly ONE importer -- that renderer.
+
+**3. The certified-EXCHANGE path does not share it.** `render_certified_exchange` imports
+`dovetail_candidates` from `counterpoint.diminish`; the arpeggio path imports only `_draw_fill` from
+it, a RHYTHM helper that takes no voice tuples. The one 4-tuple destructuring in the tree,
+`diminish.support_line` (`degs, durs, pls, anchor = structural`), is reached from the exchange
+renderer and never sees an arpeggio candidate. The two paths share a rhythm draw, not a voice
+contract.
+
+**So the change is: `chord_at` carries the slot's alteration beside its degree, `arpeggiate` builds
+its carrier voices as 5-tuples, and nothing else moves.** Two modules, one closure, one tuple width.
+The "every construction site" worry was measured and is not there.
+
+### What is still true, and is now the real cost
+
+The fix makes the seat gate judge what will SOUND, so wherever a grid chord carries a raised natural
+under an arpeggio the gate will rank candidates differently and may refuse the seat it takes today.
+That changes the realised surface of every secondary-dominant arpeggio episode in every imitative
+genre -- not a fault count, a texture. So the fix is cheap to write and its VERIFICATION is the
+expensive half: a sweep to count how many of the 160 pieces move, then blind Bob on one that does,
+before it is merged (`dont-merge-ear-gated-texture-changes`). That, not the contract, is what this
+finding is waiting on.
+
+The two narrower routes recorded as REJECTED above stay rejected.
