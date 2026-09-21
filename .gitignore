@@ -83,9 +83,7 @@ SERENDA_MODEL_SNAPSHOT
 # gestures/.gitignore as the directory-relative `corpus/*.db`, which stopped
 # matching the moment the tree moved -- and an unignored corpus/ is a ~1GB commit
 # that succeeds locally and only fails at push.
-/corpus/*.db
-/corpus/*.db-shm
-/corpus/*.db-wal
+/corpus/*.db*
 
 # `/src/analysis/runs/` stood here until 2026-08-02. It is not merely unused now -- the
 # directory MUST NOT come back: "all data input and output by the analysis pipeline must
@@ -109,3 +107,6 @@ tools/composition_guide/missing_slugs.txt
 # frame. It is also unbounded: the 4-4_2bar_bar_2v search collected 398,762 pairs and
 # left a 290 MB file, which in git history would be permanent.
 data/counterpoint/subjects/*/subject_all.yaml
+
+# Cygwin/MSYS crash dumps, dropped in the cwd by a faulting grep.exe or similar.
+*.stackdump
