@@ -46,6 +46,23 @@ repairing another session's in-flight renderer blind is how two sessions collide
 is a knob -- the assertion is a design law (D008), so the fix is in the renderer that emits the
 overlap, never in the guard.
 
+**RESOLVED 2026-09-21 by the session that owned #0500 — kept, not deleted, because the diagnosis
+above was right on every point and that is worth having on the record.** The attribution to
+`791a48f7` was exact, the reasoning from "a leader carrying a tail UNDER a follower" to co-onset
+notes of unequal duration was the correct mechanism, and declining to repair another session's
+in-flight renderer blind was the right call rather than a cautious one.
+
+Fixed at `84b38847`: `grant_overhangs` was a pass over the FINISHED entry list, but the seat
+search renders each candidate and judges it against `context` — the adjoining stamps' own notes.
+So candidates were rendered with an overhang they would not be granted, and where the neighbour
+was another stamp the continuation overlapped it. The decision moved into
+`entry_planner_build._search_anchor_grid`, which now takes `claimed_bars` and grants or zeroes the
+overhang per candidate, so the candidate is judged in the shape it will be planned in.
+`grant_overhangs` is deleted — the same rule in two places, one of them too late, was the defect.
+
+`tests/compose_brief_output_test.py` is **4 passed** on master. `duetto G/1005` recomposes
+byte-identical to the file Bob had already read, so #0500's ear evidence survived the repair.
+
 
 ## Surface algebra — generalise the realizer to all genres (kept from the Tier3 cull, 2026-08-13)
 
