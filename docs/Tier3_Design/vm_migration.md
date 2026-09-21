@@ -960,7 +960,9 @@ The bass matched because it is right — Bach's `act3` is a minim per half-bar a
 soprano could not have matched, and not for want of tuning: **the figure it was imitating is not
 drawable.** BWV 846's cell is in `preludes_cells.yaml`, correctly, as `(2, 3, -5)` repeating — a
 root-position triad over a sixth. Its mined span is **7/8**, which does not divide 4/4, so
-`_fits_metre` rejects it at every seed in every genre.
+the metre gate rejects it at every seed in every genre. (The gate is now
+`device_schedule_cell_metre.cell_fits_metre`, widened by #0507; this record names it by its
+then-current symbol `device_schedule_cells._fits_metre`, which no longer exists.)
 
 `extract_cell_vocab._bar_group_cell` measures the statement from the voice's first NOTE rather
 than from the bar line. 846's soprano rests for the first two semiquavers of each half-bar (the

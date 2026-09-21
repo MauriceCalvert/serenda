@@ -224,7 +224,7 @@ def cell_pool() -> dict[tuple[int, int], int]:
     assert isinstance(genre, dict) and isinstance(genre.get("schedule_type"), str), (
         f"{GENRES_DIR / PRELUDE_GENRE_FILE}: no schedule_type, so the census cannot name HEAD's cell pool")
     cells = _load_vocab(GRAMMARS_DIR / f"{genre['schedule_type']}_cells.yaml")
-    return dict(Counter(cell_reach(c.intervals) for c in cells))
+    return dict(Counter(cell_reach(c.intervals) for _source_metre, c in cells))
 
 
 def build_context(frame: rl.RankFrameArtefact) -> Context:

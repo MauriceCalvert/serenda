@@ -253,8 +253,8 @@ class ResolvedBrief:
     # (prelude_subject_spine.md). `subject` is the fugal HEAD contract: the kopfmotiv-zone
     # rhythm geometry and the enumeration's memorability heuristics, including the mandatory
     # characteristic leap. `figure` is the motion-prelude contract: the statement must divide
-    # the composing bar (so tiling states it whole, exactly as `_fits_metre` requires of a
-    # mined cell) and no leap is REQUIRED -- BWV 863's mined motion-prelude figure spans no
+    # the composing bar and repeat on its beats (exactly as `device_schedule_cell_metre.
+    # cell_fits_metre` requires of a mined cell) and no leap is REQUIRED -- BWV 863's mined motion-prelude figure spans no
     # interval wider than a third, so a required leap is contradicted by the slice.
     #
     # It is a separate field from `cell_source` because the two device_schedule genres BOTH

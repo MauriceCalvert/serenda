@@ -70,6 +70,13 @@ Not a model:
   it reports the metres a schedule_type's mined cell pool attests, consumed by
   `brief/brief_resolver_metre.py`. Named for the machinery it belongs to, not the
   Form-class role.
+- `device_schedule_cell_metre.py` — the METRE GATE (#0507, operator ruling 2026-09-21: a repeat
+  must fit the beats). Whether a cell mined in one metre may be drawn in another: the statement
+  must divide the composing bar, its period must be commensurate with the destination's beat, and
+  the two metres' beats must be commensurate with each other. It carries `SourcedCell`, the pool
+  row (mined metre + cell) that the loader, the palette, the currency ranking and the shape ranking
+  all name. A leaf: it depends on `theory.metre` and nothing in `composition_model`, so the draw,
+  the palette and the two rankings can each read the gate without reading one another (L002).
 
 ## Outputs
 

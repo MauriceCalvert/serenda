@@ -44,6 +44,14 @@ _LEAPY_UNIFORM = GestureCell(intervals=(4, -4, 4), durations=(_16,) * 4)
 _RHYTHM_VARIED = GestureCell(intervals=(1, -1, 1), durations=(_16, _16, Fraction(1, 8), _16))
 # INTERESTING via both: the 846 broken chord (a sixth leap + a 3/16).
 _ARPEGGIO = GestureCell(intervals=(2, 3, -5, 2, 3), durations=(_16,) * 5 + (Fraction(3, 16),))
+# The ranking orders pool ROWS since #0507 -- every cell is carried beside the metre it was mined
+# in, because the metre gate downstream cannot judge a cell without it. The source metre plays no
+# part in this ranking, so one stands in for all of them here.
+_M = (4, 4)
+
+
+def _rows(*cells: GestureCell) -> list:
+    return [(_M, c) for c in cells]
 
 
 def check_leap_threshold_is_a_fifth() -> None:
@@ -76,28 +84,28 @@ def check_a_rhythm_change_lifts_a_scalar_cell() -> None:
 def check_interesting_ranks_before_bland() -> None:
     """With bland cells around it in the shuffled pool, an interesting cell ranks first -- the
     unranked pool returns whatever the shuffle left in front (`_SCALAR_UNIFORM`)."""
-    got = _variety_first([_SCALAR_UNIFORM, _SCALAR_UNIFORM, _ARPEGGIO, _SCALAR_UNIFORM])
-    assert got[0] is _ARPEGGIO, "an interesting cell must rank ahead of every bland one"
+    got = _variety_first(_rows(_SCALAR_UNIFORM, _SCALAR_UNIFORM, _ARPEGGIO, _SCALAR_UNIFORM))
+    assert got[0][1] is _ARPEGGIO, "an interesting cell must rank ahead of every bland one"
 
 
 def check_order_within_the_interesting_tier_is_preserved() -> None:
     """Determinism (A005) and cross-seed variety. The seeded shuffle decides the order inside the
     interesting tier, so the sort must be STABLE: [arpeggio, bland, leapy] -> [arpeggio, leapy,
     bland], never [leapy, arpeggio, bland]."""
-    got = _variety_first([_ARPEGGIO, _SCALAR_UNIFORM, _LEAPY_UNIFORM])
-    assert got == [_ARPEGGIO, _LEAPY_UNIFORM, _SCALAR_UNIFORM], (
-        f"interesting cells first, in shuffled order; got {[x.intervals for x in got]}")
+    got = _variety_first(_rows(_ARPEGGIO, _SCALAR_UNIFORM, _LEAPY_UNIFORM))
+    assert got == _rows(_ARPEGGIO, _LEAPY_UNIFORM, _SCALAR_UNIFORM), (
+        f"interesting cells first, in shuffled order; got {[c.intervals for _m, c in got]}")
 
 
 def check_an_all_bland_pool_is_unharmed() -> None:
     """The reason this is a sort, not a fourth gate. Where every cell is bland a hard rule would
     empty the pool; the ranking returns every cell, order preserved, so the draw still finds one."""
-    pool = [_SCALAR_UNIFORM, _FOURTH_UNIFORM]
+    pool = _rows(_SCALAR_UNIFORM, _FOURTH_UNIFORM)
     assert _variety_first(pool) == pool
 
 
 def check_an_all_interesting_pool_is_unharmed() -> None:
     """Nothing to demote: the shuffled order passes through untouched, so the seed's choice among
     equally-interesting cells stands."""
-    pool = [_ARPEGGIO, _LEAPY_UNIFORM, _RHYTHM_VARIED]
+    pool = _rows(_ARPEGGIO, _LEAPY_UNIFORM, _RHYTHM_VARIED)
     assert _variety_first(pool) == pool

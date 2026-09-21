@@ -36,10 +36,11 @@ from typing import Callable
 
 import yaml
 
+from common.constants import PIECE_VALID_METRE_DENOMINATORS
 from common.domain import GestureCell, ResolvedBrief
+from composition_model.device_schedule_cell_metre import SourcedCell, cell_fits_metre
 from composition_model.device_schedule_currency import currency_first
 from composition_model.device_schedule_geometry import GRAMMARS_DIR
-from theory.metre import bar_length
 
 # The one legal `cell_source`: the slice's own MINED cell vocabulary. The subject-generator
 # source was retired with its kopfmotiv engine (retirement Phase 5) -- both device-schedule
@@ -52,7 +53,7 @@ CELL_SOURCE_MINED: str = "mined"
 CELL_KIND_FIGURE: str = "figure"
 
 # One parsed vocabulary per file per process (the same shape as the recipes cache).
-_VOCAB_CACHE: dict[Path, tuple[GestureCell, ...]] = {}
+_VOCAB_CACHE: dict[Path, tuple[SourcedCell, ...]] = {}
 # A salient LEAP at the draw: an interval a FIFTH or wider (>= 4 diatonic steps). Narrower
 # skips -- thirds and fourths -- read as broken-chord figuration, not a leap: the operator heard
 # the WTC 847 cell (which skips thirds and a fourth) as "running scalar 16ths without leaps",
@@ -65,7 +66,26 @@ _VOCAB_CACHE: dict[Path, tuple[GestureCell, ...]] = {}
 _FIGURE_LEAP_STEPS: int = 4
 
 
-def _load_vocab(path: Path) -> tuple[GestureCell, ...]:
+def _source_metre(*, path: Path, raw: dict) -> tuple[int, int]:
+    """The metre a pool row was MINED in, parsed and validated. Load-bearing since #0507 -- the
+    metre gate reads it -- so a row without one is a corrupt pool and not a default (the palette
+    asserted its presence long before anything consumed it)."""
+    src = raw.get("source")
+    assert isinstance(src, dict) and "metre" in src, (
+        f"{path}: cell {raw.get('intervals')} carries no source.metre. Every row must record the "
+        f"metre its figure was written in -- the metre gate (#0507) and the metre palette both "
+        f"read it; re-mine the slice.")
+    num, den = (int(x) for x in str(src["metre"]).split("/"))
+    assert den in PIECE_VALID_METRE_DENOMINATORS, (
+        f"{path}: cell {src} attests metre {num}/{den}, whose denominator is not one a piece can "
+        f"carry ({sorted(PIECE_VALID_METRE_DENOMINATORS)}); the source metre is corrupt or the "
+        f"mine emitted a metre no engraver can set")
+    return num, den
+
+
+def _load_vocab(path: Path) -> tuple[SourcedCell, ...]:
+    """The pool as ROWS -- each cell beside the metre it was mined in (#0507). It used to load the
+    cells alone and drop `source.metre`, which is how a 3/8 figure came to tile a 3/4 bar twice."""
     if path in _VOCAB_CACHE:
         return _VOCAB_CACHE[path]
     assert path.exists(), (
@@ -77,15 +97,16 @@ def _load_vocab(path: Path) -> tuple[GestureCell, ...]:
     assert isinstance(data, dict) and isinstance(data.get("cells"), list) and data["cells"], (
         f"{path} must be a mapping with a non-empty `cells:` list; got "
         f"{type(data).__name__}")
-    cells: list[GestureCell] = []
+    rows: list[SourcedCell] = []
     for raw in data["cells"]:
         intervals = tuple(int(i) for i in raw["intervals"])
         durations = tuple(Fraction(str(d)) for d in raw["durations"])
         assert len(durations) == len(intervals) + 1, (
             f"{path}: cell {raw.get('source')} has {len(intervals)} intervals against "
             f"{len(durations)} durations; a cell carries one duration per note")
-        cells.append(GestureCell(intervals=intervals, durations=durations))
-    got = tuple(cells)
+        rows.append((_source_metre(path=path, raw=raw),
+                     GestureCell(intervals=intervals, durations=durations)))
+    got = tuple(rows)
     _VOCAB_CACHE[path] = got
     return got
 
@@ -100,7 +121,7 @@ def _is_bland(cell: GestureCell) -> bool:
     return not (has_leap or has_rhythm_variety)
 
 
-def _variety_first(pool: list[GestureCell]) -> list[GestureCell]:
+def _variety_first(pool: list[SourcedCell]) -> list[SourcedCell]:
     """*pool* reordered so the INTERESTING cells (a leap or a rhythm change) come first and the
     bland ones last -- a preference, never a filter (operator ruling 2026-08-19, superseding the
     density-first ranking planner_authority.md S11.11).
@@ -110,7 +131,7 @@ def _variety_first(pool: list[GestureCell]) -> list[GestureCell]:
     cross-seed variety density-first lost by always preferring the one densest cell (the uniform
     scalar run) -- and within the bland tier. Every cell stays present and reachable, so none of
     the three gates below can be emptied by this: it is a sort, not a fourth gate."""
-    return sorted(pool, key=_is_bland)
+    return sorted(pool, key=lambda row: _is_bland(row[1]))
 
 
 def _interesting(cell: GestureCell) -> bool:
@@ -140,36 +161,11 @@ def _contour_score(cell: GestureCell, target: str) -> float:
     return sum(1 for i in cell.intervals if abs(i) == 1) / n     # scalar
 
 
-def _contour_first(pool: list[GestureCell], target: str) -> list[GestureCell]:
+def _contour_first(pool: list[SourcedCell], target: str) -> list[SourcedCell]:
     """*pool* reordered so cells whose contour matches *target* sort first -- a preference over
     the seeded shuffle, STABLE (shuffle order kept within an equal score), so the draw stays
     deterministic (A005)."""
-    return sorted(pool, key=lambda c: -_contour_score(c, target))
-
-
-def _fits_metre(cell: GestureCell, bl: Fraction) -> bool:
-    """The statement must divide the composing bar, so tiling states it whole.
-
-    This gate was added on reasoning, not measurement, and is not one of the two the 2026-08-04
-    ruling named. A statement that does not divide the bar cannot tile it: it would be truncated at
-    every bar line, contradicting the metre. BWV 846 and 846a were once excluded here (mined span
-    7/8), and that exclusion was blamed on the gate -- but the gate is right and its INPUT was
-    wrong: the cell mine measured the statement from the first NOTE, not the bar line, so it dropped
-    the soprano's leading rest and emitted a 7/8 blob no metre can tile (#0311). With the mine
-    measuring from the bar line the figure reduces to its true six-note half-bar statement
-    (span 1/2, `(2, 3, -5, 2, 3)`), which tiles 4/4 twice and is now admitted -- the arpeggio the
-    variety-first draw needs.
-
-    **The gate is a filter; the DRAW ORDER is a preference** (`_variety_first`, operator ruling
-    2026-08-19). The former density-floor ranking (planner_authority.md S11.11) preferred the one
-    densest cell, which at 4/4 was the uniform scalar run -- "bland by construction"; variety-first
-    replaces it so a leap or a rhythm change ranks a cell ahead of that run. A hard floor EMPTIES
-    the pool wherever nothing clears it (as the retired ">= 2 statements" rule does at 3/8), and a
-    gate that can empty a legal metre is a bug, not a tuning -- which is why ranking, not a floor,
-    carries the preference.
-    """
-    span: Fraction = sum(cell.durations, Fraction(0))
-    return 0 < span <= bl and (bl / span).denominator == 1
+    return sorted(pool, key=lambda row: -_contour_score(row[1], target))
 
 
 def draw_cell(
@@ -218,11 +214,15 @@ def _draw_mined_cell(
     past the metre + interest (+ *seats*, when given) gates. The same rng stream drawn
     twice gives the same order, so the seat pass returns the probe's cell whenever the
     probe already seats. Never a silent fallback: an empty draw names each gate's toll
-    so the fix (widen the vocabulary, the compass, or the metre) is obvious."""
+    so the fix (widen the vocabulary, the compass, or the metre) is obvious.
+
+    The metre gate is `device_schedule_cell_metre.cell_fits_metre` and it reads the row's SOURCE
+    metre (#0507, operator ruling 2026-09-21: a repeat must fit the beats). It used to ask only
+    that the statement divide the bar, which let a 3/8 figure tile a 3/4 bar twice and regroup it
+    6+6."""
     path = GRAMMARS_DIR / f"{brief.schedule_type}_cells.yaml"
     pool = list(_load_vocab(path))
     rng.shuffle(pool)
-    bl: Fraction = bar_length(metre=brief.metre)
     # RANK the shuffled pool: by CONTOUR when the caller asks for a shape (prelude_arch wants an
     # arpeggio), else VARIETY FIRST -- interesting cells (a leap or a rhythm change) before the
     # bland scalar run, shuffled within so successive seeds draw different interesting cells
@@ -235,10 +235,10 @@ def _draw_mined_cell(
         pool = currency_first(pool, prefer_currency)
     # The caller's own most-significant key (the drawn SHAPE), sorted last so it outranks currency.
     if prefer is not None:
-        pool = sorted(pool, key=lambda c: not prefer(c))
+        pool = sorted(pool, key=lambda row: not prefer(row[1]))
     unfit = dull = unseated = 0
-    for cell in pool:
-        if not _fits_metre(cell, bl):
+    for source_metre, cell in pool:
+        if not cell_fits_metre(source_metre=source_metre, cell=cell, metre=brief.metre):
             unfit += 1
             continue
         if not _interesting(cell):
@@ -250,7 +250,8 @@ def _draw_mined_cell(
         return cell
     assert False, (
         f"no drawable cell among {len(pool)} in {path.name} (brief seed {brief.seed}, "
-        f"metre {brief.metre[0]}/{brief.metre[1]}): {unfit} do not divide the bar, "
+        f"metre {brief.metre[0]}/{brief.metre[1]}): {unfit} fail the metre gate (the statement "
+        f"must divide the bar AND its repeat must fit the beats, #0507), "
         f"{dull} fail no_repeat, {unseated} are refused by the caller's seat gate (the spun seat "
         f"on this scoring's figure compass; for a COMPANION draw also 'distinct from the head, at "
         f"the piece's currency'). Widen the vocabulary (re-mine the slice), the figure voice's "

@@ -681,6 +681,25 @@ heuristics do not apply, because a mined cell is pre-judged by provenance exactl
 for curated gestures. A metre gate keeps out a cell whose statement does not divide the composing
 bar, which tiling would truncate every bar.
 
+**The metre gate WIDENED, 2026-09-21 (#0507, operator ruling: A REPEAT MUST FIT THE BEATS).** It
+lives in `composition_model/device_schedule_cell_metre.py` and reads each pool row's own
+`source.metre`, which the draw loaded and dropped until then. Dividing the bar is no longer enough:
+the statement's period must be commensurate with the DESTINATION's notated beat, and the two
+metres' beats must be commensurate with each other. A 3/8 figure laid twice into a 3/4 bar put its
+boundary at the half bar, where a triple metre has no beat — blind Bob heard *"a compound duple
+pulse, 6/8 twice over, while the barline insists on three crotchets"*, and 3/4 drew 6 of its 17
+reachable cells from 3/8 while **6/8 drew 15 of 17 from a metre they were not written in**. After
+the gate, over `motion_preludes_cells.yaml`: 3/4 17 → 9 (all nine its own), 6/8 17 → 8 (keeping the
+3/8 cells, whose double statement IS a 6/8 bar), and 4/4 15, 2/2 15, 2/4 5, 3/8 6, 9/8 7 unchanged.
+No metre is emptied, so every pool's `mined_metres` palette is byte-identical. The beat grouping is
+`theory.metre.beat_length` — the dotted unit in a compound metre — so the ruling's "grouping per bar
+type" is read where it already lived rather than restated (L002).
+
+`device_schedule_metre_palette.mined_metres` applies the same gate. It used to compute
+`any(... for _m, c in pool)`, discarding each candidate's source metre, so a metre was offered
+because SOME cell fitted its bar length rather than because a figure could legally be drawn in it —
+the palette and the draw could disagree, and now cannot.
+
 **Result:** the re-mined prelude slice offers **15 drawable cells at 4/4 carrying TEN distinct
 rhythms**, against the generator's one. Five seeds compose fault-clean and differ in note count
 (326–859), stepwise share (0.24–0.76) and cell currency (crotchet to semiquaver). The ear is the

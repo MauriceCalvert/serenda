@@ -23,6 +23,7 @@ from fractions import Fraction
 from typing import Callable
 
 from common.domain import GestureCell, ResolvedBrief
+from composition_model.device_schedule_cell_metre import SourcedCell
 from composition_model.device_schedule_geometry import GRAMMARS_DIR
 
 # A cell's governing currency, binned by its MODAL note-value's magnitude (dotted values fall to the
@@ -59,27 +60,37 @@ def cell_currency(cell: GestureCell) -> str:
     return _CURR_32ND
 
 
-def currency_first(pool: list[GestureCell], target: str) -> list[GestureCell]:
+def currency_first(pool: list[SourcedCell], target: str) -> list[SourcedCell]:
     """*pool* reordered so cells of the target governing currency sort first -- a STABLE preference
     over whatever order the caller already imposed (variety- or contour-first), so within the target
     currency the prior ranking is preserved. Applied as the MOST significant key by sorting last
-    (stable-sort layering); the target is always feasible, so this brings a target cell to the front."""
-    return sorted(pool, key=lambda c: cell_currency(c) != target)
+    (stable-sort layering); the target is always feasible, so this brings a target cell to the front.
+
+    It ranks pool ROWS (cell + its mined metre, #0507), because the metre gate downstream needs the
+    source metre and a ranking that dropped it would hand the draw a cell it could not judge."""
+    return sorted(pool, key=lambda row: cell_currency(row[1]) != target)
 
 
 def feasible_currencies(
-    *, brief: ResolvedBrief, seats: "Callable[[GestureCell], bool]", bar_length: Fraction,
+    *, brief: ResolvedBrief, seats: "Callable[[GestureCell], bool]", metre: tuple[int, int],
 ) -> frozenset:
-    """The grid currencies ({8th, 16th}) that have a cell fit to carry THIS piece -- one that divides
-    the metre, is interesting, AND seats in compass. The per-piece currency is drawn only from this
-    set, so the draw never falls back (FALLBACK IS ILLEGAL): the metre pattern, applied to currency."""
-    from composition_model.device_schedule_cells import _fits_metre, _interesting, _load_vocab
+    """The grid currencies ({8th, 16th}) that have a cell fit to carry THIS piece -- one the metre
+    gate admits in *metre*, that is interesting, AND seats in compass. The per-piece currency is
+    drawn only from this set, so the draw never falls back (FALLBACK IS ILLEGAL): the metre pattern,
+    applied to currency.
+
+    It takes the METRE rather than a bar length (#0507): the gate now reads each candidate's own
+    mined metre against the destination's beat, which a bar length alone cannot express -- 6/8 and
+    3/4 share one."""
+    from composition_model.device_schedule_cell_metre import cell_fits_metre
+    from composition_model.device_schedule_cells import _interesting, _load_vocab
     path = GRAMMARS_DIR / f"{brief.schedule_type}_cells.yaml"
     got: set = set()
-    for cell in _load_vocab(path):
+    for source_metre, cell in _load_vocab(path):
         cur = cell_currency(cell)
         if (cur in _GRID_CURRENCIES and cur not in got
-                and _fits_metre(cell, bar_length) and _interesting(cell) and seats(cell)):
+                and cell_fits_metre(source_metre=source_metre, cell=cell, metre=metre)
+                and _interesting(cell) and seats(cell)):
             got.add(cur)
         if got == _GRID_CURRENCIES:
             break

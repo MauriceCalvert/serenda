@@ -24,11 +24,11 @@ from __future__ import annotations
 
 import random
 from collections import Counter
-from fractions import Fraction
 from typing import Callable
 
 from common.domain import GestureCell, ResolvedBrief
-from composition_model.device_schedule_cells import _fits_metre, _interesting, _load_vocab
+from composition_model.device_schedule_cell_metre import SourcedCell, cell_fits_metre
+from composition_model.device_schedule_cells import _interesting, _load_vocab
 from composition_model.device_schedule_currency import cell_currency
 from composition_model.device_schedule_geometry import GRAMMARS_DIR
 
@@ -61,23 +61,26 @@ def cell_shape(cell: GestureCell) -> str:
     return SHAPE_MIXED
 
 
-def shape_first(pool: list[GestureCell], target: str) -> list[GestureCell]:
+def shape_first(pool: list[SourcedCell], target: str) -> list[SourcedCell]:
     """*pool* reordered so cells of the target shape sort first -- a STABLE preference, applied as
-    the most significant key by sorting last (the currency_first idiom)."""
-    return sorted(pool, key=lambda c: cell_shape(c) != target)
+    the most significant key by sorting last (the currency_first idiom). It ranks pool ROWS (cell +
+    its mined metre, #0507), the shape the pool is carried in everywhere since the metre gate."""
+    return sorted(pool, key=lambda row: cell_shape(row[1]) != target)
 
 
 def feasible_shapes(
-    *, brief: ResolvedBrief, seats: Callable[[GestureCell], bool], bar_length: Fraction,
+    *, brief: ResolvedBrief, seats: Callable[[GestureCell], bool], metre: tuple[int, int],
     currency: str,
 ) -> Counter:
     """How many admissible cells of each shape THIS piece has at its drawn currency: the pool's
-    own shares restricted to what divides the bar, is interesting and seats. The shape draw's
-    population, so it never falls back."""
+    own shares restricted to what the metre gate admits in *metre*, is interesting and seats. The
+    shape draw's population, so it never falls back. It takes the METRE rather than a bar length
+    (#0507), for the reason `feasible_currencies` does."""
     path = GRAMMARS_DIR / f"{brief.schedule_type}_cells.yaml"
     counts: Counter = Counter()
-    for cell in _load_vocab(path):
-        if (cell_currency(cell) == currency and _fits_metre(cell, bar_length)
+    for source_metre, cell in _load_vocab(path):
+        if (cell_currency(cell) == currency
+                and cell_fits_metre(source_metre=source_metre, cell=cell, metre=metre)
                 and _interesting(cell) and seats(cell)):
             counts[cell_shape(cell)] += 1
     return counts

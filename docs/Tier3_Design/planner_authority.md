@@ -1256,6 +1256,14 @@ wrong" and deleting the analysis will have to re-derive it three steps from now.
 
 #### 11.7c The ORDER, operator-ruled 2026-08-07 — three units, and they must not merge
 
+> **THE SYMBOL MOVED AND THE RULE WIDENED, 2026-09-21 (#0507).** `device_schedule_cells._fits_metre`
+> no longer exists: the gate is `device_schedule_cell_metre.cell_fits_metre`, and under the operator's
+> ruling *A REPEAT MUST FIT THE BEATS* it now reads each pool row's own `source.metre` as well as its
+> span. **Every drawable-pool count in this section and in §11.7d was measured against the old
+> tiling-only gate and is no longer the drawable pool** — 4/4's 15 happens to be unchanged, but 3/4
+> falls 17 → 9 and 6/8 17 → 8. The counts are kept as written because this is a measurement record;
+> the current numbers live in `device_schedule_executor.md` and in the gate module's own docstring.
+
 The operator ruled the cell-span gate's repair: **a ranked preference at the draw — rotating cells
 drawn first, non-rotating still reachable — AFTER the seventh fix lands and is measured.**
 

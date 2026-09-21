@@ -19,6 +19,13 @@ from composition_model.device_schedule_currency import (
 )
 
 _BOTH = frozenset({"8th", "16th"})
+# The rankings order pool ROWS since #0507 (cell + the metre it was mined in); the source metre
+# plays no part in a currency ranking, so one stands in for all of them here.
+_M = (4, 4)
+
+
+def _rows(*cells) -> list:
+    return [(_M, c) for c in cells]
 
 _16 = Fraction(1, 16)
 _8 = Fraction(1, 8)
@@ -38,14 +45,14 @@ def check_cell_currency_bins() -> None:
 def check_currency_first_ranks_the_target() -> None:
     """The target currency sorts first, stably -- an eighth cell ahead of sixteenths when the piece
     wants eighths."""
-    got = currency_first([_SIXTEENTH, _SIXTEENTH, _EIGHTH, _SIXTEENTH], "8th")
-    assert got[0] is _EIGHTH, "the target-currency cell must rank first"
+    got = currency_first(_rows(_SIXTEENTH, _SIXTEENTH, _EIGHTH, _SIXTEENTH), "8th")
+    assert got[0][1] is _EIGHTH, "the target-currency cell must rank first"
 
 
 def check_currency_first_is_not_a_filter() -> None:
     """Prefer, never filter: with no cell at the target currency the pool passes through untouched, so
     the draw still finds a (fallback) cell -- exactly the contour/variety-rank contract."""
-    pool = [_SIXTEENTH, _QUARTER]
+    pool = _rows(_SIXTEENTH, _QUARTER)
     assert currency_first(pool, "8th") == pool
 
 
@@ -53,7 +60,7 @@ def check_currency_first_is_stable_within_the_target() -> None:
     """Determinism (A005): two target-currency cells keep the caller's (shuffled) order."""
     a = GestureCell(intervals=(1, -1, 1), durations=(_8, _8, _8, _8))
     b = GestureCell(intervals=(2, -2, 2), durations=(_8, _8, _8, _8))
-    assert currency_first([a, _SIXTEENTH, b], "8th") == [a, b, _SIXTEENTH]
+    assert currency_first(_rows(a, _SIXTEENTH, b), "8th") == _rows(a, b, _SIXTEENTH)
 
 
 def check_piece_currency_is_deterministic() -> None:
@@ -89,8 +96,8 @@ def check_feasible_currencies_reads_the_pool() -> None:
     """The motion_preludes pool carries both 8th and 16th figures, so with a permissive seat both are
     feasible for a 4/4 bar -- the domain the per-piece currency is drawn from."""
     brief = SimpleNamespace(schedule_type="motion_preludes")
-    got = feasible_currencies(brief=brief, seats=lambda c: True, bar_length=Fraction(1))
+    got = feasible_currencies(brief=brief, seats=lambda c: True, metre=(4, 4))
     assert got == _BOTH, f"expected both grid currencies feasible, got {got}"
     # A seat that rejects everything leaves nothing feasible -> the empty set (piece_currency then
     # nominal-16ths, and draw_cell throws on the empty pool rather than degrading).
-    assert feasible_currencies(brief=brief, seats=lambda c: False, bar_length=Fraction(1)) == frozenset()
+    assert feasible_currencies(brief=brief, seats=lambda c: False, metre=(4, 4)) == frozenset()

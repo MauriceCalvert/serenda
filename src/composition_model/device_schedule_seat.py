@@ -205,12 +205,12 @@ def seat_spun_cell(
     # to currency, operator 2026-08-25). Decided HERE, where seatability is known; the probe upstream
     # is a plain structure-builder, and every span's cell is re-derived onto the drawn head below.
     currency: str = piece_currency(
-        brief=brief, feasible=feasible_currencies(brief=brief, seats=seats, bar_length=bl))
+        brief=brief, feasible=feasible_currencies(brief=brief, seats=seats, metre=brief.metre))
     # The piece's figure SHAPE (arpeggio / scale / alternation / mixed), drawn among the shapes
     # feasible at that currency at the pool's own counts (device_schedule_shape) -- the operator
     # heard five pieces of one shape when it was left to the ranking (2026-09-16).
     shape: str = piece_shape(brief=brief, feasible=feasible_shapes(
-        brief=brief, seats=seats, bar_length=bl, currency=currency))
+        brief=brief, seats=seats, metre=brief.metre, currency=currency))
     head: GestureCell = draw_cell(
         brief=brief, rng=random.Random(brief.seed + cell_rng_salt), seats=seats,
         prefer_currency=currency, prefer=lambda c: cell_shape(c) == shape)

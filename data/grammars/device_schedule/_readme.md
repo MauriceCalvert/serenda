@@ -158,14 +158,21 @@ figure). `_load_vocab` requires a mapping with a **non-empty `cells:` list**.
 - `durations` — list of duration strings (`Fraction`, e.g. `1/16`, `3/16`). Length must equal
   `len(intervals) + 1` — one duration per note. Together these two build the `GestureCell`.
 
+### `source.metre` is LOAD-BEARING (#0507, 2026-09-21)
+Every entry's `source.metre` is now READ, by the metre gate and by the metre palette. A row without
+one is a corrupt pool and the loader throws naming the re-mine; it is no longer documentary. It was
+recorded from the first mine and consumed by nothing, which is exactly how a 3/8 figure came to tile
+a 3/4 bar twice and regroup it 6+6.
+
 ### Documentary-only keys (parsed by nothing)
 - `meta` — `slice`, `genre`, the `corpus` stamp, and `excluded` (the tiling-floor exclusion ledger,
   e.g. through-composed movements that contributed no cell).
-- Per-entry `source` (catalog_number / ordinal / title / mode / metre) and `evidence`
+- The rest of each entry's `source` (catalog_number / ordinal / title / mode) and `evidence`
   (`bars`, `coverage`, `anchor_degrees` seat evidence — recorded, not yet consumed; `GestureCell`
   carries intervals + durations only).
 
-At draw the pool is seeded-shuffled then ranked (dense-first by notes/bar, or contour-first when a
-Form like `prelude_arch` asks for an `arpeggio`) and filtered by three gates: `_fits_metre` (the
-statement must divide the composing bar), `_interesting` (`no_repeat`), and the caller's seat
-probe. An empty draw throws, naming each gate's toll.
+At draw the pool is seeded-shuffled then ranked (variety-first, or contour-first when a Form like
+`prelude_arch` asks for an `arpeggio`) and filtered by three gates: `device_schedule_cell_metre.
+cell_fits_metre` (the statement must divide the composing bar AND its repeat must fit that bar's
+beats — the 2026-09-21 ruling), `_interesting` (`no_repeat`), and the caller's seat probe. An empty
+draw throws, naming each gate's toll.

@@ -25,7 +25,7 @@ the operator's "noodling" and "identical subject despite different seeds."
 (`device_schedule_cells.draw_cell`, `cell_source: mined`) and tiled it. The 20-piece motion slice
 mines only 6 invariant cells — because **14 of the 20 motion preludes are through-composed** (no
 invariant cell at all: they develop and break the figure, not tile it). In 4/4, of those 6 cells only
-ONE both tiles the bar (`_fits_metre`) and clears the density floor (`_DENSITY_FLOOR_NPB = 16`), so
+ONE both tiles the bar (the metre gate, now `device_schedule_cell_metre.cell_fits_metre`) and clears the density floor (`_DENSITY_FLOOR_NPB = 16`), so
 `_dense_first` floats it to the front deterministically. Every seed drew `[-3,-1,1,-2,2,-1,1]`. The
 seeded shuffle was real but had nothing to shuffle.
 
@@ -108,7 +108,10 @@ discriminate: both device_schedule genres now generate. The subject preset is by
 
 *The tiling rule.* A figure is stated whole and repeated across the bar (`realizer.spun_cell.
 spin_bar_figure`, last statement truncated at the bar line), so its statement must divide the bar —
-the invariant `_fits_metre` enforces on the mined pool and the generator path never had. At 4/4 in
+the invariant `device_schedule_cell_metre.cell_fits_metre` enforces on the mined pool and the
+generator path never had. Since #0507 (operator ruling 2026-09-21) dividing the bar is necessary but
+no longer sufficient: the repeat must also fall where that bar's beats fall, so a 3/8 figure may not
+tile a 3/4 bar six-and-six down the middle. At 4/4 in
 sixteenths that leaves exactly 4 notes; the 3-note cells the zone rule also admitted tiled to
 statements at 0, 3/16, 6/16, 9/16, 12/16 plus a stub, contradicting the metre in every bar.
 

@@ -153,3 +153,151 @@ second, separate question and must not be used to avoid the rule.
 Consequence, accepted: every prelude re-draws. Ear check after, as verification.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+## The ruling is BUILT and measured; and the residual 6+6 is now REFUTED as a cell problem (2026-09-21)
+
+### What landed
+
+`composition_model/device_schedule_cell_metre.py` -- `cell_fits_metre`, threaded through the cell
+draw, the metre palette, the currency ranking, the shape ranking and the seat. Every pool row now
+carries the metre it was MINED in (`SourcedCell`); `source.metre` moves from documentary to
+load-bearing and the loader throws on a row without one. Two clauses sit over the old tiling test:
+the statement's period must be commensurate with the DESTINATION's notated beat, and the two
+metres' beats must be commensurate with each other. The beat is `theory.metre.beat_length`, so the
+ruling's "beat grouping per bar type" is read where it already lived rather than restated (L002).
+
+**The counted effect is exactly the one the ruling intended.** Cells a draw can reach (metre gate +
+`_interesting`) over `motion_preludes_cells.yaml`, before -> after:
+
+| metre | before | after | kept from |
+|---|---|---|---|
+| 3/4 | 17 | **9** | its own 9 only |
+| 6/8 | 17 | **8** | its own 2 + the six 3/8 cells (a 3/8 cell laid twice IS a 6/8 bar) |
+| 4/4 | 15 | 15 | unchanged |
+| 2/2 | 15 | 15 | unchanged |
+| 2/4 | 5 | 5 | unchanged |
+| 3/8 | 6 | 6 | unchanged |
+| 9/8 | 7 | 7 | unchanged |
+
+`preludes_cells.yaml` moves the same way (3/4 11 -> 5, 6/8 11 -> 5, 9/8 5 -> 4, rest unchanged). **No
+metre is emptied**, so `mined_metres` is byte-identical for all three pools -- same-metre-only,
+which the operator REFUSED, would have left 6/8 with two cells and 9/8 with one.
+
+A cell CAN be refused in the metre it was mined in, and that is the rule working: three rows across
+the pools are a half-bar statement in a TRIPLE bar, each tiling its own bar twice with its boundary
+at the half bar. That IS the 6+6 this finding was raised about, and a `source_metre == metre` escape
+hatch would have re-admitted it.
+
+Confirming compose, predicted before running and confirmed on every point: `prelude --seed 33`
+stays 3/4 (the palette is unchanged, so the metre draw is bit-identical), 24 bars, 419 notes,
+**0 errors, 0 warnings**, and the drawn cell is BWV 884's whole-bar 3/4 figure
+`(2, -3, 3, -2, 2, -4, 4, -3, 3, -2, 2)`. `output/f0507/prelude_Bb_33.note`.
+
+### The residual: Bob's routes 1 and 2 are REFUTED BY BACH, and route 3 is out of scope
+
+A previous attempt built this same gate and blind Bob still refused the re-drawn 3/4 piece --
+*"a piece in 6/8 wearing a 3/4 barline"* -- on a NEW root: the drawn cell does not repeat within the
+bar at all, and its single interior leap falls at the half bar, so the bar is halved by the figure's
+own INTERNAL shape. He named three routes that would fix it: the figure tiles the BEAT; its interior
+gaps third the bar rather than halve it; or the bar's accentual profile distinguishes beat 1.
+
+**The measurement this finding asked for first (item 1 above, "Bach's own 3/4 prelude figures") was
+never taken. It is taken now, and it kills two of the three routes.** For every mined cell, the
+salient interior boundary -- the onset of the note FOLLOWING the widest interval, which is Bob's
+gap -- was tested against `theory.metre.is_pulse_onset` in the cell's OWN source metre:
+
+| pool | cells | gap ON a pulse | gap OFF the pulse |
+|---|---|---|---|
+| `motion_preludes` | 37 | **7** | **30** |
+| `preludes` | 21 | **5** | **16** |
+
+**Bach puts the salient gap off the pulse roughly four times in five, in his own bars.** And the
+specific cell Bob refused is BWV 884's, mined from a Bach 3/4 prelude, gap at 3/8 -- the half bar.
+Bach wrote the thing Bob refused.
+
+So, within this finding's scope:
+
+* **Route 2 (a gap-position screen) is refuted.** As a filter it would reject 30 of 37 of Bach's own
+  figures in Bach's own metres. As a *preference* it is the same claim wearing a ranking, and it is
+  a knob reached for to silence a reported fault -- which the method forbids twice over.
+* **Route 1 (the figure tiles the BEAT) is refuted the same way.** Almost every mined cell states
+  the whole bar; requiring a beat-length statement would gut every pool.
+* **Route 3 (the bar's accentual profile) is the only survivor and it is NOT a figure-pool
+  question.** Bob's own counts say so: beat 1 took 48 attacks, beat 2 forty-four, beat 3 forty-six,
+  with 16/15/17 notes longer than a sixteenth -- *"there is no downbeat in this piece."* Bach's 884
+  works with this figure because the bass and the harmonic rhythm mark the bar; ours does not mark
+  it at all. That is the accompaniment, the harmonic rhythm and the downbeat event -- outside
+  `data/mined/motion_preludes`, `device_schedule_cells` and `brief_resolver_metre`, which are this
+  finding's whole scope.
+
+### What is settled, and what a later session must not redo
+
+* The REPEAT rule is landed, counted and tested (`tests/device_schedule_cell_metre_test.py`, with
+  the reject fixture for each clause including the same-metre half-bar case). Do not re-open it.
+* Do not re-propose same-metre-only, or retiring 3/4 from the preludes: both REFUSED above.
+* **Do not propose a screen or a preference on the cell's interior gap position.** Refuted here,
+  30/37 and 16/21, against Bach.
+* The live residual is route 3 and it needs a different scope. It should be carried as the
+  accentual-profile question -- what marks beat 1 in a device-schedule prelude at all -- not as a
+  cell-pool question, and it wants the operator's word on scope before code.
+
+**Bob has not read the piece built here.** `output/f0507/prelude_Bb_33.note` is error-clean and is
+the read owed. Expect him to repeat the 6+6 verdict; that will now be evidence for route 3, not
+against the gate.
+
+## BLIND BOB ON THE GATED PIECE: route 3 is now NAMED, and it is the degree-to-quaver mapping (2026-09-21)
+
+`output/f0507/prelude_Bb_33.note` -- the piece built above, 3/4, 24 bars, 0 errors, 0 warnings --
+read blind and asked only where he hears the downbeat. **He still hears 6+6, and he named the
+producer himself, without being told what had been changed or what this finding contains.**
+
+> It splits into **two halves of three quavers**, not into three beats... **The root falls on
+> quaver 4, every time.** The moving line is 3^-2^-3^-1^-2^-3^. The local chord's ROOT therefore
+> lands on quaver 4 -- the "and" of beat 2, the weakest position available -- and its THIRD lands on
+> the downbeat. Bar 1: D-C-D-**B-flat**-C-D over B-flat. Bar 2: A-G-A-**F**-G-A over F. Bars 4, 5,
+> 15, 17, 19, 20, 21, 22 -- all the same. **Twenty-two bars of systematic metric inversion.**
+
+Two corroborations he supplied unprompted: the BASS roots the downbeat while the melody roots quaver
+4, so each half-bar gets its own rooted arrival -- *"that is 6/8"*; and the figure's own gestalt is
+3+3, with quaver 4 the contour's nadir, *"a restart, not a continuation."* Triple metre is asserted
+in only four bars (3, 6, 9, 13), and because those are the REST bars *"they read as hesitations
+rather than as metric assertions."* His conclusion: *"A listener will hear this piece in 6/8 from
+beginning to end and never suspect it was conceived in 3/4."*
+
+### What this settles
+
+**The metre gate is NECESSARY AND NOT SUFFICIENT.** It closed the counted tiling mechanism -- a 3/8
+figure laid twice into a 3/4 bar -- and that mechanism was real, is gone, and must not be re-opened.
+It does not close this finding.
+
+**Route 3 is no longer "the bar's accentual profile" in the abstract.** It is specific and it is
+measurable without an ear: **which DEGREE of the bar's chord lands on which quaver.** Our figure
+puts the third on the downbeat and the root on quaver 4, every bar, for twenty-two of twenty-four.
+That is a property of the cell's contour READ AGAINST the seated chord -- not of the cell alone, and
+emphatically not of where its widest gap falls, which is the measurement already refuted above (7 of
+37 and 5 of 21 of Bach's own figures put the gap on a pulse in their own metre).
+
+Bob's separately-named fault for this piece is **(d) inertness** -- bars 17-22 are six verbatim
+reprints of bars 4, 14, 5, 4, 15 and 2. That is the stamp-not-develop family, #0496's and #0415's,
+and it is NOT this finding's.
+
+### Provenance of that read, stated so it is not over-claimed
+
+Bob was given a build carrying this metre gate AND #0508's half two (a different companion figure).
+Composed from the metre gate ALONE the piece is the same 24 bars, 419 notes, 0 errors, 0 warnings,
+the same 3/4 and the same head cell; **the only bars that differ are 7-10, the one companion
+block.** Every bar he cites -- 1, 2, 4, 5, 15, 17, 19, 20, 21, 22 -- is byte-identical between the
+two, so his root cause and his inertness observation both transfer to the metre-gate-only piece
+unchanged.
+
+### What the next session must not do
+
+* Do not re-open the repeat rule, and do not re-propose same-metre-only, retiring 3/4, or a screen
+  or preference on the cell's interior gap position. All four are refused or refuted above.
+* **Do not build the degree-to-beat screen tonight or on a session's own authority.** Whether a
+  figure may be screened on the degree it lands on the downbeat is the same shape of question as
+  #0404/#0415's cell-refit fork, which is parked on the operator. It changes what every figure genre
+  can compose and it needs his word first.
+* When it is built, the measurement it owes is Bach's: in his own motion preludes, which chord
+  degree falls on the downbeat and which on the half-bar quaver. The gap measurement above is the
+  model for how to take it and for how a refuted answer is recorded.

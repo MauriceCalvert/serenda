@@ -32,8 +32,11 @@ def check_the_classifier_bins_the_archetypes():
 
 
 def check_shape_first_is_a_stable_preference():
-    ordered = shape_first([_SCALE, _ALT, _ARP, _MIXED], SHAPE_ALTERNATION)
-    assert ordered[0] == _ALT and ordered[1:] == [_SCALE, _ARP, _MIXED]
+    # The ranking orders pool ROWS since #0507 (cell + its mined metre); the source metre plays no
+    # part in a shape ranking, so one stands in for all of them here.
+    rows = [((4, 4), c) for c in (_SCALE, _ALT, _ARP, _MIXED)]
+    ordered = shape_first(rows, SHAPE_ALTERNATION)
+    assert ordered[0][1] == _ALT and [c for _m, c in ordered[1:]] == [_SCALE, _ARP, _MIXED]
 
 
 def _brief(seed: int, metre=(4, 4)):
@@ -41,7 +44,7 @@ def _brief(seed: int, metre=(4, 4)):
 
 
 def check_feasible_shapes_count_the_pools_admissible_cells_and_the_draw_never_names_an_empty_one():
-    feasible = feasible_shapes(brief=_brief(1), seats=lambda c: True, bar_length=Fraction(1), currency="16th")
+    feasible = feasible_shapes(brief=_brief(1), seats=lambda c: True, metre=(4, 4), currency="16th")
     assert feasible[SHAPE_ARPEGGIO] > 0 and feasible[SHAPE_ALTERNATION] > 0 and feasible[SHAPE_SCALE] > 0
     drawn = {piece_shape(brief=_brief(s), feasible=feasible) for s in range(60)}
     assert drawn <= set(feasible) and len(drawn) >= 3, "every feasible shape is reachable across seeds"
