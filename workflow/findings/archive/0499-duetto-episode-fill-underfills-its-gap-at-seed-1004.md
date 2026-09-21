@@ -2,7 +2,7 @@
 id: 499
 slug: duetto-episode-fill-underfills-its-gap-at-seed-1004
 severity: medium
-disposition: open
+disposition: implemented
 scope: episode_planner_build._fill_schedule
 rules: [L021]
 blocked_by: []
@@ -131,3 +131,84 @@ the ear. Roughly one duetto seed in five currently crashes instead of producing 
 stops.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+## Resolution (2026-09-21, `s/f0413-ep2`)
+
+**Implemented. The middle section always ends with a free run-on, and the hard failure class --
+both of its signs -- is gone: 22 cells, 0 refusals, against 2 on master.**
+
+### What changed, all in `episode_planner_build._fill_schedule`
+
+- **`target_pitch_level` is `(0, 0)` unconditionally**, so `has_free_tail` is always true and
+  no last statement is ever asked to reach the episode's boundary. The UNDERFILL assert in
+  `render_repetition.py` is thereby unreachable from the planner. It STANDS, because a
+  hand-built spec may still carry no tail and the contract it states is still true; the ruling
+  was to fix the planner, and the assert's own message says so.
+- **The forced-full last statement is deleted.** When the statements were forecast to cover the
+  gap, the plan used to rewrite the final fragmentation entry to the full skeleton so the
+  statement reached or overran the boundary and was R016-clipped. That is precisely what the
+  ruling replaces with the run-on.
+- **`_compute_total_planned` is deleted**; `_max_planned` replaces it and is documented as what
+  it actually is -- an UPPER bound on the advance, not a forecast. A certified exchange or
+  arpeggio seats a certified pair and advances ONE span whatever its transform, so no plan can
+  predict the realised advance; it can only bound it (two spans for a generic augment
+  repetition, one otherwise). Its ONE use is to size the count, descending `n_reps` while the
+  bound overruns the gap.
+- `_schedules` extracts "recompute both schedules for a candidate count", which the descent
+  needs and which was duplicated.
+
+### Why the refuted experiment does not recur
+
+The finding records that solving the count against the forecast was implemented, swept, and
+halved the duetto's yield: 24 produced / 16 refused -> 12 / 28, **every new refusal an
+UNDERFILL**. The ruling removes that failure mode entirely: with a run-on always present,
+over-charging costs a longer tail and nothing else. So the descent is safe now and was not
+then. The refutation is superseded by the ruling, not ignored.
+
+### The OVERRUN sign is covered too
+
+The finding names it as "the same root, other sign", and the ruling's "the hard failure class
+disappears with it" covers both. `duetto C/1003` refused on it at the start of this session
+(`episode fill OVERRUNS its gap: rep 6 of 8 opens at 46 ... transforms [... augment ...
+augment_head ...]`) -- the plan charging one span for statements the renderer advances two for.
+`_max_planned` is what stops it.
+
+"Let the renderer own the count" was not built, per the ruling: the plan, the trace and the
+device attestation would then report a repetition count the music does not carry.
+
+### Measured
+
+| | master | this branch |
+|---|---|---|
+| `duetto C/1004 --subject prize_C_17_27` (the repro) | `AssertionError: episode fill UNDERFILLS its gap` | 52 bars, 877 notes, **0 errors**, 2 warnings |
+| duetto C seeds 1000-1009 | 9 produced, 1 refused (OVERRUN) | **10 produced, 0 refused, all 0 errors** |
+| invention C/G/Am/Dm x 1000-1002 | 11 produced, 1 refused (#0472's gate) | **12 produced, 0 refused** |
+
+### THE EAR, and it lands on the run-on
+
+Blind Bob read the repro error-clean, told nothing but to attend to how each middle section
+ENDS. **NOT FIT**, and his single most damaging sentence is about this change's own surface:
+
+> "Seven of the ten passages between entries end where they began instead of on a cadence, so
+> no entry is ever *approached* -- and an entry nobody has to approach never has to differ."
+
+Four of those seven, he reports, "terminate in literal two-note alternation".
+
+That is not a reason to take the run-on back out, and it is not a fault the run-on introduced:
+`target_pitch_level` has been `(0, 0)` -- "settles near the final statement's own anchor" --
+since it was written, so a tail has always aimed at the place it started from. What the ruling
+changed is that the tail is now always there and often longer, so the aim is now audible where
+it used to be hidden behind a forced-full last statement. The ruling accepted exactly this
+("episode endings change in every genre, so every piece re-renders and owes the ear").
+
+**It converges with a second, independent measurement taken in the same session.** #0413's
+direction (c) -- cutting the statement count and letting the run-on take the room -- was swept
+and refuted because the run-on "has nowhere to go" and oscillates a three-note cell. Bob,
+reading only notes, describes the same thing and gives it the target it lacks: the run-on
+should DELIVER the next entry, i.e. cadence onto it, not settle back onto the statement's own
+anchor. His sentence is the spec for that work; the engine already carries the fact it needs
+(`ctx.next_seam` / `departure`, each voice's first pitch in the next stamp). Two of his ten
+"walk down firmly onto their goal", so the machinery can do it.
+
+That is a design change with an audition at the end of it and it is NOT this finding, whose
+ruling was the run-on's existence and whose failure class is closed.

@@ -20,9 +20,12 @@ last, ear-gated on whole pieces before merge. The follower transform schedule st
 4. "The countersubject is every skeleton's lower line" is true of MATERIAL ROLE, not register: the CS
    material is always the FOLLOWER's line, seated in whichever voice follows. "CS as lead" means the
    CS material becomes the skeleton's UPPER line.
-5. Augment carries a latent overfill: `_fill_schedule` fixes `n_reps` before the transform schedule
-   exists and `_compute_total_planned` then doubles every augment rep, so the last rep is forced full
-   and the renderer relies on R016 clipping. Widening augment beyond the duetto exposes it everywhere.
+5. ~~Augment carries a latent overfill~~ — **LANDED, and item (3)'s "the fill made honest" below is
+   SUPERSEDED by the operator's ruling on #0499 (2026-09-21).** The middle section now ALWAYS ends
+   with a directed free run-on that soaks up whatever the repetitions leave over, so nothing forces
+   the last rep full and nothing relies on R016 clipping to close a gap. `_compute_total_planned` is
+   gone; `_max_planned` replaces it as an UPPER bound on the advance and its only job is to size the
+   count so the statements cannot overrun. Augment can be widened without re-opening this.
 6. Step 0 item 6's data is not in hand until S0's T6 (`episode_material.yaml`) is promoted.
 
 **Responsibility:** (1) the CS-led skeleton sources and their place in W1's preference lists; (2) a
@@ -174,12 +177,19 @@ ordering; the rules renumber 1-7 in `rhythm_transform.md` §4.2.
   `scope != "extended"` branch that fragments the penultimate rep becomes `not release` (the
   penultimate stays full for augmentation on the release).
 
-**The fill made honest** — new `src/episode/episode_planner_fill.py`: `_fill_schedule` moves here
-and plans in two passes: `n_reps` from `available / statement_span`; the transform schedule; then while
-`_compute_total_planned(...) > available and n_reps > 1`: `n_reps -= 1` and rebuild both schedules.
-Deterministic; the two readers of `startswith("augment")` — `_compute_total_planned` and the
-underfill guard in `render_repetition.py` (`2 if ctx.spec.transform_schedule[-1].startswith("augment")
-else 1`, inside the assert that stands) — are unchanged.
+**The fill made honest** — **SUPERSEDED AND LANDED (operator ruling on #0499, 2026-09-21).** What
+this section planned is what shipped, minus its name: `_fill_schedule` stays in
+`episode_planner_build.py` and descends `n_reps` while `_max_planned(...) > available`, rebuilding
+both schedules per candidate (`_schedules`). The differences that matter:
+
+- `_compute_total_planned` is **deleted**. `_max_planned` is its successor and is documented as an
+  UPPER bound on the advance, not a forecast — a certified exchange or arpeggio advances ONE span
+  whatever its transform, so no plan can predict the realised advance, only bound it;
+- the descent is safe only BECAUSE the run-on always exists. The same descent was implemented and
+  swept BEFORE the ruling and it halved the duetto's yield (24 produced / 16 refused → 12 / 28),
+  every new refusal an UNDERFILL — the failure the always-present tail now makes impossible;
+- the underfill guard in `render_repetition.py` stands but is unreachable from the planner, which
+  never again plans a short last statement. It still protects a hand-built spec.
 
 ---
 

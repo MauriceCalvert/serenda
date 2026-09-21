@@ -1,14 +1,14 @@
 """Fragmentation schedule and duration accounting for episode repetitions.
 
-Chooses how many skeleton notes each repetition uses, the beat-aligned
-span one statement occupies, and the total duration a plan consumes.
-Split out of episode_planner for M008 size.
+Chooses how many skeleton notes each repetition uses and the beat-aligned
+span one statement occupies. Split out of episode_planner for M008 size.
 """
 from __future__ import annotations
 
 from fractions import Fraction
 
 from common.domain import PairedSkeleton
+from episode.rhythm_transform import TransformSpec, apply_transform
 
 
 # ---------------------------------------------------------------------------
@@ -114,18 +114,48 @@ def _statement_span(
     return raw + (beat - remainder)
 
 
-def _compute_total_planned(
+def _max_planned(
     skeleton: PairedSkeleton,
-    frag_schedule: tuple[int, ...],
     transform_schedule: tuple[str, ...],
     metre: tuple[int, int],
 ) -> Fraction:
-    """Total duration consumed by all repetitions (beat-aligned spans)."""
+    """The MOST of the gap these repetitions can consume -- an upper bound, never a forecast.
+
+    Each repetition advances the cumulative offset by one statement span, except a generic
+    (transform-realised) repetition under an augment, which advances two
+    (`render_repetition_store._finalise_repetition`). A certified exchange or arpeggio seats
+    a certified pair and advances ONE span whatever its transform, so which of the two a
+    repetition takes is a render-time decision and no plan can know it. Two spans is
+    therefore the bound on any repetition and this sum is the bound on all of them.
+
+    Its ONE use is to size the count so the statements cannot OVERRUN the gap -- the sign of
+    #0499's disagreement that leaves a repetition opening at or past the episode's end with
+    no span to render in. Being an upper bound it can over-charge, and the slack it leaves is
+    exactly what the directed free run-on is for (operator ruling on #0499). This is why the
+    same descent, tried BEFORE that ruling, halved the duetto's yield: every one of its new
+    refusals was an UNDERFILL, the failure the always-present run-on now makes impossible.
+    It decides the COUNT and nothing else -- it no longer decides whether there is a tail,
+    and it no longer forces the final statement full."""
     span: Fraction = _statement_span(skeleton=skeleton, metre=metre)
-    total: Fraction = Fraction(0)
-    for r in range(len(frag_schedule)):
-        if transform_schedule[r].startswith("augment"):
-            total += span * 2
-        else:
-            total += span
-    return total
+    return sum(
+        (span * 2 if name.startswith("augment") else span for name in transform_schedule),
+        Fraction(0),
+    )
+
+
+def statement_rhythm(
+    *,
+    skeleton: PairedSkeleton,
+    n_notes: int,
+    transform: TransformSpec,
+) -> tuple[tuple[Fraction, Fraction], ...]:
+    """What one repetition of *n_notes* skeleton notes under *transform* actually SOUNDS as:
+    the realised rhythm grid, at onsets from zero so two repetitions are comparable.
+
+    A transform NAME is not a rhythm. Every diminish declines to subdivide a note already
+    shorter than its `min_input_duration` (1/8 or 1/4 in `rhythm_transforms.yaml`), so on a
+    fragment that is all sixteenths EVERY diminish is the identity and four differently-named
+    transforms give one grid (#0413). This is the ledger's unit, and the count's."""
+    return apply_transform(
+        base_durations=skeleton.upper_durations[:n_notes], transform=transform,
+    ).positions

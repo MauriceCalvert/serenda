@@ -21,6 +21,7 @@ from common.domain import (
     GeneratedSubjectPair,
     LINK_DEVICE,
     PANEL_DEVICES,
+    PREP_DEVICE,
     PairedSkeleton,
     Scoring,
 )
@@ -31,8 +32,9 @@ from episode.episode_planner_octaves import _compute_octaves
 from episode.episode_planner_register import _compute_register
 from episode.episode_planner_schedule import (
     _compute_fragmentation_schedule,
-    _compute_total_planned,
+    _max_planned,
     _statement_span,
+    statement_rhythm,
 )
 from episode.episode_planner_material import lead_for_gap, skeleton_for
 from episode.episode_planner_skeleton import voice_exchange_viable
@@ -40,6 +42,66 @@ from episode.episode_planner_transposition import transposition_for
 from episode.rhythm_transform import TransformSpec, select_transform
 
 logger: logging.Logger = logging.getLogger(__name__)
+
+# How many statements a dominant-PREPARATION episode spins before the run-on takes over.
+# THE HOLD OWNS THE WHOLE STRETCH (operator ruling on #0465): a build-up is ONE gesture, so
+# restating the head four times over a bass that does not move is the fragment-by-fragment
+# treatment the ruling condemns, wearing the other hand. Two is the bound the rest of the
+# system already uses for an unchanged shape -- the checker calls the third copy an error
+# (`literal_repeat`, repetition_scan._MIN_LOOP_COPIES = 3) and the operator ruled the same
+# for contour on 2026-08-14: "a shape may repeat once transposed, but the third bar must
+# change". What follows is not silence: the run-on over a prep span is the held pedal with a
+# SOLO figure line over it (`render_free_tail_voices._free_tail_pedal_voices`), which is what
+# Bach's upper voice does over a pedal -- 5.5 notes to the bar over BWV 774 b29's two-bar
+# hold (`tools/probe_dominant_pedal.py`).
+_PREP_STATEMENTS: int = 2
+
+# CUTTING THE COUNT when consecutive statements would sound identical was IMPLEMENTED,
+# SWEPT and REFUTED (#0413, 2026-09-21). Where the material cannot vary -- a fragment whose
+# notes are already at or below every diminish's `min_input_duration`, at transposition
+# zero -- every statement is the same notes by arithmetic, and no schedule can help. Cutting
+# the count to two and letting the run-on take back the room does NOT remove the loop: it
+# MOVES it, because the run-on is directed at the last statement's own anchor and over a
+# bar or more it has nowhere to go, so it oscillates a three-note cell instead. Measured on
+# the duetto in C: seeds 1002, 1003 and 1004 went from 0 errors to 3, 2 and 2, every one a
+# `literal_repeat` in the tail. Do not re-propose it without first giving the run-on
+# somewhere to aim.
+
+
+def _fresh_transform(
+    *,
+    skeleton: PairedSkeleton,
+    n_notes: int,
+    r: int,
+    n_reps: int,
+    scope: str,
+    episode_tension: float,
+    transforms: list[TransformSpec],
+    used: set[str],
+    spun: set[tuple[tuple[Fraction, Fraction], ...]],
+) -> TransformSpec:
+    """The transform for repetition *r*, skipping any whose realised rhythm this round has
+    already spun. Skipping is by NAME because that is the only handle `select_transform`
+    takes; what is skipped FOR is the rhythm. When the admissible set is exhausted it
+    returns a transform already used, which is the caller's signal that the round has
+    ended -- exactly as before, and the loop therefore terminates."""
+    seen: set[str] = set(used)
+    while True:
+        t: TransformSpec = select_transform(
+            repetition_index=r,
+            total_repetitions=n_reps,
+            base_durations=skeleton.upper_durations[:n_notes],
+            scope=scope,
+            used_transforms=frozenset(seen),
+            transforms=transforms,
+            tension=episode_tension,
+        )
+        if t.name in seen:
+            return t
+        if statement_rhythm(
+            skeleton=skeleton, n_notes=n_notes, transform=t) not in spun:
+            return t
+        seen.add(t.name)
 
 
 def _build_transform_schedule(
@@ -50,29 +112,59 @@ def _build_transform_schedule(
     episode_tension: float,
     transforms: list[TransformSpec],
 ) -> tuple[str, ...]:
-    """Per-repetition leader transform names: each admissible transform once, then a new round.
+    """Per-repetition leader transform names: each admissible RHYTHM once, then a new round.
 
     The ledger, not a memory of the last name only -- "never the previous" over a static weight
     ranking IS a 2-cycle, and a 2-cycle across a long gap is a literal repeat
-    (`rhythm_transform_select.select_transform` rule 2). `select_transform` returns a name already
-    in *used* only when the admissible set is exhausted, which is the round's end."""
+    (`rhythm_transform_select.select_transform` rule 2).
+
+    And the ledger is over what the repetition SOUNDS as, not over what the transform is
+    called (#0413). A name-only ledger reports variety that is not there: on a fragment whose
+    notes are already at or below every diminish's `min_input_duration` the whole admissible
+    set collapses to one grid, and the schedule then spells four names over four identical
+    bars. The round ends when the admissible set is exhausted -- either because every name has
+    been used or because every remaining one would re-spin a rhythm already heard."""
     transform_names: list[str] = []
     used: set[str] = set()
+    spun: set[tuple[tuple[Fraction, Fraction], ...]] = set()
     for r in range(n_reps):
-        t = select_transform(
-            repetition_index=r,
-            total_repetitions=n_reps,
-            base_durations=skeleton.upper_durations[:frag_schedule[r]],
-            scope=scope,
-            used_transforms=frozenset(used),
-            transforms=transforms,
-            tension=episode_tension,
+        t: TransformSpec = _fresh_transform(
+            skeleton=skeleton, n_notes=frag_schedule[r], r=r, n_reps=n_reps,
+            scope=scope, episode_tension=episode_tension, transforms=transforms,
+            used=used, spun=spun,
         )
-        if t.name in used:
+        rhythm = statement_rhythm(
+            skeleton=skeleton, n_notes=frag_schedule[r], transform=t)
+        if t.name in used or rhythm in spun:
             used.clear()
+            spun.clear()
         transform_names.append(t.name)
         used.add(t.name)
+        spun.add(rhythm)
     return tuple(transform_names)
+
+
+def _schedules(
+    *,
+    skeleton: PairedSkeleton,
+    n_reps: int,
+    scope: str,
+    episode_tension: float,
+    transforms: list[TransformSpec],
+) -> tuple[tuple[int, ...], tuple[str, ...]]:
+    """The (fragmentation, transform) schedules for a candidate repetition count.
+
+    The two are computed together everywhere because the transform schedule reads the
+    fragmentation one (each repetition's transform is chosen against the durations THAT
+    repetition spins), so a count that changes invalidates both."""
+    frag_schedule: tuple[int, ...] = _compute_fragmentation_schedule(
+        skeleton=skeleton, repetition_count=n_reps, scope=scope,
+        tension=episode_tension,
+    )
+    return frag_schedule, _build_transform_schedule(
+        skeleton=skeleton, frag_schedule=frag_schedule, n_reps=n_reps,
+        scope=scope, episode_tension=episode_tension, transforms=transforms,
+    )
 
 
 def _fill_schedule(
@@ -85,51 +177,69 @@ def _fill_schedule(
     episode_tension: float,
     transforms: list[TransformSpec],
     metre: tuple[int, int],
+    device: str,
     gap_start: int,
     gap_bars: int,
-) -> tuple[int, tuple[int, ...], tuple[str, ...], bool]:
-    """Whole statements tiling the gap, plus whether a directed free tail is needed.
+) -> tuple[int, tuple[int, ...], tuple[str, ...]]:
+    """Whole statements tiling the gap. A directed free tail ALWAYS follows them.
 
     n_reps is the number of whole statement-spans that fit (floor, >= 1), so a
     statement is never truncated below the joint-solver's 2-knot floor (the
     sliver-rep crash) -- the sub-span left over is the free tail's, not a padded
-    last rep. A modulating sequence is additionally drift-capped: past the cap the
-    free tail also takes over (a long one would dive off the instrument). The free
-    tail is DIRECTED voice-leading (#0024), never the static grid-pad the
-    illegal-stretch assert forbids. When the statements cover the gap exactly / over-
-    run it (no tail), the final statement is forced FULL so it reaches or overruns
-    the boundary and is R016-truncated (a clip), never grid-padded. Returns
-    (n_reps, frag_schedule, transform_schedule, drift_capped)."""
+    last rep. A modulating sequence is additionally drift-capped, past which a long
+    sequence would dive off the instrument. The free tail is DIRECTED voice-leading
+    (#0024), never a static grid-pad. A dominant-PREPARATION episode is additionally bounded
+    to `_PREP_STATEMENTS`, so the build-up states its material and then hands the rest of the
+    stretch to the run-on over the held pedal rather than restating it bar after bar.
+
+    THE MIDDLE SECTION ALWAYS ENDS WITH A FREE RUN-ON (operator ruling on #0499): the
+    tail soaks up whatever the repeats leave over, so what the plan owes and what the
+    render consumed no longer have to agree to the last quarter-note. They CANNOT be
+    made to agree: which path realises a repetition is a render-time decision -- a
+    certified exchange or arpeggio seats a certified pair and advances one span
+    whatever its transform, while the generic path advances two under an augment --
+    and a count fixed in advance is therefore always a guess. Solving the count
+    against a FORECAST of that was implemented and swept, and it halved the duetto's
+    yield (24 produced / 16 refused -> 12 / 28, every new refusal an underfill),
+    because the forecast drops statements the renderer would have fitted.
+
+    So the forecast is gone from the two things it used to decide: whether there is a
+    tail at all, and -- when the statements were forecast to cover the gap exactly --
+    forcing the final statement FULL so it reached the boundary and was R016-clipped. A
+    forced-full last statement is the thing the ruling replaces with the run-on. Letting
+    the RENDERER own the count instead was refused: the plan, the trace and the device
+    attestation would then all report a repetition count the music does not carry, and an
+    attestation naming devices that do not sound is the defect #0500 exists to end.
+
+    What survives is `_max_planned`, and only to bound the count: an UPPER bound on the
+    advance, so the statements can never OVERRUN the gap and leave a repetition opening
+    at or past the episode's end with no span to render in. That is the other sign of the
+    same disagreement, and the ruling's "the hard failure class disappears" covers both.
+    Over-charging is now free, because the slack lands in the run-on instead of in an
+    underfill. Returns (n_reps, frag_schedule, transform_schedule)."""
     n_reps: int = max(1, int(available / statement_span))
+    if device == PREP_DEVICE:
+        n_reps = min(n_reps, _PREP_STATEMENTS)
     if trans_interval != 0:
         n_reps = min(n_reps, EPISODE_DRIFT_CAP_DIATONIC // abs(trans_interval) + 1)
-    frag_schedule: tuple[int, ...] = _compute_fragmentation_schedule(
-        skeleton=skeleton, repetition_count=n_reps, scope=scope,
-        tension=episode_tension,
+    frag_schedule, transform_schedule = _schedules(
+        skeleton=skeleton, n_reps=n_reps, scope=scope,
+        episode_tension=episode_tension, transforms=transforms,
     )
-    transform_schedule: tuple[str, ...] = _build_transform_schedule(
-        skeleton=skeleton, frag_schedule=frag_schedule, n_reps=n_reps,
-        scope=scope, episode_tension=episode_tension, transforms=transforms,
-    )
-    total_planned: Fraction = _compute_total_planned(
-        skeleton=skeleton, frag_schedule=frag_schedule,
-        transform_schedule=transform_schedule, metre=metre,
-    )
-    drift_capped: bool = total_planned < available
-    if drift_capped:
-        logger.info(
-            "episode at bar %d: %d-bar gap leaves a remainder past %d whole "
-            "statements; the directed free tail fills it",
-            gap_start, gap_bars, n_reps,
+    while n_reps > 1 and _max_planned(
+        skeleton=skeleton, transform_schedule=transform_schedule, metre=metre,
+    ) > available:
+        n_reps -= 1
+        frag_schedule, transform_schedule = _schedules(
+            skeleton=skeleton, n_reps=n_reps, scope=scope,
+            episode_tension=episode_tension, transforms=transforms,
         )
-    elif frag_schedule:
-        full_notes: int = len(skeleton.upper_degrees)
-        frag_schedule = (*frag_schedule[:-1], full_notes)
-        transform_schedule = _build_transform_schedule(
-            skeleton=skeleton, frag_schedule=frag_schedule, n_reps=n_reps,
-            scope=scope, episode_tension=episode_tension, transforms=transforms,
-        )
-    return n_reps, frag_schedule, transform_schedule, drift_capped
+    logger.info(
+        "episode at bar %d: %d-bar gap holds %d whole statements; the directed free "
+        "tail takes whatever they leave over",
+        gap_start, gap_bars, n_reps,
+    )
+    return n_reps, frag_schedule, transform_schedule
 
 
 def _exchange_and_compound(
@@ -239,13 +349,13 @@ def _plan_one_episode(
     tension_idx: int = min(max(gap_start - 1, 0), len(arc.tension_curve) - 1)
     episode_tension: float = arc.tension_curve[tension_idx]
 
-    # 5-6. Fill: whole statements tile the gap; a directed free tail takes any
-    # remainder (never a static pad, never a sliver last rep). See _fill_schedule.
-    n_reps, frag_schedule, transform_schedule, drift_capped = _fill_schedule(
+    # 5-6. Fill: whole statements tile the gap; a directed free tail ALWAYS follows and
+    # takes any remainder (never a static pad, never a sliver last rep). See _fill_schedule.
+    n_reps, frag_schedule, transform_schedule = _fill_schedule(
         skeleton=skeleton, available=available, statement_span=statement_span,
         trans_interval=trans_interval, scope=scope, episode_tension=episode_tension,
-        transforms=transforms, metre=pair.metre, gap_start=gap_start,
-        gap_bars=gap_bars,
+        transforms=transforms, metre=pair.metre, device=device,
+        gap_start=gap_start, gap_bars=gap_bars,
     )
 
     # 7. Lead of the skeleton's outer pair: the HAND-OFF -- whichever outer voice did not lead
@@ -307,8 +417,9 @@ def _plan_one_episode(
         ),
         implied_polyphony=compound_episode,
         device=device,
-        # Drift-capped episodes end in a directed free tail that
-        # settles near the final statement's own anchor (the next
-        # span re-anchors independently).
-        target_pitch_level=(0, 0) if drift_capped else None,
+        # EVERY episode ends in a directed free tail that settles near the final
+        # statement's own anchor (the next span re-anchors independently). It is the
+        # run-on the operator ruled for on #0499: it soaks up whatever the repetitions
+        # leave over, and it is empty when they happen to cover the gap exactly.
+        target_pitch_level=(0, 0),
     )

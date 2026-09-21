@@ -66,7 +66,6 @@ from episode.episode_planner_skeleton import (  # noqa: F401
 from episode.episode_planner_schedule import (  # noqa: F401
     FRAGMENTATION_TENSION_THRESHOLD,
     _compute_fragmentation_schedule,
-    _compute_total_planned,
     _min_upper_for_lower_two,
     _statement_span,
 )
