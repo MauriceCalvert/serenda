@@ -3,9 +3,9 @@ id: 497
 slug: the-line-frames-curated-prizes-are-unreachable-by-any-draw
 severity: high
 scope: subject_source_dcp_select._select_row (the blind draw's population), the draw's row screen
-disposition: open
+disposition: implemented
 rules: []
-blocked_by: [511]
+blocked_by: []
 ---
 
 # Twelve of the invention frame's thirteen best subjects are in a list the draw never reads
@@ -315,3 +315,62 @@ and owe ONE listen. Before committing, measure the seed-by-seed yield -- the re-
 the two open crash findings, and that must be seen before it ships, not after.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+
+## Resolution
+
+Implemented on `s/f0497-prizes`. **The blind draw now reads BOTH spans, and nothing else changed** --
+the operator's 2026-09-21 ruling exactly: no tail screen, no raise to the intricacy rung.
+
+`subject_source_dcp_select._library_rows` is the library: the `subjects:` span in its ranked order, then
+each `prizes:` row that span does not list, deduped by `stem`. `_select_row` builds both its pin lookup
+and its seed-indexed pool from it, so the draw and the pin see one identical set. Dedup is what keeps the
+invertible frame honest -- all 33 of its prizes are listed verbatim in both spans, and an undeduped
+concatenation would draw them at double weight. An unnamed row is refused there rather than collapsing
+the whole prize span behind a `None` key.
+
+**Measured pool delta, all six committed frames** (major / minor, before -> after):
+
+| frame | major | minor |
+|---|---|---|
+| `4-4_1bar_bar_2v_line` (the invention's) | 272 -> **278** | 228 -> **234** |
+| `4-4_1bar_bar_2v` | 290 -> 290 | 210 -> 210 |
+| `4-4_1bar_bar_3v` | 241 -> 241 | 150 -> 150 |
+| `4-4_2bar_bar_2v` | 303 -> 303 | 197 -> 197 |
+| `4-4_2bar_bar_2v_line` | 243 -> 243 | 257 -> 257 |
+| `4-4_2bar_bar_3v` | 134 -> 134 | 65 -> 65 |
+
+**Only the 1-bar LINE frame moves**, by exactly the 12 rows this finding named. The blast radius is
+therefore the INVENTION alone, and only on the seeds whose drawn subject length is 1 bar: the duetto
+(invertible frame, `grail`) and the sinfonia (3-voice frame) draw pools that are unchanged row-for-row,
+so their pieces are byte-identical. That is narrower than this finding predicted, and it is why the
+duetto yield loss the reverted attempt measured (4 of 5 clean -> 2 of 5) does not recur: that cost came
+from the TAIL SCREEN removing a row from the invertible pool, not from the union.
+
+**Seed-by-seed yield, invention C major, seeds 1000-1039** (the ruling's pre-commit measurement):
+
+| | composed | refused | error-clean |
+|---|---|---|---|
+| before | 39 / 40 | 1 (seed 1018, `no viable skeleton in any subject zone`) | **31 / 40** |
+| after | 39 / 40 | 1 (seed 1036, the SAME class) | **35 / 40** |
+
+Same refusal class, same refusal count, four more error-clean pieces; **neither open crash finding
+(#0472's crossing gate, #0499's episode underfill) was exposed by the re-index.** Predicted before the
+run and confirmed exactly: all 8 two-bar seeds drew the identical row and all 32 one-bar seeds re-indexed
+onto a different one.
+
+**The twelve rows are reachable.** Predicting from the pool arithmetic (major pool 278, the six added
+prizes at indices 272-277, `draw_offset` 0 for a 2-voice genre) that seeds 1106-1111 land on them, the
+compose drew `prize_C_10_555`, `prize_C_24_1000`, `prize_C_74_2161`, `prize_C_67_2641` and
+`prize_C_83_3870` BLIND -- five of six, the sixth drawing a 2-bar subject from the untouched 2-bar frame
+-- and all six pieces are error-clean. `prize_C_67_2641` is slot 004's ear-approved subject, now
+reachable without a pin.
+
+Falsifiers shipped in `tests/subject_source_dcp_test.py`: a prize outside the ranked cap is drawable by
+seed, a prize inside it is not drawn twice, and an unnamed prize row is refused. Verified to FAIL against
+the `subjects:`-only draw.
+
+Doc drift closed in the same commit: `data/counterpoint/subjects/_readme.md` ("the listed order is the
+reachable library" and the `_readme.csv` `listed` flag both said a compose draws only the ranked span),
+`docs/Tier3_Design/sg_engaging_subjects_solution.md`'s density-neutrality note, and
+`subject_dcp_readme._row_for_prize`'s docstring.

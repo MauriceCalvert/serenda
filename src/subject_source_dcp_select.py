@@ -4,7 +4,8 @@
 Split from `subject_source_dcp` (M008): that module answers *produce a subject/pair for this
 brief*, which since the solo rung landed is often answered without touching a manifest at all (a
 product-A subject is COMPOSED on demand). This one answers the separate question the library path
-still asks -- given the committed rows of a frame, which one is this brief's -- through the ordered
+still asks -- given the committed rows of a frame, which one is this brief's. The committed rows
+are the UNION of the manifest's two spans (`_library_rows`), and then the ordered
 filters a row must survive: the INTRICACY rung over its stamped invertibility profile, the
 consort's PLAYABILITY, the register ARCH on the apex-seating weave path, and answer-cleanliness
 where the exposition sounds a countersubject against the answer. Then a seed index over what is
@@ -101,18 +102,50 @@ def _draw_binding(brief: ResolvedBrief) -> ConsortBinding:
         instruments=brief.instrumentation, actuators=(None,) * len(brief.instrumentation))
 
 
+def _library_rows(*, manifest: dict, manifest_path: Path) -> list[dict]:
+    """Every committed row of *manifest* -- the library a draw and a pin both see: the
+    `subjects:` span in its ranked order, then each `prizes:` row that span does not already
+    list, in prize order.
+
+    The library is the UNION of the two spans (#0497, operator ruling 2026-09-21). `prizes:`
+    is the grail stratum emitted WHOLE so the `--manifest-limit` cap cannot drop it; `subjects:`
+    is the ranked body CAPPED at that limit. A prize therefore appears in `subjects:` only when
+    its RANK floats it inside the cap -- an invertible frame ranks grail-first so every prize
+    does, but a LINE frame has no rung, its prizes scatter over the survivors, and the cap kept
+    1 of the 13 on the invention's own frame. Reading `subjects:` alone left the other twelve
+    reachable by a `--subject` pin and by no seed at all; it is the same defect
+    `subject_dcp_layered` was ruled out of on 2026-09-01.
+
+    Dedup is by `stem`, the row name this module already pins on -- a prize inside the cap is
+    listed VERBATIM in both spans, so without it the invertible frame would draw its 33 prizes
+    at double weight. Every committed row is named (operator ruling 2026-09-15), and an unnamed
+    one is refused HERE rather than silently dropping the whole prize span behind a `None` key.
+    """
+    subjects: list[dict] = manifest.get("subjects") or []
+    prizes: list[dict] = manifest.get("prizes") or []
+    for row in subjects + prizes:
+        assert isinstance(row.get("stem"), str) and row["stem"], (
+            f"row (seed {row.get('seed')}, {row.get('home_mode')}) in {manifest_path} "
+            f"carries no stem ({row.get('stem')!r}): the library is the union of the "
+            f"prizes and subjects spans and names a row to dedup them. Name the frame's "
+            f"rows with tools/dcp_finalize_manifest.py, then compose again."
+        )
+    listed: set[str] = {str(row["stem"]) for row in subjects}
+    return subjects + [row for row in prizes if str(row["stem"]) not in listed]
+
+
 def _select_row(
     *, manifest: dict, brief: ResolvedBrief, frame_dir: str, manifest_path: Path,
 ) -> dict:
-    """The library row this brief draws. A pinned `subject_stem` names one row
-    exactly (from any listed span -- prizes or ranked subjects), refused only when the
-    exposition needs an answer-clean pair and that row is not one; otherwise a
+    """The library row this brief draws, from the manifest's whole committed library
+    (`_library_rows`: both spans). A pinned `subject_stem` names one row exactly, refused only
+    when the exposition needs an answer-clean pair and that row is not one; otherwise a
     mode-filtered, seed-indexed draw (one row per frame/mode/seed)."""
     frame: dict = manifest["frame"]
+    library: list[dict] = _library_rows(manifest=manifest, manifest_path=manifest_path)
     require_answer_clean: bool = _recipe_needs_answer_clean(brief.exordium)
     if brief.subject_stem is not None:
-        listed: list[dict] = manifest.get("prizes", []) + manifest.get("subjects", [])
-        named: list[dict] = [r for r in listed if r.get("stem") == brief.subject_stem]
+        named: list[dict] = [r for r in library if r.get("stem") == brief.subject_stem]
         assert named, (
             f"pinned subject_stem {brief.subject_stem!r} is not in committed frame "
             f"{frame_dir!r} ({manifest_path}) -- check the stem, or re-mine/promote "
@@ -128,10 +161,7 @@ def _select_row(
             f"re-sweep and re-promote the frame (the sweep refuses such pairs)."
         )
         return named[0]
-    by_mode: list[dict] = [
-        row for row in manifest.get("subjects", [])
-        if row["home_mode"] == brief.mode
-    ]
+    by_mode: list[dict] = [row for row in library if row["home_mode"] == brief.mode]
     assert by_mode, (
         f"committed frame {frame_dir!r} has no {brief.mode} subject: re-sweep the "
         f"frame with a mode covering {brief.mode} and re-promote it."

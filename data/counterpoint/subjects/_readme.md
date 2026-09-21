@@ -10,12 +10,13 @@ here is hand-authored. A subject is key/mode-free invertible double counterpoint
 ```
 <metre>_<bars>bar_<harmonic_rhythm>_<N>v[_line]/
     subject_prizes.yaml     the ONE manifest: the --manifest-limit best-ranked subjects + the
-                            full prize span. COMPOSE reads it, and the layered CS2 sweep
-                            (--voices 3) reads it too, unioning the prize and subject spans;
+                            full prize span. COMPOSE reads it (unioning both spans), and the
+                            layered CS2 sweep (--voices 3) reads it too, the same way;
                             browsably small.
     _readme.csv             one row per library row, the browsable index: the subjects span
                             in ranked order, then the prizes not listed there; `prize` and
-                            `listed` flag the span (a compose draws only `listed` rows).
+                            `listed` flag the span (a compose draws EVERY row of the file --
+                            `listed` says only which span it was ranked into).
     provenance.json         git rev, sweep tallies and `subject_source` of the run that produced
                             the frame.
     prize_<key>_<seed>_<NN>.{mid,note,pdf,yaml}    rendered prize demos.
@@ -54,8 +55,13 @@ countersubject figures (§4.7, landed 2026-09-16 by operator ruling; its clash r
 since #0418), and `--invertible false` sweeps it. The manifest `frame:` header records `invertible`. The invention
 draws the line frame (`invertible: false`); every other shipped genre draws the invertible frame.
 
-**The listed order is the reachable library.** A compose draws only from the `subjects:` span, so an
-invertible frame's sweep ranks by intricacy RUNG (grail > tour_de_force > rich > ordinary). Inside a rung it alternates
+**The whole file is the reachable library** (#0497, operator ruling 2026-09-21). A compose draws from
+the UNION of the two spans -- the `subjects:` span in its ranked order, then the prizes that span does not
+list -- so a curated prize the `--manifest-limit` cap dropped is reachable by a seed and not only by a
+`--subject` pin. It was not: a LINE frame has no rung to float its prizes inside the cap, and the
+invention's own frame listed 1 of its 13, leaving twelve rows no seed could draw.
+**The listed ORDER still shapes the library**, because it decides which non-prize survivors get listed at
+all: an invertible frame's sweep ranks by intricacy RUNG (grail > tour_de_force > rich > ordinary). Inside a rung it alternates
 HEAD CLASSES at the Bach class shares, so the top `--manifest-limit` rows keep the class mix instead of
 the stretto-quality order (which favours run-shaped heads); inside a class it alternates NOTE COUNTS at
 the survivors' own shares, so they keep the density the composer made instead of the capability order's
@@ -127,7 +133,7 @@ tree no blind seed draw reads, which ACCUMULATES rather than being cleared, so a
 frame here can never delete one. A compose names it with `--subject-library imported --subject
 import_<name>_00`. See `data/counterpoint/imported/_readme.md`.
 
-## One manifest — the CS2 layerer unions its two spans
+## One manifest — every reader unions its two spans
 
 A sweep writes a single `subject_prizes.yaml` (operator ruling 2026-09-01; the retired
 complete `subject_all.yaml` is gone — the complete set OOMs structurally). It carries two
@@ -137,6 +143,16 @@ survivor**, so it reads this file and **unions** the two spans (deduped by subje
 which recovers every prize even when `--manifest-limit` truncates the subject span — the joint
 1-bar frame listed the top 500 of its 2,216 prizes. `--manifest-limit` therefore bounds only
 the non-prize tail the layerer sees; the prize span is always full.
+
+**The blind DRAW unions them too** (#0497, operator ruling 2026-09-21).
+`subject_source_dcp_select._library_rows` builds the compose pool as the `subjects:` span in
+ranked order plus each prize that span does not list, deduped by `stem` (the draw and the
+`--subject` pin therefore see one identical library). Until then the draw read `subjects:`
+alone while the pin read both, so a prize the cap dropped was pin-only — 12 of the invention
+line frame's 13, with no rung to float them inside the cap. A prize whose rank IS inside the
+cap is listed verbatim in both spans, so the dedup is what stops the invertible frame drawing
+its 33 prizes at double weight. Every committed row is named, and the union refuses an
+unnamed one rather than dropping the prize span behind a `None` key.
 
 ## The pipeline — search → (finalize) → promote
 

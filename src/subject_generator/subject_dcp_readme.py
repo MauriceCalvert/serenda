@@ -77,7 +77,8 @@ def _whole_note_decimal(value: Fraction) -> float:
 
 def _row_for_prize(prize: dict, *, is_prize: bool, listed: bool) -> dict[str, object]:
     """One `_readme.csv` row summarising a single manifest row, flagged by the spans it sits
-    in (*is_prize*: the prize span; *listed*: the `subjects:` span a compose draws from). The
+    in (*is_prize*: the prize span; *listed*: the ranked `subjects:` span). A compose draws from
+    BOTH spans since #0497, so `listed` records where the row was ranked, not its reachability. The
     stem names the row; a live sweep's rows are not stem-named until the end (write_top_n
     assigns stems), so an unnamed row falls back to its identity (`<mode>_<seed>`, not unique
     within a seed) -- the CSV can then be written alongside EVERY manifest rewrite, matching

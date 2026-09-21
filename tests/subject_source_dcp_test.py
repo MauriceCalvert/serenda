@@ -84,16 +84,23 @@ def _three_voice_library(tmp_path: Path, rows: list[dict]) -> Path:
     return root
 
 
-def _library(tmp_path: Path, rows: list[dict], frame: dict = _FRAME) -> Path:
-    """Write a committed one-frame library under *tmp_path* and return its root."""
+def _library(
+    tmp_path: Path, rows: list[dict], frame: dict = _FRAME, prizes: list[dict] | None = None,
+) -> Path:
+    """Write a committed one-frame library under *tmp_path* and return its root. *rows* is the
+    capped ranked `subjects:` span; *prizes* the full grail stratum a real manifest carries above
+    it (a prize inside the cap is repeated VERBATIM in both spans, one outside it is not)."""
     root: Path = tmp_path / "subjects"
     frame_dir: str = frame_dirname(
         metre=tuple(frame["metre"]), bars=frame["bars"],
         harmonic_rhythm=frame["harmonic_rhythm"],
         voice_count=frame.get("voice_count", 2), invertible=frame.get("invertible", True))
     (root / frame_dir).mkdir(parents=True)
+    manifest: dict = {"frame": frame, "subjects": rows}
+    if prizes is not None:
+        manifest["prizes"] = prizes
     (root / frame_dir / "subject_prizes.yaml").write_text(
-        yaml.safe_dump({"frame": frame, "subjects": rows}), encoding="utf-8")
+        yaml.safe_dump(manifest), encoding="utf-8")
     return root
 
 
@@ -178,9 +185,48 @@ def check_seed_draw_carries_the_row_stem(tmp_path: Path) -> None:
 
 
 def check_unnamed_row_is_refused(tmp_path: Path) -> None:
-    """FALSIFIABLE: every committed row is named (operator ruling 2026-09-15); a draw landing on
-    a row with no stem is refused with the finalizer named, never played anonymously."""
+    """FALSIFIABLE: every committed row is named (operator ruling 2026-09-15); a manifest holding
+    a row with no stem is refused with the finalizer named, never played anonymously. The library
+    is the two spans deduped BY stem (#0497), so the refusal fires while they are unioned."""
     root: Path = _library(tmp_path, [dict(_MAJ_A, stem=None)])
+    with pytest.raises(AssertionError, match="carries no stem"):
+        DcpSubjectSource(library_root=root).generate(
+            brief=a_brief(mode="major", home_key="C", metre=(4, 4),
+                          subject_length_bars=1, harmonic_rhythm="bar", seed=0))
+
+
+# --- the library is BOTH spans (#0497) ------------------------------------------------
+
+def check_a_prize_outside_the_ranked_cap_is_drawable_by_seed(tmp_path: Path) -> None:
+    """#0497 FALSIFIER: a prize listed in `prizes:` but truncated out of the capped `subjects:`
+    span is reachable by a blind seed -- the line frame's twelve best rows were drawable only by
+    a `--subject` pin. Seed 1 indexes past the one ranked row onto the prize; reading `subjects:`
+    alone wraps back onto the ranked row instead."""
+    root: Path = _library(tmp_path, [_MAJ_A], prizes=[_MAJ_B])
+    out: GeneratedSubjectPair = DcpSubjectSource(library_root=root).generate(
+        brief=a_brief(mode="major", home_key="C", metre=(4, 4),
+                      subject_length_bars=1, harmonic_rhythm="bar", seed=1))
+    assert out.subject_degrees == _MAJ_B["subject_degrees"]
+    assert out.source_stem == _MAJ_B["stem"]
+
+
+def check_a_prize_inside_the_cap_is_not_drawn_twice(tmp_path: Path) -> None:
+    """A prize whose rank floats it inside the cap is listed VERBATIM in both spans (all 33 of the
+    invertible frame's are), so the union dedups it by stem: the pool stays two rows and seed 2
+    wraps to pool[0]. Undeduped it would be three rows, drawing that prize at double weight and
+    landing seed 2 on the duplicate."""
+    root: Path = _library(tmp_path, [_MAJ_A, _MAJ_B], prizes=[_MAJ_B])
+    out: GeneratedSubjectPair = DcpSubjectSource(library_root=root).generate(
+        brief=a_brief(mode="major", home_key="C", metre=(4, 4),
+                      subject_length_bars=1, harmonic_rhythm="bar", seed=2))
+    assert out.subject_degrees == _MAJ_A["subject_degrees"]
+
+
+def check_unnamed_prize_row_is_refused(tmp_path: Path) -> None:
+    """FALSIFIABLE: the naming invariant covers the PRIZE span too, because the union dedups by
+    stem -- an unnamed prize would otherwise be silently dropped behind a `None` key rather than
+    drawn. Refused with the finalizer named, although the drawn row itself is named."""
+    root: Path = _library(tmp_path, [_MAJ_A], prizes=[dict(_MAJ_B, stem=None)])
     with pytest.raises(AssertionError, match="carries no stem"):
         DcpSubjectSource(library_root=root).generate(
             brief=a_brief(mode="major", home_key="C", metre=(4, 4),

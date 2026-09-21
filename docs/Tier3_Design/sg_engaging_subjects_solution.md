@@ -349,7 +349,8 @@ path today; it becomes the class-quota key. The currency distribution is per min
   manifest stamped `product: joint` is refused wherever it is read, before promotion writes anything.)*
 - `zones` become truthful for every row; the episode planner and exordium already read them.
 - **The listed order is density-neutral** (operator ruling 2026-09-15, measured the same day). A compose draws
-  `seed % n` over the listed `subjects:` span, so which survivors get listed IS the library. Rebuilding the
+  `seed % n` over the library -- the `subjects:` span unioned with the prizes it does not list (#0497,
+  2026-09-21) -- so which survivors get listed IS the non-prize library. Rebuilding the
   promoted complex 1-bar sweep's composed population exactly (every logged survivor found in it) showed that
   certification passes 98% of composed subjects without thinning them (7.85 notes), while the rank listed
   6.79 notes from a 7.91-note survivor pool and doubled the five-notes-or-fewer share to 18.8%. Two keys did
