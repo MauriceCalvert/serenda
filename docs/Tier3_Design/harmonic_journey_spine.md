@@ -364,6 +364,31 @@ mined shape.
 are rare and IV-weighted, most tonicizations oblique (~13% explicit-V), predominant = subdominant
 sevenths. Flags the elided pivot as ~5× over-aggressive.
 
+**6.5 MEASURED 2026-09-21 (#0385) - the per-piece BAR-COUNT population, and why it is not drawn.**
+`journey_planner._TOTAL_BARS_MIN/MAX` carried "the mine has size stats but not a per-piece
+bar-count population yet (S6)". That blocker is FALSE: the `motion_preludes` slice's own 20
+movements, resolved BY CATALOGUE against the rebuilt corpus (the staged `provenance.json` ids are
+from a 2026-08-03 generation and no longer address the same music), give
+
+    15 16 18 18 18 19 19 19 20 20 26 27 28 28 29 33 34 35 35 39
+
+median_low **20**, mean **24.8**, p10 **18**, p90 **35**, and `MAX(tKeyArea.bar_hi)` agrees with
+`MAX(vNoteStrict.bar)` on **20 of 20**. There is **no spine**: the commonest count is 18 and 19 at
+**3/20** each, and 21-25 bars is a hole at **0/20** - the population is two clusters, 15-20 (10/20)
+and 26-39 (10/20). The authored window 16-32 puts about 29% of its mass in that hole and never
+reaches 33-39, which 5/20 of the slice occupies.
+
+**The NEGATIVE result, and it is the one that matters:** substituting this population for the
+window would change nothing about length. `plan_journey` is called from inside
+`device_schedule_spine.spine_phase_keys`, which is already holding `total_bars` -
+`schedule_key_journey` takes `body_bars` off the device walk and adds the appended close before
+the journey exists - and every phase start is mapped `round((b - 1) * piece_total_bars /
+journey.total_bars) + 1`. Only the ratios survive; the journey's total is the DENOMINATOR the
+mined station proportions are rounded to, a mechanism parameter D018 does not reach. Drawing 39
+instead of 32 does not make a prelude 39 bars long, it changes which bar a phase boundary rounds
+to. The population is recorded here so the next reader does not re-mine it; it becomes the
+LENGTH only when S4 wiring item 3 is built, and that is the item, not the window.
+
 **Still to mine (3) — DE-PRIORITIZED by the §2 calibration:**
 3. **Transformation vocabulary + ordering** — how a single germ is transformed across a real
    prelude. The calibration showed the lead's contour already varies (via harmony) and its rhythm is

@@ -13,8 +13,7 @@ rescales these phase boundaries onto the piece length, which `piece_total_bars` 
   (T1) which backbone shape to draw (here: weighted by corpus count, mode-matched);
   (T2) which interior goals tonicise into key areas vs stay functional (here: every interior
        non-tonic tonicises, so the pivots have work; the opening/closing tonic stays home);
-  (T3) the total length and its allocation (here: a grounded range, split by the mined
-       station bar-proportions). The length distribution is not yet mined (S6 item pending).
+  (T3) the allocation of the phase budget (here: split by the mined station bar-proportions).
 The alphabet and proportions ARE mined; only the composition policy above is provisional.
 """
 from __future__ import annotations
@@ -27,8 +26,21 @@ from planner.journey_vocabulary import Backbone, JourneyVocabulary
 from theory.harmony_scale import parse_key
 
 _JOURNEY_RNG_SALT: int = 0x101E
-# v1 total-length window (bars). PROVISIONAL (T3): replace with a mined prelude-length
-# distribution -- the mine has size stats but not a per-piece bar-count population yet (S6).
+# The DENOMINATOR of the phase-proportion grid, in notional bars -- never a piece length.
+# `device_schedule_spine.spine_phase_keys` calls this planner with the piece length ALREADY
+# decided (`schedule_key_journey` takes `body_bars` from the walk and adds the appended close)
+# and maps every phase start b to `round((b - 1) * piece_total_bars / journey.total_bars) + 1`,
+# so only the RATIOS survive and this number is the resolution the mined station proportions
+# are rounded to. A mechanism parameter, the fourth thing D018 does not reach.
+#
+# The blocker this comment used to record -- "the mine has size stats but not a per-piece
+# bar-count population yet (S6)" -- was MEASURED FALSE on 2026-09-21 (#0385). The slice's own
+# 20 movements, resolved by catalogue against the rebuilt corpus, give bar counts
+# 15 16 18 18 18 19 19 19 20 20 26 27 28 28 29 33 34 35 35 39 (median_low 20, mean 24.8,
+# p10 18, p90 35; `MAX(tKeyArea.bar_hi)` and `MAX(vNoteStrict.bar)` agree on 20 of 20). That
+# population is recorded in harmonic_journey_spine.md S6 and is NOT drawn here: substituting it
+# would change which rounding each phase boundary takes and nothing else, because the journey
+# does not own the length. Making it a length is S4 wiring item 3, still unbuilt.
 _TOTAL_BARS_MIN: int = 16
 _TOTAL_BARS_MAX: int = 32
 # degree -> functional station-type, read off the mine's station_degrees (tonic: I/iii/vi,
@@ -129,8 +141,9 @@ def _tonicises(*, tok: str, index: int, n: int) -> bool:
 def _allocate_bars(
     *, goals: list, vocabulary: JourneyVocabulary, rng: random.Random,
 ) -> list[int]:
-    """(T3) Split a drawn total length across the phases by their station-types' mined
-    bar-proportions, each phase at least one bar, summing to exactly the drawn total."""
+    """(T3) Split the drawn grid budget across the phases by their station-types' mined
+    bar-proportions, each phase at least one bar, summing to exactly that budget. The budget is
+    a proportion DENOMINATOR, not a length -- see `_TOTAL_BARS_MIN`."""
     total: int = max(rng.randint(_TOTAL_BARS_MIN, _TOTAL_BARS_MAX), len(goals))
     weights: list[float] = [
         vocabulary.station_budget[_STATION_OF_DEGREE[g.degree]].median for g in goals
