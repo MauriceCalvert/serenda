@@ -3,7 +3,7 @@ id: 414
 slug: duetto-c1018-bob-broken-seams-and-clashes
 severity: medium
 disposition: open
-scope: episode.render_certified_exchange, episode.render_certified_arpeggio, episode.solver_pair, driver_pipeline._render_episodes
+scope: counterpoint.arpeggiate, episode.render_certified_arpeggio, episode.render_certified_exchange, episode.render_repetition, register_authority
 rules: [L004, R015, D012]
 blocked_by: []
 ---
@@ -160,3 +160,158 @@ from the PLAN (`driver_spans.planned_stamp_pitches` -- the adjacent entry and ca
 own statement), and it is exact at every seam measured, the stretto follower's truncated line
 included. Nothing about this finding's own diagnosis changed: #0518 moved no note, so the seams
 described here are unchanged and still need their own fix.
+
+## THE SEAM IS THE REP JOINT, NOT THE EPISODE'S ENTRY SEAM, AND THE HOLE IS AN OCTAVE (2026-09-21)
+
+### A live repro, on a piece Bob refused blind
+
+`duetto G/1005` composes error-clean on master (49 bars, 732 notes, 0 errors, 2 warnings) and an
+isolated blind Bob read REFUSED it, naming bar 43 as the single worst fault:
+
+> *"Bar 43, beat 3.5 into beat 4: the lead voice drops a bare descending ninth (B4 -> A3) in the
+> middle of a running figure, with no rest and nothing covering the join, and simply continues the
+> same two-note oscillation an octave lower -- it is a leap/seam that is too wide and wholly
+> unprepared, and it is the point from which the piece never recovers."*
+
+He named four more uncovered leaps in the same piece: bar 4 (-15), bar 17 (-12), bar 33->34 (-10),
+bar 36 (-11). The old `prize_C_22_56` repro stays dead; this one replaces it.
+
+```
+.venv\Scripts\python.exe tools\compose.py --genre duetto --home-key G --seed 1005 --out output\f0414 --no-annotate --no-pdf --mechanical
+```
+
+### All five are ONE event: the joint between two episode REPETITIONS
+
+Attributed by the trace's own rep spans, exact:
+
+| Bob's bar | offset | interval | the joint |
+|---|---|---|---|
+| bar 4  | 3.75  | 79 -> 64 (-15) | rep 0 -> rep 1, certified arpeggio -> certified arpeggio |
+| bar 17 | 16.75 | 81 -> 69 (-12) | rep 0 -> rep 1, certified arpeggio -> certified arpeggio |
+| bar 34 | 33.00 | 83 -> 73 (-10) | entry -> rep 0, transform |
+| bar 36 | 35.25 | 75 -> 64 (-11) | rep 2 -> rep 3, certified arpeggio -> certified exchange |
+| bar 43 | 42.75 | 71 -> 57 (-14) | rep 0 -> rep 1, certified arpeggio -> certified arpeggio |
+
+**Four of the five are INTERNAL joints** (rep k -> rep k+1), which is the half this finding has
+never measured: `tools/probe_episode_seam_leap.py` reads `rep 0` only, so the previous entry's
+table -- and its conclusion that the certified arpeggio is the well-behaved realiser because it
+alone reads the arrival register -- is about the one joint in an episode where the fault mostly
+is NOT. At internal joints the arpeggio misbehaves at the same rate as everything else.
+
+**This also refutes a claim made above.** The previous entry argued that seating the exchange from
+the arrival alone would "leave every later rep at `opening_octave`, a cliff INSIDE the episode
+**where there is none today**." There are cliffs inside episodes today -- bars 4, 17, 43 are three
+of them, in the arpeggio path, on master. That sentence must not be used again to gate work.
+
+### The corpus half: Bach's sequence units INTERLOCK; ours do not
+
+`tools/probe_sequence_joint_register.py` (added with this entry) measures ONE statistic on both
+corpora. A UNIT is what a sequence repeats: one BAR of a mined sequence run for Bach
+(`data/mined/<slice>/sequence_spans.yaml` + `decorated/`), one episode REPETITION for us. At each
+joint, do the two units' pitch ranges in that voice OVERLAP?
+
+| consecutive units, one voice | Bach duetti | Bach inventions | ours, 8 pieces |
+|---|---|---|---|
+| registers OVERLAP | **91.1%** (326/358) | **94.1%** (447/475) | **80.8%** (455/563) |
+| DISJOINT, median hole | **2 st** | **2 st** | 3 st |
+| DISJOINT, widest hole | 11 st | 10 st | **18 st** |
+
+Our pool: duetto G/1005 + C/1014, C/1016, C/1019 + G/1002, invention G/1000-1001, sinfonia C/1000.
+
+Bach's register travel happens INSIDE the unit, so consecutive units interlock; ours happens at
+the joint. That is Bob's sentence measured -- *"the upper line changes octave by falling off a
+cliff rather than by being led there"*.
+
+**Size is NOT the rule, and the corpus refuses a threshold independently of L030.** Bach's
+sequence-joint melodic interval has a median of 2 st but reaches 22 st (BWV 777 alto, bar 10->11);
+3.9% of duetto joints and 11.4% of invention joints are >= 10 st. Two hypotheses were tested and
+both FAILED: Bach's big joints are not octave-exact (14% in duetti), and they are not the figure's
+own repeated gesture either (one-off in 7 of the 8 invention runs that carry one). So neither a
+leap bound nor a consistency rule separates us from Bach. This is a second, independent
+confirmation of #0435's and #0518's refusals -- **do not re-propose a threshold on the joint.**
+
+### The root: the incoming repetition is placed ONE OCTAVE off
+
+**25 of the 49 joints of >= 9 st between units of >= 3 notes (51%) would overlap the outgoing unit
+by >= 2 st -- Bach's own median disjoint hole -- if the incoming figure simply moved ONE OCTAVE.**
+It is not a drift to be smoothed; it is a discrete wrong octave. Worst cases:
+
+```
+duetto C/1016    77-89 then 69-81 (-20)  compound carrier  -> compound carrier
+invention G/1000 62-69 then 69-81 (+19)  certified arpeggio -> transform
+duetto G/1005    54-61 then 69-74 (+17)  certified arpeggio -> transform
+duetto G/1005    67-71 then 57-62 (-14)  certified arpeggio -> certified arpeggio  <- Bob's bar 43
+```
+
+Read from source, not inferred:
+
+1. `counterpoint.arpeggiate` seats every note of a rep inside ONE fixed one-octave band -- its own
+   docstring: *"the register TRAVELS only as the caller moves the frame between reps"*, and the
+   within-rep re-root was deliberately RETIRED. So an episode's whole register travel is emitted
+   as N-1 risers at the rep joints and zero travel inside a rep.
+2. `render_certified_arpeggio._register_frame` samples the arrival->departure interpolation ONCE
+   PER REP, at `rep_mid=(frame.rep_onset + frame.rep_end)/2 - ctx.episode_onset`, and holds it.
+   The riser is about `(departure - arrival)/N`. For bar 43: arrival 74 (D5, bar 42 beat 4),
+   departure 55 (G3, the bar-45 stretto entry), N=2 -> a predicted centre riser of **-7.1 st**;
+   the realised band-median riser is **-10**.
+3. The realised NOTE joint is -14, not -10, because `_pl_for_degree(m, frame_deg, near=0)` places
+   the figure's first member -- always the slot ROOT (`_ARPEGGIO_VARIANTS`: *"All four start on
+   the ROOT"*) -- in the octave nearest the FRAME, never near the previous rep's close. The
+   continuity term reaches it only through `_carrier_pls`, whose reach
+   `_HALF_LADDER + _EDGE_HYSTERESIS = 4` pitch levels is a HARD bound: when the frame has moved
+   enough to matter, the previous close is out of reach and cannot pull the figure back.
+   **Nearest-octave rounding turns a 4-semitone frame drift into a 12-semitone leap.** Bars 4 and
+   17 are exactly this: predicted centre riser -3.8 st each, realised -7.0 and -12.0.
+
+So it is ONE mechanism -- *every repetition picks its own octave from its own authority, and the
+previous repetition's close is a soft preference inside a hard band that cannot reach an octave* --
+with two aggravating terms:
+
+- **The authority CHANGES between adjacent reps.** A joint where the realiser changes is disjoint
+  about half the time; where it does not, about a sixth:
+
+```
+certified arpeggio -> certified exchange    26 joints  13 (50%)
+certified exchange -> certified arpeggio    24 joints  13 (54%)
+certified arpeggio -> certified arpeggio   184 joints  32 (17%)
+compound carrier   -> compound carrier     222 joints  35 (16%)
+certified exchange -> certified exchange    44 joints   6 (14%)
+```
+
+  The arpeggio seats from the seam-interpolated frame, the exchange from `spec.opening_octave`,
+  the transform from its own planner octaves. Mid-episode they disagree by an octave.
+  Bob's bars 34 and 36 are both this term.
+- **Within one authority, the frame is re-sampled every rep** (term 2 above). Bars 4, 17 and 43.
+
+### Why NOTHING was built, and what must not be tried
+
+The cure is **not reachable from `src/episode/`**. The octave is chosen in
+`counterpoint.arpeggiate` (`_pl_for_degree`, `_carrier_pls`, `_cell_root_pl`); the episode
+renderer only supplies the frame, and no frame value prevents a rounding flip. The two obvious
+edits are both already refused in writing:
+
+- **Seating the rep's opening root against the previous close instead of the frame.** The module's
+  docstring records that a *"nearest the previous root"* walk *"ratchets an octave per I-iii-V-I
+  cycle"* -- drift, which is precisely what the hard `_carrier_pls` bound exists to prevent.
+- **Widening `_EDGE_HYSTERESIS` or `_HALF_LADDER`** so continuity can reach an octave. That is the
+  knob the method forbids, and it dissolves the band that makes the carrier state its chords.
+
+What the measurement actually asks for is a **per-episode octave LEDGER for each voice**: one
+octave fixed for the voice across the whole episode, inside which the frame may travel freely and
+every realiser -- arpeggio, exchange, transform, compound carrier -- must seat. That removes the
+authority change (term 1) at source and bounds term 2 by construction. It is register-authority
+design (`register_authority.md`), it touches all four realisers, and its blast radius is every
+episode of every genre. **It needs its own session and the ear; it is not an episode-renderer
+edit and it must not be attempted as one.**
+
+`scope` updated: the fault is not confined to `render_certified_exchange` /
+`render_certified_arpeggio` / `solver_pair`, and `driver_pipeline._render_episodes` is not where
+it lives.
+
+### Measured and clear
+
+- `duetto C/1014, C/1016, C/1019, G/1002` and `G/1006` all crashed on `8e049d95` with D008
+  (*"co-onset notes of unequal duration"*). `84b38847 fix(#0500): grant the overhang at the SEAT`
+  landed during this session and all of them compose clean again. Not this finding's, fixed.
+- `duetto G/1005` is byte-identical on `8e049d95` and `84b38847` (49 bars, 732 notes, 0 errors),
+  so bar 43 is untouched by tonight's #0500 work.

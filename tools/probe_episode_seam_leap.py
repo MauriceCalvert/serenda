@@ -25,6 +25,12 @@ rep-0 realiser that reads the episode's arrival register at all
 predecessor-blind, which `register_authority.md` S1.2 names as the duetto-crash mechanism -- and
 both leap.
 
+**This measures REP 0 ONLY, and rep 0 is mostly not where the fault is** (#0414, 2026-09-21). Four
+of the five leaps blind Bob named in duetto G/1005 are INTERNAL joints, rep k -> rep k+1, and at
+those the certified arpeggio is disjoint as often as anything else -- so the split in the table
+above is about the episode's entry seam, not about which realiser behaves. For the internal joints
+read `tools/probe_sequence_joint_register.py`, which measures the same pieces against Bach.
+
 Mechanical only: it reports where the seams are, never whether they belong there.
 """  # lawcheck: M008 a measurement script -- one function per statistic
 import csv
