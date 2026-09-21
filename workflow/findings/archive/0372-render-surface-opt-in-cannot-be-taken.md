@@ -2,11 +2,10 @@
 id: 372
 slug: render-surface-opt-in-cannot-be-taken
 severity: medium
-disposition: open
+disposition: wontfix
 scope: surface.surface_render
 rules: []
 blocked_by: []
-assignee: operator
 ---
 
 # The surface algebra's opt-in cannot be taken: `render_surface` asserts a head and an AriosoPlan no production planner draws
@@ -156,3 +155,20 @@ A precondition belongs to the primitive that READS the input.
 No compose was run and none was warranted: no file in `data/genres/` declares a `surface:` block, so
 `brief.surface` is `None` for all 19 genres and `render_model_body` never reaches `render_surface`.
 The change cannot move a note in any genre.
+
+## Resolution -- the dances stay shelved, so this stays shelved (operator ruling, 2026-09-21)
+
+No code. Two rulings he had already given answer this one between them: the dance genres are
+shelved, and this machinery is revived only when they are.
+
+The drain parked it asking a real question -- what a dance's lead line IS, a head-derived line
+drawn from the subject generator or a new deployment primitive with its own contour source -- but
+that is the dance unshelving's FIRST question, not a patch to take now. Nothing that plays today
+touches this code, and nothing sounds different either way.
+
+Deleting the dormant code was also refused: 18 files that nothing can reach cost nothing to keep,
+the dance work would rebuild them from the design doc anyway, and he had already declined this
+keep-or-delete call once.
+
+**Re-open this only in the same breath as the dances.** The tune-source question re-asks itself
+then, with the design doc beside it.

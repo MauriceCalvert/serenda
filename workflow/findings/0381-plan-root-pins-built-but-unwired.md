@@ -131,4 +131,29 @@ that the CHANNEL is the work -- planner emits pins, they ride the plan, the fami
 has now answered. `root_pin.md` Stage 5 (the checker throw) stays abandoned and
 `chord_not_stated` remains a warning; that is not reopened here.
 
+### Refined the same day, after the drain widened the repro
+
+The question above was put to him as "wire / hold / retire" and he answered WIRE. The drain session
+then showed (commit `74f5cd44`) that there are TWO wirings and they are not equivalent, so the
+question was re-put at the right level and this is his answer:
+
+**CARRY THE PER-FAMILY ONSET RULE AS PLANNER DATA. Note-identical by construction.**
+
+Nothing sounds different, so no listen is owed -- which also means the "needs the ear, not a
+byte-neutral wire" line in this finding's own body is true of the OTHER wiring, not of this one.
+It is the shape `prelude_voices.md` S1.0 (2026-09-18) already picked.
+
+Wiring `plan_root_pins` AS BUILT is NOT taken now: it pins every slot start and does move notes.
+That remains a separate, later decision, and it is not reopened by this ruling.
+
+So the deliverable is the consolidation: the root-statement decision stops having FIVE inline homes
+in the executor (`spun_support:190`, `spun_suspension:167`, `spun_leapbass:94`, and `spun_peer:245`
+spelling it a fourth way as `is_downbeat and fig_is_upper`) and becomes one planner-emitted fact
+the families read. A009 stands: the executor must not import the planner, so the channel is
+planner -> plan-carried object -> realizer. `root_pin.md` Stage 5 (the checker throw) stays
+abandoned; `chord_not_stated` remains a warning.
+
+**PROVE the note-identity** rather than asserting it: compose a spread of seeds across the affected
+genres and show the output is unchanged. If any note moves, that is a surprise and a hard stop.
+
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

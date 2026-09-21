@@ -2,11 +2,10 @@
 id: 521
 slug: the-register-frame-mines-the-joint-hand-gap-and-reads-only-the-marginals
 severity: high
-disposition: open
+disposition: wontfix
 scope: planner.register_frame_draw / register_script_costs / register_script_solve (the DP places each voice from its own marginal), data/mined/<slice>/register_frame.yaml (`gap_q`, mined and read by nothing)
 rules: [L003]
 blocked_by: []
-assignee: operator
 ---
 
 # The register frame mines Bach's inter-hand gap and then places each hand from its own marginal, so the one joint fact it measured is thrown away
@@ -156,3 +155,29 @@ premise and of #0520's ruling, the falsifiable target and its instrument
 (`tools/probe_hand_gap.py`), and the doc drift: `register_script_solve`'s docstring,
 `register_authority.md` §7 item 8 and `register_authority_specs.md` §4.4 all claimed that "the
 steadiness the ear asks for comes from the SEAT obeying the plan (S4)" and no longer do.
+
+## Resolution -- the DIRECTION is abandoned (operator ruling, 2026-09-21)
+
+No code. `wontfix` is terminal-by-decision, and the decision is the direction's.
+
+**The plan-governed entry seat is dropped from the imitative path.** The feature was built to cure
+a lurch the corpus says we do not have: `tools/probe_hand_gap.py` puts master at 10.3 / 17.5 / 23.3
+against Bach's 10.8 / 18.0 / 25.1 -- inside a semitone at every quantile, within-piece spread
+included. The drain then measured both candidates against that target and found it **does not rank
+them**: master sits slightly close at the top, the plan-driven version slightly wide at the bottom,
+one to two semitones apart in opposite directions. Building to close that is chasing statistics,
+not nice music.
+
+What survives, and it is the real point: Bob has twice said unprompted that the gulf he hears is in
+the LINES, not in how far apart the hands sit -- *"the two hands are being written against a shared
+chord rather than against each other"* and *"the subject contains one conjunct step in ten notes
+... the line has to be able to sing first."* That is W7's territory, and the effort goes there.
+
+**Consequences.** The register campaign's last build item closes with this. #0466 was already
+`superseded` into this finding and stays so. The branch `s/w5-entryseat` -- the built-and-measured
+entry seat, whose own commit says "do not merge as built" because it moves every quantile 2-3
+semitones WIDER -- is discarded with the direction; its tip was `0f499e8b` (parent `7f809165`),
+recorded here so it is recoverable from the reflog until gc if the direction is ever revived.
+
+`gap_q` stays in `data/mined/<slice>/register_frame.yaml`, mined and unread. That is now a
+deliberate state, not an oversight: it is the measurement that proved the work unnecessary.

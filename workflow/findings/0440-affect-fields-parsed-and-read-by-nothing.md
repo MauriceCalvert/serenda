@@ -6,7 +6,6 @@ disposition: open
 scope: brief, data.rhetoric
 rules: []
 blocked_by: []
-assignee: operator
 ---
 
 ## Problem
@@ -116,3 +115,29 @@ at all — wiring any of those is a new generator, not a wire, and would be its 
 Unblocks: nothing is blocked ON this; it is the affect layer's last untruth, and the queue keeps
 re-discovering it (#0375, #0397, #0419 and now #0506 all brushed past it). Deciding it once stops
 the rediscovery.
+
+## Operator ruling 2026-09-21
+
+**DELETE ALL FOUR.** `contour`, `notes_per_bar`, `sequenceability_weight` and the whole
+`interval_vocabulary` block go -- from the affect data, from the brief, from the resolver's
+threading and from its validation. Not a note changes anywhere.
+
+Wiring the busyness knob is REFUSED: it would mostly repeat what the affect's rhythm setting
+already does, and it would replace today's per-seed variety with a fixed band per mood -- fewer
+pieces, not better ones.
+
+**The second ruling, which the drain correctly said was hiding inside the first: BREAK THE OLD
+BRIEFS.** `brief_keys.RECORDED_KEYS` names all four and `brief_recorded.assert_recorded_agree`
+iterates that set, so deleting them makes an already-written `.brief` unloadable as INPUT. Accepted
+deliberately: exactly three such files exist in the repo, nothing re-loads them, and keeping four
+dead words legal in the vocabulary just to preserve that would leave the next reader tripping over
+them. Drop them from `RECORDED_KEYS` in the same change.
+
+Also name-and-leave, do NOT fix here (they are outside this territory and each is its own claim):
+`domain_brief.py:59` says the BPM comes from "tempo_term x metre x notes_per_bar" while
+`planner/tempo.py:89` computes its own; `domain_instrument.py:14` says "clamped at generation" and
+nothing clamps; `domain_subject.py:160` says cells are "weighted by sequenceability_weight" and
+nothing weights them. The dead chain below `notes_per_bar` -- `rhythm_shape._derive_zone_note_counts`,
+unreachable because the one production caller passes `note_count_range` -- goes WITH the field.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
