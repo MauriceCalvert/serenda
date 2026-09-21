@@ -8,7 +8,8 @@ so a change committed there reaches nobody and, worse, makes ``maurice`` diverge
 so the follow-step (`merge --ff-only master`) every other session runs refuses.
 
 This tool closes that gap. Run on every commit (the ``post-commit`` hook) and on
-demand (``sync.cmd``), it promotes the ``maurice`` tip onto ``master`` with a
+demand (``ship`` on a clean tree, which is the whole of the retired ``sync.cmd``),
+it promotes the ``maurice`` tip onto ``master`` with a
 compare-and-swap ref move -- ``master`` is never checked out, the working tree is
 never touched -- so the operator's change is on the shared line the instant he
 commits, and every worktree picks it up on its next ``git rebase master``.
@@ -24,9 +25,10 @@ Everything here is pure git plumbing (no project import), so the hook needs no
 virtualenv and runs under git's bundled sh on Windows.
 
 Usage:
-    python workflow/tools/git_publish.py            (manual promote / sync)
+    python workflow/tools/git_publish.py            (manual promote)
     python workflow/tools/git_publish.py --from-hook (quiet when nothing to do)
-    sync.cmd                                         (from the repo root, shim)
+    ship                                             (the operator's entry: a
+                                                      clean-tree ship promotes)
 """
 from __future__ import annotations
 
@@ -136,7 +138,7 @@ def _print_conflict_help(target: str) -> None:
         f"[publish] The rebase is left in progress. To finish:\n"
         f"[publish]   1. resolve the conflicted files, then `git add` them\n"
         f"[publish]   2. `git rebase --continue`  (repeat until the rebase ends)\n"
-        f"[publish]   3. `sync.cmd`                (promotes the result to {target})\n"
+        f"[publish]   3. `ship`                    (promotes the result to {target})\n"
         f"[publish] Or abandon it with `git rebase --abort` and reconcile by hand.",
         file=sys.stderr,
     )
@@ -181,7 +183,7 @@ def promote(toplevel: Path, *, from_hook: bool) -> int:
 
     # L016: see _print_conflict_help.
     print(f"[publish] could not promote to {INTEGRATION_BRANCH} after "
-          f"{MAX_PROMOTE_ATTEMPTS} tries (persistent race); rerun sync.cmd",
+          f"{MAX_PROMOTE_ATTEMPTS} tries (persistent race); rerun ship",
           file=sys.stderr)
     return 1
 

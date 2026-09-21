@@ -74,9 +74,13 @@ CAS. Rewriting `maurice`'s history this way is safe *here specifically* — the 
 `maurice` has no upstream, and nothing branches off it, so the rebase only ever replays the
 operator's own just-made commits. The one thing it cannot resolve is a genuine **content conflict**
 (the operator's change and another session's touching the same lines): there it leaves the rebase
-in progress and prints how to finish — resolve, `git rebase --continue`, then `sync.cmd`.
-`sync.cmd` is the manual entry to the same logic — run it to force a promote, or to finish a
-conflicted reconcile.
+in progress and prints how to finish — resolve, `git rebase --continue`, then `ship`.
+
+That last step is not a formality. `post-commit` **does** fire on `git rebase --continue`
+(measured 2026-09-21), but with HEAD **detached**, so the hook's `symbolic-ref` branch guard
+makes it a no-op and nothing promotes. `ship` on a clean tree is the ask that finishes the
+job: it commits nothing and promotes (below). **`sync.cmd` is RETIRED** — that fold
+replaced it. `git_publish.py` stays: it is the engine both the hook and `ship` run.
 
 Install the hook once (hooks are shared, so this covers the main checkout and every worktree at
 once — do it when no session is mid-commit):
@@ -88,13 +92,29 @@ python workflow/tools/install_git_hooks.py
 ### The operator's one-word commit: `ship`
 
 `ship` (`ship.cmd` → `workflow/tools/git_ship.py`) is the whole share-my-work gesture in one word:
-it stages the **tracked** changes in the main checkout, commits them (an auto message naming the
+it stages **every** change in the main checkout, commits them (an auto message naming the
 files, or `ship "your message"`), and the `post-commit` hook above promotes the result to
 `master`. So the operator never types `git add`, never writes a routine message, never touches
-`master`. It stages tracked modifications only (`git add --update`), never untracked files — the
-main checkout carries untracked data blobs and orphan frames that must stay out of git, and a
-new file is shared deliberately (`git add` it, then `ship`). It refuses off `maurice`; a worktree
-session commits on its own `s/<topic>` branch.
+`master`. It refuses off `maurice` — which INCLUDES a detached HEAD, so a conflicted
+reconcile must be finished before it will do anything; a worktree session commits on its own
+`s/<topic>` branch.
+
+With **nothing to commit it promotes** rather than reporting nothing (operator ruling
+2026-09-21). A promote without a commit is a real need — it is how a conflicted
+auto-reconcile ends — and it used to be a second command, `sync.cmd`. It is the same
+intention, *put my work on master*, so it is the same word: `ship` on a clean tree runs
+`git_publish.promote` and prints what it moved.
+
+The stage is **blanket** — `git add --all`, so modifications, deletions and NEW files all go
+(operator ruling 2026-09-21, replacing the earlier tracked-only `git add --update` that made a
+new file a two-step). The point of the ruling is that `.gitignore` becomes the SINGLE place
+deciding what stays out of git, instead of that decision being split between a file and a tool.
+The main checkout's bulk is ignored there by name already — `/corpus/*.db`, `/output/`,
+`/publish/`, `/out/`, `/samples_full/`, the generated `corpus/samples/` and `corpus/subjects/`
+trees, the unbounded `subject_all.yaml` dumps — so a blanket stage cannot reach it. **If
+something must stay out of git, it goes in `.gitignore`; there is no longer a second gate.** The
+safety half is that `ship` NAMES every path it newly tracks on stdout before committing, so a
+wrong sweep is visible the moment it happens rather than found later in the history.
 
 ### A session bringing `maurice` up to `master`
 

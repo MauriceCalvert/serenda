@@ -1,0 +1,237 @@
+# Sérenda Project Guide — Codex
+
+Everything here is binding. Nothing is auto-loaded: **read a file below when the work
+touches it**, not at startup.
+
+| Read when | File |
+|---|---|
+| Always, before your first change | `workflow/way_of_working.md` — analysis-first, predict-before-run, one confirming compose, stop on surprise. **Governs everything below.** |
+| Any rule question | `docs/Tier1_Normative/laws.md` — falsifiable checkers + named review-gates |
+| Any terminology question | `docs/Tier1_Normative/vocabulary.md` — **wins every terminology disagreement; fix the other doc** |
+| Deciding what causes what | `docs/Tier1_Normative/ontology.md` — the six causal layers, top-down |
+| Anything genre-shaped | `docs/Tier1_Normative/axes.md` — **authoritative on the genre model** |
+| Encoding / accepted values | `docs/Tier1_Normative/definitions.md` |
+| BNF, YAML file grammars | `docs/Tier1_Normative/grammar.md` |
+| Diagnosing architecture | `workflow/chaz.md` |
+| Judging music | `workflow/bob.md` |
+| Parsing `.note` | `corpus/samples/README.md` |
+| Compose / render / engrave / publish | `workflow/runbook.md` — the command cheat-sheet |
+| Worktrees, integration, prune | `workflow/git_sop.md` |
+| Corpus schema in full | `docs/Tier3_Design/canonical_entity_model.md` |
+| Subjects, the counterpoint solver, the DCP library | `docs/Tier3_Design/counterpoint_solver_legal_set.md` — the live authority (legality = the subject-hard set; preference is the objective; subjects are composed, then frozen) + the committed library under `data/counterpoint/subjects/_readme.md`. The Tier4 `subject_{generator,scorer,checker,library}` specs and `src/subject_generator/rules.md` are SUPERSEDED |
+| What to build, and who decides what | `docs/Tier3_Design/planner_authority.md` — **the live design.** Its `_measurements` companion holds every number; its `_rejected` companion holds what must not be re-proposed. `harmonic_grammar_campaign.md` is superseded for direction and kept as the measurement log |
+
+If there is no instruction from the user, run `todo.cmd` and propose the top READY finding.
+
+## Musical Analysis
+
+Analyse the **corpus DB**, never the `.note` samples (ruling 2026-07-10). `.note` is for
+**gesture/head-motif work only** — read `corpus/samples/README.md`. The corpus source
+material lives under `corpus/` (main-checkout only): `corpus/samples/<composer>/` are the
+per-piece openings, `corpus/subjects/<composer>/` the extracted subject+bass, beside the DBs.
+
+**Bach = `corpus/canonical.db`.** `bach.db` is RETIRED: read-only provenance, never written,
+never analysed. Full schema in `canonical_entity_model.md`; the load-bearing facts:
+
+- One chain, every arrow a foreign key:
+  `tNote -> tActuator -> tMovement -> tFile -> tWork -> tCatalog -> tComposer`.
+  The half-open tick-window read is **GONE** — join, never `tick_lo <= onset_tick < tick_hi`.
+- The **movement** is the unit and belongs to its FILE. Which to read is `tMovement.preferred`;
+  `tMovement.ordinal` is position in the WORK. `vMovement` = header surface (preferred only),
+  `vNoteStrict` = note surface. There is deliberately **no `vPiece`** — the name is poisoned so
+  a stale legacy reader fails loudly.
+- Below a movement is the **ACTUATOR** — one producer of sound. `tActuator.ordinal` is MIDI
+  order, **NOT register**. No `tVoice`, no `tNote.voice`, no phase 3: separation was built,
+  measured, and degraded gait/contour/imitation — it is REFUSED work, not deferred.
+- Order by `onset_tick`. `Offset`/`bar` start at the **movement's** own start.
+- `Duration` is the inter-onset interval; `release_tick` is a MIDI **gate time**, never
+  notation. Held notes in a polyphonic stream get a truncated IOI — read `durationDoubt = 0`
+  when length matters, or read `vNoteStrict`.
+- **Tempo is dropped entire.** Metre is `time_num`/`time_den` + `metre_authority`; changes are
+  `tMovementMetre`. A numerator-1 signature is an **anacrusis marker**, never a metre.
+- Optional facts are RELATIONS, not nullable columns: `tNoteJunk`, `tNoteReleaseDoubt`,
+  `tActuatorInstrument`, `tMovementMetre`, `tFileReject` (keyed by PATH — a refused file has no
+  `tFile` row). No instrument row means the file named none — never a default.
+- Corpus material is selected by **channel** count, never track count (tracks are kept for
+  posterity only); the composable strict-2-voice slice is **channels 2-4** (851 movements). The
+  read unit inside a movement is the `(track, channel)` stream — type-0 files separate parts by
+  channel, type-1 by track.
+
+**Legacy DBs** (`corelli`, `handel`, `pachelbel`, `purcell`, `rameau`, `scarlatti`, `telemann`,
+`vivaldi`): `tPiece` / `tTrack` / `tNote` / `tMeta`, surfaced through `vPiece`. Order by
+**`rawOffset`** (`Offset` is quantised). They hold full pieces — no extraction step.
+
+All DBs live in `corpus/`, gitignored, **main checkout only**. Rebuild Bach with
+`tools\corpus\build_canonical.cmd` from the main checkout — the chain runs entire or not at
+all and `canonical_certify` is its mandatory final gate. Only `src/corpus/tools/canonical/`
+writes `canonical.db`; every other writer refuses `bach`. `ensure_vpiece.py` is **legacy-schema
+only**. Mined Bach artefacts and `corpus/samples/` `.note` files were regenerated from
+`canonical.db` (#0201, #0204, #0248); none reads `bach.db`.
+
+## Git
+
+Full recipes and reasons: `workflow/git_sop.md`.
+
+- **Never commit or prune without operator approval** (ruling 2026-07-03). Finish, run the
+  checks, then ask.
+- **Never commit on `master`, never check it out.** It is the shared integration line.
+- **Work in an EXTERNAL worktree** — `wt.cmd <topic>` builds it (branch `s/<topic>` off
+  `master`, at `serenda-wt\<topic>`). Create it **FIRST**, before any exploration, for any
+  session that may write. A PreToolUse hook refuses edits in the main checkout.
+- **Run everything with the checkout's own `.venv\Scripts\python.exe`**, never a bare `python`.
+- **Integrate by ff into `master` only**; slow checks on your branch first. On a race, re-read
+  its tip and retry.
+- **`maurice` is auto-published to `master`** (`git_sop.md` § *maurice is auto-published*). A
+  `post-commit` hook promotes every `maurice` commit onto `master` as a compare-and-swap ref move
+  (`master` stays unchecked-out), auto-reconciling by `rebase --autostash` on a race; a true
+  content conflict is left in progress for the operator (resolve, `git rebase --continue`,
+  then `ship` — a clean-tree `ship` promotes; **`sync.cmd` is RETIRED**). Install once with
+  `python workflow/tools/install_git_hooks.py`. A session brings `maurice` up to `master` with
+  `git rebase --autostash master` from the main checkout (not `merge --ff-only`); on a conflict,
+  leave it and report. The operator's one-word commit is `ship` (`ship.cmd` → `git_ship.py`):
+  stages EVERY non-ignored change including NEW files (`git add --all`, ruling 2026-09-21),
+  commits, hook promotes — refuses off `maurice`. **`.gitignore` is now the only gate on what
+  stays out of git**; `ship` names every path it newly tracks before committing. **On a CLEAN
+  tree `ship` promotes instead of committing** — that fold is what retired `sync.cmd`.
+- **Prune your own worktree only after the ff lands** and `git log -1 master` shows your commit.
+
+## Work Tracking
+
+Format and invariants: `workflow/README.md`.
+
+**When you find an issue** (ruling 2026-08-03, full procedure in `workflow/way_of_working.md`
+§ *When you find an issue*): write a **summary analysis** — never a fix on the spot. Then
+triage on one question: *is this a separate problem, worth firing up its own session?* If yes,
+file a finding. If no, it is a bug in the work at hand — no finding; carry it on the session's
+**outstanding list**, and at the **next clean state resolve every outstanding issue before
+resuming**. The list must be empty at the commit gate.
+
+- **Findings** = a defect with a concrete repro **that deserves its own session** —
+  `workflow/findings/NNNN-slug.md` with front-matter (`id`, `slug`, `severity`, `disposition`,
+  `scope`, `rules`, `blocked_by`). Use the next free id (scan `workflow/findings/` **and**
+  `.../archive/`). Cross-branch id collisions are expected; the integrator renumbers. An
+  `implemented` finding needs a `## Resolution`.
+- `todo.cmd` prints the queue. Run `workflow/tools/validate.py` before every commit.
+- Loose items without a repro go in `workflow/todo.md`.
+- Log an entry (body on stdin) — one file per entry, never hand-edited. From a tool shell run the
+  `.py` directly, **not** the bare `.cmd` (Environment/Shell):
+  `.venv\Scripts\python.exe workflow\tools\log.py "Short title"`. Read the log with
+  `workflow\tools\completed.py`.
+
+## Environment / Shell
+
+The operator runs **Windows**. His interactive shell is **PowerShell** (`.cmd` wrappers run
+under `cmd.exe`). **`rm` does not exist** as a command he can run — never hand him `rm`,
+`rm -rf`, or any POSIX-only command in copy-paste / Run-button text. Use Windows-native forms:
+`Remove-Item -Recurse -Force <path>` (PowerShell) or `rmdir /s /q <path>` (cmd). Write
+user-facing paths with `\`, not `/`. (The Bash *tool* still uses POSIX syntax internally; this
+rule governs commands handed to the operator to run.)
+
+**Never invoke a bare `.cmd` wrapper from a tool shell** (`log.cmd`, `todo.cmd`, `completed.cmd`,
+`wt.cmd`, `analyse.cmd`, …). A bare `log.cmd` is **not found**: the PowerShell tool does not search
+the current directory (`log.cmd` → *"not recognized"*), and `cmd //c log.cmd` from the Bash tool
+depends on the cwd — this is the recurring *"log.cmd wasn't found from cmd's context"* failure. Each
+wrapper is one line — `python "%~dp0workflow\tools\<name>.py" %*` — so **run that `.py` directly with
+the checkout's own venv python**; every tool anchors its own paths, so it is cwd- and shell-agnostic.
+Logging, for instance (body on stdin):
+
+```
+.venv\Scripts\python.exe workflow\tools\log.py "Short title"
+```
+
+(A path with a separator needs no `.\` prefix; the Bash *tool* writes it `.venv/Scripts/python.exe
+workflow/tools/log.py`.) The `.cmd` wrappers stay the **operator's** interactive convenience — when
+handing HIM one to run in PowerShell, prefix it `.\` (`.\log.cmd "…"`, `.\todo.cmd`).
+
+## Communication
+
+- Verdict first, rationale second
+- No filler
+- Ask if unclear, don't guess
+- Use 1-based bar notation
+
+## Documentation
+
+Doc drift is a defect. Change behaviour → update every document stating the old behaviour **in
+the same commit**. If you cannot, put it on the outstanding list and clear it at the next clean
+state (Work Tracking above) — never leave the disagreement silent.
+
+## Testing
+
+- Respect **E008** strictly (no comparison with past output; no golden files).
+- **Write** tests as you build; **run** them only at the gate — before an audition or a commit
+  (E009). Never mid-flight, never the full suite.
+- pytest, `check_` functions and `Check*` classes per `pytest.ini`. Never invent a test runner.
+- Validators must be falsifiable: every new checker ships with fixtures it **must reject**.
+- Don't run what a hook already runs.
+- A green **lawcheck** run does not prove a new or edited module obeys M006/M008. `gitdate`
+  grandfathers by git add-date, the same from a shell as inside the pre-commit hook (#0369: git's
+  exported repository variables are cleared); a module absent from HEAD is NEW (#0279), but
+  genuinely unknown provenance (no resolvable HEAD, a dateless shallow clone) fails OPEN. `--new-only`
+  reports an already-over-cap module only when it grows, and the hook lints the working tree, not
+  the index. Measure a new or edited module's statement count directly before trusting the gate.
+
+## Pipeline and Evaluation
+
+Commands: `workflow/runbook.md`. After completing code changes you MUST:
+
+1. **Run the pipeline yourself** — it is not a test suite; evaluate by reading the generated
+   output files.
+2. **Gate on the checker first (E010).** A piece the checker reports **any error** on is not fit
+   for audition — drive `error_count` to zero before anything else. Only an error-clean surface
+   proceeds. (The generator still renders a faulty surface for *diagnosis* per D015/L030; rendering
+   it is not auditioning it.)
+3. **Run the Bob → Chaz checkpoint** on the error-clean piece. Bob first (perceptual only), then
+   Chaz (architectural only). Never mix the two vocabularies. If Bob is not happy it is not fit to
+   audition — fix and iterate.
+4. **Log it** — `.venv\Scripts\python.exe workflow\tools\log.py "Short title"` (body on stdin), never
+   the bare `log.cmd` from a tool shell (Environment/Shell).
+5. **If it closes a finding**, flip `disposition` to `implemented` and append `## Resolution`
+   in the same commit.
+6. **Ask the operator for approval to commit.**
+
+## Coding
+
+- Type hint everything. All of Tier1_Normative always applies.
+- **Try/catch forbidden unless justified** (L001). A justified block carries
+  `# lawcheck: L001 <reason>` on its own `try:` line; bare or unjustified is rejected.
+- Be absolutely defensive — assume external data (YAML etc.) is faulty. Obvious defaults are
+  good; on any doubt, **throw**, and make the message make the fix obvious.
+- Use asserts, never `if ...: raise`. Early returns, never nested `if`.
+- **Constants at minimal scope by reach**: cross-module or normative → `common/constants.py`;
+  single module → module-private; single function → local. Never inline a magic number, never
+  duplicate a constant across files.
+- Any function that "fixes" things is illegal — fix at source.
+- **Path-component validation must reject `/` and `\` (and `.`/`..`) explicitly** — never test
+  `os.sep` alone. On Windows `os.sep` is the backslash only, so an `os.sep`-only guard lets a
+  forward-slashed `../` traversal escape.
+- Realisation is deterministic: no RNG through the engraved music. The humanisation pass is the
+  one sanctioned exception (ruling 2026-06-22) — see `docs/Tier5_Guides/humanisation.md`.
+
+## Problem Handling
+
+Quick fixes are forbidden — changes must be canonical and robust regardless of effort. When you
+identify a problem, do **not** read the code first: do a root-cause analysis. No whack-a-mole.
+Don't show changes, make them.
+
+## Discovery
+
+Never write ad-hoc scripts to probe internal APIs. Read the source for signatures, return types
+and module structure before calling anything.
+Most folders contain a _readme.md - use them when searching.
+
+## Designing
+
+Before proposing an implementation, state what the goal requires that the proposed approach does
+not address.
+
+## Musical Notation
+
+- Roman numerals are permitted (ruling 2026-08-07, retiring "never use roman numerals"). They are a
+  first-class encoding: `definitions.md` § *Roman Numerals* defines them, `grammar.md` gives them
+  grammar tokens, and `HarmonicSlot.numeral` carries one per slot.
+- Major keys `ABCDEFG`; minor keys `AmBmCmDmEmFmGm`.
+- Accidentals (ruling 2026-07-08): **internal** default is sharp (`D#`, never `Eb`). **Engraved**
+  output is enharmonic and context-decided (`D♯` raised, `E♭` lowered; flat keys spell flat).
+  Documents and output use ♯ ♭ ♮; **code stays ASCII** and builds the glyph from its code point
+  via a unicode escape — never the literal glyph in source. See `definitions.md` §9, L026.
