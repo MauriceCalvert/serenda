@@ -15,6 +15,7 @@ from common.domain import (
     EntrySpec,
     GeneratedSubjectPair,
 )
+from counterpoint.stretto_tail import lead_line_with_continuation
 from counterpoint.inversion_counter import CounterLine, inversion_counter, inverted_subject_degrees
 from common.treatment_table import (
     fragment_follower_delay,
@@ -105,7 +106,6 @@ def _emit_statement(
         ))
     return raw_by_voice
 
-
 def _emit_inversion(
     *,
     spec: EntrySpec,
@@ -150,9 +150,11 @@ def _emit_stretto(
     """stretto: the CS voice restates the subject at spec.delay."""
     assert spec.delay is not None, "stretto entry without delay"
     raw_by_voice: RawByVoice = {}
+    lead_degrees, lead_durations = lead_line_with_continuation(
+        pair=pair, delay=spec.delay)
     _add(raw_by_voice=raw_by_voice, voice=lead, line=_emit_line(
-        degrees=pair.subject_degrees,
-        durations=pair.subject_durations,
+        degrees=lead_degrees,
+        durations=lead_durations,
         octaves=spec.octaves[lead],
         key=key, start=start, end=end,
     ))

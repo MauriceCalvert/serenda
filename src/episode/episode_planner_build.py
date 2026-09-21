@@ -286,6 +286,25 @@ def _exchange_and_compound(
     return None, exchange, False
 
 
+def _entry_overhang_into(
+    *,
+    previous_entry: EntrySpec | None,
+    gap_start: int,
+) -> Fraction:
+    """How far a preceding DELAYED entry's material reaches into `gap_start` (#0500).
+
+    An entry claims whole bars but a delayed one SOUNDS past them: its follower opened `delay`
+    in and still owed the whole subject, and its leader is carrying cs1's tail under it. That
+    surplus lands in the first bar of whatever comes next, so this episode may not be entered
+    until it stops. Only an entry that ends exactly where this gap begins can overhang into it;
+    anything else is separated by at least one other span and reaches nothing here."""
+    if previous_entry is None:
+        return Fraction(0)
+    if previous_entry.bar + previous_entry.entry_bars != gap_start:
+        return Fraction(0)
+    return previous_entry.overhang
+
+
 def _plan_one_episode(
     gap_idx: int,
     gap_start: int,
@@ -340,7 +359,11 @@ def _plan_one_episode(
 
     # 4. Repetition count -- GROW real statements to cover the whole gap; never
     # floor-and-stretch (the former contract that produced the noodling).
-    available: Fraction = gap_bars * bl
+    # The gap's own bars, LESS whatever a preceding DELAYED entry still sounds into the first
+    # of them (#0500): the episode owns the bars but may not open until the overhanging
+    # follower and its leader's continuation have stopped. Zero off the delayed path.
+    start_offset: Fraction = _entry_overhang_into(previous_entry=previous_entry, gap_start=gap_start)
+    available: Fraction = gap_bars * bl - start_offset
     statement_span: Fraction = _statement_span(skeleton=skeleton, metre=pair.metre)
 
     # Episode tension (v1.1 item 3): the arc value at the gap's first bar drives
@@ -393,6 +416,7 @@ def _plan_one_episode(
     return EpisodeSpec(
         start_bar=gap_start,
         bars=gap_bars,
+        start_offset=start_offset,
         from_key=from_key,
         to_key=to_key,
         lead_voice=lead_voice,

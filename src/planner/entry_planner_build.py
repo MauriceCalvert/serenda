@@ -43,6 +43,7 @@ from planner.entry_planner_mirror import (
 )
 from planner.entry_planner_registers import _registers_for_entry
 from planner.entry_planner_seam import _new_faults
+from counterpoint.stretto_tail import entry_overhang
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -236,6 +237,10 @@ def _search_anchor_grid(
                     bar=bar,
                     cs_anchor=delta,
                     lead_drop=lead_drop,
+                    # The lead plays cs1's tail on past its own statement while the follower
+                    # finishes (#0500), so it is fitted to that longer line. None off the
+                    # delayed path, where the lead's line is the subject and nothing else.
+                    delay=delay,
                 )
                 candidate: EntrySpec = EntrySpec(
                     bar=bar,
@@ -246,6 +251,11 @@ def _search_anchor_grid(
                     delay=delay,
                     entry_bars=entry_bars,
                     octaves=octaves,
+                    # A delayed entry's follower opens `delay` in and still owes the whole
+                    # subject, so its material outlives the bars claimed above (#0500). Zero
+                    # for every undelayed treatment, so this is inert off the stretto path.
+                    overhang=entry_overhang(
+                        pair=pair, delay=delay, entry_bars=entry_bars, bar_length=bl),
                 )
                 notes = render_entry(
                     spec=candidate, pair=pair, bar_length=bl,

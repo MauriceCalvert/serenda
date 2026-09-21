@@ -77,7 +77,7 @@ class EntrySpec:
     treatment:  str                          # see TREATMENT_VOCABULARY
     register:   dict[int, tuple[int, int]]   # voice_index -> (min_midi, max_midi)
     delay:      Fraction | None              # stretto/imitation offset in beats; None for all other treatments
-    entry_bars: int                          # bars CLAIMED: ceil(sum(pair.subject_durations) / pair.bar_length). It does NOT count `delay`, so a delayed entry's follower is cut at this boundary and sounds only `bar_length - delay` of its line -- the open defect #0500, whose repair is a continuation for the leader, not a wider claim (an entry claiming a bar it does not fill leaves the rest of it silent)
+    entry_bars: int                          # bars CLAIMED: ceil(sum(pair.subject_durations) / pair.bar_length). It does NOT count `delay` -- OWNERSHIP is in bars and stays so; the delay's extra time is `overhang` below (#0500)
     octaves:    dict[int, list[int]]         # voice_index -> [octave per note in that voice's rendered sequence]
     # (offset from the entry's start, key) at 0 and at each key change INSIDE the entry; empty when the whole
     # entry sounds in local_key. Set only on the exposition's tonal answer, whose head notes answered at the
@@ -92,6 +92,15 @@ class EntrySpec:
     # holds each certified device x offset once, so this is the record that it was placed here and
     # nowhere else (fingerprints W2).
     combination: int | None = None
+    # How far PAST its claimed bars this entry's material sounds, in whole-note units (#0500).
+    # A delayed entry's follower starts `delay` in and still owes the whole subject, so it needs
+    # `delay + subject_span` while `entry_bars` grants `ceil(subject_span / bar_length)`. The
+    # shortfall is this. OWNERSHIP is untouched -- the entry still claims whole bars and the plan's
+    # integer partition still tiles exactly -- only the moment the NEXT span may be entered moves,
+    # which it carries as its own `start_offset`. Widening `entry_bars` instead is the reverted
+    # 2026-09-20 attempt: an entry that claims a bar it does not fill leaves the remainder silent.
+    # 0 for every undelayed entry, which is every entry of every genre off the stretto path.
+    overhang:    Fraction = Fraction(0)
 
 @dataclass(frozen=True)
 class LeadSchedule:
@@ -162,6 +171,14 @@ class EpisodeSpec:
     # duetto's 10th-exchange episodes (schedule.pseudo_third_voice and exchange_interval == 10);
     # False for every other episode of every genre, so the emit is byte-identical off the device.
     pseudo_third_voice:     bool = False
+    # How far INTO `start_bar` this episode actually begins, in whole-note units (#0500).
+    # Non-zero only where the preceding entry is DELAYED and its material overhangs the bar
+    # this episode owns: the entry's follower is still finishing its subject there and its
+    # leader is carrying cs1's tail under it, so the episode may not open until they stop.
+    # OWNERSHIP is unchanged -- the episode still claims `bars` whole bars and the plan's
+    # integer partition still tiles exactly -- this moves only the moment of ENTRY, which is
+    # why it is a Fraction and not another bar. 0 everywhere off the delayed path.
+    start_offset:           Fraction = Fraction(0)
     # Device E (bicinium_genre.md S3.3b): realise THIS development episode's running voice as a
     # two-band COMPOUND MELODY (a chord-tone axis alternating with a chord tone a fifth away), so one
     # line implies two and the pair reads near-three-voice. Set True only on the duetto's non-exchange

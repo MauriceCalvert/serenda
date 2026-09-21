@@ -8,6 +8,7 @@ from fractions import Fraction
 
 from common.domain import EntrySpec, GeneratedSubjectPair
 from theory.harmony_degrees import melodic_inversion
+from counterpoint.stretto_tail import lead_line_with_continuation
 from entry.entry_renderer_treatments import RawByVoice, _add, _emit_line
 
 
@@ -27,9 +28,14 @@ def _emit_mirror_stretto(
     _line_for_voice), NOT the degree-only geometric mirror `_emit_inversion` uses."""
     assert spec.delay is not None, "mirror_stretto entry without delay"
     raw_by_voice: RawByVoice = {}
+    # The lead carries on with cs1's tail while its follower finishes past the barline
+    # (#0500). Identical to the plain stretto's leader -- the mirror is in the FOLLOWER's
+    # line, so the certified vertical over the overhang is the same one.
+    lead_degrees, lead_durations = lead_line_with_continuation(
+        pair=pair, delay=spec.delay)
     _add(raw_by_voice=raw_by_voice, voice=lead, line=_emit_line(
-        degrees=pair.subject_degrees,
-        durations=pair.subject_durations,
+        degrees=lead_degrees,
+        durations=lead_durations,
         octaves=spec.octaves[lead],
         key=key, start=start, end=end,
     ))

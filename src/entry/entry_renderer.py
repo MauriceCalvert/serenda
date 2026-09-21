@@ -56,7 +56,10 @@ def entry_raw(
     `render_entry` spells these, and the harmonic planner reads them to choose each window's chord
     (#0462). A restatement carries no accidental of its own: the grid spells it, one mode per slot."""
     start: Fraction = (spec.bar - 1) * bar_length
-    end: Fraction = start + spec.entry_bars * bar_length
+    # The entry's material outlives its CLAIMED bars by `overhang` when a follower opens at
+    # `delay` and still owes the whole subject (#0500). Zero off the delayed path, so every
+    # other treatment's window is unchanged to the tick.
+    end: Fraction = start + spec.entry_bars * bar_length + spec.overhang
     lead: int = spec.lead_voice
     other_voices: list[int] = [v for v in spec.octaves if v != lead]
     assert len(other_voices) <= 1, "v1 renders at most one counter voice"
@@ -86,7 +89,10 @@ def render_entry(
 ) -> list[Note]:
     """Render a development/peroration EntrySpec into Notes."""
     start: Fraction = (spec.bar - 1) * bar_length
-    end: Fraction = start + spec.entry_bars * bar_length
+    # The entry's material outlives its CLAIMED bars by `overhang` when a follower opens at
+    # `delay` and still owes the whole subject (#0500). Zero off the delayed path, so every
+    # other treatment's window is unchanged to the tick.
+    end: Fraction = start + spec.entry_bars * bar_length + spec.overhang
     key: str = spec.local_key
     raw_by_voice: RawByVoice = entry_raw(
         spec=spec, pair=pair, bar_length=bar_length, scoring=scoring,

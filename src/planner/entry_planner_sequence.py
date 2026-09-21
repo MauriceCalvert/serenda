@@ -8,6 +8,7 @@ original single-list construction and evaluation order exactly.
 """
 
 import logging
+from dataclasses import replace
 from fractions import Fraction
 
 from common.constants import LEAD_STRATEGY_DEFAULT
@@ -60,6 +61,45 @@ def plan_lead_schedule(
     woven: list[int] = list(entry_voice_order)
     rng.shuffle(woven)
     return LeadSchedule(strategy=strategy, order=tuple(woven))
+
+
+def grant_overhangs(
+    entries: list[EntrySpec],
+    cadences: list[CadenceSpec],
+) -> list[EntrySpec]:
+    """Keep a delayed entry's `overhang` only where the FOLLOWING span can absorb it (#0500).
+
+    A delayed entry's material outlives its claimed bars, and the span that owns the next bar
+    carries the difference as its own `start_offset`. Only an EPISODE carries one: it is planned
+    into the gaps once the entries are seated, and it opens late by exactly that much. An entry
+    or a cadence stamp does not -- both are placed on the bar grid before any episode exists, and
+    giving them a late start would shift the stamp the whole plan is built around.
+
+    So where the next bar belongs to another entry or to a cadence approach, the overhang is
+    withdrawn and that follower is cut at the barline exactly as before this change. That is not
+    a degraded render (L021/L030): nothing is substituted and nothing is solved differently --
+    the entry is planned with the territory it actually has, and `checker.entry_attest` still
+    reports the shortfall, which is the instrument #0500 is measured by. The residue is the
+    finding's own known remainder, and shrinking it means giving an ENTRY a start offset too,
+    which is design work this does not attempt."""
+    if not any(e.overhang for e in entries):
+        return entries
+    claimed: set[int] = {e.bar for e in entries}
+    for c in cadences:
+        claimed.update(range(max(1, c.bar - c.bars + 1), c.bar + 1))
+    out: list[EntrySpec] = []
+    for e in entries:
+        if not e.overhang or (e.bar + e.entry_bars) not in claimed:
+            out.append(e)
+            continue
+        _logger.info(
+            "entry at bar %d overhangs %s past its %d claimed bar(s) but bar %d is another "
+            "stamp's: the overhang is withdrawn and its follower is cut at the barline "
+            "(#0500 residue -- an entry cannot be entered late, only an episode can)",
+            e.bar, e.overhang, e.entry_bars, e.bar + e.entry_bars,
+        )
+        out.append(replace(e, overhang=Fraction(0)))
+    return out
 
 
 def _dedup_entries(entries: list[EntrySpec]) -> list[EntrySpec]:
@@ -185,4 +225,5 @@ def plan_entries(
         ledger=ledger,
         schedule=schedule,
     )
-    return _dedup_entries(entries=entries), ledger
+    return grant_overhangs(
+        entries=_dedup_entries(entries=entries), cadences=cadences), ledger

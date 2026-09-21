@@ -676,3 +676,79 @@ L2a Entry attest: bar 45 stretto  follower v0 2/7 notes -- ... granted 1 bar(s) 
 ```
 
 No code written; `disposition` stays `open`.
+
+## 2026-09-21 BUILT (s/f0500-stretto): the ruled fix, whole -- claim and continuation in one change
+
+The operator's ruling is implemented. The follower sounds its whole statement and the leader
+carries cs1's tail under it. Measured on `duetto G/1005`, the piece this finding's arithmetic
+was taken from: **the follower goes 2/7 notes to 7/7 at BOTH delayed entries** (bar 23
+`mirror_stretto`, bar 45 `stretto`), the leader goes 7 notes to 8, and **all four L2a entry
+attest warnings are gone**. 0 errors before and after.
+
+### The one idea: ownership stays in bars, ENTRY moves to time
+
+Every previous attempt foundered on the same choice -- widen the claim (and leave a bar
+partly silent, which the operator refused by name) or write past it (and collide with whatever
+owns the next bar). Both horns assume the entry's territory and its sounding time are the same
+quantity. They are not, and separating them costs one field each side:
+
+- **`EntrySpec.overhang`** -- how far past its claimed bars a delayed entry SOUNDS. The claim
+  `entry_bars` is untouched, so the plan's integer partition still tiles exactly and
+  `plan_invariants_checks.assert_coverage`, `harmonic_planner._bar_owners`, `DPSpan.bars`,
+  the development placer and every annotation/mix/tracer consumer are unchanged.
+- **`EpisodeSpec.start_offset`** -- how far INTO its first bar an episode is entered. It still
+  owns its bars and still ends on the barline; it simply opens late by exactly the overhang.
+
+Both default to zero, so **every entry of every genre off the delayed path is byte-identical**.
+Verified, not assumed: `invention C/1000` and `prelude C/1000` compose byte-for-byte identical
+to master, and of `duetto G/1005`'s 49 bars **45 are byte-identical** -- the four that move are
+24, 25, 46 and 47, the bars following the two delayed entries, and nothing else in the piece.
+
+### WHICH slice of the companion line, and why it is not a choice
+
+`counterpoint.stretto_tail.cs1_tail`. The pair `(subject, cs1)` is certified as double
+counterpoint note-against-note, so at subject offset `t` the line proved legal against
+`subject[t]` is `cs1[t]`. Over the overhang the follower is sounding the subject's LAST `delay`
+of span -- offsets `[span - delay, span)` -- so the leader must sound cs1 over the same
+offsets. **The vertical heard over the overhang is therefore one the pair already certified,
+not a new one**, which is what makes this cheap and safe and why the ruling names the companion
+line rather than a fresh solve. A note straddling the cut enters with its head truncated, so
+the slice covers the overhang exactly: no gap for `output.rest_fill` to print as a rest, no
+overlap for its same-voice cover assertion to reject.
+
+The concatenation is made ONCE conceptually and read in two places that must agree:
+`entry_planner_lines._line_for_voice` extends the LEAD's line so the existing octave machinery
+seats the continuation off the same anchor and the same certified pitch levels -- the join
+needs no seat of its own -- and `lead_line_with_continuation` makes the same join for the
+renderer. `_emit_line`'s own length assertion is what proves they agree (A007).
+
+### Where the overhang is NOT granted, and why that is not a degrade
+
+`entry_planner_sequence.grant_overhangs` withdraws the overhang where the next bar belongs to
+another entry or to a cadence approach. Only an EPISODE can be entered late: it is planned into
+the gaps after the entries are seated. An entry and a cadence are placed on the bar grid
+*before* any episode exists, and giving either a late start would move the stamp the whole plan
+is built around.
+
+This is not L021/L030 degrade-and-continue: nothing is substituted and nothing is solved
+differently -- the entry is planned with the territory it actually has, and `entry_attest` still
+reports the shortfall, which is the instrument this finding is measured by. **The residue is
+real and is this finding's known remainder**: the measurement above (three of six delayed
+entries are followed by another entry) says roughly half the population. Closing it means
+giving an ENTRY a `start_offset` too, symmetric with the episode's, and that cascades -- a
+shifted entry overhangs further in its turn. That is design work and it is NOT attempted here.
+
+### Corrected in the building, so it is not re-derived
+
+An early draft asserted the overhang below one bar, reasoning that `delay` is a within-bar
+imitation offset. **It is not**: the octave canon imitates at a delay of a whole bar, and
+`tests/formal_planner_test.py::check_irreducible_stretto_parallel_redelays_or_surfaces` caught
+it with delay 1 against a two-bar subject. The bound is gone and
+`tests/stretto_continuation_test.py` pins the lesson.
+
+### Consequences accepted
+
+A 2-bar gap that loses half a bar to an overhang holds one repetition instead of two --
+`duetto G/1005`'s bar-24 episode does exactly that, and its note count falls accordingly (735
+to 732 over the piece). The episode is shorter because the entry is longer, which is the trade
+the ruling asks for. `checker.entry_attest` now grants `entry_bars * bar_length + overhang`.

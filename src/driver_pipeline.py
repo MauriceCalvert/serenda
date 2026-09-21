@@ -223,8 +223,10 @@ def _render_episodes(
     stamped: tuple[tuple[int, Fraction, int], ...] = planned_stamp_pitches(
         plan=plan, pair=pair, brief=brief, scoring=scoring)
     for ep in sorted(plan.episodes, key=lambda e: e.start_bar):
-        ep_start: Fraction = (ep.start_bar - 1) * bl
-        ep_end: Fraction = ep_start + ep.bars * bl
+        # Entered at its bar plus a preceding delayed entry's overhang (#0500); its END is the
+        # bar boundary regardless, so `s.start == ep_end` still finds the next stamp.
+        ep_start: Fraction = (ep.start_bar - 1) * bl + ep.start_offset
+        ep_end: Fraction = (ep.start_bar - 1) * bl + ep.bars * bl
         next_stamp: PieceSpan | None = next(
             (
                 s for s in spans

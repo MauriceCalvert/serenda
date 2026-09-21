@@ -96,7 +96,10 @@ def _build_episode_context(
     keys/scale, transforms, the once-loaded SolverConfig, statement span, exchange point and
     register layout, bundled once so the phase bodies take a single frozen argument. Extracted
     from `render_episode` (M008); a pure value transform of its former preamble."""
-    episode_onset: Fraction = (spec.start_bar - 1) * bar_length
+    # The episode is ENTERED at its bar plus whatever a preceding delayed entry still sounds
+    # into it (#0500); its END is unchanged, because it still owns its bars. So a
+    # start_offset shortens the episode rather than displacing it.
+    episode_onset: Fraction = (spec.start_bar - 1) * bar_length + spec.start_offset
     key: str = spec.from_key
     root_pc, mode = parse_key(key=key)
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
@@ -113,7 +116,8 @@ def _build_episode_context(
         transforms=load_transforms(), cadence_onset=config.cadence_onset,
         statement_span=_statement_span(skeleton=spec.skeleton, metre=metre),
         exchange_at=spec.exchange_at if spec.exchange_at is not None else spec.repetition_count,
-        episode_onset=episode_onset, episode_end=episode_onset + spec.bars * bar_length,
+        episode_onset=episode_onset,
+        episode_end=(spec.start_bar - 1) * bar_length + spec.bars * bar_length,
         layout=voice_layout.from_scoring(scoring=scoring),
         solver=solver, config=config,
     )

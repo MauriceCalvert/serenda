@@ -93,9 +93,13 @@ def check_mirror_stretto_follower_renders_the_inversion() -> None:
         subject_degrees=[1, 7, 5, 1], subject_pitch_levels=[0, -1, 4, 0],
         subject_durations=[_Q, _Q, _Q, _Q])
     octs = [4, 4, 4, 4]
+    # The lead also carries cs1's tail under the follower's overhang (#0500), so voice 0's
+    # octave list is that much longer; the follower's is the subject's own length.
+    from counterpoint.stretto_tail import cs1_tail
+    lead_octs = octs + [4] * len(cs1_tail(pair=pair, delay=_Q)[0])
     spec = a_entry_spec(
         bar=1, treatment="mirror_stretto", delay=_Q, entry_bars=1,
-        lead_voice=0, octaves={0: octs, 1: octs})
+        lead_voice=0, octaves={0: lead_octs, 1: octs})
     raw = _emit_mirror_stretto(
         spec=spec, pair=pair, lead=0, cs_voice=1, key="C",
         start=Fraction(0), end=Fraction(1))

@@ -148,19 +148,23 @@ def _recap_bar(
     return min(max(tonic_return, standard_slot), latest_slot)
 
 
+def _subject_span(pair: GeneratedSubjectPair) -> Fraction:
+    """One subject statement's sounding length in whole-note units. The numerator of both
+    `_entry_bars` and `_entry_overhang`, so the two can never disagree about it (A007)."""
+    return sum(pair.subject_durations, Fraction(0))
+
+
 def _entry_bars(pair: GeneratedSubjectPair) -> int:
     """Bars one subject statement occupies (ceil of its span), with no delay term. Shared by the
     development placer, the journey reservation and plan_entries -- one definition (A007).
 
-    A DELAYED entry needs MORE time than this, because its follower starts a delay in and still
-    owes the whole subject, so the renderer cuts that follower at this boundary (#0500, open).
-    Widening the claim is NOT the repair: an entry that claims a bar it does not fill leaves the
-    remainder silent, which is what the attempt of 2026-09-20 produced and why it was reverted.
-    The follower's tail needs the LEADER to keep playing under it, not more territory."""
-    subject_bars: Fraction = sum(pair.subject_durations, Fraction(0)) / (
-        Fraction(pair.metre[0], pair.metre[1])
-    )
-    return math.ceil(subject_bars)
+    This is the entry's OWNERSHIP and it stays in bars: the plan's integer partition tiles the
+    piece exactly and `plan_invariants_checks.assert_coverage` requires it to. A DELAYED entry
+    needs more TIME than this -- its follower starts a delay in and still owes the whole subject --
+    and that surplus is `_entry_overhang`, carried on `EntrySpec.overhang` (#0500). Widening THIS
+    number is not the repair and was reverted on 2026-09-20: an entry that claims a bar it does not
+    fill leaves the remainder silent, which the operator refused by name."""
+    return math.ceil(_subject_span(pair) / Fraction(pair.metre[0], pair.metre[1]))
 
 
 def _owed_delays(combination: Combination | None) -> list[Fraction | None] | None:

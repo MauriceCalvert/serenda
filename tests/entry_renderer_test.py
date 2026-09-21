@@ -3,6 +3,7 @@
 from fractions import Fraction
 
 from common.domain import EntrySpec, GeneratedSubjectPair, SubjectZones
+from counterpoint.stretto_tail import cs1_tail
 from entry.entry_renderer import render_entry
 
 
@@ -86,7 +87,12 @@ def check_stretto_lead_strikes_the_downbeat() -> None:
     spec: EntrySpec = EntrySpec(
         bar=5, local_key="Am", lead_voice=0, treatment="stretto",
         register={0: (55, 85), 1: (40, 70)}, delay=delay, entry_bars=2,
-        octaves={0: [5] * len(pair.subject_degrees),
+        # The LEAD of a delayed entry plays its subject AND cs1's tail under the
+        # follower's overhang (#0500), so its octave list covers both -- the length
+        # is taken from `cs1_tail` rather than written out, so this test breaks if
+        # the two ever disagree instead of silently seating the wrong note.
+        octaves={0: [5] * (len(pair.subject_degrees)
+                           + len(cs1_tail(pair=pair, delay=delay)[0])),
                  1: [4] * len(pair.subject_degrees)},
     )
     start: Fraction = Fraction(4)  # (bar - 1) * bar_length, bar_length = 1

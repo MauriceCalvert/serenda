@@ -105,14 +105,17 @@ def span_shortfalls(
 ) -> list[EntryBreach]:
     """Every entry whose granted window CANNOT hold the line it owes -- the plan-only half, exact
     and independent of what was rendered. A delay-bearing entry owes `delay + subject_span` and is
-    granted `entry_bars * bar_length`; the shortfall is what the renderer must drop."""
+    granted `entry_bars * bar_length` PLUS its `overhang` -- the time past its claimed bars that
+    a delayed entry legitimately sounds into the next span, which that span carries as its own
+    `start_offset` (#0500). Before that existed the overhang was always zero and every delayed
+    entry breached here; the shortfall is what the renderer must drop."""
     span: Fraction = sum(pair.subject_durations, Fraction(0))
     assert span > 0, "a subject that sounds no time cannot be attested"
     out: list[EntryBreach] = []
     for e in plan.entries:
         if e.treatment not in _WHOLE_SUBJECT or e.delay is None:
             continue
-        granted: Fraction = e.entry_bars * plan.bar_length
+        granted: Fraction = e.entry_bars * plan.bar_length + e.overhang
         owed: Fraction = e.delay + span
         if owed <= granted:
             continue
@@ -128,7 +131,8 @@ def span_shortfalls(
             sounded=len(pair.subject_durations) - len(lost),
             detail=(
                 f"the window cannot hold the line: the entry is granted {e.entry_bars} bar(s) "
-                f"({granted}) and owes {e.delay} + {span} = {owed}. The follower's last "
+                f"plus an overhang of {e.overhang} ({granted}) and owes {e.delay} + {span} = "
+                f"{owed}. The follower's last "
                 f"{len(lost)} of {len(pair.subject_durations)} notes start at or past the "
                 f"granted end and are dropped (entry_renderer_treatments._emit_line, R016)."
             ),

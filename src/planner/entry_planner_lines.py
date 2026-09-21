@@ -6,7 +6,10 @@ fits each active voice's register before assigning explicit octaves. The
 treatment itself is chosen in entry_planner_treatment.
 """
 
+from fractions import Fraction
+
 from common.domain import GeneratedSubjectPair, Scoring
+from counterpoint.stretto_tail import cs1_tail
 from counterpoint.inversion_counter import CounterLine, inversion_counter
 from planner.entry_planner_octaves import (
     MIDI_OCTAVE_MAX,
@@ -77,13 +80,25 @@ def _line_for_voice(
     treatment: str,
     pair: GeneratedSubjectPair,
     voice_is_lead: bool,
+    delay: Fraction | None = None,
 ) -> tuple[list[int], list[int]]:
     """The (degrees, pitch_levels) a voice plays under this treatment.
 
     The pair's explicit pitch levels ARE the validated contour; entry
     octaves derive from them via one anchor octave per voice. Per-note
     greedy octave assignment re-invented the contour and manufactured
-    parallels the pair never had."""
+    parallels the pair never had.
+
+    Under a DELAYED treatment the LEAD's line does not stop at the subject: its follower is
+    still playing, so the lead carries on with cs1's tail (#0500, `counterpoint.stretto_tail`).
+    Returning it as ONE longer line is the point -- the octave assignment below seats the
+    continuation off the same anchor and the same certified pitch levels, so the join needs no
+    seat of its own and nothing downstream has to know where it is. `delay=None` reproduces the
+    undelayed line exactly, so every other treatment is untouched."""
+    if voice_is_lead and delay is not None:
+        tail_degrees, _tail_durations, tail_levels = cs1_tail(pair=pair, delay=delay)
+        return (pair.subject_degrees + tail_degrees,
+                pair.subject_pitch_levels + tail_levels)
     if voice_is_lead or treatment == "stretto":
         return pair.subject_degrees, pair.subject_pitch_levels
     if treatment == "mirror_stretto":
@@ -108,9 +123,15 @@ def _fit_and_assign(
     bar: int,
     cs_anchor: int = 9,
     lead_drop: int = 0,
+    delay: Fraction | None = None,
 ) -> tuple[dict[int, tuple[int, int]], dict[int, list[int]]]:
     """Fit each active voice's register to its line, then assign explicit
-    octaves. Returns the (possibly widened) register dict and octaves."""
+    octaves. Returns the (possibly widened) register dict and octaves.
+
+    `delay` is the delayed treatment's imitation offset and is passed straight to
+    `_line_for_voice`, which lengthens the LEAD's line by cs1's tail (#0500). The lead's
+    register is therefore fitted to the line it actually plays, continuation included, rather
+    than to a statement that stops while its follower is still sounding."""
     fitted: dict[int, tuple[int, int]] = dict(register)
     octaves: dict[int, list[int]] = {}
     voices: list[tuple[int, bool]] = [(lead_voice, True)]
@@ -119,7 +140,7 @@ def _fit_and_assign(
     lead_first_pitch: int | None = None
     for voice, is_lead in voices:
         degrees, pls = _line_for_voice(
-            treatment=treatment, pair=pair, voice_is_lead=is_lead,
+            treatment=treatment, pair=pair, voice_is_lead=is_lead, delay=delay,
         )
         inst = scoring.assignments[voice]
         if is_lead and treatment == "inversion":

@@ -57,13 +57,16 @@ def _plan_spans(plan: FormalPlan) -> list[PieceSpan]:
         spans.append(PieceSpan(
             name=f"entry@{e.bar}",
             start=(e.bar - 1) * bl,
-            end=(e.bar - 1 + e.entry_bars) * bl,
+            # A delayed entry SOUNDS past its claimed bars while its follower finishes and its
+            # leader carries cs1's tail under it (#0500), so the span the checker judges its
+            # notes against must reach that far or every continuation note reads span_boundary.
+            end=(e.bar - 1 + e.entry_bars) * bl + e.overhang,
             crossing_exempt=True,
         ))
     for ep in plan.episodes:
         spans.append(PieceSpan(
             name=f"episode@{ep.start_bar}",
-            start=(ep.start_bar - 1) * bl,
+            start=(ep.start_bar - 1) * bl + ep.start_offset,
             end=(ep.start_bar - 1 + ep.bars) * bl,
         ))
     # The plan's PLANNED crossings (#0356), carried from the model that declared them. They ride the
