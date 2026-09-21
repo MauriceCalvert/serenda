@@ -91,6 +91,14 @@ PIECE_VERTICAL_MIN_DURATION: Fraction = Fraction(1, 16)
 PIECE_MAX_SPACING_SEMITONES: int = 30
 
 # Fault vocabulary emitted by check_piece.
+# #0399: the intervals a FINAL sonority admits above its bass, as classes so compounds come with
+# them -- unison/octave, minor and major third, perfect fifth. Shared with
+# `analysis.harmony.final_sonority`, the census that calibrated it against Bach, so the rule and
+# its measurement can never drift apart (A007). The rule's OTHER clause -- the bass on the final
+# slot's root -- is deliberately NOT implemented: it reads a planned harmonic grid, Bach's did not
+# survive him, and it is unmeasurable on the corpus (#0399).
+PIECE_FINAL_SONORITY_CLASSES: frozenset[int] = frozenset({0, 3, 4, 7})
+
 PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     "parallel_perfect",       # D013
     "unprepared_dissonance",  # R015
@@ -109,6 +117,7 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     "unrooted_arrival",       # a structural arrival is inverted (bar 1, key arrival, cadence)
     "bar_shape_repeat",       # a voice's contour OR rhythm constant > 2 bars (ruling 2026-08-14)
     "monotone_pitch_field",   # S10.6: a >= 32-bar movement sounds < 10 distinct pitch classes
+    "final_sonority",         # #0399: the last chord is not a triad over its bass
 })
 
 # D012 severity tiers (v1_3_plan item 10, ruled 2026-06-11): the
@@ -119,6 +128,14 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
 # all phrase positions -- D012).
 PIECE_ERROR_KINDS: frozenset[str] = frozenset({
     "range",
+    # #0399, operator tier ruling 2026-09-21. A piece ending on a bare fourth is not fit to
+    # audition, and one shipped with 0 errors and 0 warnings (#0387, sarabande Am/1022). Measured
+    # over 312 canonical movements read from ALL sounding pitches (not per-voice lines, which
+    # discarded 159 double-stopped endings): the rule refuses 6.4% of real Bach, inside the 0-10%
+    # band #0399 predicted, so it is not stricter than Bach. Deliberately NOT in
+    # TWO_VOICE_HARD_ERROR_KINDS: the fragment gates call check_piece on spans whose last note is
+    # not a close, and they filter by kind, so the fault never reaches them.
+    "final_sonority",
     "literal_repeat",   # a set of notes played identically 3+x in a row (ruling 2026-07-11)
     "span_boundary",
     "unwarranted_chromatic",

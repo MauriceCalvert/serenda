@@ -33,10 +33,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 
+from common.constants import PIECE_FINAL_SONORITY_CLASSES
+
 # The intervals above the bass #0399's rule admits, as classes so compounds come with them:
 # unison/octave, minor and major third, perfect fifth. Everything else -- 2nds, the fourth,
-# the tritone, 6ths, 7ths -- the rule refuses.
-ADMITTED_CLASSES: frozenset[int] = frozenset({0, 3, 4, 7})
+# the tritone, 6ths, 7ths -- the rule refuses. Read from the SAME constant the live checker rule
+# reads (`checker.piece_checker_final`), so the rule and the measurement that calibrated it can
+# never drift apart: a change to one is a change to both, by construction.
+ADMITTED_CLASSES: frozenset[int] = PIECE_FINAL_SONORITY_CLASSES
 _SEMITONES: int = 12
 
 Note = tuple[Fraction, Fraction, int]

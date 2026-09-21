@@ -10,16 +10,31 @@ import pytest
 
 from cadence import cadence_retrieval as cr
 from cadence.final_coverage import final_drawable
+from common.constants import FULL_MIDI_RANGE
 from planner.cadence_final_draw import final_variant
 
 _SIXTEENTH: Fraction = Fraction(1, 16)
+# The C tonic, and a compass that cannot constrain. #0481 gave `draw_retrieved_final` a
+# SEATABILITY clause -- a gesture moves by whole octaves, so a final wider than the voices'
+# compass has no legal placement -- and `final_drawable` is deliberately compass-BLIND: it asks
+# only whether the VOCABULARY holds a final for the request. The two therefore agree exactly when
+# the compass does not bite, so these tests make it inert and keep testing what the predicate
+# models. A compass-dependent disagreement is #0481's own subject, not this file's.
+_TONIC_PC: int = 0
+
+
+def _unconstraining(voice_count: int) -> tuple[tuple[int, int], ...]:
+    """A full-MIDI compass per voice, top to bottom: every final is seatable in it."""
+    return tuple(FULL_MIDI_RANGE for _ in range(voice_count))
 
 
 def _draw_succeeds(*, mode: str, metre: tuple[int, int], voice_count: int, variant: int) -> bool:
     """Whether the real draw returns a final (it throws, by L030, when none fits)."""
     try:  # lawcheck: L001 the draw's no-fallback refusal IS the observable being compared
         cr.draw_retrieved_final(
-            mode=mode, metre=metre, subdivision=_SIXTEENTH, variant=variant, voice_count=voice_count)
+            mode=mode, metre=metre, subdivision=_SIXTEENTH, variant=variant,
+            voice_count=voice_count, tonic_pc=_TONIC_PC,
+            compasses=_unconstraining(voice_count))
     except AssertionError:
         return False
     return True

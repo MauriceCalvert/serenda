@@ -56,6 +56,7 @@ from checker.piece_checker_exposed_seconds import (
     _voice_leap_isolated,
 )
 from checker.piece_checker_exposed_sustain import exposed_second_over_sustain
+from checker.piece_checker_final import check_final_sonority
 from checker.piece_checker_faults import PieceFault, PieceSpan, VerticalPair
 from checker.piece_checker_harmony import check_chord_stated, check_rooted_arrivals
 from checker.piece_checker_proximity import _check_masked_resolutions
@@ -179,6 +180,10 @@ def check_piece(
     faults.extend(exposed_second_over_sustain(
         notes=notes, metre=metre, retrieved_spans=retrieved_spans))
     faults.extend(check_pitch_field(notes=notes, metre=metre))
+    # #0399: the LAST chord, which no rule judged -- a bare fourth ended a piece with 0 errors.
+    # Unconditional: it is dropped by KIND at the two-voice fragment gates, so it needs no flag
+    # and nothing here guesses whether these notes are a whole piece.
+    faults.extend(check_final_sonority(notes=notes))
     if spans is not None and check_span_boundary:
         faults.extend(_check_span_boundaries(
             notes=notes,

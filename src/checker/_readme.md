@@ -15,7 +15,13 @@ check that has never rejected anything is visibly untested.
   `piece_checker_chromatic.py` (chromatic warrant and cross-relations),
   `piece_checker_geometry.py` (range and physical leaps),
   `piece_checker_spans.py` (span boundaries and severity assignment),
-  `piece_checker_repetition.py` (the literal-repeat hard fault).
+  `piece_checker_repetition.py` (the literal-repeat hard fault),
+  `piece_checker_final.py` (#0399: the piece's LAST sonority -- every pitch sounding across
+  the latest onset must be a unison/octave, third or fifth above the lowest of them.
+  No rule judged the last chord, so a sarabande ended on a bare fourth with 0 errors and
+  0 warnings. An E010 error by operator ruling 2026-09-21, calibrated at a 6.4% refusal
+  rate over 312 canonical movements; deliberately absent from TWO_VOICE_HARD_ERROR_KINDS
+  so the fragment gates drop it by kind).
 
 **Repetition, and the `.note` reader**
 

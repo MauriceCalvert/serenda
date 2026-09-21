@@ -2,7 +2,7 @@
 id: 399
 slug: checker-has-no-final-sonority-check
 severity: medium
-disposition: open
+disposition: implemented
 scope: checker
 rules: [E007, E010]
 blocked_by: []
@@ -249,3 +249,68 @@ the LOWEST member, which on a final sonority discards exactly the upper chord me
 ending complete. Read the pitches, as this census does.
 
 **No ratio here is a target** (operator, 2026-09-19).
+
+## Resolution (2026-09-21) -- the interval clause, an E010 error, and it fires on nothing we write
+
+Operator tier ruling 2026-09-21: **an error, joining the E010 gate.**
+
+`src/checker/piece_checker_final.py` (23 SLOC). Every pitch sounding across the piece's latest
+onset, held notes included, deduplicated, lowest taken as the bass; each upper pitch must be a
+unison/octave, third (either quality) or fifth above it, compounds included. Wired unconditionally
+into `check_piece`.
+
+**Only the INTERVAL clause is implemented, deliberately.** The rule's other half -- with a grid the
+bass sits on the final slot's root -- reads a planned artefact, Bach's grid did not survive him, and
+this finding's own calibration section says it "needs its own justification". It is not written, and
+the module says so. It is not missed: the sketch's own example of a bass off the root (C3 under A4)
+is refused by the interval clause anyway, as a major sixth.
+
+**The tier wiring needs no flag.** `final_sonority` joins `PIECE_ERROR_KINDS` and is deliberately
+ABSENT from `TWO_VOICE_HARD_ERROR_KINDS`, which is a separate local literal for exactly this reason
+("make them separate", operator 2026-08-28). The two-voice subject and seat gates filter by kind,
+so a fragment whose last note is not a close never sees the fault -- and nothing infers "is this a
+fragment" from the notes, which the finding forbids.
+
+**The admitted set is SHARED with the census that calibrated it.**
+`common.constants.PIECE_FINAL_SONORITY_CLASSES` is read by both `piece_checker_final` and
+`analysis.harmony.final_sonority`, so the rule and its Bach measurement cannot drift apart. The
+mined artefact is byte-identical after the change, which is the proof they agree.
+
+**The sketch's `theory.voice_line` suggestion is dropped**, as the calibration said it must be:
+`_chord_head` takes the LOWEST member of a double stop, which on a final sonority discards exactly
+the upper chord members that make an ending complete.
+
+### What it costs us: nothing today
+
+Swept over invention, duetto, sinfonia, prelude, minuet and sarabande x C x seeds 1000-1003 -- 24
+pieces, six genres:
+
+| | |
+|---|---|
+| pieces with a `final_sonority` error | **0** |
+| total errors across the sweep | 1 (a sarabande, a different kind) |
+
+Verified POSITIVELY rather than by absence: each piece's realised final sonority was read back and
+judged, and every one is admitted. So the gate would have caught #0387 and refuses nothing we write
+now -- which is what a floor should do.
+
+### One observation, recorded not actioned
+
+Our finals against Bach's, by interval above the bass:
+
+| | unison/octave | major 3rd | minor 3rd | fifth |
+|---|---|---|---|---|
+| ours (24 pieces) | **75%** | 21% | 0% | 4% |
+| Bach (312 movements) | 55% | 16% | 7% | 18% |
+
+We close octave-heavier than Bach and almost never on a fifth, and no close is a minor third. That
+is a colour difference, not a fault, and it is nobody's error today -- recorded here because the
+measurement was in hand, not as work.
+
+### Also fixed at this gate
+
+`tests/final_coverage_test.py` was RED on master: `draw_retrieved_final` gained `tonic_pc` and
+`compasses` in #0481's close fix and the test was never updated. It now passes a full-MIDI compass
+per voice and says why -- `final_coverage.final_drawable` is deliberately compass-BLIND (it asks
+whether the VOCABULARY holds a final), so the two agree exactly when the compass does not bite, and
+making it inert keeps the test measuring what the predicate models.
