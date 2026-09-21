@@ -10,8 +10,9 @@ assigned by the corpus build (S13), so a slice staged against an earlier generat
 addresses DIFFERENT music through the same ids -- present, not absent, so membership cannot
 catch it. Identity can, and it is checked before a single id is used.
 
-It lives beside `selection.py` rather than in it because that module is already 90
-statements against an M008 cap of 80, and it answers a different question: `selection`
+It lives beside `selection.py` rather than in it because it answers a different question
+-- and because that module was over the M008 cap until the #0523 work split its genre and
+source halves into `selection_genre` and `selection_source`: `selection`
 resolves a slice from the CATALOGUE against the corpus in front of it, while this reads back
 the population a mining run actually staged. Both are addressed by name; only one is a
 record of something that already happened.

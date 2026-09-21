@@ -34,7 +34,9 @@ texture the identifier reads `dom7` off literal sounding pitches while in a 2-vo
 keyboard texture it is inferring from context and passing tones. A table built over
 movements with more than 4 actuators therefore describes *a different instrument from the
 one the generator plays*. The slice carries `max_actuators=4` + `voice_roles=keyboard_2hand`
-and the genre does not.
+and the genre does not. Since the 2026-09-21 ruling (#0523) the slice also refuses solo-string
+sources, which is the same argument at the other end of the corpus: an unaccompanied cello
+prelude is a third instrument again, not a thinner keyboard.
 
 The corpus traps this honours, all of which silently corrupt the table:
 

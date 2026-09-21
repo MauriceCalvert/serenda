@@ -70,7 +70,11 @@ def mine(*, db: Path, max_actuators: int) -> dict:
     assert db.is_file(), f"corpus DB not found: {db}"
     conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     require_current_interpret(conn, str(db))
-    ids = tuple(select_movements(conn, Slice(name=_SLICE_NAME, max_actuators=max_actuators)))
+    # The census reads PITCHES at the last onset, never a treble/bass split, so the
+    # solo-string exclusion `selection` now defaults to (#0523) does not apply: a solo
+    # cello suite's close is a real Bach ending, which is the whole question #0399 asks.
+    ids = tuple(select_movements(conn, Slice(name=_SLICE_NAME, max_actuators=max_actuators,
+                                             admit_solo_string=True)))
     barring = partition_barrable(conn, ids)
     stamp = stamp_of(conn, str(db))
     rows: list[FinalSonority] = []

@@ -116,3 +116,31 @@ reason than it states, and the staleness it describes is relative to the split, 
 rebuild.
 
 Co-resolved with #0475, which the ruling names as the same question.
+
+### How BWV 873 actually propagated, measured by the #0523 re-mine
+
+The rebuild changes **36 movement rows**, not the 5 first reported. Five are BWV 873's
+work_key flip (1616 and 1225 being the preferred prelude and fugue). The other **31 are
+solo-violin movement rows of BWV 1001-1006 taking their catalogue key** -- #0475's fix,
+landing in the same rebuild. Twenty change VALUE (1002 `D major` to `B minor`, 1004
+`F major` to `D minor`, 1001 `F major` to `G minor` and `B-flat major`, 1003 `C major` to
+`A minor`); the other 11 change only `key_authority` from `midi` to `catalogue`.
+
+Re-running the analysis engine on the same 102-movement prelude population against the
+rebuilt DB changes **only movement 1616's six per-id files** and the aggregates that count
+it -- the other 101 movements are byte-identical and `gesture_grammar.yaml` does not move
+at all. Worked instance: `preludes/interior_cadence.yaml` re-cases BWV 873's home-relative
+romans `I` to `i`, `bIII` to `III`, `bVII` to `VII`, and `detected_raw.json` drops a
+`D.modulate` from its device path -- #0232's mechanism exactly.
+
+**Residue, tracked by #0523 and not by this finding.** The key-transposing `_corpus`
+tables are still on the old reading: `_corpus/countersubject_figures.yaml` and
+`_corpus/countersubject_span.yaml` both hold BWV 873's fugue and both carry a header
+stating in prose the catalogue defect this finding fixed, so both need re-mining and both
+headers need rewriting. Neither was re-mined, because the #0523 re-mine hit its ruled hard
+stop on `register_frame.yaml` and stopped there. `countersubject_span.yaml`'s `span_draw`
+section is the counterpoint solver's live data contract, so re-mining it is a change to be
+judged, not a refresh.
+
+This finding stays CLOSED: its own scope is the catalogue/DB key disagreement, which is
+fixed and verified. The propagation is #0523's open work.

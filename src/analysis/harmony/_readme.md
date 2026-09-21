@@ -55,3 +55,10 @@ via `tools/mine_seventh_realisation.py`.
   bar), a row sitting on a detected entry, and a row inside a detected sequence. The cleaned
   series is reported beside the raw one, never instead of it, so a reader who disagrees with
   a pass can add its count back.
+- `stretto_alignment.py` — the stretto certifier's FOLLOWER-ONSET gate restated over bare
+  `(onset, end)` spans, so Bach's own lines and a swept subject are judged by one rule and a
+  probe can count WHICH clause refuses. The three refusals are named and distinct — `straddle`
+  (a follower note still sounding at the leader's next attack, i.e. syncopation), the half-span
+  bound, and the relaxed `tail` clause (W7, operator ruling 2026-09-21) — because collapsing
+  them to one bit is what hid that the tail refused 97% of the two-bar frame's delays.
+  `tools/mine_stretto_alignment.py`, `tools/probe_stretto_gate.py`.

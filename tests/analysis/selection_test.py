@@ -26,23 +26,32 @@ from analysis.io.corpus_reader import open_ro
 from analysis.io.selection import (DEFAULT_DB, Slice, coverage_note, genre_coverage,
                                    genre_vocabulary, select_movements)
 
-# (ID, catalog, catalog_number, ordinal, genre, work_genre, actuators). Deliberately
-# UNEVEN: two of the four movements carry no genre, which is the corpus's real shape
-# (189 of 1,322) and the condition every lower-bound check below depends on. The actuator
-# counts mirror the other real unevenness -- movement 10 is the six-actuator ORGAN prelude
-# among the two-hand ones, which is what `--max-actuators` exists to cut.
-_ROWS = ((10, "BWV", 846, 1, "prelude", "prelude-and-fugue", 6),
-         (11, "BWV", 846, 2, "", "prelude-and-fugue", 2),
-         (12, "BWV", 847, 1, "allemande", "suite", 3),
-         (13, "TWV", 33, 1, "", "", 4))
+# (ID, work, catalog, catalog_number, ordinal, genre, work_genre, actuators).
+# Deliberately UNEVEN: two of the five movements carry no genre, which is the corpus's
+# real shape (189 of 1,322) and the condition every lower-bound check below depends on.
+# The actuator counts mirror the other real unevenness -- movement 10 is the six-actuator
+# ORGAN prelude among the two-hand ones, which is what `--max-actuators` exists to cut.
+# Movement 14 is the other end of the corpus: a SOLO CELLO prelude, catalogued `Vc`, of
+# exactly the texture `--max-actuators` waves through and `voice_roles` never refused
+# (#0523).
+_ROWS = ((10, 1, "BWV", 846, 1, "prelude", "prelude-and-fugue", 6),
+         (11, 1, "BWV", 846, 2, "", "prelude-and-fugue", 2),
+         (12, 2, "BWV", 847, 1, "allemande", "suite", 3),
+         (13, 3, "TWV", 33, 1, "", "", 4),
+         (14, 4, "BWV", 1007, 1, "prelude", "suite", 2))
+# (ID, scoring) for the works the movements above belong to.
+_WORKS = ((1, "Keyboard"), (2, "Keyboard"), (3, "Keyboard"), (4, "Vc"), (5, "Vl"))
 
 
-def _corpus(path: Path, rows: tuple[tuple, ...] = _ROWS) -> str:
+def _corpus(path: Path, rows: tuple[tuple, ...] = _ROWS,
+            works: tuple[tuple, ...] = _WORKS) -> str:
     conn = sqlite3.connect(str(path))
-    conn.execute("CREATE TABLE tMovement (ID INTEGER PRIMARY KEY, catalog TEXT, "
+    conn.execute("CREATE TABLE tMovement (ID INTEGER PRIMARY KEY, work INT, catalog TEXT, "
                  "catalog_number INT, ordinal INT, genre TEXT, work_genre TEXT, "
                  "actuators INT)")
-    conn.executemany("INSERT INTO tMovement VALUES (?, ?, ?, ?, ?, ?, ?)", rows)
+    conn.execute("CREATE TABLE tWork (ID INTEGER PRIMARY KEY, scoring TEXT)")
+    conn.executemany("INSERT INTO tMovement VALUES (?, ?, ?, ?, ?, ?, ?, ?)", rows)
+    conn.executemany("INSERT INTO tWork VALUES (?, ?)", works)
     conn.execute("CREATE VIEW vMovement AS SELECT * FROM tMovement")
     conn.commit()
     conn.close()
@@ -228,10 +237,10 @@ def check_vocabulary_is_read_from_the_corpus(tmp_path: Path) -> None:
 
 
 def check_coverage_counts_the_movements_without_a_genre(tmp_path: Path) -> None:
-    """Two of the four fixture movements carry a genre; a blank is NOT a genre."""
+    """Three of the five fixture movements carry a genre; a blank is NOT a genre."""
     conn = open_ro(_corpus(tmp_path / "canonical.db"))
-    assert genre_coverage(conn, "genre") == (2, 4)
-    assert genre_coverage(conn, "work_genre") == (3, 4)
+    assert genre_coverage(conn, "genre") == (3, 5)
+    assert genre_coverage(conn, "work_genre") == (4, 5)
 
 
 def check_a_genre_slice_announces_its_lower_bound(tmp_path: Path) -> None:
@@ -240,7 +249,7 @@ def check_a_genre_slice_announces_its_lower_bound(tmp_path: Path) -> None:
     conn = open_ro(_corpus(tmp_path / "canonical.db"))
     note = coverage_note(conn, Slice(name="p", genre="prelude"))
     assert "LOWER BOUND" in note, note
-    assert "2 of 4 movements carry no genre" in note, note
+    assert "2 of 5 movements carry no genre" in note, note
 
 
 def check_an_ungenred_slice_claims_no_bound(tmp_path: Path) -> None:
@@ -254,8 +263,8 @@ def check_an_ungenred_slice_claims_no_bound(tmp_path: Path) -> None:
 def check_full_coverage_claims_no_bound(tmp_path: Path) -> None:
     """REJECT: the bound is a statement about MISSING data, so a corpus that labels every
     movement must not carry one."""
-    rows = ((10, "BWV", 846, 1, "prelude", "suite", 2),
-            (11, "BWV", 846, 2, "gigue", "suite", 2))
+    rows = ((10, 1, "BWV", 846, 1, "prelude", "suite", 2),
+            (11, 1, "BWV", 846, 2, "gigue", "suite", 2))
     conn = open_ro(_corpus(tmp_path / "full.db", rows))
     assert coverage_note(conn, Slice(name="p", genre="prelude")) == ""
 
@@ -269,3 +278,65 @@ def check_no_duplicate_encodings(tmp_path: Path) -> None:
     keys = conn.execute("SELECT catalog, catalog_number, ordinal FROM vMovement "
                         "WHERE ID IN (%s)" % ",".join(str(i) for i in chosen)).fetchall()
     assert len(set(keys)) == len(chosen), f"duplicate movement keys in selection: {keys}"
+
+
+def check_solo_string_source_is_refused(tmp_path: Path) -> None:
+    """The #0523 ruling, at the descriptor: a `Vc` work is not a keyboard source, so it
+    is out of every slice that does not ask for it -- including one naming the genre it
+    shares with the keyboard preludes. Here it is the only survivor of the actuator
+    bound, so the slice empties and empty is an ERROR whose message names the filter."""
+    conn = open_ro(_corpus(tmp_path / "canonical.db"))
+    with pytest.raises(AssertionError, match="admit_solo_string=False"):
+        select_movements(conn, Slice(name="preludes", genre="prelude", max_actuators=4))
+
+
+def check_solo_string_refusal_leaves_the_keyboard_preludes(tmp_path: Path) -> None:
+    """It refuses the SOURCE, not the genre: the keyboard prelude stays, the cello one
+    goes. Movement 10 is out on actuators, 14 on scoring."""
+    conn = open_ro(_corpus(tmp_path / "canonical.db"))
+    assert list(select_movements(conn, Slice(name="p", genre="prelude"))) == [10]
+
+
+def check_solo_string_is_admitted_when_the_slice_says_so(tmp_path: Path) -> None:
+    """A census that reads pitches rather than hands says so and gets the whole corpus
+    back -- the exclusion is a stated property of the slice, never a hidden filter."""
+    conn = open_ro(_corpus(tmp_path / "canonical.db"))
+    got = select_movements(conn, Slice(name="p", genre="prelude",
+                                       admit_solo_string=True))
+    assert list(got) == [10, 14], got
+
+
+def check_solo_string_exclusion_is_not_a_catalogue_number_list(tmp_path: Path) -> None:
+    """It reads the catalogue's SCORING, so a work the corpus scores `Vc` under any
+    number is refused and a keyboard work numbered beside it is not."""
+    rows = ((20, 4, "BWV", 500, 1, "prelude", "suite", 2),
+            (21, 1, "BWV", 501, 1, "prelude", "suite", 2))
+    conn = open_ro(_corpus(tmp_path / "odd.db", rows=rows))
+    assert list(select_movements(conn, Slice(name="p", genre="prelude"))) == [21]
+
+
+def check_corpus_that_cannot_state_scoring_is_rejected(tmp_path: Path) -> None:
+    """REJECT: a corpus with no `tWork.scoring`. Admitting solo strings because the
+    question could not be asked is exactly the silent drift #0523 is about."""
+    path = tmp_path / "legacy.db"
+    conn = sqlite3.connect(str(path))
+    conn.execute("CREATE TABLE tMovement (ID INTEGER PRIMARY KEY, work INT, catalog TEXT, "
+                 "catalog_number INT, ordinal INT, genre TEXT, work_genre TEXT, "
+                 "actuators INT)")
+    conn.execute("INSERT INTO tMovement VALUES (10, 1, 'BWV', 846, 1, 'prelude', '', 2)")
+    conn.execute("CREATE VIEW vMovement AS SELECT * FROM tMovement")
+    conn.commit()
+    conn.close()
+    with pytest.raises(AssertionError, match="no 'scoring' column"):
+        select_movements(open_ro(str(path)), Slice(name="legacy"))
+
+
+def check_respelt_scoring_is_rejected(tmp_path: Path) -> None:
+    """REJECT: a corpus that states no `Vl` work at all. Either the catalogue re-spelled
+    the scoring -- in which case the solo strings are silently back in -- or the corpus
+    holds none and the slice must SAY it admits them. Both need a human, not a pass."""
+    conn = open_ro(_corpus(tmp_path / "respelt.db",
+                           works=((1, "Keyboard"), (2, "Keyboard"), (3, "Keyboard"),
+                                  (4, "violoncello"), (5, "violin"))))
+    with pytest.raises(AssertionError, match="re-spelled a scoring"):
+        select_movements(conn, Slice(name="p", genre="prelude"))

@@ -54,13 +54,21 @@ was rebuilt.) The flags are shared by every analysis CLI (`analysis.io.selection
 | `--ordinals` | movement position within the work | `--ordinals 1` |
 | `--limit-movements` | a smoke-run cap (NOT a filter) | `--limit-movements 4` |
 | `--max-actuators` | the TEXTURE bound (a filter) | `--max-actuators 4` |
+| `--admit-solo-string` | admit unaccompanied violin/cello sources (opt-IN) | `--admit-solo-string` |
 
 All of them AND together. `--max-actuators` is the one that is not a catalogue address, and
 it is part of naming a genre-COHERENT slice rather than a convenience: `voice_roles` is fixed
 at `keyboard_2hand`, so a five-to-seven-actuator movement is an organ or consort texture the
 splitter reads WRONGLY, not coarsely. `--genre prelude` is the live case — it resolves 126
 movements, of which 29 are the BWV 531-569 organ preludes with a pedal line; the keyboard
-family is `--genre prelude --max-actuators 4`, and it is 97.
+family is `--genre prelude --max-actuators 4`, and it is 96.
+
+`--admit-solo-string` is the same argument at the other end of the corpus. A slice REFUSES
+every work the catalogue scores for a solo bowed string (`tWork.scoring` `Vl`/`Vc`) unless it
+asks for them, because an unaccompanied violin or cello has one line whose double stops the
+encoding spreads across actuators, and a treble/bass split of that reads different music
+rather than coarser music (operator ruling 2026-09-21, #0523). It is opt-IN so that
+forgetting it is safe, and every run records it in its own `provenance.json`.
 
 Start by reading the vocabulary the corpus actually carries —
 guessing produces a throw, not an analysis:
@@ -91,7 +99,10 @@ reporting any of those families as "Bach wrote none".
 
 An empty selection **throws** — it is never reported as an empty analysis. `voice_roles` is a
 `Slice` field with no CLI flag and is fixed at `keyboard_2hand`; a non-keyboard consort needs
-its splitter built before it can be analysed, and will throw rather than fall back.
+its splitter built before it can be analysed, and will throw rather than fall back. What
+`keyboard_2hand` now selects is a treble/bass split over GIVEN streams, not a model of two
+hands, which is why the SOURCE question is a descriptor field of its own
+(`--admit-solo-string`) rather than something that field decides.
 
 ## 2. Run the engine
 

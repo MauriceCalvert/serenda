@@ -8,27 +8,22 @@
     "work_genre": "",
     "limit": 0,
     "max_actuators": 4,
-    "voice_roles": "keyboard_2hand"
+    "voice_roles": "keyboard_2hand",
+    "admit_solo_string": false
   },
   "corpus": {
     "schema": "canonical",
     "db_label": "canonical.db",
     "derivations": [
-      "decorate@2.0.0@2026-09-17T15:23:02",
-      "load@2.0.0@2026-09-17T15:23:02",
-      "pin@2.0.0@2026-09-17T15:23:02",
-      "quantise@2.0.0@2026-09-17T15:23:02",
-      "select@2.0.0@2026-09-17T15:23:02"
+      "decorate@2.0.0@2026-09-21T16:14:30",
+      "load@2.0.0@2026-09-21T16:14:30",
+      "pin@2.0.0@2026-09-21T16:14:30",
+      "quantise@2.0.0@2026-09-21T16:14:30",
+      "select@2.0.0@2026-09-21T16:14:30"
     ]
   },
   "movements": [
     95,
-    368,
-    375,
-    382,
-    389,
-    396,
-    403,
     476,
     770,
     837,

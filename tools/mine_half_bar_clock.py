@@ -50,7 +50,8 @@ from pathlib import Path
 
 import yaml
 
-from analysis.io.corpus_provenance import require_current_interpret, stamp_of, to_json
+from analysis.io.corpus_provenance import (from_json, require_current_interpret, stamp_of,
+                                            to_json)
 
 _DEFAULT_DB: str = "corpus/canonical.db"
 _MINED_ROOT: Path = Path("data/mined")
@@ -86,14 +87,32 @@ def _fold(semitones: int) -> int:
     return ((semitones + 5) % 12) - 5  # lawcheck: L028 every term is semitones -- one unit, a fold
 
 
-def _members(slice_name: str) -> list[tuple[str, int, str]]:
-    """`(label, movement, contract)` for every member of the slice's break grammar."""
+def _members(conn: sqlite3.Connection, db: str, slice_name: str) -> list[tuple[str, int, str]]:
+    """`(label, movement, contract)` for every member of the slice's break grammar, its corpus
+    stamp checked against `db` FIRST.
+
+    The stamp check is not ceremony. These are raw movement ids, read out of another artefact
+    and joined straight against the corpus; ids are assigned by the build, so a break grammar
+    staged against an earlier generation addresses DIFFERENT music through the same ids --
+    present, not absent, so nothing downstream notices and `src/planner/half_bar_clock.py`
+    reads the result LIVE at compose time. `analysis.io.mined_slice` enforces exactly this
+    contract for a staged slice's own ids; a reader that skips it is a second, weaker
+    authority (L017, #0523).
+    """
     path: Path = _MINED_ROOT / slice_name / "break_grammar.yaml"
     assert path.is_file(), (
         f"{path} not found: the half-bar clock is measured over the members of the slice's own "
         f"break grammar, which names each member's contract. Mine it first "
         f"(python tools/mine_prelude_break.py --slice {slice_name}).")
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    staged = from_json(raw.get("corpus"), source=str(path))
+    live = stamp_of(conn, db)
+    assert staged == live, (
+        f"{path} was staged against a DIFFERENT corpus generation than {db}. "
+        f"Break grammar: {staged.derivations}; db: {live.derivations}. "
+        f"Its `movement:` ids therefore address different music. Re-mine the break grammar "
+        f"first (python tools/mine_prelude_break.py --db {db} --slice {slice_name}); "
+        f"artefacts are regenerated, never repointed")
     rows = raw.get("preludes")
     assert isinstance(rows, dict) and rows, f"{path}: no `preludes` member rows"
     out: list[tuple[str, int, str]] = []
@@ -316,7 +335,7 @@ def main(argv: list[str]) -> int:
         f"main checkout only (CLAUDE.md); run this measurement with --db pointing at it.")
     conn = sqlite3.connect(f"file:{args.db}?mode=ro", uri=True)
     require_current_interpret(conn, str(args.db))
-    members = _members(args.slice)
+    members = _members(conn, args.db.name, args.slice)
     m = _measure(conn, members)
     stamp_json: str = json.dumps(to_json(stamp_of(conn, args.db.name)))
     conn.close()

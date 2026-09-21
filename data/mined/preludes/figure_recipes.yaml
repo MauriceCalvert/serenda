@@ -5,48 +5,48 @@
 figures:
   F.arpeggio:
     realize: broken_chord
-    n: {cells: 2175, pieces: 99, runs: 2533, notes: 9851, maj: 49, min: 50}
+    n: {cells: 1985, pieces: 93, runs: 2310, notes: 8994, maj: 44, min: 49}
     distinctiveness: genre-general
-    currency: {16: 46, 8: 43, 32: 11}
-    evidence: {chordtone_pct: 100, classifier_diagnostics: {'contour': {'arch': 62, 'up': 21, 'down': 17}, 'notes_per_run': [3, 4]}}
+    currency: {16: 47, 8: 41, 32: 12}
+    evidence: {chordtone_pct: 100, classifier_diagnostics: {'contour': {'arch': 63, 'up': 21, 'down': 16}, 'notes_per_run': [3, 4]}}
   F.hold:
     realize: hold
-    n: {cells: 3860, pieces: 100, runs: 4417, notes: 7258, maj: 49, min: 51}
+    n: {cells: 3785, pieces: 94, runs: 4341, notes: 7086, maj: 44, min: 50}
     distinctiveness: genre-general
-    evidence: {chordtone_pct: 87, classifier_diagnostics: {'notes_per_run': [1, 2]}, currency_censored: {4: 79, 2: 19, 1: 2}}
+    evidence: {chordtone_pct: 87, classifier_diagnostics: {'notes_per_run': [1, 2]}, currency_censored: {4: 78, 2: 19, 1: 3}}
   F.osc_axis:
     realize: oscillate
-    n: {cells: 2229, pieces: 98, runs: 2618, notes: 13570, maj: 48, min: 50}
+    n: {cells: 1990, pieces: 92, runs: 2354, notes: 11995, maj: 43, min: 49}
     distinctiveness: genre-general
-    currency: {16: 65, 8: 26, 32: 9}
-    evidence: {chordtone_pct: 81, classifier_diagnostics: {'axis_interval': {3: 43, 5: 22, 4: 22, 7: 13}, 'notes_per_run': [3, 6]}}
+    currency: {16: 64, 8: 26, 32: 10}
+    evidence: {chordtone_pct: 81, classifier_diagnostics: {'axis_interval': {3: 43, 4: 23, 5: 21, 7: 13}, 'notes_per_run': [3, 6]}}
   F.scale:
     realize: scale
-    n: {cells: 3694, pieces: 101, runs: 4624, notes: 18702, maj: 49, min: 52}
+    n: {cells: 3471, pieces: 95, runs: 4325, notes: 17464, maj: 44, min: 51}
     distinctiveness: genre-general
     currency: {16: 66, 8: 23, 32: 11}
-    evidence: {chordtone_pct: 49, classifier_diagnostics: {'direction': {'down': 53, 'up': 47}, 'notes_per_run': [3, 5]}}
+    evidence: {chordtone_pct: 49, classifier_diagnostics: {'direction': {'down': 54, 'up': 46}, 'notes_per_run': [3, 5]}}
   F.subject:
     realize: state_subject
     n: {cells: 0, pieces: 0, runs: 0, notes: 0, maj: 0, min: 0}
     provenance: insufficient_n
   F.suspension:
     realize: suspend
-    n: {cells: 491, pieces: 65, runs: 507, notes: 540, maj: 30, min: 35}
+    n: {cells: 489, pieces: 63, runs: 505, notes: 538, maj: 28, min: 35}
     distinctiveness: dialect
     evidence: {chordtone_pct: 31, classifier_diagnostics: {}, currency_censored: {8: 79, 4: 18, 2: 3}}
   F.trill:
     realize: oscillate
-    n: {cells: 1686, pieces: 95, runs: 1998, notes: 8398, maj: 44, min: 51}
+    n: {cells: 1616, pieces: 89, runs: 1922, notes: 7965, maj: 39, min: 50}
     distinctiveness: genre-general
-    evidence: {chordtone_pct: 59, classifier_diagnostics: {'axis_interval': {2: 47, 1: 27, 0: 26}, 'notes_per_run': [1, 6]}, currency_censored: {16: 61, 8: 21, 32: 15, 64: 3}}
+    evidence: {chordtone_pct: 59, classifier_diagnostics: {'axis_interval': {2: 47, 1: 27, 0: 26}, 'notes_per_run': [1, 6]}, currency_censored: {16: 62, 8: 20, 32: 14, 64: 4}}
   V.neighbour:
     realize: oscillate
-    n: {cells: 2652, pieces: 98, runs: 3172, notes: 9006, maj: 46, min: 52}
+    n: {cells: 2531, pieces: 92, runs: 3029, notes: 8577, maj: 41, min: 51}
     distinctiveness: genre-general
-    evidence: {chordtone_pct: 53, classifier_diagnostics: {'axis_interval': {2: 54, 1: 46}, 'notes_per_run': [3, 3]}, currency_censored: {16: 67, 8: 23, 32: 10}}
+    evidence: {chordtone_pct: 53, classifier_diagnostics: {'axis_interval': {2: 55, 1: 45}, 'notes_per_run': [3, 3]}, currency_censored: {16: 67, 8: 23, 32: 10}}
   V.turn:
     realize: oscillate
-    n: {cells: 244, pieces: 53, runs: 247, notes: 1189, maj: 29, min: 24}
+    n: {cells: 237, pieces: 49, runs: 240, notes: 1154, maj: 25, min: 24}
     distinctiveness: dialect
-    evidence: {chordtone_pct: 51, classifier_diagnostics: {'axis_interval': {2: 98, 1: 2}, 'notes_per_run': [5, 5]}, currency_censored: {16: 61, 8: 20, 32: 17, 64: 2}}
+    evidence: {chordtone_pct: 51, classifier_diagnostics: {'axis_interval': {2: 98, 1: 2}, 'notes_per_run': [5, 5]}, currency_censored: {16: 60, 8: 20, 32: 18, 64: 2}}

@@ -91,3 +91,31 @@ which is exactly why it is worse -- it inherits a barring error silently instead
 Consequence, accepted: every piece that borrows an ending re-renders; ear check after.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+## Measured for the re-cut: the stored `movement_id`s no longer name their own music (2026-09-21)
+
+Read read-only against the rebuilt `canonical.db`, so the re-cut session starts from data rather
+than from a guess. Of the 405 committed entries in `data/cadences/bach_finals.json`
+(sha256 `3526ea1b7eaca74815d36ced391fe577a5ec8f55422fdc34b71c322500c29207`), each entry's stored
+`movement_id` was looked up in `vMovement` and its catalogue number compared with the entry's own
+`bwv` label:
+
+| | entries |
+|---|---|
+| `movement_id` resolves to a **different** catalogue number | 229 |
+| `movement_id` is **absent** from the live corpus | 112 |
+| still agree | 64 |
+
+So **341 of 405 are stale**, and only 64 still name their own music. This is not a live correctness
+bug: nothing dereferences the id at compose time. Its one functional use is as the deterministic
+SORT KEY of the draw pool (`cadence_retrieval._outer_frame_pool`,
+`cadence_retrieval_voices._voice_pool`), and entries are matched to live movements BY CONTENT, never
+by the id (`tools/nvoice_finals_census.py` § IDS, #0484).
+
+The consequence for the re-cut, which the staleness understates in one direction: because the id IS
+the walk order, a re-cut that renumbers reorders the pool, and `outer_frame_finals` / `voice_finals`
+walk `pool[(variant + step) % count]`. **Every retrieved-final piece can draw a different Bach close
+from the renumbering alone, even if the entry SET is unchanged.** That is audible and ear-gated, and
+it is a cost the re-cut carries whatever it decides about the window anchor.
+
+The 2026-09-21 corpus re-mine did NOT re-cut this file — it is this finding's own work.

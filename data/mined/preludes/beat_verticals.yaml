@@ -10,12 +10,12 @@
 corpus:
   schema:      canonical
   db_label:    canonical.db
-  derivations: [decorate@2.0.0@2026-09-17T15:23:02, load@2.0.0@2026-09-17T15:23:02, pin@2.0.0@2026-09-17T15:23:02, quantise@2.0.0@2026-09-17T15:23:02, select@2.0.0@2026-09-17T15:23:02]
+  derivations: [decorate@2.0.0@2026-09-21T16:14:30, load@2.0.0@2026-09-21T16:14:30, pin@2.0.0@2026-09-21T16:14:30, quantise@2.0.0@2026-09-21T16:14:30, select@2.0.0@2026-09-21T16:14:30]
 population:
   slice: preludes
-  works_in_slice: 102
-  measured: 40
-  skipped: 62
+  works_in_slice: 96
+  measured: 35
+  skipped: 61
   voices: 2
 caveats:
   - "TWO-ACTUATOR movements only. A slice bounded at four actuators holds thicker textures; they are skipped with their actuator count, so the numbers are over the stated subset, not over the slice."
@@ -84,11 +84,10 @@ skipped:
   - [BWV 966, voices, 3]
   - [BWV 998, voices, 4]
   - [BWV 1006, voices, 4]
-  - [BWV 1011, metre_change]
 pooled:
-  octave_share: {works: 39, p10_p50_p90: [0.0, 0.0633, 0.1951]}
-  downbeat_octave_share: {works: 36, p10_p50_p90: [0.0, 0.0556, 0.1667]}
-  consecutive_octave_share: {works: 38, p10_p50_p90: [0.0, 0.0, 0.0091]}
+  octave_share: {works: 35, p10_p50_p90: [0.0079, 0.0651, 0.1951]}
+  downbeat_octave_share: {works: 33, p10_p50_p90: [0.0, 0.0556, 0.1613]}
+  consecutive_octave_share: {works: 35, p10_p50_p90: [0.0, 0.0, 0.0091]}
 per_work:
   BWV 806:
     metre: [12, 8]
@@ -265,28 +264,3 @@ per_work:
     beat_whole_notes: "1/4"
     census: {beats: 129, open_beats: 127, polyphonic_beats: 0, octave_beats: 2, fifth_beats: 0, downbeats: 0, downbeat_octaves: 0, consecutive_pairs: 1, consecutive_octaves: {held: 1, oblique: 0, similar: 0, contrary: 0}}
     shares: {octave_share: 1.0, downbeat_octave_share: null, consecutive_octave_share: 0.0}
-  BWV 1007:
-    metre: [4, 4]
-    beat_whole_notes: "1/4"
-    census: {beats: 168, open_beats: 168, polyphonic_beats: 4, octave_beats: 0, fifth_beats: 0, downbeats: 0, downbeat_octaves: 0, consecutive_pairs: 0, consecutive_octaves: {held: 0, oblique: 0, similar: 0, contrary: 0}}
-    shares: {octave_share: null, downbeat_octave_share: null, consecutive_octave_share: null}
-  BWV 1008:
-    metre: [3, 4]
-    beat_whole_notes: "1/4"
-    census: {beats: 189, open_beats: 188, polyphonic_beats: 17, octave_beats: 0, fifth_beats: 0, downbeats: 1, downbeat_octaves: 0, consecutive_pairs: 0, consecutive_octaves: {held: 0, oblique: 0, similar: 0, contrary: 0}}
-    shares: {octave_share: 0.0, downbeat_octave_share: 0.0, consecutive_octave_share: null}
-  BWV 1009:
-    metre: [3, 4]
-    beat_whole_notes: "1/4"
-    census: {beats: 262, open_beats: 258, polyphonic_beats: 11, octave_beats: 0, fifth_beats: 0, downbeats: 0, downbeat_octaves: 0, consecutive_pairs: 2, consecutive_octaves: {held: 0, oblique: 0, similar: 0, contrary: 0}}
-    shares: {octave_share: 0.0, downbeat_octave_share: null, consecutive_octave_share: 0.0}
-  BWV 1010:
-    metre: [4, 4]
-    beat_whole_notes: "1/4"
-    census: {beats: 361, open_beats: 356, polyphonic_beats: 6, octave_beats: 0, fifth_beats: 1, downbeats: 2, downbeat_octaves: 0, consecutive_pairs: 1, consecutive_octaves: {held: 0, oblique: 0, similar: 0, contrary: 0}}
-    shares: {octave_share: 0.0, downbeat_octave_share: 0.0, consecutive_octave_share: 0.0}
-  BWV 1012:
-    metre: [12, 8]
-    beat_whole_notes: "3/8"
-    census: {beats: 416, open_beats: 394, polyphonic_beats: 6, octave_beats: 2, fifth_beats: 0, downbeats: 6, downbeat_octaves: 1, consecutive_pairs: 21, consecutive_octaves: {held: 0, oblique: 0, similar: 0, contrary: 0}}
-    shares: {octave_share: 0.0909, downbeat_octave_share: 0.1667, consecutive_octave_share: 0.0}

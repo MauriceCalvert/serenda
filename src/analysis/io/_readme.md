@@ -37,12 +37,24 @@ above this folder works on the harness's own `Piece` / `Row` types and never wri
   `--work-genre` address a FAMILY, and both are catalogue-authored: nothing here infers a
   genre from a title. `--max-actuators` caps the movement's actuator count (0 = uncapped):
   the analysis reads a strict 2-voice slice, and a genre slice like the preludes otherwise drags in
-  5-7-actuator organ works the splitter cannot honestly read.
+  5-7-actuator organ works the splitter cannot honestly read. `--admit-solo-string` is the same
+  argument at the other end of the corpus, opt-IN so that forgetting it is safe.
+- `selection_genre.py` - the GENRE half of `selection.py`, split out for M008: the vocabulary a
+  corpus carries (`genre_vocabulary`), how much of it is labelled (`genre_coverage`), a named
+  genre resolved to the catalogue's own spelling (`resolve_genre`), and the LOWER-BOUND note a
+  genre slice must announce (`coverage_note`). `selection.py` re-exports all four, so no importer
+  moved.
+- `selection_source.py` - which SOURCES a slice admits, the descriptor half that is about the
+  instrument rather than the catalogue address or the texture. One question: a SOLO BOWED STRING
+  is not a keyboard source, so `solo_string_clause` keeps `Vl`/`Vc` works out of every slice that
+  does not ask for them (operator ruling 2026-09-21, #0523). The exclusion is the catalogue's own
+  `tWork.scoring`, never a list of BWV numbers, and a declared scoring the corpus does not carry
+  THROWS rather than silently re-admitting the movements it refuses.
 - `paths.py` — `mined_dir`: where a slice's data lives, `data/mined/<slice>/`. Committed,
   and the ONE home for everything the analysis pipeline reads and writes (operator ruling
   2026-08-02) — `src/analysis/` holds no data that changes at each mining run. Its own
-  module rather than another function in `selection.py`, which is already past the M008
-  statement cap; it replaces four callers that each computed this path, three of them
+  module rather than another function in `selection.py`, which was past the M008 statement cap
+  until the #0523 work split its genre and source halves out; it replaces four callers that each computed this path, three of them
   inside the installed package as `analysis.__file__ / "runs"`.
 - `mined_slice.py` — the other way to name a population: `slice_movements` reads back the
   movement ids a mining run STAGED in `data/mined/<slice>/provenance.json`, with the slice's

@@ -26,6 +26,7 @@ from typing import Callable, Sequence
 
 from analysis.io.canonical_reader import load_movement
 from analysis.io.corpus_reader import Row, open_ro, voices
+from analysis.io.selection_source import solo_string_clause
 
 __all__ = [
     "open_ro", "Row", "TwoVoice", "strict_two_voice", "dedup_movements",
@@ -34,9 +35,15 @@ __all__ = [
 
 # --- population ---------------------------------------------------------------
 
+# `{source}` is `selection_source.solo_string_clause`: this query is a SECOND selection
+# authority beside `analysis.io.selection`, so it has to answer the solo-string question the
+# same way or a keyboard register frame quietly gains six unaccompanied cello preludes --
+# they are two-actuator movements of effective genre `prelude` and nothing else here stops
+# them (operator ruling 2026-09-21, #0523). The clause is IMPORTED rather than restated for
+# exactly the reason the finding gives: a second spelling is a second authority.
 _STRICT_2V_SQL = """
     SELECT ID, catalog, catalog_number, ordinal, movement_title, genre, work_genre, notes
-    FROM vMovement WHERE actuators = 2
+    FROM vMovement WHERE actuators = 2 AND {source}
     ORDER BY catalog, catalog_number, ordinal, ID
 """
 
@@ -65,14 +72,17 @@ class MovementRef:
 
 
 def strict_two_voice(conn: sqlite3.Connection) -> list[MovementRef]:
-    """Preferred strict-2-voice movement refs, deduped on (catalog, number, ordinal, title).
+    """Preferred strict-2-voice movement refs, deduped on (catalog, number, ordinal, title),
+    solo-string sources refused.
 
     Work-alone keying collapses a suite to one movement (sec 7); the dedup key includes the
     ordinal and the movement title so distinct movements of one work survive.
     """
+    clause, params = solo_string_clause(conn, slice_name="strict_two_voice")
     seen: set[tuple[str, str, int, str]] = set()
     out: list[MovementRef] = []
-    for mid, cat, num, ordv, title, genre, wgenre, notes in conn.execute(_STRICT_2V_SQL):
+    for mid, cat, num, ordv, title, genre, wgenre, notes in conn.execute(
+            _STRICT_2V_SQL.format(source=clause), params):
         key = (str(cat or ""), str(num or ""), int(ordv or 0), str(title or ""))
         if key in seen:
             continue

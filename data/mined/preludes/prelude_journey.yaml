@@ -1,4 +1,4 @@
-# D:/projects/Barok/barok/source/serenda-wt/elided-pivot/data/mined/preludes/prelude_journey.yaml
+# data/mined/preludes/prelude_journey.yaml
 # The HARMONIC JOURNEY vocabulary of the Bach prelude slice, for the planned-journey
 # spine (docs/Tier3_Design/harmonic_journey_spine.md S6.1/S6.2). Regenerable:
 #   python tools/mine_prelude_journey.py --slice preludes
@@ -10,7 +10,7 @@
 corpus:
   schema:      canonical
   db_label:    canonical.db
-  derivations: [decorate@2.0.0@2026-08-03T17:58:17, load@2.0.0@2026-08-03T17:58:17, pin@2.0.0@2026-08-03T17:58:17, quantise@2.0.0@2026-08-03T17:58:17, select@2.0.0@2026-08-03T17:58:17]
+  derivations: [decorate@2.0.0@2026-09-21T16:14:30, load@2.0.0@2026-09-21T16:14:30, pin@2.0.0@2026-09-21T16:14:30, quantise@2.0.0@2026-09-21T16:14:30, select@2.0.0@2026-09-21T16:14:30]
 population:
   slice:            preludes
   works_in_slice:   96
@@ -25,29 +25,29 @@ size:
   bars_per_area_range:              [1, 24]
 # fraction of harmonic time per station-type, across the mined preludes.
 station_proportions:
-  tonic:          {median_low: 0.4359, mean: 0.4453, p10: 0.3534, p90: 0.5455}
+  tonic:          {median_low: 0.4359, mean: 0.4454, p10: 0.3534, p90: 0.5455}
   predominant:    {median_low: 0.2624, mean: 0.2705, p10: 0.2028, p90: 0.3539}
   dominant:       {median_low: 0.1613, mean: 0.1735, p10: 0.1031, p90: 0.2560}
-  tonicisation:   {median_low: 0.0000, mean: 0.0052, p10: 0.0000, p90: 0.0153}
-  other:          {median_low: 0.1017, mean: 0.1056, p10: 0.0357, p90: 0.1832}
+  tonicisation:   {median_low: 0.0000, mean: 0.0051, p10: 0.0000, p90: 0.0153}
+  other:          {median_low: 0.1017, mean: 0.1055, p10: 0.0357, p90: 0.1832}
 # local degree each station-type opens on (count of stations), top forms.
 station_degrees:
-  tonic:          {"I": 975, "i": 867, "III": 277, "VI": 250, "vi": 227, "iii": 220}
-  predominant:    {"IV": 738, "iv": 613, "II": 478, "ii": 399}
-  dominant:       {"v": 621, "V": 603, "VII": 236, "#vii": 155}
-  tonicisation:   {"bVII": 31, "#i": 20, "#V": 11, "bIII": 10, "#I": 6, "#iv": 3}
-  other:          {"vii": 209, "#vi": 179, "V": 144, "v": 135, "bVII": 96, "#IV": 69}
+  tonic:          {"I": 972, "i": 869, "III": 276, "VI": 250, "vi": 228, "iii": 224}
+  predominant:    {"IV": 733, "iv": 618, "II": 476, "ii": 401}
+  dominant:       {"v": 625, "V": 599, "VII": 235, "#vii": 156}
+  tonicisation:   {"bVII": 29, "#i": 20, "#V": 11, "bIII": 9, "#I": 6, "#iv": 3}
+  other:          {"vii": 210, "#vi": 179, "V": 140, "v": 138, "bVII": 96, "#IV": 69}
 # bars-weighted dwell per home-relative key-area token (does it visit ii/iv?).
 key_area_dwell_bars:
-  "i": {bars: 1251, share: 0.2492}
-  "I": {bars: 967, share: 0.1926}
+  "i": {bars: 1259, share: 0.2508}
+  "I": {bars: 959, share: 0.1910}
   "V": {bars: 723, share: 0.1440}
   "v": {bars: 491, share: 0.0978}
-  "III": {bars: 292, share: 0.0582}
+  "III": {bars: 299, share: 0.0596}
   "iv": {bars: 260, share: 0.0518}
   "IV": {bars: 204, share: 0.0406}
   "vi": {bars: 203, share: 0.0404}
-  "VII": {bars: 195, share: 0.0388}
+  "VII": {bars: 201, share: 0.0400}
   "ii": {bars: 156, share: 0.0311}
   "II": {bars: 92, share: 0.0183}
   "iii": {bars: 83, share: 0.0165}
@@ -55,8 +55,6 @@ key_area_dwell_bars:
   "#vi": {bars: 13, share: 0.0026}
   "vii": {bars: 13, share: 0.0026}
   "#I": {bars: 9, share: 0.0018}
-  "bIII": {bars: 7, share: 0.0014}
-  "bVII": {bars: 6, share: 0.0012}
 # most common key-area itinerary SHAPES (backbone: interior tonic returns dropped).
 itinerary_backbones:
   - {count: 5, shape: "I -> V -> I"}
@@ -253,9 +251,9 @@ preludes:
     backbone:  "I -> V -> iii -> vi -> ii -> v -> ii -> V -> v -> V -> I"
     stations:  [[tonic, 1, "I"], [predominant, 0.5, "IV"], [dominant, 0.25, "V"], [tonic, 0.25, "I"], [predominant, 0.25, "II"], [tonic, 0.5, "I"], [predominant, 0.5, "II"], [other, 0.5, "V"], [predominant, 0.5, "II"], [dominant, 0.5, "V"], [tonic, 0.25, "I"], [dominant, 0.25, "VII"], [tonic, 0.5, "I"], [predominant, 0.5, "II"], [other, 0.5, "V"], [tonic, 0.5, "VI"], [predominant, 0.5, "II"], [other, 0.5, "v"], [tonic, 1, "i"], [other, 1, "vii"], [tonic, 0.5, "iii"], [predominant, 0.25, "II"], [other, 0.25, "V"], [tonicisation, 0.25, "bVII"], [other, 0.25, "vii"], [tonic, 1, "iii"], [predominant, 0.75, "ii"], [tonic, 0.5, "i"], [predominant, 0.5, "ii"], [other, 0.5, "vii"], [tonic, 1, "iii"], [dominant, 0.5, "V"], [tonic, 0.5, "I"], [predominant, 0.25, "II"], [dominant, 0.75, "VII"], [predominant, 0.25, "IV"], [tonic, 0.25, "III"], [predominant, 0.5, "IV"], [dominant, 0.5, "V"], [tonic, 0.5, "I"], [other, 0.25, "#V"], [tonic, 1.25, "I"], [other, 0.25, "#vi"], [predominant, 0.5, "II"], [dominant, 0.5, "V"], [tonic, 0.5, "I"], [other, 0.25, "bVII"], [predominant, 0.25, "II"], [tonic, 0.75, "III"], [predominant, 0.25, "IV"], [other, 0.5, "V"], [tonic, 0.25, "VI"], [dominant, 0.25, "V"], [tonic, 0.75, "I"], [dominant, 0.25, "VII"], [tonic, 0.25, "III"], [predominant, 0.25, "IV"], [tonic, 0.25, "I"], [other, 0.25, "VII"], [predominant, 0.25, "II"], [other, 0.25, "V"], [dominant, 0.25, "VII"], [predominant, 0.25, "IV"], [tonic, 0.25, "III"], [dominant, 0.25, "V"], [predominant, 0.25, "II"], [dominant, 0.25, "V"], [predominant, 0.5, "II"], [tonic, 0.5, "I"]]
   "BWV 873":
-    key_area:  [["I", 8], ["v", 10], ["IV", 1], ["bVII", 3], ["bIII", 7], ["iv", 2], ["i", 1], ["iv", 5], ["i", 10], ["v", 1], ["bVII", 1], ["IV", 2], ["bVII", 2], ["i", 1], ["v", 1], ["i", 7]]
-    backbone:  "I -> v -> IV -> bVII -> bIII -> iv -> i -> iv -> i -> v -> bVII -> IV -> bVII -> i -> v -> i"
-    stations:  [[tonic, 0.125, "I"], [tonicisation, 0.125, "bVII"], [predominant, 0.125, "II"], [other, 0.25, "V"], [tonicisation, 0.125, "bIII"], [other, 0.25, "V"], [dominant, 0.125, "V"], [other, 0.25, "#V"], [predominant, 0.375, "IV"], [dominant, 0.125, "VII"], [predominant, 0.125, "IV"], [dominant, 0.125, "V"], [predominant, 0.25, "IV"], [dominant, 0.75, "V"], [other, 0.375, "bIII"], [predominant, 0.125, "IV"], [tonic, 0.125, "I"], [predominant, 0.375, "IV"], [dominant, 0.25, "V"], [other, 0.125, "bIII"], [tonic, 0.125, "I"], [predominant, 0.125, "II"], [other, 0.25, "V"], [tonicisation, 0.125, "bVII"], [tonic, 0.25, "III"], [other, 0.125, "V"], [predominant, 0.125, "iv"], [tonic, 0.125, "iii"], [other, 0.875, "v"], [tonic, 0.125, "vi"], [predominant, 0.25, "ii"], [dominant, 0.125, "v"], [tonic, 0.125, "iii"], [predominant, 0.125, "ii"], [tonic, 0.25, "i"], [dominant, 0.875, "#vii"], [predominant, 0.5, "iv"], [tonic, 0.375, "i"], [other, 0.125, "#iii"], [tonic, 0.125, "i"], [dominant, 0.125, "v"], [tonic, 0.25, "i"], [dominant, 0.25, "v"], [tonic, 0.125, "i"], [dominant, 0.125, "v"], [predominant, 0.125, "iv"], [tonic, 0.625, "i"], [dominant, 0.25, "v"], [tonic, 1, "i"], [predominant, 0.25, "iv"], [other, 0.125, "vii"], [tonic, 0.375, "iii"], [other, 0.25, "V"], [tonic, 0.25, "I"], [predominant, 0.125, "II"], [tonic, 0.5, "III"], [other, 0.125, "#IV"], [tonic, 0.125, "I"], [predominant, 0.125, "II"], [tonic, 0.125, "I"], [other, 0.25, "V"], [tonic, 0.25, "VI"], [predominant, 0.125, "IV"], [tonic, 0.125, "VI"], [predominant, 0.25, "IV"], [other, 0.125, "bVII"], [predominant, 0.125, "II"], [other, 0.125, "#IV"], [tonic, 0.125, "VI"], [predominant, 0.125, "II"], [other, 0.375, "V"], [tonic, 0.125, "VI"], [predominant, 0.625, "IV"], [dominant, 0.125, "VII"], [predominant, 0.125, "IV"], [dominant, 0.125, "V"], [tonic, 0.25, "III"], [predominant, 0.125, "IV"], [tonic, 0.125, "VI"], [predominant, 0.25, "IV"], [tonic, 0.125, "I"], [predominant, 0.125, "IV"], [tonic, 1.75, "I"], [dominant, 0.5, "V"], [other, 0.375, "#I"], [dominant, 0.125, "V"], [predominant, 0.625, "II"], [dominant, 0.125, "VII"], [predominant, 0.375, "II"], [other, 0.875, "vii"], [tonic, 0.125, "i"], [other, 0.125, "#iii"], [predominant, 0.5, "iv"], [tonic, 0.125, "vi"], [predominant, 0.125, "iv"], [tonic, 1.25, "i"], [predominant, 0.125, "ii"], [other, 0.125, "vii"], [predominant, 0.125, "ii"], [other, 0.5, "vii"], [tonic, 0.375, "iii"], [predominant, 0.375, "iv"], [dominant, 0.125, "#vii"], [predominant, 0.125, "iv"], [dominant, 0.125, "v"], [predominant, 0.125, "iv"], [tonic, 0.25, "i"], [predominant, 0.125, "ii"], [tonic, 0.125, "vi"], [predominant, 0.25, "ii"], [other, 0.25, "vii"], [tonic, 0.375, "i"], [predominant, 0.375, "ii"], [dominant, 0.125, "v"], [predominant, 0.125, "iv"], [dominant, 0.25, "v"], [tonic, 0.125, "i"], [dominant, 0.125, "#vii"], [tonic, 0.5, "iii"], [predominant, 0.25, "ii"], [dominant, 0.125, "v"], [tonic, 0.125, "vi"], [predominant, 0.125, "iv"], [other, 0.5, "#iii"], [predominant, 0.625, "iv"], [dominant, 0.125, "v"], [predominant, 0.125, "iv"], [dominant, 0.375, "v"], [tonic, 0.25, "vi"], [predominant, 0.125, "iv"], [tonic, 0.125, "i"], [predominant, 0.375, "iv"], [dominant, 0.25, "v"], [tonic, 0.625, "iii"], [other, 0.25, "#vi"], [predominant, 0.375, "ii"], [other, 0.125, "#iii"], [dominant, 0.125, "v"], [tonic, 0.375, "i"], [other, 0.5, "vii"], [tonic, 0.125, "i"], [other, 0.125, "#vi"], [tonic, 0.125, "i"], [other, 0.25, "#IV"], [tonic, 0.125, "I"], [dominant, 0.125, "V"], [other, 0.125, "#IV"], [predominant, 0.125, "II"], [other, 0.125, "bVII"], [predominant, 0.125, "II"], [tonic, 0.5, "I"], [other, 0.125, "#IV"], [predominant, 0.125, "II"], [tonic, 0.625, "III"], [predominant, 0.125, "II"], [other, 0.125, "#V"], [tonic, 0.5, "III"], [other, 0.25, "#IV"], [tonic, 0.125, "i"], [other, 0.125, "#iii"], [predominant, 0.125, "iv"], [other, 0.375, "vii"], [predominant, 0.25, "iv"], [tonic, 0.125, "i"], [other, 0.125, "#i"], [tonic, 0.125, "iii"], [other, 0.25, "vii"], [dominant, 0.125, "v"], [predominant, 0.125, "iv"], [tonic, 0.125, "iii"], [predominant, 0.125, "ii"], [tonic, 0.25, "i"], [dominant, 0.875, "#vii"], [tonic, 0.125, "vi"], [predominant, 0.5, "iv"], [tonic, 0.375, "i"], [other, 0.125, "#iii"], [tonic, 0.125, "i"], [dominant, 0.125, "v"], [tonic, 0.25, "i"], [dominant, 0.25, "v"], [tonic, 0.125, "i"], [dominant, 0.125, "v"], [predominant, 0.125, "iv"], [tonic, 0.125, "vi"], [predominant, 0.125, "ii"], [tonic, 0.375, "i"], [dominant, 0.25, "v"], [tonic, 1.25, "i"]]
+    key_area:  [["i", 8], ["v", 10], ["IV", 1], ["VII", 3], ["III", 7], ["iv", 2], ["i", 1], ["iv", 5], ["i", 10], ["v", 1], ["VII", 1], ["IV", 2], ["VII", 2], ["i", 1], ["v", 1], ["i", 7]]
+    backbone:  "i -> v -> IV -> VII -> III -> iv -> i -> iv -> i -> v -> VII -> IV -> VII -> i -> v -> i"
+    stations:  [[tonic, 0.125, "i"], [other, 0.125, "vii"], [predominant, 0.125, "ii"], [other, 0.25, "v"], [tonic, 0.125, "iii"], [other, 0.125, "v"], [tonic, 0.125, "iii"], [dominant, 0.125, "v"], [tonic, 0.25, "vi"], [predominant, 0.375, "iv"], [dominant, 0.125, "#vii"], [predominant, 0.125, "iv"], [dominant, 0.125, "v"], [predominant, 0.25, "iv"], [dominant, 0.75, "v"], [tonic, 0.375, "iii"], [predominant, 0.125, "iv"], [tonic, 0.125, "i"], [predominant, 0.375, "iv"], [dominant, 0.25, "v"], [tonic, 0.25, "iii"], [predominant, 0.125, "ii"], [other, 0.75, "v"], [predominant, 0.125, "iv"], [tonic, 0.125, "iii"], [other, 0.875, "v"], [tonic, 0.125, "vi"], [predominant, 0.25, "ii"], [dominant, 0.125, "v"], [tonic, 0.125, "iii"], [predominant, 0.125, "ii"], [tonic, 0.25, "i"], [dominant, 0.875, "#vii"], [predominant, 0.5, "iv"], [tonic, 0.375, "i"], [other, 0.125, "#iii"], [tonic, 0.125, "i"], [dominant, 0.125, "v"], [tonic, 0.25, "i"], [dominant, 0.25, "v"], [tonic, 0.125, "i"], [dominant, 0.125, "v"], [predominant, 0.125, "iv"], [tonic, 0.625, "i"], [dominant, 0.25, "v"], [tonic, 1, "i"], [predominant, 0.25, "iv"], [other, 0.125, "vii"], [tonic, 0.375, "iii"], [other, 0.25, "V"], [tonic, 0.25, "I"], [predominant, 0.125, "II"], [tonic, 0.5, "III"], [other, 0.125, "#IV"], [tonic, 0.125, "I"], [predominant, 0.125, "II"], [tonic, 0.125, "I"], [other, 0.25, "V"], [tonic, 0.25, "VI"], [predominant, 0.125, "IV"], [tonic, 0.125, "VI"], [predominant, 0.25, "IV"], [other, 0.125, "bVII"], [predominant, 0.125, "II"], [other, 0.125, "#IV"], [tonic, 0.125, "VI"], [predominant, 0.125, "II"], [other, 0.375, "V"], [tonic, 0.125, "VI"], [predominant, 0.625, "IV"], [dominant, 0.125, "VII"], [predominant, 0.125, "IV"], [dominant, 0.125, "V"], [tonic, 0.25, "III"], [predominant, 0.125, "IV"], [tonic, 0.125, "VI"], [predominant, 0.25, "IV"], [tonic, 0.125, "I"], [predominant, 0.125, "IV"], [tonic, 1.75, "I"], [dominant, 0.5, "V"], [other, 0.375, "#I"], [dominant, 0.125, "V"], [predominant, 0.625, "II"], [dominant, 0.125, "VII"], [predominant, 0.375, "II"], [other, 0.875, "vii"], [tonic, 0.125, "i"], [other, 0.125, "#iii"], [predominant, 0.5, "iv"], [tonic, 0.125, "vi"], [predominant, 0.125, "iv"], [tonic, 1.25, "i"], [predominant, 0.125, "ii"], [other, 0.125, "vii"], [predominant, 0.125, "ii"], [other, 0.5, "vii"], [tonic, 0.375, "iii"], [predominant, 0.375, "iv"], [dominant, 0.125, "#vii"], [predominant, 0.125, "iv"], [dominant, 0.125, "v"], [predominant, 0.125, "iv"], [tonic, 0.25, "i"], [predominant, 0.125, "ii"], [tonic, 0.125, "vi"], [predominant, 0.25, "ii"], [other, 0.25, "vii"], [tonic, 0.375, "i"], [predominant, 0.375, "ii"], [dominant, 0.125, "v"], [predominant, 0.125, "iv"], [dominant, 0.25, "v"], [tonic, 0.125, "i"], [dominant, 0.125, "#vii"], [tonic, 0.5, "iii"], [predominant, 0.25, "ii"], [dominant, 0.125, "v"], [tonic, 0.125, "vi"], [predominant, 0.125, "iv"], [other, 0.5, "#iii"], [predominant, 0.625, "iv"], [dominant, 0.125, "v"], [predominant, 0.125, "iv"], [dominant, 0.375, "v"], [tonic, 0.25, "vi"], [predominant, 0.125, "iv"], [tonic, 0.125, "i"], [predominant, 0.375, "iv"], [dominant, 0.25, "v"], [tonic, 0.625, "iii"], [other, 0.25, "#vi"], [predominant, 0.375, "ii"], [other, 0.125, "#iii"], [dominant, 0.125, "v"], [tonic, 0.375, "i"], [other, 0.5, "vii"], [tonic, 0.125, "i"], [other, 0.125, "#vi"], [tonic, 0.125, "i"], [other, 0.25, "#IV"], [tonic, 0.125, "I"], [dominant, 0.125, "V"], [other, 0.125, "#IV"], [predominant, 0.125, "II"], [other, 0.125, "bVII"], [predominant, 0.125, "II"], [tonic, 0.5, "I"], [other, 0.125, "#IV"], [predominant, 0.125, "II"], [tonic, 0.625, "III"], [predominant, 0.125, "II"], [other, 0.125, "#V"], [tonic, 0.5, "III"], [other, 0.25, "#IV"], [tonic, 0.125, "i"], [other, 0.125, "#iii"], [predominant, 0.125, "iv"], [other, 0.375, "vii"], [predominant, 0.25, "iv"], [tonic, 0.125, "i"], [other, 0.125, "#i"], [tonic, 0.125, "iii"], [other, 0.25, "vii"], [dominant, 0.125, "v"], [predominant, 0.125, "iv"], [tonic, 0.125, "iii"], [predominant, 0.125, "ii"], [tonic, 0.25, "i"], [dominant, 0.875, "#vii"], [tonic, 0.125, "vi"], [predominant, 0.5, "iv"], [tonic, 0.375, "i"], [other, 0.125, "#iii"], [tonic, 0.125, "i"], [dominant, 0.125, "v"], [tonic, 0.25, "i"], [dominant, 0.25, "v"], [tonic, 0.125, "i"], [dominant, 0.125, "v"], [predominant, 0.125, "iv"], [tonic, 0.125, "vi"], [predominant, 0.125, "ii"], [tonic, 0.375, "i"], [dominant, 0.25, "v"], [tonic, 1.25, "i"]]
   "BWV 874":
     key_area:  [["I", 7], ["V", 1], ["II", 4], ["V", 10], ["ii", 3], ["vi", 1], ["II", 2], ["iii", 1], ["vi", 6], ["I", 11], ["ii", 1], ["I", 2], ["V", 3], ["I", 4]]
     backbone:  "I -> V -> II -> V -> ii -> vi -> II -> iii -> vi -> ii -> V -> I"

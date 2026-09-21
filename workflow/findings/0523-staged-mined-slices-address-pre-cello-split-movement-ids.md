@@ -72,3 +72,78 @@ Until this lands, every corpus probe must select pieces by catalogue name, never
 movement id.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+## Source fix landed, `preludes` regenerated, and one HARD STOP (2026-09-21 re-mine)
+
+**The exclusion is in the slice descriptor, as the ruling asked.** `analysis.io.selection_source`
+declares it and `Slice.admit_solo_string` (default `False`) carries it; `select_movements` refuses
+every work the catalogue scores for a solo bowed string. It is stated as the catalogue's own
+`tWork.scoring` (`Vl`, `Vc`), never as a list of BWV numbers: a number list would be a second
+catalogue that goes stale behind the first, and a declared scoring the corpus does not carry now
+THROWS rather than silently re-admitting the movements it refuses. `selection.py` was 96 statements
+against an M008 cap of 80, so its genre half moved to `selection_genre.py` and both are now clean.
+
+**BWV 1006 deliberately stays in.** The ruling names the six cello preludes; the catalogue files
+BWV 1006 under section `lute` with no scoring at all, so on the corpus's own statement it is the
+lute suite, not a solo violin. Calling it a solo string in a reader would be inventing a fact the
+catalogue does not assert. If it is wrong it is wrong in `bach_catalogue.yaml`. With it kept, the
+slice is **96 — the same 96 works as before the split**, which is what made the prediction testable.
+
+**The prediction held for `preludes`, measured rather than argued.** The engine was run twice on the
+rebuilt DB: once at 102 (`--admit-solo-string`, the committed population) and once at 96. That
+decomposes every change exactly:
+
+| control | against | what moves |
+|---|---|---|
+| 102 on the new DB | the committed 102 | **only BWV 873** — 6 per-id files (movement 1616), and the aggregates that count it. Every one of the other 101 movements' files is byte-identical. `gesture_grammar.yaml` and `figure_recipes.evidence.json` do not move at all. |
+| 96 on the new DB | 102 on the new DB | **only the six removals** — the cello preludes' own files, and the aggregates' counts. Every remaining per-id file, 1616's included, is byte-identical. |
+
+There is no residue: the union of the two is the whole diff. Worked examples — `figure_recipes.yaml`'s
+`maj`/`min` columns move by exactly (−4, −2) for the cello preludes' own modes and then (−1, +1) for
+BWV 873's flip, in every figure row; `interior_cadence.yaml` re-cases BWV 873's home-relative romans
+`I`→`i`, `bIII`→`III`, `bVII`→`VII` and the pooled tables move by exactly those three tokens; the
+phase-8 `sample` shift reproduces exactly by re-running `workflow_sample.spanning_sample` on the OLD
+feature table minus the two cello rows that carried features.
+
+Also regenerated and checked the same way: `interior_cadence`, `sequence_spans`, `subject_length`,
+`beat_verticals`, `prelude_journey`, `break_grammar`. `prelude_journey` and `break_grammar` were the
+two artefacts frozen on the 2026-08-03 stamp *because* regenerating them would have put the cello
+preludes inside their own comparator — the exclusion is what unblocked them, and outside BWV 873 (and
+the `movement:` ids, which is this finding's own point) **not one number moved across two rebuilds**.
+
+### HARD STOP: `{preludes,inventions}/register_frame.yaml` is NOT regenerated
+
+Re-mining `preludes/register_frame.yaml` moved `apex_h_log_slope` 1.019 → 0.936 and three
+`seam_bounds` rows (`continuation.n` 24930 → 23468, `sequence_walk.n` 1031 → 1013, `gather.n` 1938 →
+1880) while its 35-movement slice population was unchanged. Diagnosis: those fields are **not**
+measured over the slice. `mine_register_frame` computes them over the CORPUS-WIDE strict-2-voice
+barrable population — the artefact's own header says so (*"seam_bounds are corpus-wide (reach is
+physical)"*) — which is 312 movements today, 283 after the solo-string exclusion (28 cello + BWV
+1003.4 Allegro), and which the #0461 roster change moved again by loading 42 cello movements and
+dropping 8 arrangements. So its corpus-wide half cannot be regenerated without moving numbers that
+trace to **neither** BWV 873 **nor** the keyboard prelude population, and
+`src/planner/register_frame_load` reads them LIVE at compose time. The artefact was `git checkout`-ed
+back and the re-mine stopped there, per the ruling's own gate.
+
+`tools/mine_register_common.strict_two_voice` was still fixed at source: it builds its own SQL and is
+therefore a second selection authority (L017), and without the fix a re-mine would have pulled six
+unaccompanied cello preludes into a keyboard register frame. `tools/mine_half_bar_clock._members`,
+which read raw `movement:` ids out of `break_grammar.yaml` and joined them against the live DB with no
+stamp comparison, now checks the stamp the way `mined_slice.slice_movements` does.
+
+### Still owed, and why it is not done here
+
+`inventions`, `duetti`, `sinfonias`, `motion_preludes` and `canon2v` are **not** regenerated, nor are
+`_corpus/{chord_quality,countersubject_figures,countersubject_span,half_bar_clock}` or any
+`data/mined/nvoice/` topic. The hard stop above ends the re-mine by the ruling's own terms. Two of
+those carry their own question the operator has to answer first:
+
+- `_corpus/chord_quality.yaml` is mined FROM the `preludes` staged slice and `src/planner/quality_source.py`
+  reads it live for every piece. It was mined on the old 96-movement slice and holds BWV 1006 but not
+  BWV 1007-1012; with the exclusion in place a re-mine would put it back on the same 96 works, and
+  BWV 873's row would move from the major to the minor column. That is class (1)+(2) and looks safe,
+  but it changes composed output the moment it is rewritten.
+- `motion_preludes` and `canon2v` sit on the 2026-08-03 stamp and their stored ids address different
+  music now. Regenerating them moves every number in them — correctly, since they are currently wrong
+  — but `data/genres/prelude.yaml` reads `motion_preludes` live at compose time, so it is an ear-gated
+  change and not a refresh.

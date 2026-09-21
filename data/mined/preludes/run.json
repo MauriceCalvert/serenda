@@ -8,28 +8,29 @@
     "work_genre": "",
     "limit": 0,
     "max_actuators": 4,
-    "voice_roles": "keyboard_2hand"
+    "voice_roles": "keyboard_2hand",
+    "admit_solo_string": false
   },
   "phases": [
     {
       "number": 1,
       "name": "corpus",
-      "seconds": 0.259,
+      "seconds": 0.247,
       "report": {
         "db": "canonical.db",
         "stamp": {
           "schema": "canonical",
           "db_label": "canonical.db",
           "derivations": [
-            "decorate@2.0.0@2026-09-17T15:23:02",
-            "load@2.0.0@2026-09-17T15:23:02",
-            "pin@2.0.0@2026-09-17T15:23:02",
-            "quantise@2.0.0@2026-09-17T15:23:02",
-            "select@2.0.0@2026-09-17T15:23:02"
+            "decorate@2.0.0@2026-09-21T16:14:30",
+            "load@2.0.0@2026-09-21T16:14:30",
+            "pin@2.0.0@2026-09-21T16:14:30",
+            "quantise@2.0.0@2026-09-21T16:14:30",
+            "select@2.0.0@2026-09-21T16:14:30"
           ]
         },
         "interpret": [
-          "3.0.0@2026-09-17"
+          "3.0.0@2026-09-21"
         ],
         "layers": {
           "tCadence": 6560,
@@ -56,10 +57,10 @@
     {
       "number": 2,
       "name": "selection",
-      "seconds": 0.578,
+      "seconds": 0.734,
       "report": {
-        "movements": 102,
-        "selected": 102,
+        "movements": 96,
+        "selected": 96,
         "first": 95,
         "last": 1969,
         "genre_bound": "genre: 561 of 1351 movements carry no genre in the catalogue, so slice 'preludes' is a LOWER BOUND on that family"
@@ -68,66 +69,66 @@
     {
       "number": 3,
       "name": "piece",
-      "seconds": 13.535,
+      "seconds": 12.586,
       "report": {
-        "digests": 102
+        "digests": 96
       }
     },
     {
       "number": 4,
       "name": "features",
-      "seconds": 1.284,
+      "seconds": 1.245,
       "report": {
-        "rows": 94,
-        "path": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\preludes\\features.json",
-        "single_stream": "slice 'preludes' measures features on 94 of 102 movements: 8 expose ONE stream in their first 128 notes, so they have no treble/bass pair and the feature leg refuses them rather than emitting a 0.0/0.0/0.0 bass profile (368, 375, 382, 389, 1664, 1714, 1715, 1716)"
+        "rows": 92,
+        "path": "D:\\projects\\serenda-wt\\remine-corpus\\data\\mined\\preludes\\features.json",
+        "single_stream": "slice 'preludes' measures features on 92 of 96 movements: 4 expose ONE stream in their first 128 notes, so they have no treble/bass pair and the feature leg refuses them rather than emitting a 0.0/0.0/0.0 bass profile (1664, 1714, 1715, 1716)"
       }
     },
     {
       "number": 5,
       "name": "form",
-      "seconds": 1.86,
+      "seconds": 1.735,
       "report": {
-        "digests": 102
+        "digests": 96
       }
     },
     {
       "number": 5,
       "name": "tier2",
-      "seconds": 0.108,
+      "seconds": 0.064,
       "report": {
-        "reports": 102
+        "reports": 96
       }
     },
     {
       "number": 6,
       "name": "device",
-      "seconds": 10.012,
+      "seconds": 9.009,
       "report": {
-        "pieces": 102,
-        "path": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\preludes\\detected_raw.json"
+        "pieces": 96,
+        "path": "D:\\projects\\serenda-wt\\remine-corpus\\data\\mined\\preludes\\detected_raw.json"
       }
     },
     {
       "number": 7,
       "name": "gesture",
-      "seconds": 0.648,
+      "seconds": 0.561,
       "report": {
-        "vectors": 39,
+        "vectors": 34,
         "dimensions": 29,
-        "scaled": 39,
-        "grammar_pieces": 39,
-        "grammar": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\preludes\\gesture_grammar.yaml",
-        "mined_from": 102
+        "scaled": 34,
+        "grammar_pieces": 34,
+        "grammar": "D:\\projects\\serenda-wt\\remine-corpus\\data\\mined\\preludes\\gesture_grammar.yaml",
+        "mined_from": 96
       }
     },
     {
       "number": 8,
       "name": "payload",
-      "seconds": 4.822,
+      "seconds": 4.879,
       "report": {
-        "pieces": 94,
-        "path": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\preludes\\args.json",
+        "pieces": 92,
+        "path": "D:\\projects\\serenda-wt\\remine-corpus\\data\\mined\\preludes\\args.json",
         "sampled": 15,
         "note_lines": 20
       }
@@ -135,58 +136,57 @@
     {
       "number": 9,
       "name": "decorate",
-      "seconds": 9.236,
+      "seconds": 8.89,
       "report": {
-        "pieces": 102,
-        "dir": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\preludes\\decorated"
+        "pieces": 96,
+        "dir": "D:\\projects\\serenda-wt\\remine-corpus\\data\\mined\\preludes\\decorated"
       }
     },
     {
       "number": 10,
       "name": "grammar",
-      "seconds": 0.686,
+      "seconds": 0.801,
       "report": {
-        "pieces": 102,
-        "relations": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\preludes\\grammar.json",
-        "grammars": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\preludes\\grammars",
+        "pieces": 96,
+        "relations": "D:\\projects\\serenda-wt\\remine-corpus\\data\\mined\\preludes\\grammar.json",
+        "grammars": "D:\\projects\\serenda-wt\\remine-corpus\\data\\mined\\preludes\\grammars",
         "types": [
-          "  preludes               102 pieces -> data\\mined\\preludes\\grammars\\preludes.yaml",
-          "D.modulate          2   median of 65 episode runs (2..6 bars)",
-          "D.pedal             2   median of 88 episode runs (2..12 bars)",
-          "D.sequence.down     3   median of 175 episode runs (3..10 bars)",
-          "D.sequence.up       3   median of 106 episode runs (3..9 bars)",
-          "D.solo              1   median of 132 episode runs (1..80 bars)",
-          "D.trade            33   GROUND: median residual over 102/102 member paths (3..217 bars)",
-          "D.close             -   NOT MINED: its detector reports a point, not a duration (all 102 runs are 1..2 bars by construction) -- base_recipes stands",
-          "D.imitate           -   NOT MINED: its detector reports a point, not a duration (all 66 runs are 1..2 bars by construction) -- base_recipes stands"
+          "  preludes               96 pieces -> data\\mined\\preludes\\grammars\\preludes.yaml",
+          "D.modulate          2   median of 58 episode runs (2..4 bars)",
+          "D.pedal             2   median of 82 episode runs (2..12 bars)",
+          "D.sequence.down     3   median of 169 episode runs (3..10 bars)",
+          "D.sequence.up       3   median of 97 episode runs (3..9 bars)",
+          "D.solo              1   median of 101 episode runs (1..28 bars)",
+          "D.trade            32   GROUND: median residual over 96/96 member paths (3..203 bars)",
+          "D.close             -   NOT MINED: its detector reports a point, not a duration (all 96 runs are 1..2 bars by construction) -- base_recipes stands",
+          "D.imitate           -   NOT MINED: its detector reports a point, not a duration (all 64 runs are 1..2 bars by construction) -- base_recipes stands"
         ]
       }
     },
     {
       "number": 11,
       "name": "figure",
-      "seconds": 0.8,
+      "seconds": 0.784,
       "report": {
-        "decorated": 102,
+        "decorated": 96,
         "figures": 9,
         "coverage_pct": 100,
-        "covered_cells": 17031,
+        "covered_cells": 16104,
         "residue_cells": 0
       }
     },
     {
       "number": 12,
       "name": "cells",
-      "seconds": 0.869,
+      "seconds": 0.855,
       "report": {
-        "pieces": 102,
-        "cells": 22,
+        "pieces": 96,
+        "cells": 21,
         "excluded": {
-          "metre changes mid-movement": 1,
           "no admissible figure bars": 6,
-          "no invariant cell (through-composed)": 73
+          "no invariant cell (through-composed)": 69
         },
-        "path": "D:\\projects\\serenda-wt\\fingerprints-s0\\data\\mined\\preludes\\cell_vocabulary.yaml"
+        "path": "D:\\projects\\serenda-wt\\remine-corpus\\data\\mined\\preludes\\cell_vocabulary.yaml"
       }
     }
   ]

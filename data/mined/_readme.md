@@ -7,8 +7,8 @@ folder and is **committed** — a mined grammar is corpus work, not scratch, and
 that produced it are the same claim about the same corpus generation (operator ruling
 2026-08-02; `src/analysis/io/paths.py`).
 
-**The slices on disk** (corrected 2026-09-18: seven are committed, four of them on the
-current corpus). `inventions` (15 movements), `preludes` (102, `--max-actuators 4`),
+**The slices on disk** (corrected 2026-09-21: seven are committed, four of them on the
+current corpus). `inventions` (15 movements), `preludes` (96, `--max-actuators 4`),
 `duetti` (4, `--genre duet`) and `sinfonias` (15, BWV 787-801) are full device-schedule
 mines on the 2026-09-17 corpus. `motion_preludes` (20 preludes named by BWV number; the
 `prelude` genre's `schedule_type`) and `canon2v` (11 movements, `--genre canon
@@ -32,15 +32,30 @@ pipeline's own files, three tools write into a slice folder: `tools/mine_prelude
 harmonic clock, the form events with their crest window, and the pooled rates; the prelude break
 plan's alphabet, `docs/Tier3_Design/prelude_break_plan.md` §5.2).
 
-**The prelude slice grew by six with the corpus.** The 2026-09-17 rebuild split the cello
-suites, so `--genre prelude --max-actuators 4` now also selects BWV 1007-1012 — six CELLO
-preludes, one instrument each, beside the 96 keyboard/lute ones. Nothing was dropped. Every
-artefact regenerated here names them in its `caveats:`; `break_grammar.yaml`,
-`prelude_journey.yaml`, `register_frame.yaml` and `prelude_interior_cadence.yaml` are
-deliberately LEFT on the 2026-08-03 stamp, because `tools/mine_cello_prelude_arc.py` reads
-the first three as its **keyboard reference** and regenerating them would put the cello
-preludes inside their own comparator. Whether the slice should exclude them is an operator
-ruling, not a silent choice made here.
+**The prelude slice grew by six with the corpus, and the operator ruled it back.** The
+2026-09-17 rebuild split the cello suites, so `--genre prelude --max-actuators 4` also
+selected BWV 1007-1012 — six CELLO preludes, one instrument each, beside the 96
+keyboard/lute ones. **Operator ruling 2026-09-21 (#0523): they do not enter a keyboard
+prelude population**, and the exclusion is in the SLICE DESCRIPTOR
+(`analysis.io.selection_source`), refusing every work the catalogue scores for a solo bowed
+string (`tWork.scoring` `Vl`/`Vc`). The slice is 96 again — the same 96 works, and the 2026-09-21
+re-mine confirmed it: outside BWV 873 (below) and the six removals, **every per-movement file is
+byte-identical**.
+
+BWV 1006's Preludio stays, deliberately: the catalogue files that work under section `lute`
+with no scoring at all, so on the corpus's own statement it is the lute suite, not a solo
+violin. If that is wrong it is wrong in `bach_catalogue.yaml`, not in a reader.
+
+`break_grammar.yaml` and `prelude_journey.yaml` were re-mined with the rest: the exclusion is
+what unblocked them, since the reason they were frozen was that regenerating them would put the
+cello preludes inside their own comparator (`tools/mine_cello_prelude_arc.py` reads both as its
+**keyboard reference**). **`register_frame.yaml` was NOT**, and that is a hard stop, not an
+oversight: its `seam_bounds` and `apex_h_log_slope` are measured over the CORPUS-WIDE
+strict-2-voice population (312 movements, 283 after the solo-string exclusion), which the
+#0461 roster change and the exclusion both move — numbers that trace to neither BWV 873 nor
+the prelude population, and `src/planner/register_frame_load` reads them LIVE at compose time.
+Regenerating it is an ear-gated change and needs the operator. `prelude_interior_cadence.yaml`
+has no regenerator and stays a RECORD.
 
 Produced whole, or not at all, by one fail-fast run:
 
@@ -105,7 +120,8 @@ purpose, regenerate line, corpus stamp, population, caveats.
 A file whose tool no longer exists is a RECORD, not a regenerable artefact:
 `preludes/prelude_interior_cadence.yaml` is one — its tool was replaced by
 `mine_interior_cadence.py`, and it is kept on the 2026-08-03 stamp because
-`tools/mine_cello_prelude_arc.py` pins it as a keyboard reference.
+`tools/mine_cello_prelude_arc.py` pins it as a keyboard reference. It is the pre-cello-split
+census of the same 96 works the slice holds again, so the #0523 exclusion did not disturb it.
 
 ## Reading it
 

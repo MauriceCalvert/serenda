@@ -587,7 +587,11 @@ as the record.
    > `analysis.io.barring` does for the metre.
    >
    > `Slice.voice_roles` and the `_HAND_SPLITTERS` dispatch table survive and still have one
-   > entry. The work-set declaration site this ruling named **no longer exists** (work-sets
+   > entry. Because that field now names a SPLIT METHOD rather than a source, the question of
+   > which SOURCES a slice admits became a descriptor field of its own — `admit_solo_string`,
+   > default False, in `analysis.io.selection_source` (operator ruling 2026-09-21, #0523):
+   > an unaccompanied violin or cello has one line whose double stops the encoding spreads
+   > across actuators, so a treble/bass split of it reads different music, not coarser music. The work-set declaration site this ruling named **no longer exists** (work-sets
    > were deleted at S13), so "work-set-declared voice roles" is not implementable as
    > written; what replaced it is a split that names only what the corpus gives. A genuine
    > consort model is still unbuilt and will still throw rather than fall back.

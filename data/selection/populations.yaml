@@ -58,7 +58,13 @@ movement_sets:
     members:
       - [BWV, '846', 1]
   catalogue_key_wrong_0405:
-    why: '#0405: these two catalogue home keys are wrong, so key-conditioned tables run once without them'
+    why: >-
+      #0405: these two catalogue home keys are wrong, so key-conditioned tables run once without
+      them. HALF THIS PREMISE IS NOW REFUTED (2026-09-21): BWV 873's key was corrected at source
+      and the rebuilt corpus states C-sharp MINOR, so 873.1 no longer belongs here on the stated
+      grounds. BWV 966 was not re-checked. The set is left as measured rather than narrowed,
+      because dropping a member moves every table fig13_no_0405 feeds and that is an operator
+      call, not a silent edit.
     members:
       - [BWV, '873', 1]
       - [BWV, '966', 1]

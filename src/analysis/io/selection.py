@@ -54,16 +54,21 @@ import os
 import sqlite3
 from dataclasses import dataclass, replace
 
+from analysis.io.selection_genre import (GENRE_FIELDS, coverage_note, genre_coverage,
+                                         genre_vocabulary, has_column, resolve_genre)
+from analysis.io.selection_source import solo_string_clause
+
 logger = logging.getLogger("analysis.selection")
+
+# Re-exported so `selection` stays the one import site for slice selection (A007): the
+# genre vocabulary moved to `selection_genre` for M008, not out of the public surface.
+__all__ = ["DEFAULT_DB", "GENRE_FIELDS", "Slice", "add_slice_args", "coverage_note",
+           "default_corpus", "genre_coverage", "genre_vocabulary", "has_column",
+           "resolve_genre", "select_movements", "slice_from_ns"]
 
 # The corpus every analysis tool reads when nothing names another. bach.db is retired
 # read-only and its ids are dead (S12); canonical.db is the live Bach corpus.
 DEFAULT_DB = "canonical.db"
-
-# `Slice` field -> the `vMovement` column it filters. The column names are fixed HERE and
-# never come from a caller: they are interpolated into SQL, so an open string would be an
-# injection seam in a module every analysis tool imports.
-_GENRE_FIELDS: dict[str, str] = {"genre": "genre", "work_genre": "work_genre"}
 
 
 @dataclass(frozen=True)
@@ -82,6 +87,7 @@ class Slice:
     limit: int = 0                       # 0 = unlimited; a smoke-run cap, not a filter
     max_actuators: int = 0               # 0 = unbounded; a texture FILTER, not a cap
     voice_roles: str = "keyboard_2hand"  # how features.py splits streams (S10.3)
+    admit_solo_string: bool = False      # see `selection_source` (operator, #0523)
 
 
 def default_corpus() -> str:
@@ -108,6 +114,12 @@ def add_slice_args(ap: argparse.ArgumentParser) -> None:
     with a musical meaning rather than a smoke-run cap: it selects on what the corpus
     STATES (`vMovement.actuators`), so it re-resolves across a rebuild like every other
     clause here.
+
+    `--admit-solo-string` is the same argument at the other end of the corpus, and it is
+    an OPT-IN because forgetting it must be safe: unset, an unaccompanied violin or cello
+    stays out of a keyboard population (`selection_source`, operator ruling 2026-09-21).
+    A census that reads pitches rather than a treble/bass pair sets it and says so in its
+    own provenance, which is the whole point of its being a descriptor field.
     """
     ap.add_argument("--catalog", default="", help="catalogue, e.g. BWV; default all")
     ap.add_argument("--numbers", default="", help="catalogue numbers, comma-separated")
@@ -120,6 +132,8 @@ def add_slice_args(ap: argparse.ArgumentParser) -> None:
                     help="cap the slice after ordering (a smoke run); 0 = no cap")
     ap.add_argument("--max-actuators", type=int, default=0,
                     help="keep only movements with at most this many actuators; 0 = all")
+    ap.add_argument("--admit-solo-string", action="store_true",
+                    help="admit unaccompanied violin/cello sources (default: refused)")
 
 
 def _ints(raw: str, *, flag: str) -> tuple[int, ...]:
@@ -136,82 +150,14 @@ def slice_from_ns(ns: argparse.Namespace, *, name: str) -> Slice:
                  ordinals=_ints(ns.ordinals, flag="--ordinals"),
                  genre=str(ns.genre), work_genre=str(ns.work_genre),
                  limit=int(ns.limit_movements),
-                 max_actuators=int(ns.max_actuators))
+                 max_actuators=int(ns.max_actuators),
+                 admit_solo_string=bool(ns.admit_solo_string))
 
 
-def _has_column(conn: sqlite3.Connection, column: str) -> bool:
-    return any(row[1] == column for row in conn.execute("PRAGMA table_info(vMovement)"))
-
-
-def genre_vocabulary(conn: sqlite3.Connection, field: str) -> tuple[str, ...]:
-    """Every genre the corpus in front of us actually carries, in catalogue spelling.
-
-    The vocabulary is READ from the corpus rather than hardcoded here: a genre list in
-    this module would be a second source of truth that goes stale the first time the
-    catalogue gains a dance, and would then reject a genre the corpus holds.
-    """
-    column = _GENRE_FIELDS[field]
-    assert _has_column(conn, column), (
-        f"vMovement has no {column!r} column, so this corpus cannot be addressed by "
-        f"{field}. The genre columns are canonical-schema fields written from the "
-        f"catalogue at build time; a legacy composer DB has neither.")
-    rows = conn.execute(
-        f"SELECT DISTINCT {column} FROM vMovement "
-        f"WHERE COALESCE({column}, '') <> '' ORDER BY {column}").fetchall()
-    return tuple(str(r[0]) for r in rows)
-
-
-def genre_coverage(conn: sqlite3.Connection, field: str) -> tuple[int, int]:
-    """`(movements carrying this genre, movements in the corpus)`."""
-    column = _GENRE_FIELDS[field]
-    row = conn.execute(
-        f"SELECT SUM(CASE WHEN COALESCE({column}, '') <> '' THEN 1 ELSE 0 END), COUNT(*) "
-        f"FROM vMovement").fetchone()
-    return int(row[0] or 0), int(row[1] or 0)
-
-
-def _resolve_genre(conn: sqlite3.Connection, field: str, wanted: str) -> str:
-    """The catalogue's own spelling of `wanted`, or a throw naming the vocabulary.
-
-    Case and surrounding space are the caller's typing, not a different genre, so they
-    are normalised. Anything else that fails to match is a TYPO and must be loud: the
-    silent alternative returns nothing, which is indistinguishable from a corpus that
-    genuinely holds no such genre.
-    """
-    vocabulary = genre_vocabulary(conn, field)
-    hit = [known for known in vocabulary if known.lower() == wanted.strip().lower()]
-    assert hit, (
-        f"{field}={wanted!r} is not a genre this corpus carries. It holds "
-        f"{len(vocabulary)}: {', '.join(vocabulary)}.")
-    return hit[0]
-
-
-def coverage_note(conn: sqlite3.Connection, sl: Slice) -> str:
-    """The bound a genre slice carries, or `''` when it names no genre.
-
-    A genre filter can only ever find movements the catalogue gave a genre to, so on a
-    thin catalogue the slice is a LOWER BOUND on the family. Saying so is the difference
-    between an analysis of Bach's preludes and an analysis of the preludes Bach's
-    catalogue happens to label -- and `select_movements` says it whether or not the
-    caller asks, because the caller who most needs to hear it is the one who did not
-    think to.
-    """
-    parts: list[str] = []
-    for field in _GENRE_FIELDS:
-        if not getattr(sl, field):
-            continue
-        carrying, total = genre_coverage(conn, field)
-        if carrying >= total:
-            continue
-        parts.append(
-            f"{field}: {total - carrying} of {total} movements carry no {field} in the "
-            f"catalogue, so slice {sl.name!r} is a LOWER BOUND on that family")
-    return "; ".join(parts)
-
-
-def _where(sl: Slice) -> tuple[str, dict[str, object]]:
-    clauses: list[str] = []
-    params: dict[str, object] = {}
+def _where(sl: Slice, *, source: tuple[str, dict[str, object]]) -> tuple[str, dict[str, object]]:
+    """The slice's WHERE, seeded with the SOURCE clause `select_movements` resolved."""
+    clauses: list[str] = [clause for clause in (source[0],) if clause]
+    params: dict[str, object] = dict(source[1])
     if sl.catalog:
         clauses.append("catalog = :catalog")
         params["catalog"] = sl.catalog
@@ -221,7 +167,7 @@ def _where(sl: Slice) -> tuple[str, dict[str, object]]:
         keys = [f"{field}_{i}" for i, _ in enumerate(values)]
         clauses.append(f"{field} IN ({', '.join(':' + k for k in keys)})")
         params.update(dict(zip(keys, values)))
-    for field, column in _GENRE_FIELDS.items():
+    for field, column in GENRE_FIELDS.items():
         wanted = getattr(sl, field)
         if not wanted:
             continue
@@ -244,18 +190,24 @@ def select_movements(conn: sqlite3.Connection, sl: Slice) -> dict[int, int]:
     A named genre is resolved against the corpus's own vocabulary FIRST, so an unknown
     genre fails naming the vocabulary rather than falling through to the generic empty
     result -- the two have different fixes (spell it right vs the corpus lacks it).
+
+    Solo-string sources are refused unless the slice ADMITS them (`selection_source`,
+    operator ruling 2026-09-21 / #0523). It is a default rather than a flag on purpose: a
+    flag is a thing to forget, and forgetting it puts six unaccompanied cello preludes
+    back inside a keyboard prelude population without anybody deciding to.
     """
-    for field in _GENRE_FIELDS:
+    for field in GENRE_FIELDS:
         wanted = getattr(sl, field)
         if wanted:
-            sl = replace(sl, **{field: _resolve_genre(conn, field, wanted)})
+            sl = replace(sl, **{field: resolve_genre(conn, field, wanted)})
     assert sl.max_actuators >= 0, (
         f"slice {sl.name!r}: max_actuators must be >= 0 (0 = unbounded), got "
         f"{sl.max_actuators}")
     bound = coverage_note(conn, sl)
     if bound:
         logger.warning("%s", bound)
-    where, params = _where(sl)
+    source = ("", {}) if sl.admit_solo_string else solo_string_clause(conn, slice_name=sl.name)
+    where, params = _where(sl, source=source)
     rows = conn.execute(
         f"SELECT ID FROM vMovement{where} ORDER BY catalog, catalog_number, ordinal, ID",
         params).fetchall()
@@ -264,7 +216,8 @@ def select_movements(conn: sqlite3.Connection, sl: Slice) -> dict[int, int]:
         f"catalog={sl.catalog or '<any>'} numbers={list(sl.numbers) or '<any>'} "
         f"ordinals={list(sl.ordinals) or '<any>'} genre={sl.genre or '<any>'} "
         f"work_genre={sl.work_genre or '<any>'} "
-        f"max_actuators={sl.max_actuators or '<any>'}. Every one of those filters is ANDed, "
+        f"max_actuators={sl.max_actuators or '<any>'} "
+        f"admit_solo_string={sl.admit_solo_string}. Every one of those filters is ANDed, "
         f"and vMovement holds only the CANONICAL encoding of each movement, so check "
         f"the catalogue spelling before the filter."
     )

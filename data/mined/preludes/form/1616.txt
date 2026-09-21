@@ -1,5 +1,5 @@
 ### Piece 1616  (piece_id 1616)
-key C# major | metre 9/8 | 62 bars | 1327 notes | 3 voices
+key C# minor | metre 9/8 | 62 bars | 1327 notes | 3 voices
   (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
   (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
   (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)

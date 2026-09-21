@@ -11,13 +11,13 @@
 corpus:
   schema:      canonical
   db_label:    canonical.db
-  derivations: [decorate@2.0.0@2026-09-17T15:23:02, load@2.0.0@2026-09-17T15:23:02, pin@2.0.0@2026-09-17T15:23:02, quantise@2.0.0@2026-09-17T15:23:02, select@2.0.0@2026-09-17T15:23:02]
+  derivations: [decorate@2.0.0@2026-09-21T16:14:30, load@2.0.0@2026-09-21T16:14:30, pin@2.0.0@2026-09-21T16:14:30, quantise@2.0.0@2026-09-21T16:14:30, select@2.0.0@2026-09-21T16:14:30]
 population:
   slice: preludes
-  works_in_slice: 102
+  works_in_slice: 96
   onset_measured: 13
-  onset_skipped: 89
-  theme_measured: 64
+  onset_skipped: 83
+  theme_measured: 62
   theme_overlapping: 8
 caveats:
   - "A skipped movement is a REAL datum (the notes state no length there), not a failure; the `skipped` rows name which test refused it -- one of the four window tests, or a metre the corpus cannot give one bar length for."
@@ -109,12 +109,6 @@ skipped:
   - [BWV 997, short]
   - [BWV 998, short]
   - [BWV 999, short]
-  - [BWV 1007, a_silent]
-  - [BWV 1008, a_silent]
-  - [BWV 1009, a_silent]
-  - [BWV 1010, a_silent]
-  - [BWV 1011, metre_change]
-  - [BWV 1012, short]
 subjects_whole_notes:
   BWV 807: "3/4"
   BWV 808: "5/8"
@@ -213,8 +207,6 @@ theme_entry_whole_notes:
   BWV 996: "277/16"
   BWV 997: "23/8"
   BWV 999: "1/8"
-  BWV 1007: "67/2"
-  BWV 1009: "129/2"
 theme_entry_bars_own_metre:
   BWV 539: "25/4"
   BWV 806: "235/12"
@@ -278,8 +270,6 @@ theme_entry_bars_own_metre:
   BWV 996: "277/6"
   BWV 997: "23/8"
   BWV 999: "1/6"
-  BWV 1007: "67/2"
-  BWV 1009: "86/1"
 theme_entry_overlaps_head:
   BWV 539: false
   BWV 806: false
@@ -343,5 +333,3 @@ theme_entry_overlaps_head:
   BWV 996: false
   BWV 997: false
   BWV 999: true
-  BWV 1007: false
-  BWV 1009: false

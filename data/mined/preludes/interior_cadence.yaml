@@ -11,14 +11,14 @@
 corpus:
   schema:      canonical
   db_label:    canonical.db
-  derivations: [decorate@2.0.0@2026-09-17T15:23:02, load@2.0.0@2026-09-17T15:23:02, pin@2.0.0@2026-09-17T15:23:02, quantise@2.0.0@2026-09-17T15:23:02, select@2.0.0@2026-09-17T15:23:02]
+  derivations: [decorate@2.0.0@2026-09-21T16:14:30, load@2.0.0@2026-09-21T16:14:30, pin@2.0.0@2026-09-21T16:14:30, quantise@2.0.0@2026-09-21T16:14:30, select@2.0.0@2026-09-21T16:14:30]
 population:
   slice: preludes
-  works_in_slice: 102
-  mined: 101
-  skipped: 1
+  works_in_slice: 96
+  mined: 96
+  skipped: 0
   confidence_floor: 0.5
-  raw_interior_cadences: 463
+  raw_interior_cadences: 462
   cleaned_interior_cadences: 219
 caveats:
   - "LOWER BOUND. The degree-arrival detector under-fires on ELIDED interior cadences (about zero in the two-part inventions despite their known midpoint cadence), so these counts characterise the SHAPE of Bach's interior confirmation -- what type, which area -- never an absolute per-arrival RATE."
@@ -26,56 +26,51 @@ caveats:
   - "Only tCadence rows with is_final = 0 are read, at or above the stated confidence floor. The cleaned series removes four counted artefacts and is reported BESIDE the raw one, never instead of it: a reader who disagrees with a pass can add its count back."
   - "A station is read off the corpus's tKeyArea rows, which are stated at BAR granularity: a movement whose opening area is one bar long has a one-bar exposition station. That is the detector's resolution, not a form claim."
 # how many interior cadences one movement carries (the confirmation DENSITY).
-per_piece_count: {median_low: 3, mean: 4.5842, min: 0, max: 44, zero_pieces: 19}
+per_piece_count: {median_low: 3, mean: 4.8125, min: 0, max: 44, zero_pieces: 15}
 # cadence TYPE mix (the EVASION vocabulary -- IAC/HC dominate).
 type_distribution:
-  PAC: {count: 150, share: 0.324}
-  IAC: {count: 169, share: 0.365}
-  HC: {count: 95, share: 0.2052}
-  Phrygian: {count: 15, share: 0.0324}
-  deceptive: {count: 15, share: 0.0324}
-  plagal: {count: 19, share: 0.041}
+  PAC: {count: 149, share: 0.3225}
+  IAC: {count: 169, share: 0.3658}
+  HC: {count: 95, share: 0.2056}
+  Phrygian: {count: 15, share: 0.0325}
+  deceptive: {count: 15, share: 0.0325}
+  plagal: {count: 19, share: 0.0411}
   unknown: {count: 0, share: 0.0}
 strength_distribution:
-  2: {count: 110, share: 0.2376}
-  3: {count: 34, share: 0.0734}
-  4: {count: 169, share: 0.365}
-  5: {count: 150, share: 0.324}
+  2: {count: 110, share: 0.2381}
+  3: {count: 34, share: 0.0736}
+  4: {count: 169, share: 0.3658}
+  5: {count: 149, share: 0.3225}
 # which HOME-RELATIVE area earns an interior cadence (a lower bound).
 confirmed_area:
-  "I": {count: 136, share: 0.2937}
-  "V": {count: 97, share: 0.2095}
-  "i": {count: 89, share: 0.1922}
-  "v": {count: 39, share: 0.0842}
-  "vi": {count: 18, share: 0.0389}
-  "III": {count: 16, share: 0.0346}
-  "IV": {count: 15, share: 0.0324}
+  "I": {count: 134, share: 0.29}
+  "V": {count: 97, share: 0.21}
+  "i": {count: 90, share: 0.1948}
+  "v": {count: 39, share: 0.0844}
+  "vi": {count: 18, share: 0.039}
+  "III": {count: 17, share: 0.0368}
+  "IV": {count: 15, share: 0.0325}
   "ii": {count: 13, share: 0.0281}
   "iv": {count: 13, share: 0.0281}
+  "VII": {count: 11, share: 0.0238}
   "iii": {count: 10, share: 0.0216}
-  "VII": {count: 10, share: 0.0216}
   "II": {count: 3, share: 0.0065}
 type_by_area:
-  "I": {IAC: 48, HC: 45, PAC: 35, plagal: 5, deceptive: 2, Phrygian: 1}
+  "I": {IAC: 48, HC: 45, PAC: 33, plagal: 5, deceptive: 2, Phrygian: 1}
   "V": {IAC: 42, PAC: 34, HC: 14, plagal: 5, deceptive: 2}
-  "i": {IAC: 37, PAC: 22, HC: 11, Phrygian: 10, deceptive: 5, plagal: 4}
+  "i": {IAC: 37, PAC: 23, HC: 11, Phrygian: 10, deceptive: 5, plagal: 4}
   "v": {PAC: 16, IAC: 10, HC: 9, deceptive: 2, Phrygian: 1, plagal: 1}
   "vi": {PAC: 9, IAC: 5, HC: 3, deceptive: 1}
-  "III": {IAC: 8, PAC: 4, Phrygian: 2, HC: 2}
+  "III": {IAC: 8, PAC: 5, Phrygian: 2, HC: 2}
   "IV": {IAC: 8, PAC: 5, plagal: 2}
   "ii": {PAC: 6, HC: 4, IAC: 2, deceptive: 1}
   "iv": {PAC: 8, deceptive: 2, IAC: 1, plagal: 1, Phrygian: 1}
+  "VII": {HC: 6, IAC: 4, PAC: 1}
   "iii": {PAC: 6, IAC: 3, HC: 1}
-  "VII": {HC: 5, IAC: 4, PAC: 1}
   "II": {IAC: 1, plagal: 1, PAC: 1}
 # every mined movement: its interior cadences as [bar, type, strength, area].
 raw:
   "BWV 1006": []
-  "BWV 1007": []
-  "BWV 1008": []
-  "BWV 1009": [[2, PAC, 5, "I"]]
-  "BWV 1010": []
-  "BWV 1012": []
   "BWV 539": [[1, IAC, 4, "i"], [7, IAC, 4, "V"], [11, IAC, 4, "I"], [15, HC, 2, "v"], [17, IAC, 4, "II"], [19, HC, 2, "v"], [24, IAC, 4, "v"], [37, deceptive, 3, "i"]]
   "BWV 806": [[3, PAC, 5, "I"], [9, PAC, 5, "V"], [24, PAC, 5, "V"], [27, HC, 2, "I"]]
   "BWV 807": [[19, IAC, 4, "i"], [55, PAC, 5, "i"], [128, IAC, 4, "i"]]
@@ -116,7 +111,7 @@ raw:
   "BWV 870": [[7, plagal, 3, "V"], [8, plagal, 3, "II"], [9, deceptive, 3, "V"], [12, HC, 2, "ii"], [13, IAC, 4, "ii"], [17, IAC, 4, "ii"], [19, HC, 2, "ii"], [21, IAC, 4, "I"], [22, HC, 2, "I"], [26, HC, 2, "v"], [27, IAC, 4, "V"], [30, IAC, 4, "I"], [31, HC, 2, "I"]]
   "BWV 871": [[9, PAC, 5, "III"]]
   "BWV 872": [[6, PAC, 5, "V"]]
-  "BWV 873": [[1, PAC, 5, "I"], [13, HC, 2, "v"], [15, HC, 2, "v"], [17, PAC, 5, "v"], [17, PAC, 5, "v"], [27, PAC, 5, "bIII"], [33, PAC, 5, "iv"], [36, PAC, 5, "iv"], [49, HC, 2, "bVII"], [58, HC, 2, "i"], [60, HC, 2, "i"]]
+  "BWV 873": [[1, PAC, 5, "i"], [13, HC, 2, "v"], [15, HC, 2, "v"], [17, PAC, 5, "v"], [17, PAC, 5, "v"], [27, PAC, 5, "III"], [33, PAC, 5, "iv"], [36, PAC, 5, "iv"], [49, HC, 2, "VII"], [58, HC, 2, "i"], [60, HC, 2, "i"]]
   "BWV 874": [[16, PAC, 5, "V"], [33, PAC, 5, "vi"]]
   "BWV 875": [[57, PAC, 5, "i"]]
   "BWV 876": [[12, PAC, 5, "V"], [24, PAC, 5, "vi"], [50, PAC, 5, "iii"]]
@@ -172,14 +167,14 @@ raw:
   "BWV 998": [[42, PAC, 5, "I"]]
   "BWV 999": [[13, PAC, 5, "v"]]
 cleaned:
-  hygiene: {dropped_duplicate: 39, dropped_spacing: 88, dropped_near_entry: 68, dropped_in_sequence: 49}
+  hygiene: {dropped_duplicate: 39, dropped_spacing: 88, dropped_near_entry: 67, dropped_in_sequence: 49}
   by_station:
     exposition: {IAC: 4, HC: 2, PAC: 2, plagal: 1, Phrygian: 1}
     middle: {PAC: 64, IAC: 47, HC: 21, deceptive: 7, Phrygian: 5, plagal: 5}
     far_point: {PAC: 8, IAC: 7, HC: 3}
     return: {PAC: 21, HC: 13, IAC: 6, deceptive: 1, plagal: 1}
   # how many interior cadences one movement carries (the confirmation DENSITY).
-  per_piece_count: {median_low: 1, mean: 2.1683, min: 0, max: 17, zero_pieces: 23}
+  per_piece_count: {median_low: 2, mean: 2.2812, min: 0, max: 17, zero_pieces: 18}
   # cadence TYPE mix (the EVASION vocabulary -- IAC/HC dominate).
   type_distribution:
     PAC: {count: 95, share: 0.4338}
@@ -203,9 +198,9 @@ cleaned:
     "III": {count: 10, share: 0.0457}
     "vi": {count: 10, share: 0.0457}
     "iii": {count: 8, share: 0.0365}
+    "VII": {count: 6, share: 0.0274}
     "iv": {count: 6, share: 0.0274}
     "ii": {count: 5, share: 0.0228}
-    "VII": {count: 5, share: 0.0228}
     "IV": {count: 5, share: 0.0228}
     "VI": {count: 1, share: 0.0046}
   type_by_area:
@@ -216,19 +211,14 @@ cleaned:
     "III": {IAC: 5, PAC: 3, HC: 2}
     "vi": {PAC: 7, IAC: 2, HC: 1}
     "iii": {PAC: 4, IAC: 3, HC: 1}
+    "VII": {IAC: 3, HC: 2, PAC: 1}
     "iv": {PAC: 4, deceptive: 1, IAC: 1}
     "ii": {PAC: 3, IAC: 1, HC: 1}
-    "VII": {IAC: 3, PAC: 1, HC: 1}
     "IV": {PAC: 4, IAC: 1}
     "VI": {PAC: 1}
   # every mined movement: its interior cadences as [bar, type, strength, area].
   per_work:
     "BWV 1006": []
-    "BWV 1007": []
-    "BWV 1008": []
-    "BWV 1009": []
-    "BWV 1010": []
-    "BWV 1012": []
     "BWV 539": [[11, IAC, 4, "I"], [15, HC, 2, "v"], [24, IAC, 4, "v"], [37, deceptive, 3, "i"]]
     "BWV 806": [[9, PAC, 5, "V"], [27, HC, 2, "I"]]
     "BWV 807": []
@@ -269,7 +259,7 @@ cleaned:
     "BWV 870": [[7, plagal, 3, "V"], [9, deceptive, 3, "V"], [13, IAC, 4, "ii"], [19, HC, 2, "ii"], [21, IAC, 4, "I"], [27, IAC, 4, "V"], [30, IAC, 4, "I"]]
     "BWV 871": [[9, PAC, 5, "III"]]
     "BWV 872": [[6, PAC, 5, "V"]]
-    "BWV 873": [[15, HC, 2, "v"], [17, PAC, 5, "v"], [49, HC, 2, "bVII"], [58, HC, 2, "i"], [60, HC, 2, "i"]]
+    "BWV 873": [[15, HC, 2, "v"], [17, PAC, 5, "v"], [49, HC, 2, "VII"], [58, HC, 2, "i"], [60, HC, 2, "i"]]
     "BWV 874": [[16, PAC, 5, "V"]]
     "BWV 875": [[57, PAC, 5, "i"]]
     "BWV 876": [[12, PAC, 5, "V"], [24, PAC, 5, "vi"], [50, PAC, 5, "iii"]]

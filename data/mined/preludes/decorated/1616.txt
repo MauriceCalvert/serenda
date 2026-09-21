@@ -1,4 +1,4 @@
-# piece 1616  tonic C# major  bars 62  voices 3
+# piece 1616  tonic C# minor  bars 62  voices 3
 
 -- bar  1  harm 1:m|1:m  n=[5, 1, 4] --
   S: G#4:5:8:=P C#5:1:32:=P C5:7:32:x~ C#5:1:8.:=P E5:b3:8:=
