@@ -194,6 +194,32 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
 - `--humanise INSTRUMENT/STYLE` sets the profile (default `harpsichord/baroque`).
 - Exit code is a STATUS, never the fault count — see the bullet above (#0287).
 
+#### The LEAN census recipe (a before/after sweep, notes only)
+
+A population census compares `.note` surfaces. It does not need the engraving or the
+performance render, and four of the nine artefacts are neither:
+
+```
+tools\compose.py --genre <g> --home-key <k> --seed <n> --out <dir> --no-pdf --no-annotate --mechanical
+```
+
+**Measured 2026-09-21, invention C/1000, one piece:**
+
+| | files | size | wall clock |
+|---|---|---|---|
+| plain `--no-pdf` | 9 | 109 KB | 8338 ms |
+| `--no-pdf --no-annotate --mechanical` | 5 | 61 KB | 7861 ms |
+
+It drops `.ly`, `.mxl`, `.artefacts` and `.human.mid`, and **the `.note` is byte-identical** --
+`--mechanical` skips the humanisation pass, which never touched the composed notes. So the
+comparison surface is unchanged and `.note` + `.trace` + `.brief` all still ship.
+
+**Do not reach for it to buy throughput.** The saving is 44% of the FILES and BYTES and only
+**~6% of the wall clock** -- the compose itself dominates, and engraving plus humanisation are
+noise beside it. Use it to keep a 160-piece sweep from writing 14 MB nobody opens, not to make
+one run faster. `--render` needs no suppressing: it is `store_true` and already off by default,
+so a sweep was never producing audio.
+
 ---
 
 ## 2. Engrave & PDF (LilyPond / MusicXML)
