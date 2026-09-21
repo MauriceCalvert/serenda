@@ -472,3 +472,38 @@ Two consequences worth acting on, neither of them this drain's to decide:
   above cost a full sweep to re-evidence, and one (#0426) would have shipped as a silent no-op
   without it.
 
+
+## The six subject-prize manifests are stale against a certifier that has moved four times
+
+Rehomed here 2026-09-21 because it was recorded in exactly ONE open finding, **#0496**, and that
+finding is being worked now. A `## Resolution` in an archived finding is a record, not a work
+item, so closing #0496 without this entry would have retired a measured, ear-gated obligation by
+accident. It has no repro and no id of its own, which is what `workflow/todo.md` is for.
+
+**The state, so the next session need not re-derive it.** All six manifests still date from
+`fd28ee68` (2026-09-17) -- verified by `git log` per file, not assumed:
+
+    4-4_{1,2}bar_bar_{2v,2v_line,3v}/subject_prizes.yaml
+
+The certifier they were produced by has changed **four times** since: **#0509** (lockstep),
+**#0511** (suspension), **#0519** (contour) and, tonight, **#0500** -- which changes what a
+FOLLOWER IS, since a delayed entry's follower now sounds its whole statement instead of two
+notes of seven. So the sets those manifests record are certified against a gate that no longer
+exists.
+
+**Size of the divergence, and its shelf life.** It was measured at 49 recorded offsets refused
+on the self half, then corrected to **98** once `entry_planner_mirror`'s mirror offsets were
+counted -- the first figure read only half the population. **Both predate #0500 and neither has
+been re-measured since it landed.** Re-measure before planning the sweep; do not quote 98.
+
+**The instrument** is `tools/probe_stretto_gate.py`, verified against the live certifier at 0
+disagreements over ~8k offsets.
+
+**It is EAR-GATED, and the ear cost is to be paid ONCE.** The operator's #0519 ruling folds this
+re-sweep into the W7 re-sweep for exactly that reason, so it is not a separate audition. The
+sequence is: re-measure the divergence, sweep all six frames, blind Bob on the `.note`, then his
+blind ranking. Full analysis: `docs/Tier3_Design/algorithmic_fingerprints.md` section 4, W7.
+
+**The operator ruled the shape of this already** -- *"fix it, and accept re-certification"* -- and
+explicitly refused *"fix only if nothing moves"*. So a sweep that moves the certified sets is the
+expected outcome, not a reason to stop.
