@@ -71,10 +71,36 @@ the same file, same interpreter — plain exits 1 with five hits, `--new-only` e
 pre-ff gate run in plain mode will therefore report violations the committer never saw, and a
 session editing that file inherits five it did not write.
 
-**The known-violations list is NOT authoritative.** The figure of four in circulation was measured
-only over the `.py` files changed since a particular commit, not over the tree; adding the five
-above makes nine in five files, and that is still not a whole-tree run. Measure the files you
-touch rather than trusting any list, including this one.
+**THE TREE CARRIES 243 VIOLATIONS IN 98 FILES.** Measured whole-tree, batched, at approximately
+`84b38847`. Two earlier figures circulated tonight -- "four" and "nine in five" -- and BOTH were
+subsets stated as though they were the tree; the four was really "violations among the `.py` files
+changed since one commit". Do not quote either.
+
+    L028  121      L019   57      M008   28      L001   13      L029    8
+    L016    7      L018    3      M009    2      L022    2      L025    1      A001  1
+
+**164 are actionable, in 83 files; 135 of those are under `src/`.** The difference is `tools/lab/*`
+(44 hits in three files, the worst in the tree) and `tools/weave_prototype/`, both excluded because
+the operator ruled on 2026-09-03 that the lab is being rewritten from scratch and is to be ignored
+in any sweep. Fixing laws in code that is going away is work against a deletion.
+
+Worst files, spot-checked against the batched run and matching exactly:
+
+    7  src/planner/derivation_scheduler.py        5  src/theory/grid_harmony.py
+    7  src/humanisation/dynamics.py               5  src/emission/bass_rhythm.py
+    7  src/analysis/device/device_labels.py       5  src/chromatic/keys.py
+    6  src/canon/canon_seat.py                    4  src/theory/harmony_intervals.py
+    5  src/theory/grid_harmony_spelling.py        3  src/surface/surface_rhythm.py
+
+**READ A PLAIN LAWCHECK AS A DELTA AGAINST THIS LIST, NOT AS PASS/FAIL.** With 243 standing hits a
+plain run on a file you touched is noisy rather than useless: **a hit in a file you touched that is
+not on this list is YOURS**. L028 at 121 and L019 at 57 are a standing condition of the tree, not a
+regression, and **fixing any of them uncommanded is scope creep** -- they are not this drain's work.
+
+**One number here is NOT trustworthy: M006.** The run was batched at 150 files per invocation
+because 1564 paths blow the shell argument limit, and **M006 is cross-file** -- a batched run sees
+only basename collisions WITHIN a batch. Its count of zero means nothing. Every per-file law above
+is sound.
 
 ---
 
