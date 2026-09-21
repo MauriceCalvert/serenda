@@ -87,3 +87,107 @@ Repro for the session: `prelude_Bb_1` bars 1, 5 and 24 are identical in onset, p
 `prelude_Eb_5` bars 1 and 19.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+## Session measurement 2026-09-21 -- the ruled fix was BUILT, MEASURED and REVERTED
+
+The premise of this finding is CONFIRMED and the ruled mechanism is REFUTED as sufficient. Both
+halves are measured; the code was written, censused and backed out, and the branch carries no
+engine change.
+
+### Bach first: his returning bar is NEW MATERIAL, not a travelled figure
+
+Over the 20 members of the `motion_preludes` slice, selected by CATALOGUE (BWV 821, 846, 847,
+850, 851, 856, 860, 861, 863, 865, 866, 868, 871, 872, 888, 899, 901, 925, 927, 937), running
+voice = the actuator with the most onsets in the bar, pairs of bars at least two apart whose
+DOWNBEAT chord agrees in root and quality: **295 usable bars, 161 pairs.**
+
+| measure | n/n | share |
+|---|---|---|
+| the bar is replayed note for note | **5/161** | 0.031 |
+| ... of those, in BWV 846 alone | 5/5 | the other 19 pieces are **0/120** |
+| the bar is a TRANSPOSED copy (same rhythm, same successive intervals, moved) | **4/161** | 0.025 |
+| the opening pitch is the SAME pitch | 31/161 | 0.193 |
+| the opening pitch is a whole number of octaves away | 38/161 | 0.236 |
+| the opening pitch is neither | **92/161** | 0.571 |
+
+The commonest single non-zero move is -12 (22/161), then +12 (11/161). And the run-on reading --
+"the figure simply continues from where the last bar left it" -- is REFUTED outright: over 355
+barlines the bar's opening sits within a step of the previous bar's close in **116/355 (0.327)**
+and within a fifth in 214/355 (0.603).
+
+**The negative result is the load-bearing one.** Bach's answer to a returning chord is not the
+same figure moved: a transposed copy is 4/161. He writes a different bar. An engine that spins ONE
+invariant cell per span cannot reach that by travelling, because travelling only relocates the
+same cell.
+
+### The ruled fix, built
+
+"The figure moves ON across bars instead of resetting to where it began" has exactly one home in
+this engine: `spun_rosalia._spin_bar_rosalia` sets `anchor = start_anchor` at every bar and
+advances it per statement, so the march is re-seated at each barline. Built: a `march_phase` (the
+statements the span already marched, relief-aware, keyed on the derivation bar) added to the
+opening anchor, so a develop span's rosalia crosses the barline. Targeted tests green (161 in the
+spun/device/prelude set), lawcheck clean.
+
+**This also repairs a defect worth recording on its own:** at ONE statement per bar the march is
+INERT -- the `anchor + step` at the foot of the loop is computed and thrown away -- and one
+statement per bar is the device_schedule genres' dominant regime (measured over `prelude` seeds
+1-20: 13 of 29 bars in Bb/1, 16 of 22 in C/9, 21 of 29 in Bb/15, 14 of 25 in Eb/5). So `descend`
+renders byte-identically to `state` on those bars, which is precisely why
+`planner.develop_schedule`'s premise "a marching bar never repeats" (planner_authority.md S12.2)
+is false, as harmonic_journey_spine.md S2.1 already observed without finding the cause.
+
+### The census, and why it is a REFUTATION
+
+`prelude` seeds 1-20, 499 bars, literal bar repeats read exactly as this finding defines them
+(same voice, bars at least two apart, identical in onset/pitch/duration):
+
+| | before | after |
+|---|---|---|
+| repeat pairs | **72** | **68** |
+| pieces carrying at least one | 20/20 | 18/20 |
+| error-clean pieces | 19/20 | 19/20 (seed 19's one error is pre-existing) |
+| bars changed by the fix | -- | 121/499 (0.242) |
+
+Of the 72 original pairs the march removed **28**; it CREATED **24** new ones; and **43 of the 44
+survivors have NEITHER bar touched by it.**
+
+Three roots, in order of how much they matter:
+
+1. **The survivors are STATE bars, and a state bar has no degree of freedom left.** Its notes are
+   `seat + opening chord tone + cell`. The seat is the planner's exact per-bar octave
+   (`figure_register_trajectory`, L025); the opening chord tone is ruled (root for a bass figure,
+   the third for an upper one -- `spun_cell._UPPER_FIGURE_OPENING`, measured 2026-08-05, and
+   moving it puts the bass off the root again); the cell is invariant per span. Two state bars
+   agreeing on chord and seat are byte-identical BY CONSTRUCTION, and nothing inside
+   `realizer.spun_*` can separate them without re-opening one of those two rulings.
+2. **The carried phase resets at every SPAN, and `spun_develop` is a SPAN property while the
+   schedule draws a per-BAR run.** The device_schedule's spans are 1-2 bars (trace of `prelude`
+   Bb/1: a `descend x4` bar run is realised as spans b11-12, b13-13, b14-14), so the phase a bar
+   inherits is 0 or 1 on most bars and the march never accumulates. Keying the march on the
+   develop RUN rather than the span means the renderer must see a unit it is not given --
+   a change in `device_schedule_device_isa` / `planner.develop_schedule`, not in the realizer.
+3. **Any bounded travel is periodic, so travel alone cannot stop a bar recurring.** The compass
+   bounds the march (L003, `_in_compass_anchor`); a bounded, direction-constant offset repeats,
+   and the 24 NEW pairs are exactly that -- two bars at the same phase of two different spans over
+   the same chord and seat. This is the ruling's own objection to a bare ban ("scrambling is not
+   the same as going somewhere") arriving at a different address: travelling relocates the
+   collision, it does not remove it.
+
+### What is owed, and it is a fresh ruling, not code
+
+The 2026-09-21 ruling is implementable and was implemented; it does not close the finding. The
+measurement says the two mechanisms that WOULD close it are the two the operator set aside:
+
+- **Vary the cell** -- re-voice a held chord in the figure (the WTC C-major technique, set aside
+  2026-08-16), or draw a second cell per span. This is what Bach does: his returning bar is new
+  material in 157/161 pairs.
+- **Move the opening chord tone per bar** -- reopen the 2026-08-05 rotation-opening ruling, paying
+  the bass-off-the-root cost it was made to avoid.
+
+Nothing in `realizer.spun_bar` / `spun_cell` / `planner.figure_register_trajectory` reaches this
+without one of those. The seat is not a candidate: moving it to separate two bars is turning a
+register knob to make a reported fault go away.
+
+`tools/` carries no new probe: both Bach readings are one-off SELECT work over `canonical.db` and
+are reproduced by the tables above.
