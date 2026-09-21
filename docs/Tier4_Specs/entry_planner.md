@@ -242,13 +242,13 @@ voice lies within:
 
 Checks both orientations (subject above CS and CS above subject).
 
-### `assign_octaves(degrees: list[int], key: str, register: tuple[int, int]) -> list[int]`
+### `assign_octaves(degrees, key, register, first_target=None, last_target=None) -> list[int]`
 
 Returns a list of octave integers, one per degree, using a greedy
 nearest-octave strategy.
 
 Algorithm:
-1. Let `lo, hi = register`. `centre = (lo + hi) // 2`.
+1. Let `lo, hi = register`. `centre = first_target if given else (lo + hi) // 2`.
    `raise_lt = (parse_key(key)[1] == "minor")`.
 2. For the first degree, try every octave from `MIDI_OCTAVE_MIN` to
    `MIDI_OCTAVE_MAX`. Pick the octave `o` such that
@@ -265,7 +265,12 @@ Algorithm:
    of register. Among ties at any stage, prefer the lower octave.
    This policy keeps subsequent notes inside the register wherever melodic
    motion permits, preventing indefinite drift.
-4. Return the list of octaves.
+4. When `last_target` is given, the LAST degree is aimed at it instead of at
+   `prev_midi` — same pools, same tie-break. It is for a line whose structural
+   note is where it ARRIVES rather than where it starts: the final cadence's bass
+   root, which P1.3 grounds and the forward walk otherwise leaves wherever
+   proximity puts it (#0417). None leaves the walk byte-identical.
+5. Return the list of octaves.
 
 This is L025-compliant: every MIDI pitch is computed from an explicit
 (degree, octave) pair, not from proximity or bounds inference.

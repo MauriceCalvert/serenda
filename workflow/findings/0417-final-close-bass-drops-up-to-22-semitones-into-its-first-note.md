@@ -247,3 +247,120 @@ So the ruling's "from the body's register" means **floored at the body's floor**
 the body's mid register**. Both readings satisfy the sentence; only the first survives §8. The
 falsifiable form of the ruling is therefore `under_floor <= +7` with a target median near -1 -- a
 close that lands ON the floor the body established, and never beneath it.
+
+## The TEMPLATE half is FIXED; the RETRIEVED half is a measured HARD STOP (2026-09-21)
+
+`disposition` stays **open** on purpose: the ruling owes BOTH symptoms, this finding's own rule is
+that a fix curing one and leaving the other has not addressed the root, and the retrieved half
+turns out to have a DIFFERENT root from the one recorded above. What follows is what landed, what
+the population census killed on the way, and where the retrieved half actually stops.
+
+### FIXED: the grounding was aimed at the wrong note, inside the wrong window
+
+`_FINAL_BASS_DROP`'s own comment has always said it is how far below the soprano's closing register
+"the FINAL cadence grounds its bass **ROOT**". The code aimed it at `assign_octaves`'s **FIRST**
+note -- which in every final clausula is the pre-dominant, degree 4 or 2, never the root -- and then
+widened the bass register down to `bass_inst.sounding_low` to make room for it. The root then landed
+wherever the greedy forward walk left it, **above its own approach**. So the close never grounded:
+it plunged to its lowest note on the pre-dominant and climbed back out to its tonic, which is this
+finding's opening sentence, exactly.
+
+sarabande Am/1000 on master: the body's bass ends C4 (bar 30), the close sounds **D2 E2 A2**. The
+tonic A2 = 45 was already right -- it sits **ON** the body's floor of 45 -- and the D2 and E2 beneath
+it were the whole fault.
+
+Three edits, one decision (`entry_planner_octaves`, `cadence_planner_octaves`):
+
+* `assign_octaves` gains `last_target`: the last degree takes the octave nearest that pitch rather
+  than nearest its predecessor. Additive -- every existing caller passes None and walks
+  byte-identically.
+* The FINAL branch seats the **ROOT** (the template's last bass degree) at
+  `sop_last - _FINAL_BASS_DROP` and **floors the close's register at it**, so nothing in the close
+  speaks below the note the piece ends on.
+* The window it is seated in is the **fitted arc band**, not the compass. `bass_inst.sounding_low`
+  is gone from this path entirely -- this finding's own words, *"the instrument floor, which is not
+  a musical bound at all"*.
+
+sarabande Am/1000 now closes **D3 E3 A2**: `under_floor` +7 -> **0**, seam **-22 -> -10** against a
+corpus p10 of -10.5.
+
+### Census: 130 pieces, 8 genre/key families x 10 seeds, before and after
+
+Error-clean **115/130 before, 115/130 after**; 20 errors before, 20 after; **no piece gained or lost
+a fault**. Over the 80 dances (the whole template-close population):
+
+| | before | after | Bach (n=76, `probe_close_floor.py`) |
+|---|---|---|---|
+| final bass **ending note** moved | -- | **0 of 80** | -- |
+| seam (last body note -> first close note), median | **-10** | **+2** | -1 |
+| seam an octave or worse DOWN | **17/80** | **0/80** | 6/76 |
+| seam past Bach's own minimum (-19) | **17/80** | **0/80** | 0 |
+| `under_floor` past Bach's max (+7) | 1/80 | **0/80** | 0 |
+| seam +10 or more UP (his p90 is +5) | 0/80 | **17/80** | -- |
+
+The drop is gone entirely and **not one piece's last bass note moved** -- only the approach comes out
+of the cellar. The cost is the last row, and it is not the close's: all 17 rising seams belong to
+pieces whose BODY bass floor is MIDI 29-40, i.e. the gait bass ending at the bottom of the
+harpsichord. 40 of the 80 dances put their body bass at or below MIDI 36 against a
+`FIGURATION_LOWER_TARGET_MIDI` of 52. That is **#0389**, not this finding, and blind Bob named it
+independently in both of the two pieces he was given: *"the lower part is not a second voice ... it
+strikes the bar's root three times a bar in 22 of 32 bars"* is #0389's first symptom word for word,
+and his reading of the residual joint -- *"a leap downward out of a note it had no business climbing
+to ... it buys nothing an A3 would not have given"*, of a C4 in the **body's** last bar -- is its
+second, *"a bass that sinks to the bottom of the compass and then has to leap back"*. Raising the
+gait's span close is separately refuted by corpus measurement in #0416 §4.
+
+### Bob's read of the close itself (blind, 2026-09-21)
+
+Asked whether the ending's register is coherent with the register the piece has lived in: **"yes,
+coherent ... Ends on A2, the piece's floor, previously heard at bars 17 and 20. Ending on the floor
+for the final tonic is correct."** Of the close's own notes: *"the last three moves are textbook;
+iv-V-i with a falling fifth into the tonic is exactly right. The lurch is the one immediately
+before."* Both pieces are refused, both for #0389, and neither refusal touches the close. He also
+named #0416's +11 unprompted, and read the two sevenths as one root: *"the chord tone was chosen and
+the octave was not -- the cadential joint is assembled from harmony, so the line is free to land
+anywhere."*
+
+### Two things the census killed. Do not re-propose either.
+
+1. **Measuring the drop from `sop_min`.** The first build did, and a descent clausula whose soprano
+   dips (F4 E4 D4) before leaping to its tonic grounded the bass an octave under its own tonic --
+   C2 against C3 -- putting a `masked_resolution` error in **20 of 80** dances. The drop describes
+   the FINAL SONORITY, so it hangs off where the soprano **arrives**; `sop_min` stays, separately,
+   as the no-crossing cap.
+2. **Seating the root in the compass window.** Even aimed at the arrival note, a soprano that closes
+   LOW (a third-close on E4) put the nearest root octave at C2, 19 semitones under its own approach
+   -- still 10 of 80 with a `masked_resolution`. `_FINAL_BASS_DROP` is a PREFERENCE inside the
+   planned band, never a licence to leave it.
+
+### NOT FIXED: the retrieved close cannot be floored, and the root is not the seat
+
+The retrieved half (the invention/prelude/toccata closes, `under_floor` up to +16) was built and
+**reverted**, because the census showed it is the wrong mechanism. Measured on this tree:
+
+* The floor IS statable at plan time after all, and the finding's design note named it: the solved
+  register script's own per-bar window lows over the body, `min(w.lo ...)`. It tracks the realised
+  body floor to within ~3 semitones (invention C/1000 43 vs 41, C/1002 43 vs 43, C/1008 38 vs 41,
+  toccata 1002/1003 42 vs 45). The frame's `home` band does NOT -- invention lower voice 54-58
+  against realised body floors of 38-47 -- so this finding is right that `home` is not a floor.
+* Stamped onto the spec and handed to `_octave_shift`'s existing bass-floor safety, **it fires and
+  is then thrown away**. Instrumented on invention C/1009: `bass_floor` 38, gesture `lo_low` 31, the
+  safety raises `shift` 0 -> 12 -- and `shared_seat_shifts` reports the legal set as **`(0,)`**, so
+  #0481's `nearest_seat` clamp puts it straight back. The gesture spans MIDI 31-84 across its two
+  lines against a 29-89 compass and the two-voice frame moves as ONE body, so **exactly one seat
+  exists**. C/1002, C/1008 and toccata 1002 are the same gesture and the same story.
+* On the pieces it CAN move it moves the wrong ones: it raised the whole close an octave in 11
+  already-compliant pieces (three preludes and four toccata preludes to a soprano of 84-89,
+  invention C/1000 and C/1006 from `under_floor` +5 to -7) and changed none of the offenders.
+
+**So the retrieved half's root is not the seat, it is the DRAW.** A final whose bass must speak far
+below the body's floor should not be drawn at all -- "certify what you deploy" (L030), which is
+already `final_seat.is_seatable`'s job and which today asks only about the COMPASS. The structural
+obstacle, and the reason this is a session's work: the final is drawn in `plan_spine`, and the
+register script that states the body's floor does not exist until `attach_register_plan`, two stages
+later. Either the draw moves after the register plan, or the frame must carry a floor the draw can
+read. That choice is the design, and it is what remains owed here.
+
+#0407's CLIMB symptom is unchanged by any of the above and still has no live repro on this tree
+(section above): `sop_under_floor` over the 50 retrieved-final pieces in the census is median -6,
+max +4, and none of the 50 moved.

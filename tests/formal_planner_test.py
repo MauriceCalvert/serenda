@@ -365,6 +365,67 @@ def check_assign_octaves_impossible_register_raises() -> None:
         entry_planner.assign_octaves(degrees=[1, 2], key="C", register=(61, 62))
 
 
+def _am_pitches(degrees: list[int], octaves: list[int]) -> list[int]:
+    return [entry_planner._degree_octave_midi(degree=d, octave=o, key="Am")
+            for d, o in zip(degrees, octaves)]
+
+
+def check_assign_octaves_last_target_aims_the_arrival(
+) -> None:
+    """#0417: the forward walk ends wherever proximity puts it, `last_target` where the
+    line ARRIVES. Degrees [4, 5, 1] (a final clausula's bass) in Am over (45, 66): the
+    plain walk goes D3=50 -> E3=52 -> A3=57, because from E3 the nearer A is A3 (5) not
+    A2 (7) -- so the line ends ABOVE everything it just sang. Aimed at 45 it ends on A2,
+    the lowest note of the line, which is what grounding means."""
+    degrees: list[int] = [4, 5, 1]
+    walk: list[int] = _am_pitches(degrees, entry_planner.assign_octaves(
+        degrees=degrees, key="Am", register=(45, 66)))
+    assert walk == [50, 52, 57] and walk[-1] == max(walk), walk
+    aimed: list[int] = _am_pitches(degrees, entry_planner.assign_octaves(
+        degrees=degrees, key="Am", register=(45, 66), last_target=45))
+    assert aimed == [50, 52, 45] and aimed[-1] == min(aimed), aimed
+
+
+def check_final_cadence_bass_arrives_on_its_lowest_note() -> None:
+    """#0417: `_FINAL_BASS_DROP` measures the ROOT (P1.3), so the piece's LAST bass note
+    must be the lowest the close sounds -- the bass ARRIVES low rather than plunging on
+    the way in. Aimed at the close's FIRST note instead (the pre-dominant, degree 4 in
+    every final clausula) the bass bottomed out on entry and climbed out to its tonic:
+    sarabande Am/1000 read C4 -> D2 -> E2 -> A2, a 22-semitone drop into a close whose
+    own root sat 7 semitones above its first note.
+
+    The INTERIOR path is untouched and is the control: it aims its first note (a tenth+
+    below the soprano) and has no arrival target, so its bass need not end lowest."""
+    scoring = make_scoring()
+    arc = arc_planner.plan_arc(total_bars=30, curve_name="arch", scoring=scoring)
+    template = cadence_planner.load_cadence_template(
+        templates_path=TEMPLATES, name="cadenza_finale", metre=(4, 4))
+    octaves = cadence_planner._octaves_for(
+        template_name="cadenza_finale", local_key="C", start_bar=29, arc=arc,
+        scoring=scoring, total_bars=30, metre=(4, 4), templates_path=TEMPLATES,
+        is_final=True)
+    _sop_v, bass_v = sorted(octaves)
+    bass = [entry_planner._degree_octave_midi(degree=d, octave=o, key="C")
+            for d, o in zip(template.bass.degrees, octaves[bass_v])]
+    assert bass[-1] == min(bass), (
+        f"the final close's bass ends on {bass[-1]} but reaches {min(bass)} on the way: "
+        f"{bass} -- P1.3 grounds the ROOT, so nothing in the close may speak below the "
+        f"note the piece ends on (#0417)")
+
+
+def check_the_grounding_root_stays_inside_the_planned_band() -> None:
+    """#0417: `_FINAL_BASS_DROP` is a PREFERENCE inside the band the plan gave this voice,
+    never a licence to leave it. A soprano closing LOW -- a third-close arriving on E4=64 --
+    aims the root at 40, where C2=36 is nearer than C3=48. Seated in the INSTRUMENT compass
+    that grounds the close 19 semitones under its own approach (G3 -> C2), which the checker
+    reads as a masked resolution; seated in the band the arc fitted for this close, C2 is
+    simply not on offer."""
+    from planner.cadence_planner_octaves import _FINAL_BASS_DROP, _root_seat
+    aim: int = 64 - _FINAL_BASS_DROP
+    assert _root_seat(degree=1, local_key="C", register=(29, 68), target=aim) == 36
+    assert _root_seat(degree=1, local_key="C", register=(39, 68), target=aim) == 48
+
+
 # ---------------------------------------------------------------------------
 # Full assembly
 # ---------------------------------------------------------------------------

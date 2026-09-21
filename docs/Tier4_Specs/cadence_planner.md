@@ -102,14 +102,30 @@ Rules:
   the soprano's lowest note (no crossing, L004). The metre string is
   `f"{metre[0]}/{metre[1]}"`. `plan_cadences` receives `arc: DramaturgicArc`
   and `scoring: Scoring` for this purpose.
-- **Final-bass grounding (catalogue build, `cadence_notes.md` P1.3):**
-  `_octaves_for` takes an `is_final` flag (`slot == CADENCE_SLOT_FINAL`). For
-  the final only, the bass register floor is lowered toward
-  `bass_inst.sounding_low` and `bass_target` aimed at the bottom of the bass
-  compass, so the piece closes on a grounded low root rather than the arc's
-  raised final-bar mid-register — while keeping the `sop_min - 1` no-crossing
-  cap (the #0038 spacing ceiling is a warning, and a low root under a resolving
-  soprano is idiomatic). Deterministic (A005), no renderer change.
+- **Final-bass grounding (P1.3, corrected by #0417):**
+  `_octaves_for` takes an `is_final` flag (`slot == CADENCE_SLOT_FINAL`). For the
+  final only, the bass is grounded ON ITS ROOT: the template's LAST bass degree is
+  seated `_FINAL_BASS_DROP` below where the soprano ARRIVES, inside the FITTED ARC
+  BAND (from its own bottom up to `sop_min - 1`, the no-crossing cap), and the
+  close's register is then floored at that root — so the piece's last bass note is
+  the lowest the close sounds. `assign_octaves` is given it as `last_target`;
+  `first_target` is None for the final (the approach follows from the register),
+  and the INTERIOR path is unchanged (it aims its first note a tenth+ below
+  `sop_min` and sets no arrival target). The #0038 spacing ceiling stays a warning
+  for the final. Deterministic (A005), no renderer change.
+
+  Before #0417 the drop was aimed at the close's FIRST note — the pre-dominant in
+  every final clausula — and the register was widened down to
+  `bass_inst.sounding_low` to make room for it, so the root landed wherever the
+  forward walk left it, above its own approach: the bass plunged into the close and
+  climbed out of it (sarabande Am/1000, C4 → D2 → E2 → A2, a 22-semitone drop into
+  a close whose root sat 7 semitones above its first note). Two corrections the
+  census forced, both load-bearing: the drop reads the soprano's ARRIVAL note, not
+  `sop_min` (measured from the minimum, a descent clausula that dips before its
+  final leap grounds the bass an octave under its own tonic), and the root is
+  seated in the PLANNED band, not the compass (the instrument floor is not a
+  musical bound, and against it a low soprano close grounds 19 semitones under its
+  own approach).
 
 **Overlap handling:** If two cadences would have overlapping bar ranges
 (two key arrivals fewer than 3 bars apart), the earlier arrival is

@@ -32,6 +32,7 @@ def assign_octaves(
     key: str,
     register: tuple[int, int],
     first_target: int | None = None,
+    last_target: int | None = None,
 ) -> list[int]:
     """One octave per degree, greedy nearest-octave with register preference.
 
@@ -42,6 +43,14 @@ def assign_octaves(
     nearest. Ties prefer the lower octave. L025-compliant: pitches come
     from explicit (degree, octave), never proximity inference at render
     time.
+
+    *last_target* aims the LAST note instead: the final degree takes the
+    octave nearest that pitch rather than nearest its predecessor, with the
+    same register preference and tie-break. It is for a line whose
+    structural note is where it ARRIVES rather than where it starts -- a
+    cadence's bass root, which P1.3 grounds and the forward walk otherwise
+    leaves wherever proximity puts it (#0417). None (the default) leaves
+    every existing caller's walk byte-identical.
     """
     assert len(degrees) > 0, "assign_octaves: empty degree list"
     lo, hi = register
@@ -65,7 +74,8 @@ def assign_octaves(
     octaves.append(best_o)
 
     prev_midi: int = _degree_octave_midi(degree=degrees[0], octave=best_o, key=key)
-    for degree in degrees[1:]:
+    last_index: int = len(degrees) - 1
+    for index, degree in enumerate(degrees[1:], start=1):
         all_octaves: list[tuple[int, int]] = [
             (o, _degree_octave_midi(degree=degree, octave=o, key=key))
             for o in range(MIDI_OCTAVE_MIN, MIDI_OCTAVE_MAX + 1)
@@ -81,7 +91,11 @@ def assign_octaves(
             else near_register if near_register
             else all_octaves
         )
-        o, m = min(pool, key=lambda t: (abs(t[1] - prev_midi), t[0]))
+        aim: int = (
+            last_target if index == last_index and last_target is not None
+            else prev_midi
+        )
+        o, m = min(pool, key=lambda t: (abs(t[1] - aim), t[0]))
         octaves.append(o)
         prev_midi = m
     return octaves
