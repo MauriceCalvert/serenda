@@ -10,6 +10,7 @@ from output.rhythm_split import split_span, split_symbols, symbol_for
 _44 = (4, 4)
 _34 = (3, 4)
 _32 = (3, 2)
+_38 = (3, 8)
 
 
 def _f(*pair) -> Fraction:
@@ -105,6 +106,43 @@ class CheckNoteSplits32:
     def check_whole_bar_dotted_whole(self) -> None:
         assert split_span(offset_in_bar=_f(0), duration=_f(3, 2), metre=_32,
                           attacked=False, is_rest=False) == [_f(3, 2)]
+
+
+class Check38IsSimpleTriple:
+    """#0476, settled 2026-09-21: 3/8 is SIMPLE TRIPLE (three eighth beats), so its notated
+    values reveal the eighth exactly as 3/4's reveal the quarter -- 3/4's rows halved. It read
+    as COMPOUND here until then (one dotted-quarter beat to the bar), disagreeing with
+    `theory.metre.is_compound_metre`, which every other reader uses."""
+
+    def check_quarter_from_beat_one_is_kept_whole(self) -> None:
+        assert split_span(offset_in_bar=_f(0), duration=_f(1, 4), metre=_38,
+                          attacked=False, is_rest=False) == [_f(1, 4)], (
+            "beats 1-2 of 3/8 are a quarter, as beats 1-2 of 3/4 are a half")
+
+    def check_attacked_syncopation_from_beat_two_is_kept_whole(self) -> None:
+        assert split_span(offset_in_bar=_f(1, 8), duration=_f(1, 4), metre=_38,
+                          attacked=True, is_rest=False) == [_f(1, 4)]
+
+    def check_a_tied_continuation_may_not_hide_the_beat(self) -> None:
+        """THE REJECT FIXTURE: the same span NOT attacked must split. A tied continuation that
+        kept the quarter whole would hide beat 3, which is the whole point of the split."""
+        assert split_span(offset_in_bar=_f(1, 8), duration=_f(1, 4), metre=_38,
+                          attacked=False, is_rest=False) == [_f(1, 8), _f(1, 8)]
+
+    def check_a_span_crossing_the_eighth_off_the_beat_splits(self) -> None:
+        """A dotted eighth from the barline reveals the second eighth: the compound reading
+        kept it whole as a single dotted eighth and showed the reader one beat where there
+        are three."""
+        assert split_span(offset_in_bar=_f(0), duration=_f(3, 16), metre=_38,
+                          attacked=False, is_rest=False) == [_f(1, 8), _f(1, 16)]
+
+    def check_the_whole_bar_is_still_one_dotted_quarter(self) -> None:
+        assert split_span(offset_in_bar=_f(0), duration=_f(3, 8), metre=_38,
+                          attacked=False, is_rest=False) == [_f(3, 8)]
+
+    def check_no_dotted_rest_in_this_simple_metre(self) -> None:
+        assert split_span(offset_in_bar=_f(1, 8), duration=_f(3, 16), metre=_38,
+                          attacked=False, is_rest=True) == [_f(1, 8), _f(1, 16)]
 
 
 class CheckUnknownMetreRefuses:

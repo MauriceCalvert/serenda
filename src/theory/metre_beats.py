@@ -9,6 +9,17 @@ BEATS fall: every denominator unit of a simple metre (4/4 -> four quarters, 3/4 
 
 Its own module because `theory/metre.py` sits at the M008 cap; the grouping rule is
 `is_compound_metre`'s, imported rather than restated (A007).
+
+**3/8 IS SIMPLE TRIPLE and this module is right about it** (#0476, operator ruling
+2026-09-21). `output.rhythm_split` carried a private `is_compound` that read "/8 with a
+numerator divisible by three" and so made a 3/8 bar ONE dotted-quarter beat where this reads
+THREE eighth beats -- two beat authorities, feeding the notated-value split there and the
+leaping bass's strike rate here. Settled on the notation convention: a compound numerator is
+6, 9 or 12 (divisible by three AND greater than three). The corpus was asked first and cannot
+settle it -- over J. S. Bach's 71 movements notated 3/8, 116,410 of 127,047 strict notes last
+at most an eighth (0.916) against a true compound 6/8's 71,668 of 79,320 (0.904) -- so note
+length does not distinguish the two. `rhythm_split` now imports `is_compound_metre` like this
+module does, and there is one authority.
 """
 from __future__ import annotations
 

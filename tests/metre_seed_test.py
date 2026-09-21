@@ -237,11 +237,28 @@ def check_a_compound_beat_does_not_drag_as_the_bar_gains_beats() -> None:
 
 
 def check_3_8_is_metre_complete_in_the_notation_tables() -> None:
-    """3/8 (a prelude_arch metre) resolves in both notation tables the composer touches: one
-    dotted-quarter beat to the bar, sixteenths breaking at the beat."""
-    assert beat_length((3, 8)) == Fraction(3, 8)
+    """3/8 (a prelude and prelude_arch metre) resolves in both notation tables the composer
+    touches: SIMPLE TRIPLE, so THREE eighth beats to the bar (#0476, 2026-09-21 -- the notated
+    beat is the denominator unit; a compound numerator is 6, 9 or 12), while the BEAM tables
+    still give it one primary group from the barline and no within-bar sixteenth break. The
+    split reveals the eighth; the beam still spans the bar. Those are different questions and
+    they are answered by different tables."""
+    assert beat_length((3, 8)) == Fraction(1, 8)
+    assert beat_length((6, 8)) == Fraction(3, 8), "a TRUE compound metre keeps its dotted beat"
     assert primary_span((3, 8), Fraction(1, 8)) == Fraction(0)
     assert level_step((3, 8), 2) == Fraction(3, 8)
+
+
+def check_the_two_beat_authorities_agree_on_every_composable_metre() -> None:
+    """THE REJECT FIXTURE for #0476: `output.rhythm_split.beat_length` (the notated-value split)
+    and `theory.metre.beat_length` (the bass rhythm, via `theory.metre_beats`) must return the
+    same beat for every metre the composer can draw. They disagreed about 3/8 alone -- one
+    private grouping test against the shared one -- and nothing caught it."""
+    from theory.metre import beat_length as theory_beat_length
+    for metre in _ALL_PRELUDE_METRES + ((12, 8), (3, 2)):
+        assert beat_length(metre) == theory_beat_length(metre), (
+            f"{metre[0]}/{metre[1]}: the notation layer says {beat_length(metre)} and theory "
+            f"says {theory_beat_length(metre)} -- one grouping authority, not two (#0476)")
 
 
 def check_a_metre_with_no_table_still_throws() -> None:

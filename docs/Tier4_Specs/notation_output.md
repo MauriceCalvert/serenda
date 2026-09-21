@@ -1207,6 +1207,17 @@ reader must SEE the downbeat.
   written as tied values each revealing its beat; never a single value that
   hides the mid-bar. In 4/4 a sound from the "and of 1" to beat 3 is
   8th-tied-to-quarter-tied-to-quarter so the mid-bar and beat 3 are visible.
+- **WHICH metres are compound is `theory.metre.is_compound_metre`'s answer**,
+  and this layer imports it (finding #0476, operator ruling 2026-09-21).
+  `rhythm_split` carried a second, private grouping test that made 3/8
+  COMPOUND -- one dotted-quarter beat to the bar -- while every other reader
+  read it as SIMPLE TRIPLE, three eighth beats. Settled on the convention: a
+  compound numerator is 6, 9 or 12. So a 3/8 bar's VALUES now reveal the
+  eighth and its rows mirror 3/4's halved (a quarter on beats 1-2; attacked,
+  the quarter syncopating from beat 2), exactly as 3/2's mirror 3/4's doubled.
+  Its BEAMING is unchanged and lives in its own tables (section 3.6): one
+  primary group from the barline, no within-bar sixteenth break. Beat split
+  and beam grouping are different questions with different tables.
 - **Ties across the barline** are mandatory for a sound crossing the bar
   (section 3.9); D008-clean per section 2.6.
 - **Dotted rhythms** spelled to the beat; a dot carrying a note across a beat
