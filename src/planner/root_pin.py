@@ -14,9 +14,23 @@ Policy (corpus + the bare-octave law):
     root to the low companion, which this pin makes an obligation rather than a hope.
   * The anchor onset is the slot's own start -- the point a figuration restarts each chord on.
 
-Stage 1 (this module) is ADDITIVE: the pins are computed and validated but not yet consumed, so a
-piece composes byte-identically. The register solve honours them at Stage 2; ``check_chord_stated``
-becomes a throwing hygiene assert at Stage 5.
+Build state, stated plainly (#0381, re-verified 2026-09-21). Stage 1 -- this module -- landed and
+is ADDITIVE: the pins are computed and validated but not consumed, so a piece composes
+byte-identically. Stage 2 then landed the EFFECT WITHOUT THE OBJECT: the spun families re-derive
+the same commitment inline as a positional ``state_root`` sort key
+(``realizer.spun_support._ranked_support_positions``, passed by ``spun_support``,
+``spun_suspension`` and ``spun_leapbass``; ``spun_peer`` spells the same decision a fourth way as
+``is_downbeat and fig_is_upper``). So ``plan_root_pins`` has no production caller and the decision
+has FIVE homes (L017) -- four in the executor and this dead one -- which is why #0381 is open, under
+the operator's 2026-09-15 "wire it, do not retire it" ruling. Stage 5 (``check_chord_stated`` flipping to a throw) is ABANDONED and
+``chord_not_stated`` stays a warning.
+
+The wire must run PLANNER -> plan object -> realizer: A009 forbids the executor importing the
+planner, so the realizer can never call into this module, and consolidating the other way is
+illegal rather than merely undone. The onset rule is the open question -- pinning every slot start
+(this module's policy) is NOT what the families do, so wiring as built moves notes and needs the
+ear; ``prelude_voices.md`` S1.0 instead carries the per-family onset rule as planner data, which is
+note-identical. See #0381 for the two options and what each costs.
 """
 from __future__ import annotations
 

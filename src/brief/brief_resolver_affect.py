@@ -25,6 +25,12 @@ VALID_CONTOURS: frozenset = frozenset({"arch", "ascending", "descending", "mixed
 
 # The legal top-level affect keys, one set per reader (#0397). `_parse_affect` reads the fields the
 # ResolvedBrief carries (`contour` and `tempo_term` optional); `load_affect_data` reads the block.
+# PARSED IS NOT CONSUMED. Four of these reach the ResolvedBrief and stop there -- `notes_per_bar`,
+# `contour`, `sequenceability_weight` and the whole `interval_vocabulary` block shape no note, and
+# their only further read is `brief_dump`'s projection into the `.brief` plus #0506's
+# recorded-vs-derived check over `brief_keys.RECORDED_KEYS`. They stay legal because this parser
+# reads them; whether they should exist at all is #0440, awaiting an operator ruling (retire the
+# four, or wire one to a live generator). Do not infer from this set that a key steers anything.
 _READ_BY_PARSER: frozenset[str] = frozenset({
     "mode", "rhythmic_archetype", "notes_per_bar", "contour", "tempo_term", "sequenceability_weight",
     "key_set", "interval_vocabulary",

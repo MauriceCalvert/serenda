@@ -13,13 +13,19 @@ Every field that is NOT the frame is set to one of two things:
 
   * its WIDEST LEGAL value, so the search space is gated by invertibility alone
     and not by a style -- these are search-DOMAIN bounds, not a mined grammar;
-    widening one only enlarges the space the certifier filters. (contour,
-    rhythmic_archetype, notes_per_bar, interval_vocabulary, stretto, and the
-    complex product's head-class quota key `archetype`.)
+    widening one only enlarges the space the certifier filters.
+    (rhythmic_archetype, stretto, and the complex product's head-class quota key
+    `archetype`.)
   * an inert PLACEHOLDER, for fields no code on the subject+countersubject pair
     path reads -- only fugal-exposition assembly or output-metadata code, which
     this sweep never drives. (genre, affect, scope, exordium,
     sequenceability_weight; verified against the pair-path field audit.)
+    `contour`, `notes_per_bar` and `interval_vocabulary` belong HERE, not in the
+    first group: re-verified 2026-09-21 (#0440), NO generator reads any of them
+    off a brief, so they bound no search domain and widening them enlarges
+    nothing. The values below are kept at their widest anyway, so that whichever
+    way #0440 is ruled -- retire the four, or wire one to a live generator --
+    this frame stays style-free by construction rather than by accident.
 
 Key is fixed for OUTPUT SPELLING only: a pair clean at the twelfth in one key is
 clean at the twelfth in any key, so the key costs nothing. A subject is a MODE, not a

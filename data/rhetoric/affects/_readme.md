@@ -28,34 +28,51 @@ reader, and add it to that reader's group or the load refuses it.
 
 ### Consumed by `brief_resolver_affect.py` (required unless noted)
 
+*Consumed* here means parsed, range-validated and threaded onto the `ResolvedBrief`. Four of
+these go no further and are marked **INERT** below — `notes_per_bar`, `contour`,
+`sequenceability_weight` and the whole `interval_vocabulary` block shape no note (#0440, awaiting
+an operator ruling to retire or wire them). They stay legal because the parser reads them, and
+because `brief_keys.RECORDED_KEYS` carries them into every `.brief` as provenance, where
+`brief_recorded.assert_recorded_agree` checks the recorded value against the resolution (#0506).
+
 - `mode` — `major` or `minor` (`VALID_MODES`). Sets the scale the piece is built on.
 - `rhythmic_archetype` — one of `running`, `dotted`, `suspensive`, `mixed`
   (`VALID_RHYTHMIC_ARCH`). `running` makes the piece draw its final from Bach's real finals
   (`composition_model/base.py`).
-- `notes_per_bar` — `[min, max]`, two positive ints with `max >= min`. The subject/figure
-  density band. Validated as exactly a two-element list of positive ascending ints.
+- `notes_per_bar` — `[min, max]`, two positive ints with `max >= min`. Validated as exactly a
+  two-element list of positive ascending ints. **INERT — it shapes no note (#0440).** It reads
+  as "the subject/figure density band" and once was one; its consumers went with the kopfmotiv
+  engine and the joint subject path. Nothing derives a density from it, and the BPM does not
+  either: `planner/tempo.py:89` computes its own prevailing notes-per-bar from the base
+  subdivision and the metre.
 - `contour` — `arch`, `ascending`, `descending`, or `mixed` (`VALID_CONTOURS`). **Optional;
   default `mixed`** (via `.get`). Note `zaertlichkeit`/`zorn` carry `mixed` because the once
-  used `wave` is not a valid contour — an undulating wave reads as mixed.
+  used `wave` is not a valid contour — an undulating wave reads as mixed. **INERT — it shapes
+  no note (#0440).** No planner, realizer or checker reads it off a brief.
 - `tempo_term` — an Italian tempo term (`Allegro`, `Grave`, `Maestoso`, ...). **Optional;
   may be null**, which means "leave the score unmarked". When present it must be in
   `data/rhetoric/tempo_terms.yaml`'s words (`planner.tempo_terms`) or the parse throws. The BPM is derived from
   this term in the piece's metre/density context downstream (finding #0065); a genre's own
   `tempo:` overrides.
-- `sequenceability_weight` — float in `[0.0, 1.0]`. How readily the subject may be
-  sequenced.
+- `sequenceability_weight` — float in `[0.0, 1.0]`. Reads as "how readily the subject may be
+  sequenced". **INERT — it shapes no note (#0440).** Nothing weights anything by it;
+  `common/domain_subject.py`'s `cell_sequenceability` comment still claims it does and is wrong.
 - `key_set` — a non-empty list of key names in this affect's mode (major `[C, G, D, ...]`,
   minor `[Cm, Dm, ...]`). Also read by `brief/brief_resolver_journey.py`, which seed-draws
   the piece's home key from it.
 - `interval_vocabulary` — a mapping parsed into `common.domain.IntervalVocabulary`. All five
-  sub-keys are read:
-  - `step_bias` — float `[0.0, 1.0]`; how strongly the line prefers steps over leaps.
-  - `max_leap_semitones` — int; the largest leap admitted.
-  - `ascending_bias` — float `[0.0, 1.0]`; upward vs downward tendency.
+  sub-keys are parsed and range-validated; **the whole block is INERT and bounds no interval
+  (#0440)** — no generator reads any of the five off a brief. Each gloss below is what the field
+  MEANT, not what it now does. (`harmonic_grammar_campaign.md` already records `chromaticism` as
+  a dead field; the other four are dead the same way.)
+  - `step_bias` — float `[0.0, 1.0]`; meant "how strongly the line prefers steps over leaps".
+  - `max_leap_semitones` — int; meant "the largest leap admitted". Not the physical leap ceiling,
+    which was excised entire in 2026-08-31, and not a stylistic one either — nothing clamps to it.
+  - `ascending_bias` — float `[0.0, 1.0]`; meant "upward vs downward tendency".
   - `chromaticism` — `none`, `chromatic_passing`, or `augmented_sixth`
     (`VALID_CHROMATICISM`).
-  - `min_characteristic_leap_semitones` — int; the smallest leap that counts as
-    characteristic. **Required** — the parser asserts its presence explicitly.
+  - `min_characteristic_leap_semitones` — int; meant "the smallest leap that counts as
+    characteristic". **Required** — the parser asserts its presence explicitly.
 
 ### Consumed elsewhere
 
