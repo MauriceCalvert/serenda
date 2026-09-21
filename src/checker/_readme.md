@@ -20,8 +20,10 @@ check that has never rejected anything is visibly untested.
   the latest onset must be a unison/octave, third or fifth above the lowest of them.
   No rule judged the last chord, so a sarabande ended on a bare fourth with 0 errors and
   0 warnings. An E010 error by operator ruling 2026-09-21, calibrated at a 6.4% refusal
-  rate over 312 canonical movements; deliberately absent from TWO_VOICE_HARD_ERROR_KINDS
-  so the fragment gates drop it by kind).
+  rate over 312 canonical movements. A FRAGMENT gate -- one judging a mid-piece span whose
+  last note is not a close -- must drop the kind: an ALLOW-list gate does so by never
+  admitting it (absent from TWO_VOICE_HARD_ERROR_KINDS / PAIR_GATE_HARD_KINDS), a DENY-list
+  gate by naming PIECE_ENDING_SCOPED_KINDS, which is that rule's one executable home).
 
 **Repetition, and the `.note` reader**
 

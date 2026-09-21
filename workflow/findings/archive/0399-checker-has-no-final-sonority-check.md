@@ -271,6 +271,18 @@ ABSENT from `TWO_VOICE_HARD_ERROR_KINDS`, which is a separate local literal for 
 so a fragment whose last note is not a close never sees the fault -- and nothing infers "is this a
 fragment" from the notes, which the finding forbids.
 
+> **CORRECTION, 2026-09-21 (same day).** That paragraph enumerated the fragment gates BY HAND and
+> the enumeration was incomplete, because it holds only for a gate filtering by an ALLOW-list. The
+> ENTRY realisation gate (`planner.entry_planner_build._search_anchor_grid`) is a fragment gate too
+> -- it calls `check_piece` on a two-bar entry -- and it filters by a DENY-list, so it DID see the
+> fault. Errors are the first term of its ranking key, so a phantom ending error outranked every
+> real quality term: it broke #0050's stretto re-delay
+> (`formal_planner_test.check_irreducible_stretto_parallel_redelays_or_surfaces`), keeping a
+> canonical delay that parallels over a parallel-free re-delay. Fixed by making the rule
+> EXECUTABLE rather than enumerated -- `common.constants_piece.PIECE_ENDING_SCOPED_KINDS`, read by
+> the entry gate -- so the next fragment gate cannot miss it. Nothing infers "is this a fragment"
+> from the notes; the gate knows what it is holding.
+
 **The admitted set is SHARED with the census that calibrated it.**
 `common.constants.PIECE_FINAL_SONORITY_CLASSES` is read by both `piece_checker_final` and
 `analysis.harmony.final_sonority`, so the rule and its Bach measurement cannot drift apart. The
@@ -293,6 +305,12 @@ pieces, six genres:
 Verified POSITIVELY rather than by absence: each piece's realised final sonority was read back and
 judged, and every one is admitted. So the gate would have caught #0387 and refuses nothing we write
 now -- which is what a floor should do.
+
+> **CORRECTION, 2026-09-21 (same day).** It did cost something, and this sweep could not see it: it
+> counted the fault at the PIECE level, where it was 0, while the damage was inside the entry
+> realisation gate's candidate RANKING (see the correction above). The kind never reached a piece's
+> error count, which is precisely why nothing caught it -- the only visible symptom was a red
+> `formal_planner_test` and a `parallel_perfect` warning on the chosen surface.
 
 ### One observation, recorded not actioned
 

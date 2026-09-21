@@ -18,7 +18,7 @@ import logging
 from collections import Counter
 from fractions import Fraction
 
-from common.constants import STRETTO_MIN_OVERLAP_FRACTION
+from common.constants import PIECE_ENDING_SCOPED_KINDS, STRETTO_MIN_OVERLAP_FRACTION
 from common.domain import (
     DeviceSchedule,
     DramaturgicArc,
@@ -258,11 +258,24 @@ def _search_anchor_grid(
                     ),
                     baseline=baseline,
                 )
-                # Every entry the entry planner builds is a development/peroration entry, and those
-                # are crossing-exempt at the final gate (driver_spans._plan_spans; the entry crossing
-                # is idiomatic invertible imitation, not a fault, #0318 / Bob 2026-08-23). So
-                # voice_crossing is never a fault this gate answers for -- drop it from the tally.
-                all_faults = [f for f in all_faults if f.kind != "voice_crossing"]
+                # Two kinds this gate does not answer for, for two different reasons.
+                # voice_crossing: every entry the entry planner builds is a development/peroration
+                # entry, and those are crossing-exempt at the final gate (driver_spans._plan_spans;
+                # the entry crossing is idiomatic invertible imitation, not a fault, #0318 / Bob
+                # 2026-08-23).
+                # PIECE_ENDING_SCOPED_KINDS: an entry is a mid-piece FRAGMENT. `final_sonority`
+                # (#0399) judges the latest onset of whatever it is handed, so on a two-bar entry it
+                # reads the entry's stopping point as if it were the piece's close -- and it is an
+                # ERROR, the FIRST term of the ranking key below, so a phantom ending outranked every
+                # real quality term. That is what kept the paralleling canonical stretto delay: the
+                # canonical scored 0 errors + 8 parallel_perfect warnings while every parallel-free
+                # re-delay scored 1 phantom final_sonority error and lost on term one (#0050's
+                # re-delay, regressed by the 2026-09-21 #0399 wiring).
+                all_faults = [
+                    f for f in all_faults
+                    if f.kind != "voice_crossing"
+                    and f.kind not in PIECE_ENDING_SCOPED_KINDS
+                ]
                 errors = [f for f in all_faults if f.severity == "error"]
                 warning_count: int = len(all_faults) - len(errors)
                 # Crossing SEVERITY, then register collision -- both tiebreakers AFTER errors and

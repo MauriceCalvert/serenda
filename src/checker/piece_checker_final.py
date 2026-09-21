@@ -24,11 +24,17 @@ TWO THINGS THE CALIBRATION FORCED, and both are the easy ones to get wrong:
   final sonority discards exactly the upper chord members that make an ending complete. A pitch
   doubled between two voices is ONE chord member here, so a unison does not read as a chord.
 
-TIER: an error, joining the E010 gate (operator ruling 2026-09-21). It is NOT in
-`TWO_VOICE_HARD_ERROR_KINDS`, so the two-voice subject and seat gates -- which call `check_piece`
-on fragments whose last note is not a close -- drop it by KIND. That is the finding's own
-requirement, and it is why this needs no flag: nothing here infers "is this a fragment" from the
-notes, which would be guessing.
+TIER: an error, joining the E010 gate (operator ruling 2026-09-21). Nothing here infers "is this a
+fragment" from the notes, which would be guessing -- a FRAGMENT gate drops the kind itself, because
+it alone knows it is holding a mid-piece span whose last note is not a close. Two mechanisms, and
+the first covers most of them: a gate filtering by an ALLOW-list (`TWO_VOICE_HARD_ERROR_KINDS`,
+`PAIR_GATE_HARD_KINDS` -- the two-voice subject, seat and DCP gates) never admits the kind at all.
+A gate filtering by a DENY-list must name it, and reads
+`common.constants_piece.PIECE_ENDING_SCOPED_KINDS` to do so -- the ONE executable home for
+"this verdict is about the close, so only a whole-piece gate owns it". That set exists because the
+enumeration was originally kept by hand and missed the entry realisation gate
+(`planner.entry_planner_build._search_anchor_grid`), which scored a phantom ending error against
+every candidate entry and so outranked every real quality term (see #0399's own correction).
 """
 from __future__ import annotations
 

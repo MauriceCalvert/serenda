@@ -150,6 +150,23 @@ PIECE_ERROR_KINDS: frozenset[str] = frozenset({
     # likewise demoted earlier (2026-08-26, "perfection is not reachable").
 })
 
+# ENDING-SCOPED piece faults: their verdict is ABOUT the piece's close, so only a gate holding the
+# WHOLE piece can own them. `check_final_sonority` reads the latest onset of whatever notes it is
+# handed; a FRAGMENT gate -- one judging a mid-piece span -- would read that span's arbitrary
+# stopping point as an ending. #0399 stated this in prose and then enumerated the fragment gates by
+# HAND ("deliberately NOT in TWO_VOICE_HARD_ERROR_KINDS ... they filter by kind"), which works only
+# for a gate that filters by an ALLOW-list. The entry realisation gate
+# (`planner.entry_planner_build._search_anchor_grid`) filters by a DENY-list and was missed: it
+# scored a phantom ending error against every re-delayed stretto candidate, and since errors are the
+# FIRST term of its ranking key the paralleling canonical delay (0 errors, 8 parallel warnings) beat
+# every parallel-free re-delay (1 phantom error). That is the rule this set makes executable, so the
+# next fragment gate cannot miss it. Nothing here infers "is this a fragment" from the NOTES -- the
+# gate knows what it is holding, which is #0399's own requirement.
+PIECE_ENDING_SCOPED_KINDS: frozenset[str] = frozenset({"final_sonority"})
+assert PIECE_ENDING_SCOPED_KINDS <= PIECE_FAULT_KINDS, (
+    "an ending-scoped kind must be a kind check_piece actually emits"
+)
+
 # CADENCE-SCOPED piece faults (D012): an ERROR only when the fault onset lies inside an
 # authentic-cadence span, a warning elsewhere -- _assign_severities tiers them by cadence
 # window. They are NOT in PIECE_ERROR_KINDS (which gates unconditionally). D012 forbids
