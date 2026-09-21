@@ -6,6 +6,7 @@ disposition: open
 scope: realizer.spun_bar, realizer.spun_cell, planner.figure_register_trajectory, planner.harmonic_grammar
 rules: [D019, D010]
 blocked_by: []
+assignee: operator
 ---
 
 # A returning root replays its bar note for note in the device-schedule prelude
@@ -222,3 +223,55 @@ taken there rather than in `realizer.spun_*` — which is where both findings me
 reaches.
 
 This finding stays OPEN and stays AWAITING A RULING. Nothing further is owed from a code session.
+
+
+## 2026-09-21 PARKED on the operator -- `assignee: operator`, and this is what to put to him
+
+Set by the overnight drain. The two sections above are right and nothing about them changed: the
+ruled line is SPENT, it was built, and the two mechanisms that would close this finding are the two
+the operator set aside. **Bob cannot discharge it.** He reads notes and can tell you a returning bar
+sounds like a photocopy -- he has, three times -- but he cannot choose between two legitimate
+designs or reopen a ruling. Delegating the EAR to Bob did not delegate JUDGEMENT, and forcing this
+closed on a blind read tonight would be a false finish.
+
+Checked before parking, because a ruling given and never applied is WORK and not a question
+(2026-09-21 rule): the **2026-09-21** ruling here was implemented end to end and is spent; the
+**2026-08-16** ruling ("make the harmony move") was taken and is what `body_max_root_run: 1`
+encodes; the **2026-08-05** rotation-opening and **2026-07-13** cell-refit rulings were both
+DECISIONS TO SET ASIDE, and reopening either is precisely the question. So there is no unapplied
+ruling hiding here. It is a genuine fork.
+
+### The question, in one sentence
+
+**May a drawn `GestureCell` be re-fitted to the chord it is spun over -- or screened against that
+chord at the DRAW -- accepting the cost the 2026-07-13 and 2026-08-05 rulings were made to avoid?**
+
+### Why it is worth more than one finding
+
+It closes **#0415 and #0404 together.** They were measured independently, from different symptoms
+and different corpora, and land on the same two rulings:
+
+- **#0415**: two bars on the same chord and seat are byte-identical BY CONSTRUCTION -- the cell is
+  invariant. Bach's returning bar is new material in **157/161** pairs.
+- **#0404**: a bar's figure does not project its own chord -- the cell is not re-fitted to what it
+  is spun over. Bach's leap-bounded notes are chord tones in **15662/16585 (0.944)** against
+  **15799/23312 (0.678)** for step-bounded.
+
+One is the cell not CHANGING, the other is the cell not FITTING; both are the same invariance seen
+from two sides. A ruling belongs in `composition_model/device_schedule_cells` (the draw), not in
+`realizer.spun_*` -- both findings measured that nothing there reaches it.
+
+### What each answer costs, so the choice is a real one
+
+- **Re-fit or screen at the draw**: pays the 2026-07-13 cost -- snapping a fast spun cell flattened
+  the subject into a chord-tone arpeggio and collided adjacent notes into a stutter -- and/or the
+  2026-08-05 cost, an upper figure opening on the THIRD putting the bass off the root.
+- **Leave both rulings standing**: both findings stay open permanently, and the operator has
+  already refused leaving it (*"scrambling is not the same as going somewhere"*).
+
+### Explicitly NOT owed from a code session
+
+A census was run and refuted the ruled line already (72 -> 68 pairs: 28 removed but **24 created**).
+Re-running it reproduces 72 -> 68 and nothing else. Moving the SEAT to separate two bars is turning
+a register knob to make a reported fault go away -- the named hard stop. **Do not compose for this
+finding.** It needs a sentence from the operator, not a run.

@@ -6,6 +6,7 @@ disposition: open
 scope: composition_model.device_schedule_cells, realizer.spun_cell
 rules: [D018]
 blocked_by: []
+assignee: operator
 ---
 
 # The quality route draws a bar-long seventh at the per-chord-ROW rate
@@ -319,3 +320,32 @@ cello prelude (draw one figure and hold it). Item 5 of the previous measurement 
 makes the drawn quality depend on the metre, against the 2026-08-24 ruling) is UNCHANGED and still
 correctly withheld: it adds drawn sevenths, and a drawn seventh becomes a rotation rung, so it is more
 of what three blind reads refused.
+
+
+## 2026-09-21 PARKED on the operator -- `assignee: operator`, same fork as #0415
+
+Set by the overnight drain. Section 6 above already says what is owed is a RULING, not code, and
+this makes the queue say it too: the finding was sitting in READY where it read as workable.
+
+**Bob cannot discharge this.** He has refused the symptom three times and that is the evidence,
+not the answer; choosing whether a drawn cell may be re-fitted is a design decision. Delegating
+the ear to Bob did not delegate judgement.
+
+**It is the SAME question as #0415** -- put them to him together, because one sentence closes
+both:
+
+> May a drawn `GestureCell` be re-fitted to the chord it is spun over, or screened against that
+> chord at the DRAW, accepting the cost the 2026-07-13 and 2026-08-05 rulings were made to avoid?
+
+#0415 measures the cell not CHANGING (two bars on one chord and seat are byte-identical by
+construction; Bach's returning bar is new material in 157/161 pairs). This finding measures the
+cell not FITTING (leap-bounded notes are chord tones 15662/16585 = 0.944 in Bach against
+15799/23312 = 0.678 step-bounded; ours 1/15 in `toccata_prelude` C/2). Two symptoms, two corpora,
+one invariance.
+
+**Still correctly withheld, and not part of the question**: item 5 (`MIN_SEVENTH_SPAN` makes the
+drawn quality depend on the metre, against the 2026-08-24 ruling). It ADDS drawn sevenths, and a
+drawn seventh becomes a rotation rung -- more of exactly what three blind reads refused.
+
+**Do not compose for this finding.** The measurement is taken (`tools/probe_skip_chordtone.py`)
+and the docstring lie that hid it for 71 days is corrected on master.

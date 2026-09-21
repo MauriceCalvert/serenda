@@ -507,3 +507,30 @@ blind ranking. Full analysis: `docs/Tier3_Design/algorithmic_fingerprints.md` se
 **The operator ruled the shape of this already** -- *"fix it, and accept re-certification"* -- and
 explicitly refused *"fix only if nothing moves"*. So a sweep that moves the certified sets is the
 expected outcome, not a reason to stop.
+
+
+## A SIXTH pre-existing lawcheck violation that the pre-commit hook cannot see
+
+Found 2026-09-21 by an agent whose plain-mode lawcheck exited 1 on a file it had not touched.
+Verified directly here before recording.
+
+`src/theory/grid_harmony_spelling.py` carries **five L028b3 hits** -- lines 102, 103 (x2), 230
+(x2) -- all byte-identical at master and none introduced by tonight's work. The night's known
+list of pre-existing violations had four (`canonical_certify.py` M008 116,
+`cadence_planner_octaves.py:135` L029, `entry_planner_octaves.py:139` L025,
+`tools/mine_chord_quality.py` M008 109). These five make it nine hits in five files.
+
+**Why nobody had seen them:** the `pre-commit` hook runs `lawcheck_run.py --new-only`, which
+baselines against HEAD and therefore subtracts every violation already in the branch's history.
+Measured here on the same file, same interpreter:
+
+    lawcheck_run.py src/theory/grid_harmony_spelling.py              -> exit 1, five hits
+    lawcheck_run.py --new-only src/theory/grid_harmony_spelling.py   -> exit 0, silent
+
+So a pre-ff gate run in plain mode reports violations a committer never saw, and a session that
+edits this file will inherit five hits it did not write. That is not an argument for dropping
+`--new-only` -- it exists because filtering by FILE blocked merges on the other parent's
+violations -- but the gap should be a known quantity rather than a surprise at the ff.
+
+No repro, no id, and it is nobody's finding: recorded here so the next session that touches
+`grid_harmony_spelling.py` is not ambushed, and so the known-violations list is nine, not four.
