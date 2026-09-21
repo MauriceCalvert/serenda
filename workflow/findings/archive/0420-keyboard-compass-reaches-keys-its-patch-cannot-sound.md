@@ -2,7 +2,7 @@
 id: 420
 slug: keyboard-compass-reaches-keys-its-patch-cannot-sound
 severity: medium
-disposition: open
+disposition: implemented
 scope: data/instruments, src/publisher/fx_sources
 rules: [L003, L021]
 blocked_by: []
@@ -190,3 +190,35 @@ So it proceeds WITHOUT blocking: build to the measurement, render, and DELIVER t
 `d:\downloads\serenda\` with a one-line note of what changed and what to listen for. Do not wait
 for a verdict and do not park the finding on him. He vetoes asynchronously if he disagrees, and the
 finding closes on delivery.
+
+## Resolution -- the organ plays the Pipe Organ, and the silence is gone (2026-09-21)
+
+**EAR-APPROVED.** Operator on `invention_C_1000` rendered through the new patch: **"lovely"**.
+
+`src/publisher/fx_sources/organ.rpp` now loads `Pipe Organ - Quiet.sfz` in place of
+`Renaissance Organ - Full.sfz`, and `data/tuning/certificates/organ.yaml` is re-measured.
+
+| | sounds | silent keys in the organ compass [36, 96] |
+|---|---|---|
+| Renaissance Organ - Full | 36-89 | **7** (90-96) |
+| **Pipe Organ - Quiet** | **36-97** | **NONE** |
+
+**Not one note changed.** That is the whole point of the swap over the narrowing this finding
+was first ruled toward: narrowing moved 13-21 bars in every organ piece and reversed the
+2026-08-24 widening, while the patch swap moves nothing and simply gives the compass samples.
+The 2026-09-16 "narrow the compass" ruling is SUPERSEDED, on the operator's 2026-09-21 ruling
+made after the measurement.
+
+Certified over the full compass: A4 414.95 / 414.81 Hz against 415, fits 0.01-0.15 cents, and
+the certificate now covers keys 85-96, which had no samples to certify before.
+
+**How it was done, because this finding said it could not be.** The patch path lives in an
+opaque base64 Sforzando state chunk, and `src/publisher/_readme.md` section 4 calls authoring an
+fx_source "the permanent human step" -- which is true of BUILDING one and not of REPOINTING one.
+`publisher.rpp_sforzando.repoint_file` decodes the chunk, rewrites the `<Slot name="...sfz">`
+path, rebuilds the state and the header length, and re-verifies by decoding what it wrote. Its
+`apply_remaps` is prefix-anchored, so passing the full old path as the prefix swaps the entire
+patch. No REAPER GUI, no new code.
+
+The harpsichord half of this finding closed on 2026-09-16 by its own route (the English patch,
+plus `tools/extend_sfz_downward.py` for F1-A1). Both halves are now closed.
