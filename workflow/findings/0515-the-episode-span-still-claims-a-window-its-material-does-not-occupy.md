@@ -144,3 +144,30 @@ it on a measurement and say which.
 Consequence, accepted: notes shift slightly across all inventions; one blind listen after.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+## STILL BLOCKED BY #0518 (2026-09-21) -- but its design question is now ANSWERED, and the 24% is confirmed as YOUR target
+
+#0518's fix was built end to end, measured over twelve inventions and **refused by blind Bob**;
+the code was reverted and the finding stays open. Read its new section before taking either. What
+it settled, so neither has to be re-derived:
+
+1. **The endpoints do NOT come from the DP chain** -- which is what #0518 proposed and what this
+   finding repeated. The register script covers only genres declaring a `register_slice`
+   (**duetto and sinfonia declare none** and the duetto renders the same carrier), and the DP
+   chain holds entry and episode spans and **no cadence span at all** while 36 of 92 episodes run
+   into one. The ADJACENT ENTRIES' planned lines answer both and are exact: the planned pitch
+   equals the realised one in 184 of 184 closing seams and 112 of 112 opening seams.
+
+2. **A cadence-adjacent episode must still be given a planned departure.** Dropping it -- the one
+   option the plan admits today -- was built and the ear caught it: invention C/1000's bar
+   27 -> 28 seam went +9 to +21 and Bob named it, *"The peak is not reached. It is teleported
+   to."* With no planned target the episode lands wherever the previous entry left it, so the
+   cadence seam is a coin flip; in the same read the OTHER cadence seam improved (+5 to +2) and
+   he praised that passage. So the plan has to state a cadence's opening register -- cadence
+   spans in the DP chain, or `CadenceSpec` stating a band the way `EntrySpec` does. **That is
+   planner work and it sits on this finding's side of the line, not #0518's.**
+
+3. **The 24% is YOURS.** The provenance fix leaves it exactly where it was -- 24% before, 24%
+   after (certified arpeggio 29% -> 30%) -- because it changes where the carrier's interpolated
+   band comes FROM, never its relationship to the band the plan claims. So this finding's
+   falsifiable target survives intact and is the only thing left to move.

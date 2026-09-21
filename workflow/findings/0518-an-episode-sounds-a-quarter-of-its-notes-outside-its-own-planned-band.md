@@ -105,3 +105,109 @@ and goes to Bob and then the ear. And it needs one design decision first: the DP
 per-candidate while an interpolated band is per-TRANSITION (it depends on both neighbours' seats),
 so either the window becomes transition-dependent or the episode takes the union of its endpoints'
 bands. That is a real choice with a measurement behind it, not a detail.
+
+## BUILT, MEASURED AND REFUSED BY THE EAR (2026-09-21) -- the design decision is now ANSWERED
+
+The fix this finding proposes was built end to end on `s/f0518-epcert2`, measured over twelve
+inventions, taken to a blind Bob read, and **REVERTED**: he named a fault it caused. Everything
+below is the evidence the next session needs; none of it has to be re-measured.
+
+### What was built
+
+`driver_spans._planned_entry_seam`: the endpoints read off the PLAN -- the last pitch the
+adjacent entry's plan gives the voice, and the first pitch the next entry's plan gives it
+(`EntrySpec.octaves` + `entry_material_line.entry_line`, resolved through `_degree_octave_midi`
+in the entry's own `local_key`). `driver_pipeline` called it instead of `_voice_pitches_before` /
+`_voice_pitches_within`, and those two `all_notes` readers -- whose only caller it was -- were
+deleted. `_interpolated_centre`, `_BAND_REACH_SEMITONES` and the compass hold were untouched:
+only the provenance moved.
+
+### Fact 1 -- the plan states every ENTRY-adjacent seam pitch EXACTLY. Do not re-measure this.
+
+Twelve inventions, `invention` x C, G, Am, Dm x seeds 1000-1002: the planned pitch equals the
+realised one in **184 of 184** closing seams and **112 of 112** opening seams. Zero delta, every
+row. The entry half of this fix is therefore free and byte-inert, and the 2026-09-02 seating the
+ear approved is reproduced exactly wherever an entry is the neighbour.
+
+### Fact 2 -- it CANNOT come from the DP chain, which is what this finding proposed
+
+Two things this finding did not know when it named that source:
+
+- The register script covers only genres that declare a `register_slice` -- invention and the
+  preludes. **Duetto and sinfonia declare none** (`register_driver_step.run_register_plan`
+  returns None), and the duetto renders the same certified arpeggio. A script-sourced
+  interpolation leaves its carrier with NO endpoints at all, collapsing it to the
+  one-band-per-episode seating Bob refused on 2026-09-02.
+- The DP chain holds entry and episode spans and **no cadence span at all**
+  (`register_script_costs.build_dp_spans`), while **36 of 92** episodes over the census run
+  straight into a cadence -- 39%, and `assemble_script` leaves a cadence bar TACET.
+
+The entries' own planned lines answer both: every imitative genre owns them, and Fact 1 says they
+are exact.
+
+### Fact 3 -- THE ANSWER TO THE OPEN DESIGN QUESTION: an episode running into a CADENCE must still be given a planned departure
+
+This is what the build got wrong, and the ear caught it. The plan states no register for a
+cadence in any form the episode can read -- a template stamp's pitches live behind its template
+load and its suspension/raise geometry, a RETRIEVED final's seat is chosen at render time from
+the frame's gather target -- so the build gave those 36 episodes NO departure and let the carrier
+hold its arrival register, which is the rule `_interpolated_centre` already states for a voice
+absent from one seam. Measured cost before the listen: the last rep's band centre moves a median
+of **4** semitones (max 20) over the 72 cadence-adjacent rows.
+
+**Blind Bob, on the error-clean invention C/1000 (0 errors, 4 warnings), returned NOT FIT and
+named it at HIGH confidence:** *"Bar 28 finally moves, descending A5 to D5 -- except it gets its
+A5 by a jump of twenty-one semitones from the C4 that ended bar 27. The peak is not reached. It
+is teleported to."*
+
+He is describing the built surface note for note. Bar 27 voice 0 ends on **C4 (60) only in the
+built version**; on master it ends C5 (72). The seam measures:
+
+| seam (invention C/1000, voice 0) | master | built |
+|---|---|---|
+| bar 27 -> 28 (episode 22-27 into a TEMPLATE cadence) | **+9** | **+21** |
+| bar 19 -> 20 (episode 17-19 into a TEMPLATE cadence) | +5 | **+2** |
+
+And Bob PRAISED the second one in the same read -- *"Bars 17-20 -- GOES SOMEWHERE, and this is
+the best writing in the piece"* -- which sharpens the root past "the glide is lost": **with no
+planned departure the episode lands wherever the previous entry happened to leave it, so the
+cadence seam is a coin flip.** One of the two came up heads. That is the coupled-space signal,
+and it is why the cheap version of this fix is refused.
+
+**So the design choice this finding delegated to the session is settled, and against the option
+the build took.** The cadence seam needs a PLANNED target, which means the plan must state a
+cadence's opening register -- cadence spans in the DP chain, or `CadenceSpec` stating a band the
+way `EntrySpec` does. That is planner work. Letting the episode read the stamp's realised
+opening pitch for those 36 seams is the breach this finding is about, and keeping it for 39% of
+episodes while calling the rest fixed would hide it rather than close it.
+
+### Fact 4 -- REFUTED, so it is not re-run: the provenance fix does NOT move the 24%
+
+Over the same twelve pieces the share of episode notes outside the episode's own planned band is
+**24% before and 24% after** (certified arpeggio 29% -> 30%, transform 6% -> 5%;
+`tools/probe_episode_band_overflow.py`). The chase up to a cadence's opening flourish is simply
+replaced by a hold at the previous entry's close, and both sit outside a band neither was ever
+following. This finding's own body says as much -- *"the 26% is not an overflow"* -- and the
+measurement now proves it. **That share is #0515's target, not this one's. Do not re-open #0518
+on it, and do not tune the absent-seam rule to move it: that is the knob-reflex the method
+forbids.**
+
+### Census of the built version, for the record
+
+12 inventions composed, **8 of 12 error-clean** -- the identical set to master (Am/1002, C/1001,
+Dm/1002, G/1000 carry one pre-existing error each). Warnings 103 -> 100. Targeted tests green
+(84). Note-level diff: **0 bars moved outside a cadence-followed episode**, all twelve pieces --
+the prediction held exactly, which is why the attribution of Bob's bar-28 fault is certain.
+
+### What the next session should build
+
+1. Give the CADENCE a planned opening register (the planner side), then
+2. `_planned_entry_seam` as built, extended to read it, and
+3. one blind Bob read on invention C/1000 -- bar 27 -> 28 is the falsifiable seam, and `+9` is
+   the number to beat, not `+21`.
+
+Bob's other refusals in that read are pre-existing and belong elsewhere: the episode lower voice
+being chord figuration rather than a line (and the parallel octaves that follow from it), the
+subject returning note-for-note identical at every entry (#0497 / #0513's class), and the
+bars 22-28 stall from a sequence restating one figure at unchanged pitch. None of them is this
+finding.
