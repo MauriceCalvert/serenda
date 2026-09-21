@@ -91,3 +91,96 @@ Read the upper voice (track 0) across bars 5-6, 11-12, 17-18, 29-30 and 35-36 of
 
 A different planner, its own anchor grid and ranking, a prior ruling (#0318) to revisit, and every lower-voice-led
 entry of every imitative piece moves.
+
+## 2026-09-21: Bach measured, half the premise refuted, and the ROOT moved one layer out
+
+Worked by the #0467 drain session. The fix was BUILT, measured, taken to Bob, **REFUSED, and reverted**;
+the finding stays OPEN with a sharper root. Nothing of this is in the tree.
+
+### 1. The Bach table this finding said did not exist (its own fix-sketch step 1)
+
+`corpus/canonical.db`, the 15 two-part inventions BWV 772-786, two actuators each. Entries are `tTheme`
+head-restatement rows (roles head/subject/answer) on the LOWER actuator -- the one whose median pitch is
+lower, since `tActuator.ordinal` is MIDI order and not register -- with that voice's own exposition entry
+excluded. **296 development entries the lower voice leads:**
+
+- the continuing UPPER voice's move into its first note of the entry: **median 2 semitones, p90 7**, max 24;
+- **an octave or more: 3/296**; a twelfth or more: **1/296**;
+- **it opens BELOW the lead's first note: 0/296.**
+
+A SPINE (the continuing voice STEPS into the entry) with one short partner (an octave, 3/296), not a band.
+
+### 2. Re-measured on master, and half of this finding's evidence is GONE
+
+Its own 17-piece batch recomposed (duetto G 1000-1008 less 1004, invention C 1000-1004, invention Am
+1000-1003), its own instrument (`scan_lower_led_entries.py`, whose trace regex needed the `cause=` suffix
+added). **87 lower-led development entries:**
+
+- **opens below the lead: 0/87** -- the inversion half of this finding is REFUTED. It was 3/105 when filed;
+  #0408, the SG register work (`fd28ee68`) and #0464/#0463/#0468 have landed since.
+- falls an octave or more: **8/87** (was 12/105), median |move| **3** (Bach 2), p90 **9** (Bach 7), max 19.
+- **duetto G/1005, the piece Bob's sentence came from, is down to ONE plunge** (bar 23, a mirror stretto,
+  -19). Its other six lower-led entries move 0, 0, -5, +2, +7, 0.
+
+So the live residue is the PLUNGE alone, at 9.2% against Bach's 1.0% -- real, and nine times his rate.
+
+### 3. What was built, and the measurement that killed it
+
+`entry_planner_seam.seam_plunge_count` -- 1 when the CS voice leaps >= an octave out of what it was already
+playing into its first note of the entry, a threshold count at Bach's partner and not a distance (ranking the
+distance would push the seam toward a repeated note, which is not his spine) -- ranked into
+`_search_anchor_grid`'s key as `(errors, inverted, warnings, PLUNGE, crossing, muddy, reused)`: below
+`warning_count`, because unlike the 0%-rate role inversion this is something Bach does; above `reused`,
+because it is a quality term.
+
+It worked, as far as it can see: batch plunges **8/87 -> 4/87**, p90 **9 -> 7** (Bach's own p90), max 19 -> 16,
+5 of 17 pieces changed and 12 byte-identical. Census over 90 pieces: 14 move, controls byte-identical,
+error-clean 67 -> 67, total errors **28 -> 27** (an `literal_repeat` error removed from invention F/1000),
+total warnings 486 -> 487 (two pieces gained a `chord_not_stated` at a bar their notes moved, one lost one).
+
+**Bob, blind, on the error-clean result for duetto G/1005 -- the piece this finding is built on -- NAMES THE
+TARGET FAULT AND REFUSES:**
+
+> *"The entry seams (bars 3, 23, 42, 46). The engine relocates a voice to make room for an entry by leaping
+> it there, rather than leading it there over the preceding two beats. A seventeen-semitone drop at bar 3 is
+> a register reset wearing a melodic costume. Bach's continuing voice walks into position; this one is
+> teleported."*
+
+Fault-scoped, that ends the change. Reverted.
+
+### 4. The root, one layer out from where this finding puts it
+
+Bar 23 is the seam the term fixed (-19 -> -7). **Bars 3, 42 and 46 are seams the gate CANNOT SEE**, and that
+is the whole diagnosis:
+
+`entry_planner_seam._adjacent_context_notes` supplies the gate exactly three things -- a cadence ending at
+the entry's start, a cadence starting at its end, and an already-planned development/peroration ENTRY ending
+at its start. Exposition entries are excluded by design (the exordium recipe realises them), and **episodes
+are not there at all: they are planned into the gaps AFTER the entries are seated** (the comment in
+`_search_anchor_grid` says so itself -- "episode-planned-later, so grid-invisible"). In duetto G/1005's span
+layout every development entry but one is preceded by an episode or by the exposition: **1 of 13 entries has
+an arrival the gate can read.**
+
+So this finding's own fix-sketch step 2 -- *seat the countersubject against its own arrival* -- **cannot be
+executed where it is aimed**: at entry-seating time the arrival does not exist yet for twelve entries in
+thirteen. Pricing it in the anchor grid buys only the one seam in thirteen and Bob still hears the other
+twelve. That is why the term improved every number and changed nothing he could hear.
+
+### 5. What the next session must decide (and where it lives)
+
+Bob's sentence is the spec: *the continuing voice WALKS into position over the preceding two beats*. Three
+candidate homes, and the choice is the session's real work:
+
+1. **The episode lands the voice.** The episode is planned after the entries and already carries per-voice
+   bands (`L2 Episode ... band v0=(62,74) v1=(48,58)`); make its last beats ARRIVE on the entry's opening
+   pitch. The entry seat stands, the approach is planned, nothing is transposed afterwards (D008). This is
+   the design that fits the pipeline's existing order -- and it is `src/episode/`, not this finding's scope.
+2. **Reorder the planner** so the approach exists before the seat. Circular as it stands: episodes are
+   planned INTO the gaps the entries leave.
+3. **A predicted arrival** handed to the anchor grid. Cheapest, but it prices a guess.
+
+The exposition -> bar-3 seam (Bob's worst, -17) is a fourth case again: that approach is the exordium's.
+
+**NOT to be re-proposed** (measured, this session): ranking the seam DISTANCE rather than a threshold (it
+drives the seam to a repeated note, against Bach's median of 2); and any claim that the inversion opens below
+its lead (0/296 in Bach, 0/87 in ours -- that half is refuted and must not be re-raised).
