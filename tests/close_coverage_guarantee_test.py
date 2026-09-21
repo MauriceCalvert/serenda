@@ -15,6 +15,12 @@ the roster to it, over the whole space a compose can reach:
     instrument it is seated on decides whether it can be placed at all, and the draw now rejects
     one that cannot be. That makes the compass part of the coverage question: a genre whose
     instrument leaves no seatable final must fail HERE, not at an operator's compose.
+  * **every TONIC of the mode** (#0522). The compass filter above is key-dependent: a retrieved
+    final is transposed by a pitch-class delta, so WHICH key the piece is in decides where the
+    gesture lands and therefore whether any whole-octave shift holds it in compass. `--home-key`
+    names any of the twelve, and `metre_palette` -- the resolver's coverage predicate -- is
+    deliberately compass- and key-BLIND, so nothing upstream of the draw can see this. Only the
+    sweep can.
 
 A genre/affect/mode whose palette the close empties fails here, as a refusal message from
 `metre_palette`, not in an operator's compose. It is deliberately not a statement about brief
@@ -39,9 +45,28 @@ from planner.cadence_final_draw import (
 
 _GENRE_FILES: list[Path] = sorted(GENRES_DIR.glob("*.yaml"))
 _AFFECT_NAMES: list[str] = sorted(p.stem for p in AFFECTS_DIR.glob("*.yaml"))
-# One home key per mode: the draw reads only the key's MODE (the gesture is transposed after).
+# One reference key per mode: APPROPRIATENESS reads the key's mode alone (the gesture is
+# transposed after), so the seed sweep runs on this one key.
 _KEY_OF_MODE: dict[str, str] = {"major": "C", "minor": "Am"}
 _SEEDS: tuple[int, ...] = (1, 34, 1000, 4093)
+# The SEAT, unlike appropriateness, is key-dependent (#0522/#0481) -- see the module docstring.
+# Internal spelling is sharp (CLAUDE.md, definitions.md S9).
+_TONICS: tuple[str, ...] = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+_KEYS_OF_MODE: dict[str, tuple[str, ...]] = {
+    "major": _TONICS, "minor": tuple(f"{t}m" for t in _TONICS)}
+
+
+def _key_seed_draws(*, mode: str) -> tuple[tuple[str, int], ...]:
+    """The (key, seed) pairs one metre is swept over: the reference key at every seed, plus every
+    OTHER tonic of the mode at one seed.
+
+    One seed is enough for the key half because whether a seatable final EXISTS cannot depend on
+    the seed -- the walk starts at the seeded index and visits the whole pool
+    (`cadence_retrieval.outer_frame_finals`), so an empty walk is empty from every start. The seed
+    half stays on the reference key, where it tests WHICH final each variant lands on."""
+    reference: str = _KEY_OF_MODE[mode]
+    return tuple((reference, seed) for seed in _SEEDS) + tuple(
+        (key, _SEEDS[0]) for key in _KEYS_OF_MODE[mode] if key != reference)
 
 
 def check_the_roster_and_the_affects_are_not_empty() -> None:
@@ -71,14 +96,14 @@ def check_every_offered_metre_closes(genre_file: Path) -> None:
         surface = genre.model.final_running_subdivision(
             rhythmic_archetype=affect.rhythmic_archetype, continuous_flow=continuous_flow,
             base_subdivision=base_subdivision)
-        for mode, key in _KEY_OF_MODE.items():
+        for mode in _KEY_OF_MODE:
             palette = metre_palette(
                 merged=merged, mode=mode, final_surface=surface, voice_count=genre.voice_count)
             assert palette, (genre_file.stem, affect_name, mode)
             if surface is None:
                 continue  # a template close or none: no retrieved final to draw
             for metre in palette:
-                for seed in _SEEDS:
+                for key, seed in _key_seed_draws(mode=mode):
                     final = draw_final_cadence(
                         request=FinalCadenceRequest(
                             local_key=key, metre=metre, voice_count=genre.voice_count,
@@ -92,4 +117,4 @@ def check_every_offered_metre_closes(genre_file: Path) -> None:
                     assert seatable_in(
                         final=final.retrieved, tonic_pc=key_tonic_pc(key=key),
                         compasses=compasses, shared=genre.voice_count == 2), (
-                        genre_file.stem, affect_name, mode, metre, seed, compasses)
+                        genre_file.stem, affect_name, key, metre, seed, compasses)
