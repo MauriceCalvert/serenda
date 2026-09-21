@@ -321,6 +321,25 @@ FIGURE_RELIEF_AUGMENT: int = 2
 # here per the constants law.
 FIGURATION_LEAD_ROLES: frozenset[str] = frozenset({"soprano", "bass"})
 
+# Which of a spun span's CHORD WINDOWS carry the planned ROOT PIN (#0381, the operator's
+# 2026-09-21 ruling; docs/Tier3_Design/root_pin.md). The root-statement decision -- which voice
+# sounds each slot's root, and on which onset -- is ONE decision (L017) and used to have FIVE
+# inline homes in the executor. It is now a per-family rule the PLANNER stamps on every spun span
+# (planner.root_pin.stamp_root_pins) and the second-voice families READ, so nothing re-derives it.
+# The family's own first onset inside a pinned window is the anchor; these values say WHICH
+# windows are pinned. Normative closed set, read by the domain (RootPinRule validation), the
+# planner (the family table) and the realizer (the per-window resolve), so it lives here.
+ROOT_PIN_WINDOW_EVERY: str = "every"          # every chord window -- the held support, the
+                                              # suspension support and the leaping bass
+ROOT_PIN_WINDOW_BAR_START: str = "bar_start"  # only a window that STARTS its bar -- the moving
+                                              # peer, whose mid-bar window is a LINE onset onto
+                                              # the new chord and carries no root obligation
+                                              # (prelude_break_plan.md S5.3, the B3 refit (f))
+ROOT_PIN_WINDOW_NONE: str = "none"            # no planned root at all -- the locked parallel-6th
+                                              # shadow, which has no root term to key
+ROOT_PIN_WINDOW_RULES: frozenset[str] = frozenset(
+    {ROOT_PIN_WINDOW_EVERY, ROOT_PIN_WINDOW_BAR_START, ROOT_PIN_WINDOW_NONE})
+
 # ---------------------------------------------------------------------------
 # Periodic gait surface (the minuet tune + accompaniment, M2 Probe 2b)
 # ---------------------------------------------------------------------------

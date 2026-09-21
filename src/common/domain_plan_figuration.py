@@ -186,6 +186,14 @@ class FigurationSpec:
     # in the rare key where the diatonic summit already sits at the ceiling (never a clamp; L003/L025).
     # 0 (the default) leaves every non-gather span byte-identical.
     summit_headroom: int = 0
+    # The span's PLANNED ROOT-STATEMENT rule (#0381, operator ruling 2026-09-21): which of this
+    # span's chord windows pin the slot root, and to which voice. Stamped on EVERY spun span by
+    # `planner.root_pin.stamp_root_pins` and read by the span renderer, which resolves it into the
+    # window's concrete `RootPin` -- plain domain data so the executor never imports the planner
+    # (A009), exactly like `peer_grammar`. None (the default) for every non-spun span, which owes
+    # no root statement and is byte-identical; `render_spun_span` REFUSES a spun span without one,
+    # because an absent stamp is a planner fault and must never read as "no root obligation" (A005).
+    root_pin:     "RootPinRule | None" = None
 
     def __post_init__(self) -> None:
         assert self.spun_develop in (None, "descend", "ascend"), (

@@ -7,6 +7,8 @@
 from dataclasses import dataclass
 from fractions import Fraction
 
+from common.constants import ROOT_PIN_WINDOW_RULES
+
 
 @dataclass(frozen=True)
 class HarmonicSlot:
@@ -74,4 +76,39 @@ class RootPin:
         assert self.onset >= 0, (
             f"a RootPin's onset is an absolute position in whole-note units (>= 0), got "
             f"{self.onset}"
+        )
+
+
+@dataclass(frozen=True)
+class RootPinRule:
+    """One spun span's PLANNED root-statement rule -- the per-family onset rule as planner DATA
+    (#0381, operator ruling 2026-09-21; docs/Tier3_Design/root_pin.md).
+
+    "Which voice states each chord's root, and on which onset" is ONE decision, and it had FIVE
+    homes: four inline spellings in the executor (``spun_support``, ``spun_suspension`` and
+    ``spun_leapbass`` as ``state_root=(fig_is_upper and j == 0)``, ``spun_peer`` as
+    ``is_downbeat and fig_is_upper``) and a dead fifth in the planner. This object is the one home
+    (L017). The planner stamps it on every spun span (``planner.root_pin.stamp_root_pins``) and the
+    span renderer turns it into the window's concrete ``RootPin``; the families read that pin and
+    re-derive nothing. A009 forces this direction -- the executor may not import the planner -- so
+    the rule travels as plain domain data on the ``FigurationSpec``, exactly like ``peer_grammar``.
+
+    ``voice`` is the seated voice index that owes the root: the register BASS (the bare-octave-safe
+    carrier, see ``RootPin``). A span's second voice owes the root exactly when it IS that voice,
+    which is what the ``fig_is_upper`` proxy used to spell. ``windows`` says WHICH of the span's
+    chord windows are pinned (``ROOT_PIN_WINDOW_*``); inside a pinned window the anchor is the
+    family's OWN first onset -- the window's first strike for the held families, its first beat for
+    the leaping bass, its first drawn peer onset for the moving peer."""
+    voice:   int   # the seated voice index that states the root (the register bass)
+    windows: str   # ROOT_PIN_WINDOW_*: which of the span's chord windows carry the pin
+
+    def __post_init__(self) -> None:
+        assert self.voice >= 0, (
+            f"a RootPinRule names a seated voice index (>= 0), got {self.voice} -- the caller "
+            f"passed something that is not a voice (a pitch class? a bar?)"
+        )
+        assert self.windows in ROOT_PIN_WINDOW_RULES, (
+            f"a RootPinRule's windows must be one of {sorted(ROOT_PIN_WINDOW_RULES)}, got "
+            f"{self.windows!r}; add the new rule to ROOT_PIN_WINDOW_RULES and teach the span "
+            f"renderer (realizer.spun_request.window_root_pin) to resolve it, never widen here"
         )

@@ -41,6 +41,7 @@ from planner.plan_invariants import (  # noqa: F401
     validate_plan_invariants,
 )
 from planner import arc_planner
+from planner.root_pin import stamp_root_pins
 from planner.cadence_final_draw import appended_close_bars, assert_final_span_agrees
 from planner.genre_length import draw_debt_body_bars, load_genre_lengths
 from planner.formal_planner_trace import trace_harmonic_grid
@@ -245,7 +246,7 @@ def _resolve_body_length(
 
 def _finalize_plan(
     *, genre: str, brief: ResolvedBrief, total_bars: int, bars: int, bl: Fraction, spans: PlanSpans,
-    cadences: list[CadenceSpec], arc: DramaturgicArc,
+    cadences: list[CadenceSpec], arc: DramaturgicArc, scoring: Scoring,
     key_journey: list[tuple[int, str]], tracer: Tracer,
 ) -> FormalPlan:
     """Assemble the FormalPlan over the appended piece, trace it, and run the S5.10 post-close
@@ -270,7 +271,10 @@ def _finalize_plan(
         top=spans.top,
         line=spans.line,
         coverage_validated=True,
-        figurations=spans.figurations,
+        # The spun spans carry their PLANNED root-statement rule from here on (#0381): the
+        # per-family onset rule the four second-voice families used to re-derive inline, now
+        # stamped once, where every model's spans arrive. A non-spun span is untouched.
+        figurations=stamp_root_pins(figurations=spans.figurations, scoring=scoring),
         # A model that plans no entries/episodes (the figuration-span and canon Forms)
         # names its key journey nowhere but the grid, so record it for the annotation's
         # Tonal channel; an imitative genre's keys already live in its entries/cadences
@@ -422,4 +426,5 @@ def plan(
 
     return _finalize_plan(
         genre=genre, brief=brief, total_bars=total_bars, bars=bars, bl=bl,
-        spans=spans, cadences=cadences, arc=arc, key_journey=key_journey, tracer=tracer)
+        spans=spans, cadences=cadences, arc=arc, scoring=scoring,
+        key_journey=key_journey, tracer=tracer)
