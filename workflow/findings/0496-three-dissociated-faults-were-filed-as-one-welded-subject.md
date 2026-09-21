@@ -1,16 +1,94 @@
 ---
 id: 496
-slug: the-invention-can-only-stamp-its-subject-block-never-develop-it
+slug: three-dissociated-faults-were-filed-as-one-welded-subject
 severity: high
-scope: the invention's DCP subject frame (4-4_{1,2}bar_bar_2v_line) and what the W2 exhibition ledger can therefore owe
+scope: planner.exhibition_ledger (the invention deploys no exchange and no mirror stretto), counterpoint.gesture_compose (the 1-bar frames' zone split), episode.render_repetition (the arpeggio carrier's share of every episode rep)
 disposition: open
 rules: []
 blocked_by: []
 ---
 
-# The invention's subject is welded to its countersubject as a two-bar block it can only transpose and stamp
+# Three dissociated faults were filed as one welded subject: the invention's LEDGER holds one combination, the duetto's SUBJECT holds one material, and nine of ten episode reps are the arpeggio carrier
 
-## Problem
+## READ THIS FIRST -- the filed premise is refuted, and what is left is THREE axes that must not be fixed as one
+
+Filed 2026-09-20 on one sentence: *"the subject is welded to its countersubject as a two-bar block
+the piece can only transpose and stamp."* Three sessions worked it under that premise. **Every
+measurement taken since refutes it**, and what is left underneath is three faults that dissociate.
+
+**The subject's LENGTH is not the variable, measured twice.** Over all six committed frames
+(`tools/probe_subject_zones.py`, re-run 2026-09-22 -- every number reproduced to the row), the
+2-bar frames are NEVER developmentally barren and the 1-bar frames routinely are:
+`4-4_2bar_bar_2v` and `4-4_2bar_bar_2v_line` give **0 of 500** rows one distinct material, while
+`4-4_1bar_bar_2v` gives **10 of 33 prizes (30.3 %)** and `4-4_1bar_bar_2v_line` **8 of 13
+(61.5 %)**. And directly on the piece this finding is named after, composed BOTH ways on master's
+tip (`--mechanical --no-pdf --no-annotate`, both 0 errors):
+
+| | the genre's own seed draw | this finding's `## Repro` pin |
+|---|---|---|
+| `subject_length_bars` | **1** (drawn; `subject_length_source: inventions`) | **2** (pinned) |
+| library row | `subject_C_10_299` (`4-4_1bar_bar_2v_line`, 12 notes, head 3) | `subject_C_2_38` (`4-4_2bar_bar_2v_line`, 20 notes, head 5) |
+| distinct materials | **3** (all four zones viable) | **3** (all four zones viable) |
+| row certifies | self `[]`, mirror `[]`, invertible `[8]` | self `[]`, mirror `[]`, invertible `[8, 12]` |
+| `L1 Exhibition` | `[inversion@None bar 13]` -- ONE | `[inversion@None bar 13]` -- ONE |
+| surface | 37 bars, 643 notes, 8 warnings | 37 bars, 616 notes, 5 warnings |
+
+**Doubling the subject changes the material not at all and the ledger not at all.** The two-bar
+subject this finding was named for has FULL material wealth and the SAME one-combination ledger.
+The weld is not the fault, and a longer subject is not the fix.
+
+### The three axes
+
+| | axis | where it lives | `invention C/1000` | `duetto G/1005` |
+|---|---|---|---|---|
+| 1 | **LEDGER poverty** | `planner.exhibition_ledger` + the genre's `deploy_*` knobs | **ONE** combination | six |
+| 2 | **ZONE poverty** | the 1-bar frames' library rows (`counterpoint.gesture_compose`) | 3 materials -- fine | **ONE** material |
+| 3 | **episode REALISATION** | `episode.render_repetition` -> `render_certified_arpeggio` | **52 of 58 reps (89.7 %)** the arpeggio carrier | 27 of 35 (77.1 %) |
+
+Axes 1 and 2 are **exactly inverted between the two genres**, which is why a single fix aimed at
+*"the piece only stamps its subject"* would repair one and miss the other. Axis 3 belongs to
+neither count: it is downstream of both, and it is the largest single number in the finding.
+
+The ear says the same thing independently. Two blind reads on 2026-09-22, told nothing about
+zones, ledgers or what either piece was for, named **two different faults** -- the duetto's harmony
+never moves, the invention's key plan is *"a real plan and the one structural virtue I will not
+qualify"* while its devices are absent. The full quotations are at the foot of this file.
+
+### What a session can do next, without the operator
+
+- **Axis 2** -- build the construction-time refusal named in section 6 below
+  (`counterpoint.gesture_compose._draft` refusing a draft whose fortspinnung or kadenz zone holds
+  under two notes, beside `is_legal` and `arrives` in the same retry loop). It changes no composed
+  note until the six-frame re-sweep runs, and that sweep is ear-gated and homed in
+  `workflow/todo.md`; the same entry already records that the sweep must gate on the zone split.
+- **Axis 3** -- measure it. Nothing in the campaign has ever counted how often an episode rep is
+  realised by the arpeggio carrier, and the number is 9 in 10. Its corpus counterpart cannot be
+  quoted yet: `episode_material.yaml`'s `free: 78 of 89` is semitone-exact by its own caveat and
+  Bach sequences diatonically, so **W6's diatonic matcher is the blocker on the corpus half**.
+
+### What only the operator can decide
+
+**Axis 1 is his, not a session's.** The invention's ledger is capped at one combination by a
+standing ruling, not by a defect: `data/genres/invention.yaml` declares no duetto device block, so
+`DeviceSchedule.from_brief` hands `build_ledger` `deploy_exchange=()` and
+`deploy_mirror_stretto=False`, and `stretto: optional` rests on the **2026-08-16 ruling**
+*"inventions are not stretto pieces; stretto is fugal -- reserve it for the fugue."* Both composed
+rows above certify invertibility (`[8]`, `[8, 12]`) that the genre never deploys.
+
+That ruling now sits against two independent readings:
+
+- **the corpus** -- `data/mined/inventions/entry_spacing.yaml` records **23 entry piles across 13
+  of the 15 inventions, 13 of them at the exposition** (a pile being a gap at or under the
+  subject's length), verified here from `pile_sizes {2: 17, 3: 3, 4: 3}` and
+  `pile_stations {exposition: 13, middle: 5, far_point: 2, return: 3}`;
+- **the ear** -- blind Bob's *"no stretto ... these are the devices of the genre and they are
+  absent."*
+
+**This is an operator question and is named as one.** A session must not turn on a device the
+ruling turned off. Until he rules, axis 1 is not workable and nothing below should be read as
+licence to deploy one.
+
+## The filed premise (2026-09-20) -- REFUTED, kept as the record
 
 Blind Bob, on `invention C/1000` (2-bar subject) after #0490's carried arrivals landed, asked for
 the single biggest obstacle to the piece being worth hearing (`output/bob_release_invention_C_1000.md`,
@@ -87,7 +165,22 @@ blind test, 11-4) and a developable one is exactly an operator ruling, not a ses
 music being worth auditioning. A better-ventilated inert object is still inert -- Bob's words, and
 he said them about work that had just landed.
 
-## Repro
+## Repro -- CORRECTED 2026-09-22: the filed repro names a DIFFERENT piece from the one measured
+
+The invention's subject length is **drawn per seed** (`subject_length_source: inventions`), so
+`invention C/1000` means two different pieces depending on whether a brief pins the length, and
+two sessions measured one each under the one name. Both are reproduced here, both 0 errors.
+
+**A. The genre's own draw -- this is the piece the 2026-09-21 measurement and both 2026-09-22
+blind reads were taken on** (37 bars, 643 notes, 8 warnings; row `subject_C_10_299`, a **ONE**-bar
+frame):
+
+```
+.venv\Scripts\python.exe tools\compose.py --genre invention --home-key C --seed 1000 --out output\f0496_inv --no-pdf --no-annotate --mechanical
+```
+
+**B. The filed repro, which pins two bars** -- a different piece (37 bars, **616** notes, 5
+warnings; row `subject_C_2_38`, a two-bar frame), and the one the 2026-09-20 blind read describes:
 
 ```
 genre: invention
@@ -96,11 +189,13 @@ subject_length_bars: 2
 ```
 
 ```
-.venv\Scripts\python.exe tools\compose.py <brief> --seed 1000 --out output\f0493 --no-pdf --mechanical
+.venv\Scripts\python.exe tools\compose.py <brief> --seed 1000 --out output\f0496_inv2 --no-pdf --no-annotate --mechanical
 ```
 
-37 bars, 0 errors. `L1 Exhibition` names one combination; the head bar recurs at bars 1, 3, 5, 9,
-21, 28 and 32 with its consequent and countersubject each time.
+**Both print `L1 Exhibition: [inversion@None bar 13]`** -- one combination -- and both rows offer
+three distinct materials. That identity across the two lengths is the refutation at the top of
+this file. `workflow/todo.md` already records the general lesson: a finding filed on a composed
+piece must state WHAT makes the repro reproduce, not the seed alone.
 
 ## The material half of this finding has an answer, and it is not the material (2026-09-20)
 
@@ -393,3 +488,99 @@ bass... would sit unchanged in any piece in this key."* The episodes are not fai
 subject; a third of them are not made of it at all. That is a separate axis from both counts here
 and belongs to whoever takes the episode material question (W6's diatonic matcher, outstanding
 item 2 above).
+
+---
+
+## AXIS 3, 2026-09-22 -- the generic passagework is the ARPEGGIO CARRIER, and it takes 9 of every 10 episode reps
+
+The third axis was recorded above as an ear observation with no mechanism and no owner. It has
+both, and neither is the zone count or the ledger count. It needs no ear to see: the trace names
+the carrier on every repetition, and nothing in the campaign has ever counted them.
+
+An episode repetition is realised by the first certified path that seats
+(`episode.render_repetition`): scheduled exchange, then the compound carrier, then
+`render_certified_arpeggio`, then the joint transform loop. Counted off the traces of the three
+baselines:
+
+| piece | episode reps | **arpeggio carrier** | transform | exchange |
+|---|---|---|---|---|
+| `invention C/1000` (drawn, 1-bar) | 58 | **52 (89.7 %)** | 6 | 0 |
+| `invention C/1000` (pinned, 2-bar) | 27 | **21 (77.8 %)** | 5 | 1 |
+| `duetto G/1005` | 35 | **27 (77.1 %)** (19 plain + 8 compound) | 4 | 4 |
+
+`render_certified_arpeggio`'s own docstring describes precisely what Bob heard, because it is what
+it was built to do (#0314, from BWV 779 b12-14): *"one voice ARPEGGIATES the local chord (spelling
+root/third/fifth as a broken figure) while the other runs the SUBJECT as a scale."* Bob's *"broken
+triads over an octave-alternating bass"* is that carrier voice, heard.
+
+**So the device is corpus-grounded and correct; what is unmeasured is its RATE.** It was built to
+clear `chord_not_stated` on static two-voice episodes and it is now the realisation of nine
+repetitions in ten. The zone the planner chose barely reaches the surface: the invention spreads
+its skeletons evenly over all four zones (fortspinnung 18, inverted_kopfmotiv 16, kopfmotiv 14,
+kadenz 10) and then renders 52 of the 58 as an arpeggio against a scale. **That is why axis 2's
+zone wealth bought the invention nothing audible**, and it is a third mechanism, not a symptom of
+either count.
+
+It is also present in the genre that has no zone problem at all (the duetto, 77.1 %), which is the
+dissociation test passing a third time.
+
+### Where axis 3 points
+
+- **Owner: `episode.render_repetition`'s carrier order**, not the library and not the ledger. The
+  question is how often Bach's episodes take the division-of-labour device against how often ours
+  do, and the answer decides whether the order needs a budget.
+- **Blocked on W6's diatonic matcher for its corpus half.** `data/mined/inventions/episode_material.yaml`
+  reports `upper_material {head: 0, tail: 11, countersubject: 0, free: 78}` of 89 (lower 80 of 89),
+  verified here -- and its own caveat forbids reading it as an answer: *"the matcher is
+  semitone-exact ... Bach sequences diatonically, so a diatonically transposed quotation reads
+  free here. The free share is an upper bound on free writing, and a large one."* **Nothing in the
+  campaign may quote the 78 until the diatonic matcher lands.**
+- **Not ear-gated to measure.** The rate is a trace count. Only a change to the carrier order
+  would need the ear.
+
+## VERIFICATION 2026-09-22 -- what was re-measured on master's tip, and what moved
+
+Re-run in `serenda-wt/f0496-rescope` off master `a8c463750`, with the checkout's own interpreter.
+
+- `tools/probe_subject_zones.py` over **all six** committed frames: section 1's table reproduces
+  **exactly**, row for row -- 10/33, 8/13, 96/500, 98/500 (2 of them viable in no zone), 0/500,
+  0/500. Nothing moved.
+- **New, and it sharpens the claim:** the barrenness is a 1-bar **two-voice** phenomenon, not a
+  1-bar one. `4-4_1bar_bar_3v` gives one material in **1 of 26 prizes (3.8 %)** and **5 of 391
+  subjects (1.3 %)**, and `4-4_2bar_bar_3v` in **0 of 199**. The two frames the invention and the
+  duetto actually draw from are the two worst in the library.
+- Section 4's selection effect reproduces **exactly**: on `4-4_1bar_bar_2v`, 34 of 93 rows with a
+  certified self-stretto are one-material (36.6 %) against 62 of 407 without (15.2 %); mirror 20.6
+  % against 19.0 %; and on `4-4_1bar_bar_2v_line` **7 of 14 (50.0 %)** against 91 of 486 (18.7 %).
+  The self-delay alone carries it.
+- Section 2's row facts reproduce: `prize_C_24_02` is 7 notes, head 5, degrees `[1,2,3,1,5,5,5]`,
+  ONE material, `invertible_at [8, 10, 12]`, self and mirror at `1/2`; `subject_C_10_299` is 12
+  notes, head 3, THREE materials, certifying no stretto of either kind.
+- Both baselines reproduce byte-for-byte on the reported statistics: `invention C/1000` 37 bars /
+  643 notes / 0 errors / 8 warnings, `duetto G/1005` 49 bars / 732 notes / 0 errors / 2 warnings,
+  and the duetto's `L1 Exhibition` holds all six combinations.
+- The corpus claims used for the operator question reproduce: **23 piles across 13 works, 13 at
+  the exposition**, and `free: 78 of 89`.
+- **`blocked_by` re-checked and correct at `[]`.** It carried `[500, 509, 511]`; all three are
+  archived `implemented`, as are #0497, #0519 and #0466, and #0503 is archived `superseded`.
+  Nothing open blocks this finding.
+- **Section 7's live-certifier counts (292 of 512 mirror, 92 self) were NOT re-measured here** --
+  they need `tools/probe_stretto_gate.py` over the whole library, and the re-measured divergence
+  of the manifests against the live gate is already homed in `workflow/todo.md` at **1,546
+  offsets**. Nothing in this pass depends on them.
+
+**Correction to section 2's wording, made here:** the invention's ledger is not empty because
+*"`invention.yaml` declares no device schedule"* -- the genre does declare a device GRAMMAR
+(`device_grammar: inventions`, the development walk). The ledger reads a different object: the
+duetto's `DeviceSchedule` block (`common/domain_plan.py`), which every non-duetto genre leaves at
+its byte-neutral defaults by design, so `_add_exchanges` iterates an empty tuple and
+`_add_mirror_strettos` returns at once. The mechanism is as described; the name was wrong.
+
+### Why this stays OPEN rather than closing `superseded`
+
+Its premise is dead and its title and scope now say so. The finding is kept open because closing
+it would **orphan two of the three axes**: axis 1 is an operator question with no other home, and
+axis 3 is new here and has none either. Only axis 2 is homed elsewhere (the re-sweep entry in
+`workflow/todo.md`, which already gates on the zone split). A session may not open a finding
+without his approval, so the three are held together here until he either rules on axis 1 or
+approves splitting the rest out.

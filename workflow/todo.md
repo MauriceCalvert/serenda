@@ -581,6 +581,14 @@ carries it (36.6 % vs 15.2 % one-material with and without a certified self-dela
 that raises self-stretto counts 4x without gating on the zone split will make this worse, not
 better. Instrument: `tools/probe_subject_zones.py`. Full analysis in #0496.
 
+**Re-verified 2026-09-22 over all SIX frames; every number above reproduced, and the target is
+narrower than it was written.** Barrenness is a 1-bar **TWO-VOICE** property, not a 1-bar one:
+`4-4_1bar_bar_3v` gives one material in 1 of 26 prizes (3.8 %) and 5 of 391 subjects (1.3 %), and
+every 2-bar frame in 0 -- `4-4_2bar_bar_2v` 0/500, `4-4_2bar_bar_2v_line` 0/500, `4-4_2bar_bar_3v`
+0/199. So the gate binds on `4-4_1bar_bar_2v` and `4-4_1bar_bar_2v_line` alone, which are the two
+frames the invention and the duetto actually draw from. On the line frame the self-delay effect is
+2.7x (7 of 14 against 91 of 486).
+
 **It is EAR-GATED, and the ear cost is to be paid ONCE.** The operator's #0519 ruling folds this
 re-sweep into the W7 re-sweep for exactly that reason, so it is not a separate audition. The
 sequence is: re-measure the divergence, sweep all six frames, blind Bob on the `.note`, then his
