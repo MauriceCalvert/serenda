@@ -804,20 +804,20 @@ control so a later session does not reach for a fixed window and conclude there 
 A share of 0.200 is not enough to build to -- a p = 0.2 coin flip per window would also produce it.
 Where the principal shape's windows actually fall:
 
-| | its windows | runs of CONSECUTIVE windows | mean run |
-|---|---|---|---|
-| BWV 1007 | 16 / 82 | **8, 6, 2** -- windows 0-7 (bars 1-4), 14-15, 30-35 | 5.33 |
-| BWV 1009 | 52 / 258 | **23, 6, 5, 5, 5, 2, 2, 2, 2** | 5.78 |
-| BWV 1010 | 64 / 215 | sixty-two runs of ONE -- windows 1, 3, 5, 7, ... | 1.03 |
+| | window | its windows | runs of CONSECUTIVE windows | mean run |
+|---|---|---|---|---|
+| BWV 1007 | half bar | 16 / 82 (0.195) | **8, 6, 2** -- windows 0-7 are bars 1-4 | 5.33 |
+| BWV 1009 | beat | 52 / 258 (0.202) | **23, 6, 5, 5, 5, 2, 2, 2, 2** | 5.78 |
+| BWV 1010 | whole bar | 44 / 107 (0.411) | **22, 8, 6, 4, 2, 1** | 6.29 |
 
-> **It is never scattered. It either runs in stretches -- BWV 1007 holds it over the first four bars
-> unbroken -- or it takes a fixed SLOT of every bar, which is BWV 1010's second half-bar, sixty-two
-> times running.**
+> **It is never scattered. It runs in STRETCHES -- mean 5.3 to 6.3 windows in all three, longest 8,
+> 23 and 22 -- and BWV 1007's first stretch is its opening four bars entire.**
 
 So boosting one shape's weight to win a fifth of windows would reproduce the share and none of the
-music. A mean run of 5.3-5.8 windows is about half a phase. **Which of the two patterns a piece does
-is not yet measured and is the open question**: 1007 and 1009 hold stretches, 1010 fills a slot, and
-nothing says what decides it. #0513 carries the design this points at.
+music: it scatters the figure where Bach holds it. A mean run of 5.3-6.3 windows is about half a
+phase. Read at a FOUR-note window BWV 1010 instead looks like sixty-two runs of one, which is the
+window cutting its eight-note bar figure in half -- one more reason the grain must be the piece's
+own. #0513 carries the design this points at.
 
 ### 11.3 What this does to S5
 

@@ -131,15 +131,21 @@ different figure in every bar.
 Knowing the share is 0.200 is not enough to build to: a per-window coin flip at p = 0.2 would also
 produce 0.200. So where do the principal shape's windows actually fall?
 
-| | principal shape's windows | its runs of CONSECUTIVE windows | mean run |
-|---|---|---|---|
-| BWV 1007 | 16 / 82 (0.195) | **8, 6, 2** -- windows 0-7, 14-15, 30-35 | 5.33 |
-| BWV 1009 | 52 / 258 (0.202) | **23, 6, 5, 5, 5, 2, 2, 2, 2** | 5.78 |
-| BWV 1010 | 64 / 215 (0.298) | sixty-two runs of ONE -- windows 1, 3, 5, 7, 9, ... | 1.03 |
+| | window | principal shape's windows | its runs of CONSECUTIVE windows | mean run |
+|---|---|---|---|---|
+| BWV 1007 | 8 notes (half bar) | 16 / 82 (0.195) | **8, 6, 2** -- windows 0-7 are bars 1-4 | 5.33 |
+| BWV 1009 | 4 notes (beat) | 52 / 258 (0.202) | **23, 6, 5, 5, 5, 2, 2, 2, 2** | 5.78 |
+| BWV 1010 | 8 notes (whole bar) | 44 / 107 (0.411) | **22, 8, 6, 4, 2, 1** | 6.29 |
 
-> **The principal shape is never scattered. It either runs in STRETCHES -- BWV 1007 holds it over the
-> first four bars unbroken, BWV 1009 over twenty-three consecutive windows -- or it takes a FIXED
-> SLOT of every bar, which is BWV 1010's second half-bar, sixty-two times running.**
+> **The principal shape is never scattered. It runs in STRETCHES -- mean 5.3 to 6.3 windows in all
+> three, longest 8, 23 and 22. BWV 1007 holds it over its first four bars unbroken.**
+
+**One correction, because this was first published wrongly.** Read at a four-note window BWV 1010
+looks like a different pattern entirely -- sixty-two runs of ONE, alternating windows 1, 3, 5, 7 --
+and that was recorded here as a second, slot-filling kind. It is an artefact of the window: 1010
+writes eight notes to a bar, so its figure window IS the bar, and a four-note read cuts its figure in
+half and makes the halves look like an alternation. At its own grain it clusters like the other two.
+**There is one pattern, not two.**
 
 **This refutes the obvious fix.** Boosting one shape's weight so it wins one window in five, or
 flipping a p = 0.2 coin per window, reproduces the share and none of the music: it scatters the
@@ -153,10 +159,9 @@ So the requirement is Bob's sentence, and the corpus agrees with him:
 ## The design this points at, for whoever takes it
 
 1. A piece draws a PRINCIPAL SHAPE, not a per-window sample -- the archetype ruling one level down.
-2. It is held over a STRETCH of windows, mean 5.3-5.8, up to a whole opening (BWV 1007's bars 1-4)
-   or twenty-three windows (BWV 1009); OR it occupies one fixed slot of every bar (BWV 1010).
-   **Which of those two a piece does is not yet measured, and is the one open question** -- 1007 and
-   1009 do the first, 1010 the second, and nothing yet says what decides it.
+2. It is held over a STRETCH of windows -- mean 5.3 to 6.3 in all three preludes, longest 8, 23 and
+   22, and BWV 1007's first stretch is its opening four bars entire. There is ONE pattern, so
+   nothing has to decide between two.
 3. Between stretches the existing grammar draws as it does now. Nothing needs restricting, so no
    window becomes unfillable -- which is the failure mode S19.6 hit and must not be re-invited.
 4. The gate is this finding's own table: the commonest window shape's share, at the piece's own
