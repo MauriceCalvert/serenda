@@ -43,6 +43,13 @@ breach reached master that way. The pre-ff lawcheck above is the only cover.
 **Measure a module's statement count DIRECTLY** against the M008 cap of 80 when you add to one. A
 green lawcheck does not prove it.
 
+**MASTER SHIPS 14 DELIBERATE RED TESTS.** `tests/solo_line_line_test.py` (11) and
+`tests/solo_line_weave_test.py` (3). **None is a regression and none may be made green by editing
+the test.** They are named, with the reason each is correct, in `workflow/todo.md` under *"Master
+ships RED TESTS on purpose"*. Read that register BEFORE you bisect anything: a session that runs
+either file cold will find failures it did not cause and spend an hour proving its own branch
+innocent.
+
 **THE BIGGEST HOLE IS NOT IN LAWCHECK AT ALL — IT IS IN HOW YOU PICK THE TARGETED TESTS.** E009
 says run the tests only at the gate, and the operator has ruled against the full suite, so what you
 run is a band you choose. The trap is choosing it from the vocabulary of the thing you changed.
@@ -127,19 +134,45 @@ is sound.
 
 ---
 
-## 3. Live worktrees
+## 3. Current state — DERIVE IT, do not read it here
 
-Agents were IN FLIGHT when this paused. **Check each branch before assuming it is untouched.**
+This section held a table of live worktrees twice and rotted within twenty minutes both times. A
+snapshot of the tree is wrong by the time it is committed, so it is gone. **Run these instead; they
+are never stale:**
 
-| worktree | finding(s) | state |
-|---|---|---|
-| `f0404-figure` | #0404, #0415 | **2 ahead, clean — ff-able**, gates not reported to the integrator |
-| `f0439-pivot` | #0439 class 2 | **2 ahead, clean — ff-able**, gates not reported to the integrator |
-| `f0435-seam` | #0435, #0500 | 1 ahead, `cd8be2a9` self-committed by a live agent — **may still be running** |
-| `f0491-repeat` | #0491, #0492 | 1 ahead, `9ac6f45f` **`salvage(...)`, NOT gated, do not merge** — its agent was stopped |
-| `f0425-census` | — | merged, prunable |
-| `f0425-finals`, `f0467-entry` | — | worktrees with **NO BRANCH** checked out; check before pruning |
-| `cello-wire` | — | **NOT YOURS**, live session |
+    git worktree list
+    git log --oneline -15 master
+    .venv\Scripts\python.exe workflow\tools\todo.py
+    git for-each-ref --format="%(refname:short) %(objectname:short)" refs/heads
+
+**What each tells you.** `worktree list` is every live front and the branch each holds -- check
+`git status --porcelain` and `git rev-list --count master..<branch>` in each before assuming it is
+untouched or prunable. `todo.py` is the queue in three sections, including AWAITING OPERATOR, which
+is where a finding sits when it needs his judgement rather than a session's work. Any branch ahead
+of master with a dirty tree is unsaved work: **commit it as `salvage(...)` before doing anything
+else** -- 27 files existed only on disk when this document was first written.
+
+**What does NOT rot, and is therefore what this document keeps:** the gate defects in section 1,
+the rules that changed in section 2, the refuted designs in section 4, the corpus facts in section
+5. A refutation does not expire; a worktree table expires immediately.
+
+### Decisions that are the OPERATOR's, open as of 2026-09-22
+
+Each is recorded in its own finding and survives without this document; listed here so a session
+does not spend a night re-deriving one. **None is unblocked by Bob being available — he reads
+notes, he does not make design decisions.**
+
+- **#0404 + #0415** (`assignee: operator`, both). ONE fork closes both: may a drawn `GestureCell`
+  be re-fitted to the chord it is spun over, or screened against it at the DRAW? Each finding
+  states what each answer costs. **Do not compose for either.**
+- **#0508.** The ruling said *"both halves, in one change"*; half one was found broken and held, and
+  **half two landed alone** at `86d18826`. Blind Bob then read the landed piece and did NOT hear a
+  second figure -- he called it *"the head INVERTED"* -- so it is on master **unvalidated by the ear
+  on its own claim**. He blesses the split, or tells you to land half one before it counts.
+- **#0491.** Its repeat-run law turned `[1007-C]` red and **no version of the fix keeps it green**.
+  Two Bach-derived contracts disagree; the likely mis-specification is S4e's reference population,
+  measured without the no-adjacency constraint the generator now obeys. Re-deriving that band is
+  indistinguishable from widening it without his ruling.
 
 ### `f0389-gaitbass` — PRUNED 2026-09-21, tip `cf76d9477fd53940fff892daa1712d3bd14de9f7`
 It changes `src/gait/` — a SHELVED genre — and was verified by composing the bourrees the operator
@@ -199,6 +232,13 @@ was deleted; its commits are pinned at `rescue/f0508-figure` (`358b60dd`) and
 - **A rebuild can certify GREEN and still be wrong.** The first attempt used forward-slash sources
   and stored all 1823 `tFile.path` values in a mixed form. Certify passed it. Caught only by
   hand-diffing against the parked pre-rebuild DB. `tFileReject` is keyed by PATH.
+
+**The six subject-prize manifests are stale by 1,546 offsets** -- not 98, and not 49. Both smaller
+figures circulated all night and both measured only the LOST half; the live certifier returns 1,756
+stretto offsets where the six frames record 406, so 1,448 are GAINED. All six still date from
+`fd28ee68` while the certifier has moved four times (#0509 lockstep, #0511 suspension, #0519
+contour, #0500's follower completion). The re-sweep is EAR-GATED and folded into W7 so the ear cost
+is paid once. Full entry, with the instrument and W7's own stale projection, in `workflow/todo.md`.
 
 **Contract tables HARD-STOPPED and left on their old reading** — do not regenerate without a ruling:
 `_corpus/countersubject_span.yaml` (`span_draw` is the solver's live data contract),
