@@ -1028,10 +1028,24 @@ M008/M009 govern the new modules (technique-named, ≤ 80 SLOC).
   tonic octave, 12 apart, and the window is 12 wide, so the seat is quantised at the scale of the
   claim. No home recovers more than half of it -- `frame.home` 40%, a band-centred home 30%, a
   glide-centred home 31%, the BEST candidate **23%**, which is the ceiling on any home and still
-  worse than not carrying the band at all. So the choice this stage owes is stated: either an
-  episode's seat stops being root-quantised -- giving up the one space both span kinds state
-  their seat in, which is exactly what the carrying was built to buy -- or its window stops being
-  the band's width at a rung.
+  worse than not carrying the band at all.
+  **FIXED the same day, and it cost neither of the two things the carry was bought for.** The
+  defect was the RE-CENTRING, not the carrying: `band_seats` now octave-shifts the band onto each
+  root rather than re-centring it there, so at the anchor octave the window IS the band. The seat
+  is still a chord root (the seam still measures a register move, not a change of anchor
+  convention) and the window still keeps the band's width -- the only two things
+  `episode_band_seats_test.py` ever contracted. It is `entry_line_seats.line_seats`' own
+  construction: the window is ASYMMETRIC about its seat because the material is. Episode notes
+  outside the plan's window **40% -> 29%**, all five `.note` files byte-identical (the imitative
+  plan is dark), and the ladder gains rows -- C/1000 4 -> 5, the set's boundary reach rows 11 -> 14
+  -- because the old symmetric window HID real register moves: invention C/1000's bars 4-6 episode
+  has band `v0=(62,74)` and was claiming `(54,66)`, eight semitones low, while the renderers seated
+  into the band. The residual 9 points are the DP choosing a different octave from
+  `_compute_register`; converting the home through the band's centre offset (`line_home_seat`) was
+  built, measured a NO-OP (29% and the same 14 rows, because the offset is under 6 semitones and
+  the candidates are 12 apart) and reverted. Closing them means pinning the episode to the band's
+  octave, which hands the DP's octave choice to the arc interpolation this authority exists to
+  replace -- an operator question, not a defect.
   **The 2026-09-21 ruling's cure is refuted for the WINDOW and open for the SEAM.** Stating the
   live glide in the plan was measured, not built: the plan states a glide hull for 74 of 74
   episode-voices, and its centre is the truest of the three (median 1.5 semitones from the

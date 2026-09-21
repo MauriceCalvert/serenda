@@ -275,3 +275,66 @@ are not the same quantity. This session's is per episode-VOICE across the WHOLE 
 outer bound any single window for that voice would have to cover, which is what a span-level
 window claim must be judged against. The earlier 9 is the narrower per-window figure carried over
 from the 2026-09-21 build. Both stand; whoever quotes one names the unit.
+
+## BUILT (2026-09-22). The section above headed "Why no code was shipped" is SUPERSEDED
+
+That section named two ways out -- give up the root-quantised seat, or stop borrowing the band's
+width -- and took neither, on the grounds that both surrender something the carry was bought for.
+**Both were wrong, because there was a third way that surrenders nothing**, and the two encoded
+contracts in `episode_band_seats_test.py` say exactly what the carry is: the window keeps the
+band's WIDTH, and the seat is a chord ROOT. Neither encodes the CENTRING. The centring was never
+contracted; it was how `band_seats` happened to construct the window.
+
+### What changed
+
+`band_seats` octave-shifts the band onto each root instead of re-centring it there, so at the
+anchor octave the window IS the band. This is `entry_line_seats.line_seats`' construction exactly
+-- a line's true extent sits asymmetrically around its root, and the seat states WHICH octave
+while the window states what sounds there. Asymmetry about the seat is the entry's normal case,
+not a novelty.
+
+**Invention C/1000, episode bars 4-6, band `v0=(62,74)`** -- the whole finding in one row:
+
+| | seat | claimed window |
+|---|---|---|
+| before | 60 | **(54, 66)** |
+| after | 72 | **(62, 74)** |
+
+The old claim sat 8 semitones below the band's centre and did not reach its upper half, while
+`render_grids_register` and `render_seams` were seating into the band the whole time. The new
+claim is the band verbatim, on a chord root.
+
+### Measured
+
+Five inventions, 74 episode-voices. Episode notes outside the plan's own window: **40% -> 29%**.
+Both contracts hold; targeted tests green without amendment, which is the point -- the change is
+inside what the tests always allowed.
+
+**All five `.note` files are BYTE-IDENTICAL to master.** The imitative register plan is dark, as
+documented, so the plan got honest and no note moved. Scope of that claim: `_body_floor` reads the
+solved window lows over the body bars and stamps the retrieved final (#0417), the windows DID move
+(v1 bar 4: (43,53) -> (48,58)), and on these five the minimum did not change. The path is real and
+is not proven inert in general.
+
+### The ladder gains rows, and that is the plan telling the truth
+
+Invention C/1000 goes 4 -> 5 ladder violations; across the five-piece set the boundary reach rows
+go 11 -> 14. **Not a regression.** A reach row is `|after.target - before.target|`, and the new
+row at bar 4 is bar 3's seat 60 against the episode's 72. The old plan showed 60 -> 60 and no row
+-- because it claimed a window at 54-66 that nothing was using. It hid a real register move by
+mis-seating the span. This finding's own text already blessed this exact effect: *"that is #0466's
+lurch, now reported by the plan instead of hidden by it -- which is what a dark stage is for."*
+
+### The residual 9 points, and the no-op that does not close them
+
+29% is not 20%: seating each episode at the octave its own band sits in would be 20%, so the
+remainder is the DP choosing a different octave from `_compute_register`. Converting the home
+through the band's centre offset with `line_home_seat` -- the entry's own conversion, and this
+finding's original item 2 -- was BUILT and MEASURED and is a **NO-OP**: 29% before and after, the
+same 14 boundary reach rows. The offset is under 6 semitones, the candidates are 12 apart, and the
+DP's continuity edge decides the octave. It was reverted rather than kept, so nothing implies it.
+
+Closing the last 9 points means pinning the episode to the band's octave, which hands the DP's
+octave choice to `episode_planner_register._compute_register` -- the second arc interpolation this
+authority exists to REPLACE. **That is S3's design question and it belongs to the operator**, not
+a defect to be fixed under this finding.
