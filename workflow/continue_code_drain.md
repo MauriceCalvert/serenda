@@ -244,6 +244,43 @@ was deleted; its commits are pinned at `rescue/f0508-figure` (`358b60dd`) and
 
 ---
 
+## 3b. ONE ROOT UNDER #0414, #0417 AND #0435 — read this before working any of them
+
+Found 2026-09-22, by three independent measurements on three different modules and then named
+outright by a blind read that was asked only about joins:
+
+> *"The upper line is **assembled from bar-sized units dropped into whatever octave each unit was
+> written in** rather than led as a continuous voice... Every good handover is one where the two
+> adjacent units HAPPENED to be written in the same octave. Every bad one is where they were not.
+> **Until the octave of each entry is chosen from the departing note rather than from the unit's
+> own notation, this will keep happening, and no amount of tidying individual leaps will stop
+> it.**"*
+
+He proves it from inside the piece: the same countersubject bar is entered smoothly at bars 22 and
+37 of `duetto G/1008` and violently at bars 2, 6 and 12. One unit, five entries, and the only
+difference is whether the octaves happened to line up.
+
+The three faces, each diagnosed as its own module's defect before anyone saw the shape:
+
+- **#0435** — an ENTRY's octave comes from its own seat grid, not from the voice's departing note.
+- **#0417** — the CLOSE's gesture is retrieved and seated as one rigid body by whole octaves, so
+  satisfying its ceiling drags its bass an octave down. Ear-refused on the bass.
+- **#0414** — the EPISODE's arpeggio re-samples its frame per repetition and seats the opening root
+  nearest the FRAME, so a 4-semitone drift becomes a 12-semitone leap. Four of five of Bob's leaps
+  in `G/1005` are internal rep joints.
+
+**It is one defect: a unit's octave is chosen from the unit, never from the note the voice just
+left.** Which is why every local repair moves the fault instead of removing it — #0417's bass fix
+produced #0407's climb, #0500's follower completion made a low seat audible, and #0435's seat
+repair returned a seam to its principled and worse value. **All three of those repairs were
+correct about their own mechanism and were still refused by the ear.**
+
+**So do not take #0414, #0417 or #0435 as a module-local fix.** The shared question is a
+register-authority one and nothing in the plan answers it today: **what carries a voice's departing
+pitch across a unit boundary, and which unit yields to it.**
+
+---
+
 ## 4. Refuted designs — DO NOT RE-PROPOSE
 
 - **#0513**: a fixed-size figure window (the grain must be the piece's own or the result inverts);
