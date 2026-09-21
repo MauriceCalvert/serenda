@@ -40,6 +40,42 @@ def check_cross_channel_unison_is_two_actuators(tmp_path) -> None:
         (60, 2, 0, 480, None, None)]
 
 
+def check_cross_track_unison_on_one_channel_keeps_both_notes(tmp_path) -> None:
+    """SPEC section 8 clause 4, and the fixture it never had (#0471).
+
+    Two chunks both using channel 0 must not truncate each other's unisons: pairing state
+    is per CHUNK, so the second voice's note is not a re-onset of the first. This is the
+    sinfonia case exactly -- BWV 789 and BWV 801 write all three voices on channel 0 of
+    three separate tracks -- and #0471 alleged the corpus loses one of them there. It does
+    not, and this is what says so out loud from now on.
+    """
+    conn = load_fixture(tmp_path, tracks=[
+        [on(64, ch=0), off(64, t=480, ch=0)],
+        [on(64, ch=0), off(64, t=480, ch=0)]])
+    assert note_rows(conn) == [
+        (64, 1, 0, 480, None, None),
+        (64, 2, 0, 480, None, None)]
+
+
+def check_a_coincident_note_stays_on_the_stream_that_wrote_it(tmp_path) -> None:
+    """A note's actuator is the (track, channel) the FILE wrote it on. Nothing else.
+
+    #0471 inferred from four sinfonias that "the loader's note-to-actuator split resolves
+    shared or coincident notes by track order, not by the voice that owns them". There is
+    no such resolution to get wrong: `NotePairer` never alters a note's chunk index and
+    `plan_actuators` groups strictly by each note's own pair. This pins that, against the
+    shape most likely to tempt a future rewrite -- the lower stream sounding ABOVE the
+    upper one at a coincident onset. Register may not move a note between actuators;
+    deciding which voice owns a note is voice separation, which is REFUSED work.
+    """
+    conn = load_fixture(tmp_path, tracks=[
+        [on(60, ch=0), off(60, t=480, ch=0)],     # chunk 1 sounds LOW
+        [on(72, ch=0), off(72, t=480, ch=0)]])    # chunk 2 sounds HIGH, same onset
+    assert note_rows(conn) == [
+        (60, 1, 0, 480, None, None),
+        (72, 2, 0, 480, None, None)]
+
+
 def check_velocity_zero_note_on_closes_cleanly(tmp_path) -> None:
     conn = load_fixture(tmp_path, tracks=[[
         on(60), on(60, t=480, vel=0)]])
