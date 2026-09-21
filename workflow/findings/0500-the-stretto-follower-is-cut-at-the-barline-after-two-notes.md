@@ -625,3 +625,54 @@ route is not re-attempted piecemeal:
   time-valued episode window cannot be the whole fix by construction.
 
 No code written; `disposition` stays `open`.
+
+## LEFT OPEN 2026-09-21 (s/f0435-seam): the ruled fix's two halves straddle a module boundary
+
+Read with the ruling in hand and stopped before writing code, for a reason the sections above
+imply but do not state: **the operator's ruled fix cannot be landed from `src/episode/` or
+`src/weave/`, and landing only the half that can is exactly attempt 2's silence.**
+
+### Route 1 does not start in `src/episode/`, verified again from inside it
+
+The `s/f0439-ep3` read above is correct and this session re-derived it independently.
+`episode_planner_gaps._find_gaps` reads `EntrySpec.bar` and `EntrySpec.entry_bars` and returns
+`(start_bar, bars)`; every term is an integer bar on the plan. Nothing in `src/episode/` chooses
+the unit. Teaching the gap finder a TIME requires an `EntrySpec` that states its footprint as a
+time -- `src/common/domain_plan.py`, written by `src/planner/entry_planner_spans.py` -- and then
+every consumer of a `(start_bar, bars)` gap.
+
+### And the WRITE and the CONTINUATION are both in `src/entry/`
+
+The ruling is *"the first voice carries on its companion line while the second finishes its
+statement past the barline."* Both of its halves live in one module this session does not hold:
+
+- `entry_renderer.py:59` and `:89` compute `end = start + spec.entry_bars * bar_length` and assert
+  R016 over the rendered notes, so a complete follower is a hard failure until that window widens;
+- `entry_renderer_treatments._emit_stretto` (`:140`) emits exactly two lines and is where cs1's
+  tail would be appended to the leader over `[start + span, start + delay + span)`.
+
+`entry_planner_build._occupied_bars` -- attempt 2's footprint stamp -- no longer exists in the
+tree (reverted, as this finding records), and re-adding it alone reproduces the hole the operator
+refused by name: *"bar 45 is a complete fail, unacceptable."* The claim and the continuation must
+land in one change.
+
+### So the next session's shape, stated once
+
+One session holding `src/entry/` AND `src/planner/entry_planner_build.py` takes the ruled fix
+whole: widen the write window to `subject span + delay`, append cs1's tail as the leader's
+continuation over the overhang, and stamp the footprint the seat grid ranks against -- with the
+overhang's territory taken as a TIME, never a rounded-up bar. The measurement that half of all
+delayed entries are followed by another ENTRY (three of six, above) is what forbids the cheaper
+"write past the claim" variant, and stands.
+
+### Confirmed still live on current master
+
+duetto G/1005 composes 0 errors and its attestation reports both delayed entries clipped, at the
+arithmetic this finding gives:
+
+```
+L2a Entry attest: bar 23 mirror_stretto follower v0 2/7 notes -- ... granted 1 bar(s) (1) and owes 1/2 + 1 = 3/2
+L2a Entry attest: bar 45 stretto  follower v0 2/7 notes -- ... granted 1 bar(s) (1) and owes 1/2 + 1 = 3/2
+```
+
+No code written; `disposition` stays `open`.

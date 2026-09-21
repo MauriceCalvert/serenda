@@ -172,9 +172,14 @@ def _pl_range_and_octave(
     (`base_pos = octave * 7 + (opening_degree - 1)`). A caller that realises
     pitches from these bounds MUST anchor on this octave, not the planner's --
     they differ whenever the re-anchoring fired (e.g. a layered interior voice
-    whose anchor key differs from the planner's). _compute_pl_range discards
-    it, which is correct only for callers whose planned octave is always the
-    chosen one (the skeleton-pinned outer voices)."""
+    whose anchor key differs from the planner's). There used to be a wrapper
+    that DISCARDED it, on the premise that a skeleton-pinned outer voice's
+    planned octave is always the chosen one; it is not, and both its callers
+    were realising a whole octave from the frame their bounds were measured in
+    (#0426 for the repetitions, #0435 for the free tail). It is deleted, so
+    the octave cannot be dropped by accident: a caller free to adopt this frame
+    takes the octave (`render_repetition_frame`), and one whose frame is fixed
+    converts into it (`_pl_range_in_frame`)."""
     lo_midi, hi_midi = spec.register[voice]
     root_pc, mode = parse_key(key=key)
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
@@ -209,17 +214,35 @@ def _pl_range_and_octave(
     )
 
 
-def _compute_pl_range(
+def _pl_range_in_frame(
     spec: EpisodeSpec,
     voice: int,
     opening_degree: int,
     key: str,
     instrument_range: tuple[int, int],
+    frame_octave: int,
 ) -> tuple[int, int]:
-    """Pitch-level range for a skeleton-pinned voice (the chosen anchor octave
-    is the planner's, so it is discarded; see _pl_range_and_octave)."""
-    pl_lo, pl_hi, _o = _pl_range_and_octave(
+    """`_pl_range_and_octave`'s window, re-expressed in the CALLER'S OWN frame.
+
+    That function returns bounds measured in the octave IT chose, and says so: *"A caller
+    that realises pitches from these bounds MUST anchor on this octave, not the planner's."*
+    A caller free to adopt the chosen octave simply takes it, as `render_repetition_frame`
+    does since #0426. The free tail is not free to: it
+    anchors on the LAST REPETITION's stored opening octave (#0472), and the re-anchor fires
+    whenever the repetition's own opening degree sounds outside the band at the planner's
+    octave -- so the two frames differ by whole octaves, and the tail was being solved, and
+    its endpoint clamped, in a window up to an octave away from the notes it had to join.
+    Measured on duetto G/1005's episode at bars 7-8: frame octave 2, chosen octave 3,
+    window (-4, 1) applied as if it meant G2-A2 when it means G3-A3 -- an octave below the
+    episode's own planned band of 48-58.
+
+    Both are pitch-level frames over the same diatonic positions, so the correction is
+    exact: shift by the seven positions an octave holds. No clamp, no widening, no judgement
+    -- a coordinate change, and the bounds still describe exactly the pitches the band and
+    the instrument allow."""
+    pl_lo, pl_hi, anchor_octave = _pl_range_and_octave(
         spec=spec, voice=voice, opening_degree=opening_degree,
         key=key, instrument_range=instrument_range,
     )
-    return pl_lo, pl_hi
+    shift: int = (anchor_octave - frame_octave) * 7  # lawcheck: L028 diatonic octave -> positions, a frame conversion
+    return pl_lo + shift, pl_hi + shift

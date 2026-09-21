@@ -417,9 +417,17 @@ def _plan_one_episode(
         ),
         implied_polyphony=compound_episode,
         device=device,
-        # EVERY episode ends in a directed free tail that settles near the final
-        # statement's own anchor (the next span re-anchors independently). It is the
-        # run-on the operator ruled for on #0499: it soaks up whatever the repetitions
-        # leave over, and it is empty when they happen to cover the gap exactly.
+        # EVERY episode ends in a directed free tail. It is the run-on the operator ruled
+        # for on #0499: it soaks up whatever the repetitions leave over, and it is empty
+        # when they happen to cover the gap exactly. WHERE it settles is no longer this
+        # value: since #0435 the tail is directed at the pitch each voice OPENS ON in the
+        # next stamp, which the renderer reads from the sounded notes (`ctx.departure`,
+        # `render_free_tail_prep._arrival_endpoint`) because the stamps are rendered ahead
+        # of the episodes. (0, 0) -- the final statement's own anchor, with the next span
+        # re-anchoring independently -- is what remains for a voice the next stamp does not
+        # sound, and for a gap with no next stamp at all (the two halves of a journey
+        # split). The planner cannot decide the rest: a seat is a pitch, not a pitch level,
+        # and the frame it must be read in is the last repetition's, which only the render
+        # knows.
         target_pitch_level=(0, 0),
     )

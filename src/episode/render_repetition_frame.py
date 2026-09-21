@@ -168,8 +168,9 @@ def _build_rep_slice(
     # voice -- an exchange rep, or a dominant-prep rep whose roles swap so the pedal rides the
     # bass -- gives this voice the OTHER line's opening degree, and `_pl_range_and_octave`
     # re-anchors to an octave that lands inside the band. Discarding that octave and realising
-    # from the planner's, as `_compute_pl_range` does, applies the bounds a whole octave from the
-    # frame they were measured in, and the line leaves its band. Carried here once so the solve,
+    # from the planner's applies the bounds a whole octave from the frame they were measured in,
+    # and the line leaves its band -- the wrapper that did exactly that is deleted (#0435, which
+    # found the free tail making the same mistake). Carried here once so the solve,
     # the store, the pedal crossing test and the cross-rep boundary all read the same anchor.
     pl_low_upper, pl_high_upper, leader_anchor_oct = _pl_range_and_octave(
         spec=spec, voice=leader_voice,

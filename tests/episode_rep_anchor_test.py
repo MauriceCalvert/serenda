@@ -5,8 +5,11 @@ says a caller that realises pitches from those bounds must anchor on that octave
 `opening_octave` was assigned for the voice's UNTRANSPOSED line, so a rep that hands a line to the
 other voice -- an exchange rep, or a dominant-prep rep whose roles swap so the pedal rides the bass
 -- can be given an opening degree whose pitch at the planned octave falls outside the band, and the
-function re-anchors. `_compute_pl_range` discards the octave; the rep slice used to realise from the
-planner's, an octave from the frame the bounds describe.
+function re-anchors. A wrapper used to DISCARD the octave, and the rep slice realised from the
+planner's, an octave from the frame the bounds describe. That wrapper is gone (#0435 found the
+free tail making the identical mistake at its last call site), so the octave can no longer be
+dropped by accident -- but the invariant below is the rep slice's own and stands whatever the
+helper is called.
 
 The reject fixture below is that exact shape: it FAILS on the discarded-octave usage, because the
 planner's octave puts the line outside the band the bounds were computed for.

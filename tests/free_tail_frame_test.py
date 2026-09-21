@@ -1,6 +1,9 @@
 # Degree convention: 1-based. Duration convention: whole-note units.
 """The free tail inherits the last repetition's FRAME, so it opens where the rep closed (#0472).
 
+The fixtures here hand `departure={}` -- an episode with no next stamp to walk into -- so
+they test the FRAME alone; the endpoint's own rule is `free_tail_arrival_test`.
+
 `episode.render_finalise._assert_no_episode_crossing` was rejecting whole inventions: the
 soprano sounded below the bass for ONE grid position at the start of an episode's tail.
 The producing seat is here. `_free_tail_openings` used to re-derive each voice's opening
@@ -29,6 +32,7 @@ from fractions import Fraction
 from common.testing.dto_builders import a_episode_spec, a_scoring
 from episode.render_free_tail_prep import _free_tail_openings
 from episode.render_types import RepetitionResult
+from theory.harmony import MAJOR_SCALE_ST
 
 
 def _rep(*, upper_pl: int, lower_pl: int) -> RepetitionResult:
@@ -52,6 +56,7 @@ def _openings(*, upper_pl: int, lower_pl: int):
         spec=a_episode_spec(target_pitch_level=(0, 0)), scoring=a_scoring(),
         results=[_rep(upper_pl=upper_pl, lower_pl=lower_pl)],
         leader_voice=0, pair_other=1, key="C",
+        departure={}, root_pc=0, scale=MAJOR_SCALE_ST,
     )
 
 

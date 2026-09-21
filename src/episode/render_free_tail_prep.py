@@ -13,9 +13,9 @@ from fractions import Fraction
 
 from common.domain import EpisodeSpec, HarmonicGrid, HarmonicSlot, Scoring
 from episode.render_grids import (
-    _compute_pl_range,
     _get_transform,
     _nearest_pl_for_degrees,
+    _pl_range_in_frame,
     _snap_pl_to_degree,
     _tiled_tail_grid,
 )
@@ -26,6 +26,7 @@ from theory.grid_harmony import (
     natural_scale_pcs,
     slot_at,
 )
+from theory.harmony_seat import nearest_diatonic_pos
 
 
 @dataclass(frozen=True)
@@ -46,6 +47,65 @@ class _FreeTailOpenings:
     pl_hi_l: int
 
 
+def _arrival_endpoint(
+    departure_midi: int | None,
+    opening_degree: int,
+    opening_octave: int,
+    planned_pl: int,
+    root_pc: int,
+    scale: tuple[int, ...],
+    band: tuple[int, int],
+) -> tuple[int, tuple[int, int]]:
+    """ONE voice's free-tail ENDPOINT pitch level and the pl WINDOW the tail solves in: the
+    level nearest the pitch that voice OPENS ON in the next stamp, read in the tail's own
+    frame, and the episode's planned band widened to admit it.
+
+    THE TAIL WALKS THE VOICE INTO THE NEXT STATEMENT (#0435). Every episode ever planned
+    carries `target_pitch_level=(0, 0)` -- "settle near the final statement's own anchor" --
+    so the tail ended wherever its last repetition happened to have opened, and the entry
+    after it opened wherever the entry planner had seated it. Nothing joined the two, and
+    the continuing voice was therefore TELEPORTED into an entry rather than led there. Bob,
+    blind on duetto G/1005: *"The engine relocates a voice to make room for an entry by
+    leaping it there, rather than leading it there over the preceding two beats... Bach's
+    continuing voice walks into position; this one is teleported."* Bach's own spine, over
+    296 lower-led development entries of BWV 772-786: the continuing voice STEPS in --
+    median 2 semitones, p90 7, an octave or more 3/296.
+
+    The pitch is already here and was read by one carrier only. `driver_pipeline` renders
+    the stamps AHEAD of the episodes and hands the renderer each voice's own first sounded
+    pitch in the next stamp (`ctx.departure`, `driver_spans._voice_pitches_within` -- a
+    stretto follower's own first note, not the pair's first common attack); before this
+    only `render_certified_arpeggio` read it, for the carrier's band. It is an ARRIVAL, not
+    a register hint: the caller's chord snap and the #0008 parallel veto still move this
+    endpoint afterwards, so the tail lands on a chord tone at or within a step of it.
+
+    THE WINDOW MUST ADMIT THE ARRIVAL, or the walk is only a shorter leap. The band is the
+    episode's own planned register and `_pl_range_in_frame` derives the window from it; where
+    the entry that follows is seated OUTSIDE that band -- duetto G/1005's peroration stretto
+    seats the upper voice at G3 while the episode before it plans (62, 76), and duetto
+    G/1008's entry at bar 6 opens it at 78 against a planned (62, 74) -- clamping the
+    endpoint into the band guarantees a leap at the joint however well the tail is directed.
+    So the band gives way: it is a SOFT hint at planning time (L003) and the arrival is a
+    note that will sound. The physical bound does not give way and is not reached from here
+    -- `seat_voice` derives the voice's own compass window from `Scoring.voice_capability`
+    and the solve carries it separately as `comp_pl_low/comp_pl_high/allowed_pls`.
+
+    A voice the next stamp does not sound -- or an episode with no next stamp at all, the
+    two adjacent halves of a journey-split gap -- has no arrival to walk into and keeps the
+    planned endpoint, the final statement's own anchor, inside the unwidened band, exactly
+    as every episode did before this. That is the ABSENCE of a target, not a softened one;
+    there is no weaker second rule here to degrade to."""
+    if departure_midi is None:
+        return planned_pl, band
+    base_pos: int = opening_octave * 7 + (opening_degree - 1)
+    pos: int = nearest_diatonic_pos(
+        target_midi=departure_midi, root_pc=root_pc, scale=scale,
+    )
+    band_lo, band_hi = band
+    arrival_pl: int = pos - base_pos
+    return arrival_pl, (min(band_lo, arrival_pl), max(band_hi, arrival_pl))
+
+
 def _free_tail_openings(
     spec: EpisodeSpec,
     scoring: Scoring,
@@ -53,11 +113,17 @@ def _free_tail_openings(
     leader_voice: int,
     pair_other: int,
     key: str,
+    departure: dict[int, int],
+    root_pc: int,
+    scale: tuple[int, ...],
 ) -> _FreeTailOpenings:
     """Derive the free tail's register frame from the last repetition's handoff
     (`results[-1]`): the start pitch levels, the target pitch levels, each
-    voice's opening degree, and its `_compute_pl_range` bounds. The leader is
-    the last rep's leader; `pair_other` is the follower voice.
+    voice's opening degree, and its `_pl_range_in_frame` bounds. The leader is
+    the last rep's leader; `pair_other` is the follower voice. `departure` is each
+    voice's own first sounded pitch in the next stamp, which the ENDPOINT aims at
+    (`_arrival_endpoint`, #0435), which also widens the planned band into the window the
+    tail solves in so the arrival is reachable.
 
     THE TAIL INHERITS THE PREVIOUS REPETITION'S FRAME ENTIRE -- its opening degree
     as well as its opening octave (#0472). The frame is only a pl-zero reference,
@@ -76,8 +142,10 @@ def _free_tail_openings(
         is accepted by construction and survives to the emit gate, which rejects the
         whole piece. One grid position long -- exactly the sighting every row of
         #0472 records;
-      * `target_pitch_level` reads as written. It is `(0, 0)` and the spec says the
-        tail "settles near the final statement's own anchor"; pl zero is that anchor
+      * the tail's ENDPOINT reads in the same frame as its opening. That endpoint is the
+        next stamp's own opening pitch for the voice (`_arrival_endpoint`, #0435) and,
+        where the next stamp does not sound it, the planned `target_pitch_level` -- which
+        is `(0, 0)` and means "the final statement's own anchor"; pl zero is that anchor
         only in the statement's own frame;
       * the tail's stored frame is the repetition's, so the two lines are one line.
 
@@ -88,25 +156,37 @@ def _free_tail_openings(
     prev: RepetitionResult = results[-1]
     start_upper_pl: int = prev.upper_pitch_levels[-1]
     start_lower_pl: int = prev.lower_pitch_levels[-1]
-    target_upper_pl: int = spec.target_pitch_level[0]
-    target_lower_pl: int = spec.target_pitch_level[1]
     upper_open: int = prev.upper_opening_degree
     lower_open: int = prev.lower_opening_degree
-    pl_lo_u, pl_hi_u = _compute_pl_range(
+    band_u: tuple[int, int] = _pl_range_in_frame(
         spec=spec, voice=leader_voice,
         opening_degree=upper_open, key=key,
         instrument_range=(
             scoring.assignments[leader_voice].sounding_low,
             scoring.assignments[leader_voice].sounding_high,
         ),
+        frame_octave=prev.upper_opening_octave,
     )
-    pl_lo_l, pl_hi_l = _compute_pl_range(
+    band_l: tuple[int, int] = _pl_range_in_frame(
         spec=spec, voice=pair_other,
         opening_degree=lower_open, key=key,
         instrument_range=(
             scoring.assignments[pair_other].sounding_low,
             scoring.assignments[pair_other].sounding_high,
         ),
+        frame_octave=prev.lower_opening_octave,
+    )
+    target_upper_pl, (pl_lo_u, pl_hi_u) = _arrival_endpoint(
+        departure_midi=departure.get(leader_voice),
+        opening_degree=upper_open, opening_octave=prev.upper_opening_octave,
+        planned_pl=spec.target_pitch_level[0], root_pc=root_pc, scale=scale,
+        band=band_u,
+    )
+    target_lower_pl, (pl_lo_l, pl_hi_l) = _arrival_endpoint(
+        departure_midi=departure.get(pair_other),
+        opening_degree=lower_open, opening_octave=prev.lower_opening_octave,
+        planned_pl=spec.target_pitch_level[1], root_pc=root_pc, scale=scale,
+        band=band_l,
     )
     return _FreeTailOpenings(
         prev=prev, start_upper_pl=start_upper_pl, start_lower_pl=start_lower_pl,

@@ -184,3 +184,112 @@ The exposition -> bar-3 seam (Bob's worst, -17) is a fourth case again: that app
 **NOT to be re-proposed** (measured, this session): ranking the seam DISTANCE rather than a threshold (it
 drives the seam to a repeated note, against Bach's median of 2); and any claim that the inversion opens below
 its lead (0/296 in Bach, 0/87 in ours -- that half is refuted and must not be re-raised).
+
+## 2026-09-21 (s/f0435-seam): the EPISODE half is BUILT and lands on Bach's spine; the residue is attributed
+
+Taken from `src/episode/`, which is where section 5 above put the design (*"the episode lands the
+voice... This is the design that fits the pipeline's existing order -- and it is `src/episode/`,
+not this finding's scope"*). That half is now in the tree. The finding stays OPEN because the
+measurement below attributes the remaining plunges to two classes it does not reach.
+
+### The measurement this finding never had: WHICH SEAM carries the plunges
+
+Its own 17-piece batch (duetto G 1000-1008 less 1004, invention C 1000-1004, invention Am
+1000-1003), its own population (a lower-led development entry, the continuing UPPER voice's move
+into its first note), recomposed on master and broken down by the span that PRECEDES the entry --
+which nothing had done before:
+
+| preceding span | n | median | p90 | max | >= 12 semitones |
+|---|---|---|---|---|---|
+| **Episode** | **60** | 3.5 | 10 | 14 | **4** |
+| Cadence | 16 | 5 | 7 | 13 | 2 |
+| Entry | 9 | 5 | 14 | 19 | **4** |
+| all | 85 | 4 | 12 | 19 | 10 |
+
+(Bach, for the same population over BWV 772-786: n=296, median 2, p90 7, >= an octave 3.) Opens
+below the lead: **0/85**, so the refuted half stays refuted on a fresh batch.
+
+An episode precedes **71%** of these entries and carries 4 of the 10 plunges; the ENTRY-preceded
+class is 9 entries with a 44% plunge rate, the worst by far and the smallest.
+
+### What was built
+
+**The episode's directed free tail is aimed at the pitch the next stamp OPENS that voice on.**
+Every episode ever planned carried `target_pitch_level=(0, 0)` -- "settle near the final
+statement's own anchor" -- so the tail ended wherever its last repetition had opened, and the entry
+after it opened wherever the entry planner had seated it. Nothing joined the two. The pitch was
+already threaded in and read by ONE carrier: `driver_pipeline` renders the stamps ahead of the
+episodes and hands the renderer each voice's own first sounded note in the next stamp
+(`ctx.departure`, `driver_spans._voice_pitches_within`), which only
+`render_certified_arpeggio` read. The tail now reads it too
+(`render_free_tail_prep._arrival_endpoint`). The chord snap and the #0008 parallel veto run over
+the directed endpoint unchanged.
+
+Two things had to be corrected for it to mean anything, and both are in the same module:
+
+1. **The tail's pl window was measured in one octave and applied in another.**
+   `_pl_range_and_octave` returns bounds plus the octave it chose and says a caller realising
+   pitches from them must anchor on that octave; the deleted `_compute_pl_range` wrapper discarded
+   it. The free tail anchors on the LAST REPETITION's stored octave (#0472), and the re-anchor
+   fires whenever that repetition's own opening degree sounds outside the band at the planner's
+   octave -- so the tail was solved, and its endpoint clamped, up to an octave from the notes it
+   had to join. duetto G/1005's episode at bars 7-8: frame octave 2, chosen octave 3, window
+   (-4, 1) applied as if it meant G2-A2 when it meant G3-A3, an octave below the episode's own
+   planned band of 48-58. **This is #0426 one level down** -- that finding fixed the identical
+   defect for the repetitions and its comment names the wrapper as the thing not to use. The
+   wrapper had exactly two callers, both wrong; it is deleted, and `_pl_range_in_frame` converts
+   into the caller's frame instead.
+
+2. **The window must ADMIT the arrival.** Clamping the endpoint into the episode's planned band
+   guarantees a leap at the joint wherever the entry is seated outside that band -- duetto
+   G/1005's peroration stretto opens the upper voice at G3 against a planned (62, 76), G/1008's
+   bar 6 at 78 against (62, 74). The first build of this fix clamped, and put a NEW -12 into
+   G/1005 at bar 45 where master had none. The band gives way: compass is a soft hint at planning
+   time (L003) and the arrival is a note that will sound. The physical compass does not give way
+   and is not reached from here -- `seat_voice` carries it separately as
+   `comp_pl_low/comp_pl_high/allowed_pls`.
+
+### Measured, same batch, same instrument
+
+| preceding span | n | median | p90 | >= 12 st |
+|---|---|---|---|---|
+| **Episode** | 60 | **3.5 -> 2.5** | **10 -> 6** | **4 -> 2** |
+| Cadence | 16 | 5 -> 5 | 7 -> 7 | 2 -> 2 |
+| Entry | 9 | 5 -> 5 | 14 -> 14 | 4 -> 4 |
+| all | 85 | 4 -> 3 | 12 -> 9 | 10 -> 8 |
+
+Bach's own median is 2 and his p90 is 7, so the episode-preceded class now sits ON his spine. Over
+ALL span boundaries and BOTH voices of duetto G/1005 -- the piece Bob's sentence came from --
+episode-to-entry goes median **5 -> 2**, p90 **7 -> 5**, max **12 -> 7**, plunges **1 -> 0**.
+
+Errors across the batch **1 -> 0** (invention C/1001's lone error is gone), warnings 106 -> 107
+(invention C/1000 gains one). 17 of 17 compose; no new L030 refusal.
+
+### The residue, and it is not in `src/episode/`
+
+Eight plunges remain, in three classes, none of which the directed tail reaches:
+
+- **4 are ENTRY-preceded** (duetto G/1001 bar 30, G/1005 bar 23, G/1007 bar 23, G/1008 bar 29 --
+  three of them the mirror-stretto pile). The preceding span is another entry, so there is no
+  episode to direct. This is the one class `entry_planner_seam._adjacent_context_notes` CAN see,
+  and it is where the refused threshold-count term applied. **It is deliberately not re-proposed
+  here:** three of the four are delayed entries whose seat `#0500` records as tuned under a
+  renderer that still clips the follower, and reaching for a seat to move a reported fault is a
+  named hard stop.
+- **2 are CADENCE-preceded** (invention Am/1002 bar 22, C/1002 bar 31). The approach is the
+  cadence stamp's, in `src/cadence`.
+- **2 are EPISODE-preceded with NO FREE TAIL** (duetto G/1006 bar 13, G/1008 bar 6). Their
+  repetitions cover the gap to the tick, so there is no directed passage to aim; verified in both
+  traces, which carry no `free tail seats` line for those spans. Out of reach BY CONSTRUCTION:
+  this change directs a tail, it does not create one.
+
+**Still NOT to be re-proposed**, unchanged: ranking the seam DISTANCE rather than a threshold, and
+any claim that an inversion opens below its lead (0/296 in Bach, 0/85 here, on a second batch).
+
+### Owed
+
+A blind Bob read on an error-clean piece with the directed tail --
+`output/f3_dG1005/duetto_G_1005.note` (duetto G/1005, 49 bars, 0 errors, 2 warnings) is the piece
+his sentence was written about. This session could not take it: it ran as a subagent with no way
+to spawn the isolated evaluator the rubric requires mechanically, and a self-administered Bob is
+the leniency leak `workflow/bob.md` forbids. The change is measured, not heard.

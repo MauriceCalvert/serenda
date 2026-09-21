@@ -95,6 +95,22 @@ across either seam:
   and otherwise the follower's final knot moves
   (`_end_seam_follower_knots`/`_seam_safe_final_pl`).
 
+**The end seam has a POSITIVE half too (#0435).** The veto above says where the
+tail may not finish; since #0435 the tail is also DIRECTED at where it should:
+its endpoint knot is the pitch level nearest the pitch that voice opens on in the
+next stamp -- `driver_pipeline` already hands the renderer each voice's own first
+sounded note there (`arrival`/`departure`, `driver_spans._voice_pitches_within`),
+and before #0435 only the certified-arpeggio carrier read it. So the continuing
+voice WALKS into the statement that follows instead of being relocated at the
+barline, which is Bach's spine over 296 lower-led development entries of BWV
+772-786 (the continuing voice steps in: median 2 semitones, p90 7, an octave or
+more 3/296). The episode's planned band gives way to admit that pitch -- compass
+is a soft hint at planning time (L003) and the arrival is a note that will sound
+-- while the voice's physical compass does not and is carried separately by
+`seat_voice`. A voice the next stamp does not sound keeps
+`EpisodeSpec.target_pitch_level`, the final statement's own anchor. The chord snap
+and the veto then run over the directed endpoint exactly as before.
+
 Octave alternatives cannot escape a veto (interval class is
 octave-invariant), so escapes change the DEGREE, restricted to the
 slot's chord tiers (root/third, full chord, any degree). Vetoes

@@ -27,8 +27,8 @@ from episode.render_grids_pitch import (  # noqa: F401
     _transpose_voice,
 )
 from episode.render_grids_register import (  # noqa: F401
-    _compute_pl_range,
     _pl_range_and_octave,
+    _pl_range_in_frame,
     best_octave_shift_into_compass,
     capability_pl_bounds,
     seat_voice,

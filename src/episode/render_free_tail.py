@@ -42,8 +42,8 @@ def _render_free_tail(
     """Render the directed free tail to one `RepetitionResult`, or None when
     the episode has no free tail (no `target_pitch_level`, no remaining time,
     or no prior repetition to extend). The tail decorates the outer pair and
-    directs it toward the target register, then layers the interior voice
-    against it (#0081). Reads `results[-1]` / `leader_voices[-1]` for the
+    directs it at the pitch each voice OPENS ON in the next stamp (`ctx.departure`,
+    #0435), then layers the interior voice against it (#0081). Reads `results[-1]` / `leader_voices[-1]` for the
     handoff state and the `figure_history` Rule-of-Three accumulator (mutated
     in place); appends nothing -- the caller folds the returned result and the
     carried-forward leader voice into the episode accumulators."""
@@ -60,6 +60,7 @@ def _render_free_tail(
     openings = _free_tail_openings(
         spec=spec, scoring=ctx.scoring, results=results,
         leader_voice=leader_voice, pair_other=follower_voice, key=ctx.key,
+        departure=ctx.departure, root_pc=ctx.root_pc, scale=ctx.scale,
     )
     grids = _free_tail_grids(
         spec=spec, transforms=ctx.transforms,
@@ -181,6 +182,10 @@ def _render_free_tail(
             f"+{leader.ftl_seat}, follower v{follower_voice} oct "
             f"{openings.prev.lower_opening_octave}"
             f"+{follower.tail_lower_open_oct - openings.prev.lower_opening_octave}"
+            f"; walks to v{leader_voice} pl {target_upper_pl} "
+            f"(arrival {ctx.departure.get(leader_voice, '-')}), "
+            f"v{follower_voice} pl {target_lower_pl} "
+            f"(arrival {ctx.departure.get(follower_voice, '-')}) [#0435]"
         )
 
     return RepetitionResult(
