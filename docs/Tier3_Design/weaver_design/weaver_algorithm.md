@@ -65,7 +65,8 @@ The axes (each is a real, independent degree of freedom the certificate does not
 | Axis | Symbol | What it varies | Where it is chosen | Table that certifies it |
 |---|---|---|---|---|
 | **Register permutation** | `order` | which voice carries which line (S/CS1/CS2 → top/mid/bass) | per entry | **Orbit** |
-| **Transposition level** | `level` | the whole complex moved `level` diatonic steps (a key station) | per entry | **Transposition** (+ **Tonal-answer** repair) |
+| **Station key** | `key` | the KEY a block is realised in (its root and scale) | per block | the gate (**station key**, sec 2.5) |
+| **Transposition level** | `level` | the complex moved `level` diatonic steps INSIDE the station key | per entry | **Transposition** (+ **Tonal-answer** repair) |
 | **Octave seat** | `seat_octave` | which octave a line sounds in, within a voice's compass | per line, at deployment | seating layer (`seat_octave_for` / `seat_to_apex`) |
 | **Temporal subset (breath)** | `breaths` | rest notes off a line's head or tail (a dovetail / a rest) | per entry | rest grammar (`entry_breaths`) |
 | **Dovetail displacement** | `displace` | enter ONE voice a sub-bar `delta` late over the aligned complex | per entry | **Displacement** |
@@ -78,7 +79,8 @@ Two **directional gradients** run *over* these axes and supply the arch of the p
 nothing in cleanliness because they only choose coordinates):
 
 - The **tonal itinerary** — the `local_key` of each entry, a sequence of key stations ending on a
-  cadence target (e.g. i → III → iv → V → i). It selects `level` per entry via `level_for_key`.
+  cadence target (e.g. i → III → iv → V → i). It selects the block's **station key** from the plan's
+  harmonic grid (sec 2.5), and `level` within it via `level_for_key`.
 - The **register plan** — each voice's dramaturgic `apex` (the top note the arch reaches, approached
   toward the climax bar). It biases the octave seat via `seat_to_apex`.
 
@@ -187,6 +189,58 @@ The gate is the **sole authority** — the tables only *propose*, the gate *disp
   octave until the gate admitted a tone — C6 over the flute, F3 under the left hand, 22-28 semitones from
   the previous dwell.
 
+### 2.5 The station key — a station is a real transposition, not a mode
+
+The transposition axis moves the complex by a DIATONIC level and `weave_place.realize_line` mints
+every pitch through one fixed scale. A diatonic rotation of one scale is a MODE, not a key: it cannot
+produce a pitch class that scale does not hold. Read against the HOME key that makes the whole piece
+one collection — finding **#0411**, measured on sinfonia C/1002: **0 accidentals in the 30-bar body**
+while the plan travelled C → Dm → F → C, against **39–100% of bars per piece (mean 64%, 348 of 544
+bars) in Bach's 15 keyboard Sinfonias**, whose own floor is BWV792's 39%. Zero is outside his range
+entirely, and the journey the plan states was never heard.
+
+A block is therefore realised in its **station key** — the `local_key` of the plan's harmonic-grid
+slot covering the BLOCK's onset (`weave_station_key.station_complex`, which returns the complex
+re-keyed, or unchanged when the station is home). Two properties, and they are why this is the
+transport rather than a chromatic knob:
+
+- Between two keys of the **same mode** a real transposition is an **isometry** of pitch space: every
+  interval inside the block is preserved, so the certificate transports VERBATIM — strictly stronger
+  than the diatonic level, which re-metrizes the complex onto another mode and survives only because
+  the gate re-certifies it.
+- Across a **mode change** (a major home, a minor station) it is not an isometry, and the gate
+  re-certifies exactly as it does for every other image.
+
+Either way the station sounds **its own scale**, so the pitch classes outside the home key are minted
+by the transport itself and never sprinkled on afterwards. Corpus ground (`vKeyArea` over
+`corpus/canonical.db`, 15 Sinfonias, 2026-09-21): a key area of ≥ 3 bars sounds its **own leading
+tone in 37 of 42 cases (88%)** and sounds a pitch class of its scale the home scale does not hold in
+27 of 42 (64%).
+
+The key is read at the BLOCK's onset, never per note: an entry is one statement in one key, and the
+grid holds sub-beat slots whose local key differs from the bar's (a pivot), which per note would
+re-root the material inside a single line. Three consequences the implementer must hold:
+
+- `level_for_key(cx.key, entry.local_key)` self-cancels to `0` at a station whose key the entry
+  names, so `level` now carries the **register fold and the substitute ladder only**
+  (`_SUBSTITUTE_DELTAS` still offers the nearby degrees of the STATION key when the planned one has
+  no clean candidate — deploy-or-substitute, unchanged).
+- Every certified table is memoised on `cx.key`, so a station in a new key builds its own tables.
+  Same-mode stations give identical tables by the isometry above; the cost is one extra build per
+  distinct key string.
+- `Placed` carries the key it was **minted** in (`Placed.local_key`, stamped by every minting site
+  and read by `to_notes`), so the speller letters a station's degree in that station's key — B♭ in
+  an F station, not A♯ in the home C (L017, finding #0179).
+
+**Not done here:** the pivot slot's `raised_natural_pcs` (the applied dominant's third, the minor
+leading tone) is still unsounded — a station in D minor sounds natural minor, with no C♯. That is
+the remaining chromatic channel, specified as `fingerprints_w8_weave.md` sec 4; it is a per-NOTE
+alteration and needs its own gate, because a raised note against a natural one in another voice is a
+vertical the certificate never covered.
+
+The grid-free path (`weave_plan.compose_example_a`, `weave_frame.realize_frame`, the A/B/C frames)
+passes no grid, so every block weaves in `cx.key` and that path is byte-identical.
+
 ---
 
 ## 3 · Data structures
@@ -249,6 +303,7 @@ weave_realise.realise_notes            driver entry: cx = complex_from_scoring; 
   └─ weaver.weave                       raw surface = the plan-driven itinerary + de-mud
        ├─ weaver._register_planned      attach the per-voice apex to cx (planned_apex)
        ├─ weaver_search.weave_itinerary the Step-3 backtracking assembler (an unplaceable fixed station refuses at once)
+       │    └─ weave_station_key.station_complex  cx re-keyed to the STATION (sec 2.5), per block
        │    ├─ weaver_exposition.exposition_candidates   staggered fugal exposition
        │    ├─ weaver_episode.march_candidates           voice-exchanged cell marches
        │    └─ weaver_station.entry_candidates           development entries (device-or-substitute)
@@ -259,6 +314,7 @@ weave_realise.realise_notes            driver entry: cx = complex_from_scoring; 
   └─ grammar_rest_pass                   register-graded fragmentation (Step 4)
   └─ gate_faults @ cx.compass            final full-surface gate (refuse on any hard fault)
 
+keys:     weave_station_key (station_key, station_complex — the block's key from the plan's grid)
 tables:   weaver_tables (orbit, admissible) · weave_entry (transposition, tonal-answer)
           weave_displace (displacement) · weave_stretto (stretto) · weave_episode (sequence models)
 seating:  weave_place (realized_midis, realize_line, seat_octave_for, seat_to_apex, min_apex_excursion)

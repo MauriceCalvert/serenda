@@ -1,6 +1,27 @@
 # Spec: fingerprints W8 — the woven sinfonia sounds the plan (#0411)
 
-**Status:** Specification, nothing built (2026-09-18). #0411's own session (`severity: high`, `scope:
+**Status:** PARTLY BUILT (2026-09-21). **Section 3's STATION KEY is built and landed** as
+`src/weave/weave_station_key.py` (+ `Placed.local_key`, `weave_itinerary(grid=...)`,
+`weaver_algorithm.md` sec 2.5), closing #0411's binding fault: each woven BLOCK is a real
+transposition to the key the plan's grid sounds at its onset, so a non-home station sounds its own
+scale (sinfonia C/1002 body: 0 of 30 bars carried a non-home pitch class, now 11 of 30). Three
+deliberate departures from what section 3 specified, each measured:
+
+1. The key is read **per BLOCK, not per note**. The grid holds sub-beat slots whose local key
+   differs from the bar's (C/1002 bar 2 flips to G for a sixteenth), and a per-note re-root would
+   re-key the material inside a single line. `realize_line_in_grid` / `station_midi` were therefore
+   not built; `weave_station_key.station_complex` re-keys the complex the block is drawn against,
+   and every existing minting site is unchanged.
+2. The **level axis is NOT retired**. `level_for_key(cx.key, entry.local_key)` self-cancels to 0 at
+   the station, so `_SUBSTITUTE_DELTAS` survives as the deploy-or-substitute ladder within the
+   station key -- additive, and it keeps the refusal behaviour that was measured to work.
+   `transposition_levels` / `level_feasible` / the tonal-answer repair therefore all stay live.
+3. `raised_natural_pcs` is **not** minted: section 4's stated-pivot channel is still owed, so a
+   minor station sounds natural minor (no C-sharp in a D minor station) and a `V/x` pivot slot is
+   still unsounded.
+
+Sections 2, 4, 5, 6 and 7 remain UNBUILT and their prerequisites (the corpus freeze, W1-W3) stand.
+Original status: specification, nothing built (2026-09-18). #0411's own session (`severity: high`, `scope:
 weave`, `rules: [D017]`, READY in the queue); this file and `algorithmic_fingerprints.md` are its
 brief. The common contract is `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`. The weave's
 design authority stays `docs/Tier3_Design/weave_solution_from_fable.md` + `nvoice_weave_realizer.md`

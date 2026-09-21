@@ -24,6 +24,12 @@ class Placed:
     degree: int
     role: str
     prov: str
+    # The KEY this note's (pitch, degree) was minted in -- the STATION key, which is the key the
+    # plan sounds at this onset and need NOT be the piece's home key (#0411: a woven block is a
+    # REAL transposition to its station, not a diatonic rotation inside the home scale). Empty on
+    # a note whose minter named no key; ``to_notes`` then falls back to the caller's key, which
+    # keeps the grid-free frame/prototype path byte-identical.
+    local_key: str = ""
 
     @property
     def off(self) -> Fraction:
@@ -31,9 +37,12 @@ class Placed:
 
 
 def to_notes(placed: list[Placed], key: str) -> list[Note]:
-    """The ``common.domain.Note`` surface the gate and the writer read (provenance dropped)."""
+    """The ``common.domain.Note`` surface the gate and the writer read (provenance dropped). Each
+    note carries the key it was MINTED in (``Placed.local_key``), so the speller letters a station's
+    degree in that station's own key instead of re-deriving it from the home key (L017 single source
+    of truth, finding #0179); ``key`` is the fallback for a note minted without one."""
     return [Note(pitch=p.pitch, onset=p.onset, duration=p.duration, voice=p.voice,
-                 degree=p.degree, local_key=key) for p in placed]
+                 degree=p.degree, local_key=p.local_key or key) for p in placed]
 
 
 def surface_sorted(placed: list[Placed]) -> list[Placed]:

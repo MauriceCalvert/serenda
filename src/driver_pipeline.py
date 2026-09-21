@@ -270,11 +270,13 @@ def _gate_and_score(
     voice-crossing check is scoped on the same body topology (#0103). The scorer's
     hard-fault count is ERRORS only (D012 tiers); warnings stay in the trace.
 
-    ``woven`` marks the weave-realised surface (weave_realizer_wiring): it does not follow the
-    plan's TONAL harmonic grid -- it transports the certified triple by a diatonic level within the
-    home scale (a modal journey), certified by counterpoint, not by chord conformance -- so the
-    grid-conformance checks (chord_not_stated / unwarranted_chromatic against the planned slots) do
-    not apply and the grid is passed as None. By the same token the surface is laid as ONE
+    ``woven`` marks the weave-realised surface (weave_realizer_wiring). It reads the grid's KEY
+    JOURNEY -- each block is a real transposition to the key the grid sounds at its onset, so the
+    planned journey is heard (#0411, weave_station_key) -- but not the grid's per-slot CHORDS: it
+    transports a certified triple, so its verticals answer to counterpoint, not to chord
+    conformance, and it does not yet mint a slot's ``raised_natural_pcs``
+    (fingerprints_w8_weave.md sec 4). So the grid-conformance checks (chord_not_stated /
+    unwarranted_chromatic against the planned slots) do not apply and the grid is passed as None. By the same token the surface is laid as ONE
     continuous body, not rendered span-by-span, so the R016 span-boundary check does not apply
     (a stretto follower legitimately runs past its lead's entry bar); ``spans`` is still passed for
     the crossing/unison exemptions and D012 severities. Range and the counterpoint checks still gate."""

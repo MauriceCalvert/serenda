@@ -160,11 +160,14 @@ He names the tonal treadmill the binding fault: fixing only the merged voices le
 (The author's own inline read, written before this arrived, found the same register faults and is superseded.)
 
 **Chaz.**
-- Treadmill (no accidentals, subject on G seven times, identical episodes). Not this change: the woven surface
-  transports the certified triple by a diatonic level inside the home scale (`driver_pipeline._gate_and_score`,
-  "a modal journey"), so the planned journey C-G-Dm-C sounds without a raised degree; the entry levels and the
-  episode sequence models come from `weave.weaver` / `weaver_episode`. The approved trio anchor has the same
-  subject levels, the same episode shape and no accidentals.
+- Treadmill (no accidentals, subject on G seven times, identical episodes). Not this change: at the time of this
+  read the woven surface transported the certified triple by a diatonic level inside the home scale, so the
+  planned journey C-G-Dm-C sounded without a raised degree; the entry levels and the episode sequence models
+  come from `weave.weaver` / `weaver_episode`. The approved trio anchor has the same subject levels, the same
+  episode shape and no accidentals. **Since 2026-09-21 (#0411) each block is realised in its STATION KEY** --
+  a real transposition to the key the plan's grid sounds at that onset (`weave.weave_station_key`,
+  `weaver_algorithm.md` sec 2.5) -- so a non-home station now sounds its own scale. The episode SHAPE and the
+  literal recapitulation are untouched by that change.
 - Upper-voice unisons in bars 7, 16, 24 and the bar-2 unison: weave material, identical in the trio anchor.
   The 32nd E4 (bar 12): the wind breath pass (`playability.breath`) on the flute, also in the trio (bar 26).
 - Lower-voice merges, the middle track jumping octaves, no bass under bars 5 and 17-18: consort-induced -- see

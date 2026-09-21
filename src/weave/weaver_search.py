@@ -21,10 +21,11 @@ from dataclasses import dataclass
 from fractions import Fraction
 from functools import partial
 
-from common.domain import EntrySpec
+from common.domain import EntrySpec, HarmonicGrid
 from weave.weave_complex import WeaveComplex
 from weave.weave_gate import gate_faults
 from weave.weave_note import Placed, surface_sorted, to_notes
+from weave.weave_station_key import station_complex
 from weave.weaver_episode import march_candidates
 from weave.weaver_exposition import exposition_candidates
 from weave.weaver_station import entry_candidates
@@ -86,45 +87,54 @@ def _next_chunk(cursor: Fraction, target: Fraction, half: Fraction) -> tuple[Fra
 
 
 def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: list[Placed],
-              k: int, used: frozenset, budget: list[int]) -> list[Placed] | Unplaceable | None:
+              k: int, used: frozenset, budget: list[int],
+              grid: HarmonicGrid | None) -> list[Placed] | Unplaceable | None:
     """Step-3 global gate-repair as a backtracking first-fit. ``k`` is the next development entry to
     place (the tail follows ``k == len(entries)``). At each step: fill the gap toward the next block
     with a MARCH (its whole certified model table, novelty-guarded), else place the ENTRY (its whole
     certified candidate progression). Keep the first candidate that leaves the surface clean AND lets
     the rest assemble; else advance it, and on exhaustion backtrack to the offending earlier block.
     ``None`` when no clean assembly exists within the node budget -- the honest refuse; ``Unplaceable``
-    when a fixed station (an exposition step, an entry) proves that none exists at all."""
+    when a fixed station (an exposition step, an entry) proves that none exists at all.
+
+    Every block's candidates are drawn against its STATION complex (``weave_station_key``): ``cx``
+    read in the key the plan sounds at that block's onset, so the block is a REAL transposition to
+    its station and sounds the station's own scale (#0411). ``cx`` itself stays the HOME complex --
+    the compass, the metre and the surface gate are key-independent."""
     n: int = len(cx.lines)
     bar: Fraction = Fraction(cx.metre[0], cx.metre[1])
     half: Fraction = bar / 2
     if k < n:
         onset: Fraction = (entries[k].bar - 1) * bar
-        stream = exposition_candidates(cx=cx, entries=entries, k=k, onset=onset, used=used)
+        at: WeaveComplex = station_complex(cx=cx, grid=grid, onset=onset)
+        stream = exposition_candidates(cx=at, entries=entries, k=k, onset=onset, used=used)
         fixed: Fixed = (f"exposition step {k + 1} (bar {entries[k].bar})", partial(
-            exposition_candidates, cx=cx, entries=entries, k=k, onset=onset, used=frozenset()))
-        return _try(cx, entries, body_bars, prefix, k + 1, used, budget, stream, fixed)
+            exposition_candidates, cx=at, entries=entries, k=k, onset=onset, used=frozenset()))
+        return _try(cx, entries, body_bars, prefix, k + 1, used, budget, stream, fixed, grid)
     cursor: Fraction = _end(prefix)
     target: Fraction = (entries[k].bar - 1) * bar if k < len(entries) else body_bars * bar
     chunk = _next_chunk(cursor, target, half)
     if chunk is not None:
         onset, copies = chunk
         direction: int = -1 if int(onset / half) % 2 == 0 else 1  # lawcheck: L028 half-bar index parity, a plain count not a musical unit
-        stream = march_candidates(cx=cx, onset=onset, copies=copies, direction=direction,
-                                  seed=int(onset / half), used=used)
-        return _try(cx, entries, body_bars, prefix, k, used, budget, stream, None)
+        stream = march_candidates(cx=station_complex(cx=cx, grid=grid, onset=onset), onset=onset,
+                                  copies=copies, direction=direction, seed=int(onset / half),
+                                  used=used)
+        return _try(cx, entries, body_bars, prefix, k, used, budget, stream, None, grid)
     if k >= len(entries):
         return prefix
     entry: EntrySpec = entries[k]
-    stream = entry_candidates(cx=cx, entry=entry, onset=target, used=used)
+    at = station_complex(cx=cx, grid=grid, onset=target)
+    stream = entry_candidates(cx=at, entry=entry, onset=target, used=used)
     fixed = (f"the bar-{entry.bar} {entry.treatment} entry ({entry.local_key}, subject in voice "
-             f"{entry.lead_voice})", partial(entry_candidates, cx=cx, entry=entry, onset=target,
+             f"{entry.lead_voice})", partial(entry_candidates, cx=at, entry=entry, onset=target,
                                             used=frozenset()))
-    return _try(cx, entries, body_bars, prefix, k + 1, used, budget, stream, fixed)
+    return _try(cx, entries, body_bars, prefix, k + 1, used, budget, stream, fixed, grid)
 
 
 def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: list[Placed],
          next_k: int, used: frozenset, budget: list[int], stream: Candidates,
-         fixed: Fixed | None) -> list[Placed] | Unplaceable | None:
+         fixed: Fixed | None, grid: HarmonicGrid | None) -> list[Placed] | Unplaceable | None:
     """Take the first candidate ``(block, coord)`` from ``stream`` that keeps the surface clean and
     lets the rest assemble; else advance. Records the coordinate so the novelty rule holds. A result
     that is not ``None`` -- the surface, or an ``Unplaceable`` from deeper in -- returns at once.
@@ -142,7 +152,8 @@ def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: lis
             return None
         if not _clean_with(cx, prefix, block):
             continue
-        done = _assemble(cx, entries, body_bars, prefix + block, next_k, used | {coord}, budget)
+        done = _assemble(cx, entries, body_bars, prefix + block, next_k, used | {coord}, budget,
+                         grid)
         if done is not None:
             return done
     if drawn or fixed is None:
@@ -153,16 +164,21 @@ def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: lis
 
 def weave_itinerary(
     *, cx: WeaveComplex, entries: list[EntrySpec], body_bars: int,
+    grid: HarmonicGrid | None = None,
 ) -> list[Placed] | None:
     """The woven body surface for a bare entry itinerary against ``cx`` (pre-fragmentation, pre-gate),
     assembled by the Step-3 global gate-repair. The engine core: ``weaver.weave`` adapts a
     ``FormalPlan`` onto it, and a concocted reference plan drives it directly. Returns ``None`` -- the
     HONEST REFUSE -- when no gate-clean assembly exists in budget, or when a fixed station has no
     candidate at all (logged, naming the station): the complex does not admit this itinerary. The
-    driver then SUBSTITUTES the next pool subject (operator ruling 2026-08-31)."""
+    driver then SUBSTITUTES the next pool subject (operator ruling 2026-08-31).
+
+    ``grid`` is the plan's harmonic grid -- the carrier of the key journey, which decides each
+    block's STATION key (#0411). Omitting it weaves every block in ``cx.key``, the pre-station
+    behaviour the grid-free frame/prototype path keeps."""
     n: int = len(cx.lines)
     assert len(entries) >= n, f"exposition needs >= {n} entries, itinerary has {len(entries)}"
-    surface = _assemble(cx, entries, body_bars, [], 0, frozenset(), [_NODE_CAP])
+    surface = _assemble(cx, entries, body_bars, [], 0, frozenset(), [_NODE_CAP], grid)
     if isinstance(surface, Unplaceable):
         _logger.info(
             "weave: %s has no candidate for this complex (%s) under any earlier choice -- the "

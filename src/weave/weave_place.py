@@ -62,7 +62,7 @@ def realize_line(
             out.append(Placed(
                 pitch=midi + (ficta or {}).get(i, 0), onset=onset + local,
                 duration=line.durations[i], voice=voice, degree=(pos % 7) + 1,
-                role=role, prov=f"{prov}.n{i}"))
+                role=role, prov=f"{prov}.n{i}", local_key=key))
         local += line.durations[i]
     return out
 
@@ -163,5 +163,5 @@ def place_stack(
         out.append(Placed(
             pitch=note.pitch, onset=note.onset + onset, duration=note.duration,
             voice=note.voice, degree=note.degree, role=roles[line_id],
-            prov=f"{prov}/v{note.voice}:{roles[line_id]}@{level:+d}"))
+            prov=f"{prov}/v{note.voice}:{roles[line_id]}@{level:+d}", local_key=key))
     return out

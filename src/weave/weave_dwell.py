@@ -96,7 +96,8 @@ def dwell_note(
     compass: dict[int, Band] = dict.fromkeys({p.voice for p in surface} | {voice}, FULL_MIDI_RANGE)
     for pitch in dwell_candidates(key=key, lane=lane, harmony=harmony, prev=prev):
         note: Placed = Placed(pitch=pitch, onset=onset, duration=duration, voice=voice,
-                              degree=degree_of(key, pitch), role="dwell", prov=prov)
+                              degree=degree_of(key, pitch), role="dwell", prov=prov,
+                              local_key=key)
         if not gate_faults(notes=to_notes(surface_sorted(surface + [note]), key), metre=metre,
                            compass=compass):
             return note

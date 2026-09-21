@@ -34,7 +34,7 @@ _EMPTY_BAR: int = 7
 
 
 def _try_station(stream: list, fixed) -> list[Placed] | Unplaceable | None:
-    return _try(_CX, _ITINERARY, _BODY_BARS, [], 3, frozenset(), [100], iter(stream), fixed)
+    return _try(_CX, _ITINERARY, _BODY_BARS, [], 3, frozenset(), [100], iter(stream), fixed, None)
 
 
 def check_a_fixed_station_with_no_candidate_is_unplaceable() -> None:
@@ -65,7 +65,7 @@ def check_an_unplaceable_from_deeper_returns_without_drawing_again(monkeypatch) 
             yield _BLOCK, ("coord", i)
     monkeypatch.setattr(weaver_search, "_clean_with", lambda cx, prefix, block: True)
     monkeypatch.setattr(weaver_search, "_assemble", lambda *args: Unplaceable(station="deeper"))
-    got = _try(_CX, _ITINERARY, _BODY_BARS, [], 3, frozenset(), [100], stream(), None)
+    got = _try(_CX, _ITINERARY, _BODY_BARS, [], 3, frozenset(), [100], stream(), None, None)
     assert got == Unplaceable(station="deeper"), got
     assert drawn == [0], drawn
 

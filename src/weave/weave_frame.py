@@ -102,14 +102,16 @@ def _tone_placed(cx: WeaveComplex, op: Tone) -> Placed:
     octave_base: int = _MIDI_OCTAVE * (op.octave + 1)  # lawcheck: L028 pitch arithmetic (semitones/octave) -- not one of L028's five units
     pitch: int = octave_base + NATURAL_PC[NOTE_LETTERS[op.letter]] + op.alt
     return Placed(pitch=pitch, onset=op.onset, duration=op.duration, voice=op.voice,
-                  degree=_tone_degree(cx, op.letter), role="tone", prov="tone")
+                  degree=_tone_degree(cx, op.letter), role="tone", prov="tone",
+                  local_key=cx.key)
 
 
 def _reclipped(p: Placed, duration: Fraction) -> Placed:
     assert 0 < duration < p.duration, (
         f"clip at {p.onset} v{p.voice}: {duration} not a shortening of {p.duration}")
     return Placed(pitch=p.pitch, onset=p.onset, duration=duration, voice=p.voice,
-                  degree=p.degree, role=p.role, prov=p.prov + "+clip")
+                  degree=p.degree, role=p.role, prov=p.prov + "+clip",
+                  local_key=p.local_key)
 
 
 def _apply_clips(placed: list[Placed], clips: tuple[Clip, ...]) -> list[Placed]:
