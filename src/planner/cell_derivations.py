@@ -52,12 +52,28 @@ def derivation_name(*, cell: GestureCell, head: GestureCell) -> "str | None":
 
 def draw_derived_companion(
     *, head: GestureCell, rng: random.Random, admits: Callable[[GestureCell], bool],
+    prefer: "Callable[[GestureCell], bool] | None" = None,
 ) -> Derivation:
     """One admissible derivation, drawn on the caller's stream. Refuses loudly when none of the
     head's derivations is admissible (L021): the fix is the head's draw or the seat, never a
-    silent head-only ground."""
+    silent head-only ground.
+
+    *prefer* ranks the admissible derivations the caller would rather have -- the HEAD's own
+    anti-blandness rule (`device_schedule_cells.is_bland`), passed in so this module keeps its one
+    direction of dependency. A preference, never a filter: with nothing preferred the draw takes the
+    whole admissible set, so no head can be left companionless by a ranking.
+
+    **Why it exists** (#0508). This was a uniform `rng.choice` while the head's pool draw was
+    ranked against blandness and gated by `_interesting`. The asymmetry never showed because the
+    companion used to be a near-copy of a head that had already passed both; the moment #0508's
+    contour rule pushed the draw onto the genuinely different derivations, it reached `run+`/`run-`
+    -- a short uniform stepwise run -- and a run restated three times in a bar IS a literal
+    pitch-and-duration repeat the checker faults. Ranking it is the fix at source; ordering the
+    draw without saying what it should prefer would have been the knob."""
     admissible = [d for d in derived_companions(head=head) if admits(d[1])]
     assert admissible, (
-        f"no derivation of the head {head.intervals} is admissible as its companion (distinct, at "
-        f"the piece's currency, seatable); the head's own draw or the figure compass is the fix")
-    return rng.choice(admissible)
+        f"no derivation of the head {head.intervals} is admissible as its companion (its contour "
+        f"turns over, at the piece's currency, seatable); the head's own draw or the figure "
+        f"compass is the fix")
+    preferred = [d for d in admissible if prefer(d[1])] if prefer is not None else []
+    return rng.choice(preferred or admissible)

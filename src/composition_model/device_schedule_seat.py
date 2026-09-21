@@ -30,7 +30,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
-from composition_model.device_schedule_cells import CELL_KIND_FIGURE, draw_cell
+from composition_model.device_schedule_cells import CELL_KIND_FIGURE, draw_cell, is_bland
 from composition_model.device_schedule_currency import (
     cell_currency,
     feasible_currencies,
@@ -91,15 +91,44 @@ _FIGURE_RNG_SALT: int = 0xF1607     # the ground's figure-schedule stream (head 
 _COMPANION_RNG_SALT: int = 0xC0FACE  # the companion-cell stream (a second seatable cell)
 
 
+def _contour(cell: GestureCell) -> tuple[int, ...]:
+    """The cell's CONTOUR: the sign of each interval, which is what the ear segments on. Two cells
+    with one contour are one gesture however their step sizes differ."""
+    return tuple((i > 0) - (i < 0) for i in cell.intervals)
+
+
 def companion_admits(
     *, cell: GestureCell, head: GestureCell, currency: str, seats: "Callable[[GestureCell], bool]",
 ) -> bool:
-    """Whether *cell* may be the ground's COMPANION: a cell other than the head, at the piece's
-    governing *currency*, that seats. Constrained AT SOURCE (prelude_break_plan.md A1): the draw used
-    to PREFER the currency and then drop, silently, a companion drawn at another one -- so a prelude
-    planned to alternate two figures ran one and nothing said so. Now the draw sees only admissible
-    cells and refuses loudly (draw_cell's gate toll) when none exists."""
-    return cell != head and cell_currency(cell) == currency and seats(cell)
+    """Whether *cell* may be the ground's COMPANION: a cell whose CONTOUR TURNS OVER against the
+    head's, at the piece's governing *currency*, that seats. Constrained AT SOURCE
+    (prelude_break_plan.md A1): the draw used to PREFER the currency and then drop, silently, a
+    companion drawn at another one -- so a prelude planned to alternate two figures ran one and
+    nothing said so. Now the draw sees only admissible cells and refuses loudly (draw_cell's gate
+    toll) when none exists.
+
+    **Distinctness is a CONTOUR test over the OVERLAP, and that is measured, not chosen** (#0508,
+    operator ruling 2026-09-21: *a second figure is required per piece*). The rule was `cell !=
+    head`, a tuple inequality, and it delivered nothing: seed 1001's head `(-7, 7, -7)` drew the
+    companion `(-6, 7, -7)` -- one interval nudged one step, the same gesture -- and 25 of 30 drawn
+    preludes ended with both their figures in a single shape class. Bob heard one figure for
+    thirty-nine of forty-one bars and he was right.
+
+    Two candidate rules were measured and REFUTED before this one, and neither may be re-proposed:
+
+    * **A different SHAPE class.** No derivation of a scale head changes its shape class, so the
+      gate empties for 9 of motion_preludes' 37 cells and 5 of preludes' 21. A gate that can empty
+      is a bug.
+    * **Whole-tuple contour inequality.** Refuted by a confirming compose: it refused the
+      `(-6, 7, -7)` nudge and then admitted `(-7, 7, -7, 1)` -- the head SUBDIVIDED -- because a
+      length change alone makes two tuples unequal. Comparing over the overlap is the rule that
+      holds.
+
+    Non-empty by construction: `invert_cell` negates every interval, and a drawable cell has no
+    repeated pitch (`_interesting`), so the inversion's contour differs at every position."""
+    n: int = min(len(cell.intervals), len(head.intervals))
+    turns_over: bool = _contour(cell)[:n] != _contour(head)[:n]
+    return turns_over and cell_currency(cell) == currency and seats(cell)
 
 
 def _figure_slots(
@@ -222,7 +251,8 @@ def seat_spun_cell(
         # companion's own stream; an unrelated second cell is no longer drawn. Refuses loudly.
         _verb, companion = draw_derived_companion(
             head=head, rng=random.Random(brief.seed + _COMPANION_RNG_SALT),
-            admits=lambda c: companion_admits(cell=c, head=head, currency=currency, seats=seats))
+            admits=lambda c: companion_admits(cell=c, head=head, currency=currency, seats=seats),
+            prefer=lambda c: not is_bland(c))
     if companion is None:
         return [
             f if f.spun_cell is None

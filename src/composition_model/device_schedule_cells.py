@@ -111,11 +111,17 @@ def _load_vocab(path: Path) -> tuple[SourcedCell, ...]:
     return got
 
 
-def _is_bland(cell: GestureCell) -> bool:
+def is_bland(cell: GestureCell) -> bool:
     """The operator's 'bland by construction': a running figure with NO salient leap (nothing a
     fifth or wider, `_FIGURE_LEAP_STEPS`) AND no rhythm variation (one duration throughout). A
     leap or a rhythm change is what lifts a cell above the flat scalar run; a cell with neither is
-    demoted at the draw so a seed reaches for it only when every interesting cell fails a gate."""
+    demoted at the draw so a seed reaches for it only when every interesting cell fails a gate.
+
+    PUBLIC since #0508: the head's pool draw is not the only draw that owes the operator's ruling
+    an answer. The COMPANION's derivation draw was a uniform `rng.choice` over the admissible
+    derivations with no notion of blandness at all, and that asymmetry never showed only because
+    the companion used to be a near-copy of a head that had already passed this ranking. One rule,
+    both draws (L002)."""
     has_leap: bool = any(abs(i) >= _FIGURE_LEAP_STEPS for i in cell.intervals)
     has_rhythm_variety: bool = len(set(cell.durations)) > 1
     return not (has_leap or has_rhythm_variety)
@@ -131,7 +137,7 @@ def _variety_first(pool: list[SourcedCell]) -> list[SourcedCell]:
     cross-seed variety density-first lost by always preferring the one densest cell (the uniform
     scalar run) -- and within the bland tier. Every cell stays present and reachable, so none of
     the three gates below can be emptied by this: it is a sort, not a fourth gate."""
-    return sorted(pool, key=lambda row: _is_bland(row[1]))
+    return sorted(pool, key=lambda row: is_bland(row[1]))
 
 
 def _interesting(cell: GestureCell) -> bool:

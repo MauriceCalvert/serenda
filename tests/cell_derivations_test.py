@@ -46,8 +46,21 @@ def check_the_draw_takes_only_admissible_derivations_and_refuses_none() -> None:
         draw_derived_companion(head=_HEAD, rng=random.Random(1), admits=lambda c: False)
 
 
-def check_phase_slots_alternate_from_the_head_per_ground() -> None:
+def check_phase_slots_alternate_from_the_head_across_the_piece() -> None:
+    """The head/companion parity counts PHASES through the whole piece, not from the top of each
+    ground (#0508). Here the first ground's three phases run HEAD, COMPANION, HEAD, and the second
+    ground's single phase is the FOURTH phase, so it is a COMPANION."""
     slots = phase_figure_slots(grounds=[[(1, 5), (6, 4), (10, 6)], [(19, 3)]])
     assert [slots[b] for b in (1, 5, 6, 9, 10, 15, 19)] == [
-        FIGURE_HEAD, FIGURE_HEAD, FIGURE_COMPANION, FIGURE_COMPANION, FIGURE_HEAD, FIGURE_HEAD, FIGURE_HEAD]
+        FIGURE_HEAD, FIGURE_HEAD, FIGURE_COMPANION, FIGURE_COMPANION, FIGURE_HEAD, FIGURE_HEAD,
+        FIGURE_COMPANION]
     assert phase_figure_slots(grounds=[]) == {}
+
+
+def check_a_ground_split_into_single_phase_grounds_still_gets_a_companion() -> None:
+    """THE REJECT FIXTURE for the per-ground parity. A skipped climax or liquidation panel breaks
+    one multi-phase ground into two single-phase grounds; the old per-ground restart made BOTH of
+    them all-head, so the piece silently ran one figure end to end (2 of 30 drawn preludes). Counted
+    across the piece, the second is a companion."""
+    slots = phase_figure_slots(grounds=[[(1, 4)], [(9, 4)]])
+    assert slots[1] == FIGURE_HEAD and slots[9] == FIGURE_COMPANION

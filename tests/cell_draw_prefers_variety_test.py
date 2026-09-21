@@ -29,7 +29,7 @@ from fractions import Fraction
 from common.domain import GestureCell
 from composition_model.device_schedule_cells import (
     _FIGURE_LEAP_STEPS,
-    _is_bland,
+    is_bland,
     _variety_first,
 )
 
@@ -62,23 +62,23 @@ def check_leap_threshold_is_a_fifth() -> None:
 
 def check_a_uniform_scalar_run_is_bland() -> None:
     """The 847 shape: uniform rhythm, no leap. This is the cell the ear rejected."""
-    assert _is_bland(_SCALAR_UNIFORM)
+    assert is_bland(_SCALAR_UNIFORM)
 
 
 def check_a_fourth_is_figuration_not_a_leap() -> None:
     """THE REJECT FIXTURE for the threshold. A uniform cell whose WIDEST skip is a fourth is still
     bland -- a leap threshold of a third or a fourth would wrongly rank it as interesting."""
-    assert _is_bland(_FOURTH_UNIFORM)
+    assert is_bland(_FOURTH_UNIFORM)
 
 
 def check_a_leap_lifts_a_uniform_cell() -> None:
     """A fifth-wide leap earns a uniform-rhythm cell its place in the shuffled draw."""
-    assert not _is_bland(_LEAPY_UNIFORM)
+    assert not is_bland(_LEAPY_UNIFORM)
 
 
 def check_a_rhythm_change_lifts_a_scalar_cell() -> None:
     """A rhythm change earns a wholly stepwise cell its place -- the other interest signal."""
-    assert not _is_bland(_RHYTHM_VARIED)
+    assert not is_bland(_RHYTHM_VARIED)
 
 
 def check_interesting_ranks_before_bland() -> None:

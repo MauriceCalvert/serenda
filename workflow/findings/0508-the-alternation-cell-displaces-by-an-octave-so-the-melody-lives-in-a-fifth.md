@@ -103,3 +103,54 @@ the wrong-note-gets-the-length rule broken for every other figure.
 Consequence, accepted: every prelude's figure schedule moves; ear check after.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+## HALF TWO is BUILT, and it works (2026-09-21)
+
+Baseline first, on this tree, because the population has moved since the 2026-09-21 attempt:
+**`prelude --affect klage`, seeds 1001-1020, is 17 of 20 error-clean.** The three errors -- 1006,
+1007, 1015 -- are ALL one class, `unwarranted_chromatic` on a raised natural 6th or 7th in a minor
+key. That is the baseline any attempt must not lose ground against.
+
+Half two is the ruling's *"a second figure is required per piece"*. Three parts, and the third is
+the follow-on fault the previous attempt stopped on:
+
+1. **Distinctness is a CONTOUR test over the OVERLAP.** `companion_admits` requires the companion's
+   contour to TURN OVER against the head's. The old rule was `cell != head`, a tuple inequality, and
+   it delivered nothing: seed 1001's head `(-7, 7, -7)` drew `(-6, 7, -7)` -- one interval nudged
+   one step, the same gesture -- and 25 of 30 drawn preludes ended with both figures in a single
+   shape class. Non-empty by construction: `invert_cell` negates every interval and a drawable cell
+   has no repeated pitch, so the inversion's contour differs at every position.
+2. **Reach.** `phase_figure_slots` runs its head/companion parity across the PIECE rather than
+   restarting per ground, so a ground split by a skipped climax or liquidation panel can no longer
+   become two all-head grounds with no companion at all -- that was 2 of 30 preludes silently
+   running one figure end to end.
+3. **The companion draw answers to the head's own anti-blandness.** `draw_derived_companion` takes a
+   `prefer` callable and the seat passes `device_schedule_cells.is_bland` (made public: one rule,
+   two draws). The companion draw was a uniform `rng.choice` while the head's was ranked and gated
+   -- an asymmetry that never showed only because the companion used to be a near-copy of a head
+   that had already passed both.
+
+Two candidate distinctness rules were measured and REFUTED before this one, and neither may be
+re-proposed; both now carry reject fixtures in
+`tests/device_schedule_companion_seat_test.py`:
+
+* **A different SHAPE class.** No derivation of a scale head changes its shape class, so the gate
+  empties for 9 of motion_preludes' 37 cells and 5 of preludes' 21. A gate that can empty is a bug.
+* **Whole-tuple contour inequality.** It refuses the `(-6, 7, -7)` nudge and then ADMITS
+  `(-7, 7, -7, 1)` -- the head SUBDIVIDED -- because a length change alone makes two tuples unequal.
+
+**Evidence that it works.** Seed 33's companion is now the head's inversion
+`(-2, 3, -3, 2, -2, 4, -4, 3, -3, 2, -2)`; seed 1018's is an inversion-family cell
+`(-3, -2, 6, -4, -2, 6, -4, -1, 6, -2, -4)` and NOT the `run+` the previous attempt was pushed onto,
+so part 3 held. Half two touches only the DRAW, never the realiser, so its draw behaviour is
+identical with or without half one.
+
+**Measured in ISOLATION, on the metre gate plus half two and nothing else:** `prelude --affect
+klage`, seeds 1001-1020, is **18 of 20 error-clean against the 17/20 baseline.** It gains a seed and
+introduces none. The two that remain, 1007 and 1015, are the pre-existing `unwarranted_chromatic`
+class, untouched.
+
+That isolation also CORRECTS an attribution: seed 1006 is repaired by half two alone, so the
+speller repair built alongside half one is NOT what fixed it -- the figure schedule moving is. Half
+two touches only the DRAW, never the realiser, so it is separable from half one by construction and
+now by measurement.

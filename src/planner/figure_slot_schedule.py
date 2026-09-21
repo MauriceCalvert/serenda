@@ -68,16 +68,25 @@ def plan_figure_runs(*, bars: int, rng: random.Random) -> tuple[int, ...]:
 
 def phase_figure_slots(*, grounds: list[list[tuple[int, int]]]) -> dict[int, int]:
     """The per-bar figure slot map assigned per journey PHASE (prelude_break_plan.md B2, operator
-    decision 9: one texture per phase): each swap ground is handed as its spine-split sub-blocks --
-    a sub-block is one phase's stretch of the ground -- and they alternate HEAD / COMPANION from
-    the head, so a new phase is a new figure and the head returns on the one after. No RNG: the
-    phases are the spine's, drawn upstream. A single-phase ground stays all-head."""
+    decision 9: one texture per phase): every swap ground is handed as its spine-split sub-blocks --
+    a sub-block is one phase's stretch of a ground -- and they alternate HEAD / COMPANION from the
+    head, so a new phase is a new figure and the head returns on the one after. No RNG: the phases
+    are the spine's, drawn upstream.
+
+    **The parity runs across the PIECE, not per ground** (#0508, operator ruling 2026-09-21: *a
+    second figure is required per piece*). It used to restart at each ground, so a piece whose one
+    four-phase ground was split by a skipped climax or liquidation panel became two single-phase
+    grounds -- each all-head, and the companion never appeared at all. That was 2 of 30 drawn
+    preludes silently running one figure end to end. Counting phases through the whole piece cannot
+    produce that: a second phase anywhere is a companion."""
     slots: dict[int, int] = {}
+    phase: int = 0
     for sub_blocks in grounds:
-        for k, (start, bars) in enumerate(sub_blocks):
-            slot: int = FIGURE_COMPANION if k % 2 else FIGURE_HEAD  # lawcheck: L028 phase parity, not a bar clock
+        for start, bars in sub_blocks:
+            slot: int = FIGURE_COMPANION if phase % 2 else FIGURE_HEAD  # lawcheck: L028 phase parity, not a bar clock
             for bar in range(start, start + bars):
                 slots[bar] = slot
+            phase += 1
     return slots
 
 

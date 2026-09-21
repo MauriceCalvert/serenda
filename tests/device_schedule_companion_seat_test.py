@@ -76,22 +76,53 @@ def check_per_span_fields_are_preserved() -> None:
 
 # --- the companion draw's admission (prelude break plan A1, 2026-09-16) ------------------------
 
-def check_companion_admits_only_a_distinct_seatable_cell_at_the_currency() -> None:
-    """The companion is drawn among ADMISSIBLE cells only: not the head, at the piece's governing
-    currency, and seatable. Each refusal is a state the old draw let through and then dropped
-    silently (an off-currency companion) or never checked (the head itself)."""
+def check_companion_admits_only_a_contour_turning_seatable_cell_at_the_currency() -> None:
+    """The companion is drawn among ADMISSIBLE cells only: its CONTOUR turns over against the
+    head's, at the piece's governing currency, and seatable. Each refusal is a state the old draw
+    let through and then dropped silently (an off-currency companion) or never checked (the head
+    itself, and -- #0508 -- the head barely nudged)."""
     from fractions import Fraction
 
     from composition_model.device_schedule_seat import companion_admits
 
     sixteenth = GestureCell(intervals=(2, 3, -5, 2, 3), durations=(Fraction(1, 16),) * 5 + (Fraction(3, 16),))
     eighth = GestureCell(intervals=(2, -1, 2), durations=(Fraction(1, 8),) * 4)
-    other16 = GestureCell(intervals=(1, 1, -2, 1), durations=(Fraction(1, 16),) * 5)
+    turned = GestureCell(intervals=(-2, -3, 5, -2, -3), durations=(Fraction(1, 16),) * 5 + (Fraction(3, 16),))
     admits = lambda c, seats: companion_admits(cell=c, head=sixteenth, currency="16th", seats=seats)
-    assert admits(other16, lambda c: True)
+    assert admits(turned, lambda c: True)
     assert not admits(sixteenth, lambda c: True), "the head is not its own companion"
     assert not admits(eighth, lambda c: True), "an off-currency cell is refused at source, not dropped later"
-    assert not admits(other16, lambda c: False), "an unseatable cell is refused"
+    assert not admits(turned, lambda c: False), "an unseatable cell is refused"
+
+
+def check_a_cell_of_the_heads_own_contour_is_refused() -> None:
+    """THE REJECT FIXTURE for the contour rule (#0508). `cell != head` was a tuple inequality, so
+    seed 1001's head `(-7, 7, -7)` drew the companion `(-6, 7, -7)` -- one interval nudged one step,
+    the same gesture -- and Bob heard one figure for thirty-nine of forty-one bars. Same contour,
+    different numbers, must be refused."""
+    from fractions import Fraction
+
+    from composition_model.device_schedule_seat import companion_admits
+
+    durs = (Fraction(1, 16), Fraction(3, 16), Fraction(1, 16), Fraction(3, 16))
+    head = GestureCell(intervals=(-7, 7, -7), durations=durs)
+    nudged = GestureCell(intervals=(-6, 7, -7), durations=durs)
+    assert not companion_admits(cell=nudged, head=head, currency="16th", seats=lambda c: True)
+
+
+def check_a_subdivision_of_the_head_is_refused_over_the_overlap() -> None:
+    """THE SECOND REJECT FIXTURE (#0508). Whole-tuple contour inequality was measured and refuted:
+    it refuses the nudge above and then ADMITS `(-7, 7, -7, 1)`, the head with one note more,
+    because a length change alone makes two tuples unequal. The comparison runs over the OVERLAP,
+    so a subdivision of the same gesture is still the same gesture."""
+    from fractions import Fraction
+
+    from composition_model.device_schedule_seat import companion_admits
+
+    durs = (Fraction(1, 16), Fraction(3, 16), Fraction(1, 16), Fraction(3, 16))
+    head = GestureCell(intervals=(-7, 7, -7), durations=durs)
+    longer = GestureCell(intervals=(-7, 7, -7, 1), durations=durs + (Fraction(1, 16),))
+    assert not companion_admits(cell=longer, head=head, currency="16th", seats=lambda c: True)
 
 
 def check_merged_grounds_join_the_spine_split_trade_and_break_at_panels() -> None:
