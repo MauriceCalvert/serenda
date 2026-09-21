@@ -187,3 +187,28 @@ beat, 11 of 11. **So the law is not "fewer repeats" -- it is that a repeat run i
 open-string figure or it is nothing.** His first fault is #0513's (no figure), and nothing in this
 session changed a note, so this is a baseline read rather than a verification: it raises the finding's
 priority and settles its shape, it does not release anything.
+
+## Corroborated by the ear, and it is now the genre's top fault (2026-09-21)
+
+#0513 landed -- the cello prelude draws one principal figure and holds it over stretches -- and blind
+Bob, on an error-clean seed 1006, released that fault (*"Is there a FIGURE? **Yes** -- and it is the
+best thing here"*) and refused the piece on THIS one instead, unprompted and without the numbers:
+
+> **The line stops moving while the note-stream doesn't -- bars 12, 31 and 33** (with 19 and 32 close
+> behind). [...] Bar 12: E3, twelve times out of sixteen. [...] Bar 33: three pitches for the whole
+> bar, G2/A2/B2, mostly just wobbling A-B-A-B. [...] In a piece with no rhythmic variation
+> whatsoever, pitch is the only thing carrying it, so a bar of three pitches is a bar of silence that
+> keeps making noise. Seventeen percent of this piece is in that condition, and the worst of it --
+> bars 31 through 33 -- falls in the run-up to the climax.
+
+His seventeen percent is this finding's 0.166 links per note, heard rather than counted, against
+Bach's 0.0110. It sits in the FREE windows: the HELD windows cannot state a repeat at all, because
+#0513's figure is drawn with the repeat move excluded at its source on this finding's evidence
+(`solo_line_weave_figure.draw_figure`). So the constraint now exists in one place and is enforced for
+a fifth of the surface; what is left is the other four fifths -- `solo_line_weave._slots`, where two
+adjacent slots of one window land on the same seat because the bass's slots, the top's slots and the
+filler's members are each drawn without reference to the slot before.
+
+Naive fixes are ruled out by the S4e gate, not by taste: forbidding a strand two adjacent slots moves
+the per-slot shares that `tests/solo_line_weave_test.py` holds to BWV 1007's own. This still needs
+the design session the finding was filed for.

@@ -190,3 +190,11 @@ which is the same session.
 **Not to be re-proposed:** widening any band in this file, splitting the population a different way
 (every anchor-keyed split is biased and the table above shows all four), or dropping `("1009", "F")`
 from `CASES`.
+
+## Re-checked after #0513 landed, and unmoved (2026-09-21)
+
+#0513's held figure was built on the WEAVE, not on the cell grammar, so it is not S5 and this
+finding's conclusion is untouched. `tests/solo_line_line_test.py` was run on that branch and shows
+**the same 11 failures**, the same names, in neither direction. The premise stands as written: the
+band was right, the line is the regression, and it cannot go green until the pooled surface is
+restored.
