@@ -435,6 +435,18 @@ band that was wrong, it was the draw.
   covers ten. A weighted chain over an unheld figure still writes a different figure in every bar, so
   S5 needs a second half -- a drawn figure the piece HOLDS, the archetype ruling applied to the
   surface. Finding #0513.
+  **THAT SECOND HALF IS BUILT (2026-09-21), on the WEAVE rather than on the cell grammar** --
+  `solo_line_weave_figure` with its `solo_line_weave_seats` companion, the hold length the genre's own
+  `figure_hold_windows:` dial. It did not need S5 and does not supply it: the cell grammar is still
+  read by nothing, and the pooled surface is still borrowed from a model file. What it changes is the
+  half of the build order that was blocking the audition. **Gate:**
+  `tests/solo_line_weave_figure_test.py`, 13 checks -- the figure opens on its bass and states no
+  repeat, its profile reads off its seats on both scales, a held window writes the figure's own shape
+  whatever its register, the strands stay at the window's ends and the interior within ONE seat, no
+  held window restates the one before it note for note, `fits` never claims room the draw cannot use,
+  a stretch runs the dial's length at the family's 0.200 and is laid only where every window can
+  state the figure -- and five refusals besides. Numbers, and the three readings of "hold" the
+  measurement killed, in S11.5; the constraint that now binds, in S11.6.
 - **S6 — M5, phrasing.** Per `cello_prelude_phrasing.md`.
 
 Audition after S3 and again after S5: checker (E010) → blind Bob on the `.note` → Chaz → the ear.
@@ -838,3 +850,64 @@ the `max_leap` excision (operator, 2026-08-31) left owed, so it was measured bef
 range. So there is no case to reinstate a physical leap ceiling on this evidence, and the excision's
 owed ear-check reads asked-and-answered. What Bob is most likely hearing is *where* our leaps fall —
 bunched at a climax he separately says is *"simply abandoned"* — not how far they go.
+
+### 11.5 What was BUILT, and the three readings of "hold" the measurement killed [MEAS]
+
+**Built (2026-09-21, #0513's operator ruling taken end to end).** A piece draws ONE principal figure
+and holds it over stretches. `solo_line_weave_figure` owns it, `solo_line_weave_seats` is its M007
+companion, and the hold LENGTH is the genre file's `figure_hold_windows:` — the operator's dial,
+defaulted to 6, the family's own mean run. The COVERAGE is not a dial: the spine 0.200 spaces the
+stretches, so a longer hold means fewer of them and the family's share is reproduced at any setting.
+
+**The numbers, measured with `tools/probe_figure_hold.py` at each piece's own figure window** (the
+tool reproduces this document's own reading of the surface before the change, 0.024 in runs of one on
+seed 1006, which is what makes it an instrument rather than an opinion):
+
+| | pieces | commonest shape's share | mean run | longest run | distinct shapes |
+|---|---|---|---|---|---|
+| BEFORE | 5 seeds | 0.012 – 0.111 (mean 0.049) | 1.00 – 1.16 | 1 – 3 | 78 – 90 |
+| AFTER | 12 seeds | 0.024 – 0.232 (mean 0.151) | 1.00 – 6.00 | 1 – 7 | 61 – 80 |
+| BACH | 1007 / 1009 / 1010 | 0.195 / 0.202 / 0.411 | 5.33 / 5.78 / 6.29 | 8 / 23 / 22 | 34 – 38 |
+
+Nine of the twelve hold a figure; **three hold none at all** — no run of `hold` windows in the whole
+piece can state one. That is not a shortfall of the hold, it is the REGISTER, and §11.6 is the
+measurement.
+
+**Three readings of "hold the figure" were built and measured. Two are dead; do not re-propose them.**
+
+1. **Hold the PROFILE alone**, letting each held window redraw its leap sizes inside it. It reads
+   BEST on the finding's own metric — 0.208 mean share over five seeds — and blind Bob refused it on
+   the same fault he refused the original for: *"bar 1 does not even hold its own anchor — its low C
+   falls at sixteenths 1, 6, 11, 16 [...] and bars 2 and 3 do not keep it. A bass is built from
+   metrical regularity. It cannot be built from notes that turn up when they please."* **A profile of
+   all leaps is nearly contentless**: any rolling-chord window matches it, so the metric rises while
+   nothing is heard. The measure is not the mechanism.
+2. **Hold the SEAT PATH exactly.** Over a pedal the seats do not move, so consecutive held windows are
+   pitch-identical and the checker refuses the piece as a `literal_repeat` — correctly, since Bach is
+   40 of 42 bars distinct on exact intervals.
+3. **Hold the seat path within ONE seat, the strands held as STRANDS** — the floor at the floor, the
+   roof at the ceiling, everything between within one seat of the figure's own. This is
+   `solo_line_tiles.refits`' own measurement of Bach's re-voicing (his moved notes go by step, 39 of
+   43; the bass, when it holds, holds) and it is what is built. Holding a strand by its SEAT NUMBER
+   instead was measured too, and it halves the coverage: a figure whose top slot is seat 9 can only be
+   stated in a window nine seats tall.
+
+**And one more that reads as a detail and is not.** The figure is drawn over the piece's MEDIAN
+window, not its opening one. Drawn over the opening window — the musically obvious choice, and the
+one the family makes — **four pieces in twelve held no figure anywhere and the coverage fell to
+0.108**; over the median it is three in twelve and 0.151. One window's width is an accident of the
+roof plan; the median is the register the piece sustains.
+
+### 11.6 The binding constraint is now the REGISTER, and it is not the surface's [MEAS]
+
+A held window seats its interior within one seat of the figure's, so a stretch needs `hold`
+consecutive windows of comparable register. The family's own strand gap spreads **11 to 17 semitones**
+(p90 − p10, `surface.yaml` `gap_spread_semitones`). A composed piece's realised window span runs
+**p10 4, p50 12, p90 24** on seed 1006 and **2 / 9 / 17** on seed 1001 — the first is a spread of 20,
+outside the family's band, and the swings are window to window rather than section to section. Seed
+1006's bars 31–33 span three to four semitones apiece, which is a major third to hold a figure in.
+
+That is `solo_line_top`'s roof plan, not the weave's, and it is the same shape of fault as the
+inventions' `gap_q` (#0521): a JOINT quantity reproduced from two MARGINALS. Nothing here should be
+widened to work around it — the reach of one seat is Bach's own and moving it is the knob this method
+forbids.

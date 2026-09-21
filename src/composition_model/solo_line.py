@@ -173,12 +173,15 @@ class SoloLineModel(CompositionModel):
                                bar_length=bar_length(metre=brief.metre))
         # S4e (S21): the surface is WOVEN -- the two strands PLACED at their own slots and the harmony
         # filling what is left -- rather than a cell drawn and the strands read off what it touched.
+        # The piece states ONE principal figure and HOLDS it over stretches of `figure_hold_windows`
+        # (#0513): a surface drawn afresh at every window wrote a different shape in every bar.
         woven = draw_weave(plan=plan, grid=grid, bass=bass[:-1], top=top,
-                           bar_length=bar_length(metre=brief.metre), drawn=drawn, rng=content_rng)
-        tracer.trace_decision(weave_line(notes=woven, plan=plan))
+                           bar_length=bar_length(metre=brief.metre), drawn=drawn,
+                           hold=_hold(brief=brief), rng=content_rng)
+        tracer.trace_decision(weave_line(notes=woven.notes, held=woven.held, plan=plan))
         tracer.trace_decision(close_line(notes=close))
         return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=grid,
-                         model_plan=plan, bass=bass, top=top, line=woven + close)
+                         model_plan=plan, bass=bass, top=top, line=woven.notes + close)
 
     def render_model_body(
         self, *, brief: ResolvedBrief, plan: FormalPlan,
@@ -206,6 +209,15 @@ def _models(merged: dict) -> str:
         "(data/models/<slice>/) and grammar (data/grammars/<slice>/) it follows (M010: the code never "
         "names a genre)")
     return found
+
+
+def _hold(*, brief: ResolvedBrief) -> int:
+    """How many figure windows the piece holds its principal figure -- the genre's own dial (#0513)."""
+    assert brief.figure_hold_windows >= 1, (
+        "a solo line needs `figure_hold_windows:` in its genre file, naming how many consecutive "
+        "figure windows the piece holds its principal figure (finding #0513; the operator's dial, "
+        f"ruling 2026-09-21). Got {brief.figure_hold_windows}")
+    return brief.figure_hold_windows
 
 
 def _drawn(*, brief: ResolvedBrief) -> dict:

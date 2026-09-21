@@ -34,6 +34,9 @@ COMPASS = voice_compasses(load_consort_binding(
 # Each major model in a key it is not written in: 1007 (G) in C, 1009 (C) in F.
 CASES = (("1007", "C"), ("1009", "F"))
 DRAWS = 200
+# How many consecutive figure windows a piece holds its principal figure (#0513): the genre's own
+# dial, read from the roster like the consort so a test never names a genre (M010).
+HOLD_WINDOWS = int(form_field(form=_FORM, field="figure_hold_windows"))
 _Z = 2.0
 
 

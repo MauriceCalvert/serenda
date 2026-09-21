@@ -28,6 +28,13 @@ harmonic_rhythm:     bar
 # (ruling R5); the 1008 minor model waits for an ear pass.
 plan_models:         cello_prelude
 consort:             cello_solo
+# How many consecutive FIGURE WINDOWS the line holds its principal figure -- THE OPERATOR'S DIAL
+# (#0513, ruling 2026-09-21: "leave the hold length as a dial", lengthen it if the piece still sounds
+# forgetful). Bach's commonest window shape runs in stretches of mean 5.33 / 5.78 / 6.29 windows over
+# BWV 1007, 1009 and 1010, so six is the family's own length; the SHARE those stretches cover is the
+# family's 0.200 and is not a knob (`solo_line_weave_figure`). A whole-piece hold is REFUSED by the
+# same ruling: it risks a monotone forty-bar piece.
+figure_hold_windows: 6
 # One staff. The clef is chosen from the line's own register, so a cello line reads in bass clef.
 engrave_solo:        true
 

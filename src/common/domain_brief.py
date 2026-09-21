@@ -226,6 +226,14 @@ class ResolvedBrief:
     # membership is DATA, never a genre name in code). The solo line follows ONE of its models per
     # piece (cello_prelude.md ruling R4).
     plan_models:            str = ""
+    # How many consecutive FIGURE WINDOWS a solo line holds its principal figure (#0513, operator
+    # ruling 2026-09-21: *"leave the hold length as a dial"*). Bach holds his commonest window shape
+    # in stretches of mean 5.3-6.3 windows and covers one window in five with it; a surface that
+    # draws every window afresh covered 0.024 in runs of ONE, which blind Bob heard as "there is no
+    # figure". The COVERAGE is the family's and lives in `solo_line_weave_figure`; the LENGTH is this
+    # knob, so the operator can lengthen the hold after hearing it without a re-mine. 0 = the genre
+    # declares none, which the solo line REFUSES at plan time (L021: no silent default).
+    figure_hold_windows:    int = 0
     # The longest run of ONE root the body's harmonic walk admits (harmonic_grammar._forbidden_next).
     # Defaults 2 -- Bach's own tail, keeping first-class prolongation -- so every genre that does not
     # set it is byte-identical. The prelude sets 1 (operator 2026-08-16): its spun figure re-seats to

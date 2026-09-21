@@ -25,7 +25,8 @@ from composition_model.solo_line_top import draw_top
 from composition_model.solo_line_top_grammar import load_top_grammar
 from composition_model.solo_line_weave import draw_weave
 from composition_model.solo_line_windows import apex_seat, grounds
-from tests.solo_line_fixtures import CASES, COMPASS, DRAWS, MODELS, drawn_grid, plan_of, wilson
+from tests.solo_line_fixtures import (CASES, COMPASS, DRAWS, HOLD_WINDOWS, MODELS, drawn_grid,
+                                      plan_of, wilson)
 from composition_model.solo_line_tiles import natural, scale
 from theory.grid_harmony import slot_at
 from theory.harmony_scale import parse_key
@@ -57,7 +58,8 @@ def _drawn(bwv: str, home_key: str, draws: int):
                        compass=COMPASS, apex_midi=apex_seat(apex=plan.apex, compass=COMPASS), rng=rng)
         close = final_sonority(plan=plan, grid=grid, anchor=bass[-1], bar_length=length)
         out.append((bass, top, draw_weave(plan=plan, grid=grid, bass=bass[:-1], top=top,
-                                          bar_length=length, drawn=drawn, rng=rng), grid))
+                                          bar_length=length, drawn=drawn, hold=HOLD_WINDOWS,
+                                          rng=rng), grid))
     assert close is not None
     return plan, tuple(out)
 
@@ -65,8 +67,23 @@ def _drawn(bwv: str, home_key: str, draws: int):
 def _windows(plan, surfaces) -> list[tuple]:
     """Every figure window of every surface, as its own notes in slot order."""
     slots = plan.weave.slots
-    return [notes[i:i + slots] for _bass, _top, notes, _grid in surfaces
-            for i in range(0, len(notes), slots)]
+    return [woven.notes[i:i + slots] for _bass, _top, woven, _grid in surfaces
+            for i in range(0, len(woven.notes), slots)]
+
+
+def _free(plan, surfaces) -> list[tuple]:
+    """Every figure window that was NOT holding the piece's principal figure (#0513).
+
+    THE PER-SLOT GATES BELOW GOVERN THE FREE DRAW AND ONLY IT. A held window does not consult the
+    model's per-slot table at all -- the figure says what each slot sounds and the window re-voices it
+    -- so pooling both populations reads two generators as one. That is not the gate being loosened:
+    it is #0513's own finding, that reproducing the per-slot MARGINAL at every window is the defect,
+    arriving at the test that used to require it. What a held window must do instead is asserted in
+    `solo_line_weave_figure_test`, slot by slot and with its own refusals."""
+    slots = plan.weave.slots
+    return [woven.notes[index * slots:(index + 1) * slots]
+            for _bass, _top, woven, _grid in surfaces
+            for index, holding in enumerate(woven.held) if not holding]
 
 
 @pytest.mark.parametrize("bwv, home_key", CASES)
@@ -77,10 +94,13 @@ def check_every_seed_draws_a_surface(bwv: str, home_key: str) -> None:
     plan, surfaces = _drawn(bwv, home_key, DRAWS)
     assert len(surfaces) == DRAWS, f"{bwv}: {len(surfaces)} of {DRAWS} seeds drew a surface"
     per_bar = plan.figure.windows_per_bar(bar_length(plan.metre)) * plan.weave.slots
-    for _bass, _top, notes, _grid in surfaces:
-        assert len(notes) == (plan.bars - 1) * per_bar, (
-            f"{bwv}: {len(notes)} notes for the {plan.bars - 1} DRAWN bars of {per_bar} slots")
-        assert all(a.onset < b.onset for a, b in zip(notes, notes[1:])), "the surface is not in time order"
+    for _bass, _top, woven, _grid in surfaces:
+        assert len(woven.notes) == (plan.bars - 1) * per_bar, (
+            f"{bwv}: {len(woven.notes)} notes for the {plan.bars - 1} DRAWN bars of {per_bar} slots")
+        assert all(a.onset < b.onset for a, b in zip(woven.notes, woven.notes[1:])), (
+            "the surface is not in time order")
+        assert len(woven.held) * plan.weave.slots == len(woven.notes), (
+            f"{bwv}: a hold mask of {len(woven.held)} windows over {len(woven.notes)} notes")
 
 
 @pytest.mark.parametrize("bwv, home_key", CASES)
@@ -89,12 +109,12 @@ def check_every_note_sits_between_its_windows_anchors(bwv: str, home_key: str) -
     the two strands ARE the window's register and the arpeggiation is what fits inside it."""
     plan, surfaces = _drawn(bwv, home_key, _WEAVE_DRAWS)
     length = bar_length(plan.metre)
-    for bass, top, notes, grid in surfaces:
+    for bass, top, woven, grid in surfaces:
         # NATURAL pitches on both sides: the line is written on its key's own scale and the grid raises
         # what each chord declares only when the line is spelled, so a planned anchor of C#3 is seated as
         # the C3 the line writes. Comparing a natural note to a raised plan compares two alphabets.
         ground = {g.bar: g for g in grounds(plan=plan, grid=grid, bass=bass[:-1], bar_length=length)}
-        for index, window in enumerate(_windows(plan, [(bass, top, notes, grid)])):
+        for index, window in enumerate(_windows(plan, [(bass, top, woven, grid)])):
             roof, floor = top[index], ground[top[index].bar]
             ceiling = natural(roof.midi, floor.key, floor.raised)
             assert min(n.midi for n in window) >= floor.anchor, (
@@ -109,7 +129,7 @@ def check_the_strands_sit_on_the_slots_the_model_gives_them(bwv: str, home_key: 
     """THE S4e GATE. Per slot, how often it sounds the window's lowest note and how often its highest,
     against the model's own `weave.rows` widened to two standard errors at the model's count."""
     plan, surfaces = _drawn(bwv, home_key, _WEAVE_DRAWS)
-    windows = _windows(plan, surfaces)
+    windows = _free(plan, surfaces)
     for row in plan.weave.rows:
         low = sum(1 for w in windows if w[row.slot].midi == min(n.midi for n in w))
         high = sum(1 for w in windows if w[row.slot].midi == max(n.midi for n in w))
@@ -128,8 +148,8 @@ def check_a_slot_states_the_chord_as_often_as_the_model_does(bwv: str, home_key:
     go, and a surface that flattened it would have lost the figure's own shape."""
     plan, surfaces = _drawn(bwv, home_key, _WEAVE_DRAWS)
     seen: list[list[bool]] = [[] for _row in plan.weave.rows]
-    for _bass, _top, notes, grid in surfaces:
-        for window in _windows(plan, [(_bass, _top, notes, grid)]):
+    for _bass, _top, woven, grid in surfaces:
+        for window in _free(plan, [(_bass, _top, woven, grid)]):
             for slot, note in enumerate(window):
                 seen[slot].append(_states_the_chord(note=note, grid=grid))
     for row in plan.weave.rows:

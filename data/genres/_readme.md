@@ -112,6 +112,13 @@ block, the key and the legal set:
   the key journey (so `scope` does not truncate it, and a brief `--key_journey` is refused at plan
   time), its phases, pedal runs, apex and close. Required by the Form, which refuses without it. A
   directory name, never a genre name in code (M010).
+- `figure_hold_windows` — how many consecutive FIGURE WINDOWS the line holds its principal figure
+  (finding #0513; **the operator's dial**, ruling 2026-09-21: *"leave the hold length as a dial"*).
+  Bach's commonest window shape runs in stretches of mean 5.33 / 5.78 / 6.29 windows and covers one
+  window in five; a surface that drew every window afresh covered 0.024 in runs of ONE, which blind
+  Bob heard as *"there is no figure"*. The COVERAGE those stretches take is the family's 0.200 and is
+  not a knob (`composition_model/solo_line_weave_figure.py`); this is the LENGTH, so the hold can be
+  lengthened after hearing it without a re-mine. Required by the Form, which refuses without it.
 - `engrave_solo` — `true` engraves every voice on ONE staff whose clef the part's own register
   chooses (`output/staff_clef.py`: bass for a cello line, treble for a violin). Notation only.
 

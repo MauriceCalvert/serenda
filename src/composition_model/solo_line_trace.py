@@ -69,14 +69,34 @@ def top_line(*, anchors: tuple[TopAnchor, ...], bass: tuple[BassAnchor, ...]) ->
         + ("" if len(run) == 1 else f"-{max(gap for _a, gap in run)}") for run in runs)
 
 
-def weave_line(*, notes: tuple[LineNote, ...], plan: ModelPlan) -> str:
+def weave_line(*, notes: tuple[LineNote, ...], held: tuple[bool, ...], plan: ModelPlan) -> str:
     """The `L1 Weave` line: what the surface came out as (S4e, S21). The two strands are PLACED, so what a
     reader wants is the rate they were placed at and how much of the surface the arpeggiation took -- the
-    three numbers the model's own weave table was drawn from."""
+    three numbers the model's own weave table was drawn from.
+
+    And the STRETCHES (#0513): how many windows held the piece's principal figure, in how many runs
+    and how long the longest is. A reader who sees `0 windows` is looking at a piece with no figure at
+    all, which is what the whole surface used to be, and the cause is always the same -- no run of
+    windows shared a register the figure could be stated in."""
     slots = plan.weave.slots
+    runs = _runs(held=held)
     return (f"L1 Weave: {len(notes)} notes over {len(notes) // slots} figure windows of {slots} slots, "
             f"{len(set(n.midi for n in notes))} distinct pitches, "
-            f"MIDI {min(n.midi for n in notes)}-{max(n.midi for n in notes)}")
+            f"MIDI {min(n.midi for n in notes)}-{max(n.midi for n in notes)}; figure held in "
+            f"{sum(held)} window(s), {len(runs)} stretch(es), longest {max(runs, default=0)}")
+
+
+def _runs(*, held: tuple[bool, ...]) -> list[int]:
+    """The lengths of the runs of consecutive held windows."""
+    found: list[int] = []
+    run = 0
+    for one in held:
+        run = run + 1 if one else 0
+        if run == 1:
+            found.append(1)
+        elif run > 1:
+            found[-1] = run
+    return found
 
 
 def close_line(*, notes: tuple[LineNote, ...]) -> str:
