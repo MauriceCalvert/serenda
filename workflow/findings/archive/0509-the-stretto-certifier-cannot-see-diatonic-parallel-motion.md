@@ -2,7 +2,7 @@
 id: 509
 slug: the-stretto-certifier-cannot-see-diatonic-parallel-motion
 severity: high
-disposition: open
+disposition: implemented
 scope: subject_generator.subject_dcp_stretto (evaluate_stretto_offset, detect_parallel_faults); every frame's certified stretto and mirror-stretto offsets
 rules: []
 blocked_by: []
@@ -199,3 +199,80 @@ why it is invisible. Measured cost is small (mean lockstep share 0.07 across fra
 re-sweep it forces is already owed from the tail-clause relax, so pay it once.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+## Resolution -- implemented (s/f0511-stretto3, re-gating the salvage in `b74301c2`)
+
+**The gate was built as ruled and landed unregated; this closes it.** `b74301c2` recovered the
+code from a killed session and said so in its own message -- *"NOT re-gated by that session ...
+finding #0509 is left `open` with no Resolution"*. Nothing about the rule needed changing. What
+was owed was the gate work, and it is done here: the fixtures were mutation-tested, the whole
+certifier was re-verified against the probe, and the cost was measured.
+
+### What is in the code, against what the ruling said
+
+`subject_checker_lockstep.has_diatonic_lockstep`, called by `evaluate_stretto_offset` after the
+parallel-perfect test and before the strong-beat verdict, with `LOCKSTEP_RUN_POINTS = 3`.
+
+The ruling asks for *"a run of THREE consecutive check points where both voices move in the same
+direction and the DIATONIC interval between them does not change"*. The implementation tests the
+interval being unchanged and ONE voice having moved, which is the same statement rather than a
+weakening of it: if the diatonic interval is unchanged and voice A moved, voice B moved by the
+same SIGNED amount, so both moved and in the same direction. An oblique pair (one voice holding)
+changes the interval and resets the run -- which is what keeps a pedal, and now a #0511
+suspension, innocent here. The run counts POINTS, so three points is two held transitions: the
+exact shape Bob heard, three tenths in a row.
+
+The unit is diatonic, as the ruling demanded. `checkpoint_positions` reads each voice's absolute
+diatonic position at a check point THROUGH a sustain (`sounding_index`), from
+`subject_checker_pitch.diatonic_positions`.
+
+### Re-gated
+
+- **Six mutations of the rule applied; every one is caught.** Refuse at four; refuse at two; drop
+  the "a voice moved" condition (the held-sonority fixture catches it); never reset the run; make
+  the gate always pass; and make `checkpoint_positions` read the attacking note instead of the
+  sustaining one. The last needed a sharper mutant than the first attempt -- reading the NEAREST
+  attack is an equivalent mutant on the fixture's own input because of a tie-break, while reading
+  the note that attacks AT the point is caught. Recorded so the next reader does not mistake a
+  weak mutant for a gap in the fixtures.
+- Targeted tests green (`subject_checker_test`, `subject_dcp_plumbing_test`,
+  `stretto_alignment_test`, `stretto_delay_test`, `inversion_stretto_test`,
+  `subject_dcp_certify_test`, `subject_dcp_search_test`: 85 passed).
+- `lawcheck` clean with explicit paths (exit 0), which also cleared a pre-existing L028 on
+  `detect_parallel_faults`' own pitch-class wrap.
+- `tools/probe_stretto_gate.py --verify`: **0 disagreements with the live certifier over 36,284
+  candidate delays** across all six committed frames.
+- Confirming compose, duetto C seed 1000: 48 bars, 815 notes, **0 errors**, `.note` byte-identical
+  to the same compose off master. The certifier runs at SWEEP time only.
+
+### What it costs, measured
+
+Over the six committed frames' own rows, the lockstep gate is the FIRST refuser on **2,409 of
+36,284 candidate delays** (self / answer / mirror passes): 179+126+18, 185+148+21, 119+94+16,
+195+194+77, 230+228+106, 71+71+31 by frame. The MIRROR pass is barely touched -- an inversion
+moves contrary to its subject, so it cannot hold one interval while both voices move -- which is
+the gate saying what it was built to say rather than a blunt filter.
+
+### The library divergence this leaves, and a correction to the number on record
+
+Classifying every offset the six committed manifests RECORD with the live certifier:
+
+| | recorded | refused |
+|---|---|---|
+| self (`stretto_offsets`, double-gated against the answer) | 192 | **49** |
+| mirror (`inversion_stretto_offsets`) | 214 | **49** |
+| total | 406 | **98 (24%)** |
+
+Attribution: 63 parallel (#0519's contour change) and 35 lockstep (this finding).
+
+The self column reproduces the independent audit's figure of 49 exactly. **The audit counted the
+self half only.** The mirror offsets are recorded too, and `planner.entry_planner_mirror` reads
+`pair.inversion_stretto_offsets` to decide whether a piece mirror-strettos at all, so those 49
+are live. The standing number for the re-sweep is 98, not 49.
+
+**#0511, committed immediately before this, moves that figure by ZERO**: every one of the 98
+refusals happens on the parallel or lockstep gate, both of which run BEFORE the strong-beat
+verdict the suspension admission touches.
+
+**The re-sweep and promotion remain owed and remain ear-gated** -- as W7, #0519 and #0511 all
+record. No manifest was regenerated or touched here.

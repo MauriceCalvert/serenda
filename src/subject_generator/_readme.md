@@ -77,11 +77,21 @@ one is, so everything downstream is the sweep's own code, unchanged (operator re
   realised by SEATING its head in the reference register and following that line's own composed
   contour (`pitch_levels`, required), never by re-deriving a contour that fits inside the
   register — #0519, which is what made the certifier's melodic direction a fiction.
+  `subject_checker_voices` also owns the interval-class sets more than one module reads:
+  `PERFECT_INTERVALS_MOD12` and `INVERTIBLE_CONSONANCE_ST`. (`WEAK_CONSONANCE_ST` stays with
+  the gate in `subject_dcp_stretto` — only the gate reads it.)
 - `subject_checker_lockstep.py` — the DIATONIC lockstep fault (#0509): the diatonic reading of
   each check point, and the run test over it. A sibling of `subject_checker_voices` rather than
   part of it because the two faults do not share a unit — the parallel-fault check reads SEMITONE
   classes, and a chain of tenths alternates 15 and 16 semitones, so a semitone class cannot
   express this one at all. Both read `subject_checker_voices.sounding_index`.
+- `subject_checker_suspension.py` — the prepared SUSPENSION, the one strong-beat dissonance the
+  stretto gate admits (#0511, operator ruling 2026-09-21: the suspension ONLY). Three conditions,
+  none optional: a suspendable class first (so a bare perfect fourth or fifth keeps the
+  unconditional reject), the figure held by the voice whose figure it is (the 7-6 and its
+  inversion the 2-3, admitted together, with upper/lower read from the realised MIDI and never
+  from the register), and the held note consonant at its own attack. The resolution is read in
+  `subject_checker_pitch.diatonic_positions`, the unit #0519 made available.
 
 The tonal / real / octave answer transform is `counterpoint.answer` (wrapped by
 `subject_dcp_answer.py`); the retired duplicate `answer_generator.py` and the unused
