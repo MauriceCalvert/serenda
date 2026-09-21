@@ -1416,7 +1416,7 @@ read by the imitative model's grid build. The invention A-minor A/B was composed
 the plan's grid. The draw caused no error and no refusal. It draws far fewer sevenths than the per-degree rows suggest
 (5-10% of slots), because `MIN_SEVENTH_SPAN` (3/4) holds every shorter slot to a triad. Two error-clean pairs wait for
 the ear. The plain invention itself fails three of those five seeds on master (#0377's episode refusals, #0406's close
-errors). Results, failed predictions and the rulings owed are in #0384.
+errors -- #0406 closed 2026-09-21, fixed by #0425's re-cut of the finals windows). Results, failed predictions and the rulings owed are in #0384.
 
 ### 11.8 FALSE GREENS — four distinct generators, and they are a pattern
 

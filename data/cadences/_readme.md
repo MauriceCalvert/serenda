@@ -87,6 +87,17 @@ drawn from this vocabulary (operator ruling 2026-08-21; `src/cadence/cadence_ret
 `tools/extract_bach_finals.py` (main checkout only) — compose never touches the DB. One entry per
 `is_final` cadence's closing two-bar window, storing:
 
+**The window is the movement's last two bars, cut ON THE BARLINE** (operator ruling 2026-09-21,
+#0425), off the corpus's own bar grid (`analysis.io.canonical_grid`: `tMovement.origin_tick` plus
+the metre RELATION, the one reader that already treats a numerator-1 signature as an anacrusis
+marker rather than a metre). It used to be cut back from the last sounding note's END, which is a
+barline only where the music happens to stop on one — 584 of the 1102 candidate movements opened
+off one, so Bach's downbeat sounded off ours at the window's phase. **A movement whose window no single bar
+length governs is refused BY NAME and counted out** (#0525; the extractor prints the list), and the
+`metre` an entry carries is the WINDOW's, never the movement's head signature — BWV 212.4 and 212.6
+close in 4/4 under a 3/4 head, and storing the head is what made 212.4 the only 3-voice major close
+the vocabulary offered in 3/4.
+
 - scalar descriptors of the outer frame (`mode`, `metre`, `tonic_pc`, `subdivision`, `distinctness`,
   `hi_range`, `final_pc_hi/lo`, `bars`, `voice_count`, `bwv`), measured on the verticals and the
   two-voice outer strata. `subdivision` is the window's MEDIAN note and is descriptive only (how far

@@ -2,7 +2,7 @@
 id: 425
 slug: retrieved-final-window-anchored-to-the-final-chord-not-a-barline
 severity: medium
-disposition: open
+disposition: implemented
 scope: tools.bach_finals_window, tools.extract_bach_finals, data/cadences/bach_finals.json
 rules: [D010, L017]
 blocked_by: []
@@ -119,3 +119,72 @@ from the renumbering alone, even if the entry SET is unchanged.** That is audibl
 it is a cost the re-cut carries whatever it decides about the window anchor.
 
 The 2026-09-21 corpus re-mine did NOT re-cut this file — it is this finding's own work.
+
+
+## Resolution (2026-09-21) -- all 405 endings re-cut on the barline
+
+Branch `s/f0425-finals`, with #0525 in the same change because both act on the same cut. Read
+against the rebuilt and certified `canonical.db`.
+
+**The cut.** `tools/bach_finals_window.closing_window` takes the movement's own bar grid
+(`analysis.io.canonical_grid.movement_grid`: `tMovement.origin_tick` plus the metre RELATION) and
+returns the WINDOW_BARS bars ending with the bar the movement's LAST ONSET falls in. `start` is a
+barline and `end` the barline the last bar closes on, so the span is exactly two bars and a
+consumer's window onset 0 lands on Bach's own downbeat. `actuated_window` now clips at BOTH ends
+-- the end used to be `max(onset + duration)`, so nothing could exceed it -- and a doubtful final
+chord is restored to the window END rather than to one bar past the last onset, which is what
+`sounding_rows` always said it was doing.
+
+**Anchoring on the final chord's arrival was not implemented**, per the ruling.
+
+**The anacrusis check, measured rather than assumed.** The grid used is the one that already
+treats a numerator-1 signature as an anacrusis marker and not a metre (#0220, filtered out of
+`tMovement`/`tMovementMetre` at load and counted as a short bar by `plan_metre.notated_origin`),
+so a MARKED anacrusis is already in the barring. The open question was an anacrusis the MIDI never
+marks, which would rotate a movement's whole grid and make the old cut accidentally right. It is
+falsifiable from the corpus alone: a rotated grid puts the movement's onset PEAK off bar position
+0. Over all 1102 candidate final movements the peak IS the derived downbeat in **994**; of the 108
+exceptions, 98 are ties in which the downbeat's own count is within 10% of the peak (a running
+texture weighting the half-bar equally), and the one real outlier, **BWV 1058/1**, has its onsets
+off any bar grid (peak at 0.2208 whole notes, 6 downbeat onsets of 3134) and is already refused by
+the dyadic gate. **No movement in this population shows the rotated-grid signature**, so the re-cut
+straightens nothing the corpus had right.
+
+**What moved.**
+
+| | before | after |
+|---|---|---|
+| entries | 405 | 405 (29 out, 29 in -- the equal count is a coincidence) |
+| stored gestures unchanged | -- | 221; **184 changed** |
+| `movement_id` names its own music | 64 | **405** (was 229 wrong, 112 absent) |
+| candidate movements whose window opens off a barline | **584 of 1102** | 0 by construction |
+| candidate movements whose window MOVES | -- | **596 of 1102** |
+| movements refused for want of one bar length | -- | 7, named (#0525) |
+
+The old cut's phases over the 1102: 1/2 (120), 3/4 (69), 2/3 (67), 1/4 (37), 7/8 (27), 1/3 (26) and
+finer. Twelve of the 596 that move opened on a barline but the wrong one -- a final chord held past
+the next barline put the old two-bar window a whole bar early.
+
+**Coverage.** Over a 360-cell (mode x metre x surface x voice-count) grid, `final_drawable` admits
+**80 requests where it admitted 84** -- 9 lost, 5 gained. `tests/close_coverage_guarantee_test.py`
+is green, so no shipped genre, affect or mode lost a metre its close needs; the losses are requests
+no genre asks for, and 2/8 disappears entirely because its only entry (BWV 1066/710) was a 3/2
+close mislabelled by its head signature.
+
+**Population census** (`--mechanical --no-pdf`, 6 genres x 2 keys x seeds 1000-1003): invention,
+duetto, prelude, toccata_prelude, sinfonia and canon. **After: 47 of 48 error-clean.** The one
+piece carrying an error is `invention C/1001` -- a `literal_repeat` at bar 35, the LAST BODY bar,
+not the close. No `unwarranted_chromatic` of any severity anywhere in the 48 traces. The
+BEFORE-side run of the same census was still outstanding when this was committed; its answer, and
+whether that `literal_repeat` is pre-existing, is recorded in the commit that follows.
+
+**#0394's fold-in, measured and NOT taken.** The finding asked that the legality gate and
+`hi_range` be judged on the landing voices when re-mining. Judging `_is_legal` on
+`finals_geometry.landing_voice_lines` re-admits **ZERO** of the 67 gestures the strata gate drops,
+so there is nothing to buy. Read on the landing soprano instead of the strata, `hi_range` would now
+exceed its bound for 7 ADMITTED entries (it did for none on the old library) -- but that is a
+different filter, not a divergence: `hi_range` exists to catch a strata line PLUNGING onto inner
+voices where the soprano rests, which is a property of the strata by construction. Left as it is,
+named here so it is not re-raised as a defect.
+
+**#0406 is closed by this**, see its own Resolution: both of its named repros compose error-clean.

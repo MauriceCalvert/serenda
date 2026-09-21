@@ -53,6 +53,10 @@ main checkout): the sounding **`verticals`** (per attack `[onset, span, [midi…
 the two-voice frame, and the true per-actuator **`voices`** (each note `[onset, dur, midi]`,
 register-sorted) for the N-voice close. Scalar descriptors unchanged.
 
+The window is the movement's last two bars **cut on the BARLINE** (#0425, 2026-09-21), off the
+corpus's own bar grid, and a movement whose window no single bar length governs is refused by name
+(#0525). Every stored window moved with that re-cut: 184 of the 405 entries changed.
+
 *Why voices, not strata:* a strata reduction of a real three-part texture jumps between voices
 wherever they cross or one rests (a 32-semitone "inner voice"). Per-actuator lines are Bach's actual
 voices — coherent, each within a singable ambit — and are what fit a consort.

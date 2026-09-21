@@ -1,15 +1,96 @@
-"""The closing WINDOW of a Bach final: sounding lengths, the clip, and the final-chord hold.
+"""The closing WINDOW of a Bach final: where it is CUT, sounding lengths, and the final-chord hold.
 
-Split from extract_bach_finals for M008. Pure functions over rows already read from the corpus;
-no I/O. See extract_bach_finals.py for how they compose into a vocabulary entry, and finding
-#0347 for why a note's SOUNDING length is not its inter-onset interval.
+Split from extract_bach_finals for M008. Pure functions over rows already read from the corpus
+plus the movement's own bar grid; no I/O. See extract_bach_finals.py for how they compose into a
+vocabulary entry, finding #0347 for why a note's SOUNDING length is not its inter-onset interval,
+and #0425/#0525 for the cut.
+
+**The window is cut ON THE BARLINE** (operator ruling 2026-09-21, #0425). It used to be cut back
+from the last sounding note's END -- `start = max(onset + duration) - WINDOW_BARS * bar` -- which
+is a barline only where the movement's music happens to stop on one. It usually does not: a rolled
+final chord, a bass restrike after the arrival, or a doubtful final chord restored to `last onset +
+one bar` all put that end mid-bar, and the whole stored gesture then sits at that phase. Measured on
+the rebuilt `canonical.db` over the 1102 candidate final movements: **584 of them open off a
+barline** -- at phases 1/2 (120), 3/4 (69), 2/3 (67), 1/4 (37), 7/8 (27), 1/3 (26) and finer -- and
+596 windows move once the cut is the barline. A consumer stamps window
+onset 0 on the downbeat of the close's first bar (`cadence_gesture_render._render_voice_line`), so
+every one of those had Bach's downbeat sounding off ours -- Bob, on the #0346 checkpoint: "each note
+a quaver late, the tonic arrives off the beat".
+
+Anchoring on the moment the final chord ARRIVES was refused with the ruling: it is safer wherever
+OUR barring is wrong, which is why it is worse -- it inherits a barring error silently instead of
+exposing it.
+
+**The barring is the corpus's own** (`analysis.io.canonical_grid`, L017): the one grid derived from
+`tMovement.origin_tick` and the metre RELATION, and the only one that already treats a numerator-1
+signature as an anacrusis marker rather than a metre (#0220). The anacrusis check the ruling folded
+in is that grid's, measured rather than assumed: over the same 1102 movements the onset population
+PEAKS exactly on the derived downbeat in 994, and of the 108 exceptions all but ten are ties within
+10% of the downbeat's own count (a running texture weighting the half-bar equally). The single real
+exception, BWV 1058/1, has its onsets off any bar grid and the dyadic gate already refuses it. No
+movement shows the rotated-grid signature of an unmarked anacrusis, so the re-cut straightens
+nothing the corpus already had right.
+
+**One bar length must govern the whole window** (#0525). A movement that changes metre has no single
+bar length, so where the change falls inside the last WINDOW_BARS bars the window is refused BY NAME
+and counted out -- never averaged. The metre the entry stores is the window's own, read from the
+metre relation, not the movement's head signature: BWV 212.4 and 212.6 close in 4/4 under a 3/4 head
+signature, and storing the head is what made 212.4 the vocabulary's only 3-voice major close in 3/4.
 """
+
+from dataclasses import dataclass
+from fractions import Fraction
+
+from analysis.io.canonical_grid import MovementGrid
+from corpus.tools.canonical.quantise_rebar import segment_at
 
 from bach_finals_features import WINDOW_BARS
 from common.currency import currency_class
 
 
-def sounding_rows(rows: list, bar_whole: float) -> list:
+@dataclass(frozen=True)
+class ClosingWindow:
+    """The last ``bars`` bars of a movement, in whole notes from its NOTATED origin.
+
+    ``start`` is a barline and ``bar`` the one bar length governing every bar of the window, so
+    ``end`` is the barline the movement's last bar closes on. The metre is carried beside them
+    because it is the WINDOW's, which is the movement's head signature only where the metre never
+    changes (#0525).
+    """
+    start: float
+    bar: float
+    bars: int
+    num: int
+    den: int
+
+    @property
+    def span(self) -> float:
+        """The window's length in whole notes -- what a stamped gesture is normalised into."""
+        return round(self.bars * self.bar, 6)
+
+    @property
+    def end(self) -> float:
+        """The offset of the barline the window closes on."""
+        return round(self.start + self.span, 6)
+
+
+def closing_window(*, grid: MovementGrid, last_onset_tick: int) -> ClosingWindow | None:
+    """The WINDOW_BARS bars ending with the bar the movement's last onset falls in, or None when
+    the movement cannot supply them: fewer than WINDOW_BARS bars of music before that bar, or a
+    metre change inside the window so that no single bar length governs it (#0525).
+    """
+    offset: Fraction = grid.offset(onset_tick=last_onset_tick)
+    segment = segment_at(offset=offset, metre=grid.metre)
+    bar: Fraction = Fraction(segment.num, segment.den)
+    bars_in: int = int((offset - segment.at_whole) / bar)
+    start: Fraction = segment.at_whole + (bars_in + 1 - WINDOW_BARS) * bar
+    if start < 0 or segment_at(offset=start, metre=grid.metre) != segment:
+        return None
+    return ClosingWindow(start=float(start), bar=float(bar), bars=WINDOW_BARS,
+                         num=segment.num, den=segment.den)
+
+
+def sounding_rows(rows: list, window: ClosingWindow) -> list:
     """(actuator, offset, duration, midi), with the FINAL CHORD restored (#0347).
 
     ``vNoteStrict.Duration`` is the inter-onset interval and is NULL wherever ``durationDoubt`` is
@@ -22,8 +103,10 @@ def sounding_rows(rows: list, bar_whole: float) -> list:
     FINAL CHORD, i.e. it is still sounding at the movement's last onset. Its gate answers only that
     yes/no question and is never stored as a length: a MIDI gate is a release time, not notation, and
     storing one puts an off-grid duration into the window that `is_dyadic` then rejects outright
-    (measured: doing so cost 305 of the 537 gestures). The stored length is notational -- a bar,
-    which `_hold_final_chord` then normalises to the window end, so every duration stays dyadic.
+    (measured: doing so cost 305 of the 537 gestures). The stored length is notational -- it runs to
+    the movement's last BARLINE, which since #0425 is `window.end` rather than one bar from the last
+    onset, and `_hold_final_chord` then normalises it to the window end, so every duration stays
+    dyadic.
 
     Doubtful notes elsewhere in the movement stay excluded, exactly as before: their IOI is truncated
     rather than undefined, and rescuing them is a different question from this finding's.
@@ -42,47 +125,49 @@ def sounding_rows(rows: list, bar_whole: float) -> list:
         sounds_at_close: bool = float(offset) + (release_tick - onset_tick) / (ppq * 4) >= last_onset
         if sounds_at_close:
             # It sounds THROUGH the close -- which is why it is re-admitted -- so it sounds until
-            # the end. Length runs to the movement's last bar end, not one bar from its own onset:
+            # the last barline. Length runs to the window's END, not one bar from its own onset:
             # a note sustaining in from earlier would otherwise stop before the final chord it is
             # being restored for, leaving a spurious short note mid-window.
-            out.append((int(actuator), float(offset),
-                        round(last_onset + bar_whole - float(offset), 6), int(midi)))
+            assert window.end > float(offset), (
+                f"a note of the final chord starts at {offset}, at or after the window end "
+                f"{window.end}: the window does not contain the movement's last bar, so the grid "
+                f"and these offsets were read from different movements")
+            out.append((int(actuator), float(offset), round(window.end - float(offset), 6),
+                        int(midi)))
     return out
 
 
-def window_start(rows: list, bar_whole: float) -> float:
-    """Where the closing window opens: WINDOW_BARS bars before the last sounding note ends."""
-    return max(o + d for _a, o, d, _m in rows) - WINDOW_BARS * bar_whole
-
-
-def body_currency(rows: list, bar_whole: float) -> str | None:
+def body_currency(rows: list, window: ClosingWindow) -> str | None:
     """The `common.currency` class of a movement's BODY -- every sounding note that starts before
     the closing window, the music the final closes -- or None for a movement with nothing before its
     window. The running-final draw admits a final only for a piece running in this currency
     (`cadence.finals_surface`). The close's own motion is NOT stored: it is judged at the draw on the
     lines a piece actually stamps, which a whole-window measure cannot see."""
-    start: float = window_start(rows, bar_whole)
-    body: list[float] = [d for _a, o, d, _m in rows if o < start]
+    body: list[float] = [d for _a, o, d, _m in rows if o < window.start]
     return currency_class(body) if body else None
 
 
-def actuated_window(rows: list, bar_whole: float) -> list:
-    """The last WINDOW_BARS bars as (actuator, onset, duration, midi), each sustained-in note clipped
-    to the window start so the gesture is exactly that span (onsets normalise into it).
+def actuated_window(rows: list, window: ClosingWindow) -> list:
+    """The window as (actuator, onset, duration, midi), each note clipped to the window's own span
+    so the gesture is exactly those bars (onsets normalise into it).
+
+    Both ends are clipped now, where only the start used to be: the end was `max(onset + duration)`,
+    which made it whatever the music's last sound happened to be, and it is the movement's last
+    BARLINE since #0425 -- so a note sustaining past that barline is cut at it.
 
     A voice sounding at the window's LAST attack is then held to the window end (#0347): a final
     cadence is held, and a MIDI gate that lifts early is a performance artefact, not the notation --
     BWV 913's final chord gates at a sixteenth. Only a voice present at that last attack is held, so
     one that dropped out earlier still rests through the close (which the >=3-voice draw relies on).
     """
-    end: float = max(o + d for _a, o, d, _m in rows)
-    start: float = window_start(rows, bar_whole)
+    start: float = window.start
+    end: float = window.end
     clipped: list = []
     for actuator, o, d, m in rows:
-        if o + d > start:
+        if o + d > start and o < end:
             onset: float = max(o, start)
-            clipped.append((actuator, round(onset - start, 6), round(o + d - onset, 6), m))
-    return _hold_final_chord(clipped, span=round(end - start, 6))
+            clipped.append((actuator, round(onset - start, 6), round(min(o + d, end) - onset, 6), m))
+    return _hold_final_chord(clipped, span=window.span)
 
 
 def _hold_final_chord(clipped: list, *, span: float) -> list:

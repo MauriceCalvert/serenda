@@ -22,32 +22,78 @@ pitch-class delta and octave-seats without losing the gesture's own intervals
 (chromatic leading tones included). Parsing/feature helpers live in
 bach_finals_features (M008 split).
 
+WHERE THE WINDOW IS CUT is `bach_finals_window.closing_window`'s: the movement's last
+WINDOW_BARS bars, ON THE BARLINE, off the corpus's own bar grid (operator ruling
+2026-09-21, #0425). A movement whose window has no single bar length -- the metre changes
+inside it -- is refused BY NAME and counted out (#0525), and the metre stored on an entry
+is the WINDOW's, never the movement's head signature.
+
 Usage (from a checkout with the corpus DB, e.g. the main checkout path):
     python tools/extract_bach_finals.py --db <path/to/canonical.db> --out data/cadences/bach_finals.json
 """
 
 import argparse
 import json
-from fractions import Fraction
 from pathlib import Path
 from sqlite3 import Connection, connect
 from statistics import median
 
-from checker.piece_checker import check_piece
-from common.domain import Note
+from analysis.io.canonical_grid import movement_grid
 from cadence.finals_geometry import strata_from_window, verticals, voice_lines
 
 from bach_finals_features import (
-    WINDOW_BARS,
     is_dyadic,
     mode,
     tonic_pc,
 )
-from bach_finals_window import actuated_window, body_currency, sounding_rows
+from bach_finals_gates import arrives, is_legal
+from bach_finals_window import (
+    ClosingWindow,
+    actuated_window,
+    body_currency,
+    closing_window,
+    sounding_rows,
+)
+
+_NOTE_SQL = (
+    "select n.actuator, n.Offset, n.Duration, n.midiNote, n.onset_tick, n.release_tick, f.ppq "
+    "from vNoteStrict n "
+    "join tActuator a on a.ID = n.actuator "
+    "join tMovement mv on mv.ID = a.movement "
+    "join tFile f on f.ID = mv.file "
+    "where n.movement=? and n.Offset is not null "
+    "order by n.Offset")
+# Fewer notes than this is a fragment, not a cadence: the outer frame needs two lines to read.
+_MIN_MOVEMENT_NOTES: int = 4
+_ONSET_TICK: int = 4    # the onset_tick column's position in _NOTE_SQL's row
 
 
-def _final_gesture(conn: Connection, movement_id: int, key: str,
-                   metre: tuple[int, int]) -> dict | None:
+def _movement_rows(conn: Connection, movement_id: int) -> list:
+    """The movement's strict note surface in offset order -- the rows BOTH the window cut and the
+    gesture are read from, so the two cannot be taken from different readings of the movement."""
+    return list(conn.execute(_NOTE_SQL, (movement_id,)))
+
+
+def _movement_window(conn: Connection, *, movement_id: int, rows: list) -> ClosingWindow | None:
+    """The movement's closing window on the corpus's OWN bar grid (`analysis.io.canonical_grid`,
+    the one definition -- L017), or None where no single bar length governs it (#0525)."""
+    return closing_window(grid=movement_grid(conn, movement_id),
+                          last_onset_tick=max(int(r[_ONSET_TICK]) for r in rows))
+
+
+def movement_gesture(conn: Connection, *, movement_id: int, key: str) -> dict | None:
+    """One movement's library entry, or None where it yields none. `extract` runs the three steps
+    itself so it can NAME each class of refusal; a caller that only wants the entry uses this."""
+    rows: list = _movement_rows(conn, movement_id)
+    if len(rows) < _MIN_MOVEMENT_NOTES:
+        return None
+    window: ClosingWindow | None = _movement_window(conn, movement_id=movement_id, rows=rows)
+    return None if window is None else _final_gesture(
+        rows, movement_id=movement_id, key=key, window=window)
+
+
+def _final_gesture(rows: list, *, movement_id: int, key: str,
+                   window: ClosingWindow) -> dict | None:
     """One library entry for a movement's closing window, or None when it is not
     a usable gesture (fragmentary, monophonic, or triplet-timed).
 
@@ -61,24 +107,14 @@ def _final_gesture(conn: Connection, movement_id: int, key: str,
     the strata never change voice. Measured over this vocabulary (#0394): no landing pair of an
     admitted final is illegal, and no admitted final's landing soprano is wider than the `hi_range`
     bound. Judging these gates on the landing voices themselves is a re-mine (#0425)."""
-    rows = list(conn.execute(
-        "select n.actuator, n.Offset, n.Duration, n.midiNote, n.onset_tick, n.release_tick, f.ppq "
-        "from vNoteStrict n "
-        "join tActuator a on a.ID = n.actuator "
-        "join tMovement mv on mv.ID = a.movement "
-        "join tFile f on f.ID = mv.file "
-        "where n.movement=? and n.Offset is not null "
-        "order by n.Offset", (movement_id,)))
-    if len(rows) < 4:
-        return None
-    notes: list = sounding_rows(rows, metre[0] / metre[1])
-    awindow: list = actuated_window(notes, metre[0] / metre[1])
-    window: list[tuple[float, float, int]] = [(o, d, m) for _a, o, d, m in awindow]
-    if len(window) < 2:
+    notes: list = sounding_rows(rows, window)
+    awindow: list = actuated_window(notes, window)
+    flat: list[tuple[float, float, int]] = [(o, d, m) for _a, o, d, m in awindow]
+    if len(flat) < 2:
         return None
     voices: tuple = voice_lines(awindow)
-    vert: list = verticals(window)
-    hi, lo = strata_from_window(window, 2)
+    vert: list = verticals(flat)
+    hi, lo = strata_from_window(flat, 2)
     # Distinctness gates out solo/monophonic finals that slip past the actuator
     # count (a solo movement notated in two tracks): if the two frame lines
     # coincide almost everywhere there is no cadence PAIR, only a line doubled.
@@ -90,27 +126,27 @@ def _final_gesture(conn: Connection, movement_id: int, key: str,
         return None
     # Dyadic timing only: a triplet/irregular gesture drifts into overlapping
     # frames, breaks the dyadic .note writer, and is the wrong running surface.
-    if not is_dyadic([v for o, d, _ in window for v in (o, d)]):
+    if not is_dyadic([v for o, d, _ in flat for v in (o, d)]):
         return None
     return {
         "movement_id": movement_id,
         "mode": mode(key),
-        "metre": [metre[0], metre[1]],
+        "metre": [window.num, window.den],
         "tonic_pc": tonic_pc(key),
         # The window's MEDIAN note: descriptive only -- how far the close broadens. No draw gates on
         # it: a median folds the held arrival into the motion, so it read Bach's ordinary broadened
         # close after a 16th body (median an 8th in 86 of the 209 such finals) as a slow one.
-        "subdivision": round(median(d for _, d, _ in window), 6),
+        "subdivision": round(median(d for _, d, _ in flat), 6),
         # The BODY the running-final draw gates on (`cadence.finals_surface`, common.currency): the
         # currency of the music this final closes. The close's own motion is judged at the draw, on
         # the lines a piece stamps.
-        "body_currency": body_currency(notes, metre[0] / metre[1]),
+        "body_currency": body_currency(notes, window),
         "distinctness": round(distinct, 3),
         # The soprano's own range: a genuine top voice moves within ~two octaves.
         # A thick-texture reduction leaves the HI line plunging onto inner voices
         # where the true soprano rests, blowing this up -- the separating signal.
         "hi_range": max(n[2] for n in hi) - min(n[2] for n in hi),
-        "bars": WINDOW_BARS,
+        "bars": window.bars,
         "final_pc_hi": hi[-1][2] % 12,  # lawcheck: L028 pitch-class wrap
         "final_pc_lo": lo[-1][2] % 12,  # lawcheck: L028 pitch-class wrap
         # The stored window: per attack (onset, span, [sounding midi top->bottom]). The two-voice
@@ -124,79 +160,63 @@ def _final_gesture(conn: Connection, movement_id: int, key: str,
     }
 
 
-def _arrives(gesture: dict) -> bool:
-    """True when the stored close actually ARRIVES: the frame's bass lands on the movement's tonic.
-
-    The legality gate (#0343) judges counterpoint and says nothing about WHERE the music lands, so a
-    mis-keyed or mis-windowed movement entered the vocabulary as a "final" closing somewhere else --
-    BWV 528 read [7,7,7], BWV 1000 [2,4,9], BWV 543 [8,2,2] (pitch classes over the stored tonic).
-    Every one was then refused at the draw by `_closes_rooted_triad`, invisibly, after being counted
-    as vocabulary. D010: the miner PREVENTS, the draw's guard only detects -- so it is refused here,
-    counted and named, rather than silently thinning every draw's pool.
-    """
-    return (gesture["final_pc_lo"] - gesture["tonic_pc"]) % 12 == 0  # lawcheck: L028 pitch-class wrap
-
-
-_CHECKABLE_DENOM: frozenset[int] = frozenset({2, 4, 8})
-
-
-def _is_legal(gesture: dict) -> bool:
-    """True unless the gesture's two lines carry a checker ERROR. The outer-voice reduction of a
-    thick texture plunges a line out of range or into an unplayable internal leap -- an illegal
-    2-voice fragment -- so it is dropped. parallel_perfect / voice_crossing / voice_unison are NOT
-    errors (Bach-legal warnings, checker_bach_calibration.md), so a REAL 2-voice parallel keeps its
-    final. A gesture whose metre the checker cannot take (denominator not 2/4/8) is KEPT unjudged --
-    the extraction's own dyadic/distinctness fit filter already vetted its shape."""
-    num, den = gesture["metre"]
-    if den not in _CHECKABLE_DENOM:
-        return True
-    hi, lo = strata_from_window(
-        [(o, d, m) for line in gesture["voices"] for o, d, m in line], 2)
-    notes: list[Note] = [
-        Note(pitch=int(m), onset=Fraction(o).limit_denominator(1024),
-             duration=Fraction(d).limit_denominator(1024) or Fraction(1, 64), voice=v, degree=1)
-        for v, line in ((0, hi), (1, lo)) for o, d, m in line]
-    return not any(f.severity == "error" for f in check_piece(notes=notes, metre=(num, den)))
+def _report_drops(*, illegal: int, unarrived: list[str], unbarred: list[str]) -> None:
+    """Name and count every refusal. A refused movement is NAMED, never merely tallied: the
+    2026-09-21 ruling on #0525 is that a movement with no single bar length is refused BY NAME and
+    counted out of the population."""
+    print(f"dropped {illegal} illegal finals (checker errors: out-of-range / unplayable leap / "
+          f"literal repeat -- reduction artefacts)")
+    print(f"dropped {len(unarrived)} finals that do not ARRIVE (frame bass off the tonic): "
+          f"{', '.join(unarrived[:12])}{' ...' if len(unarrived) > 12 else ''}")
+    print(f"refused {len(unbarred)} movements with no single bar length over their closing window "
+          f"(a metre change inside it, or fewer than two bars of music): {', '.join(unbarred)}")
 
 
 def extract(db: Path) -> list[dict]:
     """Every `is_final` cadence's closing-window gesture, in movement order.
 
     Sources ALL of Bach's polyphony (`actuators >= 2`) for a rich vocabulary, then DROPS the ones
-    whose outer-voice framework is an illegal 2-voice fragment (`_is_legal` -- the checker's own
-    error verdict). A reduction of a 3-5-voice final can plunge a line out of range / into an
+    whose outer-voice framework is an illegal 2-voice fragment (`bach_finals_gates.is_legal` -- the
+    checker's own error verdict). A reduction of a 3-5-voice final can plunge a line out of range / into an
     unplayable leap once its inner voices are gone; those are deleted (operator ruling 2026-08-28:
     n-voice source, fit filter, delete illegal). `voice_count` is kept so a consumer can still
-    prefer a two-voice-native gesture. The drop count is printed."""
+    prefer a two-voice-native gesture. Every drop is counted and the named ones listed.
+
+    The movement's stored `time_num`/`time_den` is NOT read: a movement that changes metre has no
+    single bar length, so the metre is the WINDOW's and comes from the bar grid with it (#0525)."""
     conn: Connection = connect(str(db))
     finals = list(conn.execute(
-        "select c.movement, m.catalog_number, m.time_num, m.time_den, m.key, m.actuators "
+        "select c.movement, m.catalog_number, m.key, m.actuators "
         "from tCadence c join vMovement m on m.ID = c.movement "
         "where c.is_final = 1 and m.key is not null and m.actuators >= 2 "
         "order by m.catalog_number"))
     library: list[dict] = []
     illegal: int = 0
     unarrived: list[str] = []
-    for movement_id, bwv, num, den, key, actuators in finals:
-        assert num is not None and den is not None, f"movement {movement_id} has no metre"
-        gesture = _final_gesture(
-            conn=conn, movement_id=movement_id, key=key, metre=(int(num), int(den)))
+    unbarred: list[str] = []
+    for movement_id, bwv, key, actuators in finals:
+        rows: list = _movement_rows(conn, int(movement_id))
+        if len(rows) < _MIN_MOVEMENT_NOTES:
+            continue
+        window: ClosingWindow | None = _movement_window(
+            conn, movement_id=int(movement_id), rows=rows)
+        if window is None:
+            unbarred.append(f"BWV {bwv} (mvt {movement_id})")
+            continue
+        gesture = _final_gesture(rows, movement_id=int(movement_id), key=key, window=window)
         if gesture is None:
             continue
         gesture["bwv"] = str(bwv)
         gesture["voice_count"] = int(actuators)
-        if not _arrives(gesture):
+        if not arrives(gesture):
             unarrived.append(f"BWV {bwv} (mvt {movement_id})")
             continue
-        if not _is_legal(gesture):
+        if not is_legal(gesture):
             illegal += 1
             continue
         library.append(gesture)
     conn.close()
-    print(f"dropped {illegal} illegal finals (checker errors: out-of-range / unplayable leap / "
-          f"literal repeat -- reduction artefacts)")
-    print(f"dropped {len(unarrived)} finals that do not ARRIVE (frame bass off the tonic): "
-          f"{', '.join(unarrived[:12])}{' ...' if len(unarrived) > 12 else ''}")
+    _report_drops(illegal=illegal, unarrived=unarrived, unbarred=unbarred)
     return library
 
 

@@ -2,10 +2,10 @@
 id: 406
 slug: invention-am-close-leading-tone-in-a-iv-slot
 severity: medium
-disposition: open
+disposition: implemented
 scope: cadence / planner.harmonic_planner (the close's grid slots)
 rules: [E010, R014]
-blocked_by: [425]
+blocked_by: []
 ---
 
 **Blocked by #0425 (revised 2026-09-16).** #0346 has landed.
@@ -104,3 +104,30 @@ fixed half-bar iv annotation. Repro (after #0464 lands):
 ```
 .venv\Scripts\python.exe tools\compose.py --genre invention --home-key Em --seed 1105 --out output\f0406_em1105 --no-pdf --mechanical
 ```
+
+
+## Resolution (2026-09-21) -- closed by #0425's re-cut; both seats compose error-clean
+
+#0425 landed on `s/f0425-finals`: all 405 stored endings are re-cut ON THE BARLINE, off the
+movement's own bar grid. BWV 543's window was one of the 584 that opened off one, and its stored
+gesture moved (17 verticals to 25). Re-running both of this finding's named repros on that branch:
+
+| repro | before | after |
+|---|---|---|
+| `invention --home-key Am --seed 1003` | 2 errors, then 1 once #0394 landed | **36 bars, 0 errors**, 4 warnings |
+| `invention --home-key Em --seed 1105` | 1 error (`D#5 in the iv (PD) slot`) | **37 bars, 0 errors**, 5 warnings |
+
+**And the fault class is absent from the population.** A 49-piece census across every genre that
+borrows a Bach close (invention, duetto, prelude, toccata_prelude, sinfonia, canon at C and Am,
+seeds 1000-1003, plus canon_engine) carries **zero** checker errors and **zero**
+`unwarranted_chromatic` of any severity in its traces.
+
+**Which of the two candidate roots it was is no longer separable, and that is recorded rather than
+guessed.** The finding named two: the window PHASE (#0425) and the retrieved final's fixed
+half-bar grid annotation ignoring the gesture's own harmonic rhythm. The re-cut renumbers the draw
+pool as well as moving every window -- #0425 predicted that every retrieved-final piece could draw
+a different Bach close from the renumbering alone -- so Am/1003's close is no longer BWV 543's. The
+error is gone at both named seats and nowhere in the population, so there is no live case left to
+tell the two apart. Closed on the fault, not on a preserved draw: if the grid-annotation root is
+real it has no observable seat today, and it would be re-found as a fresh error rather than
+inherited from here.

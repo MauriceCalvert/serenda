@@ -708,6 +708,13 @@ set. This keeps the engine separate; the **planner** tells it what is acceptable
   framework** (lowest + highest sounding line) of the movement's last two bars, kept as
   absolute MIDI beside the source tonic, with `mode`, `metre`, `subdivision`,
   `distinctness`, `hi_range`, and the final outer pitch classes.
+- **Where those two bars are cut (2026-09-21, #0425/#0525).** ON THE BARLINE, off the
+  movement's own bar grid (`analysis.io.canonical_grid`). The cut used to run back from the
+  last sounding note's END, a barline only where the music stops on one -- 584 of the 1102
+  candidate movements opened off one, so Bach's downbeat sounded off ours at the window's phase. A
+  movement whose window no single bar length governs (the metre changes inside it) is refused
+  BY NAME, and the `metre` an entry carries is the WINDOW's, not the movement's head
+  signature.
 - **Appropriateness** (`cadence_retrieval.draw_retrieved_final`): mode == , metre == ,
   the SURFACE kept (`cadence/finals_surface.py`), rooted **and** octave-closed (both outer
   voices land on the tonic), distinct (a real two-line clausula), and soprano-ambit-bounded

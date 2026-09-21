@@ -23,7 +23,7 @@ WHAT IT CALLS (production, never restated):
     (`data/instruments/harpsichord.yaml`: RH [53,89] / LH [29,65], <= 3 notes a hand), its span replaced by
     R8's 12 (the file's own 10 is reported beside it, and a range-free span-12 model separates a stretch
     failure from a compass one);
-  * `tools/extract_bach_finals._final_gesture` -- content resolution of a vocabulary entry to a live movement.
+  * `tools/extract_bach_finals.movement_gesture` -- content resolution of a vocabulary entry to a live movement.
 
 WHAT IT PORTS (not in production; named): the gathered N-line whole-gesture shift of sec 4.9 --
 `ideal = mean over lines of (target[v] - resolving note of line v)`, `shift = round(ideal / 12) * 12`, raise
@@ -64,25 +64,24 @@ after the build), not a hand-listed prefix set, plus the data directories the dr
 
 IDS (#0484): `bach_finals.json` stores its own corpus generation's `movement_id` (it orders the walk). It is
 never joined against the live corpus. A drawn final is matched to its vocabulary entry by content, and an entry
-to a live (catalog, number, ordinal) by re-extracting the same-number, same-metre live movements of EVERY catalogue
-(the stored `bwv` is a bare catalog_number: "126" is BWV Anh. 126) with the miner's own `_final_gesture` and
+to a live (catalog, number, ordinal) by re-extracting every keyed live movement of the same catalogue number
+(the stored `bwv` is a bare catalog_number: "126" is BWV Anh. 126) with the miner's own `movement_gesture` and
 comparing the stored voices exactly. An entry that does not reproduce is recorded as UNRESOLVED, never guessed.
 
-BAR ARITHMETIC (`bar_arithmetic_audit` in the report). This is the ONE S0 tool that takes `time_num`/`time_den`
-straight off `tMovement` and bars a movement with it, because `_final_gesture` reads the closing window at one
-bar length -- every other S0 table bars through `nvoice_corpus.NVoicePiece`, which exists only for a movement
-whose metre does not change. MEASURED on canonical.db (2026-09-17): over the 94 entries a draw reaches, the
-candidate query reaches 162 movements and 13 of them change metre mid-movement; 6 resolve an entry, and 2 of
-those 6 (BWV 212.4, BWV 245.24) carry a staged candidate row. Over the whole 405-entry vocabulary the query
-would reach 543 movements, 51 of them metre-changing. It cannot stage a wrong bar reading even so, and the
-reason is that this census stages no
-bar number of its own: it stages an IDENTITY. `resolve_entry` re-runs the SAME `_final_gesture` at the SAME bar
-length `extract_bach_finals` built the entry with, so a bar length wrong for a metre-changing tail is wrong
-IDENTICALLY on both sides and the source movement still reproduces its own entry. What such a bar length CAN
-make wrong is the vocabulary entry's own window -- a defect of `extract_bach_finals` and the committed
-`bach_finals.json`, upstream of S0 and not repaired here. The residual is a FALSE identity: the true source
-failing to reproduce while exactly one impostor succeeds. `unique_key` refuses every tie, and this run leaves
-`unresolved_vocabulary_entries` empty, so no entry was ambiguous -- that is the evidence, stated, not assumed.
+BAR ARITHMETIC (`bar_arithmetic_audit` in the report). This used to be the ONE S0 tool that took
+`time_num`/`time_den` straight off `tMovement` and barred a movement with it, because `_final_gesture` read the
+closing window at one bar length -- every other S0 table bars through `nvoice_corpus.NVoicePiece`, which exists
+only for a movement whose metre does not change. THAT IS FIXED (#0425/#0525, 2026-09-21): the miner now takes
+its bar clock from the movement's own grid (`analysis.io.canonical_grid`, the metre RELATION), cuts the window
+on the BARLINE, stores the WINDOW's metre, and refuses by name any movement whose window no single bar length
+governs. The 2026-09-17 measurement this section reported -- 13 of 162 candidate movements changing metre, 6 of
+them resolving an entry, BWV 212.4 and BWV 245.24 carrying a staged candidate row -- described the defect, not
+the reading, and the defect is gone; the audit keys stay so the next run measures rather than assumes. The
+census stages no bar number of its own in any case: it stages an IDENTITY. `resolve_entry` re-runs the SAME
+`movement_gesture` the entry was built with, so the source movement reproduces its own entry. The residual is a
+FALSE identity: the true source failing to reproduce while exactly one impostor succeeds. `unique_key` refuses
+every tie, and this run leaves `unresolved_vocabulary_entries` empty, so no entry was ambiguous -- that is the
+evidence, stated, not assumed.
 
 Run (from the checkout; the corpus DB is read for provenance and content resolution only):
   .venv\\Scripts\\python.exe tools\\nvoice_finals_census.py --db D:\\projects\\serenda\\corpus\\canonical.db
@@ -114,7 +113,7 @@ from cadence.cadence_retrieval_voices import _voice_pool
 from cadence.final_coverage import final_drawable
 from common.constants import CADENCE_BACH_FINALS_PATH, FULL_MIDI_RANGE, INSTRUMENTS_DIR
 from common.domain import RetrievedFinal
-from extract_bach_finals import _final_gesture
+from extract_bach_finals import movement_gesture
 from mine_register_frame_ranks import ARTEFACT_FILE as RANK_FRAME_FILE
 from mine_register_frame_ranks import TOPIC_BY_VOICES as RANK_FRAME_TOPICS
 from planner.register_frame_load import RegisterArtefact, load_register_frame
@@ -390,8 +389,12 @@ def census_cell(cell: Cell, library: Sequence[Mapping[str, Any]]) -> CellDraws:
 # --- content resolution (#0484: never by stored id) -------------------------------------------------------------
 
 # Every catalogue: the vocabulary's `bwv` is a bare catalog_number, so "126" is BWV Anh. 126 (the Musette), not BWV 126.
-_CANDIDATE_SQL = ("SELECT ID, key FROM vMovement WHERE catalog_number = ? AND time_num = ? AND time_den = ? "
-                  "AND key IS NOT NULL ORDER BY ID")
+# Candidates are every keyed movement of the catalogue number; the METRE is compared on the
+# re-extracted GESTURE, not on tMovement. Since #0525 an entry carries its WINDOW's metre, which for
+# the 11 metre-changing sources in the vocabulary is not the head signature -- filtering candidates
+# by time_num/time_den would make every one of them unresolvable by construction.
+_CANDIDATE_SQL = ("SELECT ID, key FROM vMovement WHERE catalog_number = ? AND key IS NOT NULL "
+                  "ORDER BY ID")
 
 
 def unique_key(matches: Sequence[nc.MovementKey]) -> nc.MovementKey | None:
@@ -404,13 +407,14 @@ def resolve_entry(conn: sqlite3.Connection, entry: Mapping[str, Any]) -> tuple[n
     """(live key or None, same-number same-metre candidates in any catalogue, candidates reproducing the stored
     voices exactly)."""
     metre = (int(entry["metre"][0]), int(entry["metre"][1]))
-    rows = conn.execute(_CANDIDATE_SQL, (str(entry["bwv"]), metre[0], metre[1])).fetchall()
+    rows = conn.execute(_CANDIDATE_SQL, (str(entry["bwv"]),)).fetchall()
     matches: list[nc.MovementKey] = []
     for movement_id, key in rows:
-        gesture = _final_gesture(conn=conn, movement_id=int(movement_id), key=str(key), metre=metre)
+        gesture = movement_gesture(conn, movement_id=int(movement_id), key=str(key))
         if gesture is None or gesture["voices"] != entry["voices"]:
             continue
-        if gesture["tonic_pc"] == entry["tonic_pc"] and gesture["mode"] == entry["mode"]:
+        if (gesture["tonic_pc"] == entry["tonic_pc"] and gesture["mode"] == entry["mode"]
+                and tuple(gesture["metre"]) == metre):
             matches.append(nc.key_of(conn, int(movement_id)))
     return unique_key(matches), len(rows), len(matches)
 
@@ -418,14 +422,14 @@ def resolve_entry(conn: sqlite3.Connection, entry: Mapping[str, Any]) -> tuple[n
 _METRE_CHANGE_COUNT_SQL = "SELECT COUNT(*) FROM tMovementMetre WHERE movement = ?"
 BAR_ARITHMETIC_READING = (
     "The census stages no bar number of its own: it stages an IDENTITY. `resolve_entry` re-runs the SAME "
-    "`_final_gesture` at the SAME bar length `extract_bach_finals` built the entry with, so a bar length wrong "
-    "for a metre-changing tail is wrong IDENTICALLY on both sides and the source movement still reproduces its "
-    "own entry. A metre-changing source therefore makes the VOCABULARY ENTRY's window doubtful -- a defect of "
-    "`extract_bach_finals` and the committed bach_finals.json, upstream of S0 -- and not this resolution. The "
-    "residual is a FALSE identity (the true source failing while exactly one impostor succeeds); `unique_key` "
-    "refuses every tie, so `unresolved_entries` 0 is the evidence that no entry was ambiguous. Every OTHER S0 "
-    "table bars through nvoice_corpus.NVoicePiece, which exists only for a movement whose metre does not "
-    "change (nvoice_corpus: metre_change_reason, assert_bar_clock).")
+    "`extract_bach_finals.movement_gesture` the entry was built with, so the source movement reproduces its own "
+    "entry. SINCE #0425/#0525 that reading takes its bar clock from the movement's own grid "
+    "(`analysis.io.canonical_grid`, the metre RELATION) and refuses a window no single bar length governs, so a "
+    "metre-changing source no longer makes the vocabulary entry's window doubtful -- the 2026-09-17 reading, "
+    "that it did, is superseded. The residual is a FALSE identity (the true source failing while exactly one "
+    "impostor succeeds); `unique_key` refuses every tie, so `unresolved_entries` 0 is the evidence that no entry "
+    "was ambiguous. Every OTHER S0 table bars through nvoice_corpus.NVoicePiece, which exists only for a "
+    "movement whose metre does not change (nvoice_corpus: metre_change_reason, assert_bar_clock).")
 
 
 def bar_arithmetic_audit(conn: sqlite3.Connection, library: Sequence[Mapping[str, Any]],
@@ -433,8 +437,7 @@ def bar_arithmetic_audit(conn: sqlite3.Connection, library: Sequence[Mapping[str
     """The S0 bar-arithmetic audit for the one tool that bars a movement off tMovement (module docstring)."""
     reached: set[int] = set()
     for i in resolution:
-        metre = (int(library[i]["metre"][0]), int(library[i]["metre"][1]))
-        reached.update(int(mid) for mid, _key in conn.execute(_CANDIDATE_SQL, (str(library[i]["bwv"]), *metre)))
+        reached.update(int(mid) for mid, _key in conn.execute(_CANDIDATE_SQL, (str(library[i]["bwv"]),)))
     changing = {mid for mid in reached if int(conn.execute(_METRE_CHANGE_COUNT_SQL, (mid,)).fetchone()[0])}
     resolved = {k for k, _c, _r in resolution.values() if k is not None}
     ids = nc.resolve(conn, sorted(resolved))
@@ -1079,7 +1082,7 @@ def main(argv: Sequence[str]) -> int:
                                                            for s in (TARGET_SOURCE_FIG13, TARGET_SOURCE_STATED)},
                                "restaged": list(RESTAGE_NOTES),
                                "ids_note": "bach_finals.json movement_id is its own corpus generation (#0484): never "
-                                           "joined; entries resolved by content (extract_bach_finals._final_gesture)",
+                                           "joined; entries resolved by content (extract_bach_finals.movement_gesture)",
                                "unresolved_vocabulary_entries": report["unresolved_vocabulary_entries"]})
     print(yaml.safe_dump({"flags": report["flags"], "consequences": report["consequences"],
                           "unresolved": report["unresolved_vocabulary_entries"]}, sort_keys=False, width=120))
