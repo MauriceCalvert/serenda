@@ -3,7 +3,7 @@ id: 404
 slug: quality-route-draws-a-bar-long-seventh-at-the-per-chord-row-rate
 severity: medium
 disposition: open
-scope: planner.quality_draw, planner.harmonic_planner_resolve, tools.mine_chord_quality
+scope: realizer.spun_cell, planner.quality_draw
 rules: [D018]
 blocked_by: []
 ---
@@ -101,3 +101,107 @@ Consequence, accepted: prelude and toccata-prelude chord colours change on most 
 after, as verification.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+## Measurement 2026-09-21 — THE RULED FIX IS REFUTED, AND THE ROOT IS NOT IN THE QUALITY ROUTE
+
+A drain session took the ruling above to code, measured Bach first, and stopped: the ruling's stated
+reason is false, the fix it prescribes moves the surface the WRONG WAY, and the sevenths Bob heard
+were never drawn. Nothing was changed in the engine. Two probes carry the numbers.
+
+### 1. Bach's seventh RATE does not fall with chord length. His PLACEMENT does.
+
+`tools/probe_chord_span_quality.py` over the `preludes` slice — the same 96 movements
+`mine_chord_quality.py` builds the table from — 9,791 `tHarmony` spans. Bands are whole-note spans,
+never bars (a 4/4 bar is 1.0, a 3/4 bar is 0.75):
+
+| span <= | quality is a 7th | 7th AT ONSET | root AT ONSET | triad 3rd AT ONSET |
+|---|---|---|---|---|
+| 0.125 | 1205/2603 **0.463** | 622/1205 0.516 | 2133/2603 0.819 | 921/1398 0.659 |
+| 0.25  | 3243/5083 **0.638** | 1432/3243 0.442 | 3254/5083 0.640 | 1209/1840 0.657 |
+| 0.5   | 831/1335 **0.622**  | 286/831 0.344  | 907/1335 0.679  | 327/504 0.649 |
+| 0.75  | 218/358 **0.609**   | 49/218 **0.225** | 263/358 0.735 | 86/140 0.614 |
+| 1.0   | 152/245 **0.620**   | 38/152 **0.250** | 156/245 0.637 | 62/93 0.667 |
+| >1.0  | 106/167 **0.635**   | 17/106 **0.160** | 123/167 0.737 | 26/61 0.426 |
+
+**The negative result, recorded because it is the finding:** the seventh-quality share is FLAT across
+span — 0.463 at an eighth, 0.635 beyond a whole note, no band below 0.46. The ruling's premise, *"his
+are brief passing ones while ours last a whole bar"*, is false **as a statement about the rate**. On
+the major tonic the plain triad's share actually FALLS with length: 0.59 (<=0.125) -> 0.45 (<=1.0) ->
+0.18 (>1.0), with `dom7` and `major7` taking the difference.
+
+So conditioning the table on length **inverts the intent**. A 3/4 prelude bar (span 0.75) would go
+from 0 drawn sevenths today to Bach's 0.609; a 4/4 bar from 0.47 on the pooled tonic row to 0.620 on
+the marginal. The ruled fix adds sevenths where three blind reads asked for fewer.
+
+**What IS length-dependent is where the seventh SOUNDS.** At onset it falls 0.516 -> 0.442 -> 0.344 ->
+0.225 -> 0.250 -> 0.160, while in the SAME spans the root holds 0.64-0.82 and the triad third 0.61-0.67.
+Only the seventh falls. Bach's bar-long seventh chord does not state its seventh on the downbeat —
+38/152 at a bar, 17/106 beyond one — which is Bob's sentence exactly, and it is a fact about
+REALISATION, not about the draw.
+
+### 2. The sevenths Bob heard are not drawn. Four of six seeds draw NONE.
+
+`tools/probe_prelude_downbeat_seventh.py`, master, `toccata_prelude` and `prelude` at C and G, the
+finding's own repro seeds. "Drawn" is `len(HarmonicSlot.chord_pcs) >= 4` read from
+`result.plan.harmonic_grid`; the other two columns are the upper voice against the slot's own root.
+
+| piece | metre | slots | drawn 7th | upper voice sounds a 7th | upper voice OPENS on the 3rd |
+|---|---|---|---|---|---|
+| toccata_prelude C/1 | 4/4 | 31 | 12/31 0.39 | 29/31 0.94 | 27/31 0.87 |
+| toccata_prelude C/2 | 3/4 | 25 | **0/25 0.00** | 20/25 0.80 | 21/25 0.84 |
+| toccata_prelude C/3 | 6/8 | 25 | **0/25 0.00** | 1/25 0.04 | 21/25 0.84 |
+| toccata_prelude G/1 | 4/4 | 31 | 12/31 0.39 | 27/31 0.87 | 28/31 0.90 |
+| toccata_prelude G/2 | 3/4 | 25 | **0/25 0.00** | 20/25 0.80 | 22/25 0.88 |
+| toccata_prelude G/3 | 6/8 | 25 | **0/25 0.00** | 1/25 0.04 | 21/25 0.84 |
+| prelude C/1 | 3/8 | 31 | **0/31 0.00** | 24/31 0.77 | 21/31 0.68 |
+| prelude C/2 | 3/4 | 25 | **0/25 0.00** | 19/25 0.76 | 18/25 0.72 |
+| prelude C/3 | 4/4 | 37 | 4/37 0.11 | 11/37 0.30 | 22/37 0.59 |
+
+Pooled over the six `toccata_prelude` pieces: **24 of 162 slots draw a seventh (0.15)**, against
+**98 of 162 sounding one (0.60)** and **140 of 162 whose upper voice opens on the third (0.86)**.
+C/2 draws ZERO and sounds twenty. The relation is not merely weak, it is absent: C/3 draws 4 and
+sounds 11 while C/2 draws 0 and sounds 20.
+
+**A draw that produces no sevenths cannot be the cause of a chain of sevenths.** The Problem section's
+mechanism — the per-row rate applied to a bar-long span, with `MIN_SEVENTH_SPAN` "never gating it in
+4/4" — holds only in 4/4, and 4/4 is 2 of the 6 toccata seeds; in 3/4, 3/8 and 6/8 every slot is at or
+under `MIN_SEVENTH_SPAN` and the gate zeroes the draw entire.
+
+### 3. Where the root actually is
+
+G/3's own words name it: *"the figure is always a triad a third above the bass root."* Measured, the
+upper voice opens the slot on the third in **140 of 162** slots. `realizer/spun_cell.py:80` is the one
+source: the upper figure's rotation base IS the third (*"third for an upper figure (the ONE source both
+ladders read)"*), and `chord_snap_offsets` / `_snap_to_chord_tone` then offer the chord's own seventh
+as an equal strong-beat target (`planner_authority.md` §11.7a, §11.10 — a deliberate, measured change).
+A broken chord built upward from the third over a root bass spells 3-5-7 whatever the planner planned,
+and states it at the downbeat, which is the one thing Bach's long chords do not do (0.250 / 0.160 above).
+
+**This finding's scope moves to `realizer.spun_cell`.** The symptom (three blind reads, unchanged) is
+live; the title names a mechanism the measurement removed.
+
+### 4. What must NOT be done next
+
+- **Do not condition the quality table on chord length as a fix for this symptom.** It is measured
+  above and it goes the wrong way. (Conditioning the table is still the right answer to a DIFFERENT
+  question — see item 5 — but it is not this finding's fix and it is ear-gated.)
+- **Do not cap or veto sevenths per degree.** The finding said so already and the corpus agrees:
+  Bach's rate is 0.46-0.64 at every length.
+- **Do not push the seventh into the back half of the bar** — already refused by the operator (it
+  depends on the unbuilt half-bar clock).
+
+### 5. The one real defect this exposed, and why it did NOT land today
+
+`MIN_SEVENTH_SPAN` (3/4) is an authored cliff with no corpus support, and it makes the quality drawn
+depend on the METRE — which contradicts the 2026-08-24 operator ruling quoted in `draw_quality`'s own
+docstring (*"the same notes barred 6/8 or 2/4 are the same notes, so rebarring cannot change the
+quality drawn"*). Rebarring a prelude 4/4 -> 3/4 takes it from 12/31 drawn sevenths to 0/25. Bach plays
+a seventh in **5,497 of the 9,379 spans at or under 0.75 (0.586)** — 95.8% of his prelude spans — where
+we draw none.
+
+It did not land because its only live consumer is the prelude family, where it ADDS sevenths, i.e.
+more of exactly what three blind reads refused. It is ear-gated behind item 3's figure work, not
+ahead of it.
+
+**The 2026-09-21 operator ruling above is SUPERSEDED BY MEASUREMENT and must not be implemented as
+written.** It is left in place so the refutation reads against it.
