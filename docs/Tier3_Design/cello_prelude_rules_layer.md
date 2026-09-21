@@ -429,7 +429,12 @@ band that was wrong, it was the draw.
   tiling dropped its final return edge, and it read the per-region `away_length_fraction` while
   ignoring `home_share`, so a 46-bar piece came home for 0.90 of its own bars.
 - **S5 — restore the pooled surface.** Re-point the Form at the cell grammar (S21.9's synthesis), which
-  makes `line_cells.yaml` and its four siblings live code again.
+  makes `line_cells.yaml` and its four siblings live code again. **Necessary and NOT sufficient -- see S11.**
+  A blind Bob read of an error-clean piece refuses it for having no figure at all, and the measurement
+  behind him is categorical: 42 distinct bar contours in 42 bars against BWV 1007's 28, whose commonest
+  covers ten. A weighted chain over an unheld figure still writes a different figure in every bar, so
+  S5 needs a second half -- a drawn figure the piece HOLDS, the archetype ruling applied to the
+  surface. Finding #0513.
 - **S6 — M5, phrasing.** Per `cello_prelude_phrasing.md`.
 
 Audition after S3 and again after S5: checker (E010) → blind Bob on the `.note` → Chaz → the ear.
@@ -722,3 +727,60 @@ than being quietly dropped.
   laid until S3c's beat-3 clock exists. Four real shapes is an honest enumeration and a thin one.
 - **Nothing here has been heard**, and it is the third section in a row to end that way. The device
   reduction exists so the archetype can be wired; the wiring is what produces a piece.
+
+## 11. THE FIGURE IS NOT HELD — blind Bob, and the number behind him (2026-09-21) [MEAS]
+
+§10 ended *"nothing here has been heard"* for the third section running. So an error-clean piece was
+composed off this branch and read blind — seed 1006, 42 bars, 659 notes, **0 errors, 0 warnings**, 10
+pitch classes — and refused. Bob's fault, above every other he named:
+
+> **There is no figure.** Bars 1–41 never restate a shape. [...] the piece has no memory, no argument,
+> and no reason to be forty-one bars long rather than ten or a hundred.
+
+### 11.1 He is right, and it is categorical rather than a matter of degree [MEAS]
+
+Each bar reduced to its sequence of interval SIGNS (`+` up, `-` down, `=` repeat):
+
+| | bars | notes/bar | distinct contours | commonest contour's share |
+|---|---|---|---|---|
+| **ours, seed 1006** | 42 | 16 | **42 / 42** | **0.024** — one bar |
+| **ours, seed 1001** | 88 | 12 | 87 / 88 | 0.023 |
+| BWV 1007 | 42 | 16 | 28 / 42 | **0.238** — ten bars |
+| BWV 1009 | 88 | 12 | 37 / 88 | **0.182** — sixteen bars |
+| BWV 1010 | 91 | 8 | 25 / 91 | **0.604** — fifty-five bars |
+
+The first two rows are **matched to the third and fourth on both bar count and notes per bar**, so
+this is not an artefact of contour length. At 42 bars of 16 notes Bach reuses his commonest contour
+ten times and we reuse ours never. BWV 1010 writes one seven-note contour in 55 of its 91 bars.
+
+### 11.2 The root is the same one §9 was given to fix, one level down
+
+`line_cells.yaml` is, in its own loader's words, *"per (phase type, bar position), how often the
+FAMILY wrote each shape there"* — **a marginal**. A piece that draws a fresh shape at every window in
+proportion to it reproduces the family's average bar and destroys the single thing that made each
+source a piece: Bach picked a figure and held it.
+
+That is exactly the `bars_per_phase` fault §9 exists to answer. Six preludes are six decisions, not a
+sample; a band over them drew from a void, and the ruling was *"the genre has N coherent
+form-archetypes, draw one and realise it"*. **The same is true of the figure, and nothing in the
+build order says so yet.**
+
+### 11.3 What this does to S5
+
+S5 is *restore the pooled surface*, and S21.9's synthesis is to keep the cell as the generator and
+make the strands WEIGHTS on it rather than targets. That synthesis is about the STRANDS and it does
+not address this: a weighted chain over an unheld figure still writes a different figure in every
+bar. **S5 as written is necessary and not sufficient**, and the missing half is a drawn figure that
+the piece holds — the archetype ruling applied to the surface. Filed as **#0513**, which carries the
+repro and the table.
+
+### 11.4 One of Bob's claims was checked and did not survive
+
+He also reports at high confidence that bars 15 and 38–41 are **unplayable** — adjacent semiquavers
+two octaves apart, *"the hand cannot be in two positions at once"*. This looked like the ear-check
+the `max_leap` excision (operator, 2026-08-31) left owed, so it was measured before being believed.
+**Bach writes the same geometry**: his largest adjacent leap is 27 semitones (BWV 1010) against our
+29, and his over-a-twelfth share runs to 0.034 against our 0.029 — ours sits *inside* the family
+range. So there is no case to reinstate a physical leap ceiling on this evidence, and the excision's
+owed ear-check reads asked-and-answered. What Bob is most likely hearing is *where* our leaps fall —
+bunched at a climax he separately says is *"simply abandoned"* — not how far they go.

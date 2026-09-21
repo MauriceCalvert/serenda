@@ -1,0 +1,98 @@
+---
+id: 513
+slug: the-cello-prelude-writes-a-different-figure-in-every-bar
+severity: high
+disposition: open
+scope: composition_model.solo_line_cell_grammar / solo_line_cell_chain / solo_line_cell_realise -- the whole cell draw for the `cello_prelude` genre; `data/grammars/cello_prelude/line_cells.yaml` and its four siblings; cello_prelude_rules_layer.md build item S5
+rules: []
+blocked_by: []
+---
+
+# Every bar of a composed cello prelude has a different contour; Bach repeats one in up to 60% of his
+
+## Problem
+
+Blind Bob, on an error-clean 42-bar `cello_prelude` (seed 1006, 0 errors, 0 warnings, 10 pitch
+classes), refused it and named one fault above all the others:
+
+> **There is no figure.** Bars 1-41 never restate a shape. The consequence is that the only pattern
+> the ear can find is the stasis [...] and the piece has no memory, no argument, and no reason to be
+> forty-one bars long rather than ten or a hundred.
+>
+> Nothing in the piece is memorable, and I mean that literally: no shape is ever heard twice. Bar 1
+> does not set up a figure, bar 2 does not answer it.
+
+He is right, and the measurement is categorical rather than a matter of degree. Taking each bar's
+sequence of interval SIGNS (`+` up, `-` down, `=` repeat) as its contour:
+
+| | bars | notes/bar (mode) | distinct contours | most common contour's share of bars |
+|---|---|---|---|---|
+| **ours, seed 1006** | 42 | 16 | **42 / 42** | **0.024** (1 bar) |
+| **ours, seed 1001** | 88 | 12 | **87 / 88** | 0.023 (2 bars) |
+| BACH BWV 1007 | 42 | 16 | 28 / 42 | **0.238** (10 bars) |
+| BACH BWV 1009 | 88 | 12 | 37 / 88 | **0.182** (16 bars) |
+| BACH BWV 1010 | 91 | 8 | 25 / 91 | **0.604** (55 bars) |
+
+**The first two rows are matched to the third and fourth on both bar count and notes per bar**, so
+the comparison is not an artefact of contour length: at 42 bars of 16 notes Bach reuses his commonest
+contour ten times and we reuse ours never; at 88 bars of 12 notes he reuses his sixteen times and we
+reuse ours twice. BWV 1010 writes the SAME seven-note contour in **55 of its 91 bars**.
+
+## Repro
+
+```bash
+.venv/Scripts/python.exe tools/compose.py --genre cello_prelude --home-key C --seed 1006 --out output/f0513
+```
+
+Then, over the `.note`, group by `bar`, take `tuple(sign(b - a))` over consecutive `midi` values, and
+count distinct rows: 42 of 42. Against `canonical.db` movement 368 (BWV 1007) the same reduction
+gives 28 of 42 with the commonest appearing 10 times.
+
+## Suspected root
+
+**The cell grammar is a per-position MARGINAL and every window draws from it independently.**
+`line_cells.yaml` is, by its own loader's docstring, *"per (phase type, bar position), how often the
+FAMILY wrote each shape there"*. A piece that draws a fresh shape at every window in proportion to
+that histogram reproduces the family's average bar and destroys the one thing that made each source a
+piece: that Bach picked a figure and held it.
+
+This is the **same fault class as `bars_per_phase`**, which R10's S9 was given to fix -- a band over a
+bimodal quantity had the generator drawing from a void, and the answer was *"the genre has N coherent
+form-archetypes, draw one and realise it"* (operator, 2026-09-20). One level down, the same thing is
+true of the figure: six preludes are six decisions, and a marginal over their bars is not one of them.
+
+It also bears directly on **S5** (*restore the pooled surface*), whose stated synthesis (S21.9) is to
+keep the cell as the generator and make the strands weights on it. That synthesis is about the
+strands. It does not address this, because a weighted chain over an unheld figure still writes a
+different figure in every bar.
+
+## What else it touches
+
+Bob's other complaints follow from it mechanically and should NOT be chased separately:
+
+- the oscillating bars (5, 12, 20-22, 31-33 -- *"three bars of nothing"*) are what a free per-window
+  draw is allowed to produce; a held figure cannot rock on two notes;
+- *"no reason to be forty-one bars long rather than ten"* is the absence of restatement, not a length
+  fault;
+- the repeated notes (bars 11, 22 -- four in a row) are the same freedom.
+
+## One of Bob's observations was checked against the corpus and does NOT survive
+
+He also reports, at high confidence on the geometry, that **bars 15 and 38-41 are unplayable** on a
+bowed instrument -- A2 at bar 40 beat 4 and D2/E2 in bar 15 alternating with C5/D4/E4 in adjacent
+semiquavers, *"the hand cannot be in two positions at once"*. This looked like the ear-check the
+`max_leap` excision (operator ruling 2026-08-31, *"max_leap was a mistake. excise it"*) explicitly
+left owed, so it was measured before being filed. **Bach writes the same geometry.**
+
+| adjacent semitone interval | ours, seed 1006 (n=658) | BWV 1007 (660) | BWV 1009 (1032) | BWV 1010 (859) | BWV 1012 (1426) |
+|---|---|---|---|---|---|
+| largest | **29** | 22 | 26 | **27** | 19 |
+| share over an octave | 0.105 | 0.026 | 0.046 | 0.077 | 0.009 |
+| share over a twelfth | 0.029 | 0.002 | 0.005 | **0.034** | 0.000 |
+
+Our over-a-twelfth rate sits INSIDE the family's range and below BWV 1010's; our maximum exceeds
+Bach's worst by two semitones. **So the leaps are not a playability fault and chasing them would be
+whack-a-mole.** What Bob is most likely reacting to is where ours fall -- clustered at the climax,
+which he separately says *"is simply abandoned"* -- and not how far they go. Recorded here so the
+next reader does not re-open it, and so the `max_leap` excision's owed ear-check reads: asked,
+answered, no case to reinstate a physical ceiling on this evidence.
