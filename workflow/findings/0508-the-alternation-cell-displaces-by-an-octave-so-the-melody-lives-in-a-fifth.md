@@ -154,3 +154,61 @@ That isolation also CORRECTS an attribution: seed 1006 is repaired by half two a
 speller repair built alongside half one is NOT what fixed it -- the figure schedule moving is. Half
 two touches only the DRAW, never the realiser, so it is separable from half one by construction and
 now by measurement.
+
+## 2026-09-21 DEVIATION FROM THE RULING, and Bob's answer to half two's own claim
+
+Two things the operator must see, and the second is the harder one.
+
+### 1. The ruling said "both halves, in one change". Only half two landed.
+
+Half one was built, measured and found **broken**: it snaps the long note of *every* sub-group, so
+two groups over one chord land on the same rung and become identical (seed 1018 bar 23, baseline
+`D5 F5 B5 | D5 F5 A5` becoming `D5 F5 A5 | D5 F5 A5`, a `literal_repeat` ERROR); and on the
+ruling's own example, seed 1001 bar 31, a chord tone of the SLOT is still not consonance against
+the sounding BASS, so it does not deliver the ruling's intent. Measured in isolation on the tree it
+would land on, half one **loses a seed and gains none**:
+
+| tree | `prelude --affect klage` 1001-1020, error-clean |
+|---|---|
+| baseline | 17 / 20 |
+| + metre gate + **half two** | **18 / 20** |
+| + half one + speller repair | 17 / 20 |
+
+So half two landed alone at `86d18826` and half one is held, unmerged, marked DO NOT MERGE in its
+own subject line. **Separability was proved, not asserted**: half two touches only the DRAW and
+never the realiser. The same measurement corrected an earlier attribution -- seed 1006 is repaired
+by **half two alone**, so the speller pass-2 deference built beside half one is not what fixed it,
+and this population demonstrates nothing for it.
+
+**This is a departure from an instruction and only the operator can bless it.** Bob is the ear, not
+the author of rulings, and no session may vary how work lands. **#0508 must NOT close
+`implemented` on half two**: half of a two-half ruling is not the ruling.
+
+### 2. BOB DOES NOT HEAR A SECOND FIGURE, and he read the landed piece
+
+Half two's claim is in its own commit subject: *"the companion is a SECOND figure at last."* The
+blind read taken tonight was of `output/f0507/prelude_Bb_33.note`, verified by sha256 to be
+**byte-identical** to the file `86d18826` produces -- so this is a read of the landed change, not
+of a neighbour.
+
+Asked to describe the recurring figure and say how often it changes, he answered without being
+asked about companions at all:
+
+> *"Two interleaved strands at semiquaver speed: one note struck six times as a pedal, and between
+> its strikes a six-quaver line... **Bars 7-10 invert it** (1̂-2̂-1̂-3̂-2̂-1̂, pedal below). That is the
+> entire vocabulary. **Beyond that inversion and a change of pitch level, it does not change once
+> in twenty-two bars.**"*
+
+He **perceived the companion block** -- bars 7-10 are exactly where half two changes the piece --
+and classed it as the head INVERTED, not as a second figure. He then ranked *"one figure, never
+varied"* as the piece's **second worst fault**, and named the piece's worst fault as inertness.
+
+So on its own target half two is **not corroborated by the ear**: it moves the notes and buys a
+seed of error-cleanliness, and the listener still hears one figure. That is not a fault-scoped
+refusal to be set aside -- the fault he names IS this half's target.
+
+**It was left on master rather than reverted**, and the reasoning is recorded so the operator can
+overrule it: it introduces no error, it gains a seed against the tree it landed on, and reverting a
+measured improvement on a midnight judgement call would be a second unilateral decision on top of
+the first. But it is **unvalidated by the ear on its own claim**, and that is the state he should
+be shown.
