@@ -70,3 +70,120 @@ The planned cells are `0.1.2.3|-1 +0 +0` in both cases.
 
 Removing the repeat token from the vocabulary. It is Bach's -- several shapes carry a SINGLE `+0`, and
 those are ordinary. The defect is the rate of the DOUBLE repeat, not the token.
+
+## The mine, 2026-09-21: Bach's adjacent-repeat rate, and ours is fifteen times it [MEAS]
+
+The measurement this finding asked for, taken through the cello mine's own reader
+(`tools/mine_cello_prelude_figures.load_sections`, whose `Event.top` is the melodic note of each onset
+group) against `corpus/canonical.db`, movements 368 / 375 / 382 -- the R1 family, read-only, nothing
+re-derived. A **RUN** is a maximal stretch of consecutive onsets sounding one pitch; a run of length L
+contributes L-1 repeat LINKS.
+
+### Bach, BWV 1007 / 1008 / 1009
+
+| | onsets | repeat links | runs of 2 | runs of 3 | runs of 4+ | onsets inside a run of 3+ |
+|---|---|---|---|---|---|---|
+| BWV 1007 | 654 | **17 / 653 = 0.0260** | 5 | 6 | 0 | 18 / 654 = 0.0275 |
+| BWV 1008 | 634 | **1 / 633 = 0.0016** | 1 | 0 | 0 | 0 |
+| BWV 1009 | 995 | **7 / 994 = 0.0070** | 7 | 0 | 0 | 0 |
+| **family** | **2283** | **25 / 2280 = 0.0110** | **13** | **6** | **0** | **18 / 2283 = 0.0079** |
+
+1007's 0.0260 is `cello_prelude.md` S21.8's published figure to the thousandth, and the family's 2283
+onsets are exactly the 2283 notes `cells.yaml` `chord_tone_by_slot.whole_cells` counts: two independent
+cross-checks that this reads the same surface the cell grammar was mined from. (S21.8 gives 1009 as
+0.006 against 0.0070 here, one link apart -- it read the melodic top of each onset group as this does,
+so the difference is a single pair at a boundary and is not worth chasing.)
+
+**And the WHERE is categorical, which is what makes it a law rather than a rate.**
+
+- **All six of the family's three-runs are BWV 1007's, all on MIDI 57 -- the open A string -- and all in
+  bars 33-36**, its dominant-pedal passage (bar 33 twice, bar 35 three times, bar 36 once). **6 of 6 on
+  an open string.**
+- **The family never sounds a pitch four times running: 0 of 2283 onsets.**
+- **A stopped pitch never sounds three times running: 0 of 2283 onsets.**
+- A run of TWO is ordinary and rare -- 13 in 2283 -- and is the mirror image: **11 of 13 are on a stopped
+  pitch**, and 9 of 13 straddle a beat boundary (2 a bar line, only 2 sit inside one beat). A repeated
+  pitch across a seam is a different event from a repeated pitch inside a figure.
+
+The wider six (1010/1011/1012, 3521 onsets) confirm that the long run IS the bariolage and nothing else:
+128 links = 0.0364, and BWV 1012 alone carries eleven runs of five, **every one of them beginning on the
+first onset of a beat** and every one on D3, A3, G2 or E4. (1011 is scordatura and 1012 the five-string
+instrument, so "open string" read against standard tuning is indicative there, not exact. 1010: 4 links
+in 843, no run longer than two.)
+
+### Ours, on the surface that actually composes
+
+Nine seeds, 1000-1008, on master `47213309`: 8 of 9 error-clean (seed 1000 carries 1 error), 6709 notes.
+
+| | Bach's family | composed |
+|---|---|---|
+| repeat links per note | **0.0110** | **0.1657** (1112) |
+| onsets inside a run of 3+ | **0.0079** (18 / 2283) | **0.0969** (650 / 6709) |
+| longest run | **3** | **14** (seed 1007 bar 21, A3), then 12, 12, 10, 9, 8, 8 |
+| three-runs on a STOPPED pitch | **0 of 6** | **106 of 136** |
+
+**Fifteen times the link rate, twelve times the onsets inside a long run, and Bach's one discriminator
+inverted.** Per seed the link rate runs 0.1375 to 0.2371; not one seed is within an order of magnitude of
+the family.
+
+### What this does to the finding's ROOT -- half of it is superseded
+
+The root argued above is `shape_matrices`' normalisation in the CELL path, and that argument still
+stands **for the cell path**. But the cell path no longer composes: S21 re-pointed the Form at
+`solo_line_weave`, and `cello_prelude_rules_layer.md` §1 records `line_cells.yaml` and its four siblings
+as dead code. So the 1.2% / 1.9% double-repeat-cell rate measured here is not what a listener hears
+today. The live offender is the WEAVE, and S21.8 already named its own root: *"The forcing decides which
+pitch states a member; the ORDER of the members is the figure, and nothing models it"* -- two adjacent
+slots drawing the same chord member take the same forced seat, which is a repeated note.
+
+**That makes this finding's own conclusion stronger, not weaker.** Two unrelated generators over-draw the
+repeat for two unrelated reasons, which is exactly the argument for stating the constraint ONCE as a
+style law the checker can fail rather than as a weight inside either draw. No weight was nudged.
+
+### The law the mine supports, stated n/n
+
+A spine and a short partner list, not a band:
+
+- **SPINE: a pitch sounds three or more times running only on an OPEN STRING.** 6 of 6 in the family;
+  0 of 2283 onsets carry a stopped three-run.
+- **A run never exceeds three.** 0 of 2283 onsets in the family; the bariolage preludes reach five, and
+  they begin on a beat (11 of 11 in 1012).
+- **A run of two is ordinary, rare and a SEAM event**: 13 runs in 2283 onsets, 11 of 13 stopped, 11 of 13
+  straddling a beat or a bar line.
+
+### Why it stays open
+
+S5's checker stage (`cello_prelude.md` S2.12) is still unbuilt -- `cello_prelude_rules_layer.md` §7 lists
+**S5 "restore the pooled surface"** as not built and *"necessary and NOT sufficient"*, blocked behind
+**#0513**. The repair is that stage plus a genre-wide texture change on the live weave, which is
+ear-gated. The rate is now in hand, so the next session starts from data rather than from a count of
+cells.
+
+**Not to be re-proposed** (in addition to the item above): a weight on the repeat token in either
+generator; a rule keyed on the run's LENGTH alone -- the family's discriminator is the open string, and a
+length rule that admits A3 x3 also admits every stopped three-run Bach never writes.
+
+### Bob, blind, on master's own output, confirms it from the ear and finds the SAME number
+
+A fresh isolated read of `cello_prelude_C_1002.note` (seed 1002, 0 errors, 0 warnings) on master
+`47213309`, given the rubric and the file and nothing else. **NOT FIT TO BE HEARD**, and the repeat is
+his SECOND of three faults, unprompted:
+
+> *"Across the whole piece **one note in six is an immediate repeat of the one before it** (105 of 658).
+> On a solo cello that is not figuration, it is the same note re-bowed -- dead air with a bow-stroke on
+> it."*
+
+His 105 of 658 is this session's census figure for that seed to the note (0.1596). He names where it
+hurts -- *"bar 13 is nine F3s inside a three-semitone band"*, bars 29-31 stalling *"exactly where a
+prelude should be winding up for its last ascent"* -- and his THIRD fault independently reproduces the
+mine's "where" clause from the other side:
+
+> *"Pedal-point bariolage works because the low note is metrically fixed -- every second or every fourth
+> semiquaver, without exception. That fixity is the whole trick: it is what licenses the ear to split one
+> line into two. Irregular placement doesn't weaken the effect, it abolishes it."*
+
+Which is exactly what the corpus says: BWV 1012's eleven runs of five all begin on the first onset of a
+beat, 11 of 11. **So the law is not "fewer repeats" -- it is that a repeat run is a METRICALLY PLACED
+open-string figure or it is nothing.** His first fault is #0513's (no figure), and nothing in this
+session changed a note, so this is a baseline read rather than a verification: it raises the finding's
+priority and settles its shape, it does not release anything.
