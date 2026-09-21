@@ -152,6 +152,51 @@ def _block_foil():
     return surface_sorted(out)
 
 
+def check_an_entry_sounds_its_lines_own_onset_grid_verbatim():
+    """The woven emission contract (finding #0501): one note per kept line note, at the line's own
+    cumulative onsets, with the line's own duration. A breath rests notes off an END and does not
+    move the rest; a displacement shifts the WHOLE voice by its delta and breathes the overhang.
+    REJECT half: a line repeating a pitch must still sound TWO attacks -- nothing in the weave
+    merges a repeat into one longer note."""
+    repeated = WeaveLine((1, 1, 1, 2), (Fraction(1, 16),) * 3 + (Fraction(13, 16),),
+                         (0, 0, 0, 1), "R")
+    placed = realize_line(line=repeated, key="C", seat_octave=5, level=0, voice=0,
+                          onset=Fraction(0), role="R", prov="p")
+    assert [p.onset for p in placed] == [Fraction(0), Fraction(1, 16), Fraction(1, 8),
+                                         Fraction(3, 16)]
+    assert [p.duration for p in placed] == list(repeated.durations)
+    assert len({p.pitch for p in placed[:3]}) == 1, [p.pitch for p in placed[:3]]
+
+    line = _CX.lines[0]
+    grid = [sum(line.durations[:i], Fraction(0)) for i in range(len(line.degrees))]
+    plain = [p for p in entry_notes(cx=_CX, order=(0, 1, 2), level=0, onset=Fraction(0), prov="e")
+             if p.voice == 0]
+    assert [p.onset for p in plain] == grid
+    assert [p.duration for p in plain] == list(line.durations)
+
+    breathed = [p for p in entry_notes(cx=_CX, order=(0, 1, 2), level=0, onset=Fraction(0),
+                                       prov="e", breaths={0: (1, 0)}) if p.voice == 0]
+    assert [p.onset for p in breathed] == grid[1:]
+
+    delta = Fraction(1, 4)
+    moved = [p for p in entry_notes(cx=_CX, order=(0, 1, 2), level=0, onset=Fraction(0), prov="e",
+                                    displace={0: delta}) if p.voice == 0]
+    assert [p.onset for p in moved] == [g + delta for g in grid[:len(moved)]]
+    assert max(p.off for p in moved) <= line.total
+
+
+def check_the_rest_pass_only_shortens_and_never_merges():
+    """Step 4 grades cell lengths by clipping a TAIL. It may not drop a note, move an onset or
+    merge two attacks -- the other half of the #0501 contract."""
+    raw = compose_and_gate(_CX)
+    graded = grammar_rest_pass(cx=_CX, placed=raw)
+    before = {(p.voice, p.onset): p.duration for p in raw}
+    after = {(p.voice, p.onset): p.duration for p in graded}
+    assert set(before) == set(after), set(before) ^ set(after)
+    assert all(after[k] <= before[k] for k in before)
+    assert any(after[k] < before[k] for k in before), "the fixture is dead: nothing was clipped"
+
+
 def check_woven_surface_is_hard_fault_clean():
     placed = grammar_rest_pass(cx=_CX, placed=compose_and_gate(_CX))
     assert is_clean(notes=_notes(placed), metre=_CX.metre, compass=_CX.compass)

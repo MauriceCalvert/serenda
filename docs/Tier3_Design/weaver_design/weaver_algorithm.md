@@ -489,6 +489,34 @@ the discipline that keeps the assembler's following fill grid-aligned (§9, the 
 `planned_apex(cx, register_apex)` (`weave_register.py`) clamps each voice's arc apex to its compass
 ceiling — the single definition shared by the seat and the perforation check so they never drift.
 
+### 5.1 The emission contract — what a woven entry owes its line (finding #0501)
+
+**A woven entry sounds its line's own ONSET GRID verbatim.** `realize_line` mints exactly one
+`Placed` per KEPT note, at the line's own cumulative offsets, carrying the line's own duration. Four
+transformations act on that, and no other:
+
+| Coordinate | What it does to the rhythm |
+|---|---|
+| `drop_head` / `drop_tail` (breath) | RESTS notes off an **end**; the kept onsets do not move |
+| `displace` (dovetail) | shifts the **whole** voice by a sub-bar `delta`, then `breathe_tail` drops the notes that would overhang the bar |
+| `ficta` | pitch only |
+| `grammar_rest_pass` (Step 4) | **shortens** one note by 1/8 or 1/16 — a tail breath, gate-screened |
+
+So a repeated pitch sounds **two attacks**, never one longer note: **there is no site in the weave
+at which two attacks become one.** The N-voice weave lays one continuous body rather than using the
+2-voice `entry_renderer`, but it owes the same rhythm, and it pays it.
+
+#0501 reported the opposite — that sinfonia C/1002's bar 1 merged two owed 1/16 attacks into a
+quaver at every entry — and it was a MIS-READING of the manifest row. `subject_C_1183_86` owes
+**eleven** notes, `[1/16 × 7, 1/8, 1/16, 1/8, 1/4]`, with quavers at indices 7 and 9; bar 1 voice 0
+sounds exactly that, note for note and pitch for pitch. Measured across seeds 1000–1011 in C (120
+planned entries over 12 pieces): **106 sound the grid verbatim**, and every one of the 14 that does
+not is a certified **dovetail displacement** — its missing onsets are a contiguous head and its
+extra onsets are `delta` off the grid (a 3/4 dovetail gives `… 3/4, 13/16, 15/16` and breathes the
+rest). That is §4.3's coordinate doing its job, not a lost attack. The finding's other two named
+cases (C/1001 bar 23, C/1004 bar 24, *"2 of 12 owed onsets"*) are the same displacement, against
+subjects owing 8 and 9 notes rather than 12.
+
 ---
 
 ## 6 · The station engines (candidate generators)

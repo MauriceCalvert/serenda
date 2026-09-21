@@ -2,7 +2,7 @@
 id: 501
 slug: the-woven-surface-merges-the-subjects-owed-attacks
 severity: medium
-disposition: open
+disposition: superseded
 scope: weave.weave_realizer_wiring (the N-voice continuous body), the sinfonia's entries
 rules: []
 blocked_by: []
@@ -75,3 +75,54 @@ journey never sounds. This is the same seam read from the rhythm side.
 
 Then compare bar 1 voice 0 of the `.note` against `subject_C_1183_86`'s `subject_durations` in
 `data/counterpoint/subjects/4-4_1bar_bar_3v/subject_prizes.yaml`.
+
+
+## Resolution
+
+**SUPERSEDED: the premise is refuted by the manifest the finding itself names. There is no merge,
+and there is no site in the weave at which two attacks could become one.**
+
+### 1. The emission contract, read and stated (the finding's own step 1)
+
+`weave_place.realize_line` mints exactly ONE `Placed` per KEPT line note, at the line's own
+cumulative offsets, carrying the line's own duration. Four coordinates act on that and no other:
+
+- `drop_head` / `drop_tail` (a breath) RESTS notes off an END; the kept onsets do not move;
+- `displace` (the certified dovetail, sec 4.3) shifts the WHOLE voice by a sub-bar `delta` and
+  `breathe_tail` drops the notes that would overhang the bar;
+- `ficta` is pitch only;
+- `weave_rest_pass.grammar_rest_pass` (Step 4) only SHORTENS one note by 1/8 or 1/16 -- a tail
+  breath, gate-screened -- and `surface_sorted` asserts a voice never overlaps itself.
+
+None of those can merge two attacks. Written up as `weaver_algorithm.md` sec 5.1.
+
+### 2. The merge does not exist (the finding's step 2 -- its fork is moot)
+
+`subject_C_1183_86` owes **ELEVEN** notes, not twelve:
+`['1/16','1/16','1/16','1/16','1/16','1/16','1/16','1/8','1/16','1/8','1/4']`, degrees
+`[1,7,1,2,7,6,7,1,2,1,3]`. Bar 1 voice 0 of sinfonia C/1002 sounds **exactly** that -- the finding's
+own quoted realisation, C5 B4 C5 D5 B4 A4 B4 C5 D5 C5 E5 at 1/16 x7, 1/8, 1/16, 1/8, 1/4 -- note for
+note and pitch for pitch. The two quavers at 0.4375 and 0.625 are the subject's OWN quavers at
+indices 7 and 9; they were read as merged pairs of semiquavers.
+
+The manifest row is unchanged since `fd28ee68` (2026-09-17), three days BEFORE this finding was
+filed, so the premise was already false at filing. Verified by reading the row out of the filing
+commit itself.
+
+### 3. The "2 of 12 owed onsets" entries (the finding's step 3)
+
+They are certified DOVETAIL DISPLACEMENTS. Measured over sinfonia seeds 1000-1011 in C -- 12 pieces,
+**120 planned entries, 106 sound the subject's onset grid verbatim** -- and every one of the 14 that
+does not has the displacement's signature: the missing onsets are a contiguous HEAD and the extra
+onsets are `delta` off the grid (a 3/4 dovetail sounds `3/4, 13/16, 15/16` and breathes the rest).
+C/1001 bar 23 sounds 5 of 8 owed onsets, not 2 of 12: its subject owes eight.
+
+### What stands from the finding
+
+`checker.entry_attest` still, correctly, does not attest a woven surface -- but the reason is now
+known and is not "the premise does not hold there". It is that a woven entry legitimately carries a
+BREATH and a DISPLACEMENT, so the attestation a woven entry owes is *the grid shifted by its
+displacement, minus its breathed ends*, which the 2-voice renderer's rule does not express. Guards
+for the contract are in `tests/weave_realizer_test.py`
+(`check_an_entry_sounds_its_lines_own_onset_grid_verbatim`, with the REJECT half that a line
+repeating a pitch sounds TWO attacks, and `check_the_rest_pass_only_shortens_and_never_merges`).
