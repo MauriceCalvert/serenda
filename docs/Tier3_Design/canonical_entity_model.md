@@ -128,6 +128,13 @@ Neither column carries a FOREIGN KEY to it. Both are `NOT NULL DEFAULT ''` and `
 structurally on `-and-` and gated part by part. Neither shape is an FK, so **certify invariant
 16** gates them, as every cross-table rule in this corpus is gated.
 
+Membership in the vocabulary is not the whole question. **Certify invariant 18** (#0390) asks
+the other half of it: is the genre a movement carries the one `file_plan`'s catalogue join
+would write? A genre set in the DB outside `build_canonical` is typically a perfectly legal
+form word — #0383's 21 `toccata` sections were — so invariant 16 passes it and only
+re-deriving the join can see it. `tWork.genre` is not covered: it is the join's INPUT under
+#0252 rule 2, not its output.
+
 What disappears, and why it was never an entity:
 
 | gone | it was |

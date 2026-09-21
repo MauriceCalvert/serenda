@@ -1,5 +1,10 @@
 """Invariant 16 -- the genre vocabulary gate, and the rejects it must produce.
 
+(Invariant 18, the catalogue join, is raised by the same module and lives in
+`canonical_certify_test` with the other whole-corpus rejects: it needs a corpus with a
+PREFERRED movement, which is what `vMovement` surfaces, and these fixtures deliberately
+have none.)
+
 Before 2026-08-03 there was nothing to test: `certify_fields` declared both genre columns
 with NO domain, so every check below would have passed on a corpus holding 'sonata' as a
 movement's form, 'chaccone' as a typo, or a tempo mark. Each check here is therefore a REJECT
@@ -11,14 +16,37 @@ A hand-rolled tGenre would let the fixture describe a vocabulary the build never
 """
 from __future__ import annotations
 
+import os
 import sqlite3
+import tempfile
 
+from corpus.tools.canonical import canonical_views
 from corpus.tools.canonical.canonical_schema import DDL, seed_genres
 # Aliased: pytest.ini collects `check_` functions as tests, so importing the gate under its
 # own name would have pytest try to run it and demand a `conn` fixture.
 from corpus.tools.canonical.certify_genre import check_genre as _gate
-from corpus.tools.canonical.certify_types import GENRE_INVARIANT
+from corpus.tools.canonical.certify_types import CATALOGUE_INVARIANT, GENRE_INVARIANT
 from corpus.tools.canonical.genre_vocabulary import VOCABULARY
+
+# `check_genre` also raises invariant 18 (#0390), which needs a catalogue. This battery is
+# about the VOCABULARY, so it hands the gate a catalogue naming a work no fixture here
+# encodes -- and every fixture leaves `preferred` at 0, so `vMovement` is empty and the
+# join gate has nothing to disagree with. A two-movement record because `is_complete`
+# requires n > 1 (#0252), the same reason `certify_fixture.catalogue_path` gives.
+_CATALOGUE_YAML = """
+- catalog: BWV
+  number: '781'
+  title: Invention
+  section: keyboard
+  movements:
+  - ordinal: 1
+    title: Invention
+  - ordinal: 2
+    title: Second
+"""
+_CATALOGUE = os.path.join(tempfile.mkdtemp(prefix="serenda_genre_"), "catalogue.yaml")
+with open(_CATALOGUE, "w", encoding="ascii") as _handle:
+    _handle.write(_CATALOGUE_YAML)
 
 
 def _db(*, work_genre: str = "", movement_genre: str = "") -> sqlite3.Connection:
@@ -40,15 +68,18 @@ def _db(*, work_genre: str = "", movement_genre: str = "") -> sqlite3.Connection
         "title_authority, genre, metre_authority, key_authority, derivation) "
         "VALUES (1, 1, 1, 'single', 'Prelude', 'filename', ?, 'none', 'none', 1)",
         (movement_genre,))
+    # A built corpus carries the views, and invariant 18's roster reads vMovement.
+    canonical_views.ensure_vmovement(conn)
     return conn
 
 
 def _messages(conn: sqlite3.Connection) -> str:
-    found, _ = _gate(conn)
-    assert all(v.invariant == GENRE_INVARIANT for v in found), (
-        f"every genre violation must be raised under invariant {GENRE_INVARIANT}; the "
-        f"number is an identity the operator's notes and the messages both cite")
-    return " | ".join(v.message for v in found)
+    found, _ = _gate(conn, catalogue_path=_CATALOGUE)
+    assert all(v.invariant in (GENRE_INVARIANT, CATALOGUE_INVARIANT) for v in found), (
+        f"certify_genre raises exactly two numbers -- {GENRE_INVARIANT} for the vocabulary "
+        f"and {CATALOGUE_INVARIANT} for the catalogue join -- and each is an identity the "
+        f"operator's notes and the messages both cite")
+    return " | ".join(v.message for v in found if v.invariant == GENRE_INVARIANT)
 
 
 def check_a_container_genre_on_a_movement_is_refused() -> None:

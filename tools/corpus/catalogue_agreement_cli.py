@@ -23,6 +23,8 @@ different failure modes:
     the honest way to measure an authoring pass without rebuilding it. A movement named as
     LOSING its genre with no catalogue edit since the build means the corpus holds a value
     the build never wrote (finding 0383) -- the rebuild restores the catalogue's answer.
+    The same projection is now `canonical_certify` invariant 18 (#0390), over the same
+    reader (`catalogue_read`), so the build's own gate refuses what this tool reports.
 
 This is an AUTHORING gate, not a build gate: it is what you run after writing movement
 records and before asking for a rebuild. It reads the corpus READ-ONLY and never writes.
@@ -38,7 +40,8 @@ import sqlite3
 from analysis.io.selection import default_corpus
 from corpus.tools.canonical.catalogue_agreement import (Disagreement, disagreements,
                                                         unnamed)
-from corpus.tools.canonical.catalogue_coverage import CorpusMovement, project
+from corpus.tools.canonical.catalogue_coverage import project
+from corpus.tools.canonical.catalogue_read import catalogue_genres, corpus_movements
 from corpus.tools.canonical.catalogue_parse import parse_catalogue
 
 logger = logging.getLogger("catalogue_agreement")
@@ -55,12 +58,6 @@ def _catalogue_ordinals(path: str) -> dict[tuple[str, str], tuple[int, ...]]:
             for w in parse_catalogue(path).works if w.movements}
 
 
-def _catalogue_genres(path: str) -> dict[tuple[str, str, int], str]:
-    """`{(catalog, number, ordinal) -> genre}` -- the join key `file_plan` uses (E16)."""
-    return {(w.catalog, w.catalog_number, m.ordinal): m.genre
-            for w in parse_catalogue(path).works for m in w.movements}
-
-
 def _open(db_path: str) -> sqlite3.Connection:
     assert os.path.isfile(db_path), (
         f"corpus not found: {db_path!r}. The DBs are gitignored and live in the main "
@@ -75,22 +72,6 @@ def _corpus_ordinals(conn: sqlite3.Connection) -> dict[tuple[str, str], tuple[in
             "SELECT catalog, catalog_number, ordinal FROM vMovement"):
         out[(str(catalog), str(number))].append(int(ordinal))
     return {key: tuple(sorted(ordinals)) for key, ordinals in out.items()}
-
-
-def _corpus_movements(conn: sqlite3.Connection) -> tuple[CorpusMovement, ...]:
-    """The roster the projection reads, with #0252 rule 2's two further preconditions.
-
-    `sole_in_file` is the corpus's own answer to "did this file plan exactly one movement?"
-    -- counted over `tMovement`, not `vMovement`, because a file's non-preferred readings are
-    still movements it planned and `vMovement` hides them.
-    """
-    return tuple(CorpusMovement(str(c), str(n), int(o), str(a), str(g or ""),
-                                work_genre=str(wg or ""), sole_in_file=int(in_file) == 1)
-                 for c, n, o, a, g, wg, in_file in conn.execute("""
-        SELECT v.catalog, v.catalog_number, v.ordinal, v.ordinal_authority, v.genre,
-               v.work_genre,
-               (SELECT COUNT(*) FROM tMovement m2 WHERE m2.file = m.file)
-        FROM vMovement v JOIN tMovement m ON m.ID = v.ID"""))
 
 
 def _names(what: str, names: tuple[str, ...]) -> None:
@@ -128,8 +109,8 @@ def main() -> int:
     ap.add_argument("--db", default="canonical.db")
     ns = ap.parse_args()
     conn = _open(os.path.join(ns.corpus, ns.db))
-    coverage = project(movements=_corpus_movements(conn),
-                       catalogue=_catalogue_genres(ns.catalogue))
+    coverage = project(movements=corpus_movements(conn),
+                       catalogue=catalogue_genres(ns.catalogue))
     found = disagreements(catalogue=_catalogue_ordinals(ns.catalogue),
                           corpus=_corpus_ordinals(conn))
     conn.close()

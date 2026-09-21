@@ -75,9 +75,13 @@ def load_into(conn: sqlite3.Connection, path: str, *, number: str = "781",
     parse = read_source(path=path)
     name = SourceName(path=path, catalog="BWV", number=number, letter="", ordinal=None,
                       authority="", confidence=1.0, title="", shift_group="")
+    # `work_genre` is handed in exactly as `load_pass` hands it in (`work.work_genre`).
+    # Omitting it let this fixture write a corpus the real loader cannot produce: a work
+    # with a genre and a movement without one, where #0252 rule 2 would have inherited it.
+    # Certify invariant 18 (#0390) is what found that, which is the invariant working.
     plan = plan_file(parse=parse, name=name, work_id=1, catalog_number=number,
                      rules=_RULES, instruments=_INSTRUMENTS, catalogue_movements={},
-                     source_family="bwv")
+                     source_family="bwv", work_genre=genre or None)
     write_file(conn, plan=plan, sha256=parse.sha256, ppq=parse.ppq,
                midi_format=parse.midi_format, imported=RAN_AT, derivation=derivation,
                instruments=roster)

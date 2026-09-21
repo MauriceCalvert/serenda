@@ -35,6 +35,7 @@ when its layer has not been written -- a canonical DB before decoration is a rea
     inv 15 ordinal identity: does a movement's ordinal index its work? (0253/0254)
     inv 16 genre vocabulary: both genre columns gated against tGenre
     inv 17 build inputs: the roster, catalogue and rule YAMLs are the ones built from
+    inv 18 catalogue agreement: every movement genre is the one the build would write
 
 inv 17 is the CONTENT half of inv 1 and the reason #0473 was filed. Inv 1 asks whether
 every source NAME is accounted for; it opens no file, so a source edited in place, an edit
@@ -104,7 +105,9 @@ def certify(*, db_path: str, sources_dir: str, exclusions_path: str,
     # Shares the layer signature but is NOT a layer gate: tGenre is seeded by create_schema,
     # so a DB without it is not an earlier stage of the build -- it predates the vocabulary
     # and cannot be gated. `check_genre` says so as a violation rather than an ABSENT report.
-    found, said = check_genre(conn)
+    # It takes the CATALOGUE as well, for invariant 18 (#0390): a genre written into the DB
+    # outside the build is a legal vocabulary word, so only re-deriving the join can see it.
+    found, said = check_genre(conn, catalogue_path=catalogue_path)
     violations += found
     reports += said
     # Not in the loop above: it is not a LAYER gate (it needs no absent/present branch --

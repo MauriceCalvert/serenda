@@ -53,6 +53,11 @@ GENRE_INVARIANT: int = 16
 # the build read. Declared here rather than in `canonical_inputs` because that module is
 # also the BUILD's stamping side, and the gate's number belongs with the other gates'.
 INPUTS_INVARIANT: int = 17
+# Movement genre against the build's own catalogue join (#0390). Raised by `certify_genre`
+# beside invariant 16 -- one module for "is tMovement.genre what it should be", two
+# questions: 16 asks whether the VALUE is a declared genre, 18 whether it is the value the
+# build would write. A genre set out of band passes 16 and fails 18.
+CATALOGUE_INVARIANT: int = 18
 
 
 def scalar(conn: sqlite3.Connection, sql: str) -> int:

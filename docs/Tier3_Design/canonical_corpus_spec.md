@@ -792,6 +792,31 @@ green checks now, they are malformed. Keeping them would have read as coverage.
     Cost, measured over the 1,935-file Bach roster (33.4 MB): **121 ms** to hash every
     source, against 42 ms to merely stat them. The smart build stays cheap to run at any
     time, which is its whole point.
+18. **Catalogue agreement** (`certify_genre.py`, finding 0390). Every `tMovement.genre` is
+    the value the BUILD would write — re-derived, not trusted. Invariant 16 asks whether the
+    value is a declared genre; nothing asked whether it was the value the join produces, so
+    a genre written into `canonical.db` outside `build_canonical` certified GREEN. #0383 is
+    the case: 21 preferred sections of BWV 910-916 carrying `toccata` against the
+    catalogue's ruled refusal of that whole family — a legal form word, so invariant 16
+    passed every one.
+
+    The rule is `catalogue_coverage.project`, which applies `file_plan._catalogue_genre`'s
+    own predicate to the movements in front of it; `catalogue_coverage_test` holds the two
+    equal over every combination of their gates, so it is the build's rule rather than a
+    second statement of it. The DB and YAML readings come from `catalogue_read`, the same
+    shell `catalogue_agreement.cmd` uses — so the authoring tool and the gate cannot drift.
+    The gate demands the empty set in all three directions: nothing GAINS a genre at the
+    next rebuild, nothing LOSES one, nothing CHANGES. All three are violations: a corpus
+    stating a genre its own catalogue contradicts is wrong whichever side moved.
+
+    **Scoped to genre and no further.** The finding asks whether the same re-derivation
+    should cover title, key and metre; each of those carries an authority column recording
+    which of several sources won, so a projection ignoring them would report every
+    MIDI-derived metre as a disagreement. That needs its own measurement.
+
+    Measured GREEN on the corpus rebuilt 2026-09-21: 0 gained, 0 lost, 0 changed over 1,351
+    preferred movements. #0383's 21 are gone — the rebuild was in band, so the finding's
+    "guard a fresh build or audit an existing one?" dilemma dissolved before it was answered.
 
 ## 11. Tests
 

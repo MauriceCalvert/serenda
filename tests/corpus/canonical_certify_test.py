@@ -27,6 +27,23 @@ from certify_fixture import catalogue_path
 from certify_reject_fixture import _broken, _corpus, _run
 from corpus.tools.canonical.canonical_certify import certify
 
+# The same BWV 781 record set `certify_fixture.catalogue_path` writes, with a GENRE on
+# movement 1. Invariant 18's two directions need a catalogue that states one: the shared
+# fixture deliberately states none, so a movement can only ever LOSE a genre against it.
+_STATED_CATALOGUE = """
+- catalog: BWV
+  number: '781'
+  title: Invention
+  section: keyboard
+  movements:
+  - ordinal: 1
+    title: Invention
+    genre: invention
+  - ordinal: 2
+    title: Second
+"""
+
+
 def check_a_sound_corpus_certifies_green(tmp_path) -> None:
     result = _run(tmp_path)
     assert result.green, [f"{v.invariant} {v.subject}: {v.message}"
@@ -224,3 +241,53 @@ def check_inv17_rejects_a_source_path_stored_in_a_non_canonical_form(tmp_path) -
                      catalogue_path=catalogue_path(tmp_path))
     assert _broken(result, 17)
     assert not _broken(result, 1), "invariant 1 compares basenames, so it passes this"
+
+
+def check_inv18_rejects_a_genre_written_outside_the_build(tmp_path) -> None:
+    """#0390, and #0383 is the case it is built from. 21 preferred sections of BWV 910-916
+    carried `toccata` against the catalogue's ruled refusal of that whole family, written
+    into `canonical.db` outside `build_canonical`. `toccata` is a legal movement form, so
+    invariant 16 passed every one of them and the mandatory gate certified GREEN."""
+    result = _run(tmp_path, "UPDATE tMovement SET genre = 'toccata'")
+    assert _broken(result, 18)
+    assert not _broken(result, 16), (
+        "the out-of-band value is a LEGAL genre -- if invariant 16 fired here, this "
+        "fixture would not be testing the join at all")
+
+
+def check_inv18_rejects_a_genre_the_catalogue_states_and_the_corpus_lacks(tmp_path) -> None:
+    """The other direction, and it is what keeps the gate falsifiable: an invariant that
+    simply refused every non-blank genre would pass the fixture above. Here the CATALOGUE
+    states a genre for an attested ordinal and the corpus carries none, so the movement
+    would GAIN one at the next rebuild -- the corpus disagrees with its own catalogue."""
+    db_path, sources, exclusions = _corpus(tmp_path)
+    conn = sqlite3.connect(db_path)
+    # `filename` rather than `single`: a record is only reachable for a movement whose
+    # ordinal some source ATTESTED (#0252), so a `single` movement never reads one.
+    conn.execute("UPDATE tMovement SET ordinal_authority = 'filename'")
+    conn.commit()
+    conn.close()
+    stated = str(tmp_path / "stated.yaml")
+    with open(stated, "w", encoding="ascii") as handle:
+        handle.write(_STATED_CATALOGUE)
+    result = certify(db_path=db_path, sources_dir=sources, exclusions_path=exclusions,
+                     catalogue_path=stated)
+    assert _broken(result, 18)
+
+
+def check_inv18_accepts_a_movement_carrying_the_genre_its_record_states(tmp_path) -> None:
+    """The must-NOT-reject half of the pair above: the same corpus, the same catalogue, with
+    the genre the join produces actually in the column. Without this, the check above would
+    also pass if the rule rejected every movement the catalogue names."""
+    db_path, sources, exclusions = _corpus(tmp_path)
+    conn = sqlite3.connect(db_path)
+    conn.execute("UPDATE tMovement SET ordinal_authority = 'filename', genre = 'invention'")
+    conn.commit()
+    conn.close()
+    stated = str(tmp_path / "stated.yaml")
+    with open(stated, "w", encoding="ascii") as handle:
+        handle.write(_STATED_CATALOGUE)
+    result = certify(db_path=db_path, sources_dir=sources, exclusions_path=exclusions,
+                     catalogue_path=stated)
+    assert not _broken(result, 18), [
+        f"{v.subject}: {v.message}" for v in result.violations if v.invariant == 18]

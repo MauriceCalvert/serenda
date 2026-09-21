@@ -25,6 +25,10 @@ is elided at load and then dropped (E5/E6).
   `(work, ordinal)` sets (E18), decided by a data-driven rule engine with a stored reason.
 - `canonical_decorate.py` + `decorate_*.py` — phase 8, the deterministic Tier-1 layer.
 - `canonical_interpret.py` + `interpret_*.py` — phase 9, the calibrated Tier-2 layer.
+- `catalogue_read.py` — the DB and YAML shells for `catalogue_coverage`'s pure projection.
+  One reader for two callers: `catalogue_agreement.cmd` (the authoring gate) and certify
+  invariant 18, so the tool that reports a genre disagreement and the gate that refuses it
+  read the same roster.
 - `canonical_inputs.py` — what the build READ (#0473): the roster read back out of
   `tFile`/`tFileReject`, and the catalogue and rule YAMLs stamped into `tBuildInput`. The
   derivation stamps record CODE versions only, so an input change used to leave the smart
@@ -32,7 +36,9 @@ is elided at load and then dropped (E5/E6).
   `canonical_currency` plans on it, certify gates it (inv 17).
 - `canonical_certify.py` — phase 7, the mandatory gate, run LAST: eleven structural invariants
   (inv 1-10 and inv 17, the last supplied by `canonical_inputs`) plus three layer gates — `certify_fields.py` (inv 11, field
-  discipline), `certify_decoration.py` (inv 13), `certify_interpret.py` (inv 14). Never
+  discipline), `certify_decoration.py` (inv 13), `certify_interpret.py` (inv 14), and
+  `certify_genre.py` (inv 16, the vocabulary; inv 18, every movement genre re-derived
+  against the catalogue the build read — #0390). Never
   omitted. *(The older `certify_*` battery — agreement, counts, junk, structure, selection,
   loss, recount, determinism — was written for the retired `tSource`/`tEncoding`/`tTrack`
   shape and is DELETED, not ported; finding 0222 records the four rules that died with it.)*
