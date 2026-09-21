@@ -66,6 +66,7 @@ The axes (each is a real, independent degree of freedom the certificate does not
 |---|---|---|---|---|
 | **Register permutation** | `order` | which voice carries which line (S/CS1/CS2 → top/mid/bass) | per entry | **Orbit** |
 | **Station key** | `key` | the KEY a block is realised in (its root and scale) | per block | the gate (**station key**, sec 2.5) |
+| **Alteration** | `raised_natural_pcs` | which naturals of the slot sound a semitone higher | per NOTE | the gate (**alteration**, sec 2.5a) |
 | **Transposition level** | `level` | the complex moved `level` diatonic steps INSIDE the station key | per entry | **Transposition** (+ **Tonal-answer** repair) |
 | **Octave seat** | `seat_octave` | which octave a line sounds in, within a voice's compass | per line, at deployment | seating layer (`seat_octave_for` / `seat_to_apex`) |
 | **Temporal subset (breath)** | `breaths` | rest notes off a line's head or tail (a dovetail / a rest) | per entry | rest grammar (`entry_breaths`) |
@@ -288,14 +289,48 @@ re-root the material inside a single line. Three consequences the implementer mu
   and read by `to_notes`), so the speller letters a station's degree in that station's key — B♭ in
   an F station, not A♯ in the home C (L017, finding #0179).
 
-**Not done here:** the pivot slot's `raised_natural_pcs` (the applied dominant's third, the minor
-leading tone) is still unsounded — a station in D minor sounds natural minor, with no C♯. That is
-the remaining chromatic channel, specified as `fingerprints_w8_weave.md` sec 4; it is a per-NOTE
-alteration and needs its own gate, because a raised note against a natural one in another voice is a
-vertical the certificate never covered.
-
 The grid-free path (`weave_plan.compose_example_a`, `weave_frame.realize_frame`, the A/B/C frames)
 passes no grid, so every block weaves in `cx.key` and that path is byte-identical.
+
+### 2.5a The alteration — the same grid, read per NOTE (`weave_alteration`)
+
+The station key is the transport and it is not the whole pitch path. `HarmonicSlot.raised_natural_pcs`
+— "the only alteration channel", the natural pcs of a slot's `local_key` that sound a semitone
+higher in it — is stamped by the planner on **every** slot (`alterations_from_chord`), was read by
+eleven modules, and by **no module under `src/weave/`**. So the planner wrote the applied dominant's
+leading tone into the warrant and the woven body never sounded it. Measured (#0411 fourth pass,
+re-measured 2026-09-22): four sinfonias covered **8, 9, 9 and 10 distinct pitch classes across whole
+movements**, against Bach's 15 Sinfonias at **11–12** (median 12; 13 of 15 sound all twelve) — our
+whole piece at or below his sixteen-bar minimum, with `monotone_pitch_field` firing on two of the four.
+
+`weave_alteration.sounded(block, grid)` hands a drawn block to `theory.grid_harmony.spell_lines` —
+**the engine's one raise component** (L025's raise half), the same function `emission.emit`,
+`episode.render_finalise`, `entry.entry_renderer_register`, `exordium.exordium_span_assembly` and
+`canon_bass` already finish through. Nothing is invented: the granularity is the pitch-class lookup
+`spun_cell._sounding_pc` already uses, which reads correctly even where the block's station key and
+the slot's local key differ, and the melodic-minor discipline (the descent exception, the ascending
+submediant, `_revert_augmented_seconds`) comes with it. A second mechanism behind one musical fact
+would be A007; teaching `weave_place._scale` to return `MINOR_HARMONIC_ST` would be exactly that,
+and is **refused** — it raises unconditionally, where the channel is warranted per slot.
+
+Two granularities, one grid, and the reason each is what it is:
+
+| | read at | why not the other |
+|---|---|---|
+| **station key** | the BLOCK's onset | per note would re-root the material inside one line (sec 2.5) |
+| **alteration** | each NOTE's own onset | per block would smear one slot's warrant over an entry that spans two |
+
+**It is applied before the gate, and that settles the open question.** `weaver_search._try` sounds
+every candidate block and *then* calls `_clean_with`, so a raise that moves a vertical is certified —
+or faulted and backtracked — like any other pitch. The earlier worry that this "needs its own gate,
+because a raised note against a natural one in another voice is a vertical the certificate never
+covered" is answered by ordering, not by a new checker: the certificate never sees the natural form
+at all.
+
+Additive by construction: no grid, or an empty warrant on every covered slot, returns the block
+unchanged. Measured over the four pieces — each is byte-identical up to its own FIRST warranted
+slot, and sinfonia C/1004, none of whose four warranted half-bars contains a note of the warranted
+pitch class, is byte-identical entire.
 
 ---
 
@@ -331,7 +366,8 @@ the demonstration complexes and the test fixtures.
 
 **`Placed`** (`weave_note.py`) — the realizer's working note (pitch + provenance).
 ```
-pitch, onset, duration, voice, degree, role, prov      # role = material identity; prov = human trace
+pitch, onset, duration, voice, degree, role, prov, local_key   # role = material identity; prov = human trace
+                                                              # local_key = the STATION key it was MINTED in (sec 2.5)
 @property off = onset + duration
 ```
 `to_notes(placed, key)` drops provenance to the gate/writer's `common.domain.Note`; `surface_sorted`
@@ -359,7 +395,8 @@ weave_realise.realise_notes            driver entry: cx = complex_from_scoring; 
   └─ weaver.weave                       raw surface = the plan-driven itinerary + de-mud
        ├─ weaver._register_planned      attach the per-voice apex to cx (planned_apex)
        ├─ weaver_search.weave_itinerary the Step-3 backtracking assembler (an unplaceable fixed station refuses at once)
-       │    └─ weave_station_key.station_complex  cx re-keyed to the STATION (sec 2.5), per block
+       │    ├─ weave_station_key.station_complex  cx re-keyed to the STATION (sec 2.5), per block
+       │    ├─ weave_alteration.sounded          a drawn block RAISED per the slot warrant (sec 2.5a), per note, before the gate
        │    ├─ weaver_exposition.exposition_candidates   staggered fugal exposition
        │    ├─ weaver_episode.march_candidates           voice-exchanged cell marches
        │    └─ weaver_station.entry_candidates           development entries (device-or-substitute)
@@ -371,6 +408,7 @@ weave_realise.realise_notes            driver entry: cx = complex_from_scoring; 
   └─ gate_faults @ cx.compass            final full-surface gate (refuse on any hard fault)
 
 keys:     weave_station_key (station_key, station_complex — the block's key from the plan's grid)
+colour:   weave_alteration (sounded — the slot's raised_natural_pcs, through the one raise component)
 tables:   weaver_tables (orbit, admissible) · weave_entry (transposition, tonal-answer)
           weave_displace (displacement) · weave_stretto (stretto) · weave_episode (sequence models)
 deploy:   weave_march (copy_notes, episode_notes, march_notes — a model marched into notes, and WHO holds)

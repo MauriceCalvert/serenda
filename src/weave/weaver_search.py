@@ -22,6 +22,7 @@ from fractions import Fraction
 from functools import partial
 
 from common.domain import EntrySpec, HarmonicGrid
+from weave.weave_alteration import sounded
 from weave.weave_complex import WeaveComplex
 from weave.weave_gate import gate_faults
 from weave.weave_note import Placed, last_pitches, surface_sorted, to_notes
@@ -146,6 +147,12 @@ def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: lis
     lets the rest assemble; else advance. Records the coordinate so the novelty rule holds. A result
     that is not ``None`` -- the surface, or an ``Unplaceable`` from deeper in -- returns at once.
 
+    A drawn block is first SOUNDED (``weave_alteration.sounded``): the raise the plan's own slots
+    warrant, applied before the gate sees it, so the search certifies the pitches that sound rather
+    than the natural ones the station key mints (#0411). A raise can make a block fault, and the
+    search then advances to the next candidate exactly as it does for any other fault. With no grid,
+    or with every covered warrant empty, the block is returned unchanged and nothing moves.
+
     ``fixed`` names a FIXED station and yields its candidates with the novelty set EMPTY. When
     ``stream`` yields nothing, a march (``fixed`` None) is an ordinary dead end, and so is a fixed
     station whose novelty-blind stream still yields (a stretto or inversion skips a used coordinate;
@@ -157,9 +164,10 @@ def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: lis
         budget[0] -= 1
         if budget[0] < 0:
             return None
-        if not _clean_with(cx, prefix, block):
+        heard: list[Placed] = sounded(block=block, grid=grid)
+        if not _clean_with(cx, prefix, heard):
             continue
-        done = _assemble(cx, entries, body_bars, prefix + block, next_k, used | {coord}, budget,
+        done = _assemble(cx, entries, body_bars, prefix + heard, next_k, used | {coord}, budget,
                          grid)
         if done is not None:
             return done
@@ -181,8 +189,9 @@ def weave_itinerary(
     driver then SUBSTITUTES the next pool subject (operator ruling 2026-08-31).
 
     ``grid`` is the plan's harmonic grid -- the carrier of the key journey, which decides each
-    block's STATION key (#0411). Omitting it weaves every block in ``cx.key``, the pre-station
-    behaviour the grid-free frame/prototype path keeps."""
+    block's STATION key AND, per note, the raise each slot warrants (#0411, ``weave_station_key``
+    and ``weave_alteration``). Omitting it weaves every block in ``cx.key`` with no alteration, the
+    pre-station behaviour the grid-free frame/prototype path keeps."""
     n: int = len(cx.lines)
     assert len(entries) >= n, f"exposition needs >= {n} entries, itinerary has {len(entries)}"
     surface = _assemble(cx, entries, body_bars, [], 0, frozenset(), [_NODE_CAP], grid)

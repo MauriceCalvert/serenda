@@ -607,3 +607,177 @@ warnings, one of which is `monotone_pitch_field` itself. It is **byte-identical*
 composed from the main checkout at `6fbbd952`, so it carries no change of this session; a read of
 it answers whether the measured 8-pitch-class field is audible as the staticness this finding
 names, which the measurement can establish and cannot hear.
+
+## Progress 2026-09-22 (fifth pass) -- the pivot channel is BUILT; the finding stays OPEN
+
+**The fourth pass's promoted item -- the one that owns this finding's TITLE -- is built, measured
+and additive. `monotone_pitch_field` no longer fires on this finding's own repro seed.** The
+finding stays open because three of its six owed items are untouched, because the census still
+sits under Bach on three of four pieces, and because nobody has heard it.
+
+### What the fourth pass got right, verified line by line before building
+
+- `weave_place._scale` returns `MINOR_SCALE_ST`. Verbatim.
+- `theory/harmony_scale.py` warns six lines below it that reusing it *"would silently drop every
+  minor leading tone (finding 0162 trap)"*. Verbatim.
+- `raised_natural_pcs` has eleven reader modules and **no reader under `src/weave/`**: the one
+  occurrence there was a sentence in `weave_station_key`'s docstring saying it is not minted.
+- The four-piece census reproduces exactly on this branch's base (`d1ae71599`): 9 / 8 / 9 / 10
+  distinct pitch classes, C/1002 tripping `monotone_pitch_field` at 8.
+
+**One correction.** The fourth pass says C/1004 *"escapes it only by being 31 or 44 bars"*. It does
+not escape: 44 bars at 9 pitch classes trips the check, and did before this change and after it.
+
+### What the fourth pass did NOT say, and it changes what the channel can deliver
+
+**The planner does not warrant a raise on every minor station's dominant.**
+`data/harmony/functions.yaml` gives minor degree 5 the numeral `v`, and `resolve_protos` upgrades it
+to a true `V` only where it RESOLVES down a fifth into a T slot. So C/1000's and C/1002's `Dm`
+stations print `Dm v` -- chord A-C-E, wholly diatonic to D natural minor -- and their
+`raised_natural_pcs` is EMPTY. Am/1000's `Em` station prints `Em V` and warrants D-sharp.
+
+So reading the channel does not make every minor station sound its own leading tone. It sounds the
+leading tone exactly where the PLAN warrants one: the applied-dominant `V/x` pivots and the
+resolving dominants. **The 0-of-6 half of this finding's headline is a PLANNER item, not a weave
+item**, and it is recorded below rather than filed.
+
+### The build -- `src/weave/weave_alteration.py` (new, 20 statements)
+
+`sounded(block, grid)` hands a drawn block, grouped into per-voice lines in onset order, to
+`theory.grid_harmony.spell_lines` -- **the engine's one raise component**, the L025 raise half that
+`emission.emit`, `episode.render_finalise`, `entry.entry_renderer_register`,
+`exordium.exordium_span_assembly` and `canon_bass` already finish through. No second mechanism is
+introduced (A007): the granularity is the pitch-class lookup `spun_cell._sounding_pc` already uses,
+which reads correctly where the block's station key and the slot's local key differ, and the
+melodic-minor discipline travels with it. `MINOR_HARMONIC_ST` stays refused, for the fourth pass's
+own reason.
+
+`weaver_search._try` calls it on **every** candidate block, **before** `_clean_with`. That is the
+answer to the granularity question the fourth pass left open, and it is settled by the gate rather
+than by taste: the station key is read per BLOCK because a re-root inside one line would re-key the
+material; the alteration is read per NOTE because that is what an alteration is; and applying it
+before the gate means the search certifies the pitches that SOUND. `weaver_algorithm.md` sec 2.5's
+own objection -- *"a raised note against a natural one in another voice is a vertical the
+certificate never covered"* -- is answered by ordering, not by a new checker. Design:
+`weaver_algorithm.md` sec 2.5a. `fingerprints_w8_weave.md` sec 4's **gate** ("certify what you
+deploy") is NOT built and is still owed; only its mint half is.
+
+### Predicted before the run, then run once
+
+| piece | pcs before | predicted | measured after | errors |
+|---|---|---|---|---|
+| sinfonia C/1000, 31 bars | 9 | 10 | **9** -- MISSED | 0 |
+| sinfonia C/1002, 32 bars | 8 | 10 | **10** | 0 |
+| sinfonia C/1004, 44 bars | 9 | 9 | **9** | 0 |
+| sinfonia Am/1000, 31 bars | 10 | 11 | **11** | 0 |
+| Bach, 15 Sinfonias | | | 11-12, median 12 | |
+
+- **`monotone_pitch_field` STOPS firing on C/1002** (8 -> 10; its warning count goes 2 -> 1, the
+  survivor being the pre-existing `exposed_second_over_sustain` at bar 13). It **still fires on
+  C/1004** (9 pcs, 44 bars), as predicted.
+- Every piece is byte-identical up to its own FIRST warranted slot, as predicted -- first difference
+  at bar 10 (C/1000, Am/1000), bar 12 (C/1002), and **nowhere at all in C/1004**, which is
+  byte-identical entire. Bar and note counts are unchanged in all four (605 / 644 / 778 / 471).
+- C/1002's gains are exactly the two predicted: **C-sharp at bar 12** (`C V/ii`) and **F-sharp at
+  bar 29** (`C V/V`), with A-sharp -> B at bar 24 (`F V/V`) adding colour but no pitch class.
+
+**The one miss, read rather than re-run.** C/1000's predicted C-sharp comes from its `G V/v` slot at
+bar 17's second half. That half-bar holds ten notes and **not one of them is a C**, so there was no
+natural for the warrant to raise. Nothing in the mechanism behaved unexpectedly: its other warranted
+half-bar (bar 10, `C V/V`) raised its single F to F-sharp exactly as predicted. The same fact
+explains C/1004 entirely -- **all four** of its warranted half-bars contain no note of the pitch
+class they warrant, so it raises nothing anywhere.
+
+**That is the shape of what is left, and it is `fingerprints_w8_weave.md` sec 4's gate.** A warrant
+raises what the material happens to touch; it cannot make the material touch it. Of the eighteen
+warranted half-bars across the four pieces, eight hold no note of the warranted pitch class.
+
+**One more measured mechanism note.** Am/1000's `Em V` at bar 16 holds two D's and raised neither:
+C -> D-sharp is three semitones, so `spell_lines._revert_augmented_seconds` reverts the raise rather
+than leave an augmented second against the natural sixth. That is the engine's melodic-minor
+discipline working, not a defect; Am/1000's D-sharp arrives instead from `Am V/V` at bar 28.
+
+### Where this leaves the census against Bach
+
+Three of four pieces still sit at 9-11 against Bach's 11-12 (median 12, 13 of 15 sounding all
+twelve). The change moves C/1002 off the checker's floor and moves Am/1000 to 11. It does not close
+the gap, and the two reasons are both now measured rather than guessed: a minor station whose
+dominant the planner spells `v` carries no warrant at all, and a warranted half-bar whose material
+never touches the warranted degree sounds nothing.
+
+### The piece for a blind read
+
+`serenda-wt/f0411-leading/output/f0411_after/sinfonia_C_1002.note` -- 32 bars, 644 notes, 0 errors,
+1 warning, and **no `monotone_pitch_field`**. It is this finding's own repro seed and the direct
+successor of the fourth pass's read piece: the question a read answers is whether the pitch field
+moving from 8 classes to 10 -- a C-sharp at bar 12 into the D minor station and an F-sharp at bar 29
+into the return -- is audible as the departure this finding's title says the piece does not make.
+
+### What this finding still owes (unchanged in content; item 5 is now PART-DONE)
+
+1. Bullet 2 -- prepared dissonance and ties over the bar, still blocked by the `surface_sorted` trap.
+2. Bullet 3 -- episode variety (`fingerprints_w8_weave.md` sec 5). Bob's binding fault as of the
+   third pass.
+3. Bullet 4 -- the literal repeats at bars 4, 8, 25 and 28 (sec 6, the disjoint namespaces).
+4. Bullets 5 and 6 -- downbeat coincidence and the close.
+5. The pivot channel -- **its MINT is built, this pass.** Two halves remain and neither needs a new
+   finding:
+   - **sec 4's stated-pivot GATE**, so a station whose material never touches the raised degree
+     refuses instead of sounding natural. Eight of eighteen warranted half-bars measured above.
+   - **the planner's `v`**: a non-resolving minor-station dominant carries no warrant, so a `Dm`
+     station in a C-major piece cannot sound C-sharp however the weave reads the grid. Whether a
+     station's dominant should be forced major is a PLANNER question (`resolve_protos`, the B2
+     upgrade rule) and an ear question -- recorded here, deliberately not built, and not filed.
+
+## 2026-09-22 BOB READ: a fault-scoped PASS, and he names the change's own note as the best event in the piece
+
+Blind, on `sinfonia C/1002` -- this finding's own repro seed -- told nothing about pitch classes,
+leading tones or what had changed.
+
+### He credits exactly the two notes the change adds, and he found them himself
+
+The build predicted its gains would be **C# at bar 12** (`C V/ii`) and **F# at bar 29** (`C V/V`).
+Asked to name any bar where a note outside the home scale genuinely changes the colour, he named
+three, and **two of them are these**:
+
+> *"**Bar 12 beat 3 -- C#5 and C#3. Earns its place completely.** Doubled in the outer voices,
+> functioning as the dominant of D minor, resolving onto bar 13. **It is the best single harmonic
+> event in the piece and the only one I heard coming.**"*
+
+and in his account of the journey, of the same bar:
+
+> *"Bar 12 -> bar 13: D minor. **PREPARED -- the one properly prepared arrival in the piece.**"*
+
+Of the other: *"Bar 29 beat 1 -- F#4 in D major. **Earns its place** and is then thrown away,
+because the chord it exists to lead to never appears."*
+
+**So the only prepared arrival in the piece is the one this change created**, and the blind ear
+reached that verdict with no knowledge that anything had been added.
+
+### The refusal is scoped elsewhere, measured not asserted
+
+His named worst fault is **bar 7** -- a double twelfth (top A4->E6, bass G2->D4 simultaneously) and
+a three-voice register collapse. Measured against master at the same seed, **only bars 12, 24 and
+29 differ**. Bar 7 is not among them: it is byte-identical, pre-existing, and out of this finding's
+scope. It is also the shape the handoff's section 3b names -- a unit placed by its own notation
+rather than led from the departing note -- so it belongs with #0414/#0417/#0435, not here.
+
+### The engine's own corpus-calibrated check agrees
+
+`monotone_pitch_field` fires on master (*"32 bars but sounds only 8 distinct pitch classes; a
+movement of >= 32 bars needs >= 10"*) and **does not fire on this branch**: 8 -> 10 pitch classes,
+`[0,2,4,5,7,9,10,11]` becoming `[0,1,2,4,5,6,7,9,10,11]`. Against Bach's 11-12, median 12.
+
+### What the read does NOT release, and it is this finding's remaining work
+
+Bob's second fault is *"one cadence in thirty bars"*, and his closing sentence is the next item
+whoever takes this should read first:
+
+> *"The one thing that would transform this piece costs nothing in new material: **put dominants
+> under the three places it changes colour** (bars 13, 19, 25) and the journey that is already
+> there becomes audible."*
+
+That is not the weave's -- it is the harmonic planner's, and it is the same `v`-versus-`V` question
+the build already recorded: `functions.yaml` gives minor degree 5 the numeral `v` and
+`resolve_protos` upgrades it only where it resolves down a fifth, so a station whose warrant is
+empty cannot be raised by any weave change. **#0411 stays OPEN on that half.**

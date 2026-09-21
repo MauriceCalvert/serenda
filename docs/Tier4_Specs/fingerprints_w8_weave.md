@@ -200,9 +200,26 @@ def realize_line_in_grid(*, line: WeaveLine, grid: HarmonicGrid, seat_octave: in
 
 ## 4 · The seam sounded — a stated-pivot gate
 
+> **STATUS 2026-09-22 — the MINT half is BUILT; the gate below is NOT, and is still owed.**
+> `src/weave/weave_alteration.py` (new, #0411 fifth pass) sounds the raise on every drawn block:
+> `weaver_search._try` hands each candidate to `theory.grid_harmony.spell_lines` — the engine's one
+> raise component — **before** `_clean_with` gates it, so a raised vertical is certified rather than
+> smuggled past the certificate. The station key stays per block, the alteration is per note; the
+> design is `weaver_algorithm.md` sec 2.5a. Measured on four sinfonias, all 0 errors: distinct
+> pitch classes 9/8/9/10 → 9/**10**/9/**11**, and `monotone_pitch_field` stops firing on the
+> finding's own repro seed (C/1002, 8 → 10). Two things this did NOT do, both measured rather than
+> assumed: a minor station whose dominant the planner spells `v` (C/1000 and C/1002's `Dm`) carries
+> an EMPTY warrant and still sounds no leading tone — that is a planner item, not a weave one; and a
+> warranted half-bar that happens to contain no note of the warranted pitch class raises nothing
+> (C/1004: all four of its warranted half-bars, so the piece is byte-identical).
+>
+> What remains below is the **gate** — "certify what you deploy" — which would make a station whose
+> material never touches the raised degree *refuse* rather than sound natural. It is unchanged by
+> the mint and must not be assumed built.
+
 The plan's seam slot (W3: `HarmonicSlot.seam_grade != ""`, the applied dominant `V/x` with its
-`raised_natural_pcs`) is planned and never sounded because the weave's cells touch the raised degree
-only by accident. **Gate:** in `weaver_search._clean_with`'s window, a candidate block whose span
+`raised_natural_pcs`) is planned and, until the mint above, never sounded, because the weave's cells
+touch the raised degree only by accident. **Gate:** in `weaver_search._clean_with`'s window, a candidate block whose span
 covers a slot with `raised_natural_pcs` non-empty is admitted only if the block's realised pitch
 classes include every pc of that set (`weave_seam_gate.states_pivot(*, block, slot) -> bool`, new
 module) — "certify what you deploy" (L030), the weave's sibling of

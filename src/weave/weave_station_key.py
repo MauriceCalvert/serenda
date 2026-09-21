@@ -29,8 +29,12 @@ does not hold in 27 of 42 (64%).
 The key itself comes from the plan's ``HarmonicGrid`` -- the one carrier of the journey at every
 onset -- read at the BLOCK's onset, never per note: a subject entry is one statement in one key, and
 the grid holds sub-beat slots whose local key differs from the bar's (a pivot), which per note would
-re-root the material inside a single line. The remaining chromatic channel, the pivot slot's
-``raised_natural_pcs`` (the applied dominant's third), is NOT minted here; it is W8 sec 4.
+re-root the material inside a single line. The other chromatic channel, the pivot slot's
+``raised_natural_pcs`` (the applied dominant's third), is not minted here either, and for the
+opposite reason: an alteration IS per note, so it is applied to a drawn block in
+``weave_alteration.sounded`` (#0411, 2026-09-22), which ``weaver_search`` calls on every candidate
+before the gate sees it. The two channels are read from the same grid at the two granularities they
+belong to -- the transport per block, the colour per note.
 """
 from dataclasses import replace
 from fractions import Fraction

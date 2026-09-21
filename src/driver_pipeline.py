@@ -284,11 +284,14 @@ def _gate_and_score(
 
     ``woven`` marks the weave-realised surface (weave_realizer_wiring). It reads the grid's KEY
     JOURNEY -- each block is a real transposition to the key the grid sounds at its onset, so the
-    planned journey is heard (#0411, weave_station_key) -- but not the grid's per-slot CHORDS: it
-    transports a certified triple, so its verticals answer to counterpoint, not to chord
-    conformance, and it does not yet mint a slot's ``raised_natural_pcs``
-    (fingerprints_w8_weave.md sec 4). So the grid-conformance checks (chord_not_stated /
-    unwarranted_chromatic against the planned slots) do not apply and the grid is passed as None. By the same token the surface is laid as ONE
+    planned journey is heard (#0411, weave_station_key) -- and, since 2026-09-22, the grid's
+    per-slot ALTERATION: a drawn block is sounded through ``weave_alteration``, the engine's one
+    raise component, so a slot's ``raised_natural_pcs`` is minted (#0411, weaver_algorithm.md sec
+    2.5a). It still does not read the grid's per-slot CHORDS: it transports a certified triple, so
+    its verticals answer to counterpoint, not to chord conformance. So the grid-conformance checks
+    (chord_not_stated / unwarranted_chromatic against the planned slots) do not apply and the grid
+    is passed as None -- and note that ``unwarranted_chromatic`` would now have a warrant to read,
+    but ``chord_not_stated`` still would not, and the two travel together on one grid argument. By the same token the surface is laid as ONE
     continuous body, not rendered span-by-span, so the R016 span-boundary check does not apply
     (a stretto follower legitimately runs past its lead's entry bar); ``spans`` is still passed for
     the crossing/unison exemptions and D012 severities. Range and the counterpoint checks still gate."""
