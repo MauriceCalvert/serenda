@@ -277,3 +277,37 @@ buys BESIDES register. It buys four things:
    two same-key same-treatment entries WILL plan the same seat. That is not a defect to design around
    -- a return to the same register is what a return IS, and the variety belongs to the treatment and
    the episode between. The ledger's warning stays as the falsifiable half, and it will fire more.
+
+## THE CORPUS REFUTES THIS FINDING'S PREMISE (2026-09-21, #0521)
+
+`data/mined/inventions/register_frame.yaml` has carried the answer since S0 and nothing read it.
+Per movement it records `gap_q`, the per-bar `(upper - lower)` p10/p50/p90 of Bach's two hands:
+
+| | p10 | p50 | p90 | within-piece spread |
+|---|---|---|---|---|
+| **Bach, 15 two-part inventions** | **10.8** | **18.0** | **25.1** | **13.9** |
+| **master, 12 composed inventions** | **10.3** | **17.5** | **23.3** | **12.5** |
+
+Same basis both sides (`tools/probe_hand_gap.py`). **Master already reproduces Bach's whole
+distribution to within a semitone at every quantile, spread included.** Bach's own gap swings
+about fourteen semitones inside a single piece -- BWV 772 from 8.2 to 22.1, BWV 776 from 7.5 to
+28.7.
+
+**So "nothing keeps the gap between the hands steady" asks for something Bach does not do, and
+our gap is not less steady than his.** This finding's whole premise -- that the lurch is a defect
+and a register plan should remove it -- does not survive the measurement.
+
+What Bob hears is real, but it is not the gap's distribution. It is that our hands never CROSS and
+never share compass (zero crossing bars in thirty-seven, 85% of verticals an octave or wider),
+which is a property of the LINES. He named the cause himself, twice, unprompted: *"the two hands
+are being written against a shared chord rather than against each other"*, and *"the subject
+contains one conjunct step in ten notes ... the line has to be able to sing first."*
+
+And the built fix makes the measured thing worse: seating the entries from the plan moves every
+quantile 2-3 semitones wider (#0520). The root is #0521 -- the frame mines the joint gap and the
+DP places each voice from its own marginal, and two marginals cannot reproduce a joint
+distribution.
+
+**Disposition:** left open, but what it asks for has changed. It is no longer "steady the gap". It
+is #0521's target -- reproduce `gap_q` from the plan rather than from the fault count -- and
+#0521 is where that work belongs.

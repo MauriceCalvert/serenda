@@ -856,6 +856,22 @@ escalation reference), **already-scheduled** (named stage), or **permanent revie
 7. **Generalising `reseat_cadence_seams`** into a smarter cadence fixer — already condemned in
    `planner_authority_rejected.md` §2 (it can only silence D013 by making the music worse).
    This design deletes it instead.
+9. **A flat NEAR rung for the pair** -- seating the two hands at the closest octave pair the
+   compasses allow, which blind Bob's own remedy pointed at (*"bar 33 closes the median gap from
+   26 to 14, at which point it immediately sounds like two parts"*). BUILT AND MEASURED,
+   2026-09-21 (#0520). Harm: an octave lattice moves the gap by twelve and the error being chased
+   is three, so it does not reach the target; it reintroduces verbatim bars; and it spawned an
+   L030 refusal -- `invention C/1001`, *"the joint pair solve was infeasible even at a full-octave
+   follower knot window"* -- because closing the hands crowds the two voices until the episode's
+   counterpoint cannot be solved. The coupled space answering.
+10. **Placing each hand from its own marginal at all** -- which is what the DP does today. The
+   frame mines `gap_q`, the per-bar joint distribution of the two hands, and reads only `home`,
+   `apex`, `opening`, `gather`. Two marginals cannot reproduce a joint distribution: measured,
+   master's fault-ranked grid lands on Bach's `gap_q` to within a semitone at every quantile and
+   obeying the marginals moves every quantile 2-3 semitones wider (#0521). Not a rejected
+   alternative so much as a rejected DEFAULT -- it is what is in the tree, and #0521 is the
+   finding that replaces it.
+
 8. **A DP edge term pricing the change in the two voices' SEPARATION** — the literal reading of
    blind Bob's *"Nothing keeps the gap between the hands steady ... I hear no plan in the
    register"* (#0466) as a cost. BUILT AND MEASURED, 2026-09-21, then removed. Harm: the seats

@@ -1132,6 +1132,18 @@ MATERIAL was tried and refuted (5 semitones against a 9-semitone realised span, 
 skeleton does not predict an episode's register, the figuration does. **The unit for an episode is
 the band; for an entry, the line.**
 
+**AND THE CORPUS REFUTES W5's OWN PREMISE (#0521, 2026-09-21).** The mined frame has carried the
+answer since S0 and nothing read it: `gap_q`, the per-bar distance between Bach's two hands, is
+p10 10.8 / p50 18.0 / p90 25.1 over the fifteen inventions, and **master reproduces it to within a
+semitone at every quantile** (10.3 / 17.5 / 23.3) with a matching within-piece spread. Bach's gap
+swings about fourteen semitones inside one piece. So "nothing keeps the gap between the hands
+steady" asks for something he does not do, and ours is not less steady than his -- while seating
+the entries from the plan moves every quantile 2-3 semitones WIDER. The root is that the frame
+mines the JOINT fact and the DP places each voice from its own MARGINAL. W5's remaining work is
+#0521's, it has a falsifiable target for the first time (`tools/probe_hand_gap.py` against the
+slice's own `gap_q`), and what Bob hears as a gulf is the LINES -- *"the two hands are being
+written against a shared chord rather than against each other"* -- which is W7's.
+
 Still blocked on, and measured rather than assumed: **#0518** — the certified arpeggio (330 of
 356 apportioned episode bar-voices) takes its register from the voice's REALISED arrival and
 departure pitches, the one seating `register_authority.md` §7 rejects by name, so an episode's
