@@ -14,7 +14,8 @@ engine adds (docs/Tier3_Design/unified_close.md), never a weave-native clausula.
 from fractions import Fraction
 
 from weave.weave_complex import WeaveComplex
-from weave.weave_episode import Model, episode_notes, sequence_models
+from weave.weave_episode import Model, sequence_models
+from weave.weave_march import episode_notes
 from weave.weave_entry import entry_notes
 from weave.weave_gate import gate_faults
 from weave.weave_note import Placed, surface_sorted, to_notes

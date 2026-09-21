@@ -285,3 +285,131 @@ fixed: **120 of 120 planned entries over 12 C pieces sound the subject's grid ve
    W8's scope deliberately. Bob's turn-taking complaint is downstream of (1), not of these.
 6. The pivot channel: a `V/x` slot's `raised_natural_pcs` is still unsounded
    (`fingerprints_w8_weave.md` sec 4).
+
+## Progress 2026-09-21 (third pass) -- the support ROLE now rotates; #0411 stays OPEN
+
+**The second pass's owed item 1 is BUILT and measured. `weave_grammar.yaml` is wired, the support
+role rotates over `support_role_identity`, and blind Bob's binding fault has MOVED OFF the inner
+voice.** The finding stays open because his new binding fault is items 3 and 4 below, and he still
+says NOT FIT.
+
+### What was built
+
+- `src/weave/weave_support.py` (new): the READER for `data/mined/sinfonias/weave_grammar.yaml`'s
+  `weave.support_role_identity` (treble 30.1 / inner 47.5 / bass 22.4), plus `support_order` -- the
+  order a copy offers the support role in, apportioned by the copy's own half-bar position with a
+  highest-averages sequence. Deterministic, no RNG (L025), and interleaving, so no voice takes two
+  consecutive postures while another is owed one. Over 400 postures the realised share is within
+  1 percentage point of the mined one on every voice.
+- `weave_dwell.dwell_lane` gains a `side` (`support_side`): the SAME law read from the supporting
+  voice's own register position -- BETWEEN the pair (the default, and the only case #0410 measured),
+  ABOVE it for a treble support, BELOW it for a bass one. Every existing caller keeps "between", so
+  the stretto and the demonstrations are byte-unchanged.
+- `weave_episode`: the per-copy realisation is extracted as `_copy` and shared by two loops.
+  `episode_notes` is unchanged in signature, contract and behaviour (the certification tables and
+  the demonstrations); `march_notes` is the new rotating sibling the compose path takes.
+  `weaver_episode.march_candidates` builds one `support_order` per copy and calls it.
+
+Two properties make this a rotation rather than a relaxation:
+
+1. `march_notes` refuses **strictly less often** than the fixed-role path: the old (0, 2) pairing is
+   in every copy's order, so nothing previously placeable became unplaceable, and a copy the middle
+   voice cannot hold may now be held by an outer one. Guarded by a test on the #0410 fixture.
+2. A weaving voice must be able to SEAT the cell it is handed (`weave_place.seatable`). On the
+   rotating path an unseatable pairing is one the copy does not offer; on the fixed-role path it
+   stays an ASSERT, because there a band too narrow for the material is a configuration fault to be
+   named, not an honest refuse to be swallowed. (The screen never fires on a real consort: the three
+   pieces below are note-identical with and without it.)
+
+### Measured, three sinfonias, body bars, before and after (all 0 errors)
+
+`tools/probe_weave_support.py` (new) reads each piece's own `.note` and `.trace` and transcribes the
+miner's own measures, so the two sides answer the same question.
+
+| | support identity treble/inner/bass | inner onsets/bar | inner rests |
+|---|---|---|---|
+| C/1002 before | 2.0 / **85.7** / 12.2 | **3.70** | 19, median 0.50 beat |
+| C/1002 after | 30.8 / **44.2** / 25.0 | **6.10** | 19, median 0.50 beat |
+| C/1000 before | 0.0 / **89.1** / 10.9 | 3.90 | 18 |
+| C/1000 after | 29.2 / **31.2** / 39.6 | 6.55 | 18 |
+| Am/1002 before | 0.0 / **80.8** / 19.2 | 3.40 | 19 |
+| Am/1002 after | 18.4 / **40.8** / 40.8 | 5.47 | 19 |
+| Bach, 15 Sinfonias | **30.1 / 47.5 / 22.4** | **6.2** | n=154, median 0.5 beat |
+
+The outer voices came down toward his too (treble 8.27 -> 7.10 against 7.5; bass 7.70 -> 7.23
+against 6.8 on C/1002). Support TENURE now spreads across all three voices -- C/1002's non-attacking
+runs go from (treble 1, inner 43, bass 2) to (14, 23, 10), each with a median of 1.0 beat, which is
+Bach's own median. C/1000 and Am/1002 over-weight the bass (39.6 / 40.8 against 22.4) because it is
+last in the fallback order and takes the postures the apportioned voice refuses; that is a
+diagnostic, not a work item.
+
+### Two numbers of the second pass's table were STALE, and one of its owed items is REFUTED
+
+- **"inner-voice rests in the body: 0" is not true on master.** `weave_rest_pass` grades every
+  voice's cells toward the mined `cell_length_beats` medians and produced 16-38 rests per voice per
+  piece, median 0.25-0.50 beat, BEFORE this change. The 84.4% / 2.88 / zero-rests row was measured
+  on `s/f0411-weave2`; master reads 85.7 / 3.70 / 19 on the same seed.
+- **So the owed item's rest half must NOT be built, and the measurement is why.**
+  `weave.voices_sounding_at_attack` -- at every onset, how many voices are sounding -- is Bach
+  1: 2.8, 2: 25.7, 3: **71.5**. Ours: C/1002 **3.6 / 25.8 / 70.6** after (72.7 before), C/1000 75.5,
+  Am/1002 78.2. **Our silence rate already IS Bach's**, so resting the support on top of the
+  rotation would move a number that is already his, away from him. Writing the negative result here
+  rather than building the obvious fix.
+
+### Blind Bob, on the error-clean rotated piece (sinfonia C/1002, 32 bars, 0 errors)
+
+**His binding fault is no longer the inner voice**, and the four density requirements that named it
+now answer differently:
+
+- *Register separation* -- **PASSES**. *Role stability* -- **PASSES**, and he names bars 14-17 where
+  "the middle voice climbs G3-A3-A#3-C4-D4-E4 and then holds"; it "briefly out-sings a lead that has
+  stopped trying". *Recessive prominence* -- **MOSTLY PASSES**. *Direction* -- the middle is
+  **MARGINAL** (a real climb at 14-16), not absent. The sentence "there is no middle voice ... a hand
+  holding down chords" is gone from his read entirely.
+- *Call-and-response* -- **FAILS**, and he says why: "sixteen of twenty-nine bars where all three
+  voices are simultaneously running semiquavers". That is a CURRENCY observation, not a silence one
+  (the sounding statistic above is Bach's), and he attributes it himself to the filler in the
+  episodes -- i.e. to his binding fault, below.
+
+**VERDICT: NOT FIT.** His one binding fault: *"The subject is stated three times in bars 1-3 and then
+never developed -- it is repeated literally at bars 4, 8, 25 and 28, and is entirely absent from bars
+13-24 -- so the piece has a figure but no argument, and every other fault is filler poured into the
+space where the development should be."* **That is items 3 and 4 of the second pass's owed list, not
+this change's**, so the refusal does not end this change; it keeps the finding open.
+
+### Chaz, on the same piece (architectural)
+
+- The literal repeats at bars 4, 8, 25, 28 are the disjoint novelty namespaces already recorded in
+  owed item 4: `weaver_exposition` writes `("exp", k, breaths)` and a development statement writes
+  `("stmt", level, order, ...)`, so the novelty set cannot see the collision.
+- The subject's absence from the episodes is by construction: an episode marches `half_bar_cells`,
+  and a half-bar cell of an eleven-note subject is not the subject. `ordered_models` only PREFERS
+  S-bearing cell pairs. That is owed item 3 (`fingerprints_w8_weave.md` sec 5).
+- The rotation reaches episode marches ONLY. The exposition, the development entries and the stretto
+  still fix their roles, which is why every entry bar pulls the realised shares back toward the
+  inner voice.
+
+### Carried, diagnosed, not fixed (each already owned above or pre-existing)
+
+1. C/1002 gains ONE soft checker warning it did not have: `exposed_second_over_sustain` at bar 13
+   beat 2. Bar 13 is an ENTRY bar, not an episode, and the whole assembly differs because the
+   episodes before it differ; the weave surface is hard-fault clean and `error_count` is 0. Not a
+   defect of the rotation, and not chased.
+2. Bob reports the subject as absent from bars 13-24 although the plan states entries at bars 13
+   (Dm inversion) and 18 (F statement). Either he does not recognise an inversion and a subdominant
+   statement, or a planned entry is not sounding its subject there. Unmeasured; it belongs with
+   owed item 3.
+
+### What this finding still owes (revised again)
+
+1. ~~The inner voice's RATE, TENURE and ROLE ROTATION~~ -- **BUILT, this pass.** Its rest half is
+   REFUTED by the sounding statistic above; do not re-propose it.
+2. Bullet 2 -- prepared dissonance and ties over the bar. Unchanged, and still blocked by the
+   `surface_sorted` trap recorded in the second pass.
+3. Bullet 3 -- episode variety (`fingerprints_w8_weave.md` sec 5). **Now Bob's binding fault**, with
+   his own words above.
+4. Bullet 4 -- the literal repeats at bars 4, 8, 25 and 28 (sec 6, the disjoint namespaces).
+   **Also Bob's binding fault**, and the two are one edit: the episodes are filler because the
+   development has nothing to develop.
+5. Bullets 5 and 6 -- downbeat coincidence and the close: sec 1.2, out of W8's scope deliberately.
+6. The pivot channel: a `V/x` slot's `raised_natural_pcs` is still unsounded (sec 4).

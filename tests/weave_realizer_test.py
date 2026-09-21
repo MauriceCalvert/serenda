@@ -23,7 +23,8 @@ from checker.piece_checker import check_piece as run_piece_check
 from common.constants import FULL_MIDI_RANGE
 from weave.weave_complex import example_a, example_b, example_c
 from weave.weave_entry import entry_notes, transposition_levels
-from weave.weave_episode import episode_notes, sequence_models
+from weave.weave_episode import sequence_models
+from weave.weave_march import episode_notes
 from weave.weave_example_a import example_a_woven
 from weave.weave_example_b import example_b_woven
 from weave.weave_example_c import example_c_woven

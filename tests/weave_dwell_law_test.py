@@ -1,12 +1,18 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
 
-"""Guards for the dwell law's register (findings #0410 and #0430, src/weave/weave_dwell.py).
+"""Guards for the dwell law's register and its support rotation (#0410, #0430, #0411).
 
-The held tone of the voice between two weaving voices sits in the LANE between them -- never above
-the upper voice's attack, never under the lower voice's, never above its voice's planned apex --
-and consecutive dwells of one device lie within an octave: where Bach's held inner voice sits
-(tools/mine_sinfonia_dwell.py). A copy with no lawful dwell REFUSES its device (None), never plays
-without its middle voice.
+The held tone of the SUPPORTING voice sits in the LANE on its own side of the weaving pair -- for
+the middle voice, between them: never above the upper voice's attack, never under the lower
+voice's, never above its voice's planned apex -- and consecutive dwells of one device lie within
+an octave: where Bach's held inner voice sits (tools/mine_sinfonia_dwell.py). A copy with no
+lawful dwell REFUSES its device (None), never plays without its middle voice.
+
+#0411 makes WHICH voice holds rotate per copy over the mined shares, so the same law is read ABOVE
+the pair for a treble support and BELOW it for a bass one, and a march refuses only when NO voice
+can hold. What is pinned here is that the rotation is a rotation and not a relaxation: the
+fixed-role path still refuses the #0410 fixture that the rotating path survives by handing the
+posture to an outer voice.
 
 #0430 adds the OTHER end of the reach: a device's FIRST dwell is drawn nearest the dwell voice's own
 last sounding pitch (``weave_note.last_pitches``, threaded by the search) and within an octave of it,
@@ -25,14 +31,16 @@ from itertools import islice
 import pytest
 
 from weave.weave_complex import WeaveComplex, example_a
-from weave.weave_dwell import dwell_candidates, dwell_lane, dwell_note
-from weave.weave_episode import episode_notes, sequence_models
+from weave.weave_dwell import dwell_candidates, dwell_lane, dwell_note, support_side
+from weave.weave_episode import sequence_models
+from weave.weave_march import episode_notes, march_notes
 from weave.weave_note import Placed, last_pitches
 from weave.weave_stretto import stretto_entries, stretto_notes
 from weave.weaver_episode import march_candidates
 
 _BAND: tuple[int, int] = (53, 84)      # the harpsichord right hand's planning band (#0400)
 _APEX: int = 78                        # its planned apex (80% up the band)
+_UNDER_THE_TEXTURE: int = 20           # an apex below every band Example A plans: no lane anywhere
 
 
 def _above_the_texture() -> WeaveComplex:
@@ -42,12 +50,44 @@ def _above_the_texture() -> WeaveComplex:
     return replace(cx, bands={**cx.bands, 1: (86, 96)})
 
 
+def _no_lawful_support() -> WeaveComplex:
+    """Example A with every voice's planned apex under the whole texture: the lane's ceiling is the
+    apex on every side, so no voice can support anywhere and a march must refuse (#0411)."""
+    return replace(example_a(), apex=dict.fromkeys((0, 1, 2), _UNDER_THE_TEXTURE))
+
+
 # --- the lane (positive + REJECT) --------------------------------------------------------------
 
 def check_the_lane_runs_from_the_lower_voice_to_the_upper_under_the_apex() -> None:
     assert dwell_lane(band=_BAND, apex=_APEX, upper=77, lower=52) == (53, 77)
     assert dwell_lane(band=_BAND, apex=_APEX, upper=83, lower=57) == (57, 78)
     assert dwell_lane(band=_BAND, apex=None, upper=83, lower=57) == (57, 83)
+
+
+def check_the_lane_is_read_on_the_supporting_voice_s_own_side() -> None:
+    # #0411: the support role rotates, so the same law is read ABOVE the pair for a treble support
+    # and BELOW it for a bass one. The pair's attacks are 65 (upper) and 57 (lower).
+    assert dwell_lane(band=_BAND, apex=_APEX, upper=65, lower=57, side="between") == (57, 65)
+    assert dwell_lane(band=_BAND, apex=_APEX, upper=65, lower=57, side="above") == (65, 78)
+    assert dwell_lane(band=_BAND, apex=None, upper=65, lower=57, side="below") == (53, 57)
+
+
+def check_a_lane_with_no_room_on_its_own_side_is_empty() -> None:
+    # REJECT (E007): each side has its own way of running out of room, and each must come back
+    # empty rather than silently widening to another side's lane.
+    above = dwell_lane(band=_BAND, apex=_APEX, upper=80, lower=57, side="above")
+    assert above[0] > above[1], above          # the pair's top is already over the planned apex
+    below = dwell_lane(band=_BAND, apex=_APEX, upper=65, lower=50, side="below")
+    assert below[0] > below[1], below          # the pair's bottom is under the band's floor
+    assert dwell_candidates(key="C", lane=above, harmony=[80, 57], prev=None) == []
+
+
+def check_the_support_side_follows_the_register_positions() -> None:
+    assert support_side(support=0, weave_voices=(1, 2)) == "above"
+    assert support_side(support=1, weave_voices=(0, 2)) == "between"
+    assert support_side(support=2, weave_voices=(0, 1)) == "below"
+    with pytest.raises(AssertionError):   # REJECT: a voice cannot both weave and support
+        support_side(support=1, weave_voices=(1, 2))
 
 
 def check_no_dwell_rises_above_the_upper_weaving_voice() -> None:
@@ -179,9 +219,45 @@ def check_the_march_stream_never_yields_a_dwell_less_copy() -> None:
                                         seed=0, used=frozenset(), last={}), 3))
     assert len(kept) == 3
     assert all(sum(1 for p in block if p.role == "dwell") == 3 for block, _ in kept)
-    refused = list(march_candidates(cx=_above_the_texture(), onset=Fraction(0), copies=3,
+    refused = list(march_candidates(cx=_no_lawful_support(), onset=Fraction(0), copies=3,
                                     direction=-1, seed=0, used=frozenset(), last={}))
     assert refused == []
+
+
+def check_a_march_supports_from_an_outer_voice_when_the_middle_one_cannot() -> None:
+    # #0411: the support ROTATES, so a copy the middle voice cannot hold is not the end of the
+    # march -- an outer voice takes the posture and the model stays a candidate. The fixed-role
+    # path above still refuses the same complex, which is what makes this a rotation and not a
+    # relaxation of the dwell law.
+    cx = _above_the_texture()
+    model = next(m for m in sequence_models(cx, copies=3) if m[2] == -1)
+    assert episode_notes(cx=cx, model=model, weave_voices=(0, 2), dwell_voice=1,
+                         onset=Fraction(0), copies=3, prov="ep") is None
+    kept = list(islice(march_candidates(cx=cx, onset=Fraction(0), copies=3, direction=-1,
+                                        seed=0, used=frozenset(), last={}), 1))
+    assert kept, "no march survives, so the rotation never reached an outer voice"
+    (block, _coord) = kept[0]
+    assert {p.voice for p in block if p.role == "dwell"} <= {0, 2}
+
+
+def check_a_march_rotates_the_support_and_holds_it_on_its_own_side() -> None:
+    cx = example_a()
+    model = next(m for m in sequence_models(cx, copies=3) if m[2] == -1)
+    block = march_notes(cx=cx, model=model, orders=((0, 1, 2), (1, 0, 2), (2, 1, 0)),
+                        onset=Fraction(0), prov="m", last={})
+    assert block is not None
+    dwells = sorted((p for p in block if p.role == "dwell"), key=lambda p: p.onset)
+    assert len(dwells) == 3
+    assert len({p.voice for p in dwells}) > 1, [p.voice for p in dwells]
+    for d in dwells:
+        pair = sorted((p.pitch for p in block
+                       if p.voice != d.voice and p.onset == d.onset), reverse=True)
+        side = support_side(support=d.voice,
+                            weave_voices=tuple(p.voice for p in block
+                                               if p.voice != d.voice and p.onset == d.onset))
+        expected = {"above": d.pitch >= pair[0], "between": pair[1] <= d.pitch <= pair[0],
+                    "below": d.pitch <= pair[1]}
+        assert expected[side], (d.prov, side, d.pitch, pair)
 
 
 def check_a_stretto_dwell_sits_between_its_two_subjects() -> None:

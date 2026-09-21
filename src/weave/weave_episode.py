@@ -6,16 +6,18 @@ An episode is where the texture travels. A sequence model is a pair of half-bar 
 a bottom, drawn from the complex) that stays counterpoint-clean over ``copies`` diatonic copies
 when the seat is held and the transposition level steps by ``direction`` each copy -- so the whole
 figure marches (descending toward a relaxation, ascending toward an arrival). The two weaving
-voices carry the cells; the third HOLDS a dwell tone per the dwell law (weave_dwell: between the
-weaving pair, under its apex, within an octave of its previous dwell). Cells (not whole lines)
-are the episode currency because a half-bar cell is portable at half-bar stride (the
+voices carry the cells; the third HOLDS a dwell tone per the dwell law (weave_dwell). Cells (not
+whole lines) are the episode currency because a half-bar cell is portable at half-bar stride (the
 metre-anchoring law: its internal dissonances are sub-beat).
+
+This module is the TABLE -- which cell pairs march clean, certified under unbounded ranges. Marching
+one into notes against a complex's real seats, and deciding WHICH voice holds each copy, is
+`weave_march` (``episode_notes`` with the roles given, ``march_notes`` with them rotated).
 """
 from fractions import Fraction
 
 from common.constants import FULL_MIDI_RANGE
 from weave.weave_complex import WeaveComplex
-from weave.weave_dwell import dwell_lane, dwell_note
 from weave.weave_gate import gate_faults
 from weave.weave_line import WeaveLine, sliced
 from weave.weave_note import Placed, surface_sorted, to_notes
@@ -80,51 +82,3 @@ def sequence_models(cx: WeaveComplex, copies: int = 3) -> list[Model]:
                     out.append((top, bot, direction))
     return out
 
-
-def _seat(cx: WeaveComplex, cell: WeaveLine, voice: int) -> int:
-    return seat_octave_for(line=cell, key=cx.key, level=0, band=cx.bands[voice],
-                           centre=cx.centres[voice])
-
-
-def episode_notes(
-    *, cx: WeaveComplex, model: Model, weave_voices: tuple[int, int], dwell_voice: int,
-    onset: Fraction, copies: int, prov: str, exchange: bool = False, prev: int | None = None,
-) -> list[Placed] | None:
-    """Realise ``copies`` of the sequence ``model``: the two ``weave_voices`` carry the marching
-    cells (higher voice on top), ``dwell_voice`` holds a lawful dwell per copy -- in the lane between
-    the copy's attacking pair, under its planned apex, within an octave of the previous dwell
-    (weave_dwell). ``prev`` is the dwell voice's last sounding pitch BEFORE this episode, so the
-    FIRST copy's dwell is drawn nearest the voice's own line and within an octave of it too, instead
-    of at the lane's floor next to the lower voice (#0430); None where no surface precedes it.
-    With ``exchange`` the two voices trade the top and bottom cells on alternate
-    copies (voice-exchange -- roles rotate continuously) while the register positions hold.
-    None when any copy holds no lawful dwell: the model is not certified at this chunk."""
-    top, bot, direction = model
-    v_hi, v_lo = weave_voices
-    stride: Fraction = top.total
-    seats: dict[tuple[str, int], int] = {
-        (top.name, v_hi): _seat(cx, top, v_hi), (bot.name, v_lo): _seat(cx, bot, v_lo),
-        (bot.name, v_hi): _seat(cx, bot, v_hi), (top.name, v_lo): _seat(cx, top, v_lo)}
-    apex: int | None = None if cx.apex is None else cx.apex[dwell_voice]
-    out: list[Placed] = []
-    for c in range(copies):
-        level: int = direction * c
-        base: Fraction = onset + c * stride
-        hi_cell, lo_cell = (bot, top) if (exchange and c % 2 == 1) else (top, bot)  # lawcheck: L028 copy-index parity, a plain count not a musical unit
-        hi = realize_line(line=hi_cell, key=cx.key, seat_octave=seats[(hi_cell.name, v_hi)],
-                          level=level, voice=v_hi, onset=base, role=hi_cell.name,
-                          prov=f"{prov}.c{c}.hi")
-        lo = realize_line(line=lo_cell, key=cx.key, seat_octave=seats[(lo_cell.name, v_lo)],
-                          level=level, voice=v_lo, onset=base, role=lo_cell.name,
-                          prov=f"{prov}.c{c}.lo")
-        out += hi + lo
-        dwell: Placed | None = dwell_note(
-            key=cx.key, metre=cx.metre, surface=out, harmony=[hi[0].pitch, lo[0].pitch], prev=prev,
-            lane=dwell_lane(band=cx.bands[dwell_voice], apex=apex, upper=hi[0].pitch,
-                            lower=lo[0].pitch),
-            onset=base, duration=stride, voice=dwell_voice, prov=f"{prov}.c{c}.dwell")
-        if dwell is None:
-            return None
-        out.append(dwell)
-        prev = dwell.pitch
-    return out

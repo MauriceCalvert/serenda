@@ -168,6 +168,36 @@ The gate is the **sole authority** — the tables only *propose*, the gate *disp
   provenance — support is *material*, never free fill. **Where it sits** (finding #0410, measured by
   `tools/mine_sinfonia_dwell.py` over the 15 keyboard Sinfonias: 303 inner-voice holds of a crotchet or
   more while both outer voices attack inside them):
+  - **Who holds** (finding **#0411**, `weave_support`, measured by `tools/mine_sinfonia_weave.py`
+    over the same 15 Sinfonias). The law above says WHERE a held tone sits and never said WHICH
+    voice holds, and the weave answered that with a constant: `march_candidates` named `n - 2` --
+    the voice between the outer pair -- for every copy of every episode of every woven piece. Bach
+    does not: of the quarter-beats where exactly two voices attack, the non-attacking one is the
+    **treble 30.1%, the inner 47.5%, the bass 22.4%** (`weave.support_role_identity`), and his
+    support posture lasts a **median of one beat** (`support_tenure_beats`, p75 2.0, p90 4.0).
+    Measured against that on master (sinfonia C/1000, C/1002, Am/1002, body bars): ours was the
+    inner voice in **81-89%** of them, its onsets/bar 3.4-3.9 against his 6.2. Blind Bob, twice:
+    *"There is no middle voice. There is a top line, a bass line, and a hand holding down chords."*
+    So the support role **rotates per copy**, apportioned from those three shares by the copy's own
+    half-bar position (`weave_support.support_order`, a highest-averages sequence -- deterministic,
+    no RNG, and interleaving, so no voice takes two consecutive postures while another is owed one).
+    A copy offers the role down that order and takes the **first voice whose dwell is lawful and
+    gate-clean**, exactly as `dwell_candidates` takes the first lawful tone: a candidate walk, not a
+    sec 9.10 fallback, since the mined premise is that one voice supports while two weave and the
+    shares RANK which. Two consequences:
+    - `march_notes` refuses **strictly less often** than the fixed-role `episode_notes`: a copy the
+      middle voice cannot hold may still be held by an outer one, and the old (0, 2) pairing is
+      always among the three offered, so nothing previously placeable becomes unplaceable.
+    - A weaving voice must be able to **seat** the cell it is handed (`weave_place.seatable` at the
+      pairing's own bands). On the rotating path an unseatable pairing is simply one the copy does
+      not offer; on the fixed-role path it stays an ASSERT, because there a band too narrow for the
+      material is a configuration fault to be named, not an honest refuse to be swallowed.
+
+    What it does NOT reach: the exposition, the development entries and the stretto still fix their
+    roles, so every entry bar pulls the realised shares back toward the inner voice. Measured after
+    the change on the same three pieces, support identity is treble 18-31 / inner 31-44 / bass
+    25-41 against Bach's 30.1 / 47.5 / 22.4, and the inner voice's onsets per bar 5.5-6.6 against
+    his 6.2.
   - **The lane.** A hold of a dotted crotchet or longer starts *under* the treble in 129 of 129 cases
     (by at least a minor third, median a fifth) and never under the bass (0 of 260 at its onset, 0 of
     303 at any instant); it sits a median 10 semitones under its voice's highest note. So a dwell
@@ -343,9 +373,11 @@ weave_realise.realise_notes            driver entry: cx = complex_from_scoring; 
 keys:     weave_station_key (station_key, station_complex — the block's key from the plan's grid)
 tables:   weaver_tables (orbit, admissible) · weave_entry (transposition, tonal-answer)
           weave_displace (displacement) · weave_stretto (stretto) · weave_episode (sequence models)
+deploy:   weave_march (copy_notes, episode_notes, march_notes — a model marched into notes, and WHO holds)
 seating:  weave_place (realized_midis, realize_line, seat_octave_for, seat_to_apex, min_apex_excursion)
 keys:     weaver_key (level_for_key, entry_orders, entry_breaths)
-support:  weave_dwell (dwell_candidates) · weave_note (last_pitches — the dwell's reach into its line)
+support:  weave_dwell (dwell_candidates, dwell_lane, support_side) · weave_support (support_order — WHICH voice holds)
+          weave_note (last_pitches — each voice's reach into its own line)
 ```
 
 ---
@@ -574,21 +606,24 @@ not the lead** (§4.3); only orders that seat in the consort are yielded (`_seat
 breathes at the bar** (`drop_tail = max(tail, breathe_tail(line, shift))`) — the dovetail staggers the
 attack, not the exit.
 
-### 6.3 Episode marches (`weaver_episode.py`)
+### 6.3 Episode marches (`weaver_episode.py`, realised by `weave_march.py`)
 
 `march_candidates(cx, onset, copies, direction, seed, used, last)` yields the **whole** certified sequence-
 model table for one chunk, ordered `ordered_models` (the reference's M1 = an S-tail over a CS1-head
 first, then the other S-bearing pairs, then the rest), walked from a **position-seeded** start
 (`seed = int(onset/half)`, so consecutive episodes weave different cells), skipping any cell pair already
-in `used` (novelty), both directions offered. `episode_notes` realises `copies` copies: the two weaving
-voices carry the marching cells (**voice-exchanged** on alternate copies — roles rotate continuously),
-the third voice holds a **dwell** chosen by `dwell_note` (§2.4: a chord tone of the copy's downbeat dyad,
-not the doubled bass root, in the lane between that dyad and under the voice's planned apex, within an
-octave of the previous dwell, nearest it first — and the FIRST copy's dwell measured the same way
-from `last[dwell_voice]`, the voice's own last sounding pitch on the surface in front of the chunk,
-#0430), each dwell gate-checked before it is kept. A model any
-of whose copies holds no lawful dwell at this chunk is **refused** (`episode_notes` returns `None`) and
-`march_candidates` never yields it.
+in `used` (novelty), both directions offered. `march_notes` realises `copies` copies: two voices
+carry the marching cells (**voice-exchanged** on alternate copies — roles rotate continuously),
+the third holds a **dwell** chosen by `dwell_note` (§2.4: a chord tone of the copy's downbeat dyad,
+not the doubled bass root, in the lane on its own side of that dyad and under the voice's planned apex,
+within an octave of the previous dwell, nearest it first — and the FIRST copy's dwell measured the
+same way from that voice's own last sounding pitch on the surface in front of the chunk, #0430), each
+dwell gate-checked before it is kept. WHICH voice holds ROTATES per copy over the mined support shares
+(§2.4 *Who holds*, #0411): `march_candidates` builds one `support_order` per copy from the copy's
+half-bar position, and the copy takes the first voice in it that holds. A model some copy of which no
+voice can support at this chunk is **refused** (`march_notes` returns `None`) and `march_candidates`
+never yields it. `episode_notes` is the same copy loop with the roles GIVEN — the certification
+tables' and the demonstrations' path, unchanged.
 
 ---
 
@@ -1006,14 +1041,16 @@ transposition_levels / _answer_repair / tonal_answer_ficta / level_feasible / en
 displacements                            weave_displace.py the dovetail table
 certify_complex / certified_seating      weave_complex.py  the band-clear every table certifies under
 stretto_entries / stretto_notes          weave_stretto.py  self-overlap table
-half_bar_cells / sequence_models / episode_notes           weave_episode.py
+half_bar_cells / sequence_models          weave_episode.py  the episode TABLE
+cell_seat / copy_notes / episode_notes / march_notes       weave_march.py    the DEPLOYMENT
+load_support_shares / support_order / SupportShares         weave_support.py  the mined support shares
 march_candidates / ordered_models        weaver_episode.py episode candidate stream
 exposition_candidates / _exp_step / _exp_breaths           weaver_exposition.py
 entry_candidates / statement_candidates / stretto_candidates / inversion_candidates / _seat_candidates   weaver_station.py
 level_for_key / entry_orders / entry_breaths               weaver_key.py
 realized_midis / realize_line / seat_octave_for / seat_to_apex / min_apex_excursion / seat / can_seat / seatable   weave_place.py
 breathe_tail / transposed / sliced / inverted              weave_line.py
-dwell_lane / dwell_candidates / dwell_note / degree_of   weave_dwell.py    the dwell law
+dwell_lane / support_side / dwell_candidates / dwell_note / degree_of   weave_dwell.py  the dwell law
 Placed / to_notes / surface_sorted / last_pitches          weave_note.py   the working note + surface reads
 planned_apex / complex_from_scoring / window               weave_register.py
 apex_perforations / Perforation          weave_register_check.py   the perforation diagnostic

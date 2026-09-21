@@ -1,17 +1,19 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The dwell law: the held tone of the voice between two weaving voices (weaver_algorithm.md sec 2.4).
+"""The dwell law: the held tone of the SUPPORTING voice (weaver_algorithm.md sec 2.4).
 
-While two voices weave (an episode copy, a stretto), the voice between them HOLDS. The held tone is a
+While two voices weave (an episode copy, a stretto), the third HOLDS. The held tone is a
 scale tone consonant with the attacking dyad that does NOT double its bass (doubling the root
 parallels the sequence's own step motion into consecutive octaves) -- a material tone, never free
 fill -- and it sits where Bach's held inner voice sits (tools/mine_sinfonia_dwell.py over the 15
 keyboard Sinfonias, finding #0410):
 
-- in the LANE between the weaving pair: a hold of a dotted crotchet or longer starts under the upper
-  voice in 129 of 129 cases and never under the bass, so a dwell sounds from the lower voice's attack
-  up to the upper voice's, no higher than its voice's planned apex (the ceiling its entries seat
-  under) and inside its band;
+- in the LANE on its own SIDE of the weaving pair (``support_side``): a hold of a dotted crotchet or
+  longer starts under the upper voice in 129 of 129 cases and never under the bass, so a dwell
+  BETWEEN the pair sounds from the lower voice's attack up to the upper voice's, no higher than its
+  voice's planned apex (the ceiling its entries seat under) and inside its band. WHICH voice
+  supports is `weave_support` (#0411): Bach rotates the role treble 30.1 / inner 47.5 / bass 22.4,
+  so the same lane is read ABOVE the pair for a treble support and BELOW it for a bass one;
 - within REACH of its line: Bach moves into a held tone by at most an octave (303 holds, median a
   step), so consecutive dwells of one device lie within an octave of each other AND a device's
   FIRST dwell lies within an octave of the voice's own last sounding pitch, drawn nearest it
@@ -27,6 +29,7 @@ its caller never emits the copy without its middle voice -- a rest the gate name
 fallback the weave forbids (weaver_algorithm.md sec 9).
 """
 from fractions import Fraction
+from typing import Literal
 
 from common.constants import FULL_MIDI_RANGE
 from theory.harmony_scale import (
@@ -35,6 +38,11 @@ from weave.weave_gate import gate_faults
 from weave.weave_note import Placed, surface_sorted, to_notes
 
 Band = tuple[int, int]
+# Where the supporting voice sits relative to the weaving pair, by REGISTER POSITION (a
+# `WeaveComplex`'s position 0 is the top voice, a rising index a lower one). "between" is the
+# inner-voice dwell the law was measured on; the other two are the same law read from a treble or
+# a bass support, which the support rotation (`weave_support`, #0411) makes reachable.
+SupportSide = Literal["below", "between", "above"]
 # Consonant interval classes above a sounding voice (semitones mod 12): unison, m3/M3, P5, m6/M6.
 # P4 (5) and the tritone (6) are excluded, so a tone consonant with every sounding voice
 # (the bass included) is a genuine chord tone, never a fourth against the bass.
@@ -66,13 +74,33 @@ def degree_of(key: str, midi: int) -> int:
     return scale.index(pc) + 1
 
 
-def dwell_lane(*, band: Band, apex: int | None, upper: int, lower: int) -> Band:
-    """The dwell voice's lawful register for one copy: from ``lower`` (the lower weaving voice's
-    attack) up to ``upper`` (the upper weaving voice's), inside ``band``, and no higher than
-    ``apex`` (None: no register plan -- the certification tables and the demonstrations). Unison
-    with either voice is lawful. EMPTY (low > high) when the pair leaves no room between them."""
-    ceiling: int = min(band[1], upper) if apex is None else min(band[1], upper, apex)
-    return max(band[0], lower), ceiling
+def support_side(*, support: int, weave_voices: tuple[int, int]) -> SupportSide:
+    """Where register position ``support`` sits relative to the weaving pair. Position 0 is the
+    top voice and a rising index a lower one, so a support INDEX below the pair's is ABOVE it in
+    pitch."""
+    assert support not in weave_voices, (
+        f"the supporting voice {support} cannot also be weaving {weave_voices}")
+    if support < min(weave_voices):
+        return "above"
+    if support > max(weave_voices):
+        return "below"
+    return "between"
+
+
+def dwell_lane(*, band: Band, apex: int | None, upper: int, lower: int,
+               side: SupportSide = "between") -> Band:
+    """The dwell voice's lawful register for one copy, inside ``band`` and no higher than ``apex``
+    (None: no register plan -- the certification tables and the demonstrations). ``side`` is where
+    the holding voice sits relative to the weaving pair (``support_side``), and the lane is the
+    same law read from each: BETWEEN the pair it runs from ``lower`` (the lower weaving voice's
+    attack) up to ``upper`` (the upper's) -- the default, and the case #0410 measured; ABOVE the
+    pair it runs from ``upper`` to the band's own ceiling; BELOW it from the band's floor up to
+    ``lower``. Unison with the adjacent weaving voice is lawful in every case. EMPTY (low > high)
+    when the pair, the band and the apex leave no room."""
+    floor: int = {"between": lower, "above": upper, "below": band[0]}[side]
+    roof: int = {"between": upper, "above": band[1], "below": lower}[side]
+    ceiling: int = min(band[1], roof) if apex is None else min(band[1], roof, apex)
+    return max(band[0], floor), ceiling
 
 
 def dwell_candidates(*, key: str, lane: Band, harmony: list[int], prev: int | None) -> list[int]:
