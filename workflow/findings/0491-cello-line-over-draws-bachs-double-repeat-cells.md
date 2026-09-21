@@ -6,6 +6,7 @@ disposition: open
 scope: composition_model/solo_line
 rules: []
 blocked_by: []
+assignee: operator
 ---
 
 # The solo line draws Bach's double-repeat cell as an ordinary option, not as the rarity it is
@@ -434,3 +435,46 @@ reference population, which was measured WITHOUT the no-adjacency constraint the
 obeys. **Re-deriving that band is not a session's call**, because re-deriving a band to make a test
 pass is indistinguishable from widening it unless the operator rules the population wrong.
 #0491 therefore stays OPEN on `[1007-C]`.
+
+
+## 2026-09-22 PARKED on the operator -- `assignee: operator`, and the question is which of two Bach measurements is wrong
+
+The law is BUILT, landed, and released by the ear: repeat links on `cello_prelude C/1006` went
+**95 -> 12** of 659 notes (0.144 -> 0.018 against Bach's 0.011), runs of three or more **650/6709 ->
+0/2366**, and blind Bob -- who called this defect *"one note in six is an immediate repeat"* --
+separately identified the open-string bariolage the law exempts as *"the best writing in the
+piece."*
+
+**What remains is not session work.** It is `check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]`,
+which this law turned red: band floor **0.780**, actual **0.769**.
+
+### Why no session can take it
+
+Measured in sequence, so the attribution is not in doubt: master **GREEN**, the law alone
+**0.776**, the law plus its repair **0.769**. **There is no version of this fix that keeps the gate
+green.** Forbidding a slot the seat the slot before it sounded necessarily spends part of the
+chord-tone marginal S4e pins, because the chord tone you may not repeat is sometimes the only one
+the window offers.
+
+So **two contracts both measured on Bach now disagree**, and at least one is mis-specified:
+
+- **this finding's repeat-run law** -- a stopped pitch sounds three times running **0 of 2283**
+  onsets in the spec family, categorical;
+- **S4e's chord-statement share** -- a band whose reference population was measured **WITHOUT the
+  no-adjacency constraint the generator now obeys.**
+
+The likelier mis-specification is S4e's population. **But re-deriving a band so that a test passes
+is indistinguishable from widening it** unless the operator rules the population wrong, and
+*"widening the band to pass is the knob the method forbids"* is that document's own line. A session
+cannot tell those two apart from the inside; he can.
+
+### What he is choosing between
+
+1. **Re-derive S4e's reference under the no-adjacency constraint.** Honest if the constraint is
+   real music; indistinguishable from tuning if it is not.
+2. **Rule the repeat-run law too strong** and narrow it -- but it is categorical over the spec
+   family, so narrowing it means admitting stopped three-runs Bach never writes.
+3. **Accept the red** as a standing, declared cost, as it is today.
+
+Nothing further is owed from a code session. The law is in, the cost is declared in
+`workflow/todo.md`'s red register, and **no band was widened and no test was edited.**
