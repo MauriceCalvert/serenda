@@ -91,3 +91,102 @@ would launder the very thing that redirection is meant to remove.
 
 **Disposition unchanged: open, and still the cello prelude's.** Left red deliberately; this note
 exists so the next drain does not re-diagnose it. The drain took no other action on it.
+
+## ANSWERED 2026-09-21: the band is Bach's and it is right; the population is the regression [MEAS]
+
+Re-confirmed on `s/f0492-solo2` off master `47213309`. The question this finding asked -- re-measure the
+bands against the new decomposition, or treat the drift as a regression in the line -- is now answered
+from the corpus, and the answer is the second. **No band was widened and no band moved.**
+
+### It is SIX red now, not four, and five more were passing on an empty population
+
+```
+FAILED check_a_leap_lands_where_the_family_lands[1007-C]      band drift
+FAILED check_a_cell_opens_where_the_family_opens[1007-C]      band drift
+FAILED check_a_leap_lands_where_the_family_lands[1009-F]      ZeroDivisionError, 0 draws
+FAILED check_a_cell_opens_where_the_family_opens[1009-F]      ZeroDivisionError, 0 draws
+FAILED check_the_notes_tile_the_piece_and_carry_their_degree[1009-F]   IndexError, 0 draws
+FAILED check_a_seed_no_line_joins_is_rare_and_says_so[1009-F]  200 of 200, not 102
+6 failed, 59 passed in 402s
+```
+
+`1009` in `F` now refuses **200 of 200** seeds, every one at window 257 (bar 86), where this finding
+recorded 102 of 200. So five further checks -- `every_draw_keeps_every_rule`,
+`every_bar_sounds_the_bass_it_stands_on`, `every_figure_window_reaches_the_roof_it_is_drawn_under`,
+`a_repeat_never_crosses_a_bar_line_or_a_root_change`, `every_cell_is_a_family_shape_realised_by_the_grammar`
+-- were GREEN on `[1009-F]` because `for tiles in draws` never ran. That is a false green, and `_draws`
+now refuses an empty draw set instead (this commit), and the run after it is **11 failed, 54 passed in
+402s** -- the five it adds were already broken and were being reported as green.
+
+`check_the_moves_sit_inside_the_drawn_habits_bands` is empty on `[1009-F]` too, over its 3 habits x 6
+(context, place) pairs. It reads `_drawn` rather than `_draws` and is NOT made to refuse, deliberately:
+`_drawn` must keep returning refusals as data because `no_line_joins` measures them, and that check's
+own contract already skips a population too thin to gate. Eighteen further parametrisations all
+reporting this one fact would be noise, not signal. It is recorded here instead.
+
+### The derivation: Bach's table, unchanged, against the composed population
+
+`line_realise.yaml` `opening.family.step_above_the_root`, a verbatim leaf of
+`data/mined/cello_preludes/cells.yaml`, **598 cells**: `{0: 162, 1: 23, 2: 186, 3: 36, 4: 98, 5: 28, 6: 65}`.
+The gate's band is that share at two standard errors **on Bach's own 598**, so it is his sampling error
+and nothing else:
+
+| step above the root | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| family | 0.2709 | 0.0385 | 0.3110 | 0.0602 | 0.1639 | 0.0468 | 0.1087 |
+| band low | 0.2362 | 0.0256 | 0.2745 | 0.0435 | 0.1359 | 0.0324 | 0.0858 |
+| band high | 0.3087 | 0.0575 | 0.3500 | 0.0827 | 0.1964 | 0.0673 | 0.1368 |
+
+Composed, 1007 in C, 195 of 200 seeds, **31,980 cells**. **0.8026 of them touch one of the two planned
+anchors** (25,667 of 31,980), where Bach's cells are conditioned on nothing:
+
+| population | n | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|---|
+| pooled | 31980 | **0.3250** | 0.0377 | **0.2367** | 0.0681 | 0.1783 | 0.0420 | 0.1122 |
+| free (the gate's) | 6313 | **0.2291** | 0.0550 | 0.2783 | 0.0537 | **0.2094** | 0.0539 | 0.1207 |
+| floor only | 6474 | 0.4274 | 0.0125 | 0.1943 | 0.0658 | 0.1948 | 0.0209 | 0.0843 |
+| roof only | 12318 | 0.2673 | 0.0546 | 0.2702 | 0.0768 | 0.1491 | 0.0633 | 0.1189 |
+| both | 6875 | 0.4201 | 0.0154 | 0.1785 | 0.0681 | 0.1865 | 0.0127 | 0.1188 |
+
+**Both populations fail, in OPPOSITE directions.** Pooled it opens on the root 0.3250 against a band
+topping out at 0.3087 and on the third 0.2367 against a band starting at 0.2745; the free residue opens
+on the root 0.2291 against a band starting at 0.2362 and on the fifth 0.2094 against one topping out at
+0.1964. An anchor-carrying cell opens on the root **0.42** of the time and a free one **0.23**, so there
+is no split of this population that is not biased -- which is exactly what S13.7 said in prose and this
+measures. **The band is not stale. The line is.**
+
+The leap gate says the same thing with no population split at all, so it is the cleaner statement:
+
+| token | family | band | composed (1007-C) | over |
+|---|---|---|---|---|
+| `-2` | 351/425 = 0.8259 | [0.7861, 0.8596] | **0.7749** | 20,218 intervals |
+| `+2` | 382/531 = 0.7194 | [0.6789, 0.7566] | **0.6458** | 35,180 intervals |
+
+A leap lands on a chord tone LESS often than the family, by 0.011 and 0.033, over tens of thousands of
+intervals. Nothing is being mis-split there: the conditioning that costs it is the same one -- a cell
+whose first and last notes are pinned by two planned anchors spends its leaps reaching, not stating.
+
+### 1009 refuses entirely, and it is arithmetic rather than drift
+
+BWV 1009 is in 3/4 and its figure window IS its notated beat, so its 261 windows hold **exactly one cell
+each**: one four-note cell must contain both the window's bass anchor and its roof AND seam to its
+neighbours. BWV 1007 is 4/4 with the half bar as its window, so two cells share that burden -- which is
+why 1007 draws 195 of 200 and 1009 zero. The step from 102 of 200 to 200 of 200 is `2c46a9a4` (the weave)
+deleting `solo_line_top_reach`, which filtered a roof by what the family's cells could span; the weave
+PLACES its roof and needs no filter, the cell path still has to span one. `cello_prelude.md` S21.8
+already records "20 of 20 in this branch".
+
+### Why it stays open, and who owns it
+
+The repair is not a number. It is `cello_prelude.md` **S21.9**'s synthesis -- keep the cell as the
+generator and make the strands WEIGHTS on it rather than pitches it must strike -- which is the rules
+layer's **S5**, unbuilt, blocked behind #0513. Until then the cell path is a library whose only caller is
+this test file (S21.7), the two-anchor architecture it is drawn under is the one S21.9 ruled
+infeasible, and every one of these gates measures that architecture rather than the cell grammar.
+Re-mining an anchor-CONDITIONED opening and arrival reference -- the one honest alternative -- needs a
+new leaf in `data/mined/cello_preludes/cells.yaml` and a change to `tools/mine_cello_prelude_cells.py`,
+which is the same session.
+
+**Not to be re-proposed:** widening any band in this file, splitting the population a different way
+(every anchor-keyed split is biased and the table above shows all four), or dropping `("1009", "F")`
+from `CASES`.

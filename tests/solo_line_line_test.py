@@ -98,7 +98,18 @@ def _habits() -> tuple[str, ...]:
 
 
 def _draws(bwv: str, home_key: str):
-    plan, out, _refused = _drawn(bwv, home_key, _habits()[0], DRAWS)
+    """The lines drawn, and a REFUSAL where there are none.
+
+    A gate handed an EMPTY draw set measures nothing and passes for it. Five of this file's checks did
+    exactly that on the 1009 model, whose every seed is now refused: `for tiles in draws` never ran, so
+    they were green over a population of zero. Three more read `draws[0]` or divided by its size and
+    died of a ZeroDivisionError or an IndexError, which ships none of the input it rejects. A false
+    green and a bare traceback are the same defect twice, so the population is asserted ONCE where it
+    is built and every check that reads it inherits the refusal (#0492)."""
+    plan, out, refused = _drawn(bwv, home_key, _habits()[0], DRAWS)
+    assert out, (
+        f"{bwv} in {home_key}: the cell path drew 0 of {DRAWS} seeds, so every check reading them "
+        f"measures nothing -- {refused[0][1]}")
     return plan, out
 
 

@@ -3416,6 +3416,15 @@ cell path refuses BWV 1009 about half the time, always in the close, and always 
 to sound both anchors and still seam to its neighbours. Nor is it the cell path's *only* defect --
 `cell_opens` is red on both models (S13.7, structural) and `leap_lands[1007-C]` on master.
 
+**Corrected 2026-09-21 (#0492): "about half the time" is no longer the honest figure -- it is ALL of the
+time.** Measured on master `47213309`, BWV 1009 in F refuses **200 of 200**, every seed at window 257
+(bar 86), because 1009's figure window IS its notated beat and its 261 windows therefore hold exactly
+ONE cell each: a single four-note cell must contain both anchors and still seam to its neighbours, where
+1007's half-bar window gives two cells to do it with (1007 draws 195 of 200). The branch's own "20 of 20"
+was not an intermediate state after all. With no draws at all, five further checks of
+`tests/solo_line_line_test.py` were passing on an empty population; `_draws` now refuses instead, so the
+file's honest ledger on master is **11 red, not 4**. The derivation is in the finding.
+
 That is the argument of S21.9: the figuration is the cell's and must be kept; the roof-as-target is what
 1009 cannot satisfy and is what must go.
 
