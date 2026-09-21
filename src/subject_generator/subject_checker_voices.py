@@ -23,6 +23,14 @@ _logger: logging.Logger = logging.getLogger(__name__)
 CHECKER_LEAD_REGISTER: tuple[int, int] = (60, 74)
 CHECKER_CS_REGISTER: tuple[int, int] = (43, 57)
 PERFECT_INTERVALS_MOD12: frozenset[int] = frozenset({0, 7})
+# Semitone interval classes consonant on a STRONG beat: the INVERTIBLE consonances only --
+# unison/octave (0), minor/major third (3, 4), minor/major sixth (8, 9). The perfect fourth (5)
+# and fifth (7) are excluded: a stretto does not fix which voice is lower, so the fifth inverts
+# to a fourth and is unsafe. It lives HERE, with the interval-class primitives, because more
+# than one module reads it -- the strong-beat gate (`subject_dcp_stretto`) and the suspension
+# admission whose preparation test asks for the same consonance (`subject_checker_suspension`).
+# `WEAK_CONSONANCE_ST` stays with the gate: only the gate reads it.
+INVERTIBLE_CONSONANCE_ST: frozenset[int] = frozenset({0, 3, 4, 8, 9})
 
 
 def build_voice_events(
@@ -185,7 +193,7 @@ def detect_parallel_faults(
         p_curr: IntervalPoint = points[i]
         p_prev: IntervalPoint = points[i - 1]
 
-        if (p_curr.interval_st % 12 in PERFECT_INTERVALS_MOD12
+        if (p_curr.interval_st % 12 in PERFECT_INTERVALS_MOD12  # lawcheck: L028 pitch-class wrap of a semitone interval (an identity, not a clock)
                 and p_curr.dir_a == p_curr.dir_b
                 and p_curr.dir_a != 0):
             faults.append(ParallelFault(

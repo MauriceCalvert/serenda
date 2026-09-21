@@ -2,7 +2,7 @@
 id: 511
 slug: the-stretto-certifier-refuses-every-suspension
 severity: high
-disposition: open
+disposition: implemented
 scope: subject_generator.subject_dcp_stretto._check_verdict (the strong-beat gate); every certified stretto and mirror-stretto offset in every frame; the duetto's peroration, the fugue when it ships
 rules: []
 blocked_by: []
@@ -320,3 +320,110 @@ sustaining -- both strike together, which is not a suspension -- and the straddl
 deleted every delay in which the FOLLOWER could suspend (`lower suspends` is 0 of 174). So this
 finding's statement of the rule stands; its predicted COST ("every frame's certified set grows")
 does not, and #0519's contract change need not be bought for it yet.
+
+## Resolution -- implemented (s/f0511-stretto3)
+
+**The strong-beat gate now admits a prepared SUSPENSION, and only that.** The operator's
+2026-09-21 ruling is built as ruled, with all three of the adversarial review's corrections and
+none of its shortcuts. `#0519` bought the missing half (the certifier reads the composed
+contour), so the price the last section said was not yet worth paying is already paid.
+
+`src/subject_generator/subject_checker_suspension.py` (new, 32 statements) is the whole rule:
+
+- **Correction 1, the dissonance precondition.** Only classes {1, 2, 10, 11} can be admitted.
+  The perfect fourth (5), the tritone (6) and the fifth (7) keep the unconditional strong-beat
+  reject, so no bare perfect interval can reach the weak branch that counts it consonant.
+- **Correction 3, the voice whose figure it is.** The 7-6 (class 10/11, UPPER voice suspended)
+  and its inversion the 2-3 (class 1/2, LOWER voice suspended) are admitted together and
+  nothing else; the 9-8 is refused, because it inverts to a seventh abandoned downward. Which
+  voice is upper is read from the **realised MIDI at the point**, not from the register.
+- **Correction 4, preparation.** The suspended note must have been an invertible consonance at
+  its own attack.
+- The resolution -- down by ONE diatonic step to the contiguous successor -- is read in
+  `diatonic_positions`, the unit #0519 made available.
+
+`_check_verdict` gains a `suspended` flag: an admitted suspension falls through to the WEAK
+branch, so it is costed (and lowers quality) rather than rejecting the offset. Nothing is
+counted consonant that was not before.
+
+### The register assumption this finding made was itself wrong, and is now measured
+
+Correction 3 was written as *"the leader is always the UPPER voice, by register construction"*.
+That was true before #0519 and is not true now: the register seats a line's HEAD and the
+contour goes where it goes. Measured over the six committed frames, **the follower sounds above
+the leader at 164 of 12,878 strong-beat check points (1.3%), with 43 more at the unison.** The
+implementation therefore reads orientation per point, and `tools/probe_stretto_gate.py` -- whose
+suspension model carried the same register assumption -- no longer models the rule at all: it
+**imports `admits_suspension`** from the certifier. Its `ruled`/`prepared`/`fourth` variant
+machinery is deleted; those numbers are recorded above and were never a dial.
+
+### Measured, and it is what the last section predicted, to the offset
+
+Predicted before running from the corrected-orientation census, then confirmed by the live
+gate: `--verify` reproduces the certifier at **0 disagreements over 36,284 candidate delays**
+across all six frames, and the certified sets move by
+
+| frame | self | answer | mirror |
+|---|---|---|---|
+| `4-4_1bar_bar_2v` | 513 -> 513 | 415 -> 416 | 414 -> **417** |
+| `4-4_1bar_bar_2v_line` | 547 -> 550 | 383 -> 386 | 430 -> 435 |
+| `4-4_1bar_bar_3v` | 417 -> 417 | 307 -> 307 | 315 -> 316 |
+| `4-4_2bar_bar_2v` | 77 -> 79 | 64 -> 64 | 87 -> 89 |
+| `4-4_2bar_bar_2v_line` | 54 -> 55 | 71 -> 72 | 66 -> 68 |
+| `4-4_2bar_bar_3v` | 38 -> 38 | 25 -> 25 | 36 -> 37 |
+
+**+25 viable offsets of 36,284 (0.069%), and not one offset lost** -- the change is strictly
+additive by construction, since `suspended=False` is byte-identical to the old verdict and
+`suspended=True` only arises where the old gate rejected. Rows: self-stretto 113/92/89/11/**11**/6
+(+1, in `4-4_2bar_bar_2v_line`), mirror 296/292/222/75/64/31 (+9), **prizes unchanged at
+73/43/59/1/0/0**.
+
+So the STATUS section above stands corrected in one direction and confirmed in the other: the
+ruled fix is not inert (it admits 25 offsets, not zero, once the tail relax and #0519 are both
+in), but it is cheap -- it adds no prize, and it adds almost nothing to the divergence the
+re-sweep already owes. The reason it is small is upstream and unchanged: of the strong-beat
+dissonances the gate meets, **neither voice is sustaining at roughly three quarters of them**
+(446 of 591 in the 1-bar frame, 418 of 646 in the 2-bar line frame) -- both voices strike
+together, which is not a suspension at all. That is a fact about the MATERIAL's rhythm, which is
+W7's subject, not about this gate.
+
+### Falsifiable fixtures, mutation-tested
+
+`tests/subject_dcp_plumbing_test.py` ships the figure and **six shapes it must reject**: a bare
+perfect fifth and fourth held and resolved exactly like the suspension (correction 1); the 9-8
+and the 7-8, i.e. the same class held by the wrong voice (correction 3); a dissonance struck as
+a dissonance (correction 4); a resolution upward, by leap, or with no successor; and a note
+struck at the point. The closure fixture now also requires `LOWER_SUSPENSION_ST` to be the exact
+inversion of `UPPER_SUSPENSION_ST` and both to be disjoint from the consonances -- adding the
+perfect fourth or the 9-8 fails it.
+
+Five mutations of the rule were applied and **each is caught**: admitting class 5; dropping the
+preparation test; inverting the resolution direction; swapping the orientation; and removing the
+sustain guard. The last needed a fixture of its own (`_is_suspension` called directly with a
+partner consonant at the attack), because through `admits_suspension` a note struck at the point
+is dissonant at its own attack and the preparation test refuses it anyway -- the subsumption is
+an accident of the admitted classes, not a property of the figure, and the module says so.
+
+### The compose is unchanged, and that is the prediction, not a let-down
+
+The certifier runs at SWEEP time only: the sole `src/` callers of `viable_stretto_offsets` /
+`inversion_stretto_offsets` are `subject_dcp_search` (the sweep) and `midi/subject_demo`, while
+composing reads the recorded offsets off the manifest row (`subject_dcp_render.pair_from_survivor`).
+Confirming compose, duetto C seed 1000: **48 bars, 815 notes, 0 errors, 6 warnings, and the
+`.note` is byte-identical** to the same compose off master in the same worktree. (#0519's
+Resolution recorded 819 notes / 3 warnings for this piece; master has since moved -- `cab0d19b`,
+the tonal answer -- and 815/6 is master's own current baseline, measured here, not a change of
+mine.)
+
+**The re-sweep and promotion this compounds is NOT done here and remains ear-gated**, as W7 and
+#0519 already owed. The +25 offsets are added to that debt and are reported, not promoted; no
+manifest was regenerated or touched.
+
+### One thing this does NOT fix, and it is the reason Bob kept refusing
+
+Bob's sentence was *"there is no dissonance at all, so nothing prepares and nothing resolves"*.
+The gate no longer forbids the figure -- but the library's subjects still rarely offer one,
+because at three quarters of the rejecting points both voices strike together. A stretto in
+which a suspension can HAPPEN needs the two lines to be rhythmically offset where they meet,
+which is #0500 (the follower is cut at the barline, so the overlap is short) and W7 (the
+subject's note values). This removes the certifier's veto; it does not manufacture the material.

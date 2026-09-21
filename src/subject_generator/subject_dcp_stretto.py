@@ -9,7 +9,10 @@ plain fourth):
 
 - STRONG beats take a hard INVERTIBLE-consonance gate -- unison/octave, thirds,
   sixths only (no fourth or fifth: in a stretto either voice may be the lower, so
-  the fifth is not safe). A strong-beat dissonance rejects the offset.
+  the fifth is not safe). A strong-beat dissonance rejects the offset UNLESS it is a
+  prepared SUSPENSION, the one figure a strong-beat dissonance is supposed to be
+  (#0511, `subject_checker_suspension`); an admitted suspension is COSTED on the weak
+  branch rather than counted consonant, so it lowers quality instead of rejecting.
 - WEAK beats tolerate a costed passing dissonance: a tritone is fatal, a
   semitone/seventh is costed, everything else is fine.
 - An offset is VIABLE only if quality = consonant/total >= STRETTO_MIN_QUALITY,
@@ -24,34 +27,35 @@ Constants are andante's (shared/constants.py): quality floor 0.6, tritone 6,
 semitone cost 4. serenda works in 1-based diatonic degrees + Fraction whole-note
 durations; the vertical is realised to MIDI by SEATING each line's head in the
 checker's reference register and following that line's own composed contour from
-there (#0519). Every consonance set here is closed under ``c -> 12 - c``, so the
-verdicts are invariant to which voice the seat puts on top; the CONTOUR is not
+there (#0519). Every consonance set here is closed under ``c -> 12 - c``, and so is
+the suspension admission (the 7-6 and its inversion the 2-3 are admitted together),
+so the verdicts are invariant to which voice the seat puts on top; the CONTOUR is not
 invariant, which is why the line is realised and not re-derived.
 """
 from dataclasses import dataclass
 from fractions import Fraction
 
-from common.domain import VoiceEvent
+from common.domain import IntervalPoint, VoiceEvent
 from theory.metre import is_strong_beat_onset
 from subject_generator.subject_checker_pitch import diatonic_positions
 from subject_generator.subject_checker_lockstep import (
     checkpoint_positions,
     has_diatonic_lockstep,
 )
+from subject_generator.subject_checker_suspension import (
+    SuspensionVoice,
+    admits_suspension,
+)
 from subject_generator.subject_checker_voices import (
     CHECKER_CS_REGISTER,
     CHECKER_LEAD_REGISTER,
+    INVERTIBLE_CONSONANCE_ST,
     build_voice_events,
     compute_interval_sequence,
     detect_parallel_faults,
     find_common_offsets,
 )
 
-# Semitone interval classes consonant on a STRONG beat: the INVERTIBLE
-# consonances only -- unison/octave (0), minor/major third (3, 4), minor/major
-# sixth (8, 9). The perfect fourth (5) and fifth (7) are excluded: a stretto does
-# not fix which voice is lower, so the fifth inverts to a fourth and is unsafe.
-INVERTIBLE_CONSONANCE_ST: frozenset[int] = frozenset({0, 3, 4, 8, 9})
 # Consonant on a WEAK beat (counted toward quality): the full set incl. P4/P5.
 WEAK_CONSONANCE_ST: frozenset[int] = frozenset({0, 3, 4, 5, 7, 8, 9})
 _TRITONE_ST: int = 6
@@ -122,14 +126,21 @@ def _follower_onsets_aligned(
     return True
 
 
-def _check_verdict(*, is_strong: bool, interval_st: int) -> tuple[bool, int, int]:
+def _check_verdict(
+    *, is_strong: bool, interval_st: int, suspended: bool,
+) -> tuple[bool, int, int]:
     """Classify one overlap check-point by its interval class (semitones mod 12):
     ``(is_reject, consonant_delta, cost_delta)``. Flat guard clauses, not an
     if/elif dispatch (A001). A strong beat admits only the invertible consonances;
-    a weak beat rejects only the tritone and costs a passing dissonance."""
+    a weak beat rejects only the tritone and costs a passing dissonance.
+
+    *suspended* is the caller's verdict that this strong-beat dissonance is a prepared
+    suspension (`subject_checker_suspension.admits_suspension`, #0511). It does not make
+    the vertical consonant -- it lets the figure be COSTED on the weak branch, the same
+    treatment the same dissonance gets one beat later, instead of rejecting the offset."""
     if is_strong and interval_st in INVERTIBLE_CONSONANCE_ST:
         return False, 1, 0
-    if is_strong:
+    if is_strong and not suspended:
         return True, 0, 0
     if interval_st == _TRITONE_ST:
         return True, 0, 0
@@ -138,6 +149,35 @@ def _check_verdict(*, is_strong: bool, interval_st: int) -> tuple[bool, int, int
     if interval_st in WEAK_CONSONANCE_ST:
         return False, 1, 0
     return False, 0, 1
+
+
+def _tally_points(
+    *, points: list[IntervalPoint], metre: tuple[int, int],
+    leader: SuspensionVoice, follower: SuspensionVoice,
+) -> tuple[bool, int, int]:
+    """Walk the overlap's check points: ``(rejected, consonant_count, dissonance_cost)``.
+
+    The suspension question is asked only where it can change the answer -- a strong beat
+    whose class is not an invertible consonance, i.e. exactly the points the gate would
+    otherwise reject the whole offset on."""
+    consonant: int = 0
+    cost: int = 0
+    for p in points:
+        interval_class: int = p.interval_st % 12
+        strong: bool = is_strong_beat_onset(p.onset, metre)
+        dissonant: bool = strong and interval_class not in INVERTIBLE_CONSONANCE_ST
+        rejected, cons_delta, cost_delta = _check_verdict(
+            is_strong=strong,
+            interval_st=interval_class,
+            suspended=dissonant and admits_suspension(
+                leader=leader, follower=follower,
+                onset=p.onset, interval_st=interval_class),
+        )
+        if rejected:
+            return True, 0, 0
+        consonant += cons_delta
+        cost += cost_delta
+    return False, consonant, cost
 
 
 def evaluate_stretto_offset(
@@ -197,30 +237,26 @@ def evaluate_stretto_offset(
         points=points, treatment="stretto", key=key, stretto_offset=offset,
     ):
         return reject
+    positions_leader: list[int] = diatonic_positions(
+        degrees=list(leader_degrees), pitch_levels=list(leader_pitch_levels),
+        key=key, register=CHECKER_LEAD_REGISTER)
+    positions_follower: list[int] = diatonic_positions(
+        degrees=list(follower_degrees), pitch_levels=list(follower_pitch_levels),
+        key=key, register=CHECKER_CS_REGISTER)
     if has_diatonic_lockstep(
         points_a=checkpoint_positions(
-            events=events_leader, common_offsets=common,
-            positions=diatonic_positions(
-                degrees=list(leader_degrees), pitch_levels=list(leader_pitch_levels),
-                key=key, register=CHECKER_LEAD_REGISTER)),
+            events=events_leader, common_offsets=common, positions=positions_leader),
         points_b=checkpoint_positions(
-            events=events_follower, common_offsets=common,
-            positions=diatonic_positions(
-                degrees=list(follower_degrees), pitch_levels=list(follower_pitch_levels),
-                key=key, register=CHECKER_CS_REGISTER)),
+            events=events_follower, common_offsets=common, positions=positions_follower),
     ):
         return reject
-    consonant: int = 0
-    cost: int = 0
-    for p in points:
-        rejected, cons_delta, cost_delta = _check_verdict(
-            is_strong=is_strong_beat_onset(p.onset, metre),
-            interval_st=p.interval_st % 12,
-        )
-        if rejected:
-            return reject
-        consonant += cons_delta
-        cost += cost_delta
+    rejected, consonant, cost = _tally_points(
+        points=points, metre=metre,
+        leader=SuspensionVoice(events=events_leader, positions=positions_leader),
+        follower=SuspensionVoice(events=events_follower, positions=positions_follower),
+    )
+    if rejected:
+        return reject
     total: int = len(points)
     quality: Fraction = Fraction(consonant, total)
     return OffsetResult(

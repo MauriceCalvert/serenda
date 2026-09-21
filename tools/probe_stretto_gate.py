@@ -1,6 +1,6 @@
 # lawcheck: M008 analysis/reporting tool -- one function per statistic, read-then-report
 """Why does the stretto certifier reject? A per-offset rejection census over a committed
-DCP frame, plus what the RULED suspension admission (#0511) would change.
+DCP frame.
 
 Read-then-report: reads a frame's ``subject_prizes.yaml``, rebuilds every row with
 ``pair_from_survivor`` and re-walks the certifier's own offset grid, classifying each
@@ -20,6 +20,12 @@ Melodic facts (suspension, resolution) are read off each voice's TRUE diatonic c
 the row's ``subject_pitch_levels``, the answer's own levels, the inversion's own levels.
 Since #0519 the certifier realises the same contour, so the probe's levels and the gate's
 MIDI are two readings of one line rather than two different lines.
+
+The suspension admission the probe used to MODEL (#0511's three variants) is now the live
+gate's own `subject_checker_suspension.admits_suspension`, imported rather than restated:
+the probe's register-based model of which voice is upper was measurably wrong on 164 of
+12,878 strong-beat points, which is exactly the class of drift a second implementation
+buys. What the variants measured is recorded in #0511 and is not a dial.
 
 Usage:
     .venv/Scripts/python tools/probe_stretto_gate.py data/counterpoint/subjects/4-4_2bar_bar_2v
@@ -45,18 +51,23 @@ from subject_generator.subject_checker_lockstep import (
     checkpoint_positions,
     has_diatonic_lockstep,
 )
+from subject_generator.subject_checker_suspension import (
+    SuspensionVoice,
+    admits_suspension,
+)
 from subject_generator.subject_checker_voices import (
     CHECKER_CS_REGISTER,
     CHECKER_LEAD_REGISTER,
+    INVERTIBLE_CONSONANCE_ST,
     build_voice_events,
     compute_interval_sequence,
     detect_parallel_faults,
     find_common_offsets,
+    sounding_index,
 )
 from subject_generator.subject_dcp_frame import PRIZES_MANIFEST
 from subject_generator.subject_dcp_render import pair_from_survivor
 from subject_generator.subject_dcp_stretto import (
-    INVERTIBLE_CONSONANCE_ST,
     STRETTO_MIN_QUALITY,
     _MIN_OVERLAP_CHECKS,
     _check_verdict,
@@ -68,17 +79,7 @@ from subject_generator.subject_dcp_stretto_offsets import (
 )
 from subject_generator.subject_dcp_stretto_rank import inversion_stretto_offsets
 
-# The dissonances a SUSPENSION can sound, by interval class, with the voice that must be
-# holding it. The leader is the UPPER voice by register construction (CHECKER_LEAD_REGISTER
-# sits above CHECKER_CS_REGISTER), so an upper suspension is a 7-6 (class 10 or 11) and a
-# lower one a 2-3 (class 2 or 1) -- #0511 correction 3. The perfect fourth (5) is NOT here:
-# a stretto does not fix which voice is lower, so it keeps the unconditional reject
-# (correction 1); it is measured separately as the `fourth` variant, to inform the ruling.
-_UPPER_SUSPENSION_ST: frozenset[int] = frozenset({10, 11})
-_LOWER_SUSPENSION_ST: frozenset[int] = frozenset({1, 2})
-_FOURTH_ST: int = 5
 _TRITONE_ST: int = 6
-_VARIANTS: tuple[str, ...] = ("ruled", "prepared", "fourth")
 
 
 @dataclass(frozen=True)
@@ -90,86 +91,44 @@ class Voice:
     positions: list[int]
 
 
+def _suspension_voice(voice: Voice) -> SuspensionVoice:
+    """The same line in the pair of readings the live suspension rule takes (#0511)."""
+    return SuspensionVoice(events=voice.events, positions=voice.positions)
+
+
 @dataclass(frozen=True)
 class StrongPoint:
-    """One strong-beat check point the current gate rejects, with its melodic facts.
-    `sustains` is the bare fact that the voice attacked earlier and is still sounding;
-    `suspended` adds the resolution test (down by one diatonic step)."""
+    """One strong-beat check point, with the facts the census reports about it.
+    `sustains` is the bare fact that a voice attacked earlier and is still sounding -- the
+    precondition of every suspension; `admitted` is the LIVE gate's own verdict."""
     interval_st: int
-    upper_sustains: bool
-    lower_sustains: bool
-    upper_suspended: bool
-    lower_suspended: bool
-    upper_prepared: bool
-    lower_prepared: bool
-
-
-def _sounding_index(voice: Voice, onset: Fraction) -> int:
-    """The index of the event covering *onset* (the certifier asserts uniqueness too)."""
-    hits: list[int] = [i for i, e in enumerate(voice.events) if e.onset <= onset < e.end]
-    assert len(hits) == 1, f"expected one event covering {onset}, found {len(hits)}"
-    return hits[0]
+    leader_sustains: bool
+    follower_sustains: bool
+    admitted: bool
 
 
 def _sustains(voice: Voice, onset: Fraction) -> bool:
     """Is this voice still sounding a note it attacked EARLIER -- i.e. straddling *onset*?
     The bare precondition of every suspension, before any resolution test."""
-    return voice.events[_sounding_index(voice=voice, onset=onset)].onset < onset
-
-
-def _suspends(voice: Voice, onset: Fraction) -> bool:
-    """Is this voice SUSPENDED at *onset*: attacked earlier (a sustain, not a fresh strike)
-    and resolving DOWN BY ONE DIATONIC STEP to its contiguous successor? Read off the true
-    contour, which since #0519 is also what the realised MIDI follows."""
-    i: int = _sounding_index(voice=voice, onset=onset)
-    if voice.events[i].onset >= onset:
-        return False
-    if i + 1 >= len(voice.levels):
-        return False
-    return voice.levels[i + 1] == voice.levels[i] - 1
-
-
-def _prepared(voice: Voice, other: Voice, onset: Fraction) -> bool:
-    """Correction 4: was the suspended note CONSONANT at its own attack? The dissonance is
-    prepared when the same pitch sounded consonantly on the preceding weak position."""
-    i: int = _sounding_index(voice=voice, onset=onset)
-    attack: Fraction = voice.events[i].onset
-    partners: list[VoiceEvent] = [e for e in other.events if e.onset <= attack < e.end]
-    if not partners:
-        return False
-    return abs(voice.events[i].midi - partners[0].midi) % 12 in INVERTIBLE_CONSONANCE_ST  # lawcheck: L028 pitch-class wrap of a semitone interval (an identity, not a clock)
+    return voice.events[sounding_index(events=voice.events, onset=onset)].onset < onset
 
 
 def _strong_point(*, leader: Voice, follower: Voice, point: IntervalPoint) -> StrongPoint:
-    """The melodic facts at one rejecting strong-beat check point."""
+    """The facts at one strong-beat check point whose class is not an invertible consonance.
+
+    `admitted` is `admits_suspension` -- the certifier's own rule, imported, never a second
+    model of it. The two `sustains` flags stay because they answer the question the numbers
+    turn on: a suspension needs a note that straddles the other voice's attack, and most
+    rejecting points have no such note in either voice."""
+    klass: int = point.interval_st % 12  # lawcheck: L028 pitch-class wrap of a semitone interval (an identity, not a clock)
     return StrongPoint(
-        interval_st=point.interval_st % 12,  # lawcheck: L028 pitch-class wrap of a semitone interval (an identity, not a clock)
-        upper_sustains=_sustains(voice=leader, onset=point.onset),
-        lower_sustains=_sustains(voice=follower, onset=point.onset),
-        upper_suspended=_suspends(voice=leader, onset=point.onset),
-        lower_suspended=_suspends(voice=follower, onset=point.onset),
-        upper_prepared=_prepared(voice=leader, other=follower, onset=point.onset),
-        lower_prepared=_prepared(voice=follower, other=leader, onset=point.onset),
+        interval_st=klass,
+        leader_sustains=_sustains(voice=leader, onset=point.onset),
+        follower_sustains=_sustains(voice=follower, onset=point.onset),
+        admitted=admits_suspension(
+            leader=_suspension_voice(leader), follower=_suspension_voice(follower),
+            onset=point.onset, interval_st=klass),
     )
-
-
-def admits(sp: StrongPoint, *, variant: str) -> bool:
-    """Would *variant* admit this strong-beat dissonance instead of rejecting the offset?
-
-    ruled    corrections 1+3: a suspendable class, held by the voice whose figure it is.
-    prepared ruled + correction 4 (the held note consonant at its own attack).
-    fourth   prepared + the 4-3 (class 5, upper voice) -- measured to inform the ruling,
-             NOT proposed: correction 1 keeps the perfect fourth's unconditional reject.
-    """
-    assert variant in _VARIANTS, f"unknown variant {variant!r}"
-    upper: bool = sp.interval_st in _UPPER_SUSPENSION_ST and sp.upper_suspended
-    lower: bool = sp.interval_st in _LOWER_SUSPENSION_ST and sp.lower_suspended
-    if variant == "ruled":
-        return upper or lower
-    ok: bool = (upper and sp.upper_prepared) or (lower and sp.lower_prepared)
-    if variant == "prepared":
-        return ok
-    return ok or (sp.interval_st == _FOURTH_ST and sp.upper_suspended and sp.upper_prepared)
 
 
 @dataclass(frozen=True)
@@ -182,15 +141,22 @@ class OffsetVerdict:
 
 
 def _quality_of(
-    *, points: list[IntervalPoint], metre: tuple[int, int], admitted: frozenset[Fraction],
+    *, leader: Voice, follower: Voice, points: list[IntervalPoint],
+    metre: tuple[int, int],
 ) -> Fraction:
-    """Quality over the whole overlap, with *admitted* strong beats costed as WEAK ones
-    (the fix's own treatment: a suspended strong-beat dissonance falls through to the weak
-    branch, so it lowers quality rather than rejecting the offset)."""
+    """Quality over the whole overlap, exactly as `evaluate_stretto_offset` counts it: an
+    ADMITTED strong-beat suspension falls through to the weak branch, so it lowers quality
+    rather than rejecting the offset."""
     consonant: int = 0
     for p in points:
-        strong: bool = is_strong_beat_onset(p.onset, metre) and p.onset not in admitted
-        _, delta, _ = _check_verdict(is_strong=strong, interval_st=p.interval_st % 12)
+        klass: int = p.interval_st % 12  # lawcheck: L028 pitch-class wrap of a semitone interval (an identity, not a clock)
+        strong: bool = is_strong_beat_onset(p.onset, metre)
+        _, delta, _ = _check_verdict(
+            is_strong=strong, interval_st=klass,
+            suspended=strong and klass not in INVERTIBLE_CONSONANCE_ST
+            and admits_suspension(
+                leader=_suspension_voice(leader), follower=_suspension_voice(follower),
+                onset=p.onset, interval_st=klass))
         consonant += delta
     return Fraction(consonant, len(points))
 
@@ -205,10 +171,11 @@ def _overlap_points(
         events_a=leader.events, events_b=follower.events, common_offsets=common)
 
 
-def _rejecting_strong(
+def _strong_dissonances(
     *, points: list[IntervalPoint], metre: tuple[int, int],
 ) -> list[IntervalPoint]:
-    """Every strong-beat check point the CURRENT gate rejects on."""
+    """Every strong-beat check point whose class is not an invertible consonance -- the
+    points the strong-beat gate must judge, the admitted suspensions among them."""
     return [
         p for p in points
         if is_strong_beat_onset(p.onset, metre)
@@ -270,37 +237,18 @@ def classify_offset(
                 events=follower.events, positions=follower.positions,
                 common_offsets=common)):
         return OffsetVerdict("lockstep", (), Fraction(0), len(points))
-    strong: list[IntervalPoint] = _rejecting_strong(points=points, metre=metre)
-    quality: Fraction = _quality_of(points=points, metre=metre, admitted=frozenset())
-    if strong:
-        facts: tuple[StrongPoint, ...] = tuple(
-            _strong_point(leader=leader, follower=follower, point=p) for p in strong)
+    facts: tuple[StrongPoint, ...] = tuple(
+        _strong_point(leader=leader, follower=follower, point=p)
+        for p in _strong_dissonances(points=points, metre=metre))
+    quality: Fraction = _quality_of(
+        leader=leader, follower=follower, points=points, metre=metre)
+    if any(not f.admitted for f in facts):
         return OffsetVerdict("strong_dissonance", facts, quality, len(points))
     if _has_weak_tritone(points=points, metre=metre):
-        return OffsetVerdict("weak_tritone", (), quality, len(points))
+        return OffsetVerdict("weak_tritone", facts, quality, len(points))
     if quality < STRETTO_MIN_QUALITY:
-        return OffsetVerdict("quality", (), quality, len(points))
-    return OffsetVerdict("viable", (), quality, len(points))
-
-
-def revised_reason(
-    *, verdict: OffsetVerdict, leader: Voice, follower: Voice,
-    metre: tuple[int, int], variant: str,
-) -> str:
-    """The same delay's verdict under *variant*'s suspension admission. Only an offset the
-    strong-beat gate rejected can move, and it still faces the weak tritone and the quality
-    floor, both re-measured with the admitted beats costed as weak ones."""
-    if verdict.reason != "strong_dissonance":
-        return verdict.reason
-    if not all(admits(sp, variant=variant) for sp in verdict.strong_rejects):
-        return "strong_dissonance"
-    points: list[IntervalPoint] = _overlap_points(leader=leader, follower=follower)
-    if _has_weak_tritone(points=points, metre=metre):
-        return "weak_tritone"
-    admitted: frozenset[Fraction] = frozenset(
-        p.onset for p in _rejecting_strong(points=points, metre=metre))
-    quality: Fraction = _quality_of(points=points, metre=metre, admitted=admitted)
-    return "viable" if quality >= STRETTO_MIN_QUALITY else "quality"
+        return OffsetVerdict("quality", facts, quality, len(points))
+    return OffsetVerdict("viable", facts, quality, len(points))
 
 
 def _voice(
@@ -353,29 +301,22 @@ def _follower(
 
 def walk_pass(
     *, pair: GeneratedSubjectPair, which: str, relax_tail: bool = False,
-) -> list[tuple[Fraction, OffsetVerdict, dict[str, str]]]:
-    """Every candidate delay of one pass: its current verdict and its verdict under each
-    admission variant. The delay grid and the half-span tightness bound are the offset
-    walker's own (subject_dcp_stretto_offsets)."""
+) -> list[tuple[Fraction, OffsetVerdict]]:
+    """Every candidate delay of one pass and its verdict. The delay grid and the half-span
+    tightness bound are the offset walker's own (subject_dcp_stretto_offsets)."""
     span: Fraction = sum(pair.subject_durations, Fraction(0))
     leader: Voice = _voice(
         degrees=list(pair.subject_degrees), durations=list(pair.subject_durations),
         levels=list(pair.subject_pitch_levels), offset=Fraction(0), key=pair.home_key,
         register=CHECKER_LEAD_REGISTER, alteration=pair.subject_alteration)
-    out: list[tuple[Fraction, OffsetVerdict, dict[str, str]]] = []
+    out: list[tuple[Fraction, OffsetVerdict]] = []
     for offset in _leader_onsets(durations=list(pair.subject_durations)):
         if offset > span / 2:
             break
         follower: Voice = _follower(pair=pair, which=which, offset=offset)
-        verdict: OffsetVerdict = classify_offset(
+        out.append((offset, classify_offset(
             leader=leader, follower=follower, offset=offset,
-            metre=pair.metre, key=pair.home_key, relax_tail=relax_tail)
-        revised: dict[str, str] = {
-            v: revised_reason(verdict=verdict, leader=leader, follower=follower,
-                              metre=pair.metre, variant=v)
-            for v in _VARIANTS
-        }
-        out.append((offset, verdict, revised))
+            metre=pair.metre, key=pair.home_key, relax_tail=relax_tail)))
     return out
 
 
@@ -406,14 +347,14 @@ def _rows(manifest: dict) -> list[dict]:
 
 @dataclass(frozen=True)
 class RowCensus:
-    """One row's whole census: every pass's offsets, current and revised."""
+    """One row's whole census: every pass's candidate delays and their verdicts."""
     stem: str
     step_share: float
     notes: int
     values: int
     invertible_at: tuple[int, ...]
     placements: list[dict[str, int]]
-    passes: dict[str, list[tuple[Fraction, OffsetVerdict, dict[str, str]]]]
+    passes: dict[str, list[tuple[Fraction, OffsetVerdict]]]
 
 
 def _placements(*, pair: GeneratedSubjectPair) -> list[dict[str, int]]:
@@ -448,75 +389,67 @@ def census_row(*, row: dict, frame: dict, relax_tail: bool = False) -> RowCensus
     )
 
 
-def _certified(census: RowCensus, *, variant: str | None) -> tuple[bool, bool]:
-    """(self-stretto, mirror-stretto) for one row under *variant* (None = the gate today).
-    A self-stretto needs an offset viable against BOTH the delayed copy and the answer --
-    the sweep's double gate (viable_stretto_offsets)."""
-    def ok(which: str, offset: Fraction) -> bool:
-        for off, verdict, revised in census.passes[which]:
-            if off != offset:
-                continue
-            return (verdict.reason if variant is None else revised[variant]) == "viable"
-        return False
-    selves: list[Fraction] = [
-        off for off, v, rev in census.passes["self"]
-        if (v.reason if variant is None else rev[variant]) == "viable"]
-    mirrors: list[Fraction] = [
-        off for off, v, rev in census.passes["mirror"]
-        if (v.reason if variant is None else rev[variant]) == "viable"]
-    return any(ok("answer", off) for off in selves), bool(mirrors)
+def _certified(census: RowCensus) -> tuple[bool, bool]:
+    """(self-stretto, mirror-stretto) for one row. A self-stretto needs an offset viable
+    against BOTH the delayed copy and the answer -- the sweep's double gate
+    (viable_stretto_offsets)."""
+    answered: set[Fraction] = {
+        off for off, v in census.passes["answer"] if v.reason == "viable"}
+    selves: set[Fraction] = {
+        off for off, v in census.passes["self"] if v.reason == "viable"}
+    mirrors: set[Fraction] = {
+        off for off, v in census.passes["mirror"] if v.reason == "viable"}
+    return bool(selves & answered), bool(mirrors)
 
 
-def _reason_table(censuses: list[RowCensus], which: str) -> dict[str, Counter]:
-    """Offset-level reason histograms for one pass: the gate today and each variant."""
-    table: dict[str, Counter] = {k: Counter() for k in ("today",) + _VARIANTS}
+def _reason_table(censuses: list[RowCensus], which: str) -> Counter:
+    """The offset-level reason histogram for one pass."""
+    table: Counter = Counter()
     for c in censuses:
-        for _off, verdict, revised in c.passes[which]:
-            table["today"][verdict.reason] += 1
-            for v in _VARIANTS:
-                table[v][revised[v]] += 1
+        for _off, verdict in c.passes[which]:
+            table[verdict.reason] += 1
     return table
 
 
 def _strong_profile(censuses: list[RowCensus]) -> tuple[Counter, Counter, Counter]:
-    """(points-per-rejecting-offset, interval class of every rejecting point, the class of
-    those a suspension could explain) over the SELF pass."""
+    """(points-per-rejecting-offset, interval class of every strong dissonance the gate met,
+    the class of those it ADMITTED as a suspension) over the SELF pass."""
     per_offset: Counter = Counter()
     classes: Counter = Counter()
-    suspendable: Counter = Counter()
+    admitted: Counter = Counter()
     for c in censuses:
-        for _off, verdict, _rev in c.passes["self"]:
+        for _off, verdict in c.passes["self"]:
             if verdict.reason != "strong_dissonance":
                 continue
             per_offset[len(verdict.strong_rejects)] += 1
             for sp in verdict.strong_rejects:
                 classes[sp.interval_st] += 1
-                if admits(sp, variant="ruled"):
-                    suspendable[sp.interval_st] += 1
-    return per_offset, classes, suspendable
+                admitted[sp.interval_st] += int(sp.admitted)
+    return per_offset, classes, admitted
 
 
 def _sustain_profile(censuses: list[RowCensus]) -> Counter:
-    """WHY no rejecting strong-beat dissonance is a suspension: at each rejecting point,
-    is either voice SUSTAINING across it at all, and does the sustaining voice resolve down
-    by step? A suspension needs a note that straddles the other voice's attack."""
+    """WHY so few strong-beat dissonances are suspensions: at each point of a rejecting
+    offset, is either voice SUSTAINING across it at all? A suspension needs a note that
+    straddles the other voice's attack, and most points have none in either voice."""
     tally: Counter = Counter()
     for c in censuses:
-        for _off, verdict, _rev in c.passes["self"]:
+        for _off, verdict in c.passes["self"]:
+            if verdict.reason != "strong_dissonance":
+                continue
             for sp in verdict.strong_rejects:
                 tally["points"] += 1
-                tally["upper sustains"] += int(sp.upper_sustains)
-                tally["lower sustains"] += int(sp.lower_sustains)
+                tally["leader sustains"] += int(sp.leader_sustains)
+                tally["follower sustains"] += int(sp.follower_sustains)
                 tally["neither sustains"] += int(
-                    not sp.upper_sustains and not sp.lower_sustains)
-                tally["upper suspends"] += int(sp.upper_suspended)
-                tally["lower suspends"] += int(sp.lower_suspended)
+                    not sp.leader_sustains and not sp.follower_sustains)
+                tally["ADMITTED"] += int(sp.admitted)
     return tally
 
 
 def _reaching(census: RowCensus, which: str) -> int:
     """How many of a row's delays reach the harmony at all (past the alignment gate)."""
-    return sum(1 for _o, v, _r in census.passes[which]
+    return sum(1 for _o, v in census.passes[which]
                if not v.reason.startswith("align") and v.reason != "few_points")
 
 
@@ -554,7 +487,7 @@ def _rhythm_report(censuses: list[RowCensus]) -> None:
         rows: list[RowCensus] = [c for c in censuses if c.values == n]
         delays: int = sum(len(c.passes["self"]) for c in rows)
         past: int = sum(_reaching(c, "self") for c in rows)
-        cert: int = sum(1 for c in rows if _certified(c, variant=None)[0])
+        cert: int = sum(1 for c in rows if _certified(c)[0])
         share: float = -1.0 if not delays else past / delays
         print(f"     {n:<8d}{len(rows):6d}{delays:8d}{past:12d}{share:8.3f}{cert:11d}")
 
@@ -571,39 +504,27 @@ def _report(*, frame_dir: Path, censuses: list[RowCensus]) -> None:
     print(f"\n=== {frame_dir.name}   rows {len(censuses)}   "
           f"offsets/row {_mean([float(len(c.passes['self'])) for c in censuses]):.1f}")
     for which in ("self", "answer", "mirror"):
-        table: dict[str, Counter] = _reason_table(censuses, which)
-        total: int = sum(table["today"].values())
-        print(f"  -- {which} pass: {total} candidate delays")
-        keys: list[str] = sorted(
-            {k for c in table.values() for k in c}, key=lambda k: -table["today"][k])
-        head: str = "     " + "reason".ljust(20) + "".join(
-            n.rjust(11) for n in ("today",) + _VARIANTS)
-        print(head)
-        for k in keys:
-            print("     " + k.ljust(20) + "".join(
-                f"{table[n][k]:11d}" for n in ("today",) + _VARIANTS))
-    print("  -- rows certified (self = viable vs BOTH copy and answer)")
-    print("     " + "variant".ljust(20) + "self-stretto".rjust(14) + "mirror".rjust(10)
-          + "PRIZE".rjust(8))
-    for variant in (None,) + _VARIANTS:
-        flags: list[tuple[bool, bool]] = [_certified(c, variant=variant) for c in censuses]
-        label: str = "today" if variant is None else variant
-        prizes: int = sum(
-            1 for c, (sf, mf) in zip(censuses, flags)
-            if sf and mf and 10 in c.invertible_at and 12 in c.invertible_at)
-        print("     " + label.ljust(20)
-              + f"{sum(1 for s, _ in flags if s):14d}{sum(1 for _, m in flags if m):10d}"
-              + f"{prizes:8d}")
-    per_offset, classes, suspendable = _strong_profile(censuses)
+        table: Counter = _reason_table(censuses, which)
+        print(f"  -- {which} pass: {sum(table.values())} candidate delays")
+        for k, n in table.most_common():
+            print("     " + k.ljust(20) + f"{n:11d}")
+    flags: list[tuple[bool, bool]] = [_certified(c) for c in censuses]
+    prizes: int = sum(
+        1 for c, (sf, mf) in zip(censuses, flags)
+        if sf and mf and 10 in c.invertible_at and 12 in c.invertible_at)
+    print("  -- rows certified (self = viable vs BOTH copy and answer): "
+          f"self-stretto {sum(1 for s, _ in flags if s)}   "
+          f"mirror {sum(1 for _, m in flags if m)}   PRIZE {prizes}")
+    per_offset, classes, admitted = _strong_profile(censuses)
     print("  -- strong-beat rejections (self pass): rejecting points per offset "
           + ", ".join(f"{n}:{per_offset[n]}" for n in sorted(per_offset)))
     print("     interval class    " + "".join(f"{c:6d}" for c in sorted(classes)))
-    print("     rejections        " + "".join(f"{classes[c]:6d}" for c in sorted(classes)))
-    print("     a suspension      " + "".join(f"{suspendable[c]:6d}" for c in sorted(classes)))
+    print("     points            " + "".join(f"{classes[c]:6d}" for c in sorted(classes)))
+    print("     admitted          " + "".join(f"{admitted[c]:6d}" for c in sorted(classes)))
     sustain: Counter = _sustain_profile(censuses)
     print("     " + "  ".join(f"{k} {sustain[k]}" for k in (
-        "points", "neither sustains", "upper sustains", "lower sustains",
-        "upper suspends", "lower suspends")))
+        "points", "neither sustains", "leader sustains", "follower sustains",
+        "ADMITTED")))
     reach: list[RowCensus] = [c for c in censuses if _reaching(c, "self") > 0]
     print(f"  -- rows whose delays reach the harmony at all (past align): "
           f"{len(reach)} of {len(censuses)}")
@@ -617,7 +538,7 @@ def _step_report(censuses: list[RowCensus], label: str = "") -> None:
     """P5: is the gate a step filter? Conjunctness of the rows it certifies against the rest."""
     if not censuses:
         return
-    today: list[tuple[bool, bool]] = [_certified(c, variant=None) for c in censuses]
+    today: list[tuple[bool, bool]] = [_certified(c) for c in censuses]
     has: list[float] = [c.step_share for c, (s, _) in zip(censuses, today) if s]
     hasnt: list[float] = [c.step_share for c, (s, _) in zip(censuses, today) if not s]
     mir: list[float] = [c.step_share for c, (_, m) in zip(censuses, today) if m]
@@ -648,16 +569,16 @@ def verify(*, row: dict, frame: dict) -> tuple[int, int]:
             answer_alteration=pair.answer_alteration)}
     live_mirror: set[Fraction] = {r.offset for r in inversion_stretto_offsets(pair=pair)}
     mine_self: set[Fraction] = {
-        off for off, v, _ in census.passes["self"] if v.reason == "viable"
-    } & {off for off, v, _ in census.passes["answer"] if v.reason == "viable"}
+        off for off, v in census.passes["self"] if v.reason == "viable"
+    } & {off for off, v in census.passes["answer"] if v.reason == "viable"}
     mine_mirror: set[Fraction] = {
-        off for off, v, _ in census.passes["mirror"] if v.reason == "viable"}
+        off for off, v in census.passes["mirror"] if v.reason == "viable"}
     leader: Voice = _voice(
         degrees=list(pair.subject_degrees), durations=list(pair.subject_durations),
         levels=list(pair.subject_pitch_levels), offset=Fraction(0), key=pair.home_key,
         register=CHECKER_LEAD_REGISTER, alteration=pair.subject_alteration)
     align_bad: int = 0
-    for offset, _v, _r in census.passes["self"]:
+    for offset, _v in census.passes["self"]:
         follower: Voice = _follower(pair=pair, which="self", offset=offset)
         restated: bool = align_reason(leader=leader, follower=follower) == ALIGNED
         align_bad += int(restated != _follower_onsets_aligned(leader.events, follower.events))
