@@ -212,3 +212,23 @@ overrule it: it introduces no error, it gains a seed against the tree it landed 
 measured improvement on a midnight judgement call would be a second unilateral decision on top of
 the first. But it is **unvalidated by the ear on its own claim**, and that is the state he should
 be shown.
+
+
+### The contour AXIS is refuted, not just this rule -- do not propose a fourth of the same kind
+
+Read out of the code rather than inferred. `companion_admits` is
+`_contour(cell)[:n] != _contour(head)[:n]`, and its own non-emptiness proof is *"`invert_cell`
+negates every interval... so the inversion's contour differs at every position"*. Those are the
+SAME FACT: the transform that guarantees a contour gate can never empty is the one that turns the
+contour over everywhere, and that is precisely what Bob heard as *"the head INVERTED"*.
+
+That makes three refuted rules of one kind -- a different shape class (empties for 9 of 37 cells),
+whole-tuple contour inequality (admitted the head SUBDIVIDED), and now contour-over-the-overlap.
+**Three refutations of the same kind means the axis is wrong, not the threshold.**
+
+The hypothesis left, stated as untested: what is missing may be a second RHYTHM. `sequence_cell`,
+`invert_cell` and the derived run keep the source's rhythm note for note, and `_figure_slots`
+excludes the panels that would bring `diminish_cell` and `augment_cell`; `subdivide_cell` and
+`ornament_cell` do change rhythm and are unexplored. The corpus question comes first and is
+measurable today: **does Bach's second figure in a prelude differ from his first in rhythm, in
+note count, or only in contour?**

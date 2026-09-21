@@ -125,7 +125,33 @@ def companion_admits(
       holds.
 
     Non-empty by construction: `invert_cell` negates every interval, and a drawable cell has no
-    repeated pitch (`_interesting`), so the inversion's contour differs at every position."""
+    repeated pitch (`_interesting`), so the inversion's contour differs at every position.
+
+    * **THIRD REFUTATION, and it is STRUCTURAL: this rule too.** The sentence above is not merely
+      a proof of non-emptiness -- it is the same fact as the rule's perceptual failure. Negating
+      every interval turns the contour over at every position, so the inversion is the MAXIMALLY
+      admissible companion under a contour test, and it is what guarantees the gate cannot empty.
+      A blind Bob read of the landed piece described bars 7-10 -- the companion block -- as *"the
+      head INVERTED... that is the entire vocabulary. Beyond that inversion and a change of pitch
+      level, it does not change once in twenty-two bars"*, and ranked *"one figure, never varied"*
+      the second worst fault in the piece.
+
+      So a contour gate is guaranteed non-empty exactly BY admitting the transform the ear hears
+      as the same figure upside down. **Any fourth rule of the same KIND -- any test defined purely
+      over interval contour -- inherits this**, because the only transform that can guarantee a
+      non-empty contour gate is the one that inverts the contour. Three refutations of the same
+      kind means the AXIS is wrong, not the threshold.
+
+      **Untested hypothesis, offered for measurement and NOT to be built on assertion:** what Bob
+      reports missing may be a second RHYTHM, not a second contour -- he heard *"two interleaved
+      strands at semiquaver speed"*, one undifferentiated surface. `sequence_cell`, `invert_cell`
+      and the derived run all keep the source's rhythm note for note, and `_figure_slots` excludes
+      the climax and liquidation panels so `diminish_cell` and `augment_cell` never touch a
+      scheduled bar -- but `subdivide_cell` (which its own docstring calls the corpus-idiomatic
+      rhythm enrichment) and `ornament_cell` DO change rhythm and are unexplored here. Before any
+      of it is built, the corpus question must be answered: **does Bach's second figure in a
+      prelude differ from his first in rhythm, in note count, or only in contour?** Measured, as
+      the two rules above were, not chosen."""
     n: int = min(len(cell.intervals), len(head.intervals))
     turns_over: bool = _contour(cell)[:n] != _contour(head)[:n]
     return turns_over and cell_currency(cell) == currency and seats(cell)
