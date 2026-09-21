@@ -204,12 +204,18 @@ Commands: `workflow/runbook.md`. After completing code changes you MUST:
    it is not auditioning it.)
 3. **Run the Bob → Chaz checkpoint** on the error-clean piece. Bob first (perceptual only), then
    Chaz (architectural only). Never mix the two vocabularies. If Bob is not happy it is not fit to
-   audition — fix and iterate.
+   audition — fix and iterate. **BOB IS THE GATE** (operator ruling 2026-09-21: *"for everything
+   that needs my ear, i delegate to bob"*): his pass RELEASES the change and his refusal ENDS it.
+   Do not wait on the operator, and do not park a finding on him for a verification listen.
+   **Except where Bob cannot take the measurement** — he reads NOTES, so timbre, mix balance and
+   felt tempo are outside him. Build those to the measurement, deliver the render to
+   `d:\downloads\serenda\` anyway, and carry on; he vetoes asynchronously.
 4. **Log it** — `.venv\Scripts\python.exe workflow\tools\log.py "Short title"` (body on stdin), never
    the bare `log.cmd` from a tool shell (Environment/Shell).
 5. **If it closes a finding**, flip `disposition` to `implemented` and append `## Resolution`
    in the same commit.
-6. **Ask the operator for approval to commit.**
+6. **Ask the operator for approval to commit** — the 2026-07-03 ruling, unchanged. Delegating the
+   EAR to Bob did not delegate the COMMIT: a clean Bob read releases the music, not the tree.
 
 ## Coding
 

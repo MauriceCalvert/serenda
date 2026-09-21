@@ -80,3 +80,18 @@ Consequence, accepted: every 4/4 and 2/4 piece gets faster (4/4 running lines ab
 where he liked it. No A/B -- he judges B alone.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+
+## Bob delegation, 2026-09-21 -- and why this one still reaches the operator
+
+Operator ruling: *"for everything that needs my ear, i delegate to bob"*. Bob is now the gate; a
+clean Bob read releases a change and nothing waits on the operator.
+
+**This finding is one of the four exceptions, and the reason is capability, not authority.** Bob
+reads the `.note` -- the NOTES. He is blind to the FELT speed of a render; his own 'awfully plodding' was an audio judgement, which is where this finding's question lives, so
+delegating it to him would not be a shorter route to an answer, it would be no answer at all.
+
+So it proceeds WITHOUT blocking: build to the measurement, render, and DELIVER to
+`d:\downloads\serenda\` with a one-line note of what changed and what to listen for. Do not wait
+for a verdict and do not park the finding on him. He vetoes asynchronously if he disagrees, and the
+finding closes on delivery.

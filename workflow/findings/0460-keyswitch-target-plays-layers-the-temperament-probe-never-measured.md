@@ -70,3 +70,18 @@ temperament by construction, and the certificate key hashes that tuned text (the
 it held are gone; it holds the 12 offsets). What this finding still names is narrower: the probe plays only
 the default layer, so a switched layer's OWN tuning -- the bassoon's and oboe's staccato `pitch_random`
 above -- is still unmeasured. Options (a)-(c) stand for that residue.
+
+
+## Bob delegation, 2026-09-21 -- and why this one still reaches the operator
+
+Operator ruling: *"for everything that needs my ear, i delegate to bob"*. Bob is now the gate; a
+clean Bob read releases a change and nothing waits on the operator.
+
+**This finding is one of the four exceptions, and the reason is capability, not authority.** Bob
+reads the `.note` -- the NOTES. He is blind to what a rendered patch actually sounds, which is the whole subject here, which is where this finding's question lives, so
+delegating it to him would not be a shorter route to an answer, it would be no answer at all.
+
+So it proceeds WITHOUT blocking: build to the measurement, render, and DELIVER to
+`d:\downloads\serenda\` with a one-line note of what changed and what to listen for. Do not wait
+for a verdict and do not park the finding on him. He vetoes asynchronously if he disagrees, and the
+finding closes on delivery.

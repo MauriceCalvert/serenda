@@ -40,9 +40,24 @@ and the code until you can.
 3. **Verify once.** Compose/check is a single confirmation gate, not a loop. A
    verification failure means the *design/analysis* was wrong → return to step 1,
    never a parameter tweak.
-4. **Quality is judged by ear, by the operator** — few, principled candidates
-   steered by words that change the *design*. Not by Claude minimising a metric it
-   cannot hear.
+4. **Quality is judged by BOB** (operator ruling 2026-09-21: *"for everything that
+   needs my ear, i delegate to bob"*) — a blind read of the `.note`, judged on few,
+   principled candidates and answered in words that change the *design*. Not by Claude
+   minimising a metric it cannot hear, and no longer by blocking on the operator.
+
+   This SUPERSEDES "quality is judged by ear, by the operator" as the gate. It does not
+   make Bob the taste authority by fiat — the operator may still overrule anything, and
+   `catalog.md`'s older split (Bob rules correctness, the operator rules taste) records
+   where the line used to sit. What changed is that a Bob refusal now ENDS a change and a
+   Bob pass now RELEASES it, with no wait.
+
+   **THE ONE THING BOB CANNOT DO: Bob reads NOTES, not audio.** He is blind to timbre,
+   to mix balance, to the felt speed of a render and to anything that lives in the sound
+   rather than in the notes. A question of the form *does this patch sound right*, *is
+   this hand too loud*, *is this tempo plodding* cannot be delegated to him — not because
+   of authority but because the instrument cannot take the measurement. For those, build
+   to the measurement, DELIVER the render to `d:\downloads\serenda\` anyway, and do not
+   block: the operator vetoes asynchronously if he disagrees.
 
 ## Hard stops (any one ends the attempt; report and re-analyse)
 
