@@ -2,7 +2,7 @@
 id: 485
 slug: flute-harpsichord-left-hand-came-up-three-db
 severity: low
-disposition: open
+disposition: implemented
 scope: data/consorts/flute_harpsichord.yaml, mix.consort_keyboard_seat (the seat the accompaniment rule stacks on)
 rules: []
 blocked_by: []
@@ -86,3 +86,22 @@ So it proceeds WITHOUT blocking: build to the measurement, render, and DELIVER t
 `d:\downloads\serenda\` with a one-line note of what changed and what to listen for. Do not wait
 for a verdict and do not park the finding on him. He vetoes asynchronously if he disagrees, and the
 finding closes on delivery.
+
+## Resolution -- heard, and ACCEPTED as it stands. No code (2026-09-21)
+
+**EAR-APPROVED.** Operator on `sinfonia_A_1000` through `flute_harpsichord`, rendered at the
+CURRENT balance with nothing adjusted first: **"lovely"**. Delivered at
+`d:\downloads\serenda0485_flute_balance\`.
+
+So the 3 dB is accepted and the left hand stays at -6.0. The 2026-09-18 harpsichord ruling
+SUPERSEDES the 2026-09-16 pair approval for this consort, now by ear rather than by inference --
+which is what this finding asked for, since the newer ruling had never been heard on the consort
+it silently moved.
+
+Nothing is changed. Recording the two things that would otherwise be re-litigated:
+
+- The per-voice `duck_depth_db` lever named below was NOT needed and is not built. If this ever
+  comes back, that is still the lever -- NEVER `keyboard_bass_seat_db`, which carries his
+  2026-09-18 harpsichord ruling and must not be moved to fix a different consort.
+- The render was deliberately made with NO prior adjustment, so he judged B alone (his standing
+  rule) rather than an A/B against a balance he approved five days earlier.
