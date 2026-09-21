@@ -7,6 +7,9 @@
 # the corrected key: that is the whole of its movement since the 2026-08-03 mine, and it is one
 # leap re-spelled from an augmented second to a third. Every table and key is
 # defined in data/mined/_corpus/_readme.md; the design is sg_engaging_subjects_solution.md 4.7.
+# The three PER-BEAT tables (beat_attacks, beat_patterns, figures_by_attacks) are taken over the
+# CROTCHET beat and nothing else -- 4/4, 3/4 and 2/4 -- because the beat, not the metre, is what
+# they are distributions of (#0493). meta.beats_by_beat_width names every width the corpus holds.
 # Regenerable: python tools/mine_countersubject_figures.py
 meta:
   corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-09-21T16:14:30", "load@2.0.0@2026-09-21T16:14:30", "pin@2.0.0@2026-09-21T16:14:30", "quantise@2.0.0@2026-09-21T16:14:30", "select@2.0.0@2026-09-21T16:14:30"]}
@@ -16,25 +19,26 @@ meta:
   skipped: {'B enters < 1 beat after A': 23, 'fewer than 3 CS attacks': 1}
   windows: 54
   beats: 420
-  beats_4_4: 183
-  excluded: {'beat_patterns: 4/4 beat with a CS attack off the 16th grid': 13, 'leap_sizes: augmented second (1 diatonic step)': 2, 'leap_sizes: wider than an octave (> 7 diatonic steps)': 3}
+  beats_crotchet: 244
+  beats_by_beat_width: {2: 62, 3: 14, 4: 244, 6: 45, 8: 50, 12: 5}
+  excluded: {'beat_patterns: crotchet beat with a CS attack off the 16th grid': 13, 'leap_sizes: augmented second (1 diatonic step)': 2, 'leap_sizes: wider than an octave (> 7 diatonic steps)': 3}
 beat_attacks:
-  0: [0, 5, 3, 1, 3]
-  1: [4, 30, 44, 30, 15]
-  2: [9, 67, 35, 16, 33]
-  3: [6, 20, 23, 9, 7]
-  4: [2, 13, 22, 9, 14]
+  0: [0, 1, 1, 1, 3]
+  1: [2, 21, 12, 15, 12]
+  2: [2, 38, 22, 12, 28]
+  3: [0, 6, 12, 5, 3]
+  4: [0, 9, 20, 7, 12]
 beat_patterns:
-  1: {'0010': 15, '1000': 53}
-  2: {'0011': 12, '1001': 1, '1010': 31}
-  3: {'0111': 10, '1011': 10, '1110': 8}
-  4: {'1111': 27}
+  1: {'0010': 16, '1000': 59}
+  2: {'0011': 14, '1001': 1, '1010': 52}
+  3: {'0111': 17, '1011': 10, '1110': 12}
+  4: {'1111': 46}
 figures_by_attacks:
-  0: {'rest': 4, 'hold': 17}
-  1: {'single': 135}
-  2: {'two-step': 79, 'two-leap': 43, 'two-octave': 1, 'repeat': 4}
-  3: {'repeat': 0, 'run': 27, 'turn': 14, 'arpeggio': 14, 'mixed': 10}
-  4: {'repeat': 0, 'run': 7, 'turn': 31, 'arpeggio': 0, 'mixed': 34}
+  0: {'rest': 2, 'hold': 2}
+  1: {'single': 75}
+  2: {'two-step': 34, 'two-leap': 29, 'two-octave': 0, 'repeat': 4}
+  3: {'repeat': 0, 'run': 20, 'turn': 9, 'arpeggio': 7, 'mixed': 4}
+  4: {'repeat': 0, 'run': 7, 'turn': 25, 'arpeggio': 0, 'mixed': 26}
 strong_attack_verticals: {'unison-octave': 5, 'third': 76, 'sixth': 44, 'fifth': 10, 'fourth': 8, 'second-seventh': 8, 'tritone': 7}
 skeleton_moves: {'repeat': 69, 'step': 109, 'third': 77, 'fourth-fifth': 51, 'sixth+': 16}
 skeleton_turns: {'continue': 86, 'turn': 107}

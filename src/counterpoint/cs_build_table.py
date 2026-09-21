@@ -1,4 +1,5 @@
-# Duration convention: whole-note units; beat patterns are 16th slots of the crotchet beat, mined on 4/4 only.
+# Duration convention: whole-note units; beat patterns are 16th slots of the crotchet beat, mined over every
+# crotchet beat in the corpus (4/4, 3/4, 2/4) and no other beat width -- #0493.
 
 """The READER for the countersubject figure mine (`data/mined/_corpus/countersubject_figures.yaml`,
 sg_engaging_subjects_solution.md 4.7).

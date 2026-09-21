@@ -187,23 +187,37 @@ reproduced the committed file exactly: one leap re-spells from an augmented seco
 The beat is 3/den in a compound metre (numerator divisible by 3 and above 3, 6/4
 included), else 1/den; every beat table reads only the beats lying wholly inside a window.
 
+**The three per-beat tables are taken over the CROTCHET beat, and that is their whole key** (#0493,
+measured 2026-09-21). `beat_attacks`, `beat_patterns` and `figures_by_attacks` read 4/4, 3/4 and 2/4
+beats and no other width. The beat — not the metre — is what they are distributions of: the 16th-slot
+placement inside a crotchet beat is metre-INVARIANT (3/4 against 4/4 p = 0.20; 3/4 + 2/4 p = 0.16,
+stratified label permutation over 20000 shuffles), so the old 4/4-only filter on `beat_patterns`
+discarded 61 of Bach's 244 crotchet beats for nothing, while beat WIDTH is decisively not invariant
+(crotchet against every other width: p < 0.0001 on the attack counts, p = 0.0086 on the figures) and
+its two siblings were pooling 176 incommensurable beats. The metre difference INSIDE the crotchet
+class is real (`figures_by_attacks` p = 0.0061, `beat_attacks` p = 0.0073 over 3/4 + 2/4, and not the
+answer's doing at p = 0.12) and is deliberately NOT keyed, because the corpus cannot pay for it: 61
+beats against 183 leaves the minority `beat_attacks[0]` EMPTY and four more blocks in single digits.
+That is a measured negative — do not re-propose the split without more corpus.
+
 - `meta` — `corpus` stamp, `population` (the rule in words), `movements` (queried), `used`,
-  `skipped` `{reason: n}`, `windows`, `beats` (whole beats counted), `beats_4_4` (those in 4/4
-  windows), and `excluded` `{reason: n}` for every exclusion below.
+  `skipped` `{reason: n}`, `windows`, `beats` (every whole beat counted), `beats_crotchet` (those the
+  three per-beat tables are taken over), `beats_by_beat_width` (`{16th slots: whole beats}`, so the
+  beats no table reads are named), and `excluded` `{reason: n}` for every exclusion below.
 - `beat_attacks` — `{answer_bucket: [n_cs0, n_cs1, n_cs2, n_cs3, n_cs4]}`: per whole beat, the
   answer's attacks starting in it (the key) against the CS's (the list position), buckets 0–4, 4
   meaning 4 or more. The rhythmic conversation: a row is what the CS does while the subject attacks
   that often.
-- `beat_patterns` — `{k: {'SSSS': n}}`, k = 1–4: 4/4 windows only, per crotchet beat, the CS attacks
-  as four characters over the beat's 16th slots (`'1'` struck, `'0'` not; `'1010'`), keyed by the
-  beat's attack count. A beat with any attack off the 16th grid (a triplet, a 32nd) is excluded and
-  counted; a beat with no attack is not recorded. Slot strings are quoted so they load as strings.
+- `beat_patterns` — `{k: {'SSSS': n}}`, k = 1–4: per crotchet beat, the CS attacks as four characters
+  over the beat's 16th slots (`'1'` struck, `'0'` not; `'1010'`), keyed by the beat's attack count. A
+  beat with any attack off the 16th grid (a triplet, a 32nd) is excluded and counted; a beat with no
+  attack is not recorded. Slot strings are quoted so they load as strings.
 - `figures_by_attacks` — `{bucket: {figure: n}}`, bucket = the CS attacks starting in the beat (0–4,
   4 meaning 4 or more), each figure under the bucket its beats actually had: `rest` (nothing
   sounding) and `hold` (a note sustains) under 0; `single` under 1; `two-step` (1–2 st), `two-leap`,
   `two-octave` and `repeat` (every move 0) under 2; `repeat`, `run` (all steps, one way), `turn` (all
   steps, turning), `arpeggio` (every move 3–5 st) and `mixed` under 3 and 4. Summed over the buckets
-  it is the flat per-beat figure mix over `meta.beats`.
+  it is the flat per-beat figure mix over `meta.beats_crotchet`.
 - `strong_attack_verticals` — at every CS attack on a strong beat (beat 1, and beat 3 of a four-beat
   bar) against the answer note sounding then, |CS − answer| mod 12 grouped: `unison-octave` 0,
   `third` 3–4, `sixth` 8–9, `fifth` 7, `fourth` 5, `second-seventh` 1, 2, 10, 11, `tritone` 6. An

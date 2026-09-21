@@ -42,7 +42,8 @@ def _report(census: CsCensus, tables: CsTables) -> None:
         for name, n in per_bucket.items():
             figures[name] = figures.get(name, 0) + n
     print(f"  used {len(census.windows)} of {census.movements}; skipped {census.skipped}")
-    print(f"  figures % of {tables.beats} beats: {_shares(figures, ('single', 'two-step', 'turn'))}")
+    print(f"  figures % of {tables.beats_crotchet} crotchet beats: "
+          f"{_shares(figures, ('single', 'two-step', 'turn'))}")
     print(f"  skeleton moves %: {_shares(tables.skeleton_moves, tuple(tables.skeleton_moves))}; "
           f"{_shares(tables.skeleton_turns, ('continue',))}")
     print(f"  note moves %: {_shares(tables.note_moves, tuple(tables.note_moves))}; "
@@ -50,7 +51,8 @@ def _report(census: CsCensus, tables: CsTables) -> None:
     print(f"  beat_attacks, answer 1, %: {_shares(dict(enumerate(tables.beat_attacks[1])), (0, 1, 2, 3, 4))}")
     verticals = tables.strong_attack_verticals
     print(f"  strong-attack verticals %: {_shares(verticals, tuple(verticals))}")
-    print(f"  4/4 beats {tables.beats_4_4}; excluded {tables.excluded}")
+    print(f"  crotchet beats {tables.beats_crotchet} of {tables.beats} (the three per-beat tables); "
+          f"by beat width in 16ths {tables.beats_by_beat_width}; excluded {tables.excluded}")
 
 
 def main(argv: list[str]) -> int:

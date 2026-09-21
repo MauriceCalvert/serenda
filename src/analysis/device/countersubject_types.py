@@ -126,6 +126,7 @@ class CsTables:
     note_moves: dict[str, int]
     note_turns: dict[str, int]
     leap_sizes: dict[int, int]                     # diatonic steps (2 = a third) -> leaps
-    beats: int
-    beats_4_4: int
+    beats: int                                     # every whole beat of every used window
+    beats_crotchet: int                            # those the three per-beat tables are taken over
+    beats_by_beat_width: dict[int, int]            # beat width in 16th slots -> whole beats
     excluded: dict[str, int]

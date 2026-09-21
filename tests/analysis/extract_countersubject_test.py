@@ -1,8 +1,10 @@
 """The countersubject-figure mine over hand-built rows: the window, its skips, the tables' exclusions
 and the emitter (analysis.device.extract_countersubject and its siblings).
 
-Every fixture is a 4/4 movement at 12 ticks per quarter, so a whole note is 48 ticks, a crotchet
-beat 12, a 16th 3 and a triplet eighth 4; the origin is tick 0 and the key C major (shift 0).
+Every fixture is at 12 ticks per quarter, so a whole note is 48 ticks, a crotchet beat 12, a 16th 3
+and a triplet eighth 4; the origin is tick 0 and the key C major (shift 0). The metre is 4/4 unless
+the check names another, and the two that do are #0493's pair: the crotchet beat is what the three
+per-beat tables are keyed by, so 3/4 feeds them exactly as 4/4 does and 6/8 feeds none of them.
 """
 from __future__ import annotations
 
@@ -26,8 +28,9 @@ _WHOLE: int = 48
 _STAMP: str = '{"schema": "canonical", "db_label": "fixture.db", "derivations": []}'
 
 
-def _movement(label: str, *, key: str = "C major") -> CsMovementRow:
-    return CsMovementRow(label=label, time_num=4, time_den=4, origin_tick=0, ppq=_PPQ,
+def _movement(label: str, *, key: str = "C major",
+              metre: tuple[int, int] = (4, 4)) -> CsMovementRow:
+    return CsMovementRow(label=label, time_num=metre[0], time_den=metre[1], origin_tick=0, ppq=_PPQ,
                          key_label=key, metre_changes=0)
 
 
@@ -86,8 +89,39 @@ def check_a_triplet_beat_is_excluded_from_beat_patterns_and_counted() -> None:
     tables = tabulate((window,))
     assert tables.beat_patterns == {1: {}, 2: {}, 3: {"1011": 1}, 4: {}}
     assert tables.excluded[OFF_GRID] == 1
-    assert tables.beats_4_4 == 2
+    assert tables.beats_crotchet == 2
     assert tables.figures_by_attacks[3]["run"] == 2                  # the figure still counts
+
+
+def check_a_3_4_window_feeds_the_per_beat_tables_exactly_as_4_4_does() -> None:
+    """#0493: the CROTCHET beat is the key, not the metre. The same notes declared 3/4 give the same
+    three per-beat tables; the old 4/4-only filter left this window's beat_patterns empty."""
+    triple = extract_window(_movement("triple", metre=(3, 4)), _dialogue())
+    common = extract_window(_movement("common"), _dialogue())
+    assert not isinstance(triple, str) and not isinstance(common, str), (triple, common)
+    triple_tables, common_tables = tabulate((triple,)), tabulate((common,))
+    assert triple_tables.beat_patterns == common_tables.beat_patterns == {
+        1: {}, 2: {"1010": 2}, 3: {}, 4: {}}
+    assert triple_tables.beat_attacks == common_tables.beat_attacks
+    assert triple_tables.figures_by_attacks == common_tables.figures_by_attacks
+    assert triple_tables.beats_crotchet == triple_tables.beats == 2
+    assert triple_tables.beats_by_beat_width == {4: 2}
+
+
+def check_a_compound_beat_is_censused_and_feeds_no_per_beat_table() -> None:
+    """#0493's rejection fixture: a 6/8 beat is a dotted crotchet, 6 sixteenths, so it is NOT the
+    beat these tables are distributions of -- it is counted by width and tabulated nowhere."""
+    rows = [_note(1, 72, 0, 18), _note(1, 74, 18, 6), _note(1, 76, 24, 6), _note(1, 77, 30, 6),
+            _note(2, 60, 18, 18)]
+    window = extract_window(_movement("compound", metre=(6, 8)), rows)
+    assert not isinstance(window, str), window
+    assert window.beat == Fraction(3, 8) and window.whole_beats() == [Fraction(3, 8)]
+    tables = tabulate((window,))
+    assert (tables.beats, tables.beats_crotchet) == (1, 0)
+    assert tables.beats_by_beat_width == {6: 1}
+    assert tables.beat_patterns == {1: {}, 2: {}, 3: {}, 4: {}}
+    assert not any(any(row) for row in tables.beat_attacks)
+    assert not any(any(counts.values()) for counts in tables.figures_by_attacks.values())
 
 
 def check_an_augmented_second_and_a_leap_past_the_octave_are_excluded_from_leap_sizes() -> None:
@@ -121,5 +155,7 @@ def check_the_emitter_is_deterministic_whatever_the_window_order() -> None:
     loaded = yaml.safe_load(text)
     assert loaded["beat_patterns"][2] == {"1010": 3, "1100": 1}      # string keys survive the load
     assert loaded["meta"]["windows"] == 3
+    assert loaded["meta"]["beats_crotchet"] == loaded["meta"]["beats"] == 6
+    assert loaded["meta"]["beats_by_beat_width"] == {4: 6}
     assert text.splitlines()[text.splitlines().index("meta:") - 1] == (
         "# Regenerable: python tools/mine_countersubject_figures.py")

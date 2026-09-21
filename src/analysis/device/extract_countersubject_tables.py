@@ -1,16 +1,37 @@
 """The per-beat tables of the countersubject-figure mine (pure), and `tabulate`, which builds every
 table the YAML carries.
 
-Each reads the whole beats lying WHOLLY inside a window (`CsWindow.whole_beats`):
+**Every per-beat table is taken over the CROTCHET beat, and that is the whole key** (#0493, measured
+2026-09-21). The beat -- not the metre -- is what these tables are distributions of, so the
+selection is `CsWindow.beat == a crotchet`: 4/4, 3/4 and 2/4 in, every other beat width out, and
+`meta.beats_by_beat_width` states what each width contributed so the unread beats are named rather
+than hidden. Until that measurement `beat_patterns` alone was filtered, by METRE, to 4/4, while its
+two siblings pooled every beat width in the corpus. Both halves of that were wrong:
+
+  * the 16th-slot placement inside a crotchet beat is metre-INVARIANT -- 3/4 against 4/4 p = 0.20,
+    3/4 + 2/4 against 4/4 p = 0.16 (stratified label permutation, 20000 shuffles) -- so the metre
+    filter was discarding 61 of Bach's 244 crotchet beats for nothing;
+  * beat WIDTH is not invariant, decisively: crotchet against every other width is p < 0.0001 on
+    the attack counts and p = 0.0086 on the figures, and no wonder, since a 2-sixteenth quaver beat
+    cannot hold more than two attacks on the grid while a 12-sixteenth beat routinely holds four.
+    176 of the 420 beats were being pooled into distributions they are not commensurable with.
+
+The metre difference INSIDE the crotchet class is real (attacks p = 0.0073, figures p = 0.0061 over
+3/4 + 2/4, and not the answer's doing, p = 0.12) and is NOT keyed, because the corpus cannot pay for
+it: 61 beats against 183 leaves `beat_attacks[0]` of the minority table EMPTY and four more blocks
+in single digits. That is a measured negative, not an open question -- do not re-propose the split
+without more corpus.
+
+Each table reads the crotchet beats lying WHOLLY inside a window (`CsWindow.whole_beats`):
   * `beat_attacks` -- the answer's attacks STARTING in the beat against the countersubject's, each
     bucketed 0/1/2/3/4+.
   * `figures_by_attacks` -- the countersubject figure of the beat, under the bucket of its attack
     count: rest (nothing sounding) and hold (a note sustains) at 0; single at 1; two-step (1-2 st),
     two-leap, two-octave, or repeat (every move 0) at 2; repeat, run (steps one way), turn (steps,
     turning), arpeggio (every move 3-5 st) or mixed at 3 and 4+.
-  * `beat_patterns` -- 4/4 windows only: the crotchet beat's struck 16th slots as '1'/'0' characters
-    ('1010'), keyed by its attack count k. A beat with an attack off the 16th grid (a triplet, a 32nd)
-    is excluded and counted; a beat with no attack is not recorded.
+  * `beat_patterns` -- the crotchet beat's struck 16th slots as '1'/'0' characters ('1010'), keyed by
+    its attack count k. A beat with an attack off the 16th grid (a triplet, a 32nd) is excluded and
+    counted; a beat with no attack is not recorded.
 """
 from __future__ import annotations
 
@@ -24,8 +45,10 @@ from analysis.device.extract_countersubject_motion import (
 )
 
 TOP_BUCKET: int = 4
-OFF_GRID: str = "beat_patterns: 4/4 beat with a CS attack off the 16th grid"
-_PATTERN_METRE: tuple[int, int] = (4, 4)
+OFF_GRID: str = "beat_patterns: crotchet beat with a CS attack off the 16th grid"
+# The beat every per-beat table is a distribution of, in whole notes (module docstring). A window
+# whose beat is anything else contributes to the census and to no table.
+_CROTCHET: Fraction = Fraction(1, 4)
 _SIXTEENTH: Fraction = Fraction(1, 16)
 _PAIR: int = 2
 _ARPEGGIO_MAX: int = 5
@@ -63,35 +86,41 @@ def _pattern(start: Fraction, notes: tuple[CsNote, ...], width: int) -> str | No
 
 
 def _beat_tables(windows: tuple[CsWindow, ...]) -> tuple[
-        list[list[int]], dict[int, dict[str, int]], dict[int, dict[str, int]], dict[str, int]]:
-    """beat_attacks, beat_patterns, figures_by_attacks, and the beat tally with its exclusion."""
+        list[list[int]], dict[int, dict[str, int]], dict[int, dict[str, int]], dict[str, int],
+        dict[int, int]]:
+    """beat_attacks, beat_patterns, figures_by_attacks, the beat tally with its exclusion, and the
+    census of every whole beat by the beat's width in 16th slots."""
     attacks: list[list[int]] = [[0] * (TOP_BUCKET + 1) for _ in range(TOP_BUCKET + 1)]
     patterns: dict[int, dict[str, int]] = {k: {} for k in range(1, TOP_BUCKET + 1)}
     figures = {k: dict.fromkeys(names, 0) for k, names in _FIGURES_OF_BUCKET.items()}
-    tally: dict[str, int] = {"beats": 0, "beats_4_4": 0, OFF_GRID: 0}
+    tally: dict[str, int] = {"beats": 0, "beats_crotchet": 0, OFF_GRID: 0}
+    by_width: dict[int, int] = {}
     for w in windows:
+        width: int = int(w.beat / _SIXTEENTH)
         for start in w.whole_beats():
+            tally["beats"] += 1
+            by_width[width] = by_width.get(width, 0) + 1
+            if w.beat != _CROTCHET:
+                continue
+            tally["beats_crotchet"] += 1
             cs: tuple[CsNote, ...] = w.cs_line.between(start, start + w.beat)
             k: int = min(len(cs), TOP_BUCKET)
             attacks[min(len(w.ans_line.between(start, start + w.beat)), TOP_BUCKET)][k] += 1
             figure: str = _figure(cs, held=w.cs_line.sounding(start) is not None)
             assert figure in figures[k], f"{w.label}: a {figure!r} beat of {len(cs)} attacks"
             figures[k][figure] += 1
-            tally["beats"] += 1
-            if w.metre != _PATTERN_METRE:
-                continue
-            tally["beats_4_4"] += 1
-            pattern: str | None = _pattern(start, cs, int(w.beat / _SIXTEENTH))
+            pattern: str | None = _pattern(start, cs, width)
             tally[OFF_GRID] += pattern is None
             if pattern is None or not cs:
                 continue
             patterns[k][pattern] = patterns[k].get(pattern, 0) + 1
-    return attacks, {k: dict(sorted(v.items())) for k, v in patterns.items()}, figures, tally
+    return (attacks, {k: dict(sorted(v.items())) for k, v in patterns.items()}, figures, tally,
+            dict(sorted(by_width.items())))
 
 
 def tabulate(windows: tuple[CsWindow, ...]) -> CsTables:
     """Every table the YAML carries, over the used windows."""
-    attacks, patterns, figures, tally = _beat_tables(windows)
+    attacks, patterns, figures, tally, by_width = _beat_tables(windows)
     note_moves, note_turns, leap_sizes, leap_excluded = note_motion(windows)
     skeleton_moves, skeleton_turns = skeleton(windows)
     return CsTables(
@@ -99,4 +128,5 @@ def tabulate(windows: tuple[CsWindow, ...]) -> CsTables:
         figures_by_attacks=figures, strong_attack_verticals=strong_attack_verticals(windows),
         skeleton_moves=skeleton_moves, skeleton_turns=skeleton_turns, note_moves=note_moves,
         note_turns=note_turns, leap_sizes=leap_sizes, beats=tally["beats"],
-        beats_4_4=tally["beats_4_4"], excluded={OFF_GRID: tally[OFF_GRID], **leap_excluded})
+        beats_crotchet=tally["beats_crotchet"], beats_by_beat_width=by_width,
+        excluded={OFF_GRID: tally[OFF_GRID], **leap_excluded})

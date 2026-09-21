@@ -585,7 +585,7 @@ unit's rng (A005), no CP-SAT.
 
 1. *Tables* (`data/mined/_corpus/countersubject_figures.yaml`, mined by `tools/mine_countersubject_figures.py` over P1,
    read live like `peer_rhythm` and `canon_rhythm`): `beat_attacks` (per whole beat: answer attacks 0/1/2/3/4+ against
-   countersubject attacks 0/1/2/3/4+, counts); `beat_patterns` (the 4/4 windows' crotchet beats on the 16th grid:
+   countersubject attacks 0/1/2/3/4+, counts); `beat_patterns` (every CROTCHET beat on the 16th grid, 4/4, 3/4 and 2/4 alike:
    which slots a beat of k attacks strikes, counts; off-grid beats excluded and counted); `figures` (per whole beat:
    rest, hold, single, two-step, two-leap, two-octave, repeat, run, turn, arpeggio, mixed); `skeleton_moves` (the
    pitch sounding at consecutive beat onsets: repeat, step, third, fourth-fifth, sixth+) and `skeleton_turns`
@@ -656,10 +656,13 @@ unit's rng (A005), no CP-SAT.
 - *A motif of the countersubject's own.* Figures are drawn beat by beat; P1's figure SUCCESSION (single>single 15.6%,
   two-step>two-step 6.3%, more than independent draws give) is not modelled, and no cell of the countersubject is
   restated. Its identity is its figure mix and its conversation with the subject, not a recurring motif.
-- *The population.* P1 is 48 fugues and 6 inventions, no sinfonia; its 4/4 beat patterns come from 26 windows.
+- *The population.* P1 is 48 fugues and 6 inventions, no sinfonia; its three per-beat tables come from the 244 crotchet
+  beats of its 420 whole beats (#0493).
   Windows run 2 to 24 beats, longer than the 1-bar frame. BWV 873's catalogue key is wrong (C# major for a C# minor
   fugue; its 7 countersubject attacks are spelled three accidentals off) -- a catalogue defect, filed apart.
-- *Metre.* The beat-pattern table is the 4/4 crotchet beat on the 16th grid; any other metre refuses, naming the table.
+- *Beat, not metre.* All three per-beat tables are the CROTCHET beat on the 16th grid -- the beat is what they are
+  distributions of, so every x/4 metre feeds them and no other beat width does (#0493, measured). A denominator other
+  than 4 refuses, naming the table.
 - *Entries.* The countersubject starts on the downbeat with the subject; Bach's is held over into the answer or
   enters after a rest in 26% of windows.
 - *Stricter than Bach.* Untreated fifths, leaps into dissonance (38% of P1's leap targets) and rests are not

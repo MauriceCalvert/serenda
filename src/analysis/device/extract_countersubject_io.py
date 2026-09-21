@@ -49,6 +49,9 @@ _HEADER: tuple[str, ...] = (
     "# the corrected key: that is the whole of its movement since the 2026-08-03 mine, and it is one",
     "# leap re-spelled from an augmented second to a third. Every table and key is",
     "# defined in data/mined/_corpus/_readme.md; the design is sg_engaging_subjects_solution.md 4.7.",
+    "# The three PER-BEAT tables (beat_attacks, beat_patterns, figures_by_attacks) are taken over the",
+    "# CROTCHET beat and nothing else -- 4/4, 3/4 and 2/4 -- because the beat, not the metre, is what",
+    "# they are distributions of (#0493). meta.beats_by_beat_width names every width the corpus holds.",
     "# Regenerable: python tools/mine_countersubject_figures.py")
 
 
@@ -90,7 +93,8 @@ def emit(*, census: CsCensus, tables: CsTables, stamp_json: str) -> str:
                         f"  used: {len(census.windows)}",
                         f"  skipped: {_flow(dict(sorted(census.skipped.items())))}",
                         f"  windows: {len(census.windows)}", f"  beats: {tables.beats}",
-                        f"  beats_4_4: {tables.beats_4_4}",
+                        f"  beats_crotchet: {tables.beats_crotchet}",
+                        f"  beats_by_beat_width: {_flow(tables.beats_by_beat_width)}",
                         f"  excluded: {_flow(dict(sorted(tables.excluded.items())))}", "beat_attacks:"]
     lines += [f"  {b}: [{', '.join(str(n) for n in row)}]" for b, row in enumerate(tables.beat_attacks)]
     for name, nested in (("beat_patterns", tables.beat_patterns),

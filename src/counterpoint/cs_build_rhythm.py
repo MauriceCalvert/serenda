@@ -9,20 +9,22 @@ patterns for that many attacks, and which figure they make from the figures beat
 beat of no attack HOLDS the previous note; the first beat always strikes its downbeat, because the countersubject
 enters with its subject (a rest is not constructed).
 
-The mine is a CROTCHET-BEAT table, not a 4/4 table: the buckets are taken per crotchet and the draw reads only
-per-beat rows, so nothing here knows what a bar is. Any x/4 metre therefore works unchanged -- a 3/4 bar is three
-crotchet beats -- and the metre decides only the beat COUNT. A denominator other than 4 is a different beat (6/8's
-is a dotted crotchet) and genuinely has no patterns; that refuses.
+The mine is a CROTCHET-BEAT table, and since #0493 (2026-09-21) all three of its per-beat tables are: the beat,
+not the metre, is what they are distributions of, so `beat_attacks`, `beat_patterns` and `figures_by_attacks`
+are all taken over 4/4, 3/4 and 2/4 and over no other beat width. The buckets are taken per crotchet and the draw
+reads only per-beat rows, so nothing here knows what a bar is. Any x/4 metre therefore works unchanged -- a 3/4
+bar is three crotchet beats -- and the metre decides only the beat COUNT. A denominator other than 4 is a
+different beat (6/8's is a dotted crotchet) and genuinely has no table; that refuses.
 
-Caveat, MEASURED 2026-09-21 and recorded rather than hidden (#0493 step 1), because it comes out the opposite
-way round from the way it reads. The mine's `beat_patterns` table is filtered by the MINER to 4/4 movements (183
-of its 420 beats, discarding 61 of Bach's 244 crotchet beats), while its sibling tables pool every metre. Split
-by metre and tested per table, that filter is on the WRONG one: the slot placement it restricts is the table that
-is metre-INVARIANT (3/4 vs 4/4, p = 0.21 stratified), so drawing a 3/4 line from 4/4 patterns is sound and P2's
-k=1 downbeat share differs by 5.4 points. The tables it POOLS are the metre-distinct ones -- `figures_by_attacks`
-p = 0.0073 and, over 3/4 + 2/4, `beat_attacks` p = 0.0078, neither explained by the answer (p = 0.12). So a 3/4
-line's figures and attack counts are the 4/4-weighted ones, and that is the open half of #0493; the grid is not,
-a compound beat sitting on the 16th grid in 54 of Bach's 55.
+What the measurement settled, so it is not re-litigated here. The slot placement inside a crotchet beat is metre-
+INVARIANT (3/4 vs 4/4 p = 0.20, 3/4 + 2/4 p = 0.16, stratified label permutation), so drawing a 3/4 line from the
+pooled crotchet patterns is sound -- and the old 4/4-only filter on that one table was discarding 61 of Bach's
+244 crotchet beats for nothing. Beat WIDTH is what is not invariant (crotchet against every other width,
+p < 0.0001 on attack counts, p = 0.0086 on figures), which is why the two tables that used to pool 12/8 and 3/8
+beats into a crotchet distribution no longer do. The metre difference INSIDE the crotchet class is real
+(`figures_by_attacks` p = 0.0061, `beat_attacks` p = 0.0073 over 3/4 + 2/4, not the answer's doing at p = 0.12)
+and is deliberately NOT keyed: 61 beats against 183 leaves the minority `beat_attacks[0]` EMPTY. So a 3/4 line's
+figures and attack counts are still crotchet-pooled, and that is a measured negative, not an open question.
 """
 import random
 from dataclasses import dataclass
