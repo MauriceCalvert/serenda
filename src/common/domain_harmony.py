@@ -52,10 +52,13 @@ class RootPin:
     is the tax on that freedom. The RootPin closes the seam: it names the VOICE that must
     sound the root, the ONSET it anchors on, and the ROOT pitch-class it sounds. The design:
     the planner emits one per slot and proves it placeable, and the realizer honours it. As
-    built (corrected 2026-09-15): ``planner.root_pin.plan_root_pins`` has no production caller
-    (tests only), the realizer re-derives a positional ``state_root`` flag instead
-    (spun_support, spun_suspension), and ``check_chord_stated`` reports a WARNING -- its
-    Stage-5 flip to a throw was abandoned (root_pin.md, operator ruling 2026-08-26).
+    built (corrected 2026-09-21, #0381 WIRED): the spun families no longer re-derive anything --
+    the planner stamps a per-span ``RootPinRule`` and ``realizer.spun_request.window_root_pin``
+    resolves it into the window's pin, which is the pin the four second voices read. What is
+    still unwired is ``planner.root_pin.plan_root_pins``, the EVERY-SLOT policy: it pins onsets
+    the families do not, so adopting it MOVES notes and is a separate decision. And
+    ``check_chord_stated`` reports a WARNING -- its Stage-5 flip to a throw was abandoned
+    (root_pin.md, operator ruling 2026-08-26).
 
     Corpus warrant: over 504 strict-2-voice movements / 23,470 harmony windows Bach omits
     the root 0.00% (the third 17.6%), so "always state the root" is fact, not preference. The

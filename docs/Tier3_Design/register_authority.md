@@ -574,10 +574,14 @@ warnings; nothing below is a zero-chase. What changes is that obligations move f
 nets into the primary constructions, so the warnings become sparse as a byproduct:
 
 - **Arrivals are rooted by construction**: the per-slot bass-function line (§4.3) makes the
-  root the planned anchor at every arrival. `plan_root_pins` — currently dead code
+  root the planned anchor at every arrival. `plan_root_pins` — still dead code
   (`src\planner\root_pin.py:27`, zero production callers; Stage 2 landed as a hand-written
   sort-key convention that merely *mirrors* the pin) — is wired for **arrival slots**, and the
-  realizer honors a pin as a hard term. Inside patterns, the bass-function line (root/third)
+  realizer honors a pin as a hard term. **Updated 2026-09-21 (#0381):** the Stage-2 sort-key
+  convention is no longer hand-written — the planner stamps a per-span `RootPinRule` and the
+  four spun families read the pin it resolves to, so the decision has one home. That wire
+  carries the families' OWN onset rule and is note-identical; `plan_root_pins`' every-slot
+  policy is the part still unwired, and it is what this S6 item would adopt. Inside patterns, the bass-function line (root/third)
   plus the pattern itself carries identification — Bob's functional rule, which also retires
   the finding-0332 `want`-bias question (superseded, as ruled).
 - **The episode solver gets an obligation term.** Today it has none at all — root, third,
@@ -1060,7 +1064,9 @@ shape: **producer-without-consumer** (DramaturgicArc apex fields inert 2.5 month
 `bass_targets` never produced; `close_context` narrated-as-wired by an assert message while
 called only by tests; `plan_root_pins` dead the day it landed), **landed-but-bypassed**
 (root_pin Stage 2 shipped the *effect* as a sort-key convention while the designed object
-stayed dead), **capstone abandonment** (root_pin Stage 5 — S7 has the identical shape), and
+stayed dead — REPAIRED 2026-09-21 by #0381, which made the four families read a
+planner-stamped `RootPinRule`; `plan_root_pins` itself is still a corpse), **capstone
+abandonment** (root_pin Stage 5 — S7 has the identical shape), and
 **worktree drift past mergeability** (the duetto engine, 46 commits, three days). The rules
 below exist to break those shapes; they are part of the design, not advice.
 

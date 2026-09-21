@@ -2,7 +2,7 @@
 id: 381
 slug: plan-root-pins-built-but-unwired
 severity: low
-disposition: open
+disposition: implemented
 scope: planner.root_pin, realizer.spun_support, realizer.spun_suspension, realizer.spun_leapbass, realizer.spun_peer
 rules: [L017, A009]
 blocked_by: []
@@ -157,3 +157,63 @@ abandoned; `chord_not_stated` remains a warning.
 genres and show the output is unchanged. If any note moves, that is a surprise and a hard stop.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+## Resolution
+
+**IMPLEMENTED 2026-09-21** (`s/f0381-pin`). The operator's refined ruling was carried out
+exactly: the per-family onset rule is now PLANNER DATA, the every-slot `plan_root_pins` policy
+was NOT adopted, and Stage 5's checker throw stays abandoned.
+
+**The five inline homes are gone.** All of them:
+
+| was | now |
+|---|---|
+| `spun_support:190` `state_root=(fig_is_upper and j == 0)` | `owes_root(pin=root_pin, onset_index=j)` |
+| `spun_suspension:167` same spelling | same call |
+| `spun_leapbass:94` same spelling | same call |
+| `spun_peer:245` `is_downbeat and fig_is_upper` (`is_downbeat=(j == 0 and not change_pcs)`) | the parameter is now `states_root`, handed the same `owes_root` answer; the `and fig_is_upper` is deleted |
+| `planner/root_pin.py` — a dead `plan_root_pins` | still dead **by design** (it is the every-slot policy, which moves notes); the module's live export is now `stamp_root_pins` |
+
+**The channel, which is what the ruling said was the work** — planner emits, the plan carries,
+the families read, and A009 is respected because nothing in the executor imports the planner:
+
+1. `RootPinRule(voice, windows)` (`common/domain_harmony.py`) with the closed value set
+   `ROOT_PIN_WINDOW_{EVERY,BAR_START,NONE}` (`common/constants_figuration.py`).
+2. `planner.root_pin.stamp_root_pins` owns the per-family table and is called from
+   `formal_planner._finalize_plan` — the one point every model's spans arrive, so no
+   composition model was touched.
+3. `FigurationSpec.root_pin` carries it, the `peer_grammar` precedent exactly.
+4. `realizer.spun_request.window_root_pin` is THE home in the executor: it answers "is this
+   second voice the plan's root voice" (`rule.voice`, which is what `fig_is_upper` stood for)
+   and "is this window pinned" (`rule.windows`, which is what the peer's `change_pcs` test
+   said), and returns the window's `RootPin`. `owes_root` is THE home for the onset.
+5. `render_spun_span` REFUSES a spun span the planner did not stamp. An absent rule would
+   silently owe no root statement, which is a degrade dressed as a default (L030); a spun
+   family added without a row in the table therefore fails on the first compose.
+
+**NOTE-IDENTITY PROVEN, NOT ASSERTED.** 20 pieces composed before and after, lean recipe
+(`--no-pdf --no-annotate --mechanical`): `prelude` C and Am seed 1000 plus C seeds 1001-1008,
+`toccata_prelude` C and Am 1000, `prelude_arch` C and Am 1000, and `invention`, `sinfonia`,
+`duetto` C and Am 1000 as non-spun controls (the imitative Form plans no figuration spans, so
+they prove the new field and the planner chokepoint disturb nothing). The traces confirm all
+five spun families were exercised — dialogue, gesture, parallel, suspension, leapbass; `prelude`
+C/1004 alone carries four of them. **Every `.note` and every `.mid` is byte-identical.** So
+there is nothing for Bob to hear, and no ear check is owed: the finding's own "needs the ear,
+not a byte-neutral wire" line was true of the OTHER wiring, as the ruling says.
+
+Tests: `tests/root_pin_test.py` gains the rule/stamp checks with their reject fixtures (an
+unknown window rule, a rule naming no seated voice, a non-spun span left unstamped, an
+unstamped spun span refused at render); `tests/spun_peer_test.py`'s voice test moved to
+`window_root_pin`, where the voice decision now lives, and gained the mid-bar-window rule check.
+264 targeted tests green; lawcheck 0 on every changed file (the five pre-existing L028 sites in
+the two touched realizer modules were justified by those files' own convention in the same
+commit).
+
+Docs corrected in the same commits: `root_pin.md` Stage 2, `register_authority.md`'s
+"currently dead code" claim and its landed-but-bypassed graveyard entry,
+`register_authority_specs.md` S6 (twice), `prelude_voices.md` S1.0 and §4.8 (S1.0 now inherits
+this rather than building it), and the `RootPin` docstring in `common/domain_harmony.py`.
+
+**Deliberately NOT done, and not reopened:** wiring `plan_root_pins` as built (it pins every
+slot start, moves notes, and is a separate decision the operator has not taken), and
+`root_pin.md` Stage 5's checker throw — `chord_not_stated` remains a warning.

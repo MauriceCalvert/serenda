@@ -628,7 +628,9 @@ Prerequisite: the formal-joint definition landed (post-M4 paper design, appended
   `docs/Tier4_Specs/entry_planner.md`'s realisation-gate section (doc-drift). One canon
   compose in the gate.
 - **S6 obligations**: bass-function line (per-slot `HarmonicSlot` field), arrival pins wire
-  `plan_root_pins`, solver obligation term, `solver_pair._pick`'s relaxable boundary veto
+  `plan_root_pins` — still unwired after #0381, which carried the spun families' OWN onset
+  rule as a `RootPinRule` instead; the every-slot policy moves notes and is what S6 adopts —
+  solver obligation term, `solver_pair._pick`'s relaxable boundary veto
   becomes a ledger-visible decision (design §4.6), delete `complete_understated_slots`,
   unify the D013 dialect. Full evening; the S0 revoicing ear-probe's verdict gates entry
   (design §9.1.11 names the amputation fallback).
@@ -1765,7 +1767,8 @@ trajectory-owned. §5.3's trajectory deletions do not run at any stage.
 
 **S6 — obligations (§8).** Aligned; minor re-scope.
 - The **bass-function line** (per-slot `HarmonicSlot` field, §4.3) IS the authority/support voice's
-  line → survives intact and is core §13.7 work. Arrival pins (`plan_root_pins`), the solver obligation
+  line → survives intact and is core §13.7 work. Arrival pins (`plan_root_pins`, still unwired
+  after #0381 — that wire carried the per-family onset RULE, not the every-slot pins), the solver obligation
   term, and `solver_pair._pick`'s relaxable boundary veto (design §4.6) govern the bass/support → survive.
 - *Re-scope:* the D013 dialect unification and `complete_understated_slots` deletion are voice-agnostic.
   The S0 revoicing ear-probe (design §9.1.11) gates entry as before. Nothing here wired the figure into

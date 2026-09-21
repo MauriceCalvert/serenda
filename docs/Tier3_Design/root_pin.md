@@ -165,6 +165,17 @@ guarantees the pin:
    the low voice takes the pinned root as a hard top term when the figure does not state it. Each
    family lands with a prediction + one compose + the error-delta; first sound-changing stage,
    ear-gated. **✓ landed** (commit 26352484) — seeds 1-24 residual is quality tones only.
+   **✓ WIRED 2026-09-21 (#0381, operator ruling).** It had landed as the EFFECT WITHOUT THE
+   OBJECT: four inline `state_root` spellings in the executor plus a dead fifth in the planner,
+   one decision with five homes (L017). The planner now stamps a per-span `RootPinRule` -- the
+   per-family onset rule as DATA -- which rides the `FigurationSpec` (A009 forbids the executor
+   importing the planner), and `realizer.spun_request.window_root_pin` resolves it into the
+   window's `RootPin`; the four families read that pin and derive nothing. Note-identical BY
+   CONSTRUCTION and proven so: 20 pieces across prelude / toccata_prelude / prelude_arch (all
+   five spun families exercised) and invention / sinfonia / duetto as controls, every `.note`
+   and `.mid` byte-identical. `plan_root_pins` (the EVERY-SLOT policy) is deliberately still
+   unwired: it pins onsets the families do not, so it moves notes, and that stays a separate
+   decision.
 3. **Feasibility ladder** (reassign voice → slow slot → reject cell at draw); folds in the
    `_bar_opens_on_root` playability case. **First slice landed 2026-08-26**: the quality-tone
    weave (`spun_weave`) + the relief statability gate (`relief_schedule`, the ladder acting on

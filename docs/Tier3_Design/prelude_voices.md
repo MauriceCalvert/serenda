@@ -1272,7 +1272,7 @@ INFERENCE (revision 2 arithmetic, in seat geometry): at N=3, with runner seat S,
    - held support and suspension: at the first strike of every window;
    - leaping bass: on the bar's first beat.
 
-   From S1.0 the obligation is carried by a planned `RootPin` per window, with the family's onset rule (#0381). It stays a RANKED key: S13.8 2b showed that hardening a ranked key empties the parallel veto. A bass runner states the root by its seat. Secondaries carry no root obligation.
+   The obligation is carried by a planned `RootPin` per window, with the family's onset rule stamped as a `RootPinRule` on the span (#0381, built on master 2026-09-21; `realizer.spun_request.window_root_pin` resolves it, `owes_root` names the onset). S1.0 re-keys that rule on D011 rather than re-building it. It stays a RANKED key: S13.8 2b showed that hardening a ranked key empties the parallel veto. A bass runner states the root by its seat. Secondaries carry no root obligation.
 3. **Quality ownership.**
    - The runner owns a quality pc its window notes sound (read in-window from the frozen runner, OD-1).
    - Otherwise ONE owner takes it as a ranked want: the principal's family want at N=2 (E). At N>=3 the owner is drawn per quality slot from S0's non-runner carrier shares, stratified by chord-window span (#0404). S0 finds principal and secondary close (under half a bar: principal .16-.29, secondary .14-.20), so neither is a fixed owner.
@@ -1839,7 +1839,7 @@ Built as a sequence of commits, each confirmed by Q1's instruments.
 **Build**
 - `plan_owner_schedule` + OwnerSchedule with the `period_pair` and `even_split` laws; N=2 E preset rows; prelude_arch's phase bank emits the object; `realise_device` takes `owners`.
 - Rank-keyed `span_roles` (top/bass values unchanged); the root obligation keyed on the register-bass principal (D011) in the four families.
-  - **#0381 choice, stated: wire `RootPin` now as a planner pin that carries HEAD's per-family onset rule** (peer: the bar-starting window; held and suspension: every window's first strike; leap: the bar's first beat). The four families read the pin instead of the inline `state_root` flag. It is note-identical by construction and gives one home (L017), per the operator's 2026-09-15 "wire it" ruling. S2's claim order reads the same pins and adds no third home.
+  - **#0381 choice, stated -- and BUILT ON MASTER 2026-09-21 under the operator's own ruling, so S1.0 inherits it rather than building it: wire `RootPin` now as a planner pin that carries HEAD's per-family onset rule** (peer: the bar-starting window; held and suspension: every window's first strike; leap: the bar's first beat). The four families read the pin instead of the inline `state_root` flag. It is note-identical by construction and gives one home (L017), per the operator's 2026-09-15 "wire it" ruling. S2's claim order reads the same pins and adds no third home.
   - Wiring `plan_root_pins` AS BUILT would pin every slot onset, undo the B3 refit (f) and trip the note-identity stop, so its onset rule becomes family data first.
 - TexturePresets `runner_companions_2v`, `leaping_bass_2v`, `arch_2v`; the `texture:` key in the three genre files; `brief_resolver_texture.py`, `ResolvedBrief.texture`, and the refusal of a spun-path Form without texture.
 - `plan_texture` / SpanTexture on every spun and pedal span:
