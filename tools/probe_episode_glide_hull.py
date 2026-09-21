@@ -108,8 +108,35 @@ def _rows(*, genre: str, key: str, seed: int) -> list[dict]:
                         "voice": voice, "band": band, "hull": hull, "pitches": pitches,
                         "span": (min(pitches), max(pitches)),
                         "dp": _dp_window(plan=result.plan, ep=ep, voice=voice, bl=bl),
-                        "seats": episode_bands(episode=ep, scoring=scoring)[voice]})
+                        "seats": episode_bands(episode=ep, scoring=scoring)[voice],
+                        "seams": _seam_targets(plan=result.plan, ep=ep, voice=voice, bl=bl)})
     return out
+
+
+def _target(*, plan, voice: int, bar: int, bl: Fraction) -> int | None:
+    """The SEAT the solved script gives (voice, bar), or None where the genre has no script,
+    the bar is off the piece, or the voice is tacet there."""
+    script = plan.register_script
+    if script is None or voice not in script.bars or not 1 <= bar <= len(script.bars[voice]):
+        return None
+    window = script.window(voice=voice, bar=bar, bar_length=bl, onset=(bar - 1) * bl)
+    return None if window is None else window.target
+
+
+def _seam_targets(*, plan, ep: EpisodeSpec, voice: int,
+                  bl: Fraction) -> tuple[tuple[int | None, int | None], ...]:
+    """((outside, inside), ...) seat pairs at the episode's OPENING and CLOSING boundaries.
+
+    `plan_invariants_register._reach` compares `abs(after.target - before.target)` across a bar
+    boundary against the M4 bound, so these are exactly the two numbers a reach row is built
+    from for this episode."""
+    last: int = ep.start_bar + ep.bars - 1
+    return (
+        (_target(plan=plan, voice=voice, bar=ep.start_bar - 1, bl=bl),
+         _target(plan=plan, voice=voice, bar=ep.start_bar, bl=bl)),
+        (_target(plan=plan, voice=voice, bar=last + 1, bl=bl),
+         _target(plan=plan, voice=voice, bar=last, bl=bl)),
+    )
 
 
 def _dp_window(*, plan, ep: EpisodeSpec, voice: int, bl: Fraction) -> tuple[int, int] | None:
@@ -174,6 +201,36 @@ def _lattice(*, rows: list[dict]) -> None:
           f"(an overlapping span overwrote it): {dirty} of {len(rows)}")
 
 
+_M4_SEQUENCE_WALK_REACH: int = 10
+
+
+def _seam_census(*, rows: list[dict]) -> None:
+    """What the SHARED SEAT SPACE buys, priced at the ledger rows it exists to make meaningful.
+
+    `plan_invariants_register._reach` compares `abs(after.target - before.target)`. Today both
+    span kinds state that target as a chord ROOT. Stating the episode's at the BAND's own centre
+    instead -- the window that measures 20% outside rather than 40% -- moves the episode's target
+    off the lattice its neighbours are on, so the difference across the seam picks up the band's
+    offset from the root and reads as a register move nobody made. `entry_line_seats` records the
+    MIRROR of this experiment (the entry stated in the episode's convention: four spurious
+    `reach 12 > 10` rows on invention C/1000); this is the direction #0515 would take."""
+    today: int = 0
+    banded: int = 0
+    seams: int = 0
+    for r in rows:
+        band_seat: int = round(_centre(r["band"]))
+        for outside, inside in r["seams"]:
+            if outside is None or inside is None:
+                continue
+            seams += 1
+            today += abs(inside - outside) > _M4_SEQUENCE_WALK_REACH
+            banded += abs(band_seat - outside) > _M4_SEQUENCE_WALK_REACH
+    print(f"\nledger REACH rows at an episode boundary, over {seams} provable seams "
+          f"(bound {_M4_SEQUENCE_WALK_REACH}):")
+    print(f"  episode seat stated as a chord ROOT (today):   {today} rows over bound")
+    print(f"  episode seat stated at the BAND's own centre:  {banded} rows over bound")
+
+
 def _centre(window: tuple[int, int]) -> float:
     """A window's midpoint."""
     return (window[0] + window[1]) / 2
@@ -212,6 +269,7 @@ def _report(rows: list[dict]) -> None:
               f"width {dw:.0f}, {ds:.0f}% outside")
         _lattice(rows=dp)
         _anchors(rows=dp)
+        _seam_census(rows=dp)
     realised = [r["span"][1] - r["span"][0] for r in stated]
     hulls = [r["hull"][1] - r["hull"][0] for r in stated]
     print(f"\nmedian REALISED span of an episode-voice: {statistics.median(realised):.0f} semitones, "

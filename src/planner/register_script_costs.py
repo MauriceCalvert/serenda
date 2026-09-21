@@ -120,7 +120,21 @@ def _episode_span(*, episode: EpisodeSpec, frame: RegisterFrame, scoring: Scorin
     an episode meant anything and its seat was stated in a different space from the entry beside
     it. `episode_band_seats` carries the honest width to a chord-ROOT seat, which is the entry's
     space too. Its docstring holds the measurements, including the one that refuted building the
-    window from the skeleton."""
+    window from the skeleton.
+
+    The HOME is still `round(frame.home[v].centre)`, unconverted, and the residual is exactly
+    that (#0515, 2026-09-22). Five inventions, 74 episode-voices: with the band keeping its place
+    the window is 29% outside, and seating each episode at the octave its own band sits in would
+    be 20% -- so the 9 points left are the DP choosing a different octave from `_compute_register`.
+    Converting the home through the band's centre offset by `line_home_seat` (the entry's own
+    conversion, and the fix this finding named on the day it was filed) was BUILT and MEASURED
+    here: it is a NO-OP -- 29% before and after, and the same 14 boundary reach rows -- because
+    the offset is under 6 semitones, the candidates are 12 apart, and the DP's continuity edge
+    decides the octave. It is not kept, so nothing here implies it.
+
+    Closing the last 9 points means pinning the episode to the band's octave, which surrenders
+    the DP's octave choice to `episode_planner_register._compute_register` -- the second arc
+    interpolation this authority exists to REPLACE. That is S3's design question, not a defect."""
     seats_by_voice = episode_bands(episode=episode, scoring=scoring)
     cands = {v: tuple(root for root, _lo, _hi in seats) for v, seats in seats_by_voice.items()}
     return DPSpan(
