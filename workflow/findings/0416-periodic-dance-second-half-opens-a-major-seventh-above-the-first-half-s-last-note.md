@@ -180,3 +180,79 @@ hypothesis the next session no longer has to test.
 a phrase seam 9.1% of the time -- twice his pooled rate); raise the gait span's closing
 anchor (refuted above, it moves away from Bach); or reinstate any physical leap ceiling (the
 `max_leap` excision, ruling 2026-08-31, stands).
+
+## TRACED ONE LEVEL FURTHER: the fault is the BAND, and three ways of moving it are refuted (2026-09-21)
+
+Measured in `planner.cadence_planner_octaves` -- the scope the 2026-09-21 trace corrected this
+finding to -- by instrumenting `_octaves_for` and reading the bands it actually seats in.
+`disposition` stays **open**: the fix needs an input `_octaves_for` does not have, and the one shape
+that supplies it is coupled to a second seat this session could not verify. Nothing here was changed.
+
+### The band, in numbers, across six genre/key probes
+
+| | soprano band at the MEDIAL | soprano band at the FINAL |
+|---|---|---|
+| sarabande / bourree / minuet, Am and C | **(72, 80)** in all six | (65, 73) / (65, 74) |
+
+`arc_planner.register_target` interpolates bar 1 (instrument mid) -> the climax (`register_apex` +/- 3)
+-> the final bar (lower mid). The medial falls in the climb to the apex, so the stamp is seated in
+the arc's **APEX** band. The body is not: the gait seats its melody on `GAIT_MELODY_TARGET_MIDI`
+(67) and its bass on `FIGURATION_LOWER_TARGET_MIDI` (52) -- named constants, not the arc -- and
+`_arch_offset` returns 0 at a span's last bar, so the note before the stamp is the span's own
+register base: the chord root nearest 67, E4 = 64 in Em, G4 = 67 in G.
+
+Inside (72, 80) the medial's leading tone has **exactly one octave available**: D5 = 74 in Em
+(raised to D#5 = 75), F#5 = 78 in G. 74 - 64 and 78 - 67 are the +11 in 78 of 80. That is the whole
+mechanism, and it is a BAND fault, not a target fault.
+
+**The root, one sentence:** the cadence and the gait body are seated by two different register
+authorities that have never been reconciled -- the arc, which is a function of the INSTRUMENT's
+compass and the climax, and the gait's two constants. It is #0417's root at a different seam.
+
+### Three ways of moving it, all refuted here
+
+1. **Seat the cadence by its ARRIVAL note** (the mechanism #0417's fix introduced,
+   `assign_octaves(last_target=...)`). Worked through on all four dance closes: it reproduces every
+   FINAL byte-for-byte, so it is safe -- and it does not move the medial at all, because inside
+   (72, 80) degree 1 of Em has only E5 = 76. A target cannot fix a band that admits one octave.
+2. **Seat every cadence in the piece's CLOSING band** (`register_target` at the last bar, (65, 73)).
+   Fixes C major -- F#4 = 66 is in band, so the seam becomes G4 -> F#4, a -1 step -- and NOT A minor:
+   widening for degree 7 re-admits D5 = 74 at 5 from the centre against D4 = 62 at 7. Half a fix.
+   Worse, it is right only for a GAIT-bodied genre: an imitative genre's body is seated from that
+   same arc band (`entry_planner_registers` reads `register_target`), so its interior cadence already
+   agrees with its body and this would de-synchronise what is currently correct.
+3. **Re-centre the arc band on the genre's own register, keeping the arc's width** (the arc states
+   the SHAPE of the register trajectory; the genre's body states WHERE it sits). This is the one that
+   works on the medial: (72, 80) has half-width 4, so re-centred on 67 it is (63, 71); `fit_register`
+   widens it to (60, 74) for degree 7 in Em, the arrival (degree 1, E) then seats at E4 = 64 and the
+   leading tone at D4 = 62 -> D#4, a **-1 step** from the body's E4. In G major (63, 71) admits F#4 = 66
+   and G4 = 67 directly, also -1. **But it also moves the FINAL soprano**, and on a C-major descent
+   clausula ([4, 4, 3, 2, 1], currently F4 F4 E4 D4 **C5**) the re-centred band drops the arrival to
+   **C4** -- which then takes `_FINAL_BASS_DROP` and the bass grounding down with it. That is the
+   exact class of fault #0417's census caught twice, and it lands in `_DESCENT_TEMPLATES`, whose
+   whole existence (P3) is to stop a long descent folding an octave. Not verified; not attempted.
+
+### What the next session no longer has to do, and what it must
+
+Banked and no longer owed: the mechanism (a band, not a target), its numbers, and the three routes
+above -- do not re-derive any of them. Also do not re-derive the input question: **a dance's body
+register is not in the plan.** Measured on this tree, a dance's `FigurationSpec.gait_variant` carries
+`register_targets = ()` and `bass_targets = ()`; the channel this finding's earlier trace proposed
+(`CadenceSpec.gather_target`) is drawn from a register FRAME and a dance declares no
+`register_slice`, so there is nothing to draw. The gait computes its register at RENDER time from
+the grid plus those two constants.
+
+What remains is the plumbing plus the coupled seat. The plumbing is small and additive: the periodic
+model builds its own cadence specs (`periodic._binary_cadence` -> `cadence_planner.build_cadence_spec`),
+so a `body_register: dict[int, int] | None = None` threaded through `build_cadence_spec` into
+`_octaves_for` reaches the dances without touching any other genre, and the two numbers the periodic
+model would pass are `GAIT_MELODY_TARGET_MIDI` / `FIGURATION_LOWER_TARGET_MIDI` -- the one home of
+those values, so nothing is duplicated (L017). The work is route 3's second half: what the
+re-centred band does to every dance's FINAL soprano, the descent clausula included, which changes the
+last note of 80 pieces and is therefore ear-gated.
+
+Blind Bob, given a sarabande and asked nothing about this finding, named the seam unprompted -- *"the
+tune hurls itself almost an octave upward out of nowhere to reach its cadence note (bars 15 -> 16)"* --
+and read it and #0417's bass joint as ONE fault: **"in both cases the chord tone was chosen and the
+octave was not -- the cadential joint is assembled from harmony, so the line is free to land
+anywhere."** That sentence is this finding and #0417 stated together, from the ear.
