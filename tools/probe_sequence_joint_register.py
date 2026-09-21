@@ -28,7 +28,13 @@ disjoint about half the time (arpeggio <-> exchange, 13/26 and 13/24) against ab
 it does not (14-17%), because the two realisers seat from unrelated register authorities.
 
 Mechanical only: it reports where the registers are, never whether they belong there.
-"""  # lawcheck: M008 a measurement script -- one function per statistic
+"""
+# lawcheck: M008 a measurement script, one function per statistic, reporting a comparison that
+# only means anything if BOTH corpora are read by the SAME code -- splitting it would put the
+# two sides in different modules, which is the thing it exists to avoid. It sat at exactly 80
+# by luck; adding the __main__ guard its ten siblings carry cost one statement and tipped it.
+# Every function stays inside the 30-statement function cap on its own terms.
+  # lawcheck: M008 a measurement script -- one function per statistic
 from __future__ import annotations
 
 import csv
@@ -173,4 +179,6 @@ def report(prefix: str) -> None:
                               flips, key=lambda r: -abs(r[4][0] - r[3][-1]))[:10]))
 
 
-report(prefix=sys.argv[1] if len(sys.argv) > 1 else "du")
+
+if __name__ == "__main__":
+    report(prefix=sys.argv[1] if len(sys.argv) > 1 else "du")
