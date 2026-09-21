@@ -74,7 +74,9 @@ def _gait_bass_candidates(
     open, its last at its close (which may be a weak note under the held last
     bass, not the note on this bass's own onset). The bass is then forced
     imperfect under that seam note (no octave/fifth), so neither span seam can
-    complete a parallel perfect into the abutting cadence stamp.
+    complete a parallel perfect into the abutting cadence stamp. It is ALSO forced
+    consonant there, which refuses the fourth -- measured stricter than Bach and
+    NOT relaxed, because relaxing it alone widens the outer gap (finding 0398).
 
     When *beat.require_root* is set the candidates narrow to the chord ROOT: the
     piece's FIRST sonority is a structural arrival that must plant the root in
@@ -205,8 +207,8 @@ def _seam_bass_position(
     imperfect: list[int] = [
         p for p in range(pl_low, pl_high + 1)
         if p < mel_pos
-        and ((p % 7) + 1) in chord_degrees
-        and (mel_pos - p) % 7 in (2, 5)
+        and ((p % 7) + 1) in chord_degrees  # lawcheck: L028 diatonic-degree wrap (position -> scale degree), an identity not a clock
+        and (mel_pos - p) % 7 in (2, 5)  # lawcheck: L028 diatonic wrap of a vertical interval, an identity not a clock
     ]
     assert imperfect, (
         f"no imperfect chord-tone bass (a third or sixth) fits below seam melody position "
