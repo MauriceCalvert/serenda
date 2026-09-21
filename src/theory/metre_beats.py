@@ -16,10 +16,10 @@ numerator divisible by three" and so made a 3/8 bar ONE dotted-quarter beat wher
 THREE eighth beats -- two beat authorities, feeding the notated-value split there and the
 leaping bass's strike rate here. Settled on the notation convention: a compound numerator is
 6, 9 or 12 (divisible by three AND greater than three). The corpus was asked first and cannot
-settle it -- over J. S. Bach's 71 movements notated 3/8, 116,410 of 127,047 strict notes last
+settle it -- over J. S. Bach's 71 movements notated 3/8, 116,406 of 127,047 strict notes last
 at most an eighth (0.916) against a true compound 6/8's 71,668 of 79,320 (0.904) -- so note
-length does not distinguish the two. `rhythm_split` now imports `is_compound_metre` like this
-module does, and there is one authority.
+length does not distinguish the two. `rhythm_split` now takes both the beat and the grouping
+from `theory.metre`, as this module does, and there is one authority.
 """
 from __future__ import annotations
 

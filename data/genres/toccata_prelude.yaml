@@ -33,8 +33,8 @@ metre:               [4, 4]
 #
 # WHY 3/8 IS OUT, stated as what the code would actually do (operator ruling 2026-09-21 closing
 # #0476; the B1a reasoning printed here until then was false and is not restored). 3/8 is a SIMPLE
-# TRIPLE metre -- three eighth beats to the bar, `theory.metre.is_compound_metre`, and since #0476
-# that is the ONE beat authority the engine has. `realizer.spun_leapbass` strikes every beat
+# TRIPLE metre -- three eighth beats to the bar, per `theory.metre.is_compound_metre`, which since
+# #0476 every reader of the beat takes its answer from. `realizer.spun_leapbass` strikes every beat
 # (`theory.metre_beats.beat_onsets_in_range`), so a 3/8 toccata-prelude would strike THREE eighths a
 # bar: a bass moving in eighths under the running line. That is the interlocked-engine texture
 # (break plan B1b), which the operator retired by ear on 2026-09-16 -- so the exclusion stands

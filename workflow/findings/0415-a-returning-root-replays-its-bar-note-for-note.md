@@ -86,7 +86,10 @@ an A/B.
 Repro for the session: `prelude_Bb_1` bars 1, 5 and 24 are identical in onset, pitch and duration;
 `prelude_Eb_5` bars 1 and 19.
 
-**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+**READY FOR CODE — SPENT, 2026-09-21.** It was: the ruling above was taken end to end, built and
+censused, and the census refuted it as sufficient. Do not pick this line up again as stated; read
+the session measurement below first, which says what a next ruling has to choose between. The
+premise of the finding is confirmed and stands.
 
 ## Session measurement 2026-09-21 -- the ruled fix was BUILT, MEASURED and REVERTED
 

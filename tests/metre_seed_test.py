@@ -42,6 +42,7 @@ from composition_model.device_schedule_metre_palette import mined_metres
 from output.beam_units import level_step, primary_span
 from output.rhythm_split import beat_length
 from planner.peer_rhythm_source import profiled_metres
+from theory.metre import beat_length as theory_beat_length
 
 _SIXTEENTH: Fraction = Fraction(1, 16)
 # The stub genre fields, one per pool. `_MOTION` mirrors the `prelude` genre (motion_preludes pool,
@@ -249,16 +250,16 @@ def check_3_8_is_metre_complete_in_the_notation_tables() -> None:
     assert level_step((3, 8), 2) == Fraction(3, 8)
 
 
-def check_the_two_beat_authorities_agree_on_every_composable_metre() -> None:
-    """THE REJECT FIXTURE for #0476: `output.rhythm_split.beat_length` (the notated-value split)
-    and `theory.metre.beat_length` (the bass rhythm, via `theory.metre_beats`) must return the
-    same beat for every metre the composer can draw. They disagreed about 3/8 alone -- one
-    private grouping test against the shared one -- and nothing caught it."""
-    from theory.metre import beat_length as theory_beat_length
+def check_the_notation_beat_is_the_theory_beat_on_every_composable_metre() -> None:
+    """THE ANTI-FORK GUARD for #0476. `output.rhythm_split.beat_length` (the notated-value
+    split, and the beam grouper's beat) now DELEGATES to `theory.metre.beat_length` (the
+    leaping bass's beat, via `theory.metre_beats`), so this passes by construction today --
+    it exists to fail the moment someone restates the formula here and the two drift again,
+    which is exactly how 3/8 came to be read two ways with nothing catching it."""
     for metre in _ALL_PRELUDE_METRES + ((12, 8), (3, 2)):
         assert beat_length(metre) == theory_beat_length(metre), (
             f"{metre[0]}/{metre[1]}: the notation layer says {beat_length(metre)} and theory "
-            f"says {theory_beat_length(metre)} -- one grouping authority, not two (#0476)")
+            f"says {theory_beat_length(metre)} -- one beat authority, not two (#0476)")
 
 
 def check_a_metre_with_no_table_still_throws() -> None:

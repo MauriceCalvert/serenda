@@ -10,11 +10,28 @@ theory because the planner and the output edge may both only import DOWN.
 
 
 def metronome_unit(metre: tuple[int, int]) -> tuple[str, int]:
-    """(beat-unit name, dots) for *metre*."""
+    """(beat-unit name, dots) for *metre*.
+
+    THIS IS NOT `theory.metre.is_compound_metre` AND MUST NOT BE MADE INTO IT.
+    The test below groups 3/8 with the compound metres on purpose: it answers
+    the FELT beat -- what a conductor beats and what the mark prints -- and 3/8
+    is felt one-in-a-bar (the BWV 935/938 "little prelude" manner). That
+    reading is the operator's EAR, twice: Andante dotted-quarter 56 "brisk"
+    (2026-08-25) and the 6/8 / 9/8 "half speed" refusal that re-anchored every
+    compound metre on 3/8's pace (2026-09-17). `planner.tempo` dispatches its
+    density span on this, and `tests/tempo_term_test.py` and
+    `tests/metre_seed_test.py` both pin 3/8 as that anchor.
+
+    `is_compound_metre` answers a different question -- how the NOTATED bar
+    groups -- and reads 3/8 as simple triple, three eighth beats. Finding #0476
+    (operator ruling 2026-09-21) settled that grouping question for the value
+    split and the leaping bass, and deliberately did not reach this one: the
+    two layers disagree about 3/8 because they are not asking the same thing.
+    """
     assert isinstance(metre, tuple) and len(metre) == 2, (
         f"metre must be a (numerator, denominator) tuple, got {metre!r}"
     )
-    if metre[1] == 8 and metre[0] % 3 == 0:
+    if metre[1] == 8 and metre[0] % 3 == 0:  # lawcheck: L028 a numerator is a COUNT of denominator units -- its divisibility by three, one unit, no clock
         return "quarter", 1
     if metre[1] == 2:
         return "half", 0

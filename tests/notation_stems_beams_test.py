@@ -155,3 +155,31 @@ class CheckBeams:
         if len(staves) > 1:
             assert all(t.cross_staff for t in crossed)
             assert all(t.beam_positions is not None for t in crossed)
+
+
+class Check38BeamsAsSimpleTriple:
+    """#0476, settled 2026-09-21: 3/8 is SIMPLE TRIPLE, so the notation beat is the EIGHTH.
+    The beam tables are untouched by that (one primary group from the barline, no within-bar
+    sixteenth break), but group construction reads the beat from `rhythm_split`, so the rest
+    a beam may bridge shrinks from the whole bar to one eighth -- 3/4's behaviour halved."""
+
+    def check_a_contiguous_run_still_beams_across_the_whole_bar(self) -> None:
+        """POSITIVE: the primary span is still the bar, so six contiguous sixteenths are ONE
+        group. A beat that narrowed the GROUPS as well as the rest-bridge would split this."""
+        notes = _sixteenths(0, _f(0), 6, _HIGH, _HIGH_DEG)
+        stream, _, tags, _ = _resolve(notes, total_bars=1, metre=(3, 8))
+        groups = {t.beam_group for n, t in zip(stream, tags) if not n.is_rest}
+        assert groups == {0}, f"3/8 beams one group from the barline, got {groups}"
+
+    def check_a_rest_crossing_the_eighth_breaks_the_beam(self) -> None:
+        """THE REJECT FIXTURE. Two sixteenths separated by a rest that crosses the eighth
+        boundary must NOT beam together. Under the retired compound reading the 3/8 bar was
+        ONE beat, so the bridge spanned the whole bar and these two were beamed."""
+        notes = [
+            a_note(pitch=72, onset=_f(0), duration=_f(1, 16), voice=0, degree=1),
+            a_note(pitch=74, onset=_f(1, 8), duration=_f(1, 16), voice=0, degree=2),
+        ]
+        stream, _, tags, _ = _resolve(notes, total_bars=1, metre=(3, 8))
+        groups = [t.beam_group for n, t in zip(stream, tags) if not n.is_rest]
+        assert groups == [None, None], (
+            f"a beam bridged the eighth over a rest in 3/8: {groups}")

@@ -12,12 +12,11 @@ split greedily within its beat.
 Rests are stricter: no syncopated spans, and dotted rests only in compound
 metres (simple-metre urtext splits a dotted span into plain rests).
 
-WHICH METRES ARE COMPOUND is `theory.metre.is_compound_metre`'s answer and is
-imported, never restated (A007, L017). This module carried a second, private
-`is_compound` that disagreed with it about 3/8 -- finding #0476, settled on the
-notation convention (numerator 6/9/12 is compound; 3 is simple triple, three
-eighth beats to the bar). `theory.metre_beats` is the third reader of the same
-answer and has always imported it; now all three agree.
+THE BEAT is `theory.metre.beat_length`'s answer, and the compound/simple
+grouping behind it is `is_compound_metre`'s; both are imported here, never
+restated (A007, L017). This module carried a second, private `is_compound` that
+disagreed about 3/8 -- finding #0476, settled on the notation convention (a
+compound numerator is 6, 9 or 12; 3 is simple triple, three eighth beats).
 
 This is deliberately NOT `theory.metre.split_to_valid`: that helper serves
 the composition grid (VALID_DURATIONS, no whole/dotted-half symbols) and
@@ -27,6 +26,7 @@ must never perform (D008). Here every split is exact or asserts.
 
 from fractions import Fraction
 
+from theory.metre import beat_length as _metre_beat_length
 from theory.metre import is_compound_metre
 
 # Engravable symbols, value -> (MusicXML type name, dots), largest first.
@@ -98,33 +98,31 @@ _REST_SPANS: dict[tuple[int, int], frozenset[tuple[Fraction, Fraction]]] = {
 
 
 def beat_length(metre: tuple[int, int]) -> Fraction:
-    """The NOTATED beat in whole-note units: the denominator unit, a DOTTED unit in a
-    compound metre. The grouping question is `theory.metre.is_compound_metre`'s and is
-    asked there, never restated here (A007, L017) -- this adds only the A003 refusal for a
-    metre with no split table of its own.
+    """The NOTATED beat in whole-note units -- `theory.metre.beat_length`'s answer, with
+    this layer's A003 refusal for a metre that has no split table of its own. The value is
+    not recomputed here and the compound/simple grouping is not re-decided (A007, L017).
 
     A private `is_compound` stood here and read "/8 with a numerator divisible by three",
-    which made 3/8 COMPOUND and its bar ONE beat, while `theory.metre` reads the same metre
-    as SIMPLE TRIPLE and its bar as three. Two beat authorities, disagreeing about one
-    metre, feeding the beat split here and the bass rhythm there: finding #0476, settled
-    2026-09-21 on the notation convention -- a compound numerator is 6, 9 or 12 (divisible
-    by three AND greater than three); 3 is simple triple, whose beat is the denominator
-    unit. The corpus cannot settle it and was asked: over J. S. Bach's 71 movements
-    notated 3/8, 116,410 of 127,047 strict notes last at most an eighth (0.916) and 3,111
-    span the whole bar or more (0.024) -- against a true compound 6/8's 71,668 of 79,320
-    (0.904) and 2,132 (0.027) over 55 movements. The two profiles are the same to within a
-    percentage point, so note length does not distinguish 3/8 from a compound metre; the
-    convention does.
+    which made 3/8 COMPOUND and its bar ONE dotted-quarter beat, while `theory.metre` reads
+    the same metre as SIMPLE TRIPLE and its bar as three eighths. Two beat authorities over
+    one metre, feeding the notated split here and the leaping bass's strike rate there:
+    finding #0476, settled 2026-09-21 on the notation convention -- a compound numerator is
+    6, 9 or 12 (divisible by three AND greater than three); 3 is simple triple, whose beat
+    is the denominator unit. The corpus was asked first and cannot decide it: note length
+    does not separate 3/8 from a true compound 6/8 (the census is in the finding).
 
-    BEAMING is unaffected and always was: `beam_units._PRIMARY_STARTS` gives 3/8 a single
-    primary group from the barline and `_SECONDARY_STEP` gives it no within-bar sixteenth
-    break, both stated as data in their own tables (A003). A 3/8 bar therefore still beams
-    as one group -- it is only the notated VALUE that now reveals the eighth."""
+    BEAMING MOVES WITH IT, and that is the point rather than a side effect. `beam_units`
+    takes its beat from HERE, and `_joins` lets a beam bridge an internal rest only within
+    one beat. The beam TABLES are untouched -- `_PRIMARY_STARTS[(3, 8)]` is still a single
+    primary group from the barline and `_SECONDARY_STEP[(3, 8)]` still breaks no sixteenth
+    inside the bar (A003) -- so a 3/8 bar still beams as one group; what narrows is the
+    rest-bridge, from the whole bar to one eighth. That is 3/4's behaviour halved: 3/4 has
+    the same single primary group and bridges a rest only within its quarter beat."""
     assert metre in _NOTE_SPANS, (
         f"metre {metre} has no beat-split table -- add it to "
         f"rhythm_split._NOTE_SPANS (A003)"
     )
-    return Fraction(3 if is_compound_metre(metre=metre) else 1, metre[1])
+    return _metre_beat_length(metre)
 
 
 def symbol_for(duration: Fraction) -> tuple[str, int]:

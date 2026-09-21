@@ -1215,9 +1215,13 @@ reader must SEE the downbeat.
   compound numerator is 6, 9 or 12. So a 3/8 bar's VALUES now reveal the
   eighth and its rows mirror 3/4's halved (a quarter on beats 1-2; attacked,
   the quarter syncopating from beat 2), exactly as 3/2's mirror 3/4's doubled.
-  Its BEAMING is unchanged and lives in its own tables (section 3.6): one
-  primary group from the barline, no within-bar sixteenth break. Beat split
-  and beam grouping are different questions with different tables.
+  Its beam TABLES are unchanged and stay in section 3.6 -- one primary group
+  from the barline, no within-bar sixteenth break -- so a 3/8 bar still beams
+  as one group. Its beam GROUPING does move, because group construction reads
+  the beat from this layer: a beam bridges an internal rest only within one
+  beat, so in 3/8 that bridge narrows from the whole bar to one eighth. This is
+  3/4's behaviour halved, 3/4 having the same single primary group and a
+  quarter-beat bridge.
 - **Ties across the barline** are mandatory for a sound crossing the bar
   (section 3.9); D008-clean per section 2.6.
 - **Dotted rhythms** spelled to the beat; a dot carrying a note across a beat

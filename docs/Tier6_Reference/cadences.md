@@ -323,8 +323,9 @@ realisation per metre, not assume one.
 - **4/4, 2/2 (duple):** the reference shapes; suspensions on the half-bar.
 - **3/4 (triple):** the cadenza re-bars so the tonic lands on a downbeat dotted
   minim; the **hemiola** is *native* here (the 2-bar cadential hemiola).
-- **3/8, 6/8, 9/8, 12/8 (compound):** the dance/fast genres. Each needs its own
-  re-barring of the cadenza — currently **absent** (only 3/4 and 4/4 exist).
+- **3/8 (simple triple — #0476), 6/8, 9/8, 12/8 (compound):** the dance/fast
+  genres. Each needs its own re-barring of the cadenza — currently **absent**
+  (only 3/4 and 4/4 exist).
 - **2/4:** light dances. Also absent.
 
 A cadence template is therefore a `(schema, metre)` pair, as the repo already

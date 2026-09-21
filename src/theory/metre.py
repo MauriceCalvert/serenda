@@ -66,11 +66,13 @@ def bar_and_beat(onset: Fraction, metre: tuple[int, int]) -> tuple[int, Fraction
 
 def is_compound_metre(metre: tuple[int, int]) -> bool:
     """True for a compound metre, whose beat is a dotted note spanning THREE
-    sub-units (6/8, 9/8, 12/8, 6/16 ...). Simple triple 3/8 (a single beat,
-    numerator 3) is NOT compound. This grouping decides where the metrical
-    accents fall for the strong-beat helpers below."""
+    sub-units (6/8, 9/8, 12/8, 6/16 ...). Simple triple 3/8 is NOT compound:
+    its numerator is 3, so its bar is THREE eighth beats, not one dotted-quarter
+    beat (#0476, operator ruling 2026-09-21 -- `output.rhythm_split` read it the
+    other way until then and was the only reader that did). This grouping decides
+    where the metrical accents fall for the strong-beat helpers below."""
     num, den = metre
-    return den in (8, 16) and num % 3 == 0 and num > 3
+    return den in (8, 16) and num % 3 == 0 and num > 3  # lawcheck: L028 a numerator is a COUNT of denominator units -- its divisibility and its size, one unit, no clock
 
 
 def has_half_bar(metre: tuple[int, int]) -> bool:
