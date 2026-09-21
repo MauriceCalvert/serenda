@@ -41,6 +41,11 @@ canonical_views, not here.
 There is no tVoice table and no tNote.voice column. The corpus records ACTUATORS and
 the notes they produce; a voice is an inference the corpus does not make.
 
+tBuildInput is the corpus's record of what the build READ, as tDerivation is its record of
+what CODE read it (#0473). One row per catalogue or rule YAML, keyed by basename, holding
+that file's sha256 at build time. The source roster is NOT in it -- tFile.sha256 and
+tFileReject.sha256 already hold it file by file, and `canonical_inputs` compares those.
+
 tGenre is the one table on no arrow of the chain: a REFERENCE table, seeded from
 genre_vocabulary.yaml by create_schema before anything else is written. It exists so the
 genre columns can be gated against a declared vocabulary instead of holding whatever a
@@ -117,6 +122,19 @@ CREATE TABLE tDerivation (
     version TEXT NOT NULL,
     ran_at  TEXT NOT NULL,
     UNIQUE (pass, version)
+) STRICT;
+
+-- What the build READ, beside what CODE read it (#0473). A tDerivation row names a pass
+-- and its version; nothing named the inputs, so a catalogue or rule-YAML edit left the
+-- smart build reading CURRENT and certify green. One row per such file, keyed by its
+-- basename. The source ROSTER is deliberately absent: tFile.sha256 and tFileReject.sha256
+-- already record it file by file, and a second copy would be a second source of truth.
+CREATE TABLE tBuildInput (
+    name       TEXT    PRIMARY KEY,
+    sha256     TEXT    NOT NULL,
+    derivation INTEGER NOT NULL REFERENCES tDerivation(ID),
+    CHECK (name <> ''),
+    CHECK (LENGTH(sha256) = 64)
 ) STRICT;
 
 CREATE TABLE tFile (

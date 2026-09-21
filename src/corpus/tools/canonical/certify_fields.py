@@ -182,6 +182,14 @@ RULES: tuple[FieldRule, ...] = (
     _r("tDerivation", "version", domain=_TEXT_NONEMPTY.format(c="version")),
     _r("tDerivation", "ran_at", domain=_TEXT_NONEMPTY.format(c="ran_at")),
 
+    # ---- tBuildInput: what the build READ, as tDerivation is what CODE read it (#0473).
+    # One row per catalogue or rule YAML, keyed by basename; the digest is the same sha256
+    # shape tFile carries, and certify invariant 17 compares it against the file on disk.
+    _r("tBuildInput", "name", domain=_TEXT_NONEMPTY.format(c="name")),
+    _r("tBuildInput", "sha256", domain="length(x.sha256) = 64"),
+    _r("tBuildInput", "derivation",
+       domain="EXISTS (SELECT 1 FROM tDerivation d WHERE d.ID = x.derivation)"),
+
     # ---- tFile: one MIDI file somebody made, identified by PATH (E2/O3).
     _r("tFile", "ID", domain="x.ID > 0"),
     _r("tFile", "path", domain=_TEXT_NONEMPTY.format(c="path")),

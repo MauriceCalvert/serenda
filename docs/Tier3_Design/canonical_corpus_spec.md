@@ -603,10 +603,12 @@ partition over `tEncoding` tick windows, count crosschecks over `tSource`/`tTrac
 sampled re-load determinism — described a battery written for the retired shape. The
 entity-model repoint wrote `canonical_certify` fresh rather than porting it, and the older
 `certify_*` modules were then left unregistered and unreachable; the operator ruled them
-DELETED, loss accepted, on 2026-07-31. **Finding 0222 is the record**, and it names the four
-rules that are now permanently unchecked — sha256 re-verification, the file-side note
-denominator, an independent junk/doubt classification, and any parser-independent read of a
-source. Do not read the list below as a superset of the old one. It is what runs.
+DELETED, loss accepted, on 2026-07-31. **Finding 0222 is the record**, and it named four
+rules as permanently unchecked — sha256 re-verification, the file-side note denominator, an
+independent junk/doubt classification, and any parser-independent read of a source. **The
+first of those came back as invariant 17 (#0473)**, which re-hashes every source against
+`tFile.sha256`; the other three stand. Do not read the list below as a superset of the old
+one. It is what runs.
 
 Half the old battery is gone because the entity chain makes its questions UNASKABLE rather
 than merely passing: a note reaches its file down one foreign-key path, so "a note in two
@@ -617,7 +619,10 @@ green checks now, they are malformed. Keeping them would have read as coverage.
    declared in `source_exclusions.yaml` — and never both loaded and refused. A file that
    vanishes between the roster and the corpus is the failure the reject table exists to
    prevent. *(This gate compares NAMES on disk against paths in the DB. It does not open
-   any file, and it does not check that an excluded file was left unloaded.)*
+   any file, and it does not check that an excluded file was left unloaded.)* **Invariant
+   17 is the content half of the same question and deliberately overlaps this one**: a
+   source edited in place, or a path stored in a non-canonical spelling, is invisible here
+   because `os.path.basename` splits on both separators.
 2. **Junk and doubt are exclusive.** No note carries both a `tNoteJunk` and a
    `tNoteReleaseDoubt` row. Junk means the note should not sound; doubt means a real note
    was read imperfectly (§5/§8.6). This was a schema CHECK while both lived on `tNote`;
@@ -634,9 +639,10 @@ green checks now, they are malformed. Keeping them would have read as coverage.
    the corpus would otherwise assert an elision it cannot show.
 
    **What this gate does NOT do** (finding 0222): it never checks that the file at that path
-   is the file that was loaded. `tFile.sha256` is stored and is checked only for LENGTH
-   (invariant 11); nothing re-hashes it. And its span comes from the STORED notes, so it
-   cannot see a note the loader never stored.
+   is the file that was loaded, and its span comes from the STORED notes, so it cannot see a
+   note the loader never stored. The first half is no longer a gap in the BATTERY — invariant
+   17 re-hashes every source against `tFile.sha256` (#0473) — but it remains one in this
+   invariant, which re-reads whatever is at the path now.
 4. **No unit metre.** No `tMovement.time_num` and no `tMovementMetre.num` is 1. A
    numerator-1 signature is an ANACRUSIS marker, never a metre (E13, finding 0220) — it is
    how an Allemande came to be served in 1/16.
@@ -754,6 +760,38 @@ green checks now, they are malformed. Keeping them would have read as coverage.
       table mixes two calibrations of labels that get compared with each other.
 
 ---
+
+15. **Ordinal identity** and 16. **genre vocabulary** are implemented and numbered in
+    `canonical_certify` (`certify_identity.py`, `certify_genre.py`); their prose has never
+    been written into this section.
+
+17. **Build inputs** (`canonical_inputs.py`, finding 0473). The corpus was built from a
+    roster, a catalogue and a set of rule YAMLs; `tDerivation` recorded only the CODE that
+    read them. So a `.mid` added, removed, renamed or edited in place, an edit to
+    `bach_catalogue.yaml`, or an edit to `movement_rules.yaml` / `selection_rules.yaml` /
+    `operator_pins.yaml` / `source_identity.yaml` / `gm_instruments.yaml` /
+    `source_exclusions.yaml` / `genre_vocabulary.yaml` all left every version matching: the
+    smart build planned CURRENT and this gate passed. **On 2026-09-21 it passed a corpus
+    whose 1,823 `tFile.path` values were all in the wrong form** — a rebuild launched with a
+    forward-slashed `--sources` — because invariant 1 compares basenames.
+
+    Two sources, one question, and neither is a new copy of the other. The ROSTER is read
+    back out of `tFile.sha256` and `tFileReject.sha256`, which the loader already stores
+    file by file; fingerprinting it into a table as well would be a second source of truth
+    (#0261). The catalogue and the rule YAMLs leave no other trace, so their digests are
+    stamped into **`tBuildInput`** at build time, under a derivation stamp of their own
+    (`inputs`). The gate demands: every offered source is held at the same bytes and the
+    same PATH, and every fingerprinted file hashes to what was stamped.
+
+    A corpus with **no `tBuildInput`** is a VIOLATION, not an ABSENT report — the treatment
+    invariant 16 gives a missing `tGenre`, for the same reason: it is not an earlier stage
+    of the build, it is a corpus whose currency cannot be judged at all. `build_plan` reads
+    the identical facts and answers REBUILD, so the driver deletes and rebuilds rather than
+    leaving the gate to fail on whichever invariant the new values happened to break.
+
+    Cost, measured over the 1,935-file Bach roster (33.4 MB): **121 ms** to hash every
+    source, against 42 ms to merely stat them. The smart build stays cheap to run at any
+    time, which is its whole point.
 
 ## 11. Tests
 

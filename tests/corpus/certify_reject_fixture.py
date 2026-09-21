@@ -23,6 +23,7 @@ from certify_fixture import catalogue_path
 from schema_fixture import stripped_ddl
 from corpus.tools.canonical import canonical_views
 from corpus.tools.canonical.canonical_certify import certify
+from corpus.tools.canonical.canonical_inputs import digest_of, stamp_inputs
 from corpus.tools.canonical.canonical_schema import seed_genres
 
 
@@ -47,11 +48,16 @@ def _corpus(tmp_path) -> tuple[str, str, str]:
                  "VALUES (1, 'BWV', '781', 'Invention', 'keyboard')")
     conn.execute("INSERT INTO tDerivation (ID, pass, version, ran_at) "
                  "VALUES (1, 'load', 'test', ?)", (RAN_AT,))
-    # A REAL 64-char digest, not 'x': invariant 11 declares the length, and a fixture
-    # that calls itself green has to be one.
+    # The file's REAL digest, not a 64-zero placeholder: invariant 11 declares the length,
+    # invariant 17 (#0473) compares the VALUE against the source on disk, and a fixture
+    # that calls itself green has to be a corpus the gate can actually certify.
     conn.execute("INSERT INTO tFile (ID, path, work, source, sha256, ppq, midi_format, "
                  "imported, derivation) VALUES (1, ?, 1, 'bwv', ?, 480, 1, ?, 1)",
-                 (path, "0" * 64, RAN_AT))
+                 (path, digest_of(path), RAN_AT))
+    # The input fingerprint, after the hand-written tDerivation row so this one takes its
+    # own id: invariant 17 reads it, and a corpus without it is one that cannot say what
+    # it was built from.
+    stamp_inputs(conn, ran_at=RAN_AT)
     conn.execute("INSERT INTO tMovement (ID, file, ordinal, ordinal_authority, title, "
                  "title_authority, genre, time_num, time_den, metre_authority, "
                  "key_authority, preferred, preference_reason, derivation) VALUES "

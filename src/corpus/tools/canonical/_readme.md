@@ -25,8 +25,13 @@ is elided at load and then dropped (E5/E6).
   `(work, ordinal)` sets (E18), decided by a data-driven rule engine with a stored reason.
 - `canonical_decorate.py` + `decorate_*.py` — phase 8, the deterministic Tier-1 layer.
 - `canonical_interpret.py` + `interpret_*.py` — phase 9, the calibrated Tier-2 layer.
-- `canonical_certify.py` — phase 7, the mandatory gate, run LAST: ten structural invariants
-  in the module itself plus three layer gates — `certify_fields.py` (inv 11, field
+- `canonical_inputs.py` — what the build READ (#0473): the roster read back out of
+  `tFile`/`tFileReject`, and the catalogue and rule YAMLs stamped into `tBuildInput`. The
+  derivation stamps record CODE versions only, so an input change used to leave the smart
+  build reading CURRENT and the gate green. One module, three readers: the build stamps,
+  `canonical_currency` plans on it, certify gates it (inv 17).
+- `canonical_certify.py` — phase 7, the mandatory gate, run LAST: eleven structural invariants
+  (inv 1-10 and inv 17, the last supplied by `canonical_inputs`) plus three layer gates — `certify_fields.py` (inv 11, field
   discipline), `certify_decoration.py` (inv 13), `certify_interpret.py` (inv 14). Never
   omitted. *(The older `certify_*` battery — agreement, counts, junk, structure, selection,
   loss, recount, determinism — was written for the retired `tSource`/`tEncoding`/`tTrack`
@@ -37,7 +42,10 @@ is elided at load and then dropped (E5/E6).
 - `canonical_schema.py`, `canonical_views.py` (`vMovement`, the header/membership surface),
   `canonical_dbio.py`, `canonical_constants.py`.
 - `movement_rules.yaml`, `selection_rules.yaml`, `source_exclusions.yaml`, `operator_pins.yaml`,
-  `gm_instruments.yaml` — the rules as data.
+  `gm_instruments.yaml`, `source_identity.yaml`, `genre_vocabulary.yaml` — the rules as data.
+  Every one of them is listed in `canonical_inputs.RULE_FILES` and fingerprinted into
+  `tBuildInput`, so an edit to any of them forces a rebuild instead of passing unseen. Adding
+  a rule YAML without adding it there is a violation of invariant 17, not a silence.
 
 There is deliberately no `vPiece` view and no voice surface: a stale reader fails loudly
 rather than misjoining, and voice separation is refused work, not deferred work.

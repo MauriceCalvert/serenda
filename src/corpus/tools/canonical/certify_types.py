@@ -49,6 +49,10 @@ IDENTITY_INVARIANT: int = 15
 # YAML, the movement column, the work column -- so it is declared here for the same reason
 # the three above are.
 GENRE_INVARIANT: int = 16
+# The build's INPUTS (#0473): the roster, the catalogue and the rule YAMLs, against what
+# the build read. Declared here rather than in `canonical_inputs` because that module is
+# also the BUILD's stamping side, and the gate's number belongs with the other gates'.
+INPUTS_INVARIANT: int = 17
 
 
 def scalar(conn: sqlite3.Connection, sql: str) -> int:

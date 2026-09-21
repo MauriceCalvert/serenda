@@ -11,10 +11,12 @@ corpse -- the operator adjudicates that, never this driver (the rebuild-collisio
 The from-scratch chain itself lives in `canonical_full_build` (split under M008); the
 phases stay SEPARATELY INVOCABLE (`canonical_decorate`, `canonical_interpret_cli`), and
 this driver is those entry points made automatic: the stamps decide, instead of the
-operator remembering. The stamps record CODE versions only, so no change to the build's
-INPUTS is visible to them (#0473): a source file added, removed, renamed or changed in place,
-or an edit to the catalogue or the rule YAMLs, plans CURRENT and certify then fails --
-delete canonical.db yourself and the rebuild branch reads the new inputs.
+operator remembering. The stamps record CODE versions; `canonical_inputs` records what that
+code READ (#0473), so a source added, removed, renamed or edited in place, or an edit to
+`bach_catalogue.yaml` or to a rule YAML, now plans REBUILD and says which input moved. It
+used to plan CURRENT and leave certify to fail on whatever the new values happened to
+break. **A corpus built before the input stamp existed cannot say what it read, so the
+first run after that landed plans REBUILD once, by design.**
 
 Certify is invoked separately (build_canonical.cmd runs it after EVERY convergence,
 including a no-op one) so the gate can never be "included" and quietly weakened: the plan
@@ -59,7 +61,7 @@ def converge(*, sources_dir: str, db_path: str) -> None:
         f"corpse. Converging over either would be the rebuild-collision hazard -- if no "
         f"other session is running, delete {db_path} AND its sidecars, then re-run.")
     conn = canonical_dbio.connect(db_path)
-    plan = build_plan(conn)
+    plan = build_plan(conn, sources_dir=sources_dir)
     logger.info("corpus state: %s -- %s", plan.action.upper(), plan.reason)
     if plan.action == REBUILD:
         conn.close()

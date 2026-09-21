@@ -20,6 +20,7 @@ The harness that builds the breakable corpus lives in `certify_reject_fixture`
 from __future__ import annotations
 
 import os
+import sqlite3
 
 from canonical_fixture import RAN_AT, make_file, off, on
 from certify_fixture import catalogue_path
@@ -175,3 +176,51 @@ def check_inv11_accepts_a_grid_measured_from_the_notated_origin(tmp_path) -> Non
                   "rawOffset = 0.125, Offset = 0.125")
     assert not _broken(result, 11), [
         f"{v.subject}: {v.message}" for v in result.violations if v.invariant == 11]
+
+
+def check_inv17_rejects_a_source_edited_in_place(tmp_path) -> None:
+    """#0473's centre: invariant 1 compares BASENAMES and opens no file, so a source
+    rewritten after the build certified GREEN. Invariant 17 reads `tFile.sha256` back
+    against the bytes on disk, which is the only question that can catch it."""
+    db_path, sources, exclusions = _corpus(tmp_path)
+    make_file(os.path.join(sources, "bwv0781.mid"),
+              tracks=[[on(72), off(72, t=480)], [on(55), off(55, t=480)]])
+    result = certify(db_path=db_path, sources_dir=sources, exclusions_path=exclusions,
+                     catalogue_path=catalogue_path(tmp_path))
+    assert _broken(result, 17)
+    assert not _broken(result, 1), "invariant 1 cannot see this, which is why 17 exists"
+
+
+def check_inv17_rejects_a_changed_rule_file(tmp_path) -> None:
+    """A catalogue or rule-YAML edit after the build. The STAMP is doctored rather than the
+    file -- the comparison is symmetric, and a test may not rewrite the checkout's own
+    `selection_rules.yaml`."""
+    result = _run(tmp_path, "UPDATE tBuildInput SET sha256 = '" + "0" * 64 + "' "
+                            "WHERE name = 'selection_rules.yaml'")
+    assert _broken(result, 17)
+
+
+def check_inv17_rejects_a_corpus_that_never_recorded_its_inputs(tmp_path) -> None:
+    """A corpus with no `tBuildInput` rows cannot say which catalogue or rule files it was
+    built from. That is a VIOLATION, not an ABSENT report -- the same treatment invariant
+    16 gives a missing tGenre, and for the same reason: it is not an earlier stage of the
+    build, it is a corpus whose gate has nothing to check against."""
+    result = _run(tmp_path, "DELETE FROM tBuildInput")
+    assert _broken(result, 17)
+
+
+def check_inv17_rejects_a_source_path_stored_in_a_non_canonical_form(tmp_path) -> None:
+    """The 2026-09-21 near-miss, as a fixture. A rebuild launched with a forward-slashed
+    `--sources` stored every path as `E:/Music/midi/Bach` + a backslash + the name;
+    `os.path.basename` splits on both separators, so invariant 1 saw nothing and certify
+    passed it GREEN. Invariant 17 compares the PATH, so the spelling has to be the one the
+    build would store."""
+    db_path, sources, exclusions = _corpus(tmp_path)
+    conn = sqlite3.connect(db_path)
+    conn.execute("UPDATE tFile SET path = REPLACE(path, ?, ?)", (os.sep, "/"))
+    conn.commit()
+    conn.close()
+    result = certify(db_path=db_path, sources_dir=sources, exclusions_path=exclusions,
+                     catalogue_path=catalogue_path(tmp_path))
+    assert _broken(result, 17)
+    assert not _broken(result, 1), "invariant 1 compares basenames, so it passes this"

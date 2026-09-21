@@ -27,11 +27,11 @@ import datetime
 import logging
 import os
 
-import yaml
-
-from corpus.tools import canonical as _canonical_pkg
 from corpus.tools.canonical import canonical_dbio, canonical_schema, canonical_views
 from corpus.tools.canonical.canonical_decorate import decorate_all
+from corpus.tools.canonical.canonical_inputs import (CATALOGUE_PATH, EXCLUSIONS_PATH,
+                                                     PACKAGE_DIR, excluded_names,
+                                                     source_path, stamp_inputs)
 from corpus.tools.canonical.canonical_interpret import interpret_all
 from corpus.tools.canonical.canonical_quantise import quantise_all
 from corpus.tools.canonical.canonical_select import select_preferred
@@ -43,27 +43,28 @@ from corpus.tools.canonical.source_rules_load import load_movement_rules
 
 logger = logging.getLogger("canonical_build")
 
-# The canonical/ package owns its rule YAMLs and sits four levels under the repo root;
-# both are read off the INSTALLED package, not off this script's location.
-_PKG = os.path.dirname(os.path.abspath(_canonical_pkg.__file__))
-_CATALOGUE = os.path.normpath(os.path.join(
-    _PKG, "..", "..", "..", "..", "docs", "Tier6_Reference", "bach_catalogue.yaml"))
+# The canonical/ package owns its rule YAMLs and the catalogue sits four levels under the
+# repo root; both are anchored in `canonical_inputs`, off the INSTALLED package rather than
+# this script's location, because the FINGERPRINT and the BUILD must read the same files or
+# the fingerprint proves nothing (#0473).
 
 
 def source_roster(*, sources_dir: str, exclusions_path: str) -> tuple[str, ...]:
-    """Every .mid under sources_dir minus the declared exclusions."""
+    """Every .mid under sources_dir minus the declared exclusions.
+
+    Paths are absolute and normalised (`canonical_inputs.source_path`), so `tFile.path` does
+    not depend on how the operator spelled `--sources`: a forward-slashed source directory
+    once stored 1,823 paths in a form the default invocation would have read as 1,823
+    changed files, and certify passed it green because invariant 1 compares basenames.
+    """
     assert os.path.isdir(sources_dir), f"source directory not found: {sources_dir!r}"
-    with open(exclusions_path, encoding="utf-8") as handle:
-        raw = yaml.safe_load(handle)
-    assert isinstance(raw, dict) and isinstance(raw.get("exclusions"), list), (
-        f"{exclusions_path}: expected a mapping with an 'exclusions' list")
-    excluded = {str(e["file"]) for e in raw["exclusions"]}
+    excluded = excluded_names(exclusions_path)
     names = sorted(n for n in os.listdir(sources_dir) if n.lower().endswith(".mid"))
     missing = excluded - set(names)
     assert not missing, (
         f"{exclusions_path} excludes files absent from {sources_dir}: "
         f"{sorted(missing)} -- fix the roster, it must mirror reality.")
-    return tuple(os.path.join(sources_dir, n) for n in names if n not in excluded)
+    return tuple(source_path(sources_dir, n) for n in names if n not in excluded)
 
 
 def _report_load(report) -> None:
@@ -82,17 +83,20 @@ def _report_load(report) -> None:
 
 def build(*, sources_dir: str, db_path: str) -> None:
     ran_at = datetime.datetime.now().isoformat(timespec="seconds")
-    paths = source_roster(sources_dir=sources_dir,
-                          exclusions_path=os.path.join(_PKG, "source_exclusions.yaml"))
-    logger.info("load: %d sources, catalogue %s", len(paths), _CATALOGUE)
+    paths = source_roster(sources_dir=sources_dir, exclusions_path=EXCLUSIONS_PATH)
+    logger.info("load: %d sources, catalogue %s", len(paths), CATALOGUE_PATH)
     conn = canonical_dbio.create_db(db_path=db_path)
     canonical_schema.create_schema(conn)
+    # BEFORE the load, not after: the stamp says what this build is about to read, and a
+    # build that died mid-load must not leave a corpus claiming inputs it never finished
+    # reading. It is written first so a half-built DB is refused by the fingerprint too.
+    stamp_inputs(conn, ran_at=ran_at)
     report = load_paths(
         conn, paths=paths, ran_at=ran_at,
-        rules=load_movement_rules(os.path.join(_PKG, "movement_rules.yaml")),
-        instruments=load_instrument_map(os.path.join(_PKG, "gm_instruments.yaml")),
-        catalogue_path=_CATALOGUE,
-        identities=load_identities(os.path.join(_PKG, "source_identity.yaml")))
+        rules=load_movement_rules(os.path.join(PACKAGE_DIR, "movement_rules.yaml")),
+        instruments=load_instrument_map(os.path.join(PACKAGE_DIR, "gm_instruments.yaml")),
+        catalogue_path=CATALOGUE_PATH,
+        identities=load_identities(os.path.join(PACKAGE_DIR, "source_identity.yaml")))
     _report_load(report)
     conn.commit()
     logger.info("quantise")
@@ -100,8 +104,9 @@ def build(*, sources_dir: str, db_path: str) -> None:
     conn.commit()
     logger.info("quality")
     quality = measure_quality(conn)
-    sel = select_preferred(conn, rules_path=os.path.join(_PKG, "selection_rules.yaml"),
-                           pins_path=os.path.join(_PKG, "operator_pins.yaml"),
+    sel = select_preferred(conn,
+                           rules_path=os.path.join(PACKAGE_DIR, "selection_rules.yaml"),
+                           pins_path=os.path.join(PACKAGE_DIR, "operator_pins.yaml"),
                            ran_at=ran_at, quality=quality)
     # A build cannot have a PREVIOUS winner to differ from: create_db refuses an existing
     # target and create_schema demands an empty DB, so every tMovement here was written by

@@ -13,6 +13,7 @@ import sqlite3
 import mido
 
 from corpus.tools.canonical.canonical_dbio import mint_derivation
+from corpus.tools.canonical.canonical_inputs import stamp_inputs
 from corpus.tools.canonical.canonical_schema import create_schema
 from corpus.tools.canonical.file_plan import plan_file
 from corpus.tools.canonical.file_writer import write_file
@@ -59,6 +60,11 @@ def load_into(conn: sqlite3.Connection, path: str, *, number: str = "781",
     read-only by path, and a gate that could write is not a gate) runs the same merged pass
     rather than a second hand-rolled one. One definition of "load a fixture" (A007).
     """
+    # The INPUT fingerprint (#0473) is part of a built corpus, not an extra: certify
+    # invariant 17 reads it, and a fixture that stopped short of it would describe a state
+    # the build never leaves behind. It stamps the REAL package YAMLs, which is what this
+    # fixture really does read (`_RULES`, `_INSTRUMENTS` above).
+    stamp_inputs(conn, ran_at=RAN_AT)
     derivation = mint_derivation(conn, pass_name="load", version="test", ran_at=RAN_AT)
     conn.execute("INSERT INTO tComposer (ID, name) VALUES (1, 'J. S. Bach')")
     conn.execute("INSERT INTO tCatalog (catalog, composer) VALUES ('BWV', 1)")

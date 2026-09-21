@@ -34,6 +34,16 @@ when its layer has not been written -- a canonical DB before decoration is a rea
     inv 14 interpretation coherence: the Tier-2 layer agrees with Tier 1
     inv 15 ordinal identity: does a movement's ordinal index its work? (0253/0254)
     inv 16 genre vocabulary: both genre columns gated against tGenre
+    inv 17 build inputs: the roster, catalogue and rule YAMLs are the ones built from
+
+inv 17 is the CONTENT half of inv 1 and the reason #0473 was filed. Inv 1 asks whether
+every source NAME is accounted for; it opens no file, so a source edited in place, an edit
+to `bach_catalogue.yaml` or to a rule YAML, and a re-spelled source path are all invisible
+to it. On 2026-09-21 a rebuild launched with a forward-slashed `--sources` stored every
+path in a non-canonical form and this gate passed it GREEN. Inv 17 reads `tFile.sha256`
+and `tFileReject.sha256` back against the roster on disk, and `tBuildInput` back against
+the catalogue and rule files; a corpus with no `tBuildInput` cannot say what it read and is
+a violation rather than an ABSENT report, exactly as inv 16 treats a missing tGenre.
 
 inv 15 is the newest and its own existence is the finding. Certify was GREEN with a
 foreign work admitted under BWV 988's number, a five-note "Prelude" preferred over a
@@ -55,11 +65,10 @@ import logging
 import os
 import sqlite3
 
-import yaml
-
 from corpus.tools.canonical.canonical_constants import (DURATION_DOUBT_MAX, JUNK_MAX,
                                                         METRE_MIN_NUMERATOR)
 from corpus.tools.canonical.canonical_dbio import connect_ro
+from corpus.tools.canonical.canonical_inputs import check_inputs, excluded_names
 from corpus.tools.canonical.certify_decoration import check_decoration
 from corpus.tools.canonical.certify_fields import check_fields
 from corpus.tools.canonical.certify_genre import check_genre
@@ -76,12 +85,12 @@ logger = logging.getLogger("canonical_certify")
 def certify(*, db_path: str, sources_dir: str, exclusions_path: str,
             catalogue_path: str) -> CertifyResult:
     conn = connect_ro(db_path)
-    excluded = _excluded(exclusions_path)
+    excluded = excluded_names(exclusions_path)
     violations: list[Violation] = []
     for check in (_inv1_roster, _inv2_junk_exclusive, _inv3_actuator_reread,
                   _inv4_no_unit_metre, _inv5_one_preferred_per_set,
                   _inv6_preferred_not_junk, _inv7_no_empty_parents, _inv8_stamped,
-                  _inv9_refusals_named, _inv10_no_vpiece):
+                  _inv9_refusals_named, _inv10_no_vpiece, check_inputs):
         violations += check(conn, sources_dir=sources_dir, excluded=excluded)
     reports = _reports(conn)
     # The LAYER gates. Each takes only the connection and returns its own reports, because
@@ -106,15 +115,6 @@ def certify(*, db_path: str, sources_dir: str, exclusions_path: str,
     reports += said
     conn.close()
     return CertifyResult(violations=tuple(violations), reports=tuple(reports))
-
-
-def _excluded(path: str) -> frozenset[str]:
-    assert os.path.isfile(path), f"exclusion roster not found: {path!r}"
-    with open(path, encoding="utf-8") as handle:
-        raw = yaml.safe_load(handle)
-    assert isinstance(raw, dict) and isinstance(raw.get("exclusions"), list), (
-        f"{path}: expected a mapping with an 'exclusions' list")
-    return frozenset(str(entry["file"]) for entry in raw["exclusions"])
 
 
 def _scalar(conn: sqlite3.Connection, sql: str) -> int:

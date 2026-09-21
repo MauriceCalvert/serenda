@@ -9,11 +9,14 @@ REM corpus is current, interpret alone (about 13 min) for a Tier-2 code change, 
 REM interpret for a Tier-1-decoration change, and a from-scratch rebuild (deleting the
 REM file first) only when Tier 1 itself is stale or the file is not a canonical corpus.
 REM A -journal/-wal sidecar refuses outright: another session mid-write, or a crashed
-REM writer -- you adjudicate, the driver never guesses. The stamps record CODE versions
-REM only, so no INPUT change is visible to them (#0473): a source added, removed, renamed or
-REM changed in place, or an edit to bach_catalogue.yaml or the canonical rule YAMLs, reads
-REM CURRENT and certify then fails. After any of those, delete %ROOT%\corpus\canonical.db
-REM yourself, then re-run. Certify is the MANDATORY final gate and runs after EVERY convergence, no-op
+REM writer -- you adjudicate, the driver never guesses. The stamps record CODE versions;
+REM since #0473 the build ALSO records what that code READ, so an INPUT change now plans
+REM REBUILD and names what moved: a source added, removed, renamed or changed in place, or
+REM an edit to bach_catalogue.yaml or to any canonical rule YAML. You no longer delete the
+REM DB by hand for those -- the driver's REBUILD branch does it. A corpus built before the
+REM input fingerprint existed cannot say what it read, so the FIRST run after that landed
+REM plans REBUILD once, by design.
+REM Certify is the MANDATORY final gate and runs after EVERY convergence, no-op
 REM included -- never omit it, never trust a DB whose certify step did not run green.
 REM
 REM The phase list changed with E17. Load, identify and segment were three passes over a

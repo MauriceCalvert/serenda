@@ -95,7 +95,19 @@ tInstrument        (ID, name)
 tActuatorInstrument(actuator PK → tActuator, instrument → tInstrument)
 
 tGenre             (genre PK, container)                   reference table, not on the chain
+tBuildInput        (name PK, sha256, derivation → tDerivation)
+                                                            what the build READ (#0473)
 ```
+
+`tBuildInput` is the corpus's record of what the build READ, as `tDerivation` is its record
+of what CODE read it. One row per catalogue or rule YAML the chain consumes, keyed by
+basename and holding that file's `sha256` at build time. It exists because the derivation
+stamps record versions only, so an edit to `bach_catalogue.yaml` or to a rule YAML left the
+smart build reading CURRENT and certify green (#0473). The source ROSTER is deliberately NOT
+in it — `tFile.sha256` and `tFileReject.sha256` already hold it file by file, and a second
+copy would be a second source of truth; `canonical_inputs` compares those columns instead.
+**Certify invariant 17** gates both halves, and `canonical_currency.build_plan` answers
+REBUILD on the same evidence.
 
 `tGenre` is the genre VOCABULARY, seeded from `src/corpus/tools/canonical/genre_vocabulary.yaml`
 by `create_schema` before anything else is written. It sits on no arrow of the chain: it exists
@@ -444,13 +456,16 @@ All operator, 2026-07-30, unless noted.
   an empty schema, so nothing can have been preferred beforehand and the flag was inert. It
   is removed too. Re-selecting over a built corpus needs a NEW entry point.
 
-  The second half of the original claim was also wrong. `tFile.path` + `sha256` do not pin
-  the files: `sha256` is STORED and never re-verified against disk. `certify_fields` checks
-  only that it is 64 characters long, and invariant 3 re-reads whatever is at the path NOW
-  without asking whether it is the file that was loaded. The sampled re-hash that once made
-  the claim true lived in `certify_determinism.py` and went with the rest. So a re-selection
-  would re-read the files, but nothing would tell it — or anyone — that they are the same
-  files. Nothing else consumes the metrics.
+  The second half of the original claim was wrong when it was written and is now TRUE again.
+  For a year `tFile.path` + `sha256` did not pin the files: `sha256` was STORED and never
+  re-verified against disk, `certify_fields` checked only that it was 64 characters long, and
+  invariant 3 re-read whatever was at the path NOW without asking whether it was the file that
+  was loaded — the sampled re-hash that once made the claim true lived in
+  `certify_determinism.py` and went with the rest. **Certify invariant 17 restores it
+  (#0473)**: `canonical_inputs` re-hashes every offered source and compares it to
+  `tFile.sha256` / `tFileReject.sha256`, by full PATH, at 121 ms for the whole 1,935-file
+  roster. So a re-selection would re-read the files, and the gate now does tell it they are
+  the same files. Nothing else consumes the metrics.
 
 - **E15** — a movement's title is taken in the order **catalogue → MIDI track name →
   filename**. No source covers the corpus, so the order is what matters, not a choice

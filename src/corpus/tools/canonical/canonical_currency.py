@@ -5,6 +5,8 @@ The corpus proves its own currency through `tDerivation`: every pass stamps
 code that would run it says exactly what a re-run must redo. The chain is ordered, so the
 first stale pass decides the plan -- everything after it is rebuilt on the new input anyway:
 
+    any INPUT changed, or unfingerprinted     ->  REBUILD (the roster, the catalogue or a
+                                                   rule YAML moved under Tier 1)
     load / quantise / select stale or missing  ->  REBUILD (Tier 1 is built from scratch,
                                                    entire or not at all; the driver deletes
                                                    the file and starts over)
@@ -13,6 +15,14 @@ first stale pass decides the plan -- everything after it is rebuilt on the new i
     interpret stale                            ->  INTERPRET (phase 9 alone; one pass, not
                                                    a re-import of 1,884 sources)
     everything matches                         ->  CURRENT (nothing to run)
+
+The stamps used to be the WHOLE decision, and that was the blind spot #0473 named: they
+record the CODE that ran, never what it ran ON. A source added to the roster, a source
+edited in place, an edit to `bach_catalogue.yaml` or to any rule YAML left every version
+matching, so the driver logged CURRENT over a corpus built from inputs that no longer
+existed. `canonical_inputs` supplies the other half -- the roster read back out of
+`tFile`/`tFileReject`, the rule files out of `tBuildInput` -- and any difference is
+REBUILD, because Tier 1 reads those inputs and Tier 1 is built entire or not at all.
 
 The plan trusts the stamps; it is not the proof. `canonical_certify` remains the mandatory
 gate after every convergence, and a half-written corpus that kept its stamps fails THERE --
@@ -24,6 +34,9 @@ import sqlite3
 from dataclasses import dataclass
 
 from corpus.tools.canonical.canonical_decorate import DECORATE_PASS, DECORATE_VERSION
+from corpus.tools.canonical.canonical_inputs import (EXCLUSIONS_PATH, INPUTS_PASS,
+                                                     INPUTS_VERSION, excluded_names,
+                                                     input_differences)
 from corpus.tools.canonical.canonical_interpret import INTERPRET_PASS, INTERPRET_VERSION
 from corpus.tools.canonical.canonical_quantise import QUANTISE_PASS, QUANTISE_VERSION
 from corpus.tools.canonical.canonical_select import SELECT_PASS, SELECT_VERSION
@@ -53,13 +66,30 @@ def latest_stamp(conn: sqlite3.Connection, pass_name: str) -> str | None:
     return None if row is None else str(row[0])
 
 
-def build_plan(conn: sqlite3.Connection) -> BuildPlan:
-    """Compare every pass's latest stamp against its code version; first stale pass wins."""
+def build_plan(conn: sqlite3.Connection, *, sources_dir: str) -> BuildPlan:
+    """Compare every pass's stamp against its code version AND every input against disk.
+
+    `sources_dir` is not optional and has no default: a plan computed without the roster is
+    the plan #0473 is about, and one that could be asked for by omitting an argument would
+    be asked for."""
     has_derivation = conn.execute(
         "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'tDerivation'"
         ).fetchone()
     if has_derivation is None:
         return BuildPlan(REBUILD, "no tDerivation table: not a canonical corpus")
+    stamped_inputs = latest_stamp(conn, INPUTS_PASS)
+    if stamped_inputs != INPUTS_VERSION:
+        return BuildPlan(REBUILD, (
+            f"the input fingerprint is stamped {stamped_inputs or 'NEVER'} against code "
+            f"{INPUTS_VERSION}: this corpus cannot say which catalogue and rule files it "
+            f"was built from (#0473), so its currency cannot be judged and it is rebuilt"))
+    changed = input_differences(conn, sources_dir=sources_dir,
+                                excluded=excluded_names(EXCLUSIONS_PATH))
+    if changed:
+        return BuildPlan(REBUILD, (
+            f"{len(changed)} build input(s) moved under the corpus: {'; '.join(changed[:3])}"
+            f" -- Tier 1 reads the roster, the catalogue and the rule YAMLs, and it is "
+            f"rebuilt entire or not at all"))
     for pass_name, version in ((LOAD_PASS, LOAD_VERSION), (QUANTISE_PASS, QUANTISE_VERSION),
                                (SELECT_PASS, SELECT_VERSION)):
         got = latest_stamp(conn, pass_name)
