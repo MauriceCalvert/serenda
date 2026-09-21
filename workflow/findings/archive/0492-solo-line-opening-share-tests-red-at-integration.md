@@ -2,19 +2,135 @@
 id: 492
 slug: solo-line-opening-share-tests-red-at-integration
 severity: medium
-scope: tests/solo_line_line_test.py (the cello prelude's opening-cell and line-join share bands)
+scope: tests/solo_line_line_test.py -- the gates of the SUPERSEDED cell path. No composed note is affected.
 disposition: superseded
 rules: []
 blocked_by: []
 ---
 
-# Four `solo_line_line_test` cases are red on master, integrated that way
+# `solo_line_line_test` is red on master -- and it is neither four cases nor four bands
 
-> **CLOSED `superseded` 2026-09-21 — read the `## Resolution` at the foot first.** The title and the
-> problem statement below are the historical record and they MIS-STATE the scope: these checks gate
-> `draw_line`, whose only caller in the repository is the test file itself, so no composed note is
-> affected. The bands are Bach's and are right; what is superseded is the framing that they gate
-> live output.
+> **CLOSED `superseded`. Read `## Corrected 2026-09-22` immediately below, then the
+> `## Resolution` at the foot.** Everything between them is the historical record, and its first
+> hundred lines MIS-STATE this three ways: the COUNT (eleven, not four), the SHAPE (four distinct
+> failure modes, of which "a share just outside its band" is the smallest), and the SCOPE (these
+> checks gate `draw_line`, whose only caller in the repository is the test file itself, so no
+> composed note is affected). The bands themselves are Bach's own and are right; nothing here was
+> ever widened.
+
+## Corrected 2026-09-22: eleven, in FOUR distinct modes, and the mover is `2c46a9a4`
+
+Re-measured on `s/f0492-record` rebased on master `e9092bc5` (i.e. after `s/f0491-repeat` landed,
+which changes `solo_line_top._floor` and so does touch this path):
+
+```
+.venv\Scripts\python.exe -m pytest tests\solo_line_line_test.py -q
+11 failed, 54 passed in 387.41s
+```
+
+65 parametrisations: 27 carry `[1007-C]`, 27 carry `[1009-F]`, 11 are unparametrised.
+
+### The four failure modes, named for what they are
+
+**1. Band drift -- TWO cases, both `[1007-C]`.** The only mode the `## Problem` statement describes,
+and it is 2 of 11, not 4 of 4.
+
+| check | measured | the family's band | short by |
+|---|---|---|---|
+| `a_leap_lands_where_the_family_lands[1007-C]` | a `-2` leap lands on a chord tone **0.775** | [0.786, 0.860], off 425 of Bach's own intervals | 0.011 |
+| `a_cell_opens_where_the_family_opens[1007-C]` | a non-anchor cell opens 0 steps above its root **0.229** | [0.236, 0.309] | 0.007 |
+
+`#0491`'s `_floor` moved neither: the same two numbers the 2026-09-21 measurement below records. The
+assertion stops at its first failing token, so the `+2` leap (0.6458 against [0.6789, 0.7566]) shows
+only in that table, never in a run.
+
+**2. An EMPTY draw population, asserted loudly -- EIGHT checks, all `[1009-F]`.** BWV 1009 in F draws
+**0 of 200 seeds**, every one refused at window 257 (bar 86). Since `5fbbfd8c2` the population is
+asserted once where it is built, so all eight inherit one message and ship the input they reject:
+
+```
+1009 in F: the cell path drew 0 of 200 seeds, so every check reading them measures nothing --
+no line leaves window 257 (bar 86) for the one after it: every cell the family offers there ends
+where nothing the family plays can follow, or leaves the bar without one of its two anchors
+```
+
+`every_draw_keeps_every_rule`, `every_bar_sounds_the_bass_it_stands_on`,
+`every_figure_window_reaches_the_roof_it_is_drawn_under`,
+`a_repeat_never_crosses_a_bar_line_or_a_root_change`,
+`every_cell_is_a_family_shape_realised_by_the_grammar`, `a_leap_lands_where_the_family_lands`,
+`a_cell_opens_where_the_family_opens`, `the_notes_tile_the_piece_and_carry_their_degree`. Five of
+these were previously GREEN over that empty set and three died of a bare `ZeroDivisionError` or
+`IndexError`. **Nothing about the line changed when they went red; the gate stopped lying.**
+
+**3. A refusal RATE twenty times its ceiling -- `a_seed_no_line_joins_is_rare_and_says_so[1009-F]`.**
+`200 of 200` against `DRAWS // 20` = 10. Not a share outside a band by a hundredth but a categorical
+structural refusal, and the same fact as mode 2 read from the other side.
+
+**4. GREEN over a population of ZERO -- 18 of the 27 `[1009-F]` parametrisations.** All eighteen are
+`check_the_moves_sit_inside_the_drawn_habits_bands`, 3 habits x 6 (context, place) pairs; 27
+`[1009-F]` are collected and 9 are red, so the 18 that "pass" are exactly these. It reads `_drawn`
+rather than `_draws` and so inherits no refusal. The population is measured, not inferred -- counted
+through the file's own `_drawn` at its own `_HABIT_DRAWS`:
+
+| case | BWV 1007 habit | BWV 1008 habit | BWV 1009 habit | `_draws` at 200 |
+|---|---|---|---|---|
+| `[1009-F]` | **0 drawn / 40** | **0 drawn / 40** | **0 drawn / 40** | **0 drawn / 200** |
+| `[1007-C]` | 39 drawn / 40 | 39 drawn / 40 | 39 drawn / 40 | 195 drawn / 200 |
+
+So it is not a thin population being skipped by the check's own contract: on `[1009-F]` it is
+**exactly zero on all three habits**, and eighteen parametrisations report green for it. The 18
+matching `[1007-C]` parametrisations gate a real population and their green means something.
+`check_the_moves_sit_inside...` is left reading `_drawn` deliberately, because `no_line_joins` needs
+refusals returned as data; making these eighteen loud would cost that and add no signal. **Recorded
+because nothing else records it** -- a check green over nothing is not a passing check.
+
+### The mover is `2c46a9a4`, proved by running its parent
+
+`2c46a9a4` -- *"feat(cello-prelude): S3i/M4/S21 the surface WOVEN"*, 2026-09-20 -- is where `[1009-F]`
+went from a halved refusal to a total one. Its own commit message declares it: *"CONSEQUENTLY SIX
+TESTS IN tests/solo_line_line_test.py FAIL, and they are not flaky. S21 superseded the CELL path
+while leaving it gated [...] R10's stage S5 [...] is the work that resolves them."* What it deleted
+is `solo_line_top_reach`, S19.4's filter that held a roof to what the family's cells could span: the
+weave PLACES its roof and needs no filter, the cell path still has to span one.
+
+Run on its parent `19980283` in a scratch worktree, the whole file reads **`4 failed, 61 passed in
+395.26s`** -- this finding's four names, with this finding's own numbers to the digit:
+
+```
+FAILED check_a_leap_lands_where_the_family_lands[1007-C]
+FAILED check_a_cell_opens_where_the_family_opens[1007-C]
+FAILED check_a_cell_opens_where_the_family_opens[1009-F]      0.2097918096545413 vs low 0.23616636920839998
+FAILED check_a_seed_no_line_joins_is_rare_and_says_so[1009-F] 102 of 200, at windows 251/257/242 (bars 84/86/81)
+```
+
+`9d76aa95`, the tip this was filed against, is an ancestor of `2c46a9a4` and reads the same four. So
+the two `[1007-C]` bands PRE-DATE the weave and are S17/S18's, as originally diagnosed; the nine
+`[1009-F]` reds are the weave's; and `5fbbfd8c2` turned five silent greens and three tracebacks into
+honest failures. No single commit is the mover of all eleven, and that is itself the point: this is
+two faults under one id.
+
+### The two halves, and who owns each
+
+**Half one -- the nine `[1009-F]` reds (modes 2 and 3).** Owner: build item **S5** of
+`docs/Tier3_Design/cello_prelude_rules_layer.md`, S21.9's synthesis -- keep the cell as the generator
+and make the strands WEIGHTS on it rather than pitches it must strike. Nothing short of that draws a
+1009 seed: its figure window IS its notated beat, so its 261 windows hold exactly ONE cell each and
+that cell must carry both anchors and still seam to its neighbours, where 1007's half-bar window
+gives two cells to do it with. S5 is **necessary and not sufficient** on its own (S11); #0513's
+held-figure half was built on the WEAVE, so it neither needed S5 nor supplied it.
+
+**Half two -- `cell_opens[1007-C]` (mode 1).** Owner: the **owed S13.7 ruling**, `assignee: operator`
+in character, NOT S5. It is an anchor-conditioned population judged against an unconditioned family
+reference, and `cello_prelude.md` S14.7.9 puts the question in his terms: *is exclusivity a real cost
+we accept, or does the clock need to admit a root sounding that is not a clock strike?* Three checks
+now convict the same thing. The one honest alternative -- re-mining an anchor-CONDITIONED opening and
+arrival reference -- needs a new leaf in `data/mined/cello_preludes/cells.yaml` and a change to
+`tools/mine_cello_prelude_cells.py`, and it is that same ruling that authorises it, because
+re-deriving a reference so a test passes is indistinguishable from widening it.
+**`leap_lands[1007-C]` rides with half two but is NOT the same mechanism**: it takes no population
+split at all. What costs it is the reaching -- a cell pinned at both ends by planned anchors spends
+its leaps travelling rather than stating a broken chord.
+
 
 ## Problem
 
@@ -56,11 +172,14 @@ to do with it.
 
 ## Repro
 
-From a checkout at or after `9d76aa95`:
+From a checkout at or after master `e9092bc5`:
 
 ```
 .venv\Scripts\python.exe -m pytest tests\solo_line_line_test.py -q
 ```
+
+Expect **11 failed, 54 passed**, about 6m30s. It is red on purpose and may NOT be made green here:
+see `workflow/todo.md` § *Master ships RED TESTS on purpose*.
 
 ## Not caused by #0490
 
@@ -182,7 +301,7 @@ deleting `solo_line_top_reach`, which filtered a roof by what the family's cells
 PLACES its roof and needs no filter, the cell path still has to span one. `cello_prelude.md` S21.8
 already records "20 of 20 in this branch".
 
-### Why it stays open, and who owns it
+### Why it could not be closed by a number, and who owns it (2026-09-21)
 
 The repair is not a number. It is `cello_prelude.md` **S21.9**'s synthesis -- keep the cell as the
 generator and make the strands WEIGHTS on it rather than pitches it must strike -- which is the rules
@@ -205,7 +324,7 @@ finding's conclusion is untouched. `tests/solo_line_line_test.py` was run on tha
 band was right, the line is the regression, and it cannot go green until the pooled surface is
 restored.
 
-## Resolution — SUPERSEDED 2026-09-21: the premise is right and the SCOPE is wrong
+## Resolution — SUPERSEDED: the BANDS are right; the count, the shape and the scope were wrong
 
 Closed `superseded`, not fixed and not `wontfix`. Everything this finding measured about the BANDS
 stands — they are Bach's own, nothing was widened, the line is the regression. What is superseded is
@@ -223,12 +342,26 @@ tests/solo_line_line_test.py:40:  from composition_model.solo_line_line import R
 tests/solo_line_line_test.py:82:  out.append(draw_line(...))        <- the only call
 ```
 
-`solo_line.py` composes with `draw_weave` (line 178). Every remaining mention of `solo_line_line` in
-production code — `solo_line.py:21`, `solo_line_clock.py:10` and `:17`, `solo_line_top.py:28` — is a
-**docstring**, not an import. `solo_line_reach.py` has no reader at all. So the 11 red checks refuse
-a library, and **no composed note is affected by any of them**. That is a materially different
-finding from "four `solo_line_line_test` cases are red on master, integrated that way", which reads
-as a live gate on live output.
+`solo_line.py` composes with `draw_weave`. Every remaining mention of `solo_line_line` in production
+code -- `solo_line_clock.py:10` and `:17`, `solo_line_top.py:28`, `solo_line.py`'s own docstring --
+is prose. So the 11 red checks refuse a library, and **no composed note is affected by any of them**.
+That is a materially different finding from "four `solo_line_line_test` cases are red on master,
+integrated that way", which reads as a live gate on live output.
+
+**Two claims in this paragraph were wrong when it was written, and are repaired at source on
+`s/f0492-record` rather than only here (2026-09-22).** It said every remaining mention was a
+docstring "not an import": `solo_line.py` in fact still IMPORTED `draw_habit`, `load_cell_grammar`
+and `load_seams`, and still computed a dead `cell = beat_length(...)`, all four residue of the cell
+path and all four dead to pyflakes. That is why `src/composition_model/_readme.md` claimed
+`solo_line_seam.py` and `solo_line_cell_grammar.py` were "still read by the live path" -- they were
+not. Cutting the four makes the claim greppable: `load_cell_grammar` and `load_seams` now have **no
+caller outside `tests/solo_line_line_test.py`**, the Form's transitive import closure excludes
+`solo_line_line`, `solo_line_cell_chain`, `solo_line_cell_pick`, `solo_line_cell_realise`,
+`solo_line_move` and `solo_line_seam` entire, and **no promoted cell-grammar file** --
+`line_cells.yaml`, `line_moves.yaml`, `line_habits.yaml`, `line_realise.yaml`, `line_seam.yaml` --
+**is read when a piece composes**. It also said `solo_line_reach.py` "has no reader at all": that
+file does not exist, nor does `solo_line_new_shape.py`, and the readme named both. Corrected there
+in the same commit.
 
 ### 2. Confirmed unmoved, and confirmed not to be made green
 
@@ -256,10 +389,33 @@ on master**: `check_the_strands_sit_on_the_slots_the_model_gives_them[1009-F]` a
 prelude's live work and is now carried in **#0491**, with the branch's own effect on it measured
 there. The dead path's eleven-failure noise is precisely what kept this from being noticed.
 
+### 5. Amended 2026-09-22 (`s/f0492-record`): the record, not the verdict
+
+The verdict of 2026-09-21 stands unchanged and was re-measured, not re-argued. What this pass adds,
+because a reader coming to the file top-down met a refuted sentence first and the correction a
+hundred lines later:
+
+- The **count and the SHAPE**, which no section had corrected: eleven, in **four distinct failure
+  modes**, of which "a share just outside its band" is two cases and the smallest. See
+  `## Corrected 2026-09-22`.
+- The **mover**, named nowhere until now: `2c46a9a4`, proved by running its parent `19980283`, where
+  the whole file reads `4 failed, 61 passed` with this finding's own numbers to the digit.
+- The **two halves split and pointed at different owners.** §3 above and `## Why it could not be
+  closed by a number` both hand everything to S5. Half two does not go there:
+  `cell_opens[1007-C]` is the **owed S13.7 ruling** on an anchor-conditioned population judged
+  against an unconditioned reference, which is the operator's call, not a build item.
+- The **zero-population greens measured** rather than inferred: 0 drawn of 40 on all three habits.
+- Two **false statements in §1 repaired at source**, not merely annotated: `solo_line.py`'s four dead
+  cell-path residues, and a readme naming two modules that do not exist.
+
 ### What replaces this finding
 
-Nothing new was filed. The live half is #0491 (the weave's per-slot gate and the repeat-run law) and
-the structural half is build item **S5**, already written up in
-`docs/Tier3_Design/cello_prelude_rules_layer.md` §7 and `cello_prelude.md` S21.9. **Not to be
-re-proposed, unchanged and now with a second reason:** widening any band in this file, splitting the
-population a different way, or dropping `("1009", "F")` from `CASES`.
+Nothing new was filed, and nothing needs to be: there is no measurement outstanding, no decision a
+session is entitled to take, and no green reachable without S5. The live half is #0491 (the weave's
+per-slot gate and the repeat-run law); the structural half is build item **S5**, written up in
+`docs/Tier3_Design/cello_prelude_rules_layer.md` §7 and `cello_prelude.md` S21.9; and the
+`cell_opens[1007-C]` half is the **owed S13.7 ruling** (`cello_prelude.md` S14.7.9), the operator's.
+A session meeting these red on master should read `workflow/todo.md` § *Master ships RED TESTS on
+purpose* and carry on. **Not to be re-proposed, unchanged and now with a third reason:** widening any
+band in this file, splitting the population a different way, dropping `("1009", "F")` from `CASES`,
+or editing `tests/solo_line_line_test.py` to make it green.

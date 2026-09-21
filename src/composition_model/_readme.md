@@ -61,13 +61,20 @@ branch in the pipeline.
   #0491's generator half. The window's facts are in `solo_line_windows.py` and its clock in
   `solo_line_clock.py`. The weighted draw the layers share is `solo_line_draw.py`. The surface is
   planned, carried on `FormalPlan.line`, and the render only emits it.
-  **SUPERSEDED, and it composes nothing:** `solo_line_line.py` (one tile per figure window off the
-  family's cell vocabulary, S8.14-S8.15, with `solo_line_move.py`, `solo_line_new_shape.py`,
-  `solo_line_cell_*` and the backward pass in `solo_line_reach.py`, which now has no reader at all).
+  **SUPERSEDED, and it composes nothing:** `solo_line_line.py` (one CELL per notated beat off the
+  family's cell vocabulary, S8.14-S8.15), with `solo_line_move.py`, `solo_line_seam.py`, the backward
+  pass in `solo_line_cell_chain.py`, and `solo_line_cell_pick.py` / `solo_line_cell_realise.py`.
   S21 re-pointed the Form at the weave; `draw_line`'s only caller in the repository is
   `tests/solo_line_line_test.py`, and restoring it is build item S5 of
-  `docs/Tier3_Design/cello_prelude_rules_layer.md` (#0492). `solo_line_seam.py` and
-  `solo_line_cell_grammar.py` are still read by the live path and are NOT dead.
+  `docs/Tier3_Design/cello_prelude_rules_layer.md` (#0492).
+  **NO promoted cell-grammar file is read when a piece composes** (#0492, measured 2026-09-22):
+  `load_cell_grammar` and `load_seams` have no caller outside that test file, so `line_cells.yaml`,
+  `line_moves.yaml`, `line_habits.yaml` and `line_realise.yaml` are unread by the Form.
+  `solo_line_cell_grammar.py` and its readers `solo_line_cell_counts.py` / `solo_line_cell_tables.py`
+  / `solo_line_cell_weights.py` stay in the live import graph only through
+  `solo_line_cell_offer.positions` -- pure window geometry the weave reads -- and the `CellGrammar`
+  type its neighbours in that file are annotated against. `solo_line_new_shape.py` and
+  `solo_line_reach.py` were named here and do not exist.
 
 (The ritornello Form, `RitornelloModel`, was cut entire at 76c3e711; `__init__.py` records it and
 the Forms deleted before it.)

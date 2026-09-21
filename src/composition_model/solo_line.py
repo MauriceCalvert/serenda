@@ -42,13 +42,11 @@ from common.domain import (CadenceSpec, DramaturgicArc, FormalPlan, GeneratedSub
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.solo_line_bass import draw_bass
 from composition_model.solo_line_bass_grammar import load_bass_grammar
-from composition_model.solo_line_cell_grammar import draw_habit, load_cell_grammar
 from composition_model.solo_line_close import final_sonority
 from composition_model.solo_line_weave import draw_weave
 from composition_model.solo_line_plan import (SOLO_VOICE, drawn_model, model_bars, model_labels,
                                               model_metre, model_plan, plan_spans, walk_grid)
 from composition_model.solo_line_quality import applied_dominants, load_applied
-from composition_model.solo_line_seam import load_seams
 from composition_model.solo_line_top import draw_top
 from composition_model.solo_line_top_grammar import load_top_grammar
 from composition_model.solo_line_trace import (bass_line, close_line, plan_lines, weave_line,
@@ -61,7 +59,7 @@ from emission.emit import RawVoices, spell_and_emit
 from rng import RngSource
 from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
 from theory.grid_harmony import slot_at
-from theory.metre import bar_length, beat_length
+from theory.metre import bar_length
 from tracer import NULL_TRACER, Tracer
 
 _INERT_SUBJECT_BARS = 1
@@ -161,7 +159,6 @@ class SoloLineModel(CompositionModel):
         bass = draw_bass(plan=plan, grid=grid, bar_length=bar_length(metre=brief.metre),
                          grammar=load_bass_grammar(slice_name=family), compass=compass, rng=content_rng)
         tracer.trace_decision(bass_line(anchors=bass))
-        cell = beat_length(metre=brief.metre)
         # The floor's CLOCK: which figure windows sound the bar's bass anchor, and which open on it.
         drawn = clock(grounds=grounds(plan=plan, grid=grid, bass=bass[:-1],
                                       bar_length=bar_length(metre=brief.metre)),

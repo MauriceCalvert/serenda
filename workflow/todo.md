@@ -661,3 +661,27 @@ C/1006` go **95 -> 12** of 659 notes (0.144 -> 0.018 against Bach's 0.011), runs
 go 650/6709 -> **0/2366**, longest run 14 -> 2. Blind Bob, who had called this defect *"one note in
 six is an immediate repeat"*, separately identified the open-string bariolage the law exempts as
 *"the best writing in the piece"*.
+
+**`tests/import_root_test.py` — 1 failure, and it is nobody's branch.** Found 2026-09-22 by the
+#0492 record session, which touched no `tools/` file.
+`check_only_the_sanctioned_bootstraps_survive` names **seven probe scripts that re-add this
+checkout's `src/` to `sys.path`**, which the editable install already provides:
+
+```
+tools/probe_cadence_seam_register.py   tools/probe_chord_span_quality.py
+tools/probe_final_pool_span.py         tools/probe_ours_close_floor.py
+tools/probe_planned_seam.py            tools/probe_prelude_downbeat_seventh.py
+tools/probe_skip_chordtone.py
+```
+
+All seven were added on **2026-09-21**, across six different commits
+(`ed4a6c5d`, `f7b3b1d1`, `aa27fa51` for two of them, `e4a2260e`, `54bc22e9`, `f508c6d8`). So it is
+not one session's slip but a convention that stopped being taught: a probe script gets written from the
+shape of the last probe script, and the last one had the line. The fix the test itself prescribes is
+to delete the line from each — ten minutes — but it belongs to whoever is still holding those
+probes, not to a passing session, and it needs one pass over all seven rather than seven.
+`pytest.ini`'s own header records that this is the third dialect of the same mistake, and why the
+import root is declared once in `pyproject.toml`.
+
+Recorded here and NOT filed (no finding without the operator's approval): it has a repro but no
+design question, which is the definition of something to fix rather than to file.
