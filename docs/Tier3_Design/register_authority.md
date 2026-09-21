@@ -979,11 +979,14 @@ M008/M009 govern the new modules (technique-named, ≤ 80 SLOC).
   was tried first and refuted: the skeleton across its reps gives 5 semitones against a
   9-semitone realised span and 63% outside, because the figuration reaches past the skeleton it
   decorates. **The unit for an episode is the band; for an entry, the line.**
-  What remains of S3 is the real inversion — the authority PLACES the band and
-  `EpisodeSpec.register` derives from it, retiring `_compute_register`'s second arc
-  interpolation — and **#0518 precedes it**: 27% of an episode's notes already fall outside its
-  own band, so the renderers overflow the bound they are given and placing it better would move
-  the overflow rather than remove it. S3's stage analysis must also close the **pedal-rep mid-rep crossing**
+  What remains of S3 is **#0518, and it is not what the staging assumed**: the certified
+  arpeggio does not follow the band at all — it seats itself between the voice's REALISED arrival
+  and departure pitches, which is §7's rejected alternative 5 ("realized-feedback seating"), live
+  since 2026-09-02 on its own ear evidence, five days after that rejection was registered. So S3
+  is not "place the band better" — a better-placed band would move only the fallback. It is to
+  **state the same interpolation in the plan**, from the DP chain's own seats: the shape the ear
+  approved, with the octave authored instead of read back (L025). The band's borrowed width goes
+  with it. S3's stage analysis must also close the **pedal-rep mid-rep crossing**
   hole (§6.5): the pedal line is taken *instead of* the pair solve and so bypasses its
   crossing veto, and boundary-vertical ledger rows do not see a mid-rep cross under
   overlapping windows — add the concurrent-window separation row for pedal spans, or route

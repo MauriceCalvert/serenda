@@ -8,20 +8,22 @@ of 5 semitones against a realised span of 9, and leaves **63%** of an episode's 
 an episode's register; the FIGURATION does, and the figures are chosen at render time from a
 vocabulary the plan cannot enumerate.
 
-What bounds them is the band the renderers seat into -- `EpisodeSpec.register`, read by
-`render_certified_arpeggio._register_frame`, `render_grids_register` and `render_seams`. So the
-register authority's unit for an episode is the BAND, not the material, and this states it:
+The nearest plan-time bound is the band -- `EpisodeSpec.register`, which `render_grids_register`
+and `render_seams` seat into and which the certified arpeggio takes as its FALLBACK. (The arpeggio
+itself follows a band interpolated between the voice's realised seam pitches, which is #0518's
+subject and S3's real content; it is not statable at plan time until that interpolation is
+planned.) So the register authority's unit for an episode is the BAND, not the material:
 candidates are the local tonic's octaves at which the band fits the hand, and the window is the
 band carried to each. Median width 12 against a realised span of 9, and 35% of notes outside --
 the honest measure of how far the episode's own seat is from the one the plan would choose.
 
 **The width is borrowed, and that is the shape of what is owed.** It comes from
 `episode_planner_register._compute_register`, a SECOND arc interpolation the register authority
-exists to replace: S3 is where the band is placed here and `EpisodeSpec.register` derives from
-it, which moves notes and goes to the ear. Two numbers for that session: 27% of an episode's
-notes fall outside its OWN band today, so the renderers overflow the bound they are given before
-any plan is involved (#0518); and the residual 35% here is that 27% plus the disagreement S3
-removes.
+exists to replace. S3's real content turned out to be #0518: the certified arpeggio -- 330 of 356
+apportioned episode bar-voices -- seats itself between the voice's REALISED arrival and departure
+pitches, the one seating `register_authority.md` S7 rejects by name, so an episode's true window
+is not statable at plan time until that interpolation is planned from the DP's own chain. The 26%
+of episode notes outside this band is the measure of that, not of an overflow.
 """
 from common.domain import EpisodeSpec, Scoring
 from planner.entry_line_seats import voice_compass

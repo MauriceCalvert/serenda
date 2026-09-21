@@ -97,7 +97,7 @@ def _interpolated_centre(
     note of the band is playable -- the ONE register decision for the carrier (no post-hoc fit)."""
     start: int = arrival if arrival is not None else (departure if departure is not None else planned)
     end: int = departure if departure is not None else start
-    centre: int = int(start + (end - start) * rep_mid / episode_len + Fraction(1, 2))  # lawcheck: L028 a register target interpolated between two planned seam pitches by the rep's position in the episode (the free tail's directed-target semantics), same unit both sides
+    centre: int = int(start + (end - start) * rep_mid / episode_len + Fraction(1, 2))  # lawcheck: L028 a register target interpolated between two REALISED seam pitches by the rep's position in the episode (the free tail's directed-target semantics), same unit both sides; that they are realised and not planned is #0518, which is a provenance defect and not a unit one
     lo, hi = compass
     return min(max(centre, lo + _BAND_REACH_SEMITONES), hi - _BAND_REACH_SEMITONES)
 

@@ -1132,12 +1132,12 @@ MATERIAL was tried and refuted (5 semitones against a 9-semitone realised span, 
 skeleton does not predict an episode's register, the figuration does. **The unit for an episode is
 the band; for an entry, the line.**
 
-Still blocked on, and measured rather than assumed: **#0518** (27% of an episode's notes already
-fall outside its OWN band — the renderers overflow the bound they are given, and that is the floor
-no plan-time window beats), the rest of **#0515** (the authority must PLACE the band and derive
-`EpisodeSpec.register` from it — a change to the notes, so it goes to the ear), and **#0516** (one
-hand carries three different apexes: the arc's 78, the instrument's tessitura 84, the frame's
-drawn 85).
+Still blocked on, and measured rather than assumed: **#0518** — the certified arpeggio (330 of
+356 apportioned episode bar-voices) takes its register from the voice's REALISED arrival and
+departure pitches, the one seating `register_authority.md` §7 rejects by name, so an episode's
+window is not statable at plan time until that interpolation is planned from the DP's own chain.
+That is what the rest of **#0515** turns out to be. And **#0516** (one hand carries three
+different apexes: the arc's 78, the instrument's tessitura 84, the frame's drawn 85).
 The S4 pre-code analysis W5 owes — what `_search_anchor_grid` buys besides register — is done and
 recorded in #0466.
 

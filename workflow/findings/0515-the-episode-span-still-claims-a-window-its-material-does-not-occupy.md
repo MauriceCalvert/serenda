@@ -111,7 +111,9 @@ So the remaining S3 work is the real one: the register authority PLACES the epis
 `episode_planner_register._compute_register` -- a second arc interpolation the authority exists to
 replace. That moves notes and goes to the ear.
 
-**And #0518 comes first.** 27% of an episode's notes already fall outside its OWN band, so the
-renderers overflow the bound they are given before any plan is involved. Placing a band they leave
-a quarter of the time would move the overflow rather than remove it, and the ear would be judging
-two changes at once.
+**And #0518 turned out to BE the rest of S3, not merely to precede it.** Apportioned the same day:
+the certified arpeggio -- 330 of 356 apportioned episode bar-voices -- does not follow the band at
+all. It seats itself between the voice's REALISED arrival and departure pitches, which is
+`register_authority.md` S7's rejected alternative 5 by name, live since 2026-09-02 on its own ear
+evidence. So placing the band better would move only the fallback; what S3 has to do is state that
+same interpolation in the PLAN, from the DP chain's own seats. Read #0518 before taking this.

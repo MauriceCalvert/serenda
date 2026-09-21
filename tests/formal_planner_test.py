@@ -533,6 +533,13 @@ def check_tracer_plan_and_write(tmp_path: Path) -> None:
     assert f"L1 Plan: {plan.total_bars} bars" in out
     assert "L2 Entry" in out
     assert "L2 Episode" in out
+    # The episode's planned BAND rides its span line (#0518). It is the one register bound the
+    # episode planner produces, and until it was traced no reader could hold it against the
+    # notes -- which is half of why the overflow went unmeasured for a month.
+    episode_line = next(ln for ln in out.splitlines() if ln.startswith("L2 Episode"))
+    assert " band v" in episode_line, episode_line
+    for voice, (lo, hi) in sorted(plan.episodes[0].register.items()):
+        assert f"v{voice}=({lo},{hi})" in episode_line, episode_line
     assert "L2 Cadence" in out
     t.trace_faults(faults=[])
     assert "Faults: 0 error(s), 0 warning(s)" in t.get_output()

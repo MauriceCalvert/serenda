@@ -354,16 +354,20 @@ def solve_register_script(*, frame: RegisterFrame, events: tuple[RegisterEvent, 
   window from the skeleton across its reps was tried and MEASURED: 5 semitones wide against a
   9-semitone realised span, 63% of notes outside — no better than the `_DEFAULT_REACH`
   placeholder's 65%. The skeleton does not predict an episode's register; the figuration does,
-  and it is drawn at render time from a vocabulary the plan cannot enumerate. What bounds it is
-  `EpisodeSpec.register`, the band `render_certified_arpeggio._register_frame`,
-  `render_grids_register` and `render_seams` seat into, so `planner.episode_band_seats` carries
-  that width to a chord-root seat. 65% outside → 35%. The asymmetry with the entry (line) is the
-  materials', not an inconsistency.
-- **STILL OWED at S3: the width is BORROWED.** It comes from
-  `episode_planner_register._compute_register`, a second arc interpolation this authority exists
-  to replace. S3 places the band here and derives `EpisodeSpec.register` from it — a change to
-  the notes, so it goes to the ear — and **#0518 precedes it**: 27% of an episode's notes already
-  fall outside its own band, so the renderers overflow the bound they are given.
+  and it is drawn at render time from a vocabulary the plan cannot enumerate. The nearest plan-time bound is
+  `EpisodeSpec.register` — the band `render_grids_register` and `render_seams` seat into, and the
+  certified arpeggio's FALLBACK — so `planner.episode_band_seats` carries that width to a
+  chord-root seat. 65% outside → 35%. The asymmetry with the entry (line) is the materials', not
+  an inconsistency.
+- **STILL OWED at S3, and #0518 changed what it is.** The certified arpeggio — 330 of 356
+  apportioned episode bar-voices — does not follow the band at all: it seats itself between the
+  voice's REALISED arrival and departure pitches (`_interpolated_centre`, endpoints built from
+  `all_notes` in `driver_pipeline`), which is S7's rejected alternative 5, "realized-feedback
+  seating", live since 2026-09-02 on its own ear evidence. So S3 is not "place the band better";
+  it is **state that interpolation in the PLAN**, from the DP chain's own seats, which keeps the
+  behaviour the ear approved and makes an episode's window statable at plan time. The band's
+  borrowed width (`episode_planner_register._compute_register`, a second arc interpolation) goes
+  with it.
 - **The apex ceiling is priced in the node cost** (#0514): the semitones a candidate's window
   sounds above `frame.apex.midi_by_voice`, for corridor-shaped voices only (a `late_singleton`
   is allowed to reach its apex inside the apex bars, §4.5). A PRICE, co-equal in semitones

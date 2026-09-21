@@ -27,10 +27,17 @@ def plan_lines(*, plan: FormalPlan, tempo: int) -> list[str]:
             f"voice={e.lead_voice} cause={e.cause or '-'}",
         ))
     for ep in plan.episodes:
+        # The planned BAND, beside the span. It is the one register bound the episode planner
+        # produces -- `render_grids_register` and `render_seams` seat into it, and it is the
+        # certified arpeggio's fallback where a voice touches neither seam -- and until now it
+        # was written nowhere a reader could hold it against the notes, which is half of why
+        # #0518 went unmeasured.
+        band: str = " ".join(
+            f"v{v}=({lo},{hi})" for v, (lo, hi) in sorted(ep.register.items()))
         spans.append((
             ep.start_bar,
             f"L2 Episode bars {ep.start_bar}-{ep.start_bar + ep.bars - 1} "
-            f"{ep.from_key} -> {ep.to_key} device={ep.device or '-'}",
+            f"{ep.from_key} -> {ep.to_key} device={ep.device or '-'} band {band}",
         ))
     for c in plan.cadences:
         prov: str = ""
