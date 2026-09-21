@@ -77,6 +77,11 @@ one is, so everything downstream is the sweep's own code, unchanged (operator re
   realised by SEATING its head in the reference register and following that line's own composed
   contour (`pitch_levels`, required), never by re-deriving a contour that fits inside the
   register — #0519, which is what made the certifier's melodic direction a fiction.
+- `subject_checker_lockstep.py` — the DIATONIC lockstep fault (#0509): the diatonic reading of
+  each check point, and the run test over it. A sibling of `subject_checker_voices` rather than
+  part of it because the two faults do not share a unit — the parallel-fault check reads SEMITONE
+  classes, and a chain of tenths alternates 15 and 16 semitones, so a semitone class cannot
+  express this one at all. Both read `subject_checker_voices.sounding_index`.
 
 The tonal / real / octave answer transform is `counterpoint.answer` (wrapped by
 `subject_dcp_answer.py`); the retired duplicate `answer_generator.py` and the unused

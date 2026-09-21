@@ -2,12 +2,14 @@ from fractions import Fraction
 
 from common.domain import IntervalPoint, VoiceEvent
 from subject_generator.subject_checker_pitch import diatonic_positions
+from subject_generator.subject_checker_lockstep import (
+    checkpoint_positions,
+    has_diatonic_lockstep,
+)
 from subject_generator.subject_checker_voices import (
     CHECKER_CS_REGISTER,
     CHECKER_LEAD_REGISTER,
     build_voice_events,
-    checkpoint_positions,
-    has_diatonic_lockstep,
     compute_interval_sequence,
     detect_parallel_faults,
     find_common_offsets,

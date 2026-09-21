@@ -2,7 +2,8 @@
 
 > **SUPERSEDED (Stage F, 2026-09-03).** The `subject_checker` facade and its `_cells`/`_treatments`
 > satellites were removed in the Stage F dead-code sweep; only `subject_checker_voices` /
-> `subject_checker_pitch` survive as the stretto gate's parallel-fault probe. The live authority
+> `subject_checker_pitch` survive as the stretto gate's parallel-fault probe, joined by
+> `subject_checker_lockstep` (the diatonic lockstep fault, #0509). The live authority
 > for the counterpoint checks is `docs/Tier3_Design/counterpoint_solver_legal_set.md`. Kept for
 > history; scheduled for deletion after Stage G.
 

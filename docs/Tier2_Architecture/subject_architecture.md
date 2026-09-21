@@ -6,8 +6,9 @@
 > transformation-guided CP-SAT countersubject (§21) — does not exist. `128812bf`
 > ("retirement Phases 4/5b/6") deleted 73 kopfmotiv / cell / solver / continuation /
 > countersubject / transform / scorer / objective modules plus 21 old-core tests.
-> `src/subject_generator/` now holds ONLY the DCP bridge (`subject_dcp_*.py`) and the two
-> shared checkers `subject_checker_pitch.py` / `subject_checker_voices.py` — see
+> `src/subject_generator/` now holds ONLY the DCP bridge (`subject_dcp_*.py`) and the three
+> shared checkers `subject_checker_pitch.py` / `subject_checker_voices.py` /
+> `subject_checker_lockstep.py` — see
 > `src/subject_generator/_readme.md`. Every `sg_*.py` the build plan in §§22–23 names
 > (`sg_kopfmotiv.py`, `sg_solver.py`, `sg_objective.py`, `sg_cells.py`,
 > `sg_countersubject.py`, `sg_relaxation.py`, …), and `generate.py` / `countersubject.py`

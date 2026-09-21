@@ -41,15 +41,17 @@ from theory.harmony_degrees import answer_pitch_levels, melodic_inversion
 from analysis.harmony.stretto_alignment import ALIGNED, align_verdict, note_placements
 from theory.metre import is_strong_beat_onset
 from subject_generator.subject_checker_pitch import diatonic_positions
+from subject_generator.subject_checker_lockstep import (
+    checkpoint_positions,
+    has_diatonic_lockstep,
+)
 from subject_generator.subject_checker_voices import (
     CHECKER_CS_REGISTER,
     CHECKER_LEAD_REGISTER,
     build_voice_events,
-    checkpoint_positions,
     compute_interval_sequence,
     detect_parallel_faults,
     find_common_offsets,
-    has_diatonic_lockstep,
 )
 from subject_generator.subject_dcp_frame import PRIZES_MANIFEST
 from subject_generator.subject_dcp_render import pair_from_survivor
