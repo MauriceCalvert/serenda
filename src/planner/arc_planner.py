@@ -28,11 +28,28 @@ REGISTER_APEX_FRACTION: float = 0.8
 
 
 def voice_register_apex(inst: Instrument) -> int:
-    """The voice's dramaturgic register apex -- ``REGISTER_APEX_FRACTION`` up its
-    planning band. The SINGLE definition of the apex, shared by the arc (``plan_arc``)
-    and the subject-draw register gate (``subject_source_register_admits``) so the two
-    never drift (the same discipline ``weave_register.planned_apex`` keeps between the
-    seat and the perforation check)."""
+    """The voice's dramaturgic register apex -- ``REGISTER_APEX_FRACTION`` up its planning band.
+
+    One definition shared by the arc (``plan_arc``) and the subject-draw register gate
+    (``subject_source_register_admits``) so those two never drift (the same discipline
+    ``weave_register.planned_apex`` keeps between the seat and the perforation check).
+
+    **It is NOT the only apex in the tree, and the three are three JOBS, not three values of one
+    thing** (#0516). On the harpsichord's right hand they read 78, 84 and 85:
+
+    * this one, **78** -- authored, 80% up the planning band. Per CONSORT and seed-free, so it is
+      what a blind pool filter can use: ``register_admits`` rejects a row whose best seat pokes
+      above it *in every voice*, i.e. one no piece could place at all.
+    * ``Instrument.planning_high()`` (``tessitura_high``), **84** -- the ceiling a line may not
+      LIVE above (#0018/OD-4). It bounds bands, not peaks.
+    * ``RegisterFrame.apex.midi_by_voice``, **85** -- MINED from the genre's own slice and drawn
+      per piece and per seed: the ceiling the register plan's windows sit below (apex supremacy,
+      ``plan_invariants_register._apex``), priced where the seat is chosen (#0514).
+
+    The last two are deliberately allowed to differ by a visit's worth: a tessitura ceiling says
+    where a line lives, an apex is where it goes once. A per-consort filter and a per-piece
+    ceiling are not interchangeable and must not be unified -- the filter runs before any frame
+    exists."""
     lo: int = inst.planning_low()
     hi: int = inst.planning_high()
     return lo + round(REGISTER_APEX_FRACTION * (hi - lo))
