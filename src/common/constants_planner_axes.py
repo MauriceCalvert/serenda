@@ -92,7 +92,24 @@ HULL_MIN_POPULATION:   int = 16     # read by every hull artefact's loader and m
 HULL_MAX_WORK_SHARE: float = 0.90   # read by planner.register_frame_load (S6.7)
 
 # --- The close (steps 2 and 3 read these; declared here as S6.5 specifies) -----------
-CLOSE_LEAD_IN_BARS:  int = 3        # read by close_length, close_harmony, formal_planner
+# The REGISTER GATHER window: how many bars from the end the texture gathers toward the close.
+# Read by `planner.register_events` (the A6 dominant-prep window) and
+# `planner.register_frame_draw` (`GatherSpec.bars_from_end`) -- and by nothing else. The
+# "read by close_length, close_harmony, formal_planner" this line used to claim was drift on
+# all three counts: `close_harmony` and `formal_planner` never read it, and #0386 removed
+# `ClosePlan.lead_in_bars`, a field that was always this constant and read by no one.
+#
+# NOT D018 debt (measured 2026-09-21, #0386). 3 is the WIDTH of the one measured band --
+# "2-4 bars from the close" (planner_authority_measurements.md S3, 239 movements / 13,965
+# two-voice bars, paired within movement): lower voice x0.76 p=6e-06, upper x1.06 p=0.010,
+# with 5-8 bars out non-significant in all three classes (0.96 / 1.01 / 1.14). It is the
+# measured extent of an effect, and S3's own caveat records that the per-movement spread D018
+# would draw from is UNMEASURED -- there is no population. The harmonic quantity that does have
+# one is a DIFFERENT quantity: `tools/probe_close_lead_in.py` puts the at-home run immediately
+# before the close at median 1 bar (departing n=77: p10 0, median 1, p90 2, max 8; never-left
+# n=128: p10 0, median 1, p90 3, max 6), with room for 3 at-home bars in only 7/77 and 16/128.
+# Drawing from THAT would collapse a texture window to ~1 bar off a harmonic measurement.
+CLOSE_LEAD_IN_BARS:  int = 3
 CLOSE_TAIL_BARS:     int = 4        # read by close_handover and the driver
 # 15 rests on ONE movement: the mined CDF runs 0.9977 at 6 bars then jumps to 1.0 at 15,
 # with nothing between. A guard against absurdity, never a length the draw should reach.

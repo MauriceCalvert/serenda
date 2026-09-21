@@ -1461,13 +1461,11 @@ copula is wrong at the low end.
 # src/close/close_length.py
 @dataclass(frozen=True)
 class ClosePlan:
-    """How long the close is, in three parts. All in whole bars."""
-    bars:         int      # the drawn non-tonic DEPARTURE (S5.2); 1 .. CLOSE_LENGTH_MAX
-    lead_in_bars: int      # always CLOSE_LEAD_IN_BARS; a field so the parts travel together
+    """How long the close is: the drawn DEPARTURE, in whole bars."""
+    bars: int              # the drawn non-tonic DEPARTURE (S5.2); 1 .. CLOSE_LENGTH_MAX
 
     def __post_init__(self) -> None:
         assert 1 <= self.bars <= CLOSE_LENGTH_MAX
-        assert self.lead_in_bars == CLOSE_LEAD_IN_BARS
 
 
 def inverse_cdf(*, cdf: tuple[tuple[int, float], ...], u: float) -> int:
@@ -1490,8 +1488,8 @@ def plan_close_length(*, seed: int, shape: CloseShape) -> ClosePlan:
 2. `u: float = rng.random()` — `random.Random.random` returns `[0.0, 1.0)`, which is why
    `inverse_cdf` compares with `<` and not `<=`.
 3. `bars: int = inverse_cdf(cdf=shape.length_cdf, u=u)`.
-4. `return ClosePlan(bars=bars, lead_in_bars=CLOSE_LEAD_IN_BARS)` — the bound is the dataclass's
-   own `__post_init__`, so it cannot be bypassed by another construction site.
+4. `return ClosePlan(bars=bars)` — the bound is the dataclass's own `__post_init__`, so it cannot
+   be bypassed by another construction site.
 
 **`ClosePlan.span_bars` RETIRED (2026-09-15, finding #0346).** This section specified a `span_bars`
 property — lead-in + departure + resolution — as the one home of the appended-span arithmetic. The
@@ -1504,7 +1502,10 @@ from the block above. Every `close.span_bars` still written in §5.2, §5.9 (ste
 and §13 item 2 names that unbuilt engine's arithmetic, `lead_in_bars + bars + 1`, not a field: the
 engine restates it when it is built. **`ClosePlan` itself is no longer constructed by any production
 code** (`plan_close_length` has only its tests; `FormalPlan.close_plan` is always None; the register
-gather reads the `CLOSE_LEAD_IN_BARS` constant, never `ClosePlan.lead_in_bars` — #0386).
+gather reads the `CLOSE_LEAD_IN_BARS` constant, and since #0386 `ClosePlan.lead_in_bars` is gone:
+it was always that constant, asserted to equal it, and read by nothing — a constant wearing the
+costume of a drawn axis, which is what made the lead-in read as undrawn D018 debt. The unbuilt
+lead-in engine restates `lead_in_bars + bars + 1` from the constant when it is built.)
 
 **`CloseShape` is a CORPUS-WIDE file, not a slice artefact, and that is what keeps steps 2 and 3
 independent of step 4.** The close-length measurement is over 433 movements across 22 genres, genre
@@ -1565,7 +1566,8 @@ numbers here would fail the assertion on the first load.
 * **The single-bar close is the COMMON case at 62%, not the 42% minority this spec was written
   against.** §5.2's template invariant at `close.bars = 1` is the ordinary path now, and
   `CLOSE_LEAD_IN_BARS = 3` was chosen partly so that invariant would hold at that edge — it is not an
-  edge any more.
+  edge any more. *(#0386, 2026-09-21: the invariant is no longer why 3 is 3 either — 3 is the width of
+  the measured "2-4 bars from the close" band, and the invariant is a feasibility bound on it.)*
 * **`CLOSE_LENGTH_MAX = 15` rests on a single movement, and it is LIVE, not a guard.** The cdf runs
   0.9977 at 6 bars then jumps straight to 1.0 at 15: one close in 433 sets the ceiling and **bars 7
   to 14 carry zero mass**. An earlier revision of this bullet called 15 "a guard against absurdity,
@@ -4370,7 +4372,7 @@ Every number this spec introduces. A number not in the mined column is a decisio
 | the `r1_units.yaml` patterns | §3.2 | the review-gate half of L028, per E007 |
 | `_CLAMP_CALLS` | `{"min", "max"}` | the one wrapper the tree puts around a c3/c4 denominator (§3.3). Deliberately a named pair, not "any unclassified call": the general form cascades through rules a and d |
 | the `"in_cadence"` multiplier row | all 1.00 | UNMEASURED; baseline by declaration, with its measurement named (§7.9 item 5) |
-| `CLOSE_LEAD_IN_BARS` | 3 | **D018 DEBT** — a musical decision from a fixed number; must become a draw. | the top of the design's stated 2-3 lead-in range, and the width of the measured "2-4 bars from the close" band. AUTHORED: the design gives a range, not a number, and 3 is chosen so §5.2's template invariant holds at `close.bars = 1` |
+| `CLOSE_LEAD_IN_BARS` | 3 | **CLOSED 2026-09-21, #0386 — NOT D018 debt.** It is the REGISTER GATHER window and nothing else: `ClosePlan.lead_in_bars` is gone (always this constant, read by no one), so the only readers are `register_events` A6 and `register_frame_draw`. | the WIDTH of the one measured band, "2-4 bars from the close" (measurements §3, 239 movements / 13,965 two-voice bars, paired: lower ×0.76 p=6e-06, upper ×1.06 p=0.010), with 5-8 bars out non-significant in all three classes. §3's own caveat says the per-movement spread D018 would draw from is UNMEASURED — there is no population. The harmonic quantity that has one is a DIFFERENT quantity: at-home room before the close is median **1** bar and admits 3 bars in 7/77 departing and 16/128 never-left (`tools/probe_close_lead_in.py`) |
 | `CLOSE_TAIL_BARS` | 4 | the 3-bar measured effect band plus the final bar — what the handover must carry for the close to seat against real notes |
 | `RATE_SUM_TOLERANCE` | 1e-9 | floating-point slack on three renormalised floats; not a measurement tolerance |
 | `CONTINUO_SHARE` | 0.25 | **RETIRED 2026-09-15** with the refused rhythm plan. Was **D018 DEBT** — as above, and it has no corpus behind it either. | **no corpus behind it at all.** The two-actuator population the ratios come from excludes continuo by construction. Ear-gate before trusting (§17) |
@@ -4592,11 +4594,13 @@ where.
     modulation, which is the phrase-stamp D017 forbids. Root cause: `broken_chord` is absent from
     `CONTINUOUS_FLOW_IDIOMS`.
 25. **#0290** the quality defect, specified in §18. **The largest of the five.**
-26. **D018's audit** — §16.2 above. `CLOSE_LEAD_IN_BARS` and `CONTINUO_SHARE` are musical decisions
-    taken from fixed numbers and must become draws. `CLOSE_LEAD_IN_BARS` is the awkward one: it sits
-    inside the close engine this spec has been specifying, so step 3 cannot land as written.
-    *(2026-09-15: `CLOSE_LEAD_IN_BARS` is #0386; `CONTINUO_SHARE` was retired with the refused rhythm
-    plan.)*
+26. **D018's audit** — §16.2 above. **CLOSED 2026-09-21.** Both named entries are gone, neither by
+    becoming a draw. `CONTINUO_SHARE` was retired 2026-09-15 with the refused rhythm plan.
+    `CLOSE_LEAD_IN_BARS` closed `superseded` (#0386) on measurement: it is the width of the one
+    measured band (2-4 bars from the close; 5-8 out non-significant), the per-movement spread a draw
+    would need is UNMEASURED so there is no population, and the harmonic quantity that does have one
+    is a different quantity at median 1 bar. Step 3 is not blocked on it; `ClosePlan.lead_in_bars`,
+    the field that made it look like an undrawn axis, was removed in the same commit.
 
 ---
 

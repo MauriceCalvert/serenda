@@ -9,26 +9,29 @@ from dataclasses import dataclass
 
 from axis_draw.axis_streams import axis_rng
 from close.close_shape import CloseShape
-from common.constants import CLOSE_LEAD_IN_BARS, CLOSE_LENGTH_MAX, SEED_AXIS_CLOSE_LENGTH_SALT
+from common.constants import CLOSE_LENGTH_MAX, SEED_AXIS_CLOSE_LENGTH_SALT
 
 
 @dataclass(frozen=True)
 class ClosePlan:
-    """How long the close is, in three parts. All in whole bars.
+    """How long the close is: the drawn DEPARTURE, in whole bars.
 
     It carries no summed span: the `span_bars` budget (lead-in + departure + resolution) was
     retired with #0346. The close the engine appends as built is the final cadence's own span
     (`close.close_append`), and `--bars` and the mined length route narrow a piece by that span
-    (`planner.cadence_final_draw.appended_close_bars`)."""
+    (`planner.cadence_final_draw.appended_close_bars`).
 
-    bars:         int      # the drawn non-tonic DEPARTURE (S5.2); 1 .. CLOSE_LENGTH_MAX
-    lead_in_bars: int      # always CLOSE_LEAD_IN_BARS; a field so the parts travel together
+    It carries no `lead_in_bars` either, since #0386: that field was always `CLOSE_LEAD_IN_BARS`,
+    asserted to equal it, and read by nothing -- a constant wearing the costume of a drawn axis,
+    which is what made the lead-in read as undrawn D018 debt. The constant's one live meaning is
+    the REGISTER GATHER window (`planner.register_events` A6, `planner.register_frame_draw`), and
+    it is declared where that is said (`common.constants_planner_axes`)."""
+
+    bars: int              # the drawn non-tonic DEPARTURE (S5.2); 1 .. CLOSE_LENGTH_MAX
 
     def __post_init__(self) -> None:
         assert 1 <= self.bars <= CLOSE_LENGTH_MAX, (
             f"close departure is {self.bars} bars, outside 1..{CLOSE_LENGTH_MAX}")
-        assert self.lead_in_bars == CLOSE_LEAD_IN_BARS, (
-            f"close lead-in is {self.lead_in_bars}, not {CLOSE_LEAD_IN_BARS}")
 
 
 def inverse_cdf(*, cdf: tuple[tuple[int, float], ...], u: float) -> int:
@@ -52,5 +55,4 @@ def plan_close_length(*, seed: int, shape: CloseShape) -> ClosePlan:
     be bypassed by another construction site.
     """
     rng = axis_rng(seed=seed, salt=SEED_AXIS_CLOSE_LENGTH_SALT)
-    return ClosePlan(bars=inverse_cdf(cdf=shape.length_cdf, u=rng.random()),
-                     lead_in_bars=CLOSE_LEAD_IN_BARS)
+    return ClosePlan(bars=inverse_cdf(cdf=shape.length_cdf, u=rng.random()))
