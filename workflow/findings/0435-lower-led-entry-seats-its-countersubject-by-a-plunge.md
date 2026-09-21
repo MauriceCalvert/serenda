@@ -356,3 +356,68 @@ to one doubled line. That is a direct/hidden octave, which no rule in `src/check
 Pre-existing (bar 7 is identical on master), and a NEW LAW is design work, so it is neither fixed
 here nor filed: **the operator must approve a finding and he is asleep.** Recorded here, on the
 session's outstanding list, and in the log, with the evidence above so it is not re-derived.
+
+## 2026-09-22 BOB REFUSES THE SEAT REPAIR ON ITS OWN FAULT -- and names the root of three findings
+
+### The refusal is this change's, not inherited, and the measurement is unambiguous
+
+Blind read of `duetto G/1008` on the branch, the piece the building session itself chose because
+it is where its change COSTS a seam. Of the five seams Bob names as the worst instances of his
+named fault, **four are byte-identical on master**:
+
+| seam (upper voice) | master | branch |
+|---|---|---|
+| bar 1->2 | G4->C#6 **(+18)** | **identical** |
+| bar 5->6 | E4->F#5 **(+14)** | **identical** |
+| bar 11->12 | A4->F#5 **(+9)** | **identical** |
+| bar 32->33 | D4->C5 **(+10)** | **identical** |
+| **bar 29->30** | C5->E5 **(+4)** | **C4->E5 (+16)** |
+
+**Bar 29 is the ONLY bar in the piece that differs**, and it is 12 semitones worse. Bob names it
+as the second-worst instance of his fault and anatomises the re-entry there without being asked:
+*"put down and picked up somewhere else... a line that had actually settled in E4 would not need a
+sixteen-semitone leap to get out of it."* So the refusal lands on the one thing the change did.
+**It does not merge.**
+
+The building session predicted this honestly and its architectural argument stands on its own
+terms -- master's +4 is an ACCIDENT of #0500, and the repair returns the entry to the seat it
+would have had; a seat that depends on whether a neighbour happens to be an episode is not a seat.
+But the ear is the gate, and the ear refuses the result. The repair is right about the MECHANISM
+(the entry was ranked over notes the renderer then truncates, so it was seated to accommodate
+silence) and wrong about what to do next.
+
+### What Bob names, and it is bigger than this finding
+
+Asked only to judge the joins, he produced the root the last three findings have each found one
+face of:
+
+> *"The upper line is **assembled from bar-sized units dropped into whatever octave each unit was
+> written in** rather than led as a continuous voice... Every good handover is one where the two
+> adjacent units HAPPENED to be written in the same octave. Every bad one is where they were not.
+> Nothing in the piece adjusts a unit's octave to the note the voice just left... **Until the
+> octave of each entry is chosen from the departing note rather than from the unit's own notation,
+> this will keep happening, and no amount of tidying individual leaps will stop it.**"*
+
+He proves it from the inside: the SAME unit -- the countersubject bar -- is entered smoothly at
+bars 22 and 37 and violently at bars 2, 6 and 12. One unit, five entries, and the difference is
+only whether the octaves happened to line up.
+
+**Three findings are three faces of this, measured independently on three different modules the
+same night:**
+
+- **#0435** (here): an entry's octave is chosen by its own seat grid, not from the voice's
+  departing note. The seat repair above makes the choice more principled and the seam worse.
+- **#0417**: the close's gesture is retrieved and **seated as one rigid body by whole octaves**, so
+  satisfying its ceiling drags its bass an octave down. Bob refused that too, on the bass.
+- **#0414**: the episode's arpeggio **re-samples its frame per repetition and seats the opening
+  root nearest the FRAME**, so a 4-semitone drift becomes a 12-semitone leap at a rep joint. Four
+  of Bob's five leaps in `G/1005` are internal rep joints.
+
+Each was diagnosed as a defect of its own module. **They are one defect: a unit's octave is chosen
+from the unit, never from the note the voice just left.** That is why every local repair moves the
+fault somewhere else -- #0417's bass fix produced #0407's climb; #0500's completion made a low seat
+audible; this repair returns a seam to its principled and worse value.
+
+**So the next attempt on ANY of the three must be the shared one**, and it is a register-authority
+question rather than a seat, a frame or a gesture question: **what carries a voice's departing
+pitch across a unit boundary, and which unit yields to it.** Nothing in the plan carries it today.
