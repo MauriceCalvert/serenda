@@ -777,6 +777,28 @@ sample; a band over them drew from a void, and the ruling was *"the genre has N 
 form-archetypes, draw one and realise it"*. **The same is true of the figure, and nothing in the
 build order says so yet.**
 
+### 11.2a The same thing at the GENERATOR's own unit, which is the number to build to [MEAS]
+
+A `Shape` here is already a contour -- onsets plus a PROFILE TOKEN per interval (0 repeat, 1 step, 2
+leap). Asked in that alphabet over each piece's own figure window, against a Bach prelude matched on
+bar count AND notes per bar:
+
+| | window | windows | distinct SHAPES | commonest shape's share |
+|---|---|---|---|---|
+| ours, seed 1006 | 8 notes | 82 | **80** | **0.024** |
+| BWV 1007 | 8 notes | 80 | **38** | **0.200** |
+| ours, seed 1001 | 4 notes | 262 | **90** | **0.061** |
+| BWV 1009 | 4 notes | 256 | **34** | **0.203** |
+
+> **Bach's commonest window shape covers one window in five -- 0.200 and 0.203, two preludes, two
+> metres, two grains, the same number.** Ours covers one in forty and one in sixteen, and where he
+> uses 34-38 distinct shapes we use 80-90 over the same count of windows.
+
+A spine, not a band. **The grain must be the piece's own figure window**: measured over a fixed
+four-note window instead, the separation collapses and inverts -- our seed 1006 reads 0.134 against
+BWV 1008's 0.093 -- because four notes cut BWV 1007's eight-note figure in half. #0513 carries that
+control so a later session does not reach for a fixed window and conclude there is no case.
+
 ### 11.3 What this does to S5
 
 S5 is *restore the pooled surface*, and S21.9's synthesis is to keep the cell as the generator and

@@ -72,6 +72,42 @@ harmony, so that what the listener hears changing is the chord and the register,
 
 A future session must not measure this on exact intervals and conclude there is no case.
 
+## The same thing at the GENERATOR's own unit, which is the actionable number
+
+A `Shape` in this engine is already a contour -- "the ONSETS of a cell [...] and the PROFILE TOKEN of
+each interior interval: the sign times (0 repeat, 1 step of at most two semitones, 2 leap)"
+(`solo_line_shape.py`). So the question can be asked in the generator's own alphabet, over the
+piece's own FIGURE WINDOW, against a Bach prelude matched on both bar count and notes per bar:
+
+| | window | windows | distinct SHAPES | commonest shape's share |
+|---|---|---|---|---|
+| ours, seed 1006 | 8 notes (half bar) | 82 | **80** | **0.024** |
+| BWV 1007 | 8 notes (half bar) | 80 | **38** | **0.200** |
+| ours, seed 1001 | 4 notes (beat) | 262 | **90** | **0.061** |
+| BWV 1009 | 4 notes (beat) | 256 | **34** | **0.203** |
+
+> **Bach's commonest window shape covers ONE WINDOW IN FIVE -- 0.200 in BWV 1007 and 0.203 in
+> BWV 1009, two preludes, two metres, two window grains, the same number. Ours covers one in forty
+> and one in sixteen.** And where he uses 34-38 distinct shapes we use 80-90 over the same count of
+> windows.
+
+That is the target, and it is a spine rather than a band.
+
+### The grain must be the piece's OWN figure window -- a fixed count destroys the result
+
+Measured instead over an arbitrary 4-note window for every prelude, the separation collapses and in
+one place inverts:
+
+| | BWV 1007 | BWV 1008 | BWV 1009 | BWV 1010 | BWV 1011 | BWV 1012 | ours 1006 | ours 1001 |
+|---|---|---|---|---|---|---|---|---|
+| distinct shapes | 42 | 39 | 35 | 31 | 70 | 64 | 66 | 90 |
+| commonest's share | 0.236 | **0.093** | 0.202 | 0.298 | 0.076 | 0.059 | **0.134** | 0.061 |
+
+On that reading our seed 1006 (0.134) is MORE repetitive than BWV 1008 (0.093), which is nonsense --
+a four-note window cuts BWV 1007's eight-note figure in half and 1008's 3/4 bar across its beats.
+The two rows of the first table are grain-matched AND length-matched; this one is neither, and is
+recorded so that a later session does not reach for a fixed window and conclude there is no case.
+
 ## Suspected root
 
 **The cell grammar is a per-position MARGINAL and every window draws from it independently.**
