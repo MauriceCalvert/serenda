@@ -197,3 +197,86 @@ the appoggiatura and the accented passing tone roughly doubles what is admitted 
 musical call on a ruling that re-sweeps every frame.
 
 **No ratio here is a target** (operator, 2026-09-19). These locate the defect; they are not a dial.
+
+## The operator's ruling, and the fix design REFUTED before it was written (2026-09-21)
+
+**Ruling: admit the SUSPENSION only** -- not the appoggiatura, not the accented passing tone.
+The smallest change, the one the duetti most want, and the only one of the three that is a
+SUSTAIN. That ruling stands. What follows is about how to implement it, not whether.
+
+The obvious implementation is the one the section above sketched: give `_check_verdict` a
+`suspended` flag and let a suspended strong-beat dissonance fall through to the weak-beat logic.
+It was put to a four-lens adversarial review before being written, and **all four lenses refuted
+it, two as fatal.** Three defects, the third structural.
+
+### 1. FATAL -- no dissonance precondition, so it admits bare perfect fourths and fifths
+
+`INVERTIBLE_CONSONANCE_ST` excludes the perfect fourth (5) and fifth (7) for INVERTIBILITY, not
+for dissonance -- the module says so itself: *"a stretto does not fix which voice is lower, so the
+fifth inverts to a fourth and is unsafe"*. A `suspended` bypass placed on the whole strong-beat
+gate sends classes 5 and 7 past it into `WEAK_CONSONANCE_ST`, which counts them CONSONANT. There
+is no suspension on a perfect fifth: nothing is prepared and nothing resolves. Measured over a
+300k-offset sweep, **11 of the 17 offsets that flip from rejected to viable flip on a perfect
+interval alone, two of them at quality 1.0** -- the planner's first pick. The worked example's new
+top-ranked stretto is six sonorities, six consonances: the exact piece Bob refused, now carrying a
+suspension credit.
+
+**Correction:** the bypass must be gated on the interval being a SUSPENDABLE DISSONANCE first --
+classes {1, 2, 10, 11} only. 5, 6 and 7 keep the unconditional strong-beat reject.
+
+### 2. FATAL -- the detector reads melodic direction out of register-normalised MIDI
+
+`build_voice_events` realises a line through `subject_checker_pitch._assign_octaves`, which picks
+each note's octave to keep the line inside a 14-semitone window, targeting the previous note. The
+leader gets `CHECKER_LEAD_REGISTER` (60, 74) and the follower `CHECKER_CS_REGISTER` (43, 57). So
+the vertical interval CLASS is register-invariant and sound -- that is why the existing consonance
+test works -- but **the melodic interval between consecutive events is not the composed one**: when
+the line would leave the window the octave flips and a step down reads as a leap up.
+
+Verified independently on the committed `4-4_1bar_bar_2v` frame's own rows, against each row's
+`subject_pitch_levels` (the composer's true contour):
+
+| | true diatonic step-downs | read as a step down in the realised MIDI | BROKEN |
+|---|---|---|---|
+| leader register (60, 74) | 777 | 730 | **47 (6.0%)** |
+| follower register (43, 57) | 777 | 749 | **28 (3.6%)** |
+
+And the two registers **disagree with each other on 75 of 3,925 note pairs (1.9%)** -- the same
+figure is a suspension in one voice and not in the other, which is incoherent for a test whose
+whole point is that either voice may carry it.
+
+**The structural half:** `evaluate_stretto_offset` is given degrees and durations only. The
+composer's `subject_pitch_levels` -- the direction-preserving contour, which every manifest row
+already stores -- never reaches it. So the certifier **cannot see melodic direction at all**, and
+no amount of care inside `_check_verdict` recovers it. Filed as **#0519**.
+
+### 3. MAJOR -- "either voice suspended" admits both orientations, and only one is safe
+
+The leader is always the UPPER voice, by register construction, so orientation is free information
+the design did not use. `INVERTIBLE_CONSONANCE_ST` is closed under `c -> 12 - c` by construction;
+the proposed admission is not. A 7-6 inverts to a 2-3 (both safe), but a 9-8 inverts to a 7-8 --
+the seventh abandoned by the lower voice rather than resolved -- and class 10 on a strong beat is a
+flat reject in that arrangement. The certificate "this subject strettos at 3/4" would be false in
+half the arrangements it is issued for.
+
+**Correction:** pass the two flags separately and admit only the two faces of the one figure --
+`(class 10 and leader suspended)` or `(class 2 and follower suspended)`, with the same upper/lower
+test for 11 and 1.
+
+### 4. MINOR -- the borrowed clause loses the gates that make it safe
+
+`piece_checker_dissonance`'s suspension clause has no preparation test and no consonance test on
+the resolution; it is safe there because it sits behind a chord-context gate, a figuration gate, a
+pedal exemption and an arpeggiated-tritone rule, and produces a per-piece diagnostic. Here it would
+produce a certificate that freezes into the committed library and is drawn by every imitative
+genre. A preparation test -- the suspended note consonant at its own attack -- should be added.
+
+### Where this leaves the fix
+
+**Not written.** Corrections 1 and 3 are small and settled. Correction 2 is not: it needs the
+subject's pitch levels threaded into the certifier (#0519), which is a contract change across the
+sweep and its callers, and the lesson of this same session is that a blast radius must be MEASURED
+and not reasoned about (see #0504's own resolution). Implementing 1 and 3 without 2 would ship a
+suspension test that is wrong on 6% of the step-downs it judges and self-contradictory on 2%.
+
+The ruling is unchanged and the measurement above still stands. What changed is the price.
