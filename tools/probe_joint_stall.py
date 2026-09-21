@@ -128,6 +128,32 @@ def _report(name: str, tally: Counter) -> None:
           + ", ".join(f"{k}={under[k]} ({100 * under[k] / resting:.0f}%)" for k in sorted(under)))
 
 
+def _positions(pairs: list[tuple[Voiced, Voiced, Fraction, Fraction, Fraction]]) -> Counter:
+    """WHERE in the pair's span a joint stall falls: the half-bar's place among the span's own
+    half-bars, as first / interior / last. The keep-moving rule's partner list is read off this."""
+    tally: Counter = Counter()
+    for subject, cs, lo, hi, bar in pairs:
+        spans: list[tuple[Fraction, Fraction]] = _windows(lo=lo, hi=hi, bar=bar)
+        for i, (window_lo, window_hi) in enumerate(spans):
+            a: int = len(subject.pitches(window_lo, window_hi))
+            b: int = len(cs.pitches(window_lo, window_hi))
+            if a == 0 or b == 0 or max(a, b) > _MARK_TIME_PITCHES:
+                continue
+            tally["last" if i == len(spans) - 1 else ("first" if i == 0 else "interior")] += 1
+            tally["subject also last"] += int(i == len(spans) - 1)
+    return tally
+
+
+def _position_report(name: str, pairs: list[tuple[Voiced, Voiced, Fraction, Fraction, Fraction]]) -> None:
+    tally: Counter = _positions(pairs)
+    total: int = tally["first"] + tally["interior"] + tally["last"]
+    assert total > 0, f"  {name}: no joint stall to place"
+    print(f"  {name}: {total} joint stalls -- first {tally['first']} "
+          f"({100 * tally['first'] / total:.0f}%), interior {tally['interior']} "
+          f"({100 * tally['interior'] / total:.0f}%), last {tally['last']} "
+          f"({100 * tally['last'] / total:.0f}%)")
+
+
 def _beats(voice: Voiced, *, lo: Fraction, hi: Fraction, beat: Fraction) -> list[tuple[tuple, ...]]:
     """Each whole beat's ATTACKS as (offset in the beat, position), beats with none left empty."""
     first: int = -(-lo // beat)
@@ -204,6 +230,7 @@ def _bach(db: Path) -> Counter:
                     [(cs, lo, hi, w.beat) for (_s, cs, lo, hi, _bar), w in zip(pairs, census.windows)])
     _restate_report("bach answer",
                     [(s, lo, hi, w.beat) for (s, _cs, lo, hi, _bar), w in zip(pairs, census.windows)])
+    _position_report("bach", pairs)
     return _census(pairs)
 
 
@@ -236,6 +263,7 @@ def _frame(folder: Path) -> Counter:
     _oscillation_report("subject", [(one, lo, hi, beat) for one, _two, lo, hi, _bar in built])
     _restate_report("countersubject", [(two, lo, hi, beat) for _one, two, lo, hi, _bar in built])
     _restate_report("subject", [(one, lo, hi, beat) for one, _two, lo, hi, _bar in built])
+    _position_report(folder.name, built)
     return _census(built)
 
 
