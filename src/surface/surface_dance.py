@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 
-from common.domain import FigurationSpec
+from common.domain import AriosoPlan, FigurationSpec
 
 from surface.surface_types import Rhythm, SurfaceFrame
 
@@ -55,15 +55,27 @@ def _dance_cells(*, name: str, span: FigurationSpec, bl: Fraction) -> list[list[
     return out
 
 
-def bourree(*, span: FigurationSpec, frame: SurfaceFrame, metre: tuple[int, int], bl: Fraction, plan=None):
+# `plan` is on the Rhythm interface and no dance reads it -- a dance cell is a pure function of bar
+# position, not of an arioso bar class. The `None` default is that statement (#0372: only the
+# primitives that CONSUME the plan require one, and these do not).
+def bourree(
+    *, span: FigurationSpec, frame: SurfaceFrame, metre: tuple[int, int], bl: Fraction,
+    plan: AriosoPlan | None = None,
+) -> list[list[Fraction]]:
     return _dance_cells(name="bourree", span=span, bl=bl)
 
 
-def gavotte(*, span: FigurationSpec, frame: SurfaceFrame, metre: tuple[int, int], bl: Fraction, plan=None):
+def gavotte(
+    *, span: FigurationSpec, frame: SurfaceFrame, metre: tuple[int, int], bl: Fraction,
+    plan: AriosoPlan | None = None,
+) -> list[list[Fraction]]:
     return _dance_cells(name="gavotte", span=span, bl=bl)
 
 
-def sarabande(*, span: FigurationSpec, frame: SurfaceFrame, metre: tuple[int, int], bl: Fraction, plan=None):
+def sarabande(
+    *, span: FigurationSpec, frame: SurfaceFrame, metre: tuple[int, int], bl: Fraction,
+    plan: AriosoPlan | None = None,
+) -> list[list[Fraction]]:
     return _dance_cells(name="sarabande", span=span, bl=bl)
 
 

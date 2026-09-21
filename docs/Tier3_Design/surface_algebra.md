@@ -11,7 +11,18 @@
 > (`31649c63`, 2026-08-16), `ritornello` was cut entire (`76c3e711`, 2026-09-02) and `canon_engine` was added
 > (`2adebc8c`, 2026-09-02). The live `MODELS` (`composition_model/__init__.py:25-42`) are `imitative`,
 > `periodic`, `device_schedule`, `canon`, `canon_engine`, `prelude_arch` — so §1's "only four Forms survive"
-> note is stale too. "WIRED" below means the `periodic.py:319` branch exists; its first use asserts (#0372, open).
+> note is stale too. "WIRED" below means the `periodic.py:335` branch exists.
+>
+> **Preconditions corrected 2026-09-21 (#0372).** `render_surface` used to assert a `GaitVariant` head
+> AND an `AriosoPlan` before any family dispatch, so EVERY recipe was refused for inputs four of the five
+> families never read. A precondition now belongs to the primitive that READS the input: `cantabile`
+> asserts the plan, `voice_led_cantabile` asserts the head and the plan, and the dispatch asserts neither.
+> What that does NOT fix — and what the dance unshelving still owes — is that `voice_led_cantabile` is
+> the only registered deployment and it SINGS a planner-drawn head no periodic planner draws. §7.4's table
+> (line 210) gave the minuet `sequence_head` instead, wrapping `melody_fill.fill_line`; that wrapper was
+> never registered and `fill_line` has no caller, so it is dead code awaiting the design decision
+> (`goals: list[GoalNote]` comes from the deleted melody-core arch planner). A default head is a fallback
+> and is refused.
 
 Status: **BUILT & WIRED, currently DORMANT** (reconciled 2026-08-14). Originally DESIGN
 (E001 — full design before code); it has since been implemented.

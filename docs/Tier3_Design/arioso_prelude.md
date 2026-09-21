@@ -5,8 +5,11 @@ facade — `composition_model/periodic_arioso.py` and `figuration/arioso_rendere
 were deleted with the D3 excision (`eef62753`, 2026-08-07); no genre declares `idiom: arioso`
 (`periodic.py:155-156`). The note-making modules survive as
 `src/surface/arioso_{rhythm,fill,accompaniment,voicing}.py` (relocated at T12, `22b92e0b`) behind the
-surface-algebra entries `cantabile`, `voice_led_cantabile`, `pulsing_triad` and `voice_led_veto`, whose one
-opt-in asserts an `AriosoPlan` no production planner draws (`surface_render.py:55`, #0372, open).
+surface-algebra entries `cantabile`, `voice_led_cantabile`, `pulsing_triad` and `voice_led_veto`. The head
+and the `AriosoPlan` that `voice_led_cantabile` sings from are still drawn by no production planner, so a
+genre declaring that deployment is refused — but since #0372 the refusal comes from those two entries and
+names them (`surface_deploy.py`, `surface_rhythm.py`); the dispatch itself now asserts neither, because
+the other three families read neither.
 `music_math`, cited for L005 below, was never built: L005 now names `theory.metre` and `common.constants_duration`.
 Originally: DESIGN (E001 — full end-to-end design before code). Grounded in the `wtc_prelude`
 banalyser dossier (opening archetype **A4**, cantabile aria/arioso) + a focused DB

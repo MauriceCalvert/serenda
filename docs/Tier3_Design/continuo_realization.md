@@ -4,7 +4,10 @@ Status: BUILT 2026-07-17, UNWIRED (corrected 2026-09-15). §3 items 1-2 exist (`
 `ACCOMPANY["continuo_realize"]` (`src/surface/surface_continuo.py`, registered at `surface_accompany.py:68`),
 the §4 companion (`surface_companion.py`) and `register_layout["continuo"]` (`surface_frame.py:94`), with
 `tests/surface_continuo_test.py`. Item 3 never landed: no `data/genres/*.yaml` declares a `surface:` block,
-so no genre reaches the texture, and the opt-in asserts before rendering (#0372, open). File:line anchors
+so no genre reaches the texture. `continuo_realize` reads neither a head nor an `AriosoPlan`, and since
+#0372 the dispatch no longer demands them on its behalf — what a continuo recipe still needs is a LEAD, and
+the one registered deployment (`voice_led_cantabile`) sings a planner-drawn head that no periodic planner
+draws. File:line anchors
 below are the 2026-07-17 pin (`figuration/_emit.py` is now `src/emission/emit.py`; `_skeleton.py` is
 `src/register/skeleton.py`). Originally: DESIGN, BUILD-READY (E001 — full end-to-end design before code;
 E002 — interfaces frozen here). No code in this document. This is the "separate document" deferred by

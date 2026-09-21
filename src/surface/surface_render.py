@@ -7,6 +7,11 @@ rhythm -> lead -> accompaniment -> the construction contracts (S6) -> the shared
 (A007) -> the born-in-compass net -- and returns the span's Notes, the SAME `list[Note]` contract the
 per-span render helpers already honour (so it slots straight into a model's span loop). Pure and
 deterministic (A005/A008): every choice was drawn in the planner and carried on the spec.
+
+PRECONDITIONS BELONG TO THE PRIMITIVES (#0372). The dispatch asserts nothing about the spec's head
+or its `AriosoPlan`: four of the five families read neither, so a blanket demand for both refused
+recipes that never touch them. Each primitive that CONSUMES one asserts it where it is read, naming
+the missing draw -- and none is ever defaulted, because a default head is a fallback.
 """
 from __future__ import annotations
 
@@ -14,7 +19,7 @@ import logging
 from dataclasses import replace
 from fractions import Fraction
 
-from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
+from common.domain import AriosoPlan, FigurationSpec, GaitVariant, HarmonicGrid, Note, Scoring
 from common.range_guard import assert_in_range
 from emission.emit import spell_and_emit
 from theory.gestures import GestureSeed
@@ -43,6 +48,22 @@ def _select(*, table: dict, key: str, family: str):
     return table[key]
 
 
+def _head_seed(*, variant: GaitVariant | None) -> GestureSeed | None:
+    """The planner-drawn head gesture, or None when the planner drew NO head (`head_name`'s own ""
+    sentinel, domain_plan.py). It never invents one: a default head would be a fallback (#0372), and
+    a deployment that SINGS a head refuses a missing one at its own boundary (surface_deploy)."""
+    if variant is None or not variant.head_name:
+        return None
+    assert variant.head_intervals, (
+        f"GaitVariant head {variant.head_name!r} is NAMED but carries no head_intervals -- a head with "
+        f"no shape. The planner that names a head must carry its intervals (D020: thematic material "
+        f"comes from the subject generator), or leave head_name empty to declare that it drew none"
+    )
+    return GestureSeed(
+        name=variant.head_name, intervals=variant.head_intervals, durations=variant.head_durations,
+    )
+
+
 def render_surface(
     *, recipe: SurfaceRecipe, spec: FigurationSpec, scoring: Scoring, bar_length: Fraction,
     metre: tuple[int, int], harmonic_grid: HarmonicGrid, tracer: Tracer = NULL_TRACER,
@@ -51,18 +72,16 @@ def render_surface(
     """Render one surface span from its recipe. Same contract as render_arioso/render_gait: list[Note].
     `placed` is the piece rendered before this span (the seam context, S4.4): a producer may veto its
     first note against the previous span's tail (#0122). The melody-first producers ignore it."""
-    variant = spec.gait_variant
-    assert variant is not None and variant.head_name and spec.arioso_plan is not None, (
-        "render_surface needs a GaitVariant with a subject-generator head and an AriosoPlan on the spec "
-        "(the planner draws both; A005). A missing head/plan means the planner draw did not run."
-    )
-    head = GestureSeed(
-        name=variant.head_name, intervals=variant.head_intervals, durations=variant.head_durations,
-    )
+    # The head and the AriosoPlan are the inputs only SOME families read (#0372): register,
+    # accompaniment and voicing read neither, and four of the five rhythms read no plan. So the
+    # dispatch requires NEITHER -- it passes what the planner drew, and each consuming primitive
+    # asserts its own input, so a recipe is refused by the primitive that actually needs what is
+    # missing rather than by a blanket precondition four families never earned.
+    head: GestureSeed | None = _head_seed(variant=spec.gait_variant)
     frame = _select(table=register_layout, key=recipe.register, family="register")(
         spec=spec, scoring=scoring, bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,
     )
-    plan = spec.arioso_plan
+    plan: AriosoPlan | None = spec.arioso_plan
     rhythm = _select(table=RHYTHM, key=recipe.rhythm, family="rhythm")(
         span=spec, frame=frame, metre=metre, bl=bar_length, plan=plan,
     )

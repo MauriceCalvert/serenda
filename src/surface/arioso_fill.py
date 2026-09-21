@@ -39,8 +39,10 @@ _ANCHOR_CHORD_STEP: int = 2
 
 
 def _head_step(head: GestureSeed) -> int:
-    """The head's first signed diatonic step (a stepwise +1 fallback for an empty head)."""
-    return head.intervals[0] if head.intervals else 1
+    """The head's first signed diatonic step. `arioso_fill` asserts the head is non-empty, so there
+    is no empty case to cover -- the stepwise +1 that used to stand here was a default head in
+    miniature, and a default head is a fallback (#0372)."""
+    return head.intervals[0]
 
 
 def _land(*, anchor: int, head: GestureSeed, pos_midi: PosMidi) -> int:
@@ -85,6 +87,11 @@ def arioso_fill(
 ) -> list[RawNote]:
     """The span's singing line, emitted as pre-spelling RawNotes (degree = (pos%7)+1,
     the family convention). Deterministic: a pure function of head/frame/rhythm/plan."""
+    assert head.intervals, (
+        f"arioso_fill sprays the head's signed intervals; head {head.name!r} carries none. A "
+        f"head-derived line needs a real head from the subject generator (D020), never a stepwise "
+        f"default (#0372)"
+    )
     raw: list[RawNote] = []
     for i in range(span.bars):
         abs_bar: int = span.start_bar - 1 + i
@@ -97,6 +104,13 @@ def arioso_fill(
             cls=cls, head=head, anchor=frame.mel_base[i] + _ANCHOR_CHORD_STEP,
             base_pos=frame.mel_base[i], onsets=onsets, metre=frame.metre,
             pos_midi=pos_midi,
+        )
+        assert len(positions) == len(onsets), (
+            f"arioso bar {span.start_bar + i}: the {cls!r} class yields {len(positions)} pitches for "
+            f"{len(onsets)} rhythm onsets, so the zip below would silently drop the rest of the bar "
+            f"(L030). This deployment fits the ARIOSO rhythm classes only -- sustain is 2 onsets, sigh "
+            f"3, melisma onset-matched; a rhythm whose cells differ needs its own deployment primitive "
+            f"(surface_algebra.md S4.3, #0372)"
         )
         for onset, dur, p in zip(onsets, durs, positions):
             raw.append(RawNote(

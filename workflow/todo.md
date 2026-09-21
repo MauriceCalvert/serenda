@@ -29,14 +29,18 @@ resuscitate the surface algebra in the same breath.** The dance family is `rende
 natural and only remaining user — the melody-led genres that exercised it were excised under
 D3, so no shipping genre declares a `surface:` block and the design's §8 "minutes" acceptance
 test is unproven on a live genre. `src/surface/` (18 modules, ~1400 lines) is BUILT, wired and
-dormant behind the opt-in at [`periodic.py:322`](../src/composition_model/periodic.py). The failure
+dormant behind the opt-in at [`periodic.py:335`](../src/composition_model/periodic.py). The failure
 to avoid: unshelving the dances onto a bespoke `render_gait` path and leaving the algebra
 dormant a second time, which is how it got here.
 
-**The opt-in cannot be taken as it stands (2026-09-15):** `render_surface` asserts a GaitVariant
-head and an AriosoPlan that no production planner has drawn since the D3 excision, so the first
-`surface:` block throws before a note is rendered — finding #0372. Resuscitation is that fix, then
-a `surface:` block on ONE dance, then an audition.
+**The opt-in cannot be taken as it stands (2026-09-15; measured 2026-09-21, #0372):** the blanket
+precondition is GONE — `render_surface` demanded a GaitVariant head and an AriosoPlan though four of
+the five families read neither, and each precondition now sits on the primitive that reads it. What
+that measurement showed is that the dance's blocker was never the assertion: `voice_led_cantabile` is
+the ONLY registered deployment and it SINGS a head no periodic planner draws, while the dance's own
+designed deployment (`sequence_head`, wrapping the callerless `melody_fill.fill_line`) was never
+registered. So the unshelving owes a decision — where a dance's lead line comes from — before the
+`surface:` block on ONE dance and its audition. #0372 carries it, `assignee: operator`.
 
 **Also parked on the unshelving (operator ruling 2026-09-15):** the unified close's block-genre ear
 gate (does a 16-bar dance period read better than the 18/19 bars the appended close gives,

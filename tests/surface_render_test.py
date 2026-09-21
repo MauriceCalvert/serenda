@@ -7,9 +7,17 @@ and reaches an audition. The SICILIANO is that proof: it reuses `voice_led_canta
 isolation (a hand-built grid/spec/scoring, milliseconds, no CP-SAT pipeline) it must render four clean
 voices, be byte-reproducible (A005), strike the cradle-rock twice a bar (Bob), and carry the dotted
 lilt. The arioso recipe proves the SEED wraps the existing primitives (the same engine, cantabile).
+
+The second half is the PRECONDITION half (#0372): the dispatch demanded a head and an AriosoPlan of
+every recipe, though only `voice_led_cantabile` reads either. Each rejection fixture below withholds
+exactly one input and pins the refusal to the primitive that consumes it.
 """
+from dataclasses import replace
 from fractions import Fraction
 
+import pytest
+
+from common.domain import AriosoPlan, FigurationSpec
 from surface.surface_render import render_surface
 
 from tests.surface_fixtures import (
@@ -20,12 +28,16 @@ from tests.surface_fixtures import (
 _BARS: int = 8
 
 
-def _render_siciliano():
-    spec = melody_led_spec(bars=_BARS, plan=melisma_plan(bars=_BARS))
+def _render_spec(spec: FigurationSpec):
+    """The siciliano recipe over a caller-built spec (its rhythm, dotted_compound, reads NO plan)."""
     return render_surface(
         recipe=SICILIANO_RECIPE, spec=spec, scoring=harpsichord4_scoring(), bar_length=SICILIANO_BL,
         metre=SICILIANO_METRE, harmonic_grid=am_grid(bars=_BARS, bl=SICILIANO_BL),
     )
+
+
+def _render_siciliano():
+    return _render_spec(melody_led_spec(bars=_BARS, plan=melisma_plan(bars=_BARS)))
 
 
 def check_siciliano_renders_four_clean_voices() -> None:
@@ -72,3 +84,43 @@ def check_arioso_recipe_renders_the_seed_surface_clean() -> None:
         metre=(4, 4), harmonic_grid=am_grid(bars=_BARS, bl=Fraction(1)),
     )
     assert {n.voice for n in notes} == {0, 1, 2, 3}
+
+
+# ---- the preconditions belong to the primitives that read them (#0372) ---------------------------
+
+
+def check_a_head_derived_deployment_refuses_a_span_with_no_head() -> None:
+    # Exactly what every production planner leaves: `head_name` at its "" sentinel (periodic.py
+    # draws no head). The refusal must come from the deployment that SINGS one, and must not be a
+    # default head.
+    spec = melody_led_spec(bars=_BARS, plan=melisma_plan(bars=_BARS))
+    spec = replace(spec, gait_variant=replace(
+        spec.gait_variant, head_name="", head_intervals=(), head_durations=(),
+    ))
+    with pytest.raises(AssertionError, match="voice_led_cantabile SINGS a head"):
+        _render_spec(spec)
+
+
+def check_a_head_derived_deployment_refuses_a_span_with_no_arioso_plan() -> None:
+    # This recipe's rhythm (dotted_compound) reads NO plan, so a missing plan can only be refused by
+    # the deployment -- proof the dispatch's blanket demand is gone.
+    spec = replace(melody_led_spec(bars=_BARS, plan=melisma_plan(bars=_BARS)), arioso_plan=None)
+    with pytest.raises(AssertionError, match="voice_led_cantabile reads the AriosoPlan"):
+        _render_spec(spec)
+
+
+def check_a_named_head_carrying_no_shape_is_refused_where_it_is_minted() -> None:
+    spec = melody_led_spec(bars=_BARS, plan=melisma_plan(bars=_BARS))
+    spec = replace(spec, gait_variant=replace(spec.gait_variant, head_intervals=()))
+    with pytest.raises(AssertionError, match="carries no head_intervals"):
+        _render_spec(spec)
+
+
+def check_an_arioso_class_over_a_mismatched_rhythm_refuses_instead_of_truncating() -> None:
+    # A SUSTAIN bar yields two pitches; the siciliano's lilt cell has six onsets. The emit zip used
+    # to drop the bar's last four onsets silently (L030) -- it must name the mismatch instead.
+    spec = melody_led_spec(
+        bars=_BARS, plan=AriosoPlan(bar_class=("sustain",) * _BARS, voicing_rank=0),
+    )
+    with pytest.raises(AssertionError, match="rhythm onsets"):
+        _render_spec(spec)

@@ -9,7 +9,11 @@ Five families compose to make a surface: rhythm, deployment, accompaniment, voic
   set is closed (#0397): exactly the recipe's five keys (`register`, `rhythm`, `deployment`,
   `accompaniment`, `voicing`, read off `SurfaceRecipe`). Any other key is refused, naming the genre
   file, the block, the key and the legal set.
-- `surface_render.py` — the one dispatch that renders a recipe.
+- `surface_render.py` — the one dispatch that renders a recipe. It asserts nothing about the span's
+  head or its `AriosoPlan` (#0372): **a precondition belongs to the primitive that READS the input.**
+  Only `voice_led_cantabile` reads the head, and only it and `cantabile` read the plan; register,
+  accompaniment and voicing read neither. A missing input is never defaulted — a default head is a
+  fallback — so the refusal names the primitive that needs it.
 - `surface_contract.py` — the primitives' construction contracts.
 
 **The families**

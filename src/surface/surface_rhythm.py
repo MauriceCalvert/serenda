@@ -7,14 +7,15 @@ specified -- dotted-eighth, sixteenth, eighth per dotted beat, two beats a bar -
 the constant gait (a RUN opens one beat to even quavers, a REPOSE holds a phrase-end, a CADENTIAL
 lands) but never abandoning the lilt. Deterministic (A005): the per-bar class is a pure function of
 bar position, no RNG; the executor draws nothing. The arioso and siciliano genres these served are
-gone and no live genre declares a `surface:` block, so the table is DORMANT (surface_algebra.md; its
-first use asserts, #0372).
+gone and no live genre declares a `surface:` block, so the table is DORMANT (surface_algebra.md).
+`cantabile` is the ONE rhythm that reads the AriosoPlan, and it asserts that for itself (#0372); the
+other four read no plan at all, and their `plan=None` default is where they say so.
 """
 from __future__ import annotations
 
 from fractions import Fraction
 
-from common.domain import FigurationSpec
+from common.domain import AriosoPlan, FigurationSpec
 
 from surface.surface_dance import DANCE_RHYTHMS
 from surface.surface_types import Rhythm, SurfaceFrame
@@ -27,11 +28,15 @@ _RUN_BEAT: tuple[Fraction, ...] = (Fraction(1, 3), Fraction(1, 3), Fraction(1, 3
 _HELD_BEAT: tuple[Fraction, ...] = (Fraction(1, 1),)                                   # a held dotted beat
 
 
-def cantabile(*, span: FigurationSpec, frame: SurfaceFrame, metre: tuple[int, int], bl: Fraction, plan):
+def cantabile(
+    *, span: FigurationSpec, frame: SurfaceFrame, metre: tuple[int, int], bl: Fraction,
+    plan: AriosoPlan | None,
+) -> list[list[Fraction]]:
     """The arioso's cantabile rhythm (sustain/melisma/sigh), reused verbatim (S7.1)."""
     assert plan is not None, (
-        "cantabile rhythm needs the AriosoPlan the periodic planner draws (spec.arioso_plan); a "
-        "missing plan means the draw did not run -- fix the planner, not here"
+        "cantabile rhythm needs an AriosoPlan on the span (spec.arioso_plan) and none was drawn. It is "
+        "the only rhythm that reads one, so the dispatch no longer demands it for the whole table "
+        "(#0372) -- fix the planner, or declare a rhythm that needs no plan"
     )
     return arioso_rhythm(plan=plan, span=span, bl=bl)
 
@@ -62,7 +67,10 @@ def _cell(*, cls: str, beat: Fraction) -> list[Fraction]:
     return [beat * f for f in first] + [beat * f for f in second]
 
 
-def dotted_compound(*, span: FigurationSpec, frame: SurfaceFrame, metre: tuple[int, int], bl: Fraction, plan=None):
+def dotted_compound(
+    *, span: FigurationSpec, frame: SurfaceFrame, metre: tuple[int, int], bl: Fraction,
+    plan: AriosoPlan | None = None,
+) -> list[list[Fraction]]:
     """The siciliano lilt: per span bar, the dotted-beat cell for its class, each cell summing to a bar
     (asserted, so a mistyped proportion fails loud). Compound-duple only (a 6/8 siciliano gait)."""
     assert metre[0] % 3 == 0 and metre[0] // 3 == _DOTTED_BEATS, (
