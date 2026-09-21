@@ -75,6 +75,33 @@ population measurement before it earns an id is the operator's call and nobody e
 practical consequence for you is immediate, though -- before working any finding, measure the
 population its symptom belongs to FIRST.** Six of fourteen would have ended at that step.
 
+**THE COUNT IS NOT THE CAUSE.** Same family, twice tonight, both times by a careful reader.
+
+A session measured every live branch's `behind`/`ahead` and concluded five commits of work were
+stuck behind a flood of documentation commits. Two of the five were not stuck: **one was
+ear-refused on the change's own bar and one was marked DO NOT MERGE by its author.** In those two
+numbers a branch nobody will ever merge looks exactly like a branch that cannot rebase. Earlier the
+same evening, five importers of a module were read as five live routes into it when four were
+inside an island nothing reachable imports.
+
+**Before you report a number as a problem, check WHY each row has the value it has.** A metric tells
+you where to look; it never tells you what you are looking at. The corollary matters here because
+this queue is worked by metrics: `ahead`/`behind`, plunge counts, error counts, pitch-class counts.
+Every one of them is a place to look.
+
+**AND SOMETIMES THE EVIDENCE CANNOT EXIST WITHOUT THE CHANGE.** A real trap, hit on #0417: the
+build was ear-refused, so the obvious move was to land its measurement and revert its behaviour.
+They do not separate. `tools/probe_ours_close_floor.py` -- the instrument that produced the
+comparison -- imports `cadence.body_register` and `final_seat.body_register_window`, and both exist
+only in the build. **So the evidence for the change cannot be produced without the change**, and
+there is no way to measure it against master without writing a second instrument that does not
+share its code.
+
+When that happens: land the finding record carrying the measurement in PROSE, and **name the
+unmerged branch's tip sha in that commit** (`git branch -D` takes the reflog with it, so a sha in a
+commit message is the only durable record). Do not spend an hour attempting the split, as I did --
+check first whether the probe imports the build.
+
 **A GREP FOR A LOG IS NOT A MEASUREMENT OF A DECISION.** Same family as the gates above:
 something that looks like evidence and is not.
 
