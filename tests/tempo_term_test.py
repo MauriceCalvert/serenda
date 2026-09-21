@@ -17,6 +17,7 @@ import pytest
 
 from brief.brief_resolver import resolve
 from driver import compose
+from theory.tempo_notation import metronome_per_minute
 from planner.tempo import derive_tempo_bpm, engraved_tempo_marking
 
 
@@ -90,11 +91,10 @@ def check_none_term_prints_no_marking_and_still_plays():
 
 
 def check_same_term_different_metre_gives_different_bpm():
-    """Andante in 4/4 vs Andante in 6/8 (same grain) -> different bpm: the
-    compound metre counts its density over one dotted-quarter beat (6 sixteenths)
-    where 4/4 counts its bar (16), so the density factor lifts the quarter. Pure
-    planner function, no resolve. Falsifiable: drop the metre from `npb` and both
-    equal the base."""
+    """Andante in 4/4 vs Andante in 6/8 (same grain) -> different bpm: the compound metre counts
+    its density over one dotted-quarter beat (6 sixteenths) against its own reference, where a
+    simple metre counts per quarter (4) against its own. Pure planner function, no resolve.
+    Falsifiable: collapse the two spans to one and both equal the base."""
     simple = derive_tempo_bpm("Andante", metre=(4, 4), base_subdivision=16)
     compound = derive_tempo_bpm("Andante", metre=(6, 8), base_subdivision=16)
     assert simple != compound, (
@@ -270,3 +270,47 @@ def check_bad_affect_tempo_term_rejected_at_resolve(dirs, tmp_path):
             genres_dir=dirs["genres_dir"], affects_dir=tmp_path,
             brief={"genre": "invention", "affect": "Bogus", "home_key": "C"},
         )
+
+
+# ---------------------------------------------------------------------------------------------
+# #0486: a BAR is notation, not time. A simple metre counts its density per QUARTER, so the same
+# surface derives the same speed however it is barred; a COMPOUND metre keeps its dotted-quarter
+# beat, which the operator's ear settled before #0486 existed. These pin BOTH halves, because the
+# tempting "tidy-up" is to unify the two references -- which would undo his September ruling.
+
+
+def check_barring_the_same_surface_does_not_change_its_speed():
+    """THE #0486 fixture. Running sixteenths in 4/4, 3/4 and 2/4 are the SAME music barred three
+    ways, and must derive ONE bpm. Before the fix they derived 51, 59 and 73 -- a 41% spread from
+    nothing but the barlines. Falsifiable: count per bar again and all three diverge."""
+    bpms = {metre: derive_tempo_bpm("Andante", metre=metre, base_subdivision=16)
+            for metre in ((4, 4), (3, 4), (2, 4))}
+    assert len(set(bpms.values())) == 1, (
+        f"identical running music barred three ways must derive one tempo, got {bpms} -- "
+        f"the density is being counted over the BAR, which is notation and not time")
+
+
+def check_the_simple_anchor_is_the_ear_approved_speed():
+    """The anchor is not arbitrary: Andante sixteenths derive 59, the render the operator's ear
+    called "tempo is perfect" (2026-09-18, a 3/4 cello prelude). Falsifiable: move
+    `reference_notes_per_quarter` and this fails."""
+    assert derive_tempo_bpm("Andante", metre=(3, 4), base_subdivision=16) == 59
+
+
+def check_compound_metres_keep_their_ear_set_speed():
+    """The narrow half of the ruling. Compound was fixed by ear BEFORE #0486 -- the operator heard
+    6/8 and 9/8 as "half speed" against a 4/4 (2026-09-17) and approved a 3/8 at dotted-quarter 56,
+    "brisk" (2026-08-25). Counting compound per quarter too would derive 39 there, one notch from
+    the 40 he rejected. Falsifiable: point compound at the simple reference and this fails."""
+    for metre in ((3, 8), (6, 8), (9, 8), (12, 8)):
+        quarter = derive_tempo_bpm("Andante", metre=metre, base_subdivision=16)
+        assert quarter == 84, f"{metre} derived {quarter}, not the ear-set 84"
+        assert metronome_per_minute(metre, quarter) == 56, (
+            f"{metre} must print dotted-quarter 56, the 2026-08-25 'brisk' approval")
+
+
+def check_a_denser_surface_still_takes_the_beat_slower():
+    """The density factor must survive the unit change -- it is the whole point of the derivation.
+    Sixteenths are denser than eighths and must derive a slower beat in the same metre."""
+    assert (derive_tempo_bpm("Andante", metre=(4, 4), base_subdivision=16)
+            < derive_tempo_bpm("Andante", metre=(4, 4), base_subdivision=8))

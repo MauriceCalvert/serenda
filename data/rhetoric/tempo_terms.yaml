@@ -6,9 +6,24 @@
 # piece's own density (a denser surface takes the beat slower, gently: sqrt(reference / notes counted))
 # and by its metre, so one word lands at different numbers in different pieces -- never a flat table.
 
-# The density the values are quoted at: this many prevailing notes per counted span (the bar of a
-# simple metre, one dotted-quarter beat of a compound one) -- an eighth-ish running line in 4/4.
-reference_notes_per_bar: 6
+# The density the values are quoted at. TWO references, because the two metre families count over
+# different spans and a density means nothing apart from the span it was counted in.
+#
+# SIMPLE metres count per QUARTER NOTE (operator ruling 2026-09-21, #0486). 2 = an eighth-ish
+# running line -- the same musical statement the old per-BAR figure of 6 made, in the unit that
+# actually holds it. The bar was notation, not time: the same running-sixteenth surface counted 16
+# in 4/4, 12 in 3/4 and 8 in 2/4, so identical music played up to 41% apart purely by where the
+# barlines fell. At 2 they all derive Andante = 59 -- the render the operator's ear called "tempo
+# is perfect" (2026-09-18, a 3/4 cello prelude), against the 51 he called "awfully plodding".
+reference_notes_per_quarter: 2
+
+# COMPOUND /8 metres count per DOTTED-QUARTER BEAT, and this value is UNCHANGED at the old 6 --
+# deliberately, and it is the narrow half of the ruling. Compound was already fixed by ear before
+# #0486 existed: the operator heard 6/8 and 9/8 as "half speed" against a 4/4 (2026-09-17) and
+# approved a 3/8 as "brisk" at dotted-quarter 56 (2026-08-25). Counting compound per quarter too
+# would take a 6/8 Andante of sixteenths to dotted-quarter 39, one notch from the 40 he rejected.
+# DO NOT "unify" these two numbers; they are not the same measurement, and the tests reject it.
+reference_notes_per_compound_beat: 6
 
 # Slowest first; the loader refuses a word out of order, so the words keep their meaning relative to
 # each other. Andante and everything faster sit at the centre of the conventional Affektenlehre band.

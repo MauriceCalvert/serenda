@@ -16,7 +16,9 @@ import yaml
 
 from common.constants import TEMPO_TERMS_PATH
 
-_KEYS: frozenset[str] = frozenset({"reference_notes_per_bar", "terms", "alla_breve_floor"})
+_KEYS: frozenset[str] = frozenset({"reference_notes_per_quarter",
+                                  "reference_notes_per_compound_beat",
+                                  "terms", "alla_breve_floor"})
 _FLOOR_KEYS: frozenset[str] = frozenset({"half_bpm", "term"})
 
 
@@ -25,7 +27,8 @@ class TempoTerms:
     """The loaded table. `words` runs slowest first, each with its quarter-note bpm at the reference
     density; `alla_breve_term` is the word the alla-breve half-beat floor `alla_breve_half_bpm` was set on."""
 
-    reference_notes_per_bar: float
+    reference_notes_per_quarter: float
+    reference_notes_per_compound_beat: float
     words: tuple[tuple[str, int], ...]
     alla_breve_half_bpm: int
     alla_breve_term: str
@@ -46,9 +49,14 @@ def load_tempo_terms(path: Path = TEMPO_TERMS_PATH) -> TempoTerms:
     assert isinstance(data, dict) and set(data) == _KEYS, (
         f"{path}: expected exactly the keys {sorted(_KEYS)}, got "
         f"{sorted(data) if isinstance(data, dict) else type(data).__name__}")
-    reference: object = data["reference_notes_per_bar"]
+    reference: object = data["reference_notes_per_quarter"]
+    compound_reference: object = data["reference_notes_per_compound_beat"]
     assert isinstance(reference, (int, float)) and not isinstance(reference, bool) and reference > 0, (
-        f"{path}: reference_notes_per_bar must be a positive number, got {reference!r}")
+        f"{path}: reference_notes_per_quarter must be a positive number, got {reference!r}")
+    assert isinstance(compound_reference, (int, float)) and not isinstance(
+            compound_reference, bool) and compound_reference > 0, (
+        f"{path}: reference_notes_per_compound_beat must be a positive number, got "
+        f"{compound_reference!r}")
     terms: object = data["terms"]
     assert isinstance(terms, dict) and terms and all(
         isinstance(word, str) and word and _positive_int(bpm) for word, bpm in terms.items()), (
@@ -63,7 +71,9 @@ def load_tempo_terms(path: Path = TEMPO_TERMS_PATH) -> TempoTerms:
         f"{path}: alla_breve_floor must be {{half_bpm: <positive int>, term: <a word of terms>}}, "
         f"got {floor!r}")
     return TempoTerms(
-        reference_notes_per_bar=float(reference), words=tuple(terms.items()),
+        reference_notes_per_quarter=float(reference),
+        reference_notes_per_compound_beat=float(compound_reference),
+        words=tuple(terms.items()),
         alla_breve_half_bpm=floor["half_bpm"], alla_breve_term=floor["term"])
 
 

@@ -12,7 +12,8 @@ import yaml
 from planner.tempo_terms import load_tempo_terms, tempo_term_names
 
 _VALID: dict = {
-    "reference_notes_per_bar": 6,
+    "reference_notes_per_quarter": 2,
+    "reference_notes_per_compound_beat": 6,
     "terms": {"Grave": 54, "Andante": 84, "Allegro": 132},
     "alla_breve_floor": {"half_bpm": 32, "term": "Andante"},
 }
@@ -36,7 +37,9 @@ def check_the_shipped_table_loads_slowest_first_with_the_ear_set_slow_end() -> N
 def check_a_valid_fixture_loads(tmp_path: Path) -> None:
     table = load_tempo_terms(_write(tmp_path, _VALID))
     assert table.words == (("Grave", 54), ("Andante", 84), ("Allegro", 132))
-    assert table.reference_notes_per_bar == 6.0 and table.alla_breve_half_bpm == 32
+    assert table.reference_notes_per_quarter == 2.0
+    assert table.reference_notes_per_compound_beat == 6.0
+    assert table.alla_breve_half_bpm == 32
 
 
 @pytest.mark.parametrize("broken, match", [
@@ -44,7 +47,8 @@ def check_a_valid_fixture_loads(tmp_path: Path) -> None:
     ({**_VALID, "terms": {"Grave": 54, "Andante": 54}}, "slowest first"),
     ({**_VALID, "terms": {"Grave": 54.5, "Andante": 84}}, "positive integer"),
     ({**_VALID, "terms": {"Grave": 0, "Andante": 84}}, "positive integer"),
-    ({**_VALID, "reference_notes_per_bar": 0}, "reference_notes_per_bar"),
+    ({**_VALID, "reference_notes_per_quarter": 0}, "reference_notes_per_quarter"),
+    ({**_VALID, "reference_notes_per_compound_beat": 0}, "reference_notes_per_compound_beat"),
     ({**_VALID, "alla_breve_floor": {"half_bpm": 32, "term": "Vivace"}}, "alla_breve_floor"),
     ({**_VALID, "alla_breve_floor": {"half_bpm": 32}}, "alla_breve_floor"),
     ({**_VALID, "tempo_bpm": 96}, "exactly the keys"),

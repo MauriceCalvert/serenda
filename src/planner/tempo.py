@@ -62,6 +62,9 @@ _MAX_DERIVED_BPM: int = 240
 # file's `alla_breve_floor`), so a slow word in a /4 metre (a 4/4 Grave) keeps its slow beat -- there
 # the drag is the word's intent, not an artefact of a long beat.
 _QUARTERS_PER_HALF: int = 2
+# A quarter note's length in whole notes -- the span a SIMPLE metre's density is counted
+# over since 2026-09-21 (#0486). The bar it replaced was notation, not time.
+_QUARTER_WHOLE: float = 0.25
 
 # Metronome beat-unit names. The beat unit and its rate DEPEND ON THE METRE
 # (notation_output.md section 10.4, fixing the inherited #0065 bug): a simple
@@ -86,17 +89,36 @@ def _beat_unit_name(metre: tuple[int, int] | None) -> str:
     return _UNIT_NAMES[metronome_unit(metre)]
 
 
-def _prevailing_notes_per_bar(base_subdivision: int, metre: tuple[int, int]) -> float:
-    """The piece's PREVAILING notes per counted span: its grain (`base_subdivision`, notes per whole
-    note) times the span's whole-note length -- the bar in a simple metre, ONE dotted-quarter beat in
-    a compound /8 metre (`_COMPOUND_BEAT_WHOLE`). Sixteenths in 4/4 -> 16, in 3/4 -> 12, in 3/8, 6/8
-    and 9/8 alike -> 6.
+def _counted_density(
+    base_subdivision: int, metre: tuple[int, int],
+) -> tuple[float, float]:
+    """`(notes counted, the reference they are quoted against)` for this metre's own span.
 
-    This is the surface's fastest running value -- what limits how fast the beat can be taken and
-    stay articulable -- read from the GENRE grain, not the affect's generic character density."""
-    num, den = metre
-    compound: bool = metronome_unit(metre) == ("quarter", 1)
-    return base_subdivision * (_COMPOUND_BEAT_WHOLE if compound else num / den)
+    The surface's fastest running value -- what limits how fast the beat can be taken and stay
+    articulable -- read from the GENRE grain (`base_subdivision`, notes per whole note), not from
+    the affect's generic character density. Two spans, each with its own reference, because a
+    density is meaningless apart from the span it was counted over:
+
+    * a SIMPLE metre counts per QUARTER NOTE -- sixteenths give 4.0 in 4/4, 3/4, 2/4 and 2/2 alike;
+    * a COMPOUND /8 metre counts per DOTTED-QUARTER BEAT, unchanged -- sixteenths give 6.0.
+
+    THE SIMPLE SPAN WAS THE WHOLE BAR UNTIL 2026-09-21 (operator ruling, #0486), and a bar is a unit
+    of NOTATION, not of time. The same running-sixteenth surface counted 16 in 4/4, 12 in 3/4 and 8
+    in 2/4, so the engine read a LONG bar as a DENSE one and slowed it: identical music played up to
+    41% apart purely by where the barlines fell. The operator heard it unprompted on three cello
+    preludes -- 3/4 at 59 *"tempo is perfect"*, 4/4 at 51 *"awfully plodding ... simply because the
+    tempo is slower"*.
+
+    THE COMPOUND SPAN IS DELIBERATELY UNTOUCHED, and that is the narrow half of the ruling. Counting
+    per quarter EVERYWHERE was considered and REFUSED: it takes a 6/8 Andante of sixteenths to
+    dotted-quarter 39, and the operator rejected 40 as *"half speed"* on 2026-09-17 while approving
+    *"brisk"* at 56 on 2026-08-25. Compound was already fixed, by his ear, before this finding
+    existed; the bug was only ever in the simple metres, and so is the fix. Do not unify the two
+    references -- `tests/tempo_term_test.py` rejects it."""
+    table: TempoTerms = load_tempo_terms()
+    if metronome_unit(metre) == ("quarter", 1):
+        return base_subdivision * _COMPOUND_BEAT_WHOLE, table.reference_notes_per_compound_beat
+    return base_subdivision * _QUARTER_WHOLE, table.reference_notes_per_quarter
 
 
 def derive_tempo_bpm(
@@ -125,9 +147,9 @@ def derive_tempo_bpm(
         f"add it to data/rhetoric/tempo_terms.yaml or fix the affect's tempo_term"
     )
     base: int = table.bpm(tempo_term)
-    npb: float = _prevailing_notes_per_bar(base_subdivision, metre)
-    assert npb > 0, f"prevailing notes-per-bar must be positive, got {npb} for metre {metre!r}"
-    bpm: int = round(base * math.sqrt(table.reference_notes_per_bar / npb))
+    counted, reference = _counted_density(base_subdivision, metre)
+    assert counted > 0, f"counted density must be positive, got {counted} for metre {metre!r}"
+    bpm: int = round(base * math.sqrt(reference / counted))
     if metre[1] == 2:                       # alla breve: floor the half-note beat (see above)
         ear_base: int = table.bpm(table.alla_breve_term)
         bpm = max(bpm, round(

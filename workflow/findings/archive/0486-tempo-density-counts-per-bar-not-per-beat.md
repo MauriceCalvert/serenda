@@ -2,7 +2,7 @@
 id: 486
 slug: tempo-density-counts-per-bar-not-per-beat
 severity: high
-disposition: open
+disposition: implemented
 scope: planner/tempo
 rules: []
 blocked_by: []
@@ -95,3 +95,48 @@ So it proceeds WITHOUT blocking: build to the measurement, render, and DELIVER t
 `d:\downloads\serenda\` with a one-line note of what changed and what to listen for. Do not wait
 for a verdict and do not park the finding on him. He vetoes asynchronously if he disagrees, and the
 finding closes on delivery.
+
+## Resolution -- a simple metre counts per QUARTER; compound is untouched (2026-09-21)
+
+Built to the operator's ruling, NARROWED after a measurement refuted the first reading of it.
+
+**What landed.** `planner.tempo._counted_density` returns `(notes counted, its own reference)` for
+the metre's own span. A SIMPLE metre counts per QUARTER NOTE against
+`reference_notes_per_quarter: 2`; a COMPOUND /8 metre keeps its dotted-quarter beat against
+`reference_notes_per_compound_beat: 6`, unchanged. Two references, because a density means nothing
+apart from the span it was counted in.
+
+| Andante, running sixteenths | before | after |
+|---|---|---|
+| 4/4 | 51 (*"awfully plodding"*) | **59** |
+| 3/4 | 59 (*"tempo is perfect"*) | **59** |
+| 2/4 | 73 | **59** |
+| 2/2 | 64 | 64 (its own floor already held it) |
+| 3/8, 6/8, 9/8, 12/8 | 84 | **84** |
+
+**WHY IT IS NARROW, and this is the part that must not be re-litigated.** The ruling as first put
+to the operator was "count per beat", and I recommended counting per QUARTER EVERYWHERE. Both are
+REFUSED, on his own prior ear:
+
+- Per BEAT slows every compound piece 84 -> 48 and leaves 3/8 at 84 beside 6/8 at 48 -- the same
+  barline artefact one level down, since beats are not the same length either.
+- Per QUARTER EVERYWHERE takes a 6/8 Andante of sixteenths to dotted-quarter **39**. He rejected
+  **40** as *"half speed"* on 2026-09-17 and approved **56** as *"brisk"* on 2026-08-25. Both
+  rulings were recorded in `tempo.py`'s own comments and I had not read them when I framed the
+  options; he ruled narrow once they were on the table.
+
+Compound was already fixed, by his ear, before this finding existed. The bug was only ever in the
+simple metres and so is the fix.
+
+**Falsifiable half.** Three fixtures in `tests/tempo_term_test.py`, each run against the
+regression it exists for and each REJECTING it: counting per bar again; moving the simple anchor
+off 59; unifying the two references (the tempting tidy-up, which would undo the September ruling).
+`tests/metre_seed_test.py`'s two stale expectations (4/4 = 51, 2/4 = 73) are updated to the ruling
+-- its compound assertions are untouched and still pass, which is the independent proof that this
+change left compound alone.
+
+**Gates.** 52 targeted tests (tempo, tempo_terms, metre_seed), lawcheck exit 0, validate clean.
+Pipeline run and read: prelude Bb/1, 29 bars, 252 notes, 0 errors, 2 warnings.
+
+**OWED: the ear.** This moves the playback speed of every simple-metre piece in the engine. It is
+not fit to publish until heard.

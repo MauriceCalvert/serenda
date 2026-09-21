@@ -202,12 +202,17 @@ def check_metre_exclude_retires_a_metre() -> None:
 
 def check_alla_breve_beat_is_floored() -> None:
     """The wide-beat tempo fix (operator 2026-08-19). A 2/2 (alla breve) beats in half-notes, so
-    the per-bar density derivation left its HALF dragging at ~25/min; the floor lifts it to a
-    walking ~32 (quarter 64). A /4 metre's slow TERM is untouched -- a 4/4 Grave keeps its slow
-    beat, since the drag there is the term's intent, not a long beat."""
+    the density derivation left its HALF dragging at ~25/min; the floor lifts it to a walking ~32
+    (quarter 64). A /4 metre's slow TERM is untouched -- a 4/4 Grave keeps its slow beat, since the
+    drag there is the term's intent, not a long beat.
+
+    The 4/4 Andante expectation moved 51 -> 59 with #0486 (operator ruling 2026-09-21): a simple
+    metre counts its density per QUARTER, not per bar. This test's own claim is unaffected -- 59 is
+    the density reading, NOT the floor, and the floor still touches only /2. 2/2 is unchanged at 64
+    because the floor was already holding it above its derived value."""
     from planner.tempo import derive_tempo_bpm
     assert derive_tempo_bpm("Andante", (2, 2), 16) == 64, "2/2 Andante must clear the beat floor"
-    assert derive_tempo_bpm("Andante", (4, 4), 16) == 51, "the floor must not touch a /4 metre"
+    assert derive_tempo_bpm("Andante", (4, 4), 16) == 59, "the floor must not touch a /4 metre"
     assert derive_tempo_bpm("Grave", (4, 4), 16) < 40, "a 4/4 Grave must stay slow (term, not metre)"
 
 
@@ -223,8 +228,12 @@ def check_a_compound_beat_does_not_drag_as_the_bar_gains_beats() -> None:
     for metre in ((6, 8), (9, 8), (12, 8)):
         assert derive_tempo_bpm("Andante", metre, 16) == one_beat, metre
     assert derive_tempo_bpm("Grave", (6, 8), 16) == derive_tempo_bpm("Grave", (3, 8), 16)
-    assert derive_tempo_bpm("Andante", (3, 4), 16) == 59, "a simple metre keeps its per-bar reading"
-    assert derive_tempo_bpm("Andante", (2, 4), 16) == 73, "a simple metre keeps its per-bar reading"
+    # #0486 (operator ruling 2026-09-21): a simple metre counts per QUARTER, not per bar, so these
+    # two are now EQUAL where they used to be 59 and 73 -- the same music barred two ways, one
+    # speed. Every compound assertion above is untouched by that change, which is the point: the
+    # ruling was deliberately narrow, and this test is what proves compound did not move with it.
+    assert derive_tempo_bpm("Andante", (3, 4), 16) == 59, "3/4 keeps the ear-approved 59"
+    assert derive_tempo_bpm("Andante", (2, 4), 16) == 59, "2/4 is the same surface, so the same 59"
 
 
 def check_3_8_is_metre_complete_in_the_notation_tables() -> None:
