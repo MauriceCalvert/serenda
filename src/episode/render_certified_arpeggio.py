@@ -28,6 +28,7 @@ from counterpoint.arpeggiate import (
     _COMPOUND_PATTERNS,
     arpeggio_dovetail_candidates,
 )
+from counterpoint.arpeggio_alteration import slot_alteration_at
 from counterpoint.certify_slice import SliceVoice
 from counterpoint.duration_window import CORPUS_NOTE_VALUE_SHARE, default_window
 from counterpoint.episode_exchange import SeatedExchange, rank_seated_refusing
@@ -212,6 +213,10 @@ def _arpeggio_candidate_pairs(
         subject, span, default_window(), CORPUS_NOTE_VALUE_SHARE,
         _slice_token(frame=frame, sl=sl, key=ctx.key), _ARPEGGIO_VARIANTS,
         chord_at=_chord_at, start_onset=start, lead_frame=lead_frame, foll_frame=foll_frame,
+        # #0504: the candidates are built in degrees, so a slot raising a natural (a secondary
+        # dominant) would be seated as a MINOR chord and certified on notes the renderer never
+        # writes. This gives the gate the same delta `counterpoint_spelling.realised_midi` applies.
+        alteration_at=slot_alteration_at(grid=grid, scale=scale),
         arpeggiate_leader=arpeggiate_leader, rep_index=r,
         carrier_near=_voice_near(
             ctx=ctx, voice=arp_voice, voice_frame=arp_frame, r=r, prev_close=prev_close),

@@ -37,6 +37,19 @@ via `tools/mine_seventh_realisation.py`.
   beat-to-beat octave is invisible to it at every seat, and this is the rate Bach commits
   them at. An OPEN beat — either voice silent — is counted apart and never folded into a
   denominator; a share with no denominator is `None`, never `0.0`.
+- `final_sonority.py` — a movement's LAST chord, read from EVERY pitch sounding across its
+  latest onset (held notes included, deduplicated, lowest as the bass) rather than from
+  per-voice lines. #0399's calibration of its proposed `final_sonority` checker rule refused
+  159 of 285 barrable movements as double-stopped, and a final chord is exactly where a hand
+  plays two notes at once — so the exclusion was correlated with the thing measured. Reading
+  the pitches needs no voice model and restores them. `tools/mine_final_sonority.py`.
+- `strong_beat_dissonance.py` — what two voices sound on a STRONG beat, and how Bach TREATS a
+  dissonance there: suspension, appoggiatura, accented passing, or unjustified — the three
+  shapes `checker.piece_checker_dissonance._justified_index` names, asked of Bach instead of
+  of our output, and taken from the better-justified of the two voices. For #0511: the stretto
+  certifier REJECTS an offset outright for any strong-beat dissonance, and a suspension is one
+  by definition. An OPEN beat is counted apart; a share with no denominator is `None`.
+  `tools/mine_strong_beat_dissonance.py`.
 - `cadence_hygiene.py` — the four artefacts of the `degree-arrival` detector, removed
   SEPARATELY and COUNTED: duplicate rows, rows a bar apart (BWV 846 states one at every half
   bar), a row sitting on a detected entry, and a row inside a detected sequence. The cleaned

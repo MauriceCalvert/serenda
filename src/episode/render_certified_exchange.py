@@ -118,8 +118,12 @@ def _seat(*, subject: SliceVoice, cs: SliceVoice, frame: _RepFrame) -> Repetitio
     follower voice, EACH at its own opening octave -- the anchor the variant already
     carries. No abstract lift, so neither voice leaves its compass (killing the D6-bass
     seam register jump the lift produced on leader-voice-0 exchanges)."""
-    subj_deg, subj_dur, subj_pls, subj_oct = subject
-    cs_deg, cs_dur, cs_pls, cs_oct = cs
+    # Positional, not a 4-way unpack: a SliceVoice carries an OPTIONAL fifth element, its
+    # per-note alterations (#0504, `theory.harmony_realise.realise_statement_voices`). That is a
+    # fact the seat GATE needs; the rendered surface takes its raise from the slot downstream, so
+    # RepetitionResult neither needs nor carries it.
+    subj_deg, subj_dur, subj_pls, subj_oct = subject[0], subject[1], subject[2], subject[3]
+    cs_deg, cs_dur, cs_pls, cs_oct = cs[0], cs[1], cs[2], cs[3]
     return RepetitionResult(
         upper_degrees=tuple(subj_deg), upper_pitch_levels=tuple(subj_pls),
         lower_degrees=tuple(cs_deg), lower_pitch_levels=tuple(cs_pls),
@@ -176,12 +180,16 @@ def _voice_ranges(*, ctx: _EpisodeContext, frame: _RepFrame) -> dict[int, tuple[
 
 
 def _sig(subject: SliceVoice, cs: SliceVoice) -> tuple:
-    """The seated pair's content signature (both lines' degrees / pitch-levels / durations):
-    two consecutive exchange reps with the same signature realise identical pitches -- the
-    cross-rep literal_repeat the dedup refuses (design S16.1)."""
-    s_deg, s_dur, s_pls, _ = subject
-    c_deg, c_dur, c_pls, _ = cs
-    return (tuple(s_deg), tuple(s_pls), tuple(s_dur), tuple(c_deg), tuple(c_pls), tuple(c_dur))
+    """The seated pair's content signature (both lines' degrees / pitch-levels / durations, and
+    their ALTERATIONS): two consecutive exchange reps with the same signature realise identical
+    pitches -- the cross-rep literal_repeat the dedup refuses (design S16.1). A slot's raise
+    changes the pitch a degree sounds (#0504), so two reps alike but for it are NOT a literal
+    repeat and the alterations join the signature."""
+    s_deg, s_dur, s_pls = subject[0], subject[1], subject[2]
+    c_deg, c_dur, c_pls = cs[0], cs[1], cs[2]
+    return (tuple(s_deg), tuple(s_pls), tuple(s_dur), tuple(c_deg), tuple(c_pls), tuple(c_dur),
+            tuple(subject[4]) if len(subject) > 4 else (),
+            tuple(cs[4]) if len(cs) > 4 else ())
 
 
 def _certified_exchange_output(

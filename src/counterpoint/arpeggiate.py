@@ -46,6 +46,7 @@ from collections.abc import Callable
 from fractions import Fraction
 
 from counterpoint.certify_slice import SliceVoice
+from counterpoint.arpeggio_alteration import AlterationAt, altered_slice
 from counterpoint.diminish import _draw_fill
 from counterpoint.duration_window import DurationWindow
 
@@ -196,6 +197,7 @@ def _arpeggio_line(
     frame: tuple[int, int], span: Fraction, window: DurationWindow, mix: dict[Fraction, float],
     token: str, *, chord_at: Callable[[Fraction], tuple[int, Fraction]], start_onset: Fraction,
     pattern: tuple[int, ...], cell: bool = False, near: int | None = None,
+    alteration_at: "AlterationAt | None" = None,
 ) -> SliceVoice:
     """A grid-driven line filling *span*: rhythm drawn from the corpus mix (deterministic), pitch
     driven by the moving grid rather than the subject. At each onset the slot's root degree comes
@@ -220,6 +222,7 @@ def _arpeggio_line(
     root_pl: int = 0
     pat_i: int = 0
     rel: Fraction = Fraction(0)
+    onsets: list[Fraction] = []
     for d in durs:
         slot_root, slot_start = chord_at(start_onset + rel)
         if slot_start != cur_slot:
@@ -229,11 +232,16 @@ def _arpeggio_line(
         offset: int = pattern[pat_i % len(pattern)]
         pls.append(root_pl + offset)
         members.append(root_deg if cell else _member_degree(root_deg, offset))
+        onsets.append(rel)
         pat_i += 1
         rel += d
     if not cell:
         pls = _carrier_pls(members, frame_deg, near)
-    return _frame_slice(frame, durs, pls)
+    # #0504: the line is built in DEGREES, and a slot that raises a natural sounds one semitone
+    # above them. Carrying that delta is what lets the seat gate judge the notes the renderer
+    # will write; a diatonic line takes no alteration and is byte-identical.
+    return altered_slice(sliced=_frame_slice(frame, durs, pls), onsets=onsets,
+                         start_onset=start_onset, alteration_at=alteration_at)
 
 
 def arpeggio_dovetail_candidates(
@@ -243,6 +251,7 @@ def arpeggio_dovetail_candidates(
     lead_frame: tuple[int, int], foll_frame: tuple[int, int], arpeggiate_leader: bool,
     rep_index: int, carrier_patterns: tuple[tuple[int, ...], ...] = _ARPEGGIO_PATTERNS,
     carrier_near: int | None = None, support_near: int | None = None,
+    alteration_at: "AlterationAt | None" = None,
 ) -> tuple[list[tuple[SliceVoice, SliceVoice]], list[tuple[SliceVoice, SliceVoice]]]:
     """Division-of-labour (carrier, support) pairs for a static two-voice episode (finding 0314,
     BWV 779 model): the CARRIER voice arpeggiates the moving grid chord (states each half-bar's
@@ -287,15 +296,16 @@ def arpeggio_dovetail_candidates(
         pattern: tuple[int, ...] = carrier_patterns[(rep_index + j) % len(carrier_patterns)]  # lawcheck: L028 plain indices selecting a figure shape, not a musical quantity
         arp: SliceVoice = _arpeggio_line(
             arp_frame, span, window, sub_mix, f"{token}|arp{j}",
-            chord_at=chord_at, start_onset=start_onset, pattern=pattern, near=carrier_near)
+            chord_at=chord_at, start_onset=start_onset, pattern=pattern, near=carrier_near,
+            alteration_at=alteration_at)
         seq: SliceVoice = _arpeggio_line(
             supp_frame, span, window, _SUPPORT_SPARSE_MIX, f"{token}|seq{j}",
             chord_at=chord_at, start_onset=start_onset, pattern=head_contour, cell=True,
-            near=support_near)
+            near=support_near, alteration_at=alteration_at)
         root: SliceVoice = _arpeggio_line(
             supp_frame, span, window, _SUPPORT_SPARSE_MIX, f"{token}|root{j}",
             chord_at=chord_at, start_onset=start_onset, pattern=(0,), cell=True,
-            near=support_near)
+            near=support_near, alteration_at=alteration_at)
         primary.append((arp, seq) if arpeggiate_leader else (seq, arp))
         fallback.append((arp, root) if arpeggiate_leader else (root, arp))
     return primary, fallback

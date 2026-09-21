@@ -2,7 +2,7 @@
 id: 504
 slug: episode-arpeggio-peaks-one-note-above-the-voice-compass
 severity: medium
-disposition: open
+disposition: implemented
 scope: episode (the certified-arpeggio realiser and its register seat), planner.register (the apex the frame plans)
 rules: [L003, E010]
 blocked_by: []
@@ -168,3 +168,84 @@ before it is merged (`dont-merge-ear-gated-texture-changes`). That, not the cont
 finding is waiting on.
 
 The two narrower routes recorded as REJECTED above stay rejected.
+
+## Resolution (2026-09-21) -- fixed, and my own blast-radius survey above was wrong
+
+The change is what the root section said it should be: the seat gate is given the slot's alteration
+so it judges the notes the renderer will write.
+
+* **`counterpoint/arpeggio_alteration.py`** (new, 16 SLOC). `slot_alteration_at(grid, scale)`
+  returns a closure giving the semitone delta a slot imposes on a diatonic DEGREE -- +1 where that
+  degree's natural pitch class is in `raised_natural_pcs`, else 0. That is
+  `counterpoint_spelling.realised_midi`'s rule asked at the degree level, so the candidate is judged
+  as the notes the renderer writes. `altered_slice` attaches the per-note deltas as the OPTIONAL
+  fifth element and returns the four-tuple UNCHANGED when every delta is zero.
+* **`counterpoint/arpeggiate.py`**: `_arpeggio_line` collects its note onsets and carries them
+  through `altered_slice`; `arpeggio_dovetail_candidates` threads an optional `alteration_at`.
+* **`episode/render_certified_arpeggio.py`**: builds the closure and passes it. Zero new statements
+  -- the module sits exactly on the M008 cap, so the closure went to its own home rather than being
+  crammed in.
+
+### Where the survey was wrong, stated plainly
+
+The 2026-09-21 blast-radius section above concluded "the certified-EXCHANGE path does NOT share the
+voice contract ... two modules, one closure and one tuple width". **That was wrong, and the original
+finding's warning was right.** The survey grepped for four-way unpacks by VARIABLE NAME
+(`degrees, durations, pitch_levels, anchor`) and so missed `s_deg, s_dur, s_pls, _ = subject`. The
+first compose after the change died on it:
+
+```
+ValueError: too many values to unpack (expected 4, got 5)
+  render_certified_arpeggio.py:293, in _refusing_gate
+  render_certified_exchange.py:182, in _sig
+```
+
+`render_certified_arpeggio` imports `_seat` AND `_sig` from `render_certified_exchange`, and both
+unpack exactly four. Re-run as a SHAPE search rather than a name search, the tree has twenty-one
+four-way unpacks and those two are the only ones an arpeggio candidate reaches --
+`rank_seated_refusing` passes voices through opaquely to `seat_faults` and `realise_statement_voices`,
+both already tolerant. Both were repaired to read positionally, which is what
+`theory.harmony_realise` has declared the contract to be all along.
+
+**`_sig` gained a latent correctness fix with it.** It is the cross-rep `literal_repeat` dedup, and
+it claimed to signature "identical pitches" while ignoring alterations. Two reps alike but for a
+slot's raise do NOT sound alike, so the alterations now join the signature.
+
+### Measured: 112 pieces, before and after
+
+Sweep: invention, duetto and sinfonia x C, G, Am, Dm x seeds 1000-1009 (120 attempted, 112
+produced, the same 112 both sides).
+
+| | |
+|---|---|
+| byte-identical | **101 of 112** |
+| changed | **11** (all keep their bar count; +/-3 notes each) |
+| total ERRORS | **20 -> 19** |
+| total WARNINGS | 377 -> 377 |
+| pieces whose (errors, warnings) changed at all | **1** -- the repro, 1 error -> 0 |
+
+The repro's own bar, voice 0:
+
+```
+before  D6 F#6(90) D6 A5 D5 F#5 A5 F#5 D5     <- 90 is one over the F6 ceiling
+after   D6 F#5 A5 F#5 D6 D6 A5 F#5 D5         <- same D major arpeggio, seated in compass
+```
+
+Determinism holds (A005): a second compose of the repro is byte-identical. Targeted tests green
+(277 in the arpeggio/certified/exchange/diminish area, 7 new in `tests/arpeggio_alteration_test.py`,
+the falsifiable pair being that a raised natural alters exactly its own degree and that a diatonic
+line stays a FOUR-tuple). Lawcheck `--new-only` clean; every touched module measured under cap.
+
+### The honest cost
+
+**Eleven pieces' texture moved**, which is ear-gated territory. Blind Bob read the changed
+invention C/1009 and was asked to look hard at bars 35-38 without being told why. On the changed bar
+he said: *"harmonically it is fine -- a perfectly ordinary I-IV-V-I in C, approached by V-of-V at
+bar 36. Nothing is out of key, no parallels, no false relations."* He refused the PIECE, for the
+close's register break (now recorded in **#0417**), for wholesale literal repetition, and for the
+episodes' voice-density inversion -- all three pre-existing and none touched here.
+
+One real regression, small and stated rather than buried: the new seat puts **one adjacent repeated
+semiquaver** in bar 36 (`D6 D6`) where the old had none. Bob flags repeated semiquavers elsewhere in
+the piece as "a stutter" and did not flag this one. Bar 36's bare-octave collisions, which he did
+flag, are **unchanged** -- two before, two after -- so they are not this change's doing.
