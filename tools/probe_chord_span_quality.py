@@ -25,7 +25,6 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-sys.path.insert(0, "src")
 from analysis.harmony.harmony_rungs import predecessors, read_rungs
 from analysis.io.mined_slice import slice_movements
 from corpus.tools.canonical.decorate_read import read_movement

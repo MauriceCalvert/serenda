@@ -24,7 +24,6 @@ Mechanical only: it reports where the close sits, never whether it belongs there
 # lawcheck: M008 a measurement script -- one function per statistic
 import sys
 
-sys.path.insert(0, "src")
 from common import voice_layout
 from common.domain import CadenceSpec, Note
 from cadence.cadence_gesture_render import render_retrieved

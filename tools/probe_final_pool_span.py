@@ -24,7 +24,6 @@ Mechanical only: it reports the pool, never which member the piece should draw.
 import sys
 from fractions import Fraction
 
-sys.path.insert(0, "src")
 from cadence.cadence_retrieval import outer_frame_finals, seatable_in
 from cadence.final_seat import shared_seat_shifts
 from common import voice_layout

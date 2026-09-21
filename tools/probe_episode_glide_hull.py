@@ -30,7 +30,6 @@ import statistics
 import sys
 from fractions import Fraction
 
-sys.path.insert(0, "src")
 from common.domain import EpisodeSpec, Note, Scoring
 from driver import ComposeResult, compose
 from driver_spans import (_plan_spans, planned_pitches_before, planned_pitches_within,

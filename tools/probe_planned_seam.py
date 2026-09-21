@@ -24,7 +24,6 @@ import sys
 from collections import Counter
 from fractions import Fraction
 
-sys.path.insert(0, "src")
 from cadence.cadence_renderer import render_cadence
 from common.constants import CADENCE_TEMPLATES_PATH
 from common.domain import CadenceSpec, EntrySpec, EpisodeSpec, Note

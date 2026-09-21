@@ -43,6 +43,38 @@ breach reached master that way. The pre-ff lawcheck above is the only cover.
 **Measure a module's statement count DIRECTLY** against the M008 cap of 80 when you add to one. A
 green lawcheck does not prove it.
 
+**ABOUT HALF THE QUEUE IS MIS-STATED, AND THAT IS A MEASUREMENT.** Of fourteen findings closed
+in one night's drain, **six (43%) closed because the finding's PREMISE or SCOPE was wrong, not
+because a defect was repaired** -- three `superseded` (#0416, #0479, #0492) and three `wontfix`
+(#0389, #0398, #0403), against eight `implemented`. Counts verified from the archived
+front-matter, not from memory.
+
+That UNDERCOUNTS it, because it counts only closures. #0411, #0414, #0496, #0508 and #0515 each
+had their framing refuted the same night and stayed OPEN -- the refutation exposed real work
+underneath rather than nothing.
+
+They rhyme, and the shape is worth knowing before you work one:
+
+- **#0414** -- its own probe reads rep 0 only, so the finding never measured the half where four
+  of Bob's five named faults live.
+- **#0492** -- six red tests gating a path with exactly one caller in the repository; no composed
+  note affected.
+- **#0416** -- no live defect existed at all; the mechanism needs a gait body no live genre has.
+- **#0496** -- backwards: the ONE-bar subject is the barren one, not the 2-bar frames it blames.
+- **#0508** -- the contour AXIS is refuted, not the threshold, and by construction.
+- **#0515** -- the ruled cure refuted for the window half; the root is one layer out.
+
+**The common cause: each was written from a single observed symptom without first measuring the
+population it belongs to.** So the same measurement gets paid for twice -- once by whoever filed,
+as a guess, and once by whoever works it, properly. The operator's own rule already names the cure
+(*"a corpus measurement can kill the obvious fix, and that is the win, not a setback"*), but it is
+being applied when a finding is WORKED rather than when it is WRITTEN.
+
+Recorded as an observation with its numbers, NOT as a proposal: whether a finding should owe a
+population measurement before it earns an id is the operator's call and nobody else's. **The
+practical consequence for you is immediate, though -- before working any finding, measure the
+population its symptom belongs to FIRST.** Six of fourteen would have ended at that step.
+
 **MASTER SHIPS 14 DELIBERATE RED TESTS.** `tests/solo_line_line_test.py` (11) and
 `tests/solo_line_weave_test.py` (3). **None is a regression and none may be made green by editing
 the test.** They are named, with the reason each is correct, in `workflow/todo.md` under *"Master

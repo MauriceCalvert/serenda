@@ -26,7 +26,6 @@ The BLAS caps are the runbook's (section 0): uncapped, the worker pool emits gar
 """
 import sys
 
-sys.path.insert(0, "src")
 from common.domain_harmony import HarmonicSlot
 from common.domain_note import Note
 from driver import ComposeResult, compose

@@ -38,7 +38,6 @@ from bisect import bisect_right
 from collections import Counter, defaultdict
 from pathlib import Path
 
-sys.path.insert(0, "src")
 from analysis.harmony.harmony_rungs import predecessors
 from analysis.io.mined_slice import slice_movements
 from common.domain_harmony import HarmonicSlot

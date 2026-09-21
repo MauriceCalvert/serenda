@@ -38,7 +38,6 @@ Mechanical only: it reports where the pitches are, never whether they belong the
 import statistics
 import sys
 
-sys.path.insert(0, "src")
 from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
 from common import voice_layout
 from common.constants import CADENCE_TEMPLATES_PATH
