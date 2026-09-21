@@ -304,6 +304,9 @@ def _gate_and_score(
         harmonic_grid=None if woven else plan.harmonic_grid,
         check_span_boundary=not woven,
         voice_bodies=scoring.voice_bodies(),
+        # The OPEN STRINGS of each voice's body (#0491): the repeat-run law's one
+        # discriminator, and it reads an unaccompanied bowed line alone.
+        open_strings=scoring.voice_open_strings(),
         # A cadence is not derivable from the grid, so the rooting check is told
         # where they are (bar -> absolute onset, a same-unit conversion).
         cadence_onsets=tuple((c.bar - 1) * bl for c in plan.cadences),

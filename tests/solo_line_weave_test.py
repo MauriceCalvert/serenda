@@ -172,3 +172,41 @@ def _states_the_chord(*, note, grid) -> bool:
     rel = (found.root_pc - key[0]) % _PITCH_CLASSES
     root_class = scale(key).index(rel)
     return (note.degree - 1 - root_class) % _STEPS in (0, 2, 4, 6)
+
+
+@pytest.mark.parametrize("bwv, home_key", CASES)
+def check_no_window_restates_its_own_last_pitch(bwv: str, home_key: str) -> None:
+    """THE REPEAT LAW at the grain the deal owns it (#0491): inside a figure window, no slot sounds
+    what the slot before it sounded.
+
+    A repeat is not forbidden -- the family writes 13 runs of two in 2283 onsets -- it is forbidden
+    where it is not a SEAM. A figure window is a beat (BWV 1009) or a half bar (BWV 1007), so the
+    only repeat this law leaves is one that straddles the metrical boundary 11 of Bach's 13 sit on.
+    The ONE exception the deal states in its own docstring is a window boxed in by two strands with
+    no interior seat: it must restate one of them, and it restates the neighbour whose other side is
+    inside the window, so the link cannot reach an edge."""
+    plan, surfaces = _drawn(bwv, home_key, _WEAVE_DRAWS)
+    windows = _windows(plan, surfaces)
+    inner = [(index, a, b) for window in windows
+             for index, (a, b) in enumerate(zip(window, window[1:])) if a.midi == b.midi]
+    assert len(inner) <= len(windows) // 100, (
+        f"{bwv}: {len(inner)} windows restate a pitch inside themselves; the deal admits only the "
+        f"boxed two-seat window")
+    assert all(index + 2 < plan.weave.slots for index, _a, _b in inner), (
+        f"{bwv}: a within-window repeat reaches the window's last slot, where it can chain with the "
+        f"boundary repeat that follows and make a run of three")
+
+
+@pytest.mark.parametrize("bwv, home_key", CASES)
+def check_no_pitch_sounds_three_times_running(bwv: str, home_key: str) -> None:
+    """THE LAW THE CHECKER FAILS A PIECE ON (#0491), asserted on the generator: a stopped pitch
+    sounds three times running 0 of 2283 onsets in BWV 1007/1008/1009, and no pitch four times.
+
+    The weave satisfies both by construction rather than by rate, so this is stated as ZERO and not
+    as a band: a window states no repeat off its own edge, and a boundary repeat joins two onsets."""
+    plan, surfaces = _drawn(bwv, home_key, _WEAVE_DRAWS)
+    for _bass, _top, woven, _grid in surfaces:
+        midis = [n.midi for n in woven.notes]
+        runs = [i for i, (a, b, c) in enumerate(zip(midis, midis[1:], midis[2:])) if a == b == c]
+        assert not runs, (
+            f"{bwv}: MIDI {midis[runs[0]]} sounds three times running from note {runs[0]}")

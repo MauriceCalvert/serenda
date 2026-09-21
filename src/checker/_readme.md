@@ -16,6 +16,13 @@ check that has never rejected anything is visibly untested.
   `piece_checker_geometry.py` (range and physical leaps),
   `piece_checker_spans.py` (span boundaries and severity assignment),
   `piece_checker_repetition.py` (the literal-repeat hard fault),
+  `piece_checker_repeat_runs.py` (#0491: the REPEAT-RUN law of an unaccompanied BOWED
+  line -- a pitch sounds three or more times running only on an OPEN STRING (6 of 6 in
+  BWV 1007/1008/1009, against 0 of 2283 onsets on a stopped pitch), never more than
+  three (0 of 2283), and a run of two is a SEAM event (11 of 13). The first two are the
+  `dead_repeat` ERROR, the third the `unseated_repeat` WARNING. Scoped to a piece of ONE
+  voice whose body declares open strings: continuo repeats a bass note freely and
+  nothing has measured that, so every other texture is SILENT here, not exempted),
   `piece_checker_final.py` (#0399: the piece's LAST sonority -- every pitch sounding across
   the latest onset must be a unison/octave, third or fifth above the lowest of them.
   No rule judged the last chord, so a sarabande ended on a bare fourth with 0 errors and

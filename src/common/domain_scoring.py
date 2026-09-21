@@ -101,6 +101,19 @@ class Scoring:
                 band[v] = (lo, hi)
         return band
 
+    def voice_open_strings(self) -> dict[int, frozenset[int]]:
+        """Per-voice OPEN-STRING pitches (concert MIDI) of the body the voice rides (#0491).
+
+        Empty for every body that declares none -- the keyboards, the winds. The checker's
+        repeat-run law reads it to tell a bariolage from a dead repeat: a pitch sounds three
+        times running only on an open string, 6 of 6 in the cello-prelude family against 0 of
+        2283 onsets on a stopped one. The fact is the INSTRUMENT's (`Instrument.open_strings`,
+        off its YAML actuator's own `reach.strings`), so nothing downstream names a string."""
+        return {
+            voice: frozenset(inst.open_strings)
+            for voice, inst in self.assignments.items()
+        }
+
     def voice_capabilities(self) -> dict[int, "VoiceCapability"]:
         """Per-voice `VoiceCapability` -- the capability port the generators
         choose within (#0111). compass / planning_band reuse the body-grouped

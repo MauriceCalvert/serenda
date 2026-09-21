@@ -40,7 +40,7 @@ from common.domain_bass import BassAnchor
 from common.domain_top import TOP_MEMBERS, TopAnchor
 from composition_model.solo_line_bass import bar_chord
 from composition_model.solo_line_bass_rules import Chord, member_of
-from composition_model.solo_line_tiles import writable
+from composition_model.solo_line_tiles import natural, to_midi, to_pos, writable
 from composition_model.solo_line_draw import pick
 from composition_model.solo_line_top_grammar import TopGrammar
 from composition_model.solo_line_top_tables import TopTables, tables_of
@@ -138,13 +138,14 @@ def _offer(*, plan: ModelPlan, grammar: TopGrammar, ground: BarGround, chord: Ch
     if ground.bar in plan.apex.bars:
         return ((apex_midi, 1.0, member_of(pitch=apex_midi, chord=chord)),)
     gap = plan.top.window_gap
-    low = anchor + gap.band[0]
+    floor = _floor(ground=ground)
+    low = max(anchor + gap.band[0], floor)
     high = min(grammar.band[1], anchor + gap.band[1], apex_midi - 1)
     assert low <= high, (
         f"bar {ground.bar}: the bass anchor {anchor} leaves no roof below the apex seat {apex_midi} "
         f"inside the model's window gap {gap.band} and under the family's ceiling {grammar.band[1]}")
     members = tuple((pitch, member_of(pitch=pitch, chord=chord)) for pitch in range(low, high + 1)
-                    if writable(pitch, key, raised))
+                    if writable(pitch, key, raised) and natural(pitch, key, raised) >= floor)
     within = {pitch: gap.share(pitch - anchor) for pitch, _member in members}
     mass = {m: sum(within[pitch] for pitch, member in members if member == m) for m in TOP_MEMBERS}
     found = tuple((pitch, plan.top.member(member) * within[pitch] / mass[member], member)
@@ -155,6 +156,22 @@ def _offer(*, plan: ModelPlan, grammar: TopGrammar, ground: BarGround, chord: Ch
         f"with the model's window gap {gap.band} leaves the family's ceiling {grammar.band[1]} no "
         f"writable pitch at a gap the model wrote whose member its tops take")
     return found
+
+
+def _floor(*, ground: BarGround) -> int:
+    """The lowest roof that leaves its window a REGISTER: one diatonic step above the bar's own bass
+    anchor, read as the line WRITES both (#0491).
+
+    A roof at or under this folds onto the anchor and the window offers ONE seat
+    (`solo_line_cell_offer.positions`), so the weave sounds one pitch for every slot of it -- four or
+    eight onsets running, the dead repeat the checker's repeat-run law refuses. The family never
+    sounds a STOPPED pitch even three times in 2283 onsets, so a zero window gap is not a window Bach
+    filled: the model histogram carries one at 1 of BWV 1009's 254, and that is the mine reading a
+    window whose TOP STRAND never sounded -- which the weave already models as the top's own zero
+    strike row, not as a window with no register. Offering it seated 23 windows of 522 on one pitch.
+    The comparison is on NATURALS because that is the alphabet the line is seated in: a roof a
+    semitone above the anchor is the anchor's own seat."""
+    return to_midi(to_pos(ground.anchor, ground.key) + 1, ground.key)
 
 
 def onward(*, tables: TopTables, offer: Offer, prev: int, bass_move: int | None,

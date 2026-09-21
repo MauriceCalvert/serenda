@@ -66,6 +66,7 @@ from checker.piece_checker_repetition import (
     _check_repetition_invariant,
 )
 from checker.piece_checker_pitch_field import check_pitch_field
+from checker.piece_checker_repeat_runs import check_repeat_runs, repeat_runs
 from checker.piece_checker_parallels import (
     _check_pair_parallels,
     _check_parallel_perfects,
@@ -98,6 +99,7 @@ def check_piece(
     retrieved_spans: tuple[tuple[Fraction, Fraction], ...] = (),
     free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = (),
     check_span_boundary: bool = True,
+    open_strings: dict[int, frozenset[int]] | None = None,
 ) -> list[PieceFault]:
     """Check a complete piece. Returns every hard fault found.
 
@@ -130,6 +132,12 @@ def check_piece(
     (piece_checker_harmony._in_spans); unprepared_dissonance AND masked_resolution are
     scoped out for verticals/resolutions INTERNAL to a span (Bach's own spacing, seated
     by a rigid transpose), but kept at the seam. Default () exempts nothing.
+    open_strings: per-voice open-string pitches of the body each voice rides
+    (Scoring.voice_open_strings). The repeat-run law (#0491) reads it to tell a
+    bariolage from a dead repeat, and it reads an unaccompanied BOWED line only --
+    a piece of one voice whose body declares strings. None (the default, and every
+    partial fixture) skips it, exactly as a missing harmonic_grid skips the
+    chromatic checks.
     free_tail_spans: [lo, hi) onset ranges owned by an episode's directed FREE TAIL
     (finding 0314). Scopes the masked_resolution rule OUT of these spans in
     _check_masked_resolutions (a directed 2-voice tail sheds its leading tone by leap;
@@ -180,6 +188,9 @@ def check_piece(
     faults.extend(exposed_second_over_sustain(
         notes=notes, metre=metre, retrieved_spans=retrieved_spans))
     faults.extend(check_pitch_field(notes=notes, metre=metre))
+    faults.extend(check_repeat_runs(
+        by_voice=by_voice, metre=metre, open_strings=open_strings,
+    ))
     # #0399: the LAST chord, which no rule judged -- a bare fourth ended a piece with 0 errors.
     # Unconditional: it is dropped by KIND at the two-voice fragment gates, so it needs no flag
     # and nothing here guesses whether these notes are a whole piece.

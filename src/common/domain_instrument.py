@@ -87,6 +87,12 @@ class Instrument:
     # so the physical fact lives with the instrument, never the genre.
     requires_rest: bool = False
     breath_unit: Fraction | None = None
+    # The concert MIDI of the OPEN strings of a bowed/plucked string body, off the same YAML
+    # actuator (`reach.strings`, the map `StringGeometry` stops against); empty for every body
+    # that has none. The physical fact lives with the instrument, never the genre -- exactly as
+    # `requires_rest` above does -- and it is the one thing that tells a bariolage from a dead
+    # repeat (#0491): a pitch sounds three times running only on an open string.
+    open_strings: tuple[int, ...] = ()
 
     def __post_init__(self) -> None:
         assert_tessitura_in_compass(

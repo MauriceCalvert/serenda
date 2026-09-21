@@ -118,6 +118,10 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     "bar_shape_repeat",       # a voice's contour OR rhythm constant > 2 bars (ruling 2026-08-14)
     "monotone_pitch_field",   # S10.6: a >= 32-bar movement sounds < 10 distinct pitch classes
     "final_sonority",         # #0399: the last chord is not a triad over its bass
+    # #0491, the repeat-run law of an unaccompanied bowed line
+    # (checker.piece_checker_repeat_runs). Both kinds are silent on every other texture.
+    "dead_repeat",            # a pitch sounds 3+ times running off an open string, or 4+ at all
+    "unseated_repeat",        # a pitch restated inside ONE beat, where the family's repeat is a seam
 })
 
 # D012 severity tiers (v1_3_plan item 10, ruled 2026-06-11): the
@@ -137,6 +141,12 @@ PIECE_ERROR_KINDS: frozenset[str] = frozenset({
     # not a close, and they filter by kind, so the fault never reaches them.
     "final_sonority",
     "literal_repeat",   # a set of notes played identically 3+x in a row (ruling 2026-07-11)
+    # #0491. CATEGORICAL over the rule's own spec family (BWV 1007/1008/1009): a stopped pitch
+    # sounds three times running 0 of 2283 onsets, and no pitch sounds four times running 0 of
+    # 2283. An error tier is what this checker reserves for what Bach essentially never does, and
+    # this is 0 of 2283 twice over. Blind Bob refused an error-clean prelude on it unprompted --
+    # "three separate bow strokes on one unchanging pitch for no harmonic reason".
+    "dead_repeat",
     "span_boundary",
     "unwarranted_chromatic",
     # parallel_perfect / voice_crossing / voice_unison were ERROR here; all three are now
@@ -206,6 +216,10 @@ PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     "exposed_second",   # #0062: never a gate -- informs and steers the generators
     "bar_shape_repeat", # a single voice's shape unvaried past a transposed repeat -- monotony,
                         # never a gate (the spine's max-2 invariant, ruling 2026-08-14)
+    # #0491's seam clause: 11 of the family's 13 runs of two straddle a beat or a bar line, which
+    # is a strong habit and not a law, so it steers and never gates -- the tier the two kinds above
+    # it hold, and for the same reason.
+    "unseated_repeat",
     "monotone_pitch_field", # S10.6: harmonic monotony over a >= 32-bar movement -- like
                         # bar_shape_repeat it informs and steers, never gates (rejects 3% of real
                         # Bach, so not an error tier; promote only on an operator ruling)

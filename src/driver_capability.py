@@ -72,10 +72,10 @@ def hand_instrument(
 
 def _capability_fields(actuator: dict) -> dict[str, object]:
     """The capability-port fields read off an instrument's actuator block: the
-    natural-brass fundamental, the simultaneity, and the breath constraint
-    (requires_rest / breath_unit). Defensive against a faulty YAML (breath_unit
-    present iff the body breathes), exactly as the retired instrument_profile
-    parse was."""
+    natural-brass fundamental, the simultaneity, the breath constraint
+    (requires_rest / breath_unit) and the OPEN STRINGS of a bowed body.
+    Defensive against a faulty YAML (breath_unit present iff the body breathes),
+    exactly as the retired instrument_profile parse was."""
     hf: object = actuator.get("harmonics_fundamental")
     ms: object = actuator.get("max_simultaneous")
     rr: object = actuator.get("requires_rest", False)
@@ -106,4 +106,26 @@ def _capability_fields(actuator: dict) -> dict[str, object]:
         "max_simultaneous": int(ms) if ms is not None else 1,
         "requires_rest": rr,
         "breath_unit": breath_unit,
+        "open_strings": _open_strings(actuator=actuator),
     }
+
+
+def _open_strings(*, actuator: dict) -> tuple[int, ...]:
+    """The concert MIDI of a bowed/plucked body's OPEN strings, low to high (#0491).
+
+    Read off the actuator's own `reach.strings` map -- the same open-string map
+    `StringGeometry` stops against -- so the checker's repeat-run law and the
+    playability veto read ONE declaration of the instrument. Empty for every body
+    that declares no strings (the keyboards, the winds): a body with no open string
+    is not exempt from that law, it is outside it."""
+    reach: object = actuator.get("reach")
+    if not isinstance(reach, dict):
+        return ()
+    strings: object = reach.get("strings")
+    if strings is None:
+        return ()
+    assert isinstance(strings, dict) and strings, (
+        f"actuator `reach.strings` must be a non-empty open-string map, got "
+        f"{strings!r}; fix the instrument YAML"
+    )
+    return tuple(sorted(int(midi) for midi in strings.values()))

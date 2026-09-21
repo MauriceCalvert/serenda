@@ -89,3 +89,20 @@ def check_chromatic_instrument_has_no_pitch_set() -> None:
     alto: Instrument = _monophonic_instrument("recorder_alto")
     assert alto.harmonics_fundamental is None
     assert alto.playable_pitches() is None
+
+
+def check_a_bowed_bodys_open_strings_reach_the_scoring() -> None:
+    """#0491: the OPEN STRINGS flow from the instrument YAML's own bow geometry to the scoring.
+
+    The checker's repeat-run law reads them to tell a bariolage from a dead repeat, and they are the
+    same `reach.strings` map the playability veto stops against -- one declaration, two readers. The
+    cello's four are C2/G2/D3/A3 as concert MIDI."""
+    scoring = scoring_from_instrumentation(("cello",))
+    assert scoring.voice_open_strings() == {0: frozenset({36, 43, 50, 57})}, (
+        f"the cello's open strings did not reach the scoring: {scoring.voice_open_strings()}")
+
+
+def check_a_keyboard_declares_no_open_string() -> None:
+    """MUST be EMPTY: a keyboard hand has no `reach.strings`, so the repeat-run law never reaches a
+    keyboard piece. Falsifiable: a body-blind default would hand it the cello's four."""
+    assert all(not found for found in keyboard_scoring("harpsichord").voice_open_strings().values())
