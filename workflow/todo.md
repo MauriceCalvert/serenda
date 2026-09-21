@@ -14,6 +14,39 @@ maintained. Re-run the sweep rather than trusting it once the tree has moved on.
 far: the six Tier-1 doc-status repairs (2026-09-14); the prune of 14 dead items and this
 file's own triage -- 10 stale sections deleted, 2 promoted to #0372/#0373 (2026-09-15).
 
+## MASTER IS RED: two `compose_brief_output_test` checks fail on a clean master tree (surfaced 2026-09-21)
+
+Not a finding and not mine to fix -- recorded here so it is not lost. On `8e049d95` with a CLEAN
+tree in the MAIN checkout:
+
+```
+.venv/Scripts/python.exe -m pytest -q tests/compose_brief_output_test.py   ->  2 failed, 2 passed
+```
+
+`check_a_compose_the_body_refuses_leaves_its_brief_and_its_trace` and
+`check_a_compose_the_body_refuses_still_names_its_drawn_subject` both die BEFORE their own
+fixture refusal, on a D008 monophony assertion raised from `theory/voice_line.py:30` through
+`driver_refusal.py:44`:
+
+> *voice 0 has co-onset notes of unequal duration at onset 465/16 -- that is a partial overlap,
+> not a chord; a voice is monophonic apart from an equal-duration double-stop; fix the renderer
+> (D008)*
+
+So the renderer now emits a partial overlap in one voice and the refusal test reports the
+symptom rather than its own subject. Bisect not taken, but the window is narrow and the
+territory is named: `791a48f7` (#0500, *the stretto follower completes, and its leader carries
+cs1's tail under it*) is the only commit between the last green run in this session and the
+first red one, and it touches `entry_renderer*`, `entry_planner*` and `episode_renderer` -- a
+leader carrying a tail UNDER a follower is exactly the shape that produces co-onset notes of
+unequal duration in one voice. The woven path is unaffected: sinfonia C/1002 is byte-identical
+across the same boundary.
+
+Left for the session that owns #0500/#0496: it is their live feature, it is ear-gated, and
+repairing another session's in-flight renderer blind is how two sessions collide. Nothing here
+is a knob -- the assertion is a design law (D008), so the fix is in the renderer that emits the
+overlap, never in the guard.
+
+
 ## Surface algebra — generalise the realizer to all genres (kept from the Tier3 cull, 2026-08-13)
 
 `docs/Tier3_Design/surface_algebra.md`. `src/surface/` is built, wired and dormant; the design
