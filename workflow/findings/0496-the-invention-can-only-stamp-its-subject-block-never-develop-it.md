@@ -336,3 +336,60 @@ here, not the work item.
 - **Doc drift repaired in this commit**: `algorithmic_fingerprints.md` W7's prize projection
   (`-> 94 / 48 / 4 / 1 / 1`) and its claim that every 2-bar frame is off zero are refuted by the
   live certifier and are corrected there and in `workflow/todo.md`.
+
+## 2026-09-22 THE DISSOCIATION IS CONFIRMED BY THE EAR — two blind reads, two different faults
+
+The falsifiable test this finding's measurement proposed has been run: *if the invention and the
+duetto fail by different mechanisms, Bob should name TWO DIFFERENT faults without being told to
+look for either.* He was asked the same questions about both pieces, blind, told nothing about
+zones, ledgers or what either piece was for. **He named two different faults.**
+
+### `duetto G/1005` — the HARMONY does not move
+
+> *"Bars 1-16 have no harmonic event of any kind -- seven subject entries at only two pitch levels
+> (G4 and G2/G3), **not a single accidental in sixteen bars**, and bars 3, 9 and 16 note-for-note
+> identical in both voices -- so a third of the piece circles instead of moving."*
+
+### `invention C/1000` — the harmony DOES move, and the subject is never worked
+
+He credits the very thing the duetto lacks, unprompted and emphatically:
+
+> *"Key plan: C (1-11) → G (12-20, cadence at 20) → D minor / G minor (21-28, cadence at 28) → C
+> (29-33) → dominant pedal on G (34-35) → C. The two cadences are articulated by genuine rhythmic
+> thinning. **This is a real plan and the one structural virtue I will not qualify.**"*
+
+and then names a completely different fault:
+
+> *"The subject is restated note-for-note -- identical pitches, identical rhythm, identical voice,
+> identical octave -- at bars 1, 3, 10 and 29... **No inversion exists anywhere in the file.** I
+> scanned both voices for the inverted interval series allowing up to three mismatches: zero hits.
+> **No stretto** -- the nine statements occupy bars 1, 2, 3, 7, 10, 16, 21, 29, 33 and never
+> overlap. **No augmentation or diminution of the complete subject.** These are the devices of the
+> genre and they are absent."*
+
+**That is this finding's `[inversion]` — one combination — heard from the other side, and arrived
+at by his own interval scan rather than by impression.** He also corroborates the zone half without
+being asked: he inventories **seven identifiable ideas**, three independent, five traceable to the
+subject, and concludes *"the material is not thin."*
+
+### So the two roots are confirmed distinct, and must not be fixed as one
+
+| | `invention C/1000` | `duetto G/1005` |
+|---|---|---|
+| measured here | 3 materials, ledger of **one** combination | 1 material, ledger of **six** |
+| Bob's verdict | key plan REAL and credited; **devices absent** | **no harmonic event**; the journey never happens |
+| the fault | device poverty on a good plan | pitch-level poverty; the plan is not sounded |
+
+The invention's journey happens and its subject is never worked. The duetto's subject is worked
+six ways and its journey is never sounded. **A single fix aimed at "the piece only stamps its
+subject" would address one and miss the other**, which is what the shared symptom invited.
+
+### New, and not in the measurement above
+
+Bob locates a third thing neither the zone nor the ledger count reaches: **roughly ten of the
+invention's thirty-seven bars are generic passagework that owes the subject nothing** -- his
+"idea C", bars 4, 12, 15, 25, 30 and their partials, *"broken triads over an octave-alternating
+bass... would sit unchanged in any piece in this key."* The episodes are not failing to develop the
+subject; a third of them are not made of it at all. That is a separate axis from both counts here
+and belongs to whoever takes the episode material question (W6's diatonic matcher, outstanding
+item 2 above).
