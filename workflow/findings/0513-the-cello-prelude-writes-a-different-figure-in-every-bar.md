@@ -48,6 +48,30 @@ Then, over the `.note`, group by `bar`, take `tuple(sign(b - a))` over consecuti
 count distinct rows: 42 of 42. Against `canonical.db` movement 368 (BWV 1007) the same reduction
 gives 28 of 42 with the commonest appearing 10 times.
 
+## The measure matters, and the OBVIOUS one does not separate us from Bach
+
+Repeating the reduction on **exact semitone intervals** rather than on signs:
+
+| distinct EXACT interval rows | ours 1006 | ours 1001 | BWV 1007 | BWV 1009 | BWV 1010 |
+|---|---|---|---|---|---|
+| of the bars | **42 / 42** | 88 / 88 | 40 / 42 | 78 / 88 | 65 / 91 |
+| commonest appears | 1x | 1x | 2x | 5x | 6x |
+
+**Bach barely repeats a bar exactly either.** By that measure he is 40 of 42 where we are 42 of 42,
+which is no separation at all. The whole difference lives in the SIGN contour -- 28 of 42 against our
+42 of 42.
+
+So the finding is sharper than "he repeats a bar and we do not":
+
+> **A figure is a CONTOUR that persists while its intervals change.** Bach holds the shape -- which
+> way each semiquaver goes -- and lets the chord re-voice the sizes underneath it. We hold neither.
+
+That is also exactly what Bob asked for without having the numbers: *"fix a single semiquaver shape
+[...] and hold that shape constant for the whole piece, re-voicing it bar by bar to the changing
+harmony, so that what the listener hears changing is the chord and the register, never the pattern."*
+
+A future session must not measure this on exact intervals and conclude there is no case.
+
 ## Suspected root
 
 **The cell grammar is a per-position MARGINAL and every window draws from it independently.**

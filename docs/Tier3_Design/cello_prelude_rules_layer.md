@@ -753,6 +753,18 @@ The first two rows are **matched to the third and fourth on both bar count and n
 this is not an artefact of contour length. At 42 bars of 16 notes Bach reuses his commonest contour
 ten times and we reuse ours never. BWV 1010 writes one seven-note contour in 55 of its 91 bars.
 
+**And the obvious measure does not separate us from him.** On exact semitone intervals Bach is 40 of
+42 distinct where we are 42 of 42 -- no separation at all; his commonest bar appears twice. The whole
+difference lives in the signs. So the finding is sharper than "he repeats a bar":
+
+> **A figure is a CONTOUR that persists while its intervals change.** Bach holds the shape -- which
+> way each semiquaver goes -- and lets the chord re-voice the sizes underneath it. We hold neither.
+
+Which is what Bob asked for without having the numbers: *"fix a single semiquaver shape [...] and
+hold that shape constant for the whole piece, re-voicing it bar by bar to the changing harmony, so
+that what the listener hears changing is the chord and the register, never the pattern."* A later
+session must not re-measure this on exact intervals and conclude there is no case.
+
 ### 11.2 The root is the same one §9 was given to fix, one level down
 
 `line_cells.yaml` is, in its own loader's words, *"per (phase type, bar position), how often the
