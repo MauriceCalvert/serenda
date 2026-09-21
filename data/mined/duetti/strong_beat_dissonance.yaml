@@ -1,0 +1,60 @@
+# data/mined/duetti/strong_beat_dissonance.yaml
+# What the two voices sound on a STRONG beat, and whether a dissonance there
+# is TREATED -- as a suspension, an appoggiatura or an accented passing
+# tone, the three shapes of the system's own checker.piece_checker_dissonance,
+# asked of Bach instead of of our output.
+# Strong = theory.metre.is_strong_beat_onset: beats 1 and 3 of a 4/4 bar, the
+# downbeat alone of a triple bar. A beat where either voice rests is OPEN and
+# is counted apart, never folded into a denominator.
+# Census: src/analysis/harmony/strong_beat_dissonance.py. For #0511.
+# Regenerable:
+#   python tools/mine_strong_beat_dissonance.py --db <canonical.db> --slice duetti
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-17T15:23:02, load@2.0.0@2026-09-17T15:23:02, pin@2.0.0@2026-09-17T15:23:02, quantise@2.0.0@2026-09-17T15:23:02, select@2.0.0@2026-09-17T15:23:02]
+population:
+  slice: duetti
+  works_in_slice: 4
+  measured: 4
+  skipped: 0
+  voices: 2
+caveats:
+  - "TWO-ACTUATOR movements only. Thicker textures in the slice are skipped with their actuator count, so the numbers are over the stated subset."
+  - "An ACTUATOR is one producer of sound, not one line: where it sounds a double stop the TOP note is taken and the beat is counted in `polyphonic_beats`."
+  - "`duration` is the corpus's stored inter-onset interval, truncated where a gate is held. A truncated note reads as ATTACKED at the beat rather than sustained into it, which can only move a beat from SUSPENSION into APPOGGIATURA, never the other way; `duration_doubt_share` is each movement's own truncation rate, reported so that bound can be weighed."
+  - "A dissonance is classed by the THREE SHAPES the checker's own `piece_checker_dissonance._justified_index` names -- SUSPENSION (sustained in, falling a step), APPOGGIATURA (attacked on the beat, falling a step) and PASSING (attacked, stepped into and out of) -- and by the better-justified of its two voices, because the checker clears a vertical when EITHER justifies it. Only the SUSPENSION is the figure the stretto gate would have had to admit as a sustain; the other two it refuses just as flatly."
+  - "The checker's further exemptions -- its figuration gate below an eighth, its pedal rule, its arpeggiated tritone -- are NOT applied, so `unjustified` is an upper bound on what it would actually fault."
+  - A share whose denominator is zero is written null and the work is left out of the pooled envelope by name. Nothing is divided by zero and nothing defaults.
+skipped: []
+totals:
+  strong_beats: 486
+  open_beats: 33
+  consonant: 356
+  dissonant: 97
+  treatments: {suspension: 32, appoggiatura: 19, passing: 1, unjustified: 45}
+pooled:
+  dissonant_share: {works: 4, p10_p50_p90: [0.0746, 0.2571, 0.3838]}
+  justified_share: {works: 4, p10_p50_p90: [0.1667, 0.5806, 1.0]}
+  suspension_share: {works: 4, p10_p50_p90: [0.1111, 0.5263, 0.6]}
+per_work:
+  BWV 802:
+    metre: [3, 4]
+    census: {strong_beats: 73, open_beats: 3, polyphonic_beats: 0, consonant: 52, dissonant: 18, treatments: {suspension: 2, appoggiatura: 1, passing: 0, unjustified: 15}}
+    shares: {dissonant_share: 0.2571, justified_share: 0.1667, suspension_share: 0.1111}
+    duration_doubt_share: 0.004
+  BWV 803:
+    metre: [2, 4]
+    census: {strong_beats: 149, open_beats: 15, polyphonic_beats: 0, consonant: 124, dissonant: 10, treatments: {suspension: 6, appoggiatura: 4, passing: 0, unjustified: 0}}
+    shares: {dissonant_share: 0.0746, justified_share: 1.0, suspension_share: 0.6}
+    duration_doubt_share: 0.0014
+  BWV 804:
+    metre: [12, 8]
+    census: {strong_beats: 156, open_beats: 6, polyphonic_beats: 0, consonant: 119, dissonant: 31, treatments: {suspension: 4, appoggiatura: 13, passing: 1, unjustified: 13}}
+    shares: {dissonant_share: 0.2067, justified_share: 0.5806, suspension_share: 0.129}
+    duration_doubt_share: 0.0087
+  BWV 805:
+    metre: [2, 2]
+    census: {strong_beats: 108, open_beats: 9, polyphonic_beats: 0, consonant: 61, dissonant: 38, treatments: {suspension: 20, appoggiatura: 1, passing: 0, unjustified: 17}}
+    shares: {dissonant_share: 0.3838, justified_share: 0.5526, suspension_share: 0.5263}
+    duration_doubt_share: 0.0

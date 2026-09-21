@@ -145,3 +145,55 @@ His one-sentence root cause for the piece: *"it never displaces an entry and it 
 dissonance last long enough to need resolving -- so it fills the resulting vacuum by repeating bars."*
 
 That is four blind refusals, on four different subjects across two frames, naming one thing.
+
+## MEASURED against Bach (2026-09-20). The gate is not modelling his practice
+
+The measurement this finding asked for is done, committed as a mine, and it is not close.
+
+`tools/mine_strong_beat_dissonance.py --db <canonical.db> --slice <name>` censuses every
+two-actuator movement of a slice at its metre's STRONG beats (`theory.metre.is_strong_beat_onset`),
+and classes each dissonance by the three shapes the system's own
+`checker.piece_checker_dissonance._justified_index` names. Artefacts:
+`data/mined/{inventions,duetti}/strong_beat_dissonance.yaml`.
+
+| | inventions (15 works) | **duetti, BWV 802-805 (4 works)** |
+|---|---|---|
+| sounding strong beats | 710 | 453 |
+| **dissonant** | **145 (20.4%)** | **97 (21.4%)** |
+| per-work dissonant share p10/p50/p90 | 0.098 / **0.1875** / 0.351 | 0.075 / **0.257** / 0.384 |
+| suspension | 21 | **32** |
+| appoggiatura | 50 | 19 |
+| accented passing | 17 | 1 |
+| unjustified (upper bound) | 57 | 45 |
+| per-work suspension share p50 | 0.0 | **0.53** |
+
+**Bach sounds a dissonance on about one sounding strong beat in five, and the gate rejects a
+stretto offset for ONE.** Not costs it -- rejects the whole offset. There is no reading of these
+numbers on which `_check_verdict`'s strong-beat rule describes the music it is selecting material
+for.
+
+**The duetti are the decisive row.** They are the duetto genre's own reference corpus
+(`bicinium_genre.md`: the operator's target is BWV 803), they are two-voice throughout, and
+**over half their strong-beat dissonances are SUSPENSIONS** -- the one shape that is a sustain,
+and so the one the gate would have to admit as such. A median duetto puts a dissonance on a
+quarter of its sounding strong beats and prepares half of them. Our duetto cannot certify a
+single one.
+
+`unjustified` is an UPPER bound: the census does not apply the checker's further exemptions
+(its figuration gate below an eighth, its pedal rule, its arpeggiated tritone), so some of those
+57 and 45 are verticals the checker would clear too.
+
+### What the numbers settle, and what they do not
+
+SETTLED: the strong-beat consonance gate is wrong as stated, and #0503's, #0497's and #0498's
+symptoms follow from it rather than from the material. The fix shape above stands -- `_check_verdict`
+gains the treatment test `piece_checker_dissonance` already implements, so the certifier and the
+checker stop disagreeing about the same vertical.
+
+NOT SETTLED, and deliberately not decided here: **how much of the checker's test to port.** The
+suspension alone is the conservative move and the one the duetti most want (32 of their 97). Adding
+the appoggiatura and the accented passing tone roughly doubles what is admitted in the inventions
+(50 + 17 against 21) but neither is a sustain, so neither is what Bob has been asking for. That is a
+musical call on a ruling that re-sweeps every frame.
+
+**No ratio here is a target** (operator, 2026-09-19). These locate the defect; they are not a dial.

@@ -1,0 +1,115 @@
+# data/mined/inventions/strong_beat_dissonance.yaml
+# What the two voices sound on a STRONG beat, and whether a dissonance there
+# is TREATED -- as a suspension, an appoggiatura or an accented passing
+# tone, the three shapes of the system's own checker.piece_checker_dissonance,
+# asked of Bach instead of of our output.
+# Strong = theory.metre.is_strong_beat_onset: beats 1 and 3 of a 4/4 bar, the
+# downbeat alone of a triple bar. A beat where either voice rests is OPEN and
+# is counted apart, never folded into a denominator.
+# Census: src/analysis/harmony/strong_beat_dissonance.py. For #0511.
+# Regenerable:
+#   python tools/mine_strong_beat_dissonance.py --db <canonical.db> --slice inventions
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-17T15:23:02, load@2.0.0@2026-09-17T15:23:02, pin@2.0.0@2026-09-17T15:23:02, quantise@2.0.0@2026-09-17T15:23:02, select@2.0.0@2026-09-17T15:23:02]
+population:
+  slice: inventions
+  works_in_slice: 15
+  measured: 15
+  skipped: 0
+  voices: 2
+caveats:
+  - "TWO-ACTUATOR movements only. Thicker textures in the slice are skipped with their actuator count, so the numbers are over the stated subset."
+  - "An ACTUATOR is one producer of sound, not one line: where it sounds a double stop the TOP note is taken and the beat is counted in `polyphonic_beats`."
+  - "`duration` is the corpus's stored inter-onset interval, truncated where a gate is held. A truncated note reads as ATTACKED at the beat rather than sustained into it, which can only move a beat from SUSPENSION into APPOGGIATURA, never the other way; `duration_doubt_share` is each movement's own truncation rate, reported so that bound can be weighed."
+  - "A dissonance is classed by the THREE SHAPES the checker's own `piece_checker_dissonance._justified_index` names -- SUSPENSION (sustained in, falling a step), APPOGGIATURA (attacked on the beat, falling a step) and PASSING (attacked, stepped into and out of) -- and by the better-justified of its two voices, because the checker clears a vertical when EITHER justifies it. Only the SUSPENSION is the figure the stretto gate would have had to admit as a sustain; the other two it refuses just as flatly."
+  - "The checker's further exemptions -- its figuration gate below an eighth, its pedal rule, its arpeggiated tritone -- are NOT applied, so `unjustified` is an upper bound on what it would actually fault."
+  - A share whose denominator is zero is written null and the work is left out of the pooled envelope by name. Nothing is divided by zero and nothing defaults.
+skipped: []
+totals:
+  strong_beats: 852
+  open_beats: 142
+  consonant: 565
+  dissonant: 145
+  treatments: {suspension: 21, appoggiatura: 50, passing: 17, unjustified: 57}
+pooled:
+  dissonant_share: {works: 15, p10_p50_p90: [0.098, 0.1875, 0.3509]}
+  justified_share: {works: 14, p10_p50_p90: [0.125, 0.6667, 1.0]}
+  suspension_share: {works: 14, p10_p50_p90: [0.0, 0.0, 0.4286]}
+per_work:
+  BWV 772:
+    metre: [4, 4]
+    census: {strong_beats: 45, open_beats: 11, polyphonic_beats: 0, consonant: 28, dissonant: 6, treatments: {suspension: 0, appoggiatura: 1, passing: 0, unjustified: 5}}
+    shares: {dissonant_share: 0.1765, justified_share: 0.1667, suspension_share: 0.0}
+    duration_doubt_share: 0.023
+  BWV 773:
+    metre: [4, 4]
+    census: {strong_beats: 54, open_beats: 6, polyphonic_beats: 0, consonant: 39, dissonant: 9, treatments: {suspension: 0, appoggiatura: 2, passing: 0, unjustified: 7}}
+    shares: {dissonant_share: 0.1875, justified_share: 0.2222, suspension_share: 0.0}
+    duration_doubt_share: 0.0
+  BWV 774:
+    metre: [3, 8]
+    census: {strong_beats: 60, open_beats: 9, polyphonic_beats: 0, consonant: 40, dissonant: 11, treatments: {suspension: 1, appoggiatura: 3, passing: 0, unjustified: 7}}
+    shares: {dissonant_share: 0.2157, justified_share: 0.3636, suspension_share: 0.0909}
+    duration_doubt_share: 0.0
+  BWV 775:
+    metre: [3, 8]
+    census: {strong_beats: 53, open_beats: 2, polyphonic_beats: 0, consonant: 43, dissonant: 8, treatments: {suspension: 1, appoggiatura: 0, passing: 3, unjustified: 4}}
+    shares: {dissonant_share: 0.1569, justified_share: 0.5, suspension_share: 0.125}
+    duration_doubt_share: 0.0
+  BWV 776:
+    metre: [4, 4]
+    census: {strong_beats: 64, open_beats: 13, polyphonic_beats: 0, consonant: 46, dissonant: 5, treatments: {suspension: 0, appoggiatura: 1, passing: 4, unjustified: 0}}
+    shares: {dissonant_share: 0.098, justified_share: 1.0, suspension_share: 0.0}
+    duration_doubt_share: 0.0
+  BWV 777:
+    metre: [3, 8]
+    census: {strong_beats: 62, open_beats: 5, polyphonic_beats: 0, consonant: 37, dissonant: 20, treatments: {suspension: 14, appoggiatura: 0, passing: 1, unjustified: 5}}
+    shares: {dissonant_share: 0.3509, justified_share: 0.75, suspension_share: 0.7}
+    duration_doubt_share: 0.0
+  BWV 778:
+    metre: [4, 4]
+    census: {strong_beats: 47, open_beats: 10, polyphonic_beats: 0, consonant: 31, dissonant: 6, treatments: {suspension: 0, appoggiatura: 3, passing: 2, unjustified: 1}}
+    shares: {dissonant_share: 0.1622, justified_share: 0.8333, suspension_share: 0.0}
+    duration_doubt_share: 0.0016
+  BWV 779:
+    metre: [3, 4]
+    census: {strong_beats: 34, open_beats: 6, polyphonic_beats: 1, consonant: 28, dissonant: 0, treatments: {suspension: 0, appoggiatura: 0, passing: 0, unjustified: 0}}
+    shares: {dissonant_share: 0.0, justified_share: null, suspension_share: null}
+    duration_doubt_share: 0.0017
+  BWV 780:
+    metre: [3, 4]
+    census: {strong_beats: 34, open_beats: 21, polyphonic_beats: 0, consonant: 10, dissonant: 3, treatments: {suspension: 0, appoggiatura: 3, passing: 0, unjustified: 0}}
+    shares: {dissonant_share: 0.2308, justified_share: 1.0, suspension_share: 0.0}
+    duration_doubt_share: 0.0
+  BWV 781:
+    metre: [9, 8]
+    census: {strong_beats: 96, open_beats: 9, polyphonic_beats: 0, consonant: 67, dissonant: 20, treatments: {suspension: 1, appoggiatura: 13, passing: 5, unjustified: 1}}
+    shares: {dissonant_share: 0.2299, justified_share: 0.95, suspension_share: 0.05}
+    duration_doubt_share: 0.0016
+  BWV 782:
+    metre: [4, 4]
+    census: {strong_beats: 46, open_beats: 1, polyphonic_beats: 0, consonant: 38, dissonant: 7, treatments: {suspension: 3, appoggiatura: 3, passing: 1, unjustified: 0}}
+    shares: {dissonant_share: 0.1556, justified_share: 1.0, suspension_share: 0.4286}
+    duration_doubt_share: 0.0031
+  BWV 783:
+    metre: [12, 8]
+    census: {strong_beats: 84, open_beats: 14, polyphonic_beats: 0, consonant: 55, dissonant: 15, treatments: {suspension: 0, appoggiatura: 8, passing: 1, unjustified: 6}}
+    shares: {dissonant_share: 0.2143, justified_share: 0.6, suspension_share: 0.0}
+    duration_doubt_share: 0.012
+  BWV 784:
+    metre: [4, 4]
+    census: {strong_beats: 51, open_beats: 12, polyphonic_beats: 0, consonant: 30, dissonant: 9, treatments: {suspension: 1, appoggiatura: 0, passing: 0, unjustified: 8}}
+    shares: {dissonant_share: 0.2308, justified_share: 0.1111, suspension_share: 0.1111}
+    duration_doubt_share: 0.0071
+  BWV 785:
+    metre: [4, 4]
+    census: {strong_beats: 78, open_beats: 22, polyphonic_beats: 0, consonant: 48, dissonant: 8, treatments: {suspension: 0, appoggiatura: 1, passing: 0, unjustified: 7}}
+    shares: {dissonant_share: 0.1429, justified_share: 0.125, suspension_share: 0.0}
+    duration_doubt_share: 0.0034
+  BWV 786:
+    metre: [4, 4]
+    census: {strong_beats: 44, open_beats: 1, polyphonic_beats: 0, consonant: 25, dissonant: 18, treatments: {suspension: 0, appoggiatura: 12, passing: 0, unjustified: 6}}
+    shares: {dissonant_share: 0.4186, justified_share: 0.6667, suspension_share: 0.0}
+    duration_doubt_share: 0.0
