@@ -185,3 +185,232 @@ Related, not this finding: the gait seam rules forbid a perfect interval or a fo
 attack over a held bass. Bach's bourrées use a perfect interval there 38.8% of the time and a fourth 10.2%.
 The rule stands in for a parallel check against the cadence that follows. Also measured in the #0362
 session.
+
+## Design 2 (2026-09-21): the ROOT belongs to the BAR, not to every slot
+
+The 2026-09-16 design is on the DO-NOT-RE-PROPOSE list and this is not it. That one demoted
+the previous PITCH, unconditionally, at every slot. This one changes WHICH SLOT prefers the
+root, and touches no pitch at all.
+
+**The root cause, restated from this finding's own diagnosis.** Under `harmonic_rhythm: bar`
+both strong slots of a bar sit under ONE chord, and "prefer the root" fires at BOTH of them.
+The root preference is correct once per bar -- the bar's first strong slot is what STATES
+the harmony -- and wrong the second time, where it re-articulates a harmony already stated.
+
+**The rule.** The chord ROOT is preferred at the BAR's FIRST strong slot. At the bar's later
+strong slots the bass prefers an INVERSION -- the third or the fifth -- nearest the previous
+bass. One line in `_gait_bass_candidates`: `root_rank = 0 if beat.is_bar_first else 1`, and
+the existing first sort key becomes `root_rank if t[2] == 0 else 1 - root_rank`.
+`GaitBassBeat` gains `is_bar_first`, set by `_bass_beats` to `j == 0`.
+
+**How it answers each of the four things the refutation demanded.**
+
+1. *"The unit is the re-articulation of the same pitch CLASS ... an octave displacement is
+   not an escape from it."* The key is the chord MEMBER (`t[2]`, the offset 0/2/4), not the
+   pitch. The same root an octave away is ranked identically to the re-strike, so the escape
+   is structurally impossible rather than merely discouraged.
+2. *"The bar must be visible."* It now is: `is_bar_first` IS the bar. The previous design
+   could not see it -- "`GaitBassBeat` carries an onset, not a bar" -- and killed the
+   across-bar re-strike that already matched. This rule is bar-scoped by construction: the
+   bar's first slot still prefers the root, so a root carried across a bar line is still
+   what that slot reaches for.
+3. *"A rule that drives any of these to 0.0% is wrong."* Nothing is forbidden. Every chord
+   tone stays LEGAL at every slot; the root is DE-PREFERRED at later slots, so a bar whose
+   inversions are all refused (parallel, compass, consonance, seam) still takes it. This is
+   a re-scoping of an existing preference, not a new constraint, and `_gait_bass_line`'s
+   legality and completeness are untouched -- so no span that composes today can stop.
+4. *"Every prediction must be TWO-SIDED."* Below.
+
+**The corpus, re-measured for this design** (`output/f0398_measure/measure_gait_bass_slots.py`;
+the 2026-09-16 script was in a pruned worktree). Bach = the 113 two-actuator barred dance
+movements of the rebuilt `canonical.db` over nine genres; ENGINE = 80 composed dances,
+sarabande/minuet/bourree/hornpipe in Am and sarabande/minuet/bourree in C, 20 seeds each,
+all composing. Both sampled at exactly the offsets `_strong_beat_offsets` gives.
+
+| | Bach | engine (before) |
+|---|---|---|
+| WITHIN a bar, same PITCH | 2796/9450 (29.6%) | **2749/3456 (79.5%)** |
+| WITHIN a bar, same CLASS | 3504/9450 (37.1%) | **2765/3456 (80.0%)** |
+| WITHIN a bar, octave jump | 708/9450 (7.5%) | 16/3456 (0.5%) |
+| ACROSS a bar line, same PITCH | 665/5988 (11.1%) | **172/1828 (9.4%) -- already matches** |
+| ACROSS a bar line, same CLASS | 866/5988 (14.5%) | 172/1828 (9.4%) |
+| mean / median absolute interval | 4.15 / 3.0 | 2.03 / 0.0 |
+| a sixth or more | 14.8% | 4.2% |
+| exactly +/-12 | 5.7% | 0.3% |
+| register median / p10 / p90 | 52 / 43 / 60 | 48 / 38 / 59 |
+| longest run / slots inside a run of 2+ | 24 / 36.2% | 7 / 83.5% |
+
+(The shares differ from the 2026-09-16 table because that population was 10 bourrees against
+113 movements here, and 30 bourree seeds against 80 pieces over five genres. The SHAPE is
+identical, and so is the one conclusion that matters: within a bar we re-articulate about
+three times as often as Bach, and across a bar line we already match him.)
+
+**Bach's 37.1% is NOT the target.** His within-bar re-articulation is clustered -- his
+longest run is 24 slots against our 7 -- because it comes from his HARMONY (pedals, a bar
+that does not move), not from a bass-ranking rule. Aiming at his share would be chasing a
+statistic. The work item is the artefact: stop preferring the root twice under one chord,
+and let the harmony decide what is left.
+
+### Predictions, written BEFORE the run, every one two-sided
+
+- **P1** within-bar same PITCH CLASS falls from 80.0% into **5%-45%**. Below 5% means this
+  rule is as blunt as the refuted ban; above 45% means it barely moved. Either FAILS.
+- **P2** across-bar same PITCH stays in **5%-20%** (now 9.4%, Bach 11.1%). This is the P6
+  that FAILED last time, and it is the reason the rule is keyed on the bar.
+- **P3** within-bar octave jump stays **below 5%** (now 0.5%, Bach 7.5%). Above 10% means
+  the octave-displacement escape reopened, which is the refuted design returning in disguise.
+- **P4** the slot register median stays **within 2 semitones of 48** and p10 **within 4 of
+  38**. Last time the median fell 6.3 and p10 fell 10.5.
+- **P5** the mean absolute slot-to-slot interval rises from 2.03 into **2.5-5.5** (Bach
+  4.15). Above 5.5 is the previous failure mode, where it ran to 7.77.
+- **P6** a sixth or more rises from 4.2% into **5%-25%** (Bach 14.8%). Above 25% means the
+  line is leaping to satisfy the rule rather than inverting.
+- **P7** all 80 sweep pieces still compose and NO piece gains a checker error -- the change
+  reorders a preference and alters no legality, so `_gait_bass_line` cannot lose a line. No
+  new `unrooted_arrival` either: a structural arrival is bar-aligned, so it falls on a
+  bar-first slot, which still prefers the root.
+- **P8** the three #0362 line fixtures are byte-identical, because the test helper defaults
+  `is_bar_first=True` and those fixtures assert the one-slot-per-bar case. **Confirmed
+  before the run: `tests/gait_test.py` 22 passed, the three unchanged.**
+
+### Build 1 RESULT, and why the rule was COMPLETED rather than tuned
+
+Measured exactly as above, same 80 pieces, same slot grid.
+
+| | Bach | before | build 1 |
+|---|---|---|---|
+| WITHIN a bar, same PITCH | 29.6% | 79.5% | **47.3%** |
+| WITHIN a bar, same CLASS | 37.1% | 80.0% | **47.3%** |
+| WITHIN a bar, octave jump | 7.5% | 0.5% | **0.0%** |
+| ACROSS a bar line, same PITCH | 11.1% | 9.4% | **9.4%** |
+| mean absolute interval | 4.15 | 2.03 | **2.88** |
+| a sixth or more | 14.8% | 4.2% | **4.6%** |
+| register median / p10 / p90 | 52 / 43 / 60 | 48 / 38 / 59 | **52.0 / 40 / 60** |
+| slots inside a run of 2+ | 36.2% | 83.5% | **60.2%** |
+
+**P2 HELD** (across-bar 9.4%, untouched -- the figure the refuted design destroyed).
+**P3 HELD** (octave jump 0.0%; the escape did not open). **P5 HELD** (2.88, inside 2.5-5.5).
+**P7 HELD** (all compose, no new error). **P8 confirmed before the run.**
+**P1 FAILED** narrowly on the high side: 47.3% against a 5%-45% band.
+**P4 FAILED**: the register median rose 4.0 semitones to 52.0 -- onto Bach's 52.0 exactly,
+but outside the "within 2 of 48" I predicted; p10 held. I did not foresee that preferring a
+member other than the root lifts the bass.
+**P6 FAILED** narrowly on the low side: 4.6% against a 5%-25% band.
+
+**The diagnosis is mechanical, and it is not a tuning question.** Split by slot pair:
+
+| | before | build 1 |
+|---|---|---|
+| slot 1 -> slot 2 | 76.7% same pitch | **15.7%** |
+| slot 2 -> slot 3 | 83.0% same pitch | **86.2%** |
+
+The rule did exactly what it says where it applies, and 50 of the 80 pieces are in 3/4 (10
+more in 6/4), where a bar has THREE strong slots and therefore TWO transitions. I scoped
+only the first: slots 2 and 3 are both "later", both preferred an inversion, and the nearest
+inversion to the previous bass IS that same inversion. A 3/4 bar went from root-root-root to
+root-X-X. That is the rule's own stated sentence -- "the bar states its harmony once and
+then moves" -- realised for one of its two transitions, not a second lever.
+
+So the rule is COMPLETED, not tuned: `_member_rank` now says the bar's FIRST slot prefers
+the ROOT and every LATER slot prefers a member OTHER THAN THE ONE JUST SOUNDED. The previous
+member is read exactly, not inferred -- within a bar every slot shares one `bass_base_pos`,
+so `(prev_pos - bass_base_pos) % 7` IS the member beside it -- and it is still the chord
+MEMBER, never the pitch, so the octave escape stays closed. No weight, no clamp, no band.
+
+### The completion's predictions, written BEFORE its run
+
+- **C1** slot 2 -> slot 3 same pitch falls from 86.2% into **10%-25%** -- slot 1 -> slot 2
+  landed at 15.7% under the identical mechanism, so anything far outside that means the two
+  transitions are not alike and I have misread the rule.
+- **C2** within-bar same PITCH CLASS falls from 47.3% into **10%-25%**. We will then sit
+  BELOW Bach's 37.1%. That is expected and is NOT a failure: his within-bar re-articulation
+  is clustered (longest run 24 against our 6) because it comes from his harmony, and a
+  ranking rule cannot and must not manufacture it.
+- **C3** within-bar octave jump stays **below 5%**.
+- **C4** across-bar same PITCH stays in **5%-20%** -- the mechanism is unchanged and
+  `is_bar_first` still guards it.
+- **C5** the register median stays in **50-54** (now 52.0, Bach 52.0).
+- **C6** the mean absolute interval rises from 2.88 into **3.0-5.5** (Bach 4.15). Above 5.5
+  is the refuted design's failure mode.
+- **C7** all 80 pieces still compose and no piece gains a checker error.
+- **C8** the three #0362 line fixtures and the three new #0389 fixtures all still pass: the
+  bar-first case is untouched and the test helper defaults `is_bar_first=True`.
+
+## REFUTED (2026-09-21): the bar-scoped MEMBER preference moves the sameness up a level
+
+Same 80 pieces, same slot grid, same script.
+
+| | Bach | before | build 1 | **build 2 (the completed rule)** |
+|---|---|---|---|---|
+| WITHIN a bar, same PITCH | 29.6% | 79.5% | 47.3% | **9.1%** |
+| ...slot 1 -> slot 2 | -- | 76.7% | 15.7% | **5.3%** |
+| ...slot 2 -> slot 3 | -- | 83.0% | 86.2% | **13.8%** |
+| WITHIN a bar, octave jump | 7.5% | 0.5% | 0.0% | **0.0%** |
+| ACROSS a bar line, same PITCH | 11.1% | 9.4% | 9.4% | **7.2%** |
+| mean absolute interval | 4.15 | 2.03 | 2.88 | **3.67** |
+| a sixth or more | 14.8% | 4.2% | 4.6% | **4.3%** |
+| register median / p10 / p90 | 52 / 43 / 60 | 48 / 38 / 59 | 52 / 40 / 60 | **52.0 / 40 / 60** |
+| longest run / slots in a run of 2+ | 24 / 36.2% | 7 / 83.5% | 6 / 60.2% | **3 / 15.5%** |
+
+**C1 HELD** (13.8%, inside 10-25%). **C3 HELD** (0.0%). **C4 HELD** (7.2%, inside 5-20% --
+the across-bar figure the 2026-09-16 design destroyed SURVIVES). **C5 HELD** (52.0, exactly
+Bach's). **C6 HELD** (3.67, inside 3.0-5.5). **C8 HELD** (22 tests pass).
+**C2 FAILED** narrowly low: 9.1% against a 10% floor.
+**C7 FAILED, and it is the hard stop.**
+
+### C7: eleven of eighty pieces GAINED a checker ERROR
+
+Population error count **6 -> 15**; the pieces that gained one are hornpipe Am/1001 and
+/1007, minuet Am/1001, /1007 and /1008, sarabande Am/1012 and /1013, sarabande C/2000,
+/2001, /2002 and /2007. Every one of the new errors is the SAME kind:
+
+> bar 3: [error] `literal_repeat` -- bass: voice 1 loops a 2-event cell 3x across bars 3-5
+> (literal pitch+duration repeat)
+
+The confirming compose on this finding's own repro (bourree C/2003) was 0 errors and
+0 warnings, so the single-piece gate did NOT catch this. The population census did.
+
+### Diagnosis: the sameness moved up a level, it did not go away
+
+The bar now has a SHAPE -- root, then another member -- and under a stretch of one chord
+**every bar gets the SAME shape**, so three consecutive bars are a 2-event cell looped 3x.
+Before the change the identical inertness was a flat re-struck root, which is a ONE-event
+cell and which `literal_repeat` does not catch. So the engine's bass was equally inert
+before and the checker could not see it; the rule made the inertness visible without
+removing it. That is this finding's recurring shape -- *the same defect wearing a disguise*
+-- for the second design running.
+
+**The root, now exposed and stated plainly.** Both refuted designs are PER-SLOT SORT KEYS,
+and a key that can see only the slot beside it has no way to know what the PREVIOUS BAR did.
+Whatever unit it keys on -- pitch (2026-09-16) or chord member (this one) -- it can only
+relocate the sameness:
+
+- keyed on PITCH, the line escapes into the same pitch an octave away (+/-12 went to 35.6%,
+  the register fell 6.3 semitones, and the across-bar re-strike Bach uses died to 0.0%);
+- keyed on the chord MEMBER, none of that happens -- the octave escape is structurally
+  closed at 0.0%, the register lands exactly on Bach's 52.0, the across-bar re-strike
+  survives at 7.2% against his 11.1%, and the within-bar rate falls from 79.5% to 9.1% --
+  but every bar under one chord now writes the same two notes.
+
+**DO NOT RE-PROPOSE, the list is now two:**
+1. an unconditional last-place sort on the previous bass PITCH (2026-09-16);
+2. a bar-scoped last-place sort on the previous chord MEMBER (2026-09-21, this section) --
+   `_member_rank`, the ROOT at the bar's first strong slot and a member other than the one
+   just sounded at every later slot, with `GaitBassBeat.is_bar_first` carrying the bar.
+
+**What a next design must add, on paper, before any code.** The preference must be able to
+tell THIS bar's bass figure from the PREVIOUS bar's under the same chord. That is bar-to-bar
+state, and no `GaitBassBeat` sort key can hold it -- which is the finding's own title. The
+place for it is `_gait_bass_line`, which ALREADY enumerates the complete legal lines and
+today simply takes the first in per-slot preference order; choosing among them by a
+line-level criterion is the fix sketch's MECHANISM, and that mechanism has never been tried.
+Only its WEIGHTS were refuted, and this session re-confirms them refuted: our mean absolute
+slot interval is 3.67 against Bach's 4.15 and a sixth or more is 4.3% against his 14.8%, so
+the line still leaps too LITTLE and penalising leap size would move it further from him.
+
+**A constraint any next design inherits:** `literal_repeat` is a checker ERROR (D012), and
+the current bass evades it only by being too inert to form a two-event cell. Whatever figure
+the bass takes, three consecutive bars must not share it.
+
+**Reverted, not committed.** The measurements above and the two-item do-not-re-propose list
+are what this session banks.
