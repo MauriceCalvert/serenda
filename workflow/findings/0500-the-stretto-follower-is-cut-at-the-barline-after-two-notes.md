@@ -752,3 +752,64 @@ A 2-bar gap that loses half a bar to an overhang holds one repetition instead of
 `duetto G/1005`'s bar-24 episode does exactly that, and its note count falls accordingly (735
 to 732 over the piece). The episode is shorter because the entry is longer, which is the trade
 the ruling asks for. `checker.entry_attest` now grants `entry_bars * bar_length + overhang`.
+
+## 2026-09-21 BOB READ: the target is CONFIRMED fixed by ear, and the refusal is fault-scoped elsewhere
+
+Blind, isolated, notes only, on the built piece (`duetto G/1005`, 732 notes, 0 errors). He was
+asked nothing about strettos and told nothing about what changed.
+
+### He heard the stretto, unprompted, and called it the best thing in the piece
+
+> *"At bar 45 the bass states the tune and the top voice, having got out of the way for two
+> beats, comes back on EXACTLY THE NOTE IT LEFT ON and states the same tune two beats behind.
+> That is a real piece of craft and it is the best thing in the file."*
+
+and in his list of what is genuinely sound: *"A stretto at the octave at bars 45-46, two beats
+apart, cleanly made."* Asked separately to name every place a voice stops part-way through a
+statement it had begun, he named **bars 14 and 34** -- and neither delayed entry. **The fault
+this finding exists for is absent from his reading.** Before the change the same piece drew
+*"the top voice vanishes"* with no stretto perceived at all, because two notes of seven cannot
+sound like an imitation.
+
+### His refusal names bar 43, which this change does not touch
+
+> *"Bar 43: the lead voice drops a bare descending ninth (B4 -> A3) in the middle of a running
+> figure, with no rest and nothing covering the join."*
+
+Measured against master at the same seed: bar 43's leap is **-14 semitones on BOTH**, note for
+note. It is an episode-internal octave transfer in a duetto, pre-existing, and it belongs to
+**#0414** (`duetto-c1018-bob-broken-seams-and-clashes`), which is open. Under the 2026-09-21
+fault-scoping rule that is a PASS for this finding.
+
+### One measured FOLLOW-ON, and it is this change's doing
+
+Honesty about the cost, because the number moved the wrong way. Over bars 22-26 the lead's
+vault out of the low register goes **+14 -> +17 semitones**, and moves from bar 23->24 to inside
+bar 25:
+
+| | master | branch |
+|---|---|---|
+| bar 22->23 (into the entry) | -19 | -19 (unchanged) |
+| the vault back up | **+14** (bar 23 beat 4 -> bar 24 beat 1) | **+17** (bar 25 beat 1.5 -> beat 2) |
+
+The cause is not a new decision: the follower is SEATED low (octaves `{1: 2, 0: 3}`), and before
+this change only two of its notes sounded there, so the low seat was barely heard and the return
+was shorter. Completing the statement makes the seat audible for a full bar, and the return from
+it is correspondingly wider. Bob heard exactly this and read the cause correctly -- *"the PURPOSE
+is sound, it clears the field for the bass's B-minor entry, but the execution is a register
+dump"* -- and he ranked bars 23-25 **7th**, where the same passage was **4th** on the previous
+read of this piece.
+
+**The seat is NOT touched here.** Moving it to make a reported fault go away is the named hard
+stop, and it is already this finding's and #0435's shared residue: the entry-preceded plunge
+class. What this change does is make the seat's cost audible instead of hiding it behind a
+truncation, which is the honest state to leave it in.
+
+### Residue, measured rather than estimated
+
+`grant_overhangs` withdraws the overhang where the next bar belongs to another entry or a
+cadence. The finding's earlier estimate -- three of six delayed entries followed by another
+entry -- suggested that would be common. Measured over `duetto G/1000-1003` plus `G/1005`:
+**0 withdrawals in 5 pieces**. Every delayed entry in them is followed by an episode and gets
+its full overhang. The residue is real but far rarer than the estimate, and it is what an
+`EntrySpec.start_offset` would close.
