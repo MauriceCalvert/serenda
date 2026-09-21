@@ -185,6 +185,21 @@ def check_an_entry_sounds_its_lines_own_onset_grid_verbatim():
     assert max(p.off for p in moved) <= line.total
 
 
+def check_the_subject_voice_is_never_dovetailed():
+    """`weaver_key.entry_breaths` states it -- "the subject voice is never breathed: it must sing
+    whole" -- and the DISPLACEMENT path must obey it too, because a displaced voice breathes at the
+    bar. REJECT half: the table's shifts on the lead voice are live candidates the filter must drop,
+    and a 3/4 shift really does truncate the subject."""
+    from weave.weave_displace import displacements
+    from weave.weave_line import breathe_tail
+    from weave.weaver_station import _seat_candidates
+    lead = 1
+    assert any(v == lead for v, _ in displacements(_CX)), displacements(_CX)   # fixture is live
+    assert breathe_tail(_CX.lines[0], Fraction(3, 4)) > 0                      # and it truncates
+    offered = {v for _, d in _seat_candidates(_CX, lead, 0) if d for v in d}
+    assert offered and lead not in offered, offered
+
+
 def check_the_rest_pass_only_shortens_and_never_merges():
     """Step 4 grades cell lengths by clipping a TAIL. It may not drop a note, move an onset or
     merge two attacks -- the other half of the #0501 contract."""

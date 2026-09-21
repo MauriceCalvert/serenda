@@ -407,6 +407,15 @@ B/F tritone into a legal 6/4), else `None`. `tonal_answer_ficta` asserts a ≤1-
 home complex stays clean. These are the DOVETAIL candidates — staggering the *attack* so the entry
 downbeat is not a lockstep block. Certified under unbounded ranges over the home order.
 
+**The SUBJECT voice is never dovetailed.** `weaver_station._seat_candidates` drops every shift whose
+voice is the entry's lead, because a displaced voice breathes at the bar (§6.2) and breathing the
+subject truncates it: a 3/4 shift on an eleven-note subject left it sounding its first FOUR notes and
+dropping the other seven — a head-fragment where the plan scheduled a statement. This is
+`weaver_key.entry_breaths`'s own rule, *"the subject voice is never breathed: it must sing whole"*,
+applied to the path that bypassed it; the breath path excluded the lead voice from the start. The
+STRETTO's follower is a different case and keeps its tail breath (§4.4): there the overlap IS the
+device, and a wide delay deliberately leaves a head-fragment.
+
 ### 4.4 Stretto — the self-overlap table
 
 `weave_stretto.stretto_entries(cx, level)` → the follower delays `delta ∈ {1/4,1/2,3/4}` at which the
@@ -509,13 +518,17 @@ at which two attacks become one.** The N-voice weave lays one continuous body ra
 #0501 reported the opposite — that sinfonia C/1002's bar 1 merged two owed 1/16 attacks into a
 quaver at every entry — and it was a MIS-READING of the manifest row. `subject_C_1183_86` owes
 **eleven** notes, `[1/16 × 7, 1/8, 1/16, 1/8, 1/4]`, with quavers at indices 7 and 9; bar 1 voice 0
-sounds exactly that, note for note and pitch for pitch. Measured across seeds 1000–1011 in C (120
-planned entries over 12 pieces): **106 sound the grid verbatim**, and every one of the 14 that does
-not is a certified **dovetail displacement** — its missing onsets are a contiguous head and its
-extra onsets are `delta` off the grid (a 3/4 dovetail gives `… 3/4, 13/16, 15/16` and breathes the
-rest). That is §4.3's coordinate doing its job, not a lost attack. The finding's other two named
-cases (C/1001 bar 23, C/1004 bar 24, *"2 of 12 owed onsets"*) are the same displacement, against
-subjects owing 8 and 9 notes rather than 12.
+sounds exactly that, note for note and pitch for pitch.
+
+Measured across seeds 1000–1011 in C, 120 planned entries over 12 pieces: **120 of 120 sound the
+grid verbatim**. That rate was **106 of 120** until the same session's §4.3 fix, and the 14 were a
+real defect the finding half-saw from the wrong side: every one was the LEAD voice carrying a
+dovetail displacement, whose bar-breath then dropped the subject's tail. Its signature is a
+contiguous MISSING HEAD with the surviving onsets `delta` off the grid (a 3/4 dovetail leaves
+`3/4, 13/16, 15/16` and breathes the rest) — which is why the finding's other two named cases
+(C/1001 bar 23, C/1004 bar 24, *"2 of 12 owed onsets"*) read as lost attacks. They were lost notes,
+not merged ones, and against subjects owing 8 and 9 notes rather than 12. The subject voice is now
+never dovetailed, and the count is exact.
 
 ---
 
@@ -552,9 +565,9 @@ a soft first pass), for each `level` in `_levels` (the key-journey level `level_
 entry.local_key)` first, then nearest feasible substitutes `_SUBSTITUTE_DELTAS = 0,1,−1,2,−2,3,−3`), with
 the tonal-answer `ficta` for that level, for each breath, for each `(order, displace)` from
 `_seat_candidates` — yield `entry_notes(...)`. `_seat_candidates` produces each certified orbit
-permutation *plain* first, then each *dovetailed* by a Displacement-table shift; only orders that seat
-in the consort are yielded (`_seatable_order` via `can_seat`). The coordinate is
-`("stmt", level, order, breaths, displace)`.
+permutation *plain* first, then each *dovetailed* by a Displacement-table shift **on a voice that is
+not the lead** (§4.3); only orders that seat in the consort are yielded (`_seatable_order` via
+`can_seat`). The coordinate is `("stmt", level, order, breaths, displace)`.
 
 `entry_notes` (`weave_entry.py`) mints a full-complex statement: register position `voice` carries line
 `order[voice]` transposed `level`, seated by `seat`, at `onset + displace[voice]`. A **displaced voice

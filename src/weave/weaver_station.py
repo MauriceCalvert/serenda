@@ -47,11 +47,18 @@ def _bkey(breaths: dict) -> tuple:
 def _seat_candidates(cx: WeaveComplex, lead_voice: int, level: int):
     """The SEAT coordinates for a lead voice at ``level``, fixed order: each certified orbit
     permutation plain first, then each dovetailed by a Displacement-table single-voice shift. Only
-    orderings that seat in the consort bands are yielded."""
+    orderings that seat in the consort bands are yielded.
+
+    **The SUBJECT voice is never dovetailed** -- ``weaver_key.entry_breaths``'s rule, *"the subject
+    voice is never breathed: it must sing whole"*, applied to the path that bypassed it. A displaced
+    voice breathes at the bar (``weave_entry.entry_notes``, ``breathe_tail``), so a 3/4 shift on the
+    lead left the subject sounding its first FOUR notes of eleven and dropping the other seven --
+    a head-fragment where the plan scheduled a statement. The breath path excluded the lead voice
+    from the start; only this one did not."""
     orders = tuple(o for o in orbit_for_lead(cx, lead_voice) if _seatable_order(cx, o, level))
     for order in orders:
         yield order, None
-    shifts = displacements(cx)
+    shifts = tuple((v, d) for v, d in displacements(cx) if v != lead_voice)
     for order in orders:
         for voice, delta in shifts:
             yield order, {voice: delta}

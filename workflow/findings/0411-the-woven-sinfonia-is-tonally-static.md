@@ -149,3 +149,139 @@ begins cannot BE a suspension.
 6. Not the weave's: for C/1002 the PLAN's `subject_key_path` is `C C Dm F C` -- it never visits the
    dominant, which is why Bob says *"the dominant is never tonicized once"* on that seed. Other
    seeds' plans do, and those now sound it.
+
+## Progress 2026-09-21 (second pass) -- #0430 landed; Bob's binding fault is NOT closed by it
+
+**STILL OPEN. `s/f0411-weave2` landed #0430, #0379 and a subject-truncation fix; blind Bob on the
+error-clean piece (sinfonia C/1002, 32 bars, 0 errors) still says NOT FIT.** What changed is that his
+binding fault is now traced to ONE function, and the corpus numbers that falsify it are already on
+disk.
+
+### What the register half bought (and it is real)
+
+#0430 moved the held middle voice off the floor of its lane. **Bob's read of this piece does not
+mention middle-voice leaps at all** -- the complaint that opened his last three reads ("it leaps as
+far as two octaves to deliver the next one") is gone. He also credits, unprompted, the thing this
+finding's first bullet was about: *"a tonal journey with a hinge you can hear: B-flat arrives at bar
+13, F holds through bar 24, B natural returns at bar 25, home by bar 32"* -- and, against bullet 4,
+*"a real recapitulation at bar 28, bar 3's texture returned with the parts redistributed, subject in
+the bass."* Both outer lines he passes outright: an arch, an apex, and they sing individually.
+
+### The binding fault, stated exactly
+
+> *"There is no middle voice. There is a top line, a bass line, and a hand holding down chords."*
+
+In 21 of 32 bars the inner part puts a note down on beat 1, holds two beats, puts another down on
+beat 3, holds two beats. It never anticipates, never suspends across a barline, never leans. It
+states the subject at bars 2 and 8 and then **not once between bars 9 and 30**. *"Mute it and you
+lose the harmony. You do not lose a line, because there is no line to lose."* The consequence is his
+second sentence: with the inside hollowed out, **the two outer voices run semiquavers simultaneously
+for most of the piece** -- no turn-taking after bar 4, nothing thins, so nothing is thrown and
+nothing is caught.
+
+### The root, in code (Chaz, on this piece)
+
+Two facts produce it by construction, not by tuning:
+
+1. `weaver_episode.march_candidates` hard-codes `weave_voices=(0, n-1)` and `dwell_voice=n-2` for
+   EVERY episode of EVERY woven piece. Voice 1 is the support 100% of the time.
+2. `weave_episode.episode_notes` gives that voice exactly ONE note per march copy, at the copy's
+   onset, lasting the whole copy -- and `half_bar_cells` mints nothing but half-bar cells. So the
+   dwell clock IS the half-bar: beat 1 and beat 3, always.
+
+And the law's own basis does not reach that far. `tools/mine_sinfonia_dwell.py` selects its
+population *on a hold existing* ("an inner-voice note of at least a quarter while BOTH outer voices
+attack strictly inside it"). It can say WHERE a hold sits; it cannot say HOW OFTEN one happens or
+WHICH voice takes it. **The weave promoted a conditional placement law into an unconditional texture
+law.** #0430's ruling settled the register question inside that law and did not touch this.
+
+### The measurement is already taken, committed, and read by nothing
+
+`data/mined/sinfonias/weave_grammar.yaml` (15 Sinfonias, `tools/mine_sinfonia_weave.py`) holds
+`support_role_identity`, `support_tenure_beats`, `rest_grammar.length_beats_by_role`,
+`rotation.onsets_per_bar_median` and `currency_share`. **No module in `src/` loads it**; only
+`weave_rest_pass._TARGET_BEATS` survives, as a hand-copy of one row. Against it, this piece:
+
+| | ours (body bars 1-30) | Bach, 15 Sinfonias |
+|---|---|---|
+| holds the longest note while all three sound | inner **84.4%** | inner **47.5%** (treble 30.1, bass 22.4) |
+| inner-voice onsets per bar | **2.88** (bars 5-30) | **6.2** |
+| inner notes >= a dotted crotchet | **39.4%** | **5.5%** |
+| inner-voice rests in the body | **0** | n=154, median 0.5 beat |
+| inner-voice currency | half notes | 49.2% semiquavers, 27.8% quavers |
+
+So the fix needs no measurement session: it needs the reader wired and the numbers obeyed.
+
+### What is already parameterised (audit before building anything new)
+
+- `episode_notes(weave_voices=..., dwell_voice=...)` is fully parameterised; every caller passes the
+  same constants. **Support rotation is a caller change, not a mechanism.** The one genuinely
+  missing piece is a lane rule for a treble or bass support -- `dwell_lane` is between-the-pair only
+  and returns an empty lane otherwise. `support_tenure_beats` has treble n=165 and bass n=118, so
+  the population to ask exists.
+- `WeaveLine.sounding` (per-note sounding length, the canon-breathing Stage A2 channel) exists and
+  `realize_line` never reads it. It is the typed channel for "hold less than the inter-onset
+  interval" -- hold, then rest.
+- `weave_measure_roles.hold_share` / `busiest_switch_per_bar` are diagnostics whose docstrings name
+  the mined targets, called only from `tools/` and a test. **Run on the compose path they would have
+  reported inner 84.4% against 47.5% on every woven sinfonia ever made.**
+- `entry_breaths` / `_exp_breaths` candidates are enumerated after "no breath", so they only ever
+  fire on a fault.
+
+### The trap in the way (hold this before writing a suspension)
+
+`weave_note.surface_sorted` asserts `a.off <= b.onset` per voice, so **a dwell longer than its copy
+is an assertion failure today**, not merely an unmade choice. A suspension is therefore a change to
+`episode_notes`' copy loop -- the next copy's dwell must start late, as the resolution -- never a
+duration constant. That is this finding's own sentence from the first pass: *a dwell that ends
+exactly where the next harmony begins cannot BE a suspension.*
+
+### Fixed in this pass, so no longer owed
+
+**The subject was being truncated at dovetailed entries.** `weaver_station._seat_candidates` offered
+a Displacement-table shift on EVERY voice including the entry's LEAD, and a displaced voice breathes
+at the bar (`entry_notes` then `breathe_tail`), so a 3/4 shift on an eleven-note subject left it
+sounding four notes and dropping seven -- Bob's *"it begins a head at bar 25 beat 4 and abandons it
+at the barline"*. `weaver_key.entry_breaths` already states the rule (*"the subject voice is never
+breathed: it must sing whole"*) and enforces it on the breath path; only this path bypassed it. Now
+fixed: **120 of 120 planned entries over 12 C pieces sound the subject's grid verbatim**, against
+106 of 120 before.
+
+### Measured, specified, NOT built -- and each is here rather than in a new finding
+
+- **The two unisons (bar 27 downbeat, bar 30 beat 3)**, where the top voice lands on the note the
+  inner voice is holding. Cause: `dwell_lane`'s ceiling is `min(band[1], upper)` -- the upper
+  weaving voice's own attack -- and interval class 0 is in `_CONSONANT`, so a unison is lawful by
+  design. Verified at both instants that the unison is the SOLE lawful candidate with or without
+  #0430's `prev`, so it is not a regression. #0410's own population would fix it (a long hold starts
+  under the treble by at least a minor third in **129 of 129** cases; `weave_grammar.yaml`'s
+  `pairing.top_gap_semitones` p10 = 3.0), giving `ceiling = min(band[1], upper - 3)` for long holds
+  only. **NOT built deliberately**: `weaver_algorithm.md` sec 2.4 records that the third margin is
+  *"evidence, not imposed"*, and Bach's own `top_gap` minimum is 0.0, so narrowing every lane is a
+  change to a recorded decision and an ear question, not a repair.
+- **The countersubject's five identical descending major sevenths** (bars 2, 3, 4, 25, 28). Not the
+  weave: `subject_C_1183_86`'s `cs_pitch_levels` open `[0, -6, ...]`, a COMPOSED seventh, minted
+  faithfully. It is a subject-source or breath-ranking question.
+- **The close's bass goes inert at bar 31** after thirty bars of semiquavers. Not the weave: bars
+  31-32 are the shared appended close, whose bass follows a `CadenceTemplate.bass_harmonic_rhythm`
+  that never reads the body's currency. Already deferred as bullet 6.
+
+### What this finding still owes (revised)
+
+1. **The inner voice's RATE, TENURE and ROLE ROTATION** -- the binding fault above. Wire
+   `weave_grammar.yaml`, rotate `dwell_voice` over `support_role_identity`'s shares, draw the hold
+   from `support_tenure_beats` and give the remainder to `rest_grammar`. A grammar-drawn rest is not
+   sec 9.10's forbidden fallback: sec 9.10 forbids resting a note BECAUSE the gate faulted, and the
+   mined premise is "one voice supports -- holds **or rests** -- while two weave".
+2. Bullet 2 -- prepared dissonance and ties over the bar. Joint with (1), and blocked by the
+   `surface_sorted` trap above.
+3. Bullet 3 -- episode variety (`fingerprints_w8_weave.md` sec 5).
+4. Bullet 4 -- the literal recapitulation. Note Bob now CREDITS bar 28 as a real return, so this is
+   narrower than it was: what remains is bar 4, an exact repeat of bar 1 one bar after the
+   exposition closes, because `weaver_exposition` writes `("exp", k, breaths)` and a development
+   statement writes `("stmt", level, order, ...)` -- disjoint namespaces, so the novelty set cannot
+   see the collision (`fingerprints_w8_weave.md` sec 6, already specified).
+5. Bullets 5 and 6 -- downbeat coincidence and the close: `fingerprints_w8_weave.md` sec 1.2, out of
+   W8's scope deliberately. Bob's turn-taking complaint is downstream of (1), not of these.
+6. The pivot channel: a `V/x` slot's `raised_natural_pcs` is still unsounded
+   (`fingerprints_w8_weave.md` sec 4).

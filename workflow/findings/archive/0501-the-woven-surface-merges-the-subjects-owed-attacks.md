@@ -109,13 +109,27 @@ The manifest row is unchanged since `fd28ee68` (2026-09-17), three days BEFORE t
 filed, so the premise was already false at filing. Verified by reading the row out of the filing
 commit itself.
 
-### 3. The "2 of 12 owed onsets" entries (the finding's step 3)
+### 3. The "2 of 12 owed onsets" entries (the finding's step 3) -- a REAL defect, now fixed
 
-They are certified DOVETAIL DISPLACEMENTS. Measured over sinfonia seeds 1000-1011 in C -- 12 pieces,
-**120 planned entries, 106 sound the subject's onset grid verbatim** -- and every one of the 14 that
-does not has the displacement's signature: the missing onsets are a contiguous HEAD and the extra
-onsets are `delta` off the grid (a 3/4 dovetail sounds `3/4, 13/16, 15/16` and breathes the rest).
-C/1001 bar 23 sounds 5 of 8 owed onsets, not 2 of 12: its subject owes eight.
+Measured over sinfonia seeds 1000-1011 in C -- 12 pieces, 120 planned entries -- **106 sounded the
+subject's onset grid verbatim and 14 did not**, every one with the DOVETAIL DISPLACEMENT's signature:
+a contiguous MISSING HEAD, the surviving onsets `delta` off the grid (a 3/4 dovetail sounds
+`3/4, 13/16, 15/16` and breathes the rest). C/1001 bar 23 sounds 5 of 8 owed onsets, not 2 of 12: its
+subject owes eight.
+
+This resolution first read those 14 as the coordinate doing its job. **Chaz's architectural trace of
+the same piece showed otherwise, and it is corrected here**: every one of the 14 was the LEAD voice
+carrying the dovetail, and a displaced voice breathes at the bar
+(`weave_entry.entry_notes` -> `breathe_tail`), so the SUBJECT was being truncated -- C/1002's bar-25
+entry sounded four of its eleven notes and dropped seven. `weaver_key.entry_breaths` already states
+the rule this violates, *"the subject voice is never breathed: it must sing whole"*, and enforces it
+on the breath path; only the displacement path bypassed it. `weaver_station._seat_candidates` now
+drops every shift whose voice is the entry's lead. **120 of 120 entries verbatim.** The stretto
+follower keeps its tail breath: there the overlap IS the device (design sec 4.4).
+
+So the finding saw a real fault from the wrong side: notes were being LOST, not MERGED. Its stated
+premise stays refuted -- nothing in the weave merges two attacks -- and the defect it half-saw is
+repaired rather than left standing.
 
 ### What stands from the finding
 
