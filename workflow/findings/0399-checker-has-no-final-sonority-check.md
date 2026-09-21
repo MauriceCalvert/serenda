@@ -178,3 +178,74 @@ whoever codes it, and it should be made before the tier ruling, not after.
 
 It adds a checker rule and a gate tier. That needs a Bach measurement of real finals, an operator
 ruling on the tier, and wiring that stays out of the fragment gates.
+
+## RE-MEASURED without the double-stop bias (2026-09-20): the rule survives, and P4 flips
+
+The section above ends "before this rule is coded, the double-stop exclusion has to be addressed,
+because it removes the population the rule is really about", and names the first honest option:
+read the final sonority from ALL sounding pitches rather than per-voice lines. That is done.
+
+`tools/mine_final_sonority.py --db <canonical.db> --max-actuators 2`, census
+`src/analysis/harmony/final_sonority.py`, artefact `data/mined/_corpus/final_sonority.yaml`. The
+sonority is every pitch sounding across the movement's latest onset, held notes included,
+deduplicated, lowest taken as the bass. **No voice model is involved at all** -- which pitches sound
+at an onset is a corpus fact, and the engine's `Note.voice` monophony (with the refusal that
+enforces it) belongs to running `check_piece` over Bach, not to looking at a last chord. A double
+stop is now two chord members instead of a reason to discard the movement.
+
+| | 2026-09-16, per-voice lines | **2026-09-20, all sounding pitches** |
+|---|---|---|
+| movements measured | 124 | **312** |
+| excluded as double-stopped | **159** | **0** |
+| judged (2+ pitches at the end) | 96 | 249 |
+| **refused** | 7 (**7.3%**) | 16 (**6.4%**) |
+| ending on ONE pitch | 22.6% | 20.2% |
+| admitted class share | 92.7% | **96.0%** |
+| unison/octave share of upper pitches | **87.5%** | **54.7%** |
+| minor third / major third | 2 / 2 | **30 / 68** |
+| fifth | 1 | **77** |
+
+**The bias was exactly what the finding predicted, and it was large.** Restoring the double-stopped
+movements multiplies the thirds by twenty-five and the fifths by seventy-seven, and drops
+unison/octave from 87.5% of all upper pitches to 54.7%. The excluded movements really were the ones
+with full-triad endings.
+
+**P4 flips from FAILED to HELD.** On the biased subset major and minor thirds tied at 2 each and the
+prediction was recorded as simply wrong. Unbiased, the major third outnumbers the minor 68 to 30 --
+major-key finals plus the Picardy third, as predicted. A prediction that failed only because of a
+known bias, and holds once the bias is removed, is the strongest evidence available that this
+population is the right one.
+
+- **P1 HOLDS** at 6.4%, inside the 0-10% band, now on a population 2.5x the size and without the
+  correlated exclusion. The "must bend" clause is not triggered.
+- **P2 HOLDS** at 96.0% admitted, and no longer carried by unison/octave alone.
+- **P3 HOLDS** at 20.2%. The rule MUST admit a single-pitch ending explicitly.
+
+Refusals by interval, over 249 judged movements: major sixth 5, minor sixth 5, fourth 4, major
+seventh 2, major second 1. No tritone and no minor seventh at all.
+
+### The remaining caveat, and its control
+
+169 of the 312 carry an ornament run the collapse pass declined to name, and whether such a run sits
+at the FINAL onset is not measured. So the artefact reports the same shares over the 143 movements
+with no unnamed run: **refused 6.0%, admitted class share 95.4%** against the headline 6.4% and
+96.0%. The caveat is real and it is not what decides the rate.
+
+### What is still owed before this is coded
+
+Unchanged, and now the only blockers:
+
+1. **The tier ruling** (operator): an error joins the E010 gate, a warning does not.
+2. **The rule's FIRST clause is still unmeasurable** -- "with a grid, the bass sits on the final
+   slot's root" reads a planned artefact, and Bach's did not survive him. It needs its own
+   justification, not this measurement.
+3. **The wiring** must keep the kind out of the fragment gates (`certify_slice`,
+   `counterpoint.certify`, `subject_dcp_statement_gate`), which call `check_piece` on spans whose
+   last note is not a close -- by call-site flag or non-error set, never by inferring "is this a
+   fragment" from the notes.
+
+The sketch's `theory.voice_line` suggestion should be dropped when it is coded: `_chord_head` takes
+the LOWEST member, which on a final sonority discards exactly the upper chord members that make an
+ending complete. Read the pitches, as this census does.
+
+**No ratio here is a target** (operator, 2026-09-19).

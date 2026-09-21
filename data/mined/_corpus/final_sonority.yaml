@@ -1,0 +1,68 @@
+# data/mined/_corpus/final_sonority.yaml
+# How often #0399's proposed `final_sonority` rule -- every upper pitch a
+# unison/octave, third or fifth above the bass, compounds included -- would
+# refuse a real Bach ending.
+# The sonority is EVERY pitch sounding across the movement's latest onset, held
+# notes included, deduplicated, lowest taken as the bass. Read from the pitches
+# and NOT from per-voice lines, which is the whole point: the 2026-09-16
+# calibration refused 159 of 285 barrable movements as double-stopped, and a
+# final chord is exactly where a hand plays two notes at once.
+# Census: src/analysis/harmony/final_sonority.py. For #0399.
+# Regenerable:
+#   python tools/mine_final_sonority.py --db <canonical.db> --max-actuators 2
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-17T15:23:02, load@2.0.0@2026-09-17T15:23:02, pin@2.0.0@2026-09-17T15:23:02, quantise@2.0.0@2026-09-17T15:23:02, select@2.0.0@2026-09-17T15:23:02]
+population:
+  slice: max_actuators=2
+  movements_in_slice: 349
+  measured: 312
+  skipped: 37
+caveats:
+  - "Only the INTERVAL clause is measured. The rule's other clause -- the bass on the final slot's root -- reads a planned harmonic grid, and Bach's did not survive him, so a clean result here does not validate the whole rule."
+  - "A movement ending on ONE pitch has no interval to judge. It is ADMITTED and counted apart: #0399's P3 measured this at 22.6%, so a rule demanding an interval would refuse a fifth of the corpus outright."
+  - A unison doubled between two actuators is ONE chord member. Counting it twice would inflate the unison/octave share this census exists to stop over-reading.
+  - "`ornamented` counts movements carrying a run the collapse pass DECLINED to name. Whether such a run sits at the final onset is not measured, so those movements may still read a raw ornament note as the ending."
+  - A share whose denominator is zero is written null. Nothing is divided by zero.
+skipped:
+  unbarred: 33
+  multi_metre: 4
+totals:
+  measured: 312
+  judged: 249
+  single_pitch: 63
+  refused: 16
+  upper_pitches: 424
+  ornament_runs_unnamed: 169
+# The ornament caveat's own control: the same shares over ONLY the movements
+# whose every run the collapse pass could name. If they track the headline,
+# an unnamed run is not what is deciding the refusal rate.
+ornament_clean_subset:
+  measured: 143
+  refused_share: 0.06
+  single_pitch_share: 0.3007
+  admitted_class_share: 0.9536
+shares:
+  refused_share: 0.0643
+  single_pitch_share: 0.2019
+  admitted_class_share: 0.9599
+refused_by_interval:
+  - [major_second, 1]
+  - [fourth, 4]
+  - [minor_sixth, 5]
+  - [major_sixth, 5]
+  - [major_seventh, 2]
+interval_class_tally:
+  unison_octave: 232
+  minor_second: 0
+  major_second: 1
+  minor_third: 30
+  major_third: 68
+  fourth: 4
+  tritone: 0
+  fifth: 77
+  minor_sixth: 5
+  major_sixth: 5
+  minor_seventh: 0
+  major_seventh: 2
