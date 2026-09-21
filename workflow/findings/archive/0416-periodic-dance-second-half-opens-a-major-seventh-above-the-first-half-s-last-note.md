@@ -2,8 +2,8 @@
 id: 416
 slug: periodic-dance-second-half-opens-a-major-seventh-above-the-first-half-s-last-note
 severity: medium
-disposition: open
-scope: planner.cadence_planner_octaves (the MEDIAL cadence's soprano octave seat; traced 2026-09-21 -- NOT gait, and not the second-half entry)
+disposition: superseded
+scope: planner.cadence_planner_octaves (the MEDIAL cadence's soprano octave seat; measured EMPTY of live defect 2026-09-21 -- 0 of 48 interior stamps in the one live genre that stamps one. Surviving root absorbed into #0417, the retrieved FINAL's shared seat)
 rules: [R014]
 blocked_by: []
 ---
@@ -256,3 +256,74 @@ tune hurls itself almost an octave upward out of nowhere to reach its cadence no
 and read it and #0417's bass joint as ONE fault: **"in both cases the chord tone was chosen and the
 octave was not -- the cadential joint is assembled from harmony, so the line is free to land
 anywhere."** That sentence is this finding and #0417 stated together, from the ear.
+
+## Resolution -- SUPERSEDED into #0417 (2026-09-21, `s/f0416-cadoct`)
+
+Closed `superseded`. Two things were measured this session; the first empties this finding's
+stated scope of any live defect, and the second hands its surviving root to #0417, which already
+owns that seam, that ruling and #0407.
+
+### 1. The stated scope has no live defect: the interior stamp IS seated where the body is
+
+This finding's scope reads `planner.cadence_planner_octaves` (the MEDIAL stamp's soprano seat).
+The symptom -- +11 in 77 of 80 -- is measured only in the four binary dances, which the operator
+SHELVED on 2026-09-21, and no dance was composed for this session. It did not need to be.
+
+Every live genre was asked instead, through `tools/probe_cadence_seam_register.py` (new). Only
+the **invention** stamps an interior cadence at all: sinfonia, duetto, prelude and
+toccata_prelude are all `continuous_flow: true`, which inserts no interior cadence, so their only
+cadence is the final. Over 24 inventions (C, G, Am, Dm, F, Em x seeds 1000-1003), 48 interior
+stamps:
+
+| invention interior stamps, n = 48 | ours | Bach across a four-bar phrase barline |
+|---|---|---|
+| exactly +11 | **0 of 48** | 5 of 1544 (0.32%) |
+| interval of 10 semitones or more | **4.2%** | **9.1%** |
+| seam, median | **+2** (min -7, max +14) | -- |
+| close's first note vs the body's OWN last bar median | median **+2**, max +7 | -- |
+| close's first note inside the BODY's own script window | **39 of 48** | -- |
+
+The deterministic seventh does not occur once, and our leap rate at the joint is **less than half
+Bach's own**. The mechanism this finding traced is intact and correctly described -- an apex band
+admitting exactly one octave for the stamp's first degree -- but it requires a GAIT body sitting
+on `GAIT_MELODY_TARGET_MIDI` while the stamp sits in the arc band, and **no live genre has a gait
+body**. An imitative or device-schedule genre solves a register script, and its stamp lands where
+that body is.
+
+### 2. The surviving root is live at the FINAL, not the medial -- and that is #0417
+
+This finding's root sentence -- *"the cadence and the gait body are seated by two different
+register authorities that have never been reconciled"* -- survives, and is confirmed in the
+invention: the arc band that seats a stamp sits a median **+6** above the register script's target
+at the same bar (n=48, max +14; fully disjoint in 2 of 48). It does not reach the ear at an
+interior stamp, because the body misses its own script target by a median +4 in the same
+direction and the two errors largely cancel.
+
+Where it does reach the ear is the **FINAL**, on the **retrieved** path, which this finding never
+looked at. Over 36 finals in five live genres the upper voice enters the close outside Bach's
+entire range: it rises an octave or more in **9 of 36 (25%)** against his **2 of 77 (2.6%)**, and
+prelude C/1000 goes **E4 to F6, +25 semitones**, past his maximum of +19 -- error-clean. That is
+the same defect this finding names, at the seam #0417 owns, under #0417's ruling ("the WHOLE
+ending is written in the register the piece has been living in"), on the code path #0417's last
+fix moved. Two findings for one joint is what produced #0407's absorption into #0417; this is the
+same move, and the numbers now live in #0417 sections 1-5 of *"The TREBLE half of the ruling was
+never measured"*.
+
+### 3. Banked here, so nothing is re-derived
+
+Do NOT re-open any of these; they are recorded in #0417 too.
+
+* The dance mechanism and its three refuted routes (arrival-note target, closing band, re-centred
+  arc band) stand as written above -- unchanged, and unreachable while the dances are shelved.
+* **Refuted this session:** re-seating a cadence stamp on the register script. The script is a
+  14-15 semitone-wide **permission**, not a position: the body misses its own target by a median
+  +4 before an interior stamp (max +20) and -3 before the final (min -11), so seating the stamp
+  on the script would worsen the interior seam by about ten semitones.
+* **Refuted this session:** having the stamp read the realised body instead. `_render_cadences`
+  runs before `_render_episodes` by design (the episode is handed the stamp's verticals, #0008 /
+  #0518), and the material before a close is routinely an episode, so the notes do not exist yet
+  and reversing the order is circular. The plan must state the body's register.
+* The claim in this finding's own trace that *"an imitative genre's interior cadence already
+  agrees with its body"* is **right in outcome and wrong in reason**: the invention does not read
+  `register_target` for its body, it solves a register script, and the two bands differ by a
+  median +6. It agrees by cancellation, not by construction.

@@ -745,9 +745,20 @@ set. This keeps the engine separate; the **planner** tells it what is acceptable
   since #0417, is taken inside a window FLOORED at `CadenceSpec.body_floor` — the register
   the body itself held — so the close cannot speak from under a floor the piece never broke.
 
+  That floor is ONE SIDE of a two-sided fact and the other side is unbuilt (#0417, 2026-09-21):
+  the gesture moves as one rigid body by whole octaves, so constraining it by the bass alone can
+  push the treble out of the body's register. Measured over 36 finals in five live genres, the
+  upper voice rises an octave or more into the close in **9 (25%)** against Bach's **2 of 77
+  (2.6%)**, worst +25 where his maximum is +19; and in prelude C/1000 the bass floor left exactly
+  one legal seat, whose octave lift took the treble seam from +13 to +25.
+
 Non-running genres are untouched: with `running_subdivision=None` the stamped family of
 §7 is unchanged. **Open:** whether to extend retrieval past the running archetype, and
-whether to bound the seam voice-leading beyond octave-seating (ear-gated, operator).
+whether to bound the seam voice-leading beyond octave-seating (ear-gated, operator). The
+CORPUS half of that second question is now answered and is a falsifiable bound, not a taste
+call (`probe_close_floor.py --voice upper`, n=77): the upper voice's `over_ceiling` is median
+**-5**, **max +4**, above the body's ceiling at all in **1 of 77**, and its seam into the close
+is a median **0** with a range of **-10 … +19** and **no octave drop whatever**.
 
 ---
 

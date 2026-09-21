@@ -3,7 +3,7 @@ id: 417
 slug: final-close-bass-drops-up-to-22-semitones-into-its-first-note
 severity: medium
 disposition: open
-scope: planner.cadence_planner_octaves (_bass_octave_seating, the final grounding)
+scope: cadence.final_seat + cadence_gesture_render (the retrieved final's shared octave seat; corrected 2026-09-21 -- the BASS half is BUILT and the TREBLE half is unbuilt and outside Bach's whole range. planner.cadence_planner_octaves._bass_octave_seating, the original scope, is done: the template close grounds on its ROOT inside the planned band. Absorbs #0416 and #0407)
 rules: [R014]
 blocked_by: []
 ---
@@ -491,3 +491,145 @@ the lower voice is not a voice (*"69 of its 70 notes are eighths... it steps twi
 minor (the chord-quality draw, #0384/#0404), and the close abandoning the figure at bar 22 (WHICH
 gesture is drawn, the same gesture before and after this change). His own words on the close's notes:
 *"Registrally at home; gesturally homeless."* The register is this finding's; the gesture is not.
+
+## The TREBLE half of the ruling was never measured, and it fails: #0416 ABSORBED (2026-09-21, `s/f0416-cadoct`)
+
+`disposition` stays **open**. Everything above measures, bounds and repairs the close's **BASS**.
+The ruling does not say the bass: it says *"the WHOLE ending is written in the register the piece
+has been living in"*. This session asked the corpus and the engine the mirror question, and the
+treble half is outside Bach's entire range -- in five live genres, on this tree, after every fix
+above has landed.
+
+### 1. Bach's upper voice at the close, measured for the first time
+
+`tools/probe_close_floor.py` gained `--voice upper|lower`. The lower default reproduces every
+number this finding already records byte-for-byte (n=76, `under_floor` median 0 / max +7 / 10 of
+76 under; seam median -1 / min -19 / 6 of 76 an octave). The bass's FLOOR and the treble's
+CEILING are the same fact read from opposite ends, so one probe asks both (L017).
+
+| upper voice, strict-2-voice, n = 77 | p10 | median | p90 | min | max |
+|---|---|---|---|---|---|
+| **over_ceiling** (close's highest minus the body's highest) | -13.4 | **-5.0** | 0.0 | -- | **+4** |
+| **seam_step** (last body note -> first close note) | -5.4 | **0.0** | +8.0 | **-10** | **+19** |
+
+- He exceeds his own body's ceiling in **1 movement of 77**, and by **+4**. The close's top note
+  typically sits **five semitones BELOW** the highest the body reached.
+- His upper voice **steps or repeats into the close** (median 0) and **never drops an octave:
+  0 of 77**. It rises an octave or more in **2 of 77 (2.6%)**.
+- The invention slice is tighter still (n=4): `over_ceiling` max **0**, seam **-1 ... -2** in all four.
+
+This is a falsifiable target of exactly the shape step 1 produced for the bass, and it is
+**stricter** than the bass's: the treble ceiling is nearly inviolable where the bass floor is
+broken in 10 of 76.
+
+### 2. Ours, over 36 finals in five live genres -- outside that range at both ends
+
+`tools/probe_cadence_seam_register.py` (new) asks it of our pieces. 24 inventions (six keys x
+seeds 1000-1003) plus 4 preludes, 4 toccata preludes, 2 sinfonias and 2 duetti. **No dance was
+composed for any of this** (shelved, ruling 2026-09-21); the dances are not needed, because the
+defect is live in the genres still in play.
+
+| upper-voice seam into the final | Bach (n=77) | ours (n=36) |
+|---|---|---|
+| rises an octave or more | **2 (2.6%)** | **9 (25%)** |
+| drops past his own minimum of -10 | 0 | **2** (prelude G/1002 **-20**, prelude Eb/5 -13) |
+| worst rise | +19 | **+25** (prelude C/1000) -- past his maximum |
+| `over_ceiling` above 0 | 1 of 77 | 3 of 12 measured; prelude C/1000 **+8**, past his max of +4 |
+
+The worst, read note by note and **error-clean, 0 errors 0 warnings**: prelude C/1000 bar 20's
+upper voice runs C4 E4 G4 C5 E5 G5 C5 G4 **E4**, and bar 21 -- the close's first bar, BWV 828 --
+opens on **F6**. **E4 to F6 is +25 semitones, two octaves and a semitone, in one move.**
+invention Dm/1001 and Em/1001 both leap **+21** at the same joint; toccata Bb/1003 +15, toccata
+C/2 +13.
+
+### 3. #0407's CLIMB symptom HAS a live repro at last -- and this finding's own fix produced it
+
+The section above records *"#0407's CLIMB symptom still has no live repro on this tree"*, and the
+ruling makes #0407's repro a **required test case**. **It has one: `prelude --home-key C --seed
+1000`, bars 20 to 21.**
+
+The body's last bar leaves the UPPER voice on E4 = 64. The close's **LOWER** voice then enters on
+**D4 = 62** and spends the bar at A3-G4 (62 65 67 60 64 57 60 59) -- *inside* the register the
+right hand had just been playing -- while the upper voice vacates two octaves to F6-A5. That is
+#0407's sentence exactly: the left hand climbing into the right hand's register at a close.
+
+**It is this finding's own fix that put it there.** `probe_ours_close_floor.py` reports prelude
+C/1000 seat `+0`, `legal [-12, 0]`, `floored [0]`: before the floored window the gesture sat at
+**-12** and the floor left it exactly one legal seat, an octave higher. `render_retrieved` moves
+the gesture as ONE body by whole octaves, so every note rose 12 -- the census table above records
+the bass half of that move (`+9, seam -5` becomes `-3, seam +7`), and the treble half is 77 to 89,
+i.e. the seam going **+13 to +25**. The bass gained its floor and the treble lost its joint.
+
+This is precisely the failure mode this finding declares in its own words: **"a fix that cures the
+drop and leaves the climb has not addressed the root."** The ruling is therefore NOT discharged,
+and that is why `disposition` stays open.
+
+### 4. ABSORBED #0416, and why it closes here rather than beside this one
+
+#0416 -- *"a periodic dance's second half opens a major seventh above the first half's last note"*
+-- is closed `superseded` into this finding. Measured this session, its own stated scope
+(`planner.cadence_planner_octaves`, the MEDIAL stamp's soprano seat) has **no live defect**: over
+48 interior stamps in the invention, the one genre still in play that stamps an interior cadence
+at all (every other live genre is `continuous_flow: true` and closes only once),
+
+| invention interior stamps, n = 48 | ours | Bach at a four-bar phrase barline |
+|---|---|---|
+| exactly +11 (the dance symptom, 77 of 80 there) | **0** | 0.32% |
+| interval of 10 semitones or more | **4.2%** | 9.1% |
+| close's first note reaches, vs the body's own last bar median | median **+2**, max +7 | -- |
+| close's first note inside the BODY's own script window | **39 of 48** | -- |
+
+The interior stamp is seated **where the body is**. #0416's +11 needs a GAIT body sitting on
+`GAIT_MELODY_TARGET_MIDI` while the stamp sits in the arc's apex band, and no live genre has a
+gait body. Its surviving root -- *"the cadence and the body are seated by two different register
+authorities that have never been reconciled"* -- is live only at the **FINAL**, on the
+**retrieved** path, which is this finding's own seam, this finding's own ruling, and sections 1-3
+above. Two findings for one joint is what produced #0407's absorption; this is the same move.
+
+### 5. The route that looks obvious and is REFUTED by this session's numbers
+
+**Do not re-seat the cadence on the register script.** "Reconcile the two authorities" is the
+finding's own root sentence and it fails on measurement, because the script is not a statement of
+where the body IS:
+
+* the arc band that seats a stamp sits a median **+6** above the script's target at the same bar
+  (n=48, max +14; the two bands are fully disjoint in 2 and share 3 semitones or fewer in 7) --
+  so they are indeed two unreconciled authorities;
+* but the BODY misses its own script target by a median **+4** before an interior stamp (max +20)
+  and **-3** before the final (min -11, n=24). Seating the stamp on the script would move it a
+  median 6 semitones toward a target the body misses by +4 -- **worsening** the interior seam by
+  about ten semitones. Predicted, not attempted.
+* The reason both can be "inside the plan" and 14 semitones apart is that **the script's per-bar
+  window is 14-15 semitones wide**. A window that admits both octaves of most degrees is a
+  PERMISSION, not a position, and a joint cannot be made from permissions. This is Bob's sentence
+  in mechanism form: *"the chord tone was chosen and the octave was not."*
+
+**And the close can never read the realised body instead.** `driver._render_body_stages` runs
+`model.render_body`, then `_render_cadences`, then `_render_episodes`; `_render_cadences`'s own
+docstring says the stamps go first *"so the seam contract (#0008, OD-E) can hand each episode the
+adjacent stamps' verticals"*, and #0518 made the episode read `planned_stamp_pitches`. The
+material immediately before a close is routinely an episode (invention Dm/1001 bars 34-35 are),
+so a stamp reading back the body would be reading notes that do not exist yet, and reversing the
+order makes the dependency circular. **The plan must state the body's register; the seat cannot
+discover it.** That is also why this finding's surviving bass residue (toccata_prelude G/1004,
+`under_floor` +9 because the plan's floor 42 understates a realised 45) is register-script work.
+
+### What remains owed
+
+1. **A two-sided seat.** The retrieved gesture moves as one rigid body by whole octaves and is
+   currently constrained by ONE voice's relation to the body (the bass floor, section 3 above).
+   The treble ceiling and the treble seam are now measured corpus facts (`over_ceiling` at most
+   +4, seam within -10 to +19, an octave rise 2.6% of the time) and must enter the same choice.
+   When the two disagree -- and prelude C/1000 is exactly that case, one legal floored seat --
+   which one yields is the DESIGN, and it is what needs the session.
+2. **A better plan-time statement of the body's register**, both floor and ceiling: the current
+   window is 14-15 semitones wide and its low understates the realised floor by up to 7 and
+   overstates it by up to 11. Register-script work (`register_script_costs` / the frame).
+3. Do NOT re-propose: a leap ceiling on the seam (refuted three times), a tolerance tighter than
+   Bach's (it moves compliant pieces), re-seating a stamp on the script (refuted in section 5),
+   or raising the gait span's close (refuted by corpus in the absorbed #0416 section 4).
+
+**Ear-gated, and not run here:** no change to composed output was made by this session, so there
+is nothing to audition. The two `.note` files that state the defect for a blind read are
+`output/f0416_prelC1000/prelude_C_1000.note` (bars 20 to 21, +25 and the hand crossing) and
+`output/f0416_dm1001/invention_Dm_1001.note` (bars 35 to 36, +21).

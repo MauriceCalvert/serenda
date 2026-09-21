@@ -562,6 +562,13 @@ gestures. The design here is simply to **finish the §5 build**:
   (the script's lowest per-bar window low over the body) is the window the seat is taken inside,
   never a second target. It is the same correction the template close took at `_FINAL_BASS_DROP`:
   seat in the planned band, not in the instrument.
+  **A floor alone is half the handover (#0417, 2026-09-21).** The retrieved gesture seats as one
+  rigid body by whole octaves, so a window bounded only below can force the treble OUT of the
+  body's register to get the bass in: in prelude C/1000 the floor left exactly one legal seat and
+  its octave lift took the upper voice's seam from +13 to **+25** (E4 to F6), against a corpus
+  whose upper voice enters the close by a median **0**, never drops an octave in 77 movements,
+  and exceeds its own body's ceiling in **1 of 77, by +4**. The handover owes a CEILING beside
+  the floor, and a rule for which of the two yields when they disagree.
 - The **gather** (Bob Q4): the lead-in bars walk each voice from the tail's register to the
   cadence's — the lead-in's musical purpose *is* register reconciliation ("the drop is a
   conclusion, not an ambush"). The final bass drop to the low tonic stays — it is the idiom —
