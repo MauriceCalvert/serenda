@@ -246,11 +246,13 @@ _REALISED: str = "): realised by "
 
 
 def check_every_realised_rep_names_the_path_that_realised_it() -> None:
-    """FALSIFIABLE (D003, #0377): a rep the renderer REALISES traces its bar, rep index, the
-    episode's skeleton source, how much of the skeleton the fragment used, and the path that
-    seated it. Without it a composing seed cannot be read against a refused one -- the gap that
-    made #0377's first confirming run uninformative. Remove the `_realised` wrapper and no line
-    carries 'realised by', so this fails."""
+    """FALSIFIABLE (D003, #0377, #0439): a rep the renderer REALISES traces its bar, rep index,
+    the episode's skeleton source, how much of the skeleton the fragment used, the SPAN it
+    advances over, and the path that seated it. Without it a composing seed cannot be read
+    against a refused one -- the gap that made #0377's first confirming run uninformative -- and
+    without the span a hole cannot be attributed to the rep that owns it, since a statement span
+    is not a bar (#0439 measured holes per BAR and so could not name the rep). Remove the
+    `_realised` wrapper and no line carries 'realised by', so this fails."""
     tracer: _CapturingTracer = _CapturingTracer()
     notes = er.render_episode(
         spec=_spec(), scoring=keyboard_scoring("harpsichord"), bar_length=BL, metre=METRE,
@@ -262,7 +264,8 @@ def check_every_realised_rep_names_the_path_that_realised_it() -> None:
     for r, line in enumerate(realised):
         head, path = line.split(_REALISED)
         assert head == (
-            f"L2e Episode bar {r + 1} (rep {r}, kopfmotiv skeleton, 4 of 4 skeleton notes"), line
+            f"L2e Episode bar {r + 1} (rep {r}, kopfmotiv skeleton, 4 of 4 skeleton notes, "
+            f"span {r * BL}-{(r + 1) * BL}"), line
         assert path, f"the rep names no realising path: {line}"
 
 

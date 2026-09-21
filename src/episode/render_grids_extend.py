@@ -142,20 +142,28 @@ def _follower_rep_grid(
     transform: TransformSpec,
     rep_onset: Fraction,
     rep_end: Fraction,
-    extend: bool,
     metre: tuple[int, int],
 ) -> TransformedGrid:
-    """The follower's grid for one repetition (#0024): the transformed
-    material, EXTENDED with beat-aligned free positions to *rep_end*
-    when this span closes the episode -- the leader's grid always
-    extends, and a truncate-only follower runs out of material there,
-    collapsing the texture to a bars-long solo -- then truncated to
-    the boundary (a lower line longer than the span still ends at it).
-    Shared by the main follower path and both soft fallbacks (M005)."""
+    """The follower's grid for one repetition (#0024): the transformed material
+    EXTENDED with beat-aligned free positions to *rep_end*, then truncated to that
+    boundary (a lower line longer than the span still ends at it).
+
+    The extension is UNCONDITIONAL, exactly as the leader's is (`_leader_line`
+    extends every rep's grid), because the question it answers is not *does this
+    rep close the episode* but *is this rep's material shorter than its span* --
+    and a FRAGMENTED rep is that case at every index. The repetition advances by a
+    whole statement whatever fragment it states (`_finalise_repetition`), while a
+    rep keeping n of the skeleton's notes carries only those notes' durations
+    (`_build_rep_slice`, `_slice_lower_to_span`), so the follower ran out of
+    material mid-span and the texture collapsed to a bars-long solo -- #0439's
+    HOLE, measured at half a bar of silence on a rep both fragmented and
+    diminished. Gating this on `is_last_rep` fixed the one span where the solo ran
+    to the episode's end and left every interior fragment holed. The motor THINS
+    (the extension is beat-aligned free positions the solver fills), it does not
+    HALT (operator ruling 2026-09-19)."""
     grid: TransformedGrid = apply_transform(
         base_durations=base_durations, transform=transform,
         onset_offset=rep_onset,
     )
-    if extend:
-        grid = _extend_grid(grid=grid, target_end=rep_end, metre=metre)
+    grid = _extend_grid(grid=grid, target_end=rep_end, metre=metre)
     return _truncate_grid(grid=grid, boundary=rep_end)

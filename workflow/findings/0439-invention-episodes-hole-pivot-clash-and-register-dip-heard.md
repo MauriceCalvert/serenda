@@ -173,3 +173,143 @@ Every producer is outside this session's territory, and one of them by name. Cla
 and is explicitly off limits to this session. Class 2 is the Phase F figure selection and the
 `confirm_key_seams` pivot. Class 3 has moved out of the episodes. The finding stays open with its
 classes located; it needs a session that owns the transform-rep and figuration paths.
+
+## CLASS 1 IS FIXED AT ITS ROOT (2026-09-21, `s/f0439-ep3`). Classes 2 and 3 below are unchanged.
+
+### The root, one level below where the last pass left it
+
+The last pass named the `fragmentation_schedule` x `transform_schedule` product. It is narrower
+than that, and it is one gate:
+
+`render_grids_extend._follower_rep_grid` extended the follower's grid to the repetition's end only
+when `extend=frame.is_last_rep and not frame.has_free_tail` -- when the repetition happened to
+CLOSE the episode. The LEADER's grid is extended unconditionally
+(`render_repetition_lines._leader_line` calls `_extend_grid` on every repetition), and its own
+docstring already gave the reason: *"a truncate-only follower runs out of material there,
+collapsing the texture to a bars-long solo"*. The gate asked the wrong question. The question is
+not *does this repetition close the episode* but *is this repetition's material shorter than its
+span*, and a FRAGMENTED repetition is that case at every index:
+
+- a rep keeping `n` of the skeleton's notes carries only those notes' durations
+  (`_build_rep_slice`: `upper_durations[:n_notes]`, and `_slice_lower_to_span` cuts the lower line
+  to the SAME span), while
+- `_finalise_repetition` advances the cumulative offset by a WHOLE statement span whatever
+  fragment was stated, and `_build_rep_frame` sets `rep_end = rep_onset + statement_span`.
+
+So the follower had no grid over `statement_span - fragment_span` and simply stopped. The
+diminution is a passenger, not a cause: `apply_transform`'s diminish SUBDIVIDES, so it preserves
+total duration exactly -- the six measured holes were all diminished because that is what those
+schedules drew, not because halving shortens anything. Fragmentation alone is the cause, and the
+identical hole was measured on an `original/original` rep (3/16, below the last pass's 7/16
+detection cut).
+
+### The fix
+
+`_follower_rep_grid` extends unconditionally and the `extend` parameter is deleted -- the
+follower now obeys the leader's own rule. The truncation to `rep_end` is untouched, so a lower
+line longer than its span still ends at it. The added positions are beat-aligned and FREE, so the
+solver writes a line against the leader over them rather than the skeleton being stamped again:
+the motor THINS (sixteenths give way to crotchets), it does not HALT -- the operator's 2026-09-19
+ruling, which is what this class was always owed.
+
+Nothing was widened, reseated or re-weighted. No planner value moved; the repetition count, the
+spans and the bar layout are identical piece for piece.
+
+### Measured: 13 -> 0, and the instrument is committed
+
+`tools/probe_episode_hole.py` measures the longest silence in each voice inside each repetition's
+own SPAN, attributed to the realiser the trace names. The span is now printed on the `L2e Episode
+bar N (rep R, ... span A-B)` line (D003, this finding's own fix sketch item 1) -- without it a
+hole cannot be attributed to the repetition that owns it, because a statement span is NOT a bar
+(here 3/4 of one), which is why the last pass could only count bars.
+
+Eight pieces, 218 repetitions: `invention` C/1336, C/1000, F/1168, Dm/1001, G/1001 and
+`duetto`/`sinfonia`/`prelude` C/1000.
+
+| realiser | rep-voices silent >= a beat, before | after | worst hole before |
+|---|---|---|---|
+| transform, diminish/diminish | 12 | **0** | **8/16** |
+| transform, original/original | 0 (3/16 residual) | **0** | 3/16 |
+| transform (duetto) | 1 | **0** | 4/16 |
+| certified arpeggio / exchange / compound / pedal | 0 | 0 | 0 |
+
+Every certified path was already clean, exactly as the last pass found; every hole in the system
+was on the transform path and every one is gone.
+
+### What it costs, read not guessed
+
+| piece | notes | errors | warnings |
+|---|---|---|---|
+| invention C/1336 | 488 -> 496 | 0 -> 0 | 3 -> 4 |
+| invention C/1000 | 591 -> 601 | 0 -> 0 | 7 -> 4 |
+| invention G/1001 | 562 -> 567 | 0 -> 0 | 16 -> 16 |
+| invention F/1168, Dm/1001 | unchanged | 1 -> 1 (pre-existing `literal_repeat`), 0 -> 0 | unchanged |
+| duetto C/1000 | 827 -> 828 | 0 -> 0 | 5 -> 4 |
+| sinfonia C/1000, prelude C/1000 | unchanged | 0 | unchanged |
+
+F/1168 and Dm/1001 are byte-identical because on this master neither plans a fragmented transform
+rep -- their named passages had already moved, as the last pass recorded. The sinfonia is woven
+and the prelude does not take this path at all.
+
+**One warning appeared and it is named rather than buried**: invention C/1336 bar 13 beats 3-4 now
+reads `chord_not_stated -- the ii of G plans C E A, but A never sounds`. The joint solve
+re-optimises BOTH lines over the fuller grid, and the leader's free tail position moved A3 -> E3 --
+still a chord tone, no longer the root. It is not a new class and not a trade: over the same five
+inventions `chord_not_stated` falls **24 -> 22** and no other fault class moves at all
+(`parallel_perfect` 6, `monotone_pitch_field` 2, one `literal_repeat` error, all unchanged). The
+class redistributes downward; nothing was swapped for the holes.
+
+### Falsifiable
+
+`tests/episode_rep_fill_test.py` pins the three properties: a fragment shorter than its repetition
+still reaches the repetition's end (re-gate the extension on position and it fails), an overlong
+follower is still cut at that end (drop the truncation and it fails), and every added position is
+FREE rather than a knot (make them knots -- restating the skeleton instead of thinning -- and it
+fails). `tests/episode_infeasible_fallback_test.py` now pins the span field on the trace line.
+
+### Class 3, measured a second time and now retired from this finding
+
+Over the same eight pieces, before and after, `exposed_second` and `exposed_second_over_sustain`
+appear **zero times in total** -- not merely zero inside an episode. The last pass found 12 such
+bars over fourteen pieces and none of them in an episode. Two independent measurements now say the
+class as this finding framed it (a Phase F figure leaving the upper voice's band INSIDE an
+episode) is not reproducible. It is not episode figuration and it is not to be chased here.
+
+### Class 2 is the only live class left, and it is NOT reachable from the episode renderer
+
+The pivot half-bar's notes are written by the episode's free tail and its Phase F figures, both in
+`src/episode/` -- but the SLOT they are measured against is planned by the elided-pivot seam
+(`confirm_key_seams`, resolved in `src/brief/brief_resolver.py` and applied in
+`src/composition_model/imitative.py`), and the fault is a disagreement between the two, not a
+defect in either alone. Worse, the statistic the last pass produced -- 40-55% of a pivot half-bar's
+notes outside its slot -- has no target to be judged against: in a running sixteenth texture a
+large share of non-chord tones is ordinary passing motion, and nothing yet says what share Bach's
+own pivot half-bars carry. That measurement is the work, it needs the corpus, and it is what this
+finding still exists for. `disposition` stays `open` on class 2 alone.
+
+### One neighbouring hazard found while reading, NOT reached and NOT to be attempted blind
+
+Recorded here rather than filed, because it is the same module and the same shape of defect -- a
+repetition given less WRITE window than the territory it advances over -- and because it has no
+observed instance to predict against.
+
+`_build_rep_frame` sets `rep_end = rep_onset + statement_span` for every non-last repetition,
+while `_finalise_repetition` advances the cumulative offset by `statement_span * 2` when the
+repetition's scheduled LEADER transform is an augment. So an augment repetition occupies two
+statement spans of territory and its follower is truncated at one: a full statement span with
+nothing in it, in the follower, which the repair above does not reach because `rep_end` is the
+wrong number, not the grid. The same doubling is already derived independently in three places
+(`render_repetition`'s underfill assert, `render_repetition_boundary`'s next-onset, and
+`_finalise_repetition`), which is the tell.
+
+It is bounded: `rhythm_transform_select` admits an augment only when `scope == "extended"` and the
+episode has >= 4 repetitions, and **`duetto` is the only genre with `scope: extended`** (every
+other live genre is `medium` or `short`). Duetto C/1000 reaches rep 9 and still draws no augment,
+so the case is rare rather than unreachable.
+
+Two reasons not to touch it inside this change: `rep_end` also feeds the dominant-prep detection
+window, the leader's own extension target and the cross-repetition boundary, so moving it moves
+notes in every augment-drawing duetto; and the advance reads the SCHEDULED transform while the
+back-off may have won on the `original/original` fallback pair, in which case BOTH voices write
+one span against a two-span advance. Whoever takes this must first produce a seed that actually
+schedules an augment and read it, not reason about it.

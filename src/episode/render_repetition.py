@@ -78,7 +78,8 @@ def _realised(
     tracer.trace_decision(
         f"L2e Episode bar {int(frame.rep_onset / ctx.bar_length) + 1} (rep {r}, "
         f"{ctx.spec.skeleton.source} skeleton, {frame.n_notes} of "
-        f"{len(ctx.spec.skeleton.upper_degrees)} skeleton notes): realised by {path}"
+        f"{len(ctx.spec.skeleton.upper_degrees)} skeleton notes, span "
+        f"{frame.rep_onset}-{frame.rep_end}): realised by {path}"
     )
     return output
 

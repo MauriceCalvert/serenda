@@ -324,8 +324,7 @@ def _transform_iteration(
             )
     f_grid: TransformedGrid = _follower_rep_grid(
         base_durations=sl.lower_dur, transform=f_t,
-        rep_onset=frame.rep_onset, rep_end=frame.rep_end,
-        extend=frame.is_last_rep and not frame.has_free_tail, metre=ctx.metre,
+        rep_onset=frame.rep_onset, rep_end=frame.rep_end, metre=ctx.metre,
     )
     f_knots, _resampled_degs, _resampled_pls = _follower_knots(
         ctx=ctx, frame=frame, sl=sl, lead=lead, f_grid=f_grid, tracer=tracer,
