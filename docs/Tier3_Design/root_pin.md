@@ -210,7 +210,7 @@ Stage 2 guarantees the **root** (the low-voice pin). A triad's essential set is 
 **every triad is statable by construction**. A quality-bearing chord adds 1–2 more essential tones,
 and a thin two-voice texture can only state them if a voice actually sounds each — consonantly, no
 parallel, no unison. Neither voice is a reliable chord-arpeggiator here: the figure spins a fixed
-melodic **cell** (not re-snapped to chord tones — `spun_cell.py:116`), so it does not dependably
+melodic **cell** (not re-snapped to chord tones — `spun_cell.py:128`), so it does not dependably
 sound the seventh/dim-fifth; the low voice is spent on the root anchor.
 
 ### Corpus refutation — "more time" is not the lever (measured 2026-08-25)

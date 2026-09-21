@@ -3,7 +3,7 @@ id: 404
 slug: quality-route-draws-a-bar-long-seventh-at-the-per-chord-row-rate
 severity: medium
 disposition: open
-scope: realizer.spun_cell, planner.quality_draw
+scope: composition_model.device_schedule_cells, realizer.spun_cell
 rules: [D018]
 blocked_by: []
 ---
@@ -205,3 +205,117 @@ ahead of it.
 
 **The 2026-09-21 operator ruling above is SUPERSEDED BY MEASUREMENT and must not be implemented as
 written.** It is left in place so the refutation reads against it.
+
+## Measurement 2026-09-21 (second drain session) — THE ADDED TONE IS NOT A SEVENTH, AND THE DIMINUTION RULE IS MISSING
+
+A second drain session took the finding at its new scope (`realizer.spun_cell`), measured Bach and
+three of the finding's own repro seeds with ONE classifier, and stopped. Section 3's named mechanism
+— *"a broken chord built upward from the third over a root bass spells 3-5-7"* — is REFUTED as the
+route the extra tone takes. What the same measurement DOES find is a rule this module's own docstring
+claimed and the code has not had since 2026-07-13. No engine behaviour was changed; the docstring was
+repaired and the probe committed (`tools/probe_skip_chordtone.py`, both sides, one classifier).
+
+### 1. Bach obeys the passing-tone rule; the share is not flat, and the contrast is not circular
+
+`tools/probe_skip_chordtone.py --bach`, the `preludes` slice (the same 96 movements the quality table
+is mined from), every note against the `tHarmony` span its onset falls in, classified by the corpus's
+own `tNoteDeco.leap_or_step` (step iff |interval| <= 2 semitones). `mel_doubt` at either end ABSTAINS,
+so the denominators are decided notes. **56,948 decided notes.**
+
+| approached -> left | is a chord tone of its span | share |
+|---|---|---|
+| leap -> leap | **15662/16585** | **0.944** |
+| step -> leap | 7865/8585 | 0.916 |
+| leap -> step | 7292/8466 | 0.861 |
+| step -> step | **15799/23312** | **0.678** |
+| pooled | 46618/56948 | 0.819 |
+
+`tHarmony` is FITTED to his notes, so the pooled 0.819 is partly the identifier succeeding and must
+not be read as a target. **The within-Bach contrast is not circular** — the identifier does not choose
+which notes a line leaps into — and it is the load-bearing number: **+0.266 between leap->leap and
+step->step.** A note reached and left by a skip is a chord tone; a note walked into and out of by step
+is free. That is `data/mined/preludes/figure_recipes.yaml` from the other side, where `F.arpeggio` reads
+`chordtone_pct: 100` (8994 notes, 93 pieces) against `F.scale`'s 49.
+
+### 2. Ours, same classifier, the finding's own seeds
+
+Upper voice against `result.plan.harmonic_grid` (never the trace or the chord band — both are prose).
+
+| piece | metre | leap->leap | step->step | pooled |
+|---|---|---|---|---|
+| `toccata_prelude` C/1 | 4/4 | 32/45 0.711 | 155/265 0.585 | 220/415 0.530 |
+| `toccata_prelude` C/2 | 3/4 | **1/15 0.067** | 18/68 0.265 | 86/187 0.460 |
+| `toccata_prelude` C/3 | 6/8 | 189/230 0.822 | 3/7 0.429 | 199/245 0.812 |
+| pooled | — | **222/290 0.766** | 176/340 0.518 | 505/847 0.596 |
+
+Read honestly, seed by seed, because it is NOT uniform: C/3 separates its leaps from its steps MORE
+sharply than Bach (+0.393), C/1 half as sharply (+0.126), and **C/2 INVERTS the rule (-0.198)** — its
+leaps are less consonant than its steps. C/2's leap n is 15 because a scalar cell has few leaps; the
+share is thin evidence, the SIGN is not.
+
+### 3. The refutation: 0 of 68 of the figure's skip-bounded off-chord notes is a seventh
+
+Pooled over the three seeds, **68 leap->leap notes are off the slot's chord and NOT ONE of them is a
+seventh above the slot root (0/68, 0.000).** By semitone above the root they are
+`{1: 8, 2: 28, 5: 13, 6: 5, 8: 4, 9: 10}` — seconds, fourths, tritones and sixths.
+
+So the figure does not arpeggiate to the seventh, and "the cell always arpeggiates 3-5-7" is the ear's
+reading of the sound, not a description of the route. Where the off-chord SEVENTHS actually are is the
+step-bounded classes: C/1 step->step 47/110 (0.427) at 10-11 semitones, step->leap 7/32, leap->step
+11/40; C/2 step->step 18/50.
+
+**That is the decision-relevant negative result.** The heard seventh is a step-approached, step-left
+note — the one class Bach himself leaves off the chord 32% of the time. No consonance rule can remove
+it without departing from him, so the lever is not a per-note veto on the seventh. Section 4's three
+prohibitions stand and this adds a fourth.
+
+### 4. What IS missing, and why it cannot be put back here
+
+`spun_cell`'s module docstring asserted, from 2026-07-12 until this session, that the walk snaps
+*"every strong onset -- and every note reached or left by a skip -- to the nearest chord tone, so ...
+only a true passing tone (step in AND out) sounds off the chord"*, and that the walk *"mirrors
+surface.melody_fill._head_positions"*. **Both claims were false for 71 days.**
+`melody_fill._head_positions` still implements exactly that rule; `spun_cell._cell_positions` lost it
+on **2026-07-13**, when the operator refused re-snapping the figure (option 2: snapping a fast spun
+cell flattened the subject into a chord-tone arpeggio and collided adjacent notes into a stutter).
+The docstring is now repaired to say so.
+
+One clause of the rule survives — `spin_bar_figure` snaps a note on a STRONG beat that is at least an
+eighth long, on the device_schedule elaboration path alone — and **it is structurally inert on this
+texture.** A statement opening is an anchor, an anchor is already a chord tone, and in a metre with one
+accent per bar (`is_strong_beat_onset`: 3/4 and 3/8 mark the downbeat alone) the bar's only strong beat
+IS the opening, so there is nothing to pull. C/2 is 3/4; its leap->leap share is 0.067.
+
+The refusal that removed the rule is well founded and is reproduced by arithmetic: on a triad
+(`chord_snap_offsets` = {0, 2, 4}) a cell walking thirds from the third gives offsets 2, 4, 6, 7, and
+`_snap_to_chord_tone` rounds 6 up to 7 — the same pitch as the note that follows it. That is the
+stutter, exactly. **Do not rebuild the skip-snap.**
+
+### 5. The root, stated as arithmetic, and it is outside this finding's scope
+
+A `GestureCell`'s intervals are **DIATONIC SCALE steps**, and the rotation transposes the cell by a
+DIATONIC anchor. Transposing a chord-shaped cell therefore changes WHICH chord its skips spell. Bach
+re-fits the arpeggio to the chord; we move the arpeggio and keep its shape.
+
+Worked, `output/f0404/toccata_prelude_C_2.note` bar 1 (3/4, C major, bass C3-E3-G3): the upper voice
+is E4 F4 G4 E4 F4 A4 C5 | B4 A4 — offsets 2,3,4,2,3,5,7 then 6,5. Its one skip-bounded note is **A4,
+leapt into from F4 and out of to C5: an F-major arpeggio sounding over a C harmony.** Six of the seven
+degrees sound in the bar. Nothing is wrong with any single note; the bar does not project a chord, and
+that is "nothing lands".
+
+The only levers that reach this are: (a) draw a cell whose literal walk from its anchor lands on the
+slot's chord — `composition_model/device_schedule_cells`, i.e. the figure/cell campaign, NOT
+`realizer.spun_cell`; or (b) re-fit the cell to the chord as it transposes, which is the re-snap the
+operator refused. **Nothing inside `realizer.spun_cell` reaches it**, and neither does
+`planner.quality_draw` (section 2 of the previous measurement: C/2 draws 0 sevenths and sounds 20).
+
+### 6. Left open, and what it now needs
+
+The symptom is live and unchanged (three blind reads). The scope line is now wrong in the same way the
+title was: the fix is in the CELL DRAW, not in `realizer.spun_cell`, and not in the mine. What is owed
+is a ruling on (a) — whether a drawn cell must be screened against the chord it will be spun over —
+and it belongs with the figure work, where #0513 has just landed the same shape of answer for the
+cello prelude (draw one figure and hold it). Item 5 of the previous measurement (`MIN_SEVENTH_SPAN`
+makes the drawn quality depend on the metre, against the 2026-08-24 ruling) is UNCHANGED and still
+correctly withheld: it adds drawn sevenths, and a drawn seventh becomes a rotation rung, so it is more
+of what three blind reads refused.

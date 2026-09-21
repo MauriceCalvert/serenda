@@ -194,3 +194,31 @@ register knob to make a reported fault go away.
 
 `tools/` carries no new probe: both Bach readings are one-off SELECT work over `canonical.db` and
 are reproduced by the tables above.
+
+## Second reading 2026-09-21 — confirmed spent, and #0404 arrives at the SAME fork
+
+A second drain session re-read this finding and its census, took no code action on it, and confirms
+the banner: the ruled line is spent and the two mechanisms that would close it are the two the
+operator set aside. Nothing here was re-run; re-running it would only reproduce 72 -> 68.
+
+What the session adds is a CONVERGENCE, and it changes what the owed ruling is worth. Working #0404
+(the prelude's bar-long seventh) from a different symptom and a different measurement — Bach's
+passing-tone rule, `tools/probe_skip_chordtone.py`, leap->leap 15662/16585 (0.944) against
+step->step 15799/23312 (0.678) over the `preludes` slice — that finding lands on the SAME two
+rulings as this one's root 1:
+
+- **the 2026-08-05 rotation opening** (an upper figure opens on the THIRD), and
+- **the 2026-07-13 refusal to re-fit the cell to the chord** (option 2: snapping a fast spun cell
+  flattened the subject and collided adjacent notes into a stutter).
+
+#0404 names the arithmetic under both: a `GestureCell`'s intervals are DIATONIC scale steps and the
+rotation transposes the cell by a DIATONIC anchor, so moving the cell changes which chord its skips
+spell. This finding says two state bars on the same chord and seat are byte-identical by
+construction; #0404 says a bar's figure does not project its own chord. **They are one fork seen
+from two sides: the cell is invariant and it is not re-fitted to what it is spun over.** A ruling on
+whether a drawn cell may be re-fitted (or screened at the draw, in
+`composition_model/device_schedule_cells`) is therefore worth TWO closures, not one, and should be
+taken there rather than in `realizer.spun_*` — which is where both findings measured that nothing
+reaches.
+
+This finding stays OPEN and stays AWAITING A RULING. Nothing further is owed from a code session.

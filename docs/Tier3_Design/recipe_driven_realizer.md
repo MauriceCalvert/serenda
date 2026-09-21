@@ -1175,8 +1175,8 @@ numbers are the design-session reads and may have drifted.)
   `pedal_midi` `:170`, `PosMidi` `:56`.
 - `realizer/spun_gesture.py:53` (was `figuration/figuration_spun_gesture.py`) — `render_spun_span` (returns spelled Notes; carries the
   private seating/arch/develop-lift tuning — §5.6).
-- `realizer/spun_cell.py` (was `figuration/figuration_spun_cell.py`) — `rotation_anchors` `:126`,
-  `spin_bar_figure` `:262` (un-snapped
+- `realizer/spun_cell.py` (was `figuration/figuration_spun_cell.py`) — `rotation_anchors` `:144`,
+  `spin_bar_figure` `:280` (un-snapped
   `_cell_positions`), the `RawNote` tuple.
 - `figure_recipes.yaml` (WTC-prelude workset) — the nine confirmed mined recipes quoted in §5.
 - `checker/piece_checker_parallels.py:74` — `find_pair_parallels(a_notes, b_notes, va=0, vb=1)`.

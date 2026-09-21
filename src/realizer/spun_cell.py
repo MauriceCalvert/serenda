@@ -3,11 +3,28 @@ through a single chord.
 
 The prelude-arch's HEAD and SPIN realise the invariant cell as the drawn gesture
 TILED to fill each bar from the bar's chord anchor: each statement opens on the anchor
-chord tone and walks the cell's signed intervals, snapping every strong onset -- and
-every note reached or left by a skip -- to the nearest chord tone, so the held support
-stays consonant and only a true passing tone (step in AND out) sounds off the chord.
-Across bars the harmony travels (descending fifths) and the SAME cell transposes: one
-invariant cell over travelling harmony (WTC 846 prelude family, authored; source dossier retired in the canonical.db rebuild, #0269).
+chord tone and walks the cell's signed intervals LITERALLY. Across bars the harmony
+travels (descending fifths) and the SAME cell transposes: one invariant cell over
+travelling harmony (WTC 846 prelude family, authored; source dossier retired in the canonical.db rebuild, #0269).
+
+**The passing-tone rule is NOT enforced here, and this module is the one place in the
+engine where it is not.** Until 2026-07-13 the walk snapped every strong onset AND every
+note reached or left by a skip, leaving only a true passing tone (step in AND out) off the
+chord -- `surface.melody_fill._head_positions` still does exactly that. The operator removed
+it from the figure that day (option 2, quoted in `_cell_positions`): snapping a fast spun
+cell flattened the subject into a chord-tone arpeggio and collided adjacent notes into a
+stutter. What survives is ONE clause of it -- `spin_bar_figure` snaps a note that is on a
+STRONG beat and at least an eighth long, on the device_schedule elaboration path alone.
+
+That clause is structurally inert on the running figure, which is why the module docstring
+said otherwise for 71 days and #0404 took three sessions to localise. A statement opening is
+an anchor, an anchor is already a chord tone, and in a metre with one accent per bar (3/4,
+3/8) the bar's only strong beat IS the opening -- so there is nothing for it to pull.
+Measured (`tools/probe_skip_chordtone.py`, #0404): of Bach's prelude notes leapt INTO and
+OUT OF, 15662/16585 (0.944) are chord tones of the harmony they sound under, against
+15799/23312 (0.678) for step-in/step-out; of ours, 1/15 in `toccata_prelude` C/2 and 32/45
+in C/1. Restoring the rule is REFUSED by the ruling above; the cost of not having it is
+recorded in #0404, not worked around here.
 
 This module is the FIGURE voice's per-bar note-making and the LEAF of the spun family:
 nothing here imports another spun module, so the rest of the family can build on it.
@@ -17,10 +34,11 @@ path this module's rotation is the state counterpart of), while
 ``spun_vertical``, ``spun_support`` and ``spun_peer``
 own the SECOND voice sounding against these notes.
 
-The per-statement position walk mirrors surface.melody_fill._head_positions but is kept
-LOCAL, so this module stays the spun family's leaf and does not depend on the gait surface
-(melody_fill imports the gait_renderer facade). The import cycle that first forced the copy
-ran through figuration_renderer, which T10 excised.
+The per-statement position walk was COPIED from surface.melody_fill._head_positions and is
+kept LOCAL, so this module stays the spun family's leaf and does not depend on the gait
+surface (melody_fill imports the gait_renderer facade). The import cycle that first forced
+the copy ran through figuration_renderer, which T10 excised. The two have since DIVERGED --
+see the paragraph above -- so do not read one as a description of the other.
 
 Determinism (A005): every pitch is a function of the drawn cell and the grid; no RNG.
 """
