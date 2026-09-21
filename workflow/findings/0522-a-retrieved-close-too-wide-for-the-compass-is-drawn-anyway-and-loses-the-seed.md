@@ -1,5 +1,5 @@
 ---
-id: 482
+id: 522
 slug: a-retrieved-close-too-wide-for-the-compass-is-drawn-anyway-and-loses-the-seed
 severity: medium
 disposition: open

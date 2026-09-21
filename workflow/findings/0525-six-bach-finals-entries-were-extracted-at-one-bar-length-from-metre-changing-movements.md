@@ -1,5 +1,5 @@
 ---
-id: 483
+id: 525
 slug: six-bach-finals-entries-were-extracted-at-one-bar-length-from-metre-changing-movements
 severity: medium
 disposition: open

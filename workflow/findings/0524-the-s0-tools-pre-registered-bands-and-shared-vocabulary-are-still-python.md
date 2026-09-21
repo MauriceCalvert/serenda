@@ -1,5 +1,5 @@
 ---
-id: 485
+id: 524
 slug: the-s0-tools-pre-registered-bands-and-shared-vocabulary-are-still-python
 severity: medium
 disposition: open
