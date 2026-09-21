@@ -75,6 +75,18 @@ established the mechanism decisively:
 So the confirmation must be a harmonic-grid inflection carried by the figure — exactly what BWV 772 does,
 and exactly what the corpus's own cadence detector cannot see (finding #0326).
 
+> **"Exactly what BWV 772 does" is true of the MECHANISM and false of this particular CHORD**
+> (measured 2026-09-21, #0439 class 2; `tools/probe_pivot_slot.py`). Bach does inflect the grid through
+> the running figure. What he does **not** do is voice an interior key seam as a half-bar of the
+> **incoming key's applied dominant**: over the nine inventions whose metre has a half-bar, the corpus's
+> own `tHarmony` reading makes the last chord of the approach **I of the incoming key in 16/57** seams
+> and **V in only 8/57**, the incoming leading tone sounds in **18/57**, and the seam half-bar is
+> indistinguishable from any other bar of the same area measured against that chord (0.64 outside vs a
+> 0.69 control). Shifting the seam a bar earlier, in case the detector declares a key late, makes it
+> worse (0.71, V=6/39). So the applied-dominant **voicing** belongs with the elision mechanism in §5's
+> "still authored, not mined" — see there. The design is not retracted by this: it is landed and its ear
+> gate was closed by operator ruling 2026-09-15.
+
 ## 4 · The design (as implemented)
 
 ### 4.1 · A scoped opt-in flag — `confirm_key_seams`
@@ -172,6 +184,18 @@ the invention and the duetto.
 
 **Still authored, not mined — the elision mechanism.** How the arrival *overlaps* the next entry
 (§3, §4.2) is a note-level/timing fact `tCadence` does not carry; it is authored from the idiom + ear.
+
+**Still authored, not mined — the applied-dominant VOICING (measured 2026-09-21, #0439 class 2).** §4.2's
+choice to re-stamp the last outgoing half-bar as `V/incoming` is an authored device, not a mined Bach
+fact, and the numbers are now on the page rather than assumed: **8/57** interior seams in the measured
+inventions end their approach on the incoming key's dominant (settled seams only: **3/29**), the incoming
+leading tone sounds in **18/57**, and a seam half-bar sits **0.64** outside that chord against a same-area
+control of **0.69** — no difference. Ours, measured with the same instrument on six composed inventions,
+sits **0.20** outside its own slot, against an all-slot baseline of 0.30 and a corpus FLOOR of 0.37 (the
+share ANY single chord leaves outside a half-bar of Bach's texture). So the device is stated more firmly
+than Bach states anything over a half-bar; whether a half-bar of applied dominant is the right device at
+all is an EAR question, and no share statistic can answer it. Instrument and full tables:
+`tools/probe_pivot_slot.py`, `workflow/findings/archive/0439-*.md`.
 
 **Filed and fixed — #0326.** The `degree-arrival` interior-cadence detector under-fired on elided
 cadences (systematically ~0 on the two-part inventions), poisoning any interior-cadence count for
