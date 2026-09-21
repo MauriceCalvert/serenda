@@ -447,6 +447,16 @@ band that was wrong, it was the draw.
   a stretch runs the dial's length at the family's 0.200 and is laid only where every window can
   state the figure -- and five refusals besides. Numbers, and the three readings of "hold" the
   measurement killed, in S11.5; the constraint that now binds, in S11.6.
+- **THE REPEAT-RUN LAW is built and NOT gated (2026-09-21, #0491, `s/f0491-repeat`, unmerged).** Not a
+  build item of its own — it is a style law across S5's territory. `checker/piece_checker_repeat_runs.py`
+  states it over the finished piece (a pitch sounds three or more times running only on an OPEN STRING,
+  6 of 6 in BWV 1007/1008/1009 against 0 of 2283 onsets on a stopped pitch; never more than three, 0 of
+  2283; a run of two is a SEAM event, 11 of 13) and `solo_line_weave_deal` satisfies it by construction.
+  It removes the fault blind Bob refused an error-clean prelude on — repeat links per note fall from
+  0.1657 to 0.0194 against Bach's 0.0110, longest run 14 to 2. **It does not land as built:** it costs
+  the S4e gate `check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]`, because the deal pays
+  for the no-adjacency legality out of the chord-tone marginal. #0491 carries the root cause and the
+  candidate repair. The band is Bach's own and is not to be widened.
 - **S6 — M5, phrasing.** Per `cello_prelude_phrasing.md`.
 
 Audition after S3 and again after S5: checker (E010) → blind Bob on the `.note` → Chaz → the ear.

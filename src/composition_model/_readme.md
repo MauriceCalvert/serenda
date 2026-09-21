@@ -53,12 +53,21 @@ branch in the pipeline.
   makes some of its falling-fifth chords applied dominants, `solo_line_bass.py` draws one bass anchor
   per bar on that grid by the same kind of sampling (the architecture's fixed anchors in
   `solo_line_bass_rules.py`, the family's and the model's weights in `solo_line_bass_grammar.py`), and
-  `solo_line_line.py` draws the LINE that stands on those anchors (S8.14-S8.15): one tile per figure
-  window of the model's own figure, the window's facts in `solo_line_windows.py`, its three moves in
-  `solo_line_move.py`, the model's templates seated on the bar's bass in `solo_line_new_shape.py`, the
-  family's seam weights in `solo_line_seam.py` and the backward pass that keeps the chain joinable in
-  `solo_line_reach.py`. The weighted draw the three layers share is `solo_line_draw.py`. The line is
+  `solo_line_weave.py` draws the SURFACE that stands on those anchors (S4e, S21) -- the two strands
+  are PLACED at their own slots of each figure window and the harmony fills what is left. A piece
+  draws ONE principal figure and HOLDS it over stretches (`solo_line_weave_figure.py` with its
+  `solo_line_weave_seats.py` companion, #0513); every window not holding it is dealt out by
+  `solo_line_weave_deal.py`, whose "no slot sounds what the slot before it sounded" legality is
+  #0491's generator half. The window's facts are in `solo_line_windows.py` and its clock in
+  `solo_line_clock.py`. The weighted draw the layers share is `solo_line_draw.py`. The surface is
   planned, carried on `FormalPlan.line`, and the render only emits it.
+  **SUPERSEDED, and it composes nothing:** `solo_line_line.py` (one tile per figure window off the
+  family's cell vocabulary, S8.14-S8.15, with `solo_line_move.py`, `solo_line_new_shape.py`,
+  `solo_line_cell_*` and the backward pass in `solo_line_reach.py`, which now has no reader at all).
+  S21 re-pointed the Form at the weave; `draw_line`'s only caller in the repository is
+  `tests/solo_line_line_test.py`, and restoring it is build item S5 of
+  `docs/Tier3_Design/cello_prelude_rules_layer.md` (#0492). `solo_line_seam.py` and
+  `solo_line_cell_grammar.py` are still read by the live path and are NOT dead.
 
 (The ritornello Form, `RitornelloModel`, was cut entire at 76c3e711; `__init__.py` records it and
 the Forms deleted before it.)

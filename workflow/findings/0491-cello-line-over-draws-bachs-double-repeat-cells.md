@@ -212,3 +212,82 @@ filler's members are each drawn without reference to the slot before.
 Naive fixes are ruled out by the S4e gate, not by taste: forbidding a strand two adjacent slots moves
 the per-slot shares that `tests/solo_line_weave_test.py` holds to BWV 1007's own. This still needs
 the design session the finding was filed for.
+
+## The build, gated 2026-09-21: the law WORKS and the S4e gate refuses the construction [MEAS]
+
+The salvaged WIP of `9ac6f45f` (rebased onto master `c4b86fd5`) was run through the gates for the
+first time. **The law is right and the census proves it; the GENERATOR half is the naive fix this
+finding's own last paragraph ruled out, and the S4e gate caught it exactly there.**
+
+### What passes
+
+| gate | result |
+|---|---|
+| `lawcheck_run.py`, 14 explicit `.py` paths | **exit 0** |
+| `workflow/tools/validate.py` | **exit 0**, 489 findings valid |
+| M008, measured directly with lawcheck's own tokenizer | `piece_checker_repeat_runs.py` **48** statements (cap 80); `solo_line_weave_deal.py` **51**; every function under 30 |
+| `tests/piece_checker_repeat_runs_test.py` + `voice_capability_test.py` | **20 passed** |
+| falsifiability (E007) | neutering `check_repeat_runs` fails exactly the 4 MUST-REJECT fixtures, the 8 MUST-NOT-REJECT stay green |
+
+### The census: fifteen times Bach's rate becomes 1.76 times it
+
+Three composed pieces, read with `tools/probe_repeat_runs.py` (2366 notes):
+
+| | master (9 seeds, this finding above) | this branch (3 seeds) | Bach's family |
+|---|---|---|---|
+| repeat links per note | **0.1657** | **0.0194** | 0.0110 |
+| onsets inside a run of 3+ | 0.0969 (650/6709) | **0.0000 (0/2366)** | 0.0079 (18/2283) |
+| longest run | **14** | **2** | 3 |
+| three-runs on a STOPPED pitch | 106 of 136 | **0** | 0 of 6 |
+
+Bob's refusal was *"one note in six is an immediate repeat"* (0.1657) and *"seventeen percent of this
+piece is in that condition"*. It is now roughly one note in fifty. The checker is live in the
+pipeline and falsifiable on real output, not only in fixtures: seed 1013 composes 0 errors and **1
+`unseated_repeat` warning** at bar 35 beat 1.25, which is the WARNING tier doing exactly its job.
+Seeds 1002 and 1006 are **0 errors, 0 warnings**.
+
+### What the gate refuses, and it is this finding's own prediction
+
+`tests/solo_line_weave_test.py` on the branch is **3 failed, 9 passed**. The four new repeat-law
+parametrisations all PASS. The baseline was taken in the same worktree by checking out master's
+`solo_line_weave.py` and `solo_line_top.py` over the branch's and deleting `solo_line_weave_deal.py`,
+then restoring — so the two runs differ only by this change:
+
+| check | master | this branch |
+|---|---|---|
+| `strands_sit_on_the_slots[1009-F]` | FAIL | FAIL (**not mine**) |
+| `states_the_chord_as_often[1009-F]` | FAIL, 0.784 vs floor 0.848 | FAIL, **0.791** vs 0.848 (**not mine**, and it moved 0.007 TOWARDS its band) |
+| `states_the_chord_as_often[1007-C]` | **PASS** | **FAIL, 0.776 vs floor 0.780 — MINE** |
+| | `2 failed, 6 passed` | `3 failed, 9 passed` |
+
+```
+1007 slot 1: a chord tone 0.776 of the time, outside the model's [0.780, 0.931]
+read off 79 of its own notes -- short by 0.0039
+```
+
+The cell path is untouched: `tests/solo_line_line_test.py` is **11 failed, 54 passed**, the same
+eleven names master carries (#0492), although this branch changes `draw_top`.
+
+This finding already said it would: *"Naive fixes are ruled out by the S4e gate, not by taste:
+forbidding a strand two adjacent slots moves the per-slot shares that `tests/solo_line_weave_test.py`
+holds to BWV 1007's own."*
+
+**ROOT CAUSE, and it is not the band.** `solo_line_weave_deal._filler` strikes the seat the previous
+slot took out of the live set *before* drawing the chord function. A member whose only interior seat
+IS that seat is therefore dropped from `live` entirely, so the draw falls through to a member that
+still has a seat — and the members that survive are disproportionately the non-chord tones. The
+no-adjacency law is being paid for out of the chord-tone marginal, which is precisely the quantity
+S4e pins to Bach's own. The same mechanism is why `_end`'s boxed-in branch exists at all.
+
+**The candidate repair, NOT built and not to be built without the design session.** Draw the MEMBER
+on its own measured share first, unconditioned, and only then choose a SEAT for it that is clear of
+`before`; fall through to another member only when that member has no other seat in the window. That
+keeps the marginal the gate measures while still refusing the repeated pitch. It is a different
+construction, not a tuned constant, and it needs its own measurement — a window is often too narrow
+to hold a second seat for the same member, so how often the fall-through still fires is an open
+number. **Not to be re-proposed: widening the S4e band.** The band is Bach's own 79 notes and
+#0492 already recorded that widening it is the knob the method forbids.
+
+**Disposition: stays OPEN.** The checker half is finished, gated and correct. The generator half
+delivers the music and fails the architectural gate, and which of the two gives way is the design
+session this finding was filed for.

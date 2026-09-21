@@ -3,12 +3,18 @@ id: 492
 slug: solo-line-opening-share-tests-red-at-integration
 severity: medium
 scope: tests/solo_line_line_test.py (the cello prelude's opening-cell and line-join share bands)
-disposition: open
+disposition: superseded
 rules: []
 blocked_by: []
 ---
 
 # Four `solo_line_line_test` cases are red on master, integrated that way
+
+> **CLOSED `superseded` 2026-09-21 — read the `## Resolution` at the foot first.** The title and the
+> problem statement below are the historical record and they MIS-STATE the scope: these checks gate
+> `draw_line`, whose only caller in the repository is the test file itself, so no composed note is
+> affected. The bands are Bach's and are right; what is superseded is the framing that they gate
+> live output.
 
 ## Problem
 
@@ -198,3 +204,62 @@ finding's conclusion is untouched. `tests/solo_line_line_test.py` was run on tha
 **the same 11 failures**, the same names, in neither direction. The premise stands as written: the
 band was right, the line is the regression, and it cannot go green until the pooled surface is
 restored.
+
+## Resolution — SUPERSEDED 2026-09-21: the premise is right and the SCOPE is wrong
+
+Closed `superseded`, not fixed and not `wontfix`. Everything this finding measured about the BANDS
+stands — they are Bach's own, nothing was widened, the line is the regression. What is superseded is
+the finding's framing of what those red checks GATE, which it inherited from a time when the cell
+path composed. Re-measured on `s/f0491-repeat`, rebased onto master `c4b86fd5`:
+
+### 1. The red checks gate a path no composed note passes through
+
+`draw_line` and `solo_line_cell_chain.backward` have **exactly one caller in the whole repository**,
+and it is `tests/solo_line_line_test.py` itself:
+
+```
+src/composition_model/solo_line_line.py:47:def draw_line(...)        <- the definition
+tests/solo_line_line_test.py:40:  from composition_model.solo_line_line import REST, draw_line
+tests/solo_line_line_test.py:82:  out.append(draw_line(...))        <- the only call
+```
+
+`solo_line.py` composes with `draw_weave` (line 178). Every remaining mention of `solo_line_line` in
+production code — `solo_line.py:21`, `solo_line_clock.py:10` and `:17`, `solo_line_top.py:28` — is a
+**docstring**, not an import. `solo_line_reach.py` has no reader at all. So the 11 red checks refuse
+a library, and **no composed note is affected by any of them**. That is a materially different
+finding from "four `solo_line_line_test` cases are red on master, integrated that way", which reads
+as a live gate on live output.
+
+### 2. Confirmed unmoved, and confirmed not to be made green
+
+`tests/solo_line_line_test.py` on this branch: **11 failed, 54 passed in 382s**, the same eleven
+names this finding already records (9 `[1009-F]`, 2 `[1007-C]`). The branch changes `draw_top`
+(`solo_line_top._floor`), which this file exercises, and it moved nothing — so the cell path is
+inert to the live path's repairs, which is the same fact from the other side. **These 11 failures
+are CORRECT and must not be edited green.** They cannot go green before build item S5 of
+`cello_prelude_rules_layer.md`, and S5 is a design session, not a number.
+
+### 3. Of the 27 `[1009-F]` cases, 18 are STILL green over a population of zero
+
+The `_draws` refusal recorded above fixed 5 of the false greens and is on master. It did not fix the
+other 18: `check_the_moves_sit_inside_the_drawn_habits_bands` is 3 habits x 6 (context, place) pairs
+on `[1009-F]`, every one of them green over an empty draw set, deliberately left reading `_drawn`
+so `no_line_joins` can keep measuring refusals as data. A check green over zero data is not a
+passing check, and 18 of them are the single largest block of false green in this file. Recorded
+here rather than filed: it dissolves with S5 exactly as the rest of this finding does.
+
+### 4. The LIVE path's gate, which no finding recorded until now
+
+`tests/solo_line_weave_test.py` is the gate on the surface that actually composes, and **it is red
+on master**: `check_the_strands_sit_on_the_slots_the_model_gives_them[1009-F]` and
+`check_a_slot_states_the_chord_as_often_as_the_model_does[1009-F]`. That belongs to the cello
+prelude's live work and is now carried in **#0491**, with the branch's own effect on it measured
+there. The dead path's eleven-failure noise is precisely what kept this from being noticed.
+
+### What replaces this finding
+
+Nothing new was filed. The live half is #0491 (the weave's per-slot gate and the repeat-run law) and
+the structural half is build item **S5**, already written up in
+`docs/Tier3_Design/cello_prelude_rules_layer.md` §7 and `cello_prelude.md` S21.9. **Not to be
+re-proposed, unchanged and now with a second reason:** widening any band in this file, splitting the
+population a different way, or dropping `("1009", "F")` from `CASES`.

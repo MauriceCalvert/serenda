@@ -18,10 +18,15 @@ held as link classes at their bars; `solo_line_quality` then makes some falling-
 dominants (S3b, section 8.12); `solo_line_bass` plans one BASS ANCHOR per bar on the grid (S3d,
 section 8.13), carried on `FormalPlan.bass`, and `solo_line_top` one TOP ANCHOR per bar above it (S3e,
 section 13), carried on `FormalPlan.top` -- the two together are the bar's band, which is what makes the
-texture COMPOUND rather than a line inside a bound. The LINE is `solo_line_line`: one CELL per notated beat, its shape drawn
-from the FAMILY's own vocabulary and realised onto this window's chord by the family's habits (S4d,
-sections 11-12, ruling R8: no model's tile is ever copied), planned here and carried on
-`FormalPlan.line` so the render only emits it. The data comes
+texture COMPOUND rather than a line inside a bound. The SURFACE is `solo_line_weave` (S4e, S21): the
+two strands are PLACED at their own slots of each figure window and the harmony fills what is left,
+a piece holding ONE drawn principal figure over stretches (`solo_line_weave_figure`, #0513) and
+dealing every other window out (`solo_line_weave_deal`, whose no-adjacency legality is #0491's
+generator half). Planned here and carried on `FormalPlan.line` so the render only emits it.
+**`solo_line_line` -- one CELL per notated beat off the family's vocabulary (S4d, sections 11-12,
+ruling R8) -- is the SUPERSEDED path and composes nothing**: S21 re-pointed the Form at the weave,
+and `draw_line`'s only caller in the repository is `tests/solo_line_line_test.py`. Restoring it is
+build item S5 of `cello_prelude_rules_layer.md` (#0492). The data comes
 from the slice the genre names (`plan_models:`: its models and its grammar), never from a slice named
 here. Nothing here appends a stamped close: like the canon Form, this model states its own final music
 (section 8.5) and returns no cadence request.

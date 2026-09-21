@@ -3388,6 +3388,17 @@ Bach's bar 1 rolls -- `G2 D3 B3 A3 B3 D3 B3 D3` -- and ours scatters: `E3 D3 E3 
 E2 E2 E3 E3`. **The forcing decides which pitch states a member; the ORDER of the members is the figure,
 and nothing models it.**
 
+> **UPDATE 2026-09-21 (#0491, `s/f0491-repeat`, NOT merged).** Half of "nothing models it" is no longer
+> true: `solo_line_weave_deal` strikes the seat the previous slot took out of the live set, so two
+> adjacent slots can no longer take the same forced seat. Measured over three composed pieces, repeat
+> links per note fall from **0.1657 to 0.0194** (Bach's family: 0.0110), the longest run from **14 to 2**,
+> and onsets inside a run of three or more from 650/6709 to **0/2366**. What is still unmodelled is the
+> member SEQUENCE proper -- the roll of Bach's `G2 D3 B3 A3 B3 D3 B3 D3` -- because forbidding the
+> restatement removes the stall without supplying the contour. And the construction is **not gated**: it
+> costs `tests/solo_line_weave_test.py::check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]`,
+> which goes red at 0.776 against the model's floor of 0.780. Root cause and the candidate repair are in
+> finding #0491; the band is Bach's own and is NOT to be widened.
+
 **One of his faults is REFUTED by the corpus.** He called the harmony smeared -- "most bars carry three
 chords' worth of pitch classes", bar 4 holding C, E, B, A, G and D. Bach's own median is **5 pitch classes
 a bar** in both BWV 1007 and 1009, which is ours exactly. The figure states more than a triad because it
