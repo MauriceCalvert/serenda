@@ -1,7 +1,7 @@
 # Continue the CODE findings drain
 
 Written 2026-09-21 by the unattended drain session, paused for context, not for trouble.
-**master = maurice = `5a54b6cb`.** Queue **19 ready / 0 awaiting operator / 4 blocked / 466 closed**,
+**master = maurice = `220e1fb2`.** Queue **19 ready / 0 awaiting operator / 2 blocked / 468 closed**,
 against **54 ready / 423 closed** at session start.
 
 Branches survive as refs. What follows is the part that does not.
@@ -29,6 +29,10 @@ All five were hit in one session. Any one lets you ship a regression believing y
 Plain, explicit paths, exit code checked. Note `git diff --name-only | grep` **exits 1 when a branch
 touches no Python**, which breaks an `&&` chain and looks exactly like a lawcheck failure — check
 which command failed.
+
+That grep caveat is a SIXTH defect in its own right, not a footnote: the recommended command is
+routinely handed out without it, and a branch that touches only YAML or docs will look like a
+failed gate to anyone chaining on `&&`.
 
 **A sixth, separate hole: `git rebase` runs no `pre-commit` hook, and `git update-ref` runs none at
 all.** Integration here is a rebase then an `update-ref`, so **every replayed commit is unhooked**.
@@ -69,24 +73,21 @@ Agents were IN FLIGHT when this paused. **Check each branch before assuming it i
 
 | worktree | finding(s) | state |
 |---|---|---|
-| `f0518-plan` | #0518, #0417 | 1 ahead, **5 dirty** — commit as `salvage(...)` first |
-| `f0404-figure` | #0404, #0415 | in flight |
-| `f0435-seam` | #0435, #0500 | in flight |
-| `f0439-pivot` | #0439 class 2 | in flight |
-| `f0491-repeat` | #0491, #0492 | in flight |
-| `f0493-metre` | #0493 | in flight |
-| `f0389-gaitbass` | #0389 | 2 ahead, **DO NOT MERGE** |
-| `halfbar-frame` | #0507, #0508 | **NOT YOURS**, 3 ahead, tip broken at nine call sites |
-| `cello-wire` | — | **NOT YOURS**, live session, 25 dirty |
+| `f0404-figure` | #0404, #0415 | **2 ahead, clean — ff-able**, gates not reported to the integrator |
+| `f0439-pivot` | #0439 class 2 | **2 ahead, clean — ff-able**, gates not reported to the integrator |
+| `f0435-seam` | #0435, #0500 | 1 ahead, `cd8be2a9` self-committed by a live agent — **may still be running** |
+| `f0491-repeat` | #0491, #0492 | 1 ahead, `9ac6f45f` **`salvage(...)`, NOT gated, do not merge** — its agent was stopped |
 | `f0425-census` | — | merged, prunable |
+| `f0425-finals`, `f0467-entry` | — | worktrees with **NO BRANCH** checked out; check before pruning |
+| `cello-wire` | — | **NOT YOURS**, live session |
 
-### `f0389-gaitbass` — do not merge, and the reason is not technical
+### `f0389-gaitbass` — PRUNED 2026-09-21, tip `cf76d9477fd53940fff892daa1712d3bd14de9f7`
 It changes `src/gait/` — a SHELVED genre — and was verified by composing the bourrees the operator
 then ordered stopped. #0389 stays open. If it is ever wanted it needs a route that does not require
 generating a shelved genre to prove. Bob named #0389 twice as the dances' binding constraint, but
 he named it while judging shelved music.
 
-### `halfbar-frame` — not yours, do not ff
+### `halfbar-frame` — PRUNED 2026-09-21, tip `ad1c84dee2c57e6961e9419a7bb389781cfaa985`
 #0507 was **Bob-refused on its own fault** (*"a piece in 6/8 wearing a 3/4 barline"*); #0508
 regresses `prelude --affect klage` from **18/20 to 16/20** error-clean. The operator ruled for its
 DESIGN (extracted `device_schedule_cell_metre.py`) over the competing inline one. `s/f0508-figure`
