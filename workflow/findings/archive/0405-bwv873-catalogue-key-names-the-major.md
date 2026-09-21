@@ -2,7 +2,7 @@
 id: 405
 slug: bwv873-catalogue-key-names-the-major
 severity: low
-disposition: open
+disposition: implemented
 scope: corpus.canonical
 rules: []
 blocked_by: []
@@ -80,3 +80,39 @@ BWV 873's key is corrected at source in the catalogue already; this closes the g
 catalogue and the DB.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+## Resolution
+
+Closed by the from-scratch corpus rebuild this finding's own ruling ordered (2026-09-21).
+`canonical.db` was deleted and rebuilt with `tools/corpus/canonical_build.py --sources
+E:\Music\midi\Bach`, and `canonical_certify` -- the mandatory final gate -- returned
+**GREEN (0 violations)**.
+
+Measured against the previous DB, kept aside as `corpus/canonical.db.prerebuild`:
+
+| | OLD | NEW |
+|---|---|---|
+| `tWork.work_key` for BWV 873 | `C# major` | `C# minor` |
+
+The catalogue had already been corrected at source; the DB was the stale half, and the
+rebuild closed the gap. Every reader that falls back from a movement key to the work key
+now reads the fugue in the minor.
+
+### What the rebuild did NOT change, and why that matters
+
+The ruling expected the rebuild to take in 17 added sources and drop 8 arrangements. It
+did neither, because **it had nothing to do**: the cello-suite splits are stamped
+2026-09-17 15:17 and the previous build ran at 15:36, nineteen minutes later. Measured
+old-vs-new: 1823 files, **0 added, 0 removed, 0 differing by sha256**; 1976 movements,
+1507 works, 3,516,907 notes, all identical. BWV 873's mode is the rebuild's entire musical
+payload.
+
+**A second premise of the ruling is refuted by measurement**: "movement ids do not survive
+a rebuild" is false for a rebuild from an unchanged roster -- all **1976 ids are stable, 0
+repointed**. Ids are deterministic given the same sources. What shifted them was the
+2026-09-17 cello split itself, which this rebuild reproduced rather than repaired. So
+#0523's "select by catalogue, never by stored movement id" rule stands, but for a different
+reason than it states, and the staleness it describes is relative to the split, not to any
+rebuild.
+
+Co-resolved with #0475, which the ruling names as the same question.

@@ -2,7 +2,7 @@
 id: 475
 slug: solo-violin-movements-carry-the-relative-major-key
 severity: medium
-disposition: open
+disposition: implemented
 scope: docs/Tier6_Reference/bach_catalogue.yaml (BWV 1001-1005 movement records)
 rules: [L021]
 blocked_by: []
@@ -94,3 +94,30 @@ solo-violin mining is wrong at BOTH the tonic and the mode, which is the materia
 direction needs.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+## Resolution
+
+Closed by the from-scratch corpus rebuild ordered by #0405's operator ruling, which names
+#0405 and #0475 as one question (2026-09-21). `canonical_certify` returned **GREEN (0
+violations)**.
+
+Measured against the previous DB, kept aside as `corpus/canonical.db.prerebuild`
+(`tMovement.key`, preferred readings only):
+
+| work | work_key | OLD movement keys | NEW movement keys |
+|---|---|---|---|
+| BWV 1001 | G minor | `F major` x4 | `G minor`, `G minor`, `B-flat major`, `G minor` |
+| BWV 1002 | B minor | `D major` x8 | `B minor` x8 |
+| BWV 1003 | A minor | `C major` x... | `A minor` |
+
+The defect was wholesale: every solo-violin movement carried a single wrong key for its
+whole work. It is now gone, and the correction is finer than "the relative major was
+substituted" -- BWV 1001's third movement, the Siciliana, correctly reads **B-flat major**
+against its G minor work, so the rebuild recovers real per-movement keys rather than
+merely stamping the work key down onto each movement.
+
+Note the old values were not even consistently the relative major: BWV 1001 is G minor,
+whose relative major is B-flat, yet every movement read `F major`. The finding's title
+describes the symptom on BWV 1002/1003 and understates it on BWV 1001.
+
+Co-resolved with #0405.
