@@ -1035,8 +1035,13 @@ punctuation — within D017 (light, elided, no strength-5 tells, no stamp).
   sonority) and the planning order (the grid is planned after entries). The arrival is rooted by
   (a)'s confirmation; the `chord_not_stated` warnings at arrival bars are #0467's tie-break, its own
   finding.
-- **(c) Later, ear-gated:** `draw_chord_quality: true` for the imitative genres once #0404 regrains
-  the table. Not before #0404.
+- **(c) WITHDRAWN as written (2026-09-21).** `draw_chord_quality: true` for the imitative genres
+  was #0384, now CLOSED `superseded`: with the opt-in forced on, invention C/Am, duetto Am and
+  sinfonia Am draw **10 sevenths in 768 slots (0.013)**, all ten in the sinfonia, because every
+  invention and duetto slot is a half note or shorter and `MIN_SEVENTH_SPAN` (3/4) vetoes them.
+  And #0404's regrain is itself refuted: Bach's seventh share is FLAT in span (0.463 to 0.635
+  over six bands, 9791 spans), so conditioning the table on length ADDS sevenths. What is left
+  is the span gate, which #0404 now owns and which is ear-gated behind the figure work.
 
 **Corpus ground.** §3: the duetti's cadence rows as a hypothesis, the prelude table's type mix, the
 inventions' 0–3 interior rows after #0326; Step 0 item 4.
@@ -1284,7 +1289,8 @@ Each item below is granted as recommended in §4; the list stays as the record o
 4. **W7** — the subject frame: deeper sweeps and the double gate on the numbers, a declared rung per
    frame, or stay at 1 bar.
 5. **Step 0** — promotion of a duetti (and sinfonias) grammar before any genre names it.
-6. **W3(c)** — chord-quality draw for the imitative genres after #0404 (ear; later).
+6. **W3(c)** — WITHDRAWN 2026-09-21 (#0384 closed `superseded`; the draw delivers 10 sevenths
+   in 768 imitative slots, and #0404's regrain is refuted by the corpus). No ruling owed.
 W2 asks for no ruling (the full certified set once each is consistent with 2026-08-23/24 and is
 recorded). W3 asks for none (the grading is pinned; the ear decides). The 2026-09-18 direction is
 logged so it can be cited.
@@ -1293,7 +1299,7 @@ Granted as recommended: W1 both parts (the walk with fixed points; the Device E 
 by the device-driven choice); W4 warning tier, priced at the seats; W6 yes, last, after the ear has
 heard W1/W2; W7 option 1 then option 2 as the standing rule, with every imitative genre drawing its
 subject length from its slice; Step 0 grammars promoted only after the operator has seen the
-mine's numbers; W3(c) after #0404, by ear.
+mine's numbers; W3(c) WITHDRAWN 2026-09-21 (see the item above), so nothing is owed on it.
 
 ---
 

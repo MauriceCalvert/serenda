@@ -2,7 +2,7 @@
 id: 384
 slug: chord-quality-draw-reaches-only-the-prelude
 severity: medium
-disposition: open
+disposition: superseded
 scope: composition_model
 rules: [D018]
 blocked_by: []
@@ -149,3 +149,56 @@ a reason to regrain first and re-run the A/B after, rather than rule on these tw
 
 It changes the harmony of a live genre, so it needs its own prediction and an ear A/B. The survey
 close-out that surfaced it only filed it.
+
+## Resolution — superseded 2026-09-21 (commit on `s/f0404-quality`)
+
+**Superseded by #0404's span-gate item.** Measured, the route this finding wants extended is very
+nearly switched off at the grain every imitative genre plans at, so extending it genre by genre
+cannot deliver what the Problem section asks for.
+
+`tools/probe_prelude_downbeat_seventh.py --draw-quality <genre> <key> <seed>` composes each seed
+twice -- as it ships, and with the genre opt-in `draw_chord_quality: true` forced on -- and compares
+the two harmonic grids slot by slot. On master, in the minor keys the 2026-09-15 ruling asked for
+first, and in C major as a control:
+
+| piece | slots | drawn 7th off | drawn 7th ON | slots whose chord differs |
+|---|---|---|---|---|
+| invention C/1000 | 76 | 0/76 | **0/76** | 7/76 0.09 |
+| invention C/1001 | 77 | 0/77 | **0/77** | 0/77 0.00 |
+| invention C/1003 | 72 | 0/72 | **0/72** | 2/72 0.03 |
+| invention Am/1000 | 74 | 0/74 | **0/74** | 12/74 0.16 |
+| invention Am/1001 | 74 | 0/74 | **0/74** | 3/74 0.04 |
+| invention Am/1003 | 72 | 0/72 | **0/72** | 6/72 0.08 |
+| duetto Am/1000 | 96 | 0/96 | **0/96** | 17/96 0.18 |
+| duetto Am/1001 | 103 | 0/103 | **0/103** | 11/103 0.11 |
+| sinfonia Am/1000 | 53 | 0/53 | 3/53 0.06 | 8/53 0.15 |
+| sinfonia Am/1001 | 71 | 0/71 | 7/71 0.10 | 21/71 0.30 |
+
+**10 sevenths in 768 slots (0.013), all ten in the sinfonia; 87 of 768 slots (0.113) change at all,
+and every one of those is a triad swapped for another triad.** The invention and the duetto plan
+every slot at a half note or shorter, so `MIN_SEVENTH_SPAN` (3/4) vetoes every seventh-bearing
+quality before the draw; only the sinfonia has any slot long enough. The September measurement in
+this finding read 5-10% on the invention; today it reads zero, and the cause is the same gate.
+
+Against Bach, measured the same day by `tools/probe_chord_span_quality.py` over the `preludes`
+slice the table is mined from: he plays a seventh in **5,279 of the 9,021 chord spans at or under a
+half note (0.585)** -- the span band the invention and duetto plan in -- and **5,497 of 9,379 at or
+under 3/4 (0.586)**. The route, extended, offers 0.013. So "an invention plays plain diatonic triads
+on roots where Bach draws 18 chord types" stays TRUE and extending this route does not change it.
+
+**The work is the span gate, and it lives in #0404**, whose 2026-09-21 measurement section records
+it with the numbers: `MIN_SEVENTH_SPAN` is an authored cliff with no corpus support which also makes
+the quality drawn depend on the METRE, contradicting the 2026-08-24 ruling quoted in
+`draw_quality`'s own docstring. Until it is settled, "extend the draw genre by genre" spreads a
+route that draws almost nothing.
+
+**The 2026-09-15 operator ruling ("extend genre by genre, each as an ear A/B, the invention in a
+minor key first") is not carried forward as an A/B.** Two later rulings retired that mechanism: he
+judges B alone and never an A/B (2026-09-19), and Bob is the ear (2026-09-21). Bob has already read
+the only pair this finding produced and picked the PLAIN side twice, naming texture faults the draw
+introduced. Nothing is parked on the operator.
+
+**Kept, not reverted:** the genre opt-in `draw_chord_quality:` (default false, refused if
+non-boolean) and its wiring in `composition_model/imitative.py` stay exactly as built and off in
+every shipped genre, so no genre changes. The stale `device_schedule_model` comment this finding
+corrected stays corrected.

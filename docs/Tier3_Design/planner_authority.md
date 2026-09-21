@@ -1418,6 +1418,8 @@ the plan's grid. The draw caused no error and no refusal. It draws far fewer sev
 the ear. The plain invention itself fails three of those five seeds on master (#0377's episode refusals, #0406's close
 errors -- #0406 closed 2026-09-21, fixed by #0425's re-cut of the finals windows). Results, failed predictions and the rulings owed are in #0384.
 
+**Outcome (2026-09-21): #0384 is CLOSED `superseded`, and this decision does not stand as written.** The route was measured at the grain the imitative genres actually plan at, with the opt-in forced on: `tools/probe_prelude_downbeat_seventh.py --draw-quality` over invention C/Am, duetto Am and sinfonia Am gives **10 drawn sevenths in 768 slots (0.013), all ten in the sinfonia**, and 87 of 768 slots (0.113) changing at all -- every one of those a triad swapped for another triad. The invention and duetto plan every slot at a half note or shorter, so `MIN_SEVENTH_SPAN` (3/4) vetoes every seventh before the draw; the September 5-10% reading is today a zero. Bach plays a seventh in 5,279 of 9,021 `preludes` spans at or under a half note (0.585), so extending the route delivers 2% of his colour. **Extending it genre by genre is not the work; the span gate is, and #0404 owns it** with the corpus numbers. The A/B mechanism is retired besides (he judges B alone, 2026-09-19; Bob is the ear, 2026-09-21), and Bob read the one pair produced and picked PLAIN twice. The opt-in stays built and off in every genre.
+
 ### 11.8 FALSE GREENS — four distinct generators, and they are a pattern
 
 A check that reports nothing is not evidence of nothing. This campaign has now found **four
