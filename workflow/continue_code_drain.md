@@ -1,0 +1,196 @@
+# Continue the CODE findings drain
+
+Written 2026-09-21 by the unattended drain session, paused for context, not for trouble.
+**master = maurice = `5a54b6cb`.** Queue **19 ready / 0 awaiting operator / 4 blocked / 466 closed**,
+against **54 ready / 423 closed** at session start.
+
+Branches survive as refs. What follows is the part that does not.
+
+---
+
+## 1. READ FIRST — five ways the gates read FALSELY GREEN
+
+All five were hit in one session. Any one lets you ship a regression believing you gated it.
+
+1. **`lawcheck_run.py` with NO file arguments lints nothing and exits 0.**
+2. **A directory argument (`src/`) is filtered out too** — anything not ending `.py` is dropped, so
+   the natural invocation also lints nothing and exits 0 with no diagnostic.
+3. **`--new-only` baselines against HEAD**, so once your own commit carries a breach it hides it.
+4. **A nonexistent path crashes it with a traceback** — and grepping the output for "violation"
+   reads that crash as clean. **Check the exit code, never the text.**
+5. **M008/M006 fail OPEN outside a git repo** (`gitdate.is_new` gets no add-date, returns False,
+   checker returns `[]`). So proving a violation pre-existing in an extracted scratch directory
+   CANNOT SEE M008 — use a throwaway **git worktree** at master.
+
+**The gate that works**, from inside the worktree, before every ff:
+
+    .venv\Scripts\python.exe workflow\tools\lawcheck\lawcheck_run.py $(git diff --name-only master...HEAD | grep "\.py$")
+
+Plain, explicit paths, exit code checked. Note `git diff --name-only | grep` **exits 1 when a branch
+touches no Python**, which breaks an `&&` chain and looks exactly like a lawcheck failure — check
+which command failed.
+
+**A sixth, separate hole: `git rebase` runs no `pre-commit` hook, and `git update-ref` runs none at
+all.** Integration here is a rebase then an `update-ref`, so **every replayed commit is unhooked**.
+12 of 26 commits in one range landed at a sha the hook never saw, and one carrying a live M008
+breach reached master that way. The pre-ff lawcheck above is the only cover.
+
+**Measure a module's statement count DIRECTLY** against the M008 cap of 80 when you add to one. A
+green lawcheck does not prove it.
+
+---
+
+## 2. Rules that changed under this session (all operator, all 2026-09-21)
+
+- **BOB IS THE EAR.** *"for everything that needs my ear, i delegate to bob."* A clean blind read
+  RELEASES a change; a refusal ENDS it. "Needs the ear" is **no longer a reason to park**;
+  `assignee: operator` is now 0 across the queue. The COMMIT gate is unchanged — still ask.
+- **Bob's refusal is FAULT-SCOPED**: it ends the change whose fault he NAMES. If he confirms your
+  target fixed and refuses for a different, separately-tracked fault, that is a PASS — say so and
+  name the open finding it belongs to. Without this nothing lands; he refuses nearly every piece.
+- **Bob cannot judge audio.** He reads NOTES. Timbre, mix balance, felt tempo are outside him.
+- **COMPOSE NO DANCE.** Bourree, hornpipe, minuet, sarabande are SHELVED and dance generation is
+  stopped **for any purpose** — not a sweep, census, probe, or one confirming compose. If a change
+  can only be exercised through a dance, say so and STOP.
+- **A FEW PIECES, READ — NOT BULK COMPOSING.** Cross-checking = a handful of seeds you read, and
+  say why one was not enough. A POPULATION only for a question that needs one, and you must NAME
+  the statistical question it answers.
+- **There is no automated oracle.** `error_count` and warnings gate (E010). Smoothness, stepwise
+  share, mean interval, harmonic quality, key correlation are DIAGNOSTICS you read.
+- **Before parking anything**, search `workflow/completed/` and the finding's own body for a ruling
+  that already settles it. Ten of thirty-three parked findings were in that state — a ruling given
+  and never applied is WORK, not a question.
+
+---
+
+## 3. Live worktrees
+
+Agents were IN FLIGHT when this paused. **Check each branch before assuming it is untouched.**
+
+| worktree | finding(s) | state |
+|---|---|---|
+| `f0518-plan` | #0518, #0417 | 1 ahead, **5 dirty** — commit as `salvage(...)` first |
+| `f0404-figure` | #0404, #0415 | in flight |
+| `f0435-seam` | #0435, #0500 | in flight |
+| `f0439-pivot` | #0439 class 2 | in flight |
+| `f0491-repeat` | #0491, #0492 | in flight |
+| `f0493-metre` | #0493 | in flight |
+| `f0389-gaitbass` | #0389 | 2 ahead, **DO NOT MERGE** |
+| `halfbar-frame` | #0507, #0508 | **NOT YOURS**, 3 ahead, tip broken at nine call sites |
+| `cello-wire` | — | **NOT YOURS**, live session, 25 dirty |
+| `f0425-census` | — | merged, prunable |
+
+### `f0389-gaitbass` — do not merge, and the reason is not technical
+It changes `src/gait/` — a SHELVED genre — and was verified by composing the bourrees the operator
+then ordered stopped. #0389 stays open. If it is ever wanted it needs a route that does not require
+generating a shelved genre to prove. Bob named #0389 twice as the dances' binding constraint, but
+he named it while judging shelved music.
+
+### `halfbar-frame` — not yours, do not ff
+#0507 was **Bob-refused on its own fault** (*"a piece in 6/8 wearing a 3/4 barline"*); #0508
+regresses `prelude --affect klage` from **18/20 to 16/20** error-clean. The operator ruled for its
+DESIGN (extracted `device_schedule_cell_metre.py`) over the competing inline one. `s/f0508-figure`
+was deleted; its commits are pinned at `rescue/f0508-figure` (`358b60dd`) and
+`rescue/f0508-figure-earlier` (`0d7034b6`), trees 72 files apart, read-only reference.
+
+---
+
+## 4. Refuted designs — DO NOT RE-PROPOSE
+
+- **#0513**: a fixed-size figure window (the grain must be the piece's own or the result inverts);
+  exact intervals as the measure (Bach is 40/42 distinct too — the difference is CONTOUR); boosting
+  one shape to win 1-in-5 windows. Also **holding the PROFILE alone scored BEST on the metric
+  (0.208) and Bob refused it** — the measure is not the mechanism.
+- **#0403**: Bach's dance bar **has no spine** (commonest 3/4 pattern 92/935 = 9.8%). The built fix
+  refused 20 of 80 — every bourree — because `_check_grid_alignment` means **zero sustaining cells
+  exist in 4/4 or 3/2**.
+- **#0389**: a register-blind per-beat re-ranking; and a bar-scoped chord-MEMBER preference, which
+  worked on its own axis (within-bar re-articulation 79.5% → 9.1%) but gave **11 of 80 pieces a new
+  `literal_repeat` ERROR** — the sameness moved up a level.
+- **#0518**: reading both seam endpoints off the adjacent entries' planned lines. States the seams
+  exactly (184/184, 112/112) but gives the 36-of-92 episodes running into a cadence **no departure
+  at all**; Bob: *"The peak is not reached. It is teleported to."* Band occupancy **24% → 24%**.
+- **#0435**: a threshold count at Bach's partner. Improved plunges 8/87 → 4/87 and **Bob still
+  refused, naming the target**. Root is one layer out: `_adjacent_context_notes` cannot see
+  EPISODES at all, because they are planned into the gaps after entries are seated.
+- **#0411**: giving the support voice's remainder to `rest_grammar`. Our silence rate ALREADY is
+  Bach's (3.6/25.8/70.6 against 2.8/25.7/71.5) — it would move a number AWAY from him.
+- **#0415**: the ruling's own line — a census refuted it, 72 → 68 pairs, 28 removed but **24 created**.
+- **#0425**: judging final legality on the landing voices re-admits **zero** of 67 dropped gestures.
+
+---
+
+## 5. Corpus facts established this session
+
+`canonical.db` was rebuilt from scratch and **certified GREEN (0 violations)**.
+
+- File set byte-identical to the previous DB: **1823 files, 0 added, 0 removed, 0 differing by
+  sha256**. 1976 movements, 1507 works, 3,516,907 notes.
+- **All 1976 movement ids are STABLE across a rebuild — 0 repointed.** Ids are deterministic given
+  the same roster. The claim that they do not survive a rebuild is **FALSE**; what shifted them was
+  the 2026-09-17 cello-suite split, a ROSTER change.
+- The rebuild's entire musical payload: **BWV 873 `C# major` → `C# minor`**, plus **31 solo-violin
+  movement rows** of BWV 1001-1006 taking their catalogue key. **36 movement rows differ, not 5** —
+  do not assume "BWV 873 only". `bach_finals_features.mode()` is a hard major/minor draw filter, so
+  those keys reach the finals library.
+- **The "+17 sources" premise was wrong on timing**: the cello splits are stamped 2026-09-17 15:17
+  and the previous build ran 15:36, nineteen minutes later. Nothing entered; nothing was dropped.
+- **A rebuild can certify GREEN and still be wrong.** The first attempt used forward-slash sources
+  and stored all 1823 `tFile.path` values in a mixed form. Certify passed it. Caught only by
+  hand-diffing against the parked pre-rebuild DB. `tFileReject` is keyed by PATH.
+
+**Contract tables HARD-STOPPED and left on their old reading** — do not regenerate without a ruling:
+`_corpus/countersubject_span.yaml` (`span_draw` is the solver's live data contract),
+`_corpus/close_shape.yaml` and `_corpus/genre_length.yaml` (corpus-wide, roster-moved 433→441),
+`motion_preludes/{break_grammar,prelude_journey}.yaml` (read live at compose time), and
+`{preludes,inventions}/register_frame.yaml` (`seam_bounds` and `apex_h_log_slope` are measured
+CORPUS-WIDE, not over the slice, and `register_frame_load` reads them live).
+
+**Still stale on master:** `_corpus/countersubject_figures.yaml` and `countersubject_span.yaml` both
+hold BWV 873's fugue on the old reading, with a header stating the now-fixed defect as live.
+
+---
+
+## 6. Outstanding list — carried, not filed
+
+- **Two pre-existing M008 breaches**: `canonical_certify.py` at **116**, `tools/mine_chord_quality.py`
+  at **109**, cap 80. Grandfathered; neither introduced here (certify was 122 and was *reduced*
+  while gaining two invariants).
+- **`tests/solo_line_line_test.py` ships 11 real failures and that is CORRECT** — five checks were
+  green over a population of ZERO and three died of a `ZeroDivisionError` shipping none of the input
+  they reject. It gates the CELL path, which does not compose. Cannot go green without S5.
+- **`tests/solo_line_weave_test.py` ships 2 failures**, both `[1009-F]`, both pre-existing.
+- **`tools/compose_run.py:203`** sizes its pool at `min(seeds, cpu_count)`; many concurrent composes
+  break the pool and it reports **every seed FAILED**. Use `--workers 2`.
+- **`analysis.io.ornament_collapse.beat_length`** restates the beat formula a third time. It AGREES
+  with theory, so it was left deliberately ("implement the ruling, not its generalisation").
+- **Recorded inside #0439**: `rep_end` is `rep_onset + statement_span` for every non-last rep while
+  an **augment** rep advances TWO spans, truncating its follower at half its territory. Needs a seed
+  that actually draws an augment.
+
+---
+
+## 7. Two process rules this session paid for
+
+- **Name a deleted branch's tip sha in a COMMIT before deleting it.** `git branch -D` takes the
+  branch reflog with it, and session output is not a record. `s/f0508-figure` was deleted with its
+  tip named only in chat; its objects were unreachable from any ref or reflog and had to be rescued.
+- **Never prune a worktree while its agent is running.** Doing so stripped a `.venv` to a bare
+  `python.exe`; the agent's census then reported **43 of 48 REFUSED**, which reads exactly like a
+  code regression and was `failed to locate pyvenv.cfg`. That is the third reading this session
+  whose INSTRUMENT was broken rather than its subject — the others being certify passing a
+  wrong-separator rebuild, and a `paste`/`awk` split reporting 199/199 rows changed where Python
+  counted 4 of 200.
+
+---
+
+## 8. The lean census recipe
+
+Landed in `workflow/runbook.md`. `--no-pdf --no-annotate --mechanical` writes **5 files instead of 9,
+61 KB instead of 109**, and the **`.note` is byte-identical** (`--mechanical` skips humanisation,
+which never touched the composed notes). `--no-annotate` is the lever — `.ly`/`.mxl` come from
+NOTATION, and `--no-pdf` only skips compiling the `.ly` it still writes.
+
+**It does NOT buy throughput**: 44% of files and bytes, **~6% of wall clock**, because the compose
+dominates. The fix for volume is composing FEWER PIECES. `--render` needs no suppressing — it is
+`store_true` and already off.
