@@ -98,3 +98,78 @@ Trace each passage to its producing site first. For class 1, make the rep's span
 fills it. For class 2, find whether the pivot figure is chosen against the V/ii slot, or carried over from the
 previous slot's figure. For class 3, find what lets the figure's low note leave the upper voice's register band. No
 checker change: warnings stay warnings (D012), and class 2 needs a producer fix, not a new rule.
+
+## RE-RUN ON MASTER AND MEASURED (2026-09-21) -- one class located, one quantified, one gone
+
+Both named pieces were re-composed on master first, as this finding's own repro section
+instructs. **Neither named passage survives**: the plans have moved. `invention F/1168` is now 37
+bars with an episode at bars **15-17** (not 16-17) and bar 17 is filled end to end -- ten
+upper-voice notes across the bar, no seven-sixteenth silence after the downbeat. `invention
+C/1336` is now 35 bars, its pivot is at bar **10** into G (not bar 17 into Am), and bar 29 carries
+no warning at all. So the three classes had to be measured as classes, on pieces the operator
+never heard.
+
+### Class 1 -- the HOLE. Recurs, and its root is now located exactly.
+
+Measured as: inside an episode bar, a voice silent for >= 7 sixteenths (onset to onset, minus the
+sounding duration), the bar not the piece's last. Twelve inventions (C/G/Am/Dm x seeds
+1000-1002) plus the two named pieces: **6 holes** -- `Dm/1001` bar 22 v1 (7/16), `G/1001` bar 30
+v0 (8/16), `C/1336` bars 13, 14, 23 and 30 (8/16 each, half a bar of silence).
+
+**All six are TRANSFORM reps, and every one of them is both FRAGMENTED and DIMINISHED:**
+
+| piece | bar | rep | skeleton notes kept | transform |
+|---|---|---|---|---|
+| Dm/1001 | 22 | 1 | 4 of 9 | `diminish_one` |
+| G/1001 | 30 | 1 | 3 of 7 | `diminish_two` |
+| C/1336 | 13 | 2 | 2 of 5 | `diminish_two` |
+| C/1336 | 14 | 3 | 2 of 5 | `diminish_aggressive` |
+| C/1336 | 23 | 4 | 2 of 5 | `diminish_aggressive` |
+| C/1336 | 30 | 3 | 2 of 5 | `diminish_aggressive` |
+
+That is this finding's own hypothesis, confirmed: *"A diminution halves note values, and a rep
+that keeps half its skeleton could fill half its span."* It keeps a fraction of the skeleton AND
+halves what is left, so the rep sounds a fraction of a fraction of the span it advances over. No
+arpeggio, exchange or compound rep produces a hole anywhere in the fourteen pieces. **The root is
+the `fragmentation_schedule` x `transform_schedule` product, not either factor.**
+
+The spec for the repair is the operator's 2026-09-19 ruling, which is about interior arrivals but
+states the principle exactly: **the motor should THIN, not HALT.** A voice silent for half a bar
+is a halt.
+
+### Class 2 -- the PIVOT clash. Recurs, is checker-blind, and is now quantified.
+
+Read against `plan.harmonic_grid` (the SLOT is the authority, never the trace prose). The two
+pieces carry three elided pivots between them:
+
+| piece | pivot bar | half-bar | slot | notes outside the slot |
+|---|---|---|---|---|
+| C/1336 | 10 -> G | beats 1-2 | D-F-A | **4 of 8** |
+| C/1336 | 10 -> G | beats 3-4 | D-F#-A | **5 of 11** |
+| F/1168 | 12 -> C | beats 1-2 | D-G-A# | **6 of 12** |
+| F/1168 | 12 -> C | beats 3-4 | D-G-B | 0 of 11 |
+| F/1168 | 17 -> Am | beats 1-2 | D-G-B | 0 of 10 |
+| F/1168 | 17 -> Am | beats 3-4 | E-G#-B | 1 of 10 |
+
+Three of the six pivot half-bars sound **40-55%** of their notes outside the chord the pivot
+exists to state, and **the checker reports nothing at any of these bars** -- C/1336's warnings
+are at bars 8, 9, 15, 27 and 32, F/1168's at 3 and 35. So the finding's *"invisible to the
+checker"* is confirmed and the class now has a falsifiable number: the share of a pivot
+half-bar's notes outside its own slot.
+
+### Class 3 -- the REGISTER DIP. No longer occurs inside an episode at all.
+
+The checker's own `exposed_second` / `exposed_second_over_sustain` counted per bar and split by
+whether the bar lies in an episode: over the same fourteen pieces, **12 bars carry the warning
+and 0 of them are inside an episode**. C/1336's three (bars 8, 15, 27) are all ENTRY bars. The
+class as this finding framed it -- a Phase F figure leaving the upper voice's band inside an
+episode -- is not reproducible on the current pool. It should be re-scoped to the entry bars or
+closed on the next pass; it is not episode figuration any more.
+
+### Why nothing is fixed here
+
+Every producer is outside this session's territory, and one of them by name. Class 1 is
+`episode.render_repetition_solve` (the transform reps), which was rewritten and landed recently
+and is explicitly off limits to this session. Class 2 is the Phase F figure selection and the
+`confirm_key_seams` pivot. Class 3 has moved out of the episodes. The finding stays open with its
+classes located; it needs a session that owns the transform-rep and figuration paths.
