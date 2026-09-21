@@ -9,6 +9,8 @@ The fixtures are real committed library rows rebuilt through `result_from_surviv
 row->result reconstruction the merge itself uses -- so no solver runs here.
 """
 import yaml
+from pathlib import Path
+
 import pytest
 
 from subject_generator.subject_dcp_frame import LIBRARY_ROOT, PRIZES_MANIFEST
@@ -40,9 +42,16 @@ def _stems_in(frame_dir) -> list[str]:
     return [str(row["stem"]) for row in manifest["subjects"]]
 
 
+_SOURCE = Path(__file__).resolve().parents[1] / "data" / "counterpoint" / "imported" / (
+    "_sources") / "scarborough4.mid"
+
+
 def _write(tmp_path, results, frame, name: str) -> list[str]:
+    """The source path is REQUIRED: a manifest that records only a name cannot say which
+    file made a row, which is how the four `scarborough` frames became unreproducible."""
     return write_import(frame_dir=tmp_path, name=name, results=results, frame=frame,
-                        pairs_collected=len(results), demos=_NO_DEMOS, tempo=_TEMPO, source=name)
+                        pairs_collected=len(results), demos=_NO_DEMOS, tempo=_TEMPO,
+                        source=name, source_path=_SOURCE)
 
 
 def check_an_import_names_every_row_after_itself(tmp_path, committed) -> None:

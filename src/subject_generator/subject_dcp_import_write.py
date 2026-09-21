@@ -13,6 +13,8 @@ union is rewritten. Each row keeps the stem it was written with, because `--subj
 and a stem must not move when a later import is added beside it.
 """
 import logging
+import hashlib
+import json
 from pathlib import Path
 
 import yaml
@@ -23,6 +25,7 @@ from subject_generator.subject_dcp_provenance import PRODUCT_IMPORTED
 from subject_generator.subject_dcp_render import result_from_survivor
 from subject_generator.subject_dcp_report import write_dcp_manifest
 from subject_generator.subject_dcp_search import DcpSubjectResult
+from subject_generator.subject_dcp_promote import PROVENANCE_NAME
 
 _logger: logging.Logger = logging.getLogger("dcp_subject_import")
 
@@ -52,9 +55,30 @@ def existing_rows(*, frame_dir: Path, name: str) -> tuple[list[DcpSubjectResult]
             [str(row["stem"]) for row in keep])
 
 
+def _sha256(path: Path) -> str:
+    """The source file's content hash. A NAME cannot say which file made a row -- the swept
+    frames carry a `provenance.json` and the imported ones carried nothing at all, so an import
+    was unreproducible the moment its source moved: the four `scarborough` frames are exactly
+    that, a 4/4 import whose source no longer exists anywhere in the tree."""
+    assert path.is_file(), (
+        f"the import source {path} does not exist, so its provenance cannot be recorded; "
+        f"pass --midi a readable file")
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _repo_relative(path: Path) -> str:
+    """The source path as the repository records it, so the stamp is machine-independent."""
+    resolved: Path = path.resolve()
+    root: Path = Path(__file__).resolve().parents[2]
+    assert resolved.is_relative_to(root), (
+        f"the import source {resolved} is outside the repository at {root}; copy it under "
+        f"data/counterpoint/imported/_sources/ first so the row it writes stays reproducible")
+    return resolved.relative_to(root).as_posix()
+
+
 def write_import(
     *, frame_dir: Path, name: str, results: list[DcpSubjectResult], frame: dict,
-    pairs_collected: int, demos: int, tempo: int, source: str,
+    pairs_collected: int, demos: int, tempo: int, source: str, source_path: Path,
 ) -> list[str]:
     """Merge this import's *results* into *frame_dir* and return the stems it wrote. The new rows
     lead (they are what the operator just asked for); the kept rows follow with their own stems."""
@@ -68,4 +92,11 @@ def write_import(
         pairs_collected=pairs_collected, path=frame_dir / PRIZES_MANIFEST,
         subject_source={"product": PRODUCT_IMPORTED, "source": source},
         list_limit=0, frame=frame, include_prizes=False)
+    (frame_dir / PROVENANCE_NAME).write_text(
+        json.dumps({"source": _repo_relative(source_path),
+                    "source_sha256": _sha256(source_path),
+                    "frame": frame,
+                    "subject_source": {"product": PRODUCT_IMPORTED, "source": source},
+                    "rows": len(results) + len(kept)}, indent=2) + chr(10),
+        encoding="utf-8")
     return stems

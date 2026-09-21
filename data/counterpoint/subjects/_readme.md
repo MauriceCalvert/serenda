@@ -115,7 +115,10 @@ everything that wasn't just promoted") removed the joint-built frames `4-4_2bar_
 came back the next day as complex sweeps, so `data/genres/canon.yaml` composes again. The three weaver anchors
 (`prize_Am_1013_08`, `prize_C_1010_13`, `prize_C_1022_24`) exist in no committed frame.
 
-`cs2_reference/` is a hand-kept reference, not a swept frame.
+`cs2_reference/` is a hand-kept reference, not a swept frame, and it is now the ONLY non-frame
+folder here: `custom/` held four hand-authored operator sources and moved to
+`../imported/_sources/` on 2026-09-21, which is the side of the line they belong on -- this tree
+is swept output and says so above.
 
 **Subjects the operator wrote himself live NEXT DOOR, not here** (ruling 2026-09-19). A monophonic
 `.mid` imported by `tools\dcp_subject_import.py` gets its countersubject, answer and CS2 from this

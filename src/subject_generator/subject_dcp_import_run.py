@@ -93,6 +93,7 @@ def read_subject(
 
 def import_one_frame(
     *, imported: ImportedSubject, name: str, harmonic_rhythm: str, invertible: bool,
+    source_path: Path,
     demos: int, tempo: int,
 ) -> Path:
     """Solve, rank and merge one FRAME KIND of this subject; returns the frame folder written."""
@@ -117,7 +118,7 @@ def import_one_frame(
         voice_count=2, invertible=invertible)
     stems: list[str] = write_import(
         frame_dir=frame_dir, name=name, results=ranked, pairs_collected=collected,
-        demos=demos, tempo=tempo, source=name,
+        demos=demos, tempo=tempo, source=name, source_path=source_path,
         frame={"metre": list(imported.subject.metre), "bars": imported.bars,
                "harmonic_rhythm": harmonic_rhythm, "invertible": invertible})
     _logger.info("wrote %d row(s) to %s; pin one with --subject-library imported --subject %s",
@@ -127,6 +128,7 @@ def import_one_frame(
 
 def layer_cs2(
     *, imported: ImportedSubject, name: str, harmonic_rhythm: str, frame_dir: Path,
+    source_path: Path,
     layer_rows: int, demos: int, tempo: int,
 ) -> None:
     """Layer CS2 over this import's invertible-frame rows into the `_3v` frame beside them."""
@@ -141,7 +143,7 @@ def layer_cs2(
         metre=metre, bars=imported.bars, harmonic_rhythm=harmonic_rhythm, voice_count=3)
     stems: list[str] = write_import(
         frame_dir=dir3, name=name, results=ranked, pairs_collected=triples, demos=demos,
-        tempo=tempo, source=name,
+        tempo=tempo, source=name, source_path=source_path,
         frame={"metre": list(metre), "bars": imported.bars,
                "harmonic_rhythm": harmonic_rhythm, "invertible": True, "voice_count": 3})
     _logger.info("wrote %d triple row(s) to %s; pin one with --subject %s",
@@ -159,7 +161,7 @@ def run_import(
         midi=midi, key=key, name=name, metre=metre, bars=bars, head_notes=head_notes)
     written: dict[bool, Path] = {
         kind: import_one_frame(imported=imported, name=name, harmonic_rhythm=harmonic_rhythm,
-                               invertible=kind, demos=demos, tempo=tempo)
+                               invertible=kind, demos=demos, tempo=tempo, source_path=midi)
         for kind in FRAME_KINDS[invertible]}
     if voices == 2:
         return
@@ -167,4 +169,5 @@ def run_import(
         "--voices 3 layers CS2 onto the INVERTIBLE frame (a triple needs every pair "
         "octave-invertible), which --invertible false did not write; drop that flag")
     layer_cs2(imported=imported, name=name, harmonic_rhythm=harmonic_rhythm,
-              frame_dir=written[True], layer_rows=layer_rows, demos=demos, tempo=tempo)
+              frame_dir=written[True], layer_rows=layer_rows, demos=demos, tempo=tempo,
+              source_path=midi)

@@ -180,3 +180,50 @@ subject_stem:     prize_C_17_00
 
 **It is a record, not a promotion**, and it is not a template for putting sweeps here. Read #0503
 for what the pieces sounded like before drawing from it.
+
+## `_sources/` -- the files an import was made FROM
+
+The operator's own subject sources live here, flat rather than one-folder-per-frame, because a
+single source imports into BOTH frame kinds at once (invertible and line) and would otherwise have
+to be duplicated. Each file is named for the `--name` it was imported under, not for its tune.
+
+```
+_sources/scarborough4.{mid,note}    -> 3-4_4bar_bar_2v_line   (3/4, 4 bars, D dorian, 8 notes)
+_sources/yesterday.{mid,note}       -> NOT IMPORTED
+```
+
+They were moved here on 2026-09-21 from `subjects/custom/`, which was the wrong side of a line the
+operator drew on 2026-09-19: `subjects/` is the SWEPT library and its own readme says "nothing here
+is hand-authored", while `imported/` is where operator-written subjects belong. `custom/` was
+neither a frame folder nor swept output.
+
+**`yesterday` is an orphan source.** 4/4, 12 notes, C major, and it appears in no frame under
+`data/counterpoint/`. It was never imported. The file is kept because its `.note` header carries
+real provenance (an engraved lead sheet); importing it is the operator's call, not a repair.
+
+### The `scarborough` rows cannot be reproduced, and that is why this folder exists
+
+Four frames -- `4-4_1bar_bar_2v`, `4-4_1bar_bar_2v_line`, `4-4_2bar_bar_2v`, `4-4_2bar_bar_2v_line`
+-- record `source: scarborough`, a 4/4 import. **No 4/4 source survives anywhere in the tree**; the
+only Scarborough source here is the 3/4 one, which cannot have produced them. Their manifests now
+say so with `source_path: null, source_sha256: null` rather than implying a file that exists.
+
+The cause is that an imported manifest recorded a NAME and nothing else -- no path, no hash, and,
+unlike every swept frame, no `provenance.json` at all. So nothing in git said which file made a
+row, and the moment a source moved the import became unrepeatable. Since 2026-09-21
+`write_import` stamps `source_path` and `source_sha256` beside the name, and refuses a source
+outside the repository, so this cannot recur for a new import.
+
+### What the four `scarborough` frames record, and what they cannot
+
+`4-4_1bar_bar_2v`, `4-4_1bar_bar_2v_line`, `4-4_2bar_bar_2v` and `4-4_2bar_bar_2v_line` name
+`source: scarborough`, a 4/4 import. **No 4/4 source survives anywhere in the tree** -- the only
+Scarborough source here is the 3/4 one, which cannot have produced them. Those four imports are
+not reproducible today, and no edit to their manifests can make them so.
+
+They are left as they are, deliberately. `subject_source` is validated as a mapping of PLAIN-WORD
+strings (`subject_dcp_provenance._validated`), which refuses a hand-edited or foreign manifest --
+a path and a hex digest are neither, so widening that guard to carry provenance would weaken the
+check that keeps a foreign manifest out. Provenance therefore lives where the swept frames already
+keep it, in `provenance.json` beside the manifest; the four frames simply have none, and their
+absence is the honest record that their source is gone.
