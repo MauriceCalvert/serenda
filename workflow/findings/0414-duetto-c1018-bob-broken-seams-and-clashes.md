@@ -5,7 +5,7 @@ severity: medium
 disposition: open
 scope: episode.render_certified_exchange, episode.render_certified_arpeggio, episode.solver_pair, driver_pipeline._render_episodes
 rules: [L004, R015, D012]
-blocked_by: []
+blocked_by: [518]
 ---
 
 # Bob finds duetto C/1018 broken at two exchange seams and two clash-dense bars
@@ -65,3 +65,90 @@ The checker reports those as `parallel_perfect` warnings.
 
 - Whether (a) and (b) recur across the duetto pool or are specific to this subject.
 - Why no checker rule reports passage 3's bare-fourth two-octave drop.
+
+## THE REPRO IS DEAD, MECHANISM (a) IS MEASURED, AND THE FIX IS BLOCKED ON #0518 (2026-09-21)
+
+### The repro no longer exists. Do not spend a session on it.
+
+`prize_C_22_56` is **not in the committed library any more** (no row of any
+`data/counterpoint/subjects/*/subject_prizes.yaml` carries that stem; the library has been
+re-swept since #0377). The blind draw for `duetto C/1018` now lands on a different subject and
+the piece refuses at PLAN time, before a note exists:
+
+```
+64 walks of inventions over the 39-bar development span 3-41 met none of the four conditions:
+... the exhibition owes 3 exchange-capable panel(s) ... With 5 key arrival(s) splitting the span
+this needs at least 18 bars
+```
+
+That is `planner.development_walk`'s named L021 refusal, not a regression and not this finding.
+Nine other duetti in the same range compose clean (C/1014-1017, 1019-1021 -- 0 errors each), so
+the genre is healthy; only the named piece is gone. **Bob's four passages cannot be re-heard**,
+which is why the mechanism, not the piece, had to be measured.
+
+### Mechanism (a) RECURS, and the split is exactly where the finding said it would be
+
+`tools/probe_episode_seam_leap.py` (added with this entry) measures each episode's rep-0 leap:
+per voice, from its own last note before the episode to its own first note inside it, attributed
+to the realiser the trace names for rep 0. Ten duetti (C/1014-1021) and the twelve inventions
+(C/G/Am/Dm x seeds 1000-1002):
+
+| rep-0 realiser | duetto: seams / median / >12st | invention: seams / median / >12st |
+|---|---|---|
+| **certified exchange** | 32 / **5.0** / **6** | 8 / **5.0** / 1 |
+| transform | 20 / 8.0 / 2 | 66 / 5.0 / 9 |
+| compound carrier | 52 / 4.0 / 0 | -- |
+| **certified arpeggio** | 60 / **2.5** / **1** | 110 / 4.0 / 1 |
+
+Worst single seams: `du_1021` bar 24 v0 **79 -> 57 (-22)**, `du_1017` bar 10 v0 76 -> 57 (-19),
+`du_1021` bar 10 v0 84 -> 67 (-17). Every one a certified exchange. That is Bob's passage 3 --
+*"the upper voice drops two octaves ... and merges into the bass register"* -- reproduced on
+pieces he never saw, so (a) is a property of the mechanism and not of `prize_C_22_56`.
+
+### Root, and it is not "nothing bounds the leap"
+
+The certified arpeggio is **the only rep-0 realiser that reads the episode's arrival register at
+all** (`render_certified_arpeggio._register_frame` interpolates the band from the voice's arrival
+pitch). The certified exchange seats at `ctx.spec.opening_octave[voice]`
+(`render_certified_exchange._certified_exchange_output`) and the transform reps at their own
+planner octaves -- both **predecessor-blind**, which `register_authority.md` S1.2 names by
+file:line as the duetto-crash mechanism (*"the bar-4 episode opens it at C5
+(`EpisodeSpec.opening_octave`, planned from the tension arc at the episode's first bar,
+predecessor-blind)"*). The arpeggio's own docstring already refuses that field for a related
+reason. So the cure is not a bound on the leap -- a bound would only refuse candidates and drop
+the rep to the joint solve (L030) -- it is a **predecessor input to the seat**, which is the
+register authority's job.
+
+### Why it is BLOCKED on #0518, and not merely adjacent
+
+The exchange needs the same seam-interpolated band the arpeggio has, and that band's endpoints
+are #0518's subject. Its ARRIVAL half is settled and exact (the adjacent entry's planned line
+reproduces the realised pitch in 184 of 184 seams) -- but its DEPARTURE half is open, because the
+plan states no register for a cadence and dropping it was **refused by blind Bob** on 2026-09-21
+(invention C/1000, bar 27 -> 28 went +9 to +21: *"The peak is not reached. It is teleported
+to."*). Seating the exchange from the arrival ALONE is not an option either: it would give rep 0
+a seam-aware octave and leave every later rep at `opening_octave`, a cliff INSIDE the episode
+where there is none today. So the exchange's seat needs the whole interpolation, and the whole
+interpolation needs #0518 finished. `blocked_by: [518]`.
+
+Building it on `ctx.arrival` as it stands is explicitly refused: those endpoints are read out of
+`all_notes` today, which is `register_authority.md` S7's rejected alternative 5, and wiring a
+SECOND carrier into that breach while #0518 is open would double it.
+
+### Mechanism (b) -- not actioned, and why
+
+Bob's passages 1 and 2 (9 of 16 semiquaver slots dissonant; a passing F#3 held a crotchet as a
+minor ninth) are weak-beat dissonance DENSITY. Both producers -- the arpeggio's seat gate and
+`solver_pair._pair_dissonance_cost` -- price these as soft costs or warnings by D012, so the only
+levers are a new hard gate (which refuses candidates wholesale and drops reps to the joint solve)
+or a heavier weight in the objective. Both are the knob-reflex, and the first is the new checker
+rule this class must not get. It needs a producer-side design -- what the figuration is allowed
+to sound against a slot -- not a threshold, and it is not the seam mechanism this finding leads
+with.
+
+### Also checked and clear
+
+The `solver_pair` position-0 DP seed (it seeds `cost_map[0]` with both voices' first knots and
+tests no vertical there, so its crossing/unison vetoes only run from position 1) fires **not at
+all** on this pool: zero `voice_crossing` and zero `voice_unison` faults across all twenty-two
+composed pieces. It is a real hole and it belongs to #0472; it is not what Bob heard here.
