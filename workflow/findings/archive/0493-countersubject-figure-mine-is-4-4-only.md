@@ -2,7 +2,7 @@
 id: 493
 slug: countersubject-figure-mine-is-4-4-only
 severity: medium
-disposition: open
+disposition: implemented
 scope: counterpoint/cs_build
 rules: []
 blocked_by: []
@@ -160,3 +160,98 @@ The fix lives in `analysis.device.extract_countersubject_tables` and a regenerat
 it, because the composer only reads what the mine emits. The caveat in
 `cs_build_rhythm`'s docstring was corrected in the same commit: it had the two halves the wrong way
 round, calling the pooled sibling tables the safe side.
+
+## Resolution (2026-09-21) -- the key is the BEAT, and the metre split is a measured negative
+
+**The three p-values reproduce**, on the corpus as rebuilt 2026-09-21, from an independently
+written stratified label-permutation test (n-weighted TVD, 20000 shuffles, labels shuffled WITHIN
+each stratum). The statistic matches the step-1 run to three decimals, so it is the same test, not
+merely a similar one; the population also reproduces exactly (54 windows of 78, 420 whole beats,
+skips 23 / 1, 183 of them 4/4).
+
+| test | table | 3/4 vs 4/4 | 3/4 + 2/4 vs 4/4 | step 1 |
+|---|---|---|---|---|
+| T1 | `beat_attacks` | wTVD 0.334, p = 0.0309 | wTVD 0.334, **p = 0.0073** | 0.0326 / 0.0078 |
+| T2 | `figures_by_attacks` | wTVD 0.227, **p = 0.0061** | wTVD 0.213, **p = 0.0062** | 0.0073 / 0.0053 |
+| T3 | `beat_patterns` | wTVD 0.154, p = 0.2039 | wTVD 0.149, p = 0.1550 | 0.2116 / 0.1557 |
+| C | answer bucket alone | wTVD 0.176, p = 0.1184 | -- | 0.1187 |
+
+Every test lands on the same side of Bonferroni 0.0167 as it did. So the filter WAS on the wrong
+table, exactly as step 1 said.
+
+### What step 1 had not tested, and it is the bigger half
+
+The finding's open item 3 framed the owed ruling as *which KEY each table takes, per table*, with
+the pattern table wanting more pooling and the other two wanting less -- two keys pulling opposite
+ways. **One key resolves both**, because the two pulls are about different variables. A fourth
+pre-specified pair of tests (`output/f0493_measure/PREDICTIONS.md` R5, alpha 0.05/2), crotchet
+beats against every other beat WIDTH:
+
+- `beat_attacks`, stratified by answer bucket: wTVD 0.299, **p < 0.0001** (n 176/244).
+- `figures_by_attacks`, stratified by attack count: wTVD 0.157, **p = 0.0086** (n 176/244).
+
+No wonder: a 2-sixteenth quaver beat cannot hold more than two attacks on the 16th grid while a
+12-sixteenth beat routinely holds four. The census by width is 4 -> 244, 2 -> 62 (3/8), 8 -> 50
+(2/2, 3/2, 4/2), 6 -> 45 (12/8, 6/8, 9/8), 3 -> 14 (6/16, 12/16), 12 -> 5 (6/4). **176 of the
+mine's 420 beats were being pooled into distributions they are not commensurable with** -- a
+defect neither the finding nor step 1 had named, and larger in reach than the 61 crotchet beats the
+metre filter was discarding.
+
+So all three per-beat tables now take the SAME key and it is the beat: the selection in
+`extract_countersubject_tables._beat_tables` is `CsWindow.beat == a crotchet`, and
+`meta.beats_by_beat_width` states every width so the unread beats are named rather than hidden.
+`beat_patterns` 167 -> 227 recorded patterns; `beat_attacks` and `figures_by_attacks` 420 -> 244
+beats. `meta.beats_4_4` became `meta.beats_crotchet`. Nothing else moved: `strong_attack_verticals`,
+the skeleton tables, `note_moves`, `note_turns` and `leap_sizes` are not per-beat count tables and
+are unchanged.
+
+### The metre split inside the crotchet class: DO NOT re-propose it
+
+It is real (T1/T2 above, and not the answer's doing at p = 0.12) and the corpus cannot pay for it.
+Splitting the 244 crotchet beats 183 (4/4) against 61 (3/4 + 2/4) gives a minority table with
+
+- `beat_attacks[0]` **EMPTY** (n = 0) -- a block `cs_build_table._counts` refuses outright,
+- `figures_by_attacks[0]` n = 1, `beat_attacks[3]` n = 5, `figures_by_attacks[1]` n = 7,
+  `beat_attacks[1]` n = 10,
+
+against a majority table whose thinnest blocks are `figures[0]` n = 3 and `beat_attacks[0]` n = 6.
+The pre-registered falsifier -- every minority cell at n >= 10, which would have made the split
+payable and obligatory -- did not fire in 4 of 10 blocks and failed outright in one. A 3/4 line's
+figures and attack counts are therefore still crotchet-pooled. That is the ANSWER, not an open
+question: it needs more corpus, not more design.
+
+### Confirmed
+
+Three error-clean pieces, each carrying an inversion entry (the compose-time reach of the
+construction, `inversion_counter._construct`): invention C seed 1000 (37 bars, 0 errors), duetto Am
+seed 1000 (48 bars, 0 errors), sinfonia F seed 1000 (31 bars, 0 errors). The finding's own repro now
+composes as well -- a 3/4 invention on the imported 4-bar subject, 43 bars, pinned from a brief
+carrying `metre`, `subject_length_bars`, `subject_stem` and `subject_library: imported`; its one
+checker error (bar 42, `unwarranted_chromatic`) reproduces identically on the previous table and is
+not this change's. `workflow/runbook.md` 6b and `data/counterpoint/imported/_readme.md` both still
+said an imitative piece could not be composed outside 4/4; both were corrected.
+
+### Bob, and why his two refusals do not end this change
+
+Blind reads of the invention and the sinfonia both came back **NOT FIT**, and neither refusal is
+fault-scoped to anything this change can reach. The mine supplies a constructed line's attack
+COUNT per crotchet beat, which 16th SLOTS it strikes and which FIGURE name the beat takes; it
+supplies no pitch, no register and no spacing. Its one compose-time reach is
+`inversion_counter._construct`, the free counter-line of an inversion entry -- bar 13 in the
+invention, bar 11 in the sinfonia.
+
+  * Invention: bars 22-27 (episodes that present the same leaping surface as the subject), bar 35
+    (the dominant pedal mills about), bars 7 and 21 (a bass entry buried in the upper voice's
+    octave), the subject's own C-C-C close, bars 3/10/29 verbatim, register pokes at bars 5 and 11.
+    Roots in `src/episode/`, the frozen library subject, entry seating and the seat ledger -- the
+    compose log warns about the bar 29 seat repeat itself. **Not one fault at bar 13.**
+  * Sinfonia: the two upper voices converging onto the same pitch at bars 5, 6 and 7, the bass
+    inside the tenor at bars 14, 27 and 30, an E-flat over a held D at bar 21, a hollow final
+    chord. His own root -- *'the upper two voices are being written against a shared chord rather
+    than against each other'* -- is vertical placement, and is the sentence already on record from
+    the register campaign's blind reads. **Not one fault at bar 11.**
+
+Both verdicts reproduce the genre's standing faults (#0496, #0503 and the W5/W7 campaign), not a
+regression. The confirmation this change is entitled to is the one it got: the table diff lands
+cell for cell on the numbers predicted before the run, and three pieces that each draw a
+constructed counter-line compose error-clean.
