@@ -491,13 +491,45 @@ FOLLOWER IS, since a delayed entry's follower now sounds its whole statement ins
 notes of seven. So the sets those manifests record are certified against a gate that no longer
 exists.
 
-**Size of the divergence, and its shelf life.** It was measured at 49 recorded offsets refused
-on the self half, then corrected to **98** once `entry_planner_mirror`'s mirror offsets were
-counted -- the first figure read only half the population. **Both predate #0500 and neither has
-been re-measured since it landed.** Re-measure before planning the sweep; do not quote 98.
+**Size of the divergence -- RE-MEASURED 2026-09-21 after #0500, and it is 16x what was in
+circulation.** The old figures (49, then 98) counted only the offsets the manifests record that
+the live gate now REFUSES. They never counted the far larger half: the offsets the live gate now
+ADMITS that no manifest records. Both halves, every row of all six frames, rebuilt through
+`pair_from_survivor` and re-run through the sweep's own `viable_stretto_offsets` /
+`inversion_stretto_offsets`:
+
+| frame | rows | offsets recorded | offsets live | gained | lost |
+|---|---|---|---|---|---|
+| `4-4_1bar_bar_2v`      | 500 | 172 | 568 | 437 | 41 |
+| `4-4_1bar_bar_2v_line` | 512 |  82 | 541 | 482 | 23 |
+| `4-4_1bar_bar_3v`      | 391 | 133 | 425 | 322 | 30 |
+| `4-4_2bar_bar_2v`      | 500 |   7 | 100 |  95 |  2 |
+| `4-4_2bar_bar_2v_line` | 500 |   7 |  79 |  73 |  1 |
+| `4-4_2bar_bar_3v`      | 199 |   5 |  43 |  39 |  1 |
+| **total**              |     | **406** | **1,756** | **1,448** | **98** |
+
+So the divergence is **1,546 offsets**, not 98. The 98 reproduces exactly -- it is the LOST
+column and it has not moved since it was measured -- but it is one sixteenth of the change.
+
+**W7's own projection is also stale, and in the other direction.** `algorithmic_fingerprints.md`
+W7 records prizes `33 / 13 / 0 / 0 / 0 -> 94 / 48 / 4 / 1 / 1` on the tail-clause relaxation.
+Under the live certifier the five are **73 / 43 / 1 / 0 / 0** (and the sixth frame,
+`4-4_1bar_bar_3v`, 26 -> 59). **"Every 2-bar frame is off zero" no longer holds**: two of the
+three 2-bar frames are back at zero and the third holds one prize. The mover is #0509's lockstep
+class, which did not exist when W7 measured -- 230 lockstep refusals in `4-4_2bar_bar_2v_line`'s
+self pass alone. Prizes are a conjunction of four capabilities, so they can fall while offsets
+rise; both readings are of the same gate.
 
 **The instrument** is `tools/probe_stretto_gate.py`, verified against the live certifier at 0
 disagreements over ~8k offsets.
+
+**One thing the sweep must ALSO gate on, measured here (#0496).** The prize stratum is
+developmentally barren far more often than the ordinary one: on `4-4_1bar_bar_2v` **10 of 33
+prizes (30 %)** and on `4-4_1bar_bar_2v_line` **8 of 13 (62 %)** give the episode planner ONE
+distinct material, against 19 % of the `subjects:` rows -- and it is the self-stretto that
+carries it (36.6 % vs 15.2 % one-material with and without a certified self-delay). A re-sweep
+that raises self-stretto counts 4x without gating on the zone split will make this worse, not
+better. Instrument: `tools/probe_subject_zones.py`. Full analysis in #0496.
 
 **It is EAR-GATED, and the ear cost is to be paid ONCE.** The operator's #0519 ruling folds this
 re-sweep into the W7 re-sweep for exactly that reason, so it is not a separate audition. The

@@ -1224,7 +1224,18 @@ frame (60.9 %) and the straddle clause the 2-bar (66.9 %).
 **The tail clause is relaxed (operator ruling 2026-09-21).** Straddle and the half-span
 tightness bound are untouched. On the rows ALREADY COMMITTED, with no re-sweep, prizes go
 **33 / 13 / 0 / 0 / 0 -> 94 / 48 / 4 / 1 / 1** across the five frames: every 2-bar frame off
-zero, which is this item's founding problem. Corroborated on the corpus -- Bach's own duetto
+zero, which is this item's founding problem.
+
+> **CORRECTED 2026-09-21, later the same day (#0496).** That projection was measured before
+> #0500 and #0519 landed. Against the LIVE certifier the five frames now hold
+> **73 / 43 / 1 / 0 / 0** prizes (and the sixth, `4-4_1bar_bar_3v`, 59 against its manifest's
+> 26), so **"every 2-bar frame off zero" no longer holds** -- two of the three are back at
+> zero and the third holds one. #0509's lockstep class is the mover: 230 lockstep refusals in
+> `4-4_2bar_bar_2v_line`'s self pass alone, a class that did not exist when the line above was
+> measured. OFFSETS moved the other way -- the six frames' manifests record 406 stretto offsets
+> where the live gate returns 1,756 (1,448 gained, 98 lost) -- because a prize is a conjunction
+> of four capabilities and can fall while offsets rise. Both readings are of one gate. The
+> re-sweep this obliges is tracked in `workflow/todo.md`. Corroborated on the corpus -- Bach's own duetto
 subjects went from 2 of 23 self-delays admitted to 14 of 23, all three now admitting one, and
 his invention subjects from 36 of 39 to 38 of 39.
 

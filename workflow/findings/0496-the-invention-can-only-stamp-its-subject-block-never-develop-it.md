@@ -5,7 +5,7 @@ severity: high
 scope: the invention's DCP subject frame (4-4_{1,2}bar_bar_2v_line) and what the W2 exhibition ledger can therefore owe
 disposition: open
 rules: []
-blocked_by: [500, 509, 511]
+blocked_by: []
 ---
 
 # The invention's subject is welded to its countersubject as a two-bar block it can only transpose and stamp
@@ -145,9 +145,194 @@ relaxed by operator ruling. The straddle rule and the half-span bound are untouc
 
 Effect on the committed rows, no re-sweep: prizes **33 / 13 / 0 / 0 / 0 -> 94 / 48 / 4 / 1 / 1**
 across the five frames. **Every 2-bar frame is off zero**, which is W7's founding problem.
+
+> **SUPERSEDED 2026-09-21, later the same day.** Re-measured against the live certifier after
+> #0500 and #0519 landed, the five are **73 / 43 / 1 / 0 / 0**, so *"every 2-bar frame is off
+> zero"* no longer holds -- two of the three are back at zero. #0509's lockstep class, absent
+> when the line above was measured, is the mover. See section 4 of the 2026-09-21 measurement
+> below and the re-sweep entry in `workflow/todo.md`.
 Corroborated on the corpus: Bach's own duetto subjects went from 2 of 23 self-delays admitted to
 14 of 23, and all three now admit one (`data/mined/duetti/stretto_alignment.yaml`).
 
 The manifests are now STALE -- they record certified sets the old gate produced -- so a re-sweep
 and promotion is owed, and that is ear-gated (blind Bob on the `.note`, then the operator's blind
 ranking). Full analysis: `docs/Tier3_Design/algorithmic_fingerprints.md` section 4, W7.
+
+> **REHOMED 2026-09-21 to `workflow/todo.md`**, so it does not retire with this finding. That
+> entry carries the state, the instrument and the re-measured divergence (**1,546 offsets, not
+> 98** -- the 98 is only the LOST half); do not restate the obligation here.
+
+---
+
+## MEASURED 2026-09-21, first session after the block lifted -- the premise is REFUTED and the root is not where this finding put it
+
+Blocked on #0500 / #0509 / #0511, all now closed. Baselines recomposed on master's tip in
+`serenda-wt/f0496-develop` (`--mechanical --no-pdf --no-annotate`), both **0 errors**:
+`invention C/1000` (37 bars, 643 notes, 8 warnings) and `duetto G/1005` (49 bars, 732 notes,
+2 warnings). Everything below is measured on those two surfaces, the corpus DB, and all six
+committed library frames.
+
+### 1. The title is wrong. It is the ONE-BAR subject that cannot be developed, not the two-bar one
+
+An episode is *"a sequence of transposed repetitions of a paired skeleton"* cut from one of the
+subject's four zones (`episode/_readme.md`; `episode_planner_skeleton.extract_all_skeletons`,
+`episode_planner_material.skeleton_for`). Which zones EXIST is decided by
+`pair_export.subject_zones` from the row's own `kopfmotiv_notes`, and a zone holding fewer than
+two notes in either voice is not viable. `inverted_kopfmotiv` is the head read upside down, so
+the count that matters is DISTINCT MATERIALS -- head / spin / close -- and 1 means the piece has
+exactly one object and can only transpose it.
+
+Every row of every committed frame, through `pair_from_survivor` then the planner's own
+`_zone_viable` (`tools/probe_subject_zones.py`, new here):
+
+| frame | stratum | rows | ONE MATERIAL |
+|---|---|---|---|
+| `4-4_1bar_bar_2v`      | prizes   |  33 | **10 (30.3 %)** |
+| `4-4_1bar_bar_2v`      | subjects | 500 | 96 (19.2 %) |
+| `4-4_1bar_bar_2v_line` | prizes   |  13 | **8 (61.5 %)** |
+| `4-4_1bar_bar_2v_line` | subjects | 500 | 98 (19.6 %) -- 2 of them viable in NO zone at all |
+| `4-4_2bar_bar_2v_line` | subjects | 500 | **0 (0.0 %)** |
+| `4-4_2bar_bar_2v`      | subjects | 500 | 0 |
+
+**The 2-bar frames are never barren; the 1-bar frames are barren in one row in five, and in the
+PRIZE stratum in one row in three to two in three.** This finding, its `## Repro`, and three
+prior sessions all pursued the 2-bar block. The 2-bar block is the only one that always has
+something to develop.
+
+### 2. The duetto and the invention do NOT share a root. They are dissociated, each way round
+
+The convergence is real as a SYMPTOM and false as a cause. The two pieces fail on opposite
+halves, and swapping the diagnoses falsifies each:
+
+| | `invention C/1000` | `duetto G/1005` |
+|---|---|---|
+| drawn row | `subject_C_10_299` (12 notes, head 3) | `prize_C_24_02` (7 notes, head **5**) |
+| distinct materials | **3** (all four zones viable) | **1** (`kopfmotiv` + its inversion only) |
+| episode zones actually spun | kopf 2 / kadenz 2 / fortsp 2 / inv 2 -- **even over all four** | **11 of 13 `kopfmotiv`**, 2 inverted |
+| `L1 Exhibition` | `[inversion@None bar 13]` -- **ONE combination** | six: 3 exchanges, inversion, mirror stretto, stretto |
+| row certifies | `stretto_offsets: []`, `inversion_stretto_offsets: []`, `invertible_at: [8]` | self 1/2, mirror 1/2, `invertible_at: [8, 10, 12]` |
+| bars in a note-for-note repeated class | 2 of 37 (5.4 %) | 8 of 49 (16.3 %) |
+
+The invention has zone WEALTH and ledger POVERTY. The duetto has ledger WEALTH and zone POVERTY.
+Neither diagnosis transfers.
+
+**The duetto's mechanism reproduces Bob's sentence exactly.** He refused it blind with *"bars 3,
+9 and 16 note-for-note identical in both voices"*. Signing each bar as both voices' (midi
+sequence, onset+duration sequence) returns the class **[3, 9, 16, 42]** -- his three bars and a
+fourth. `prize_C_24_02` is degrees `[1,2,3,1,5,5,5]` with a 5-note head, so its spin zone is one
+note and its close zone is one note; the planner has the head and nothing else, and 11 of 13
+episodes spin it.
+
+**The invention's mechanism is the ledger, not the material.** `build_ledger` can hold only what
+`DeviceSchedule` deploys and the pair certifies. `invention.yaml` declares no device schedule, so
+`deploy_exchange = ()` and `deploy_mirror_stretto = False`: its ledger can contain inversion and
+self-stretto and nothing else. Its frame's manifest certifies a self-stretto for **14 of 500**
+rows (2.8 %). So ~97 % of invention seeds get a ledger of exactly one combination -- which is the
+`L1 Exhibition` line this finding quoted, explained without reference to the subject's material.
+
+### 3. Repetition is NOT the invention's fault, and the duetto's is a SHAPE, not a rate
+
+Bar-object identity (both voices, note for note) over the corpus, through `voice_rows`:
+
+| population | bars in a repeated class | longest repeated SEGMENT |
+|---|---|---|
+| Bach, 15 inventions | 26 of 508 (**5.1 %**) | 0 bars in 11 of 15; max 3 |
+| Bach, 4 duetti | 80 of 369 (**21.7 %**) | 0, 1, 7, **16** |
+| ours, `invention C/1000` | 2 of 37 (**5.4 %**) | **1** |
+| ours, `duetto G/1005` | 8 of 49 (**16.3 %**) | **1** |
+
+Our invention sits on Bach's invention rate. Our duetto sits INSIDE Bach's duetto range, so the
+rate is not the fault. What is outside is the shape: Bach's duetto repeats come in RUNS -- BWV
+803 reprises 16 consecutive bars, BWV 805 seven -- because they are reprises. Ours are **eight
+repeat-pairs, every one an isolated single bar**, four times BWV 802's isolated-bar density
+(0.163/bar against 0.041). *"Runs of ONE"* is also #0513's finding on the cello prelude; this is
+the second genre to state it, and it is a description of stamping rather than of returning.
+
+### 4. WHY the prize stratum is the barren one: the self-stretto selects for it
+
+On `4-4_1bar_bar_2v`'s 500 `subjects:` rows, split by what the row certifies:
+
+| | rows | one material |
+|---|---|---|
+| WITH a certified self-stretto | 93 | **34 (36.6 %)** |
+| without | 407 | 62 (15.2 %) |
+| WITH a mirror stretto | 68 | 14 (20.6 %) |
+| without | 432 | 82 (19.0 %) |
+
+**2.4x, and on the line frame 2.7x (50.0 % against 18.7 %). The mirror stretto and the
+invertibility distances show no effect at all -- it is the self-delay alone.** W7 already
+measured the mechanism from the other side: a self-strettable subject is one that lands on its
+own onset lattice at every delay, which wants few distinct note values and a long opening. That
+is the same shape that makes `subject_zones` hand the head everything.
+
+So this finding's own closing sentence -- *"the certified set is selected for frictionlessness"* --
+is correct and now has a number on it, but it points at the ZONE SPLIT, not at the device list.
+
+### 5. Bach's own subjects pass our zoner, so the zoner is not the defect -- the LIBRARY is
+
+Bach's measured invention and duetto subjects, cut from the corpus at the T1 onset length and put
+through `subject_import_zones.head_notes` + `pair_export.subject_zones`:
+
+    BWV 773  36 notes  head 6  (6, 25, 36)   3 materials
+    BWV 774  12 notes  head 3  (3,  8, 12)   3
+    BWV 775  12 notes  head 3  (3,  8, 12)   3
+    BWV 779   6 notes  head 2  (2,  4,  6)   3
+    BWV 781   9 notes  head 2  (2,  6,  9)   3
+    BWV 803  13 notes  head 3  (3,  9, 13)   3
+    BWV 805  48 notes  head 6  (6, 34, 48)   3
+    BWV 772   8 notes  head 6  (6,  7,  8)   1
+    BWV 804   3 notes  head 2  (2,  2,  3)   1   (a 3-note subject cannot hold three zones)
+
+**7 of 9 zone to three materials.** Bach's heads are 2-6 notes of subjects 6-48 notes long. Ours
+are 5 of 7. The formula is not what fails; what it is given is.
+
+And the head length is not derived on our rows either: a composed row's zones are truthful, so
+`kopfmotiv_end` is the GESTURE's own head (`gesture_compose`, `Subject.zones`).
+`prize_C_24_02`'s recipe is `arpeggio(0, 1, 2, 0, 4)+seq(x4)+arpeggio+close(1/4)` -- a five-note
+arpeggio head on a seven-note subject. Nothing bounds a composed head against the subject's total
+note count, and on a 1-bar frame there are only 6-12 notes for it to eat.
+
+### 6. The smallest correct seam, and why this session did not build it
+
+**`counterpoint.gesture_compose._draft` must refuse a draft whose fortspinnung or kadenz zone
+holds fewer than two notes** -- beside `is_legal` and `arrives` in the same retry loop, a refusal
+at the point of construction rather than a repair afterwards (no "fixer"; fix at source). Every
+alternative is worse:
+
+- moving the zone FORMULA is refused: `subject_import_zones` records that the head boundary
+  drives `derive_answer_type`, so it changes the answer every piece sounds;
+- teaching the episode planner to vary what it spins when only one zone exists is a knob -- it
+  would alternate head and inverted head to hide the poverty, not remove it;
+- a deeper sweep is refused by this finding's own history (#0497, #0503).
+
+**It is not built here because it is a LIBRARY change: it only reaches the music through a
+re-sweep and a promotion, and that is ear-gated and already owed.** The six-frame re-sweep is
+tracked in `workflow/todo.md` (rehomed 2026-09-21); this session re-measured its divergence there
+and added the zone gate to what that sweep must gate on. Building the refusal without the sweep
+would change nothing audible; building both without the ear would spend the audition this
+finding's fix has to pass.
+
+### 7. The invention half is an OPERATOR RULING, and it is W7's fork, unchanged
+
+`invention.yaml` deploys no exchange and no mirror stretto, and `stretto: optional` rests on the
+2026-08-16 ruling *"inventions are not stretto pieces; stretto is fugal -- reserve it for the
+fugue."* Under the live certifier the invention's own frame certifies a mirror stretto for **292
+of 512** rows (57 %) and a self-stretto for 92 (18 %), against the manifest's 52 and 27. So the
+devices Bob heard missing are certified and deliberately not deployed. Turning either on
+contradicts a standing ruling and is exactly W7's declared fork; the corpus is not neutral on it
+(`entry_spacing.yaml`: 23 entry PILES across 13 of Bach's inventions, 13 of them at the
+exposition, a pile being a gap at or under the subject's length), but the corpus is a diagnostic
+here, not the work item.
+
+### 8. Outstanding, carried not filed (the operator must approve a finding and he is asleep)
+
+- **2 rows of `4-4_1bar_bar_2v_line` are viable in no zone at all** and abort the whole compose
+  through `extract_all_skeletons`' assertion, which names neither the row nor the frame. Drawable
+  by seed. The correct repair is the same construction-time refusal as S6, so it is the same work.
+- **`episode_material.yaml`'s `free: 78 of 89` cannot be read as an answer** and its own caveat
+  says so: the matcher is semitone-exact and Bach sequences diatonically. The diatonic matcher is
+  still owed (W6) and no measurement here needed it, but nothing in the campaign should quote that
+  78 until it lands.
+- **Doc drift repaired in this commit**: `algorithmic_fingerprints.md` W7's prize projection
+  (`-> 94 / 48 / 4 / 1 / 1`) and its claim that every 2-bar frame is off zero are refuted by the
+  live certifier and are corrected there and in `workflow/todo.md`.
