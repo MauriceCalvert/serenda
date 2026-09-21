@@ -110,6 +110,18 @@ def register_fits(
     return all(lo <= p <= hi for p in pitches)
 
 
+def line_pitches(*, first_degree: int, pitch_levels: list[int], key: str,
+                 first_octave: int) -> list[int]:
+    """Every note of a line anchored at (*first_degree*, *first_octave*) in *key*, in MIDI.
+
+    ONE statement of the pitch-level arithmetic (A007): `pl_anchored_octaves` ranks candidate
+    octaves with it, and `entry_line_seats` asks it which octaves put the whole line on the
+    instrument at all. Contour is the line's own -- every note's position is the anchor's plus
+    the pitch level's offset from the first (L025)."""
+    base: int = first_octave * 7 + (first_degree - 1)
+    return [_midi_at_pos(pos=base + pl - pitch_levels[0], key=key) for pl in pitch_levels]
+
+
 def pl_anchored_octaves(
     degrees: list[int],
     pitch_levels: list[int],
@@ -148,20 +160,15 @@ def pl_anchored_octaves(
         )
     centre: int = (lo + hi) // 2 if first_target is None else first_target
 
-    def line_pitches(first_octave: int) -> list[int]:
-        base: int = first_octave * 7 + (degrees[0] - 1)
-        return [
-            _midi_at_pos(pos=base + pl - pitch_levels[0], key=key)
-            for pl in pitch_levels
-        ]
-
     # Ranking: a register is a soft hint (L003) but the anchor target --
     # when given -- encodes a vertical relationship to the other voice,
     # which matters more than per-voice register fidelity. Tessitura
     # breaches outrank both (#0018).
     candidates: list[tuple[int, int, int, int]] = []  # (cap, |first-centre|, excess, octave)
     for o in range(MIDI_OCTAVE_MIN, MIDI_OCTAVE_MAX + 1):
-        pitches: list[int] = line_pitches(first_octave=o)
+        pitches: list[int] = line_pitches(
+            first_degree=degrees[0], pitch_levels=pitch_levels, key=key, first_octave=o,
+        )
         excess: int = sum(
             max(0, lo - p) + max(0, p - hi) for p in pitches
         )

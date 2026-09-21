@@ -3,8 +3,28 @@
 
 State is the per-span placement VECTOR (one seat per sounding voice); a Viterbi over the span
 chain finds the minimum-cost placement. Costs are CO-EQUAL unit costs in semitones (no weights,
-D016): node = sum |seat - home_seat| (+ event target), edge = seam displacement between spans
-sharing a voice. The tie-break is the TOTAL lexicographic order (total_cost, seat-sum,
+D016): node = sum |seat - home_seat| (+ event target, + whatever the window sounds ABOVE the
+frame's apex ceiling), edge = seam displacement between spans sharing a voice PLUS the change in
+their SEPARATION.
+
+The ceiling term is the apex-supremacy obligation priced where the seat is CHOSEN. It used to be
+checked only afterwards, by `plan_invariants_register`, and repaired by the ladder -- and the
+ladder's first rung drops the top candidate from EVERY span, which was harmless while a span had
+one candidate and is a demolition once it has three: invention C/1000, one apex breach of a
+single semitone at bar 16, came back from rung 1 with nine seam-reach violations and refused.
+A seat the plan cannot prove is not a seat to take (L030); the ladder repairs what no choice
+could have avoided, not what the chooser was blind to.
+
+REFUTED, and recorded so it is not re-proposed: an EDGE term pricing the change in the two
+voices' SEPARATION -- Bob's *"nothing keeps the gap between the hands steady"* (#0466) read
+literally as a cost. It was built and measured. The seats quantise to root octaves, so a gap can
+only be 12 or 24; the frame's mined homes are 15.5 apart, so in a key whose roots fall either
+side of them the two hands round in opposite directions and the natural gap is 12. Forcing 24
+there costs the upper voice a whole octave: on invention C/1000 the G area went from (67, 55) to
+(79, 55), and v0's bar-16 subject then sounded to 86 against an apex ceiling of 85 -- a plan the
+ladder could not prove and, after its first rung, nine seam-reach violations and a refused seed.
+The gap is an OUTCOME of where each hand lives, not an input. Steadiness comes from the seat
+obeying the plan, which is S4's work, not from pinning the plan's gap. The tie-break is the TOTAL lexicographic order (total_cost, seat-sum,
 index-sum) -- all three additive, so Viterbi keeps optimal substructure and the result matches
 brute-force exactly (E005 property test). Deterministic, integer, RNG-free (A005). A tacet gap
 (a voice absent between two spans) has NO seam edge -- re-entry is an entry event, not a
@@ -14,7 +34,8 @@ and bars no span covers stay None (TACET, never forward-filled).
 import itertools
 from fractions import Fraction
 
-from common.domain import EntrySpec, EpisodeSpec, FigurationSpec, HarmonicGrid, Scoring
+from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, GeneratedSubjectPair,
+                           HarmonicGrid, Scoring)
 from common.domain_register import BarWindow, RegisterEvent, RegisterFrame, RegisterScript
 from planner.register_script_costs import DPSpan, build_dp_spans
 
@@ -28,6 +49,8 @@ def _span_value(span: DPSpan, state: tuple[int, ...],
     node = sum(abs(seats[v] - span.home_seat[v]) for v in span.voices)
     node += sum(abs(seats[v] - span.event_target[v])
                 for v in span.voices if v in span.event_target)
+    node += sum(max(0, span.window[v][seats[v]][1] - span.ceiling[v])
+                for v in span.voices if v in span.ceiling)
     return (node, sum(seats.values()), sum(state))
 
 
@@ -78,11 +101,17 @@ def _backtrack(*, spans: tuple[DPSpan, ...], tables: list[dict]) -> tuple[dict[i
 
 def solve_register_script(*, frame: RegisterFrame, events: tuple[RegisterEvent, ...],
                           figurations: list[FigurationSpec], entries: list[EntrySpec],
-                          episodes: list[EpisodeSpec], grid: HarmonicGrid, scoring: Scoring,
-                          total_bars: int, bar_length: Fraction) -> RegisterScript:
-    """Solve the whole-piece per-bar per-voice register script over the span chain."""
+                          episodes: list[EpisodeSpec], grid: HarmonicGrid | None,
+                          scoring: Scoring, total_bars: int, bar_length: Fraction,
+                          pair: GeneratedSubjectPair | None = None) -> RegisterScript:
+    """Solve the whole-piece per-bar per-voice register script over the span chain.
+
+    The solved WINDOWS depend on the span chain and the frame alone -- `events` is carried onto
+    the script for the ledger and the window() guard, and no cost reads it -- which is why the
+    entry seat can solve this before the harmonic grid the gather event is read from exists."""
     spans = build_dp_spans(frame=frame, figurations=figurations, entries=entries,
-                           episodes=episodes, grid=grid, scoring=scoring, bar_length=bar_length)
+                           episodes=episodes, grid=grid, scoring=scoring, bar_length=bar_length,
+                           pair=pair)
     chosen = solve_placements(spans)
     return assemble_script(spans=spans, chosen=chosen, events=events, scoring=scoring,
                            total_bars=total_bars)

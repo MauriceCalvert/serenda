@@ -856,6 +856,18 @@ escalation reference), **already-scheduled** (named stage), or **permanent revie
 7. **Generalising `reseat_cadence_seams`** into a smarter cadence fixer — already condemned in
    `planner_authority_rejected.md` §2 (it can only silence D013 by making the music worse).
    This design deletes it instead.
+8. **A DP edge term pricing the change in the two voices' SEPARATION** — the literal reading of
+   blind Bob's *"Nothing keeps the gap between the hands steady ... I hear no plan in the
+   register"* (#0466) as a cost. BUILT AND MEASURED, 2026-09-21, then removed. Harm: the seats
+   quantise to root octaves, so an inter-hand gap can only be 12 or 24 semitones, while the
+   frame's mined homes are 15.5 apart — in a key whose roots fall either side of them the two
+   hands round in opposite directions and the natural gap is 12. Holding it at 24 costs the
+   upper voice a whole octave: on invention C/1000 the G area went from `(67, 55)` to
+   `(79, 55)`, its bar-16 subject then sounded to 86 against an apex ceiling of 85, and the
+   plan became unprovable. **The gap is an outcome of where each hand lives, not an input**, and
+   the steadiness the ear asks for is the SEAT obeying the plan (S4) — not a constant in it. The
+   negative result is written into `register_script_solve`'s docstring where the term would
+   otherwise be re-proposed.
 
 ---
 
@@ -960,7 +972,14 @@ M008/M009 govern the new modules (technique-named, ≤ 80 SLOC).
   familiar; its four patched behaviours are *predictions* of the script, verified per case).
 - **S3 — the episode path.** Episode register planned per-span from the script (not one band
   at `gap_start`); seats read it; ledger proves every rep and boundary seam; delete
-  `reseat_rep_seams`. S3's stage analysis must also close the **pedal-rep mid-rep crossing**
+  `reseat_rep_seams`. **Its FIRST obligation, added 2026-09-21 (#0515): the episode span's own
+  window.** S1 gave every imitative span the authored placeholder `_DEFAULT_REACH = (2, 2)`,
+  and #0514 replaced the ENTRY half with the line's real extent; the episode half is still the
+  placeholder, so the two spans compare across different candidate sets and different home
+  conversions and the chain lands an octave apart at their seam (8 measured `reach ... 12 > 10`
+  rows over twelve inventions). **This is why S3 precedes S4 and the order is not negotiable**:
+  an entry seated from a plan whose neighbours are fiction lands where the episode beside it
+  does not agree. S3's stage analysis must also close the **pedal-rep mid-rep crossing**
   hole (§6.5): the pedal line is taken *instead of* the pair solve and so bypasses its
   crossing veto, and boundary-vertical ledger rows do not see a mid-rep cross under
   overlapping windows — add the concurrent-window separation row for pedal spans, or route
@@ -972,7 +991,14 @@ M008/M009 govern the new modules (technique-named, ≤ 80 SLOC).
   — without it the S0-S8 plan contains **zero** distinct-body acceptance case: the duetto
   genre is `consort: harpsichord`, one body, two hands (§6.9).
 - **S4 — entries as events.** Exposition + development entries placed from the script with
-  ledger proofs; delete the entry reseat and the render-ahead grid search. (This changes CS
+  ledger proofs; delete the entry reseat and the render-ahead grid search. **Its plan side
+  landed 2026-09-21 (#0514): the entry span now covers the PAIR and states the material's real
+  extent, so there is a plan worth obeying.** The pre-code analysis this stage owes — what
+  `_search_anchor_grid` buys BESIDES register — is done and recorded in #0466: the stretto
+  DELAY selection and the E010 residual-fault report are kept (the delay dimension is the only
+  in-context clang gate on a subject-vs-itself overlap); the `lead_drop` x `cs_anchor` octave
+  dimensions, and the `crossing` / `muddy` / `inverted` tiebreakers that priced register
+  overlap, are what the plan replaces. Blocked on S3 (#0515) and on #0516's apex arithmetic. (This changes CS
   anchor selection too — flagged: it needs its own analysis of what, besides register, the
   grid was buying; that analysis is part of this stage, before code. Pre-mortem widening,
   2026-08-27: the grid ALSO owns **stretto delay selection** — `_stretto_delay_candidates` +

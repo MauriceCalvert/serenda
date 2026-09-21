@@ -16,7 +16,7 @@ from fractions import Fraction
 
 from canon.canon_band import dux_band
 from common.constants import FULL_MIDI_RANGE
-from common.domain import FigurationSpec, Scoring
+from common.domain import FigurationSpec, GeneratedSubjectPair, Scoring
 from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand, RegisterFrame,
                                     RegisterScript)
 from common.voice_layout import from_scoring
@@ -37,8 +37,12 @@ class RegisterPlanResult:
     script: RegisterScript
 
 
-def run_register_plan(*, plan, scoring: Scoring, brief, tracer) -> RegisterPlanResult | None:
-    """Draw + solve + validate the register plan, dark; None where no artefact covers the genre."""
+def run_register_plan(*, plan, scoring: Scoring, brief, tracer,
+                      pair: GeneratedSubjectPair | None = None) -> RegisterPlanResult | None:
+    """Draw + solve + validate the register plan, dark; None where no artefact covers the genre.
+
+    `pair` is the imitative chain's material: its entries claim their own lines' reach
+    (`entry_material_reach`), so the plan must be handed the pair that sounds them."""
     if brief.canon is not None:
         return _canon_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer)
     slice_dir = brief.register_slice
@@ -52,7 +56,8 @@ def run_register_plan(*, plan, scoring: Scoring, brief, tracer) -> RegisterPlanR
     script = solve_register_script(frame=frame, events=events, figurations=plan.figurations,
                                    entries=plan.entries, episodes=plan.episodes,
                                    grid=plan.harmonic_grid, scoring=scoring,
-                                   total_bars=plan.total_bars, bar_length=plan.bar_length)
+                                   total_bars=plan.total_bars, bar_length=plan.bar_length,
+                                   pair=pair)
     artefact = load_register_frame(slice_name=slice_dir)
     m4 = reach_bounds(artefact=artefact)
     ledger = build_seam_ledger(script=script, events=events, frame=frame, scoring=scoring,
@@ -60,12 +65,29 @@ def run_register_plan(*, plan, scoring: Scoring, brief, tracer) -> RegisterPlanR
     violations = validate_register_plan(ledger=ledger, script=script, frame=frame,
                                         scoring=scoring, bar_length=plan.bar_length,
                                         report_only=True)
+    # The LADDER belongs to the gating regime (Q1, below). Its rungs change the DP's input and
+    # its terminal rung REFUSES the seed (L030), which is a proportionate answer for a plan a
+    # renderer reads and an indefensible one for a plan nothing reads: the imitative chain is
+    # dark, and a piece may not be thrown away because a diagnostic could not be proved. The
+    # ladder's own docstring still reads the other way (rung 5 refuses "on a committed-subject
+    # path"); that predates Q1 and Q1 governs. Measured on the imitative chain once its windows
+    # became the material's real extent: one 1-semitone apex breach on invention C/1000 came back
+    # from rung 1 -- which drops the top candidate from EVERY span, harmless while a span had one
+    # candidate -- with nine seam-reach violations, and rung 5 refused the seed. Six of twelve
+    # swept seeds refused the same way, every one of them composing cleanly.
+    scripted: bool = bool(plan.figurations)
     if violations:
+        # What the ladder is being asked to clear, named before the first rung fires: the rung
+        # log below reports only what SURVIVES each rung, so without this the entry condition is
+        # invisible and a rung that makes things worse reads as the cause.
+        tracer.trace_register([f"R4 Ladder entry: {len(violations)} violations "
+                               f"-- {'; '.join(violations)}"])
+    if violations and scripted:
         script = apply_ladder(frame=frame, events=events, figurations=plan.figurations,
                               entries=plan.entries, episodes=plan.episodes,
                               grid=plan.harmonic_grid, scoring=scoring,
                               total_bars=plan.total_bars, bar_length=plan.bar_length,
-                              m4_bounds=m4, violations=violations, tracer=tracer)
+                              m4_bounds=m4, violations=violations, pair=pair, tracer=tracer)
         # Gate against the event chain the ladder RETURNED (script.events), not the pre-ladder
         # `events`: rungs 2/3 mutate the chain (insert breath entries, drop exchanges), so the
         # returned script carries a different chain and the pre-ladder ledger would re-judge a
@@ -76,8 +98,8 @@ def run_register_plan(*, plan, scoring: Scoring, brief, tracer) -> RegisterPlanR
     # a walk seam it cannot prove after the ladder refuses at plan time (L030); the imitative path
     # is the legacy DARK regime (no renderer reads it) and stays report-only until its own stage.
     # The regime tag on the trace (S4.6: `script` | `legacy`) tracks the SAME distinction as the
-    # gate's report_only, never hardwired -- a dark imitative plan traces `[legacy]`, not `[script]`.
-    scripted = bool(plan.figurations)
+    # gate's report_only and as the ladder's reach above, never hardwired -- a dark imitative plan
+    # traces `[legacy]`, not `[script]`.
     gated = validate_register_plan(ledger=ledger, script=script, frame=frame, scoring=scoring,
                                    bar_length=plan.bar_length, report_only=not scripted)
     trace_register_plan(script=script, frame=frame, bar_length=plan.bar_length,
@@ -109,7 +131,8 @@ def _walk_targets(*, script: RegisterScript, figurations: list[FigurationSpec], 
     return tuple(targets), tuple(windows)
 
 
-def attach_register_plan(*, plan, scoring: Scoring, brief, tracer):
+def attach_register_plan(*, plan, scoring: Scoring, brief, tracer,
+                         pair: GeneratedSubjectPair | None = None):
     """Run the register plan, then stamp the WALK voice's per-bar target + window onto the
     figuration specs' `walk_targets` / `walk_window` (S13.7) so the spun seat and second voice read
     them -- the figure keeps its trajectory, only the walk/support voice is scripted at S2. Returns
@@ -117,7 +140,7 @@ def attach_register_plan(*, plan, scoring: Scoring, brief, tracer):
     the genre is the canon degenerate frame (S4.7: register-by-construction, no walk to stamp).
     Otherwise the solved script also rides on `plan.register_script`, for the post-render
     realized-register trace (S13.5, diagnostics only)."""
-    result = run_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer)
+    result = run_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer, pair=pair)
     # The canon degenerate frame (S4.7) is a NON-None result -- run_register_plan has already drawn
     # and traced its by-construction one-band proof object -- but its figuration specs are the
     # ground re-barred, not spun figures (no gait_variant, so no walk voice to script). It has no

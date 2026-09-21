@@ -14,7 +14,8 @@ re-validate between rungs) is an S1 refinement over S4.4b, recorded in S12.
 from dataclasses import replace
 from fractions import Fraction
 
-from common.domain import EntrySpec, EpisodeSpec, FigurationSpec, HarmonicGrid, Scoring
+from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, GeneratedSubjectPair,
+                           HarmonicGrid, Scoring)
 from common.domain_register import RegisterEvent, RegisterFrame, RegisterScript, event_bar
 from planner.plan_invariants_register import validate_register_plan
 from planner.register_ledger_build import build_seam_ledger
@@ -60,13 +61,15 @@ _RUNGS = (_rung_replace, _rung_breath, _rung_exchange, _rung_walk)
 
 def apply_ladder(*, frame: RegisterFrame, events: tuple[RegisterEvent, ...],
                  figurations: list[FigurationSpec], entries: list[EntrySpec],
-                 episodes: list[EpisodeSpec], grid: HarmonicGrid, scoring: Scoring,
+                 episodes: list[EpisodeSpec], grid: HarmonicGrid | None, scoring: Scoring,
                  total_bars: int, bar_length: Fraction, m4_bounds: dict[str, int],
-                 violations: tuple[str, ...], tracer=NULL_TRACER) -> RegisterScript:
+                 violations: tuple[str, ...], pair: GeneratedSubjectPair | None = None,
+                 tracer=NULL_TRACER) -> RegisterScript:
     """Re-solve the chain through the rungs until the plan proves clean, or refuse (L030)."""
     del violations
     spans = build_dp_spans(frame=frame, figurations=figurations, entries=entries,
-                           episodes=episodes, grid=grid, scoring=scoring, bar_length=bar_length)
+                           episodes=episodes, grid=grid, scoring=scoring, bar_length=bar_length,
+                           pair=pair)
     events_now, script = events, None
     for rung, transform in enumerate(_RUNGS, start=1):
         spans, events_now = transform(spans=spans, events=events_now, bar_length=bar_length)
@@ -82,10 +85,14 @@ def apply_ladder(*, frame: RegisterFrame, events: tuple[RegisterEvent, ...],
         # it, defeating the S4.4b rate-review. The register footer emits `_register_lines` in both
         # modes. Fired at rung time, so these R4 lines precede the R1/R2 frame lines: a chronological
         # refinement log before the settled frame (#0342).
-        tracer.trace_register([f"R4 Ladder rung {rung}: {len(residual)} residual violations"])
+        # NAME the residual, not just count it: a rung that cannot prove the plan is the only
+        # evidence the next reader gets, and rung 5 refuses the seed on it (L030).
+        tracer.trace_register([
+            f"R4 Ladder rung {rung}: {len(residual)} residual violations"
+            + (f" -- {'; '.join(residual)}" if residual else "")])
         if not residual:
             return script
     assert not entries, (
-        "register plan infeasible: subject admits no placement (rungs 1-4 exhausted); "
-        "L030 -- the seed refuses, the pool is never walked")
+        f"register plan infeasible: subject admits no placement (rungs 1-4 exhausted); "
+        f"L030 -- the seed refuses, the pool is never walked. Residual: {residual}")
     return script

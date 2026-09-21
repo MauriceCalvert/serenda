@@ -86,7 +86,8 @@ def _apex(*, frame: RegisterFrame, script: RegisterScript) -> list[str]:
             if window is None or window.hi <= apex_midi:
                 continue
             if not singleton or bar < frame.apex.bar_lo or bar > frame.apex.bar_hi:
-                out.append(f"apex_supremacy v{voice} bar {bar}: hi {window.hi} > apex {apex_midi}")
+                out.append(f"apex_supremacy v{voice} bar {bar}: seat {window.target} sounds "
+                           f"[{window.lo},{window.hi}], hi > apex {apex_midi}")
     return out
 
 

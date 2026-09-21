@@ -214,3 +214,66 @@ without the span leaves it choosing between clipped candidates. **Treat #0466 an
 piece of work**, in that order: the span first (so the candidates are honest), then the ranking
 (#0464's "one decision for the pair", whose ranking blind Bob settled after its first design was
 refused).
+
+## MEASURED AGAIN, 2026-09-21: there IS a plan, it says what Bob asked for, and nothing reads it
+
+The finding's own second question -- *"whether the invention's register ledger (R2 in the trace)
+is read by entries and episodes at all"* -- is answered: **no**. `plan.register_script` has exactly
+one consumer in the tree, `register_trace.trace_realized_register`, a post-render diagnostic. The
+invention is the one imitative genre carrying a register artefact (`register_slice: inventions`), so
+its frame is drawn, its script solved, its ledger built and validated, its table traced -- and the
+seat reads `arc_planner.register_target` instead.
+
+**The gap, measured on `invention C/1000` (master `4b298ca8`), both halves from its own `.trace`:**
+
+| | planned (`R2`) | realised (`R3` / the `.note`) |
+|---|---|---|
+| upper voice, bars 4-12 / 14-19 / 22-27 / 30-35 | 72 / 67 / 62 / 72 | ~72 throughout -- the planned descent never happens |
+| inter-hand gap, opening notes | **24 semitones, every bar** | **5 to 36** |
+| realised median vs its own planned target | -- | mean **7.73** semitones off, max 21, over 56 bar-voices |
+| sounding bar-voices with no planned target at all | -- | **17 of 73**, every one a counter-line |
+
+So Bob's *"Nothing keeps the gap between the hands steady ... I hear no plan in the register"* is
+literally true of the realisation and literally false of the plan. The piece has a register plan that
+holds the hands two octaves apart and walks them down through the journey; the music misses it by
+more than half an octave on average and swings its own gap over thirty-one semitones.
+
+The last row is the structural half: an entry span placed only `(e.lead_voice,)`, so the plan had
+**nothing at all** to say about the second hand at an entry bar -- which is precisely the gap this
+finding is about.
+
+## What landed, and what it does NOT do
+
+`#0514` (the pair covered, the window stated as the material's real extent, the apex ceiling priced),
+`#0517` (the dark regime reports instead of refusing). Both are plan-side and BYTE-INERT -- twelve
+inventions compose identical to master, verified by hash.
+
+**The seat still does not read the plan.** That is S4, and it is now blocked on two things this work
+measured rather than assumed:
+
+- **#0515** -- the episode span is still the S1 placeholder, so entry and episode compare across two
+  different conventions and the chain lands an octave apart at their seam (8 rows over 12 pieces).
+  Seating entries from a plan whose neighbours are fiction is the whack-a-mole this finding exists to
+  avoid. **S3 first; the staging was right and now there is a measurement saying so.**
+- **#0516** -- one hand carries three different apexes (the arc's 78, the instrument's tessitura 84,
+  the frame's drawn 85) and six entry lines sound above the drawn one. An entry seated at a
+  ceiling-breaching target would put the breach in the notes.
+
+## The pre-code analysis S4 owes, done
+
+`register_authority.md` S4 requires, before any deletion, an analysis of what `_search_anchor_grid`
+buys BESIDES register. It buys four things:
+
+1. **The stretto/mirror DELAY.** `delay_candidates` x the realised fault count is the only in-context
+   clang gate on a subject-vs-itself overlap, and nothing in frame/script/ledger sees it. **KEEP** --
+   the delay dimension survives; only the octave dimensions go.
+2. **The E010 residual-fault report** ("no candidate is fault-free; keeping the least-faulty"). KEEP,
+   reworded: it becomes "the planned seat renders with N faults".
+3. **`crossing` / `muddy` / `inverted`.** All three price register OVERLAP, so the plan replaces them
+   -- and `inverted` guarded specifically against the grid seating the lead an octave down via
+   `lead_drop`, which no longer exists once the octave comes from the plan. Its cause goes with it;
+   that the plan never inverts the pair is `plan_invariants_register._pairs`, which already exists.
+4. **The seat ledger's `reused` term.** With one planned seat per entry there is nothing to spend, so
+   two same-key same-treatment entries WILL plan the same seat. That is not a defect to design around
+   -- a return to the same register is what a return IS, and the variety belongs to the treatment and
+   the episode between. The ledger's warning stays as the falsifiable half, and it will fire more.

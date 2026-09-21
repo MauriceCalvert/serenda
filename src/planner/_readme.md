@@ -54,6 +54,14 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   key-arrival alignment, register fitting, the seam context and the realisation gate with its
   register-collision scoring; the exposition's answer entry keyed to the dominant, a tonal answer's
   fourth-answered runs kept in the home key (`entry_planner_answer.py`, #0436).
+- `entry_material_line.py`, `entry_line_seats.py` -- WHICH line each voice of an entry sounds
+  (the treatment -> line map, plus the mirror an inversion lead actually plays), and the octaves
+  at which that line fits its own hand. They are what the register DP is handed for an imitative
+  span (#0514): the seat stays the chord root so a seam against an episode span measures a
+  register move and not a change of anchor convention, and only the WINDOW is the line's. They
+  exist because the figure-cell seat budget (`register.seat_window.fig_seat_window`) reserves a
+  SNAP cushion a melodic line has no use for, and on a subject descending eight diatonic steps it
+  leaves no seat at all.
 - `entry_seat_ledger.py` -- the seats the piece has already sounded. The anchor grid returns the
   first candidate that renders perfectly and that candidate does not depend on the bar, so two
   entries alike in `(key, treatment, lead)` used to render note-for-note identical bars; among

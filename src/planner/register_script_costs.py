@@ -18,15 +18,22 @@ from dataclasses import dataclass, field
 
 from common.constants import (BASS_LED_SUPPORT_LIFT, CHROMATIC_RAISE_SEMITONES,
                               DIATONIC_DEGREE_COUNT, ORNAMENT_HEADROOM_ST)
-from common.domain import EntrySpec, EpisodeSpec, FigurationSpec, HarmonicGrid, Scoring
+from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, GeneratedSubjectPair,
+                           HarmonicGrid, Scoring)
 from common.domain_register import RegisterFrame
 from common.voice_layout import from_scoring
+from planner.entry_line_seats import line_home_seat, line_seats, voice_compass
+from planner.entry_material_line import entry_line
 from register.seat_window import fig_seat_window
 from register.skeleton import _root_degree_in_frame, octave_seats
 from register.span_frame import span_roles
 from theory.grid_harmony import slot_at
 
 _SEMITONES_PER_OCTAVE: int = 12
+_LATE_SINGLETON: str = "late_singleton"
+# The reach an EPISODE span claims: a moderate melodic ambitus, still authored. An ENTRY span
+# reads its line's own (`entry_material_reach`); the episode's material is drawn per rep and is
+# S3's concern, so the placeholder stays here, named, rather than being silently shared.
 _DEFAULT_REACH: tuple[int, int] = (2, 2)   # moderate melodic ambitus for a non-figuration voice
 
 
@@ -38,6 +45,10 @@ class DPSpan:
     home_seat: dict[int, int]                      # voice -> home in SEAT space
     window: dict[int, dict[int, tuple[int, int]]]  # voice -> seat -> (lo, hi) sounding-surface
     event_target: dict[int, int] = field(default_factory=dict)  # voice -> event seat target
+    # voice -> the frame's apex CEILING (S4.1 apex supremacy: a corridor-shaped voice sounds
+    # below it everywhere). Empty where the span's window is not the material's real extent, so
+    # a ceiling read off it would price a fiction.
+    ceiling: dict[int, int] = field(default_factory=dict)
 
 
 def _reach_semitones(steps: int) -> int:
@@ -111,21 +122,76 @@ def _material_span(*, start_bar: int, bars: int, key: str, voices: tuple[int, ..
                   candidates=cands, home_seat=homes, window=windows)
 
 
+def _entry_span(*, entry: EntrySpec, pair: GeneratedSubjectPair, frame: RegisterFrame,
+                scoring: Scoring) -> DPSpan:
+    """One entry's DPSpan: EVERY voice the entry sounds, each seated on its OWN LINE.
+
+    Two things the S1 shape did not do. It placed the LEAD alone, so the plan had nothing to
+    say about the second hand at an entry bar -- on invention C/1000 seventeen of seventy-three
+    sounding bar-voices had no planned window, every one of them a counter-line, and the gap
+    between the hands is exactly what the ear reports (#0466). And it claimed the authored
+    default reach, which on two hands leaves ONE root octave per voice per key: a plan with one
+    candidate places nothing. The seats here are the line's own (`entry_line_seats`), so the
+    window is what the entry will actually sound and the DP chooses among the octaves that fit.
+
+    The voice set is the entry's `octaves` keys -- the plan's own record of which voices it
+    sounds (L025)."""
+    cands, homes, windows = {}, {}, {}
+    for voice in sorted(entry.octaves):
+        degrees, pitch_levels = entry_line(
+            pair=pair, treatment=entry.treatment, voice_is_lead=voice == entry.lead_voice,
+        )
+        seats = line_seats(degrees=degrees, pitch_levels=pitch_levels, key=entry.local_key,
+                           compass=voice_compass(scoring=scoring, voice=voice))
+        assert seats, (
+            f"entry bar {entry.bar} voice {voice}: no octave sounds its {entry.treatment} line "
+            f"inside the instrument ({voice_compass(scoring=scoring, voice=voice)}) in "
+            f"{entry.local_key!r} -- the line is wider than the hand, which the subject draw "
+            f"owns (L030), never a clamped placement here")
+        cands[voice] = tuple(first for first, _lo, _hi in seats)
+        homes[voice] = line_home_seat(seats=seats, home_centre=frame.home[voice].centre)
+        windows[voice] = {first: (lo, hi) for first, lo, hi in seats}
+    return DPSpan(bars=tuple(range(entry.bar, entry.bar + entry.entry_bars)),
+                  voices=tuple(sorted(entry.octaves)), candidates=cands, home_seat=homes,
+                  window=windows, ceiling=_corridor_ceilings(frame=frame, voices=cands))
+
+
+def _corridor_ceilings(*, frame: RegisterFrame, voices) -> dict[int, int]:
+    """The apex ceiling each CORRIDOR-shaped voice sounds below (S4.1 apex supremacy).
+
+    A `late_singleton` voice is exempt: its apex is a tight window it is allowed to reach
+    INSIDE (`plan_invariants_register._apex`), so a flat ceiling would forbid the one bar the
+    shape exists for. Its own rule is range-dependent and stays with the invariant."""
+    return {v: frame.apex.midi_by_voice[v] for v in voices
+            if frame.shape[v] != _LATE_SINGLETON}
+
+
 def build_dp_spans(*, frame: RegisterFrame, figurations: list[FigurationSpec],
-                   entries: list[EntrySpec], episodes: list[EpisodeSpec], grid: HarmonicGrid,
-                   scoring: Scoring, bar_length: Fraction) -> tuple[DPSpan, ...]:
+                   entries: list[EntrySpec], episodes: list[EpisodeSpec],
+                   grid: HarmonicGrid | None, scoring: Scoring, bar_length: Fraction,
+                   pair: GeneratedSubjectPair | None = None) -> tuple[DPSpan, ...]:
     """The DP problem for the piece, ordered by first bar: figuration spans are tiled per BAR
-    (S2), the imitative chain stays per-span (dark until S3/S4)."""
+    (S2), the imitative chain per span -- each entry carrying the PAIR at its lines' own reach
+    (S4), each episode the whole texture at the authored default (S3's concern).
+
+    `grid` is read on the figuration branch only (each bar's chord root) and may be None for an
+    imitative chain, whose spans are tonic-anchored; `pair` is the imitative chain's material and
+    is required there. Stating both as the branch requires is what lets the entry seat solve this
+    chain BEFORE the harmonic grid exists -- the grid is built from the notes the seated entries
+    sound, so a seat that waited for it could never be a seat input."""
     voices = tuple(sorted(scoring.assignments))
     if figurations:
+        assert grid is not None, "build_dp_spans: a figuration chain seats off the bar's chord root"
         layout = from_scoring(scoring=scoring)
         spans = [dps for fg in figurations
                  for dps in _figuration_bars(fg=fg, scoring=scoring, layout=layout,
                                               grid=grid, bar_length=bar_length)]
     else:
-        spans = [_material_span(start_bar=e.bar, bars=e.entry_bars, key=e.local_key,
-                                voices=(e.lead_voice,), frame=frame, scoring=scoring)
-                 for e in entries]
+        assert pair is not None or not entries, (
+            "build_dp_spans: an imitative chain needs the pair whose lines its entries sound "
+            "-- without it the span would claim the authored default reach and the plan would "
+            "hold one root octave per voice per key (entry_line_seats)")
+        spans = [_entry_span(entry=e, pair=pair, frame=frame, scoring=scoring) for e in entries]
         spans += [_material_span(start_bar=ep.start_bar, bars=ep.bars, key=ep.from_key,
                                  voices=voices, frame=frame, scoring=scoring)
                   for ep in episodes]

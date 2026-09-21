@@ -319,7 +319,7 @@ def compose(
     # Attach the register plan. The plan arrives with its final cadence already APPENDED past the
     # body by the close engine (close_append, at plan time -- S5.10 as built, unified_close.md
     # Stage 3), for every genre alike.
-    plan = attach_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer)
+    plan = attach_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer, pair=pair)
 
     all_notes: list[Note] = []
     spans: list[PieceSpan] = _plan_spans(plan=plan)

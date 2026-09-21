@@ -333,16 +333,48 @@ def solve_register_script(*, frame: RegisterFrame, events: tuple[RegisterEvent, 
   from `octave_seats` over its own material's reach (figuration: `spec.spun_cell` via
   `cell_reach`; entry: the pair's pitch-level span; episode: the skeleton's).
 - **Space conversion, stated once:** frame homes are SOUNDING-CENTRE space; candidates are
-  SEAT space. Per span, the home is converted to seat space through the existing
-  seat-window/cell-reach machinery (`fig_seat_window` for figuration spans; the analogous
-  material-reach budget for entry/episode spans) BEFORE costing and window construction —
-  the DP never compares across spaces. `BarWindow.target` is seat space; `lo/hi` are
-  sounding-surface space (§4.1).
+  SEAT space. Per span, the home is converted to seat space BEFORE costing and window
+  construction — the DP never compares across spaces. `BarWindow.target` is seat space; `lo/hi`
+  are sounding-surface space (§4.1).
+- **CORRECTED 2026-09-21 (#0514): an ENTRY span converts through its LINE, not through a
+  reach budget.** The sentence above used to say "the analogous material-reach budget for
+  entry/episode spans". There is no analogue: `fig_seat_window` reserves
+  `2 * (down_reach + cushion)` semitones above the instrument floor for a SNAP that may round a
+  tiled cell's note up to the next triad member, and a melodic line has no snap. Handing it a
+  line is infeasible, not merely imprecise — a subject descending eight diatonic steps asks for
+  twenty semitones of floor reserve where the line spans thirteen, and on the harpsichord's
+  right hand no root octave survives. An entry span therefore takes its candidates and its
+  window from `planner.entry_line_seats.line_seats`: the octaves at which the line's own
+  pitches sit inside the hand, and their exact extent. The SEAT stays the chord root (one seat
+  space, or a seam between an entry and an episode measures a change of anchor convention
+  rather than a register move); only the WINDOW is the line's, and
+  `entry_line_seats.line_home_seat` is the home conversion, through the line's own centre
+  offset.
+- **STILL OWED: the episode span.** It keeps `_DEFAULT_REACH = (2, 2)` through the cell budget,
+  so its window is not its material's and its home conversion differs from the entry's by the
+  line's offset. That mismatch is measured in **#0515** — eight `reach ... 12 > 10` rows over
+  twelve pieces, every one at an entry/episode boundary — and it is S3's work, which is why
+  the staging puts S3 before S4.
+- **The apex ceiling is priced in the node cost** (#0514): the semitones a candidate's window
+  sounds above `frame.apex.midi_by_voice`, for corridor-shaped voices only (a `late_singleton`
+  is allowed to reach its apex inside the apex bars, §4.5). A PRICE, co-equal in semitones
+  (D016), not a bound — a one-semitone breach can still be the cheapest seat and the report
+  names it (#0516). It becomes gating at S7.
+- **An entry span covers every voice the entry SOUNDS**, not its lead alone: the pair is one
+  register decision (#0466). The voice set is the entry's own `octaves` keys.
 - State = per-span placement VECTOR (one seat per sounding voice); 2-voice disjoint case
   factorises to threads.
 - Costs: **co-equal unit costs in semitones** — node `|seat − home_seat|` (+ event-target
-  term at event spans), edge = seam displacement. No weights. Switching to M4-quantile costs
-  is a recorded option; any numeric ratio needs an operator ruling (D016).
+  term at event spans, + the apex-ceiling excess above), edge = seam displacement. No weights.
+  Switching to M4-quantile costs is a recorded option; any numeric ratio needs an operator
+  ruling (D016). **REFUTED and not to be re-proposed (#0514):** an edge term pricing the change
+  in two voices' SEPARATION — the literal reading of Bob's *"nothing keeps the gap between the
+  hands steady"*. Seats quantise to root octaves, so a gap can only be 12 or 24 while the mined
+  homes are 15.5 apart; in a key whose roots fall either side the hands round in opposite
+  directions and the natural gap is 12. Forcing 24 cost the upper voice a whole octave and put
+  its subject through the apex ceiling. The gap is an OUTCOME of where each hand lives; the
+  steadiness the ear asks for comes from the SEAT obeying the plan (S4), not from pinning the
+  plan's gap.
 - Tie-break, total: nearer home → lower seat → earlier candidate.
 - Deterministic, integer, RNG-free (A005).
 - Tests (S1, named): `check_dp_matches_bruteforce` (randomized ≤6 spans × ≤4 candidates,
@@ -358,8 +390,19 @@ def apply_ladder(*, frame: RegisterFrame, events: tuple[RegisterEvent, ...],
                  violations: tuple[str, ...]) -> RegisterScript
 ```
 
-Runs when `validate_register_plan` reports violations; built at S1 (dark), live from S2.
-Rungs, in order (design §4.2 — semantics binding):
+Runs when `validate_register_plan` reports violations **and the regime GATES** (#0517). The
+ladder belongs to the script regime: its rungs change the DP's input and its terminal rung throws
+the seed away, which is proportionate for a plan a renderer reads and indefensible for a
+diagnostic. The dark imitative regime reports instead — `R4 Ladder entry: N violations -- <each
+named>` — per the operator's Q1 ruling. Built at S1 (dark), live from S2. Rungs, in order
+(design §4.2 — semantics binding):
+
+**Doc drift recorded, not silently carried (#0517):** the table below says rung 1 removes *the
+violating candidate*; `_rung_replace` removes the TOP candidate from EVERY span, and
+`apply_ladder` does `del violations`, so no rung can see which span failed. That was invisible
+while an imitative span had one candidate (`_trim` skips a singleton) and became a demolition the
+moment they had several. Confined to the figuration path for now; making the rungs act on the
+named span is its own work.
 
 | rung | move |
 |---|---|

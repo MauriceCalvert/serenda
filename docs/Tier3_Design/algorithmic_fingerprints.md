@@ -1111,6 +1111,27 @@ Step 0 item 11's answer.
 
 **Ruling.** None here; #0466 is queued and that campaign doc governs.
 
+**State, 2026-09-21 — the PLAN side landed; the seat still does not read it.** #0466's second
+question is answered: the invention's register script is drawn, solved, validated and traced, and
+its only consumer in the tree is a post-render diagnostic. Measured on invention C/1000: the plan
+holds the hands **24 semitones apart in every bar** and walks them down through the journey; the
+realisation swings its own gap **5 to 36** and misses its own per-bar target by a mean of 7.73
+semitones — and 17 of 73 sounding bar-voices had no planned window at all, every one of them a
+counter-line, because an entry span placed only its lead. So Bob's *"I hear no plan in the
+register"* is true of the notes and false of the plan.
+
+Landed (byte-inert, twelve inventions identical to master): **#0514** — an entry span covers the
+PAIR and states the material's real extent instead of the authored `_DEFAULT_REACH` placeholder,
+and the apex ceiling is priced where the seat is chosen; **#0517** — the dark imitative regime
+reports instead of refusing the seed through a ladder meant for the gating one.
+
+Blocked on, and measured rather than assumed: **#0515** (the EPISODE span is still the placeholder,
+so entry and episode compare across two conventions and the chain lands an octave apart at their
+seam — `register_authority.md` S3, which the staging already puts first) and **#0516** (one hand
+carries three different apexes: the arc's 78, the instrument's tessitura 84, the frame's drawn 85).
+The S4 pre-code analysis W5 owes — what `_search_anchor_grid` buys besides register — is done and
+recorded in #0466.
+
 ### W6 — The episode alphabet, and one episode that breathes  *(F7; after W7)*
 
 **Goal.** Episodes differ in *character*: sequences on the tail, a countersubject-led episode, and

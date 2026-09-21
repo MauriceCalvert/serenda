@@ -233,6 +233,7 @@ def check_committed_path_refuses_with_l030_when_rungs_exhaust() -> None:
     # an imitative (entries) chain with an impossible frame: an apex below the compass floor makes
     # every placement top it, so the rungs exhaust and a committed subject refuses (L030).
     from common.domain_register import ApexSpan, GatherSpec, HomeBand, RegisterFrame
+    from common.testing.dto_builders import a_pair
     from tests.register_events_test import _entry
     scoring = a_scoring()
     frame = RegisterFrame(home={v: HomeBand(70.0 if v == 0 else 54.0, 3) for v in (0, 1)},
@@ -243,7 +244,8 @@ def check_committed_path_refuses_with_l030_when_rungs_exhaust() -> None:
         apply_ladder(frame=frame, events=(), figurations=[], entries=[_entry()], episodes=[],
                      grid=HarmonicGrid(slots=()), scoring=scoring, total_bars=8, bar_length=_BL,
                      m4_bounds={"continuation": 13, "entry": 24, "sequence_walk": 10,
-                                "exchange": 13, "gather": 14}, violations=("forced",))
+                                "exchange": 13, "gather": 14}, violations=("forced",),
+                     pair=a_pair())
 
 
 def check_figuration_path_returns_best_effort_when_rungs_exhaust() -> None:
