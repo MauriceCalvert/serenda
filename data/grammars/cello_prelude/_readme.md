@@ -18,7 +18,7 @@ Design sections are `cello_prelude.md`'s, except the four `form_*` files, whose 
 | File | What it decides | Design section |
 |---|---|---|
 | `archetypes.yaml` | **layer 0 — the genre's TWO whole forms** (`spun`, `sequential`), split on the sequence count. A piece draws one and realises it; its LENGTH is the sum of the phases drawn, never a quantity drawn first. **Supersedes `form_phases.yaml`'s tiling**, whose bars-per-phase band spanned a gap containing no prelude | rules_layer §9 |
-| `devices.yaml` | the HARMONIC devices (R10 S10) — a period-2 run, two root-motion classes alternating. **Every run in the family turns on a falling fifth (10/10)**, so the spine is fixed and only its partner is drawn. Per archetype: `sequential` is half sequence by bar coverage where `spun` is a fifth. NOT the melodic sequence the archetypes split on | rules_layer §10 |
+| `devices.yaml` | the HARMONIC devices (R10 S10) — a period-2 run, two root-motion classes alternating. **A falling fifth is the spine of 17 of 19 runs (10/10 hand-read, 7/9 machine-read)**, so draw the spine and a partner — but BWV 1010 writes two runs without one, and one of those is firm at every root. Per archetype: `sequential` is a third of its bars by device coverage where `spun` is a quarter. NOT the melodic sequence the archetypes split on | rules_layer §10 |
 | `form.yaml` | layer 1 — the FORM's seven laws (exactly three pedal blocks; the close opens on the last of them; the apex inside a home-dominant one; the apex ceiling; the two-octave final sonority; the positional phase vocabulary; tonic to tonic) and the frame, being the metre and the figure window | rules_layer §3.1 |
 | `form_arc.yaml` | its M007 companion — the tonal arc: first departure, final return, home share, and the key regions with their two distance ceilings | rules_layer §3.2 |
 | `form_phases.yaml` | its second companion — the phase tiling (count, bars per phase, the pooled length histogram with its floor and ceiling) and the close's length | rules_layer §3.2 |
@@ -79,6 +79,10 @@ falling_fifth_V_to_I:
 - `sources` + `combine: sum` — for a family number the mined data holds only per prelude. The test
   sums the named leaves (integers only) and asserts the promoted value equals the sum.
 - `preludes` — the works behind the number, on the entry or inherited from above.
+- `hand_read` — the subset of `preludes` whose root grid a **musician verified** (`_HAND_ROOTS`).
+  The rest are machine-read (`_READ_ROOTS`, each position flagged `firm` or `open`), so a number
+  carrying this key rests partly on a reading nobody has checked by ear. Omit it where every
+  prelude behind the number is hand-read.
 - `basis` — `hand`, `meas` or `reader`, the confidence tag of `cello_prelude.md` §0. **A `reader`
   entry rests on the M2 chord reader (0.63 strict / 0.67 on roots): it is context, never a rule.**
 - `note` — prose. Prose and structure may not carry a bare number: outside `schema_version`, every

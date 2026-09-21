@@ -3718,7 +3718,8 @@ a named mode, or a register decision made elsewhere. A piece-free generator draw
 **Net: the model file's five per-piece tables collapse to FOUR per-piece scalars (`hold`,
 `conjunctness`, `weave_mode`, `tie`), four family constants, and one register decision that was
 never the family's to make.** Of the four scalars, three are drawn and `conjunctness` is pinned; and
-`tie` is blocked on a hand-read root grid that covers three preludes (S22.8).
+`tie` is blocked on `census.yaml` covering three preludes — no longer on the root grids, which
+`_READ_ROOTS` supplied for the other three on 2026-09-20 (S22.8, and rules_layer §6 S4).
 
 ### 22.8 What this does not address
 

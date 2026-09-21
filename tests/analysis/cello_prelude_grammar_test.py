@@ -34,7 +34,9 @@ _GRAMMAR_FILES: tuple[str, ...] = tuple(sorted(p.name for p in _GRAMMAR_DIR.glob
 
 # Keys that carry structure or prose, never a promoted measurement.
 _ENTRY_KEYS: frozenset[str] = frozenset({"value", "source", "sources", "combine"})
-_ANNOTATION_KEYS: frozenset[str] = frozenset({"preludes", "basis", "note", "source_base"})
+# `hand_read` is the part of `preludes` a MUSICIAN verified; the rest is machine-read
+# (`_READ_ROOTS` in tools/mine_cello_prelude_chains.py, each position flagged firm / open).
+_ANNOTATION_KEYS: frozenset[str] = frozenset({"preludes", "hand_read", "basis", "note", "source_base"})
 # The one number that is the file's own format, not a measurement.
 _UNSOURCED_NUMBER_KEYS: frozenset[str] = frozenset({"schema_version"})
 _MINED_SUFFIX: str = ".yaml"

@@ -386,9 +386,13 @@ band that was wrong, it was the draw.
 - **S4 — the scalars. MEASURED AND PROMOTED; the engine swap is not done.** `tools/mine_cello_prelude_surface.py`
   → `data/mined/cello_preludes/surface.yaml` → `data/grammars/cello_prelude/surface.yaml`. Every S22
   number reproduces exactly, and three averaging disagreements with it are published side by side rather
-  than resolved silently. **There are FOUR scalars, not three** — see below — and **`tie` is BLOCKED**: it
-  rests on `_HAND_ROOTS`, a hand-read root grid covering three preludes, so widening it is hand analysis
-  on three more, not the re-run S22.8 implies. Replacing the five readers in the engine is deliberately
+  than resolved silently. **There are FOUR scalars, not three** — see below — and **`tie` is still
+  BLOCKED, but no longer by the root grids.** `_READ_ROOTS` (2026-09-20) reads BWV 1010, 1011 intro and
+  1012 to `_HAND_ROOTS`' own functional convention, each position flagged `firm` or `open`, and
+  `chains.yaml` publishes them as `validation.read_roots`. What is left is `mine_cello_prelude_census.py`
+  itself — scoped to three at its own `_FAMILY`, reading only `hand_roots`, and validated against
+  hand-read spans for those three. That is a code change and a re-run, which is what S22.8 called *"the
+  prerequisite"* — the analysis half is done. Replacing the five readers in the engine is deliberately
   NOT here: they sit in the surface path S21 half-rewrote and S5 finishes, and changing both at once in a
   coupled space is what the method exists to prevent. **Gate:** the R7 promotion test and the piece-free
   valve, both of which the new file joined unchanged.
@@ -594,44 +598,77 @@ falling-fifth chain is what walks the harmony into new keys; without one the wal
 runs fall in every phase type *including the opening*. Reading one for the other would put a
 harmonic pattern where a melodic one belongs, and the two counts disagreeing is the evidence.
 
-### 10.2 The law: every run turns on a falling fifth [MEAS]
+### 10.2 The law: every run turns on a falling fifth — and then it did not [MEAS]
 
-**10 of 10** period-2 runs across the hand-read preludes contain `falling_fifth`, and it is the
-first of the two links in **8** of them. So the spine is not drawn — it is fixed — and what varies is
-its partner:
+**It held 10 of 10** over the three hand-read preludes. On 2026-09-20 `_READ_ROOTS` added machine-read
+grids for BWV 1010, 1011 intro and 1012, and the law now reads **17 of 19 — 10/10 hand-read, 7/9
+machine-read** — with the falling fifth the first of the two links in **12**.
 
-| partner | runs |
-|---|---|
-| `rising_step` | 5 |
-| `falling_third` | 2 |
-| `falling_step` | 2 |
-| `rising_fifth` | 1 |
+**Both counterexamples are BWV 1010's, and one of them is firm at every root.** Bars 21–25 alternate
+the vii°7 of C minor with its iv over a bass descending G–F–E♭–D–C–B; the functional roots are
+**G F G F G**, a falling step against a rising step, and the run holds no fifth at all. That is not a
+reading artefact — every position in it is flagged `firm`, the diminished sevenths are complete, and
+bar 26 states the G7 outright. The other counterexample (47–52, `rising_third`+`rising_step`) walks
+through two `open` readings and is the kind a musician should settle.
 
-Four partners over ten runs. That is an enumeration drawn in proportion to what the family wrote, not
-a distribution fitted to it — the same discipline §9 applies to the phase-length pools.
+So the spine is what **17 of 19** runs turn on, not a fixed part of the object. Draw it and a partner:
+
+| partner | runs (all six) | runs (hand-read three) |
+|---|---|---|
+| `rising_step` | 9 | 5 |
+| `rising_fifth` | 5 | 1 |
+| `falling_third` | 3 | 2 |
+| `falling_step` | 3 | 2 |
+| `rising_third` | 1 | — |
+
+Five partners over nineteen runs, four of them already in the verified three. That is an enumeration
+drawn in proportion to what the preludes wrote, not a distribution fitted to them — the same
+discipline §9 applies to the phase-length pools.
 
 ### 10.3 The archetypes differ sharply here too [MEAS]
 
 | | preludes | runs | bars each | chords | one run per | share of bars |
 |---|---|---|---|---|---|---|
-| **`spun`** | 1007, 1008 | 4 | 5–6 | 5–10 | 26.25 bars | **0.219** |
-| **`sequential`** | 1009 | 6 | 6–10 | 5–10 | 14.67 bars | **0.511** |
+| **`spun`** | 1007, 1008, 1011 intro, 1012 | 10 | 4–9 | 5–10 | 23.5 bars | **0.247** |
+| **`sequential`** | 1009, 1010 | 9 | 5–10 | 5–10 | 19.89 bars | **0.363** |
 
-**`sequential` is half sequence by bar coverage where `spun` is a fifth** — the sharpest difference
-between the two forms after the phase length itself, and an independent one: §9 split them on
-*melodic* sequences and they separate again on *harmonic* density without being asked to.
+**`sequential` is a third of its bars by device coverage where `spun` is a quarter** — still the
+sharpest difference between the two forms after the phase length itself, and still an independent
+one: §9 split them on *melodic* sequences and they separate again on *harmonic* density without being
+asked to. **The gap narrowed when the population went from three preludes to six**: on the hand-read
+three alone it read 0.511 against 0.219, so half of that separation was one prelude's.
 
-**And a run is about ONE PHASE long, in both.** `spun`'s runs are 5–6 bars against its 5.25-bar
-phase; `sequential`'s are 6–10 against its 8.8. The harmonic device and the phase tiling are the same
+**And a run is about ONE PHASE long, in both.** `spun`'s runs are 4–9 bars against its 5.25-bar
+phase; `sequential`'s are 5–10 against its 8.8. The harmonic device and the phase tiling are the same
 length scale, which is why dropping devices would have left each phase with nothing moving inside it.
+
+### 10.3a What the machine-read grids are worth, stated as a number [MEAS]
+
+`_READ_ROOTS` holds **170 positions** over the three: 139 `firm`, 31 `open` (18%), the open ones
+clustering on the chromatic bars exactly as the calibration predicted.
+
+| | positions | firm | open | open *inside* a period-2 run | disagrees with M2 |
+|---|---|---|---|---|---|
+| BWV 1010 | 51 | 43 | 8 | **3** — 47:1, 51:1, 56:1 | 0.275 |
+| BWV 1011 intro | 26 | 22 | 4 | 0 | 0.308 |
+| BWV 1012 | 93 | 74 | 19 | **2** — 16:1, 87:1 | 0.290 |
+
+**Five positions in total are both uncertain and load-bearing.** That is the short list worth a
+musician's time, and it is the whole reason the readings carry a flag instead of a silent guess.
+
+**The reader was not simply echoed.** The machine-read grids disagree with M2's primary root on
+0.275–0.308 of positions — *inside* the hand-read band of 0.167–0.354 (1009, 1007, 1008). A reading
+that had deferred to M2 would sit well below it.
 
 ### 10.4 What this does not address
 
-- **`sequential` rests on ONE prelude.** `chains.yaml` is built on the hand-read root grid, which
-  covers BWV 1007, 1008 and 1009 alone. BWV 1010 attests this archetype's SHAPE (§9) but not its
-  devices, so the run count, the coverage and the pair vocabulary here are 1009's. **The same
-  hand-reading limit blocks S4's `tie`** — two separate rules now wait on the same three missing
-  root grids, which makes hand-reading 1010, 1011 and 1012 a single piece of work that unblocks both.
+- **`sequential` now rests on TWO preludes, one of them machine-read.** BWV 1010's grid is
+  `_READ_ROOTS`, unverified by a musician, and both runs that break the §10.2 law are its. The entry
+  in `data/grammars/cello_prelude/devices.yaml` names its `hand_read` subset so a later reader can
+  see which half of the population was checked.
+- **`tie` is still blocked, but not by the grids** — see S4 in §6. What remains is widening
+  `mine_cello_prelude_census.py`, which is scoped to three at its own `_FAMILY` and reads only
+  `chains.yaml`'s `hand_roots`. That is the next task, and it is code plus a re-run.
 - **Where a run SITS is not measured here.** The bars a device covers are published per run, but
   nothing yet says which phase kinds admit one, or whether two may overlap. 1009's runs land in every
   phase type, so the honest first rule is that any interior phase may carry one — and that is an

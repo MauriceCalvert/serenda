@@ -11,83 +11,106 @@
 # This is what an archetype needs before it can be composed from. `ModelPlan.devices` used to come
 # from the drawn model at ITS bar numbers, so a form drawn at other bars had nothing to walk -- and
 # the piece measured without them was warned for nine distinct pitch classes in forty-two bars.
+#
+# PROVENANCE, 2026-09-20. BWV 1007, 1008 and 1009 are HAND-read: a musician verified their root
+# grid (`_HAND_ROOTS`). BWV 1010, 1011 intro and 1012 are MACHINE-read (`_READ_ROOTS`) -- read from
+# the notes with the M2 grid visible, to the same functional convention, each position flagged
+# `firm` or `open`. Every entry below names the preludes it rests on and, where they differ, the
+# hand-read part of that population.
 schema_version: 1
-preludes: [BWV 1007, BWV 1008, BWV 1009]
+preludes: [BWV 1007, BWV 1008, BWV 1009, BWV 1010, BWV 1011 intro, BWV 1012]
 source_base: [devices.yaml]
 
 law:
   spine:
     note: >-
-      EVERY run in the family turns on a falling fifth, 10 of 10, and it is the first of the two
-      links in 8 of them. So the spine is not drawn -- it is fixed, and what varies is its partner.
-      A period-2 run without a falling fifth is not a device this family writes
+      the falling fifth is the SPINE of a run in 17 of 19 -- 10 of 10 hand-read, 7 of 9
+      machine-read -- and it is the first of the two links in 12. It is NOT universal. Both
+      counterexamples are BWV 1010's, and one of them is firm at every root: bars 21-25 alternate
+      the vii(o7) of C minor with its iv over a bass descending G-F-Eb-D-C-B, roots G F G F G, a
+      falling step against a rising step holding no fifth at all. So draw the spine and a PARTNER
+      below, but do not assert that a run without a falling fifth is unwritable -- one prelude
+      writes one
     holds:
-      value: 10
+      value: 17
       source: [law, spine, holds]
     of:
-      value: 10
+      value: 19
       source: [law, spine, of]
     spine_is_the_first_link:
-      value: 8
+      value: 12
       source: [law, spine, spine_is_the_first_link]
 
 vocabulary:
   note: >-
-    the class the spine alternates with. Four partners over ten runs: an enumeration, drawn in
-    proportion to what the family wrote, never a distribution fitted to it
+    the class the spine alternates with. Five partners over nineteen runs: an enumeration, drawn in
+    proportion to what the preludes wrote, never a distribution fitted to them. `partners_hand_read`
+    is the same enumeration over the three grids a musician verified -- four partners, and every one
+    of them survives into the six
   partners:
-    value: {rising_step: 5, falling_third: 2, falling_step: 2, rising_fifth: 1}
+    value: {rising_step: 9, rising_fifth: 5, falling_third: 3, falling_step: 3, rising_third: 1}
     source: [vocabulary, partners]
+  partners_hand_read:
+    preludes: [BWV 1007, BWV 1008, BWV 1009]
+    value: {rising_step: 5, falling_third: 2, falling_step: 2, rising_fifth: 1}
+    source: [vocabulary, partners_hand_read_only]
 
 by_archetype:
   note: >-
     how much of a piece is a device, and it is the sharpest difference between the two forms after
-    the phase length itself. `sequential` is half sequence by bar coverage where `spun` is a fifth,
-    and it writes one run every fifteen bars where `spun` writes one every twenty-six
+    the phase length itself. `sequential` is a third of its bars by device coverage where `spun` is
+    a quarter, and it writes one run every twenty bars where `spun` writes one every twenty-four.
+    The gap narrowed when the population went from three preludes to six: on the hand-read three
+    alone it read 0.511 against 0.219
   spun:
-    preludes: [BWV 1007, BWV 1008]
+    preludes: [BWV 1007, BWV 1008, BWV 1011 intro, BWV 1012]
+    hand_read: [BWV 1007, BWV 1008]
     runs:
-      value: 4
+      value: 10
       source: [by_archetype, spun, runs]
     length_bars:
-      note: a run is about ONE PHASE long -- 5 to 6 bars against this archetype's 5.25-bar phase
-      value: [5, 6]
+      note: a run is about ONE PHASE long -- 4 to 9 bars against this archetype's 5.25-bar phase
+      value: [4, 9]
       source: [by_archetype, spun, length_bars]
     chords:
       value: [5, 10]
       source: [by_archetype, spun, chords]
     bars_per_run:
-      value: 26.25
+      value: 23.5
       source: [by_archetype, spun, bars_per_run]
     share_of_bars:
-      value: 0.219
+      value: 0.247
       source: [by_archetype, spun, share_of_bars]
     pairs:
-      value: {falling_fifth+rising_step: 2, falling_fifth+falling_third: 1, falling_fifth+falling_step: 1}
+      value: {falling_fifth+rising_fifth: 4, falling_fifth+rising_step: 2, falling_fifth+falling_third: 1,
+              falling_fifth+falling_step: 1, rising_step+falling_fifth: 1, falling_third+falling_fifth: 1}
       source: [by_archetype, spun, pairs]
   sequential:
     note: >-
-      ONE prelude behind these numbers. `chains.yaml` rests on the hand-read root grid, which covers
-      BWV 1007, 1008 and 1009 alone, so BWV 1010 attests this archetype's SHAPE (S9) and not its
-      devices. The same hand-reading limit blocks S4's `tie`. Read accordingly
-    preludes: [BWV 1009]
+      TWO preludes behind these numbers now, and BWV 1010's grid is machine-read: 51 positions, 43
+      firm and 8 open, three of the open ones inside a period-2 run (47:1, 51:1, 56:1). Both runs
+      that break the spine law are this prelude's, and one of the two -- bars 47-52 -- is one of the
+      three that walk an open reading. A musician's eye on those three bars is what would settle it
+    preludes: [BWV 1009, BWV 1010]
+    hand_read: [BWV 1009]
     runs:
-      value: 6
+      value: 9
       source: [by_archetype, sequential, runs]
     length_bars:
-      note: again about one phase -- 6 to 10 bars against this archetype's 8.8
-      value: [6, 10]
+      note: again about one phase -- 5 to 10 bars against this archetype's 8.8
+      value: [5, 10]
       source: [by_archetype, sequential, length_bars]
     chords:
       value: [5, 10]
       source: [by_archetype, sequential, chords]
     bars_per_run:
-      value: 14.667
+      value: 19.889
       source: [by_archetype, sequential, bars_per_run]
     share_of_bars:
-      value: 0.511
+      value: 0.363
       source: [by_archetype, sequential, share_of_bars]
     pairs:
       value: {falling_fifth+rising_step: 3, rising_fifth+falling_fifth: 1, falling_step+falling_fifth: 1,
-              falling_fifth+falling_third: 1}
+              falling_fifth+falling_third: 1, falling_step+rising_step: 1, rising_third+rising_step: 1,
+              rising_step+falling_fifth: 1}
       source: [by_archetype, sequential, pairs]

@@ -26,7 +26,7 @@ meta:
   interpret_version: 3.0.0
   inputs:
     arc: {path: data/mined/cello_preludes/arc.yaml, sha256: 9aaedecd145fc363eeadfc8133fdecf11561691827b98c3a76031e2b95e08942, stamp: asserted equal}
-    chains: {path: data/mined/cello_preludes/chains.yaml, sha256: 4f8016021d5e98d101afdcbb6a970a5ca6ffa6d0071a7d4d4211f08ced531ebe, stamp: asserted equal}
+    chains: {path: data/mined/cello_preludes/chains.yaml, sha256: 1e5c7e66137584c3adcde40a965b91667f96e082632f1fc7ec6a561f144e4491, stamp: asserted equal}
     implied_harmony: {path: data/mined/cello_preludes/implied_harmony.yaml, sha256: 9af7d6b4cd39e0fff15ccf6fb1764e2b08c573408fdf27c9dbc8132051b12ac5, stamp: asserted
         equal}
     plan: {path: data/mined/cello_preludes/plan.yaml, sha256: 9b38dacfc14b81afca51813da2931074633b142948b5c9ff45c75c6086de5763, stamp: asserted equal}

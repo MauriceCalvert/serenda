@@ -8,9 +8,16 @@ Design gaps served: G2 (harmonic chains as a layer) and G4 (where the two-chord 
 docs/Tier3_Design/cello_prelude.md, plus the degree grammar a single-line planner walks.
 
 POPULATION. The PREFERRED movement 1 of BWV 1007, 1008, 1009 (the family, operator ruling R1),
-selected by catalogue (tMovement -> tFile -> tWork), never by id; BWV 1012 is measured by the same
-code and reported apart (its arc is a fourth example of the shape only), never pooled. Bars are
-1-based; a POSITION is (bar - 1) / bars.
+selected by catalogue (tMovement -> tFile -> tWork), never by id; BWV 1010, 1011's intro and 1012
+are measured by the same code and reported apart, never pooled into the family. A PART is a METRE
+SEGMENT, so BWV 1011 is measured over its 4/4 intro (bars 1-26) and not the fugue that follows.
+Bars are 1-based; a POSITION is (bar - 1) / bars.
+
+TWO ROOT GRIDS, KEPT APART ON PURPOSE. `_HAND_ROOTS` holds the family's three, hand-read and verified
+by a musician. `_READ_ROOTS` holds the other three, MACHINE-READ (2026-09-20) from the notes with the
+M2 grid visible, to the same functional convention, each position flagged `firm` or `open`. They are
+published as `validation.hand_roots` and `validation.read_roots` and are never merged: a later reader
+must be able to tell which grids a musician checked.
 
 INPUTS (reused, never re-derived: A007). Each is asserted to carry this DB's corpus stamp, interpret
 version (where it records one) and the movement ids of this catalogue query; the sha256 of each file
@@ -79,11 +86,13 @@ METHOD.
     every other phase EXCURSION. DEGREE DISTRIBUTION per type: span counts and chord-time shares (M2), and
     the hand roots' chord-time shares split bar by bar.
 
-VALIDATION. A HAND ROOT SEQUENCE of every chord change in BWV 1007, 1008 and 1009 (below), scored root by
-root against M2 and the variant (at each hand change, primary reading and either reading; and at each M2
-root change, whether the hand root differs), with chains, bass, figures, period-2 runs, two-chord bars and
-their contexts, transitions and phase-type degrees re-measured on the hand roots (chains also on the hand
-alternative readings, all alternatives taken at once); hand readings of chain links and of every two-chord bar in BWV 1007, 1008 and 1009,
+VALIDATION. A ROOT SEQUENCE of every chord change in each prelude (below), scored root by
+root against M2 and the variant (at each grid change, primary reading and either reading; and at each M2
+root change, whether the grid root differs), with chains, bass, figures, period-2 runs, two-chord bars and
+their contexts, transitions and phase-type degrees re-measured on those roots (chains also on the
+alternative readings, all alternatives taken at once). The MACHINE-READ three carry, beside that, a FLAG
+CENSUS: how many positions are firm, how many open, and -- the number that decides where a musician's time
+goes -- how many OPEN readings a period-2 run walks through. Also: hand readings of chain links and of every two-chord bar in BWV 1007, 1008 and 1009,
 made from the notes with the M2 grid visible (NOT blind), each scored against the measurement with the
 bar's notes printed beside it; the hand-found two-chord bars M2 misses; a cross-check of M1's period-1
 harmonic sequences against the falling-fifth chains.
@@ -121,8 +130,9 @@ _INPUTS: dict[str, Path] = {"implied_harmony": _DATA / "implied_harmony.yaml", "
 
 _CATALOG: str = "BWV"
 _ORDINAL: int = 1
-_FAMILY: tuple[str, ...] = ("1007", "1008", "1009")
-_SHAPE_ONLY: tuple[str, ...] = ("1012",)
+_FAMILY: tuple[str, ...] = ("1007", "1008", "1009")     # hand-read roots, verified by a musician
+_READ: tuple[str, ...] = ("1010", "1011", "1012")       # machine-read roots (_READ_ROOTS), never pooled
+_PART_LABEL: dict[str, str] = {"1011": "BWV 1011 intro"}  # a part is a METRE SEGMENT; 1011 has two
 _SELECT_SQL: str = (
     "SELECT m.ID, w.catalog_number FROM tMovement m JOIN tFile f ON f.ID = m.file "
     "JOIN tWork w ON w.ID = f.work WHERE m.preferred = 1 AND w.catalog = ? AND m.ordinal = ? "
@@ -284,6 +294,77 @@ _HAND_ROOTS: dict[str, tuple[tuple[str, str, str | None], ...]] = {
         ("86.1", "C", None)),
 }
 
+# Machine-read functional roots (R10, 2026-09-20). NOT hand-read: produced by reading the notes with
+# the M2 grid visible, to the same convention as _HAND_ROOTS, but unverified by a musician. `flag` is
+# 'firm' where the reading is defensible from the notes alone and 'open' where it rests on inference
+# from the resolution, a rootless reading, or a chromatic bar with two live readings. Beats are M2's
+# clock: quarters in 4/4 (1010, 1011), DOTTED quarters in 12/8 (1012), so "74.3" is the seventh eighth.
+_READ_ROOTS: dict[str, tuple[tuple[str, str, str | None, str], ...]] = {
+    "1010": (
+        ("1.1", "D#", None, "firm"), ("5.1", "G#", None, "firm"), ("7.1", "A#", None, "firm"),
+        ("9.1", "D#", None, "firm"), ("11.1", "C", None, "firm"), ("13.1", "F", None, "firm"),
+        ("15.1", "A#", None, "firm"), ("17.1", "D#", None, "firm"), ("19.1", "G#", None, "firm"),
+        ("21.1", "G", None, "firm"), ("22.1", "F", None, "firm"), ("23.1", "G", None, "firm"),
+        ("24.1", "F", None, "firm"), ("25.1", "G", None, "firm"), ("27.1", "C", None, "firm"),
+        ("31.1", "F", None, "firm"), ("33.1", "C", None, "firm"), ("35.1", "F", None, "firm"),
+        ("37.1", "A#", None, "firm"), ("39.1", "D#", None, "firm"), ("41.1", "D", None, "firm"),
+        ("42.1", "C", None, "firm"), ("43.1", "D", None, "firm"), ("45.1", "G", None, "firm"),
+        ("47.1", "D#", "G", "open"), ("48.1", "G", None, "firm"), ("49.1", "A", None, "firm"),
+        ("51.1", "C", "D", "open"), ("52.1", "D", None, "firm"), ("54.1", "G", None, "firm"),
+        ("56.1", "A", "D", "open"), ("59.1", "D", None, "firm"), ("60.1", "G", "D", "open"),
+        ("60.3", "A", None, "firm"), ("61.1", "D", None, "firm"), ("62.1", "G", None, "firm"),
+        ("64.1", "C", None, "firm"), ("66.1", "F", None, "firm"), ("70.1", "A#", None, "firm"),
+        ("71.1", "G#", "G", "open"), ("72.1", "A#", "F#", "open"), ("73.1", "D#", None, "firm"),
+        ("74.1", "G#", None, "firm"), ("76.1", "F", "C", "open"), ("78.1", "D#", None, "firm"),
+        ("80.1", "E", None, "firm"), ("81.3", "A#", "D#", "open"), ("82.1", "D#", None, "firm"),
+        ("86.1", "G#", None, "firm"), ("88.1", "A#", None, "firm"), ("89.1", "D#", None, "firm")),
+    "1011": (
+        ("1.1", "C", None, "firm"), ("2.1", "G", "G#", "firm"), ("3.1", "C", None, "firm"),
+        ("4.1", "C", "G", "open"), ("5.1", "F", None, "firm"), ("6.1", "C", None, "firm"),
+        ("7.1", "F", None, "firm"), ("8.1", "G", None, "firm"), ("9.1", "C", None, "firm"),
+        ("10.1", "G", "D", "open"), ("11.1", "D", None, "firm"), ("12.1", "G", None, "firm"),
+        ("12.3", "C", None, "firm"), ("13.1", "A", "D", "open"), ("14.1", "C", None, "firm"),
+        ("15.1", "F", None, "firm"), ("16.1", "A#", None, "firm"), ("17.1", "D#", None, "firm"),
+        ("18.1", "C", "A", "open"), ("19.1", "D", None, "firm"), ("19.3", "G", None, "firm"),
+        ("20.1", "D", None, "firm"), ("21.1", "G", None, "firm"), ("22.1", "C", None, "firm"),
+        ("23.1", "D", None, "firm"), ("25.1", "G", None, "firm")),
+    "1012": (
+        ("1.1", "D", None, "firm"), ("3.1", "G", None, "firm"), ("3.3", "D", None, "firm"),
+        ("4.1", "G", None, "firm"), ("4.3", "D", None, "firm"), ("5.1", "G", None, "firm"),
+        ("5.3", "A", None, "firm"), ("6.1", "F#", "D", "open"), ("6.3", "B", None, "firm"),
+        ("7.1", "A", None, "firm"), ("7.4", "E", None, "firm"), ("8.1", "A", None, "firm"),
+        ("14.1", "D", None, "firm"), ("14.3", "A", None, "firm"), ("15.1", "D", None, "firm"),
+        ("15.3", "A", None, "firm"), ("16.1", "D", "B", "open"), ("16.3", "E", None, "firm"),
+        ("17.1", "C#", "A", "open"), ("17.3", "F#", None, "firm"), ("18.1", "B", None, "firm"),
+        ("19.1", "E", None, "firm"), ("31.1", "C#", "E", "open"), ("32.1", "F#", None, "firm"),
+        ("33.1", "B", None, "firm"), ("34.1", "G", None, "firm"), ("34.3", "E", None, "firm"),
+        ("35.1", "F#", None, "firm"), ("36.1", "B", None, "firm"), ("37.1", "C#", None, "firm"),
+        ("38.1", "F#", None, "firm"), ("39.1", "B", "G", "open"), ("40.1", "F#", None, "firm"),
+        ("40.3", "C#", "B", "open"), ("42.1", "F#", "B", "open"), ("43.1", "E", None, "firm"),
+        ("43.3", "C#", "F#", "open"), ("44.1", "B", "D", "open"), ("45.1", "F#", None, "firm"),
+        ("45.3", "B", None, "firm"), ("48.1", "A", None, "firm"), ("50.1", "D", None, "firm"),
+        ("52.1", "G", None, "firm"), ("56.1", "C", None, "firm"), ("56.3", "G", None, "firm"),
+        ("57.1", "C", None, "firm"), ("57.3", "G", None, "firm"), ("58.1", "D", None, "firm"),
+        ("60.1", "G", None, "firm"), ("61.1", "E", "G", "open"), ("62.1", "A", None, "firm"),
+        ("64.1", "D", None, "firm"), ("65.1", "B", "D", "open"), ("66.1", "E", None, "firm"),
+        ("68.1", "A", None, "firm"), ("70.1", "D", None, "firm"), ("71.1", "A", None, "firm"),
+        ("72.1", "D", None, "firm"), ("73.1", "G", "E", "open"), ("74.1", "A", "D", "open"),
+        ("74.3", "F#", None, "firm"), ("75.3", "E", None, "firm"), ("76.1", "D", None, "firm"),
+        ("76.3", "C#", None, "firm"), ("77.1", "B", None, "firm"), ("77.3", "A", None, "firm"),
+        ("78.1", "G", None, "firm"), ("79.1", "F#", None, "firm"), ("80.1", "D", None, "firm"),
+        ("81.1", "G", None, "firm"), ("81.3", "E", None, "firm"), ("82.1", "A", None, "firm"),
+        ("82.2", "D", None, "firm"), ("82.3", "A", None, "firm"), ("84.1", "D", None, "firm"),
+        ("84.3", "A", None, "firm"), ("87.1", "D", "B", "open"), ("88.1", "B", "G", "open"),
+        ("89.1", "E", None, "firm"), ("90.1", "A", None, "firm"), ("92.1", "D", None, "firm"),
+        ("94.1", "E", None, "firm"), ("95.1", "A", "C#", "open"), ("96.1", "F#", None, "firm"),
+        ("96.3", "A", None, "firm"), ("97.1", "D", "B", "open"), ("97.3", "A", None, "firm"),
+        ("98.1", "E", "G", "open"), ("99.1", "A", "D", "open"), ("100.1", "D", None, "firm"),
+        ("101.1", "G", None, "firm"), ("102.1", "A", None, "firm"), ("103.1", "D", None, "firm")),
+}
+
+_FIRM: str = "firm"
+_OPEN: str = "open"
+
 # Two-chord bars as M2 reads them: (work, bar, real split?, hand chords, remark).
 _HAND_TWO_CHORD: tuple[tuple[str, int, bool, str, str], ...] = (
     ("1007", 24, False, "D7",
@@ -423,31 +504,52 @@ def _check_inputs(docs: dict[str, dict], stamp: dict, ids: dict[str, int]) -> No
             assert value == movement, f"{_INPUTS[name]}: {label} is movement {value}, this DB says {movement}"
 
 
+def _part_label_of(number: str) -> str:
+    """The part label this prelude is measured under, which is not the movement label when it has two parts."""
+    return _PART_LABEL.get(number, f"BWV {number}")
+
+
 def _part(number: str, movement: int, harmony: dict) -> Part:
-    block = harmony["parts"][f"BWV {number}"]
+    block = harmony["parts"][_part_label_of(number)]
     num, den = (int(x) for x in str(block["metre"]).split("/"))
     tonic, mode = parse_key(key=str(block["home_key"]))
     lo, hi = (int(b) for b in block["bars"])
     assert int(block["movement"]) == movement, f"BWV {number}: M2 part is movement {block['movement']}, not {movement}"
-    return Part(label=f"BWV {number}", number=number, movement=movement, family=number in _FAMILY, bar_lo=lo,
+    return Part(label=_part_label_of(number), number=number, movement=movement, family=number in _FAMILY, bar_lo=lo,
                 bar_hi=hi, bar_len=Fraction(num, den), beat=Fraction(str(block["clock"]["beat_unit_whole"])),
                 den=den, home=Key(name=str(block["home_key"]), tonic=tonic, mode=mode))
 
 
-def _keys_by_bar(part: Part, arc_part: dict) -> dict[int, Key]:
-    out: dict[int, Key] = {}
+def _key_regions(part: Part, arc_part: dict) -> list[tuple[Fraction, Key]]:
+    """(start whole-note, key) per M1 region, in order. A region may begin MID-BAR -- BWV 1010's home
+    major returns at 81:3 and BWV 1011's iv at 13:3 -- so a key belongs to a MOMENT, never to a bar."""
+    out: list[tuple[Fraction, Key]] = []
     for region in arc_part["regions"]:
         tonic, mode = parse_key(key=str(region["key"]))
-        lo, hi = (int(b) for b in region["bars"])
-        for bar in range(lo, hi + 1):
-            assert bar not in out, f"{part.label}: M1 key regions overlap at bar {bar}"
-            out[bar] = Key(name=str(region["key"]), tonic=tonic, mode=mode)
-    missing = [b for b in range(part.bar_lo, part.bar_hi + 1) if b not in out]
-    assert not missing, f"{part.label}: M1 key regions leave bars {missing[:5]} without a key"
+        start = part.bar_start(int(region["bars"][0])) + (int(region["beat_lo"]) - 1) * part.beat  # lawcheck: L028 beat index to whole notes
+        out.append((start, Key(name=str(region["key"]), tonic=tonic, mode=mode)))
+    assert out and out[0][0] == 0, (
+        f"{part.label}: the first M1 key region starts at {out[0][0] if out else 'nothing'}, not at the "
+        f"part's own first bar; every moment must carry a key")
+    assert all(a[0] < b[0] for a, b in zip(out, out[1:])), (
+        f"{part.label}: M1 key regions are not in strictly rising order: {[str(t) for t, _k in out]}")
     return out
 
 
-def _spans(part: Part, harmony_part: dict, strands_part: dict, keys: dict[int, Key]) -> list[Span]:
+def _key_at(regions: list[tuple[Fraction, Key]], time: Fraction) -> Key:
+    """The key region holding a moment: the last one starting at or before it."""
+    return [key for start, key in regions if start <= time][-1]
+
+
+def _keys_by_bar(part: Part, arc_part: dict) -> dict[int, Key]:
+    """The key at each bar's DOWNBEAT -- a region beginning mid-bar owns only the rest of that bar,
+    so a bar-level map cannot carry it. Read `_key_at` where the moment matters."""
+    regions = _key_regions(part, arc_part)
+    return {bar: _key_at(regions, part.bar_start(bar)) for bar in range(part.bar_lo, part.bar_hi + 1)}
+
+
+def _spans(part: Part, harmony_part: dict, strands_part: dict,
+           regions: list[tuple[Fraction, Key]]) -> list[Span]:
     col = {name: i for i, name in enumerate(harmony_part["grid_columns"])}
     series = strands_part["chord_window_series"]
     scol = {name: i for i, name in enumerate(series["columns"])}
@@ -463,15 +565,19 @@ def _spans(part: Part, harmony_part: dict, strands_part: dict, keys: dict[int, K
         start = part.bar_start(bar) + (beat_lo - 1) * part.beat  # lawcheck: L028 beat index to whole notes
         out.append(Span(row=i, bar=bar, beat_lo=beat_lo, start=start, end=start + beats * part.beat,  # lawcheck: L028 beat count to whole notes
                         root=row[col["root_pc"]], quality=row[col["quality"]], bass=str(row[col["bass"]]),
-                        inversion=row[col["inversion"]], key=keys[bar], window_bass=str(window[scol["bass"]]),
+                        inversion=row[col["inversion"]], key=_key_at(regions, start),
+                        window_bass=str(window[scol["bass"]]),
                         window_bass_function=window[scol["bass_function"]]))
     return out
 
 
 def _context(part: Part, arc_part: dict, figures: dict) -> dict:
-    section = figures["movements"][part.number]["sections"]
-    assert len(section) == 1, f"{part.label}: M4 has {len(section)} metre sections, expected one"
-    sec = section[0]
+    sections = figures["movements"][part.number]["sections"]
+    covering = [s for s in sections if [int(b) for b in s["bars"]] == [part.bar_lo, part.bar_hi]]
+    assert len(covering) == 1, (
+        f"{part.label}: M4 has {len(covering)} metre sections spanning bars {part.bar_lo}-{part.bar_hi} "
+        f"(it holds {[s['bars'] for s in sections]}); the part and the figure section must be the same segment")
+    sec = covering[0]
     returns = sec["returns"]
     restated: set[int] = set()
     for seq in sec["sequences"] or []:
@@ -496,19 +602,26 @@ def _context(part: Part, arc_part: dict, figures: dict) -> dict:
                             if p["kind_bass"]]}
 
 
-def _apex_block(part: Part, arc_part: dict) -> tuple[int, int, str]:
+def _apex_block(part: Part, arc_part: dict) -> tuple[int, int, str] | None:
+    """The home-V bass pedal block of >= _BLOCK_MIN_BARS holding the apex, or None where there is none.
+    BWV 1010's apex falls inside a sequence and under no dominant pedal at all, so that prelude carries
+    no PEDAL BLOCK phase type. Two blocks would make the type ambiguous and are refused."""
     apex = [int(b) for b in arc_part["register"]["apex_bars"]]
     found = [(int(p["bars"][0]), int(p["bars"][1]), str(p["pitch"])) for p in arc_part["pedals"]
              if p["kind_bass"] and p["degree_home"] == _HOME_V and p["harmony"] == "pedal"
              and int(p["length_bars"]) >= _BLOCK_MIN_BARS and any(int(p["bars"][0]) <= b <= int(p["bars"][1]) for b in apex)]
-    assert len(found) == 1, f"{part.label}: {len(found)} home-V bass pedal blocks hold the apex {apex}, expected one"
-    return found[0]
+    assert len(found) <= 1, (
+        f"{part.label}: {len(found)} home-V bass pedal blocks hold the apex {apex}; at most one may, "
+        f"or the PEDAL BLOCK phase type is ambiguous")
+    return found[0] if found else None
 
 
-def _final_home_return(part: Part, arc_part: dict) -> int:
+def _final_home_return(part: Part, arc_part: dict) -> int | None:
+    """The first bar of M1's closing home region, or None where the part never returns home: BWV 1011's
+    INTRO ends in the dominant minor and hands over to the fugue, so it has no home stretch."""
     last = arc_part["regions"][-1]
-    assert last["status"] == "home" and str(last["key"]) == part.home.name, (
-        f"{part.label}: M1's last region is {last['key']} ({last['status']}), not the home key")
+    if last["status"] != "home" or str(last["key"]) != part.home.name:
+        return None
     return int(last["bars"][0])
 
 
@@ -776,14 +889,14 @@ def stat_downbeat_chains(part: Part, spans: list[Span]) -> dict:
 # ----------------------------------------------------------------------------------------------
 
 def stat_phase_types(part: Part, ctx: dict) -> dict[int, str]:
-    block_lo, block_hi, _pitch = ctx["block"]
+    block, home_from = ctx["block"], ctx["return_bar"]
     phases = ctx["phases"]
     out: dict[int, str] = {}
     for index, (lo, hi, _name) in enumerate(phases):
         kind = ("opening" if index == 0 else "close" if index == len(phases) - 1
-                else "home_stretch" if lo >= ctx["return_bar"] else "excursion")
+                else "home_stretch" if home_from is not None and lo >= home_from else "excursion")
         for bar in range(lo, hi + 1):
-            out[bar] = "pedal_block" if block_lo <= bar <= block_hi else kind
+            out[bar] = "pedal_block" if block is not None and block[0] <= bar <= block[1] else kind
     missing = [b for b in range(part.bar_lo, part.bar_hi + 1) if b not in out]
     assert not missing, f"{part.label}: M1 phases leave bars {missing[:5]} untyped"
     return out
@@ -901,14 +1014,14 @@ def _hand_timeline(part: Part, number: str) -> list[tuple[Fraction, Fraction, in
 def stat_hand_grammar(m: dict, number: str) -> dict:
     """The HAND roots as degree numerals in the M1 local key (root only: no quality, so no case), their
     transitions keyed by the leaving chord's mode, and their chord time per phase type (split bar by bar)."""
-    part, keys, types = m["part"], m["keys"], m["types"]
+    part, regions, types = m["part"], m["regions"], m["types"]
     counts: Counter = Counter()
     cross: Counter = Counter()
     time: dict[str, Counter] = defaultdict(Counter)
     tokens: list[tuple[str, Key]] = []
     for start, end, pc in _hand_timeline(part, number):
         bar = int(start // part.bar_len) + part.bar_lo  # lawcheck: L028 whole notes to a bar index, one coordinate conversion
-        key = keys[bar]
+        key = _key_at(regions, start)
         token = roman(root_pc=pc, tonic_pc=key.tonic, tonic_mode=key.mode, token_mode="major")
         tokens.append((token, key))
         for b in range(bar, part.bar_hi + 1):
@@ -1060,10 +1173,21 @@ def validate_two_chord(measured: dict[str, dict], notes: dict[str, list]) -> dic
             "rows": rows, "hand_two_chord_bars_m2_misses": missed}
 
 
+def _grid(number: str) -> tuple[tuple[str, str, str | None], ...]:
+    """One prelude's root grid as (where, root, alternative): the HAND table where a musician read it,
+    else the machine READ table with its flag dropped. Exactly one of the two holds each prelude."""
+    assert (number in _HAND_ROOTS) != (number in _READ_ROOTS), (
+        f"BWV {number} is in {sum((number in _HAND_ROOTS, number in _READ_ROOTS))} root grids; "
+        f"a prelude is hand-read or machine-read, never both and never neither")
+    if number in _HAND_ROOTS:
+        return _HAND_ROOTS[number]
+    return tuple((where, root, alt) for where, root, alt, _flag in _READ_ROOTS[number])
+
+
 def _hand_sequence(number: str, alternative: bool) -> list[tuple[str, int]]:
-    """The hand roots in order, equal consecutive roots merged; `alternative` takes each alternative reading."""
+    """The roots in order, equal consecutive roots merged; `alternative` takes each alternative reading."""
     out: list[tuple[str, int]] = []
-    for where, root, alt in _HAND_ROOTS[number]:
+    for where, root, alt in _grid(number):
         pc = name_to_pc(alt if alternative and alt is not None else root)
         if out and out[-1][1] == pc:
             continue
@@ -1101,9 +1225,10 @@ def _alternating_bounds(motions: list[str]) -> list[tuple[int, int, str]]:
 
 
 def _hand_chains(m: dict, sequence: list[tuple[str, int]]) -> dict:
-    part, keys = m["part"], m["keys"]
+    part, regions = m["part"], m["regions"]
     bar_of = [int(w.split(".")[0]) for w, _pc in sequence]
-    motions = [_motion_pcs(a[1], keys[bar_of[i]], b[1], keys[bar_of[i + 1]])
+    key_of = [_key_at(regions, _time(part, w)) for w, _pc in sequence]
+    motions = [_motion_pcs(a[1], key_of[i], b[1], key_of[i + 1])
                for i, (a, b) in enumerate(zip(sequence, sequence[1:]))]
     chains = [_hand_chain(m, sequence, a, b, cls) for a, b, cls in _chain_bounds(motions)]
     counts = Counter(motions)
@@ -1129,7 +1254,7 @@ def _root_at(part: Part, spans: list[Span], roots: list[int | None], where: str)
 
 def stat_m2_changes_against_hand(part: Part, spans: list[Span], number: str) -> dict:
     """Every M2 root change (literal runs) scored against the hand root sounding at its onset."""
-    hand = [(_time(part, w), name_to_pc(r), None if a is None else name_to_pc(a)) for w, r, a in _HAND_ROOTS[number]]
+    hand = [(_time(part, w), name_to_pc(r), None if a is None else name_to_pc(a)) for w, r, a in _grid(number)]
     changes = 0
     differs: list[str] = []
     for segment in _runs(spans):
@@ -1159,32 +1284,75 @@ def stat_hand_two_chord_bars(m: dict, number: str, chains: list[dict]) -> dict:
                              "baseline_share": round(baseline[k] / part.bars, _ROUND)} for k in _CONTEXTS}}
 
 
+def stat_roots_against_m2(m: dict, number: str, reader: str) -> dict:
+    """One grid scored root by root against M2 and against the functional-root variant, at each grid change."""
+    part, spans = m["part"], m["spans"]
+    literal, functional = _span_roots(spans, False), _span_roots(spans, True)
+    tally: Counter = Counter()
+    misses: list[str] = []
+    for where, root, alt in _grid(number):
+        accepted = {name_to_pc(root)} | ({name_to_pc(alt)} if alt is not None else set())
+        m2, fn = _root_at(part, spans, literal, where), _root_at(part, spans, functional, where)
+        tally["positions"] += 1
+        tally["m2_agree"] += int(m2 in accepted)
+        tally["m2_agree_primary"] += int(m2 == name_to_pc(root))
+        tally["functional_variant_agree"] += int(fn in accepted)
+        tally["functional_variant_agree_primary"] += int(fn == name_to_pc(root))
+        if m2 not in accepted:
+            misses.append(f"{where} {reader} {root}{'/' + alt if alt else ''} m2 "
+                          f"{PITCH_CLASS_NAMES[m2] if m2 is not None else 'unexplained'}")
+    return {"positions": tally["positions"], "m2_root_agree_either_reading": tally["m2_agree"],
+            "m2_root_agree_primary_reading": tally["m2_agree_primary"],
+            "m2_root_disagreement_share": round(1 - tally["m2_agree_primary"] / tally["positions"], _ROUND),
+            "functional_variant_root_agree_either_reading": tally["functional_variant_agree"],
+            "functional_variant_root_agree_primary_reading": tally["functional_variant_agree_primary"],
+            "positions_with_an_alternative": sum(1 for r in _grid(number) if r[2] is not None),
+            "m2_misses": misses, "m2_changes_scored": stat_m2_changes_against_hand(part, spans, number)}
+
+
+def stat_read_flags(number: str, period_2_runs: list[dict]) -> dict:
+    """The flag census of one MACHINE-READ grid, and where its OPEN readings land. A period-2 run that
+    walks through an open reading is a device resting on a guess: that is the short list worth a
+    musician's time, and it is the whole reason the readings carry a flag rather than a silent guess."""
+    table = _READ_ROOTS[number]
+    unknown = sorted({flag for _w, _r, _a, flag in table} - {_FIRM, _OPEN})
+    assert not unknown, f"BWV {number}: _READ_ROOTS carries flag(s) {unknown}, not '{_FIRM}' / '{_OPEN}'"
+    opens = [where for where, _root, _alt, flag in table if flag == _OPEN]
+    walked = {token.split(":")[0] for run in period_2_runs for token in str(run["roots"]).split()}
+    inside = [where for where in opens if where in walked]
+    return {"positions": len(table), "firm": sum(1 for r in table if r[3] == _FIRM), "open": len(opens),
+            "open_share": round(len(opens) / len(table), _ROUND), "open_positions": opens,
+            "open_inside_a_period_2_run": len(inside), "those_positions": inside,
+            "read": "an OPEN reading inside a period-2 run is a device drawn through a guessed root; "
+                    "put these bars in front of a musician before any rule rests on them"}
+
+
+def validate_read_roots(measured: dict[str, dict]) -> dict:
+    """The MACHINE-READ grids: the same scoring as the hand grids, under their own name, plus the flags.
+
+    Kept apart from `hand_roots` on purpose. A later reader must be able to tell which grids a musician
+    verified (_HAND_ROOTS) from which one this tool read with the M2 grid visible (_READ_ROOTS)."""
+    out: dict = {}
+    for number in _READ:
+        m = measured[number]
+        read = _hand_chains(m, _hand_sequence(number, alternative=False))
+        out[m["part"].label] = (
+            {"provenance": "machine-read, unverified by a musician (_READ_ROOTS)"}
+            | stat_roots_against_m2(m, number, reader="read")
+            | {"flags": stat_read_flags(number, read["period_2_runs"]),
+               "read_reading": read,
+               "read_alternative_reading": _hand_chains(m, _hand_sequence(number, alternative=True)),
+               "read_two_chord_bars": stat_hand_two_chord_bars(m, number, read["chains"])})
+    return out
+
+
 def validate_hand_roots(measured: dict[str, dict]) -> dict:
     out: dict = {}
     for number in _FAMILY:
         m = measured[number]
-        part, spans = m["part"], m["spans"]
-        literal, functional = _span_roots(spans, False), _span_roots(spans, True)
-        tally: Counter = Counter()
-        misses: list[str] = []
-        for where, root, alt in _HAND_ROOTS[number]:
-            accepted = {name_to_pc(root)} | ({name_to_pc(alt)} if alt is not None else set())
-            m2, fn = _root_at(part, spans, literal, where), _root_at(part, spans, functional, where)
-            tally["positions"] += 1
-            tally["m2_agree"] += int(m2 in accepted)
-            tally["m2_agree_primary"] += int(m2 == name_to_pc(root))
-            tally["functional_variant_agree"] += int(fn in accepted)
-            tally["functional_variant_agree_primary"] += int(fn == name_to_pc(root))
-            if m2 not in accepted:
-                misses.append(f"{where} hand {root}{'/' + alt if alt else ''} m2 "
-                              f"{PITCH_CLASS_NAMES[m2] if m2 is not None else 'unexplained'}")
+        part = m["part"]
         hand = _hand_chains(m, _hand_sequence(number, alternative=False))
-        out[part.label] = {"positions": tally["positions"], "m2_root_agree_either_reading": tally["m2_agree"],
-                           "m2_root_agree_primary_reading": tally["m2_agree_primary"],
-                           "functional_variant_root_agree_either_reading": tally["functional_variant_agree"],
-                           "functional_variant_root_agree_primary_reading": tally["functional_variant_agree_primary"],
-                           "positions_with_an_alternative": sum(1 for r in _HAND_ROOTS[number] if r[2] is not None),
-                           "m2_misses": misses, "m2_changes_scored": stat_m2_changes_against_hand(part, spans, number),
+        out[part.label] = {**stat_roots_against_m2(m, number, reader="hand"),
                            "hand_reading": hand,
                            "hand_alternative_reading": _hand_chains(m, _hand_sequence(number, alternative=True)),
                            "hand_two_chord_bars": stat_hand_two_chord_bars(m, number, hand["chains"])}
@@ -1214,12 +1382,14 @@ def validate_harmonic_sequences(measured: dict[str, dict]) -> dict:
 
 def measure_part(part: Part, docs: dict[str, dict]) -> dict:
     arc_part = docs["arc"]["parts"][part.label]
+    regions = _key_regions(part, arc_part)
     keys = _keys_by_bar(part, arc_part)
-    spans = _spans(part, docs["implied_harmony"]["parts"][part.label], docs["strands"]["parts"][part.label], keys)
+    spans = _spans(part, docs["implied_harmony"]["parts"][part.label], docs["strands"]["parts"][part.label], regions)
     ctx = _context(part, arc_part, docs["figures"])
     chains = stat_chains(part, spans, ctx)
     types = stat_phase_types(part, ctx)
     return {"part": part, "spans": spans, "ctx": ctx, "chains": chains, "types": types, "keys": keys,
+            "regions": regions,
             "two_chord": stat_two_chord_bars(part, spans, ctx, chains, types),
             "transitions": stat_transitions(spans), "degrees": stat_degrees_by_phase_type(spans, types)}
 
@@ -1230,7 +1400,8 @@ def _part_block(m: dict) -> dict:
     out = {"movement": part.movement, "family": part.family, "bars": [part.bar_lo, part.bar_hi],
             "home_key": part.home.name,
             "phase_types": {k: _ranges([b for b, t in types.items() if t == k]) for k in _PHASE_TYPES},
-            "apex_block": f"{ctx['block'][2]} {ctx['block'][0]}-{ctx['block'][1]}",
+            "apex_block": (f"{ctx['block'][2]} {ctx['block'][0]}-{ctx['block'][1]}"
+                           if ctx["block"] is not None else "none: no home-V bass pedal holds the apex"),
             "final_home_return_bar": ctx["return_bar"],
             "link_classes": stat_link_classes(m["spans"]),
             "chain_coverage": stat_coverage(part, m["chains"]), "chains": m["chains"],
@@ -1319,25 +1490,29 @@ def main(argv: list[str]) -> int:
     conn = sqlite3.connect(f"file:{args.db.as_posix()}?mode=ro", uri=True)
     require_current_interpret(conn, str(args.db))
     stamp = to_json(stamp_of(conn, str(args.db)))
-    ids = {n: _select(conn, n) for n in _FAMILY + _SHAPE_ONLY}
+    ids = {n: _select(conn, n) for n in _FAMILY + _READ}
     docs = {name: _load_yaml(name) for name in _INPUTS}
     _check_inputs(docs, stamp, ids)
     measured = {n: measure_part(_part(n, ids[n], docs["implied_harmony"]), docs) for n in ids}
     notes = {n: load_movement(conn, ids[n]).rows for n in _FAMILY}
     conn.close()
     hand_roots = validate_hand_roots(measured)
+    read_roots = validate_read_roots(measured)
     doc = {"meta": {"measure": "S2 harmonic chains, two-chord bars and the chord-to-chord grammar",
                     "tool": "tools/mine_cello_prelude_chains.py",
-                    "slice": {"catalog": _CATALOG, "numbers": list(_FAMILY + _SHAPE_ONLY), "family": list(_FAMILY),
-                              "reported_apart": list(_SHAPE_ONLY), "ordinal": _ORDINAL, "preferred": 1,
+                    "slice": {"catalog": _CATALOG, "numbers": list(_FAMILY + _READ), "family": list(_FAMILY),
+                              "reported_apart": list(_READ), "machine_read": list(_READ),
+                              "ordinal": _ORDINAL, "preferred": 1,
                               "query": _SELECT_SQL},
-                    "movement_ids": {f"BWV {n}": i for n, i in ids.items()}, "corpus": stamp,
+                    "movement_ids": {f"BWV {n}": i for n, i in ids.items()},
+                    "part_labels": {f"BWV {n}": _part_label_of(n) for n in ids}, "corpus": stamp,
                     "interpret_version": INTERPRET_VERSION,
                     "inputs": {name: {"path": path.relative_to(_REPO).as_posix(), "sha256": _sha256(path),
                                       "stamp": "asserted equal"} for name, path in _INPUTS.items()},
                     "parameters": {"min_links": _MIN_LINKS, "context_reach_bars": _CONTEXT_REACH_BARS,
                                    "step_max_semitones": PIECE_STEP_MAX_SEMITONES, "apex_block_min_bars": _BLOCK_MIN_BARS}},
            "validation": {"hand_roots": hand_roots,
+                          "read_roots": read_roots,
                           "hand_chain_links": validate_links(measured, notes),
                           "hand_two_chord_bars": validate_two_chord(measured, notes),
                           "m1_harmonic_sequences": validate_harmonic_sequences(measured)},
@@ -1357,10 +1532,13 @@ _HEADER: str = (
     "# HARMONIC CHAINS, TWO-CHORD BARS and the CHORD-TO-CHORD GRAMMAR of Bach's solo-cello preludes (S2).\n"
     "# Measured by tools/mine_cello_prelude_chains.py from implied_harmony.yaml (M2 chord grid), arc.yaml (M1 key\n"
     "# regions, cadences, phases), strands.yaml (M3 window bass) and figures.yaml (M4 tiles); method in the tool\n"
-    "# docstring. Family = BWV 1007, 1008, 1009; BWV 1012 is reported apart, never pooled. Bars 1-based;\n"
+    "# docstring. Family = BWV 1007, 1008, 1009; BWV 1010, 1011 intro and 1012 are reported apart, never\n"
+    "# pooled. A part is a METRE SEGMENT, so BWV 1011 is its 4/4 intro, bars 1-26. Bars 1-based;\n"
     "# at = (bar - 1) / bars. Chord labels are degrees in the M1 LOCAL key. `parts` and the `_m2` family blocks rest\n"
     "# on the M2 chord reader [READER]; `validation.hand_roots` (a hand root for every chord change of the family)\n"
     "# and the `_hand` family blocks rest on hand reading [HAND]; the two are scored against each other.\n"
+    "# `validation.read_roots` holds the same grid for BWV 1010, 1011 intro and 1012, MACHINE-READ [READ]: the\n"
+    "# same convention, no musician has checked it, every position flagged `firm` or `open`.\n"
     "# Regenerate: .venv\\Scripts\\python.exe tools\\mine_cello_prelude_chains.py --db <main>\\corpus\\canonical.db\n")
 
 

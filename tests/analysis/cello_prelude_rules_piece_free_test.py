@@ -36,7 +36,8 @@ _PIECE: re.Pattern[str] = re.compile(r"(?:bwv\s*)?10(?:0[6-9]|1[0-2])", re.IGNOR
 # Keys whose content is provenance or prose -- the population, the mined path, the reader's note.
 # A generator draws from `value` and cannot read any of these, so a piece named here decides nothing.
 _PROVENANCE_KEYS: frozenset[str] = frozenset(
-    {"note", "preludes", "models_built_first", "source", "sources", "source_base", "basis"})
+    {"note", "preludes", "hand_read", "models_built_first", "source", "sources", "source_base",
+     "basis"})
 # Promoted before R10 and keyed by named piece. S4 (the three scalars) and S5 (the pooled surface)
 # clear these; strike a file off the day it comes clean.
 _PER_PIECE_STILL: frozenset[str] = frozenset({
