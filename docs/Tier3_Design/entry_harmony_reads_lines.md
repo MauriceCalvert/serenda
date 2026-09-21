@@ -78,7 +78,12 @@ each window, over every note of every entry line sounding in it:
    neighbour is the diatonic one: its own slot is not chosen yet, and a diatonic pitch is licit under every chord.
 2. **Arrival.** The first window of a key-arrival bar is the tonic unless (1) excludes it.
 3. **Soft — best fit.** Among the admitted candidates, the root whose chord covers the most **sounding duration**
-   (every note, not two sampled beats); ties by `_ROOT_PREFERENCE`.
+   (every note, not two sampled beats); a COVER TIE goes to the candidate whose ROOT is the note the bass is
+   playing as the window opens (`harmonic_planner_sounding.bass_pc`, the rule the corpus interpreter reads Bach's
+   bass by), and only then by `_ROOT_PREFERENCE` (#0467, operator ruling 2026-09-21). Cover still decides first and
+   alone: weighting the root above thirds and fifths everywhere was REFUSED, because it moves windows that are not
+   tied. Two triads a third apart tie whenever the window sounds only their two shared tones, and the fixed order
+   then chose blind to the bass — labelling a chord whose root nobody plays.
 4. **An unlicensable chromatic is a fault, not a crash (D015).** A window whose chromatics no candidate holds takes the
    best fit over every candidate and the checker reports `unwarranted_chromatic` (an E010 error), so the surface still
    renders for diagnosis. Stored alterations come only from the leading-tone speller (raised 7th, and 6th into it),
@@ -141,8 +146,24 @@ already turn `force_dominant` / `secondary_target` into chord pcs and `raised_na
   member never sounds -- bar 9's first half sounds D and Bb, `iv` and `VI` tie on cover, and `iv` wins on order with
   its G unsounded. Warning tier (D012), so it does not gate (E010), but it is a follow-on fault of this change.
 
-Not tuned: the obvious lever (break cover ties toward the chord with fewer unsounded members) is a fit rule the
+Not tuned then: the obvious lever (break cover ties toward the chord with fewer unsounded members) is a fit rule the
 checker would then agree with, and whether to add it is the operator's decision, not a reaction to the count.
+
+**SETTLED 2026-09-21 (#0467).** The operator ruled the tie on the SOUNDING BASS, not on the unsounded-member count,
+and §3.3 item 3 now states it. His refusals stand recorded: weighting the root above thirds and fifths everywhere
+(it moves untied windows), and leaving it a warning (the label drives the figuration written over it). Measured over
+a 282-piece population (invention x 8 keys x 5 seeds, duetto x 8 keys x 29 seeds, plus sinfonia / prelude / minuet
+controls): 51 pieces move, 12 of them in the notes and 39 in the label alone; `chord_not_stated` 740 -> 709 bars,
+total warnings 1371 -> 1324, error-clean 203 -> 203 and NOT ONE piece worse on any count. Bach corroborates the rule
+over the 15 two-part inventions (`tHarmony`, the T2 identifier that withholds on a root tie, so an ambiguous
+window's root comes from its flanking context and never from its bass): of the 102 windows where this chooser's
+cover ties, 44 carry a label that is one of the tied roots and 43 of those 44 have that root SOUNDING; the candidate
+order agrees with him in 16/44; in the 25 ties where the bass moves the pick, Bach backs the bass 10 and the order 0.
+
+The four warned bars of §7's own repro are NOT what this fixed -- `invention Dm 1000` is byte-identical under the
+rule, and on master its bar 9/18/24/27 warnings are already gone (the countersubject changed under #0463). Its one
+surviving `chord_not_stated`, bar 2, is the WARRANT path and not a tie: the G# leaves `force_dominant` V the only
+admitted candidate, and its root E is silent.
 
 ## 8. Blind Bob read (2026-09-16) -- HARD STOP: §3.2 is refuted
 

@@ -11,7 +11,9 @@ windows (#0436). Each window's chord is chosen over every note every voice sound
    natural is the leading tone of the degree above it, so the dominant (`force_dominant`) or an
    applied dominant (`secondary_target`) is what holds it;
 2. the ARRIVAL: the first window of a key-arrival bar is the tonic unless the warrant excludes it;
-3. the FIT (soft): the admitted chord covering the most sounding duration, ties in candidate order.
+3. the FIT (soft): the admitted chord covering the most sounding duration; a tie goes to the chord
+   whose ROOT is the note the bass is playing as the window opens (#0467, operator ruling
+   2026-09-21), and only then to candidate order.
 
 Bach, measured 2026-09-16 (canonical.db): 68% of 4/4 invention bars and 80% of sinfonia bars carry two
 or more chords; 71-82% of chromatic notes are tones of the chord under them and 10-16% semitone
@@ -25,7 +27,7 @@ from planner.harmonic_planner_functions import _load_function_table
 from planner.harmonic_planner_proto import Proto, _bar_window
 from planner.harmonic_planner_resolve import _resolve_chord
 from planner.harmonic_planner_seam import _applied_dominant_numeral
-from planner.harmonic_planner_sounding import SoundingNote, cover, warrants
+from planner.harmonic_planner_sounding import SoundingNote, bass_pc, cover, warrants
 from planner.key_planner import degree_key
 from theory.grid_harmony import alterations_from_chord, natural_scale_pcs
 from theory.harmony import parse_key
@@ -124,13 +126,38 @@ def _chosen(
     ] or list(zip(candidates, slots))
     if arrival and _is_plain(proto=admitted[0][0], root=_TONIC):
         return admitted[0][0]
+    bass: int = bass_pc(notes=in_window, start=start)
     best: tuple[Proto, HarmonicSlot] = admitted[0]
-    best_cover: Fraction = cover(slot=best[1], notes=in_window, start=start, end=end)
+    best_fit: tuple[Fraction, int] = _fit(
+        slot=best[1], in_window=in_window, start=start, end=end, bass=bass)
     for candidate, slot in admitted[1:]:
-        covered: Fraction = cover(slot=slot, notes=in_window, start=start, end=end)
-        if covered > best_cover:
-            best, best_cover = (candidate, slot), covered
+        fit: tuple[Fraction, int] = _fit(
+            slot=slot, in_window=in_window, start=start, end=end, bass=bass)
+        if fit > best_fit:
+            best, best_fit = (candidate, slot), fit
     return best[0]
+
+
+def _fit(
+    *, slot: HarmonicSlot, in_window: list[SoundingNote], start: Fraction, end: Fraction, bass: int,
+) -> tuple[Fraction, int]:
+    """A candidate's rank in the window: the sounding duration its chord covers, then whether its ROOT
+    is the note the bass is playing. Cover decides first and alone; the bass breaks a TIE and nothing
+    else (operator ruling 2026-09-21 on #0467 -- weighting the root above thirds and fifths everywhere
+    is refused, because it would move windows that are not tied today).
+
+    Two triads a third apart cover the same duration whenever the window sounds only their two shared
+    tones, and the fixed `_ROOT_PREFERENCE` order then decided blind to the bass -- labelling a chord
+    whose root nobody plays (bar 9 of invention Dm/1000: `iv` over a B-flat bass, its G silent, which
+    the checker reports as `chord_not_stated`).
+
+    Bach, measured over the 15 two-part inventions (canonical.db `tHarmony`, the T2 beat-window
+    identifier, which names a root from pitch-class MASS alone and WITHHOLDS on a root tie -- so an
+    ambiguous window's root comes from its flanking context and never from its bass): of the 102
+    windows where this chooser's cover ties, 44 carry a label that is one of the tied roots, and in
+    43 of those 44 that root SOUNDS in the window. The candidate order agrees with him in 16 of 44.
+    In the 25 ties where the bass moves the pick, Bach backs the bass in 10 and the order in 0."""
+    return cover(slot=slot, notes=in_window, start=start, end=end), int(slot.root_pc == bass)
 
 
 def _candidates(*, start: Fraction, end: Fraction, key: str, in_window: list[SoundingNote]) -> list[Proto]:

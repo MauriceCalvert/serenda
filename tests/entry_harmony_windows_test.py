@@ -2,7 +2,7 @@
 
 Each check pins one rule of `planner.harmonic_planner_windows` or of the line spelling it reads, and each
 must fail if that rule is removed: the warrant, the figural exception, the arrival tonic, the half-bar
-window, and planning on past an unlicensable chromatic (D015)."""
+window, planning on past an unlicensable chromatic (D015), and the bass tie-break (#0467)."""
 
 from fractions import Fraction
 
@@ -82,3 +82,37 @@ def check_the_fit_reads_every_note_not_two_beats() -> None:
     protos = _protos("C", _line([60, 71, 74, 71, 60, 64, 67, 64], [_E, _E, _Q, _E, _E, _E, _Q, _E]),
                      arrival=False)
     assert protos[0].root_degree == 5, protos[0]
+
+
+def check_a_cover_tie_takes_the_chord_rooted_in_the_bass() -> None:
+    """C major, a half bar sounding G over E in the bass: I (C E G) and iii (E G B) cover the same duration --
+    the window states only their two shared tones, and neither C nor B is played. The bass plays E, so the
+    window is iii (#0467, operator ruling 2026-09-21: prefer the sounding bass).
+    REJECT: a tie broken by candidate order alone labels the window I, whose root nobody plays."""
+    sounding = (SoundingNote(voice=0, onset=Fraction(0), duration=_Q * 2, pitch=67),
+                SoundingNote(voice=1, onset=Fraction(0), duration=_Q * 2, pitch=52))
+    protos = _protos("C", sounding, arrival=False)
+    assert protos[0].root_degree == 3, protos[0]
+
+
+def check_a_cover_tie_keeps_candidate_order_when_no_tied_root_is_in_the_bass() -> None:
+    """C major, the same two tones the other way up -- E over G in the bass. I and iii still tie, but the bass
+    plays neither root, so the fixed candidate order decides and the window stays I.
+    REJECT: a bass rule that reaches past a tie -- one that labels the window from the bass's OWN triad (V)
+    rather than from a tied candidate."""
+    sounding = (SoundingNote(voice=0, onset=Fraction(0), duration=_Q * 2, pitch=64),
+                SoundingNote(voice=1, onset=Fraction(0), duration=_Q * 2, pitch=55))
+    protos = _protos("C", sounding, arrival=False)
+    assert protos[0].root_degree == 1, protos[0]
+
+
+def check_cover_outranks_the_bass() -> None:
+    """C major, a half bar sounding C then G over a held E in the bass: I covers all three tones and iii only
+    two, so the window is I although the bass roots iii. Cover decides first and alone -- the ruling REFUSED
+    weighting the root everywhere, because that moves windows that are not tied.
+    REJECT: a bass rule ranked above cover, which labels a first-inversion tonic iii."""
+    sounding = (SoundingNote(voice=0, onset=Fraction(0), duration=_Q, pitch=72),
+                SoundingNote(voice=0, onset=_Q, duration=_Q, pitch=67),
+                SoundingNote(voice=1, onset=Fraction(0), duration=_Q * 2, pitch=52))
+    protos = _protos("C", sounding, arrival=False)
+    assert protos[0].root_degree == 1, protos[0]

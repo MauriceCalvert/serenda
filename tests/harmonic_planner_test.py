@@ -660,6 +660,10 @@ def check_entry_slots_follow_the_sounding_line() -> None:
     bar1: HarmonicSlot = slot_at(grid=grid, onset=Fraction(0))
     bar2: HarmonicSlot = slot_at(grid=grid, onset=BL)
     # Bar 1 = the arrival, forced tonic (root C) though the line outlines IV;
-    # bar 2 is interior and follows the line: strong beats 7/7 -> dominant (G).
+    # bar 2 is interior and follows the line: strong beats 7/7 -> the dominant FAMILY.
+    # V (G B D) and vii (B D F) both cover the B and D this window sounds and nothing else,
+    # a cover TIE, and the bass plays B -- so the window takes vii, the chord rooted in the
+    # note the bass is actually playing (#0467, operator ruling 2026-09-21). Before that
+    # ruling the fixed candidate order took V, whose root G this line never plays at all.
     assert bar1.numeral == "I" and bar1.root_pc == 0
-    assert bar2.root_pc == 7  # G root, dominant-family
+    assert bar2.function == "D" and bar2.root_pc == 11  # B root, in the bass, dominant-family
