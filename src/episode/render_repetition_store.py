@@ -54,6 +54,7 @@ def _finalise_repetition(
         upper_opening_octave=leader_open_oct,
         lower_opening_degree=lower_open_deg,
         lower_opening_octave=follower_open_oct,
+        lower_pedal_zone=win.pedal_zone,
     )
     advance: Fraction = (
         ctx.statement_span * 2 if sl.leader_transform.type == "augment"

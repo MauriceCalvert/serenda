@@ -175,6 +175,13 @@ def _render_free_tail(
         follower_free_grid = grids.follower_free_grid
         tail_lower_open_deg = openings.lower_open
         tail_lower_open_oct = follower.tail_lower_open_oct
+        tracer.trace_decision(
+            f"L2e Episode bar {int(tail_onset / ctx.bar_length) + 1}: free tail seats "
+            f"leader v{leader_voice} oct {openings.prev.upper_opening_octave}"
+            f"+{leader.ftl_seat}, follower v{follower_voice} oct "
+            f"{openings.prev.lower_opening_octave}"
+            f"+{follower.tail_lower_open_oct - openings.prev.lower_opening_octave}"
+        )
 
     return RepetitionResult(
         upper_degrees=ft_leader.degrees,
@@ -189,4 +196,9 @@ def _render_free_tail(
         upper_opening_octave=openings.prev.upper_opening_octave + leader.ftl_seat,
         lower_opening_degree=tail_lower_open_deg,
         lower_opening_octave=tail_lower_open_oct,
+        # A tail over a prep span holds the same pedal the repetitions before it held, so
+        # it carries the same zone and the emit path joins them into one note (#0465). The
+        # zone IS the tail's own span here: `tail_is_pedal` is true only when every slot
+        # from `tail_onset` to the episode end is prep, and R016 bounds it there.
+        lower_pedal_zone=(tail_onset, ctx.episode_end) if tail_is_pedal else None,
     )

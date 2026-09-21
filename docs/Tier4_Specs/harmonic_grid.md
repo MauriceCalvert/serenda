@@ -31,12 +31,28 @@ that downstream consumers read:
   unwarranted_chromatic fault, amended L007/L010);
 - the episode renderer realises `is_dominant_prep` slots as a
   dominant pedal (Phase H item 4): a repetition or free tail lying
-  wholly inside prep slots puts a re-struck dominant pedal in the
-  LOWER voice (roles swap for the repetition when the planned leader
-  was the bass) while the other voice keeps its solved line; the
-  free tail's endpoint knots also snap to the grid chord at the
-  episode end — bass to the root, upper voice to the nearest chord
-  tone (item 3, functional bass at the joints).
+  wholly inside prep slots puts a HELD dominant pedal in the LOWER
+  voice (roles swap for the repetition when the planned leader was
+  the bass) while the other voice keeps its solved line. **The hold
+  owns the whole stretch** (operator ruling on #0465): the ZONE is
+  the maximal contiguous run of prep slots, clipped to the episode
+  (`render_seams.prep_zone`); the pedal pitch is chosen once at the
+  zone's opening, so every repetition inside one build-up sounds the
+  same note, and the emit path joins them into the ONE note the
+  device is (`render_seams.hold_pedals`). It is not re-struck per
+  bar: that spelling relied on `tie_suspensions` to merge the
+  attacks, and since #0037 that function tests what a suspension IS
+  — a dissonance held and resolved down by step — which a consonant
+  pedal is not, so nothing merged them. The corpus agrees
+  (`tools/probe_dominant_pedal.py` over the two-part inventions:
+  4 of 6 parks under a moving upper voice are ONE note, and Bach's
+  one dominant park, BWV 774 b29, is a single note over 2.17 bars).
+  A prep repetition also no longer loses the device to an ordinary
+  figure: the finding-0314 arpeggio is excluded from a prep rep, as
+  the two exchange paths already were. The free tail's endpoint
+  knots snap to the grid chord at the episode end — bass to the
+  root, upper voice to the nearest chord tone (item 3, functional
+  bass at the joints).
 
 ## Types
 

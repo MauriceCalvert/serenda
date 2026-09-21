@@ -9,6 +9,7 @@ the former in-line block.
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from fractions import Fraction
 
 from checker.piece_checker_crossing import _check_voice_crossing
@@ -30,6 +31,44 @@ from theory.harmony import (
     MINOR_SCALE_ST,
     parse_key,
 )
+
+
+def hold_pedals(
+    *,
+    notes: list[Note],
+    zones: frozenset[tuple[int, Fraction, Fraction]],
+) -> list[Note]:
+    """Merge each pedal ZONE's re-struck notes into the one held note the device is.
+
+    *zones* is `(voice, start, end)` per build-up, taken from the repetitions that seated a
+    pedal. Inside one zone the pedal voice sounds ONE pitch by construction, but it is
+    emitted repetition by repetition, because the rhythm grid is drawn per statement span
+    and the span is fixed before the zone is known. So the attack pattern cannot carry the
+    intent and this reconstructs it -- the same reconstruction `theory.harmony_realise.
+    tie_suspensions` performs for a suspension, and for the same reason.
+
+    It is not a repair of an arbitrary surface: only contiguous notes of the pedal voice,
+    inside a zone that voice was seated to hold, at the pitch it holds, are joined. A
+    re-struck note anywhere else is left alone. The former `_pedal_follower` bar-split
+    relied on `tie_suspensions` to do this; since #0037 that function tests what a
+    suspension IS -- a dissonance held and resolved down by step -- and a consonant pedal
+    passes no such test, so nothing has merged a pedal since."""
+    merged: list[Note] = []
+    for n in sorted(notes, key=lambda note: (note.voice, note.onset)):
+        held: bool = any(
+            voice == n.voice and start <= n.onset < end
+            and merged and merged[-1].voice == n.voice
+            and merged[-1].pitch == n.pitch
+            and merged[-1].onset + merged[-1].duration == n.onset
+            and start <= merged[-1].onset < end
+            for voice, start, end in zones
+        )
+        if not held:
+            merged.append(n)
+            continue
+        merged[-1] = replace(merged[-1], duration=merged[-1].duration + n.duration)
+    merged.sort(key=lambda note: (note.onset, note.voice))
+    return merged
 
 
 def _assert_no_episode_crossing(
@@ -175,6 +214,17 @@ def _finalise_notes(
         episode_end=episode_end, leader_voices=leader_voices,
         harmonic_grid=harmonic_grid, scoring=scoring, metre=metre,
     )
+
+    # 16b. Hold each dominant pedal (#0465): a build-up's pedal is ONE note, but it is
+    # emitted repetition by repetition because the rhythm grid is drawn per statement span,
+    # before the zone is known. The reps that seated one carry the zone they hold, so the
+    # merge is exact -- only the pedal voice, only inside its own zone, only at the pitch it
+    # holds. Empty unless this episode seated a pedal, so every other episode is untouched.
+    layout: VoiceLayout = voice_layout.from_present(indices=spec.opening_octave)
+    notes = hold_pedals(notes=notes, zones=frozenset(
+        (layout.other_outer(voice=leader_voices[i]), *rep.lower_pedal_zone)
+        for i, rep in enumerate(results) if rep.lower_pedal_zone is not None
+    ))
 
     # 17. Tie suspensions (v1.1 item 1): the solver's HC1 license only
     # admits an equal-pitch pair as a suspension preparation into a

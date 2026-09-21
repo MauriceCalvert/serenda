@@ -169,6 +169,52 @@ def _end_seam_follower_knots(
     return out
 
 
+def _prep_runs(harmonic_grid: HarmonicGrid) -> list[tuple[Fraction, Fraction]]:
+    """The grid's maximal CONTIGUOUS dominant-prep runs, in order.
+
+    A run is the build-up itself: successive prep slots with no gap between them, however
+    many chords they spell (a V/V slot and the V slot after it are one build-up, not two).
+    Two prep slots separated by a non-prep one are two runs, and are never joined."""
+    runs: list[tuple[Fraction, Fraction]] = []
+    for s in sorted(harmonic_grid.slots, key=lambda slot: slot.start):
+        if not s.is_dominant_prep:
+            continue
+        if runs and runs[-1][1] == s.start:
+            runs[-1] = (runs[-1][0], s.end)
+            continue
+        runs.append((s.start, s.end))
+    return runs
+
+
+def prep_zone(
+    *,
+    harmonic_grid: HarmonicGrid,
+    onset: Fraction,
+    lo: Fraction,
+    hi: Fraction,
+) -> tuple[Fraction, Fraction]:
+    """The dominant-prep run containing *onset*, clipped to the episode's own [lo, hi).
+
+    THE HOLD OWNS THE WHOLE STRETCH (operator ruling on #0465). A dominant pedal is a
+    ZONE-level device, so everything about it -- which pitch, how long it sounds -- is
+    decided once for the whole build-up and every repetition inside it sounds THAT note.
+    Reading the anchor off each repetition's own opening slot instead is what let one
+    build-up seat two pedal pitches: a V/V slot and the V slot after it need not name the
+    same local key, and the pedal degree is taken in the slot's local key.
+
+    Clipping to the episode is not a tidy-up: the run is a fact about the HARMONY and may
+    start before this episode or run past it into the cadence that follows, while the pedal
+    is a note this episode emits and R016 bounds every episode note to its own span."""
+    zone: tuple[Fraction, Fraction] | None = next(
+        ((run_lo, run_hi) for run_lo, run_hi in _prep_runs(harmonic_grid)
+         if run_lo <= onset < run_hi), None)
+    assert zone is not None, (
+        f"onset {onset} lies in no dominant-prep run of the harmonic grid, but its caller "
+        f"already judged the repetition a prep rep (_span_is_dominant_prep). The two read "
+        f"the same slots, so they cannot disagree unless the grid changed between them")
+    return max(zone[0], lo), min(zone[1], hi)
+
+
 def _span_is_dominant_prep(
     harmonic_grid: HarmonicGrid,
     start: Fraction,
@@ -243,47 +289,48 @@ def _pedal_anchor(
 def _pedal_follower(
     spec: EpisodeSpec,
     key: str,
+    zone_start: Fraction,
     span_start: Fraction,
     span_end: Fraction,
     follower_voice: int,
     harmonic_grid: HarmonicGrid,
     scoring: Scoring,
-    bar_length: Fraction,
 ) -> tuple[SolverResult, TransformedGrid, int, int]:
-    """Dominant pedal for the follower over a prep span (item 4).
+    """Dominant pedal for the follower over one repetition of a prep span (item 4).
 
-    One re-struck note per bar segment on the pedal root of the
-    prep's local key (the V/V slot sounds over the same pedal -- the
-    classic dominant-pedal idiom). The pedal's TYPE comes from the
-    treatment table (v1_4 M7, OD-6): pedal_dominant declares
-    pedal_type: dominant, which selects the 5th degree; a tonic pedal
-    would select the 1st. Returns (result, grid, opening_degree,
-    opening_octave); pitch levels are all zero so the anchor IS the
-    pedal pitch. _tie_suspensions merges the bar attacks into held
-    notes (bar starts are strong beats)."""
+    ONE HELD NOTE, never a re-strike. The pedal root is read at *zone_start* -- the
+    build-up's own opening, not this repetition's -- so every repetition of the zone
+    sounds the same pitch and `hold_pedals` can merge them into the single note the
+    device is. The corpus says that is what the note is: over the two-part inventions
+    (`tools/probe_dominant_pedal.py`), a bass that parks on one pitch under a moving
+    upper voice holds ONE note in 4 of 6 parks, and the two that re-strike carry two
+    attacks across ~1.2 bars -- about one a bar, never one a beat or one a half-bar.
+    Bach's one dominant park (BWV 774 b29) is a single note over 2.17 bars with the
+    upper voice running 5.5 notes to the bar over it.
+
+    The pedal's TYPE comes from the treatment table (v1_4 M7, OD-6): pedal_dominant
+    declares pedal_type: dominant, which selects the 5th degree; a tonic pedal would
+    select the 1st. The V/V slot sounds over the same pedal -- the classic
+    dominant-pedal idiom, and the reason the anchor is the zone's and not the slot's.
+    Returns (result, grid, opening_degree, opening_octave); the pitch level is zero so
+    the anchor IS the pedal pitch."""
     degree, octave = _pedal_anchor(
-        spec=spec, key=key, span_start=span_start,
+        spec=spec, key=key, span_start=zone_start,
         follower_voice=follower_voice,
         harmonic_grid=harmonic_grid, scoring=scoring,
     )
-
-    positions: list[tuple[Fraction, Fraction]] = []
-    t: Fraction = span_start
-    while t < span_end:
-        bar_end: Fraction = ((t // bar_length) + 1) * bar_length
-        seg_end: Fraction = min(bar_end, span_end)
-        positions.append((t, seg_end - t))
-        t = seg_end
-    n: int = len(positions)
+    assert span_start < span_end, (
+        f"a pedal over the empty span [{span_start}, {span_end}) is no note at all; the "
+        f"caller passed a repetition window that does not open before it closes")
     result: SolverResult = SolverResult(
-        degrees=tuple([degree] * n),
-        pitch_levels=tuple([0] * n),
+        degrees=(degree,),
+        pitch_levels=(0,),
         total_cost=0.0,
-        cost_breakdown=tuple({} for _ in range(n)),
+        cost_breakdown=({},),
     )
     grid: TransformedGrid = TransformedGrid(
-        positions=tuple(positions),
-        knot_mask=tuple([False] * n),
+        positions=((span_start, span_end - span_start),),
+        knot_mask=(False,),
         transform_name="pedal_dominant",
     )
     return result, grid, degree, octave

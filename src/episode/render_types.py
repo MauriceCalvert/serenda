@@ -36,6 +36,12 @@ class RepetitionResult:
     upper_opening_octave: int     # octave used for pl_range computation
     lower_opening_degree: int
     lower_opening_octave: int
+    # The dominant-prep ZONE this rep's LOWER line holds as a pedal, or None off that path.
+    # A pedal is one held note over the whole build-up (#0465), but it is emitted repetition
+    # by repetition because the rhythm grid is drawn per statement span, before the zone is
+    # known -- so the emit path merges the zone's notes (`render_seams.hold_pedals`) and needs
+    # the zone to know which notes those are.
+    lower_pedal_zone: "tuple[Fraction, Fraction] | None" = None
 
 
 @dataclass(frozen=True)

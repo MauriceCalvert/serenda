@@ -131,8 +131,15 @@ def _render_repetition(
     # trading each bar (BWV 779 b13-14). This covers a MODULATING episode too (Am->C and the like),
     # whose descending chords most need the third stated; the arpeggio spells in one frame key, so a
     # modulating rep only takes a slot whose WHOLE chord is frame-diatonic (`_all_slots_diatonic`),
-    # else it falls through rather than fabricate a chromatic. A dominant-PREP rep is the b12 case: the arpeggio rides the
-    # top while the bass HOLDS its pedal (so the prep states its V/V instead of looping a cell).
+    # else it falls through rather than fabricate a chromatic.
+    # A dominant-PREP rep is EXCLUDED, like the two exchange paths either side of it. The comment
+    # here used to claim the b12 case for the arpeggio -- "the arpeggio rides the top while the
+    # bass HOLDS its pedal" -- and it does not: the arpeggio's other voice is
+    # `arpeggio_dovetail_candidates`' ordinary SUPPORT line, which steps through the chord. So the
+    # build-up was offered to an ordinary figure fragment by fragment and the held bass lost it
+    # about half the time (#0465: invention E/1126 bars 38-39 alternate pedal, arpeggio, pedal,
+    # arpeggio over one two-bar zone). The hold owns the whole stretch (operator ruling), and the
+    # pedal is reached on the transform path below, which is where it has always lived.
     # Tried FIRST, because the stepwise certified/joint paths below leave a scale subject's
     # moving-chord third silent. None -> fall through to the existing paths (the additive net);
     # never a degrade (L030).
@@ -155,7 +162,7 @@ def _render_repetition(
             return _realised(developed, tracer=tracer, ctx=ctx, frame=frame, r=r,
                              path="certified exchange (scheduled interval)")
         declines.append(EXCHANGE_DECLINED)
-    if _arpeggio_mode(ctx):
+    if _arpeggio_mode(ctx) and not frame.is_prep_rep:
         # Device E (bicinium_genre.md S3.3b): a scheduled compound episode tries the two-band
         # compound-melody carrier FIRST -- one line implies two, the pair reads near-three-voice.
         # It recedes to the plain arpeggio below where it cannot seat (a clean chord-stating texture,

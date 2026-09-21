@@ -62,6 +62,28 @@ def is_crossed(pos: int, other_pos: int, pos_is_above: bool) -> bool:
     return pos > other_pos
 
 
+def line_clears_constant(
+    *,
+    leader_midis: list[int],
+    pedal_midi: int,
+    leader_voice: int,
+    follower_voice: int,
+) -> bool:
+    """True iff a VARYING line and a CONSTANT one never cross, in the piece checker's
+    index sense (`piece_checker_crossing`: the LOWER-index voice sounding below the
+    higher-index voice is the fault; `<` fires it, so `>=` everywhere clears).
+
+    The sibling of `is_crossed` for the case where one voice does not move -- a held
+    pedal -- so the whole line can be judged against one pitch instead of vertical by
+    vertical. When the line is the lower index it must stay at or above the constant
+    (min >= it); when the constant is the lower index the line must stay at or below it
+    (max <= it). A unison (`==`) is not a crossing, so the bound is inclusive, exactly
+    as in `is_crossed`."""
+    if leader_voice < follower_voice:
+        return min(leader_midis) >= pedal_midi
+    return max(leader_midis) <= pedal_midi
+
+
 # ---------------------------------------------------------------------------
 # Diatonic dissonance interval-class classifier
 # ---------------------------------------------------------------------------

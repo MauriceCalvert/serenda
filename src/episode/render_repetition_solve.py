@@ -13,6 +13,7 @@ returns the `_LoopStep` verdict it acts on.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from fractions import Fraction
 
 from common.constants import (
     EPISODE_SOFT_KNOT_PULL,
@@ -46,7 +47,7 @@ from episode.render_repetition_lines import (
     _follower_knots,
     _leader_line,
 )
-from episode.render_seams import _pedal_follower
+from episode.render_seams import _pedal_follower, prep_zone
 from episode.render_solve import _solve_with_window_escalation
 from episode.render_types import _EpisodeContext
 from episode.rhythm_transform import (
@@ -54,6 +55,7 @@ from episode.rhythm_transform import (
     TransformedGrid,
 )
 from episode.solver_infeasibility import SolveDeath
+from episode.voice_leading import line_clears_constant
 from tracer import Tracer
 
 
@@ -68,6 +70,11 @@ class _LoopWin:
     leader_seat: int
     follower_seat: int
     pedal_opening: tuple[int, int] | None
+    # The dominant-prep ZONE this rep's follower holds, or None off the pedal path. Every
+    # rep inside one zone sounds the same pitch, and the emit path merges them into the one
+    # held note the device is (`render_seams.hold_pedals`, #0465) -- so the zone, not the
+    # rep, is what has to be carried out of here.
+    pedal_zone: tuple[Fraction, Fraction] | None = None
     # Which transform pair realised this rep ("<leader>/<follower>"), for the facade to record
     # (D003, #0377). A refused rep names every transform that declined; a realised one named
     # none, so a composing seed could not be read against a refused one. Diagnostic only: the
@@ -110,13 +117,22 @@ def _prep_pedal_win(
     episode_crossing` would, and it rejects the whole piece). So when the pedal does
     not clear the leader, decline the pedal and let the caller fall through to the
     joint solve -- a fully no-cross-constrained rep -- reducing prep reps on such
-    seeds rather than rejecting the piece (L004/#0318/#0015)."""
+    seeds rather than rejecting the piece (L004/#0318/#0015).
+
+    THE HOLD OWNS THE WHOLE STRETCH (operator ruling on #0465): the pedal is anchored at
+    the ZONE's opening, never at this repetition's, so every rep of one build-up sounds
+    the same pitch and the emit path can merge them into the one held note the device is.
+    The zone travels out on the win for that merge."""
+    zone_start, zone_end = prep_zone(
+        harmonic_grid=ctx.harmonic_grid, onset=frame.rep_onset,
+        lo=ctx.episode_onset, hi=ctx.episode_end,
+    )
     p_result, p_grid, p_degree, p_octave = _pedal_follower(
-        spec=ctx.spec, key=ctx.key,
+        spec=ctx.spec, key=ctx.key, zone_start=zone_start,
         span_start=frame.rep_onset, span_end=frame.rep_end,
         follower_voice=frame.follower_voice,
         harmonic_grid=ctx.harmonic_grid,
-        scoring=ctx.scoring, bar_length=ctx.bar_length,
+        scoring=ctx.scoring,
     )
     assert lead.result is not None
     if not _pedal_clears_leader(
@@ -127,13 +143,14 @@ def _prep_pedal_win(
     tracer.trace_decision(
         f"L2e Episode bar {int(frame.rep_onset / ctx.bar_length) + 1}: "
         f"dominant pedal in voice {frame.follower_voice} "
-        f"(prep zone, rep {r})"
+        f"(prep zone {zone_start}-{zone_end}, rep {r})"
     )
     return _LoopWin(
         leader_result=lead.result, follower_result=p_result,
         leader_grid=lead.grid, follower_grid=p_grid,
         leader_seat=lead.seat, follower_seat=0,
         pedal_opening=(p_degree, p_octave),
+        pedal_zone=(zone_start, zone_end),
     )
 
 
@@ -174,29 +191,10 @@ def _pedal_clears_leader(
         pl=0, base_pos=pedal_octave * 7 + (pedal_degree - 1),
         root_pc=ctx.root_pc, scale=ctx.scale,
     )[2]
-    return _no_crossing(
+    return line_clears_constant(
         leader_midis=leader_midis, pedal_midi=pedal_midi,
         leader_voice=frame.leader_voice, follower_voice=frame.follower_voice,
     )
-
-
-def _no_crossing(
-    *,
-    leader_midis: list[int],
-    pedal_midi: int,
-    leader_voice: int,
-    follower_voice: int,
-) -> bool:
-    """True iff the varying leader line and the constant pedal never cross, in the
-    piece checker's index sense (piece_checker_crossing: the LOWER-index voice sounding
-    below the higher-index voice is the fault; `<` fires it, so `>=` everywhere clears).
-
-    When the leader is the lower index its whole line must stay at or above the pedal
-    (min >= pedal); when the pedal is the lower index the leader must stay at or below
-    it (max <= pedal). A unison (`==`) is not a crossing, so the bound is inclusive."""
-    if leader_voice < follower_voice:
-        return min(leader_midis) >= pedal_midi
-    return max(leader_midis) <= pedal_midi
 
 
 def _joint_solve(

@@ -157,8 +157,14 @@ def _free_tail_pedal_voices(
     tracer: Tracer = NULL_TRACER,
 ) -> _FreeTailFollower:
     """Realise the free tail over a dominant pedal (Phase H item 4): solve the
-    leader solo against the seated frame, hold the follower as a re-struck
-    dominant pedal. Returns both voices and the pedal's opening frame."""
+    leader solo against the seated frame, hold the follower as ONE held
+    dominant pedal. Returns both voices and the pedal's opening frame.
+
+    The tail IS its own zone here: it runs from `tail_onset` to the episode's end and no
+    repetition follows it, so its opening is the anchor and the single emitted note needs
+    no merge (#0465). It used to be re-struck once a bar on the promise that the
+    suspension tie would join them; since #0037 that tie tests what a suspension IS, and
+    a consonant pedal is not one, so nothing has joined them."""
     ft_leader_solo: SolverResult | None = ctx_solver.solve_voice(
         config=ctx_config,
         rhythm_grid=list(leader_free_grid.positions),
@@ -175,11 +181,11 @@ def _free_tail_pedal_voices(
         "Solver failed for free tail leader (pedal)"
     )
     ft_follower, follower_grid, p_deg, p_oct = _pedal_follower(
-        spec=spec, key=key,
+        spec=spec, key=key, zone_start=tail_onset,
         span_start=tail_onset, span_end=episode_end,
         follower_voice=follower_voice,
         harmonic_grid=harmonic_grid,
-        scoring=scoring, bar_length=bar_length,
+        scoring=scoring,
     )
     tracer.trace_decision(
         f"L2e Episode bar {int(tail_onset / bar_length) + 1}: "

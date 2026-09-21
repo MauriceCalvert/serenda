@@ -37,6 +37,7 @@ from episode.render_seams import (
     _end_seam_follower_knots,
     _pedal_anchor,
     _seam_safe_final_pl,
+    prep_zone,
 )
 from episode.render_types import _EpisodeContext
 from episode.rhythm_transform import (
@@ -127,11 +128,19 @@ def _pedal_seam_tail(
     tracer: Tracer,
 ) -> tuple[int | None, int | None]:
     """End-side seam contract over a pedal (#0008): the lower pitch is the fixed
-    pedal, so the leader's tail knot is the only veto point at this seam."""
+    pedal, so the leader's tail knot is the only veto point at this seam.
+
+    The anchor is read at the ZONE's opening, exactly as the rendered pedal reads it
+    (#0465). A per-rep anchor here would predict a pitch the pedal does not sound
+    wherever the build-up spans slots in two local keys, and then veto the wrong seam."""
     next_seam = ctx.next_seam
     assert next_seam is not None
     p_deg_a, p_oct_a = _pedal_anchor(
-        spec=ctx.spec, key=ctx.key, span_start=frame.rep_onset,
+        spec=ctx.spec, key=ctx.key,
+        span_start=prep_zone(
+            harmonic_grid=ctx.harmonic_grid, onset=frame.rep_onset,
+            lo=ctx.episode_onset, hi=ctx.episode_end,
+        )[0],
         follower_voice=frame.follower_voice,
         harmonic_grid=ctx.harmonic_grid, scoring=ctx.scoring,
     )
@@ -171,7 +180,7 @@ def _pedal_seam_tail(
             f"knot pl {tail_pl} -> {safe_tail} vetoes "
             f"the seam parallel over the pedal (#0008)"
         )
-        return ((sl.upper_opening - 1 + safe_tail) % 7) + 1, safe_tail
+        return wrap_degree(d=sl.upper_opening + safe_tail), safe_tail
     tracer.trace_decision(
         f"L2e Episode bar {bar_no}: end-seam veto "
         f"unresolved over the pedal; left to the "
