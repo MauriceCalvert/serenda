@@ -130,3 +130,120 @@ Consequence, accepted: every final cadence in every genre moves -- dances, inven
 preludes, canons -- so ONE ear round covering a spread of genres, after it is built.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+## Step 1 is DONE: the corpus measured, and it confirms the finding while killing the obvious fix (2026-09-21)
+
+The sketch's step 1 said "measure first". `tools/probe_close_floor.py` is that measurement, over the
+strict-2-voice slice, on the corpus's OWN close window (the terminal run of non-tonic bars before
+the final cadence bar, plus that bar -- `mine_register_harmony.close_bars`, the same rule
+`mine_close_shape` and the register frame use, so the three cannot drift). A movement whose run is
+zero never left home and states no close, so it is excluded and counted.
+
+**n = 82 two-voice movements with a measurable close** (198 excluded), and the invention slice on
+its own is n = 4 of 15.
+
+| quantity | corpus (n=82) | invention (n=4) | OURS |
+|---|---|---|---|
+| **under_floor** — body's lowest bass note minus the close's lowest | median **−1**, p90 **+1**, **max +7**; goes under at all in **10/82** | **0/4 go under**, max 0 | invention C/1009: **+16** |
+| **seam_step** — last body note → first close note, signed | median **−1**, p10 −10, **min −19**; ≥ an octave in **6/82** | −2 … −11, **0/4** reach an octave | sarabande Am/1000: **−22** |
+| **deepest_body_drop** — the same voice, INSIDE the body | median **−13.5**, min −36 | −12 … −15 | — |
+
+**Three things this settles.**
+
+1. **The leap is not the offence, and no leap ceiling is the fix.** Bach's two-voice bass takes a
+   twelfth-or-worse downward leap inside its own body in the median movement (−13.5). A rule that
+   bounded the interval would forbid what he does everywhere and still permit the defect. This is
+   the same verdict the operator's 2026-08-31 excision of the physical `max_leap` reached from the
+   other end; do not re-propose a ceiling.
+2. **The bound Bach honours is the body's FLOOR.** The close drops under it in 10 movements of 82
+   and then by **at most 7 semitones**. Ours goes 16 under, more than twice the corpus maximum, in
+   a genre whose four measurable members never go under at all. Blind Bob's sentence — "sixteen
+   semitones below the floor this piece maintained for thirty-six bars" — is corpus-exact, and it
+   is now a **falsifiable target**: `under_floor <= +7`, against a corpus median of −1.
+3. **The seam interval is confirmed too, and separately.** −22 is outside the corpus's own range
+   (min −19 over 82 movements) and an octave-or-more drop into the close is a 7% event against a
+   median of −1. So the dances' symptom and the invention's are two readings of one fault, not two
+   faults.
+
+### The root, one level down: the engine reproduces a MARGINAL where Bach honours a JOINT fact
+
+The retrieved-final half is not `_bass_octave_seating` at all, and the finding's 2026-09-21 section
+mis-attributes it. An invention closes on a RETRIEVED final, seated by
+`cadence_gesture_render._octave_shift` under the close handover
+(`register_driver_step._stamp_close_handover`), which stamps the register frame's per-voice
+**gather target**. That target is honest mining: `data/mined/inventions/register_frame.yaml` gives
+the invention lower voice `gather` = −13.9 … −21.9, and `gather` is defined
+(`mine_register_m5.VoiceM5.final_rel_home`) as **the final cadence bar's centre minus the mean of
+the body bars' centres**. So Bach's own invention bass DOES close ~16 semitones under its body's
+MEAN — and, per the table above, without ever breaking its body's FLOOR.
+
+**Both are true because the mean and the floor are different facts, and the engine only has one of
+them.** The frame carries the centre-relative marginal; nothing anywhere measures the body's floor,
+so the seat has no way to honour the constraint Bach is actually honouring. Our close lands on the
+mined target and still ends 16 semitones under a floor the body held for 36 bars. This is #0521's
+root in a second place: a marginal cannot reproduce a joint fact.
+
+The template-close half (`cadence_planner_octaves._bass_octave_seating`, the dances) is missing the
+SAME input. It widens the bass register down to `bass_inst.sounding_low` — the instrument floor,
+which is not a musical bound at all — and aims the close's FIRST note two octaves under the
+soprano's lowest note. Neither term mentions the body.
+
+### Why it is still open, and what the next session no longer has to do
+
+Measured, and no longer owed: the corpus fact, the target, and the root. What remains is design
+work this session could not reach:
+
+* **The body's bass floor is not a plan-time quantity.** The close is seated before the body's notes
+  exist, and neither the arc register nor the frame's `home` is a floor. Either the frame must carry
+  one (a mine change) or the seat must read the planned band's bottom — that choice is the design.
+* **Aiming the grounding at the final TONIC needs a LAST-note target.** `entry_planner_octaves.assign_octaves`
+  is greedy forward from `first_target` and has no such parameter; adding one is a change in a
+  module this session was scoped out of. Reconstructing the walk inside `cadence_planner_octaves`
+  to back-solve the first note would be a second implementation of the same decision (L017).
+* **Both halves must land together.** The template and retrieved paths seat the close by two
+  different authorities, and a fix to one leaves the other symptom in place — which is how this
+  finding came to hold a dance table and an invention quote at the same time.
+
+#0407 is the same seam with the opposite symptom and the same missing input; read them together.
+
+## Two things the absorbed #0407 needs the code session to know (measured 2026-09-21)
+
+### 1. #0407's repro is currently VACUOUS as a test case, and must be re-based before it is used
+
+The ruling names #0407's repro a required test case. It does not fail today. Re-run on this
+branch's tree:
+
+* **`toccata_prelude --seed 2`** (the finding's own command), C major, 23 bars, **0 errors**. Bar
+  22's bass is **G2 F3 C3** under a treble at E4-C5 -- the hands never meet, and the close resolves
+  C4 over a **sustained** C3 (duration 1.125 whole notes, held through bar 23), not "a lone C3 for
+  the last bar". `under_floor` = **0**. The finding's bar-22 bass `C4 A4 F4 E4 D4 C4 B3 C4 G3` is a
+  nine-note gesture; this is a three-note one, so a **different final is now drawn** -- #0481's
+  seatable filter (`082c2f60`, `f2709b91`) redirects the walk, and that is what moved it.
+* **`toccata_prelude --seed 3`** (the second seed #0407 names), G major, 23 bars, 0 errors.
+  `under_floor` = **+2**, inside the corpus's own range measured above. Blind Bob, given only the
+  `.note` under a neutral name and no knowledge of this finding, reports: *"no fusion or crossing
+  (bars 6-7 narrow to a fifth, briefly; acceptable)"*, and calls bar 22 *"the first bar in which the
+  left hand is a voice rather than a thump"* -- the very bar #0407 complains of, cleared.
+* The third instance #0407 widened its scope to, **`prelude Eb/5`**, has since been **ear-approved
+  by the operator** in the `preludes5` delivery (2026-09-19), after #0407 was filed.
+
+So the CLIMB symptom has no live repro. The mechanism #0407 describes is untouched -- the handover
+centres the RESOLVING sonority on the gather target, so a gesture whose approach lies an octave
+above its resolution still seats that approach high -- but which gesture is drawn has moved. **The
+code session must find a seed that still exhibits the climb before it can claim to have cured it**,
+or the required test case passes for the wrong reason.
+
+### 2. "Seat the close from the body's register" must not be read as the unfloored ending
+
+`planner_authority_rejected.md` §8 refuses *"the cadence adopting the body's register"* because it
+produces the unfloored ending ("no listener forgives it"), and `register_authority.md` states *"the
+gather walks TO the cadence; the cadence does not come up to meet the body."* The ruling above is
+not in conflict with either, and the measurement says exactly why: Bach's close sits **AT** the
+body's floor, not in its middle -- `under_floor` median **-1**, so the close's lowest note is
+typically one semitone ABOVE the lowest note the body reached, and it goes under at all in 10
+movements of 82, by at most 7.
+
+So the ruling's "from the body's register" means **floored at the body's floor**, not **seated in
+the body's mid register**. Both readings satisfy the sentence; only the first survives §8. The
+falsifiable form of the ruling is therefore `under_floor <= +7` with a target median near -1 -- a
+close that lands ON the floor the body established, and never beneath it.
