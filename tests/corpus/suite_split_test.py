@@ -43,8 +43,9 @@ def _source(notes: list[tuple[int, int, int]], *, sigs: tuple[tuple[int, int, in
     return midi
 
 
-def _movement(segments, *, pickup: int = 0, repair: str = "") -> SplitMovement:
-    return SplitMovement(1, "Allemande", pickup, tuple(tuple(s) for s in segments), repair)
+def _movement(segments, *, pickup: int = 0, repair: str = "", seams=(), dropped=()) -> SplitMovement:
+    return SplitMovement(1, "Allemande", pickup, tuple(tuple(s) for s in segments), repair,
+                         tuple(seams), tuple(dropped))
 
 
 def _onsets(midi: mido.MidiFile) -> list[tuple[int, int]]:
@@ -106,6 +107,53 @@ def check_an_anacrusis_marker_in_force_refuses() -> None:
         split_movement(source, _movement([[384, 768]]), "p")
 
 
+# --- the repairs a movement carries (#0474) ------------------------------------------------
+
+def check_a_seam_pulls_the_following_section_onto_the_bar_grid() -> None:
+    source = _source([(0, 96, 60), (288, 400, 61), (408, 504, 62)])
+    cut = split_movement(source, _movement([[0, 600]], seams=[(408, -24)], repair="r"), "p")
+    assert _onsets(cut) == [(0, 60), (288, 61), (_BAR, 62)]
+
+
+def check_a_pulled_seam_truncates_the_note_still_sounding_to_it() -> None:
+    source = _source([(0, 96, 60), (288, 400, 61), (408, 504, 62)])
+    cut = split_movement(source, _movement([[0, 600]], seams=[(408, -24)], repair="r"), "p")
+    spans = [span for timed in map(absolute, cut.tracks) for span in note_spans(timed)]
+    assert (288, _BAR) in spans                          # gate 112 cut to 96, not 112
+
+
+def check_a_pushed_seam_leaves_the_sounding_note_alone() -> None:
+    source = _source([(0, 96, 60), (288, 360, 61), (372, 468, 62)])
+    cut = split_movement(source, _movement([[0, 600]], seams=[(372, 12)], repair="r"), "p")
+    spans = [span for timed in map(absolute, cut.tracks) for span in note_spans(timed)]
+    assert _onsets(cut) == [(0, 60), (288, 61), (_BAR, 62)] and (288, 360) in spans
+
+
+def check_a_seam_on_a_segment_boundary_still_opens_its_gap() -> None:
+    source = _source([(0, 96, 60), (600, 696, 61)])
+    movement = _movement([[0, 384], [600, 984]], seams=[(600, 24)], repair="r")
+    assert _onsets(split_movement(source, movement, "p")) == [(0, 60), (_BAR + 24, 61)]
+
+
+def check_a_dropped_metre_leaves_only_what_is_in_force_at_the_start() -> None:
+    source = _source([(0, 96, 60), (384, 480, 61)], sigs=((0, 4, 4), (384, 3, 4)))
+    cut = split_movement(source, _movement([[0, 768]], dropped=[384], repair="r"), "p")
+    meta = absolute(cut.tracks[0])
+    assert [(t, m.numerator) for t, m in meta if m.type == "time_signature"] == [(0, 4)]
+
+
+def check_a_seam_that_is_not_a_note_onset_refuses() -> None:
+    source = _source([(0, 96, 60), (408, 504, 61)])
+    with pytest.raises(AssertionError, match="no note's onset"):
+        split_movement(source, _movement([[0, 600]], seams=[(400, -16)], repair="r"), "p")
+
+
+def check_a_seam_that_would_silence_a_sounding_note_refuses() -> None:
+    source = _source([(0, 300, 60), (300, 396, 61)])
+    with pytest.raises(AssertionError, match="silences"):
+        split_movement(source, _movement([[0, 600]], seams=[(300, -300)], repair="r"), "p")
+
+
 # --- the table -------------------------------------------------------------------------------
 
 _SUITE = {"source": "bwv1007.mid", "work": "Cello Suite", "bwv": 1007, "number": 1,
@@ -152,6 +200,41 @@ def check_a_movement_of_several_ranges_without_a_repair_refuses(tmp_path) -> Non
         _load(tmp_path, suite)
 
 
+def check_a_seam_outside_the_movements_segments_refuses(tmp_path) -> None:
+    with pytest.raises(AssertionError, match="not inside any segment"):
+        _load(tmp_path, _edited(seams=[[50, -8]], repair="r"))
+
+
+def check_a_seam_of_zero_ticks_refuses(tmp_path) -> None:
+    with pytest.raises(AssertionError, match="non-zero shift"):
+        _load(tmp_path, _edited(seams=[[150, 0]], repair="r"))
+
+
+def check_seam_ticks_out_of_order_refuse(tmp_path) -> None:
+    with pytest.raises(AssertionError, match="increasing and distinct"):
+        _load(tmp_path, _edited(seams=[[160, -8], [150, -8]], repair="r"))
+
+
+def check_a_seam_that_is_not_a_pair_refuses(tmp_path) -> None:
+    with pytest.raises(AssertionError, match=r"\[tick, shift\] pair"):
+        _load(tmp_path, _edited(seams=[[150]], repair="r"))
+
+
+def check_a_dropped_metre_outside_the_movements_segments_refuses(tmp_path) -> None:
+    with pytest.raises(AssertionError, match="not inside any segment"):
+        _load(tmp_path, _edited(dropped_metres=[50], repair="r"))
+
+
+def check_a_repair_without_a_seam_or_a_second_range_refuses(tmp_path) -> None:
+    with pytest.raises(AssertionError, match="repair"):
+        _load(tmp_path, _edited(repair="r"))
+
+
+def check_a_seam_without_a_repair_text_refuses(tmp_path) -> None:
+    with pytest.raises(AssertionError, match="repair"):
+        _load(tmp_path, _edited(seams=[[150, -8]]))
+
+
 def check_ordinals_out_of_order_refuse(tmp_path) -> None:
     with pytest.raises(AssertionError, match="ordinals"):
         _load(tmp_path, _edited(ordinal=3))
@@ -161,6 +244,8 @@ def check_the_committed_table_names_parse_to_their_own_work_and_ordinal() -> Non
     rules = load_movement_rules(os.path.join(_TOOLS, "canonical", "movement_rules.yaml"))
     suites = load_split_table(_TABLE)
     assert sum(len(s.movements) for s in suites) == 42
+    assert sum(len(m.seams) for s in suites for m in s.movements) == 12          # #0474
+    assert sum(len(m.dropped_metres) for s in suites for m in s.movements) == 8
     for suite in suites:
         for movement in suite.movements:
             parsed = parse_source_name(output_name(suite, movement), rules=rules)

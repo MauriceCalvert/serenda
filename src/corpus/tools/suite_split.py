@@ -9,12 +9,19 @@ from what is in force at ITS start (`plan_metre`, `plan_actuators`).
 Bar 1 is the corpus's padded bar: an upbeat of `pickup` ticks starts `bar - pickup` ticks in, so
 the build's bar line at tick 0 is the real downbeat grid. A note sounding across any cut is
 refused rather than clipped -- a clipped note is a note the source never played.
+
+The movement's own repairs (`suite_split_repair`: off-grid section entries moved onto the bar
+grid, time signatures the source states but its music never takes) are applied to the raw events
+FIRST, and the segment boundaries move with them, so everything below reads one repaired
+timeline. A seam tick must be a note onset -- it names a section's entry, not a position.
 """
 from __future__ import annotations
 
 import mido
 
 from corpus.tools.canonical.plan_metre import bar_ticks
+from corpus.tools.suite_split_repair import (apply_seams, drop_metres, shift_at,
+                                             shift_before)
 from corpus.tools.suite_split_table import SplitMovement
 
 Timed = tuple[int, mido.Message]
@@ -90,22 +97,33 @@ def _track(timed: list[Timed]) -> mido.MidiTrack:
     return track
 
 
+def repaired_segments(movement: SplitMovement) -> tuple[tuple[int, int], ...]:
+    """The movement's segments on its repaired timeline; a boundary moves with the seams before it."""
+    return tuple((lo + shift_before(movement.seams, lo), hi + shift_before(movement.seams, hi))
+                 for lo, hi in movement.segments)
+
+
 def split_movement(source: mido.MidiFile, movement: SplitMovement, provenance: str) -> mido.MidiFile:
-    tracks = [absolute(t) for t in source.tracks]
-    start = movement.segments[0][0]
+    tracks = [apply_seams(drop_metres(absolute(t), movement.dropped_metres), movement.seams)
+              for t in source.tracks]
+    segments = repaired_segments(movement)
+    start = segments[0][0]
     bar = _bar(tracks, start, source.ticks_per_beat)
     assert movement.pickup < bar, f"{movement.title}: a pickup of {movement.pickup} is a bar or more"
     offset = bar - movement.pickup if movement.pickup else 0
-    cuts = sorted({edge for segment in movement.segments for edge in segment})
+    cuts = sorted({edge for segment in segments for edge in segment})
     spans = [span for timed in tracks for span in note_spans(timed)]
     crossing = [(on, off, cut) for on, off in spans for cut in cuts if on < cut <= off]
     assert not crossing, f"{movement.title}: notes sound across a cut (onset, release, cut): {crossing}"
-    onsets = [on for on, _ in spans if any(lo <= on < hi for lo, hi in movement.segments)]
+    onsets = [on for on, _ in spans if any(lo <= on < hi for lo, hi in segments)]
     assert onsets and min(onsets) == start, (
         f"{movement.title}: the first note is at {min(onsets, default=None)}, the table says {start}")
+    entries = sorted({entry + shift_at(movement.seams, entry) for entry, _ in movement.seams}
+                     - set(onsets))
+    assert not entries, f"{movement.title}: a seam names {entries}, which is no note's onset"
     out = mido.MidiFile(type=source.type, ticks_per_beat=source.ticks_per_beat)
     for index, timed in enumerate(tracks):
         head = [(0, mido.MetaMessage("text", text=provenance))] if index == 0 else []
         out.tracks.append(_track(head + _restated(timed, start)
-                                 + _rebased(timed, movement.segments, offset)))
+                                 + _rebased(timed, segments, offset)))
     return out

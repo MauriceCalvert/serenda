@@ -22,9 +22,20 @@
 #    extraction's hand-read table, in sixteenths x 96 ticks). The split file opens bar 1 with
 #    (bar - pickup) ticks of rest, the corpus's padded-bar convention (BWV 1002 Allemande).
 #
-# What is NOT repaired, carried verbatim and recorded in its own finding: eleven section seams in
-# seven dances where a repeated section re-enters off the previous section's bar grid, and the
-# 4/4 signature toggles inside 1011 Gavotte II and 1012 Gigue.
+# Two further repairs, both measured 2026-09-21 and both applied here (#0474). Each edits what
+# the source SAYS, so each is named on its movement and in the split file's provenance text.
+#  - `seams`: [source tick of a repeated section's entry, ticks to move it and everything after].
+#    TWELVE section entries in seven dances re-enter off the previous section's bar grid, so every
+#    later bar and beat is shifted (the finding's table listed eleven: BWV 1007's Allemande drifts
+#    at BOTH its seams, not one). The measurement that fixed the shape: the two copies of every
+#    section are onset for onset identical -- 16/16 pairs, front- and back-aligned, equal onset
+#    counts -- so there is NO first- or second-time ending anywhere in these dances, and no copy
+#    holds an onset past its own last bar line, so 12/12 drifts sit wholly in the silent gap at the
+#    seam. The source mis-shortens a section's LAST bar against the upbeat, by one note value in
+#    11/12 (+/-96 a sixteenth x8, +48 a thirty-second x2, +192 an eighth x1) and by 336 in the
+#    twelfth (1007's Sarabande, whose upbeat is 0). Three seams truncate the gate of the note still
+#    sounding (274 -> 192 twice, 548 -> 384 once); no seam moves an onset and none vacates one.
+#  - `dropped_metres`: source ticks of time signatures the source states and its music never takes.
 
 suites:
   - source: bwv1007.mid
@@ -35,9 +46,25 @@ suites:
     removed: [[305184, 314112]]
     movements:
       - {ordinal: 1, title: Prelude, pickup: 0, segments: [[0, 64512]]}
-      - {ordinal: 2, title: Allemande, pickup: 192, segments: [[64512, 163008]]}
+      - ordinal: 2
+        title: Allemande
+        pickup: 192
+        segments: [[64512, 163008]]
+        seams: [[89184, -96], [113856, -96]]
+        repair: >-
+          moved the entries of A2 (source 89184) and B1 (source 113856) 96 ticks earlier: each A
+          section runs 16 bars of 4/4 plus one sixteenth, its last bar shortened by one sixteenth
+          against the two-sixteenth upbeat rather than by two
       - {ordinal: 3, title: Courante, pickup: 192, segments: [[163008, 259776]]}
-      - {ordinal: 4, title: Sarabande, pickup: 0, segments: [[259776, 295968]]}
+      - ordinal: 4
+        title: Sarabande
+        pickup: 0
+        segments: [[259776, 295968]]
+        seams: [[287088, 336]]
+        repair: >-
+          moved the entry of B2 (source 287088) 336 ticks later: the B section runs 8 bars of 3/4
+          less 336 ticks, its cadence chord falling on beat 2 of the last bar and the repeat
+          entering after 2 1/8 beats, though this Sarabande has no upbeat to shorten against
       - ordinal: 5
         title: Menuet I
         pickup: 0
@@ -57,7 +84,14 @@ suites:
     removed: [[265920, 293568]]
     movements:
       - {ordinal: 1, title: Prelude, pickup: 0, segments: [[0, 72576]]}
-      - {ordinal: 2, title: Allemande, pickup: 96, segments: [[72576, 146112]]}
+      - ordinal: 2
+        title: Allemande
+        pickup: 96
+        segments: [[72576, 146112]]
+        seams: [[127776, 96]]
+        repair: >-
+          moved the entry of B2 (source 127776) 96 ticks later: the B section runs 12 bars of 4/4
+          less one sixteenth, its last bar shortened by the upbeat twice over
       - {ordinal: 3, title: Courante, pickup: 96, segments: [[146112, 219840]]}
       - ordinal: 4
         title: Sarabande
@@ -79,11 +113,27 @@ suites:
     removed: []
     movements:
       - {ordinal: 1, title: Prelude, pickup: 0, segments: [[0, 101376]]}
-      - {ordinal: 2, title: Allemande, pickup: 288, segments: [[101376, 175200]]}
+      - ordinal: 2
+        title: Allemande
+        pickup: 288
+        segments: [[101376, 175200]]
+        seams: [[119856, -48], [138336, -48]]
+        repair: >-
+          moved the entries of A2 (source 119856) and B1 (source 138336) 48 ticks earlier: each A
+          section runs 12 bars of 4/4 plus one thirty-second, its last bar shortened by 240 ticks
+          against the three-sixteenth upbeat rather than by 288
       - {ordinal: 3, title: Courante, pickup: 192, segments: [[175200, 368736]]}
       - {ordinal: 4, title: Sarabande, pickup: 0, segments: [[368736, 424032]]}
       - {ordinal: 5, title: Bourree I, pickup: 384, segments: [[424032, 510048]]}
-      - {ordinal: 6, title: Bourree II, pickup: 384, segments: [[510048, 583968]]}
+      - ordinal: 6
+        title: Bourree II
+        pickup: 384
+        segments: [[510048, 583968]]
+        seams: [[534720, -96], [559392, -96]]
+        repair: >-
+          moved the entries of B1 (source 534720) and B2 (source 559392) 96 ticks earlier: A2 runs
+          8 bars of 2/2 plus one sixteenth and B1 16 bars plus one sixteenth, each last bar
+          shortened by 288 ticks against the quarter-note upbeat rather than by 384
       - {ordinal: 7, title: Gigue, pickup: 192, segments: [[583968, 708366]]}
 
   - source: bwv1010.mid
@@ -127,15 +177,33 @@ suites:
         title: Allemande
         pickup: 96
         segments: [[153408, 236064], [291168, 318720]]
+        seams: [[180960, 96], [208512, 96], [291168, 96]]
         repair: >-
           removed source ticks 236064-291168: a second A A after the first B (the source plays
           A A B A A B), a copy of 153408-208512 -- a repeat sign in the source that jumped back
-          to an earlier section
+          to an earlier section; and moved the entries of A2 (source 180960), B1 (208512) and B2
+          (291168) 96 ticks later, each section running 18 bars of 4/4 less one sixteenth, its
+          last bar shortened by the upbeat twice over
       - {ordinal: 3, title: Courante, pickup: 192, segments: [[318720, 429312]]}
       - {ordinal: 4, title: Sarabande, pickup: 0, segments: [[429312, 475392]]}
       - {ordinal: 5, title: Gavotte I, pickup: 768, segments: [[475392, 585984]]}
-      - {ordinal: 6, title: Gavotte II, pickup: 768, segments: [[585984, 653568]]}
-      - {ordinal: 7, title: Gigue, pickup: 192, segments: [[653568, 736869]]}
+      - ordinal: 6
+        title: Gavotte II
+        pickup: 768
+        segments: [[585984, 653568]]
+        dropped_metres: [611328, 615936, 638976, 643584]
+        repair: >-
+          dropped four time signatures the music never takes: the source toggles 2/2 -> 4/4 ->
+          2/2 twice, each 4/4 stretch exactly three bars long and bar-aligned, and a 2/2 bar and
+          a 4/4 bar are both 1536 ticks -- four tMovementMetre rows saying nothing musical
+      - ordinal: 7
+        title: Gigue
+        pickup: 192
+        segments: [[653568, 736869]]
+        seams: [[709056, -192]]
+        repair: >-
+          moved the entry of B2 (source 709056) 192 ticks earlier: the B section runs 48 bars of
+          3/8 plus one eighth, its last bar not shortened against the eighth-note upbeat at all
 
   - source: bwv1012.mid
     work: Cello Suite
@@ -157,4 +225,13 @@ suites:
       - {ordinal: 4, title: Sarabande, pickup: 0, segments: [[491520, 638976]]}
       - {ordinal: 5, title: Gavotte I, pickup: 768, segments: [[638976, 724992]]}
       - {ordinal: 6, title: Gavotte II, pickup: 768, segments: [[724992, 798720]]}
-      - {ordinal: 7, title: Gigue, pickup: 192, segments: [[798720, 955374]]}
+      - ordinal: 7
+        title: Gigue
+        pickup: 192
+        segments: [[798720, 955374]]
+        dropped_metres: [821952, 825408, 854208, 857664]
+        repair: >-
+          dropped four time signatures the music never takes: the source toggles 6/8 -> 4/4 ->
+          6/8 twice, each 4/4 stretch 3456 ticks long and falling on 6/8 bar lines three bars
+          apart -- three bars of 6/8 but 2.25 bars of 4/4, so the return lands mid-bar and the
+          build leaves the WHOLE movement unbarred

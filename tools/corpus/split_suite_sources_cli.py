@@ -31,10 +31,16 @@ _TABLE = os.path.normpath(os.path.join(_HERE, "..", "..", "src", "corpus", "tool
 
 def provenance(suite: SplitSuite, movement: SplitMovement) -> str:
     ranges = ", ".join(f"{lo}-{hi}" for lo, hi in movement.segments)
-    repair = f"Repair: {movement.repair}" if movement.repair else "No repair."
+    parts = [f"Repair: {movement.repair}" if movement.repair else "No repair."]
+    if movement.seams:
+        moved = ", ".join(f"{tick}{shift:+d}" for tick, shift in movement.seams)
+        parts.append(f"Section entries moved onto the bar grid (source tick, ticks): {moved} (#0474).")
+    if movement.dropped_metres:
+        dropped = ", ".join(str(tick) for tick in movement.dropped_metres)
+        parts.append(f"Time signatures dropped at source ticks {dropped} (#0474).")
     return (f"Movement {movement.ordinal} ({movement.title}) of BWV {suite.bwv}, split from "
             f"{suite.source} source ticks {ranges} by tools/corpus/split_suite_sources_cli.py "
-            f"(#0461). Upbeat {movement.pickup} ticks. {repair}")
+            f"(#0461). Upbeat {movement.pickup} ticks. " + " ".join(parts))
 
 
 def split_all(*, table: str, sources: str, out: str) -> list[str]:

@@ -9,6 +9,10 @@ pipeline writes.
 - `suite_split.py` — cut one movement out of a whole-suite MIDI source as a source file of its
   own: state in force restated at tick 0, bar 1 padded before an upbeat, a note across a cut
   refused (#0461).
+- `suite_split_repair.py` — the two repairs a movement may carry over its raw source events
+  (#0474): a **seam** moving a repeated section's entry back onto the previous section's bar
+  grid (a note sounding across it keeps its onset and is truncated to the seam), and a
+  **dropped metre**, a time signature the source states and its music never takes.
 - `suite_split_table.py` — read and validate `cello_suite_split.yaml`, the 42-movement cut table
   for the six cello suites (segments, upbeats, repairs). CLI: `tools/corpus/split_suite_sources_cli.py`.
 

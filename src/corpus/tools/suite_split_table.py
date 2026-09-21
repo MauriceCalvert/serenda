@@ -4,6 +4,8 @@ A whole-suite source file is cut into one corpus source per movement. The table 
 data that decides which notes enter the corpus, so it is read defensively: every field is
 typed, the ordinals run 1..n, and a suite's segments plus its removed ranges must cover its
 file from tick 0 exactly once -- a gap or an overlap would drop or duplicate notes silently.
+A movement may also carry the two repairs of `suite_split_repair` (seams, dropped metres),
+which edit what the source SAYS and so oblige it to carry a `repair` text.
 
 The output name follows the source folder's convention (`<Work> No.N in <Key>_BWVnnnn - M.Title`)
 with a `(split)` tag before the separator: the filename parser strips a parenthetical there,
@@ -15,6 +17,8 @@ import re
 from dataclasses import dataclass
 
 import yaml
+
+from corpus.tools.suite_split_repair import Seam, parse_dropped_metres, parse_seams
 
 _TITLE = re.compile(r"^[A-Za-z][A-Za-z ]*[A-Za-z0-9]$")
 _KEY_TOKEN = re.compile(r"^[A-G](b|#)?$")
@@ -30,6 +34,8 @@ class SplitMovement:
     pickup: int                              # source ticks of upbeat before bar 1's downbeat
     segments: tuple[tuple[int, int], ...]    # source ticks [start, end), in playback order
     repair: str                              # '' for a movement copied as one range
+    seams: tuple[Seam, ...] = ()             # (entry tick, shift) per off-grid section entry
+    dropped_metres: tuple[int, ...] = ()     # source ticks of time signatures the movement drops
 
 
 @dataclass(frozen=True)
@@ -65,15 +71,18 @@ def _ranges(raw: object, field: str) -> tuple[tuple[int, int], ...]:
 def _movement(raw: dict, where: str) -> SplitMovement:
     assert isinstance(raw, dict), f"{where} must be a mapping, got {raw!r}"
     segments = _ranges(raw.get("segments"), f"{where} segments")
+    seams = parse_seams(raw.get("seams", []), segments, where)
+    dropped = parse_dropped_metres(raw.get("dropped_metres", []), segments, where)
     repair = raw.get("repair", "")
     assert isinstance(repair, str), f"{where}: repair must be text, got {repair!r}"
-    assert bool(repair) == (len(segments) > 1), (
-        f"{where}: a movement cut from several ranges must say why in `repair`, and only such a "
-        f"movement may carry one ({len(segments)} segment(s), repair {repair!r})")
+    assert bool(repair) == (len(segments) > 1 or bool(seams) or bool(dropped)), (
+        f"{where}: a movement cut from several ranges, or carrying a seam or a dropped metre, "
+        f"must say why in `repair`, and only such a movement may carry one ({len(segments)} "
+        f"segment(s), {len(seams)} seam(s), {len(dropped)} dropped metre(s), repair {repair!r})")
     pickup = raw.get("pickup")
     assert isinstance(pickup, int) and pickup >= 0, f"{where}: pickup must be ticks >= 0"
     title = _component(raw.get("title"), _TITLE, f"{where} title")
-    return SplitMovement(raw.get("ordinal"), title, pickup, segments, repair)
+    return SplitMovement(raw.get("ordinal"), title, pickup, segments, repair, seams, dropped)
 
 
 def _assert_covers(suite: SplitSuite) -> None:
