@@ -18,14 +18,13 @@ Every field that is NOT the frame is set to one of two things:
     `archetype`.)
   * an inert PLACEHOLDER, for fields no code on the subject+countersubject pair
     path reads -- only fugal-exposition assembly or output-metadata code, which
-    this sweep never drives. (genre, affect, scope, exordium,
-    sequenceability_weight; verified against the pair-path field audit.)
-    `contour`, `notes_per_bar` and `interval_vocabulary` belong HERE, not in the
-    first group: re-verified 2026-09-21 (#0440), NO generator reads any of them
-    off a brief, so they bound no search domain and widening them enlarges
-    nothing. The values below are kept at their widest anyway, so that whichever
-    way #0440 is ruled -- retire the four, or wire one to a live generator --
-    this frame stays style-free by construction rather than by accident.
+    this sweep never drives. (genre, affect, scope, exordium; verified against
+    the pair-path field audit.)
+
+`contour`, `notes_per_bar`, `sequenceability_weight` and `interval_vocabulary` were set here
+too, as a fourth kind: parsed from the affect, carried on the brief and read by nothing at all.
+They are GONE from the ResolvedBrief on the operator's 2026-09-21 ruling (#0440), so this frame
+no longer names them. Nothing this sweep produces moves: they bounded no search domain.
 
 Key is fixed for OUTPUT SPELLING only: a pair clean at the twelfth in one key is
 clean at the twelfth in any key, so the key costs nothing. A subject is a MODE, not a
@@ -36,7 +35,6 @@ theory.harmony_scale.parse_key), the same no-signature keys the demo renders in
 """
 from common.constants import HEAD_RHYTHM_CORPUS, HEAD_RHYTHM_DISTINCTIVE
 from common.domain import ResolvedBrief
-from common.domain_instrument import IntervalVocabulary
 
 # --- Fixed by the nature of an invertible-DCP subject search -----------------
 # "Double" counterpoint is two lines: the subject and its countersubject.
@@ -64,24 +62,12 @@ _STRETTO: str = "none"
 _SUBJECT_MODULATES: bool = False  # a single-key subject -> answer_key_path None
 
 # --- Permissive shape: the widest LEGAL settings (search domain, not a style) --
-_CONTOUR: str = "mixed"                   # no forced melodic direction
 # The product-A head-class quota key (counterpoint.gesture_class): the COMPLEX sweep composes its
 # subjects over this schedule. `mixed` applies no archetype bias -- the unscaled Bach class shares,
 # the widest genre-free class mix. It stood among the inert placeholders as `scalar`, which the complex
 # path does read: that doubled the scale heads and raised the neighbour heads by half.
 _ARCHETYPE: str = "mixed"
 _RHYTHMIC_ARCHETYPE: str = "mixed"        # widest kopfmotiv rhythm enumeration
-_NOTES_PER_BAR: tuple[int, int] = (2, 8)  # sparse crotchet .. running semiquaver
-_STEP_BIAS: float = 0.5                   # neutral: favours neither steps nor leaps
-_MAX_LEAP_SEMITONES: int = 12             # up to an octave in the continuation/CS
-_ASCENDING_BIAS: float = 0.5              # neutral: no up/down preference
-# Diatonic subjects: the harmonic skeleton is diatonic Roman numerals, and
-# chromatic invertible counterpoint is a separate axis, not the default search.
-_CHROMATICISM: str = "none"
-# The permissive floor for "the head carries a leap": a minor third is the
-# smallest interval that is a leap at all (a whole step is still stepwise), so
-# this admits the widest kopfmotiv pool that still has a characteristic leap.
-_MIN_CHARACTERISTIC_LEAP_SEMITONES: int = 3
 
 # --- Inert placeholders (no reader on the pair path) -------------------------
 # genre != "invention" keeps the invention-only generation gates off (the widest
@@ -91,7 +77,6 @@ _GENRE: str = "dcp_search"
 _AFFECT: str = "none"
 _SCOPE: str = "short"
 _EXORDIUM: str = "standard_exposition"
-_SEQUENCEABILITY_WEIGHT: float = 0.5
 
 _VALID_MODES: tuple[str, ...] = ("major", "minor")
 
@@ -146,17 +131,7 @@ def build_search_brief(
         answer_interval=_ANSWER_INTERVAL,
         exordium=_EXORDIUM,
         seed=seed,
-        sequenceability_weight=_SEQUENCEABILITY_WEIGHT,
         rhythmic_archetype=_RHYTHMIC_ARCHETYPE,
-        notes_per_bar=_NOTES_PER_BAR,
-        contour=_CONTOUR,
-        interval_vocabulary=IntervalVocabulary(
-            step_bias=_STEP_BIAS,
-            max_leap_semitones=_MAX_LEAP_SEMITONES,
-            ascending_bias=_ASCENDING_BIAS,
-            chromaticism=_CHROMATICISM,
-            min_characteristic_leap_semitones=_MIN_CHARACTERISTIC_LEAP_SEMITONES,
-        ),
         invertible=invertible,
     )
 

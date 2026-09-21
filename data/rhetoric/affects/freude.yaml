@@ -1,5 +1,5 @@
 # Freude — Joy, brightness, energetic happiness
-# Major; sequenceable; running quavers; arch contour
+# Major; running quavers
 
 name:    Freude
 mode:    major
@@ -9,15 +9,5 @@ key_set: [C, G, D, A, F]
 # derives the bpm from this term in the piece's metre/density context.
 tempo_term: Allegro
 
-interval_vocabulary:
-  step_bias:            0.70
-  max_leap_semitones:   7
-  ascending_bias:       0.60
-  chromaticism:         none
-  min_characteristic_leap_semitones: 4
-
-contour:              arch
 default_tension_curve: arch
-notes_per_bar:        [4, 7]
 rhythmic_archetype:   running
-sequenceability_weight: 0.90

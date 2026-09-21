@@ -52,15 +52,10 @@ def check_brief_is_genre_affect_key_free_and_permissive() -> None:
     assert b.subject_modulates is False and b.answer_key_path is None
     assert b.voice_count == 2              # subject + countersubject
     assert b.inversion_distances == [7]    # octave discipline; 8/10/12 post-hoc
-    assert b.contour == "mixed"            # no forced melodic direction
-    iv = b.interval_vocabulary
-    assert iv.chromaticism == "none"       # diatonic subjects
-    assert iv.max_leap_semitones == 12     # up to an octave
-    # All five interval-vocab fields populated -- a missing one is a construct
-    # error (IntervalVocabulary has no defaults).
-    assert isinstance(iv.step_bias, float)
-    assert isinstance(iv.ascending_bias, float)
-    assert isinstance(iv.min_characteristic_leap_semitones, int)
+    # `contour`, `notes_per_bar`, `sequenceability_weight` and `interval_vocabulary` were
+    # asserted here as the frame's widest values. They are no longer ResolvedBrief fields
+    # (#0440), so the frame cannot set them and this check cannot read them.
+    assert b.rhythmic_archetype == "mixed"  # widest kopfmotiv rhythm enumeration
 
 
 def check_unknown_mode_is_refused() -> None:

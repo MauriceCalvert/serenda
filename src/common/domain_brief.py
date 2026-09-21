@@ -16,9 +16,6 @@ from common.constants import (
     SUBJECT_RHYTHM_DEFAULT,
 )
 from common.domain_canon import CanonLock, CanonSpec
-from common.domain_instrument import (
-    IntervalVocabulary,
-)
 from common.domain_surface import SurfaceRecipe
 
 @dataclass(frozen=True)
@@ -43,11 +40,7 @@ class ResolvedBrief:
     answer_interval:        int              # 5 (5th) or 8 (octave)
     exordium:               str              # recipe name, e.g. "standard_exposition"
     seed:                   int
-    sequenceability_weight: float            # from affect; in [0.0, 1.0]
     rhythmic_archetype:     str              # from affect
-    notes_per_bar:          tuple[int, int]  # from affect: (min, max) target notes per bar
-    contour:                str              # from affect: "arch" | "ascending" | "descending" | "mixed"
-    interval_vocabulary:    IntervalVocabulary
     # Humanisation expressive intensity in [0, 1], owned by the genre
     # (performance is otherwise out of scope; humanisation is the
     # exception). The single knob the operator twiddles per genre; it
@@ -56,8 +49,11 @@ class ResolvedBrief:
     # Playback tempo (quarter-note BPM), owned by the genre like the
     # humanisation knob: a dance carries its characteristic speed. The CLI
     # may override it; absent both, DEFAULT_TEMPO_BPM applies. Derived in the
-    # planner from tempo_term x metre x notes_per_bar (finding #0065) when the
-    # genre/CLI declare no explicit tempo.
+    # planner from tempo_term x metre x the PLANNER's own prevailing density
+    # (finding #0065) when the genre/CLI declare no explicit tempo. That density
+    # is `planner.tempo._counted_density`, counted off the genre grain
+    # (base_subdivision) and the metre; it was never the affect's retired
+    # `notes_per_bar` (#0440), which reached no planner.
     tempo_bpm:              int = DEFAULT_TEMPO_BPM
     # Tempo *character* sourced from the affect tables (finding #0065): an
     # Italian tempo term (e.g. "Allegro", "Grave") or None. The engraved score

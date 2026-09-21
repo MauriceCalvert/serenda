@@ -18,7 +18,6 @@ from common.constants import _ROOT
 from common.domain import (
     GeneratedSubjectPair,
     Instrument,
-    IntervalVocabulary,
     ResolvedBrief,
     Scoring,
     SubjectZones,
@@ -100,14 +99,7 @@ def make_brief(**overrides) -> ResolvedBrief:
         device_grammar=form_field(form="imitative", field="device_grammar"),
         continuous_flow=bool(form_field(form="imitative", field="continuous_flow")),
         seed=42,
-        sequenceability_weight=0.9,
         rhythmic_archetype="running",
-        notes_per_bar=(4, 7),
-        contour="arch",
-        interval_vocabulary=IntervalVocabulary(
-            step_bias=0.7, max_leap_semitones=7, ascending_bias=0.6,
-            chromaticism="none", min_characteristic_leap_semitones=4,
-        ),
     )
     defaults.update(overrides)
     return ResolvedBrief(**defaults)

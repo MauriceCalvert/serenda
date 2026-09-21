@@ -1,5 +1,5 @@
 # Majestaet — Majesty, grandeur, ceremonial nobility
-# Major; leaping; ascending; dotted fanfare rhythm
+# Major; dotted fanfare rhythm
 
 name:    Majestaet
 mode:    major
@@ -8,15 +8,5 @@ key_set: [D, G, A, Bb]
 # Tempo character (finding #0065): ceremonial grandeur, dotted fanfare.
 tempo_term: Maestoso
 
-interval_vocabulary:
-  step_bias:            0.45
-  max_leap_semitones:   12
-  ascending_bias:       0.65
-  chromaticism:         none
-  min_characteristic_leap_semitones: 5
-
-contour:              ascending
 default_tension_curve: arch
-notes_per_bar:        [3, 5]
 rhythmic_archetype:   dotted
-sequenceability_weight: 0.55

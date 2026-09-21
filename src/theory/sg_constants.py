@@ -50,12 +50,13 @@ def tunable_float(name: str) -> float:
 
 
 # ---------------------------------------------------------------------------
-# Zone note-count derivation
+# Zone note counts
 # ---------------------------------------------------------------------------
 
+# The kopfmotiv floor, read by corpus.tools.subject_extract. `KAD_MIN_NOTES` and
+# `FORT_MIN_NOTES` stood beside it as the `min_notes` floors of the retired per-bar
+# note-count derivation (#0199); they left with it (#0440) and had no other reader.
 KM_MIN_NOTES:         int = 3
-KAD_MIN_NOTES:       int = 2
-FORT_MIN_NOTES:       int = 3
 
 # ---------------------------------------------------------------------------
 # Rhythm gate (subject_gate_and_pick.md): a subject is minim/quarter-DOMINATED --

@@ -13,8 +13,9 @@ and external YAML is treated as faulty until validated.
   reader reads, and the refusal of any other at load.
 - `brief_resolver_affect.py` — the affect file, parsed and validated. `load_affect_data` is the one
   read every affect reader goes through, `driver_scoring.resolve_tension_curve` included. It closes the
-  key set at both levels (#0397): `AFFECT_KEYS` for the top level and `INTERVAL_VOCABULARY_KEYS` for
-  the nested block.
+  key set (#0397): `AFFECT_KEYS`. It closed it at TWO levels until #0440 retired the nested
+  `interval_vocabulary:` block and three sibling keys -- parsed, validated, and read by nothing
+  that writes a note.
 - `brief_resolver_journey.py` — home key, exordium, key journey, archetype.
 - `brief_resolver_instrument.py` — the instrumentation / consort bindings.
 - `brief_resolver_tempo.py` — humanisation intensity and playback tempo.

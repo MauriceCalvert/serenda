@@ -2,6 +2,8 @@
 
 from fractions import Fraction
 
+import pytest
+
 from theory.sg_constants import VALID_DURATIONS
 from theory.rhythm_enumerate import (
     classify_beats,
@@ -16,9 +18,12 @@ from theory.rhythm_enumerate import (
 
 METRE_4_4: tuple[int, int] = (4, 4)
 BL_4_4: Fraction = Fraction(1)
-NPB_MODERATE: tuple[int, int] = (3, 5)
-NPB_SPARSE: tuple[int, int] = (2, 3)
-NPB_DENSE: tuple[int, int] = (5, 7)
+# Zone note-count windows, stated outright. They were per-BAR bands (`notes_per_bar`)
+# until #0440 retired that field and the derivation under it; the enumerator now takes
+# the zone's own (min, max) count, which is what gait.gait_rhythm always passed.
+COUNT_MODERATE: tuple[int, int] = (3, 5)
+COUNT_FEW: tuple[int, int] = (2, 3)
+COUNT_MANY: tuple[int, int] = (5, 7)
 
 
 # ---------------------------------------------------------------------------
@@ -29,48 +34,48 @@ NPB_DENSE: tuple[int, int] = (5, 7)
 def check_patterns_sum_to_zone_duration() -> None:
     """Every returned pattern sums exactly to zone_duration."""
     cases: list[tuple[Fraction, str, tuple[int, int]]] = [
-        (Fraction(1, 2), "kopfmotiv", NPB_MODERATE),
-        (Fraction(1, 2), "fortspinnung", NPB_MODERATE),
-        (Fraction(1), "kadenz", NPB_MODERATE),
-        (Fraction(1), "fortspinnung", NPB_DENSE),
-        (Fraction(3, 4), "fortspinnung", NPB_SPARSE),
+        (Fraction(1, 2), "kopfmotiv", COUNT_MODERATE),
+        (Fraction(1, 2), "fortspinnung", COUNT_MODERATE),
+        (Fraction(1), "kadenz", COUNT_MODERATE),
+        (Fraction(1), "fortspinnung", COUNT_MANY),
+        (Fraction(3, 4), "fortspinnung", COUNT_FEW),
     ]
-    for zone_dur, zone, npb in cases:
+    for zone_dur, zone, window in cases:
         patterns: list[list[Fraction]] = enumerate_rhythm_patterns(
             zone_duration=zone_dur,
             metre=METRE_4_4,
             zone_onset=Fraction(0),
             zone=zone,
-            notes_per_bar=npb,
+            note_count_range=window,
             bl=BL_4_4,
         )
         for pattern in patterns:
             assert sum(pattern) == zone_dur, (
-                f"Pattern sum {sum(pattern)} != {zone_dur} for {zone}/{npb}"
+                f"Pattern sum {sum(pattern)} != {zone_dur} for {zone}/{window}"
             )
 
 
 def check_all_durations_valid() -> None:
     """Every duration in every returned pattern is in VALID_DURATIONS."""
     cases: list[tuple[Fraction, str, tuple[int, int]]] = [
-        (Fraction(1, 2), "kopfmotiv", NPB_MODERATE),
-        (Fraction(1, 2), "fortspinnung", NPB_MODERATE),
-        (Fraction(1), "kadenz", NPB_MODERATE),
-        (Fraction(1), "fortspinnung", NPB_DENSE),
+        (Fraction(1, 2), "kopfmotiv", COUNT_MODERATE),
+        (Fraction(1, 2), "fortspinnung", COUNT_MODERATE),
+        (Fraction(1), "kadenz", COUNT_MODERATE),
+        (Fraction(1), "fortspinnung", COUNT_MANY),
     ]
-    for zone_dur, zone, npb in cases:
+    for zone_dur, zone, window in cases:
         patterns: list[list[Fraction]] = enumerate_rhythm_patterns(
             zone_duration=zone_dur,
             metre=METRE_4_4,
             zone_onset=Fraction(0),
             zone=zone,
-            notes_per_bar=npb,
+            note_count_range=window,
             bl=BL_4_4,
         )
         for pattern in patterns:
             for dur in pattern:
                 assert dur in VALID_DURATIONS, (
-                    f"Invalid duration {dur} in {zone}/{npb} pattern"
+                    f"Invalid duration {dur} in {zone}/{window} pattern"
                 )
 
 
@@ -81,7 +86,7 @@ def check_no_duplicate_patterns() -> None:
         metre=METRE_4_4,
         zone_onset=Fraction(0),
         zone="fortspinnung",
-        notes_per_bar=NPB_MODERATE,
+        note_count_range=COUNT_MODERATE,
         bl=BL_4_4,
     )
     keys: list[tuple[Fraction, ...]] = [tuple(p) for p in patterns]
@@ -95,7 +100,7 @@ def check_kopfmotiv_moderate_half_bar() -> None:
         metre=METRE_4_4,
         zone_onset=Fraction(0),
         zone="kopfmotiv",
-        notes_per_bar=NPB_MODERATE,
+        note_count_range=COUNT_MODERATE,
         bl=BL_4_4,
     )
     assert len(patterns) >= 2, f"Expected >=2 kopfmotiv patterns, got {len(patterns)}"
@@ -115,7 +120,7 @@ def check_kopfmotiv_orderings_are_strategies() -> None:
         metre=METRE_4_4,
         zone_onset=Fraction(0),
         zone="kopfmotiv",
-        notes_per_bar=NPB_MODERATE,
+        note_count_range=COUNT_MODERATE,
         bl=BL_4_4,
     )
     assert len(patterns) >= 1
@@ -154,7 +159,7 @@ def check_kadenz_broadening() -> None:
         metre=METRE_4_4,
         zone_onset=Fraction(1),
         zone="kadenz",
-        notes_per_bar=NPB_MODERATE,
+        note_count_range=COUNT_MODERATE,
         bl=BL_4_4,
     )
     assert len(patterns) >= 1, "Expected at least 1 kadenz pattern"
@@ -172,7 +177,7 @@ def check_fortspinnung_produces_variety() -> None:
         metre=METRE_4_4,
         zone_onset=Fraction(1, 2),
         zone="fortspinnung",
-        notes_per_bar=NPB_MODERATE,
+        note_count_range=COUNT_MODERATE,
         bl=BL_4_4,
     )
     assert len(patterns) >= 3, (
@@ -180,56 +185,39 @@ def check_fortspinnung_produces_variety() -> None:
     )
 
 
-def check_sparse_fewer_notes() -> None:
-    """Sparse notes_per_bar produces patterns with fewer notes than moderate."""
-    sparse: list[list[Fraction]] = enumerate_rhythm_patterns(
-        zone_duration=Fraction(1),
-        metre=METRE_4_4,
-        zone_onset=Fraction(0),
-        zone="fortspinnung",
-        notes_per_bar=NPB_SPARSE,
-        bl=BL_4_4,
-    )
-    moderate: list[list[Fraction]] = enumerate_rhythm_patterns(
-        zone_duration=Fraction(1),
-        metre=METRE_4_4,
-        zone_onset=Fraction(0),
-        zone="fortspinnung",
-        notes_per_bar=NPB_MODERATE,
-        bl=BL_4_4,
-    )
-    max_sparse: int = max(len(p) for p in sparse)
-    min_moderate: int = min(len(p) for p in moderate)
-    assert max_sparse <= min_moderate + 1, (
-        f"Sparse max notes {max_sparse} should not greatly exceed "
-        f"moderate min notes {min_moderate}"
-    )
+def check_every_pattern_lies_inside_the_requested_window() -> None:
+    """The window is the contract: no returned pattern has fewer than n_min or more than
+    n_max notes, for each of the three windows over a full bar. Falsifiable: widen the
+    enumerator past `range(n_min, n_max + 1)` and this reports the count that escaped."""
+    for window in (COUNT_FEW, COUNT_MODERATE, COUNT_MANY):
+        patterns: list[list[Fraction]] = enumerate_rhythm_patterns(
+            zone_duration=Fraction(1),
+            metre=METRE_4_4,
+            zone_onset=Fraction(0),
+            zone="fortspinnung",
+            note_count_range=window,
+            bl=BL_4_4,
+        )
+        assert patterns, f"no pattern at all for window {window}"
+        for pattern in patterns:
+            assert window[0] <= len(pattern) <= window[1], (
+                f"{len(pattern)} notes escaped the window {window}: {pattern}"
+            )
 
 
-def check_dense_more_notes() -> None:
-    """Dense notes_per_bar produces patterns with more notes than moderate."""
-    dense: list[list[Fraction]] = enumerate_rhythm_patterns(
-        zone_duration=Fraction(1),
-        metre=METRE_4_4,
-        zone_onset=Fraction(0),
-        zone="fortspinnung",
-        notes_per_bar=NPB_DENSE,
-        bl=BL_4_4,
-    )
-    moderate: list[list[Fraction]] = enumerate_rhythm_patterns(
-        zone_duration=Fraction(1),
-        metre=METRE_4_4,
-        zone_onset=Fraction(0),
-        zone="fortspinnung",
-        notes_per_bar=NPB_MODERATE,
-        bl=BL_4_4,
-    )
-    min_dense: int = min(len(p) for p in dense)
-    max_moderate: int = max(len(p) for p in moderate)
-    assert min_dense >= max_moderate - 1, (
-        f"Dense min notes {min_dense} should not be much less than "
-        f"moderate max notes {max_moderate}"
-    )
+def check_an_inverted_window_is_refused() -> None:
+    """REJECT: a (min, max) with max < min, or a min below one, is a caller fault named at
+    the door rather than an empty result. Falsifiable: drop the assert and this passes."""
+    for bad in ((5, 3), (0, 4)):
+        with pytest.raises(AssertionError, match="note_count_range must be"):
+            enumerate_rhythm_patterns(
+                zone_duration=Fraction(1),
+                metre=METRE_4_4,
+                zone_onset=Fraction(0),
+                zone="fortspinnung",
+                note_count_range=bad,
+                bl=BL_4_4,
+            )
 
 
 def check_classify_beats_correct() -> None:
@@ -244,15 +232,14 @@ def check_classify_beats_correct() -> None:
     assert weak == [1, 2, 3, 5, 6, 7], f"Expected weak=[1,2,3,5,6,7], got {weak}"
 
 
-def check_empty_zone_returns_empty() -> None:
-    """Very small zone with high notes_per_bar that yields no valid partitions."""
-    # 1/16 zone with notes_per_bar (5,7) -> needs 1 note minimum, should find 1/16.
+def check_smallest_zone_yields_its_single_note() -> None:
+    """A zone one sixteenth long has room for exactly one note, and the enumerator finds it."""
     patterns: list[list[Fraction]] = enumerate_rhythm_patterns(
         zone_duration=Fraction(1, 16),
         metre=METRE_4_4,
         zone_onset=Fraction(0),
         zone="fortspinnung",
-        notes_per_bar=(5, 7),
+        note_count_range=(1, 1),
         bl=BL_4_4,
     )
     # Should produce at least the single-note partition [1/16].

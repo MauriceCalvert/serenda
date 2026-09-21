@@ -1,15 +1,25 @@
-"""The affect files are closed key sets at both levels (#0397, extending #0380's ruling to the affects).
+"""The affect files are a closed key set (#0397, extending #0380's ruling to the affects).
 
 `brief_resolver_affect.load_affect_data` is the one read every affect reader goes through -- the brief
-resolver's parse and `driver_scoring.resolve_tension_curve` -- and it refuses a key no reader reads, at
-the top level and inside `interval_vocabulary:`, naming the file, the block, the key and the legal set
-(L021). Before it, a misspelt `contuor:` silently resolved to the default `mixed`.
+resolver's parse and `driver_scoring.resolve_tension_curve` -- and it refuses a key no reader reads,
+naming the file, the key and the legal set (L021). Before it, a misspelt `contuor:` silently resolved
+to the default `mixed`.
 
-Rejects per E007: a misspelt top-level key (`contuor`), a misspelt nested key, a file that is not a
-mapping, an `interval_vocabulary` that is missing or not a mapping, and the same misspelling through the
-tension-curve reader. Control: every shipped affect file loads through both readers. The allowlist is
-proven against its readers' own source in both directions, and that scan ships the fixture it must
-reject.
+The nested `interval_vocabulary:` block had its own closed set here too. It went with the block on the
+operator's 2026-09-21 ruling (#0440), which retired `contour`, `notes_per_bar`,
+`sequenceability_weight` and `interval_vocabulary` from the affect files and the brief because no
+planner, realizer or checker read any of them. `contuor` below is now simply an undeclared key --
+still refused, and still the historical repro -- so a misspelling of a LIVE key (`mods` for `mode`)
+is parametrised beside it.
+
+A LIMIT of this file, stated so the next reader does not over-trust it: the scan proves a legal key
+is READ BY THE PARSER, not that anything downstream acts on it. All four retired keys passed it for
+months. "Read by the parser" is not "steers a note".
+
+Rejects per E007: a misspelt top-level key, a file that is not a mapping, and the same misspelling
+through the tension-curve reader. Control: every shipped affect file loads through both readers. The
+allowlist is proven against its readers' own source in both directions, and that scan ships the
+fixture it must reject.
 """
 from __future__ import annotations
 
@@ -21,20 +31,21 @@ import pytest
 import yaml
 
 import driver_scoring
-from brief.brief_resolver_affect import AFFECT_KEYS, INTERVAL_VOCABULARY_KEYS, resolve_affect
+from brief.brief_resolver_affect import AFFECT_KEYS, resolve_affect
 from common.constants import _ROOT
 from driver_scoring import resolve_tension_curve
 
 _AFFECTS: Path = _ROOT / "data" / "rhetoric" / "affects"
 _AFFECT_READER: Path = _ROOT / "src" / "brief" / "brief_resolver_affect.py"
-# Each reader of an affect file's top level: (module, function, the name it holds the mapping under).
+# Each function that reads a KEY off an affect mapping: (module, function, the name it holds the
+# mapping under). `load_affect_data` is NOT among them -- it is the gate that refuses an
+# undeclared key, and it stopped reading any key itself when the `interval_vocabulary:` block
+# it used to fetch was retired (#0440). A reader that reads nothing is refused by `_keys_read_by`,
+# so adding it back would fail loudly rather than weaken the scan.
 _TOP_LEVEL_READERS: tuple[tuple[Path, str, str], ...] = (
-    (_AFFECT_READER, "load_affect_data", "affect_data"),
     (_AFFECT_READER, "_parse_affect", "affect_data"),
     (_ROOT / "src" / "driver_scoring.py", "resolve_tension_curve", "data"),
 )
-# The one reader of the nested `interval_vocabulary:` block.
-_NESTED_READER: tuple[Path, str, str] = (_AFFECT_READER, "_parse_affect", "iv")
 # Legal, but read by no production reader: the lab's toolbar keys its affect menu off it.
 _READ_ONLY_BY_THE_LAB: frozenset[str] = frozenset({"name"})
 
@@ -99,26 +110,20 @@ def check_every_shipped_affect_file_loads_through_both_readers() -> None:
         resolve_tension_curve(brief_dict={}, affect=path.stem)
 
 
-def check_a_misspelt_top_level_affect_key_is_refused(tmp_path: Path) -> None:
-    """REJECT (the #0397 repro): `contuor: arch` used to ride through while `contour` took its default."""
-    stem: str = _affect_copy(directory=tmp_path, mutate=lambda data: data.update(contuor="arch"))
+@pytest.mark.parametrize("typo,value", [
+    ("contuor", "arch"),
+    ("mods", "major"),
+], ids=["the-0397-repro", "a-live-key-misspelt"])
+def check_a_misspelt_top_level_affect_key_is_refused(tmp_path: Path, typo: str, value: str) -> None:
+    """REJECT (the #0397 repro, plus its live twin): `contuor: arch` used to ride through while
+    `contour` took its default. `contour` is retired (#0440), so `mods` for `mode` carries the repro
+    on a key that still steers something."""
+    stem: str = _affect_copy(directory=tmp_path, mutate=lambda data: data.update({typo: value}))
     with pytest.raises(AssertionError) as excinfo:
         resolve_affect(affects_dir=tmp_path, affect_name=stem)
     message: str = str(excinfo.value)
-    assert f"affect file {stem}.yaml sets undeclared key(s) ['contuor']" in message, message
-    assert "'contour'" in message and "'default_tension_curve'" in message, message
-
-
-def check_a_misspelt_interval_vocabulary_key_is_refused(tmp_path: Path) -> None:
-    """REJECT: a misspelt key inside the nested block, refused naming the file and the block."""
-    stem: str = _affect_copy(
-        directory=tmp_path, mutate=lambda data: data["interval_vocabulary"].update(step_bais=0.5))
-    with pytest.raises(AssertionError) as excinfo:
-        resolve_affect(affects_dir=tmp_path, affect_name=stem)
-    message: str = str(excinfo.value)
-    assert f"affect file {stem}.yaml, block `interval_vocabulary:`, sets undeclared key(s) ['step_bais']" \
-        in message, message
-    assert "'step_bias'" in message, message
+    assert f"affect file {stem}.yaml sets undeclared key(s) ['{typo}']" in message, message
+    assert "'mode'" in message and "'default_tension_curve'" in message, message
 
 
 def check_an_affect_file_that_is_not_a_mapping_is_refused(tmp_path: Path) -> None:
@@ -128,17 +133,21 @@ def check_an_affect_file_that_is_not_a_mapping_is_refused(tmp_path: Path) -> Non
         resolve_affect(affects_dir=tmp_path, affect_name="listed")
 
 
-@pytest.mark.parametrize("mutate", [
-    lambda data: data.pop("interval_vocabulary"),
-    lambda data: data.update(interval_vocabulary=[0.5, 7]),
-], ids=["missing", "a-list"])
-def check_an_interval_vocabulary_that_is_not_a_mapping_is_refused(
-    tmp_path: Path, mutate: Callable[[dict], None],
-) -> None:
-    """REJECT: the nested block's keys can only be checked on a mapping, and the parse needs one."""
-    stem: str = _affect_copy(directory=tmp_path, mutate=mutate)
-    with pytest.raises(AssertionError, match=r"must carry an `interval_vocabulary:` mapping"):
+def check_a_retired_affect_key_is_refused(tmp_path: Path) -> None:
+    """REJECT (the #0440 fixture): the four retired keys are not merely ignored, they are REFUSED --
+    an affect file that still carries one names it at load rather than pretending it steers a note."""
+    stem: str = _affect_copy(
+        directory=tmp_path,
+        mutate=lambda data: data.update(
+            contour="arch", notes_per_bar=[4, 7], sequenceability_weight=0.9,
+            interval_vocabulary={"step_bias": 0.7},
+        ),
+    )
+    with pytest.raises(AssertionError) as excinfo:
         resolve_affect(affects_dir=tmp_path, affect_name=stem)
+    message: str = str(excinfo.value)
+    for retired in ("contour", "interval_vocabulary", "notes_per_bar", "sequenceability_weight"):
+        assert f"'{retired}'" in message, (retired, message)
 
 
 def check_the_tension_curve_reader_refuses_an_undeclared_key(
@@ -158,20 +167,19 @@ def check_every_key_an_affect_reader_reads_is_legal() -> None:
         f"affect readers read {sorted(top - AFFECT_KEYS)}, which AFFECT_KEYS does not declare -- add each "
         f"to its reader's set in src/brief/brief_resolver_affect.py"
     )
-    nested: set[str] = _keys_read_by(_NESTED_READER)
-    assert nested <= INTERVAL_VOCABULARY_KEYS, sorted(nested - INTERVAL_VOCABULARY_KEYS)
 
 
 def check_every_legal_affect_key_has_a_reader() -> None:
     """The allowlist keeps nothing its readers dropped: every legal key is read, save `name`, which only
-    the lab reads. `key_character`, read by nothing at all, was removed (#0397)."""
+    the lab reads. `key_character`, read by nothing at all, was removed (#0397); `contour`,
+    `notes_per_bar`, `sequenceability_weight` and `interval_vocabulary`, read only by the parser that
+    declared them legal, were removed (#0440)."""
     top: set[str] = set().union(*(_keys_read_by(reader) for reader in _TOP_LEVEL_READERS))
     assert set(AFFECT_KEYS) - top == _READ_ONLY_BY_THE_LAB, (
         f"legal but read by no production reader: {sorted(set(AFFECT_KEYS) - top)}; expected exactly "
         f"{sorted(_READ_ONLY_BY_THE_LAB)} -- retire the key from the affect files and the allowlist, "
         f"or wire it"
     )
-    assert set(INTERVAL_VOCABULARY_KEYS) == _keys_read_by(_NESTED_READER)
 
 
 def check_the_reader_scan_catches_an_undeclared_read() -> None:

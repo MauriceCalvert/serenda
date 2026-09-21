@@ -25,7 +25,6 @@ from common.domain import (
     HarmonicGrid,
     HarmonicSlot,
     Instrument,
-    IntervalVocabulary,
     Note,
     PairedSkeleton,
     ResolvedBrief,
@@ -286,19 +285,6 @@ def a_pair(
     )
 
 
-def a_interval_vocab(
-    *, step_bias: float = 0.7, max_leap_semitones: int = 12,
-    ascending_bias: float = 0.5, chromaticism: str = "none",
-    min_characteristic_leap_semitones: int = 3,
-) -> IntervalVocabulary:
-    """A stepwise-leaning diatonic interval vocabulary."""
-    return IntervalVocabulary(
-        step_bias=step_bias, max_leap_semitones=max_leap_semitones,
-        ascending_bias=ascending_bias, chromaticism=chromaticism,
-        min_characteristic_leap_semitones=min_characteristic_leap_semitones,
-    )
-
-
 def a_brief(
     *, genre: str = "invention", affect: str = "neutral", mode: str = "major",
     home_key: str = "C", subject_key_path: list[str] | None = None,
@@ -309,9 +295,7 @@ def a_brief(
     scope: str = "short", opening_octave: int = 5,
     subject_modulates: bool = False, answer_interval: int = 5,
     exordium: str = "standard_exposition", seed: int = 0,
-    sequenceability_weight: float = 0.5, rhythmic_archetype: str = "even",
-    notes_per_bar: tuple[int, int] = (4, 8), contour: str = "arch",
-    interval_vocabulary: IntervalVocabulary | None = None,
+    rhythmic_archetype: str = "even",
     composition_model: str = "imitative", invertible: bool = True,
     contract: str = CONTRACT_SWAP_DIALOGUE,
 ) -> ResolvedBrief:
@@ -329,13 +313,8 @@ def a_brief(
         harmonic_rhythm=harmonic_rhythm, scope=scope, opening_octave=opening_octave,
         subject_modulates=subject_modulates,
         answer_interval=answer_interval, exordium=exordium,
-        seed=seed, sequenceability_weight=sequenceability_weight,
-        rhythmic_archetype=rhythmic_archetype, notes_per_bar=notes_per_bar,
-        contour=contour,
-        interval_vocabulary=(
-            interval_vocabulary if interval_vocabulary is not None
-            else a_interval_vocab()
-        ),
+        seed=seed,
+        rhythmic_archetype=rhythmic_archetype,
         composition_model=composition_model,
         invertible=invertible,
         contract=contract,

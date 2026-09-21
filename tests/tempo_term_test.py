@@ -252,17 +252,8 @@ def check_bad_affect_tempo_term_rejected_at_resolve(dirs, tmp_path):
         "mode: major\n"
         "key_set: [C]\n"
         "tempo_term: Sprightly\n"
-        "interval_vocabulary:\n"
-        "  step_bias: 0.7\n"
-        "  max_leap_semitones: 7\n"
-        "  ascending_bias: 0.5\n"
-        "  chromaticism: none\n"
-        "  min_characteristic_leap_semitones: 4\n"
-        "contour: mixed\n"
         "default_tension_curve: arch\n"
-        "notes_per_bar: [4, 7]\n"
-        "rhythmic_archetype: running\n"
-        "sequenceability_weight: 0.9\n",
+        "rhythmic_archetype: running\n",
         encoding="ascii",
     )
     with pytest.raises(ValueError, match="tempo_term"):

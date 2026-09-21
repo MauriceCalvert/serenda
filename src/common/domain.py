@@ -24,7 +24,6 @@ from common.domain_subject import (
 )
 from common.domain_instrument import (
     Instrument,
-    IntervalVocabulary,
     VoiceCapability,
 )
 from common.domain_scoring import Scoring

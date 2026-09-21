@@ -21,7 +21,6 @@ from common.domain import (
     FormalPlan,
     GeneratedSubjectPair,
     Instrument,
-    IntervalVocabulary,
     ResolvedBrief,
     Scoring,
     SubjectZones,

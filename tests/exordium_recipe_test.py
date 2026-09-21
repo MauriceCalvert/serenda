@@ -77,11 +77,7 @@ def _make_brief(
         subject_modulates=False,
         answer_interval=8,
         exordium=exordium,        seed=42,
-        sequenceability_weight=0.5,
         rhythmic_archetype="running",
-        notes_per_bar=(4, 8),
-        contour="arch",
-        interval_vocabulary=None,
     )
 
 

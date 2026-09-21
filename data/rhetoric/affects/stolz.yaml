@@ -1,5 +1,5 @@
 # Stolz — Pride, confidence, assertive grandeur
-# Major; running quavers with leaps; ascending; high sequenceability
+# Major; running quavers
 
 name:    Stolz
 mode:    major
@@ -8,15 +8,5 @@ key_set: [D, A, Bb, G]
 # Tempo character (finding #0065): assertive confidence drives forward.
 tempo_term: Allegro
 
-interval_vocabulary:
-  step_bias:            0.55
-  max_leap_semitones:   9
-  ascending_bias:       0.65
-  chromaticism:         none
-  min_characteristic_leap_semitones: 5
-
-contour:              ascending
 default_tension_curve: dramatic
-notes_per_bar:        [5, 7]
 rhythmic_archetype:   running
-sequenceability_weight: 0.85

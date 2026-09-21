@@ -76,11 +76,16 @@ BRIEF_ONLY_KEYS: frozenset[str] = frozenset({
 #
 # `drawn_subject` is the dumper's own provenance key rather than a ResolvedBrief field (the resolver
 # cannot know which row an unpinned seed will draw), so it is legal and unverified at resolve time.
+#
+# `contour`, `notes_per_bar`, `sequenceability_weight` and `interval_vocabulary` LEFT this set
+# with the fields themselves (#0440, operator ruling 2026-09-21). The cost was ruled and
+# accepted deliberately: a `.brief` written before that commit carries the four, so it is now
+# refused as INPUT by the message above. Re-compose from the seed, or delete the four keys.
 RECORDED_KEYS: frozenset[str] = frozenset({
-    "answer_key_path", "canon_spec", "contour", "deploy_exchange", "deploy_mirror_stretto",
-    "draw_offset", "drawn_subject", "ground_degrees", "implied_polyphony", "interval_vocabulary",
-    "mode", "notes_per_bar", "pseudo_third_voice", "rhythmic_archetype", "schedule_bars",
-    "sequenceability_weight", "subject_key_path", "tempo_bpm",
+    "answer_key_path", "canon_spec", "deploy_exchange", "deploy_mirror_stretto",
+    "draw_offset", "drawn_subject", "ground_degrees", "implied_polyphony",
+    "mode", "pseudo_third_voice", "rhythmic_archetype", "schedule_bars",
+    "subject_key_path", "tempo_bpm",
 })
 
 BRIEF_KEYS: frozenset[str] = GENRE_FILE_KEYS | BRIEF_ONLY_KEYS | RECORDED_KEYS

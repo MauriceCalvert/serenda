@@ -1,5 +1,5 @@
 # Klage — Grief, lament, heavy sorrow
-# Minor; low sequenceability; suspensive ligatures; descending
+# Minor; suspensive ligatures
 
 name:    Klage
 mode:    minor
@@ -8,15 +8,5 @@ key_set: [Cm, Dm, Em, Am]
 # Tempo character (finding #0065): heavy grief moves gravely.
 tempo_term: Grave
 
-interval_vocabulary:
-  step_bias:            0.60
-  max_leap_semitones:   9
-  ascending_bias:       0.40
-  chromaticism:         chromatic_passing
-  min_characteristic_leap_semitones: 3
-
-contour:              descending
 default_tension_curve: episodic
-notes_per_bar:        [3, 5]
 rhythmic_archetype:   suspensive
-sequenceability_weight: 0.20

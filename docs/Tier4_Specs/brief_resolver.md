@@ -22,7 +22,8 @@ VALID_HARMONIC_RHYTHM: frozenset[str] = frozenset({"bar","half_bar","beat"})
 VALID_SCOPE:           frozenset[str] = frozenset({"short","medium","extended"})
 # VALID_CODETTA retired 2026-09-15 with the `codetta` knob (#0375); the key is refused at load.
 VALID_ARCHETYPES:      frozenset[str] = frozenset({"scalar","triadic","chromatic","compound","sequence"})
-VALID_CHROMATICISM:    frozenset[str] = frozenset({"none","chromatic_passing","augmented_sixth"})
+# VALID_CHROMATICISM and VALID_CONTOURS retired 2026-09-21 with the `interval_vocabulary:` block
+# and the `contour` key (#0440); both are refused at load.
 VALID_RHYTHMIC_ARCH:   frozenset[str] = frozenset({"running","dotted","suspensive","mixed"})
 ```
 
@@ -86,22 +87,19 @@ If `brief` contains `"affect"`, use that value. Otherwise use
 `affects_dir / f"{affect_name.lower()}.yaml"` through
 `brief_resolver_affect.load_affect_data`, the one read every affect reader shares
 (`driver_scoring.resolve_tension_curve` too). Raises `FileNotFoundError` if absent.
-The file must be a mapping carrying an `interval_vocabulary:` mapping, and its key set
-is closed at both levels (#0397): a top-level key outside `AFFECT_KEYS`, or a nested key
-outside `INTERVAL_VOCABULARY_KEYS` (the `IntervalVocabulary` fields), is refused with an
-`AssertionError` naming the file, the block, the key and the legal set. Parse into an
-`IntervalVocabulary` and extract `mode`, `rhythmic_archetype`, `notes_per_bar`,
-`contour` (optional, default `mixed`), `tempo_term` (optional), `sequenceability_weight`
-and `key_set`.
+The file must be a mapping, and its key set is closed (#0397): a key outside `AFFECT_KEYS`
+is refused with an `AssertionError` naming the file, the key and the legal set. Extract
+`mode`, `rhythmic_archetype`, `tempo_term` (optional) and `key_set`.
+
+It closed the set at TWO levels until 2026-09-21, when the nested `interval_vocabulary:`
+block and the `contour` / `notes_per_bar` / `sequenceability_weight` keys were retired
+entire (operator ruling, #0440): each was parsed, range-validated and carried onto the
+`ResolvedBrief`, and read by no planner, realizer or checker.
 
 Validate:
 - `mode` in `{"major", "minor"}`.
-- `notes_per_bar` a `[min, max]` pair of positive ints with `max >= min`.
-- `contour` in `VALID_CONTOURS`; `tempo_term` null or a word of `data/rhetoric/tempo_terms.yaml` (`planner.tempo_terms`).
+- `tempo_term` null or a word of `data/rhetoric/tempo_terms.yaml` (`planner.tempo_terms`).
 - `rhythmic_archetype` in `VALID_RHYTHMIC_ARCH`.
-- `sequenceability_weight` in `[0.0, 1.0]`.
-- `step_bias` and `ascending_bias` in `[0.0, 1.0]`.
-- `chromaticism` in `VALID_CHROMATICISM`.
 
 **Step 3 — Choose home key and build subject_key_path.**
 

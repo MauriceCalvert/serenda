@@ -1,5 +1,5 @@
 # Seufzer — Sigh, wistful longing, restrained grief
-# Minor; suspensive like Klage but lighter chromaticism
+# Minor; suspensive like Klage, slower
 
 name:    Seufzer
 mode:    minor
@@ -8,15 +8,5 @@ key_set: [Em, Bm, Dm, Am]
 # Tempo character (finding #0065): a restrained sigh, slow.
 tempo_term: Adagio
 
-interval_vocabulary:
-  step_bias:            0.65
-  max_leap_semitones:   7
-  ascending_bias:       0.35
-  chromaticism:         chromatic_passing
-  min_characteristic_leap_semitones: 3
-
-contour:              descending
 default_tension_curve: episodic
-notes_per_bar:        [2, 3]
 rhythmic_archetype:   suspensive
-sequenceability_weight: 0.25

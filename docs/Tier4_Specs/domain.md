@@ -387,11 +387,9 @@ class ResolvedBrief:
     answer_interval:        int              # 5 (5th) or 8 (octave)
     exordium:               str              # recipe name, e.g. "standard_exposition"
     seed:                   int
-    sequenceability_weight: float            # from affect; in [0.0, 1.0]
     rhythmic_archetype:     str              # from affect
-    notes_per_bar:          tuple[int, int]  # from affect: (min, max) target notes per bar
-    contour:                str              # from affect: "arch" | "ascending" | "descending" | "mixed"
-    interval_vocabulary:    IntervalVocabulary
+    # sequenceability_weight / notes_per_bar / contour / interval_vocabulary:
+    # REMOVED 2026-09-21 (#0440) -- carried here and read by no generator.
 ```
 
 There is no brief-level `kopfmotiv_length` or `stretto_offset`: zone
@@ -423,22 +421,19 @@ instrument is:
   `VoiceCapability.{requires_rest,breath_unit}`, from the instrument YAML actuator
   (`requires_rest` + fraction-string `breath_unit`). Enforced by the breath pass
   (`forces.breath`), which opens a rest when a wind line overruns its breath.
-- **Stylistic leap** — `IntervalVocabulary.max_leap_semitones` (from the affect),
-  clamped at generation.
+- **Stylistic leap** — RETIRED 2026-09-21 (#0440) with `IntervalVocabulary`.
+  `max_leap_semitones` was never clamped anywhere; with the physical ceiling already
+  excised (2026-08-31), NO leap ceiling remains in the model.
 - **Instrument identity** — the piece's `forces` / `consort` (the annotation
   header's Instrument row); a bare keyboard reads `harpsichord`.
 
-### IntervalVocabulary
+### IntervalVocabulary — REMOVED
 
-```python
-@dataclass(frozen=True)
-class IntervalVocabulary:
-    step_bias:                         float  # fraction of moves that are stepwise; [0, 1]
-    max_leap_semitones:                int    # STYLISTIC ceiling from affect (clamped at generation); the sole leap ceiling (the physical one was excised 2026-08-31)
-    ascending_bias:                    float  # fraction of moves that ascend; [0, 1]
-    chromaticism:                      str    # "none" | "chromatic_passing" | "augmented_sixth"
-    min_characteristic_leap_semitones: int    # kopfmotiv must contain >= 1 interval this wide
-```
+Retired entire 2026-09-21 (operator ruling, #0440). Its five fields (`step_bias`,
+`max_leap_semitones`, `ascending_bias`, `chromaticism`,
+`min_characteristic_leap_semitones`) were parsed from the affect file, range-validated and
+carried on the `ResolvedBrief`; no generator read any of them. The dataclass, the affect
+block and the brief field all went together.
 
 ### CellStretchMap
 
@@ -471,7 +466,7 @@ class SubjectScore:
     tonal_answer_compat:        float  # [0, 1]; 1 = stretto also passes against tonal answer
     cell_independence:          float  # [0, 1]; 0 = cells identical, 1 = fully independent
     melodic_quality:            float  # [0, 1]; heuristic: no augmented leaps, step recovery etc.
-    cell_sequenceability:       float  # [0, 1]; weighted by sequenceability_weight from affect
+    cell_sequenceability:       float  # [0, 1]; nothing weights it (#0440)
     # Pair-design components (pair_design.md §4, pair_rules.md)
     cs_rhythmic_complementarity: float # [0, 1]; fraction of CS onsets between subject onsets (PR-026/028)
     cs_melodic_quality:          float # [0, 1]; CS assessed as independent melody (PR-001 to PR-009)

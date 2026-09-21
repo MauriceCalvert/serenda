@@ -32,15 +32,15 @@ Instrument      ::= name: STRING
 
 # InstrumentProfile RETIRED (2026-07-10): the scalar genre-authored profile is
 # gone; breath lives on Instrument / VoiceCapability above (from the instrument
-# YAML actuator), the stylistic leap on IntervalVocabulary. The per-instrument
-# PHYSICAL leap ceiling was EXCISED entire (operator ruling 2026-08-31): there is
-# no `physical_max_leap` / actuator `max_leap` / `physical_leap` fault any more.
-
-IntervalVocabulary ::= step_bias: FLOAT
-                       max_leap_semitones: INT
-                       ascending_bias: FLOAT
-                       chromaticism: "none" | "chromatic_passing" | "augmented_sixth"
-                       min_characteristic_leap_semitones: INT
+# YAML actuator). The per-instrument PHYSICAL leap ceiling was EXCISED entire
+# (operator ruling 2026-08-31): there is no `physical_max_leap` / actuator
+# `max_leap` / `physical_leap` fault any more.
+#
+# IntervalVocabulary RETIRED (operator ruling 2026-09-21, #0440): step_bias /
+# max_leap_semitones / ascending_bias / chromaticism /
+# min_characteristic_leap_semitones were parsed from the affect, carried on the
+# ResolvedBrief and read by no generator. The dataclass, the affect block and the
+# brief field are all gone; there is no STYLISTIC leap ceiling either.
 
 Scoring         ::= assignments: { NAT: Instrument }
                     preferences: { NAT: "high" | "mid" | "low" }
@@ -144,11 +144,10 @@ ResolvedBrief   ::= genre: STRING
                     answer_interval: 5 | 8
                     exordium: STRING
                     seed: INT
-                    sequenceability_weight: FLOAT
                     rhythmic_archetype: STRING
-                    notes_per_bar: (POS_INT, POS_INT)
-                    contour: "arch" | "ascending" | "descending" | "mixed"
-                    interval_vocabulary: IntervalVocabulary
+                    # sequenceability_weight / notes_per_bar / contour /
+                    # interval_vocabulary: REMOVED 2026-09-21 (#0440) -- parsed and
+                    # carried here, read by no planner, realizer or checker.
 
 SubjectScore    ::= inversion_consonance: FLOAT
                     tonal_answer_compat: FLOAT
@@ -351,14 +350,14 @@ affect          ::= name: STRING                          # read by no productio
                     tempo_term: STRING | NULL              # optional; a word of data/rhetoric/tempo_terms.yaml
                                                           # (common/constants.py); null leaves the
                                                           # score unmarked
-                    interval_vocabulary: IntervalVocabulary   # exactly its five fields
-                    contour: "arch" | "ascending" | "descending" | "mixed"   # optional; default "mixed"
                     default_tension_curve: STRING          # read by driver_scoring.resolve_tension_curve
-                    notes_per_bar: [POS_INT, POS_INT]
                     rhythmic_archetype: "running" | "dotted" | "suspensive" | "mixed"
-                    sequenceability_weight: FLOAT
                     # archetype_bias_refinement: REMOVED 2026-09-15 (#0375) -- nothing read it.
                     # key_character: REMOVED 2026-09-16 (#0397) -- nothing read it.
+                    # interval_vocabulary (and its five sub-keys), contour, notes_per_bar and
+                    # sequenceability_weight: REMOVED 2026-09-21 (#0440) -- parsed, validated,
+                    # carried onto the brief, and read by no generator. The key set is now
+                    # closed at ONE level; there is no nested block.
 ```
 
 ### data/treatments/treatments.yaml

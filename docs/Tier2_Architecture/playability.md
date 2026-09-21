@@ -512,11 +512,11 @@ file through `load_instrument_data`, so the compose path validates it too.
   `written_*` and `transposition`, but the loader hard-codes the
   non-transposing case (§6). Baroque transposing conventions (trumpet in
   D, recorder fingering pitch) will need the loader and schema extended.
-- **Only the stylistic leap ceiling remains — the physical per-instrument
-  leap ceiling was excised (operator ruling 2026-08-31).** A single
-  ceiling now governs leaps: the affect **stylistic** ceiling (what the
-  affect permits, `IntervalVocabulary.max_leap_semitones`), **clamped at
-  GENERATION** (the subject solver). The per-instrument **physical** leap
+- **NO leap ceiling remains.** The per-instrument **physical** ceiling was
+  excised (operator ruling 2026-08-31), and the affect **stylistic** ceiling
+  (`IntervalVocabulary.max_leap_semitones`) followed it on 2026-09-21
+  (operator ruling, #0440): it claimed to be *clamped at generation* and
+  nothing ever clamped to it. The per-instrument **physical** leap
   ceiling was ruled a mistake and removed entirely: the actuator
   `max_leap` field, the `VoiceCapability.max_leap` /
   `Instrument.physical_max_leap` DTO fields, the checker's `physical_leap`

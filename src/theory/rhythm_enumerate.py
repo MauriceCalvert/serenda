@@ -13,7 +13,6 @@ from theory.sg_constants import MIN_CLOSING_DURATION, VALID_DURATIONS
 from theory.rhythm_partition import _partition_zone
 from theory.rhythm_shape import (
     _check_grid_alignment,
-    _derive_zone_note_counts,
     _has_duration_run,
 )
 from theory.rhythm_order import (
@@ -155,42 +154,28 @@ def enumerate_rhythm_patterns(
     zone_onset: Fraction,
     zone: str,
     bl: Fraction,
-    notes_per_bar: tuple[int, int] | None = None,
+    note_count_range: tuple[int, int],
     min_duration: Fraction = Fraction(1, 32),
     max_orderings: int | None = None,
-    note_count_range: tuple[int, int] | None = None,
     filter_duration_runs: bool = True,
-    min_notes: int = 1,
 ) -> list[list[Fraction]]:
     """Enumerate all valid rhythm patterns for a zone via duration partitioning.
 
     Returns a list of patterns, where each pattern is a list of Fraction
     durations summing exactly to zone_duration.
 
-    Note count is derived from notes_per_bar and zone_duration unless
-    note_count_range is provided (used by the kopfmotiv wrapper to set
-    the count directly). `min_notes` raises the derived floor for a zone whose
-    architecture demands one (#0199); it does not apply to the note_count_range
-    branch, which states its count outright.
-    """
+    `note_count_range` is the zone's own (min, max) note count, stated outright by
+    the caller. It used to be optional, derived instead from an affect's
+    `notes_per_bar` band; that field and its derivation were retired together
+    (#0440, operator ruling 2026-09-21) because no caller on the compose path ever
+    took the derived branch."""
     assert zone_duration > Fraction(0), (
         f"zone_duration must be positive, got {zone_duration}"
     )
-    if note_count_range is not None:
-        n_min, n_max = note_count_range
-    else:
-        assert notes_per_bar is not None, (
-            "notes_per_bar required when note_count_range is not provided"
-        )
-        assert notes_per_bar[0] >= 1 and notes_per_bar[1] >= notes_per_bar[0], (
-            f"notes_per_bar must be (min, max) with min >= 1, got {notes_per_bar}"
-        )
-        n_min, n_max = _derive_zone_note_counts(
-            zone_duration=zone_duration,
-            notes_per_bar=notes_per_bar,
-            bl=bl,
-            min_notes=min_notes,
-        )
+    n_min, n_max = note_count_range
+    assert n_min >= 1 and n_max >= n_min, (
+        f"note_count_range must be (min, max) with min >= 1, got {note_count_range}"
+    )
     seen: set[tuple[Fraction, ...]] = set()
     result: list[list[Fraction]] = []
     for n in range(n_min, n_max + 1):

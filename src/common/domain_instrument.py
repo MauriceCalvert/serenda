@@ -8,14 +8,6 @@ from dataclasses import dataclass
 from fractions import Fraction
 from common.constants import MIDI_PROGRAM_HARPSICHORD
 
-@dataclass(frozen=True)
-class IntervalVocabulary:
-    step_bias:                        float  # fraction of moves that are stepwise; [0, 1]
-    max_leap_semitones:               int    # STYLISTIC ceiling from affect (clamped at generation)
-    ascending_bias:                   float  # fraction of moves that ascend; [0, 1]
-    chromaticism:                     str    # "none" | "chromatic_passing" | "augmented_sixth"
-    min_characteristic_leap_semitones: int    # kopfmotiv must contain >= 1 interval this wide
-
 def assert_tessitura_in_compass(
     *, name: str, sounding_low: int, sounding_high: int,
     tessitura_low: int | None, tessitura_high: int | None,

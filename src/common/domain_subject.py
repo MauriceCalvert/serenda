@@ -157,7 +157,8 @@ class SubjectScore:
     tonal_answer_compat:        float  # [0, 1]; 1 = stretto also passes against tonal answer
     cell_independence:          float  # [0, 1]; 0 = cells identical, 1 = fully independent
     melodic_quality:            float  # [0, 1]; heuristic: no augmented leaps, step recovery etc.
-    cell_sequenceability:       float  # [0, 1]; weighted by sequenceability_weight from affect
+    cell_sequenceability:       float  # [0, 1]; nothing weights it -- the affect's
+    #                                  sequenceability_weight was retired (#0440)
     overall:                    float  # weighted sum using per-genre priority table
     genre_type:                 str    # "fugue" | "invention"
     cs_rhythmic_complementarity: float = 0.0  # fraction of CS onsets between subject onsets

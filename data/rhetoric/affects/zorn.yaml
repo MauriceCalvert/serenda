@@ -1,5 +1,5 @@
 # Zorn — Anger, fury, violent agitation
-# Minor; dense; wide leaps; wave contour; light chromaticism
+# Minor; mixed rhythm, headlong
 
 name:    Zorn
 mode:    minor
@@ -8,15 +8,5 @@ key_set: [Dm, Cm, Gm, Bm]
 # Tempo character (finding #0065): violent agitation, headlong.
 tempo_term: Presto
 
-interval_vocabulary:
-  step_bias:            0.45
-  max_leap_semitones:   12
-  ascending_bias:       0.50
-  chromaticism:         chromatic_passing
-  min_characteristic_leap_semitones: 5
-
-contour:              mixed
 default_tension_curve: dramatic
-notes_per_bar:        [5, 8]
 rhythmic_archetype:   mixed
-sequenceability_weight: 0.35

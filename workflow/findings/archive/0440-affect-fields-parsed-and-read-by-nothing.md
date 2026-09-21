@@ -2,7 +2,7 @@
 id: 440
 slug: affect-fields-parsed-and-read-by-nothing
 severity: low
-disposition: open
+disposition: implemented
 scope: brief, data.rhetoric
 rules: []
 blocked_by: []
@@ -141,3 +141,94 @@ nothing weights them. The dead chain below `notes_per_bar` -- `rhythm_shape._der
 unreachable because the one production caller passes `note_count_range` -- goes WITH the field.
 
 **READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
+
+## Resolution
+
+**RETIRE, as ruled. Both halves built. The route was (a) — genuinely dead, removed at source —
+established by grepping every reader, not by reasoning about intent.**
+
+### The route, and how it was established
+
+Three endings were possible: the four are dead and go; the wiring is missing and they are a build;
+or a reader exists that the filing session missed and the premise is refuted. The third was tested
+first and fails. Two sweeps, both over `src tools tests data docs` minus `tools/lab`:
+
+1. The filed attribute grep (`\.(contour|notes_per_bar|sequenceability_weight|interval_vocabulary)\b`)
+   — re-run, hit list unchanged: the threading in `brief_resolver.py`, the validation in
+   `brief_resolver_affect.py`, and same-named-but-unrelated attributes.
+2. A wider BARE-NAME grep adding `step_bias`, `max_leap_semitones`, `ascending_bias`,
+   `chromaticism` and `min_characteristic_leap_semitones`, which the filed repro could not see
+   (dict-key and keyword-argument reads carry no dot). It surfaced no new brief reader either. Its
+   only new hits were two false friends, both checked and both unrelated to a brief:
+   `tools/corpus/analyse_subject_geometry.py` computes its OWN `max_leap_semitones` /
+   `notes_per_bar` statistics over the corpus into `data/counterpoint/subject_geometry.yaml`, and
+   `data/lawcheck/r1_units.yaml` carries `notes_per_bar` as a live unit-registry pattern (it stays,
+   and `grammar.md`'s span-order paragraph that cites it is untouched).
+
+The dead chain below `notes_per_bar` was confirmed the same way: `enumerate_rhythm_patterns` has
+exactly two production call sites, `gait/gait_rhythm.py:65` and `:86`, and both pass
+`note_count_range`. The `notes_per_bar` branch and `rhythm_shape._derive_zone_note_counts` under it
+were unreachable from the compose path.
+
+### What was KEPT, stated plainly, because this change only removes
+
+Every live affect field still works and is untouched in behaviour: `mode` and `key_set` (the
+journey), `tempo_term` (the bpm), `rhythmic_archetype` (`composition_model/base.py`) and
+`default_tension_curve` (the arc). The enumerator's live path — a caller stating its own
+`note_count_range` — is byte-unchanged for both gait call sites; what changed is that the parameter
+is now REQUIRED rather than one of two branches. No note moves, which is the ruling's own claim and
+is what the grep above proves: a field no reader reads cannot shape a surface.
+
+### Built
+
+| | |
+|---|---|
+| data | `data/rhetoric/affects/*.yaml` x8 — `contour`, `notes_per_bar`, `sequenceability_weight` and the `interval_vocabulary:` block dropped; each header comment's clause about a dropped field rewritten |
+| parser | `brief_resolver_affect.py` — 4 `AffectResolution` fields, 4 names out of `_READ_BY_PARSER`, `INTERVAL_VOCABULARY_KEYS`, `VALID_CONTOURS`, `VALID_CHROMATICISM`, the nested-mapping assert in `load_affect_data`, and 6 of the 8 checks in `_validate_affect`. The key set is closed at ONE level now |
+| threading | `brief_resolver.py` (4 lines); `brief_keys.py` — the 4 names out of `RECORDED_KEYS`, with the accepted breakage stated at the site |
+| DTOs | `domain_brief.py` (4 fields + the import); `domain_instrument.py` (`IntervalVocabulary` entire) and its re-exports in `domain.py` / `domain_brief.py`; `testing/dto_builders.py` (`a_interval_vocab` + 4 `a_brief` params) |
+| callers | `subject_dcp_brief.py` — the 4 fields, its 6 module constants and the docstring paragraph that called them search-domain bounds |
+| dead chain | `rhythm_shape._derive_zone_note_counts` deleted entire (and `from math import ceil` with it); `rhythm_enumerate.enumerate_rhythm_patterns` loses `notes_per_bar` and `min_notes`, and `note_count_range` becomes required and range-checked |
+| tests | `affect_keys_test.py` rewritten; `zone_min_notes_test.py` deleted; `sg_rhythm_enum_test.py` moved onto `note_count_range`; `common_testing_builders_test.py`, `exordium_recipe_test.py`, `formal_planner_fixtures.py`, `formal_planner_test.py`, `subject_dcp_brief_test.py`, `tempo_term_test.py` |
+| docs | `grammar.md` (3 sites), `data/rhetoric/affects/_readme.md`, `src/brief/_readme.md`, `docs/Tier4_Specs/brief_resolver.md`, `docs/Tier4_Specs/domain.md`, `docs/Tier2_Architecture/playability.md`, `tools/composition_guide/{digests.json,frag/03_axes.html,frag/19_rhetoric.html}` + the rebuilt `composition_guide.html` |
+
+Three things went beyond the filed blast-radius table and are named here rather than done silently:
+
+1. **`theory/sg_constants.KAD_MIN_NOTES` and `FORT_MIN_NOTES` were removed too.** Their only reader
+   was the `min_notes` parameter of the deleted derivation; after this commit they would have been
+   read by nothing at all — the very defect this finding is about, newly created. `KM_MIN_NOTES`
+   STAYS: `corpus/tools/subject_extract.py:140` reads it.
+2. **`load_affect_data` left `affect_keys_test._TOP_LEVEL_READERS`.** Its one literal key read was
+   `affect_data.get("interval_vocabulary")`; with that gone it reads no key at all, and the scan's
+   own `assert keys` correctly refused it. It is the GATE, not a key reader. The scan caught this
+   itself, which is the guard working.
+3. **`domain_brief.py:59`, `domain_instrument.py:14` and `domain_subject.py:160`** were on the
+   ruling's name-and-leave list. Their CLAIMS are left unadjudicated as ruled, but each named a
+   field that no longer exists, so each was edited to stop naming it — a dangling reference is drift
+   this commit would have created. `domain_instrument.py:14` went with `IntervalVocabulary` anyway.
+
+### The second ruling, honoured
+
+The four left `RECORDED_KEYS`, so a `.brief` written before this commit is refused as INPUT. The
+three such files in the repo are
+`docs/Tier3_Design/weaver_design/composes/sinfonia_prize_{Am_1013_08,C_1010_13,C_1022_24}/*.brief`;
+nothing re-loads them and they are deliberately left as they are, as provenance records.
+
+### Two things the tests now say that they did not before
+
+`affect_keys_test` gains a REJECT fixture (`check_a_retired_affect_key_is_refused`) proving an
+affect file still carrying any of the four is refused by name rather than silently ignored, and a
+second misspelling case on a LIVE key (`mods` for `mode`) since `contuor` no longer misspells
+anything real. It also now states its own LIMIT in the module docstring: the scan proves a key is
+READ BY THE PARSER, not that anything acts on it — all four retired keys passed it for months, and
+that is exactly why this finding existed. `sg_rhythm_enum_test` trades two checks of the retired
+derivation for one invariant of the live path (every pattern's length lies inside the requested
+window) and one reject fixture (an inverted or sub-1 window is refused at the door).
+
+### Gates
+
+`lawcheck_run.py` over every changed `.py` exits 1 on three L029 hits in
+`src/common/testing/dto_builders.py` (`register` x2, `inversion_distances`). All three are
+PRE-EXISTING: the same three report from the main checkout on master's own copy of the file, at
+lines 129/186/326 against 128/185/310 here, moved only by this commit's deletions. This commit adds
+no lawcheck violation. `validate.py` clean; targeted tests 170 passed.

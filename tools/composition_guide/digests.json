@@ -136,7 +136,7 @@
    },
    {
     "name": "brief: affect",
-    "gloss": "Brief/genre YAML key naming the rhetorical affect (data/rhetoric/affects/<affect>.yaml) — supplies mode, key set, tempo term, contour, interval vocabulary, tension curve default.",
+    "gloss": "Brief/genre YAML key naming the rhetorical affect (data/rhetoric/affects/<affect>.yaml) — supplies mode, key set, tempo term, rhythmic archetype, tension curve default.",
     "m4d_term": "affect",
     "detail": "e.g. Freude, Klage, Zorn; defaults to the genre's default_affect."
    },
@@ -845,16 +845,16 @@
  "rhetoric-treatments": {
   "section_id": "rhetoric-treatments",
   "title": "Rhetoric, Affects & Treatments",
-  "overview": "SERENDA shapes a piece's expression through three data-driven layers that all live under `data/rhetoric/` and `data/treatments/`, resolved into the brief and the dramaturgic arc before any notes are written. None of these is engine jargon invented locally — each maps to a Baroque idea (Affektenlehre, the tension arc, and the developing-variation transform vocabulary).\n\n**Affects (the Affekt system).** `data/rhetoric/affects/*.yaml` holds nine character files — eight true Affekte (freude, klage, zorn, sehnsucht, seufzer, stolz, majestaet, zaertlichkeit) plus one non-rhetorical baseline (`full`). Each file is a compact tonal-and-gestural profile: `mode` (major/minor), `key_set` (the candidate home keys, e.g. Freude = [C, G, D, A, F]; Klage = [Cm, Dm, Em, Am]), a `tempo_term` word (Allegro, Grave, Presto, Adagio, Maestoso, Andante, or null for `full`), a `contour` (arch/ascending/descending/mixed), a `rhythmic_archetype` (running/dotted/suspensive/mixed), `notes_per_bar` [min,max] density, `sequenceability_weight` (0..1), and an `interval_vocabulary` block (step_bias, max_leap_semitones, ascending_bias, chromaticism, min_characteristic_leap_semitones). `src/brief/brief_resolver_affect.py` loads, parses and hard-validates every field against closed sets (`VALID_MODES`, `VALID_CONTOURS`, `VALID_RHYTHMIC_ARCH`, `VALID_CHROMATICISM`, `VALID_TEMPO_TERMS`) — a typo throws rather than falling back, because the YAML is untrusted external data. The key set is closed too (#0397): `load_affect_data`, the one read the tension-curve lookup shares, refuses a key no reader reads (a misspelt `contuor:`, or the removed `key_character`) at the top level and inside `interval_vocabulary`, naming the file, the block and the legal set. Note (per the file comments): gesture admission is NO LONGER affect-gated — the old allow-list was removed; every pool gesture is admitted and the affect only *steers* via soft bias/mode-congruence. So an affect is a bias field, not a filter.\n\n**Tension curves (the arc).** `data/rhetoric/tension_curves.yaml` defines six named piecewise-linear curves — arch, cumulative, dramatic, calm, dance, episodic — each a list of (position 0..1, tension 0..1) control points. `src/planner/arc_planner.py::plan_arc` samples the chosen curve at each bar (position i/(total_bars-1)), interpolates linearly, and builds a `DramaturgicArc` whose `climax_bar` is the first bar of maximum tension and whose register apices (voice-0 at the 80th percentile of the tessitura band, lower voice mirrored) drive `register_target` per bar. Which curve applies is resolved in `src/driver_scoring.py::resolve_tension_curve` / `src/driver.py`: an explicit brief `tension_curve` field wins, otherwise the affect's `default_tension_curve` (e.g. Freude→arch, Klage→episodic, Zorn/Stolz→dramatic, Zaertlichkeit→calm, Sehnsucht→cumulative). Minimum 8 bars (`MIN_ARC_BARS`).\n\n**Treatments (voice expansion).** `data/treatments/treatments.yaml` is the transform table: how soprano and bass lines are grown from the generated subject / counter-subject. Each named entry inherits from `_default` and overrides only what differs, keyed by voice prefix — `{voice}_source` (subject, counter_subject, sustained, pedal), `{voice}_transform` (none, invert, head), `{voice}_transform_params` (e.g. `{size:4}` for head), `{voice}_derivation` (null or imitation with `{interval}`), `{voice}_delay` (entry rest in bars, e.g. 1, 1/4, 1/8), `{voice}_direct`, plus the special `pedal_type` (tonic/dominant) and `interdictions` (device suppressions like `[ornaments]`, `[inner_voice_gen]`). `src/common/treatment_table.py` loads and `_default`-merges entries (caching the parse) and exposes accessors (`load_treatment`, `fragment_head_size`, `fragment_follower_delay`, `pedal_type`) so the renderers read the file instead of duplicating literals (L017). The table was PRUNED on 2026-09-15 (operator ruling, survey tranche D) to what the code renders: the POC-era rows nothing read (augmentation, diminution, dialogue, sequence, retrograde, voice_exchange, schema, the bass_* rows and the rest) and the `bar_treatments` phrase list are gone. What remains is the four entry treatments an emitter renders — `statement`, `inversion`, `stretto`, `fragmentation`, emitted per-voice in `src/entry/entry_renderer_treatments.py` — of which only `fragmentation`'s values are read (`fragment_head_size`, `fragment_follower_delay`; the other three rows document their treatment), and the two pedal rows `pedal_dominant` / `pedal_tonic`, whose `pedal_type` + `bass_source` `src/episode/render_seams.py` reads through `pedal_type()`. The duetto's `mirror_stretto` renders through `src/entry/entry_renderer_mirror.py` and has no row. `common.domain_plan.TREATMENT_VOCABULARY` names the same five renderable treatments (statement, stretto, inversion, fragmentation, mirror_stretto); `_emit_treatment` treats any other as a planner error.\n\n**Elaboration rhetoric (the doc layer).** `docs/Tier5_Guides/elaboration_rhetoric.md` frames all of the above as Schoenberg's *developing variation* recast in Baroque terms: the token-level transforms (augment/invert/retrograde/fragment) are *vocabulary*; the seven higher strategies — (1) diminution/melodic recomposition, (2) harmonic enrichment, (3) textural contrast, (4) rhythmic sophistication, (5) formal implication, (6) modulation as narrative, (7) idiomatic keyboard writing — are the *rhetoric* that turns material into music. The \"decorate → discover → relations\" phrasing from the grammar-mining side is the analysis harness's grammar pipeline, not part of this affect/treatment data path.",
+  "overview": "SERENDA shapes a piece's expression through three data-driven layers that all live under `data/rhetoric/` and `data/treatments/`, resolved into the brief and the dramaturgic arc before any notes are written. None of these is engine jargon invented locally — each maps to a Baroque idea (Affektenlehre, the tension arc, and the developing-variation transform vocabulary).\n\n**Affects (the Affekt system).** `data/rhetoric/affects/*.yaml` holds eight character files (freude, klage, zorn, sehnsucht, seufzer, stolz, majestaet, zaertlichkeit). Each file is a compact tonal profile: `mode` (major/minor), `key_set` (the candidate home keys, e.g. Freude = [C, G, D, A, F]; Klage = [Cm, Dm, Em, Am]), a `tempo_term` word (Allegro, Grave, Presto, Adagio, Maestoso, Andante, or null to leave the score unmarked), a `rhythmic_archetype` (running/dotted/suspensive/mixed) and a `default_tension_curve`. `src/brief/brief_resolver_affect.py` loads, parses and hard-validates every field against closed sets (`VALID_MODES`, `VALID_RHYTHMIC_ARCH`, the tempo-term words) — a typo throws rather than falling back, because the YAML is untrusted external data. The key set is closed too (#0397): `load_affect_data`, the one read the tension-curve lookup shares, refuses a key no reader reads (a misspelt `mods:`, or a removed one), naming the file and the legal set. Four keys were REMOVED 2026-09-21 by operator ruling (#0440) — `contour`, `notes_per_bar`, `sequenceability_weight` and the whole `interval_vocabulary` block (step_bias, max_leap_semitones, ascending_bias, chromaticism, min_characteristic_leap_semitones). They were parsed, validated and carried onto the brief, and read by no planner, realizer or checker: they shaped no note. The nested block went with them, so the key set is closed at ONE level now. Note (per the file comments): gesture admission is NO LONGER affect-gated — the old allow-list was removed; every pool gesture is admitted and the affect only *steers* via soft bias/mode-congruence. So an affect is a bias field, not a filter.\n\n**Tension curves (the arc).** `data/rhetoric/tension_curves.yaml` defines six named piecewise-linear curves — arch, cumulative, dramatic, calm, dance, episodic — each a list of (position 0..1, tension 0..1) control points. `src/planner/arc_planner.py::plan_arc` samples the chosen curve at each bar (position i/(total_bars-1)), interpolates linearly, and builds a `DramaturgicArc` whose `climax_bar` is the first bar of maximum tension and whose register apices (voice-0 at the 80th percentile of the tessitura band, lower voice mirrored) drive `register_target` per bar. Which curve applies is resolved in `src/driver_scoring.py::resolve_tension_curve` / `src/driver.py`: an explicit brief `tension_curve` field wins, otherwise the affect's `default_tension_curve` (e.g. Freude→arch, Klage→episodic, Zorn/Stolz→dramatic, Zaertlichkeit→calm, Sehnsucht→cumulative). Minimum 8 bars (`MIN_ARC_BARS`).\n\n**Treatments (voice expansion).** `data/treatments/treatments.yaml` is the transform table: how soprano and bass lines are grown from the generated subject / counter-subject. Each named entry inherits from `_default` and overrides only what differs, keyed by voice prefix — `{voice}_source` (subject, counter_subject, sustained, pedal), `{voice}_transform` (none, invert, head), `{voice}_transform_params` (e.g. `{size:4}` for head), `{voice}_derivation` (null or imitation with `{interval}`), `{voice}_delay` (entry rest in bars, e.g. 1, 1/4, 1/8), `{voice}_direct`, plus the special `pedal_type` (tonic/dominant) and `interdictions` (device suppressions like `[ornaments]`, `[inner_voice_gen]`). `src/common/treatment_table.py` loads and `_default`-merges entries (caching the parse) and exposes accessors (`load_treatment`, `fragment_head_size`, `fragment_follower_delay`, `pedal_type`) so the renderers read the file instead of duplicating literals (L017). The table was PRUNED on 2026-09-15 (operator ruling, survey tranche D) to what the code renders: the POC-era rows nothing read (augmentation, diminution, dialogue, sequence, retrograde, voice_exchange, schema, the bass_* rows and the rest) and the `bar_treatments` phrase list are gone. What remains is the four entry treatments an emitter renders — `statement`, `inversion`, `stretto`, `fragmentation`, emitted per-voice in `src/entry/entry_renderer_treatments.py` — of which only `fragmentation`'s values are read (`fragment_head_size`, `fragment_follower_delay`; the other three rows document their treatment), and the two pedal rows `pedal_dominant` / `pedal_tonic`, whose `pedal_type` + `bass_source` `src/episode/render_seams.py` reads through `pedal_type()`. The duetto's `mirror_stretto` renders through `src/entry/entry_renderer_mirror.py` and has no row. `common.domain_plan.TREATMENT_VOCABULARY` names the same five renderable treatments (statement, stretto, inversion, fragmentation, mirror_stretto); `_emit_treatment` treats any other as a planner error.\n\n**Elaboration rhetoric (the doc layer).** `docs/Tier5_Guides/elaboration_rhetoric.md` frames all of the above as Schoenberg's *developing variation* recast in Baroque terms: the token-level transforms (augment/invert/retrograde/fragment) are *vocabulary*; the seven higher strategies — (1) diminution/melodic recomposition, (2) harmonic enrichment, (3) textural contrast, (4) rhythmic sophistication, (5) formal implication, (6) modulation as narrative, (7) idiomatic keyboard writing — are the *rhetoric* that turns material into music. The \"decorate → discover → relations\" phrasing from the grammar-mining side is the analysis harness's grammar pipeline, not part of this affect/treatment data path.",
   "how_to_use": "A piece's expression is steered from the YAML brief (or genre file) that names an **affect** and optionally overrides the **tension curve**; treatments are chosen by the planner, not usually hand-picked.\n\n**Affect** — set the character; it supplies mode, key_set, tempo word, contour, density and interval bias:\n```yaml\n# in the brief / genre YAML\naffect: klage        # → minor, key_set [Cm,Dm,Em,Am], Grave, descending, episodic curve\n```\nValid affect names are the file stems in `data/rhetoric/affects/`: `freude`, `full`, `klage`, `majestaet`, `sehnsucht`, `seufzer`, `stolz`, `zorn`, `zaertlichkeit`. An unknown name raises `FileNotFoundError`; a bad field value raises with the closed set it must be in.\n\n**Tension curve** — accept the affect default, or override explicitly:\n```yaml\naffect: freude       # default curve = arch\ntension_curve: dramatic   # brief field WINS over the affect default\n```\nValid curves: `arch`, `cumulative`, `dramatic`, `calm`, `dance`, `episodic`. The piece must be ≥ 8 bars (`MIN_ARC_BARS`).\n\n**Treatments** — edit `data/treatments/treatments.yaml`; each entry only overrides `_default`. To make fragmentation's head 3 notes instead of 4, change `fragmentation.soprano_transform_params.size: 3` (read live by `fragment_head_size()`), no code edit needed. The table holds only what renders: statement/inversion/stretto/fragmentation (only fragmentation's values are read) and the two pedal rows; the duetto's mirror_stretto renders without a row.",
   "examples": [
    {
     "label": "Freude affect profile (real values)",
-    "detail": "mode: major; key_set [C, G, D, A, F]; tempo_term Allegro; contour arch; default_tension_curve arch; notes_per_bar [4,7]; rhythmic_archetype running; sequenceability_weight 0.90; interval_vocabulary step_bias 0.70, max_leap 7 st, ascending_bias 0.60, chromaticism none, min_characteristic_leap 4."
+    "detail": "mode: major; key_set [C, G, D, A, F]; tempo_term Allegro; default_tension_curve arch; rhythmic_archetype running."
    },
    {
     "label": "Klage affect profile (contrast)",
-    "detail": "mode: minor; key_set [Cm, Dm, Em, Am]; tempo_term Grave; contour descending; default_tension_curve episodic; notes_per_bar [3,5]; rhythmic_archetype suspensive; sequenceability_weight 0.20; chromaticism chromatic_passing."
+    "detail": "mode: minor; key_set [Cm, Dm, Em, Am]; tempo_term Grave; default_tension_curve episodic; rhythmic_archetype suspensive."
    },
    {
     "label": "'arch' tension curve control points",
@@ -892,26 +892,13 @@
     "gloss": "Affect melodic-shape value: lines tend upward (Majestaet, Sehnsucht, Stolz)."
    },
    {
-    "name": "ascending_bias",
-    "gloss": "Interval-vocabulary knob 0..1: probability weight toward rising vs falling motion (Freude 0.60, Seufzer 0.35)."
-   },
-   {
     "name": "calm (tension curve)",
     "gloss": "Gentle 0.3→0.5→0.3 hump; low overall tension. Default for Zaertlichkeit."
-   },
-   {
-    "name": "chromaticism",
-    "gloss": "Interval-vocabulary enum: none / chromatic_passing / augmented_sixth — how much chromatic colour the line admits.",
-    "m4d_term": "chromaticism"
    },
    {
     "name": "climax_bar",
     "gloss": "Arc output: the first bar of maximum tension on the sampled curve; drives the register apex.",
     "m4d_term": "climax"
-   },
-   {
-    "name": "contour",
-    "gloss": "Affect melodic-shape field: arch / ascending / descending / mixed (validated against VALID_CONTOURS)."
    },
    {
     "name": "counter_subject (source)",
@@ -970,10 +957,6 @@
     "gloss": "Treatment field: device suppressions active for this treatment, e.g. [ornaments] (no diminution figures), [inner_voice_gen] (no companion inner voice)."
    },
    {
-    "name": "interval_vocabulary",
-    "gloss": "Affect sub-block bounding the melodic intervals: step_bias, max_leap_semitones, ascending_bias, chromaticism, min_characteristic_leap_semitones."
-   },
-   {
     "name": "invert (transform)",
     "gloss": "Mirror intervals about an anchor degree — the subject upside-down (formula ((2·anchor−d−1) mod 7)+1).",
     "m4d_term": "melodic inversion"
@@ -993,14 +976,6 @@
     "m4d_term": "Affekt"
    },
    {
-    "name": "max_leap_semitones",
-    "gloss": "Interval-vocabulary cap on the largest melodic leap (Zaertlichkeit 5, Majestaet/Zorn 12)."
-   },
-   {
-    "name": "min_characteristic_leap_semitones",
-    "gloss": "Interval-vocabulary floor: the head-motif must contain at least one leap this wide (Klage/Seufzer/Zaertlichkeit 3, Majestaet 5)."
-   },
-   {
     "name": "mixed (contour / archetype)",
     "gloss": "Affect value: undulating, no single prevailing direction (Zorn, Zaertlichkeit)."
    },
@@ -1011,10 +986,6 @@
    {
     "name": "none (transform)",
     "gloss": "Identity — state the source material unchanged."
-   },
-   {
-    "name": "notes_per_bar",
-    "gloss": "Affect [min,max] density pair (two positive ints, max≥min), e.g. Zorn [5,8], Seufzer [2,3] — target surface activity."
    },
    {
     "name": "pedal (source)",
@@ -1045,10 +1016,6 @@
     "m4d_term": "Affekt"
    },
    {
-    "name": "sequenceability_weight",
-    "gloss": "Affect 0..1 knob: how readily the material is spun into sequences (Freude 0.90, Klage 0.20)."
-   },
-   {
     "name": "seufzer (affect)",
     "gloss": "Sigh/restrained grief: minor, key_set [Em,Bm,Dm,Am], Adagio, descending, suspensive, episodic curve; lighter chromaticism than Klage.",
     "m4d_term": "Affekt / Seufzer"
@@ -1060,10 +1027,6 @@
    {
     "name": "statement (treatment)",
     "gloss": "RENDERABLE. Lead states the subject directly; the CS voice plays cs1; bass sources counter_subject; inner-voice-gen interdicted."
-   },
-   {
-    "name": "step_bias",
-    "gloss": "Interval-vocabulary 0..1: preference for stepwise motion (Zaertlichkeit 0.75, Majestaet/Zorn 0.45)."
    },
    {
     "name": "stolz (affect)",
@@ -1094,7 +1057,7 @@
    },
    {
     "name": "zaertlichkeit (affect)",
-    "gloss": "Tenderness: major, key_set [F,Bb,Eb,C], Andante, mixed/wave contour, dotted, stepwise (step_bias 0.75), calm curve.",
+    "gloss": "Tenderness: major, key_set [F,Bb,Eb,C], Andante, dotted, calm curve.",
     "m4d_term": "Affekt"
    },
    {

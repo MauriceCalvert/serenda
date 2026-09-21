@@ -2,10 +2,10 @@
 
 **One named affect per file.** An *affect* is the baroque passion a genre is composed in
 (`Freude` = joy, `Klage` = grief, ...); `<affect>.yaml` sets mode brightness, tempo
-character, interval vocabulary, contour and the default dramaturgic arc. A genre's
-`default_affect` (or a `--affect` brief flag) names the stem; the loader lower-cases it and
-opens `<name>.yaml`. Eight files ship: `freude`, `klage`, `majestaet`, `sehnsucht`,
-`seufzer`, `stolz`, `zaertlichkeit`, `zorn`.
+character, rhythmic archetype, the key set the home key is drawn from, and the default
+dramaturgic arc. A genre's `default_affect` (or a `--affect` brief flag) names the stem; the
+loader lower-cases it and opens `<name>.yaml`. Eight files ship: `freude`, `klage`,
+`majestaet`, `sehnsucht`, `seufzer`, `stolz`, `zaertlichkeit`, `zorn`.
 
 Every file is one instance of the same schema, documented once below. The load, parse and
 validation live in **`brief/brief_resolver_affect.py`** (`resolve_affect`); the resolved
@@ -15,64 +15,37 @@ one more, `name`, is read by no production reader (below).
 The affect YAML is treated as untrusted external data: an out-of-set value is a hard error
 naming the fix, never a silent fallback.
 
-**The key set is closed at both levels (#0397).** `load_affect_data` is the one read every
-affect reader goes through (`resolve_affect`, and `driver_scoring.resolve_tension_curve`). It
-refuses a file that is not a mapping, a file without an `interval_vocabulary:` mapping, and any
-key no reader reads, at the top level or inside `interval_vocabulary:`. The message names the
-file, the block, the key and the legal set, so a misspelt `contuor:` no longer rides through as
-the default `mixed`. The legal sets are `AFFECT_KEYS` (one group per reader) and
-`INTERVAL_VOCABULARY_KEYS` (the `IntervalVocabulary` fields). Add a key only together with its
-reader, and add it to that reader's group or the load refuses it.
+**The key set is closed (#0397).** `load_affect_data` is the one read every affect reader goes
+through (`resolve_affect`, and `driver_scoring.resolve_tension_curve`). It refuses a file that is
+not a mapping, and any key no reader reads. The message names the file, the key and the legal set,
+so a misspelt `mods:` cannot ride through. The legal set is `AFFECT_KEYS`, one group per reader.
+Add a key only together with its reader, and add it to that reader's group or the load refuses it.
+
+The set was closed at TWO levels until 2026-09-21: there was a nested `interval_vocabulary:` block
+with its own `INTERVAL_VOCABULARY_KEYS`. The block and three sibling keys were retired entire
+(#0440, below), so there is one level now.
 
 ## The keys
 
 ### Consumed by `brief_resolver_affect.py` (required unless noted)
 
-*Consumed* here means parsed, range-validated and threaded onto the `ResolvedBrief`. Four of
-these go no further and are marked **INERT** below — `notes_per_bar`, `contour`,
-`sequenceability_weight` and the whole `interval_vocabulary` block shape no note (#0440, awaiting
-an operator ruling to retire or wire them). They stay legal because the parser reads them, and
-because `brief_keys.RECORDED_KEYS` carries them into every `.brief` as provenance, where
-`brief_recorded.assert_recorded_agree` checks the recorded value against the resolution (#0506).
+*Consumed* here means parsed, validated and threaded onto the `ResolvedBrief`, where a live
+reader acts on it. Every key in this section passes that second test; the four that did not are
+in **Removed** below.
 
 - `mode` — `major` or `minor` (`VALID_MODES`). Sets the scale the piece is built on.
 - `rhythmic_archetype` — one of `running`, `dotted`, `suspensive`, `mixed`
   (`VALID_RHYTHMIC_ARCH`). `running` makes the piece draw its final from Bach's real finals
   (`composition_model/base.py`).
-- `notes_per_bar` — `[min, max]`, two positive ints with `max >= min`. Validated as exactly a
-  two-element list of positive ascending ints. **INERT — it shapes no note (#0440).** It reads
-  as "the subject/figure density band" and once was one; its consumers went with the kopfmotiv
-  engine and the joint subject path. Nothing derives a density from it, and the BPM does not
-  either: `planner/tempo.py:89` computes its own prevailing notes-per-bar from the base
-  subdivision and the metre.
-- `contour` — `arch`, `ascending`, `descending`, or `mixed` (`VALID_CONTOURS`). **Optional;
-  default `mixed`** (via `.get`). Note `zaertlichkeit`/`zorn` carry `mixed` because the once
-  used `wave` is not a valid contour — an undulating wave reads as mixed. **INERT — it shapes
-  no note (#0440).** No planner, realizer or checker reads it off a brief.
 - `tempo_term` — an Italian tempo term (`Allegro`, `Grave`, `Maestoso`, ...). **Optional;
   may be null**, which means "leave the score unmarked". When present it must be in
   `data/rhetoric/tempo_terms.yaml`'s words (`planner.tempo_terms`) or the parse throws. The BPM is derived from
   this term in the piece's metre/density context downstream (finding #0065); a genre's own
-  `tempo:` overrides.
-- `sequenceability_weight` — float in `[0.0, 1.0]`. Reads as "how readily the subject may be
-  sequenced". **INERT — it shapes no note (#0440).** Nothing weights anything by it;
-  `common/domain_subject.py`'s `cell_sequenceability` comment still claims it does and is wrong.
+  `tempo:` overrides. The density in that derivation is the PLANNER's own
+  (`planner.tempo._counted_density`, off the genre grain and the metre), never an affect field.
 - `key_set` — a non-empty list of key names in this affect's mode (major `[C, G, D, ...]`,
   minor `[Cm, Dm, ...]`). Also read by `brief/brief_resolver_journey.py`, which seed-draws
   the piece's home key from it.
-- `interval_vocabulary` — a mapping parsed into `common.domain.IntervalVocabulary`. All five
-  sub-keys are parsed and range-validated; **the whole block is INERT and bounds no interval
-  (#0440)** — no generator reads any of the five off a brief. Each gloss below is what the field
-  MEANT, not what it now does. (`harmonic_grammar_campaign.md` already records `chromaticism` as
-  a dead field; the other four are dead the same way.)
-  - `step_bias` — float `[0.0, 1.0]`; meant "how strongly the line prefers steps over leaps".
-  - `max_leap_semitones` — int; meant "the largest leap admitted". Not the physical leap ceiling,
-    which was excised entire in 2026-08-31, and not a stylistic one either — nothing clamps to it.
-  - `ascending_bias` — float `[0.0, 1.0]`; meant "upward vs downward tendency".
-  - `chromaticism` — `none`, `chromatic_passing`, or `augmented_sixth`
-    (`VALID_CHROMATICISM`).
-  - `min_characteristic_leap_semitones` — int; meant "the smallest leap that counts as
-    characteristic". **Required** — the parser asserts its presence explicitly.
 
 ### Consumed elsewhere
 
@@ -89,6 +62,29 @@ because `brief_keys.RECORDED_KEYS` carries them into every `.brief` as provenanc
 
 ### Removed
 
+- `notes_per_bar`, `contour`, `sequenceability_weight` and the whole `interval_vocabulary:`
+  block (`step_bias`, `max_leap_semitones`, `ascending_bias`, `chromaticism`,
+  `min_characteristic_leap_semitones`) were **removed from all eight files 2026-09-21**
+  (operator ruling, #0440). They were parsed, range-validated and carried onto the
+  `ResolvedBrief`, and then read by no planner, realizer or checker: they shaped no note. Their
+  consumers had gone with the kopfmotiv engine and the joint subject path. A file still carrying
+  one is refused, naming it.
+
+  What each MEANT, so the information is not lost: `notes_per_bar` was "the subject/figure
+  density band"; `contour` the line's overall shape (`arch` / `ascending` / `descending` /
+  `mixed`); `sequenceability_weight` "how readily the subject may be sequenced"; `step_bias`
+  "how strongly the line prefers steps over leaps"; `max_leap_semitones` "the largest leap
+  admitted" (never the physical ceiling, which was excised 2026-08-31); `ascending_bias` the
+  upward/downward tendency; `chromaticism` `none` / `chromatic_passing` / `augmented_sixth`;
+  `min_characteristic_leap_semitones` "the smallest leap that counts as characteristic".
+
+  Wiring the density band back was REFUSED in the same ruling: it would mostly repeat what
+  `rhythmic_archetype` already does, and it would replace today's per-seed variety with a fixed
+  band per mood — fewer pieces, not better ones.
+
+  The ruling's second half, also deliberate: the four left `brief_keys.RECORDED_KEYS` too, so a
+  `.brief` written before that date is refused as INPUT. Three such files exist in the repo and
+  nothing re-loads them; re-compose from the seed, or delete the four keys from the file.
 - `key_character`, a `bright` / `dark` gloss on the key set, was read by nothing at all (not
   `src/`, not the tools, not the lab). It was removed from all eight files 2026-09-16 when the
   key set closed (#0397), and a file still carrying it is refused.
