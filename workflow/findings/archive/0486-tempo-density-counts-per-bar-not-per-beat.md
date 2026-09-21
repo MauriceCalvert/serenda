@@ -140,3 +140,27 @@ Pipeline run and read: prelude Bb/1, 29 bars, 252 notes, 0 errors, 2 warnings.
 
 **OWED: the ear.** This moves the playback speed of every simple-metre piece in the engine. It is
 not fit to publish until heard.
+
+### EAR-APPROVED 2026-09-21 -- the owed listen is done
+
+Operator on both, delivered at `d:\downloads\serenda0486_tempo\`: **"both correct"**.
+
+| | metre, surface | before | after |
+|---|---|---|---|
+| `prelude_Bb_3` | 4/4 Andante, sixteenths | 51 | **59** |
+| `invention_C_1000` | 4/4 Allegro, sixteenths | 81 | **93** |
+
+Both are the case he named -- 4/4 running sixteenths, slowed because a 4/4 bar holds more notes
+than a 3/4 one. `invention_C_1000` is the same piece as published slot 004, so he judged it
+against a direct memory of it at 81.
+
+`reference_notes_per_quarter: 2` is therefore EAR-SET, not merely derived to hit 59. It joins the
+tempo words themselves as a number his ear fixed: do not move it to make some other piece sit
+better, the way `keyboard_bass_seat_db` was moved for one consort and silently shifted another
+(#0485).
+
+**A note for whoever renders the next tempo audition.** The first prelude drawn for this was
+`Bb/1`, which came out in **3/8** -- one of the metres this change deliberately does not touch. It
+would have sounded identical and demonstrated nothing. Seed 3 was substituted after reading the
+brief. Asking for "a prelude" does not guarantee rendering the thing under test; check the metre
+against what the change actually moves.
