@@ -912,6 +912,21 @@ def _ranges(bars: list[int]) -> list[str]:
     return [f"{a}-{b}" if a != b else str(a) for a, b in out]
 
 
+def _region_spans(part: Part, regions: list[tuple[Fraction, Key]]) -> list[str]:
+    """Each M1 key region as "first.beat-last KEY", so a reader can line a chord span up with a key.
+
+    A region may begin MID-BAR, and that beat is kept: BWV 1010 returns to the home major at 81:3 and
+    BWV 1011's intro reaches iv at 13:3, so rounding either to a bar would move a modulation."""
+    out: list[str] = []
+    for index, (start, key) in enumerate(regions):
+        end = regions[index + 1][0] if index + 1 < len(regions) else part.bar_start(part.bar_hi + 1)
+        first = int(start // part.bar_len) + part.bar_lo  # lawcheck: L028 whole notes to a bar index, one coordinate conversion
+        beat = int((start - part.bar_start(first)) / part.beat) + 1  # lawcheck: L028 whole notes to a beat index
+        last = int((end - part.bar_len) // part.bar_len) + part.bar_lo  # lawcheck: L028 whole notes to a bar index
+        out.append(f"{first}.{beat}-{max(first, last)} {key.name}")
+    return out
+
+
 def _bar_contexts(part: Part, bar: int, ctx: dict, chains: list[dict], types: dict[int, str]) -> dict[str, bool]:
     near = _CONTEXT_REACH_BARS
     inner_starts = {lo for lo, _hi, _n in ctx["phases"][1:]}
@@ -1400,6 +1415,8 @@ def _part_block(m: dict) -> dict:
     out = {"movement": part.movement, "family": part.family, "bars": [part.bar_lo, part.bar_hi],
             "home_key": part.home.name,
             "phase_types": {k: _ranges([b for b, t in types.items() if t == k]) for k in _PHASE_TYPES},
+            "phases": [f"{lo}-{hi} {name}" for lo, hi, name in ctx["phases"]],
+            "key_regions": _region_spans(m["part"], m["regions"]),
             "apex_block": (f"{ctx['block'][2]} {ctx['block'][0]}-{ctx['block'][1]}"
                            if ctx["block"] is not None else "none: no home-V bass pedal holds the apex"),
             "final_home_return_bar": ctx["return_bar"],

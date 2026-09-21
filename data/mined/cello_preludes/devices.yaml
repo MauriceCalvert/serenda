@@ -65,6 +65,326 @@ vocabulary:
     falling_step+rising_step: 1, rising_third+rising_step: 1}
   read: the partner is what varies. It is a short ENUMERATION, not a distribution to fit; the hand-read column is
     the part a musician verified.
+placement:
+  definition: the M1 phases a period-2 run runs through, and how it lines up with them
+  runs: 19
+  inside_one_phase: 7
+  start_at_a_phase_start: 4
+  end_at_a_phase_end: 4
+  fill_a_phase_exactly: 1
+  phases_touched: {1: 7, 2: 11, 3: 1}
+  regions_crossed: {1: 14, 2: 3, 3: 2}
+  cross_a_key_boundary: 5
+  start_at_a_region_start: 3
+  end_at_a_region_end: 1
+  by_arch_of_the_first_bar: {excursion: 10, home_stretch: 5, opening: 3, pedal_block: 1}
+  by_first_phase_name: {modulating_spin: 5, home_spin: 4, sequence: 4, opening_statement: 3, spin_in_V: 1, pedal_on_I: 1,
+    dominant_pedal: 1}
+  rows:
+  - prelude: BWV 1007
+    bars: [9, 14]
+    classes: falling_fifth+rising_step
+    regions_crossed: 3
+    keys: D major -> A minor -> G major
+    starts_at_a_region_start: false
+    ends_at_a_region_end: false
+    ends_where_a_region_starts: true
+    phases_touched: 2
+    inside_one_phase: false
+    starts_at_a_phase_start: false
+    ends_at_a_phase_end: false
+    fills_its_phase: false
+    first_phase: 6-9 spin_in_V
+    first_phase_bars: 4
+    arch: excursion
+  - prelude: BWV 1007
+    bars: [16, 21]
+    classes: falling_fifth+rising_step
+    regions_crossed: 1
+    keys: G major
+    starts_at_a_region_start: false
+    ends_at_a_region_end: false
+    ends_where_a_region_starts: false
+    phases_touched: 2
+    inside_one_phase: false
+    starts_at_a_phase_start: true
+    ends_at_a_phase_end: false
+    fills_its_phase: false
+    first_phase: 16-18 pedal_on_I
+    first_phase_bars: 3
+    arch: home_stretch
+  - prelude: BWV 1008
+    bars: [12, 16]
+    classes: falling_fifth+falling_third
+    regions_crossed: 3
+    keys: F major -> G minor -> A minor
+    starts_at_a_region_start: false
+    ends_at_a_region_end: false
+    ends_where_a_region_starts: true
+    phases_touched: 2
+    inside_one_phase: false
+    starts_at_a_phase_start: false
+    ends_at_a_phase_end: false
+    fills_its_phase: false
+    first_phase: 10-14 modulating_spin
+    first_phase_bars: 5
+    arch: excursion
+  - prelude: BWV 1008
+    bars: [25, 30]
+    classes: falling_fifth+falling_step
+    regions_crossed: 2
+    keys: G minor -> D minor
+    starts_at_a_region_start: true
+    ends_at_a_region_end: false
+    ends_where_a_region_starts: true
+    phases_touched: 1
+    inside_one_phase: true
+    starts_at_a_phase_start: false
+    ends_at_a_phase_end: true
+    fills_its_phase: false
+    first_phase: 24-30 modulating_spin
+    first_phase_bars: 7
+    arch: excursion
+  - prelude: BWV 1012
+    bars: [1, 5]
+    classes: falling_fifth+rising_fifth
+    regions_crossed: 1
+    keys: D major
+    starts_at_a_region_start: true
+    ends_at_a_region_end: true
+    ends_where_a_region_starts: false
+    phases_touched: 1
+    inside_one_phase: true
+    starts_at_a_phase_start: true
+    ends_at_a_phase_end: false
+    fills_its_phase: false
+    first_phase: 1-9 opening_statement
+    first_phase_bars: 9
+    arch: opening
+  - prelude: BWV 1012
+    bars: [8, 16]
+    classes: falling_fifth+rising_fifth
+    regions_crossed: 1
+    keys: A major
+    starts_at_a_region_start: false
+    ends_at_a_region_end: false
+    ends_where_a_region_starts: false
+    phases_touched: 2
+    inside_one_phase: false
+    starts_at_a_phase_start: false
+    ends_at_a_phase_end: false
+    fills_its_phase: false
+    first_phase: 1-9 opening_statement
+    first_phase_bars: 9
+    arch: opening
+  - prelude: BWV 1012
+    bars: [34, 38]
+    classes: rising_step+falling_fifth
+    regions_crossed: 1
+    keys: B minor
+    starts_at_a_region_start: false
+    ends_at_a_region_end: false
+    ends_where_a_region_starts: false
+    phases_touched: 1
+    inside_one_phase: true
+    starts_at_a_phase_start: false
+    ends_at_a_phase_end: true
+    fills_its_phase: false
+    first_phase: 30-38 modulating_spin
+    first_phase_bars: 9
+    arch: excursion
+  - prelude: BWV 1012
+    bars: [52, 57]
+    classes: falling_fifth+rising_fifth
+    regions_crossed: 1
+    keys: G major
+    starts_at_a_region_start: false
+    ends_at_a_region_end: false
+    ends_where_a_region_starts: false
+    phases_touched: 2
+    inside_one_phase: false
+    starts_at_a_phase_start: false
+    ends_at_a_phase_end: false
+    fills_its_phase: false
+    first_phase: 39-53 modulating_spin
+    first_phase_bars: 15
+    arch: excursion
+  - prelude: BWV 1012
+    bars: [79, 82]
+    classes: falling_third+falling_fifth
+    regions_crossed: 1
+    keys: D major
+    starts_at_a_region_start: false
+    ends_at_a_region_end: false
+    ends_where_a_region_starts: false
+    phases_touched: 1
+    inside_one_phase: true
+    starts_at_a_phase_start: false
+    ends_at_a_phase_end: true
+    fills_its_phase: false
+    first_phase: 75-82 home_spin
+    first_phase_bars: 8
+    arch: home_stretch
+  - prelude: BWV 1012
+    bars: [82, 87]
+    classes: falling_fifth+rising_fifth
+    regions_crossed: 1
+    keys: D major
+    starts_at_a_region_start: false
+    ends_at_a_region_end: false
+    ends_where_a_region_starts: false
+    phases_touched: 2
+    inside_one_phase: false
+    starts_at_a_phase_start: false
+    ends_at_a_phase_end: false
+    fills_its_phase: false
+    first_phase: 75-82 home_spin
+    first_phase_bars: 8
+    arch: home_stretch
+  - prelude: BWV 1009
+    bars: [1, 6]
+    classes: rising_fifth+falling_fifth
+    regions_crossed: 1
+    keys: C major
+    starts_at_a_region_start: true
+    ends_at_a_region_end: false
+    ends_where_a_region_starts: false
+    phases_touched: 1
+    inside_one_phase: true
+    starts_at_a_phase_start: true
+    ends_at_a_phase_end: true
+    fills_its_phase: true
+    first_phase: 1-6 opening_statement
+    first_phase_bars: 6
+    arch: opening
+  - prelude: BWV 1009
+    bars: [12, 20]
+    classes: falling_fifth+rising_step
+    regions_crossed: 2
+    keys: G major -> A minor
+    starts_at_a_region_start: false
+    ends_at_a_region_end: false
+    ends_where_a_region_starts: true
+    phases_touched: 2
+    inside_one_phase: false
+    starts_at_a_phase_start: false
+    ends_at_a_phase_end: false
+    fills_its_phase: false
+    first_phase: 7-12 sequence
+    first_phase_bars: 6
+    arch: excursion
+  - prelude: BWV 1009
+    bars: [25, 31]
+    classes: falling_step+falling_fifth
+    regions_crossed: 2
+    keys: A minor -> C major
+    starts_at_a_region_start: false
+    ends_at_a_region_end: false
+    ends_where_a_region_starts: true
+    phases_touched: 2
+    inside_one_phase: false
+    starts_at_a_phase_start: false
+    ends_at_a_phase_end: false
+    fills_its_phase: false
+    first_phase: 22-30 modulating_spin
+    first_phase_bars: 9
+    arch: excursion
+  - prelude: BWV 1009
+    bars: [36, 45]
+    classes: falling_fifth+falling_third
+    regions_crossed: 1
+    keys: C major
+    starts_at_a_region_start: false
+    ends_at_a_region_end: false
+    ends_where_a_region_starts: false
+    phases_touched: 3
+    inside_one_phase: false
+    starts_at_a_phase_start: false
+    ends_at_a_phase_end: false
+    fills_its_phase: false
+    first_phase: 31-36 home_spin
+    first_phase_bars: 6
+    arch: home_stretch
+  - prelude: BWV 1009
+    bars: [57, 63]
+    classes: falling_fifth+rising_step
+    regions_crossed: 1
+    keys: C major
+    starts_at_a_region_start: false
+    ends_at_a_region_end: false
+    ends_where_a_region_starts: false
+    phases_touched: 2
+    inside_one_phase: false
+    starts_at_a_phase_start: false
+    ends_at_a_phase_end: false
+    fills_its_phase: false
+    first_phase: 45-61 dominant_pedal
+    first_phase_bars: 17
+    arch: pedal_block
+  - prelude: BWV 1009
+    bars: [68, 73]
+    classes: falling_fifth+rising_step
+    regions_crossed: 1
+    keys: C major
+    starts_at_a_region_start: false
+    ends_at_a_region_end: false
+    ends_where_a_region_starts: false
+    phases_touched: 1
+    inside_one_phase: true
+    starts_at_a_phase_start: true
+    ends_at_a_phase_end: false
+    fills_its_phase: false
+    first_phase: 68-80 home_spin
+    first_phase_bars: 13
+    arch: home_stretch
+  - prelude: BWV 1010
+    bars: [21, 25]
+    classes: falling_step+rising_step
+    regions_crossed: 1
+    keys: C minor
+    starts_at_a_region_start: false
+    ends_at_a_region_end: false
+    ends_where_a_region_starts: false
+    phases_touched: 1
+    inside_one_phase: true
+    starts_at_a_phase_start: false
+    ends_at_a_phase_end: false
+    fills_its_phase: false
+    first_phase: 15-26 sequence
+    first_phase_bars: 12
+    arch: excursion
+  - prelude: BWV 1010
+    bars: [47, 52]
+    classes: rising_third+rising_step
+    regions_crossed: 1
+    keys: G minor
+    starts_at_a_region_start: false
+    ends_at_a_region_end: false
+    ends_where_a_region_starts: false
+    phases_touched: 2
+    inside_one_phase: false
+    starts_at_a_phase_start: false
+    ends_at_a_phase_end: false
+    fills_its_phase: false
+    first_phase: 45-51 sequence
+    first_phase_bars: 7
+    arch: excursion
+  - prelude: BWV 1010
+    bars: [51, 59]
+    classes: rising_step+falling_fifth
+    regions_crossed: 1
+    keys: G minor
+    starts_at_a_region_start: false
+    ends_at_a_region_end: false
+    ends_where_a_region_starts: false
+    phases_touched: 2
+    inside_one_phase: false
+    starts_at_a_phase_start: false
+    ends_at_a_phase_end: false
+    fills_its_phase: false
+    first_phase: 45-51 sequence
+    first_phase_bars: 7
+    arch: excursion
 by_archetype:
   spun:
     preludes: [BWV 1007, BWV 1008, BWV 1011 intro, BWV 1012]
@@ -78,17 +398,71 @@ by_archetype:
     share_of_bars: 0.247
     pairs: {falling_fifth+rising_fifth: 4, falling_fifth+rising_step: 2, falling_fifth+falling_third: 1, falling_fifth+falling_step: 1,
       rising_step+falling_fifth: 1, falling_third+falling_fifth: 1}
+    layable: 4
+    layable_shapes:
+    - classes: falling_fifth+rising_step
+      bars: 6
+      offsets: [0, 1, 2, 3, 4, 5]
+    - classes: falling_fifth+rising_step
+      bars: 6
+      offsets: [0, 1, 2, 3, 4, 5]
+    - classes: falling_fifth+falling_third
+      bars: 5
+      offsets: [0, 1, 2, 3, 4]
+    - classes: rising_step+falling_fifth
+      bars: 5
+      offsets: [0, 1, 2, 3, 4]
     observed:
-    - {classes: falling_fifth+rising_step, bars: 6, chords: 6}
-    - {classes: falling_fifth+rising_step, bars: 6, chords: 6}
-    - {classes: falling_fifth+falling_third, bars: 5, chords: 5}
-    - {classes: falling_fifth+falling_step, bars: 6, chords: 10}
-    - {classes: falling_fifth+rising_fifth, bars: 5, chords: 6}
-    - {classes: falling_fifth+rising_fifth, bars: 9, chords: 6}
-    - {classes: rising_step+falling_fifth, bars: 5, chords: 5}
-    - {classes: falling_fifth+rising_fifth, bars: 6, chords: 5}
-    - {classes: falling_third+falling_fifth, bars: 4, chords: 5}
-    - {classes: falling_fifth+rising_fifth, bars: 6, chords: 6}
+    - classes: falling_fifth+rising_step
+      bars: 6
+      chords: 6
+      offsets: [0, 1, 2, 3, 4, 5]
+      one_chord_per_bar: true
+    - classes: falling_fifth+rising_step
+      bars: 6
+      chords: 6
+      offsets: [0, 1, 2, 3, 4, 5]
+      one_chord_per_bar: true
+    - classes: falling_fifth+falling_third
+      bars: 5
+      chords: 5
+      offsets: [0, 1, 2, 3, 4]
+      one_chord_per_bar: true
+    - classes: falling_fifth+falling_step
+      bars: 6
+      chords: 10
+      offsets: [0, 1, 1, 2, 2, 3, 3, 4, 4, 5]
+      one_chord_per_bar: false
+    - classes: falling_fifth+rising_fifth
+      bars: 5
+      chords: 6
+      offsets: [0, 2, 2, 3, 3, 4]
+      one_chord_per_bar: false
+    - classes: falling_fifth+rising_fifth
+      bars: 9
+      chords: 6
+      offsets: [0, 6, 6, 7, 7, 8]
+      one_chord_per_bar: false
+    - classes: rising_step+falling_fifth
+      bars: 5
+      chords: 5
+      offsets: [0, 1, 2, 3, 4]
+      one_chord_per_bar: true
+    - classes: falling_fifth+rising_fifth
+      bars: 6
+      chords: 5
+      offsets: [0, 4, 4, 5, 5]
+      one_chord_per_bar: false
+    - classes: falling_third+falling_fifth
+      bars: 4
+      chords: 5
+      offsets: [0, 1, 2, 2, 3]
+      one_chord_per_bar: false
+    - classes: falling_fifth+rising_fifth
+      bars: 6
+      chords: 6
+      offsets: [0, 0, 0, 2, 2, 5]
+      one_chord_per_bar: false
   sequential:
     preludes: [BWV 1009, BWV 1010]
     attested_by: 2
@@ -101,13 +475,78 @@ by_archetype:
     share_of_bars: 0.363
     pairs: {falling_fifth+rising_step: 3, rising_fifth+falling_fifth: 1, falling_step+falling_fifth: 1, falling_fifth+falling_third: 1,
       falling_step+rising_step: 1, rising_third+rising_step: 1, rising_step+falling_fifth: 1}
+    layable: 9
+    layable_shapes:
+    - classes: rising_fifth+falling_fifth
+      bars: 6
+      offsets: [0, 2, 3, 4, 5]
+    - classes: falling_fifth+rising_step
+      bars: 9
+      offsets: [0, 1, 3, 4, 5, 6, 7, 8]
+    - classes: falling_step+falling_fifth
+      bars: 7
+      offsets: [0, 1, 2, 4, 6]
+    - classes: falling_fifth+falling_third
+      bars: 10
+      offsets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    - classes: falling_fifth+rising_step
+      bars: 7
+      offsets: [0, 1, 2, 4, 5, 6]
+    - classes: falling_fifth+rising_step
+      bars: 6
+      offsets: [0, 1, 2, 3, 5]
+    - classes: falling_step+rising_step
+      bars: 5
+      offsets: [0, 1, 2, 3, 4]
+    - classes: rising_third+rising_step
+      bars: 6
+      offsets: [0, 1, 2, 4, 5]
+    - classes: rising_step+falling_fifth
+      bars: 9
+      offsets: [0, 1, 3, 5, 8]
     observed:
-    - {classes: rising_fifth+falling_fifth, bars: 6, chords: 5}
-    - {classes: falling_fifth+rising_step, bars: 9, chords: 8}
-    - {classes: falling_step+falling_fifth, bars: 7, chords: 5}
-    - {classes: falling_fifth+falling_third, bars: 10, chords: 10}
-    - {classes: falling_fifth+rising_step, bars: 7, chords: 6}
-    - {classes: falling_fifth+rising_step, bars: 6, chords: 5}
-    - {classes: falling_step+rising_step, bars: 5, chords: 5}
-    - {classes: rising_third+rising_step, bars: 6, chords: 5}
-    - {classes: rising_step+falling_fifth, bars: 9, chords: 5}
+    - classes: rising_fifth+falling_fifth
+      bars: 6
+      chords: 5
+      offsets: [0, 2, 3, 4, 5]
+      one_chord_per_bar: true
+    - classes: falling_fifth+rising_step
+      bars: 9
+      chords: 8
+      offsets: [0, 1, 3, 4, 5, 6, 7, 8]
+      one_chord_per_bar: true
+    - classes: falling_step+falling_fifth
+      bars: 7
+      chords: 5
+      offsets: [0, 1, 2, 4, 6]
+      one_chord_per_bar: true
+    - classes: falling_fifth+falling_third
+      bars: 10
+      chords: 10
+      offsets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+      one_chord_per_bar: true
+    - classes: falling_fifth+rising_step
+      bars: 7
+      chords: 6
+      offsets: [0, 1, 2, 4, 5, 6]
+      one_chord_per_bar: true
+    - classes: falling_fifth+rising_step
+      bars: 6
+      chords: 5
+      offsets: [0, 1, 2, 3, 5]
+      one_chord_per_bar: true
+    - classes: falling_step+rising_step
+      bars: 5
+      chords: 5
+      offsets: [0, 1, 2, 3, 4]
+      one_chord_per_bar: true
+    - classes: rising_third+rising_step
+      bars: 6
+      chords: 5
+      offsets: [0, 1, 2, 4, 5]
+      one_chord_per_bar: true
+    - classes: rising_step+falling_fifth
+      bars: 9
+      chords: 5
+      offsets: [0, 1, 3, 5, 8]
+      one_chord_per_bar: true

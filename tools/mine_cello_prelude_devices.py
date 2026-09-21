@@ -110,6 +110,27 @@ def _bars(run: dict) -> int:
     return run["bars"][1] - run["bars"][0] + 1
 
 
+def _chord_bars(run: dict[str, Any]) -> list[int]:
+    """The bar of each chord in a run, in order, straight from its `roots` tokens ('21.1:G')."""
+    return [int(str(token).split(":")[0].split(".")[0]) for token in str(run["roots"]).split()]
+
+
+def _shape(run: dict[str, Any]) -> dict[str, Any]:
+    """One run as a SHAPE a generator can lay at any bar: its classes, its length, and the bar
+    OFFSETS of its chords from its own first bar.
+
+    The offsets are the whole point of this reduction. `ModelPlan.devices` used to carry a drawn
+    model's runs at THEIR bar numbers, so an archetype realised at other bars had nothing to walk;
+    an offset list is the same device without a home. `one_chord_per_bar` is false where two of its
+    chords share a bar -- `PlanDevice` holds one chord per bar (S8.11), so such a run cannot be laid
+    down until the beat-3 clock exists, and it is counted rather than quietly dropped."""
+    bars = _chord_bars(run)
+    first = int(run["bars"][0])
+    return {"classes": run["classes"], "bars": _bars(run), "chords": int(run["chords"]),
+            "offsets": [bar - first for bar in bars],
+            "one_chord_per_bar": len(set(bars)) == len(bars)}
+
+
 def law_every_run_turns_on_a_falling_fifth(chains: dict, labels: tuple[str, ...]) -> dict:
     """Does every run turn on a falling fifth? It did over the three HAND-read preludes; the three
     machine-read ones test it, and every counterexample is published with the reader's own flag."""
@@ -165,6 +186,86 @@ def vocabulary(chains: dict, labels: tuple[str, ...]) -> dict:
                     "fit; the hand-read column is the part a musician verified."}
 
 
+def _fine_phases(chains: dict, label: str) -> list[tuple[int, int, str]]:
+    """The part's own M1 phases, `(first bar, last bar, name)`, in bar order."""
+    out: list[tuple[int, int, str]] = []
+    for text in chains["parts"][label]["phases"]:
+        span, name = str(text).split(" ", 1)
+        lo, hi = (int(x) for x in span.split("-"))
+        out.append((lo, hi, name))
+    return sorted(out)
+
+
+def _coarse_phase(chains: dict, label: str, bar: int) -> str:
+    """Which of the engine's five arch types holds a bar."""
+    for name, ranges in chains["parts"][label]["phase_types"].items():
+        for text in ranges:
+            edges = str(text).split("-")
+            if int(edges[0]) <= bar <= int(edges[-1]):
+                return str(name)
+    raise AssertionError(f"{label}: bar {bar} carries no phase type")
+
+
+def _key_regions(chains: dict, label: str) -> list[tuple[int, int, str]]:
+    """The part's M1 key regions, `(first bar, last bar, key)`. A region beginning mid-bar is taken
+    from its own bar: a run that starts in that bar starts in the NEW key, which is the reading a
+    modulation wants."""
+    out: list[tuple[int, int, str]] = []
+    for text in chains["parts"][label]["key_regions"]:
+        span, key = str(text).split(" ", 1)
+        first, last = span.split("-")
+        out.append((int(first.split(".")[0]), int(last), key))
+    return sorted(out)
+
+
+def _placement(chains: dict, label: str, run: dict[str, Any]) -> dict[str, Any]:
+    """Where one run sits against the phases it runs through."""
+    lo, hi = int(run["bars"][0]), int(run["bars"][1])
+    phases = _fine_phases(chains, label)
+    touched = [(a, b, name) for a, b, name in phases if a <= hi and lo <= b]
+    home = touched[0]
+    regions = _key_regions(chains, label)
+    crossed = [(a, b, key) for a, b, key in regions if a <= hi and lo <= b]
+    return {"prelude": label, "bars": [lo, hi], "classes": run["classes"],
+            "regions_crossed": len(crossed),
+            "keys": " -> ".join(key for _a, _b, key in crossed),
+            "starts_at_a_region_start": lo == crossed[0][0],
+            "ends_at_a_region_end": hi == crossed[-1][1],
+            "ends_where_a_region_starts": len(crossed) > 1 and hi >= crossed[-1][0],
+            "phases_touched": len(touched),
+            "inside_one_phase": len(touched) == 1,
+            "starts_at_a_phase_start": lo == home[0],
+            "ends_at_a_phase_end": hi == touched[-1][1],
+            "fills_its_phase": len(touched) == 1 and lo == home[0] and hi == home[1],
+            "first_phase": f"{home[0]}-{home[1]} {home[2]}",
+            "first_phase_bars": home[1] - home[0] + 1,
+            "arch": _coarse_phase(chains, label, lo)}
+
+
+def where_a_run_sits(chains: dict, labels: tuple[str, ...]) -> dict:
+    """WHERE a device falls, which S10.4 flagged as the one thing this reduction did not measure.
+
+    A generator has to put a run somewhere, and an unmeasured placement is an authored constant
+    wearing a measurement's clothes. Asked of the phases a prelude actually has (M1's, the ones the
+    archetype layer models), not of the five coarse arch types -- BWV 1010 folds to a single
+    sixty-seven-bar excursion under those, which would answer the question by erasing it."""
+    rows = [_placement(chains, label, run) for label in labels for run in _runs(chains, label)]
+    return {"definition": "the M1 phases a period-2 run runs through, and how it lines up with them",
+            "runs": len(rows),
+            "inside_one_phase": sum(1 for r in rows if r["inside_one_phase"]),
+            "start_at_a_phase_start": sum(1 for r in rows if r["starts_at_a_phase_start"]),
+            "end_at_a_phase_end": sum(1 for r in rows if r["ends_at_a_phase_end"]),
+            "fill_a_phase_exactly": sum(1 for r in rows if r["fills_its_phase"]),
+            "phases_touched": dict(sorted(Counter(r["phases_touched"] for r in rows).items())),
+            "regions_crossed": dict(sorted(Counter(r["regions_crossed"] for r in rows).items())),
+            "cross_a_key_boundary": sum(1 for r in rows if r["regions_crossed"] > 1),
+            "start_at_a_region_start": sum(1 for r in rows if r["starts_at_a_region_start"]),
+            "end_at_a_region_end": sum(1 for r in rows if r["ends_at_a_region_end"]),
+            "by_arch_of_the_first_bar": dict(Counter(r["arch"] for r in rows).most_common()),
+            "by_first_phase_name": dict(Counter(r["first_phase"].split(" ", 1)[1] for r in rows).most_common()),
+            "rows": rows}
+
+
 def by_archetype(chains: dict, name: str, labels: tuple[str, ...]) -> dict:
     """How long a run is, how many chords it walks, and how often one happens."""
     runs = [run for label in labels for run in _runs(chains, label)]
@@ -181,8 +282,12 @@ def by_archetype(chains: dict, name: str, labels: tuple[str, ...]) -> dict:
             "bars_per_run": round(total / len(runs), _ROUND),
             "share_of_bars": round(covered / total, _ROUND),
             "pairs": dict(Counter(run["classes"] for run in runs).most_common()),
-            "observed": [{"classes": run["classes"], "bars": _bars(run), "chords": run["chords"]}
-                         for run in runs]}
+            "layable": sum(1 for run in runs if _shape(run)["one_chord_per_bar"]),
+            "layable_shapes": [{"classes": shape["classes"], "bars": shape["bars"],
+                                "offsets": shape["offsets"]}
+                               for shape in (_shape(run) for run in runs)
+                               if shape["one_chord_per_bar"]],
+            "observed": [_shape(run) for run in runs]}
 
 
 def build(chains: dict) -> dict[str, Any]:
@@ -201,6 +306,7 @@ def build(chains: dict) -> dict[str, Any]:
                                 "not": "the MELODIC sequence S9's archetypes split on"}},
         "law": {"spine": law_every_run_turns_on_a_falling_fifth(chains, labels)},
         "vocabulary": vocabulary(chains, labels),
+        "placement": where_a_run_sits(chains, labels),
         "by_archetype": {name: by_archetype(chains, name, members)
                          for name, members in _MEMBERS.items()},
     }
@@ -216,11 +322,23 @@ def report(doc: dict[str, Any]) -> None:
         flag = "walks an OPEN reading" if row["walks_an_open_reading"] else "every root firm"
         print(f"      AGAINST {row['prelude']} {row['bars']} {row['classes']}: {row['roots']}  [{flag}]")
     print(f"VOCAB partners {doc['vocabulary']['partners']}")
+    place = doc["placement"]
+    print(f"PLACE {place['runs']} runs: inside one phase {place['inside_one_phase']}, "
+          f"start at a phase start {place['start_at_a_phase_start']}, "
+          f"end at a phase end {place['end_at_a_phase_end']}, "
+          f"fill one exactly {place['fill_a_phase_exactly']}")
+    print(f"      phases touched {place['phases_touched']}  arch {place['by_arch_of_the_first_bar']}")
+    print(f"      first phase {place['by_first_phase_name']}")
+    print(f"      KEY regions crossed {place['regions_crossed']}: cross a boundary "
+          f"{place['cross_a_key_boundary']}/{place['runs']}, start at a region start "
+          f"{place['start_at_a_region_start']}, end at a region end {place['end_at_a_region_end']}")
     for name, block in doc["by_archetype"].items():
         print(f"{name:11s} {block['runs']} runs over {block['preludes']}  "
               f"{block['length_bars']} bars, {block['chords']} chords, "
               f"one per {block['bars_per_run']} bars, covering {block['share_of_bars']}")
         print(f"{'':11s} {block['pairs']}")
+        print(f"{'':11s} layable one-chord-per-bar {block['layable']}/{block['runs']}; shapes "
+              + " ".join(str(shape["offsets"]) for shape in block["observed"]))
 
 
 def main(argv: list[str]) -> int:

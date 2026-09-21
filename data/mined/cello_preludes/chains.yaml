@@ -2427,6 +2427,9 @@ parts:
       home_stretch: [16-36]
       pedal_block: [37-41]
       close: ['42']
+    phases: [1-5 tonic_pedal_head, 6-9 spin_in_V, 10-15 modulating_spin, 16-18 pedal_on_I, 19-24 home_spin, 25-30 home_spin, 31-36 upper_reiterated_pedal_on_II,
+      37-42 dominant_pedal_to_close]
+    key_regions: [1.1-4 G major, 5.1-10 D major, 11.1-12 A minor, 13.1-42 G major]
     apex_block: D3 37-41
     final_home_return_bar: 13
     link_classes:
@@ -2712,6 +2715,9 @@ parts:
       home_stretch: [31-42, 47-58]
       pedal_block: [43-46]
       close: [59-63]
+    phases: [1-4 opening_statement, 5-9 modulating_spin, 10-14 modulating_spin, 15-19 modulating_spin, 20-23 pedal_on_IV_of_v, 24-30 modulating_spin,
+      31-35 home_spin, 36-42 home_spin, 43-46 dominant_pedal, 47-54 home_spin, 55-58 home_spin, 59-63 dominant_pedal_to_close]
+    key_regions: [1.1-5 D minor, 6.1-13 F major, 14.1-15 G minor, 16.1-24 A minor, 25.1-26 G minor, 27.1-63 D minor]
     apex_block: A3 43-46
     final_home_return_bar: 27
     link_classes:
@@ -3052,6 +3058,9 @@ parts:
       home_stretch: [31-44, 62-80]
       pedal_block: [45-61]
       close: [81-88]
+    phases: [1-6 opening_statement, 7-12 sequence, 13-21 sequence, 22-30 modulating_spin, 31-36 home_spin, 37-44 sequence, 45-61 dominant_pedal,
+      62-67 sequence, 68-80 home_spin, 81-88 tonic_pedal_close]
+    key_regions: [1.1-7 C major, 8.1-13 G major, 14.1-28 A minor, 29.1-88 C major]
     apex_block: G2 45-61
     final_home_return_bar: 29
     link_classes:
@@ -3558,6 +3567,10 @@ parts:
       home_stretch: []
       pedal_block: []
       close: [82-91]
+    phases: [1-14 tonic_pedal_head, 15-26 sequence, 27-38 modulating_spin, 39-44 sequence, 45-51 sequence, 52-62 spin_in_iii, 63-69 sequence,
+      70-81 modulating_spin, 82-91 tonic_pedal_close]
+    key_regions: [1.1-16 D# major, 17.1-19 G# major, 20.1-28 C minor, 29.1-35 F minor, 36.1-40 D# major, 41.1-63 G minor, 64.1-66 F minor, 67.1-71
+        A# major, 72.1-80 D# minor, 81.3-91 D# major]
     apex_block: 'none: no home-V bass pedal holds the apex'
     final_home_return_bar: 81
     link_classes:
@@ -3839,6 +3852,8 @@ parts:
       home_stretch: []
       pedal_block: [10-14]
       close: [21-26]
+    phases: [1-4 tonic_pedal_head, 5-9 pedal_on_I, 10-14 dominant_pedal, 15-20 modulating_spin, 21-26 close]
+    key_regions: [1.1-9 C minor, 10.1-12 G minor, 13.3-15 F minor, 16.1-17 D# major, 18.1-26 G minor]
     apex_block: G2 10-14
     final_home_return_bar: null
     link_classes:
@@ -4067,6 +4082,9 @@ parts:
       home_stretch: [75-97]
       pedal_block: [68-74]
       close: [98-104]
+    phases: [1-9 opening_statement, 10-20 opening_transposed, 21-29 pedal_on_I_of_ii, 30-38 modulating_spin, 39-53 modulating_spin, 54-67 modulating_spin,
+      68-74 dominant_pedal, 75-82 home_spin, 83-89 home_spin, 90-97 opening_return, 98-104 close]
+    key_regions: [1.1-5 D major, 6.1-17 A major, 18.1-30 E minor, 31.1-49 B minor, 50.1-61 G major, 62.1-104 D major]
     apex_block: A3 68-74
     final_home_return_bar: 62
     link_classes:

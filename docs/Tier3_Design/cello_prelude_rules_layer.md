@@ -416,6 +416,18 @@ band that was wrong, it was the draw.
   the family's empty gap would have reinvented the fault. Three refusals besides.
   **This renders S2's length machinery dead** — `admissible_lengths`, `draw_bars` and the
   feasibility intersections have no caller once the Form reads an archetype.
+- **S10 — the DEVICES. MEASURED, PROMOTED AND BUILT; not yet on the compose path.**
+  `tools/mine_cello_prelude_devices.py` → `data/mined/cello_preludes/devices.yaml` →
+  `data/grammars/cello_prelude/devices.yaml`; `solo_line_devices.draw_devices` seats them and
+  `solo_line_rules_plan.rules_plan` assembles a whole `ModelPlan` from the rules with the surface
+  still borrowed from a model file. **Gate:** `tests/solo_line_devices_test.py` (29 checks — the
+  region rule, the whole-shape rule, ten refusals) and `tests/solo_line_rules_plan_test.py`
+  (14 checks — the two tilings, the two promoted bands, the devices, two refusals).
+  **What it is NOT is on the compose path**: `_plan` in `solo_line.py` still calls `model_plan`,
+  because §6.4's *"wiring is one atomic step, after S4 and S5"* still holds and S5 is not built.
+  Building `rules_plan` found two faults in it that only running it could find — the key-region
+  tiling dropped its final return edge, and it read the per-region `away_length_fraction` while
+  ignoring `home_share`, so a 46-bar piece came home for 0.90 of its own bars.
 - **S5 — restore the pooled surface.** Re-point the Form at the cell grammar (S21.9's synthesis), which
   makes `line_cells.yaml` and its four siblings live code again.
 - **S6 — M5, phrasing.** Per `cello_prelude_phrasing.md`.
@@ -660,6 +672,41 @@ musician's time, and it is the whole reason the readings carry a flag instead of
 0.275–0.308 of positions — *inside* the hand-read band of 0.167–0.354 (1009, 1007, 1008). A reading
 that had deferred to M2 would sit well below it.
 
+### 10.3b WHERE a run sits — measured, and it refuses the obvious answer [MEAS]
+
+§10.4 used to flag this as the one thing the reduction did not measure, and named the honest first
+rule: *any interior phase may carry one*. Asked of the data, **that is wrong, and wrong sharply.**
+
+| against the prelude's own phases | | against its key regions | |
+|---|---|---|---|
+| fills a phase exactly | **1 / 19** | lies inside ONE region | **14 / 19** |
+| stays inside one phase | 7 / 19 | crosses a key boundary | 5 / 19 |
+| starts where a phase starts | 4 / 19 | starts where a region starts | 3 / 19 |
+| ends where a phase ends | 4 / 19 | ends where a region ends | 1 / 19 |
+
+**A device is a HARMONIC object, not a phrase object.** It lives inside one key and is not aligned to
+the phrase tiling at either end — the first bar of a run falls in an excursion 10 times, a home
+stretch 5, an opening 3 and a pedal block once, across seven different phase names. Had the
+generator been built to the flagged assumption it would have aligned a run to a phase, which the
+family does 1 time in 19.
+
+**The five that cross start so late in their own region that they cannot do otherwise** — each begins
+in the last third of its region and lands in the next key. Two of them could not have fitted at all
+(BWV 1008's 25–30 over a two-bar region, BWV 1009's 12–20 over a six-bar one). So the generative
+rule is *seat a run inside a key region*, and the five are what that rule declines to write.
+
+### 10.3c A device is drawn WHOLE, and only if it can be laid [MEAS]
+
+Its two classes, its length in bars and the bar OFFSETS of its chords are one record. Drawing a
+length from [5, 10] and a pair from a histogram would compose a device nobody wrote — the
+`bars_per_phase` fault of §9 one layer down. The promoted pool holds each run once, so drawing
+uniformly from it draws in proportion to what the family wrote.
+
+**Only a run whose chords fall one to a bar can be laid at all**, because `PlanDevice` holds one
+chord per bar (S8.11): **`sequential` 9 of 9, `spun` 4 of 10.** The six that cannot are BWV 1012's
+12/8 half-bar and BWV 1008's 3/4 showing through, and they wait on the beat-3 clock (S3c) rather
+than being quietly dropped.
+
 ### 10.4 What this does not address
 
 - **`sequential` now rests on TWO preludes, one of them machine-read.** BWV 1010's grid is
@@ -669,9 +716,9 @@ that had deferred to M2 would sit well below it.
 - **`tie` is still blocked, but not by the grids** — see S4 in §6. What remains is widening
   `mine_cello_prelude_census.py`, which is scoped to three at its own `_FAMILY` and reads only
   `chains.yaml`'s `hand_roots`. That is the next task, and it is code plus a re-run.
-- **Where a run SITS is not measured here.** The bars a device covers are published per run, but
-  nothing yet says which phase kinds admit one, or whether two may overlap. 1009's runs land in every
-  phase type, so the honest first rule is that any interior phase may carry one — and that is an
-  assumption, flagged as such, until someone measures it.
+- **Whether two runs may overlap is still not measured.** §10.3b says where one sits; the generator
+  declines to overlap them, which no measurement yet supports or refutes.
+- **`spun` draws from four shapes.** The other six of its ten change chord inside a bar and cannot be
+  laid until S3c's beat-3 clock exists. Four real shapes is an honest enumeration and a thin one.
 - **Nothing here has been heard**, and it is the third section in a row to end that way. The device
   reduction exists so the archetype can be wired; the wiring is what produces a piece.
