@@ -633,3 +633,57 @@ discover it.** That is also why this finding's surviving bass residue (toccata_p
 is nothing to audition. The two `.note` files that state the defect for a blind read are
 `output/f0416_prelC1000/prelude_C_1000.note` (bars 20 to 21, +25 and the hand crossing) and
 `output/f0416_dm1001/invention_Dm_1001.note` (bars 35 to 36, +21).
+
+## 2026-09-22 THE TWO-SIDED SEAT IS BUILT, EAR-REFUSED, AND HELD UNMERGED
+
+The build is **not on master and must not be**, and it is **not lost**: it is the tip of
+`s/f0417-close`, **`470a50697c7b2c0e8a066ed051747f635df71bca`**, three commits, rebased and
+gated (lawcheck 0, validate 0, 205 targeted tests). Its tip sha is named here because a branch
+that is never merged has no other durable record, and `git branch -D` takes the reflog with it.
+
+**Why it is not split.** The obvious move was to land the measurement and revert the behaviour.
+It does not separate: `tools/probe_ours_close_floor.py` -- the instrument that produced the
+comparison -- imports `cadence.body_register` and `final_seat.body_register_window`, both of which
+only exist in the build. The measurement instrument and the thing it measures are the same change.
+Attempting the split and abandoning it is recorded so the next session does not spend the same
+hour.
+
+### The corpus measurement, which is durable whatever happens to the code
+
+`tools/probe_close_band.py`, n=76. Every earlier number this finding held about Bach's close was a
+**marginal** -- `under_floor` from one run, `over_ceiling` from another -- and the seat faces
+neither, because the gesture is shifted by whole octaves as one rigid body. Measured JOINTLY for
+the first time: he satisfies `under_floor <= 7` **and** `over_ceiling <= 4` in **76 of 76**, and
+the room the two bounds leave a rigid body is **never negative, median +18**.
+
+Ours, 36 retrieved finals across five live genres: slack positive in **36 of 36**, so no gesture is
+too wide for its body -- *"the root is the DRAW"* refuted from a second direction. The two-sided
+set is empty in exactly **one** piece, `prelude C/1000`, and one semitone of the plan's own floor
+error was the whole cause: the register script windows at most one voice per bar and the upper
+voice almost never (`C/1000` lower 15 of 20, upper 5; `toccata_prelude C/2` lower 21 of 21, upper
+**zero**).
+
+### What the ear said, and why it ends the attempt
+
+Blind read of the one piece the build moves. The **treble half works and he credits it unprompted**
+-- *"the upper voice closes at C5, the exact top of its bars 1-7 home, so the treble genuinely
+comes back to where the piece began"* -- with the seam **+25 -> +13** and the closing band moving
+from (79, 89), entirely above the body's ceiling of 81, to (67, 77), inside it.
+
+But the bass is a **follow-on fault and it is the build's**: close floor **48 -> 36**, from 5
+semitones above the body floor to **7 below** it, the whole close dropped an octave. Legal by the
+corpus at Bach's exact maximum, and he calls it *"nine semitones below any note it has touched in
+twenty-one bars... **dropped, not deliberate** -- a grab for depth at the cadence rather than a line
+arriving at it."*
+
+### And that locates the root, which is the finding's real yield
+
+The seat found the ONLY seat satisfying both bounds; repairing the one-semitone floor error is what
+made it reachable. **So for this piece no seat satisfies both bounds AND the ear, and the seat that
+satisfies both is the one the ear refuses.** The binding constraint was therefore never the bounds:
+it is that the close's gesture is seated as ONE RIGID BODY by whole octaves. Bach fits 76 of 76 with
+median +18 of room because his gestures are SHAPED to fit, not seated cleverly.
+
+**This is one of three faces of a single defect** -- see the handoff's section 3b and #0435's
+2026-09-22 entry. #0414 and #0435 measured the same thing on the episode and the entry. Do not take
+any of the three as a module-local fix.
