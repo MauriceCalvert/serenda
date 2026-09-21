@@ -6,7 +6,6 @@ disposition: open
 scope: realizer.spun_bar, realizer.spun_cell, planner.figure_register_trajectory, planner.harmonic_grammar
 rules: [D019, D010]
 blocked_by: []
-assignee: operator
 ---
 
 # A returning root replays its bar note for note in the device-schedule prelude
@@ -69,3 +68,22 @@ compose.cmd --genre prelude --seed 1 --seed 5 --out output\f0415
 
 Upper voice of `prelude_Bb_1`: bars 1, 5 and 24 identical in onset, pitch and duration; of
 `prelude_Eb_5`: bars 1 and 19.
+
+## Operator ruling 2026-09-21
+
+**MAKE THE FIGURE TRAVEL.** On a chord that comes back, the figure moves ON across bars instead of
+resetting to where it began -- which is what Bach does in all five of his tonic-pedal openings.
+
+A bare ban on repeating an earlier bar is REFUSED: it only scrambles the offending bar, and
+scrambling is not the same as going somewhere. Leaving it is also refused -- the operator approved
+the five preludes of 2026-09-19 WITH these repeats in them, but Bob's "the opening stands still"
+stays true of everything else this engine writes, and the approval was of those pieces, not of the
+mechanism.
+
+Consequence, accepted: every prelude re-renders and comes back to his ear. Deliver B alone, never
+an A/B.
+
+Repro for the session: `prelude_Bb_1` bars 1, 5 and 24 are identical in onset, pitch and duration;
+`prelude_Eb_5` bars 1 and 19.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

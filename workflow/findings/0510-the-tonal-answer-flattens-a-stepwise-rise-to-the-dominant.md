@@ -119,3 +119,16 @@ answered: the opening dominant of a subject that BEGINS there (Bach: 12 of 14 mu
 agrees) against the goal of a stepwise climb that the subject spends five notes reaching. That is
 the distinction `tonal_notes`' binary passing/not-passing test cannot draw, and it is the whole of
 this finding.
+
+## Operator ruling 2026-09-21
+
+**RULED WITH #0489 -- ONE SESSION FIXES BOTH.** See #0489 for the full statement.
+
+This is the same rule breaking on a different note: the answer flattens a stepwise climb to the
+dominant into a repeated note, where #0489 has it open with a leap where the subject stepped. One
+corpus read of what Bach's answers do to the opening settles both, and the two clauses are written
+once rather than edited twice.
+
+Do NOT take this finding on its own -- doing so forces the same measurement to be paid twice.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

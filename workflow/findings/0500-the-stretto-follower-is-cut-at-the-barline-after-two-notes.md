@@ -421,3 +421,24 @@ Corroborated on the corpus: Bach's own duetto subjects went from 2 of 23 self-de
 The manifests are now STALE -- they record certified sets the old gate produced -- so a re-sweep
 and promotion is owed, and that is ear-gated (blind Bob on the `.note`, then the operator's blind
 ranking). Full analysis: `docs/Tier3_Design/algorithmic_fingerprints.md` section 4, W7.
+
+## Operator ruling 2026-09-21
+
+**THE FIRST VOICE CARRIES ON ITS COMPANION LINE** while the second finishes its statement past the
+barline.
+
+The silent-hole half is already fixed under the earlier ruling (solve it canonically, never by
+counting bars). This settles the remaining question: what sounds ABOVE the overhanging tail.
+
+The companion line is the one line already CERTIFIED to work against exactly the tune the second
+voice is playing there, which makes it both the cheapest and the safest answer.
+
+REFUSED, so neither is re-proposed: a freshly solved free line per overlap (new machinery, and it
+slows composing on a path that runs per overlap), and pulling the next section forward (the join
+sounds abrupt and every downstream bar position shifts).
+
+Consequence, accepted: every piece with a delayed entry re-renders. Ear check after, as
+verification. This is the finding that makes a stretto SOUND at all -- until it lands, the
+exhibition ledger reports devices that never happen.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

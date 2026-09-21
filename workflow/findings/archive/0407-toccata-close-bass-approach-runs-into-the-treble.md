@@ -2,7 +2,7 @@
 id: 407
 slug: toccata-close-bass-approach-runs-into-the-treble
 severity: low
-disposition: open
+disposition: superseded
 scope: cadence.cadence_gesture_render, planner.register_driver_step, close.close_append
 rules: [D012]
 blocked_by: []
@@ -57,3 +57,18 @@ body's last bass bar and to the treble's close register (Bach's closes drop, the
 Then either seat the WHOLE retrieved final (approach + resolution) so that its approach line stays
 at or below the body's last bass bar, or centre the approach rather than the resolving sonority when
 the resolution is a lone bass note an octave under it. Not a per-genre offset.
+
+## Resolution -- SUPERSEDED by #0417 (operator ruling, 2026-09-21)
+
+No code here. #0417 says it in its own text: *"Coordinate with #0407 (a retrieved final's bass
+approach seated into the treble): the opposite symptom at the same seam, possibly the same missing
+input -- the body's last bass register."*
+
+They are one defect seen from two ends -- at the toccata-prelude's close the left hand climbs INTO
+the right hand's register, and at the final cadence the bass DROPS up to an octave and a half into
+its first note. Both are the retrieved final being seated without knowing where the body's bass
+just was. Split across two sessions, the second would redo the first.
+
+The symptom recorded here -- half a bar of the left hand sounding above the right at the close --
+is a required test case for #0417's fix, not a separate repair. This file is kept verbatim in
+archive/ and `FindingStore` still resolves `#407`.

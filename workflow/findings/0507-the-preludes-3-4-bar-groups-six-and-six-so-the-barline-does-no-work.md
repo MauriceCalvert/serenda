@@ -132,3 +132,24 @@ The fix is a ruling, not a patch, because every route changes what the genres ca
 
 The 3/4 piece Bob refused and the naturally-drawn seed-33 3/4 piece are both still the evidence; what
 has changed is that the cause is now named and counted rather than inferred from two pieces.
+
+## Operator ruling 2026-09-21
+
+**A REPEAT MUST FIT THE BEATS.** A short figure may repeat WITHIN a bar only where the repeat
+agrees with where that bar's beats fall. So a two-unit figure may not tile a three-beat bar
+six-and-six down the middle, which is the exact case that makes the barline do nothing.
+
+This needs the beat GROUPING written down per bar type -- that is part of the work, not a
+prerequisite session.
+
+REFUSED, so neither is re-proposed: "own metre only" (a figure usable only in the bar it was
+written for), because it drops 6/8 to two figures, 9/8 to one and 2/4 to one, making those bar
+types effectively unusable; and retiring 3/4 from the preludes, which is the narrowest move but
+leaves 6/8 and 9/8, which the measurement shows are worse.
+
+If 6/8 and 9/8 come out too thin AFTER this rule lands, re-mine those metres then -- supply is a
+second, separate question and must not be used to avoid the rule.
+
+Consequence, accepted: every prelude re-draws. Ear check after, as verification.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

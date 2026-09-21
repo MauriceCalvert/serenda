@@ -6,7 +6,6 @@ disposition: open
 scope: planner/tempo
 rules: []
 blocked_by: []
-assignee: operator
 ---
 
 # The tempo's density pull counts notes per BAR, so the bar LENGTH sets the speed
@@ -65,3 +64,19 @@ alla-breve floor interacts with it (a /2 metre is felt in half notes and is alre
 Flattening the density pull altogether. It is there on purpose and the docstring defends it: a denser
 surface genuinely does take the beat slower, gently, and the sqrt damping is deliberate. The defect is the
 UNIT the density is measured in, not the existence of the pull.
+
+## Operator ruling 2026-09-21
+
+**COUNT PER BEAT, AND ANCHOR ON 59.** Two parts.
+
+1. The density unit is the defect: counting notes per BAR makes identical running music play up to
+   40% slower purely because the bar is written longer. Count per BEAT.
+2. Re-anchor the speeds on the render the operator's ear approved: seed 1001 in 3/4, derived 59 --
+   *"tempo is perfect"*. Not on today's 4/4, which produced seed 1004 at 51 -- *"awfully plodding
+   ... simply because the tempo is slower"*. Anchoring on today's 4/4 would slow the one render he
+   called perfect, which is why it is refused.
+
+Consequence, accepted: every 4/4 and 2/4 piece gets faster (4/4 running lines about 15%); 3/4 stays
+where he liked it. No A/B -- he judges B alone.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

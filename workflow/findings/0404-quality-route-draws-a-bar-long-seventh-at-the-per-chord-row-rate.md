@@ -83,3 +83,21 @@ Also relevant to the ear evidence here: #0384's blind A/B of the invention draw 
 PLAIN side on both pairs, and his stated reasons were texture faults in the drawn side (a two-beat
 dropout, then four consecutive double octaves before the final entry), not chord colour. Two pairs,
 medium confidence -- evidence, not a verdict.
+
+## Operator ruling 2026-09-21
+
+**MEASURE BY CHORD LENGTH.** Condition the mined chord-quality table on how long the chord lasts,
+and draw a bar-long chord only from Bach's bar-long chords.
+
+The root is named in the finding: we copy his RATE of seventh chords without noticing that his are
+brief passing ones while ours last a whole bar. The same table is currently wrong in opposite
+directions in two genres -- too many sevenths in the preludes, too few where the invention opts in
+-- and only conditioning on duration fixes both.
+
+REFUSED, so it is not re-proposed: pushing the seventh into the back half of the bar. It depends on
+the half-bar clock, which is not built, so it would park this behind the prelude break plan.
+
+Consequence, accepted: prelude and toccata-prelude chord colours change on most bars. Ear check
+after, as verification.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

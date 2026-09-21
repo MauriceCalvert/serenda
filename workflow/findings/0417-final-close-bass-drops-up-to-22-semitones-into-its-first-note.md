@@ -97,3 +97,36 @@ Two things this adds beyond a new data point:
    inside the compasses and took 122 range errors to one. This close carries no range error at all:
    G1 is perfectly legal for the instrument. Legality was never the complaint. The body's own floor
    is the bound the close is missing, and nothing measures it.
+
+## ABSORBED #0407 (operator ruling, 2026-09-21)
+
+#0407 is closed `superseded` into this finding: the two are one defect at one seam, seen from
+opposite ends. Here the bass DROPS up to an octave and a half into the final cadence; there the
+left hand CLIMBS into the right hand's register for half a bar at the toccata-prelude's close.
+Both are the retrieved final seated without knowing where the body's bass just was -- the missing
+input is the body's last bass register.
+
+So this finding now owes BOTH symptoms. #0407's repro is a required test case for any fix here:
+a fix that cures the drop and leaves the climb has not addressed the root.
+
+## Operator ruling 2026-09-21
+
+**SEAT THE CLOSE FROM THE BODY'S REGISTER.** The whole ending is written in the register the piece
+has been living in; the final cadence stops being composed by a routine that does not know where
+the music was.
+
+The cheap version -- bounding the jump at the seam -- is REFUSED, twice over. Bob ruled out a clamp
+on the low notes explicitly, and the invention evidence proves it would not even cure the symptom:
+three whole bars still sound sixteen semitones under the piece's floor, which a seam bound does not
+touch.
+
+This finding ABSORBS #0407 (closed `superseded`), so it owes BOTH symptoms: the bass dropping up to
+an octave and a half INTO the close, and the left hand climbing INTO the right hand's register for
+half a bar at the toccata-prelude's close. A fix that cures one and leaves the other has not
+addressed the root -- the missing input is the same in both, the body's last bass register. #0407's
+repro is a required test case.
+
+Consequence, accepted: every final cadence in every genre moves -- dances, inventions, sinfonias,
+preludes, canons -- so ONE ear round covering a spread of genres, after it is built.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

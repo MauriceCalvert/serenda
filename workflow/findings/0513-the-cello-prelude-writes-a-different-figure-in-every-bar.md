@@ -197,3 +197,30 @@ whack-a-mole.** What Bob is most likely reacting to is where ours fall -- cluste
 which he separately says *"is simply abandoned"* -- and not how far they go. Recorded here so the
 next reader does not re-open it, and so the `max_leap` excision's owed ear-check reads: asked,
 answered, no case to reinstate a physical ceiling on this evidence.
+
+## Operator ruling 2026-09-21
+
+**BUILD THE STRETCH VERSION, AND LEAVE THE HOLD LENGTH AS A DIAL.**
+
+One figure is drawn per piece and HELD for several bars at a stretch, with free writing between
+stretches -- which is what all three measured Bach preludes do (his commonest window shape covers
+about one window in five and runs in stretches of mean 5.3-6.3 windows; 1007's first stretch is its
+opening four bars entire). Ours covers 0.024 and runs in stretches of ONE.
+
+How long the figure is held is a DIAL the operator can lengthen after hearing it, not a constant
+baked in from the corpus. That costs one extra ear round and is worth it: if the piece still sounds
+forgetful, the lever exists.
+
+REFUSED, so it is not re-proposed: one shape held for the WHOLE piece. It is literally what Bob
+asked for, but it risks a monotone forty-bar piece AND the grammar can reach bars it cannot fill
+with the one shape -- a starvation failure this project has already hit.
+
+Already recorded in this finding and still binding -- three things the measurement killed, do not
+re-propose: (a) a fixed-size window (the grain must be the piece's own, or the result inverts);
+(b) exact intervals as the measure (Bach is 40/42 distinct too -- the difference is the CONTOUR);
+(c) boosting one shape to win one window in five (reproduces the share and scatters what he holds).
+
+This is the blocker on the live cello session. Note its own text: S5 is NECESSARY AND NOT
+SUFFICIENT without this half.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

@@ -6,7 +6,6 @@ disposition: open
 scope: planner.root_pin, realizer.spun_support, realizer.spun_suspension, realizer.spun_leapbass, realizer.spun_peer
 rules: [L017, A009]
 blocked_by: []
-assignee: operator
 ---
 
 ## Problem
@@ -112,3 +111,24 @@ ear-gated, and (b) belongs to another branch's build order.
 Unblocks: the L017 duplication (four executor homes plus a dead planner one), the removal of
 `plan_root_pins` from the dead-code list in `register_authority.md:1051`, and S2's claim order in
 `prelude_voices.md`, which is specified to read these same pins and add no third home.
+
+## Operator ruling 2026-09-21
+
+**WIRE IT NOW.** The operator's 2026-09-15 ruling ("wire it rather than retire it") stands and is
+re-affirmed; it was never carried out. The planner's root-pin decides which voice states each
+chord's root and on which beat, and the realizer's own version is retired in the same change so
+the decision has ONE home.
+
+Scope for the code session: this moves notes -- invention and sinfonia surfaces shift slightly --
+so it owes the standard gate (checker error-clean, then blind Bob) and ONE delivered render for
+the operator's ear AFTER it is built. That ear check is a verification step, not a further
+decision: do not come back for a ruling before building.
+
+This ruling ANSWERS the A009 analysis above rather than ignoring it: the operator is ruling
+that the CHANNEL is the work -- planner emits pins, they ride the plan, the families read them
+-- not that a call-site edit will do. The finding was parked on him by a drain session at
+`74f5cd44`; that park is superseded, because the question it was parked for is the question he
+has now answered. `root_pin.md` Stage 5 (the checker throw) stays abandoned and
+`chord_not_stated` remains a warning; that is not reopened here.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

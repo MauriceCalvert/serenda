@@ -6,7 +6,6 @@ disposition: open
 scope: docs/Tier6_Reference/bach_catalogue.yaml (BWV 1001-1005 movement records)
 rules: [L021]
 blocked_by: []
-assignee: operator
 ---
 
 # The solo-violin sonatas and partitas are keyed in the corpus by their key signatures, so the minor movements read as major
@@ -83,3 +82,15 @@ the source roster as having moved under the DB (17 `.mid` files added, 8 gone), 
 also pull in corpus content nobody has reviewed; and a CORPUS FREEZE ruling is owed by the operator.
 
 Close it when the rebuild lands and `canonical_certify` passes.
+
+## Operator ruling 2026-09-21
+
+**REBUILD THE CORPUS NOW, ROSTER AND ALL** -- the same ruling as #0405, which is the same question.
+See #0405 for the full statement; do both in one session.
+
+The 31 solo-violin movement keys are corrected at source in the catalogue. The rebuild is what
+makes the DB agree, so the G minor sonata stops being mined as F major. Until it lands, any
+solo-violin mining is wrong at BOTH the tonic and the mode, which is the material the partita
+direction needs.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

@@ -120,3 +120,21 @@ That does not make this finding a duplicate: #0511 is about which VERTICALS cert
 two lines agreeing to stop moving, which the gate cannot see either way. But it does mean the joint
 property should be measured against a gate that admits a prepared suspension, not against today's --
 otherwise the screen will be calibrated on a population the fix is about to change.
+
+## Operator ruling 2026-09-21
+
+**BUILD IT NOW -- the companion line gains a KEEP-MOVING obligation.** It must keep moving while
+the subject rests, so an entry cannot go limp with both lines marking time together.
+
+Waiting for #0511 is REFUSED, and the reason matters: this is a rule about how the companion line
+is WRITTEN, not about which verticals the gate admits, so the gate ruling cannot invalidate it.
+Holding it would leave every invention and duetto entry going limp halfway through for no gain.
+
+Screening the committed library instead is REFUSED: Bob's own reading is that the same pause works
+when the other voice moves, so a screen throws away good material and could empty a frame.
+
+Consequence, accepted: every invention and duetto pair is re-solved and every piece re-rendered for
+his ear. If the numbers want recalibrating once #0511's population lands, recalibrate then -- that
+is a tuning step, not a reason to delay the rule.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

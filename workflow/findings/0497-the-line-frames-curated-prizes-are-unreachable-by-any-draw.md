@@ -297,3 +297,21 @@ Corroborated on the corpus: Bach's own duetto subjects went from 2 of 23 self-de
 The manifests are now STALE -- they record certified sets the old gate produced -- so a re-sweep
 and promotion is owed, and that is ear-gated (blind Bob on the `.note`, then the operator's blind
 ranking). Full analysis: `docs/Tier3_Design/algorithmic_fingerprints.md` section 4, W7.
+
+## Operator ruling 2026-09-21
+
+**FIX THE BUG ONLY.** The blind draw reads BOTH spans -- `manifest["prizes"]` as well as
+`manifest["subjects"]` -- so the twelve hidden rows become reachable by a seed. Nothing else.
+
+No tail screen, and NO raise to the intricacy rung. The previous attempt bundled all three and the
+operator reverted it; this is the plain correctness defect in the picker, and it survives any later
+re-sort of the library. The screen half is superseded by #0498 in this finding's own text.
+
+Raising the rung is REFUSED here (not merely deferred): measured, roughly one seed in three then
+refuses to compose at all.
+
+Consequence, accepted: every seed lands on a different row than before, so all inventions change
+and owe ONE listen. Before committing, measure the seed-by-seed yield -- the re-index can expose
+the two open crash findings, and that must be seen before it ships, not after.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

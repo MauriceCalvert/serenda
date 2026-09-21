@@ -3,7 +3,7 @@ id: 490
 slug: interior-cadence-stamps-both-voices-so-it-halts-instead-of-thinning
 severity: high
 scope: cadence.cadence_render_pipeline (the interior slot's two-voice stamp), data/genres/invention.yaml continuous_flow
-disposition: open
+disposition: implemented
 rules: [D017]
 blocked_by: []
 ---
@@ -254,3 +254,16 @@ that already does its job, on a piece whose binding constraint is elsewhere: #04
 welded to its countersubject as a block that can only be transposed and stamped) and #0466 (the
 register, which makes the one inversion inaudible and the reprints literal). This finding stays
 open at item 3 and is NOT the next thing to work on.
+
+## Resolution -- the ruling is met, and the remainder is REFUSED (operator, 2026-09-21)
+
+Landed: the interior arrival is carried on the running surface instead of stamped over it, so the
+motor THINS where it used to HALT -- which is exactly the operator's 2026-09-19 ruling, *"Yes, but
+lighter than this ... the motor should THIN, not HALT."* Commits `4a85b118`, `4e8563fc`,
+`d57a6b33`.
+
+The last open item -- varying the beat-four octaves / inserting rests at the joint -- is REFUSED
+rather than deferred, on Bob's own reading: *"Do not treat this as a cadence problem. Inserting
+rests or varying the beat-four octaves would give you a better-ventilated version of the same inert
+object. The fix is upstream."* Upstream is the subject (W7) and the episode alphabet (W6); neither
+is this finding's.

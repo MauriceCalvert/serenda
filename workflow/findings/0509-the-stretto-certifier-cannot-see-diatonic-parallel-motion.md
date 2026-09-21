@@ -179,3 +179,23 @@ Corroborated on the corpus: Bach's own duetto subjects went from 2 of 23 self-de
 The manifests are now STALE -- they record certified sets the old gate produced -- so a re-sweep
 and promotion is owed, and that is ear-gated (blind Bob on the `.note`, then the operator's blind
 ranking). Full analysis: `docs/Tier3_Design/algorithmic_fingerprints.md` section 4, W7.
+
+## Operator ruling 2026-09-21
+
+**REFUSE AT THREE.** A run of THREE consecutive check points where both voices move in the same
+direction and the DIATONIC interval between them does not change is doubling, not counterpoint, and
+the certifier refuses that offset.
+
+Three is the exact shape Bob heard -- the duetto he refused ran three tenths in a row, and he named
+it: *"the two lines move in lockstep ... It does not sound like one melody that has grown thicker."*
+Four was refused because it misses that very piece and would refuse almost nothing.
+
+Ranking it last instead of refusing it was also refused: a lockstep stretto could still be drawn
+whenever a piece had nothing better, which is precisely when it would be heard.
+
+Note for the session: the test must be DIATONIC. The certifier compares semitone classes today, so
+a chain of tenths alternating 15 and 16 semitones reads as three different intervals -- which is
+why it is invisible. Measured cost is small (mean lockstep share 0.07 across frames), and the
+re-sweep it forces is already owed from the tail-clause relax, so pay it once.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

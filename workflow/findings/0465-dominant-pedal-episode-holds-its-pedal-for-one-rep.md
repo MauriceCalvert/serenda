@@ -61,3 +61,19 @@ hands on B-major chord tones only (B2 B3 B2 B3 B2 B3 D#4 under B4 D#5 F#5 ...), 
 - **Continuity.** A per-rep realisation re-starts at every rep boundary, so a pedal that holds across the zone must
   be a zone-level decision (the prep span), not a rep-level one.
 - **Seam.** 37:4 -> 38:1 parallel octaves from the original report: re-check on a repro that sounds a pedal.
+
+## Operator ruling 2026-09-21
+
+**THE HOLD OWNS THE WHOLE STRETCH, AND THE BACH MEASUREMENT FOLDS INTO THE SAME SESSION.**
+
+The device is currently offered bar-fragment by bar-fragment and loses to an ordinary figure almost
+every time, so no long-held bass ever survives. The finding already establishes why that cannot be
+repaired at the fragment level: a per-rep realisation restarts at every rep boundary, so a pedal
+that holds across the zone must be a ZONE-level decision -- the prep span -- not a rep-level one.
+
+So: the bass holds one note through the entire build-up and the upper hand moves over it. Mine what
+Bach's bass actually does under a build-up (hold, or re-strike each beat) inside the SAME session
+and let it shape the realisation -- do not split that into its own session, which only delays the
+work by one hop. Ear check after, as verification.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

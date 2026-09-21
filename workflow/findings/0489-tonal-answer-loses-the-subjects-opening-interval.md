@@ -65,3 +65,23 @@ grounded in a real Bach count and must be replaced by a better one, not by taste
 
 The fingerprints W1/W2 audition, jointly with #0466: Bob has refused the reference cell twice and
 named this both times.
+
+## Operator ruling 2026-09-21
+
+**ONE SESSION, MEASURE BACH'S ANSWERS ONCE, FIX BOTH #0489 AND #0510.**
+
+They are one rule breaking the same way on two different notes: here the answer OPENS with a leap
+where the subject stepped; in #0510 it FLATTENS a stepwise climb to the dominant into a repeated
+note. One binary test cannot draw either distinction, and one corpus read of what Bach's answers do
+to the opening settles both.
+
+Fixing #0489 alone is REFUSED: the same measurement would have to be taken again for #0510 and the
+two clauses of one rule edited twice.
+
+Banning the class change without measuring is REFUSED outright: it replaces a rule grounded in a
+real Bach count with taste, which the method forbids. Measure first, then write the rule.
+
+Bob has refused this cell twice naming exactly this, so the invention audition is blocked on it.
+Consequence, accepted: every imitative piece's second entry changes; ear check after.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

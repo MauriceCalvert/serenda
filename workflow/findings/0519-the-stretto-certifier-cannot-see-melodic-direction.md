@@ -135,3 +135,22 @@ Corroborated on the corpus: Bach's own duetto subjects went from 2 of 23 self-de
 The manifests are now STALE -- they record certified sets the old gate produced -- so a re-sweep
 and promotion is owed, and that is ear-gated (blind Bob on the `.note`, then the operator's blind
 ranking). Full analysis: `docs/Tier3_Design/algorithmic_fingerprints.md` section 4, W7.
+
+## Operator ruling 2026-09-21
+
+**FIX IT, AND ACCEPT RE-CERTIFICATION.** Thread the composer's true contour (each row's own
+`subject_pitch_levels`) into the certifier so it reads the line the composer wrote instead of a
+register-normalised stand-in that turns a diatonic step down into a leap up on 6% of them.
+
+Why the cost is already paid: the library is being re-swept anyway after the tail-clause relax
+(W7, master 6093bbd7), so the ear cost is paid ONCE rather than twice. Fold this into that
+re-sweep.
+
+REFUSED, so they are not re-proposed: "fix only if nothing moves" (one changed row would abandon
+the fix and kill the suspension ruling with it), and dropping the 2026-09-21 suspension ruling.
+
+Note for the session: measure the blast radius by SHAPE, not by name -- #0504 was bitten twice by a
+name-based grep missing a caller -- and prove the certified set for every committed row before
+changing anything.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

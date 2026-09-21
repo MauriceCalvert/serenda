@@ -111,3 +111,23 @@ keeps the count fixed at plan time is guessing. The two candidate designs, neith
 
 Either way this is a design session with an audition at the end of it, which is why #0505 fixed its
 own two classes and left this one here.
+
+## Operator ruling 2026-09-21
+
+**THE MIDDLE SECTION ALWAYS ENDS WITH A FREE RUN-ON** that soaks up whatever the repeats leave
+over. The hard failure class disappears with it.
+
+The reasoning is that a repeat count fixed in ADVANCE is always a guess: which path a repeat takes
+is decided at render time, so the plan cannot know how much room it will use. The one attempt at
+guessing halved the duetto's yield.
+
+"Let the renderer own the count" is REFUSED: it is cheaper and barely moves the surface, but the
+plan, the trace and the device attestation would then all report a repeat count the music does not
+carry -- and an attestation that reports devices which do not sound is the defect #0500 exists to
+end. We are not adding a second one.
+
+Consequence, accepted: episode endings change in every genre, so every piece re-renders and owes
+the ear. Roughly one duetto seed in five currently crashes instead of producing a piece; that
+stops.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

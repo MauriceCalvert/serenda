@@ -6,7 +6,6 @@ disposition: open
 scope: data/instruments, src/publisher/fx_sources
 rules: [L003, L021]
 blocked_by: []
-assignee: operator
 ---
 
 # The harpsichord and organ compasses reach keys their patches cannot sound, so those notes are silent
@@ -157,3 +156,22 @@ parallel step here is an organ timbre audition (`Renaissance 4'+8'` against `Pip
 
 **Owed to the operator: which of the two.** The measurement above is what the ruling needs; it is
 recorded here so the ruling costs him a listen, not a session. Finding stays open.
+
+## Operator ruling 2026-09-21
+
+**SWAP THE ORGAN PATCH.** This SUPERSEDES the operator's 2026-09-16 ruling ("narrow the compass"),
+which was given before the measurement that follows.
+
+Every Renaissance Organ patch sounds only 36-89, so keys 90-96 of its 36-96 compass are SILENT: a
+20-piece sweep put 227 notes of 11,443 on silent keys, in 20 of 20 pieces. Pipe Organ
+Quiet/Loud/Keyswitch sound 36-97 -- the whole compass, zero holes.
+
+Swap to the Pipe Organ. **Not one note changes anywhere**; the silence simply goes. Narrowing was
+refused because it changes 13-21 bars in every organ piece (so all of them need re-hearing) and it
+reverses the deliberate widening of 2026-08-24. This is the harpsichord's own solution, applied to
+the organ.
+
+It IS a timbre change, so deliver ONE organ render for his ear after it is built -- verification,
+not a further decision. It is a one-line revert if he dislikes the sound.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

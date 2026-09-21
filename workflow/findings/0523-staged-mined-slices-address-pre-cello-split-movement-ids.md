@@ -56,3 +56,19 @@ says they do not. Add the exclusion to the slice descriptor, not to a reader. A 
 without `slice_movements`' stamp check is a second, weaker authority (L017): route it through the stamp
 check or through catalogue selection (`analysis.io.selection`). Hear a before/after prelude set if any
 engine-read artefact changes.
+
+## Operator ruling 2026-09-21
+
+**EXCLUDE SOLO STRINGS; REGENERATE THE STAGED SLICES.** The six solo cello suite preludes do NOT
+enter the keyboard prelude population. This is not a new decision -- the slice's own descriptor
+already says `voice_roles: keyboard_2hand`, and this ruling simply makes the staged ids agree with
+it.
+
+The regenerated numbers should come out identical over the same pieces, so no composed prelude
+changes and no listen is owed. If any number DOES move, that is a surprise and a hard stop: stop
+and report rather than accepting it.
+
+Until this lands, every corpus probe must select pieces by catalogue name, never by stored
+movement id.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.

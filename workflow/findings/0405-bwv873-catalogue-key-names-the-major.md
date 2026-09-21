@@ -6,7 +6,6 @@ disposition: open
 scope: corpus.canonical
 rules: []
 blocked_by: []
-assignee: operator
 ---
 
 ## Problem
@@ -61,3 +60,23 @@ parses it is a separate question this drain did not test.
 rebuild, which needs the DB deleted (#0473), would pull in a roster that has moved underneath it, and
 waits on the operator's corpus-freeze ruling. The countersubject figure mine's 7 affected windows
 re-mine with it.
+
+## Operator ruling 2026-09-21
+
+**REBUILD THE CORPUS NOW, ROSTER AND ALL.** This is the CORPUS FREEZE ruling that has been owed
+since 2026-09-17, and it settles #0405 and #0475 together -- they are one question.
+
+Delete `canonical.db` and rebuild from scratch with `tools\corpus\build_canonical.cmd`. The
+rebuild TAKES IN the 17 source files added since the last build (the cello suites, the solo
+violin) and DROPS the 8 arrangements the operator moved out. Those sources enter without a
+separate review, deliberately: they are exactly the material the cello and partita direction will
+mine, and `canonical_certify` -- the mandatory final gate -- refuses the build if anything is off.
+
+Then: every mined table that transposes by key is re-mined, and the staged slices are regenerated
+(#0523, which is ruled and stamped). Movement ids do not survive a rebuild, so nothing may be
+repointed -- artefacts are regenerated, never edited.
+
+BWV 873's key is corrected at source in the catalogue already; this closes the gap between the
+catalogue and the DB.
+
+**READY FOR CODE.** This finding carries the operator's ruling and needs no further input from him before it is merged. A code session may take it end to end.
