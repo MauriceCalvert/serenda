@@ -413,3 +413,197 @@ this change's**, so the refusal does not end this change; it keeps the finding o
    development has nothing to develop.
 5. Bullets 5 and 6 -- downbeat coincidence and the close: sec 1.2, out of W8's scope deliberately.
 6. The pivot channel: a `V/x` slot's `raised_natural_pcs` is still unsounded (sec 4).
+
+## Progress 2026-09-21 (fourth pass) -- the finding's OWN subject is still live, and its root is ONE LINE that is not the weave's
+
+**NOTHING BUILT. The three earlier passes each moved a named fault and each left the title claim
+untested against a corpus-calibrated measure. This pass takes that measurement, and the title
+claim FAILS: the woven sinfonia is still tonally static by the engine's own checker. The root is
+named below to one line of one function, and it is NOT in `src/weave/` -- so it was never
+reachable from the three passes that came before.**
+
+### "Tonally static" already has a falsifiable instrument, and nothing had pointed it at this piece
+
+`checker/piece_checker_pitch_field.check_pitch_field` -- the `monotone_pitch_field` warning,
+shipped 2026-08-26 from `planner_authority.md` S10.6 -- is exactly this finding's subject read as a
+number: **a movement of >= 32 bars that sounds fewer than 10 distinct pitch classes is
+harmonically inert.** The threshold is measured, not invented: it rejects 3.0% of real Bach
+movements in band, which is why it is a WARNING and not an error. Its own docstring names the
+percept: *"the monotony Bob hears as 'one figure, ninety-six times' read on the harmonic axis."*
+
+This finding has never cited it. It fires on this finding's own repro seed.
+
+### Bach's 15 Sinfonias, measured with that same function's measure (`vNoteStrict` over `corpus/canonical.db`)
+
+| | distinct pitch classes |
+|---|---|
+| whole movement | **11-12** (median 12; **13 of the 15 sound all twelve**) |
+| bars 1-16 alone | **9-12** (median 11) |
+| below the checker's floor of 10 | **0 of 15** |
+
+### Ours, four pieces composed and read (all 0 errors, `--mechanical`)
+
+| piece | bars | notes | plan's key journey | distinct pcs | pcs in bars 1-16 |
+|---|---|---|---|---|---|
+| sinfonia C/1002 | 32 | 644 | `C@1 Dm@13 F@18 C@25` | **8** | 8 |
+| sinfonia C/1000 | 31 | 605 | `C@1 G@11 Dm@18 C@24` | **9** | 8 |
+| sinfonia C/1004 | 44 | 778 | `C@1 G@17 F@27 C@35` | **9** | 7 |
+| sinfonia Am/1000 | 31 | 471 | `Am@1 Em@11 C@18 Am@24` | **10** | 9 |
+
+**Our WHOLE piece sits at or below Bach's SIXTEEN-BAR minimum.** C/1002 trips
+`monotone_pitch_field` outright (8 pcs in 32 bars); the other three escape it only by being 31 or
+44 bars, or by one pitch class.
+
+Four pieces rather than one because one seed is one key path, and the question is whether the
+ceiling belongs to a draw or to the mechanism. It is the mechanism: the four key paths differ
+(subdominant-only, dominant-then-subdominant, both, and a minor home) and the ceiling holds.
+
+### Every non-home pitch class in those four pieces, located by bar -- and what it shows
+
+- **C/1002**: **ONE** non-home pitch class in the entire piece -- B-flat, bars 13-24. The `Dm`
+  station is five bars long and contributes **nothing of its own**: B-flat is in D *natural* minor
+  and is also F's, and **D minor's own leading tone C-sharp never sounds anywhere in the piece.**
+- **C/1000**: F-sharp bars 12-17 (the `G` station -- a MAJOR station, whose leading tone is already
+  in its scale) and B-flat bars 18-23 (the `Dm` station, again the flat seventh and not C-sharp).
+  One pitch class per station, and the minor one gives the wrong one.
+- **C/1004**: F-sharp bars 17-26 (`G`), B-flat bars 27-34 (`F`). Both stations major, one pc each.
+- **Am/1000**: F-sharp bars 11-17 (`Em` -- again its natural-minor sixth, **not** D-sharp, E minor's
+  leading tone). C-sharp in 4 notes at bars 4, 8, 24 and 27 -- that is `weave_entry`'s deliberate
+  one-note ficta for the dominant answer, not a station. And **G-sharp, the HOME key's own leading
+  tone, sounds twice, in bar 30 only** -- the appended close, which the weave does not lay. In a
+  31-bar A minor piece the tonic's leading tone is absent from the entire body.
+
+Against Bach, from this finding's own first-pass measurement: **a key area of >= 3 bars sounds its
+own leading tone in 37 of 42 cases (88%).** Ours does so in 0 of 6 minor stations across four
+pieces.
+
+### The root, in one line
+
+`weave/weave_place._scale` -- the weave's single pitch-minting function, read by `realize_line`,
+`realized_midis` and every seat search:
+
+```python
+def _scale(key: str) -> tuple[int, ...]:
+    root_pc, mode = parse_key(key=key)
+    return root_pc, MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+```
+
+`MINOR_SCALE_ST` is the **natural** minor. `theory/harmony_scale.py` defines the alternative six
+lines below it and warns, in its own source, against exactly this:
+
+> `# HARMONIC minor (raised 7th, 11), DISTINCT from the natural MINOR_SCALE_ST above: a minor`
+> `# dominant must carry its leading tone. ... reusing MINOR_SCALE_ST would silently drop every`
+> `# minor leading tone (finding 0162 trap).`
+
+Two consequences, and the second is why the station-key fix could not reach this:
+
+1. **A minor station in a major home adds ZERO pitch classes.** A natural-minor scale built on any
+   diatonic degree of C major is a *rotation of C major* -- it holds exactly C major's seven pitch
+   classes. So `Dm`, `Em` and `Am` stations are, in pitch-class terms, still the mode the first pass
+   correctly identified and removed at the level axis. The first pass replaced a diatonic LEVEL with
+   a real TRANSPOSITION and that was right; but transposing into a key whose scale is a rotation of
+   the home scale is still a mode. Only a station whose scale genuinely differs -- the dominant (one
+   sharp) or the subdominant (one flat) -- adds anything, and it adds exactly one pitch class.
+   **A diatonic key plan therefore has a hard ceiling of 9 pitch classes in a major home, and 8 when
+   its stations are all on one side.** That ceiling is what the table above measures.
+2. **In a minor home the tonic's own leading tone is never minted by the body at all** -- it arrives
+   only from the appended close and from `weave_entry`'s one-note answer ficta.
+
+### The channel that is supposed to carry it exists, is PLANNED, and the weave does not read it
+
+`HarmonicSlot.raised_natural_pcs` is, in its own words, *"the only alteration channel"*: the
+natural pcs of `local_key` that sound a semitone higher in this slot -- *"leading tones under
+dominant function, including tonicised degrees of secondary dominants."* The planner populates it
+on every slot (`harmonic_planner_resolve.py:271`, `harmonic_planner_windows.py:203`, via
+`alterations_from_chord`). The design is two-part by construction: mint the natural scale, then
+raise per slot. `canon_seat.py:32-33` is the pattern, in three lines:
+
+```python
+natural: int = natural_scale_pcs(key=slot.local_key)[(degree - 1) % 7]
+return (natural + 1) % 12 if natural in slot.raised_natural_pcs else natural
+```
+
+`raised_natural_pcs` is read by `canon_seat`, `piece_checker_chromatic`, `chromatic/panel_render`,
+`device_schedule_gather_harmony`, `solo_line_windows`, `counterpoint/arpeggio_alteration` and
+`render_certified_arpeggio`. **No module under `src/weave/` reads it** (grep, whole tree). So the
+planner writes the leading tone into every slot's warrant and the woven body never sounds it. That
+is `fingerprints_w8_weave.md` sec 4 and this finding's own owed item 6 -- filed as a residue.
+**It is not a residue. It is the binding cause of this finding's title.**
+
+### #0435's duetto sentence: the pitch-field half is the SAME mechanism, and it is NOT the weave's
+
+Bob, on duetto G/1005 the same day: *"Bars 1-16 have no harmonic event of any kind -- seven subject
+entries at only two pitch levels (G4 and G2/G3), not a single accidental in sixteen bars, and bars
+3, 9 and 16 note-for-note identical in both voices."* Measured, not assumed:
+
+- **A duetto is NOT woven.** `composition_model/woven.is_woven` requires `voice_count == 3` and a
+  CS2 triple; a duetto is two voices, so it takes the block realizer and never enters
+  `weave_place`. Whatever it shares with this finding cannot be a weave fault.
+- **Composed and read** (duetto G/1005, 49 bars, 0 errors, journey `G@1 D@19 Bm@22 E@29 G@37`):
+  bars 1-16 sound **exactly G major's seven pitch classes, zero accidentals** -- Bob's sentence
+  confirmed on the number. Whole piece: 10 pcs. Its first non-home pitch class is at bar 18.
+- **And its `Bm` station sounds no A-sharp either.** Its C-sharp is D major's, already in play from
+  bar 18; its D-sharp and G-sharp arrive with the MAJOR `E` station at bars 28-29. Same shape as
+  ours: every accidental comes from a major station, and the minor station contributes nothing of
+  its own.
+
+So the relationship, stated exactly:
+
+- **SHARED, and broader than either finding.** `MINOR_SCALE_ST` is the realisation scale of **both**
+  realisers and of roughly twenty-five modules besides -- the cadence engine, the entry renderer,
+  every episode renderer, the counterpoint answer and CS builders, the register skeleton, the
+  harmony realiser and seat. A minor key area does not sound its own leading tone **anywhere in the
+  engine's imitative body surface**, in any genre. #0411 and #0435's (b) are two views of that one
+  fact. This is the piece that must be designed, and it is not a weave item.
+- **SHARED, and planner-level.** In both genres the key plan's first departure is at bar 11-19, so
+  bars 1-16 are realised in the home key by construction and can carry no accidental. The duetto's
+  plan departs at bar 19 and its first sixteen bars are therefore *completely* clean; ours depart at
+  bar 11-17 and gain exactly one pitch class inside the window. That is a plan-length difference,
+  not a mechanism difference.
+- **NOT shared.** #0435's *"seven subject entries at only two pitch levels"* and *"bars 3, 9 and 16
+  note-for-note identical"* are the stamp-not-develop family -- #0496 for the invention, and this
+  finding's own owed items 3 and 4 (episode variety, and the disjoint novelty namespaces at bars 4,
+  8, 25, 28) for the sinfonia. Those are entry-placement and novelty faults, not pitch-field ones.
+  The two halves of Bob's duetto sentence have two different roots and must not be fixed as one.
+
+### Why this pass builds NOTHING, stated so the next session does not re-derive it
+
+1. **It is ear-gated and the change is not predictable.** Minting `raised_natural_pcs` would alter
+   the pitch content of every minor key area in every genre that uses the shared realisation scale.
+   That is not a repair with a foreseeable sound; it is a design change across two realisers.
+2. **The obvious narrow version is the wrong shape.** Teaching `weave_place._scale` to return
+   `MINOR_HARMONIC_ST` would raise the seventh of every minor station *unconditionally* -- including
+   where the slot carries no warrant -- which is the opposite of the per-slot channel the
+   architecture already provides, and would put two mechanisms behind one musical fact (A007).
+   The channel exists; the work is to READ it at the right granularity, which is
+   `fingerprints_w8_weave.md` sec 4's own subject.
+3. **The granularity question is open and is a design question.** `weave_station_key`'s docstring
+   records why the station key is read at the BLOCK's onset and never per note: the grid holds
+   sub-beat slots whose local key differs from the bar's, and a per-note re-root would re-key the
+   material inside one line. The alteration channel has the same hazard in a sharper form -- an
+   alteration IS per-slot by definition, so reading it per block is wrong and reading it per note
+   revives the hazard. Nobody has written down which unit it is read at.
+
+### What this pass changes about the finding's owed list
+
+The list is unchanged in content; the ORDER is now measured rather than assumed.
+
+1. Bullet 2 -- prepared dissonance and ties over the bar. Unchanged, still blocked by the
+   `surface_sorted` trap recorded in the second pass.
+2. Bullet 3 -- episode variety (`fingerprints_w8_weave.md` sec 5). Bob's binding fault as of the
+   third pass, and unaffected by anything here.
+3. Bullet 4 -- the literal repeats at bars 4, 8, 25 and 28 (sec 6, the disjoint namespaces).
+4. Bullets 5 and 6 -- downbeat coincidence and the close.
+5. **The pivot channel (was item 6, the last line of the list) is PROMOTED to the item that owns
+   this finding's TITLE.** It is the difference between 8-10 pitch classes and Bach's 11-12, it is
+   why a minor station is still heard as a mode, and it is the only one of the six that the phrase
+   "tonally static" actually names. It is also the one item that is **not a weave item at all**: it
+   is shared with #0435 and with every genre that mints a minor key on `MINOR_SCALE_ST`.
+
+### The piece for a blind read
+
+`serenda-wt/f0440-affect/output/f0411/sinfonia_C_1002.note` -- 32 bars, 644 notes, 0 errors, 2
+warnings, one of which is `monotone_pitch_field` itself. It is **byte-identical** to the same seed
+composed from the main checkout at `6fbbd952`, so it carries no change of this session; a read of
+it answers whether the measured 8-pitch-class field is audible as the staticness this finding
+names, which the measurement can establish and cannot hear.
