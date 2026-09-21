@@ -211,3 +211,20 @@ being chord figuration rather than a line (and the parallel octaves that follow 
 subject returning note-for-note identical at every entry (#0497 / #0513's class), and the
 bars 22-28 stall from a sequence restating one figure at unchanged pitch. None of them is this
 finding.
+
+## Re-confirmed and not re-attempted (2026-09-21, `s/f0439-ep3`)
+
+Checked for reachability and left alone, so the next session does not re-derive it. Fact 3's
+conclusion holds against the code: a planned cadence register would have to come from
+`CadenceSpec` (`src/common/domain_cadence.py`) or from cadence spans in the DP chain
+(`src/planner/register_script_costs.build_dp_spans`), and `_planned_entry_seam` would sit in
+`src/driver_spans.py`. The remaining work is PLANNER work exactly as Fact 3 says, and it is not
+reachable from the episode renderer.
+
+Fact 4's insensitivity also survives an unrelated change to the episode surface. #0439's class-1
+repair fills every fragmented repetition's follower to the end of its span -- more episode notes,
+on the transform path -- and over five inventions the share of episode notes outside the episode's
+own planned band moves **21% -> 22%** (transform realiser 4% -> 4%; the certified arpeggio's 27% ->
+29% is bar RE-ATTRIBUTION, its bar-voice count rising 90 -> 96 as mixed-realiser bars fall 44 ->
+42). The share does not track the episode's notes because the band is not what the carrier
+follows, which is this finding's own body. It remains #0515's target, not this one's.
