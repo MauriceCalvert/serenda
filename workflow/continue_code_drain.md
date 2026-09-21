@@ -1,8 +1,38 @@
 # Continue the CODE findings drain
 
 Written 2026-09-21 by the unattended drain session, paused for context, not for trouble.
-**master = maurice = `220e1fb2`.** Queue **19 ready / 0 awaiting operator / 2 blocked / 468 closed**,
-against **54 ready / 423 closed** at session start.
+Continued and extended through the night of 2026-09-21/22 by the session that picked it up.
+
+**Queue at this writing: 7 ready / 4 awaiting operator / 0 blocked / 478 closed**, against
+**19 / 0 / 4 / 466** when this document was handed over, and 54 ready / 423 closed the morning
+before that. **Do not trust these numbers** -- derive them (section 3).
+
+### THE STOPPING CONDITION, stated so the next session does not re-derive it
+
+Work stopped with seven READY, and every one of the seven is blocked on something a session cannot
+supply:
+
+- **#0414, #0417, #0435, #0515** are ONE ROOT -- section 3b. Each was built, each repair was
+  correct about its own module, and **each was refused by the ear**. They must not be taken
+  locally; the shared register-authority question is what is owed.
+- **#0507**'s route 3 is behind the #0404/#0415 fork, which is the operator's.
+- **#0508** needs his ruling on a split that already landed half.
+- **#0496**'s axis 3 is blocked by its own text on W6's diatonic matcher: our side of the rate is
+  measurable, Bach's is not, and half a comparison is not an answer.
+
+**FOUR DECISIONS ARE HIS**, each stated in its own finding with what he is choosing between:
+**#0404 + #0415** (one cell-refit fork closes both), **#0491** (two Bach-derived contracts
+disagree; no version of the fix keeps `[1007-C]` green), **#0508** (the split, and a half that Bob
+did not corroborate on its own claim), **#0411** (the corpus refutes the modal `v`, and the modal
+`v` is **Tier1 L010** -- amending it is not a session's act).
+
+### THREE BRANCHES ARE HELD, NOT ABANDONED -- tips named because `git branch -D` takes the reflog
+
+    s/f0417-close     470a50697   two-sided close seat: BUILT, gated, EAR-REFUSED on its bass
+    s/f0435-residue   2c3f6b2d2   entry seat fitted to the sounding line: EAR-REFUSED on its own bar 29
+    s/f0507-metre     a2a4179b9   #0508 half one: DO NOT MERGE, marked so by its author
+
+None is stuck; each is a decision. `s/cello-wire` is another session's and is not yours.
 
 Branches survive as refs. What follows is the part that does not.
 
