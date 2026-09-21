@@ -2,7 +2,7 @@
 id: 460
 slug: keyswitch-target-plays-layers-the-temperament-probe-never-measured
 severity: medium
-disposition: open
+disposition: superseded
 scope: publisher.temperament_probe, publisher.certificate_key, tools.reaper_render, data/humanisation/targets
 rules: [L021]
 blocked_by: []
@@ -85,3 +85,66 @@ So it proceeds WITHOUT blocking: build to the measurement, render, and DELIVER t
 `d:\downloads\serenda\` with a one-line note of what changed and what to listen for. Do not wait
 for a verdict and do not park the finding on him. He vetoes asynchronously if he disagrees, and the
 finding closes on delivery.
+
+## Resolution
+
+`superseded` by #0469. Measured 2026-09-21 on branch `s/f0460-park`; no code changed, because the
+measurement leaves nothing for any of (a), (b) or (c) to buy.
+
+**The three options, each answered.**
+
+- **(a) probe every layer** -- buys nothing the construction does not already give. `sfz_temper.temper_patch`
+  splits EVERY `<region>` of the patch, whatever `sw_last` its group declares, into one region per key with
+  `tune=` = that region's own correction plus the key's tempered offset; `temperament.assert_tuned_patch`
+  refuses unless the loaded copy holds exactly that text, byte for byte. Counted on the committed tuned copy
+  `bassoon-SOLO-PERF-KS-C6 (werck3 on C).sfz`: 145 library regions -> **213 tuned regions, 213 `tune=` lines
+  (every region, no exception)**, 5 `<group>` headers and all 20 `sw_default` / `sw_lokey` / `sw_hikey` /
+  `sw_last` opcodes carried through, so switching still works and the staccato (`sw_last=e6`) layer carries
+  the same fractional-cent Werckmeister values as the default (`-13.045`, `25.865`, ...). A probe of a
+  switched layer would re-measure one sampler opcode that #0469 already measured to slope 0.998-1.001 on the
+  default layer.
+- **(b) refuse a keyswitch target at the gate** -- no ground left to stand on, per (a).
+- **(c) record the measured layers and refuse a switch off them** -- with today's probe (no switch keys, so
+  only `sw_default` is ever measured) this is **identical in effect to (b)**: it would refuse every `vpo_ks`
+  render. It is not the free structural check the finding took it for, so it was not built.
+
+**The residue the Update named is empty.** `pitch_random=12` does sit on the switched layers and not on the
+bassoon's and oboe's default layers (confirmed: `bassoon-SOLO-PERF-KS-C6.sfz` lines 860 and 1161,
+`oboe-SOLO-PERF-KS-C2.sfz` line 398, exactly as filed). But it is not a temperament fault -- it is the very
+noise the probe was **sized against**: it already rides the CERTIFIED default layer of the flute, violin,
+viola, cello and bass. `temperament_probe`'s sizing paragraph gives a randomising patch's band slope as good
+to +/-0.037-0.042, and the certificate rule is "within 0.25 of 1 by three standard errors" = 3 x 0.042 =
+0.126 < 0.25. So a layer that randomises clears the rule with margin on arithmetic already committed. A
+staccato layer is no worse evidence than a certified sustain layer of the same patch.
+
+**Inventory (the finding's own ask).** Three targets are `artic_mode: keyswitch`: `vpo_ks`,
+`berlin_free_orchestra` (map 1/2/3) and `sine_baroque` (24/26/28). The last two name no patch any fx_source
+loads and no consort binds them, and in a consort render the map used is the voice's own
+(`exordium_buildmid`: the target's map is the no-mix single-instrument path only), so all three arm the same
+per-instrument `data/humanisation/mix/<stem>.yaml` `keyswitch:` notes. Every one of those notes was checked
+against its patch's real `sw_lokey`-`sw_hikey` range and every layer's struck key range:
+
+| patch (as `reaper.yaml` loads it) | switch keys | layers (`sw_last`) | each layer's struck keys | mix arms |
+|---|---|---|---|---|
+| `1st-violin-SOLO-PERF-KS-C2` | 36-41 | c2, c#2, e2, f2 | 55-105, all four identical | violin 36/40 |
+| `viola-SOLO-PERF-KS-C2` | 36-41 | c2, e2, f2 | 48-93, identical | viola, viol_treble 36/40 |
+| `cello-SOLO-PERF-KS-C6` | 84-89 | c6, e6, f6 | 36-81, identical | cello, viol_tenor, viol_bass 84/88 |
+| `bass-SOLO-PERF-KS-C5` | 72-77 | c5, e5, f5 | 24-67, identical | violone 72/76 |
+| `flute-SOLO-PERF-KS-C2` | 36-40 | c2, e2 | 60-98, identical | flute_concert 36/40 |
+| `oboe-SOLO-PERF-KS-C2` | 36-40 | c2, e2 | 58-93, identical | oboe 36/40 |
+| `bassoon-SOLO-PERF-KS-C6` | 84-88 | c6, e6 | 34-75, identical | bassoon 84/88 |
+| `trumpet-SOLO-PERF-KS-C2` | 36-40 | c2, e2 | 54-84, identical | trumpet_natural 36/40 |
+| `french-horn-SOLO-PERF-KS-C6` | 84-88 | c6, e6 | 35-77, identical | horn_natural 84/88 |
+
+Two facts fall out, and they close the last two ways a switch could escape the certificate:
+
+- **No switched layer maps a narrower key range than its default**, in any loaded patch, with no holes. So a
+  switch can never land a note on a key the certified `sounding_compass` says sounds -- the union
+  `publisher.sfz_keys.sounding_keys` returns is, for every one of these patches, also each layer's own range.
+  (No speculative per-layer checker was added for a case no committed patch exhibits.)
+- **Every armed switch note lands inside its own patch's switch range and outside its struck range**, so it
+  selects and never sounds.
+
+The literal sentence in the title stays true -- the probe still plays no switch key -- but the defect it
+names, a `vpo_ks` render passing on a certificate that says nothing about its switched notes, does not
+exist: the certificate hashes the tuned text of every layer, and every layer is tuned.
