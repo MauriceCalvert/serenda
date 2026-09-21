@@ -108,11 +108,14 @@ is a third thing entirely -- skeletons were solved and none certified.
 
 ## A frame is more than its bars
 
-The line frame cannot be built outside 4/4: the countersubject figure mine records the crotchet beat
-of a 4/4 bar and nothing else (finding #0493). Since the INVENTION draws the line frame, a non-4/4
-import is reachable only through a brief that sets `invertible: true`, and even then the imitative
-Form's inversion device hits the same mine -- so an imitative piece in 3/4 cannot be composed today.
-The invertible frame itself sweeps fine in any metre; only the mined figures are 4/4.
+The line frame is built over the CROTCHET beat, so every x/4 metre is reachable. The countersubject
+figure mine records every crotchet beat in the corpus -- 4/4, 3/4 and 2/4 alike -- and keys its three
+per-beat tables by the BEAT, not the metre (#0493, measured 2026-09-21); the 3/4 line frame is swept
+and prized in `3-4_4bar_bar_2v_line/`, and an imitative piece in 3/4 composes. Pin the imported stem
+from a BRIEF carrying `metre`, `subject_length_bars`, `subject_stem` and `subject_library: imported`
+-- `--subject` alone resolves in the genre's own frame and will not find it. What still refuses is a
+denominator other than 4: 6/8's beat is a dotted crotchet, six sixteenths, and the mine is not a
+distribution of that beat. The refusal names the table.
 
 ## Two things the import derives, and how to overrule them
 

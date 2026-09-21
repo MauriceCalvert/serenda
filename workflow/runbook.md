@@ -547,8 +547,22 @@ are reported apart because their fixes differ -- a close that fits no skeleton's
 note no skeleton can SPELL (a chromaticism the diatonic legal set cannot carry).
 
 Your subject picks its own harmony: every skeleton is enumerated with its FINAL slot drawn, not
-pinned to V, so a line that cadences onto its tonic has somewhere to live. A non-4/4 subject
-imports, but no imitative piece can be composed in another metre yet (#0493). Everything *else* the composer checks (six notes, two note values before the close, no
+pinned to V, so a line that cadences onto its tonic has somewhere to live. **A non-4/4 subject
+imports AND composes**, for any x/4 metre: the countersubject mine's per-beat tables are the
+CROTCHET beat, so 3/4 and 2/4 draw from the same pool 4/4 does (#0493). A denominator other than
+4 -- 6/8's beat is a dotted crotchet -- still refuses, naming the table. Pinning an imported
+subject in another metre needs a BRIEF, because `--subject` alone resolves in the genre's own
+frame and will not find it:
+
+```yaml
+genre:               invention
+home_key:            Dm
+seed:                1000
+metre:               [3, 4]
+subject_length_bars: 4
+subject_stem:        import_mine_00
+subject_library:     imported
+``` Everything *else* the composer checks (six notes, two note values before the close, no
 augmented second, no oscillation) is REPORTED and not enforced — it is your subject.
 
 **Do not expect a prize.** A grail turns up in 0.04% of swept pairs; yours will almost certainly
