@@ -367,3 +367,70 @@ thing the method forbids. Reverting it is one revert of this commit if the opera
 
 **Still not to be re-proposed:** widening the S4e band, and now also "fix `_filler`" — it is fixed,
 and the gate did not move with it.
+
+## 2026-09-22 THE EAR RELEASES IT, AND IT COSTS ONE ARCHITECTURAL GATE — both measured
+
+### The target, measured on the piece Bob read
+
+`cello_prelude C/1006`, 42 bars, 659 notes, composed on master and on this branch, diffed:
+
+| | master | this branch | Bach (BWV 1007/1008/1009) |
+|---|---|---|---|
+| **immediate repeat links** | **95** | **12** | 25 in 2283 onsets |
+| per note | 0.144 | **0.018** | 0.011 |
+| onsets in runs of 3+ | 650 / 6709 | **0 / 2366** | 18 / 2283 |
+| longest run | 14 | **2** | 3 |
+
+Bob's original sentence on this defect was *"one note in six is an immediate repeat."* 95 of 659 is
+exactly one in seven. It is now one in fifty-five.
+
+### The blind read: a fault-scoped PASS, and he validates the law's own distinction
+
+His verdict was REFUSE and his named fault is **bars 32-33** -- *"twenty-four consecutive
+semiquavers drawn from four pitches spanning five semitones"*, class (d) inertness inseparable
+from (c). **That passage is byte-identical on master**: 32 notes, 5 distinct pitches, a 7-semitone
+span, on both trees. So are bars 12, 31 and 25-26, the other passages he names. Under the
+2026-09-21 fault-scoping rule that is a PASS for this finding.
+
+**What matters more is that he independently drew the law's own line.** Unasked, he split the
+repeated notes into two kinds:
+
+> *"**Not faults -- deliberate and idiomatic.** Bars 25 and 26 (C4 struck six times per bar over a
+> moving lower line), bar 17, bar 38, bar 39... These are genuine **bariolage / upper-pedal
+> writing**: the recurring pitch is a fixed upper voice and the alternating notes underneath are
+> largely open strings, which is exactly how a cellist gets two voices out of one bow. In bars
+> 25-26, 38 and 40 this is **the best writing in the piece**."*
+
+That is the SPINE of the law arrived at from the other side: a run on an open string is a figure,
+a stopped re-bow is a dead repeat, and nothing but the string tells them apart. He then read the
+residue correctly too -- the surviving 12 are *"a construction signature, not a gesture... the
+material is assembled in eight-semiquaver cells and where two cells abut, the last pitch of one
+equals the first of the next"*, all at a barline or the exact half-bar, none anywhere else.
+
+### The cost, stated plainly: this branch turns a GREEN gate RED
+
+`tests/solo_line_weave_test.py`: master **2 failed / 6 passed**; this branch **3 failed / 9
+passed** (it adds four reject fixtures of its own). The new red is
+`check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]` -- band floor **0.780**, branch
+**0.769**.
+
+**The red is caused by the LAW, not by the repair built for it.** Measured in sequence: master
+GREEN, law alone 0.776 FAIL, law + repair 0.769 FAIL. So there is no version of this fix that keeps
+`[1007-C]` green -- forbidding a slot the seat the slot before it sounded necessarily spends part
+of the chord-tone marginal, because the chord tone you may not repeat is sometimes the only one the
+window offers. The repair is kept on its own terms and its own evidence: it returned `[1009-F]` to
+master's share to three decimals (0.791 -> 0.786 against master's 0.784), which proves the deduction
+it removed was real; that it did not help `[1007-C]` says the deduction was not that gate's cause.
+
+**No band was widened and no test was edited.** The alternative -- reverting to a construction
+already proven wrong because its number sat nearer the band -- is tuning to the gate.
+
+### What this leaves, and it is an operator question, not a session's
+
+Two contracts both derived from Bach now disagree: **this finding's repeat-run law** (0 of 2283
+stopped three-runs) and **S4e's chord-statement share**. A law measured on Bach cannot be satisfied
+alongside a band measured on Bach without one of them being mis-specified -- most likely S4e's
+reference population, which was measured WITHOUT the no-adjacency constraint the generator now
+obeys. **Re-deriving that band is not a session's call**, because re-deriving a band to make a test
+pass is indistinguishable from widening it unless the operator rules the population wrong.
+#0491 therefore stays OPEN on `[1007-C]`.
