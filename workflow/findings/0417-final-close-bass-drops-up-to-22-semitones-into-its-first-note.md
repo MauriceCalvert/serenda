@@ -364,3 +364,130 @@ read. That choice is the design, and it is what remains owed here.
 #0407's CLIMB symptom is unchanged by any of the above and still has no live repro on this tree
 (section above): `sop_under_floor` over the 50 retrieved-final pieces in the census is median -6,
 max +4, and none of the 50 moved.
+
+## The RETRIEVED half is now seated in the body's band too -- and this finding's own evidence was refuted on the way (2026-09-21, `s/f0518-plan`)
+
+Three things, in the order they were measured. `disposition` stays **open**: one offender in
+thirty-two survives, and the reason is precise and recorded below.
+
+### 1. The recorded repro is DEAD, and the "exactly one seat" premise is FALSE
+
+The section above rests on invention C/1009 closing 16 semitones under its body's floor, and on
+`shared_seat_shifts` reporting `(0,)` for it -- "exactly one seat exists". Re-measured on master,
+byte-identically (the piece is unchanged by anything in this branch):
+
+* **invention C/1009 now measures `under_floor` -10**, not +16: its body floors at MIDI 38 and its
+  close at 48, ten semitones ABOVE it. It draws BWV 531 (span 36, two legal seats), not the
+  53-semitone gesture that had one. The draw moved with master; the quote stands as a record of
+  what was heard, but there is nothing left in that piece to fix.
+* **Every invention measured is inside the corpus bound**: C/1000 -4, C/1002 0, C/1009 -10,
+  G/1001 -1, Am/1000 -17, Dm/1001 +5, against Bach's `under_floor <= +7`.
+* **One seat is not the general case.** `tools/probe_final_pool_span.py` walks the pool a piece's
+  own request draws from: for invention C/1009, **28 appropriate finals, 28 seatable, 21 with more
+  than one legal seat**; for toccata_prelude C/2, **13 of 13 with more than one**. So the
+  conclusion "the root is the DRAW, not the seat" does not follow -- the offenders have somewhere
+  else to sit, and the seat is where the fix belongs after all.
+
+### 2. The live repro is in the PRELUDE/TOCCATA family, not the invention
+
+`tools/probe_ours_close_floor.py` asks OUR pieces the two questions `probe_close_floor.py` asked
+Bach, with the same signs. Over **32 pieces** (9 inventions, 13 toccata preludes, 10 preludes),
+**4 broke the corpus bound**: toccata_prelude C/2 `under_floor` **+12** with a seam of **-20**
+(past Bach's own minimum of -19 over 82 movements), toccata_prelude Bb/1003 **+9**,
+toccata_prelude G/1004 **+9** with a seam of **-22**, and prelude C/1000 **+9**.
+
+`toccata_prelude --seed 2` is #0407's own repro seed, which the section above found vacuous for the
+CLIMB symptom. It is a live offender for the DROP.
+
+### 3. FIXED: the seat window is floored at the body's own register
+
+The same correction the TEMPLATE half took, applied to the retrieved one -- *"the instrument floor,
+which is not a musical bound at all"*:
+
+* `CadenceSpec.body_floor` carries the lowest per-bar window low the solved register script gives
+  the LOWER voice over bars 1..`body_bars`. `register_driver_step._stamp_close_handover` stamps it
+  beside `gather_target`, for a retrieved final only. All three offender genres declare a
+  `register_slice` (invention, prelude and toccata_prelude all do), so all three are covered;
+  duetto and sinfonia solve no script and keep the window they had.
+* `final_seat.floored_compasses` raises the BOTTOM line's compass low to `body_floor - 7` -- 7 is
+  Bach's own maximum from step 1's measurement -- and `render_retrieved` hands that window to
+  `_octave_shift`. The legal seat set becomes the seats that respect the body's register;
+  `nearest_seat` still takes the one nearest the gather-chosen shift.
+* **The gather stays the TARGET and the floor is the WINDOW** (L017). They are not two aims: a
+  centre-relative marginal cannot state a floor, which is why the close could land exactly on its
+  mined gather target and still speak from under everything the piece had played.
+* No floored seat at all means the drawn gesture cannot be deployed in this body, and
+  `render_retrieved` throws, naming the circularity: the final is drawn BEFORE the register plan
+  exists (#0346 -- its span sizes the body), so the draw's own seatability filter cannot know the
+  floor. Over 32 pieces it never fired.
+
+**Why this is not the build that was reverted.** That one handed the floor to `_octave_shift`'s
+raise-only bass safety, which fires whenever the gesture dips below the floor at all -- so it
+lifted 11 already-compliant pieces an octave and no offender, and #0481's clamp then put the
+offenders back. A window is not a threshold: a close already inside it is not moved.
+
+| | before | after | Bach (n=82) |
+|---|---|---|---|
+| `under_floor` over Bach's max (+7) | **4 of 32** | **1 of 32** | 0 of 82 |
+| `under_floor` median | 0 | **-1** | **-1** |
+| toccata C/2 | +12, seam -20 | **+0, seam -8** | -- |
+| toccata Bb/1003 | +9, seam -9 | **-3, seam +3** | -- |
+| prelude C/1000 | +9, seam -5 | **-3, seam +7** | -- |
+| seam past Bach's own minimum (-19) | 3 of 32 | **2 of 32** | 0 of 82 |
+| pieces byte-identical | -- | **29 of 32** | -- |
+
+Error-clean before and after on every piece composed; **no piece gained or lost a fault** (toccata
+C/2 one warning both sides, Bb/1003 and prelude C/1000 none). The three moved pieces each moved by
+exactly one octave, Bach's own spacing intact.
+
+### What REMAINS, and it is one thing
+
+**toccata_prelude G/1004 still measures `under_floor` +9 with a seam of -22, and the floored window
+does not catch it** -- its current seat is legal under the bound. The reason is precise: its
+planned floor is **42** where the body realises **45**, so `42 - 7 = 35` leaves ten semitones of
+slack under the floor the piece actually held. The bound is only as tight as the plan's statement
+of the floor, and the script's per-bar window lows under-state it by up to that much (measured
+across the 25: -7 to +11 against the realised floor, the +11 being prelude Eb/5 in the other
+direction).
+
+So the remaining work is **not** a different seat mechanism -- it is a better plan-time statement
+of the body's floor, which is register-script work (`register_script_costs` / the frame), not
+cadence work. Two things it must not be: a tighter tolerance than Bach's +7 (dropping the slack to
+zero moves toccata G/1002, which is compliant at +6 -- the "moved the wrong ones" failure again),
+and a leap ceiling on the seam (refuted twice, above).
+
+**And the SEAM is a second bound the floor does not govern.** `prelude G/1002` sits at
+`under_floor` +2 -- its close is on the body's floor -- and is still arrived at by **-23**, because
+the body's LAST note is high. Two of 32 are past Bach's own minimum of -19 (toccata G/1004 -22,
+prelude G/1002 -23) against zero of 82 in the corpus. The template half cured its seam by grounding
+the close's ROOT and letting the approach follow; the retrieved gesture's internal shape is Bach's
+and cannot be re-seated note by note, so the retrieved seam is governed only by WHICH gesture is
+drawn and WHERE the body leaves its bass -- neither of which this change touches.
+
+#0407's CLIMB symptom still has no live repro, and `toccata_prelude --seed 2` -- its own seed, and
+the piece this change moves most -- is the required test case: it composes error-clean with its
+close raised an octave.
+
+### Blind Bob on the moved piece, and it is #0407's required test case (2026-09-21)
+
+`toccata_prelude C/2` -- the worst offender, the piece this change moves most, and #0407's own
+repro seed -- given to Bob blind, with one extra question: is the ENDING's register coherent with
+the register the piece has been living in?
+
+> **"Coherent. The close sounds from the band the piece has lived in.** The final sonority is C6
+> over C3, and both pitches are the piece's own... C3 is the most-used bass pitch in the piece:
+> bars 1, 5, 8, 10, 16, 19 (twice) and 22. The three-octave spread between them is no outlier
+> either -- the same span is already open at bar 8... Nor is the leap into it extreme: E5 at bar 21
+> up to F6 at bar 22 is thirteen semitones, against [eighteen and nineteen already in the body]."
+
+He also clears the #0407 CLIMB symptom on the same piece: *"Prominence, role stability and register
+separation all pass"*. So the required test case passes at the raised seat, which it could not have
+been asked at the old one.
+
+He returns **NOT FIT**, and every fault he names is separately tracked and untouched by this change:
+the lower voice is not a voice (*"69 of its 70 notes are eighths... it steps twice in 69 moves"* --
+**#0389**, word for word what he said of the template half), bars 10-12 replaying bars 1/2/4 verbatim
+(**#0415**), four raised sevenths that never reach F and a bar-13 E major that never delivers its A
+minor (the chord-quality draw, #0384/#0404), and the close abandoning the figure at bar 22 (WHICH
+gesture is drawn, the same gesture before and after this change). His own words on the close's notes:
+*"Registrally at home; gesturally homeless."* The register is this finding's; the gesture is not.

@@ -1417,6 +1417,27 @@ register instead:
 - Plan/render separation kept: the renderer reads the stamped `CadenceSpec.gather_target`, never a
   frame/script module (wiring test green). Deterministic (A005; the gather target is a seeded draw).
 
+**Phase 1b -- the BOUND the gather target cannot express (#0417, 2026-09-21).** The gather is a
+CENTRE-relative marginal (`mine_register_m5.VoiceM5.final_rel_home`: the close bar's centre against
+the body bars' mean), so a close can land exactly on it and still speak far below a floor the body
+never broke -- measured at +12 on `toccata_prelude C/2` and +9 on `toccata_prelude Bb/1003` and
+`prelude C/1000`, against a corpus whose close goes under at all in 10 movements of 82 and by at
+most +7. A marginal cannot reproduce a joint fact. So the seat gains a WINDOW beside its target:
+- `CadenceSpec.body_floor: int | None` (new field, default None) carries the lowest per-bar window
+  low the solved script gives the LOWER voice over bars 1..`body_bars` -- the plan's own statement
+  of the register the piece lived in. Stamped by `_stamp_close_handover` beside `gather_target`,
+  for a retrieved final only; None wherever no script was solved (duetto, sinfonia).
+- `final_seat.floored_compasses` raises the BOTTOM line's compass low to
+  `body_floor - _CLOSE_UNDER_FLOOR_MAX` (7, the corpus maximum), and `render_retrieved` hands that
+  window to `_octave_shift`. The legal seat set becomes the seats that respect the body's floor;
+  `nearest_seat` still takes the one nearest the gather-chosen shift, so **a close already inside
+  the window keeps the seat it has** -- 14 of 17 pieces byte-identical, the 3 offenders each moved
+  one octave to `under_floor` 0 / -3 / -3.
+- No floored seat means the drawn gesture cannot be deployed in this body: `render_retrieved`
+  throws (L030, "certify what you deploy"). The DRAW cannot pre-empt it -- the final is drawn
+  before the register plan exists (#0346: its span sizes the body) -- which is exactly why the
+  refusal is stated here and names that circularity.
+
 **Deviation from §6.2/§6.3 (recorded).** Phase 1 is an OCTAVE-SEAT toward the gather, NOT the
 variant-admission of §6.3 (re-draw `draw_retrieved_final` filtered by the final seam's reach row via
 the `cell_seats_spans` pattern). The octave-seat is the minimal mechanism that reaches the goal

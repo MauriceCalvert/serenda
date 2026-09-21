@@ -71,6 +71,20 @@ class CadenceSpec:
     # included, and the canon's degenerate path -- where the retrieved renderer
     # keeps the finding-0316 compass-floor seat.
     gather_target: "dict[int, int] | None" = None
+    # The BODY's own floor, as the plan states it: the lowest per-bar window the solved register
+    # script gives the lower voice over the body's bars (#0417). It is the bound Bach honours and
+    # the frame does NOT carry -- `gather` is a CENTRE-relative marginal (the close bar's centre
+    # against the body bars' mean, `mine_register_m5.VoiceM5.final_rel_home`), and a marginal
+    # cannot reproduce a joint fact: our close landed on the mined gather target and still spoke
+    # sixteen semitones under a floor the body had held for thirty-six bars. Over 82 two-voice
+    # Bach movements the close's lowest note sits a median ONE SEMITONE ABOVE the body's floor and
+    # goes under it at all in ten, by at most seven (`tools/probe_close_floor.py`). So it is a
+    # WINDOW the seat is chosen inside, never a second target competing with the gather.
+    # Stamped by `attach_register_plan` beside `gather_target`, for a RETRIEVED final only (the
+    # template close is floored by its own planner, cadence_planner_octaves). None wherever no
+    # script was solved -- every genre with no `register_slice`, duetto and sinfonia included --
+    # where the seat keeps the compass-only window it had.
+    body_floor:    "int | None" = None
 
 @dataclass(frozen=True)
 class DramaturgicArc:

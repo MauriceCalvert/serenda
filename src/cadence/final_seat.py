@@ -40,6 +40,42 @@ Line = tuple[tuple[object, object, int], ...]
 Compass = tuple[int, int]
 
 
+# How far under the BODY's own floor a close may still speak (#0417). Bach's two-voice close sits
+# a median ONE SEMITONE ABOVE the floor its body held, goes under it at all in 10 movements of 82,
+# and then by at most this many semitones (`tools/probe_close_floor.py`, n=82). So the floor is a
+# WINDOW bound and never a target: a close already inside it is not moved, and the register
+# handover's gather target still chooses where inside it the gesture sits.
+_CLOSE_UNDER_FLOOR_MAX: int = 7
+
+
+def floored_compasses(
+    *, compasses: tuple[Compass, ...], body_floor: int | None,
+) -> tuple[Compass, ...]:
+    """The seat window with its BOTTOM line floored at the body's own floor (#0417).
+
+    The window a retrieved final was seated in was the INSTRUMENT's -- "the instrument floor,
+    which is not a musical bound at all" -- so the close could speak far below a register the
+    piece had never visited (invention C/1009 went sixteen semitones under a floor its body had
+    held for thirty-six bars). Flooring the bottom line at `body_floor - _CLOSE_UNDER_FLOOR_MAX`
+    makes the legal set the seats that respect the register the body established; `nearest_seat`
+    then takes the one nearest the musically-chosen shift, so a close already inside the window
+    keeps the seat it has.
+
+    `body_floor` None -- a genre whose plan solves no register script, duetto and sinfonia
+    included -- leaves the window exactly as it was. `max` keeps it inside the compass, so a floor
+    below the instrument never WIDENS the window."""
+    if body_floor is None:
+        return compasses
+    lo, hi = compasses[-1]
+    floored: int = max(lo, body_floor - _CLOSE_UNDER_FLOOR_MAX)
+    assert floored <= hi, (
+        f"the planned body floor {body_floor} puts the close's window above the lower voice's "
+        f"own ceiling {hi}: the body is seated higher than the instrument can close under, which "
+        f"is a register-plan fault (the script's per-bar window lows) and not something the close "
+        f"may paper over")
+    return compasses[:-1] + ((floored, hi),)
+
+
 def _line_bounds(*, line: Line, delta_pc: int) -> tuple[int, int]:
     """The key-transposed line's lowest and highest MIDI, before any octave shift."""
     pitches: list[int] = [midi + delta_pc for _onset, _dur, midi in line]

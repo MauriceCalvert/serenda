@@ -737,10 +737,13 @@ set. This keeps the engine separate; the **planner** tells it what is acceptable
   `base.plan_spine` on `rhythmic_archetype == running`) attaches the drawn gesture to a
   `CadenceSpec.retrieved`; `weight`/`octaves`/`template` are unused on that path.
 - **Render** — `cadence_gesture_render.render_retrieved`: transpose by a pitch-class
-  delta and octave-seat the whole gesture as one (bass grounded at the compass floor),
-  Bach's own spacing and internal chromaticism preserved; the resolving note of each
-  voice is held to the barline. `render_cadence` branches to it when `spec.retrieved`
-  is set, before any template machinery; the #0150 reseat skips it (it self-grounds).
+  delta and octave-seat the whole gesture as one, Bach's own spacing and internal
+  chromaticism preserved; the resolving note of each voice is held to the barline.
+  `render_cadence` branches to it when `spec.retrieved` is set, before any template
+  machinery; the #0150 reseat skips it (it self-grounds). **The seat is no longer the
+  compass floor's**: it aims the frame's gather target (register_authority.md S4.5) and,
+  since #0417, is taken inside a window FLOORED at `CadenceSpec.body_floor` — the register
+  the body itself held — so the close cannot speak from under a floor the piece never broke.
 
 Non-running genres are untouched: with `running_subdivision=None` the stamped family of
 §7 is unchanged. **Open:** whether to extend retrieval past the running archetype, and

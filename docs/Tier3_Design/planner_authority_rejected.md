@@ -213,8 +213,18 @@ re-proposed needs new evidence, not a new argument.
 * **Realized-feedback seating** (a renderer reading predecessor notes to choose its seat).
   R2/A005 breach; it is `_thread_bar_octave` reborn — the tree's own tombstone names the
   pattern ("the repair IS the root cause").
+  **The one live instance is CLOSED** (#0518, 2026-09-21): the episode carrier's band endpoints
+  were read out of `all_notes` and now come from `driver_spans.planned_stamp_pitches` -- what the
+  adjacent entry and cadence specs themselves state. Six pieces byte-identical, so the seating the
+  ear approved is reproduced exactly; only the provenance moved.
 * **The cadence adopting the body's register.** Produces the unfloored ending ("no listener
   forgives it"); the close's lead-in walks TO the cadence register, never the reverse.
+  **Not to be confused with FLOORING the close at the body's floor** (#0417, 2026-09-21), which is
+  the opposite fact and the corpus's own: over 82 two-voice movements Bach's close sits a median
+  one semitone ABOVE the floor its body held, and goes under it at all in ten, by at most seven. A
+  close seated in the body's MIDDLE is what this refuses; a close that may not speak from BELOW
+  everything the piece played is a window, and the gather target still chooses where inside it the
+  gesture sits.
 * **Generalising `reseat_cadence_seams`.** Already condemned above (§2); the design deletes it.
 * **Tuned DP cost-weight ratios.** The register script's solve prices moves with co-equal unit
   costs or corpus-quantile costs only (`register_authority.md` §4.3); introducing a numeric

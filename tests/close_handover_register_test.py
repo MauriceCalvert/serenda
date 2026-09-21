@@ -11,9 +11,12 @@ Falsifiable pins for the two moving parts:
 from dataclasses import replace
 from fractions import Fraction
 
+import pytest
+
 from cadence.cadence_gesture_render import _octave_shift, render_retrieved
 from common.domain import CadenceSpec, RetrievedFinal
-from common.domain_register import ApexSpan, GatherSpec, HomeBand, RegisterFrame
+from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand, RegisterFrame,
+                                    RegisterScript)
 from common.testing.dto_builders import a_cadence_spec, a_plan, a_scoring
 from planner.register_driver_step import _stamp_close_handover
 
@@ -86,10 +89,19 @@ def _frame(*, gather: dict[int, int]) -> RegisterFrame:
         gather=GatherSpec(bars_from_end=3, target_by_voice=gather), home_shift=None)
 
 
+def _script(*, lo: int, bars: int = 8) -> RegisterScript:
+    """A flat script: every bar of both voices windowed, the lower voice floored at *lo*."""
+    return RegisterScript(
+        bars={0: tuple(BarWindow(target=70, lo=60, hi=84) for _ in range(bars)),
+              1: tuple(BarWindow(target=lo + 6, lo=lo, hi=lo + 24) for _ in range(bars))},
+        events=())
+
+
 def check_stamp_close_handover_stamps_a_retrieved_final() -> None:
     """The final retrieved cadence gains the frame's per-voice gather target."""
     plan = a_plan(genre="prelude", cadences=[_retrieved_cadence()])
-    out = _stamp_close_handover(plan=plan, frame=_frame(gather={0: 67, 1: 47}), scoring=a_scoring())
+    out = _stamp_close_handover(plan=plan, frame=_frame(gather={0: 67, 1: 47}),
+                                script=_script(lo=48), scoring=a_scoring())
     final = max(out.cadences, key=lambda c: c.bar)
     assert final.gather_target == {0: 67, 1: 47}, final.gather_target
 
@@ -97,7 +109,8 @@ def check_stamp_close_handover_stamps_a_retrieved_final() -> None:
 def check_stamp_close_handover_is_a_noop_on_a_template_final() -> None:
     """A template (non-retrieved) final is untouched -- its gather_target stays None."""
     plan = a_plan(genre="prelude", cadences=[a_cadence_spec(bar=8)])
-    out = _stamp_close_handover(plan=plan, frame=_frame(gather={0: 67, 1: 47}), scoring=a_scoring())
+    out = _stamp_close_handover(plan=plan, frame=_frame(gather={0: 67, 1: 47}),
+                                script=_script(lo=48), scoring=a_scoring())
     assert max(out.cadences, key=lambda c: c.bar).gather_target is None
     assert out is plan                                 # nothing rebuilt
 
@@ -105,7 +118,8 @@ def check_stamp_close_handover_is_a_noop_on_a_template_final() -> None:
 def check_stamp_close_handover_is_a_noop_when_the_frame_omits_a_voice() -> None:
     """A frame that does not cover both outer voices leaves the final unstamped (defensive)."""
     plan = a_plan(genre="prelude", cadences=[_retrieved_cadence()])
-    out = _stamp_close_handover(plan=plan, frame=_frame(gather={0: 67}), scoring=a_scoring())
+    out = _stamp_close_handover(plan=plan, frame=_frame(gather={0: 67}),
+                                script=_script(lo=48), scoring=a_scoring())
     assert max(out.cadences, key=lambda c: c.bar).gather_target is None
 
 
@@ -167,3 +181,57 @@ def check_the_ceiling_never_pushes_the_bass_under_its_floor() -> None:
         retrieved=r, delta_pc=0, bass_floor=_BASS_FLOOR, top_floor=_TOP_FLOOR,
         top_target=88, bass_target=33, top_ceiling=_TOP_CEILING)
     assert 33 + seated >= _BASS_FLOOR, seated          # the floor holds
+
+
+# ---- #0417: the close is seated inside the register the BODY held ---------------------------------
+
+def check_stamp_close_handover_stamps_the_bodys_floor() -> None:
+    """The final gains the lowest per-bar window low the script gives the lower voice over the
+    BODY's bars -- the bound `gather` (a centre-relative marginal) cannot express."""
+    plan = a_plan(genre="prelude", cadences=[_retrieved_cadence()])
+    out = _stamp_close_handover(plan=plan, frame=_frame(gather={0: 67, 1: 47}),
+                                script=_script(lo=48), scoring=a_scoring())
+    assert max(out.cadences, key=lambda c: c.bar).body_floor == 48
+
+
+def check_the_floored_window_lifts_a_close_that_speaks_under_the_body() -> None:
+    """The defect: the gesture is seated against the INSTRUMENT floor, so the close speaks far
+    below a register the body never broke. Floored at the body's own, it takes the next legal
+    seat up -- one whole octave, Bach's own spacing intact."""
+    scoring = a_scoring()
+    unfloored = render_retrieved(
+        spec=replace(_retrieved_cadence(gather_target={0: 67, 1: 47}), body_floor=None),
+        metre=(4, 4), scoring=scoring)
+    floored = render_retrieved(
+        spec=replace(_retrieved_cadence(gather_target={0: 67, 1: 47}), body_floor=60),
+        metre=(4, 4), scoring=scoring)
+    assert min(n.pitch for n in floored) - min(n.pitch for n in unfloored) == 12
+    assert min(n.pitch for n in floored) >= 60 - 7   # inside the corpus bound
+
+
+def check_a_close_already_inside_the_bodys_floor_is_not_moved() -> None:
+    """The must-reject: a floor the close already respects may not move it. This is what the
+    reverted build got wrong -- its raise-only safety lifted eleven already-compliant pieces an
+    octave and no offender."""
+    scoring = a_scoring()
+    spec = _retrieved_cadence(gather_target={0: 67, 1: 47})
+    without = render_retrieved(spec=replace(spec, body_floor=None), metre=(4, 4), scoring=scoring)
+    within = render_retrieved(spec=replace(spec, body_floor=40), metre=(4, 4), scoring=scoring)
+    assert [n.pitch for n in within] == [n.pitch for n in without]
+
+
+def check_a_final_with_no_seat_inside_the_bodys_floor_is_refused() -> None:
+    """The fixture it MUST reject: a floor so high that no whole-octave seat puts the gesture
+    under it and inside the compass. The draw could not have known the floor (it runs before the
+    register plan, #0346), so the gesture is refused here rather than squeezed in (L030)."""
+    spec = replace(_retrieved_cadence(gather_target={0: 67, 1: 47}), body_floor=80)
+    with pytest.raises(AssertionError, match="inside the register the body held"):
+        render_retrieved(spec=spec, metre=(4, 4), scoring=a_scoring())
+
+
+def check_a_body_floor_above_the_lower_voices_ceiling_is_refused() -> None:
+    """The second fixture it MUST reject: a floor so high that the window itself inverts. That is
+    a register-plan fault, named as one, rather than a silently clamped window."""
+    spec = replace(_retrieved_cadence(gather_target={0: 67, 1: 47}), body_floor=120)
+    with pytest.raises(AssertionError, match="above the lower voice's own ceiling"):
+        render_retrieved(spec=spec, metre=(4, 4), scoring=a_scoring())

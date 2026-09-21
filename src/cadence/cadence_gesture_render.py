@@ -18,7 +18,8 @@ Deterministic (A005): the same spec + scoring yields the same notes.
 
 from fractions import Fraction
 
-from cadence.final_seat import line_seat_shifts, nearest_seat, shared_seat_shifts
+from cadence.final_seat import (floored_compasses, line_seat_shifts, nearest_seat,
+                                shared_seat_shifts)
 from common.domain import CadenceSpec, Note, RetrievedFinal, Scoring
 from common import voice_layout
 from theory.harmony import MAJOR_SCALE_ST, MINOR_SCALE_ST, parse_key
@@ -195,13 +196,27 @@ def render_retrieved(
     # body -- an N-voice draw seats each voice independently in `_render_voice_line` and never reads
     # this shift. Computing the shared window anyway asked for a placement legal for every line AT
     # ONCE, which an N-voice gesture need not have and the draw never required of it; sinfonia C/1003
-    # and C/1008 aborted on exactly that. The compass is the CHECKER's (`voice_compass`, a keyboard's
-    # two hands unioned into their one body) -- the bound a `range` fault is measured against; the
-    # per-hand `sounding_*` values above stay the MUSICAL seat.
+    # and C/1008 aborted on exactly that.
+    #
+    # The window starts as the CHECKER's compass (`voice_compass`, a keyboard's two hands unioned
+    # into their one body) -- the bound a `range` fault is measured against (#0481) -- and is then
+    # FLOORED at the register the body held, where the plan states it (#0417). The instrument floor
+    # is not a musical bound at all, and against it the close was seated under everything the piece
+    # had sounded. The per-hand `sounding_*` values above stay the MUSICAL seat.
+    seat_window: tuple[tuple[int, int], ...] = floored_compasses(
+        compasses=voice_layout.body_compasses(scoring=scoring), body_floor=spec.body_floor)
+    assert not is_two_voice_frame or shared_seat_shifts(
+        lines=retrieved.lines, delta_pc=delta_pc, compasses=seat_window), (
+        f"no whole-octave seat puts this retrieved final ({retrieved.bwv}) inside the register "
+        f"the body held: floored window {seat_window} from a planned body floor of "
+        f"{spec.body_floor}. The final is drawn BEFORE the register plan exists (#0346, the span "
+        f"sizes the body), so the draw's own seatability filter could not know this floor -- the "
+        f"gesture must be rejected and another walked to, never squeezed in under the body "
+        f"(#0417, L030)")
     shift: int = _octave_shift(
         retrieved=retrieved, delta_pc=delta_pc, bass_floor=bass_floor, top_floor=top_floor,
         top_target=top_target, bass_target=bass_target, top_ceiling=top_ceiling,
-        compasses=voice_layout.body_compasses(scoring=scoring) if is_two_voice_frame else None)
+        compasses=seat_window if is_two_voice_frame else None)
     transpose: int = delta_pc + shift
 
     bl: Fraction = bar_length(metre=metre)

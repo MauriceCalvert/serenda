@@ -157,7 +157,7 @@ def attach_register_plan(*, plan, scoring: Scoring, brief, tracer,
     # measured on invention C/1000: the close sat on C4/G1 against a frame whose own gather targets
     # are 70/47, ten semitones below the body it had just left.
     plan = _stamp_close_handover(plan=replace(plan, register_script=result.script),
-                                 frame=result.frame, scoring=scoring)
+                                 frame=result.frame, script=result.script, scoring=scoring)
     if not plan.figurations:
         return plan
     targets, windows = _walk_targets(script=result.script, figurations=plan.figurations,
@@ -180,12 +180,36 @@ def _stamp_walk(*, gv, targets: tuple[int, ...], windows: tuple[tuple[int, int],
     return replace(gv, walk_targets=targets, walk_window=windows)
 
 
-def _stamp_close_handover(*, plan, frame: RegisterFrame, scoring: Scoring):
-    """Stamp the frame's per-voice gather target onto the final RETRIEVED cadence spec so the
-    retrieved-final renderer seats the close at the corpus close register (bass floored ~6 st
-    below home), an idiomatic drop from the body -- not the compass floor (register_authority.md
-    S4.5, S5 handover Phase 1). A no-op unless the final cadence is a retrieved gesture whose
-    outer voices the frame covers; template finals and off-frame voices are left untouched."""
+def _body_floor(*, script: RegisterScript, plan, voice: int) -> int | None:
+    """The BODY's floor as the PLAN states it (#0417): the lowest per-bar window low the solved
+    script gives *voice* over bars 1..`body_bars` -- the close is APPENDED past those, so this is
+    the register the piece lived in before it. None when the script windows none of them.
+
+    It is the bound the frame does not carry: `gather` is a centre-relative marginal (the close
+    bar's centre against the body bars' mean) and `home` is a band, so neither states a floor --
+    measured, the invention lower voice's `home` is 54-58 against realised body floors of 38-47,
+    while these window lows track the realised floor to a few semitones."""
+    lows = [w.lo for w in (script.window(voice=voice, bar=bar, bar_length=plan.bar_length,
+                                         onset=(bar - 1) * plan.bar_length)
+                           for bar in range(1, plan.body_bars + 1)) if w is not None]
+    return min(lows) if lows else None
+
+
+def _stamp_close_handover(*, plan, frame: RegisterFrame, script: RegisterScript,
+                          scoring: Scoring):
+    """Stamp the frame's per-voice gather target AND the body's own floor onto the final RETRIEVED
+    cadence spec.
+
+    The gather target is the close's REGISTER (register_authority.md S4.5, S5 handover Phase 1):
+    the corpus close register the gesture is seated toward, an idiomatic drop from the body rather
+    than the compass floor. The body floor is the BOUND that target cannot express (#0417): a
+    centre-relative marginal cannot reproduce the joint fact Bach honours, which is that the close
+    lands AT the body's floor and essentially never beneath it. One is the aim and the other is
+    the window it is taken inside, so they do not compete (L017).
+
+    A no-op unless the final cadence is a retrieved gesture whose outer voices the frame covers;
+    template finals are floored by their own planner (`cadence_planner_octaves`) and off-frame
+    voices are left untouched."""
     if not plan.cadences:
         return plan
     final = max(plan.cadences, key=lambda c: c.bar)
@@ -195,7 +219,8 @@ def _stamp_close_handover(*, plan, frame: RegisterFrame, scoring: Scoring):
     target = frame.gather.target_by_voice
     if layout.top not in target or layout.bass not in target:
         return plan
-    stamped = replace(final, gather_target=dict(target))
+    stamped = replace(final, gather_target=dict(target),
+                      body_floor=_body_floor(script=script, plan=plan, voice=layout.bass))
     cadences = [stamped if c is final else c for c in plan.cadences]
     return replace(plan, cadences=cadences)
 

@@ -556,7 +556,12 @@ and the one repair that could have caught the duetto bar-44 seam explicitly skip
 gestures. The design here is simply to **finish the §5 build**:
 
 - The **handover** carries the realized tail (last notes per voice, their registers) + the
-  frame's gather target.
+  frame's gather target — and, since #0417 (2026-09-21), the body's own FLOOR beside it. The
+  gather is a centre-relative marginal and cannot state a floor, so a close could land on its
+  target and still sound from below anything the piece had played; `CadenceSpec.body_floor`
+  (the script's lowest per-bar window low over the body) is the window the seat is taken inside,
+  never a second target. It is the same correction the template close took at `_FINAL_BASS_DROP`:
+  seat in the planned band, not in the instrument.
 - The **gather** (Bob Q4): the lead-in bars walk each voice from the tail's register to the
   cadence's — the lead-in's musical purpose *is* register reconciliation ("the drop is a
   conclusion, not an ambush"). The final bass drop to the low tonic stays — it is the idiom —
