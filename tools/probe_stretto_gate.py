@@ -40,13 +40,16 @@ from common.domain import GeneratedSubjectPair, IntervalPoint, VoiceEvent
 from theory.harmony_degrees import answer_pitch_levels, melodic_inversion
 from analysis.harmony.stretto_alignment import ALIGNED, align_verdict, note_placements
 from theory.metre import is_strong_beat_onset
+from subject_generator.subject_checker_pitch import diatonic_positions
 from subject_generator.subject_checker_voices import (
     CHECKER_CS_REGISTER,
     CHECKER_LEAD_REGISTER,
     build_voice_events,
+    checkpoint_positions,
     compute_interval_sequence,
     detect_parallel_faults,
     find_common_offsets,
+    has_diatonic_lockstep,
 )
 from subject_generator.subject_dcp_frame import PRIZES_MANIFEST
 from subject_generator.subject_dcp_render import pair_from_survivor
@@ -78,9 +81,11 @@ _VARIANTS: tuple[str, ...] = ("ruled", "prepared", "fourth")
 
 @dataclass(frozen=True)
 class Voice:
-    """One realised line plus the diatonic contour it was realised from (#0519)."""
+    """One realised line, the diatonic contour it was realised from (#0519), and that
+    contour's absolute diatonic positions (the unit the lockstep gate reads, #0509)."""
     events: list[VoiceEvent]
     levels: list[int]
+    positions: list[int]
 
 
 @dataclass(frozen=True)
@@ -256,6 +261,13 @@ def classify_offset(
     if detect_parallel_faults(
             points=points, treatment="stretto", key=key, stretto_offset=offset):
         return OffsetVerdict("parallel", (), Fraction(0), len(points))
+    if has_diatonic_lockstep(
+            points_a=checkpoint_positions(
+                events=leader.events, positions=leader.positions, common_offsets=common),
+            points_b=checkpoint_positions(
+                events=follower.events, positions=follower.positions,
+                common_offsets=common)):
+        return OffsetVerdict("lockstep", (), Fraction(0), len(points))
     strong: list[IntervalPoint] = _rejecting_strong(points=points, metre=metre)
     quality: Fraction = _quality_of(points=points, metre=metre, admitted=frozenset())
     if strong:
@@ -299,6 +311,8 @@ def _voice(
             degrees=list(degrees), pitch_levels=list(levels), durations=list(durations),
             onset_offset=offset, key=key, reference_reg=register, alterations=alteration),
         levels=list(levels),
+        positions=diatonic_positions(
+            degrees=list(degrees), pitch_levels=list(levels), key=key, register=register),
     )
 
 

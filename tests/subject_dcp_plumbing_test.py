@@ -140,3 +140,25 @@ def check_realised_direction_is_the_composed_direction() -> None:
     assert all(p.dir_a == -1 and p.dir_b == -1 for p in points[1:]), (
         [(p.dir_a, p.dir_b) for p in points]
     )
+
+
+def check_a_scale_strettoed_against_itself_is_refused_as_lockstep() -> None:
+    """#0509 end to end: a scalar subject delayed by a whole number of its own note values
+    cannot do anything but move in lockstep -- at check point k the follower sounds note k
+    and the leader note k+n of the same run, so the diatonic interval is n steps throughout.
+    It is arithmetic, not luck, and the certifier must refuse the offset.
+
+    Note the semitone class does NOT give it away: a two-octave-plus-a-second chain
+    alternates 25 and 26 semitones, classes 1 and 2, so `detect_parallel_faults` (which
+    keys on the PERFECT classes) sees nothing at all."""
+    from fractions import Fraction as F
+    from subject_generator.subject_dcp_stretto import evaluate_stretto_offset
+    degrees, levels = [1, 2, 3, 4, 5, 6, 7, 1], [0, 1, 2, 3, 4, 5, 6, 7]
+    durations = [F(1, 8)] * 8
+    r = evaluate_stretto_offset(
+        leader_degrees=degrees, leader_pitch_levels=levels, leader_durations=durations,
+        follower_degrees=degrees, follower_pitch_levels=levels, follower_durations=durations,
+        offset=F(1, 8), metre=(4, 4), key="C")
+    assert not r.viable, (
+        "a scale strettoed against itself one note value later is doubling, not counterpoint"
+    )

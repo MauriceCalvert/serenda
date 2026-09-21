@@ -6,6 +6,8 @@ from subject_generator.subject_checker_voices import (
     CHECKER_CS_REGISTER,
     CHECKER_LEAD_REGISTER,
     build_voice_events,
+    checkpoint_positions,
+    has_diatonic_lockstep,
     compute_interval_sequence,
     detect_parallel_faults,
     find_common_offsets,
@@ -273,3 +275,50 @@ def check_detect_no_fault_diminished_fifth() -> None:
         stretto_offset=None,
     )
     assert len(faults) == 0
+
+
+# ---------------------------------------------------------------------------
+# has_diatonic_lockstep (#0509, operator ruling 2026-09-21: REFUSE AT THREE)
+# ---------------------------------------------------------------------------
+
+def check_lockstep_rejects_three_points_at_one_diatonic_interval() -> None:
+    """MUST REJECT: three consecutive check points a constant diatonic interval apart,
+    both voices moving -- the chain of rising tenths Bob refused. Two points (one
+    parallel motion) is a normal consonance and must be admitted; three is doubling."""
+    rising_a, rising_b = [10, 11, 12], [0, 1, 2]
+    assert has_diatonic_lockstep(points_a=rising_a, points_b=rising_b)
+    assert not has_diatonic_lockstep(points_a=rising_a[:2], points_b=rising_b[:2]), (
+        "two points hold one interval across a single parallel motion; that is not doubling"
+    )
+
+
+def check_lockstep_admits_oblique_and_contrary_motion() -> None:
+    """MUST ADMIT: a voice holding while the other moves (the interval changes), a voice
+    held under a moving one at a constant interval only when nobody moves, and contrary
+    motion. A pedal and a suspension are oblique, so they can never trip this gate."""
+    assert not has_diatonic_lockstep(points_a=[10, 11, 12], points_b=[0, 0, 0]), "oblique"
+    assert not has_diatonic_lockstep(points_a=[10, 10, 10], points_b=[0, 0, 0]), (
+        "a held sonority is not motion, however long it lasts"
+    )
+    assert not has_diatonic_lockstep(points_a=[10, 11, 12], points_b=[0, -1, -2]), "contrary"
+
+
+def check_lockstep_run_resets_and_is_length_sensitive() -> None:
+    """A break in the chain resets the run: four points whose interval changes in the
+    middle carry two runs of two, and neither reaches three."""
+    assert not has_diatonic_lockstep(points_a=[10, 11, 13, 14], points_b=[0, 1, 2, 3])
+    assert has_diatonic_lockstep(points_a=[10, 11, 13, 14, 15], points_b=[0, 1, 2, 3, 4])
+
+
+def check_checkpoint_positions_read_the_sustaining_note() -> None:
+    """A check point falling inside a held note reads THAT note's position, so an oblique
+    pair reads as oblique rather than as a fresh attack."""
+    events = build_voice_events(
+        degrees=[1, 2], pitch_levels=[0, 1], durations=[Fraction(1, 2), Fraction(1, 2)],
+        onset_offset=Fraction(0), key="C", reference_reg=CHECKER_LEAD_REGISTER)
+    positions = diatonic_positions(
+        degrees=[1, 2], pitch_levels=[0, 1], key="C", register=CHECKER_LEAD_REGISTER)
+    got = checkpoint_positions(
+        events=events, positions=positions,
+        common_offsets=[Fraction(0), Fraction(1, 4), Fraction(1, 2), Fraction(3, 4)])
+    assert got == [positions[0], positions[0], positions[1], positions[1]], got

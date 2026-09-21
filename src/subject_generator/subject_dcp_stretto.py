@@ -13,8 +13,11 @@ plain fourth):
 - WEAK beats tolerate a costed passing dissonance: a tritone is fatal, a
   semitone/seventh is costed, everything else is fine.
 - An offset is VIABLE only if quality = consonant/total >= STRETTO_MIN_QUALITY,
-  the follower's first onset lands on a leader onset, and there is no parallel
-  perfect. A subject's stretto RICHNESS is scored (count + tightness + quality)
+  the follower's first onset lands on a leader onset, there is no parallel
+  perfect, and the two lines never hold ONE DIATONIC interval through three
+  consecutive check points while both move (#0509: that is doubling, and a
+  semitone-class test cannot see it, because a chain of tenths alternates 15
+  and 16 semitones). A subject's stretto RICHNESS is scored (count + tightness + quality)
   so the generator can prefer the most-strettoable subject.
 
 Constants are andante's (shared/constants.py): quality floor 0.6, tritone 6,
@@ -30,13 +33,16 @@ from fractions import Fraction
 
 from common.domain import VoiceEvent
 from theory.metre import is_strong_beat_onset
+from subject_generator.subject_checker_pitch import diatonic_positions
 from subject_generator.subject_checker_voices import (
     CHECKER_CS_REGISTER,
     CHECKER_LEAD_REGISTER,
     build_voice_events,
+    checkpoint_positions,
     compute_interval_sequence,
     detect_parallel_faults,
     find_common_offsets,
+    has_diatonic_lockstep,
 )
 
 # Semitone interval classes consonant on a STRONG beat: the INVERTIBLE
@@ -187,6 +193,19 @@ def evaluate_stretto_offset(
     )
     if detect_parallel_faults(
         points=points, treatment="stretto", key=key, stretto_offset=offset,
+    ):
+        return reject
+    if has_diatonic_lockstep(
+        points_a=checkpoint_positions(
+            events=events_leader, common_offsets=common,
+            positions=diatonic_positions(
+                degrees=list(leader_degrees), pitch_levels=list(leader_pitch_levels),
+                key=key, register=CHECKER_LEAD_REGISTER)),
+        points_b=checkpoint_positions(
+            events=events_follower, common_offsets=common,
+            positions=diatonic_positions(
+                degrees=list(follower_degrees), pitch_levels=list(follower_pitch_levels),
+                key=key, register=CHECKER_CS_REGISTER)),
     ):
         return reject
     consonant: int = 0

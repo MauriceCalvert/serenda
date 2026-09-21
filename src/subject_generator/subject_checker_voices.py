@@ -1,6 +1,8 @@
 """Voice-event construction, common-offset detection, interval sequence and
 parallel-fault detection -- the low-level counterpoint primitives shared by the
-treatment and cell-stretch checks.
+treatment and cell-stretch checks. Two faults live here: the perfect-interval one
+(semitone classes) and the DIATONIC lockstep run (#0509), which semitone classes
+cannot express at all.
 
 Moved out of subject_checker (M008 size split). `build_voice_events` since realises
 each line on its OWN composed contour rather than re-deriving one inside a register
@@ -17,6 +19,13 @@ _logger: logging.Logger = logging.getLogger(__name__)
 CHECKER_LEAD_REGISTER: tuple[int, int] = (60, 74)
 CHECKER_CS_REGISTER: tuple[int, int] = (43, 57)
 PERFECT_INTERVALS_MOD12: frozenset[int] = frozenset({0, 7})
+# LOCKSTEP: how many consecutive check points may hold ONE diatonic interval while both
+# voices move before the passage is doubling rather than counterpoint. THREE (operator
+# ruling 2026-09-21, #0509) -- the exact shape Bob refused, three tenths in a row: "the two
+# lines move in lockstep ... it sounds like one melody that has grown thicker". Four was
+# refused for missing that very piece; ranking it last instead of refusing was refused too,
+# because a lockstep stretto would then still be drawn whenever a piece had nothing better.
+LOCKSTEP_RUN_POINTS: int = 3
 
 
 def build_voice_events(
@@ -95,19 +104,71 @@ def find_common_offsets(
     return result
 
 
-def _find_sounding_event(
+def _sounding_index(
     events: list[VoiceEvent],
     onset: Fraction,
-) -> VoiceEvent:
-    """Find the unique event covering *onset*."""
-    matches: list[VoiceEvent] = [
-        ev for ev in events if ev.onset <= onset < ev.end
+) -> int:
+    """The index of the unique event covering *onset* (attacked there or sustaining)."""
+    matches: list[int] = [
+        i for i, ev in enumerate(events) if ev.onset <= onset < ev.end
     ]
     assert len(matches) == 1, (
         f"Expected exactly one event covering onset {onset}; "
         f"found {len(matches)}"
     )
     return matches[0]
+
+
+def _find_sounding_event(
+    events: list[VoiceEvent],
+    onset: Fraction,
+) -> VoiceEvent:
+    """Find the unique event covering *onset*."""
+    return events[_sounding_index(events=events, onset=onset)]
+
+
+def checkpoint_positions(
+    events: list[VoiceEvent],
+    positions: list[int],
+    common_offsets: list[Fraction],
+) -> list[int]:
+    """The DIATONIC position this voice sounds at each check point, attacked or sustained.
+
+    *positions* is the line's per-note diatonic positions
+    (`subject_checker_pitch.diatonic_positions`), which is the unit a semitone class cannot
+    express: a chain of tenths alternates 15 and 16 semitones and reads as three different
+    intervals, while its diatonic interval never moves (#0509)."""
+    assert len(events) == len(positions), (
+        f"events ({len(events)}) != positions ({len(positions)})"
+    )
+    return [
+        positions[_sounding_index(events=events, onset=t)] for t in common_offsets
+    ]
+
+
+def has_diatonic_lockstep(
+    points_a: list[int],
+    points_b: list[int],
+) -> bool:
+    """LOCKSTEP_RUN_POINTS consecutive check points holding ONE diatonic interval while
+    both voices MOVE -- doubling, not counterpoint (operator ruling 2026-09-21, #0509).
+
+    The interval is measured between two lines seated in different registers, so it carries
+    a constant anchor offset; only whether it CHANGES is read, and that offset cancels. Both
+    voices moving is implied rather than tested twice: if the interval is unchanged the two
+    voices moved by the same signed diatonic amount, so it suffices that one of them moved --
+    an oblique pair (one holding) resets the run, which is what makes a suspension or a pedal
+    innocent here."""
+    assert len(points_a) == len(points_b), (
+        f"check-point counts differ: {len(points_a)} vs {len(points_b)}"
+    )
+    run: int = 1
+    for k in range(1, len(points_a)):
+        held: bool = points_a[k] - points_b[k] == points_a[k - 1] - points_b[k - 1]
+        run = run + 1 if held and points_a[k] != points_a[k - 1] else 1
+        if run >= LOCKSTEP_RUN_POINTS:
+            return True
+    return False
 
 
 def compute_interval_sequence(
