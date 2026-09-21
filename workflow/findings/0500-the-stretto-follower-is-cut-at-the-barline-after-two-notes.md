@@ -588,3 +588,40 @@ Bob's own instruction, recorded verbatim so it is not softened: *"throw out the 
 and rebuild it -- not at a shorter delay, not at a longer one, but at a different pitch level, so
 the follower is a fourth or a sixth away from the leader and can actually be heard as a second
 voice."*
+
+## ROUTE 1 DOES NOT LIVE IN `episode_planner_gaps` (read 2026-09-21, `s/f0439-ep3`)
+
+The section above offers *"open the next span at a TIME rather than at a barline --
+`src/episode/episode_planner_gaps`"* as the reachable route. Read from inside that module, it is
+not: the gap finder is a CONSUMER of bar-valued plan data, not the place the unit is chosen.
+
+```python
+for entry in entries:
+    for b in range(entry.bar, entry.bar + entry.entry_bars):
+        covered.add(b)
+```
+
+`_find_gaps` takes `list[EntrySpec]` and `list[CadenceSpec]` and returns `(start_bar, bars)`
+pairs. Every term it reads is an integer bar on the plan -- `EntrySpec.bar`, `EntrySpec.entry_bars`
+(`src/common/domain_plan.py`, written by `src/planner/entry_planner_spans`), `CadenceSpec.bar` /
+`.bars`. Teaching it a time would mean an entry that states its footprint as a TIME, which is a
+change to `EntrySpec` and to the planner that fills it, and then to every consumer that takes a
+`(start_bar, bars)` gap back: `EpisodeSpec`'s own start and width, the harmonic windows, the
+checker's R016 spans. Nothing in `src/episode/` decides the unit; it only inherits it.
+
+That matches this finding's own root sentence -- *"the 2-voice path allocates territory in whole
+bars"* -- and sharpens where the change starts. It does not touch route 2 (`src/weave/`), which is
+still the structural answer.
+
+Two further consequences, both already implied by measurements above and worth stating so the
+route is not re-attempted piecemeal:
+
+- Even with a time-valued window, the entry must WRITE past its bar, and the write window
+  (`entry_renderer`'s `end = start + entry_bars * bar_length`, with the R016 asserts over it) and
+  the ruled leader continuation (`_emit_stretto`) are both in `src/entry/`. A gap finder alone
+  emits no notes.
+- **Half of all delayed entries are followed by another ENTRY**, not an episode (measured above,
+  three duetti, three of six). For those the episode planner is not even on the path, so a
+  time-valued episode window cannot be the whole fix by construction.
+
+No code written; `disposition` stays `open`.
