@@ -1,0 +1,21 @@
+# PRE-REGISTRATION: the R15 sequence-trio expectations E1-E5.
+#
+# `docs/Tier3_Design/prelude_voices.md` revision 4 sec 9 R15, sec 10 S0 "Sequence trio (R15)". Written
+# before the first run. THE DESIGN STATES NO BAND FOR R15, so these are the tool's own INFERENCE and they
+# say so; a miss is reported in `sequence_trio.yaml`, never tuned away. The verdict rule and every
+# definition stay in `tools/mine_sequence_trio.py`: those are the rules the CODE EXECUTES, and several are
+# built from its own constants (the 2-SE multiple, the device list), so a YAML copy could only drift.
+schema: nvoice_sequence_trio_preregistration
+version: 1
+basis: INFERENCE, written before the first run; the design states no band for R15
+expectations:
+- id: E1
+  expectation: fig13 precedence sequence bars 40-120 (INFERENCE).
+- id: E2
+  expectation: 'a lone OUTER runner in .40-.80 of fig13 sequence bars (fig3 overall: none .386, top .350, bass .131).'
+- id: E3
+  expectation: the register bass sounds the root at the downbeat in >= .60 of top-runner sequence bars.
+- id: E4
+  expectation: no option's signature is present in more than half the outer-runner sequence bars.
+- id: E5
+  expectation: the middle's modal class in outer-runner sequence bars is independent; shadow <= .30.

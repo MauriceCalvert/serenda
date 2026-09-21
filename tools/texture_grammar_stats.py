@@ -40,11 +40,12 @@ NEGATIVE_UNDECIDED = "not decidable at this n"
 
 
 def quantiles(values: Sequence[float], ps: Sequence[float] = QUANTILES_DEFAULT,
-              places: int = QUANTILE_PLACES) -> list[float] | None:
+              places: int | None = QUANTILE_PLACES) -> list[float] | None:
     """Linear-interpolation quantiles (the wf3 probes' `q`); None for no values. `places` is the calling table's
-    own rounding: note lengths in whole notes need finer places than semitone gaps do."""
+    own rounding: note lengths in whole notes need finer places than semitone gaps do, and `None` is UNROUNDED,
+    which is the register mine's own convention (`mine_register_common.quantiles` delegates here, #0524)."""
     assert all(0.0 <= p <= 1.0 for p in ps), f"quantiles: probabilities must lie in [0, 1], got {list(ps)}"
-    assert places >= 0, f"quantiles: places must be a non-negative number of decimals, got {places}"
+    assert places is None or places >= 0, f"quantiles: places must be a non-negative number of decimals or None, got {places}"
     xs = sorted(values)
     if not xs:
         return None
@@ -52,7 +53,8 @@ def quantiles(values: Sequence[float], ps: Sequence[float] = QUANTILES_DEFAULT,
     for p in ps:
         at = p * (len(xs) - 1)
         lo, hi = int(math.floor(at)), int(math.ceil(at))
-        out.append(round(xs[lo] + (xs[hi] - xs[lo]) * (at - lo), places))
+        got = xs[lo] + (xs[hi] - xs[lo]) * (at - lo)
+        out.append(float(got) if places is None else round(got, places))
     return out
 
 

@@ -61,7 +61,8 @@ from typing import Sequence
 import nvoice_corpus as nc
 import texture_grammar_stats as st
 from texture_grammar_clock import RANK_NAMES
-from texture_grammar_roles import KLASS_PRINCIPAL, KLASS_SECONDARY, PALETTE_METRES, Studied, klass_of
+from nvoice_rank import CLASS_PRINCIPAL, CLASS_SECONDARY   # the companion class has ONE home
+from texture_grammar_roles import PALETTE_METRES, Studied, klass_of
 from theory.metre import has_half_bar, is_strong_beat_onset
 
 POS_DOWNBEAT = "downbeat"
@@ -215,16 +216,16 @@ def _position_states(out: ArticulationCounts, s: Studied, b: int, t: float, pos:
 
 def _holders(states: dict[int, str], principal: int, secondary: int) -> str:
     held = [r for r in (principal, secondary) if states[r] in HOLD_STATES]
-    return "both" if len(held) == 2 else "neither" if not held else (KLASS_PRINCIPAL if held[0] == principal
-                                                                      else KLASS_SECONDARY)
+    return "both" if len(held) == 2 else "neither" if not held else (CLASS_PRINCIPAL if held[0] == principal
+                                                                      else CLASS_SECONDARY)
 
 
 def _exchange(out: ArticulationCounts, seat: str, runner: int, voices: int, states: dict[int, str],
               last_holders: str | None) -> str | None:
     """The hold exchange at N=3: the secondary's state given the principal's, and given who held at the previous position."""
     ranks = [r for r in range(voices) if r != runner]
-    principal = next(r for r in ranks if klass_of(r, runner, voices) == KLASS_PRINCIPAL)
-    secondaries = [r for r in ranks if klass_of(r, runner, voices) == KLASS_SECONDARY]
+    principal = next(r for r in ranks if klass_of(r, runner, voices) == CLASS_PRINCIPAL)
+    secondaries = [r for r in ranks if klass_of(r, runner, voices) == CLASS_SECONDARY]
     if len(secondaries) != 1 or principal not in states or secondaries[0] not in states:
         return None
     secondary = secondaries[0]

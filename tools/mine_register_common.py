@@ -28,6 +28,8 @@ from analysis.io.canonical_reader import load_movement
 from analysis.io.corpus_reader import Row, open_ro, voices
 from analysis.io.selection_source import solo_string_clause
 
+import texture_grammar_stats as st
+
 __all__ = [
     "open_ro", "Row", "TwoVoice", "strict_two_voice", "dedup_movements",
     "two_voice", "per_bar_centres", "per_bar_ceiling", "roles_by", "quantiles",
@@ -171,18 +173,18 @@ def per_bar_ceiling(rows: list[Row]) -> dict[int, int]:
 # --- small stats --------------------------------------------------------------
 
 def quantiles(values: Sequence[float], ps: Sequence[float]) -> list[float]:
-    """Linear-interpolated quantiles at fractions `ps` (empty -> nan list)."""
-    xs = sorted(values)
-    if not xs:
-        return [float("nan")] * len(ps)
-    out: list[float] = []
-    for p in ps:
-        if len(xs) == 1:
-            out.append(float(xs[0]))
-            continue
-        pos = p * (len(xs) - 1)
-        lo = int(pos)
-        frac = pos - lo
-        hi = min(lo + 1, len(xs) - 1)
-        out.append(float(xs[lo] + (xs[hi] - xs[lo]) * frac))
-    return out
+    """Linear-interpolated quantiles at fractions `ps`, UNROUNDED (empty -> nan list).
+
+    ONE implementation (#0524): the arithmetic is `texture_grammar_stats.quantiles`, which every S0 table is
+    already written with, and this is the M-tool CONTRACT over it -- unrounded, because the M1/M4/M5 rows of
+    `data/mined/preludes/register_frame.yaml` were measured that way and each caller rounds at its own place.
+
+    THE EMPTY CASE IS THE ONE THING THE TWO CONTRACTS DISAGREED ON, and the nan list is kept DELIBERATELY
+    rather than unified to the shared `None`. It is the weaker answer -- a nan propagates where a None would
+    stop -- but four M-tool callers already branch on their own emptiness (`... if values else [nan] * 3`)
+    and the unguarded ones would begin asserting where they now emit nan, which MOVES numbers in
+    `data/mined/preludes/`. That is a measurement change, not a tidy-up; make it when that slice is next
+    re-staged, and it is the last difference left between the two.
+    """
+    got = st.quantiles(values, ps, places=None)
+    return [float("nan")] * len(ps) if got is None else got

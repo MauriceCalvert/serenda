@@ -14,8 +14,9 @@ DEVICE RECOVERY is HEAD's, never re-implemented: `analysis.device.detect_slice.a
 then `nvoice_corpus.device_labels_from`'s most-specific precedence (`RULE_TEXT` states the rule).
 
 Every definition (`DEFINITIONS`) and the verdict rule (`VERDICT_RULE`) were written before the first run, with the
-expectations in `PREREGISTERED`. The design states no band for R15, so those expectations are this tool's INFERENCE,
-not design predictions; a miss is reported, never tuned away.
+expectations pre-registered in `data/mined/nvoice/sequence_trio_3v/preregistration.yaml`, which this tool READS
+(#0524: a prediction is data, not code -- the operator's 2026-09-18 ruling). The design states no band for R15, so
+those expectations are this tool's INFERENCE, not design predictions; a miss is reported, never tuned away.
 
   .venv\\Scripts\\python.exe tools\\mine_sequence_trio.py --db D:\\projects\\serenda\\corpus\\canonical.db
 """
@@ -39,7 +40,8 @@ from common.constants import PIECE_CONSONANT_SEMITONE_CLASSES, PIECE_PERFECT_SEM
 from theory.metre import is_strong_beat_onset
 
 import nvoice_corpus as nc
-from nvoice_rank import RANK_NAMES
+import nvoice_preregistration as pre
+from nvoice_rank import CLASS_PRINCIPAL, CLASS_RUNNER, CLASS_SECONDARY, RANK_NAMES
 import texture_grammar_stats as st
 
 TOPIC = "sequence_trio_3v"
@@ -48,12 +50,9 @@ SEQUENCE_DEVICES = ("D.sequence.up", "D.sequence.down")
 BASELINE_EXCLUDED = ("D.close", "D.solo", "D.pedal")   # a cadence, one voice, a held bass: not comparison texture
 STRATUM_SEQUENCE = "sequence"
 STRATUM_BASELINE = "baseline"
-# A007: the rank vocabulary has ONE home, `nvoice_rank`.
+# A007: the rank vocabulary AND the companion class have ONE home, `nvoice_rank`.
 CONFIG_NONE = "none"
 CONFIG_MULTI = "multi"
-CLASS_RUNNER = "runner"
-CLASS_PRINCIPAL = "principal"
-CLASS_SECONDARY = "secondary"
 CLASS_NO_LONE = "no_lone_runner"
 PAIR_RUNNER_PRINCIPAL = "runner_principal"
 PAIR_RUNNER_SECONDARY = "runner_secondary"
@@ -137,13 +136,25 @@ VERDICT_RULE = (
     f"corrected and recomputed (see `revisions`), with every verdict unchanged. Among supported options the data "
     f"favour the largest sequence share. None supported = no option is a distinguishable Bach sequence idiom in the "
     f"population, a negative result.")
-PREREGISTERED: Mapping[str, str] = {
-    "E1": "fig13 precedence sequence bars 40-120 (INFERENCE).",
-    "E2": "a lone OUTER runner in .40-.80 of fig13 sequence bars (fig3 overall: none .386, top .350, bass .131).",
-    "E3": "the register bass sounds the root at the downbeat in >= .60 of top-runner sequence bars.",
-    "E4": "no option's signature is present in more than half the outer-runner sequence bars.",
-    "E5": "the middle's modal class in outer-runner sequence bars is independent; shadow <= .30.",
-}
+# The E1-E5 expectations are DATA (#0524): `data/mined/nvoice/sequence_trio_3v/preregistration.yaml`, read
+# before anything is measured. The DEFINITIONS and the VERDICT_RULE above stay code -- those are the rules
+# this tool EXECUTES, and several are built from its own constants, so a YAML copy could only drift.
+REGISTRATION_SCHEMA = "nvoice_sequence_trio_preregistration"
+REGISTRATION_VERSION = 1
+_REGISTRATION_KEYS = (pre.SCHEMA_KEY, pre.VERSION_KEY, "basis", "expectations")
+_EXPECTATION_KEYS = ("id", "expectation")
+
+
+def preregistered(topic: str) -> dict[str, str]:
+    """E1-E5, in the file's order (the staged `preregistered_inference` keeps it). External data: checked."""
+    where = f"{nc.staged_dir(topic) / pre.REGISTRATION_FILE}"
+    body = pre.read(nc.staged_dir(topic), schema=REGISTRATION_SCHEMA, version=REGISTRATION_VERSION,
+                    keys=_REGISTRATION_KEYS)
+    rows = pre.rows(body, "expectations", keys=_EXPECTATION_KEYS, where=where)
+    assert rows, f"{where}: `expectations` is empty; the registration states E1-E5 or it is not a registration"
+    out = {pre.text(r, "id", where=where): pre.text(r, "expectation", where=where) for r in rows}
+    assert len(out) == len(rows), f"{where}: `expectations` repeats an id; each is stated once"
+    return out
 
 # R15's own option text against the signature this tool measured. The measured signature is the REGISTERED one and
 # stays the verdict's; where it is looser than the option text, the strict reading is measured beside it (below,
@@ -933,7 +944,7 @@ def main(argv: Sequence[str]) -> int:
     record = {"design": "docs/Tier3_Design/prelude_voices.md rev 4: sec 9 R15, sec 10 S0", "device_rule": RULE_TEXT,
               "definitions": dict(DEFINITIONS), "verdict_rule": VERDICT_RULE,
               "signature_divergence_from_r15_option_text": dict(SIGNATURE_DIVERGENCE),
-              "preregistered_inference": dict(PREREGISTERED), "revisions": list(REVISIONS),
+              "preregistered_inference": preregistered(ns.topic), "revisions": list(REVISIONS),
               "caveats": [nc.CAVEAT_0471],
               "populations": {pop.name: population_record(conn, ns.db, pop, pieces) for pop, pieces in runs}}
     out = nc.staged_dir(ns.topic)

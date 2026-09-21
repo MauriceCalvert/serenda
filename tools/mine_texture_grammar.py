@@ -14,18 +14,27 @@ sec 3.5, sec 4.3-4.8. Populations are `nvoice_corpus`'s pinned triples (never mo
 Device labels are read from each staged run through that run's OWN args.json feats (`nvoice_corpus`), never
 joined against live ids. The tables are measurements: a number outside its predicted band is written into
 `predictions.yaml` as out of band and is a HARD STOP for interpretation, never a reason to change a definition.
+
+THE PREDICTED BANDS ARE DATA, not code (#0524, the operator's 2026-09-18 ruling): each run reads its own
+`data/mined/nvoice/texture_<N>v/preregistration.yaml` through `nvoice_preregistration`, BEFORE the corpus is
+opened, and refuses a registration it does not implement. Editing sec 10 S0's predictions is no longer a code
+change. What stays code is what this tool EXECUTES -- the band test, the "no prediction" reference rule, the
+class tokens the staged tables are keyed by -- for the reason `nvoice_rank` states: every reader switches on
+those, so a YAML re-spelling could only drift.
 """
 from __future__ import annotations
 
 import argparse
 import sqlite3
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Mapping, Sequence
 
 import yaml
 
 import nvoice_corpus as nc
+import nvoice_preregistration as pre
 import texture_grammar_anchor as anc
 import texture_grammar_artic as ar
 import texture_grammar_clock as clk
@@ -46,8 +55,9 @@ YES, NO = "yes", "no"
 NO_PREDICTION = "no prediction"
 BAND_SLACK = 1e-9               # a share is staged to three places; a value this close to a bound is inside it
 LABEL_TOLERANCE, LABEL_STRICT = "tolerance", "strict"
-SOURCE_2V, SOURCE_3V = "sec 10 S0", "sec 10 S0 (revision 2)"
-SOURCE_2V_FACTS, SOURCE_3V_FACTS = "sec 3.5", "sec 3.2"
+# The design SECTION each row is quoted from is the registration's (`source_bands`, `source_design_values`);
+# this one is not, because sec 4.3's negative is a row the design states NO number for, so it is not a
+# pre-registered choice but a statement about what the design does not predict.
 SOURCE_NEGATIVES = "sec 4.3 (negative results)"
 DESIGN_NEGATIVE_ANCHOR = ("sec 4.3 carries 'runner changes not anchored to harmony' as a negative result and "
                           "records it as NOT YET MEASURED (the wf2 anchor.py port was owed); this row is that "
@@ -111,64 +121,66 @@ RESTAGED = {
     ],
 }
 
-# --- sec 10 S0's PRE-REGISTERED bands, written before the results were read: (low, high, the band as the
-# design writes it). A number outside its band is a hard stop for interpretation; a band is never moved to
-# admit a number, and nothing but the design edits this table.
+# --- sec 10 S0's PRE-REGISTERED bands and quoted design values: (low, high, the band as the design writes
+# it), read from `data/mined/nvoice/texture_<N>v/preregistration.yaml`. A number outside its band is a hard
+# stop for interpretation; a band is never moved to admit a number. The table was PYTHON until #0524, which
+# is the defect: nothing but the design edits it, and editing it must therefore not be a code change.
 Band = tuple[float | None, float | None, str]
-BANDS_2V: Mapping[str, Band] = {
-    "pooled_change": (0.30, 0.38, ".30-.38"),
-    "lone_top": (0.60, 0.67, ".60-.67"),
-    "attack_given_tie_legal_bass_runner": (0.40, 0.58, ".40-.58"),
-    "c_density_p50": (7.5, 8.5, "7.5-8.5"),
-}
-BANDS_3V: Mapping[str, Band] = {
-    "lone_owner_top": (0.58, 0.68, ".58-.68"),
-    "lone_owner_bass": (0.22, 0.32, ".22-.32"),
-    "lone_owner_mid": (0.09, 0.14, ".09-.14"),
-    "pooled_change": (0.18, 0.30, ".18-.30"),
-    "palette_middle_C": (0.65, 0.80, ".65-.80"),
-    "palette_middle_H": (0.12, 0.26, ".12-.26"),
-    "palette_middle_T": (None, 0.02, "<= .02"),
-    "downbeat_top|bass|C": (0.80, 0.93, ".80-.93"),
-    "downbeat_top|mid|H": (None, 0.35, "<= .35"),
-    "downbeat_bass|top|C": (0.40, 0.70, ".40-.70"),
-    "co_attack_over_chance": (None, 0.9, "<= 0.9"),
-}
+REGISTRATION_SCHEMA = "nvoice_texture_grammar_preregistration"
+REGISTRATION_VERSION = 1
+_REGISTRATION_KEYS = (pre.SCHEMA_KEY, pre.VERSION_KEY, "voices", "source_bands", "source_design_values",
+                      "bands", "design_values", "downbeat_design", "tie_legal_design", "pooled_change_design")
+_BAND_KEYS = ("low", "high", "as_written")
+_DOWNBEAT_KEYS = ("labels", "key", "design")
+_TIE_LEGAL_KEYS = ("seat", "rank", "design")
+_POOLED_KEYS = ("population", "design")
 
-# --- the design's own VALUES for the rows sec 10 S0 gave no band, quoted as sec 3.2 / sec 3.5 write them.
-# They are citations: `in_band` reads "no prediction" for every one of them, and a difference from a staged
-# number is a discrepancy to report, never a band to pass or fail.
-DESIGN_2V: Mapping[str, str] = {
-    "runner_set_shares": "top .425 bass .242 top+bass .229 none .105",
-    "per_piece_change": ".09/.32/.65, 5.38",
-    "press_change": ".346/.327",
-    "tenure_mean": "2.34/1.78",
-    "first_turn": "9/15",
-    "top_share_per_piece": ".46/.67/.84 (sec 3.5 '.46-.84')",
-    "roles_top_runs": "C .829 R' .112 H .033 T .026 (n=304)",
-    "roles_bass_runs": "C .630 R' .260 H .058 T .052 (n=173)",
-    "arcs_any": "fall .337 level .196 arch .185 rise .174",
-}
-DOWNBEAT_DESIGN_2V: tuple[tuple[str, str, str], ...] = (
-    (LABEL_TOLERANCE, "top|bass|principal|ALL|downbeat", ".929 (210/226)"),
-    (LABEL_TOLERANCE, "bass|top|principal|ALL|downbeat", ".789 (105/133)"),
-    (LABEL_STRICT, "bass|top|principal|ALL|downbeat", ".677"),
-)
-TIE_LEGAL_DESIGN_2V: Mapping[tuple[str, str], str] = {("top", "bass"): ".644", ("bass", "top"): ".488"}
-POOLED_CHANGE_DESIGN_2V: Mapping[str, str] = {"motion2": ".531", "inv2fig": ".337", "lute": ".007",
-                                              "plus850": "0 (0/29)"}
-DESIGN_3V: Mapping[str, str] = {
-    "runner_set_shares": "none .386 top .350 bass .131 mid .057 top+bass .041",
-    "roles_top_runs_fig3": "C/C .32 H/H .21 C/H .12 H/C .12 T/C .11 (n=179)",
-    "roles_top_runs_fig13": "C/C .40 C/H .15 H/C .15 T/C .13 (n=145)",
-    "press_change": ".20/.26",
-    "tenure_by_third": "3.22/1.90/1.76",
-    "adjacent_turns": "changes in 75/105",
-    "middle_tacet": "31/511",
-    "co_attack": ".438/.544 (all 14)",
-    "contour_any": "fall .412 level .353 arch .071 rise .047 (85 turns)",
-    "entry_offsets": "bass at 0 in 14/14; middle at 0 in 7, inside bar 1 in 5 (all 14)",
-}
+
+@dataclass(frozen=True)
+class Registration:
+    """One voice count's pre-registration. `bands` are PREDICTIONS; every other field is a design value
+    quoted with no band, whose row reads "no prediction" and whose difference from a staged number is a
+    discrepancy to report."""
+    voices: int
+    source_bands: str
+    source_design_values: str
+    bands: Mapping[str, Band]
+    design_values: Mapping[str, str]
+    downbeat_design: tuple[tuple[str, str, str], ...]
+    tie_legal_design: tuple[tuple[tuple[str, str], str], ...]
+    pooled_change_design: tuple[tuple[str, str], ...]
+
+
+def registration(voices: int) -> Registration:
+    """sec 10 S0's registration for this run, from the topic it stages into. External data: every key,
+    type and token is checked, and an unreadable registration stops the run before anything is measured."""
+    where = f"{nc.staged_dir(TOPIC[voices]) / pre.REGISTRATION_FILE}"
+    body = pre.read(nc.staged_dir(TOPIC[voices]), schema=REGISTRATION_SCHEMA, version=REGISTRATION_VERSION,
+                    keys=_REGISTRATION_KEYS)
+    assert body["voices"] == voices, (
+        f"{where}: registered for {body['voices']!r} voices, run at {voices}; each topic carries its own")
+    bands = pre.mapping(body, "bands", where=where)
+    return Registration(
+        voices=voices, source_bands=pre.text(body, "source_bands", where=where),
+        source_design_values=pre.text(body, "source_design_values", where=where),
+        bands={name: _read_band(row, where=f"{where}: bands.{name}") for name, row in bands.items()},
+        design_values=pre.strings(body, "design_values", where=where),
+        downbeat_design=tuple(
+            (pre.one_of(r, "labels", allowed=(LABEL_TOLERANCE, LABEL_STRICT), where=where),
+             pre.text(r, "key", where=where), pre.text(r, "design", where=where))
+            for r in pre.rows(body, "downbeat_design", keys=_DOWNBEAT_KEYS, where=where)),
+        tie_legal_design=tuple(
+            ((pre.text(r, "seat", where=where), pre.text(r, "rank", where=where)), pre.text(r, "design", where=where))
+            for r in pre.rows(body, "tie_legal_design", keys=_TIE_LEGAL_KEYS, where=where)),
+        pooled_change_design=tuple(
+            (pre.text(r, "population", where=where), pre.text(r, "design", where=where))
+            for r in pre.rows(body, "pooled_change_design", keys=_POOLED_KEYS, where=where)))
+
+
+def _read_band(row: object, *, where: str) -> Band:
+    got = pre.exact(row, _BAND_KEYS, where=where)
+    return (pre.bound(got, "low", where=where), pre.bound(got, "high", where=where),
+            pre.text(got, "as_written", where=where))
 
 
 def press_share(path: Path = BASE_RECIPES) -> float:
@@ -256,60 +268,60 @@ def _reference(measure: str, value: object, design: object, source: str) -> dict
             "in_band": NO_PREDICTION, "source": source}
 
 
-def predictions_two(results: Mapping[str, Mapping[str, object]]) -> list[dict[str, object]]:
+def predictions_two(results: Mapping[str, Mapping[str, object]], reg: Registration) -> list[dict[str, object]]:
     main = results["prel2fig"]
     clock = main["clock"]
     tol = main["articulation_runner_attacks_tolerance"]
-    rows = [_row("prel2fig pooled owner change", clock["owner_change"]["pooled_rate"], BANDS_2V["pooled_change"], SOURCE_2V),
-            _row("prel2fig lone top share", clock["lone_owner_shares"]["top"], BANDS_2V["lone_top"], SOURCE_2V)]
+    rows = [_row("prel2fig pooled owner change", clock["owner_change"]["pooled_rate"], reg.bands["pooled_change"], reg.source_bands),
+            _row("prel2fig lone top share", clock["lone_owner_shares"]["top"], reg.bands["lone_top"], reg.source_bands)]
     hits, n = legal_pooled(tol, "bass", "top", "tie_legal")
     rows.append(_row(f"prel2fig P(attack | tie legal, bass runner) [tolerance 1/48, full labels, runner-attack positions; "
-                     f"{hits}/{n}]", st.share(hits, n), BANDS_2V["attack_given_tie_legal_bass_runner"], SOURCE_2V))
+                     f"{hits}/{n}]", st.share(hits, n), reg.bands["attack_given_tie_legal_bass_runner"], reg.source_bands))
     for seat, rank in (("top", "bass"), ("bass", "top")):
         cell = main["density"].get(f"{seat}|{rank}|principal|C", {})
         q = cell.get("q10_50_90")
         rows.append(_row(f"prel2fig C density p50, {rank} companion under a {seat} runner (n={cell.get('n')})",
-                         None if q is None else q[1], BANDS_2V["c_density_p50"], SOURCE_2V))
+                         None if q is None else q[1], reg.bands["c_density_p50"], reg.source_bands))
     for rank, x in main["quotes_q0"]["by_companion_rank"].items():
         rows.append({"measure": f"prel2fig Q0 {rank} C near {x['near']['hits']}/{x['near']['n']} vs far window "
                                 f"{x['far_window']['hits']}/{x['far_window']['n']}",
                      "value": f"{x['near']['share']} vs {x['far_window']['share']}", "predicted_band": QUOTE_BAND_TEXT,
-                     "in_band": YES if x["near_at_most_far_window"] else NO, "source": SOURCE_2V})
-    return rows + references_two(results)
+                     "in_band": YES if x["near_at_most_far_window"] else NO, "source": reg.source_bands})
+    return rows + references_two(results, reg)
 
 
-def references_two(results: Mapping[str, Mapping[str, object]]) -> list[dict[str, object]]:
+def references_two(results: Mapping[str, Mapping[str, object]], reg: Registration) -> list[dict[str, object]]:
     main = results["prel2fig"]
     clock = main["clock"]
     tol, strict = main["articulation_runner_attacks_tolerance"], main["articulation_runner_attacks_strict"]
-    out = [_reference("prel2fig runner-set shares", clock["runner_set_shares"], DESIGN_2V["runner_set_shares"], SOURCE_2V_FACTS),
+    out = [_reference("prel2fig runner-set shares", clock["runner_set_shares"], reg.design_values["runner_set_shares"], reg.source_design_values),
            _reference("prel2fig per-piece change q10/50/90, X2/df", [clock["owner_change"]["per_piece_rate_q10_50_90"],
-                      clock["owner_change"]["x2_per_df"]], DESIGN_2V["per_piece_change"], SOURCE_2V_FACTS),
+                      clock["owner_change"]["x2_per_df"]], reg.design_values["per_piece_change"], reg.source_design_values),
            _reference("prel2fig before/after press change", [clock["late_shortening"]["pooled_early"]["rate"],
-                      clock["late_shortening"]["pooled_late"]["rate"]], DESIGN_2V["press_change"], SOURCE_2V_FACTS),
+                      clock["late_shortening"]["pooled_late"]["rate"]], reg.design_values["press_change"], reg.source_design_values),
            _reference("prel2fig tenure mean top/bass", [clock["tenure_by_owner"]["top"].get("mean"),
-                      clock["tenure_by_owner"]["bass"].get("mean")], DESIGN_2V["tenure_mean"], SOURCE_2V_FACTS),
+                      clock["tenure_by_owner"]["bass"].get("mean")], reg.design_values["tenure_mean"], reg.source_design_values),
            _reference("prel2fig first turn longer than later median", clock["late_shortening"]["first_turn_vs_later_median"],
-                      DESIGN_2V["first_turn"], SOURCE_2V_FACTS),
+                      reg.design_values["first_turn"], reg.source_design_values),
            _reference("prel2fig top share per piece q10/50/90", clock["top_share_per_piece_q10_50_90"],
-                      DESIGN_2V["top_share_per_piece"], SOURCE_2V_FACTS),
+                      reg.design_values["top_share_per_piece"], reg.source_design_values),
            _reference("prel2fig roles, top runs", main["roles"]["by_runner_seat"].get("top runs"),
-                      DESIGN_2V["roles_top_runs"], SOURCE_2V_FACTS),
+                      reg.design_values["roles_top_runs"], reg.source_design_values),
            _reference("prel2fig roles, bass runs", main["roles"]["by_runner_seat"].get("bass runs"),
-                      DESIGN_2V["roles_bass_runs"], SOURCE_2V_FACTS),
+                      reg.design_values["roles_bass_runs"], reg.source_design_values),
            _reference("prel2fig arcs ANY|ANY|all", main["arcs"]["table"].get("ANY|ANY|all", {}).get("shares"),
-                      DESIGN_2V["arcs_any"], SOURCE_2V_FACTS)]
-    for label, key, design in DOWNBEAT_DESIGN_2V:
+                      reg.design_values["arcs_any"], reg.source_design_values)]
+    for label, key, design in reg.downbeat_design:
         counts = tol if label == LABEL_TOLERANCE else strict
         cell = _staged(counts)["attack_share"].get(key, {})
         out.append(_reference(f"prel2fig downbeat attack {key} ({label})", [cell.get("attacks"), cell.get("n"), cell.get("share")],
-                              design, SOURCE_2V_FACTS))
-    for (seat, rank), design in TIE_LEGAL_DESIGN_2V.items():
+                              design, reg.source_design_values))
+    for (seat, rank), design in reg.tie_legal_design:
         out.append(_reference(f"prel2fig P(attack | tie legal) {rank} under a {seat} runner (tolerance, full)",
-                              st.share(*legal_pooled(tol, seat, rank, "tie_legal")), design, SOURCE_2V_FACTS))
-    for name, design in POOLED_CHANGE_DESIGN_2V.items():
+                              st.share(*legal_pooled(tol, seat, rank, "tie_legal")), design, reg.source_design_values))
+    for name, design in reg.pooled_change_design:
         out.append(_reference(f"{name} pooled owner change", results[name]["clock"]["owner_change"]["pooled_rate"],
-                              design, SOURCE_2V_FACTS))
+                              design, reg.source_design_values))
     return out + [_anchor_reference("prel2fig", main)]
 
 
@@ -322,49 +334,49 @@ def _anchor_reference(name: str, result: Mapping[str, object]) -> dict[str, obje
                       DESIGN_NEGATIVE_ANCHOR, SOURCE_NEGATIVES)
 
 
-def predictions_three(results: Mapping[str, Mapping[str, object]]) -> list[dict[str, object]]:
+def predictions_three(results: Mapping[str, Mapping[str, object]], reg: Registration) -> list[dict[str, object]]:
     rows: list[dict[str, object]] = []
     for name in ("fig3", "fig13"):
         r = results[name]
         owners = r["clock"]["lone_owner_shares"]
         for rank in RANK_NAMES_3V:
-            rows.append(_row(f"{name} lone-owner share {rank}", owners[rank], BANDS_3V[f"lone_owner_{rank}"], SOURCE_3V))
+            rows.append(_row(f"{name} lone-owner share {rank}", owners[rank], reg.bands[f"lone_owner_{rank}"], reg.source_bands))
         rows.append(_row(f"{name} pooled owner change", r["clock"]["owner_change"]["pooled_rate"],
-                         BANDS_3V["pooled_change"], SOURCE_3V))
+                         reg.bands["pooled_change"], reg.source_bands))
         mid = r["middle_given_top_runner_bass_companion"].get(rl.PALETTE_CELL, {"n": 0, "shares": {}})
         for role in PALETTE_ROLES:
             rows.append(_row(f"{name} palette middle {role} given a top runner + C bass (n={mid['n']})",
-                             mid["shares"].get(role, 0.0) if mid["n"] else None, BANDS_3V[f"palette_middle_{role}"],
-                             SOURCE_3V))
+                             mid["shares"].get(role, 0.0) if mid["n"] else None, reg.bands[f"palette_middle_{role}"],
+                             reg.source_bands))
         downbeat = r["downbeat_attack_palette_strict"]
         for key in DOWNBEAT_KEYS_3V:
             cell = downbeat.get(key, {})
             rows.append(_row(f"{name} downbeat attack {key} (palette, strict; {cell.get('attacks')}/{cell.get('n')})",
-                             cell.get("share"), BANDS_3V[f"downbeat_{key}"], SOURCE_3V))
+                             cell.get("share"), reg.bands[f"downbeat_{key}"], reg.source_bands))
         ratio = r["co_attack"]["ratio_observed_to_baseline"]
         rows.append(_row(f"{name} co-attack / chance (same-configuration baseline)", ratio,
-                         BANDS_3V["co_attack_over_chance"], SOURCE_3V))
-    return rows + references_three(results)
+                         reg.bands["co_attack_over_chance"], reg.source_bands))
+    return rows + references_three(results, reg)
 
 
-def references_three(results: Mapping[str, Mapping[str, object]]) -> list[dict[str, object]]:
+def references_three(results: Mapping[str, Mapping[str, object]], reg: Registration) -> list[dict[str, object]]:
     fig3, fig13 = results["fig3"], results["fig13"]
     return [
-        _reference("fig3 runner-set shares", fig3["clock"]["runner_set_shares"], DESIGN_3V["runner_set_shares"], SOURCE_3V_FACTS),
-        _reference("fig3 roles, top runs", fig3["roles"]["by_runner_seat"].get("top runs"), DESIGN_3V["roles_top_runs_fig3"], SOURCE_3V_FACTS),
-        _reference("fig13 roles, top runs", fig13["roles"]["by_runner_seat"].get("top runs"), DESIGN_3V["roles_top_runs_fig13"], SOURCE_3V_FACTS),
+        _reference("fig3 runner-set shares", fig3["clock"]["runner_set_shares"], reg.design_values["runner_set_shares"], reg.source_design_values),
+        _reference("fig3 roles, top runs", fig3["roles"]["by_runner_seat"].get("top runs"), reg.design_values["roles_top_runs_fig3"], reg.source_design_values),
+        _reference("fig13 roles, top runs", fig13["roles"]["by_runner_seat"].get("top runs"), reg.design_values["roles_top_runs_fig13"], reg.source_design_values),
         _reference("fig3 before/after press change", [fig3["clock"]["late_shortening"]["pooled_early"]["rate"],
-                   fig3["clock"]["late_shortening"]["pooled_late"]["rate"]], DESIGN_3V["press_change"], SOURCE_3V_FACTS),
+                   fig3["clock"]["late_shortening"]["pooled_late"]["rate"]], reg.design_values["press_change"], reg.source_design_values),
         _reference("fig3 tenure by turn-start third (means)", [fig3["clock"]["late_shortening"]["tenure_by_turn_start_third"][k].get("mean")
-                                                              for k in ("0", "1", "2")], DESIGN_3V["tenure_by_third"], SOURCE_3V_FACTS),
+                                                              for k in ("0", "1", "2")], reg.design_values["tenure_by_third"], reg.source_design_values),
         _reference("fig13 adjacent turns same modal vector", fig13["roles"]["adjacent_turns_same_modal_vector"],
-                   DESIGN_3V["adjacent_turns"], SOURCE_3V_FACTS),
-        _reference("fig3 middle tacet bars", fig3["presence"]["middle_tacet_bars_total"], DESIGN_3V["middle_tacet"], SOURCE_3V_FACTS),
+                   reg.design_values["adjacent_turns"], reg.source_design_values),
+        _reference("fig3 middle tacet bars", fig3["presence"]["middle_tacet_bars_total"], reg.design_values["middle_tacet"], reg.source_design_values),
         _reference("fig13 co-attack observed / baseline", [fig13["co_attack"]["observed"],
-                   fig13["co_attack"]["same_configuration_other_bar_baseline"]], DESIGN_3V["co_attack"], SOURCE_3V_FACTS),
+                   fig13["co_attack"]["same_configuration_other_bar_baseline"]], reg.design_values["co_attack"], reg.source_design_values),
         _reference("fig13 contour ANY|ANY|all", fig13["arcs"]["table"].get("ANY|ANY|all", {}).get("shares"),
-                   DESIGN_3V["contour_any"], SOURCE_3V_FACTS),
-        _reference("fig13 entry offsets per rank", fig13["entries"]["per_rank"], DESIGN_3V["entry_offsets"], SOURCE_3V_FACTS),
+                   reg.design_values["contour_any"], reg.source_design_values),
+        _reference("fig13 entry offsets per rank", fig13["entries"]["per_rank"], reg.design_values["entry_offsets"], reg.source_design_values),
         _anchor_reference("fig13", fig13),
         _anchor_reference("fig3", fig3),
     ]
@@ -461,6 +473,7 @@ def main(argv: Sequence[str]) -> int:
     ap.add_argument("--db", required=True, help="canonical.db (main checkout: corpus\\canonical.db)")
     ap.add_argument("--voices", type=int, choices=(2, 3), required=True)
     ns = ap.parse_args(argv)
+    reg = registration(ns.voices)   # the registration first, before anything is measured
     conn = nc.open_ro(ns.db)
     results, meta = run(conn, ns.db, ns.voices)
     out = nc.staged_dir(TOPIC[ns.voices])
@@ -468,7 +481,7 @@ def main(argv: Sequence[str]) -> int:
     for table in tables:
         _write(out, table, {name: _staged(r[table]) for name, r in results.items() if table in r})
     predict: Callable = predictions_two if ns.voices == 2 else predictions_three
-    rows = predict(results)
+    rows = predict(results, reg)
     _write(out, "non_trading", non_trading_class(results, "prel2fig" if ns.voices == 2 else "fig13"))
     _write(out, "negative_results", negative_results(results))
     _write(out, "predictions", {"hard_stop_rule": "a number outside its band is a hard stop for interpretation: report it, "

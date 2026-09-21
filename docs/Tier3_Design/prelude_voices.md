@@ -2,6 +2,23 @@
 
 ## 0. Status
 
+- **Revision 8 (2026-09-21). The PREDICTIONS left the code too (finding #0524), byte-neutrally.** The
+  2026-09-18 ruling moved which movements a measurement reads; it did not move what the design PREDICTED,
+  and the bands below were still python tables whose own comment said *"nothing but the design edits this
+  table"* -- which is the defect stated exactly, since editing them was a code change. Each S0 topic now
+  carries its own `data/mined/nvoice/<topic>/preregistration.yaml`, read BEFORE the corpus is opened and
+  refused if the tool does not implement it, following the pattern `quotes_4v` already set: the §10 S0
+  bands and the §3.2/§3.5 design values for `texture_2v` / `texture_3v`, the home / G3 / middle-dock bands
+  for `frame_ranks_2v` / `frame_ranks_3v`, R15's E1-E5 for `sequence_trio_3v`, and §3.4's own ten-cell
+  PRIOR under its own descriptor, `finals_census/prior_sec_3_4.yaml` (a prior is a previous measurement's
+  ANSWER, not a population, so it is not in `data/selection/`). **No measured value moved: every one of the
+  56 regenerated artefacts is byte-identical**, proved by deleting them and re-running each tool against a
+  baseline taken from the unchanged tools on the same corpus. What stays code is what the tools EXECUTE --
+  the band test, the verdict rule, the class tokens the staged tables are keyed by -- for the reason
+  `tools/nvoice_rank.py` states. Shared vocabulary folded with it: the companion class
+  `runner`/`principal`/`secondary` and §4.4's `principal_rank` rule had three homes and now have one
+  (`nvoice_rank`), and the p10/p50/p90 quantile had two implementations and now has one
+  (`texture_grammar_stats`, which `mine_register_common` delegates to unrounded).
 - **Revision 7 (2026-09-18). The SELECTION DATA left the code (operator ruling); P1 and P2 done; S0's corpus half built, its defects fixed and re-verified, uncommitted; all six S0 rulings taken; no src built.**
   - **Operator, 2026-09-18, verbatim:** *"tools
 voice_corpus is a huge hard-coded mess, this must be yaml data, not code, the follow-up aim is to make the entire engine n-voice capable for all genres. fix this first."* Done, and §10 S0 records it: **`data/selection/`** holds the pinned populations with the recipe that re-derives each, and the bar-role thresholds, selection families and named selections that judge a movement; `tools/nvoice_corpus.py` is a 26-statement FACADE over sixteen siblings, each under M008's cap, and its opt-out marker is gone. **No measured value moved** -- every population reproduces on its design bar count and every population row is field-for-field what it was, and 62 of the 66 staged artefacts are identical bar the corpus stamp, the other four differing only in a cite string, a finding number and the Q4 waiver's single spelling.
@@ -1710,7 +1727,11 @@ Each stage ends in ONE confirming action with its prediction written first. A fa
 
 **N=4:** deferred to S5-0 (ruling 3).
 
-**Predictions**
+**Predictions.** Every band below is PRE-REGISTERED DATA, not code (revision 8, #0524): it lives in the
+staged topic's own `preregistration.yaml`, and changing what this section predicts is an edit to that file.
+A number outside its band is a HARD STOP for interpretation, reported in `predictions.yaml` /
+`frame_ranks_report.yaml`; a band is never moved to admit a number.
+
 - N=2 ratification reproduces §3.5 within probe noise:
   - prel2fig pooled change .30-.38; lone top .60-.67;
   - P(attack | tie legal, bass runner) .40-.58;

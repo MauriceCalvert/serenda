@@ -48,3 +48,26 @@ def outer_pair(names: tuple[str, ...]) -> tuple[str, str]:
     """The outer ranks of a texture, whatever its voice count."""
     assert len(names) >= 2, f"an outer pair needs at least two ranks, got {names}"
     return names[0], names[-1]
+
+
+# --- the COMPANION CLASS: what a rank is called relative to the bar's runner -----------------------
+# One home, for the reason above (#0524): three S0 modules spelled these three strings and two of them
+# spelled `principal_rank`'s rule as well -- `texture_grammar_roles`, `mine_sequence_trio` and
+# `mine_companion_profile`, the last as a bare inline expression -- so sec 4.4's rule could have been
+# changed in one and not the others while every staged table stayed keyed by the same three names.
+CLASS_RUNNER = "runner"
+CLASS_PRINCIPAL = "principal"
+CLASS_SECONDARY = "secondary"
+
+
+def principal_rank(runner: int, voices: int) -> int:
+    """sec 4.4: the register bass unless it runs, else the top."""
+    assert 0 <= runner < voices, f"principal_rank: runner rank {runner} outside 0..{voices - 1}"
+    return voices - 1 if runner != voices - 1 else 0
+
+
+def companion_class(rank: int, runner: int, voices: int) -> str:
+    """The bar's runner, its principal, or a secondary. One vocabulary at every N."""
+    if rank == runner:
+        return CLASS_RUNNER
+    return CLASS_PRINCIPAL if rank == principal_rank(runner, voices) else CLASS_SECONDARY

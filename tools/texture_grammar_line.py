@@ -31,7 +31,8 @@ import texture_grammar_stats as st
 from common.constants_harmonic_grammar import MIN_SEVENTH_SPAN
 from texture_grammar_artic import ATTACK_TOLERANCE, POS_WINDOW, bar_positions
 from texture_grammar_clock import RANK_NAMES, runner_states, turns_of
-from texture_grammar_roles import KLASS_PRINCIPAL, KLASS_RUNNER, KLASS_SECONDARY, Studied, klass_of
+from nvoice_rank import CLASS_PRINCIPAL, CLASS_RUNNER, CLASS_SECONDARY   # the companion class has ONE home
+from texture_grammar_roles import Studied, klass_of
 from theory.chord_spelling import quality_pcs, quality_tone_pcs
 from theory.metre import is_compound_metre
 
@@ -126,7 +127,7 @@ def arcs(studied: Sequence[Studied], voices: int) -> dict[str, object]:
             "reversal_against_net": {"reversals": reversals[key][0], "turns_with_net": reversals[key][1],
                                      "share": st.share(*reversals[key])}}
     by_length = {(key[1], key[0]): dict(v) for key, v in shapes.items()
-                 if len(key) == 2 and key[1] != "all" and key[0] in (KLASS_PRINCIPAL, KLASS_SECONDARY)}
+                 if len(key) == 2 and key[1] != "all" and key[0] in (CLASS_PRINCIPAL, CLASS_SECONDARY)}
     return {"table": table,
             "backoff_shape_by_length_and_class": st.backoff_table(by_length, ("turn_length", "class"))}
 
@@ -348,7 +349,7 @@ def quality_carriers(studied: Sequence[Studied], voices: int) -> dict[str, objec
                 by_rank[(kind, span_vs_bar(w.end - w.onset, p.bar_len))]["+".join(names[r] for r in carriers) or NOBODY] += 1
                 if runner is None:
                     continue
-                order = (KLASS_RUNNER, KLASS_PRINCIPAL, KLASS_SECONDARY)
+                order = (CLASS_RUNNER, CLASS_PRINCIPAL, CLASS_SECONDARY)
                 label = "+".join(sorted({klass_of(r, runner, voices) for r in carriers}, key=order.index)) or NOBODY
                 by_bar[(kind, span_vs_bar(w.end - w.onset, p.bar_len), names[runner])][label] += 1
                 by_gate[(kind, span_vs_gate(w.end - w.onset), names[runner])][label] += 1

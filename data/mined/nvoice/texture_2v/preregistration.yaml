@@ -1,0 +1,69 @@
+# PRE-REGISTRATION: sec 10 S0's predicted bands and the design values quoted beside them.
+#
+# `docs/Tier3_Design/prelude_voices.md` revision 4 sec 10 S0 wrote these BEFORE the results were read.
+# `tools/mine_texture_grammar.py` reads this file and refuses one it does not implement; a number outside
+# its band is a HARD STOP for interpretation, reported in `predictions.yaml`, never a reason to move a band
+# or change a definition. NOTHING BUT THE DESIGN EDITS THIS FILE, and editing it is no longer a code change.
+#
+# `bands` are predictions: low/high (either may be null for a one-sided band) and the band as the design
+# writes it, which is what `predictions.yaml` quotes. `design_values` and the three list blocks are
+# CITATIONS of values the design states with no band: their rows read "no prediction", and a difference
+# from a staged number is a discrepancy to report, never a pass or a fail.
+schema: nvoice_texture_grammar_preregistration
+version: 1
+voices: 2
+source_bands: sec 10 S0
+source_design_values: sec 3.5
+bands:
+  pooled_change:
+    low: 0.3
+    high: 0.38
+    as_written: .30-.38
+  lone_top:
+    low: 0.6
+    high: 0.67
+    as_written: .60-.67
+  attack_given_tie_legal_bass_runner:
+    low: 0.4
+    high: 0.58
+    as_written: .40-.58
+  c_density_p50:
+    low: 7.5
+    high: 8.5
+    as_written: 7.5-8.5
+design_values:
+  runner_set_shares: top .425 bass .242 top+bass .229 none .105
+  per_piece_change: .09/.32/.65, 5.38
+  press_change: .346/.327
+  tenure_mean: 2.34/1.78
+  first_turn: 9/15
+  top_share_per_piece: .46/.67/.84 (sec 3.5 '.46-.84')
+  roles_top_runs: C .829 R' .112 H .033 T .026 (n=304)
+  roles_bass_runs: C .630 R' .260 H .058 T .052 (n=173)
+  arcs_any: fall .337 level .196 arch .185 rise .174
+downbeat_design:
+- labels: tolerance
+  key: top|bass|principal|ALL|downbeat
+  design: .929 (210/226)
+- labels: tolerance
+  key: bass|top|principal|ALL|downbeat
+  design: .789 (105/133)
+- labels: strict
+  key: bass|top|principal|ALL|downbeat
+  design: '.677'
+tie_legal_design:
+- seat: top
+  rank: bass
+  design: '.644'
+- seat: bass
+  rank: top
+  design: '.488'
+pooled_change_design:
+- population: motion2
+  design: '.531'
+- population: inv2fig
+  design: '.337'
+- population: lute
+  design: '.007'
+- population: plus850
+  design: 0 (0/29)

@@ -20,12 +20,10 @@ from typing import Mapping, Sequence
 
 import nvoice_corpus as nc
 import texture_grammar_stats as st
+from nvoice_rank import CLASS_PRINCIPAL, CLASS_SECONDARY, companion_class, principal_rank
 from texture_grammar_clock import RANK_NAMES, runner_states
 
 NO_DEVICE = "none"
-KLASS_RUNNER = "runner"
-KLASS_PRINCIPAL = "principal"
-KLASS_SECONDARY = "secondary"
 PALETTE_METRES: tuple[tuple[int, int], ...] = ((4, 4), (3, 4))   # sec 3.2's "palette" (prelude3's candidate metres)
 PALETTE_CELL = "palette_4-4_3-4"            # the pooled palette row's key, read by the sec 10 S0 band rows
 ENTRY_OFFSET_PLACES = 3     # an entry offset in BARS: three places name a 32nd of a 4/4 bar exactly enough
@@ -49,16 +47,10 @@ class Studied:
         return self.labels.get(bar_index, NO_DEVICE)
 
 
-def principal_rank(runner: int, voices: int) -> int:
-    """sec 4.4: the register bass unless it runs, else the top."""
-    assert 0 <= runner < voices, f"principal_rank: runner rank {runner} outside 0..{voices - 1}"
-    return voices - 1 if runner != voices - 1 else 0
-
-
 def klass_of(rank: int, runner: int, voices: int) -> str:
-    if rank == runner:
-        return KLASS_RUNNER
-    return KLASS_PRINCIPAL if rank == principal_rank(runner, voices) else KLASS_SECONDARY
+    """The companion class, from its ONE home (`nvoice_rank.companion_class`). Kept under this name because
+    the texture modules read it here; the RULE is stated once, in sec 4.4's own vocabulary module."""
+    return companion_class(rank, runner, voices)
 
 
 def _shares(counter: Mapping[str, int]) -> dict[str, object]:
@@ -127,7 +119,7 @@ def secondary_roles(studied: Sequence[Studied], voices: int) -> dict[str, object
             runner = state[0]
             principal = principal_rank(runner, voices)
             for rank in range(voices):
-                if klass_of(rank, runner, voices) != KLASS_SECONDARY:
+                if klass_of(rank, runner, voices) != CLASS_SECONDARY:
                     continue
                 key = (names[runner], s.piece.bars[b][principal].role, s.device(b))
                 counts[key][s.piece.bars[b][rank].role] += 1

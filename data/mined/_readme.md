@@ -25,6 +25,14 @@ re-derivation, its rejects, the bar-clock census and the criteria the run read. 
 PROOF, not the pin: the authored populations and criteria are `data/selection/` (a different file,
 confusingly with the same name -- see that folder's `_readme.md`), and this one is what the corpus
 said about them.
+A topic folder also holds its own AUTHORED inputs beside its measured outputs, and they are told apart by
+being read rather than written: `preregistration.yaml` is the design's PREDICTION for that run -- the §10
+S0 bands, the values §3.2/§3.5 quotes with no band, R15's E1-E5 -- read before the corpus is opened and
+refused if the tool does not implement it (`tools/nvoice_preregistration.py`), so editing what the design
+predicts is not a code change (#0524). `finals_census/prior_sec_3_4.yaml` is the one exception to the file
+NAME and says why in its header: it is a PRIOR, a previous measurement's answer kept so the census can
+state what it overturned, not a prediction and not a population. Neither belongs in `data/selection/`,
+which holds which movements a measurement READS and by what criteria.
 `_corpus/` is not a slice: its corpus-wide tables have their own `_readme.md`. Beside the
 pipeline's own files, three tools write into a slice folder: `tools/mine_prelude_journey.py`
 (`prelude_journey.yaml`), `tools/mine_prelude_cadence.py` (`prelude_interior_cadence.yaml`) and

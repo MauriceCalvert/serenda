@@ -120,6 +120,11 @@ DECIMALS = 3
 SPAN_QUANTILES = (0.10, 0.50, 0.90)
 DEVICE_SPUN = "spun_root_seat"
 DEVICE_PEDAL = "pedal_drone"
+# TWO vocabularies on purpose, and NOT a selector: this list is REPORTED once
+# (`devices_sharing_the_spun_root_seat`) and nothing is ever filtered by it. `D.*` are corpus device labels
+# (`nvoice_device_labels.DEVICE_PRECEDENCE`); `migration` is an engine BREAK EVENT kind
+# (`planner.break_grammar_vocabulary.EVENT_KINDS`), which shares the spun root seat and has no corpus label.
+# #0524 read it as a device selector matching nothing; it is not one, and saying so here is the fix.
 SPUN_DEVICES = ("D.trade", "D.imitate", "D.modulate", "migration")
 DEVELOPS = ("state", "descend", "ascend")
 STATE_DEVELOP = DEVELOPS[0]                 # the develop whose HEAD bar has no hard leash (joint cost)

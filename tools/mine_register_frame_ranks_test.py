@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -157,7 +158,7 @@ def check_both_readings_are_staged_and_share_one_a2_floor() -> None:
 
 
 def check_the_dock_fragility_is_measured_at_every_paired_floor() -> None:
-    rows = mr.dock_sign_fragility(_frames(), NAMES)
+    rows = mr.dock_sign_fragility(_frames(), NAMES, mr.registration(3))
     assert [r["paired_min_bars"] for r in rows] == list(mr.PAIRED_MIN_BARS_SENSITIVITY)
     assert [r["is_the_mined_floor"] for r in rows] == [f == mr.PAIRED_MIN_BARS for f in mr.PAIRED_MIN_BARS_SENSITIVITY]
     # each fixture piece holds 3 top-runner and 3 bass-runner bars: paired at floors 1 and 3, unpaired at 5
@@ -247,14 +248,19 @@ def check_the_dock_band_reads_its_share_at_the_measured_count() -> None:
     def summary(negative: int, n: int) -> dict[str, object]:
         return {"docks": {mr.DOCK_KEY:
                           {"median": -6.5, "n": n, "negative": negative, "positive": n - negative, "zero": 0}}}
-    assert mr.bands_3v(summary(5, 6), frames, NAMES)[0]["in_band"] == "yes"
-    assert mr.bands_3v(summary(4, 6), frames, NAMES)[0]["in_band"] == "no"
-    assert mr.bands_3v(summary(6, 7), frames, NAMES)[0]["in_band"] == "yes"
-    assert mr.bands_3v({"docks": {}}, frames, NAMES)[0]["in_band"] == "no"
+    reg = mr.registration(3)
+    assert mr.bands_3v(summary(5, 6), frames, NAMES, reg)[0]["in_band"] == "yes"
+    assert mr.bands_3v(summary(4, 6), frames, NAMES, reg)[0]["in_band"] == "no"
+    assert mr.bands_3v(summary(6, 7), frames, NAMES, reg)[0]["in_band"] == "yes"
+    assert mr.bands_3v({"docks": {}}, frames, NAMES, reg)[0]["in_band"] == "no"
+    # THE BAND IS DATA (#0524): a registration stating a stricter rule moves the verdict and nothing else does.
+    strict = replace(reg, dock_negative_of=7, dock_pieces=7)
+    assert mr.bands_3v(summary(5, 6), frames, NAMES, strict)[0]["in_band"] == "no"
+    assert strict.dock_band == "negative on >= 7 of 7 pieces"
 
 
 def check_the_dock_band_carries_its_paired_floor_fragility() -> None:
-    row = mr.bands_3v({"docks": {}}, _frames(), NAMES)[0]
+    row = mr.bands_3v({"docks": {}}, _frames(), NAMES, mr.registration(3))[0]
     assert [r["paired_min_bars"] for r in row["fragility"]] == list(mr.PAIRED_MIN_BARS_SENSITIVITY)  # type: ignore[union-attr]
     assert str(mr.PAIRED_MIN_BARS) in str(row["fragility_note"])
 
@@ -264,8 +270,14 @@ def check_the_two_voice_bands_fail_outside_their_ranges() -> None:
         row = {"G3_share_clear": g3}
         return {"ranks": {"top": {"bar_median_home_q": [0, top, 0]}, "bass": {"bar_median_home_q": [0, 54.0, 0]}},
                 "clearance": {"top runner / bass companion / ALL": row, "bass runner / top companion / ALL": row}}
-    assert [b["in_band"] for b in mr.bands_2v(summary(71.0, 0.95))] == ["yes"] * 4
-    assert [b["in_band"] for b in mr.bands_2v(summary(73.0, 0.89))] == ["no", "yes", "no", "no"]
+    reg = mr.registration(2)
+    assert [b["in_band"] for b in mr.bands_2v(summary(71.0, 0.95), reg)] == ["yes"] * 4
+    assert [b["in_band"] for b in mr.bands_2v(summary(73.0, 0.89), reg)] == ["no", "yes", "no", "no"]
+    # THE BANDS ARE DATA (#0524): a registration stating a wider home band admits the value it refused.
+    wide = replace(reg, home_band=(("top", 70.0, 74.0), ("bass", 53.0, 55.0)))
+    assert [b["in_band"] for b in mr.bands_2v(summary(73.0, 0.89), wide)] == ["yes", "yes", "no", "no"]
+    with pytest.raises(AssertionError, match="states no middle dock band"):
+        mr.bands_3v({"docks": {}}, _frames(), NAMES, reg)
 
 
 def check_the_emitted_frame_under_three_rows_is_refused_by_its_own_reader() -> None:

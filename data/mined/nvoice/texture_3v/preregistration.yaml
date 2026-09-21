@@ -1,0 +1,75 @@
+# PRE-REGISTRATION: sec 10 S0's predicted bands and the design values quoted beside them.
+#
+# `docs/Tier3_Design/prelude_voices.md` revision 4 sec 10 S0 wrote these BEFORE the results were read.
+# `tools/mine_texture_grammar.py` reads this file and refuses one it does not implement; a number outside
+# its band is a HARD STOP for interpretation, reported in `predictions.yaml`, never a reason to move a band
+# or change a definition. NOTHING BUT THE DESIGN EDITS THIS FILE, and editing it is no longer a code change.
+#
+# `bands` are predictions: low/high (either may be null for a one-sided band) and the band as the design
+# writes it, which is what `predictions.yaml` quotes. `design_values` and the three list blocks are
+# CITATIONS of values the design states with no band: their rows read "no prediction", and a difference
+# from a staged number is a discrepancy to report, never a pass or a fail.
+schema: nvoice_texture_grammar_preregistration
+version: 1
+voices: 3
+source_bands: sec 10 S0 (revision 2)
+source_design_values: sec 3.2
+bands:
+  lone_owner_top:
+    low: 0.58
+    high: 0.68
+    as_written: .58-.68
+  lone_owner_bass:
+    low: 0.22
+    high: 0.32
+    as_written: .22-.32
+  lone_owner_mid:
+    low: 0.09
+    high: 0.14
+    as_written: .09-.14
+  pooled_change:
+    low: 0.18
+    high: 0.3
+    as_written: .18-.30
+  palette_middle_C:
+    low: 0.65
+    high: 0.8
+    as_written: .65-.80
+  palette_middle_H:
+    low: 0.12
+    high: 0.26
+    as_written: .12-.26
+  palette_middle_T:
+    low: null
+    high: 0.02
+    as_written: <= .02
+  downbeat_top|bass|C:
+    low: 0.8
+    high: 0.93
+    as_written: .80-.93
+  downbeat_top|mid|H:
+    low: null
+    high: 0.35
+    as_written: <= .35
+  downbeat_bass|top|C:
+    low: 0.4
+    high: 0.7
+    as_written: .40-.70
+  co_attack_over_chance:
+    low: null
+    high: 0.9
+    as_written: <= 0.9
+design_values:
+  runner_set_shares: none .386 top .350 bass .131 mid .057 top+bass .041
+  roles_top_runs_fig3: C/C .32 H/H .21 C/H .12 H/C .12 T/C .11 (n=179)
+  roles_top_runs_fig13: C/C .40 C/H .15 H/C .15 T/C .13 (n=145)
+  press_change: .20/.26
+  tenure_by_third: 3.22/1.90/1.76
+  adjacent_turns: changes in 75/105
+  middle_tacet: 31/511
+  co_attack: .438/.544 (all 14)
+  contour_any: fall .412 level .353 arch .071 rise .047 (85 turns)
+  entry_offsets: bass at 0 in 14/14; middle at 0 in 7, inside bar 1 in 5 (all 14)
+downbeat_design: []
+tie_legal_design: []
+pooled_change_design: []

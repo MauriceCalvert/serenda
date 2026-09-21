@@ -20,6 +20,7 @@ import texture_grammar_anchor as anc  # noqa: E402
 import texture_grammar_artic as ar  # noqa: E402
 import texture_grammar_clock as clk  # noqa: E402
 import texture_grammar_line as ln  # noqa: E402
+import nvoice_rank as nr  # noqa: E402
 import texture_grammar_roles as rl  # noqa: E402
 import texture_grammar_stats as st  # noqa: E402
 
@@ -159,7 +160,7 @@ def check_late_shortening_is_supported_only_by_a_one_sided_sign_test_across_piec
 
 def check_the_principal_is_the_bass_unless_it_runs_and_a_runner_rank_must_exist() -> None:
     assert rl.principal_rank(0, 3) == 2 and rl.principal_rank(1, 3) == 2 and rl.principal_rank(2, 3) == 0
-    assert rl.klass_of(1, 0, 3) == rl.KLASS_SECONDARY and rl.klass_of(0, 2, 3) == rl.KLASS_PRINCIPAL
+    assert rl.klass_of(1, 0, 3) == nr.CLASS_SECONDARY and rl.klass_of(0, 2, 3) == nr.CLASS_PRINCIPAL
     assert rl.principal_rank(0, 2) == 1
     with pytest.raises(AssertionError):
         rl.principal_rank(3, 3)
@@ -198,12 +199,12 @@ def check_articulation_counts_a_striking_bass_and_a_legal_hold_under_a_running_t
     striking = _stream(2, [(b + i / 4, 1 / 4, 48) for b in range(3) for i in range(4)])
     studied = [rl.Studied(piece=_piece([top, striking]), labels={}, windows=_c_major(3))]
     counts = ar.articulation(studied, 2, ar.ATTACK_TOLERANCE, runner_attack_only=False)
-    assert counts.attack[("top", "bass", rl.KLASS_PRINCIPAL, nc.ROLE_COMPANION, "downbeat")] == [2, 2]
+    assert counts.attack[("top", "bass", nr.CLASS_PRINCIPAL, nc.ROLE_COMPANION, "downbeat")] == [2, 2]
     holding = _stream(2, [(float(b), 1.0, 48) for b in range(3)])
     studied = [rl.Studied(piece=_piece([top, holding]), labels={}, windows=_c_major(3))]
     counts = ar.articulation(studied, 2, ar.ATTACK_TOLERANCE, runner_attack_only=False)
-    assert counts.non_attack[("top", "bass", rl.KLASS_PRINCIPAL, "strong+window")] == {ar.STATE_TIE: 2}
-    assert counts.legal[("top", "bass", rl.KLASS_PRINCIPAL, nc.ROLE_HELD, ar.LEGAL_FULL, "tie_legal")] == [1, 3]
+    assert counts.non_attack[("top", "bass", nr.CLASS_PRINCIPAL, "strong+window")] == {ar.STATE_TIE: 2}
+    assert counts.legal[("top", "bass", nr.CLASS_PRINCIPAL, nc.ROLE_HELD, ar.LEGAL_FULL, "tie_legal")] == [1, 3]
 
 
 # ---- line and harmony ------------------------------------------------------------------------------------------------
@@ -480,7 +481,7 @@ def check_a_strong_beat_that_is_not_a_chord_window_start_never_enters_the_carry(
                              runner_attack_only=False)
     assert dict(counts.after_last_live_window_start_state) == {("top", "bass", "after_attack"): [2, 2]}, (
         "bars 1-3 are read, so only the downbeats of bars 2 and 3 have a window start before them")
-    assert counts.non_attack[("top", "bass", rl.KLASS_PRINCIPAL, ar.POS_STRONG)][ar.STATE_REST] == 3, (
+    assert counts.non_attack[("top", "bass", nr.CLASS_PRINCIPAL, ar.POS_STRONG)][ar.STATE_REST] == 3, (
         "the beat-3 rests are counted, and only kept out of the carry")
 
 
@@ -520,7 +521,7 @@ def check_quality_tone_carriers_are_read_per_window_and_nobody_is_a_carrier() ->
     assert table["windows_by_span"][ln.TONE_SEVENTH]["n"] == 2
     assert table["every_bar_by_rank"]["seventh|bar_or_longer"] == {"n": 2, "shares": {"bass": 0.5, "nobody": 0.5}}
     by_bar = table["lone_runner_bars_by_span_vs_bar"]["cells"]["seventh|bar_or_longer|top"]
-    assert by_bar["n"] == 2 and by_bar["observed"] == {rl.KLASS_PRINCIPAL: 0.5, ln.NOBODY: 0.5}
+    assert by_bar["n"] == 2 and by_bar["observed"] == {nr.CLASS_PRINCIPAL: 0.5, ln.NOBODY: 0.5}
     gate = table["lone_runner_bars_by_span_vs_min_seventh_span"]["cells"]
     assert sorted(gate) == ["seventh|longer_than_min_seventh_span|top"]
 

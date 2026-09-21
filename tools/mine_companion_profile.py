@@ -50,14 +50,13 @@ from planner.peer_rhythm_table import load_peer_rhythm_table
 from theory.metre import has_half_bar, is_strong_beat_onset
 
 import nvoice_corpus as nc
+from nvoice_rank import CLASS_PRINCIPAL, CLASS_SECONDARY, principal_rank
 from texture_grammar_stats import QUANTILES_DEFAULT, quantiles   # A007: ONE quantile definition for every S0 tool
 
 TOPIC = "companion_profile"
 OUTPUT_FILE = "companion_profile.yaml"
 PRELUDE_GENRE_FILE = "prelude.yaml"
 PALETTE_MODE = "major"            # read only by the close filter, which final_surface=None switches off
-CLASS_PRINCIPAL = "principal"
-CLASS_SECONDARY = "secondary"
 CLASS_ALL = "all"
 CLASSES = (CLASS_PRINCIPAL, CLASS_SECONDARY, CLASS_ALL)
 Z_95 = 1.96
@@ -232,7 +231,7 @@ def read_piece(piece: nc.NVoicePiece) -> list[VoiceBarRead]:
         runner = piece.lone_runner(bar)
         if runner is None:
             continue
-        principal = voices - 1 if runner != voices - 1 else 0
+        principal = principal_rank(runner, voices)   # sec 4.4's rule, from its ONE home (nvoice_rank)
         start, _ = piece.bar_span(bar)
         for rank in (r for r in range(voices) if r != runner):
             cell = piece.bars[bar][rank]

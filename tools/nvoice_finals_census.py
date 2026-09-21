@@ -1,6 +1,11 @@
 # lawcheck: M008 analysis/reporting tool -- the S0 finals census: a flat list of single-purpose measurements (draw census, vocabulary match, content resolution, gathered seat, holdability, residual quantiles) that build one report; cut at a statement count it scatters them away from the report they build
 """nvoice_finals_census -- prelude_voices.md sec 3.4 re-run on current master, and the S0 close census.
 
+THE PRIOR IS DATA (#0524, the operator's 2026-09-18 ruling): sec 3.4's own ten-cell table is read from
+`data/mined/nvoice/finals_census/prior_sec_3_4.yaml`, not typed here. It is a PRIOR, not a population -- a
+previous measurement's answer, kept so this census can state what it overturned -- so it has its own
+descriptor and does NOT belong in `data/selection/populations.yaml`, which holds what a measurement reads.
+
 Design: `docs/Tier3_Design/prelude_voices.md` revision 4 -- sec 3.4 (the retrieved-finals table, re-run after
 P2), sec 4.9 (the gathered N-line shift), sec 9 R8 (12-semitone hand span) / R10 (prelude3 metres) / R13
 (prelude4 in {4/4}), sec 10 S0 ("holdability of every candidate 3-line final at span 12; close residual
@@ -100,6 +105,7 @@ from typing import Any, Mapping, Sequence
 import yaml
 
 import nvoice_corpus as nc
+import nvoice_preregistration as pre
 import register_frame_ranks_load as rank_frame_load
 from analysis.io.paths import mined_dir
 from brief.brief_resolver_metre import metre_palette
@@ -223,12 +229,39 @@ RESTAGE_NOTES: tuple[str, ...] = (
     "harpsichord.yaml's own span of 10.")
 
 # sec 3.4 as the design states it (major, sub 1/16, variants 0..40, BEFORE P2): the prior this census re-runs.
-PRIOR_SEC_3_4: Mapping[tuple[int, str, tuple[int, int]], tuple[str, ...] | None] = {
-    (3, "major", (2, 4)): ("1087",), (3, "major", (3, 4)): ("1027", "916"),
-    (3, "major", (4, 4)): ("787", "789", "1087", "821", "854", "858"), (3, "major", (6, 8)): ("244",),
-    (3, "major", (3, 8)): ("988",),
-    (4, "major", (2, 4)): ("1087",), (4, "major", (3, 4)): None, (4, "major", (4, 4)): ("1087", "821", "862"),
-    (4, "major", (6, 8)): None, (4, "major", (3, 8)): None}
+# It is DATA -- `data/mined/nvoice/finals_census/prior_sec_3_4.yaml` -- and NOT a population (#0524): that file
+# carries a previous measurement's ANSWER, kept so the census can state what it overturned, and nothing selects
+# a movement from it. `data/selection/populations.yaml` holds what a measurement READS, which this is not.
+PRIOR_FILE = "prior_sec_3_4.yaml"
+PRIOR_SCHEMA = "nvoice_finals_prior"
+PRIOR_VERSION = 1
+_PRIOR_KEYS = (pre.SCHEMA_KEY, pre.VERSION_KEY, "cells")
+_PRIOR_CELL_KEYS = ("voices", "mode", "metre", "finals")
+PriorTable = Mapping[tuple[int, str, tuple[int, int]], tuple[str, ...] | None]
+
+
+def prior_sec_3_4() -> PriorTable:
+    """The sec 3.4 prior, keyed by cell. External data: every key, type and token is checked, and a repeated
+    cell is refused -- a prior that states one cell twice states neither."""
+    where = f"{nc.staged_dir(TOPIC) / PRIOR_FILE}"
+    body = pre.read(nc.staged_dir(TOPIC), schema=PRIOR_SCHEMA, version=PRIOR_VERSION, keys=_PRIOR_KEYS,
+                    file_name=PRIOR_FILE)
+    out: dict[tuple[int, str, tuple[int, int]], tuple[str, ...] | None] = {}
+    for row in pre.rows(body, "cells", keys=_PRIOR_CELL_KEYS, where=where):
+        voices = int(pre.number(row, "voices", where=where))
+        assert voices in VOICE_COUNTS, f"{where}: `voices` {voices} is not one this census draws {list(VOICE_COUNTS)}"
+        mode = pre.one_of(row, "mode", allowed=MODES, where=where)
+        metre, finals = row["metre"], row["finals"]
+        assert (isinstance(metre, list) and len(metre) == 2 and all(isinstance(x, int) for x in metre)), (
+            f"{where}: `metre` must be a [numerator, denominator] pair of integers, got {metre!r}")
+        assert finals is None or (isinstance(finals, list) and finals and all(isinstance(x, str) for x in finals)), (
+            f"{where}: `finals` must be a non-empty list of BWV numbers as TEXT, or null for a refused cell, "
+            f"got {finals!r}")
+        key = (voices, mode, (metre[0], metre[1]))
+        assert key not in out, f"{where}: cell {key} is stated twice; a prior states each cell once"
+        out[key] = None if finals is None else tuple(finals)
+    assert out, f"{where}: `cells` is empty; the prior states sec 3.4's table or it is not the prior"
+    return out
 R10_OPTIONS: Mapping[str, tuple[tuple[int, int], ...]] = {"a": ((4, 4),), "b": ((4, 4), (3, 4))}
 R10_CITE = "prelude3 metres: (a) {4/4}; (b) {4/4} + 3/4 if the pooled profile clears 100 bars (revision 2 R10 row)"
 S5_METRES: tuple[tuple[int, int], ...] = ((4, 4),)
@@ -636,10 +669,10 @@ def resolving_order(final: RetrievedFinal) -> str:
     return "crossed" if any(a < b for a, b in zip(ends, ends[1:])) else "unison"
 
 
-def cell_record(draws: CellDraws, library: Sequence[Mapping[str, Any]]) -> dict[str, object]:
+def cell_record(draws: CellDraws, library: Sequence[Mapping[str, Any]], prior_table: PriorTable) -> dict[str, object]:
     cell = draws.cell
     sampled_bwv = list(dict.fromkeys(library[i]["bwv"] for i in draws.sampled))
-    prior = PRIOR_SEC_3_4.get((cell.voices, cell.mode, cell.metre), "absent")
+    prior = prior_table.get((cell.voices, cell.mode, cell.metre), "absent")
     record: dict[str, object] = {
         "voices": cell.voices, "mode": cell.mode, "metre": metre_text(cell.metre), "drawable": draws.drawable,
         "pool": draws.pool, "draws_attempted_0_40": len(draws.sampled),
@@ -854,6 +887,7 @@ def source_agreement(residuals: Mapping[int, Mapping[str, Mapping[str, Any]]],
 
 
 def build(conn: sqlite3.Connection, *, genre: str, expected: Sequence[tuple[int, int]]) -> tuple[dict, dict]:
+    prior_table = prior_sec_3_4()   # the design's prior first, before anything is drawn
     merged = genre_inputs(genre)
     palette = renderable_palette(merged, expected)
     library = _library()
@@ -897,7 +931,7 @@ def build(conn: sqlite3.Connection, *, genre: str, expected: Sequence[tuple[int,
                     "sets": {v: {k: list(t) for k, t in sorted(targets[v].items())} for v in SEATED_VOICE_COUNTS},
                     "rank_compasses": {v: {model: [list(c) for c in rank_compasses(v, reach, model)]
                                            for model in COMPASS_MODELS} for v in SEATED_VOICE_COUNTS}},
-        "cells": [cell_record(d, library) for d in all_draws],
+        "cells": [cell_record(d, library, prior_table) for d in all_draws],
         "candidates": candidates,
         "residuals": {v: {model: {name: distribution(weighted_rows(all_draws, seatings, v), model, name, v)
                                   for name in targets[v]} for model in COMPASS_MODELS}

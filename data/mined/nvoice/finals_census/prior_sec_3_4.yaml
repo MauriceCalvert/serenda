@@ -1,0 +1,28 @@
+# THE PRIOR sec 3.4 states, which this census RE-RAN and in part overturned.
+#
+# `docs/Tier3_Design/prelude_voices.md` revision 4 sec 3.4 as the design writes it: the retrieved final per
+# (voices, mode, metre) at major, subdivision 1/16, variants 0..40, BEFORE P2. `tools/nvoice_finals_census.py`
+# reads this file and records `prior_sec_3_4` and `prior_agrees` per cell, which is the whole point of keeping
+# it. It was a ten-cell PYTHON table until #0524, which is the defect: it is the design's statement, so
+# editing it must not be a code change.
+#
+# THIS IS NOT A POPULATION, and that is why it is here and not in `data/selection/populations.yaml`. That
+# file holds which movements a measurement READS and by what criteria; these BWV numbers are a PREVIOUS
+# MEASUREMENT'S ANSWER, kept so the census can state what it overturned. Nothing selects a movement from
+# this file, and nothing may: a cell the census does not reach is simply absent from its report.
+#
+# `finals: null` = the design states the cell is REFUSED (no final is drawable). The census then agrees only
+# if it too refuses. A cell absent from this file is `prior_sec_3_4: absent` in the report, not a refusal.
+schema: nvoice_finals_prior
+version: 1
+cells:
+- {voices: 3, mode: major, metre: [2, 4], finals: ['1087']}
+- {voices: 3, mode: major, metre: [3, 4], finals: ['1027', '916']}
+- {voices: 3, mode: major, metre: [4, 4], finals: ['787', '789', '1087', '821', '854', '858']}
+- {voices: 3, mode: major, metre: [6, 8], finals: ['244']}
+- {voices: 3, mode: major, metre: [3, 8], finals: ['988']}
+- {voices: 4, mode: major, metre: [2, 4], finals: ['1087']}
+- {voices: 4, mode: major, metre: [3, 4], finals: null}
+- {voices: 4, mode: major, metre: [4, 4], finals: ['1087', '821', '862']}
+- {voices: 4, mode: major, metre: [6, 8], finals: null}
+- {voices: 4, mode: major, metre: [3, 8], finals: null}

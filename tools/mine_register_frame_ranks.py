@@ -50,6 +50,12 @@ design row is entitled to and what moved between them; the R7 ruling (a) vs (b) 
 Every band comparison is written into the report; a number outside its band is REPORTED, never tuned. The
 middle-dock band's sensitivity to PAIRED_MIN_BARS is measured beside it (`fragility`), never tuned into it.
 
+THE BANDS THEMSELVES ARE DATA (#0524, the operator's 2026-09-18 ruling): each run reads its own
+`data/mined/nvoice/frame_ranks_<N>v/preregistration.yaml` through `nvoice_preregistration`, BEFORE the corpus
+is opened, and refuses a registration it does not implement. Editing sec 10 S0's bands is no longer a code
+change. The clearance class boundary is NOT in that file and says why there: it defines the keys the staged
+tables carry, not a prediction, and both keys are now built from the one boundary.
+
 PRIVATE CROSS-MODULE READS, all into COMMITTED sibling tools this S0 branch may not edit (promotion owed,
 with the exact site): `mine_register_frame._dispersion` / `._ols` / `._seam_bound_rows`, `mine_register_m1
 ._voice`, `mine_register_m5._voice`, `mine_register_m4._bar_notes` / `._sequence_step` / `._exchanged`.
@@ -85,6 +91,7 @@ import mine_register_m1 as M1
 import mine_register_m4 as M4
 import mine_register_m5 as M5
 import nvoice_corpus as nc
+import nvoice_preregistration as pre
 import register_frame_ranks_load as rl
 from mine_register_common import quantiles
 from mine_register_frame import _dispersion, _ols, _seam_bound_rows
@@ -107,20 +114,25 @@ PAIRED_MIN_BARS_SENSITIVITY = (1, 3, 5)   # the floors the dock band is re-read 
 BAND_QUANTILES = (0.10, 0.50, 0.90)
 REACH_QUANTILES = (0.05, 0.95)
 FLOOR_QUANTILE = 0.10                # sec 4.5 A2 "mined p10"; R7(b) "a mined floor" read at the same p10
-# sec 10 S0's N=2 bands: "homes top 70-72, bass 53-55", per rank of RANK_NAMES[2]
-HOME_BAND_2V: Mapping[str, tuple[float, float]] = dict(zip(RANK_NAMES[2], ((70.0, 72.0), (53.0, 55.0))))
-G3_CLEAR_SHARE_MIN_2V = 0.90         # sec 10 S0: "G3 >= 8 share >= .90"
-DOCK_BAND_NEGATIVE_OF = 5            # sec 10 S0: "middle dock sign negative on >= 5 of 6 pieces"
-DOCK_BAND_PIECES = 6
+# sec 10 S0's BANDS are DATA (#0524): `data/mined/nvoice/frame_ranks_<N>v/preregistration.yaml`, read below.
+REGISTRATION_SCHEMA = "nvoice_frame_ranks_preregistration"
+REGISTRATION_VERSION = 1
+_REGISTRATION_KEYS = (pre.SCHEMA_KEY, pre.VERSION_KEY, "voices", "home_band", "g3_clear_share_min", "dock_sign")
+_HOME_BAND_KEYS = ("rank", "low", "high")
+_DOCK_KEYS = ("negative_of", "pieces")
 DOCK_MEASURE = "middle dock sign (mid under top runner minus under bass runner)"
 DOCK_KEY = "mid under top runner minus under bass runner (corpus3 dock)"   # the docks() row the band reads
-DOCK_BAND = f"negative on >= {DOCK_BAND_NEGATIVE_OF} of {DOCK_BAND_PIECES} pieces"
+# The clearance boundary stays CODE, deliberately, where the bands did not: it is not a prediction but the
+# DEFINITION of the two classes every staged table is KEYED by, and `nvoice_rank` states the rule for that
+# shape -- every reader switches on these names, so a YAML re-spelling could only drift. The two keys are
+# now BUILT from the boundary rather than typed beside it, which is the defect this carried (#0524): a
+# `C<=4` typed by hand could disagree with a 4 typed by hand, and nothing would have caught it.
 SPARSE_COMPANION_ATTACKS_MAX = 4     # sec 3.2 / 3.5 clearance classes C<=4 / C>4 (wf2 clear_by_role.py)
 GRID_DENOMINATOR = 4096              # Offset floats back to exact whole-note fractions (1/12 survives)
 DECIMALS = 3
 CLASS_ALL = "ALL"
-CLASS_SPARSE = "C<=4"
-CLASS_DENSE = "C>4"
+CLASS_SPARSE = f"C<={SPARSE_COMPANION_ATTACKS_MAX}"
+CLASS_DENSE = f"C>{SPARSE_COMPANION_ATTACKS_MAX}"
 UPPER_LABEL = "upper"                # register_frame.yaml's 2-role names
 LOWER_LABEL = "lower"
 RESTAGE_NOTE = ("2026-09-17 verifier-defect re-stage: both floors are now read on BOTH bar sets and keyed by the set, "
@@ -140,6 +152,51 @@ RESTAGE_NOTE_BY_VOICES: Mapping[int, str] = {
        "report only either way (C11).",
     3: "register_frame_ranks.yaml carries both readings under floors.<bar set>, and the middle-dock band carries its "
        "PAIRED_MIN_BARS fragility (bands[].fragility): the band passes at that floor only."}
+
+
+# --- the pre-registration ----------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Registration:
+    """sec 10 S0's bands for ONE voice count, read from that run's staged topic (#0524).
+
+    The halves are per-N and each is asserted present exactly where its run reads it: the home band and the
+    G3 share are the N=2 rows, the middle dock is the N=3 one. A registration carrying the other N's half
+    would be a registration for the other run."""
+    voices: int
+    home_band: tuple[tuple[str, float, float], ...]
+    g3_clear_share_min: float | None
+    dock_negative_of: int | None
+    dock_pieces: int | None
+
+    @property
+    def dock_band(self) -> str:
+        assert self.dock_negative_of is not None and self.dock_pieces is not None, (
+            f"the {self.voices}-voice registration states no middle dock band; it is sec 10 S0's N=3 row")
+        return f"negative on >= {self.dock_negative_of} of {self.dock_pieces} pieces"
+
+
+def registration(voices: int) -> Registration:
+    """This run's bands, read BEFORE the corpus is opened. External data: every key and type is checked."""
+    where = f"{nc.staged_dir(TOPIC_BY_VOICES[voices]) / pre.REGISTRATION_FILE}"
+    body = pre.read(nc.staged_dir(TOPIC_BY_VOICES[voices]), schema=REGISTRATION_SCHEMA,
+                    version=REGISTRATION_VERSION, keys=_REGISTRATION_KEYS)
+    assert body["voices"] == voices, (
+        f"{where}: registered for {body['voices']!r} voices, run at {voices}; each topic carries its own")
+    homes = tuple((pre.text(r, "rank", where=where), pre.number(r, "low", where=where),
+                   pre.number(r, "high", where=where))
+                  for r in pre.rows(body, "home_band", keys=_HOME_BAND_KEYS, where=where))
+    names = RANK_NAMES[voices]
+    stray = [rank for rank, _lo, _hi in homes if rank not in names]
+    assert not stray, f"{where}: home_band names ranks {stray} that are not this texture's {list(names)}"
+    dock = body["dock_sign"]
+    assert dock is None or isinstance(dock, dict), f"{where}: `dock_sign` must be a mapping or null, got {dock!r}"
+    checked = None if dock is None else pre.exact(dock, _DOCK_KEYS, where=f"{where}: dock_sign")
+    share = body["g3_clear_share_min"]
+    assert share is None or isinstance(share, float), f"{where}: `g3_clear_share_min` must be a share or null, got {share!r}"
+    return Registration(voices=voices, home_band=homes, g3_clear_share_min=share,
+                        dock_negative_of=None if checked is None else int(pre.number(checked, "negative_of", where=where)),
+                        dock_pieces=None if checked is None else int(pre.number(checked, "pieces", where=where)))
 
 
 # --- per-piece reading ------------------------------------------------------------------------------
@@ -758,30 +815,35 @@ def _share_text(share: float) -> str:
     return f"{share:.2f}".lstrip("0")
 
 
-def bands_2v(summary: Mapping[str, object]) -> list[dict[str, object]]:
+def bands_2v(summary: Mapping[str, object], reg: Registration) -> list[dict[str, object]]:
     ranks = summary["ranks"]
     clear = summary["clearance"]
     out = []
-    for rank, (lo, hi) in HOME_BAND_2V.items():
+    for rank, lo, hi in reg.home_band:
         home = ranks[rank]["bar_median_home_q"][1]  # type: ignore[index]
         out.append(_band(f"prel2fig per-piece home median, {rank} (rank schema)", home,
                          f"{lo:.0f}-{hi:.0f}", lo <= home <= hi))
     top, bass = RANK_NAMES[2][0], RANK_NAMES[2][-1]
     for runner, companion in ((top, bass), (bass, top)):
         share = clear[f"{runner} runner / {companion} companion / {CLASS_ALL}"]["G3_share_clear"]  # type: ignore[index]
+        floor = reg.g3_clear_share_min
+        assert floor is not None, "the N=2 registration must state g3_clear_share_min; it is sec 10 S0's row"
         out.append(_band(f"prel2fig G3 bar-median gap >= {FIGURATION_SUPPORT_CLEARANCE} share, {runner} runner", share,
-                         f">= {_share_text(G3_CLEAR_SHARE_MIN_2V)}", share >= G3_CLEAR_SHARE_MIN_2V))
+                         f">= {_share_text(floor)}", share >= floor))
     return out
 
 
-def _dock_ok(dock: Mapping[str, object]) -> bool:
+def _dock_ok(dock: Mapping[str, object], reg: Registration) -> bool:
     # The band names 6 pieces; the count of pieces with both lone states under R1 is measured, so the band is
     # read as its own share (5/6) at the measured count, and the count difference is reported, never tuned.
     n, negative = int(dock["n"]), int(dock["negative"])  # type: ignore[arg-type]
-    return n > 0 and negative >= math.ceil(DOCK_BAND_NEGATIVE_OF * n / DOCK_BAND_PIECES)
+    of, pieces = reg.dock_negative_of, reg.dock_pieces
+    assert of is not None and pieces is not None, (
+        f"the {reg.voices}-voice registration states no middle dock band; it is sec 10 S0's N=3 row")
+    return n > 0 and negative >= math.ceil(of * n / pieces)
 
 
-def dock_sign_fragility(frames: Sequence[PieceFrame], names: Sequence[str]) -> list[dict[str, object]]:
+def dock_sign_fragility(frames: Sequence[PieceFrame], names: Sequence[str], reg: Registration) -> list[dict[str, object]]:
     """The middle dock's sign counts at each PAIRED_MIN_BARS_SENSITIVITY floor.
 
     The dock is a within-piece pairing of two state homes, and a state home exists only above the paired
@@ -797,12 +859,13 @@ def dock_sign_fragility(frames: Sequence[PieceFrame], names: Sequence[str]) -> l
                 values.append(under_top - under_bass)
         signs = _signs(values)
         out.append({"paired_min_bars": floor, "is_the_mined_floor": floor == PAIRED_MIN_BARS,
-                    "median": _median(values), **signs, "in_band": "yes" if _dock_ok(signs) else "no"})
+                    "median": _median(values), **signs, "in_band": "yes" if _dock_ok(signs, reg) else "no"})
     return out
 
 
-def bands_3v(summary: Mapping[str, object], frames: Sequence[PieceFrame], names: Sequence[str]) -> list[dict[str, object]]:
-    fragility = dock_sign_fragility(frames, names)
+def bands_3v(summary: Mapping[str, object], frames: Sequence[PieceFrame], names: Sequence[str],
+             reg: Registration) -> list[dict[str, object]]:
+    fragility = dock_sign_fragility(frames, names, reg)
     passing = [row["paired_min_bars"] for row in fragility if row["in_band"] == "yes"]
     note = (f"the band's verdict depends on PAIRED_MIN_BARS: at the floors {list(PAIRED_MIN_BARS_SENSITIVITY)} it is "
             f"{[row['in_band'] for row in fragility]}, so it passes only at {passing}. The floor is the probe's "
@@ -810,10 +873,10 @@ def bands_3v(summary: Mapping[str, object], frames: Sequence[PieceFrame], names:
             f"reported as fragile to it.")
     dock = summary["docks"].get(DOCK_KEY)  # type: ignore[union-attr]
     if dock is None:
-        row = _band(f"fig13 {DOCK_MEASURE}", "no piece has both states", DOCK_BAND, False)
+        row = _band(f"fig13 {DOCK_MEASURE}", "no piece has both states", reg.dock_band, False)
         return [{**row, "fragility": fragility, "fragility_note": note}]
     value = f"negative {dock['negative']} of {dock['n']} pieces (positive {dock['positive']}, zero {dock['zero']}); median {dock['median']}"
-    row = _band(f"fig13 {DOCK_MEASURE}", value, DOCK_BAND, _dock_ok(dock))
+    row = _band(f"fig13 {DOCK_MEASURE}", value, reg.dock_band, _dock_ok(dock, reg))
     return [{**row, "fragility": fragility, "fragility_note": note}]
 
 
@@ -829,6 +892,7 @@ def main(argv: Sequence[str]) -> int:
     ap.add_argument("--db", required=True, help="canonical.db (main checkout: corpus\\canonical.db)")
     ap.add_argument("--voices", type=int, required=True, choices=sorted(RANK_NAMES))
     ns = ap.parse_args(argv)
+    reg = registration(ns.voices)   # the registration first, before anything is measured
     conn = nc.open_ro(ns.db)
     require_current_interpret(conn, ns.db)
     names = RANK_NAMES[ns.voices]
@@ -849,7 +913,8 @@ def main(argv: Sequence[str]) -> int:
         "seam_bounds": {name: _seam_bound_rows(tallies[name]) for name in names},
         "imitative_members_entry_unclassified": [f.piece.key.label for f in frames if f.context.imitative],
         "sensitivity": sensitivity,
-        "bands": bands_3v(summary, frames, names) if ns.voices == len(RANK_NAMES[3]) else bands_2v(summary),
+        "bands": (bands_3v(summary, frames, names, reg) if ns.voices == len(RANK_NAMES[3])
+                  else bands_2v(summary, reg)),
         "caveats": [nc.CAVEAT_0471]}
     if ns.voices == len(RANK_NAMES[2]):
         report["schema_vs_register_frame_yaml"] = schema_comparison(frames, names)
