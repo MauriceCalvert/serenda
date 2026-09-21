@@ -6,6 +6,7 @@ disposition: open
 scope: planner.register_frame_draw / register_script_costs / register_script_solve (the DP places each voice from its own marginal), data/mined/<slice>/register_frame.yaml (`gap_q`, mined and read by nothing)
 rules: [L003]
 blocked_by: []
+assignee: operator
 ---
 
 # The register frame mines Bach's inter-hand gap and then places each hand from its own marginal, so the one joint fact it measured is thrown away
@@ -29,6 +30,31 @@ exactly as Bach's own mine drops them (`tools/probe_hand_gap.py`, shipped with t
 **Master already reproduces Bach's whole distribution to within a semitone at every quantile, its
 spread included.** And seating the entries from the register plan moves every quantile 2-3
 semitones WIDER.
+
+### Re-measured 2026-09-21 on branch `s/f0516-apex`, and the round number was too kind
+
+Same sweep (C, G, Am, Dm x 1000-1002), n=11 -- `Am/1001` now refuses in the episode renderer
+(a voice crossing at bar 12 beat 3, #0472's class, L030, pre-existing and nothing to do with the
+register). Every median lands on the row above to 0.1, so n=11 and n=12 agree:
+
+| | p10 | p50 | p90 | spread |
+|---|---|---|---|---|
+| Bach, 15 inventions | 10.8 | 18.0 | 25.1 | 13.9 |
+| this branch (= master, docs-only), 11 inventions | 10.3 | 17.5 | 23.3 | 12.5 |
+| **master's signed error** | **-0.5** | **-0.5** | **-1.8** | **-1.4** |
+| #0520 one-rung's signed error | +2.2 | +1.8 | **+1.1** | **-0.3** |
+
+**"Within a semitone at every quantile" is NOT what the numbers say, and the correction matters.**
+Master is inside half a semitone at p10 and p50 and **1.8 semitones NARROW at p90** -- its top
+quantile is the one place it misses. And on the two statistics master misses by most, **#0520's
+plan-seated build is the CLOSER of the two**: p90 +1.1 against master's -1.8, within-piece spread
+-0.3 against master's -1.4. Master wins on total absolute error (2.8 vs 5.1 semitones over the
+three quantiles) and loses on the swing.
+
+So the measurement does not say "master is right and the plan is wrong". It says the two are 1-2
+semitones apart in opposite directions on a mined statistic neither of them was written to hit --
+which is the shape of a question the ear answers, not the arithmetic. See § *What the operator
+must decide*.
 
 ## The root
 
@@ -69,20 +95,64 @@ built and never wired (`DPSpan.event_target` has no production caller at all). A
 says *where* the hands close and *where* they open, and `gap_q` is what says how far.
 
 **Falsifiable half, and it already exists:** `tools/probe_hand_gap.py` against the slice's own
-`gap_q`. A register plan that governs the entry seat must reproduce p10/p50/p90 within about a
-semitone; master does, and #0520's build does not.
+`gap_q`. A register plan that governs the entry seat must reproduce p10/p50/p90 to about a
+semitone. Re-measured, that target is **already met at p10 and p50 by the thing the plan
+replaces**, and missed by 1.8 at p90 -- where the plan-seated build is the closer of the two. So
+the target exists and is falsifiable, but it does NOT rank the two candidates: see § *What the
+operator must decide*.
 
 ## Repro
 
+One output directory PER PIECE -- the probe globs `output/<prefix>_*` and reads one piece per
+directory, and it takes a label as its second argument:
+
 ```
-.venv\Scripts\python.exe tools\compose.py --genre invention --home-key C --seed 1000 --out output\f0521 --no-pdf --mechanical
-PYTHONPATH=. .venv\Scripts\python.exe tools\probe_hand_gap.py f0521
+.venv\Scripts\python.exe tools\compose.py --genre invention --home-key C --seed 1000 --out output\f0521_C1000 --no-pdf --mechanical
+(repeat over C, G, Am, Dm x seeds 1000-1002)
+set PYTHONPATH=. && .venv\Scripts\python.exe tools\probe_hand_gap.py f0521 master
 ```
 
-Compare against `data/mined/inventions/register_frame.yaml`'s `gap_q` rows.
+Compare against `data/mined/inventions/register_frame.yaml`'s `gap_q` rows (median the per-movement
+p10/p50/p90, which is what the probe does on our side).
 
 ## Why its own session
 
 It changes what the register authority is FOR on the imitative path: from placing two voices to
 placing a relationship. That is the event chain, it moves notes in every imitative genre, and it
 has a measurable target for the first time.
+
+## What the operator must decide
+
+**Nothing can start until this is answered, which is why this finding is `assignee: operator`.**
+
+**The question: is a plan-governed entry seat still wanted on the imitative path?**
+
+Why it is yours and not a session's. This finding's build item is the register EVENT chain
+(`DPSpan.event_target`, wired to nothing today), and the whole case for it was that obeying the
+register plan would fix the hands' spacing. The measurement removed that case:
+
+1. Bob's founding sentence -- *"nothing keeps the gap between the hands steady"* -- asks for
+   something **Bach does not do**. His gap swings ~14 semitones inside one invention.
+2. The thing the plan would REPLACE (the fault-ranked grid) already lands on Bach's `gap_q`
+   inside half a semitone at p10 and p50.
+3. What is left is 1-2 semitones at p90 and on the within-piece swing, in **opposite directions**
+   for the two candidates -- master too narrow, the plan-seated build too wide at the bottom and
+   better at the top.
+
+Building the event chain to close a 1-2 semitone gap on a mined statistic is exactly *"we're
+chasing statistics, not nice music"*, and a corpus gap is a diagnostic, never the work item. A
+session cannot rule itself out of that trap; only you can.
+
+**What you would hear, if you want the ear rather than the ruling.** One invention, B alone, no
+A/B: `invention C/1000` with its entries seated from the register plan (#0520's one-rung build
+exists on `s/w5-entryseat` and is explicitly NOT to be merged as built). The question that answers
+is the only one the numbers cannot: *does the register sound planned?* If it does not, the event
+chain buys nothing, S4's plan-governed entry seat should be dropped on the imitative path, and
+this finding closes `wontfix` -- the gap work is finished and W7's line work is where the gulf
+actually lives.
+
+**What is already done and needs nothing from you.** The measurement, the refutation of #0466's
+premise and of #0520's ruling, the falsifiable target and its instrument
+(`tools/probe_hand_gap.py`), and the doc drift: `register_script_solve`'s docstring,
+`register_authority.md` §7 item 8 and `register_authority_specs.md` §4.4 all claimed that "the
+steadiness the ear asks for comes from the SEAT obeying the plan (S4)" and no longer do.

@@ -1134,22 +1134,30 @@ the band; for an entry, the line.**
 
 **AND THE CORPUS REFUTES W5's OWN PREMISE (#0521, 2026-09-21).** The mined frame has carried the
 answer since S0 and nothing read it: `gap_q`, the per-bar distance between Bach's two hands, is
-p10 10.8 / p50 18.0 / p90 25.1 over the fifteen inventions, and **master reproduces it to within a
-semitone at every quantile** (10.3 / 17.5 / 23.3) with a matching within-piece spread. Bach's gap
-swings about fourteen semitones inside one piece. So "nothing keeps the gap between the hands
-steady" asks for something he does not do, and ours is not less steady than his -- while seating
-the entries from the plan moves every quantile 2-3 semitones WIDER. The root is that the frame
-mines the JOINT fact and the DP places each voice from its own MARGINAL. W5's remaining work is
-#0521's, it has a falsifiable target for the first time (`tools/probe_hand_gap.py` against the
-slice's own `gap_q`), and what Bob hears as a gulf is the LINES -- *"the two hands are being
-written against a shared chord rather than against each other"* -- which is W7's.
+p10 10.8 / p50 18.0 / p90 25.1 over the fifteen inventions, and **master reproduces it inside half
+a semitone at p10 and p50** (10.3 / 17.5), missing only at p90 (23.3, 1.8 narrow) and on the
+within-piece spread (12.5 against 13.9). Bach's gap swings about fourteen semitones inside one
+piece. So "nothing keeps the gap between the hands steady" asks for something he does not do, and
+ours is not less steady than his -- while seating the entries from the plan moves p10 and p50
+2 semitones WIDER. The root is that the frame mines the JOINT fact and the DP places each voice
+from its own MARGINAL. W5's remaining work is #0521's and it has a falsifiable target for the
+first time (`tools/probe_hand_gap.py` against the slice's own `gap_q`) -- but **the target does
+not rank the two candidates**: on the two statistics master misses by most, p90 and the spread,
+the plan-seated build is the closer of the two (+1.1 and -0.3 against -1.8 and -1.4). Closing a
+1-2 semitone gap on a mined statistic is "chasing statistics, not nice music", so #0521 is now
+`assignee: operator` for the direction ruling. And what Bob hears as a gulf is the LINES --
+*"the two hands are being written against a shared chord rather than against each other"* --
+which is W7's.
 
 Still blocked on, and measured rather than assumed: **#0518** — the certified arpeggio (330 of
 356 apportioned episode bar-voices) takes its register from the voice's REALISED arrival and
 departure pitches, the one seating `register_authority.md` §7 rejects by name, so an episode's
 window is not statable at plan time until that interpolation is planned from the DP's own chain.
-That is what the rest of **#0515** turns out to be. And **#0516** (one hand carries three
-different apexes: the arc's 78, the instrument's tessitura 84, the frame's drawn 85).
+That is what the rest of **#0515** turns out to be. **#0516 is NOT one of them any more** —
+closed `wontfix` 2026-09-21: the three apexes one hand carries (the arc's 78, the instrument's
+tessitura 84, the frame's drawn 85) are three JOBS and must not be unified, the drawn apex is
+already bounded by the compass, and the six residual 1-semitone breaches are a marginal edge on a
+mined number whose ceiling-or-target ruling belongs to S7.
 The S4 pre-code analysis W5 owes — what `_search_anchor_grid` buys besides register — is done and
 recorded in #0466.
 

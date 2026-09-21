@@ -867,10 +867,12 @@ escalation reference), **already-scheduled** (named stage), or **permanent revie
 10. **Placing each hand from its own marginal at all** -- which is what the DP does today. The
    frame mines `gap_q`, the per-bar joint distribution of the two hands, and reads only `home`,
    `apex`, `opening`, `gather`. Two marginals cannot reproduce a joint distribution: measured,
-   master's fault-ranked grid lands on Bach's `gap_q` to within a semitone at every quantile and
-   obeying the marginals moves every quantile 2-3 semitones wider (#0521). Not a rejected
-   alternative so much as a rejected DEFAULT -- it is what is in the tree, and #0521 is the
-   finding that replaces it.
+   master's fault-ranked grid lands on Bach's `gap_q` inside half a semitone at p10 and p50 and
+   1.8 NARROW at p90, while obeying the marginals moves p10/p50 about 2 semitones wider and p90
+   about 1 semitone CLOSER (#0521). So the target is real and falsifiable but does NOT rank the
+   two, which is why #0521 is `assignee: operator` for the direction ruling rather than ready
+   session work. Not a rejected alternative so much as a rejected DEFAULT -- it is what is in the
+   tree, and #0521 is the finding that would replace it.
 
 8. **A DP edge term pricing the change in the two voices' SEPARATION** — the literal reading of
    blind Bob's *"Nothing keeps the gap between the hands steady ... I hear no plan in the
@@ -880,10 +882,14 @@ escalation reference), **already-scheduled** (named stage), or **permanent revie
    hands round in opposite directions and the natural gap is 12. Holding it at 24 costs the
    upper voice a whole octave: on invention C/1000 the G area went from `(67, 55)` to
    `(79, 55)`, its bar-16 subject then sounded to 86 against an apex ceiling of 85, and the
-   plan became unprovable. **The gap is an outcome of where each hand lives, not an input**, and
-   the steadiness the ear asks for is the SEAT obeying the plan (S4) — not a constant in it. The
+   plan became unprovable. **The gap is an outcome of where each hand lives, not an input.** The
    negative result is written into `register_script_solve`'s docstring where the term would
-   otherwise be re-proposed.
+   otherwise be re-proposed. **Its consolation — "the steadiness the ear asks for is the SEAT
+   obeying the plan (S4)" — is itself refuted (#0521, same day):** master's fault-ranked grid
+   reproduces Bach's `gap_q` p10/p50/p90 to within a semitone and obeying the plan moves every
+   quantile 2-3 semitones wider, while Bach's own gap swings ~14 semitones inside one piece.
+   There is no steadiness for S4 to deliver, so S4 must be justified on something other than the
+   spacing (item 10).
 
 ---
 
@@ -1021,7 +1027,11 @@ M008/M009 govern the new modules (technique-named, ≤ 80 SLOC).
   DELAY selection and the E010 residual-fault report are kept (the delay dimension is the only
   in-context clang gate on a subject-vs-itself overlap); the `lead_drop` x `cs_anchor` octave
   dimensions, and the `crossing` / `muddy` / `inverted` tiebreakers that priced register
-  overlap, are what the plan replaces. Blocked on S3 (#0515) and on #0516's apex arithmetic. (This changes CS
+  overlap, are what the plan replaces. Blocked on S3 (#0515). **#0516's apex arithmetic no
+  longer blocks it** — settled and closed `wontfix` 2026-09-21: the drawn apex is bounded by the
+  compass, the arc's 78 / tessitura 84 / frame 85 are three jobs, and the residual six
+  1-semitone breaches are a marginal edge on a mined number whose ceiling-or-target ruling is
+  S7's. (This changes CS
   anchor selection too — flagged: it needs its own analysis of what, besides register, the
   grid was buying; that analysis is part of this stage, before code. Pre-mortem widening,
   2026-08-27: the grid ALSO owns **stretto delay selection** — `_stretto_delay_candidates` +

@@ -23,8 +23,15 @@ side of them the two hands round in opposite directions and the natural gap is 1
 there costs the upper voice a whole octave: on invention C/1000 the G area went from (67, 55) to
 (79, 55), and v0's bar-16 subject then sounded to 86 against an apex ceiling of 85 -- a plan the
 ladder could not prove and, after its first rung, nine seam-reach violations and a refused seed.
-The gap is an OUTCOME of where each hand lives, not an input. Steadiness comes from the seat
-obeying the plan, which is S4's work, not from pinning the plan's gap. The tie-break is the TOTAL lexicographic order (total_cost, seat-sum,
+The gap is an OUTCOME of where each hand lives, never an input. And the consolation that followed
+-- "steadiness comes from the seat obeying the plan, which is S4's work" -- is refuted too
+(#0521): measured against the mined slice's own `gap_q`, master already lands inside half a
+semitone of Bach at p10 and p50 and seating the entries from this plan moves both about two
+semitones WIDER, while Bach's own gap swings ~14 semitones inside one piece. There is no
+steadiness for the seat to deliver, and no reading of the gap -- as a cost here, or as a target
+at S4 -- is to be re-proposed off Bob's sentence alone.
+
+The tie-break is the TOTAL lexicographic order (total_cost, seat-sum,
 index-sum) -- all three additive, so Viterbi keeps optimal substructure and the result matches
 brute-force exactly (E005 property test). Deterministic, integer, RNG-free (A005). A tacet gap
 (a voice absent between two spans) has NO seam edge -- re-entry is an entry event, not a

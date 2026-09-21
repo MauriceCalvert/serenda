@@ -2,7 +2,7 @@
 id: 516
 slug: an-entry-line-sounds-above-the-frames-own-apex-ceiling
 severity: low
-disposition: open
+disposition: wontfix
 scope: planner.register_frame_draw (the drawn apex vs the hand's planning band), planner.register_script_costs (the entry span's candidates), subject_source_register_admits
 rules: [L003]
 blocked_by: []
@@ -83,5 +83,30 @@ never this (#0519).
 
 Low, and the arithmetic is now settled: the naming defect is fixed, the missing check was not
 missing, and the six rows are a marginal edge on a mined number that becomes gating only at S7.
-Left OPEN rather than closed because the rows themselves are still there and S7 will have to rule
-on whether a mined apex is a hard ceiling or a target -- but nothing downstream waits on it.
+
+## Resolution -- WONTFIX (2026-09-21, branch `s/f0516-apex`)
+
+Both of this finding's suspicions are measured WRONG, which closes it: a finding whose premise a
+measurement refutes is terminal, not re-framed in place (way_of_working.md § *When you find an
+issue*). Every claim above was re-read against the tree before closing, and each one holds:
+
+- `register_frame_draw._feasibility_violations` DOES check the drawn apex --
+  `if frame.apex.midi_by_voice[voice] > compass[voice][1]` -- against the right bound. The
+  harpsichord's right hand is `range: [53, 89]`, `tessitura_high: 84`, so the three numbers are
+  `53 + round(0.8 * 31) = 78`, `84` and the drawn `85`, and 85 sits inside the compass ceiling 89.
+  Nothing was missing.
+- The naming correction this finding claims as done IS in the tree:
+  `arc_planner.voice_register_apex`'s docstring no longer says "the SINGLE definition of the
+  apex"; it names all three and states that a per-consort filter and a per-piece ceiling **must
+  not be unified**.
+- The six rows reproduce. `invention C/1002 --mechanical` traces
+  `R1 Register frame [legacy]: ... apex v0=85` and three `apex_supremacy v0 bar {3,9,34}: seat 72
+  sounds [79,86], hi > apex 85`, at 0 checker errors. They are a 1-semitone breach of a MINED
+  statistic by a line the DP already prices against it (#0514) and cannot seat lower without
+  dropping a whole octave -- a marginal edge on a drawn number, not a musical fault, and not a
+  defect to fix.
+
+**What survives the close, and where it now lives.** The one live item was never this finding's
+own: S7 must rule whether a mined apex is a hard CEILING or a TARGET when the remaining ledger
+rows are promoted to throwing. That is S7's decision, so it is recorded in S7's own contract --
+`register_authority_specs.md` §8 -- rather than held open here. No code changed.

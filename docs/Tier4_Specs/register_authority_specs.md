@@ -372,7 +372,12 @@ def solve_register_script(*, frame: RegisterFrame, events: tuple[RegisterEvent, 
   sounds above `frame.apex.midi_by_voice`, for corridor-shaped voices only (a `late_singleton`
   is allowed to reach its apex inside the apex bars, §4.5). A PRICE, co-equal in semitones
   (D016), not a bound — a one-semitone breach can still be the cheapest seat and the report
-  names it (#0516). It becomes gating at S7.
+  names it. Settled 2026-09-21 (#0516, closed `wontfix`): the drawn apex IS bounded, by
+  `register_frame_draw._feasibility_violations` against the COMPASS ceiling (89 on the
+  harpsichord's right hand), which is the right bound — the arc's 78, the instrument's tessitura
+  84 and the frame's drawn 85 are three JOBS, not three values of one thing, and must not be
+  unified. The residual 1-semitone breaches stand; the ceiling-or-target ruling they need is
+  S7's and is recorded there (§8).
 - **An entry span covers every voice the entry SOUNDS**, not its lead alone: the pair is one
   register decision (#0466). The voice set is the entry's own `octaves` keys.
 - State = per-span placement VECTOR (one seat per sounding voice); 2-voice disjoint case
@@ -385,9 +390,15 @@ def solve_register_script(*, frame: RegisterFrame, events: tuple[RegisterEvent, 
   hands steady"*. Seats quantise to root octaves, so a gap can only be 12 or 24 while the mined
   homes are 15.5 apart; in a key whose roots fall either side the hands round in opposite
   directions and the natural gap is 12. Forcing 24 cost the upper voice a whole octave and put
-  its subject through the apex ceiling. The gap is an OUTCOME of where each hand lives; the
-  steadiness the ear asks for comes from the SEAT obeying the plan (S4), not from pinning the
-  plan's gap.
+  its subject through the apex ceiling. The gap is an OUTCOME of where each hand lives, never an
+  input. **And the follow-on claim — "the steadiness the ear asks for comes from the SEAT obeying
+  the plan (S4)" — is itself now REFUTED (#0521, 2026-09-21):** measured against the slice's own
+  `gap_q`, master's fault-ranked grid already lands inside half a semitone of Bach at p10 and p50
+  (1.8 narrow at p90), and seating the entries from the plan moves p10/p50 about 2 semitones
+  WIDER. There is no steadiness for S4 to deliver — Bach's own gap swings ~14 semitones inside
+  one piece — so S4 must be justified on something other than the spacing. The residual 1-2
+  semitones point in opposite directions for the two candidates, so the statistic cannot rank
+  them; #0521 carries the direction ruling.
 - Tie-break, total: nearer home → lower seat → earlier candidate.
 - Deterministic, integer, RNG-free (A005).
 - Tests (S1, named): `check_dp_matches_bruteforce` (randomized ≤6 spans × ≤4 candidates,
@@ -622,7 +633,14 @@ Prerequisite: the formal-joint definition landed (post-M4 paper design, appended
   unify the D013 dialect. Full evening; the S0 revoicing ear-probe's verdict gates entry
   (design §9.1.11 names the amputation fallback).
 - **S7 law + promotion**: remaining ledger rows throw; D-series law filed; postconditions
-  throw; one canon compose.
+  throw; one canon compose. **Owed ruling, inherited from #0516 (closed `wontfix` 2026-09-21)
+  so it is not lost:** is a MINED apex a hard CEILING or a TARGET? Promoting `apex_supremacy`
+  to throwing decides it, and the residue it decides on is measured — 6 rows over 12 swept
+  inventions, every one the upper voice, every breach exactly 1 semitone, each already priced
+  by the node cost (§4.4) and unable to seat lower without dropping a whole octave. A hard
+  ceiling refuses those seeds (L030); a target keeps pricing them. Do not re-open the
+  arithmetic: the drawn apex is bounded by the compass and the arc's 78 / tessitura 84 / frame
+  85 are three jobs, not one number.
 - **S8 periodic + continuo**: gait reads the frame; `arioso_voicing`'s
   `_ARIOSO_BASS_TARGET_MIDI` (read by `surface_continuo`/`surface_accompany`) + the
   hard-coded voice indices absorbed; `GAIT_MELODY_TARGET_MIDI` +
@@ -652,7 +670,12 @@ movements:
       upper: {home: <float>, home_sd: <float>, shape: <class>, apex_h: <float>,
               apex_frac: <float>, opening: <float>, gather: <float>, half_delta: <float>}
       lower: {...}
-    gap_q: [<p10>, <p50>, <p90>]
+    gap_q: [<p10>, <p50>, <p90>]   # the JOINT fact: per-bar (upper - lower) quantiles.
+                               # Permitted by the loader's key-set and carried by NOTHING --
+                               # `RegisterMovement` has no such field, so the frame keeps only
+                               # the per-voice marginals and the DP places each voice from its
+                               # own. Two marginals cannot reproduce a joint distribution
+                               # (#0521, which owns the decision about wiring it).
 seam_bounds:                   # M4, per event kind: the ledger's reach bounds. Corpus-wide
                                # (reach is physical). n = SAMPLE SIZE in voice-moves;
                                # trusted = n >= the min-seam floor: when false S1 must use a
