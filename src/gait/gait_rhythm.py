@@ -108,7 +108,8 @@ def _gait_motif(
     Every choice still attacks every strong beat."""
     stmt: list[list[Fraction]] = _statement_candidates(bar_length, metre)
     cad: list[list[Fraction]] = _cadence_candidates(bar_length, metre)
-    return stmt[motif_rank % len(stmt)], cad[cadence_rank % len(cad)]
+    return (stmt[motif_rank % len(stmt)],  # lawcheck: L028 a rank modulo a candidate COUNT is an index
+            cad[cadence_rank % len(cad)])  # lawcheck: L028 a rank modulo a candidate COUNT is an index
 
 
 def _phrase_rhythm(
@@ -143,5 +144,5 @@ def _phrase_rhythm(
         if i == n_bars - 1:
             rows.append(cadence_cell)
             continue
-        rows.append(secondary if plan[i % len(plan)] else primary)
+        rows.append(secondary if plan[i % len(plan)] else primary)  # lawcheck: L028 a bar index modulo the plan LENGTH is an index
     return rows

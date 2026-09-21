@@ -3,7 +3,7 @@ id: 403
 slug: periodic-dance-spans-all-close-on-the-same-cell
 severity: medium
 disposition: open
-scope: composition_model.periodic, gait.gait_span
+scope: theory.rhythm_enumerate, gait.gait_rhythm
 rules: [V001, D012]
 blocked_by: []
 ---
@@ -290,3 +290,118 @@ varying by phrase position (V001's own terms: `phrase_index`, `bar_idx`), which 
 melody of every periodic dance and is a session's design. What this session banks is the
 BOUND -- so the next one does not build the per-span draw and discover it reaches half --
 and Bob's sentence naming the real target.
+
+## Step 3 (2026-09-21): the root is TWO rules, one of them is not in this finding's scope, and an
+## attempted fix REFUSED 20 of 80 pieces
+
+Step 2 banked a bound and named the target: "a per-bar cell vocabulary varying by phrase position".
+This step went after it, measured Bach's own dance bar first, built the change, and hit a hard stop
+that identifies the real root. The scope line above is corrected as a result: neither
+`composition_model.periodic` nor `gait.gait_span` can carry this.
+
+### The measurement (`output/f0403_measure/measure_bar_attacks.py`)
+
+Bach: 96 two-actuator barred dance movements of `canonical.db` over eight corpus dance genres,
+3999 bars after step 1's section collapse (62 movements collapsed; the binary-repeat hazard is
+handled the same way). The MELODY is the actuator of higher median pitch. Generated: 81 pieces,
+4 periodic genres x 5 keys x 4 seeds, 1416 bars, composed on master.
+
+| | Bach | generated (master) |
+|---|---|---|
+| **P1** bars with NO melody attack on the downbeat | **1110/3999 (27.8%)** | **0/1416 (0.0%)** |
+| ... of those, a note SUSTAINS across the barline | 421/1110 (37.9%) | -- |
+| wholly silent bars | 191/3999 (4.8%) | 0/1416 (0.0%) |
+| **P2** pulse beats with no melody attack | **3084/9839 (31.3%)** | **203/3888 (5.2%)** |
+| **P2b** 3/4 bars attacking EVERY pulse | **477/935 (51.0%)** | **600/696 (86.2%)** |
+| **P2b** 4/4 bars attacking EVERY pulse | **420/891 (47.1%)** | **340/360 (94.4%)** |
+| 3/4 bars attacking the downbeat | 702/935 (75.1%) | **696/696 (100.0%)** |
+| **P3** distinct 3/4 bar attack patterns | **374** over 935 bars | **6** over 696 bars |
+| ... commonest pattern's share (3/4) | 92/935 (9.8%) | 170/696 (24.4%) |
+| ... top five (3/4) | 259/935 (27.7%) | **669/696 (96.1%)** |
+| **P4** distinct patterns per movement | min 3 **median 16** max 51 (median 35 bars) | min 3 **median 4** max 6 (median 18 bars) |
+
+Per genre, bars not attacking the downbeat: allemande 359/667 (53.8%), passepied 138/144 (95.8%),
+**sarabande 197/568 (34.7%)**, courante 152/806 (18.9%), gigue 157/1027 (15.3%), gavotte 43/292
+(14.7%), **bourree 57/419 (13.6%)**, polonaise 7/76 (9.2%).
+
+**SIX distinct bar shapes across 696 bars of 3/4**, top five covering 96.1%. That is Bob's
+sentence as a number: *"Twelve of eighteen bars do exactly this, in exactly the same place."*
+
+### Predictions (`output/f0403_measure/PREDICTIONS.md`, written before the run)
+
+- **E1 HELD exactly.** 0 of 1416 generated bars miss their downbeat, in all four genres. The
+  construction is what does it, not the seed.
+- **P1 HELD** (predicted 5-40%; 27.8%). Its falsifier -- under 5%, meaning Bach also closes every
+  bar at the barline -- did not fire.
+- **P2 HELD** (predicted 10-50%; 31.3%).
+- **P3 FAILED, and its falsifier fired: Bach's dance bar HAS NO SPINE.** Predicted a commonest
+  pattern covering 10-40%; per metre it covers **9.8% in 3/4 (92/935) and 9.4% in 4/4 (84/891)**,
+  with the top five at 27.7% and 26.5% against a predicted 50%+. The commonest 3/4 bar is "strike
+  all twelve semiquavers", under one bar in ten. **So the 2026-09-20 rule shape -- a spine plus a
+  short partner list -- does not fit the dance bar's attack pattern, and a fix stated in that shape
+  would be stating something Bach does not do.** (3/8 and 2/2 look spine-ish, 18.9% and 22.3%, but
+  that is their coarser grain admitting fewer patterns, not a style.)
+- **P4 HELD both sides** (Bach >= 8, generated <= 4): median 16 against median 4.
+
+### The change that was built, and the hard stop that killed it
+
+The root read off the code: `gait_rhythm._statement_candidates` keeps only cells passing
+`_attacks_all_strong_beats` against `_strong_beat_offsets`, which is `is_pulse_onset` -- all three
+beats of a 3/4 bar. `_phrase_rhythm` then draws BOTH the primary and the secondary cell from that
+one all-treading pool, so its PRIMARY/SECONDARY contrast is 3 notes against 4.
+
+The change, at the form and not on the surface: keep the primary pool exactly as it is (the dance's
+tread) and draw the SECONDARY from a new SUSTAINING pool -- cells striking the downbeat and then
+holding across a later pulse -- so `GAIT_RHYTHM_PLANS`, which is the form, decides which bars tread
+and which sing over the tread. Safe by construction, and that part verified: the bass at each pulse
+reads the SUSTAINING melody pitch (`gait_span._bass_beats` -> `_mel_pitch_at`, "the last event whose
+onset is at or before *when*") and `gait_bass._gait_bass_candidates` admits only a consonant tone
+under it, while a bar's chord does not change under a held note.
+
+**Census, BEFORE: 78 of 80 error-clean** (bourree Dm/2003 and minuet Dm/2003 carry 1 error each,
+pre-existing). **AFTER: 20 of 80 REFUSED** -- every bourree, all five keys and all four seeds --
+on the new pool's own assert. **C5's falsifier fired, so the change was REVERTED**; the only thing
+kept from it is two `# lawcheck: L028` justifications for pre-existing breaches in
+`gait_rhythm.py` (proven pre-existing in a throwaway worktree at master, same 3 sites, exit 1).
+
+### Why it refused, and the SECOND root
+
+The sustaining pool is EMPTY in 4/4 and in 3/2, at every cell count measured:
+
+| metre | cells at count (3,4) | treading | sustaining | at count (2,6) |
+|---|---|---|---|---|
+| 3/4 | 7 | 4 | **3** | 9 -> 5 / **4** |
+| 4/4 | 11 | 11 | **0** | 23 -> 23 / **0** |
+| 3/2 | 7 | 7 | **0** | 52 -> 52 / **0** |
+
+The cause is `theory.rhythm_shape._check_grid_alignment`, and it is a SECOND, independent rule
+nothing in this finding had looked at:
+
+> *"Every note onset must fall on its own undotted grid, and no note may cross a bar boundary."*
+
+A half note may therefore not begin on beat 2, so in 4/4 no cell of 2-6 notes can sound across the
+half-bar; 3/2 is the same at its minims. 3/4 escapes only because a dotted crotchet may start on
+the downbeat and cross beat 2.
+
+**And its second clause is the other half of Bob's sentence, verbatim.** *"Nothing crosses a
+barline"* is `if bar_pos + dur > bl: return False` -- not a dance rule, not a gait rule, but a
+rule of the shared partition engine, in every metre and every genre.
+
+### What this means for the finding, stated so the next session does not repeat it
+
+1. **The scope was wrong and is corrected above.** `PeriodicModel.build_spans` and
+   `gait_span.render_gait` are where the fault is SEEN; `gait_rhythm`'s pulse filter and
+   `theory.rhythm_enumerate`'s grid rule are where it is MADE.
+2. **`_attacks_all_strong_beats` is only half the root.** Relaxing it alone reaches 3/4 and cannot
+   reach 4/4 or 3/2 -- and Bob's read, the spec, is of a 4/4 bourree. A fix that cannot touch the
+   genre he judged is not a fix.
+3. **The grid rule is shared, and that is the real cost.** `enumerate_rhythm_patterns` is the same
+   partition engine the subject generator, the ground bass, the countersubject and the rhythm
+   budget use (its own `_derive_zone_note_counts` docstring names four non-subject callers), so
+   relaxing either clause perturbs subsystems this finding never named. That is the standing
+   "implement the ruling, not its generalisation" hazard, and it is what makes this a session's
+   design rather than an edit: the honest shape is a per-caller grid POLICY, so the dance may
+   syncopate and tie over its barline while the subject engine keeps the rule it has today.
+4. **Do NOT re-propose** a per-span variant draw (step 2 bounded it at 51.4% -> 23.7%), a widened
+   `GAIT_MOTIF_COUNT_RANGE` (measured here: 4/4 goes 11 -> 23 cells and stays 0 sustaining), or a
+   rule stated as a spine plus partners over the bar's attack pattern (P3 refutes the shape).
