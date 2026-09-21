@@ -106,6 +106,20 @@ its root wants that root lower) and the episode's band is centred on its own sea
 3 semitones apart on a lattice whose rungs are 12 apart. **That is #0466's lurch, now reported by
 the plan instead of hidden by it** -- which is what a dark stage is for.
 
+> **REPOINTED 2026-09-22. #0466 is `superseded` and archived, so this residue was pointing at a
+> closed finding for its home.** Its live home is the handoff's **section 3b**, and this is its
+> FOURTH face: *a unit's octave is chosen from the unit's own reference, never from the note the
+> voice just left.* Here it is two PLANS rather than a plan and a note -- the entry's home is
+> corrected for its line's centre offset, the episode's band is centred on its own seat, and
+> neither is corrected for the other.
+>
+> **What this face adds, and it is the mechanism the other three only implied: the LATTICE.** The
+> two plans disagree by **3 semitones**, and every one of the nine rows reports **12**, because the
+> only correction available is a whole octave. That is why all four faces produce twelve-semitone
+> faults out of small disagreements -- #0414's *"a 4-semitone drift becomes a 12-semitone leap"*,
+> #0417's close floor moving 48 -> 36, #0435's bar 29 going +4 -> +16. **The disagreement is
+> small; the quantisation is what the ear hears.**
+
 So the remaining S3 work is the real one: the register authority PLACES the episode's band and
 `EpisodeSpec.register` derives from it, retiring
 `episode_planner_register._compute_register` -- a second arc interpolation the authority exists to

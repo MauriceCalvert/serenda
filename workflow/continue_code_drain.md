@@ -296,8 +296,19 @@ The three faces, each diagnosed as its own module's defect before anyone saw the
   nearest the FRAME, so a 4-semitone drift becomes a 12-semitone leap. Four of five of Bob's leaps
   in `G/1005` are internal rep joints.
 
+- **#0515** — the ENTRY's plan and the EPISODE's plan each choose a root octave from their own
+  reference and neither is corrected for the other. Nine seam rows, **every one exactly 12**.
+
 **It is one defect: a unit's octave is chosen from the unit, never from the note the voice just
-left.** Which is why every local repair moves the fault instead of removing it — #0417's bass fix
+left.**
+
+**AND THE LATTICE IS WHY YOU HEAR IT.** #0515 supplies the mechanism the other three only implied:
+its two plans disagree by **3 semitones** and every row reports **12**, because the only correction
+available is a whole octave. The same arithmetic runs under all four — #0414's *"a 4-semitone drift
+becomes a 12-semitone leap"*, #0417's close floor moving 48 to 36, #0435's bar 29 going +4 to +16,
+#0515's nine rows. **The disagreement is small and the quantisation is what the ear hears**, which
+is exactly why every local repair moved a fault by an octave instead of removing it. Four
+independent modules, one arithmetic. Which is why every local repair moves the fault instead of removing it — #0417's bass fix
 produced #0407's climb, #0500's follower completion made a low seat audible, and #0435's seat
 repair returned a seam to its principled and worse value. **All three of those repairs were
 correct about their own mechanism and were still refused by the ear.**
