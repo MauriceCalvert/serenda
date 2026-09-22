@@ -7,7 +7,7 @@ what they refuted. **W1 + W2 are built and on `master`** (`d757106fb`, S2b `6843
 2026-09-19) but have NOT passed their gate (§5.1 item 2). **W7** has only option 1, the stretto
 gate's tail clause (`6093bbd7f`); its re-sweep is owed and ruled to run now (§5.1 items 3–5).
 **W8** is partly built (§4 W8). **W3 and W6 are not built.** [2026-09-23: **W4's imitative arm is
-built** (session S4, `s/w4-octaves`; §4 W4's Status); its prelude arm waits for S1.0.] **W5** is closed by #0521's
+built** (session S4) and ON `master` (`ae50be6d1`, 2026-09-23), released as ruled; its prelude arm waits for S1.0. **W3's imitative arm is built but PARKED** on `s/w3-seams` (`34fd1d113`): blind Bob refused it at its own seams (§4 W3 Outcome).] **W5** is closed by #0521's
 direction ruling (`wontfix`, 2026-09-21), with residue (§4 W5). No campaign gate has run (§6: no
 genre matrix, no external re-assessment). The cello-prelude ruling is MADE (#0523, 2026-09-21: solo
 strings are excluded and the `preludes` slice is 96 works again, §3.0) and the corpus freeze was
@@ -1129,6 +1129,47 @@ the dominant is wanted — the mined 7 % — that is his call at the audition.)
 sinfonia) builds now, and only the prelude arm waits for the n-voice preludes' S1.0. §5.1 item 8
 answers its two cadence-table rulings; §5.1 item 13 homes two faults on it (the span gate above and
 "the close DECELERATES", §4 W1).
+
+**Outcome — session S3 (imitative arm), 2026-09-23: BUILT, confirmed on paper, REFUSED by blind Bob at
+its own seams, PARKED on `s/w3-seams` (`34fd1d113`, based on `fc511092e`).** Built to the settled
+design D1-D10 (`fingerprints_w3_seams.md` on that branch): the draw (`seam_grade_draw`, salt 733, the
+§5.1 item 8 bound -- a table suffices when no work holds more than half its rows; the duetto borrows
+`inventions`, BWV 803 holds 17 of 25), the stamp on an episode-owned seam's two halves, graded
+annotation marks, `JOURNEY_STATIONS` / `CORPUS_CADENCE_TYPES` single-homed in `common`, and 15
+modules moved onto `MINED_DIR`. 891 targeted tests green. The confirming matrix (17 cells, invention
+1-bar and 2-bar, duetto, sinfonia x C/G/Am/Dm at seed 1000, plus duetto G/1) held every prediction:
+0 errors; 233 of 11,124 notes moved (2.09 %), EVERY one inside a stamped approach/dwell episode; W1's
+cause lines identical; invention C/1000 bar 12 V/II (A C# E) then V/V (D F# A) exactly as predicted.
+
+**Blind Bob** read invention C/1000 (2-bar), duetto G/1 and sinfonia C/1000: NOT FIT all three, each
+deciding fault owned elsewhere (the episode bass register, bare-octave downbeats, the woven
+sinfonia's fusion). But **Chaz's attribution** (before/after `.note` diffs) finds that W3's own locus
+does not pass: of the five stamps that moved notes, Bob FAULTS two and credits one --
+- **Invention bar 12 (approach, W3's):** *"the bass goes to F3. Two sixteenths later it is on F#3 ...
+  the promise is broken inside a single beat."* The approach's first half names a D-MAJOR target
+  (V/II), but with `local_key` C the one alteration channel declares only C# (`alterations_from_chord`,
+  chord tones only, L010), so the support voice spells F natural (D minor's collection) and the second
+  half's F# reverses it. SYSTEMATIC: every approach into a major key except IV (invention F/F#, duetto
+  C/C# and D/D#, sinfonia C/C#).
+- **Sinfonia bar 23 (dwell on the woven path, W3 + W8):** the stamp reached the notes only as a
+  respelling (B-flat -> B in the drawn block): *"bass leaps a tritone (F2 to B2)"*, *"B diminished"*.
+  P6's coupling: on a woven surface the natural that happens to be in the block decides the outcome.
+- **Credited, W3's:** sinfonia bar 17's approach -- *"a proper chain of applied dominants (E7 over G#,
+  then A7, then D minor), the best harmonic writing in the piece"* -- its one moved note is the G#.
+  Bob's two duetto credits (bars 24-25, 27-28) fall on notes identical BEFORE (the old light pivot).
+  Also W3's: duetto bar 17's downbeat became a bare octave (one of Bob's 27).
+
+**Parked, not merged -- two questions are the operator's:** (1) **L010**: may an approach's FIRST half
+declare the raises of the chord it moves into (V/II in C declares {0, 5}) -- the incoming key's
+leading tone, not the half's own tonicised degree's (the shape of the 2026-09-22 melodic-6th
+amendment)? Scoped at `harmonic_planner_resolve.py`'s `raised` line, it moves notes only inside
+stamped episodes and violates no W3 hard stop; partial (a stepwise-falling F natural survives the
+descent clause), and it would move Bob's credited sinfonia bar 17. If refused, the alternative is to
+redefine approach as the incoming key's shared pre-dominant then V/incoming -- design work with a
+corpus measurement (#0439: Bach ends an interior seam's approach on V of the incoming key in 8 of 57).
+(2) **The woven sinfonia**: stamp no first halves there (approach and dwell -> light) until W8 §5 lets
+the weave draw against the grid -- costs the one credit, removes the bar-23 class. The W3 prelude arm,
+`MIN_SEVENTH_SPAN` and W3(d) (the close) are untouched by this outcome.
 
 ### W4 — Beat-level octaves get one predicate, a tier, and their own wiring  *(F4)*
 
