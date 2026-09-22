@@ -30,10 +30,10 @@ def _weave_body_substituting(
 ) -> GeneratedSubjectPair:
     """Weave the body, SUBSTITUTING the next pool subject when the weaver honestly refuses the current
     one (operator ruling 2026-08-31: ~40% of the certified triples do not admit a given seed's weave
-    itinerary). The plan is FORM -- the entry schedule, key journey and arc, all pair-invariant across
-    the frame -- so it is REUSED across the substitution (the weaver reads material from the complex,
-    and a planned device it cannot deploy it substitutes plainly); only the drawn MATERIAL advances,
-    via the brief's ``draw_offset``. The first pair (offset 0) is tried as passed; on a ``None`` refuse
+    itinerary). The plan is FORM -- the entry schedule, key journey and arc -- so it is REUSED across
+    the substitution (the weaver reads material from the complex, and a planned device it cannot
+    deploy it substitutes plainly); only the drawn MATERIAL advances, via the brief's ``draw_offset``.
+    The first pair (offset 0) is tried as passed; on a ``None`` refuse
     the loop re-draws ``pool[(seed+k)%len]`` and re-weaves, until one assembles or the pool is
     exhausted (the honest refuse, now automated instead of a bare 'choose another seed').
 
@@ -44,7 +44,38 @@ def _weave_body_substituting(
 
     Returns the pair that PLAYED -- the substitute when one was drawn -- and traces each substitution,
     so the piece names the subject it actually sounds (the ``L1 Subject`` line, the .brief's
-    ``drawn_subject``)."""
+    ``drawn_subject``).
+
+    THE REUSE IS NOT "PAIR-INVARIANT", WHICH THIS DOCSTRING USED TO CLAIM (measured 2026-09-22).
+    What the FRAME fixes is narrower than that, and it is what makes the reuse sound. Over the real
+    ``4-4_1bar_bar_3v`` pool of 391 subjects: the subject SPAN is 1 whole note in 391 of 391 and
+    ``invertible_at`` is [8, 10, 12] in 391 of 391 -- so ``entry_bars``, ``body_bars`` and the whole
+    entry schedule ARE invariant, which is the part the weave leans on. FIVE facts are not:
+    ``answer_type`` 203 real / 188 tonal, note count 6-11, stretto offsets present in 66, inversion
+    stretto offsets in 57, mode 241 major / 150 minor.
+
+    Of the four ``EntrySpec`` fields the woven path actually reads -- ``bar``, ``lead_voice``,
+    ``local_key``, ``treatment`` -- two are frame-fixed and two are not:
+
+    * ``treatment`` descends from ``pair.stretto_offsets`` (``entry_planner_treatment``), which only
+      66 of 391 subjects carry. A plan built on a stretto-rich subject can therefore schedule a
+      stretto the substitute cannot deliver. This one is HANDLED: ``weaver_station`` substitutes the
+      next feasible option and never refuses a piece for a device, so it degrades to a plain
+      statement.
+    * ``local_key`` descends from ``pair.answer_type`` (``entry_planner_answer.exposition_key``) and
+      is STALE after a substitution that crosses the real/tonal line -- 2 of 5 measured seeds. It is
+      harmless only by coincidence: ``exposition_key`` keys the answer to the dominant for BOTH real
+      and tonal, and ``"octave"`` never reaches this path (it is set only by ``_pair_from_subject``
+      for the SOLO/canon route and by ``inversion_counter``). The day an octave or subdominant
+      answer reaches a woven genre, that coincidence stops holding and this becomes a wrong key.
+
+    The residue that is NOT harmless: ``EntrySpec.key_windows`` is pair-derived the same way and
+    still feeds the HARMONIC GRID (``harmonic_planner_answer``), so a plan built on a tonal subject
+    splits the answer's bar (home for an eighth, then dominant) even when a real-answer subject
+    sounds, and the reverse. About an eighth-note of accompanying harmony under one entry. Re-deriving
+    the answer fields per substitution, or refusing a substitute whose ``answer_type`` differs from
+    the plan's, are both design changes with real cost -- the second halves an already-thin pool --
+    so neither is done here."""
     refused: set[tuple] = set()
     for attempt in range(_WEAVE_SUBSTITUTION_CAP):
         material: tuple = pair_material(pair)

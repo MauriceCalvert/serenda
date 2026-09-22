@@ -129,6 +129,21 @@ ANSWER_FIFTH_STEP: int = 4
 ANSWER_FOURTH_STEP: int = 3
 ANSWER_STEP_SEMITONES: dict[int, int] = {ANSWER_FIFTH_STEP: 7, ANSWER_FOURTH_STEP: 5}
 
+# The answer KINDS. Two are DERIVED from the subject's own notes by `counterpoint.answer.
+# derive_answer_type` -- "tonal" when the head holds a structural dominant, else "real" -- and that
+# deriver is the single authority for the real/tonal decision. "octave" is NOT derivable and the
+# deriver never returns it: it is set by construction on the two paths whose answer line is the
+# subject's own (`subject_source_dcp._pair_from_subject` for the SOLO/canon rung,
+# `counterpoint.inversion_counter._certified` for a throwaway invertibility probe).
+#
+# This is a DIFFERENT decision from `VALID_ANSWER_INTERVALS` (constants_figuration): the interval is
+# a GENRE declaration made before any subject exists (where the second voice enters), while the kind
+# is a property of the subject's notes (whether its head bends). They are two grains and the
+# precedence between them is ruled at `planner.harmonic_planner`: an entry is a tonally-stable
+# object, keyed by its own `local_key` for its whole span, and the journey's modulation waits for
+# the following span boundary. Do not fold them together.
+ANSWER_TYPES: frozenset[str] = frozenset({"tonal", "real", "octave"})
+
 
 # The fewest notes a subject ZONE must hold, in EACH voice, for the episode planner to cut a
 # viable paired skeleton from it (`episode.episode_planner_zone._zone_viable`). One note is a

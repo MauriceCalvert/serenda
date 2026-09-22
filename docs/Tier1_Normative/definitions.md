@@ -700,13 +700,41 @@ How the answer's degree sequence relates to the subject's.
 
 | Value | Description |
 |---|---|
-| `tonal` | Subject transposed to the dominant with one mutation at the tonic-dominant boundary. Used when answer_interval=5 and the subject crosses the boundary. |
-| `real` | Subject transposed to the dominant with no alteration. Used when answer_interval=5 and the subject stays within the tonic region. |
-| `octave` | Subject transposed by an octave with no alteration. Used when answer_interval=8. Tonal/real distinction does not apply. |
+| `tonal` | Subject transposed to the dominant, the head's structural dominants answered at the FOURTH and every other note at the fifth. |
+| `real` | Subject transposed to the dominant at the fifth throughout, with no mutation. |
+| `octave` | The answer line IS the subject's own line. Not derivable; see below. |
 
-When `answer_interval` is 8, `answer_type` is always `octave`.
-When `answer_interval` is 5, `answer_type` is `tonal` or `real`
-as determined by `detect_answer_type`.
+`answer_type` is DERIVED from the subject's own notes, by
+`counterpoint.answer.derive_answer_type` and nowhere else:
+`tonal` when the subject's HEAD holds a **structural dominant** — a
+degree 5 that opens the subject or is reached by a leap, never one
+merely passed through — and `real` otherwise. It is a property of the
+notes, so it is never a caller's choice and never read from a brief or
+a genre. `octave` is not derivable and the deriver never returns it: it
+is set by construction on the two paths whose answer line is the
+subject's own, the SOLO/canon rung and the invertibility probe.
+
+**`answer_type` and `answer_interval` are two different decisions and
+neither determines the other.** `answer_interval` is a GENRE
+declaration, made before any subject exists, and its one effect is how
+many key AREAS the exposition occupies (`[tonic, tonic]` at 8,
+`[tonic, dominant]` at 5). `answer_type` is a property of one
+subject's notes. They are two grains, and the precedence between them
+is ruled in `planner.harmonic_planner`: an entry is a tonally-stable
+object, keyed by its own `local_key` for its whole span, and the
+journey's modulation waits for the following span boundary. So a genre
+declaring `answer_interval: 8` — `invention` and `sinfonia` both do —
+still draws subjects whose `answer_type` is `real` or `tonal`, and its
+answer entry is still keyed to the dominant for its own two bars.
+That is one exposition described at two grains, not a contradiction.
+
+> **Corrected 2026-09-22.** This section previously stated "When
+> `answer_interval` is 8, `answer_type` is always `octave`" and named a
+> function `detect_answer_type` as the deriver. Neither was ever true:
+> no such function exists anywhere in `src/`, and `derive_answer_type`
+> cannot return `octave`, so every invention and sinfonia composed
+> since the genres declared `answer_interval: 8` violated the stated
+> invariant. The invariant was the error, not the code.
 
 ## Exordium Recipes
 

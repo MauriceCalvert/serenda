@@ -46,13 +46,17 @@ not a defect, and no clause here guards it.
 
 from fractions import Fraction
 
+from common.constants import ANSWER_TYPES as _ANSWER_TYPES
 from common.constants import ANSWER_FIFTH_STEP as _TONIC_STEP
 from common.constants import ANSWER_FOURTH_STEP as _DOMINANT_STEP
 
 _DOMINANT_DEGREE: int = 5
 # A move of at most one diatonic step (or a repeat) is a step; anything wider is a leap.
 _MAX_STEP_LEVELS: int = 1
-ANSWER_TYPES: frozenset[str] = frozenset({"tonal", "real", "octave"})
+# Re-exported for the callers that have always read it from here; it is DEFINED in
+# common.constants_form, beside ANSWER_FIFTH_STEP and ANSWER_FOURTH_STEP, because
+# common.domain_subject validates against it and common must not import counterpoint.
+ANSWER_TYPES = _ANSWER_TYPES
 # The opening gesture is the first two notes: a dominant note reached later, in the
 # body of the subject, does NOT call for a tonal answer (mirror of the SG's
 # subject_dcp_answer._HEAD_LEN).

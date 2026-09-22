@@ -7,6 +7,8 @@
 from dataclasses import dataclass
 from fractions import Fraction
 
+from common.constants_form import ANSWER_TYPES
+
 @dataclass(frozen=True)
 class GestureCell:
     """The prelude-arch's INVARIANT spun cell: one mined head gesture as a signed diatonic
@@ -50,7 +52,7 @@ class GeneratedSubjectPair:
     subject_durations: list[Fraction]         # one per note, whole-note units
     answer_degrees:    list[int]              # 1-based; tonal or real
     answer_durations:  list[Fraction]         # same rhythm as subject (tonal) or modified (real)
-    answer_type:       str                    # "tonal" | "real" | "octave"
+    answer_type:       str                    # one of ANSWER_TYPES; see __post_init__
     cs1_degrees:       list[int]              # 1-based; generated against subject by generate_cs1
     cs1_durations:     list[Fraction]         # interlocks with subject rhythm; same total duration
     cs2_degrees:       list[int] | None       # 1-based; None for 2-voice
@@ -78,6 +80,17 @@ class GeneratedSubjectPair:
     # Only the SUBJECT carries it: the canon family is the one consumer, and it reads only the
     # subject line (sg_engaging_subjects_solution.md 4.5).
     subject_sounding:   list[Fraction] | None = None
+
+    def __post_init__(self) -> None:
+        # The legal set used to live only in a trailing comment, so every construction site was
+        # free to write anything and only `generate_answer` / `answer_steps` ever checked -- and
+        # only when called. A pair built with a typo, or with a kind this project does not have,
+        # travelled as far as the first function that happened to look.
+        assert self.answer_type in ANSWER_TYPES, (
+            f"answer_type {self.answer_type!r} is not one of {sorted(ANSWER_TYPES)}. The real/tonal "
+            f"kind is DERIVED from the subject's notes by counterpoint.answer.derive_answer_type "
+            f"and is never a caller's choice; 'octave' is set by construction only where the answer "
+            f"line IS the subject's own line")
     answer_alteration:  list[int] | None = None
     cs1_alteration:     list[int] | None = None
     cs2_alteration:     list[int] | None = None

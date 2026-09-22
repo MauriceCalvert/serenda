@@ -13,6 +13,7 @@ docs/Tier2_Architecture/component_interfaces.md Part 4.1.
 from fractions import Fraction
 
 from common.constants_two_voice_contract import CONTRACT_SWAP_DIALOGUE
+from counterpoint.answer import derive_answer_type
 from common.domain import (
     CadenceSpec,
     DramaturgicArc,
@@ -253,15 +254,28 @@ def a_pair(
     *, subject_degrees: list[int] | None = None,
     subject_durations: list[Fraction] | None = None,
     answer_degrees: list[int] | None = None,
-    answer_durations: list[Fraction] | None = None, answer_type: str = "tonal",
+    answer_durations: list[Fraction] | None = None, answer_type: str | None = None,
     cs1_degrees: list[int] | None = None, cs1_durations: list[Fraction] | None = None,
     subject_pitch_levels: list[int] | None = None,
     cs1_pitch_levels: list[int] | None = None, zones: SubjectZones | None = None,
     home_key: str = "C", metre: tuple[int, int] = (4, 4),
 ) -> GeneratedSubjectPair:
-    """A two-voice (cs2 absent) generated subject pair in C major."""
+    """A two-voice (cs2 absent) generated subject pair in C major.
+
+    `answer_type` is DERIVED from the subject's own notes when not given, by the one authority for
+    that decision (`counterpoint.answer.derive_answer_type`), so the fixture can never stamp a kind
+    its own line contradicts. It used to default to the literal "tonal" beside default degrees
+    [1, 2, 3, 1] -- a head of [1, 2] holding no structural dominant, so the deriver says "real" --
+    and default answer degrees [5, 6, 7, 5], which ARE the real answer's uniform fifth. Around
+    twenty test modules build on it. Pass the kind explicitly only to exercise a kind the notes do
+    not call for (`"octave"`, which no derivation produces).
+    """
+    degrees: list[int] = subject_degrees if subject_degrees is not None else [1, 2, 3, 1]
+    levels: list[int] = (
+        subject_pitch_levels if subject_pitch_levels is not None else [0, 1, 2, 0]
+    )
     return GeneratedSubjectPair(
-        subject_degrees=subject_degrees if subject_degrees is not None else [1, 2, 3, 1],
+        subject_degrees=degrees,
         subject_durations=(
             subject_durations if subject_durations is not None else [_Q, _Q, _Q, _Q]
         ),
@@ -269,13 +283,11 @@ def a_pair(
         answer_durations=(
             answer_durations if answer_durations is not None else [_Q, _Q, _Q, _Q]
         ),
-        answer_type=answer_type,
+        answer_type=answer_type if answer_type is not None else derive_answer_type(degrees, levels),
         cs1_degrees=cs1_degrees if cs1_degrees is not None else [1, 7, 1, 3],
         cs1_durations=cs1_durations if cs1_durations is not None else [_Q, _Q, _Q, _Q],
         cs2_degrees=None, cs2_durations=None,
-        subject_pitch_levels=(
-            subject_pitch_levels if subject_pitch_levels is not None else [0, 1, 2, 0]
-        ),
+        subject_pitch_levels=levels,
         cs1_pitch_levels=(
             cs1_pitch_levels if cs1_pitch_levels is not None else [0, -1, 0, 2]
         ),
