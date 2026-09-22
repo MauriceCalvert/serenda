@@ -9,12 +9,36 @@ out of piece_checker (M008); re-exported from checker.piece_checker.
 from annotation.vocab import key_words, pc_name
 
 from common.constants import FIGURAL_CHROMATIC_MAX_DURATION
-from common.domain import HarmonicGrid, Note
+from common.domain import HarmonicGrid, HarmonicSlot, Note
 from theory.grid_harmony import natural_scale_pcs, slot_at
 from theory.grid_harmony_warrant import licit_raise_of, pitch_is_licit
 
 from checker.piece_checker_faults import PieceFault
 from checker.piece_checker_render import at, midi
+
+_WHOLE_TONE: int = 2
+
+
+def _ascent_slot(
+    vnotes: list[Note], i: int, harmonic_grid: HarmonicGrid,
+) -> HarmonicSlot | None:
+    """The slot a melodic-minor ascent is HEADING INTO -- the next note's slot, when that note
+    is a whole tone above this one -- or None.
+
+    This is the LINE half of L010's 2026-09-22 amendment (#0411);
+    `grid_harmony_warrant.licit_raise_of` holds the WARRANT half and documents the ruling and
+    its corpus. Split this way because the warrant module is a pure function of a slot and knows
+    nothing of lines, while the checker walks each voice in onset order and is the only place the
+    step can be seen. Both of the checker's tests pass it, so a raise the warrant admits is
+    visible to the false-relation test as well -- reading it in one and not the other is the
+    exact bug `licit_raise_of`'s own docstring records."""
+    if i + 1 >= len(vnotes):
+        return None
+    nxt: Note = vnotes[i + 1]
+    if nxt.pitch - vnotes[i].pitch != _WHOLE_TONE:
+        return None
+    return slot_at(grid=harmonic_grid, onset=nxt.onset)
+
 
 
 def _check_cross_relations(
@@ -33,7 +57,7 @@ def _check_cross_relations(
     # voice's raises left a raise in the bass against its natural above unreported.
     for va in voices:
         for vb in (v for v in voices if v != va):
-            for na in by_voice[va]:
+            for ia, na in enumerate(by_voice[va]):
                 slot = slot_at(grid=harmonic_grid, onset=na.onset)
                 scale: tuple[int, ...] = natural_scale_pcs(key=slot.local_key)
                 pc: int = na.pitch % 12
@@ -45,14 +69,17 @@ def _check_cross_relations(
                 # clash with B natural went unreported while an ordinary major second was
                 # reported as a false relation. The warrant includes the melodic-minor 6th: reading
                 # only the slot's declared raises left a raised 6th against its natural unreported.
-                altered: int | None = licit_raise_of(pc=pc, slot=slot)
+                altered: int | None = licit_raise_of(
+                    pc=pc, slot=slot,
+                    into_slot=_ascent_slot(by_voice[va], ia, harmonic_grid),
+                )
                 if altered is None:
                     continue  # the slot licenses no raise here; unwarranted_chromatic's case
                 natural: int = altered
                 for nb in by_voice[vb]:
                     if not (slot.start <= nb.onset < slot.end):
                         continue
-                    if nb.pitch % 12 == natural:
+                    if nb.pitch % 12 == natural:  # lawcheck: L028 pitch-class wrap
                         faults.append(PieceFault(
                             kind="cross_relation",
                             onset=max(na.onset, nb.onset),
@@ -89,7 +116,10 @@ def _check_chromatic_warrant(
         vnotes: list[Note] = by_voice[voice]
         for i, n in enumerate(vnotes):
             slot = slot_at(grid=harmonic_grid, onset=n.onset)
-            if pitch_is_licit(pitch=n.pitch, slot=slot):
+            if pitch_is_licit(
+                pitch=n.pitch, slot=slot,
+                into_slot=_ascent_slot(vnotes, i, harmonic_grid),
+            ):
                 continue
             # Figural warrant: a brief chromatic note stepping by a semitone
             # to a licit neighbour (its resolution) is a passing/neighbour

@@ -1412,3 +1412,77 @@ so it is still the operator's -- but it is a smaller one than the warrant channe
 > one)? The measurement argues for the checker clause.**
 
 Until then `duetto G/1007` carries 1 error, which is the amendment's price at 1 piece in 12.
+
+
+## OPERATOR RULING 2026-09-22 (second) -- THE CHECKER CLAUSE. BUILT, and the amendment now costs nothing.
+
+Put to him with the corpus in hand; he took the **checker clause** over the slot warrant.
+
+> A raised 6th of a minor local key, stepping by a WHOLE TONE into a raised 7th that is itself
+> licit in its own slot, is licensed -- the ascending melodic minor.
+
+### It widened an existing clause rather than adding one, and that was not obvious
+
+`theory.grid_harmony_warrant.licit_raise_of` **already licensed the melodic-minor 6th** -- its
+docstring says so in terms: *"the melodic-minor 6th, licensed by the slot raising the 7th rather
+than by any declaration reaching the 6th itself."* What it could not license was an ascent that
+CROSSES A SLOT BOUNDARY: the 6th under the pre-dominant, the leading tone only in the dominant it
+steps into. That is exactly `duetto G/1007` bar 32 -- F# in `Am iv`, G# in the `Am V` beside it.
+
+So the build is one optional parameter, `into_slot`, on a clause that already existed. Default
+`None` is the slot-scoped reading unchanged, so every caller that does not know the line is
+bit-for-bit as before.
+
+**The arithmetic needs no separate test of the next note, and that is worth stating.** In minor the
+flat 6th and flat 7th are a whole tone apart, so `raised-6 + 2` IS the raised 7th. A whole tone
+above the raised 6th therefore lands on exactly the pitch class `into_slot` must declare raised for
+the clause to fire. The two conditions together are the ruling's words and nothing else is needed.
+
+### Where the line half lives, and why it is not in the warrant module
+
+`piece_checker_chromatic._ascent_slot` returns the next note's slot when that note is a whole tone
+above, and `None` otherwise. The warrant module is a pure function of a SLOT and knows nothing of
+lines; the checker walks each voice in onset order and is the only place the step can be seen.
+
+**Both of the checker's tests pass it, which is the non-obvious half.** The false-relation test
+reads `licit_raise_of` too, and its own comment records what happens when the two disagree:
+*"reading only the slot's declared raises left a raised 6th against its natural unreported."*
+Licensing the 6th in the chromatic test alone would have made it licit to one check and invisible
+to the other -- the exact bug that function was written to end.
+
+### Measured
+
+| piece | before the amendment (`18a3d777f`) | with the amendment, no licence | with the clause |
+|---|---|---|---|
+| `duetto G/1007` | 0 err / 6 warn | **1 err** / 6 warn | **0 err / 6 warn** |
+| `duetto G/1000` | — | 0 / 3 | 0 / 3 |
+| `invention Am/1002` | — | 0 / 15 | 0 / 15 |
+| `invention Am/1000` | — | 0 / 17 | 0 / 17 |
+| `sinfonia Am/1000` | — | 0 / 0 | 0 / 0 |
+| `sinfonia C/1002` | — | 0 / 1 | 0 / 1 |
+| `prelude Bb/33` | — | 0 / 0 | 0 / 0 |
+
+**Every warning count is unchanged and the one error is gone.** The clause adds permission and
+takes none away, so error counts can only fall; the batch confirms nothing else moved. The
+amendment's cost, measured at 1 errored piece in 12 this morning, is now **zero**.
+
+### The test, and the one fixture that had to be retargeted
+
+`tests/melodic_minor_sixth_licence_test.py`, 10 checks, six of them rejections: a 6th that goes
+nowhere, a descending 6th, a leap to the leading tone, an ascent into an UNWARRANTED leading tone
+(two unwarranted notes must not license each other), the natural 6th control, and a major key.
+
+**The semitone fixture could not be written at the checker level and that is a fact about the
+laws, not a gap in the test.** A semitone above the raised 6th is G natural, which is DIATONIC in A
+minor, so the FIGURAL clause licenses that note on its own -- a checker-level fixture would have
+passed for the wrong reason. The discriminator `_ascent_slot` is tested directly instead: `None`
+for a semitone, `None` for a leap, `None` for a descent, the next slot for a whole tone.
+
+### What is now closed on this finding, and what is not
+
+**Closed:** item 5's second half (the planner's `v`) and its entire licence tail. The law, the
+warrant, the checker and the speller now agree, and `laws.md` carries the amendment.
+
+**Still owed, unchanged:** item 5's FIRST half (the stated-pivot gate -- the warrant is licensed
+but the surface still has to SOUND it, and Bob's read stands: *"the stretch is modal and unled"*),
+bullets 2-6, and the ear's ranked #1 from this morning, that no subject entry leaves the tonic.
