@@ -72,7 +72,7 @@ only so a session knows what changed.
    cannot be done without giving the DP the figure, STOP and come back to him. Section 3b carries
    the re-measurement this answers.
 
-   **BUILT for the spun figure 2026-09-23 and REVERTED (#0415, build `a38812a80`).** The scope held
+   **BUILT for the spun figure 2026-09-23 and REVERTED (#0415, build `1714fc477`).** The scope held
    (no DP change) and the register lever worked -- upper-figure bar-opening move 5.00 -> 3.00 as
    predicted -- but the moving peer's pinned root ranks under imperfect consonance, so under a
    figure opening on the fifth it left the root in 88 of 88 bars (lowest voice on the root 0.839 ->
@@ -80,13 +80,13 @@ only so a session knows what changed.
    section before re-taking it.
 
    **The COMBINED attempt (anchor + the peer's pinned root outranking every consonance) was built
-   the same day and REVERTED too (`ec563f249`).** The root rule works -- 70 of 71 perfect-fifth
+   the same day and REVERTED too (`dd6571e7f`).** The root rule works -- 70 of 71 perfect-fifth
    bars -- but the guard read 0.797 against 0.82: the anchor opened 17 DIMINISHED chords on their
    tritone fifth, where the root is a dissonance and rightly loses. The next attempt is that build
    plus one condition (a fifth opening only where the fifth is perfect) and a re-derived foil in
    `half_bar_clock_test`. #0415's second 2026-09-23 section has the numbers.
 
-   **That FINAL attempt was built too (`1ee4cd6a4`) and is REVERTED: every number as predicted
+   **That FINAL attempt was built too (`ef404b4a4`) and is REVERTED: every number as predicted
    (guard 0.836, opening median 3.00, pairs 74 -> 59, 0 errors) and blind Bob refused 3/3.** Its
    own fault in his reading is parallel fifths across the barline under a fifth opening; the rest
    are replays it did not remove and cell/peer clashes present at the base. No further attempt was

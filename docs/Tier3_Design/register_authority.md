@@ -193,7 +193,7 @@ its anchor at every rep joint to the member nearest the voice's previous close -
 §4.3 makes the anchor a planned decision; that — not more octave logic — is what makes Bach's
 numbers reachable at all.
 
-**The spun figure's lever was BUILT and REVERTED on 2026-09-23 (#0415, build at `a38812a80`).** A
+**The spun figure's lever was BUILT and REVERTED on 2026-09-23 (#0415, build at `1714fc477`).** A
 per-bar anchor line beside the unchanged octave -- an upper figure opening on the third, the fifth
 below or the fifth above its seated root by voice-leading from its previous opening, never the root
 -- moved the upper figure's median bar-opening move **5.00 -> 3.00**, exactly as predicted, over 14
@@ -202,14 +202,14 @@ peer's pinned downbeat ranks imperfect consonance with the figure ABOVE the root
 opening on the fifth the root is a perfect fifth and loses -- the peer stated it **0/88** such bars
 (133/141 under a third), and the lowest downbeat voice on the planned root fell 0.839 -> 0.567.
 
-**The combined attempt, the same day (#0415, build at `ec563f249`, reverted), found the second
+**The combined attempt, the same day (#0415, build at `dd6571e7f`, reverted), found the second
 condition.** With the peer's pinned root outranking every consonance (only a dissonance above it),
 the root came back under a PERFECT fifth in 70 of 71 bars -- and the guard still failed, 0.797
 against 0.82, because the anchor line opened 17 DIMINISHED chords on their fifth: a tritone over
 the root, so the root is a dissonance there and rightly loses (the 'turkish' b5 of
 planner_authority.md S12.6, arriving by the anchor this time).
 
-**The final attempt (`1ee4cd6a4`, reverted) added that condition and every number landed as
+**The final attempt (`ef404b4a4`, reverted) added that condition and every number landed as
 predicted** -- guard 0.836, upper-figure opening median 3.00, 0 errors -- **and blind Bob refused
 3 of 3 pieces.** His first fault on one of them is the lever's own: parallel fifths into the
 barline, a root a perfect fifth under a fifth-opening figure entered from a fifth (the peer's
