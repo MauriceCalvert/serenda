@@ -1340,3 +1340,75 @@ probably the ear.
 
 **Left standing meanwhile:** `duetto G/1007` composes with 1 error, root-caused above. It is the
 amendment's measured price at 1 piece in 12, not a mystery.
+
+
+## THE CORPUS ANSWERS THE OPEN QUESTION 2026-09-22 -- Bach raises the 6th in 90.2% of approaches
+
+The section above left one question for the operator and it turns out most of it is a corpus
+question, not a taste one. Taken with `tools/probe_melodic_augmented_second.py` (new, on master),
+over **every minor key area in `canonical.db`** -- 11,794 areas, 0 skipped:
+
+| melodic step between the 6th and 7th degree, inside a minor key area | count |
+|---|---|
+| flat-6 -> sharp-7 -- **AUGMENTED SECOND** | **1,059** |
+| nat-6 -> sharp-7 -- the melodic-minor tone | **9,704** |
+| flat-6 -> flat-7 -- the natural-minor tone | 21,927 |
+
+> **Of the 10,763 melodic steps that APPROACH the raised 7th from the 6th degree, the 6th is
+> RAISED in 90.2%.**
+
+339 of 1,169 movements carry at least one augmented second, so it is a real device and not an
+impossibility -- but it is a minority one, at roughly one approach in ten.
+
+**Why this needs no spelling, which the corpus does not carry.** Inside a key area whose tonic pc
+is T, pc (T+8) is the flat 6th and (T+11) the raised 7th, and those are ADJACENT SCALE DEGREES by
+construction -- so a step between them IS an augmented second whatever letters an editor would
+print. No detector, no threshold, no judgement. Only true melodic STEPS are counted (sounding gap
+<= 3 semitones): an octave-displaced pair is a leap and folding it in would count register motion
+as voice leading.
+
+**A surprise, recorded as one.** The prediction before running was *under 5%*. The measured 9.8% is
+about twice that. It does not change the direction of the answer, and it does mean "Bach never
+writes an augmented second" is FALSE and must not be written anywhere.
+
+**Two caveats on the instrument, stated rather than buried.** `tKeyArea` is the corpus's own
+detector and carries a confidence column which this probe does NOT threshold -- areas are taken
+whole. And the count is pitch-class based, so a chromatic passing figure that happens to touch both
+degrees is counted as an approach. Both push in the direction of OVER-counting the augmented
+second, so 90.2% is a floor on the raise rate, not a ceiling.
+
+### What this settles, and what it leaves
+
+**It settles the musical half: pass 2 is RIGHT.** Raising the 6th into the raised 7th is what Bach
+does nine times in ten. Deleting pass 2 -- the repair built and reverted above -- would have put
+the engine on the 9.8% case **100%** of the time, which is the wrong end of a 9:1 corpus fact. So
+the earlier section's option "if NO, pass 2 must be deleted or gated" is now the expensive answer,
+not the safe one.
+
+**What is left is purely the LICENCE, and the measurement suggests a better mechanism than the one
+proposed above.** Pass 2 is a LINE convention -- it depends on what the voice does before and
+after, not on what the chord contains -- so a slot-shaped warrant is the wrong shape for it. A
+slot-wide `raised_natural_pcs` entry licenses the raised 6th for every voice in the slot, including
+voices that never ascend into the leading tone, which is a much broader permission than the
+convention needs.
+
+**The narrower mechanism: license it in the CHECKER, line-shaped, beside the figural clause.**
+`piece_checker_chromatic` already exempts a brief chromatic that steps by a SEMITONE to a licit
+tone. The melodic-minor 6th fails that exemption for one reason only -- its resolution is a WHOLE
+TONE, which is the very thing raising it achieves. A second clause of the same shape would read:
+
+> a raised 6th of a minor local key, stepping by a whole tone into a raised 7th that is itself
+> licit in its own slot, is licensed -- the ascending melodic minor.
+
+That is narrow (one degree, one direction, one interval, minor only), corpus-grounded at 90.2%,
+and it touches no warrant, no producer and no slot. It is still an amendment to L010's licit set,
+so it is still the operator's -- but it is a smaller one than the warrant channel.
+
+### The question, restated now that the corpus has answered its musical half
+
+> **Bach raises the 6th into the raised 7th in 90.2% of approaches, so pass 2's behaviour is
+> right and only its LICENCE is missing. Which licence: a slot warrant (`raised_natural_pcs`
+> gains a non-chord producer, slot-wide) or a checker clause (line-shaped, beside the figural
+> one)? The measurement argues for the checker clause.**
+
+Until then `duetto G/1007` carries 1 error, which is the amendment's price at 1 piece in 12.
