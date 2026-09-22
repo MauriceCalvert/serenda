@@ -668,7 +668,7 @@ named a fourth root.
 The 2026-09-22 ruling *"re-voice the figure's anchor"* (owned here, see the drain-triage section
 above) was designed, predicted in writing, built once and composed once. **The figure half did
 exactly what was predicted; the second voice did not, and that is a hard stop.** The build is
-preserved at **`30c4174ff`** (wip) and undone by the commit after it; `git revert` of that revert
+preserved at **`a38812a80`** (wip) and undone by the commit after it; `git revert` of that revert
 restores it whole, its 20 checks included. The disposition is unchanged.
 
 ### The instrument, and this finding's first census on master since 2026-09-21
@@ -745,7 +745,10 @@ made against; the ear could only name it again.
 
 ### What re-taking this needs, and it is a SECOND-VOICE decision
 
-The figure half is done and correct at `30c4174ff`. What it needs before it can sound is one change in
+*(Taken the same day as the combined attempt and found NECESSARY BUT NOT SUFFICIENT -- the anchor
+must also refuse a diminished fifth. See the second 2026-09-23 section below.)*
+
+The figure half is done and correct at `a38812a80`. What it needs before it can sound is one change in
 the moving peer: on the PINNED downbeat, the root must outrank a PERFECT consonance with the figure,
 with only a DISSONANCE still ranked above it -- i.e. `cons` split into "clash" (first, as now) and
 "perfect vs imperfect" (under `root`). The pinned branch's own docstring already says a travelling
@@ -760,9 +763,93 @@ Even then the census will not reach 40-55: the residue is the tonic reached the 
 bars 1/5 still pair), `spun_parallel`'s fixed root openings meeting dialogue openings on the same
 pitch, and the pedal bass (7 of the 59).
 
-**Do not re-propose:** the anchor line WITHOUT the peer's root key (`30c4174ff`: peer on the root 0/88
+**Do not re-propose:** the anchor line WITHOUT the peer's root key (`a38812a80`: peer on the root 0/88
 under a fifth). Everything in the refuted list above still stands.
 
 The carried doc-drift note at the end of the previous section is stale: `continue_code_drain.md`
 item 1 already reads *"BUILT AND REFUTED THE SAME DAY -- this is no longer a direction"*. Item 5
 there now records this build's outcome.
+
+## 2026-09-23 (second) -- THE COMBINED ATTEMPT: the root rule works, the guard fails on DIMINISHED chords, REVERTED
+
+The coordinator, under the operator's delegation, ordered ONE combined attempt: (a) the anchor line
+exactly as built; (b) the second-voice rule named above -- on the pinned downbeat the moving peer
+ranks the chord ROOT above every consonance, only a dissonance above the root, the
+perfect-versus-imperfect preference under it; (c) the docstring count. Built once, composed once,
+and **stopped on the guard**. Preserved at **`ec563f249`** (wip), undone by the commit after it.
+
+**Sha map, because the branch was rebased onto master `fc511092e` first:** the first build is now
+**`a38812a80`** (it was `30c4174ff`; the section above and the two docs that cite it are updated).
+The re-composed base is byte-identical to the `4834937bd` base on all 14 pieces, so the base
+numbers stand.
+
+### (b) as built, and why it is not #0404's refuted key order
+
+`spun_peer._ranked_peer_positions`, pinned branch only: `(cons, clear, root, tier, approach, seat,
+step, contrary)` -> `(clash, clear, root, cons, tier, approach, seat, step, contrary)`, where
+`clash` is `cons == DISSONANT_RANK` (the dissonance value, named once in `spun_vertical` and read by
+`spun_suspension` too). #0404's `bar_change_rank` added a chord-membership term to the UNPINNED
+whole-bar onset of a BASS-led span and moved it over or under the REGISTER keys (`tier`,
+`in_window`): over them it bought the chord with a 21-semitone lurch, under them it was inert. This
+adds no term and moves no register key -- the root's octave is still `seat`'s (2026-08-05), `tier`
+stays where #0329 put it -- and it acts only where the plan already owes the root (#0381). It keeps
+a ruled obligation working under a new figure opening; it does not raise the root rate past the
+pin. Reject fixture `tests/spun_peer_pinned_root_test.py` fails on the old key (checked).
+
+### Predictions (written before the run) against the one compose
+
+| | base | a38812a80 alone | predicted | measured |
+|---|---|---|---|---|
+| errors | 0 | 0 | 0 | **0** |
+| upper-figure opening move, median | 5.00 | 3.00 | 3.00 exactly | **3.00** |
+| centre move, median | 3.67 | 3.17 | 3.17 exactly | **3.17** |
+| literal pairs, both voices | 74 | 59 | 59-66 | **62** (v0 38, v1 24; 12/14 pieces) |
+| chord_not_stated | 36 | 46 | 34-41 | **28** -- better than predicted |
+| parallel_perfect | 0 | 0 | 3-8 | **3** |
+| peer on the root under a fifth opening | -- | 0/88 | >= 80/88 | **70/88 -- missed** |
+| **lowest downbeat voice on the root** | **0.839** | 0.567 | 0.83-0.86 | **0.797 -- guard FAILED (0.82)** |
+| notes moved (master's onset-based probe) | -- | -- | -- | 26.55%, 0 of 14 bit-identical |
+
+**Bob was not asked.** The guard failed and the miss was a surprise; both are hard stops.
+
+### The root, and it is the anchor's, not the peer's
+
+The 18 fifth-opening bars where the root is still lost, split by the chord's own fifth:
+
+| figure opens on the fifth of | peer on the root |
+|---|---|
+| a chord with a PERFECT fifth | **70/71** |
+| a DIMINISHED chord | **0/17** |
+
+On a diminished chord the fifth is a TRITONE over the root, so a root under the figure's opening is
+a dissonance and the new key -- correctly, by its own rule -- does not buy it. Every miss is a vii°
+or ii°: `prelude` Bb/4 bar 2 (A C E-flat, figure opens on E-flat), F/E, Em/D#, C/B, G/F#, Em/F#,
+Eb/D, Cm/A, Gm/E, Bm/G#. **The anchor line admits the diminished fifth as an opening, and must not**:
+it is the "turkish" b5 of planner_authority.md S12.6 (a figure hammering a chord's diminished fifth
+as its pivot), reached through the anchor instead of the rosalia. The rule was written "third or
+fifth"; the corpus reading behind the ruling (S2's "root, third, fifth") is of a triad whose fifth
+is perfect.
+
+With that one condition the estimate -- not a prediction for a run -- is the 17 bars back on their
+third, where the base puts the root under a diminished chord 16 of 23: about 255/305 = 0.84.
+
+### Also found
+
+- `tests/half_bar_clock_test.py::check_a_change_onset_is_a_line_onset_never_a_tritone` goes red:
+  its FOIL used the pinned downbeat's old key to reach a tritone (F2 under a D5 figure over G); the
+  new key takes the root G there. The test's subject (the change onset) is untouched; its foil must
+  be re-derived with the new key. Red at `ec563f249`, green here.
+- chord_not_stated IMPROVED past the base (36 -> 28) where I predicted about 38: stating the root
+  under the fifth fills the chord the figure's fifth-opening cell leaves open. Not understood beyond
+  that; recorded, not claimed.
+
+### What the next attempt is, and it is small
+
+`ec563f249` plus: (1) in `planner.figure_anchor_line._members`, a fifth (below or above) is a member
+only where it is a PERFECT fifth over the root; (2) the `half_bar_clock` foil re-derived. The 20 +
+4 checks stay; add a reject fixture for the diminished fifth. It is still one change with coupled
+parts, and it still goes to Bob on the three pieces named (Bb/4, C/1, and one with many fifth
+openings) before it ships.
+
+**Do not re-propose:** the anchor line without the peer's root key (`a38812a80`); the combined
+change with a diminished fifth admitted (`ec563f249`: guard 0.797).

@@ -116,19 +116,6 @@ def _bar_bases(
     those are is the bar chord's own business and no longer a fixed third and fifth
     (`spun_cell.chord_snap_offsets`), which is why the seat may not name them.
 
-    THE SEAT IS THE ROOT, AND THE BAR'S OPENING IS PLANNED ABOVE IT (#0415, operator ruling
-    2026-09-22 "re-voice the figure's anchor"). The figure no longer always opens at a fixed
-    distance from this seat: the planner names, beside the octave, which chord member the bar
-    opens on (`planner.figure_anchor_line`, carried as ``spec.anchor_offsets`` and read by
-    `spun_bar` through `span_frame.fig_anchor_offset`) -- an offset from THIS seat, so the two
-    are one plan. The seat still names the root, exactly: the anchor line offsets from the root
-    the trajectory chose, the planned opening's cell is admitted by the planner and re-checked
-    by the rotation with the one compass test (`register.seat_window.anchor_cell_fits`), and a
-    disagreement throws in the rotation rather than being re-seated here. The support's
-    clearance below stays measured from this root: an upper figure's planned opening is a third
-    or fifth above it or the fifth below it, and the fifth below is where the legacy rotation's
-    second statement already sat, so the clearance envelope is the one #0264 tuned.
-
     The target is the PER-BAR one (#0229). This read `roles.fig_target` directly -- a module
     constant, so every bar of every piece was seated at one fixed height and the seat had no
     memory of where the previous bar went. `fig_register_target` is the shared accessor its

@@ -23,7 +23,6 @@ Determinism (A005): integer arithmetic keyed on the bar index (V001); no RNG.
 from dataclasses import dataclass
 from fractions import Fraction
 
-from common.constants import FIGURE_OPENING_BASS
 from common.domain import FigurationSpec, GestureCell, HarmonicSlot, Instrument
 from realizer.realize_window import ChordWindow
 from realizer.spun_cell import (
@@ -38,7 +37,6 @@ from realizer.spun_rosalia import spin_bar_ascend, spin_bar_descend
 from realizer.spun_elaboration import bar_rhythm_cell
 from realizer.spun_weave import weave_quality_tones
 from register.skeleton import PosMidi
-from register.span_frame import fig_anchor_offset
 
 # The develop-rosalia dispatch (A001: declarative, no if-chain): a spun_develop mode -> its
 # per-bar figure builder. STATE (None) takes the rotation path below, not this table.
@@ -48,9 +46,7 @@ _ROSALIA = {"descend": spin_bar_descend, "ascend": spin_bar_ascend}
 @dataclass(frozen=True)
 class _BarFigure:
     """The bar's figure context every chord window's builders share: the span, the cell as it spins in
-    this bar (relief applied), its reach, the figure voice, the bar's bounds, and the bar's PLANNED
-    opening (``anchor_offset``, a diatonic offset above the seated root; None where the span carries
-    no plan and the legacy fixed opening stands -- #0415)."""
+    this bar (relief applied), its reach, the figure voice and the bar's bounds."""
     spec: FigurationSpec
     cell: GestureCell
     up: int
@@ -62,7 +58,6 @@ class _BarFigure:
     pos_midi: PosMidi
     figure_is_bass: bool
     opens_on_root: bool
-    anchor_offset: "int | None"
 
 
 def _bar_fig_notes(
@@ -111,16 +106,6 @@ def _bar_fig_notes(
     # so the derivation relationship renders audibly (operator 2026-07-21). None (every
     # other genre) keys off the actual bar -- byte-identical.
     keyed_bar: int = spec.anchor_bar if spec.anchor_bar is not None else bar
-    # The bar's PLANNED opening (#0415) is a register decision like its octave, so it is read by the
-    # ACTUAL bar exactly as `fig_register_target` is -- not by `keyed_bar`. A bass figure and a
-    # root-opening family keep the root by rule; the plan must agree, and a plan that does not is a
-    # disagreement between `planner.figure_anchor_line` and `ROOT_OPENING_FAMILIES` / the family's
-    # `opens_on_root`, fixed there.
-    planned: "int | None" = fig_anchor_offset(spec=spec, bar=bar)
-    assert planned is None or not (figure_is_bass or opens_on_root) or planned == FIGURE_OPENING_BASS, (
-        f"bar {bar}: the plan opens a {'bass' if figure_is_bass else 'root-opening'} figure on "
-        f"diatonic offset {planned}, not its root -- the root belongs to that figure by rule "
-        f"(2026-08-05, #0329). Fix planner.figure_anchor_line / ROOT_OPENING_FAMILIES.")
     # The relief schedule is the PLANNER's, carried on the spec and read here (A005). It is keyed on
     # `keyed_bar` like every other bar-dependent decision, so a derived span still breathes with its
     # SOURCE bar and the derivation stays audible.
@@ -128,8 +113,7 @@ def _bar_fig_notes(
         spec=spec, cell=(bar_rhythm_cell(cell=cell, bar=keyed_bar, relief_bars=spec.relief_bars)
                          if spec.elaborate else cell),
         up=up, down=down, fig_inst=fig_inst, bar_start=bar_start, bar_end=bar_end, metre=metre,
-        pos_midi=pos_midi, figure_is_bass=figure_is_bass, opens_on_root=opens_on_root,
-        anchor_offset=planned)
+        pos_midi=pos_midi, figure_is_bass=figure_is_bass, opens_on_root=opens_on_root)
     fig: list[RawNote] = _raw_fig_notes(
         bf=bf, slot=slot, fig_base=fig_base, window=window, snap=spec.elaborate)
     # A window opening INSIDE a statement (a whole-bar cell, a relief-augmented half-bar cell) does not
@@ -163,25 +147,17 @@ def _raw_fig_notes(
     seated on *slot* at *fig_base*: a develop span's rosalia, else the rotation. The strong-beat snap
     applies only where *snap* -- never to a literal continuation about to be re-fitted onto another
     chord."""
-    # The planned opening is the bar's DOWNBEAT decision: it opens the bar's first chord window (the
-    # whole bar on the bar clock), and a half-bar second window re-seats on its own chord at the
-    # legacy opening, exactly as before. The refit of a statement crossing into that window
-    # re-renders the FIRST window through here, so both renders open where the plan says.
-    opening: "int | None" = (
-        fig_base + bf.anchor_offset
-        if bf.anchor_offset is not None and (window is None or window[0] == bf.bar_start) else None)
     rosalia = _ROSALIA.get(bf.spec.spun_develop)
     if rosalia is not None:
-        # The rosalia OPENS on the same chord tone the state rotation does -- the PLANNED opening
-        # where the span carries one (#0415), else the legacy third for an upper figure and root for
-        # the bass (`figure_opening_offset`) -- never the bare seated root. Opening on the root made
-        # every develop bar's upper figure state the root (the bare octave `FIGURE_OPENING_UPPER`
-        # forbids), and on a diminished chord the cell then marched into the b5 (the 'turkish' bar
-        # 6, planner_authority.md S12.6). The register lift already sits `fig_base` where the march
-        # wants it; this only fixes which chord tone the first note is.
+        # The rosalia OPENS on the same chord tone the state rotation does -- the third for an upper
+        # figure, the root for the bass (`figure_opening_offset`) -- not the bare seated root. Opening
+        # on the root made every develop bar's upper figure state the root (the bare octave
+        # `_UPPER_FIGURE_OPENING` forbids), and on a diminished chord the cell then marched into the
+        # b5 (the 'turkish' bar 6, planner_authority.md S12.6). The register lift already sits
+        # `fig_base` where the march wants it; this only fixes which chord tone the first note is.
         return rosalia(
             cell=bf.cell,
-            start_anchor=opening if opening is not None else fig_base + figure_opening_offset(
+            start_anchor=fig_base + figure_opening_offset(
                 figure_is_bass=bf.figure_is_bass, opens_on_root=bf.opens_on_root),
             bar_start=bf.bar_start, bar_end=bf.bar_end,
             pos_midi=bf.pos_midi, up_reach=bf.up, down_reach=bf.down,
@@ -197,7 +173,6 @@ def _raw_fig_notes(
         base_pos=fig_base, up_reach=bf.up, down_reach=bf.down,
         inst_low=bf.fig_inst.sounding_low, inst_high=bf.fig_inst.sounding_high, pos_midi=bf.pos_midi,
         figure_is_bass=bf.figure_is_bass, slot=slot, opens_on_root=bf.opens_on_root,
-        opening=opening,
     )
     return spin_bar_figure(
         cell=bf.cell, anchors=anchors, base_pos=fig_base, bar_start=bf.bar_start,

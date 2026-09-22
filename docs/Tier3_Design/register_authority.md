@@ -193,16 +193,23 @@ its anchor at every rep joint to the member nearest the voice's previous close -
 §4.3 makes the anchor a planned decision; that — not more octave logic — is what makes Bach's
 numbers reachable at all.
 
-**The spun figure's lever was BUILT and REVERTED on 2026-09-23 (#0415, build at `30c4174ff`).** A
+**The spun figure's lever was BUILT and REVERTED on 2026-09-23 (#0415, build at `a38812a80`).** A
 per-bar anchor line beside the unchanged octave -- an upper figure opening on the third, the fifth
 below or the fifth above its seated root by voice-leading from its previous opening, never the root
 -- moved the upper figure's median bar-opening move **5.00 -> 3.00**, exactly as predicted, over 14
 `prelude` seeds with 0 errors. It is reverted because the SECOND voice cannot take it: the moving
 peer's pinned downbeat ranks imperfect consonance with the figure ABOVE the root, so under a figure
 opening on the fifth the root is a perfect fifth and loses -- the peer stated it **0/88** such bars
-(133/141 under a third), and the lowest downbeat voice on the planned root fell 0.839 -> 0.567. The
-sub-octave lever is real; a figure may only use its fifth once the peer's pinned root outranks a
-PERFECT (not only a dissonant) interval against it. Full record in #0415.
+(133/141 under a third), and the lowest downbeat voice on the planned root fell 0.839 -> 0.567.
+
+**The combined attempt, the same day (#0415, build at `ec563f249`, reverted), found the second
+condition.** With the peer's pinned root outranking every consonance (only a dissonance above it),
+the root came back under a PERFECT fifth in 70 of 71 bars -- and the guard still failed, 0.797
+against 0.82, because the anchor line opened 17 DIMINISHED chords on their fifth: a tritone over
+the root, so the root is a dissonance there and rightly loses (the 'turkish' b5 of
+planner_authority.md S12.6, arriving by the anchor this time). The sub-octave lever is real and
+needs both: the peer's root key, and an anchor that opens on a fifth only where the fifth is
+PERFECT. Full record in #0415.
 
 ---
 

@@ -72,12 +72,19 @@ only so a session knows what changed.
    cannot be done without giving the DP the figure, STOP and come back to him. Section 3b carries
    the re-measurement this answers.
 
-   **BUILT for the spun figure 2026-09-23 and REVERTED (#0415, build `30c4174ff`).** The scope held
+   **BUILT for the spun figure 2026-09-23 and REVERTED (#0415, build `a38812a80`).** The scope held
    (no DP change) and the register lever worked -- upper-figure bar-opening move 5.00 -> 3.00 as
    predicted -- but the moving peer's pinned root ranks under imperfect consonance, so under a
    figure opening on the fifth it left the root in 88 of 88 bars (lowest voice on the root 0.839 ->
    0.567). What it needs next is a second-voice decision, not a figure one: read #0415's 2026-09-23
    section before re-taking it.
+
+   **The COMBINED attempt (anchor + the peer's pinned root outranking every consonance) was built
+   the same day and REVERTED too (`ec563f249`).** The root rule works -- 70 of 71 perfect-fifth
+   bars -- but the guard read 0.797 against 0.82: the anchor opened 17 DIMINISHED chords on their
+   tritone fifth, where the root is a dissonance and rightly loses. The next attempt is that build
+   plus one condition (a fifth opening only where the fifth is perfect) and a re-derived foil in
+   `half_bar_clock_test`. #0415's second 2026-09-23 section has the numbers.
 
 **A SIXTH decision was taken later the same day, and it is not in the list above.** **#0496's
 axis 1 -- the invention's one-combination LEDGER -- was RULED: "re-open, allow the devices."** The

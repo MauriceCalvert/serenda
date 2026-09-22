@@ -111,21 +111,13 @@ def clears_the_figure(*, midi: int, clear_midi: int, fig_is_upper: bool) -> bool
     return gap >= FIGURATION_SUPPORT_CLEARANCE
 
 
-# `_consonance_rank`'s value for a DISSONANCE (a second, fourth, seventh or tritone against the
-# figure). Named once, here beside the rank it belongs to, because two other modules branch on it:
-# the suspension (the only interval a real suspension leans on) and the moving peer's PINNED
-# downbeat (the one thing that may outrank the chord root there, #0415).
-DISSONANT_RANK: int = 2
-
-
 def _consonance_rank(interval: int) -> int:
     """0 for an imperfect consonance (a third/sixth), 1 for a perfect one (octave/fifth),
-    ``DISSONANT_RANK`` for a dissonance (tritone/second/seventh) -- the support's preference
-    order."""
+    2 for a dissonance (tritone/second/seventh) -- the support's preference order."""
     ic: int = abs(interval) % 12
     if ic in _IMPERFECT_CONSONANCES:
         return 0
-    return 1 if ic in PIECE_PERFECT_SEMITONE_CLASSES else DISSONANT_RANK
+    return 1 if ic in PIECE_PERFECT_SEMITONE_CLASSES else 2
 
 
 def _first_parallel_free(
