@@ -557,3 +557,132 @@ pitch, the missing close, a low stall), and on register continuity:
    answer split across two octaves (bar 2 beat 4 -> bar 3, A4 -> E3), and its bars 18-25 sinking into one tenor.
    S2's root: *"one partner of an entry is transposed and the other is not"*.
 3. Mechanism (b), weak-beat dissonance density -- never measured across the pool, no live repro.
+
+## 2026-09-23 -- the register FUSION at entries: measured, root-caused, a cure BUILT and REVERTED on its first follow-on fault
+
+Holding 2 above (S5.1 item 13, and Bob blind the same night). Nothing of the build is in the tree.
+
+### Reproduced on master `69e0c6730`
+
+- **invention G/1000.** Bar 2 (exposition): the countersubject B3-C#4 (57-61) over the answer G2-G3
+  (42-55), the lines 2 semitones apart at their facing extremes. Bar 7: the bass subject D3-D4
+  (47-62) under the countersubject F#4-E4-D4 (62-66) -- the countersubject's floor IS the subject's
+  peak. Bar 21: E3-E4 (48-64) under G4-F4-E4 (64-67), the same. The trace's L2d line gives bar 7
+  and bar 21 `octaves={1: 2, 0: 3}`, and bar 3 the same pair reversed `{0: 3, 1: 2}` -- where the
+  upper voice leads (bars 3, 10, 16, 29) the lines sit 5 apart with a median vertical of 16; where
+  the lower leads, 0 apart with a median vertical of 8. Bars 16-20: the upper-led bar-16 subject
+  sits high (A4-A5, the arc near its climax) and its countersubject is seated just under it, C#4-A3
+  (57-61); the episode keeps the bass there and the bar-20 cadence's bass goes A3 -> D4.
+- **duetto G/1005.** Bar 2 (exposition): the answer D4-A4 (62-69) under the countersubject B4-D5
+  (66-74), the lines overlapping by 3, a median vertical of 5; bar 3 the lower voice drops to its
+  countersubject at E3 (A4 -> E3, -17). Bar 23, the mirror stretto: the follower B3 A3 | G3 B3 E3
+  over the leader B2-F#3, half the bar within a major third, and the episode after it stays down
+  (bar 24 v0 52-61 over B2).
+
+### The corpus: who yields at an entry
+
+`canonical.db`, the exact entry rows of `tTheme` (head, answer, ritornello, subject at 0.85) in the
+staged `inventions` (BWV 772-786) and `duetti` (BWV 802-805) slices, one bar of the movement's own
+metre from each entry, both voices sampled every 1/32 on `vNoteStrict`; the upper voice is the
+actuator with the higher mean. "Clearance" is the upper line's lowest note minus the lower line's
+highest over the window; "dev" is a voice's window mean minus its movement mean (its home). Ours:
+the same statistics over seven master pieces (inventions G/1000, C/1000, C/1001, G/1001; duetti
+G/1005, C/1000, C/1001), entries from the trace's `L2 Entry` lines.
+
+| | n | median vertical p10/p50 | clearance p10/p50 | entries with ANY vertical within a major third | lead dev p50 | partner dev p50 (p10) | r(lead dev, partner dev) |
+|---|---|---|---|---|---|---|---|
+| Bach inventions, LOWER leads | 33 | 15 / 20 | 5 / 10 | **1** | **-1.5** | **0.0** (-4.4) | +0.16 |
+| ours inventions, LOWER leads | 18 | 8 / 9 | -2 / 2 | **10** | +0.3 | **-3.5** (-9.7) | +0.43 |
+| Bach inventions, upper leads | 39 | 10 / 17 | 0 / 9 | 7 | -0.8 | -0.5 | +0.07 |
+| ours inventions, upper leads | 14 | 15 / 16 | 5 / 7 | 0 | +0.4 | +2.5 | +0.47 |
+| Bach duetti, lower leads | 16 | 10.5 / 20 | 0 / 12 | 1 | +0.5 | -0.8 | -0.62 |
+| ours duetti, lower leads | 22 | 7 / 13 | 1 / 8 | 6 | -0.7 | +0.5 (-11.3) | +0.73 |
+
+On a half-bar window Bach's lower-led invention entries sound NO vertical within a major third at
+all (median vertical 23.5, clearance p10 8). His exposition answers sit 15-28 apart (median
+vertical; one BWV 803 row at 3 is the exception), ours at G/1000 8 and at G/1005 5.
+
+**So the fusion is exact and one-sided:** at a LOWER-voice-led entry our partner sinks onto the
+lead, where Bach's partner HOLDS its home and his bass sits a little LOW for its entry. Ours moves
+with the lead (r +0.43 to +0.73); his does not (r near 0). The per-bar `gap_q` #0521 matched is a
+marginal over every bar, and these entries are its tail.
+
+### Root, from source (master)
+
+1. **The partner is placed from the lead's OPENING note.** `planner/entry_planner_lines.py:165-171`:
+   `target = lead_first_pitch +/- cs_anchor`, over `CS_ANCHOR_CANDIDATES`
+   (`planner/entry_planner_build.py:54`), a grid written for a counter-voice BELOW the lead
+   (`cs_anchor_below = 9`, `036822728`) and mirrored for one above (`824b59fa4`). A subject whose
+   body lies above its first note -- `subject_C_10_299` climbs an octave from it -- takes its first
+   clean anchor on its own peak. The pair's certifier measures the exchange on the LINES
+   (`counterpoint.certify.exchange_shift`: `max(subject) - min(cs)`); the seat measures it on first
+   notes. And the partner's own band ranks after that target (`entry_planner_octaves.py:196-202`),
+   which is why it moves with the lead.
+2. **The gate calls a third clean.** `planner/entry_planner_crossing.py:16,38`: the collision band is
+   (-octave, minor third), so a third-apart seat is a PERFECT candidate and the early return
+   (`entry_planner_build.py:363-365`) takes it.
+3. **The lead cannot yield.** `pl_anchored_octaves` ranks the tessitura cap FIRST
+   (`entry_planner_octaves.py:189-202`), so a bass subject that would VISIT below the left hand's
+   planning floor (`harpsichord.yaml` `tessitura_low: 41`, F2) for a single note is never seated there
+   while any octave stays above it -- `lead_drop` 12/17's target included, which the cap outranks.
+   invention C/1000's bar-7 subject (G3-G4) needs one note, E2 (40), to drop. That is stricter than
+   the ruling it implements (v1_5 OD-C: *"lines visit below F2, they do not live there"*).
+4. **The exposition is the same root in another module.** `exordium/exordium_span_octave.py:40-41`: a
+   voice's later event -- the countersubject -- KEEPS the octave number of its first (the subject's
+   opening degree) while the answer stacks a key-octave under it, and
+   `exordium_safe_octave._score_octave_penalty` (`:98-110`) prices a collision, the tessitura and a gap
+   WIDER than 24, never a narrow one. S2's *"one partner of an entry is transposed and the other is
+   not"* is literally this line.
+5. **Bars 16-20** are the partner glued UP under a high subject, on an arc whose left-hand band itself
+   climbs to the left hand's apex, C4 (`arc_planner.voice_register_apex`, 80% up the planning band).
+
+### Built, measured, and REVERTED -- the partner yielded where the lead should have
+
+Predicted in writing first. **(A)** the partner's anchor measured between the lines' FACING extremes
+(its lowest note a clearance above the lead's highest, or its highest below the lead's lowest), via an
+`anchor_at` on `pl_anchored_octaves`; **(P)** the collision band widened to a major third
+(`MUDDY_MIN_SEPARATION` 3 -> 5). One compose of the seven pieces plus sinfonia G/1000, all **0
+errors**:
+
+- **The fusion went, at every development entry.** Inventions, lower leads: median vertical p50
+  **9 -> 20** (Bach 20), clearance p50 **2 -> 10** (Bach 10), entries with a vertical within a major
+  third **10 -> 2** (the two exposition bar 2s, which the exordium seats). G/1000 bar 7 F#5-D5 over
+  D3-D4, bar 21 G5-E5 over E3-E4; duetto G/1005's follower at bar 23 an octave up and bar 24 v0 at
+  64-73.
+- As predicted, inventions G/1000 and C/1000 bar 33 then REPEAT bar 7 note for note (the fused octave
+  is refused, the next is off the keyboard). NOT predicted: the seat ledger's novelty now reaches the
+  octave above a spent seat -- duetto G/1005 bar 13 (a paste of bar 6 on master) moved up an octave,
+  invention G/1001 bar 32 to a median vertical of 33.
+- **HARD STOP -- the first follow-on fault.** Raising a partner an octave raises the next episode's
+  ARRIVAL while its departure stays, and the carrier travels between them by whole-octave rep joints
+  (this finding's own subject, holding 1 and the anchor seam above). New: invention C/1000 bars 8-9
+  v0 B5 -> D4 (-21), C4 -> E5 (+16), D5 -> A3 (-17), where master had -9, +4, -5, and bars 5-6
+  climbing to E6 (88) over the right hand's tessitura (84);
+  duetto G/1005 bar 13 -> 14 G5 -> G4 (-12); duetto C/1000 bar 23 C6 -> E4 (-20); duetto C/1001 bar
+  29 C6 -> A4 (-15); invention G/1001 bar 34 A5 -> D4 (-19). E011 screen 57% moved (positional, four
+  pieces changed length). Reverted; Bob was not asked. (P) alone reaches the same bar-7 seat in
+  C/1000 through the grid's 24-semitone candidate -- read from source, not composed.
+
+**Do not re-propose**: seating the partner by line clearance (A), widening the collision band (P), or
+both -- each moves the PARTNER an octave where Bach moves the LEAD, and the episodes either side pay
+for it in octave joints.
+
+### What the next attempt must be
+
+The table says who yields: Bach's partner holds its home, his bass drops for its entry. So the entry
+is ONE register decision for the pair, ranked in that order -- the lead drops toward its entry floor
+first, the partner leaves its home only when the lead cannot -- with (P) so the novelty search cannot
+buy a collision. Three things stand in the way, and none is engineering alone:
+
+- the lead's octave ranking must admit a VISIT below the left hand's planning floor, down to the floor
+  Bach writes at an entry (38 at a lower-led invention entry, 4 of 33 windows below 41; 41 in the
+  Duetti) -- a reading of OD-C, the operator's;
+- the lead cannot always carry it: G/1000's bar-7 subject would need B1 (35), under any of those 33
+  windows, so there the partner does rise (Bach's upper voice reaches 83-84 at 2 of 33 lower-led
+  entries; F#5-D5 is ordinary) -- and any partner move of an octave meets the carrier's octave
+  joints, so the attempt is judged on the episode joints either side, not at the entries alone;
+- the exposition (4 above) is its own seat and was not touched.
+
+The measuring scripts and the reverted patch are in the session's scratch
+(`Temp/claude/f0414/scripts/entry_spacing_{bach,ours}.py`, `Temp/claude/f0414/attempt_A_P.patch`),
+not in the tree.

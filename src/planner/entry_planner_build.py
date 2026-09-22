@@ -47,10 +47,13 @@ from counterpoint.stretto_tail import entry_overhang
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
-# Candidate CS anchor intervals from the lead's opening pitch, in preference order
-# (tenth, octave, sixth-above-the-octave, fifth, ...). Applied ABOVE or BELOW the
-# lead per the CS's role (entry_planner_lines._fit_and_assign): a higher-role CS
-# rides above, a lower-role CS below.
+# Candidate CS anchor intervals, in SEMITONES from the lead's opening pitch, in preference order
+# (major sixth, octave, major tenth, fifth, major ninth, twelfth, major thirteenth, double
+# octave, fourth). Applied ABOVE or BELOW the lead per the CS's role
+# (entry_planner_lines._fit_and_assign): a higher-role CS rides above, a lower-role CS below.
+# The CS's opening degree is the pair's, so each candidate only chooses the octave nearest it --
+# and measured from the lead's first note, not its line, it seats a bass-led subject's partner on
+# the subject's peak when the subject climbs from that note (#0414, 2026-09-23).
 CS_ANCHOR_CANDIDATES: tuple[int, ...] = (9, 12, 16, 7, 14, 19, 21, 24, 5)
 
 
