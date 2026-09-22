@@ -782,18 +782,22 @@ The exhaustion, in one place:
 reopens S13.7 and gives the upper line a sub-octave register authority, the seams that remain are
 `duetto G/1005 bar 23` and `G/1007 bar 23`, and the number to beat is 1.0%.
 
-### ONE THING SURFACED BY THIS CENSUS IS NOT #0435's, AND IS NOT FILED
+### ONE THING SURFACED BY THIS CENSUS IS NOT #0435's -- IT IS #0411's, AND IS NOT FILED
 
-A live regression on master, pinned to a commit by composing either side of it. It is carried on
-the session's outstanding list (`workflow/continue_code_drain.md` section 6), NOT filed -- the
-operator must approve a finding.
-
-**duetto G/1007 gains a checker ERROR at `0f48e1c17`** (today's L010 `v` half): `bar 32 beat 2.5:
+**duetto G/1007 gains a checker ERROR at `0f48e1c17`** (the L010 `v` half): `bar 32 beat 2.5:
 unwarranted_chromatic -- bass: the chromatic F#3 is unwarranted in the iv (PD) slot of A minor`.
 Composed at `18a3d777f`, its parent: **0 errors**. At `0f48e1c17`: **1 error**. The only harmonic
 difference in that bar is `L2h Harmony bar 32+1/2 Am v D` -> `Am V D`, which is exactly what the
-L010 amendment was ruled to do; the error is one beat EARLIER, in the `iv` slot that precedes it
-and warrants no raise of F. An error-carrying piece is not fit for audition (E010).
+L010 amendment was ruled to do; the error is one beat EARLIER, in the `iv` slot that approaches
+the now-raised dominant.
+
+**F# is the raised 6th of A minor, and that is #0411's root, recorded on master in `50d541a56`
+within the hour of this census being taken**: *"a minor dominant warrants its 7th and CANNOT
+warrant the 6th that makes it reachable."* So this is not a separate defect and must not be filed
+as one -- it is #0411's live cost on the IMITATIVE path, where it surfaces as a checker ERROR
+rather than as a missing leading tone, which is evidence #0411's own section does not carry.
+Carried on the session's outstanding list (`workflow/continue_code_drain.md` section 6). An
+error-carrying piece is not fit for audition (E010).
 
 ---
 

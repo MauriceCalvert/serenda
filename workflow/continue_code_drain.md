@@ -575,17 +575,21 @@ hold BWV 873's fugue on the old reading, with a header stating the now-fixed def
 - **Recorded inside #0439**: `rep_end` is `rep_onset + statement_span` for every non-last rep while
   an **augment** rep advances TWO spans, truncating its follower at half its territory. Needs a seed
   that actually draws an augment.
-- **`0f48e1c17` (today's L010 `v` half) puts a checker ERROR into duetto G/1007** -- surfaced by
-  #0435's census 2026-09-22 and pinned by composing either side of the commit. `bar 32 beat 2.5:
-  unwarranted_chromatic -- bass: the chromatic F#3 is unwarranted in the iv (PD) slot of A minor`.
-  At its parent `18a3d777f` the piece is **0 errors**; at `0f48e1c17` it is **1**. The only
-  harmonic difference in the bar is `L2h Harmony bar 32+1/2 Am v D` -> `Am V D`, which is the
-  amendment doing exactly what it was ruled to do -- the error is one beat EARLIER, in the `iv`
-  slot that precedes the now-raised dominant and warrants no raise of F. So the warrant set and
-  the raise disagree about the approach bar, not about the dominant. Repro:
+- **`0f48e1c17` (the L010 `v` half) puts a checker ERROR into duetto G/1007, and it is #0411's
+  raised-6th root reaching a genre #0411 does not name.** Surfaced by #0435's census 2026-09-22
+  and pinned by composing either side of the commit: at its parent `18a3d777f` the piece is
+  **0 errors**, at `0f48e1c17` it is **1** -- `bar 32 beat 2.5: unwarranted_chromatic -- bass:
+  the chromatic F#3 is unwarranted in the iv (PD) slot of A minor`. The only harmonic difference
+  in the bar is `L2h Harmony bar 32+1/2 Am v D` -> `Am V D`, the amendment doing exactly what it
+  was ruled to do; the error is one beat EARLIER, in the `iv` slot that approaches the now-raised
+  dominant. F# IS the raised 6th of A minor, and `50d541a56` (landed on master within the hour,
+  after this census was taken) root-causes precisely that: *"a minor dominant warrants its 7th and
+  CANNOT warrant the 6th that makes it reachable"*. **So this is not a separate defect and must
+  not be filed as one** -- it is #0411's live cost on the IMITATIVE path, where it is a checker
+  ERROR rather than a missing leading tone, which is evidence #0411's own section does not have.
+  Repro:
   `tools\compose.py --genre duetto --home-key G --seed 1007 --no-pdf --no-annotate --mechanical`.
-  E010: the piece is not fit for audition while it stands. NOT filed -- the operator approves a
-  finding, and this is a repair, not design work.
+  E010: the piece is not fit for audition while it stands.
 
 ---
 
