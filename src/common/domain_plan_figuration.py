@@ -194,8 +194,22 @@ class FigurationSpec:
     # no root statement and is byte-identical; `render_spun_span` REFUSES a spun span without one,
     # because an absent stamp is a planner fault and must never read as "no root obligation" (A005).
     root_pin:     "RootPinRule | None" = None
+    # The span's PLANNED figure OPENINGS (#0415, operator ruling 2026-09-22 "re-voice the figure's
+    # anchor"): one per bar of THIS span, in bar order, each the diatonic offset above the bar's
+    # seated chord root that the bar's figure opens on -- the root (0) for a bass figure or a
+    # root-opening family, a third (2) or a fifth (4 above / -3 below) for an upper one. Stamped on
+    # every spun span by `planner.figure_register_trajectory.stamp_figure_register` (the anchor line
+    # is `planner.figure_anchor_line`) and read by `realizer.spun_bar` through
+    # `register.span_frame.fig_anchor_offset`. Empty (the default) = no plan: the legacy fixed
+    # opening (`realizer.spun_cell.figure_opening_offset`), byte-identical for every span that
+    # never had one. A span is carried whole or not at all (asserted below).
+    anchor_offsets: tuple[int, ...] = ()
 
     def __post_init__(self) -> None:
+        assert not self.anchor_offsets or len(self.anchor_offsets) == self.bars, (
+            f"FigurationSpec at bar {self.start_bar} carries {len(self.anchor_offsets)} planned "
+            f"figure openings for {self.bars} bars -- the anchor line stamps one per bar of the "
+            f"span or none; fix stamp_figure_register, never pad or truncate here.")
         assert self.spun_develop in (None, "descend", "ascend"), (
             f"FigurationSpec.spun_develop must be None, 'descend' or 'ascend', got "
             f"{self.spun_develop!r} -- extend the develop modes in the renderer first")

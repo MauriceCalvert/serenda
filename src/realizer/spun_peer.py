@@ -31,6 +31,7 @@ from realizer.spun_cell import RawNote
 from realizer.spun_peer_change import change_rank
 from realizer.spun_request import owes_root
 from realizer.spun_vertical import (
+    DISSONANT_RANK,
     _FIG_V,
     _consonance_rank,
     _fig_sounding,
@@ -169,13 +170,35 @@ def _ranked_peer_positions(
     why no interior arrival is audible".
 
     Two keys, in this order, and the second exists because the first alone spawned a fault. `root`
-    sits UNDER the two safety keys (a consonant strong beat, clear of the figure) and over the
+    sits UNDER the two safety keys (no strong-beat CLASH with the figure, clear of it) and over the
     melodic tie-breaks, so it can never buy a bass note by admitting a strong-beat clash. `seat`
     then picks WHICH octave of that root: the one nearest `base_pos`, the bass's own seat for this
     bar. Ranking roots by distance to the PREVIOUS note instead let the line climb to whichever
     octave voice-led most cheaply and stay there -- the right pitch class in the wrong register,
     measured at 4.1% -> 23.9% of bars sitting at G3 or above. Both apply to the PINNED onset
     ONLY, leaving the rest of the bar the free counter-line it was.
+
+    **The safety key is a CLASH, not a consonance ranking (#0415, 2026-09-23).** It was ``cons``,
+    the three-way rank (imperfect 0, perfect 1, dissonant 2), and that ranked the root UNDER every
+    third and sixth whenever the root made a PERFECT interval with the figure. Under a figure
+    opening on its third that never happened -- the root is a third or sixth below it -- which is
+    why the upper figure was hard-set to the third (2026-08-05: on the root, the bass root was an
+    octave and lost). Once the figure's anchor is re-voiced (`planner.figure_anchor_line`, operator
+    ruling 2026-09-22) it opens on the FIFTH too, the root is a perfect fifth under it, and the peer
+    stated the root in 0 of 88 such bars -- a non-chord sixth below the figure in 83 of them. So
+    only a DISSONANCE outranks the root; perfect-against-imperfect is a preference UNDER it, among
+    the non-roots. Where the figure opens on its third the root is imperfect and wins exactly as it
+    did; the one other reorder is that, where no clear root exists, a CLEAR perfect interval now
+    beats an unclear imperfect one (the #0264 clearance before consonance colour).
+
+    This is not #0404's refuted ``bar_change_rank``. That added a chord-membership term to the
+    UNPINNED whole-bar onset of a BASS-led span (``peer.free``, which no pin reaches) and moved it
+    over or under the REGISTER keys (``tier``, ``in_window``) -- over them it bought the chord with
+    a 21-semitone lurch, under them it was inert. This adds no term and moves no register key: it
+    swaps two keys this pinned branch already had, so the root's OCTAVE is still chosen by ``seat``
+    (the bass's own register seat, 2026-08-05) and ``tier`` stays where #0329 put it; and it acts
+    only where the plan already owes the root (#0381) -- it keeps a ruled obligation working under
+    a new figure opening, it does not raise the root rate past what the pin already asked for.
 
     ``prev_dir`` is the peer's OWN previous direction, and it is what makes that free counter-line
     a LINE. Everywhere the root branch does not reach, every objective here was local to one onset
@@ -268,7 +291,9 @@ def _ranked_peer_positions(
             # (the near band before the fallback tail, #0278). A wide leap to the root is bounded by
             # `_playable` and vetoed by `_first_parallel_free`, both AFTER this ranking, so lifting
             # the root over the step window cannot buy an unplayable or parallel bass.
-            return (cons, clear, root, tier, approach, seat, step, contrary)  # functional bass: ROOT, in register
+            clash: int = 1 if cons == DISSONANT_RANK else 0   # a strong-beat clash is never bought
+            return (clash, clear, root, cons, tier, approach, seat, step,
+                    contrary)  # functional bass: ROOT, in register, whatever consonance it makes
         # Continue the peer's OWN line before minimising the interval: a reversal back onto the
         # note just left is what the old key preferred, and it is the two-pitch metronome.
         persist: int = 0 if (prev_dir != 0 and peer_dir(pos) == prev_dir) else 1
