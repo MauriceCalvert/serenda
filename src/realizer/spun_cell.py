@@ -46,8 +46,13 @@ Determinism (A005): every pitch is a function of the drawn cell and the grid; no
 
 from fractions import Fraction
 
-from common.constants import PIECE_VERTICAL_MIN_DURATION
+from common.constants import (
+    FIGURE_OPENING_BASS,
+    FIGURE_OPENING_UPPER,
+    PIECE_VERTICAL_MIN_DURATION,
+)
 from common.domain import GestureCell, HarmonicSlot
+from register.seat_window import anchor_cell_fits
 from register.skeleton import PosMidi
 from theory.metre import is_strong_beat_onset
 
@@ -76,31 +81,29 @@ _CHROMATIC_PCS: int = 12
 # The octaves the rotation's candidate sweep searches: an octave either side of the seat, so the
 # rotation can dip below the seated root when the register above is full. WHICH offsets it sweeps
 # is the bar chord's own (``chord_snap_offsets``), not a constant -- a rising broken chord of
-# whatever the planner planned. The cell's snap can round a note ~a third past its raw reach;
-# this cushion keeps a rotated anchor's whole cell born in compass.
+# whatever the planner planned. A candidate keeps its whole cell, snap cushion included, born in
+# compass: `register.seat_window.anchor_cell_fits`, the test the planner's opening choice reads
+# too (the cushion that stood here as `_SNAP_CUSHION` was the seat window's own, twice).
 _ROTATION_OCTAVES: tuple[int, ...] = (-1, 0, 1)
-_SNAP_CUSHION: int = 2
-# Where the bar's rotation OPENS, as a diatonic offset from the seated root, by which voice the
-# figure is. The ROOT belongs to the lower voice and to it alone: two voices both opening on the
-# root sound a bare octave, and `_consonance_rank` rightly ranks that under a third/sixth, so an
-# upper figure sitting on the root pushes the bass OFF it (measured 2026-08-05: 3.6% of
-# soprano-led bars put the root in the bass). An upper figure therefore opens on the THIRD, which
-# makes the root the uniquely best bass note -- an imperfect consonance against the figure, where
-# every rival is a perfect one.
-_BASS_FIGURE_OPENING: int = 0    # the root
-_UPPER_FIGURE_OPENING: int = 2   # the third
+# Where the bar's rotation OPENS when the plan names no opening is `FIGURE_OPENING_BASS` (the root)
+# for a bass figure and `FIGURE_OPENING_UPPER` (the third) for an upper one -- measured 2026-08-05
+# and promoted to `common.constants_figuration` with its reason: the ROOT belongs to the lower voice
+# alone, because an upper figure on it pushes the bass OFF the root (3.6% of soprano-led bars).
+# Where the plan DOES name an opening (`planner.figure_anchor_line`, #0415) the rotation opens there.
 # The most anchors a bar rotates through: enough to break the literal loop, few enough
 # that a short cell does not complete three identical cycles within one bar.
 _MAX_ROTATION_ANCHORS: int = 3
 
 
 def figure_opening_offset(*, figure_is_bass: bool, opens_on_root: bool = False) -> int:
-    """The diatonic offset from the seated root the figure OPENS on -- the root for the bass, the
-    third for an upper figure (the ONE source both ladders read). The rotation (`rotation_anchors`)
-    and the develop rosalia (`spun_rosalia`, via `spun_bar`) must open on the SAME tone, or the
-    upper figure opens on the root on every develop bar -- a bare octave against the bass and the
-    root-doubling `_UPPER_FIGURE_OPENING` exists to forbid, and on a diminished chord the cell then
-    marches straight into the b5 (the 'turkish' bar 6, planner_authority.md S12.6).
+    """The diatonic offset from the seated root the figure OPENS on WHERE THE PLAN NAMES NONE -- the
+    root for the bass, the third for an upper figure (the ONE source both ladders read on that
+    path). The rotation (`rotation_anchors`) and the develop rosalia (`spun_rosalia`, via `spun_bar`)
+    must open on the SAME tone, or the upper figure opens on the root on every develop bar -- a bare
+    octave against the bass and the root-doubling `FIGURE_OPENING_UPPER` exists to forbid, and on a
+    diminished chord the cell then marches straight into the b5 (the 'turkish' bar 6,
+    planner_authority.md S12.6). A spun span whose plan carries `anchor_offsets` does not read this:
+    its opening is the planner's (`planner.figure_anchor_line`, #0415), and both ladders read THAT.
 
     ``opens_on_root`` overrides an UPPER figure onto the root anyway -- for a locked parallel-6th
     span alone (#0329). There the second voice is a diatonic 6th BELOW the lead, so an upper figure
@@ -108,7 +111,7 @@ def figure_opening_offset(*, figure_is_bass: bool, opens_on_root: bool = False) 
     idiom, and states the root a two-voice {3rd,5th} pair otherwise leaves unsounded -- the ONE
     texture where the bare-octave the third-opening guards against cannot arise (a 6th below the
     root is the third, never a doubled root)."""
-    return _BASS_FIGURE_OPENING if (figure_is_bass or opens_on_root) else _UPPER_FIGURE_OPENING
+    return FIGURE_OPENING_BASS if (figure_is_bass or opens_on_root) else FIGURE_OPENING_UPPER
 
 
 def _statement_notes(
@@ -145,6 +148,7 @@ def _cell_positions(
 def rotation_anchors(
     *, base_pos: int, up_reach: int, down_reach: int, inst_low: int, inst_high: int,
     pos_midi: PosMidi, figure_is_bass: bool, slot: HarmonicSlot, opens_on_root: bool = False,
+    opening: "int | None" = None,
 ) -> list[int]:
     """The chord-tone anchors the cell rotates through within a bar so consecutive
     statements open on DIFFERENT chord tones (a spinning broken chord, the 846 texture)
@@ -157,7 +161,14 @@ def rotation_anchors(
     The list is returned in ROTATION order, because `spin_bar_figure` starts every bar at index 0
     -- so index 0 is the bar's first sounding figure position and, where the figure is the lower
     voice, the bar's BASS. A bass figure opens on the ROOT; an upper figure opens on the THIRD and
-    leaves the root to the voice below it (`_BASS_FIGURE_OPENING` / `_UPPER_FIGURE_OPENING`).
+    leaves the root to the voice below it (`FIGURE_OPENING_BASS` / `FIGURE_OPENING_UPPER`).
+
+    **Unless the PLAN names the opening** (*opening*, a diatonic position; `planner.figure_anchor_line`,
+    #0415, operator ruling 2026-09-22 "re-voice the figure's anchor"). The bar then opens exactly
+    there, and the anchors it rotates through are that opening plus the two chord tones nearest the
+    seated root on OTHER rungs (`_planned_rotation`) -- which is this function's own kept set
+    whenever the opening is the one it would have chosen, and otherwise the same three chord tones
+    with the opening's rung voiced where the plan put it (a fifth ABOVE the root instead of below).
 
     **This ordering was wrong until 2026-08-05 and it inverted every chord in the engine**
     (campaign section 5.14, operator ruling: fix the bass position first). The function chose the three
@@ -183,19 +194,20 @@ def rotation_anchors(
     at distance 6 and `_MAX_ROTATION_ANCHORS` keeps distances 0/1/2, so it can never be kept. On a
     TRIAD the derivation returns exactly {0, 2, 4} and the ladder is byte-identical; only a
     four-note chord gains a rung. The opening is unaffected by construction -- it targets a VALUE
-    (`base_pos + _UPPER_FIGURE_OPENING`), not an index, so a new candidate cannot displace it."""
+    (`base_pos + FIGURE_OPENING_UPPER`, or the plan's), not an index, so a new candidate cannot
+    displace it."""
     rungs: frozenset[int] = chord_snap_offsets(
         slot=slot, base_pos=base_pos, pos_midi=pos_midi)
     cands: list[int] = []
     for oc in _ROTATION_OCTAVES:
         for o in sorted(rungs):
             pos: int = base_pos + o + _DIATONIC_DEGREES * oc
-            if pos_midi(pos - down_reach - _SNAP_CUSHION) < inst_low:
-                continue
-            if pos_midi(pos + up_reach + _SNAP_CUSHION) > inst_high:
-                continue
-            cands.append(pos)
+            if anchor_cell_fits(pos=pos, up=up_reach, down=down_reach, inst_low=inst_low,
+                                inst_high=inst_high, pos_midi=pos_midi):
+                cands.append(pos)
     nearest: list[int] = sorted(set(cands), key=lambda p: (abs(p - base_pos), p))
+    if opening is not None:
+        return _planned_rotation(opening=opening, nearest=nearest)
     if not nearest:
         return [base_pos]
     rising: list[int] = sorted(nearest[:_MAX_ROTATION_ANCHORS])
@@ -203,8 +215,28 @@ def rotation_anchors(
         figure_is_bass=figure_is_bass, opens_on_root=opens_on_root)
     # Rotate the rising sweep to its opening chord tone -- the exact one where the compass admits
     # it, the nearest kept anchor to it where the compass does not.
-    opening: int = min(range(len(rising)), key=lambda i: (abs(rising[i] - wanted), rising[i]))
-    return rising[opening:] + rising[:opening]
+    first: int = min(range(len(rising)), key=lambda i: (abs(rising[i] - wanted), rising[i]))
+    return rising[first:] + rising[:first]
+
+
+def _planned_rotation(*, opening: int, nearest: list[int]) -> list[int]:
+    """The rotation of a bar whose opening the PLAN names: *opening* plus the two chord tones
+    nearest the seated root (*nearest* is every in-compass candidate, nearest first) that sit on a
+    DIFFERENT rung -- so the three anchors are three different chord tones, as they are on the
+    legacy path -- rising, rotated to open on *opening*. It throws rather than re-choose: the
+    planner and this rotation read the same chord and the same compass test
+    (`register.seat_window.anchor_cell_fits`), so a planned opening the rotation cannot sound is a
+    disagreement between the two, fixed in the planner (L025: the octave and the anchor are the
+    caller's), never re-decided here."""
+    assert opening in nearest, (
+        f"the plan opens this bar's figure on diatonic position {opening}, which is not a chord "
+        f"tone the rotation can sound in compass (its candidates: {nearest}). "
+        f"planner.figure_anchor_line must name only an opening whose cell anchor_cell_fits admits "
+        f"on the bar's own chord -- fix the plan, never re-choose the opening here.")
+    others: list[int] = [
+        p for p in nearest if (p - opening) % _DIATONIC_DEGREES][:_MAX_ROTATION_ANCHORS - 1]
+    rising: list[int] = sorted([opening] + others)
+    return rising[rising.index(opening):] + rising[:rising.index(opening)]
 
 
 def _sounding_pc(*, natural_midi: int, slot: HarmonicSlot) -> int:
