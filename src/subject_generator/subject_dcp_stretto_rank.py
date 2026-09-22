@@ -10,6 +10,7 @@ is the OffsetResult.quality field (consonant/total), which is serenda's explicit
 from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair
+from counterpoint.stretto_tail import companion_line
 from theory.harmony_degrees import answer_pitch_levels, melodic_inversion
 from subject_generator.subject_dcp_stretto import OffsetResult
 from subject_generator.subject_dcp_stretto_offsets import (
@@ -74,6 +75,7 @@ def subject_stretto_richness(pair: GeneratedSubjectPair) -> float:
         answer_durations=pair.answer_durations,
         metre=pair.metre,
         key=pair.home_key,
+        companion=companion_line(pair),
         subject_alteration=pair.subject_alteration,
         answer_alteration=pair.answer_alteration,
     )
@@ -95,6 +97,7 @@ def inversion_stretto_offsets(pair: GeneratedSubjectPair) -> list[OffsetResult]:
         subject_durations=list(pair.subject_durations),
         inversion_degrees=inv_degrees, inversion_pitch_levels=inv_levels,
         metre=pair.metre, key=pair.home_key,
+        companion=companion_line(pair),
         subject_alteration=pair.subject_alteration,
     )
 

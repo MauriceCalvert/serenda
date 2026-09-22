@@ -26,7 +26,6 @@ from midi.subject_demo_seat import (
 )
 from midi.subject_demo_timeline import DemoTimeline
 from midi.triple_demo import order_label, seated_order, triple_capabilities
-from subject_generator.subject_dcp_stretto_offsets import viable_inversion_stretto_offsets
 from theory.harmony import melodic_inversion
 from theory.harmony_realise import realise_statement_voices
 from theory.leading_tone import leading_tone_alterations
@@ -41,6 +40,7 @@ def _emit_developments(
     c_deg: list[int], c_dur: list[Fraction], c_pl: list[int],
     inv_deg: list[int], inv_pl: list[int],
     shifts: dict[int, int], strettos: list[tuple[Fraction, float]],
+    mirrors: list[tuple[Fraction, float]],
 ) -> None:
     """The invertibility EXCHANGES (one per certified interval), the direct stretto(s),
     the mirror stretto(s) and the inverted-subject solo -- numbered from *n*."""
@@ -67,17 +67,17 @@ def _emit_developments(
                  opening_octave=SUBJECT_ANCHOR_OCT - 1, channel=FOLLOW_CHANNEL, velocity=V_FOLLOW,
                  offset=off)])
         n += 1
-    for r in sorted(viable_inversion_stretto_offsets(
-        subject_degrees=s_deg, subject_pitch_levels=s_pl, subject_durations=s_dur,
-        inversion_degrees=inv_deg, inversion_pitch_levels=inv_pl,
-        metre=metre, key=key), key=lambda o: o.offset):
+    # The pair's CERTIFIED mirror delays, read like the direct ones above -- never recomputed:
+    # a recompute here dropped the subject's alteration and ignored the leader's continuation,
+    # so a demo could show a mirror stretto the certifier refused (W7 spec section 7).
+    for off, q in mirrors:
         tl.pair_lines(
-            f"{n}. Mirror stretto @ {r.offset} (q={round(float(r.quality), 2)})", lines=[
+            f"{n}. Mirror stretto @ {off} (q={round(float(q), 2)})", lines=[
                 dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
                      opening_octave=SUBJECT_ANCHOR_OCT, channel=LEAD_CHANNEL, velocity=V_LEAD),
                 dict(degrees=inv_deg, durations=s_dur, pitch_levels=inv_pl,
                      opening_octave=SUBJECT_ANCHOR_OCT, channel=FOLLOW_CHANNEL, velocity=V_FOLLOW,
-                     offset=r.offset)])
+                     offset=off)])
         n += 1
     tl.solo(f"{n}. Subject inverted (mirror)", degrees=inv_deg, durations=s_dur,
             pitch_levels=inv_pl, opening_octave=SUBJECT_ANCHOR_OCT,
@@ -125,16 +125,13 @@ def _build_triple_demo(
                  velocity=V_FOLLOW, offset=off)])
         n += 1
     inv_deg, inv_pl = melodic_inversion(degrees=s_deg, pitch_levels=s_pl, opening_degree=s_deg[0])
-    for r in sorted(viable_inversion_stretto_offsets(
-            subject_degrees=s_deg, subject_pitch_levels=s_pl, subject_durations=s_dur,
-            inversion_degrees=inv_deg, inversion_pitch_levels=inv_pl,
-            metre=metre, key=key), key=lambda o: o.offset):
-        tl.pair_lines(f"{n}. Mirror stretto @ {r.offset} (q={round(float(r.quality), 2)})", lines=[
+    for off, _ov, q in pair.inversion_stretto_offsets:
+        tl.pair_lines(f"{n}. Mirror stretto @ {off} (q={round(float(q), 2)})", lines=[
             dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
                  opening_octave=SUBJECT_ANCHOR_OCT, channel=LEAD_CHANNEL, velocity=V_LEAD),
             dict(degrees=inv_deg, durations=s_dur, pitch_levels=inv_pl,
                  opening_octave=SUBJECT_ANCHOR_OCT, channel=FOLLOW_CHANNEL,
-                 velocity=V_FOLLOW, offset=r.offset)])
+                 velocity=V_FOLLOW, offset=off)])
         n += 1
     return tl
 
@@ -171,5 +168,6 @@ def build_demo(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> DemoTimeline
     _emit_developments(
         tl, key=key, metre=metre, n=4, s_deg=s_deg, s_dur=s_dur, s_pl=s_pl,
         c_deg=c_deg, c_dur=c_dur, c_pl=c_pl, inv_deg=inv_deg, inv_pl=inv_pl,
-        shifts=shifts, strettos=strettos)
+        shifts=shifts, strettos=strettos,
+        mirrors=[(o, q) for o, _ov, q in pair.inversion_stretto_offsets])
     return tl

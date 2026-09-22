@@ -6,14 +6,21 @@ still playing when the leader's own statement ends. The operator's 2026-09-21 ru
 sounds above it: *"the first voice carries on its companion line while the second finishes its
 statement past the barline."*
 
-WHICH slice of the companion line is not a choice -- it is forced by what the pair certifies.
-The pair `(subject, cs1)` is certified as double counterpoint note-against-note: at a subject
-offset `t`, `cs1[t]` is the line proved legal against `subject[t]`. Over the overhang the
-follower sounds the subject's LAST `delay` of span, i.e. subject offsets
-`[span - delay, span)`. So the leader must sound cs1 over the SAME offsets -- cs1's tail --
-and then the vertical heard over the overhang is one the pair already certified, not a new
-one. Any other slice (cs1's head, a fresh solve) would be an uncertified vertical, which is
-why the ruling names the companion line and why a freshly-solved free line was REFUSED.
+WHICH slice of the companion line is not a choice. Over the overhang the follower sounds the
+subject's LAST `delay` of span, i.e. subject offsets `[span - delay, span)`, and the leader
+sounds cs1 over the SAME offsets -- cs1's tail -- because at a subject offset `t` the pair
+certified `cs1[t]` against `subject[t]`. Any other slice (cs1's head, a fresh solve) was REFUSED
+by the ruling.
+
+**That the overhang is therefore already certified is FALSE, and the stretto certifier judges it
+(2026-09-22).** Three things differ from the pair's certification: under a MIRROR stretto the
+follower's tail is the subject's INVERSION, which cs1 was never certified against; under every
+delayed entry the tail's verticals sound `delay` later in the bar than where the pair certified
+them, so a weak-beat fifth can land on a downbeat; and the JOIN -- the leader's last subject note
+into the tail's first note, against the follower's own move -- is a motion no certification ever
+saw. Duetto G/1007 bar 23 is the measured case: a mirror stretto at 3/8 whose join sounds B3/B3
+then D4/D4. So `subject_dcp_stretto_offsets` judges the WHOLE time the follower sounds, with the
+leader playing exactly the line `lead_line` builds here -- the line the entry renderer emits.
 
 The slice is taken in TIME and a note straddling the cut is truncated at its head, so the
 continuation covers `[span, span + delay)` exactly with no gap for `output.rest_fill` to turn
@@ -21,40 +28,125 @@ into a printed rest and no overlap for its same-voice cover assertion to reject.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair
+
+# The widest join the leader makes into its companion line: a fourth, in diatonic steps. Seven
+# diatonic residues fold onto -3..+3 exactly once, so the join between two degrees is unique.
+_JOIN_MAX_STEPS: int = 3
+
+
+@dataclass(frozen=True)
+class StatedLine:
+    """One line as a pair states it: 1-based degrees, whole-note durations, the cumulative
+    diatonic contour from the line's own head, and per-note chromatic alteration (None when the
+    line is wholly diatonic)."""
+    degrees: tuple[int, ...]
+    durations: tuple[Fraction, ...]
+    pitch_levels: tuple[int, ...]
+    alteration: tuple[int, ...] | None
+
+
+def subject_line(pair: GeneratedSubjectPair) -> StatedLine:
+    """The pair's subject as a StatedLine."""
+    return StatedLine(
+        degrees=tuple(pair.subject_degrees), durations=tuple(pair.subject_durations),
+        pitch_levels=tuple(pair.subject_pitch_levels),
+        alteration=None if pair.subject_alteration is None else tuple(pair.subject_alteration),
+    )
+
+
+def companion_line(pair: GeneratedSubjectPair) -> StatedLine:
+    """The pair's countersubject (cs1) as a StatedLine -- the leader's companion line."""
+    return StatedLine(
+        degrees=tuple(pair.cs1_degrees), durations=tuple(pair.cs1_durations),
+        pitch_levels=tuple(pair.cs1_pitch_levels),
+        alteration=None if pair.cs1_alteration is None else tuple(pair.cs1_alteration),
+    )
+
+
+def join_steps(from_degree: int, to_degree: int) -> int:
+    """The diatonic interval, in steps, by which a line moves from `from_degree` into
+    `to_degree` when it continues rather than re-seats: the one representative in -3..+3.
+
+    This is a CONTOUR decision fixed by the two degrees -- the leader carries on into its
+    companion line by step or by a leap of at most a fourth, as one line does -- not an octave
+    inferred from a pitch (L025): no register, compass or prior MIDI value enters it."""
+    residue: int = (to_degree - from_degree) % 7  # lawcheck: L028 diatonic-degree wrap (an identity, not a clock)
+    return residue if residue <= _JOIN_MAX_STEPS else residue - 7
+
+
+def _tail_of(line: StatedLine, delay: Fraction) -> StatedLine:
+    """`line`'s last `delay` of sounding time, in the line's OWN contour frame."""
+    degrees, durations, levels = _slice_tail(
+        degrees=list(line.degrees), durations=list(line.durations),
+        pitch_levels=list(line.pitch_levels), delay=delay)
+    alteration: tuple[int, ...] | None = None
+    if line.alteration is not None:
+        alteration = tuple(line.alteration[len(line.degrees) - len(degrees):])
+    return StatedLine(degrees=tuple(degrees), durations=tuple(durations),
+                      pitch_levels=tuple(levels), alteration=alteration)
+
+
+def lead_line(subject: StatedLine, companion: StatedLine, delay: Fraction) -> StatedLine:
+    """The LEAD's whole line under a delayed entry: its subject, then the companion's tail over
+    the follower's overhang -- ONE line, on ONE contour, in the SUBJECT's frame.
+
+    Each line's pitch levels count from its OWN head (a pair's cs1 has `pl[0] == 0`), so the
+    tail's levels cannot simply be appended to the subject's: read in the subject's frame they
+    put the tail's notes in the wrong octaves, which is what rendered duetto G/1007's
+    continuation D4 B2 C4 instead of D4 B3 C4. The tail keeps its own contour and is moved into
+    the subject's frame by `join_steps`. The entry renderer emits this line and the stretto
+    certifier judges this line, so what is certified is what sounds."""
+    assert len(subject.degrees) > 0 and len(companion.degrees) > 0, "a lead line needs both lines"
+    tail: StatedLine = _tail_of(line=companion, delay=delay)
+    base: int = subject.pitch_levels[-1] + join_steps(
+        from_degree=subject.degrees[-1], to_degree=tail.degrees[0])
+    levels: tuple[int, ...] = tuple(base + (pl - tail.pitch_levels[0]) for pl in tail.pitch_levels)
+    alteration: tuple[int, ...] | None = None
+    if subject.alteration is not None or tail.alteration is not None:
+        alteration = ((subject.alteration or (0,) * len(subject.degrees))
+                      + (tail.alteration or (0,) * len(tail.degrees)))
+    return StatedLine(
+        degrees=subject.degrees + tail.degrees, durations=subject.durations + tail.durations,
+        pitch_levels=subject.pitch_levels + levels, alteration=alteration,
+    )
 
 
 def cs1_tail(
     pair: GeneratedSubjectPair,
     delay: Fraction,
 ) -> tuple[list[int], list[Fraction], list[int]]:
-    """cs1's last `delay` of sounding time as (degrees, durations, pitch_levels).
-
-    Returned in the same three-list shape the pair states its lines in, so a caller
-    concatenates it onto the subject's own three lists and every downstream consumer --
-    octave assignment from pitch levels, `_emit_line`, the octave count invariant -- reads
-    one longer line and needs no knowledge of the join."""
-    assert delay > Fraction(0), f"a continuation was asked for a delay of {delay}"
+    """cs1's last `delay` of sounding time as (degrees, durations, pitch_levels), the levels in
+    cs1's OWN contour frame -- never append them to the subject's; `lead_line` joins them."""
     span: Fraction = sum(pair.subject_durations, Fraction(0))
     cs_span: Fraction = sum(pair.cs1_durations, Fraction(0))
     assert cs_span == span, (
         f"the pair's cs1 sounds {cs_span} against a subject of {span}: the leader's "
         f"continuation is a slice of cs1 by subject offset, which needs them coextensive"
     )
+    return _slice_tail(degrees=list(pair.cs1_degrees), durations=list(pair.cs1_durations),
+                       pitch_levels=list(pair.cs1_pitch_levels), delay=delay)
+
+
+def _slice_tail(
+    degrees: list[int], durations: list[Fraction], pitch_levels: list[int], delay: Fraction,
+) -> tuple[list[int], list[Fraction], list[int]]:
+    """A line's last `delay` of sounding time, the note straddling the cut truncated at its head."""
+    assert delay > Fraction(0), f"a continuation was asked for a delay of {delay}"
+    span: Fraction = sum(durations, Fraction(0))
     assert delay < span, (
-        f"a delay of {delay} is not shorter than the subject's own span of {span}, so the "
+        f"a delay of {delay} is not shorter than the line's own span of {span}, so the "
         f"follower would open at or after its leader has finished"
     )
     cut: Fraction = span - delay
-    degrees: list[int] = []
-    durations: list[Fraction] = []
-    pitch_levels: list[int] = []
+    out_degrees: list[int] = []
+    out_durations: list[Fraction] = []
+    out_levels: list[int] = []
     onset: Fraction = Fraction(0)
-    for degree, duration, level in zip(
-        pair.cs1_degrees, pair.cs1_durations, pair.cs1_pitch_levels,
-    ):
+    for degree, duration, level in zip(degrees, durations, pitch_levels):
         end: Fraction = onset + duration
         onset_before: Fraction = onset
         onset = end
@@ -62,13 +154,13 @@ def cs1_tail(
             continue
         # A note straddling the cut enters with its head truncated, so the slice opens
         # exactly at `cut` and the continuation abuts the leader's own last note.
-        degrees.append(degree)
-        durations.append(end - max(onset_before, cut))
-        pitch_levels.append(level)
-    assert sum(durations, Fraction(0)) == delay, (
-        f"cs1's tail sums to {sum(durations, Fraction(0))} against a delay of {delay}"
+        out_degrees.append(degree)
+        out_durations.append(end - max(onset_before, cut))
+        out_levels.append(level)
+    assert sum(out_durations, Fraction(0)) == delay, (
+        f"the tail sums to {sum(out_durations, Fraction(0))} against a delay of {delay}"
     )
-    return degrees, durations, pitch_levels
+    return out_degrees, out_durations, out_levels
 
 
 def entry_overhang(
@@ -158,10 +250,10 @@ def lead_line_with_continuation(
     """The LEAD's (degrees, durations) under a delayed treatment: its own subject, then cs1's
     tail carried on over the follower's overhang (#0500).
 
-    The same concatenation `planner.entry_planner_lines._line_for_voice` makes when it assigns
-    this voice's octaves, so the three lists stay the same length and `_emit_line`'s own length
-    assertion is what proves the two halves agree (A007). It lives beside `cs1_tail` rather
-    than in the renderer because the renderer module is at the M008 cap."""
-    tail_degrees, tail_durations, _tail_levels = cs1_tail(pair=pair, delay=delay)
-    return (pair.subject_degrees + tail_degrees,
-            pair.subject_durations + tail_durations)
+    Read off `lead_line`, the one line `planner.entry_planner_lines._line_for_voice` seats and
+    the stretto certifier judges, so `_emit_line`'s own length assertion is what proves the
+    renderer and the planner agree (A007). It lives here rather than in the renderer because
+    the renderer module is at the M008 cap."""
+    line: StatedLine = lead_line(
+        subject=subject_line(pair), companion=companion_line(pair), delay=delay)
+    return list(line.degrees), list(line.durations)

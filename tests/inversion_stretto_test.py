@@ -12,6 +12,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, SubjectZones
+from counterpoint.stretto_tail import StatedLine, lead_line
 from subject_generator.subject_dcp_stretto import evaluate_stretto_offset
 from subject_generator.subject_dcp_stretto_offsets import viable_inversion_stretto_offsets
 from midi.subject_writer_events import _emit_inversion
@@ -28,6 +29,15 @@ def _subject() -> tuple[list[int], list[int], list[Fraction]]:
     levels: list[int] = [d - degrees[0] for d in degrees]
     durations: list[Fraction] = [Fraction(1, 8)] * 8
     return degrees, levels, durations
+
+
+def _companion() -> StatedLine:
+    """A coextensive cs1 for the subject above (its own contour from 0): the leader carries
+    its tail over the follower's overhang, so the certifier judges it (2026-09-22)."""
+    degrees: list[int] = [3, 4, 5, 3, 2, 3, 1, 7]
+    return StatedLine(
+        degrees=tuple(degrees), durations=(Fraction(1, 8),) * 8,
+        pitch_levels=(0, 1, 2, 0, -1, 0, -2, -3), alteration=None)
 
 
 def _inversion(degrees: list[int], levels: list[int]) -> tuple[list[int], list[int]]:
@@ -58,11 +68,17 @@ def check_matches_independent_evaluation_over_bounded_onsets() -> None:
     for offset in _candidate_onsets(durations):
         if offset > max_offset:
             break
+        lead: StatedLine = lead_line(
+            subject=StatedLine(degrees=tuple(degrees), durations=tuple(durations),
+                               pitch_levels=tuple(levels), alteration=None),
+            companion=_companion(), delay=offset)
         r = evaluate_stretto_offset(
-            leader_degrees=degrees, leader_pitch_levels=levels, leader_durations=durations,
+            leader_degrees=list(lead.degrees), leader_pitch_levels=list(lead.pitch_levels),
+            leader_durations=list(lead.durations),
             follower_degrees=inv_deg, follower_pitch_levels=inv_pl,
             follower_durations=durations,
             offset=offset, metre=_METRE, key=_KEY,
+            leader_statement_span=sum(durations, Fraction(0)),
         )
         if r.viable:
             expected.append(offset)
@@ -71,7 +87,7 @@ def check_matches_independent_evaluation_over_bounded_onsets() -> None:
             subject_degrees=degrees, subject_pitch_levels=levels,
             subject_durations=durations,
             inversion_degrees=inv_deg, inversion_pitch_levels=inv_pl,
-            metre=_METRE, key=_KEY,
+            metre=_METRE, key=_KEY, companion=_companion(),
         )
     ]
     assert got == expected, (got, expected)
@@ -85,6 +101,7 @@ def check_every_returned_offset_is_viable_and_bounded() -> None:
     results = viable_inversion_stretto_offsets(
         subject_degrees=degrees, subject_pitch_levels=levels, subject_durations=durations,
         inversion_degrees=inv_deg, inversion_pitch_levels=inv_pl, metre=_METRE, key=_KEY,
+        companion=_companion(),
     )
     for r in results:
         assert r.viable, r
@@ -99,7 +116,7 @@ def check_is_deterministic() -> None:
             subject_degrees=degrees, subject_pitch_levels=levels,
             subject_durations=durations,
             inversion_degrees=inv_deg, inversion_pitch_levels=inv_pl,
-            metre=_METRE, key=_KEY,
+            metre=_METRE, key=_KEY, companion=_companion(),
         )]
         for _ in range(3)
     ]

@@ -386,3 +386,15 @@ against BOTH a delayed copy of itself (**self-stretto**) AND its melodic inversi
 (**mirror-stretto**) — the rarest find, always rendered and listed regardless of the curated cap.
 Self-stretto is the binding rarity on longer frames: a 2-bar subject seldom self-strettos, which
 is why the 2-bar frame yields ≈30× fewer prizes than the 1-bar (table above).
+
+**A stretto is certified over the whole time its follower SOUNDS (2026-09-22).** A delayed
+follower owes its whole statement, so it runs `delay` past its leader's end, and the leader
+carries on over that overhang with cs1's tail (#0500). The self and mirror passes therefore
+judge the leader as `counterpoint.stretto_tail.lead_line` -- the subject, then cs1's tail moved
+into the subject's contour frame -- which is exactly the line the entry renderer emits. Judging
+only the two statements' overlap had certified duetto G/1007's mirror stretto at 3/8, whose join
+into the tail sounds parallel unisons; and cs1 was never certified against the INVERSION a mirror
+follower sounds, nor at the metric positions a delay moves its tail to. Re-certified over the
+committed frames, the live offsets fall from 1,756 to 641 and the prizes to 23 / 13 / 17 / 0 / 0 / 0
+(1-bar 2v / 1-bar line / 1-bar 3v / the three 2-bar frames). The answer pass keeps the bare
+statements: no treatment renders an answer follower at a delay.

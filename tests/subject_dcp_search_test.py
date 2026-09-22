@@ -207,8 +207,9 @@ def check_is_prize_requires_tenth_twelfth_and_both_strettos() -> None:
 
 
 def _seed2_pair() -> GeneratedSubjectPair:
-    """A real certified prize (sweep seed 2, C major): invertible at 8/10/12 with a
-    viable direct stretto at 1/4. Used to exercise evaluate_pair end to end."""
+    """A real certified prize (sweep seed 2, C major): invertible at 8/10/12. Its direct
+    stretto at 1/4 died when the certifier began judging the leader's companion tail over the
+    follower's overhang (2026-09-22) -- the stamping test below uses `_prize_c_24_02`."""
     e, s, x = Fraction(1, 8), Fraction(1, 16), Fraction(1, 4)
     return GeneratedSubjectPair(
         subject_degrees=[1, 4, 7, 6, 5, 6, 7, 1, 2],
@@ -226,6 +227,28 @@ def _seed2_pair() -> GeneratedSubjectPair:
         invertible_at=(8, 10, 12), inversion_shifts=((8, 14), (10, 16), (12, 11)))
 
 
+def _prize_c_24_02() -> GeneratedSubjectPair:
+    """A committed prize (4-4_1bar_bar_2v `prize_C_24_02`, C major) whose direct stretto at
+    1/2 survives the rendered-window certifier -- the leader's cs1 tail over the overhang
+    included (2026-09-22). Written out so a re-sweep cannot move it."""
+    q, s, h = Fraction(1, 4), Fraction(1, 16), Fraction(1, 2)
+    e = Fraction(1, 8)
+    return GeneratedSubjectPair(
+        subject_degrees=[1, 2, 3, 1, 5, 5, 5],
+        subject_durations=[q, q, s, s, s, s, q],
+        answer_degrees=[5, 6, 7, 5, 1, 2, 2],
+        answer_durations=[q, q, s, s, s, s, q], answer_type="tonal",
+        cs1_degrees=[6, 5, 4, 3, 4, 6, 1],
+        cs1_durations=[s, s, s, e, s, e, h],
+        cs2_degrees=None, cs2_durations=None,
+        subject_pitch_levels=[0, 1, 2, 0, 4, 4, 4],
+        cs1_pitch_levels=[0, -1, -2, -3, -2, 0, 2], cs2_pitch_levels=None,
+        zones=SubjectZones(kopfmotiv_end=5, fortspinnung_end=6, kadenz_end=7,
+                           codetta_end=None),
+        home_key="C", metre=(4, 4), cs1_transform="counterpoint_solver",
+        invertible_at=(8, 10, 12), inversion_shifts=((8, 14), (10, 16), (12, 11)))
+
+
 def check_evaluate_pair_stamps_stretto_offsets_onto_the_pair() -> None:
     """evaluate_pair carries the viable direct-stretto delays onto the PAIR itself (as
     (offset, overlap, quality) triples), not only onto the result -- so a LIVE sweep
@@ -234,12 +257,12 @@ def check_evaluate_pair_stamps_stretto_offsets_onto_the_pair() -> None:
     silently dropped the section."""
     from subject_generator.subject_dcp_brief import build_search_brief
     from subject_generator.subject_dcp_search import evaluate_pair
-    pair: GeneratedSubjectPair = _seed2_pair()
+    pair: GeneratedSubjectPair = _prize_c_24_02()
     assert pair.stretto_offsets == (), "the raw solver pair carries no stretto yet"
-    brief = build_search_brief(mode="major", seed=2, length_bars=1,
+    brief = build_search_brief(mode="major", seed=24, length_bars=1,
                                metre=(4, 4), harmonic_rhythm="bar")
-    result = evaluate_pair(pair=pair, brief=brief, seed=2)
-    assert result is not None and result.stretto_offsets, "seed 2 has a viable stretto"
+    result = evaluate_pair(pair=pair, brief=brief, seed=24)
+    assert result is not None and result.stretto_offsets, "prize_C_24_02 has a viable stretto"
     assert result.pair.stretto_offsets, "the LIVE pair must now carry the stretto"
     assert [t[0] for t in result.pair.stretto_offsets] == [
         o.offset for o in result.stretto_offsets], "same offsets, stamped as triples"

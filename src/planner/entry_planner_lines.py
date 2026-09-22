@@ -9,7 +9,7 @@ treatment itself is chosen in entry_planner_treatment.
 from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, Scoring
-from counterpoint.stretto_tail import cs1_tail
+from counterpoint.stretto_tail import StatedLine, companion_line, lead_line, subject_line
 from counterpoint.inversion_counter import CounterLine, inversion_counter
 from planner.entry_planner_octaves import (
     MIDI_OCTAVE_MAX,
@@ -92,13 +92,14 @@ def _line_for_voice(
     Under a DELAYED treatment the LEAD's line does not stop at the subject: its follower is
     still playing, so the lead carries on with cs1's tail (#0500, `counterpoint.stretto_tail`).
     Returning it as ONE longer line is the point -- the octave assignment below seats the
-    continuation off the same anchor and the same certified pitch levels, so the join needs no
-    seat of its own and nothing downstream has to know where it is. `delay=None` reproduces the
-    undelayed line exactly, so every other treatment is untouched."""
+    continuation off the same anchor, on `lead_line`'s one contour (the tail moved into the
+    subject's frame, the line the stretto certifier judges), so nothing downstream has to know
+    where the join is. `delay=None` reproduces the undelayed line exactly, so every other
+    treatment is untouched."""
     if voice_is_lead and delay is not None:
-        tail_degrees, _tail_durations, tail_levels = cs1_tail(pair=pair, delay=delay)
-        return (pair.subject_degrees + tail_degrees,
-                pair.subject_pitch_levels + tail_levels)
+        line: StatedLine = lead_line(
+            subject=subject_line(pair), companion=companion_line(pair), delay=delay)
+        return list(line.degrees), list(line.pitch_levels)
     if voice_is_lead or treatment == "stretto":
         return pair.subject_degrees, pair.subject_pitch_levels
     if treatment == "mirror_stretto":

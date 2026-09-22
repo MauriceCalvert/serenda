@@ -43,6 +43,7 @@ for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUME
 import yaml
 
 from common.domain import GeneratedSubjectPair, IntervalPoint, VoiceEvent
+from counterpoint.stretto_tail import StatedLine, companion_line, lead_line, subject_line
 from theory.harmony_degrees import answer_pitch_levels, melodic_inversion
 from analysis.harmony.stretto_alignment import ALIGNED, align_verdict, note_placements
 from theory.metre import is_strong_beat_onset
@@ -214,14 +215,18 @@ def _aligned(*, leader: Voice, follower: Voice, relax_tail: bool) -> bool:
 
 
 def classify_offset(
-    *, leader: Voice, follower: Voice, offset: Fraction, metre: tuple[int, int], key: str,
-    relax_tail: bool = False,
+    *, statement: Voice, leader: Voice, follower: Voice, offset: Fraction,
+    metre: tuple[int, int], key: str, relax_tail: bool = False,
 ) -> OffsetVerdict:
     """Classify one delay by the FIRST gate that refuses it, in evaluate_stretto_offset's
-    own order, and collect every strong-beat point the current gate rejects on."""
-    if not _aligned(leader=leader, follower=follower, relax_tail=relax_tail):
+    own order, and collect every strong-beat point the current gate rejects on.
+
+    *statement* is the leader's own statement, which the alignment rule reads; *leader* is the
+    whole line it plays, the companion tail over the follower's overhang included, which every
+    harmonic gate reads (2026-09-22, `counterpoint.stretto_tail.lead_line`)."""
+    if not _aligned(leader=statement, follower=follower, relax_tail=relax_tail):
         return OffsetVerdict(
-            f"align:{align_reason(leader=leader, follower=follower)}", (), Fraction(0), 0)
+            f"align:{align_reason(leader=statement, follower=follower)}", (), Fraction(0), 0)
     common: list[Fraction] = find_common_offsets(
         events_a=leader.events, events_b=follower.events)
     if len(common) < _MIN_OVERLAP_CHECKS:
@@ -305,7 +310,7 @@ def walk_pass(
     """Every candidate delay of one pass and its verdict. The delay grid and the half-span
     tightness bound are the offset walker's own (subject_dcp_stretto_offsets)."""
     span: Fraction = sum(pair.subject_durations, Fraction(0))
-    leader: Voice = _voice(
+    statement: Voice = _voice(
         degrees=list(pair.subject_degrees), durations=list(pair.subject_durations),
         levels=list(pair.subject_pitch_levels), offset=Fraction(0), key=pair.home_key,
         register=CHECKER_LEAD_REGISTER, alteration=pair.subject_alteration)
@@ -313,9 +318,18 @@ def walk_pass(
     for offset in _leader_onsets(durations=list(pair.subject_durations)):
         if offset > span / 2:
             break
+        # The answer pass keeps the bare statement: no treatment renders an answer follower
+        # at a delay, so there is no overhang to judge (subject_dcp_stretto_offsets).
+        lead: StatedLine = lead_line(
+            subject=subject_line(pair), companion=companion_line(pair), delay=offset)
+        leader: Voice = statement if which == "answer" else _voice(
+            degrees=list(lead.degrees), durations=list(lead.durations),
+            levels=list(lead.pitch_levels), offset=Fraction(0), key=pair.home_key,
+            register=CHECKER_LEAD_REGISTER,
+            alteration=None if lead.alteration is None else list(lead.alteration))
         follower: Voice = _follower(pair=pair, which=which, offset=offset)
         out.append((offset, classify_offset(
-            leader=leader, follower=follower, offset=offset,
+            statement=statement, leader=leader, follower=follower, offset=offset,
             metre=pair.metre, key=pair.home_key, relax_tail=relax_tail)))
     return out
 
@@ -564,7 +578,7 @@ def verify(*, row: dict, frame: dict) -> tuple[int, int]:
             answer_degrees=pair.answer_degrees,
             answer_pitch_levels=_answer_levels(pair),
             answer_durations=pair.answer_durations,
-            metre=pair.metre, key=pair.home_key,
+            metre=pair.metre, key=pair.home_key, companion=companion_line(pair),
             subject_alteration=pair.subject_alteration,
             answer_alteration=pair.answer_alteration)}
     live_mirror: set[Fraction] = {r.offset for r in inversion_stretto_offsets(pair=pair)}

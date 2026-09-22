@@ -29,8 +29,9 @@ def _emit_mirror_stretto(
     assert spec.delay is not None, "mirror_stretto entry without delay"
     raw_by_voice: RawByVoice = {}
     # The lead carries on with cs1's tail while its follower finishes past the barline
-    # (#0500). Identical to the plain stretto's leader -- the mirror is in the FOLLOWER's
-    # line, so the certified vertical over the overhang is the same one.
+    # (#0500), identical to the plain stretto's leader. The vertical over the overhang is NOT
+    # the pair's -- cs1 was certified against the subject, and this follower sounds its
+    # inversion -- so the mirror stretto certifier judges that whole window on this line.
     lead_degrees, lead_durations = lead_line_with_continuation(
         pair=pair, delay=spec.delay)
     _add(raw_by_voice=raw_by_voice, voice=lead, line=_emit_line(

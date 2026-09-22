@@ -193,8 +193,16 @@ def evaluate_stretto_offset(
     key: str,
     leader_alteration: list[int] | None = None,
     follower_alteration: list[int] | None = None,
+    leader_statement_span: Fraction | None = None,
 ) -> OffsetResult:
     """Evaluate one stretto delay: leader vs the follower entering at *offset*.
+
+    *leader_statement_span* is where the leader's own STATEMENT ends when the leader line runs
+    on past it -- the companion tail it plays over the follower's overhang (`counterpoint.
+    stretto_tail.lead_line`, 2026-09-22). The follower-onset alignment is a rule about the two
+    STATEMENTS and is judged there; every harmonic test below judges the whole leader line, so
+    the verticals and the join the overhang sounds are certified too. None = the leader is its
+    statement.
 
     Beat-strength-aware (invertible consonances on strong beats, costed passing
     dissonance on weak beats), quality-gated at STRETTO_MIN_QUALITY, with the
@@ -224,7 +232,10 @@ def evaluate_stretto_offset(
         onset_offset=offset, key=key, reference_reg=CHECKER_CS_REGISTER,
         alterations=follower_alteration,
     )
-    if not _follower_onsets_aligned(events_leader, events_follower):
+    statement: list[VoiceEvent] = (
+        events_leader if leader_statement_span is None
+        else [e for e in events_leader if e.onset < leader_statement_span])
+    if not _follower_onsets_aligned(statement, events_follower):
         return reject
     common: list[Fraction] = find_common_offsets(
         events_a=events_leader, events_b=events_follower,
