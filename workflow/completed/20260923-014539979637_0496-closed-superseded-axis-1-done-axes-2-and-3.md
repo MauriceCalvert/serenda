@@ -1,0 +1,3 @@
+## 2026-09-23 (01:45) — #0496 closed superseded: axis 1 done, axes 2 and 3 owned by W7 and W6 -- the queue is empty
+
+#0496 closes SUPERSEDED, the last open finding of the /goal drain. Axis 1 is DONE: the invention deploys exchange and mirror stretto (2194e89a7), and the octave-exchange publish gate is repaired (a83280f0c). Axis 2 acts through the W7 six-frame re-sweep, which is running in the fingerprints session and already halves the one-material prizes (1-bar 30% -> 15%, line 62% -> 11%). Axis 3's ruled inversion was built and ear-refused twice, and is held on s/f0496-axis3 for W6 section 3. The beat-four octave went to W4; the entry fusion to #0414, which closed into register_authority.md 6.x. Queue: 0 open, 490 closed.

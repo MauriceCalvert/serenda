@@ -3,7 +3,7 @@ id: 496
 slug: three-dissociated-faults-were-filed-as-one-welded-subject
 severity: high
 scope: planner.exhibition_ledger (axis 1 -- RULED and BUILT 2026-09-22: the invention now deploys the octave exchange and the mirror stretto), counterpoint.gesture_compose (the 1-bar frames' zone split), episode.render_repetition (the arpeggio carrier's share of every episode rep)
-disposition: open
+disposition: superseded
 rules: []
 blocked_by: []
 ---
@@ -1491,3 +1491,22 @@ for the sequence)"* -- a real sequence, which the carrier inversion then serves.
 inversion, the harmonic step and their fixtures for whoever builds W6. Do not re-propose: re-rooting on
 the grammar walk's roots (refused above); carrier-first with a share cap (the ruling forbids a share as
 a target).
+
+
+## Resolution 2026-09-23 -- SUPERSEDED: axis 1 done here, axes 2 and 3 owned by ruled fingerprints items
+
+Disposition set by the drain session under the operator's delegation of 2026-09-22. The filed premise (*"the subject
+is welded to its countersubject"*) was refuted on 2026-09-21; what remained were three dissociated axes, each now
+either done or owned by a ruled campaign item with its own session.
+
+| axis | outcome |
+|---|---|
+| 1 -- the invention's LEDGER held one combination | **DONE.** Ruled 2026-09-22 and built (`2194e89a7`): the invention deploys the octave exchange and the mirror stretto. Its publish gate was broken twice and is REPAIRED (`a83280f0c`, `_leader_line_traded`: at an exchange rep the other voice opens the leader's line; `4680697a4`'s top-voice test had refused every duetto). Bob's *"the subject refuses to travel"* is re-judged after the re-sweep. |
+| 2 -- the 1-bar frames' ZONE poverty | construction refusal built (`8805922fa`); it acts through the six-frame re-sweep, ruled to run NOW (S5.1 items 3-5) and run by the fingerprints session: **RUNNING** at the time of closing (the fingerprints session, 1-2 hours from master): the 2-voice frames are re-swept -- the 1-bar frame certifies 379 grails where it held 33, the line frame 56 where it held 13 -- and the sweep's `fortspinnung_notes` write alone halves the one-material prizes this axis is about (1-bar 30% -> 15%, line 62% -> 11%). It lands with W7's merge; its sha belongs to W7's record, not this finding's. |
+| 3 -- the arpeggio carrier realised nine reps in ten | the ruled inversion BUILT and EAR-REFUSED twice on the invention (an ostinato, then *"shuffles four cells"*), held on `s/f0496-axis3` (`7dc14d7aa`) for **W6 §3** -- a sequence whose roots follow a fixed interval -- which the inversion then serves (recorded in W6 §3 by `883cec937`) |
+| the bare quarter-note octave on beat four | homed to **W4** (S5.1 item 13) |
+| the register fusion at entries | homed to #0414 (S5.1 item 13), since closed into `register_authority.md` §6.x |
+| the duetto's isolated single-bar repeat shape | homed to axis 3, so to W6 |
+
+**Do not re-propose**: everything in this file's section-13 list and the axis-3 section's (re-rooting on the
+grammar walk's roots; carrier-first with a share cap).
