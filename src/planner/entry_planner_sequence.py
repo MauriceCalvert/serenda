@@ -96,6 +96,7 @@ def plan_entries(
     schedule: DeviceSchedule | None = None,
     answer_voices: frozenset[int] = frozenset(),
     answer_runs: tuple[tuple[Fraction, int], ...] = (),
+    entry_floor: int | None = None,
 ) -> tuple[list[EntrySpec], ExhibitionLedger]:
     """Entries for exposition, development and peroration, and the ledger with every combination
     this plan placed MARKED.
@@ -107,7 +108,10 @@ def plan_entries(
     carries the duetto's device knobs for the realisation gate's wording (bicinium_genre.md S3);
     None for every other genre. `answer_voices` are the voices the exordium recipe states the
     answer in (keyed to the dominant), and `answer_runs` where the answer's step changes
-    (counterpoint.answer_transposition.answer_step_runs)."""
+    (counterpoint.answer_transposition.answer_step_runs). `entry_floor` is the genre's mined entry
+    floor (`entry_register_load`): how low a LOWER lead may go when a development entry's seat
+    fuses and is decided again for the pair (`entry_pair_yield`, #0414); None keeps its planning
+    floor."""
     # Two-voice keyboard or three-voice consort (three_voice_texture.md,
     # TV-1/TV-3). The exposition, development and peroration layout below is
     # written over entry_voice_order / range(voice_count), so it carries N
@@ -168,6 +172,7 @@ def plan_entries(
         development=development,
         ledger=ledger,
         schedule=schedule,
+        entry_floor=entry_floor,
     )
     ledger = _append_peroration_entry(
         entries=entries,
@@ -184,5 +189,6 @@ def plan_entries(
         voice_count=voice_count,
         ledger=ledger,
         schedule=schedule,
+        entry_floor=entry_floor,
     )
     return _dedup_entries(entries=entries), ledger

@@ -202,6 +202,7 @@ def _append_development_entries(
     development: DevelopmentPlan,
     ledger: ExhibitionLedger,
     schedule: DeviceSchedule | None = None,
+    entry_floor: int | None = None,
 ) -> tuple[int, ExhibitionLedger]:
     """Development: one entry per CAUSE, in bar order.
 
@@ -277,6 +278,8 @@ def _append_development_entries(
             schedule=schedule,
             delay_candidates=_owed_delays(combination),
             seats=seats_taken(entries=entries),
+            # How low a LOWER lead may go if its seat fuses (entry_pair_yield, #0414).
+            entry_floor=entry_floor,
         )
         # Hand the overhang on: the bar it sounds into is entered that much late (#0526). Only a
         # MOVABLE bar is recorded -- where the next bar is free the following episode already
@@ -306,6 +309,7 @@ def _append_peroration_entry(
     voice_count: int,
     ledger: ExhibitionLedger,
     schedule: DeviceSchedule | None = None,
+    entry_floor: int | None = None,
 ) -> ExhibitionLedger:
     """Peroration: the RECAP entry, ending DOMINANT_PREP_BARS_FINAL bars before the final cadence
     begins, leaving the episode the harmonic grid turns into the dominant preparation of the close
@@ -365,6 +369,8 @@ def _append_peroration_entry(
         schedule=schedule,
         delay_candidates=_owed_delays(combination),
         seats=seats_taken(entries=entries),
+        # How low a LOWER lead may go if its seat fuses (entry_pair_yield, #0414).
+        entry_floor=entry_floor,
     )
     entries.append(_stamped(spec=spec, cause="peroration", combination=combination))
     return ledger if combination is None else ledger.mark(ordinal=combination.ordinal)

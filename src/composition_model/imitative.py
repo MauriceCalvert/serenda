@@ -57,6 +57,7 @@ from entry.entry_renderer import render_entry
 from planner import entry_planner
 from planner.development_placer import plan_development
 from planner.entry_planner_spans import _entry_bars, _recap_bar
+from planner.entry_register_load import entry_floor
 from planner.exhibition_ledger import build_ledger, exhibition_line, mark_exchanges
 from imitative.imitative_journey import draw_route, invention_dwell
 from cadence.cadence_interior_span import interior_arrival_bars
@@ -315,6 +316,9 @@ class ImitativeModel(CompositionModel):
             schedule=schedule,
             answer_voices=answer_voices(brief.exordium),
             answer_runs=answer_step_runs(pair),
+            # How low a lower-voice lead may go when its seat fuses (#0414): the genre's mined
+            # entry floor, or None where it names no `entry_register_source`.
+            entry_floor=entry_floor(slice_name=brief.entry_register_source),
         )
         # assign_episode_progressions gives every episode a moving-bass harmony (one root per
         # half-bar) so its tiling chord-tone figure stops re-stating a single held chord across

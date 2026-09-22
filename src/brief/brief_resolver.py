@@ -320,6 +320,7 @@ def resolve(
         schedule_type=str(merged.get("schedule_type", "")),
         register_slice=str(merged.get("register_slice", "")),
         device_grammar=slice_name(merged=merged, key="device_grammar"),
+        entry_register_source=slice_name(merged=merged, key="entry_register_source"),
         plan_models=str(merged.get("plan_models", "")),
         figure_hold_windows=int(merged.get("figure_hold_windows", 0)),
         body_max_root_run=int(merged.get("body_max_root_run", 2)),

@@ -33,7 +33,7 @@ _READ_BY_RESOLVER: frozenset[str] = frozenset({
     "surface", "title", "engrave_metre", "engrave_solo", "canon", "ground", "invertible",
     "draw_chord_quality",
     "contract", "subject_length_source", "plan_models", "device_grammar",
-    "figure_hold_windows",
+    "figure_hold_windows", "entry_register_source",
 })
 # The split resolvers: brief_resolver_journey, _instrument, _tempo, _metre, _canon.
 _READ_BY_SUB_RESOLVERS: frozenset[str] = frozenset({

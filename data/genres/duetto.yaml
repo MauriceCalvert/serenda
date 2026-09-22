@@ -15,6 +15,10 @@ voice_count:         2
 # duetti grammar is promoted yet, so the duetto walks the inventions' -- named here rather than
 # defaulted, so the day a duetti mine is promoted (ruling 5) this line is what changes.
 device_grammar:      inventions
+# The ENTRY FLOOR (data/mined/duetti/entry_register.yaml, #0414): the duetto's OWN table -- the four
+# Duetti state 17 lower-voice-led entries, and their floor (41) is not the inventions' (38), so the
+# standing thin-genre rule (fingerprints S5.1 item 8) takes the genre's own evidence.
+entry_register_source: duetti
 metre:               [4, 4]
 subject_length_bars: 1
 harmonic_rhythm:     bar
