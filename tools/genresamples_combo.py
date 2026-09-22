@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from brief.legality_matrix import Legality
+from common.constants_taxonomy import SHELVED_PRESETS
 from driver_scoring import GENRES_DIR
 
 # The one Form that is a container of movements rather than a surface: it has no
@@ -52,7 +53,7 @@ class Outcome(NamedTuple):
     occasion: str
     form: str
     idiom: str | None
-    status: str          # "ok" | "charter_blocked" | "no_preset" | "failed"
+    status: str          # "ok" | "shelved" | "charter_blocked" | "no_preset" | "failed"
     detail: str
     out_path: str | None
 
@@ -84,7 +85,7 @@ def partition(
     humanise: str | None,
 ) -> tuple[list[Outcome], list[ComboTask]]:
     """Split the valid combos into the statically-unrealisable (warned without a
-    compose attempt) and the attemptable (queued for the pool). A charter-blocked
+    compose attempt) and the attemptable (queued for the pool). A SHELVED occasion, a charter-blocked
     occasion and a preset-less occasion are known unrealisable from the matrix +
     filesystem alone, so they need no worker; everything else is attempted and its
     realisability decided by whether the compose succeeds."""
@@ -92,6 +93,23 @@ def partition(
     tasks: list[ComboTask] = []
     for c in combos:
         occasion_entry: dict = legality.occasions[c.occasion]
+        # SHELVED first, because it is the strongest statement and the one that made this survey a
+        # nuisance: the matrix still holds every dance combo, so before shelving existed this loop
+        # queued them and composed a bourree on every run (operator, 2026-09-21). It is a STATIC
+        # skip, decided here, so no worker is spawned and `resolve_vectors`'s refusal is never
+        # reached -- a sweep that reports a shelved genre as `failed` would read as a capability
+        # gap, which is exactly the wrong report.
+        if legality.preset(c.occasion) in SHELVED_PRESETS:
+            skipped.append(Outcome(
+                occasion=c.occasion, form=c.form, idiom=c.idiom,
+                status="shelved",
+                detail=(
+                    f"valid per legality matrix; SHELVED -- "
+                    f"{SHELVED_PRESETS[legality.preset(c.occasion)]}"
+                ),
+                out_path=None,
+            ))
+            continue
         if bool(occasion_entry.get("charter_blocked", False)):
             skipped.append(Outcome(
                 occasion=c.occasion, form=c.form, idiom=c.idiom,

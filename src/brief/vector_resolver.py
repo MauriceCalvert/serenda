@@ -34,6 +34,7 @@ import yaml
 
 from brief.legality_matrix import Legality, load_legality
 from common.constants import LEGALITY_PATH, VALID_IDIOMS
+from common.constants_taxonomy import SHELVED_PRESETS
 
 # Decorrelates the idiom draw from the form/cadence/content streams (A005).
 _SEED_IDIOM_SALT: int = 90210
@@ -67,6 +68,31 @@ class ResolvedVectors:
     occasion: str
     form: str
     idiom: str | None      # None on a Form with an empty legal set (assembly, device_schedule)
+
+
+def assert_not_shelved(*, preset: str) -> None:
+    """Refuse a SHELVED genre (`constants_taxonomy.SHELVED_PRESETS`).
+
+    Reads the RESOLVED PRESET, which is the one name both routes into the engine agree on:
+    `--genre bourree` gives it directly and a bare `--occasion bourree` has resolved to it by the
+    time `ResolvedVectors` exists. So one call covers both, and there is no third spelling.
+
+    Defined HERE, beside the resolution it guards, and deliberately NOT called by
+    `resolve_vectors`. The engine must stay able to compose a shelved genre: five test files exist
+    to keep the periodic Form's machinery alive while it is shelved, and a shelf that rots what it
+    stores is not a shelf. The callers are the SESSION's hands -- `tools/compose.py`, and the genre
+    survey, which skips shelved combos before the pool so no worker is ever spawned for one.
+
+    It REFUSES rather than substituting. The caller has almost always arrived from a roster that
+    names the genre in a list, so the message says which name to drop; quietly composing something
+    else would be a fallback and would hide the roster that needs editing."""
+    assert preset not in SHELVED_PRESETS, (
+        f"genre {preset!r} is SHELVED and does not compose: {SHELVED_PRESETS[preset]}. This is "
+        f"not a capability gap -- the preset, its Form and its grammar are all still on disk, and "
+        f"deleting its line from common.constants_taxonomy.SHELVED_PRESETS brings it straight "
+        f"back. Drop {preset!r} from whatever roster, sweep or census sent you here, or ask the "
+        f"operator to un-shelve it. Shelved today: {sorted(SHELVED_PRESETS)}."
+    )
 
 
 def _load_preset(*, preset: str, genres_dir: Path, required: bool) -> dict:
@@ -108,6 +134,15 @@ def resolve_vectors(
     else:
         preset = legality.preset(str(brief["occasion"]))
         pf = _load_preset(preset=preset, genres_dir=genres_dir, required=False)
+
+    # NOTE ON SHELVING (`constants_taxonomy.SHELVED_PRESETS`): the shelf is NOT enforced here,
+    # deliberately. `resolve_vectors` is the engine, and every compose in the repository passes
+    # through it -- including the five test files whose whole job is to keep the periodic Form's
+    # machinery alive (`gait_test`, `periodic_test`, `render_outputs_test`, `tempo_term_test`,
+    # `assembly_test`). Refusing here would take their coverage with it, and a shelf that rots
+    # what it stores is not a shelf. The refusal sits at the SESSION's hands instead --
+    # `tools/compose.py` and the genre survey's static skip -- which is every route a session
+    # actually uses and none of the routes that keep the machinery warm.
 
     # Occasion: explicit flag > preset file's declared occasion. The genre file
     # is the source of truth for a preset whose name differs from its occasion

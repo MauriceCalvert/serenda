@@ -123,12 +123,21 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
 - **Key spelling** (`--home-key`, alias `--home`): MAJOR = bare letter (`C`, `Eb`,
   `F#`); MINOR = append `m` (`Am`, `Ebm`, `F#m`). Sharps or flats both resolve.
   Omit to seed-draw from the affect. (Note: it is `--home-key`, **not** `--key`.)
-- **Vectors instead of a genre preset:** `--occasion minuet --form periodic
-  --idiom chordal`. A genre is shorthand for an occasion/form/idiom point;
+- **Vectors instead of a genre preset:** `--occasion invention --form device_schedule`.
+  A genre is shorthand for an occasion/form/idiom point;
   explicit vectors override the preset. Omit `--form`/`--idiom` to infer/seed-draw.
   The Form must be one the occasion admits (`legality.yaml`), and `--idiom` only on
   a Form that dispatches on it — `device_schedule` and `prelude_arch`
   (the prelude's Forms) take none, so `--occasion prelude --form device_schedule` alone.
+- **SHELVED genres do not compose** (operator 2026-09-21). `bourree`, `hornpipe`, `minuet`
+  and `sarabande` are stopped for ANY purpose — not a sweep, a census, a blast-radius probe, nor
+  a single confirming compose. `compose.py` refuses both `--genre <dance>` and
+  `--occasion <dance>`, naming the shelf; the genre survey skips them before its worker pool, so
+  a sweep never queues one. The presets, Forms and grammars all stay on disk — un-shelving is
+  deleting one line from `common.constants_taxonomy.SHELVED_PRESETS`. The ENGINE still composes
+  them, deliberately, so the five test files that keep the periodic machinery alive keep working;
+  they are the only dance composes left in the repository. **If a change can only be exercised
+  through a dance, say so and STOP.**
 - **Consort** (`--consort <name>`): override the genre's `consort:` — audition a genre
   on a different instrument body (`organ`, `baroque_recorder_duo`, …). It supersedes
   instrumentation and feeds the scoring/compass, so it **changes the engraved piece**. The
@@ -272,7 +281,8 @@ directly to render an existing `.human.mid` through another consort, or with `--
 `--no-render` / `--no-normalize`.
 
 **Every render names a consort** — the genre YAML's `consort:`, or `--consort <name>`. A genre
-that binds none (today `invention`, `hornpipe`, `prelude_arch`, `sarabande`) renders only with
+that binds none (today `invention` and `prelude_arch` among the live genres; `hornpipe` and
+`sarabande` bind none either but are SHELVED and do not compose) renders only with
 an explicit one: `reaper_render.py --mid <stem>.human.mid --consort <name>` (the command above),
 or `compose.py … --consort <name> --render` / `--publish`, which also composes the piece for that
 consort (§1). Without one, `reaper_render.py` refuses before reading the MIDI or composing, and

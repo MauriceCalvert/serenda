@@ -51,7 +51,7 @@ import sys
 from pathlib import Path
 
 
-from brief.vector_resolver import resolve_vectors
+from brief.vector_resolver import assert_not_shelved, resolve_vectors
 from common.constants import INTRICACY_LEVELS, SUBJECT_LIBRARIES
 from driver_scoring import GENRES_DIR
 from compose_brief_args import brief_dict_from_args
@@ -215,6 +215,12 @@ def main() -> int:
     vectors = resolve_vectors(
         brief={**brief_dict, "seed": seeds[0]}, genres_dir=GENRES_DIR,
     )
+    # SHELVED genres stop HERE, at the session's hands (operator 2026-09-21: *"dances keep being a
+    # nuisance. find a way to shelve the genres we're not working on"*). This is the CLI every
+    # runbook recipe, sweep and confirming compose goes through, and the guard reads the RESOLVED
+    # preset, so `--genre bourree` and a bare `--occasion bourree` are caught alike. Why it is not
+    # in the engine is stated where the guard is defined.
+    assert_not_shelved(preset=vectors.preset)
     assert_render_request(
         render=args.render, publish=args.publish, mechanical=args.mechanical,
         assembly=vectors.form == "assembly",

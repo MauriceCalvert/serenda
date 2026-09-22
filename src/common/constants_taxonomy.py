@@ -74,3 +74,42 @@ CONTINUOUS_FLOW_IDIOMS: frozenset[str] = frozenset({
 VALID_OCCASION_GROUPS: frozenset[str] = frozenset({
     "free", "imitative", "dance", "ground", "song", "assembly",
 })
+
+# SHELVED genres -- preset stem -> why, and the ruling that shelved it. The operator, 2026-09-21:
+# *"dances keep being a nuisance. find a way to shelve the genres we're not working on"*, after
+# ruling the same day that bourree, hornpipe, minuet and sarabande are STOPPED for any purpose --
+# not a sweep, a census, a blast-radius probe, nor a single confirming compose. Until this existed
+# the ruling lived only in prose, so every session that read a sweep recipe composed dances again.
+#
+# It keys on the resolved PRESET rather than the occasion, because that is the one name BOTH
+# routes agree on: `--genre bourree` names it directly, and a bare `--occasion bourree` resolves
+# to it through `Legality.preset`. The guard is `brief.vector_resolver.assert_not_shelved`, and
+# its callers are the SESSION's hands -- `tools/compose.py`, and the genre survey
+# (`tools.genresamples_combo.partition`), which skips shelved combos before the worker pool so a
+# sweep never composes one. `tests.genre_fixture.roster_genres` reads it too, so the suite's
+# vehicle genre is never a shelved one.
+#
+# Deliberately NOT enforced inside `resolve_vectors`: every compose in the repository goes through
+# it, including the five test files that keep the periodic Form's machinery alive while it is
+# shelved (gait, periodic, render_outputs, tempo_term, assembly). A shelf that rots what it stores
+# is not a shelf. Those five name their dance directly and are now the only dance composes left,
+# which is an auditable state -- and `shelved_genre_test` pins the hole so nobody closes it by
+# accident. If the operator wants the engine itself to refuse, that is one call to move.
+#
+# NOT `charter_blocked` in data/taxonomy/legality.yaml, which is a different thing wearing a
+# similar name. It dates from the original taxonomy commit (4d0219ac9); its one reader is the
+# genre SURVEY (`tools/genresamples_combo.partition`), where it means "valid per the matrix, out
+# of the survey's scope"; and it sits on `sinfonia` alone -- a genre that is LIVE, composes, and
+# carries open work (#0411). definitions.md's own roster row says so: "[live] (charter_blocked in
+# the matrix)". Keying shelving on it would shelve the genre under active work and leave every
+# dance composable, which is exactly backwards. The survey honours both, shelved first.
+#
+# To un-shelve: delete the entry. Nothing else holds the genre back -- the presets, the Forms and
+# the grammars all stay on disk, because shelving is a decision about what is being WORKED ON and
+# is meant to be reversed by one line when he wants the dances again.
+SHELVED_PRESETS: dict[str, str] = {
+    "bourree":   "the dances are shelved (operator, 2026-09-21)",
+    "hornpipe":  "the dances are shelved (operator, 2026-09-21)",
+    "minuet":    "the dances are shelved (operator, 2026-09-21)",
+    "sarabande": "the dances are shelved (operator, 2026-09-21)",
+}

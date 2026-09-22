@@ -670,29 +670,17 @@ go 650/6709 -> **0/2366**, longest run 14 -> 2. Blind Bob, who had called this d
 six is an immediate repeat"*, separately identified the open-string bariolage the law exempts as
 *"the best writing in the piece"*.
 
-**`tests/import_root_test.py` — 1 failure, and it is nobody's branch.** Found 2026-09-22 by the
-#0492 record session, which touched no `tools/` file.
-`check_only_the_sanctioned_bootstraps_survive` names **seven probe scripts that re-add this
-checkout's `src/` to `sys.path`**, which the editable install already provides:
+**`tests/import_root_test.py` — GREEN at master, and this entry was stale.** Re-measured
+2026-09-22 at `cfaab0bf1`: **6 passed**. The block that stood here named seven probe scripts
+re-adding `src/` to `sys.path` and asked a future session to fix them. `78b1593da`
+(*"fix(tools): eight probes re-added src/ to sys.path, and it is tonight's doing"*) had
+already done it — eight, not seven — and this entry was never retired.
 
-```
-tools/probe_cadence_seam_register.py   tools/probe_chord_span_quality.py
-tools/probe_final_pool_span.py         tools/probe_ours_close_floor.py
-tools/probe_planned_seam.py            tools/probe_prelude_downbeat_seventh.py
-tools/probe_skip_chordtone.py
-```
-
-All seven were added on **2026-09-21**, across six different commits
-(`ed4a6c5d`, `f7b3b1d1`, `aa27fa51` for two of them, `e4a2260e`, `54bc22e9`, `f508c6d8`). So it is
-not one session's slip but a convention that stopped being taught: a probe script gets written from the
-shape of the last probe script, and the last one had the line. The fix the test itself prescribes is
-to delete the line from each — ten minutes — but it belongs to whoever is still holding those
-probes, not to a passing session, and it needs one pass over all seven rather than seven.
-`pytest.ini`'s own header records that this is the third dialect of the same mistake, and why the
-import root is declared once in `pyproject.toml`.
-
-Recorded here and NOT filed (no finding without the operator's approval): it has a repro but no
-design question, which is the definition of something to fix rather than to file.
+Kept as a one-line record of the lesson, which has not expired: a probe script gets written
+from the shape of the last probe script, so a bad line propagates by imitation. `pytest.ini`'s
+own header records that this was the third dialect of the same mistake, and why the import
+root is declared once in `pyproject.toml`. **Re-run the test before believing any claim about
+it** — including this one.
 
 ## A delayed entry scheduled with no room — NOW #0526, and IMPLEMENTED
 

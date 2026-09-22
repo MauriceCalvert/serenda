@@ -19,12 +19,26 @@ from pathlib import Path
 
 import yaml
 
+from common.constants_taxonomy import SHELVED_PRESETS
+
 _GENRES = Path(__file__).resolve().parent.parent / "data" / "genres"
 
 
 def roster_genres() -> list[str]:
-    """The single-word genre stems the roster offers today, sorted for determinism."""
-    return sorted(p.stem for p in _GENRES.glob("*.yaml") if "_" not in p.stem)
+    """The single-word genre stems the roster offers today that still COMPOSE, sorted for
+    determinism.
+
+    A SHELVED genre is excluded (`constants_taxonomy.SHELVED_PRESETS`). That is not this module
+    learning a genre name -- it never sees one -- it is the docstring above being kept: a vehicle
+    test takes "whatever `data/genres/` offers today", and a genre the operator has stopped
+    composing is no longer on offer. Shelving IS a roster change, which is the case this fixture
+    was written to survive. Without the filter `a_composable_genre()` hands back the first stem
+    alphabetically, which is a dance, and fifteen test files that assert nothing about genre fail
+    at `resolve_vectors` for a reason having nothing to do with what they test."""
+    return sorted(
+        p.stem for p in _GENRES.glob("*.yaml")
+        if "_" not in p.stem and p.stem not in SHELVED_PRESETS
+    )
 
 
 def a_composable_genre() -> str:
@@ -32,6 +46,35 @@ def a_composable_genre() -> str:
     roster-derived: the returned name is whatever `data/genres/` holds, not a literal."""
     genres = roster_genres()
     assert genres, "no composable genre in data/genres/; the roster is empty"
+    return genres[0]
+
+
+# The one Form whose piece is a SINGLE span: `driver_spans._plan_spans` emits exactly one,
+# `[bar 1, body_bars)`, for a crossing-exempt canon, because the canon's images must stay
+# invertible across the whole body. A piece with one span has no interior boundary, so nothing
+# derives a boundary rehearsal mark from it (annotation.build_running.build_marks_spans).
+_SINGLE_SPAN_FORM: str = "canon"
+
+
+def a_genre_with_interior_boundaries() -> str:
+    """One roster genre whose piece has interior span boundaries -- for a test about ANNOTATION,
+    which has nothing to annotate without them.
+
+    Still roster-derived and still nameless: it filters on the FORM, which is where the property
+    is decided, not on a genre. `a_composable_genre()` is wrong for such a test because it
+    promises only "some genre that composes" -- it made this test pass for years by handing back
+    a dance, and the moment the dances were shelved it handed back a canon and the test failed
+    for a reason having nothing to do with annotation. That is M010's point exactly: a test whose
+    assertion depends on a PROPERTY must ask for the property."""
+    genres = [
+        p.stem for p in sorted(_GENRES.glob("*.yaml"))
+        if "_" not in p.stem and p.stem not in SHELVED_PRESETS
+        and (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("form") != _SINGLE_SPAN_FORM
+    ]
+    assert genres, (
+        f"no live roster genre has interior span boundaries -- every one is on the "
+        f"{_SINGLE_SPAN_FORM!r} Form or shelved. A test needing them must be re-grounded."
+    )
     return genres[0]
 
 

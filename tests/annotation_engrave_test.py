@@ -17,9 +17,9 @@ import pytest
 
 from driver import compose
 
-from tests.genre_fixture import a_composable_genre
+from tests.genre_fixture import a_genre_with_interior_boundaries
 
-_GENRE: str = a_composable_genre()
+_GENRE: str = a_genre_with_interior_boundaries()
 _BRIEF: dict = {"genre": _GENRE, "home_key": "C", "seed": 13}
 _STEM: str = f"{_GENRE}_C_13"
 
