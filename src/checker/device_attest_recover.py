@@ -11,6 +11,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import EntrySpec, EpisodeSpec, Note
+from theory.harmony import wrap_degree
+from theory.statement_span import statement_span
 
 # How close the follower's observed entry must land to the certified delay -- one quaver, the
 # render's own onset-grid resolution (the follower is stamped at exactly start + delay).
@@ -25,7 +27,8 @@ _DELAY_TOLERANCE: Fraction = Fraction(1, 8)
 # does NOT move the voices apart, so there is no lift to find: a vertical octave there is a
 # coincidence, and in two-voice writing usually an unwanted one. `invention C/1001` seats its
 # exchange on all four repetitions, sounds it, is error-clean -- and has no class-0 vertical, so
-# `--publish` refused it. The octave's signature is the SWAP, recovered by `_voices_traded`.
+# `--publish` refused it. The octave's signature is the TRADE of MATERIAL, recovered by
+# `_leader_line_traded`: at an exchange repetition the OTHER voice opens the leader's line.
 _INTERVAL_CLASSES: dict[int, frozenset[int]] = {
     10: frozenset({3, 4}), 12: frozenset({7}),
 }
@@ -108,27 +111,59 @@ def _verticals(notes: list[Note], start: Fraction, end: Fraction) -> list[int]:
     return out
 
 
-def _voices_traded(notes: list[Note], start: Fraction, end: Fraction) -> bool:
-    """Did the two voices TRADE places across [start, end)? The signature of an exchange at the
-    OCTAVE, where there is no lift to find.
+def _opens_line(*, line: list[Note], onset: Fraction, degree: int, rise: int) -> bool:
+    """Does *line* ATTACK *degree* at *onset* and leave it the way the skeleton does (*rise*: the
+    sign of the skeleton's first move, 0 when the fragment never moves)? The first CHANGE of pitch
+    is read, so a figure that repeats its opening note is passed over, as `_first_move` does."""
+    head: list[Note] = [n for n in line if n.onset >= onset]
+    if not head or head[0].onset != onset or head[0].degree != degree:
+        return False
+    step: int = _first_move(head)
+    return rise == 0 or (step != 0 and (step > 0) == (rise > 0))
 
-    Read at the SPAN'S ENDS rather than by counting crossings in between: a momentary crossing is
-    idiomatic inner-voice motion and says nothing about invertible counterpoint, while an exchange
-    is by definition a state the span ENDS in. So the question is which voice is on top at the
-    first two-voice sonority and which is on top at the last, and whether those are the same voice.
-    """
-    tops: list[int] = []
-    onsets: list[Fraction] = sorted({n.onset for n in notes if start <= n.onset < end})
-    for t in onsets:
-        sounding: list[Note] = [n for n in notes if n.onset <= t < n.onset + n.duration]
-        if len({n.voice for n in sounding}) < 2:
-            continue
-        tops.append(max(sounding, key=lambda n: n.pitch).voice)
-    return bool(tops) and tops[0] != tops[-1]
+
+def _leader_line_traded(
+    *, episode: EpisodeSpec, notes: list[Note], bar_length: Fraction, metre: tuple[int, int],
+) -> bool:
+    """Did the OTHER voice take the leader's line at an exchange repetition? The signature of an
+    exchange at the OCTAVE, where there is no lift to find.
+
+    The renderer hands the skeleton's upper line to `pair_other(lead_voice)` at every repetition
+    from `exchange_at` (`render_repetition_frame._build_rep_frame`) and keeps both voices in their
+    OWN registers, never crossing (`clears_crossing`) -- so the top voice never changes, and a test
+    of WHICH voice is on top (the first repair, 2026-09-22) can never pass. What does change is who
+    sounds the line: the new leader attacks the line's opening degree (the skeleton's first, moved
+    by the repetition's transposition) at the repetition's onset and leaves it in the skeleton's
+    direction. An exchange repetition realised by another carrier -- the broken-chord arpeggio, which
+    the cascade reaches when the certified seat declines -- trades nothing, and fails.
+
+    Repetition windows are recovered from the plan: each opens one `statement_span` after the last,
+    except that a generic repetition under an `augment` transform may advance two, so each earlier
+    augment widens the candidate onsets by one span. Held when ANY exchange repetition trades, as
+    the lifted intervals are held when their class sounds anywhere in the episode."""
+    others: set[int] = {n.voice for n in notes if n.voice != episode.lead_voice}
+    if episode.exchange_at is None or len(others) != 1:
+        return False
+    line: list[Note] = sorted((n for n in notes if n.voice in others), key=lambda n: n.onset)
+    span: Fraction = statement_span(total_duration=episode.skeleton.total_duration, metre=metre)
+    opening: Fraction = (episode.start_bar - 1) * bar_length + episode.start_offset
+    end: Fraction = (episode.start_bar - 1 + episode.bars) * bar_length
+    pls: tuple[int, ...] = episode.skeleton.upper_pitch_levels
+    for r in range(episode.exchange_at, episode.repetition_count):
+        frag: tuple[int, ...] = pls[:episode.fragmentation_schedule[r]]
+        rise: int = next((b - a for a, b in zip(frag, frag[1:]) if b != a), 0)  # 0: never moves
+        degree: int = wrap_degree(d=episode.skeleton.upper_degrees[0]
+                                  + episode.transposition_interval * r + episode.pl_offset)
+        slack: int = sum(1 for name in episode.transform_schedule[:r] if "augment" in name)
+        if any(opening + k * span < end
+               and _opens_line(line=line, onset=opening + k * span, degree=degree, rise=rise)
+               for k in range(r, r + slack + 1)):
+            return True
+    return False
 
 
 def recover_exchange(
-    *, episode: EpisodeSpec, notes: list[Note], bar_length: Fraction,
+    *, episode: EpisodeSpec, notes: list[Note], bar_length: Fraction, metre: tuple[int, int],
 ) -> DeviceVerdict:
     """Recover a certified voice exchange over the episode span: both voices sound (a real
     two-voice development, not a degraded single line), and the certified interval's own signature
@@ -139,12 +174,19 @@ def recover_exchange(
     finding it is finding the device. **The OCTAVE lifts nothing** -- inverting at the octave leaves
     the voices exactly as far apart -- so there is no class to find and the old test asked for a
     vertical octave, which is a coincidence rather than a signature. What an octave exchange
-    actually does is TRADE the voices, so that is what is recovered.
+    actually does is TRADE the material between the voices, so that is what is recovered
+    (`_leader_line_traded`).
 
     Found because it refused a piece that was right: `invention C/1001` seats its exchange on all
     four repetitions, sounds it, and is error-clean, and `--publish` refused it for want of a
     class-0 vertical. One seed in six of the invention batch, the moment the operator's 2026-09-22
-    ruling let the invention deploy exchange at all."""
+    ruling let the invention deploy exchange at all.
+
+    **The first repair was wrong, and refused more than it fixed.** It read the trade as a change
+    of which voice is ON TOP between the span's ends. The certified exchange never crosses its
+    voices, so the top voice never changes: composed at `4680697a4`, it still refused `invention
+    C/1001` and newly refused the octave exchange of `duetto C/1000` and `duetto G/1005` -- every
+    duetto that deploys the 8th, which is every duetto."""
     interval: int = episode.exchange_interval  # type: ignore[assignment]
     label: str = f"exchange@{interval}"
     start: Fraction = (episode.start_bar - 1) * bar_length
@@ -152,14 +194,15 @@ def recover_exchange(
     if len({n.voice for n in notes if start <= n.onset < end}) < 2:
         return DeviceVerdict(label, False, f"episode at bar {episode.start_bar} develops only one voice")
     if interval == _OCTAVE_INTERVAL:
-        if not _voices_traded(notes, start, end):
+        if not _leader_line_traded(episode=episode, notes=notes, bar_length=bar_length, metre=metre):
             return DeviceVerdict(
                 label, False,
-                f"the episode at bar {episode.start_bar} never trades its voices -- an exchange at "
-                f"the octave lifts nothing, so the TRADE is its whole signature and the same voice "
-                f"is on top at both ends of the span",
+                f"the episode at bar {episode.start_bar} never trades its material -- at no exchange "
+                f"repetition (from rep {episode.exchange_at}) does the voice other than "
+                f"{episode.lead_voice} open the leader's line; an exchange at the octave lifts "
+                f"nothing, so the TRADE is its whole signature (the rep fell to another carrier)",
             )
-        return DeviceVerdict(label, True, f"the voices trade at bar {episode.start_bar}")
+        return DeviceVerdict(label, True, f"the leader's line trades voices at bar {episode.start_bar}")
     wanted: frozenset[int] = _INTERVAL_CLASSES[interval]
     if not any(c in wanted for c in _verticals(notes, start, end)):
         return DeviceVerdict(

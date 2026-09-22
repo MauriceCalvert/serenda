@@ -663,7 +663,16 @@ was placed and did not sound:
 |---|---|---|
 | Mirror stretto | `deploy_mirror_stretto` and the pair certifies `inversion_stretto_offsets` | no `mirror_stretto` entry, or a placed one does not recover |
 | Self-stretto | brief `stretto` is `expected` or `required`, and the pair certifies `stretto_offsets` | no `stretto` entry, or a placed one does not recover |
-| Voice exchange, per interval | the interval is in `deploy_exchange` ∩ `pair.invertible_at` | no episode carries it, or none of its episodes sounds the interval's class |
+| Voice exchange, per interval | the interval is in `deploy_exchange` ∩ `pair.invertible_at` | no episode carries it, or none of its episodes sounds the interval's signature: the 10th's and 12th's vertical CLASS (the lift), and for the OCTAVE the TRADE -- at some repetition from `exchange_at` the other voice attacks the leader's opening degree at the repetition's onset and leaves it in the skeleton's direction (#0496, 2026-09-22) |
+
+**The octave has no class, and it has no top-voice swap either.** Inverting at the octave lifts
+nothing, so a vertical octave is a coincidence (it refused `invention C/1001`, which is right); and
+the certified exchange keeps both voices in their own registers and never crosses them, so the voice
+on top never changes (a test of that refused every duetto). What moves is the LINE: from `exchange_at`
+the renderer hands the skeleton's upper line to the other voice. An exchange repetition realised by the
+broken-chord arpeggio instead -- the cascade reaches it when the certified seat declines -- trades
+nothing and does not count. Repetition windows come from `theory.statement_span`, widened by one span
+per earlier `augment` (a generic augment rep may advance two spans, which no plan can know).
 
 Every placed `stretto` / `mirror_stretto` entry is recovered, owed or not. The paragraph above that
 has the gate recover "every stretto offset … and the pseudo-third-voice span" overstates it: one

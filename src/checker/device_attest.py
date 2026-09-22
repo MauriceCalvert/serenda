@@ -84,7 +84,9 @@ def _attest_delayed_imitation(
     return verdicts
 
 
-def _attest_exchange_interval(*, interval: int, plan: FormalPlan, notes: list[Note]) -> DeviceVerdict:
+def _attest_exchange_interval(
+    *, interval: int, plan: FormalPlan, notes: list[Note], metre: tuple[int, int],
+) -> DeviceVerdict:
     """One OWED exchange interval: refused when no episode carries it, held when at least one of its
     episodes sounds the interval's vertical class, else the first episode's recovery failure."""
     carrying: list[EpisodeSpec] = [ep for ep in plan.episodes if ep.exchange_interval == interval]
@@ -97,7 +99,8 @@ def _attest_exchange_interval(*, interval: int, plan: FormalPlan, notes: list[No
             f"(episode_planner_build._exchange_and_compound)",
         )
     per_ep: list[DeviceVerdict] = [
-        recover_exchange(episode=ep, notes=notes, bar_length=plan.bar_length) for ep in carrying
+        recover_exchange(episode=ep, notes=notes, bar_length=plan.bar_length, metre=metre)
+        for ep in carrying
     ]
     if any(v.holds for v in per_ep):
         return DeviceVerdict(f"exchange@{interval}", True, "the certified interval sounds")
@@ -124,5 +127,6 @@ def attest_devices(
     return AttestationVerdict((
         *_attest_delayed_imitation(treatment="mirror_stretto", owed=owed_mirror, plan=plan, notes=notes),
         *_attest_delayed_imitation(treatment="stretto", owed=owed_self, plan=plan, notes=notes),
-        *(_attest_exchange_interval(interval=i, plan=plan, notes=notes) for i in owed_intervals),
+        *(_attest_exchange_interval(interval=i, plan=plan, notes=notes, metre=brief.metre)
+          for i in owed_intervals),
     ))

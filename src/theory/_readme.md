@@ -39,6 +39,9 @@ decisions are made here, only computations.
 
 - `metre.py` — metre, beat, duration and onset helpers; `metre_beats.py` — every BEAT's onset
   (not only the accented ones), the grid the toccata's leaping bass strikes on.
+- `statement_span.py` — an episode statement's span (the skeleton rounded up to the beat): the
+  episode planner and renderer size repetitions by it and the device attestation recovers each
+  repetition's window from it, which the checker may not do through the planner (A009).
 - `fifths.py` — how far one pitch class sits from another on the circle of fifths, the
   shorter way round. The tree's ONE such arithmetic: `planner.climax_placement.fifths_distance`
   is the key-name spelling of it, and the analysis layer (`analysis.form.journey_stations`)

@@ -10,6 +10,23 @@ blocked_by: []
 
 # Three dissociated faults were filed as one welded subject: the invention's LEDGER holds one combination, the duetto's SUBJECT holds one material, and nine of ten episode reps are the arpeggio carrier
 
+## CURRENT STATUS 2026-09-22 (evening) -- supersedes "What a session can do next" and "What only the operator can decide" below
+
+Everything that section says is waiting on the operator has been ruled. The rulings are recorded in
+`docs/Tier3_Design/algorithmic_fingerprints.md` §5.1 (items 3-6, 13, 14), given on a completion audit
+while this drain was working the finding:
+
+| axis | state | owner |
+|---|---|---|
+| 1 LEDGER | **RULED and BUILT** (`2194e89a7`): the invention deploys `exchange [8]` and the mirror stretto. Its publish gate was broken twice and is REPAIRED here (section 12) -- `--publish` refused every duetto that deploys the octave | done; residue = Bob's "the subject refuses to travel" (section 11), re-judged after the re-sweep |
+| 2 ZONE | construction refusal BUILT (`8805922fa`), inert until the six-frame re-sweep. **The re-sweep is ruled to run NOW, after the stretto certifier's parallel-unison fix, and Bob ranks the demos** (§5.1 items 3-5) | the fingerprints session (`s/fingerprints-rulings`), by agreement 2026-09-22 |
+| 3 REALISATION | **APPROVED** (§5.1 item 6): the broken-chord carrier is offered only where the rep's ordinary realisation would leave the grid chord UNSTATED -- the fault it was built for (#0314) -- not whenever the texture is two-voice. The cascade inverts; that replacing change is ruled. Bob is the gate and no share is a target | this drain |
+
+**Homing, ruled the same day (§5.1 item 13):** the duetto's isolated single-bar repeat shape (section
+3) belongs to axis 3; the bare quarter-note octave on beat four at every statement end (invention
+C/1000 bars 4/6/10/22/29/33, "unowned" below) goes to fingerprints **W4**, not here; the register
+fusion the literal-paste / bar-13 items point at goes to **#0414**.
+
 ## READ THIS FIRST -- the filed premise is refuted, and what is left is THREE axes that must not be fixed as one
 
 Filed 2026-09-20 on one sentence: *"the subject is welded to its countersubject as a two-bar block
@@ -1380,3 +1397,48 @@ number as neither a regression nor a fix.
   octave it is the wrong test.
 - **Tuning the pile count toward Bach's 23.** E011 and the 2026-09-19 ruling both forbid it, and
   the corpus number is the evidence the ruling rested on, never the target.
+
+## REPAIRED 2026-09-22 (evening) -- the octave exchange's publish gate. `4680697a4`'s trade test could never pass, and it broke every duetto
+
+Section 9 above says the octave attestation "was NOT repaired"; `4680697a4` then repaired it the
+wrong way. Its `_voices_traded` asked whether the voice ON TOP differs between the episode span's
+ends. **The certified exchange never crosses its voices** -- it seats each voice at its own opening
+octave (`render_certified_exchange.py:9-11`) and refuses any candidate that crosses
+(`clears_crossing`), so the top voice cannot change and the test can never hold.
+
+Composed at master's tip with the publish-time `attest_devices` run in-process (no render):
+
+| piece | `4680697a4` | this repair |
+|---|---|---|
+| invention C/1001 (the piece the first repair was for) | exchange@8 **refused** | holds |
+| invention C/1000 | -- | holds |
+| duetto C/1000 | exchange@8 **refused** (passed under the old class-0 test) | holds |
+| duetto G/1005 | exchange@8 **refused** | holds |
+| duetto F/1003 | -- | holds |
+
+So `--publish` was refusing EVERY duetto that deploys the octave, which is every duetto (`deploy_exchange: [8, 10, 12]`).
+
+**What an octave exchange actually changes is WHO SOUNDS THE LINE.** From `exchange_at` the
+renderer hands the skeleton's upper line to `pair_other(lead_voice)`
+(`render_repetition_frame._build_rep_frame`). Read off invention C/1001 bars 11-12: reps 0-1 sound
+G-F-E-G in voice 0; reps 2-3 sound G3-F3 and G3-F#3 in voice 1, with the countersubject ABOVE them
+in voice 0, never crossing. The new `_leader_line_traded` recovers exactly that: at some exchange
+repetition the other voice ATTACKS the line's opening degree (the skeleton's first, moved by the
+rep's transposition) at the rep's onset and leaves it in the skeleton's direction. Rep windows come
+from the plan through `theory.statement_span` (moved out of `episode_planner_schedule` so the checker
+may read it, A009), widened one span per earlier `augment`, since a generic augment rep can advance
+two spans and no plan knows which.
+
+**It refuses what it should, on real notes.** `duetto C/1000`'s first exchange rep (rep 1) was NOT
+the exchange at all -- the certified seat declined and the cascade gave it to the broken-chord
+arpeggio (D5 F4 A4 F4 D4 over a held D3). Cut the episode to its first two reps and the check
+refuses it, though a vertical octave sounds in the span; with the third rep (a real trade) it holds.
+That is the same any-episode, any-rep rule the lifted intervals already follow.
+
+Fixtures are the real surfaces (`tests/exchange_octave_attest_test.py`, rewritten): holds on C/1001
+and on duetto C/1000; REFUSES the arpeggio-realised exchange rep, a line that never leaves the lead
+voice, and a trade one span late with no augment to explain it; plus a premise test that the top
+voice never changes on the real C/1001 surface. The three 10th/12th fixtures and the one-voice
+refusal are unchanged. `bicinium_genre.md` §4.2's table now states the octave's signature.
+
+No composed note moves: the attestation reads notes, it writes none.

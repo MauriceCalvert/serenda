@@ -9,6 +9,7 @@ from fractions import Fraction
 
 from common.domain import PairedSkeleton
 from episode.rhythm_transform import TransformSpec, apply_transform
+from theory.statement_span import statement_span
 
 
 # ---------------------------------------------------------------------------
@@ -101,17 +102,13 @@ def _statement_span(
     skeleton: PairedSkeleton,
     metre: tuple[int, int],
 ) -> Fraction:
-    """Skeleton duration rounded up to the next beat.
+    """Skeleton duration rounded up to the next beat (`theory.statement_span`, the one rule the
+    device attestation reads too).
 
     Every repetition occupies this metrically regular span so that
     repetition boundaries fall on beats, not between them.
     """
-    beat: Fraction = Fraction(1, metre[1])
-    raw: Fraction = skeleton.total_duration
-    remainder: Fraction = raw % beat
-    if remainder == Fraction(0):
-        return raw
-    return raw + (beat - remainder)
+    return statement_span(total_duration=skeleton.total_duration, metre=metre)
 
 
 def _max_planned(
