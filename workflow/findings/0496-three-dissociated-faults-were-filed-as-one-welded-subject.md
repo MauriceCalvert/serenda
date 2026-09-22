@@ -20,7 +20,7 @@ while this drain was working the finding:
 |---|---|---|
 | 1 LEDGER | **RULED and BUILT** (`2194e89a7`): the invention deploys `exchange [8]` and the mirror stretto. Its publish gate was broken twice and is REPAIRED here (section 12) -- `--publish` refused every duetto that deploys the octave | done; residue = Bob's "the subject refuses to travel" (section 11), re-judged after the re-sweep |
 | 2 ZONE | construction refusal BUILT (`8805922fa`), inert until the six-frame re-sweep. **The re-sweep is ruled to run NOW, after the stretto certifier's parallel-unison fix, and Bob ranks the demos** (§5.1 items 3-5) | the fingerprints session (`s/fingerprints-rulings`), by agreement 2026-09-22 |
-| 3 REALISATION | **APPROVED** (§5.1 item 6): the broken-chord carrier is offered only where the rep's ordinary realisation would leave the grid chord UNSTATED -- the fault it was built for (#0314) -- not whenever the texture is two-voice. The cascade inverts; that replacing change is ruled. Bob is the gate and no share is a target | this drain |
+| 3 REALISATION | **APPROVED** (§5.1 item 6), then **BUILT and EAR-REFUSED** (last section): the inversion works as ruled (carrier 50/58 -> 18/58 reps on invention C/1000, 0 errors, `chord_not_stated` 38 -> 35 over 8 pieces) and the duetto passes, but Bob refuses the invention twice -- its same-key episodes are an ostinato once the carrier stops hiding them, and following the grammar walk's roots only *"shuffles four cells"*. Held on `s/f0496-axis3` (`7dc14d7aa`), never merged | fingerprints **W6 §3** (a sequence whose roots follow a fixed interval), which the inversion then serves |
 
 **Homing, ruled the same day (§5.1 item 13):** the duetto's isolated single-bar repeat shape (section
 3) belongs to axis 3; the bare quarter-note octave on beat four at every statement end (invention
@@ -1442,3 +1442,52 @@ voice never changes on the real C/1001 surface. The three 10th/12th fixtures and
 refusal are unchanged. `bicinium_genre.md` §4.2's table now states the octave's signature.
 
 No composed note moves: the attestation reads notes, it writes none.
+
+
+## AXIS 3, 2026-09-22/23 -- the ruled inversion BUILT, and the ear REFUSES it on the invention twice. Held on `s/f0496-axis3` for W6
+
+**The ruling** (`algorithmic_fingerprints.md` S5.1 item 6): the broken-chord carrier is offered only
+where the rep's ordinary realisation would leave the grid chord unstated; the cascade inverts; Bob is the
+gate and no share is a target.
+
+**Built** (`s/f0496-axis3`, `7dc14d7aa`, NOT merged): `episode.render_repetition_order` owns the order
+after the scheduled devices -- the D3 certified development, else the transform back-off
+(`_search_transform_loop`, which now REPORTS no win and lets the caller reject), and the plain carrier
+only where the ordinary realisation leaves a slot's chord unstated by the checker's own standard
+(`checker.piece_checker_harmony.essential_chord_pcs`, one statement for both) or finds no CLEAN
+realisation. "Clean" had to include the two cross-rep hard faults the certified seats already refuse
+(`clears_cross_rep`): the first cut let the transform path loop one 3-note cell twelve times across
+invention C/1000's bars 4-6 -- three `literal_repeat` ERRORS the carrier had been hiding.
+
+**Measured**, 8 pieces (inventions C/1000-1003, Am/1002; duetti C/1000, C/1001, G/1005), all 0 errors:
+the carrier falls from 8-50 reps per piece to 2-18 (invention C/1000 50/58 -> 18/58; duetto C/1001
+8/89 -> 2/89); `chord_not_stated` warnings 38 -> 35 -- offered only where it is needed, the chord-stating
+carrier states more chords, not fewer. 81% of notes move (E011's screen says nothing; the ear decides).
+
+**Bob, blind:**
+- duetto G/1005: PASS -- *"yes, but only just"*; its three worst faults are the entries' copied bars, the
+  top line sinking into the bass, and the missing close, none of them the episodes, and the connecting
+  passages *"harmonically ... do go somewhere"*. He names a new overuse: a two-note see-saw figure.
+- invention C/1000: REFUSED -- *"Each is the subject's opening (octave leap, then a step) repeated in
+  place as an ostinato"* (bars 4-6 bass G2-G3-F3 eight times at one pitch; 14-15; 22-27).
+
+**The follow-on fault, root-caused.** `episode_planner_transposition.transposition_for` returns 0 for a
+same-key gap -- every gap -- on a stated premise: *"its motion comes from the moving local harmony under
+it"*. Only the carrier ever kept it (it arpeggiates each slot's own chord); the transform path sounds the
+same fragment at the same pitch on every rep. So the inversion exposed a transform path that ignores the
+harmony the planner gives it.
+
+**One principled attempt, also refused.** `episode.render_rep_harmony` (on the same branch) shifts each
+rep of a same-key episode by its planned half-bar root, measured from the episode's first root and folded
+into a fourth. Predicted and confirmed: invention C/1000 bars 4-6's bass now moves G-B-G-D-B-C with the
+roots; 8 pieces, 0 errors. Bob, blind, on it: *"The cells are never moved by a fixed interval, so this is
+not a sequence (no fonte, no monte). It just shuffles four cells."* A grammar-walk progression is not a
+sequence, and following it is not sequencing. And on the duetto it undid the pass: *"No"* -- after bar 12 the passages *"stop developing"* into *"a two-note shake (x-y-x-y), used in fourteen bars across both voices"*.
+
+**So axis 3's cure is W6's, and waits there.** What the ear asks for is fingerprints W6 S3's own
+position -- *"a sequence panel's roots FOLLOW the interval (`root_r = root_0 + interval*r`; one authority
+for the sequence)"* -- a real sequence, which the carrier inversion then serves. The hard stops fired
+(a follow-on fault, then a second refusal); nothing further is built here. The branch holds the built
+inversion, the harmonic step and their fixtures for whoever builds W6. Do not re-propose: re-rooting on
+the grammar walk's roots (refused above); carrier-first with a share cap (the ruling forbids a share as
+a target).

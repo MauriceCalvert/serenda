@@ -1,0 +1,46 @@
+"""counterpoint.arpeggio_anchor -- where a carrier figure's FIRST note sits at a rep joint (#0414).
+
+**Operator ruling 2026-09-22 (`algorithmic_fingerprints.md` S5.1 item 12): the anchor seam may be
+built in `counterpoint.arpeggiate` -- at a rep joint, register CONTINUITY wins over full chord
+statement when the figure is truncated.** Every carrier shape opened on the slot's ROOT, and
+`_carrier_pls` can place a member only at the one pitch level its degree takes inside the band's
+reach -- a single candidate for 5 of the 7 frame positions -- so when the per-rep frame drifts a
+step or two the root lands an octave from where the voice just was, and the correction is quantised
+to twelve semitones (Bob on `duetto G/1005` bars 4, 17 and 43). A figure may open on any member of
+its chord: re-voicing the anchor to the root, third or fifth nearest the voice's previous close
+turns that twelve into a step or a third.
+
+The re-voicing ROTATES the figure through its chord's members (root -> third -> fifth -> root), so
+the shape is kept and only its inversion changes -- 1-3-1-5-1 anchored on the third is 3-5-3-1-3 --
+and it applies to the rep's FIRST slot only, the joint. A slot window too short for the whole figure
+then sounds a prefix without the root, and that cost is the ruling's: continuity wins.
+"""
+from __future__ import annotations
+
+from collections.abc import Callable
+
+# The chord's members as diatonic offsets above its root, in rotation order.
+_MEMBERS: tuple[int, ...] = (0, 2, 4)
+
+
+def rotated(offset: int, shift: int) -> int:
+    """*offset* moved *shift* members round the chord; an offset that names no triad member is
+    returned unchanged."""
+    if offset not in _MEMBERS:
+        return offset
+    return _MEMBERS[(_MEMBERS.index(offset) + shift) % len(_MEMBERS)]  # lawcheck: L028 a rotation index, not a musical quantity
+
+
+def anchor_shift(
+    *, first_offset: int, root_deg: int, near: int,
+    reachable_pls: Callable[[int], list[int]],
+) -> int:
+    """How far to rotate a carrier figure so its FIRST note is the chord member whose nearest
+    reachable pitch level lies closest to *near*, the voice's previous close. *reachable_pls* maps a
+    scale degree to the pitch levels the carrier may seat it at. Ties keep the figure as drawn
+    (shift 0), so a joint that is already smooth is untouched."""
+    def gap(shift: int) -> int:
+        member: int = rotated(first_offset, shift)
+        degree: int = (root_deg - 1 + member) % 7 + 1  # lawcheck: L028 diatonic-degree wrap, an identity
+        return min(abs(pl - near) for pl in reachable_pls(degree))
+    return min(range(len(_MEMBERS)), key=lambda shift: (gap(shift), shift))

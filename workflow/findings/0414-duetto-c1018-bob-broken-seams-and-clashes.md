@@ -511,3 +511,49 @@ S13.7 (2026-08-27) and S13.14 (2026-08-28) are NOT reversed
 (`docs/Tier4_Specs/register_authority_specs.md:1241`), and #0414/#0417/#0435/#0515 are one defect
 (`workflow/continue_code_drain.md:322`), two of whose local repairs were already ear-REFUSED --
 `s/f0417-close` tip `470a50697`, `s/f0435-residue` tip `2c3f6b2d2`. Neither touches this path.
+
+
+## 2026-09-23 -- the ANCHOR SEAM is BUILT (ruling S5.1 item 12) and the named joint is gone; what #0414 still holds
+
+**The ruling** (`algorithmic_fingerprints.md` S5.1 item 12, 2026-09-22): *"#0414's anchor seam may be built in
+`counterpoint.arpeggiate`: at a rep joint, register continuity wins over full chord statement when the figure is
+truncated. Bob gates."* It answers term 2 above: every carrier shape opened on the slot's ROOT, `_carrier_pls`
+can seat a member at one pitch level for 5 of 7 frame positions, so a frame drift of a step or two became a
+twelve-semitone joint.
+
+**Built.** `counterpoint.arpeggio_anchor` (new, 11 statements): at the rep's FIRST slot -- the joint -- the carrier
+figure is ROTATED through its chord's members (root -> third -> fifth) so its first note is the member whose nearest
+reachable pitch level lies closest to the voice's previous close; ties keep the figure as drawn. The shape keeps
+its inversion (1-3-1-5-1 on the third is 3-5-3-1-3); later slots are untouched. `arpeggiate._reachable_pls` is now
+the one statement of "where a carrier may seat a degree", read by `_carrier_pls` and the anchor alike.
+`_ARPEGGIO_PATTERNS` is NOT widened (the c1d9ef730 regression) -- the tuple, its indexing and every episode's shape
+draw are unchanged. arpeggiate.py 80/80, `_arpeggio_line` 27/30.
+
+**Measured**, 7 pieces (duetti G/1005, C/1000, C/1001; inventions C/1000, C/1001, G/1000, G/1001), all 0 errors,
+`tools/probe_sequence_joint_register.py`, master against the seam:
+
+| consecutive rep units, one voice | master | seam | Bach duetti / inventions |
+|---|---|---|---|
+| registers OVERLAP | 86.0% | **88.5%** | 91.1% / 94.1% |
+| disjoint joints | 78 | 64 | -- |
+| joints >= 9 st (units >= 3 notes) | 64 | **39** | -- |
+| arpeggio -> transform, disjoint | 36% | 14% | -- |
+| transform -> arpeggio, disjoint | 18% | 6% | -- |
+
+**Bob, blind** -- a FAULT-SCOPED pass. Both pieces are refused on grounds the seam does not touch (entries at one
+pitch, the missing close, a low stall), and on register continuity:
+- duetto G/1005: the bar-4 break he named in the original read is gone (the top now runs G5-E5-B4-E4 where it fell
+  G5-E4). Bar 17's octave is *"deliberate ... the best moment in the piece"*. The one broken episode join he lists
+  (bar 43, B4 -> A3) is a TRANSFORM rep, identical on master.
+- invention G/1000: every break he lists predates the seam (bars 5 and 13 note-for-note identical on master; bar
+  11's G3 -> E5 in both) -- support-line and frame joints the carrier's first note does not govern.
+
+### What #0414 still holds
+
+1. **Term 1** -- the certified exchange seats at `spec.opening_octave`, blind to the note before it; the
+   arpeggio -> exchange joint is still disjoint 21%. Its module is at 80/80.
+2. **The register FUSION at entries** -- homed here by S5.1 item 13, and named again tonight by Bob: invention G/1000
+   bars 2, 7 and 21 (the bass a third under the top, *"the two hands tangle into a single band"*), duetto G/1005's
+   answer split across two octaves (bar 2 beat 4 -> bar 3, A4 -> E3), and its bars 18-25 sinking into one tenor.
+   S2's root: *"one partner of an entry is transposed and the other is not"*.
+3. Mechanism (b), weak-beat dissonance density -- never measured across the pool, no live repro.

@@ -185,9 +185,13 @@ even under the global octave optimum*, because 5 semitones IS the falling-fifths
 and our figure is hard-anchored to the chord ROOT. *"The register's real jaggedness is the
 figure's ANCHOR, not its octave"* (ibid.). Bach reaches 2.46 by **re-voicing** — the next bar's
 figure anchors on the nearest chord member (root, third, fifth), i.e. the bass function is a
-planned line, not a root dump. The engine currently has no such degree of freedom anywhere: the
-anchor is the root, always, in every family. §4.3 makes the anchor a planned decision; that —
-not more octave logic — is what makes Bach's numbers reachable at all.
+planned line, not a root dump. When this was written the spun figure had no such degree of freedom:
+its anchor was the root. (Not "in every family": the Device E compound carrier's shapes always
+opened on the third or fifth too, and since 2026-09-22 the episode's broken-chord carrier re-voices
+its anchor at every rep joint to the member nearest the voice's previous close --
+`counterpoint.arpeggio_anchor`, #0414, operator ruling S5.1 item 12 of `algorithmic_fingerprints.md`.)
+§4.3 makes the anchor a planned decision; that — not more octave logic — is what makes Bach's
+numbers reachable at all.
 
 ---
 

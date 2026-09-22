@@ -47,6 +47,7 @@ from fractions import Fraction
 
 from counterpoint.certify_slice import SliceVoice
 from counterpoint.arpeggio_alteration import AlterationAt, altered_slice
+from counterpoint.arpeggio_anchor import anchor_shift, rotated
 from counterpoint.diminish import _draw_fill
 from counterpoint.duration_window import DurationWindow
 
@@ -152,11 +153,7 @@ def _carrier_pls(members: list[int], frame_deg: int, near: int | None) -> list[i
     so nothing drifts past the frame's neighbourhood. An exact pass over the figure (a few members,
     at most three octave candidates each), forward over the members keeping the best path per
     candidate level."""
-    reach: int = _HALF_LADDER + _EDGE_HYSTERESIS
-    options: list[list[int]] = [
-        [pl for pl in (p - 7, p, p + 7) if abs(pl) <= reach]
-        for p in (_pl_for_degree(m, frame_deg, near=0) for m in members)
-    ]
+    options: list[list[int]] = [_reachable_pls(m, frame_deg) for m in members]
     # best path ending at each candidate level of the current member: (cost, nearness, path)
     paths: dict[int, tuple[int, int, list[int]]] = {
         pl: ((0 if near is None else abs(pl - near)) + max(0, abs(pl) - _HALF_LADDER), abs(pl), [pl])
@@ -171,6 +168,13 @@ def _carrier_pls(members: list[int], frame_deg: int, near: int | None) -> list[i
             for pl in opts
         }
     return min(paths.values())[2]
+
+
+def _reachable_pls(degree: int, frame_deg: int) -> list[int]:
+    """The pitch levels a carrier may seat *degree* at: its octave candidates within the band's
+    reach [-(3+1), +(3+1)] around the frame -- one for most degrees, two at the band's edges."""
+    p: int = _pl_for_degree(degree, frame_deg, near=0)
+    return [pl for pl in (p - 7, p, p + 7) if abs(pl) <= _HALF_LADDER + _EDGE_HYSTERESIS]
 
 
 def _member_degree(root_deg: int, offset: int) -> int:
@@ -221,6 +225,7 @@ def _arpeggio_line(
     root_deg: int = frame_deg
     root_pl: int = 0
     pat_i: int = 0
+    shift: int = 0
     rel: Fraction = Fraction(0)
     onsets: list[Fraction] = []
     for d in durs:
@@ -228,8 +233,13 @@ def _arpeggio_line(
         if slot_start != cur_slot:
             prev: int | None = pls[-1] if pls else near
             root_pl = _cell_root_pl(slot_root, frame_deg, pattern, prev) if cell else 0
+            # #0414: the carrier's FIRST slot is the rep joint -- anchor it on the chord member
+            # nearest the voice's previous close (`counterpoint.arpeggio_anchor`); later slots as drawn.
+            shift = 0 if cell or pls or near is None else anchor_shift(
+                first_offset=pattern[0], root_deg=slot_root, near=near,
+                reachable_pls=lambda deg: _reachable_pls(deg, frame_deg))
             cur_slot, root_deg, pat_i = slot_start, slot_root, 0
-        offset: int = pattern[pat_i % len(pattern)]
+        offset: int = rotated(pattern[pat_i % len(pattern)], shift)
         pls.append(root_pl + offset)
         members.append(root_deg if cell else _member_degree(root_deg, offset))
         onsets.append(rel)
