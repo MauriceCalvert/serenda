@@ -742,6 +742,20 @@ wrong -- those cells were mined from Bach at some point -- but the provenance cl
 preludes` from the main checkout against the corpus DB, and it would change the drawn figure of
 every prelude. That is ear-gated, and it is a different change from the one in flight.
 
+**AND THE CAUSE OF THE HALVING IS NOT ESTABLISHED -- do not assume the obvious one.** Checked
+2026-09-22 and the obvious hypothesis FAILED. `924f55268` (#0523's re-mine) states its own
+falsifiable gate -- *"exactly two classes of number may move: BWV 873 C# major -> C# minor, and the
+ruled solo-string exclusion"* -- and its decomposition says the 96-vs-102 diff is **only the six
+cello preludes' own files**. Six movements cannot account for a vocabulary going 46 -> 21, which is
+a drop of twenty-five, and `cell_vocabulary.yaml` is one row per source movement (21 rows / 21
+distinct sources). The excluded cells the pool still carries are BWV 999, 850, 872, 939, 855, 865 --
+**keyboard works, not solo strings**, so they did not leave by the ruled exclusion either.
+
+So something besides the ruled change narrowed this vocabulary, and nobody has found it.
+`src/analysis/device/prelude_suitability.py` is the obvious next place to look. **Establish the
+cause before re-promoting**: a re-promotion that silently inherits an unexplained narrowing is
+exactly the trap this file keeps recording, and the ear cannot tell you where 25 movements went.
+
 **It bears on #0404/#0415 and on anything that measures the pool.** Every variety and survivor
 count taken against `motion_preludes_cells.yaml` -- including this session's -- describes the
 live, stale pool. That is the right thing to measure for behaviour, and the wrong thing to quote
