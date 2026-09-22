@@ -13,28 +13,13 @@ from __future__ import annotations
 
 from common.constants import CHROMATIC_RAISE_SEMITONES
 from common.domain import Instrument
-from register.skeleton import PosMidi
 
 # Diatonic-step headroom beyond the cell's bare reach: the strong/skip snap can round
 # a note up to the next triad member (~a third) past its literal position, so the seat
 # reserves this cushion or the snapped note would overshoot the compass. The seat only
-# has to fit the ROOT anchor's cell (every other anchor -- a rotated one, or the bar's planned
-# opening -- is held in compass by `anchor_cell_fits` below), so this stays small and the
-# seating window stays wide. It was ALSO `realizer.spun_cell._SNAP_CUSHION`, the same 2 for the
-# same reason; the rotation now reads it through `anchor_cell_fits`, so it has one home (L017).
+# has to fit the ROOT anchor's cell (rotation_anchors keeps every rotated anchor's cell
+# in compass itself), so this stays small and the seating window stays wide.
 _REACH_CUSHION: int = 2
-
-
-def anchor_cell_fits(
-    *, pos: int, up: int, down: int, inst_low: int, inst_high: int, pos_midi: PosMidi,
-) -> bool:
-    """Whether a cell of reach (*up*, *down*) anchored at diatonic *pos* is born in compass on
-    [*inst_low*, *inst_high*], the snap cushion included. The ONE test for an anchor that is not
-    the seated root: the rotation's candidates (`realizer.spun_cell.rotation_anchors`) and the
-    planner's choice of the bar's opening (`planner.figure_anchor_line`) both read it, so the plan
-    can never name an opening the rotation would drop (A007)."""
-    return (pos_midi(pos - down - _REACH_CUSHION) >= inst_low
-            and pos_midi(pos + up + _REACH_CUSHION) <= inst_high)
 
 
 def cell_reach(intervals: tuple[int, ...]) -> tuple[int, int]:

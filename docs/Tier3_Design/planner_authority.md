@@ -1879,9 +1879,16 @@ arpeggiates, climbs and descends across its span.
   rosalia into ≤3-bar develop/state runs — was a misread of the real rule and **forbade the very
   fortspinnung it meant to serve.** It is removed; a develop span now marches its whole length.
 - **NO three identical consecutive bars** — the one thing Bach never does, and the real content of
-  the 2026-07-15 complaint the cap mis-implemented. Only `state` over a static harmony can go
-  identical, so **`state` runs cap at two** (a marching bar never repeats). That guarantees the rule
-  by construction, in the DRAW (`planner.develop_schedule`), without reading the harmony.
+  the 2026-07-15 complaint the cap mis-implemented. **`state` runs cap at two.** The cap was argued
+  from "only `state` over a static harmony can go identical; a marching bar never repeats", and
+  **that premise is FALSE** (#0415, measured 2026-09-21 and again 2026-09-23 at master 4834937bd):
+  the rosalia takes its step AFTER each statement, so a bar holding ONE statement never sounds the
+  step and a one-statement `descend`/`ascend` bar is note-for-note its `state` bar. `prelude` C/1
+  bars 1 and 5 are both `descend` and identical; bars 25 and 26 are both `ascend`, adjacent, and
+  identical in both voices. So the cap does not by itself keep consecutive figure bars apart: at one
+  statement per bar that rests on the harmony (`body_max_root_run: 1`, no adjacent identical body
+  roots), and outside the body -- a sequence span repeating its root, as at C/1 bars 25-26 -- on
+  nothing. The literal-repeat census is `tools/probe_bar_repeats.py`.
 
 One register fact, not a musical restriction: a `descend` bar opens its figure +12 and an `ascend`
 bar −12 (`figure_register_trajectory._DEVELOP_HOME_LIFT`), so opposite travels seamed together would

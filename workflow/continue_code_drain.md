@@ -72,6 +72,13 @@ only so a session knows what changed.
    cannot be done without giving the DP the figure, STOP and come back to him. Section 3b carries
    the re-measurement this answers.
 
+   **BUILT for the spun figure 2026-09-23 and REVERTED (#0415, build `30c4174ff`).** The scope held
+   (no DP change) and the register lever worked -- upper-figure bar-opening move 5.00 -> 3.00 as
+   predicted -- but the moving peer's pinned root ranks under imperfect consonance, so under a
+   figure opening on the fifth it left the root in 88 of 88 bars (lowest voice on the root 0.839 ->
+   0.567). What it needs next is a second-voice decision, not a figure one: read #0415's 2026-09-23
+   section before re-taking it.
+
 **A SIXTH decision was taken later the same day, and it is not in the list above.** **#0496's
 axis 1 -- the invention's one-combination LEDGER -- was RULED: "re-open, allow the devices."** The
 2026-08-16 ruling (*"inventions are not stretto pieces; stretto is fugal"*) is REVERSED. Exchange

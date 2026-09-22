@@ -662,3 +662,107 @@ bending a cell, not on which cell sounds):
 `workflow/continue_code_drain.md` item 1 of *THE STOPPING CONDITION IS GONE* still advertises SCREEN
 AT THE DRAW as the live direction for "#0404 + #0415", after three builds refuted it and the ear
 named a fourth root.
+
+## 2026-09-23 -- THE ANCHOR LINE WAS BUILT ONCE AND IS REVERTED: the register lever works, the moving peer cannot take it
+
+The 2026-09-22 ruling *"re-voice the figure's anchor"* (owned here, see the drain-triage section
+above) was designed, predicted in writing, built once and composed once. **The figure half did
+exactly what was predicted; the second voice did not, and that is a hard stop.** The build is
+preserved at **`30c4174ff`** (wip) and undone by the commit after it; `git revert` of that revert
+restores it whole, its 20 checks included. The disposition is unchanged.
+
+### The instrument, and this finding's first census on master since 2026-09-21
+
+`tools/probe_bar_repeats.py` (new, stays): literal bar repeats in BOTH voices, every pair of distinct
+bars (adjacent and not, same-chord and cross-chord), plus the figure's per-bar register move (centre
+and opening, per voice) and the lowest-downbeat-voice-on-the-root rate. It reproduces the drain
+reader's **16** upper-voice pairs on `drain0922/output/f0404base` exactly. Seed set, `--workers 1`:
+`prelude` C/1 C/2 C/3 Bb/4 G/5 Eb/6 (`--home-key` as named) and C/11-18. Base composed at master
+`4834937bd` (C/2, C/3, Bb/4, G/5, Eb/6 are byte-identical to f0404base; C/1 differs in one note, bar
+13, the L010 amendment).
+
+**Base: 74 literal pairs in 333 bars = 0.222 per bar** (v0 47, v1 27; adjacent 8; cross-chord 40);
+this finding's own definition (upper voice, bars at least two apart) **45**; 14 of 14 pieces carry
+one. Seven of the 74 are the pedal family's held bass, which repeats by design.
+
+### The rule, as built
+
+- The OCTAVE is exactly today's (`figure_register_trajectory`, register targets unchanged; the DP never
+  sees the figure -- S13.7/S13.14 untouched, so the ruling's STOP condition did not fire).
+- A bass figure and `spun_parallel` (#0329) keep the root.
+- An upper figure opens on a THIRD or FIFTH within an octave of its ear-tuned opening: the fifth
+  below its seated root, the third above it, or the fifth above it -- never the root (2026-08-05) --
+  each only where its cell is born in compass (one test, `seat_window.anchor_cell_fits`, shared with
+  the rotation).
+- Key: not the voice's previous opening pitch, then not the one two bars back, then nearest the
+  previous opening, then nearest the ear-tuned third. The two exclusions are what a proximity rule
+  gets wrong: it prefers a COMMON TONE (distance 0), and with one invariant cell a shared opening IS
+  the earlier bar -- the cross-chord half of this finding -- while its neighbour return is *"bar 3 is
+  a copy of bar 1"*.
+- Corpus ground (`motion_preludes`, 20 pieces, running voice's bar openings): same pitch as the
+  previous bar 48/312, as two bars back 32/235 -- and 12 of the 20 pieces never do the first, 12
+  never the second, **8 never either**; the pooled rates are carried by 846/847/872, whose figure is
+  re-derived per chord so a shared opening does not replay the bar. Median opening move 3.00. (The
+  preserved build's module docstring says "neither in 12 of the 20"; 8 is right, 12 is each alone.)
+
+### Predictions (written before the build) against the one confirming compose
+
+| | base | predicted | measured |
+|---|---|---|---|
+| errors (E010) | 0 | 0 | **0** on all 14 |
+| upper-figure bar-opening move, median | 5.00 | 3.00 (2.5-3.5) | **3.00** |
+| both-voice opening move / per-bar CENTRE move, median | 4.00 / 3.67 | 3.0-3.5 / 3.0-3.5 | **3.00 / 3.17** (Bach 2.46) |
+| literal pairs, both voices | 74 (0.222/bar) | 40-55 | **59 (0.177/bar)** -- missed high |
+| ... this finding's definition | 45 | -- | 38 |
+| pieces carrying a pair | 14/14 | >= 12/14 | 12/14 |
+| **lowest downbeat voice on the planned root** | **0.839** | **0.82-0.85** | **0.567 -- HARD STOP** |
+| warnings | 40 | -- | 50 (`chord_not_stated` 36 -> 46, one new `unrooted_arrival`) |
+| notes moved (E011; a listener named this fault, so no bar applies) | -- | >= 25% | 30.56%, 0 of 14 bit-identical |
+
+### Why it is reverted -- the second voice, localised
+
+Split by what the upper figure opens on, lowest downbeat note on the root:
+
+| figure opens on | `spun_dialogue` (moving peer) | `spun_gesture` (held) | `spun_suspension` |
+|---|---|---|---|
+| the third, base | 133/141 | 9/9 | 11/14 |
+| the third, build | 52/54 | 3/3 | 5/5 |
+| **the fifth, build** | **0/88** | 7/7 | 11/14 |
+
+The held families keep the root under a fifth; the moving peer never does. `spun_peer.
+_ranked_peer_positions` ranks its PINNED downbeat `(cons, clear, root, ...)`: imperfect consonance
+with the figure outranks the root. Under a figure on the fifth the root is a perfect fifth below it,
+so any imperfect interval wins -- a non-chord tone if need be: `prelude` Bb/4 bar 4, B-flat major,
+figure F5 over **A2**. **It is the 2026-08-05 mechanism one member over.** Then an upper figure on
+the ROOT made the bass root an octave; now one on the FIFTH makes it a fifth. Both are perfect, the
+peer ranks perfect under imperfect, and so only the THIRD makes the root the uniquely best bass note
+-- which is exactly why the anchor was hard-set to the third, and why re-voicing the figure alone
+cannot work while the peer ranks this way.
+
+**Bob was not asked.** The stop fired before the ear gate: a surprise and a follow-on fault on the
+2026-08-05 guard. A piece whose bass leaves the root in 88 bars rebuilds the fault that ruling was
+made against; the ear could only name it again.
+
+### What re-taking this needs, and it is a SECOND-VOICE decision
+
+The figure half is done and correct at `30c4174ff`. What it needs before it can sound is one change in
+the moving peer: on the PINNED downbeat, the root must outrank a PERFECT consonance with the figure,
+with only a DISSONANCE still ranked above it -- i.e. `cons` split into "clash" (first, as now) and
+"perfect vs imperfect" (under `root`). The pinned branch's own docstring already says a travelling
+line must not pull the bass off its root; `cons` conflates a clash with a preference. It is near
+byte-identical at master by construction (an upper figure opens on a fifth in 1 of 186 base bars),
+and it is NOT the key order #0404 refuted (that was the UNPINNED whole-bar onset). Its cost, stated:
+a bare fifth or twelfth between figure and bass on the downbeat of roughly half the upper-figure
+bars, and hollowness is what Bob has faulted at cadences -- so it is ear-gated, and it is a second
+mechanism, which this session's one-build rule forbade taking.
+
+Even then the census will not reach 40-55: the residue is the tonic reached the same way twice (C/1
+bars 1/5 still pair), `spun_parallel`'s fixed root openings meeting dialogue openings on the same
+pitch, and the pedal bass (7 of the 59).
+
+**Do not re-propose:** the anchor line WITHOUT the peer's root key (`30c4174ff`: peer on the root 0/88
+under a fifth). Everything in the refuted list above still stands.
+
+The carried doc-drift note at the end of the previous section is stale: `continue_code_drain.md`
+item 1 already reads *"BUILT AND REFUTED THE SAME DAY -- this is no longer a direction"*. Item 5
+there now records this build's outcome.

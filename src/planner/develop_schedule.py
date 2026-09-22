@@ -14,10 +14,13 @@ Two operator rulings (2026-08-13) shape the draw and nothing else does:
     travelling line is the whole principle of fortspinnung, and the rosalia re-seats to the
     chord every barline, so it never runs off the instrument. The retired ``_MAX_DEVELOP_RUN``
     cap that chopped a rosalia into <=3-bar runs was a misread of the real rule.
-  * **No 3 identical consecutive bars** -- the one thing Bach never does. Only ``state`` over a
-    STATIC harmony can go identical; a marching bar never repeats. So ``state`` runs cap at TWO
-    (the most that cannot triplicate) and travel runs are free. That guarantees the rule by
-    construction, without reading the harmony here.
+  * **No 3 identical consecutive bars** -- the one thing Bach never does. ``state`` runs cap at
+    TWO and travel runs are free. The cap was argued from "a marching bar never repeats", and that
+    premise is FALSE (#0415, planner_authority.md S12.2): the rosalia steps AFTER each statement,
+    so a bar holding one statement never sounds the step and is note-for-note its ``state`` bar
+    (``prelude`` C/1 bars 1 and 5, both ``descend``, identical at master 4834937bd; bars 25-26,
+    both ``ascend``, adjacent and identical). At one statement per bar it is the harmony
+    (``body_max_root_run: 1``) that keeps consecutive bars apart, not this draw.
 
 One further constraint, and it is a register fact not a musical restriction: a ``descend`` bar
 opens its figure +12 (high, room to fall) and an ``ascend`` bar -12 (figure_register_trajectory.
@@ -66,8 +69,10 @@ def plan_develop_runs(*, bars: int, rng: random.Random) -> tuple[str, ...]:
     that arpeggiates, climbs and descends across the span instead of pinning to one mode.
 
     Travel runs are unrestricted in length (the draw bounds them at ``_TRAVEL_RUN`` for musical
-    phrasing, not correctness); state runs cap at two so no three consecutive bars can go
-    identical; opposite travels are separated by a state pivot. Deterministic given *rng*."""
+    phrasing, not correctness); state runs cap at two -- which keeps three consecutive bars apart
+    only where a bar holds two or more statements, because a one-statement marching bar renders
+    as its state bar (module docstring, #0415); opposite travels are separated by a state pivot.
+    Deterministic given *rng*."""
     assert bars >= 0, f"cannot plan a develop schedule for {bars} bars"
     out: list[str] = []
     prev: "str | None" = None
