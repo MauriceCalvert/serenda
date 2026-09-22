@@ -7,12 +7,6 @@ third-or-wider gap AND a clean octave+ crossing (the idiomatic octave stretto) a
 both excluded. `_search_anchor_grid` uses the count as the final tiebreaker after
 errors and warnings, so the gate prefers clean register separation without ever
 penalising invertible counterpoint (register-collision report 2026-07-18).
-
-The same band at a WIDER separation is the entry's FUSION count (#0414): two lines a third
-apart are clean counterpoint vertical by vertical and one band to the ear -- Bob, blind,
-invention G/1000, "the two hands tangle into a single band". The grid keeps its historic
-smear band; `entry_pair_yield` counts fusion, and an entry that sounds any is decided again as
-one register decision for the pair.
 """
 
 from checker.piece_checker_applicator import _verticals_for_pair
@@ -22,22 +16,16 @@ from common.domain import Note
 MUDDY_MIN_SEPARATION: int = 3
 # An octave: a wider crossing is a clean invertible event, not a collision.
 MUDDY_INVERSION_LIMIT: int = 12
-# A perfect fourth: a vertical inside it -- a third or less -- is FUSION at an entry (#0414). Bach
-# sounds one at 1 of his 33 lower-voice-led invention entries (exact entries, one bar each,
-# canonical.db); master sounded one at 10 of 18.
-FUSION_MIN_SEPARATION: int = 5
 
 
 def muddy_crossing_count(
     *, notes: list[Note], lead_voice: int, cs_voice: int,
-    min_separation: int = MUDDY_MIN_SEPARATION,
 ) -> int:
     """Common offsets where the two voices collide in register -- the tiebreaker
     for 'bass rises into soprano' / 'soprano wanders into bass'. Upper-role voice is
     the lower index; a vertical is muddy iff its interval is inside the open band
     (-octave, minor-third): a smear or a sub-octave inversion, never a clean third
-    or a clean octave crossing. *min_separation* moves the band's top: FUSION_MIN_SEPARATION
-    counts a third as well (#0414)."""
+    or a clean octave crossing."""
     upper: int = min(lead_voice, cs_voice)
     lower: int = max(lead_voice, cs_voice)
     verticals = _verticals_for_pair(
@@ -47,7 +35,7 @@ def muddy_crossing_count(
     )
     return sum(
         1 for vp in verticals
-        if -MUDDY_INVERSION_LIMIT < (vp.na.pitch - vp.nb.pitch) < min_separation
+        if -MUDDY_INVERSION_LIMIT < (vp.na.pitch - vp.nb.pitch) < MUDDY_MIN_SEPARATION
     )
 
 

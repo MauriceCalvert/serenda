@@ -217,12 +217,6 @@ class ResolvedBrief:
     # THAT, never on this one, so naming the invention's grammar here cannot route its metre
     # through the inventions cell pool.
     device_grammar:         str = ""
-    # The corpus slice whose mined ENTRY FLOOR (data/mined/<slice>/entry_register.yaml) bounds how
-    # low a lower-voice lead may go when an imitative entry's seat fuses and is decided again for
-    # the pair (planner.entry_pair_yield, #0414): the lowest note Bach's bass strikes opening a
-    # statement. "" = none, and the lead keeps its planning floor. Read from the genre YAML
-    # `entry_register_source:` (M010: membership is data, never a genre name in code).
-    entry_register_source:  str = ""
     # The corpus slice whose model plans (`data/models/<slice>/`) and promoted grammar
     # (`data/grammars/<slice>/`) a Form follows, named by the genre YAML's `plan_models:` (M010:
     # membership is DATA, never a genre name in code). The solo line follows ONE of its models per

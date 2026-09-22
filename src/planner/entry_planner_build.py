@@ -18,18 +18,22 @@ import logging
 from collections import Counter
 from fractions import Fraction
 
-from common.constants import STRETTO_MIN_OVERLAP_FRACTION
+from common.constants import PIECE_ENDING_SCOPED_KINDS, STRETTO_MIN_OVERLAP_FRACTION
 from common.domain import (
     DeviceSchedule,
     DramaturgicArc,
     EntrySpec,
     GeneratedSubjectPair,
+    GRAIL_DEVICE_TREATMENTS,
     Note,
     Scoring,
 )
-from planner.entry_pair_yield import yield_fused_seat
-from planner.entry_seat_judge import SeatContext, SeatVerdict, judge_seat
 from planner.entry_seat_ledger import SeatKey, seat_key
+from planner.entry_planner_crossing import (
+    crossing_vertical_count,
+    deep_inversion_count,
+    muddy_crossing_count,
+)
 from planner.entry_planner_lines import _fit_and_assign
 from planner.entry_planner_treatment import certified_stretto_delays
 from planner.entry_planner_mirror import (
@@ -38,6 +42,7 @@ from planner.entry_planner_mirror import (
     mirror_stretto_delay_candidates,
 )
 from planner.entry_planner_registers import _registers_for_entry
+from planner.entry_planner_seam import _new_faults
 from counterpoint.stretto_tail import entry_overhang
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -69,7 +74,6 @@ def _build_entry(
     schedule: DeviceSchedule | None = None,
     delay_candidates: list[Fraction | None] | None = None,
     seats: frozenset[SeatKey] = frozenset(),
-    entry_floor: int | None = None,
 ) -> EntrySpec:
     """Build a development/peroration entry.
 
@@ -94,10 +98,6 @@ def _build_entry(
     spans' rendered notes; candidates are judged WITH them, counting
     only the faults the candidate adds -- the cross-seam D013 walk then
     rejects seam parallels at selection time.
-
-    entry_floor: how low a LOWER lead may go when a fused seat is decided again as one register
-    decision for the pair (`entry_pair_yield`, #0414) -- the genre's mined entry floor, or None
-    for its planning floor.
     """
     # NO fallback chain -- for the duetto a SCHEDULED grail device (self- or mirror-stretto) IS the
     # genre contract, not optional decoration, and for EVERY entry the planned treatment is what the
@@ -125,7 +125,6 @@ def _build_entry(
         start_offset=start_offset,
         delay_candidates=delay_candidates,
         seats=seats,
-        entry_floor=entry_floor,
     )
     if seat_key(spec=spec) in seats:
         _logger.warning(
@@ -207,24 +206,32 @@ def _search_anchor_grid(
     scoring: Scoring,
     base_register: dict[int, tuple[int, int]],
     delay_candidates: list[Fraction | None],
-    ctx: SeatContext,
+    bl: Fraction,
+    context: list[Note],
+    voice_ranges: dict[int, tuple[int, int]],
+    baseline: Counter,
+    seats: frozenset[SeatKey],
     may_overhang: bool,
     start_offset: Fraction,
-) -> tuple[EntrySpec, SeatVerdict]:
-    """Best (spec, verdict) across the delay x lead-drop x CS-anchor grid.
+) -> tuple[EntrySpec, list]:
+    """Best (spec, faults) across the delay x lead-drop x CS-anchor grid.
 
     Canonical delay first across the whole register grid, so a stretto
     whose canonical delay is already best is byte-identical (#0050). The
     gate rejects on ERRORS (D012 tiers, item 10); among error-free
     candidates it prefers the fewest WARNINGS (item 7). Deterministic:
-    first candidate with the best key wins (`SeatVerdict.grid_key`, whose terms
-    `entry_seat_judge.judge_seat` explains). With seam context the candidate
-    answers only for the faults it ADDS (#0008).
+    first candidate with the best (errors, warnings) wins. With seam
+    context the candidate answers only for the faults it ADDS (#0008).
 
-    The seats the piece has already sounded (`ctx.seats`, `entry_seat_ledger`) are the LAST
-    term of the key and the early return requires a fresh one, so a seat is spent once while an
+    *seats* is what the piece has already sounded (`entry_seat_ledger`): it is the LAST
+    term of the key and the early return requires it, so a seat is spent once while an
     equally clean alternative remains, and never at the price of a fault."""
-    best: tuple[EntrySpec, SeatVerdict] | None = None
+    from checker.piece_checker import check_piece
+    from entry.entry_renderer import render_entry
+
+    best_spec: EntrySpec | None = None
+    best_errors: list | None = None
+    best_key: tuple[int, int, int, int, int, int] | None = None
     for delay in delay_candidates:
         for lead_drop in (0, 12, 5, 17):
             for delta in CS_ANCHOR_CANDIDATES:
@@ -276,18 +283,100 @@ def _search_anchor_grid(
                     # Zero off the delayed path, so every other treatment is unchanged.
                     overhang=(
                         entry_overhang(
-                            pair=pair, delay=delay, entry_bars=entry_bars, bar_length=ctx.bar_length,
+                            pair=pair, delay=delay, entry_bars=entry_bars, bar_length=bl,
                             start_offset=start_offset)
                         if may_overhang else Fraction(0)),
                 )
-                verdict: SeatVerdict = judge_seat(candidate=candidate, ctx=ctx, cs_voice=cs_voice)
-                if verdict.perfect():
-                    return candidate, verdict
-                if best is None or verdict.grid_key() < best[1].grid_key():
-                    best = (candidate, verdict)
+                notes = render_entry(
+                    spec=candidate, pair=pair, bar_length=bl,
+                )
+                all_faults = _new_faults(
+                    faults=check_piece(
+                        notes=context + notes,
+                        metre=pair.metre,
+                        voice_ranges=voice_ranges,
+                    ),
+                    baseline=baseline,
+                )
+                # Two kinds this gate does not answer for, for two different reasons.
+                # voice_crossing: every entry the entry planner builds is a development/peroration
+                # entry, and those are crossing-exempt at the final gate (driver_spans._plan_spans;
+                # the entry crossing is idiomatic invertible imitation, not a fault, #0318 / Bob
+                # 2026-08-23).
+                # PIECE_ENDING_SCOPED_KINDS: an entry is a mid-piece FRAGMENT. `final_sonority`
+                # (#0399) judges the latest onset of whatever it is handed, so on a two-bar entry it
+                # reads the entry's stopping point as if it were the piece's close -- and it is an
+                # ERROR, the FIRST term of the ranking key below, so a phantom ending outranked every
+                # real quality term. That is what kept the paralleling canonical stretto delay: the
+                # canonical scored 0 errors + 8 parallel_perfect warnings while every parallel-free
+                # re-delay scored 1 phantom final_sonority error and lost on term one (#0050's
+                # re-delay, regressed by the 2026-09-21 #0399 wiring).
+                all_faults = [
+                    f for f in all_faults
+                    if f.kind != "voice_crossing"
+                    and f.kind not in PIECE_ENDING_SCOPED_KINDS
+                ]
+                errors = [f for f in all_faults if f.severity == "error"]
+                warning_count: int = len(all_faults) - len(errors)
+                # Crossing SEVERITY, then register collision -- both tiebreakers AFTER errors and
+                # warnings, so neither trades a clean vertical for a fault.
+                # crossing: although the crossing itself is exempt, it is a proxy for register
+                # OVERLAP, and too much overlap risks REAL faults (parallels / masked resolutions)
+                # in the surrounding bars -- so prefer the least-overlapping seat (the one that keeps
+                # voice 0 above voice 1). This per-vertical count restores the gradient the now-binary
+                # voice_crossing error lost (#0318). muddy (report 2026-07-18): among candidates equal
+                # on faults prefer the one whose voices do not smear. STRETTO is exempt from both: its
+                # vertical is the canon's DEVICE, not a free register choice, so optimising its
+                # separation would second-guess the canon and drive the follower to a register extreme
+                # that breaks the (episode-planned-later, so grid-invisible) entry seam -- the ricercar
+                # Dm 1000 bar-22 register-seam regression.
+                # STRETTO and MIRROR_STRETTO are both self-imitation DEVICES: the vertical is the
+                # device (the canon's own relationship), not a free register choice, so optimising
+                # separation would second-guess the certified offset. Both are exempt from the
+                # crossing/muddy tiebreakers (GRAIL_DEVICE_TREATMENTS).
+                crossing: int = (
+                    0 if treatment in GRAIL_DEVICE_TREATMENTS
+                    else crossing_vertical_count(
+                        notes=notes, lead_voice=lead_voice, cs_voice=cs_voice,
+                    )
+                )
+                muddy: int = (
+                    muddy_crossing_count(
+                        notes=notes, lead_voice=lead_voice, cs_voice=cs_voice,
+                    )
+                    if treatment not in GRAIL_DEVICE_TREATMENTS else 0
+                )
+                # ROLE INVERSION (#0358) -- NOT exempt for a device, and ranked above warnings.
+                # The grid may seat the lead a whole octave down (`lead_drop` 12/17), and for a
+                # stretto every term that could price that is switched off: voice_crossing is
+                # dropped from the tally above, and crossing/muddy are zeroed for the device. The
+                # device exemption is right about the certified OFFSET and wrong about the free
+                # OCTAVE, so an octave-dropped lead used to win whenever it shaved one warning --
+                # invention C/1000 put the bass 15 semitones ABOVE the soprano through bars 27 and
+                # 33 at 0 errors. Above `warning_count` because the warnings it trades against are
+                # calibrated Bach-LEGAL (checker_bach_calibration.md) while turning the parts upside
+                # down is not a thing Bach does: his fifteen two-part inventions cross at 0.1% of
+                # shared attacks and never beyond 4 semitones, so they score 0 on this term.
+                inverted: int = deep_inversion_count(
+                    notes=notes, lead_voice=lead_voice, cs_voice=cs_voice,
+                )
+                # SEAT REUSE -- the last tiebreaker, below every quality term: two entries
+                # alike in (key, treatment, lead) render identical bars at the same seat, and
+                # the grid has 36 seats to spend (entry_seat_ledger).
+                reused: int = 1 if seat_key(spec=candidate) in seats else 0
+                if (not errors and inverted == 0 and warning_count == 0
+                        and crossing == 0 and muddy == 0 and reused == 0):
+                    return candidate, []
+                key: tuple[int, int, int, int, int, int] = (
+                    len(errors), inverted, warning_count, crossing, muddy, reused,
+                )
+                if best_key is None or key < best_key:
+                    best_key = key
+                    best_spec = candidate
+                    best_errors = errors
 
-    assert best is not None
-    return best
+    assert best_spec is not None and best_errors is not None
+    return best_spec, best_errors
 
 
 def _best_candidate_for_treatment(
@@ -305,7 +394,6 @@ def _best_candidate_for_treatment(
     start_offset: Fraction = Fraction(0),
     delay_candidates: list[Fraction | None] | None = None,
     seats: frozenset[SeatKey] = frozenset(),
-    entry_floor: int | None = None,
 ) -> tuple[EntrySpec, list]:
     """Best (spec, faults) over the anchor-candidate grid for one
     treatment; faults == [] means the realisation gate passed. With
@@ -315,11 +403,7 @@ def _best_candidate_for_treatment(
     `delay_candidates`, when given, is the ONLY offset the grid tries: the exhibition ledger owes
     this entry that certified combination and no other (W2). An entry that renders no fault-free
     candidate at it keeps its treatment and surfaces the residual fault for E010 -- never another
-    offset, never another treatment.
-
-    A seat the grid returns FUSED (a vertical within a major third) is decided again as one
-    register decision for the pair, in Bach's order (`entry_pair_yield`, #0414); *entry_floor* is
-    how low a LOWER lead may then go -- the genre's mined entry floor, None for its planning floor."""
+    offset, never another treatment."""
     # The CS rides the opposite OUTER voice; when the lead is itself an
     # interior voice (a development entry can lead from the middle) the CS
     # falls to the top voice instead so it never collides with the lead.
@@ -374,6 +458,7 @@ def _best_candidate_for_treatment(
         # as the self-stretto does -- each a proven invertible-consonant mirror stretto (Device C).
         delay_candidates = mirror_stretto_delay_candidates(pair)
 
+    bl: Fraction = Fraction(pair.metre[0], pair.metre[1])
     # Hard range for candidate evaluation = each voice's PER-BODY compass
     # (#0111: `Scoring.voice_compass()`), not a piece-wide union of every
     # instrument's range. The union was a falsely-permissive backstop on a
@@ -385,12 +470,10 @@ def _best_candidate_for_treatment(
     # redistribution stays performance practice within a body).
     voice_ranges: dict[int, tuple[int, int]] = scoring.voice_compass()
     context: list[Note] = context_notes if context_notes is not None else []
-    ctx: SeatContext = SeatContext(
-        pair=pair, bar_length=Fraction(pair.metre[0], pair.metre[1]), context=context,
-        voice_ranges=voice_ranges,
-        baseline=_context_baseline(context=context, pair=pair, voice_ranges=voice_ranges),
-        seats=seats)
-    spec, verdict = _search_anchor_grid(
+    baseline: Counter = _context_baseline(
+        context=context, pair=pair, voice_ranges=voice_ranges,
+    )
+    return _search_anchor_grid(
         bar=bar,
         local_key=local_key,
         lead_voice=lead_voice,
@@ -401,10 +484,11 @@ def _best_candidate_for_treatment(
         scoring=scoring,
         base_register=base_register,
         delay_candidates=delay_candidates,
-        ctx=ctx,
+        bl=bl,
+        context=context,
+        voice_ranges=voice_ranges,
+        baseline=baseline,
+        seats=seats,
         may_overhang=may_overhang,
         start_offset=start_offset,
     )
-    spec, verdict = yield_fused_seat(spec=spec, verdict=verdict, ctx=ctx, cs_voice=cs_voice,
-                                     scoring=scoring, entry_floor=entry_floor)
-    return spec, verdict.errors
