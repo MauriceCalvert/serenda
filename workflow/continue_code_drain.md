@@ -1,5 +1,14 @@
 # Continue the CODE findings drain
 
+> **2026-09-23: THE QUEUE IS EMPTY -- 0 ready / 0 awaiting / 0 blocked / 490 closed** (the unattended
+> /goal drain of 2026-09-22/23, under the operator's delegation). Everything below is the record of how it
+> got there; nothing in it is live work. What was not finished was CLOSED INTO an owner, and each closing
+> Resolution names its home and re-entry condition: fingerprints W8 §5/§6/§1.2 and `weaver_algorithm.md`
+> §2.4/§2.5b (#0411), `register_authority.md` §6.x (#0414), W6 §3 and the W7 re-sweep (#0496), a jointly
+> seated prelude second voice (#0508, #0415). Held branch, never merge: `s/f0496-axis3` (`7dc14d7aa`).
+> Section 6's carried items (the M008 notes, the ornament value, the cello stamp-split, the pool size) are
+> not findings and still stand.
+
 Written 2026-09-21 by the unattended drain session, paused for context, not for trouble.
 Continued and extended through the night of 2026-09-21/22 by the session that picked it up.
 
