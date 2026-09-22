@@ -301,51 +301,167 @@ was deleted; its commits are pinned at `rescue/f0508-figure` (`358b60dd`) and
 
 ---
 
-## 3b. ONE ROOT UNDER #0414, #0417, #0435 AND #0515 — read this before working any of them
+## 3b. ONE ROOT UNDER #0414, #0417, #0435 AND #0515 — and its CURE IS REFUTED. Read before working any of them
 
-Found 2026-09-22, by three independent measurements on three different modules and then named
-outright by a blind read that was asked only about joins:
+Named 2026-09-22 by a blind read, and **re-measured against the source the same day by five
+independent readers — one per unit kind, one on the approved design.** The root is real. **The
+mechanism first written down for it is wrong, and the cure it implies is blocked by an operator
+ruling.** What follows is the corrected statement; the original read is kept at the end because
+its CONCLUSION survives even though its reasoning does not.
 
-> *"The upper line is **assembled from bar-sized units dropped into whatever octave each unit was
-> written in** rather than led as a continuous voice... Every good handover is one where the two
-> adjacent units HAPPENED to be written in the same octave. Every bad one is where they were not.
-> **Until the octave of each entry is chosen from the departing note rather than from the unit's
-> own notation, this will keep happening, and no amount of tidying individual leaps will stop
-> it.**"*
+### What is CONFIRMED, and it is the half that matters
+
+**The correction is quantised to a whole octave, and that is what the ear hears.** Every reader
+found it independently, in its own module:
+
+- the **close** computes a genuinely CONTINUOUS compromise between its two voices —
+  `ideal = ((top_target - hi_end) + (bass_target - lo_end)) / 2` — and then throws the remainder
+  away at `round(ideal / 12) * 12` (`cadence_gesture_render.py:76-77`). It never attempts the
+  small correction; it cannot express one.
+- the **entry**'s anchor is one of octaves 1..7 (`pl_anchored_octaves`); the fine grid around it
+  is decorative, because `CS_ANCHOR_CANDIDATES` and `lead_drop` only move a TARGET that then
+  selects among whole octaves. A 3-semitone correction is inexpressible.
+- the **episode**'s frame is NOT quantised (`_register_frame` slides in single diatonic steps) —
+  the quantisation is entirely downstream, in `_carrier_pls` / `_cell_root_pl` /
+  `_octave_shift_if_needed` / `best_octave_shift_into_compass`, all of which move in 7s.
+- the **register script**'s candidates are chord-root octaves, 12 apart, by construction.
+
+### What is REFUTED — do not repeat it
+
+**1. "A unit's octave is chosen from the unit, never from the note the voice just left."**
+False for the path that realises most episode repetitions, and it is the most important
+correction here. `render_certified_arpeggio._voice_near` hands the arpeggio **exactly the
+departing note at every joint**, and `_register_frame` interpolates the whole episode between the
+voice's arrival and its departure. *It still lands an octave off.* The reason is not blindness:
+in `arpeggiate._carrier_pls` the seed is bounded to [-3,+3] and the reach filter is `abs(pl) <= 4`,
+so **for 5 of the 7 seed values the candidate list has LENGTH ONE** and the continuity term is
+computed over a singleton. A fix aimed at "make it read the departing note" changes nothing here.
+
+The right statement is: **it looks, and the correction is unavailable.**
+
+**2. "A unit is dropped into whatever octave it was written in."** False everywhere checked. The
+retrieved close DISCARDS its source octave outright (`delta_pc` is pitch-class only;
+`_seat_to_compass`'s docstring says its purpose is that each voice sits in its own instrument's
+band "rather than inheriting the source movement's absolute register"). The template close has no
+notated octave at all — it is degrees plus durations. An entry's pitch levels fix its CONTOUR
+only; its anchor octave is chosen FRESH from the arc interpolation. And the register script
+explicitly discards `EntrySpec.octaves` (`register_script_costs.py:164,179`) and re-derives.
+
+Nothing is transcribed and then quantised. **Each unit CHOOSES, deliberately, from its own
+reference — the arc, a mined gather target, a frame — and the references disagree.** The register
+script is a THIRD opinion beside the entry planner's and the episode planner's, agreeing with
+neither.
+
+**3. "The disagreement is 3 semitones and every row reports 12."** The 3 is #0515's own
+entry-vs-episode home conversion and does not generalise. The measured seams are **-22, -23, +25**
+into the close, and **-19, -17, -16, -14, -12, +18, +16, +10, +9** at entry seams. Say *"the
+correction is quantised to 12"*, never *"the error is 12"*.
+
+**And "all nine rows are 12, all at entry/episode seams" is half geometry and half a DEAF
+INSTRUMENT.** `sequence_walk` p99 = 10 is the only one of the five mined bounds below 12
+(continuation / entry / exchange = 13, gather = 14, `inventions/register_frame.yaml:117-122`). So
+a one-octave jump is a violation at an entry->episode boundary and **INVISIBLE at every other kind
+of boundary**. Worse, an episode with `exchange_at` emits its event MID-episode
+(`register_events.py:73-77`), so its opening seam falls through to `continuation` (bound 13) and a
+full octave passes silently. **The reporting is quantised too** — so the row COUNT is not a
+measure of the fault's extent, and nobody has measured it.
+
+**4. "Nothing carries a voice's departing pitch across a unit boundary."** A carrier exists, is
+built, and is PROVEN: `driver_spans.planned_stamp_pitches` (#0518) states each adjacent span's own
+sounding endpoints as a pure function of the plan, and it reaches the episode as `ctx.departure`
+(`driver_pipeline.py:254`), read by `render_free_tail_prep._arrival_endpoint` and
+`render_certified_arpeggio`. The dependency at the close runs the OPPOSITE way from the original
+picture: **the close is the fixed point and the episode is authored toward it.**
+
+So the gap is not "no carrier". It is that **the carrier only covers the EPISODE as receiver.**
+The uncovered cases are an ENTRY or a figuration span running straight into the next stamp or into
+the close.
+
+### The cure the original read implies is BLOCKED BY RULING, not by engineering
+
+**The figure / subject / upper line is contractually OUTSIDE the register authority.**
+`register_authority_specs.md` §13.7 (operator ruling 2026-08-27) and §13.14 (approved 2026-08-28):
+the trajectory voices "keep their ear-tuned register, `report_only=True`, never replaced, never
+tombstoned". The DP computes a figure thread **and discards it**. So *"until the octave of each
+entry is chosen from the departing note"* describes work the campaign has already excluded for
+that voice. Re-opening it needs new evidence against a pre-mortem that produced four concrete
+refutations.
+
+**The design already states this root cause, and has since 2026-08-27.** §2's root-cause table:
+*"the voice's own previous line (seam reach, L003) — seen today by: spun path only (SpunCarry);
+episodes/entries/cadences: **repairs only**"*, and it names the whole-octave repair as too coarse
+in the same paragraph. The 2026-09-22 blind read is not new evidence; it is the approved design's
+stated root, re-derived from the notes.
+
+**And the sub-octave direction is already a closed one.** Every attempt to close a sub-octave
+disagreement using the octave lattice is a registered REJECTED route carrying a measurement:
+#0520 (alt 9 — built, reintroduced verbatim bars, spawned an L030 refusal), #0514 (alt 8 — built
+and removed; forcing the gap cost the upper voice a whole octave and put its subject through the
+apex ceiling), §13.11 Finding 1 (proven impossible at the DP). The design's own named sub-octave
+fix is §4.3's **bass-function line** — anchor on root/third/fifth rather than always the root, a
+3-4 semitone quantum. It is S6, **unbuilt**, and it is a **LOW-voice** mechanism. *There is no
+upper-voice counterpart anywhere in either document.*
+
+### THE DECISION THIS LEAVES, and it is the operator's
+
+Not *"do the register-authority session"*. That session's central move is forbidden by his own
+2026-08-27 ruling. The question the measurement actually raises is:
+
+> **Does the figure / subject / upper line come under a sub-octave register authority — reversing
+> §13.7 and §13.14 — and if so, what is its mechanism, given that the design's only sub-octave
+> proposal (§4.3's bass-function anchor, S6) is a low-voice one?**
+
+Everything else follows from the answer. If it stays outside, then #0414, #0417, #0435 and #0515
+are each bounded to what their own unit can do with a 12-semitone lever, and three of them have
+already been ear-refused doing exactly that — which would make them `wontfix` on their current
+framing, not open work. If it comes inside, the mechanism has to be invented, because neither
+document contains one.
+
+**Two things are session work TODAY and need no ruling**, both surfaced by this map:
+
+- **The ledger is deaf.** Four of five mined bounds sit at 13-14, above the 12 the lattice can
+  produce, and `exchange_at` routes an episode's opening seam to the wrong bound entirely. Nobody
+  has measured how many octave jumps the ledger never reports. That measurement is owed before
+  any row count from it is quoted again.
+- **Doc drift in the spec's own header.** `register_authority_specs.md:3` states "S3-S8 were
+  re-scoped at §13.14, with no build outcome recorded", while §4.4 of the same document records
+  "DONE at S3 (#0518, 2026-09-21)".
+
+### The original read, kept because its CONCLUSION survives
+
+> *"The upper line is assembled from bar-sized units dropped into whatever octave each unit was
+> written in rather than led as a continuous voice... Every good handover is one where the two
+> adjacent units HAPPENED to be written in the same octave... Until the octave of each entry is
+> chosen from the departing note rather than from the unit's own notation, this will keep
+> happening, and no amount of tidying individual leaps will stop it."*
 
 He proves it from inside the piece: the same countersubject bar is entered smoothly at bars 22 and
 37 of `duetto G/1008` and violently at bars 2, 6 and 12. One unit, five entries, and the only
 difference is whether the octaves happened to line up.
 
-The three faces, each diagnosed as its own module's defect before anyone saw the shape:
+**That observation is correct and the four findings really are one defect.** What the source says
+is that the units are not "dropped into" anything — they each choose, from references that
+disagree — and that on the path where the departing note IS already read, the octave lattice eats
+the correction anyway. **His last sentence is the true one: no amount of tidying individual leaps
+will stop it.** Three local repairs, each correct about its own module, were each ear-refused.
 
-- **#0435** — an ENTRY's octave comes from its own seat grid, not from the voice's departing note.
-- **#0417** — the CLOSE's gesture is retrieved and seated as one rigid body by whole octaves, so
-  satisfying its ceiling drags its bass an octave down. Ear-refused on the bass.
-- **#0414** — the EPISODE's arpeggio re-samples its frame per repetition and seats the opening root
-  nearest the FRAME, so a 4-semitone drift becomes a 12-semitone leap. Four of five of Bob's leaps
-  in `G/1005` are internal rep joints.
+The four faces, each diagnosed as its own module's defect before anyone saw the shape:
 
-- **#0515** — the ENTRY's plan and the EPISODE's plan each choose a root octave from their own
-  reference and neither is corrected for the other. Nine seam rows, **every one exactly 12**.
+- **#0435** — an ENTRY's octave comes from the ARC interpolation and its own lead's first pitch, a
+  simultaneity, never from the voice's departing note. An episode precedes 71% of lower-led
+  development entries, and those episodes **do not exist yet** when the entry is seated.
+- **#0417** — the CLOSE's gesture is seated as one rigid body by whole octaves, so satisfying its
+  ceiling drags its bass an octave down. Ear-refused on the bass. `prelude C/1000`'s only available
+  move was 12: it cured the treble seam (+25 -> +13) and simultaneously put the bass 7 under the
+  body's floor.
+- **#0414** — the EPISODE's arpeggio re-samples its frame per repetition. It DOES read the
+  departing note; its candidate list is a singleton for 5 of 7 seeds.
+- **#0515** — the ENTRY's plan and the EPISODE's plan choose from different candidate sets and
+  different home conversions, disagreeing by 3 semitones, with only a 12-semitone lever.
 
-**It is one defect: a unit's octave is chosen from the unit, never from the note the voice just
-left.**
-
-**AND THE LATTICE IS WHY YOU HEAR IT.** #0515 supplies the mechanism the other three only implied:
-its two plans disagree by **3 semitones** and every row reports **12**, because the only correction
-available is a whole octave. The same arithmetic runs under all four — #0414's *"a 4-semitone drift
-becomes a 12-semitone leap"*, #0417's close floor moving 48 to 36, #0435's bar 29 going +4 to +16,
-#0515's nine rows. **The disagreement is small and the quantisation is what the ear hears**, which
-is exactly why every local repair moved a fault by an octave instead of removing it. Four
-independent modules, one arithmetic. Which is why every local repair moves the fault instead of removing it — #0417's bass fix
-produced #0407's climb, #0500's follower completion made a low seat audible, and #0435's seat
-repair returned a seam to its principled and worse value. **All three of those repairs were
-correct about their own mechanism and were still refused by the ear.**
-
-**So do not take #0414, #0417 or #0435 as a module-local fix.** The shared question is a
-register-authority one and nothing in the plan answers it today: **what carries a voice's departing
-pitch across a unit boundary, and which unit yields to it.**
+**So do not take any of the four as a module-local fix, and do not take the four together as a
+register-authority session either.** The first has been refused three times by the ear; the second
+is refused by the design.
 
 ---
 

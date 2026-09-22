@@ -315,3 +315,36 @@ it lives.
   landed during this session and all of them compose clean again. Not this finding's, fixed.
 - `duetto G/1005` is byte-identical on `8e049d95` and `84b38847` (49 bars, 732 notes, 0 errors),
   so bar 43 is untouched by tonight's #0500 work.
+
+## SHARED ROOT — re-measured 2026-09-22, and the cure is REFUTED
+
+**Read `workflow/continue_code_drain.md` section 3b before working this.** #0414, #0417, #0435
+and #0515 are one defect, but the mechanism first written down for it was wrong and the cure it
+implies is blocked by an operator ruling. Five readers went through the source, one per unit kind
+and one through the approved design.
+
+CONFIRMED: the correction is quantised to a whole octave and that is what the ear hears. The
+close literally computes a continuous compromise and then discards the remainder at
+`round(ideal / 12) * 12`.
+
+REFUTED, and none of these may be re-proposed:
+
+- *"the unit never sees the note the voice just left"* -- `render_certified_arpeggio._voice_near`
+  hands the arpeggio exactly that note at every joint and it STILL lands an octave off, because
+  `arpeggiate._carrier_pls` leaves a candidate list of LENGTH ONE for 5 of 7 seeds. It looks; the
+  correction is unavailable.
+- *"a unit is dropped into whatever octave it was written in"* -- the retrieved close discards its
+  source octave by design, the template close has no notated octave, an entry's anchor is chosen
+  fresh from the arc, and the register script discards `EntrySpec.octaves` and re-derives.
+- *"every row reports 12"* -- measured seams are -23..+25. Say "the correction is quantised to
+  12", never "the error is 12". And the LEDGER IS DEAF: four of five mined bounds sit at 13-14,
+  above what the lattice can produce, so an octave jump is only ever reported at an
+  entry->episode seam.
+- *"nothing carries the departing pitch"* -- `driver_spans.planned_stamp_pitches` (#0518) does,
+  and it is proven. It only reaches the EPISODE as receiver.
+
+THE DECISION IS THE OPERATOR'S, and it is not the one the handoff supposed: the figure / subject /
+upper line is contractually outside the register authority by his own §13.7 and §13.14 rulings, so
+the "register-authority session" this finding was waiting for has its central move forbidden. The
+question is whether that ruling is re-opened, and what an upper-voice sub-octave mechanism would
+be -- neither document contains one.

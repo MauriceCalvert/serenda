@@ -1,7 +1,7 @@
 # Spec: register_authority — frame · events · script · ledger · close
 
 **Status:** APPROVED with the design — operator ruling 2026-08-27 ("design and spec
-approved"; design @4f9dc2ba, this spec @2316cc6d). (Corrected 2026-09-15: this read "Nothing is built yet; S0 is unblocked". S0 @f7aad9fe, S1 @bf453a4b, S2 @70ff702f (§13.8) and S5 Phase 1 @ee4fd6a2 (§13.9) landed 2026-08-27. S5 Phase 2 was built and shelved (§13.11), and §13.12 landed @2574a34a. S3–S8 were re-scoped at §13.14, with no build outcome recorded.) The build-order table below governs. Rationale lives in the design; this file states
+approved"; design @4f9dc2ba, this spec @2316cc6d). (Corrected 2026-09-15: this read "Nothing is built yet; S0 is unblocked". S0 @f7aad9fe, S1 @bf453a4b, S2 @70ff702f (§13.8) and S5 Phase 1 @ee4fd6a2 (§13.9) landed 2026-08-27. S5 Phase 2 was built and shelved (§13.11), and §13.12 landed @2574a34a. S3–S8 were re-scoped at §13.14. Corrected again 2026-09-22: that read "with no build outcome recorded", which this file's own §4.4 contradicts — **S3 is DONE (#0518, 2026-09-21)**, the planned-stamp-pitch carrier, and §4.4's asymmetric line/band seats landed with #0515 on 2026-09-22. S4, S6, S7 and S8 remain without a build outcome.) The build-order table below governs. Rationale lives in the design; this file states
 only WHAT to build. Where the two disagree, the design wins and this file is the defect
 (fix it in the same commit).
 
