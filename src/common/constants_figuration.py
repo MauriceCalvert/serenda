@@ -250,6 +250,26 @@ FIGURAL_CHROMATIC_MAX_DURATION: Fraction = Fraction(1, 4)
 FIGURATION_UPPER_TARGET_MIDI: int = 64   # ~E4
 FIGURATION_LOWER_TARGET_MIDI: int = 52   # ~E3
 
+# Where a spun figure's bar OPENS, as a diatonic offset above its seated chord root, by which voice
+# the figure is (planner_authority / harmonic_grammar_campaign.md S5.15, operator ruling
+# 2026-08-05). The ROOT belongs to the lower voice alone: two voices both opening on the root sound
+# a bare octave, and an upper figure sitting on it pushed the bass OFF the root (3.6% of
+# soprano-led bars). So a bass figure opens on the root and an upper figure on the THIRD. Promoted
+# from `realizer.spun_cell` (L002 cross-module home) because the PLANNER now reads the upper value
+# too: it is the ear-tuned opening the figure's anchor line re-voices around
+# (`planner.figure_anchor_line`, #0415, operator ruling 2026-09-22), and the rotation's legacy
+# opening and the plan's reference must be one number or they drift apart (A007).
+FIGURE_OPENING_BASS: int = 0    # the root
+FIGURE_OPENING_UPPER: int = 2   # the third
+
+# The spun families whose UPPER figure opens on the ROOT anyway (#0329): the parallel-6th shadow
+# sits a diatonic sixth below the lead, so a root-opening lead spells a first-inversion sixth that
+# SOUNDS the root, where a third-opening lead leaves it unstated -- and a sixth below the fifth is
+# the seventh, so this family has no other member to open on. The anchor line
+# (`planner.figure_anchor_line`) leaves such a bar on its root; the realizer's `opens_on_root`
+# flag, which `realizer.spun_parallel` sets, must agree, and `realizer.spun_bar` asserts it does.
+ROOT_OPENING_FAMILIES: frozenset[str] = frozenset({"spun_parallel"})
+
 # Semitones the BASS-LED support (the slow UPPER voice, over a figure migrated to the bass) sits
 # above its register target: an octave, so it sings in a genuine upper register clear of the low
 # figure rather than hugging just above it. Promoted from realizer.spun_seat._BASS_LED_SUPPORT_LIFT

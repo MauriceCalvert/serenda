@@ -397,12 +397,19 @@ def _ranked(*, prev_pos: int, fig_midi: int, change_pcs: frozenset[int], states_
 def check_a_change_onset_is_a_line_onset_never_a_tritone() -> None:
     g_major: frozenset[int] = frozenset({7, 11, 2})
     pos_midi = key_pos_midi("C")
-    # From B2 under a D5 figure the downbeat's ranking takes F2 -- a tritone down, the imperfect
-    # consonance nearest the seat. The change onset ranks the tritone out.
-    as_downbeat = _ranked(prev_pos=20, fig_midi=74, change_pcs=frozenset(), states_root=True)
+    # The FOIL: from B2 the downbeat's ranking takes F2 -- a tritone down, the imperfect consonance
+    # nearest the seat -- where the root G2 CLASHES with the figure (A5, a ninth over G). It stood
+    # under a D5 figure until #0415 (2026-09-23): the pinned downbeat now states a root a PERFECT
+    # fifth under the figure rather than rank consonance colour over it, so under D5 it takes G2
+    # and the foil moved to a figure the root is dissonant with. The change onset, same situation,
+    # ranks the tritone out.
+    as_downbeat = _ranked(prev_pos=20, fig_midi=81, change_pcs=frozenset(), states_root=True)
     assert abs(pos_midi(as_downbeat[0]) - pos_midi(20)) % 12 == 6, "the fixture must reach a tritone"
-    as_change = _ranked(prev_pos=20, fig_midi=74, change_pcs=g_major, states_root=False)
+    as_change = _ranked(prev_pos=20, fig_midi=81, change_pcs=g_major, states_root=False)
     assert abs(pos_midi(as_change[0]) - pos_midi(20)) % 12 != 6, pos_midi(as_change[0])
+    # And under the original D5 figure the change onset is still no tritone from B2.
+    under_d5 = _ranked(prev_pos=20, fig_midi=74, change_pcs=g_major, states_root=False)
+    assert abs(pos_midi(under_d5[0]) - pos_midi(20)) % 12 != 6, pos_midi(under_d5[0])
     # From C3 under a D5 figure: B2, a chord tone a step below, over the downbeat's seat-nearest pick.
     step = _ranked(prev_pos=21, fig_midi=74, change_pcs=g_major, states_root=False)
     assert pos_midi(step[0]) == 47, pos_midi(step[0])
