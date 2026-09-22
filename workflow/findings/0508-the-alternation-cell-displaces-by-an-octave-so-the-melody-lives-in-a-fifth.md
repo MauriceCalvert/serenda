@@ -466,3 +466,148 @@ plausible story is the same conflation one line up -- the author reached for "th
 got the subject lattice's 1/16 where the figure vocabulary's floor is 1/32 -- but that is a guess,
 and changing an ornament's note values changes composed music. Carried on the session's outstanding
 list rather than fixed blind: it wants either the ear or whoever wrote the 926-family derivation.
+
+## Progress 2026-09-22 (the ruled corpus question, ANSWERED) -- Bach's second figure ALWAYS turns the contour over, and in two cases out of three it changes the rhythm as well
+
+**The question, as the 2026-09-22 ruling put it:** *does Bach's second figure in a prelude differ
+from his first in rhythm, in note count, or only in contour?* It is answered, over the staged
+`preludes` slice, with a new instrument. **The disposition does not move**: this answers one
+question, it does not close the finding, and it authorises no build.
+
+**The one-sentence answer.** CONTOUR is the only axis Bach moves every time -- **21 of 21** -- and
+it is necessary but not sufficient: he *also* changes the rhythm in **14 of 21**, of which **9 of
+21** are a real note-VALUE change rather than the same values counted over a longer statement, and
+he **never** changes the rhythm while keeping the contour (**0 of 21**, at every floor).
+
+### The instrument, because it did not exist
+
+The triage section above recorded that nothing under `data/mined/` holds more than one figure per
+source movement. That is now built, and it is the SAME read, not a second one:
+
+* `src/analysis/device/cell_bar_shapes.py` (NEW) -- the bar-cell read, MOVED out of
+  `extract_cell_vocab` unchanged: the statement reduction, the diatonic level space, the 1/32 grid
+  refusal, and the `(contour, rhythm)` bucket. It was moved rather than copied because
+  `extract_cell_vocab` stood at **132 statements against an M008 cap of 80**; it now stands at
+  **56**, under the cap for the first time, and the new module at 79.
+* `src/analysis/device/figure_inventory.py` (NEW, 65 statements) -- the RANKING over that bucket
+  dict, plus `compare`, which states the three axes.
+* `tools/mine_figure_inventory.py` (NEW) -- the DB reader; writes
+  `data/mined/preludes/figure_inventory.yaml`.
+* `tests/analysis/figure_inventory_test.py` (NEW, 10 checks, every one a REJECT fixture).
+
+**Rank 1 is the committed cell, PROVED not asserted.** `mine_cells` takes `max` of the bucket dict;
+the inventory takes `sorted(..., reverse=True)` of the same dict by the same key. Every run of the
+tool re-emits the whole of `cell_vocabulary.yaml` from the very rows it measured and refuses to
+write unless the text is **byte-identical** to the committed file. It is, so the move is inert on
+the artefact as well as on the reducer, and the inventory's first figure IS the cell the engine
+draws rather than a second reading of it.
+
+### The numbers, dated 2026-09-22, over `preludes` on the 2026-09-21 corpus
+
+Population: the slice's 96 movements; **21** have a first figure (a rank-1 bar-shape stated in >= 8
+distinct bars -- the vocabulary's own admission). Excluded: 6 `no admissible figure bars`, 69
+`no invariant cell (through-composed)`. SOPRANO only, the 2026-08-16 ruling. "Second" = the second
+most STATED bar-shape, counted in distinct bars.
+
+The second figure is reported at three bar floors, because the answer must not be a floor's
+artefact:
+
+| | floor 1 (any runner-up) | floor 4 | floor 8 (it TILES too) |
+|---|---|---|---|
+| **n** | **21** | **17** | **7** |
+| CONTOUR differs | **21/21** | **17/17** | **7/7** |
+| RHYTHM differs | **14/21** | 11/17 | 3/7 |
+| ... net of a period change | **9/21** | 6/17 | 2/7 |
+| NOTE COUNT differs | **13/21** | 10/17 | 3/7 |
+| contour ONLY | 7/21 | 6/17 | **4/7** |
+| rhythm ONLY | **0/21** | **0/17** | **0/7** |
+| both axes | 14/21 | 11/17 | 3/7 |
+| modal note VALUE differs | 5/21 | 4/17 | 1/7 |
+
+**Read the three axes as NESTED, not as alternatives.** Two bar-shapes that agree on both contour
+and rhythm are ONE bucket, so every pair differs on at least one: the joint distribution has three
+cells, never four, and the artefact asserts the partition rather than assuming it. And a note-count
+difference IS a rhythm difference -- different-length duration sequences -- so `note_count_differs`
+is a sub-count of `rhythm_differs`. Of the 14 rhythm changes at floor 1, 13 change the note count
+and **one does not**: BWV 869, three notes against three, `[1/4, 1/4, 1/2]` against another
+three-note rhythm.
+
+**Five of the 14 rhythm changes are a PERIOD change, not a note-value change**, and must be read
+out. BWV 807's first figure is a four-note quarter-bar cell of semiquavers and its second is the
+twelve-note bar-long cell that is three of it: an unbroken stream of one note value, a longer
+statement. `rhythm_is_a_tiling` marks those five (807, 810, 811, 872, 926), and netting them out is
+what turns 14/21 into **9/21**.
+
+### What this says to the RULED rhythm axis, and what it does not
+
+1. **The rhythm axis is LICENSED, and it is a JOINT requirement, never a substitute.** Bach's
+   second figure turns the contour over every single time. A design that changes the rhythm and
+   leaves the contour alone has **no corpus support at all** -- `rhythm_only` is 0 of 21, 0 of 17
+   and 0 of 7. The contour axis being CLOSED as a *sufficient* rule did not make it optional; the
+   corpus says it is the necessary one. What is missing beside it is the rhythm, in about two cases
+   in three.
+2. **The live gate would refuse 4 of Bach's 21 real second figures.** `companion_admits` is
+   `_contour(cell)[:n] != _contour(head)[:n]`, and the inventory runs that exact test:
+   `contour_differs_over_overlap` is **17/21**, 13/17, 6/7. The four it refuses are BWV 807, 872,
+   926 and 996 -- and three of those four are the PERIOD case, where the second figure opens with
+   the first figure's own contour and then goes on. So the prefix test does not merely block
+   subdivision by construction (triage, above): it also refuses the shape Bach reaches for when he
+   states his figure over a longer span.
+3. **THE FLOOR MATTERS AND IT CUTS AGAINST THE RHYTHM.** The more the second figure TILES -- the
+   more it behaves like a second *running* figure rather than an episode -- the less often its
+   rhythm differs: 14/21 at floor 1 falls to **3/7** at floor 8, and `contour_only` rises from
+   7/21 to **4/7**. n = 7 is small and nothing should be built on that cell alone, but the
+   direction is the opposite of the one a rhythm-first design would want, and it is stated here so
+   it is not discovered later as a refutation.
+4. **Where the note VALUE moves, it moves FASTER, 4 times in 5.** The five movements whose modal
+   note value changes are BWV 862 (1/8 -> 1/16), 887 (1/8 -> 1/16), 893 (1/8 -> 1/16), 924a (1/16
+   -> 1/32) and 996 (1/16 -> 1/8, the one slower). Three of the four are exactly one grade of
+   diminution.
+5. **This is NOT a licence for `subdivide_cell`, and must not be read as one.** None of the five is
+   the first figure with one interval appended and its last note halved, which is what
+   `subdivide_cell` builds (`cell_transforms.py:197`). They are different figures that happen to
+   run at a finer grain. The corpus licenses *a second figure at a different rhythmic grain*; it
+   says nothing in favour of the particular transform the triage section named.
+
+### Two things that surprised me, stated as surprises
+
+**(i) `rhythm_only` is categorically zero.** I predicted 0-2 of 21 and expected 1 or 2; it is 0 at
+every floor, which makes "a second RHYTHM" -- the hypothesis the 2026-09-22 ruling named as the
+live axis -- something Bach never does *on its own*. The hypothesis survives only in its joint
+form.
+
+**(ii) The live figure pool cannot even produce this finding's head cell any more.** Measured
+read-only into a scratch file, not written: `build_prelude_cells.py --slice preludes` run against
+today's 21-row vocabulary yields **8 cells**, against the 37 the live
+`data/grammars/device_schedule/motion_preludes_cells.yaml` carries, and **BWV 922's `(-7, 7, -7)`
+is not among them** -- 922 is absent from the current vocabulary entirely, because the soprano-only
+ruling (2026-08-16) is what admitted that left-hand broken octave in the first place. So the cell
+Bob refused is a survivor of the pre-soprano-only, pre-rebuild generation. **This is NOT new and is
+NOT filed**: `workflow/todo.md` § *"THE PRELUDE FIGURE POOL IS 81% STALE"* already carries the
+staleness and its unregistered red test
+(`tests/prelude_cell_pool_test.py::check_every_pool_cell_is_a_row_of_the_staged_slice_vocabulary`,
+red on master since `924f55268`, 2026-09-21, and confirmed red here on two files this branch does
+not touch). What is new is the **8**, and that #0508's own head cell is one of the 29 the current
+mine does not produce. Re-promoting is ear-gated and collides with the 2026-08-19 "a four-cell
+narrow slice made every seed sound the same" ruling, so it is not done here.
+
+### Prediction, and how it held
+
+The bands were written before the run and are in the session log. Every number landed inside them
+except one: `contour_differs_over_overlap` was predicted 18-21 and measured **17**, one below the
+band -- in the direction that makes the live gate look WORSE, not better. Recorded rather than
+smoothed.
+
+### What is NOT answered, and what a build session must still settle
+
+* The inventory is a bar-SHAPE ranking, not a contiguity claim. Nothing here says Bach's second
+  figure occupies a block of its own rather than alternating bar by bar with the first, and our
+  companion mechanism is block-scoped (`phase_figure_slots`). That is a different measurement.
+* n = 21 is the whole population that HAS a first figure; 69 of 96 preludes are through-composed by
+  this mine's own floor and contribute nothing. A movement states many shapes (BWV 1006 states 49
+  distinct ones over 138 bars), so rank 2 is the second of a long tail.
+* BWV 846 and 846a are the same music under two catalogue numbers and both are in the 21. Their
+  second figure is a ONE-bar shape and drops out at floor 4, so they affect the floor-1 column
+  only.
+* The artefact is a MEASUREMENT, not a contract. It is committed under `data/mined/preludes/` with
+  its corpus stamp, and no `src/` code reads it or should until a build item asks for one.

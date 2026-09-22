@@ -1,0 +1,287 @@
+# data/mined/preludes/figure_inventory.yaml
+# Each movement's ranked bar-figures and how its SECOND differs from its FIRST,
+# on the three axes #0508's 2026-09-22 ruling names: RHYTHM (the duration
+# sequence), NOTE COUNT, CONTOUR (the interval signs). A figure is a (contour,
+# rhythm) bucket of the movement's bars, ranked by how many DISTINCT bars state
+# it; rank 1 is the cell cell_vocabulary.yaml already carries, re-emitted and
+# checked byte for byte each run. Read: src/analysis/device/figure_inventory.py.
+# Regenerable:
+#   python tools/mine_figure_inventory.py --db <canonical.db> --slice preludes
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-21T16:14:30, load@2.0.0@2026-09-21T16:14:30, pin@2.0.0@2026-09-21T16:14:30, quantise@2.0.0@2026-09-21T16:14:30, select@2.0.0@2026-09-21T16:14:30]
+population:
+  slice: preludes
+  movements_in_slice: 96
+  with_a_first_figure: 21
+  first_figure_bar_floor: 8
+  inventory_depth: 3
+  voice: soprano (highest-mean-pitch actuator) only
+  checked_against: cell_vocabulary.yaml
+caveats:
+  - "The THREE AXES ARE NESTED, not independent. Two bar-shapes that agree on both contour and rhythm are ONE bucket, so every pair here differs on at least one: the joint distribution is three cells (contour_only, rhythm_only, both_axes), never four. And note_count_differs is a SUB-COUNT of rhythm_differs, because duration sequences of different lengths are different sequences."
+  - "SECOND means second most STATED, counted in distinct bars. It is not a contiguity claim: nothing here asserts the second figure occupies a block of its own rather than alternating bar by bar with the first."
+  - "rhythm_is_a_tiling marks the pair whose longer duration sequence is the shorter one stated k >= 2 times over -- the same rhythm at a different statement PERIOD, which must be read out of rhythm_differs, not with it."
+  - "modal_note_value_differs is an UPPER BOUND on a governing-currency change: cell_currency bins the modal value by magnitude, so two different modal values can still share a currency bin."
+  - "SOPRANO ONLY (operator ruling 2026-08-16): a figure-cell vocabulary is the figure voice's cell. A second figure Bach gives to the left hand alone is outside this measurement by construction."
+excluded:
+  no admissible figure bars: 6
+  no invariant cell (through-composed): 69
+axes_by_second_figure_bar_floor:
+  1: {n: 21, rhythm_differs: 14, rhythm_differs_beyond_period: 9, note_count_differs: 13, contour_differs: 21, contour_differs_over_overlap: 17, modal_note_value_differs: 5, rhythm_is_a_tiling: 5, both_axes: 14, contour_only: 7, rhythm_only: 0}
+  4: {n: 17, rhythm_differs: 11, rhythm_differs_beyond_period: 6, note_count_differs: 10, contour_differs: 17, contour_differs_over_overlap: 13, modal_note_value_differs: 4, rhythm_is_a_tiling: 5, both_axes: 11, contour_only: 6, rhythm_only: 0}
+  8: {n: 7, rhythm_differs: 3, rhythm_differs_beyond_period: 2, note_count_differs: 3, contour_differs: 7, contour_differs_over_overlap: 6, modal_note_value_differs: 1, rhythm_is_a_tiling: 1, both_axes: 3, contour_only: 4, rhythm_only: 0}
+per_movement:
+  - work: BWV 1006
+    movement: 770
+    ordinal: 1
+    mode: major
+    metre: "3/4"
+    movement_bars: 138
+    distinct_bar_shapes: 49
+    figures:
+      - {rank: 1, bars: 11, notes: 12, modal: "1/16", intervals: [1, -1, 1, 1, 2, -4, 1, 1, 2, -4, 1], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [1, -1, 1, 1, 1, -1, 1, 1, 1, -1, 1]}
+      - {rank: 2, bars: 10, notes: 12, modal: "1/16", intervals: [6, -1, -1, -1, 2, -2, -1, -1, 2, -2, -1], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [1, -1, -1, -1, 1, -1, -1, -1, 1, -1, -1]}
+      - {rank: 3, bars: 7, notes: 6, modal: "1/8", intervals: [10, 2, -2, 2, -2], durations: ["1/8", "1/8", "1/8", "1/8", "1/8", "1/8"], contour: [1, 1, -1, 1, -1]}
+    second_vs_first: {rhythm_differs: false, rhythm_differs_beyond_period: false, note_count_differs: false, contour_differs: true, contour_differs_over_overlap: true, modal_note_value_differs: false, rhythm_is_a_tiling: false}
+  - work: BWV 807
+    movement: 1939
+    ordinal: 1
+    mode: minor
+    metre: "3/4"
+    movement_bars: 164
+    distinct_bar_shapes: 40
+    figures:
+      - {rank: 1, bars: 17, notes: 4, modal: "1/16", intervals: [-1, 1, 2], durations: ["1/16", "1/16", "1/16", "1/16"], contour: [-1, 1, 1]}
+      - {rank: 2, bars: 6, notes: 12, modal: "1/16", intervals: [-2, 2, 2, 3, -6, 1, -2, 7, -6, 1, -2], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [-1, 1, 1, 1, -1, 1, -1, 1, -1, 1, -1]}
+      - {rank: 3, bars: 6, notes: 12, modal: "1/16", intervals: [-2, 2, 2, 2, -2, -2, 2, -4, 6, -1, -1], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [-1, 1, 1, 1, -1, -1, 1, -1, 1, -1, -1]}
+    second_vs_first: {rhythm_differs: true, rhythm_differs_beyond_period: false, note_count_differs: true, contour_differs: true, contour_differs_over_overlap: false, modal_note_value_differs: false, rhythm_is_a_tiling: true}
+  - work: BWV 808
+    movement: 476
+    ordinal: 1
+    mode: minor
+    metre: "3/8"
+    movement_bars: 213
+    distinct_bar_shapes: 37
+    figures:
+      - {rank: 1, bars: 22, notes: 6, modal: "1/16", intervals: [2, -4, 4, -5, 4], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [1, -1, 1, -1, 1]}
+      - {rank: 2, bars: 16, notes: 6, modal: "1/16", intervals: [1, -1, -1, -1, -1], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [1, -1, -1, -1, -1]}
+      - {rank: 3, bars: 15, notes: 6, modal: "1/16", intervals: [-1, 1, 1, 1, -2], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [-1, 1, 1, 1, -1]}
+    second_vs_first: {rhythm_differs: false, rhythm_differs_beyond_period: false, note_count_differs: false, contour_differs: true, contour_differs_over_overlap: true, modal_note_value_differs: false, rhythm_is_a_tiling: false}
+  - work: BWV 810
+    movement: 1962
+    ordinal: 1
+    mode: minor
+    metre: "6/8"
+    movement_bars: 156
+    distinct_bar_shapes: 36
+    figures:
+      - {rank: 1, bars: 14, notes: 12, modal: "1/16", intervals: [-1, 1, 1, 1, -2, -2, 1, -1, -1, -1, 2], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [-1, 1, 1, 1, -1, -1, 1, -1, -1, -1, 1]}
+      - {rank: 2, bars: 12, notes: 6, modal: "1/16", intervals: [2, -4, 1, 1, 2], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [1, -1, 1, 1, 1]}
+      - {rank: 3, bars: 10, notes: 12, modal: "1/16", intervals: [2, 2, 2, -1, -1, -1, -1, -1, -1, 1, -3], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [1, 1, 1, -1, -1, -1, -1, -1, -1, 1, -1]}
+    second_vs_first: {rhythm_differs: true, rhythm_differs_beyond_period: false, note_count_differs: true, contour_differs: true, contour_differs_over_overlap: true, modal_note_value_differs: false, rhythm_is_a_tiling: true}
+  - work: BWV 811
+    movement: 1969
+    ordinal: 1
+    mode: minor
+    metre: "9/8"
+    movement_bars: 195
+    distinct_bar_shapes: 64
+    figures:
+      - {rank: 1, bars: 9, notes: 6, modal: "1/16", intervals: [-2, -1, -1, 1, 1], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [-1, -1, -1, 1, 1]}
+      - {rank: 2, bars: 6, notes: 18, modal: "1/16", intervals: [1, 1, 2, -2, -1, -1, 1, 1, 2, -3, -1, -1, 1, 1, 3, -4, -1], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1]}
+      - {rank: 3, bars: 5, notes: 18, modal: "1/16", intervals: [1, 1, 2, -3, 1, -3, 2, 1, 2, -3, 1, -4, 3, 1, 1, -2, 1], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [1, 1, 1, -1, 1, -1, 1, 1, 1, -1, 1, -1, 1, 1, 1, -1, 1]}
+    second_vs_first: {rhythm_differs: true, rhythm_differs_beyond_period: false, note_count_differs: true, contour_differs: true, contour_differs_over_overlap: true, modal_note_value_differs: false, rhythm_is_a_tiling: true}
+  - work: BWV 846
+    movement: 1562
+    ordinal: 1
+    mode: major
+    metre: "4/4"
+    movement_bars: 35
+    distinct_bar_shapes: 3
+    figures:
+      - {rank: 1, bars: 32, notes: 6, modal: "1/16", intervals: [2, 3, -5, 2, 3], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "3/16"], contour: [1, 1, -1, 1, 1]}
+      - {rank: 2, bars: 1, notes: 14, modal: "1/16", intervals: [2, 2, 2, -2, -2, 2, -2, -2, 2, -5, 2, -1, -1], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "3/16"], contour: [1, 1, 1, -1, -1, 1, -1, -1, 1, -1, 1, -1, -1]}
+      - {rank: 3, bars: 1, notes: 14, modal: "1/16", intervals: [2, 2, 3, -3, -2, 2, -2, -2, 2, -2, -2, 2, -2], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "3/16"], contour: [1, 1, 1, -1, -1, 1, -1, -1, 1, -1, -1, 1, -1]}
+    second_vs_first: {rhythm_differs: true, rhythm_differs_beyond_period: true, note_count_differs: true, contour_differs: true, contour_differs_over_overlap: true, modal_note_value_differs: false, rhythm_is_a_tiling: false}
+  - work: BWV 846a
+    movement: 95
+    ordinal: 1
+    mode: major
+    metre: "4/4"
+    movement_bars: 35
+    distinct_bar_shapes: 3
+    figures:
+      - {rank: 1, bars: 32, notes: 6, modal: "1/16", intervals: [2, 3, -5, 2, 3], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "3/16"], contour: [1, 1, -1, 1, 1]}
+      - {rank: 2, bars: 1, notes: 14, modal: "1/16", intervals: [2, 2, 2, -2, -2, 2, -2, -2, 2, -5, 2, -1, -1], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "3/16"], contour: [1, 1, 1, -1, -1, 1, -1, -1, 1, -1, 1, -1, -1]}
+      - {rank: 3, bars: 1, notes: 14, modal: "1/16", intervals: [2, 2, 3, -3, -2, 2, -2, -2, 2, -2, -2, 2, -2], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "3/16"], contour: [1, 1, 1, -1, -1, 1, -1, -1, 1, -1, -1, 1, -1]}
+    second_vs_first: {rhythm_differs: true, rhythm_differs_beyond_period: true, note_count_differs: true, contour_differs: true, contour_differs_over_overlap: true, modal_note_value_differs: false, rhythm_is_a_tiling: false}
+  - work: BWV 847
+    movement: 1140
+    ordinal: 1
+    mode: minor
+    metre: "4/4"
+    movement_bars: 39
+    distinct_bar_shapes: 7
+    figures:
+      - {rank: 1, bars: 19, notes: 8, modal: "1/16", intervals: [-3, -1, 1, -2, 2, -1, 1], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [-1, -1, 1, -1, 1, -1, 1]}
+      - {rank: 2, bars: 4, notes: 8, modal: "1/16", intervals: [2, -1, 1, 1, -2, -1, 1], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [1, -1, 1, 1, -1, -1, 1]}
+      - {rank: 3, bars: 3, notes: 8, modal: "1/16", intervals: [-5, -1, 1, 1, -1, -1, 1], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [-1, -1, 1, 1, -1, -1, 1]}
+    second_vs_first: {rhythm_differs: false, rhythm_differs_beyond_period: false, note_count_differs: false, contour_differs: true, contour_differs_over_overlap: true, modal_note_value_differs: false, rhythm_is_a_tiling: false}
+  - work: BWV 848
+    movement: 1566
+    ordinal: 1
+    mode: major
+    metre: "3/8"
+    movement_bars: 104
+    distinct_bar_shapes: 17
+    figures:
+      - {rank: 1, bars: 15, notes: 6, modal: "1/16", intervals: [-1, -1, 1, 1, -2], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [-1, -1, 1, 1, -1]}
+      - {rank: 2, bars: 12, notes: 6, modal: "1/16", intervals: [-4, 4, -4, 4, -4], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [-1, 1, -1, 1, -1]}
+      - {rank: 3, bars: 5, notes: 3, modal: "1/8", intervals: [-7, 7], durations: ["1/8", "1/8", "1/8"], contour: [-1, 1]}
+    second_vs_first: {rhythm_differs: false, rhythm_differs_beyond_period: false, note_count_differs: false, contour_differs: true, contour_differs_over_overlap: true, modal_note_value_differs: false, rhythm_is_a_tiling: false}
+  - work: BWV 850
+    movement: 1570
+    ordinal: 1
+    mode: major
+    metre: "4/4"
+    movement_bars: 35
+    distinct_bar_shapes: 17
+    figures:
+      - {rank: 1, bars: 8, notes: 16, modal: "1/16", intervals: [-2, 1, 1, -5, 2, -1, -1, 1, 2, 1, 1, -6, 6, -1, -1], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [-1, 1, 1, -1, 1, -1, -1, 1, 1, 1, 1, -1, 1, -1, -1]}
+      - {rank: 2, bars: 4, notes: 16, modal: "1/16", intervals: [-2, 1, 1, -5, 2, -1, -1, -1, 2, 1, 1, -6, 6, -1, -1], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [-1, 1, 1, -1, 1, -1, -1, -1, 1, 1, 1, -1, 1, -1, -1]}
+      - {rank: 3, bars: 2, notes: 16, modal: "1/16", intervals: [2, 1, 1, -4, 6, -1, -1, 5, -2, 1, 1, -4, 6, -1, -1], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [1, 1, 1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, -1, -1]}
+    second_vs_first: {rhythm_differs: false, rhythm_differs_beyond_period: false, note_count_differs: false, contour_differs: true, contour_differs_over_overlap: true, modal_note_value_differs: false, rhythm_is_a_tiling: false}
+  - work: BWV 862
+    movement: 1131
+    ordinal: 1
+    mode: major
+    metre: "3/4"
+    movement_bars: 44
+    distinct_bar_shapes: 21
+    figures:
+      - {rank: 1, bars: 9, notes: 7, modal: "1/8", intervals: [3, -1, 1, 2, -4, 2], durations: ["1/8", "1/16", "1/16", "1/8", "1/8", "1/8", "1/8"], contour: [1, -1, 1, 1, -1, 1]}
+      - {rank: 2, bars: 5, notes: 12, modal: "1/16", intervals: [7, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1]}
+      - {rank: 3, bars: 3, notes: 7, modal: "1/8", intervals: [3, -1, 1, -2, -3, 2], durations: ["1/8", "1/16", "1/16", "1/8", "1/8", "1/8", "1/8"], contour: [1, -1, 1, -1, -1, 1]}
+    second_vs_first: {rhythm_differs: true, rhythm_differs_beyond_period: true, note_count_differs: true, contour_differs: true, contour_differs_over_overlap: true, modal_note_value_differs: true, rhythm_is_a_tiling: false}
+  - work: BWV 869
+    movement: 1155
+    ordinal: 1
+    mode: minor
+    metre: "4/4"
+    movement_bars: 94
+    distinct_bar_shapes: 30
+    figures:
+      - {rank: 1, bars: 8, notes: 3, modal: "1/4", intervals: [-1, 3], durations: ["1/4", "1/4", "1/2"], contour: [-1, 1]}
+      - {rank: 2, bars: 4, notes: 3, modal: "1/4", intervals: [3, -1], durations: ["1/4", "1/2", "1/4"], contour: [1, -1]}
+      - {rank: 3, bars: 4, notes: 4, modal: "1/8", intervals: [-1, 1, 1], durations: ["5/8", "1/8", "1/8", "1/8"], contour: [-1, 1, 1]}
+    second_vs_first: {rhythm_differs: true, rhythm_differs_beyond_period: true, note_count_differs: false, contour_differs: true, contour_differs_over_overlap: true, modal_note_value_differs: false, rhythm_is_a_tiling: false}
+  - work: BWV 872
+    movement: 1614
+    ordinal: 1
+    mode: major
+    metre: "4/4"
+    movement_bars: 34
+    distinct_bar_shapes: 10
+    figures:
+      - {rank: 1, bars: 18, notes: 8, modal: "1/16", intervals: [-1, 1, -2, 3, -1, 1, -3], durations: ["1/16", "1/16", "1/16", "5/16", "1/16", "1/16", "1/16", "5/16"], contour: [-1, 1, -1, 1, -1, 1, -1]}
+      - {rank: 2, bars: 5, notes: 4, modal: "1/16", intervals: [-1, 1, -2], durations: ["1/16", "1/16", "1/16", "5/16"], contour: [-1, 1, -1]}
+      - {rank: 3, bars: 1, notes: 11, modal: "1/16", intervals: [3, -1, 1, 1, 1, -2, 3, 1, -1, -1], durations: ["1/8", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "5/16"], contour: [1, -1, 1, 1, 1, -1, 1, 1, -1, -1]}
+    second_vs_first: {rhythm_differs: true, rhythm_differs_beyond_period: false, note_count_differs: true, contour_differs: true, contour_differs_over_overlap: false, modal_note_value_differs: false, rhythm_is_a_tiling: true}
+  - work: BWV 879
+    movement: 1628
+    ordinal: 1
+    mode: minor
+    metre: "3/8"
+    movement_bars: 108
+    distinct_bar_shapes: 19
+    figures:
+      - {rank: 1, bars: 12, notes: 5, modal: "1/16", intervals: [-1, -1, -1, 2], durations: ["1/16", "1/16", "1/16", "1/16", "1/8"], contour: [-1, -1, -1, 1]}
+      - {rank: 2, bars: 10, notes: 6, modal: "1/16", intervals: [2, 1, 1, 1, -2], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [1, 1, 1, 1, -1]}
+      - {rank: 3, bars: 9, notes: 5, modal: "1/16", intervals: [1, 1, 1, -2], durations: ["1/16", "1/16", "1/16", "1/16", "1/8"], contour: [1, 1, 1, -1]}
+    second_vs_first: {rhythm_differs: true, rhythm_differs_beyond_period: true, note_count_differs: true, contour_differs: true, contour_differs_over_overlap: true, modal_note_value_differs: false, rhythm_is_a_tiling: false}
+  - work: BWV 884
+    movement: 1196
+    ordinal: 1
+    mode: major
+    metre: "3/4"
+    movement_bars: 96
+    distinct_bar_shapes: 27
+    figures:
+      - {rank: 1, bars: 10, notes: 12, modal: "1/16", intervals: [2, -3, 3, -2, 3, -5, 5, -4, 4, -3, 3], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1]}
+      - {rank: 2, bars: 10, notes: 12, modal: "1/16", intervals: [-3, 4, -4, 5, -5, 4, -4, 3, -3, 2, -2], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [-1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1]}
+      - {rank: 3, bars: 10, notes: 12, modal: "1/16", intervals: [-2, -1, 1, 5, -7, 6, -6, 5, -5, 4, -4], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [-1, -1, 1, 1, -1, 1, -1, 1, -1, 1, -1]}
+    second_vs_first: {rhythm_differs: false, rhythm_differs_beyond_period: false, note_count_differs: false, contour_differs: true, contour_differs_over_overlap: true, modal_note_value_differs: false, rhythm_is_a_tiling: false}
+  - work: BWV 887
+    movement: 1204
+    ordinal: 1
+    mode: minor
+    metre: "4/4"
+    movement_bars: 100
+    distinct_bar_shapes: 32
+    figures:
+      - {rank: 1, bars: 8, notes: 6, modal: "1/8", intervals: [0, 1, -1, 0, -1], durations: ["1/8", "1/16", "5/16", "1/8", "1/16", "5/16"], contour: [0, 1, -1, 0, -1]}
+      - {rank: 2, bars: 6, notes: 13, modal: "1/16", intervals: [1, 1, 1, 1, -2, -1, -1, -1, 1, 1, -3, -1], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/4"], contour: [1, 1, 1, 1, -1, -1, -1, -1, 1, 1, -1, -1]}
+      - {rank: 3, bars: 6, notes: 16, modal: "1/16", intervals: [2, -2, 2, -3, 5, -5, 5, -6, 5, -5, 5, -7, 6, -6, 6], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1]}
+    second_vs_first: {rhythm_differs: true, rhythm_differs_beyond_period: true, note_count_differs: true, contour_differs: true, contour_differs_over_overlap: true, modal_note_value_differs: true, rhythm_is_a_tiling: false}
+  - work: BWV 893
+    movement: 1219
+    ordinal: 1
+    mode: minor
+    metre: "2/2"
+    movement_bars: 66
+    distinct_bar_shapes: 30
+    figures:
+      - {rank: 1, bars: 8, notes: 8, modal: "1/8", intervals: [2, -4, 1, 1, 2, -4, 2], durations: ["1/8", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8"], contour: [1, -1, 1, 1, 1, -1, 1]}
+      - {rank: 2, bars: 7, notes: 9, modal: "1/16", intervals: [4, 2, -1, -1, 1, -1, -1, -1], durations: ["1/8", "1/4", "1/4", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16"], contour: [1, 1, -1, -1, 1, -1, -1, -1]}
+      - {rank: 3, bars: 4, notes: 7, modal: "1/16", intervals: [-1, -1, 1, 1, -5, 5], durations: ["1/16", "1/16", "1/16", "1/16", "1/4", "1/4", "1/4"], contour: [-1, -1, 1, 1, -1, 1]}
+    second_vs_first: {rhythm_differs: true, rhythm_differs_beyond_period: true, note_count_differs: true, contour_differs: true, contour_differs_over_overlap: true, modal_note_value_differs: true, rhythm_is_a_tiling: false}
+  - work: BWV 924a
+    movement: 1719
+    ordinal: 1
+    mode: major
+    metre: "4/4"
+    movement_bars: 14
+    distinct_bar_shapes: 4
+    figures:
+      - {rank: 1, bars: 9, notes: 12, modal: "1/16", intervals: [4, 2, -6, 1, 4, -6, 2, 4, -6, 2, 3], durations: ["1/16", "1/16", "1/8", "1/16", "1/16", "1/8", "1/16", "1/16", "1/8", "1/16", "1/16", "1/8"], contour: [1, 1, -1, 1, 1, -1, 1, 1, -1, 1, 1]}
+      - {rank: 2, bars: 1, notes: 21, modal: "1/32", intervals: [2, 3, 2, -5, -1, 5, -1, -1, -1, -1, -1, -1, 1, -2, -1, -1, -1, -1, -1, -1], durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/32", "1/32", "1/32", "1/32", "1/32", "1/32", "1/32", "1/32", "1/32", "1/32", "1/32", "1/32", "1/32", "1/32", "1/32", "7/32"], contour: [1, 1, 1, -1, -1, 1, -1, -1, -1, -1, -1, -1, 1, -1, -1, -1, -1, -1, -1, -1]}
+      - {rank: 3, bars: 1, notes: 14, modal: "1/16", intervals: [2, 3, -6, 2, 3, -5, 3, 3, -3, -2, 2, -4, 2], durations: ["1/16", "1/16", "1/8", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/8"], contour: [1, 1, -1, 1, 1, -1, 1, 1, -1, -1, 1, -1, 1]}
+    second_vs_first: {rhythm_differs: true, rhythm_differs_beyond_period: true, note_count_differs: true, contour_differs: true, contour_differs_over_overlap: true, modal_note_value_differs: true, rhythm_is_a_tiling: false}
+  - work: BWV 926
+    movement: 1721
+    ordinal: 1
+    mode: minor
+    metre: "3/4"
+    movement_bars: 48
+    distinct_bar_shapes: 19
+    figures:
+      - {rank: 1, bars: 12, notes: 3, modal: "1/8", intervals: [5, -2], durations: ["1/8", "1/8", "1/8"], contour: [1, -1]}
+      - {rank: 2, bars: 6, notes: 6, modal: "1/8", intervals: [2, -2, -3, 5, -2], durations: ["1/8", "1/8", "1/8", "1/8", "1/8", "1/8"], contour: [1, -1, -1, 1, -1]}
+      - {rank: 3, bars: 3, notes: 3, modal: "1/8", intervals: [-2, -2], durations: ["1/8", "1/8", "1/8"], contour: [-1, -1]}
+    second_vs_first: {rhythm_differs: true, rhythm_differs_beyond_period: false, note_count_differs: true, contour_differs: true, contour_differs_over_overlap: false, modal_note_value_differs: false, rhythm_is_a_tiling: true}
+  - work: BWV 930
+    movement: 1725
+    ordinal: 1
+    mode: minor
+    metre: "3/4"
+    movement_bars: 42
+    distinct_bar_shapes: 15
+    figures:
+      - {rank: 1, bars: 10, notes: 6, modal: "1/8", intervals: [2, -2, -2, 4, -5], durations: ["1/8", "1/8", "1/8", "1/8", "1/8", "1/8"], contour: [1, -1, -1, 1, -1]}
+      - {rank: 2, bars: 3, notes: 6, modal: "1/8", intervals: [4, -2, -2, -2, 1], durations: ["1/8", "1/8", "1/8", "1/8", "1/8", "1/8"], contour: [1, -1, -1, -1, 1]}
+      - {rank: 3, bars: 2, notes: 5, modal: "1/8", intervals: [2, 2, -2, -2], durations: ["1/8", "1/8", "1/8", "1/8", "1/4"], contour: [1, 1, -1, -1]}
+    second_vs_first: {rhythm_differs: false, rhythm_differs_beyond_period: false, note_count_differs: false, contour_differs: true, contour_differs_over_overlap: true, modal_note_value_differs: false, rhythm_is_a_tiling: false}
+  - work: BWV 996
+    movement: 973
+    ordinal: 1
+    mode: minor
+    metre: "3/8"
+    movement_bars: 99
+    distinct_bar_shapes: 29
+    figures:
+      - {rank: 1, bars: 9, notes: 5, modal: "1/16", intervals: [0, -1, 1, -2], durations: ["1/8", "1/16", "1/16", "1/16", "1/16"], contour: [0, -1, 1, -1]}
+      - {rank: 2, bars: 9, notes: 3, modal: "1/8", intervals: [0, -1], durations: ["1/8", "1/8", "1/8"], contour: [0, -1]}
+      - {rank: 3, bars: 5, notes: 3, modal: "1/8", intervals: [-3, 3], durations: ["1/8", "1/8", "1/8"], contour: [-1, 1]}
+    second_vs_first: {rhythm_differs: true, rhythm_differs_beyond_period: true, note_count_differs: true, contour_differs: true, contour_differs_over_overlap: false, modal_note_value_differs: true, rhythm_is_a_tiling: false}

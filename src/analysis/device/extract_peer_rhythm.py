@@ -53,7 +53,7 @@ def _bar_start(notes: list[NoteRow], den: int) -> Fraction:
     """The bar's start offset: the MODE of each note's beat-arithmetic implied start
     (`offset - (beat-1) * beat_len`).
 
-    Unlike `extract_cell_vocab._bar_group_cell`, which demands every note agree and drops the
+    Unlike `cell_bar_shapes.bar_group_cell`, which demands every note agree and drops the
     bar otherwise, the peer profile keeps ornamented bars. A triplet or grace note lands off the
     16th beat grid and implies a spurious origin, but it is a handful of notes against a bar of
     clean 16ths, so the majority vote recovers the true start -- and dropping the whole bar

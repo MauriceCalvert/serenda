@@ -16,12 +16,8 @@ from fractions import Fraction
 
 import pytest
 
-from analysis.device.extract_cell_vocab import (
-    NoteRow,
-    _diatonic_level,
-    _MAJOR_STEPS,
-    mine_cells,
-)
+from analysis.device.cell_bar_shapes import MAJOR_STEPS, NoteRow, diatonic_level
+from analysis.device.extract_cell_vocab import mine_cells
 
 _Q = Fraction(1, 4)      # a crotchet, in whole-note units
 _E = Fraction(1, 8)
@@ -237,10 +233,10 @@ def check_diatonic_level_is_monotone_so_interval_signs_are_honest() -> None:
     because a non-monotone snap reports a descent as a repeat. REJECT: G-F#-E in C reads
     (-1, -1) under the floor and (0, -1) under a nearest-snap -- and a zero step is exactly
     what `_interesting` rejects downstream, so the wrong reading silently loses the cell."""
-    levels = [_diatonic_level(m, 0, _MAJOR_STEPS) for m in (67, 66, 64)]
+    levels = [diatonic_level(m, 0, MAJOR_STEPS) for m in (67, 66, 64)]
     assert [b - a for a, b in zip(levels, levels[1:])] == [-1, -1], (
         f"a chromatic passing note must not flatten the contour; got levels {levels}")
-    ladder = [_diatonic_level(m, 0, _MAJOR_STEPS) for m in range(48, 85)]
+    ladder = [diatonic_level(m, 0, MAJOR_STEPS) for m in range(48, 85)]
     assert all(b >= a for a, b in zip(ladder, ladder[1:])), (
         "the level space must be monotone in midi, or interval signs are not honest")
 
@@ -248,8 +244,8 @@ def check_diatonic_level_is_monotone_so_interval_signs_are_honest() -> None:
 def check_the_tonic_sits_on_a_multiple_of_seven() -> None:
     """The level space is TONIC-ROOTED, which is what makes `anchor % 7 + 1` a scale
     degree. REJECT: a level space rooted on C would report degree 1 for E in E minor."""
-    assert _diatonic_level(64, 4, _MAJOR_STEPS) % 7 == 0, "E is degree 1 in E major"
-    assert _diatonic_level(60, 0, _MAJOR_STEPS) % 7 == 0, "C is degree 1 in C major"
+    assert diatonic_level(64, 4, MAJOR_STEPS) % 7 == 0, "E is degree 1 in E major"
+    assert diatonic_level(60, 0, MAJOR_STEPS) % 7 == 0, "C is degree 1 in C major"
 
 
 def check_the_anchor_degrees_are_recorded_as_evidence() -> None:

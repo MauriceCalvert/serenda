@@ -1,20 +1,21 @@
 """The cell mine reads the SOPRANO, not the bass (operator ruling 2026-08-16, vm_migration.md S5.6g).
 
-A figure-cell vocabulary is the figure voice's cell. `mine_slice_cells` restricts the row read to
+A figure-cell vocabulary is the figure voice's cell. `slice_rows` restricts the row read to
 the highest-mean-pitch actuator, in SQL, so the pure `mine_cells` reducer never sees the
 accompaniment -- BWV 922's left-hand broken octave `[-7, 7, -7]` won its movement's modal vote
 under the old all-voice read because a toccata's right hand varies bar to bar while the bass
 oscillation is dead-regular.
 
-The row read is a SQL subquery inside `mine_slice_cells`; this fixture stands up a minimal
-`vNoteStrict` and asserts the subquery keeps only the top voice. It mirrors the query verbatim, so
-a change to the mine's selection that dropped the restriction fails here.
+The row read is a SQL subquery inside `slice_rows` (which `mine_slice_cells` calls); this
+fixture stands up a minimal `vNoteStrict` and asserts the subquery keeps only the top
+voice. It mirrors the query verbatim, so a change to the mine's selection that dropped
+the restriction fails here.
 """
 from __future__ import annotations
 
 import sqlite3
 
-# The soprano-restricting row read, VERBATIM from `extract_cell_vocab.mine_slice_cells`.
+# The soprano-restricting row read, VERBATIM from `extract_cell_vocab.slice_rows`.
 _ROW_READ = (
     "SELECT actuator, bar, beat, Offset, midiNote FROM vNoteStrict "
     "WHERE movement = ? AND junk_reason IS NULL AND bar IS NOT NULL "

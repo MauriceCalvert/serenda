@@ -14,7 +14,7 @@ import statistics
 
 # Admission floor for the DENSITY population: a movement must sound BOTH voices together in at
 # least this many bars for its per-piece onset ratio to be a rate rather than an accident. It
-# is the engine's own minimum piece length (`extract_cell_vocab._MIN_CELL_BARS`).
+# is the engine's own minimum piece length (`cell_bar_shapes.MIN_CELL_BARS`).
 MIN_TWO_VOICE_BARS: int = 8
 
 # The DENSITY CURVE's resolution, in equal position bins across a movement's two-voice bars.

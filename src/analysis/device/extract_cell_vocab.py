@@ -22,7 +22,7 @@ bucket, i.e. an actual Bach statement rather than an average of several.
 What a movement contributes, and what it cannot:
 
   * a movement contributes its modal bar-cell only when the source STATED it in at least
-    `_MIN_CELL_BARS` distinct bars -- a through-composed prelude has no invariant cell and
+    `MIN_CELL_BARS` distinct bars -- a through-composed prelude has no invariant cell and
     contributes NOTHING, which is counted in the report rather than smoothed over. The
     floor is a bar COUNT and deliberately not a coverage ratio: measured across the slice a
     30% ratio is a LENGTH filter, not an invariance one (all five movements over 120 bars
@@ -39,8 +39,11 @@ What a movement contributes, and what it cannot:
     per cell but not yet consumed: `GestureCell` carries intervals + durations only, and
     widening it is a spin-machinery change this mine must not smuggle in.
 
-Pure core over plain rows + a thin DB reader (`mine_slice_cells`), so every property is
-testable without a corpus. Movements are excluded loud-and-counted, never silently: no
+The bar-cell READ -- the statement reduction, the diatonic level space, the grid refusal
+and the (contour, rhythm) bucket -- is `analysis.device.cell_bar_shapes`, shared with the
+figure INVENTORY (#0508) so a movement's rank-1 shape here and its first figure there are
+one reading. Pure core over plain rows + a thin DB reader (`mine_slice_cells`), so every
+property is testable without a corpus. Movements are excluded loud-and-counted, never silently: no
 catalogue key, metre changes mid-movement, or no admissible bars.
 """
 from __future__ import annotations
@@ -49,33 +52,13 @@ import sqlite3
 from dataclasses import dataclass
 from fractions import Fraction
 
-# A figure-bearing bar-group needs at least this many sounding notes: two notes carry one
-# interval, which any accompaniment matches; three is the smallest spinnable shape.
-_MIN_CELL_NOTES: int = 3
+from analysis.device.cell_bar_shapes import GRID_DENOMINATOR, NoteRow, movement_shapes
+
 # Admission floor for the modal cell: the source must have STATED it in at least this many
 # distinct bars (module docstring -- a count, never a coverage ratio, and eight because it
-# is the engine's own minimum piece length).
-_MIN_CELL_BARS: int = 8
-# Mined IOIs must land on the legal note-carry grid (LEGAL_GRID is 1/32): a duration with a
-# larger denominator is an unquantised triplet/ornament residue this vocabulary refuses.
-_GRID_DENOMINATOR: int = 32
-# Sub-bar statement reduction: try the largest statement count first so the smallest
-# repeating statement wins (a bar stating a quarter-bar figure four times is that figure).
-_STATEMENT_COUNTS: tuple[int, ...] = (4, 3, 2)
-
-# The major/minor scale semitone sets, index = diatonic level within the octave.
-_MAJOR_STEPS: tuple[int, ...] = (0, 2, 4, 5, 7, 9, 11)
-_MINOR_STEPS: tuple[int, ...] = (0, 2, 3, 5, 7, 8, 10)   # natural minor (L007)
-
-
-@dataclass(frozen=True)
-class NoteRow:
-    """One non-junk note as the miner reads it: actuator + bar/beat + offset + pitch."""
-    actuator: int
-    bar: int
-    beat: float
-    offset: Fraction
-    midi: int
+# is the engine's own minimum piece length). Read by the figure INVENTORY too, which asks
+# the same question of the SECOND figure, so the two floors cannot drift apart.
+MIN_CELL_BARS: int = 8
 
 
 @dataclass(frozen=True)
@@ -100,89 +83,6 @@ class CellVocab:
     excluded: dict[str, int]           # reason -> movement count
 
 
-def _steps_of(mode: str) -> tuple[int, ...]:
-    """The mode's scale-step semitone offsets. The corpus states only major and minor
-    through `stated_key` (anything else -- 'C Dorian', 'A major / G major' -- is not one
-    clean key and never reaches here), so an unknown mode is a divergence, not a case."""
-    assert mode in ("major", "minor"), (
-        f"unknown mode {mode!r}: analysis.io.corpus_key states only 'major' or 'minor'. "
-        f"If the corpus gained a mode, this mine needs its scale, not a default.")
-    return _MINOR_STEPS if mode == "minor" else _MAJOR_STEPS
-
-
-def _diatonic_level(midi: int, tonic_pc: int, steps: tuple[int, ...]) -> int:
-    """The note's diatonic LEVEL in a tonic-rooted level space: 7 levels per octave,
-    level % 7 == 0 on the tonic. Chromatic notes FLOOR to the scale tone below (monotone
-    in midi, so interval signs stay honest: G-F#-E in C reads -1, -1). Snapping keeps the
-    STEP contour of a tonicised statement; it never invents a pitch downstream -- only
-    this mine's contour reading uses it."""
-    n = midi - tonic_pc
-    octave, r = divmod(n, 12)
-    idx = max(i for i, s in enumerate(steps) if s <= r)
-    return octave * 7 + idx
-
-
-def _bar_group_cell(
-    notes: list[NoteRow], den: int, num: int, tonic_pc: int, steps: tuple[int, ...],
-) -> "tuple[tuple[int, ...], tuple[Fraction, ...], int] | None":
-    """One (actuator, bar) group -> (intervals, durations, anchor_level), or None when the
-    group is not a clean monophonic figure statement (too few notes, a chord, an
-    off-grid duration, or bar/beat arithmetic that disagrees between its notes)."""
-    if len(notes) < _MIN_CELL_NOTES:
-        return None
-    notes = sorted(notes, key=lambda n: n.offset)
-    onsets = [n.offset for n in notes]
-    if any(b - a <= 0 for a, b in zip(onsets, onsets[1:])):
-        return None                               # a chord or zero IOI: not a figure line
-    beat_len = Fraction(1, den)
-    starts = {n.offset - Fraction(n.beat - 1).limit_denominator(_GRID_DENOMINATOR) * beat_len
-              for n in notes}
-    if len(starts) != 1:
-        return None                               # bar/beat arithmetic drifts: refuse
-    bar_end = next(iter(starts)) + Fraction(num, den)
-    if notes[-1].offset >= bar_end:
-        return None
-    # The statement's PERIOD is measured from the BAR LINE, never from the voice's first NOTE
-    # (#0311). A figure whose voice rests at the bar line -- BWV 846's soprano enters on slot 3,
-    # the bass minim and inner dotted-crotchet holding beneath it -- carries that rest as part of
-    # its rhythm, not padding. So the final duration is whatever makes the bar cell span the WHOLE
-    # bar: `Fraction(num, den) - onsets[-1] + onsets[0]` is the bar length minus the interior span
-    # (the absolute bar offset cancels in `onsets[0] - onsets[-1]`). Equivalently the last note's
-    # IOI wraps to the next statement's first onset, which by periodicity opens after the same
-    # leading rest -- so the bar cell's k statements are identical and `_reduce_statement` finds
-    # the period. Measured to `bar_end` alone the leading rest was dropped and the final group came
-    # up short by it, breaking the reduction -- the canonical C-major figure was emitted as a 7/8
-    # blob no metre can tile.
-    durations = ([b - a for a, b in zip(onsets, onsets[1:])]
-                 + [Fraction(num, den) - onsets[-1] + onsets[0]])
-    if any(d <= 0 or (_GRID_DENOMINATOR % d.denominator) != 0 for d in durations):
-        return None                               # off the 1/32 composition grid
-    levels = [_diatonic_level(n.midi, tonic_pc, steps) for n in notes]
-    intervals = tuple(b - a for a, b in zip(levels, levels[1:]))
-    return _reduce_statement(intervals, tuple(durations)) + (levels[0],)
-
-
-def _reduce_statement(
-    intervals: tuple[int, ...], durations: tuple[Fraction, ...],
-) -> tuple[tuple[int, ...], tuple[Fraction, ...]]:
-    """Reduce a bar to its repeating STATEMENT where one exists: k identical duration
-    groups whose interior intervals agree (the SEAM interval joining statements is free --
-    each statement re-anchors, exactly as the spin re-anchors). Largest k wins, so the
-    smallest genuine statement is emitted; a bar with no sub-bar period IS the cell."""
-    n = len(durations)
-    for k in _STATEMENT_COUNTS:
-        if n % k or n // k < _MIN_CELL_NOTES:
-            continue
-        m = n // k
-        if any(durations[i] != durations[i % m] for i in range(n)):
-            continue
-        interior = [tuple(intervals[j * m: j * m + m - 1]) for j in range(k)]
-        if any(g != interior[0] for g in interior[1:]):
-            continue
-        return interior[0], durations[:m]
-    return intervals, durations
-
-
 def mine_cells(
     *, rows_by_movement: dict[int, list[NoteRow]],
     meta_by_movement: dict[int, dict],
@@ -200,43 +100,15 @@ def mine_cells(
 
     for mid in sorted(rows_by_movement):
         meta = meta_by_movement[mid]
-        if meta["tonic_pc"] is None:
-            _skip("corpus states no clean home key")
+        by_shape = movement_shapes(rows_by_movement[mid], meta)
+        if isinstance(by_shape, str):
+            _skip(by_shape)
             continue
-        if meta["time_num"] is None:
-            _skip("no metre")
-            continue
-        if meta["metre_changes"]:
-            _skip("metre changes mid-movement")
-            continue
-        tonic_pc, mode = int(meta["tonic_pc"]), str(meta["mode"])
-        steps = _steps_of(mode)
-        num, den = int(meta["time_num"]), int(meta["time_den"])
-        groups: dict[tuple[int, int], list[NoteRow]] = {}
-        for row in rows_by_movement[mid]:
-            groups.setdefault((row.actuator, row.bar), []).append(row)
-        by_shape: dict[tuple, dict] = {}
-        for (_act, bar), notes in groups.items():
-            got = _bar_group_cell(notes, den, num, tonic_pc, steps)
-            if got is None:
-                continue
-            intervals, durations, anchor = got
-            if any(a == b == 0 for a, b in zip(intervals, intervals[1:])):
-                continue                # a repeated-note drone is no one's identity cell
-            signs = tuple((i > 0) - (i < 0) for i in intervals)
-            slot = by_shape.setdefault(
-                (signs, durations), {"bars": set(), "anchors": {}, "exact": {}})
-            slot["bars"].add(bar)
-            degree = anchor % 7 + 1
-            slot["anchors"][degree] = slot["anchors"].get(degree, 0) + 1
-            slot["exact"][intervals] = slot["exact"].get(intervals, 0) + 1
-        if not by_shape:
-            _skip("no admissible figure bars")
-            continue
+        mode, num, den = str(meta["mode"]), int(meta["time_num"]), int(meta["time_den"])
         (_signs, durations), best = max(
             by_shape.items(), key=lambda kv: (len(kv[1]["bars"]), kv[0]))
         bars = len(best["bars"])
-        if bars < _MIN_CELL_BARS:
+        if bars < MIN_CELL_BARS:
             _skip("no invariant cell (through-composed)")
             continue
         # The emitted shape is the MODAL real bar inside the bucket -- an actual statement
@@ -253,9 +125,14 @@ def mine_cells(
     return CellVocab(cells=tuple(cells), excluded=excluded)
 
 
-def mine_slice_cells(conn: sqlite3.Connection, movements: list[int]) -> CellVocab:
-    """The thin DB reader over `vNoteStrict` + `vMovement` + `tMovementMetre`, feeding the
-    pure mine. Junk notes and NULL-bar notes are excluded at the query.
+def slice_rows(
+    conn: sqlite3.Connection, movements: list[int],
+) -> "tuple[dict[int, list[NoteRow]], dict[int, dict]]":
+    """The thin DB reader over `vNoteStrict` + `vMovement` + `tMovementMetre`: the rows and
+    the metadata the pure mine reduces. Junk notes and NULL-bar notes are excluded at the
+    query. It is public because the figure INVENTORY (#0508) reduces the SAME rows to a
+    ranking rather than to one cell, and two answers about one slice must not come from two
+    spellings of "which notes".
 
     The home key comes from `analysis.io.corpus_key.stated_key` -- the ONE place that
     answers it (A007), catalogue before Tier 2 (operator ruling 2026-07-22) -- and its
@@ -291,7 +168,7 @@ def mine_slice_cells(conn: sqlite3.Connection, movements: list[int]) -> CellVoca
         # in SQL so `mine_cells` stays a PURE reducer over the rows it is given.
         rows_by_movement[mid] = [
             NoteRow(actuator=int(r[0]), bar=int(r[1]), beat=float(r[2]),
-                    offset=Fraction(str(r[3])).limit_denominator(_GRID_DENOMINATOR),
+                    offset=Fraction(str(r[3])).limit_denominator(GRID_DENOMINATOR),
                     midi=int(r[4]))
             for r in conn.execute(
                 "SELECT actuator, bar, beat, Offset, midiNote FROM vNoteStrict "
@@ -301,6 +178,12 @@ def mine_slice_cells(conn: sqlite3.Connection, movements: list[int]) -> CellVoca
                 "                GROUP BY actuator ORDER BY AVG(midiNote) DESC, actuator LIMIT 1) "
                 "ORDER BY actuator, bar, Offset", (mid, mid))
         ]
+    return (rows_by_movement, meta_by_movement)
+
+
+def mine_slice_cells(conn: sqlite3.Connection, movements: list[int]) -> CellVocab:
+    """The slice's invariant-cell vocabulary: `slice_rows` read, `mine_cells` reduced."""
+    rows_by_movement, meta_by_movement = slice_rows(conn, movements)
     return mine_cells(rows_by_movement=rows_by_movement, meta_by_movement=meta_by_movement)
 
 
