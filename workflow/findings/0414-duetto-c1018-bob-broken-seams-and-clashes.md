@@ -6,6 +6,7 @@ disposition: open
 scope: counterpoint.arpeggiate, episode.render_certified_arpeggio, episode.render_certified_exchange, episode.render_repetition, register_authority
 rules: [L004, R015, D012]
 blocked_by: []
+assignee: operator
 ---
 
 # Bob finds duetto C/1018 broken at two exchange seams and two clash-dense bars

@@ -6,6 +6,7 @@ disposition: open
 scope: cadence.final_seat + cadence_gesture_render (the retrieved final's shared octave seat; corrected 2026-09-21 -- the BASS half is BUILT and the TREBLE half is unbuilt and outside Bach's whole range. planner.cadence_planner_octaves._bass_octave_seating, the original scope, is done: the template close grounds on its ROOT inside the planned band. Absorbs #0416 and #0407)
 rules: [R014]
 blocked_by: []
+assignee: operator
 ---
 
 # The final close's bass drops up to 22 semitones into its first note

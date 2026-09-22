@@ -6,6 +6,7 @@ disposition: open
 scope: planner.entry_planner_lines, planner.entry_planner_build
 rules: [L004]
 blocked_by: []
+assignee: operator
 ---
 
 # A lower-voice-led entry seats its countersubject from the lead's first pitch alone

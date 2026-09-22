@@ -6,6 +6,7 @@ disposition: open
 scope: planner.register_script_costs._material_span (the imitative EPISODE span), register_authority.md S3
 rules: [L003]
 blocked_by: []
+assignee: operator
 ---
 
 # The episode half of the register plan is still the placeholder, so every entry/episode seam is measured between two different conventions
