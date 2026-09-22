@@ -172,8 +172,7 @@ def _raw_fig_notes(
     anchors = rotation_anchors(
         base_pos=fig_base, up_reach=bf.up, down_reach=bf.down,
         inst_low=bf.fig_inst.sounding_low, inst_high=bf.fig_inst.sounding_high, pos_midi=bf.pos_midi,
-        figure_is_bass=bf.figure_is_bass, slot=slot, cell=bf.cell,
-        opens_on_root=bf.opens_on_root,
+        figure_is_bass=bf.figure_is_bass, slot=slot, opens_on_root=bf.opens_on_root,
     )
     return spin_bar_figure(
         cell=bf.cell, anchors=anchors, base_pos=fig_base, bar_start=bf.bar_start,

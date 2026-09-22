@@ -463,3 +463,75 @@ bend) is untouched.
   the reason every edit in that script now asserts its own match.
 - Not landed: the screen. `237245a7a` holds it; the octave-blind version is not committed because
   it is refuted by the quantifier, not by the octave rule it implements.
+
+## 2026-09-22, THIRD BUILD: the anchor lever works, gains 0.041 of a 0.327 gap, and the EAR names a fourth root
+
+The operator ruled the mechanism down to the anchor rotation. Built, measured, and **not landed**.
+Preserved at **`cb8516a60`**.
+
+### What it does, and it is the right shape
+
+`spun_anchor_states.kept_anchors` DROPS the anchors from which the cell cannot state its chord,
+never below `_MIN_ROTATION_ANCHORS = 2` -- the rotation exists so consecutive statements open on
+different chord tones, and trading that away would repair #0404 by reintroducing #0415.
+
+**It has to DROP, not merely order**, and that cost a build to learn: `spin_bar_figure` cycles
+through every anchor it is handed, so an unclean one left in the list still sounds, and
+`rotation_anchors` sorts the result ascending to keep the rising broken chord -- which discards
+any ordering. The first version preferred without removing and changed *nothing*: seven of eight
+seeds byte-identical, the share unmoved to three decimals.
+
+### The measurement
+
+Within-statement leap-bounded chord tones, six prelude seeds:
+
+| | C/1 | C/2 | C/3 | Bb/4 | G/5 | Eb/6 | pooled |
+|---|---|---|---|---|---|---|---|
+| master | -- | 0.606 | 0.841 | 0.524 | 0.600 | 0.286 | **0.616** |
+| anchor lever | -- | 0.636 | 0.841 | **0.762** | 0.600 | 0.286 | **0.657** |
+
+Bach is **0.943**. So the lever closes **0.041 of a 0.327 gap**. It is free -- note counts
+identical on all six, warnings neutral (one lost, one gained), 0 errors, no refusals -- and it is
+nowhere near enough.
+
+**Why it cannot do more, measured:** across four pieces there are only 38 rotations, and the
+rotation's reachable set is the three chord rungs nearest the seat. Two clean anchors are
+available in 23 of them, one in 12, **none in 3**. Where the floor binds, or where no reachable
+anchor is clean, the off-chord statement sounds regardless. The cell's interval shape puts a
+leap-bounded note on a non-chord degree *from every anchor it can reach* -- which only the DRAW
+could fix, and the draw is too coarse (the 1-in-42 quantifier, above).
+
+### Why it is not landed
+
+Blind Bob read the piece it moved most (`prelude Bb/4`, 0.524 -> 0.762) and **did not confirm the
+target fixed**. He names the chord unclear in eleven bars -- 1, 4, 7, 8, 9, 13, 14, 16, 18, 19, 20
+-- which is #0404's target area exactly. Under the fault-scoping rule that is not a pass, so the
+change ends.
+
+### AND HE NAMES THE ROOT, WHICH IS NONE OF THE THREE MECHANISMS TRIED
+
+> *"The cause is twofold -- **a static figure with a moving bass** (1, 4, 12), and, from 17
+> onward, no third voice and no figure."*
+
+That is not the cell's shape, not the anchor, and not the draw. It is the **bass walking under a
+figure that holds one chord**: bar 1's figure states Bb while the bass walks G-A-Bb, so beat 1
+sounds like G minor and beat 2 is a ninth. The figure is not failing to project ITS chord; the
+support voice is sounding a DIFFERENT one underneath it.
+
+He gives the second half too, and it belongs elsewhere: from bar 17 the running figure is
+abandoned for the last fifth of the piece -- *"a running-figure prelude that stops running before
+its cadence has thrown away its only idea at the moment it was needed."*
+
+**So #0404's title may be wrong in the same way its premise was.** "The figure does not project
+its chord" assumes the figure is the voice at fault. The ear says the two voices disagree, and
+names the bass. That is measurable without an ear -- for each bar, does the SUPPORT voice sound a
+chord tone of the slot the figure is spun over? -- and nobody has measured it. It should be the
+next thing done on this finding, before any fourth mechanism is proposed.
+
+### The three mechanisms tried, so none is re-proposed
+
+1. **Screen the cell at the draw, inside the feasibility sets** -- collapses figure variety onto
+   the octave-snap cell Bob refused (arpeggio 5 of 8 seeds -> 1, `(-7,7,-7)` 0 -> 3). `237245a7a`.
+2. **Screen the cell at the draw, cell only** -- 5 of 8 seeds refuse on `companion_admits`; and
+   octave-blind the filter passes vacuous cells and rejects a real arpeggio for 1 window of 42.
+3. **Drop unclean anchors at the rotation** -- safe, free, and worth 0.041 of 0.327. `cb8516a60`.

@@ -143,8 +143,7 @@ def _cell_positions(
 
 def rotation_anchors(
     *, base_pos: int, up_reach: int, down_reach: int, inst_low: int, inst_high: int,
-    pos_midi: PosMidi, figure_is_bass: bool, slot: HarmonicSlot, cell: GestureCell,
-    opens_on_root: bool = False,
+    pos_midi: PosMidi, figure_is_bass: bool, slot: HarmonicSlot, opens_on_root: bool = False,
 ) -> list[int]:
     """The chord-tone anchors the cell rotates through within a bar so consecutive
     statements open on DIFFERENT chord tones (a spinning broken chord, the 846 texture)
@@ -184,11 +183,6 @@ def rotation_anchors(
     TRIAD the derivation returns exactly {0, 2, 4} and the ladder is byte-identical; only a
     four-note chord gains a rung. The opening is unaffected by construction -- it targets a VALUE
     (`base_pos + _UPPER_FIGURE_OPENING`), not an index, so a new candidate cannot displace it."""
-    # Imported in the body because the two modules import each other: `spun_anchor_states` reads
-    # this module's `_cell_positions` and `_sounding_pc` so it judges what will actually sound,
-    # and this module asks it which anchors to keep. Same shape as the entry planner's own cycle.
-    from realizer.spun_anchor_states import kept_anchors
-
     rungs: frozenset[int] = chord_snap_offsets(
         slot=slot, base_pos=base_pos, pos_midi=pos_midi)
     cands: list[int] = []
@@ -203,8 +197,7 @@ def rotation_anchors(
     nearest: list[int] = sorted(set(cands), key=lambda p: (abs(p - base_pos), p))
     if not nearest:
         return [base_pos]
-    rising: list[int] = sorted(kept_anchors(
-        nearest=nearest, cell=cell, pos_midi=pos_midi, slot=slot))
+    rising: list[int] = sorted(nearest[:_MAX_ROTATION_ANCHORS])
     wanted: int = base_pos + figure_opening_offset(
         figure_is_bass=figure_is_bass, opens_on_root=opens_on_root)
     # Rotate the rising sweep to its opening chord tone -- the exact one where the compass admits
