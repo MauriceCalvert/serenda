@@ -68,13 +68,29 @@ split broken-chord against a line, against **21 of 23 (91.3 %)** in `invention C
 method, the duetti, and the draw/pool/filter answer are in #0496's `## Progress 2026-09-22 (axis 3
 measured)`.
 
-### THREE BRANCHES ARE HELD, NOT ABANDONED -- tips named because `git branch -D` takes the reflog
+### THREE BRANCHES ARE HELD -- and two of the three findings are now CLOSED (2026-09-22)
 
     s/f0417-close     470a50697   two-sided close seat: BUILT, gated, EAR-REFUSED on its bass
+                                  #0417 is CLOSED superseded. Its instrument was rescued to master
+                                  (tools/probe_close_band.py) BEFORE the closure, because it imports
+                                  nothing from the build -- so the branch now holds only the refused
+                                  build itself, and the sha is recorded in the Resolution.
     s/f0435-residue   2c3f6b2d2   entry seat fitted to the sounding line: EAR-REFUSED on its own bar 29
-    s/f0507-metre     a2a4179b9   #0508 half one: DO NOT MERGE, marked so by its author
+                                  #0435 is CLOSED wontfix. Same shape: the census instrument is on
+                                  master as tools/probe_lower_led_seam.py, the branch holds the
+                                  refused build.
+    s/f0507-metre     a2a4179b9   #0508 half one: DO NOT MERGE, marked so by its author.
+                                  #0508 is still OPEN; this one is genuinely live.
 
-None is stuck; each is a decision. `s/cello-wire` is another session's and is not yours.
+None is stuck; each is a decision. `s/cello-wire`, `s/cello-walk-hold` and `s/recorder-trio-atb`
+are other sessions' and are not yours.
+
+**THE PATTERN WORTH COPYING, twice today:** before closing a finding whose build was ear-refused,
+check whether its PROBE imports that build. `probe_close_band.py` did not -- only corpus readers,
+all on master -- so it was carried across as a file and its measurement is re-derivable in one
+command instead of dying with the branch. `probe_ours_close_floor.py` DOES import the build and
+cannot be rescued that way. The check is one grep and it is the difference between a durable corpus
+fact and a number in an archived document.
 
 Branches survive as refs. What follows is the part that does not.
 
@@ -526,6 +542,18 @@ is refused by the design.
   Bach's (3.6/25.8/70.6 against 2.8/25.7/71.5) — it would move a number AWAY from him.
 - **#0415**: the ruling's own line — a census refuted it, 72 → 68 pairs, 28 removed but **24 created**.
 - **#0425**: judging final legality on the landing voices re-admits **zero** of 67 dropped gestures.
+- **#0411 (2026-09-22)**: gating `spell_line`'s pass 2 on its own slot's licence, to stop it minting
+  an unwarranted raised 6th. It WORKS -- `duetto G/1007` goes 1 error to 0 and a twelve-piece batch
+  is clean -- and it is refuted twice over. First, pass 2 is CONTRACTED by two dedicated tests, one
+  of which builds the V of A minor and asserts an F# in a slot warranting only G, so the tree
+  contracts the speller to mint exactly what it contracts the checker to fault. Second and
+  decisive, **the corpus is 9:1 against it**: of 10,763 melodic steps approaching the raised 7th
+  from the 6th degree, Bach raises the 6th in **90.2%** (`tools/probe_melodic_augmented_second.py`,
+  11,794 minor key areas). Deleting pass 2 puts the engine on the 9.8% case 100% of the time.
+- **#0411, same day**: relying on L010's FIGURAL amendment to license the melodic 6th. Refuted by
+  construction, not by sampling: a figural chromatic must step by a SEMITONE to a licit tone, and
+  pass 2 exists to make the step a WHOLE TONE. The interval it is built to produce is the one that
+  disqualifies it from the only licence available.
 
 ---
 
@@ -575,7 +603,35 @@ hold BWV 873's fugue on the old reading, with a header stating the now-fixed def
 - **`tests/solo_line_line_test.py` ships 11 real failures and that is CORRECT** — five checks were
   green over a population of ZERO and three died of a `ZeroDivisionError` shipping none of the input
   they reject. It gates the CELL path, which does not compose. Cannot go green without S5.
-- **`tests/solo_line_weave_test.py` ships 2 failures**, both `[1009-F]`, both pre-existing.
+- **`tests/solo_line_weave_test.py` ships 4 failures as of 2026-09-22**, not 2 and not 3. Two
+  `[1009-F]` are long-standing. `check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]`
+  fails by 0.0073 after #0491's ruled re-derivation (it failed by 0.0110 before), and the band is
+  KEPT as derived per the ruling. The fourth,
+  `check_the_strands_sit_on_the_slots_the_model_gives_them[1007-C]`, went green to red when the
+  narrower band exposed a PRE-EXISTING mismatch: `_strand_slots` draws ONE slot weighted by eight
+  `bass_share` values that sum to **1.368**, so slot 0 can realise at most 0.579/1.368 = **0.423**
+  of single-strike windows whatever its marginal says. Master's own row gives 0.379 against a floor
+  of 0.416 -- the gap predates the work and the wider band hid it. **Do not close it by moving a
+  share.**
+- **`spell_lines`' false-relation suppression is UNIT-scoped while a false relation is
+  SLOT-scoped** (found 2026-09-22, NOT filed -- ask him first). Nine independent call sites --
+  `cadence_render_pipeline`, `emission/emit`, `entry_renderer_register`, `episode/render_finalise`,
+  `episode/pseudo_third`, `exordium_span_assembly`, `weave_alteration`, plus `spell_line` direct in
+  `canon_bass` -- each spelling only the voices of its OWN unit, so two voices in one slot but two
+  units are never compared. `pseudo_third.py:150` passes a SINGLE line, making its cross-voice
+  suppression vacuous by construction. Meanwhile `piece_checker_chromatic.py:28` says *"Generation
+  prevents these (spell_lines coordination)"* -- asserting a coordination the architecture does not
+  deliver. **A piece can be clean BY ACCIDENT**: `duetto G/1007` was, because an unwarranted raise
+  in one voice happened to agree with a warranted one in another.
+- **`cell_transforms._ORNAMENT_NOTE_VALUE` is 1/16 while `ornament_cell`'s docstring says the
+  mordent's first two notes are "at 32nds"** -- code and doc disagree by a factor of two, and it was
+  left rather than guessed. The plausible story is the same subject-lattice conflation repaired in
+  `can_subdivide` beside it, but changing an ornament's note values changes composed music. Wants
+  the ear or whoever wrote the 926-family derivation.
+- **`data/mined/cello_preludes/` is now stamp-split**: `strands.yaml` carries the 2026-09-21 corpus
+  stamp after #0491's re-mine while `census.yaml`/`voices.yaml` still carry 09-17, so
+  `mine_cello_prelude_surface.py` will REFUSE to reduce them (`_check_inputs`). `surface.yaml` is
+  unchanged and nothing composed reads a stamp. Completing the slice re-mine is #0405/#0523's item.
 - **`tools/compose_run.py:203`** sizes its pool at `min(seeds, cpu_count)`; many concurrent composes
   break the pool and it reports **every seed FAILED**. Use `--workers 2`.
 - **`analysis.io.ornament_collapse.beat_length`** restates the beat formula a third time. It AGREES
