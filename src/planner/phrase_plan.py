@@ -23,7 +23,10 @@ the end of the phrase, and everything that makes it audible is machinery that al
 
 * an authentic close is a degree-5 slot resolving down a fifth into a tonic-function slot, which
   `harmonic_planner_resolve._should_force_dominant` upgrades to a TRUE dominant -- so the raised
-  leading tone arrives with no decoration and no help;
+  leading tone arrives with no decoration and no help. Since L010's amendment (2026-09-22, #0411)
+  a degree-5 slot in a MINOR local key is upgraded whether or not it resolves, so in minor the
+  leading tone is no longer what distinguishes the close from the slots around it -- the ROOT
+  motion is;
 * a `2 -> 5` close blooms a secondary dominant through
   `harmonic_planner_dominant._apply_sequence_applied_dominants` on the device-schedule path.
 

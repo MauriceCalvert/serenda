@@ -263,3 +263,116 @@ source's rhythm note for note, and `_figure_slots` excludes the panels that woul
 `diminish_cell` and `augment_cell`; `subdivide_cell` and `ornament_cell` do change rhythm and are
 unexplored. The corpus question comes first and needs no ruling: **does Bach's second figure in a
 prelude differ from his first in rhythm, in note count, or only in contour?**
+
+## Progress 2026-09-22 (drain triage) -- the ruled rhythm axis is blocked by ONE expression, and the corpus instrument it needs does not exist
+
+**What this finding is about now.** Not "the octave cell is wrong" and not "the companion is too
+similar" -- the ruling refused dropping the cell and closed the contour axis. It is now exactly two
+things: (a) the 2026-09-21 ruling's FIRST sentence, *the long note takes the consonance*, which is
+built NOWHERE at master, and (b) the 2026-09-22 ruled RHYTHM axis, which cannot be reached because
+one expression in `companion_admits` rejects the only rhythm-enriching derivation categorically, by
+construction, and because the corpus measurement that licenses replacing it has no instrument.
+Every claim below was read out of this tree; nothing is carried over on report.
+
+**The head still stands, verified.** The cell Bob named is live in the pool:
+`data/grammars/device_schedule/motion_preludes_cells.yaml:136-139` -- source BWV 922/1, `intervals:
+[-7, 7, -7]`, `durations: [1/16, 3/16, 1/16, 3/16]`. The short-long alternation IS the snap, so
+claim 2 (which member of the pair carries the length) is a property of this row and not an
+interpretation of it. Half one is unbuilt at master: `grep -rn heard_against_the_chord src/ tools/
+tests/` returns nothing.
+
+**Built, and where.**
+
+* Half two is on master, `86d188265` *"feat(#0508): the companion is a SECOND figure at last"*
+  (`git merge-base --is-ancestor 86d18826 master` passes), with `0101b10b1` recording its
+  refutation. Concretely: `companion_admits` at `src/composition_model/device_schedule_seat.py:100`
+  (the rule itself is the three lines at `:155-157`); `_figure_slots` at `:160`, calling
+  `phase_figure_slots` (`src/planner/figure_slot_schedule.py:69`) so parity runs across the PIECE;
+  `draw_derived_companion`'s `prefer` hook (`src/planner/cell_derivations.py:52-79`) wired to
+  `is_bland` (`src/composition_model/device_schedule_cells.py:114`) at `device_schedule_seat.py:281`.
+* Half one is held, ONE commit, `a2a4179b90db7a5a8d7d0759f06cc8c2fcda88c6` on branch
+  `s/f0507-metre` (`git log --oneline master..a2a4179b9` is exactly that one line). **That sha is
+  the only durable record** -- `git branch -D` takes the branch reflog with it. Its own subject says
+  DO NOT MERGE, and the 2026-09-22 ruling says it is rebuilt, never revived. Do not diff it against
+  master to judge it: master has moved far past its base, so `git diff master a2a4179b9` shows 196
+  files and is meaningless -- read `git show a2a4179b9`.
+
+**The ruled rhythm axis is blocked by one expression, and it was built to be.** `companion_admits`
+is `n = min(len(cell.intervals), len(head.intervals))` then `_contour(cell)[:n] !=
+_contour(head)[:n]` (`device_schedule_seat.py:155-157`). `subdivide_cell` returns
+`intervals=cell.intervals + (direction,)` (`src/planner/cell_transforms.py:197`) -- the source
+intervals are untouched and one is appended. So for any subdivision `n == len(head.intervals)` and
+the two contour prefixes are IDENTICAL: `turns_over` is False for every cell in every pool, always,
+with no data dependence. This is not a threshold that can be widened; it is an identity. And it is
+deliberate: the finding's own second refuted rule was faulted precisely for ADMITTING `(-7, 7, -7,
+1)`, which is this head subdivided. **The rule now named as the blocker was adopted because it
+blocks exactly the transform the later ruling names as the live axis.**
+
+Measured from the committed pools, read-only, no compose: `can_subdivide`
+(`cell_transforms.py:172-177`, last duration >= 1/8) is true for **24 of 37** cells in
+`motion_preludes_cells.yaml` and **11 of 21** in `preludes_cells.yaml`, so `derived_companions`
+(`cell_derivations.py:36-44`) offers 70 subdivisions pool-wide (35 heads x `sub+`/`sub-`) and the
+gate rejects **70 of 70**.
+
+**Triage's framing is too strong and is corrected here: the gate does not forbid rhythm outright.**
+Every other verb keeps the source rhythm by explicit construction -- `invert_cell`
+(`cell_transforms.py:99-101`), `step_run` (`:144-155`, `durations=cell.durations`), `lift_rest`
+(`:74-83`), `drop_anchor` (`:86-96`) -- but `retrograde_cell` (`:104-106`) routes through
+`thematic_transform.retrograde` (`src/planner/thematic_transform.py:125-138`), which REVERSES the
+duration list. For a cell whose durations are not palindromic that is a real rhythm change, and it
+already passes the gate. Measured on the pools: durations are palindromic for **25 of 37** and **12
+of 21** cells, for which retrograde is no rhythm change -- but the finding's own head is one of the
+minority. `(-7, 7, -7)` retrogrades to intervals `(7, -7, 7)` (contour turns over at every
+position) with durations `[3/16, 1/16, 3/16, 1/16]` -- the snap phase-flipped to long-short -- and
+`cell_currency` (`src/composition_model/device_schedule_currency.py:50-60`) is the MODAL duration,
+so the currency conjunct passes on an unchanged multiset, and `is_bland` is False so the `prefer`
+rank keeps it. So a rhythm-phase companion is reachable TODAY for this head, without touching the
+gate. That is the cheapest available experiment and nobody has run it.
+
+**A latent defect found while verifying, not yet reached by any caller.** `can_subdivide` tests the
+SUBJECT lattice floor (`cell.durations[-1] >= _GRID_UNIT * 2`, `_GRID_UNIT = 1/16` from
+`sg_constants_tables.SLOTS_PER_WHOLE_NOTE = 16`), and `subdivide_cell` then halves that last note.
+A dotted quaver last note (3/16) clears the floor and halves to **3/32**, which
+`common/constants_duration.py:44-52` excludes from `VALID_DURATIONS` on purpose (its own note at
+`:53-58`: "the DOTTED semiquaver (3/32) is deliberately still absent"). This is #0195's exact trap,
+which `can_diminish` was fixed for by delegating to `VALID_DURATIONS`
+(`cell_transforms.py:126-134`) and which `cell_transforms.py:42-44` already names in a comment
+without the guard acting on it. Four pool cells carry a 3/16 last note (2 in each pool). It is
+harmless only because the contour gate makes `sub+`/`sub-` unreachable -- **the moment the rhythm
+axis opens that gate this becomes a live off-grid bug**, so `can_subdivide` must be re-based on
+`VALID_DURATIONS` in the same change, not after it.
+
+**Two citations in this file name things that do not exist; do not send a session after them.**
+`sequence_cell` (lines 229 and 261 above, and repeated at `device_schedule_seat.py:147`) is not
+defined anywhere in `src/` -- `grep -rn sequence_cell` returns only those three prose hits. And
+`ornament_cell` IS built (`cell_transforms.py:159-169`) but is absent from `derived_companions`;
+its only consumer is `derivation_scheduler._new_idea_cell`
+(`src/planner/derivation_scheduler.py:79`), and that module has no importer in `src/` or `tools/` --
+only `tests/prelude_derivation_test.py:18`. It is an island, not a precedent.
+
+**Genuinely open, and the smallest correct next step.**
+
+1. The ruled corpus measurement, FIRST, and it needs a new instrument. Nothing under `data/mined/`
+   records more than one figure per source movement: `data/mined/preludes/cell_vocabulary.yaml` is
+   21 cell rows over 21 distinct sources (catalogue numbers 1006, 807, 808, 810, 811, 846, 846a,
+   847, 848, 850, 862, 869, 872, 879, 884, 887, 893, 924a, 926, 930, 996 -- one each), and
+   `gesture_grammar.yaml` is aggregate only (`pieces: 34`; keys `marginals`, `succession`,
+   `conversation`, `imitation`). The extraction to extend is `tools/corpus/build_prelude_cells.py`
+   with `analysis/device/prelude_suitability.is_prelude_suitable` (`:72`). It must emit a per
+   movement figure INVENTORY, then report n/n on: does the second figure differ in duration
+   sequence, in note count, or only in contour?
+2. Only if (1) licenses rhythm: replace or conjoin the single expression at
+   `device_schedule_seat.py:155-157` with a term over `cell.durations`, re-base `can_subdivide` on
+   `VALID_DURATIONS`, and only then add `("orn", ornament_cell(cell=head))` to `derived_companions`.
+   Keep `draw_derived_companion`'s L021 assert (`cell_derivations.py:74-78`): a rhythm term that can
+   empty the pool must throw, never fall back.
+3. Independently of both: half one, REBUILT from the ruling and not revived from `a2a4179b9`.
+
+**Blockers that are not engineering.** (i) `canonical.db` is main-checkout only and gitignored --
+present at the main checkout, absent from this worktree's `corpus/` (which holds only `barok.sql`,
+`samples/`, `subjects/`), so step 1 runs from the main checkout or not at all. (ii) The ear:
+operator 2026-09-22, *"#0508 stays OPEN, and its axis has moved... The contour axis is closed... Do
+not propose a fourth contour rule."* Bob's named fault, *"one figure, never varied"*, is the
+acceptance test for any step 2, and he has already refused half two on it. (iii) Operator
+2026-09-22, *"`s/f0507-metre` (`a2a4179b9`) stays held and DO NOT MERGE. Half one is not to be
+merged; if it is ever wanted it is rebuilt, not revived."*

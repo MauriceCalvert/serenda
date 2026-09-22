@@ -44,11 +44,15 @@ about THIS engine rather than a disagreement with the corpus:
   `harmonic_grammar._closing_a_loop` exists at all), so a prolongation close would announce
   nothing and cost a repeat. Authoring 0.203 of closes as inaudible bar-repeats would be copying
   a number whose mechanism we do not have.
-* `5 -> 6` (deceptive, 15 events) -- `harmonic_planner_resolve._should_force_dominant` upgrades a
-  degree-5 slot to a true dominant only when the NEXT slot is a tonic-function root a fifth below.
-  Degree 6 is not, so a deceptive close here would sound its dominant WITHOUT the raised leading
-  tone: a step in the bass and no cadential signal whatever. The deceptive cadence needs a real
-  dominant to be deceptive about.
+* `5 -> 6` (deceptive, 15 events) -- omitted, and since 2026-09-22 omitted BY RULING rather than
+  by mechanism. The original reason was that `_should_force_dominant` upgraded a degree-5 slot only
+  when the next slot was a tonic-function root a fifth below, and degree 6 is not, so a deceptive
+  close would sound its dominant WITHOUT the raised leading tone -- a step in the bass and no
+  cadential signal whatever. **L010's amendment (#0411) voids that reason in MINOR**, where the
+  degree-5 slot now carries its leading tone unconditionally, so a minor deceptive close WOULD be
+  deceptive about a real dominant. The operator ruled the widening out anyway and with a
+  measurement: of Bach's twelve minor degree-5 chords moving to degree 6, 7 are raised and 5
+  natural (58%), BELOW the 75% base rate. **Do not add `5 -> 6` to this menu.**
 
 What remains is audible in this texture without a single note of cadential decoration, which is
 what law D017 asks for: an interior close must be light, elided, and must never halt the running

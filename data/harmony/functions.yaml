@@ -1,9 +1,12 @@
 # Harmonic function of each diatonic root degree (A003: rules are
 # data). Consumed by src/planner/harmonic_planner_functions.py. Function
 # vocabulary: T (tonic), PD (pre-dominant), D (dominant). The numeral
-# is the diatonic name; a D-function slot that actually RESOLVES (or
-# is a cadence/prep dominant) is upgraded to a true dominant chord by
-# the planner (major third, numeral "V") per v1_2_plan OD-1/B2.
+# is the diatonic name; a degree-5 D-function slot is upgraded to a true
+# dominant chord by the planner (major third, numeral "V") per v1_2_plan
+# OD-1/B2 -- in MINOR unconditionally (L010 as amended 2026-09-22, #0411:
+# a minor key area's dominant carries its leading tone whether or not it
+# resolves down a fifth), in MAJOR when it RESOLVES or is a cadence/prep
+# dominant. The minor degree-7 VII is the subtonic and is NOT upgraded.
 major:
   1: {numeral: I,    function: T}
   2: {numeral: ii,   function: PD}

@@ -1,11 +1,12 @@
 """Resolve pass: proto slots -> HarmonicSlots.
 
 Each Proto becomes a HarmonicSlot with chord pcs, raised pcs and a numeral.
-A diatonic degree-5 D slot is upgraded to the true dominant when it resolves
-down a fifth into a T slot (B2: the leading tone exists where the dominant
-functions). Hoisted out of harmonic_planner (M008); the force-detection and
-the chord selection are split into keyword-only helpers so the loop stays
-under the M008 function cap.
+A diatonic degree-5 D slot is upgraded to the true dominant (B2: the leading
+tone exists where the dominant functions) -- in MINOR unconditionally, and in
+MAJOR when it resolves down a fifth into a T slot. The minor half is L010 as
+amended 2026-09-22 (#0411); see `_should_force_dominant`. Hoisted out of
+harmonic_planner (M008); the force-detection and the chord selection are split
+into keyword-only helpers so the loop stays under the M008 function cap.
 
 **This is where chord QUALITY is decided** (S18, #0290). The diatonic branch
 used to take `triad_pcs` unconditionally -- one quality per degree, which is
@@ -44,6 +45,9 @@ _FUNCTION_NAMES: dict[str, str] = {
 # branches do not draw -- see `_resolve_chord` -- but Q3 still has to know what they
 # played, or the chord after one could repeat it.
 _DOMINANT_BRANCH_QUALITY: str = "major"
+# The mode whose plain diatonic degree-5 triad does NOT contain its own leading tone, so
+# the upgrade below is the only thing that can give a minor key area's dominant one.
+_MINOR: str = "minor"
 
 
 @dataclass(frozen=True)
@@ -69,21 +73,46 @@ def _should_force_dominant(
     table: dict[str, dict[int, tuple[str, str]]],
     function: str,
 ) -> bool:
-    """True when a diatonic degree-5 D slot resolves down a fifth into a
-    T slot -- the leading tone exists where the dominant functions (B2).
+    """True when a degree-5 D slot is a FUNCTIONING dominant, so B2 gives it its
+    leading tone.
 
-    A slot already flagged force_dominant stays forced; a secondary
-    dominant, a non-D function, a non-fifth degree, or a last slot never
-    upgrades."""
+    A slot already flagged force_dominant stays forced; a secondary dominant, a
+    non-D function or a non-fifth degree never upgrades here.
+
+    **In a MINOR local key the upgrade is UNCONDITIONAL** -- L010 as amended by
+    the operator on 2026-09-22 (#0411): a minor key area's dominant carries its
+    leading tone whether or not it resolves down a fifth. The struck clause
+    ("a sequence-interior minor v that resolves nowhere is not a functioning
+    dominant and stays natural") is refuted by Bach's 15 Sinfonias, where a minor
+    key area of >= 3 bars sounds its own leading tone in 33 of 36 cases (91.7%)
+    while ours sounded it in 0, and where the raised degree is a property of the
+    station INTERIOR (91.7%) rather than of its boundary (6.1%) -- exactly what
+    the clause forbade. It is a CONSTANT and not a draw: no discriminator exists
+    (the successor chord, the position in the key area and the metric position
+    all fail) and "always raise" beat every conditional tested, 95/126 against
+    93/126. So do NOT re-introduce a successor condition here, and in particular
+    not the deceptive V -> VI -- measured at 58%, BELOW the base rate, and
+    explicitly outside the ruling.
+
+    In a MAJOR local key the plain diatonic degree-5 triad already IS the
+    dominant, so the mode test changes nothing there and the fifth-resolution
+    test below is unamended: the successor is a T slot a fifth below (V -> I).
+    A last slot in major therefore still never upgrades.
+
+    Degree 7 is D-function in both modes and is NOT touched: the ruling names the
+    minor key area's DOMINANT, and the minor VII is the subtonic."""
     p: Proto = proto
     if (
         p.force_dominant
         or p.secondary_target is not None
         or function != "D"
         or p.root_degree != 5
-        or i + 1 >= len(protos)
     ):
         return p.force_dominant
+    if parse_key(key=p.local_key)[1] == _MINOR:
+        return True
+    if i + 1 >= len(protos):
+        return False
     nxt: Proto = protos[i + 1]
     nxt_mode: str = parse_key(key=nxt.local_key)[1]
     nxt_function: str = table[nxt_mode][nxt.root_degree][1]
@@ -91,7 +120,10 @@ def _should_force_dominant(
     nxt_root_pc: int = natural_scale_pcs(
         key=nxt.local_key,
     )[nxt.root_degree - 1]
-    return nxt_function == "T" and nxt_root_pc == (root_pc + 5) % 12
+    # 5 semitones above a pc IS the pc a fifth below it -- the same coordinate fold
+    # _drawn_chord justifies below.
+    fifth_below: int = (root_pc + 5) % 12  # lawcheck: L028 pitch-class wrap
+    return nxt_function == "T" and nxt_root_pc == fifth_below
 
 
 def _next_authored_quality(
@@ -216,9 +248,10 @@ def resolve_protos(
 ) -> list[HarmonicSlot]:
     """Proto slots -> HarmonicSlots with chord pcs, raised pcs, numerals.
 
-    A diatonic degree-5 D slot is upgraded to the true dominant when it
-    resolves down a fifth into a T slot (B2: the leading tone exists
-    where the dominant functions).
+    A diatonic degree-5 D slot is upgraded to the true dominant (B2: the
+    leading tone exists where the dominant functions): in a MINOR local key
+    unconditionally (L010 as amended 2026-09-22, #0411), in a MAJOR one when
+    it resolves down a fifth into a T slot.
 
     With `quality` (S18) each diatonic slot DRAWS its quality from the mined
     table instead of taking the one diatonic triad its degree implies; without

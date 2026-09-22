@@ -35,11 +35,14 @@ Slot assignment by bar owner:
   of V.
 
 A D-function slot carries the true dominant chord (major third =
-leading tone) only where the dominant FUNCTIONS: cadences, preps,
-secondary dominants, and slots resolving down a fifth into a T slot.
-Sequence-interior minor v keeps its natural third -- B2 licenses the
-leading tone where dominant function holds, and a passing sequence
-step is not a functioning dominant.
+leading tone) where the dominant FUNCTIONS: cadences, preps, secondary
+dominants, and slots resolving down a fifth into a T slot -- plus, since
+L010's amendment (2026-09-22, #0411), EVERY degree-5 slot in a MINOR
+local key, whether or not it resolves. A sequence-interior minor v no
+longer keeps its natural third: Bach's minor key areas sound their own
+leading tone 33 of 36 times (91.7%) and the raise is a property of the
+station's interior, not of its cadential edge. In MAJOR nothing changed
+-- the plain degree-5 triad already is the dominant there.
 
 The builder is split across cohesive siblings (M008): the function table
 (harmonic_planner_functions), the proto type (harmonic_planner_proto), the

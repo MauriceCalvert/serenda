@@ -2,7 +2,7 @@
 id: 515
 slug: the-episode-span-still-claims-a-window-its-material-does-not-occupy
 severity: medium
-disposition: open
+disposition: superseded
 scope: planner.register_script_costs._material_span (the imitative EPISODE span), register_authority.md S3
 rules: [L003]
 blocked_by: []
@@ -421,3 +421,100 @@ ruling routes around rather than retries.
 
 **READY FOR CODE**, with the scope question first. See `workflow/continue_code_drain.md` section
 3b for the full re-measurement this ruling answers.
+
+
+## Resolution 2026-09-22 -- SUPERSEDED. The title names a symbol that does not exist.
+
+**`planner.register_script_costs._material_span`, this finding's own `scope:` line, is not in the
+tree.** `grep -rn "_material_span" src/ tests/ tools/` returns nothing; the module has
+`_episode_span` and `annotation/build_running.py` has `_episode_spans`. So the thing the title
+says "still claims a window its material does not occupy" cannot be pointed at, and the premise is
+refuted in the strongest available way -- not by a better measurement, but by the code it names
+being gone.
+
+**The route is gone with it.** `register_script_costs._episode_span` (:115-146) builds its
+candidates and windows from `episode_bands(...)`, not from `voice_candidates(reach=_DEFAULT_REACH,
+...)`. `_DEFAULT_REACH` survives at exactly ONE live call site in the whole of `src/` --
+`register_script_costs.py:108`, inside `_figuration_bars`, for the walk voice -- and its own
+comment says so.
+
+### What was built, with shas, so the measurement is not lost
+
+- `23761dcc1` -- *an episode's register window is its BAND, not its skeleton*: episode notes
+  outside the plan's own window **65% -> 35%**.
+- `dd6564ed3` -- *the episode band keeps its own place instead of being re-centred on its root*:
+  `episode_band_seats.band_seats` anchors the band at the root nearest its centre and octave-shifts
+  it, so at the anchor octave the window IS the band. **40% -> 29%** over 5 inventions / 74
+  episode-voices, all five `.note` files byte-identical to master.
+- Both contracts are encoded in `tests/episode_band_seats_test.py` (the WIDTH and the CHORD-ROOT
+  clauses), unamended by this closure.
+
+### Two cures were built and REFUTED, which is why they must not be retried
+
+- **The skeleton-derived window** -- median width 5 against a realised 9, 63% outside. Built,
+  removed, and kept as a must-reject fixture (`episode_band_seats_test.py:49-60`).
+- **The named cure in this finding's own item 2** -- converting the episode's home through
+  `line_home_seat` the way the entry does. Built, measured a **NO-OP** (29% before and after, the
+  same 14 reach rows), reverted. The finding's own tail records it. So the head's diagnosis
+  survives only as a naming complaint even where it is literally still true
+  (`register_script_costs.py:143` is `round(frame.home[v].centre)`; `:176` is `line_home_seat`).
+- The 2026-09-21 ruling *"state the live glide in the PLAN"* was discharged and then refuted by
+  measurement: glide median width 4 against a realised span of 14, and 28 of 74 glides <= 2
+  semitones wide.
+
+### THIS CLOSURE DOES NOT DISCHARGE THE RULING THIS FINDING CARRIES
+
+The 2026-09-22 *RE-VOICE THE FIGURE'S ANCHOR* ruling above is pasted **verbatim into four
+findings** -- #0414, #0417, #0435 and this one (`grep -rl "RE-VOICE THE FIGURE" workflow/findings/`
+returns exactly those four). It is ONE ruling with ONE build site and it is live. Archiving this
+finding archives a copy of it, nothing more.
+
+**And its scope question is now ANSWERED, by the measurement it asked for.** The ruling said: *"Whether
+extending it to the figure sits inside `figure_register_trajectory` or needs its own seam is the
+first question a build session answers -- with a measurement, not an assumption."* Measured
+2026-09-22:
+
+- `stamp_figure_register` is imported at exactly **two** sites in `src/` --
+  `composition_model/device_schedule_model.py:69` and `composition_model/prelude_arch.py:91`. Both
+  are the FIGURATION forms.
+- So the lever **does** sit inside `figure_register_trajectory` and does **not** require giving the
+  DP the figure. That is the good half: the operator's "if it cannot be done without giving the DP
+  the figure, STOP" is not triggered.
+- **But it reaches the figuration genres only.** An invention, a duetto and a sinfonia are
+  `form: imitative`, run `ImitativeModel -> entry_planner`, and never call `stamp_figure_register`
+  at all. #0414's and #0435's populations are imitative. **The ruled lever cannot move a note in
+  either of them**, and neither finding says so.
+- `figure_register_trajectory` is in **none** of the four findings' `scope:` lines. The nearest
+  owner is #0415, whose scope already names it. Before any session starts this build, ONE finding
+  must be named its owner, or four sessions will each go looking for a build that happens in a
+  fifth.
+
+### The residue, carried as outstanding-list items -- NOT filed (CLAUDE.md: ask him first)
+
+1. **The figuration walk's window is still an authored placeholder**, and unlike the episode's it
+   is NOT dark. `_DEFAULT_REACH = (2, 2)` -> `_reach_semitones(2) = 3`, so the walk claims
+   `(seat-3, seat+3)` -- six semitones, centred, never measured against the walk's realised
+   extent -- and that window gates (the L030 ladder refusal) and moves notes, through
+   `_walk_targets -> walk_window -> spun_dialogue.py:138`. It is this finding's title verbatim, on
+   the regime where it bites. The default is FIX, not file, and the fix has the same shape as the
+   one this finding already built for the episode: give the walk its own measured bound. **Nobody
+   has ever measured the walk's realised extent against that window.**
+2. **The reach ledger is DEAF, so its row counts are a floor of unknown tightness.**
+   `reach_bounds` yields effective bounds continuation 13, entry 13, gather 14, exchange 13,
+   sequence_walk 10 -- so **1 of 5 seam kinds can report a 12-semitone jump and 4 of 5 cannot** --
+   and `_seam_type` routes an `exchange_at` episode's opening seam to `continuation` because the
+   exchange event fires mid-episode. **This finding's own headline "8 rows, every one exactly 12"
+   must therefore never be quoted as the fault's rate.** That correction applies to
+   `continue_code_drain.md` section 3b as well, which states it as four-of-five rather than
+   four-of-five-plus-the-routing.
+
+### One option the tail closes that should stay open
+
+The tail offers only two ways out of the octave lattice (drop the root-quantised seat; stop
+borrowing the band's width) and closes both. There is a third, and it is the operator's own ruled
+mechanism transplanted: widen `episode_band_seats._TONIC_DEGREE` from the single tonic degree to
+{1, 3, 5} of the episode's chord, giving the episode seat the same 3-4 semitone quantum the figure
+is now to get. It is not free -- `episode_band_seats_test.py` `check_the_seat_is_a_chord_root`
+encodes tonic-root seats, and a third-seated episode beside a root-seated entry makes the seam's
+reach row measure 4 semitones of anchor convention, the exact cost the chord-root carry was bought
+to avoid. **Recorded as an open option; not to be built under a closed finding.**

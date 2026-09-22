@@ -535,3 +535,130 @@ next thing done on this finding, before any fourth mechanism is proposed.
 2. **Screen the cell at the draw, cell only** -- 5 of 8 seeds refuse on `companion_admits`; and
    octave-blind the filter passes vacuous cells and rejects a real arpeggio for 1 window of 42.
 3. **Drop unclean anchors at the rotation** -- safe, free, and worth 0.041 of 0.327. `cb8516a60`.
+
+## Progress 2026-09-22 (drain triage) -- the SCREEN ruling never could reach THIS finding, and #0415 owns the figure-anchor build
+
+**What this finding is about now.** Its premise is unchanged and still the only one in this family
+that is: two `state` bars of a device-schedule prelude on the same chord and the same seat are
+byte-identical by construction, and nothing built since 2026-09-21 has been measured against that.
+What has changed is that its banner is wrong about the remedy -- the 2026-09-22 *SCREEN AT THE
+DRAW* ruling above says "it closes it for **#0404 and #0415** together", and the screen cannot
+separate two bars of one piece under any wiring, because the cell it screens is drawn **once per
+piece**.
+
+### Correction to this file's own record: both "held" builds are ON MASTER, and one build is preserved nowhere
+
+Both shas this file names are **ancestors of master**, not branch tips -- `git merge-base
+--is-ancestor` is true for each against master tip `c0c0b491d`. They were committed to master and
+reverted by the commit immediately after:
+
+| sha | what it added | reverted by |
+|---|---|---|
+| `237245a7a` | the chord-statement screen: `spun_seat.py` +122, `device_schedule_seat.py` +26 | `0ff61f249` (same two files, -122 / -26) |
+| `cb8516a60` | the anchor lever: `src/realizer/spun_anchor_states.py` +93, `spun_bar.py`, `spun_cell.py` | `d4898ef2c` (deletes the module, reverts the other two) |
+
+So the sentence "`git branch -D` takes the reflog, so the sha is the record" understates it: nothing
+here can be lost while master exists. Master's TREE carries none of it -- there is no
+`src/realizer/spun_anchor_states.py`, and `grep -rn "clean_anchors" src/ tools/ tests/` returns
+nothing; `git log -S clean_anchors --all -- src/` returns exactly those two commits.
+
+**What did land** from `237245a7a`: `common/constants_piece.py:404` `LEAP_OR_STEP_SEMITONES = 2`,
+re-exported at `common/constants.py:33` and read by `corpus/tools/canonical/decorate_line.py:19,31`
+and `tools/probe_skip_chordtone.py:42,55`. The probe carries `returns_same_pitch_class` at
+`tools/probe_skip_chordtone.py:69` and its `octave_blind` path at `:83-87`, `:101-120`, `:207-208`.
+
+**What is preserved NOWHERE: the octave-blind rebuild of the screen** (the SECOND BUILD section
+above). No commit holds it -- only its numbers survive, in this file. A session re-taking that line
+rebuilds it from scratch.
+
+### The screen could not reach this defect, and this finding has no measurement after 2026-09-21
+
+Read from source, not inferred. The cell is drawn **once per piece**:
+`composition_model/prelude_arch.py:317-320` draws "the piece's INVARIANT cell";
+`composition_model/device_schedule_seat.py:269` draws one `head` for the piece (plus, at `:275-281`,
+one cell DERIVED from that head as the companion). A screen decides WHICH cell the piece spins. Both
+bars of a returning-root pair spin the same cell, at the same seat, opening on the same chord tone
+(`realizer/spun_cell.py:89-90` `_BASS_FIGURE_OPENING = 0` / `_UPPER_FIGURE_OPENING = 2`, applied by
+`figure_opening_offset` at `:96-110`). That is root 1 of the 2026-09-21 measurement restated as a
+property of the draw: a per-piece choice has no authority over a per-bar identity.
+
+And the three 2026-09-22 builds each report exactly ONE number -- the within-statement leap-bounded
+chord-tone share, which is **#0404's** metric (0.616 -> 0.919 screened; 0.616 -> 0.657 at the anchor
+lever; Bach 0.943). **Not one of them reports a bar-repeat count.** This finding's only census
+remains 2026-09-21: 72 literal pairs over `prelude` seeds 1-20, 499 bars, and the march that moved
+it to 68 is not on master either.
+
+### #0415 owns the RE-VOICE THE FIGURE'S ANCHOR build, and the reason is the POPULATION
+
+The 2026-09-22 ruling *"Stop hard-anchoring the figure to the chord ROOT. Anchor it on root / third
+/ fifth"* is pasted verbatim into four findings -- `#0414:354`, `#0417:728`, `#0435:460`,
+`#0515:391` -- and appears in **none of their `scope:` lines**. It is in this finding's, line 6.
+
+Measured here, not assumed: `stamp_figure_register` has exactly **two** production importers,
+`composition_model/device_schedule_model.py:69` and `composition_model/prelude_arch.py:91`;
+everything else naming `figure_register_trajectory` is a comment. And `data/genres/`: `prelude` and
+`toccata_prelude` are `form: device_schedule`, `prelude_arch` is `form: prelude_arch`, while
+`invention`, `duetto` and `sinfonia` are `form: imitative` and never reach it. **The ruled lever
+moves notes in the figuration genres ONLY -- which is this finding's population and not #0414's or
+#0435's.** `#0417:865-874` and `#0515:471-489` reached the same conclusion independently and both
+name #0415 as the nearest owner; both of those are `disposition: superseded`, and #0414's and
+#0435's copies of the ruling say nothing about it, so recording it here is what keeps it findable.
+
+It is not a free win. Moving the figure's opening off the root is this finding's OWN second owed
+mechanism ("move the opening chord tone per bar", the 2026-09-21 section), which the 2026-08-05
+ruling set aside. The anchor ruling reopens that door for the figure's OCTAVE; whether it reopens it
+for the opening chord TONE is the question below, and it is the operator's.
+
+### Refuted, with the measurement, so none is re-proposed
+
+1. **The march across barlines** (`spun_rosalia._spin_bar_rosalia`): 72 -> 68 pairs, 28 removed and
+   **24 created**, 43 of the 44 survivors with neither bar touched. Also `continue_code_drain.md`
+   section 4.
+2. **Screen inside the feasibility sets** (`237245a7a`, wiring a): arpeggio figures 5 of 8 seeds ->
+   1, octave-snap `(-7, 7, -7)` 0 -> 3, note counts -38% on three of six seeds.
+3. **Screen at the cell draw alone** (`237245a7a`, wiring b): 5 of 8 seeds refuse on
+   `companion_admits`; rebuilt octave-blind it passes vacuous cells and rejects a real arpeggio for
+   1 window of 42.
+4. **Drop unclean anchors at the rotation** (`cb8516a60`): 0.616 -> 0.657 against Bach 0.943, and
+   blind Bob on `prelude Bb/4` did not confirm the target fixed.
+5. **A bare ban on repeating an earlier bar** -- operator 2026-09-21, *"scrambling is not the same
+   as going somewhere"*. **Moving the SEAT** to separate two bars -- the named hard stop.
+
+### Genuinely open, and the smallest correct next step
+
+**First, a measurement this file has never taken at master, and it is a PREDICTION check, not a
+probe.** Re-run this finding's own census -- literal upper-voice bar repeats, `prelude` seeds 1-20,
+bars at least two apart, identical in onset/pitch/duration. Every engine half built since the
+census was reverted (`0ff61f249` reverts `237245a7a`; `d4898ef2c` reverts `cb8516a60`), so the
+prediction is **exactly 72 pairs**; any other number is a full stop and means something else moved.
+Use `--workers 1` -- `compose_run.py`'s pool reported 5 of 8 seeds FAILED when they had not (this
+file, SECOND BUILD, instrument fault 2).
+
+**Then the fork, which is the operator's.** The two mechanisms the measurement leaves are both cell
+**variation**, never cell **fitting**, so neither is answered by SCREEN AT THE DRAW (which ruled on
+bending a cell, not on which cell sounds):
+
+- **A second cell per span.** The seam already exists: `device_schedule_seat.py:269` draws the head
+  and `:275-281` draws a derived companion through `draw_derived_companion` / `companion_admits`.
+- **Vary the opening chord tone per bar** -- `spun_cell.figure_opening_offset:96-110`, which
+  reopens the 2026-08-05 ruling.
+
+### Blockers that are rulings, not engineering
+
+- **2026-08-05, the rotation opening.** `spun_cell.py:160-168` records its measurement: over 233
+  composed bars the figure opened on the root 33% and the fifth 48%, and the lowest sounding voice
+  stated the planned chord root on **1.7% of bars**. Moving the opening puts the bass off the root
+  again.
+- **2026-07-13, no re-fit.** `spun_cell.py:130-137`: snapping every note "flattened the subject into
+  a chord-tone arpeggio and, spun fast, collided adjacent notes into a stutter".
+- **2026-08-16, "make the harmony move"**, encoded as `body_max_root_run: 1`
+  (`data/genres/prelude.yaml:32`, read at `brief/brief_resolver.py:323`). It forbids only ADJACENT
+  identical roots and is silent on a return, which is this finding.
+- **2026-09-22, SCREEN AT THE DRAW** -- spent by build, and never addressed this finding's defect.
+- **Bob cannot discharge this** (the 2026-09-21 parking section stands): he reads notes and has
+  called the photocopy three times, but he cannot choose between two legitimate designs.
+
+**Doc drift carried, not fixed here** (this pass appends to this finding only):
+`workflow/continue_code_drain.md` item 1 of *THE STOPPING CONDITION IS GONE* still advertises SCREEN
+AT THE DRAW as the live direction for "#0404 + #0415", after three builds refuted it and the ear
+named a fourth root.

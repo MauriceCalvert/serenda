@@ -3,9 +3,11 @@
 Written 2026-09-21 by the unattended drain session, paused for context, not for trouble.
 Continued and extended through the night of 2026-09-21/22 by the session that picked it up.
 
-**Queue at this writing: 7 ready / 4 awaiting operator / 0 blocked / 479 closed**, against
-**19 / 0 / 4 / 466** when this document was handed over, and 54 ready / 423 closed the morning
-before that. **Do not trust these numbers** -- derive them (section 3).
+**Queue at this writing: 8 ready / 0 awaiting operator / 0 blocked / 482 closed** (the
+2026-09-22 daytime drain: #0417, #0507 and #0515 closed, the L010 `v` half built), against
+7 / 4 / 0 / 479 the night before, 19 / 0 / 4 / 466 when this document was handed over, and
+54 ready / 423 closed the morning before that. **Do not trust these numbers** -- derive them
+(section 3).
 
 ### THE STOPPING CONDITION IS GONE -- ALL FIVE DECISIONS WERE TAKEN 2026-09-22
 
@@ -15,11 +17,18 @@ answered every one.** The queue went **3 ready / 8 awaiting operator -> 11 ready
 Nothing is parked on him. Each ruling is written into its own finding; they are summarised here
 only so a session knows what changed.
 
-1. **#0404 + #0415 -- SCREEN AT THE DRAW.** A drawn `GestureCell` is screened against the chord it
-   will be spun over and is **never bent**; one that does not fit is rejected and another drawn. In
-   `composition_model/device_schedule_cells`, never `realizer.spun_*`. Watch the pool: if no cell
-   passes, THROW (L021) -- an unscreened fallback reinstates the defect exactly where the pool is
-   tightest. Re-fitting stays refused (the 2026-07-13 stutter), as do scrambling and moving the seat.
+1. **#0404 + #0415 -- SCREEN AT THE DRAW. BUILT AND REFUTED THE SAME DAY -- this is no longer a
+   direction.** The ruling was: a drawn `GestureCell` is screened against the chord it will be spun
+   over and is **never bent**; one that does not fit is rejected and another drawn; in
+   `composition_model/device_schedule_cells`, never `realizer.spun_*`; if no cell passes, THROW
+   (L021). Re-fitting stays refused (the 2026-07-13 stutter), as do scrambling and moving the seat.
+   **It was then built in THREE wirings and every one was refuted**, and the commits are on master's
+   own history rather than on a branch, each undone by the next commit -- `237245a7a` (the
+   chord-statement screen, reverted by `0ff61f249`) and `cb8516a60` (the anchor-rotation lever,
+   reverted by `d4898ef2c`). So `git show <sha>` is the recovery path; there is no branch to check
+   out and no reflog to lose. **And it never reached #0415 at all**: the cell it screens is drawn
+   once per PIECE, so no screen on the draw can make bar 5 differ from bar 1, which is #0415's
+   entire subject. Read #0404's and #0415's own 2026-09-22 sections before proposing anything here.
 
 2. **#0508 -- THE SPLIT IS BLESSED.** Half two stays on master; `s/f0507-metre` stays held and DO
    NOT MERGE. The blessing is of how the work landed, NOT of its commit's claim: the finding stays
@@ -376,10 +385,14 @@ into the close, and **-19, -17, -16, -14, -12, +18, +16, +10, +9** at entry seam
 correction is quantised to 12"*, never *"the error is 12"*.
 
 **And "all nine rows are 12, all at entry/episode seams" is half geometry and half a DEAF
-INSTRUMENT.** `sequence_walk` p99 = 10 is the only one of the five mined bounds below 12
-(continuation / entry / exchange = 13, gather = 14, `inventions/register_frame.yaml:117-122`). So
-a one-octave jump is a violation at an entry->episode boundary and **INVISIBLE at every other kind
-of boundary**. Worse, an episode with `exchange_at` emits its event MID-episode
+INSTRUMENT.** `sequence_walk` is the only one of the five EFFECTIVE bounds below 12
+-- continuation 13, entry 13, exchange 13, gather 14, `sequence_walk` 10. **Say EFFECTIVE, not
+mined** (corrected 2026-09-22): the raw p99s in `inventions/register_frame.yaml:117-122` are
+continuation 13.24, entry 14.87, `sequence_walk` 10.25, exchange **7.53**, gather 13.64, so TWO
+mined p99s are under 12. `register_ledger_build.reach_bounds` is what closes the gap -- it discards
+entry's own tail for continuation's, and floors exchange at `max(round(p99), continuation)`. The
+conclusion is unchanged and the arithmetic behind it is not: a one-octave jump is a violation at an
+entry->episode boundary and **INVISIBLE at every other kind of boundary**. Worse, an episode with `exchange_at` emits its event MID-episode
 (`register_events.py:73-77`), so its opening seam falls through to `continuation` (bound 13) and a
 full octave passes silently. **The reporting is quantised too** — so the row COUNT is not a
 measure of the fault's extent, and nobody has measured it.

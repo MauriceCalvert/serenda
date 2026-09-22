@@ -2,7 +2,7 @@
 id: 507
 slug: the-preludes-3-4-bar-groups-six-and-six-so-the-barline-does-no-work
 severity: high
-disposition: open
+disposition: implemented
 scope: data/mined/motion_preludes (the figure pool's 3/4 cells), composition_model.device_schedule_cells (the cell draw), brief.brief_resolver_metre (the palette that offers 3/4)
 rules: []
 blocked_by: []
@@ -356,3 +356,68 @@ He flagged two durations as off-grid, and the count confirms it: of 419 notes th
 one `5/32`**. Two quintuple-unit values in an otherwise wholly binary piece. They are notatable as
 ties, and the checker passes them, so this is an observation rather than a fault; but one-of-each
 in 419 reads as an artefact, not a decision, and nobody has looked at where they come from.
+
+
+## Resolution 2026-09-22 -- IMPLEMENTED. The ruled fix is on master, the owed ear check was taken, and the residual is out of scope BY THE EAR.
+
+**1. The operator's rule -- *"a figure cell carries the metre it was written in, and a repeat must
+fit the beats"* -- is built.** `composition_model/device_schedule_cell_metre.cell_fits_metre` is
+the gate; it reads the row's SOURCE metre, which is why `SourcedCell` exists and why the pool no
+longer discards it. It is threaded through every path that can put a cell in a bar, not just the
+draw:
+
+- `device_schedule_cells._draw_mined_cell` (`device_schedule_cells.py:247`) -- the draw;
+- `device_schedule_metre_palette.mined_metres` (`:42`) -- the palette that decides which metres may
+  be OFFERED at all, whose single consumer is `brief/brief_resolver_metre.py:68`;
+- `device_schedule_currency.currency_first` (`:92`) and `device_schedule_shape.shape_first` (`:83`)
+  -- the two ranking paths, gated too, so a cell cannot re-enter by being ranked in.
+
+Landed as `f0714bf37` (verified an ancestor of master). Tested by
+`tests/device_schedule_cell_metre_test.py` -- 10 checks, green, carrying a REJECT fixture per
+clause including the same-metre half-bar-in-a-triple-bar case.
+
+**2. No metre was emptied**, which is the thing that would have made this a regression rather than
+a fix: `mined_metres` is unchanged, so the REFUSED route (same-metre-only, which would have retired
+3/4 outright) was genuinely avoided rather than reached by accident.
+
+**3. The ear check this finding owed was taken, and HE DOES NOT REPEAT THE 6+6 VERDICT.**
+`workflow/completed/20260922-105436355712_the-bob-read-0507-owed-he-does-not-repeat-6-6-an.md`.
+Blind on `prelude Bb/33` off the metre gate alone (24 bars, 419 notes, 0 errors, 0 warnings), asked
+only whether he can hear where the bar begins: *"You can hear where the bar begins, but only
+because the chord changes there. You cannot hear the beat at all."* The finding predicted he would
+repeat 6+6 and counted that as the evidence for route 3. He did not, so **route 3's predicted
+confirmation did not arrive.**
+
+**4. Everything still audible is OUTSIDE this finding's scope, and now by the ear rather than by a
+session's argument.** His four named absences: the figure's period is an eighth (six units cannot
+tell three from six); there is no accompaniment cell (~20 different left-hand rhythms in 24 bars);
+the harmonic rhythm is one chord per bar for all 24 bars, so there is no hypermetre either; and the
+downbeat is not an arrival. Two of those are exactly what this finding already placed outside
+`data/mined/motion_preludes`, `composition_model.device_schedule_cells` and
+`brief.brief_resolver_metre` -- its whole `scope:` line. And **his central fault is not in this
+finding at all**: *"The audible top line of this piece has no contour. That is the central fault
+and everything else is downstream of it"* -- a per-bar pedal pitch chosen bar by bar and never
+composed as a line, which belongs with the register/trajectory family beside
+`figure_register_trajectory`, not with the cell pool.
+
+### Carried to the session's outstanding list, NOT filed (CLAUDE.md: ask him first)
+
+- **Route 3 (the degree-to-quaver screen) stays parked on the operator**, by this finding's own
+  text and by `continue_code_drain.md`. The read it was waiting for did not support it. It changes
+  what every figure genre can compose, so it still needs his word -- and it should be read beside
+  the top-line contour fault above, not before it.
+- **The top line's absent contour** has no open finding covering it. It reads beside
+  `planner.figure_register_trajectory`, which is already named in #0415's `scope:` line.
+- **One `5/16` and one `5/32` in 419 notes.** Notatable as ties, the checker passes them, so it is
+  an observation and not a fault -- but one-of-each in an otherwise wholly binary piece reads as an
+  artefact and nobody has traced where they come from. Small, non-blocking.
+
+### The falsifier, stated so this closure can be overturned cheaply
+
+Iterate `_load_vocab` over `data/grammars/device_schedule/*_cells.yaml` and, for every
+`(source_metre, cell, metre)` triple the gate ADMITS, assert that `cell_span(cell)` is commensurate
+with `theory.metre.beat_length(metre)` and that every tiling boundary `k * cell_span` is a pulse
+onset. **One admitted row whose boundary falls at a half bar in a triple metre** proves the gate
+insufficient WITHIN scope and reopens this as code. The weaker falsifier is a blind read of a
+freshly drawn 3/4 device-schedule prelude that names the CELL's tiling -- not the accompaniment,
+not the harmonic rhythm, not the top line -- as the producer of 6+6.

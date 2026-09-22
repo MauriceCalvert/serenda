@@ -368,3 +368,122 @@ stated reason false and its prescribed fix moving the surface the wrong way, and
 changing the engine. That section stays as the record; it is not the live direction.
 
 **READY FOR CODE**, with #0415, in `composition_model/device_schedule_cells`.
+
+## Progress 2026-09-22 (drain triage) -- THE RULED SCREEN WAS BUILT AND REFUTED; THIS FINDING IS NOW ABOUT THE SECOND VOICE, AND ITS SCOPE LINE IS WRONG
+
+**Do not start work from the head, the title, the `scope:` line, or the "READY FOR CODE" sentence
+immediately above this one.** All four name mechanisms that are now built and refuted. What is
+live is a cause none of them touches: on the `prelude` the SECOND voice is under no obligation to
+sound a chord tone of the slot the figure is spun over, so the two voices can spell different
+chords in the same bar. Nobody has measured that, and it must be measured before any fourth
+mechanism is proposed.
+
+### The head is dead in source, and so is every rescope after it
+
+- **Head (the quality draw).** `src/planner/quality_draw.py:180-183` adds `SEVENTH_QUALITIES` to
+  `hard_vetoed` whenever `span <= MIN_SEVENTH_SPAN`, and
+  `src/common/constants_harmonic_grammar.py:237` sets `MIN_SEVENTH_SPAN = Fraction(3, 4)`. A
+  device-schedule bar in 3/4 (0.75), 3/8 or 6/8 is at or under it, so no seventh can be drawn at
+  all -- which is this finding's own probe table above (4 of 6 toccata seeds 0/25 drawn against
+  20/25 sounding).
+- **First rescope (`realizer.spun_cell`).** Refuted above: 0 of 68 skip-bounded off-chord notes is
+  a seventh.
+- **Second rescope (SCREEN AT THE DRAW, the 2026-09-22 ruling in the section immediately above).**
+  Built the same day in both wirings and refuted in both; rebuilt octave-blind after the
+  operator's refinement and refuted again by its QUANTIFIER (a real arpeggio thrown out for
+  failing 1 window of 42, while octave snaps and neighbour figures pass vacuously). Numbers in
+  #0415, sections *"THE SCREEN WAS BUILT"* and *"SECOND BUILD"*.
+- **Third mechanism (drop unclean anchors at the rotation).** Built, works, free -- within-statement
+  leap-bounded chord tones 0.616 -> 0.657 against Bach 0.943, i.e. 0.041 of a 0.327 gap -- and blind
+  Bob on the piece it moved most (`prelude Bb/4`) did not confirm the target fixed. #0415, *"THIRD
+  BUILD"*.
+
+**So the ruling recorded above is DISCHARGED BY BUILD, not pending.** The sentence *"READY FOR
+CODE, with #0415, in `composition_model/device_schedule_cells`"* is stale and commands a refuted
+build; `workflow/continue_code_drain.md:18` item 1 still advertises the same thing and is stale in
+the same way. The front matter's `scope: composition_model.device_schedule_cells,
+realizer.spun_cell` names the two modules the measurements have each removed.
+
+### Where the code is -- both WIP builds are on MASTER'S HISTORY and reverted, not on a branch
+
+Recorded precisely because #0415 says "held, unmerged" and that reads as a branch. There is no
+branch. Both commits are ancestors of `master` and both were reverted by a later master commit,
+so `git show <sha>` is the only way to get the code back:
+
+    237245a7a  the chord-statement screen (wiring b): spun_seat.clean_anchors + device_schedule_seat
+               REVERTED by 0ff61f249 (-122 spun_seat.py, -26 device_schedule_seat.py)
+    cb8516a60  spun_anchor_states.kept_anchors (93 lines) + spun_bar / spun_cell wiring
+               REVERTED by d4898ef2c (file deleted)
+
+Verified at master's tip: `src/realizer/spun_anchor_states.py` does not exist, and
+`grep -rn "kept_anchors|clean_anchors" src/ tools/` returns nothing. What DID land and stays:
+`common.constants_piece.LEAP_OR_STEP_SEMITONES` (L017, `0ff61f249`), `tools/probe_skip_chordtone.py`
+printing both octave-counting and octave-blind Bach readings with its import NameError fixed
+(`dcf112c79`), and `spun_cell`'s repaired module docstring (`f508c6d85`).
+
+### The live cause, verified in source though not yet measured on a piece
+
+Bob's fourth read (`prelude Bb/4`, quoted in #0415): *"The cause is twofold -- a static figure with
+a moving bass (1, 4, 12)."* That is checkable in the ranking, and it checks out.
+
+`prelude` pins `contract: swap_dialogue` (`data/genres/prelude.yaml:50`,
+`common/constants_two_voice_contract.py:17`), so its second voice is `realizer/spun_peer`.
+`_band_candidates` (`spun_peer.py:130-137`) admits **every diatonic position** in
+`base_pos +/- _PEER_BAND` (an octave either way) and scores each by
+`_consonance_rank(fig_midi - m)` -- the interval **against the figure note**, never against
+`slot.chord_pcs`. Chord membership enters the sort key in exactly two places: `root`
+(`spun_peer.py:220`, `(pos - base_pos) % 7 == 0` -- an octave of the seat) and `states_want`
+(`spun_peer.py:226`), and `want` is `quality_tone_pcs`, which is **EMPTY on a plain triad**
+(`src/theory/chord_spelling.py:65-80`). The non-pinned strong-beat key is
+`(tier, cons, clear, in_window, states_want, approach, persist, step, contrary)`
+(`spun_peer.py:280`) and the weak-8th key `(tier, melodic, clear, ...)` (`spun_peer.py:282`) --
+**neither contains `root`.** The root obligation reaches ONE onset per bar: `window_root_pin`
+returns a pin only for a window that starts its bar on the peer path (`spun_request.py:106`), and
+even there `root` sits third, under `cons` and `clear` (`spun_peer.py:271`). Every other peer
+onset in the bar is free to be foreign to the slot as long as it is consonant with the figure --
+which is how a Bb figure over a walking G-A-Bb bass makes beat 1 sound like G minor.
+
+**The contrast that localises it:** the HELD second voice cannot do this. `_ranked_support_positions`
+builds its candidate list by iterating `_SUPPORT_OFFSETS = (0, 2, 4)` (`spun_support.py:105`,
+`spun_cell.py:67`) -- the slot root's own diatonic triad, by construction -- and
+`spun_leapbass.py:28,88` reuses that same authority. So the `toccata_prelude`
+(`contract: fixed_leaping_bass`, `data/genres/toccata_prelude.yaml:24`) has a chord-constrained
+bass and the `prelude` does not. Any measurement of this cause must report the two contracts
+SEPARATELY; a pooled number would average a voice that cannot fail with one that can.
+
+### The smallest correct next step -- a measurement, not a mechanism
+
+Extend `tools/probe_skip_chordtone.py`'s `ours_tallies` (line 138; it already reads
+`result.plan.harmonic_grid.slots` and already filters `n.voice == _UPPER_VOICE`, line 52) to tally
+the LOWER voice's chord-tone share against the same slots, pooled AND at the slot onset, on the
+six prelude seeds -- **Bb/4 first**, the piece Bob diagnosed. Compose with `--workers 1`:
+`compose_run.py`'s pool reported 5 of 8 seeds FAILED when they had not (#0415, *"Two instrument
+faults this cost"*). Only after that number exists may a mechanism be proposed, and the obvious
+candidate -- a chord-membership term in `_ranked_peer_positions`' non-pinned keys, under `cons`
+and `clear` -- must be predicted against the number first, because the peer's freedom to leave the
+chord is what makes it a counter-line rather than a second support.
+
+### What must not be re-proposed
+
+The three prohibitions in section 4 above stand (do not condition the quality table on chord
+length; do not cap or veto sevenths per degree; do not push the seventh into the back half of the
+bar), and section 3 of the second measurement adds a fourth (no per-note veto on the seventh --
+the heard seventh is step-approached and step-left, the one class Bach himself leaves off the
+chord 32% of the time). This section adds three more, all refuted BY BUILD above: **no fourth
+cell-draw screen, in any wiring; no anchor-rotation variant; and no "the bass must state the root
+at the chord change"** -- the last because #0415's anchor build already measured the rotation's
+reachable set as the three rungs nearest the seat (two clean anchors in 23 of 38 rotations, one in
+12, none in 3), so a root obligation on every change has nowhere to go that the seat does not
+already reach.
+
+Adversely coupled, by construction: the rotation exists so consecutive statements open on
+different chord tones, which is **#0415's** defect. `cb8516a60` had to floor at
+`_MIN_ROTATION_ANCHORS = 2` for exactly that reason. Any lever that makes the figure state its
+chord harder buys this finding by reintroducing #0415.
+
+### Blocker
+
+Not engineering. The symptom is ear-gated and Bob has refused it four times (three blind reads
+2026-09-16, plus the `prelude Bb/4` read on the anchor lever), and under the fault-scoping rule a
+metric gain that does not fix the named fault is not a pass -- which is where all three built
+mechanisms died. The owed measurement above is not ear-gated and may be taken now.

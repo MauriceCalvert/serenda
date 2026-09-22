@@ -2,7 +2,7 @@
 id: 417
 slug: final-close-bass-drops-up-to-22-semitones-into-its-first-note
 severity: medium
-disposition: open
+disposition: superseded
 scope: cadence.final_seat + cadence_gesture_render (the retrieved final's shared octave seat; corrected 2026-09-21 -- the BASS half is BUILT and the TREBLE half is unbuilt and outside Bach's whole range. planner.cadence_planner_octaves._bass_octave_seating, the original scope, is done: the template close grounds on its ROOT inside the planned band. Absorbs #0416 and #0407)
 rules: [R014]
 blocked_by: []
@@ -172,10 +172,12 @@ mis-attributes it. An invention closes on a RETRIEVED final, seated by
 `cadence_gesture_render._octave_shift` under the close handover
 (`register_driver_step._stamp_close_handover`), which stamps the register frame's per-voice
 **gather target**. That target is honest mining: `data/mined/inventions/register_frame.yaml` gives
-the invention lower voice `gather` = −13.9 … −21.9, and `gather` is defined
+the invention lower voice `gather` over all 15 rows as **-21.94 .. -2.70, median -9.98, mean
+-10.91** (re-derived from the artefact 2026-09-22; the range this paragraph used to give,
+−13.9 … −21.9, was a SUBSET stated as the whole). `gather` is defined
 (`mine_register_m5.VoiceM5.final_rel_home`) as **the final cadence bar's centre minus the mean of
-the body bars' centres**. So Bach's own invention bass DOES close ~16 semitones under its body's
-MEAN — and, per the table above, without ever breaking its body's FLOOR.
+the body bars' centres**. So Bach's own invention bass DOES close about **10** semitones under
+its body's MEAN — and, per the table above, without ever breaking its body's FLOOR.
 
 **Both are true because the mean and the floor are different facts, and the engine only has one of
 them.** The frame carries the centre-relative marginal; nothing anywhere measures the body's floor,
@@ -756,3 +758,137 @@ ruling routes around rather than retries.
 
 **READY FOR CODE**, with the scope question first. See `workflow/continue_code_drain.md` section
 3b for the full re-measurement this ruling answers.
+
+
+## Resolution 2026-09-22 -- SUPERSEDED. The title is repaired on master; what survives is the shared register root, and the instrument has been rescued.
+
+### The head symptom is REPAIRED, on BOTH close paths, and committed
+
+- **Template close** -- `db9bccd36`. `planner/cadence_planner_octaves.py:240` now passes
+  `last_target=bass_root` into `entry_planner_octaves.assign_octaves`, whose additive
+  `last_target` parameter (`:35`, `:47`, `:95`, applied at `index == last_index`) aims the LAST
+  note instead of the first. `bass_inst.sounding_low` is gone from that path. So the template close
+  grounds on its ROOT, inside the planned band, and the drop the title names cannot be produced.
+- **Retrieved close** -- `aa27fa513`. `cadence/final_seat.floored_compasses` (`:51-76`) raises the
+  BOTTOM line's compass low to `body_floor - _CLOSE_UNDER_FLOOR_MAX` (`:48`, = **7**, which is
+  Bach's own measured maximum). `CadenceSpec.body_floor` carries it (`common/domain_cadence.py:87`),
+  `planner/register_driver_step._body_floor` (`:183`) states it from the solved script's per-bar
+  window lows over bars 1..body_bars, and `_stamp_close_handover` (`:222-223`) stamps it for a
+  retrieved final only. `cadence/cadence_gesture_render.py:206-215` builds the floored seat window
+  and **asserts** rather than squeezing (L030).
+
+Both verified ancestors of master. The 22-semitone drop in the title has a bound in force.
+
+### This finding was re-framed in place FIVE times, and that is why it closes rather than continuing
+
+Template bass -> retrieved bass -> treble -> the shared root -> the 2026-09-22 ruling, absorbing
+#0407 and #0416 on the way (both now in `workflow/findings/archive/`). Meanwhile the front-matter
+title and the `## Problem` section still stated the 2026-09-16 symptom that had already been fixed.
+`way_of_working.md` is explicit: a finding whose premise a later measurement refutes is closed with
+a Resolution, **never re-framed in place and left open**. Continuing to re-frame it is what kept a
+repaired symptom at the head of the READY queue.
+
+### THE MEASUREMENTS, carried forward in prose because a closed finding is archived, not deleted
+
+**1. The TREBLE target is a durable corpus fact and is what any future close must satisfy:**
+`over_ceiling` (the close's highest minus the body's highest) at most **+4**, exceeded in **1
+movement of 77**; the upper seam within **-10 .. +19**; an octave rise in **2 of 77 (2.6%)**.
+Against ours: an octave rise in **9 of 36 (25%)**, worst **+25** (`prelude C/1000`, bars 20-21,
+error-clean -- E4 to F6, two octaves and a semitone in one move), and `over_ceiling` above 0 in 3
+of 12 measured, `prelude C/1000` at **+8**, past his maximum of +4.
+
+**2. The JOINT band -- RE-DERIVED 2026-09-22 and now reproducible on master.** The two marginals
+above come from separate runs, and this finding's own root sentence is that *a marginal cannot
+reproduce a joint fact*: a retrieved final is shifted by WHOLE OCTAVES as one rigid body, so its
+floor and its ceiling cannot be chosen separately. Over the strict-2-voice corpus:
+
+```
+n = 76 measurable on both voices (176 excluded)
+both_ok (under_floor <= 7 AND over_ceiling <= 4):  76 / 76
+breaks the FLOOR only 0, the CEILING only 0, BOTH 0
+under_floor   median +0.0  max +7
+over_ceiling  median -5.0  max +4
+slack         median +18   min +4  max +45   -- negative in 0/76, under 11 in 8/76
+```
+
+**Bach never breaks either bound, on any of 76 movements.** And the reason is not clever seating:
+`slack` is the room a rigid whole-octave body has to be seated inside the joint bound, and it is
+below the 11 such a body needs to be *guaranteed* a legal seat in 8 of 76. **His gestures are
+SHAPED to fit; they are not seated cleverly.** That is the sentence that decides the design, and it
+is why no amount of re-seating inside the close reaches it.
+
+**3. The instrument has been rescued to master, so none of this has to be taken on trust.**
+`tools/probe_close_band.py` existed only on the unmerged branch. Unlike
+`tools/probe_ours_close_floor.py` it imports nothing from the refused build -- only
+`analysis.io.barring`, `mine_register_common` and `mine_register_harmony`, all on master -- so it
+was carried across as a file and re-run to produce the table above:
+
+```
+.venv\Scripts\python.exe tools\probe_close_band.py --db corpus\canonical.db
+```
+
+Run it from the MAIN checkout: the corpus DB is gitignored and lives only there. Add
+`--slice invention` for the 4-movement invention view.
+
+### The BUILD that meets the treble target was made, gated, and EAR-REFUSED
+
+Branch **`s/f0417-close`, tip `470a50697`** -- a two-sided close seat. The sha is repeated here
+because `git branch -D` takes the branch reflog with it and session output is not a record. On
+`prelude C/1000` the only move available to it was 12: it cured the treble seam (**+25 -> +13**)
+and in the same motion put the bass **7 under the body's floor**. Bob refused it on that bass.
+Under the 2026-09-21 ruling a refusal ENDS the change -- so this is not a task waiting for someone
+with more patience. It is a closed route, and re-attempting it inside this finding's modules is
+re-attempting a refused build.
+
+### The ROOT, and where it now lives
+
+`cadence/cadence_gesture_render.py:76-77`:
+
+```
+ideal = ((top_target - hi_end) + (bass_target - lo_end)) / 2
+shift = round(ideal / 12) * 12
+```
+
+The close computes a genuinely CONTINUOUS compromise between its two voices and then throws the
+remainder away. It never attempts the small correction; **it cannot express one.** That is the
+shared register root of `continue_code_drain.md` section 3b, which #0414, #0435 and #0515 each meet
+in their own module, and it is what supersedes this finding.
+
+### THE RULING THIS FINDING CARRIES IS LIVE, AND ITS SCOPE QUESTION IS NOW ANSWERED
+
+The 2026-09-22 *RE-VOICE THE FIGURE'S ANCHOR* ruling above is pasted verbatim into four findings
+(#0414, #0417, #0435, #0515). Archiving this one archives a copy, not the ruling.
+
+The ruling asked one thing first: *"Whether extending it to the figure sits inside
+`figure_register_trajectory` or needs its own seam is the first question a build session answers --
+with a measurement, not an assumption."* **Measured 2026-09-22:** `stamp_figure_register` is
+imported at exactly two sites in `src/` -- `composition_model/device_schedule_model.py:69` and
+`composition_model/prelude_arch.py:91`, both FIGURATION forms. So the lever does sit inside
+`figure_register_trajectory` and does **not** require giving the DP the figure (his STOP condition
+is not triggered) -- **but it reaches the figuration genres only.** An invention, a duetto and a
+sinfonia are `form: imitative`, run `ImitativeModel -> entry_planner`, and never call it at all.
+
+**And `figure_register_trajectory` appears in NONE of the four findings' `scope:` lines.** The
+nearest owner is #0415, whose scope already names it. One finding must be named the owner before
+any session starts this build, or four sessions will each go looking for a build that happens in a
+fifth.
+
+### The one residue, and it is not cadence work
+
+`toccata_prelude G/1004` still closes `under_floor +9` (plan floor 42 against a realised 45). That
+is register-SCRIPT work -- `planner/register_script_costs` and the frame -- not the cadence engine.
+Carried to the session's outstanding list; not filed (CLAUDE.md: ask him first).
+
+### A correction this finding owed, and one it passes on
+
+- Its own paragraph on the mined `gather` quoted **-13.9 .. -21.9** as the invention lower voice's
+  range. Re-derived over all 15 rows of `data/mined/inventions/register_frame.yaml`: **-21.94 ..
+  -2.70, median -9.98, mean -10.91.** The old range was a SUBSET stated as the whole, and the
+  "~16 semitones under the body's mean" it supported overstates the real figure by about 6. Fixed
+  in place above.
+- `continue_code_drain.md` section 3b says *"`sequence_walk` p99 = 10 is the only one of the five
+  MINED bounds below 12"*. Two mined p99s are below 12 -- `sequence_walk` 10.25 and `exchange`
+  **7.53**. Its conclusion survives, but for a different reason than it gives:
+  `register_ledger_build.reach_bounds` floors exchange at `max(round(p99), continuation)`, so the
+  EFFECTIVE bounds are continuation 13, entry 13, gather 14, exchange **13**, `sequence_walk` 10 --
+  and only `sequence_walk` can report a 12-semitone jump. Say *effective* bounds, never *mined*.

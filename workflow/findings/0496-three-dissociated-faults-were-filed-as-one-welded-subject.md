@@ -656,3 +656,138 @@ byte-identical.
 The re-sweep. Until it runs, the field is absent from all six manifests and the planner still
 spins the heuristic split. The sweep must now gate on the zone split AND write the boundary;
 both are recorded in `workflow/todo.md` beside the stale-manifest entry.
+
+---
+
+## Progress 2026-09-22 (drain triage) -- axis 3's stated blocker is WRONG: the corpus half needs a texture classifier that already exists, not W6's diatonic matcher
+
+**What this finding is about now.** Not a welded two-bar subject, and not "the subject cannot be
+developed": it is a HOLDING PEN for three dissociated axes that share a symptom and nothing else --
+the invention's one-combination LEDGER (operator's, unruled), the 1-bar two-voice frames' ZONE
+split (built, inert), and the arpeggio carrier taking ~9 of 10 episode repetitions (measured on our
+side only). The title still names the refuted premise; the head's own first section already says
+so and this section does not re-argue it. Everything below was verified at master `c0c0b491d`
+in `serenda-wt/drain0922` with that checkout's own interpreter.
+
+### 1. REFUTED HERE, and it is the item this finding has been wrong about for two sessions
+
+Sections above (lines 66-67, 427-430, 532-537) and `workflow/continue_code_drain.md:50` all state
+that axis 3's corpus half is **blocked on W6's diatonic matcher**, citing
+`episode_material.yaml`'s `free: 78 of 89`. **That is the wrong instrument for the question axis 3
+asks, so the block does not exist.**
+
+- `src/analysis/form/episode_material.py:56-58` `intervals()` is *"a line's directed interval
+  sequence in semitones -- what a quotation is matched on"*, and `:61-66` `_quotes()` asks whether
+  the line contains the motif *"whole, as a contiguous directed-interval window"*. The caveat at
+  `data/mined/inventions/episode_material.yaml:22` is about exactly that: a diatonically transposed
+  QUOTATION reads `free`. The instrument, and the caveat, are about MOTIF IDENTITY.
+- Axis 3 does not ask whether a voice quotes the subject. It asks whether **one voice breaks the
+  chord while the other runs scalar** -- a TEXTURE question over the two voices of a span. No motif
+  is matched, so no diatonic matcher is needed.
+- The classifier is already built and is already addressable per VOICE per BAR:
+  `src/analysis/device/figure_mine.py:25-31` `_cell_toks(deco, voice, bar)` and `:34-40`
+  `_attribute` call `classify(tuple(toks))`; the families are `figure_mine.CORE` (`:19-20`):
+  F.arpeggio, F.scale, F.trill, F.osc_axis, V.turn, V.neighbour, F.hold, F.suspension, F.subject.
+- Both its inputs are COMMITTED for both genres: `data/mined/inventions/detected_raw.json` +
+  `data/mined/inventions/decorated/`, and the same pair under `data/mined/duetti/`.
+- The episode spans to restrict it to are the corpus's own `tTheme` episode rows, already read by
+  `tools/mine_episode_material.py:51` (`SELECT off_lo, off_hi FROM tTheme ... role = 'episode'`).
+
+**So `workflow/continue_code_drain.md:50` is doc drift against this section and must be corrected
+with it** -- it currently advertises axis 3 as blocked, which is why nobody has taken it.
+
+### 2. The indicative number, with the reason it is not yet the answer
+
+`data/mined/inventions/figure_recipes.yaml`, a whole-slice figure census over all 15 inventions:
+F.arpeggio is **216 of 1,492 cells (14.5 %)** and **801 of 6,448 notes (12.4 %)**; on the duetti
+(`data/mined/duetti/figure_recipes.yaml`) **127 of 1,007 cells (12.6 %)**. Ours realises 52 of 58
+episode repetitions with the arpeggio carrier.
+
+**Do not quote this as the comparison.** The populations are not matched: `figure_recipes` counts
+CELLS over whole movements, entries included, not episode repetitions, and one arpeggio-carrier rep
+contributes an arpeggio voice AND a scale voice, so the two figures cannot be differenced. It is an
+order-of-magnitude pointer, not a measurement. The matched one is step (a) below.
+
+### 3. Re-verified here, third independent reproduction -- and the number that names axis 2's root
+
+`tools/probe_subject_zones.py` over all six committed frames at `c0c0b491d`: **every row of the
+section-1 table reproduces exactly** -- `4-4_1bar_bar_2v` 10/33 prizes and 96/500 subjects,
+`4-4_1bar_bar_2v_line` 8/13 and 98/500 (2 viable in NO zone), `4-4_2bar_bar_2v` 0/500,
+`4-4_2bar_bar_2v_line` 0/500, `4-4_1bar_bar_3v` 1/26 and 5/391, `4-4_2bar_bar_3v` 0/199.
+
+And read directly off the probe's per-zone line for `4-4_1bar_bar_2v` prizes:
+`{kopfmotiv: 33, kadenz: 23, inverted_kopfmotiv: 33, fortspinnung: 7}` -- the **23 kadenz against 7
+fortspinnung** inversion the axis-2 section names, confirmed at the instrument rather than quoted.
+Because no manifest carries the spin boundary, **these are the HEURISTIC's numbers**: the probe
+renders through `pair_from_survivor` -> `subject_zones(spin_notes=None)` like every composed piece,
+so the whole table is expected to move when the re-sweep writes the field. Nobody should read it as
+a measurement of the subjects.
+
+### 4. BUILT, and where
+
+- `8805922fa` *fix(#0496): axis 2's root is a LOSSY MANIFEST* -- **on master** (`git branch
+  --contains`). The construction refusal `counterpoint.gesture_legal.zones_developable` (`:101`,
+  predicate at `:134-135`), wired into `gesture_compose.compose_subject`'s single retry loop
+  (`:167-171`) behind the required keyword-only `zones_must_spin`; `subject_source_dcp.py:132`
+  passes False so the CLOSED canon family is untouched. And the field end to end:
+  `subject_dcp_entry.py:51` -> `subject_dcp_format.py:110` -> row -> `subject_dcp_render.py:136-139`
+  -> `pair_export.subject_zones(spin_notes=)` (`:27`, honoured at `:42-43`, heuristic fallback at
+  `:45`).
+- `b74cf8e47` *docs(#0496): the premise is refuted -- retitle, rescope* -- **on master**.
+- **NOTHING is on a held branch.** No branch carries work for this finding; `8805922fa` and
+  `b74cf8e47` are both reachable from master.
+- **Axis 2 is still INERT, verified not assumed:** a grep for `fortspinnung_notes` under
+  `data/counterpoint/subjects/` returns nothing, and all six `subject_prizes.yaml` still last
+  changed at `fd28ee68f` (2026-09-17), per `git log -1` per file. Every row still renders through
+  `round(n * 0.7)`. No composed note has moved.
+
+### 5. Must not be re-proposed
+
+- **A longer subject.** 0 of 500 rows on either 2-bar frame is one-material, reproduced three
+  times now.
+- **The section-6 spec as written** (*"fortspinnung or kadenz ... fewer than two"* read as BOTH).
+  The predicate shipped is an OR (`gesture_legal.py:134-135`), because the composer closes on a
+  one-note kadenz in nearly every draft.
+- **The construction refusal as the cure for axis 2.** It is the subject half only -- it cannot see
+  the CS that `episode_planner_zone._zone_viable` (`:104-124`) also requires -- and the real root is
+  the lossy manifest, per section 3.
+- **A deeper sweep or a better screen over library rows** (#0497, #0503; #0503's frame was built,
+  three duetti composed, blind Bob refused every one).
+
+### 6. Genuinely open, smallest correct next step
+
+**(a) Axis 3's corpus half -- needs no operator, no ear, no re-sweep, and is the only part of this
+finding in that position.** Extend `src/analysis/form/episode_material.py` with a per-voice figure-
+family classification over each `tTheme` episode span, calling `analysis.device.figure_mine`'s
+existing `classify` through `_cell_toks(deco, voice, bar)` -- do NOT write a second classifier --
+and emit a `division_of_labour` count per episode (the share whose two voices split broken-chord
+against scalar) through `tools/mine_episode_material.py` into both `data/mined/inventions/` and
+`data/mined/duetti/`. **One integration risk to settle first, and it is the only real cost:**
+`mine_episode_material.py` reads the canonical DB (`tTheme` offsets) while `figure_mine` reads the
+decorated `.txt` set keyed by BAR (`deco.bars[bar][voice]`), so the two coordinate systems must be
+reconciled before any number is believed. Only when that number exists may
+`episode.render_repetition`'s carrier order (`:156-190`; `_arpeggio_mode` at `:48-58` fires on
+every two-voice episode, `len(ctx.scoring.assignments) == 2`) be touched. If Bach's share comes
+back comparable, axis 3 is not a defect at all and the carrier -- corpus-grounded at #0314,
+BWV 779 b12-14, per `render_certified_arpeggio.py:1-8` -- needs no budget.
+
+**(b) Axis 2 stays owed to the six-frame re-sweep**, homed in `workflow/todo.md` (the stale-manifest
+entry and *"The six-frame re-sweep now owes a FIELD as well as a gate"*, at :733).
+
+### 7. The blockers that are rulings, not engineering
+
+- **Axis 1, hard, operator only.** `data/genres/invention.yaml:44-46`, verbatim at those lines:
+  *"stretto: OPTIONAL, not expected (2026-08-16) -- inventions are not stretto pieces; stretto is
+  fugal. So the subject-generator's stretto-viability gate does NOT bind the invention ... reserve
+  it for the fugue."* Mechanism verified: `common/domain_plan.py:44-45` defaults
+  `deploy_exchange = ()` and `deploy_mirror_stretto = False`; `planner/exhibition_ledger.py:65`
+  iterates the empty tuple and `:83` returns at once. The one-combination ledger is the ruling
+  working, not a defect. It was **not** among the five decisions taken 2026-09-22
+  (`workflow/continue_code_drain.md:14-52`: #0404+#0415, #0508, #0491, #0411, the register root).
+- **And it has no home.** `workflow/tools/todo.py` at this tip prints **8 ready / 0 awaiting
+  operator / 0 blocked**, with #0496 in READY -- so a third of this finding is unworkable while the
+  queue shows nothing waiting on him. That mismatch is the reason the axis-1 question keeps being
+  re-discovered instead of asked.
+- **Axis 2's re-sweep** is ear-gated and its shape is already ruled: *"fix it, and accept
+  re-certification"*, with *"fix only if nothing moves"* explicitly refused
+  (`workflow/todo.md:597-599`, in the section rehomed 2026-09-21).

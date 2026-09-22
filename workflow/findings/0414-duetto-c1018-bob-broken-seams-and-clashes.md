@@ -384,3 +384,130 @@ ruling routes around rather than retries.
 
 **READY FOR CODE**, with the scope question first. See `workflow/continue_code_drain.md` section
 3b for the full re-measurement this ruling answers.
+
+## Progress 2026-09-22 (drain triage) -- THE 2026-09-22 RULING'S NAMED MODULE CANNOT BE REACHED FROM THIS PATH, AND ITS OBVIOUS BUILD WAS ALREADY TRIED AND REGRESSED
+
+### What this finding is actually about now
+
+Not `duetto C/1018` and not "broken seams and clashes": it is **the octave an episode's carrier
+picks at each repetition joint**, in `counterpoint.arpeggiate` /
+`episode.render_certified_arpeggio` / `episode.render_certified_exchange`. The head's piece,
+subject `prize_C_22_56` and repro are dead (stated at lines 69-87 above; re-confirmed here, a
+`grep` for `C_22_56` under `data/` returns nothing). The live repro is `duetto G/1005` bar 43, and
+the live mechanism is the one stated at lines 236-284: every repetition seats its own octave from
+its own authority, and the only correction reachable at the joint is a whole octave.
+
+### The scope question the 2026-09-22 ruling ordered answered "with a measurement, not an assumption" -- answered from source, and the answer flips the ruling's named home
+
+The ruling (lines 352-386) puts the re-voiced anchor in `planner/figure_register_trajectory`.
+**That module is not on this finding's path at all.** Its only production importers are
+`src/composition_model/device_schedule_model.py:69` and
+`src/composition_model/prelude_arch.py:91` (both `from planner.figure_register_trajectory import
+stamp_figure_register`); everything else naming it is a comment or docstring, and the only other
+importers in the tree are `tools/census_nvoice_seats.py:88` (two constants) and
+`tests/figure_register_seam_test.py:16`. Nothing under `src/episode/` or `src/counterpoint/`
+reaches it. And this finding's population cannot select either importer:
+`data/genres/duetto.yaml:10` is `form: imitative`, and `src/composition_model/__init__.py:27-48`
+keys `MODELS` by each strategy's `name`, which the same comment states is the genre YAML's `form:`
+value -- so a duetto is built by `ImitativeModel`, never by `DeviceScheduleModel` or
+`PreludeArchModel`. The chord-ROOT anchor the ruling attacks lives in the **spun** path
+(`realizer/spun_seat.py`); this finding's carrier anchor lives in `counterpoint/arpeggiate.py`.
+**Answer: its own seam, and the seam is `counterpoint.arpeggiate`.**
+
+`docs/Tier3_Design/register_authority.md:188-189` -- *"The engine currently has no such degree of
+freedom anywhere: the anchor is the root, always, in every family"* -- is **overbroad and false as
+written**. `counterpoint/arpeggiate.py:71-75` `_COMPOUND_PATTERNS` already opens on the THIRD
+(`(2,4,0,4)`) and on the FIFTH (`(4,0,4,2)`), and it is live: `render_certified_arpeggio.py:231`
+passes it as `carrier_patterns` whenever `compound`.
+
+### REFUTED, and this is the one that must not be re-proposed: widening `_ARPEGGIO_PATTERNS` to third/fifth openings is not a free data change -- it was BUILT and it REGRESSED
+
+`src/episode/render_certified_arpeggio.py:53-56`, landed with `c1d9ef730 feat(episode):
+arpeggio-over-pedal for the dominant-prep rep (#0314, 6->2 err)` (2026-08-22):
+
+> *"All four start on the ROOT so a short rep always states it; adding shapes that open on the
+> third/fifth regressed chord-statement (`rank_seated` is grid-blind, cannot prefer a root-stating
+> figure), so the set stays root-anchored."*
+
+The mechanism is truncation, read out of source and not inferred: `arpeggiate._arpeggio_line`
+resets `pat_i = 0` at every slot start (`arpeggiate.py:228`) and then consumes
+`pattern[pat_i % len(pattern)]` once per DRAWN duration (`:230`). All four `_ARPEGGIO_PATTERNS`
+(`arpeggiate.py:58-63`) visit 0/2/4, so the chord is stated only when the slot draws enough notes;
+a slot that draws one or two notes states exactly `pattern[0]` (and `[1]`). Root-opening therefore
+guarantees the root in a short slot and third/fifth-opening does not -- and `rank_seated` cannot
+prefer the one that does. **So the ruling's lever, applied to this path as a tuple edit, is the
+same edit that already failed.** A correct build here must make the pattern choice aware of the
+slot's drawn note count, which is code in `arpeggio_dovetail_candidates` (`arpeggiate.py:247-311`)
+/ `render_certified_arpeggio._arpeggio_candidate_pairs`, not a constant.
+
+Still refuted from the earlier entries, unchanged: a threshold on the joint (#0435, #0518,
+`continue_code_drain.md:490-509`); widening `_HALF_LADDER` (`arpeggiate.py:94`) or
+`_EDGE_HYSTERESIS` (`:99`) so continuity can reach an octave; a "nearest the previous root" walk;
+any octave-lattice cure (#0520, #0514, S13.11 Finding 1).
+
+### Verified at master (`c0c0b491d`), so the diagnosis above stands on current source
+
+- `arpeggiate.py:155` `reach = _HALF_LADDER + _EDGE_HYSTERESIS` = 4; `:157-159` the candidate set
+  is the three octave neighbours of `p` filtered to `abs(pl) <= 4`, where
+  `p = _pl_for_degree(m, frame_deg, near=0)` is clamped into `[-3, +3]` by the two `while` loops at
+  `:108-111`. For `p` in `{-2,-1,0,1,2}` both neighbours fail the filter, so **the candidate list
+  is a singleton for 5 of the 7 seed values** and the continuity term `abs(pl - near)` at `:162` is
+  minimised over one option. The finding's *"it looks; the correction is unavailable"* is exact.
+- `render_certified_arpeggio.py:146-164` `_voice_near` does hand the voice its own departing note
+  (the previous rep's close for `r > 0`, `ctx.arrival` at `r == 0`).
+- `render_certified_arpeggio.py:105-143` `_register_frame` re-samples the arrival-to-departure
+  interpolation once per rep, at `:138` `rep_mid=(frame.rep_onset + frame.rep_end)/2`.
+- `render_certified_exchange.py:221-222` still seats `lead_oct` / `foll_oct` from
+  `ctx.spec.opening_octave[...]`, predecessor-blind -- term 1, the residue, untouched.
+- `arpeggiate.py:296` `carrier_patterns[(rep_index + j) % len(carrier_patterns)]`: the rotation is
+  deterministic on the tuple's LENGTH, so growing the pattern set re-indexes the shape chosen by
+  every existing duetto and invention episode. Nothing would be byte-identical; any such change is
+  ear-gated across the genre, not only at the bad joints.
+- #0518 is genuinely landed and `blocked_by: []` is correct: `driver_spans.planned_stamp_pitches`
+  (`src/driver_spans.py:179`) is called at `src/driver_pipeline.py:223` and reaches the renderer as
+  `ctx.arrival` / `ctx.departure` (`render_certified_arpeggio.py:112` cites it).
+
+### M008 is LIVE on all three modules, and two of them have ZERO headroom
+
+Measured directly with the checker's own counter (`workflow/tools/lawcheck/check_m008.py`
+`_statement_lines`), not trusted from a green lawcheck:
+
+| module | logical statements / cap 80 | add-commit |
+|---|---|---|
+| `src/episode/render_certified_arpeggio.py` | **80 / 80** | `b76b89c9a` 2026-08-22 |
+| `src/episode/render_certified_exchange.py` | **80 / 80** | `c0c60d102` 2026-08-20 |
+| `src/counterpoint/arpeggiate.py` | 76 / 80 | `b76b89c9a` 2026-08-22 |
+
+All three post-date `gitdate.CUTOFF = "2026-06-29"` (`workflow/tools/lawcheck/gitdate.py:48`), so
+M008 is live on them and none is grandfathered. **Any new statement in either renderer trips M008
+on the spot.** The exchange's 80/80 is recorded here for the first time, and it is the module term
+1's fix has to touch.
+
+### Genuinely still open, and the smallest correct next step
+
+Open: (1) the internal-joint half of the population has never been swept by a tool -- every number
+in the 2026-09-21 entry above for rep k -> rep k+1 came from a hand attribution of five bars in
+`duetto G/1005`; `tools/probe_episode_seam_leap.py` reads rep 0 only, and says so itself in its
+own docstring (lines 28-29). (2) Term 1, the exchange's `opening_octave` seat. (3) Whether the
+anchor lever reaches this path at all, given the truncation refusal above.
+
+Smallest correct step, and it costs no engine change: **extend `tools/probe_episode_seam_leap.py`
+past its `_REP0` regex (`:43`, which matches only `L2e Episode bar N (rep 0, ...)`) to every rep,
+so it reports the joint k -> k+1 per realiser PAIR**, then re-run it with
+`tools/probe_sequence_joint_register.py` on the 8-piece pool named at line 219. Only after that
+number exists may a mechanism be proposed -- and the mechanism cannot be a widening of
+`_ARPEGGIO_PATTERNS`, for the reason above.
+
+### The blocker that is a ruling, not engineering
+
+Operator, 2026-09-22 (lines 352-386): *"Whether extending it to the figure sits inside
+`figure_register_trajectory` or needs its own seam is the first question a build session answers
+-- with a measurement, not an assumption. If it turns out it cannot be done without giving the DP
+the figure, STOP: that is the option he did not take, and it comes back to him."* That measurement
+is taken above and the answer is "its own seam". What is NOT settled, and is his: the seam is
+`counterpoint.arpeggiate`, where the anchor's freedom is bounded by chord statement under
+truncation, and `c1d9ef730` records that the seat objective cannot pay for it. Also in force:
+S13.7 (2026-08-27) and S13.14 (2026-08-28) are NOT reversed
+(`docs/Tier4_Specs/register_authority_specs.md:1241`), and #0414/#0417/#0435/#0515 are one defect
+(`workflow/continue_code_drain.md:322`), two of whose local repairs were already ear-REFUSED --
+`s/f0417-close` tip `470a50697`, `s/f0435-residue` tip `2c3f6b2d2`. Neither touches this path.

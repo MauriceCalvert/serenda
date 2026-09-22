@@ -490,3 +490,136 @@ ruling routes around rather than retries.
 
 **READY FOR CODE**, with the scope question first. See `workflow/continue_code_drain.md` section
 3b for the full re-measurement this ruling answers.
+
+## Progress 2026-09-22 (drain triage) -- the 2026-09-22 ruling CANNOT REACH this finding, and the residue table is stale in exactly one of its three classes
+
+### What this finding is actually about now, and it is not what the head says
+
+Two of the head's three claims are dead. **The inversion half is REFUTED** -- "it opens BELOW the
+lead" (head bullet 2, lines 26-27, and the three "yes, a minor third" rows at lines 37/39/40) is
+0/296 in Bach, 0/87 and 0/85 in ours on two independent batches. It is stated as live at the TOP of
+this file and it must not be re-derived from there. **The episode half is BUILT AND LANDED** on
+master at `f4ae92415` (2026-09-21 22:33, `salvage(#0435): the episode's free tail is aimed at the
+next stamp's opening pitch`) -- verified present: `src/episode/render_free_tail_prep.py:50`
+`_arrival_endpoint`, called at :179 and :185, credited to #0435 in its own docstring at :63, :125,
+:146. What is LEFT of this finding is one number in one class: the ENTRY-preceded plunges,
+n=9 with 4 of them, three in the mirror-stretto pile.
+
+### The mechanism half holds verbatim at master -- verified line by line
+
+- `src/planner/entry_planner_lines.py:115` `_fit_and_assign` has **no arrival parameter**. At :167-171
+  `cs_above = voice < lead_voice` and `target = lead_first_pitch +/- cs_anchor`; at :182 that target
+  and the voice's own planning band are all `pl_anchored_octaves` receives.
+- `src/planner/entry_planner_octaves.py:139` `pl_anchored_octaves` loops `for o in
+  range(MIDI_OCTAVE_MIN, MIDI_OCTAVE_MAX + 1)` at :182, with the constants 1 and 7 at :17-18 --
+  **the realised first note moves in WHOLE OCTAVES however fine the target is**. At :196 the
+  candidate is `(cap_excess, abs(pitches[0] - centre), excess, o)` and at :200 the `first_target`
+  branch is a bare `min(candidates)`, so `cap_excess` outranks the target distance: the head's
+  "a cap-excess win can put the countersubject below the lead" mechanism is still there, never
+  observed on either batch.
+- `src/planner/entry_planner_build.py:54` `CS_ANCHOR_CANDIDATES = (9, 12, 16, 7, 14, 19, 21, 24, 5)`;
+  :313 still strips `voice_crossing` from the tally (#0318); :368 the key is
+  `(len(errors), inverted, warning_count, crossing, muddy, reused)` -- **six terms, no seam term.**
+- `src/planner/entry_planner_seam.py:17-54` `_adjacent_context_notes` renders adjoining CADENCES and
+  already-planned development entries only. **No episode.** Section 4's root holds at master.
+- `grep -rni plunge src/` returns three unrelated docstrings. `seam_plunge_count` is confirmed
+  ABSENT -- the 2026-09-21 threshold term is not in the tree.
+
+### THE 2026-09-22 OPERATOR RULING PASTED INTO THIS FILE (lines 458-492) DOES NOT REACH THIS GENRE
+
+Verified as a call chain, not inferred. The ruled lever is the FIGURE's anchor, which lives in
+`planner.figure_register_trajectory.stamp_figure_register` (`src/planner/figure_register_trajectory.py:342`,
+whose own docstring calls it *"the one call both SPUN models make"*). `grep -rn` over `src/` and
+`tools/` gives it exactly **two production importers**: `src/composition_model/device_schedule_model.py:69`
+(used at :369) and `src/composition_model/prelude_arch.py:91` (used at :337). Every other hit is a
+comment or a probe. This finding's population is duetto and invention, which are `form: imitative`
+(`data/genres/duetto.yaml:10`, `data/genres/invention.yaml:12`), dispatched by
+`src/brief/brief_resolver_genre.py:171` to `ImitativeModel` (`src/composition_model/imitative.py:78`,
+`name = "imitative"`), which imports `planner.entry_planner` at :57 and calls `plan_entries` at :300.
+**The imitative path never reaches `stamp_figure_register`.**
+
+And the anchor this finding is about **is not a chord root in the first place**. The chord-root anchor
+the ruling attacks is `src/realizer/spun_seat.py:143` (`_root_degree_in_frame` -> `voice_base_pos`), on
+the spun path. #0435's anchor is `lead_first_pitch +/- cs_anchor` -- an interval from the lead's
+OPENING PITCH, a simultaneity constraint out of invertible counterpoint (the comment at
+`entry_planner_lines.py:157-166` says so). Re-voicing the figure's anchor to root/third/fifth changes
+nothing in `entry_planner_lines`. **The 2026-09-22 ruling advances #0414 and #0515; it leaves #0435
+with no lever, and nothing above this line said so.**
+
+### Held branch -- repeat the sha, the reflog dies with the branch
+
+`s/f0435-residue` @ **`2c3f6b2d252a58669f9686a95bbaecdca411cb20`** (short `2c3f6b2d2`, 2026-09-22
+00:36:47, *"fix(#0435): a delayed entry's seat is fitted to the line that SOUNDS, not the one
+planned"*). Contents: `stretto_tail.lead_sounding_notes` (branch-only -- absent from master,
+confirmed) plus a `fit_notes` prefix through `pl_anchored_octaves`; touches
+`entry_planner_{build,lines,octaves}.py`, `stretto_tail.py`, `tests/stretto_continuation_test.py`,
+`docs/Tier4_Specs/entry_planner.md`. **EAR-REFUSED** the same hour on duetto G/1008 bar 29 (+4 ->
++16), the only bar in the piece it moved. NOT an ancestor of master;
+`git merge-base --is-ancestor cfaab0bf1 2c3f6b2d2` = NO, so it does not contain #0526.
+
+Sibling ear-refused branches, same shape, do not mine them for a fix: `s/f0417-close` @ `470a50697`,
+`s/f0507-metre` @ `a2a4179b9`.
+
+### STALE: #0526 landed AFTER the residue table and after the ear refusal -- and it moves exactly one class
+
+`cfaab0bf1a6840a8b617e45e36b0499c0ec8451a` (2026-09-22 10:06, on master, ancestor of HEAD
+`c0c0b491d`) rewrote the overhang grant: `entry_planner_build._build_entry` /
+`_best_candidate_for_treatment` / `_search_anchor_grid` now take `may_overhang` + `start_offset`
+instead of `claimed_bars`, fed from `entry_planner_spans.py:246-250` via
+`stretto_tail.slide_chain_admissible` (`src/counterpoint/stretto_tail.py:114`). Its message records
+**7 overhang denials -> 0 over eight duetti (G/1000-1003, G/1005-1008)**, all eight still
+error-clean, warnings 40 -> 40, and **G/1003 and G/1005 BYTE-IDENTICAL**.
+
+The staleness is bounded, and the bound is verifiable: `stretto_tail.entry_overhang:105` returns
+`Fraction(0)` when `delay is None and start_offset == 0`, and its docstring states *"Zero for every
+undelayed, unslid entry, so every entry of every genre off the stretto path is unchanged."* So:
+
+- **Episode-preceded (n=60, 2 plunges) and Cadence-preceded (n=16, 2 plunges) are UNTOUCHED by
+  #0526.** Those rows of the 2026-09-21 residue table stand.
+- **Entry-preceded (n=9, 4 plunges, the 44% class) is the one that moved**, because three of its four
+  ARE the mirror-stretto pile -- the delayed path #0526 rewrote. G/1001 bar 30, G/1007 bar 23 and
+  G/1008 bar 29 sit in pieces the commit reports as changed; **G/1005 bar 23 sits in a piece the
+  commit reports BYTE-IDENTICAL, so that -19 stands unchanged.**
+- The invention half of the 17-piece batch (C/1000-1004, Am/1000-1003) was never measured against
+  `cfaab0bf1`; the commit checks only `invention C/1000` for error-cleanliness, not byte-identity.
+
+Consequence for the held branch: `2c3f6b2d2`'s defect is scoped *"wherever the overhang is
+withdrawn"*, and #0526 took withdrawals to zero in that exact population. **Its ear refusal was
+delivered against a master that no longer exists, and the branch may now be a partial no-op.** Do
+not resurrect it without re-diffing it against `cfaab0bf1`.
+
+### Genuinely still open, and the smallest correct next step
+
+Open: the ENTRY-preceded plunge class alone, n=9, at an unknown post-#0526 rate against Bach's
+3/296 = 1.0%. The smallest correct step is a **MEASUREMENT, not a build**: re-run the finding's own
+instrument -- main checkout, `output/pruned_worktrees/f0408-exordium-crossing/f0408/scan_lower_led_entries.py`
+with the `cause=` trace-regex patch this file records -- over the 17-piece batch at master, broken
+down by preceding span exactly as the 2026-09-21 table is. No dance. Then dispose from the number:
+at or near 1/85 close `implemented` crediting `f4ae92415` and `cfaab0bf1` and naming `2c3f6b2d2`
+superseded; otherwise close `wontfix` on the current framing, because the entry unit's only lever is
+a whole octave (`entry_planner_octaves.py:182`) and the ear has now refused that move three times.
+**Carry the instrument into the tree as a `tools/probe_*.py` when it is next run** -- it is untracked,
+outside this worktree, and one `git clean` in the main checkout destroys the only measurement
+apparatus this finding has.
+
+### Do not re-propose (each measured, each registered)
+
+- The **threshold count** `seam_plunge_count` in the anchor grid -- `workflow/continue_code_drain.md:505`.
+  It took plunges 8/87 -> 4/87, p90 9 -> 7, and Bob still refused naming the target.
+- Ranking the seam **DISTANCE** -- it drives the seam to a repeated note, against Bach's median of 2.
+- **Any claim that an inversion opens below its lead** -- 0/296, 0/87, 0/85.
+- **Any fresh seat repair**: `2c3f6b2d2` is the ear-refused instance, and reaching for the seat to
+  quiet a reported fault is the named hard stop (log 2026-09-21: *"The seat is NOT touched: reaching
+  for it to quiet a reported fault is the named hard stop, and it is #0435's open residue."*).
+- The **2026-09-22 figure-anchor ruling**, here: it has no call path into `entry_planner`.
+
+### The blocker is a ruling, not engineering
+
+Operator 2026-08-27, register_authority section 13.7: the trajectory voices *"keep their ear-tuned
+register, report_only=True"* -- NOT reversed on 2026-09-22 (the ruling in this file says so at line
+473). So the register authority is not the route either. With the figure-anchor lever out of reach by
+call graph and the register authority out of reach by ruling, **#0435 has no unrefuted mechanism
+left**, and `continue_code_drain.md:436-438` already states the conditional: if the upper line stays
+outside the register authority, this finding is bounded to a 12-semitone lever it has been ear-refused
+using, which makes it `wontfix` on its current framing rather than open work. That disposition needs
+the measurement above, not a new design.

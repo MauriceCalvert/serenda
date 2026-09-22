@@ -999,3 +999,130 @@ recorded at the foot. Two of Bob's three seams still cannot be made audible by a
 bass, not this pass.
 
 **READY FOR CODE** on the `v` half.
+
+
+## Progress 2026-09-22 (drain) -- the `v` half is BUILT to the ruling. It is NECESSARY and NOT SUFFICIENT, and the ear says exactly why.
+
+**Built, measured before and after, and read blind by Bob. The finding stays OPEN**: the ruling
+discharged item 5's second half and nothing else, which is what it said it would do.
+
+### What was built
+
+`planner/harmonic_planner_resolve._should_force_dominant` now upgrades a degree-5 D slot in a
+**MINOR** local key unconditionally. Structurally it is one early return placed before the
+successor lookup, plus the removal of the last-slot guard for that branch -- a minor key area's
+dominant does not need a successor to be a dominant. The existing forced-dominant branch
+(`_resolve_chord:196-199` -> `dominant_triad_pcs`, numeral `V`, `alterations_from_chord` filling
+`raised_natural_pcs`) carries it, so **no new mechanism was added** (A007) and nothing downstream
+needed changing.
+
+**MAJOR is untouched, deliberately.** There the plain diatonic degree-5 triad already IS the
+dominant -- C major's G-B-D contains B -- which is why our major rate was 100% and our minor rate
+0%, the 100-point asymmetry the ruling names. Extending the mode test to major would change no
+pitch and would only suppress the S18 quality draw, which the ruling does not ask for.
+
+**The minor degree-7 `VII` is NOT upgraded.** It is D-function in both modes, so a rule written on
+`function == "D"` alone would sweep it in; the ruling names the key area's *dominant*, and the
+minor VII is the subtonic. There is a reject fixture for it.
+
+**The deceptive V -> VI is not a clause anywhere.** Under a constant it does not need to be, and
+the ruling's "do not widen to it" is honoured by there being no successor condition at all to widen.
+
+Test: `tests/minor_dominant_upgrade_test.py`, 9 checks. Four acceptances (successor VI, successor
+III, no successor at all, and the already-legal v -> i) and **five rejections** -- the minor VII,
+a minor tonic, a minor predominant, a sweep proving no successor degree leaves the natural A-C-E
+standing, and a major-mode control.
+
+Doc drift cleared in the same change, every site that restated the struck clause:
+`harmonic_planner_resolve.py` (module + two function docstrings), `harmonic_planner.py`,
+`phrase_plan.py`, `constants_phrase_grammar.py`, `data/harmony/functions.yaml`, and
+`tools/composition_guide/digests.json` (guide rebuilt, its path guard green).
+
+### The measurement, before and after, same seeds, same checkout
+
+Three woven sinfonias, composed at master and again with the change (SOP patch recipe -- never
+`git stash` in a worktree):
+
+| piece | minor `V` minted | sounded | notes | distinct pcs | notes differing |
+|---|---|---|---|---|---|
+| `sinfonia C/1002` | 0 -> **2** | 0 -> **1** | 644 -> 644 | 10 -> 10 | **1** |
+| `sinfonia C/1000` | 0 -> **2** | 0 -> **1** | 605 -> 605 | 9 -> **10** | **1** |
+| `sinfonia Am/1000` | 5 -> 5 | 1 -> 1 | 471 -> 471 | 11 -> 11 | **0** |
+| **total** | **5 -> 9** | **1 -> 3** | | | |
+
+All three are 0 errors before and after. **Exactly one note moves per affected piece**, which is
+what a pitch-only amendment should do and is the confirmation that nothing structural shifted.
+
+`Am/1000` is unchanged because all five of its minor `V` slots were already forced -- they are the
+minor HOME key's final cadence and its prep. So the change's whole effect is the four `Dm v` slots
+this finding enumerated, and it converted them exactly.
+
+The trace confirms the grid at slot granularity: `sinfonia C/1002` bar 15+1/2 and bar 16+1/2 are
+now `Dm V D` where they were `Dm v D`, while bar 15's `Dm VII D` correctly stays VII -- the reject
+fixture holding in a live piece.
+
+### The gap this exposes, measured: 9 warrants MINTED, 3 SOUNDED
+
+The grid warrants a pitch class; it obliges no voice to state one. Of the nine minor `V` slots now
+minted across the three pieces, **six are silent** -- and three of those six were silent before this
+change too (`Am/1000`'s cadence group, and the `Em V` at bar 16+1/2 that `spell_lines
+._revert_augmented_seconds` reverts). **The mint->statement gap is pre-existing and this change
+neither caused nor closed it.** It is item 5's FIRST half, the stated-pivot GATE, still owed.
+
+### BOB, BLIND, ON THE ERROR-CLEAN PIECE -- he found the C sharp and it is not enough
+
+Asked last, after his own read was written, whether the D minor stretch has an audible leading tone:
+
+> *"There is **one** C-sharp in the whole of bars 13-17: a single eighth in the bass at bar 16, beat
+> 4.5, resolving to D on the downbeat of bar 17 -- and that is the only leading tone in five bars,
+> against roughly eighteen C naturals. So the stretch is **modal and unled**: it is announced by
+> B-flat entering the scale rather than by any cadence, it has no applied dominant until that last
+> half-beat, and what the ear will hear is a change of **colour** ... rather than a key that has
+> been argued for and arrived at."*
+
+**That is the verdict this change earns and it should not be dressed up.** He detected the one note
+it added, in the right bar, doing the right thing -- and one eighth in the bass against eighteen C
+naturals does not make a station led. **The warrant is necessary and the STATEMENT is what is
+missing**, which is the stated-pivot gate named above, not more warrants.
+
+**His refusal is fault-scoped elsewhere and is therefore not a refusal of this build.** He refuses
+the piece on his ranked #1: *"all seven subject statements (bars 1, 2, 3, 4, 8, 25, 28) are on C at
+the octave; there is no answer at the fifth anywhere in the piece ... a three-voice sinfonia in
+which the subject never once leaves the tonic is not a sinfonia, it is an ostinato with company."*
+
+**THAT IS A SHARPER STATEMENT THAN THIS FINDING'S BULLET 1 AND IT IS NOT THE SAME FAULT.** Bullet 1
+was about the *station* key, and the station key is built. Bob's #1 is about the *subject entries*:
+they never leave the tonic, whatever the stations do. Verified in the file -- the piece contains
+exactly **two F-sharps in 644 notes, both in bar 29**, neither in a subject entry. This is the live
+head of this finding and the next session should start there, not on the remaining texture bullets.
+
+### Four of his observations verified against the file, because they are measurements and not opinion
+
+- **"Octave-displaced steps used as leaps -- 28 instances."** Counted independently: **30**, across
+  21 of 32 bars, one every 1.07 bars. Each is a destination that is a STEP from the departure,
+  shoved a whole octave. **This is the shared register root of `continue_code_drain.md` section 3b
+  appearing in the WOVEN genre**, found by the ear with no knowledge of that diagnosis. That family
+  (#0414/#0417/#0435/#0515) was diagnosed on preludes, inventions and duetti; this is the first
+  evidence it governs the weave too, and it is strong evidence because it is independent.
+- **"Bar 7 detonates both extremes -- +19 in the top and +19 in the bass."** Confirmed: the two
+  largest leaps in the piece are both **+19**, both in bar 7, in voices 0 and 2.
+- **"Eleven opening bars with not one accidental."** Confirmed: zero in bars 1-11.
+- **"One stray thirty-second note at bar 30."** Confirmed: exactly one `0.03125` duration in 644
+  notes. Same artefact family as #0507's single `5/16` and `5/32` in 419 notes -- two findings now,
+  independently, with a single off-vocabulary duration nobody has traced.
+
+### What this discharges, and what it does not
+
+**Discharged:** item 5's second half, the planner's `v`. It was RULING-BLOCKED; the ruling landed
+and the code now matches `laws.md`.
+
+**Still owed, unchanged:** item 5's first half (the stated-pivot GATE -- and the measurement above
+turns it from "eight of eighteen warranted half-bars" into the thing that decides whether any of
+this is audible); bullet 2 (prepared dissonance and ties over the bar); bullet 3 (episode variety
+-- Bob's bars 13-24, *"twelve bars of undifferentiated three-voice sixteenths with no placeable
+statement or answer"*); bullet 4 (the literal repeats -- he names bar 4 repeating bar 1 verbatim in
+the same voice at the same pitch); bullets 5-6 (downbeat coincidence, and the close: the trill runs
+on past the resolution and the final chord has no fifth); and the BASS observation at the foot.
+
+**NEW and ranked first by the ear:** no subject entry outside the tonic. Two F-sharps in the piece,
+both in bar 29.
