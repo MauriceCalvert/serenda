@@ -715,9 +715,10 @@ Surfaced 2026-09-22 while gating #0404/#0415, and carried rather than filed. **I
 session's defect and it is bigger than it.**
 
 `tests/prelude_cell_pool_test.py::check_every_pool_cell_is_a_row_of_the_staged_slice_vocabulary`
-**fails on master**, and it is NOT one of the 14 deliberate reds registered above -- that register
-names `solo_line_line_test` (11) and `solo_line_weave_test` (3) and nothing else. The count on
-master is **15**, not 14. Corrected in the register below.
+**fails on master**, and it is NOT one of the deliberate reds -- the register above named only
+`solo_line_line_test` (11) and `solo_line_weave_test` (then 3). Counting this one made it 15, and
+#0491's re-derivation landing (`df2703ed4`) took the weave file to 4, so the landed count is
+**16**. The register above is the authority; re-run the files rather than trusting any count.
 
 **What it is reporting is true and load-bearing:**
 
