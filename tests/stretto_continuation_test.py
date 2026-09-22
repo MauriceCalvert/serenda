@@ -11,7 +11,7 @@ from fractions import Fraction
 import pytest
 
 from common.testing.dto_builders import a_pair
-from counterpoint.stretto_tail import cs1_tail, entry_overhang
+from counterpoint.stretto_tail import cs1_tail, entry_overhang, slide_chain_admissible
 
 _Q = Fraction(1, 4)
 
@@ -89,3 +89,91 @@ def check_a_whole_bar_delay_is_not_refused() -> None:
     assert entry_overhang(
         pair=_pair(), delay=Fraction(1), entry_bars=1, bar_length=Fraction(1),
     ) == Fraction(1)
+
+
+# ---------------------------------------------------------------------------
+# #0526: the entry's own start_offset, and the chain walk that grants it.
+#
+# #0500 gave the EPISODE a start_offset and the entry none, so an overhang
+# reaching another stamp had nowhere to go and was denied -- cutting the very
+# follower this file's ruling exists to complete. These pin the symmetric half.
+# ---------------------------------------------------------------------------
+
+
+def check_a_slid_undelayed_entry_owes_its_slide_back() -> None:
+    """An entry entered late SLIDES entire; it is never compressed. A plain statement whose
+    subject exactly fills its bar therefore sounds past that bar by precisely the slide -- which
+    is what makes the chain propagate, and what the walk below has to look ahead for."""
+    assert entry_overhang(
+        pair=_pair(), delay=None, entry_bars=1, bar_length=Fraction(1),
+        start_offset=Fraction(1, 4),
+    ) == Fraction(1, 4)
+
+
+def check_a_slid_delayed_entry_owes_the_slide_AND_the_delay() -> None:
+    """The two terms add. A mirror stretto entered a quarter late, whose follower opens a half
+    bar in, owes three quarters past its claimed bar -- this is `G/1008`'s second pile entry,
+    the case that proves the chain is not one step deep."""
+    assert entry_overhang(
+        pair=_pair(), delay=Fraction(1, 2), entry_bars=1, bar_length=Fraction(1),
+        start_offset=Fraction(1, 4),
+    ) == Fraction(3, 4)
+
+
+def check_an_unslid_undelayed_entry_is_still_inert() -> None:
+    """The byte-identity guard restated with the new parameter present: an entry that is
+    neither delayed nor slid overhangs nothing, so every genre off the stretto path renders
+    to the tick as it did. `duetto G/1003` and `G/1005` are byte-identical on this."""
+    assert entry_overhang(
+        pair=_pair(), delay=None, entry_bars=1, bar_length=Fraction(1),
+        start_offset=Fraction(0),
+    ) == Fraction(0)
+
+
+def check_an_overhang_into_a_free_bar_is_granted() -> None:
+    """Nothing claims the next bar, so the EPISODE there carries it as its own start_offset --
+    #0500's original case, which must keep working."""
+    assert slide_chain_admissible(
+        bar=10, entry_bars=1, movable_bars=frozenset({10}), immovable_bars=frozenset({40}),
+    )
+
+
+def check_the_walk_follows_a_run_of_development_causes() -> None:
+    """The exhibition's PILE: `arrival`, `pile`, `trade` in three consecutive bars. Each is
+    entered late in turn and the residue lands in the episode after them, so the whole chain is
+    admissible. This is the measured shape of all six duetto denials."""
+    assert slide_chain_admissible(
+        bar=28, entry_bars=1,
+        movable_bars=frozenset({28, 29, 30, 31}), immovable_bars=frozenset({49}),
+    )
+
+
+def check_an_overhang_onto_a_cadence_is_REFUSED() -> None:
+    """The fixture the gate must reject. A cadence is the spine's, placed before any entry is
+    built and not the development's to enter late -- so the overhang has nowhere to go and the
+    denial stands, exactly as it did before #0526."""
+    assert not slide_chain_admissible(
+        bar=47, entry_bars=1, movable_bars=frozenset({47}), immovable_bars=frozenset({48}),
+    )
+
+
+def check_a_chain_that_ENDS_on_a_cadence_is_refused_at_its_SOURCE() -> None:
+    """The second fixture the gate must reject, and the reason the walk exists at all rather
+    than a one-bar look. Bars 30 and 31 could each be entered late, but 32 is a cadence -- so
+    granting at 29 would slide 31 into a bar that cannot pay, and 31's OWN material would be
+    the thing truncated. Trading a cut stretto follower for a cut plain statement is the worse
+    of the two, so the whole chain is refused where it starts."""
+    assert not slide_chain_admissible(
+        bar=29, entry_bars=1,
+        movable_bars=frozenset({29, 30, 31}), immovable_bars=frozenset({32}),
+    )
+
+
+def check_the_walk_steps_by_the_entrys_own_width() -> None:
+    """A two-bar subject steps two bars at a time, so a cause sitting at bar+1 is not in the
+    chain at all -- it is inside the entry, not after it. Stepping by one would read the wrong
+    bar and refuse a chain that is fine."""
+    assert slide_chain_admissible(
+        bar=10, entry_bars=2,
+        movable_bars=frozenset({10, 11}), immovable_bars=frozenset({13}),
+    )

@@ -55,11 +55,16 @@ def entry_raw(
     (onset, duration, degree, natural midi) lines, seated into compass. The one statement of it --
     `render_entry` spells these, and the harmonic planner reads them to choose each window's chord
     (#0462). A restatement carries no accidental of its own: the grid spells it, one mode per slot."""
-    start: Fraction = (spec.bar - 1) * bar_length
+    claimed: Fraction = (spec.bar - 1) * bar_length
+    # The entry is ENTERED LATE by `start_offset` when the entry before it overhangs this bar
+    # (#0526) -- the yield the episode already had and the entry did not. The end is measured
+    # from the CLAIMED bar either way, never from the slid start, so `overhang` keeps its one
+    # definition: time past the bars this entry OWNS.
+    start: Fraction = claimed + spec.start_offset
     # The entry's material outlives its CLAIMED bars by `overhang` when a follower opens at
-    # `delay` and still owes the whole subject (#0500). Zero off the delayed path, so every
-    # other treatment's window is unchanged to the tick.
-    end: Fraction = start + spec.entry_bars * bar_length + spec.overhang
+    # `delay` and still owes the whole subject (#0500), or when the entry itself was slid
+    # (#0526). Zero off both, so every other treatment's window is unchanged to the tick.
+    end: Fraction = claimed + spec.entry_bars * bar_length + spec.overhang
     lead: int = spec.lead_voice
     other_voices: list[int] = [v for v in spec.octaves if v != lead]
     assert len(other_voices) <= 1, "v1 renders at most one counter voice"
@@ -88,11 +93,11 @@ def render_entry(
     scoring: Scoring | None = None,
 ) -> list[Note]:
     """Render a development/peroration EntrySpec into Notes."""
-    start: Fraction = (spec.bar - 1) * bar_length
-    # The entry's material outlives its CLAIMED bars by `overhang` when a follower opens at
-    # `delay` and still owes the whole subject (#0500). Zero off the delayed path, so every
-    # other treatment's window is unchanged to the tick.
-    end: Fraction = start + spec.entry_bars * bar_length + spec.overhang
+    claimed: Fraction = (spec.bar - 1) * bar_length
+    # Entered late by `start_offset` (#0526), ending past the CLAIMED bars by `overhang`
+    # (#0500) -- the same two-sided window `entry_raw` above computes, from the same fields.
+    start: Fraction = claimed + spec.start_offset
+    end: Fraction = claimed + spec.entry_bars * bar_length + spec.overhang
     key: str = spec.local_key
     raw_by_voice: RawByVoice = entry_raw(
         spec=spec, pair=pair, bar_length=bar_length, scoring=scoring,

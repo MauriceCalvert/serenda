@@ -33,6 +33,7 @@ from common.domain import (
     LeadSchedule,
     Scoring,
 )
+from counterpoint.stretto_tail import slide_chain_admissible
 from planner.entry_planner_build import _build_entry
 from planner.entry_seat_ledger import seats_taken
 from planner.entry_planner_lines import _fit_and_assign
@@ -214,6 +215,22 @@ def _append_development_entries(
 
     Returns (dev_index, ledger): how many development entries were placed -- which the peroration
     uses to pick its lead from the schedule -- and the ledger with each placement marked."""
+    # Every bar another stamp will own, split by WHO owns it -- all known before the first entry
+    # is built, which is what lets the slide chain be walked up front (#0526). The development's
+    # own causes can be entered late; the exposition's entries, the recap slot and the cadences
+    # are the spine's and cannot. A delayed entry may overhang only into a bar one of them can
+    # absorb (#0500), and `entries` here holds the exposition alone -- every development bar it
+    # later gains is already in `movable`, so the two sets together are the old `claimed` exactly.
+    movable: frozenset[int] = frozenset(c.bar for c in development.causes)
+    immovable: frozenset[int] = frozenset(
+        {e.bar for e in entries}
+        | set(cadence_bars)
+        | {_recap_bar(cadences=cadences, key_journey=key_journey, entry_bars=entry_bars)}
+    )
+    # bar -> the time an entry there is entered late, because the entry before it overhangs into
+    # its bar and its follower is still sounding. Filled as each entry is built, read one step
+    # later; empty for every piece off the delayed path.
+    slides: dict[int, Fraction] = {}
     for dev_index, cause in enumerate(development.causes):
         cause_entry: EntryCause = cause
         treatment, combination = treatment_for(
@@ -226,18 +243,23 @@ def _append_development_entries(
                 key_journey=key_journey, cadence_bars=cadence_bars,
             ),
         )
-        # Every bar another stamp will own. All of them are known before the first entry is
-        # built: the development's own causes, the exposition's entries, the recap slot and the
-        # cadences. A delayed entry may overhang into the next bar only if none claims it (#0500).
-        claimed: frozenset[int] = frozenset(
-            {c.bar for c in development.causes}
-            | {e.bar for e in entries}
-            | set(cadence_bars)
-            | {_recap_bar(cadences=cadences, key_journey=key_journey, entry_bars=entry_bars)}
+        start_offset: Fraction = slides.get(cause_entry.bar, Fraction(0))
+        may_overhang: bool = slide_chain_admissible(
+            bar=cause_entry.bar, entry_bars=entry_bars,
+            movable_bars=movable, immovable_bars=immovable,
+        )
+        # An entry is only ever slid as part of a chain this walk already admitted, and the walk
+        # from a slid bar is a suffix of the one that admitted it -- so a slid entry can always
+        # pay its own slide on. Were that ever false the slide would be silently truncating the
+        # entry that received it, which is the trade #0526 refuses.
+        assert may_overhang or start_offset == 0, (
+            f"entry at bar {cause_entry.bar} was slid by {start_offset} into a chain that "
+            f"cannot carry it -- it would lose that much of its own material (#0526)"
         )
         spec: EntrySpec = _build_entry(
             bar=cause_entry.bar,
-            claimed_bars=claimed,
+            may_overhang=may_overhang,
+            start_offset=start_offset,
             local_key=key_at_bar(key_journey=key_journey, bar=cause_entry.bar),
             lead_voice=lead_schedule.lead_for(dev_index),
             treatment=treatment,
@@ -256,6 +278,13 @@ def _append_development_entries(
             delay_candidates=_owed_delays(combination),
             seats=seats_taken(entries=entries),
         )
+        # Hand the overhang on: the bar it sounds into is entered that much late (#0526). Only a
+        # MOVABLE bar is recorded -- where the next bar is free the following episode already
+        # takes it through `episode_planner_build._entry_overhang_into`, and an immovable bar
+        # cannot be here at all, because `may_overhang` would have refused the chain.
+        next_bar: int = cause_entry.bar + entry_bars
+        if spec.overhang > 0 and next_bar in movable:
+            slides[next_bar] = spec.overhang
         entries.append(_stamped(spec=spec, cause=cause_entry.cause, combination=combination))
         if combination is not None:
             ledger = ledger.mark(ordinal=combination.ordinal)
@@ -315,8 +344,10 @@ def _append_peroration_entry(
     spec: EntrySpec = _build_entry(
         bar=pero_bar,
         # The peroration is the LAST entry, so every other stamp is already placed: `taken`
-        # holds them and `cadence_bars` the close (#0500).
-        claimed_bars=frozenset(taken | set(cadence_bars)),
+        # holds them and `cadence_bars` the close (#0500). Nothing after it is the development's
+        # to enter late -- what follows is the close -- so there is no chain to walk here and
+        # #0526's slide never reaches this span. The rule is the one #0500 shipped, unchanged.
+        may_overhang=(pero_bar + entry_bars) not in frozenset(taken | set(cadence_bars)),
         local_key=key_at_bar(key_journey=key_journey, bar=pero_bar),
         lead_voice=lead_schedule.lead_for(dev_index),
         treatment=treatment,

@@ -101,6 +101,17 @@ class EntrySpec:
     # 2026-09-20 attempt: an entry that claims a bar it does not fill leaves the remainder silent.
     # 0 for every undelayed entry, which is every entry of every genre off the stretto path.
     overhang:    Fraction = Fraction(0)
+    # How far INTO `bar` this entry actually begins, in whole-note units (#0526) -- the exact
+    # symmetric partner of `EpisodeSpec.start_offset` below, which #0500 built for the episode
+    # and not for the entry. Non-zero only where the PRECEDING entry is delayed and overhangs
+    # the bar this one owns: its follower is still finishing its subject there, so this entry
+    # may not open until it stops. The material SLIDES entire -- it is never compressed -- so a
+    # slid entry's own `overhang` grows by the same amount and the chain is walked to a bar that
+    # can absorb it before any of it is granted (`stretto_tail.slide_chain_admissible`).
+    # OWNERSHIP is untouched, exactly as with the episode: the entry still claims whole bars and
+    # the plan's integer partition still tiles exactly. Only the moment of ENTRY moves, which is
+    # why it is a Fraction and not another bar. 0 everywhere off the delayed path.
+    start_offset: Fraction = Fraction(0)
 
 @dataclass(frozen=True)
 class LeadSchedule:

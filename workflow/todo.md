@@ -694,43 +694,45 @@ import root is declared once in `pyproject.toml`.
 Recorded here and NOT filed (no finding without the operator's approval): it has a repro but no
 design question, which is the definition of something to fix rather than to file.
 
-## A delayed entry is SCHEDULED with no room, and #0500's fix cannot reach it
+## A delayed entry scheduled with no room — NOW #0526, and IMPLEMENTED
 
-Measured 2026-09-22. This is the live half of a finding that is closed, so it needs a home that
-is not inside it. It is **not** a re-frame of #0500: that finding's ruling was *"the first voice
-carries on its companion line while the second finishes its statement past the barline"*, and
-that IS built and works wherever there is room. This is about there being no room.
+The paragraph that lived here from 2026-09-22 measured the defect and could not file it, because
+the operator was asleep and no finding is created without him. He granted the id the same
+morning. It is **#0526**, it is `implemented`, and the measurement moved into the finding where
+it belongs — including the population half this entry never had: **all six denials are the
+exhibition's PILE**, `arrival`/`pile`/`trade` in three consecutive bars, never a cadence and
+never the recap. Read the finding, not this.
 
-**The measurement.** Eight duetti, `G/1000-1003` and `G/1005-1008`. A delayed entry is denied its
-overhang -- correctly -- whenever another stamp owns the next bar, and the denial is exactly what
-stops it colliding with that stamp (the D008 co-onset repaired at `84b38847`). **Six of the eight
-contain a denial, and in every one of them the follower is still cut:**
+## The stretto certifier admits an offset that PARALLELS once the follower is complete
 
-| piece | entry | follower sounds |
-|---|---|---|
-| G/1000 | bar 29 mirror_stretto | 7 of 8 |
-| G/1001 | bar 29 mirror_stretto | 7 of 10 |
-| **G/1002** | **bar 26 mirror_stretto** | **2 of 7** |
-| G/1006 | bar 31 mirror_stretto | 5 of 6 |
-| G/1007 | bar 23 mirror_stretto | 5 of 8 |
-| G/1008 | bars 29, 30 mirror_stretto | 5 of 7, 4 of 7 |
+Found 2026-09-22 while gating #0526, and carried rather than filed (no finding without the
+operator). **It is not #0526's defect and #0526 must not be blamed for it**, but #0526 is what
+made it visible, so it has to be written down before the connection is lost.
 
-**`G/1002` loses five notes of seven -- the exact severity of #0500's original repro**, which was
-`bar 23 mirror_stretto follower v0 2/7 notes`. So the defect that finding is named for survives
-unchanged in at least one piece of eight.
+`duetto G/1007` bar 23 is a `mirror_stretto@3/8`: leader v1 from offset 22, follower v0 from
+22.375. At offsets **22.75 and 23.0 the two sound the SAME PITCH** — B3/B3 then D4/D4 — which
+the checker reads as parallel unisons, and which blind Bob named on his own in a two-line
+first-pass observation.
 
-**Why the fix cannot reach it, and what that means.** The overhang is denied because a stamp owns
-the next bar. Granting it anyway is the regression that was just repaired. So **the repair is not
-in the renderer or the seat -- it is in the PLANNER, which schedules a delayed entry immediately
-before another stamp without reserving the delay it will owe.** Either the schedule leaves room,
-or the next stamp is entered late (the symmetric `EntrySpec.start_offset` #0500 names and does not
-build, which cascades because a shifted entry overhangs further in its turn).
+**The first of those two unisons is byte-identical at master.** It was always there. What was
+NOT there is the second, because the follower was cut dead at 23.0 by the very truncation #0526
+repairs — so the parallel needed two consecutive verticals and only ever had one. The fault is
+REVEALED, not caused, and the numbers say so: the unison at 22.75 is present in both trees.
 
-**And #0500's ear evidence does not generalise, which nobody knew when it was released.**
-`duetto G/1005` is **one of only two clean pieces in the eight**. Blind Bob released the fix on the
-least representative piece available -- not anyone's fault, it is the piece the finding was written
-on, but it means the release covers the case where the overhang IS granted and says nothing about
-the six where it is not.
+**The seat search cannot fix it.** The two voices coincide in PITCH CLASS, so every octave
+reseating turns the unison into an octave and `parallel_perfect` fires either way. The search
+already ranks on `warning_count` (second term, after errors) and already sees the complete
+follower, because the candidate is now rendered with its overhang — so it picked the least-faulty
+of its 36 seats with better information than it had before. Do not reach for the seat; that is
+the knob the method forbids.
 
-**Not filed as a finding** -- the operator must approve every one and he is asleep. Recorded here
-with its measurement so it is a work item rather than a paragraph inside an archived file.
+**So the defect is in what the CERTIFIER admitted.** It proved the pair legal at 3/8, and until
+#0500 and #0526 the follower's tail never sounded — so no rendering could ever contradict it.
+Now one does. The likely shape: the certified window and the rendered window disagree about the
+follower's last notes. This is adjacent to the stale-manifest debt already tracked in
+#0496/#0497/#0500/#0509/#0511 (all six `subject_prizes.yaml` still date from `fd28ee68`, and the
+re-sweep is EAR-GATED and folded into W7) but it is NOT the same thing: that debt is about
+offsets going stale, this is about an offset that was wrong when it was certified.
+
+Worth the operator's ruling on whether it earns an id, since the re-sweep it implies is the
+ear-gated one that is already owed.

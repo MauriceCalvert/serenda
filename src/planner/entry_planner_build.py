@@ -66,7 +66,8 @@ def _build_entry(
     total_bars: int,
     voice_count: int,
     context_notes: list[Note] | None = None,
-    claimed_bars: frozenset[int] = frozenset(),
+    may_overhang: bool = False,
+    start_offset: Fraction = Fraction(0),
     schedule: DeviceSchedule | None = None,
     delay_candidates: list[Fraction | None] | None = None,
     seats: frozenset[SeatKey] = frozenset(),
@@ -117,7 +118,8 @@ def _build_entry(
         scoring=scoring,
         total_bars=total_bars,
         context_notes=context_notes,
-        claimed_bars=claimed_bars,
+        may_overhang=may_overhang,
+        start_offset=start_offset,
         delay_candidates=delay_candidates,
         seats=seats,
     )
@@ -206,7 +208,8 @@ def _search_anchor_grid(
     voice_ranges: dict[int, tuple[int, int]],
     baseline: Counter,
     seats: frozenset[SeatKey],
-    claimed_bars: frozenset[int],
+    may_overhang: bool,
+    start_offset: Fraction,
 ) -> tuple[EntrySpec, list]:
     """Best (spec, faults) across the delay x lead-drop x CS-anchor grid.
 
@@ -254,23 +257,32 @@ def _search_anchor_grid(
                     delay=delay,
                     entry_bars=entry_bars,
                     octaves=octaves,
+                    # Entered late where the entry before this one overhangs this bar (#0526).
+                    # The material slides entire, so the slide is owed back below as overhang.
+                    start_offset=start_offset,
                     # A delayed entry's follower opens `delay` in and still owes the whole
-                    # subject, so its material outlives the bars claimed above (#0500) -- but
-                    # only where the NEXT bar is free to carry it as a `start_offset`, which an
-                    # episode can and another stamp cannot.
+                    # subject, so its material outlives the bars claimed above (#0500) -- and a
+                    # SLID entry owes its slide on top (#0526). Granted only where the chain of
+                    # spans it reaches into can absorb it, which the caller has already walked
+                    # (`stretto_tail.slide_chain_admissible`): an episode absorbs it as its own
+                    # `start_offset`, a following development entry by being entered late in
+                    # turn, and a cadence or the recap not at all.
                     #
-                    # Decided HERE, per candidate, and NOT in a pass over the finished entry
+                    # Applied HERE, per candidate, and NOT in a pass over the finished entry
                     # list: the search below renders this very spec and judges it against
                     # `context`, the adjoining stamps' own notes. An overhang granted afterwards
                     # would be judged in one shape and rendered in another, and where the
                     # neighbour IS a stamp the candidate would overlap it note-on-note -- a D008
-                    # co-onset of unequal duration, which is how this was found.
+                    # co-onset of unequal duration, which is how this was found. `may_overhang`
+                    # is a property of the SCHEDULE, not of the candidate, so it is the same for
+                    # every candidate in the grid and the judgement stays consistent.
                     #
                     # Zero off the delayed path, so every other treatment is unchanged.
                     overhang=(
-                        Fraction(0) if (bar + entry_bars) in claimed_bars
-                        else entry_overhang(
-                            pair=pair, delay=delay, entry_bars=entry_bars, bar_length=bl)),
+                        entry_overhang(
+                            pair=pair, delay=delay, entry_bars=entry_bars, bar_length=bl,
+                            start_offset=start_offset)
+                        if may_overhang else Fraction(0)),
                 )
                 notes = render_entry(
                     spec=candidate, pair=pair, bar_length=bl,
@@ -375,7 +387,8 @@ def _best_candidate_for_treatment(
     scoring: Scoring,
     total_bars: int,
     context_notes: list[Note] | None = None,
-    claimed_bars: frozenset[int] = frozenset(),
+    may_overhang: bool = False,
+    start_offset: Fraction = Fraction(0),
     delay_candidates: list[Fraction | None] | None = None,
     seats: frozenset[SeatKey] = frozenset(),
 ) -> tuple[EntrySpec, list]:
@@ -473,5 +486,6 @@ def _best_candidate_for_treatment(
         voice_ranges=voice_ranges,
         baseline=baseline,
         seats=seats,
-        claimed_bars=claimed_bars,
+        may_overhang=may_overhang,
+        start_offset=start_offset,
     )

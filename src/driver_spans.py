@@ -56,7 +56,9 @@ def _plan_spans(plan: FormalPlan) -> list[PieceSpan]:
         # (with `for idx, e in enumerate(by_bar)`) to re-flag the exposition answer.
         spans.append(PieceSpan(
             name=f"entry@{e.bar}",
-            start=(e.bar - 1) * bl,
+            # Entered late where the entry before it overhangs this bar (#0526), so the span
+            # opens where the notes do -- otherwise the yielded head reads as a silent span.
+            start=(e.bar - 1) * bl + e.start_offset,
             # A delayed entry SOUNDS past its claimed bars while its follower finishes and its
             # leader carries cs1's tail under it (#0500), so the span the checker judges its
             # notes against must reach that far or every continuation note reads span_boundary.

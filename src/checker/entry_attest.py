@@ -89,10 +89,15 @@ def _entry_lines(
 ) -> list[tuple[str, int, Fraction]]:
     """The (role, voice, line start) of every subject-carrying line this entry owes: its lead, and
     for a delay-bearing treatment the follower a delay later. Empty for a treatment outside
-    `_WHOLE_SUBJECT`."""
+    `_WHOLE_SUBJECT`.
+
+    The line starts where the entry is ENTERED, not where its bar begins: an entry the one before
+    it overhangs into is entered `start_offset` late (#0526) and its whole line slides with it.
+    Reading the claimed bar instead reports every slid entry as missing the notes it does sound,
+    a quarter of a bar away -- which is what this half did until the field existed."""
     if spec.treatment not in _WHOLE_SUBJECT:
         return []
-    start: Fraction = (spec.bar - 1) * bar_length
+    start: Fraction = (spec.bar - 1) * bar_length + spec.start_offset
     lines: list[tuple[str, int, Fraction]] = [("leader", spec.lead_voice, start)]
     follower: int | None = _follower_voice(spec)
     if spec.delay is not None and follower is not None:
@@ -108,7 +113,11 @@ def span_shortfalls(
     granted `entry_bars * bar_length` PLUS its `overhang` -- the time past its claimed bars that
     a delayed entry legitimately sounds into the next span, which that span carries as its own
     `start_offset` (#0500). Before that existed the overhang was always zero and every delayed
-    entry breached here; the shortfall is what the renderer must drop."""
+    entry breached here; the shortfall is what the renderer must drop.
+
+    Both terms are measured from the entry's CLAIMED bar, which is why the entry's own
+    `start_offset` (#0526) appears in what it owes: an entry entered late still has to finish
+    inside the window its bars plus its overhang describe, and the slide is time already spent."""
     span: Fraction = sum(pair.subject_durations, Fraction(0))
     assert span > 0, "a subject that sounds no time cannot be attested"
     out: list[EntryBreach] = []
@@ -116,11 +125,12 @@ def span_shortfalls(
         if e.treatment not in _WHOLE_SUBJECT or e.delay is None:
             continue
         granted: Fraction = e.entry_bars * plan.bar_length + e.overhang
-        owed: Fraction = e.delay + span
+        owed: Fraction = e.start_offset + e.delay + span
         if owed <= granted:
             continue
         lost: list[Fraction] = [
-            o for o in _line_onsets(start=e.delay, durations=list(pair.subject_durations))
+            o for o in _line_onsets(
+                start=e.start_offset + e.delay, durations=list(pair.subject_durations))
             if o >= granted
         ]
         follower: int | None = _follower_voice(e)
@@ -131,8 +141,8 @@ def span_shortfalls(
             sounded=len(pair.subject_durations) - len(lost),
             detail=(
                 f"the window cannot hold the line: the entry is granted {e.entry_bars} bar(s) "
-                f"plus an overhang of {e.overhang} ({granted}) and owes {e.delay} + {span} = "
-                f"{owed}. The follower's last "
+                f"plus an overhang of {e.overhang} ({granted}) and owes "
+                f"{e.start_offset} + {e.delay} + {span} = {owed}. The follower's last "
                 f"{len(lost)} of {len(pair.subject_durations)} notes start at or past the "
                 f"granted end and are dropped (entry_renderer_treatments._emit_line, R016)."
             ),

@@ -76,8 +76,9 @@ def entry_overhang(
     delay: Fraction | None,
     entry_bars: int,
     bar_length: Fraction,
+    start_offset: Fraction = Fraction(0),
 ) -> Fraction:
-    """How far past its CLAIMED bars a delayed entry's material sounds (#0500).
+    """How far past its CLAIMED bars an entry's material sounds (#0500, #0526).
 
     The follower opens `delay` in and still owes the whole subject, so the entry's material
     runs to `delay + subject_span` while `entry_bars` grants `ceil(subject_span / bar_length)`
@@ -86,22 +87,68 @@ def entry_overhang(
     the reverted 2026-09-20 attempt -- an entry that claims a bar it does not fill leaves the
     remainder silent, which the operator refused by name.
 
+    `start_offset` is the time an entry is ENTERED LATE because the entry before it overhangs
+    into its bar (#0526). The material SLIDES entire rather than being compressed, so the
+    offset adds to what is owed exactly as a delay does -- which is why an undelayed entry
+    that is slid still earns an overhang, of precisely the slide.
+
     It lives HERE rather than beside `_entry_bars` because `planner.entry_planner_spans` and
     `planner.entry_planner_build` import each other: the overhang is needed by the builder, and
     it is the same pair geometry `cs1_tail` above reads.
 
-    Zero for every undelayed entry, so every entry of every genre off the stretto path is
-    unchanged. It is NOT bounded by one bar: a canonic delay of a whole bar is legitimate (the
-    octave canon imitates at exactly that), and an early draft of this function asserted it
+    Zero for every undelayed, unslid entry, so every entry of every genre off the stretto path
+    is unchanged. It is NOT bounded by one bar: a canonic delay of a whole bar is legitimate
+    (the octave canon imitates at exactly that), and an early draft of this function asserted it
     away -- `tests/formal_planner_test.py` caught the mistake with a delay of 1 against a
     two-bar subject. Whether the FOLLOWING span can absorb whatever this returns is a separate
-    question, decided by `planner.entry_planner_sequence.grant_overhangs` once every entry's
-    bar is known, because only there is it visible what comes next."""
-    if delay is None:
+    question, answered by `slide_chain_admissible` below before any entry of the chain is
+    built, because only bar arithmetic can answer it that early."""
+    if delay is None and start_offset == 0:
         return Fraction(0)
     span: Fraction = sum(pair.subject_durations, Fraction(0))
+    owed: Fraction = start_offset + (Fraction(0) if delay is None else delay) + span
     granted: Fraction = entry_bars * bar_length
-    return max(Fraction(0), span + delay - granted)
+    return max(Fraction(0), owed - granted)
+
+
+def slide_chain_admissible(
+    bar: int,
+    entry_bars: int,
+    movable_bars: frozenset[int],
+    immovable_bars: frozenset[int],
+) -> bool:
+    """Whether an entry at `bar` may be GRANTED the overhang it owes (#0526).
+
+    The overhang sounds into `bar + entry_bars`. Three things can be there:
+
+    - **nothing** -- the following EPISODE carries it as its own `start_offset` and the question
+      ends (#0500, `episode_planner_build._entry_overhang_into`);
+    - **another development CAUSE** -- that entry is entered late instead, taking the overhang as
+      its own `EntrySpec.start_offset`. It slides entire, so it overhangs in its turn and the
+      question repeats one bar further on. This walk follows that chain to its end;
+    - **a bar the development does not own** -- a cadence, the recap slot or an exposition entry.
+      Those are the spine's, placed before any entry is built and not the development's to move.
+
+    Reaching the third REFUSES the whole chain at its source, and that is the point of walking it
+    here rather than discovering it midway: a slid entry cannot give the time back. Granting a
+    slide that later meets a cadence would truncate that entry's own material instead -- trading a
+    cut stretto follower for a cut plain statement, which is the worse of the two.
+
+    Bar arithmetic only. It needs no delay and no seat, which is what lets it be answered before
+    the first entry of the chain is built -- and every bar it reads is known by then, because
+    `entry_planner_spans` assembles both sets from the development's causes, the cadence plan and
+    the recap slot up front. Terminates: `movable_bars` is finite and `reach` strictly increases.
+
+    The measured population it is written for is 6 of 6 duetto denials, every one of them the
+    exhibition's PILE -- `arrival`, `pile`, `trade` in three consecutive bars, with the mirror
+    stretto always stamped on the pile bar (#0526)."""
+    assert entry_bars > 0, f"an entry claiming {entry_bars} bars cannot chain"
+    reach: int = bar + entry_bars
+    while reach in movable_bars:
+        if reach in immovable_bars:
+            return False
+        reach += entry_bars
+    return reach not in immovable_bars
 
 
 def lead_line_with_continuation(
