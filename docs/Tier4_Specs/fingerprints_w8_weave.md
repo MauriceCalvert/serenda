@@ -252,7 +252,7 @@ def realize_line_in_grid(*, line: WeaveLine, grid: HarmonicGrid, seat_octave: in
 > discharged by E011's ear exception (`4680697a4`; `algorithmic_fingerprints.md` §5.1, closing
 > paragraph). The gate is still not built.]
 >
-> [2026-09-23: the gate was **BUILT, CONFIRMED AND EAR-REFUSED, then reverted** (`fc2242168` and the
+> [2026-09-23: the gate was **BUILT, CONFIRMED AND EAR-REFUSED, then reverted** (`4e98fae2e` and the
 > commit after it; #0411; `weaver_algorithm.md` sec 2.5b). Measured first
 > (`tools/probe_station_dominant.py`): the PLAN's dominant density is inside Bach's range (minor
 > stations 7/46 half-bars against his 23/159), the STATEMENT is not (leading tone attacked in 4/46

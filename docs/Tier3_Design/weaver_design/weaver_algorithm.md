@@ -208,7 +208,7 @@ The gate is the **sole authority** — the tables only *propose*, the gate *disp
     anchors carry unisons with the flute); the corpus's third margin and its any-instant bass bound are
     evidence, not imposed.
 
-    **Imposing the margin was BUILT and REFUSED by the ear (2026-09-23, #0411, `484ec8f31`, reverted in
+    **Imposing the margin was BUILT and REFUSED by the ear (2026-09-23, #0411, `91b45aa7e`, reverted in
     the commit after).** Blind Bob had named the fault on sinfonia C/1002 -- *"the lead meets the inner
     voice on LITERAL UNISON"* -- and the measurement (`tools/probe_hold_sides.py`, one instrument for
     Bach and ours) placed it at the hold's ONSET: Bach never strikes a long hold on the pitch of the
@@ -405,7 +405,7 @@ dominant in 23/159 half-bars (0.145), ours in 7/46 (0.152) -- but the STATEMENT 
 attack their leading tone in 72/218 half-bars (0.330), ours in 4/46 (0.087), and 7 of four bodies'
 24 dominant runs sounded no leading tone at all.
 
-`weave_stated_dominant.stating` (`fc2242168`) offered a MARCH to the search only if its sounded
+`weave_stated_dominant.stating` (`4e98fae2e`) offered a MARCH to the search only if its sounded
 block stated the chromatic leading tone of every dominant run it completed -- the leading tone
 (`theory.grid_harmony.leading_tone_pc`), per run of adjacent slots, marches only (an entry bar's
 chord is read from its own line). It did exactly what was predicted: 24 of 24 runs sounded, 0 errors,

@@ -2,7 +2,7 @@
 id: 411
 slug: the-woven-sinfonia-is-tonally-static
 severity: high
-disposition: open
+disposition: superseded
 scope: weave
 rules: [D017]
 blocked_by: []
@@ -1934,3 +1934,45 @@ The two design questions both refusals point at, for the operator and not filed:
 bounded by their voices' register bands (W8 sec 5, item 3's), and **(b)** a ranking among gate-clean
 candidates in place of table order -- the weave's missing cost function. Until one exists, an obligation
 added to the weave moves faults rather than removing them.
+
+
+## Resolution 2026-09-23 -- SUPERSEDED by the weave's register-bounded marches (fingerprints W8 §5), with every residue homed
+
+Disposition set by the drain session under the operator's delegation of 2026-09-22 (*"make sensible decisions
+yourself"*). The shas `fc2242168` and `484ec8f31` named in the two sections above and in their log entries are
+the pre-rebase ids of `4e98fae2e` and `91b45aa7e` on master.
+
+**What landed for this finding, on master.** The station key (real transposition, not a diatonic level); the
+alteration mint (`weave_alteration`); L010's two amendments (a minor dominant raises; the melodic-minor 6th) and
+the checker clause that licenses the second; the exposition answered at the octave (`10e37497f` -- Bob's ranked
+#1, *"no subject entry leaves the tonic"*, discharged); the support-role rotation; the speller's chord-tone
+exception (`e530b0c7b`: a leading tone that leads is kept, cross-voice suppression to a fixpoint). The piece
+this finding was filed on sounded 27 pitch classes all natural; the census sinfonias now sound 10-11.
+
+**What the title still describes, measured, and why it moves.** `tools/probe_station_dominant.py` (one instrument
+for Bach and ours): the PLAN is inside Bach's range -- a minor station is dominant in 7/46 half-bars against his
+23/159 -- and the STATEMENT is not: the leading tone is attacked in 4/46 half-bars against his 72/218. Two cures
+were built, confirmed exactly as predicted, and refused by blind Bob in the bars they redrew: the stated-dominant
+gate (*"one voice walks into another's octave"*) and the hold-onset margin (*"bars 26-27 collapse the three voices
+into octaves"*). **One cause under both:** the weave takes the first gate-clean candidate in table order and
+ranks nothing among them, and a march's register is governed only at its dwell's onset, so any new obligation
+hands the slot to the next candidate and its own collision. Both builds carry a written RE-ENTRY CONDITION --
+march copies that keep their voices' register bands -- which is exactly fingerprints **W8 §5** (*"the marches
+follow the plan"*, specified, not built). That item now owns the finding's title percept.
+
+**Every other residue, and where it lives:**
+
+| residue | home |
+|---|---|
+| the station's leading tone stated (the stated-dominant gate, to be re-tried after §5) | W8 §5; `weaver_algorithm.md` §2.5b |
+| the freeze and collision at holds (the onset margin, to be re-tried after §5) | W8 §5; `weaver_algorithm.md` §2.4 |
+| a ranking among gate-clean candidates -- the weave's missing cost function | `weaver_algorithm.md` §2.4 (named there as the other re-entry) |
+| episode variety | W8 §5 |
+| the recapitulation's literal repeats | W8 §6 (which as written cannot reach bar 4; recorded in the evening section above) |
+| downbeat coincidence, ties and prepared dissonance over the bar | W8 §1.2 (*"measured here, designed later"*) |
+| the close | W3 and `unified_close.md` (ruling S5.1 item 13, "the close DECELERATES") |
+| the subject library's degree 1-6-6 opening vertical (the bar-4 and bar-13 unisons of C/1002) | the W7 subject re-sweep's ranking |
+
+**Do not re-propose**, in addition to the hazard lists above: the stated-dominant gate or the hold-onset margin
+before §5 lands; a minor-station dominant quota (the plan is already inside Bach's range); a speller cure for the
+station (the lone C# of C/1002's station is not beside a 6th at all).
