@@ -25,7 +25,19 @@ that downstream consumers read:
   "suppress": a raise yields wherever another voice sounds the
   natural pc in the same slot window, and the cascade removes any
   augmented second the suppression would leave — no false
-  relations by construction);
+  relations by construction — **except that it keeps a raise that
+  is a CHORD TONE of its own slot, unless that tone is the chord's
+  LEADING TONE and does not lead** (2026-09-22, #0411; L007's
+  *"chord-required raises always"* and *"natural 6/7 in descent"*).
+  A chromatic root or fifth keeps its raise either way (in the
+  sharp-only encoding its "augmented second" is a third on paper);
+  a leading tone entered by a rising augmented second keeps it only
+  if its next pitch is the semitone above -- Bach takes that rising
+  augmented second in 8.7% of his ascents from the 6th to the raised
+  7th -- and falls to natural otherwise. Suppression and cascade
+  repeat to a FIXPOINT, the repeat passes reading the other voices
+  only, so a revert can never mint a natural against another
+  voice's raise in the same slot);
 - the piece checker takes the chromatic warrant (a sounded pitch
   outside the natural scale must be licensed by its slot:
   unwarranted_chromatic fault, amended L007/L010);

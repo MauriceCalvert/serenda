@@ -1544,3 +1544,102 @@ how much.
 not sound like a key. A leading tone is the thing that makes a station audible as a station, and one
 note can decide it. This is the first case where E011's bar and a fault the EAR named point in
 opposite directions, and it is his to resolve, not a session's. **Nothing is built here.**
+
+
+## 2026-09-22 (evening) -- the SPELLER is settled; the live front is the station's PLAN, and a second root is written down
+
+### The speller: a chord-tone raise stays unless it is a leading tone that does not lead
+
+The previous section left *"E011 applies ... his to resolve"*. It was resolved twice the same day: the
+operator ruled E011's ear exception (`4680697a4`), and the speller change was built under it. It took
+three builds, each against a fault Bob or the checker NAMED, and the one that landed reads:
+
+`_revert_augmented_seconds` keeps a raise that is a CHORD TONE of its slot **unless it is that chord's
+LEADING TONE (a dominant triad's major third, a diminished triad's root) and does not lead** -- its line's
+next pitch is not the semitone above. `spell_lines` then runs suppression and cascade to a FIXPOINT, the
+repeat passes reading the other voices only.
+
+| build | what it did | why it was not the answer |
+|---|---|---|
+| v1: every chord tone exempt | kept the leading tone in C/1002's A#-C#-D; removed duetto G/1005's `cross_relation` | Bob, blind, on `sinfonia Am/1000` bar 16: *"the D# points at E and is then dropped ... unresolved, they are ugly"*; master's natural D5s there were *"clean"* |
+| v2: the ascent only, plus a fixpoint | fixed bar 16; the fixpoint removed a second `cross_relation` (duetto C/1000 bar 32) | reverted G/1005 bar 36's D5 -- the ROOT of `V/bIII` (D-F#-A), which the sharp-only encoding writes as a raised C#; B-D-B is a minor third, not an augmented second, and the chord's root went unstated (`chord_not_stated`) |
+| v3: the descent clause governs the leading tone only | kept the V/bIII root | the fixpoint read `sinfonia C/1000` bar 21's bass C#3-D3-C3-A#2 -- raised up, natural down, L007's own melodic convention -- as a false relation and deleted the resolving leading tone |
+| v3.1: repeat passes read the other voices only | kept that C#3 | bar 16's second D#5 falls to C5 across a SPAN boundary the speller cannot see, so only its rising half was judged, and kept |
+| **v3.2: a leading tone must LEAD** | a leading tone entered by a rising augmented second stays only if its next pitch is the semitone above; one at the end of its line reverts | -- |
+
+Against master, over sinfonia C/1000, C/1002, Am/1000 and duetto G/1005, G/1007, C/1000: **4 notes of 4,068
+move, each a named repair** -- Am/1000 bar 10's D#5 (Bob: *"convincing"*), G/1005 bar 36's D5 (the V/bIII's
+root; the `cross_relation` gone, 2 warnings -> 1), duetto C/1000 bar 32's C5 (a `cross_relation` gone,
+4 -> 3). Am/1000 bar 16 keeps master's D naturals. All six pieces 0 errors. Seven speller fixtures: the
+#0014 cross-relation still suppressed; a non-chord-tone raise still reverts; a chromatic root kept rising
+and falling; a leading tone that falls, or never leads, reverts; a revert cannot mint a cross-voice natural.
+
+**What it does NOT do: make the D minor station led.** On the current repro it moves nothing there.
+Bob's verdict on it -- *"Drifting. Modal, unled."* -- has another root.
+
+### The live front: the station's PLAN gives it almost no dominant (verified against the file)
+
+Bob, blind, on `output/ear6/sinfonia_C_1002.note` (32 bars, 636 notes, 0 errors -- NOT the 644-note surface
+every earlier section measured; the seed now draws `subject_C_1110_85`), recorded here from the chat log:
+
+- **Bars 13-17, the Dm far point, plan NINE slots and exactly TWO `Dm V`**, both half-bar (15+1/2, 16+1/2):
+  `13 i, 14 i, 14+1/2 ii, 15 VII, 15+1/2 V, 16 ii, 16+1/2 V, 17 VI, 17+1/2 V/bIII` (the `.trace`; the
+  `.note` carries no harmony). V/VII-shaped slots (15 VII, 17+1/2 V/bIII) make C natural a chord ROOT.
+- **The one C# of the station** is v0 C#4 at bar 15 beat 3.5, over A2 with G3 held, no E, an EIGHTH long
+  (Bob said a sixteenth). The second V slot (16+1/2) sounds no C# at all -- a thirdless A-E-G.
+- **The seam's planned V/ii (bar 12+1/2) is not stated**: its onset sounds G2-B3-B4; C#5 is a passing eighth.
+- **Bar 13 beat 1 is D3 under A#4 in BOTH upper voices** -- no third, no fifth, two pitch classes, one
+  sixteenth: *"a key cannot arrive on a bare sixth degree."*
+
+What would change his verdict, in his words: *"an A chord bearing C# in bar 12 resolving to a COMPLETE D
+minor triad on the downbeat of 13, plus a second leading tone in bars 16-17."*
+
+**The mechanism, in code.** The episode bars' half-bar roots are an OPEN grammar walk:
+`planner/progression_planner.py:148 plan_episode_progression`, called with `close=()` and
+`max_root_run=1` (:187), via `harmonic_grammar.plan_grammar_progression`. Nothing in it asks a minor
+station for its dominant. The entry bar is forced to the tonic (`harmonic_planner_lines.py:61/85`); the
+seam pass (`harmonic_planner_seam.py:94`) overwrites the last half-bar with the pivot. And the weave lays
+its surface AFTER the grid, so a planned `V` can sound as a thirdless shell. **So the station is unled
+by the plan's dominant density AND by the surface's statement of the dominant it does plan** -- not by the
+speller, which on this piece is not the cause (the lone C# is not beside a 6th at all).
+
+**Measure before building (owed):** Bach's V-with-leading-tone share of the slots of a minor key area in
+the 15 Sinfonias, against our 2 of 9 -- `tHarmony` x `tKeyArea` over `corpus/canonical.db`. Build a
+planner change only if the gap is outside his range.
+
+### A second root, written down: the inner voice FREEZES and the lead collides with it
+
+Bob, same read: the lead meets the inner voice on LITERAL UNISON, and the inner voice *"recedes by
+FREEZING to two notes a bar ... A frozen line is not a support, it is an obstacle"*; the lead's compound
+leaps are *"recoil"*. Verified against the file, with corrections:
+
+- **v0/v1 literal unisons at bars 6, 13, 17, 20, 22, 24** (Bob missed bar 6); every one in a bar where v0
+  falls below its traced band floor of 71 (to 60 at bar 17). Bars 22 and 24 carry the identical v0 figure
+  G4 F4 E4 D4 E4 over a held v1 E4, crossing below it at beat 4.
+- **v1 freezes to two onsets a bar at bars 14, 17, 22** (the only body bars at <= 2).
+- **Six compound leaps in v0**; two (20->21 +15, 24->25 +15) depart FROM the colliding note. 15->16 (+18,
+  a compound tritone) is NOT near a collision -- his claim there is refuted. 23->24 lands on a crossing.
+- **His "no collision at a subject entry" is REFUTED**: the bar-13 A#4 unison sounds exactly at the bass
+  entry's onset (the Dm far-point arrival).
+
+This joins the held candidate of the second pass (a long-hold ceiling `min(band[1], upper - 3)`, backed by
+129 of 129 long holds), deliberately NOT built then because `weaver_algorithm.md` §2.4 records the third
+margin as *"evidence, not imposed"*. Bob has now NAMED the fault, so that recorded decision is re-opened.
+
+### Also recorded here
+
+- **Bob's ranked #1 of the drain read -- no subject entry leaves the tonic -- is DISCHARGED** by
+  `10e37497f` (the exposition answered at the octave): ear6 C/1002's entries are C, G, C, C, C, Dm, F, C, C.
+- The trace names the bar-13 entry `inversion`; the bass sounds a right-way-up statement. The weaver
+  substitutes an undeliverable device (`driver_weave.py:60-64`) and leaves no trace line.
+- `tools/probe_melodic_augmented_second.py` counts UNDIRECTED pairs: its "90.2% of approaches" is both
+  directions; ascending only it is 6,048 / 6,624 = 91.3%.
+
+### What this finding owes now (revised)
+
+1. **The station's dominant** -- measure Bach's minor-station V share (above), then plan it, and make the
+   weave STATE a planned V's leading tone and a key arrival's complete triad. Bob gates.
+2. **The freeze/collision root** -- the long-hold ceiling, re-opened by Bob's naming. Bob gates.
+3. Bullets 2-6 of the original list, unchanged in content: prepared dissonance and ties (blocked by
+   `weave_note.py:72`'s per-voice non-overlap), episode variety (W8 §5), literal repeats (W8 §6, which as
+   written cannot reach bar 4), downbeat coincidence (26 of 32), the close (the shared cadence engine's).

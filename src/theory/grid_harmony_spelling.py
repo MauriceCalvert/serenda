@@ -17,6 +17,11 @@ _AUGMENTED_SECOND_ST: int = 3
 # between two naturals is already a minor third, which is why the altered gap alone cannot
 # identify an augmented second -- see `_revert_augmented_seconds`.
 _DIATONIC_SECOND_MAX_ST: int = 2
+# Pitch classes in an octave -- the fold the chord-tone test needs.
+_PCS: int = 12
+# A chord's major third and diminished fifth above its root: what names its LEADING TONE.
+_MAJOR_THIRD_ST: int = 4
+_DIMINISHED_FIFTH_ST: int = 6
 
 
 def spell_line(
@@ -106,34 +111,93 @@ def spell_line(
     return out
 
 
-def _naturals_by_slot(
-    *,
-    lines: list[tuple[list[int], list[Fraction]]],
-    provisional: list[list[int]],
-    slot_keys: list[list[Fraction]],
-) -> dict[Fraction, set[int]]:
-    """Natural pcs each voice emits per slot (post-provisional: a note
-    the voice did NOT raise)."""
-    naturals_by_slot: dict[Fraction, set[int]] = {}
-    for li, (midis, _onsets) in enumerate(lines):
-        for i, nat in enumerate(midis):
-            if provisional[li][i] == nat:
-                naturals_by_slot.setdefault(slot_keys[li][i], set()).add(
-                    nat % 12
-                )
-    return naturals_by_slot
+def _is_chord_tone(*, pitch: int, slot: HarmonicSlot) -> bool:
+    """Is *pitch* a member of its slot's own chord? The one question the
+    augmented-second cascade must ask before deleting a raise."""
+    return pitch % _PCS in slot.chord_pcs  # lawcheck: L028 midi -> pitch class
+
+
+def _is_leading_tone(*, pitch: int, slot: HarmonicSlot) -> bool:
+    """Is *pitch* its slot chord's LEADING TONE -- the major third of a
+    dominant-shaped triad, or the root of a diminished one (vii)? The one
+    chord tone L007's descent clause governs: *"natural 6/7 in descent"*
+    is the melodic minor's rule for the note that must rise."""
+    root: int = slot.root_pc
+    diminished: bool = (root + _DIMINISHED_FIFTH_ST) % _PCS in slot.chord_pcs  # lawcheck: L028 pitch-class wrap
+    leading: int = root if diminished else (root + _MAJOR_THIRD_ST) % _PCS  # lawcheck: L028 pitch-class wrap
+    return pitch % _PCS == leading and leading in slot.chord_pcs  # lawcheck: L028 midi -> pitch class
+
+
+def _leads(*, out_line: list[int], j: int) -> bool:
+    """Does the raised note at *j* LEAD -- is its line's next different pitch a semitone above it?
+    A note at the end of the line cannot be seen to, and is not taken to."""
+    nxt: int | None = next((p for p in out_line[j + 1:] if p != out_line[j]), None)
+    return nxt is not None and nxt - out_line[j] == 1
 
 
 def _revert_augmented_seconds(
     *,
     out_line: list[int],
     midis: list[int],
+    slots: list[HarmonicSlot],
 ) -> None:
     """Cascade: suppression must not leave augmented seconds behind --
     wherever an adjacent pair now spans an augmented second and exactly
     one side is RAISED, that raise reverts too (the ascent falls back to
-    the natural form as a whole). Reverts only, so the loop terminates.
-    Mutates *out_line* in place.
+    the natural form as a whole) -- **unless the raise is a CHORD TONE of
+    its own slot and is not that chord's LEADING TONE, or is a leading tone
+    ENTERED by a rising augmented second that then LEADS (its next pitch a
+    semitone up)**. Reverts only, so the loop terminates. Mutates
+    *out_line* in place.
+
+    **The exception, 2026-09-22 (#0411), and the one tone it does not cover.**
+    The two branches below are the two directions, exactly: a raise
+    followed by a natural three semitones off is always a DESCENT (a
+    raised lower note would narrow a rising second, never widen it), and
+    a natural followed by a raise is always an ASCENT. L007 names both:
+    *"chord-required raises always"* and *"natural 6/7 in descent --
+    never an augmented second"*.
+
+    - **A chord-tone raise that leads stays.** `sinfonia C/1002` bar
+      15+1/2 (`Dm V`, on the 644-note surface of `subject_C_1183_86`):
+      two voices meet the 6th degree from opposite directions, the rising
+      voice's raised 6th is suppressed against the falling voice's
+      natural one (OD-3, correctly), the augmented second reappears, and
+      this function then took the LEADING TONE too -- A# -- C -- D where
+      the line alone spells B -- C# -- D. Bob, blind: *"the stretch is
+      modal and unled."* Bob, blind, on kept raises that lead: C5 -> D#5
+      -> E5 *"convincing"*, G4 -> A#4 -> B4 *"idiomatic"*. Bach takes the
+      rising augmented second in 8.7% of his ascents from the 6th degree
+      to the raised 7th and raises the 6th in 91.3%
+      (`tools/probe_melodic_augmented_second.py`, 11,794 minor key areas).
+    - **A LEADING TONE that does not lead reverts**, falling or at the end
+      of its line -- the melodic minor raises the 7th to reach the 8th, and
+      a line that never gets there has no reason to raise it. Kept there,
+      the exception wrote
+      `sinfonia Am/1000` bar 16's D#5 -> C5 -> ... -> C5 -> D#5 -> C5 over
+      a V/v that moves on to IV: Bob, blind, *"the D# points at E and is
+      then dropped ... unresolved, they are ugly"*, where the natural D5s
+      of the same bar were *"clean"*. A leading tone that falls by
+      augmented second does not lead, and L007 spells it natural.
+    - **A chromatic ROOT or FIFTH stays either way.** Its "augmented
+      second" is the sharp-only encoding's artefact, not an interval: in
+      `duetto G/1005` bar 36 the `V/bIII` of E major is D-F#-A, its root D
+      is encoded as a raised C#, and B4 -> D5 -> B4 reads three semitones
+      over a natural second -- but D is D, and B-D is a minor third.
+      Reverting it on the way up minted a natural C#5 after the
+      cross-voice check, against the bass's raised D4 (the `cross_relation`
+      the checker says generation prevents); reverting it on the way down
+      silenced the planned chord's root (`chord_not_stated`).
+
+    A revert can mint a natural the cross-voice suppression never saw,
+    which is what `spell_lines`' fixpoint is for.
+
+    **Under E011 this is a few notes in a thousand -- 4 of 4,068 over
+    three sinfonias and three duetti against master, each one a named
+    repair (a leading tone Bob heard missing, a root the plan asked for,
+    two false relations the checker flagged) -- and it is made anyway
+    under that law's ruled exception: where a LISTENER has named the
+    fault the bar does not apply.** The test is provenance, not size.
 
     **Both of its tests were PROXIES, safe on the raise channel and false
     once the flat side went live** (planner_authority.md S11.7b):
@@ -142,9 +206,9 @@ def _revert_augmented_seconds(
       too. The direction is now read from the SIGN of the difference,
       which is exact: pass 1 and 2 only ever add a semitone and pass 3
       only ever subtracts one, so ``out > midis`` IS "raised". Read from
-      the line itself rather than from the slot, because this function is
-      handed no slot and needs none -- the alteration it must judge is
-      already in front of it.
+      the line itself rather than from the slot -- the alteration it must
+      judge is already in front of it; the slots are read only for the
+      chord-tone and leading-tone questions above.
     - ``gap == 3 semitones`` proxied "is an augmented second"; a MINOR
       THIRD is also three semitones. An augmented second is a SECOND
       stretched to three semitones, so the interval is tested in its
@@ -169,9 +233,16 @@ def _revert_augmented_seconds(
             if abs(out_line[i + 1] - out_line[i]) != _AUGMENTED_SECOND_ST:
                 continue
             if out_line[i] > midis[i] and out_line[i + 1] == midis[i + 1]:
-                out_line[i] = midis[i]
+                if _is_chord_tone(pitch=out_line[i], slot=slots[i]) and not _is_leading_tone(
+                        pitch=out_line[i], slot=slots[i]):
+                    continue        # a chromatic root or fifth: its letter moves, no aug 2nd
+                out_line[i] = midis[i]      # a LEADING TONE falling by aug 2nd: natural in descent
                 changed = True
             elif out_line[i + 1] > midis[i + 1] and out_line[i] == midis[i]:
+                if _is_chord_tone(pitch=out_line[i + 1], slot=slots[i + 1]) and (
+                        not _is_leading_tone(pitch=out_line[i + 1], slot=slots[i + 1])
+                        or _leads(out_line=out_line, j=i + 1)):
+                    continue        # a harmonic member ENTERED by a rising aug 2nd, and it leads
                 out_line[i + 1] = midis[i + 1]
                 changed = True
 
@@ -187,8 +258,25 @@ def spell_lines(
     SUPPRESSED wherever the natural form of the same pc is emitted
     inside the same slot window -- one mode per slot, the natural
     reading stands (no simultaneous or near false relations).
-    Suppressing a raised 7th cascades: a melodic 6th raised only to
-    meet it reverts too (no augmented second left behind).
+    `_revert_augmented_seconds` then runs per line (a suppressed melodic
+    6th leaves a chord-tone leading tone standing across a RISING
+    augmented second; a falling one reverts -- its docstring says why).
+
+    **To a FIXPOINT (2026-09-22, #0411).** A revert makes a note natural,
+    and a natural is exactly what suppression reads -- so a single pass
+    let a revert in one voice sound a natural against another voice's
+    raise it had already passed, in the same slot: the CROSS-VOICE false
+    relation OD-3 exists to prevent, minted after the check (`duetto
+    C/1000` bar 32, C#5 against C3). Suppression and revert therefore
+    repeat, reading the CURRENT spelling, until neither moves a note; both
+    only ever revert a raise, so the loop terminates.
+
+    **The repeat passes read the OTHER voices only.** Within one line, a
+    raise and then a revert-made natural is L007's own melodic convention
+    -- raised ascending, natural descending: `sinfonia C/1000` bar 21's
+    bass C#3 -> D3 -> C3 -> A#2 over a minor V. Read as a false relation it
+    deleted the leading tone that resolves. The first pass keeps #0245's
+    same-line reading, on the spelling as drawn, before any revert.
 
     INCLUDING THE LINE'S OWN (#0245). This used to skip the voice being
     spelled, so a false relation was suppressed between two hands and
@@ -201,39 +289,42 @@ def spell_lines(
     a neighbour figure stopped returning to its axis.
 
     A note cannot suppress itself: the match requires the other note to
-    be UNRAISED (`provisional == natural`), which the raised note under
-    test never is. An arpeggiated dominant is untouched for the same
+    sound NATURAL (`out == natural`), which the raised note under test
+    never does. An arpeggiated dominant is untouched for the same
     reason -- there the leading tone appears only in its raised form,
     so there is no natural beside it to stand."""
-    provisional: list[list[int]] = [
-        spell_line(midis=midis, onsets=onsets, grid=grid)
-        for midis, onsets in lines
+    slots: list[list[HarmonicSlot]] = [
+        [slot_at(grid=grid, onset=o) for o in onsets] for _midis, onsets in lines
     ]
-    slot_keys: list[list[Fraction]] = [
-        [slot_at(grid=grid, onset=o).start for o in onsets]
-        for _midis, onsets in lines
+    out: list[list[int]] = [
+        spell_line(midis=midis, onsets=onsets, grid=grid) for midis, onsets in lines
     ]
-    naturals_by_slot: dict[Fraction, set[int]] = _naturals_by_slot(
-        lines=lines, provisional=provisional, slot_keys=slot_keys,
-    )
-    out: list[list[int]] = [list(p) for p in provisional]
-    for li, (midis, _onsets) in enumerate(lines):
-        for i, nat in enumerate(midis):
-            if out[li][i] == nat:
-                continue  # not raised
-            conflict: bool = False
-            for lj, (mj, _oj) in enumerate(lines):
-                for j, nj in enumerate(mj):
-                    if (
-                        slot_keys[lj][j] == slot_keys[li][i]
-                        and provisional[lj][j] == nj
-                        and nj % 12 == nat % 12
-                    ):
-                        conflict = True
-                        break
-                if conflict:
-                    break
-            if conflict:
-                out[li][i] = nat
-        _revert_augmented_seconds(out_line=out[li], midis=midis)
+    settled: bool = False
+    first: bool = True
+    while not settled:
+        settled = True
+        for li, (midis, _onsets) in enumerate(lines):
+            for i, nat in enumerate(midis):
+                if out[li][i] != nat and _sounds_natural(
+                        out=out, lines=lines, slots=slots, start=slots[li][i].start, pc=nat % 12,
+                        skip=None if first else li):
+                    out[li][i] = nat
+                    settled = False
+            before: list[int] = list(out[li])
+            _revert_augmented_seconds(out_line=out[li], midis=midis, slots=slots[li])
+            settled = settled and out[li] == before
+        first = False
     return out
+
+
+def _sounds_natural(
+    *, out: list[list[int]], lines: list[tuple[list[int], list[Fraction]]],
+    slots: list[list[HarmonicSlot]], start: Fraction, pc: int, skip: int | None,
+) -> bool:
+    """Does a voice other than line *skip* (every voice, the one under test included, #0245, when
+    *skip* is None) sound pitch class *pc* in its NATURAL form, as currently spelled, in the slot
+    opening at *start*?"""
+    return any(
+        lj != skip and slots[lj][j].start == start and out[lj][j] == nj and nj % 12 == pc  # lawcheck: L028 midi -> pitch class
+        for lj, (mj, _oj) in enumerate(lines) for j, nj in enumerate(mj)
+    )

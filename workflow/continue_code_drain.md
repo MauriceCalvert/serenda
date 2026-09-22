@@ -643,32 +643,16 @@ hold BWV 873's fugue on the old reading, with a header stating the now-fixed def
   of single-strike windows whatever its marginal says. Master's own row gives 0.379 against a floor
   of 0.416 -- the gap predates the work and the wider band hid it. **Do not close it by moving a
   share.**
-- **A `cross_relation` the generator is supposed to prevent survives, and THE MECHANISM IS NOT
-  ESTABLISHED. Measured 1 piece in 12** (`duetto G/1005` bar 36 beat 4: raised D4 against its
-  natural C#5 in the `V/bIII` slot). `piece_checker_chromatic.py:28` says *"Generation prevents
-  these (spell_lines coordination); this guard proves it"* -- so every one of these is either a
-  checker bug or a generation bug, and this one is neither explained nor filed (ask him first).
-
-  **THE OBVIOUS EXPLANATION WAS WRITTEN HERE AND IS REFUTED -- do not rebuild on it.** It read:
-  *"`spell_lines`' suppression is UNIT-scoped while a false relation is SLOT-scoped"*, on the
-  strength of nine independent call sites each spelling only its own unit's voices. The site count
-  is TRUE and the inference from it is not. `duetto G/1005` bar 36 lies entirely inside one episode
-  (`Episode bars 34-36 D.pedal`), and `render_finalise.py:179` passes **every voice of that episode
-  to one `spell_lines` call** -- so both notes were in a single call, in a single slot
-  (`[35.5, 36.0)`, both by onset), and the cross-voice suppression still did not fire. Unit scope
-  cannot be the cause of the only case anyone has measured.
-
-  Three candidates were listed here as unconfirmed. **One of them is now PROVEN, and no instrument
-  was needed -- `spell_lines` was simply run on the notes** (#0411, 2026-09-22): the suppression
-  loop and `_revert_augmented_seconds` COMPOSE. On `sinfonia C/1002` bar 15+1/2, a voice ascending
-  A#-C-D spells B-C#-D **alone** and A#-C-D **beside a voice sounding a natural A#**: pass 2 raises
-  the 6th, the cross-voice suppression kills it because the other voice sounds the natural form, the
-  augmented second reappears, and the revert then takes the leading tone too. Four correct rules,
-  and a station with no leading tone in it. The remaining `duetto G/1005` case may or may not be the
-  same shape and has not been run this way.
-
-  `pseudo_third.py:150` passing a SINGLE line to `spell_lines`, making its cross-voice suppression
-  vacuous by construction, is a separate and still-true observation about that one call site.
+- **RESOLVED 2026-09-22 (evening): the `cross_relation` that survived in `duetto G/1005` bar 36 was
+  `_revert_augmented_seconds` deleting a chord tone, and it is fixed** (#0411's speller section). No
+  suppression fired there at all: the soprano's B4 -> C#5, raised to D5 -- the ROOT of `V/bIII`
+  (D-F#-A), a lowered 7th in the sharp-only encoding -- read as three semitones over a natural second, so
+  the cascade put the C# back AFTER the cross-voice check had run, against the bass's raised D4. The
+  unit-scope reading refuted above was never it. The same function, the opposite order of the
+  C/1002 case. The speller now keeps a chord-tone raise unless it is a leading tone that does not lead,
+  and runs suppression and cascade to a fixpoint (repeat passes read the other voices), which also
+  removed a second, unrecorded one (`duetto C/1000` bar 32, C#5 against C3). Both warnings are gone;
+  4 notes of 4,068 moved over six pieces.
 - **`cell_transforms._ORNAMENT_NOTE_VALUE` is 1/16 while `ornament_cell`'s docstring says the
   mordent's first two notes are "at 32nds"** -- code and doc disagree by a factor of two, and it was
   left rather than guessed. The plausible story is the same subject-lattice conflation repaired in
@@ -685,22 +669,11 @@ hold BWV 873's fugue on the old reading, with a header stating the now-fixed def
 - **Recorded inside #0439**: `rep_end` is `rep_onset + statement_span` for every non-last rep while
   an **augment** rep advances TWO spans, truncating its follower at half its territory. Needs a seed
   that actually draws an augment.
-- **`0f48e1c17` (the L010 `v` half) puts a checker ERROR into duetto G/1007, and it is #0411's
-  raised-6th root reaching a genre #0411 does not name.** Surfaced by #0435's census 2026-09-22
-  and pinned by composing either side of the commit: at its parent `18a3d777f` the piece is
-  **0 errors**, at `0f48e1c17` it is **1** -- `bar 32 beat 2.5: unwarranted_chromatic -- bass:
-  the chromatic F#3 is unwarranted in the iv (PD) slot of A minor`. The only harmonic difference
-  in the bar is `L2h Harmony bar 32+1/2 Am v D` -> `Am V D`, the amendment doing exactly what it
-  was ruled to do; the error is one beat EARLIER, in the `iv` slot that approaches the now-raised
-  dominant. F# IS the raised 6th of A minor, and `50d541a56` (landed on master within the hour,
-  after this census was taken) root-causes precisely that: *"a minor dominant warrants its 7th and
-  CANNOT warrant the 6th that makes it reachable"*. **So this is not a separate defect and must
-  not be filed as one** -- it is #0411's live cost on the IMITATIVE path, where it is a checker
-  ERROR rather than a missing leading tone, which is evidence #0411's own section does not have.
-  Repro:
-  `tools\compose.py --genre duetto --home-key G --seed 1007 --no-pdf --no-annotate --mechanical`.
-  E010: the piece is not fit for audition while it stands.
-
+- **RESOLVED: `duetto G/1007` bar 32's `unwarranted_chromatic` ERROR** (from `0f48e1c17`, the L010
+  `v` half) is gone since `aefeefb1b`, the melodic-minor checker clause: the F#3 in the `iv` slot steps a
+  whole tone into the V's G#3, so `licit_raise_of` licenses it (`grid_harmony_warrant.py:76-77`). The
+  note is licensed, not removed. Composed at master 2026-09-22 evening: 47 bars, 799 notes, **0 errors**,
+  6 warnings.
 ---
 
 ## 7. Two process rules this session paid for

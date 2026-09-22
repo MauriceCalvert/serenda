@@ -607,9 +607,21 @@ def check_pc_helpers() -> None:
 
 
 def check_spell_lines_suppresses_raise_against_a_sounding_natural() -> None:
-    """The bar-4 howler shape (#0014): one voice ascends F-G-A (would
-    raise to F#-G#) while the other holds F natural in the same slot.
-    OD-3: the raise yields; both voices stay natural."""
+    """The bar-4 howler shape (#0014): one voice ascends F-G-A (would raise to F#-G#)
+    while the other holds F natural in the same slot. OD-3: the SIXTH's raise yields.
+
+    **The seventh's does not, since 2026-09-22 (#0411), and that is not a relaxation of
+    #0014.** That finding is a CROSS-RELATION finding -- its own repro is *"the subject's
+    F#5 (ascending melodic minor) sounding for half a bar against the counter-line's held
+    F natural"*, a raised and a natural form of ONE pitch class together. That fault is
+    still fixed here: the F# yields to the F, exactly as it did. What used to happen NEXT
+    was a cascade -- with the 6th back to natural the F-G# span is an augmented second, so
+    `_revert_augmented_seconds` dropped the G# as well -- and the G# is the V of A minor's
+    own THIRD. No G natural sounds against it anywhere in this fixture, so no cross-relation
+    was ever at stake in that second step; the cascade was deleting a chord tone, which is
+    the same fault pass 1's descent exception was fixed for. Bob on the music it produced:
+    *"the stretch is modal and unled."* The augmented second that remains is one Bach writes
+    in 8.7% of his own ascents from the 6th degree to the raised 7th."""
     grid: HarmonicGrid = HarmonicGrid(slots=(_minor_v_slot(),))
     spelled: list[list[int]] = spell_lines(
         lines=[
@@ -618,8 +630,131 @@ def check_spell_lines_suppresses_raise_against_a_sounding_natural() -> None:
         ],
         grid=grid,
     )
-    assert spelled[0] == [65, 67, 69], f"raise not suppressed: {spelled[0]}"
+    assert spelled[0][0] == 65, f"the SIXTH's raise must yield to the natural F: {spelled[0]}"
+    assert spelled[0][2] == 69, spelled[0]
+    assert spelled[0][1] == 68, (
+        f"the V's own third must survive the cascade (#0411): {spelled[0]}"
+    )
     assert spelled[1] == [53]
+
+
+def check_the_cascade_still_reverts_a_raise_that_is_not_a_chord_tone() -> None:
+    """The reject half of the chord-tone exception (#0411): the cascade is not deleted, it is
+    kept from reaching a HARMONIC member. A slot no producer builds -- the 7th listed as raised
+    while G# is NOT in the chord -- makes the raise melodic, and then the old behaviour must
+    stand: the 6th yields to the sounding F natural, the augmented second F-G# reappears, and
+    the G# reverts with it."""
+    slot: HarmonicSlot = HarmonicSlot(
+        start=Fraction(0), end=Fraction(4), local_key="Am",
+        function="D", numeral="V", root_pc=4,
+        chord_pcs=frozenset({4, 11}),           # E and B only: G# is no member
+        raised_natural_pcs=frozenset({7}),
+        is_dominant_prep=False,
+    )
+    spelled: list[list[int]] = spell_lines(
+        lines=[
+            ([65, 67, 69], [Fraction(0), Fraction(1, 4), Fraction(1, 2)]),
+            ([53], [Fraction(0)]),
+        ],
+        grid=HarmonicGrid(slots=(slot,)),
+    )
+    assert spelled[0] == [65, 67, 69], (
+        f"a raise that is no chord tone must still revert with the suppressed 6th: {spelled[0]}"
+    )
+
+
+def check_the_cascade_keeps_a_raised_chord_root_after_a_natural_second() -> None:
+    """`duetto G/1005` bar 36 (#0411): in E minor's `V/bIII` (D-F#-A) the soprano steps B4 to
+    C#5, which the slot raises to D5 -- the chord's ROOT. B4 -> D5 spans three semitones over
+    a natural second, so the cascade used to put the C# back, minting a natural AFTER the
+    cross-voice check had run, against a bass raised D in the same slot: the `cross_relation`
+    the checker says generation prevents. The root must stay."""
+    slot: HarmonicSlot = HarmonicSlot(
+        start=Fraction(0), end=Fraction(1, 2), local_key="Em",
+        function="D", numeral="V/bIII", root_pc=2,
+        chord_pcs=frozenset({2, 6, 9}),
+        raised_natural_pcs=frozenset({1}),
+        is_dominant_prep=False,
+    )
+    spelled: list[list[int]] = spell_lines(
+        lines=[
+            ([71, 73], [Fraction(0), Fraction(1, 8)]),     # B4 -> C#5, raised to D5
+            ([61], [Fraction(1, 16)]),                      # C#4, raised to D4
+        ],
+        grid=HarmonicGrid(slots=(slot,)),
+    )
+    assert spelled[0] == [71, 74], f"the chord's root must survive the cascade: {spelled[0]}"
+    assert spelled[1] == [62], spelled[1]
+
+
+def check_a_chromatic_root_that_falls_back_keeps_its_raise() -> None:
+    """The line the leading-tone clause must NOT reach (#0411): `duetto G/1005` bar 36's soprano,
+    B4 -> C#5 -> B4 in E major's V/bIII (D-F#-A), where the slot raises C# to D. Its D is the chord's
+    ROOT -- a lowered 7th in the sharp-only encoding -- so B-D-B is a minor third out and back, not an
+    augmented second, and reverting it silenced the planned chord's root (`chord_not_stated`)."""
+    slot: HarmonicSlot = HarmonicSlot(
+        start=Fraction(0), end=Fraction(1, 2), local_key="E",
+        function="D", numeral="V/bIII", root_pc=2,
+        chord_pcs=frozenset({2, 6, 9}),
+        raised_natural_pcs=frozenset({1}),
+        is_dominant_prep=False,
+    )
+    spelled: list[list[int]] = spell_lines(
+        lines=[([71, 73, 71], [Fraction(0), Fraction(1, 8), Fraction(1, 4)])],
+        grid=HarmonicGrid(slots=(slot,)),
+    )
+    assert spelled[0] == [71, 74, 71], f"the chord's root must keep its raise: {spelled[0]}"
+
+
+def check_a_leading_tone_that_never_leads_is_natural() -> None:
+    """REJECT (#0411): the same F -> G# rise as the #0014 fixture, against the same sounding F, but the
+    line STOPS on the G#. The melodic minor raises the 7th to reach the 8th; a line that never gets
+    there -- `sinfonia Am/1000` bar 16's C5 -> D#5 at the end of its span, Bob's *"points at E and is
+    then dropped"* -- reverts, where F -> G# -> A keeps it."""
+    grid: HarmonicGrid = HarmonicGrid(slots=(_minor_v_slot(),))
+    spelled: list[list[int]] = spell_lines(
+        lines=[
+            ([65, 67], [Fraction(0), Fraction(1, 4)]),
+            ([53], [Fraction(0)]),
+        ],
+        grid=grid,
+    )
+    assert spelled[0] == [65, 67], f"a leading tone that never leads must revert: {spelled[0]}"
+
+
+def check_a_leading_tone_that_falls_by_augmented_second_is_natural() -> None:
+    """REJECT the exception's other half (#0411, L007 *"natural 6/7 in descent -- never an augmented
+    second"*): in A minor's V the line G -> F would sound G# -> F, a leading tone leaving by a FALLING
+    augmented second. It does not lead, so it reverts, chord tone or not -- the shape Bob refused in
+    `sinfonia Am/1000` bar 16 (*"the D# points at E and is then dropped"*)."""
+    spelled: list[list[int]] = spell_lines(
+        lines=[([67, 65], [Fraction(0), Fraction(1, 4)])],
+        grid=HarmonicGrid(slots=(_minor_v_slot(),)),
+    )
+    assert spelled[0] == [67, 65], f"a falling augmented second must revert: {spelled[0]}"
+
+
+def check_a_revert_never_mints_a_natural_against_another_voice() -> None:
+    """The FIXPOINT (#0411): D major's V/vi (F#-A#-C#). The bass falls A# -> G, so its A# reverts to A
+    natural -- a natural that did not exist when the soprano's rising A# (G -> A# -> B, kept by the
+    ascent's exception) was checked against the slot. One pass left A against A# in one slot, the
+    false relation OD-3 prevents; the fixpoint re-reads the slot and the soprano yields too."""
+    slot: HarmonicSlot = HarmonicSlot(
+        start=Fraction(0), end=Fraction(1, 2), local_key="D",
+        function="D", numeral="V/vi", root_pc=6,
+        chord_pcs=frozenset({6, 10, 1}),
+        raised_natural_pcs=frozenset({9}),
+        is_dominant_prep=False,
+    )
+    spelled: list[list[int]] = spell_lines(
+        lines=[
+            ([67, 69, 71], [Fraction(0), Fraction(1, 8), Fraction(1, 4)]),   # G4 A4 B4
+            ([57, 55], [Fraction(1, 16), Fraction(3, 16)]),                   # A3 G3
+        ],
+        grid=HarmonicGrid(slots=(slot,)),
+    )
+    assert spelled[1] == [57, 55], f"the bass's falling A# must revert: {spelled[1]}"
+    assert spelled[0][1] == 69, f"the soprano's A# must yield to the bass's A natural: {spelled[0]}"
 
 
 def check_spell_lines_keeps_raises_when_voices_agree() -> None:
