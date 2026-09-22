@@ -1126,3 +1126,100 @@ on past the resolution and the final chord has no fifth); and the BASS observati
 
 **NEW and ranked first by the ear:** no subject entry outside the tonic. Two F-sharps in the piece,
 both in bar 29.
+
+
+## ROOT CAUSE 2026-09-22 -- the warrant is not lost to the false-relation gate. It is lost to the AUGMENTED SECOND, because the engine cannot warrant a raised 6th.
+
+**This replaces section 4's "stated-pivot GATE" framing.** That framing says the loss is *"a
+station whose material never touches the raised degree"*. Measured across the three census pieces,
+that describes **3 slots of 11** and nothing else. The real mechanism is a different one, it
+accounts for **every** case where the material DOES touch the degree, and it has a nameable root.
+
+### The measurement
+
+For every minor-key degree-5 `V` slot in `sinfonia C/1002`, `C/1000` and `Am/1000`, classify each
+occurrence of the station's degree 7 inside the slot window:
+
+| outcome | occurrences |
+|---|---|
+| sounded RAISED, and it survived | **3** |
+| sounded, raise MINTED, then **reverted to natural by the augmented-second cascade** | **6** |
+| degree 7 never sounded at all, raised or natural (`Am/1000` bars 29, 30+1/2, 31) | 3 slots |
+| **lost to the OD-3 false-relation suppression** | **ZERO** |
+
+All six reverts, in three different pieces and two different minor stations, have the identical
+shape: the note next to the leading tone is **the station's natural 6th**.
+
+```
+C/1002  bar 15+1/2  Dm V  v0  C  prev=A#  next=A#   -> reverted
+C/1002  bar 15+1/2  Dm V  v1  C  prev=A#  next=D    -> reverted
+C/1002  bar 16+1/2  Dm V  v2  C  prev=A#  next=D    -> reverted
+C/1000  bar 20+1/2  Dm V  v1  C  prev=A#  next=D    -> reverted
+Am/1000 bar 16+1/2  Em V  v0  D  prev=A   next=C    -> reverted
+Am/1000 bar 16+1/2  Em V  v0  D  prev=C   next=C    -> reverted
+```
+
+A# is D minor's natural 6th; C is E minor's. `_revert_augmented_seconds`
+(`grid_harmony_spelling.py:127-176`) is doing exactly what it was written to do: the pair is a
+SECOND in natural form (`A#->C` = 2 semitones, within `_DIATONIC_SECOND_MAX_ST`) and an AUGMENTED
+second once raised (`A#->C#` = 3 = `_AUGMENTED_SECOND_ST`), with exactly one side raised. **It is
+correct and it must not be weakened.**
+
+The three survivors prove the rule rather than break it: `C/1002` bar 16+1/2's second C, at beat
+4.5, is approached from D and quits to D -- a semitone either side, no augmented second, so it
+stands. That is the one leading tone Bob found, and the reason it is the only one is geometric.
+
+### The root: a minor dominant warrants its 7th and CANNOT warrant the 6th that makes it reachable
+
+`alterations_from_chord` fills `raised_natural_pcs` from the CHORD's own members and from nothing
+else. A `Dm V` chord is A-C#-E. The raised 7th (C#) is a member, so it is warranted. **The raised
+6th (B natural, against D minor's A#) is not a member of any dominant chord, so it can never be
+warranted, so it can never be minted.**
+
+But the raised 6th is exactly what the melodic minor exists for: ascending, a line raises 6 AND 7
+together, precisely so the step into the leading tone is not an augmented second. The engine knows
+the scale -- `harmony_scale.MINOR_MELODIC_ST` is right there, and `theory.locally_complete` unions
+over all three minor forms -- but the ALTERATION channel is chord-membership only, so the melodic
+ascent is **inexpressible**.
+
+So the engine is in a bind it cannot get out of at the spelling layer: it can mint a leading tone,
+and every time the line approaches that leading tone the way minor lines most often do -- from the
+sixth degree -- it must take it back.
+
+**This is why the L010 amendment's measured 24-point overshoot never materialises in the surface.**
+We do not raise too often. We raise wherever the line happens to avoid the natural 6th, which on
+this evidence is 3 times in 9.
+
+### Two candidate cures, NEITHER to be built on a session's authority
+
+Both touch Tier1, so both are the operator's:
+
+1. **Warrant the melodic-minor 6th under a minor dominant.** The musically correct answer and the
+   classical rule. It needs a warrant channel that is not chord membership, because the raised 6th
+   is in no dominant chord. **It may already be legal without one:** L010's figural amendment
+   (2026-06-22) licenses a brief chromatic tone that *"steps by a semitone to a harmonically-licit
+   pitch in the adjacent same-voice note"* -- and the raised 6th steps by a semitone to the raised
+   7th, which under the amended L010 is licit. Whether that clause was meant to reach a scale
+   degree rather than a passing decoration is a reading of the law and not a session's call.
+2. **Let `_revert_augmented_seconds` raise the 6th instead of reverting the 7th**, in a minor key,
+   under a slot whose warrant contains the 7th. That is literally what melodic minor is. It is the
+   smaller diff and the worse shape: it would make a *repair pass* mint an alteration, and a
+   function that "fixes" things is illegal here (CLAUDE.md). It is recorded only so it is not
+   proposed later as though it were new.
+
+**Do not weaken the revert, and do not weaken the OD-3 suppression.** The suppression is not
+implicated at all -- zero cases -- and the revert is the only thing standing between a minor
+station and an augmented second in the surface.
+
+### What this corrects in the record
+
+- Section 4's stated-pivot GATE describes 3 slots of 11 (`Am/1000`'s cadence group, where degree 7
+  is not sounded at all in 5, 4 and 3-note slots). It is real and it is the minority case, and its
+  cure is a chord-STATEMENT obligation -- the same root as #0404's live subject, the second voice
+  being under no chord-membership obligation.
+- The `## Progress 2026-09-22 (drain)` section above says *"the WARRANT is built and the STATEMENT
+  is what is missing"*. True, and now mechanised: the statement is missing because the raise is
+  minted and then correctly withdrawn, not because the material never offers the degree.
+- The earlier pass's note that `Am/1000`'s `Em V` D-sharp *"was reverted by
+  `spell_lines._revert_augmented_seconds`"* was right about the mechanism on that one slot. **It
+  generalises to every case in the census, and nobody had looked.**
