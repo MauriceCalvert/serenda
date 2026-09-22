@@ -791,3 +791,255 @@ entry and *"The six-frame re-sweep now owes a FIELD as well as a gate"*, at :733
 - **Axis 2's re-sweep** is ear-gated and its shape is already ruled: *"fix it, and accept
   re-certification"*, with *"fix only if nothing moves"* explicitly refused
   (`workflow/todo.md:597-599`, in the section rehomed 2026-09-21).
+
+---
+
+## Progress 2026-09-22 (axis 3 MEASURED) -- Bach splits broken-chord against a line in ONE episode bar in five; we do it in NINE in TEN, and the dominance is an ORDER, not a draw
+
+Axis 3 only. Axis 1 is untouched (the 2026-08-16 ruling at `data/genres/invention.yaml:44-46` stands
+and was not among the five decisions taken 2026-09-22); axis 2 is untouched (it is owed to the
+ear-gated six-frame re-sweep). Everything below was measured in `serenda-wt/f0496axis3`
+(`s/f0496axis3`) off master `0f48e1c17`, with that checkout's own interpreter.
+
+### 1. The stated blocker was false, and the instrument already existed
+
+The previous section refuted the W6 block on the argument; this is the measurement that closes it.
+Nothing here matches a motif, so nothing here needs a matcher that survives diatonic transposition:
+the question is whether ONE VOICE BREAKS THE CHORD WHILE THE OTHER DOES NOT, which
+`analysis.device.figure_shapes.classify` already answers per voice per bar. The new instrument is
+`tools/probe_episode_texture.py`, which composes readers that were all already committed --
+`analysis.io.mined_slice.slice_movements` for the population, `tTheme role='episode'` for the spans,
+`analysis.device.discovery_io.load_decorated` for the tokens, `classify` for the partition. It
+invents no classifier and no threshold.
+
+**The coordinate risk the previous section named is DISCHARGED, not assumed.** The episode spans are
+whole-note offsets in the DB; the classifier reads the decorated `.txt` by BAR. Both derive a bar by
+the same formula -- `analysis/form/form_windows.py:82` `bar_of` (behind `rebar`, which is what
+stamps the `.txt`'s bar numbers) and `int(off_lo // bar_length) + 1` for the spans -- and
+`probe_episode_texture.reconcile` PROVES it per movement by comparing every bar's per-voice NOTE
+COUNT between the two reads, refusing by name on any disagreement. **It fired on none of the 19
+movements** (15 inventions, 4 duetti). The two systems are the same system.
+
+Two unit decisions, both stated rather than defaulted:
+
+- **A PARTIAL bar is excluded.** An episode opening on beat 4.5 does not own the bar it opens in,
+  and classifying the whole of that bar would credit a subject entry's notes to the episode. Only
+  bars the span covers outright are counted (`whole_bars`).
+- **NO TIE IS BROKEN.** A voice-bar is arpeggio-led when `F.arpeggio` claims more of its notes than
+  any other family; when two families share the top the bar has two leaders, and inventing a
+  precedence would put a rule of the tool's own inside a number about Bach. The result is reported
+  as a BAND -- strict (arpeggio alone at the top) to loose (arpeggio among the top).
+
+### 2. BACH'S SHARE
+
+`inventions`: **15 two-voice movements, 102 stated episodes, 164 bars owned outright, 161 of them
+with both voices sounding.** Nothing skipped -- unlike `episode_material.yaml`'s 89 episodes over 13
+works, this needs no subject length, so BWV 778 and 784 are in.
+
+| over 161 invention episode bars | n | share |
+|---|---|---|
+| **division of labour, STRICT** (arpeggio alone atop exactly one voice) | 27 | **0.168** |
+| **division of labour, LOOSE** (arpeggio among exactly one voice's top) | 33 | **0.205** |
+| both voices arpeggio-led | 3 | 0.019 |
+| any voice arpeggio-led | 36 | 0.224 |
+| any voice holds an arpeggio RUN at all (upper bound) | 57 | 0.354 |
+| bars with a tied leader (why strict and loose differ) | 37 | 0.230 |
+
+`duetti`: 4 movements, 40 episodes, 98 bars, 91 with both voices sounding. **Strict 0 of 91 (0.000),
+loose 17 of 91 (0.187)** -- a band that wide because 43 of 91 bars (47.3 %) have a tied leader, and
+all 17 loose hits are BWV 802's. Read the inventions as the answer and the duetti as corroboration.
+
+**Per work (strict .. loose), inventions:** 772 0/4..1/4, 773 0/13..0/13, 774 0/16..1/16,
+775 **9/42..9/42**, 776 0/0 (no whole episode bar), 777 **5/19..5/19**, 778 0/2, 779 0/2, 780 0/6,
+781 2/8, 782 0/5, 783 0/12..2/12, 784 **3/7..4/7**, 785 **8/18..8/18**, 786 0/7..1/7. It is a habit
+of a few pieces, not a uniform one: 775, 777, 784 and 785 carry 25 of the 27 strict hits.
+
+### 3. THE CONTROL, and it is the result nobody predicted
+
+The same statistics over EVERY bar of the same movements, so the episode figure has a scale:
+
+| | episode bars | ALL bars |
+|---|---|---|
+| inventions, strict .. loose | 27/161 0.168 .. 33/161 0.205 | 80/496 **0.161** .. 102/496 **0.206** |
+| inventions, any voice arpeggio-led | 36/161 0.224 | 114/496 **0.230** |
+| duetti, strict .. loose | 0/91 0.000 .. 17/91 0.187 | 29/356 0.081 .. 52/356 0.146 |
+
+**Bach's episodes are not texturally different from the rest of his movement on this axis.**
+Division of labour is a steady one-bar-in-five habit spread across the whole piece, entries
+included -- it is not an episode device at all. Ours is an episode-EXCLUSIVE device
+(`_arpeggio_mode` can only fire inside `episode.render_repetition`), so we are not over-using a
+device Bach reserves for episodes; we are using it almost everywhere in the one place he does not
+concentrate it.
+
+By NOTES claimed, episode bars against every bar (the tie-free reading, and the one comparable to
+`figure_recipes.yaml`):
+
+    unclaimed     .308 / .307      F.arpeggio    .079 / .086
+    F.scale       .268 / .214      F.trill       .073 / .078
+    F.osc_axis    .132 / .132      F.hold        .017 / .023
+    V.neighbour   .111 / .140      V.turn        .010 / .018
+
+`F.arpeggio` is LOWER inside episodes than outside them, in both slices (inventions .079 against
+.086; duetti .075 against .111). And the classifier is not failing specially on episodes -- its
+`unclaimed` share is .308 inside against .307 over the whole movement, identical, so the 30 % of
+Bach's notes that form no three-note run of any single shape is a fact about his writing, not an
+artefact of the window. **Cross-check on the instrument:** this probe counts `F.arpeggio` at 796
+notes over the whole inventions slice where `figure_recipes.yaml` records 801, by a different route
+(every voice-bar once, against discovery-labelled cells) -- 0.6 % apart.
+
+### 4. The two corrections carried into this session, VERIFIED
+
+- **There is no `F.step_chain` and no `F.run_scalar`.** `figure_mine.CORE` (`figure_mine.py:19-20`)
+  is exactly `F.arpeggio, F.scale, F.trill, F.osc_axis, V.turn, V.neighbour, F.hold, F.suspension,
+  F.subject`. The 342-cell family is **`V.neighbour`** and the 33-cell family is **`V.turn`**.
+- **The nine families sum to 6,448 notes, not 6,423** (801 + 212 + 1220 + 2008 + 0 + 26 + 720 +
+  1294 + 167), re-derived from `figure_recipes.yaml` here. So `F.arpeggio`'s note share is
+  **12.4 %**, not 12.5 %, and its cell share is 216 of 1,492 = **14.5 %**.
+
+### 5. OURS, re-verified
+
+Both on master `0f48e1c17`, `--mechanical --no-pdf --no-annotate`, `--workers 2`, BLAS capped:
+
+    tools/compose.py --genre invention --home-key C --seed 1000 --out output/f0496_inv ...
+    tools/compose.py --genre duetto    --home-key G --seed 1005 --out output/f0496_duetto ...
+
+`invention C/1000` (the genre's own draw): 37 bars, 643 notes, **0 errors**. Counted off the
+`L2e Episode ... realised by` lines of its own `.trace`:
+
+| | reps | arpeggio carrier | transform | exchange |
+|---|---|---|---|---|
+| `invention C/1000` | 58 | **52 (89.7 %)** | 6 | 0 |
+| `duetto G/1005` | 35 | **27 (77.1 %)** (19 plain + 8 compound) | 4 | 4 |
+
+**Both reproduce this finding's axis-3 table to the row.** `duetto G/1005` also reproduces 49 bars /
+732 notes / 0 errors / 2 warnings exactly.
+
+Converted to the BAR, so it is the same unit as Bach's: the invention's planner states eight
+episodes spanning bars 4-6, 8-9, 11-12, 14-15, 17-19, 22-27, 30-32, 34-35 -- **23 episode bars**, 22
+of which carry a repetition. **21 of those 23 bars (91.3 %) are written by the arpeggio carrier**;
+the two that are not are bar 34 (a dominant-prep rep, which the gate excludes) and bar 35 (free tail
+only). The duetto: 19 of its 24 rep-bearing bars (79.2 %).
+
+**So: Bach 16.8-20.5 %, ours 91.3 %. About four and a half times, on the same unit.**
+
+**One honest limit on that comparison, and it is the only thing axis 3 still owes an instrument
+for.** Bach's number is a note-partition of what the music IS; ours is a count of which PATH the
+renderer took. They agree in kind -- `render_certified_arpeggio` voices root/third/fifth as a broken
+figure by construction, which is exactly what `figure_shapes._arp_ok` (a chord-tone leap between
+chord tones) claims -- but they are not the same instrument, so the two numbers are not
+differenceable to the decimal. Scoped in section 8.
+
+### 6. DRAW, POOL, OR FILTER: none of the three. It is an ORDER, and that changes the cure
+
+The finding did not distinguish these and the distinction turns out to matter more than the rate.
+Read at the source, not inferred:
+
+- **`src/episode/render_repetition.py:59`** -- `_arpeggio_mode` is `return len(ctx.scoring.assignments) == 2`.
+  `Scoring.assignments` is `voice_index -> Instrument` (`common/domain_scoring.py:12`), so this is a
+  pure TEXTURE predicate. **There is no weight, no table and no RNG anywhere in it**, so there is
+  nothing to reweight. NOT a draw.
+- **`src/episode/render_repetition.py:166`** -- `if _arpeggio_mode(ctx) and not frame.is_prep_rep:`
+  is the whole gate. Every two-voice non-prep repetition of every genre enters it.
+- **`src/episode/render_repetition.py:183-190`** -- the plain carrier is tried and, when it seats,
+  **`return`s**.
+- **`src/episode/render_repetition.py:228-232`** -- the transform back-off loop, which is where every
+  other shape in the system lives, is therefore **unreachable whenever the arpeggio seats**. The
+  alternatives are not generated and rejected; they are never generated. NOT a filter.
+- **`src/episode/render_refusal.py:3-6`** states the mechanism in its own words: *"A rep tries its
+  realisation paths in a fixed order."*
+- The pool is not empty either -- `render_certified_arpeggio.py:53-57` ranks `_ARPEGGIO_VARIANTS = 4`
+  candidates and seats the first that survives, deterministically. NOT a pool, in the sense of
+  "only arpeggio patterns exist".
+
+**So 89.7 % is the arpeggio carrier's SEAT RATE, not its preference.** It is what happens when a path
+is placed first in a first-match cascade and asked no further question: it takes every repetition it
+can physically seat, and the 6 it does not take are the 2 the prep gate excluded plus the 4 it
+declined. The three cures the finding implied are all void -- there is no weight to lower, no pool
+to widen, no downstream rejection to relax. The only seams are the GATE at `:166` and the carrier's
+POSITION in the cascade.
+
+### 7. Where this leaves axis 3
+
+**It is a real defect and the measurement did not kill it** -- the opposite of the hoped-for outcome,
+and worth saying plainly because a corpus measurement that kills the obvious fix would have been the
+win. Ours is ~4.5x Bach's on a matched unit, and the shape of the difference is worse than the ratio:
+Bach spreads the device thinly and evenly over the whole movement; we concentrate it into episodes
+and then take nearly every bar of them.
+
+It also explains, mechanically, the thing Bob named and this finding recorded without an owner --
+*"roughly ten of the invention's thirty-seven bars are generic passagework that owes the subject
+nothing ... broken triads over an octave-alternating bass"*. Twenty-one bars of this piece are
+carrier bars. And it is why axis 2's zone wealth buys the invention nothing audible: the planner
+spreads its skeletons evenly over all four zones, and then 52 of the 58 repetitions state a chord
+with one voice while the skeleton survives only in the other.
+
+### 8. The smallest correct next step
+
+**NOT a budget, and not this number as a target.** The operator's rulings of 2026-09-19 govern: *"we're
+chasing statistics, not nice music"* -- a corpus gap is a diagnostic, never the work item -- and
+*Bob's sentence is the spec, never a mined ratio*. 20.5 % is the evidence that the axis is real. It is
+not the goal, and anything that tunes toward it is the knob this method forbids.
+
+The spec is Bob's sentence, and the seam the measurement found is the gate:
+
+**(a) Narrow `render_repetition.py:166` to the fault the carrier was BUILT for.**
+`render_certified_arpeggio.py:1-18` states its own charter (#0314, BWV 779 b12-14): it exists because
+*"one running voice moving by seconds never sounds a triad, so the tiling cell leaves each slot's
+third silent (`chord_not_stated`)"*. The gate does not test that. It tests `len(assignments) == 2`.
+The correct condition is the fault -- take the carrier where the rep's ordinary realisation would
+leave the grid chord unstated, not merely because the texture is two-voice. That is fix-at-source
+against a named checker fault (`checker.piece_checker.check_chord_stated`, which reads the same grid),
+it introduces no ratio, and whatever share falls out of it is then Bob's to judge. **It inverts the
+cascade** -- the transform loop would have to run before the carrier is offered -- so it is a
+behaviour replacement, not an addition, and under *"additive, never replacing"* it needs the operator
+before it is built, not after.
+
+**(b) Before (a) can be judged by measurement rather than by ear alone, ONE genuinely new extraction
+is owed, and it is small.** Our side must be readable by the SAME instrument as Bach's. The bridge
+does not exist: `figure_shapes.classify` needs `Tok`s, `analysis.device.device_probe.decorate` builds
+them, and it is DB-bound only through `deco_context.build`'s first three lines
+(`analysis/device/deco_context.py:49-51`, `load_any(conn, piece_id)`). Everything after that --
+`rebar`, `voices`, `bar_bounds`, `harm_label`, `voice_tokens` -- is already pure over `Row`s. **So the
+work is to split that seam** (a `build_from_rows(rows, tonic, mode)` beside `build`) and add a
+`.note` -> `list[Row]` adaptor beside `analysis.device.device_recover.read_note`, which already reads
+the file but yields only `(offset, midi, track, bar)` -- no `rhy_denom`, no `chordtone`. Then
+`tools/probe_episode_texture.py` reads our output and Bach's with one instrument. **Do not
+re-implement the classifier, and do not widen `device_recover.read_note` in place.**
+
+**(c) Nothing here touches axis 1 or axis 2**, and this finding's `disposition` is unchanged.
+
+### 9. Recorded so it is not re-proposed
+
+- **Axis 3's corpus half is NOT blocked by W6's diatonic matcher.** It never was; it asks a texture
+  question. `workflow/continue_code_drain.md` is corrected in the same commit.
+- **Reweighting the carrier.** There is no weight (`render_repetition.py:59`).
+- **Widening the shape pool.** The pool is reachable and shadowed, not empty (`:183-190` returns).
+- **Relaxing a downstream filter.** Nothing downstream rejects the alternatives; they are never built.
+- **20.5 % as a target.**
+
+### 10. One number in this finding did not reproduce, and it is not axis 3's
+
+`invention C/1000` composes 37 bars / 643 notes / **0 errors / 7 warnings** at master `0f48e1c17`,
+where every earlier section of this finding records **8 warnings** at `c0c0b491d`. The bars, the note
+count and every axis-3 count reproduce exactly, so no note moved. The only `src/` files changed
+between those two tips are `planner/harmonic_planner.py`, `planner/harmonic_planner_resolve.py`,
+`planner/phrase_plan.py` and `common/constants_phrase_grammar.py` -- `0f48e1c17`'s L010 `v` half,
+which changes a minor station's PLANNED dominant. A planned chord changing while the sounding notes
+do not is exactly how a `chord_not_stated` warning clears without the music moving. Stated rather
+than chased: it is consistent, it was not re-derived at the old tip, and it does not touch any
+measurement above.
+
+### 11. Instrument, and its one standing exception
+
+`tools/probe_episode_texture.py`, 104 logical statements against the M008 module cap of 80, carrying
+the `# lawcheck: M008 analysis/reporting tool` waiver its siblings carry for the same reason
+(`probe_stretto_gate.py` 265, `probe_skip_chordtone.py` 111, `probe_repeat_runs.py` 74). Every
+function is well inside the 30-statement function cap; the largest is `collect` at 20. Measured
+directly with `check_m008._statement_lines`, not inferred from a green run -- lawcheck exits 0 on it
+only BECAUSE of that waiver, which is the falsely-green case section 1 of
+`workflow/continue_code_drain.md` warns about.
+
+Regenerate either number with:
+
+    .venv/Scripts/python.exe tools/probe_episode_texture.py --db corpus/canonical.db --slice inventions
+    .venv/Scripts/python.exe tools/probe_episode_texture.py --db corpus/canonical.db --slice duetti

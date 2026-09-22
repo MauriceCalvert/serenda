@@ -55,10 +55,18 @@ only so a session knows what changed.
    cannot be done without giving the DP the figure, STOP and come back to him. Section 3b carries
    the re-measurement this answers.
 
-**The remaining blocks, which are NOT decisions:** #0496's axis 3 is still blocked by W6's
-diatonic matcher (our side of the rate is measurable, Bach's is not), and #0507's route 3 was
-redirected by the Bob read it owed -- his central fault is the top line's absent contour, which
-belongs with the trajectory family, not the cell pool.
+**The remaining blocks, which are NOT decisions:** #0507's route 3 was redirected by the Bob read
+it owed -- his central fault is the top line's absent contour, which belongs with the trajectory
+family, not the cell pool.
+
+~~#0496's axis 3 is still blocked by W6's diatonic matcher (our side of the rate is measurable,
+Bach's is not)~~ **-- FALSE, and MEASURED 2026-09-22.** Axis 3 asks a TEXTURE question, not a
+quotation one, so the semitone-exact caveat on `episode_material.yaml` never reached it and no
+diatonic matcher was ever needed. Bach's side is now measured with the committed figure-family
+classifier (`tools/probe_episode_texture.py`): **27-33 of 161 invention episode bars (16.8-20.5 %)**
+split broken-chord against a line, against **21 of 23 (91.3 %)** in `invention C/1000`. Full
+method, the duetti, and the draw/pool/filter answer are in #0496's `## Progress 2026-09-22 (axis 3
+measured)`.
 
 ### THREE BRANCHES ARE HELD, NOT ABANDONED -- tips named because `git branch -D` takes the reflog
 
