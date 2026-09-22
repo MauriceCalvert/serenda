@@ -30,6 +30,21 @@ only so a session knows what changed.
    once per PIECE, so no screen on the draw can make bar 5 differ from bar 1, which is #0415's
    entire subject. Read #0404's and #0415's own 2026-09-22 sections before proposing anything here.
 
+   **A FOURTH mechanism died the same day, and #0404's owed measurement is now TAKEN** (its
+   `## Progress 2026-09-22 (the owed measurement)` section; instrument
+   `tools/probe_lower_chordtone.py`, which imports no build). Bach's two-voice preludes say his
+   LOWER voice is the BETTER of the two on every rate, and ours is the worse -- but only AT THE
+   CHORD'S ONSET (peer 0.749 against our own figure 0.886), never POOLED, where the peer sits
+   0.038 below the figure while Bach's lower sits 0.017-0.032 above his upper. **So the obvious
+   fix -- a chord-membership term in `_ranked_peer_positions`' non-pinned keys -- is refuted by
+   the measurement**, and the whole-surface 0.2 gap under Bach belongs to #0513/#0415, not here.
+   The at-onset half localises to one branch with no chord term at all (a BASS-LED span's
+   whole-bar downbeat, which `root_pin` cannot reach: 23/48 = 0.479 against 102/119 = 0.857 where
+   it can). Routing that onset through the existing `change_rank` was built, moved it to 0.854,
+   left every gate identical -- and blind Bob REFUSED it on the register it buys the chord tone
+   with, because `chord` outranks `tier` and `in_window` in that key. REVERTED; nothing of it is
+   on this branch.
+
 2. **#0508 -- THE SPLIT IS BLESSED.** Half two stays on master; `s/f0507-metre` stays held and DO
    NOT MERGE. The blessing is of how the work landed, NOT of its commit's claim: the finding stays
    OPEN, the CONTOUR axis is closed (three refutations of one kind, and by construction), and the

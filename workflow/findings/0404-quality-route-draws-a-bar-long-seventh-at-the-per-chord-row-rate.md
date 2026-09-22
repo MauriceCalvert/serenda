@@ -3,7 +3,7 @@ id: 404
 slug: quality-route-draws-a-bar-long-seventh-at-the-per-chord-row-rate
 severity: medium
 disposition: open
-scope: composition_model.device_schedule_cells, realizer.spun_cell
+scope: realizer.spun_peer, realizer.spun_dialogue, realizer.spun_peer_change
 rules: [D018]
 blocked_by: []
 ---
@@ -487,3 +487,187 @@ Not engineering. The symptom is ear-gated and Bob has refused it four times (thr
 2026-09-16, plus the `prelude Bb/4` read on the anchor lever), and under the fault-scoping rule a
 metric gain that does not fix the named fault is not a pass -- which is where all three built
 mechanisms died. The owed measurement above is not ear-gated and may be taken now.
+
+## Progress 2026-09-22 (the owed measurement) -- THE SECOND VOICE IS NOT THE POOLED FAULT, ITS ONSET IS, AND THE FOURTH MECHANISM IS EAR-REFUSED
+
+The measurement the section above says has never been taken is now taken, on both sides with one
+classifier: `tools/probe_lower_chordtone.py` (new, this session; it imports no build, so every
+number below survives the revert at the end of this section). Every figure is dated 2026-09-22 and
+was read at master behaviour.
+
+**The proposed mechanism is REFUTED and a differently-located one was BUILT and EAR-REFUSED.** Four
+mechanisms have now died on this finding.
+
+### The instrument, and the one thing that makes the absolute numbers comparable
+
+Three rates per voice, against the harmony in force: POOLED (every note, against the harmony its
+onset falls in), AT ONSET (the note SOUNDING at the harmony's first instant), and ROOT AT ONSET.
+A harmony whose first instant the voice does not sound at all is OPEN and counted apart, never
+folded into a denominator. Where the voice sounds more than one note there the LOWEST is taken.
+Bach is `tHarmony`; ours is `plan.harmonic_grid`, read from the plan.
+
+**Bach: the `preludes` slice's 35 TWO-ACTUATOR movements**, which is the two-voice keyboard writing
+`swap_dialogue` is modelled on (the same 35 / 61 split `data/mined/preludes/beat_verticals.yaml`
+records, which is the instrument's own agreement check). The lower actuator is the one with the
+lower MEAN MIDI -- `movement_voices.mean_midi`'s convention, since `tActuator.ordinal` is MIDI
+order and says nothing about register. `data/mined/` was read first and cannot answer this: no
+artefact carries a per-note chord-tone rate for the lower voice against `tHarmony`.
+
+**THE GRAIN IS THE CONFOUND, and it is why the POOLED rate is quoted twice.** `tHarmony` names a
+chord per identifier window -- 3801 chords over the 35 movements, mean length **0.301** whole notes
+-- while our device-schedule grid names about one per bar. A passing tone inside a chord at the
+fine grain is outside it at the coarse one, so the two absolute rates are not comparable until one
+side is brought to the other's grain. Bach is therefore read a second time COARSENED to one chord
+per bar (1393 chords, mean **0.825**), by the repository's own bar-root convention
+(`constants_harmonic_grammar`: the row COVERING the bar's start instant; a bar starting in a
+withheld gap is dropped, never bridged). **Our own six seeds sit at mean 0.419**, between the two,
+so Bach's true comparator is between his two readings and nearer the fine one.
+
+### (a) BACH, 35 two-actuator preludes, 2026-09-22
+
+| | pooled | at onset | ROOT at onset | STRUCK at the change |
+|---|---|---|---|---|
+| lower, native grain (0.301) | 8821/10376 **0.850** | 3341/3501 **0.954** | 1362/3501 **0.389** | 3179/3501 0.908 |
+| upper, native grain | 12710/15534 0.818 | 3222/3457 0.932 | 1042/3457 0.301 | 3185/3457 0.921 |
+| lower, BAR grain (0.825) | 6617/10122 **0.654** | 1155/1251 **0.923** | 559/1251 **0.447** | 1196/1251 0.956 |
+| upper, BAR grain | 9933/15588 0.637 | 1050/1180 0.890 | 293/1180 0.248 | 1075/1180 0.911 |
+
+**In Bach the LOWER voice is the BETTER of the two on every rate, at both grains.** Read that
+before anything else: it is the shape our side has to match, and the ratio is grain-proof because
+both voices are measured against the same spans.
+
+Two corpus facts nobody here had: Bach's lower voice states the ROOT at a chord change only
+**0.389** (native) / **0.447** (bar grain) of the time -- so *the bass must state the root at the
+change* is refuted for the third time, now by his own number -- and it **re-strikes** at the change
+0.908 / 0.956, i.e. it does not hold across a chord change.
+
+### (b) OURS -- six `prelude` seeds, READ, not swept: C/1, C/2, C/3, Bb/4, G/5, Eb/6
+
+Bb/4 first, the piece Bob diagnosed; the other five are #0415's own set, so the two sessions'
+numbers sit on one population. 138 bars, 191 slots. Composed in-process, single-threaded.
+
+| | pooled | at onset | ROOT at onset | STRUCK |
+|---|---|---|---|---|
+| peer (the ROLE, per `span_roles`) | 225/425 **0.529** | 125/167 **0.749** | 78/167 0.467 | 167/167 **1.000** |
+| figure (the control) | 548/966 **0.567** | 148/167 **0.886** | 53/167 0.317 | 167/167 1.000 |
+| voice 1 (the index, L004's lower) | 354/604 0.586 | 156/191 0.817 | 121/191 0.634 | 185/191 0.968 |
+| voice 0 | 453/867 0.522 | 139/191 0.728 | 25/191 0.131 | 185/191 0.968 |
+
+The ROLE split is the causal one and the INDEX split is contaminated by the close, whose bars no
+figuration span covers and whose second voice is chord-constrained by the cadence engine.
+
+### THE ANSWER, and it kills the proposed fix
+
+1. **POOLED, the peer is NOT specifically at fault.** peer - figure = **-0.038**, against Bach's
+   lower - upper = **+0.017** (bar grain) / **+0.032** (native). Ours sits about 0.20-0.26 below
+   Bach at comparable grain **in BOTH voices**: it is a whole-surface property, and the figure --
+   which `realize_contract.assert_run_realizes` forces onto a chord tone at every strong beat --
+   carries the same gap as the peer. **A chord-membership term in `_ranked_peer_positions`'
+   non-pinned sort keys targets exactly this rate**, where the peer is not the outlier, and it
+   would buy a number by turning the counter-line into a second support. **Do not build it.**
+
+2. **AT THE CHORD'S OWN ONSET the peer IS specifically at fault, and only there.**
+   peer 0.749 against figure 0.886; Bach's second voice is 0.02-0.03 *above* his first. The
+   within-side difference is **-0.137 against Bach's +0.02/+0.03**, and the figure control sits
+   within 0.004 of Bach's upper at bar grain, so the instrument contributes ~nothing to it.
+
+3. **It is a RANKING fault, not a coverage one: 167 of 167 struck.** The peer never holds across a
+   chord change (`_window_onsets` always includes the window start), so every miss is a note it
+   chose and a sort key can reach.
+
+4. **It localises to ONE branch, and that branch has no chord term at all.**
+   `root_pin.stamp_root_pins` pins the seated layout's register BASS (voice 1) for the whole piece,
+   so `window_root_pin` returns None for the peer on a BASS-LED span -- where the peer is the upper
+   line -- and `spun_dialogue` passes `change_pcs` only for a window starting INSIDE the bar. That
+   onset therefore ranked on `(tier, cons, clear, in_window, states_want, approach, persist, step,
+   contrary)`, which scores a candidate by its interval against the FIGURE and never against the
+   window's chord.
+
+   | peer's onsets | n | at onset | ROOT at onset |
+   |---|---|---|---|
+   | `peer.pin` -- the pin reaches it | 119 | 102 **0.857** | 76 0.639 |
+   | `peer.free` -- BASS-LED, no pin, whole bar | 48 | 23 **0.479** | 2 **0.042** |
+
+   **25 of the 42 at-onset misses sit in 29% of the population.** Bach's number for that exact
+   population is already in the tree: `spun_peer_change`'s own corpus reading, *the upper voice over
+   a running bass sounds a chord tone 0.98 and never a tritone in 41 moves*.
+
+5. **ROOT at the onset is not a fault of ours at all.** Our pinned peer states it 0.639 against
+   Bach's 0.389/0.447 -- we OVER-state it.
+
+### The fourth mechanism: BUILT, it worked, and blind Bob REFUSED it
+
+One condition, one home, reusing the existing Bach-measured ranking rather than adding a key:
+`spun_dialogue._make_moving_peer` passed `change_pcs` when `req.bar_start != bar_start` **or
+`req.root_pin is None`**, so the unpinned downbeat ranked through `change_rank`
+(`tritone, cons, clear, chord, ...`) instead of the bare strong-beat key.
+
+Predicted before it was written, and it landed: `peer.free` at onset 0.479 -> **0.854** (predicted
+0.85-0.95); peer at onset 0.749 -> **0.856** (predicted 0.85-0.90); peer pooled 0.529 -> 0.567
+(predicted 0.53-0.56, so 0.007 over -- the notes after the changed onset voice-lead from it, which
+the prediction under-counted); `peer.pin` and `figure` byte-identical in all six seeds, as
+predicted. **Errors 0 before and after in all six; warnings identical seed by seed (2, 0, 3, 1, 9,
+9); note counts identical.** No follow-on fault in the gates. 5-11 note rows moved per seed, every
+one of them in the voice carrying the peer on a bass-led bar. One prediction MISSED: `peer.free`
+ROOT stayed at 0.042 rather than rising to 0.10-0.30 -- `change_rank` has no root term, deliberately.
+
+**Blind Bob on `prelude C/2` (the seed it moved most, delivered alone, never as an A/B) REFUSED,
+and the fault he names is one the change made worse.** On the bar the change moved:
+
+> *"Bar 3 is a one-bar flicker, not a hand-off. The lead jumps to the bass for a single bar and
+> jumps straight back, while the upper simultaneously spikes 21 semitones to its highest note so
+> far. Two disorienting events in one bar, marking nothing, undone immediately. That is role
+> instability, and it reads as a lurch."*
+
+and, in his register read: *"Bar 2 ends D4 (62); bar 3 begins B5 (83) -- a leap of 21 semitones
+between consecutive notes in the same voice"*, with bar 3's vertical gap among his *"routinely too
+far apart to be a texture"* list at 40 semitones. **That leap is the change**: at master bar 3 opens
+E5 (76), a 14-semitone step from D4; the chord term moved it to B5 (83), the chord's third. Two of
+the five bars he cites as a register vacuum (3 and 10) are bars this change moved, and it moved
+both WIDER.
+
+**The cause is in the key order and it was named in the prediction before the build**: in
+`change_rank` the `chord` term sits ABOVE `tier` (the near-a-6th step window) and above `in_window`
+(the scripted register window), so a chord tone an octave away outranks a chord tone in the
+register the plan asked for. That is right for a mid-bar line onset in the BASS (where the B3 refit
+measured it) and wrong for a whole-bar onset in the upper line.
+
+**REVERTED.** `src/` and `docs/` are back at master; only `tools/probe_lower_chordtone.py` is added,
+and it imports nothing from the build, so the measurement stands without it.
+
+Bob's own headline fault on the same read is NOT this one and is separately tracked: *"the piece
+has no tonic -- bars 1, 19 and 23 ... the figure in bar 1 spells E-G-B; the bass under it is C3.
+That is C major seventh."* That is this finding's original head complaint, in the FIGURE, and it is
+the live *re-voice the figure's ANCHOR to root/third/fifth* ruling (#0414/#0417/#0435/#0515), not
+the peer's.
+
+### What must not be re-proposed, added to the four prohibitions above
+
+- **A chord-membership term in `_ranked_peer_positions`' non-pinned sort keys.** It targets the
+  POOLED rate, where the peer is 0.038 BELOW the figure while Bach's lower voice is 0.017-0.032
+  ABOVE his upper -- i.e. it aims at a gap the measurement shows is common-mode with the figure.
+- **`change_rank` on the unpinned whole-bar downbeat**, in this key order. Built, metric-clean,
+  gate-clean, ear-REFUSED on the register it buys the chord tone with.
+- **"The bass must state the root at the chord change"**, for the third time and now with Bach's
+  own number: his lower voice states it 0.389 / 0.447 and ours already states it 0.639.
+
+### Genuinely open, and the smallest correct next step
+
+The at-onset gap is real, localised and unfixed: `peer.free` 23/48 against Bach's 0.98 for that
+population. What Bob's refusal rules out is buying it with register, not the obligation itself. The
+next attempt must rank chord membership UNDER `tier` and `in_window` rather than over them -- state
+the chord in the register the plan already asked for, or not at all -- and it is EAR-GATED on the
+same bar. It is also adversely coupled to the live figure-anchor build: both change what sounds at
+the downbeat, and this measurement says the FIGURE's half is the larger one (Bob named it first and
+unprompted).
+
+The POOLED half is NOT this finding's. Both our voices sit about 0.2 below Bach at comparable
+grain; it is a property of the surface, and it belongs with #0513 and #0415.
+
+### Carried, not filed
+
+`tests/prelude_cell_pool_test.py::check_every_pool_cell_is_a_row_of_the_staged_slice_vocabulary`
+fails at master: `data/grammars/device_schedule/motion_preludes_cells.yaml` carries the
+2026-08-03 corpus stamp while the staged vocabulary it was promoted from now carries 2026-09-21.
+Pre-existing -- this branch changes no file the test reads -- and re-promoting the pool is an
+ear-gated, note-moving change that `continue_code_drain.md` section 5's hard stop covers.
