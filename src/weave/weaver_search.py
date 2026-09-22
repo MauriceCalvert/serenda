@@ -26,7 +26,6 @@ from weave.weave_alteration import sounded
 from weave.weave_complex import WeaveComplex
 from weave.weave_gate import gate_faults
 from weave.weave_note import Placed, last_pitches, surface_sorted, to_notes
-from weave.weave_stated_dominant import stating
 from weave.weave_station_key import station_at_key, station_complex
 from weave.weaver_episode import march_candidates
 from weave.weaver_exposition import exposition_candidates
@@ -108,12 +107,7 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
     voice's last sounding pitch -- so its first held tone continues the dwell voice's own line
     instead of restarting at the floor of its lane (#0430). The novelty-blind stream a FIXED station
     is probed with passes an EMPTY map, which drops the reach bound and so enumerates a superset:
-    ``Unplaceable`` stays a proof.
-
-    A MARCH is offered only where it SOUNDS the leading tone of every planned dominant it
-    completes (``weave_stated_dominant.stating``, #0411): an episode's harmony is authored, so the
-    march that lays it must state it. Entries and the exposition are not gated -- their bar's chord
-    is read from their own line -- so no fixed station's proof changes."""
+    ``Unplaceable`` stays a proof."""
     n: int = len(cx.lines)
     bar: Fraction = Fraction(cx.metre[0], cx.metre[1])
     half: Fraction = bar / 2
@@ -134,10 +128,9 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
     if chunk is not None:
         onset, copies = chunk
         direction: int = -1 if int(onset / half) % 2 == 0 else 1  # lawcheck: L028 half-bar index parity, a plain count not a musical unit
-        stream = stating(stream=march_candidates(
-            cx=station_complex(cx=cx, grid=grid, onset=onset), onset=onset, copies=copies,
-            direction=direction, seed=int(onset / half), used=used, last=last),
-            prefix=prefix, grid=grid)
+        stream = march_candidates(cx=station_complex(cx=cx, grid=grid, onset=onset), onset=onset,
+                                  copies=copies, direction=direction, seed=int(onset / half),
+                                  used=used, last=last)
         return _try(cx, entries, body_bars, prefix, k, used, budget, stream, None, grid)
     if k >= len(entries):
         return prefix

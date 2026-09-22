@@ -4,8 +4,9 @@ The line- and span-scope chromatic-spelling helpers, split out of
 theory.grid_harmony to keep every module and function under the M008 size
 caps. Pure functions of a HarmonicGrid plus theory.grid_harmony's pitch-class
 queries -- no RNG, no tracer, no planner state. theory.grid_harmony imports
-`spell_line` and `spell_lines` back so external callers keep importing them
-from `theory.grid_harmony` unchanged.
+`spell_line`, `spell_lines` and `leading_tone_pc` back so external callers
+keep importing them from `theory.grid_harmony` unchanged (importing this
+module FIRST is a cycle: it reads grid_harmony, which reads it back).
 """
 from fractions import Fraction
 
@@ -123,9 +124,9 @@ def leading_tone_pc(*, slot: HarmonicSlot) -> int | None:
     when the chord has neither (a minor triad: no chord tone of it leads).
 
     The one definition of "the chord's leading tone": the speller's descent
-    clause asks it of a single pitch (`_is_leading_tone`), and the weave's
-    stated-dominant gate (`weave.weave_stated_dominant`, #0411) asks which
-    pitch a planned dominant must sound."""
+    clause asks it of a single pitch (`_is_leading_tone`), and
+    `tools/probe_station_dominant.py` asks which pitch a planned dominant
+    sounds (#0411)."""
     root: int = slot.root_pc
     diminished: bool = (root + _DIMINISHED_FIFTH_ST) % _PCS in slot.chord_pcs  # lawcheck: L028 pitch-class wrap
     leading: int = root if diminished else (root + _MAJOR_THIRD_ST) % _PCS  # lawcheck: L028 pitch-class wrap

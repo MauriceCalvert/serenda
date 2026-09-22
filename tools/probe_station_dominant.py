@@ -20,9 +20,11 @@ plans at), each half-bar taking the chord that covers its first instant:
   * `lt_halves`  half-bars in which the leading tone is ATTACKED.
   * `lt_per_bar` leading-tone onsets per bar.
 
-Ours also reports every DOMINANT RUN of the body (`weave_stated_dominant.dominant_runs`) and whether
-its leading tone sounds in it, and Bach's side reports what sounds at the DOWNBEAT a minor dominant
-resolves onto (a `tHarmony` 'dominant' row followed by the tonic, `tSlice`'s sounding set).
+Ours also reports every DOMINANT RUN of the body -- adjacent grid slots whose chord's leading tone
+(`theory.grid_harmony.leading_tone_pc`) is CHROMATIC in the slot's key and the same pitch class
+throughout, one planned dominant -- and whether its leading tone sounds in it. Bach's side also
+reports what sounds at the DOWNBEAT a minor dominant resolves onto (a `tHarmony` 'dominant' row
+followed by the tonic, `tSlice`'s sounding set).
 
 Mechanical only: it reports what sounds, never whether that is wanted.
 """
@@ -35,9 +37,10 @@ from fractions import Fraction
 
 from analysis.harmony.journey_mine import parse_key as parse_corpus_key
 from analysis.io.mined_slice import slice_movements
+from common.domain import HarmonicGrid
 from driver import compose
+from theory.grid_harmony import leading_tone_pc
 from theory.harmony_scale import parse_key
-from weave.weave_stated_dominant import dominant_runs
 
 _MIN_AREA_BARS: int = 3            # the finding's own floor for a key area (#0411 first pass)
 _LT: int = 11                      # the leading tone, semitones above the tonic
@@ -134,6 +137,23 @@ def bach_arrivals(conn: sqlite3.Connection, movements: dict[int, str]) -> None:
 
 
 # ---------------------------------------------------------------- our side
+
+
+def dominant_runs(grid: HarmonicGrid) -> list[tuple[Fraction, Fraction, int]]:
+    """(start, end, leading-tone pc) of every maximal run of adjacent slots whose chord's leading
+    tone is CHROMATIC in the slot's `local_key` (a natural its warrant raises) and is the same pitch
+    class throughout. (The stated-dominant gate that first held this, #0411, was ear-refused and
+    reverted; the measurement kept it.)"""
+    runs: list[tuple[Fraction, Fraction, int]] = []
+    for slot in grid.slots:
+        lead = leading_tone_pc(slot=slot)
+        if lead is None or (lead - 1) % 12 not in slot.raised_natural_pcs:  # lawcheck: L028 pitch-class wrap
+            continue
+        if runs and runs[-1][1] == slot.start and runs[-1][2] == lead:
+            runs[-1] = (runs[-1][0], slot.end, lead)
+        else:
+            runs.append((slot.start, slot.end, lead))
+    return runs
 
 
 def _is_dominant(slot) -> bool:
