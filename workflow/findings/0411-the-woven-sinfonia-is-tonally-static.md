@@ -1895,7 +1895,7 @@ bar the margin MOVED, and none was there before it:
 
 That is the same follow-on as item 1's, one level down: the margin removes a candidate, and the search
 takes the next gate-clean one in table order -- another voice's hold, another march -- whose own faults
-nothing ranks. **REVERTED.** Kept: `tools/probe_hold_sides.py`, the miners' population fix, and sec 2.4's
+nothing ranks. **REVERTED** -- the build is `484ec8f31`, reverted by the commit after it. Kept: `tools/probe_hold_sides.py`, the miners' population fix, and sec 2.4's
 measured facts, with the margin recorded as built, heard and refused.
 
 ### What both refusals say, and it is the one thing this section adds

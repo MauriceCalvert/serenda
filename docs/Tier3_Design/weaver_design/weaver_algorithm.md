@@ -202,27 +202,27 @@ The gate is the **sole authority** — the tables only *propose*, the gate *disp
   - **The lane.** A hold of a dotted crotchet or longer starts *under* the treble in 129 of 129 cases
     (by at least a minor third, median a fifth) and never under the bass (0 of 260 at its onset, 0 of
     303 at any instant); it sits a median 10 semitones under its voice's highest note. So a dwell
-    sounds between the copy's attacking pair — **at least a minor third under the upper weaving voice's
-    attack**, no lower than the lower's — inside its band and **no higher than its voice's planned
-    apex**, the ceiling its entries already seat under (`dwell_lane`). A treble hold starts **strictly
-    above** the inner voice's attack and a bass hold strictly below it (Bach: 116 of 116 and 56 of 56
-    where that voice sounds at the hold's onset, `tools/probe_hold_sides.py`); on the lowest side the
-    doubled-bass rule in `dwell_candidates` already gives this, so no margin is written there.
+    sounds between the copy's attacking pair — no higher than the upper weaving voice's attack, no lower
+    than the lower's — inside its band and **no higher than its voice's planned apex**, the ceiling its
+    entries already seat under (`dwell_lane`). A unison with either voice is lawful (the approved
+    anchors carry unisons with the flute); the corpus's third margin and its any-instant bass bound are
+    evidence, not imposed.
 
-    **The third margin is IMPOSED since 2026-09-23 (finding #0411), reversing the decision recorded
-    here before.** It had been kept as *evidence, not imposed*, because the approved anchors carry
-    unisons with the flute and Bach's own treble does meet a held inner voice. Blind Bob then NAMED the
-    fault on sinfonia C/1002 -- *"the lead meets the inner voice on LITERAL UNISON ... A frozen line is
-    not a support, it is an obstacle"* -- and the measurement located it at the hold's ONSET: on four
-    sinfonias 10 of 69 of our long inner holds were struck on the treble's own pitch (and 2 of 48
-    treble holds on the inner voice's), against 0 of 129 of Bach's (0 of 116). A named fault needs no
-    2% (E011's listener exception); the margin moved 66 of 2234 notes, and in every piece the first
-    note it moved was a hold that had been struck in unison. **What stays evidence and NOT imposed:**
-    the bound DURING a hold -- Bach's treble meets or crosses a long inner hold in 10 of 140, ours in
-    3 of 67 after the change -- and the any-instant bass bound. The first bounds a lane by a whole CELL rather than an attack and would put
-    us at 0% against his 7%; neither was named. The margins were measured on holds of a dotted crotchet
-    or longer, which every woven dwell is (a half-bar copy, a stretto's bar, in 4/4); `dwell_note`
-    asserts the length rather than borrow the law for a shorter hold.
+    **Imposing the margin was BUILT and REFUSED by the ear (2026-09-23, #0411, `484ec8f31`, reverted in
+    the commit after).** Blind Bob had named the fault on sinfonia C/1002 -- *"the lead meets the inner
+    voice on LITERAL UNISON"* -- and the measurement (`tools/probe_hold_sides.py`, one instrument for
+    Bach and ours) placed it at the hold's ONSET: Bach never strikes a long hold on the pitch of the
+    voice above an inner hold or of the inner voice beside an outer one (an inner hold starts at least a
+    minor third under the treble in 129 of 129, a treble hold above the inner voice in 116 of 116, a bass
+    hold below it in 56 of 56), while on four sinfonias 10 of 69 of our inner holds and 2 of 48 treble
+    holds were struck in unison. DURING a hold he is freer: his treble meets or crosses a long inner hold
+    in 10 of 140. A roof a minor third under the upper attack and a floor a semitone over the inner
+    voice's for a treble hold removed every onset unison (0 of 67, 0 of 50) as predicted -- and Bob
+    refused the piece it moved most, for faults of the candidates the search took INSTEAD: a support
+    rotated to the treble a major seventh away, a redrawn march doubling the top in octaves by the beat.
+    The weave ranks nothing among gate-clean candidates, so a narrower lane moves the fault to the next
+    row of the table. **Re-try it only with a ranking among gate-clean candidates, or register-bounded
+    march copies (`fingerprints_w8_weave.md` sec 5), in place.**
   - **The reach.** Bach moves into a held tone by at most an octave (all 302 measured approaches;
     median a step), so consecutive dwells of one device lie within an octave (`dwell_candidates`)
     — **and so does a device's FIRST dwell, measured from the dwell voice's own last sounding

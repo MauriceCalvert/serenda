@@ -8,17 +8,12 @@ parallels the sequence's own step motion into consecutive octaves) -- a material
 fill -- and it sits where Bach's held inner voice sits (tools/mine_sinfonia_dwell.py over the 15
 keyboard Sinfonias, finding #0410):
 
-- in the LANE on its own SIDE of the weaving pair (``support_side``), never STRUCK on the pitch of
-  the voice weaving beside it: a dwell BETWEEN the pair sounds from the lower voice's attack up to a
-  MINOR THIRD under the upper voice's, no higher than its voice's planned apex (the ceiling its
-  entries seat under) and inside its band. WHICH voice supports is `weave_support` (#0411): Bach
-  rotates the role treble 30.1 / inner 47.5 / bass 22.4, so the same lane is read ABOVE the pair
-  for a treble support and BELOW it for a bass one, strictly clear of the inner voice's attack.
-  The margins are Bach's, at the hold's onset (``tools/probe_hold_sides.py``, the 15 Sinfonias,
-  holds of a dotted crotchet or longer -- every dwell the weave lays is one -- counted where the
-  neighbour sounds at the hold's first sixteenth): an inner hold starts at least a minor third under
-  the treble in 129 of 129, a treble hold strictly above the inner voice in 116 of 116 and a bass
-  hold strictly below it in 56 of 56;
+- in the LANE on its own SIDE of the weaving pair (``support_side``): a hold of a dotted crotchet or
+  longer starts under the upper voice in 129 of 129 cases and never under the bass, so a dwell
+  BETWEEN the pair sounds from the lower voice's attack up to the upper voice's, no higher than its
+  voice's planned apex (the ceiling its entries seat under) and inside its band. WHICH voice
+  supports is `weave_support` (#0411): Bach rotates the role treble 30.1 / inner 47.5 / bass 22.4,
+  so the same lane is read ABOVE the pair for a treble support and BELOW it for a bass one;
 - within REACH of its line: Bach moves into a held tone by at most an octave (303 holds, median a
   step), so consecutive dwells of one device lie within an octave of each other AND a device's
   FIRST dwell lies within an octave of the voice's own last sounding pitch, drawn nearest it
@@ -55,13 +50,6 @@ _CONSONANT: frozenset[int] = frozenset({0, 3, 4, 7, 8, 9})
 _POS_RANGE: tuple[int, int] = (0, 78)  # diatonic positions spanning the MIDI keyboard
 # An octave: the widest move into a held inner tone in Bach's 15 sinfonias (303 holds, median a step).
 _REACH_SEMITONES: int = 12
-# The hold's ONSET margin from the voice weaving beside it (module docstring): a minor third under
-# the upper voice for a hold BETWEEN the pair, a semitone over the inner voice for a treble hold.
-_UNDER_UPPER_ST: int = 3
-_CLEAR_ST: int = 1
-# The shortest hold those margins were measured on: a dotted crotchet (a march copy is a half-bar,
-# a stretto's dwell the subject's bar, in the sinfonia's 4/4).
-_LONG_HOLD: Fraction = Fraction(3, 8)
 
 
 def _scale_pitches(key: str, band: Band) -> list[int]:
@@ -105,16 +93,12 @@ def dwell_lane(*, band: Band, apex: int | None, upper: int, lower: int,
     (None: no register plan -- the certification tables and the demonstrations). ``side`` is where
     the holding voice sits relative to the weaving pair (``support_side``), and the lane is the
     same law read from each: BETWEEN the pair it runs from ``lower`` (the lower weaving voice's
-    attack) up to a minor third under ``upper`` (the upper's) -- the default, and the case #0410
-    measured; ABOVE the pair it runs from a semitone over ``upper`` to the band's own ceiling;
-    BELOW it from the band's floor up to ``lower``. So a hold is never struck on the pitch of the
-    voice weaving beside it (#0411: Bob's *"the lead meets the inner voice on LITERAL UNISON"*,
-    10 of 69 of our inner holds against 0 of 129 of Bach's). Where that voice is the LOWEST of the
-    pair -- ``lower`` between the pair or below it -- ``dwell_candidates`` already refuses its pitch
-    class (the doubled bass), so no margin is written there. EMPTY (low > high) when the pair, the
-    band and the apex leave no room."""
-    floor: int = {"between": lower, "above": upper + _CLEAR_ST, "below": band[0]}[side]
-    roof: int = {"between": upper - _UNDER_UPPER_ST, "above": band[1], "below": lower}[side]
+    attack) up to ``upper`` (the upper's) -- the default, and the case #0410 measured; ABOVE the
+    pair it runs from ``upper`` to the band's own ceiling; BELOW it from the band's floor up to
+    ``lower``. Unison with the adjacent weaving voice is lawful in every case. EMPTY (low > high)
+    when the pair, the band and the apex leave no room."""
+    floor: int = {"between": lower, "above": upper, "below": band[0]}[side]
+    roof: int = {"between": upper, "above": band[1], "below": lower}[side]
     ceiling: int = min(band[1], roof) if apex is None else min(band[1], roof, apex)
     return max(band[0], floor), ceiling
 
@@ -145,10 +129,6 @@ def dwell_note(
     """The first lawful dwell (``dwell_candidates``) that keeps ``surface`` hard-fault clean under
     unbounded ranges (counterpoint only: the lane owns the register), or None -- the REFUSAL of the
     device that needs it, never a copy emitted without its dwell."""
-    assert duration >= _LONG_HOLD, (
-        f"{prov}: a dwell of {duration} whole notes is shorter than the dotted crotchet the lane's "
-        f"onset margins were measured on (tools/probe_hold_sides.py); measure the shorter hold "
-        f"before laying one")
     compass: dict[int, Band] = dict.fromkeys({p.voice for p in surface} | {voice}, FULL_MIDI_RANGE)
     for pitch in dwell_candidates(key=key, lane=lane, harmony=harmony, prev=prev):
         note: Placed = Placed(pitch=pitch, onset=onset, duration=duration, voice=voice,
