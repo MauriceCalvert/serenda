@@ -6,7 +6,6 @@ disposition: open
 scope: realizer.spun_bar, realizer.spun_cell, planner.figure_register_trajectory, planner.harmonic_grammar
 rules: [D019, D010]
 blocked_by: []
-assignee: operator
 ---
 
 # A returning root replays its bar note for note in the device-schedule prelude
@@ -275,3 +274,31 @@ A census was run and refuted the ruled line already (72 -> 68 pairs: 28 removed 
 Re-running it reproduces 72 -> 68 and nothing else. Moving the SEAT to separate two bars is turning
 a register knob to make a reported fault go away -- the named hard stop. **Do not compose for this
 finding.** It needs a sentence from the operator, not a run.
+
+## OPERATOR RULING 2026-09-22 -- SCREEN AT THE DRAW
+
+**A drawn `GestureCell` is SCREENED against the chord it will be spun over, at the DRAW. It is
+never bent.** A cell that does not fit is rejected and another drawn.
+
+This closes the fork that was put to him, and it closes it for **#0404 and #0415 together**.
+
+**Why the screen and not the re-fit, in his own terms.** Re-fitting pays the 2026-07-13 cost the
+ruling was made to avoid -- snapping a fast spun cell flattened the subject into a chord-tone
+arpeggio and collided adjacent notes into a stutter. Screening avoids that *by construction*: it
+never touches a cell's notes, it declines the cell. And #0404's measurement is already
+screen-shaped -- it states WHICH notes have to be chord tones (leap-bounded, 0.944 in Bach against
+our 0.678), which is an admission test, not a repair.
+
+**Where it goes:** `composition_model/device_schedule_cells`, the draw. Both findings measured
+that `realizer.spun_*` cannot reach this; do not build it there.
+
+**The cost he accepted, and the thing to watch:** a smaller admissible pool. A chord for which no
+drawn cell passes the screen must not silently fall back to an unscreened one -- that is L021, and
+it would reinstate the defect precisely where the pool is tightest. If the pool empties, throw and
+say which chord and which cells were rejected.
+
+**Still refused, so it is not re-proposed:** bending a drawn cell onto its chord (2026-07-13);
+scrambling an offending bar (*"scrambling is not the same as going somewhere"*); moving the SEAT to
+separate two bars (a register knob, the named hard stop).
+
+**READY FOR CODE.** Nothing further is owed from the operator on either finding.

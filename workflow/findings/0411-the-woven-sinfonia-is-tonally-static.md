@@ -6,7 +6,6 @@ disposition: open
 scope: weave
 rules: [D017]
 blocked_by: []
-assignee: operator
 ---
 
 ## Problem
@@ -966,3 +965,37 @@ and that once was reverted.**
    surroundings (`Dm V/bIII` = C-E-G) is completely silent. Measured on C/1002: bar-to-bar lowest
    notes move 1-4 semitones at 29 of 31 transitions. That is the weave's and is recorded here rather
    than filed.
+
+## OPERATOR RULING 2026-09-22 -- L010 IS AMENDED: A MINOR STATION'S DOMINANT RAISES
+
+**A minor key area's dominant carries its leading tone whether or not it resolves down a fifth.**
+L010's closing sentence -- *"a sequence-interior minor v that resolves nowhere is not a functioning
+dominant and stays natural"* -- is **struck**, and the amendment is written into
+`docs/Tier1_Normative/laws.md` and `docs/Tier4_Specs/harmonic_grid.md` in the same commit as this
+ruling.
+
+**It is a CONSTANT, not a draw**, and that is the part that unblocks everything. The finding parked
+two questions; the answer to the first removes the second. No predicate exists -- the successor
+chord, the position in the key area and the metric position all fail, and the interior is MORE
+raised than the cadential edge -- and the constant beat every conditional tested, **95/126 against
+93/126**. So there is nothing to mine, `draw_quality` is not needed, and
+`HULL_MIN_POPULATION = 16` against the sinfonia slice's 15 movements **no longer blocks this
+finding**. The 2026-08-07 texture ruling against pooling with the inventions stands untouched and
+is simply not reached.
+
+**Accepted cost, stated so it is not re-litigated:** the constant overshoots Bach's minor rate by
+24 points. That is the same overshoot the engine already accepts in major (100% against 80.8%), and
+it takes a 100-point mode asymmetry down to none.
+
+**Still outside the ruling:** the deceptive V -> VI, measured at 58% -- BELOW the base rate. Do not
+widen to it.
+
+**What this does and does not close.** It discharges item 5's second half (the planner's `v`). The
+rest of this finding is untouched and still owed: the stated-pivot GATE (sec 4), prepared dissonance
+and ties (bullet 2), episode variety (bullet 3, Bob's binding fault), the literal repeats at bars 4,
+8, 25 and 28 (bullet 4), downbeat coincidence and the close (bullets 5-6), and the BASS observation
+recorded at the foot. Two of Bob's three seams still cannot be made audible by any chromatic means
+-- bar 17+1/2 is `Dm V/bIII`, whose C-E-G is diatonic to both keys -- and those need the weave's
+bass, not this pass.
+
+**READY FOR CODE** on the `v` half.

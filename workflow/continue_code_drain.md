@@ -7,33 +7,49 @@ Continued and extended through the night of 2026-09-21/22 by the session that pi
 **19 / 0 / 4 / 466** when this document was handed over, and 54 ready / 423 closed the morning
 before that. **Do not trust these numbers** -- derive them (section 3).
 
-### THE STOPPING CONDITION, stated so the next session does not re-derive it
+### THE STOPPING CONDITION IS GONE -- ALL FIVE DECISIONS WERE TAKEN 2026-09-22
 
-Work stopped with seven READY, and every one of the seven is blocked on something a session cannot
-supply:
+This document's stopping condition was that all seven READY findings were blocked on something a
+session could not supply. **The operator was walked through the five decisions one at a time and
+answered every one.** The queue went **3 ready / 8 awaiting operator -> 11 ready / 0 awaiting**.
+Nothing is parked on him. Each ruling is written into its own finding; they are summarised here
+only so a session knows what changed.
 
-- **#0414, #0417, #0435, #0515** are ONE ROOT -- section 3b, **REWRITTEN 2026-09-22 after five
-  readers went through the source.** Each was built, each repair was correct about its own module,
-  and **each was refused by the ear**. They must not be taken locally -- and the "shared
-  register-authority question" this line used to name **is not what is owed**: that session's
-  central move is forbidden by his own S13.7/S13.14 rulings, and the diagnosis it rested on is
-  refuted on the path that realises most episode reps. **Read 3b before touching any of them.**
-  What is owed is a DECISION, and it is in the list below.
-- **#0507**'s route 3 is behind the #0404/#0415 fork, which is the operator's.
-- **#0508** needs his ruling on a split that already landed half.
-- **#0496**'s axis 3 is blocked by its own text on W6's diatonic matcher: our side of the rate is
-  measurable, Bach's is not, and half a comparison is not an answer.
+1. **#0404 + #0415 -- SCREEN AT THE DRAW.** A drawn `GestureCell` is screened against the chord it
+   will be spun over and is **never bent**; one that does not fit is rejected and another drawn. In
+   `composition_model/device_schedule_cells`, never `realizer.spun_*`. Watch the pool: if no cell
+   passes, THROW (L021) -- an unscreened fallback reinstates the defect exactly where the pool is
+   tightest. Re-fitting stays refused (the 2026-07-13 stutter), as do scrambling and moving the seat.
 
-**FIVE DECISIONS ARE HIS.** The fifth was found 2026-09-22 and is section 3b's: **does the
-figure / subject / upper line come under a sub-octave register authority, reversing S13.7 and
-S13.14 -- and if so, what is its mechanism, given that the design's only sub-octave proposal
-(S4.3's bass-function anchor, S6) is a LOW-voice one?** Four findings hang on the answer; if it
-stays outside, all four are `wontfix` on their current framing rather than open work. The other
-four, each stated in its own finding with what he is choosing between:
-**#0404 + #0415** (one cell-refit fork closes both), **#0491** (two Bach-derived contracts
-disagree; no version of the fix keeps `[1007-C]` green), **#0508** (the split, and a half that Bob
-did not corroborate on its own claim), **#0411** (the corpus refutes the modal `v`, and the modal
-`v` is **Tier1 L010** -- amending it is not a session's act).
+2. **#0508 -- THE SPLIT IS BLESSED.** Half two stays on master; `s/f0507-metre` stays held and DO
+   NOT MERGE. The blessing is of how the work landed, NOT of its commit's claim: the finding stays
+   OPEN, the CONTOUR axis is closed (three refutations of one kind, and by construction), and the
+   live axis is the **rhythm**. First question, no ruling needed: does Bach's second figure in a
+   prelude differ from his first in rhythm, in note count, or only in contour?
+
+3. **#0491 -- S4e's REFERENCE POPULATION IS WRONG.** Re-derive its chord-statement band under the
+   no-adjacency constraint the generator now obeys; the repeat-run law stands. This is a
+   re-measurement, not a widening -- Bach writes a stopped three-run 0 of 2283 onsets, which is
+   categorical. Derive it ONCE and keep whatever it yields; **do not tune it until `[1007-C]`
+   passes**, and edit no test.
+
+4. **#0411 -- L010 IS AMENDED.** A minor key area's dominant carries its leading tone whether or
+   not it resolves down a fifth; the "stays natural" clause is struck from `laws.md` and
+   `harmonic_grid.md`. It is a **CONSTANT, not a draw** (the constant beat every conditional,
+   95/126 against 93/126) -- so `draw_quality` is not needed and `HULL_MIN_POPULATION` no longer
+   blocks it. Still outside: the deceptive V -> VI at 58%, below the base rate.
+
+5. **The register root (#0414/#0417/#0435/#0515) -- RE-VOICE THE FIGURE'S ANCHOR.** Stop
+   hard-anchoring the figure to the chord ROOT; anchor on root/third/fifth (S4.3's bass-function
+   line, S6). **S13.7 and S13.14 are NOT reversed** -- the figure keeps its ear-tuned register and
+   the DP is still not given the figure thread. Settle the scope first, with a measurement: if it
+   cannot be done without giving the DP the figure, STOP and come back to him. Section 3b carries
+   the re-measurement this answers.
+
+**The remaining blocks, which are NOT decisions:** #0496's axis 3 is still blocked by W6's
+diatonic matcher (our side of the rate is measurable, Bach's is not), and #0507's route 3 was
+redirected by the Bob read it owed -- his central fault is the top line's absent contour, which
+belongs with the trajectory family, not the cell pool.
 
 ### THREE BRANCHES ARE HELD, NOT ABANDONED -- tips named because `git branch -D` takes the reflog
 
@@ -277,23 +293,16 @@ else** -- 27 files existed only on disk when this document was first written.
 the rules that changed in section 2, the refuted designs in section 4, the corpus facts in section
 5. A refutation does not expire; a worktree table expires immediately.
 
-### Decisions that are the OPERATOR's, open as of 2026-09-22
+### Decisions that were the OPERATOR's -- ALL ANSWERED 2026-09-22, none open
 
-Each is recorded in its own finding and survives without this document; listed here so a session
-does not spend a night re-deriving one. **None is unblocked by Bob being available — he reads
-notes, he does not make design decisions.**
+This section listed three open forks. **All three were put to him and answered**, along with two
+more (#0411's L010 amendment and the register root). The rulings are summarised at the head of
+this document and written in full into each finding; `assignee: operator` is now **0 across the
+queue**.
 
-- **#0404 + #0415** (`assignee: operator`, both). ONE fork closes both: may a drawn `GestureCell`
-  be re-fitted to the chord it is spun over, or screened against it at the DRAW? Each finding
-  states what each answer costs. **Do not compose for either.**
-- **#0508.** The ruling said *"both halves, in one change"*; half one was found broken and held, and
-  **half two landed alone** at `86d18826`. Blind Bob then read the landed piece and did NOT hear a
-  second figure -- he called it *"the head INVERTED"* -- so it is on master **unvalidated by the ear
-  on its own claim**. He blesses the split, or tells you to land half one before it counts.
-- **#0491.** Its repeat-run law turned `[1007-C]` red and **no version of the fix keeps it green**.
-  Two Bach-derived contracts disagree; the likely mis-specification is S4e's reference population,
-  measured without the no-adjacency constraint the generator now obeys. Re-deriving that band is
-  indistinguishable from widening it without his ruling.
+Kept only as the shape of what he was asked, because it is a useful pattern: each fork was put as
+ONE sentence with what each answer COSTS, and every one was answered on the first pass. The costly
+part had been deriving the fork, not getting the ruling.
 
 ### `f0389-gaitbass` — PRUNED 2026-09-21, tip `cf76d9477fd53940fff892daa1712d3bd14de9f7`
 It changes `src/gait/` — a SHELVED genre — and was verified by composing the bourrees the operator

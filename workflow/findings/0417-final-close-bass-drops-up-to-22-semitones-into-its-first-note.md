@@ -6,7 +6,6 @@ disposition: open
 scope: cadence.final_seat + cadence_gesture_render (the retrieved final's shared octave seat; corrected 2026-09-21 -- the BASS half is BUILT and the TREBLE half is unbuilt and outside Bach's whole range. planner.cadence_planner_octaves._bass_octave_seating, the original scope, is done: the template close grounds on its ROOT inside the planned band. Absorbs #0416 and #0407)
 rules: [R014]
 blocked_by: []
-assignee: operator
 ---
 
 # The final close's bass drops up to 22 semitones into its first note
@@ -721,3 +720,39 @@ upper line is contractually outside the register authority by his own §13.7 and
 the "register-authority session" this finding was waiting for has its central move forbidden. The
 question is whether that ruling is re-opened, and what an upper-voice sub-octave mechanism would
 be -- neither document contains one.
+
+## OPERATOR RULING 2026-09-22 -- RE-VOICE THE FIGURE'S ANCHOR
+
+**Stop hard-anchoring the figure to the chord ROOT. Anchor it on root / third / fifth** -- the
+design's own S4.3 bass-function line, extended to the figure. That is the sub-octave lever the
+whole root was missing: a 3-4 semitone quantum where today the only correction available is a
+whole octave.
+
+**Why this and not the register authority.** Put the three options to the operator, he took the
+one the design's own S2 already names. Its closing paragraph is the argument: Bach's median
+per-bar register move in the WTC preludes is **2.46 st against our 4.04-5.00**, and *our median
+stays 5.00 under every leash and even under the GLOBAL OCTAVE OPTIMUM*, because 5 semitones IS the
+falling-fifths root motion and our figure is hard-anchored to the chord root. **No octave chain,
+however perfect, reaches 2.46.** S2's own words: *"the register's real jaggedness is the figure's
+ANCHOR, not its octave."*
+
+**S13.7 and S13.14 are NOT reversed.** The figure keeps its ear-tuned register and stays
+`report_only`; the DP is not given the figure thread. This changes WHAT the figure is anchored to,
+not who places its octave -- which is `figure_register_trajectory`'s business, where S13.7 put it.
+
+**The one thing to settle before code, and it is scope, not permission.** S4.3's bass-function
+line is written as a LOW-voice mechanism and there is no upper-voice counterpart anywhere in either
+document. Whether extending it to the figure sits inside `figure_register_trajectory` or needs its
+own seam is the first question a build session answers -- with a measurement, not an assumption.
+If it turns out it cannot be done without giving the DP the figure, STOP: that is the option he
+did not take, and it comes back to him.
+
+**Do not re-propose**, all measured and registered: #0520 (alt 9, the flat NEAR rung -- built,
+reintroduced verbatim bars, spawned an L030 refusal), #0514 (alt 8, the separation edge term --
+built and removed; forcing the gap cost the upper voice a whole octave and put its subject through
+the apex ceiling), S13.11 Finding 1 (the graded close descent, proven impossible at the DP). Each
+is an attempt to close a sub-octave gap USING the octave lattice, and that is the thing this
+ruling routes around rather than retries.
+
+**READY FOR CODE**, with the scope question first. See `workflow/continue_code_drain.md` section
+3b for the full re-measurement this ruling answers.

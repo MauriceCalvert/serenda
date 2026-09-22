@@ -6,7 +6,6 @@ disposition: open
 scope: composition_model.device_schedule_cells, realizer.spun_cell
 rules: [D018]
 blocked_by: []
-assignee: operator
 ---
 
 # The quality route draws a bar-long seventh at the per-chord-ROW rate
@@ -349,3 +348,21 @@ drawn seventh becomes a rotation rung -- more of exactly what three blind reads 
 
 **Do not compose for this finding.** The measurement is taken (`tools/probe_skip_chordtone.py`)
 and the docstring lie that hid it for 71 days is corrected on master.
+
+## OPERATOR RULING 2026-09-22 -- SCREEN AT THE DRAW (the #0415 fork, which closes this too)
+
+**A drawn `GestureCell` is SCREENED against the chord it will be spun over, at the DRAW, and never
+bent.** The full ruling and its reasoning are recorded in #0415, which was put to him as one fork
+covering both findings.
+
+**Why it reaches this finding.** #0404's symptom is that a bar's figure does not project its own
+chord -- Bach's leap-bounded notes are chord tones **15662/16585 (0.944)** against our
+**15799/23312 (0.678)**. That is an admission test on a drawn cell, not a repair of a spun one, so
+the screen is the mechanism this finding needed all along.
+
+**It supersedes this finding's own 2026-09-21 ruling**, which was MEASURE BY CHORD LENGTH and was
+taken to code and refuted in place: the drain session measured Bach first, found the ruling's
+stated reason false and its prescribed fix moving the surface the wrong way, and stopped without
+changing the engine. That section stays as the record; it is not the live direction.
+
+**READY FOR CODE**, with #0415, in `composition_model/device_schedule_cells`.

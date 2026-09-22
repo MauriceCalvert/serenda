@@ -6,7 +6,6 @@ disposition: open
 scope: composition_model/solo_line
 rules: []
 blocked_by: []
-assignee: operator
 ---
 
 # The solo line draws Bach's double-repeat cell as an ordinary option, not as the rarity it is
@@ -478,3 +477,28 @@ cannot tell those two apart from the inside; he can.
 
 Nothing further is owed from a code session. The law is in, the cost is declared in
 `workflow/todo.md`'s red register, and **no band was widened and no test was edited.**
+
+## OPERATOR RULING 2026-09-22 -- S4e's REFERENCE POPULATION IS THE MIS-SPECIFIED ONE
+
+**Re-derive S4e's chord-statement band with the no-adjacency constraint the generator now obeys.**
+The repeat-run law stands as built.
+
+He was shown that a session cannot tell "re-deriving the right population" from "widening a band to
+pass" from the inside, and ruled the population wrong. The evidence he ruled on: Bach writes a
+stopped three-run **0 of 2283** onsets in the spec family -- categorical, not a rate -- so the
+no-adjacency constraint is real music and not a tuning choice. A band measured over a population
+that ignores a constraint the generator obeys is measuring a different generator.
+
+**So this is a re-measurement, not a widening**, and that distinction is his to make and is now
+made. The floor may move up as easily as down; whatever it comes out at is the number.
+
+**What it must not become.** The new band is derived from the corpus under the constraint, ONCE,
+and whatever it yields is kept. It is not tuned until `[1007-C]` passes -- if the re-derived band
+still refuses the piece, that is a finding, not a licence to adjust. **No test is edited.**
+
+**The law is not touched.** It is built, landed and ear-released: repeat links on `cello_prelude
+C/1006` went 95 -> 12 of 659 notes (0.144 -> 0.018 against Bach's 0.011), runs of three or more
+650/6709 -> 0/2366, and blind Bob separately named the bariolage the law exempts as *"the best
+writing in the piece."*
+
+**READY FOR CODE.** `[1007-C]` comes off `todo.md`'s red register when the re-derived band lands.

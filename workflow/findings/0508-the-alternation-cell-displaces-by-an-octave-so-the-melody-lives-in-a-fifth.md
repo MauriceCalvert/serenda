@@ -232,3 +232,34 @@ excludes the panels that would bring `diminish_cell` and `augment_cell`; `subdiv
 `ornament_cell` do change rhythm and are unexplored. The corpus question comes first and is
 measurable today: **does Bach's second figure in a prelude differ from his first in rhythm, in
 note count, or only in contour?**
+
+## OPERATOR RULING 2026-09-22 -- THE SPLIT IS BLESSED, AND THE AXIS IS THE RHYTHM
+
+**Half two stays on master.** The session that landed it alone at `86d18826`, against the "both
+halves, in one change" ruling, is retrospectively blessed.
+
+His reasons, as put to him and accepted: separability was **proved, not asserted** -- half two
+touches only the DRAW and never the realiser; half two is measured better on its own
+(**18/20 against 17/20** error-clean over `prelude --affect klage` 1001-1020, no new errors); and
+half one as built is **broken**, so holding half two hostage to it costs music for the shape of a
+ruling. Half one introduces a `literal_repeat` ERROR (seed 1018 bar 23) and does not deliver the
+intent on the ruling's own example (seed 1001 bar 31), and it loses a seed and gains none.
+
+**`s/f0507-metre` (`a2a4179b9`) stays held and DO NOT MERGE.** Half one is not to be merged; if it
+is ever wanted it is rebuilt, not revived.
+
+**#0508 stays OPEN, and its axis has moved.** Half two is still unvalidated by the ear on its own
+claim -- blind Bob read the landed piece and called the companion *"the head INVERTED... that is
+the entire vocabulary"*, ranking *"one figure, never varied"* as the piece's second worst fault.
+The blessing is of how the work landed, **not** of the claim in its commit subject.
+
+**The contour axis is closed.** Three rules of one kind are refuted, and by construction:
+`companion_admits` tests whether the contour turns over, and `invert_cell` negates every interval,
+so an inversion is simultaneously the maximally admissible companion AND the thing guaranteeing
+the gate never empties. **Do not propose a fourth contour rule.**
+
+**What is live is the RHYTHM.** `sequence_cell`, `invert_cell` and the derived run all keep the
+source's rhythm note for note, and `_figure_slots` excludes the panels that would bring
+`diminish_cell` and `augment_cell`; `subdivide_cell` and `ornament_cell` do change rhythm and are
+unexplored. The corpus question comes first and needs no ruling: **does Bach's second figure in a
+prelude differ from his first in rhythm, in note count, or only in contour?**
