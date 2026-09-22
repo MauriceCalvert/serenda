@@ -25,8 +25,8 @@ meta:
   corpus:
     schema: canonical
     db_label: canonical.db
-    derivations: ['decorate@2.0.0@2026-09-17T15:23:02', 'load@2.0.0@2026-09-17T15:23:02', 'pin@2.0.0@2026-09-17T15:23:02', 'quantise@2.0.0@2026-09-17T15:23:02',
-      'select@2.0.0@2026-09-17T15:23:02']
+    derivations: ['decorate@2.0.0@2026-09-21T16:14:30', 'load@2.0.0@2026-09-21T16:14:30', 'pin@2.0.0@2026-09-21T16:14:30', 'quantise@2.0.0@2026-09-21T16:14:30',
+      'select@2.0.0@2026-09-21T16:14:30']
   interpret_version: 3.0.0
   parameters: {precision_floor: 0.5, ambiguity_margin: 0.05, neighbour_groups: 2, passing_run: true, pedal_exempt: true, pedal_min_bars: 2, pedal_share: 0.333,
     extra_tone_min_share: 0.15, split_gain: null}

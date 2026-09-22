@@ -365,17 +365,25 @@ close:
 # (0 of 81 re-fits keep theirs) and this is not one. `forced_share` is why the filler needs no
 # contour of its own -- fix the window's two extremes and the member, and the seat is the only one
 # between them that often; `two_seats_upper_share` breaks the rest.
+#
+# THE POPULATION IS THE NO-ADJACENCY ONE (#0491, operator ruling 2026-09-22). `rows` is promoted from
+# `harmony_stated.figure_slots_no_adjacency`, which reads the same table over only those figure windows
+# in which no onset sounds the pitch the onset before it sounded. `solo_line_weave_deal` forbids a slot
+# the pitch the slot before it took, so a band read off every window measured a generator this is not.
+# The whole row moves together: it is ONE table over ONE population, and `notes` sets the Wilson width
+# of the strand gate as well as the chord-statement gate. Derived ONCE and kept whatever it yielded --
+# `harmony_stated.figure_slots` beside it stays the whole-population read for S22.5's family scalars.
 weave:
   rows:
-  - {slot: 0, notes: 283, bass_share: 0.392, top_share: 0.272, root: 73, third: 75, fifth: 59, seventh: 45, nct: 31}
-  - {slot: 1, notes: 243, bass_share: 0.239, top_share: 0.148, root: 42, third: 60, fifth: 49, seventh: 22, nct: 70}
-  - {slot: 2, notes: 244, bass_share: 0.119, top_share: 0.32, root: 58, third: 79, fifth: 36, seventh: 41, nct: 30}
-  - {slot: 3, notes: 243, bass_share: 0.263, top_share: 0.342, root: 53, third: 33, fifth: 52, seventh: 23, nct: 82}
+  - {slot: 0, notes: 281, bass_share: 0.391, top_share: 0.27, root: 72, third: 75, fifth: 59, seventh: 44, nct: 31}
+  - {slot: 1, notes: 240, bass_share: 0.237, top_share: 0.142, root: 40, third: 60, fifth: 49, seventh: 21, nct: 70}
+  - {slot: 2, notes: 242, bass_share: 0.12, top_share: 0.318, root: 57, third: 79, fifth: 36, seventh: 41, nct: 29}
+  - {slot: 3, notes: 242, bass_share: 0.26, top_share: 0.343, root: 53, third: 33, fifth: 52, seventh: 23, nct: 81}
   strikes_bass: {'0': 2, '1': 242, '2': 10}
   strikes_top: {'1': 233, '2': 21}
   forced_share: 0.871
   two_seats_lower_share: 0.167
-  row_source: strands#parts.BWV 1009.harmony_stated.figure_slots.rows
+  row_source: strands#parts.BWV 1009.harmony_stated.figure_slots_no_adjacency.rows
   row_fields: {slot: slot, notes: notes, bass_share: bass_share, top_share: top_share, root: root, third: third, fifth: fifth, seventh: seventh, nct: nct}
   sources:
     strikes_bass: strands#parts.BWV 1009.figure_level.bass.strikes_per_window

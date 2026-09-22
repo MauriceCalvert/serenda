@@ -447,19 +447,37 @@ band that was wrong, it was the draw.
   a stretch runs the dial's length at the family's 0.200 and is laid only where every window can
   state the figure -- and five refusals besides. Numbers, and the three readings of "hold" the
   measurement killed, in S11.5; the constraint that now binds, in S11.6.
-- **THE REPEAT-RUN LAW is built and NOT gated (2026-09-21, #0491, `s/f0491-repeat`, unmerged).** Not a
-  build item of its own — it is a style law across S5's territory. `checker/piece_checker_repeat_runs.py`
-  states it over the finished piece (a pitch sounds three or more times running only on an OPEN STRING,
-  6 of 6 in BWV 1007/1008/1009 against 0 of 2283 onsets on a stopped pitch; never more than three, 0 of
-  2283; a run of two is a SEAM event, 11 of 13) and `solo_line_weave_deal` satisfies it by construction.
-  It removes the fault blind Bob refused an error-clean prelude on — repeat links per note fall from
-  0.1657 to 0.0203 against Bach's 0.0110, longest run 14 to 2. **It does not land as built:** it costs
-  the S4e gate `check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]`, green on master and
-  red here at 0.769 against a floor of 0.780. The first root cause proposed — the deal paying for the
-  no-adjacency legality out of the chord-tone marginal — was BUILT and is REFUTED as the cause (it put
-  `[1009-F]` back on master's own share and moved `[1007-C]` the wrong way). The live suspects are
-  `_strand_slots`' no-adjacency rule and `solo_line_top._floor`, and measuring them is a session.
-  #0491 carries it. The band is Bach's own and is not to be widened.
+- **THE REPEAT-RUN LAW IS LANDED ON MASTER (2026-09-21, #0491).** Not a build item of its own — it is a
+  style law across S5's territory. `checker/piece_checker_repeat_runs.py` states it over the finished
+  piece (a pitch sounds three or more times running only on an OPEN STRING, 6 of 6 in BWV 1007/1008/1009
+  against 0 of 2283 onsets on a stopped pitch; never more than three, 0 of 2283; a run of two is a SEAM
+  event, 11 of 13) and `solo_line_weave_deal` satisfies it by construction. It removes the fault blind
+  Bob refused an error-clean prelude on — repeat links per note fall from 0.1657 to 0.0203 against
+  Bach's 0.0110, longest run 14 to 2, and the ear RELEASED it. `s/f0491-repeat` is gone because the
+  work landed; do not go looking for it.
+- **S4e's BAND WAS RE-DERIVED UNDER THE LAW, ONCE, and `[1007-C]` still refuses the piece (2026-09-22).**
+  The operator ruled S4e's REFERENCE POPULATION mis-specified, not the law: a band read off every figure
+  window measures a generator that does not exist, because the deal forbids a slot the pitch the slot
+  before it sounded. `strands.yaml` now carries `harmony_stated.figure_slots_no_adjacency` beside the old
+  table and both models promote `weave.rows` from it. What it cost Bach's own table is eight windows of
+  BWV 1007 (8 of 84) and two of BWV 1009 (2 of 254) — and the eight took SIX chord tones and two
+  non-chord tones out of slot 1, so the share went UP, 69/79 = 0.873 to 63/71 = 0.887, and the Wilson
+  floor with it, 0.780 to **0.791**. The generator reads the new table and rises to 0.783.
+  **`check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]` therefore still FAILS, by 0.007
+  where it failed by 0.011.** The band is kept exactly as derived: the ruling's own guard-rail is that
+  whatever the corpus yields is the number, and a re-derived band that still refuses the piece is a
+  finding, not a licence to adjust. #0491 stays open on it.
+- **AND THE RE-DERIVATION EXPOSED A SECOND, OLDER MIS-SPECIFICATION — `[1007-C]`'s STRAND gate, which
+  compares a normalised draw with an unnormalised marginal.**
+  `check_the_strands_sit_on_the_slots_the_model_gives_them[1007-C]` was green and is now red at slot 0:
+  the model says the bass sounds it 0.579 of windows and the construction delivers 0.445, against a
+  floor of 0.465. The cause is not the new
+  number. `_strand_slots` draws ONE slot weighted by the eight `bass_share` values, which sum to 1.368
+  (the bass sounds 1.368 slots per window), so slot 0 can only come out at 0.579/1.368 = 0.423 of
+  single-strike windows however the marginal is measured. The same arithmetic under master's row gave
+  0.524/1.381 = 0.379 against a floor of 0.416 — the gap was always there and the wider band hid it.
+  **Do not treat this as a regression of the re-derivation**, and do not close it by moving a share:
+  the gate and the draw disagree about what `bass_share` MEANS.
 - **S6 — M5, phrasing.** Per `cello_prelude_phrasing.md`.
 
 Audition after S3 and again after S5: checker (E010) → blind Bob on the `.note` → Chaz → the ear.

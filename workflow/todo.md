@@ -648,23 +648,27 @@ checks were previously green over a population of ZERO and three died of a `Zero
 while shipping none of the input they reject; the failures are that being fixed, not broken. It
 cannot go green without build item S5 of `cello_prelude_rules_layer.md`. See #0492.
 
-**`tests/solo_line_weave_test.py` — 3 failures.** Two, both `[1009-F]`, are long-standing and
-pre-date tonight. The third, `check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]`,
-**was green until #0491's repeat-run law landed** and is declared there rather than hidden: band
-floor 0.780, actual 0.769.
+**`tests/solo_line_weave_test.py` — 3 failures on master, and 4 on `s/f0491band`.** On MASTER: two
+`[1009-F]` (one per check) plus `check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]`
+at band floor 0.780, actual 0.769. Re-measured 2026-09-22: `3 failed, 9 passed in 149.80s`.
 
-That third one is worth understanding before anyone "fixes" it. **Two contracts both measured on
-Bach now disagree.** #0491's law is categorical over the spec family -- a stopped pitch sounds
-three times running 0 of 2283 onsets -- and forbidding a slot the seat the slot before it sounded
-necessarily spends part of the chord-tone marginal S4e pins, because the chord tone you may not
-repeat is sometimes the only one the window offers. Measured in sequence: master GREEN, law alone
-0.776, law + its repair 0.769. **There is no version of the fix that keeps it green.**
+**THE RULED RE-DERIVATION IS BUILT AND DID NOT CLEAR IT** (#0491, operator ruling 2026-09-22, in
+`serenda-wt\f0491band`, uncommitted). S4e's band is re-derived under the no-adjacency constraint the
+generator obeys, ONCE, and kept: the filter drops 8 of BWV 1007's 84 figure windows and 2 of BWV
+1009's 254, and the eight took SIX chord tones and two non-chord tones out of slot 1, so Bach's
+share went UP (69/79 = 0.873 -> 63/71 = 0.887) and the Wilson floor with it (0.780 -> **0.791**).
+The generator reads the new table and rises to 0.783. **`[1007-C]` therefore still fails, by 0.007
+where it failed by 0.011.** The band is kept as derived; the ruling forbids tuning it until the
+gate passes, and no test was edited.
 
-So the likely mis-specification is **S4e's reference population, which was measured WITHOUT the
-no-adjacency constraint the generator now obeys**. Re-deriving that band is NOT a session's call:
-re-deriving a band so a test passes is indistinguishable from widening it unless the operator
-rules the population wrong, and *"widening the band to pass is the knob the method forbids"* is
-that document's own line. It needs a ruling.
+**The fourth failure is that branch's own and is NOT a regression to bisect.**
+`check_the_strands_sit_on_the_slots_the_model_gives_them[1007-C]` goes green -> red at slot 0: the
+re-derived row says the bass sounds it 0.579 of windows, the construction delivers 0.445, floor
+0.465. **The gate and the draw disagree about what `bass_share` MEANS.** `_strand_slots` draws ONE
+slot weighted by the eight `bass_share` values, which sum to 1.368 -- the bass sounds 1.368 slots
+per window -- so slot 0 can only realise 0.579/1.368 = 0.423 of single-strike windows whatever the
+marginal says. Master's own row gives 0.524/1.381 = 0.379 against a floor of 0.416: the gap
+pre-dates the re-derivation and the wider band hid it. Do not close it by moving a share.
 
 **What the law bought, so the trade is judgeable:** immediate repeat links on `cello_prelude
 C/1006` go **95 -> 12** of 659 notes (0.144 -> 0.018 against Bach's 0.011), runs of three or more

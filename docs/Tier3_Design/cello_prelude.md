@@ -3269,6 +3269,21 @@ theirs. A per-slot DISTRIBUTION is drawn, not stamped, and two windows on the sa
 Every note is on the grid: `off_grid_notes` is 0 at figure level in both models, so a slot model loses
 nothing.
 
+**THE MODELS NO LONGER PROMOTE THIS TABLE -- they promote its NO-ADJACENCY companion** (#0491,
+operator ruling 2026-09-22). `solo_line_weave_deal` forbids a slot the pitch the slot before it
+sounded, so a band read off EVERY figure window measures a generator that does not exist; the ruling
+declared the reference population, not any column, the mis-specified thing. `strands.yaml` therefore
+carries `harmony_stated.figure_slots_no_adjacency` beside the table above, the same histogram over only
+those windows in which no onset repeats the onset before it, and `weave.rows` in both model files is
+promoted from it -- the whole row, because it is ONE table over ONE population and `notes` sets the
+Wilson width of the strand gate as well as the chord-statement gate. The table above stays the
+whole-population read and is still what S22.5's pooled family scalars come off.
+
+What the constraint costs, per part (windows dropped of the part's own figure windows): BWV 1008 **0 of
+187** and BWV 1009 **2 of 254** -- the law is nearly free there -- against BWV 1007 8 of 84, BWV 1010 5 of
+181, BWV 1012 **44 of 208** and the BWV 1011 introduction **18 of 52**. The two expensive parts are the
+ones whose figures restate a pitch inside the window; neither is a model.
+
 ### 21.3 The generator
 
 Per figure window, given the bar's bass anchor (S3d), the window's roof (S3i/S19), the clock (S3f/S3g) and

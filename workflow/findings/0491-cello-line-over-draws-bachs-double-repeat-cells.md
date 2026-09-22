@@ -502,3 +502,86 @@ C/1006` went 95 -> 12 of 659 notes (0.144 -> 0.018 against Bach's 0.011), runs o
 writing in the piece."*
 
 **READY FOR CODE.** `[1007-C]` comes off `todo.md`'s red register when the re-derived band lands.
+
+
+## 2026-09-22 THE BAND IS RE-DERIVED, ONCE, AND KEPT -- and `[1007-C]` still refuses the piece [MEAS]
+
+Built in `serenda-wt\f0491band` (`s/f0491band`), uncommitted. The ruling is implemented as written: the
+population is corrected, the number is whatever the corpus yielded, no band was tuned and **no test was
+edited**. It does not close this finding.
+
+### The instrument
+
+`tools/mine_cello_prelude_strands.py` gained `stat_slots_no_adjacency`, a COMPANION emitted as
+`harmony_stated.figure_slots_no_adjacency` beside `harmony_stated.figure_slots`, which is left exactly as
+it was -- `mine_cello_prelude_surface.constant_weave_head` promotes S22.5's pooled family scalars off it
+and the ruling does not reach them. The companion runs the same per-slot histogram over only those figure
+windows in which no ONSET GROUP sounds a pitch the group before it sounded: the deal's own law, read on
+Bach, at the grain the deal owns it (inside the window; the boundary is left alone on both sides).
+
+Both models promote `weave.rows` from the new key. **The WHOLE row moves, including `bass_share` and
+`top_share`, and that was a judgement, stated here so it can be reversed.** The ruling names a
+POPULATION, not a column; `weave.rows` is one table over one population; `_strand_slots` obeys the same
+law; and no half-measure is structurally available, because `notes` sets the Wilson width of the STRAND
+gate as well as the chord-statement gate and the model contract allows one `row_source` per row list.
+Promoting half the row would have made it a two-population chimera whose `notes` misstates the precision
+of the columns it widens.
+
+### What the constraint actually removes -- it is eight windows, not a fresh reading of Bach
+
+| part | figure windows | dropped | notes dropped | root | third | fifth | seventh | nct |
+|---|---|---|---|---|---|---|---|---|
+| BWV 1007 | 84 | **8** | 64 | 11 | 14 | 14 | 8 | 17 |
+| BWV 1008 | 187 | **0** | 0 | 0 | 0 | 0 | 0 | 0 |
+| BWV 1009 | 254 | **2** | 8 | 4 | 0 | 0 | 2 | 2 |
+| BWV 1010 | 181 | 5 | 36 | 7 | 6 | 7 | 2 | 14 |
+| BWV 1011 intro | 52 | 18 | 109 | 31 | 19 | 15 | 11 | 29+4 no_chord |
+| BWV 1012 | 208 | 44 | 284 | 151 | 45 | 33 | 12 | 43 |
+
+The law is nearly FREE in 1008 and 1009 and expensive in the 1011 introduction and 1012 -- the two parts
+whose figures restate a pitch inside the window, and neither is a model. Everything `[1007-C]` turns on is
+the eight windows of BWV 1007, which is about eight notes per slot, and it should be read as that rather
+than dressed up as a new measurement of Bach.
+
+### The band, and the outcome
+
+BWV 1007 slot 1, the only slot that ever failed: **69/79 = 0.8734, floor 0.7802 -> 63/71 = 0.8873, floor
+0.7908.** The eight dropped notes at that slot were SIX chord tones and two non-chord tones, below the
+slot's own 0.873 chord-tone rate, so removing them RAISED the share and the floor with it. That is the
+worst of the three arithmetics a prior read enumerated, and it is what the corpus said.
+
+The generator reads the new table, so it moves too: **0.769 -> 0.783.** Floor 0.791.
+**`check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]` FAILS by 0.007**, where it failed by
+0.011. Gate run: `4 failed, 8 passed in 149.13s` against master's `3 failed, 9 passed in 149.80s`.
+
+`[1009-F]` is untouched by the filter, as expected from 2 windows in 254: 0.786 -> 0.787 against a floor
+of 0.848 -> 0.847. It pre-dates this law and is nobody's regression.
+
+### The surprise, and it is the reason this stops here
+
+`check_the_strands_sit_on_the_slots_the_model_gives_them[1007-C]` was GREEN and is now RED -- slot 0, the
+bass sounds it **0.445** of windows against the re-derived model's 0.579 and a floor of 0.465. The
+prediction written before the run was that it would track the row and stay green. It did not, and the
+method's answer to a surprise is a diagnosis, not another attempt.
+
+**The cause is not the new number; it is that the gate and the draw disagree about what `bass_share`
+means.** `_strand_slots` draws ONE slot weighted by the eight `bass_share` values. They sum to 1.368 --
+the bass sounds 1.368 slots per window, which is the same fact as `strikes_per_window` -- so slot 0 can
+only be realised at 0.579 / 1.368 = **0.423** of single-strike windows (66 of 84 windows are
+single-strike) however the marginal is measured. The gate compares that normalised draw against the
+UNNORMALISED marginal. Under master's row the same arithmetic gives 0.524 / 1.381 = 0.379 against a floor
+of 0.416: **the gap was always there and the band was merely wide enough to hide it.** The re-derivation
+raised the marginal by 0.055 and the draw by only 0.044, and the gap surfaced.
+
+So this is an OLDER mis-specification exposed, not one created. It is not closed by moving a share, and it
+is not this finding's chord-statement band.
+
+### What is still owed here
+
+1. `[1007-C]`'s chord-statement band. The ruling's guard-rail is explicit: a re-derived band that still
+   refuses the piece is a finding, not a licence to adjust. It is this one, and it stays OPEN.
+2. The strand gate's normalisation, above. Whether that is this finding's or its own is the operator's
+   call and has not been taken.
+3. NOT re-derived, and named so it is not assumed: `strikes_bass` / `strikes_top` and `forced_share` /
+   `two_seats_lower_share` are still measured over every figure window. The same argument reaches them;
+   the ruling does not.

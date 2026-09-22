@@ -74,7 +74,10 @@ STATISTICS, per part and level.
   5. WHERE THE HARMONY IS STATED: per figure slot and per bar slot, the functions of the notes struck
      there and the share of bass/top/inner; the slot at which the root, third, fifth and seventh are
      FIRST struck in each chord window; share of chord windows whose triad is complete inside the
-     first figure window.
+     first figure window. `figure_slots_no_adjacency` is the SAME per-slot histogram over only those
+     figure windows in which no onset sounds a pitch the onset before it sounded -- the population the
+     composer's own no-adjacency law leaves (#0491, operator ruling 2026-09-22). `figure_slots` beside
+     it stays the whole-population read and is what S22.5's family scalars are promoted from.
   6. VALIDATION: hand-read passages (bass/top pitch and slot, read from the notes before the first run)
      and the earlier ad-hoc claims inside this scope.
 
@@ -93,6 +96,7 @@ import sys
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from fractions import Fraction
+from itertools import groupby
 from pathlib import Path
 
 import yaml
@@ -1152,6 +1156,46 @@ def stat_slots(part: Part, strands: list[Strand], chords: list[Window], level: s
             "chord_tone_slots_at_or_above_0.9": firm, "rows": rows}
 
 
+def stat_slots_no_adjacency(part: Part, strands: list[Strand], chords: list[Window], level: str) -> dict:
+    """`stat_slots` over ONLY the windows the generator's no-adjacency law can write (#0491).
+
+    S4e's chord-statement band was read off EVERY figure window, but `solo_line_weave_deal` gives a
+    window one pitch per slot and forbids a slot the pitch the slot before it sounded, so a window
+    holding such a repeat inside it is one that generator can never write. A band read off a
+    population that ignores a constraint the generator obeys measures a different generator
+    (operator ruling 2026-09-22), so this is the same histogram over the population the law leaves.
+
+    `figure_slots` beside it is UNTOUCHED and stays the whole-population read: `mine_cello_prelude_
+    surface.constant_weave_head` promotes S22.5's family scalars off it, and those are not what the
+    ruling re-derives. The window BOUNDARY is untouched here too, exactly as it is in the deal -- the
+    family's runs of two are seam events (11 of 13 straddle a beat or a bar line) and a figure window
+    IS that seam."""
+    read = [(s, _no_adjacent_repeat(s)) for s in strands]
+    kept = [s for s, clean in read if clean]
+    starts = [w.lo for w in chords]
+    lost: Counter = Counter()
+    for s, clean in read:
+        if clean:
+            continue
+        for t in s.struck:
+            f = _note_function(chords, starts, t)
+            lost[f if f is not None else "no_chord"] += 1
+    return stat_slots(part, kept, chords, level) | {
+        "windows": len(strands), "windows_kept": len(kept), "windows_dropped": len(strands) - len(kept),
+        "dropped_notes": sum(lost.values()),
+        "dropped_note_functions": {k: lost[k] for k in _FUNCTIONS + ("no_chord",)}}
+
+
+def _no_adjacent_repeat(s: Strand) -> bool:
+    """No onset of the window sounds a pitch the onset before it sounded (the deal's own law).
+
+    ONSET GROUPS, never slot indices: a slot carrying no onset is a pitch still ringing and the law
+    binds the STRIKE, which is what the generator's slots are. A double stop is one group, so the
+    test is that two adjacent groups share no pitch."""
+    groups = [frozenset(t.midi for t in g) for _at, g in groupby(s.struck, key=lambda t: t.group)]
+    return all(not (a & b) for a, b in zip(groups, groups[1:]))
+
+
 def stat_first_statement(part: Part, strands: list[Strand]) -> dict:
     first_slot: dict[str, Counter] = {k: Counter() for k in _FUNCTIONS[:-1]}
     complete = n = 0
@@ -1361,9 +1405,11 @@ def measure_part(part: Part, block: dict, tones: list[Tone]) -> tuple[dict, dict
     out["pedals"] = {"bass": stat_pedals(part, chord_strands, "bass"), "top": stat_pedals(part, chord_strands, "top")}
     out["proofs"] = {"sevenths": stat_sevenths(chord_strands), "leading_tone": stat_leading_tone(chord_strands)}
     out["inner"] = stat_inner(part, chord_strands, in_part, chords)
+    fig_level = fig_strands if fig_strands else chord_strands
+    fig_label = "figure window" if fig_strands else "chord window (the bar)"
     out["harmony_stated"] = {
-        "figure_slots": stat_slots(part, fig_strands if fig_strands else chord_strands, chords,
-                                   "figure window" if fig_strands else "chord window (the bar)"),
+        "figure_slots": stat_slots(part, fig_level, chords, fig_label),
+        "figure_slots_no_adjacency": stat_slots_no_adjacency(part, fig_level, chords, fig_label),
         "bar_slots": stat_slots(part, _bar_strands(part, chords, in_part), chords, "bar"),
         "first_struck_in_chord_window": stat_first_statement(part, chord_strands)}
     out["chord_window_series"] = stat_series(part, chord_strands)
@@ -1521,6 +1567,8 @@ _HEADER: str = """\
 # Proof controls: the same step an OCTAVE away in the next window (isolates register), the wrong-direction
 # step in the next window, the right-direction step in the PREVIOUS window. `family_ranges` = min-max over
 # the six family parts with every per-part value beside it; `negative_results` lists what was NOT found.
+# `harmony_stated.figure_slots_no_adjacency` is the same per-slot table over only the windows in which no
+# onset repeats the pitch of the onset before it (#0491); `figure_slots` is the whole-population read.
 # BWV 1011 is two parts (intro 4/4 bars 1-26; fugue 3/8 bars 27-223, family: false); BWV 1006/1 (solo
 # violin) is a comparator (family: false). n = 6 preludes: per-prelude values first, never pooled alone.
 # Regenerate: .venv\\Scripts\\python.exe tools\\mine_cello_prelude_strands.py --db <main>\\corpus\\canonical.db

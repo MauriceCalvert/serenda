@@ -10,6 +10,8 @@
 # Proof controls: the same step an OCTAVE away in the next window (isolates register), the wrong-direction
 # step in the next window, the right-direction step in the PREVIOUS window. `family_ranges` = min-max over
 # the six family parts with every per-part value beside it; `negative_results` lists what was NOT found.
+# `harmony_stated.figure_slots_no_adjacency` is the same per-slot table over only the windows in which no
+# onset repeats the pitch of the onset before it (#0491); `figure_slots` is the whole-population read.
 # BWV 1011 is two parts (intro 4/4 bars 1-26; fugue 3/8 bars 27-223, family: false); BWV 1006/1 (solo
 # violin) is a comparator (family: false). n = 6 preludes: per-prelude values first, never pooled alone.
 # Regenerate: .venv\Scripts\python.exe tools\mine_cello_prelude_strands.py --db <main>\corpus\canonical.db
@@ -26,8 +28,8 @@ meta:
   corpus:
     schema: canonical
     db_label: canonical.db
-    derivations: ['decorate@2.0.0@2026-09-17T15:23:02', 'load@2.0.0@2026-09-17T15:23:02', 'pin@2.0.0@2026-09-17T15:23:02', 'quantise@2.0.0@2026-09-17T15:23:02',
-      'select@2.0.0@2026-09-17T15:23:02']
+    derivations: ['decorate@2.0.0@2026-09-21T16:14:30', 'load@2.0.0@2026-09-21T16:14:30', 'pin@2.0.0@2026-09-21T16:14:30', 'quantise@2.0.0@2026-09-21T16:14:30',
+      'select@2.0.0@2026-09-21T16:14:30']
   interpret_version: 3.0.0
   harmony_input: data/mined/cello_preludes/implied_harmony.yaml (stamp and ids asserted equal)
   reading:
@@ -1323,6 +1325,25 @@ parts:
         - {slot: 5, notes: 82, root: 20, third: 19, fifth: 23, seventh: 8, nct: 12, chord_tone_share: 0.854, bass_share: 0.122, top_share: 0.098}
         - {slot: 6, notes: 82, root: 19, third: 20, fifth: 7, seventh: 7, nct: 29, chord_tone_share: 0.646, bass_share: 0.122, top_share: 0.451}
         - {slot: 7, notes: 81, root: 20, third: 16, fifth: 22, seventh: 16, nct: 7, chord_tone_share: 0.914, bass_share: 0.222, top_share: 0.16}
+      figure_slots_no_adjacency:
+        level: figure window
+        currency_whole_notes: 1/16
+        off_grid_notes: 0
+        chord_tone_slots_at_or_above_0.9: [0, 7]
+        rows:
+        - {slot: 0, notes: 74, root: 27, third: 21, fifth: 11, seventh: 8, nct: 7, chord_tone_share: 0.905, bass_share: 0.579, top_share: 0.184}
+        - {slot: 1, notes: 71, root: 12, third: 12, fifth: 27, seventh: 12, nct: 8, chord_tone_share: 0.887, bass_share: 0.096, top_share: 0.164}
+        - {slot: 2, notes: 72, root: 25, third: 19, fifth: 10, seventh: 5, nct: 13, chord_tone_share: 0.819, bass_share: 0.23, top_share: 0.324}
+        - {slot: 3, notes: 72, root: 3, third: 6, fifth: 14, seventh: 10, nct: 39, chord_tone_share: 0.458, bass_share: 0.054, top_share: 0.149}
+        - {slot: 4, notes: 74, root: 19, third: 21, fifth: 11, seventh: 11, nct: 12, chord_tone_share: 0.838, bass_share: 0.027, top_share: 0.514}
+        - {slot: 5, notes: 74, root: 19, third: 16, fifth: 20, seventh: 7, nct: 12, chord_tone_share: 0.838, bass_share: 0.122, top_share: 0.095}
+        - {slot: 6, notes: 74, root: 17, third: 18, fifth: 7, seventh: 7, nct: 25, chord_tone_share: 0.662, bass_share: 0.041, top_share: 0.5}
+        - {slot: 7, notes: 73, root: 19, third: 13, fifth: 20, seventh: 15, nct: 6, chord_tone_share: 0.918, bass_share: 0.219, top_share: 0.164}
+        windows: 84
+        windows_kept: 76
+        windows_dropped: 8
+        dropped_notes: 64
+        dropped_note_functions: {root: 11, third: 14, fifth: 14, seventh: 8, nct: 17, no_chord: 0}
       bar_slots:
         level: bar
         currency_whole_notes: 1/16
@@ -1973,6 +1994,21 @@ parts:
         - {slot: 1, notes: 149, root: 12, third: 33, fifth: 24, seventh: 14, nct: 66, chord_tone_share: 0.557, bass_share: 0.148, top_share: 0.161}
         - {slot: 2, notes: 155, root: 31, third: 29, fifth: 31, seventh: 16, nct: 48, chord_tone_share: 0.69, bass_share: 0.168, top_share: 0.161}
         - {slot: 3, notes: 159, root: 22, third: 27, fifth: 36, seventh: 23, nct: 51, chord_tone_share: 0.679, bass_share: 0.396, top_share: 0.352}
+      figure_slots_no_adjacency:
+        level: figure window
+        currency_whole_notes: 1/16
+        off_grid_notes: 0
+        chord_tone_slots_at_or_above_0.9: [0]
+        rows:
+        - {slot: 0, notes: 186, root: 65, third: 57, fifth: 37, seventh: 15, nct: 12, chord_tone_share: 0.935, bass_share: 0.409, top_share: 0.403}
+        - {slot: 1, notes: 149, root: 12, third: 33, fifth: 24, seventh: 14, nct: 66, chord_tone_share: 0.557, bass_share: 0.148, top_share: 0.161}
+        - {slot: 2, notes: 155, root: 31, third: 29, fifth: 31, seventh: 16, nct: 48, chord_tone_share: 0.69, bass_share: 0.168, top_share: 0.161}
+        - {slot: 3, notes: 159, root: 22, third: 27, fifth: 36, seventh: 23, nct: 51, chord_tone_share: 0.679, bass_share: 0.396, top_share: 0.352}
+        windows: 187
+        windows_kept: 187
+        windows_dropped: 0
+        dropped_notes: 0
+        dropped_note_functions: {root: 0, third: 0, fifth: 0, seventh: 0, nct: 0, no_chord: 0}
       bar_slots:
         level: bar
         currency_whole_notes: 1/16
@@ -2831,6 +2867,21 @@ parts:
         - {slot: 1, notes: 243, root: 42, third: 60, fifth: 49, seventh: 22, nct: 70, chord_tone_share: 0.712, bass_share: 0.239, top_share: 0.148}
         - {slot: 2, notes: 244, root: 58, third: 79, fifth: 36, seventh: 41, nct: 30, chord_tone_share: 0.877, bass_share: 0.119, top_share: 0.32}
         - {slot: 3, notes: 243, root: 53, third: 33, fifth: 52, seventh: 23, nct: 82, chord_tone_share: 0.663, bass_share: 0.263, top_share: 0.342}
+      figure_slots_no_adjacency:
+        level: figure window
+        currency_whole_notes: 1/16
+        off_grid_notes: 0
+        chord_tone_slots_at_or_above_0.9: []
+        rows:
+        - {slot: 0, notes: 281, root: 72, third: 75, fifth: 59, seventh: 44, nct: 31, chord_tone_share: 0.89, bass_share: 0.391, top_share: 0.27}
+        - {slot: 1, notes: 240, root: 40, third: 60, fifth: 49, seventh: 21, nct: 70, chord_tone_share: 0.708, bass_share: 0.237, top_share: 0.142}
+        - {slot: 2, notes: 242, root: 57, third: 79, fifth: 36, seventh: 41, nct: 29, chord_tone_share: 0.88, bass_share: 0.12, top_share: 0.318}
+        - {slot: 3, notes: 242, root: 53, third: 33, fifth: 52, seventh: 23, nct: 81, chord_tone_share: 0.665, bass_share: 0.26, top_share: 0.343}
+        windows: 254
+        windows_kept: 252
+        windows_dropped: 2
+        dropped_notes: 8
+        dropped_note_functions: {root: 4, third: 0, fifth: 0, seventh: 2, nct: 2, no_chord: 0}
       bar_slots:
         level: bar
         currency_whole_notes: 1/16
@@ -3902,6 +3953,25 @@ parts:
         - {slot: 13/4, notes: 1, root: 0, third: 0, fifth: 1, seventh: 0, nct: 0, chord_tone_share: 1.0, bass_share: 1.0, top_share: 0.0}
         - {slot: 7/2, notes: 29, root: 1, third: 1, fifth: 1, seventh: 5, nct: 21, chord_tone_share: 0.276, bass_share: 0.414, top_share: 0.103}
         - {slot: 15/4, notes: 1, root: 0, third: 0, fifth: 1, seventh: 0, nct: 0, chord_tone_share: 1.0, bass_share: 1.0, top_share: 0.0}
+      figure_slots_no_adjacency:
+        level: figure window
+        currency_whole_notes: 1/8
+        off_grid_notes: 102
+        chord_tone_slots_at_or_above_0.9: [0, 1, 2, 3]
+        rows:
+        - {slot: 0, notes: 183, root: 73, third: 39, fifth: 35, seventh: 27, nct: 9, chord_tone_share: 0.951, bass_share: 0.399, top_share: 0.388}
+        - {slot: 1/2, notes: 22, root: 4, third: 0, fifth: 7, seventh: 3, nct: 8, chord_tone_share: 0.636, bass_share: 0.0, top_share: 0.455}
+        - {slot: 1, notes: 169, root: 38, third: 82, fifth: 25, seventh: 18, nct: 6, chord_tone_share: 0.964, bass_share: 0.148, top_share: 0.396}
+        - {slot: 3/2, notes: 23, root: 1, third: 0, fifth: 1, seventh: 2, nct: 19, chord_tone_share: 0.174, bass_share: 0.261, top_share: 0.0}
+        - {slot: 2, notes: 171, root: 41, third: 45, fifth: 66, seventh: 12, nct: 7, chord_tone_share: 0.959, bass_share: 0.0, top_share: 0.129}
+        - {slot: 5/2, notes: 32, root: 6, third: 1, fifth: 8, seventh: 2, nct: 15, chord_tone_share: 0.531, bass_share: 0.0, top_share: 0.219}
+        - {slot: 3, notes: 173, root: 45, third: 43, fifth: 56, seventh: 18, nct: 11, chord_tone_share: 0.936, bass_share: 0.422, top_share: 0.058}
+        - {slot: 7/2, notes: 25, root: 1, third: 1, fifth: 1, seventh: 5, nct: 17, chord_tone_share: 0.32, bass_share: 0.48, top_share: 0.12}
+        windows: 181
+        windows_kept: 176
+        windows_dropped: 5
+        dropped_notes: 36
+        dropped_note_functions: {root: 7, third: 6, fifth: 7, seventh: 2, nct: 14, no_chord: 0}
       bar_slots:
         level: bar
         currency_whole_notes: 1/8
@@ -4469,6 +4539,28 @@ parts:
         - {slot: 6, notes: 34, root: 6, third: 4, fifth: 1, seventh: 7, nct: 16, chord_tone_share: 0.529, bass_share: 0.059, top_share: 0.235}
         - {slot: 13/2, notes: 1, root: 0, third: 0, fifth: 0, seventh: 0, nct: 1, chord_tone_share: 0.0, bass_share: 0.0, top_share: 0.0}
         - {slot: 7, notes: 43, root: 6, third: 5, fifth: 10, seventh: 5, nct: 17, chord_tone_share: 0.605, bass_share: 0.349, top_share: 0.279}
+      figure_slots_no_adjacency:
+        level: figure window
+        currency_whole_notes: 1/16
+        off_grid_notes: 3
+        chord_tone_slots_at_or_above_0.9: [0]
+        rows:
+        - {slot: 0, notes: 43, root: 16, third: 15, fifth: 7, seventh: 3, nct: 2, chord_tone_share: 0.953, bass_share: 0.395, top_share: 0.326}
+        - {slot: 1, notes: 12, root: 0, third: 0, fifth: 1, seventh: 1, nct: 10, chord_tone_share: 0.167, bass_share: 0.0, top_share: 0.167}
+        - {slot: 2, notes: 11, root: 2, third: 5, fifth: 2, seventh: 0, nct: 2, chord_tone_share: 0.818, bass_share: 0.273, top_share: 0.091}
+        - {slot: 3, notes: 23, root: 1, third: 0, fifth: 3, seventh: 3, nct: 16, chord_tone_share: 0.304, bass_share: 0.0, top_share: 0.174}
+        - {slot: 7/2, notes: 1, root: 0, third: 0, fifth: 0, seventh: 0, nct: 1, chord_tone_share: 0.0, bass_share: 0.0, top_share: 0.0}
+        - {slot: 4, notes: 29, root: 7, third: 6, fifth: 7, seventh: 2, nct: 7, chord_tone_share: 0.759, bass_share: 0.207, top_share: 0.276}
+        - {slot: 5, notes: 12, root: 3, third: 0, fifth: 2, seventh: 0, nct: 7, chord_tone_share: 0.417, bass_share: 0.333, top_share: 0.083}
+        - {slot: 11/2, notes: 1, root: 0, third: 0, fifth: 0, seventh: 0, nct: 1, chord_tone_share: 0.0, bass_share: 0.0, top_share: 0.0}
+        - {slot: 6, notes: 17, root: 2, third: 4, fifth: 0, seventh: 3, nct: 8, chord_tone_share: 0.529, bass_share: 0.118, top_share: 0.176}
+        - {slot: 13/2, notes: 1, root: 0, third: 0, fifth: 0, seventh: 0, nct: 1, chord_tone_share: 0.0, bass_share: 0.0, top_share: 0.0}
+        - {slot: 7, notes: 29, root: 5, third: 3, fifth: 7, seventh: 4, nct: 10, chord_tone_share: 0.655, bass_share: 0.414, top_share: 0.31}
+        windows: 52
+        windows_kept: 34
+        windows_dropped: 18
+        dropped_notes: 109
+        dropped_note_functions: {root: 31, third: 19, fifth: 15, seventh: 11, nct: 29, no_chord: 4}
       bar_slots:
         level: bar
         currency_whole_notes: 1/16
@@ -5406,6 +5498,24 @@ parts:
         - {slot: 4, notes: 194, root: 43, third: 43, fifth: 30, seventh: 28, nct: 50, chord_tone_share: 0.742, bass_share: 0.067, top_share: 0.258}
         - {slot: 9/2, notes: 2, root: 0, third: 0, fifth: 0, seventh: 0, nct: 2, chord_tone_share: 0.0, bass_share: 0.0, top_share: 0.0}
         - {slot: 5, notes: 166, root: 46, third: 28, fifth: 47, seventh: 14, nct: 31, chord_tone_share: 0.813, bass_share: 0.337, top_share: 0.169}
+      figure_slots_no_adjacency:
+        level: chord window (the bar)
+        currency_whole_notes: 1/16
+        off_grid_notes: 1
+        chord_tone_slots_at_or_above_0.9: [0]
+        rows:
+        - {slot: 0, notes: 218, root: 74, third: 69, fifth: 59, seventh: 15, nct: 1, chord_tone_share: 0.995, bass_share: 0.454, top_share: 0.284}
+        - {slot: 1, notes: 141, root: 28, third: 8, fifth: 21, seventh: 10, nct: 74, chord_tone_share: 0.475, bass_share: 0.071, top_share: 0.291}
+        - {slot: 3/2, notes: 1, root: 0, third: 1, fifth: 0, seventh: 0, nct: 0, chord_tone_share: 1.0, bass_share: 0.0, top_share: 0.0}
+        - {slot: 2, notes: 188, root: 40, third: 57, fifth: 27, seventh: 39, nct: 25, chord_tone_share: 0.867, bass_share: 0.239, top_share: 0.213}
+        - {slot: 3, notes: 166, root: 17, third: 33, fifth: 13, seventh: 5, nct: 98, chord_tone_share: 0.41, bass_share: 0.048, top_share: 0.09}
+        - {slot: 4, notes: 185, root: 41, third: 41, fifth: 29, seventh: 26, nct: 48, chord_tone_share: 0.741, bass_share: 0.065, top_share: 0.249}
+        - {slot: 5, notes: 161, root: 44, third: 27, fifth: 46, seventh: 14, nct: 30, chord_tone_share: 0.814, bass_share: 0.335, top_share: 0.168}
+        windows: 200
+        windows_kept: 193
+        windows_dropped: 7
+        dropped_notes: 47
+        dropped_note_functions: {root: 13, third: 6, fifth: 6, seventh: 6, nct: 16, no_chord: 0}
       bar_slots:
         level: bar
         currency_whole_notes: 1/16
@@ -6675,6 +6785,32 @@ parts:
         - {slot: 9/2, notes: 17, root: 2, third: 3, fifth: 5, seventh: 3, nct: 4, chord_tone_share: 0.765, bass_share: 0.0, top_share: 0.353}
         - {slot: 5, notes: 204, root: 46, third: 34, fifth: 27, seventh: 16, nct: 81, chord_tone_share: 0.603, bass_share: 0.206, top_share: 0.343}
         - {slot: 11/2, notes: 17, root: 7, third: 3, fifth: 4, seventh: 2, nct: 1, chord_tone_share: 0.941, bass_share: 0.471, top_share: 0.235}
+      figure_slots_no_adjacency:
+        level: figure window
+        currency_whole_notes: 1/8
+        off_grid_notes: 109
+        chord_tone_slots_at_or_above_0.9: [0, 3, 11/2]
+        rows:
+        - {slot: 0, notes: 164, root: 29, third: 65, fifth: 40, seventh: 21, nct: 9, chord_tone_share: 0.945, bass_share: 0.317, top_share: 0.207}
+        - {slot: 1/2, notes: 16, root: 1, third: 2, fifth: 5, seventh: 2, nct: 6, chord_tone_share: 0.625, bass_share: 0.062, top_share: 0.25}
+        - {slot: 1, notes: 160, root: 71, third: 25, fifth: 33, seventh: 13, nct: 18, chord_tone_share: 0.887, bass_share: 0.331, top_share: 0.206}
+        - {slot: 3/2, notes: 19, root: 2, third: 7, fifth: 1, seventh: 2, nct: 7, chord_tone_share: 0.632, bass_share: 0.0, top_share: 0.158}
+        - {slot: 7/4, notes: 2, root: 0, third: 0, fifth: 0, seventh: 0, nct: 2, chord_tone_share: 0.0, bass_share: 0.0, top_share: 0.0}
+        - {slot: 2, notes: 163, root: 22, third: 36, fifth: 30, seventh: 12, nct: 63, chord_tone_share: 0.613, bass_share: 0.006, top_share: 0.129}
+        - {slot: 9/4, notes: 1, root: 0, third: 0, fifth: 0, seventh: 0, nct: 1, chord_tone_share: 0.0, bass_share: 0.0, top_share: 0.0}
+        - {slot: 5/2, notes: 19, root: 6, third: 3, fifth: 2, seventh: 2, nct: 6, chord_tone_share: 0.684, bass_share: 0.053, top_share: 0.368}
+        - {slot: 11/4, notes: 1, root: 0, third: 0, fifth: 0, seventh: 0, nct: 1, chord_tone_share: 0.0, bass_share: 0.0, top_share: 0.0}
+        - {slot: 3, notes: 163, root: 26, third: 55, fifth: 51, seventh: 18, nct: 13, chord_tone_share: 0.92, bass_share: 0.074, top_share: 0.215}
+        - {slot: 7/2, notes: 17, root: 2, third: 6, fifth: 3, seventh: 2, nct: 4, chord_tone_share: 0.765, bass_share: 0.059, top_share: 0.235}
+        - {slot: 4, notes: 163, root: 33, third: 21, fifth: 46, seventh: 13, nct: 50, chord_tone_share: 0.693, bass_share: 0.104, top_share: 0.16}
+        - {slot: 9/2, notes: 17, root: 2, third: 3, fifth: 5, seventh: 3, nct: 4, chord_tone_share: 0.765, bass_share: 0.0, top_share: 0.353}
+        - {slot: 5, notes: 163, root: 34, third: 23, fifth: 25, seventh: 16, nct: 65, chord_tone_share: 0.601, bass_share: 0.233, top_share: 0.27}
+        - {slot: 11/2, notes: 17, root: 7, third: 3, fifth: 4, seventh: 2, nct: 1, chord_tone_share: 0.941, bass_share: 0.471, top_share: 0.235}
+        windows: 208
+        windows_kept: 164
+        windows_dropped: 44
+        dropped_notes: 284
+        dropped_note_functions: {root: 151, third: 45, fifth: 33, seventh: 12, nct: 43, no_chord: 0}
       bar_slots:
         level: bar
         currency_whole_notes: 1/8
@@ -7966,6 +8102,22 @@ comparator:
         - {slot: 2, notes: 404, root: 107, third: 113, fifth: 41, seventh: 52, nct: 91, chord_tone_share: 0.775, bass_share: 0.256, top_share: 0.359}
         - {slot: 3, notes: 398, root: 71, third: 50, fifth: 87, seventh: 55, nct: 135, chord_tone_share: 0.661, bass_share: 0.502, top_share: 0.213}
         - {slot: 7/2, notes: 1, root: 0, third: 0, fifth: 1, seventh: 0, nct: 0, chord_tone_share: 1.0, bass_share: 0.0, top_share: 0.0}
+      figure_slots_no_adjacency:
+        level: figure window
+        currency_whole_notes: 1/16
+        off_grid_notes: 1
+        chord_tone_slots_at_or_above_0.9: [0]
+        rows:
+        - {slot: 0, notes: 382, root: 105, third: 150, fifth: 61, seventh: 42, nct: 24, chord_tone_share: 0.937, bass_share: 0.32, top_share: 0.338}
+        - {slot: 1, notes: 368, root: 89, third: 46, fifth: 131, seventh: 44, nct: 58, chord_tone_share: 0.842, bass_share: 0.158, top_share: 0.457}
+        - {slot: 2, notes: 375, root: 99, third: 105, fifth: 41, seventh: 45, nct: 85, chord_tone_share: 0.773, bass_share: 0.257, top_share: 0.331}
+        - {slot: 3, notes: 369, root: 57, third: 49, fifth: 78, seventh: 50, nct: 135, chord_tone_share: 0.634, bass_share: 0.485, top_share: 0.208}
+        - {slot: 7/2, notes: 1, root: 0, third: 0, fifth: 1, seventh: 0, nct: 0, chord_tone_share: 1.0, bass_share: 0.0, top_share: 0.0}
+        windows: 414
+        windows_kept: 385
+        windows_dropped: 29
+        dropped_notes: 116
+        dropped_note_functions: {root: 30, third: 27, fifth: 13, seventh: 39, nct: 7, no_chord: 0}
       bar_slots:
         level: bar
         currency_whole_notes: 1/16
