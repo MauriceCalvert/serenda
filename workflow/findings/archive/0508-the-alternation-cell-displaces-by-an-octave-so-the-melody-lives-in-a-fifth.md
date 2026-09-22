@@ -2,7 +2,7 @@
 id: 508
 slug: the-alternation-cell-displaces-by-an-octave-so-the-melody-lives-in-a-fifth
 severity: medium
-disposition: open
+disposition: wontfix
 scope: composition_model.device_schedule_seat (the figure-shape draw), the mined alternation cell, realizer (which note of the snap gets the length)
 rules: []
 blocked_by: []
@@ -780,10 +780,10 @@ repeat (the checker's `literal_repeat`, an ERROR); **(B)** consonance is with th
 not the slot's chord tones. Rebuilt, not revived: `a2a4179b9` was read for its two stops, nothing
 was cherry-picked. `disposition` does not move -- the orchestrator decides it.
 
-**The build is preserved at `f7632c344` and reverted by the commit after it** on `s/f0508-snap`,
+**The build is preserved at `529ef8ffb` (rebased from `f7632c344`) and reverted by the commit after it** on `s/f0508-snap`,
 so the measured change has a durable sha and the branch tip carries none of it.
 
-### What was built (`f7632c344`)
+### What was built (`529ef8ffb`)
 
 * `realizer/spun_long_note.py` -- one pass over each chord window's ASSEMBLED figure (the re-fitted
   tail and the statements that start in it), elaborate path only, after both strong-beat snap sites
@@ -908,3 +908,40 @@ produces against this is NOT measured here.
 * Half one is unbuilt at the branch tip. Any rebuild answers the diagnosis above first.
 * Half two's residue (*"one figure, never varied"*) is unchanged; the contiguity measurement is the
   new corpus fact for it.
+
+
+## Resolution 2026-09-23 -- WONTFIX: the ruled remedy is exhausted, and the one lever left is refused by ruling
+
+Disposition set by the drain session under the operator's delegation of 2026-09-22 (*"make sensible decisions
+yourself"*).
+
+**What the 2026-09-21 ruling asked for, and where each half stands.**
+
+- **Half two -- a second figure per piece -- LANDED** (`86d18826`, the derived companion; the split blessed
+  2026-09-22). Its residue, Bob's *"one figure, never varied"*, is bounded by the derivation VOCABULARY and not
+  the admission gate: the ruled period widening moved 0 of 1920 notes by length arithmetic (section of 2026-09-22),
+  and Bob's own root for it is a continuity fault, *"give the lower voice motion where the upper voice holds"*.
+  Measured last: Bach's second figure is neither one block nor bar-by-bar alternation -- it comes in several short
+  clumps (run count 0.68 of a random order at a 4-bar threshold, 0.42 at 8).
+- **Half one -- the note that sounds long takes the consonance -- BUILT TWICE and EAR-REFUSED TWICE**:
+  `a2a4179b9` (stopped on two structural forks, 2026-09-21) and `529ef8ffb` (rebuilt from the ruling with both
+  forks decided, 18/20 error-clean as master, 3.06% of notes moved; refused by blind Bob on all three reads,
+  reverted by the next commit). Bob named faults the build CREATED: *"the piece has a rhythm but no line"*, *"the
+  note the ear follows keeps sounding against a 7th, a 9th or a bare 4th"*, *"the top's held note is the bass's
+  own pitch"*. **The root is structural:** the prelude's second voice is placed AFTER the figure, so the bass a
+  long note will sound over does not exist when the figure snaps -- the moving bass's passing eighths land exactly
+  under the long notes -- and snapping each long note on its own cannot turn an octave cell into a line.
+- **The octave cell itself (BWV 922's `-7,7,-7`) stays in the pool by ruling.** Dropping it was refused 2026-09-21
+  (*"Bach attests it"*); re-promoting the pool from today's soprano-only vocabulary gives 8 cells without it and
+  collides with the 2026-08-19 thin-pool ruling. The pool's provenance test (`tests/prelude_cell_pool_test.py`)
+  stays red on that account; `workflow/todo.md` carries it.
+
+**Why wontfix and not open.** Every remedy on the record is either ear-refused (half one, twice) or refused by
+ruling (dropping the cell), and the one untried direction -- placing the figure and the voice under it JOINTLY --
+is an architecture change the n-voice prelude design does not make either (`prelude_voices.md` R9: the runner is
+frozen and the principal fits under it).
+
+**Reopen when** the prelude's voices are seated jointly (a figure that can see the bass it will sound over), or
+the operator revisits the 2026-09-21 ruling on the octave figure. Do not re-propose: a per-note snap on the figure
+(twice refused); a fourth contour rule for `companion_admits`; a modal-note-value or note-count disjunct; the
+rhythm-gate widening (inert by construction).

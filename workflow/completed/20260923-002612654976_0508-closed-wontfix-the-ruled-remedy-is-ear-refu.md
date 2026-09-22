@@ -1,0 +1,3 @@
+## 2026-09-23 (00:26) — #0508 closed wontfix: the ruled remedy is ear-refused twice, the last lever refused by ruling
+
+#0508 closes WONTFIX. Half two (a second figure per piece) landed at 86d18826. Half one (the long note takes the consonance) was built twice and ear-refused twice: a2a4179b9, then 529ef8ffb, refused by blind Bob on 3 of 3 reads, with a structural root: the voice under a long note is placed after the figure snaps. Dropping the octave cell is refused by the 2026-09-21 ruling. Reopen when the prelude's voices are seated jointly, or if the operator revisits that ruling. cleanup.py archived the finding and 64 old log entries.
