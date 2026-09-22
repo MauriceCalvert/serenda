@@ -2,7 +2,7 @@
 id: 496
 slug: three-dissociated-faults-were-filed-as-one-welded-subject
 severity: high
-scope: planner.exhibition_ledger (the invention deploys no exchange and no mirror stretto), counterpoint.gesture_compose (the 1-bar frames' zone split), episode.render_repetition (the arpeggio carrier's share of every episode rep)
+scope: planner.exhibition_ledger (axis 1 -- RULED and BUILT 2026-09-22: the invention now deploys the octave exchange and the mirror stretto), counterpoint.gesture_compose (the 1-bar frames' zone split), episode.render_repetition (the arpeggio carrier's share of every episode rep)
 disposition: open
 rules: []
 blocked_by: []
@@ -1043,3 +1043,340 @@ Regenerate either number with:
 
     .venv/Scripts/python.exe tools/probe_episode_texture.py --db corpus/canonical.db --slice inventions
     .venv/Scripts/python.exe tools/probe_episode_texture.py --db corpus/canonical.db --slice duetti
+
+---
+
+## Progress 2026-09-22 (axis 1 -- THE RULING) -- re-opened, allowed, BUILT as a declaration. `stretto: optional` was a red herring; the gate was the ABSENT device-schedule block
+
+Axis 1 only. Axis 2 is untouched (still owed to the ear-gated six-frame re-sweep) and axis 3 is
+untouched (measured earlier today). **`disposition` is unchanged: this finding stays OPEN.** Built
+in `serenda-wt/f0496stretto` (`s/f0496stretto`) off master `cfa2f803b`, with that checkout's own
+interpreter, BLAS capped, `--workers 2`.
+
+### 1. THE RULING, taken 2026-09-22
+
+Put to him as one sentence with its cost: *"the 2026-08-16 ruling quoted at
+`data/genres/invention.yaml:44-46` says inventions are not stretto pieces, so no session may deploy
+exchange or mirror stretto there -- but Bach piles entries 23 times across 13 of the 15 inventions,
+13 at the exposition."*
+
+He chose **"re-open -- allow the devices."** The cost he named and accepted: *a one-combination
+ledger per piece, plus the ear-gated six-frame re-sweep that axis 2 already owes.*
+
+This discharges axis 1, which section 7 of the drain-triage section above records as "hard,
+operator only" and as the only genuinely unruled question in the queue. **That section is superseded
+on that point and on nothing else.**
+
+### 2. WHAT ACTUALLY GATED THE DEVICES -- and `stretto: optional` was NOT it
+
+This finding's `scope:` line said "the invention deploys no exchange and no mirror stretto" and its
+sections 2 and 7 put the cause on `stretto: optional`. **The flag is a red herring for both
+devices.** Established at the source before anything was changed:
+
+| step | file:line | what it does |
+|---|---|---|
+| the genre file declares no block | `data/genres/invention.yaml` (no `duetto:` key) | **THIS IS THE GATE** |
+| the reader | `src/brief/brief_resolver.py:139-141` `block = merged.get("duetto")` | absent -> `((), False, False, False)` |
+| the carrier | `src/common/domain_plan.py:65-70` `DeviceSchedule.from_brief` | hands the planners `deploy_exchange=()`, `deploy_mirror_stretto=False` |
+| exchange | `src/planner/exhibition_ledger.py:65` `for interval in plan.deploy_exchange:` | iterates an EMPTY tuple |
+| mirror stretto | `src/planner/exhibition_ledger.py:83-84` `if not plan.deploy_mirror_stretto: return` | returns at once |
+
+And the flag itself, `src/planner/exhibition_ledger.py:31` and `:99`:
+
+```python
+_NO_STRETTO: str = "none"
+...
+    if stretto == _NO_STRETTO or not stretto_viable(pair):
+        return
+```
+
+**`optional` has always ADMITTED the self-stretto; only `none` refuses.** Proved on the music
+rather than on the code: `invention Am/1002` composes `L1 Exhibition: [inversion@None bar 16,
+stretto@3/8 bar 34]` with `invention.yaml` untouched -- a self-stretto, in an invention, under the
+ruling that was thought to forbid one. What `optional` really governs is (a) the SUBJECT DRAW,
+where the viability gate binds only `{required, expected}` -- the one true clause of the 2026-08-16
+comment -- and (b) the publish attestation, which does not OWE a self-stretto at `optional`
+(`checker/device_attest.py:47`). Neither is deployment.
+
+`data/genres/invention.yaml` now carries the reversal in his words, the 2026-08-16 text verbatim as
+what was overturned, the corpus count he ruled on, and this red-herring analysis, so the next reader
+does not re-derive it.
+
+### 3. WHAT WAS BUILT -- one YAML block, and ZERO Python statements
+
+```yaml
+duetto:
+  deploy_exchange:        [8]
+  deploy_mirror_stretto:  true
+```
+
+`duetto` is the block's SCHEMA key, read for every genre, not a genre pick: `brief_keys.py:29` lists
+it in the global `_READ_BY_RESOLVER` allowlist, `grammar.md` declares `duetto_block` as an optional
+genre key, and `tests/genre_block_keys_test.py:11-13` says exactly this in its own docstring. **No
+rename was made and the duetto's own file was not touched.**
+
+**`[8]` and not `[8, 10, 12]`, measured not chosen.** Over the 512 committed rows of the invention's
+frame `4-4_1bar_bar_2v_line` (the dedup union of `subjects:` and `prizes:`), **512 certify the 8th,
+358 the 10th, 357 the 12th**. The 10th and 12th are the INVERTIBLE frame's property and
+`invertible: false` refuses them by construction (`brief_resolver._resolve_invertible`); declaring
+all three would also put `min_exchange_panels` at 2-3 in a 30-40 bar body, which
+`development_placer._blocks:134` conditions the development walk on and refuses the seed when it
+cannot seat. The duetto affords three only on a 44-50 bar body.
+
+**Every `src/` hunk in this commit is a comment, a docstring or an f-string message.** Measured
+directly with `check_m008._statement_lines` against master, per file: `brief_resolver` 99 -> 99,
+`device_attest` 30 -> 30, `entry_attest` 62 -> 62, `domain_brief` 71 -> 71, `domain_plan` 80 -> 80,
+`entry_planner_mirror` 15 -> 15, `exhibition_ledger` 50 -> 50, `publish` 57 -> 57, `driver_pipeline`
+68 -> 68. **Nine files, zero statements added.** (`brief_resolver` is over the M008 cap at 99 and
+was before this session; `domain_plan` sits exactly ON the cap at 80. Neither grew.) Lawcheck by
+explicit path over all nine: **exit 0**, read as an exit code.
+
+The doc repair rides in the same commit, each item because the change made it FALSE: `domain_plan`
+(*"every non-duetto genre builds none"*), `domain_brief` (*"every non-duetto genre plans
+identically"*), `entry_planner_mirror` (*"False for every invention entry"*), `entry_attest`
+(*"gated on keys only duetto.yaml sets"*), `device_attest` and `publish` (the "duetto attestation"
+wording, now printed for inventions), `exhibition_ledger`, `driver_pipeline`, `grammar.md`,
+`fingerprints_w2_devices.md`, `bicinium_genre.md` (two additive-proof claims, dated rather than
+rewritten) and `algorithmic_fingerprints.md`'s *"no stretto anywhere"* row.
+
+### 4. THE PREDICTION, written before the compose
+
+From the committed manifests plus the drawn row in each baseline trace -- an arithmetic forecast per
+seed, not a guess:
+
+| seed | frame | row | `invertible_at` | self | mirror | baseline `L1` | PREDICTED |
+|---|---|---|---|---|---|---|---|
+| C/1000 | 1bar_line | `subject_C_10_299` | `[8]` | - | - | `[inversion b13]` | +exchange@8 = **2** |
+| C/1001 | 2bar_line | `subject_C_2_42` | `[8,12]` | - | - | `[inversion b13]` | +exchange@8 = **2** |
+| C/1002 | 1bar_line | `subject_C_7_302` | `[8]` | - | - | `[inversion b16]` | +exchange@8 = **2** |
+| Am/1000 | 1bar_line | `subject_Am_5_152` | `[8,10,12]` | - | `[1/4]` | `[inversion b13]` | +exchange@8 +**mirror_stretto@1/4 at the far-point pile** = **3** |
+| Am/1001 | 2bar_line | `subject_Am_10_452` | `[8,10]` | - | - | `[inversion b13]` | +exchange@8 = **2** |
+| Am/1002 | 1bar_line | `subject_Am_1_154` | `[8,10,12]` | `[3/8]` | - | `[inversion b16, stretto@3/8 b34]` | +exchange@8 = **3** |
+
+Also predicted: exactly ONE pile in six, at the FAR POINT; no walk refusal; **0 errors on all six**.
+
+### 5. WHAT HAPPENED -- the prediction landed row for row, with nothing to tweak
+
+ONE confirming compose set, `--mechanical --no-pdf --no-annotate --workers 2`:
+
+| seed | actual `L1 Exhibition` | bars | notes (base -> now) | errors | warnings |
+|---|---|---|---|---|---|
+| C/1000 | `[exchange@8 bars 8-9, inversion@None bar 13]` | 37 | 643 -> 644 | **0** | 7 -> 7 |
+| C/1001 | `[exchange@8 bars 11-12, inversion@None bar 13]` | 37 | 576 -> 571 | **0** | 15 -> 15 |
+| C/1002 | `[exchange@8 bars 10-11, inversion@None bar 16]` | 38 | 533 -> 537 | **0** | 4 -> 4 |
+| Am/1000 | `[exchange@8 bars 8-9, inversion@None bar 13, mirror_stretto@1/4 bar 22]` | 37 | 522 -> 517 | **0** | 17 -> **21** |
+| Am/1001 | `[exchange@8 bars 11-12, inversion@None bar 13]` | 37 | 563 -> 567 | **0** | 5 -> 5 |
+| Am/1002 | `[exchange@8 bars 10-11, inversion@None bar 16, stretto@3/8 bar 34]` | 38 | 595 -> 603 | **0** | 15 -> 15 |
+
+Every predicted ledger is the ledger that was built. Every bar count held. **E010 is clean on all
+six.** `Am/1000`'s pile is exactly where the ledger puts one -- `pile=2@bar 22`, `L2 Cause bar 22
+pile block=4 D.trade station=far_point`, `L2 Entry bar 22 C mirror_stretto voice=0 cause=pile`,
+`L2d ... combination=2 delay=1/4`. And `attest_entries` -- which runs for EVERY genre and reports --
+emitted **no breach line** on any of the six, so the mirror stretto's leader and its follower a
+crotchet later both SOUND the lines the plan owes them.
+
+`Am/1000`'s four new warnings are all inside the pile's own bars: 22 beat 2 `parallel_perfect`
+(octaves E5/E4 -> G4/G3) and `chord_not_stated` at 22 beat 3, 23 beat 3 and 24. All warnings, no
+error. Reported, not chased -- the two-voice `chord_not_stated` family is #0314's, and no knob was
+turned to make any of them go away.
+
+### 6. E011'S SCREEN (the law landed mid-session and binds this)
+
+Mandated screen, `tools/probe_notes_moved.py` over the same six seeds composed before and after in
+the same checkout: **2,336 of 3,422 notes moved = 68.26%, 0 of 6 pieces bit-identical.** Far above
+the 2% bar, so the screen refutes nothing and, as the law says in its own words, proves nothing.
+
+**That 68.26% is an overstatement and the tool says so on every row** (*"NOTE COUNT DIFFERS, share
+is a floor"*): it compares the MIDI column positionally, and once a piece's length changes the rows
+no longer line up. The honest reading is bar-aligned -- a bar counts as moved when its notes are not
+byte-identical:
+
+| piece | bars moved | notes in moved bars | which bars |
+|---|---|---|---|
+| C/1000 | 2/37 | 36/644 (5.6%) | 8, 9 |
+| C/1001 | 2/37 | 33/571 (5.8%) | 11, 12 |
+| C/1002 | 2/38 | 40/537 (7.4%) | 10, 11 |
+| Am/1000 | 7/37 | 110/517 (21.3%) | 9, **22-27** |
+| Am/1001 | 2/37 | 38/567 (6.7%) | 11, 12 |
+| Am/1002 | 2/38 | 44/603 (7.3%) | 10, 11 |
+| **total** | **17/224 (7.6%)** | **301/3,439 (8.8%)** | |
+
+**8.8% by the honest measure, 68.26% by the mandated one; both clear the bar.** And the change is
+exactly as local as predicted: the exchange's own two bars in every piece, plus `Am/1000`'s pile and
+the far-point episode it shortened. Per E011 that sends it to the ear and settles nothing itself --
+and the pile count below is reported as a DIAGNOSTIC, never as the result.
+
+### 7. THE PILES, against Bach's 23 across 13 of 15 -- a diagnostic, not a target
+
+What the change buys is **one new OVERLAPPING entry across six pieces**: `Am/1000` bars 21-22, a
+statement and the subject's own melodic inversion a crotchet apart. `Am/1002`'s self-stretto at bar
+34 is a real overlap too and was **already there before the change** -- it is the red-herring proof,
+not a gain.
+
+Stated honestly against the corpus number: **it is not the same instrument.** Bach's 23 come from
+`data/mined/inventions/entry_spacing.yaml`'s own miner over the corpus DB, on the definition "a gap
+at or under the subject's length". Nobody has run that miner over our output, so no matched count
+exists and none is claimed here. What can be said without an instrument: Bach's piles sit
+`{exposition: 13, middle: 5, far_point: 2, return: 3}`, and **the ledger puts every mirror stretto
+at the far point** -- his RAREST station, 2 of 23. The exposition, where 13 of his 23 are, gets none
+from this change. **No attempt was made to move our count toward his** (E011, and the 2026-09-19
+ruling): the devices the ruling turned on were turned on, and the ear judged what they sound like.
+
+### 8. BLIND BOB -- REFUSES, and the fault he names is in bars this change did not touch
+
+Fed only `invention_Am_1000.note` (renamed to `piece.note` so the filename leaked no genre) and
+`workflow/bob.md`. Told nothing of the goal, the ruling, the plan or the diff.
+
+**His verdict, verbatim:**
+
+> *"Not fit to be heard: the architecture is orthodox and the entries are properly shared, but the
+> material never develops and the last five bars stop being two-part writing at all -- parallel
+> octaves at the bar 33/34 seam, a bar of octave doubling over the pedal, and two outright unisons
+> at the close."*
+
+**His single biggest obstacle, verbatim:**
+
+> *"**The two voices stop being two voices from bar 33 to the end.** Bars 33->34 (parallel octaves,
+> C5/C4 -> E4/E3, both falling a sixth); bar 34 (six of ten upper notes in bare octaves with the E3
+> pedal); bar 36 beat 3.25 (unison A4); bar 37 beat 2 (unison E4, same onset and duration, reached
+> by an unmotivated octave drop E5->E4 in the upper voice); bar 37 beat 3 (final sonority a bare
+> octave A4/A3)."*
+
+and his root cause for it, unprompted:
+
+> *"The lower voice has no registral floor or ceiling relative to the upper. Its compass is wider
+> than the treble's and its ceiling sits above the treble's floor... The bar 33/34 parallel octave,
+> the doubled pedal, and both unisons are the same defect firing at four different offsets... Do
+> **not** fix them one by one; that is whack-a-mole on a single cause."*
+
+**IT IS A PASS FOR AXIS 1, and this is mechanical rather than argued.** Comparing the two `.note`
+files bar by bar, **bars 33, 34, 35, 36 and 37 of `Am/1000` are BYTE-IDENTICAL before and after.**
+The change moved bars 9 and 22-27 and nothing else in that piece. Every offset Bob names lies
+outside them. His own fault is also already in the BASELINE's checker output, in the same words --
+`bar 34: parallel_perfect -- soprano and bass: parallel octaves/unisons: C5/C4 -> E4/E3` -- so it
+was there before the ruling was implemented and is untouched by implementing it.
+
+It is the REGISTER ROOT, and it is separately tracked: #0414 / #0417 / #0435 / #0515, the "one root"
+map at `workflow/continue_code_drain.md` section 3b (*"no amount of tidying individual leaps will
+stop it"*), and the operator's own fifth ruling of 2026-09-22 -- re-voice the figure's anchor to
+root/third/fifth. Bob's sentence and that map are the same diagnosis reached independently.
+
+**His second fault IS axis 1's own, and it survives -- say so plainly:**
+
+> *"The subject refuses to travel. Nineteen statements, one rhythm, three pitch levels, seventeen on
+> downbeats, one inversion and one diminution to show for 37 bars."*
+
+He ranks it second and defends the ranking (*"the count is not abnormal... the diagnosis is 'literal
+and pitch-fixed repetition', not 'too much repetition'"*). So the ruling's accepted cost is real and
+visible: **one further combination per piece does not make the subject travel**, and the rest of
+axis 1's answer is behind the re-sweep in section 10.
+
+**Two things he says about the new devices, neither solicited:**
+
+- The mirror stretto's follower is **the only inversion he can hear in the piece**: *"the subject
+  undergoes one inversion (bar 22 lower: G-F-G-G-G, neighbour flipped below)"*. Bar 22 is one of the
+  bars this change wrote. The plan ALSO carries an `inversion` treatment at bar 13, which he did not
+  find -- which is #0466 (the bar-13 inversion is inaudible because the register fuses), corroborated
+  blind for the second time.
+- He does **not** hear it as a stretto: *"No stretto that changes pitch level"*. He reads bars 21-22
+  as three entries at one pitch level (*"Bars 21-28. The same tic, now a third higher, then a fourth
+  lower. It moves! Twice."*) rather than as an overlap. **So the device DEPLOYS, ATTESTS and SOUNDS,
+  and does not yet READ as a stretto to the ear.** That is the honest result of the ruling's first
+  implementation and it belongs to whoever takes the re-sweep, not to a knob here.
+
+His fault 4 (role inversion, ranked last) lists bar 9, which this change moved: `Am/1000` bar 9 goes
+from 8/11 notes per voice to 5/13. He localises the family's worst case to **bar 17** (4 above, 10
+below), which the change did not touch, and ranks the whole family fourth. Recorded because it is
+the one thing he names that touches a changed bar.
+
+### 9. THE FOLLOW-ON FAULT, which ENDED the build
+
+Found by reading the notes before auditioning them, and the reason nothing further was touched.
+
+**`checker.device_attest_recover.recover_exchange` cannot see an OCTAVE exchange.** At
+`device_attest_recover.py:21-23`, `_INTERVAL_CLASSES = {8: {0}, 10: {3,4}, 12: {7}}`, and `:113-119`
+refuses unless some vertical inside the episode falls in that class. For the 10th and 12th that
+class IS the constructive lift -- the exchange reps seat the CS a genuine 10th/12th above the
+subject -- so the test is a real signature. **For the OCTAVE the lift is a plain swap and a class-0
+vertical is a coincidence.**
+
+Measured over the six exchange episodes, off the composed `.note` files:
+
+| piece | exchange episode | reps realised by the scheduled exchange | class-0 vertical present |
+|---|---|---|---|
+| C/1000 | bars 8-9 | 2 | yes |
+| **C/1001** | **bars 11-12** | **4 of 4** | **NO** -- verticals are exactly {2,3,4,5,6,7,8,9} |
+| C/1002 | bars 10-11 | 4 | yes |
+| Am/1000 | bars 8-9 | 1 | yes |
+| Am/1001 | bars 11-12 | 1 | yes |
+| Am/1002 | bars 10-11 | 4 | yes |
+
+`invention C/1001`'s device is PRESENT -- all four repetitions of its bars 11-12 episode trace
+*"realised by certified exchange (scheduled interval)"* -- and the attestation would refuse it. So
+`tools/compose.py --genre invention --home-key C --seed 1001 --publish` now throws before the render
+on a piece that is error-clean and whose device sounds. **One seed in six.** Composing and
+auditioning are untouched; this is the publish path only.
+
+It is a PRE-EXISTING defect newly load-bearing: before today no genre scheduled the octave except
+the duetto, which schedules all three. It was NOT repaired here. Repairing it means answering *what
+IS the falsifiable surface signature of an octave exchange* -- the SWAP, which the recovery does not
+look for at all -- and that is the publish attestation, a subsystem this ruling never named. **No
+knob was turned to hide it**: the obvious dodge, dropping `deploy_exchange`, would delete half the
+ruling to make a report go away.
+
+### 10. AXIS 2'S RE-SWEEP IS MORE OWED, and by how much
+
+The manifests were certified under the alignment gate relaxed on 2026-09-21. On the invention's own
+frame the divergence is **82 offsets recorded against 541 live** (`workflow/todo.md`'s table), and
+section 7 of the 2026-09-21 measurement above puts the LIVE mirror-stretto certification at **292 of
+512 rows (57%)** against the manifests' 52 (~10%).
+
+Today the reversal deploys a mirror stretto on **one invention seed in six measured**, consistent
+with that ~10%. After the re-sweep it would be roughly **five in six** -- an entry pile in most
+inventions rather than one in ten, which is a different piece. Two consequences, both new, both also
+recorded in `workflow/todo.md`:
+
+- the re-sweep's ear cost is now a **TWO-GENRE** cost; its blind ranking must hear inventions as
+  well as duetti;
+- `pile_floor()` rises with every certified mirror offset and `development_placer._blocks:144`
+  REFUSES a walk whose far point cannot seat the pile. The duetto affords that on 44-50 bars; the
+  invention has 30-40. **Measure the invention refusal rate BEFORE promoting the swept frames**, or
+  the sweep is judged by the seeds that survived it.
+
+### 11. SIDE EFFECT ON AXIS 3, recorded because axis 3's own number moves
+
+The scheduled exchange takes episode repetitions ahead of `render_certified_arpeggio` in the
+first-match cascade. `invention C/1000` -- axis 3's own baseline piece -- goes **52 of 58 (89.7%) ->
+50 of 58 (86.2%)**; over all six pieces, 169 of 225 (75.1%) -> 154 of 220 (70.0%). **This does not
+close axis 3**: Bach's matched figure is 16.8-20.5%. Recorded so the next session reads a moved
+number as neither a regression nor a fix.
+
+### 12. Gates run
+
+- `lawcheck_run.py` by EXPLICIT PATH over all nine touched `.py` files -- **exit 0**, checked as an
+  exit code, never as text.
+- M008 statement counts measured DIRECTLY against master; all nine unchanged (section 3).
+- E011's screen taken with `tools/probe_notes_moved.py` before reporting any count (section 6).
+- Targeted tests, band chosen to include tests named for the OUTPUT and not only for the diff's
+  vocabulary: `genre_block_keys`, `brief_keys`, `exhibition_ledger`, `plan_invariants_exhibition`,
+  `duetto_devices`, `entry_attest`, `invertible_flag`, `compose_brief_output`,
+  `compose_intricacy_flag`, `genre_length` (**107 passed**), then `plan_invariants_development`,
+  `development_distribution`, `development_layout`, `entry_treatment`, `episode_planner_form`,
+  `compose_exit_code` (**54 passed**). 161 green, 0 red. The full suite was NOT run and
+  `tests/solo_line_line_test.py` was NOT run.
+- `workflow/tools/validate.py`: **OK, 490 findings valid.**
+
+### 13. Must not be re-proposed
+
+- **`stretto: optional` as the gate.** It never gated deployment; `exhibition_ledger.py:99` refuses
+  only `none`, and `invention Am/1002` places a self-stretto with the file untouched.
+- **`deploy_exchange: [8, 10, 12]` for the invention.** The line frame certifies 10 and 12 on ~70%
+  of rows, `invertible: false` refuses them by construction, and 2-3 owed exchange panels do not fit
+  a 30-40 bar body.
+- **Renaming the `duetto:` block.** It is the schema key for every genre by a settled decision that
+  `genre_block_keys_test.py` states in its own docstring; renaming re-litigates it and touches the
+  duetto for nothing.
+- **Loosening `recover_exchange` to clear section 9.** The class test is not too strict; for the
+  octave it is the wrong test.
+- **Tuning the pile count toward Bach's 23.** E011 and the 2026-09-19 ruling both forbid it, and
+  the corpus number is the evidence the ruling rested on, never the target.

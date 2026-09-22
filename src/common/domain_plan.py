@@ -24,7 +24,8 @@ TREATMENT_VOCABULARY: frozenset[str] = frozenset({
     "fragmentation",
     # The duetto's mirror stretto (bicinium_genre.md Device C): the leader states the prime
     # subject, the follower its own MELODIC INVERSION at a certified delay -- the subject against
-    # its reflection. Proposed only under the duetto device schedule (off by default everywhere).
+    # its reflection. Proposed only under a declared device schedule (off by default everywhere;
+    # declared by the duetto, and by the invention since the 2026-09-22 ruling).
     "mirror_stretto",
 })
 
@@ -37,10 +38,15 @@ GRAIL_DEVICE_TREATMENTS: frozenset[str] = frozenset({"stretto", "mirror_stretto"
 
 @dataclass(frozen=True)
 class DeviceSchedule:
-    """The duetto's device-exhibition schedule (bicinium_genre.md S3), threaded from the brief
-    to the entry and episode planners so the display devices deploy over the existing imitative
-    spans (S1.1). Every non-duetto genre builds none (the planners receive None), so their
-    planning is byte-identical (additive proof S1.5)."""
+    """The device-exhibition schedule (bicinium_genre.md S3), threaded from the brief to the entry
+    and episode planners so the display devices deploy over the existing imitative spans (S1.1).
+
+    Declared by the genre file's `duetto:` block -- a SCHEMA key read for every genre, not a genre
+    pick (M010). The duetto declares all four knobs; the INVENTION declares `deploy_exchange: [8]`
+    and `deploy_mirror_stretto: true` under the operator's 2026-09-22 ruling (#0496 axis 1), which
+    reversed 2026-08-16's "inventions are not stretto pieces". Every genre that declares no block
+    builds none (the planners receive None), so its planning is byte-identical (additive proof
+    S1.5)."""
     deploy_exchange:        tuple[int, ...] = ()   # certified interval numbers to exchange, build order
     deploy_mirror_stretto:  bool = False           # stage the mirror stretto at the climax
     pseudo_third_voice:     bool = False            # parallel-3rd/10th swell over the 10th-exchange span
@@ -61,7 +67,8 @@ class DeviceSchedule:
     @classmethod
     def from_brief(cls, brief: "ResolvedBrief") -> "DeviceSchedule":
         """The device schedule a resolved brief carries (bicinium_genre.md S3); all knobs at their
-        byte-neutral defaults for every non-duetto brief, so `any_scheduled` is False."""
+        byte-neutral defaults for a brief whose genre declares no `duetto:` block, so
+        `any_scheduled` is False there."""
         return cls(
             deploy_exchange=brief.deploy_exchange,
             deploy_mirror_stretto=brief.deploy_mirror_stretto,

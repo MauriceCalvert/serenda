@@ -779,6 +779,31 @@ REVERSE of what the composer produces, which closes on a one-note kadenz in almo
 That inversion is the heuristic, not the subjects. The construction-time refusal that section 6
 specified catches 1 draft in 119; the lossy manifest accounts for the rest.
 
+## The six-frame re-sweep now has a SECOND consumer: the invention (#0496 axis 1, 2026-09-22)
+
+Recorded here rather than filed. It does not change what the sweep must DO; it changes who pays
+when it lands, and that is the half nobody has costed.
+
+Until 2026-09-22 the manifests' certified stretto sets reached only the duetto and the library.
+The operator then re-opened exchange and mirror stretto for the INVENTION (reversing 2026-08-16),
+so `data/genres/invention.yaml` declares `deploy_exchange: [8]` and `deploy_mirror_stretto: true`
+and the invention's ledger reads `inversion_stretto_offsets` off the same stale rows.
+
+**The scale of what the sweep will move under the invention**, from the divergence table above:
+`4-4_1bar_bar_2v_line` records **82** offsets and the live gate gives **541**, and #0496 section 7
+puts the live mirror-stretto certification on the invention's own frame at **292 of 512 rows
+(57 %)** against the manifests' 52 (~10 %). Measured on six composed seeds after the reversal,
+exactly one in six carries a mirror stretto today. After the sweep it would be roughly five in
+six -- an entry PILE in most invention seeds, not one in ten.
+
+So the re-sweep's ear cost is now a TWO-GENRE cost, and the blind ranking that gates it must hear
+inventions as well as duetti. It also raises a plan-feasibility question nobody has measured: a
+mirror stretto lands at `far_point_pile`, `pile_floor()` rises with every certified offset, and
+`development_placer._blocks` REFUSES a walk whose far point cannot seat the pile. The duetto
+affords that on a 44-50 bar body; the invention has 30-40 (`formal_planner.GENRE_BARS_RANGE`).
+**Measure the refusal rate over invention seeds BEFORE promoting the swept frames**, or the sweep
+will be judged by the seeds that survived it.
+
 ## The stretto certifier admits an offset that PARALLELS once the follower is complete
 
 Found 2026-09-22 while gating #0526, and carried rather than filed (no finding without the

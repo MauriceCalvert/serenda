@@ -10,9 +10,12 @@ refuse/hold pair per owed device (mirror stretto, self-stretto, each exchange in
 
 M010 / #0284 review-gate (E007): the `genre="duetto"` here is CLEARED, not a hard-code to
 parameterise. The devices under test -- mirror/self stretto, invertible-counterpoint interval
-lift, the pseudo-third voice -- are the double-counterpoint TECHNIQUES the duetto is the one genre
-built to exhibit; no other roster genre deploys them, so parameterising is meaningless and the
-coverage is of the techniques, not the genre. Examined and kept.
+lift, the pseudo-third voice -- are the double-counterpoint TECHNIQUES the duetto is the genre
+built to exhibit, and none of these fixtures reads the genre name: `attest_devices` and the plan
+invariants judge the SCHEDULE and the notes. Re-examined 2026-09-22, when the operator re-opened
+exchange and mirror stretto for the INVENTION (#0496 axis 1) and the duetto stopped being the only
+declarer -- the fixtures are unaffected and stay as they are, because parameterising a name none
+of them reads would add nothing. Examined and kept.
 """
 import dataclasses
 from fractions import Fraction

@@ -19,7 +19,8 @@ Modelled on `canon.canon_invariant.canon_breaches` -- the one place in this engi
 holds derived material to its model note for note, so that "a comes that deviates by a single
 note fails in both directions at once". The imitative entry path had no equivalent:
 `checker.device_attest` is its only planned-device-vs-notes check, its sole call site
-(`publisher.publish`) is gated on keys only `data/genres/duetto.yaml` sets, and where it does run
+(`publisher.publish`) is gated on the `duetto:` device-schedule block, which only
+`data/genres/duetto.yaml` and `data/genres/invention.yaml` declare, and where it does run
 it compares the follower's FIRST onset to the delay and nothing else -- so a two-note stump
 attests as a held stretto.
 

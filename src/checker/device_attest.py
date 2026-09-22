@@ -1,5 +1,10 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
-"""Device attestation for scheduled grail devices (bicinium_genre.md S4.2; deployed for the duetto).
+"""Device attestation for scheduled grail devices (bicinium_genre.md S4.2).
+
+Deployed for every genre declaring the `duetto:` device-schedule block: the duetto, and the
+INVENTION since the operator's 2026-09-22 ruling re-opening exchange and mirror stretto there
+(#0496 axis 1). An invention publish therefore now owes the octave exchange its line frame
+certifies on every row, and a mirror stretto wherever the drawn row certifies one.
 
 The deploy-without-degrade rule (S4.1) proves a scheduled grail device was PLACED; this proves it
 SURVIVES AUDIBLY IN THE NOTES -- the mirror stretto, the self-stretto, and each certified voice
@@ -7,7 +12,8 @@ EXCHANGE -- and REFUSES (the Verdict reads not-green) rather than passing vacuou
 device did not sound. Modelled on the prelude round-trip gate (analysis.proof.roundtrip_vm, retired
 2026-09-15; its refuse-rather-than-pass discipline lives on here). A STANDALONE publish gate
 (operator ruling 2026-08-23: not a universal PIECE_FAULT_KIND), wired beside E010's
-assert_audition_clean in publisher.publish, so a duetto whose grail did not sound throws before render.
+assert_audition_clean in publisher.publish, so a piece whose scheduled device did not sound throws
+before render.
 
 It attests the SCHEDULE INTERSECTED WITH THE SUBJECT'S CERTIFICATION, not what the plan happened to
 place (#0370): a device the brief schedules AND the drawn pair certifies is OWED, and an owed device the
@@ -43,9 +49,9 @@ _EXHIBITED_STRETTO: frozenset[str] = frozenset({"expected", "required"})
 
 @dataclass(frozen=True)
 class AttestationVerdict:
-    """The whole duetto's device attestation. `holds` is True iff EVERY owed or placed device's
+    """The whole piece's device attestation. `holds` is True iff EVERY owed or placed device's
     signature was recovered AND at least one device was attested (it refuses vacuously: an empty verdict
-    list is a duetto whose grail was never deployed, which is a failed piece)."""
+    list is a device-scheduled piece whose devices were never deployed, which is a failed piece)."""
     verdicts: tuple[DeviceVerdict, ...]
 
     @property
@@ -102,7 +108,8 @@ def attest_devices(
     *, brief: ResolvedBrief, plan: FormalPlan, notes: list[Note], pair: GeneratedSubjectPair | None,
 ) -> AttestationVerdict:
     """Recover every OWED and every placed grail device from the rendered notes (bicinium_genre.md
-    S4.2). Called only when the brief carries a device schedule (a duetto). `pair` is the subject that
+    S4.2). Called only when the brief carries a device schedule -- the duetto, and the invention
+    since the 2026-09-22 ruling (#0496 axis 1). `pair` is the subject that
     PLAYED (driver.ComposeResult.pair) -- its certification decides which scheduled devices are owed."""
     assert pair is not None, (
         "a device-scheduled brief must have played a subject pair: the attestation owes exactly the "

@@ -258,7 +258,13 @@ genre           ::= form: STRING                          # the retired `composi
                                                           # none built yet). Admits intricacy
                                                           # solo|ordinary.
                     canon: canon_block                    # optional: the canon Form's derivation
-                    duetto: duetto_block                  # optional: the duetto device schedule
+                    duetto: duetto_block                  # optional: the DEVICE SCHEDULE. The key
+                                                          # is a schema name read for EVERY genre,
+                                                          # never a genre pick (M010). Declared by
+                                                          # duetto.yaml (all four knobs) and by
+                                                          # invention.yaml (deploy_exchange: [8],
+                                                          # deploy_mirror_stretto: true -- operator
+                                                          # ruling 2026-09-22, #0496 axis 1)
                     surface: surface_block                # optional: a surface-algebra recipe
 
                     # The nested blocks are CLOSED too (#0397): each reader refuses a key it does

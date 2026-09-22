@@ -358,15 +358,18 @@ class ResolvedBrief:
     # by DcpSubjectSource; `false` admits only the `solo` and `ordinary` rungs.
     invertible:             bool = True
 
-    # --- The duetto/bicinium device schedule (bicinium_genre.md S1.2-1.3) -------------
+    # --- The device schedule (bicinium_genre.md S1.2-1.3) -----------------------------
     # The DISPLAY genre's identity: it EXHIBITS a grail subject's certified double-counterpoint
-    # capabilities as an ordered build. These three knobs are OFF by default everywhere else, so
-    # every non-duetto genre plans identically (additive proof S1.5). Read from the genre YAML's
-    # nested `duetto:` block; each guards a device branch in the entry/episode planners.
+    # capabilities as an ordered build. Read from the genre YAML's nested `duetto:` block -- a
+    # SCHEMA key read for every genre (M010), not a genre pick; each knob guards a device branch in
+    # the entry/episode planners. OFF by default, so a genre declaring no block plans identically
+    # (additive proof S1.5). Declared by the duetto (all four) and, since the operator's 2026-09-22
+    # ruling reversing 2026-08-16 (#0496 axis 1), by the INVENTION (`deploy_exchange: [8]` and
+    # `deploy_mirror_stretto: true`).
     #
     # `deploy_exchange`: the certified double-counterpoint interval NUMBERS (8/10/12) whose voice
     # EXCHANGE the piece stages, in build order (octave, then tenth, then twelfth). Empty = no
-    # scheduled exchange (the invention's generic ambitus swap is untouched).
+    # scheduled exchange, and the genre keeps the generic ambitus-chosen swap on its panels.
     deploy_exchange:        tuple[int, ...] = ()
     # `deploy_mirror_stretto`: stage the mirror-stretto (subject vs its own melodic inversion) at
     # the climax when the pair certifies one (pair.inversion_stretto_offsets). False = never.

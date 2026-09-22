@@ -331,8 +331,9 @@ def _gate_and_score(
         faults=faults, metre=brief.metre,
     ))
     # Entry attestation (#0500): does every planned entry SOUND the line the plan owes it? Runs
-    # for EVERY genre -- unlike checker.device_attest, whose sole call site is gated on keys only
-    # the duetto sets, so an invention's stretto was attested by nothing at all. It REPORTS and
+    # for EVERY genre -- unlike checker.device_attest, which runs at PUBLISH only and only for a
+    # genre declaring a device schedule (the duetto, and the invention since 2026-09-22), so a
+    # mechanically composed piece's stretto is attested by this and nothing else. It REPORTS and
     # does not gate: the breaches are the instrument, and their severity is the operator's call.
     for line in attest_entries(plan=plan, pair=pair, notes=all_notes, woven=woven):
         _logger.warning("%s", line)

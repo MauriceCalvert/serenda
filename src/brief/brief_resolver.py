@@ -117,8 +117,8 @@ def _resolve_draw_chord_quality(merged: dict) -> bool:
 
 
 # The certified double-counterpoint interval NUMBERS an exchange may be staged at (octave,
-# tenth, twelfth) -- the values `invertible_at` carries. Module-private: only the duetto
-# schedule reader validates against it (certify.py's diatonic DCP_DISTANCES 7/9/11 map here).
+# tenth, twelfth) -- the values `invertible_at` carries. Module-private: only the device-schedule
+# reader validates against it (certify.py's diatonic DCP_DISTANCES 7/9/11 map here).
 _DEPLOY_EXCHANGE_INTERVALS: frozenset[int] = frozenset({8, 10, 12})
 # The `duetto:` block's CLOSED key set (#0397): exactly the four knobs _resolve_duetto_schedule reads, its
 # only reader. Any other key is refused, so a misspelt `deploy_exchang:` can no longer silently read as
@@ -129,10 +129,12 @@ _DUETTO_KEYS: frozenset[str] = frozenset({
 
 
 def _resolve_duetto_schedule(*, merged: dict, source: str) -> tuple[tuple[int, ...], bool, bool, bool]:
-    """The duetto/bicinium device-schedule knobs from the genre YAML's nested `duetto:`
-    block (bicinium_genre.md S1.2): (deploy_exchange, deploy_mirror_stretto,
-    pseudo_third_voice, implied_polyphony). An absent block -> byte-neutral defaults
-    ((), False, False, False), so every non-duetto genre is unaffected (additive proof S1.5).
+    """The device-schedule knobs from the genre YAML's nested `duetto:` block
+    (bicinium_genre.md S1.2): (deploy_exchange, deploy_mirror_stretto, pseudo_third_voice,
+    implied_polyphony). `duetto` is the block's SCHEMA key, read for EVERY genre, not a genre pick
+    (M010) -- the duetto declares all four, and the INVENTION declares the first two since the
+    operator's 2026-09-22 ruling (#0496 axis 1). An absent block -> byte-neutral defaults
+    ((), False, False, False), so a genre without one is unaffected (additive proof S1.5).
     Defensive: the block is external data -- an undeclared key or a malformed knob throws with
     the fix named, never a truthy accident. `source` names the genre file (and its brief) for
     the message."""
@@ -207,7 +209,7 @@ def resolve(
     (continuous_flow, final_family, bass_drone,
      confirm_key_seams, carry_interior_cadence,
      subject_rhythm_source) = _resolve_flow_knobs(merged)
-    # The duetto device schedule (bicinium_genre.md S1.2): byte-neutral ((),False,False) for
+    # The device schedule (bicinium_genre.md S1.2): byte-neutral ((),False,False,False) for
     # every genre without a `duetto:` block.
     deploy_exchange, deploy_mirror_stretto, pseudo_third_voice, implied_polyphony = (
         _resolve_duetto_schedule(merged=merged, source=genre_source))

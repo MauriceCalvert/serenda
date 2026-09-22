@@ -70,6 +70,16 @@ only so a session knows what changed.
    cannot be done without giving the DP the figure, STOP and come back to him. Section 3b carries
    the re-measurement this answers.
 
+**A SIXTH decision was taken later the same day, and it is not in the list above.** **#0496's
+axis 1 -- the invention's one-combination LEDGER -- was RULED: "re-open, allow the devices."** The
+2026-08-16 ruling (*"inventions are not stretto pieces; stretto is fugal"*) is REVERSED. Exchange
+and mirror stretto are permitted in the invention; the evidence is the corpus
+(`entry_spacing.yaml`: 23 entry piles across 13 of the 15 inventions, 13 at the exposition), and
+the cost he named and accepted is one further combination per piece plus a MORE owed six-frame
+re-sweep. Built as a declaration, not code: `data/genres/invention.yaml` now carries the
+device-schedule block. Axes 2 and 3 are untouched and #0496 stays OPEN. Full record in its
+`## Progress 2026-09-22 (axis 1 -- the ruling)` section.
+
 **The remaining blocks, which are NOT decisions:** #0507's route 3 was redirected by the Bob read
 it owed -- his central fault is the top line's absent contour, which belongs with the trajectory
 family, not the cell pool.

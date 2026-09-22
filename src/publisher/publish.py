@@ -169,10 +169,12 @@ def publish_piece(
         # diagnostic compose to --out still renders the faulty surface, D015.)
         assert_audition_clean(faults=result.faults, context=f"{trace_name} (seed {seed})")
 
-        # The duetto DEVICE ATTESTATION (bicinium_genre.md S4.2): a genre-scoped gate that recovers
+        # The DEVICE ATTESTATION (bicinium_genre.md S4.2): a schedule-scoped gate that recovers
         # each scheduled grail device from the notes and REFUSES -- before the render, exactly like
-        # E010 -- a duetto whose grail did not sound. It fires only when the brief carries a device
-        # schedule, so no other genre's publish is touched. It owes the devices the brief schedules
+        # E010 -- a piece whose scheduled device did not sound. It fires only when the brief carries
+        # a device schedule: the duetto, and the INVENTION since the operator's 2026-09-22 ruling
+        # re-opening exchange and mirror stretto there (#0496 axis 1). No other genre's publish is
+        # touched. It owes the devices the brief schedules
         # AND the played subject certifies (#0370), so it reads the pair that played. The pseudo-third
         # voice and implied polyphony are UNATTESTED and do not trigger it (operator 2026-09-15, #0370:
         # no falsifiable surface criterion; Device D recedes to two lines by design).
@@ -182,11 +184,11 @@ def publish_piece(
             attestation = attest_devices(
                 brief=brief, plan=result.plan, notes=result.notes, pair=result.pair)
             assert attestation.holds, (
-                f"{trace_name} (seed {seed}): the duetto device attestation REFUSES -- a scheduled "
+                f"{trace_name} (seed {seed}): the device attestation REFUSES -- a scheduled "
                 f"grail device did not sound in the notes: "
                 f"{[f'{v.device}: {v.reason}' for v in attestation.failures]} (bicinium_genre.md "
                 f"S4.2). The device was scheduled but its signature is absent -- fix the seat or the "
-                f"draw; a duetto whose grail is silent is not fit for audition."
+                f"draw; a piece whose scheduled device is silent is not fit for audition."
             )
 
         # The resolved `.brief` is already in staging: compose writes it at the subject draw and

@@ -765,7 +765,11 @@ genre is `duetto`**; the design keeps the filename `bicinium_genre.md` only unti
 
 **Non-goals (prompt).** No engine code written this session. No third voice — everything here is two
 real voices (the devices are all two-line techniques; sinfonia stays charter-blocked,
-`genre_taxonomy.md` §5.3). The galant invention is untouched (additive proof §1.5). No "2-voice
+`genre_taxonomy.md` §5.3). The galant invention is untouched (additive proof §1.5) — **no longer
+true since 2026-09-22**: the operator re-opened exchange and mirror stretto for the invention
+(#0496 axis 1, reversing 2026-08-16), so `invention.yaml` declares the `duetto:` block with
+`deploy_exchange: [8]` and `deploy_mirror_stretto: true`. The additive proof still holds for every
+genre that declares no block. No "2-voice
 ricercar corpus" is mined — the form is grounded in the invention corpus's *grammar* plus the seven
 existing display movements plus theory, and the dramaturgy is honestly labelled **authored** (§2.4).
 
@@ -915,8 +919,9 @@ both, and the exchange count thinned toward "each roughly once" — is kept by c
 No episode is ever both, because a link is never a panel. The walk is CONDITIONED on giving the
 exhibition at least as many exchange-capable panels as it owes, so the full certified set still
 lands (fingerprints_w2_devices.md S4.1). Gated additively via the `pseudo_third`/`implied_polyphony` flag pattern on
-`brief`/`DeviceSchedule`/`EpisodeSpec` — every non-duetto genre byte-identical (invention/prelude/minuet
-proven by fresh pristine-baseline diff). Confirmed: seed 1003 → 46 bars, **~14–18% wide-leap density in
+`brief`/`DeviceSchedule`/`EpisodeSpec` — every genre declaring no block byte-identical (invention/prelude/minuet
+proven by fresh pristine-baseline diff 2026-08; the INVENTION left that set on 2026-09-22 by
+declaring a block of its own, #0496 axis 1 — the mechanism is unchanged, only which genres use it). Confirmed: seed 1003 → 46 bars, **~14–18% wide-leap density in
 BOTH voices**, distributed across the movement (the operator's chosen TEMPORAL rotation — one implied
 voice at a time). Operator ear-approved the sound 2026-08-24; residual is +2 `chord_not_stated` where
 the carrier misses the third at a sparse slot — the orthogonal #0314 family.

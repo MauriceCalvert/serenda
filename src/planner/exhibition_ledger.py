@@ -38,9 +38,10 @@ def build_ledger(
 
     `schedule=None` reads as `DeviceSchedule()` -- the byte-neutral defaults -- so the
     off-schedule genres and the test fixtures take one code path. A pair certifying nothing yields
-    an EMPTY ledger: every entry is then a statement, which is lawful for the invention's line
-    frame (`stretto: optional`, `invertible: false`), while the duetto's `grail` rung guarantees a
-    non-empty one."""
+    an EMPTY ledger: every entry is then a statement, which stays lawful for any genre whose rung
+    guarantees nothing, while the duetto's `grail` rung guarantees a non-empty one. The invention's
+    line frame certifies every row at the octave, so since the 2026-09-22 ruling gave it
+    `deploy_exchange: [8]` (#0496 axis 1) its ledger holds an exchange on every seed."""
     plan: DeviceSchedule = schedule if schedule is not None else DeviceSchedule()
     combinations: list[Combination] = []
     _add_exchanges(out=combinations, pair=pair, plan=plan)

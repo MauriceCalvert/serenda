@@ -54,9 +54,12 @@ tonic-return arrival; the plan invariants; the trace; tests and docs.
   a sinfonia's ledger reaches its plan (`EntrySpec.treatment`, `delay`), and the weave reads only
   `stretto` and `inversion` — W8 (#0411) owns making the woven body honour the ledger.
 - `fragmentation` (in `TREATMENT_VOCABULARY`, never deployed) stays undeployed.
-- The publish attestation's trigger (`publish.py`: duetto only, `deploy_exchange or
-  deploy_mirror_stretto`) and what it owes (#0370) are unchanged. An invention's or sinfonia's ledger
-  is plan-time discipline; nothing new is owed at publish.
+- The publish attestation's trigger (`publish.py`: `deploy_exchange or deploy_mirror_stretto`) and
+  what it owes (#0370) are unchanged as a MECHANISM. Its POPULATION changed on **2026-09-22**: the
+  operator re-opened exchange and mirror stretto for the invention (#0496 axis 1, reversing
+  2026-08-16), so `invention.yaml` now declares the block and an invention publish owes the octave
+  exchange its line frame certifies on every row, plus a mirror stretto wherever the drawn row
+  certifies one. A sinfonia's ledger is still plan-time discipline only; nothing new is owed there.
 
 ---
 
