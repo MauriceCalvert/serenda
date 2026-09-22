@@ -628,7 +628,17 @@ No repro, no id, and it is nobody's finding: recorded here so the next session t
 
 ## Master ships RED TESTS on purpose — know which, or you will think you broke them
 
-**CORRECTED 2026-09-22: the count is 15, not 14.** `tests/prelude_cell_pool_test.py::check_every_pool_cell_is_a_row_of_the_staged_slice_vocabulary` is red on master too, and it is NOT deliberate -- it reports a genuinely stale figure pool (see *"THE PRELUDE FIGURE POOL IS 81% STALE"* below). It was measured twice by two sessions as 14 because both counted only the two `solo_line_*` files.
+**CORRECTED TWICE ON 2026-09-22: the count is 16.** It was recorded as 14, then 15, then this.
+14 counted only the two `solo_line_*` files. 15 added
+`tests/prelude_cell_pool_test.py::check_every_pool_cell_is_a_row_of_the_staged_slice_vocabulary`,
+which is red on master and is NOT deliberate -- it reports a genuinely stale figure pool (see
+*"THE PRELUDE FIGURE POOL IS 81% STALE"* below). **16 is the landed state**: #0491's ruled
+re-derivation went to master as `df2703ed4`, taking `solo_line_weave_test.py` from 3 reds to 4.
+
+**That this entry was stale within the hour is the lesson, not an accident.** It said the fourth
+failure lived on an uncommitted branch; the branch landed and was pruned, and the sentence stayed.
+A register of red tests is exactly the kind of document whose shelf life expires the moment
+anything integrates -- **re-run the file before believing any count here, including this one.**
 
 Recorded 2026-09-22 because a session that runs these will otherwise spend an hour bisecting its
 own innocent branch. **None of these is a regression and none may be made green by editing the
@@ -648,12 +658,14 @@ checks were previously green over a population of ZERO and three died of a `Zero
 while shipping none of the input they reject; the failures are that being fixed, not broken. It
 cannot go green without build item S5 of `cello_prelude_rules_layer.md`. See #0492.
 
-**`tests/solo_line_weave_test.py` — 3 failures on master, and 4 on `s/f0491band`.** On MASTER: two
-`[1009-F]` (one per check) plus `check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]`
-at band floor 0.780, actual 0.769. Re-measured 2026-09-22: `3 failed, 9 passed in 149.80s`.
+**`tests/solo_line_weave_test.py` — 4 failures on MASTER since `df2703ed4`.** Measured there:
+`4 failed, 8 passed in 148.32s`, against `3 failed, 9 passed in 149.80s` at its parent. The three
+that pre-date it are two `[1009-F]` (one per check) plus
+`check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]`, which was at band floor 0.780
+against an actual 0.769.
 
-**THE RULED RE-DERIVATION IS BUILT AND DID NOT CLEAR IT** (#0491, operator ruling 2026-09-22, in
-`serenda-wt\f0491band`, uncommitted). S4e's band is re-derived under the no-adjacency constraint the
+**THE RULED RE-DERIVATION IS BUILT AND DID NOT CLEAR IT** (#0491, operator ruling 2026-09-22,
+landed on master as `df2703ed4`; the worktree and branch are pruned). S4e's band is re-derived under the no-adjacency constraint the
 generator obeys, ONCE, and kept: the filter drops 8 of BWV 1007's 84 figure windows and 2 of BWV
 1009's 254, and the eight took SIX chord tones and two non-chord tones out of slot 1, so Bach's
 share went UP (69/79 = 0.873 -> 63/71 = 0.887) and the Wilson floor with it (0.780 -> **0.791**).
@@ -661,7 +673,7 @@ The generator reads the new table and rises to 0.783. **`[1007-C]` therefore sti
 where it failed by 0.011.** The band is kept as derived; the ruling forbids tuning it until the
 gate passes, and no test was edited.
 
-**The fourth failure is that branch's own and is NOT a regression to bisect.**
+**The fourth failure came in WITH that commit and is NOT a regression to bisect.**
 `check_the_strands_sit_on_the_slots_the_model_gives_them[1007-C]` goes green -> red at slot 0: the
 re-derived row says the bass sounds it 0.579 of windows, the construction delivers 0.445, floor
 0.465. **The gate and the draw disagree about what `bass_share` MEANS.** `_strand_slots` draws ONE
