@@ -1338,6 +1338,34 @@ law reaches `master` only after the W7 re-sweep lands (§5.1 item 14). The prelu
 `_find_path` stay deferred; the checker-calibration YAML's regeneration is owed from the main
 checkout.]
 
+**Outcome — session S4 (imitative arm), 2026-09-23.** Every prediction held on the confirming
+composes (master `fc511092e`, same base both sides): **P1** the checker counts `beat_octaves` 10
+over the 14 barrable inventions -- BWV 773 1, 776 1, 777 2, 781 3, 782 1, 784 2, i.e. T3's 11 less
+BWV 779, which `corpus_check` refuses (a three-note actuator) -- and every other kind's count is
+identical to `master`'s (`parallel_perfect` 15, not the stale 16 the plan quoted); **P2** zero
+errors in every cell; **P3** every moved note lies in an episode bar the trace attributes to a
+priced path; **P4** prelude C/1000 byte-identical; **P5/P6/P7/P9** `beat_octaves` per piece
+before -> after: duetto G/1 5 -> 5 (no priced alternative existed, nothing moved), invention C/1000
+1-bar 7 -> 6, 2-bar 5 -> 1, Dm/1000 3 -> 2; **P8** sinfonia C/1000 notes identical, 1 -> 1; **P10**
+duetto G/1 composes in 10.6 s against 10.5 s. **P7's paper prediction held too:** the homed bare
+beat-four octave (bars 4, 6, 10, 22, 29, 33) is a SINGLE octave, outside the ruled kind, and the
+kind does not see it -- reported, not widened.
+
+**Blind Bob (episode bars of invention C/1000, 2-bar):** NOT FIT, and the deciding fault is the
+goal clause the ruled kind does not address -- *"the bass keeps landing on the treble's note, an
+octave or two octaves below, on strong beats ... on four downbeats in a row"* (bars 24-27), 20 of
+74 main beats. Measured on the pieces, main-beat (beats 1 and 3) octave shares are **31-43 %**
+(invention C/1000 2-bar 22/70, 1-bar 29/72, duetto G/1 39/90) against Bach's per-work
+`downbeat_octave_share` **p90 11.8 %** (median 8.8 %, `data/mined/inventions/beat_verticals.yaml`).
+W4 as ruled does not worsen it (2-bar 24 -> 22, Dm 15 -> 14, the rest unchanged). **Released as
+ruled** -- corrective, calibrated exactly against Bach, the index marks it not ear-gated, and Bob's
+fault lies outside the ruled kind and pre-dates it (the §5.1 item 2 principle: a fault another
+item's scope owns does not count against this one). **OPEN, and the next W4 question for the
+operator:** the goal's third clause -- strong-beat octave doubling beyond Bach's per-piece rate --
+has no predicate or price. Its sources are at least two: the seats, and entries whose subject and
+countersubject OPEN on an octave (the duetto read: "each new key's first downbeat is its fifth
+doubled at the octave"), which is the subject library's and belongs with the W7 ranking.
+
 ### W5 — Register continuity across spans  *(F5; the register-authority drain, own sessions)*
 
 **Goal.** The hands keep a plan across entry/episode seams; no span seats its register alone.
