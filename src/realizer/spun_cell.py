@@ -15,9 +15,7 @@ it from the figure that day (option 2, quoted in `_cell_positions`): snapping a 
 cell flattened the subject into a chord-tone arpeggio and collided adjacent notes into a
 stutter. What survives is ONE clause of it -- `spin_bar_figure` snaps a note that is on a
 STRONG beat and at least a sixteenth long (``PIECE_VERTICAL_MIN_DURATION``, lowered from the
-eighth on 2026-08-19), on the device_schedule elaboration path alone. A SECOND rule sits beside
-it and is not this module's: the note that sounds LONG takes a consonance (#0508, operator ruling
-2026-09-21) -- ``spun_long_note``, one pass over each chord window's assembled figure.
+eighth on 2026-08-19), on the device_schedule elaboration path alone.
 
 That clause is structurally inert on the running figure, which is why the module docstring
 said otherwise for 71 days and #0404 took three sessions to localise. A statement opening is
@@ -82,10 +80,6 @@ _CHROMATIC_PCS: int = 12
 # this cushion keeps a rotated anchor's whole cell born in compass.
 _ROTATION_OCTAVES: tuple[int, ...] = (-1, 0, 1)
 _SNAP_CUSHION: int = 2
-# The diatonic displacements a snap tries, nearest first, a tie going to the note ABOVE, never
-# past a third -- so the cell's shape is essentially kept. ONE order for both of the figure's
-# snaps: the strong-beat chord-tone snap here and the long-note consonance (`spun_long_note`).
-SNAP_SEARCH: tuple[int, ...] = (0, 1, -1, 2, -2, 3, -3)
 # Where the bar's rotation OPENS, as a diatonic offset from the seated root, by which voice the
 # figure is. The ROOT belongs to the lower voice and to it alone: two voices both opening on the
 # root sound a bare octave, and `_consonance_rank` rightly ranks that under a third/sixth, so an
@@ -277,8 +271,8 @@ def _snap_to_chord_tone(*, pos: int, base_pos: int, offsets: frozenset[int]) -> 
     chord tone; elaboration_rhetoric.md #1). *offsets* comes from ``chord_snap_offsets``, so
     on a seventh chord the seventh IS a landing place and the rule is satisfied rather than
     loosened. At most a third away, so the cell's shape is essentially kept. Deterministic
-    (A005): the search order (``SNAP_SEARCH``) breaks ties toward the note above."""
-    for delta in SNAP_SEARCH:
+    (A005): the search order (0, +1, -1, ...) breaks ties toward the note above."""
+    for delta in (0, 1, -1, 2, -2, 3, -3):
         if (pos + delta - base_pos) % _DIATONIC_DEGREES in offsets:
             return pos + delta
     return pos
@@ -305,9 +299,7 @@ def spin_bar_figure(
     (elaboration_rhetoric.md #1) that keeps the held support consonant, so the support never falls
     back to a dissonant chord tone (an unprepared strong-beat clash, R015; 'fallback is a sin'). It
     touches ONLY the accented notes -- the notes off the beat keep the subject's literal contour
-    (operator 2026-07-13: snapping the FAST notes flattened the subject). The note that sounds LONG
-    off the beat is the other rule's (`spun_long_note`, #0508), applied after this one to the whole
-    window.
+    (operator 2026-07-13: snapping the FAST notes flattened the subject).
 
     It carries the OFFSETS rather than a `snap_strong` flag so the snap cannot run without the chord
     it snaps to: the caller that wants the rule must supply the harmony that defines it, and there is

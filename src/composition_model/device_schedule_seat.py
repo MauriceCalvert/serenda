@@ -144,8 +144,10 @@ def companion_admits(
 
       **Untested hypothesis, offered for measurement and NOT to be built on assertion:** what Bob
       reports missing may be a second RHYTHM, not a second contour -- he heard *"two interleaved
-      strands at semiquaver speed"*, one undifferentiated surface. `sequence_cell`, `invert_cell`
-      and the derived run all keep the source's rhythm note for note, and `_figure_slots` excludes
+      strands at semiquaver speed"*, one undifferentiated surface. `invert_cell` and the derived
+      run (`step_run`) keep the source's rhythm note for note -- as does the realizer's rosalia,
+      which is how a cell is sequenced (there is no `sequence_cell`; `retrograde_cell` reverses the
+      durations, a rhythm change only where they are not palindromic) -- and `_figure_slots` excludes
       the climax and liquidation panels so `diminish_cell` and `augment_cell` never touch a
       scheduled bar -- but `subdivide_cell` (which its own docstring calls the corpus-idiomatic
       rhythm enrichment) and `ornament_cell` DO change rhythm and are unexplored here. Before any

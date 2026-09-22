@@ -141,7 +141,7 @@ def render_spun_span(
         for window in windows:
             fig_notes, sup_notes, prev_sup_pos = _spin_window(
                 frame=frame, bar=bar, bar_length=bar_length, window=window, windows=windows,
-                prev_sup_pos=prev_sup_pos, seam=seam, prior=tuple(raw[roles.fig_voice]))
+                prev_sup_pos=prev_sup_pos, seam=seam)
             raw[roles.fig_voice].extend(fig_notes)
             raw[roles.walk_voice].extend(sup_notes)
             seam = bar_spun_carry(
@@ -164,13 +164,11 @@ def render_spun_span(
 def _spin_window(
     *, frame: _SpanFrame, bar: int, bar_length: Fraction, window: ChordWindow,
     windows: tuple[ChordWindow, ...], prev_sup_pos: "int | None", seam: SpunCarry,
-    prior: tuple[RawNote, ...],
 ) -> tuple[list[RawNote], list[RawNote], int]:
     """One chord window: seat its chord, spin the figure over it, and call the second voice on it.
     A whole-bar window takes the bar-clock path exactly (the figure's ``window`` is then None). The
     bar's EARLIER windows go to the figure with their seats, where a statement crossing into this one
-    began (the B3 refit). ``prior`` is the figure voice's notes earlier in the span (#0508's
-    literal-repeat guard)."""
+    began (the B3 refit)."""
     spec, roles, slot = frame.spec, frame.roles, window.slot
     bar_start: Fraction = (bar - 1) * bar_length
     bar_end: Fraction = bar * bar_length
@@ -180,7 +178,7 @@ def _spin_window(
         spec=spec, cell=frame.cell, fig_base=fig_base, up=frame.up, down=frame.down,
         fig_inst=frame.fig_inst, bar=bar, bar_start=bar_start, bar_end=bar_end,
         metre=frame.metre, pos_midi=frame.pos_midi, figure_is_bass=not roles.fig_is_upper,
-        slot=slot, opens_on_root=frame.opens_on_root, prior=prior,
+        slot=slot, opens_on_root=frame.opens_on_root,
         window=None if whole else (window.win_start, window.win_end),
         earlier=tuple((w, _seat(frame=frame, bar=bar, slot=w.slot)[0])
                       for w in windows if w.win_end <= window.win_start),

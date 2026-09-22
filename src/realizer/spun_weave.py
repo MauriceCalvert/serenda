@@ -13,8 +13,7 @@ loses exactly on the hard chords (measured 2026-08-26: all seven residual
 A dissonant quality tone belongs UNACCENTED -- the seventh/dim-fifth as an idiomatic
 passing/arrival tone -- so the weave never touches a strong beat (R015's scope), never the
 bar's opening note (the Stage-2 opening contract: root for a bass figure, third for an
-upper one), never a note that sounds LONG (#0508: the long note takes the consonance, the
-quick note may take the clash), and moves the nearest eligible note by the least displacement. The two failed
+upper one), and moves the nearest eligible note by the least displacement. The two failed
 Stage-3 attempts (the 2026-08-25 handoff) both rewrote STRONG beats and broke the
 figure<->second-voice contract; this is the complement they left untouched.
 
@@ -115,19 +114,18 @@ def _guarded(*, out: list[RawNote], idx: int, target: int, pc: int, slot: Harmon
     return (disp, tie, env, -onset, idx, target)
 
 
-def _best_candidate(*, out: list[RawNote], woven: set[int], held: frozenset[int], pc: int,
-                    degrees: list[int], slot: HarmonicSlot, base_pos: int,
-                    metre: tuple[int, int], pos_midi: PosMidi, lo: int, hi: int,
-                    figure_is_bass: bool, inst_low: int, inst_high: int) -> "tuple | None":
+def _best_candidate(*, out: list[RawNote], woven: set[int], pc: int, degrees: list[int],
+                    slot: HarmonicSlot, base_pos: int, metre: tuple[int, int],
+                    pos_midi: PosMidi, lo: int, hi: int, figure_is_bass: bool,
+                    inst_low: int, inst_high: int) -> "tuple | None":
     """The minimal ranking tuple over every eligible (note, realization) pair for one owed
-    tone -- a non-opening note (never index 0), attacked on a WEAK onset, not one that sounds
-    LONG (*held*), inside the slot's own window (a sub-bar slot weaves only its own half), at
-    most one weave per note; the two nearest position-realizations of each sounding degree are
-    offered to `_guarded`."""
+    tone -- a non-opening note (never index 0), attacked on a WEAK onset, inside the slot's
+    own window (a sub-bar slot weaves only its own half), at most one weave per note; the
+    two nearest position-realizations of each sounding degree are offered to `_guarded`."""
     best: "tuple | None" = None
     for idx in range(1, len(out)):
         onset = out[idx][0]
-        if idx in woven or idx in held or not slot.start <= onset < slot.end:
+        if idx in woven or not slot.start <= onset < slot.end:
             continue
         if is_strong_beat_onset(onset=onset, metre=metre):
             continue
@@ -147,16 +145,10 @@ def _best_candidate(*, out: list[RawNote], woven: set[int], held: frozenset[int]
 def weave_quality_tones(
     *, notes: list[RawNote], slot: HarmonicSlot, base_pos: int, metre: tuple[int, int],
     pos_midi: PosMidi, figure_is_bass: bool, inst_low: int, inst_high: int,
-    held: frozenset[int],
 ) -> list[RawNote]:
     """One bar's figure notes with the slot's still-unstated quality tones woven onto weak
     onsets -- or byte-identical where the slot is a plain triad, the figure already states
-    them, or no candidate passes the guards (`_best_candidate` / `_guarded`).
-
-    *held* are the indices of the notes that sound LONG (`spun_long_note.long_indices`), which
-    the weave leaves alone: a woven seventh or diminished fifth is the clash, and the note the ear
-    holds takes the consonance (#0508, operator ruling 2026-09-21). Empty for a figure of one note
-    value, which weaves exactly as before."""
+    them, or no candidate passes the guards (`_best_candidate` / `_guarded`)."""
     quality: frozenset[int] = quality_tone_pcs(chord_pcs=slot.chord_pcs, root_pc=slot.root_pc)
     if not quality or len(notes) < 2:
         return notes
@@ -184,8 +176,7 @@ def weave_quality_tones(
     woven: set[int] = set()
     for pc in sorted(owed):
         best: "tuple | None" = _best_candidate(
-            out=out, woven=woven, held=held, pc=pc,
-            degrees=[d for d, p in reached.items() if p == pc],
+            out=out, woven=woven, pc=pc, degrees=[d for d, p in reached.items() if p == pc],
             slot=slot, base_pos=base_pos, metre=metre, pos_midi=pos_midi, lo=lo, hi=hi,
             figure_is_bass=figure_is_bass, inst_low=inst_low, inst_high=inst_high)
         if best is None:

@@ -739,10 +739,19 @@ wrong -- those cells were mined from Bach at some point -- but the provenance cl
 `motion_preludes_cells.yaml` makes about itself is false, and the pool is not what its slice says.
 
 **Why it is not fixed here.** Re-promoting is `tools/corpus/build_prelude_cells.py --slice
-preludes` from the main checkout against the corpus DB, and it would change the drawn figure of
-every prelude. That is ear-gated, and it is a different change from the one in flight.
+preludes`, and it would change the drawn figure of every prelude. That is ear-gated, and it is a
+different change from the one in flight. [Corrected 2026-09-23: this said the promotion runs "from
+the main checkout against the corpus DB". It does not -- the tool reads the committed
+`data/mined/preludes/cell_vocabulary.yaml` and nothing else ("no RNG, no DB", its own docstring),
+so it runs in any worktree; #0508's 2026-09-22 corpus section ran it read-only there and got 8
+cells.]
 
-**AND THE CAUSE OF THE HALVING IS NOT ESTABLISHED -- do not assume the obvious one.** Checked
+**THE CAUSE OF THE HALVING IS `b5c6baace` (2026-09-19), NOT `924f55268`** [corrected 2026-09-23;
+this paragraph said the cause was not established]. `git show <sha>:data/mined/preludes/
+cell_vocabulary.yaml` counts **46 rows at `b5c6baace^`, 22 at `b5c6baace`, 21 at `924f55268`**:
+fingerprints Step 0 re-mined the four slices on the 2026-09-17 corpus and took the vocabulary 46 ->
+22, and #0523's re-mine then took it 22 -> 21. The paragraph below, kept as it was written, is the
+check that correctly cleared `924f55268` of the 46 -> 21 and then stopped looking. Checked
 2026-09-22 and the obvious hypothesis FAILED. `924f55268` (#0523's re-mine) states its own
 falsifiable gate -- *"exactly two classes of number may move: BWV 873 C# major -> C# minor, and the
 ruled solo-string exclusion"* -- and its decomposition says the 96-vs-102 diff is **only the six
@@ -751,10 +760,13 @@ a drop of twenty-five, and `cell_vocabulary.yaml` is one row per source movement
 distinct sources). The excluded cells the pool still carries are BWV 999, 850, 872, 939, 855, 865 --
 **keyboard works, not solo strings**, so they did not leave by the ruled exclusion either.
 
-So something besides the ruled change narrowed this vocabulary, and nobody has found it.
-`src/analysis/device/prelude_suitability.py` is the obvious next place to look. **Establish the
-cause before re-promoting**: a re-promotion that silently inherits an unexplained narrowing is
-exactly the trap this file keeps recording, and the ear cannot tell you where 25 movements went.
+So something besides the ruled change narrowed this vocabulary -- `b5c6baace`'s re-mine, per the
+correction above. WHICH rule inside that re-mine dropped the 24 movements is still unread (its own
+message records the slice re-mined, not the vocabulary's fall); the file's own `excluded` meta
+moved from `{through-composed: 50}` (corpus stamp 2026-08-03) to `{no admissible figure bars: 6,
+through-composed: 69}` (2026-09-21), so the new admission floor and the rebuilt corpus are the two
+suspects. **Read that before re-promoting**: a re-promotion that silently inherits an
+unexplained narrowing is exactly the trap this file keeps recording.
 
 **It bears on #0404/#0415 and on anything that measures the pool.** Every variety and survivor
 count taken against `motion_preludes_cells.yaml` -- including this session's -- describes the

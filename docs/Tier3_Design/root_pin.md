@@ -327,21 +327,12 @@ two failures touched:
 - **The weave** (`realizer/spun_weave.py`, applied in `spun_bar._bar_fig_notes` on the elaborate
   path): after the cell is spun (rotation or rosalia), each **quality tone the bar's slot owes**
   (`quality_tone_pcs` — a seventh, a dim/aug fifth) that the figure did not sound **takes one WEAK
-  onset**: the eligible note (weak attack, never the bar's first note, never a note that sounds
-  LONG -- #0508, 2026-09-22, below -- inside the slot's window) nearest an octave-realization of the
-  owed tone is moved onto it. Minimal displacement (≤ a fourth),
+  onset**: the eligible note (weak attack, never the bar's first note, inside the slot's window)
+  nearest an octave-realization of the owed tone is moved onto it. Minimal displacement (≤ a fourth),
   a stutter guard against equal neighbours, spelled-compass bounds, and the bar's register envelope
   may widen only on the figure's free side (away from the second voice) or by ≤ 2 semitones toward
   it. Ranked: displacement, then a step-tie to a neighbour (the passing/neighbour idiom), then
   envelope discipline, then the later onset (the seventh leans toward the chord change).
-- **Why never a long note (#0508, operator ruling 2026-09-21: "the note that sounds long takes the
-  consonance; the quick flick may take the clash")**: a woven seventh or diminished fifth IS the
-  clash, and on BWV 922's `1/16 3/16` cell in a half-bar window the held 3/16 was the only weak
-  onset, so the weave was laying a sustained tritone exactly where the ear listens. Before the
-  weave, `spun_long_note` puts every long note on a chord tone consonant with the bass under it;
-  the weave then decorates only the quick notes, and a tone with no quick weak onset left stays
-  owed (`chord_not_stated`, a warning). Measured on `prelude --affect klage` 1001-1020: the six
-  pieces whose head has a long note gain 12 such warnings and lose 2; no error moves.
 - **Why weak onsets are correct, not a compromise**: the dissonant quality tones idiomatically sit
   unaccented (the model above says exactly this), R015 polices strong beats only, and the strong
   beats stay literal per the 2026-07-13 ruling (no flattening the subject). One moved note per owed

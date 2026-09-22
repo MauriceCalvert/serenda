@@ -29,11 +29,10 @@ def _slot(*, root_pc: int, chord_pcs: frozenset[int],
         chord_pcs=chord_pcs, raised_natural_pcs=raised, is_dominant_prep=False)
 
 
-def _weave(notes: list[RawNote], slot: HarmonicSlot, *, base_pos: int,
-           held: frozenset[int] = frozenset()) -> list[RawNote]:
+def _weave(notes: list[RawNote], slot: HarmonicSlot, *, base_pos: int) -> list[RawNote]:
     return weave_quality_tones(
         notes=notes, slot=slot, base_pos=base_pos, metre=_METRE, pos_midi=_PM,
-        figure_is_bass=False, inst_low=36, inst_high=84, held=held)
+        figure_is_bass=False, inst_low=36, inst_high=84)
 
 
 # One 4/4 bar in the running shape the spun cell tiles: quarters on the strong beats,
@@ -70,19 +69,6 @@ def check_an_altered_seventh_takes_one_weak_onset():
         f"the weave must land E4 on A4 (natural 69, degree 6); got {out[4]}")
     assert [out[i] for i in (0, 1, 2, 3, 5)] == [_RUN[i] for i in (0, 1, 2, 3, 5)], (
         "everything but the one woven note must be byte-identical")
-
-
-def check_the_weave_leaves_a_long_note_alone():
-    """THE REJECT FIXTURE for #0508's weave clause: the note that sounds LONG takes the
-    consonance, so an owed seventh -- a clash -- must go to another weak onset. The same C7 bar
-    as above, with its winner (index 4) held: the weave must leave index 4 byte-identical and
-    still discharge the seventh on exactly one OTHER note. Fails if `held` is not read."""
-    slot = _slot(root_pc=0, chord_pcs=frozenset({0, 4, 7, 10}), raised=frozenset({9}))
-    out = _weave(list(_RUN), slot, base_pos=28, held=frozenset({4}))
-    assert out[4] == _RUN[4], f"a held note was woven: {out[4]}"
-    moved = [i for i in range(len(_RUN)) if out[i] != _RUN[i]]
-    assert len(moved) == 1 and out[moved[0]][2] % 12 == 9, (
-        f"the seventh must still land on one other weak note (natural A); moved {moved}")
 
 
 def check_a_diatonic_seventh_takes_one_weak_onset():

@@ -35,7 +35,6 @@ from realizer.spun_cell import (
 from realizer.spun_refit import refit_tail, spanning_statement
 from realizer.spun_rosalia import spin_bar_ascend, spin_bar_descend
 from realizer.spun_elaboration import bar_rhythm_cell
-from realizer.spun_long_note import long_indices, sounding_bass, take_the_consonance
 from realizer.spun_weave import weave_quality_tones
 from register.skeleton import PosMidi
 
@@ -65,7 +64,6 @@ def _bar_fig_notes(
     *, spec: FigurationSpec, cell, fig_base: int, up: int, down: int, fig_inst,
     bar: int, bar_start: Fraction, bar_end: Fraction, metre: tuple[int, int], pos_midi,
     figure_is_bass: bool, slot: HarmonicSlot, opens_on_root: bool = False,
-    prior: tuple[RawNote, ...],
     window: "tuple[Fraction, Fraction] | None" = None,
     earlier: "tuple[tuple[ChordWindow, int], ...]" = (),
 ) -> list[RawNote]:
@@ -102,12 +100,7 @@ def _bar_fig_notes(
     or None for the whole bar, which is every bar of a bar-clock piece and builds exactly as before.
     A statement that STARTS inside the window opens on the window's chord; the tail of one that began
     in an EARLIER window (``earlier``: the bar's earlier windows, each with its figure seat) is that
-    statement's literal continuation re-fitted onto this chord (`_refitted_tail`).
-
-    On the elaborate path the window's assembled figure then takes the LONG-NOTE rule (#0508,
-    `spun_long_note`): every note that sounds long lands on a consonance with the bass under it,
-    before the weave (which leaves those notes alone) and before the second voice seats. ``prior``
-    is this voice's notes earlier in the span, the history that rule's literal-repeat guard reads."""
+    statement's literal continuation re-fitted onto this chord (`_refitted_tail`)."""
     # The derivation-identity pin (anchor_bar): an echo/sequence/recall keys its
     # bar-dependent decisions (rhythm relief, rotation-arch parity) off its SOURCE bar,
     # so the derivation relationship renders audibly (operator 2026-07-21). None (every
@@ -132,23 +125,17 @@ def _bar_fig_notes(
         fig = _refitted_tail(
             bf=bf, begun=begun, earlier=earlier, slot=slot, fig_base=fig_base, window=window) + fig
     if not spec.elaborate:
-        # The long-note rule and the weave are device_schedule scope (`elaborate`, root_pin.md
-        # Stage 3), the same seam that gates the strong-beat snap above and the second voice's
-        # quality bias: a non-elaborate genre keeps its byte-identical figure.
+        # The weave is device_schedule scope (`elaborate`, root_pin.md Stage 3), the same seam
+        # that gates the strong-beat snap above and the second voice's quality bias: a
+        # non-elaborate genre keeps its byte-identical figure.
         return fig
-    shortest: Fraction = min(bf.cell.durations)
-    fig = take_the_consonance(
-        notes=fig, shortest=shortest, slot=slot, base_pos=fig_base, pos_midi=pos_midi,
-        under=sounding_bass(slot=slot, figure_is_bass=figure_is_bass), prior=prior, metre=metre,
-        inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high)
     # The slot's owed quality tones (a seventh, a dim/aug fifth) take one WEAK figure onset
     # each, BEFORE the second voice seats against these notes -- statement by construction,
-    # never a post-checker repair (spun_weave, root_pin.md Stage 3) -- and never a long note.
+    # never a post-checker repair (spun_weave, root_pin.md Stage 3).
     return weave_quality_tones(
         notes=fig, slot=slot, base_pos=fig_base, metre=metre, pos_midi=pos_midi,
         figure_is_bass=figure_is_bass,
         inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high,
-        held=long_indices(notes=fig, shortest=shortest),
     )
 
 

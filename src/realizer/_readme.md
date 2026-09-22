@@ -33,11 +33,6 @@ freely.
   window opens inside a statement of the spun figure, the statement's tail is re-fitted onto the new
   chord strand by strand (`spun_refit.py`), and the moving peer's first onset there is a line onset
   onto that chord (`spun_peer_change.py`) -- the prelude break plan's B3 refit.
-- `spun_long_note.py` -- the note that sounds LONG takes the consonance (#0508, operator ruling
-  2026-09-21). On the elaborate path, one pass over each chord window's assembled figure: a note
-  longer than its statement's shortest value snaps to the nearest chord tone consonant with the
-  bass sounding under it (the root when the figure runs above), declining any target that would
-  mint a checker `literal_repeat`; the quality-tone weave (`spun_weave`) leaves those notes alone.
 
 **The companion / line-engine socket**
 

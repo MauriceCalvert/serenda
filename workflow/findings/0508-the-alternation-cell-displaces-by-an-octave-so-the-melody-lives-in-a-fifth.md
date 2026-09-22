@@ -329,6 +329,13 @@ so the currency conjunct passes on an unchanged multiset, and `is_bland` is Fals
 rank keeps it. So a rhythm-phase companion is reachable TODAY for this head, without touching the
 gate. That is the cheapest available experiment and nobody has run it.
 
+**[Corrected 2026-09-23: the experiment above is REFUTED by reading, and needs no run.** The
+multiset is unchanged but the MODE is not: `cell_currency` takes `Counter(durations).most_common(1)`,
+and on a tie that returns the value encountered FIRST. The head `[1/16, 3/16, 1/16, 3/16]` is a
+2-2 tie, so its mode is 1/16 (currency `16th`); its retrograde `[3/16, 1/16, 3/16, 1/16]` has mode
+3/16, which is at `_CURR_8TH_CEIL` and bins `other`. The currency conjunct therefore REFUSES the
+retrograde of this head, and no rhythm-phase companion is reachable for it today.]
+
 **A latent defect found while verifying, not yet reached by any caller.** `can_subdivide` tests the
 SUBJECT lattice floor (`cell.durations[-1] >= _GRID_UNIT * 2`, `_GRID_UNIT = 1/16` from
 `sg_constants_tables.SLOTS_PER_WHOLE_NOTE = 16`), and `subdivide_cell` then halves that last note.
@@ -581,7 +588,7 @@ read-only into a scratch file, not written: `build_prelude_cells.py --slice prel
 today's 21-row vocabulary yields **8 cells**, against the 37 the live
 `data/grammars/device_schedule/motion_preludes_cells.yaml` carries, and **BWV 922's `(-7, 7, -7)`
 is not among them** -- 922 is absent from the current vocabulary entirely, because the soprano-only
-ruling (2026-08-16) is what admitted that left-hand broken octave in the first place. So the cell
+ruling (2026-08-16) is what excluded that left-hand broken octave in the first place. So the cell
 Bob refused is a survivor of the pre-soprano-only, pre-rebuild generation. **This is NOT new and is
 NOT filed**: `workflow/todo.md` § *"THE PRELUDE FIGURE POOL IS 81% STALE"* already carries the
 staleness and its unregistered red test
@@ -633,11 +640,15 @@ patch recipe (C/1000, Am/1001, Bb/33, G/7, Dm/512):
   TOTAL 0 of 1920 notes moved = 0.00%   pieces bit-identical: 5 of 5
 ```
 
-**Zero. Not a small number -- zero, and provably so rather than by luck.** Every verb in
-`cell_derivations.derived_companions` preserves the head's duration sequence note for note
-(`inv`, `retro`, `run+`, `run-`, `lift`, `drop` never touch `durations`; `sub+`/`sub-` split one
-note and keep the span). A period test is a test ON the duration sequence. So no derivation the
-engine can draw today can reach the new term at all, and the admissible set is identical for every
+**Zero. Not a small number -- zero, and provably so rather than by luck.** [Corrected
+2026-09-23: this paragraph first said every verb in `derived_companions` preserves the head's
+duration sequence note for note. That is false -- `retro` REVERSES the durations and `sub+`/`sub-`
+append a note and halve the last -- and it is not why the count is zero.] The zero is
+`is_tiling`'s LENGTH arithmetic: it is true only when the longer duration sequence is the shorter
+stated k >= 2 times, so equal lengths are never a tiling, and every derivation but the
+subdivisions keeps the head's length n (`inv`, `retro`, `run+`, `run-`, `lift`, `drop`), while a
+subdivision has n + 1 notes, never a multiple of n for n >= 2. So no derivation the engine can
+draw today can reach the new term at all, and the admissible set is identical for every
 head in both committed pools -- measured, 0 newly admitted over `motion_preludes_cells.yaml`'s 37
 cells and `preludes_cells.yaml`'s 21, every cell taken as a head against every derivation offered.
 
@@ -760,3 +771,140 @@ derivations the gate actually refuses -- is cheaper than the corpus mine that pr
 unreachable, the admissible set is mostly `inv` / `retro` / `run+` / `run-`, and Bob's *"the head
 inverted ... that is the entire vocabulary"* is a fact about the VERB LIST, not about the gate. The
 three composed here drew `run-`, `run+` and `inv`.
+
+## 2026-09-23 -- HALF ONE REBUILT from the ruling, screened error-clean, REFUSED by blind Bob 3/3, REVERTED
+
+Worked unattended under the orchestrating session's 2026-09-22 rulings on the two forks
+`a2a4179b9` stopped on: **(A)** the snap declines a target that would make a statement a literal
+repeat (the checker's `literal_repeat`, an ERROR); **(B)** consonance is with the bass that SOUNDS,
+not the slot's chord tones. Rebuilt, not revived: `a2a4179b9` was read for its two stops, nothing
+was cherry-picked. `disposition` does not move -- the orchestrator decides it.
+
+**The build is preserved at `f7632c344` and reverted by the commit after it** on `s/f0508-snap`,
+so the measured change has a durable sha and the branch tip carries none of it.
+
+### What was built (`f7632c344`)
+
+* `realizer/spun_long_note.py` -- one pass over each chord window's ASSEMBLED figure (the re-fitted
+  tail and the statements that start in it), elaborate path only, after both strong-beat snap sites
+  and before the weave and the second voice. A note is LONG when it is longer than its statement's
+  shortest value and at least the 1/16 vertical floor, so a uniform figure is byte-identical (the
+  2026-07-13 ruling). A long note snaps, in the strong-beat snap's own order (hoisted as
+  `spun_cell.SNAP_SEARCH`, never past a third), to the nearest chord tone CONSONANT with the bass
+  under it -- the slot root when the figure runs above, every chord tone when the figure is the bass.
+* (A): a target is declined when it adds a hard loop to the voice's span stream, judged by the
+  checker's own `checker.repetition.find_loops(hard=True)`; with none left the note keeps its pitch.
+* (B) ON THIS PATH: the spun snap never sees a pedal slot -- a pedal block is the `pedal` family,
+  F.arpeggio over `realize_span`, and carries no spun cell. So the rule took the sounding-bass pitch
+  class as its input (a pedal being a bass that is not the slot root, pinned in the tests) and the
+  spun caller passed the planned root. **Seed 1001 bar 31 on today's master is not a pedal bar**: the
+  slot is V of G minor and the moving peer holds its root, D2, for the bar.
+* `spun_weave` took `held` and never wove an owed seventh or diminished fifth onto a long note --
+  in 1001's 2/4 half-bar windows the held 3/16 was the ONLY weak onset, so the weave had been
+  laying a sustained tritone there (base b2 F5 over vii0 of C minor, b4 D#5 over A-C-Eb).
+* Reject fixtures: the third identical group refused (A), a slot chord tone a fourth over the
+  sounding bass moved (B), the seventh a chord tone but no consonance, the uniform figure, the floor;
+  and a weave fixture that fails if `held` is not read.
+
+### The prediction, and how it held
+
+Written before composing (`prediction.md` in the session scratch): the 14 uniform-head seeds
+bit-identical, the six mixed-head seeds (1001 and 1010 on BWV 922, 1007 and 1020 on 872, 1012 on
+863, 1018 on 924a) moving, and named bars. **Every one held**: 14 of 14 bit-identical; 1001 b2
+`F5 -> D5`, b4 `D#5 -> C5`, b8 `G#4 -> F4`, b31 `F#4 G4 A4 A#4 -> F#4 A4 A4 A4`; 1018 b22
+`A5 -> B5`, `F5 -> E5`, and b23 `C6 -> D6` with group 4's `A5 -> G5` -- (A) firing, because B5 made
+the third identical `D5 F5 B5` group. No surprise, so no hard stop on that count.
+
+### The screen (`prelude --affect klage` 1001-1020, `--workers 2`, `--no-pdf --no-annotate --mechanical`)
+
+| tree | error-clean | errors |
+|---|---|---|
+| base (the clean tree, composed in this worktree before any edit) | **18 / 20** | 1007, 1015 `unwarranted_chromatic` |
+| + half one | **18 / 20** | the same two, the same bars |
+
+No seed went clean -> errored. `chord_not_stated` warnings **+12 / -2** (1001 13 -> 21, 1010 3 -> 6,
+1012 8 -> 9; 1018 11 -> 10, 1020 1 -> 0): the quality tones the weave used to lay on the held note
+had nowhere else to go. E011 screen (`tools/probe_notes_moved.py`): **202 of 6599 notes moved,
+3.06%**, 14 of 20 pieces bit-identical, no note-count change. (E011's bar did not apply -- a listener
+named the fault -- and was cleared anyway.)
+
+### BOB, blind, three reads -- NO, NO, NO, each naming a fault this build CREATES
+
+Fed only `bob.md` and a `.note` under a neutral name; told nothing of the change.
+
+* **1001 (piece A): "the piece has a rhythm but no line."** *"In 49 of those beats the cell is one
+  pitch dropped an octave. In 5 more it is one pitch struck twice."* He names bars 11-12 (*"each goal
+  note stutters (F5 three times, then B-flat5 three times), re-struck a semiquaver apart, which is a
+  hiccup rather than a figure"*) and 29-32 (*"the top is then pinned to A4, struck six times in three
+  bars"*) -- both the snap's own output on the `run+` companion `(1, 1, 1)`, whose long notes are a
+  step from the flicks either side. And *"whole bars come back unchanged: 2=5"*: bar 2 equals bar 5
+  only because the build removed the woven F5.
+* **1018 (piece B): "the note the ear follows keeps sounding against a 7th, a 9th or a bare 4th."**
+  *"The treble spells one chord per beat, and its longest, highest note of each figure falls on the
+  half-beat. The bass's passing eighths fall on that same half-beat."* Bar 23: *"a major 9th, a major
+  7th and a major 9th"* above the bass -- the first of those is the build's own `D6` over the peer's
+  `C3`, where the base's `C6` was an octave.
+* **1020 (piece C): the held notes are the bass's pitch.** *"In 7 of the 8 half-bars in bars 13 and
+  15-17, the top's held note is the bass's own pitch, two or three octaves up ... Each chord flashes
+  past in two sixteenths and then fades to a bare octave."* Bars 13, 15-17 are bars the build moved.
+  (His biggest fault, bars 18-23's locked sixths, is the `spun_parallel` texture, untouched here.)
+
+Bob's refusal ends the change: **reverted.**
+
+### Diagnosis -- why snapping the long note cannot deliver the ruling on this path
+
+1. **"The bass that sounds" does not exist yet when the figure is snapped.** `render_spun_span`
+   seats the second voice AFTER the figure and against it; the moving peer (`spun_dialogue`, 258 of
+   the 20 pieces' 305 spun realisations in the base traces) ranks consonance only at its OWN attacks
+   and admits stepwise passing tones on weak eighths -- which, for BWV 924a's `1/16 1/16 1/8` groups,
+   is exactly where every long note starts. The root proxy (B) therefore made the long note
+   consonant with a bass that was not sounding (1018 b23), and where the bass DID sound the root, it
+   put the held note on the bass's own pitch class (1020's bare octaves). Consonance with what
+   sounds is a property of the PAIR, and the pair is decided in two places in the wrong order.
+2. **A per-note snap cannot make a line.** On 922's octave cell the long note IS the flick's octave,
+   so making it consonant restores one pitch per beat -- Bob's answer to the finding's own
+   question, *"find out whether there is a melody under the glitter"*: under this cell there is not.
+   On the stepwise `run+` companion the nearest consonance is the neighbouring flick's pitch, so the
+   snap re-strikes it.
+
+**What a rebuild would have to settle, stated as analysis, not proposed as the next step:** the
+long note and the second-voice note under it must be decided TOGETHER -- the second voice reading
+the figure's long notes (not only its own strike onsets) or the two chosen as a pair -- and the
+figure's long note must stay part of a line, which a nearest-consonance snap of an octave or
+stepwise cell cannot give. The companion `run+` shows the second half: its long notes are
+non-chord tones by construction, and re-anchoring the statement (flick on the passing tone, long on
+the chord) is a different rule from snapping.
+
+### Half-two residue: does Bach's second figure form its own BLOCK? -- measured, not built on
+
+Read-only from `canonical.db` through the inventory's own readers (`slice_rows` ->
+`movement_shapes` -> `ranked_figures`' key), no artefact written. For each of the 21 movements
+with a first figure, the bars of figure 1 and figure 2, and the runs of figure 2 against figure 1:
+
+| second figure in >= | n | ONE block | wholly bar-by-bar alternating | fewer runs than a random order | median runs / random-order expectation |
+|---|---|---|---|---|---|
+| 1 bar | 21 | 4/21 (three are a single bar; BWV 930's is three bars) | 3/21 | 12/21 | 0.69 |
+| 4 bars | 17 | **0/17** | **3/17** (BWV 869, 872, 887) | 11/17 | 0.68 |
+| 8 bars | 7 | **0/7** | **0/7** | 6/7 | **0.42** |
+
+**Neither.** Bach's second figure never forms one block of its own and only rarely alternates bar
+by bar: it comes in SEVERAL short clumps interleaved with the first (typically 2-4 runs of 2-5
+bars, e.g. BWV 848 `[4, 4, 4]`, 810 `[3, 4, 5]`, 807 `[2, 2, 2]`), and the more it tiles the more it
+clumps (0.42 of a random order's run count at floor 8). 71 of the 132 second-figure bars at floor 4
+have a second-figure bar next to them. What our block-scoped companion (`phase_figure_slots`)
+produces against this is NOT measured here.
+
+### The pool, recorded only (not changed)
+
+* 13 of 37 live `motion_preludes_cells.yaml` cells have mixed durations -- the population half one
+  touches; 14 of this screen's 20 seeds draw a uniform head and are untouched by any long-note rule.
+* The staged vocabulary's fall 46 -> 21 has a known cause, recorded in `workflow/todo.md`:
+  `b5c6baace` (2026-09-19) took it 46 -> 22, `924f55268` 22 -> 21. Re-promotion needs no DB
+  (`build_prelude_cells.py` reads the committed vocabulary). The pool and its red provenance test
+  were not touched.
+
+### What is left
+
+* Half one is unbuilt at the branch tip. Any rebuild answers the diagnosis above first.
+* Half two's residue (*"one figure, never varied"*) is unchanged; the contiguity measurement is the
+  new corpus fact for it.
