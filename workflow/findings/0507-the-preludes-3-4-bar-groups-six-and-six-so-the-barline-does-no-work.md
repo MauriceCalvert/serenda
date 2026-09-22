@@ -301,3 +301,58 @@ unchanged.
 * When it is built, the measurement it owes is Bach's: in his own motion preludes, which chord
   degree falls on the downbeat and which on the half-bar quaver. The gap measurement above is the
   model for how to take it and for how a refuted answer is recorded.
+
+## THE OWED BOB READ, TAKEN 2026-09-22 -- and he does NOT repeat the 6+6 verdict
+
+The section above recorded that *"Bob has not read the piece built here"* and expected him to
+repeat 6+6, which would have been evidence for route 3. **He did not.** The piece reproduces
+exactly as recorded (`prelude Bb/33`, metre gate alone, **24 bars, 419 notes, 0 errors, 0
+warnings**), and blind, told only to say whether he can hear where the bar begins, he answered
+something sharper:
+
+> *"You can hear where the bar begins, but only because the chord changes there. **You cannot hear
+> the beat at all.** Re-bar this in 6/8, 3/8 or 12/16 and nothing audible is lost."*
+
+And he named the four missing things precisely, unprompted:
+
+1. **the figure's own period is an eighth**, dividing the bar into six equal units -- *"six units
+   cannot tell you whether you are in three or in six"*;
+2. **there is no accompaniment cell** -- roughly twenty different left-hand rhythms in twenty-four
+   bars; bars 1, 4 and 7 leave beat 2 unmarked entirely, bar 14 has two bass notes in the whole bar;
+3. **the harmonic rhythm is one chord per bar for all twenty-four bars, without a single
+   exception**, so there is no hypermetre either -- no two-bar or four-bar group is audible;
+4. **the downbeat is not an arrival**: the treble's downbeat note is the note the bar ends on
+   (bar 1 opens and closes on D, bar 4 on Bb).
+
+**This CONFIRMS the scope conclusion this finding already reached** and did not have the ear
+behind: (2) and (3) are the accompaniment and the harmonic rhythm, which this finding's own text
+places *"outside `data/mined/motion_preludes`, `device_schedule_cells` and `brief_resolver_metre`,
+which are this finding's whole scope."* The residual is confirmed out of scope by the ear, not
+merely argued out of scope by a session.
+
+**It also does not support route 3 as stated.** Route 3 is the degree-to-quaver mapping -- which
+chord degree lands on which pulse. Bob did not name it. He named the absence of a cadence and of
+an accompaniment as what teaches an ear where a downbeat is: *"cadence is what teaches an ear
+where a downbeat is."* Route 3 may still be true, but this read is not evidence for it.
+
+### What he named that this finding does NOT have, and it is his central fault
+
+> *"What you actually hear on top is that repeated pedal pitch, and its succession across the
+> piece -- F5, C5, D5, G5, F4, Eb4, C5, F5, Eb6, E5, G5, F#4, D5, E5, G5, D5, G5, C5 -- lurches by
+> sevenths and octaves with no shape whatsoever. **The audible top line of this piece has no
+> contour. That is the central fault and everything else is downstream of it.**"*
+
+That is a per-bar pedal pitch chosen bar by bar and never composed as a line. It is not the cell
+pool, not the metre gate and not the degree mapping. It belongs with the register/trajectory
+family, and it should be read beside `figure_register_trajectory` before anyone opens route 3.
+
+His inertness observation -- bars 17-22 carrying no new upper-voice material, six bars recycled
+from 2, 4, 5, 14 and 15 -- is the stamp-not-develop family (#0496, #0415), as already recorded.
+
+### One small thing worth carrying, measured not inferred
+
+He flagged two durations as off-grid, and the count confirms it: of 419 notes the vocabulary is
+`1/16 x339, 1/8 x44, 1/4 x17, 1/32 x7, 3/8 x4, 3/16 x4, 1/2 x2` -- **and exactly one `5/16` and
+one `5/32`**. Two quintuple-unit values in an otherwise wholly binary piece. They are notatable as
+ties, and the checker passes them, so this is an observation rather than a fault; but one-of-each
+in 419 reads as an artefact, not a decision, and nobody has looked at where they come from.
