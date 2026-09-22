@@ -633,16 +633,32 @@ hold BWV 873's fugue on the old reading, with a header stating the now-fixed def
   of single-strike windows whatever its marginal says. Master's own row gives 0.379 against a floor
   of 0.416 -- the gap predates the work and the wider band hid it. **Do not close it by moving a
   share.**
-- **`spell_lines`' false-relation suppression is UNIT-scoped while a false relation is
-  SLOT-scoped** (found 2026-09-22, NOT filed -- ask him first). Nine independent call sites --
-  `cadence_render_pipeline`, `emission/emit`, `entry_renderer_register`, `episode/render_finalise`,
-  `episode/pseudo_third`, `exordium_span_assembly`, `weave_alteration`, plus `spell_line` direct in
-  `canon_bass` -- each spelling only the voices of its OWN unit, so two voices in one slot but two
-  units are never compared. `pseudo_third.py:150` passes a SINGLE line, making its cross-voice
-  suppression vacuous by construction. Meanwhile `piece_checker_chromatic.py:28` says *"Generation
-  prevents these (spell_lines coordination)"* -- asserting a coordination the architecture does not
-  deliver. **A piece can be clean BY ACCIDENT**: `duetto G/1007` was, because an unwarranted raise
-  in one voice happened to agree with a warranted one in another.
+- **A `cross_relation` the generator is supposed to prevent survives, and THE MECHANISM IS NOT
+  ESTABLISHED. Measured 1 piece in 12** (`duetto G/1005` bar 36 beat 4: raised D4 against its
+  natural C#5 in the `V/bIII` slot). `piece_checker_chromatic.py:28` says *"Generation prevents
+  these (spell_lines coordination); this guard proves it"* -- so every one of these is either a
+  checker bug or a generation bug, and this one is neither explained nor filed (ask him first).
+
+  **THE OBVIOUS EXPLANATION WAS WRITTEN HERE AND IS REFUTED -- do not rebuild on it.** It read:
+  *"`spell_lines`' suppression is UNIT-scoped while a false relation is SLOT-scoped"*, on the
+  strength of nine independent call sites each spelling only its own unit's voices. The site count
+  is TRUE and the inference from it is not. `duetto G/1005` bar 36 lies entirely inside one episode
+  (`Episode bars 34-36 D.pedal`), and `render_finalise.py:179` passes **every voice of that episode
+  to one `spell_lines` call** -- so both notes were in a single call, in a single slot
+  (`[35.5, 36.0)`, both by onset), and the cross-voice suppression still did not fire. Unit scope
+  cannot be the cause of the only case anyone has measured.
+
+  Three candidates remain, none confirmed: the bass D may be a secondary dominant's chromatic CHORD
+  TONE rather than a speller raise (the slot declares C# raised in order to express D's root, so
+  there would be nothing for a suppression to suppress); `_revert_augmented_seconds` runs AFTER the
+  suppression loop and could restore a natural the suppression had already passed on; or
+  `hold_pedals` merges pedal notes around the spelling. **Discriminating them needs an instrument
+  that records, per note, which `spell_lines` call produced it and what its provisional,
+  post-suppression and post-revert values were.** That instrument does not exist, and writing it is
+  the work -- not a fix.
+
+  `pseudo_third.py:150` passing a SINGLE line to `spell_lines`, making its cross-voice suppression
+  vacuous by construction, is a separate and still-true observation about that one call site.
 - **`cell_transforms._ORNAMENT_NOTE_VALUE` is 1/16 while `ornament_cell`'s docstring says the
   mordent's first two notes are "at 32nds"** -- code and doc disagree by a factor of two, and it was
   left rather than guessed. The plausible story is the same subject-lattice conflation repaired in
