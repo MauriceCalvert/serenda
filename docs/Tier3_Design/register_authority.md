@@ -207,9 +207,16 @@ condition.** With the peer's pinned root outranking every consonance (only a dis
 the root came back under a PERFECT fifth in 70 of 71 bars -- and the guard still failed, 0.797
 against 0.82, because the anchor line opened 17 DIMINISHED chords on their fifth: a tritone over
 the root, so the root is a dissonance there and rightly loses (the 'turkish' b5 of
-planner_authority.md S12.6, arriving by the anchor this time). The sub-octave lever is real and
-needs both: the peer's root key, and an anchor that opens on a fifth only where the fifth is
-PERFECT. Full record in #0415.
+planner_authority.md S12.6, arriving by the anchor this time).
+
+**The final attempt (`1ee4cd6a4`, reverted) added that condition and every number landed as
+predicted** -- guard 0.836, upper-figure opening median 3.00, 0 errors -- **and blind Bob refused
+3 of 3 pieces.** His first fault on one of them is the lever's own: parallel fifths into the
+barline, a root a perfect fifth under a fifth-opening figure entered from a fifth (the peer's
+downbeat veto does not see the previous bar). The other refusals are replays the anchor did not
+remove and cell/peer clashes present at the base. So the sub-octave lever is REAL (5.00 -> 3.00,
+the octave untouched) and NOT SHIPPABLE as built: a fifth opening needs the second voice to state
+the root under it AND veto the fifths that root makes across the barline. Full record in #0415.
 
 ---
 

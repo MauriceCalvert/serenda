@@ -116,20 +116,6 @@ def fig_register_target(*, spec: FigurationSpec, roles: SpanRoles, bar: int) -> 
     return targets[bar - 1]
 
 
-def fig_anchor_offset(*, spec: FigurationSpec, bar: int) -> int | None:
-    """The PLANNED opening of this ABSOLUTE bar's figure, as a diatonic offset above the bar's
-    seated chord root (#0415: `planner.figure_anchor_line`, stamped as ``spec.anchor_offsets``),
-    or None where the span carries no plan -- the legacy fixed opening then stands. The sibling of
-    ``fig_register_target``: that names the bar's OCTAVE, this names the chord member it opens on,
-    and the two are one plan read at one seam (A007)."""
-    if not spec.anchor_offsets:
-        return None
-    assert spec.start_bar <= bar < spec.start_bar + spec.bars, (
-        f"bar {bar} is outside the span at bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} "
-        f"whose planned openings were asked for -- the span renderer reads only its own bars.")
-    return spec.anchor_offsets[bar - spec.start_bar]
-
-
 def _bar_base_positions(
     bar: int,
     roles: SpanRoles,

@@ -26,12 +26,12 @@ what forbids "derive something, anything" from counting as the fix.
 """
 from fractions import Fraction
 
-from common.constants import FIGURE_OPENING_UPPER
 from common.domain import GestureCell
 from common.testing.dto_builders import a_slot
 from realizer.spun_cell import (
     _MAX_ROTATION_ANCHORS,
     _SUPPORT_OFFSETS,
+    _UPPER_FIGURE_OPENING,
     chord_snap_offsets,
     rotation_anchors,
     spin_bar_figure,
@@ -111,13 +111,13 @@ def check_every_anchor_is_a_CHORD_TONE_of_the_bar_chord() -> None:
 
 
 def check_the_upper_opening_is_UNMOVED_by_the_added_rung() -> None:
-    """The rotation targets a VALUE, `base_pos + FIGURE_OPENING_UPPER`, not an index, so adding
+    """The rotation targets a VALUE, `base_pos + _UPPER_FIGURE_OPENING`, not an index, so adding
     a candidate cannot displace the opening. The 1.7% -> 83.3% bass-root fix rides on index 0
     being the third for an upper figure; this pins that unit 3 did not push it off."""
     for slot in (_triad_slot(), _c7_slot()):
         got = _anchors(slot)
-        assert got[0] == _BASE + FIGURE_OPENING_UPPER, (
-            f"an upper figure must still open on the third {_BASE + FIGURE_OPENING_UPPER}, "
+        assert got[0] == _BASE + _UPPER_FIGURE_OPENING, (
+            f"an upper figure must still open on the third {_BASE + _UPPER_FIGURE_OPENING}, "
             f"got {got[0]} (anchors {got})")
 
 

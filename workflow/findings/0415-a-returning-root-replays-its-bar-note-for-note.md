@@ -845,6 +845,9 @@ third, where the base puts the root under a diminished chord 16 of 23: about 255
 
 ### What the next attempt is, and it is small
 
+*(Taken as the FINAL attempt the same day, `1ee4cd6a4`: every number as predicted, and blind Bob
+refused 3/3. See the third 2026-09-23 section below.)*
+
 `ec563f249` plus: (1) in `planner.figure_anchor_line._members`, a fifth (below or above) is a member
 only where it is a PERFECT fifth over the root; (2) the `half_bar_clock` foil re-derived. The 20 +
 4 checks stay; add a reject fixture for the diminished fifth. It is still one change with coupled
@@ -853,3 +856,93 @@ openings) before it ships.
 
 **Do not re-propose:** the anchor line without the peer's root key (`a38812a80`); the combined
 change with a diminished fifth admitted (`ec563f249`: guard 0.797).
+
+## 2026-09-23 (third, FINAL) -- perfect fifths only: every number as predicted, blind Bob REFUSES 3/3, REVERTED
+
+The coordinator approved one final attempt, principled rather than a knob: a figure opening on a
+diminished fifth is the flattened fifth refused in planner_authority.md S12.6. Built on `ec563f249`,
+composed once, gated green, read blind. **Refused on all three pieces; reverted.** Preserved at
+**`1ee4cd6a4`** (wip), undone by the commit after it. No further attempt; the coordinator sets the
+disposition from this outcome.
+
+### The change
+
+`ec563f249` plus: (1) `figure_anchor_line._members` admits a fifth (below or above) only where the
+chord's fifth is PERFECT -- the root's perfect fifth is a chord tone -- so a diminished chord keeps
+its third; (2) `half_bar_clock_test`'s change-onset foil moved to a figure the pinned root clashes
+with (A5 over G, where the downbeat key still takes the tritone F2 from B2), the subject assertion
+kept under the original D5 figure too, so nothing is weakened; (3) a reject fixture,
+`check_a_diminished_chord_never_opens_on_its_fifth`, checked to fail on the old rule. Gates at
+`1ee4cd6a4`: 237 targeted checks, lawcheck `--new-only` exit 0, M008 measured (largest module 80,
+largest function 27), validate clean.
+
+### Predictions (written before the run) against the one compose
+
+| | base | combined `ec563f249` | predicted | measured |
+|---|---|---|---|---|
+| errors | 0 | 0 | 0 | **0** |
+| lowest downbeat voice on the root | 0.839 | 0.797 | >= 0.82, point 0.835 | **0.836** |
+| upper-figure opening move, median | 5.00 | 3.00 | 2.5-3.5 | **3.00** |
+| centre move, median (Bach 2.46) | 3.67 | 3.17 | 3.0-3.5 | **3.33** |
+| literal pairs, both voices | 74 | 62 | 58-68 | **59** (upper 33, lower 26); #0415's definition 45 -> 33 |
+| chord_not_stated | 36 | 28 | 26-34 | **31** |
+| parallel_perfect | 0 | 3 | 2-6 | **4** |
+| peer on the root under a (perfect) fifth opening | -- | 70/88 | -- | **70/71** |
+| notes moved (onset-based) | -- | 26.6% | 24-28% | 21.25% -- below range: the 17 diminished bars and the openings after them went back to base |
+
+The mechanism was understood and every musical number landed. **The ear refused it.**
+
+### Bob, blind, fed only `bob.md` and a neutrally named `.note` (Bb/4, C/1, C/18 -- C/18 has 9 fifth openings)
+
+**`prelude` Bb/4 -- REFUSE.** *"It has parallel fifths between the outer voices, twice. The bass
+contradicts the tune at the two places where the harmony is meant to arrive. The second half mostly
+re-deals bars from the first half at the same pitch."* His first fault: *"Parallel fifths, bar 17 ->
+18. A5 over D3 moves to G5 over C3 ... structural, not hidden by the figure"*, and the second pair
+at bars 8 -> 9. Replays: *"19 replays 11 ... the closest to a literal copy"*; bars 8/1, 16/4, 14/9
+five notes of six.
+
+**`prelude` C/1 -- REFUSE.** *"Bar 5 replays bar 1. The upper voice is identical note for note,
+over the same C3 on the downbeat, four bars later"*; *"bar 24's upper voice is bar 1 exactly (the
+third time)"*. Worst fault: *"The bass does not support the figure, and the two voices move in step
+at dissonant intervals"* -- parallel fourths and ninths, bar 21 *"the worst moment in the piece"*;
+bars 26-27 *"six beats of bare fifths, octaves and fourths"*.
+
+**`prelude` C/18 -- REFUSE.** *"For about a third of its length the two hands are playing different
+chords, and the middle section replays itself instead of going anywhere."* Replays: *"Bar 18
+replays bar 13 ... the plainest copy in the piece"*; bars 16 and 20 replay 11; bar 22 replays 14.
+Root cause as he states it: *"the figure's repeated high note sits a 7th or 9th above the bass on
+the downbeat chord in bar after bar ... In this kind of figure the repeated note should be the most
+consonant one. Here it is the most dissonant."*
+
+### What the refusal says, sorted by whose fault it is
+
+- **This change's own, and the first fault named on Bb/4.** Both parallel fifths there are NEW
+  against the base (Bb/4's base trace has no `parallel_perfect`; the final's two are exactly bars 9
+  and 18) and both are the mechanism: a root a PERFECT fifth under a fifth-opening figure, entered
+  in similar motion from a barline that was also a fifth. This was predicted (2-6 new
+  `parallel_perfect` over the set) and accepted as a warning; the ear hears it as structural. The
+  peer's pinned downbeat cannot see the previous bar (`_first_parallel_free` is called without the
+  seam), so it cannot refuse the root there. Making the fifth ship requires that seam veto -- a
+  third part, and outside this attempt.
+- **Not removed by it: the replays.** C/1 bar 5 = bar 1 survives because bar 1 is the voice's first
+  figure bar (the ear-tuned third) and bar 5, a returning tonic reached through a different
+  harmony, re-finds the same nearest member; the two-bar exclusion window cannot see four bars
+  back. C/1 bar 24 is `spun_parallel`, whose root opening the rule leaves alone. On C/18 the
+  anchor line moved WHICH bars coincide rather than removing the coincidence (base upper pairs
+  1/7, 1/11, 7/11, 13/16, 13/18, 13/20, 16/18, 16/20, 18/20; final 11/16, 11/20, 13/18, 14/22,
+  16/20). This is 2026-09-21's root 3 again: a bounded line over a small chord set is periodic, so
+  travel relocates a collision rather than removing it.
+- **Not this change's: the cells.** Bob's root cause on C/18 is the drawn cell's repeated high
+  note sitting dissonant against the bass, and C/1's parallel fourths and ninths are the peer's
+  unpinned onsets against the cell -- #0404's and #0513's territory, present at the base.
+
+### Carried forward, so none of it is re-proposed
+
+The three builds, all on the branch's own history: `a38812a80` (anchor line alone -- peer drops the
+root under the fifth, 0/88), `ec563f249` (+ the peer's pinned root -- diminished fifths open on the
+tritone, guard 0.797), `1ee4cd6a4` (+ perfect fifths only -- all numbers as predicted, Bob 0/3).
+What stands from the work: the anchor lever is real and measured (upper-figure opening median
+5.00 -> 3.00 with the octave untouched, S13.7/S13.14 intact); a figure may open on its fifth only
+if the second voice both states the root under it AND vetoes the fifths that root makes across the
+barline; and **the anchor does not reach this finding's own defect** -- literal replays fell 74 ->
+59 and every piece Bob read still replays a bar.

@@ -86,6 +86,12 @@ only so a session knows what changed.
    plus one condition (a fifth opening only where the fifth is perfect) and a re-derived foil in
    `half_bar_clock_test`. #0415's second 2026-09-23 section has the numbers.
 
+   **That FINAL attempt was built too (`1ee4cd6a4`) and is REVERTED: every number as predicted
+   (guard 0.836, opening median 3.00, pairs 74 -> 59, 0 errors) and blind Bob refused 3/3.** Its
+   own fault in his reading is parallel fifths across the barline under a fifth opening; the rest
+   are replays it did not remove and cell/peer clashes present at the base. No further attempt was
+   authorised; #0415's disposition is the coordinator's to set from its third 2026-09-23 section.
+
 **A SIXTH decision was taken later the same day, and it is not in the list above.** **#0496's
 axis 1 -- the invention's one-combination LEDGER -- was RULED: "re-open, allow the devices."** The
 2026-08-16 ruling (*"inventions are not stretto pieces; stretto is fugal"*) is REVERSED. Exchange

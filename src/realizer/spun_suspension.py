@@ -28,7 +28,6 @@ from realizer.spun_request import SecondVoiceRequest, owes_root, window_strikes
 from checker.piece_checker_parallels import is_parallel_perfect_pair
 from realizer.spun_support import _ranked_support_positions
 from realizer.spun_vertical import (
-    DISSONANT_RANK,
     _FIG_V,
     _consonance_rank,
     _fig_sounding,
@@ -38,11 +37,10 @@ from realizer.spun_vertical import (
 )
 from tracer import NULL_TRACER, Tracer
 
-# A dissonance (`spun_vertical.DISSONANT_RANK`, a 2nd/4th/7th/tritone) is the only interval a real
+# A dissonance rank of 2 is a true dissonance (a 2nd/4th/7th/tritone) -- the only interval a real
 # suspension leans on; a 6th/3rd (rank 0) or an octave/5th (rank 1) is no ache. The resolution must
-# land on a chord tone that is NOT a dissonance (rank 0/1) so the lean truly releases. This module
-# held its own copy of the rank's value, `_DISSONANT = 2`, until the peer needed it too (#0415).
-_DISSONANT: int = DISSONANT_RANK
+# land on a chord tone that is NOT a dissonance (rank 0/1) so the lean truly releases.
+_DISSONANT: int = 2
 
 
 def _is_chord_tone(*, pos: int, base_pos: int) -> bool:

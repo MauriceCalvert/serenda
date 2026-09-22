@@ -69,11 +69,8 @@ So this module is NOT justified by a metric win, and must not be defended as one
 because the octave is now EXPLICIT and PLANNED where L025 requires (it replaced a proximity
 repair that inferred it from rendered pitches), because the line is continuous across span
 boundaries by construction, and because #0207 phase 2's registral carrier needs a seam to drive.
-The register's real jaggedness is the figure's ANCHOR, not its octave -- and since 2026-09-22 the
-anchor is planned too, beside the octave and from the same per-bar seat plan
-(``planner.figure_anchor_line``, #0415, operator ruling "re-voice the figure's anchor"): this
-module still names the octave and nothing else, and the anchor line chooses which member of the
-chord seated there the bar OPENS on. ``stamp_figure_register`` carries both.
+The register's real jaggedness is the figure's ANCHOR, not its octave, and that is a different
+finding.
 
 CONTINUITY IS KEYED PER VOICE (#0333, 2026-08-26). ``prev`` is threaded per figure VOICE
 (``prev_by_voice[roles.fig_voice]`` in ``plan_figure_register``), so at a carrier swap the
@@ -115,13 +112,11 @@ the measurement. The peer's seam close approaching the planned entry -- what tig
 seam to Bach's compactness -- is #0333 Part 2, a separate ear-gated realize change.
 """
 
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from fractions import Fraction
 
-from common.constants import DIATONIC_DEGREE_COUNT, ROOT_OPENING_FAMILIES
-from common.domain import FigurationSpec, GaitVariant, HarmonicGrid, HarmonicSlot, Scoring
+from common.domain import FigurationSpec, GaitVariant, HarmonicGrid, Scoring
 from common import voice_layout
-from planner.figure_anchor_line import AnchorBar, plan_anchor_offsets
 from register.skeleton import _root_degree_in_frame, octave_seats
 from register.span_frame import SpanRoles, span_roles
 from register.seat_window import cell_reach, fig_seat_window
@@ -270,48 +265,41 @@ def _filled(rough: list[int | None]) -> tuple[int, ...]:
     return tuple(out)
 
 
-@dataclass(frozen=True)
-class _Seated:
-    """One spun bar's planned seat: its span and roles, its chord, the octaves the compass offered
-    (``(octave, root MIDI)``), the root's scale degree, and the root MIDI the trajectory chose."""
-    spec: FigurationSpec
-    roles: SpanRoles
-    slot: HarmonicSlot
-    seats: tuple[tuple[int, int], ...]
-    root_degree: int
-    root_midi: int
-
-
-def _seated_bars(
+def plan_figure_register(
     *,
     figurations: list[FigurationSpec],
     harmonic_grid: HarmonicGrid,
     scoring: Scoring,
     bar_length: Fraction,
     total_bars: int,
-) -> list["_Seated | None"]:
-    """The trajectory's per-bar seat over the WHOLE piece (list index = bar - 1): the chosen root
-    of every spun bar, None where no figure spins. This is ``plan_figure_register``'s octave
-    logic, unchanged; it returns the seat itself so the anchor line reads the SAME seat the target
-    names (A007) rather than re-deriving it."""
+) -> tuple[int, ...]:
+    """The per-bar figure register targets (concert MIDI), one per bar of the whole piece,
+    1-based and ABSOLUTE -- so the line is continuous across span boundaries by construction,
+    which is what ``_thread_bar_octave`` was trying to fake from rendered pitches.
+
+    Deterministic (A005): integer arithmetic over the drawn cell, the grid and the scoring.
+    No RNG -- the seed's variety is already in the cell, the harmony and the span layout; this
+    decides where that material SITS, which is a consequence of them and not a fresh draw."""
     by_bar: dict[int, FigurationSpec] = {
         b: fg for fg in figurations if fg.spun_cell is not None
         for b in range(fg.start_bar, fg.start_bar + fg.bars)
     }
-    out: list[_Seated | None] = []
+    rough: list[int | None] = []
     prev_by_voice: dict[int, int] = {}
     prev_carrier: int | None = None
     swap_span: FigurationSpec | None = None
     for bar in range(1, total_bars + 1):
         spec: FigurationSpec | None = by_bar.get(bar)
         if spec is None:
-            out.append(None)
+            rough.append(None)
             continue
         roles, home, max_offset, seat_low, seat_high = _span_seat(spec=spec, scoring=scoring)
-        slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=(bar - 1) * bar_length)
-        root_degree: int = _root_degree_in_frame(slot=slot, frame_key=spec.from_key)
         seats: tuple[tuple[int, int], ...] = octave_seats(
-            root_degree, spec.from_key, max_offset, seat_low, seat_high)
+            _root_degree_in_frame(
+                slot=slot_at(grid=harmonic_grid, onset=(bar - 1) * bar_length),
+                frame_key=spec.from_key),
+            spec.from_key, max_offset, seat_low, seat_high,
+        )
         assert seats, (
             f"bar {bar}: no octave seats the figure voice {roles.fig_voice} in "
             f"[{seat_low}, {seat_high}] with a reach of {max_offset} diatonic steps. The cell "
@@ -347,57 +335,8 @@ def _seated_bars(
             marching=spec.spun_develop is not None and not swap)
         prev_by_voice[roles.fig_voice] = chosen
         prev_carrier = roles.fig_voice
-        out.append(_Seated(spec=spec, roles=roles, slot=slot, seats=seats,
-                           root_degree=root_degree, root_midi=chosen))
-    return out
-
-
-def _roots(seated: list["_Seated | None"]) -> tuple[int, ...]:
-    """The per-bar register targets: each spun bar's chosen root MIDI, forward-filled."""
-    return _filled([s.root_midi if s is not None else None for s in seated])
-
-
-def plan_figure_register(
-    *,
-    figurations: list[FigurationSpec],
-    harmonic_grid: HarmonicGrid,
-    scoring: Scoring,
-    bar_length: Fraction,
-    total_bars: int,
-) -> tuple[int, ...]:
-    """The per-bar figure register targets (concert MIDI), one per bar of the whole piece,
-    1-based and ABSOLUTE -- so the line is continuous across span boundaries by construction,
-    which is what ``_thread_bar_octave`` was trying to fake from rendered pitches.
-
-    Deterministic (A005): integer arithmetic over the drawn cell, the grid and the scoring.
-    No RNG -- the seed's variety is already in the cell, the harmony and the span layout; this
-    decides where that material SITS, which is a consequence of them and not a fresh draw."""
-    return _roots(_seated_bars(
-        figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring,
-        bar_length=bar_length, total_bars=total_bars))
-
-
-def _anchor_bars(*, seated: list["_Seated | None"], scoring: Scoring) -> list[AnchorBar]:
-    """The seated spun bars as the anchor line reads them. A bar re-voices where its figure is the
-    UPPER voice outside the root-opening families; its cell must be born in its own voice's compass
-    (the instrument's sounding range -- the rotation's bounds, not the seat's reserved window)."""
-    out: list[AnchorBar] = []
-    for bar, s in enumerate(seated, start=1):
-        if s is None:
-            continue
-        octave: int | None = next((o for o, m in s.seats if m == s.root_midi), None)
-        assert octave is not None, (
-            f"bar {bar}: the trajectory chose root MIDI {s.root_midi}, which is none of the octave "
-            f"seats the compass offered ({s.seats}) -- _seated_root must return a seat.")
-        up, down = cell_reach(s.spec.spun_cell.intervals)
-        inst = scoring.assignments[s.roles.fig_voice]
-        out.append(AnchorBar(
-            bar=bar, voice=s.roles.fig_voice,
-            revoices=s.roles.fig_is_upper and s.spec.figure_family not in ROOT_OPENING_FAMILIES,
-            root_pos=octave * DIATONIC_DEGREE_COUNT + (s.root_degree - 1), slot=s.slot,
-            frame_key=s.spec.from_key, up=up, down=down,
-            inst_low=inst.sounding_low, inst_high=inst.sounding_high))
-    return out
+        rough.append(chosen)
+    return _filled(rough)
 
 
 def stamp_figure_register(
@@ -411,18 +350,9 @@ def stamp_figure_register(
     """Plan the trajectory and carry it on EVERY span -- the one call both spun models make
     (A007), so neither owns a private copy of the stamp. Call it AFTER the final cell is
     chosen and the grid is planned: the seat window is a function of the cell's reach, and a
-    trajectory planned against a probe cell would name octaves the real cell cannot use.
-
-    It carries the figure's ANCHOR line too (#0415): every spun span gets ``anchor_offsets``, the
-    chord member each of its bars opens on (``planner.figure_anchor_line``), planned from the SAME
-    per-bar seat as the octave -- so the rotation opens where the plan says, above the root the
-    plan seated. A span with no spun cell carries none."""
-    seated: list[_Seated | None] = _seated_bars(
+    trajectory planned against a probe cell would name octaves the real cell cannot use."""
+    carrier: GaitVariant = register_carrier(targets=plan_figure_register(
         figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring,
         bar_length=bar_length(metre=metre), total_bars=total_bars,
-    )
-    carrier: GaitVariant = register_carrier(targets=_roots(seated))
-    openings: dict[int, int] = plan_anchor_offsets(bars=_anchor_bars(seated=seated, scoring=scoring))
-    return [replace(fg, gait_variant=carrier, anchor_offsets=(
-        tuple(openings[b] for b in range(fg.start_bar, fg.start_bar + fg.bars))
-        if fg.spun_cell is not None else ())) for fg in figurations]
+    ))
+    return [replace(fg, gait_variant=carrier) for fg in figurations]
