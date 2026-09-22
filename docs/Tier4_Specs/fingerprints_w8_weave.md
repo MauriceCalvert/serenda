@@ -23,16 +23,18 @@ deliberate departures from what section 3 specified, each measured:
    every drawn block to `theory.grid_harmony.spell_lines` before `_clean_with` gates it (§4's status;
    `weaver_algorithm.md` sec 2.5a). Since `0f48e1c17` a minor station's dominant carries the raise
    (L010 amended 2026-09-22), and since `aefeefb1b` the melodic 6th stepping into it is licensed
-   (L010's checker clause). What stays owed is §4's GATE: a warranted slot whose block holds no note
-   of the raised pitch class still sounds natural.
+   (L010's checker clause). §4's GATE is built since 2026-09-23 (`weave_stated_dominant`, #0411), in
+   the shape the measurement gave it: a MARCH that completes a planned dominant run must sound the
+   run's chromatic LEADING TONE (not every raised pc; per run, not per slot; marches only, an entry
+   bar's chord being read from its own line) -- `weaver_algorithm.md` sec 2.5b.
 
 Also on `master`: the exposition's line keyed by its ENTRY, not the grid (`10e37497f`,
 `weave_station_key.station_at_key`); the tonal answer's head SHELVED with its re-entry condition
 (`4b52ba54c`, `weaver_algorithm.md` sec 2.5.1); the inner voice's support role read from the mined
 grammar (`598292435`, `weave_support.py`).
 
-§2, §4's gate, §5, §6 and §7 remain UNBUILT, as do §3's slot read in `dwell_candidates` and §10's new
-test files. **Both conditions §12's fourth hard stop names are present on `master` today:** the march's parity
+§2, §5, §6 and §7 remain UNBUILT, as do §3's slot read in `dwell_candidates` and §10's new test
+files other than §4's (`tests/weave_stated_dominant_test.py`). **Both conditions §12's fourth hard stop names are present on `master` today:** the march's parity
 clocks survive — direction by half-bar parity (`weaver_search.py:130`), exchange by copy parity
 (`weave_march.py:49`) — beside the copy ceiling `_MAX_MARCH_COPIES = 4` (`weaver_search.py:37`) that
 §5 retires with them; and `weave_rest_pass._TARGET_BEATS` is a copy of the mined cell-length medians
@@ -249,6 +251,18 @@ def realize_line_in_grid(*, line: WeaveLine, grid: HarmonicGrid, seat_octave: in
 > unled"* — the warrant is built, the statement is this gate's. #0411's leading-tone question is
 > discharged by E011's ear exception (`4680697a4`; `algorithmic_fingerprints.md` §5.1, closing
 > paragraph). The gate is still not built.]
+>
+> [2026-09-23: **the gate is BUILT** -- `src/weave/weave_stated_dominant.py`, wrapped round
+> `march_candidates` in `weaver_search._assemble` (#0411; `weaver_algorithm.md` sec 2.5b). Measured
+> first (`tools/probe_station_dominant.py`): the PLAN's dominant density is inside Bach's range (minor
+> stations 7/46 half-bars against his 23/159), the STATEMENT is not (leading tone attacked in 4/46
+> half-bars against his 72/218), so no planner change. Three departures from the text below, each
+> argued in the module: the obligation is the run's LEADING TONE, not every pc of the raised set; it
+> is per RUN of adjacent slots sharing one leading tone, not per slot; and it gates MARCHES only --
+> an entry bar's chord is read from the entry's own line, so gating an entry would ask the material
+> to agree with a description of itself, and no fixed station's `Unplaceable` proof changes. On four
+> sinfonias every one of 24 body runs now sounds its leading tone, all 0 errors, no subject
+> substitution added. The trace lines `L3 Weave ... states <pcs>` below were not built.]
 
 The plan's seam slot (W3: `HarmonicSlot.seam_grade != ""`, the applied dominant `V/x` with its
 `raised_natural_pcs`) is planned and, until the mint above, never sounded, because the weave's cells

@@ -207,8 +207,8 @@ def leading_tone_context_at_onsets(
 # ---------------------------------------------------------------------------
 # Chromatic spelling
 # ---------------------------------------------------------------------------
-# spell_line / spell_lines live in theory.grid_harmony_spelling (M008 size
+# spell_line / spell_lines / leading_tone_pc live in theory.grid_harmony_spelling (M008 size
 # split) and are re-imported here so external callers keep importing them from
 # theory.grid_harmony unchanged. The back-import is last so grid_harmony's own
 # natural_scale_pcs / slot_at are bound before the spelling module reads them.
-from theory.grid_harmony_spelling import spell_line, spell_lines  # noqa: E402
+from theory.grid_harmony_spelling import leading_tone_pc, spell_line, spell_lines  # noqa: E402

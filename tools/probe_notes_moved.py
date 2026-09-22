@@ -36,9 +36,12 @@ shared repo-wide (`git_sop.md`):
 
 A piece present in one directory and not the other is REPORTED and excluded, never silently
 dropped: a change that stops a seed composing is not a 0% change, it is a different fact, and
-folding it into a denominator would hide it. A piece whose note COUNT differs is compared over
-the common prefix and flagged -- the shares are then a floor, because a length change means
-the rows no longer line up and every later row may be spurious.
+folding it into a denominator would hide it. A note is the (onset, pitch, voice) it sounds, and a
+piece is compared as the MULTISET of those, so a note MOVED is one of the before-piece's notes the
+after-piece does not sound. (Until 2026-09-23 the MIDI column was compared row by row, which
+cannot survive a change of note COUNT: one note inserted misaligned every later row, and #0411's
+stated-dominant build read 405 of 589 notes "moved" on a piece whose change was confined to two
+bars and 35 notes. A count difference is still flagged, as a fact about the piece.)
 
 Exit code is 0 whatever the share: this reports, it does not adjudicate. Below the bar it can
 refute; above it, only the ear can say anything at all.
@@ -51,6 +54,7 @@ from __future__ import annotations
 import argparse
 import csv
 import sys
+from collections import Counter
 from pathlib import Path
 
 _PERCENT: int = 100
@@ -58,18 +62,18 @@ _PERCENT: int = 100
 _E011_MIN_SHARE: float = 2.0
 
 
-def _midis(path: Path) -> list[str]:
-    """The MIDI column of a `.note` file, in file order (which is onset order)."""
+def _notes(path: Path) -> Counter[tuple[str, str, str]]:
+    """A `.note` file's notes as a multiset of (onset, MIDI, voice) -- what each one sounds."""
     with path.open(encoding="utf-8") as handle:
-        return [row["midi"] for row in csv.DictReader(handle)]
+        return Counter((row["offset"], row["midi"], row["track"]) for row in csv.DictReader(handle))
 
 
 def compare(*, before: Path, after: Path) -> tuple[int, int, bool]:
-    """(notes moved, notes compared, lengths agreed) for one piece."""
-    a: list[str] = _midis(before)
-    b: list[str] = _midis(after)
-    moved: int = sum(1 for x, y in zip(a, b) if x != y)
-    return moved, min(len(a), len(b)), len(a) == len(b)
+    """(notes moved, notes compared, note counts agreed) for one piece: a note moved is one the
+    before-piece sounds and the after-piece does not."""
+    a: Counter[tuple[str, str, str]] = _notes(before)
+    b: Counter[tuple[str, str, str]] = _notes(after)
+    return sum((a - b).values()), sum(a.values()), sum(a.values()) == sum(b.values())
 
 
 def sweep(*, before: Path, after: Path) -> tuple[list[tuple[str, int, int, bool]], list[str]]:
@@ -90,7 +94,7 @@ def report(*, rows: list[tuple[str, int, int, bool]], orphans: list[str]) -> Non
     identical: int = sum(1 for _n, m, _c, _s in rows if m == 0)
     for name, moved, compared, same_len in rows:
         share: float = _PERCENT * moved / compared if compared else 0.0
-        flag: str = "" if same_len else "   <-- NOTE COUNT DIFFERS, share is a floor"
+        flag: str = "" if same_len else "   (note count differs)"
         print(f"  {name[:-5]:<28} {compared:>5} notes  {moved:>4} moved  {share:>6.2f}%{flag}")
     for name in orphans:
         print(f"  {name[:-5]:<28} PRESENT IN ONE SIDE ONLY -- excluded and reported")

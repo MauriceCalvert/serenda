@@ -1643,3 +1643,121 @@ margin as *"evidence, not imposed"*. Bob has now NAMED the fault, so that record
 3. Bullets 2-6 of the original list, unchanged in content: prepared dissonance and ties (blocked by
    `weave_note.py:72`'s per-voice non-overlap), episode variety (W8 §5), literal repeats (W8 §6, which as
    written cannot reach bar 4), downbeat coincidence (26 of 32), the close (the shared cadence engine's).
+
+## 2026-09-23 -- the station's dominant: the PLAN is inside Bach's range, the SURFACE is not; the stated-dominant gate was BUILT, confirmed as predicted, and REFUSED by blind Bob
+
+The evening section left *"measure Bach's minor-station V share ... build a planner change only if the
+gap is outside his range."* Measured, and it is not outside: the plan stays as it is. The gap is the
+surface's, and the build is `fingerprints_w8_weave.md` sec 4's gate in the shape the measurement gives it.
+
+### The measurement (`tools/probe_station_dominant.py`, new -- one instrument, both sides)
+
+Bach: the `sinfonias` slice (15 movements, `slice_movements`), `tKeyArea` minor areas of >= 3 bars,
+read at the HALF-BAR, each half-bar taking the `tHarmony` row covering its first instant; `dominant` is
+`interpret_chords.function`'s own (a degree-5 or leading-tone chord that CONTAINS the leading tone), and
+a half-bar the analysis withholds is left out of the denominator. Ours: the same test on the plan's
+grid slots (`chord_pcs`), minor areas >= 3 bars of the BODY, four pieces at `e530b0c7b`.
+
+| minor STATIONS | dominant half-bars | half-bars ATTACKING the leading tone | leading-tone onsets / bar |
+|---|---|---|---|
+| Bach, 21 areas, 109 bars | **23/159 = 0.145** (median 0.125, p90 0.286) | **72/218 = 0.330** (median 0.300) | 0.98 (median 0.80) |
+| ours, 4 areas, 23 bars (before) | **7/46 = 0.152** | **4/46 = 0.087** | 0.35 |
+| C/1002's D minor station alone | 2/10 = 0.200 | 1/10 = 0.100 | 0.20 |
+
+Home minor areas read the same way: Bach 0.160 dominant / 0.371 leading tone, ours 0.100 / 0.083.
+
+**So the decision rule's first branch holds: our dominant density is inside Bach's range, and the plan
+is not the cause.** `plan_episode_progression`'s open walk (`close=()`, `max_root_run=1`) gives C/1002's
+station 2 dominants in 10 half-bars against Bach's median 1.25; no planner change is built. What is
+outside his range is the STATEMENT: his minor stations attack their leading tone in a third of their
+half-bars, ours in a twelfth.
+
+Dominant RUNS -- adjacent slots whose chromatic leading tone is the same -- and whether the surface sounds
+them, body only, before the build: **17 of 24 sounded.** Silent: C/1002 16+1/2 (`Dm V`, C#) and 24+1/2
+(`F V/V`, B); C/1000 10+1/2 (`C V/V`, F#); Am/1000 16+1/2 (`Em V`, D#); Am/1002 12+1/2 (`Am V/v`,
+D#), 16+1/2 (`Em V`, D#), 24+1/2 (`C V/vi`, G#).
+
+### Built: `src/weave/weave_stated_dominant.py` (new, 25 statements)
+
+A MARCH candidate is offered to the search only if its SOUNDED block (`weave_alteration.sounded`, the
+pitches the search then gates) states the leading tone of every dominant run it completes --
+`stating(...)`, wrapped round `march_candidates` in `weaver_search._assemble` (no statement added
+there). The leading tone is `theory.grid_harmony.leading_tone_pc`, factored out of the speller's private
+`_is_leading_tone` so the two read ONE definition (`grid_harmony_spelling`, re-exported through
+`grid_harmony` for the module's existing import cycle). Three choices, each argued in the module:
+the leading tone and not every raised pc (an applied V/V in minor also raises its fifth, which leads
+nowhere); per RUN and not per slot (`dominant_prep`'s V/V V/V is one dominant); MARCHES only (an
+entry bar's chord is READ from its own line, `_entry_bar_proto`, so no fixed station's stream changes
+and every `Unplaceable` proof stands). A gate, never a repair: a march that states nothing is a
+candidate not taken. Design: `weaver_algorithm.md` sec 2.5b. Tests: `tests/weave_stated_dominant_test.py`,
+11 checks: a silent dominant refused, the NATURAL seventh refused, one leading tone stating a whole run
+with its silent twin refused, a run cut by the block start read from the surface before it (and its
+natural-seventh twin refused), and three things the gate must NOT reach -- a major key's diatonic
+leading tone, a run the block does not complete, the grid-free frame path.
+
+### Predicted in writing, then composed once (sinfonia C/1002, C/1000, Am/1000, Am/1002)
+
+| prediction | result |
+|---|---|
+| all four compose, 0 errors, the same subject draw (offsets 4, 6, 0, 4) | **held**: 0 errors, 0 warnings, offsets 4, 6, 0, 4 |
+| silent runs 7 -> 0 | **held**: 24 of 24 runs sound their leading tone |
+| pitches identical to the first march that completes a silent run, then moving: bars 16, 9, 15, 11 | **held** at the pitch/onset level in all four. **Partly missed** at byte level: the global rest pass (`weave_rest_pass`, which re-chops cells over the whole surface) changed 7 and 10 DURATIONS earlier in C/1002 and Am/1002 -- the mechanism the first pass recorded, not a new one |
+| C/1002's station: leading-tone half-bars 1/10 -> >= 2/10, dominant half-bars unchanged | **held**: 2/10 and 2/10; the C# at 16+1/2 is v1's C#4-D4-E4-F4-G4, the leading tone RESOLVING up |
+| pooled stations' leading-tone half-bars 4/46 -> about 7-9/46 | **held**: 7/46 (0.087 -> 0.152), 0.35 -> 0.48 onsets a bar |
+
+E011: 295 of 2234 notes moved (13.2%: C/1002 129, Am/1002 109, C/1000 31, Am/1000 26), and the fault is a
+listener's, so the bar does not apply either way. (`tools/probe_notes_moved.py` first read 1322 of 2217:
+it compared the MIDI column row by row, so one inserted note misaligned every later row -- C/1000's
+change is two bars and 31 notes, and it read 405. Fixed in this commit to compare the pieces as
+multisets of (onset, pitch, voice), with `tests/probe_notes_moved_test.py`.)
+
+**What it does not reach, measured rather than assumed.** Bach's leading tone sounds in 2.3 times as many
+half-bars as his dominants (0.330 against 0.145): melodic-minor ascents over i and iv, passing vii
+figures. Ours can sound it only where a slot warrants it, so the gate lifts the stations to 0.152 and no
+further; Am/1000's home area bars 3-11 plans no dominant at all and sounds no G# in eight bars, which no
+statement gate can touch. Recorded, not built.
+
+**Bob's second ask is not the weave's, measured.** *"A COMPLETE D minor triad on the downbeat of 13"*:
+Bach's minor V->i downbeat arrivals sound the complete triad 9 of 22 times (root and third 18/22, the
+third 20/22). And bar 13's downbeat is the ENTRY's own vertical: this complex opens the subject on
+degree 1 under BOTH countersubjects on degree 6 (bar 3: A5 A3 C3; bar 4: C4 A3 A3; bar 13: A#4 A#4 D3),
+so no seat, orbit or station of it can sound the tonic's third there -- and where the two countersubjects
+seat in one octave it is also the bar-13 and bar-4 unison. That is the drawn triple's, the subject
+library's, not a weave obligation.
+
+### BOB, BLIND (C/1002 after the gate, 32 bars, 635 notes, 0 errors)
+
+**VERDICT: NOT FIT -- REFUSED.** Focus bars 12-18, told nothing else. In his words:
+
+> *"At four points in those seven bars one voice walks into another's octave: bar 13 beat 1, bar 16
+> beats 1.5-2.5, bar 17 beat 4 and bar 18 ... Both events the passage exists to deliver are spoiled by
+> this: the arrival in D minor at bar 16 and the F-major entry at bar 18."*
+
+> *"The voices do not keep to a register band, and their scale runs have no goal note. Each run carries
+> on until it meets another voice, and the collision is then undone by a leap."*
+
+What he no longer says, and what he credits, recorded because it is the change's own target: the
+stretch is not called modal or unled this time. He hears *"the arrival in D minor at bar 16"* as the
+passage's event, an A7 whose seventh *"the middle resolves ... properly, G3 to F3"*, and bar 12's
+*"B-C#-D into D, the one purposeful gesture here."* He does not mention the new C#4-D4 at 16+1/2.
+
+**Why the refusal ends the change, checked against the file rather than assumed.** His root is the
+register fault this finding already owns as its item 2 -- and the gate made it worse IN THE WINDOW HE
+WAS READING. Three of his four fusion points in bars 12-18 are in bars the gate redrew: bar 16 (the
+new march's bass D3-E3-F3-G3 strikes the inner voice's held F3 and climbs over it), bar 17 beat 4 (the
+inner A#3 a semitone over the held bass A3) and bar 18 (the redrawn march leaves v0 on E5, so the F
+entry's head F4 is a falling major seventh onto the bass's D4). On master the same window held two
+collisions (bars 13 and 17). Piece-wide the collision count FELL -- voice-pair unison/crossing bar-events
+11 -> 7, bars 17, 22 and 24 cleared -- but a gate that obliges a march to state a pitch also obliges the
+search to take whatever march does, and the march's register is governed only at the dwell's onset
+(`dwell_lane`), not by its cells. That is the first follow-on fault (`way_of_working.md`), and the
+brief's own rule is that a refusal ends the change.
+
+**REVERTED in the next commit.** Kept: the measurement (`tools/probe_station_dominant.py`, its run
+definition moved into the tool), `theory.grid_harmony.leading_tone_pc` (the speller reads it; the tool
+reads it), and the `probe_notes_moved` fix. The build stays on this branch's history for a later
+session: **re-entry condition** -- a march whose cells keep their voices' register bands (`copy_notes`
+seats each cell at level 0 and the copies then step out of it: on master C/1002's v0 falls 9-11
+semitones under its band floor of 71 in bars 17-24, which is where it met the inner voice). Until that
+exists, forcing a different march is forcing a different collision. It is `fingerprints_w8_weave.md`
+sec 5's "copies bounded by the register (`seatable`)", item 3's, not this section's.

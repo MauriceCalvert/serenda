@@ -1412,9 +1412,11 @@ cells are honest.
 **Status (2026-09-22): PARTLY BUILT; #0411 OPEN.** On `master`: the spec's §3 station key
 (`2cf1743b8`: each woven block is a real transposition to its station's key), the mint half of §4
 (`c00b37ed9`: the weave reads the planner's alteration channel), and the planner/law work that mint
-needed — L010's minor-dominant v half (`0f48e1c17`) and its melodic-6th clause (`aefeefb1b`). Not
-built: §2 (the sinfonias' Step 0), §4's stated-pivot gate, §5 (the plan-keyed march), §6 (the
-recapitulation) and §7 (the gate reading the grid).
+needed — L010's minor-dominant v half (`0f48e1c17`) and its melodic-6th clause (`aefeefb1b`) — and
+(2026-09-23) §4's stated-pivot gate, as a march's obligation to sound the leading tone of every planned
+dominant it lays (`weave_stated_dominant`, `weaver_algorithm.md` sec 2.5b). Not built: §2 (the
+sinfonias' Step 0), §5 (the plan-keyed march), §6 (the recapitulation) and §7 (the gate reading the
+grid).
 
 ---
 

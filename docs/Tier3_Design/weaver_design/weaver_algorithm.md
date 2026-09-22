@@ -378,6 +378,55 @@ unchanged. Measured over the four pieces — each is byte-identical up to its ow
 slot, and sinfonia C/1004, none of whose four warranted half-bars contains a note of the warranted
 pitch class, is byte-identical entire.
 
+### 2.5b The stated dominant — a march that lays a planned dominant sounds its leading tone (`weave_stated_dominant`)
+
+The alteration (sec 2.5a) raises what a slot warrants; it cannot make the material TOUCH the warranted
+degree, and where two voices cross the 6th and 7th in opposite directions the augmented-second cascade
+withdraws the raise it minted. Either way the plan's dominant was laid as a thirdless or natural-seventh
+shell. Finding **#0411**, measured 2026-09-23 with `tools/probe_station_dominant.py` over sinfonia
+C/1002, C/1000, Am/1000 and Am/1002: **7 of the bodies' 24 dominant runs sounded no leading tone**, and
+C/1002's D minor station — planned `Dm V` at 15+½ and 16+½ — sounded one C♯ in five bars. Blind Bob:
+*"Drifting. Modal, unled."*
+
+**The plan was not the cause, and the measurement says so.** A minor station of Bach's 15 Sinfonias is
+dominant in 14.5% of its half-bars (23/159 pooled, per-area median 12.5%, p90 28.6%); ours were 15.2%
+(7/46). His stations ATTACK their leading tone in 33% of their half-bars (72/218, median 30%), ours in
+8.7% (4/46). So the station's walk was left alone (`plan_episode_progression`, `close=()`), and the
+surface was made to state what the plan already asks.
+
+A MARCH candidate is offered to the search only if its SOUNDED block (sec 2.5a) states the leading tone
+of every dominant run it completes (`stating`, wrapped round `march_candidates` in `_assemble`). Three
+choices give the obligation its shape:
+
+- **The leading tone, not every raised pitch.** A dominant is heard as one by the tone that leads
+  (`theory.grid_harmony.leading_tone_pc`: a dominant triad's major third, a diminished triad's root).
+  An applied V/V in minor also raises its fifth, which leads nowhere. Only a CHROMATIC leading tone is
+  owed — a major key's V is diatonic, carries no warrant, and is never gated.
+- **Per run, not per slot.** The grid cuts a dominant prolonged over a bar (`dominant_prep`'s V/V V/V)
+  into half-bar slots; one planned dominant owes one leading tone. A run is the adjacent slots whose
+  chromatic leading tone is the same pitch class.
+- **Marches only.** An episode's harmony is AUTHORED (`plan_episode_progression` and the seam pivot); an
+  entry bar's is READ from the entry's own lead line (`harmonic_planner_lines._entry_bar_proto`), so
+  obliging an entry to sound it would ask the material to agree with a description of itself. The march
+  that COMPLETES a run is the one gated, reading the surface before it too, so a run a chunk boundary
+  cuts is still gated, once. No fixed station's stream changes, so every `Unplaceable` proof stands.
+
+It is a gate and not a repair: it never alters a note. A march that states nothing is a candidate the
+search does not take, exactly as a march that faults is; the search walks on through the certified
+table, then backtracks, then substitutes the subject. Measured on the four pieces: all compose, 0 errors,
+on the same subject draw as before; **every one of the 24 runs sounds its leading tone**; each piece's
+pitches are identical up to the first march that completes a formerly silent run (bars 16, 9, 15, 11)
+and move from there (295 of 2234 notes; the global rest pass re-chops a few durations earlier,
+7 and 10 in two pieces). The stations' leading-tone half-bars go 4/46 → 7/46 — still half of Bach's,
+because his leading tone also sounds OUTSIDE his dominants (melodic-minor ascents over i and iv), which
+no warrant of ours reaches.
+
+**Not built, and measured why.** Bob's other ask for C/1002 was *"a COMPLETE D minor triad on the
+downbeat of 13"*. Bach's minor V→i downbeat arrivals sound the complete triad only 9 of 22 times (root
+and third 18/22). And bar 13's downbeat is the ENTRY's own vertical — the drawn triple opens with the
+subject on degree 1 under both countersubjects on degree 6 — so no seat, orbit or station of this
+complex can sound the tonic's third there. It is the subject library's, not the weave's.
+
 ---
 
 ## 3 · Data structures
@@ -746,8 +795,9 @@ place. The phases:
    entry's onset (or `body_bars*bar` past the last entry). `_next_chunk(cursor, target, half)` returns
    the next **end-anchored** march chunk `(onset, copies)` — anchored so the last chunk abuts `target`
    and any sub-half-bar remainder is a breath at the *start*; `None` when under a half-bar-pair remains.
-   If a chunk exists, place a march (`march_candidates`, direction alternating by chunk parity) and stay
-   at `k`. Else if entries remain, place entry `k` (`entry_candidates`) and advance to `k+1`. Else return
+   If a chunk exists, place a march (`march_candidates`, direction alternating by chunk parity,
+   offered only where it states the leading tone of every planned dominant it completes --
+   `weave_stated_dominant.stating`, sec 2.5b) and stay at `k`. Else if entries remain, place entry `k` (`entry_candidates`) and advance to `k+1`. Else return
    `prefix` (the tail is done).
 
 **`_try(...)`** takes the first `(block, coord)` from the stream that (a) keeps the surface clean

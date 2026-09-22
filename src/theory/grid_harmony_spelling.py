@@ -117,15 +117,26 @@ def _is_chord_tone(*, pitch: int, slot: HarmonicSlot) -> bool:
     return pitch % _PCS in slot.chord_pcs  # lawcheck: L028 midi -> pitch class
 
 
-def _is_leading_tone(*, pitch: int, slot: HarmonicSlot) -> bool:
-    """Is *pitch* its slot chord's LEADING TONE -- the major third of a
-    dominant-shaped triad, or the root of a diminished one (vii)? The one
-    chord tone L007's descent clause governs: *"natural 6/7 in descent"*
-    is the melodic minor's rule for the note that must rise."""
+def leading_tone_pc(*, slot: HarmonicSlot) -> int | None:
+    """The pitch class of *slot*'s chord LEADING TONE -- the major third of a
+    dominant-shaped triad, or the root of a diminished one (vii) -- or None
+    when the chord has neither (a minor triad: no chord tone of it leads).
+
+    The one definition of "the chord's leading tone": the speller's descent
+    clause asks it of a single pitch (`_is_leading_tone`), and the weave's
+    stated-dominant gate (`weave.weave_stated_dominant`, #0411) asks which
+    pitch a planned dominant must sound."""
     root: int = slot.root_pc
     diminished: bool = (root + _DIMINISHED_FIFTH_ST) % _PCS in slot.chord_pcs  # lawcheck: L028 pitch-class wrap
     leading: int = root if diminished else (root + _MAJOR_THIRD_ST) % _PCS  # lawcheck: L028 pitch-class wrap
-    return pitch % _PCS == leading and leading in slot.chord_pcs  # lawcheck: L028 midi -> pitch class
+    return leading if leading in slot.chord_pcs else None
+
+
+def _is_leading_tone(*, pitch: int, slot: HarmonicSlot) -> bool:
+    """Is *pitch* its slot chord's LEADING TONE (`leading_tone_pc`)? The one
+    chord tone L007's descent clause governs: *"natural 6/7 in descent"*
+    is the melodic minor's rule for the note that must rise."""
+    return leading_tone_pc(slot=slot) == pitch % _PCS  # lawcheck: L028 midi -> pitch class
 
 
 def _leads(*, out_line: list[int], j: int) -> bool:
