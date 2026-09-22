@@ -78,6 +78,10 @@ STATISTICS, per part and level.
      figure windows in which no onset sounds a pitch the onset before it sounded -- the population the
      composer's own no-adjacency law leaves (#0491, operator ruling 2026-09-22). `figure_slots` beside
      it stays the whole-population read and is what S22.5's family scalars are promoted from.
+     `figure_level_no_adjacency` reads the same population's PER-WINDOW statistics -- the strands' strike
+     counts and first-strike slots, their interval, and CARRYING: how often a figure window strikes its
+     chord window's bass pitch and, of those, how often first on slot 0 (the bass clock's conditional;
+     `figure_level.carrying` is the same over every window).
   6. VALIDATION: hand-read passages (bass/top pitch and slot, read from the notes before the first run)
      and the earlier ad-hoc claims inside this scope.
 
@@ -782,6 +786,47 @@ def stat_bass_at_changes(strands: list[Strand]) -> dict:
             "at_root_hold": {"n": sum(hold.values()), **_shares(hold, keys)}}
 
 
+def stat_carrying(part: Part, figures: list[Strand], chord_strands: list[Strand]) -> dict:
+    """How often a figure window CARRIES its chord window's bass -- strikes that pitch at all -- and, of
+    those, how often it strikes it FIRST on slot 0: the conditional the composer's bass clock draws
+    (`solo_line_clock`: a window is pinned only if it carries, #0491).
+
+    `figure_level.bass.first_strike_slot_0_share` is the MARGINAL over every window, clear ones
+    included, and a clock that pins a carrying window at that rate pins too few. The chord window's
+    lowest pitch stands for the bar's anchor, as `stat_restated` reads it; on the no-adjacency population
+    it gives the same counts as the census's own bar anchor (statistic 8): 39/62 for BWV 1007, 87/157
+    for BWV 1009."""
+    starts = [s.window.lo for s in chord_strands]
+    windows = [s.window for s in chord_strands]
+    by_lo = {s.window.lo: s for s in chord_strands}
+    carrying = opening = 0
+    for f in figures:
+        host = _host(windows, starts, f.window.lo)
+        first = None if host is None else f.first(by_lo[host.lo].bass)
+        if first is None:
+            continue
+        carrying += 1
+        opening += _slot(part, f.window, first) == 0
+    return {"windows": len(figures), "carrying": carrying, "carrying_share": _share(carrying, len(figures)),
+            "opening": opening, "opens_given_carries_share": _share(opening, carrying)}
+
+
+def stat_figure_no_adjacency(part: Part, figures: list[Strand], chords: list[Window],
+                             chord_strands: list[Strand]) -> dict:
+    """The PER-WINDOW figure statistics the composer reads, over only the windows its no-adjacency law
+    can write (#0491, operator ruling 2026-09-22): `harmony_stated.figure_slots_no_adjacency`'s population.
+
+    One event, one population. The weave's per-slot table is already read over it; the strands' strike
+    counts, their interval and the clock's conditional measure the SAME windows' two extremes, so they are
+    read over the same windows. Motion BETWEEN windows is not a per-window statistic and stays with
+    `figure_level`. What the filter removes is not a random sample: every BWV 1007 window whose extremes
+    sit closer than a fourth restates a pitch inside itself (4 of 4)."""
+    kept = [s for s in figures if _no_adjacent_repeat(s)]
+    return {"windows": len(figures), "windows_kept": len(kept),
+            "bass": stat_strand(part, kept, chords, "bass"), "top": stat_strand(part, kept, chords, "top"),
+            "bass_top_interval": stat_interval(kept), "carrying": stat_carrying(part, kept, chord_strands)}
+
+
 def stat_restated(figures: list[Strand], chord_strands: list[Strand]) -> dict:
     starts = [s.window.lo for s in chord_strands]
     windows = [s.window for s in chord_strands]
@@ -1402,6 +1447,10 @@ def measure_part(part: Part, block: dict, tones: list[Tone]) -> tuple[dict, dict
     out["chord_level"]["bass"]["root_share_without_bass_tie_breaks"] = stat_bass_root_without_ties(chord_strands)
     out["chord_level"]["bass"]["agreement_with_m2_bass_column"] = stat_m2_bass_agreement(chord_strands)
     out["restated_in_figure_windows"] = stat_restated(fig_strands, chord_strands) if fig_strands else None
+    if fig_strands:
+        out["figure_level"]["carrying"] = stat_carrying(part, fig_strands, chord_strands)
+    out["figure_level_no_adjacency"] = (stat_figure_no_adjacency(part, fig_strands, chords, chord_strands)
+                                        if fig_strands else None)
     out["pedals"] = {"bass": stat_pedals(part, chord_strands, "bass"), "top": stat_pedals(part, chord_strands, "top")}
     out["proofs"] = {"sevenths": stat_sevenths(chord_strands), "leading_tone": stat_leading_tone(chord_strands)}
     out["inner"] = stat_inner(part, chord_strands, in_part, chords)
@@ -1569,6 +1618,8 @@ _HEADER: str = """\
 # the six family parts with every per-part value beside it; `negative_results` lists what was NOT found.
 # `harmony_stated.figure_slots_no_adjacency` is the same per-slot table over only the windows in which no
 # onset repeats the pitch of the onset before it (#0491); `figure_slots` is the whole-population read.
+# `figure_level_no_adjacency` is the per-window strand statistics over that same population, with
+# `carrying` -- how often a figure window strikes its chord window's bass, and first on slot 0 given it does.
 # BWV 1011 is two parts (intro 4/4 bars 1-26; fugue 3/8 bars 27-223, family: false); BWV 1006/1 (solo
 # violin) is a comparator (family: false). n = 6 preludes: per-prelude values first, never pooled alone.
 # Regenerate: .venv\\Scripts\\python.exe tools\\mine_cello_prelude_strands.py --db <main>\\corpus\\canonical.db

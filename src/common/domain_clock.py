@@ -17,8 +17,9 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class PlanClock:
-    """The model's BASS CLOCK (S3f, cello_prelude.md S14): how often a figure window inside a longer chord
-    window re-strikes the bass pitch, and how often the bass is that window's FIRST onset.
+    """The model's BASS CLOCK (S3f, cello_prelude.md S14): how many of a bar's figure windows sound its
+    anchor, and how often a window that does sounds it on its FIRST onset -- `opens_window`, the share
+    CONDITIONAL on carrying, because the clock only ever pins a carrying window (#0491).
 
     `strikes_free` and `strikes_pedal` are the model's own histogram of how many times a bar sounds the
     ANCHOR, split by context because the two are different habits (S14.7.3): 1009 strikes it once in 33 of

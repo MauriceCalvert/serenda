@@ -87,12 +87,18 @@ def clock(*, grounds: tuple[BarGround, ...], plan: ModelPlan, bass: tuple[BassAn
     because `_final` fixes that cell's END and pinning its start as well would decide where a one-cell
     arrival begins, which nothing measured.
 
-    A carrying window OPENS on the anchor at `opens_window` (0.524 / 0.437), and that second draw is what
+    A carrying window OPENS on the anchor at `opens_window` (0.629 / 0.554), and that second draw is what
     makes the period audible -- a strike somewhere in an eight-sixteenth window can fall on any of them.
-    It is drawn over a PEDAL too, at the same rate: the family's share of figure windows whose first bass
-    strike is at slot 0 is 0.436-0.459 however the family is sliced (S17.2), nowhere near the 1.0 that
-    forcing it gave, and that forced pin was 29% of a piece's cells pinned to the bar's lowest note --
-    what held the tessitura down (S15.4)."""
+    The rate is the CONDITIONAL this draw applies -- of the windows that carry the anchor, how many strike
+    it first on slot 0, read over the weave's no-adjacency windows (#0491: 39 of 62 in BWV 1007, 87 of
+    157 in BWV 1009). It was the marginal over EVERY window (0.524 / 0.437), clear ones included, and a
+    marginal applied only to carrying windows pinned a 1007 window 0.41 of the time where Bach's bass
+    opens 0.51 of them: the S4e strand gate refused slot 0 at 0.445 against a floor of 0.465.
+    It is drawn over a PEDAL too, at the same rate, which is nowhere near the 1.0 that forcing it gave --
+    that forced pin was 29% of a piece's cells pinned to the bar's lowest note, what held the tessitura
+    down (S15.4). ONE rate for both contexts is a simplification the measurement does not fully back and
+    it is recorded rather than split: a carrying pedal window opens 24 of 40 and a carrying free one 15 of
+    22 in BWV 1007, but 53 of 79 against 34 of 78 in BWV 1009."""
     assert grounds, "a clock needs at least one bar"
     held = {a.bar for a in bass if a.kind == _PEDAL}
     final = (grounds[-1].bar, per_bar - 1)

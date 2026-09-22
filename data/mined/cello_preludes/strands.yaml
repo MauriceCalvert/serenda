@@ -12,6 +12,8 @@
 # the six family parts with every per-part value beside it; `negative_results` lists what was NOT found.
 # `harmony_stated.figure_slots_no_adjacency` is the same per-slot table over only the windows in which no
 # onset repeats the pitch of the onset before it (#0491); `figure_slots` is the whole-population read.
+# `figure_level_no_adjacency` is the per-window strand statistics over that same population, with
+# `carrying` -- how often a figure window strikes its chord window's bass, and first on slot 0 given it does.
 # BWV 1011 is two parts (intro 4/4 bars 1-26; fugue 3/8 bars 27-223, family: false); BWV 1006/1 (solo
 # violin) is a comparator (family: false). n = 6 preludes: per-prelude values first, never pooled alone.
 # Regenerate: .venv\Scripts\python.exe tools\mine_cello_prelude_strands.py --db <main>\corpus\canonical.db
@@ -977,8 +979,67 @@ parts:
         same_perfect_class_pairs_observed: {fifth: 2, octave: 2}
         same_perfect_class_pairs_expected_if_windows_were_independent: {fifth: 0.4, octave: 1.4}
         parallels: []
+      carrying: {windows: 84, carrying: 67, carrying_share: 0.798, opening: 39, opens_given_carries_share: 0.582}
     restated_in_figure_windows: {figure_windows_inside_longer_chord_windows: 77, same_bass_pitch_share: 0.792, same_bass_pitch_class_share: 0.818,
       same_top_pitch_share: 0.766}
+    figure_level_no_adjacency:
+      windows: 84
+      windows_kept: 76
+      bass:
+        windows: 76
+        first_strike_slot: {'0': 44, '1': 7, '2': 15, '4': 2, '5': 2, '6': 2, '7': 3, held_in: 1}
+        first_strike_slot_0_share: 0.579
+        first_strike_onset_position: {first_onset: 45, other_onset: 27, last_onset: 3, held_in: 1}
+        first_strike_onset_position_shares: {first_onset: 0.592, other_onset: 0.355, last_onset: 0.039, held_in: 0.013}
+        first_strike_onset_ordinal: {'1': 45, '2': 6, '3': 15, '5': 2, '6': 2, '7': 2, '8': 3}
+        first_strike_metric_level_in_bar: {bar: 25, half_bar: 19, beat: 2, sub_beat: 17, sub_sub_beat: 12}
+        strikes_per_window: {'0': 1, '1': 59, '2': 9, '3': 3, 4+: 4}
+        strikes_per_bar_mean: 2.684
+        first_strike_ioi_currency_units: {'1': 73, '2': 1, 9+: 1}
+        first_strike_gate_past_next_onset: 0
+        function_counts: {root: 29, third: 12, fifth: 19, seventh: 6, nct: 8, no_chord: 2}
+        function_shares_of_chord_windows: {root: 0.392, third: 0.162, fifth: 0.257, seventh: 0.081, nct: 0.108}
+        function_shares_by_onset_position:
+          first_onset: {n: 45, root: 0.378, third: 0.244, fifth: 0.178, seventh: 0.089, nct: 0.111}
+          other_onset: {n: 25, root: 0.4, third: 0.04, fifth: 0.4, seventh: 0.08, nct: 0.08}
+          last_onset: {n: 3, root: 0.333, third: 0.0, fifth: 0.333, seventh: 0.0, nct: 0.333}
+          held_in: {n: 1, root: 1.0, third: 0.0, fifth: 0.0, seventh: 0.0, nct: 0.0}
+        windows_whose_chord_a_bass_tie_break_chose: 0
+        first_strike_slot_by_window_number_in_bar:
+          '1': {'0': 25, '1': 2, '2': 9, '6': 1}
+          '2': {'0': 19, '1': 5, '2': 6, '4': 2, '5': 2, '6': 1, '7': 3, held_in: 1}
+      top:
+        windows: 76
+        first_strike_slot: {'0': 14, '1': 12, '2': 24, '3': 4, '4': 9, '5': 1, '6': 8, '7': 2, held_in: 2}
+        first_strike_slot_0_share: 0.184
+        first_strike_onset_position: {first_onset: 14, other_onset: 57, last_onset: 3, held_in: 2}
+        first_strike_onset_position_shares: {first_onset: 0.184, other_onset: 0.75, last_onset: 0.039, held_in: 0.026}
+        first_strike_onset_ordinal: {'1': 14, '2': 13, '3': 23, '4': 4, '5': 9, '6': 1, '7': 8, '8': 2}
+        first_strike_metric_level_in_bar: {bar: 6, half_bar: 8, beat: 9, sub_beat: 32, sub_sub_beat: 19}
+        strikes_per_window: {'0': 2, '1': 29, '2': 14, '3': 26, 4+: 5}
+        strikes_per_bar_mean: 4.079
+        first_strike_ioi_currency_units: {'1': 72, '3': 1, 9+: 1}
+        first_strike_gate_past_next_onset: 0
+        function_counts: {root: 24, third: 19, fifth: 15, seventh: 7, nct: 9, no_chord: 2}
+        function_shares_of_chord_windows: {root: 0.324, third: 0.257, fifth: 0.203, seventh: 0.095, nct: 0.122}
+        function_shares_by_onset_position:
+          first_onset: {n: 12, root: 0.583, third: 0.25, fifth: 0.083, seventh: 0.083, nct: 0.0}
+          other_onset: {n: 57, root: 0.228, third: 0.281, fifth: 0.246, seventh: 0.105, nct: 0.14}
+          last_onset: {n: 3, root: 0.667, third: 0.0, fifth: 0.0, seventh: 0.0, nct: 0.333}
+          held_in: {n: 2, root: 1.0, third: 0.0, fifth: 0.0, seventh: 0.0, nct: 0.0}
+        windows_whose_chord_a_bass_tie_break_chose: 0
+        first_strike_slot_by_window_number_in_bar:
+          '1': {'0': 6, '1': 4, '2': 14, '3': 2, '4': 4, '5': 1, '6': 5, '7': 1}
+          '2': {'0': 8, '1': 8, '2': 10, '3': 2, '4': 5, '6': 3, '7': 1, held_in: 2}
+      bass_top_interval:
+        median_semitones: 12
+        p10: 7
+        p90: 18
+        band: [5, 26]
+        sizes: {'5': 4, '6': 3, '7': 6, '8': 8, '9': 4, '10': 6, '11': 1, '12': 9, '15': 3, '16': 10, '17': 12, '18': 4, '21': 1, '22': 2, '24': 2,
+          '26': 1}
+        class_shares: {single_pitch: 0.0, perfect_octave_class: 0.145, perfect_fifth_class: 0.079, other: 0.776}
+      carrying: {windows: 76, carrying: 62, carrying_share: 0.816, opening: 39, opens_given_carries_share: 0.629}
     pedals:
       bass:
         runs_of_2_plus_windows: 8
@@ -1666,8 +1727,69 @@ parts:
         same_perfect_class_pairs_observed: {fifth: 0, octave: 2}
         same_perfect_class_pairs_expected_if_windows_were_independent: {fifth: 0.4, octave: 1.0}
         parallels: []
+      carrying: {windows: 187, carrying: 79, carrying_share: 0.422, opening: 55, opens_given_carries_share: 0.696}
     restated_in_figure_windows: {figure_windows_inside_longer_chord_windows: 180, same_bass_pitch_share: 0.456, same_bass_pitch_class_share: 0.467,
       same_top_pitch_share: 0.472}
+    figure_level_no_adjacency:
+      windows: 187
+      windows_kept: 187
+      bass:
+        windows: 187
+        first_strike_slot: {'0': 76, '1': 22, '2': 26, '3': 53, held_in: 10}
+        first_strike_slot_0_share: 0.406
+        first_strike_onset_position: {first_onset: 76, other_onset: 46, last_onset: 55, held_in: 10}
+        first_strike_onset_position_shares: {first_onset: 0.406, other_onset: 0.246, last_onset: 0.294, held_in: 0.053}
+        first_strike_onset_ordinal: {'1': 76, '2': 33, '3': 30, '4': 38}
+        first_strike_metric_level_in_bar: {bar: 38, beat: 38, sub_beat: 26, sub_sub_beat: 75}
+        strikes_per_window: {'0': 10, '1': 167, '2': 10}
+        strikes_per_bar_mean: 3.0
+        first_strike_ioi_currency_units: {'1': 158, '2': 6, '3': 1, 5-8: 6, 9+: 6}
+        first_strike_gate_past_next_onset: 0
+        function_counts: {root: 61, third: 28, fifth: 31, seventh: 16, nct: 51, no_chord: 0}
+        function_shares_of_chord_windows: {root: 0.326, third: 0.15, fifth: 0.166, seventh: 0.086, nct: 0.273}
+        function_shares_by_onset_position:
+          first_onset: {n: 76, root: 0.5, third: 0.211, fifth: 0.197, seventh: 0.013, nct: 0.079}
+          other_onset: {n: 46, root: 0.196, third: 0.152, fifth: 0.043, seventh: 0.109, nct: 0.5}
+          last_onset: {n: 55, root: 0.145, third: 0.091, fifth: 0.218, seventh: 0.182, nct: 0.364}
+          held_in: {n: 10, root: 0.6, third: 0.0, fifth: 0.2, seventh: 0.0, nct: 0.2}
+        windows_whose_chord_a_bass_tie_break_chose: 0
+        first_strike_slot_by_window_number_in_bar:
+          '1': {'0': 38, '1': 10, '2': 10, '3': 5}
+          '2': {'0': 26, '1': 4, '2': 9, '3': 18, held_in: 5}
+          '3': {'0': 12, '1': 8, '2': 7, '3': 30, held_in: 5}
+      top:
+        windows: 187
+        first_strike_slot: {'0': 81, '1': 24, '2': 21, '3': 47, held_in: 14}
+        first_strike_slot_0_share: 0.433
+        first_strike_onset_position: {first_onset: 83, other_onset: 39, last_onset: 51, held_in: 14}
+        first_strike_onset_position_shares: {first_onset: 0.444, other_onset: 0.209, last_onset: 0.273, held_in: 0.075}
+        first_strike_onset_ordinal: {'1': 83, '2': 26, '3': 17, '4': 47}
+        first_strike_metric_level_in_bar: {bar: 22, beat: 59, sub_beat: 21, sub_sub_beat: 71}
+        strikes_per_window: {'0': 14, '1': 160, '2': 13}
+        strikes_per_bar_mean: 2.984
+        first_strike_ioi_currency_units: {'1': 145, '2': 6, '3': 10, 5-8: 6, 9+: 6}
+        first_strike_gate_past_next_onset: 0
+        function_counts: {root: 33, third: 49, fifth: 40, seventh: 28, nct: 37, no_chord: 0}
+        function_shares_of_chord_windows: {root: 0.176, third: 0.262, fifth: 0.214, seventh: 0.15, nct: 0.198}
+        function_shares_by_onset_position:
+          first_onset: {n: 83, root: 0.265, third: 0.325, fifth: 0.217, seventh: 0.133, nct: 0.06}
+          other_onset: {n: 39, root: 0.051, third: 0.205, fifth: 0.282, seventh: 0.179, nct: 0.282}
+          last_onset: {n: 51, root: 0.098, third: 0.176, fifth: 0.157, seventh: 0.157, nct: 0.412}
+          held_in: {n: 14, root: 0.286, third: 0.357, fifth: 0.214, seventh: 0.143, nct: 0.0}
+        windows_whose_chord_a_bass_tie_break_chose: 0
+        first_strike_slot_by_window_number_in_bar:
+          '1': {'0': 22, '1': 3, '2': 8, '3': 30}
+          '2': {'0': 32, '1': 7, '2': 3, '3': 15, held_in: 5}
+          '3': {'0': 27, '1': 14, '2': 10, '3': 2, held_in: 9}
+      bass_top_interval:
+        median_semitones: 7
+        p10: 3
+        p90: 14
+        band: [0, 24]
+        sizes: {'0': 6, '1': 5, '2': 4, '3': 17, '4': 10, '5': 34, '6': 13, '7': 9, '8': 18, '9': 21, '10': 17, '11': 2, '12': 11, '14': 3, '16': 6,
+          '17': 6, '18': 2, '24': 3}
+        class_shares: {single_pitch: 0.032, perfect_octave_class: 0.075, perfect_fifth_class: 0.048, other: 0.845}
+      carrying: {windows: 187, carrying: 79, carrying_share: 0.422, opening: 55, opens_given_carries_share: 0.696}
     pedals:
       bass:
         runs_of_2_plus_windows: 7
@@ -2345,8 +2467,68 @@ parts:
         same_perfect_class_pairs_observed: {fifth: 12, octave: 0}
         same_perfect_class_pairs_expected_if_windows_were_independent: {fifth: 4.5, octave: 0.2}
         parallels: [28.2->28.3 A2/E3 -> F3/C4, 31.2->31.3 C3/G3 -> G3/D4, 31.3->32.1 G3/D4 -> C3/G3]
+      carrying: {windows: 254, carrying: 158, carrying_share: 0.622, opening: 88, opens_given_carries_share: 0.557}
     restated_in_figure_windows: {figure_windows_inside_longer_chord_windows: 248, same_bass_pitch_share: 0.617, same_bass_pitch_class_share: 0.637,
       same_top_pitch_share: 0.605}
+    figure_level_no_adjacency:
+      windows: 254
+      windows_kept: 252
+      bass:
+        windows: 252
+        first_strike_slot: {'0': 110, '1': 57, '2': 27, '3': 56, held_in: 2}
+        first_strike_slot_0_share: 0.437
+        first_strike_onset_position: {first_onset: 110, other_onset: 84, last_onset: 56, held_in: 2}
+        first_strike_onset_position_shares: {first_onset: 0.437, other_onset: 0.333, last_onset: 0.222, held_in: 0.008}
+        first_strike_onset_ordinal: {'1': 110, '2': 58, '3': 28, '4': 54}
+        first_strike_metric_level_in_bar: {bar: 43, beat: 67, sub_beat: 27, sub_sub_beat: 113}
+        strikes_per_window: {'0': 2, '1': 241, '2': 9}
+        strikes_per_bar_mean: 3.083
+        first_strike_ioi_currency_units: {'1': 239, '4': 6, 5-8: 1, 9+: 4}
+        first_strike_gate_past_next_onset: 1
+        function_counts: {root: 80, third: 47, fifth: 45, seventh: 22, nct: 58, no_chord: 0}
+        function_shares_of_chord_windows: {root: 0.317, third: 0.187, fifth: 0.179, seventh: 0.087, nct: 0.23}
+        function_shares_by_onset_position:
+          first_onset: {n: 110, root: 0.391, third: 0.073, fifth: 0.264, seventh: 0.082, nct: 0.191}
+          other_onset: {n: 84, root: 0.321, third: 0.417, fifth: 0.107, seventh: 0.06, nct: 0.095}
+          last_onset: {n: 56, root: 0.161, third: 0.071, fifth: 0.107, seventh: 0.143, nct: 0.518}
+          held_in: {n: 2, root: 0.5, third: 0.0, fifth: 0.5, seventh: 0.0, nct: 0.0}
+        windows_whose_chord_a_bass_tie_break_chose: 0
+        first_strike_slot_by_window_number_in_bar:
+          '1': {'0': 43, '1': 24, '2': 10, '3': 10}
+          '2': {'0': 37, '1': 20, '2': 7, '3': 17, held_in: 1}
+          '3': {'0': 30, '1': 13, '2': 10, '3': 29, held_in: 1}
+      top:
+        windows: 252
+        first_strike_slot: {'0': 77, '1': 34, '2': 67, '3': 74}
+        first_strike_slot_0_share: 0.306
+        first_strike_onset_position: {first_onset: 78, other_onset: 100, last_onset: 74, held_in: 0}
+        first_strike_onset_position_shares: {first_onset: 0.31, other_onset: 0.397, last_onset: 0.294, held_in: 0.0}
+        first_strike_onset_ordinal: {'1': 78, '2': 34, '3': 67, '4': 73}
+        first_strike_metric_level_in_bar: {bar: 27, beat: 50, sub_beat: 67, sub_sub_beat: 108}
+        strikes_per_window: {'1': 233, '2': 19}
+        strikes_per_bar_mean: 3.226
+        first_strike_ioi_currency_units: {'1': 239, '2': 1, '4': 7, 5-8: 1, 9+: 4}
+        first_strike_gate_past_next_onset: 0
+        function_counts: {root: 72, third: 56, fifth: 55, seventh: 24, nct: 45, no_chord: 0}
+        function_shares_of_chord_windows: {root: 0.286, third: 0.222, fifth: 0.218, seventh: 0.095, nct: 0.179}
+        function_shares_by_onset_position:
+          first_onset: {n: 78, root: 0.218, third: 0.423, fifth: 0.167, seventh: 0.128, nct: 0.064}
+          other_onset: {n: 100, root: 0.27, third: 0.23, fifth: 0.27, seventh: 0.12, nct: 0.11}
+          last_onset: {n: 74, root: 0.378, third: 0.0, fifth: 0.203, seventh: 0.027, nct: 0.392}
+        windows_whose_chord_a_bass_tie_break_chose: 0
+        first_strike_slot_by_window_number_in_bar:
+          '1': {'0': 27, '1': 10, '2': 25, '3': 25}
+          '2': {'0': 23, '1': 5, '2': 21, '3': 33}
+          '3': {'0': 27, '1': 19, '2': 21, '3': 16}
+      bass_top_interval:
+        median_semitones: 8
+        p10: 4
+        p90: 19
+        band: [0, 24]
+        sizes: {'0': 1, '2': 1, '3': 16, '4': 8, '5': 50, '6': 10, '7': 26, '8': 33, '9': 7, '10': 11, '11': 1, '12': 3, '13': 1, '14': 7, '15': 13,
+          '16': 18, '17': 17, '18': 2, '19': 8, '20': 2, '21': 7, '22': 5, '23': 1, '24': 4}
+        class_shares: {single_pitch: 0.004, perfect_octave_class: 0.028, perfect_fifth_class: 0.135, other: 0.833}
+      carrying: {windows: 252, carrying: 157, carrying_share: 0.623, opening: 87, opens_given_carries_share: 0.554}
     pedals:
       bass:
         runs_of_2_plus_windows: 10
@@ -3236,8 +3418,65 @@ parts:
         same_perfect_class_pairs_observed: {fifth: 0, octave: 8}
         same_perfect_class_pairs_expected_if_windows_were_independent: {fifth: 0.4, octave: 10.6}
         parallels: []
+      carrying: {windows: 181, carrying: 116, carrying_share: 0.641, opening: 67, opens_given_carries_share: 0.578}
     restated_in_figure_windows: {figure_windows_inside_longer_chord_windows: 176, same_bass_pitch_share: 0.631, same_bass_pitch_class_share: 0.659,
       same_top_pitch_share: 0.562}
+    figure_level_no_adjacency:
+      windows: 181
+      windows_kept: 176
+      bass:
+        windows: 176
+        first_strike_slot: {'0': 73, '1': 24, 3/2: 6, '3': 68, 7/2: 5}
+        first_strike_slot_0_share: 0.415
+        first_strike_onset_position: {first_onset: 74, other_onset: 33, last_onset: 69, held_in: 0}
+        first_strike_onset_position_shares: {first_onset: 0.42, other_onset: 0.188, last_onset: 0.392, held_in: 0.0}
+        first_strike_onset_ordinal: {'1': 74, '2': 23, '3': 1, '4': 64, '5': 7, '7': 3, '8': 4}
+        first_strike_metric_level_in_bar: {bar: 66, half_bar: 7, sub_beat: 92, sub_sub_beat: 11}
+        strikes_per_window: {'1': 163, '2': 13}
+        strikes_per_bar_mean: 2.148
+        first_strike_ioi_currency_units: {'1': 148, 1/2: 24, 3/2: 2, 5-8: 2}
+        first_strike_gate_past_next_onset: 0
+        function_counts: {root: 75, third: 26, fifth: 29, seventh: 29, nct: 17, no_chord: 0}
+        function_shares_of_chord_windows: {root: 0.426, third: 0.148, fifth: 0.165, seventh: 0.165, nct: 0.097}
+        function_shares_by_onset_position:
+          first_onset: {n: 74, root: 0.514, third: 0.135, fifth: 0.122, seventh: 0.176, nct: 0.054}
+          other_onset: {n: 33, root: 0.333, third: 0.242, fifth: 0.242, seventh: 0.0, nct: 0.182}
+          last_onset: {n: 69, root: 0.377, third: 0.116, fifth: 0.174, seventh: 0.232, nct: 0.101}
+        windows_whose_chord_a_bass_tie_break_chose: 0
+        first_strike_slot_by_window_number_in_bar:
+          '1': {'0': 66, '1': 10, 3/2: 2, '3': 7, 7/2: 2}
+          '2': {'0': 7, '1': 14, 3/2: 4, '3': 61, 7/2: 3}
+      top:
+        windows: 176
+        first_strike_slot: {'0': 72, 1/2: 10, '1': 66, '2': 21, 5/2: 1, '3': 5, 7/2: 1}
+        first_strike_slot_0_share: 0.409
+        first_strike_onset_position: {first_onset: 72, other_onset: 98, last_onset: 6, held_in: 0}
+        first_strike_onset_position_shares: {first_onset: 0.409, other_onset: 0.557, last_onset: 0.034, held_in: 0.0}
+        first_strike_onset_ordinal: {'1': 72, '2': 74, '3': 19, '4': 4, '5': 4, '6': 2, '7': 1}
+        first_strike_metric_level_in_bar: {bar: 13, half_bar: 59, beat: 21, sub_beat: 71, sub_sub_beat: 12}
+        strikes_per_window: {'1': 161, '2': 15}
+        strikes_per_bar_mean: 2.17
+        first_strike_ioi_currency_units: {'1': 148, 1/2: 21, '2': 1, 3/2: 2, 5-8: 2, 5/2: 1, 7/2: 1}
+        first_strike_gate_past_next_onset: 0
+        function_counts: {root: 52, third: 45, fifth: 47, seventh: 23, nct: 9, no_chord: 0}
+        function_shares_of_chord_windows: {root: 0.295, third: 0.256, fifth: 0.267, seventh: 0.131, nct: 0.051}
+        function_shares_by_onset_position:
+          first_onset: {n: 72, root: 0.431, third: 0.167, fifth: 0.292, seventh: 0.083, nct: 0.028}
+          other_onset: {n: 98, root: 0.184, third: 0.337, fifth: 0.255, seventh: 0.173, nct: 0.051}
+          last_onset: {n: 6, root: 0.5, third: 0.0, fifth: 0.167, seventh: 0.0, nct: 0.333}
+        windows_whose_chord_a_bass_tie_break_chose: 0
+        first_strike_slot_by_window_number_in_bar:
+          '1': {'0': 13, 1/2: 5, '1': 61, '2': 5, '3': 3}
+          '2': {'0': 59, 1/2: 5, '1': 5, '2': 16, 5/2: 1, '3': 2, 7/2: 1}
+      bass_top_interval:
+        median_semitones: 12
+        p10: 6
+        p90: 22
+        band: [0, 27]
+        sizes: {'0': 1, '1': 1, '3': 1, '4': 8, '5': 5, '6': 8, '7': 6, '8': 11, '9': 21, '10': 3, '12': 38, '13': 3, '14': 5, '15': 7, '16': 6,
+          '17': 9, '18': 11, '19': 2, '20': 5, '21': 7, '22': 8, '23': 1, '24': 6, '27': 3}
+        class_shares: {single_pitch: 0.006, perfect_octave_class: 0.25, perfect_fifth_class: 0.045, other: 0.699}
+      carrying: {windows: 176, carrying: 111, carrying_share: 0.631, opening: 63, opens_given_carries_share: 0.568}
     pedals:
       bass:
         runs_of_2_plus_windows: 13
@@ -4334,8 +4573,65 @@ parts:
         same_perfect_class_pairs_observed: {fifth: 0, octave: 0}
         same_perfect_class_pairs_expected_if_windows_were_independent: {fifth: 0.0, octave: 0.3}
         parallels: []
+      carrying: {windows: 52, carrying: 31, carrying_share: 0.596, opening: 20, opens_given_carries_share: 0.645}
     restated_in_figure_windows: {figure_windows_inside_longer_chord_windows: 45, same_bass_pitch_share: 0.533, same_bass_pitch_class_share: 0.689,
       same_top_pitch_share: 0.6}
+    figure_level_no_adjacency:
+      windows: 52
+      windows_kept: 34
+      bass:
+        windows: 34
+        first_strike_slot: {'0': 17, '4': 6, '5': 1, '6': 2, '7': 8}
+        first_strike_slot_0_share: 0.5
+        first_strike_onset_position: {first_onset: 17, other_onset: 4, last_onset: 13, held_in: 0}
+        first_strike_onset_position_shares: {first_onset: 0.5, other_onset: 0.118, last_onset: 0.382, held_in: 0.0}
+        first_strike_onset_ordinal: {'1': 17, '2': 5, '3': 2, '4': 8, '6': 2}
+        first_strike_metric_level_in_bar: {bar: 6, half_bar: 11, beat: 6, sub_beat: 2, sub_sub_beat: 9}
+        strikes_per_window: {'1': 27, '2': 4, '3': 3}
+        strikes_per_bar_mean: 2.588
+        first_strike_ioi_currency_units: {'1': 18, '2': 2, '3': 8, '4': 4, 5-8: 2}
+        first_strike_gate_past_next_onset: 0
+        function_counts: {root: 12, third: 6, fifth: 9, seventh: 1, nct: 6, no_chord: 0}
+        function_shares_of_chord_windows: {root: 0.353, third: 0.176, fifth: 0.265, seventh: 0.029, nct: 0.176}
+        function_shares_by_onset_position:
+          first_onset: {n: 17, root: 0.471, third: 0.294, fifth: 0.235, seventh: 0.0, nct: 0.0}
+          other_onset: {n: 4, root: 0.5, third: 0.25, fifth: 0.25, seventh: 0.0, nct: 0.0}
+          last_onset: {n: 13, root: 0.154, third: 0.0, fifth: 0.308, seventh: 0.077, nct: 0.462}
+        windows_whose_chord_a_bass_tie_break_chose: 0
+        first_strike_slot_by_window_number_in_bar:
+          '1': {'0': 6, '4': 5, '7': 1}
+          '2': {'0': 11, '4': 1, '5': 1, '6': 2, '7': 7}
+      top:
+        windows: 34
+        first_strike_slot: {'0': 14, '1': 2, '2': 1, '3': 4, '4': 8, '6': 2, '7': 3}
+        first_strike_slot_0_share: 0.412
+        first_strike_onset_position: {first_onset: 14, other_onset: 17, last_onset: 3, held_in: 0}
+        first_strike_onset_position_shares: {first_onset: 0.412, other_onset: 0.5, last_onset: 0.088, held_in: 0.0}
+        first_strike_onset_ordinal: {'1': 14, '2': 5, '3': 5, '4': 3, '5': 4, '7': 2, '8': 1}
+        first_strike_metric_level_in_bar: {bar: 7, half_bar: 7, beat: 8, sub_beat: 3, sub_sub_beat: 9}
+        strikes_per_window: {'1': 28, '2': 5, 4+: 1}
+        strikes_per_bar_mean: 2.471
+        first_strike_ioi_currency_units: {'1': 15, '3': 9, '4': 6, 5-8: 4}
+        first_strike_gate_past_next_onset: 1
+        function_counts: {root: 7, third: 8, fifth: 4, seventh: 6, nct: 9, no_chord: 0}
+        function_shares_of_chord_windows: {root: 0.206, third: 0.235, fifth: 0.118, seventh: 0.176, nct: 0.265}
+        function_shares_by_onset_position:
+          first_onset: {n: 14, root: 0.214, third: 0.429, fifth: 0.214, seventh: 0.071, nct: 0.071}
+          other_onset: {n: 17, root: 0.235, third: 0.118, fifth: 0.059, seventh: 0.235, nct: 0.353}
+          last_onset: {n: 3, root: 0.0, third: 0.0, fifth: 0.0, seventh: 0.333, nct: 0.667}
+        windows_whose_chord_a_bass_tie_break_chose: 0
+        first_strike_slot_by_window_number_in_bar:
+          '1': {'0': 7, '4': 2, '7': 3}
+          '2': {'0': 7, '1': 2, '2': 1, '3': 4, '4': 6, '6': 2}
+      bass_top_interval:
+        median_semitones: 9
+        p10: 3
+        p90: 17
+        band: [3, 27]
+        sizes: {'3': 5, '4': 1, '5': 7, '6': 2, '7': 1, '8': 1, '9': 3, '10': 3, '11': 1, '12': 2, '14': 1, '15': 2, '16': 1, '17': 1, '18': 1,
+          '20': 1, '27': 1}
+        class_shares: {single_pitch: 0.0, perfect_octave_class: 0.059, perfect_fifth_class: 0.029, other: 0.912}
+      carrying: {windows: 34, carrying: 17, carrying_share: 0.5, opening: 8, opens_given_carries_share: 0.471}
     pedals:
       bass:
         runs_of_2_plus_windows: 3
@@ -4767,6 +5063,7 @@ parts:
         parallels: [195.1->196.1 G2/D4 -> F2/C4]
     figure_level: null
     restated_in_figure_windows: null
+    figure_level_no_adjacency: null
     pedals:
       bass:
         runs_of_2_plus_windows: 18
@@ -5982,8 +6279,65 @@ parts:
         same_perfect_class_pairs_expected_if_windows_were_independent: {fifth: 1.7, octave: 12.4}
         parallels: [43.1->43.2 G2/D4 -> A#3/F4, 75.1->75.2 F#4/F#5 -> E4/E5, 75.2->76.1 E4/E5 -> D4/D5, 84.1->84.2 A3/A4 -> D3/D4, 87.2->88.1
             F#3/F#4 -> D3/D4]
+      carrying: {windows: 208, carrying: 154, carrying_share: 0.74, opening: 66, opens_given_carries_share: 0.429}
     restated_in_figure_windows: {figure_windows_inside_longer_chord_windows: 166, same_bass_pitch_share: 0.675, same_bass_pitch_class_share: 0.681,
       same_top_pitch_share: 0.657}
+    figure_level_no_adjacency:
+      windows: 208
+      windows_kept: 164
+      bass:
+        windows: 164
+        first_strike_slot: {'0': 52, 1/2: 1, '1': 53, '2': 1, '3': 5, '4': 14, '5': 31, 11/2: 7}
+        first_strike_slot_0_share: 0.317
+        first_strike_onset_position: {first_onset: 52, other_onset: 76, last_onset: 36, held_in: 0}
+        first_strike_onset_position_shares: {first_onset: 0.317, other_onset: 0.463, last_onset: 0.22, held_in: 0.0}
+        first_strike_onset_ordinal: {'1': 52, '2': 54, '3': 1, '4': 3, '5': 14, '6': 30, '7': 2, '11': 2, '12': 6}
+        first_strike_metric_level_in_bar: {bar: 28, half_bar: 24, beat: 5, sub_beat: 99, sub_sub_beat: 8}
+        strikes_per_window: {'1': 150, '2': 9, '3': 4, 4+: 1}
+        strikes_per_bar_mean: 2.244
+        first_strike_ioi_currency_units: {'1': 144, 1/2: 17, 3/2: 3}
+        first_strike_gate_past_next_onset: 0
+        function_counts: {root: 61, third: 24, fifth: 33, seventh: 16, nct: 30, no_chord: 0}
+        function_shares_of_chord_windows: {root: 0.372, third: 0.146, fifth: 0.201, seventh: 0.098, nct: 0.183}
+        function_shares_by_onset_position:
+          first_onset: {n: 52, root: 0.231, third: 0.25, fifth: 0.231, seventh: 0.154, nct: 0.135}
+          other_onset: {n: 76, root: 0.526, third: 0.092, fifth: 0.197, seventh: 0.079, nct: 0.105}
+          last_onset: {n: 36, root: 0.25, third: 0.111, fifth: 0.167, seventh: 0.056, nct: 0.417}
+        windows_whose_chord_a_bass_tie_break_chose: 0
+        first_strike_slot_by_window_number_in_bar:
+          '1': {'0': 28, '1': 29, '3': 2, '4': 6, '5': 14, 11/2: 3}
+          '2': {'0': 24, 1/2: 1, '1': 24, '2': 1, '3': 3, '4': 8, '5': 17, 11/2: 4}
+      top:
+        windows: 164
+        first_strike_slot: {'0': 34, 1/2: 4, '1': 33, 3/2: 1, '2': 19, 5/2: 5, '3': 15, '4': 17, '5': 36}
+        first_strike_slot_0_share: 0.207
+        first_strike_onset_position: {first_onset: 34, other_onset: 93, last_onset: 37, held_in: 0}
+        first_strike_onset_position_shares: {first_onset: 0.207, other_onset: 0.567, last_onset: 0.226, held_in: 0.0}
+        first_strike_onset_ordinal: {'1': 34, '2': 37, '3': 18, '4': 11, '5': 18, '6': 43, '7': 3}
+        first_strike_metric_level_in_bar: {bar: 18, half_bar: 16, beat: 15, sub_beat: 105, sub_sub_beat: 10}
+        strikes_per_window: {'1': 123, '2': 33, '3': 4, 4+: 4}
+        strikes_per_bar_mean: 2.695
+        first_strike_ioi_currency_units: {'1': 146, 1/2: 16, '3': 1, 7/2: 1}
+        first_strike_gate_past_next_onset: 0
+        function_counts: {root: 54, third: 25, fifth: 42, seventh: 22, nct: 21, no_chord: 0}
+        function_shares_of_chord_windows: {root: 0.329, third: 0.152, fifth: 0.256, seventh: 0.134, nct: 0.128}
+        function_shares_by_onset_position:
+          first_onset: {n: 34, root: 0.353, third: 0.147, fifth: 0.235, seventh: 0.235, nct: 0.029}
+          other_onset: {n: 93, root: 0.366, third: 0.204, fifth: 0.258, seventh: 0.118, nct: 0.054}
+          last_onset: {n: 37, root: 0.216, third: 0.027, fifth: 0.27, seventh: 0.081, nct: 0.405}
+        windows_whose_chord_a_bass_tie_break_chose: 0
+        first_strike_slot_by_window_number_in_bar:
+          '1': {'0': 18, 1/2: 1, '1': 15, 3/2: 1, '2': 13, 5/2: 3, '3': 4, '4': 8, '5': 19}
+          '2': {'0': 16, 1/2: 3, '1': 18, '2': 6, 5/2: 2, '3': 11, '4': 9, '5': 17}
+      bass_top_interval:
+        median_semitones: 10
+        p10: 7
+        p90: 15
+        band: [4, 26]
+        sizes: {'4': 2, '5': 8, '6': 6, '7': 13, '8': 14, '9': 34, '10': 21, '11': 5, '12': 38, '13': 2, '14': 3, '15': 3, '16': 2, '17': 2, '19': 2,
+          '21': 2, '22': 2, '24': 3, '26': 2}
+        class_shares: {single_pitch: 0.0, perfect_octave_class: 0.25, perfect_fifth_class: 0.091, other: 0.659}
+      carrying: {windows: 164, carrying: 114, carrying_share: 0.695, opening: 39, opens_given_carries_share: 0.342}
     pedals:
       bass:
         runs_of_2_plus_windows: 20
@@ -7229,8 +7583,69 @@ comparator:
         same_perfect_class_pairs_observed: {fifth: 11, octave: 2}
         same_perfect_class_pairs_expected_if_windows_were_independent: {fifth: 6.8, octave: 1.2}
         parallels: [38.3->39.1 C#5/G#5 -> G#4/D#5, 39.3->40.1 C#5/G#5 -> G#4/D#5, 101.3->102.1 F#5/C#6 -> C#5/G#5, 102.3->103.1 F#5/C#6 -> C#5/G#5]
+      carrying: {windows: 414, carrying: 251, carrying_share: 0.606, opening: 85, opens_given_carries_share: 0.339}
     restated_in_figure_windows: {figure_windows_inside_longer_chord_windows: 403, same_bass_pitch_share: 0.598, same_bass_pitch_class_share: 0.62,
       same_top_pitch_share: 0.643}
+    figure_level_no_adjacency:
+      windows: 414
+      windows_kept: 385
+      bass:
+        windows: 385
+        first_strike_slot: {'0': 124, '1': 59, '2': 84, '3': 116, held_in: 2}
+        first_strike_slot_0_share: 0.322
+        first_strike_onset_position: {first_onset: 124, other_onset: 141, last_onset: 118, held_in: 2}
+        first_strike_onset_position_shares: {first_onset: 0.322, other_onset: 0.366, last_onset: 0.306, held_in: 0.005}
+        first_strike_onset_ordinal: {'1': 124, '2': 62, '3': 82, '4': 115}
+        first_strike_metric_level_in_bar: {bar: 77, beat: 47, sub_beat: 84, sub_sub_beat: 175}
+        strikes_per_window: {'0': 2, '1': 303, '2': 80}
+        strikes_per_bar_mean: 3.608
+        first_strike_ioi_currency_units: {'1': 375, '2': 4, '4': 2, 5-8: 2}
+        first_strike_gate_past_next_onset: 1
+        function_counts: {root: 109, third: 87, fifth: 54, seventh: 60, nct: 69, no_chord: 6}
+        function_shares_of_chord_windows: {root: 0.288, third: 0.23, fifth: 0.142, seventh: 0.158, nct: 0.182}
+        function_shares_by_onset_position:
+          first_onset: {n: 124, root: 0.379, third: 0.347, fifth: 0.129, seventh: 0.081, nct: 0.065}
+          other_onset: {n: 141, root: 0.262, third: 0.206, fifth: 0.121, seventh: 0.227, nct: 0.184}
+          last_onset: {n: 112, root: 0.205, third: 0.134, fifth: 0.188, seventh: 0.161, nct: 0.312}
+          held_in: {n: 2, root: 1.0, third: 0.0, fifth: 0.0, seventh: 0.0, nct: 0.0}
+        windows_whose_chord_a_bass_tie_break_chose: 0
+        first_strike_slot_by_window_number_in_bar:
+          '1': {'0': 77, '1': 4, '2': 8, '3': 36}
+          '2': {'0': 31, '1': 29, '2': 33, '3': 34, held_in: 1}
+          '3': {'0': 16, '1': 26, '2': 43, '3': 46, held_in: 1}
+      top:
+        windows: 385
+        first_strike_slot: {'0': 132, '1': 171, '2': 64, '3': 17, held_in: 1}
+        first_strike_slot_0_share: 0.343
+        first_strike_onset_position: {first_onset: 134, other_onset: 231, last_onset: 19, held_in: 1}
+        first_strike_onset_position_shares: {first_onset: 0.348, other_onset: 0.6, last_onset: 0.049, held_in: 0.003}
+        first_strike_onset_ordinal: {'1': 134, '2': 173, '3': 60, '4': 17}
+        first_strike_metric_level_in_bar: {bar: 25, beat: 107, sub_beat: 64, sub_sub_beat: 188}
+        strikes_per_window: {'0': 1, '1': 261, '2': 123}
+        strikes_per_bar_mean: 3.951
+        first_strike_ioi_currency_units: {'1': 375, '2': 5, '4': 2, 5-8: 2}
+        first_strike_gate_past_next_onset: 0
+        function_counts: {root: 86, third: 82, fifth: 108, seventh: 46, nct: 57, no_chord: 6}
+        function_shares_of_chord_windows: {root: 0.227, third: 0.216, fifth: 0.285, seventh: 0.121, nct: 0.15}
+        function_shares_by_onset_position:
+          first_onset: {n: 128, root: 0.25, third: 0.352, fifth: 0.117, seventh: 0.211, nct: 0.07}
+          other_onset: {n: 231, root: 0.234, third: 0.156, fifth: 0.372, seventh: 0.074, nct: 0.165}
+          last_onset: {n: 19, root: 0.0, third: 0.053, fifth: 0.316, seventh: 0.105, nct: 0.526}
+          held_in: {n: 1, root: 0.0, third: 0.0, fifth: 1.0, seventh: 0.0, nct: 0.0}
+        windows_whose_chord_a_bass_tie_break_chose: 0
+        first_strike_slot_by_window_number_in_bar:
+          '1': {'0': 25, '1': 65, '2': 26, '3': 9}
+          '2': {'0': 46, '1': 52, '2': 23, '3': 7}
+          '3': {'0': 61, '1': 54, '2': 15, '3': 1, held_in: 1}
+      bass_top_interval:
+        median_semitones: 7
+        p10: 3
+        p90: 12
+        band: [0, 24]
+        sizes: {'0': 1, '1': 13, '2': 8, '3': 29, '4': 14, '5': 59, '6': 27, '7': 51, '8': 34, '9': 62, '10': 31, '11': 10, '12': 19, '13': 1,
+          '14': 2, '15': 2, '16': 6, '17': 6, '18': 4, '19': 2, '22': 1, '24': 3}
+        class_shares: {single_pitch: 0.003, perfect_octave_class: 0.057, perfect_fifth_class: 0.138, other: 0.803}
+      carrying: {windows: 385, carrying: 231, carrying_share: 0.6, opening: 77, opens_given_carries_share: 0.333}
     pedals:
       bass:
         runs_of_2_plus_windows: 23

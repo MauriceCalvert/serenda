@@ -111,7 +111,10 @@ def _offer(*, plan: ModelPlan, grammar: TopGrammar, ground: BarGround, chord: Ch
     That histogram must be the window's and never the bar's (S19): a bar's top is the MAX over its
     windows, so the bar's gap sits a fourth higher -- median 16 semitones against 12 in BWV 1007, 15
     against 8 in BWV 1009 -- and seating every window there is what forced one cell to span nine diatonic
-    seats. The family's bar-grain `gap_sizes` is kept, promoted and checked, but not read here.
+    seats. The family's bar-grain `gap_sizes` is kept, promoted and checked, but not read here. The
+    window histogram is read over the weave's own NO-ADJACENCY windows (#0491): in BWV 1007 every window
+    narrower than a fourth restates a pitch inside itself (4 of 4), a figure the weave's repeat law cannot
+    write, so offering those gaps planned windows whose only interior seat is a non-chord step.
 
     The member's weight is spread over the pitches that sound it, never given to each of them, for the
     same reason the class's is (`onward`): `members` counts MEMBERS, and a diatonic window holds four
@@ -166,7 +169,7 @@ def _floor(*, ground: BarGround) -> int:
     (`solo_line_cell_offer.positions`), so the weave sounds one pitch for every slot of it -- four or
     eight onsets running, the dead repeat the checker's repeat-run law refuses. The family never
     sounds a STOPPED pitch even three times in 2283 onsets, so a zero window gap is not a window Bach
-    filled: the model histogram carries one at 1 of BWV 1009's 254, and that is the mine reading a
+    filled: the model histogram carries one at 1 of BWV 1009's 252, and that is the mine reading a
     window whose TOP STRAND never sounded -- which the weave already models as the top's own zero
     strike row, not as a window with no register. Offering it seated 23 windows of 522 on one pitch.
     The comparison is on NATURALS because that is the alphabet the line is seated in: a roof a

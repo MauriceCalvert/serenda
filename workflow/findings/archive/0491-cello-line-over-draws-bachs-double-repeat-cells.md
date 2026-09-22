@@ -2,7 +2,7 @@
 id: 491
 slug: cello-line-over-draws-bachs-double-repeat-cells
 severity: medium
-disposition: open
+disposition: implemented
 scope: composition_model/solo_line
 rules: []
 blocked_by: []
@@ -565,7 +565,8 @@ prediction written before the run was that it would track the row and stay green
 method's answer to a surprise is a diagnosis, not another attempt.
 
 **The cause is not the new number; it is that the gate and the draw disagree about what `bass_share`
-means.** `_strand_slots` draws ONE slot weighted by the eight `bass_share` values. They sum to 1.368 --
+means.** *(REFUTED 2026-09-23 -- `_strand_slots` never weight-draws slot 0; the cause was the clock's
+marginal pin rate. See the 2026-09-23 section below.)* `_strand_slots` draws ONE slot weighted by the eight `bass_share` values. They sum to 1.368 --
 the bass sounds 1.368 slots per window, which is the same fact as `strikes_per_window` -- so slot 0 can
 only be realised at 0.579 / 1.368 = **0.423** of single-strike windows (66 of 84 windows are
 single-strike) however the marginal is measured. The gate compares that normalised draw against the
@@ -585,3 +586,110 @@ is not this finding's chord-statement band.
 3. NOT re-derived, and named so it is not assumed: `strikes_bass` / `strikes_top` and `forced_share` /
    `two_seats_lower_share` are still measured over every figure window. The same argument reaches them;
    the ruling does not.
+
+
+## 2026-09-23 BOTH `[1007-C]` REDS ARE GREEN, IN THE GENERATOR -- one event, one population [MEAS]
+
+Built on `s/f0491-chord` off master `a83280f0c`. No band, no test and no floor was touched. The
+operator's 2026-09-22 ruling put S4e's per-slot table on the no-adjacency windows; the orchestrating
+session ruled (2026-09-23) that it reaches every model scalar measuring the same windows, and that the
+clock's quantity is the CONDITIONAL the clock applies. Both were built through the mines and promoted,
+never hand-edited: `tools/mine_cello_prelude_strands.py` gains `stat_carrying` and a
+`figure_level_no_adjacency` block (the per-window strand statistics over the ruled population);
+`tools/mine_cello_prelude_voices.py` gains `filler_seats_no_adjacency`; both models re-point
+`clock.opens_window`, `weave.strikes_bass`/`strikes_top`/`forced_share`/`two_seats_lower_share` and
+`top.window_gap` at them, and `tests/analysis/cello_prelude_model_test.py` passes (15).
+
+### The strand red: the mechanism written above is REFUTED, and the real one is the clock
+
+*"`_strand_slots` draws ONE slot weighted by the eight `bass_share` values ... 0.579/1.368 = 0.423"*
+is wrong. `_strand_slots` never weight-draws slot 0 (`solo_line_weave_deal.py`: forced where the
+clock pinned the window, excluded from the live set otherwise). Decomposed over the test's 40 draws,
+the realised 0.445 is pinned windows 0.408 (slot 0 lowest in every one) + carrying-unpinned 0.374
+(in none) + clear 0.218 (in 0.165). The clock pins only CARRYING windows, and it pinned them at
+`opens_window` = 0.524 -- a share over ALL 84 windows, clear ones included. The quantity it needs is
+the conditional, measured three ways on Bach's no-adjacency windows and agreeing to the count:
+
+| anchor definition | BWV 1007 carry | P(open \| carry) | BWV 1009 carry | P(open \| carry) |
+|---|---|---|---|---|
+| the census's bar anchor (statistic 8) | 62/76 | **39/62 = 0.629** | 157/252 | **87/157 = 0.554** |
+| the chord window's lowest pitch (promoted) | 62/76 | 39/62 | 157/252 | 87/157 |
+| the bar's lowest pitch | 62/76 | 39/62 | 155/252 | 87/155 |
+
+Over every window it is 0.582 / 0.557; the marginal the model carried was 0.524 / 0.437.
+
+### The chord red: measured by seat count, and it was the population again
+
+Bach's slot-1 chord share by window seat count against ours (1007, the test's draws):
+
+| seats | Bach windows (no-adj) | Bach slot 1 | ours windows | ours slot 1 |
+|---|---|---|---|---|
+| <=4 | 0.066 | 5/5 | 0.111 | 0.519 |
+| 5-7 | 0.342 | 22/26 = 0.846 | 0.280 | 0.726 |
+| 8-9 | 0.145 | 8/11 = 0.727 | 0.157 | 0.866 |
+| >=10 | 0.447 | 28/29 = 0.966 | 0.452 | 0.855 |
+
+Our narrow share (0.111) is Bach's ALL-window share (0.119), not his no-adjacency one (0.066): the
+roof's `window_gap` was still read over every window. Every BWV 1007 window whose extremes sit closer
+than a fourth restates a pitch inside itself -- **4 of 4** (gaps of 3 and 4 semitones: 4 in 84, 0 in
+76) -- a figure the repeat law cannot write, so the generator filled those windows with a filler forced
+onto the one interior seat, a non-chord step. Instrumenting `_filler` at slot 1 also showed the law's
+boxing (a slot whose member's only seat is the one the slot before took) at 0.10 of fillers with a
+chord share of 0.57, and a slot after the pinned BASS is never boxed. So the conditional clock alone
+lifts slot 1 (more slot-1 fillers follow the bass), 0.783 -> 0.791, and the no-adjacency gap and strike
+histograms the rest.
+
+### The gates, before -> after
+
+| | base `a83280f0c` | this branch |
+|---|---|---|
+| `strands_sit[1007-C]` slot 0 | 0.445 RED (floor 0.465) | **0.518 green** |
+| `states_the_chord[1007-C]` slot 1 | 0.783 RED (floor 0.791) | **0.804 green** |
+| `tests/solo_line_weave_test.py` | 4 failed, 8 passed | **2 failed, 10 passed** |
+| `tests/solo_line_line_test.py` + `solo_line_weave_figure_test.py` + model test | 11 failed, 82 passed | 11 failed, 82 passed (same eleven) |
+
+The two remaining reds are `[1009-F]`'s and pre-date this finding. The conditional clock moves that
+model's strand slot 0 to 0.452 and top slot 0 to 0.220 against [0.335, 0.451] and [0.221, 0.326], a
+hair outside, inside a check already red at slot 2 (0.188 against 0.168). It is recorded in
+`cello_prelude_rules_layer.md` S5 with its cause.
+
+### E011 and the ear
+
+Three seeds composed before and after in C: 1006 and 1002 (the 1007 model), 1013 (1009). All six
+error-clean and the three after-pieces warning-clean too (1013 carried one warning before). Notes moved: 0.731, 0.784, 0.463 -- the
+screen says nothing and Bob decides. Figure coverage unchanged on the two pieces he read (12 of 82
+windows; 54 of 261). Repeat links: 11 -> 17, 9 -> 5, 29 -> 31.
+
+Blind Bob, four isolated reads -- each given the rubric and one file under a neutral name, nothing
+else: the two after-pieces, then the same seeds composed at the base, so that what he names can be
+scoped to this change or not. **All four refuse, and on the same three faults before and after.**
+
+| seed | base (read blind) | this branch (read blind) |
+|---|---|---|
+| C/1006 (1007 model) | *"no figure is held"*; *"stalls with no bass, in bars 12, 20-22 and 31-33"*; *"no arch in the top line"*, C4 ceiling, climax *"by a two-octave jump"* | *"no held figure"*; *"the C4 ceiling and a middle that circles, bars 10-30"*, wobbles at 21-22 and 31; *"scattered register and a peak reached by a jump"* |
+| C/1013 (1009 model) | *"no figure is held"*; *"the line goes nowhere"*, peak at 48 a lurch; the bass strand *"sometimes a semiquaver late ... sometimes missing for whole bars ... the ear cannot follow it as a line"* | *"no figure is ever held"*; wriggles at 72-74 and 77; *"no rise to a peak, and the peak is a scatter"*, bars 48-49; and *"the lowest notes do make a bass line that goes somewhere ... the only layer with direction"* |
+
+**Fault-scoped (the 2026-09-21 rule), that is a PASS for this change.** No fault class is new; the
+two he names are the figure's hold and the register's arch and ceiling, both recorded as the genre's
+binding constraints (`cello_prelude_rules_layer.md` S11 and S11.6), and neither is #0491's. Where the
+change reaches something he can hear, he moved the right way: seed 1006's bass-less stalls go from
+bars 12, 20-22, 31-33 to 21-22 and 31 (bars 12, 32 and 33 no longer span a fifth or less), and
+seed 1013's bass goes from a strand *"the ear cannot follow"* to *"the only layer with direction"*. The
+operator may overrule the scoping; the four reads are quoted here so he can.
+
+## Resolution
+
+**Implemented, 2026-09-23.** The repeat-run law (`checker/piece_checker_repeat_runs.py`, the deal's
+seat-not-member repair) landed and was ear-released on 2026-09-21/22; the operator's 2026-09-22 ruling
+put S4e's per-slot table on the no-adjacency windows (`df2703ed4`); and this commit made the model read
+every per-window scalar over that same population -- the clock's pin as the conditional it is
+(0.629 / 0.554), the two strike histograms, the filler's seat split and the roof's window gap -- which
+turned both `[1007-C]` reds green in the generator with no band and no test touched
+(`tests/solo_line_weave_test.py` 4 failed -> 2, both `[1009-F]` and older than this finding). Bob's
+refusals are fault-scoped to the figure and the register, which are not this finding's.
+
+**Residue, none of it filed:** `cello_prelude_rules_layer.md` S5, *"What #0491 leaves"* -- `[1009-F]`'s
+per-note slot-0 row against a per-window gate; the roof's member drift (non-chord 0.42 against the
+model's 0.195), which is four fifths of the remaining chord-statement gap and a roof-chain design item;
+the filler reading whole-slot function counts; the S22 family `opens_window` still being the marginal;
+one opening rate for pedal and free windows.

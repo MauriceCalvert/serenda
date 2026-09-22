@@ -26,13 +26,16 @@ rule out of the chord-tone marginal that S4e pins to Bach. `_boxed` is the force
 rule, and it is the window's geometry talking rather than a standing charge -- it fires on 0.0943 of
 filler draws, 0.2674 where a window has two interior seats or fewer and **0 of 199 from ten up**.
 
-**This did NOT recover `check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]`** (#0491).
-Drawing the function unconditioned puts `[1009-F]` back on master's own share to three decimals,
-which is the check that this does what it claims; `[1007-C]` moved the other way, 0.776 to 0.769
-against a floor of 0.780, so the deduction was real but was not that gate's cause and was in fact
-flattering slot 1. The live suspects are `_strand_slots`' own no-adjacency rule and
-`solo_line_top._floor`, neither measured. Kept because a legality must not deduct from a measured
-marginal whatever the arithmetic does; the band is Bach's and is never the knob.
+**This alone did NOT recover `check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]`**
+(#0491). Drawing the function unconditioned puts `[1009-F]` back on master's own share to three
+decimals, which is the check that this does what it claims; `[1007-C]` moved the other way. Kept
+because a legality must not deduct from a measured marginal whatever the arithmetic does; the band is
+Bach's and is never the knob. What DID recover it (2026-09-23) was the model reading the weave's
+windows over ONE population: the clock's pin as the conditional it is (`solo_line_clock`), and the
+roof's window gap over the no-adjacency windows. Slot 1's residue was the rule below paid in narrow
+windows -- a slot after a FILLER is boxed where a slot after the pinned bass never is, and every BWV
+1007 window narrower than a fourth restates a pitch inside itself, so a gap read over all windows
+planned 3-seat windows whose one interior seat is a non-chord step. Slot 1 rose 0.783 -> 0.804.
 
 **The window BOUNDARY is left alone, and that is the law rather than an omission.** Bach's runs of
 two are seam events -- 11 of 13 straddle a beat or a bar line -- and a figure window IS a beat
@@ -70,7 +73,8 @@ def deal(*, plan: ModelPlan, cells: int, seats: tuple[int, ...], carries: bool, 
     # The clock's PIN means precisely that the bass's first strike is slot 0 (`solo_line_clock`), so an
     # unpinned carrying window strikes it anywhere BUT there. Letting slot 0 be drawn again on its own
     # share counted it twice and the bass took the downbeat 0.627 of the time against the model's 0.524,
-    # which in turn squeezed the top off a slot it owns 0.238 of the time.
+    # which in turn squeezed the top off a slot it owns 0.238 of the time. The pin's rate is therefore
+    # the clock's alone, and it is the share OF CARRYING windows that open on the anchor (#0491).
     for slot in _strand_slots(plan=plan, bass=True, forced=(0,) if pinned else (),
                               live=range(cells) if pinned else range(1, cells),
                               carries=carries, rng=rng):

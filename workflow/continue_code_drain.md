@@ -55,7 +55,9 @@ only so a session knows what changed.
    no-adjacency constraint the generator now obeys; the repeat-run law stands. This is a
    re-measurement, not a widening -- Bach writes a stopped three-run 0 of 2283 onsets, which is
    categorical. Derive it ONCE and keep whatever it yields; **do not tune it until `[1007-C]`
-   passes**, and edit no test.
+   passes**, and edit no test. *(Done: `df2703ed4` re-derived it and `[1007-C]` still failed; on
+   2026-09-23 `s/f0491-chord` turned both `[1007-C]` reds green in the generator by reading the
+   per-window scalars over the same population -- #0491's own section says what and why.)*
 
 4. **#0411 -- L010 IS AMENDED.** A minor key area's dominant carries its leading tone whether or
    not it resolves down a fifth; the "stays natural" clause is struck from `laws.md` and
@@ -633,16 +635,16 @@ hold BWV 873's fugue on the old reading, with a header stating the now-fixed def
 - **`tests/solo_line_line_test.py` ships 11 real failures and that is CORRECT** — five checks were
   green over a population of ZERO and three died of a `ZeroDivisionError` shipping none of the input
   they reject. It gates the CELL path, which does not compose. Cannot go green without S5.
-- **`tests/solo_line_weave_test.py` ships 4 failures as of 2026-09-22**, not 2 and not 3. Two
-  `[1009-F]` are long-standing. `check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]`
-  fails by 0.0073 after #0491's ruled re-derivation (it failed by 0.0110 before), and the band is
-  KEPT as derived per the ruling. The fourth,
-  `check_the_strands_sit_on_the_slots_the_model_gives_them[1007-C]`, went green to red when the
-  narrower band exposed a PRE-EXISTING mismatch: `_strand_slots` draws ONE slot weighted by eight
-  `bass_share` values that sum to **1.368**, so slot 0 can realise at most 0.579/1.368 = **0.423**
-  of single-strike windows whatever its marginal says. Master's own row gives 0.379 against a floor
-  of 0.416 -- the gap predates the work and the wider band hid it. **Do not close it by moving a
-  share.**
+- **`tests/solo_line_weave_test.py` ships 2 failures once `s/f0491-chord` lands (2026-09-23), both
+  `[1009-F]` and both older than #0491** -- `2 failed, 10 passed` on the branch against `4 failed, 8
+  passed` at its base `a83280f0c`. #0491's two `[1007-C]` reds went green in the GENERATOR, no band and
+  no test edited: the strand gate's slot 0 0.445 -> 0.518 (floor 0.465), the chord gate's slot 1 0.783
+  -> 0.804 (floor 0.791). **The mechanism once written here for the strand red was REFUTED** -- it said
+  `_strand_slots` draws ONE slot weighted by eight `bass_share` values (0.579/1.368 = 0.423). It never
+  weight-draws slot 0: slot 0 is forced where the clock pinned the window and excluded otherwise. The
+  clock pinned a CARRYING window at the MARGINAL share over every window (0.524); the rate a
+  carrying-only pin needs is the conditional, 39/62 = 0.629 on the no-adjacency windows. Details and
+  what is left: `cello_prelude_rules_layer.md` S5 and #0491's 2026-09-23 section.
 - **RESOLVED 2026-09-22 (evening): the `cross_relation` that survived in `duetto G/1005` bar 36 was
   `_revert_augmented_seconds` deleting a chord tone, and it is fixed** (#0411's speller section). No
   suppression fired there at all: the soprano's B4 -> C#5, raised to D5 -- the ROOT of `V/bIII`
@@ -658,8 +660,9 @@ hold BWV 873's fugue on the old reading, with a header stating the now-fixed def
   left rather than guessed. The plausible story is the same subject-lattice conflation repaired in
   `can_subdivide` beside it, but changing an ornament's note values changes composed music. Wants
   the ear or whoever wrote the 926-family derivation.
-- **`data/mined/cello_preludes/` is now stamp-split**: `strands.yaml` carries the 2026-09-21 corpus
-  stamp after #0491's re-mine while `census.yaml`/`voices.yaml` still carry 09-17, so
+- **`data/mined/cello_preludes/` is now stamp-split**: `strands.yaml` and (since 2026-09-23, #0491's
+  per-window companions) `voices.yaml` carry the 2026-09-21 corpus stamp while `census.yaml` and its
+  inputs `arc`/`chains`/`plan` still carry 09-17, so
   `mine_cello_prelude_surface.py` will REFUSE to reduce them (`_check_inputs`). `surface.yaml` is
   unchanged and nothing composed reads a stamp. Completing the slice re-mine is #0405/#0523's item.
 - **`tools/compose_run.py:203`** sizes its pool at `min(seeds, cpu_count)`; many concurrent composes

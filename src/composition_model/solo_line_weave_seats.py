@@ -7,9 +7,12 @@ So the same table is read the other way round -- per SEAT rather than per ROLE -
 lives here.
 
 **The division that keeps the strands audible.** A slot's `bass_share` and `top_share` are shares of
-every note the mine saw there, and its `members` count the chord function of every note that is
-NEITHER. So the two ends of the window take their own share and everything between them divides what
-is left: first by the function it states, and then evenly over the seats that state it. The second
+every note the mine saw there. So the two ends of the window take their own share and everything
+between them divides what is left: first by the function it states, and then evenly over the seats
+that state it. The slot's `members` are read as the function of that remainder, which they are NOT
+quite: the mine counts the function of EVERY note at the slot, the two strands' included
+(`stat_slots`), so a slot whose strands are chord tones lends its filler their chord share
+(`cello_prelude_rules_layer.md` S5, the #0491 residue). The second
 division is not a detail. Dropping it gave a member with four interior seats four times its measured
 mass, and the first build of the held figure sank into the bottom of its own register for three bars
 at a time.

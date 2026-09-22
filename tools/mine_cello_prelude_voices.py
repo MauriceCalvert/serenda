@@ -69,7 +69,8 @@ from theory.melodic_motion import COARSE_CLASSES, coarse_class, motion_class
 from mine_cello_prelude_strands import (  # the one reader (A007)
     _CATALOG, _CELLO, _COMPARATOR, _OUT_DIR, _OUT_OF_FAMILY, _PASSAGES, _ROUND, _SELECT_SQL,
     Part, Strand, Tone, Window,
-    _chord_windows, _figure_windows, _function, _harmony_doc, _parts, _select, _strands, _tones)
+    _chord_windows, _figure_windows, _function, _harmony_doc, _no_adjacent_repeat, _parts, _select,
+    _strands, _tones)
 
 _OUT_YAML: str = "voices.yaml"
 # Every part is reported at each strand count; the measurement chooses none of them.
@@ -426,6 +427,11 @@ def measure_part(part: Part, block: dict, tones: list[Tone]) -> tuple[dict, dict
         out[f"{name}_level"] = {f"k{k}": _block(part, strands, chords, k) for k in _KS}
         out[f"{name}_level"]["filler_seats"] = stat_filler_seats(strands, chords)
         kept[name] = voiced_windows(strands, 3)
+    if levels["figure"]:
+        # The weave reads its filler's seat split off the figure windows its no-adjacency law can write
+        # (#0491, operator ruling 2026-09-22): the population of strands' `figure_slots_no_adjacency`.
+        out["figure_level"]["filler_seats_no_adjacency"] = stat_filler_seats(
+            [s for s in levels["figure"] if _no_adjacent_repeat(s)], chords)
     return out, kept
 
 

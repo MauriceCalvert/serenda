@@ -1986,7 +1986,11 @@ new role"; this is it. The figure unit is not what the line draws any more -- it
 - **Which windows carry the anchor** is drawn per bar; over a PEDAL it is exact, because that is where
   the periods were measured and where a listener can hold a second voice at all.
 - **A carrying window OPENS on the anchor** at `opens_window` (0.524 / 0.437), pinned in the OFFER so the
-  backward pass and the forward draw cannot disagree. This second draw is what makes the period audible:
+  backward pass and the forward draw cannot disagree. *(2026-09-23, #0491: those two figures are the
+  MARGINAL over every window, clear ones included, and the pin is drawn only in a carrying window, so it
+  pinned too few -- 0.41 of 1007's windows against Bach's 0.51. The model now carries the conditional,
+  the share of carrying windows that open on the anchor, read over the weave's no-adjacency windows:
+  0.629 / 0.554. `cello_prelude_rules_layer.md` S5.)* This second draw is what makes the period audible:
   a strike somewhere in an eight-sixteenth window can fall on any of them, and pinning the grid while
   leaving the pitch free elsewhere left the gaps as ragged as before.
 - **The clock is EXCLUSIVE**: a cell outside a carrying window may not sound the anchor at all. Bach's
@@ -3650,6 +3654,11 @@ per-piece base rate times a family-wide pedal multiplier.
 
 `opens_window` is 0.524 / 0.406 / 0.437 / 0.425 / 0.615 / 0.389; homogeneity G=11.96, df=5, p=0.035, which is
 carried almost entirely by the 1011 intro's 0.615 on n=52. The other five span 0.389-0.524 around 0.42.
+*(2026-09-23, #0491: these are the MARGINAL -- the window's lowest note first struck on slot 0, over
+every window. The clock applies its pin only to a window that carries the anchor, so the rate it needs
+is the conditional, and the composer's two models now read that (0.629 / 0.554 over the no-adjacency
+windows). The family constant promoted from this section is still the marginal and must be re-read as
+the conditional before S4 wires it -- `cello_prelude_rules_layer.md` S5.)*
 `restated` (0.456-0.792, G=37.08, p=5.8e-07) is not poolable, but S22.0 shows it is not an independent
 quantity either -- it is the piece's hold rate read through the bass.
 

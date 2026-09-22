@@ -249,6 +249,9 @@ top:
   # summary, re-derived and asserted against it at load. `window_gap` is how far above the bass
   # the top then sits -- the window's histogram, never the bar's, whose top is the max over its
   # windows (this model's bar gaps have their median at 16 semitones against 12 here).
+  # Read over the NO-ADJACENCY windows (#0491), the weave's own population: a gap is the interval
+  # between the same two extremes the weave's rows measure. What that drops in BWV 1007 is every
+  # window narrower than a fourth -- 4 of 4 restate a pitch inside themselves.
   window_motion:
     same_step_leap: {same: 0.422, step: 0.301, leap: 0.277}
     by_class: {same: 35, down_step: 14, up_step: 11, down_third: 6, up_third: 5, up_fourth: 3, down_fourth: 3, up_seventh: 2, up_sixth: 2, down_sixth: 1, down_octave: 1}
@@ -262,32 +265,34 @@ top:
       up_share: strands#parts.BWV 1007.figure_level.top.motion.up_share
       down_share: strands#parts.BWV 1007.figure_level.top.motion.down_share
   window_gap:
-    band: [3, 26]
-    sizes: {'3': 2, '4': 2, '5': 5, '6': 3, '7': 6, '8': 8, '9': 5, '10': 8, '11': 1, '12': 9, '15': 3, '16': 10, '17': 12, '18': 4, '21': 1, '22': 2, '24': 2, '26': 1}
+    band: [5, 26]
+    sizes: {'5': 4, '6': 3, '7': 6, '8': 8, '9': 4, '10': 6, '11': 1, '12': 9, '15': 3, '16': 10, '17': 12, '18': 4, '21': 1, '22': 2, '24': 2, '26': 1}
     median_semitones: 12
     sources:
-      band: strands#parts.BWV 1007.figure_level.bass_top_interval.band
-      sizes: strands#parts.BWV 1007.figure_level.bass_top_interval.sizes
-      median_semitones: strands#parts.BWV 1007.figure_level.bass_top_interval.median_semitones
+      band: strands#parts.BWV 1007.figure_level_no_adjacency.bass_top_interval.band
+      sizes: strands#parts.BWV 1007.figure_level_no_adjacency.bass_top_interval.sizes
+      median_semitones: strands#parts.BWV 1007.figure_level_no_adjacency.bass_top_interval.median_semitones
 
 # The bass CLOCK (S3f, cello_prelude.md S14): WHEN the line re-strikes the anchor it stands on. The
 # period is this model's own `figure.unit_notes` onsets -- 8 here is Bach's modal strike period for
 # every one of its pedal runs bar the two bariolage ones (2) and one at 16. `restated` is how often a
 # bar strikes the pitch its anchor stands on, counted apart for a PEDAL bar and a FREE one because the
 # two are different habits -- 1009 strikes once in 33 of its 52 free bars and on every beat in 18 of
-# its 36 pedal bars, so a pooled rate describes neither; `opens_window` says how often the
-# bass is the window's FIRST onset. A bass struck the right number of times at arbitrary moments is not
+# its 36 pedal bars, so a pooled rate describes neither; `opens_window` says how often a window that
+# CARRIES the anchor strikes it FIRST on its opening onset -- the conditional, because the clock pins
+# only a carrying window, read over the weave's no-adjacency windows (#0491). The marginal over every
+# window, clear ones included, pinned too few. A bass struck the right number of times at arbitrary moments is not
 # a voice: the ear needs the period (blind Bob, "a pedal the listener cannot predict is not a pedal").
 clock:
   restated: 0.792
   strikes_free: {'1': 10, '2': 6, '4': 1, '10': 1}
   strikes_pedal: {'1': 6, '2': 14, '3': 1, '6': 1, '7': 1, '8': 1}
-  opens_window: 0.524
+  opens_window: 0.629
   sources:
     restated: strands#parts.BWV 1007.restated_in_figure_windows.same_bass_pitch_share
     strikes_free: census#preludes.BWV 1007.bass_anchors.strikes_per_bar.free
     strikes_pedal: census#preludes.BWV 1007.bass_anchors.strikes_per_bar.pedal
-    opens_window: strands#parts.BWV 1007.figure_level.bass.first_strike_slot_0_share
+    opens_window: strands#parts.BWV 1007.figure_level_no_adjacency.carrying.opens_given_carries_share
 
 # The close: the last 8 bars, bar by bar. `multistops` > 0 is a chord, `silence` non-empty is a
 # rest, `modal_ioi` 1/32 would be a trill (this model has none), `figure_class` is the bar's
@@ -348,6 +353,9 @@ close:
 # The whole row moves together: it is ONE table over ONE population, and `notes` sets the Wilson width
 # of the strand gate as well as the chord-statement gate. Derived ONCE and kept whatever it yielded --
 # `harmony_stated.figure_slots` beside it stays the whole-population read for S22.5's family scalars.
+# The per-window scalars below -- the two strike histograms and the filler's seat split -- measure the
+# same windows and are read over the same population (`figure_level_no_adjacency`,
+# `filler_seats_no_adjacency`): one event, one population.
 weave:
   rows:
   - {slot: 0, notes: 74, bass_share: 0.579, top_share: 0.184, root: 27, third: 21, fifth: 11, seventh: 8, nct: 7}
@@ -358,17 +366,17 @@ weave:
   - {slot: 5, notes: 74, bass_share: 0.122, top_share: 0.095, root: 19, third: 16, fifth: 20, seventh: 7, nct: 12}
   - {slot: 6, notes: 74, bass_share: 0.041, top_share: 0.5, root: 17, third: 18, fifth: 7, seventh: 7, nct: 25}
   - {slot: 7, notes: 73, bass_share: 0.219, top_share: 0.164, root: 19, third: 13, fifth: 20, seventh: 15, nct: 6}
-  strikes_bass: {'0': 1, '1': 66, '2': 9, '3': 3, '4+': 5}
-  strikes_top: {'0': 2, '1': 34, '2': 16, '3': 26, '4+': 6}
-  forced_share: 0.883
+  strikes_bass: {'0': 1, '1': 59, '2': 9, '3': 3, '4+': 4}
+  strikes_top: {'0': 2, '1': 29, '2': 14, '3': 26, '4+': 5}
+  forced_share: 0.869
   two_seats_lower_share: 0.207
   row_source: strands#parts.BWV 1007.harmony_stated.figure_slots_no_adjacency.rows
   row_fields: {slot: slot, notes: notes, bass_share: bass_share, top_share: top_share, root: root, third: third, fifth: fifth, seventh: seventh, nct: nct}
   sources:
-    strikes_bass: strands#parts.BWV 1007.figure_level.bass.strikes_per_window
-    strikes_top: strands#parts.BWV 1007.figure_level.top.strikes_per_window
-    forced_share: voices#parts.BWV 1007.figure_level.filler_seats.forced_share
-    two_seats_lower_share: voices#parts.BWV 1007.figure_level.filler_seats.two_seats_lower_share
+    strikes_bass: strands#parts.BWV 1007.figure_level_no_adjacency.bass.strikes_per_window
+    strikes_top: strands#parts.BWV 1007.figure_level_no_adjacency.top.strikes_per_window
+    forced_share: voices#parts.BWV 1007.figure_level.filler_seats_no_adjacency.forced_share
+    two_seats_lower_share: voices#parts.BWV 1007.figure_level.filler_seats_no_adjacency.two_seats_lower_share
 
 # The figure window: half a bar of 8 sixteenths, 2 tiles to the bar.
 figure:

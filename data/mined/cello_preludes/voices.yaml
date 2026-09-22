@@ -26,8 +26,8 @@ meta:
   corpus:
     schema: canonical
     db_label: canonical.db
-    derivations: ['decorate@2.0.0@2026-09-17T15:23:02', 'load@2.0.0@2026-09-17T15:23:02', 'pin@2.0.0@2026-09-17T15:23:02', 'quantise@2.0.0@2026-09-17T15:23:02',
-      'select@2.0.0@2026-09-17T15:23:02']
+    derivations: ['decorate@2.0.0@2026-09-21T16:14:30', 'load@2.0.0@2026-09-21T16:14:30', 'pin@2.0.0@2026-09-21T16:14:30', 'quantise@2.0.0@2026-09-21T16:14:30',
+      'select@2.0.0@2026-09-21T16:14:30']
   interpret_version: 3.0.0
   reader: 'tools/mine_cello_prelude_strands.py (A007: notes, windows and chords)'
   parameters:
@@ -1418,6 +1418,13 @@ parts:
         forced_and_taken_share: 0.883
         two_seats_taken: {upper: 23, lower: 6}
         two_seats_lower_share: 0.207
+      filler_seats_no_adjacency:
+        inner_chord_tones: 222
+        same_member_seats_between_the_extremes: {'1': 193, '2': 29}
+        forced_share: 0.869
+        forced_and_taken_share: 0.869
+        two_seats_taken: {upper: 23, lower: 6}
+        two_seats_lower_share: 0.207
   BWV 1008:
     movement: 375
     metre: 3/4
@@ -2532,6 +2539,13 @@ parts:
             register_drift_median_semitones: 3.0
           verdict: 'NOT a test of banding: a global shuffle widens every window past its own tessitura'
       filler_seats:
+        inner_chord_tones: 193
+        same_member_seats_between_the_extremes: {'1': 191, '2': 2}
+        forced_share: 0.99
+        forced_and_taken_share: 0.99
+        two_seats_taken: {lower: 1, upper: 1}
+        two_seats_lower_share: 0.5
+      filler_seats_no_adjacency:
         inner_chord_tones: 193
         same_member_seats_between_the_extremes: {'1': 191, '2': 2}
         forced_share: 0.99
@@ -3671,6 +3685,13 @@ parts:
         forced_and_taken_share: 0.871
         two_seats_taken: {upper: 40, lower: 8}
         two_seats_lower_share: 0.167
+      filler_seats_no_adjacency:
+        inner_chord_tones: 373
+        same_member_seats_between_the_extremes: {'1': 325, '2': 48}
+        forced_share: 0.871
+        forced_and_taken_share: 0.871
+        two_seats_taken: {upper: 40, lower: 8}
+        two_seats_lower_share: 0.167
   BWV 1010:
     movement: 389
     metre: 4/4
@@ -4804,6 +4825,13 @@ parts:
         forced_and_taken_share: 0.788
         two_seats_taken: {upper: 71, lower: 7}
         two_seats_lower_share: 0.09
+      filler_seats_no_adjacency:
+        inner_chord_tones: 359
+        same_member_seats_between_the_extremes: {'1': 284, '2': 75}
+        forced_share: 0.791
+        forced_and_taken_share: 0.791
+        two_seats_taken: {upper: 69, lower: 6}
+        two_seats_lower_share: 0.08
   BWV 1011 intro:
     movement: 396
     metre: 4/4
@@ -5918,6 +5946,13 @@ parts:
         forced_and_taken_share: 0.824
         two_seats_taken: {upper: 12, lower: 1}
         two_seats_lower_share: 0.077
+      filler_seats_no_adjacency:
+        inner_chord_tones: 43
+        same_member_seats_between_the_extremes: {'1': 41, '2': 2}
+        forced_share: 0.953
+        forced_and_taken_share: 0.953
+        two_seats_taken: {upper: 2}
+        two_seats_lower_share: 0.0
   BWV 1011 fugue:
     movement: 396
     metre: 3/8
@@ -7632,6 +7667,13 @@ parts:
         forced_and_taken_share: 0.908
         two_seats_taken: {lower: 21, upper: 29}
         two_seats_lower_share: 0.42
+      filler_seats_no_adjacency:
+        inner_chord_tones: 479
+        same_member_seats_between_the_extremes: {'1': 431, '2': 48}
+        forced_share: 0.9
+        forced_and_taken_share: 0.9
+        two_seats_taken: {lower: 19, upper: 29}
+        two_seats_lower_share: 0.396
 comparator:
   BWV 1006:
     movement: 770
@@ -8764,6 +8806,13 @@ comparator:
             register_drift_median_semitones: 4.0
           verdict: 'NOT a test of banding: a global shuffle widens every window past its own tessitura'
       filler_seats:
+        inner_chord_tones: 388
+        same_member_seats_between_the_extremes: {'1': 381, '2': 7}
+        forced_share: 0.982
+        forced_and_taken_share: 0.982
+        two_seats_taken: {upper: 3, lower: 4}
+        two_seats_lower_share: 0.571
+      filler_seats_no_adjacency:
         inner_chord_tones: 388
         same_member_seats_between_the_extremes: {'1': 381, '2': 7}
         forced_share: 0.982

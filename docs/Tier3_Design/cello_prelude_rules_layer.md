@@ -195,7 +195,8 @@ answers: the weave interior is per-piece for real.**
 
 So the rules layer stores **three per-piece scalars** — `hold` ∈ [0,1] given to both strands and the clock,
 `weave_mode` ∈ {octave, close}, `tie` ∈ {tied, untied} — and **four family constants**: move size 4.1
-semitones, pedal-strike multiplier 1.302, `opens_window` 0.42, and the weave head (chord-tone 0.92, bass
+semitones, pedal-strike multiplier 1.302, `opens_window` 0.42 (the MARGINAL; the clock needs the
+conditional, #0491 and S5), and the weave head (chord-tone 0.92, bass
 0.40, top 0.30). The gap's *centre* is a register decision that was never the family's to make.
 
 **S22.7 point 7 converges with S21.9 from the opposite direction**: below the window head the family
@@ -466,18 +467,60 @@ band that was wrong, it was the draw.
   **`check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]` therefore still FAILS, by 0.007
   where it failed by 0.011.** The band is kept exactly as derived: the ruling's own guard-rail is that
   whatever the corpus yields is the number, and a re-derived band that still refuses the piece is a
-  finding, not a licence to adjust. #0491 stays open on it.
-- **AND THE RE-DERIVATION EXPOSED A SECOND, OLDER MIS-SPECIFICATION — `[1007-C]`'s STRAND gate, which
-  compares a normalised draw with an unnormalised marginal.**
-  `check_the_strands_sit_on_the_slots_the_model_gives_them[1007-C]` was green and is now red at slot 0:
-  the model says the bass sounds it 0.579 of windows and the construction delivers 0.445, against a
-  floor of 0.465. The cause is not the new
-  number. `_strand_slots` draws ONE slot weighted by the eight `bass_share` values, which sum to 1.368
-  (the bass sounds 1.368 slots per window), so slot 0 can only come out at 0.579/1.368 = 0.423 of
-  single-strike windows however the marginal is measured. The same arithmetic under master's row gave
-  0.524/1.381 = 0.379 against a floor of 0.416 — the gap was always there and the wider band hid it.
-  **Do not treat this as a regression of the re-derivation**, and do not close it by moving a share:
-  the gate and the draw disagree about what `bass_share` MEANS.
+  finding, not a licence to adjust. *(It went green on 2026-09-23 in the generator, with this band
+  untouched -- the next bullet.)*
+- **THE STRAND GATE'S RED WAS THE CLOCK, AND BOTH `[1007-C]` REDS ARE GREEN IN THE GENERATOR (2026-09-23,
+  #0491, `s/f0491-chord`).** The mechanism that stood here -- `_strand_slots` drawing one slot weighted
+  by eight `bass_share` values, 0.579/1.368 -- was REFUTED: `_strand_slots` never weight-draws slot 0;
+  it is forced where the clock pinned the window and excluded otherwise. The clock pins only a
+  CARRYING window and pinned it at `opens_window` = 0.524, the MARGINAL over every window, clear ones
+  included. The rate a carrying-only pin needs is the conditional: of Bach's no-adjacency windows that
+  carry the anchor, **39 of 62 open on it in BWV 1007 (0.629) and 87 of 157 in BWV 1009 (0.554)** --
+  the same counts whether the anchor is read as the census's bar anchor or the chord window's lowest
+  pitch. The chord gate's slot 1 was the same population read twice: our windows narrower than a
+  fourth came from a `window_gap` still read over EVERY window, and every such BWV 1007 window
+  restates a pitch inside itself (4 of 4), so the generator filled them with a filler forced onto a
+  non-chord step. One event, one population: `strands.yaml` `figure_level_no_adjacency` and
+  `voices.yaml` `filler_seats_no_adjacency` now carry the per-window statistics over the ruled
+  windows, and both models read the clock's pin, the two strike histograms, the filler's seat split
+  and the roof's window gap from them. Strand slot 0 **0.445 -> 0.518** (floor 0.465), chord slot 1
+  **0.783 -> 0.804** (floor 0.791); `tests/solo_line_weave_test.py` 4 failed -> 2, both `[1009-F]` and
+  older than #0491. No band, no test. Blind Bob refused both pieces and the same seeds at the base, on
+  the same two faults -- the figure's hold and the register's arch (S11, S11.6) -- which fault-scoped is
+  a pass for this change; the quotes are in #0491.
+- **WHAT #0491 LEAVES, none of it a new finding (2026-09-23).**
+  1. **`[1009-F]`'s slot 0 is a per-NOTE row read by a per-WINDOW gate.** BWV 1009 sounds 281 notes at
+     slot 0 over 252 windows -- its double stops -- so `bass_share` 0.391 and `top_share` 0.27 are
+     shares of notes, while the generator writes one note per slot and the gate counts windows. Bach's
+     own per-window share of slot 0 as the lowest note is 110/252 = **0.4365**. Under the conditional
+     clock the generator writes 0.452 against a band [0.335, 0.451], and the top, crowded off the slot
+     the bass now holds more often, 0.220 against [0.221, 0.326] -- both a hair outside, inside a
+     check already red at slot 2 (0.188 against [0.084, 0.168]). The band is not the knob and was not
+     touched; the mismatch is between what the mine counted and what the gate's docstring says it
+     counted.
+  2. **The roof is the chord-statement deficit's main cause, and it is a design item.** Measured at the
+     base `a83280f0c` over every slot of 1007, our free windows state the chord 0.722 of the time (the
+     gate's own reading) against Bach's 0.791 (no-adjacency windows, the mine's functions); the TOP
+     accounts for four fifths of the gap -- a chord tone 0.72 of the time per note against Bach's 0.94
+     -- while the filler matches (0.670 against 0.686). `solo_line_top` draws a roof that is non-chord
+     0.42 of windows against the model's 0.195. S13.8 laid the whole excess on
+     the unspendable seventh; that accounts for 0.235, not 0.42. The rest is the class-first chain: the
+     roof inside a bar draws the POOLED window-to-window class table (step 0.301), where Bach's top
+     steps 0.190 inside a bar and 0.415 at bar lines (0.145 / 0.398 in 1009), so the inside table
+     double-counts the bar-line moves `by_bass_move` already governs; and at a bar line Bach's top
+     steps onto a chord tone 17 of 17 times (1007) where ours lands non-chord 0.52 of them (by the
+     roof's own member label). Class and member are drawn as two factors and Bach ties them.
+  3. **The filler draws from the whole-slot function counts.** `stat_slots` counts the function of
+     EVERY note at a slot, strands included; the filler reads it as the filler's own, and
+     `solo_line_weave_seats`' docstring said the opposite until today. Applied to Bach's own windows the
+     rule over-states the filler where the strands are chordal (1007 slot 4: 0.761 against Bach's
+     inner 0.633) and under-states it elsewhere (1009 slot 0: 0.791 against 0.934).
+  4. **The S22 family constant `surface.yaml` `clock.opens_window` 0.436 is still the MARGINAL.** It is
+     not on the compose path; before S4 wires it, it must be re-read as the conditional. The surface
+     and census mines cannot re-run until the slice's stamps agree (`census`/`arc`/`chains`/`plan` carry
+     2026-09-17; `strands`/`voices`/`implied_harmony` 2026-09-21).
+  5. **One opening rate for pedal and free windows.** Carrying pedal windows open 24 of 40 and free
+     ones 15 of 22 in BWV 1007, but 53 of 79 against 34 of 78 in BWV 1009. Recorded, not split.
 - **S6 — M5, phrasing.** Per `cello_prelude_phrasing.md`.
 
 Audition after S3 and again after S5: checker (E010) → blind Bob on the `.note` → Chaz → the ear.
