@@ -25,7 +25,7 @@ from counterpoint.gesture_class import schedule
 from counterpoint.gesture_close import chord_tone_level, close
 from counterpoint.gesture_figure import currency, run_band
 from counterpoint.gesture_head import draw_head
-from counterpoint.gesture_legal import arrives, is_legal
+from counterpoint.gesture_legal import arrives, is_legal, zones_developable
 from counterpoint.gesture_rhythm import RhythmDraw, RhythmSource
 from counterpoint.gesture_shape import arpeggio, leap_fill
 from counterpoint.gesture_source import (
@@ -128,11 +128,20 @@ def _sounding(*, durations: tuple[Fraction, ...], breath_index: int | None,
 def compose_subject(*, cls: str, metre: tuple[int, int], n_bars: int, home_key: str,
                     opening_degree: int, rng: random.Random, rhythm: RhythmSource,
                     arrival_degrees: frozenset[int], head_rhythm_policy: str,
-                    attempts: int = 16) -> Subject | None:
+                    zones_must_spin: bool, attempts: int = 16) -> Subject | None:
     """Compose one product-A subject of head class *cls*, or None if none comes out legal. The close
     arrives on one of *arrival_degrees*: the chord tones of the frame's final slot
     (`gesture_close.triad_degrees`), or the canon family's `TONIC_ARRIVAL`. *head_rhythm_policy* is
-    how the head's opening rhythm is drawn (common.constants HEAD_RHYTHM_*; gesture_head)."""
+    how the head's opening rhythm is drawn (common.constants HEAD_RHYTHM_*; gesture_head).
+
+    *zones_must_spin* says whether this subject's zones will be SPUN by an episode planner, and it
+    has no default on purpose -- a caller must state which kind of subject it is asking for.
+    True (the DCP library, via `compose_batch`) adds the #0496 zone refusal: a fortspinnung or
+    kadenz zone of one note hands every episode repetition the same pitch. False (the canon
+    family's on-demand solo subject, `subject_source_dcp.generate_subject`) does NOT: a canon
+    imitates its subject whole and spins no zone, and canons are CLOSED -- their subjects must not
+    change, which the caller there says in its own comment. Passing True there would silently
+    recompose every canon, so the parameter is required rather than defaulted either way."""
     drawn: RhythmDraw = rhythm.draw(rng=rng)
     unit: Fraction = drawn.window.unit
     # frame span in grid cells: (bar_length * n_bars) / grid unit -- a same-unit (time/time)
@@ -149,8 +158,17 @@ def compose_subject(*, cls: str, metre: tuple[int, int], n_bars: int, home_key: 
         pls, cells, breath_index, kopf_end, fort_end, gesture = draft
         degrees = tuple(((opening_degree - 1 + pl) % 7) + 1 for pl in pls)
         durations = tuple(c * unit for c in cells)
+        # Three refusals, one loop, all at construction (#0496 axis 2 added the third): the line
+        # must be legal, it must ARRIVE on a chord tone of the frame's final slot, and its
+        # fortspinnung and kadenz zones must each hold enough notes to be developed. A subject
+        # whose zone is one note gives the episode planner the same pitch every repetition --
+        # the poverty the 1-bar frames carry (10 of 33 prizes in `4-4_1bar_bar_2v`, 8 of 13 in
+        # `4-4_1bar_bar_2v_line`, against 0 of 500 in the 2-bar frames).
         if not (is_legal(degrees, tuple(pls), durations, key=home_key, metre=metre)
-                and arrives(degrees, arrival_degrees)):
+                and arrives(degrees, arrival_degrees)
+                and (not zones_must_spin
+                     or zones_developable(kopfmotiv_end=kopf_end, fortspinnung_end=fort_end,
+                                          note_count=len(pls)))):
             continue
         alt = leading_tone_alterations(list(degrees), pls, home_key)
         return Subject(
@@ -173,10 +191,12 @@ def compose_batch(*, n: int, metre: tuple[int, int], n_bars: int, home_key: str,
     streams -- a caller running many batches strides its seeds by *n*."""
     out: list[Subject] = []
     for i, cls in enumerate(schedule(n, archetype)):
+        # The LIBRARY's rows are the ones an episode planner will spin, so they carry the #0496
+        # zone refusal. The canon's on-demand subject does not come through here.
         subject = compose_subject(cls=cls, metre=metre, n_bars=n_bars, home_key=home_key,
                                   opening_degree=opening_degree, rng=random.Random(seed + i),
                                   rhythm=rhythm, arrival_degrees=arrival_degrees,
-                                  head_rhythm_policy=head_rhythm_policy)
+                                  head_rhythm_policy=head_rhythm_policy, zones_must_spin=True)
         if subject is not None:
             out.append(subject)
     return out

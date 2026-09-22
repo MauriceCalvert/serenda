@@ -70,6 +70,7 @@ def write_entry(*, result: DcpSubjectResult, path: Path) -> None:
         subject_alteration=pair.subject_alteration,
         cs_alteration=pair.cs1_alteration,
         kopfmotiv_notes=pair.zones.kopfmotiv_end,
+        fortspinnung_notes=pair.zones.fortspinnung_end,
         cs_rhythm_changes=result.cs_rhythm_changes,
         cs_dovetail=result.cs_dovetail,
         harmonic_skeleton=list(result.skeleton),

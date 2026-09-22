@@ -44,6 +44,11 @@ class CatalogueEntry:
     subject_alteration: list[int] | None
     cs_alteration: list[int] | None
     kopfmotiv_notes: int
+    # The composer's own FORTSPINNUNG boundary (#0496). Stored beside the head so the
+    # episode planner spins the split the subject was BUILT with rather than a
+    # proportional re-guess; absent from a manifest written before this field existed,
+    # where `pair_export.subject_zones` falls back to its heuristic.
+    fortspinnung_notes: int
     cs_rhythm_changes: int
     cs_dovetail: int
     # The Roman-numeral skeleton the unit SOLVED over (one numeral per harmonic-rhythm

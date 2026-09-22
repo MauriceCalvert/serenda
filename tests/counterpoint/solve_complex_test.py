@@ -40,7 +40,9 @@ def _frozen_subject():
                                 opening_degree=1, rng=random.Random(seed),
                                 rhythm=RhythmSource(name="inventions", metre=(4, 4)),
                                 arrival_degrees=triad_degrees(1),
-                                head_rhythm_policy=HEAD_RHYTHM_DISTINCTIVE)
+                                head_rhythm_policy=HEAD_RHYTHM_DISTINCTIVE,
+                                # A product-A subject for the complex solve is a LIBRARY row.
+                                zones_must_spin=True)
             if s is not None:
                 return s, FrozenVoice(
                     degrees=list(s.degrees), durations=list(s.durations),

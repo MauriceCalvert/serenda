@@ -126,7 +126,10 @@ class DcpSubjectSource:
                 # The canon family appends its coda after the subject, so the subject arrives on
                 # the tonic alone -- no arrival draw, the close it always composed -- and keeps the
                 # distinctive head rhythm: canons are closed, so their subjects must not change.
-                arrival_degrees=TONIC_ARRIVAL, head_rhythm_policy=HEAD_RHYTHM_DISTINCTIVE)
+                arrival_degrees=TONIC_ARRIVAL, head_rhythm_policy=HEAD_RHYTHM_DISTINCTIVE,
+                # A canon imitates its subject WHOLE and spins no zone, so #0496's zone refusal
+                # does not apply -- and canons are closed, so this draw must stay byte-identical.
+                zones_must_spin=False)
             if subject is not None:
                 return subject
         assert False, (

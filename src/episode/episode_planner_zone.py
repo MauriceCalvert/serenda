@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+from common.constants import MIN_ZONE_SKELETON_NOTES
 from common.domain import GeneratedSubjectPair
 from theory.harmony import compute_pitch_levels
 from theory.metre import build_onset_list
@@ -100,10 +101,16 @@ def _zone_viable(
     pair: GeneratedSubjectPair,
     source: str,
 ) -> bool:
-    """Check whether a zone can produce a viable skeleton (>= 2 notes each voice)."""
+    """Check whether a zone can produce a viable skeleton (MIN_ZONE_SKELETON_NOTES each voice).
+
+    The SUBJECT half of this test is also applied at subject CONSTRUCTION, where no CS exists yet
+    (`counterpoint.gesture_legal.zones_developable`, #0496). The two share the constant rather
+    than the code, because this one needs a realised pair and that one runs before there is a
+    pair to have -- so construction can only refuse what could never be viable, and this remains
+    the authority on what is."""
     start, end = _zone_indices(pair=pair, source=source)
     n_subject: int = end - start
-    if n_subject < 2:
+    if n_subject < MIN_ZONE_SKELETON_NOTES:
         return False
 
     zone_onset: Fraction = sum(pair.subject_durations[:start], Fraction(0))
@@ -114,4 +121,4 @@ def _zone_viable(
     n_cs: int = _zone_cs_note_count(
         pair=pair, zone_start=zone_onset, zone_duration=zone_dur,
     )
-    return n_cs >= 2
+    return n_cs >= MIN_ZONE_SKELETON_NOTES

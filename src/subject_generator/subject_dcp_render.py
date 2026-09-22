@@ -131,7 +131,12 @@ def pair_from_survivor(
         subject_pitch_levels=subj_pl,
         cs1_pitch_levels=[int(p) for p in row["cs_pitch_levels"]],
         cs2_pitch_levels=cs2_pl,
-        zones=subject_zones(len(subj_deg), head_notes=int(row["kopfmotiv_notes"])),
+        # The composer's own split when the row carries it, the proportional heuristic when
+        # it does not -- a manifest written before `fortspinnung_notes` existed renders
+        # byte-for-byte as it did (#0496).
+        zones=subject_zones(len(subj_deg), head_notes=int(row["kopfmotiv_notes"]),
+                            spin_notes=(int(row["fortspinnung_notes"])
+                                        if "fortspinnung_notes" in row else None)),
         home_key=home_key, metre=tuple(frame["metre"]), gesture=gesture,
         cs1_transform="counterpoint_solver",
         cs2_transform="counterpoint_solver" if has_cs2 else None,

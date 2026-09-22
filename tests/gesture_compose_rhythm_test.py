@@ -46,7 +46,11 @@ def _compose(source, *, cls: str = SCALE, seed: int = 1000, bars: int = 2):
     # canon rhythm envelope.
     return compose_subject(cls=cls, metre=(4, 4), n_bars=bars, home_key="C", opening_degree=1,
                            rng=random.Random(seed), rhythm=source, arrival_degrees=TONIC_ARRIVAL,
-                           head_rhythm_policy=HEAD_RHYTHM_DISTINCTIVE)
+                           head_rhythm_policy=HEAD_RHYTHM_DISTINCTIVE,
+                           # The canon route, as the comment above says -- a canon imitates its
+                           # subject whole and spins no zone, so #0496's zone refusal is off and
+                           # these fixtures keep pinning exactly the envelope they always did.
+                           zones_must_spin=False)
 
 
 # ---- the drawn envelope reaches the composed line ---------------------------------------------

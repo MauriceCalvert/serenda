@@ -23,13 +23,26 @@ from counterpoint.certify import answer_profile, invertibility_profile
 from counterpoint.extract import SolvedPair, VoiceLine
 
 
-def subject_zones(n: int, head_notes: int | None) -> SubjectZones:
+def subject_zones(n: int, head_notes: int | None,
+                  spin_notes: int | None = None) -> SubjectZones:
     """Head/spin/cadence boundaries for an n-note subject. A manifest row records its head's
     note count (`kopfmotiv_notes`), which the render path (subject_dcp_render) passes as
     *head_notes*; with None an n-proportional heuristic stands (head ~1/4, spin ~3/4) -- a
-    line that no composer zoned, such as a bare legal-set solve."""
+    line that no composer zoned, such as a bare legal-set solve.
+
+    *spin_notes* is the composer's own FORTSPINNUNG boundary, recorded by a manifest row as
+    `fortspinnung_notes` (#0496). Before it existed the row stored the head alone and this
+    function re-guessed the spin boundary at `round(n * 0.7)` -- so the split the episode planner
+    spun was a proportion, not the split the composer built, and the two disagree systematically:
+    the composer closes on a one-note kadenz while the heuristic hands it `0.3n`, moving notes out
+    of the spin zone and leaving `fortspinnung` viable in only 7 of 33 prize rows. None keeps the
+    heuristic exactly, so a manifest written before the field existed renders byte-for-byte as it
+    did."""
     kopf: int = min(head_notes, n) if head_notes is not None else max(2, round(n * 0.25))
-    fort: int = max(kopf, min(n - 1, max(kopf + 1, round(n * 0.7))))
+    if spin_notes is not None:
+        fort: int = min(max(spin_notes, kopf), n)
+    else:
+        fort = max(kopf, min(n - 1, max(kopf + 1, round(n * 0.7))))
     return SubjectZones(kopfmotiv_end=kopf, fortspinnung_end=fort, kadenz_end=n, codetta_end=None)
 
 

@@ -128,3 +128,17 @@ SEED_FORM_PILE_SALT: int = 463
 ANSWER_FIFTH_STEP: int = 4
 ANSWER_FOURTH_STEP: int = 3
 ANSWER_STEP_SEMITONES: dict[int, int] = {ANSWER_FIFTH_STEP: 7, ANSWER_FOURTH_STEP: 5}
+
+
+# The fewest notes a subject ZONE must hold, in EACH voice, for the episode planner to cut a
+# viable paired skeleton from it (`episode.episode_planner_zone._zone_viable`). One note is a
+# pitch, not a material: an episode is transposed repetitions of a skeleton, so a one-note zone
+# hands every repetition the same note and the whole developmental vocabulary collapses to one
+# object -- the poverty #0496 measures as "distinct materials = 1".
+#
+# Named here because TWO layers read it and A007 forbids them disagreeing: the episode planner,
+# which judges a realised subject+CS PAIR, and subject CONSTRUCTION
+# (`counterpoint.gesture_legal.zones_developable`), which judges a subject before any CS exists
+# and can therefore only check the subject half. Two is a floor, not a target -- the smallest span
+# over which a figure has a direction to invert, sequence or fragment.
+MIN_ZONE_SKELETON_NOTES: int = 2

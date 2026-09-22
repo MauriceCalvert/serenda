@@ -13,6 +13,7 @@ only the composer's own accept/reject -- the DCP legal set is untouched (design 
 """
 from fractions import Fraction
 
+from common.constants import MIN_ZONE_SKELETON_NOTES
 from theory.harmony_realise import realise_statement_voices
 from theory.leading_tone import leading_tone_alterations
 
@@ -95,3 +96,40 @@ def arrives(degrees: tuple[int, ...], arrival_degrees: frozenset[int]) -> bool:
     """True iff the line's last note is one of *arrival_degrees* -- the chord tones of the frame's
     final slot. A close that lands anywhere else is refused, never patched (D008)."""
     return bool(degrees) and degrees[-1] in arrival_degrees
+
+
+def zones_developable(*, kopfmotiv_end: int, fortspinnung_end: int, note_count: int) -> bool:
+    """True iff this subject gives the episode planner MORE THAN ONE material (#0496 axis 2).
+
+    An episode is transposed repetitions of a paired skeleton cut from one of the subject's zones,
+    and the planner folds `inverted_kopfmotiv` into `kopfmotiv` -- the head read upside down is the
+    head. So the materials are HEAD / SPIN / CLOSE, and a row is condemned when NEITHER spun zone
+    is viable, leaving the head and its inversion as the only sources: every episode of every piece
+    drawn on that row then spins the same head and differs from its neighbours by transposition
+    alone.
+
+    **It is `fortspinnung` OR `kadenz`, never both.** #0496 section 6 says "fortspinnung or kadenz
+    ... under two notes", which reads as requiring both, and that is wrong -- measured over 120
+    drafts per frame length, the KADENZ zone is one note in almost every subject the composer
+    builds ((4,1,1), (3,7,1), (3,15,1) ...), so demanding two there refuses about half of every
+    batch. The probe that produced the finding's numbers states the real condition: a row whose
+    "spin and close zones hold fewer than two notes EACH". One viable spun zone is enough.
+
+    The KOPFMOTIV is deliberately not checked. A one-note head is a legitimate head MOTIF, and its
+    boundary drives `derive_answer_type` (`subject_import_zones`), so policing it would change the
+    ANSWER every piece sounds -- refused by name in the same section.
+
+    This is the SUBJECT half of `episode.episode_planner_zone._zone_viable`, which is the authority
+    and is stronger: it also requires enough CS notes overlapping the zone's time span. It needs a
+    realised subject+CS PAIR, and subject construction has none -- the CS is paired later by the
+    DCP search -- so this refuses only what could never be viable whatever CS arrives, and shares
+    the planner's constant rather than re-implementing its logic (A007).
+
+    A REFUSAL at construction, beside `is_legal` and `arrives` in the same retry loop, so the draw
+    gets another attempt rather than the batch silently shrinking."""
+    assert 0 <= kopfmotiv_end <= fortspinnung_end <= note_count, (
+        f"zone boundaries out of order: kopf {kopfmotiv_end}, fort {fortspinnung_end}, "
+        f"notes {note_count}"
+    )
+    return (fortspinnung_end - kopfmotiv_end >= MIN_ZONE_SKELETON_NOTES
+            or note_count - fortspinnung_end >= MIN_ZONE_SKELETON_NOTES)

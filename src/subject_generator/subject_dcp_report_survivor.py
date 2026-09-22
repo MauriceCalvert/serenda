@@ -139,6 +139,7 @@ def emit_survivor(*, lines: list[str], result: DcpSubjectResult, stem: str) -> N
     # the render recomputes it. Carried so the render/exposition reads rather than recomputes.
     _w(f"    answer_clean: {pair.answer_clean}")
     _w(f"    kopfmotiv_notes: {pair.zones.kopfmotiv_end}")
+    _w(f"    fortspinnung_notes: {pair.zones.fortspinnung_end}")
     emit_gesture(lines=lines, pair=pair)   # a composed subject's recipe; absent on a layered triple
     # The Roman-numeral skeleton the unit SOLVED over -- primary material (the
     # CatalogueEntry .yaml persists it), carried on the row so the manifest is a

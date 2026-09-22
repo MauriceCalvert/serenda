@@ -143,7 +143,10 @@ def check_compose_subject_is_legal_and_arrives() -> None:
                               opening_degree=1, rng=random.Random(1000),
                               rhythm=RhythmSource(name="inventions", metre=(4, 4)),
                               arrival_degrees=TONIC_ARRIVAL,
-                              head_rhythm_policy=HEAD_RHYTHM_DISTINCTIVE)
+                              head_rhythm_policy=HEAD_RHYTHM_DISTINCTIVE,
+                              # The LIBRARY path: its rows are the ones an episode planner spins,
+                              # so they carry #0496's zone refusal.
+                              zones_must_spin=True)
     assert subject is not None
     assert is_legal(subject.degrees, subject.pitch_levels, subject.durations,
                     key="C", metre=(4, 4))

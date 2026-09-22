@@ -691,6 +691,24 @@ it belongs — including the population half this entry never had: **all six den
 exhibition's PILE**, `arrival`/`pile`/`trade` in three consecutive bars, never a cadence and
 never the recap. Read the finding, not this.
 
+## The six-frame re-sweep now owes a FIELD as well as a gate (#0496 axis 2, 2026-09-22)
+
+Added to what the ear-gated re-sweep must produce, beside the zone-split gate already recorded
+above.
+
+**`fortspinnung_notes` must be WRITTEN.** A manifest row stored `kopfmotiv_notes` and nothing
+else, so `subject_dcp_render` re-guessed the spin boundary at `round(n * 0.7)` and the episode
+planner spun a proportion instead of the split the subject was composed with. The writer and the
+reader are built (`CatalogueEntry.fortspinnung_notes` -> `subject_dcp_format` -> the row;
+`pair_export.subject_zones(spin_notes=...)` with the heuristic as the fallback), so every existing
+row still renders byte-for-byte. Nothing changes until the sweep writes the field.
+
+**Why it matters more than the refusal that was specified.** In the committed prizes of
+`4-4_1bar_bar_2v` the kadenz is viable in 23 of 33 rows and the fortspinnung in only 7 -- the
+REVERSE of what the composer produces, which closes on a one-note kadenz in almost every draft.
+That inversion is the heuristic, not the subjects. The construction-time refusal that section 6
+specified catches 1 draft in 119; the lossy manifest accounts for the rest.
+
 ## The stretto certifier admits an offset that PARALLELS once the follower is complete
 
 Found 2026-09-22 while gating #0526, and carried rather than filed (no finding without the

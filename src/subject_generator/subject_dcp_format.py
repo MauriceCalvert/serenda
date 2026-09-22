@@ -91,6 +91,25 @@ def _emit_invertibility(*, lines: list[str], entry: CatalogueEntry) -> None:
            f"diatonic_shift: {entry.shift_by_distance[d]}}}")
 
 
+def _emit_subject(*, lines: list[str], entry: CatalogueEntry) -> None:
+    """The subject block: its realisable line plus BOTH zone boundaries.
+
+    Split out of `format_entry` when `fortspinnung_notes` joined it and took the function one
+    statement over the M008 cap -- the block is one thing (a subject and how it is zoned), so it
+    is a seam rather than a slice. The two boundaries travel together for a reason: storing the
+    head alone left the spin boundary to be re-guessed at `round(n * 0.7)` on the way back in, and
+    the episode planner then spun a proportion instead of the split the composer built (#0496)."""
+    _w = lines.append
+    _w("subject:")
+    _w(f"  degrees: {list(entry.subject_degrees)}")
+    _w(f"  durations: {_durs(entry.subject_durations)}")
+    _w(f"  pitch_levels: {list(entry.subject_pitch_levels)}")
+    if entry.subject_alteration is not None:
+        _w(f"  alteration: {list(entry.subject_alteration)}")
+    _w(f"  kopfmotiv_notes: {entry.kopfmotiv_notes}")
+    _w(f"  fortspinnung_notes: {entry.fortspinnung_notes}")
+
+
 def format_entry(entry: CatalogueEntry) -> str:
     """The lean catalogue YAML for one subject, ASCII/LF. Primary material + search
     verdicts only; the derived tables and the answer degrees are rebuilt, not persisted."""
@@ -103,13 +122,7 @@ def format_entry(entry: CatalogueEntry) -> str:
     _w(f"home_key: {entry.home_key}")
     _w(f"seed: {entry.seed}")
     _w("")
-    _w("subject:")
-    _w(f"  degrees: {list(entry.subject_degrees)}")
-    _w(f"  durations: {_durs(entry.subject_durations)}")
-    _w(f"  pitch_levels: {list(entry.subject_pitch_levels)}")
-    if entry.subject_alteration is not None:
-        _w(f"  alteration: {list(entry.subject_alteration)}")
-    _w(f"  kopfmotiv_notes: {entry.kopfmotiv_notes}")
+    _emit_subject(lines=lines, entry=entry)
     _w("counter_subject:")
     _w(f"  degrees: {list(entry.cs_degrees)}")
     _w(f"  durations: {_durs(entry.cs_durations)}")

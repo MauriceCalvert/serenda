@@ -584,3 +584,75 @@ axis 3 is new here and has none either. Only axis 2 is homed elsewhere (the re-s
 `workflow/todo.md`, which already gates on the zone split). A session may not open a finding
 without his approval, so the three are held together here until he either rules on axis 1 or
 approves splitting the rest out.
+
+## AXIS 2 BUILT 2026-09-22 -- and the section-6 spec was wrong in three places
+
+Built the construction-time refusal section 6 names, and in measuring it found that **the root of
+axis 2 is not what this finding said it was.** All three corrections were forced by measurement,
+not by taste.
+
+### 1. It is `fortspinnung` OR `kadenz`, never both
+
+Section 6 says *"refuse a draft whose fortspinnung or kadenz zone holds fewer than two notes"*,
+which reads as requiring two in each. Measured over 120 drafts per frame length, **the composer
+closes on a ONE-note kadenz in almost every subject it builds** -- the splits are `(4,1,1)`,
+`(3,7,1)`, `(3,5,1)`, `(3,15,1)`. Demanding two in both refused **58 of 119** one-bar drafts and
+**40 of 66** two-bar drafts, which would have halved the library.
+
+`tools/probe_subject_zones.py` -- the instrument that produced this finding's own numbers -- states
+the real condition: a row whose *"spin and close zones hold fewer than two notes EACH"*. The
+condemned row is the one where NEITHER spun zone is viable, leaving `kopfmotiv` and its inversion,
+and the inverted head is the head read upside down. The probe confirms it directly: the 10
+one-material prizes of `4-4_1bar_bar_2v` are all exactly `kopfmotiv+inverted_kopfmotiv`.
+
+Corrected to OR, the gate refuses **1 of 119** one-bar drafts and **0 of 66** two-bar drafts --
+which matches this finding's own measurement that the 2-bar frames are never barren.
+
+### 2. The authority already exists, and construction can only see half of it
+
+`episode.episode_planner_zone._zone_viable` is the predicate, and it is STRONGER than a note
+count: it also requires enough CS notes overlapping the zone's time span. It needs a realised
+subject+CS PAIR, and `compose_subject` has none -- the CS is paired later by the DCP search. So
+the construction gate is the SUBJECT half only, it shares the planner's constant rather than
+re-implementing its logic (A007, `MIN_ZONE_SKELETON_NOTES`), and **it cannot be the cure**: the
+subject half refuses 1 in 119, while 10 in 33 prize rows are barren.
+
+### 3. THE REAL ROOT: the manifest does not store the spin boundary, so the planner spins a GUESS
+
+This is the finding, and it explains every number above.
+
+`pair_export.to_generated_pair` keeps the composer's TRUTHFUL zones when the library is built. But
+a manifest row stores **`kopfmotiv_notes` and nothing else** -- verified on
+`4-4_1bar_bar_2v`'s first row, whose keys carry `kopfmotiv_notes: 5` and no spin boundary. On the
+way back in, `subject_dcp_render` calls `subject_zones(n, head_notes=...)`, which re-guesses
+
+    fort = max(kopf, min(n - 1, max(kopf + 1, round(n * 0.7))))
+
+**So the split the episode planner spins is a proportion of the note count, not the split the
+subject was composed with.** The two disagree systematically and in opposite directions: the
+composer builds a long spin and a one-note close, while the heuristic puts the boundary at `0.7n`
+and hands the close `0.3n`. That is exactly the inversion the probe reports -- in the committed
+prizes `kadenz` is viable in **23 of 33** rows and `fortspinnung` in only **7**, the reverse of
+what the composer produced.
+
+The barrenness this finding measures is therefore largely an ARTEFACT of a lossy manifest, not of
+the subjects. Fixed at source: `fortspinnung_notes` now travels with `kopfmotiv_notes` through
+`CatalogueEntry` -> `subject_dcp_format` -> the row, and `subject_zones` takes it when present.
+A row without it falls back to the heuristic exactly as before, so **`invention`, `duetto` and
+`sinfonia` at C/1000 are byte-identical** -- the whole change is inert until the six-frame
+re-sweep writes the field, and that sweep is ear-gated and already owed.
+
+### One more thing the spec did not say: the refusal must NOT reach the canon
+
+`subject_source_dcp.generate_subject` calls `compose_subject` LIVE for the canon family, and its
+own comment reads *"canons are closed, so their subjects must not change."* A canon imitates its
+subject whole and spins no zone, so the gate does not apply there. `zones_must_spin` is therefore
+a REQUIRED keyword-only argument with no default -- every caller states which kind of subject it
+is asking for, and a new one cannot silently get it wrong. `canon C/1000` and `C/1001` verified
+byte-identical.
+
+### What is still owed on axis 2
+
+The re-sweep. Until it runs, the field is absent from all six manifests and the planner still
+spins the heuristic split. The sweep must now gate on the zone split AND write the boundary;
+both are recorded in `workflow/todo.md` beside the stale-manifest entry.
