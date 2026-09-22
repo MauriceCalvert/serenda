@@ -3,7 +3,7 @@
 Written 2026-09-21 by the unattended drain session, paused for context, not for trouble.
 Continued and extended through the night of 2026-09-21/22 by the session that picked it up.
 
-**Queue at this writing: 7 ready / 4 awaiting operator / 0 blocked / 478 closed**, against
+**Queue at this writing: 7 ready / 4 awaiting operator / 0 blocked / 479 closed**, against
 **19 / 0 / 4 / 466** when this document was handed over, and 54 ready / 423 closed the morning
 before that. **Do not trust these numbers** -- derive them (section 3).
 
@@ -12,15 +12,24 @@ before that. **Do not trust these numbers** -- derive them (section 3).
 Work stopped with seven READY, and every one of the seven is blocked on something a session cannot
 supply:
 
-- **#0414, #0417, #0435, #0515** are ONE ROOT -- section 3b. Each was built, each repair was
-  correct about its own module, and **each was refused by the ear**. They must not be taken
-  locally; the shared register-authority question is what is owed.
+- **#0414, #0417, #0435, #0515** are ONE ROOT -- section 3b, **REWRITTEN 2026-09-22 after five
+  readers went through the source.** Each was built, each repair was correct about its own module,
+  and **each was refused by the ear**. They must not be taken locally -- and the "shared
+  register-authority question" this line used to name **is not what is owed**: that session's
+  central move is forbidden by his own S13.7/S13.14 rulings, and the diagnosis it rested on is
+  refuted on the path that realises most episode reps. **Read 3b before touching any of them.**
+  What is owed is a DECISION, and it is in the list below.
 - **#0507**'s route 3 is behind the #0404/#0415 fork, which is the operator's.
 - **#0508** needs his ruling on a split that already landed half.
 - **#0496**'s axis 3 is blocked by its own text on W6's diatonic matcher: our side of the rate is
   measurable, Bach's is not, and half a comparison is not an answer.
 
-**FOUR DECISIONS ARE HIS**, each stated in its own finding with what he is choosing between:
+**FIVE DECISIONS ARE HIS.** The fifth was found 2026-09-22 and is section 3b's: **does the
+figure / subject / upper line come under a sub-octave register authority, reversing S13.7 and
+S13.14 -- and if so, what is its mechanism, given that the design's only sub-octave proposal
+(S4.3's bass-function anchor, S6) is a LOW-voice one?** Four findings hang on the answer; if it
+stays outside, all four are `wontfix` on their current framing rather than open work. The other
+four, each stated in its own finding with what he is choosing between:
 **#0404 + #0415** (one cell-refit fork closes both), **#0491** (two Bach-derived contracts
 disagree; no version of the fix keeps `[1007-C]` green), **#0508** (the split, and a half that Bob
 did not corroborate on its own claim), **#0411** (the corpus refutes the modal `v`, and the modal
