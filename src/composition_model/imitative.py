@@ -68,6 +68,7 @@ from planner.journey_station_shape import journey_shape_for
 from planner.plan_invariants import validate_plan_invariants
 from planner.progression_planner import assign_episode_progressions
 from planner.quality_source import quality_context
+from planner.seam_grade_draw import draw_seam_grades
 from rng import RngSource
 from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
 from theory.metre import bar_length as metre_bar_length
@@ -385,8 +386,14 @@ class ImitativeModel(CompositionModel):
             tracer=tracer,
             # Confirm key-area arrivals with the elided applied-dominant pivot (the
             # interior-cadence confirmation design). Opt-in per genre (default off =
-            # byte-identical); the invention/duetto set `confirm_key_seams: true`.
+            # byte-identical); the invention, duetto and sinfonia set `confirm_key_seams: true`.
             pivot_seams=brief.confirm_key_seams,
+            # Each interior arrival's GRADE of approach (fingerprints W3), drawn from the genre's
+            # `cadence_vocabulary` table whenever the seams are confirmed -- the seam pass refuses
+            # an episode seam without one, and a genre that confirms none draws nothing.
+            seam_grades=draw_seam_grades(
+                slice_name=brief.cadence_vocabulary, key_journey=key_journey, seed=brief.seed,
+                tracer=tracer) if brief.confirm_key_seams else None,
             # The mined chord-quality draw, as the prelude takes it (#0384): opt-in per genre, off in every
             # shipped genre until its ear A/B is heard (operator ruling 2026-09-15, planner_authority.md
             # S11.7e), so every imitative grid without it is byte-identical.

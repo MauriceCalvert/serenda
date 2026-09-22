@@ -14,10 +14,10 @@ from pathlib import Path
 import yaml
 
 from common.constants import SEED_SUBJECT_LENGTH_SALT
-from common.constants_root import _ROOT
+from common.constants import MINED_DIR
 from brief.brief_slice import slice_name
 
-_MINED: Path = _ROOT / "data" / "mined"
+_MINED: Path = MINED_DIR
 _TABLE: str = "subject_length.yaml"
 
 

@@ -34,14 +34,25 @@ subject_modulates:   false
 # the design draft's `long` is not in the closed set {short, medium, extended}.
 scope:               extended
 
-# Continuous flow (D017), as the invention -- the duetto runs on; the mirror-stretto climax may
-# punctuate lightly as the one sanctioned interior arrival (axes.md S7), but no stamped mid-flow halt.
+# Continuous flow (D017): the duetto runs on, and every interior key arrival is a passing
+# modulation -- the cadence planner plans no interior cadence under this flag; only the final
+# closes. axes.md S7 permits an interior cadence only when it is subtle (elided, light,
+# tonicised-then-spun-through), never a heavy mid-piece halt; it sanctions no particular arrival,
+# the mirror-stretto climax included. The arrivals are made audible by the seam pivot below.
 continuous_flow:     true
 # Announce each key-area arrival with the elided applied-dominant pivot carried by the running
 # figure (interior-cadence confirmation design): the exchange seats ride the journey's arrivals,
 # and each is now confirmed (leading tone into the new tonic) with no cadence halt -- audible
 # modulation, D017 elided. Reuses the imitative model's `confirm_key_seams` path.
 confirm_key_seams:   true
+# The corpus SLICE whose mined interior-cadence table GRADES each seam above -- light, approach,
+# dwell or deceptive, drawn per journey station (fingerprints W3, planner.seam_grade_draw). A
+# DECLARED PROXY under charter S5.1 item 8: the duetti's own table (data/mined/duetti/
+# interior_cadence.yaml) fails the bound that no single work holds more than half the cleaned rows
+# -- BWV 803 holds 17 of 25 -- so it would grade every duetto as BWV 803, and the loader refuses
+# it. The duetto grades from the inventions' table, named here rather than defaulted, so the day
+# the duetti table passes the bound this line is what changes.
+cadence_vocabulary:  inventions
 archetype_bias:      [scalar, sequence, triadic, compound]
 
 # The development key journey reuses the invention's corpus-mined per-mode dwell

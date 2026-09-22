@@ -17,6 +17,7 @@ Determinism (A005): the draw's stream is seeded from the piece's seed and its ow
 is spent per candidate bar whatever the context admits (`drawn_admitted`).
 """
 from __future__ import annotations
+from common.constants import MINED_DIR
 
 import random
 from dataclasses import dataclass
@@ -27,7 +28,7 @@ import yaml
 from common.constants_planner_axes import SEED_AXIS_HALF_BAR_CLOCK_SALT
 
 HALF_BAR_CLOCK_PATH: Path = (
-    Path(__file__).resolve().parents[2] / "data" / "mined" / "_corpus" / "half_bar_clock.yaml")
+    MINED_DIR / "_corpus" / "half_bar_clock.yaml")
 # The two harmonic rhythms the device-schedule body can realise (definitions.md, Harmonic Rhythm).
 # `beat` is a legal brief value that no device-schedule genre declares; refusing it here keeps a
 # preset from silently composing a bar clock under a label that says otherwise.

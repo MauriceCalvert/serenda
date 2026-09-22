@@ -40,11 +40,11 @@ from pathlib import Path
 import yaml
 
 from canon.canon_image import image_midis, real_semitones
-from common.constants import _ROOT
+from common.constants import MINED_DIR
 from common.domain_canon import CanonSpec, TransportMap
 from weave.weave_line import WeaveLine
 
-BANDS_PATH: Path = _ROOT / "data" / "mined" / "_corpus" / "canon_register.yaml"
+BANDS_PATH: Path = MINED_DIR / "_corpus" / "canon_register.yaml"
 
 # The octave the shape statistic is READ at. `median - opening` is seat-INVARIANT: a seat octave
 # adds seven diatonic positions to every note, hence a constant twelve semitones to every pitch,

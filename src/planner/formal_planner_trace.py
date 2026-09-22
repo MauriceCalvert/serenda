@@ -20,7 +20,9 @@ def trace_harmonic_grid(
     bar_length: Fraction,
     tracer: Tracer,
 ) -> None:
-    """Emit one L2h decision line per grid slot (bar/in-bar offset/key/numeral/function).
+    """Emit one L2h decision line per grid slot (bar/in-bar offset/key/numeral/function), tagged
+    ` prep` on a dominant-prep slot and ` seam=<grade>` on a slot a W3 seam grade stamped, so the
+    grid can be checked against the L1 SeamGrades draw.
 
     A slot that does not start on a barline is tagged with its exact offset into the bar, in whole
     notes (`bar 20+1/4` is beat 2 of a 3/4 bar): cadence slots start where the stamped template's
@@ -30,7 +32,8 @@ def trace_harmonic_grid(
         offset: Fraction = s.start % bar_length
         beat_tag: str = "" if offset == 0 else f"+{offset}"
         prep_tag: str = " prep" if s.is_dominant_prep else ""
+        seam_tag: str = f" seam={s.seam_grade}" if s.seam_grade else ""
         tracer.trace_decision(
             f"L2h Harmony bar {bar_no}{beat_tag} {s.local_key} "
-            f"{s.numeral} {s.function}{prep_tag}"
+            f"{s.numeral} {s.function}{prep_tag}{seam_tag}"
         )

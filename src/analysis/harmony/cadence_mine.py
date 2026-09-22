@@ -7,12 +7,15 @@ home-relative areas earn one. Mined, not invented, from the corpus's stated inte
 (`tCadence`, `is_final = 0`), over the SAME staged population the journey was mined from
 (`analysis.io.mined_slice`), so "which movements" has one spelling.
 
-**The under-detection caveat is load-bearing and is stamped into the artifact.** The
-`degree-arrival` detector under-fires on ELIDED interior cadences -- it records ~0 in the
-two-part inventions despite their known midpoint dominant cadence (BWV 772: a G-major area at
-confidence 0.17, zero cadence detected). So every count here is a LOWER BOUND. This mine
-characterises the SHAPE of Bach's interior confirmation (what TYPE, and on WHICH area), which is
-robust to that under-count; it does NOT claim a per-arrival confirmation RATE, which is not.
+**The under-detection caveat is load-bearing and is stamped into the artifact.** An interior
+arrival is the union of the detector's ARREST arm (a strong-beat repose) and its ELIDED arm
+(#0326, `corpus.tools.canonical.interpret_cadence_scan`). The arrest arm alone recorded ~0 in the
+two-part inventions; since #0326, 11 of the 15 carry a raw interior cadence (BWV 772: its bar-7
+PAC in G). The elided arm is PAC-only by design, so an imperfect or half close spun through
+without a repose is still counted by neither arm: every count here is a LOWER BOUND, and in a
+running texture the type mix leans toward PAC. This mine characterises the SHAPE of Bach's
+interior confirmation (what TYPE, and on WHICH area); it does NOT claim a per-arrival
+confirmation RATE, which the under-count would falsify.
 
 Pure over tuples the thin DB reader (`tools/mine_interior_cadence.py`) pulls; reuses
 `journey_mine`'s home-relative tokeniser rather than a hand-rolled `(root - tonic) % 12`.
@@ -23,14 +26,10 @@ import statistics
 from collections import Counter
 
 from analysis.harmony.journey_mine import parse_key, roman
+from common.constants import CORPUS_CADENCE_TYPES
 
-# The corpus's closed interior-cadence TYPE set (`tCadence.type`). An unknown value is refused,
-# never pooled: the corpus and this mine must agree on the vocabulary, and a silent fold would
-# hide a schema drift. `unknown` is the corpus's OWN bucket for an unclassified arrival, distinct
-# from a type this mine failed to anticipate.
-CADENCE_TYPES: tuple[str, ...] = (
-    "PAC", "IAC", "HC", "Phrygian", "deceptive", "plagal", "unknown",
-)
+# The corpus's closed interior-cadence TYPE set is `common.constants.CORPUS_CADENCE_TYPES`
+# (homed there because the planner's seam-grade table reads it too, and may not import `analysis`).
 
 
 def home_relative(*, home_key: str, cadence_key: str) -> str:
@@ -50,8 +49,8 @@ def movement_cadences(
     against the closed set and the confidence is the caller's threshold, already applied."""
     out: list[tuple[int, str, int, str]] = []
     for bar, ctype, strength, key, _conf in rows:
-        assert ctype in CADENCE_TYPES, (
-            f"cadence type {ctype!r} at bar {bar} is outside the closed set {CADENCE_TYPES}; "
+        assert ctype in CORPUS_CADENCE_TYPES, (
+            f"cadence type {ctype!r} at bar {bar} is outside the closed set {CORPUS_CADENCE_TYPES}; "
             f"the corpus and this mine disagree about the vocabulary")
         out.append(
             (bar, ctype, int(strength), home_relative(home_key=home_key, cadence_key=key)))

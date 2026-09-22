@@ -303,5 +303,6 @@ def resolve_protos(
             chord_pcs=chord,
             raised_natural_pcs=raised,
             is_dominant_prep=p.is_dominant_prep,
+            seam_grade=p.seam_grade,
         ))
     return slots

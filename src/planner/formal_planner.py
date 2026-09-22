@@ -386,10 +386,11 @@ def plan(
     assert_final_span_agrees(
         cadences=cadences, request=model.final_cadence_request(brief=brief, scoring=scoring),
         templates_path=CADENCE_TEMPLATES_PATH)
-    # Let the model re-place its key arrivals now the spine is known (the imitative
-    # model snaps them onto development-entry starts so nothing straddles a key
-    # change; the default is a no-op). Done HERE so the spans and the trace below
-    # both read the aligned journey.
+    # Let the model re-place its key arrivals now the spine is known. No model does
+    # today (the default and both canon overrides return the journey unchanged; the
+    # imitative snap was deleted with fingerprints W1, its arrivals clamped at the draw
+    # by `journey_bounds`). Done HERE so the spans and the trace below would both read
+    # an aligned journey.
     key_journey = model.align_journey(
         key_journey=key_journey, pair=pair,
         voice_count=brief.voice_count, cadences=cadences,

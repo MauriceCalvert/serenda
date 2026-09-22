@@ -11,6 +11,7 @@ HULL_MAX_WORK_SHARE of the rows: the hull blend's quote gate (axis_draw.axis_quo
 bound to stay unreachable, and this is the one artefact that reaches the gate. The planner_axes
 loader that also asserted it was refused and deleted 2026-09-15 (planner_authority_rejected.md S9).
 """
+from common.constants import MINED_DIR
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -21,7 +22,7 @@ from axis_draw.axis_artefact import CorpusStampFields, parse_corpus_stamp
 from common.constants import HULL_MAX_WORK_SHARE, HULL_MIN_POPULATION
 from common.domain_register import REGISTER_SHAPE_CLASSES
 
-_MINED_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "mined"
+_MINED_DIR: Path = MINED_DIR
 _TOP_KEYS = frozenset({"corpus_stamp", "slice", "population", "apex_h_log_slope",
                        "movements", "seam_bounds", "dispersion"})
 _MOVEMENT_KEYS = frozenset({"id", "work", "bars", "voices", "gap_q"})

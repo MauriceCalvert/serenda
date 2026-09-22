@@ -21,13 +21,13 @@ population:
   raw_interior_cadences: 462
   cleaned_interior_cadences: 219
 caveats:
-  - "LOWER BOUND. The degree-arrival detector under-fires on ELIDED interior cadences (about zero in the two-part inventions despite their known midpoint cadence), so these counts characterise the SHAPE of Bach's interior confirmation -- what type, which area -- never an absolute per-arrival RATE."
+  - "LOWER BOUND. An interior arrival is stated by the detector's arrest arm (a strong-beat repose) or its elided arm (#0326), and the elided arm is PAC-only: an imperfect or half close spun through without a repose is counted by neither. So these counts characterise the SHAPE of Bach's interior confirmation -- what type, which area -- never an absolute per-arrival RATE, and in a running texture the type mix leans toward PAC."
   - "The arrest and elided arms of the detector are INDISTINGUISHABLE in tCadence: there is no arm field, and interior_arrivals drops an elided arrival only where an arrest sits at the same onset. No row here says which arm fired."
   - "Only tCadence rows with is_final = 0 are read, at or above the stated confidence floor. The cleaned series removes four counted artefacts and is reported BESIDE the raw one, never instead of it: a reader who disagrees with a pass can add its count back."
   - "A station is read off the corpus's tKeyArea rows, which are stated at BAR granularity: a movement whose opening area is one bar long has a one-bar exposition station. That is the detector's resolution, not a form claim."
 # how many interior cadences one movement carries (the confirmation DENSITY).
 per_piece_count: {median_low: 3, mean: 4.8125, min: 0, max: 44, zero_pieces: 15}
-# cadence TYPE mix (the EVASION vocabulary -- IAC/HC dominate).
+# cadence TYPE mix (raw series; read the counts, not a claimed winner).
 type_distribution:
   PAC: {count: 149, share: 0.3225}
   IAC: {count: 169, share: 0.3658}
@@ -175,7 +175,7 @@ cleaned:
     return: {PAC: 21, HC: 13, IAC: 6, deceptive: 1, plagal: 1}
   # how many interior cadences one movement carries (the confirmation DENSITY).
   per_piece_count: {median_low: 2, mean: 2.2812, min: 0, max: 17, zero_pieces: 18}
-  # cadence TYPE mix (the EVASION vocabulary -- IAC/HC dominate).
+  # cadence TYPE mix (raw series; read the counts, not a claimed winner).
   type_distribution:
     PAC: {count: 95, share: 0.4338}
     IAC: {count: 64, share: 0.2922}

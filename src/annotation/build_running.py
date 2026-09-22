@@ -3,8 +3,9 @@ per ontology layer (annotation.md S5).
 
 **Marks** are point events above a barline: Tonal modulations (`Mod X`, the
 change points of the key-area timeline -- carrying the confirming interior CADENCE
-`Mod X (V/x)` when a seam pivot resolves there, `tonal.seam_pivots`) and cadences
-(`PAC`/`HC`/`IAC`/`DC`, the last one `(final)`), and Rhetorical span letters and
+`Mod X (approach V/II->V/V)` when a seam pivot resolves there: the W3 seam grade and its
+numeral chain, or the bare `Mod X (V/x)` for a pivot no grade touched, `tonal.seam_pivots`) and
+cadences (`PAC`/`HC`/`IAC`/`DC`, the last one `(final)`), and Rhetorical span letters and
 mid-piece Idiom changes. **Spans** are voice-anchored ranges: the Thematic passage function on
 the lead voice and the Textural treatment where a treatment earns a surface
 label. Everything is derived read-only from the plan; a label only reports it.
@@ -161,8 +162,10 @@ def build_marks_spans(
 ) -> tuple[tuple[Mark, ...], tuple[Span, ...]]:
     """Derive the rehearsal marks and the per-voice spans (S5)."""
     # An interior key arrival confirmed by a seam pivot reads as an interior CADENCE: the `Mod X`
-    # mark carries the confirming applied-dominant numeral (interior_cadence_confirmation.md); the
-    # validator checks it against the same `tonal.seam_pivots` derivation.
+    # mark carries the confirming pivot -- `Mod G (approach V/II->V/V)`, the W3 seam grade and its
+    # numeral chain, or the bare `Mod G (V/V)` where no grade touched the seam
+    # (interior_cadence_confirmation.md); the validator checks it against the same
+    # `tonal.seam_pivots` derivation.
     pivots: dict[int, str] = tonal.seam_pivots(plan.harmonic_grid, plan.bar_length)
     marks: list[Mark] = [
         Mark(bar=bar, layer=LAYER_TONAL,

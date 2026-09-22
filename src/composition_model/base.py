@@ -342,12 +342,13 @@ class CompositionModel(ABC):
     ) -> list[tuple[int, str]]:
         """Re-place the key ARRIVALS now that the pair and cadence spine are known.
 
-        The default is a no-op (the proportional journey stands). The imitative
-        model overrides this to snap each arrival onto a development-entry start, so
-        no entry or episode straddles a key change and every note's degree frame
-        matches its slot's key (the engraver can spell it). Applied by
-        `formal_planner` before the spans AND the trace, so the aligned journey is
-        the single source of truth."""
+        The default is a no-op (the planned journey stands), and no model re-places them
+        today: the two canon models override it only to return the journey unchanged. The
+        imitative model's key-arrival SNAP (`entry_planner_alignment`) was deleted with
+        fingerprints W1: its arrivals are clamped at the DRAW instead
+        (`ImitativeModel.journey_bounds`), so nothing downstream moves one (D008). Applied by
+        `formal_planner` before the spans AND the trace, so a model that did re-place its
+        arrivals would make the aligned journey the single source of truth."""
         return key_journey
 
     # --- Seam 2b: spans ---------------------------------------------------

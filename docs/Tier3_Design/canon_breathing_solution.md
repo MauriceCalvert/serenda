@@ -338,8 +338,10 @@ travel lives in the free bass (§11.9's own conclusion).
    dominant root AND whose next slot's root is the goal degree (the applied dominant resolves — 85 % of
    Bach's bass chromatics resolve upward) AND whose raised pitch classes (`dominant_triad_pcs(goal.key)`
    minus the home scale) have NO natural form SOUNDING in the pair inside the slot window — becomes
-   `secondary_target = goal.key`, `numeral_override = _applied_dominant_numeral(home, goal.key)` (reuse
-   `harmonic_planner_seam`'s). That last clause is the brief's escape hatch made a rule of construction:
+   `secondary_target = goal.key`, `numeral_override = applied_dominant_numeral(from_key=home,
+   incoming=goal.key)` (reuse the planner's: public since fingerprints W3, 2026-09-23, in
+   `planner/harmonic_planner_seam_grade.py`; it was `harmonic_planner_seam._applied_dominant_numeral`).
+   That last clause is the brief's escape hatch made a rule of construction:
    the bass alone can see the whole texture, so the bass alone declares. Non-tonicising phases declare
    nothing. Fixtures: a V-phase with a pair sounding D–A on the slot before a G slot declares V/V; the
    same with the pair sounding F in the slot declares nothing; a slot not followed by the goal declares

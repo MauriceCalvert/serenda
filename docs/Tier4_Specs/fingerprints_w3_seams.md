@@ -1,107 +1,172 @@
 # Spec: fingerprints W3 — graded seam confirmation for every genre with `pivot_seams`
 
-**Status:** Specification, **NOT BUILT** (re-verified 2026-09-22 on `master` `4680697a4`: no
-`seam_grade`, `SEAM_GRADES`, `cadence_vocabulary` or `draw_seam_grades` anywhere, and
-`harmonic_planner_seam.py` still hardcodes the prelude pass's `"V/V"`). Session S3. **Its IMITATIVE
-arm may build now; only its PRELUDE arm waits for the n-voice preludes' S1.0** (charter
-`algorithmic_fingerprints.md` §5.1 item 1, replacing the index order that held all of S3 behind
-S1.0). S0's four T4 tables are on `master` on the 2026-09-21 corpus (`924f55268`, `f6e59269d`). **Homed here
-2026-09-22 (§5.1 item 13), neither yet in this spec's scope** (§1.2 still leaves the quality draw,
-`_apply_dominant_prep` and the final untouched): the `MIN_SEVENTH_SPAN = 3/4` span gate
-(`constants_harmonic_grammar.py`, read by `quality_draw.py`), ownerless since #0404 closed
-`superseded` (`eebf0d2fd`); and Bob's "the close DECELERATES" (charter §4 W1, the S2b table), shared
-with `unified_close.md`. Three later facts are recorded below the Ruling record. The common contract
-is `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`.
+**Status: IMITATIVE ARM BUILT 2026-09-23** on `s/w3-seams` (off `master` `883cec937`; uncommitted
+when this was written) for the invention, the duetto and the sinfonia: the draw, the stamp, the
+grid field, the annotation, the trace and their tests (§6), with the targeted tests green. **The §7
+gate had not run when this was written**: no confirming compose, no Bob, no Chaz, no E011 screen.
+Its outcome goes here before the commit. **The PRELUDE ARM is NOT BUILT.** It waits for the n-voice
+preludes' S1.0 (charter `algorithmic_fingerprints.md` §5.1 item 1); its bill is §10. Charter §5.1
+item 13 homed two more faults on W3. Both are specified here and **neither is in this build**: the
+`MIN_SEVENTH_SPAN = 3/4` span gate (§11: the imitative arm cannot reach it, so it rides the prelude
+arm) and "the close DECELERATES" (§12, W3(d): measured before it is designed, in a separate commit).
+The build settled ten design decisions, D1–D10 (§0). Where the earlier draft of this spec (re-verified
+on `4680697a4`) disagreed with them, it is corrected in place, and §13 lists every correction. The
+common contract is `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`.
 
-**Ruling record:** no ruling asked on the grading (pinned by `interior_cadence_confirmation.md` §5 —
-a premise now superseded, fact (b) below; its ear gate, closed 2026-09-15 without an audition, is
-re-opened: W3 goes to the operator's ear on whole pieces before merge). W3(b) — "an arrival entry
-plants the root" — is WITHDRAWN (it contradicts the 2026-08-07 ruling: rootedness is hard at
-structural points only, an interior inversion is legal, the root is planted by the confirming
-cadence; `piece_checker_harmony`). W3(c) (chord-quality draw) was WITHDRAWN 2026-09-21 (#0384 closed
-`superseded`, `54bc22e9d`; charter §5 item 6); its leftover span gate is now W3's (Status). **Two
-rulings this session OWED before the duetto/sinfonia and invention cells compose — both ANSWERED
-2026-09-22 by the thin-genre standing rule (charter §5.1 item 8):** a genre grades from its OWN
-slice's table where its evidence suffices, else borrows `inventions` as a proxy DECLARED in its
-genre YAML ("suffices" is a bound the building session states with its rationale), so neither the
-invention nor the duetto grades from `preludes` and the 2026-08-24 prelude proxy is retired. The
-questions as asked: (1) the cadence table the duetto and sinfonia grade from — their own
-`duetti`/`sinfonias` tables (S0's T4 produces them) or `inventions` as an explicit proxy: the charter
-granted no proxy (its §5 lists six items, none this), and W1's "explicit proxy" for the device grammar
-is a separate ruling; (2) the supersession of the 2026-08-24 ruling in the design doc §5 that "the
-prelude vocabulary carries the invention and the duetto" — the charter's W3(a) (approved) moves every
-genre to ITS OWN slice's table, which retires that ruling; the operator confirms, else the invention
-declares `cadence_vocabulary: preludes`. Recording the answer in the design doc stays in §8's bill.
+**Ruling record.**
+- **The two cadence-table rulings this spec owed are ANSWERED** by charter §5.1 item 8 (2026-09-22,
+  the thin-genre standing rule). A genre grades from its OWN slice's table where that slice's evidence
+  suffices, and otherwise from `inventions` as a proxy DECLARED in its genre YAML. "Suffices" is a
+  bound the building session states, and it is **D1**: *a slice's cleaned table suffices when no
+  single work holds more than half of its cleaned rows*, read from `cleaned.per_work` in the same
+  artefact. The draw stands for a genre's habit at each station, and what corrupts a categorical mix
+  is one piece dominating it, not a small work count. `HULL_MIN_POPULATION = 16` is NOT the bound:
+  it is a floor for fitting register hulls, and it would make the donor itself (`inventions`, 15
+  works) thin, so the ruling would contradict itself. The verdicts are not knife-edge: "at least five
+  contributing works" gives the same four. The loader enforces the bound (§2.2), so a genre that
+  declares a table past it is refused at compose time and told to declare the proxy.
 
-**Facts since 2026-09-18** (recorded 2026-09-22; the design below does not yet absorb them):
-(a) **The invention is no longer a continuous genre.** #0490 (implemented; `4a85b118f`, `4e8563fc`,
-`d57a6b33`) set `continuous_flow: false` and `carry_interior_cadence: true` in
-`data/genres/invention.yaml`, so the invention now plans carried interior cadences — two per seed in
-#0490's twelve-cell matrix (`4a85b118f`; charter §9). §1.2's "`plan_cadences` stays zeroed for
-continuous genres" no longer covers it, and the imitative pass skips a seam whose arrival bar is a
-cadence (`harmonic_planner_seam.py`, `owner[b][0] == "cadence"`). (b) **"Pinned by §5" no longer
-holds:** `interior_cadence_confirmation.md`'s header declares §5's measured vocabulary SUPERSEDED
-(`b5c6baace`) — the rebuilt prelude mix is PAC 32.3 % raw, and PAC is the largest type of the
-cleaned table (0.4338, `data/mined/preludes/interior_cadence.yaml`); §2's draw reads the re-mined T4
-tables, not §5. (c) **E011 is a gate this spec predates** (`laws.md`: ruled 2026-09-22 in
-`c83b0d8c2`; "THE EAR OVERRIDES THE BAR" added in `4680697a4`): fewer than 2 % of notes MOVED refutes a
-change unless a listener named the fault, and `light` is today's imitative pivot (§2.1), so that arm
-moves notes only where a seam draws another grade. The ear this spec gives the operator has been
-Bob's since 2026-09-21 (CLAUDE.md, Pipeline and Evaluation step 4).
+  | slice | largest single-work share of the cleaned rows | contributing works | verdict | declared by |
+  |---|---|---|---|---|
+  | inventions | 2 / 9 (BWV 781) | 8 | suffices | invention: `cadence_vocabulary: inventions` (own table) |
+  | sinfonias | 4 / 19 (BWV 796, BWV 797) | 11 | suffices | sinfonia: `sinfonias` (own table) |
+  | duetti | **17 / 25 (BWV 803)** | 3 | **fails** | duetto: `inventions`, a DECLARED PROXY |
+  | preludes | 17 / 219 (BWV 811) | 78 | suffices | the prelude arm (§10), not yet |
 
-**Responsibility:** Every interior key seam of a genre with `pivot_seams` (prelude, toccata_prelude,
-invention, duetto, sinfonia in plan) carries one of a small closed set of GRADES, drawn per seam from
-the genre's corpus slice's cleaned interior-cadence table by journey station, and stamped on the
-harmonic grid as protos the running figure carries — never a `CadenceSpec`, never a halt, never a
-re-keying of `local_key` (the deleted clash route). The prelude pass voices non-fifth seams with the
-computed numeral. The annotation labels the grade and its validator recomputes it.
+  Neither the invention nor the duetto grades from `preludes`, so the 2026-08-24 prelude proxy
+  (`interior_cadence_confirmation.md` §5) is retired, and that doc records the supersession.
+- **The grade MAP (D2) is AUTHORED, not mined, and no ruling pins it.** The earlier draft said
+  `interior_cadence_confirmation.md` §5 pinned it. That section is SUPERSEDED (its own status header),
+  and its pin keyed on home-relative AREA × type, which this build does not read. The map is ear-gated.
+  The ear is Bob's since 2026-09-21 (CLAUDE.md, Pipeline and Evaluation step 4).
+- **W3(b) is WITHDRAWN.** "An arrival entry plants the root" contradicts the 2026-08-07 ruling:
+  rootedness is hard at structural points only, an interior inversion is legal, and the confirming
+  cadence plants the root (`piece_checker_harmony`). **W3(c), the chord-quality draw, was WITHDRAWN
+  2026-09-21** (#0384 closed `superseded`, `54bc22e9d`). Its leftover span gate is W3's (§11).
+- **E011 applies** (ruled 2026-09-22 in `c83b0d8c2`; THE EAR OVERRIDES THE BAR, `4680697a4`). §7
+  says how.
 
-**Design:** `algorithmic_fingerprints.md` §2 R3, §4 W3; `interior_cadence_confirmation.md` §4.4
-(grading, deferred there), §5 (the pinned vocabulary), §8. Corpus ground: S0's T4
-`data/mined/<slice>/interior_cadence.yaml` (`cleaned.by_station`).
+**Facts the design absorbs** (recorded 2026-09-22 as facts (a)–(c); D6, D2 and §7 now carry them):
+(a) **The invention is no longer continuous.** #0490 set `continuous_flow: false` and
+`carry_interior_cadence: true`. For each in-budget arrival, `plan_cadences` now builds a one-bar
+CARRIED interior cadence at arrival − 1 in the OUTGOING key, and that cadence owns the bar before the
+arrival. The seam pass does not stamp such a seam: it traces it, and the cadence is the joint (D6
+step 4). Only budget-demoted arrivals keep an episode before them, which gives about one graded seam
+per invention seed. (b) **"Pinned by §5" never held for this design.** The grades come from the
+re-mined T4 tables' `cleaned.by_station` (D2, §2.2). (c) **E011 postdates the earlier draft.**
+`light` is today's imitative pivot, so only `approach` and `dwell` move notes (§7).
 
-**Prerequisites:** S0 landed — T4 run over `preludes`, `inventions`, `duetti` and `sinfonias`
-(`fingerprints_s0_measure.md` §2.3 names it as a deliverable); the session-start checklist verifies
-each `data/mined/<slice>/interior_cadence.yaml` exists with `cleaned.by_station`. **The prelude
-arm** (the device-schedule pass and every note the prelude family changes at a seam) starts only after
-the n-voice preludes' S1.0 restatement is on `master` (the campaign doc §10); the imitative arm lands
-first — ruled 2026-09-22 (charter §5.1 item 1) — and the two passes no-op on each other's owners, so
-they are separable commits.
+**Responsibility.** An imitative genre that sets `confirm_key_seams` gives every interior key seam
+a GRADE from a small closed set. The grade is drawn per seam from the genre's declared slice's
+cleaned interior-cadence table, by journey station. Where the seam's approach is an episode, the
+grade is stamped on the harmonic grid as secondary-dominant protos that the running figure carries.
+It is never a `CadenceSpec`, never a halt, and never a re-keying of `local_key` (the deleted clash
+route). A seam that a cadence joins keeps the cadence and is traced. The annotation labels the grade,
+and its validator recomputes it. The device-schedule family (prelude, toccata_prelude) keeps its
+plain `V/V` pivot until the prelude arm (§10).
 
-**Depends on:** `planner.harmonic_planner` (`plan_harmonic_grid`, `_apply_harmony_passes`),
-`planner.harmonic_planner_seam` (both passes; its `_ROMAN_BY_SEMITONE` / `_applied_dominant_numeral`
-MOVE into the new `harmonic_planner_seam_grade.py`, §3), `planner.harmonic_planner_windows` (imports
-the helper from its new home), `theory.metre.has_half_bar`,
-`planner.harmonic_planner_proto.Proto`, `planner.harmonic_planner_resolve` (`_resolve_chord`,
-`resolve_protos`), `planner.harmonic_planner_clock`, `planner.key_planner` (`dominant`, `key_at_bar`,
-`is_major`), `planner.climax_placement.fifths_distance`, `common.domain_harmony.HarmonicSlot`,
-`annotation.tonal`, `annotation.build_running`, `annotation.validate`,
-`analysis.form.journey_stations` (S0 §3.3, for the station tokens the table is keyed by).
+**Design:** `algorithmic_fingerprints.md` §2 R3, §4 W3; `interior_cadence_confirmation.md` §4 (the
+pivot this grades). **Corpus ground:** S0's T4 `data/mined/<slice>/interior_cadence.yaml`,
+`cleaned.by_station` and `cleaned.per_work`.
+
+**Prerequisites:** S0 landed. T4 was run over `preludes`, `inventions`, `duetti` and `sinfonias`, and
+re-mined on the 2026-09-21 corpus (`924f55268`, `f6e59269d`). **This build re-mined all four with
+the corpus unchanged** (§8): only the caveat line moved. **The prelude arm** starts only after
+the n-voice preludes' S1.0 is on `master`. The two passes no-op on each other's owners, so the arms
+are separable commits. D8 keeps the imitative arm's refusal out of the device-schedule path.
+
+**Depends on:** `common.constants` (`SEAM_GRADES`, `JOURNEY_STATIONS`, `CORPUS_CADENCE_TYPES`,
+`SEED_AXIS_SEAM_GRADE_SALT`, `MINED_DIR`); `axis_draw.axis_streams.axis_rng`;
+`planner.development_stations` (W1's station rule, extended: `seam_station`);
+`planner.harmonic_planner` (`plan_harmonic_grid`, `_apply_harmony_passes`);
+`planner.harmonic_planner_seam` (the imitative pass); `planner.harmonic_planner_seam_grade` (new: the
+stamp and the numeral helper); `planner.harmonic_planner_windows` (imports the helper from its new
+home); `planner.harmonic_planner_proto.Proto`; `planner.harmonic_planner_resolve` (`resolve_protos`);
+`planner.key_planner` (`dominant`, `is_major`, `tonic_midi_class`, `key_at_bar`);
+`planner.climax_placement.fifths_distance` (through `development_stations`);
+`common.domain_harmony.HarmonicSlot`; `brief.brief_slice.slice_name`; `composition_model.imitative`;
+`planner.formal_planner_trace`; `annotation.tonal`, `annotation.build_running`,
+`annotation.validate`. **Nothing in the planner imports `analysis`** (A009 rule 2): the two closed
+vocabularies the loader checks against moved to `common` (D4).
+
+---
+
+## 0 · Design decisions (settled by the build; binding)
+
+- **D1. Which table each genre grades from:** the bound and the table in the Ruling record.
+- **D2. Cadence type → grade.** PAC → `approach`. IAC and plagal → `light`. HC and **Phrygian →
+  `dwell`**. deceptive → `deceptive`. `unknown` is refused. The earlier draft mapped Phrygian to
+  light. tCadence gives Phrygian strength 2, the same as HC (e.g. `[24, Phrygian, 2, "i"]` beside
+  `[11, HC, 2, "vi"]`), so it is a half cadence, and `dwell` is the elided half-cadence feel. An
+  empty station → `{"light": 1}`, the ruled floor, traced as `floor`. Weights iterate in
+  `SEAM_GRADES` order, never YAML order, so a re-mine that reorders tied counts cannot change a draw.
+- **D3. One planner station rule.** W3 adds no second station function. It extends W1's
+  `planner/development_stations.py`. Home becomes the tonic PITCH CLASS (`tonic_midi_class`), mode
+  ignored, in `far_point_bar` and `tonic_return_bar` alike: S0's rule, and what that module's
+  docstring already claimed. For a journey of diatonic degrees no output changes, because
+  `key_planner.degree_key` never names the home pitch class in the other mode, and
+  `imitative_journey._resolvable_alphabet` drops every token on the home degree, whichever its mode.
+  Any W1
+  placement or station change is a hard stop (§9).
+- **D4. Vocabulary homes (A009, A007).** `analysis.form.journey_stations.STATIONS` moved to
+  `common.constants_form.JOURNEY_STATIONS`. It is renamed because `journey_mine.STATIONS` is a
+  different closed set. `analysis.harmony.cadence_mine.CADENCE_TYPES` moved to
+  `common.constants_cadence.CORPUS_CADENCE_TYPES`, renamed because `constants_cadence.CADENCE_TYPES`
+  already exists as a different set: the types a `CadenceSpec` renders. The analysis modules
+  (`journey_stations`, `entry_spacing_report`, `cadence_mine`, `cadence_hygiene`,
+  `cadence_mine_report`, and `tools/mine_interior_cadence.py`) import them from `common`.
+- **D5. Draw determinism.** `axis_rng(seed=seed, salt=SEED_AXIS_SEAM_GRADE_SALT)` (733). The draw
+  consumes exactly ONE draw per interior arrival, in bar order, whether or not the seam is later
+  stamped. So a seam's grade never depends on which other seams a carried cadence takes. There is no
+  `home` parameter: the home is `key_journey[0][1]`, one source.
+- **D6. Which seams stamp (the imitative pass, in check order).**
+  1. `incoming == from_key`, or `owner[b-1]` is figuration → no-op, no trace. A figuration seam
+     belongs to the device schedule's pass.
+  2. `owner[b-1]` is an entry → REFUSED, naming `ArrivalPrecededByEpisode` (a hard stop).
+  3. `seam_grades is None` → REFUSED: the model did not draw.
+  4. `owner[b-1]` is a cadence (#0490's carried cadence), or `owner[b]` is a cadence → not
+     stamped, TRACED. W1's invariant accepts a cadence as the joint.
+  5. Otherwise the approach is an episode: stamp (§3.2). If a half the grade re-stamps already
+     carries a functioning dominant, the stamp returns `None` and the seam is traced.
+- **D7. The stamp works on the episode bar's PAIR of halves**, so there is no half ambiguity. In the
+  imitative model every arrival is an entry's tonic statement, which a deceptive landing cannot turn
+  aside, so `deceptive` → `light` always, traced `deceptive->light`.
+- **D8. The refusal lives in the imitative pass, not in `plan_harmonic_grid`.**
+  `device_schedule_model.py` hard-codes `pivot_seams=True`. An assert in `plan_harmonic_grid` would
+  throw on every prelude and toccata_prelude compose until the prelude arm lands.
+- **D9. Trace roles.** `L1 SeamGrades` is the DRAW, which Chaz checks against the table. Each `L2h`
+  seam line is the STAMP, which Chaz checks against the grid (`seam=` tags). Every drawn seam that is
+  not stamped gets an `L2h` line saying why.
+- **D10. An empty grade's annotation text stays the bare numeral**, so the prelude's `Mod` marks do
+  not move until the prelude arm.
 
 ---
 
 ## 1 · Scope
 
-### 1.1 In scope
+### 1.1 In scope (built)
 
-The grade vocabulary and its data; the per-seam draw; the stamping of both seam passes; the prelude
-pass's non-fifth seams; the slot field, the annotation and its validator; the trace; the seam
-leading-tone fixture that §6 of the design doc promised and never got; tests; docs.
+The grade vocabulary and its data declarations. The per-seam draw. The imitative pass's stamp. The
+proto and slot field. The annotation and its validator. The trace. The seam leading-tone fixture
+that §6 of the design doc promised and never got. The constant moves (D4). Tests and docs.
 
 ### 1.2 Out of scope, deliberately
 
-- `plan_cadences` stays zeroed for continuous genres; no interior `CadenceSpec`, no stamp
-  (`cadence_family_test::check_interior_always_light` and `close_append_test::check_interior_cadences_are_left_where_they_were`
-  stay green untouched).
-- The arrival bar's own harmony (entry-owned in the imitative model: `entry_protos` opens on the tonic
-  it establishes from the sounding notes; figuration-owned in the prelude family: the span's own
-  progression). W3 stamps the OUTGOING bar(s) only, with one named exception (§3.2, the prelude
-  family's `deceptive` grade on the arrival's figuration proto). The `chord_not_stated` warnings at
-  arrival bars were #0467's tie-break, not W3's; #0467 is closed `implemented` (`fe0ea91e5`).
-- `draw_chord_quality` (W3c), the quality draw, `_should_force_dominant` (B2), the dominant prep of
-  the final (`_apply_dominant_prep`), the sequence applied dominants — untouched.
-- The half-bar clock's own rules (B3) — untouched; W3 only emits protos the clock already leaves
-  alone (§3.4).
+- **Interior cadences.** The invention carries them (#0490, fact (a)). W3 never stamps a
+  cadence-owned bar, and a cadence joint is traced (D6 step 4). The duetto and the sinfonia stay
+  `continuous_flow: true`, so `plan_cadences` plans no interior cadence for them.
+  `cadence_family_test::check_interior_always_light` and
+  `close_append_test::check_interior_cadences_are_left_where_they_were` stay green untouched.
+- **The arrival bar's own harmony.** In the imitative model it is entry-owned: `entry_protos` opens
+  on the tonic it establishes from the sounding notes. W3 stamps the OUTGOING bar only. The
+  `chord_not_stated` warnings at arrival bars come from the arrival-tonic rule
+  (`harmonic_planner_windows._chosen`, rule 2 of that module's docstring), not from #0467, which is
+  closed `implemented` (`fe0ea91e5`). W3 leaves them alone.
+- **Untouched:** `draw_chord_quality` and the quality draw, `_should_force_dominant` (B2), the
+  sequence applied dominants, the planned secondaries, the device schedule's seam pass and the
+  half-bar clock (§10).
+- **Homed on W3 but not in this build:** `MIN_SEVENTH_SPAN` (§11) and the close (§12). This build
+  does not touch `_apply_dominant_prep` or the final.
 
 ---
 
@@ -110,278 +175,684 @@ leading-tone fixture that §6 of the design doc promised and never got; tests; d
 ### 2.1 Grades (closed set, `src/common/constants_form.py`)
 
 ```python
-SEAM_GRADES: tuple[str, ...] = ("light", "approach", "dwell", "deceptive")
+SEAM_GRADES: tuple[str, ...] = ("light", "approach", "dwell", "deceptive")   # also the draw's iteration order (D2)
 ```
 
-| grade | what the outgoing bar carries | owner kinds | corpus class it is drawn for |
+| grade | what the outgoing bar carries (episode owner, BUILT) | drawn for (D2) | figuration owner (prelude arm, §10) |
 |---|---|---|---|
-| `light` | the last half-bar (episode) or the whole bar (figuration) as `V/incoming` — today's pivot | both | IAC-class rows, plagal, Phrygian, and the floor |
-| `approach` | two slots: `V/V-of-incoming` then `V/incoming` over the outgoing bar's two halves | both | PAC-class rows (the stronger confirmation the dominant earns; also a PAC at any station) |
-| `dwell` | both halves `V/incoming` (the dominant held a full bar under the running figure — the elided half-cadence feel) | episode only; a figuration owner maps `dwell` → `light` (its whole-bar pivot already dwells) | HC rows |
-| `deceptive` | the outgoing bar as `light`, AND the arrival bar's first proto re-rooted to degree 6 of the incoming key (V → vi) | figuration-owned arrival bars only; an entry-owned arrival maps `deceptive` → `light` | deceptive rows |
+| `light` | the LAST half as `V/incoming`: today's pivot | IAC, plagal, and the floor | the whole bar as `V/incoming` |
+| `approach` | first half `V/dominant-of-incoming`, last half `V/incoming`: a two-chord dominant chain | PAC | two half-bar protos where `has_half_bar(metre)`, else `light` |
+| `dwell` | BOTH halves `V/incoming`: the dominant held a bar under the running figure, the elided half-cadence feel | HC, Phrygian | `light` (its whole-bar pivot already dwells) |
+| `deceptive` | as `light`, traced `deceptive->light` (D7) | deceptive | the outgoing bar `light`, AND the arrival's figuration proto re-rooted to degree 6 |
 
-`light` is the FLOOR: every seam is at least the pivot Bob cleared and the operator ruled
+`light` is the FLOOR: every seam is at least the pivot that Bob cleared and the operator ruled on
 (2026-07-08, 2026-08-14). The corpus's zero-cadence works (the "none" mass) are not drawn: the bare
-key switch was the measured defect this campaign exists to remove, and D017's "chiefly to mark a
+key switch is the measured defect this campaign exists to remove, and D017's "chiefly to mark a
 modulation" is exactly a seam.
 
-### 2.2 The data — `data/mined/<slice>/interior_cadence.yaml` (T4, S0), read by station
+**Not reconciled: the every-seam pivot.** `harmonic_journey_spine.md` §1.3 measured the pivot at
+about 5× Bach's explicit-V rate and asked for it on a drawn minority of seams (~1 in 5). #0439 adds
+that Bach ends a seam's approach on V/incoming in 8/57 seams (3/29 settled). A `light` floor on every
+seam, plus heavier grades, runs the other way. That is an open contradiction for the ear, not
+something this build settles.
 
-The genre names its cadence slice (M010, data):
+### 2.2 The data: the genre's declared table
+
+The genre names its slice (M010, data), through `brief_slice.slice_name` at resolve time. That
+function refuses `/`, `\`, `.` and `..` for every slice-valued key (A007: the loader does not repeat
+it).
 
 ```yaml
 # data/genres/invention.yaml
-cadence_vocabulary: inventions     # the slice whose cleaned interior-cadence table grades this genre's seams (charter W3(a); supersedes the 2026-08-24 prelude proxy -- ruling (2) above)
-# data/genres/duetto.yaml, sinfonia.yaml
-cadence_vocabulary: duetti         # / sinfonias -- their own T4 tables where their evidence suffices, OR `inventions` as a proxy declared here (ruling (1) above, answered by the charter's 5.1 item 8)
-# data/genres/prelude.yaml, toccata_prelude.yaml
-cadence_vocabulary: preludes
+cadence_vocabulary: inventions     # own table (D1)
+# data/genres/sinfonia.yaml
+cadence_vocabulary: sinfonias      # own table (D1)
+# data/genres/duetto.yaml
+cadence_vocabulary: inventions     # DECLARED PROXY (charter S5.1 item 8): BWV 803 holds 17 of the duetti's 25 rows
+# data/genres/prelude.yaml, toccata_prelude.yaml -- NOT declared until the prelude arm (§10)
 ```
 
-`brief_keys.py` gains the key; `ResolvedBrief.cadence_vocabulary: str = ""` (`domain_brief.py` 72 → 73
-after W1); `brief_resolver` reads it inside the existing construction (no new statement — the module
-is grandfathered at 90 and never grows); the path-component refusal (`/`, `\`, `.`, `..`) lives in
-`seam_grade_draw.load_station_table` and the empty-with-`pivot_seams` refusal in `draw_seam_grades`,
-both naming `cadence_vocabulary` (L021). `prelude_arch` (single key, no seams) and the non-seam
-genres leave it empty.
+- **Plumbing, as built.** `brief_keys._READ_BY_RESOLVER` gains the key (13 → 13 statements).
+  `ResolvedBrief.cadence_vocabulary: str = ""` sits beside `device_grammar` (`domain_brief.py`
+  71 → 72). `brief_resolver` reads it inside the existing `ResolvedBrief(` construction, a keyword
+  line (99 → 99, grandfathered). A genre that sets `confirm_key_seams` and declares nothing is
+  refused at the draw, naming `cadence_vocabulary` (L021).
+- **The loader** (`seam_grade_draw.load_station_table`) reads `cleaned.by_station` and checks it
+  against `cleaned.per_work`. It REFUSES, each with an assert naming the file and the fix:
+  - a missing file (the message names `tools/mine_interior_cadence.py --db <canonical.db> --slice
+    <s>`);
+  - a missing or non-mapping `cleaned.by_station` or `cleaned.per_work`;
+  - a station set that is not exactly `JOURNEY_STATIONS`;
+  - a station that is not a mapping;
+  - a type outside `CORPUS_CADENCE_TYPES`;
+  - `unknown` ("an unclassified arrival cannot grade a seam");
+  - a count that is not a non-negative int (`bool` refused);
+  - a `per_work` value that is not a list;
+  - by-station counts whose sum differs from the per-work row count;
+  - a table with no cleaned rows;
+  - **a table past the D1 bound**: the message names the work, its share and §5.1 item 8, and says
+    to declare `cadence_vocabulary: inventions`.
 
-### 2.3 The draw — `src/planner/seam_grade_draw.py` (new, ≤ 80)
+**The committed tables after D2** (grade weights per station; `floor` = empty station → `light`):
+
+| table | exposition | middle | far point | return |
+|---|---|---|---|---|
+| inventions (invention; duetto by proxy) | floor | approach 7 (p = 1) | floor | approach 1 : deceptive 1 (both rows BWV 781, bars 30 and 32) |
+| sinfonias | floor | approach 5 : dwell 5 : light 3 : deceptive 1 | approach 3 : dwell 1 | dwell 1 (p = 1) |
+| duetti (REFUSED by D1; for the record) | floor | light 14 : approach 8 : dwell 1 | floor | approach 2 |
+| preludes (prelude arm) | light 5 : dwell 3 : approach 2 | approach 64 : light 52 : dwell 26 : deceptive 7 | approach 8 : light 7 : dwell 3 | approach 21 : dwell 13 : light 7 : deceptive 1 |
+
+So the far point's half cadence (`dwell`) is reachable only from the sinfonias. Under the
+inventions table every middle seam is `approach`, and the far point and exposition take the floor.
+
+### 2.3 The draw: `src/planner/seam_grade_draw.py` (new, 67 statements; largest function 15)
 
 ```python
-SEED_AXIS_SEAM_GRADE_SALT: int = 733       # home: common/constants_planner_axes.py, registered in AXIS_SALTS
+StationTable = dict[str, dict[str, int]]
 @dataclass(frozen=True)
 class SeamGrade:
-    arrival_bar: int; incoming: str; from_key: str; station: str; grade: str
+    arrival_bar: int; from_key: str; incoming: str; station: str; grade: str
 @dataclass(frozen=True)
 class SeamGrades:
-    grades: tuple[SeamGrade, ...]            # one per interior seam of the journey, by arrival bar
-    def at(self, *, arrival_bar: int) -> SeamGrade | None: ...
-def load_station_table(*, slice_name: str, path: Path | None = None) -> dict[str, dict[str, int]]
-    """Exact-key loader of interior_cadence.yaml -> cleaned.by_station: {station: {type: count}}.
-    Refuses a missing file (naming tools/mine_interior_cadence.py), a station outside
-    journey_stations.STATIONS, a type outside cadence_mine.CADENCE_TYPES, a non-integer count."""
+    slice_name: str
+    grades: tuple[SeamGrade, ...]                 # one per interior arrival, in bar order
+    def at(self, *, arrival_bar: int, incoming: str) -> SeamGrade
+        """Asserts exactly one grade drawn for the bar, and that its incoming key agrees:
+        a mismatch means the draw and the grid read different key journeys."""
+def load_station_table(*, slice_name: str, path: Path | None = None) -> StationTable     # §2.2
 def grade_weights(*, types: dict[str, int]) -> dict[str, int]
-    """Type counts -> grade counts: PAC -> approach; IAC, plagal, Phrygian -> light; HC -> dwell;
-    deceptive -> deceptive; 'unknown' refused. A station with no rows at all -> {'light': 1}
-    (the floor, recorded in the trace as 'floor')."""
-def draw_seam_grades(*, slice_name: str, key_journey: list[tuple[int, str]], home: str, seed: int) -> SeamGrades
-    """rng = random.Random(seed + SEED_AXIS_SEAM_GRADE_SALT). For each interior arrival (b, key) with
-    b > key_journey[0][0]: from_key = the previous journey key; station = journey_station_of(...)
-    (below); grade = rng.choices(list(weights), weights=list(weights.values()))[0] over
-    grade_weights(types=table[station])."""
+    """Type counts -> grade weights in SEAM_GRADES order, zero weights dropped; empty -> the floor."""
+def draw_seam_grades(*, slice_name: str, key_journey: list[tuple[int, str]], seed: int,
+                     tracer: Tracer = NULL_TRACER) -> SeamGrades
 ```
 
-The station of a seam is the station of the key area it ENTERS. `journey_stations` (S0) classifies
-bars over `tKeyArea` rows; here the same tokens are computed over the plan's own `key_journey`
-(a list of `(bar, key)`), by a sibling function in this module (`journey_station_of(*, key_journey,
-home, arrival_bar) -> str`) that applies S0's rule VERBATIM — pitch-class equality, mode ignored, as
-`fifths_distance` ignores mode: `return` = the last arrival with `tonic_midi_class(key) ==
-tonic_midi_class(home)` provided it is not the first area; an arrival before any area whose pc
-differs from home is `exposition` (a parallel-mode opening area; the draw REFUSES such a journey
-naming it rather than grading from a station the table never held); `far_point` = the greatest
-`fifths_distance` from home, ties later; `middle` otherwise. One vocabulary, two inputs, one rule.
+Module-private: `_TABLE = "interior_cadence.yaml"`, `_GRADE_OF_TYPE` (the D2 map), `_FLOOR =
+{"light": 1}`, `_MAX_WORK_SHARE = Fraction(1, 2)`. `draw_seam_grades` does the following:
+- asserts a non-empty `slice_name`, naming `cadence_vocabulary` (L021);
+- asserts that consecutive journey keys differ;
+- loads the table (the path is `common.constants_root.MINED_DIR`, new, re-exported by the facade);
+- for each `(from_key, incoming)` pair over `key_journey[1:]`, reads the station with
+  `seam_station`, the weights with `grade_weights`, and the grade with
+  `rng.choices(tuple(w), weights=tuple(w.values()))[0]`;
+- emits the two L1 lines (§5).
+
+**The station of a seam is the station of the ARRIVAL it enters** (D3):
+`development_stations.seam_station(*, key_journey, arrival_bar) -> str` is S0's `station_at` over
+the planned journey:
+- `exposition`: the arrival comes before the first pitch-class departure from home;
+- `return`: the arrival is `tonic_return_bar`, the last home area, and not the first;
+- `far_point`: the arrival is `far_point_bar` over the WHOLE journey (greatest `fifths_distance`,
+  ties to the later arrival);
+- `middle` otherwise.
+
+It asserts that the bar is an interior arrival. A journey that ends away from home has no return
+station, as the mine has none. **There is no exposition refusal.** The earlier draft refused such a
+journey "rather than grading from a station the table never held". Its premise is false: the
+preludes hold 10 exposition rows, and the imitative tables' empty exposition floors to `light`
+exactly as their empty far point does.
+
+**One rule, two different counted objects.** The table counts every interior cadence by the station
+of its OWN bar, non-seam cadences included (the preludes' 10 exposition rows are such). The draw
+reads it at a seam's arrival. The rule is shared; what it counts is not.
 
 ---
 
-## 3 · Stamping — `src/planner/harmonic_planner_seam_grade.py` (new, ≤ 80) and the two passes
+## 3 · Stamping
 
-### 3.1 `plan_harmonic_grid` gains `seam_grades: SeamGrades | None = None`
+### 3.1 Threading: `plan_harmonic_grid(..., seam_grades: SeamGrades | None = None)`
 
-Threaded to `_apply_harmony_passes` and to both seam passes (`harmonic_planner.py` is grandfathered
-at 76: the two new keyword lines are inside existing calls; the `if pivot_seams:` block passes the
-grades). `pivot_seams=True` with `seam_grades=None` is REFUSED (an assert naming the genre key): the
-grade is no longer optional once the passes run. Both models build the grades:
-`imitative.build_spans` and `device_schedule_model.build_spans` call `draw_seam_grades(slice_name=brief.cadence_vocabulary, key_journey=, home=brief.home_key, seed=brief.seed)`
-(the device-schedule model is at 78/80 and its `build_spans` at 28/30: the call goes through a
-one-line helper in `device_schedule_spine.py`, which has room).
+`seam_grades` is `plan_harmonic_grid`'s last parameter, positional-or-keyword like the others. It is
+threaded as a REQUIRED keyword into `_apply_harmony_passes` (one caller), and on to the imitative
+pass ONLY. `harmonic_planner.py` stays at 76 (grandfathered). The `pivot_seams` docstring there now
+says that the device schedule always sets `pivot_seams` and the imitative model sets it from
+`confirm_key_seams` (the old "device_schedule sets it" was already stale).
 
-### 3.2 The stamp
+The model draws inside the existing `plan_harmonic_grid(` call in `imitative.build_spans`, so
+`imitative.py` stays at 79 (grandfathered) and `build_spans` at 18:
 
 ```python
-_ROMAN_BY_SEMITONE, _applied_dominant_numeral   # MOVED here from harmonic_planner_seam.py (which, with harmonic_planner_windows.py, imports them from this module): this module imports only key_planner and harmonic_planner_proto, so no import cycle -- the reverse layout (seam imports stamp_seam, this module imports the numeral helper from seam) fails at first import, since harmonic_planner.py enters seam first
-def stamp_seam(*, proto: Proto, bl: Fraction, metre: tuple[int, int], from_key: str, incoming: str,
-               grade: str, owner_kind: str) -> tuple[Proto, ...]
-    """Returns the REPLACEMENT proto(s) for ONE outgoing-bar proto (1 or 2 of them); the caller
-    substitutes them in its list. owner_kind in ('episode', 'figuration').
-    episode: the bar has two half-bar protos (harmonic_planner_lines._episode_bar_protos, two per
-    bar in EVERY metre); the pass calls stamp_seam once per half with the half's role.
-    figuration: one whole-bar proto; `approach` returns two half-bar protos (start..mid, mid..end)
-    ONLY when theory.metre.has_half_bar(metre); on a triple metre (3/4, 3/8, 9/8 -- the prelude
-    family draws them) `approach` maps to `light` (the same rule `dwell` has on a figuration owner)
-    and the trace says so -- a chord change at beat 2.5 is the split the clock itself refuses.
-    light: last half (episode) / whole (figuration) <- secondary_target=incoming,
-           numeral_override=_applied_dominant_numeral(from_key, incoming), seam_grade='light'.
-    approach: first half <- secondary_target=dominant(key=incoming),
-           numeral_override=_applied_dominant_numeral(from_key, dominant(key=incoming)); second half <- as light;
-           both seam_grade='approach'.
-    dwell (episode only): both halves <- as light, seam_grade='dwell'. A figuration owner receives 'light'.
-    Never sets is_dominant_prep (tonal.seam_pivots excludes it; the renderer reads it as a pedal).
-    A proto already carrying is_dominant_prep / force_dominant / secondary_target is left alone and
-    the seam traced as 'already a functioning dominant' (today's rule)."""
-def stamp_deceptive_arrival(*, protos: list[Proto], arrival_bar: int, bl: Fraction, incoming: str,
-                            by_window: ...) -> list[Proto]
-    """Figuration-owned arrival bar only: its whole-bar proto <- root_degree=6 (local_key stays
-    incoming, the span's own key), seam_grade='deceptive'. An entry-owned arrival is not touched and
-    the seam's grade is recorded as 'light'."""
+seam_grades=draw_seam_grades(slice_name=brief.cadence_vocabulary, key_journey=key_journey,
+                             seed=brief.seed, tracer=tracer) if brief.confirm_key_seams else None,
 ```
 
-`Proto` gains `seam_grade: str = ""` (`harmonic_planner_proto.py` 12 → 13) and `HarmonicSlot` gains
-`seam_grade: str = ""` (`domain_harmony.py` 20 → 21; `resolve_protos` copies it; the `a_slot` test
-builder gains the keyword). The `_resolve_chord` contract is unchanged: a `secondary_target` proto
-carries its `numeral_override`; the chord is `dominant_triad_pcs(target)`; the incoming leading tone
-lands in `raised_natural_pcs` (the checker's chromatic warrant) — for `approach`, the first slot's
-target is the incoming key's DOMINANT, so its raise is that key's raised fourth (V/V of the incoming
-key), e.g. C→G: `V/II` (A major, C♯ over C) then `V/V` (D major, F♯) — the labels come from
-`_applied_dominant_numeral` against `from_key`, exactly as the existing pass labels.
+The refusal is the imitative pass's (D6 step 3), never `plan_harmonic_grid`'s (D8).
+`device_schedule_model` passes no grades until the prelude arm.
 
-**The list never changes length while `by_window` is live.** Both passes build `by_window` once
-(window → index into the input list) and loop bars ascending; a figuration `approach` that replaced
-one proto by two in place would shift every later index (the assert still passes: its keys are the
-original windows) and re-stamp the WRONG bar. So the prelude pass collects replacements as window →
-`tuple[Proto, ...]` and flattens ONCE after the bar loop; the imitative pass never changes length (an
-episode bar already has two halves). Must-reject fixture in `tests/seam_pivot_test.py`: two
-figuration seams, the first drawn `approach`, the second `light` — the second seam's OWN proto, not
-its predecessor, carries `secondary_target`.
+### 3.2 The stamp: `src/planner/harmonic_planner_seam_grade.py` (new, 37 statements; largest function 10)
+
+```python
+_ROMAN_BY_SEMITONE: tuple[str, ...]            # MOVED from harmonic_planner_seam.py
+def applied_dominant_numeral(*, from_key: str, incoming: str) -> str
+    """MOVED from harmonic_planner_seam._applied_dominant_numeral and made PUBLIC (importers: this
+    module, harmonic_planner_windows). V/x, x = the incoming key's degree in the OUTGOING key, cased
+    by the incoming mode. NEW RULE: returns plain "V" when incoming == from_key (an approach into
+    IV/iv, whose first half is the outgoing key's own V), never "V/I"."""
+_EPISODE_GRADE: dict[str, str] = {"light": "light", "approach": "approach", "dwell": "dwell",
+                                  "deceptive": "light"}                         # D7
+def blocking_dominant(*, first: Proto, second: Proto, seam: SeamGrade) -> str
+    """Why the grade cannot be stamped -- a half it re-stamps already carries secondary_target,
+    force_dominant or is_dominant_prep -- as 'already carries a functioning dominant (<flags>)',
+    or "" when nothing blocks."""
+def stamp_episode_seam(*, first: Proto, second: Proto, seam: SeamGrade) -> tuple[Proto, Proto] | None
+def seam_trace_line(*, seam: SeamGrade, stamped: tuple[Proto, Proto] | None, reason: str) -> str
+```
+
+`stamp_episode_seam`:
+- **Asserts** that the halves are adjacent (`first.end == second.start`), that both halves'
+  `local_key == seam.from_key` (a stamp never re-keys; §9), and that `seam.grade in SEAM_GRADES`.
+- **light:** the second half gets `secondary_target=incoming`,
+  `numeral_override=applied_dominant_numeral(from_key, incoming)` and `seam_grade="light"`. The
+  first half is untouched.
+- **approach:** the first half gets `secondary_target=dominant(key=incoming)` with its numeral, and
+  the second half is stamped as for light. Both get `seam_grade="approach"`.
+- **dwell:** both halves are stamped as for light, `seam_grade="dwell"`.
+- **deceptive:** stamped as `light` (D7).
+- **Never sets `is_dominant_prep`.** `tonal.seam_pivots` excludes that flag, and the renderers read
+  it as a cadence's pedal.
+- **Returns `None`** when `blocking_dominant` names a flag. That is today's "already a functioning
+  dominant" rule, now extended to the first half whenever the grade re-stamps it. It was silent until
+  now; tracing it is new.
+
+The module imports only `dataclasses.replace`, `Proto`, `key_planner`, `SEAM_GRADES` and the
+`SeamGrade` record, so there is no cycle. `harmonic_planner_seam` imports it, never the reverse.
+
+**The grid contract is unchanged.** A `secondary_target` proto carries its `numeral_override`. The
+chord is `dominant_triad_pcs(target)`, and `_resolve_chord`'s secondary branch gives it function `D`.
+The raised tones land in `raised_natural_pcs`, the checker's chromatic warrant. For `approach` the
+first slot's target is the incoming key's DOMINANT, so its raise is that key's raised fourth. For
+example, C→G gives `V/II` (A major, C♯ over C, raises {0}), then `V/V` (D major, F♯, raises {5}).
+`key_planner.dominant` keeps the mode, so G→Em approaches through `V/iii` (F♯–A♯–C♯: two raises)
+and then `V/vi`.
+
+**The fields.**
+- `Proto` gains a trailing `seam_grade: str = ""` (`harmonic_planner_proto.py` 12 → 13).
+- `HarmonicSlot` gains a trailing `seam_grade: str = ""` (`domain_harmony.py` 26 → 27). Every
+  constructor passes keywords.
+- `resolve_protos` copies it: one keyword inside the existing `HarmonicSlot(` call
+  (`harmonic_planner_resolve.py` 75 → 75).
+- The `a_slot` test builder gains the keyword.
+- `formal_planner_trace` tags each slot's `L2h` line ` seam=<grade>` (8 → 9).
+- `harmonic_planner_windows` imports the helper from its new home (70 → 70).
+
+**Deferred to the prelude arm (§10):** the figuration stamp (the triple-metre `approach` → `light`
+and `dwell` → `light` mappings), `stamp_deceptive_arrival`, and the list-length rule. That rule: a
+figuration `approach` replaces one whole-bar proto by two, so the prelude pass collects replacements
+as window → `tuple[Proto, ...]` and flattens ONCE after the bar loop, with a must-reject fixture of
+two figuration seams where the first is drawn `approach`. The imitative pass never changes the list's
+length, because an episode bar already has two halves.
 
 ### 3.3 The passes
 
-- **Imitative pass** (`_apply_seam_applied_dominant_imitative`): unchanged conditions (the bar before
-  the arrival is episode-owned, the arrival is not a cadence, the family is not a skip family), then
-  `stamp_seam(..., grade=seam_grades.at(arrival_bar=b).grade, owner_kind="episode")`. Its trace gains
-  the grade and station: `L2h Harmony: imitative seam bar {b-1} elides a pivot into {incoming} ({numerals} -> I at bar {b}, grade={grade}, station={station}, carried by the episode figure, no cadence)`.
-- **Prelude pass** (`_apply_seam_applied_dominant`): the fifth-up restriction is REMOVED — the
-  numeral is computed (`_applied_dominant_numeral`), the chord always was; the skip families, the
-  cadence-abutting rule and the whole-bar assertion stay; `stamp_seam(..., owner_kind="figuration",
-  metre=metre)` with the flatten-after-loop rule above; `deceptive` additionally calls
-  `stamp_deceptive_arrival` when the arrival bar is figuration-owned. The hardcoded
-  `numeral_override="V/V"` goes. Its trace as above. (`confirm_key_seams` stays imitative-only: the
-  prelude family hard-codes `pivot_seams=True` in `device_schedule_model` and reads no brief flag.)
-- Both passes still no-op on the other's owners (the additive proof stays as evidence).
+- **Imitative pass** (`_apply_seam_applied_dominant_imitative(protos, key_journey, owner,
+  total_bars, bl, seam_grades=None, tracer=NULL_TRACER)`): rewritten to the D6 table, 23 of 30
+  statements (was 24). As built:
+  - `_cadence_joint(before=owner[b-1], at=owner[b])` names the reason: `the {template} cadence in
+    {key} on the bar before is the joint`, or `the arrival bar is cadence-owned, so the cadence is
+    the joint`.
+  - The episode bar's two half-bar windows are looked up and ASSERTED present.
+    `_episode_bar_protos` plans two halves per episode bar in every metre, and no pass changes their
+    windows.
+  - Deleted: the old "no second half-bar proto -- skipped" trace (now that assert), and the dead
+    skip-family test (`EpisodeSpec` has no `figure_family`, so it never fired).
+  - The module docstring no longer says every interior seam is voiced.
+  - `harmonic_planner_seam.py` 52 → 53: the numeral helper moved out (−4), and the joint helper and
+    the D6 checks came in.
+- **Prelude pass** (`_apply_seam_applied_dominant`): NOT touched in this arm. It keeps the fifth-up
+  restriction and its hard-coded `"V/V"` (§10).
+- The two passes still no-op on each other's owners (the additive proof stands).
 
-### 3.4 The half-bar clock
+### 3.4 The half-bar clock: prelude arm only (§10)
 
-Runs after the passes, unchanged. A whole-bar figuration proto stamped `light` keeps one chord (an
-authored mark, `_splits` refuses it — today's behaviour); `approach` has already split the bar into
-two half protos, which the clock never touches (`proto.end − proto.start != bl`). `deceptive`'s
-arrival proto carries a mark (`seam_grade`) → add `seam_grade` to the marks `_splits` refuses
-(`harmonic_planner_clock.py` 59/80: one condition added), so the deceptive arrival keeps its vi for
-the bar. `tests/half_bar_clock_test.py` gains the two fixtures.
+The clock runs only on the device-schedule `half_bar` path and never on the imitative model. Its
+`seam_grade` mark, which keeps a deceptive arrival's vi for the bar, lands with the prelude arm.
 
 ---
 
-## 4 · Annotation
+## 4 · Annotation (built)
 
-- `tonal.seam_pivots(grid, bar_length) -> dict[int, str]` returns, per arrival bar, the ASCII text
-  `"{grade} {numerals}"` where numerals are the `V/…` numerals of the contiguous secondary slots
-  ending at the arrival, deduplicated when consecutive and equal, joined by `->` (e.g. `approach
-  V/II->V/V`, `light V/V`, `dwell V/v`, `deceptive V/vi`). The detection rule stays (a `V/` numeral,
-  not `is_dominant_prep`, next slot's key differs), extended to read `slot.seam_grade` for the word
-  and to walk back ONLY over adjacent slots whose `seam_grade` is non-empty and equal to the
-  arrival slot's grade: a secondary slot with an empty `seam_grade` — a sequence bloom
-  (`_apply_sequence_applied_dominants` stamps `V/V` on a figuration bar whose root resolves to
-  degree 5), a planned secondary (`apply_planned_secondaries`), a dominant prep — ENDS the walk.
-  Fixture: sequence `V/V` at b−2, `light` seam C→Am at b−1 → label `light V/vi`, never
-  `light V/V->V/vi`.
-- `build_running.build_marks_spans`: `Mod {key} ({pivots[bar]})` unchanged in shape
-  (`build_running.py` is at 79/80: no new statement — the text comes from `seam_pivots`).
-- `validate._check_mark`: compares the parenthesised text to `seam_pivots`' text at that bar
-  (unchanged logic; the text now carries the grade). ASCII by convention (`definitions.md` §6;
-  `model.py` documents it in its docstrings, nothing asserts it): `->`, never the arrow glyph.
-- `annotation.md` §5 table: the Tonal mark's suffix.
+- `tonal.seam_pivots(grid, bar_length) -> dict[int, str]` keeps its detection rule: a `V/` numeral,
+  not `is_dominant_prep`, where the next slot's key differs. The text now comes from `_pivot_text`
+  (tonal.py 45 → 55; `seam_pivots` 9, `_pivot_text` 10):
+  - **no grade on the pivot slot → the bare numeral** (D10), as today, so the prelude's `Mod`
+    marks do not move;
+  - **a grade → `"{grade} {chain}"`**. The chain walks back over ADJACENT slots that carry the
+    SAME non-empty `seam_grade` in the SAME `local_key`. Consecutive equal numerals are
+    deduplicated, and the chain is joined `->`: `approach V/II->V/V`, `dwell V/V`, `light V/vi`.
+    An ungraded secondary slot (a sequence bloom, a planned secondary, a dominant prep) ENDS the walk,
+    and so does a change of `local_key` (the previous seam's area). So a sequence `V/V` right before
+    a `light` C→Am pivot reads `light V/vi`, never `light V/V->V/vi`.
+- `build_running.build_marks_spans` is unchanged in shape: `Mod {key} ({pivots[bar]})`. Only its
+  docstring and comment examples changed (79 → 79).
+- `validate._check_mark` is unchanged in logic (69 → 69). It compares the parenthesised text to
+  `seam_pivots`' text exactly, so a wrong grade word and a wrong chain are both refused.
+- The text is ASCII by convention (`definitions.md` §9; `annotation/model.py` now cites §9, not §6):
+  `->`, never the arrow glyph.
+- `annotation.md` §5 and §9 describe the graded mark.
 
 ---
 
 ## 5 · Trace and predictions
 
-- The `L2h` lines above, one per seam, plus `L1 SeamGrades: [D@18 approach (middle), Em@24 light (middle), Bm@27 dwell (far_point), G@39 light (return)]` from the model after the draw.
-- **Duetto G/1** (journey G–D–Em–Bm–G; W1 may move the arrival bars): the D seam draws from the
-  `middle` station of the inventions table; the Bm seam from `far_point`; the G return from `return`.
-  The bar before each arrival carries the drawn grade; `Mod D (approach V/II->V/V)` or `Mod D (light
-  V/V)` per the draw; notes change in the outgoing bars only; 0 errors; the leading tone of each
-  incoming key sounds in its approach (the fixture of §6 asserts it on the grid).
-- **Invention Dm/1000**: its seams graded from the same table; its `chord_not_stated` warnings are
-  unchanged by W3 (#0467, implemented `fe0ea91e5`: its Resolution found the four at arrival bars
-  already gone and ONE left, at bar 2, on the warrant path).
-- **Prelude C/1000** (three seams; after S1.0): the non-fifth seam(s) now voiced with the computed
-  numeral; notes change at the seams only; the B3 split behaviour at graded bars per §3.4.
-- Five-seed test: the grade sequence differs across seeds and its pooled shares sit inside the
-  table's type mix (the D018 distribution test over `SeamGrades`).
+**The trace (flat mode).** The L1 lines print ABOVE `L1 KeyJourney`, because `build_spans` runs
+before `formal_planner` emits it.
+
+```
+L1 SeamTable inventions: exposition=floor middle=approach:7 far_point=floor return=approach:1,deceptive:1
+L1 SeamGrades inventions: G@13 approach (middle), Dm@21 light (far_point), C@29 deceptive (return)
+L1 SeamGrades <slice>: no interior arrival
+L2h Harmony: imitative seam bar 12 elides a pivot into G (V/II->V/V -> I at bar 13, grade=approach, station=middle, carried by the episode figure, no cadence)
+L2h Harmony: imitative seam bar 20 into Dm at bar 21: the comma_puntata cadence in G on the bar before is the joint; drawn light (far_point), not stamped
+L2h Harmony: imitative seam bar {b-1} into {X} at bar {b}: the arrival bar is cadence-owned, so the cadence is the joint; drawn {grade} ({station}), not stamped
+L2h Harmony: imitative seam bar {b-1} into {X} at bar {b}: already carries a functioning dominant ({flags}); drawn {grade} ({station}), not stamped
+L2h Harmony bar 12 C V/II D seam=approach
+L2h Harmony bar 12+1/2 C V/V D seam=approach
+```
+
+The per-slot lines carry the OUTGOING key (the stamp never re-keys). A remapped grade reads
+`grade=deceptive->light` in the stamped line. Every unstamped seam has one
+format with a reason (D9). The cadence reason names the template, not "carried", because it
+describes a stamped interior cadence as well.
+
+**Predictions** (on paper before the confirming compose; one compose per cell, §7):
+
+- **P1.** The error count of every cell is unchanged.
+- **P2.** Notes move only inside the episode that owns a stamped `b-1` whose grade is `approach` or
+  `dwell`. The episode renders as one solve, so a move anywhere in that episode is legal. A `light`
+  or cadence-joint seam moves nothing.
+- **P3.** The draw per table follows §2.2's table after D2.
+- **P4. Invention C/1000** (journey C@1 G@13 Dm@21 C@29; carried cadences at bars 20 and 28; G@13
+  budget-demoted):
+  - Only G@13 is stamped: middle, `approach`. Bar 12 becomes V/II (A–C♯–E, raises {0}), then V/V
+    (D–F♯–A, raises {5}), and the mark reads `Mod G (approach V/II->V/V)`.
+  - Dm@21 and C@29 get cadence-joint traces, and their marks are unchanged.
+  - In the other invention cells, the graded seams are the interior arrivals minus the carried
+    cadences: typically one per seed, always `approach` (the inventions' middle has p = 1).
+  - The `chord_not_stated` count may rise by at most one per approach seam (the new V/II slot's root
+    must sound in its half).
+- **P5. Duetto G/1.** The duetto is continuous, so every seam is episode-owned. If the before-trace
+  confirms the journey G–D–Em–Bm–G:
+  - D (middle): `approach V/II->V/V` (raises G♯, then C♯);
+  - Em (middle): `approach V/vi->V/ii` (A♯, then D♯);
+  - Bm (far point, floor): `light V/v`, unchanged;
+  - G (return): `approach V/bIII->V/bVI` (no raise: every chord tone is diatonic in Bm) or `light
+    V/bVI` (deceptive → light), 1 : 1.
+  - The earlier draft's "`Mod D (light V/V)` per the draw" and "the Bm approach a half cadence"
+    cannot occur under the inventions table.
+- **P6. Sinfonia.** The grid follows the sinfonias' table. The sound changes only where the weave
+  sounds a raised natural (`weaver_search.py`, through `weave_alteration.sounded`, #0411). Its
+  checker runs with `grid=None` (`driver_pipeline.py`), so the chord rules are blind there and Bob
+  is the only gate.
+- **P7.** The incoming leading tone sounds in the second half of each stamped `b-1`, unless
+  `spell_lines` suppresses it (#0411, `e530b0c7b`: a leading tone that does not lead is reverted).
+  Count the suppressions per cell. If they are widespread, that is a surprise, and a stop.
+- **P8.** Cross-relation warnings at an approach pair (C♯, then C♮ passed under V/V in C→G) are
+  possible. Report them.
+- **P9.** W1's `L2 Cause station=` and `L2 Cause far_point` lines are identical before and after
+  (D3 is a no-op on these journeys).
+
+The draw's variety across seeds is tested compose-free (§6), not by composing more seeds.
 
 ---
 
-## 6 · Tests
+## 6 · Tests (as built; written while building, run only at the gate)
 
-- `tests/seam_grade_draw_test.py`: the loader's must-rejects (missing file, unknown station, unknown
-  type, non-integer); `grade_weights` mapping incl. the floor; determinism per seed; a journey with
-  no interior seam yields an empty `SeamGrades`; the far-point station over a journey with a tie goes
-  to the later arrival.
-- `tests/seam_pivot_test.py`: extended with the imitative sibling (episode owners, two half-bar
-  protos) and every grade on both owner kinds; the prelude non-fifth seam now voiced (`C -> Am`
-  gets `V/vi`); `dwell` on a figuration owner is `light`; `deceptive` on an entry-owned arrival is
-  `light`; an already-dominant proto is left alone.
-- `tests/harmonic_planner_test.py`: **the seam leading-tone fixture** the design doc §6 promised: a
-  two-key plan (C → G) whose seam grade is `approach` has `raised_natural_pcs == frozenset({0})` in
-  the `V/II` slot (A major over C raises C→C♯) and `frozenset({5})` in the last slot before the
-  arrival (D major: F→F♯, the incoming leading tone); the must-reject is a grid carrying `{5}` in the
-  first half or `{0}` in the last; a `light` seam has `{5}` in the last half only. Also the
-  triple-metre figuration fixture (`approach` in 3/4 → `light`, one whole-bar proto) and the
-  `pivot_seams=True` without grades refusal (homed here beside the other `plan_harmonic_grid`
-  fixtures).
-- `tests/half_bar_clock_test.py`: an `approach` pair of half protos is untouched; a `deceptive`
-  arrival proto holds.
-- `tests/annotation_build_test.py` / `annotation_validate_test.py`: a slot sequence with grade
-  `approach` yields `Mod G (approach V/II->V/V)`; a label whose grade or numerals the grid does not
-  realise is rejected.
-- The distribution test of §5 (compose-free over `draw_seam_grades`).
+**`tests/seam_grade_draw_test.py`** (new):
+- **The loader's must-rejects:**
+  - the file is missing (the message names the mine);
+  - `cleaned.by_station` or `cleaned.per_work` is missing or not a mapping;
+  - a station is unknown or missing;
+  - a station is not a mapping;
+  - a type is outside the vocabulary, or is `unknown`;
+  - a count is `1.5`, `"3"`, `True`, `-1` or `None`;
+  - the by-station and per-work counts disagree;
+  - a `per_work` value is not a list;
+  - the table has no rows;
+  - one work holds more than half the rows. **Accepted exactly at half.**
+- **The map:** every type maps to its grade, Phrygian → `dwell` included. The map covers every
+  corpus type but `unknown`. An empty station takes the floor. Types sum into their grade and zero
+  weights drop. The weights follow `SEAM_GRADES` order, not table order. An ungraded type is refused.
+- **The draw:**
+  - it refuses an undeclared vocabulary (the message names `cadence_vocabulary`), a repeated
+    journey key, and a slice past the bound;
+  - a journey with no interior seam draws nothing;
+  - each seam records its keys and station;
+  - it replays through `axis_rng(seed, 733)`, one draw per seam;
+  - tied counts in any table order draw identically;
+  - the two L1 lines are traced;
+  - `at()` returns the seam drawn for the bar, and refuses an unknown bar and a mismatched incoming
+    key.
+- **The D018 distribution check** replaces the earlier draft's pooled five-seed test. It runs
+  compose-free over 400 seeds, per station, over each committed table that loads, BEFORE any owner
+  remap. Every drawn grade has positive weight, and each share lies within 0.10 of its weight share.
+- **Data checks over the roster** (no genre names, M010):
+  - every `data/genres/*.yaml` with `confirm_key_seams: true` declares a `cadence_vocabulary`
+    whose table loads;
+  - the resolver carries each declared vocabulary to the brief;
+  - the resolver refuses a vocabulary that is a path (`../inventions`, `inventions/..`, `a\b`, `.`,
+    `..`);
+  - every committed `interior_cadence.yaml` loads or fails only the bound. The duetti fail it.
+
+**`tests/development_layout_test.py`** (extended; the existing asserts stay green):
+- home is the tonic pitch class, not the key string (C–G–Cm puts Cm at `return`);
+- a station tie goes to the later arrival (C–G–F);
+- a parallel-mode first arrival is the `exposition`;
+- a journey that ends away from home has no return station;
+- every token is in `JOURNEY_STATIONS`;
+- a bar that is not an arrival is refused.
+
+**`tests/seam_pivot_test.py`** (extended; the prelude checks are untouched in this arm):
+- **Positive:**
+  - `light` stamps the last half only;
+  - `approach` chains V-of-the-dominant into V-of-the-arrival;
+  - `dwell` holds V/incoming across the bar;
+  - `deceptive` is stamped `light`;
+  - an approach into a minor key;
+  - an approach into the subdominant reads plain `V`;
+  - a figuration seam is left to the other pass, even with `seam_grades=None`;
+  - a carried-cadence seam and a cadence arrival are traced, not stamped;
+  - `light` over a dominant first half is still stamped;
+  - `approach` over a dominant first half is left as is and traced.
+- **Must-reject:**
+  - an entry before an arrival;
+  - an episode seam without grades;
+  - an episode bar without its halves;
+  - halves keyed off the outgoing key;
+  - halves that are not adjacent;
+  - a grade outside the vocabulary.
+
+**`tests/harmonic_planner_test.py`**: the seam leading-tone fixture, through `resolve_protos`. An
+approach C→G gives `raised_natural_pcs` `{0}` in the V/II slot and `{5}` in the V/V slot, function
+`D` on both, and `seam_grade` copied onto both slots. A light seam leaves the first half unchanged
+and gives `{5}` in the last. The assertions are exact, so a swapped stamp fails them.
+
+**`tests/annotation_build_test.py`** (`CheckSeamPivotText`):
+- `Mod G (approach V/II->V/V)`;
+- `dwell V/V`, deduplicated;
+- an ungraded pivot reads the bare `V/V`;
+- the walk-back skips an ungraded applied dominant: a sequence `V/V` on the half right before a
+  light C→Am pivot reads `light V/vi`;
+- the walk-back stops at the previous seam's key.
+
+`build_sample_annotation` takes an optional `plan`, so a graded grid is annotated from the plan it
+belongs to.
+
+**`tests/annotation_validate_test.py`:** a graded seam pivot is accepted. The labels `light V/V`,
+`approach V/V` and `V/II->V/V` are rejected where the grid realises `approach V/II->V/V`.
+
+**`tests/formal_planner_test.py`:** the only pre-compose run of the model wiring. A confirming
+imitative plan (`confirm_key_seams=True`, `cadence_vocabulary: inventions`) yields:
+- one `L1 SeamGrades` line;
+- one `L2h` seam line per interior arrival (D9);
+- no `deceptive` grade on the grid;
+- graded pivot slots equal to the stamped lines, at least one.
+
+The same brief without `cadence_vocabulary` is refused, with a message that names it.
+
+**Moved-constant coverage:** `tests/analysis/journey_stations_test.py`, `cadence_hygiene_test.py`,
+`cadence_report_test.py`, `tests/cadence_mine_test.py`, and `tests/analysis/selection_test.py`,
+whose `"LOWER BOUND"` assert survives the caveat edit. **Automatic:** `brief_keys_test` (the key has
+a reader) and `axis_draw_test` (733 is distinct: `_EXISTING_SALTS` is derived from the tree, and
+`AXIS_SALTS` carries 733).
 
 ---
 
 ## 7 · Gate
 
-The index matrix (the prelude cells only after S1.0); `pytest` on the files above plus
-`tests/cadence_family_test.py`, `tests/close_append_test.py`, `tests/piece_checker_harmony_test.py`
-(the 2026-08-07 ruling's guards stay green); lawcheck `--new-only`; `validate.py`; M008 direct
-(`harmonic_planner.py` ≤ 80 after threading; `harmonic_planner_seam.py` functions ≤ 30 — the stamping
-lives in the new module; `harmonic_planner_clock.py` ≤ 80; `build_running.py` unchanged at 79). Bob
-blind, asked only "where does the music arrive somewhere?" on one seed per genre; Chaz reads the
-`L1 SeamGrades` line against the table; **the operator's ear on whole pieces before merge** (the
-design doc's own §8 gate, re-opened).
+- **Tests:** targeted pytest on §6's files plus `tests/cadence_family_test.py`,
+  `tests/close_append_test.py` and `tests/piece_checker_harmony_test.py` (the guards of the
+  2026-08-07 ruling). Never the full suite.
+- **Lawcheck:** `--new-only` on every touched file.
+- **M008, measured directly** (`check_m008._statement_lines`):
+
+  | module | before → after | note |
+  |---|---|---|
+  | `planner/seam_grade_draw.py` | NEW → 67 | largest function 15 |
+  | `planner/harmonic_planner_seam_grade.py` | NEW → 37 | largest function 10 |
+  | `planner/harmonic_planner_seam.py` | 52 → 53 | imitative pass 24 → 23 |
+  | `planner/development_stations.py` | 11 → 26 | `seam_station` 13 |
+  | `planner/harmonic_planner.py` | 76 → 76 | grandfathered; must not grow |
+  | `composition_model/imitative.py` | 79 → 79 | grandfathered; `build_spans` 18 → 18 |
+  | `brief/brief_resolver.py` | 99 → 99 | grandfathered |
+  | `annotation/tonal.py` | 45 → 55 | `seam_pivots` 9, `_pivot_text` 10 |
+  | `common/domain_harmony.py` | 26 → 27 | |
+  | `common/domain_brief.py` | 71 → 72 | |
+  | `planner/harmonic_planner_proto.py` | 12 → 13 | |
+  | `planner/formal_planner_trace.py` | 8 → 9 | |
+  | `common/constants_form.py` / `constants_cadence.py` / `constants_planner_axes.py` / `constants_root.py` | 28 → 30 / 52 → 53 / 28 → 29 / 1 → 2 | |
+  | `harmonic_planner_resolve.py`, `harmonic_planner_windows.py`, `build_running.py`, `validate.py`, `brief_keys.py`, `brief_slice.py` | 75, 70, 79, 69, 13, 8, unchanged | |
+  | `analysis/harmony/cadence_mine.py` / `analysis/form/journey_stations.py` | 26 → 25 / 37 → 36 | the constants moved out |
+
+- **Workflow:** `workflow/tools/validate.py`, then the log entry, then ask the operator before
+  committing.
+- **Composes: the imitative matrix only.** Invention 1-bar and 2-bar (from brief YAMLs:
+  `--home-key` is refused beside a brief), duetto and sinfonia, × C, G, Am, Dm, at seed 1000, plus
+  the duetto G/1 reference. Each before/after pair is taken in ONE checkout with the patch recipe
+  (`git_sop.md`; never `git stash` in a worktree), on one base. If the drain session or the W7
+  re-sweep lands mid-build, rebase and take the pair again.
+- **E010:** zero errors in every cell before anyone listens.
+- **Bob, then Chaz.**
+  - Bob reads blind, asked only "where does the music arrive somewhere?", on three pieces: invention
+    C/1000 (2-bar), duetto G/1, and one sinfonia cell with a stamped seam that is not `light`.
+  - Chaz reads `L1 SeamTable`/`SeamGrades` against the table, and the `L2h` lines plus the `seam=`
+    tags against the grid.
+  - Bob's pass releases the change and his refusal ends it (2026-09-21).
+- **E011.** Fact (c) holds: `light` is today's pivot, so only `approach` and `dwell` move notes.
+  The provenance is named faults: F3, by the external assessor on the duetto, and Bob's "nothing
+  lands" on the prelude (#0404). So the 2% bar does not apply to the change as a whole.
+  - **Report the moved share per cell anyway.**
+  - The invention cells will be well under 2%: about one half-bar per seed, measured at 1.40–1.57 %
+    as an upper bound on C/1000, Dm/1000 and G/1001.
+  - The invention's own F3 evidence was a measurement (#0467), not a listener.
+  - **Put that to the operator at the commit ask**; do not settle it silently.
 
 ---
 
 ## 8 · Doc drift (same commit)
 
-`interior_cadence_confirmation.md` (status header: ear gate re-opened; §4.2 which proto/half carries
-each grade; §4.3 the prelude pass voices every seam; §4.3a the labels; §4.4 grading BUILT, density
-decision — the floor — recorded; §5 the regenerated cleaned table, `cadence_mine.py`'s stale
-"~0 in the inventions" caveat, AND the 2026-08-24 prelude-proxy ruling marked superseded by the
-2026-09-18 charter W3(a) once the operator confirms ruling (2) — two live rulings is the defect;
-§6 the fixture now real; §8 delete the misattribution at :189);
-`bicinium_genre.md:182-183` and `data/genres/duetto.yaml:33-34` (the same misattribution: `axes.md`
-§7 says "subtle, never a heavy halt", nothing about "one sanctioned interior arrival");
-`harmonic_grid.md` (Types: `seam_grade`, `root_pc` already missing; a Construction section for the
-`applied_dominants` / `pivot_seams` passes; the stale "V/V only by construction" line); `cadence_planner.md`
-(state the `continuous` zeroing and that confirmation is a grid inflection); `annotation.md` §5/§9;
-`cadence_redesign.md` §6.3/§7.6 cross-links; `harmonic_journey_spine.md` §2.2 and the "over-aggressive
-every-seam pivot" note (reconciled: the grade is drawn, the floor is light); `algorithmic_fingerprints.md`
-§4 W3 (settled design) and §2 R3; docstrings: `harmonic_planner_seam.py` (module and both passes),
-`harmonic_planner.py` (`plan_harmonic_grid`'s `pivot_seams` paragraph), `harmonic_planner_clock.py`
-module docstring, `harmonic_planner_windows.py` (the moved import), `annotation/tonal.py`,
-`build_running.py`, `validate.py`, `domain_brief.py` (the new key `cadence_vocabulary` only;
-`confirm_key_seams`'s "imitative model only" stays true),
-genre YAML comments (invention, duetto, sinfonia, prelude, toccata_prelude); `data/genres/_readme.md`,
-`grammar.md`, `brief_resolver.md` (the new key); `data/mined/_readme.md:20`; `workflow/survey_2026-09-14_uncompleted_work.md:130-136`
-(the table now has a reader). (#0467 needs no pointer: it is archived `implemented`, `fe0ea91e5`.)
+The imitative arm's bill, done with the build:
+- **This spec**, rewritten to D1–D10.
+- **Charter `algorithmic_fingerprints.md`:**
+  - §3.4's preludes row (96 works, 462 raw, 219 cleaned, cleaned median 2, hygiene 39/88/67/49);
+  - "the far point earns 4" (4 across the three imitative slices, all sinfonias; the preludes add
+    18);
+  - the §9 PAC row (cleaned 43.4 %, the plurality; it leads middle, far point and return, while IAC
+    leads the exposition);
+  - W3's Mechanism, Prediction, Ruling and Status;
+  - a bracket on §5.1 item 8 recording the D1 bound.
+- **`algorithmic_fingerprints_specs.md`:** the stale hand-list instruction dropped (the axis test
+  derives the salts) and the S3 status.
+- **`interior_cadence_confirmation.md`:** the status header (the ear is Bob's since 2026-09-21);
+  §4.2/§4.4 (grading built for the imitative genres); §4.3a (the labels); §5 (the prelude-proxy
+  ruling superseded, and the stale "~0 in the inventions" caveat); §6 (the fixture is real); §8 (the
+  misattribution).
+- **`bicinium_genre.md` §3's draft YAML** and **`data/genres/duetto.yaml`**: the misattribution
+  "the one sanctioned interior arrival, `axes.md` §7" (that section says only "subtle ... never a
+  heavy mid-piece halt").
+- **`harmonic_grid.md`:** `root_pc` and `seam_grade` in Types; the seam-pass rows in Construction;
+  the stale "V/V only by construction".
+- **`cadence_planner.md`:** the continuous zeroing and #0490's carried cadences.
+- **`annotation.md`** §5 and §9.
+- **Cross-links:** `cadence_redesign.md` §6.3/§7.6 and `harmonic_journey_spine.md` §2.2, plus the
+  §1.3 "over-aggressive" note, recorded as NOT reconciled (§2.1).
+- **`grammar.md`** (the genre block), **`data/genres/_readme.md`**, and **`brief_resolver.md`** (the
+  slice-valued keys, `device_grammar` included, which W1 never registered).
+- **`data/mined/_readme.md`:** the `interior_cadence.yaml` row now names its reader, and the :21
+  pointer is fixed.
+- **`workflow/survey_2026-09-14_uncompleted_work.md`:** the `prelude_interior_cadence.yaml` item is
+  closed as superseded. That file is a frozen RECORD with no reader; W3 reads the slice-neutral
+  table.
+- **`canon_breathing_solution.md` / `canon_breathing_specs.md`:** the numeral helper's new home and
+  name.
+- **Docstrings:**
+  - `harmonic_planner_seam.py` (the module and the imitative pass);
+  - `harmonic_planner.py` (`pivot_seams`, `seam_grades`);
+  - `formal_planner_trace.py`, `domain_harmony.py`, `domain_brief.py`, `brief_slice.py`;
+  - `annotation/tonal.py`, `build_running.py`, `validate.py`, and `model.py`'s §6 → §9 cite;
+  - `cadence_mine.py` and `cadence_mine_report.py`'s caveat, and the four re-mined artefacts that
+    carry it;
+  - `composition_model/base.py`'s `align_journey` and its `formal_planner.py` call-site comment
+    (both claimed an imitative override that does not exist).
+- **Genre YAML comments:** invention, duetto, sinfonia.
+
+**#0467 takes no pointer:** it is archived `implemented`, `fe0ea91e5`. The prelude arm's own doc bill
+is in §10.
 
 ---
 
-## 9 · Hard stops
+## 9 · Hard stops (corrected)
 
-- Any re-keying of `local_key` at a seam (the deleted clash route).
-- `is_dominant_prep` set by a seam grade.
-- A seam whose grade cannot be stamped (no episode bar before an arrival in the imitative model):
-  W1's invariant `ArrivalPrecededByEpisode` should have refused the plan; if it did not, that is the
-  stop, not a silent `light`.
-- A prelude note changing anywhere but at a seam; an imitative note changing anywhere but in the
-  outgoing bar(s) of a seam.
-- The one confirming compose per cell; a surprise is a stop.
+- Any re-keying of `local_key` at a seam. The stamp asserts against it.
+- A seam grade setting `is_dominant_prep`.
+- An ENTRY-owned `b-1` at an interior arrival: asserted, naming `ArrivalPrecededByEpisode`, which
+  checks only the development span. A carried cadence at `b-1` is a traced, legitimate skip (D6
+  step 4). The earlier draft's stop ("no episode bar before an arrival ... is the stop"), built
+  literally, would have aborted every invention seed.
+- A note moving outside the episode that owns a stamped `b-1`.
+- Any W1 placement or station change caused by D3.
+- An at-cap module growing (`harmonic_planner.py` 76, `imitative.py` 79 and its `build_spans` 18,
+  `brief_resolver.py` 99).
+- One confirming compose per cell. Any surprise is a stop.
+
+---
+
+## 10 · Deferred: the prelude arm (after S1.0 is on `master`)
+
+- **`_apply_seam_applied_dominant`:**
+  - drop the fifth-up block and the hard-coded `"V/V"`;
+  - add `stamp_figuration_seam` (triple-metre `approach` → `light`; `dwell` → `light`) with the
+    flatten-after-loop rule and its must-reject fixture (§3.2);
+  - add `stamp_deceptive_arrival` (the arrival's whole-bar figuration proto → `root_degree=6`,
+    `local_key` staying the incoming key, `seam_grade="deceptive"`);
+  - give it its own `seam_grades` refusal;
+  - invert `seam_pivot_test.py`'s `check_leaves_non_fifth_seam_unvoiced` and fix that module's
+    docstring.
+- **`harmonic_planner_clock._splits`** gains `and not proto.seam_grade` (0 statements), with two
+  fixtures in `half_bar_clock_test.py`: an `approach` pair of half protos is untouched, and a
+  deceptive arrival holds.
+- **`device_schedule_model.build_spans`** (28/30; module 78/80) draws through a one-line helper in
+  `device_schedule_spine.py` (41).
+- **`cadence_vocabulary: preludes`** in `prelude.yaml` and `toccata_prelude.yaml`.
+  `motion_preludes` has no table.
+- **The trace.** Tree mode discards flat lines (`tracer_pipeline.get_output`), so the grades need a
+  plan-tree node in a sibling module (`device_schedule_plan_tree.py` is at 78/80). The CLOCK node
+  (`device_schedule_plan_tree_break.clock_node`) counts every bar with more than one window as a
+  clock split, so it would miscount approach bars.
+- **`device_schedule_texture.auto_texture_sequences`** tests the literal `'V/V'`. A non-fifth or
+  approach seam would keep the locked parallel sixth under a raised leading tone (R014).
+- **Gate the approach split on `harmonic_rhythm` as well as `has_half_bar`.** The toccata_prelude is
+  a bar-clock piece.
+- **One-bar key areas:** a deceptive stamp and the next seam's stamp can land on one proto. Test it
+  or refuse it.
+- **Prelude non-locality.** `seat_spun_cell` and the register DP move notes away from the seam, so
+  the note-locality stop (§9) needs restating for the prelude.
+- **The imitative pass's refusal and the device schedule.** A device-schedule piece with a
+  CADENCE-owned bar just before a key change would reach the imitative pass's `seam_grades`
+  refusal (D6 step 3), because that pass skips only figuration owners. No such piece is reachable
+  today (`key_journey_over_seams` puts the return at the final cadence's FIRST bar, so the bar before
+  it is figuration). The arm either threads the prelude's grades or narrows that check.
+- **Prelude C/1000 prediction** (measured on `a83280f0c`): three seams, b8 C→G, b11 G→Em and b17
+  Em→C. ONE is reachable: b16, spun_parallel, the non-fifth Em→C, labelled `V/bVI`. The outgoing
+  bars b7 and b10 are spun_dialogue, a skip family.
+- **Its doc bill:**
+  - `interior_cadence_confirmation.md` §4.3 (the prelude pass voices every seam);
+  - the `harmonic_planner_clock` module docstring;
+  - the `device_schedule_model.py` comment at the grid call;
+  - `harmonic_planner_seam.py`'s prelude-pass docstring;
+  - the prelude and toccata_prelude YAML comments.
+- `MIN_SEVENTH_SPAN` (§11).
+
+---
+
+## 11 · `MIN_SEVENTH_SPAN`: homed here, and the imitative arm cannot reach it
+
+`MIN_SEVENTH_SPAN = Fraction(3, 4)` (`common/constants_harmonic_grammar.py`) came to W3 from #0404's
+`superseded` closure (charter §5.1 item 13). The imitative arm cannot reach it:
+- The gate acts only through a `QualityContext`. `imitative.py` passes one only behind
+  `draw_chord_quality`, which no genre YAML sets.
+- Secondary (seam) slots never draw a quality.
+- Its live reach is the device-schedule family: every 3/4, 3/8 and 6/8 bar, and every half-bar-clock
+  half.
+
+It rides the prelude arm, which must:
+1. Count what the gate vetoes per prelude (`tools/probe_chord_span_quality.py`).
+2. Weigh that against #0404's corpus refutation. Bach's seventh share is flat across span bands,
+   0.463–0.635 over 9,791 spans. The gate is a proxy for what the figure can sound, not a corpus
+   fact, and its own comment names the durable form as an onset gate at the realisation layer.
+3. Test the one W3 interaction. The prelude's deceptive vi, held as one whole 4/4 bar (span 1 > 3/4),
+   can draw a vi7 that the figure then fails to state.
+
+Readers to keep consistent: `quality_draw.py`, `quality_invariants.py`,
+`tools/texture_grammar_line.py`, `tests/chord_quality_test.py`. It is ear-gated.
+
+---
+
+## 12 · "The close DECELERATES": W3(d), measure first, then a separate commit
+
+Bob's S2b fault (charter §4 W1) was homed here and to `unified_close.md` by §5.1 item 13. It is not in
+the seam build. On `master`, invention C/1000 (`D:\projects\serenda\output\f0496_base`, 2026-09-22):
+
+| symptom | what the output shows | where it lives | reach |
+|---|---|---|---|
+| a dominant planned but not sounded | bars 34–35 are `device=dominant_prep`; the grid plans V/V then V (`_apply_dominant_prep`, `DOMINANT_PREP_BARS_FINAL = 2`), but bar 34 warns `chord_not_stated` on both halves ("D A never sound") | the free tail snaps only to the END slot (`render_free_tail_prep._free_tail_snap_targets`), so the V/V slot is never a target | renderer; W3(d) |
+| deceleration | the bass holds G3 for two bars; bar 36's second half is quavers | the pedal path (`render_free_tail`, `tail_is_pedal` via `render_seams._span_is_dominant_prep`); bar 36 is the retrieved Bach final | renderer (W3(d)) and the final (`unified_close`) |
+| no 4-3, no trill | — | `_retrieved_final_spec` sets `tells=()` by design; `bach_finals.json` rows have no suspension or ornament field | `unified_close.md`; W3's grid cannot reach it |
+
+**The W3(d) steps:**
+1. Bob re-reads the close on current `master`. His S2b read predates #0490, but the post-#0490
+   close has the same shape.
+2. Measure Bach's last three body bars before the final in the 15 inventions: the bass attack
+   rate, and whether a held dominant pedal of a bar or more occurs. Read `data/mined` first and
+   `canonical.db` only as a fallback.
+3. Find the root cause, then fix at the source: the pedal choice or the prep bar's snap targets.
+
+It is a separate commit because it moves the close's notes, which the seam arm's locality stop
+forbids. The 4-3 and trill half needs new design: a derived suspension field on the finals and an
+ornament carrier on the retrieved penultimate. It is a question for the operator: does that become a
+`unified_close` stage? It is not filed.
+
+---
+
+## 13 · What the build corrected, and what is left open
+
+**Corrections to the earlier draft:**
+1. The grading is re-derived from `cleaned.by_station`, not pinned by `interior_cadence_confirmation.md`
+   §5.
+2. The two owed rulings are answered by §5.1 item 8, with the D1 bound.
+3. Phrygian maps to `dwell`, not `light`.
+4. The station rule extends `development_stations` with the pitch-class rule. There is no second
+   rule (`journey_station_of`) and no exposition refusal.
+5. The planner imports no `analysis`: the vocabularies moved to `common`, as `JOURNEY_STATIONS` and
+   `CORPUS_CADENCE_TYPES` (not `CADENCE_TYPES`, which is taken).
+6. The draw uses `axis_rng` and `SEAM_GRADES` iteration order, and has no `home` parameter. The
+   specs index's hand-list note was stale.
+7. The path refusal is `brief_slice.slice_name`'s, at resolve time, not the loader's.
+8. The sizes: `domain_brief` 71 → 72, `brief_resolver` 99 (grandfathered, not 90), `domain_harmony`
+   26 → 27 (not 20), and `harmonic_planner` stays 76.
+9. The refusal lives in the imitative pass, not in `plan_harmonic_grid` (D8).
+10. The stamp takes both episode halves (`stamp_episode_seam`); the earlier draft's `stamp_seam` had
+    no half parameter.
+11. "Already a functioning dominant" was silent before this build; tracing it is new.
+12. Cadence-joint seams are skipped and traced. The earlier draft's stop is narrowed to entry-owned
+    approaches.
+13. The earlier draft's §5 example lines and its duetto "light V/V" alternative cannot occur under
+    the inventions table. The far point's `dwell` is reachable only from the sinfonias.
+14. The five-seed "pooled shares" test became the per-station D018 test.
+15. #0467 is closed. The arrival-bar warnings come from the arrival-tonic rule in
+    `harmonic_planner_windows`.
+16. The stale "~0 in the two-part inventions" caveat was also in `cadence_mine_report.py`, which
+    emits it into the artefacts. Both are fixed, and the four tables were re-mined for the caveat
+    line alone.
+17. W3(c) is withdrawn. `MIN_SEVENTH_SPAN` and the close are W3's (§11, §12).
+18. `applied_dominant_numeral` is public, and reads plain `V` for an approach into IV/iv.
+19. The loader carries three refusals beyond the earlier draft: a table with no rows, a non-mapping
+    station, and a non-list `per_work` value.
+20. `MINED_DIR` is the one engine-side name for `data/mined`, re-exported through the facade.
+
+**Open (outstanding, not findings):**
+- `MINED_DIR`: thirteen other modules re-derive `data/mined`. Converting them is mechanical and
+  goes on the outstanding list. W3 added no fourteenth.
+- **Operator:** the invention cells' E011 share (§7).
+- **Operator:** a `unified_close` stage for the 4-3 and the trill (§12).
+- **A design question for the operator's ear**, to raise at Bob's read: a seam behind a carried
+  cadence gets no V/incoming, because the carried cadence is in the outgoing key (a PAC in G, then
+  Dm enters bare).

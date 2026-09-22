@@ -1,22 +1,37 @@
-"""The elided seam pivot (`_apply_seam_applied_dominant`).
+"""The elided seam pivot: the device schedule's pass (`_apply_seam_applied_dominant`) and the
+imitative model's graded pass (`_apply_seam_applied_dominant_imitative`, fingerprints W3).
 
-At an interior key change the last outgoing bar is re-stamped a secondary dominant
-of the incoming key (V/incoming), carried by the running figure with no cadence --
-so a modulation is a subtle harmonic joint, not a stated interior cadence (operator
-2026-08-14: Bach never wrote a blunt interior cadence, and neither do we).
+At an interior key change the outgoing bar is re-stamped a secondary dominant of the incoming key
+(V/incoming), carried by the running figure with no cadence -- so a modulation is a subtle
+harmonic joint, not a stated interior cadence (operator 2026-08-14: Bach never wrote a blunt
+interior cadence, and neither do we).
 
-Falsifiable: the pass MUST voice a fifth-up figuration->figuration seam, and MUST
-NOT voice a dialogue/pedal seam (false relation), a non-fifth seam (wrong applied
-root), a seam abutting a cadence (the cadence owns its approach), or a non-seam bar.
+Falsifiable, device schedule: the pass MUST voice a fifth-up figuration->figuration seam, and
+MUST NOT voice a dialogue/pedal seam (false relation), a non-fifth seam (wrong applied root), a
+seam abutting a cadence (the cadence owns its approach), or a non-seam bar.
+
+Falsifiable, imitative: each drawn grade MUST stamp its exact halves (light the last, approach
+V/(V of incoming) then V/incoming, dwell both), deceptive MUST stamp light, a seam a cadence joins
+or a functioning dominant blocks MUST be left and traced, and an entry-owned approach, a missing
+grade, a missing half and a re-keyed half MUST be refused.
 """
 
 from dataclasses import replace
 from fractions import Fraction
 from types import SimpleNamespace
 
-from planner.harmonic_planner_seam import _apply_seam_applied_dominant
+import pytest
+
+from common.testing.dto_builders import a_cadence_spec
+from planner.harmonic_planner_seam import (
+    _apply_seam_applied_dominant,
+    _apply_seam_applied_dominant_imitative,
+)
+from planner.harmonic_planner_seam_grade import stamp_episode_seam
 from planner.harmonic_planner_proto import Proto
 from planner.key_planner import dominant
+from planner.seam_grade_draw import SeamGrade, SeamGrades
+from tracer import NullTracer
 
 _BL: Fraction = Fraction(1)              # one whole-bar slot per bar (4/4)
 _HOME: str = "C"
@@ -108,3 +123,203 @@ def check_leaves_already_dominant_seam_untouched() -> None:
     out = _run(protos=protos, journey=[(1, _HOME), (3, _DOM)],
                owner=_figuration_owner(3))
     assert out[1].secondary_target is None, "an existing dominant must be left alone"
+
+
+# ---------------------------------------------------------------------------
+# The imitative pass: the drawn seam GRADE stamped on the episode bar (fingerprints W3)
+# ---------------------------------------------------------------------------
+
+_HALF: Fraction = _BL / 2
+
+
+def _halves(bar: int, key: str) -> list[Proto]:
+    """An episode bar: two half-bar protos, I then V, keyed the outgoing key."""
+    start: Fraction = (bar - 1) * _BL
+    return [replace(_proto(bar, key, degree), start=start + i * _HALF, end=start + (i + 1) * _HALF)
+            for i, degree in enumerate((1, 5))]
+
+
+def _imitative(*, from_key: str = _HOME, incoming: str = _DOM) -> tuple[list[Proto], dict]:
+    """Bars 1-2 an entry in the outgoing key, bar 3 its episode (two halves), bar 4 the entry that
+    states the incoming key: the seam is the arrival at bar 4."""
+    protos = [_proto(1, from_key, 1), _proto(2, from_key, 5), *_halves(3, from_key), _proto(4, incoming, 1)]
+    owner = {1: ("entry", SimpleNamespace()), 2: ("entry", SimpleNamespace()),
+             3: ("episode", SimpleNamespace()), 4: ("entry", SimpleNamespace())}
+    return protos, owner
+
+
+def _grades(grade: str, *, from_key: str = _HOME, incoming: str = _DOM) -> SeamGrades:
+    return SeamGrades(slice_name="fixture", grades=(SeamGrade(
+        arrival_bar=4, from_key=from_key, incoming=incoming, station="middle", grade=grade),))
+
+
+class _Recorder(NullTracer):
+    def __init__(self) -> None:
+        self.lines: list[str] = []
+
+    def trace_decision(self, line: str) -> None:
+        self.lines.append(line)
+
+
+def _run_imitative(*, protos, owner, seam_grades, from_key: str = _HOME, incoming: str = _DOM,
+                   tracer: _Recorder | None = None) -> list[Proto]:
+    return _apply_seam_applied_dominant_imitative(
+        protos=protos, key_journey=[(1, from_key), (4, incoming)], owner=owner, total_bars=4, bl=_BL,
+        seam_grades=seam_grades, tracer=tracer if tracer is not None else _Recorder())
+
+
+def _stamp(p: Proto) -> tuple[str | None, str | None, str]:
+    return p.secondary_target, p.numeral_override, p.seam_grade
+
+
+def check_imitative_light_stamps_the_last_half_only() -> None:
+    protos, owner = _imitative()
+    out = _run_imitative(protos=protos, owner=owner, seam_grades=_grades("light"))
+    assert out[2] == protos[2], "light leaves the first half as planned"
+    assert _stamp(out[3]) == ("G", "V/V", "light")
+    assert out[3].local_key == _HOME and not out[3].is_dominant_prep
+    assert out[:2] == protos[:2] and out[4] == protos[4]
+
+
+def check_imitative_approach_chains_v_of_the_dominant_into_v_of_the_arrival() -> None:
+    protos, owner = _imitative()
+    recorder = _Recorder()
+    out = _run_imitative(protos=protos, owner=owner, seam_grades=_grades("approach"), tracer=recorder)
+    assert _stamp(out[2]) == ("D", "V/II", "approach")
+    assert _stamp(out[3]) == ("G", "V/V", "approach")
+    assert all(p.local_key == _HOME and not p.is_dominant_prep for p in out[2:4])
+    assert recorder.lines == [
+        "L2h Harmony: imitative seam bar 3 elides a pivot into G (V/II->V/V -> I at bar 4, "
+        "grade=approach, station=middle, carried by the episode figure, no cadence)"]
+
+
+def check_imitative_dwell_holds_v_of_the_arrival_across_the_bar() -> None:
+    protos, owner = _imitative()
+    recorder = _Recorder()
+    out = _run_imitative(protos=protos, owner=owner, seam_grades=_grades("dwell"), tracer=recorder)
+    assert _stamp(out[2]) == _stamp(out[3]) == ("G", "V/V", "dwell")
+    assert "(V/V -> I at bar 4, grade=dwell," in recorder.lines[0]
+
+
+def check_imitative_deceptive_is_stamped_light() -> None:
+    """Every imitative arrival is an entry's tonic statement, which a deceptive landing cannot
+    turn aside: the grade is stamped light, and the trace says so."""
+    protos, owner = _imitative()
+    recorder = _Recorder()
+    out = _run_imitative(protos=protos, owner=owner, seam_grades=_grades("deceptive"), tracer=recorder)
+    assert out[2] == protos[2]
+    assert _stamp(out[3]) == ("G", "V/V", "light")
+    assert "grade=deceptive->light" in recorder.lines[0]
+
+
+def check_imitative_approach_into_a_minor_key() -> None:
+    """G -> Em: V of Em's dominant (Bm) is V/iii in G, then V of Em is V/vi."""
+    protos, owner = _imitative(from_key="G", incoming="Em")
+    out = _run_imitative(protos=protos, owner=owner, from_key="G", incoming="Em",
+                         seam_grades=_grades("approach", from_key="G", incoming="Em"))
+    assert _stamp(out[2]) == ("Bm", "V/iii", "approach")
+    assert _stamp(out[3]) == ("Em", "V/vi", "approach")
+
+
+def check_imitative_approach_into_the_subdominant_reads_plain_v() -> None:
+    """C -> F: the dominant of F is C itself, so the first half is the outgoing key's own V --
+    labelled V, never V/I."""
+    protos, owner = _imitative(incoming="F")
+    out = _run_imitative(protos=protos, owner=owner, incoming="F",
+                         seam_grades=_grades("approach", incoming="F"))
+    assert _stamp(out[2]) == ("C", "V", "approach")
+    assert _stamp(out[3]) == ("F", "V/IV", "approach")
+
+
+def check_imitative_pass_leaves_a_figuration_seam_to_the_other_pass() -> None:
+    """The device schedule's seams are figuration-owned: a no-op here, with no grades at all."""
+    protos = [_proto(1, _HOME, 1), _proto(2, _HOME, 5), _proto(3, _DOM, 1), _proto(4, _DOM, 5)]
+    out = _apply_seam_applied_dominant_imitative(
+        protos=protos, key_journey=[(1, _HOME), (3, _DOM)], owner=_figuration_owner(4),
+        total_bars=4, bl=_BL, seam_grades=None)
+    assert out == protos
+
+
+def check_imitative_carried_cadence_seam_is_traced_not_stamped() -> None:
+    """#0490's carried cadence on the bar before the arrival is the joint (W1 accepts it)."""
+    protos, owner = _imitative()
+    owner[3] = ("cadence", a_cadence_spec(bar=3, bars=1, local_key=_HOME, template="comma_puntata"))
+    recorder = _Recorder()
+    out = _run_imitative(protos=protos, owner=owner, seam_grades=_grades("approach"), tracer=recorder)
+    assert out == protos
+    assert recorder.lines == [
+        "L2h Harmony: imitative seam bar 3 into G at bar 4: the comma_puntata cadence in C on the "
+        "bar before is the joint; drawn approach (middle), not stamped"]
+
+
+def check_imitative_cadence_arrival_is_traced_not_stamped() -> None:
+    protos, owner = _imitative()
+    owner[4] = ("cadence", a_cadence_spec(bar=4, bars=1, local_key=_DOM))
+    recorder = _Recorder()
+    out = _run_imitative(protos=protos, owner=owner, seam_grades=_grades("light"), tracer=recorder)
+    assert out == protos
+    assert len(recorder.lines) == 1 and "cadence-owned" in recorder.lines[0]
+    assert recorder.lines[0].endswith("drawn light (middle), not stamped")
+
+
+def check_imitative_light_over_a_dominant_first_half_is_still_stamped() -> None:
+    """Light re-stamps only the last half, so a functioning dominant on the first stands beside it."""
+    protos, owner = _imitative()
+    protos[2] = replace(protos[2], force_dominant=True)
+    out = _run_imitative(protos=protos, owner=owner, seam_grades=_grades("light"))
+    assert out[2] == protos[2]
+    assert _stamp(out[3]) == ("G", "V/V", "light")
+
+
+def check_imitative_approach_over_a_dominant_first_half_is_left_and_traced() -> None:
+    protos, owner = _imitative()
+    protos[2] = replace(protos[2], force_dominant=True)
+    recorder = _Recorder()
+    out = _run_imitative(protos=protos, owner=owner, seam_grades=_grades("approach"), tracer=recorder)
+    assert out == protos
+    assert recorder.lines == [
+        "L2h Harmony: imitative seam bar 3 into G at bar 4: already carries a functioning dominant "
+        "(force_dominant); drawn approach (middle), not stamped"]
+
+
+def check_imitative_entry_before_an_arrival_is_refused() -> None:
+    """Must reject: an entry abutting the arrival leaves the seam no joint (the W3 hard stop)."""
+    protos, owner = _imitative()
+    owner[3] = ("entry", SimpleNamespace())
+    with pytest.raises(AssertionError, match="ArrivalPrecededByEpisode"):
+        _run_imitative(protos=protos, owner=owner, seam_grades=_grades("light"))
+
+
+def check_imitative_episode_seam_without_grades_is_refused() -> None:
+    protos, owner = _imitative()
+    with pytest.raises(AssertionError, match="seam_grades"):
+        _run_imitative(protos=protos, owner=owner, seam_grades=None)
+
+
+def check_imitative_episode_bar_without_its_halves_is_refused() -> None:
+    protos, owner = _imitative()
+    protos[2:4] = [_proto(3, _HOME, 1)]
+    with pytest.raises(AssertionError, match="half-bar protos"):
+        _run_imitative(protos=protos, owner=owner, seam_grades=_grades("light"))
+
+
+def check_imitative_halves_keyed_off_the_outgoing_key_are_refused() -> None:
+    """Must reject: a stamp never re-keys, so halves not in the seam's outgoing key are a fault."""
+    protos, owner = _imitative()
+    protos[2:4] = _halves(3, "Am")
+    with pytest.raises(AssertionError, match="never re-keys"):
+        _run_imitative(protos=protos, owner=owner, seam_grades=_grades("light"))
+
+
+def check_stamp_refuses_halves_that_are_not_adjacent() -> None:
+    first, second = _halves(3, _HOME)
+    seam = _grades("light").grades[0]
+    with pytest.raises(AssertionError, match="not adjacent"):
+        stamp_episode_seam(first=first, second=replace(second, start=second.start + _HALF), seam=seam)
+
+
+def check_stamp_refuses_a_grade_outside_the_vocabulary() -> None:
+    first, second = _halves(3, _HOME)
+    seam = replace(_grades("light").grades[0], grade="heavy")
+    with pytest.raises(AssertionError, match="not one of"):
+        stamp_episode_seam(first=first, second=second, seam=seam)

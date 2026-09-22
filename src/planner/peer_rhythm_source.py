@@ -11,6 +11,7 @@ considered act that has not happened: the drawn peer has not been auditioned by 
 Until then the engine reads what was actually mined, exactly as `quality_source` does.
 """
 from __future__ import annotations
+from common.constants import MINED_DIR
 
 import statistics
 from dataclasses import replace
@@ -25,8 +26,7 @@ from common.peer_grammar import PeerBarGrammar
 from planner.peer_rhythm_table import PeerRhythmTable, load_peer_rhythm_table
 
 PEER_RHYTHM_TABLE_PATH: Path = (
-    Path(__file__).resolve().parents[2]
-    / "data" / "mined" / "_corpus" / "peer_rhythm.yaml"
+    MINED_DIR / "_corpus" / "peer_rhythm.yaml"
 )
 # The family device_isa stamps on a moving-peer span (device_isa._SPUN). Only these spans read
 # the peer grammar; every other span leaves it None and is byte-identical.

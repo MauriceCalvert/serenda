@@ -21,9 +21,9 @@ from pathlib import Path
 
 import yaml
 
-from common.constants import _ROOT
+from common.constants import MINED_DIR
 
-TABLE_PATH: Path = _ROOT / "data" / "mined" / "_corpus" / "countersubject_figures.yaml"
+TABLE_PATH: Path = MINED_DIR / "_corpus" / "countersubject_figures.yaml"
 # Attacks starting in one beat, bucketed: the last bucket is "that many or more".
 ATTACK_BUCKETS: tuple[int, ...] = (0, 1, 2, 3, 4)
 BEAT_SLOTS: int = 4

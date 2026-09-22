@@ -17,9 +17,9 @@ from functools import lru_cache
 
 import yaml
 
-from common.constants import CANON_MINE_SHARE_PRECISION, _ROOT
+from common.constants import CANON_MINE_SHARE_PRECISION, MINED_DIR
 
-_TABLE_PATH = _ROOT / "data" / "mined" / "_corpus" / "canon_rhythm.yaml"
+_TABLE_PATH = MINED_DIR / "_corpus" / "canon_rhythm.yaml"
 _GRID_UNIT: Fraction = Fraction(1, 16)
 # The mine rounds each share to `CANON_MINE_SHARE_PRECISION` decimals, so a distribution of N
 # values can only sum to 1 within N of those quanta. The tolerance is DERIVED from that rather than

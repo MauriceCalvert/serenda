@@ -14,9 +14,10 @@ from fractions import Fraction
 from analysis.form.entry_population import Entry, bar_of
 from analysis.form.entry_spacing import (bin_shares, classify, gaps_in_bars,
                                          gaps_whole_notes, histogram, piles)
-from analysis.form.journey_stations import STATIONS, station_at
+from analysis.form.journey_stations import station_at
 from analysis.form.sample_spread import per_work_spread
 from analysis.io.mined_report import render_flow, render_head, render_mapping
+from common.constants import JOURNEY_STATIONS
 
 SERIES: tuple[str, ...] = ("exact", "all")
 
@@ -84,7 +85,7 @@ def _pooled(per_work: dict, *, exact_only: bool, ruled: bool) -> dict:
                                          for name, values in sorted(shares.items())}}
     if ruled:
         out["pile_sizes"] = {n: sizes[n] for n in sorted(sizes)}
-        out["pile_stations"] = {name: stations.get(name, 0) for name in STATIONS}
+        out["pile_stations"] = {name: stations.get(name, 0) for name in JOURNEY_STATIONS}
         out["station_bar_shares"] = _station_bar_shares(per_work)
     return out
 
@@ -100,7 +101,7 @@ def _station_bar_shares(per_work: dict) -> dict[str, float]:
                 area.bar_hi - area.bar_lo + 1)
     total: int = sum(bars.values())
     assert total, "no bars in the slice to take station shares over"
-    return {name: round(bars.get(name, 0) / total, 4) for name in STATIONS}
+    return {name: round(bars.get(name, 0) / total, 4) for name in JOURNEY_STATIONS}
 
 
 def render(*, result: dict, usage: str) -> str:

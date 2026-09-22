@@ -5,7 +5,7 @@ single merged lyric alphabet cannot carry two coincident labels. The IR keeps
 them apart: **marks** are point events above a barline (boundaries -- Rhetorical
 spans, Tonal modulations and cadences) and **spans** are voice-anchored ranges
 (Thematic passage function, Textural treatment). Every text field is stored
-ASCII-canonical (definitions.md S6); the sink upgrades accidentals to glyphs.
+ASCII-canonical (definitions.md S9); the sink upgrades accidentals to glyphs.
 """
 
 from dataclasses import dataclass

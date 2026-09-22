@@ -50,6 +50,12 @@ continuous_flow:     true
 # Announce each key-area arrival with an ELIDED applied-dominant pivot carried by the running
 # figure -- audible modulation with no cadence halt (D017 elided, axes.md S7).
 confirm_key_seams:   true
+# The corpus SLICE whose mined interior-cadence table GRADES each seam above -- light, approach,
+# dwell or deceptive, drawn per journey station from the `cleaned.by_station` block of
+# data/mined/sinfonias/interior_cadence.yaml (fingerprints W3, planner.seam_grade_draw). The
+# sinfonia's OWN table: its evidence suffices under charter S5.1 item 8, whose bound is that no
+# single work holds more than half the cleaned rows (here BWV 796 and BWV 797 hold 4 of 19 each).
+cadence_vocabulary:  sinfonias
 opening_octave:      4
 answer_interval:     8
 # The three-part (S-A-B) exposition: the subject migrates down through the three voices, the two

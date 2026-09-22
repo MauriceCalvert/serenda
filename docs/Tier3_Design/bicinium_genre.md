@@ -179,8 +179,11 @@ subject_modulates:   false
 scope:               long               # OPERATOR-RULED: duetto-scale ~80-120 bars, matching BWV 803 (§2.3)
 codetta:             optional
 
-# Continuous flow (D017), as invention -- BUT the mirror-stretto climax MAY punctuate lightly
-# (the one sanctioned interior arrival, axes.md §7): it is the dramatic apex, not a mid-flow halt.
+# Continuous flow (D017): the duetto runs on and only the final closes. axes.md §7 permits an
+# interior cadence only when it is subtle (elided, light), never a heavy mid-piece halt, and it
+# sanctions no particular arrival, the mirror-stretto climax included. [2026-09-23: this draft
+# read "the one sanctioned interior arrival, axes.md §7", a misattribution (charter §9); the
+# shipped duetto.yaml is corrected alike.]
 continuous_flow:     true
 archetype_bias:      [scalar, sequence, triadic, compound]
 

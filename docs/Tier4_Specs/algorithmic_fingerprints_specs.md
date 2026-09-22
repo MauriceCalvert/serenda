@@ -10,10 +10,10 @@ operator manages sessions; each session builds ONE spec (S2 builds two) in its o
 |---|---|---|---|---|---|
 | S1 | Step 0 measurements | [`fingerprints_s0_measure.md`](fingerprints_s0_measure.md) | nothing | no | **BUILT** (`b5c6baace`); re-mined on the 2026-09-21 corpus by #0523 (`924f55268`, `f6e59269d`); numbers PROVISIONAL until the last rebuild and the S1 re-run (charter §5.1 item 10) |
 | S2 | W1 form + W2 devices | [`fingerprints_w1_form.md`](fingerprints_w1_form.md), [`fingerprints_w2_devices.md`](fingerprints_w2_devices.md) | S1 | yes (form): a blind Bob read of the FORM on one duetto and one sinfonia (charter §5.1 item 2) | **BUILT, on `master` 2026-09-19** (`d757106fb`; S2b `68437bdce`); gate NOT met |
-| S3 | W3 seams | [`fingerprints_w3_seams.md`](fingerprints_w3_seams.md) | S1; the PRELUDE arm after the n-voice preludes' S1.0 is on `master`; the imitative arm does not wait (charter §5.1 item 1) | yes (arrival rhetoric) | **NOT BUILT** |
+| S3 | W3 seams | [`fingerprints_w3_seams.md`](fingerprints_w3_seams.md) | S1; the PRELUDE arm after the n-voice preludes' S1.0 is on `master`; the imitative arm does not wait (charter §5.1 item 1) | yes (arrival rhetoric; Bob is the gate) | **IMITATIVE ARM BUILT** 2026-09-23 on `s/w3-seams`, Bob-refused at two of its own seams and PARKED on two questions, both RULED 2026-09-23 (charter §5.1 items 17-18); resumed on `s/w3-land`; PRELUDE ARM, the span gate (§11) and W3(d) the close (§12) NOT BUILT |
 | S4 | W4 octaves | [`fingerprints_w4_octaves.md`](fingerprints_w4_octaves.md) | S1; the cello prelude's S5 (checker) landed or in one session [2026-09-23: not built; W4 went first under the build-now ruling, and that stage rebases over W4]; the PRELUDE arm after the n-voice preludes' S1.0, the imitative arm now (charter §5.1 item 1) | no (corrective, corpus-grounded) | **IMITATIVE ARM BUILT** 2026-09-23 (`s/w4-octaves`; charter §4 W4 Status); its CP-SAT subject law reaches `master` only after the W7 re-sweep; the prelude arm deferred [was: **NOT BUILT**] |
 | S5 | W7 subjects | [`fingerprints_w7_subjects.md`](fingerprints_w7_subjects.md) | S1's T1 for `duetti`/`sinfonias`; the six-frame re-sweep runs NOW, after the certifier's parallel-unison fix, not after S4 (charter §5.1 items 3, 5) | blind ranking of demos, by Bob, across inventions and duetti (charter §5.1 item 4) | **PARTLY BUILT**: option 1, the stretto gate's tail clause (`6093bbd7f`); the re-sweep not run (all six `subject_prizes.yaml` date from `fd28ee68f`) |
-| S6 | W6 episodes | [`fingerprints_w6_episodes.md`](fingerprints_w6_episodes.md) | S2, S4, S5; the ear has heard S2 (S2's Bob FORM pass discharges it: charter §5.1 item 2) | yes (texture; the release explicitly) | **NOT BUILT** |
+| S6 | W6 episodes | [`fingerprints_w6_episodes.md`](fingerprints_w6_episodes.md) | S2, S4, S5; the ear has heard S2 (S2's Bob FORM pass discharges it: charter §5.1 item 2) | yes (texture; the release explicitly) | **§3, §3.3, §3.4 LANDED** 2026-09-23 (`5a4b16bb2`, `cdd66453d`, `ac2dca4a3`); the link texture next; §2, §4-§8 NOT BUILT |
 | own | W5 register | [`fingerprints_w5_register.md`](fingerprints_w5_register.md) | §2–§5 any time after S1; §6 after the n-voice preludes' S1.0 and the two rulings | yes (#0466's drain) | **CLOSED by #0521's direction ruling** (`wontfix`, 2026-09-21), with residue: Step 0 item 11 is owed and ruled to be measured (charter §5.1 item 11), ruling 2 is answered by §5.1 item 8, the rep-joint register root is open #0414 (§5.1 item 12) |
 | own | W8 weave | [`fingerprints_w8_weave.md`](fingerprints_w8_weave.md) | S2, S3 (the plan's causes, combinations and seam grades reach the woven plan) | yes (whole pieces) | **PARTLY BUILT**: §3's station key (`2cf1743b8`) and §4's mint half (`c00b37ed9`); #0411 open |
 
@@ -218,14 +218,21 @@ non-axis salts against each other, which nothing checked before. Both filter wit
 `type(v) is int`, because the `SEED_FORM_VARIES_*` knobs are bools and `isinstance(False, int)` is
 True. The must-reject is `check_the_distinct_salt_check_rejects_a_collision`: a duplicated salt is
 caught, and two bool knobs are not read as two salts of 0. A salt RESERVED here but not yet defined
-(W6's 467/469, W3's 733) is outside the tree, so the fixture cannot see it: re-grep this table
-before choosing a new one.
+(W6's 469) is outside the tree, so the fixture cannot see it: re-grep this table
+before choosing a new one. W3's 733 is in `AXIS_SALTS` (built 2026-09-23).
 
 Constants moved or added with a cross-module home: `HULL_MAX_WEIGHT = 0.50` (W1, from
 `axis_hull._HULL_MAX_WEIGHT` to `common/constants_planner_axes.py` beside `HULL_BLEND_K`, re-exported
 through the `common/constants.py` facade — which defines no value itself), `COMPOUND_LINK_MIN_BARS = 3`
-(W1, `constants_figuration.py`), `SEAM_GRADES` (W3), `beat_octave_cost` (W4, DATA in
-`solver_config.yaml`). S0's `beat_grid` uses the corpus layer's `GRID_FINE` (no new grid constant).
+(W1, `constants_figuration.py`), `beat_octave_cost` (W4, DATA in `solver_config.yaml`). W3 added or
+moved these:
+- `SEAM_GRADES`, new in `constants_form`;
+- `JOURNEY_STATIONS`, moved from `analysis.form.journey_stations.STATIONS` to `constants_form`;
+- `CORPUS_CADENCE_TYPES`, moved from `analysis.harmony.cadence_mine.CADENCE_TYPES` to
+  `constants_cadence`, and renamed because `CADENCE_TYPES` there is a different set;
+- `MINED_DIR`, new in `constants_root`.
+
+All four are re-exported by the facade, so the planner never imports `analysis` (A009). S0's `beat_grid` uses the corpus layer's `GRID_FINE` (no new grid constant).
 W2 and W8 draw nothing (the ledger is a build order; the weave is a pure function of the plan).
 
 ---

@@ -26,7 +26,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from analysis.harmony.cadence_mine import CADENCE_TYPES
+from common.constants import CORPUS_CADENCE_TYPES
 
 # Two stated rows closer than this are one cadence for the purpose of counting them.
 MIN_SPACING_BARS: int = 2
@@ -78,8 +78,8 @@ def clean(*, rows: list[Row], entry_bars: frozenset[int],
           runs: tuple[tuple[int, int, int], ...]) -> Hygiene:
     """The four passes, in order, each counted. `rows` are `(bar, type, strength, token)`."""
     for bar, ctype, _strength, _token in rows:
-        assert ctype in CADENCE_TYPES, (
-            f"cadence type {ctype!r} at bar {bar} is outside the closed set {CADENCE_TYPES}")
+        assert ctype in CORPUS_CADENCE_TYPES, (
+            f"cadence type {ctype!r} at bar {bar} is outside the closed set {CORPUS_CADENCE_TYPES}")
         assert bar >= 1, f"bar {bar} is not a 1-based bar number"
     assert all(bar >= 1 for bar in entry_bars), (
         "an entry bar of 0 means an offset was used where a 1-based bar was expected")

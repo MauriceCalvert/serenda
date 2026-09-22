@@ -28,7 +28,7 @@ from analysis.device.detect_seq import SEQ_MIN_BARS
 from analysis.device.detect_seq_runs import flat_runs, sequence_runs
 from analysis.device.discovery_io import load_decorated
 from analysis.form.entry_population import POPULATION_ROLES, bar_of, entries_from_rows
-from analysis.form.journey_stations import STATIONS, areas_from_rows, station_at
+from analysis.form.journey_stations import areas_from_rows, station_at
 from analysis.harmony.cadence_hygiene import clean
 from analysis.harmony.cadence_mine import aggregate, movement_cadences
 from analysis.harmony.cadence_mine_report import out_name, render
@@ -37,6 +37,7 @@ from analysis.io.mined_slice import slice_movements, work_sort_key, works_to_mov
 from analysis.io.movement_voices import METRE_REFUSALS, metre_or_refusal
 from analysis.io.paths import mined_dir
 from analysis.io.tool_args import required_flag
+from common.constants import JOURNEY_STATIONS
 from theory.metre import bar_length
 
 _USAGE: str = "python tools/mine_interior_cadence.py --db <canonical.db> --slice <name>"
@@ -97,7 +98,7 @@ def mine(*, db: Path, slice_name: str) -> dict:
     raw: list[tuple[str, list]] = []
     cleaned: list[tuple[str, list]] = []
     hygiene: Counter = Counter()
-    stations: dict[str, Counter] = {name: Counter() for name in STATIONS}
+    stations: dict[str, Counter] = {name: Counter() for name in JOURNEY_STATIONS}
     skipped: list[tuple[str, str]] = []
     for work in sorted(by_work, key=work_sort_key):
         one = _one(conn, work=work, movement=by_work[work], piece=decorated[by_work[work]])
@@ -112,7 +113,7 @@ def mine(*, db: Path, slice_name: str) -> dict:
     conn.close()
     return {"stamp": stamp, "per_movement": raw, "cleaned_per_movement": cleaned,
             "hygiene": {name: hygiene[name] for name in _HYGIENE_FIELDS},
-            "by_station": {name: dict(stations[name].most_common()) for name in STATIONS},
+            "by_station": {name: dict(stations[name].most_common()) for name in JOURNEY_STATIONS},
             "skipped": skipped, "slice_name": slice_name, "n_works": len(by_work),
             "confidence_floor": _CONFIDENCE_FLOOR,
             "regenerate": _USAGE.replace("<name>", slice_name)}

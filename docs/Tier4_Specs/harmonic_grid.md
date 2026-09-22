@@ -69,17 +69,25 @@ that downstream consumers read:
 ## Types
 
 ```python
-@dataclass(frozen=True)
+@dataclass(frozen=True)                 # src/common/domain_harmony.py, re-exported by common.domain
 class HarmonicSlot:
     start:              Fraction        # absolute, whole-note units
     end:                Fraction        # exclusive
     local_key:          str             # journey key in force
     function:           str             # "T" | "PD" | "D"
     numeral:            str             # in local_key; "V/V" = secondary dominant
+    root_pc:            int             # chromatic pitch class of the chord root
     chord_pcs:          frozenset[int]  # chromatic pitch classes
     raised_natural_pcs: frozenset[int]  # natural pcs sounding +1 semitone
     is_dominant_prep:   bool
+    seam_grade:         str = ""        # the SEAM_GRADES member a W3 seam stamp wrote, else ""
 ```
+
+`seam_grade` (fingerprints W3, 2026-09-23) records which graded approach a seam stamp put on the
+slot: `light`, `approach` or `dwell` on the imitative model's episode seams. It is copied from the
+proto by `resolve_protos`. The annotation's `Mod X (...)` text and the ` seam=` tag on the slot's
+`L2h` trace line read it. No renderer reads it: the chord and its raises come from
+`secondary_target` exactly as for any applied dominant.
 
 Chord content is pitch classes, not degrees, so a consumer in any
 degree frame (an episode rendering in `from_key`, a cadence in
@@ -123,6 +131,28 @@ immediately before each full cadence: the final close takes
 overridden (the subject statement takes precedence); a cadence with
 no episode bar before it gets no prep and the skip is traced
 (`L2h Harmony: ... dominant prep skipped`).
+
+**The opt-in applied-dominant passes** (the planned secondaries before the dominant prep, the rest
+after it in `_apply_harmony_passes`) each work on protos, never
+re-keying `local_key`. Each stamps `secondary_target` (the key whose dominant the slot is) with a
+`numeral_override`. `_resolve_chord` then builds `dominant_triad_pcs(target)` with function D, and
+files its raised tones in `raised_natural_pcs`.
+
+| pass | flag (who sets it) | what it stamps |
+|---|---|---|
+| planned secondaries (`apply_planned_secondaries`) | `secondaries` (the solo line) | the bars a Form placed up front, before any other pass |
+| sequence bloom (`_apply_sequence_applied_dominants`) | `applied_dominants` | a descending-fifths sequence's 2 → 5 step as `V/V`, one per cycle |
+| figuration seam pivot (`_apply_seam_applied_dominant`) | `pivot_seams` (the device schedule, always) | the last whole outgoing bar of a FIFTH-UP figuration→figuration seam as `V/V`; skip families, cadence-abutting seams and non-fifth seams are left alone (W3's prelude arm grades it) |
+| episode seam pivot (`_apply_seam_applied_dominant_imitative`) | `pivot_seams` (the imitative model, from `confirm_key_seams`) + `seam_grades` | the outgoing EPISODE bar's two halves, by the grade drawn for the arrival (fingerprints W3): `light` = the last half `V/incoming`; `approach` = V of the incoming key's dominant, then `V/incoming`; `dwell` = `V/incoming` on both halves; `deceptive` → `light`. A cadence joint (a carried cadence on the bar before, or a cadence-owned arrival) is traced and left alone; an entry-owned bar before an arrival is refused; so is an episode seam with no grades |
+
+The episode pass's numerals, and an entry window's applied V/x (`harmonic_planner_windows`), come
+from `harmonic_planner_seam_grade.applied_dominant_numeral`. It gives the target key's degree in the
+OUTGOING key, cased by the target's mode, or plain `V` for the outgoing key's own dominant. So C→G
+`approach` reads `V/II` (A major, raises {0}), then `V/V` (D major, raises {5}). The figuration pass
+and the sequence bloom still write a literal `V/V`.
+The sequence bloom and both seam passes leave a proto that already carries a functioning dominant
+(`secondary_target`, `force_dominant`, `is_dominant_prep`) as it is. The graded episode pass traces
+that case.
 
 **A cadence's harmonic rhythm is its template's (#0393).** The planner
 decides WHICH harmonies a cadence plans (the rows above); WHEN each one
@@ -188,9 +218,13 @@ in major (100% against 80.8%) -- and takes a 100-point mode asymmetry to none.
 Do not re-derive any of this, and **do not widen the rule to the deceptive V -> VI**: that was
 measured at 58%, BELOW the base rate, and is outside the ruling.
 
-Secondary dominants currently deployed by construction: V/V (first
-bar of the 2-bar final prep). The slot type supports any V/x; V/vi
-and chromatic enrichment beyond dominants await the third listening.
+Secondary dominants deployed by construction: V/V on the first bar of
+the 2-bar final prep, and the applied dominants of the passes above,
+any V/x (V/vi, V/ii, V/bVII, ... on the seam pivots; V/V in a fifths
+sequence; a Form's planned secondaries). [2026-09-23: this read "V/V
+only (first bar of the 2-bar final prep)", stale since the seam
+pivots and the sequence bloom landed.] Chromatic enrichment beyond
+dominants is not built.
 
 ## Validation
 
@@ -199,5 +233,7 @@ nonempty triads; functions within the T/PD/D vocabulary; every chord
 pc diatonic or one semitone above a diatonic pc of `local_key`
 (raised_from_chord asserts — the grid can never demand an unwarranted
 chromatic). Trace: one `L2h Harmony bar N[+offset] key numeral function
-[prep]` line per slot (D003), where `offset` is the slot's exact start
-inside the bar in whole notes (`bar 20+1/4` is beat 2 of a 3/4 bar).
+[prep] [seam=<grade>]` line per slot (D003), where `offset` is the slot's exact start
+inside the bar in whole notes (`bar 20+1/4` is beat 2 of a 3/4 bar), and
+`seam=` names the W3 grade a seam stamp wrote (Chaz reads it against
+`L1 SeamGrades`).

@@ -1,34 +1,28 @@
 """The elided harmonic pivot at interior key seams (harmonic_journey_spine.md).
 
-Split out of harmonic_planner_dominant (M008). Voices each interior key change as a secondary
+Split out of harmonic_planner_dominant (M008). Voices an interior key change as a secondary
 dominant of the incoming key on the last outgoing bar -- an elided V/incoming -> I carried by the
 running figure, no cadence, no rhythm change. Reuses the clash-free `secondary_target` branch of
 `_resolve_chord` (local_key stays the outgoing key), NOT a re-keying of `local_key` -- the seam
 tonicisation pass that did that threw a spelling clash and was deleted 2026-09-15.
+
+Two passes, one per model's owners. The device schedule's figuration seams take the plain V/V
+pivot. The imitative model's episode seams take the GRADE drawn for each arrival
+(fingerprints W3: `seam_grade_draw` draws, `harmonic_planner_seam_grade` stamps); a seam a
+carried cadence joins is left to that cadence, and traced.
 """
 from __future__ import annotations
 
 from dataclasses import replace
 from fractions import Fraction
 
+from common.domain import CadenceSpec
 from planner.harmonic_planner_dominant import _APPLIED_DOMINANT_SKIP_FAMILIES
 from planner.harmonic_planner_proto import Proto, _bar_window
-from planner.key_planner import dominant, is_major, key_at_bar, tonic_midi_class
+from planner.harmonic_planner_seam_grade import blocking_dominant, seam_trace_line, stamp_episode_seam
+from planner.key_planner import dominant, key_at_bar
+from planner.seam_grade_draw import SeamGrade, SeamGrades
 from tracer import NULL_TRACER, Tracer
-
-# The home-relative roman glyph per semitone above the outgoing tonic -- the applied-dominant
-# label V/x for ANY incoming key (V/V, V/vi, V/ii, ...). Annotation only (L026 romans permitted,
-# ASCII in source): the chord and its leading tone come from `secondary_target` in `_resolve_chord`.
-_ROMAN_BY_SEMITONE: tuple[str, ...] = (
-    "I", "bII", "II", "bIII", "III", "IV", "#IV", "V", "bVI", "VI", "bVII", "VII",
-)
-
-
-def _applied_dominant_numeral(*, from_key: str, incoming: str) -> str:
-    """The secondary-dominant label `V/x`: x = the incoming key's degree in the OUTGOING key,
-    cased by the incoming mode (a fifth-up arrival reads V/V, the relative minor V/vi)."""
-    glyph: str = _ROMAN_BY_SEMITONE[(tonic_midi_class(incoming) - tonic_midi_class(from_key)) % 12]
-    return f"V/{glyph if is_major(incoming) else glyph.lower()}"
 
 
 def _apply_seam_applied_dominant(
@@ -91,30 +85,47 @@ def _apply_seam_applied_dominant(
     return out
 
 
+def _cadence_joint(*, before: tuple[str, object], at: tuple[str, object]) -> str:
+    """Why a CADENCE, not a seam grade, joins this key change -- or "" when none does.
+
+    W1's ArrivalPrecededByEpisode accepts an interior cadence as the joint before an arrival (the
+    stronger joint of the two). A carried cadence (#0490) resolves in the OUTGOING key on the bar
+    before the arrival, and a cadence-owned arrival bar states its own approach; either way the
+    cadence's own protos stand and the drawn grade is traced, not stamped."""
+    if before[0] == "cadence":
+        spec: object = before[1]
+        assert isinstance(spec, CadenceSpec), f"a cadence-owned bar carries {spec!r}, not a CadenceSpec"
+        return (f"the {spec.template or spec.cadence_type} cadence in {spec.local_key} on the bar "
+                f"before is the joint")
+    return "the arrival bar is cadence-owned, so the cadence is the joint" if at[0] == "cadence" else ""
+
+
 def _apply_seam_applied_dominant_imitative(
     protos: list[Proto],
     key_journey: list[tuple[int, str]],
     owner: dict[int, tuple[str, object]],
     total_bars: int,
     bl: Fraction,
+    seam_grades: SeamGrades | None = None,
     tracer: Tracer = NULL_TRACER,
 ) -> list[Proto]:
-    """The elided pivot for the IMITATIVE model, whose modulating span before an arrival is an
-    EPISODE (half-bar protos), not the device schedule's whole-bar figuration. Sibling of
-    `_apply_seam_applied_dominant`: each no-ops on the OTHER model's owners (this one needs an
-    episode approach, that one needs figuration bars), so calling both is model-agnostic and the
-    device-schedule path stays byte-identical.
+    """The graded pivot for the IMITATIVE model, whose modulating span before an arrival is an
+    EPISODE (two half-bar protos per bar), not the device schedule's whole-bar figuration. Sibling
+    of `_apply_seam_applied_dominant`: a figuration-owned seam is that pass's and a no-op here, so
+    calling both is model-agnostic and the device-schedule path stays byte-identical.
 
-    The LAST half-bar proto of the outgoing episode bar is re-stamped a secondary dominant OF THE
-    INCOMING KEY (V/incoming), so the arrival downbeat -- the incoming entry's tonic -- is a real
-    V/incoming -> I, ELIDED: no CadenceSpec, no rhythm change, the entry's subject launches straight
-    off it (D017 elided, axes.md S7). `local_key` stays the OUTGOING key so the episode figure's
-    spelling frame holds; the only chromatic note is the incoming key's raised leading tone.
+    Each interior arrival's drawn grade (fingerprints W3) is stamped on the outgoing episode bar's
+    two halves by `stamp_episode_seam` -- light, approach or dwell, a secondary dominant OF THE
+    INCOMING KEY on the last half, so the arrival downbeat -- the incoming entry's tonic -- is a real
+    V/incoming -> I, ELIDED: no CadenceSpec, no rhythm change (D017 elided, axes.md S7). `local_key`
+    stays the OUTGOING key so the episode figure's spelling frame holds.
 
-    EVERY interior seam is voiced (not only fifth-up): the incoming key's applied dominant and its
-    correct `V/x` label are computed for any degree (`_applied_dominant_numeral`), so a return to the
-    relative or a move to the supertonic is announced too. `secondary_target` builds the right chord
-    for any key (`_resolve_chord`), so this is the numeral, not the harmony, that generalises."""
+    Not every drawn seam is stamped, and each one that is not is TRACED with its reason: a seam a
+    cadence joins (a carried interior cadence on the bar before, or a cadence-owned arrival bar)
+    keeps the cadence's own protos, and a half the grade would re-stamp that is already a
+    functioning dominant is left as is. An ENTRY-owned bar before an arrival is refused (a W3 hard
+    stop: W1's ArrivalPrecededByEpisode promises a joint inside the development span), and so is an
+    imitative seam with no drawn grades."""
     by_window: dict[tuple[Fraction, Fraction], int] = {
         (p.start, p.end): i for i, p in enumerate(protos)
     }
@@ -122,26 +133,30 @@ def _apply_seam_applied_dominant_imitative(
     for b in range(2, total_bars + 1):
         incoming: str = key_at_bar(key_journey=key_journey, bar=b)
         from_key: str = key_at_bar(key_journey=key_journey, bar=b - 1)
-        if incoming == from_key:
+        if incoming == from_key or owner[b - 1][0] == "figuration":
+            continue                    # no seam, or the device schedule's pass owns it
+        assert owner[b - 1][0] != "entry", (
+            f"the {incoming} arrival at bar {b} follows an ENTRY at bar {b - 1}, which leaves the seam "
+            f"nothing to pivot on -- a W3 hard stop: the plan needs an episode or a cadence as the "
+            f"joint (W1's ArrivalPrecededByEpisode, which checks only the development span)")
+        assert seam_grades is not None, (
+            f"the imitative seam into {incoming} at bar {b} has no drawn grade: the model turned on "
+            f"`pivot_seams` without `seam_grades=draw_seam_grades(...)` (fingerprints W3)")
+        seam: SeamGrade = seam_grades.at(arrival_bar=b, incoming=incoming)
+        joint: str = _cadence_joint(before=owner[b - 1], at=owner[b])
+        if joint:
+            tracer.trace_decision(seam_trace_line(seam=seam, stamped=None, reason=joint))
             continue
-        # A cadence owns its approach; a tonally-stable entry is re-keyed whole-bar, never pivoted
-        # mid-statement (harmonic_planner._bar_protos entry note). The approach must be an episode.
-        if owner[b - 1][0] != "episode" or owner[b][0] == "cadence":
-            continue
-        if getattr(owner[b - 1][1], "figure_family", None) in _APPLIED_DOMINANT_SKIP_FAMILIES:
-            continue                    # dialogue/pedal would false-relate on the leading tone
-        bar_start, bar_end = _bar_window(bar=b - 1, bl=bl)
-        window: tuple[Fraction, Fraction] = (bar_start + bl / 2, bar_end)
-        if window not in by_window:
-            tracer.trace_decision(
-                f"L2h Harmony: imitative seam bar {b - 1} has no second half-bar proto -- skipped")
-            continue
-        pb: Proto = out[by_window[window]]
-        if pb.secondary_target is not None or pb.force_dominant or pb.is_dominant_prep:
-            continue                    # already a functioning dominant
-        numeral: str = _applied_dominant_numeral(from_key=from_key, incoming=incoming)
-        out[by_window[window]] = replace(pb, secondary_target=incoming, numeral_override=numeral)
-        tracer.trace_decision(
-            f"L2h Harmony: imitative seam bar {b - 1} elides a pivot into {incoming} "
-            f"({numeral} -> I at bar {b}, carried by the episode figure, no cadence)")
+        start, end = _bar_window(bar=b - 1, bl=bl)
+        first, second = by_window.get((start, start + bl / 2)), by_window.get((start + bl / 2, end))
+        assert first is not None and second is not None, (
+            f"the episode bar {b - 1} before the {incoming} arrival has no pair of half-bar protos: "
+            f"`_episode_bar_protos` plans two halves per episode bar and no pass may change them")
+        stamped: tuple[Proto, Proto] | None = stamp_episode_seam(
+            first=out[first], second=out[second], seam=seam)
+        tracer.trace_decision(seam_trace_line(
+            seam=seam, stamped=stamped,
+            reason=blocking_dominant(first=out[first], second=out[second], seam=seam)))
+        if stamped is not None:
+            out[first], out[second] = stamped
     return out

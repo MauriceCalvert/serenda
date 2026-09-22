@@ -35,9 +35,9 @@ from pathlib import Path
 
 import yaml
 
-from common.constants import _ROOT
+from common.constants import MINED_DIR
 
-SPAN_TABLE_PATH: Path = _ROOT / "data" / "mined" / "_corpus" / "countersubject_span.yaml"
+SPAN_TABLE_PATH: Path = MINED_DIR / "_corpus" / "countersubject_span.yaml"
 _SECTION: str = "span_draw"
 # The note-count groups a class is split into by rank: sparse, middling, busy.
 _TERCILES: int = 3

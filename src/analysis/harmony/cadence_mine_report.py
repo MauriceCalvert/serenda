@@ -12,8 +12,8 @@ same names one level down, under `cleaned:`.
 """
 from __future__ import annotations
 
-from analysis.harmony.cadence_mine import CADENCE_TYPES
 from analysis.io.mined_report import render_flow, render_head, render_mapping
+from common.constants import CORPUS_CADENCE_TYPES
 
 _OUT_NAME: str = "interior_cadence.yaml"
 _TOP_AREAS: int = 12
@@ -61,10 +61,12 @@ def _head(*, result: dict, agg: dict) -> list[str]:
                     "raw_interior_cadences": agg["n_cadences"],
                     "cleaned_interior_cadences": agg_total(result["cleaned_per_movement"])},
         caveats=[
-            "LOWER BOUND. The degree-arrival detector under-fires on ELIDED interior "
-            "cadences (about zero in the two-part inventions despite their known midpoint "
-            "cadence), so these counts characterise the SHAPE of Bach's interior "
-            "confirmation -- what type, which area -- never an absolute per-arrival RATE.",
+            "LOWER BOUND. An interior arrival is stated by the detector's arrest arm (a "
+            "strong-beat repose) or its elided arm (#0326), and the elided arm is PAC-only: "
+            "an imperfect or half close spun through without a repose is counted by neither. "
+            "So these counts characterise the SHAPE of Bach's interior confirmation -- what "
+            "type, which area -- never an absolute per-arrival RATE, and in a running texture "
+            "the type mix leans toward PAC.",
             "The arrest and elided arms of the detector are INDISTINGUISHABLE in tCadence: "
             "there is no arm field, and interior_arrivals drops an elided arrival only where "
             "an arrest sits at the same onset. No row here says which arm fired.",
@@ -97,11 +99,11 @@ def _stats(*, agg: dict, indent: int) -> list[str]:
         f"{pad}per_piece_count: " + render_flow(
             {"median_low": pp["median_low"], "mean": round(pp["mean"], 4),
              "min": pp["min"], "max": pp["max"], "zero_pieces": pp["zero_pieces"]}),
-        f"{pad}# cadence TYPE mix (the EVASION vocabulary -- IAC/HC dominate).",
+        f"{pad}# cadence TYPE mix (raw series; read the counts, not a claimed winner).",
         f"{pad}type_distribution:",
     ]
     out += [f"{pad}  {ctype}: " + render_flow(_counted(agg["type_counts"].get(ctype, 0), n))
-            for ctype in CADENCE_TYPES]
+            for ctype in CORPUS_CADENCE_TYPES]
     out += [f"{pad}strength_distribution:"]
     out += [f"{pad}  {strength}: " + render_flow(_counted(count, n))
             for strength, count in sorted(agg["strength_counts"].items())]

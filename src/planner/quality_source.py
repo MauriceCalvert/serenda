@@ -12,6 +12,7 @@ constant plus moving the file -- and until then the engine reads what was actual
 rather than a promoted copy nobody compared against it.
 """
 from __future__ import annotations
+from common.constants import MINED_DIR
 
 import random
 from pathlib import Path
@@ -23,8 +24,7 @@ from planner.quality_draw import draw_piece_profile
 from planner.quality_table import QualityTable, load_quality_table
 
 QUALITY_TABLE_PATH: Path = (
-    Path(__file__).resolve().parents[2]
-    / "data" / "mined" / "_corpus" / "chord_quality.yaml"
+    MINED_DIR / "_corpus" / "chord_quality.yaml"
 )
 _CACHE: dict[str, QualityTable] = {}
 

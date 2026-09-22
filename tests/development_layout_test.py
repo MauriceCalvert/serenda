@@ -16,7 +16,7 @@ from fractions import Fraction
 
 import pytest
 
-from common.constants import MIN_EPISODE_BARS
+from common.constants import JOURNEY_STATIONS, MIN_EPISODE_BARS
 from common.domain import Combination, DevelopmentBlock, ExhibitionLedger, GROUND_DEVICES
 from common.testing.dto_builders import a_brief
 from planner.development_cells import (
@@ -31,7 +31,7 @@ from planner.development_ground import realise
 from planner.development_links import LinkDraw, load_link_populations, pile_sizes_interior
 from planner.development_panels import PanelCorpus
 from planner.development_spread import apportion, panel_caps, slices
-from planner.development_stations import far_point_bar, station_of, tonic_return_bar
+from planner.development_stations import far_point_bar, seam_station, station_of, tonic_return_bar
 from planner.development_tiler import SegmentLayout, lay_out, segments_of
 from tests.genre_fixture import form_field
 
@@ -493,3 +493,52 @@ def check_a_tie_at_the_far_point_goes_to_the_later_arrival() -> None:
 
 def check_a_journey_that_never_leaves_home_has_no_far_point() -> None:
     assert far_point_bar(key_journey=[(1, "C")], span=range(5, 30)) is None
+
+
+def check_home_is_the_tonic_pitch_class_not_the_key_string() -> None:
+    """S0's rule, one rule for both layers: a parallel-mode area is still HOME. C-G-Cm returns on
+    Cm (the key-string rule found no return and made Cm the far point, a distance of zero)."""
+    journey = [(1, "C"), (9, "G"), (17, "Cm")]
+    assert tonic_return_bar(key_journey=journey) == 17
+    assert far_point_bar(key_journey=journey, span=range(1, 30)) == 9
+    assert seam_station(key_journey=journey, arrival_bar=17) == "return"
+    assert seam_station(key_journey=journey, arrival_bar=9) == "far_point"
+
+
+def check_a_seam_station_tie_goes_to_the_later_arrival() -> None:
+    """G and F both sit one fifth from C and neither is home: the later arrival is the far point
+    and the earlier one the middle."""
+    journey = [(1, "C"), (9, "G"), (17, "F")]
+    assert seam_station(key_journey=journey, arrival_bar=17) == "far_point"
+    assert seam_station(key_journey=journey, arrival_bar=9) == "middle"
+
+
+def check_a_parallel_mode_first_arrival_is_the_exposition() -> None:
+    """Cm has not left home (same tonic pitch class), so it stands before the first departure."""
+    journey = [(1, "C"), (5, "Cm"), (9, "G"), (17, "C")]
+    assert seam_station(key_journey=journey, arrival_bar=5) == "exposition"
+    assert seam_station(key_journey=journey, arrival_bar=9) == "far_point"
+    assert seam_station(key_journey=journey, arrival_bar=17) == "return"
+
+
+def check_a_journey_that_ends_away_from_home_has_no_return_station() -> None:
+    """Nothing after the last home area is the return: C-G-Am ends on Am, its far point (three
+    fifths), and G is the middle -- `station_of`'s `>= tonic_return` reading would call both
+    `return`, since the only home area is the first."""
+    journey = [(1, "C"), (9, "G"), (17, "Am")]
+    assert [seam_station(key_journey=journey, arrival_bar=b) for b in (9, 17)] == ["middle", "far_point"]
+
+
+def check_every_seam_station_is_a_journey_station() -> None:
+    journey = [(1, "C"), (5, "Cm"), (9, "G"), (13, "Am"), (17, "F#"), (21, "Dm"), (25, "C")]
+    tokens = {seam_station(key_journey=journey, arrival_bar=b) for b, _key in journey[1:]}
+    assert tokens <= set(JOURNEY_STATIONS)
+    assert tokens == set(JOURNEY_STATIONS)
+
+
+def check_a_seam_station_is_refused_off_an_arrival() -> None:
+    """Must reject: the first bar and a bar inside an area are not seams."""
+    journey = [(1, "C"), (9, "G"), (17, "C")]
+    for bar in (1, 12):
+        with pytest.raises(AssertionError, match="not an interior arrival"):
+            seam_station(key_journey=journey, arrival_bar=bar)

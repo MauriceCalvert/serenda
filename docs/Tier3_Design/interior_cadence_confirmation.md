@@ -1,9 +1,12 @@
 # Interior cadence confirmation — making the tonal journey audible
 
 **Status: LANDED (Steps 1+2) in `3afd3a65` — `s/audible-modulation` is integrated and gone.**
-The ear gate is CLOSED without an audition (operator ruling 2026-09-15: skip). The deferred grading
-and density steps below stay unbuilt, and so do the consumers of the mined vocabulary that waited on
-this gate.
+The ear gate was CLOSED without an audition (operator ruling 2026-09-15: skip). **The deferred
+GRADING step is BUILT for the imitative genres by fingerprints W3** (2026-09-23, `s/w3-seams`;
+`docs/Tier4_Specs/fingerprints_w3_seams.md`). It covers the invention, the duetto and the sinfonia;
+the prelude family's grading is W3's prelude arm, after S1.0. W3's ear is Bob's, not a skipped
+gate: since 2026-09-21 the operator delegates every ear gate to Bob (CLAUDE.md, Pipeline and
+Evaluation step 4). The DENSITY step stays unbuilt (§4.4).
 
 > **§5's MEASURED VOCABULARY IS SUPERSEDED (2026-09-18).** It was mined from the 2026-08-03 corpus.
 > The 2026-09-17 rebuild changed what the `degree-arrival` detector states on the SAME 96 works: 338
@@ -15,10 +18,11 @@ this gate.
 > `tools/mine_interior_cadence.py` writes, raw and cleaned, with the journey station of each
 > survivor). The six cello preludes the rebuild put into the prelude slice are **ruled OUT**
 > (operator 2026-09-21, #0523): the slice is the 96 works again, re-mined at `924f55268` (raw PAC
-> 32.3 %; after the four hygiene passes **PAC 43.4 %, the largest type**). W3 is not built; its
-> imitative arm builds now and only its prelude arm waits for the n-voice preludes' S1.0
-> (`algorithmic_fingerprints.md` §5.1 item 1). Measurement and diagnosis:
-> [`algorithmic_fingerprints.md`](algorithmic_fingerprints.md) §3.0 and §3.4.
+> 32.3 %; after the four hygiene passes **PAC 43.4 %, the largest type**). W3's imitative arm is
+> built (2026-09-23): each genre grades from its declared slice's cleaned table, by journey station,
+> and the invention, duetto and sinfonia declare no prelude table. Only its prelude arm waits for
+> the n-voice preludes' S1.0 (`algorithmic_fingerprints.md` §5.1 item 1). Measurement and
+> diagnosis: [`algorithmic_fingerprints.md`](algorithmic_fingerprints.md) §3.0 and §3.4.
 Grounded in the measured baseline ([`harmonic_journey_spine.md`](harmonic_journey_spine.md) §2.2), the
 mined vocabulary (§5), and the render-path map that corrected the mechanism (§3). Builds on the landed
 graded-cadence engine ([`cadence_redesign.md`](cadence_redesign.md)); additive to it, not a replacement.
@@ -98,6 +102,10 @@ A new `ResolvedBrief.confirm_key_seams` (genre YAML key, default **False** → e
 byte-identical). The imitative model passes it as `plan_harmonic_grid(pivot_seams=brief.confirm_key_seams)`.
 `invention.yaml` and `duetto.yaml` set it `true`. `continuous_flow` stays `true` (the homophonic interior
 STAMP stays off); this turns the **figure-carried** confirmation on — the two are orthogonal.
+[2026-09-23: `sinfonia.yaml` sets it too. The invention is no longer continuous: since #0490 it
+carries a one-bar interior cadence in the outgoing key before each in-budget arrival, and the seam
+pass leaves those seams to the cadence (§4.2). Since W3 a confirming genre must also declare
+`cadence_vocabulary:`, the slice whose table grades its seams.]
 
 ### 4.2 · A separate imitative seam pass (Step 1)
 
@@ -110,6 +118,22 @@ passes run under `pivot_seams`; **each no-ops on the other model's owners** (fig
 the prelude stays byte-identical — verified (0 imitative-seam fires on the prelude; the invention's
 enable was a measured no-op until this pass existed).
 
+**Graded since W3 (2026-09-23; `fingerprints_w3_seams.md` §3).** Each seam now carries the GRADE
+drawn for it, stamped on the outgoing episode bar's TWO halves by
+`harmonic_planner_seam_grade.stamp_episode_seam`:
+- `light`: the last half `V/incoming`, the pivot described above;
+- `approach`: the first half V of the incoming key's dominant, then `V/incoming`, as in C→G
+  `V/II → V/V`;
+- `dwell`: `V/incoming` on both halves;
+- `deceptive`: stamped `light`, because an imitative arrival is an entry's tonic.
+
+The owner guard is now explicit, and every case is traced:
+- a carried cadence on the bar before, or a cadence-owned arrival bar, is the joint, and is traced,
+  not stamped;
+- an ENTRY on the bar before is refused;
+- a half the grade would re-stamp that already carries a functioning dominant is left as is and
+  traced.
+
 ### 4.3 · Every seam voiced, with the correct `V/x` (Step 2)
 
 `secondary_target` builds the right applied-dominant chord for **any** key, so the fifth-up restriction
@@ -118,6 +142,12 @@ key's degree in the outgoing key (V/V, V/v, V of home), and the pass now fires o
 seams. Measured on the invention (C/1000): C→G bar 11 (V/V, F♯), G→Dm bar 20 (V/v, an A-major C♯),
 Dm→C bar 29 (V of home, a G-major B♮) — all three arrivals announced, **0 errors, no cross-relations**,
 638→641 notes, rhythm unchanged.
+[2026-09-23: the helper is now the public `applied_dominant_numeral` in
+`planner/harmonic_planner_seam_grade.py` (W3), and it reads plain `V` when the target is the
+outgoing key itself. That happens on an approach into IV/iv. "All interior seams" is now all but
+the cadence joints (§4.2); since #0490 those are most of the invention's. This section's
+device-schedule half (the prelude pass still voices fifth-up seams only, with a literal `V/V`) is
+W3's prelude arm.]
 
 ### 4.3a · The annotation labels the interior cadences
 
@@ -127,20 +157,37 @@ confirmed by a pivot reads **`Mod G (V/V)`**, an unconfirmed one stays `Mod G`. 
 checks the label against the same derivation (S9). So the auditioned score (both the PDF and the now-
 annotated `.mxl`) shows, at each modulation, the elided interior cadence that confirms it — the invention
 reads `Mod G (V/V)` · `Mod Dm (V/v)` · `Mod C (V/bVII)` · `PAC (final)`.
+[2026-09-23, W3: a graded pivot's label carries its grade and its numeral chain. Examples are
+`Mod G (approach V/II->V/V)`, `Mod G (dwell V/V)` and `Mod Am (light V/vi)`. The chain is the
+adjacent slots of ONE stamp, deduplicated and joined `->`, in ASCII. A pivot no grade touched,
+which today means the prelude's, keeps the bare numeral, `Mod G (V/V)`. The validator compares the
+whole text, so a wrong grade word is refused like a wrong numeral. On today's invention the carried
+cadences take most seams. For C/1000 the prediction (W3 spec §5 P4) is that only `Mod G` gains a
+pivot, `Mod G (approach V/II->V/V)`; the Dm and C arrivals follow their carried cadences.]
 
 ### 4.4 · What stays off / deferred
 
 - The **final** remains the only HARD close (D017), including the retrieved-running-final (§11).
 - **`plan_cadences` and sectional genres are untouched** — this is purely a harmonic-grid change gated on
   `confirm_key_seams`; the prelude and dances are byte-identical.
-- **Grading (deferred, ear-gated):** the mine (§5) said the dominant earns a stronger confirmation than
-  vi/ii — §5 is SUPERSEDED (status header), and on the 2026-09-21 re-mine `vi` and `ii` are PAC-led
-  (`data/mined/preludes/interior_cadence.yaml` `type_by_area`), so W3 re-derives the grading. Not yet
-  built — every seam currently gets the same single light pivot (the IAC/HC level). A future step could
-  give the dominant a 2-half-bar `V/V→V` approach.
+- **Grading: BUILT for the imitative genres (W3, 2026-09-23); ear-gated by Bob.** The mine (§5)
+  said the dominant earns a stronger confirmation than vi/ii. §5 is SUPERSEDED (status header), and
+  on the 2026-09-21 re-mine `vi` and `ii` are PAC-led (`data/mined/preludes/interior_cadence.yaml`
+  `type_by_area`). So W3 does not grade by AREA. It grades each seam by the journey STATION of its
+  arrival, drawn from the genre's declared slice's `cleaned.by_station`:
+  - PAC → `approach`, the two-half `V/V-of-incoming → V/incoming`;
+  - IAC and plagal → `light`, the single pivot and the floor;
+  - HC and Phrygian → `dwell`;
+  - deceptive → `deceptive`, which stamps `light` at an entry-owned arrival.
+
+  The invention and the sinfonia read their own tables, and the duetto reads `inventions` as a
+  declared proxy (charter §5.1 item 8). Under the inventions table every middle seam is an
+  `approach`. The device-schedule seams still get the single light pivot until W3's prelude arm.
 - **Density (ear-gated):** the pivot fires on every journey seam (3 on this invention). The mined median
   is 1/piece (§5's superseded figure; the 2026-09-21 cleaned `median_low` is 2); whether to budget it
-  down is the operator's ear.
+  down is the operator's ear. [2026-09-23: on the invention, since #0490, only the budget-demoted
+  arrivals keep a pivot, about one per seed. A carried interior cadence confirms each of the others
+  in the outgoing key.]
 
 ## 5 · Corpus grounding — MINED (2026-08-24), SUPERSEDED (2026-09-18)
 
@@ -191,7 +238,10 @@ richer confirmation alphabet. Both are continuous 2-voice figuration, so the pre
 the invention and the duetto. [2026-09-22: superseded by `algorithmic_fingerprints.md` §5.1 item 8 —
 a genre grades from its OWN slice's table where its evidence suffices, otherwise from `inventions` as a
 proxy declared in its genre YAML; the prelude vocabulary no longer carries the invention or the duetto.
-Not yet built (W3).]
+BUILT 2026-09-23 (W3). "Suffices" means no single work holds more than half of the cleaned rows. The
+invention declares `cadence_vocabulary: inventions` and the sinfonia `sinfonias`. The duetto
+declares `inventions` as the proxy, because BWV 803 holds 17 of the duetti's 25 rows. The 2026-08-24
+ruling above is SUPERSEDED.]
 
 **Still authored, not mined — the elision mechanism.** How the arrival *overlaps* the next entry
 (§3, §4.2) is a note-level/timing fact `tCadence` does not carry; it is authored from the idiom + ear.
@@ -213,6 +263,10 @@ cadences (systematically ~0 on the two-part inventions), poisoning any interior-
 continuous imitative genres. Fixed as a Tier-2 interpret change: `interpret_cadence_scan` now unions the
 arrest arm with an elided arm (soprano resolves to the local tonic by step while the bass moves 5→1
 across a strong beat, no repose required). Did not block this change (the prelude proxy carried it).
+[2026-09-23: the mined artefacts' LOWER-BOUND caveat still said the arrest arm found "about zero in
+the two-part inventions" after #0326 had fixed that. W3 corrected it in `cadence_mine.py` and
+`cadence_mine_report.py`, and re-mined the four `interior_cadence.yaml` tables for that line alone.
+The caveat now says the elided arm is PAC-only, so a running texture's type mix leans toward PAC.]
 
 ## 6 · Falsifiable tests (E007)
 
@@ -224,7 +278,11 @@ across a strong beat, no repose required). Did not block this change (the prelud
   subdivision) is REJECTED for a running genre.
 - **Leading tone present (the audibility the baseline lacked):** the confirmed area's dominant sounds
   its raised leading tone in the confirmation bar — a fixture asserts the characteristic accidental is
-  present at the seam.
+  present at the seam. [2026-09-23: the fixture is REAL, on the GRID, in `tests/harmonic_planner_test.py`
+  (W3). An `approach` C→G warrants `{0}` (C♯) in the V/II half and `{5}` (F♯) in the V/V half, both
+  function D. A `light` seam leaves the first half alone and warrants `{5}` in the last. Whether the
+  surface then SOUNDS the tone is `spell_lines`' call (#0411), and W3's gate counts it per cell (W3
+  spec §5 P7). No note-level fixture asserts it.]
 - **Determinism (A005):** two renders of one seed are byte-identical.
 - **Regression:** invention / prelude / duetto stay error-clean; the final is unchanged; sectional
   dances are byte-identical.
@@ -245,16 +303,20 @@ across a strong beat, no repose required). Did not block this change (the prelud
 > header). On the 2026-09-21 re-mine (`data/mined/preludes/interior_cadence.yaml`, 96 works) the
 > cleaned table is PAC 43.4 % / IAC 29.2 % / HC 17.8 % (IAC + HC 47 %, not 78 %), cleaned density
 > `median_low` 2 with 18 of 96 at zero, and `vi`/`ii` are PAC-led. W3 re-derives all three from
-> that table; the bullets are kept as the 2026-08-24 record.
+> that table; the bullets are kept as the 2026-08-24 record. [2026-09-23: W3 BUILT the grading and
+> vocabulary halves for the imitative genres, per journey station, from each genre's declared table
+> (§4.4). The density half is not built.]
 
 - **Confirmation density — PINNED by §5, tune by ear.** Corpus median is **1** interior cadence/piece
-  (mean 3.5, ~45% zero); the `bars//14` budget matches. Open only: should a genre confirm *only* the
-  primary arrival (the duetto's "one sanctioned interior arrival" — a misattribution: `axes.md` §7 says
-  only "subtle ... never a heavy mid-piece halt", charter §9), or up to budget?
+  (mean 3.5, ~45% zero); the `bars//14` budget matches. Open only: should a genre confirm *only* its
+  primary arrival, or every arrival up to budget? (`axes.md` §7 permits an interior cadence when it is
+  subtle, "never a heavy mid-piece halt", and sanctions no particular arrival. The "one sanctioned
+  interior arrival" once quoted here was a misattribution, charter §9.)
 - **Evasion vocabulary — PINNED by §5.** IAC/HC-weighted (78% together), PAC reserved for the dominant
   and the final. No longer an open guess.
 - **Grading — PINNED by §5.** V may take an occasional PAC; vi/III/ii take IAC; the minor tonic takes a
-  Phrygian half. Confirm the mapping by ear.
+  Phrygian half. Confirm the mapping by ear. [2026-09-23: replaced by W3's STATION map (§4.4). It is
+  authored, not pinned, and Bob confirms it by ear.]
 - **Duetto.** `subject_modulates: false` — confirmations ride the exchange seats; interaction with the
   device schedule to be checked when the invention/prelude path is settled.
 

@@ -244,7 +244,9 @@ def declare_applied_dominants(*, protos: list[Proto], placed: list[Placed], jour
   the degree in `key` of `parse_key(dominant(goal.key))`'s pitch class (refuse if not diatonic);
   `raised = dominant_triad_pcs(goal.key) − natural_scale_pcs(key)`.
 - A body proto is re-stamped `replace(p, secondary_target=goal.key,
-  numeral_override=_applied_dominant_numeral(from_key=key, incoming=goal.key))` iff: it lies in the
+  numeral_override=applied_dominant_numeral(from_key=key, incoming=goal.key))` (the helper is public
+  in `planner/harmonic_planner_seam_grade.py` since fingerprints W3, 2026-09-23; it was
+  `harmonic_planner_seam._applied_dominant_numeral`) iff: it lies in the
   phase; `p.root_degree == target_root`; the NEXT proto's `root_degree` is the goal degree; and for every
   pc in `raised`, its natural `(pc − 1) % 12` is sounded by NO `placed` note overlapping `[p.start,
   p.end)` — the veto. `p.secondary_target` already set is left alone.

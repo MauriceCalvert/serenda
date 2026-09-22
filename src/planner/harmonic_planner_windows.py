@@ -26,7 +26,7 @@ from common.domain import EntrySpec, HarmonicSlot
 from planner.harmonic_planner_functions import _load_function_table
 from planner.harmonic_planner_proto import Proto, _bar_window
 from planner.harmonic_planner_resolve import _resolve_chord
-from planner.harmonic_planner_seam import _applied_dominant_numeral
+from planner.harmonic_planner_seam_grade import applied_dominant_numeral
 from planner.harmonic_planner_sounding import SoundingNote, bass_pc, cover, warrants
 from planner.key_planner import degree_key
 from theory.grid_harmony import alterations_from_chord, natural_scale_pcs
@@ -176,7 +176,7 @@ def _candidates(*, start: Fraction, end: Fraction, key: str, in_window: list[Sou
             continue
         out.append(Proto(start=start, end=end, local_key=key, root_degree=_DOMINANT, force_dominant=False,
                          secondary_target=target,
-                         numeral_override=_applied_dominant_numeral(from_key=key, incoming=target),
+                         numeral_override=applied_dominant_numeral(from_key=key, incoming=target),
                          is_dominant_prep=False))
     return out
 

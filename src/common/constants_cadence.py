@@ -99,6 +99,17 @@ CADENCE_TEMPLATE_FOR_TYPE: dict[str, str] = {
 # PHRYGIAN is the minor iv6 -> V half close (finding #0071): a one-bar open
 # cadence whose defining gesture is the bass semitone descent (b)6 -> 5.
 CADENCE_TYPES: frozenset[str] = frozenset({"PAC", "IAC", "DC", "HC", "PHRYGIAN"})
+
+# The corpus's closed interior-cadence TYPE set (`tCadence.type`). An unknown value is refused,
+# never pooled: the corpus and this mine must agree on the vocabulary, and a silent fold would
+# hide a schema drift. `unknown` is the corpus's OWN bucket for an unclassified arrival, distinct
+# from a type this mine failed to anticipate.
+# (Moved from `analysis.harmony.cadence_mine`, where the mine reads it, because the planner's W3
+# seam-grade table reads it too and may not import `analysis` (A009). Named CORPUS_ because
+# CADENCE_TYPES above is a DIFFERENT closed set -- the types a CadenceSpec renders, spelt apart.)
+CORPUS_CADENCE_TYPES: tuple[str, ...] = (
+    "PAC", "IAC", "HC", "Phrygian", "deceptive", "plagal", "unknown",
+)
 CADENCE_SUSPENSION_TYPES: frozenset[str] = frozenset({"4-3", "7-6", "9-8"})
 
 # Cadence templates whose FIRST bar already opens on the pre-dominant

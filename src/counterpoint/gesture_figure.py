@@ -13,9 +13,9 @@ from functools import lru_cache
 
 import yaml
 
-from common.constants import _ROOT
+from common.constants import MINED_DIR
 
-_RECIPES = _ROOT / "data" / "mined" / "inventions" / "figure_recipes.yaml"
+_RECIPES = MINED_DIR / "inventions" / "figure_recipes.yaml"
 
 
 @lru_cache(maxsize=1)

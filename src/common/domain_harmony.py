@@ -35,6 +35,10 @@ class HarmonicSlot:
     # is gone, with the checker licence and the spelling pass it fed.
     raised_natural_pcs: frozenset[int]
     is_dominant_prep:   bool            # pre-cadential dominant prolongation
+    # The SEAM_GRADES member a W3 seam stamp wrote on this slot (fingerprints_w3_seams.md S3.2),
+    # or "" for every slot no seam grade touched. Read by the annotation's seam mark and the L2h
+    # trace, so the grade a seam SOUNDS is stated on the grid it sounds from.
+    seam_grade:         str = ""
 
 
 @dataclass(frozen=True)

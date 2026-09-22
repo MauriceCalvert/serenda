@@ -27,7 +27,9 @@ def _cadence_type(text: str) -> str:
 def _check_mark(mark: Mark, plan: FormalPlan) -> str | None:
     """Verify one Tonal mark against the harmonic grid / the plan's cadences."""
     if mark.text.startswith(_MOD_PREFIX):
-        # "Mod G", or "Mod G (V/V)" -- an optional confirming interior-cadence numeral in parens.
+        # "Mod G", "Mod G (V/V)" or "Mod G (approach V/II->V/V)" -- an optional confirming
+        # interior-cadence pivot in parens: the seam grade and its numeral chain when a W3 stamp
+        # graded the seam, the bare numeral when none did (`tonal.seam_pivots`).
         key, _, pivot = mark.text[len(_MOD_PREFIX):].partition(" (")
         grid_keys: frozenset[str] = tonal.grid_keys_at_bar(
             plan.harmonic_grid, mark.bar, plan.bar_length,
@@ -40,7 +42,8 @@ def _check_mark(mark: Mark, plan: FormalPlan) -> str | None:
                 f"Mod {key}@{mark.bar} coincides with no tonal event: the grid sounds "
                 f"{sorted(grid_keys)} there and no cadence confirms {key}"
             )
-        # The interior-cadence numeral must be the grid's own seam pivot at this bar (S9).
+        # The interior-cadence pivot -- grade word and numerals alike -- must be the grid's own
+        # seam pivot at this bar (S9), so a wrong grade and a wrong chain are both refused.
         realised: str | None = tonal.seam_pivots(plan.harmonic_grid, plan.bar_length).get(mark.bar)
         if pivot.rstrip(")") != (realised or ""):
             return (

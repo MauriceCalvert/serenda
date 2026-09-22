@@ -89,6 +89,7 @@ from planner.harmonic_planner_sounding import SoundingNote
 from planner.harmonic_planner_windows import entry_protos
 from planner.harmonic_planner_proto import Proto, _bar_window
 from planner.harmonic_planner_resolve import QualityContext, resolve_protos
+from planner.seam_grade_draw import SeamGrades
 from planner.quality_invariants import validate_quality_invariants
 from planner.key_planner import key_at_bar
 from theory.metre import bar_length
@@ -184,7 +185,7 @@ def _apply_harmony_passes(
     *, protos: list[Proto], cadences: list[CadenceSpec],
     key_journey: list[tuple[int, str]], owner: dict[int, tuple[str, object]],
     total_bars: int, bl: Fraction, applied_dominants: bool,
-    pivot_seams: bool, tracer: Tracer,
+    pivot_seams: bool, tracer: Tracer, seam_grades: SeamGrades | None,
 ) -> list[Proto]:
     """The chromatic/dominant proto overrides in order: the cadence dominant-prep, then the opt-in
     sequence applied-dominant and elided-pivot passes. Split from plan_harmonic_grid (M008); each
@@ -200,14 +201,15 @@ def _apply_harmony_passes(
     if pivot_seams:
         # Both seam pivots run; each no-ops on the other model's bar owners (figuration vs
         # episode), so the device-schedule path stays byte-identical while the imitative model
-        # gets its episode-approach pivot.
+        # stamps its drawn seam grades (fingerprints W3) on the episode approach. Only the
+        # imitative pass reads the grades: the device schedule's pass is not graded yet.
         protos = _apply_seam_applied_dominant(
             protos=protos, key_journey=key_journey, owner=owner,
             total_bars=total_bars, bl=bl, tracer=tracer,
         )
         protos = _apply_seam_applied_dominant_imitative(
             protos=protos, key_journey=key_journey, owner=owner,
-            total_bars=total_bars, bl=bl, tracer=tracer,
+            total_bars=total_bars, bl=bl, seam_grades=seam_grades, tracer=tracer,
         )
     return protos
 
@@ -258,6 +260,7 @@ def plan_harmonic_grid(
     quality: QualityContext | None = None,
     clock: ClockContext | None = None,
     secondaries: dict[int, tuple[str, str]] | None = None,
+    seam_grades: SeamGrades | None = None,
 ) -> HarmonicGrid:
     """Build the per-bar/half-bar functional grid for the whole piece.
 
@@ -275,13 +278,21 @@ def plan_harmonic_grid(
     chromatic chain). Root_pc is unchanged (the seat is untouched) and local_key is never
     re-keyed. See `_apply_sequence_applied_dominants`.
 
-    `pivot_seams` (opt-in, default off; device_schedule sets it): voice each interior
-    key seam as an ELIDED harmonic pivot -- the last outgoing bar becomes a secondary
-    dominant of the incoming key (V/incoming), carried by the running figure with no
-    cadence and no rhythm change, so a modulation is a subtle joint a trained ear hears
-    rather than a stated interior cadence (Bach never wrote one). Uses the SAME clash-free
-    secondary_target representation as applied_dominants (local_key stays the outgoing key),
-    never a re-keying of local_key. See `_apply_seam_applied_dominant`.
+    `pivot_seams` (opt-in, default off; the device schedule always sets it, the imitative
+    model from the genre's `confirm_key_seams`): voice each interior key seam as an ELIDED
+    harmonic pivot -- a secondary dominant of the incoming key (V/incoming) on the outgoing
+    bar, carried by the running figure with no cadence and no rhythm change, so a modulation
+    is a subtle joint a trained ear hears rather than a stated interior cadence (Bach never
+    wrote one). Uses the SAME clash-free secondary_target representation as
+    applied_dominants (local_key stays the outgoing key), never a re-keying of local_key.
+    See `_apply_seam_applied_dominant` (figuration seams, the plain V/V) and
+    `_apply_seam_applied_dominant_imitative` (episode seams, graded).
+
+    `seam_grades` (default None; the imitative model passes one whenever it sets
+    `pivot_seams`, fingerprints W3): each interior arrival's drawn grade (light / approach /
+    dwell / deceptive, `planner.seam_grade_draw`), which the imitative seam pass stamps on the
+    outgoing episode bar. That pass REFUSES an episode seam without it; the device schedule's
+    figuration seams do not read it.
 
     `quality` (opt-in, default None so every existing genre is unchanged; S18, #0290): the
     mined chord-quality table, the piece's own drawn profile and its RNG stream. With it,
@@ -326,6 +337,7 @@ def plan_harmonic_grid(
         protos=protos, cadences=cadences, key_journey=key_journey, owner=owner,
         total_bars=total_bars, bl=bl,
         applied_dominants=applied_dominants, pivot_seams=pivot_seams, tracer=tracer,
+        seam_grades=seam_grades,
     )
 
     if clock is not None:

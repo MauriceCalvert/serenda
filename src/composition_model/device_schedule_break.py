@@ -14,6 +14,7 @@ mined crest; a migration hands the figure to the bass for its run inside the swa
 (peer_rhythm_source). Every drawn event is traced, realised or not (D003).
 """
 from __future__ import annotations
+from common.constants import MINED_DIR
 
 from pathlib import Path
 
@@ -28,7 +29,7 @@ from planner.break_plan import (
 from planner.cell_transforms import can_diminish
 from tracer import NULL_TRACER, Tracer
 
-_MINED_ROOT: Path = Path(__file__).resolve().parents[2] / "data" / "mined"
+_MINED_ROOT: Path = MINED_DIR
 _GRAMMAR_NAME: str = "break_grammar.yaml"
 
 

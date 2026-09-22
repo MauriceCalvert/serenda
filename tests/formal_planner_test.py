@@ -625,6 +625,42 @@ def check_tracer_plan_and_write(tmp_path: Path) -> None:
     reset_tracer()
 
 
+def check_a_confirming_imitative_plan_draws_and_stamps_its_seam_grades(tmp_path: Path) -> None:
+    """Fingerprints W3, the imitative model's wiring: a brief that confirms its key seams draws ONE
+    grade per interior arrival from its `cadence_vocabulary` table (the L1 SeamGrades line), and
+    every drawn seam gets exactly one L2h line (D9) -- a stamp, whose last half is a graded slot
+    right before the key change, or the reason it was not stamped. Deceptive never reaches the
+    imitative grid (it is stamped as light). REJECT below: no `cadence_vocabulary` is refused."""
+    set_trace_enabled(True)
+    t = reset_tracer()
+    t.start(genre=_GENRE, affect="Freude", key="C", output_dir=tmp_path)
+    plan = formal_planner.plan(
+        brief=make_brief(confirm_key_seams=True, cadence_vocabulary="inventions"),
+        pair=make_pair(), scoring=make_scoring(), tension_curve="arch", tracer=t)
+    lines: list[str] = t.get_output().splitlines()
+    set_trace_enabled(False)
+    reset_tracer()
+    journey: str = next(ln for ln in lines if ln.startswith("L1 KeyJourney: "))
+    arrivals: int = len(journey.split(": ", 1)[1].split()) - 1
+    assert arrivals >= 1, journey
+    assert len([ln for ln in lines if ln.startswith("L1 SeamGrades inventions: ")]) == 1, lines
+    seams: list[str] = [ln for ln in lines if ln.startswith("L2h Harmony: imitative seam bar ")]
+    assert len(seams) == arrivals, (journey, seams)
+    slots = plan.harmonic_grid.slots
+    assert {s.seam_grade for s in slots} <= {"", "light", "approach", "dwell"}, slots
+    pivots: int = sum(1 for a, b in zip(slots, slots[1:])
+                      if a.seam_grade and b.local_key != a.local_key)
+    assert pivots >= 1 and pivots == sum(1 for ln in seams if "elides a pivot" in ln), (
+        pivots, seams)
+
+
+def check_a_confirming_imitative_plan_without_a_cadence_vocabulary_is_refused() -> None:
+    with pytest.raises(AssertionError, match="cadence_vocabulary"):
+        formal_planner.plan(
+            brief=make_brief(confirm_key_seams=True), pair=make_pair(), scoring=make_scoring(),
+            tension_curve="arch")
+
+
 def check_tracer_singleton() -> None:
     assert get_tracer() is get_tracer()
 

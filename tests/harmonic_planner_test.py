@@ -19,7 +19,11 @@ from common.domain import (
 from common.testing.dto_builders import a_pair
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.harmonic_planner_lines import _entry_bar_proto
+from planner.harmonic_planner_proto import Proto
+from planner.harmonic_planner_resolve import resolve_protos
+from planner.harmonic_planner_seam_grade import stamp_episode_seam
 from planner.harmonic_planner_sounding import SoundingNote
+from planner.seam_grade_draw import SeamGrade
 from theory.harmony import MAJOR_SCALE_ST, MINOR_SCALE_ST, diatonic_pos_to_midi, parse_key
 from theory.leading_tone import leading_tone_alterations
 from theory.grid_harmony import (
@@ -802,3 +806,47 @@ def check_entry_slots_follow_the_sounding_line() -> None:
     # ruling the fixed candidate order took V, whose root G this line never plays at all.
     assert bar1.numeral == "I" and bar1.root_pc == 0
     assert bar2.function == "D" and bar2.root_pc == 11  # B root, in the bass, dominant-family
+
+
+# ---------------------------------------------------------------------------
+# The W3 seam grade through the resolve pass: which leading tone each half warrants
+# ---------------------------------------------------------------------------
+
+
+def _seam_protos() -> list[Proto]:
+    """Bar 1 is the episode bar before a G arrival (two halves in C, I then IV), bar 2 the arrival."""
+    half: Fraction = BL / 2
+    plain = dict(force_dominant=False, secondary_target=None, numeral_override=None, is_dominant_prep=False)
+    return [Proto(start=Fraction(0), end=half, local_key="C", root_degree=1, **plain),
+            Proto(start=half, end=BL, local_key="C", root_degree=4, **plain),
+            Proto(start=BL, end=2 * BL, local_key="G", root_degree=1, **plain)]
+
+
+def _stamped_slots(grade: str) -> list[HarmonicSlot]:
+    protos = _seam_protos()
+    seam = SeamGrade(arrival_bar=2, from_key="C", incoming="G", station="middle", grade=grade)
+    stamped = stamp_episode_seam(first=protos[0], second=protos[1], seam=seam)
+    assert stamped is not None
+    return resolve_protos(protos=[*stamped, protos[2]])
+
+
+def check_an_approach_seam_warrants_each_halfs_own_leading_tone() -> None:
+    """C -> G approach: V/II (A C# E) raises C, then V/V (D F# A) raises F -- both dominant
+    function, both carrying the grade. The assertions are exact, so a swapped stamp fails them."""
+    first, second, arrival = _stamped_slots("approach")
+    assert (first.numeral, first.function, first.raised_natural_pcs, first.seam_grade) == (
+        "V/II", "D", frozenset({0}), "approach")
+    assert first.chord_pcs == frozenset({9, 1, 4}) and first.local_key == "C"
+    assert (second.numeral, second.function, second.raised_natural_pcs, second.seam_grade) == (
+        "V/V", "D", frozenset({5}), "approach")
+    assert second.chord_pcs == frozenset({2, 6, 9}) and second.local_key == "C"
+    assert arrival.seam_grade == "" and not arrival.is_dominant_prep
+
+
+def check_a_light_seam_leaves_the_first_half_and_raises_the_last() -> None:
+    first, second, _arrival = _stamped_slots("light")
+    plain = resolve_protos(protos=_seam_protos())
+    assert first == plain[0], "light leaves the first half exactly as planned"
+    assert first.raised_natural_pcs == frozenset() and first.seam_grade == ""
+    assert (second.numeral, second.function, second.raised_natural_pcs, second.seam_grade) == (
+        "V/V", "D", frozenset({5}), "light")

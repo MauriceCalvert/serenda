@@ -49,7 +49,7 @@ and the realisation varies with the tells and a per-cadence seeded draw.
 
 ## Functions
 
-### `plan_cadences(key_journey, arc, body_bars, metre, scoring, templates_path, inversion_interval, cadence_rng, final, continuous=False, tracer=…) -> list[CadenceSpec]`
+### `plan_cadences(key_journey, arc, body_bars, metre, scoring, templates_path, inversion_interval, cadence_rng, final, continuous=False, carried=False, tracer=…) -> list[CadenceSpec]`
 
 Returns one CadenceSpec per surviving key arrival (inside the body) plus the final cadence,
 APPENDED past the body by the close engine (`close/close_append.py`, `unified_close.md` Stage 3,
@@ -71,6 +71,24 @@ Each surviving arrival's structural role is mapped to a slot
 `build_cadence_spec` draws the type, tells and realisation through the policy.
 The medial-of-a-binary-form slot (DOUBLE-BAR) is supplied by the periodic
 model's spine override, which also calls `build_cadence_spec`.
+
+**The two interior switches** (`base.plan_spine` passes both from the brief; the device schedule's
+own `plan_spine` passes `continuous`).
+- **`continuous`** (`ResolvedBrief.continuous_flow`, D017) plans NO interior cadence at all. Every
+  key arrival becomes a passing modulation: the candidate list stays empty, the budget never runs,
+  and only the final closes. The duetto, the sinfonia and the device-schedule preludes set it. Their
+  arrivals are confirmed on the harmonic GRID, not by a cadence: the elided seam pivot, graded by
+  fingerprints W3 (`interior_cadence_confirmation.md`, `fingerprints_w3_seams.md`).
+- **`carried`** (`ResolvedBrief.carry_interior_cadence`, #0490) keeps the arrivals and draws each
+  in-budget one as a CARRIED interior cadence, off `cadence_select.draw_interior(carried=True)`:
+  - a `CARRIED_FAMILY` member (`comma_corrente`, `comma_cantizans`, `comma_puntata`: PAC, one bar,
+    the comma's bass clausula with the soprano running into it), not yet sounded by the piece while
+    one is fresh;
+  - or `half_cadence` (HC) for a PHRASE-ANTECEDENT slot.
+
+  It resolves at arrival − 1 in the OUTGOING key and owns that bar. `ArrivalPrecededByEpisode`
+  accepts it as the joint, and the imitative seam pass traces the seam instead of pivoting it (W3).
+  The invention sets it, with `continuous_flow: false`. The FINAL is never carried.
 
 Rules:
 - Final cadence: FINAL slot, planned at `body_bars` and APPENDED, so its resolution

@@ -196,7 +196,7 @@ supports stacked lyric contexts.
 | Ontology layer | Carries | Device | Change granularity |
 |---|---|---|---|
 | **Rhetorical** (Layer 1) | Occasion/Form/Idiom changes; rhetorical section (`exordium`…`peroratio`); Section letter (`A`–`Z`) | rehearsal mark above barline | point (boundary) |
-| **Tonal** (Layer 2) | modulation `Mod D♯m` (glyph rendered; stored ASCII `D#m`); cadence `HC` / `PAC` / `IAC` / `DC` | rehearsal mark above barline | point (boundary) |
+| **Tonal** (Layer 2) | modulation `Mod D♯m` (glyph rendered; stored ASCII `D#m`), with the confirming seam pivot in parentheses where one resolves there — `Mod G (approach V/II->V/V)`: the W3 seam grade and the numeral chain of its stamp, or the bare `Mod G (V/V)` for a pivot no grade touched (`tonal.seam_pivots`); cadence `HC` / `PAC` / `IAC` / `DC` | rehearsal mark above barline | point (boundary) |
 | **Schematic** (Layer 3) | schema instance (`fonte`, `monte`, `prinner`, …) | lyric line / analysis bracket | span |
 | **Metric** (Layer 4) | `hemiola`, phrase boundary | text spanner / mark | span / point |
 | **Thematic** (Layer 5) | passage function (`subject`, `answer`, `episode`, `development`, `cadential`, `return`, `coda`); material (`counter_subject`) | lyric line under the owning voice | span |
@@ -436,6 +436,12 @@ own checker asserts **the label matches the music**:
 
 - a `Mod G@5` must coincide with a real tonal event (a cadence or a sustained
   key area confirmed) at bar 5;
+- a `Mod G@5 (...)` pivot label must be EXACTLY the grid's own seam pivot at bar 5
+  (`tonal.seam_pivots`, the one derivation the mark builder also reads). The grade
+  word and the numeral chain are compared whole, so `light V/V`, `approach V/V` and a
+  grade-less `V/II->V/V` are each rejected where the grid realises
+  `approach V/II->V/V` (fingerprints W3, 2026-09-23). A pivot label with no pivot
+  under it is rejected too;
 - a `PAC` label must sit on a realised authentic cadence;
 - a `registral_displacement` must sit on an actual leap to an unexpected
   register (a note-stream check); a dynamic surprise (`subito_forte`) is instead

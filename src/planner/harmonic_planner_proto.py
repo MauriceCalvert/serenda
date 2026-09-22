@@ -28,6 +28,9 @@ class Proto:
     # source of the raise: the cadence renderer spells from it and adds none (#0387).
     # Default False leaves every other slot bit-for-bit unchanged.
     picardy_third:    bool = False
+    # The SEAM_GRADES member a W3 seam stamp wrote (harmonic_planner_seam_grade), copied onto the
+    # slot by the resolve pass. "" = no seam grade touched this proto, which leaves it unchanged.
+    seam_grade:       str = ""
 
 
 def _bar_window(bar: int, bl: Fraction) -> tuple[Fraction, Fraction]:

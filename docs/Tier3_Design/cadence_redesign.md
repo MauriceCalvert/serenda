@@ -458,7 +458,13 @@ Interior treatment is **law, already decided** (D017); the redesign implements i
 a *gesture* choice, closing the §2.2 gap:
 
 - A **continuous genre** inserts **zero** interior cadences (already wired via
-  `continuous_flow`; kept unchanged).
+  `continuous_flow`; kept unchanged). [Cross-links, 2026-09-23. A continuous genre's key arrivals
+  are confirmed on the harmonic GRID, not by a stamp: the elided seam pivot
+  (`interior_cadence_confirmation.md`), whose weight is drawn per seam from the genre's mined
+  interior-cadence table since fingerprints W3 (`light` / `approach` / `dwell`,
+  `docs/Tier4_Specs/fingerprints_w3_seams.md`). And since #0490 the invention is not continuous: it
+  draws one-bar CARRIED interior cadences, whose seams W3 leaves to the cadence
+  (`cadence_planner.md`).]
 - A genre that models sections/halves (binary dances, sectional forms) may mark a
   **modulation** with an interior cadence, but the realisation weight is **`comma`
   or `light` only** — the `comma` template (soprano `7→1` over a quick bass `5→1`,
@@ -599,7 +605,11 @@ degree 3 a tenth above the bass 1. No third voice. This is register placement on
   breath) — realised by *not* stamping a cadence and letting the key change inside the
   episode (the existing passing-modulation path, `plan_cadences` demotion), chosen
   when the genre's `final_family`/flow knob prefers elision. This is the corpus-honest
-  "barely audible" of D017.
+  "barely audible" of D017. [Cross-link, 2026-09-23: the elided arrival's harmonic confirmation
+  is the seam pivot on the outgoing bar (`interior_cadence_confirmation.md` §4). Its grade (`light`
+  = V/incoming on the last half, `approach` = V of the incoming dominant then V/incoming, `dwell` =
+  V/incoming held across the bar) is drawn per seam by fingerprints W3
+  (`docs/Tier4_Specs/fingerprints_w3_seams.md`), still with no stamp and no halt.]
 
 ### 7.7 Migration
 

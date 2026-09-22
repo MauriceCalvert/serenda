@@ -360,12 +360,15 @@ detected sequence.
 
 | slice | raw rows | cleaned rows | raw median/piece | cleaned median/piece | hygiene (dup / spacing / entry / sequence) |
 |---|---|---|---|---|---|
-| preludes | 463 | **219** | 3 | **1** | 39 / 88 / 68 / 49 |
+| preludes | 462 | **219** | 3 | **2** | 39 / 88 / 67 / 49 |
 | inventions | 17 | 9 | 1 | 1 | 0 / 0 / 7 / 1 |
 | duetti | 48 | 25 | 3 | 1 | 0 / 4 / 9 / 10 |
 | sinfonias | 38 | 19 | 1 | 1 | 0 / 3 / 12 / 4 |
 
 The prediction — preludes well under 338 cleaned, median 1 — is met. **The type mix is not.**
+[2026-09-23: the preludes row is the 96-work slice #0523 restored (the six cello preludes excluded,
+`924f55268`): 462 raw, 219 cleaned (the by-station counts unchanged), cleaned median 2 with 18 of 96
+at zero, near-entry 67. So the median half of the prediction no longer holds; the 219 half does.]
 
 **THE CORPUS REBUILD CHANGED THE PRELUDE CADENCE VOCABULARY, and the pinned W3 grading rests on the
 superseded one.** Over the SAME 96 works, the old artefact holds 338 rows at IAC 50 % / HC 28 % /
@@ -381,9 +384,10 @@ series here, and the six cello preludes must be ruled on first.** [2026-09-22: r
 By station, on the cleaned series, the stations are not equally served: the preludes put PAC 64 /
 IAC 47 / HC 21 in the middle, PAC 21 / HC 13 / IAC 6 at the return and only PAC 8 / IAC 7 / HC 3 at
 the far point; the inventions state 7 PACs in the middle and nothing at all at the exposition or the
-far point; the duetti IAC 14 / PAC 8 / HC 1 in the middle and nothing at the far point. **Across all
-four slices the far point earns 4 interior cadences** — the same shape as the pile finding, from a
-different instrument.
+far point; the duetti IAC 14 / PAC 8 / HC 1 in the middle and nothing at the far point. **Across the
+three imitative slices the far point earns 4 interior cadences, all of them in the sinfonias** (PAC 3,
+HC 1), and the preludes add 18 — the same shape as the pile finding, from a different instrument.
+[2026-09-23: this sentence read "across all four slices ... 4"; the preludes' own far point is 18.]
 
 ### 3.5 Item 5 — how much the detector's three-bar floor hides
 
@@ -1545,21 +1549,35 @@ so §5.1 item 2 does not count it here.
 punctuation — within D017 (light, elided, no strength-5 tells, no stamp).
 
 **Mechanism.**
-- **(a) Build the pinned grading** (`interior_cadence_confirmation.md` §5, unbuilt since its ear gate
-  was skipped 2026-09-15) for every genre with `pivot_seams` — prelude family, invention, duetto,
-  sinfonia (in the plan; W8 for its sound): the dominant arrival earns a two-slot approach (`V/V →
-  V`) or an IAC-class confirmation; the far point's approach a half cadence (strength 2, the figure
-  spinning through); a non-final seam may draw a deceptive resolution at the mined rate. For the
-  prelude family the graded re-stamp acts on the **whole-bar** proto before the B3 clock splits it;
-  the plan says which half carries the approach in duple metres. Drawn per genre from its slice's
-  cleaned cadence table (Step 0 item 4); the prelude keeps its own table as the type-mix shape. Still
-  a harmonic-grid inflection — no stamp, `plan_cadences` stays zeroed.
+- **(a) Grade every interior seam from a RE-DERIVED table**, not the pinned one: this item first
+  read "build the pinned grading (`interior_cadence_confirmation.md` §5)", and §3.4 refuted the mix
+  that pin rests on. Each interior arrival draws one grade from the `cleaned.by_station` row of its
+  journey station, in the genre's declared slice's `interior_cadence.yaml`, for every genre with
+  `pivot_seams`: the prelude family, the invention, the duetto, and the sinfonia (its sound through
+  W8). A cadence TYPE is read as the grade it implies:
+  - PAC → `approach`, a two-slot `V/dominant-of-incoming → V/incoming` over the outgoing bar;
+  - IAC and plagal → `light`, today's single pivot and the floor for an empty station;
+  - HC and Phrygian → `dwell`, `V/incoming` held across the bar, the elided half cadence with the
+    figure spinning through;
+  - deceptive → `deceptive`. An imitative arrival is an entry's tonic, which cannot be turned aside,
+    so there it stamps `light`.
+
+  The far point's half cadence is reachable only from the sinfonias' table (PAC 3 / HC 1). The
+  inventions' far point is empty, so the invention, and the duetto that borrows its table, land
+  there on `light`. For the invention, #0490's carried interior cadences own the bar before most
+  arrivals; such a seam is TRACED, not stamped (the cadence is the joint), which leaves about one
+  graded seam per seed. For the prelude family, the graded re-stamp acts on the **whole-bar** proto
+  before the B3 clock splits it, and `approach` in a triple metre maps to `light`. That is the
+  prelude arm, after S1.0. It is still a harmonic-grid inflection: no stamp, no `CadenceSpec`, no
+  re-keying. Settled design: `fingerprints_w3_seams.md` D1–D10.
 - **(b) Withdrawn.** The v1 rule "an arrival entry plants the root in the bass" contradicts the
   2026-08-07 ruling (`piece_checker_harmony`: hard at structural points only, an interior inversion
   legal, the root planted by the *confirming* cadence — 2 of 26 modulations plant it at the first
   sonority) and the planning order (the grid is planned after entries). The arrival is rooted by
   (a)'s confirmation; the `chord_not_stated` warnings at arrival bars are #0467's tie-break, its own
-  finding [2026-09-22: #0467 is `implemented`, `fe0ea91e5`].
+  finding [2026-09-22: #0467 is `implemented`, `fe0ea91e5`. 2026-09-23: the arrival-bar warnings
+  that remain come from the arrival-tonic rule, `harmonic_planner_windows._chosen` (its docstring
+  rule 2), not from #0467's tie-break].
 - **(c) WITHDRAWN as written (2026-09-21).** `draw_chord_quality: true` for the imitative genres
   was #0384, now CLOSED `superseded`: with the opt-in forced on, invention C/Am, duetto Am and
   sinfonia Am draw **10 sevenths in 768 slots (0.013)**, all ten in the sinfonia, because every
@@ -1568,15 +1586,31 @@ punctuation — within D017 (light, elided, no strength-5 tells, no stamp).
   over six bands, 9791 spans), so conditioning the table on length ADDS sevenths. What is left
   is the span gate, which #0404 now owns and which is ear-gated behind the figure work.
   [2026-09-22: #0404 closed `superseded` (`eebf0d2fd`) without carrying the span gate; §5.1 item 13
-  homes the `MIN_SEVENTH_SPAN = 3/4` gate on W3.]
+  homes the `MIN_SEVENTH_SPAN = 3/4` gate on W3. 2026-09-23: W3's imitative arm cannot reach it. The
+  gate acts only through a `QualityContext`, which `imitative.py` passes only behind
+  `draw_chord_quality`, and no genre sets that. So it rides the prelude arm
+  (`fingerprints_w3_seams.md` §11).]
 
 **Corpus ground.** §3: the duetti's cadence rows as a hypothesis, the prelude table's type mix, the
 inventions' 0–3 interior rows after #0326; Step 0 item 4.
 
-**Prediction.** Duetto G/1: the seam into D carries a two-slot preparation; the Bm approach a half
-cadence; the annotation reads `Mod D (V/V→V)` (or the IAC label). Prelude C/1000: its seams graded,
-notes changing only there. Invention Dm/1000: the four arrival bars unchanged by (a) unless the seam
-grade moves them (they are #0467's).
+**Prediction** (rewritten 2026-09-23 against the tables actually read; the full list is the spec's
+§5).
+- **Duetto G/1** (journey G–D–Em–Bm–G if the before-trace confirms it; the inventions table, the
+  duetto's declared proxy):
+  - the seam into D carries the two-slot preparation, `Mod D (approach V/II->V/V)`;
+  - Em also draws `approach`, `Mod Em (approach V/vi->V/ii)`;
+  - Bm is the far point, which that table leaves empty, so it takes the `light` floor, `Mod Bm
+    (light V/v)`, unchanged from today;
+  - the G return is `approach V/bIII->V/bVI` or `light V/bVI` (deceptive → light), 1 : 1.
+
+  The earlier "the Bm approach a half cadence" cannot be drawn from either the inventions or the
+  duetti table.
+- **Invention C/1000:** only G@13 is stamped (middle, `approach`, `Mod G (approach V/II->V/V)`). Dm@21
+  and C@29 follow carried cadences and are traced, not stamped.
+- **Every cell:** the error count is unchanged, and notes move only inside the episode that owns a
+  stamped `approach` or `dwell` bar.
+- **Prelude C/1000:** the prelude arm. One of its three seams is reachable.
 
 **Gate.** §6 matrix; Bob asked only "where does the music arrive somewhere?"; Chaz checks the grid
 slots against the drawn grade; then **the operator's ear**, as §8 of that doc requires.
@@ -1587,14 +1621,24 @@ in `bicinium_genre.md` and `interior_cadence_confirmation.md` (§7 says only "su
 halt"); `cadence_redesign.md` §6.3/§7.6 and `harmonic_journey_spine.md` §2.2 cross-links; genre YAML
 comments.
 
-**Ruling.** None: the grading is pinned; the ear decides. (If a PAC-class interior confirmation at
-the dominant is wanted — the mined 7 % — that is his call at the audition.)
+**Ruling.** The two cadence-table rulings were answered by §5.1 item 8, with the bound the building
+session stated (spec D1): **a slice's own table suffices when no single work holds more than half of
+its cleaned rows**. So the invention grades from `inventions` (BWV 781 holds 2 of 9) and the sinfonia
+from `sinfonias` (4 of 19). The duetto grades from `inventions` as a DECLARED proxy, because BWV 803
+holds 17 of the duetti's 25 rows. The loader refuses a table past the bound. The grade MAP is
+authored, not pinned, and the ear decides it: Bob's since 2026-09-21. Put to the operator at the
+commit ask:
+- the invention cells' E011 share, about one half-bar per seed and under 2 %;
+- whether a seam behind a carried cadence, which is in the outgoing key, should also get its
+  V/incoming.
 
-**Status (2026-09-22): NOT BUILT** — no W3 deliverable is on `master`; the build spec is
-`fingerprints_w3_seams.md`. §5.1 item 1 decouples it: the IMITATIVE arm (invention, duetto,
-sinfonia) builds now, and only the prelude arm waits for the n-voice preludes' S1.0. §5.1 item 8
-answers its two cadence-table rulings; §5.1 item 13 homes two faults on it (the span gate above and
-"the close DECELERATES", §4 W1).
+**Status (2026-09-23): IMITATIVE ARM BUILT** on `s/w3-seams`. It covers the invention, the duetto
+and the sinfonia: the draw, the stamp, the `seam_grade` grid field, the graded `Mod` label, the
+trace, and the tests. It was uncommitted when this was written, and its gate (one confirming compose
+per cell, then Bob and Chaz) had not run. **The PRELUDE ARM is NOT BUILT**; it waits for the n-voice
+preludes' S1.0 (§5.1 item 1). Of the two faults §5.1 item 13 homed here, neither is in this build:
+- the span gate rides the prelude arm (spec §11);
+- "the close DECELERATES" is W3(d), measured before it is designed, in a separate commit (spec §12).
 
 **Outcome — session S3 (imitative arm), 2026-09-23: BUILT, confirmed on paper, REFUSED by blind Bob at
 its own seams, PARKED on `s/w3-seams` (`34fd1d113`, based on `fc511092e`).** Built to the settled
@@ -2262,6 +2306,14 @@ each as recommended:
    design bound the building session states with its rationale. This one rule answers §5 item 5
    (duetti/sinfonias device grammars), W3's two cadence-table rulings, W7 §6's length series
    (duetti `{1: 1, 2: 1, 8: 1}`, sinfonias empty — §3.1), and W5's ruling 2 (a duetto register slice).
+   [2026-09-23, W3: the bound stated for the interior-cadence tables (`fingerprints_w3_seams.md`
+   D1) is that **a slice's cleaned table suffices when no single work holds more than half of its
+   cleaned rows**. What corrupts a categorical mix is one piece dominating it, not a small work
+   count. `HULL_MIN_POPULATION` (16) is a hull-fitting floor, and it would make the donor
+   `inventions` (15 works) thin too. Verdicts: inventions 2/9 and sinfonias 4/19 suffice; the duetti
+   fail it (BWV 803 holds 17/25), so `duetto.yaml` declares `cadence_vocabulary: inventions`. The
+   loader enforces the bound. It is W3's bound, for its tables; each other item this rule answers
+   states its own.]
 9. **The three #0523 HARD-STOP artefacts are regenerated** on the rebuilt corpus —
    `data/mined/inventions/register_frame.yaml`, `data/mined/preludes/register_frame.yaml`,
    `data/mined/sinfonias/weave_grammar.yaml`, all read live at compose time — and Bob gates the
@@ -2446,7 +2498,7 @@ in the same commit.
 | the `head` row's span is a usable fallback subject length | **REFUTED** | `interpret_theme.HEAD` is five intervals, so it is six notes by construction and never a subject length. T2 falls back to the head-to-answer distance instead, and refuses a work that has neither |
 | `in_sequence` is read at a two-bar sequence floor (spec §4.2, §4.4) | **REFUTED** | at floor 2 the flag saturates: all twelve of BWV 772's exact entries sit inside a two-bar run. Both T2 and T4's hygiene read the DETECT floor of 3 (§3.5) |
 | "1–3 panels per walk at 40–50 bars" (spec §6) | **WEAKENED** | true of the SEQUENCE class (42 of 50 walks at 45 bars), false of the all-device count (2–11), which includes the per-bar points `D.imitate` and `D.solo`. Both are written; a prediction must name which it means (§3.7) |
-| "the PAC share stays a minority" in the cleaned preludes (spec §6) | **WEAKENED** | a minority of all rows (32 %) but the plurality type, and the largest at every station |
+| "the PAC share stays a minority" in the cleaned preludes (spec §6) | **WEAKENED** | a minority of the cleaned rows (PAC 43.4 %, 95 of 219) but the plurality type; it leads the middle, the far point and the return, while IAC leads the exposition (4 to 2). The 32 % is the RAW share, where IAC (36.6 %) leads [2026-09-23: this row read "a minority of all rows (32 %) but the plurality type, and the largest at every station", which mixed the raw share with the cleaned ranking] |
 | `episode_material` can measure the head share of an episode | **REFUTED as posed** | the corpus DEFINES an episode as the absence of the head, so `head` is zero by construction. The informative column is `tail` (12 % of invention episodes) and the `free` share is a large upper bound, because the match is exact over semitone intervals and Bach spins diatonically (§3.6) |
 | `theory/metre.py` is at 80 statements | corrected | it is 82, grandfathered; untouched either way [2026-09-23: 93 today, measured with `check_m008._statement_lines`; still grandfathered and untouched — S4 table, R1] |
 

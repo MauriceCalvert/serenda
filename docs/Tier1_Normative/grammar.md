@@ -245,6 +245,21 @@ genre           ::= form: STRING                          # the retired `composi
                                                           # Form's own slice and also keys the metre
                                                           # draw. An imitative genre declaring none is
                                                           # REFUSED at plan time (L021)
+                    cadence_vocabulary: STRING            # optional; the data/mined slice whose
+                                                          # interior_cadence.yaml (its cleaned
+                                                          # by_station block) GRADES each interior
+                                                          # key seam light | approach | dwell |
+                                                          # deceptive, per journey station
+                                                          # (fingerprints W3, planner.seam_grade_draw).
+                                                          # One folder name, never a path: `/`, `\`,
+                                                          # `.` and `..` are refused. The genre's OWN
+                                                          # slice where its table suffices -- no single
+                                                          # work holds more than half the cleaned rows,
+                                                          # a bound the loader enforces -- else
+                                                          # `inventions` as a proxy DECLARED here
+                                                          # (charter §5.1 item 8). An imitative genre
+                                                          # setting confirm_key_seams and declaring
+                                                          # none is REFUSED at the draw (L021)
                     subject_rhythm_source: "inventions" | "canon"
                                                           # optional; default "inventions". WHICH mined
                                                           # table the product-A composer draws its

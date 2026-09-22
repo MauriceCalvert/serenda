@@ -86,6 +86,7 @@ def a_slot(
     root_pc: int = 0, chord_pcs: frozenset[int] | None = None,
     raised_natural_pcs: frozenset[int] | None = None,
     is_dominant_prep: bool = False,
+    seam_grade: str = "",
 ) -> HarmonicSlot:
     """A one-whole-note tonic slot in C major."""
     return HarmonicSlot(
@@ -96,6 +97,7 @@ def a_slot(
             raised_natural_pcs if raised_natural_pcs is not None else frozenset()
         ),
         is_dominant_prep=is_dominant_prep,
+        seam_grade=seam_grade,
     )
 
 
@@ -126,7 +128,7 @@ def a_entry_spec(
     """A bar-1 statement of the subject in voice 0."""
     return EntrySpec(
         bar=bar, local_key=local_key, lead_voice=lead_voice, treatment=treatment,
-        register=register if register is not None else {0: (60, 84), 1: (36, 60)},
+        register=register if register is not None else {0: (60, 84), 1: (36, 60)},  # lawcheck: L029 test-fixture default, not a composed musical decision -- no draw exists for a DTO builder
         delay=delay, entry_bars=entry_bars,
         octaves=octaves if octaves is not None else {0: [0], 1: [0]},
     )
@@ -183,7 +185,7 @@ def a_episode_spec(
         fragmentation_schedule=fragmentation_schedule,
         transform_schedule=transform_schedule,
         follower_transform_schedule=follower_transform_schedule,
-        register=register if register is not None else {0: (60, 84), 1: (36, 60)},
+        register=register if register is not None else {0: (60, 84), 1: (36, 60)},  # lawcheck: L029 test-fixture default, not a composed musical decision -- no draw exists for a DTO builder
         opening_octave=opening_octave if opening_octave is not None else {0: 5, 1: 3},
         pl_offset=pl_offset, exchange_at=exchange_at,
         target_pitch_level=target_pitch_level,
@@ -319,7 +321,7 @@ def a_brief(
         answer_key_path=answer_key_path, archetype=archetype, metre=metre,
         voice_count=voice_count, subject_length_bars=subject_length_bars,
         inversion_distances=(
-            inversion_distances if inversion_distances is not None else [7]
+            inversion_distances if inversion_distances is not None else [7]  # lawcheck: L029 test-fixture default, not a composed musical decision -- no draw exists for a DTO builder
         ),
         stretto=stretto, opening_degree=opening_degree,
         harmonic_rhythm=harmonic_rhythm, scope=scope, opening_octave=opening_octave,

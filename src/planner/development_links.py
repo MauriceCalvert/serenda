@@ -35,9 +35,9 @@ import yaml
 
 from axis_draw.axis_hull import simplex_weights
 from common.constants import HULL_BLEND_K, HULL_MAX_WEIGHT
-from common.constants_root import _ROOT
+from common.constants import MINED_DIR
 
-_MINED: Path = _ROOT / "data" / "mined"
+_MINED: Path = MINED_DIR
 _TABLE: str = "entry_spacing.yaml"
 _EXPOSITION: str = "exposition"
 

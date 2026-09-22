@@ -15,7 +15,13 @@ from annotation.model import Annotation, Mark, Span, LAYER_TONAL
 # (matches python_functions = check_*) as a bogus test.
 from annotation.validate import assert_annotation_valid
 from annotation.validate import check_annotation as _check
-from tests.annotation_build_test import _annotation, _brief, _plan
+from tests.annotation_build_test import (
+    _APPROACH_BAR_TWO,
+    _annotation,
+    _brief,
+    _graded_plan,
+    _plan,
+)
 
 
 def _replace_mark(ann: Annotation, predicate, **changes) -> Annotation:
@@ -30,6 +36,14 @@ class CheckValidatorAccepts:
         ann = _annotation()
         assert _check(annotation=ann, plan=_plan(), brief=_brief()) == []
         assert_annotation_valid(annotation=ann, plan=_plan(), brief=_brief())
+
+    def check_a_graded_seam_pivot_is_accepted(self) -> None:
+        """The control for the seam-label rejects below: the builder's own graded mark on the
+        approach grid passes, so a reject there is the label's fault, not the fixture's."""
+        plan = _graded_plan(bar_two=_APPROACH_BAR_TWO)
+        ann = _annotation(plan=plan)
+        assert "Mod G (approach V/II->V/V)" in [m.text for m in ann.marks]
+        assert _check(annotation=ann, plan=plan, brief=_brief()) == []
 
 
 class CheckValidatorRejects:
@@ -57,6 +71,24 @@ class CheckValidatorRejects:
         assert any("interior cadence" in v and "V/V" in v for v in violations), (
             "a Mod carrying an interior-cadence numeral no seam pivot realises must be rejected"
         )
+
+    @pytest.mark.parametrize("label", [
+        "light V/V",            # the grade is wrong: the grid realises an approach
+        "approach V/V",         # the numerals are wrong: the approach's V/II is dropped
+        "V/II->V/V",            # the grade word is missing
+    ])
+    def check_rejects_a_seam_label_the_graded_pivot_does_not_realise(self, label: str) -> None:
+        """The grid stamps an APPROACH into G (fingerprints W3); a `Mod G` pivot that names another
+        grade, another chain or no grade at all must be refused -- grade word and numerals are
+        both checked against `tonal.seam_pivots`."""
+        plan = _graded_plan(bar_two=_APPROACH_BAR_TWO)
+        ann = _replace_mark(
+            _annotation(plan=plan),
+            lambda m: m.layer == LAYER_TONAL and m.text.startswith("Mod G"),
+            text=f"Mod G ({label})",
+        )
+        violations = _check(annotation=ann, plan=plan, brief=_brief())
+        assert any("interior cadence" in v and label in v for v in violations), violations
 
     def check_rejects_pac_where_the_plan_has_a_half_cadence(self) -> None:
         # The plan closes bar 7 with a PAC; relabel the mark HC -> the plan

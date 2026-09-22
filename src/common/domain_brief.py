@@ -217,6 +217,13 @@ class ResolvedBrief:
     # THAT, never on this one, so naming the invention's grammar here cannot route its metre
     # through the inventions cell pool.
     device_grammar:         str = ""
+    # The corpus SLICE whose mined interior-cadence table (data/mined/<slice>/interior_cadence.yaml)
+    # grades each interior key seam (fingerprints W3, planner.seam_grade_draw): its own slice where
+    # that slice's evidence suffices, otherwise the `inventions` table as a DECLARED PROXY (charter
+    # S5.1 item 8; "suffices" = no single work holds more than half the cleaned rows, enforced by the
+    # loader). Read from the genre YAML `cadence_vocabulary:` through `brief_slice.slice_name`, which
+    # refuses a path. "" alongside `confirm_key_seams` is REFUSED at the draw (L021: no default slice).
+    cadence_vocabulary:     str = ""
     # The corpus slice whose model plans (`data/models/<slice>/`) and promoted grammar
     # (`data/grammars/<slice>/`) a Form follows, named by the genre YAML's `plan_models:` (M010:
     # membership is DATA, never a genre name in code). The solo line follows ONE of its models per

@@ -202,3 +202,23 @@ and sinfonia all declare `device_grammar: inventions`; the duetto's and sinfonia
 PROXIES (ruling 2026-09-18) until their own grammars are promoted, named rather than defaulted so
 the line to change is visible. A genre on the imitative Form that declares none is REFUSED at
 plan time (L021: no default slice).
+
+## `cadence_vocabulary:` -- which table grades a key seam
+
+`confirm_key_seams: true` voices each interior key arrival with an elided applied-dominant pivot.
+**`cadence_vocabulary:`** names the corpus slice whose `data/mined/<slice>/interior_cadence.yaml`
+GRADES that pivot (fingerprints W3, `planner/seam_grade_draw.py`): one draw per interior arrival,
+from the table's `cleaned.by_station` row for the journey station the arrival sits at, mapped to
+`light` / `approach` / `dwell` / `deceptive` (PAC -> approach; IAC and plagal -> light; HC and
+Phrygian -> dwell; an empty station takes the `light` floor). One folder name, never a path
+(`brief_slice.slice_name` refuses `/`, `\`, `.` and `..`).
+
+A genre grades from its OWN slice where that slice's evidence suffices, and otherwise borrows the
+`inventions` table as a proxy DECLARED in its genre file (charter `algorithmic_fingerprints.md`
+S5.1 item 8). "Suffices" is the bound the loader enforces: no single work holds more than half of
+the table's cleaned rows, because what corrupts a categorical mix is one piece dominating it. The
+invention declares `inventions` (BWV 781 holds 2 of 9) and the sinfonia `sinfonias` (BWV 796 and
+797 hold 4 of 19 each); the duetto declares `inventions` as a proxy, because BWV 803 holds 17 of
+the duetti's 25 rows and the loader refuses that table. An imitative genre that sets
+`confirm_key_seams` and declares none is REFUSED at the draw (L021: no default slice). The preludes
+do not read this key yet (their seams are the prelude arm's, still to build).

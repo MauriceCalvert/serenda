@@ -40,9 +40,9 @@ from pathlib import Path
 
 import yaml
 
-from common.constants_root import _ROOT
+from common.constants import MINED_DIR
 
-GRAMMAR_PATH: Path = _ROOT / "data" / "mined" / "sinfonias" / "weave_grammar.yaml"
+GRAMMAR_PATH: Path = MINED_DIR / "sinfonias" / "weave_grammar.yaml"
 
 # The mined roles are named by tessitura. A `WeaveComplex`'s register position 0 is the TOP voice
 # and a rising index is a lower one (`weave_complex.WeaveComplex`), so the three role names index

@@ -9,7 +9,7 @@ defined here -- edit the owning sibling, not this facade. Grouped by theme for
 navigation; the sibling module's own comment blocks carry each constant's
 rationale.
 """
-from common.constants_root import _ROOT
+from common.constants_root import _ROOT, MINED_DIR
 
 from common.constants_duration import (
     VALID_DURATIONS,
@@ -76,11 +76,13 @@ from common.constants_form import (
     DOMINANT_PREP_BARS_INTERMEDIATE,
     EPISODE_DRIFT_CAP_DIATONIC,
     HARMONIC_FUNCTIONS,
+    JOURNEY_STATIONS,
     MELODY_HEAD_COMPOSERS,
     MELODY_HEAD_COMPOSERS_DEFAULT,
     MELODY_HEAD_VOCAB_DIR,
     MIN_EPISODE_BARS,
     MIN_ZONE_SKELETON_NOTES,
+    SEAM_GRADES,
     SEED_FORM_LINK_SALT,
     SEED_FORM_PILE_SALT,
     SEED_FORM_SPAN_SALT,
@@ -130,6 +132,7 @@ from common.constants_cadence import (
     CADENCE_VARIANT_MAX,
     CADENCE_VOICING_OCTAVE,
     CADENCE_VOICING_TENTH,
+    CORPUS_CADENCE_TYPES,
     CADENCE_WEIGHT_BARS,
     CADENCE_WEIGHT_COMMA,
     CADENCE_WEIGHT_FULL,
@@ -293,6 +296,7 @@ from common.constants_planner_axes import (
     SEED_AXIS_CLOSE_LENGTH_SALT,
     SEED_AXIS_HULL_SALT,
     SEED_AXIS_REGISTER_SALT,
+    SEED_AXIS_SEAM_GRADE_SALT,
     SEED_REG_APEX_SALT,
     SEED_REG_GATHER_SALT,
     SEED_REG_HOME_SALT,

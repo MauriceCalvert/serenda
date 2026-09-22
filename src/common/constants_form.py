@@ -23,6 +23,15 @@ HARMONIC_FUNCTIONS: frozenset[str] = frozenset({"T", "PD", "D"})
 DOMINANT_PREP_BARS_FINAL: int = 2
 DOMINANT_PREP_BARS_INTERMEDIATE: int = 1
 
+# The SEAM GRADES (fingerprints W3, fingerprints_w3_seams.md S2.1): how the bar before an interior
+# key arrival approaches it. `light` = the elided V/incoming on the last outgoing half (the pivot
+# as it stood before W3); `approach` = V of the incoming key's dominant, then V/incoming, over the
+# outgoing bar's two halves; `dwell` = V/incoming held across the whole outgoing bar, the elided
+# half-cadence feel; `deceptive` = the arrival itself turned aside. Drawn per seam from a slice's
+# mined interior-cadence table (planner.seam_grade_draw); the ORDER is the draw's iteration order,
+# so a re-mine that reorders tied counts cannot change a draw.
+SEAM_GRADES: tuple[str, ...] = ("light", "approach", "dwell", "deceptive")
+
 # Minimum renderable episode length, in bars. With harmonic_rhythm=bar a 1-bar
 # episode has a single grid slot = one knot, but the episode joint-solver needs
 # >= 2 knots (two points to interpolate the directed line between), so the
@@ -131,6 +140,14 @@ SEED_FORM_SPAN_SALT: int = 479
 # A same-key D.sequence panel's per-unit step draw (W6 section 3.1), one stream per episode
 # (salted further by the episode's index), apart from its model's root walk (433).
 SEED_EPISODE_SEQUENCE_SALT: int = 467
+
+# The four journey STATIONS, the closed set S0's key-journey measure reports against
+# (`analysis.form.journey_stations`) and the planner reads off its own planned journey
+# (`planner.development_stations`). `middle` is the residue, so every bar of every movement gets a
+# station. Homed here, not in the analysis package, because the planner may not import `analysis`
+# (A009) and one closed set may not have two homes (A007). Named JOURNEY_ because
+# `analysis.harmony.journey_mine.STATIONS` is a DIFFERENT closed set (the harmonic functions).
+JOURNEY_STATIONS: tuple[str, ...] = ("exposition", "middle", "far_point", "return")
 
 # The answer's per-note diatonic transposition (counterpoint.answer): a fifth up (the real answer, and a tonal
 # answer's tonic-region notes) or a fourth up (a tonal answer's dominant-region head notes), and the exact semitones

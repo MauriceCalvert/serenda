@@ -33,13 +33,13 @@ from pathlib import Path
 
 import yaml
 
-from common.constants_root import _ROOT
+from common.constants import MINED_DIR
 from planner.journey_mode_balance import keeps_home_mode_dominant
 from planner.key_planner_journey_shape import HISTORICAL_SHAPE, JourneyShape
 from planner.key_journey_resolver import ROMAN_OFFSETS
 
 INVENTION_JOURNEY_PATH: Path = (
-    _ROOT / "data" / "mined" / "inventions" / "invention_journey.yaml"
+    MINED_DIR / "inventions" / "invention_journey.yaml"
 )
 # The corpus-typical development length: the retired genre lists were 3 areas, and the mined
 # itineraries collapse to ~2-3 non-tonic areas. The draw enumerates this length and one shorter,

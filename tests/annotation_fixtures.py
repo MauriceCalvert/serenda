@@ -63,12 +63,14 @@ def sample_scores() -> PieceScores:
     )
 
 
-def build_sample_annotation() -> Annotation:
+def build_sample_annotation(*, plan: FormalPlan | None = None) -> Annotation:
+    """The sample annotation, built from *plan* (default `sample_plan()`) -- a fixture that bends
+    only the grid (the W3 seam-grade pivots) passes its own plan and keeps everything else."""
     brief = sample_brief()
     notes = [a_note(pitch=72, onset=_f(0), voice=0), a_note(pitch=48, onset=_f(0), voice=1)]
     prov = Provenance(seed=13, gen_commit="4d0219a", brief_hash=brief_hash(brief),
                       date="MMXXVI-07-08")
     return build_annotation(
-        plan=sample_plan(), brief=brief, scores=sample_scores(), notes=notes,
-        tempo_bpm=96, span_marks=(), provenance=prov,
+        plan=sample_plan() if plan is None else plan, brief=brief, scores=sample_scores(),
+        notes=notes, tempo_bpm=96, span_marks=(), provenance=prov,
     )

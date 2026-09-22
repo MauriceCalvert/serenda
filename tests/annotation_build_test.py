@@ -6,11 +6,15 @@ tests.annotation_fixtures (lifted for M008, finding #0168) and is reused by the
 validator's reject fixtures.
 """
 
+import dataclasses
+from fractions import Fraction
+
 from annotation.model import (
     LAYER_TEXTURAL,
     LAYER_THEMATIC,
     LAYER_TONAL,
 )
+from common.domain import FormalPlan, HarmonicSlot
 from common.testing.dto_builders import (
     a_arc,
     a_grid,
@@ -23,6 +27,43 @@ from tests.annotation_fixtures import (
     sample_brief as _brief,
     sample_plan as _plan,
 )
+
+
+def _half(*, start: Fraction, numeral: str, grade: str = "", key: str = "C") -> HarmonicSlot:
+    """One half-bar slot of an episode bar, as a W3 seam stamp leaves it: a secondary dominant
+    (function D) carrying the stamp's grade, or an ungraded slot when *grade* is ""."""
+    return a_slot(start=start, end=start + _f(1, 2), local_key=key, function="D",
+                  numeral=numeral, seam_grade=grade)
+
+
+def _graded_plan(*, bar_two: tuple[HarmonicSlot, ...]) -> FormalPlan:
+    """The sample plan (C@1 G@3 Am@5 C@7) with bar 2 -- the episode bar before the G arrival --
+    replaced by *bar_two*, the halves a seam stamp wrote; every other slot is the sample grid."""
+    return dataclasses.replace(_plan(), harmonic_grid=a_grid(slots=(
+        a_slot(start=_f(0), end=_f(1), local_key="C"),
+        *bar_two,
+        a_slot(start=_f(2), end=_f(4), local_key="G", numeral="V"),
+        a_slot(start=_f(4), end=_f(6), local_key="Am", numeral="i"),
+        a_slot(start=_f(6), end=_f(8), local_key="C", numeral="I"),
+    )))
+
+
+# The W3 approach into G: V/II on the first half, V/V on the last (fingerprints_w3_seams.md S3.2).
+_APPROACH_BAR_TWO: tuple[HarmonicSlot, ...] = (
+    _half(start=_f(1), numeral="V/II", grade="approach"),
+    _half(start=_f(3, 2), numeral="V/V", grade="approach"),
+)
+
+
+def _mods(*, plan: FormalPlan, key_areas: tuple[tuple[int, str], ...] | None = None) -> list[str]:
+    """The Tonal `Mod` marks the builder derives from *plan* (its own key areas unless given)."""
+    from annotation.build_running import build_marks_spans
+    from annotation.tonal import key_area_timeline
+    marks, _spans = build_marks_spans(
+        plan=plan, brief=_brief(), notes=[], span_marks=(),
+        key_areas=key_areas if key_areas is not None else key_area_timeline(plan, _brief()),
+    )
+    return [m.text for m in marks if m.layer == LAYER_TONAL and m.text.startswith("Mod ")]
 
 
 class CheckHeader:
@@ -148,3 +189,55 @@ class CheckRunning:
         _m2, spans2 = build_marks_spans(
             plan=plan, brief=brief, notes=[lead], span_marks=(), key_areas=ka)
         assert not any(s.text == "Vordersatz" for s in spans2), "no fill -> no Vordersatz"
+
+
+class CheckSeamPivotText:
+    """The `Mod X (...)` pivot text a W3 seam grade writes (fingerprints_w3_seams.md, annotation.md
+    S5): `{grade} {numerals}` -- the chain ONE stamp wrote, walked back over the adjacent slots of
+    the same grade in the same local key, equal neighbours deduplicated, joined `->` -- and the bare
+    numeral for a pivot no grade touched."""
+
+    def check_approach_reads_its_grade_and_both_numerals(self) -> None:
+        mods: list[str] = _mods(plan=_graded_plan(bar_two=_APPROACH_BAR_TWO))
+        assert mods == ["Mod G (approach V/II->V/V)", "Mod Am", "Mod C"], mods
+
+    def check_dwell_deduplicates_its_repeated_numeral(self) -> None:
+        plan: FormalPlan = _graded_plan(bar_two=(
+            _half(start=_f(1), numeral="V/V", grade="dwell"),
+            _half(start=_f(3, 2), numeral="V/V", grade="dwell"),
+        ))
+        assert _mods(plan=plan)[0] == "Mod G (dwell V/V)", _mods(plan=plan)
+
+    def check_an_ungraded_pivot_reads_the_bare_numeral(self) -> None:
+        # D10: a pivot no grade touched (the prelude's seams until its arm lands) is unchanged.
+        plan: FormalPlan = _graded_plan(bar_two=(
+            _half(start=_f(1), numeral="I"),
+            _half(start=_f(3, 2), numeral="V/V"),
+        ))
+        assert _mods(plan=plan)[0] == "Mod G (V/V)", _mods(plan=plan)
+
+    def check_the_walk_back_skips_an_ungraded_applied_dominant(self) -> None:
+        """A sequence's own V/V, ungraded and ADJACENT to a light C->Am stamp, is not the stamp's:
+        a walk-back that took every same-key `V/x` would read `light V/V->V/vi`."""
+        plan: FormalPlan = dataclasses.replace(_plan(), harmonic_grid=a_grid(slots=(
+            a_slot(start=_f(0), end=_f(3), local_key="C"),
+            _half(start=_f(3), numeral="V/V"),
+            _half(start=_f(7, 2), numeral="V/vi", grade="light"),
+            a_slot(start=_f(4), end=_f(8), local_key="Am", numeral="i"),
+        )))
+        mods: list[str] = _mods(plan=plan, key_areas=((1, "C"), (5, "Am")))
+        assert mods == ["Mod Am (light V/vi)"], mods
+
+    def check_the_walk_back_stops_at_the_previous_seams_key(self) -> None:
+        """Two approach stamps back to back (a one-bar G area): each seam reads its own chain,
+        because the stamp never re-keys -- a walk-back blind to the local key would run the C->G
+        stamp into the G->D one and read `approach V/II->V/V->V/II->V/V` at bar 4."""
+        plan: FormalPlan = dataclasses.replace(_plan(), harmonic_grid=a_grid(slots=(
+            a_slot(start=_f(0), end=_f(1), local_key="C"),
+            *_APPROACH_BAR_TWO,
+            _half(start=_f(2), numeral="V/II", grade="approach", key="G"),
+            _half(start=_f(5, 2), numeral="V/V", grade="approach", key="G"),
+            a_slot(start=_f(3), end=_f(8), local_key="D"),
+        )))
+        mods: list[str] = _mods(plan=plan, key_areas=((1, "C"), (3, "G"), (4, "D")))
+        assert mods == ["Mod G (approach V/II->V/V)", "Mod D (approach V/II->V/V)"], mods

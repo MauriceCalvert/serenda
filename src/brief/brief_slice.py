@@ -1,8 +1,8 @@
 """Validate a genre key that names a corpus SLICE (a single folder under `data/`).
 
 M010 keeps slice membership in data, so several genre keys carry a slice name that is then used
-as a PATH COMPONENT (`subject_length_source`, `device_grammar`, and the register/model slices as
-they move here). A path component must refuse `/`, `\\`, `.` and `..` EXPLICITLY -- testing
+as a PATH COMPONENT (`subject_length_source`, `device_grammar`, `cadence_vocabulary`, and the
+register/model slices as they move here). A path component must refuse `/`, `\\`, `.` and `..` EXPLICITLY -- testing
 `os.sep` alone is not enough, because on Windows `os.sep` is the backslash only and a
 forward-slashed `../` traversal would escape (CLAUDE.md, Coding).
 

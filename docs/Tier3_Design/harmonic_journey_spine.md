@@ -125,6 +125,10 @@ stamping from the **phase itinerary** rather than from a local root-motion heuri
   a drawn minority of seams (~1 in 5)**, most seams pivoting obliquely. Ear-gated (the operator asked
   for an audible pivot at key switches — the tension between "subtle/Bach-sparse" and "audible at every
   switch" is his call), so held; but the corpus says every-seam is too much.
+  [2026-09-23: fingerprints W3 does NOT reconcile this. Its `light` floor still pivots every
+  imitative seam that no cadence joins, and its `approach` and `dwell` grades weigh more. #0439
+  measured Bach ending a seam's approach on V/incoming in 8/57 seams (3/29 settled). The
+  contradiction stays open for the ear (`fingerprints_w3_seams.md` §2.1).]
 
 ---
 
@@ -230,6 +234,11 @@ cadence.
 Audible modulation = a departure **confirmed by a cadence**. The confirmation layer is switched off
 for continuous genres; root cause and fix are in
 [`interior_cadence_confirmation.md`](interior_cadence_confirmation.md).
+[Cross-link, 2026-09-23: that fix is the elided seam pivot. Since fingerprints W3
+([`fingerprints_w3_seams.md`](../Tier4_Specs/fingerprints_w3_seams.md)) each imitative seam's
+pivot draws a GRADE from the genre's mined interior-cadence table: `light`, `approach` or `dwell`.
+Since #0490 this invention's own arrivals are mostly confirmed by carried interior cadences, so a
+re-run of this measurement reads a different piece.]
 
 ---
 

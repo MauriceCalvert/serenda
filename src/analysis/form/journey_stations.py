@@ -23,8 +23,9 @@ from dataclasses import dataclass
 from analysis.harmony.journey_mine import parse_key
 from theory.fifths import fifths_distance_pc
 
-# The closed set. `middle` is the residue, so every bar of every movement gets a station.
-STATIONS: tuple[str, ...] = ("exposition", "middle", "far_point", "return")
+# The closed set is `common.constants.JOURNEY_STATIONS` (`middle` is the residue, so every bar of
+# every movement gets a station), homed there because the planner reads the same four stations off
+# its own journey (`planner.development_stations`) and may not import `analysis`.
 
 
 @dataclass(frozen=True)

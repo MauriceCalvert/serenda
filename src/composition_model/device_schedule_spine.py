@@ -12,6 +12,7 @@ places the key journey across those seams. Deterministic in the seed, so `plan_s
 `build_spans` derive the same boundaries and their two tilings stay in lock-step (A005).
 """
 from __future__ import annotations
+from common.constants import MINED_DIR
 
 from pathlib import Path
 
@@ -27,7 +28,7 @@ from planner.journey_vocabulary import load_journey_vocabulary
 # The mined journey-vocabulary root (the planned-spine alphabet), keyed by schedule_type. Path
 # built from this file's location -- composition_model must not import analysis (A009), which owns
 # data/ generation. A schedule_type ships its journey at data/mined/<schedule_type>/*_journey.yaml.
-_MINED_ROOT: Path = Path(__file__).resolve().parents[2] / "data" / "mined"
+_MINED_ROOT: Path = MINED_DIR
 
 
 def journey_vocab_path(*, schedule_type: str) -> "Path | None":

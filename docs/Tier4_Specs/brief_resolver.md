@@ -68,6 +68,23 @@ script), and it now also carries a `theme_entry_*` series — the corpus's own h
 distance. **The loader reads `bars:` and nothing else**, and `bars:` still counts only the onset
 measurements, so the draw is unchanged.
 
+**Slice-valued keys.** Several genre keys name a corpus SLICE, one folder under `data/`, that a
+reader later uses as a PATH COMPONENT. Each is read through `brief_slice.slice_name(merged=, key=)`,
+the one home of the rule. It refuses `/`, `\`, `.` and `..` explicitly, with an `AssertionError`
+naming the key. It returns `""` when the genre names none; the reader that needs the slice refuses an
+empty one (L021: no default slice).
+
+| key | `ResolvedBrief` field | read by | refused empty when |
+|---|---|---|---|
+| `subject_length_source` | (drives the draw above) | `brief_resolver_subject_length` | — (no source: the genre's own length) |
+| `device_grammar` | `device_grammar` | the imitative Form's development walk (`planner.development_grammar`; fingerprints W1) | an imitative genre plans its development |
+| `cadence_vocabulary` | `cadence_vocabulary` | the W3 seam-grade draw (`planner.seam_grade_draw`: `data/mined/<slice>/interior_cadence.yaml`) | a genre sets `confirm_key_seams` |
+
+The W1 session never registered `device_grammar` here. Both keys are in `brief_keys._READ_BY_RESOLVER`,
+and `grammar.md`'s genre block and `data/genres/_readme.md` document them. A `cadence_vocabulary`
+whose table fails W3's evidence bound (no single work may hold more than half of the cleaned rows)
+resolves fine. It is refused at the draw, which names the proxy to declare.
+
 After overlay, the following fields are available:
 `metre`, `voice_count`, `subject_length_bars`, `inversion_distances`,
 `stretto`, `opening_degree`, `harmonic_rhythm`, `scope`,
