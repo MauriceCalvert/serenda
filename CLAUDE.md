@@ -202,7 +202,13 @@ Commands: `workflow/runbook.md`. After completing code changes you MUST:
    for audition — drive `error_count` to zero before anything else. Only an error-clean surface
    proceeds. (The generator still renders a faulty surface for *diagnosis* per D015/L030; rendering
    it is not auditioning it.)
-3. **Run the Bob → Chaz checkpoint** on the error-clean piece. Bob first (perceptual only), then
+3. **A fix that IMPROVES under 2% of notes is not worth the bother (E011).** Screen it first and
+   cheaply: compose the same seeds before and after in the same checkout (the patch recipe in
+   `git_sop.md`; never `git stash` in a worktree) and diff the `.note` files. **Under 2% MOVED,
+   revert** — nothing unmoved can have improved — *"we're writing music not splitting statistical
+   hairs"* (2026-09-22). At or above, the screen has proved nothing and the ear still decides.
+   Every gate can be green while three pieces in six are bit-identical.
+4. **Run the Bob → Chaz checkpoint** on the error-clean piece. Bob first (perceptual only), then
    Chaz (architectural only). Never mix the two vocabularies. If Bob is not happy it is not fit to
    audition — fix and iterate. **BOB IS THE GATE** (operator ruling 2026-09-21: *"for everything
    that needs my ear, i delegate to bob"*): his pass RELEASES the change and his refusal ENDS it.
@@ -210,11 +216,11 @@ Commands: `workflow/runbook.md`. After completing code changes you MUST:
    **Except where Bob cannot take the measurement** — he reads NOTES, so timbre, mix balance and
    felt tempo are outside him. Build those to the measurement, deliver the render to
    `d:\downloads\serenda\` anyway, and carry on; he vetoes asynchronously.
-4. **Log it** — `.venv\Scripts\python.exe workflow\tools\log.py "Short title"` (body on stdin), never
+5. **Log it** — `.venv\Scripts\python.exe workflow\tools\log.py "Short title"` (body on stdin), never
    the bare `log.cmd` from a tool shell (Environment/Shell).
-5. **If it closes a finding**, flip `disposition` to `implemented` and append `## Resolution`
+6. **If it closes a finding**, flip `disposition` to `implemented` and append `## Resolution`
    in the same commit.
-6. **Ask the operator for approval to commit** — the 2026-07-03 ruling, unchanged. Delegating the
+7. **Ask the operator for approval to commit** — the 2026-07-03 ruling, unchanged. Delegating the
    EAR to Bob did not delegate the COMMIT: a clean Bob read releases the music, not the tree.
 
 ## Coding

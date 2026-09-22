@@ -67,6 +67,13 @@ and the code until you can.
 - A **surprising** compose/check result (per the one rule).
 - Catching yourself reaching for a generation *knob* (seat, band, clamp, octave
   count, weight) to make a reported fault go away.
+- **A change that IMPROVES less than 2% of notes — E011.** The improvement is the ear's, but
+  the cheap screen is not: compose the same seeds before and after in the same checkout (the
+  patch recipe, never `git stash` in a worktree) and diff the `.note` files. A change cannot
+  improve a note it does not move, so **under 2% MOVED it is refuted outright** and never
+  reaches the ear; at or above, the screen has said nothing and Bob still decides. Take it
+  before reporting a metric gain, not after someone asks. Three of six pieces bit-identical is
+  not a small win, it is no win, and every gate can be green while it is true.
 
 When a stop fires, the correct output is a written diagnosis and a question to the
 operator — **"I don't understand X yet"** or **"the analysis says this is hard
