@@ -1,0 +1,11 @@
+## 2026-09-23 (01:46) — W4 imitative arm: beat-level octaves built, calibrated exactly against Bach, released as ruled -- Bob's fault is the strong-beat clause the kind does not cover
+
+**Fingerprints W4, imitative arm: beat-level octaves -- built, confirmed on every prediction, released as ruled.**
+
+Built (session S4, unattended /goal, charter 5.1 item 1 decoupled it from the n-voice S1.0): the `beat_octaves` WARNING kind (checker.piece_checker_beat_octaves, one predicate, one beat model = theory.metre.beat_length); priced, never vetoed, in the joint pair solve (beat_octave_term through the DP backpointers, every beat attacked or sustained across) and in the certified carriers' ranking (on the pair actually seated); forbidden in the subject solver's legal set (law_beat_octaves; certify/pair gates unchanged); HC7 retired; the tier lists now a checked partition (surfaced two emitted kinds missing from PIECE_FAULT_KINDS). Ten spec claims refuted before code (charter section 9, R1-R10).
+
+Confirmed (before/after on master fc511092e): calibration exact against Bach (10 over 14 inventions = T3's 11 less the refused BWV 779; every other kind unchanged); 0 errors; moves only on priced episode paths; prelude byte-identical; beat_octaves per piece 5->5 / 7->6 / 5->1 / 3->2 / 1->1; compose time unchanged.
+
+Bob (blind, invention C/1000 2-bar): NOT FIT -- strong-beat octave collapse, 20 of 74 main beats. That is W4's goal clause the RULED kind does not address: main-beat octave shares are 31-43 % against Bach's per-work p90 11.8 %. W4 does not worsen it. Released as ruled; the strong-beat clause is recorded OPEN in the charter as the next W4 question, with the subject library's octave-opening entries named as one source (W7's ranking).
+
+Carried: the cello checker-calibration YAML (tool fixed to pass the cello's open strings; regeneration blocked on the cello campaign's own stale upstream artefacts, joins 5.1 item 10's post-rebuild chain); extract_countersubject_streams's 6/4 beat rule (switching moves BWV 859 rows in a table the subject sweep reads -- numbers in the charter, operator's call); pricing _find_path (canons, dance bass -- operator's word). Merge order: after the W7 re-sweep (the subject law, 5.1 item 14).
