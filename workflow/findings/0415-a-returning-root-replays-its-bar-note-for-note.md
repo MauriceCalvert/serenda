@@ -398,3 +398,68 @@ justifications in place and the pre-commit gate green.
    I was one step from recording "the screen refuses 5 of 8" as a property of the screen. It is a
    property of the runner. The real refusal count, measured with `--workers 1`, is the same 5 --
    but for `companion_admits`, an entirely different reason, and that distinction is the finding.
+
+## 2026-09-22, SECOND BUILD: the octave ruling is discharged, and the QUANTIFIER is the defect
+
+The operator ruled an octave is not a leap for this screen, and that Bach be re-measured the same
+way before ours is judged against it. Both are done. **The re-measurement discharges his stated
+risk: the target does not move.**
+
+| Bach, `preludes` slice, 96 movements | leap->leap chord tones | share |
+|---|---|---|
+| counting octaves as leaps (the original) | 15662/16585 | **0.944** |
+| OCTAVE-BLIND (the screen's own classifier) | 14160/15021 | **0.943** |
+
+So only 1564 of 16585 leap-bounded notes involved an octave, and they were chord tones at the same
+rate. The comparison stays like for like, and `tools/probe_skip_chordtone.py --bach` now prints
+both readings so it can never drift again.
+
+### The screen rebuilt octave-blind still fails, and the reason is NOT the octave
+
+5 of 8 seeds still refused. The diagnosis, measured per cell against three refusing seeds' real
+grids (`clean_anchors` over every spun chord window):
+
+`prelude C/11`, 42 windows, 15 cells past the metre and interest gates:
+
+| verdict | windows with NO clean anchor | cell |
+|---|---|---|
+| passes | 0 of 42 | `(-7, 7, -7)`, `(7, 1, -7)`, `(7, -7, 7)`, `(-1, -1, -1)`, `(3, -1)` ... |
+| **REJECTED** | **1 of 42** | `(2, 3, -5, 2, 3)` |
+| **REJECTED** | **1 of 42** | `(-3, -1, 1, -2, 2, -1, 1)` |
+| REJECTED | 42 of 42 | `(2, 2, -4, 3, 2)`, `(4, 2, -6, 1, 4, -6, 2, 4, -6, 2, 3)` |
+
+**A genuine arpeggio is thrown out for failing ONE window in forty-two**, while the cells that
+pass are the ones with nothing to judge -- octave snaps and neighbour figures, whose leap-bounded
+set is EMPTY once octaves are excluded, so they pass VACUOUSLY. Seed 16 is the same shape (`2, 3,
+-5, 2, 3` rejected on 5 of 34); seed 13 the same (`(5, -2)` on 1 of 23).
+
+**The quantifier is the defect, not the criterion.** "Every chord must have a clean anchor"
+demands 42/42 where Bach is 0.943, and an all-or-nothing filter over a whole piece necessarily
+selects for cells with the fewest judged notes. Octave-blindness removed the *reward* for octave
+snapping and left the *vacuous pass* untouched.
+
+### What the measurement says the right granularity is
+
+The decision the screen is trying to make is **per statement, not per piece**: `rotation_anchors`
+already chooses which chord tone each statement opens on, freely, among chord tones. For
+`(2, 3, -5, 2, 3)` on seed 11 there is a clean anchor on 41 of 42 chords -- so preferring a clean
+anchor where one exists would state the chord 41 times and simply not on the 42nd, which is what
+0.943 looks like. Rejecting the whole cell for that one chord is the granularity error.
+
+`realizer.spun_seat.clean_anchors` (built, at `237245a7a`) is exactly the function such a
+preference needs, and preferring among anchors is not bending a cell -- it chooses among the chord
+tones the rotation was already free to choose, which is why it is not the 2026-07-13 route.
+
+**It is nevertheless a departure from "screen at the DRAW" and so it is the operator's.** The
+mechanism moves from the cell draw to the anchor rotation; the ruling's principle (screen, never
+bend) is untouched.
+
+### Landed from this pass
+
+- `tools/probe_skip_chordtone.py` reports BOTH readings, and carries
+  `returns_same_pitch_class`. **It also had a live NameError**: the previous commit's L017 rewrite
+  replaced the constant's definition without inserting its import, so the tool raised on import on
+  master. An unasserted string replacement silently did nothing while an asserted one succeeded --
+  the reason every edit in that script now asserts its own match.
+- Not landed: the screen. `237245a7a` holds it; the octave-blind version is not committed because
+  it is refuted by the quantifier, not by the octave rule it implements.

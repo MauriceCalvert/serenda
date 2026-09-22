@@ -39,6 +39,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from analysis.harmony.harmony_rungs import predecessors
+from common.constants import LEAP_OR_STEP_SEMITONES
 from analysis.io.mined_slice import slice_movements
 from common.domain_harmony import HarmonicSlot
 from common.domain_note import Note
@@ -65,9 +66,26 @@ def _class_name(*, into: str, out_of: str) -> str:
     return f"{into}->{out_of}"
 
 
-def _deco_class(*, into: "DecoNote | None", out_of: DecoNote) -> "str | None":
+def returns_same_pitch_class(semitones: "int | None") -> bool:
+    """True iff this melodic move lands on the SAME pitch class -- a whole number of octaves.
+
+    An octave displacement is not a skip to a new harmonic place; it is the same note, higher or
+    lower. #0404's screen is maximised by it -- a figure built of octave snaps keeps every
+    leap-bounded note on whatever chord tone it started from, so it states its chord trivially and
+    always, while a real arpeggio fails on any passing tone it leaps into (operator ruling
+    2026-09-22: do not count an octave as a leap for that test, and re-measure Bach the same way).
+    """
+    return (semitones is not None and semitones != 0
+            and semitones % 12 == 0)  # lawcheck: L028 semitones folded by the octave
+
+
+def _deco_class(*, into: "DecoNote | None", out_of: DecoNote,
+                octave_blind: bool = False) -> "str | None":
     """One Bach note's cell, or None where the corpus abstains (a line end, a doubted
     melodic successor at either end)."""
+    if octave_blind and (returns_same_pitch_class(into.mel_interval if into else None)
+                         or returns_same_pitch_class(out_of.mel_interval)):
+        return None
     if into is None or into.leap_or_step is None or out_of.leap_or_step is None:
         return None
     if into.mel_doubt or out_of.mel_doubt:
@@ -80,7 +98,7 @@ def _step_or_leap(semitones: int) -> str:
     return "step" if abs(semitones) <= _STEP_SEMITONES else "leap"
 
 
-def bach_tallies(*, db: Path) -> dict[str, Counter]:
+def bach_tallies(*, db: Path, octave_blind: bool = False) -> dict[str, Counter]:
     """Per cell of the 2x2: how many of the slice's notes are chord tones of their span."""
     assert db.is_file(), f"corpus DB not found: {db}"
     conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
@@ -98,7 +116,8 @@ def bach_tallies(*, db: Path) -> dict[str, Counter]:
             onset, span, root_pc, quality = spans[index]
             if note.offset >= float(onset) + float(span) - _EPS:
                 continue
-            cell = _deco_class(into=before[note.note_id], out_of=note)
+            cell = _deco_class(into=before[note.note_id], out_of=note,
+                               octave_blind=octave_blind)
             if cell is None:
                 continue
             out[cell][note.pitch_class in chord_pcs(int(root_pc), str(quality))] += 1
@@ -183,6 +202,10 @@ def main(argv: list[str]) -> int:
     if "--bach" in argv:
         db = Path(argv[argv.index("--db") + 1] if "--db" in argv else _DEFAULT_DB)
         for line in report(label=f"Bach {_SLICE}", tallies=bach_tallies(db=db)):
+            print(line)
+        print()
+        for line in report(label=f"Bach {_SLICE} OCTAVE-BLIND (#0404 screen's own classifier)",
+                           tallies=bach_tallies(db=db, octave_blind=True)):
             print(line)
         return 0
     assert len(argv) >= 3, (
