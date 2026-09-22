@@ -26,20 +26,8 @@ Determinism (A005): integer arithmetic over the drawn cell, the grid and the sco
 import logging
 from fractions import Fraction
 
-from common.constants import (
-    BASS_LED_SUPPORT_LIFT,
-    FIGURATION_SUPPORT_CLEARANCE,
-    LEAP_OR_STEP_SEMITONES,
-)
-from common.domain import (
-    FigurationSpec,
-    GestureCell,
-    HarmonicGrid,
-    HarmonicSlot,
-    Instrument,
-    Scoring,
-)
-from theory.harmony_scale import parse_key, scale_pcs
+from common.constants import BASS_LED_SUPPORT_LIFT, FIGURATION_SUPPORT_CLEARANCE
+from common.domain import FigurationSpec, GestureCell, HarmonicGrid, Instrument, Scoring
 from register.skeleton import (
     _root_degree_in_frame,
     key_pos_midi,
@@ -229,111 +217,5 @@ def cell_seats_spans(
                     slot=window.slot, frame_key=spec.from_key,
                     max_offset=max_offset, inst_low=seat_low, inst_high=seat_high,
                 ) or not attacks_at(cell=cell, offset=window.win_start - (bar - 1) * bar_length):
-                    return False
-    return True
-
-
-def _statement_midis(
-    *, cell: GestureCell, anchor_pos: int, key: str,
-) -> list[int]:
-    """One statement's semitone heights: open on *anchor_pos* and walk the cell's signed diatonic
-    intervals LITERALLY -- `spun_cell._cell_positions`, read through the key's scale.
-
-    Built from the scale's within-octave OFFSETS so it is monotone in the diatonic position.
-    `harmony_scale.diatonic_pos_to_midi` takes offsets too, and feeding it absolute pitch classes
-    makes its `pc < root_pc` octave branch fire wrongly -- which corrupts precisely the semitone
-    intervals the leap/step classifier below reads. The absolute octave is irrelevant here: only
-    the intervals and the pitch classes are.
-    """
-    key_pc, mode = parse_key(key)
-    offsets: tuple[int, ...] = tuple((pc - key_pc) % 12 for pc in scale_pcs(key_pc, mode))
-    positions: list[int] = [anchor_pos]
-    for k in range(1, len(cell.durations)):
-        positions.append(
-            positions[-1] + (cell.intervals[k - 1] if k - 1 < len(cell.intervals) else 0))
-    # Every term below is SEMITONES -- 12 per whole octave of the diatonic position, the scale's
-    # within-octave offset, and the key's own pitch class -- so the sum is a semitone height.
-    return [
-        12 * (p // 7) + offsets[p % 7] + key_pc  # lawcheck: L028 all three terms are semitones
-        for p in positions
-    ]
-
-
-def _anchor_states_its_chord(
-    *, cell: GestureCell, anchor_pos: int, key: str, chord_pcs: frozenset[int],
-) -> bool:
-    """True iff every note this statement reaches AND leaves by LEAP is a chord tone (#0404).
-
-    Bach's rule, measured over the 96 preludes the quality table is mined from: a note approached
-    and quitted by a skip is a chord tone **15662/16585 = 0.944**, while one walked into and out of
-    by step is free at **15799/23312 = 0.678**. The +0.266 contrast is the load-bearing number and
-    it is not circular -- the harmony identifier does not choose which notes a line leaps into.
-    Ours, within a statement, is 0.616 pooled over six prelude seeds.
-
-    The classifier is the corpus's own (`tNoteDeco.leap_or_step`, step iff |interval| <= 2
-    semitones), shared through `LEAP_OR_STEP_SEMITONES` so this and `tools/probe_skip_chordtone.py` cannot
-    drift apart. Only INTERIOR notes are judged: the first and last note of a statement are bounded
-    by the neighbouring statement, which is the ROTATION's business and not the cell's -- measured
-    separately at 0.848, much nearer Bach, and not what this screens.
-    """
-    midis: list[int] = _statement_midis(cell=cell, anchor_pos=anchor_pos, key=key)
-    for i in range(1, len(midis) - 1):
-        if abs(midis[i] - midis[i - 1]) <= LEAP_OR_STEP_SEMITONES:
-            continue
-        if abs(midis[i + 1] - midis[i]) <= LEAP_OR_STEP_SEMITONES:
-            continue
-        if midis[i] % 12 not in chord_pcs:  # lawcheck: L028 semitone height to its pitch class
-            return False
-    return True
-
-
-def clean_anchors(*, cell: GestureCell, slot: HarmonicSlot) -> list[int]:
-    """The chord-tone anchors of *slot* from which *cell* states its chord (#0404).
-
-    A statement only ever opens on a chord tone (`spun_cell.rotation_anchors`), so the candidates
-    are the diatonic positions of one octave whose pitch class is in the chord. Which of them the
-    rotation actually takes is the rotation's choice; this says which ones are clean.
-    """
-    key_pc, mode = parse_key(slot.local_key)
-    scale: tuple[int, ...] = scale_pcs(key_pc, mode)
-    return [
-        p for p in range(7)
-        if scale[p] in slot.chord_pcs
-        and _anchor_states_its_chord(
-            cell=cell, anchor_pos=p, key=slot.local_key, chord_pcs=slot.chord_pcs)
-    ]
-
-
-def cell_states_its_chords(
-    *,
-    cell: GestureCell,
-    figurations: list[FigurationSpec],
-    harmonic_grid: HarmonicGrid,
-    bar_length: Fraction,
-) -> bool:
-    """True iff EVERY chord window this cell will be spun over has at least one anchor from which
-    the cell states it -- the #0404/#0415 SCREEN (operator ruling 2026-09-22).
-
-    **A screen, never a re-fit.** The cell's notes are not touched: a cell that cannot state some
-    chord from any anchor is REJECTED at the draw and another is drawn. Bending a drawn cell onto
-    its chord is the 2026-07-13 route the operator set aside and re-refused -- it flattened the
-    subject into a chord-tone arpeggio and, spun fast, collided adjacent notes into a stutter.
-
-    **A FEASIBILITY test, deliberately, and this is the load-bearing choice.** The anchor is free:
-    `rotation_anchors` picks which chord tone each statement opens on, so one anchor failing does
-    not condemn the cell. Demanding that EVERY anchor be clean is stricter than Bach's own 0.944
-    and was measured to collapse the pool to a single metre-fitting cell; demanding ONE per chord
-    leaves 3 to 5 of the 5 to 9 that already pass the metre and interest gates, on every seed
-    measured. The same shape as `cell_seats_spans` above, which asks whether the cell seats on
-    every spun bar rather than how well.
-
-    Non-spun specs carry no cell and are skipped, exactly as the seat gate skips them.
-    """
-    for spec in figurations:
-        if spec.spun_cell is None:
-            continue
-        for bar in range(spec.start_bar, spec.start_bar + spec.bars):
-            for window in bar_windows(bar=bar, bar_length=bar_length, grid=harmonic_grid):
-                if not clean_anchors(cell=cell, slot=window.slot):
                     return False
     return True

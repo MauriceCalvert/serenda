@@ -628,6 +628,8 @@ No repro, no id, and it is nobody's finding: recorded here so the next session t
 
 ## Master ships RED TESTS on purpose — know which, or you will think you broke them
 
+**CORRECTED 2026-09-22: the count is 15, not 14.** `tests/prelude_cell_pool_test.py::check_every_pool_cell_is_a_row_of_the_staged_slice_vocabulary` is red on master too, and it is NOT deliberate -- it reports a genuinely stale figure pool (see *"THE PRELUDE FIGURE POOL IS 81% STALE"* below). It was measured twice by two sessions as 14 because both counted only the two `solo_line_*` files.
+
 Recorded 2026-09-22 because a session that runs these will otherwise spend an hour bisecting its
 own innocent branch. **None of these is a regression and none may be made green by editing the
 test.**
@@ -690,6 +692,43 @@ morning. It is **#0526**, it is `implemented`, and the measurement moved into th
 it belongs — including the population half this entry never had: **all six denials are the
 exhibition's PILE**, `arrival`/`pile`/`trade` in three consecutive bars, never a cadence and
 never the recap. Read the finding, not this.
+
+## THE PRELUDE FIGURE POOL IS 81% STALE AGAINST THE REBUILT CORPUS -- and its test is an UNREGISTERED red
+
+Surfaced 2026-09-22 while gating #0404/#0415, and carried rather than filed. **It is not that
+session's defect and it is bigger than it.**
+
+`tests/prelude_cell_pool_test.py::check_every_pool_cell_is_a_row_of_the_staged_slice_vocabulary`
+**fails on master**, and it is NOT one of the 14 deliberate reds registered above -- that register
+names `solo_line_line_test` (11) and `solo_line_weave_test` (3) and nothing else. The count on
+master is **15**, not 14. Corrected in the register below.
+
+**What it is reporting is true and load-bearing:**
+
+| | cells | corpus derivation stamp |
+|---|---|---|
+| `data/grammars/device_schedule/motion_preludes_cells.yaml` (the LIVE pool) | **37** | `2026-08-03T17:58:17` |
+| `data/mined/preludes/cell_vocabulary.yaml` (the staged slice it was promoted from) | **21** | `2026-09-21T16:14:30` |
+
+The pool records `population: {slice: preludes, source: cell_vocabulary.yaml, vocabulary_cells: 46}`
+-- so the vocabulary held **46** cells when the pool was promoted and holds **21** now. The
+re-mine against the rebuilt `canonical.db` more than halved it, and the pool was never re-promoted.
+
+**30 of the pool's 37 cells are not rows of the live vocabulary at all** (checked by
+`(intervals, durations, catalog_number, ordinal)`, the test's own key): BWV 999, 850, 872, 939,
+855, 865 among them. So **every prelude and prelude_arch composed today draws its figure from a
+pool four fifths of which the current corpus mine does not produce.** The music is not thereby
+wrong -- those cells were mined from Bach at some point -- but the provenance claim
+`motion_preludes_cells.yaml` makes about itself is false, and the pool is not what its slice says.
+
+**Why it is not fixed here.** Re-promoting is `tools/corpus/build_prelude_cells.py --slice
+preludes` from the main checkout against the corpus DB, and it would change the drawn figure of
+every prelude. That is ear-gated, and it is a different change from the one in flight.
+
+**It bears on #0404/#0415 and on anything that measures the pool.** Every variety and survivor
+count taken against `motion_preludes_cells.yaml` -- including this session's -- describes the
+live, stale pool. That is the right thing to measure for behaviour, and the wrong thing to quote
+as "the preludes slice".
 
 ## The six-frame re-sweep now owes a FIELD as well as a gate (#0496 axis 2, 2026-09-22)
 

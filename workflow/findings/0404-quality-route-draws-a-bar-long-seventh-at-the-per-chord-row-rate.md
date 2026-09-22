@@ -351,6 +351,8 @@ and the docstring lie that hid it for 71 days is corrected on master.
 
 ## OPERATOR RULING 2026-09-22 -- SCREEN AT THE DRAW (the #0415 fork, which closes this too)
 
+**BUILT AND REFUTED IN BOTH WIRINGS the same day -- read #0415's "THE SCREEN WAS BUILT" section before touching this.** The screen reaches the faulty half of the population (within-statement leap-bounded chord tones 0.616 -> 0.919 against Bach's 0.944) and has a degenerate maximiser -- octave displacement -- which collapses the figure onto #0508's refused octave-snap cell. One small question is owed to the operator: should an octave count as a leap for this screen? Build preserved at `237245a7a`, unmerged.
+
 **A drawn `GestureCell` is SCREENED against the chord it will be spun over, at the DRAW, and never
 bent.** The full ruling and its reasoning are recorded in #0415, which was put to him as one fork
 covering both findings.

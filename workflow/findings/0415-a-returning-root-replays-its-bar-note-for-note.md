@@ -302,3 +302,99 @@ scrambling an offending bar (*"scrambling is not the same as going somewhere"*);
 separate two bars (a register knob, the named hard stop).
 
 **READY FOR CODE.** Nothing further is owed from the operator on either finding.
+
+## THE SCREEN WAS BUILT 2026-09-22, AND BOTH WIRINGS ARE REFUTED
+
+The ruling was taken to code the day it was given. **The screen itself works and reaches its
+target.** What is refuted is every way of wiring it into the draw, and the two failures have one
+cause. Nothing reaches master but the L017 constant unification; the build is preserved at
+**`237245a7a`** (`git branch -D` takes the reflog, so the sha is the record).
+
+### First: the leap-bounded population SPLITS, and only one half is the cell's
+
+Not previously measured, and it decides what a cell screen can and cannot reach. Six prelude
+seeds (C/1, C/2, C/3, Bb/4, G/5, Eb/6), upper voice against `plan.harmonic_grid`, the corpus's own
+classifier (step iff `|interval| <= 2` semitones):
+
+| where the leap-bounded note sits | n | chord tones | share |
+|---|---|---|---|
+| INSIDE one cell statement | 172 | 106 | **0.616** |
+| at a statement SEAM | 125 | 106 | 0.848 |
+
+Bach is **0.944**. So the within-statement half is the defect and the seam half is nearly right.
+The seam notes are bounded by the NEXT statement, which is the rotation's choice of opening chord
+tone -- not a property of the cell, and not screenable at the draw. **The cell screen reaches
+exactly the faulty half**, which is what makes the ruling the right instrument.
+
+And it does reach it. With the screen live, within-statement goes **0.616 -> 0.919** and the seam
+half improves incidentally to 0.890. That is the mechanism working.
+
+### But every wiring fails, and for one reason
+
+**The screen has a DEGENERATE MAXIMISER: octave displacement.** A `+/-7` diatonic leap returns to
+the SAME pitch class, so a cell built of octave displacements keeps every leap-bounded note on
+whatever chord tone it anchored to -- it passes trivially, always, over every chord. A genuine
+arpeggio moves between different chord tones and fails on any passing tone it happens to leap
+into. **The screen therefore rewards octave-snapping and punishes real arpeggiation**, which is
+the opposite of the musical intent: #0404's complaint is that the figure does not project its
+chord, and an octave snap projects it in the most literal and least musical way available.
+
+Both wirings are that fact in different clothes.
+
+**(a) Screened inside the feasibility sets.** `piece_currency` and `piece_shape` are drawn from
+the currencies and shapes that have a *seatable* cell, so folding the screen into `seats` moves
+those distributions instead of choosing better inside them. Eight fresh seeds, `prelude C/11-18`:
+
+| | distinct cells | arpeggio figures | octave-snap `(-7, 7, -7)` |
+|---|---|---|---|
+| master | 6 of 8 | **5 of 8** | 0 of 8 |
+| screened | 5 of 8 | **1 of 8** | **3 of 8** |
+
+It collapses the figure onto the cell **#0508 is named for** -- the one blind Bob refused
+outright: *"The octave-snap figure is the entire piece, and it must go or be broken... it
+manufactures a four-octave range out of a melody that lives in a fifth."* Note counts fell ~38% on
+three of six seeds (C/2 324 -> 205, G/5 256 -> 156, Eb/6 186 -> 115) as the drawn currency moved
+with the feasible set. This also defeats a mechanism built for exactly this: `piece_shape` draws
+at the pool's own counts because the operator heard five pieces of one shape on 2026-09-16.
+
+**(b) Screened at the cell draw alone**, leaving currency and shape on the unscreened `seats`.
+The distributions are preserved -- and **5 of the same 8 seeds then REFUSE to compose**, all on
+`companion_admits`: *"no derivation of the head (7, 1, -7) is admissible as its companion (its
+contour turns over, at the piece's currency, seatable)"*. The heads the screen selects are the
+octave-displacement ones, and a companion cannot be derived from them. The same five compose
+clean at master. This lands inside #0508's live ruling -- the contour axis is closed and its
+replacement is not built -- so it is not this finding's to force.
+
+### What the operator has to decide, and it is small
+
+**Should an OCTAVE count as a leap for this screen?** It is the degenerate solution and excluding
+it dissolves both failures: `(-7, 7, -7)` would then have no leap-bounded notes at all and gain
+nothing from the screen, and a real arpeggio would be judged on its real skips.
+
+The honest cost, stated because it is the whole risk: **Bach's 0.944 was measured with octaves
+counted as leaps**, so the target has to be re-measured excluding them before the screen is judged
+against it. Measuring our side against his old number while classifying ours a new way is the
+instrument drift this finding has already paid for twice.
+
+### What landed, and what did not
+
+**Landed:** the leap/step cut is now named ONCE (`constants_piece.LEAP_OR_STEP_SEMITONES`, L017).
+It had three copies -- the corpus decorator that BAKES it into `tNoteDeco.leap_or_step`, the
+probe that compares Bach to us through it, and the screen. A screen that classified a candidate
+cell differently from how the corpus classified Bach would be measuring nothing.
+
+**Not landed:** the screen. `237245a7a` holds it, wiring (b), with both `lawcheck: L028`
+justifications in place and the pre-commit gate green.
+
+### Two instrument faults this cost, recorded so they are not paid for again
+
+1. **The first predictor was wrong and looked right.** It fed absolute pitch classes to
+   `harmony_scale.diatonic_pos_to_midi`, which takes OFFSETS, so its `pc < root_pc` octave branch
+   fired wrongly and corrupted precisely the semitone intervals the leap/step classifier reads. It
+   reported the drawn cell at 0.000 against a realised 0.789. **The disagreement with the composed
+   piece is what caught it** -- predict, then check the prediction against the music.
+2. **A batch of single-seed composes reported 5 of 8 FAILED, and they had not.** It is
+   `compose_run.py`'s pool (the outstanding list's own entry); `--workers 1` composed every one.
+   I was one step from recording "the screen refuses 5 of 8" as a property of the screen. It is a
+   property of the runner. The real refusal count, measured with `--workers 1`, is the same 5 --
+   but for `companion_admits`, an entirely different reason, and that distinction is the finding.
