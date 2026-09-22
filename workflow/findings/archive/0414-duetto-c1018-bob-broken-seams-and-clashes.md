@@ -2,7 +2,7 @@
 id: 414
 slug: duetto-c1018-bob-broken-seams-and-clashes
 severity: medium
-disposition: open
+disposition: superseded
 scope: counterpoint.arpeggiate, episode.render_certified_arpeggio, episode.render_certified_exchange, episode.render_repetition, register_authority
 rules: [L004, R015, D012]
 blocked_by: []
@@ -757,3 +757,25 @@ the cadence stamp and a neighbouring entry all seat themselves blind to it, so t
 as a joint. **So the fusion cure is BLOCKED on the episode renderers reading the entry's planned
 register** -- the transform rep and the exchange's opening octave first, then this decision again
 from the scratch patch, judged on the same probes. **Do not re-propose** this pair decision alone.
+
+
+## Resolution 2026-09-23 -- SUPERSEDED by the register authority's entry decision (`register_authority.md` §6.x)
+
+Disposition set by the drain session under the operator's delegation of 2026-09-22.
+
+| what this finding held | outcome |
+|---|---|
+| duetto C/1018's four passages (the filed repro) | dead with its subject (`prize_C_22_56` left the library) |
+| term 2 -- the carrier's rep joint quantised to an octave | **BUILT**: the anchor seam, `69e0c6730` (ruling S5.1 item 12); joints >= 9 st 64 -> 39, Bob's named bar-4 break gone (fault-scoped pass) |
+| the register FUSION at entries (homed here by S5.1 item 13) | measured and root-caused (sections above); two cures built at the entry, both reverted on follow-on joints (the second preserved at `2fc70b642`); the pair decision is RIGHT and blocked by neighbours that do not read the entry's register -> `register_authority.md` §6.x, with its re-entry condition |
+| term 1 -- the certified exchange seats blind to the note before it | the same piece-level authority -> §6.x |
+| the exposition's bar 2 and invention G/1000 bars 16-20 | -> §6.x |
+| mechanism (b), weak-beat dissonance density | never measured across the pool, no live repro, no listener has named it since the filed piece died -- not pursued (E011: a statistic nobody heard) |
+| the entry-downbeat parallel octaves of the dead piece | warnings on a dead repro, ~1.2% of its notes -- not pursued (E011) |
+
+**Kept on master from this finding's work:** `counterpoint.arpeggio_anchor` and `arpeggiate._reachable_pls`; the
+entry-floor mine (`tools/mine_entry_register.py`, `data/mined/{inventions,duetti}/entry_register.yaml`); the shared
+subject-length reader (`analysis.form.subject_length_read`).
+
+**Reopen** only through §6.x's re-entry condition. **Do not re-propose** the partner-measured-from-the-line cure,
+the pair decision before its neighbours read the entry register, or any item of this finding's hazard lists.

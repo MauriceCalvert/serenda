@@ -846,6 +846,36 @@ escalation reference), **already-scheduled** (named stage), or **permanent revie
 
 ---
 
+
+### 6.x · The ENTRY's register is one decision for the pair, and nothing next to it reads it (#0414, 2026-09-23)
+
+Homed here by #0414's closing Resolution. Measured with one instrument for Bach and ours (canonical.db, exact
+entries; `tools/mine_entry_register.py` writes the entry floors to `data/mined/{inventions,duetti}/entry_register.yaml`):
+at an entry the LOWER voice leads, Bach's partner holds its home register and his bass DROPS for its entry --
+median vertical 20 semitones, 1 entry in 33 with the voices ever within a major third, the bass's floor 38
+(inventions) / 41 (Duetti). Ours seats the partner by an interval from the lead's OPENING pitch
+(`entry_planner_lines.py` with `CS_ANCHOR_CANDIDATES`), calls a third clean (`entry_planner_crossing.py`), and
+ranked the left hand's F2 tessitura as a wall (`entry_planner_octaves.py`) -- median vertical 9, 10 of 18 entries
+within a third. Bob, blind, names it (*"the two hands tangle into a single band"*).
+
+**OD-C, as read by the delegated drain 2026-09-23:** the harpsichord's `tessitura_low: 41` is a SOFT planning hint
+(L003; `playability.md` §5) and the range fault is bound to the full compass, so a lead that VISITS below F2 at an
+entry, down to the floor Bach writes there, is within the ruling.
+
+**Two cures were built at the entry and reverted on the joints next to it:**
+1. the partner measured from the lead's line and a third counted a collision -- moved the UPPER voice up where Bach
+   moves the bass down; do not retry;
+2. the pair decision in Bach's yield order (`2fc70b642`, reverted `f71e8df78`) -- matched Bach AT the entries
+   (vertical 9 -> 20, thirds 10 -> 2, 0 errors over eight pieces) and put new octave leaps wherever the moved voice
+   meets material seated without reading it: an episode opening, a cadence, the next entry.
+
+**Re-entry condition.** The pair decision is right and is blocked by the neighbours: re-run `2fc70b642` only once
+episode material, cadences and neighbouring entries READ the entry's planned register (as the carrier already reads
+#0518's frame). That one piece-level authority also owns the certified EXCHANGE's seat (`render_certified_exchange`
+seats at `spec.opening_octave` blind to the note before it; the arpeggio -> exchange joint is disjoint 21%), the
+exposition's bar 2 (`exordium_span_octave.py:40-41` keeps the countersubject at the subject's octave while the answer
+drops one), and invention G/1000 bars 16-20 (the arc raises the bass to C4 at the climax).
+
 ## 7 · Rejected alternatives (each with its named harm)
 
 > Registered in `planner_authority_rejected.md` §8 (2026-08-27, with the pre-mortem's refused
