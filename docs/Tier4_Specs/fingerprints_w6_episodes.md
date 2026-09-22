@@ -128,6 +128,18 @@ rule 2 names, and `cs_fortspinnung` is its natural CS-led member.
 **Root.** `transposition_for(from_key, to_key, bars)` returns 0 for a same-key gap, so a `D.sequence`
 panel inside one key has no per-rep drift; its "sequence" is only the moving-bass progression.
 
+**[2026-09-23: #0496 axis 3 proves this section is the cure it needs, and is PARKED here.]** The ruled
+carrier inversion (charter §5.1 item 6) was built and works as specified -- invention C/1000's
+broken-chord reps fall from 50/58 to 18/58, eight pieces at 0 errors, `chord_not_stated` 38 -> 35 --
+and blind Bob REFUSED it: *"Each is the subject's opening repeated in place as an ostinato."* With
+the carrier out of the way, every same-key rep sounds the root this section names (`transposition_for`
+-> 0); only the carrier had ever moved. A second attempt re-rooted each rep on the grammar walk's
+half-bar root (`render_rep_harmony`) and Bob refused both pieces: *"The cells are never moved by a
+fixed interval, so this is not a sequence ... It just shuffles four cells"*, and on the duetto *"a
+two-note shake ... in fourteen bars"*. So the inversion is not buildable before a `D.sequence` panel
+is a sequence whose roots follow ONE drawn interval -- this section. Both builds are on
+`s/f0496-axis3` (`7dc14d7aa`); W6 takes them with this section, and the inversion then serves it.
+
 ```python
 SEED_EPISODE_SEQUENCE_SALT: int = 467      # common/constants_form.py; re-exported by common.constants
 def sequence_interval(*, device: str, seed: int, gap_index: int, table: SequenceSteps,

@@ -1470,7 +1470,11 @@ each as recommended:
    realisation would leave the grid chord unstated — the fault it was built for (#0314) — instead of
    whenever the texture is two-voice (`render_repetition.py`'s gate). The cascade inverts. It
    replaces behaviour, and that is ruled; Bob is the gate and no share is a target. W6 §5.2 (the
-   release carrier tried FIRST) is reconciled to it when W6 is built.
+   release carrier tried FIRST) is reconciled to it when W6 is built. [2026-09-23: BUILT and REFUSED by
+   blind Bob -- without the carrier every same-key rep repeats in place (*"the subject's opening
+   repeated in place as an ostinato"*), and re-rooting on the walk's half-bar root only "shuffles four
+   cells". PARKED on `s/f0496-axis3` (`7dc14d7aa`) for W6: its cure is W6 §3, a sequence whose roots
+   follow one drawn interval (`fingerprints_w6_episodes.md` §3 note).]
 7. **Whether the invention's CLOSE owes a stretto is decided AFTER the re-sweep**, on how many rows
    of the invention frame then certify one (52 of 512 today). Nothing waits on it meanwhile.
 8. **Thin genres — a standing rule.** A genre draws its OWN mined table where its evidence suffices,
