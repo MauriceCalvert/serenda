@@ -648,14 +648,14 @@ hold BWV 873's fugue on the old reading, with a header stating the now-fixed def
   (`[35.5, 36.0)`, both by onset), and the cross-voice suppression still did not fire. Unit scope
   cannot be the cause of the only case anyone has measured.
 
-  Three candidates remain, none confirmed: the bass D may be a secondary dominant's chromatic CHORD
-  TONE rather than a speller raise (the slot declares C# raised in order to express D's root, so
-  there would be nothing for a suppression to suppress); `_revert_augmented_seconds` runs AFTER the
-  suppression loop and could restore a natural the suppression had already passed on; or
-  `hold_pedals` merges pedal notes around the spelling. **Discriminating them needs an instrument
-  that records, per note, which `spell_lines` call produced it and what its provisional,
-  post-suppression and post-revert values were.** That instrument does not exist, and writing it is
-  the work -- not a fix.
+  Three candidates were listed here as unconfirmed. **One of them is now PROVEN, and no instrument
+  was needed -- `spell_lines` was simply run on the notes** (#0411, 2026-09-22): the suppression
+  loop and `_revert_augmented_seconds` COMPOSE. On `sinfonia C/1002` bar 15+1/2, a voice ascending
+  A#-C-D spells B-C#-D **alone** and A#-C-D **beside a voice sounding a natural A#**: pass 2 raises
+  the 6th, the cross-voice suppression kills it because the other voice sounds the natural form, the
+  augmented second reappears, and the revert then takes the leading tone too. Four correct rules,
+  and a station with no leading tone in it. The remaining `duetto G/1005` case may or may not be the
+  same shape and has not been run this way.
 
   `pseudo_third.py:150` passing a SINGLE line to `spell_lines`, making its cross-voice suppression
   vacuous by construction, is a separate and still-true observation about that one call site.

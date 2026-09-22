@@ -1486,3 +1486,61 @@ warrant, the checker and the speller now agree, and `laws.md` carries the amendm
 **Still owed, unchanged:** item 5's FIRST half (the stated-pivot gate -- the warrant is licensed
 but the surface still has to SOUND it, and Bob's read stands: *"the stretch is modal and unled"*),
 bullets 2-6, and the ear's ranked #1 from this morning, that no subject entry leaves the tonic.
+
+
+## MECHANISM PROVEN 2026-09-22 -- two voices on the 6th degree kill the leading tone. ONE voice would sound it.
+
+Bob's verdict on the `v` half was *"the stretch is modal and unled"*, and the earlier section
+measured why in outline: of nine minor `V` slots, six lost their raise to the augmented-second
+cascade. **What made the cascade fire was not established there. It is now, by running the
+speller on the exact notes.**
+
+`sinfonia C/1002` bar 15+1/2, `Dm V` (A-C#-E, warranting the raised 7th). Two voices in the slot:
+
+    v0:  C  A#          the 7th FIRST, descending into the 6th
+    v1:  A# C  D        ascending 6 -> 7 -> 1, a textbook melodic minor
+
+Handed to `spell_lines`:
+
+| | v1 spells as |
+|---|---|
+| **v1 ALONE** | **B -- C# -- D** : the melodic-minor ascent, complete, leading tone sounding |
+| **v1 WITH v0** | **A# -- C -- D** : flat. No raised 6th, no leading tone, nothing. |
+
+### The chain, all four steps inside ONE `spell_lines` call
+
+1. Pass 1 raises v1's C to C# under the slot's warrant. Correct.
+2. **Pass 2 raises v1's A# to B** -- the ascending submediant, removing the augmented second.
+   Correct, and it is what Bach does in 90.2% of approaches.
+3. **The OD-3 cross-voice suppression kills the B**, because v0 sounds a natural A# in the same
+   slot. Also correct on its own terms: a raised and a natural form of one degree in one slot is
+   the false relation OD-3 exists to prevent.
+4. With the 6th back to natural the augmented second REAPPEARS, so
+   `_revert_augmented_seconds` takes the leading tone as well.
+
+**Every step is right and the result is a station with no leading tone in it.** Nothing here is a
+bug to fix; it is four correct rules composing into a musical loss.
+
+### What it actually is: a CONTRAPUNTAL problem, not a spelling one
+
+v0 descends 7 -> 6 and v1 ascends 6 -> 7 in the same slot. The descending voice wants the natural
+6th and the ascending voice wants the raised one, and they cannot both have it. Bach does not write
+that collision; the engine writes it and then discovers it in the speller, where the only move left
+is to flatten everything.
+
+So the cure is at the DRAW, not in `spell_lines`: do not set a voice descending through the 6-7
+against another ascending through it under a dominant. That is the *stated-pivot gate* of section 4,
+now with its real shape -- it is not *"a station whose material never touches the raised degree"*,
+it is **a station whose two voices touch it in opposite directions**.
+
+### E011 applies to this and the answer is not obvious -- recorded for the operator, not decided
+
+Restoring those six raises is **6 notes in 1715 across the three census pieces, 0.35%** -- far under
+E011's 2% bar, so as a SPELLING change it is refuted outright and must not be built. As a
+COMPOSITIONAL change (the draw declining the collision) it would move more, and nobody has measured
+how much.
+
+**But the fault is not a statistic.** Bob did not report a ratio; he reported that a key area does
+not sound like a key. A leading tone is the thing that makes a station audible as a station, and one
+note can decide it. This is the first case where E011's bar and a fault the EAR named point in
+opposite directions, and it is his to resolve, not a session's. **Nothing is built here.**
