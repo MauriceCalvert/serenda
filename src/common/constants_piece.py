@@ -390,3 +390,15 @@ DEFAULT_CC_RESOLUTION_PER_WHOLE: int = 16
 PIECE_DEFAULT_RANGE: tuple[int, int] = (29, 89)
 
 PIECE_VALID_METRE_DENOMINATORS: frozenset[int] = frozenset({2, 4, 8})
+
+
+# The melodic LEAP/STEP cut, in semitones: a whole tone or less is a step, more is a leap.
+#
+# This is the CORPUS's own cut and it is not a preference. `tNoteDeco.leap_or_step` is written
+# with it at decorate time (`corpus.tools.canonical.decorate_line`), so the value is baked into
+# every canonical DB -- changing it silently re-labels 3.5 million stored notes and invalidates
+# every measurement taken against them. Named here because three layers read it and L017 forbids
+# them disagreeing: the corpus decorator that writes it, `tools/probe_skip_chordtone.py` which
+# compares Bach's notes to ours through it, and `realizer.spun_seat`'s #0404 chord-statement
+# screen, which must classify a candidate cell exactly as the corpus classified Bach.
+LEAP_OR_STEP_SEMITONES: int = 2

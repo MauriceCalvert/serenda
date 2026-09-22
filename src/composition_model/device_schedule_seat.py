@@ -50,7 +50,7 @@ from planner.figure_slot_schedule import (
     FIGURE_HEAD,
     phase_figure_slots,
 )
-from realizer.spun_seat import cell_seats_spans
+from realizer.spun_seat import cell_seats_spans, cell_states_its_chords
 from theory.cell_attack import attacks_every_chord
 from theory.metre import bar_length
 
@@ -251,9 +251,31 @@ def seat_spun_cell(
     bl = bar_length(metre=brief.metre)
 
     def seats(c: GestureCell) -> bool:
+        """SEATABILITY alone (#0163): the cell's figure seat is born in compass on every spun bar.
+
+        This is what the piece's CURRENCY and SHAPE are drawn against, and it must stay exactly
+        that. Both are drawn at mined rates from the set that is feasible for this piece
+        (`piece_currency` at Bach's rate, #0330; `piece_shape` at the pool's own counts, after the
+        operator heard five pieces of one shape on 2026-09-16), so narrowing this callable moves
+        those distributions rather than choosing better inside them. Measured: folding the #0404
+        chord-statement screen in here cut arpeggio figures from 5 of 8 seeds to 1 and raised the
+        octave-snap alternation cell from 0 to 3 -- the figure Bob refused in #0508."""
         return cell_seats_spans(
             cell=c, figurations=figurations, harmonic_grid=harmonic_grid,
             scoring=scoring, bar_length=bl)
+
+    def seats_and_states(c: GestureCell) -> bool:
+        """Seatability AND the #0404/#0415 chord-statement SCREEN (operator ruling 2026-09-22:
+        screen at the draw, never bend the cell).
+
+        Applied to the CELL draw only, never to the currency or shape feasibility above: the
+        screen chooses among the cells of the world the piece has already drawn, it does not
+        choose the world. If no cell of that currency and shape states its chords, `draw_cell`
+        throws naming each gate's toll (L021) rather than falling back to an unscreened cell --
+        which is the one thing that would put the defect straight back where the pool is
+        tightest."""
+        return seats(c) and cell_states_its_chords(
+            cell=c, figurations=figurations, harmonic_grid=harmonic_grid, bar_length=bl)
 
     # The piece's governing currency, drawn from the FEASIBLE set (the currencies that have a seatable
     # cell for THIS piece) at Bach's rate -- never a fallback (finding 0330; the metre pattern applied
@@ -267,7 +289,7 @@ def seat_spun_cell(
     shape: str = piece_shape(brief=brief, feasible=feasible_shapes(
         brief=brief, seats=seats, metre=brief.metre, currency=currency))
     head: GestureCell = draw_cell(
-        brief=brief, rng=random.Random(brief.seed + cell_rng_salt), seats=seats,
+        brief=brief, rng=random.Random(brief.seed + cell_rng_salt), seats=seats_and_states,
         prefer_currency=currency, prefer=lambda c: cell_shape(c) == shape)
     companion: "GestureCell | None" = None
     if any(slot == FIGURE_COMPANION for slot in figure_slots.values()):

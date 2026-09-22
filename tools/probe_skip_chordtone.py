@@ -51,7 +51,7 @@ _SLICE: str = "preludes"
 _UPPER_VOICE: int = 0
 # The corpus's own cut (decorate_line: step iff |interval| <= 2 semitones), repeated here
 # for the composed side alone, which has no decoration to read.
-_STEP_SEMITONES: int = 2
+_STEP_SEMITONES: int = LEAP_OR_STEP_SEMITONES
 # Offsets are floats rounded to 6 dp upstream, so a span edge needs a tolerance.
 _EPS: float = 1e-9
 _SEVENTHS: frozenset[int] = frozenset({10, 11})

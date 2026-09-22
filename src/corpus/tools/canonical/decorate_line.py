@@ -16,6 +16,8 @@ read edge, where a consumer must pick a policy -- see `decorate_read`.
 """
 from __future__ import annotations
 
+from common.constants import LEAP_OR_STEP_SEMITONES
+
 from dataclasses import dataclass
 from fractions import Fraction
 
@@ -23,7 +25,10 @@ from corpus.tools.canonical.decorate_music import beat_strength, degree
 from corpus.tools.canonical.decorate_rows import DecoRow, by_stream, melodic_doubt
 from corpus.tools.canonical.quantise_rebar import MetreMap, segment_at
 
-_STEP = 2       # semitones; <= a whole tone is a step, more is a leap
+# The cut is named once in common.constants (L017): this writer BAKES it into
+# tNoteDeco.leap_or_step, and the #0404 screen must classify a candidate cell exactly as
+# this classified Bach.
+_STEP: int = LEAP_OR_STEP_SEMITONES
 # Offsets are stored REAL, so the metre lookup needs them back as exact rationals. The
 # canonical grids are 192nds and 480ths of a whole note, both well inside this bound.
 _GRID = 960

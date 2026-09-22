@@ -30,6 +30,7 @@ from common.constants_piece import (
     FRAME_DENOM_MAX,
     FULL_MIDI_RANGE,
     LEAD_DB_MAX,
+    LEAP_OR_STEP_SEMITONES,
     MAX_FILL,
     MAX_RAMP_MS,
     MAX_TRIM,
