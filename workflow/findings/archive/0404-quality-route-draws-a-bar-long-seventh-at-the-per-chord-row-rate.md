@@ -2,7 +2,7 @@
 id: 404
 slug: quality-route-draws-a-bar-long-seventh-at-the-per-chord-row-rate
 severity: medium
-disposition: open
+disposition: superseded
 scope: realizer.spun_peer, realizer.spun_dialogue, realizer.spun_peer_change
 rules: [D018]
 blocked_by: []
@@ -729,3 +729,71 @@ the figure in bar 1 spells E-G-B; the bass under it is C3"*, which is the FIGURE
 framing.** Its head is refuted, its scope line is wrong, five mechanisms are refuted or ear-refused,
 and what remains of it is a measurement that belongs to the figure. It should close rather than
 accumulate a sixth.
+
+
+## Resolution 2026-09-22 -- SUPERSEDED. Five mechanisms dead, the head refuted, and what is left belongs to the FIGURE.
+
+Closed by the drain session on its own recommendation, recorded here so it can be reversed in one
+word. Nothing in it is abandoned: the measurements are carried below and the instruments are on
+master.
+
+### The title describes something that does not happen
+
+*"quality route draws a bar-long seventh at the per-chord row rate"*. `quality_draw.py:180-183`
+hard-vetoes every seventh quality when `span <= MIN_SEVENTH_SPAN` (3/4), so a 3/4, 3/8 or 6/8 bar
+can draw **no seventh at all**. The sevenths Bob heard are not drawn and never were. The `scope:`
+line -- `composition_model.device_schedule_cells, realizer.spun_cell` -- names the cell draw and the
+realizer, and the live subject was neither.
+
+### FIVE mechanisms, each measured, each dead
+
+1. **The quality-draw rate** -- the filed premise. Refuted: the veto above.
+2. **The chord-statement SCREEN at the draw** (`237245a7a`) -- the 2026-09-22 ruling's own
+   mechanism. Built in both wirings and refuted; reverted by `0ff61f249`.
+3. **The anchor-rotation lever** (`cb8516a60`) -- 0.616 -> 0.657 against Bach's 0.943, Bob did not
+   confirm; reverted by `d4898ef2c`. Both shas are on master's OWN history, so `git show` recovers
+   them and no branch or reflog is at risk.
+4. **A chord-membership term in `_ranked_peer_positions`' non-pinned keys** -- refuted BEFORE it was
+   built, by the owed corpus measurement: pooled, the peer is 0.038 *below* the figure while Bach's
+   lower voice is 0.017-0.032 *above* his upper, so the gap is common-mode across both our voices
+   and the term would aim where the peer is not the outlier.
+5. **`bar_change_rank`, in both possible key orders.** Over the register terms: built,
+   metric-clean, **EAR-REFUSED** -- Bob, *"bar 3 begins B5 ... a leap of 21 semitones ... that is
+   role instability, and it reads as a lurch"*. Under them: built, metric-positive, and **INERT at
+   12 notes in 1471 (0.82%), three of six pieces bit-identical** -- refuted by E011. A sort key has
+   no third position, so the ranking route is exhausted, not merely unlucky.
+
+### The corpus facts this finding produced, which outlive it
+
+`tools/probe_lower_chordtone.py` is on master and re-derives all of them in one command. Over the
+`preludes` slice's 35 two-actuator movements, read at BOTH grains because `tHarmony` names a chord
+every 0.301 whole notes and our grid about one per bar:
+
+- **Bach's LOWER voice is the BETTER of his two on every rate, at both grains** -- pooled 0.850 /
+  0.654 against his upper's 0.818 / 0.637. That is the shape ours has to match, and the ratio is
+  grain-proof because both voices are measured over the same spans.
+- **He states the ROOT at a chord change only 0.389 (native) / 0.447 (bar grain).** *"The bass must
+  state the root at the change"* is refuted for the THIRD time, now with his own number, and ours
+  already states it 0.639 -- we OVER-state it.
+- He **re-strikes** at the change 0.908 / 0.956: his bass does not hold across a chord change.
+
+### What is genuinely still open, and where it goes
+
+`peer.free` -- the peer's whole-bar onset on a BASS-LED span, which no root pin reaches -- sounds a
+chord tone at **0.479** against Bach's 0.98 for that exact population, and it is 48 of the peer's
+167 chord-change onsets. **That gap is real and this finding cannot reach it**, because the only
+lever inside its scope is the ranking and the ranking is exhausted.
+
+And it was never Bob's fault anyway. His headline on the last read was *"the piece has no tonic --
+the figure in bar 1 spells E-G-B; the bass under it is C3. That is C major seventh."* **That is the
+FIGURE's**, and it is the live *re-voice the figure's ANCHOR to root/third/fifth* ruling, whose
+build site `planner/figure_register_trajectory` sits in **#0415's** scope line and in no other
+finding's. This finding is superseded into that work.
+
+The POOLED half belongs elsewhere again: both our voices sit about 0.2 below Bach at comparable
+grain, so it is a property of the whole surface, not of the second voice -- #0513 and #0415.
+
+### Do not re-propose, carried forward in full
+
+Every one of the five above, plus the four already listed in the body: re-fitting a drawn cell
+(2026-07-13), scrambling the offending bar, moving the seat, and bending a cell onto its chord.
