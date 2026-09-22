@@ -1,0 +1,58 @@
+# data/mined/inventions/entry_register.yaml
+# The ENTRY FLOOR: the lowest note the lower voice strikes as it opens the subject
+# at an entry it leads (exact entries only) -- how far Bach's bass drops for its
+# entry, below the left hand's planning floor (tessitura_low, a soft hint; OD-C
+# ruling 2026-09-23). No planner reads it yet: #0414's pair decision did, and was
+# reverted on its follow-on faults (2026-09-23).
+# Regenerable:
+#   python tools/mine_entry_register.py --db <canonical.db> --slice inventions
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-21T16:14:30, load@2.0.0@2026-09-21T16:14:30, pin@2.0.0@2026-09-21T16:14:30, quantise@2.0.0@2026-09-21T16:14:30, select@2.0.0@2026-09-21T16:14:30]
+population:
+  slice: inventions
+  works_in_slice: 15
+  lower_led_entries: 33
+  works_refused: 2
+caveats:
+  - "One bar from each entry, or one subject length (subject_length.yaml) when that is shorter; only the notes the lower voice strikes in it."
+  - "The floor is the MINIMUM over the slice, a stated extreme, not a draw."
+lower_led_entry_floor: 38
+refused:
+  - [BWV 778, no_subject_length]
+  - [BWV 784, no_subject_length]
+evidence:  # [work, bar, lowest lower-voice midi]
+  - [BWV 781, 28, 38]
+  - [BWV 776, 1, 39]
+  - [BWV 777, 47, 40]
+  - [BWV 773, 25, 41]
+  - [BWV 781, 27, 42]
+  - [BWV 772, 7, 43]
+  - [BWV 782, 1, 43]
+  - [BWV 783, 18, 44]
+  - [BWV 775, 28, 45]
+  - [BWV 785, 1, 46]
+  - [BWV 777, 25, 47]
+  - [BWV 786, 1, 47]
+  - [BWV 772, 1, 48]
+  - [BWV 772, 21, 48]
+  - [BWV 779, 12, 48]
+  - [BWV 780, 3, 48]
+  - [BWV 772, 5, 50]
+  - [BWV 772, 8, 50]
+  - [BWV 774, 3, 50]
+  - [BWV 774, 31, 50]
+  - [BWV 774, 45, 50]
+  - [BWV 775, 3, 50]
+  - [BWV 775, 46, 50]
+  - [BWV 781, 2, 50]
+  - [BWV 781, 14, 50]
+  - [BWV 781, 16, 50]
+  - [BWV 783, 3, 50]
+  - [BWV 777, 1, 52]
+  - [BWV 773, 3, 53]
+  - [BWV 779, 2, 53]
+  - [BWV 780, 5, 53]
+  - [BWV 772, 2, 55]
+  - [BWV 774, 13, 57]

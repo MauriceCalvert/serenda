@@ -26,7 +26,6 @@ from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 
-import yaml
 
 from analysis.device.detect_devices import body_bars
 from analysis.device.detect_seq import SEQ_MIN_BARS
@@ -40,6 +39,7 @@ from analysis.io.movement_voices import METRE_REFUSALS, metre_or_refusal
 from analysis.io.paths import mined_dir
 from analysis.io.tool_args import optional_flag, required_flag
 from analysis.form.entry_spacing_report import render
+from analysis.form.subject_length_read import subject_lengths
 from theory.metre import bar_length
 
 _USAGE: str = ("python tools/mine_entry_spacing.py --db <canonical.db> --slice <name> "
@@ -57,24 +57,11 @@ _AREA_SQL = "SELECT bar_lo, bar_hi, key FROM tKeyArea WHERE movement = ? ORDER B
 
 
 def _subject_lengths(slice_name: str) -> dict[str, tuple[Fraction, str]]:
-    """T1's subject length per work with the instrument that measured it.
-
-    The ONSET series first, the corpus's own head-to-answer distance where the onset method
-    was silent, and NOTHING where both are (a work with no stated subject length is counted
-    out by name, never classed against an invented one). The `head` row's own span is not a
-    candidate: it spans five intervals by construction and is never a subject length."""
-    path = Path(mined_dir(slice_name)) / "subject_length.yaml"
-    assert path.is_file(), (
-        f"missing {path}: run tools/mine_subject_length.py --slice {slice_name} first -- a "
-        f"gap is classed against the subject's own length, so the two mines are one order")
-    doc = yaml.safe_load(path.read_text(encoding="utf-8"))
-    out: dict[str, tuple[Fraction, str]] = {}
-    for work, value in (doc.get("theme_entry_whole_notes") or {}).items():
-        if not (doc.get("theme_entry_overlaps_head") or {}).get(work, False):
-            out[work] = (Fraction(str(value)), "theme")
-    for work, value in (doc.get("subjects_whole_notes") or {}).items():
-        out[work] = (Fraction(str(value)), "onset")
-    return {work: pair for work, pair in out.items() if pair[0] > 0}
+    """T1's subject length per work with the instrument that measured it
+    (`analysis.form.subject_length_read`: the ONSET series first, the corpus's own head-to-answer
+    distance where the onset method was silent, NOTHING where both are). The `head` row's own span
+    is not a candidate: it spans five intervals by construction and is never a subject length."""
+    return subject_lengths(slice_name=slice_name)
 
 
 def _movement(conn: sqlite3.Connection, *, work: str, movement: int, mined: dict,

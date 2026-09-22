@@ -27,7 +27,6 @@ from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 
-import yaml
 
 from analysis.device.detect_devices import body_bars
 from analysis.device.detect_seq import SEQ_MIN_BARS
@@ -40,6 +39,7 @@ from analysis.io.mined_report import render_flow, render_head, render_mapping
 from analysis.io.mined_slice import slice_movements, work_sort_key, works_to_movements
 from analysis.io.movement_voices import (METRE_REFUSALS, mean_midi, metre_or_refusal,
                                          voice_rows)
+from analysis.form.subject_length_read import subject_lengths
 from analysis.io.paths import mined_dir
 from analysis.io.tool_args import required_flag
 
@@ -53,19 +53,10 @@ _EPISODES = ("SELECT off_lo, off_hi FROM tTheme WHERE movement = ? AND role = 'e
 
 
 def _lengths(slice_name: str) -> dict[str, Fraction]:
-    """T1's subject length per work: the onset measurement, else the corpus's own."""
-    path = Path(mined_dir(slice_name)) / "subject_length.yaml"
-    assert path.is_file(), (
-        f"missing {path}: run tools/mine_subject_length.py --slice {slice_name} first -- an "
-        f"episode is matched against its own movement's subject")
-    doc = yaml.safe_load(path.read_text(encoding="utf-8"))
-    out: dict[str, Fraction] = {}
-    for work, value in (doc.get("theme_entry_whole_notes") or {}).items():
-        if not (doc.get("theme_entry_overlaps_head") or {}).get(work, False):
-            out[work] = Fraction(str(value))
-    out.update({work: Fraction(str(value))
-                for work, value in (doc.get("subjects_whole_notes") or {}).items()})
-    return {work: length for work, length in out.items() if length > 0}
+    """T1's subject length per work: the onset measurement, else the corpus's own
+    (`analysis.form.subject_length_read`) -- an episode is matched against its own movement's
+    subject."""
+    return {work: length for work, (length, _source) in subject_lengths(slice_name=slice_name).items()}
 
 
 def _material(voices: dict, labels: list[str], length: Fraction) -> dict[str, tuple[int, ...]]:

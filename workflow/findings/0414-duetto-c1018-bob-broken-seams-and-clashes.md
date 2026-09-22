@@ -686,3 +686,74 @@ buy a collision. Three things stand in the way, and none is engineering alone:
 The measuring scripts and the reverted patch are in the session's scratch
 (`Temp/claude/f0414/scripts/entry_spacing_{bach,ours}.py`, `Temp/claude/f0414/attempt_A_P.patch`),
 not in the tree.
+
+## 2026-09-23 (attempt 2) -- the pair as ONE register decision in Bach's order: the fusion went, the neighbours broke, REVERTED
+
+The section above prescribed it; the coordinator ruled OD-C (delegated by the operator):
+`tessitura_low` is a SOFT planning hint (L003, `playability.md` S5), so a lead that visits below F2
+at an entry is within the ruling, down to Bach's own entry floor and never below the instrument.
+
+### The entry floor, measured -- and kept
+
+`tools/mine_entry_register.py` -> `data/mined/{inventions,duetti}/entry_register.yaml`: at each exact
+entry the lower voice leads, the lowest note it STRIKES in the first bar of its statement (or the
+whole subject when that is shorter). **Inventions 38** (BWV 781 bar 28, 33 entries, BWV 778/784
+counted out for want of a subject length), **Duetti 41** (BWV 803, 17 entries). The window is
+measured, not chosen: a bar alone reads BWV 772's last head restatement into its final cadence's C2
+(36), and a whole long subject reads BWV 802's C2 five bars on. The mine reads subject lengths
+through the new `analysis.form.subject_length_read`, which also replaces the two hand copies in
+`mine_entry_spacing` and `mine_episode_material` (both artefacts regenerate byte-identical). **No
+planner reads the table now** -- it is the corpus fact the next attempt starts from.
+
+### Built once, predicted first (scratch `PREDICTION_2.md`)
+
+The grid ran exactly as on master and returned its seat R. Where R sounded any vertical within a
+major third (a crossing under an octave included), three seats were judged by one shared judge
+(the grid's terms, extracted to `entry_seat_judge`): R; the LEAD an octave away from the partner (a
+lower lead down to the entry floor); the PARTNER an octave away from the lead (inside its planning
+band). Ranked (errors, inversion, fusion, warnings, crossing, seat reuse, yield rank): a collision
+never won back, a repeated seat never beat a fresh one, and Bach's order broke ties.
+
+### What it did -- seven pieces plus sinfonia G/1000, all 0 errors
+
+- **At the entries it did what Bach does.** Inventions, lower leads: median vertical p50 **9 ->
+  20** (Bach 20), clearance p50 **2 -> 10** (Bach 10), entries sounding a vertical within a major
+  third **10 -> 2** (the two exposition bar 2s). Duetti, lower leads: median vertical 13 -> 16,
+  such entries 6 -> 3 (both exposition bar 2s and duetto C/1001 bar 30). The LEAD dropped at
+  invention C/1000 bars 7 and 21 and C/1001 and G/1001 bar 20; the partner rose where the lead
+  could not (G/1000 bars 7 and 21 would need B1/C2 under 38; duetto G/1005 bar 23 would need B1
+  under 41). Invention G/1000 and C/1000 bar 33 came out as master's own notes. duetto C/1000 and
+  sinfonia G/1000 byte-identical.
+- **duetto G/1005, the named piece, lost two leaps and gained none** (bar 23 F#5 -> B3, -19, and
+  bar 25 +12, both gone).
+- **Episode rep joints improved** (`probe_sequence_joint_register`): overlap 88.5% -> 89.8%,
+  disjoint 64 -> 57, widest hole 12 -> 10 st, joints >= 9 st 39 -> 38.
+- **HARD STOP -- follow-on faults, every one where the moved voice meets a neighbour that seats
+  itself blind to it:**
+  - invention C/1001 bar 21 -> 22 v1 C3 -> D4 (**+14**, master +2) and G/1001 bar 21 -> 22 v1 G2 ->
+    A3 (**+14**): the dropped bass runs into an episode whose rep 0 is a TRANSFORM, seated at its own
+    planner octave (`probe_episode_seam_leap`: rep-0 seams over 12 st 3 -> 4);
+  - invention G/1001 bar 19 -> 20 v1 D4 -> C3 (**-14**): out of the cadence into the dropped entry;
+    C/1000 bars 6-7 v1 F3 -> D2 (-15) and A3 -> G2 (-14) on the way into its dropped bar 7;
+  - duetto C/1001 bar 28 -> 29 v0 C6 -> A4 (**-15**): the raised partner into the next entry, a
+    mirror stretto; invention G/1001 bar 26 -> 27 G4 -> A#5 (+15) and A#2 -> C4 (+14).
+  - Removed on the way: G/1001's exchange seam at bar 11 (+17) and leaps of +19, +15 and +20.
+- **Missed predictions**, both of the same kind: the trigger reads the entry's WHOLE rendered line
+  while the prediction read a one-bar table, so it fired where the table was clean (duetto C/1000
+  bar 44, C/1001 bars 12 and 30 -- notes unchanged -- G/1001 bar 13, sinfonia bar 8); and the lead's
+  median deviation did not move toward Bach's (+0.3 -> +0.4) because only four entries could drop.
+- E011 (onset-keyed): 9.46% of notes moved, 1 piece of 7 bit-identical. Bob was not asked. The
+  engine change is reverted; the patch and its three new modules are in the session's scratch
+  (`Temp/claude/f0414/attempt2/`).
+
+### What it proves
+
+The pair decision is right AT THE ENTRY in both directions -- the fusion measure lands on Bach's
+numbers, and the named duetto clears. What breaks is the neighbourhood: a voice moved an octave at an
+entry has to be met by the spans either side, and only the certified arpeggio meets it (it reads
+`ctx.arrival` / `ctx.departure` from `driver_spans.planned_stamp_pitches`). The TRANSFORM rep, the
+certified EXCHANGE (holding 1 above: `render_certified_exchange` seats at `spec.opening_octave`),
+the cadence stamp and a neighbouring entry all seat themselves blind to it, so the octave comes back
+as a joint. **So the fusion cure is BLOCKED on the episode renderers reading the entry's planned
+register** -- the transform rep and the exchange's opening octave first, then this decision again
+from the scratch patch, judged on the same probes. **Do not re-propose** this pair decision alone.

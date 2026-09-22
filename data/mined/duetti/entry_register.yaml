@@ -1,0 +1,40 @@
+# data/mined/duetti/entry_register.yaml
+# The ENTRY FLOOR: the lowest note the lower voice strikes as it opens the subject
+# at an entry it leads (exact entries only) -- how far Bach's bass drops for its
+# entry, below the left hand's planning floor (tessitura_low, a soft hint; OD-C
+# ruling 2026-09-23). No planner reads it yet: #0414's pair decision did, and was
+# reverted on its follow-on faults (2026-09-23).
+# Regenerable:
+#   python tools/mine_entry_register.py --db <canonical.db> --slice duetti
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-21T16:14:30, load@2.0.0@2026-09-21T16:14:30, pin@2.0.0@2026-09-21T16:14:30, quantise@2.0.0@2026-09-21T16:14:30, select@2.0.0@2026-09-21T16:14:30]
+population:
+  slice: duetti
+  works_in_slice: 4
+  lower_led_entries: 17
+  works_refused: 0
+caveats:
+  - "One bar from each entry, or one subject length (subject_length.yaml) when that is shorter; only the notes the lower voice strikes in it."
+  - "The floor is the MINIMUM over the slice, a stated extreme, not a draw."
+lower_led_entry_floor: 41
+refused: []
+evidence:  # [work, bar, lowest lower-voice midi]
+  - [BWV 803, 29, 41]
+  - [BWV 803, 69, 41]
+  - [BWV 803, 141, 41]
+  - [BWV 803, 105, 43]
+  - [BWV 804, 1, 43]
+  - [BWV 802, 29, 45]
+  - [BWV 803, 46, 45]
+  - [BWV 802, 7, 47]
+  - [BWV 802, 47, 47]
+  - [BWV 802, 49, 47]
+  - [BWV 802, 18, 52]
+  - [BWV 802, 20, 52]
+  - [BWV 802, 35, 52]
+  - [BWV 802, 61, 52]
+  - [BWV 802, 66, 52]
+  - [BWV 803, 18, 53]
+  - [BWV 805, 1, 57]

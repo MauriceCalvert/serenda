@@ -49,6 +49,10 @@ tool's IO outside it, and every population and caveat is stated in the artefact 
   opening out of the population) and the ANSWER method (the corpus's own head-to-answer
   distance). They agree exactly on all six inventions the first can measure, which is why
   the second is trusted where it is silent.
+- `subject_length_read.py` — how the mines READ that measurement back from
+  `subject_length.yaml`: the onset series first, the answer series where it is silent, nothing
+  where the stated answer overlaps the head. One statement for the three mines that need it
+  (entry spacing, episode material, the entry floor; #0414 replaced two hand copies).
 - `entry_population.py` — WHICH `tTheme` rows are entries. The `exact` flag is DERIVED from
   (role, confidence), not thresholded: `head`, `answer` and `ritornello` are exact by the
   corpus's own construction, and only `subject` discriminates at 0.85 against 0.5. Two rows
