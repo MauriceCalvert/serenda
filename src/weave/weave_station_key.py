@@ -47,7 +47,8 @@ So the two facts are read from the two authorities that own them: the LINE's key
 address is the tonal answer's head itself -- the weave realises a block at ONE key, so the answer
 sounds a REAL answer at the fifth throughout, and the head's fourth is not separately minted. The
 grid still carries the tonal head, so the accompanying harmony keeps it. Closing that needs the
-weave to split a block at its key windows, which is a change to the block grain and not this one.
+weave to split a block at its key windows, which is a change to the block grain and not this one:
+it is SHELVED with its reason and its re-entry condition at ``weaver_algorithm.md`` sec 2.5.1.
 
 The other chromatic channel, the pivot slot's
 ``raised_natural_pcs`` (the applied dominant's third), is not minted here either, and for the

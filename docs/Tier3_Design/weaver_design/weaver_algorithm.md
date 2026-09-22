@@ -276,7 +276,21 @@ tone in 37 of 42 cases (88%)** and sounds a pitch class of its scale the home sc
 
 The key is read at the BLOCK's onset, never per note: an entry is one statement in one key, and the
 grid holds sub-beat slots whose local key differs from the bar's (a pivot), which per note would
-re-root the material inside a single line. Three consequences the implementer must hold:
+re-root the material inside a single line.
+
+**The EXPOSITION is the one block that does not read the grid** (2026-09-22). Its entries carry
+their own key on `EntrySpec.local_key`, and `weaver_search` transports them with
+`weave_station_key.station_at_key` instead. It must: at a TONAL answer's downbeat the grid
+deliberately disagrees with the entry. `entry_planner_answer.exposition_key` keys the answer to the
+dominant AND emits `key_windows` whose first window, at offset 0, is the HOME key — the head notes
+answered at the fourth (#0436) — which `harmonic_planner_answer` turns into a grid slot starting at
+the entry's own downbeat. Reading the grid there handed the answer the home key; `_exp_step` mints
+at `level = 0`; and `weave_place`'s `seat_octave * 7 + (degrees[0] - 1) + level` then left the
+answer differing from the subject **by the seat alone — an exact −12, an octave copy, no answer at
+all**. Measured over five seeds on two consorts, **4 of 9 runs**, and NOT consort-caused: it tracks
+the plan subject's head opening on degree 5, which is what makes its answer tonal. So the two facts
+are read from the two authorities that own them: **the LINE's key is the entry's, the HARMONY's key
+is the grid's.** Three consequences the implementer must hold:
 
 - `level_for_key(cx.key, entry.local_key)` self-cancels to `0` at a station whose key the entry
   names, so `level` now carries the **register fold and the substitute ladder only**
@@ -291,6 +305,38 @@ re-root the material inside a single line. Three consequences the implementer mu
 
 The grid-free path (`weave_plan.compose_example_a`, `weave_frame.realize_frame`, the A/B/C frames)
 passes no grid, so every block weaves in `cx.key` and that path is byte-identical.
+
+#### 2.5.1 The TONAL ANSWER's head — SHELVED (operator, 2026-09-22)
+
+**What is not built.** A tonal answer sounds in two keys: the head notes whose subject touches the
+dominant degree are answered at the FOURTH — so they land back on the tonic instead of dragging the
+music out of it at the first note — and the rest at the FIFTH. The planner already says exactly
+that: `local_key` = dominant *and* `key_windows = ((0, home), (head_end, dominant))`. **The weave
+cannot express it.** A block is realised at ONE key and ONE seat, so the answer sounds a REAL
+answer at the fifth throughout and the head's fourth is never minted. The grid still carries the
+tonal head, so the accompanying HARMONY keeps it; only the line does not.
+
+**Why it is shelved rather than queued.** Closing it means splitting an exposition block at its key
+windows, and that is a change to what a block IS, not a repair inside one:
+
+- the gate certifies a block as ONE certified image of the complex. A two-key block is two images
+  spliced, and the isometry above holds *per key*, not across the splice — so the certificate no
+  longer transports verbatim and the whole §2.5 argument would need re-making.
+- `can_seat` / `seat` choose one seat octave for the whole line. A key change mid-line can walk the
+  line out of the seat that was proved for it.
+
+**And the prize is small.** It is one or two notes at the head of ONE entry per piece. A real answer
+is not a defect — Bach writes them constantly; it is simply not the answer this plan asked for. The
+cost is the block grain and the certificate argument that rests on it.
+
+**Re-entry condition.** Build it when something ELSE also wants a sub-block key change — a pivot
+inside an entry, a modulating subject, a two-key march. At that point the block grain has to move
+anyway and this comes along for nothing. Until then the plan states a tonal answer and the weave
+sounds a real one, knowingly.
+
+**Do not re-propose** minting the head by hand on top of a one-key block: that is an alteration
+sprinkled on afterwards, which §2.5 exists to forbid, and it would put the speller's `Placed.local_key`
+(#0179, L017) in disagreement with the notes beside it.
 
 ### 2.5a The alteration — the same grid, read per NOTE (`weave_alteration`)
 
@@ -396,6 +442,7 @@ weave_realise.realise_notes            driver entry: cx = complex_from_scoring; 
        ├─ weaver._register_planned      attach the per-voice apex to cx (planned_apex)
        ├─ weaver_search.weave_itinerary the Step-3 backtracking assembler (an unplaceable fixed station refuses at once)
        │    ├─ weave_station_key.station_complex  cx re-keyed to the STATION (sec 2.5), per block
+       │    ├─ weave_station_key.station_at_key    ...and to the ENTRY's own key in the exposition
        │    ├─ weave_alteration.sounded          a drawn block RAISED per the slot warrant (sec 2.5a), per note, before the gate
        │    ├─ weaver_exposition.exposition_candidates   staggered fugal exposition
        │    ├─ weaver_episode.march_candidates           voice-exchanged cell marches
@@ -407,7 +454,8 @@ weave_realise.realise_notes            driver entry: cx = complex_from_scoring; 
   └─ grammar_rest_pass                   register-graded fragmentation (Step 4)
   └─ gate_faults @ cx.compass            final full-surface gate (refuse on any hard fault)
 
-keys:     weave_station_key (station_key, station_complex — the block's key from the plan's grid)
+keys:     weave_station_key (station_key, station_complex — the block's key from the plan's grid;
+          station_at_key — the ENTRY's own key, which the exposition takes instead, sec 2.5)
 colour:   weave_alteration (sounded — the slot's raised_natural_pcs, through the one raise component)
 tables:   weaver_tables (orbit, admissible) · weave_entry (transposition, tonal-answer)
           weave_displace (displacement) · weave_stretto (stretto) · weave_episode (sequence models)
