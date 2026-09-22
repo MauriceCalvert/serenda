@@ -19,6 +19,7 @@ it never mines them.
 
 from fractions import Fraction
 
+from common.constants import VALID_DURATIONS
 from common.domain import GestureCell
 from planner.thematic_transform import (
     IntervalPattern,
@@ -44,6 +45,17 @@ from theory.sg_constants_tables import SLOTS_PER_WHOLE_NOTE
 # value, #0195.)
 _GRID_UNIT: Fraction = Fraction(1, SLOTS_PER_WHOLE_NOTE)
 _ORNAMENT_NOTE_VALUE: Fraction = _GRID_UNIT
+# The shortest note a SUBDIVISION may leave. Deliberately NOT `min(VALID_DURATIONS)`:
+# the figure vocabulary reaches the demisemiquaver, but halving a semiquaver into a
+# demisemiquaver pair is a different enrichment from the mined 16th-passing motion this
+# derivation IS (five little preludes are dot-free; the variety is within-bar 16th
+# passing motion over the 8th pulse, mining 2026-07-21). Widening to it here would give
+# two new derivations to all 64 semiquaver-final cells in the committed pools,
+# uncommanded. Stated as its own figure-level floor rather than borrowed from
+# `_GRID_UNIT`, which is the SUBJECT GENERATOR's lattice -- the conflation
+# `common/constants_duration.py` records as having been removed from `score_source`
+# when the demisemiquaver separated the two vocabularies.
+_MIN_SUBDIVIDED_NOTE: Fraction = Fraction(1, 16)
 
 
 def _assert_cell_shape(*, cell: GestureCell, where: str) -> None:
@@ -170,10 +182,33 @@ def ornament_cell(*, cell: GestureCell) -> GestureCell:
 
 
 def can_subdivide(*, cell: GestureCell) -> bool:
-    """True iff the source's LAST note can split into a 16th passing pair on the
-    1/16 grid (its duration >= 1/8). The scheduler's rhythm-enrichment gate: a cell
-    already ending at the grid unit cannot subdivide."""
-    return cell.durations[-1] >= _GRID_UNIT * 2
+    """True iff the source's LAST note can split into a legal 16th passing pair. The
+    scheduler's rhythm-enrichment gate.
+
+    **The question is what the HALF is, not how long the source is** -- and this engine
+    already knows that. `thematic_transform.can_diminish` asks the identical question for
+    the identical reason and its docstring settles it in terms: *"this is STRICTER than
+    `dur >= 1/8`: a dotted quaver (3/16) clears that bar and still halves to 3/32, which
+    is off the 1/16 composed grid (#0195)"*. It was fixed there and this predicate, the
+    sibling, kept the refuted length proxy. So this is not a new rule; it is #0195's own
+    rule reaching the second of the two places that needed it, written the same way
+    (`dur / 2 in VALID_DURATIONS`) against the same vocabulary.
+
+    Measured 2026-09-22 over the committed pools, **19 cells pass the length proxy and
+    halve off `VALID_DURATIONS`** -- eleven to 3/32, seven to 5/32, one to 9/32 -- across
+    `corpus_wide_cells`, `motion_preludes_cells`, `preludes_cells` and `cell_vocabulary`.
+    Stated carefully: that is a count of cells the GATE admits wrongly, not a count of
+    illegal notes in composed output; the pools themselves already carry tied values a
+    single note cannot hold (a 5/16 last note appears seven times), so what the realizer
+    does with an off-vocabulary cell duration is a separate question nobody has traced.
+    The defect being repaired is the predicate, which is wrong on its own terms.
+
+    `_MIN_SUBDIVIDED_NOTE` sits beside the membership test only to hold the floor where
+    it already was: alone, membership would newly admit a semiquaver-final cell (halving
+    to a legal demisemiquaver), and there are 64 of those in the pools. That is a
+    vocabulary WIDENING, not this repair."""
+    half: Fraction = cell.durations[-1] / 2
+    return half >= _MIN_SUBDIVIDED_NOTE and half in VALID_DURATIONS
 
 
 def subdivide_cell(*, cell: GestureCell, direction: int) -> GestureCell:

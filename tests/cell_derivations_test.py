@@ -15,14 +15,44 @@ from planner.figure_slot_schedule import FIGURE_COMPANION, FIGURE_HEAD, phase_fi
 _HEAD = GestureCell(intervals=(2, 3, -5, 2, 3), durations=(Fraction(1, 16),) * 5 + (Fraction(3, 16),))
 
 
+_ALWAYS = {"inv", "retro", "run+", "run-", "lift", "drop"}
+
+
 def check_every_derivation_is_related_and_distinct() -> None:
     ds = derived_companions(head=_HEAD)
     names = [n for n, _c in ds]
-    assert {"inv", "retro", "run+", "run-", "lift", "drop", "sub+", "sub-"} <= set(names)
+    assert _ALWAYS <= set(names)
     assert all(c != _HEAD for _n, c in ds)
     assert all(c.durations == _HEAD.durations for n, c in ds if n != "retro" and not n.startswith("sub")), "rhythm kept"
     assert dict(ds)["retro"].durations == tuple(reversed(_HEAD.durations)), "the retrograde reverses the rhythm too"
     assert all(sum(c.durations) == sum(_HEAD.durations) for _n, c in ds), "the statement span kept"
+
+
+def check_the_subdivision_pair_tracks_what_the_tail_can_legally_become() -> None:
+    """`sub+`/`sub-` are offered when the head's LAST note halves into the vocabulary, and
+    withheld when it does not -- `can_subdivide`'s contract, seen from the menu.
+
+    `_HEAD` ends on a DOTTED QUAVER, which halves to 3/32. `VALID_DURATIONS` excludes that
+    by a recorded decision ("the DOTTED semiquaver is deliberately still absent"), and
+    `thematic_transform.can_diminish` refuses the identical case by name, citing #0195:
+    *"STRICTER than `dur >= 1/8`: a dotted quaver (3/16) clears that bar and still halves
+    to 3/32"*. This assertion used to demand the pair for `_HEAD` -- i.e. it required a
+    derivation that emits a duration no note may carry."""
+    assert _HEAD.durations[-1] == Fraction(3, 16), "premise: the head ends dotted"
+    dotted = [n for n, _c in derived_companions(head=_HEAD)]
+    assert not [n for n in dotted if n.startswith("sub")], (
+        "a dotted-quaver tail halves to 3/32 and must not be offered for subdivision"
+    )
+
+    plain = GestureCell(intervals=(2, 3, -5, 2, 3),
+                        durations=(Fraction(1, 16),) * 5 + (Fraction(1, 8),))
+    offered = [n for n, _c in derived_companions(head=plain)]
+    assert {"sub+", "sub-"} <= set(offered), (
+        "a quaver tail halves to a semiquaver and MUST still be offered"
+    )
+    for name, cell in derived_companions(head=plain):
+        if name.startswith("sub"):
+            assert sum(cell.durations) == sum(plain.durations), "the statement span kept"
 
 
 def check_a_symmetric_head_drops_the_derivation_that_equals_it() -> None:

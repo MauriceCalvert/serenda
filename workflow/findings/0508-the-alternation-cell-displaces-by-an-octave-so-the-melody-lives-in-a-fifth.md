@@ -376,3 +376,93 @@ not propose a fourth contour rule."* Bob's named fault, *"one figure, never vari
 acceptance test for any step 2, and he has already refused half two on it. (iii) Operator
 2026-09-22, *"`s/f0507-metre` (`a2a4179b9`) stays held and DO NOT MERGE. Half one is not to be
 merged; if it is ever wanted it is rebuilt, not revived."*
+
+
+## Progress 2026-09-22 (drain) -- the `can_subdivide` off-grid trap is FIXED, and it was #0195's own rule never reaching its second site
+
+The section above recorded this as *"the only item here I would have asked to file"*. It did not
+need filing: the default is FIX, and the fix already existed elsewhere in the tree.
+
+### What was wrong
+
+`planner/cell_transforms.can_subdivide` gated on the LENGTH of the source note --
+`durations[-1] >= _GRID_UNIT * 2`, i.e. at least a quaver -- where the question is what the HALF
+is. A dotted value is two grid units and still halves off the vocabulary: **3/16 halves to 3/32**,
+which `VALID_DURATIONS` excludes by a recorded decision (*"the DOTTED semiquaver is deliberately
+still absent ... adding it is a one-line decision to be taken on its own merits"*).
+
+**This engine already knew that.** `planner/thematic_transform.can_diminish` asks the identical
+question and settles it in terms:
+
+> *"this is STRICTER than `dur >= 1/8`: a dotted quaver (3/16) clears that bar and still halves to
+> 3/32, which is off the 1/16 composed grid (#0195)"*
+
+So this is not a new rule. It is **#0195's rule reaching the second of the two predicates that
+needed it** -- `thematic_transform` was fixed, `cell_transforms` was not, and the two sat in
+sibling modules disagreeing about the same question for as long as both have existed. #0195's own
+title is *"four disagreeing duration vocabularies"*; this is a fifth disagreement of the same
+family, in the predicate rather than in the table.
+
+### What it admitted, measured over the committed pools 2026-09-22
+
+**19 cells pass the length proxy and halve off `VALID_DURATIONS`** -- eleven to 3/32, seven to
+5/32, one to 9/32 -- in `corpus_wide_cells.yaml`, `motion_preludes_cells.yaml`,
+`preludes_cells.yaml` and `cell_vocabulary.yaml`.
+
+**Stated carefully, because the number invites an overstatement.** That is a count of cells the
+GATE admits wrongly. It is NOT a count of illegal notes in composed output: the pools already carry
+tied values a single note cannot hold (a 5/16 last note appears seven times), so what the realizer
+does with an off-vocabulary cell duration is a separate question and nobody has traced it. **The
+defect repaired is the predicate, which is wrong on its own terms and against its own sibling.**
+
+### The repair
+
+`can_subdivide` now asks `half in VALID_DURATIONS`, written the same way `can_diminish` writes it,
+against the same vocabulary, imported from the same module. `_MIN_SUBDIVIDED_NOTE = 1/16` sits
+beside it to hold the floor exactly where it was: membership ALONE would newly admit a
+semiquaver-final cell (halving to a legal demisemiquaver) and there are **64** of those in the
+pools, which is a vocabulary WIDENING and not this repair.
+
+It also takes the borrowed constant out of the predicate. `_GRID_UNIT` is
+`theory.sg_constants_tables.SLOTS_PER_WHOLE_NOTE` = 16 -- **the SUBJECT GENERATOR's lattice**, and
+`common/constants_duration.py` records that exact conflation as having been removed from
+`score_source` when the demisemiquaver separated the two vocabularies: *"the figure vocabulary got
+finer; the subject vocabulary did not."* It was still borrowed here.
+
+Admitted before and after, so the change is provably non-expanding:
+
+| last note | half | before | after |
+|---|---|---|---|
+| 1/2, 1/4, 1/8 | 1/4, 1/8, 1/16 | yes | yes |
+| 3/8 | 3/16 | yes | yes (dotted, and its half is legal) |
+| **3/16** | **3/32** | **yes** | **NO** |
+| **5/16** | **5/32** | **yes** | **NO** |
+| **9/16** | **9/32** | **yes** | **NO** |
+| 1/16 | 1/32 | no | no (floor held deliberately) |
+
+### Gates
+
+`tests/cell_subdivide_grid_test.py`, 7 checks, four of them REJECT fixtures -- including one that
+fails if anyone "fixes" the floor by dropping `_MIN_SUBDIVIDED_NOTE`, and a sweep over the whole
+vocabulary asserting no admitted cell can emit an illegal duration.
+
+**One existing test was edited, and it encoded the defect.**
+`cell_derivations_test.check_every_derivation_is_related_and_distinct` required `sub+`/`sub-` of a
+`_HEAD` whose last duration IS 3/16 -- i.e. it required a derivation that emits 3/32. The edit does
+not weaken it to let a change pass: the claim is split so the six always-available verbs are still
+required of that head, the subdivision pair is still required of a head that can legally subdivide,
+and the refusal is now asserted explicitly with its reason.
+
+Band: 90 passed, including `compose_brief_output`, `note_writer_contract` and `tracer` -- tests
+named for the OUTPUT rather than for the changed module. Confirming composes: `prelude Bb/33`,
+`C/1000`, `Am/1001`, all 0 errors, and **`Bb/33` reproduces #0507's record exactly** (24 bars, 419
+notes, 0 errors, 0 warnings), so the change is inert on that piece rather than merely harmless.
+
+### One thing found beside it and NOT fixed, because I do not know which side is right
+
+`_ORNAMENT_NOTE_VALUE = _GRID_UNIT` = **1/16**, while `ornament_cell`'s own docstring says the
+mordent's first two notes are **"at 32nds"**. Code and doc disagree by a factor of two. The
+plausible story is the same conflation one line up -- the author reached for "the grid unit" and
+got the subject lattice's 1/16 where the figure vocabulary's floor is 1/32 -- but that is a guess,
+and changing an ornament's note values changes composed music. Carried on the session's outstanding
+list rather than fixed blind: it wants either the ear or whoever wrote the 926-family derivation.

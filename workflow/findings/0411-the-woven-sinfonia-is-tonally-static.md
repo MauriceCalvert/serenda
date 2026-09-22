@@ -1223,3 +1223,120 @@ station and an augmented second in the surface.
 - The earlier pass's note that `Am/1000`'s `Em V` D-sharp *"was reverted by
   `spell_lines._revert_augmented_seconds`"* was right about the mechanism on that one slot. **It
   generalises to every case in the census, and nobody had looked.**
+
+
+## THE AMENDMENT'S MEASURED COST 2026-09-22 -- one errored piece in twelve, and the cure is a DESIGN decision, not a session's
+
+The `v` half is built and on master. This section records what it costs, why the obvious repair was
+built and then REVERTED, and the one cure that survives. **A hard stop fired here** (the first
+follow-on fault, `way_of_working.md`), so the output is a diagnosis and a question, not a fix.
+
+### The cost, measured over twelve non-dance pieces at master
+
+| | |
+|---|---|
+| pieces composed | 12 (duetto x5, invention x3, sinfonia x2, prelude x2) |
+| **errors** | **1** -- `duetto G/1007` only |
+| everything else | 0 errors |
+
+`duetto G/1007` was **0 errors at `18a3d777f` and 1 at `0f48e1c17`**:
+
+```
+bar 32 beat 2.5: unwarranted_chromatic (bass) -- the chromatic F#3 is unwarranted in the
+iv (PD) slot of A minor ... and it is not a figural chromatic (no semitone resolution to a
+licit tone)
+```
+
+### The mechanism, traced end to end
+
+Bar 32's slots are `Am iv PD` (beats 1-2.99) then `Am V D` (beats 3-4.99). That `V` is **new from
+this amendment** -- it was `Am v` and its G was natural. Then, in `grid_harmony_spelling.spell_line`:
+
+1. **Pass 1** raises the G to G#, correctly: pc 7 is in the `V` slot's `raised_natural_pcs`.
+2. **Pass 2, the "ascending submediant"**, sees the natural 6th (F, bass, beat 2.5) stepping up
+   into that raised leading tone, and raises it to F# to remove the augmented second. **It reads
+   `slots[i]` for the key and never asks what that slot warrants** -- and the F sits in the `iv`
+   slot, which warrants nothing.
+3. The checker faults it, correctly.
+
+**The L010 figural amendment can never rescue this, and that is the load-bearing finding.** A
+figural chromatic must step by a SEMITONE to a licit tone (`piece_checker_chromatic._steps_to_licit`).
+Pass 2's entire purpose is to turn an augmented second into a **WHOLE TONE** -- F#->G# is two
+semitones. **The very interval pass 2 is built to produce is the one that disqualifies it from the
+only licence available to an unwarranted note.** So the earlier section's cure option 1 ("it may
+already be legal under L010's figural amendment") is **REFUTED**, by construction rather than by
+sampling.
+
+### The obvious repair was BUILT and REVERTED, and the reason matters
+
+Gating pass 2 on the 6th's own slot licensing the raise removes the error: `duetto G/1007` goes to
+**0 errors**, and a twelve-piece batch is clean. It was reverted anyway, because it is not a bug
+fix:
+
+- **Pass 2 is a CONTRACTED behaviour**, not a latent accident. It has a named docstring clause
+  ("Pass 2, ascending submediant") and **two dedicated tests** --
+  `check_spell_line_raises_the_sixth_ascending_into_the_seventh` and
+  `check_spell_lines_keeps_raises_when_voices_agree`. The second one builds the V of A minor,
+  whose `raised_natural_pcs` is `{7}`, and asserts the line `[65, 67, 69]` spells `[66, 68, 69]`
+  -- i.e. **it contracts an F# in a slot that warrants only G.**
+- So the tree contracts the speller to mint exactly what it contracts the checker to fault. That is
+  a design contradiction, and deleting the melodic-minor convention to resolve it is not a session's
+  call -- it is audible, and it is the operator's.
+- **The repair also had a follow-on fault of its own**, which is the hard stop that ended it.
+  Withdrawing the 6th leaves the augmented second standing, so `_revert_augmented_seconds` then
+  reverts the LEADING TONE as well, and the piece loses both. On `duetto G/1007` bar 24 and on
+  `prelude Bb/33` bar 16 it turned the error into `cross_relation` WARNINGS -- a raised form in one
+  voice against a natural form of the same pc in the same slot.
+
+### AND THAT FOLLOW-ON EXPOSED A SEPARATE ARCHITECTURAL GAP, worth more than the repair
+
+`spell_lines`' false-relation suppression is documented as covering all voices of a span. **It is
+UNIT-scoped, while a false relation is SLOT-scoped.** `spell_lines` has **nine independent call
+sites** -- `cadence_render_pipeline`, `emission/emit`, `entry_renderer_register`,
+`episode/render_finalise`, `episode/pseudo_third`, `exordium_span_assembly`, `weave_alteration`,
+plus `spell_line` direct in `canon_bass` -- and each spells only the voices of its OWN unit. Two
+voices in one slot but two units are never compared. `pseudo_third.py:150` even calls it with a
+single line, making its cross-voice suppression vacuous by construction.
+
+Meanwhile `piece_checker_chromatic.py:28` says *"Generation prevents these (spell_lines
+coordination); this guard ..."* -- the checker asserts a coordination the architecture does not
+deliver across units.
+
+That gap is pre-existing and was MASKED here: before the repair, the bass's unwarranted pass-2 F#
+happened to AGREE with the soprano's warranted F#, so no false relation showed. **The piece was
+clean by accident.**
+
+### THE CURE THAT SURVIVES, and the code already anticipates it
+
+**Let the minor forced-dominant slot DECLARE the melodic 6th raised, alongside the 7th it already
+declares.** Then pass 2's raise is warranted, `pitch_is_licit` passes it, the checker is satisfied,
+the convention is kept, and no note moves except the one that was already being minted.
+
+`spell_line`'s own pass-1 docstring anticipates exactly this producer:
+
+> *"The condition is kept explicit instead of deleted because a test builder can construct a slot
+> the producers cannot, and because **a future producer that declares a raise NOT backed by a chord
+> tone would want exactly this behaviour**."*
+
+The melodic-minor 6th IS that producer. And it does not strain `raised_natural_pcs`'s documented
+meaning -- *"natural pcs of `local_key` that sound a semitone higher in this slot"* -- because the
+melodic 6th does sound a semitone higher in it.
+
+**Why it is still not a session's call.** `raised_natural_pcs` has exactly one producer today,
+`alterations_from_chord`, which derives it FROM THE CHORD. Adding a second, non-chord channel
+changes what a warrant is, and a warrant is a slot-wide permission: declaring the 6th raised
+licenses it for every voice in the slot, not only the ascending one. That wants a measurement and
+probably the ear.
+
+### The question for the operator
+
+> **May a minor dominant's slot warrant the melodic-minor 6th as well as its leading tone --
+> a raise not backed by a chord tone, which `spell_line` already anticipates and which is the only
+> route by which pass 2's contracted behaviour can be legal?**
+>
+> If NO, then pass 2 must be deleted or gated, both tests rewritten, and minor lines lose the
+> augmented-second repair -- and `duetto G/1007`'s error is the standing cost until then.
+> If YES, it is a small build with a clear gate.
+
+**Left standing meanwhile:** `duetto G/1007` composes with 1 error, root-caused above. It is the
+amendment's measured price at 1 piece in 12, not a mystery.
