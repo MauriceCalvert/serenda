@@ -623,3 +623,201 @@ left**, and `continue_code_drain.md:436-438` already states the conditional: if 
 outside the register authority, this finding is bounded to a 12-semitone lever it has been ear-refused
 using, which makes it `wontfix` on its current framing rather than open work. That disposition needs
 the measurement above, not a new design.
+
+## PROPOSAL 2026-09-22 (measurement session) -- CLOSE `wontfix`. THE FRONT-MATTER IS NOT FLIPPED; THIS IS A DRAFT FOR THE OPERATOR
+
+The measurement the section above called *"the smallest correct step"* has been taken. It is a
+MEASUREMENT and nothing was built. The disposition it argues for is `wontfix`; the `## Resolution`
+body is drafted at the end of this section, ready to be moved up and the front-matter flipped by
+whoever takes that call.
+
+### The instrument is now in the tree
+
+`tools/probe_lower_led_seam.py`. The scratch script this finding has always depended on
+(`output/pruned_worktrees/f0408-exordium-crossing/f0408/scan_lower_led_entries.py`, untracked,
+in the MAIN checkout, one `git clean` from gone) was reproduced ROW FOR ROW on
+`output/f0441_duetto` -- same seven entries, same pitches, same moves, same `under` verdicts --
+and the preceding-span breakdown added. It reads `.note` and `.trace` only and imports nothing
+from `src/`, so it measures any commit's output without sharing that commit's code.
+
+Two columns now, because this file's own tables need them kept apart: `>=12st` is `|move|` and is
+what the 2026-09-21 residue table counts (its class rows sum to its total only on that reading);
+`falls>=12` is a PLUNGE, which is what the prose calls it. **Three of the seven big seams in the
+current batch are RISES**, so the two columns are no longer interchangeable and a future reader
+must say which one is meant. `p90` is nearest-rank; the 2026-09-21 figures' definition is not
+recorded, so treat a one-step p90 difference as noise.
+
+### The batch, and why this one
+
+**The finding's own 17 pieces, unchanged**: duetto G 1000-1008 less 1004 (8), invention C 1000-1004
+(5), invention Am 1000-1003 (4). Composing the same population on a moved tree is the only way the
+result sits beside the 2026-09-21 table at all; a fresh batch would have measured a different
+population and answered nothing. No dance: all 17 are `form: imitative`. Composed at master
+`0f48e1c17` with the lean census recipe.
+
+### THE NUMBER, beside the old table
+
+Master today (`0f48e1c17`), against the 2026-09-21 post-episode-fix column of the residue table:
+
+| preceding span | n | median | p90 | max | >=12st | falls>=12 | opens under |
+|---|---|---|---|---|---|---|---|
+| **Episode** | 60 -> **65** | 2.5 -> **2.0** | 6 -> **6** | -> 14 | 2 -> **2** | **0** | 0 |
+| **Cadence** | 16 -> **11** | 5 -> **5.0** | 7 -> **12** | -> 13 | 2 -> **2** | **2** | 0 |
+| **Entry** | 9 -> **11** | 5 -> **7.0** | 14 -> **16** | -> 19 | 4 -> **3** | **2** | 0 |
+| **all** | 85 -> **87** | 3 -> **3.0** | 9 -> **10** | -> 19 | 8 -> **7** | **4** | **0** |
+
+Bach, same population, BWV 772-786: n=296, median 2, p90 7, an octave or more **3/296 = 1.0%**,
+opens below the lead 0/296.
+
+**The first two rows reproduce, which is the check that the batch is the same batch.** Episode-
+preceded holds Bach's spine (median 2.0 against his 2, p90 6 against his 7) and carries 2 big
+seams, both RISES of +14 -- and they are the two the residue section names as out of reach by
+construction (duetto G/1006 bar 13, G/1008 bar 6, the episodes whose repetitions leave no free
+tail to direct). Cadence-preceded carries 2, and they are the same two named pieces
+(invention Am/1002 bar 22 at -12, invention C/1002 bar 31 at -13). Neither row moved. `n` shifted
+between the two classes (five entries changed which span precedes them) but not one instance did.
+
+**Opens below the lead: 0/87, on a THIRD independent batch.** That half stays refuted.
+
+### The ENTRY-preceded class in full, which is what was stale
+
+    duetto_G_1000     bar 30  statement       81 ->  71  (-10)
+    duetto_G_1001     bar 30  statement       81 ->  72   (-9)
+    duetto_G_1002     bar 27  statement       79 ->  74   (-5)
+    duetto_G_1003     bar 26  mirror_stretto  72 ->  76   (+4)
+    duetto_G_1005     bar 23  mirror_stretto  78 ->  59  (-19)
+    duetto_G_1006     bar 31  mirror_stretto  81 ->  76   (-5)
+    duetto_G_1007     bar 23  mirror_stretto  83 ->  71  (-12)
+    duetto_G_1008     bar 29  mirror_stretto  76 ->  76   (+0)
+    duetto_G_1008     bar 31  statement       79 ->  72   (-7)
+    invention_Am_1001 bar  3  statement       68 ->  84  (+16)
+    invention_C_1001  bar  3  statement       62 ->  69   (+7)
+
+Two of the four plunges the residue section names are GONE (G/1001 bar 30, G/1008 bar 29); two
+stand at exactly their recorded values (G/1005 bar 23 at -19, G/1007 bar 23 at -12). The third
+`>=12st` row is a RISE of +16 at invention Am/1001 **bar 3** -- the exposition-to-bar-3 seam,
+which section 4 of this file already classes as *"a fourth case again: that approach is the
+exordium's"*, not the entry planner's. So **the in-scope residue is two seams in seventeen
+pieces**: 2/11 = 18% of the class by falls, against 4/9 = 44% when the residue table was written.
+
+### DID #0526 MOVE THIS CLASS? Measured directly, and the answer is ONE ROW -- not the three predicted
+
+The triage above supposed the entry-preceded class moved because *"three of its four ARE the
+mirror-stretto pile -- the delayed path #0526 rewrote"*. **That inference is wrong, and the
+correction is the only way to read the class's improvement honestly.**
+
+Isolated by composing duetto G/1001, G/1005, G/1007 and G/1008 at `cfaab0bf1` and at its parent
+`ffd1fdecd` -- so the delta IS #0526 and nothing else. The control is built in: #0526's own commit
+message says G/1005 is BYTE-IDENTICAL across it, and `cmp` confirms it, which is what certifies
+the instrument before its result is read.
+
+| entry | before #0526 | after #0526 | at master today |
+|---|---|---|---|
+| G/1001 bar 30 **statement** | **-14** | **-9** | -9 |
+| G/1005 bar 23 mirror_stretto | -19 | -19 | -19 |
+| G/1007 bar 23 mirror_stretto | -12 | -12 | -12 |
+| G/1008 bar 29 mirror_stretto | **+0** | +0 | +0 |
+| G/1008 bar 31 statement | -2 | -7 | -7 |
+
+**#0526 moved exactly one plunge out of the class, and it is the one PLAIN STATEMENT among the
+four -- G/1001 bar 30, -14 -> -9.** It left all three mirror strettos untouched. And
+**G/1008 bar 29 was already +0 BEFORE #0526**: that plunge was cured somewhere in the sixty-odd
+commits between the residue table's branch (`s/f0435-seam`) and `cfaab0bf1`, by nothing aimed at
+it. Class totals across #0526 alone, on those four pieces: `>=12st` 3 -> 2, median 12 -> 9.
+
+The corollary is the one that matters for anyone who works this next: **two of this class's four
+plunges healed under changes that were not aiming at it, and neither healing is reproducible on
+demand.** The class is eleven seams in seventeen pieces and its instances move under any commit
+that reaches the duetto's development; a figure drawn from it has a shelf life of days.
+
+### Every mechanism claim in the triage above re-verified at master, line by line
+
+Nothing below is taken on trust from the section that wrote it.
+
+- `counterpoint/stretto_tail.entry_overhang` returns `Fraction(0)` for `delay is None and
+  start_offset == 0` -- confirmed, so the Episode- and Cadence-preceded rows genuinely could not
+  have been touched by #0526, which is why their reproducing above is evidence and not luck.
+- `planner/entry_planner_seam._adjacent_context_notes` renders adjoining CADENCES and
+  already-planned development ENTRIES. **No episode.** Section 4's root holds.
+- `planner/entry_planner_build`'s key is `(len(errors), inverted, warning_count, crossing, muddy,
+  reused)` -- six terms, no seam term; `CS_ANCHOR_CANDIDATES = (9, 12, 16, 7, 14, 19, 21, 24, 5)`;
+  `voice_crossing` still stripped from the tally. `grep -rn seam_plunge_count src/ tools/ tests/`
+  is **empty**: the ear-refused threshold term is not in the tree.
+- `planner/entry_planner_octaves.pl_anchored_octaves` loops `for o in range(MIDI_OCTAVE_MIN,
+  MIDI_OCTAVE_MAX + 1)` and the `first_target` branch is a bare `min(candidates)` over
+  `(cap_excess, |first - centre|, excess, o)`. **The entry's only register lever is a WHOLE
+  OCTAVE**, and `cap_excess` still outranks the anchor target.
+- `planner/figure_register_trajectory.stamp_figure_register` has exactly two importers in the
+  whole tree: `composition_model/device_schedule_model.py:69` and
+  `composition_model/prelude_arch.py:91`. `composition_model/imitative.py` imports NEITHER, and
+  `data/genres/{duetto,invention}.yaml` are both `form: imitative`. **The 2026-09-22 figure-anchor
+  ruling has no call path into this genre** -- confirmed independently of the triage.
+- `episode/render_free_tail_prep._arrival_endpoint` is present at :50, called at :179 and :185,
+  credited to #0435. The episode half is landed, and the Episode row above is its receipt.
+- `s/f0435-residue` @ `2c3f6b2d252a58669f9686a95bbaecdca411cb20` still resolves.
+
+### The recommendation, and the one sentence for it
+
+**CLOSE `wontfix`.** The residue is real -- 7/87 = 8.0% at an octave or more against Bach's 1.0%,
+so it is NOT `implemented` and nobody should write that it is -- but **every mechanism that could
+reach it is refuted, ear-refused, or outside this finding by call graph or by ruling**, and the
+in-scope part of it is two seams in seventeen pieces.
+
+The exhaustion, in one place:
+
+| route | state |
+|---|---|
+| the episode's directed tail | **BUILT AND LANDED** (`f4ae92415`); its row sits on Bach's spine |
+| threshold count in the anchor grid | ear-refused, Bob naming the target |
+| ranking the seam DISTANCE | measured-refuted (drives the seam to a repeated note) |
+| a fresh seat repair | ear-refused at `2c3f6b2d2`; and reaching for the seat is a named hard stop |
+| the entry's own register lever | a WHOLE OCTAVE (`entry_planner_octaves:182`); the ear has refused that move three times |
+| the 2026-09-22 figure-anchor ruling | no call path into `ImitativeModel` -- verified above |
+| the register authority | closed to the upper line by the operator's own 2026-08-27 S13.7, explicitly NOT reversed 2026-09-22 |
+| the 2 cadence-preceded seams | `src/cadence`, a different owner, named as such since 2026-09-21 |
+| the 2 episode-preceded seams | no free tail exists to direct -- out of reach BY CONSTRUCTION |
+| the +16 at invention Am/1001 bar 3 | the EXORDIUM's approach, never this planner's |
+
+`wontfix` here means *this framing is exhausted*, not *the seam is fine*. If the operator ever
+reopens S13.7 and gives the upper line a sub-octave register authority, the seams that remain are
+`duetto G/1005 bar 23` and `G/1007 bar 23`, and the number to beat is 1.0%.
+
+### ONE THING SURFACED BY THIS CENSUS IS NOT #0435's, AND IS NOT FILED
+
+A live regression on master, pinned to a commit by composing either side of it. It is carried on
+the session's outstanding list (`workflow/continue_code_drain.md` section 6), NOT filed -- the
+operator must approve a finding.
+
+**duetto G/1007 gains a checker ERROR at `0f48e1c17`** (today's L010 `v` half): `bar 32 beat 2.5:
+unwarranted_chromatic -- bass: the chromatic F#3 is unwarranted in the iv (PD) slot of A minor`.
+Composed at `18a3d777f`, its parent: **0 errors**. At `0f48e1c17`: **1 error**. The only harmonic
+difference in that bar is `L2h Harmony bar 32+1/2 Am v D` -> `Am V D`, which is exactly what the
+L010 amendment was ruled to do; the error is one beat EARLIER, in the `iv` slot that precedes it
+and warrants no raise of F. An error-carrying piece is not fit for audition (E010).
+
+---
+
+### DRAFT `## Resolution` -- move it up and flip the front-matter only if you take the call
+
+> `wontfix`. The EPISODE half of this finding was built and landed (`f4ae92415`, the episode's
+> directed free tail): re-measured on master 2026-09-22 over the finding's own 17-piece batch, the
+> episode-preceded class sits on Bach's spine -- median 2.0 against his 2, p90 6 against his 7,
+> and 0 falls of an octave or more in 65 seams. The INVERSION half is refuted: an entry opens
+> below its lead 0/296 in Bach and 0/87 here, the third independent batch to say so.
+>
+> What remains is 7 seams of an octave or more in 87 (8.0%, against Bach's 1.0%), and it does not
+> close by being small -- it closes because nothing is left that may reach it. Two of the seven
+> are cadence-preceded and belong to `src/cadence`; two are episode-preceded with no free tail to
+> direct and are out of reach by construction; one is the exordium's bar-3 approach; **two are
+> in scope** (duetto G/1005 bar 23 at -19, G/1007 bar 23 at -12). For those two the entry's only
+> register lever is a whole octave (`entry_planner_octaves.pl_anchored_octaves`), and the ear has
+> refused an octave move three times -- the anchor-grid threshold count with Bob naming the target,
+> the seam-distance ranking on measurement, and the seat repair held at `2c3f6b2d2`. The
+> 2026-09-22 figure-anchor ruling has no call path into `ImitativeModel` (its lever
+> `stamp_figure_register` has two importers, both figuration models), and the register authority is
+> closed to the upper line by the operator's own S13.7, not reversed. With no unrefuted mechanism,
+> this framing is exhausted.
+>
+> The instrument is carried into the tree as `tools/probe_lower_led_seam.py` so the number can be
+> re-derived rather than re-guessed. If S13.7 is ever reopened and the upper line gains a
+> sub-octave register authority, reopen against those two seams and 1.0%.
