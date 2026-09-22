@@ -611,3 +611,152 @@ smoothed.
   only.
 * The artefact is a MEASUREMENT, not a contract. It is committed under `data/mined/preludes/` with
   its corpus stamp, and no `src/` code reads it or should until a build item asks for one.
+
+## Progress 2026-09-22 (the ruled widening) -- BUILT, and REVERTED under E011: it admits three more of Bach's second figures and moves ZERO notes
+
+**The ruling** (2026-09-22, on the measurement in the section above): *"widen to admit the period
+case"*, with the acceptance criterion *"narrow change to one prefix test, gated by re-running the
+21 and requiring all 21 admitted."* It was built to that criterion, it reached 20 of 21, and it is
+**reverted** -- E011 landed the same day and refutes it outright. `disposition` does not move.
+
+### The screen, first, because E011 says it goes first
+
+`tools/probe_notes_moved.py`, five preludes composed before and after in this worktree by the
+patch recipe (C/1000, Am/1001, Bb/33, G/7, Dm/512):
+
+```
+  prelude_Am_1001    252 notes   0 moved   0.00%
+  prelude_Bb_33      419 notes   0 moved   0.00%
+  prelude_C_1000     245 notes   0 moved   0.00%
+  prelude_Dm_512     481 notes   0 moved   0.00%
+  prelude_G_7        523 notes   0 moved   0.00%
+  TOTAL 0 of 1920 notes moved = 0.00%   pieces bit-identical: 5 of 5
+```
+
+**Zero. Not a small number -- zero, and provably so rather than by luck.** Every verb in
+`cell_derivations.derived_companions` preserves the head's duration sequence note for note
+(`inv`, `retro`, `run+`, `run-`, `lift`, `drop` never touch `durations`; `sub+`/`sub-` split one
+note and keep the span). A period test is a test ON the duration sequence. So no derivation the
+engine can draw today can reach the new term at all, and the admissible set is identical for every
+head in both committed pools -- measured, 0 newly admitted over `motion_preludes_cells.yaml`'s 37
+cells and `preludes_cells.yaml`'s 21, every cell taken as a head against every derivation offered.
+
+*"A fix which improves less than 2% of notes is not worth the bother"*, and nothing unmoved can
+have improved. **Reverted.**
+
+### The reproduction, which held exactly
+
+The live gate `_contour(cell)[:n] != _contour(head)[:n]` run over the 21 pairs of
+`data/mined/preludes/figure_inventory.yaml` reads FALSE for exactly **BWV 807, 872, 926, 996** --
+17 admitted, 4 refused, the four the section above names. The premise is sound.
+
+### The rule that was built, and how the data separated it from refutation 3
+
+One new disjunct, on the RHYTHM axis, not a fourth contour rule:
+
+```python
+new_period: bool = is_tiling(cell.durations, head.durations)
+return (turns_over or new_period) and cell_currency(cell) == currency and seats(cell)
+```
+
+`is_tiling` is `figure_inventory`'s own predicate -- the one the corpus count already uses to net
+the period change out of its rhythm axis -- hoisted to `theory/rhythm_period.py` so the mine and
+the gate could not drift (the `root_motion` pattern; #0195 is the standing lesson about two
+sibling modules asking one question).
+
+**It separates Bach's period case from the refuted head-plus-a-note case ON THE DATA, and the
+separation is structural rather than a threshold.** Appending a note takes n durations to n + 1,
+and n + 1 is never a multiple of n for n >= 2, so a subdivision NEVER tiles. Measured, not argued:
+over both pools, every cell as a head against every derivation, the disjunct newly admits **ZERO**
+of them -- `sub+`/`sub-` included, which is the point. The two recorded refuted cells stay refused
+(`(-6, 7, -7)`, the nudge; `(-7, 7, -7, 1)`, the head with one note more), and so does the real
+`subdivide_cell` output on a head whose last note legally halves.
+
+**Before / after on the 21: 17 -> 20.** Non-emptiness needs no measurement -- a disjunction admits
+a superset, so a gate that could not empty still cannot -- and it was measured anyway: 0 heads with
+an empty admissible set in either pool, before and after.
+
+### BWV 996 is the 21st and it was NOT forced, because forcing it rebuilds refutation 3
+
+996 is not the period case: 5 notes against 3 over the SAME 3/8 span, modal note value moving
+1/16 -> 1/8. Two rules would admit it, and both were measured and refused:
+
+* **A modal-note-value disjunct.** Over the pools it newly admits exactly **six** derivations and
+  every one of the six is `sub+`/`sub-` -- the head with one interval appended and its last note
+  halved, which is refutation 3's own cell. On the data, 996's kind is not separable from the
+  refuted case on this axis.
+* **A note-count threshold** (`abs(len(cell) - len(head)) >= 2`). It does separate them: Bach's four
+  are 8, 4, 3 and 2 notes apart and every subdivision is exactly 1. It was refused on sight --
+  `subdivide_cell` appends exactly one note by construction, so this is the refuted rule with a band
+  drawn round it, and *"widening the band to pass is the knob the method forbids."*
+
+A cycled-contour comparison (fold the longer onto the shorter's period) was also tried on paper: it
+admits 21 of 21 and then admits `(-7, 7, -7, 1)` too, and it is a fourth rule defined purely over
+interval contour, which this module's third refutation forbids by kind.
+
+So **20 of 21 was the honest ceiling**, and it is stated as a refusal the gate makes deliberately,
+not as a gap to be closed later.
+
+### Bob, blind, on `prelude C/1000` (22 bars, 245 notes, 0 errors, 0 warnings)
+
+The piece is bit-identical to what master composes, so this read is of the EXISTING piece and the
+widening cannot have moved it. **Verdict: "No. Not fit to be auditioned. Not close."**
+
+His fault 1, verbatim:
+
+> *"One figure, ~34 statements, and six of its eight time-units are a single decaying pitch -- the
+> texture stops twice per bar"*, bars 1-17.
+
+And directly on the question:
+
+> *"The piece runs on one figure for seventeen of its twenty-two bars, and a second, genuinely
+> different figure appears only at bar 18, when the piece is already over. ... the honest
+> arithmetic: one figure for 77% of the piece, a genuine second figure for three bars, and those
+> three bars arrive as a coda rather than as a counter-idea."*
+
+He named the companion bars (3, 6, 10, 13, 15) exactly and called them *"decorations of Figure A's
+held note ... the first one wearing a hat"*.
+
+**"One figure, never varied" did NOT move -- it cannot have, at 0 notes moved -- and it is now his
+WORST fault rather than his second worst.** His refusal is fault-scoped to faults this change does
+not touch and does not claim to: the gait (a 1+1+6 cell that stops twice a bar), the bass losing
+its floor at bars 16-21, seven bar-ends where both voices hold to the barline with no attack, the
+B minor over the G pedal at bar 19, no clean root-position tonic anywhere, and a final bare C3+C6
+on the last quarter of bar 22.
+
+**His root-cause sentence is the one that matters here, and it re-points the finding:**
+
+> *"That is the root cause and it is not a variety problem -- it is a continuity problem. ... Give
+> the lower voice motion where the upper voice holds and half of this list disappears without
+> another note being changed."*
+
+### What this says about #0508's axis
+
+Three refutations of the contour axis are recorded above. This adds a fourth fact of a different
+kind: **the companion DRAW is not where the figure-variety fault lives at all.** The gate can be
+made corpus-correct -- it now refuses one Bach second figure instead of four -- and not one note
+changes, because the derivation VOCABULARY, not the admission test, is what bounds the companion.
+Every verb preserves the head's rhythm, so no gate written over rhythm can bite until a
+period-changing derivation exists. Any further work on `companion_admits` is work on a predicate
+that cannot reach the music.
+
+The exact three-line change is recorded above and is rebuildable in minutes if a period-changing
+derivation ever lands; until then it would be a rule nobody can hear.
+
+### Surprises, stated as surprises
+
+**(i) The gate and the music are decoupled, and by construction rather than by accident.** I
+predicted the widening would be inert before composing (from reading `cell_transforms`, where every
+verb preserves `durations`), so the 0.00% confirmed a prediction rather than surprising me. What
+did surprise me is the STRENGTH of it: not "few notes moved" but zero, on five pieces, provable
+from the transform vocabulary without composing at all. A gate this far from the output should not
+have been the shape of the ruled next step, and the measurement that would have shown it -- which
+derivations the gate actually refuses -- is cheaper than the corpus mine that preceded it.
+
+**(ii) The live gate refuses `lift` and `drop` on most heads, and that is CORRECT.** Measured:
+`lift` is admitted for 7 of 37 and 8 of 21 heads, `drop` for 7 of 37 and 10 of 21. Both change only
+`intervals[0]`, so they pass only when that interval's SIGN flips. `lift` of `(-7, 7, -7)` is
+`(-6, 7, -7)` -- the exact nudge #0508 was filed on. So four of the eight verbs are largely
+unreachable, the admissible set is mostly `inv` / `retro` / `run+` / `run-`, and Bob's *"the head
+inverted ... that is the entire vocabulary"* is a fact about the VERB LIST, not about the gate. The
+three composed here drew `run-`, `run+` and `inv`.
