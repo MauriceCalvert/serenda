@@ -1,0 +1,3 @@
+## 2026-09-23 (01:44) — #0415 closed wontfix: every mechanism built and refused; the lever left is joint seating
+
+#0415 closes WONTFIX. The premise stands, at 74 literal bar-repeat pairs over 14 prelude seeds (tools/probe_bar_repeats.py, landed). Every mechanism on the record was built and refused. The operator's anchor re-voicing took three builds tonight: 1714fc477 lost the root (0.567); dd6571e7f missed the guard (0.797); ef404b4a4 landed every predicted number and blind Bob refused all three pieces, for new cross-barline fifths and replays that survive. What remains needs a per-bar-varying figure or a jointly seated second voice, the same structural root #0508 closed on. Reopen from ef404b4a4 when that exists.

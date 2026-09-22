@@ -2,7 +2,7 @@
 id: 415
 slug: a-returning-root-replays-its-bar-note-for-note
 severity: medium
-disposition: open
+disposition: wontfix
 scope: realizer.spun_bar, realizer.spun_cell, planner.figure_register_trajectory, planner.harmonic_grammar
 rules: [D019, D010]
 blocked_by: []
@@ -949,3 +949,38 @@ What stands from the work: the anchor lever is real and measured (upper-figure o
 if the second voice both states the root under it AND vetoes the fifths that root makes across the
 barline; and **the anchor does not reach this finding's own defect** -- literal replays fell 74 ->
 59 and every piece Bob read still replays a bar.
+
+
+## Resolution 2026-09-23 -- WONTFIX: every ruled and proposed mechanism is built and refused; the remaining lever is the one #0508 closed on
+
+Disposition set by the drain session under the operator's delegation of 2026-09-22 (*"make sensible decisions
+yourself"*). The operator refused *"leaving it"* on 2026-09-21; this closes it only after every mechanism on the
+record has been BUILT and refused, and says so.
+
+**The premise stands on master and is measured.** `tools/probe_bar_repeats.py` (landed here; it reproduces the
+reader's 16 upper-voice pairs on the six f0404base seeds exactly): 74 literal bar-repeat pairs over 14 prelude
+seeds, both voices. Only 9 of 16 upper pairs on the six seeds are a returning root; 7 are different chords that
+open on the same pitch.
+
+**Refused, all of them:**
+
+| mechanism | outcome |
+|---|---|
+| the march across barlines | 72 -> 68 pairs, 24 new; reverted 2026-09-21 |
+| the screen at the draw, two wirings; the octave-blind screen | built and reverted (the draw is per PIECE, so no screen can tell two bars of one piece apart) |
+| dropping unclean anchors (`cb8516a60`) | reverted; Bob did not confirm |
+| the operator's RE-VOICE THE ANCHOR ruling, alone (`1714fc477`) | the register move halved (5.00 -> 3.00) and the bass left the root (0.839 -> 0.567): the 2026-08-05 guard -- hard stop, reverted |
+| + a root-first second voice (`dd6571e7f`) | the guard missed at 0.797 (diminished chords opened on their tritone) -- hard stop, reverted |
+| + perfect fifths only (`ef404b4a4`) | every predicted number landed (0 errors, root 0.836, opening move 3.00, pairs 74 -> 59) and blind Bob REFUSED all three pieces: new parallel fifths across the barline (Bb/4 bars 8-9, 17-18), and the replays he hears survive (C/1 bar 5 is bar 1; C/18 bars 16/18/20 replay 11/13) |
+
+**What is left, and why it is not a session's lever.** A replay is the same drawn cell over the same opening pitch.
+Moving the opening (the anchor) moved WHICH bars coincide and bought fifths across the barline; the replays left
+are a tonic reached the same way twice, `spun_parallel`'s root openings (#0329's ruling) meeting dialogue openings,
+and pedal-bass repeats. Removing them needs either a figure that VARIES per bar (the derivation vocabulary -- #0508,
+closed wontfix on the same day) or a second voice placed jointly with the figure so a changed opening does not buy
+a new fault underneath (the structural root #0508 closed on).
+
+**Reopen when** the prelude's voices are seated jointly or its figure vocabulary can vary a bar's cell, and re-run
+from `ef404b4a4` then: it carries the rule, its tests (a diminished-fifth opening rejected; the root-first peer),
+and a record of what a fifth opening still owes (a veto on the fifths its root makes across the barline).
+**Do not re-propose** any row of the table, a bare ban on replaying a bar, moving the seat, or bending a cell.
