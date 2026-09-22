@@ -2,7 +2,7 @@
 id: 435
 slug: lower-led-entry-seats-its-countersubject-by-a-plunge
 severity: medium
-disposition: open
+disposition: wontfix
 scope: planner.entry_planner_lines, planner.entry_planner_build
 rules: [L004]
 blocked_by: []
@@ -801,7 +801,10 @@ error-carrying piece is not fit for audition (E010).
 
 ---
 
-### DRAFT `## Resolution` -- move it up and flip the front-matter only if you take the call
+## Resolution 2026-09-22 -- WONTFIX. The framing is exhausted: two in-scope seams and no unrefuted mechanism.
+
+**The call was taken** (drain session, 2026-09-22), on the census below. The draft is now the
+resolution; the quoting is kept so the argument reads as it was made.
 
 > `wontfix`. The EPISODE half of this finding was built and landed (`f4ae92415`, the episode's
 > directed free tail): re-measured on master 2026-09-22 over the finding's own 17-piece batch, the
