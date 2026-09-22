@@ -8,6 +8,13 @@ by the rest-grammar breaths. Each step is a STATION with breath candidates, gate
 other block (Step 3 applies to the exposition too): a raw stagger can seam-fault, and the design's
 Example-A exposition breathes exactly here (bar 8: "v2 breathes then enters"), so the exposition is
 NOT placed unconditionally -- the global gate-repair walks its breath candidates.
+
+THE STEP SOUNDS IN ITS OWN ENTRY'S KEY. ``cx`` arrives already transported to ``entries[k].local_key``
+by ``weaver_search`` through ``weave_station_key.station_at_key`` -- the ENTRY's key, not the grid
+slot beneath it (the tonal-answer octave copy, 2026-09-22). That is why ``level`` is 0 here and means it: the transport is the station,
+and the level would be a diatonic rotation of the home scale, which #0411 retired. A block is one
+station, so the answer and the countersubjects trailing it all sound in the answer's key, which is
+where Bach's exposition puts them.
 """
 from fractions import Fraction
 

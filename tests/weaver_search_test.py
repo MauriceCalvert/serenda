@@ -9,12 +9,14 @@ REJECT halves (E007): a march that yields nothing, a fixed station whose candida
 the gate, and a fixed station that is empty only because the novelty set skipped its coordinates are
 ordinary dead ends -- the search must keep backtracking through them.
 """
+from dataclasses import replace
 from fractions import Fraction
 
-from common.domain import EntrySpec
+from common.domain import EntrySpec, HarmonicGrid, HarmonicSlot
 from weave import weaver_search
 from weave.weave_complex import example_a
 from weave.weave_note import Placed
+from weave.weave_station_key import station_key
 from weave.weaver_search import Unplaceable, _try, weave_itinerary
 
 _CX = example_a()
@@ -109,3 +111,65 @@ def check_an_entry_empty_only_under_the_novelty_set_keeps_the_search_going(monke
     monkeypatch.setattr(weaver_search, "_NODE_CAP", 60)
     assert weave_itinerary(cx=_CX, entries=_ITINERARY, body_bars=_BODY_BARS) is None
     assert calls[0] == 60, f"the node budget should end this search, not a proof: {calls[0]} gated"
+
+
+# --- The exposition entry's key is the ENTRY's, not the grid's ------------------------
+
+def _slot(start: Fraction, end: Fraction, key: str) -> HarmonicSlot:
+    return HarmonicSlot(
+        start=start, end=end, local_key=key, function="T", numeral="I", root_pc=9,
+        chord_pcs=frozenset({9, 0, 4}), raised_natural_pcs=frozenset(), is_dominant_prep=False)
+
+
+_ONE: Fraction = Fraction(1)
+# The grid a TONAL answer produces: bar 2 opens in the HOME key -- its head answers at the fourth --
+# and turns to the dominant an eighth in. `station_key` reads the BLOCK's downbeat, so reading the
+# grid under the bar-2 entry handed the answer the HOME key, and the exposition mints at level 0:
+# an exact octave copy of the subject, no answer at all. The entry itself says Em.
+_ANSWER_GRID: HarmonicGrid = HarmonicGrid(slots=(
+    _slot(Fraction(0), _ONE, "Am"),
+    _slot(_ONE, _ONE + Fraction(1, 8), "Am"),
+    _slot(_ONE + Fraction(1, 8), 2 * _ONE, "Em"),
+    _slot(2 * _ONE, _BODY_BARS * _ONE, "Am"),
+))
+_ANSWERED: list[EntrySpec] = [
+    replace(e, local_key="Em", key_windows=((Fraction(0), "Am"), (Fraction(1, 8), "Em")))
+    if i == 1 else e for i, e in enumerate(_ITINERARY)]
+
+
+def _stations(monkeypatch, entries: list[EntrySpec]) -> dict[int, str]:
+    """The key each exposition step is actually handed, recorded by delegating to the real
+    candidate stream. Read at the CALL, so it gates the wiring and not Example A's seating -- a
+    transposed step need not seat for the key to have been chosen."""
+    seen: dict[int, str] = {}
+    real = weaver_search.exposition_candidates
+
+    def spy(*, cx, entries, k, onset, used):
+        seen[k] = cx.key
+        return real(cx=cx, entries=entries, k=k, onset=onset, used=used)
+
+    monkeypatch.setattr(weaver_search, "exposition_candidates", spy)
+    weave_itinerary(cx=_CX, entries=entries, body_bars=_BODY_BARS, grid=_ANSWER_GRID)
+    return seen
+
+
+def check_the_exposition_entry_is_woven_in_its_own_key_not_the_grids(monkeypatch) -> None:
+    """The bar-2 answer is keyed Em while the grid slot at its very downbeat says Am. The step must
+    be handed Em: the LINE's key is the entry's, the HARMONY's is the grid's, and at a tonal
+    answer's downbeat they disagree by design."""
+    assert _stations(monkeypatch, _ANSWERED).get(1) == "Em", _stations(monkeypatch, _ANSWERED)
+
+
+def check_an_exposition_entry_at_home_is_woven_at_home(monkeypatch) -> None:
+    """REJECT half: the channel moves ONLY the entry that names another key. Bar 1 is keyed Am like
+    the grid, so it must be handed Am -- were the entry key ignored, the first check would fail;
+    were some other key applied blindly, this one would."""
+    assert _stations(monkeypatch, _ANSWERED).get(0) == "Am"
+
+
+def check_reading_the_grid_there_would_have_given_the_home_key(monkeypatch) -> None:
+    """The fixture that proves the other two can fail: the grid slot under the bar-2 entry really
+    does say Am, so had the exposition kept reading `station_complex` it would have woven the
+    answer at home -- level 0 in the home key, an exact octave copy of the subject."""
+    assert station_key(grid=_ANSWER_GRID, onset=_ONE, home_key="Am") == "Am"
+    assert _ANSWERED[1].local_key == "Em"

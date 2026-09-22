@@ -1,42 +1,52 @@
-# The Baroque recorder TRIO -- soprano / alto / bass recorder (render_mix spec section 2).
+# The Baroque recorder TRIO -- alto / tenor / bass recorder (render_mix spec section 2).
 # The three-voice sibling of `recorder_duo`, from which it is derived: the same warm, pure,
 # vibrato-free edge-blown timbre, scored for the three-voice genres (sinfonia) that the duo
 # cannot cover. One FAMILY, three sizes -- the blended consort sound, where `sinfonia_trio`
 # takes the opposite route (flute / bass recorder / bassoon, three distinct timbres).
 #
 # Index is top to bottom, one instrument per voice, each in its own compass:
-#   voice 0 = recorder_soprano [72,95] centre 83.5  -- the treble
-#   voice 1 = recorder_alto    [65,91] centre 78.0  -- the middle line
-#   voice 2 = recorder_bass    [53,76] centre 64.5  -- the floor
+#   voice 0 = recorder_alto  [65,91] centre 78.0  -- the treble
+#   voice 1 = recorder_tenor [60,83] centre 71.5  -- the middle line
+#   voice 2 = recorder_bass  [53,76] centre 64.5  -- the floor
 #
-# ADJACENT COMPASSES OVERLAP, so the imitative grammar can interweave them
-# (`driver_pipeline._assert_compass_overlap`, 7-semitone floor): soprano/alto share [72,91] = 19
-# semitones, alto/bass share [65,76] = 11 -- the same 11 the duo is built on and which
-# `tests/compass_overlap_test.py` pins as viable.
+# THE CENTRES STEP EVENLY, 6.5 SEMITONES APART, and that is the whole point of this scoring.
+# The first version of this file was SOPRANO/alto/bass, and it was refused. Blind Bob on its
+# `sinfonia G/2004` named the fault and the measurement agreed with him: soprano [72,95] over
+# alto [65,91] overlap by 19 semitones, so the compass clamp squeezed both lines into one band
+# and the ear lost which was which. Measured on the same seed, against the genre's own
+# `sinfonia_trio` (flute / bass recorder / bassoon, which the operator passed by ear):
 #
-# TWO THINGS THE EAR MUST SETTLE, both consequences of scoring one family and neither hidden here:
+#   top two within an octave of each other   S/A/B 0.875 of sounding time | sinfonia_trio 0.497
+#   top two within a fifth                   S/A/B 0.470                  | sinfonia_trio 0.128
+#   outright unisons                         S/A/B 15                     | sinfonia_trio 2
+#   mean gap, voice 0 -> voice 1             S/A/B 6.3 semitones          | sinfonia_trio 12.0
 #
-# 1. REGISTER SEPARATION IS TIGHT AT THE TOP. The three centres are 83.5 / 78.0 / 64.5 -- gaps of
-#    5.5 and 13.5 semitones, so soprano and alto sit within a fourth of each other while the bass
-#    lies an octave below the alto. Against the corpus three-voice tessitura (treble ~73 / inner
-#    ~66 / bass ~53, nvoice_r3_5_inner_voice_measurement.md sec 1) the whole trio seats high. The
-#    bass recorder's bottom note F3 IS 53, so the floor is reachable -- but only at the very bottom
-#    of the instrument, where a bass recorder is weakest. If the ear loses which line is which,
-#    the instrument choice is ear-tunable in this file (the genre names the consort, not the
-#    instruments): recorder_tenor [60,83] in place of the soprano gives A/T/B centres
-#    78.0 / 71.5 / 64.5 -- even 6.5-semitone steps, the textbook consort spread.
-# 2. ONE FAMILY MEANS LITTLE TIMBRAL CONTRAST. `sinfonia_trio` exists because three co-equal
-#    imitative lines separate best by timbre (three_voice_texture.md TV-3). This trio trades that
-#    for blend deliberately. It is a different sound, not a better one.
+# Bob's own sentence, which this scoring is built to answer: *"the holder of that figure is
+# dragged into the treble-tenor band, fusing the top two voices into a single octave for 88% of
+# the piece."* He also found the BASS the busiest voice of the three -- 138 notes against the
+# lead's 130 -- because recorder_bass could not get out of the way under a floor of 53.
+#
+# DO NOT RE-PROPOSE the soprano. It is measured, not a matter of taste: three sizes of recorder
+# are only three bands if the sizes STEP, and soprano-over-alto is a fourth, not a step. The
+# tenor is what makes A/T/B a consort rather than a doubled treble.
+#
+# Adjacent compasses still OVERLAP, so the imitative grammar can interweave them
+# (`driver_pipeline._assert_compass_overlap`, 7-semitone floor): alto/tenor share [65,83] = 18
+# semitones, tenor/bass share [60,76] = 16. Both are well over the floor and neither is as wide
+# as the 19 that fused the first version.
+#
+# ONE THING THE EAR MUST STILL SETTLE, and it is not hidden: one family means little timbral
+# contrast. `sinfonia_trio` exists because three co-equal imitative lines separate best by timbre
+# (three_voice_texture.md TV-3). This trio trades that for blend deliberately. It is a different
+# sound, not a better one. Against the corpus three-voice tessitura (treble ~73 / inner ~66 /
+# bass ~53, nvoice_r3_5_inner_voice_measurement.md sec 1) the whole trio still seats high: the
+# bass recorder's bottom note F3 IS 53, so the floor is reachable, but only at the very bottom of
+# the instrument where a bass recorder is weakest.
 #
 # Rendered through VCSL's Baroque recorders in Sforzando, exactly as the duo:
 #   --target vcsl_recorder --consort recorder_trio
 # (The VCSL "- Sustain" SFZ are velocity-mapped with no CC/LFO, so the render target is
 # vcsl_recorder, not vpo_baroque.)
-#
-# NOT YET CERTIFIED. A consort renders only while `data/tuning/certificates/recorder_trio.yaml`
-# holds its temperament certificate (#0412), and that is measured, not authored:
-#   .venv\Scripts\python.exe tools\certify_temperament.py --consort recorder_trio
 #
 # `instrument` = the compass that clamps the voice; `mix` = the render fx_source; `profile` = the
 # humanise physical profile. Each voice takes its OWN profile here -- per-voice humanisation has
@@ -46,7 +56,7 @@
 # bigger instrument speaking later.
 #
 # pan is derived, never authored (the global stereo rule, render_mix.md section 5.3): three
-# sounding bodies put the two upper at -0.5 / +0.5 and the bass body centre -- soprano left, alto
+# sounding bodies put the two upper at -0.5 / +0.5 and the bass body centre -- alto left, tenor
 # right, bass middle. send = depth into the shared convolution room
 # (docs/Tier5_Guides/reverb_setup.md sec 5.2): the treble forward (drier), the floor a touch
 # further back, the same 0.15 / 0.18 / 0.22 spread `sinfonia_trio` uses.
@@ -55,9 +65,9 @@
 # its bass at -7.0 dB, and that number is NOT carried over: it balances one line against one
 # other, and a third body between them changes what it was tuned against.
 voices:
-  - {index: 0, instrument: recorder_soprano, profile: recorder_soprano, mix: recorder_soprano, send: 0.15}
-  - {index: 1, instrument: recorder_alto,    profile: recorder_alto,    mix: recorder_alto,    send: 0.18}
-  - {index: 2, instrument: recorder_bass,    profile: recorder_bass,    mix: recorder_bass,    send: 0.22}
+  - {index: 0, instrument: recorder_alto,  profile: recorder_alto,  mix: recorder_alto,  send: 0.15}
+  - {index: 1, instrument: recorder_tenor, profile: recorder_tenor, mix: recorder_tenor, send: 0.18}
+  - {index: 2, instrument: recorder_bass,  profile: recorder_bass,  mix: recorder_bass,  send: 0.22}
 
 balance:
   ramp_ms: 120.0

@@ -26,7 +26,7 @@ from weave.weave_alteration import sounded
 from weave.weave_complex import WeaveComplex
 from weave.weave_gate import gate_faults
 from weave.weave_note import Placed, last_pitches, surface_sorted, to_notes
-from weave.weave_station_key import station_complex
+from weave.weave_station_key import station_at_key, station_complex
 from weave.weaver_episode import march_candidates
 from weave.weaver_exposition import exposition_candidates
 from weave.weaver_station import entry_candidates
@@ -113,7 +113,10 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
     half: Fraction = bar / 2
     if k < n:
         onset: Fraction = (entries[k].bar - 1) * bar
-        at: WeaveComplex = station_complex(cx=cx, grid=grid, onset=onset)
+        # The exposition entry's key is the ENTRY's, never the grid slot under it: a tonal
+        # answer's grid slot at this very downbeat is the HOME key by design (its head answers at
+        # the fourth), and reading it there made the answer an exact octave copy of the subject.
+        at: WeaveComplex = station_at_key(cx=cx, key=entries[k].local_key)
         stream = exposition_candidates(cx=at, entries=entries, k=k, onset=onset, used=used)
         fixed: Fixed = (f"exposition step {k + 1} (bar {entries[k].bar})", partial(
             exposition_candidates, cx=at, entries=entries, k=k, onset=onset, used=frozenset()))
