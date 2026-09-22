@@ -18,6 +18,12 @@ anyone a listen. Whether the moved notes are better is the ear's, and E011 leave
 to zero at any share, and a legality repair that moves one note or none is not optional. Do not
 point this tool at one.
 
+**Nor about a fault a LISTENER NAMED.** E011's 2026-09-22 exception: where Bob or the operator has
+named the fault, the bar does not apply and the fix is made however few notes it touches. The test
+is PROVENANCE, not size -- this tool can only ever see the size. If you reached for it because a
+measurement looked far from Bach, it answers; if you reached for it because someone said the music
+was wrong, it does not.
+
 TAKING THE MEASUREMENT. Compose the same seeds twice in the SAME checkout, with the change
 parked and restored by patch -- never `git stash` in a worktree, where the stash stack is
 shared repo-wide (`git_sop.md`):

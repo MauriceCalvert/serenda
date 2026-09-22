@@ -74,6 +74,9 @@ and the code until you can.
   reaches the ear; at or above, the screen has said nothing and Bob still decides. Take it
   before reporting a metric gain, not after someone asks. Three of six pieces bit-identical is
   not a small win, it is no win, and every gate can be green while it is true.
+  **Unless a LISTENER named the fault** -- then the bar does not apply and you fix it however few
+  notes it touches (ruled 2026-09-22). The test is PROVENANCE, not size: a measured gap nobody has
+  heard needs 2%; a fault Bob or the operator named needs none.
 
 When a stop fires, the correct output is a written diagnosis and a question to the
 operator — **"I don't understand X yet"** or **"the analysis says this is hard
