@@ -1,10 +1,11 @@
 """What the two voices sound ON THE BEAT, and how often that is a perfect octave.
 
-W4's ceiling. The checker's parallel rule is NOTE-TO-NOTE: it judges two consecutive
+W4's ceiling. The checker's parallel rule (D013) is NOTE-TO-NOTE: it judges two consecutive
 common-offset verticals, exempts contrary motion, and a single passing note between two
 octaves breaks the pair. So an octave on one beat followed by an octave on the next is
-invisible to it at every seat, and the question "how often does BACH do that?" has no answer
-in the tree. This is that measurement.
+invisible to it at every seat. W4 added the rule that sees it -- the checker's `beat_octaves`
+warning (`checker.piece_checker_beat_octaves`) -- and this is the measurement it answers to:
+how often BACH does that, per piece.
 
 The unit is the METRE'S BEAT, not the note: the quarter in 4/4 and 3/4, the eighth in 3/8,
 the dotted quarter in 9/8 and 12/8 (`theory.metre_beats`, through `analysis.form.beat_grid`).
@@ -16,7 +17,10 @@ A consecutive pair is two SUCCESSIVE non-open beats both sounding interval class
 what the voices did between them, because the four cases are four different faults: `held`
 (neither voice moved -- one sonority, not two), `oblique` (one moved), `similar` (both moved
 the same way -- the classic forbidden octaves at one beat's remove) and `contrary` (the case
-D013 exempts by design, and the one the duetto's bar 32 is made of).
+D013 exempts by design, and the one the duetto's bar 32 is made of). The motion rule and its
+four names live in the checker module (`motion_name`, `MOTIONS`) and are read from there, so the
+census and the kind it calibrates cannot drift (L017); the three moving cases are the kind's
+faults.
 
 PER PIECE, NEVER POOLED. A ceiling read off a mean would be a number no piece has; the
 artefact carries each work's own shares and the p10/p50/p90 envelope over them.
@@ -27,14 +31,13 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from analysis.form.beat_grid import polyphony_at, sounding_at
+from checker.piece_checker_beat_octaves import MOTIONS, motion_name
+from common.constants_piece import PIECE_OCTAVE_CLASS, PIECE_OCTAVE_SEMITONES
 
-# A perfect octave or unison: the interval class W4's metric arm is about.
-_OCTAVE_CLASS: int = 0
-# The perfect fifth, counted beside it so the octave share can be read against a second
-# perfect interval rather than against nothing.
+# The perfect fifth, counted beside the octave (PIECE_OCTAVE_CLASS, the interval class W4's metric
+# arm is about) so the octave share can be read against a second perfect interval rather than
+# against nothing.
 _FIFTH_CLASS: int = 7
-_SEMITONES: int = 12
-MOTIONS: tuple[str, ...] = ("held", "oblique", "similar", "contrary")
 
 
 @dataclass(frozen=True)
@@ -51,7 +54,7 @@ class BeatVertical:
 
     @property
     def interval_class(self) -> "int | None":
-        return None if self.open else (self.hi - self.lo) % _SEMITONES
+        return None if self.open else (self.hi - self.lo) % PIECE_OCTAVE_SEMITONES
 
 
 @dataclass(frozen=True)
@@ -81,14 +84,9 @@ def verticals(*, upper: list[tuple[Fraction, Fraction, int]],
 
 
 def _motion(before: BeatVertical, after: BeatVertical) -> str:
-    """How the two voices got from one octave to the next."""
-    up: int = after.hi - before.hi
-    low: int = after.lo - before.lo
-    if up == 0 and low == 0:
-        return "held"
-    if up == 0 or low == 0:
-        return "oblique"
-    return "similar" if (up > 0) == (low > 0) else "contrary"
+    """How the two voices got from one octave to the next -- the checker's rule, read from its one
+    home so the ceiling and the `beat_octaves` kind it calibrates cannot drift (L017)."""
+    return motion_name(a1=before.hi, b1=before.lo, a2=after.hi, b2=after.lo)
 
 
 def census(*, verts: tuple[BeatVertical, ...],
@@ -100,17 +98,17 @@ def census(*, verts: tuple[BeatVertical, ...],
     pairs = [(a, b) for a, b in zip(verts, verts[1:]) if not a.open and not b.open]
     motions: dict[str, int] = {name: 0 for name in MOTIONS}
     for before, after in pairs:
-        if before.interval_class == _OCTAVE_CLASS and after.interval_class == _OCTAVE_CLASS:
+        if before.interval_class == PIECE_OCTAVE_CLASS and after.interval_class == PIECE_OCTAVE_CLASS:
             motions[_motion(before, after)] += 1
     return BeatCensus(
         beats=len(verts),
         open_beats=len(verts) - len(sounding),
         polyphonic_beats=sum(1 for v in verts if v.polyphonic),
-        octave_beats=sum(1 for v in sounding if v.interval_class == _OCTAVE_CLASS),
+        octave_beats=sum(1 for v in sounding if v.interval_class == PIECE_OCTAVE_CLASS),
         fifth_beats=sum(1 for v in sounding if v.interval_class == _FIFTH_CLASS),
         downbeats=sum(1 for v in sounding if v.t in downbeats),
         downbeat_octaves=sum(1 for v in sounding
-                             if v.t in downbeats and v.interval_class == _OCTAVE_CLASS),
+                             if v.t in downbeats and v.interval_class == PIECE_OCTAVE_CLASS),
         consecutive_pairs=len(pairs),
         consecutive_octaves=motions)
 

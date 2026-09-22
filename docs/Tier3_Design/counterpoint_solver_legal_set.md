@@ -204,6 +204,7 @@ vertical, not the abstract degree.
 | Law | Kind | Translation |
 |---|---|---|
 | `parallel_perfect` | H | on the fixed grid, no two consecutive common-offset verticals both a perfect class {0,7} reached in similar motion — realised pcs + sustain, matching `find_pair_parallels`, not the mod-7 approximation. |
+| `beat_octaves` | H | (W4, `law_beat_octaves`, added 2026-09-23) no two CONSECUTIVE beat cells (`CellGeometry.beat`, the `theory.metre_beats` beat model the checker walks) both an octave-class vertical with either voice's realised midi differing between them -- similar, contrary and oblique alike, whatever cells lie between; a held or re-struck octave is exempt. Compares realised midi at the two beats, as `find_pair_beat_octaves` does, never the adjacent-cell `moved` flags. A WARNING in `check_piece`, hard in the subject (the stricter subject standard, `laws.py`); NOT in `SUBJECT_CLASS_HARD_KINDS` or `PAIR_GATE_HARD_KINDS`, which gate seats and statements that price the class. Home arrangement only, as `parallel_perfect`: the octave mode maps the class to itself; the tenth/twelfth modes' derived beat octaves are unmodelled. Registered in `build_legal_model` and per new pair in `solve_layered`; it reaches only the invertible frames the sweep solves -- a constructed line countersubject (`cs_build_*`) never meets it, and the committed libraries were swept without it. |
 | `unprepared_dissonance` | H | every strong-beat vertical class ∉ {0,3,4,7,8,9} is treated (suspension / accented passing / appoggiatura down-step) or absent, with the `≥1/8`-weight and pedal/arpeggiated-tritone exemptions verbatim. **Hard everywhere in the subject** — not cadence-scoped: the whole-piece cadence-only-error tiering does not apply, a subject is clean throughout. |
 | `exposed_second` | H | no literal weak-beat vertical 2nd where a voice is leap-isolated. |
 | `voice_crossing` | H | the lower-index voice not below the higher (a subject's invertible CS never crosses; the whole-piece "warning" tiering does not apply). |
@@ -441,7 +442,8 @@ The fresh package `src/counterpoint/` is built and green against the §6 conform
   voice self-exempts via Δ=0), `unprepared_dissonance` (treatment via the resolution recurrences,
   hard everywhere), `exposed_second`, `voice_crossing` (persistent-run threshold matched to the
   detector); `range` is enforced by the `midi` variable domain *(2026-09-17, §20: the domain is now
-  register-neutral, and `range` no subject law)*.
+  register-neutral, and `range` no subject law)*. *(2026-09-23, W4: `beat_octaves` joins the set —
+  `law_beat_octaves`, §4's row; its law modules are listed in `src/counterpoint/_readme.md`.)*
 - **Co-legality — invertibility modes (§5/§7).** plain / octave / tenth / twelfth / **triple** as
   selectable hard-constraint modes; the library comes out stratified. `library.fill_library`
   records each pair under the strongest mode that yields it.
@@ -1316,8 +1318,11 @@ Operator chose *fix the exchange first*. Both root causes closed at source:
    The abstract-anchor cert judged only register-invariant classes; the seat cert judges the
    concrete MIDI, adding the register-DEPENDENT kinds `range` / `physical_leap` / `literal_repeat`
    to the hard set (`_SEAT_HARD_KINDS`) and deciding exposed-second at the true register (a 2nd is
-   not a 9th). `rank_seated` certifies each figured-variant pairing at its seat and ranks by the
-   realised objective. This is the §15(A) integration gate, now built.
+   not a 9th). `rank_seated` certifies each figured-variant pairing at its seat and ranks it
+   fewest W4 beat octaves first, then by the realised objective (2026-09-23,
+   `fingerprints_w4_octaves.md` §4.2: the class is a warning that prices a seat and never vetoes
+   one; it is counted on the pair that will be SEATED — the interval lift when one seats — at the
+   rep's own beat phase). This is the §15(A) integration gate, now built.
 3. **Cross-rep dedup (kills the stacked `literal_repeat`).** `_RepetitionOutput.exchange_sig`
    carries the seated pair's (degrees/pitch-levels/durations) signature; the rep loop threads it
    so the next exchange rep refuses a seat IDENTICAL to the previous one (a joint-solve rep resets

@@ -33,6 +33,14 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
 
 - `extract_cell_vocab.py`, `prelude_suitability.py` — mine each source movement's INVARIANT
   CELL (the figure it tiles) from one slice, then a SUITABILITY selection over those mined cells.
+- `cell_bar_shapes.py` — the BAR-CELL READ both of those mines share: a movement's bars reduced
+  to their statement and bucketed on the (contour, rhythm) pair a listener segments on, never
+  the exact intervals (which follow the chord and admit 0 of 96 preludes). `extract_cell_vocab`
+  takes the modal bucket; moved out of it unchanged, so the two artefacts cannot disagree.
+- `figure_inventory.py`, (`tools/mine_figure_inventory.py`) — a movement's FIGURE INVENTORY: the
+  RANKING of those same buckets, so its second figure is read beside its first and compared on
+  the nested rhythm / note-count / contour axes (#0508). Rank 1 is the committed invariant cell
+  itself, asserted row by row. Writes `data/mined/<slice>/figure_inventory.yaml`.
 
 **Figure mining**
 

@@ -6,7 +6,9 @@ piece-level WARNINGS (`common/constants_piece.py` `PIECE_WARNING_KINDS`), still 
 gating an audition (E010), and `laws.md` D012/E010 now state that tier. Generation is unchanged:
 `parallel_perfect` stays hard at the two-voice subject, seat and DCP gates
 (`TWO_VOICE_HARD_ERROR_KINDS`, D010). The context- and rate-gated shapes of §5 were not built; the
-sections below are the proposal as written, kept as its record. Answers the operator
+sections below are the proposal as written, kept as its record. [2026-09-23: §5 is SUPERSEDED — the
+beat-level octave class it reached for is the W4 kind `beat_octaves`, a WARNING priced at the seats
+(ruling 2026-09-18), its ceiling Bach's per-piece rate; see §5's head.] Answers the operator
 observation (2026-08-28, during the R0.3 whole-set re-audit): *"our error rules are technically
 correct but real music allows them in small doses."* This measures how far the checker's ERROR bar
 sits from Bach's own practice, and proposes a recalibration. It is normative-adjacent (L004,
@@ -78,6 +80,17 @@ its must-reject fixtures (E007): a Bach movement that must go clean AND a genera
 must still ERROR.
 
 ## 5 · Proposed recalibration (each its own gate + fixtures; operator rules the shape)
+
+**[SUPERSEDED 2026-09-23 by the rulings, kept as the record.]** No shape below was built. The first
+bullet's ERROR above Bach's per-movement rate went the other way twice. The tiers were ruled flat
+(#0396, 2026-09-15: "the checker tiers win"). And the metric octave class the note-to-note rule
+cannot see — an octave on one beat, an octave on the next, a voice moving between — was ruled
+(2026-09-18, W4) a new kind, `beat_octaves`, at **WARNING** tier: it is reported, never gates an
+audition, and is PRICED at the seats (the joint pair solve's `beat_octave_cost`, the certified
+carriers' ranking), never vetoed. No error threshold sits above Bach's rate. The ceiling's home is
+Bach's own PER-PIECE distribution, `data/mined/<slice>/beat_verticals.yaml` (S0's T3,
+`analysis/harmony/beat_verticals.py`), read against each composed piece — never a pooled mean and
+never a gate. See `laws.md` D012/D013 and `docs/Tier4_Specs/fingerprints_w4_octaves.md`.
 
 - **`parallel_perfect` → rate-and-context-gated.** Not every parallel is equal. The discriminators to
   measure next (a follow-up corpus pass, before coding): on-beat vs off-beat, exposed (outer-pair,

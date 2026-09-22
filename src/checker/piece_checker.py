@@ -1,22 +1,30 @@
-"""Piece-level hard-fault checker (acceptance criterion 2, v1_plan ruling 6).
+"""Piece-level fault checker (acceptance criterion 2, v1_plan ruling 6).
 
 Checks a complete rendered piece -- a flat list of Notes across all
-voices -- for the four hard-fault classes:
+voices -- for every kind in PIECE_FAULT_KINDS, among them:
 
-- parallel perfect intervals at common offsets (D013)
+- parallel perfect intervals at common offsets (D013), and octaves on
+  consecutive BEATS with a voice moving between them (W4, the beat-sampled
+  arm the note-to-note walk cannot see)
 - unprepared strong-beat dissonance (R015)
 - range and spacing violations
 - span-boundary violations (R016)
 
-Faults are reported, never raised (D015): the full list comes back so
-the whole piece can be diagnosed in one pass. The checker is a gate,
-not a fixer (D008): it changes nothing.
+Each fault is tiered by D012 (`_assign_severities`): an error gates the
+audition, a warning informs and steers, a cadence-scoped kind is an error
+only inside an authentic cadence. Faults are reported, never raised
+(D015): the full list comes back so the whole piece can be diagnosed in
+one pass. The checker is a gate, not a fixer (D008): it changes nothing.
 
 This module is the FACADE (M008): check_piece is the orchestrator; the
 check groups live in cohesive sibling modules (piece_checker_faults,
 piece_checker_timeline, piece_checker_applicator, piece_checker_parallels,
-piece_checker_geometry, piece_checker_chromatic, piece_checker_dissonance,
-piece_checker_crossing, piece_checker_spans) and are re-exported here so
+piece_checker_beat_octaves, piece_checker_geometry, piece_checker_chromatic,
+piece_checker_dissonance, piece_checker_exposed_seconds,
+piece_checker_exposed_sustain, piece_checker_proximity,
+piece_checker_crossing, piece_checker_harmony, piece_checker_repetition,
+piece_checker_repeat_runs, piece_checker_pitch_field, piece_checker_final,
+piece_checker_spans) and the long-standing ones are re-exported here so
 external callers resolve the public surface unchanged.
 
 Spec: docs/Tier4_Specs/piece_checker.md.
@@ -33,6 +41,7 @@ from checker.piece_checker_applicator import (
     _verticals_for_pair,
     for_simultaneous_pairs,
 )
+from checker.piece_checker_beat_octaves import _check_beat_octaves
 from checker.piece_checker_chromatic import (
     _check_chromatic_warrant,
     _check_cross_relations,
@@ -101,7 +110,8 @@ def check_piece(
     check_span_boundary: bool = True,
     open_strings: dict[int, frozenset[int]] | None = None,
 ) -> list[PieceFault]:
-    """Check a complete piece. Returns every hard fault found.
+    """Check a complete piece. Returns every fault found, each tiered by D012
+    (`_assign_severities`: error, warning, or cadence-scoped).
 
     notes: all voices, any order; voice index identifies the line.
     spans: R016 boundaries; when None the span check is skipped
@@ -171,7 +181,10 @@ def check_piece(
         by_voice=by_voice,
         metre=metre,
     ))
-    faults.extend(_check_parallel_perfects(by_voice=by_voice))
+    # D013's note-to-note walk and W4's beat-sampled one, side by side: one statement, because
+    # check_piece sits at the M008 function cap.
+    faults.extend(_check_parallel_perfects(by_voice=by_voice)
+                  + _check_beat_octaves(by_voice=by_voice, metre=metre))
     faults.extend(_check_strong_beat_dissonance(
         by_voice=by_voice,
         metre=metre,

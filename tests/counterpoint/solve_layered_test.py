@@ -7,8 +7,9 @@ reference prize01_minor_s522), draw and solve CS2 against them, and assert the s
 yields a triple that is ADMITTED -- every pair octave-invertible AND the home register
 order counterpoint-clean (the certifier oracle, midi.triple_demo.triple_capabilities).
 Plus falsifiers: the freeze is EXACT (the frozen voices come back unchanged), the frozen pair keeps
-its order and CS2 sits under both, an unsolved draw yields nothing (reject-on-infeasible, #0076), and
-a frame whose voices do not share one range is refused.
+its order and CS2 sits under both, an unsolved draw yields nothing (reject-on-infeasible, #0076),
+a frame whose voices do not share one range is refused, and a CS2 in beat octaves with the subject is
+refused by the new pairs' laws (W4).
 """
 
 import random
@@ -16,12 +17,17 @@ from fractions import Fraction
 
 import pytest
 
+from checker.piece_checker import check_piece as _check_piece
+from common.domain import Note
 from counterpoint.duration_window import default_window
-from counterpoint.frame import SolveFrame
+from counterpoint.frame import VOICE_CS2, SolveFrame
+from counterpoint.melodic import build_melodic
+from counterpoint.model_grid import build_grid
 from counterpoint.pair_export import to_generated_pair
 from counterpoint.solve_layered import FrozenVoice, solve_layered
 from midi.triple_demo import triple_capabilities
 from subject_generator.subject_dcp_bridge import resolve_slots, _solver_ranges
+from tests.counterpoint.support import cells_from_notes, feasible, pin_realised, tonic_slot
 
 # The committed minor reference S+CS1 (data/counterpoint/subjects/cs2_reference/
 # prize01_minor_s522.yaml) -- a certified octave-invertible pair (S x CS1 at [8, 12]).
@@ -142,3 +148,44 @@ def check_a_frame_that_is_not_register_neutral_is_refused() -> None:
     with pytest.raises(AssertionError, match="ONE shared register-neutral range"):
         solve_layered(frame=_frame({0: (lo, hi), 1: (lo, hi), 2: (lo, hi - 12)}), subject=_SUBJECT, cs1=_CS1,
                       distances=(7, 7), rng=random.Random(1000), limit=1)
+
+
+# W4: a pinned triple in 2/4 quarters whose CS2 makes CONTRARY beat octaves with the subject -- S C5 -> G5
+# over CS2 C4 -> G3, an octave then two octaves -- while CS1 (E4 -> B3) runs in thirds over CS2 and sixths
+# under S, so the (1,2) pair and the unconstrained frozen (0,1) pair are clean and only (0,2) is dirty.
+_OCTAVE_TRIPLE: dict[int, list[int]] = {0: [72, 79], 1: [64, 59], VOICE_CS2: [60, 55]}
+
+
+def _pinned_triple_model():
+    """The layered solve's grid for the pinned triple, carrying only the new pairs' terms (the laws under
+    test); the rhythm and span draws are not in play, every voice is pinned."""
+    frame = SolveFrame(metre=(2, 4), window=default_window(),
+                       slots=(tonic_slot("C", 0, Fraction(0), Fraction(1, 2)),),
+                       voice_ranges={v: (55, 84) for v in range(3)}, n_bars=1, n_voices=3)
+    gm = build_grid(frame=frame)
+    for v, midis in _OCTAVE_TRIPLE.items():
+        pin_realised(gm, v, cells_from_notes([Fraction(1, 4)] * 2, midis, gm.geom.unit, gm.n_cells))
+    return gm
+
+
+def check_a_cs2_in_beat_octaves_with_the_subject_is_refused(monkeypatch) -> None:
+    """The checker names the (0,2) beat octave and nothing else of the class; the new pairs' laws refuse the
+    triple; with add_beat_octaves disarmed in solve_layered the same triple is admitted, so the refusal is
+    that registration's and no other law's (the falsifier)."""
+    import counterpoint.solve_layered as layered
+
+    notes = [Note(pitch=m, onset=Fraction(i, 4), duration=Fraction(1, 4), voice=v, degree=1)
+             for v, midis in _OCTAVE_TRIPLE.items() for i, m in enumerate(midis)]
+    octaves = [f.voices for f in _check_piece(notes, metre=(2, 4)) if f.kind == "beat_octaves"]
+    assert octaves == [(0, VOICE_CS2)], f"the fixture's beat octaves are {octaves}, not the (0,2) pair alone"
+
+    armed = _pinned_triple_model()
+    layered._new_pair_terms(gm=armed, md=build_melodic(gm=armed), distances=(7, 7))
+    assert not feasible(armed), "the layered solve's new pairs admitted a CS2 in beat octaves with the subject"
+
+    monkeypatch.setattr(layered, "add_beat_octaves", lambda **_kw: None)
+    disarmed = _pinned_triple_model()
+    layered._new_pair_terms(gm=disarmed, md=build_melodic(gm=disarmed), distances=(7, 7))
+    assert feasible(disarmed), (
+        "the triple is refused even without add_beat_octaves: another law rejects it, so the fixture "
+        "does not test the beat-octave registration")

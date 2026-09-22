@@ -41,7 +41,10 @@ from fractions import Fraction
 
 from common.constants import ORNAMENT_MORDENT, ORNAMENT_TRILL
 from common.constants_duration import VALID_DURATIONS
-from theory.metre import is_compound_metre
+# The metre's beat (a dotted unit in compound metre, a plain one otherwise) is theory.metre's, the
+# one beat authority (#0476), imported and never restated here: a second opinion is exactly how 3/8
+# came to be mis-tested elsewhere (#0234).
+from theory.metre import beat_length
 
 # What makes a note an ornament: a duration the engine CANNOT COMPOSE (L006), i.e. one not in
 # `VALID_DURATIONS`. This is a property of the corpus's own numbers, not a judgement or a tuned
@@ -84,17 +87,6 @@ class SignedNote:
     duration: Fraction
     pitch: int
     ornament: str | None = None
-
-
-def beat_length(*, metre: tuple[int, int]) -> Fraction:
-    """The metre's beat: a dotted unit in compound metre, a plain one otherwise.
-
-    `theory.metre.is_compound_metre` is the single authority for that grouping (it is the
-    one that correctly reads simple triple 3/8 as NOT compound), so this does not re-decide
-    it -- a second opinion here is exactly how 3/8 came to be mis-tested elsewhere (#0234).
-    """
-    return (Fraction(3, metre[1]) if is_compound_metre(metre=metre)
-            else Fraction(1, metre[1]))
 
 
 def _decorates(run: Sequence[SignedNote], *, main: int) -> bool:

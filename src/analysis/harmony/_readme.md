@@ -35,8 +35,10 @@ via `tools/mine_seventh_realisation.py`.
   motion they reach a second one a beat later (`held` / `oblique` / `similar` / `contrary`).
   W4's ceiling: the checker's parallel rule is note-to-note and contrary-exempt, so a
   beat-to-beat octave is invisible to it at every seat, and this is the rate Bach commits
-  them at. An OPEN beat — either voice silent — is counted apart and never folded into a
-  denominator; a share with no denominator is `None`, never `0.0`.
+  them at — the ceiling of the checker's `beat_octaves` warning, whose motion rule
+  (`checker.piece_checker_beat_octaves.motion_name`) this census reads. An OPEN beat —
+  either voice silent — is counted apart and never folded into a denominator; a share with
+  no denominator is `None`, never `0.0`.
 - `final_sonority.py` — a movement's LAST chord, read from EVERY pitch sounding across its
   latest onset (held notes included, deduplicated, lowest as the bass) rather than from
   per-voice lines. #0399's calibration of its proposed `final_sonority` checker rule refused

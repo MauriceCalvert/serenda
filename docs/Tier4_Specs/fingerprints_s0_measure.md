@@ -29,7 +29,7 @@ re-proposed (the specs' §1 rule). The campaign doc's §9 carries the same list 
 | `detect_seq_runs` imports the primitives from `detect_seq` (§4.5) | the primitives MOVED to `detect_seq_runs`; `detect_seq` re-exports `DEGREE_SEMI` and delegates | the other direction is an import cycle. Equivalence verified over all 117 decorated pieces of two slices: DETECT's output is unchanged |
 | `detect_devices._body` (§4.5, implicitly) | made public as `body_bars` | the tool must walk the same bars, and a second definition of "the body" makes a mined span and a detected one incomparable |
 | `_SCHEDULE_RNG_SALT` is imported from `device_schedule_geometry` (§4.7) | renamed **`SCHEDULE_RNG_SALT`** | a tool importing another module's private name is the smell the rename removes |
-| `theory/metre.py` is at 80 statements (§3.3) | 82, grandfathered | untouched either way |
+| `theory/metre.py` is at 80 statements (§3.3) | 82, grandfathered [2026-09-23: 93 today, measured with `check_m008._statement_lines`; still grandfathered] | untouched either way |
 | T7 reports "panels per walk" (§4.7) | two counts: `panels_per_walk` and `sequence_panels_per_walk` | the charter's "about two panels" is about the multi-bar sequence class; the all-device count includes the per-bar points `D.imitate` and `D.solo` |
 | `held_bass_steps` are diatonic steps (§4.6) | SIGNED SEMITONES | a diatonic step needs the local key, which the core is not given and must not guess |
 | T6 measures the head share of an episode (§4.6) | `head` is reported and is ZERO BY CONSTRUCTION | the corpus defines an episode as the absence of the head; the informative column is `tail` |
@@ -239,7 +239,8 @@ def far_point_area(*, areas: tuple[Area, ...]) -> Area
   `planner.*` today, and the layering the tree states — analysis upstream of the planner — must not
   gain that edge, which `check_a009` would not catch). `planner.climax_placement.fifths_distance`
   becomes a two-line wrapper calling it with `tonic_midi_class` (byte-neutral for every caller);
-  `journey_stations` imports `theory.fifths`. `theory/metre.py` is at 80, hence the new module. This
+  `journey_stations` imports `theory.fifths`. `theory/metre.py` is past the cap [2026-09-23: 93
+  statements, grandfathered — not "at 80"], hence the new module. This
   is the ONE fifths-distance arithmetic in the tree (A007).
 
 - `src/analysis/form/beat_grid.py`:
@@ -263,7 +264,10 @@ def as_fraction(value: float) -> Fraction
 Beat units the metre module gives: 3/8 → eighth; 4/4, 3/4, 2/4 → quarter; 2/2 → half; 9/8, 12/8 →
 dotted quarter; 9/16 → dotted eighth (`is_compound_metre`: den in (8, 16), num % 3 == 0, num > 3).
 `theory/metre.py` is at 80 statements and is not touched; `metre_beats.py` (12) is the home for any
-beat helper the cores need.
+beat helper the cores need. [2026-09-23, W4: `theory/metre.py` is 93 statements, grandfathered, and
+still untouched. Its `beat_length` is the one beat authority (#0476); `metre_beats` now imports it
+instead of restating the compound grouping, and gained `is_beat_onset`, which W4's checker walk,
+subject law and solver term read.]
 
 ---
 

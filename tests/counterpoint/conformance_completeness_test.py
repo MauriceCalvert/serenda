@@ -9,12 +9,14 @@ held CS and vice versa. A hand-built known-clean diatonic pair (parallel thirds)
 admitted verbatim.
 """
 
+from dataclasses import replace
 from fractions import Fraction
 
+from common.domain import Note
 from counterpoint.frame import MODE_PLAIN
 from tests.counterpoint.support import (
-    build, cells_from_notes, feasible, make_frame, pin_attacks, pin_realised,
-    tonic_slot,
+    build, cells_from_notes, detector_hard_faults, feasible, make_frame, pin_attacks,
+    pin_realised, tonic_slot,
 )
 
 
@@ -89,3 +91,34 @@ def check_known_clean_parallel_thirds_is_admitted() -> None:
     pin_realised(gm, 0, subj)
     pin_realised(gm, 1, cs)
     assert feasible(gm), "a clean parallel-thirds pair was excluded from the legal set"
+
+
+# W4's must-pass side (law_beat_octaves): an octave on a beat is legal unless the NEXT beat is also an
+# octave with a voice changed in pitch. The set-equality windows hold no octave-class vertical, so these
+# pinned fixtures are what keep the beat law from over-rejecting. Each is (metre, rhythm shared by both
+# voices, subject midis, cs midis, per-voice sustain ceiling in cells or None for the window's).
+_BEAT_OCTAVE_EXEMPT = {
+    # octave, sixth, octave on beats 1-2-3: no two CONSECUTIVE beats are both octaves
+    "octave_sixth_octave": ((3, 4), [Fraction(1, 4)] * 3, [72, 76, 79], [60, 67, 55], None),
+    # the same octave re-struck on beat 2 after a neighbour figure in both voices: T3's `held`, not motion
+    # (the adjacent-cell `moved` flags would call it motion; the beat law compares the beats' own pitches)
+    "neighbour_restrike": ((2, 4), [Fraction(1, 8), Fraction(1, 8), Fraction(1, 4)],
+                           [72, 71, 72], [60, 62, 60], None),
+    # one octave held across both beats of 2/4 (a half note each, so the ceiling is lifted to 8 cells)
+    "held_octave": ((2, 4), [Fraction(1, 2)], [72], [60], 8),
+}
+
+
+def check_beat_octave_exemptions_are_admitted() -> None:
+    for name, (metre, durs, subj, cs, ceiling) in _BEAT_OCTAVE_EXEMPT.items():
+        frame = make_frame(metre=metre, n_bars=1, ranges={0: (55, 84), 1: (55, 84)})
+        if ceiling is not None:
+            frame = replace(frame, voice_max_cells={0: ceiling, 1: ceiling})
+        onsets = [sum(durs[:i], Fraction(0)) for i in range(len(durs))]
+        notes = [Note(pitch=m, onset=o, duration=d, voice=v, degree=1)
+                 for v, midis in ((0, subj), (1, cs)) for o, d, m in zip(onsets, durs, midis)]
+        assert detector_hard_faults(notes, frame) == [], f"{name} is not a clean fixture"
+        gm = build(frame)
+        pin_realised(gm, 0, cells_from_notes(durs, subj, gm.geom.unit, gm.n_cells))
+        pin_realised(gm, 1, cells_from_notes(durs, cs, gm.geom.unit, gm.n_cells))
+        assert feasible(gm), f"the clean {name} pair was excluded from the legal set"

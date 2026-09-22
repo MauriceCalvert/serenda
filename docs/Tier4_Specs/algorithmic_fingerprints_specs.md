@@ -11,7 +11,7 @@ operator manages sessions; each session builds ONE spec (S2 builds two) in its o
 | S1 | Step 0 measurements | [`fingerprints_s0_measure.md`](fingerprints_s0_measure.md) | nothing | no | **BUILT** (`b5c6baace`); re-mined on the 2026-09-21 corpus by #0523 (`924f55268`, `f6e59269d`); numbers PROVISIONAL until the last rebuild and the S1 re-run (charter §5.1 item 10) |
 | S2 | W1 form + W2 devices | [`fingerprints_w1_form.md`](fingerprints_w1_form.md), [`fingerprints_w2_devices.md`](fingerprints_w2_devices.md) | S1 | yes (form): a blind Bob read of the FORM on one duetto and one sinfonia (charter §5.1 item 2) | **BUILT, on `master` 2026-09-19** (`d757106fb`; S2b `68437bdce`); gate NOT met |
 | S3 | W3 seams | [`fingerprints_w3_seams.md`](fingerprints_w3_seams.md) | S1; the PRELUDE arm after the n-voice preludes' S1.0 is on `master`; the imitative arm does not wait (charter §5.1 item 1) | yes (arrival rhetoric) | **NOT BUILT** |
-| S4 | W4 octaves | [`fingerprints_w4_octaves.md`](fingerprints_w4_octaves.md) | S1; the cello prelude's S5 (checker) landed or in one session; the PRELUDE arm after the n-voice preludes' S1.0, the imitative arm now (charter §5.1 item 1) | no (corrective, corpus-grounded) | **NOT BUILT** |
+| S4 | W4 octaves | [`fingerprints_w4_octaves.md`](fingerprints_w4_octaves.md) | S1; the cello prelude's S5 (checker) landed or in one session [2026-09-23: not built; W4 went first under the build-now ruling, and that stage rebases over W4]; the PRELUDE arm after the n-voice preludes' S1.0, the imitative arm now (charter §5.1 item 1) | no (corrective, corpus-grounded) | **IMITATIVE ARM BUILT** 2026-09-23 (`s/w4-octaves`; charter §4 W4 Status); its CP-SAT subject law reaches `master` only after the W7 re-sweep; the prelude arm deferred [was: **NOT BUILT**] |
 | S5 | W7 subjects | [`fingerprints_w7_subjects.md`](fingerprints_w7_subjects.md) | S1's T1 for `duetti`/`sinfonias`; the six-frame re-sweep runs NOW, after the certifier's parallel-unison fix, not after S4 (charter §5.1 items 3, 5) | blind ranking of demos, by Bob, across inventions and duetti (charter §5.1 item 4) | **PARTLY BUILT**: option 1, the stretto gate's tail clause (`6093bbd7f`); the re-sweep not run (all six `subject_prizes.yaml` date from `fd28ee68f`) |
 | S6 | W6 episodes | [`fingerprints_w6_episodes.md`](fingerprints_w6_episodes.md) | S2, S4, S5; the ear has heard S2 (S2's Bob FORM pass discharges it: charter §5.1 item 2) | yes (texture; the release explicitly) | **NOT BUILT** |
 | own | W5 register | [`fingerprints_w5_register.md`](fingerprints_w5_register.md) | §2–§5 any time after S1; §6 after the n-voice preludes' S1.0 and the two rulings | yes (#0466's drain) | **CLOSED by #0521's direction ruling** (`wontfix`, 2026-09-21), with residue: Step 0 item 11 is owed and ruled to be measured (charter §5.1 item 11), ruling 2 is answered by §5.1 item 8, the rep-joint register root is open #0414 (§5.1 item 12) |
@@ -272,7 +272,9 @@ and a question to the operator, not a fake win.
   frozen**. [2026-09-22: the freeze was granted 2026-09-21 (#0405) and the slices re-mined on it
   (#0523); the one rebuild #0473 forces after #0474's re-split is still owed, and the S1 re-run after
   it ends PROVISIONAL (charter §5.1 item 10).] Its checker stage S5 and W4 touch `checker/`: W4
-  after S5, or in one session with it.
+  after S5, or in one session with it. [2026-09-23: W4's imitative arm was built first, under the
+  build-now ruling, with no live session on `checker/`; the cello checker stage rebases over W4 and
+  registers its new kinds in `constants_piece.py`'s tier-partition assert.]
 
 ---
 

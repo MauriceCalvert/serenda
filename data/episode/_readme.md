@@ -96,6 +96,11 @@ key raises. `SolverConfig` is the full tuneable-parameter set for the melodic be
 
 - `perfect_on_strong_cost`, `non_chord_tone_cost` — strong-beat perfect and non-chord-tone
   prices.
+- `beat_octave_cost` (`90.0`) — W4: an octave/unison on two consecutive BEATS with a voice moving
+  between them, charged by the joint pair solve only (`episode/solver_costs_beat.py`). Above a
+  hidden octave (`direct_perfect_cost` 60.0), below an unprepared strong dissonance (120.0): the
+  solver takes any consonant alternative first, and takes the octave rather than refuse. It prices
+  the class the checker reports as the `beat_octaves` warning; it never vetoes.
 - `leading_tone_bonus` (**`0.0`**, inert) — a negative reward for the solved voice landing on
   the leading-tone degree inside a functioning-dominant slot (#0046/#0047). Wired but 0 until
   auditioned; a negative value would pull toward the leading tone.

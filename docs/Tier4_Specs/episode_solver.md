@@ -173,10 +173,13 @@ class SolverConfig:
     half_resolved_cost: float
     unresolved_dissonance_cost: float
     suspension_reward: float
+    suspension_zone_onset: float  # phrase fraction where the HC1 suspension license opens
+    suspension_chain_reward: float  # a suspension whose preparation IS the previous resolution
     accented_passing_cost: float
     unprepared_strong_dissonance: float
     moderate_beat_multiplier: float
     tritone_surcharge: float
+    melodic_tritone_penalty: float  # an exposed MELODIC tritone left by leap (#0062/#0063)
 
     # Spacing (in diatonic steps)
     spacing_critical: int
@@ -191,9 +194,11 @@ class SolverConfig:
 
     # Interval quality
     perfect_on_strong_cost: float
+    beat_octave_cost: float       # W4: octave/unison on consecutive beats, a voice moving (5.11a)
 
     # Chord tone
     non_chord_tone_cost: float
+    leading_tone_bonus: float     # a reward for landing on the leading tone in a dominant slot
 
     # Voice crossing
     voice_crossing_base: float
@@ -203,8 +208,10 @@ class SolverConfig:
     cadence_bonus: float
     cadence_onset: float          # phrase fraction where cadence shaping begins
 
-    # Contour
+    # Contour and figure pulls
     contour_cost_per_step: float
+    figure_target_cost: float     # per-step pull toward the selected diminution figure
+    anti_planing_pull: float      # per-step pull toward an anti-planing inverted figure (#0095)
 
     # Solver parameters
     beam_width: int
@@ -243,10 +250,13 @@ passing_tone_cost: 1.0
 half_resolved_cost: 15.0
 unresolved_dissonance_cost: 50.0
 suspension_reward: -18.0
+suspension_zone_onset: 0.5
+suspension_chain_reward: -12.0
 accented_passing_cost: 6.0
 unprepared_strong_dissonance: 120.0
 moderate_beat_multiplier: 3.0
 tritone_surcharge: 80.0
+melodic_tritone_penalty: 0.0
 
 spacing_critical: 4
 spacing_tight: 6
@@ -259,7 +269,9 @@ cost_spacing_wide: 3.0
 cost_spacing_extreme: 6.0
 
 perfect_on_strong_cost: 1.5
+beat_octave_cost: 90.0
 non_chord_tone_cost: 5.0
+leading_tone_bonus: 0.0
 
 voice_crossing_base: 15.0
 voice_crossing_per_step: 3.0
@@ -268,10 +280,12 @@ cadence_bonus: -2.5
 cadence_onset: 0.65
 
 contour_cost_per_step: 1.5
+figure_target_cost: 5.0
+anti_planing_pull: 100.0
 
 beam_width: 500
 max_run: 6
-max_stasis: 2
+max_stasis: 1
 max_spacing: 21
 ```
 
@@ -387,7 +401,15 @@ def hard_constraint_cost(
 | HC2 | Spacing ceiling | `abs(curr_pl - leader_curr_pl) > config.max_spacing`. In a multi-neighbour solve this is measured against the ADJACENT neighbour only (§5.10a), never folded over every frozen voice. |
 | HC3 | Parallel perfects | Both voices move, same perfect interval class at t-1 and t. The leader's t-1 vertical is read at the common offset just BEFORE this voice's attack (`ExistingVoiceGrid.pre_pitch_levels`) when supplied, not its attack-sampled value, so a leader move landing during this voice's sustain — a figure or neighbour the attack-sampled resample collapses — is still seen (#0023 realised-parallel leak). Falls back to the attack-sampled previous when `pre_pitch_levels` is None. |
 | HC6 | Similar-motion leaps | Both voices leap >= third (step >= 2) in same direction into perfect consonance |
-| HC7 | Strong-beat parallels | Same perfect interval on consecutive strong/moderate beats separated by one weak beat |
+
+**HC7 is retired** (W4, 2026-09-23; `docs/Tier4_Specs/fingerprints_w4_octaves.md` §4.1). It was
+"strong-beat parallels" -- the same perfect interval on two strong/moderate beats one weak beat
+apart -- a hard, degree-domain veto reachable only from `transition_cost`, which no production
+module calls, and it compared the leader's t-1 degree where it meant t-2. Its replacement is a
+PRICE, never a veto: the octave/unison on consecutive beats with a voice moving,
+`beat_octave_cost`, charged by the joint pair solve (§5.11a). With it went the
+`_transition_hard_veto` parameters only it read (`prev_beat_strength`,
+`prev_prev_beat_strength`, `opening_degree`) and `transition_cost`'s `prev_prev_beat_strength`.
 
 Returns `(INF, rule_name)` if violated, `(0.0, "")` otherwise.
 `hard_constraint_cost` (the context-free primitive) keeps HC1 strict;
@@ -697,6 +719,62 @@ in `PERFECT_INTERVAL_CLASSES`, return `config.perfect_on_strong_cost`.
 Otherwise 0.0. This favours imperfect consonances (thirds, sixths)
 over perfect ones (unisons, fifths) on strong beats.
 
+### 5.11a Beat Octave Cost (W4, the joint pair solve only)
+
+```python
+# episode/solver_costs_beat.py
+def beat_octave_term(
+    *,
+    metre: tuple[int, int],
+    onsets: list[Fraction],        # the pair solve's merged grid, absolute from bar 1's downbeat
+    p: int,                        # the merged position being entered
+    end: Fraction,                 # the solve's end: where the last merged position stops sounding
+    state: PairState,              # the state extended, at merged position p - 1
+    pred_map: list[dict[PairState, PairState | None]],   # the DP's backpointers, 0..p-1
+    leader_pl: int,
+    follower_pl: int,
+    leader_degrees: dict[int, int],
+    follower_degrees: dict[int, int],
+    config: SolverConfig,
+) -> float:
+```
+
+Returns `config.beat_octave_cost` (90.0: above a hidden octave's `direct_perfect_cost` 60.0,
+below an unprepared strong dissonance's 120.0) when all of these hold, else 0.0 -- the guards run
+in this order, cheapest first:
+
+1. the current vertical is the octave/unison DEGREE class, `(follower - leader) % 7 == 0`;
+2. a BEAT falls inside position p's span `[onsets[p], next)`, where `next` is `onsets[p + 1]` or,
+   at the last position, `end`: the priced beat is the first one at or after `onsets[p]`,
+   `ceil(onsets[p] / beat_length(metre)) * beat_length(metre)` -- the checker's one beat model,
+   every beat, never `classify_beat`'s strong ones alone, and attacked OR sustained across (the
+   checker's sounding walk reads a beat both voices hold through). Later beats in the same span
+   sound the same state and are `held` against it, so each beat is priced at exactly one
+   position;
+3. the previous beat, one `beat_length(metre)` before the priced beat, lies inside the solve (at
+   or after `onsets[0]`);
+4. the state sounding at that previous beat -- read back along `pred_map` from `state`, since
+   passing notes may lie between the beats -- is also the octave/unison class;
+5. at least one voice's PITCH LEVEL differs between the two beats (degrees wrap every 7, so an
+   octave leap against a held note is motion).
+
+`solve_episode_pair` folds it into the perfect-on-strong statement, `c += (perfect_on_strong_cost
+if strong and perfect else 0.0) + beat_octave_term(...)`, so the surface is byte-identical wherever
+the term is 0.0. The class is the checker's `beat_octaves` warning
+(`checker.piece_checker_beat_octaves`), which judges it on MIDI; the solver judges it on diatonic
+degrees before `spell_line`, so a raised 6th/7th can make the two disagree. The backpointer read
+is NON-MARKOV -- it prices the best path INTO `state`, not every path that reaches it; carrying
+the last beat's pitches in the state was rejected because it multiplies the state space under the
+fixed 500-state beam. Consistent, not optimal: the chain read is the one the backtrack
+reconstructs, so a returned path's cost is exact; but when a voice attacks twice or more after the
+previous beat, its pitch there is no longer in the state key, histories with different
+previous-beat verticals merge at `state`, and an unpriced twin can be discarded before the price
+is seen -- the same class of approximation as the 500-state beam. `solve_episode_pair` passes
+`end` as the earlier of the two voices' last note ends, read off the grids' own durations.
+`_find_path` (the single-voice path) is NOT priced: in episodes its pairwise
+block never runs, and elsewhere (the canon's free bass, the dances' development bass) pricing it
+awaits the operator's word.
+
 ### 5.12 Chord Tone Cost
 
 ```python
@@ -771,7 +849,6 @@ def transition_cost(
     leader_curr_pl: int,
     prev_beat_strength: str,
     curr_beat_strength: str,
-    prev_prev_beat_strength: str | None,
     run_count: int,
     phrase_position: float,
     target_pl: int,
@@ -781,8 +858,12 @@ def transition_cost(
     opening_degree: int,
     leader_opening_degree: int,
     config: SolverConfig,
+    has_leader: bool = True,
+    is_above: bool = False,
 ) -> tuple[float, dict[str, float]]:
 ```
+
+(`prev_prev_beat_strength` was removed 2026-09-23 with HC7, the only rule that read it; §5.1.)
 
 (The former `hard_constraints: bool` toggle was removed 2026-08-21, L030: the
 hard constraints always apply; there is no hard-blocks-off relaxation mode.)
@@ -1762,9 +1843,12 @@ src/episode/
     solver_types.py          # constants, dataclasses (EpisodeKnot,
                              #   ExistingVoiceGrid, FrozenNeighbour,
                              #   GridPosition, SolverResult, SolverConfig),
+                             #   the State / PairState aliases,
                              #   YAML loader, grid / degree / beat helpers
     solver_costs.py          # named pure soft-cost term functions
                              #   (the single source of truth, §5)
+    solver_costs_beat.py     # beat_octave_term, the pair solve's W4
+                             #   beat-octave price (§5.11a)
     solver_constraints.py    # hard_constraint_cost, transition_cost (tested
                              #   reference), oriented dissonance helpers
     solver_path.py           # _find_path + solve_episode_voice (single voice)
@@ -1781,6 +1865,8 @@ tests/
     episode_solver_test.py        # all tests (§9)
     solver_cost_equivalence_test.py  # proves _find_path's inlined melodic
                                   #   terms equal the shared solver_costs funcs
+    solver_costs_beat_test.py     # beat_octave_term on authored backpointer
+                                  #   chains + its behaviour in solve_episode_pair
 ```
 
 Imports from existing Sérenda code:

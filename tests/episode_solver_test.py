@@ -360,7 +360,7 @@ class CheckSolverIntegration:
         the parallel block fires.
 
         Setup: leader (above) reads (8,8,7) at the follower's three
-        attacks — STATIC across the first transition, so the attack-sampled
+        attacks -- STATIC across the first transition, so the attack-sampled
         previous (8) never parallels. But the leader dipped to pl 7 between
         the first two attacks (pre=(8,7,8)); against the follower's
         sustained pl 0 that is an octave, and the follower's only
@@ -393,7 +393,7 @@ class CheckSolverIntegration:
             )
 
         # Control: the attack-sampled check is blind to the dip, so the
-        # parallel path (0, 1, 2) is taken — this IS the leak.
+        # parallel path (0, 1, 2) is taken -- this IS the leak.
         control = _solve(None)
         assert control is not None and control.pitch_levels == (0, 1, 2), (
             f"control should expose the leak, got "
@@ -606,7 +606,7 @@ class CheckEdgeCases:
 
     def check_knots_outside_range_widen_it(self) -> None:
         """Knot PLs outside [pl_low, pl_high] do not assert: the range
-        is widened to include them — the skeleton is authoritative."""
+        is widened to include them -- the skeleton is authoritative."""
         result = solve_episode_voice(
             rhythm_grid=[
                 (Fraction(0), Fraction(1, 4)),
@@ -698,7 +698,6 @@ class CheckSuspensionZoneAndChain:
             prev_pl=4, curr_pl=4,
             leader_prev_pl=0, leader_curr_pl=0,
             prev_beat_strength="weak", curr_beat_strength="strong",
-            prev_prev_beat_strength="strong" if prev_prev_pl is not None else None,
             run_count=0,
             phrase_position=phrase_position,
             target_pl=0, contour_target_pl=4,
@@ -1182,7 +1181,7 @@ class CheckFrozenMultiVoiceContext:
     # Upper voice a fifth above (degrees 4-5-6), ascending in lock-step with
     # the middle: a parallel fifth at every step. reg_off=0 keeps the realised
     # spacing (3 diatonic steps) well inside the ceiling, so the ONLY hard
-    # veto is the parallel — not a spacing breach.
+    # veto is the parallel -- not a spacing breach.
     _NB_PARALLEL: FrozenNeighbour = FrozenNeighbour(
         degrees=(4, 5, 6), pitch_levels=(3, 4, 5),
         opening_degree=1, is_above=True, reg_off=0,
@@ -1217,7 +1216,7 @@ class CheckFrozenMultiVoiceContext:
     def check_single_neighbour_byte_identical_to_existing_voice(self) -> None:
         # A one-element reg_off==0 context must reproduce the legacy single
         # `existing_voice` solve bit-for-bit (the two-voice invariant), soft
-        # costs and all — so an interior-free line that actually optimises.
+        # costs and all -- so an interior-free line that actually optimises.
         grid: list[tuple[Fraction, Fraction]] = [
             (Fraction(0), Fraction(1, 4)),
             (Fraction(1, 4), Fraction(1, 4)),
@@ -1268,7 +1267,7 @@ class CheckOrientedAndSoftLastKnot:
     oriented interval classes (a parallel with an ABOVE neighbour must read as
     the perfect class it is, not its complement) and a soft last knot (a free
     line's close may deviate within a window to clear a pinned conflict). Both
-    are off by default — the two-voice path is byte-identical — so each ships
+    are off by default -- the two-voice path is byte-identical -- so each ships
     with a fixture that FAILS without the flag."""
 
     _GRID3: list[tuple[Fraction, Fraction]] = [
@@ -1308,7 +1307,7 @@ class CheckOrientedAndSoftLastKnot:
         assert self._solve(oriented=True) is None
 
     def check_soft_last_knot_clears_a_pinned_spacing_breach(self) -> None:
-        # The final knot is pinned a 25th above the neighbour — beyond the
+        # The final knot is pinned a 25th above the neighbour -- beyond the
         # spacing ceiling, so every approach is hard-vetoed and the hard solve
         # is infeasible. A soft window lets the close drop to a reachable
         # level, so the line exists; the pull keeps it as near the anchor as

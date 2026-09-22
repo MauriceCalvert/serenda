@@ -55,8 +55,12 @@ realised by a constraint solver rather than by a template.
 - `solver_constraints*.py` — hard vetoes and the composite transition cost, including oriented
   vertical-dissonance handling.
 - `solver_costs*.py` — the named soft-cost terms, melodic and pairwise. Note there are two
-  melodic-cost paths: a new cost term must be added to both.
-- `solver_types*.py` — the solver's domain data, tuneable config and grid primitives.
+  melodic-cost paths: a new cost term must be added to both. `solver_costs_beat.py` holds the W4
+  beat-octave price (`beat_octave_term`): an octave/unison on consecutive beats with a voice
+  moving, charged by the joint pair solve only, the previous beat read back along the DP's
+  backpointers. It replaces the retired hard veto HC7 (`solver_constraints_hard.py`).
+- `solver_types*.py` — the solver's domain data, tuneable config and grid primitives, including
+  the DP state aliases `State` and `PairState`.
 - `voice_leading.py` — the low-level predicates renderer and solver share.
 
 ## Outputs

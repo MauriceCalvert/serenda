@@ -44,6 +44,8 @@ from typing import Any
 
 import yaml
 
+from theory.metre import bar_length, beat_length
+
 _ROOT: Path = Path(__file__).resolve().parents[1]
 _MINED_DIR: Path = _ROOT / "data" / "mined" / "cello_preludes"
 _STRANDS, _CENSUS, _VOICES = "strands.yaml", "census.yaml", "voices.yaml"
@@ -60,9 +62,6 @@ _OCTAVE_NEIGHBOURS: tuple[int, ...] = (10, 11, 13, 14)
 _S22_CUT: float = 0.104
 # The window fraction the weave pools at (S22.5): the head, and nothing below it.
 _HEAD_SLOT: int = 0
-# A compound metre groups its eighths in threes, so 12/8 beats four times, not twelve.
-_COMPOUND_GROUP: int = 3
-_COMPOUND_DEN: int = 8
 # A derived value is published at this precision; a value copied from an input is verbatim.
 _ROUND: int = 3
 
@@ -103,12 +102,14 @@ def _family(strands: dict) -> tuple[str, ...]:
 
 
 def _beats_per_bar(part: dict) -> int:
-    """The metre's beat count, which is what the clock's per-bar histogram has to be divided by."""
+    """The metre's beat count, which is what the clock's per-bar histogram has to be divided by.
+    The beat is `theory.metre.beat_length`, the one beat authority (#0476): 12/8 beats four times
+    and 3/8, simple triple, three -- never restated here."""
     num, den = (int(value) for value in part["metre"].split("/"))
     assert num > 0 and den > 0, f"metre {part['metre']!r}"
-    # lawcheck: L028 a metre's own identity -- whether it is compound -- not a clock over its bars
-    compound = den == _COMPOUND_DEN and num % _COMPOUND_GROUP == 0
-    return num // _COMPOUND_GROUP if compound else num
+    beats = bar_length(metre=(num, den)) / beat_length(metre=(num, den))
+    assert beats.denominator == 1, f"metre {part['metre']!r} is not a whole number of beats"
+    return int(beats)
 
 
 def _mean_of(histogram: dict) -> float:

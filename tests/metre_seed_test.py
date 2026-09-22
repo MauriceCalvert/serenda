@@ -43,6 +43,7 @@ from output.beam_units import level_step, primary_span
 from output.rhythm_split import beat_length
 from planner.peer_rhythm_source import profiled_metres
 from theory.metre import beat_length as theory_beat_length
+from theory.metre_beats import beat_onsets_in_range
 
 _SIXTEENTH: Fraction = Fraction(1, 16)
 # The stub genre fields, one per pool. `_MOTION` mirrors the `prelude` genre (motion_preludes pool,
@@ -255,11 +256,20 @@ def check_the_notation_beat_is_the_theory_beat_on_every_composable_metre() -> No
     split, and the beam grouper's beat) now DELEGATES to `theory.metre.beat_length` (the
     leaping bass's beat, via `theory.metre_beats`), so this passes by construction today --
     it exists to fail the moment someone restates the formula here and the two drift again,
-    which is exactly how 3/8 came to be read two ways with nothing catching it."""
+    which is exactly how 3/8 came to be read two ways with nothing catching it. The same holds
+    for `theory.metre_beats.beat_onsets_in_range` (the beat grid the leaping bass strikes on and
+    W4's beat-octave rule samples): it restated the formula with its own compound group until W4,
+    and its step must stay the theory beat on every metre."""
     for metre in _ALL_PRELUDE_METRES + ((12, 8), (3, 2)):
         assert beat_length(metre) == theory_beat_length(metre), (
             f"{metre[0]}/{metre[1]}: the notation layer says {beat_length(metre)} and theory "
             f"says {theory_beat_length(metre)} -- one beat authority, not two (#0476)")
+        grid: list[Fraction] = beat_onsets_in_range(
+            start=Fraction(0), end=Fraction(2 * metre[0], metre[1]), metre=metre)
+        steps: set[Fraction] = {b - a for a, b in zip(grid, grid[1:])}
+        assert steps == {theory_beat_length(metre)}, (
+            f"{metre[0]}/{metre[1]}: the beat grid steps by {sorted(steps)} and theory's beat is "
+            f"{theory_beat_length(metre)} -- one beat authority, not two (#0476)")
 
 
 def check_a_metre_with_no_table_still_throws() -> None:

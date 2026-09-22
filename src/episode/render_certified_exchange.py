@@ -11,8 +11,9 @@ the leader voice and the CS in the follower voice, EACH at its own opening octav
 joint-solve register contract), never an abstract lift. counterpoint.episode_exchange
 re-certifies every figured variant AT THAT SEATED REGISTER -- parallels / dissonance /
 exposed second / masked resolution plus range / literal_repeat on the
-concrete MIDI -- and ranks by the realised objective; invertibility is what keeps the
-swap clean at either voice's register.
+concrete MIDI -- and ranks fewest beat octaves first (W4: counted on the pair it will seat,
+at the rep's own beat phase), then by the realised objective; invertibility is what keeps
+the swap clean at either voice's register.
 
 S15 step 3 -- widening this to develop EVERY non-prep rep (the machinery is voice-agnostic
 and already seats plain statements when the frame does not swap the lead) -- is HELD on a
@@ -26,7 +27,7 @@ certify_slice certifies each fragment IN ISOLATION; the exchange changes the
 follower's seam pitches, so a candidate is also vetoed against BOTH rep seams (the
 previous rep's close, the next rep's open -- `_cross_rep_boundary`, the same forward
 boundary the joint solve honours) so it never completes a parallel across a boundary.
-Candidates are tried best-objective-first; the first that certifies clean AND clears
+Candidates are tried in that rank order; the first that certifies clean AND clears
 both seams is seated (no solver, no organum). None when none qualifies, so the caller
 falls through to the existing joint-solve path.
 """
@@ -231,11 +232,10 @@ def _certified_exchange_output(
     # The duetto's scheduled CERTIFIED interval (8/10/12) this episode exhibits (bicinium_genre.md
     # Device B); None for every other genre -> the generic swap alone, byte-identical.
     interval: int | None = ctx.spec.exchange_interval
-    for seated in rank_seated(pairs, ctx.key, ctx.metre, ranges):
-        for cs_voice in exchange_cs_options(
-            interval=interval, subject=seated.subject, cs=seated.cs,
-            key=ctx.key, metre=ctx.metre, ranges=ranges,
-        ):
+    for seated in rank_seated(
+        pairs, ctx.key, ctx.metre, ranges, interval=interval, onset=frame.rep_onset,
+    ):
+        for cs_voice in exchange_cs_options(lifted=seated.lifted, cs=seated.cs):
             sig: tuple = _sig(seated.subject, cs_voice)
             if sig == prev_exchange_sig:
                 continue

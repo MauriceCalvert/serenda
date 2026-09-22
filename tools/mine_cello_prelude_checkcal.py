@@ -9,8 +9,8 @@ assert". Every fault kind that fires on Bach is a rule the engine would use to R
 prelude; every kind that cannot fire at all is a hole the design must fill.
 
 WHAT IS MEASURED, one statistic per function:
-  * the checker's own fault VOCABULARY and its D012 tiers, read from common.constants_piece and the
-    two rule modules that declare a KIND of their own (`_surface_rows`);
+  * the checker's own fault VOCABULARY and its D012 tiers, read from common.constants_piece
+    (`_surface_rows`);
   * which kinds can fire on ONE voice, which are structurally unreachable, and which RUN but are
     scoped out by the checker's monophonic exemptions (`_surface_rows`, `_unreachable_rows`);
   * the input REDUCTION Bach's corpus line needs before `check_piece` will accept it
@@ -86,7 +86,10 @@ Bach wrote no plan, so the grid is built from the HAND roots and the M1 key regi
     only -- they reach no verdict, they are printed in fault text.
   * SPANS are the M1 phases, cut so that every graded-cadence bar is its own `cadence_<bar>` span
     (PIECE_CADENCE_SPAN_PREFIX, what the driver names them); CADENCE_ONSETS are those cadence bars;
-    VOICE_RANGES is the engine cello's own `range`; VOICE_BODIES is one body.
+    VOICE_RANGES is the engine cello's own `range`; VOICE_BODIES is one body; OPEN_STRINGS are the
+    engine cello's own open strings (its `reach.strings`, the one declaration the driver threads as
+    `Scoring.voice_open_strings`), so the #0491 repeat-run law -- which reads only a one-voice
+    bowed solo whose body declares open strings -- runs here exactly as on a composed cello line.
 
 VALIDATION. The corpus stamp of every input is asserted equal to this DB's; each input's movement id
 is asserted equal to this catalogue query's; the hand-root position count is asserted against
@@ -181,10 +184,6 @@ _SUBMEDIANT_DEGREE: int = 6
 _NEIGHBOUR_LAG: int = 4       # how far either side of a note this tool looks for its semitone partner
 _REGION_DOUBT_BARS: int = 3   # the M1 key-region boundary doubt, cello_prelude.md S2.3
 
-# The two rule modules that declare a fault KIND of their own; neither is listed in
-# PIECE_FAULT_KINDS, which is why they are unioned in explicitly (reported as a limit).
-_EXTRA_KINDS: frozenset[str] = frozenset({MASKED_KIND, EXPOSED_SUSTAIN_KIND})
-
 # Which kinds `check_piece` can reach with ONE voice, read from the checker's code (HAND).
 # A kind RUNS when its producer walks voices singly; it is UNREACHABLE when its producer
 # walks voice PAIRS; it is EXEMPT when it runs but a monophonic guard skips every case.
@@ -196,6 +195,14 @@ _RUNS_ON_ONE_VOICE: dict[str, str] = {
     "monotone_pitch_field": "piece_checker_pitch_field.check_pitch_field folds the whole piece's pitch classes",
     "span_boundary": "piece_checker_spans._check_span_boundaries tests each note against the span list",
     "unwarranted_chromatic": "piece_checker_chromatic._check_chromatic_warrant tests each note against its slot",
+    "final_sonority": "piece_checker_final.check_final_sonority reads every PITCH sounding across the latest "
+                      "onset from the note list, not the per-voice lines, so one voice's closing double "
+                      "stop is judged; an ending that sounds one pitch is admitted (#0399)",
+    "dead_repeat": "piece_checker_repeat_runs.check_repeat_runs reads ONLY a piece of exactly one voice whose "
+                   "body declares open strings (check_piece's open_strings); silent for every other "
+                   "texture and whenever open_strings is withheld (#0491)",
+    "unseated_repeat": "piece_checker_repeat_runs.check_repeat_runs, the same one-voice bowed-solo reader as "
+                       "dead_repeat: a run of two inside one beat (#0491)",
 }
 _EXEMPT_WHEN_MONOPHONIC: dict[str, str] = {
     "chord_not_stated": "piece_checker_harmony.check_chord_stated skips every slot for which "
@@ -218,6 +225,8 @@ _NEEDS_TWO_VOICES: dict[str, str] = {
                  "voices; it is empty, so _nearest_masker returns None at every note",
     EXPOSED_SUSTAIN_KIND: "piece_checker_exposed_sustain.exposed_second_over_sustain iterates "
                           "voices[i + 1:], empty for one voice",
+    "beat_octaves": "piece_checker_beat_octaves._check_beat_octaves walks _all_voice_pairs; "
+                    "_all_voice_pairs([0]) is empty, so the beat walk never runs",
 }
 
 
@@ -526,9 +535,9 @@ def _cadence_onsets(part: Part, arc_part: dict) -> tuple[Fraction, ...]:
 
 
 def _all_kinds() -> tuple[str, ...]:
-    """The checker's whole fault vocabulary: PIECE_FAULT_KINDS plus the two kinds the
-    proximity and exposed-sustain modules declare for themselves."""
-    return tuple(sorted(PIECE_FAULT_KINDS | _EXTRA_KINDS))
+    """The checker's whole fault vocabulary: PIECE_FAULT_KINDS, which common.constants_piece
+    asserts is exactly the union of its error, warning and cadence-scoped tiers."""
+    return tuple(sorted(PIECE_FAULT_KINDS))
 
 
 def _tier(kind: str) -> str:
@@ -736,14 +745,17 @@ def _verdict_row(faults: list[PieceFault]) -> dict:
 
 
 def _run_rows(part: Part, notes: list[Note], spans: list[PieceSpan], cadences: tuple[Fraction, ...],
-              keys: dict[int, str], end: Fraction, low: int, high: int) -> dict:
-    """`check_piece` over the line once per plan variant."""
+              keys: dict[int, str], end: Fraction, low: int, high: int,
+              open_strings: frozenset[int]) -> dict:
+    """`check_piece` over the line once per plan variant, with the engine cello's range, body and
+    open strings -- the arguments the driver hands it for a composed cello line."""
     out: dict = {}
     for variant in _VARIANTS:
         grid = None if variant == "no_grid" else _grid(part, keys, end, variant)
         faults = check_piece(
             notes=notes, metre=part.metre, spans=spans, voice_ranges={_VOICE: (low, high)},
-            harmonic_grid=grid, voice_bodies={_VOICE: _BODY}, cadence_onsets=cadences)
+            harmonic_grid=grid, voice_bodies={_VOICE: _BODY}, cadence_onsets=cadences,
+            open_strings={_VOICE: open_strings})
         for f in faults:
             assert f.kind in _all_kinds(), f"{part.label}: unknown fault kind {f.kind!r}"
         chromatic = ([] if grid is None else _chromatic_rows(
@@ -808,6 +820,9 @@ def main(argv: list[str]) -> int:
     _check_inputs(docs, stamp, ids)
     reach = load_instrument_reach(_CELLO)
     low, high = reach.actuators[0].lo, reach.actuators[0].hi
+    geometry = reach.actuators[0].geometry
+    assert geometry is not None, f"{_CELLO}: the cello's actuator declares no `reach.strings` -- fix the YAML"
+    open_strings: frozenset[int] = frozenset(midi for _name, midi in geometry.strings)
 
     parts: dict[str, dict] = {}
     runs: dict[str, dict] = {}
@@ -822,7 +837,7 @@ def main(argv: list[str]) -> int:
         spans = _spans(part, arc_part, end)
         cadences = _cadence_onsets(part, arc_part)
         margin = _repeat_margin_rows(part, heads)
-        runs[number] = _run_rows(part, notes, spans, cadences, keys, end, low, high)
+        runs[number] = _run_rows(part, notes, spans, cadences, keys, end, low, high, open_strings)
         parts[number] = {
             "movement": part.movement, "metre": f"{part.metre[0]}/{part.metre[1]}",
             "bars": part.bars, "home_key": _engine_key(str(arc_part["regions"][0]["key"])),
@@ -847,7 +862,8 @@ def main(argv: list[str]) -> int:
                                "arc": {"path": _ARC.relative_to(_REPO).as_posix(),
                                        "sha256": _sha256(_ARC), "stamp": "asserted equal"},
                                "cello": {"path": _CELLO.relative_to(_REPO).as_posix(),
-                                         "sha256": _sha256(_CELLO), "range": [low, high]},
+                                         "sha256": _sha256(_CELLO), "range": [low, high],
+                                         "open_strings": sorted(open_strings)},
                                "hand_roots": "tools/mine_cello_prelude_chains.py::_HAND_ROOTS "
                                              "(imported, never copied)"},
                     "parameters": {"variants": list(_VARIANTS), "primary_variant": _PRIMARY_VARIANT,

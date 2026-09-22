@@ -4,6 +4,14 @@ The realised-pitch parallel-perfect detector -- the SINGLE authority
 (`find_pair_parallels`) the generators call at source and the checker walk
 (`_check_parallel_perfects`) both consume. Split out of piece_checker (M008);
 re-exported from checker.piece_checker.
+
+This is the NOTE-TO-NOTE arm: it judges two consecutive common offsets, so a
+passing note between two octaves breaks its pair, and it exempts contrary and
+oblique motion. Its metric SIBLING, `checker.piece_checker_beat_octaves` (W4, the
+`beat_octaves` warning), samples the same voice pair on the metre's beats and
+reports an octave/unison on two consecutive beats with any voice moving between
+them -- the class this walk cannot see. The two are independent predicates side
+by side in check_piece; neither reads the other.
 """
 
 from common.constants import PIECE_PERFECT_SEMITONE_CLASSES
@@ -29,7 +37,9 @@ def is_parallel_perfect_pair(
     same direction. Oblique motion (a repeated/sustained pitch) and
     contrary motion into a perfect (the hidden-motion class) are not
     D013 parallels. Single source of truth (L017) for the checker walk
-    below and the render-time seam contract (#0008)."""
+    below and the render-time seam contract (#0008). Contrary or oblique
+    octaves on two consecutive BEATS are the sibling predicate's
+    (`piece_checker_beat_octaves.is_beat_octave_pair`), not this one's."""
     iv1: int = abs(a1 - b1) % 12
     iv2: int = abs(a2 - b2) % 12
     if iv1 not in PIECE_PERFECT_SEMITONE_CLASSES or iv2 != iv1:
@@ -56,7 +66,7 @@ def _pair_parallels_from_verticals(
         ):
             continue
         name: str = (
-            "octaves/unisons" if abs(prev.na.pitch - prev.nb.pitch) % 12 == 0
+            "octaves/unisons" if abs(prev.na.pitch - prev.nb.pitch) % 12 == 0  # lawcheck: L028 a pitch-class identity
             else "fifths"
         )
         # No onsets: the fault stamps its own (cur.t), and the vertical it moved FROM
@@ -95,7 +105,9 @@ def find_pair_parallels(
     reports for the same pair. Chromatic spelling is the checker's final
     authority: callers that pass natural-scale MIDI accept the #0008 seam
     convention that the checker remains the last word on the spelled
-    surface."""
+    surface. The beat-sampled sibling, `find_pair_beat_octaves`, is the
+    same kind of single authority for W4's `beat_octaves` (it needs the
+    metre; this does not)."""
     a_sorted: list[Note] = sorted(a_notes, key=lambda n: n.onset)
     b_sorted: list[Note] = sorted(b_notes, key=lambda n: n.onset)
     return _check_pair_parallels(va=va, vb=vb, a_notes=a_sorted, b_notes=b_sorted)

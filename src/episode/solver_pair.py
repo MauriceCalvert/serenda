@@ -28,6 +28,7 @@ from episode.solver_constraints import (
     _vertical_dissonant,
 )
 from episode.solver_costs import (
+    beat_octave_term,
     chord_tone_cost,
     contour_cost,
     leap_recovery_cost,
@@ -47,6 +48,7 @@ from episode.solver_types import (
     TRITONE_PAIRS_MINOR,
     EpisodeKnot,
     GridPosition,
+    PairState,
     SolverConfig,
     SolverResult,
     _build_grid,
@@ -168,11 +170,6 @@ class PairBoundary:
     scale: tuple[int, ...]
 
 
-# Joint state: (leader_pp, leader_pv, follower_pp, follower_pv) -- each
-# voice's two most recent ATTACK pitch levels (pv = currently sounding).
-PairState = tuple[int, int, int, int]
-
-
 def solve_episode_pair(
     leader: PairVoiceInput,
     follower: PairVoiceInput,
@@ -192,7 +189,11 @@ def solve_episode_pair(
     conflict the planner must resolve (#0054). The melodic costs of each
     voice fire at that voice's attacks; the pairwise costs and the hard
     parallel / strong-beat-dissonance vetoes fire on the realised vertical at
-    every merged position.
+    every merged position. The one pairwise price that looks further back is
+    the W4 beat octave (`solver_costs_beat.beat_octave_term`): at every beat,
+    attacked or sustained across, it compares the vertical with the previous
+    BEAT's, which may lie several merged onsets back, read along the
+    backpointers into the state extended.
 
     The follower is the voice licensed to suspend (a repeated pitch into a
     dissonant strong beat that then resolves down by step); the leader, like
@@ -257,6 +258,10 @@ def solve_episode_pair(
     )
 
     n: int = len(merged)
+    # Where the solve stops sounding -- the earlier of the two voices' last note ends, read off
+    # the grids' own durations: the last merged position's span, for the W4 beat octave.
+    end: Fraction = min(l_grid_pos[-1].onset + l_grid_pos[-1].duration,
+                        f_grid_pos[-1].onset + f_grid_pos[-1].duration)
     beat: list[str] = [classify_beat(onset=o, metre=metre) for o in merged]
 
     def _voice_legal(
@@ -344,7 +349,6 @@ def solve_episode_pair(
     )
 
     n_minus1: int = max(n - 1, 1)
-    inf: float = INF
 
     # Seed: both voices attack the first onset (both knots).
     l_seed: int = l_grid_pos[0].knot_pl
@@ -674,9 +678,20 @@ def solve_episode_pair(
                         )
                         geom_memo[gkey] = geom
                     c += geom[0]
-                    # Perfect consonance on a strong beat (soft taste cost).
-                    if bs == "strong" and curr_iv in PERFECT_INTERVAL_CLASSES:
-                        c += cfg.perfect_on_strong_cost
+                    # Perfect consonance on a strong beat (soft taste cost), plus the W4
+                    # beat-octave price: an octave/unison on consecutive BEATS (the one beat
+                    # model, never classify_beat's strong ones) with a voice moving between
+                    # them, priced at the position whose span holds the beat (attacked or
+                    # sustained across), the previous beat read back along pred_map. Folded into
+                    # ONE statement so the term guards itself; when it is 0.0 the sum is identical.
+                    c += (
+                        cfg.perfect_on_strong_cost
+                        if bs == "strong" and curr_iv in PERFECT_INTERVAL_CLASSES else 0.0
+                    ) + beat_octave_term(
+                        metre=metre, onsets=merged, p=p, end=end, state=st, pred_map=pred_map,
+                        leader_pl=l_c, follower_pl=f_c, leader_degrees=l_deg,
+                        follower_degrees=f_deg, config=cfg,
+                    )
                     # Voice crossing: is_above means the LEADER sounds above
                     # the follower (the kernel's contract). Measured in the
                     # realised frame so an actual register inversion is seen
@@ -762,7 +777,7 @@ def solve_episode_pair(
 
     def _pick(require_final: bool, require_boundary: bool) -> PairState | None:
         chosen: PairState | None = None
-        lo: float = inf
+        lo: float = INF
         for st, c in cost_map[n - 1].items():
             if require_final and l_final is not None and st[1] != l_final:
                 continue

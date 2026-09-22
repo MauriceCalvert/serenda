@@ -67,7 +67,10 @@ and every non-woven genre keep this path byte-for-byte** — the switch is per-g
   the register plan is read.**
 - `gate_faults(notes, metre, compass)` (`weave_gate.py`, via `weave_plan.compose_and_gate:83-88`)
   — the hard-fault gate (counterpoint + compass). Asserts clean today; §4.4
-  turns the assert into a refuse.
+  turns the assert into a refuse. It reads `PAIR_GATE_HARD_KINDS` only, so a piece-level WARNING
+  never refuses a woven surface — among them W4's `beat_octaves` (2026-09-23, octaves on
+  consecutive beats with a voice moving), which `check_piece` reports on the woven sinfonia and
+  which is W8's to price inside the weave, not this gate's to refuse.
 - `compose_example_a(cx)` (`weave_plan.py:49-80`) — a **hand-written Example-A itinerary**
   (fixed bars/levels). §4.3 replaces it with a plan-driven itinerary.
 - Voice-count-general: `example_b` is 4-voice (`weave_complex.py:76-89`) — the texture machinery

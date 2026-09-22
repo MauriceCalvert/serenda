@@ -904,7 +904,11 @@ generator (`episode/render_certified_arpeggio.py`) with a **compound pattern set
 in `counterpoint/arpeggiate.py`: a chord-tone line swinging root↔fifth, so one line splits into two
 register bands) — reusing the arpeggio's entire certified seating machinery. Because it seats through
 that path, the episode figure-solver's anti-compound costs (`zigzag_cost`, `pitch_return_cost`,
-`is_smooth`) **never run on it** — nothing gated, inverted, or restructured. Flavor A (wide reach) on
+`is_smooth`) **never run on it** — nothing gated, inverted, or restructured. That machinery ranks its
+seats (`episode_exchange.rank_seated_refusing`, shared with the plain arpeggio and the certified
+exchange) fewest W4 beat octaves first, then by the realised objective (2026-09-23,
+`fingerprints_w4_octaves.md` §4.2): a seat with octaves on consecutive beats is priced below every
+seat without, never refused. Flavor A (wide reach) on
 running episodes is Phase 1; flavor B (the subject/CS, offline) is Phase 2, DEFERRED (a DCP-sweep lever,
 guarded against a compound-dense ∩ grail-seating library deadlock — carry pervasiveness via a compound
 CS, not the subject pick).

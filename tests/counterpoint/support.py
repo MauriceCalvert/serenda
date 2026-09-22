@@ -15,9 +15,13 @@ from counterpoint.frame import MODE_PLAIN, SolveFrame
 from counterpoint.laws import build_legal_model
 from counterpoint.model_grid import GridModel
 
+# The solver's subject-hard kinds, the legality oracle's filter. Test-local by design: it is NOT
+# common.constants_piece.SUBJECT_CLASS_HARD_KINDS -- `beat_octaves` (W4) is a subject law here, and
+# must stay out of that production set, which gates episode_exchange's seats (a seat prices the
+# class, never vetoes it; counterpoint.laws).
 SUBJECT_HARD_KINDS: frozenset[str] = frozenset({
     "parallel_perfect", "unprepared_dissonance", "exposed_second",
-    "voice_crossing", "range",
+    "voice_crossing", "range", "beat_octaves",
 })
 
 

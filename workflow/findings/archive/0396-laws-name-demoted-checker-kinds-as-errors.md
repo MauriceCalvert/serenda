@@ -79,3 +79,13 @@ hard at the two-voice generation gates, and D012 now says so.
 - #0368 records that its tier question is answered.
 
 Commit pending operator approval.
+
+**Later amendment (2026-09-23, W4 — a kind added under a later ruling, not a reopening).** The tier
+list this finding reconciled gained one kind by a SEPARATE operator ruling (2026-09-18):
+`beat_octaves`, an octave/unison on two consecutive beats with a voice moving between them, at
+WARNING tier (`PIECE_WARNING_KINDS`; `laws.md` D012/D013/E010, `piece_checker.md`). The same session
+listed the two kinds `check_piece` emitted and tiered but had left out of `PIECE_FAULT_KINDS`
+(`masked_resolution`, `exposed_second_over_sustain`), and made the tier list a partition of the
+vocabulary, asserted at import. This finding's ruling — the checker tiers win, and a tier changes
+only on an operator ruling — is what the addition followed; `TWO_VOICE_HARD_ERROR_KINDS` is
+untouched by it.

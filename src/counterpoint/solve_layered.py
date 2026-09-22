@@ -9,9 +9,11 @@ certified survivor's realised material (law_freeze) and only CS2 (voice 2) is so
 drawn from the slower BASS mix (rhythm_draw) and pinned, its span bound drawn from Bach's
 countersubject spans (span_draw, law_span), then one maximised solve grows its pitch clean and
 octave-invertible against BOTH frozen neighbours, inside the register-neutral domain
-(solve_register). The two new sounding pairs (0,2) and (1,2) each carry the subject-hard laws and
-per-pair invertibility; the frozen home pair (0,1) is already library-certified, so it is only
-ORDERED (CS1 at its highest octave never above S, law_freeze). Each draw's grid gives every voice
+(solve_register). The two new sounding pairs (0,2) and (1,2) each carry the subject-hard laws
+(beat octaves among them, W4) and per-pair invertibility; the frozen home pair (0,1) is already
+library-certified, so it is only ORDERED (CS1 at its highest octave never above S, law_freeze) --
+and a library pair swept before law_beat_octaves keeps any beat octaves it has until its frame is
+re-swept. Each draw's grid gives every voice
 only the range its part of the stack needs (solve_register.stack_ranges): a draw over the whole shared
 domain timed out on nearly every 2-bar survivor. An infeasible draw yields nothing -- reject-on-infeasible
 keeps a 3-voice library to admitted triples only (#0076).
@@ -29,6 +31,7 @@ from counterpoint.frame import (
     MODE_OCTAVE, MODE_TENTH, MODE_TWELFTH, SolveFrame, VOICE_CS2,
 )
 from counterpoint.invertibility import add_invertibility
+from counterpoint.law_beat_octaves import add_beat_octaves
 from counterpoint.law_crossing import add_voice_crossing
 from counterpoint.law_dissonance import add_unprepared_dissonance
 from counterpoint.law_exposed import add_exposed_second
@@ -96,6 +99,7 @@ def _new_pair_terms(*, gm: GridModel, md: Melodic, distances: tuple[int, int]) -
         # checker that keeps solver == checker for the joint-3 upgrade.
         others: tuple[int, ...] = tuple(v for v in range(gm.n_voices) if v not in (hi, lo))
         add_parallel_perfect(gm=gm, vt=vt, md=md, hi=hi, lo=lo)
+        add_beat_octaves(gm=gm, vt=vt, md=md, hi=hi, lo=lo)
         add_unprepared_dissonance(gm=gm, vt=vt, md=md, hi=hi, lo=lo, others=others)
         add_exposed_second(gm=gm, vt=vt, md=md, hi=hi, lo=lo)
         add_voice_crossing(gm=gm, vt=vt)

@@ -6,6 +6,13 @@ mutates none of its arguments. The orientation frame differs between the leader
 path (`_find_path`) and the pair path (`solve_episode_pair`); those forks are
 deliberately NOT unified.
 
+The W4 beat-octave price is NOT here: it compares a vertical with the previous
+BEAT's, which may lie several merged onsets back, so it reads the pair DP's
+states and backpointers rather than one partner's two pitches, and lives in
+`episode.solver_costs_beat` (`beat_octave_term`). `interval_quality_cost` below
+is on no live path (only the reference `transition_cost` calls it); the pair
+loop inlines its strong-beat perfect price beside the beat term.
+
 Re-exported through the `episode.solver_costs` facade so external callers keep
 their original import path.
 """

@@ -23,11 +23,18 @@ Two kinds of term live here:
   pair path (`solve_episode_pair`); those forks are deliberately NOT unified.
   They live in `episode.solver_costs_pairwise`.
 
+* **Beat-octave** term -- `beat_octave_term` (W4): an octave/unison on two
+  consecutive beats with a voice moving between them, priced in the joint pair
+  solve only. It reads the pair DP's own states and backpointers (the previous
+  beat may lie several merged onsets back), so its signature is the pair
+  loop's, not a partner's two pitches. It lives in `episode.solver_costs_beat`.
+
 This module is the stable facade: every term is re-exported here so external
 callers keep importing from `episode.solver_costs` unchanged.
 """
 from __future__ import annotations
 
+from episode.solver_costs_beat import beat_octave_term
 from episode.solver_costs_melodic import (
     chord_tone_cost,
     contour_cost,
@@ -49,6 +56,7 @@ from episode.solver_costs_pairwise import (
 )
 
 __all__ = [
+    "beat_octave_term",
     "chord_tone_cost",
     "contour_cost",
     "direct_perfect_cost",

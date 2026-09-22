@@ -122,6 +122,14 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     # (checker.piece_checker_repeat_runs). Both kinds are silent on every other texture.
     "dead_repeat",            # a pitch sounds 3+ times running off an open string, or 4+ at all
     "unseated_repeat",        # a pitch restated inside ONE beat, where the family's repeat is a seam
+    # W4 (docs/Tier4_Specs/fingerprints_w4_octaves.md, checker.piece_checker_beat_octaves).
+    "beat_octaves",           # octave/unison on two consecutive beats with a voice moving between
+                              # them -- invisible to D013's common-offset walk
+    # Emitted by check_piece and tiered (PIECE_CADENCE_SCOPED_KINDS below), but missing from this
+    # vocabulary until W4: the tier-partition assert after PIECE_WARNING_KINDS is what now refuses
+    # such an omission at import.
+    "masked_resolution",      # S16.4: a dissonance leaps away while another voice lies nearer
+    "exposed_second_over_sustain",  # #0313: a 2nd attacked over a sustain, left without a step
 })
 
 # D012 severity tiers (v1_3_plan item 10, ruled 2026-06-11): the
@@ -223,6 +231,9 @@ PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     "monotone_pitch_field", # S10.6: harmonic monotony over a >= 32-bar movement -- like
                         # bar_shape_repeat it informs and steers, never gates (rejects 3% of real
                         # Bach, so not an error tier; promote only on an operator ruling)
+    "beat_octaves",     # W4: octaves on consecutive beats with a voice moving -- informs and
+                        # steers, never gates; promote only on an operator ruling (2026-09-18:
+                        # warning). Bach's own per-piece rate is the ceiling (T3, beat_verticals).
     # Demoted from PIECE_ERROR_KINDS (operator ruling 2026-08-26, "perfection is not
     # reachable"). A slot whose planned chord tone never sounds, or a structural arrival
     # that lands inverted, is a harmonic-plan gap the root-pin machinery still tries to
@@ -237,6 +248,25 @@ PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     "voice_crossing",
     "voice_unison",
 })
+# THE TIER LIST IS A PARTITION of the vocabulary, checked at import (W4). `_assign_severities` trips
+# on an untiered kind only when a fault of that kind is actually EMITTED, and nothing tied a tier to
+# PIECE_FAULT_KINDS -- which is how masked_resolution and exposed_second_over_sustain were emitted,
+# tiered and absent from the vocabulary at once. Every kind check_piece emits lives in exactly one
+# tier; a new kind (the cello stage's, the next W's) registers in both places or the import fails.
+assert not (PIECE_ERROR_KINDS & PIECE_WARNING_KINDS or PIECE_ERROR_KINDS & PIECE_CADENCE_SCOPED_KINDS
+            or PIECE_WARNING_KINDS & PIECE_CADENCE_SCOPED_KINDS), (
+    "a piece fault kind sits in two severity tiers -- give it exactly one")
+assert PIECE_ERROR_KINDS | PIECE_WARNING_KINDS | PIECE_CADENCE_SCOPED_KINDS == PIECE_FAULT_KINDS, (
+    f"the severity tiers and PIECE_FAULT_KINDS disagree on "
+    f"{sorted((PIECE_ERROR_KINDS | PIECE_WARNING_KINDS | PIECE_CADENCE_SCOPED_KINDS) ^ PIECE_FAULT_KINDS)}"
+    f" -- list every emitted kind in PIECE_FAULT_KINDS and in exactly one tier")
+
+# W4's interval: a perfect octave or unison, as the semitone class it reduces to and the modulus it
+# reduces by. One home for the checker's beat-octave predicate, the subject solver's law, the
+# episode solver's term and T3's census (analysis.harmony.beat_verticals), so the rule, its prices
+# and its ceiling cannot read two different octaves.
+PIECE_OCTAVE_CLASS: int = 0
+PIECE_OCTAVE_SEMITONES: int = 12
 
 # The span-name prefix that marks an authentic-cadence span. Read by two checker
 # modules (L002/L017: one home): `_assign_severities` tiers the CADENCE-SCOPED kinds
@@ -321,6 +351,10 @@ PAIR_GATE_HARD_KINDS: tuple[str, ...] = tuple(sorted(
 # level clashes a transient episode tolerates -- the non-cadence unprepared dissonance and
 # the #0062 exposed 2nd. Distinct from the piece standard above (which the episode SEAT gate
 # uses); kept verbatim, relocated here so every two-voice fault-kind set lives in one home.
+# W4's beat_octaves is deliberately in NONE of these three sets: it is a piece WARNING (ruling
+# 2026-09-18) that the seats PRICE and never veto -- episode_exchange ranks by it, the pair solve
+# pays beat_octave_cost -- and a kind here would turn the certify / seat gates into a veto. Only the
+# subject solver's legal set forbids it outright (counterpoint.law_beat_octaves).
 SUBJECT_CLASS_HARD_KINDS: tuple[str, ...] = (
     "parallel_perfect", "unprepared_dissonance", "exposed_second",
 )

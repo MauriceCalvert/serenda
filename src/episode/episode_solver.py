@@ -14,7 +14,8 @@ so importers resolve unchanged:
                          `SolverResult`, `SolverConfig`), the YAML config
                          loader, and the grid / degree / beat helpers.
 * `solver_costs`       -- the named pure soft-cost term functions (the single
-                         source of truth for the melodic and pairwise terms).
+                         source of truth for the melodic and pairwise terms,
+                         and the pair solve's `beat_octave_term`, W4).
 * `solver_constraints` -- `hard_constraint_cost`, the tested composite
                          `transition_cost`, and the oriented dissonance helpers.
 * `solver_path`        -- `_find_path` + `solve_episode_voice` (single voice).
@@ -31,6 +32,7 @@ from episode.solver_constraints import (
     transition_cost,
 )
 from episode.solver_costs import (
+    beat_octave_term,
     chord_tone_cost,
     contour_cost,
     direct_perfect_cost,
@@ -49,7 +51,6 @@ from episode.solver_costs import (
 )
 from episode.solver_pair import (
     PairBoundary,
-    PairState,
     PairVoiceInput,
     _voice_melodic_cost,
     solve_episode_pair,
@@ -64,6 +65,7 @@ from episode.solver_types import (
     ExistingVoiceGrid,
     FrozenNeighbour,
     GridPosition,
+    PairState,
     SolverConfig,
     SolverResult,
     State,
@@ -104,6 +106,7 @@ __all__ = [
     "dissonance_at_departure",
     "spacing_cost",
     "interval_quality_cost",
+    "beat_octave_term",
     "chord_tone_cost",
     "voice_crossing_cost",
     "phrase_position_cost",

@@ -6,7 +6,8 @@ by #0523 (`924f55268`, `f6e59269d`); §3 carries the numbers with their populati
 what they refuted. **W1 + W2 are built and on `master`** (`d757106fb`, S2b `68437bdce`,
 2026-09-19) but have NOT passed their gate (§5.1 item 2). **W7** has only option 1, the stretto
 gate's tail clause (`6093bbd7f`); its re-sweep is owed and ruled to run now (§5.1 items 3–5).
-**W8** is partly built (§4 W8). **W3, W4 and W6 are not built.** **W5** is closed by #0521's
+**W8** is partly built (§4 W8). **W3 and W6 are not built.** [2026-09-23: **W4's imitative arm is
+built** (session S4, `s/w4-octaves`; §4 W4's Status); its prelude arm waits for S1.0.] **W5** is closed by #0521's
 direction ruling (`wontfix`, 2026-09-21), with residue (§4 W5). No campaign gate has run (§6: no
 genre matrix, no external re-assessment). The cello-prelude ruling is MADE (#0523, 2026-09-21: solo
 strings are excluded and the `preludes` slice is 96 works again, §3.0) and the corpus freeze was
@@ -1148,7 +1149,10 @@ hard**: `perfect_on_strong_cost` is a `SolverConfig` field whose price the two l
 (`interval_quality_cost` is on no live path), so those two statements are rewritten in place to add
 a new `beat_octave_term` at a new `beat_octave_cost`, above a hidden octave, and the certified
 carriers' `rank_seated` sorts by the class; a hard veto at zero would contradict the ceiling and,
-under L030, refuse seeds Bach would have written. The checker reports a new kind
+under L030, refuse seeds Bach would have written. [2026-09-23, S4 settle: only ONE of those loops
+prices episodes — `solve_episode_pair`'s; `_find_path` does not, is not rewritten, and its pricing is
+deferred (§9 R5); the carriers rank the pair they SEAT (§9 R8). The settled design below governs.]
+The checker reports a new kind
 (`beat_octaves`) at **warning** tier; adding a kind changes the ruled tier list (#0396: "the checker
 tiers win"; `constants_piece.py`: "promote only on an operator ruling"), so it is a ruling, and
 `checker_bach_calibration.md` §5 — which proposed an ERROR above Bach's per-movement ceiling — is
@@ -1156,6 +1160,11 @@ reconciled or superseded in the same commit. Must-reject fixtures are **authored
 extracts of composed output.
 
 **What the goal needs that this does not address.** The woven sinfonia's own gate (W8).
+[2026-09-23, S4 settle: also the Goal's third clause — "no bass doubling the treble's root on strong
+beats beyond Bach's own rate". The ruled kind prices CONSECUTIVE moving octaves, never a single
+strong-beat doubling; and probably not the homed bare beat-four octave either (§5.1 item 13), which is
+a single octave (prediction P7 measures it). Reported to the operator; the kind is not extended
+without a ruling (§9 R10).]
 
 **Corpus ground.** Step 0 item 3 (per-piece ceiling by metre class; none exists yet);
 `checker_bach_calibration.md`'s method.
@@ -1163,7 +1172,9 @@ extracts of composed output.
 **Prediction.** Duetto G/1 bars 23, 26, 28, 32 re-seat with a third or sixth on the second beat;
 invention C/1000's strong-beat octave share falls inside Bach's per-piece distribution; the matrix's
 error-clean count does not fall (priced, not vetoed); a rep with no clean candidate is refused only
-where a hard kind already refuses it.
+where a hard kind already refuses it. [2026-09-23, S4 settle: the strong-beat octave share is NOT
+predicted to fall (§9 R10) — it is read. The settled predictions P1–P12 below supersede this
+paragraph.]
 
 **Gate.** §6 matrix: the new warning count per piece against the ceiling distribution; Bob on the
 episode bars. No A/B (a correction with corpus ground).
@@ -1173,11 +1184,159 @@ episode bars. No A/B (a correction with corpus ground).
 
 **Ruling.** The new kind's tier (warning) and that the seats price it rather than veto it.
 
+**Settled design — session S4 (imitative arm), 2026-09-23 (written before code, spec index §5.1).**
+
+The spec could not be transcribed as written: ten of its claims were wrong against the code (§9's
+S4 table, R1–R10), and each is corrected in place in `fingerprints_w4_octaves.md` by a dated
+bracket. Where the spec and this paragraph disagree, this paragraph governs.
+
+**Built — the imitative arm (invention, duetto, sinfonia).**
+
+- **One beat model.** `theory.metre_beats` imports `theory.metre.beat_length` — the one authority
+  since #0476 — instead of defining a second (R1), deletes its own `_COMPOUND_GROUP`, and adds
+  `is_beat_onset` (`onset % beat_length(metre) == 0`; the bar is a whole number of beats). Values
+  are unchanged. `theory/metre.py` (93 statements, grandfathered) is not touched; the spec's
+  refused-denominator test has nothing to test and is dropped (R2).
+- **One predicate, one home.** `checker.piece_checker_beat_octaves` owns `motion_name` — T3's rule,
+  all four names including `held` — and `beat_verticals._motion` delegates to it (R3).
+  `is_beat_octave_pair` is two octave-class verticals whose motion is not `held`, so the same octave
+  re-struck around a neighbour figure is not a fault. `find_pair_beat_octaves` walks the beat grid
+  from the earlier first onset of its two voices (an absolute-onset fragment is phased correctly)
+  and is the ONE authority the checker walk and every seat call. `check_piece`, at its 30-statement
+  cap, takes the call folded into its existing parallels statement: zero growth (R4).
+- **The kind.** `beat_octaves` joins `PIECE_FAULT_KINDS` and `PIECE_WARNING_KINDS` (warning: the
+  2026-09-18 ruling). The two emitted-but-unlisted kinds, `masked_resolution` and
+  `exposed_second_over_sustain`, are listed; `PIECE_OCTAVE_CLASS` / `PIECE_OCTAVE_SEMITONES` give the
+  interval one home. A design addition: an import-time assert makes the tier list a PARTITION of
+  `PIECE_FAULT_KINDS` (it fails on master's constants — its must-reject). The spec's prerequisite,
+  the cello checker stage (`cello_prelude.md` §8.9), is not built and no live session edits
+  `checker/`: W4 proceeds without it under the build-now ruling, and that stage rebases over W4 and
+  registers its own kinds in the assert.
+- **Priced in the joint pair solve only.** A sibling `episode/solver_costs_beat.py` holds
+  `beat_octave_term`, at `beat_octave_cost: 90.0` (above `direct_perfect_cost` 60, below an
+  unprepared strong dissonance 120). It fires on every beat -- attacked, or sustained across by
+  both voices -- not only `classify_beat`'s strong ones; it tests motion on PITCH LEVELS, because
+  degrees wrap an octave leap to no motion;
+  and it reads the previous beat's state back along the DP's backpointers, because the pair state
+  holds only the previous MERGED onset and a passing note between the beats — the class-defining
+  case — would otherwise be invisible (R6). `solve_episode_pair`'s two pricing statements become
+  one (`solver_pair.py` 295 → 293). The backpointer read is non-Markov — it prices the best path
+  into the state — and Chaz judges it; carrying the last beat's pitches in the state was rejected,
+  as it multiplies the state space under the fixed 500-state beam. The term, like `classify_beat`,
+  is right only on a beat-aligned grid origin: a cell whose `solve_episode_pair` origin is off the
+  beat is a stop (its repair would edit `render_repetition_solve.py`, the drain session's). The dead
+  HC7 is retired with the parameters only it read. `interval_quality_cost` and `solver_path.py` are
+  unchanged, and the equivalence test is not extended — it covers nothing pairwise (R7).
+  [As built, 2026-09-23: the origin check PASSED — both callers lay their grids in the piece's
+  ABSOLUTE frame from bar 1's downbeat (`render_repetition_solve.py` through
+  `apply_transform(onset_offset=frame.rep_onset)`, not rep-relative as this paragraph's source had
+  it; `render_free_tail_voices.py` from `tail_onset`), and no composing path has a pickup bar. A
+  #0500 `start_offset` can open a rep off the beat; the term still reads the true beats, and that
+  rep's first beat simply has no previous beat inside the solve. No `bisect_right`: `_state_at`
+  finds the previous beat's merged position while it walks the backpointers.
+  `solver_constraints_hard.py` 56 → 42, `transition_cost` loses `prev_prev_beat_strength`.
+  Gate follow-up: the first build priced a beat only where a voice ATTACKED on it, so a beat both
+  voices sustain across -- which the checker's sounding walk reads -- went unpriced. The term now
+  prices the first beat of each merged position's span `[onsets[p], next onset)`, the last span
+  closing at the solve's `end` (the earlier voice's last note end, off the grids' own durations;
+  `solver_pair.py` binds it in place of a dead `inf` alias and stays at 293). Consistent, not
+  optimal: when a voice attacks twice or more after the previous beat, histories with different
+  previous-beat verticals merge at the state extended, and an unpriced twin can be discarded
+  before the price is seen -- the same class of approximation as the 500-state beam.]
+- **The certified carriers rank the pair they SEAT.** `rank_seated` / `rank_seated_refusing` count
+  `find_pair_beat_octaves` over `[subject, lifted or cs]` placed at the rep's onset (its beat phase
+  applied) and sort by `(beat_octaves, -score)`; the lift is computed once and carried on
+  `SeatedExchange` (R8). An octave-only pair is still seated: priced, never vetoed.
+- **The subject law.** `counterpoint.law_beat_octaves` (CP-SAT, beside `add_parallel_perfect`) over a
+  new `CellGeometry.beat`, registered in `laws.build_legal_model` and `solve_layered`; it compares
+  realised MIDI at the two beats, as the checker does. Built now; integrated into `master` only after
+  the W7 re-sweep branch lands (§5.1 items 3, 14). `SUBJECT_CLASS_HARD_KINDS` — it gates
+  `episode_exchange._judge`, a seat — stays untouched, as do `TWO_VOICE_HARD_ERROR_KINDS` and
+  `PAIR_GATE_HARD_KINDS` (R9).
+- **Fix-not-file.** The cello checker-calibration miner's reach tables gain the four kinds its
+  `_surface_rows` raises KeyError on, and its YAML is regenerated; `analysis/io/ornament_collapse`
+  delegates to `beat_length`. [As built, 2026-09-23: the reach tables are fixed (`final_sonority`,
+  `dead_repeat`, `unseated_repeat` run on one voice, `beat_octaves` needs two; `_EXTRA_KINDS` is
+  gone, the vocabulary being the tier partition), but
+  `data/mined/cello_preludes/checker_calibration.yaml` is NOT regenerated, so it still lacks rows
+  for the four kinds and still shows `in_PIECE_FAULT_KINDS: false` for `masked_resolution` /
+  `exposed_second_over_sustain`. Gate follow-up: the tool now passes the engine cello's own open
+  strings to `check_piece`, so `dead_repeat` / `unseated_repeat` run on Bach's lines; the
+  regeneration is blocked not by the corpus's location but by its generation -- the tool asserts
+  its inputs `chains.yaml` and `arc.yaml` share the DB's stamp, both date from the 2026-09-17
+  build and `canonical.db` is the 2026-09-21 rebuild, so those two mines are re-run first.]
+
+**Deferred — the prelude arm** (waits for the n-voice preludes' S1.0, §5.1 item 1): the spun
+vertical seat, `spun_vertical._first_parallel_free` and its four callers. Its corrections are
+recorded in the spec's §4.3; the prelude and toccata_prelude cells are report-only until then.
+
+**Deferred — pricing `_find_path`** (not the imitative arm; it needs the operator's word). It does
+not price episodes: both episode `solve_voice` callers are solos, so its pairwise block runs in
+production only for `canon_bass` (canons are closed) and `gait_dev_span` (the dances' development
+bass), and pricing it would move notes in both (R5).
+
+**Not addressed by the ruled kind** (reported; extending the kind is a ruling): the Goal's root
+doubled on strong beats, and probably the homed bare beat-four octave, a single octave (P7 measures
+it). Nor will invention C/1000's strong-beat octave share fall materially (R10).
+
+**Predictions.** One compose before and one after per cell, in the same checkout by the
+`git_sop.md` patch recipe, on the `master` that carries the drain session; a surprise is a stop.
+
+- **P1** (calibration, no compose): `corpus_check_cli.py --work-genre invention` tallies
+  `beat_octaves:warning` equal to T3's moving count over the same barrable works (T3's 15-work total
+  is 11), admissibly off only by BWV 779's three polyphonic beats or an anacrusis phase;
+  `parallel_perfect` 16, `voice_crossing` 10, `voice_unison` 5 and the errors unchanged; the duetti,
+  if covered, 4.
+- **P2**: error count 0 before and after in every cell; no rep's path name changes.
+- **P3**: every moved note lies in a bar the trace gives a priced path (joint solve, certified
+  carrier, entry-planner seat); every re-seated entry carries fewer `beat_octaves` at its new seat.
+- **P4**, prelude C/1000 (control): notes byte-identical; warnings rise by exactly its count.
+- **P5**, duetto G/1: bars 23, 26, 28, 32 re-seat exactly where a priced alternative exists; the
+  count after ≤ before; the consecutive-octave share (T3's `census` / `shares`) reported against the
+  duetti p90 0.0138, not tuned.
+- **P6**, invention C/1000, 1-bar subject: the predicate fires at bar 5 beat 1 (contrary) and bar 6
+  beat 4 (oblique), not at bar 4 beats 3→4 (`held`); octaves inside a frozen statement do not move;
+  the strong-beat share (Bob's 34 of 64) is read, not predicted to fall.
+- **P7**, invention C/1000, 2-bar subject: the paper prediction for the six beat-four octaves (bars
+  4, 6, 10, 22, 29, 33) is tested; if the kind sees none, the gesture is reported as outside the
+  ruled kind, with its seat named.
+- **P8**, sinfonia C/1000: the woven body's notes identical (W8's, unpriced); the share reported
+  against the inventions' envelope as a proxy declared under §5.1 item 8 — T3 has no sinfonia ceiling.
+- **P9**, invention Dm/1000: every octave the solver prices coincides with a checker fault or is a
+  raised 6th / 7th (the solver reads degrees, the checker MIDI).
+- **P10**: duetto G/1's compose wall time rises by less than a quarter.
+- **P11**: the moved-note share is recorded; E011's ear exception applies, since listeners named the
+  class (Bob on C/1000's doubling, the assessor on duetto bar 32).
+- **P12**, after W7 lands: the committed `subject_prizes.yaml` rows whose pair carries
+  `beat_octaves` decide whether the second sweep is owed (none: not owed).
+
+Then Bob blind on one seed per genre's episode bars, and Chaz on the trace against T3 and on the
+backpointer read. Left for the operator at the commit gate, not filed: two divergent beat
+restatements outside W4 (`extract_countersubject_streams` reads 6/4 as compound;
+`mine_cello_prelude_surface` reads 3/8 as compound, against #0476), and whether `_find_path` is
+priced. [Measured 2026-09-23. `mine_cello_prelude_surface` DELEGATES now: its one beat reader
+divides the clock of `census.yaml`'s three preludes, BWV 1007 4/4, 1008 3/4 and 1009 3/4, where the
+two rules agree, so no committed `surface.yaml` row moves (the 3/8 part, BWV 1011's fugue, is in no
+census). `extract_countersubject_streams` is LEFT: of its 78 movements only BWV 859's 6/4 fugue
+diverges, and delegating moves `countersubject_figures.yaml` -- `beats` 420 -> 433,
+`beats_crotchet` 244 -> 262, the width-12 bucket (5) folds into the crotchet one, and
+`beat_attacks`, `beat_patterns`, `figures_by_attacks`, `skeleton_moves` and `skeleton_turns` all
+take BWV 859's crotchets; `strong_attack_verticals`, `note_moves` and the census are unchanged.
+That is the operator's call.]
+
 **Status (2026-09-22): NOT BUILT** — no W4 deliverable is on `master` (S0's T3 measurement is the
 only W4 material); the build spec is `fingerprints_w4_octaves.md`. §5.1 item 1 decouples it: the
 IMITATIVE arm builds now, and only the prelude arm waits for the n-voice preludes' S1.0. §5.1 item
 13 homes one fault on it: the bare quarter-note octave on beat four (invention C/1000 bars 4, 6,
-10, 22, 29, 33).
+10, 22, 29, 33). [2026-09-23: the imitative arm's design is SETTLED (above, before code; §9's S4
+table); still not on `master`.] [2026-09-23, as built: the IMITATIVE ARM IS BUILT on `s/w4-octaves`
+(session S4) — the beat model, the `beat_octaves` warning and its tier-partition assert, the joint
+pair solve's `beat_octave_term`, the carriers' ranking, the CP-SAT subject law, HC7's retirement,
+each with authored must-reject fixtures — as the settled design above states, with the as-built
+notes in its brackets. Its gate is predictions P1–P12, then Bob blind and Chaz (above). The subject
+law reaches `master` only after the W7 re-sweep lands (§5.1 item 14). The prelude arm and pricing
+`_find_path` stay deferred; the checker-calibration YAML's regeneration is owed from the main
+checkout.]
 
 ### W5 — Register continuity across spans  *(F5; the register-authority drain, own sessions)*
 
@@ -1645,7 +1804,7 @@ in the same commit.
 | "1–3 panels per walk at 40–50 bars" (spec §6) | **WEAKENED** | true of the SEQUENCE class (42 of 50 walks at 45 bars), false of the all-device count (2–11), which includes the per-bar points `D.imitate` and `D.solo`. Both are written; a prediction must name which it means (§3.7) |
 | "the PAC share stays a minority" in the cleaned preludes (spec §6) | **WEAKENED** | a minority of all rows (32 %) but the plurality type, and the largest at every station |
 | `episode_material` can measure the head share of an episode | **REFUTED as posed** | the corpus DEFINES an episode as the absence of the head, so `head` is zero by construction. The informative column is `tail` (12 % of invention episodes) and the `free` share is a large upper bound, because the match is exact over semitone intervals and Bach spins diatonically (§3.6) |
-| `theory/metre.py` is at 80 statements | corrected | it is 82, grandfathered; untouched either way |
+| `theory/metre.py` is at 80 statements | corrected | it is 82, grandfathered; untouched either way [2026-09-23: 93 today, measured with `check_m008._statement_lines`; still grandfathered and untouched — S4 table, R1] |
 
 **Refuted by session S2's re-derivation, 2026-09-19 — corrections to §3 and to the S0 spec, made on
 the same artefacts.** Recorded so neither the original claim nor its over-correction is re-proposed.
@@ -1677,6 +1836,25 @@ made on the composed evidence. Recorded so none is re-proposed.
 | the seat ledger will separate every repeated entry | **REFUTED** | It separated bars 17–18 from bars 3–4 and could NOT separate bars 28–29 from bars 9–10: at bar 28 exactly one of the grid's 36 seats renders cleanly. When the register leaves no freedom there is nothing to choose between, so the residual paste is #0466 / W5's, not the seat's. The refusal now logs itself, naming the bar |
 | #0472's "the rate is UNCHANGED: 8 of 12 error-clean, 1 hard abort" under W1+W2 | **SUPERSEDED** | A mid-session reading; the abort moved twice as the layout changed and was gone by `d757106f` (9 of 12, 0 aborts). S2b re-ran the same matrix: 9 of 12, 0 aborts. The finding's substance stands, the rate claim does not |
 
+**Refuted by session S4's settle pass, 2026-09-23 (W4's imitative arm, before code).** Corrections to
+`fingerprints_w4_octaves.md`, made against the code on `master` `e530b0c7b`. The spec is corrected in
+place, one dated bracket per row; §4 W4's settled design states what is built instead.
+
+| W4 spec claim | Verdict | Correction |
+|---|---|---|
+| **R1** (§2) `metre_beats` gains a keyword-only `beat_length`; `theory/metre.py` is at 80 | **REFUTED** | It would be a second copy: `theory.metre.beat_length` (`metre.py:40`) is the one beat authority since #0476. `metre_beats` imports it and deletes its own `_COMPOUND_GROUP`. It stays positional — positional callers exist (`rhythm_split.py:125`, `metre_seed_test.py:260-262`, `solo_line_line_test.py`). `metre.py` is 93 statements, grandfathered, untouched |
+| **R2** (§6) a "refused denominator" test for `beat_length` | **REFUTED** | Nothing there refuses a metre, so there is nothing to test; dropped. 9/16 is a valid value there, but `check_piece` refuses denominator 16, so the checker never sees it |
+| **R3** (§3.1) a new `motion_name` returning `similar` / `contrary` / `oblique` | **REFUTED** | It would duplicate T3's classifier, `analysis/harmony/beat_verticals._motion` (the same rule). The checker module becomes the ONE home and returns all four names including `held`; `_motion` delegates to it and `MOTIONS` moves with it (`analysis` already imports `checker`: no new layer edge) |
+| **R4** (§3.1) `check_piece` is "grandfathered, 32" and adds one call | **REFUTED** | 32 was an old module count. The module is 34 and `check_piece` 30 — exactly the function cap, so a new statement is a hard stop. The call is folded into the existing parallels statement (`piece_checker.py:174`): zero growth |
+| **R5** (§4.1) `_find_path` is one of "the two live DP loops" that price episodes; `metre` is threaded into it | **REFUTED** | In episodes both `solve_voice` callers are solos (`has_leader` False), so its pairwise block never runs there; in production it runs only for `canon/canon_bass.py:173` (canons closed by ruling) and `gait/gait_dev_span.py:162` (the dances' development bass). Not rewritten, no `metre` threaded; pricing it is deferred to the operator's word |
+| **R6** (§4.1) the in-place rewrite `c += cfg.perfect_on_strong_cost + beat_octave_term(...)` over two onsets' degrees | **REFUTED** | It fails three ways. (a) Left inside `if bs == "strong"`, it fires only on `classify_beat` strong beats: the guard is folded into a conditional expression. (b) Degrees wrap every 7, so an octave leap reads as no motion and the spec's own oblique must-reject is never priced: motion is tested on pitch levels. (c) The pair DP state holds only the previous MERGED onset, so a passing note between the beats — the class-defining case — hides the previous beat: it is read through the DP's backpointers, in a sibling `solver_costs_beat.py` (`solver_costs_pairwise.py`'s headroom is 8) |
+| **R7** (§4.1, §6) `solver_cost_equivalence_test.py` is extended to replicate the rewritten expressions | **REFUTED** | It replicates only `_find_path`'s melodic costs — nothing pairwise — so extending it covers nothing. Not extended; `beat_octave_term` gets unit tests on authored backpointer chains and behaviour tests on `solve_episode_pair` |
+| **R8** (§4.2) the ranking counts `find_pair_beat_octaves(subject_notes, cs_notes, ...)` | **REFUTED** | The functions receive `SliceVoice` pairs; `subject_notes` / `cs_notes` do not exist. And on the duetto's @10/@12 reps the pair SEATED is the lifted countersubject (`exchange_cs_options` tries it first), not the pair ranked. The count is taken on the pair that will be seated, with the rep's beat phase applied |
+| **R9** (§4.4) `TWO_VOICE_HARD_ERROR_KINDS` is "the certify GATE"; an oblique or contrary quarter-note falsifier fixture | **REFUTED as stated** | The certify gate is `PAIR_GATE_HARD_KINDS`. The spec never names `SUBJECT_CLASS_HARD_KINDS`, which gates `episode_exchange._judge` — a SEAT — and must stay untouched: seats price the class, never veto it. Only the oblique fixture is inexpressible (`pin_realised` holds a repeated pitch as a half note, over the default window's 1/4 cap): the contrary one is used |
+| **R10** (§5) the per-piece share is `beat_octaves / (beats − open beats − 1)` | **REFUTED** | Not T3's denominator, so not comparable to the ceiling: the share is computed with T3's own `census` / `shares`. And T3 has no sinfonia ceiling — `data/mined/sinfonias/beat_verticals.yaml` measures 0 works (it counts two-actuator movements only) — so the sinfonia reads the inventions' envelope as a proxy declared under §5.1 item 8 |
+| **R10** (§7, and §4 W4's Prediction) invention C/1000's strong-beat octave share (Bob's 34 of 64) falls | **REFUTED** | It will not fall materially: the kind prices CONSECUTIVE moving octaves, not a single strong-beat octave. The share is read, not predicted |
+| **R10** (§4 W4's Goal; §5.1 item 13) the ruled kind answers "no bass doubling the treble's root on strong beats beyond Bach's own rate", and the homed bare beat-four octave | **NOT ADDRESSED** | The first lies outside the kind; the second probably does too — it is a single octave (P7 measures it). Reported to the operator; the kind is not extended without a ruling |
+
 ---
 
 ## 10 · Handoff — what this doc is, and the session plan with the two parallel campaigns
@@ -1703,7 +1881,7 @@ slug; master's #0485 is a mix finding and the integrator renumbers).
 | S1 | Step 0 | **DONE** (`b5c6baace`, 2026-09-19). Seven tools under `tools/` (slice as an argument), eight shared modules under `src/analysis/` and `src/theory/`, their outputs committed under `data/mined/<slice>/` with provenance, and items 1–8 and 10 written into §3 with their populations and caveats. The pile / link / stretch definition is the subject-relative one; the entry population is `exact` by the hand-check, with `all` always written beside it. Items 9 and 11 stay with W7 and W5. Every number is PROVISIONAL until the corpus freeze, and §9 records the five claims the measurements refuted. [2026-09-22: re-mined on the 2026-09-21 corpus (#0523); item 9 answered by W7, item 11 measured and CLOSED (§5.1 item 11, §3.9); the freeze is granted and the numbers stay PROVISIONAL only until the last rebuild and the S1 re-run (§5.1 item 10).] |
 | S2 | W1 + W2 | **BUILT, on `master` 2026-09-19** (`d757106fb`, S2b `68437bdce`); gate NOT met (§5.1 item 2). Settled first: the fixed-point conditioning of `walk_schedule` and the journey reconciliation (a design, new); the entry-cause law and its data shape; the exhibition ledger's shape on `DeviceSchedule`; the retirement list (the constant, the three clocks, the interleave) and what replaces each in the same commit; predictions per matrix cell derived from Step 0 item 7. |
 | S3 | W3 | **NOT BUILT**; the imitative arm builds now, the prelude arm after S1.0 (§5.1 item 1). Settle first: the grade table per genre from Step 0 item 4; which proto carries the approach in duple metres under B3; the annotation labels; the misattribution fix. |
-| S4 | W4 | **NOT BUILT**; the imitative arm builds now, the prelude arm after S1.0 (§5.1 item 1). Settle first: the predicate's signature (beat length per metre class); the bill per call site (10 note-list sites, 9 four-pitch sites left untouched per `fingerprints_w4_octaves.md` §1, the CP-SAT law); the cost term; the kind and tier entries; authored must-reject fixtures. |
+| S4 | W4 | **IMITATIVE ARM BUILT** 2026-09-23 (`s/w4-octaves`; settled first in §4 W4 "Settled design" and §9's S4 table, R1–R10; status and gate in §4 W4); the prelude arm after S1.0 (§5.1 item 1). [Was: **NOT BUILT**.] Settle first: the predicate's signature (beat length per metre class); the bill per call site (10 note-list sites, 9 four-pitch sites left untouched per `fingerprints_w4_octaves.md` §1, the CP-SAT law); the cost term; the kind and tier entries; authored must-reject fixtures. |
 | S5 | W7 | **PARTLY BUILT**: option 1 (`6093bbd7f`); the re-sweep runs NOW, after the certifier fix, and Bob ranks the demos (§5.1 items 3–5). Settle first: Step 0 item 9's gate numbers → the criteria decision; the rung declaration per frame; the length draw through `brief_resolver_subject_length`; the blind ranking of demos. |
 | S6 | W6 | **NOT BUILT** (two sub-parts absorbed, §4 W6). Settle first, after W7: the source choice by device; the suspension-chain episode carrier's design; the follower-transform reading from Step 0 item 6. |
 | — | W5, W8 | #0466's and #0411's own sessions, this doc as their brief. **W5 CLOSED** by #0521's direction ruling (`wontfix`, 2026-09-21), with residue (§4 W5); **W8 PARTLY BUILT**, #0411 open (§4 W8). |

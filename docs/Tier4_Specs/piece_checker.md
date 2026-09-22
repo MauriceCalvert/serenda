@@ -19,11 +19,14 @@ CSV files.
 ## Types
 
 ```python
+# src/checker/piece_checker_faults.py
 @dataclass(frozen=True)
 class PieceSpan:
     name:  str
     start: Fraction     # whole-note offset, inclusive
     end:   Fraction     # whole-note offset, exclusive
+    crossing_exempt: bool = False    # an intentional inverted-register span (L004)
+    exempt_pairs: frozenset[tuple[int, int]] | None = None   # None: every pair (#0356)
 
 @dataclass(frozen=True)
 class PieceFault:
@@ -31,12 +34,17 @@ class PieceFault:
     onset:    Fraction
     voices:   tuple[int, ...]
     detail:   str
-    severity: str = "error"    # "error" | "warning" (D012 tiers)
+    severity: str = "error"    # "error" | "warning" (D012 tiers), assigned by check_piece
 ```
 
-`PIECE_FAULT_KINDS` (common/constants.py): `parallel_perfect`,
-`unprepared_dissonance`, `range`, `spacing`, `span_boundary`,
-`unwarranted_chromatic`.
+`PIECE_FAULT_KINDS` (`common/constants_piece.py`) — twenty kinds: `parallel_perfect`,
+`beat_octaves`, `unprepared_dissonance`, `masked_resolution`, `exposed_second_over_sustain`,
+`range`, `literal_repeat`, `span_boundary`, `unwarranted_chromatic`, `cross_relation`,
+`voice_crossing`, `voice_unison`, `exposed_second`, `chord_not_stated`, `unrooted_arrival`,
+`bar_shape_repeat`, `monotone_pitch_field`, `final_sonority`, `dead_repeat`, `unseated_repeat`.
+(`spacing` is no longer a kind — removed 2026-07-11, below.) [2026-09-23, W4: this list, the
+`PieceSpan` fields and the `check_piece` signature had drifted since the six-kind v1 list; brought
+to the code.]
 
 ### Severity tiers (D012; v1_3_plan item 10, ruled 2026-06-11)
 
@@ -46,9 +54,17 @@ warnings stay on the dashboard/trace:
 
 | kind | severity |
 |---|---|
-| range, literal_repeat, span_boundary, unwarranted_chromatic | error |
-| spacing, cross_relation, chord_not_stated, unrooted_arrival, parallel_perfect, voice_crossing, voice_unison | warning (chord_not_stated / unrooted_arrival demoted from error, operator ruling 2026-08-26, "perfection is not reachable"; parallel_perfect / voice_crossing / voice_unison demoted from error on the Bach calibration, operator ruling 2026-08-28, ruled to stand 2026-09-15, #0396 -- `docs/Tier3_Design/checker_bach_calibration.md`) |
+| range, literal_repeat, span_boundary, unwarranted_chromatic, final_sonority (#0399, ruled 2026-09-21), dead_repeat (#0491) | error |
+| cross_relation, exposed_second, bar_shape_repeat, monotone_pitch_field, unseated_repeat, beat_octaves, chord_not_stated, unrooted_arrival, parallel_perfect, voice_crossing, voice_unison | warning (chord_not_stated / unrooted_arrival demoted from error, operator ruling 2026-08-26, "perfection is not reachable"; parallel_perfect / voice_crossing / voice_unison demoted from error on the Bach calibration, operator ruling 2026-08-28, ruled to stand 2026-09-15, #0396 -- `docs/Tier3_Design/checker_bach_calibration.md`; beat_octaves a warning from birth, operator ruling 2026-09-18, W4 -- it informs and the seats price it, never gating) |
 | unprepared_dissonance, masked_resolution, exposed_second_over_sustain | cadence-scoped (D012): error inside a cadence section (name starts with `cadence`). OFF a cadence they split (operator ruling 2026-08-24): the SILENT-off kinds (`PIECE_CADENCE_SILENT_OFF_KINDS` -- `masked_resolution`, `unprepared_dissonance`) are DROPPED on a span-carrying surface -- idiomatic two-voice writing Bach does regularly, not warned; `exposed_second_over_sustain` stays a warning off-cadence (#0313, a real ugliness). With NO sections given (partial fixtures, the entry gate, the context-free two-voice gates) nothing is dropped and every cadence-scoped flag is a warning, so a gate reading BY KIND still sees masked/unprepared. All three stay hard UNCONDITIONALLY at the two-voice subject/seat gates (`TWO_VOICE_HARD_ERROR_KINDS` / `PAIR_GATE_HARD_KINDS`). masked_resolution and exposed_second_over_sustain were cadence-scoped by operator ruling 2026-08-23 (revising the 2026-08-19 uniform-error ruling) |
+
+The three tiers PARTITION `PIECE_FAULT_KINDS`: `constants_piece.py` asserts at import that
+`PIECE_ERROR_KINDS`, `PIECE_WARNING_KINDS` and `PIECE_CADENCE_SCOPED_KINDS` are pairwise disjoint
+and that their union is the vocabulary (W4, 2026-09-23). `_assign_severities` trips on an untiered
+kind only when a fault of it is actually emitted; the assert refuses the omission at import, which
+is how `masked_resolution` and `exposed_second_over_sustain` — emitted and tiered, but absent from
+`PIECE_FAULT_KINDS` until then — were caught. A new kind registers in the vocabulary and in exactly
+one tier in the same commit, or nothing imports.
 
 ### `cross_relation` (R014 class 4; v1.3 item 6)
 
@@ -121,11 +137,19 @@ the upper voice answerable only for its own melodic conduct.
 def check_piece(
     notes: list[Note],
     metre: tuple[int, int],
-    sections: list[PieceSpan] | None = None,
+    spans: list[PieceSpan] | None = None,       # the "sections" of the prose below
     voice_ranges: dict[int, tuple[int, int]] | None = None,
     harmonic_grid: HarmonicGrid | None = None,
+    voice_bodies: dict[int, str] | None = None,  # crossing topology (#0103)
+    cadence_onsets: tuple[Fraction, ...] | None = None,   # rooted arrivals
+    retrieved_spans: tuple[tuple[Fraction, Fraction], ...] = (),
+    free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = (),
+    check_span_boundary: bool = True,            # False for the woven surface
+    open_strings: dict[int, frozenset[int]] | None = None,   # the repeat-run law (#0491)
 ) -> list[PieceFault]:
 ```
+
+Each keyword's contract is the function's docstring (`src/checker/piece_checker.py`).
 
 ### `unwarranted_chromatic` (amended L007/L010, OD-1/B2)
 
@@ -200,6 +224,31 @@ sees, handing each rule that pair's `VerticalPair` sequence (Strasheela
 same `_verticals_for_pair` offset walk, so checker and generator cannot
 drift to attack-only sampling independently.
 
+### Beats (D013's metric arm, W4)
+
+The common-offset walk judges two CONSECUTIVE common offsets, so a
+single passing note between two octaves breaks its pair, and it exempts
+contrary motion by design: an octave on one beat followed by an octave
+on the next is invisible to it at every seat. The beat walk samples the
+same voice pair on the metre's BEATS instead — every quarter of 4/4 and
+3/4, every half of 2/2, every eighth of 3/8, every dotted quarter of
+6/8, 9/8 and 12/8 (`theory.metre_beats.beat_onsets_in_range`, stepped by
+`theory.metre.beat_length`, the one beat model; never the solver's
+`classify_beat` strengths). Beats are phased on the piece's bar lines
+from bar 1's downbeat: the walk runs from the earlier first onset of the
+two voices to the latest note end, so a fragment that starts off the
+beat is read on the piece's beats, not its own.
+
+At each beat, one `_sounding_walk` per voice (the timeline primitive
+`piece_checker_walk_test.py`'s equivalence test covers) gives the note
+SOUNDING there — attacked or sustained — and a `VerticalPair` is kept
+only where BOTH voices sound. A beat where either voice is silent (an
+OPEN beat) yields no vertical, so it breaks the chain. The walk lives in
+`checker/piece_checker_beat_octaves.py` (`_beat_verticals_for_pair`), the
+beat-sampled sibling of the applicator's `_verticals_for_pair`; pairs are
+the applicator's `_all_voice_pairs`, every unordered pair once, higher
+voice first.
+
 ### `parallel_perfect` (D013)
 
 At each pair of adjacent common offsets: fault when the semitone
@@ -207,7 +256,52 @@ interval class is perfect (0 or 7 mod 12) at both offsets, the class
 is the same, and BOTH voices changed pitch in the same direction.
 A repeated or sustained pitch in either voice is oblique motion and
 never a parallel; contrary motion into a perfect is the hidden-motion
-class (R014 rank 6.5), not a hard fault here.
+class (R014 rank 6.5), not a hard fault here. (Contrary or oblique
+octaves on two CONSECUTIVE BEATS are `beat_octaves`, below.)
+
+### `beat_octaves` (D013's metric arm, W4; warning, ruled 2026-09-18)
+
+**File:** `src/checker/piece_checker_beat_octaves.py`
+**Tests:** `tests/piece_checker_beat_octaves_test.py` (must-reject and
+must-pass fixtures, all authored), `tests/piece_checker_walk_test.py`
+(the beat walk skips a beat where one voice rests)
+**Spec:** `docs/Tier4_Specs/fingerprints_w4_octaves.md`
+
+Over one pair's beat verticals (above): fault when two verticals exactly
+ONE beat apart are both a perfect octave/unison class
+(`(a - b) % PIECE_OCTAVE_SEMITONES == PIECE_OCTAVE_CLASS`) and at least
+one voice changed PITCH between them. Direction is not tested — similar,
+contrary and oblique all count, whatever notes lie between the beats —
+so the class-defining case is two octaves with a passing note between,
+which the common-offset walk cannot see. A HELD octave (neither voice's
+sounding pitch differs between the two beats, whatever figure it made in
+between — the same octave re-struck around a neighbour is held) is one
+sonority and is not a fault. Motion is read on MIDI pitches: an octave
+leap is motion.
+
+`motion_name(a1, b1, a2, b2)` names the motion — `held`, `oblique`,
+`similar`, `contrary` (`MOTIONS`) — and this module is its ONE home: T3's
+Bach census (`analysis/harmony/beat_verticals.py`), the ceiling this kind
+answers to, reads it from here (L017). The fault is
+`PieceFault(kind="beat_octaves", onset=<the second beat>, voices=(va, vb),
+detail="beat octaves (<motion>): <pitches> -> <pitches>")`.
+
+`find_pair_beat_octaves(a_notes, b_notes, *, metre, va=0, vb=1)` is the
+single authority: the checker walk (`_check_beat_octaves`, per voice
+pair) and every seat that PRICES the class call it, as
+`find_pair_parallels` is D013's. It takes the metre with no default
+(L021), returns `[]` when either voice is empty, and its faults keep the
+default severity — a seat COUNTS them and never filters them.
+
+The kind is a WARNING (D012): it informs and steers and never gates the
+audition. The seats price it and never veto it — the joint pair solve's
+`beat_octave_cost` (`episode/solver_costs_beat.py`) and the certified
+carriers' ranking (`counterpoint/episode_exchange.rank_seated`); it is
+in none of `TWO_VOICE_HARD_ERROR_KINDS`, `PAIR_GATE_HARD_KINDS` or
+`SUBJECT_CLASS_HARD_KINDS`. Only the subject solver's legal set forbids
+it outright (`counterpoint/law_beat_octaves.py`, the stricter subject
+standard). Its ceiling is Bach's own per-piece rate
+(`data/mined/<slice>/beat_verticals.yaml`), never a pooled mean.
 
 ### `unprepared_dissonance` (R015)
 

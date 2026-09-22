@@ -4,13 +4,16 @@
 
 The grid unit is the shortest legal duration. Every law is a per-cell / per-
 transition constraint over this grid, so the geometry (how many cells, which are
-strong beats, which harmonic slot each falls in) is computed once and shared.
+strong beats, which are beats, which harmonic slot each falls in) is computed once and
+shared. Onset 0 is the frame's bar line (a SolveFrame has no anacrusis), so a cell's
+onset `unit * c` is already phased to the bar and both beat tests read it directly.
 """
 
 from dataclasses import dataclass
 from fractions import Fraction
 
 from theory.metre import is_strong_beat_onset
+from theory.metre_beats import is_beat_onset
 
 from counterpoint.frame import SolveFrame
 
@@ -22,6 +25,7 @@ class CellGeometry:
     unit: Fraction
     cells_per_bar: int
     strong: tuple[bool, ...]        # strong[c]: c's onset is a metrical strong beat
+    beat: tuple[bool, ...]          # beat[c]: c's onset is a beat (theory.metre_beats, W4)
     slot_ix: tuple[int, ...]        # slot_ix[c]: index into frame.slots for cell c
 
     def onset(self, cell: int) -> Fraction:
@@ -44,14 +48,16 @@ def cell_geometry(frame: SolveFrame) -> CellGeometry:
         f"grid unit {unit} does not divide the bar {frame.bar_length}"
     )
     strong: list[bool] = []
+    beat: list[bool] = []
     slot_ix: list[int] = []
     for c in range(n_cells):
         onset: Fraction = unit * c
         strong.append(is_strong_beat_onset(onset=onset, metre=frame.metre))
+        beat.append(is_beat_onset(onset=onset, metre=frame.metre))
         slot_ix.append(_slot_index_at(frame=frame, onset=onset))
     return CellGeometry(
         n_cells=n_cells, unit=unit, cells_per_bar=int(cells_per_bar_f),
-        strong=tuple(strong), slot_ix=tuple(slot_ix),
+        strong=tuple(strong), beat=tuple(beat), slot_ix=tuple(slot_ix),
     )
 
 

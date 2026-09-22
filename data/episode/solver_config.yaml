@@ -48,6 +48,13 @@ cost_spacing_wide: 3.0
 cost_spacing_extreme: 6.0
 
 perfect_on_strong_cost: 1.5
+# beat_octave_cost -- W4 (2026-09-18): an octave/unison on two consecutive beats with a voice moving
+# between them. Priced ABOVE a hidden octave (direct_perfect_cost 60.0) and below an unprepared
+# strong dissonance (120.0): the solver takes any consonant alternative before it, and takes it
+# rather than refuse. Bach's own rate per piece is the ceiling (data/mined/<slice>/beat_verticals.yaml).
+# Read by the joint pair solve only (episode.solver_costs_beat.beat_octave_term), on every beat of
+# the ONE beat model (theory.metre_beats), never on classify_beat's strong beats alone.
+beat_octave_cost: 90.0
 non_chord_tone_cost: 5.0
 # Findings #0046/#0047: a soft reward (negative cost) for the solved
 # voice landing on the leading-tone degree inside a functioning-dominant

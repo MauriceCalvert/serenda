@@ -37,8 +37,10 @@ decisions are made here, only computations.
 
 **Rhythm and metre**
 
-- `metre.py` — metre, beat, duration and onset helpers; `metre_beats.py` — every BEAT's onset
-  (not only the accented ones), the grid the toccata's leaping bass strikes on.
+- `metre.py` — metre, beat, duration and onset helpers (`beat_length` is the one beat
+  authority, #0476); `metre_beats.py` — every BEAT's onset (not only the accented ones) and
+  whether one onset is a beat (`is_beat_onset`), both stepped by `beat_length`: the grid the
+  toccata's leaping bass strikes on and the beats W4's `beat_octaves` rule samples.
 - `statement_span.py` — an episode statement's span (the skeleton rounded up to the beat): the
   episode planner and renderer size repetitions by it and the device attestation recovers each
   repetition's window from it, which the checker may not do through the planner (A009).

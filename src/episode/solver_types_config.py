@@ -53,6 +53,7 @@ class SolverConfig:
     cost_spacing_extreme: float
 
     perfect_on_strong_cost: float
+    beat_octave_cost: float
     non_chord_tone_cost: float
     leading_tone_bonus: float
 
@@ -117,6 +118,7 @@ def load_solver_config(path: Path | None = None) -> SolverConfig:
         cost_spacing_wide=float(raw["cost_spacing_wide"]),
         cost_spacing_extreme=float(raw["cost_spacing_extreme"]),
         perfect_on_strong_cost=float(raw["perfect_on_strong_cost"]),
+        beat_octave_cost=float(raw["beat_octave_cost"]),
         non_chord_tone_cost=float(raw["non_chord_tone_cost"]),
         leading_tone_bonus=float(raw["leading_tone_bonus"]),
         voice_crossing_base=float(raw["voice_crossing_base"]),

@@ -3,9 +3,13 @@
 Every hard constraint admits exactly the clean-subject set -- no stricter, no looser --
 for the frame and its invertibility mode. The subject standard is deliberately STRICTER
 than check_piece's whole-piece tiers on the contrapuntal warnings (crossing, unprepared
-dissonance, exposed 2nd): those tiers were calibrated on full textures, and a subject is
-not a full texture. `range` is not a subject law: the midi variable domain is register-neutral
-(counterpoint.solve_register), the pair being register-free;
+dissonance, exposed 2nd, beat octaves): those tiers were calibrated on full textures, and a
+subject is not a full texture. Beat octaves (W4, law_beat_octaves) is a subject law but is
+deliberately NOT in `common.constants_piece.SUBJECT_CLASS_HARD_KINDS`: that set gates
+episode_exchange's seats, and a seat PRICES the class, never vetoes it (W4 spec), so this law
+set and that gate set differ by exactly this one kind. Nor is it in PAIR_GATE_HARD_KINDS (the
+certify and statement gate): it is a warning kind. `range` is not a subject law: the midi
+variable domain is register-neutral (counterpoint.solve_register), the pair being register-free;
 `chord_not_stated` / `unrooted_arrival` are out of scope (a two-voice subject implies its
 harmony); `literal_repeat` / `bar_shape_repeat` are near-vacuous at <=3-bar scope.
 
@@ -16,6 +20,7 @@ reorders the legal set without removing from it, and a subject is COMPOSED and c
 
 from counterpoint.frame import SolveFrame
 from counterpoint.invertibility import add_invertibility
+from counterpoint.law_beat_octaves import add_beat_octaves
 from counterpoint.law_crossing import add_voice_crossing
 from counterpoint.law_dissonance import add_unprepared_dissonance
 from counterpoint.law_exposed import add_exposed_second
@@ -44,6 +49,7 @@ def build_legal_model(
     vt: Verticals = build_verticals(gm=gm)
     md: Melodic = build_melodic(gm=gm)
     add_parallel_perfect(gm=gm, vt=vt, md=md)
+    add_beat_octaves(gm=gm, vt=vt, md=md)
     add_unprepared_dissonance(gm=gm, vt=vt, md=md)
     add_exposed_second(gm=gm, vt=vt, md=md)
     add_voice_crossing(gm=gm, vt=vt)

@@ -78,7 +78,8 @@ authentic cadence.
 
 **The rule (to build later).** New kinds `doubled_leading_tone` / `doubled_sensitive`, added to
 `PIECE_FAULT_KINDS` **and** classified into the severity tiers (`constants_piece.py`) in the same
-commit they are built (an unclassified kind trips `_assign_severities`). Per D012 the natural
+commit they are built (an unclassified kind trips `_assign_severities`; since W4, 2026-09-23, the
+tier-partition assert in `constants_piece.py` also refuses it at import). Per D012 the natural
 severity shape is **cadence-scoped** (error at authentic cadences, warning elsewhere). Two
 independent voices sounding the leading tone an octave apart across a cadence ⇒ the fault.
 
@@ -169,3 +170,13 @@ carries **pre-existing** drift a build session must fix while there — it still
 live kind, which is not R2; its listing of `parallel_perfect`/`voice_crossing`/`voice_unison` as
 errors, stale after the 2026-08-28 recalibration, was corrected 2026-09-15 by #0396). `constants_piece.py`'s comment "The
 fourth (5) is dissonant in two-voice texture" gets the N≥3 6-3 qualifier when (a) lands.
+
+**Procedure followed once, 2026-09-23 (W4, `fingerprints_w4_octaves.md`).** W4's `beat_octaves` is
+not one of (a)–(d): it is an octave/unison on two consecutive beats with a voice moving, judged per
+voice pair through `_all_voice_pairs`, so it is N-voice by construction. It was built by this
+procedure: the kind entered
+`PIECE_FAULT_KINDS` and the warning tier in the same commit (a warning by operator ruling
+2026-09-18, so it adds no ERROR strictness to the 2-voice base), and `piece_checker.md`'s
+pre-existing drift was fixed while there — the stale `spacing` kind, the six-kind vocabulary and
+the `PieceSpan` fields. The same session made the tier list a partition of `PIECE_FAULT_KINDS`,
+asserted at import, so the next build here cannot leave a kind untiered.

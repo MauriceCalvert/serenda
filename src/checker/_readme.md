@@ -10,6 +10,11 @@ check that has never rejected anything is visibly untested.
   vertical pair); `piece_checker_timeline.py` the voice-timeline primitives;
   `piece_checker_applicator.py` the simultaneous-pair applicator.
 - Rules: `piece_checker_parallels.py` (parallel perfects at common offsets),
+  `piece_checker_beat_octaves.py` (W4: an octave/unison on two consecutive BEATS with a
+  voice moving between them, which the common-offset walk cannot see -- the `beat_octaves`
+  WARNING, ruled 2026-09-18. One predicate for the checker walk, for the seats that price
+  the class (`find_pair_beat_octaves`) and for T3's census (`motion_name`,
+  `analysis.harmony.beat_verticals`); beats are `theory.metre_beats`'s),
   `piece_checker_dissonance.py` (unprepared strong-beat dissonance),
   `piece_checker_exposed_seconds.py`, `piece_checker_crossing.py` (persistent voice crossing),
   `piece_checker_chromatic.py` (chromatic warrant and cross-relations),
@@ -45,4 +50,7 @@ check that has never rejected anything is visibly untested.
 ## Outputs
 
 A list of faults with spans and severities — the acceptance verdict on a composed piece, and
-the warning surface before an audition.
+the warning surface before an audition. Every kind a rule emits is listed in
+`common.constants_piece.PIECE_FAULT_KINDS` and in exactly one D012 tier (error, warning,
+cadence-scoped); the module asserts that partition at import, so a new rule registers its kind in
+both places in the same commit.

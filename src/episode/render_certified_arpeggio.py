@@ -259,7 +259,8 @@ def _certified_arpeggio_output(
     # keeps the carrier's chord statement); else decline -> the joint path. Each tier is ranked on
     # its own so the objective never picks the fallback over a clean sequence.
     for tier in tiers:
-        seats, seat_refusals = rank_seated_refusing(tier, ctx.key, ctx.metre, ranges)
+        seats, seat_refusals = rank_seated_refusing(
+            tier, ctx.key, ctx.metre, ranges, interval=None, onset=frame.rep_onset)
         refused.update({f"seat {kind}": count for kind, count in seat_refusals.items()})
         for seated in seats:
             gate: str | None = _refusing_gate(

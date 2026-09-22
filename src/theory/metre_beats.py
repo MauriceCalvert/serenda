@@ -7,8 +7,13 @@ BEATS fall: every denominator unit of a simple metre (4/4 -> four quarters, 3/4 
 12/8 -> four). The leaping bass of the toccata-prelude strikes on each of them
 (realizer.spun_leapbass, prelude_break_plan.md B1a: BWV 850's bass kicks once a beat).
 
-Its own module because `theory/metre.py` sits at the M008 cap; the grouping rule is
-`is_compound_metre`'s, imported rather than restated (A007).
+`is_beat_onset` asks the same question of ONE onset: is it a beat? The checker's beat-octave
+walk and the seats that price the class (W4, `docs/Tier4_Specs/fingerprints_w4_octaves.md`)
+read their beats here, so the rule and its prices share one beat model.
+
+The beat itself is `theory.metre.beat_length`, the one beat authority since #0476, imported
+rather than restated (A007). Its own module because `theory/metre.py` is a grandfathered
+module past the M008 cap (93 statements); it is not grown.
 
 **3/8 IS SIMPLE TRIPLE and this module is right about it** (#0476, operator ruling
 2026-09-21). `output.rhythm_split` carried a private `is_compound` that read "/8 with a
@@ -25,16 +30,13 @@ from __future__ import annotations
 
 from fractions import Fraction
 
-from theory.metre import bar_length, is_compound_metre
-
-# A compound metre's beat spans this many denominator units (the dotted beat: 3 eighths).
-_COMPOUND_GROUP: int = 3
+from theory.metre import bar_length, beat_length
 
 
 def beat_onsets_in_range(*, start: Fraction, end: Fraction, metre: tuple[int, int]) -> list[Fraction]:
     """Every beat onset in [start, end), absolute whole-note units from the piece's start."""
     assert start < end, f"beat_onsets_in_range: [{start}, {end}) is not a range"
-    beat: Fraction = Fraction(1, metre[1]) * (_COMPOUND_GROUP if is_compound_metre(metre=metre) else 1)
+    beat: Fraction = beat_length(metre=metre)
     bl: Fraction = bar_length(metre=metre)
     onset: Fraction = bl * int(start / bl)      # the first bar line at or before `start`
     out: list[Fraction] = []
@@ -43,3 +45,10 @@ def beat_onsets_in_range(*, start: Fraction, end: Fraction, metre: tuple[int, in
             out.append(onset)
         onset += beat
     return out
+
+
+def is_beat_onset(*, onset: Fraction, metre: tuple[int, int]) -> bool:
+    """True when *onset* (absolute whole-note units from the piece's bar-1 downbeat) falls on a
+    beat of *metre* -- exactly the onsets `beat_onsets_in_range` yields. No bar-relative step is
+    needed: every bar is a whole number of beats, so a beat of the piece is a beat of its bar."""
+    return onset % beat_length(metre=metre) == 0

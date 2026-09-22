@@ -157,7 +157,9 @@ For each certified `S+CS1` survivor in the committed library (per frame, per see
    `counterpoint_solver_legal_set.md`).
 3. Apply the subject-hard laws to the **two new pairs** `(0,2)` and `(1,2)` (parallels, unprepared
    dissonance, exposed second, crossing, physical leap, range) — one `Verticals` per pair via the
-   already-parameterised `build_verticals(off0, off1, tag)`.
+   already-parameterised `build_verticals(off0, off1, tag)`. [2026-09-23, W4: `solve_layered`
+   also registers `add_beat_octaves` per new pair, after the parallels law; the frozen home pair
+   (0,1), swept before that law, keeps any beat octaves it has until its frame is re-swept.]
 4. Apply **invertibility** to the new pairs: `(0,2)` at `distances[0]`, `(1,2)` at `distances[1]`
    (both octave in the default), via `add_invertibility` generalised to take the pair's `Verticals`
    and melodic voice indices.

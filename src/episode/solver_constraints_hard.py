@@ -4,8 +4,16 @@
 hard rules (HC1-HC6): production-dead (only tests call it -- `_find_path`
 inlines its own hot-loop copy) but kept as the documented, unit-tested
 expression of the rules. `_transition_hard_veto` runs the full hard-constraint
-gauntlet (the suspension license, suspension resolution, `hard_constraint_cost`,
-and HC7 strong-beat parallels) for `transition_cost`.
+gauntlet (the suspension license, suspension resolution and `hard_constraint_cost`)
+for `transition_cost`.
+
+HC7 (strong-beat parallels: the same perfect interval on two strong/moderate
+beats one weak beat apart) is RETIRED (W4, `docs/Tier4_Specs/fingerprints_w4_octaves.md`
+section 4.1). It was a hard, degree-domain veto reachable only from `transition_cost`,
+which no production module calls, and it compared the leader's t-1 degree where
+it meant t-2. Its replacement is a PRICE, never a veto: the octave/unison on
+consecutive beats with a voice moving, `solver_costs_beat.beat_octave_term`, in
+the joint pair solve.
 
 These functions are pure: no module-level mutable state, no argument mutation.
 They live in a sibling of `solver_constraints`, which re-exports the public
@@ -21,7 +29,6 @@ from episode.solver_types import (
     SolverConfig,
     TRITONE_PAIRS_MAJOR,
     TRITONE_PAIRS_MINOR,
-    _pl_to_degree,
 )
 
 
@@ -71,10 +78,8 @@ def hard_constraint_cost(
             if curr_iv_hc6 in PERFECT_INTERVAL_CLASSES:
                 return (INF, "similar_leaps_into_perfect")
 
-    # HC7: strong-beat parallels (same perfect interval on consecutive
-    # strong/moderate beats separated by one weak beat)
-    # This requires beat-strength context not available here; handled
-    # in the transition_cost wrapper which has grid context.
+    # HC7 (strong-beat parallels) is retired, not handled elsewhere as a veto: the
+    # beat-level octave is PRICED by the pair solve (solver_costs_beat, W4).
 
     return (0.0, "")
 
@@ -118,52 +123,18 @@ def _repeat_license(
     return (None, 0.0)
 
 
-def _strong_beat_parallels_veto(
-    prev_prev_pl: int,
-    prev_beat_strength: str,
-    curr_beat_strength: str,
-    prev_prev_beat_strength: str,
-    curr_degree: int,
-    leader_curr_degree: int,
-    leader_prev_degree: int,
-    opening_degree: int,
-) -> dict[str, float] | None:
-    """HC7: same perfect interval on two strong/moderate beats one weak beat
-    apart. Returns the veto dict or None."""
-    if not (
-        prev_prev_beat_strength in ("strong", "moderate")
-        and curr_beat_strength in ("strong", "moderate")
-        and prev_beat_strength == "weak"
-    ):
-        return None
-    pp_degree: int = _pl_to_degree(pl=prev_prev_pl, opening_degree=opening_degree)
-    leader_pp_degree: int = leader_prev_degree
-    prev_prev_iv: int = (pp_degree - leader_pp_degree) % 7
-    curr_iv: int = (curr_degree - leader_curr_degree) % 7
-    if (
-        prev_prev_iv in PERFECT_INTERVAL_CLASSES
-        and curr_iv in PERFECT_INTERVAL_CLASSES
-        and prev_prev_iv == curr_iv
-    ):
-        return {"hard": INF, "rule": "strong_beat_parallels"}
-    return None
-
-
 def _transition_hard_veto(
     prev_prev_pl: int | None,
     prev_pl: int,
     curr_pl: int,
     leader_prev_pl: int,
     leader_curr_pl: int,
-    prev_beat_strength: str,
     curr_beat_strength: str,
-    prev_prev_beat_strength: str | None,
     phrase_position: float,
     prev_degree: int,
     curr_degree: int,
     leader_prev_degree: int,
     leader_curr_degree: int,
-    opening_degree: int,
     mode: str,
     has_leader: bool,
     config: SolverConfig,
@@ -210,19 +181,5 @@ def _transition_hard_veto(
         )
         if hc == INF:
             return ({"hard": INF, "rule": rule}, 0.0)
-
-        if prev_prev_beat_strength is not None and prev_prev_pl is not None:
-            veto = _strong_beat_parallels_veto(
-                prev_prev_pl=prev_prev_pl,
-                prev_beat_strength=prev_beat_strength,
-                curr_beat_strength=curr_beat_strength,
-                prev_prev_beat_strength=prev_prev_beat_strength,
-                curr_degree=curr_degree,
-                leader_curr_degree=leader_curr_degree,
-                leader_prev_degree=leader_prev_degree,
-                opening_degree=opening_degree,
-            )
-            if veto is not None:
-                return (veto, 0.0)
 
     return (None, suspension_chain)

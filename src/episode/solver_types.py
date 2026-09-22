@@ -59,3 +59,9 @@ INF: float = float("inf")
 # Run tracking is approximated from trajectory during the forward pass
 # to keep state count manageable for beam search performance.
 State = tuple[int, int]
+
+# Joint state of the pair solve: (leader_pp, leader_pv, follower_pp, follower_pv) -- each
+# voice's two most recent ATTACK pitch levels (pv = currently sounding). It lives here, beside
+# `State`, rather than in `solver_pair`, so a cost term that reads the pair DP's states
+# (`solver_costs_beat`) imports it without a solver_pair <-> solver_costs cycle.
+PairState = tuple[int, int, int, int]

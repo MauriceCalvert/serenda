@@ -8,6 +8,11 @@ unprepared dissonance, masked resolution, exposed 2nd over a sustain, range,
 literal repeat), and unconditional -- stricter than the piece-level error tier, so a surface
 clean here also passes the E010 audition gate. ``check_piece`` is reused verbatim, never
 modified; the realizer only reads the faults it names.
+
+The gate reads HARD kinds only. W4's ``beat_octaves`` (octaves on consecutive beats with a voice
+moving, a piece-level WARNING) is not in ``PAIR_GATE_HARD_KINDS``, so this gate never refuses a
+woven surface for it: ``check_piece`` reports it as a warning, and pricing it inside the weave is
+W8's, not this gate's.
 """
 from checker.piece_checker import check_piece
 from common.constants_piece import PAIR_GATE_HARD_KINDS

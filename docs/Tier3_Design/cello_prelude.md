@@ -766,7 +766,11 @@ choice the mined data does not make for us):
   1009 (3.14 against his 2.194) and its ruling is the operator's (S14.7.8).
 - **S5 — the checker.** The three changes of §8.6 with their must-reject fixtures and the Bach calibration
   test. Now also owes the style law of #0491: three identical ADJACENT notes inside one cell is a shape
-  Bach wrote three times in 598 cells, and the line draws it two to four times as often.
+  Bach wrote three times in 598 cells, and the line draws it two to four times as often. [2026-09-23:
+  W4 (`fingerprints_w4_octaves.md`) touched `checker/` and `constants_piece.py` first, under the
+  build-now ruling; this stage rebases over it. Any kind it adds registers in `PIECE_FAULT_KINDS` AND
+  exactly one severity tier in the same commit, or `constants_piece.py`'s tier-partition assert fails
+  at import. `beat_octaves` needs two voices, so it is silent on the solo line.]
 - **S6 — chords, close, render, and the ear.** Rolled chords, the VPO render, then seeds delivered for the operator's
   ear (the only acceptance gate). **S6a (the stated close) DONE 2026-09-19** (section 16): the last bar
   is ONE event -- the model's own final chord, on the downbeat, held a whole bar -- where it had been

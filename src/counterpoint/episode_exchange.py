@@ -27,8 +27,10 @@ deferred item: this realises in one key, as certify does.
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from fractions import Fraction
 
+from common.domain import Note
 from counterpoint.certify import (
     INTERVAL_NUMBER,
     _CS_ANCHOR_OCT,
@@ -140,10 +142,17 @@ def ranked_over_variants(
 class SeatedExchange:
     """One figured (subject, cs) pairing seated AT ITS REGISTER and certified clean
     there (design S16.1): the subject in the leader voice, the countersubject in the
-    follower voice, each at its own opening octave. `score` is the realised objective."""
+    follower voice, each at its own opening octave. `score` is the realised objective.
+    `lifted` is the countersubject lifted to the scheduled exchange interval and seated clean
+    (`seated_at_interval`), or None -- no interval scheduled, or none seats; when present it is
+    the countersubject the carrier seats FIRST. `beat_octaves` counts the W4 class
+    (`checker.piece_checker_beat_octaves`) on the pair that will be seated -- the subject over
+    `lifted` when there is one, else over `cs` -- at the rep's own beat phase."""
     subject: SliceVoice
     cs: SliceVoice
     score: int
+    lifted: SliceVoice | None
+    beat_octaves: int
 
 
 # The octave band searched for a clean minimal interval-lift seating -- low enough to bring the
@@ -207,27 +216,40 @@ def _lifted_stays_above(
 def rank_seated(
     pairs: list[tuple[SliceVoice, SliceVoice]],
     key: str, metre: tuple[int, int], voice_ranges: dict[int, tuple[int, int]],
+    *, interval: int | None, onset: Fraction,
 ) -> list[SeatedExchange]:
-    """Rank the (subject, cs) *pairs* by the realised objective, keeping only pairings that
-    certify clean at their SEATED register (design S16.1). Unlike `ranked_over_variants` (which
-    lifts the CS to certify's abstract anchors and judges register-invariant classes), this
-    certifies the lines AS SEATED -- each at its voice's own opening octave and compass -- so
-    `range` and the register-dependent exposed second are decided on the concrete
-    MIDI (`seat_faults`). The pairs are DOVETAILED (one voice carries, the other supports, S16.3),
-    so figuration never collides. The exchange is the SEAT: the subject sounds in the leader voice
-    and the CS in the follower voice, and invertibility is what keeps that clean at either voice's
-    register. Empty = no deployable seat (fall through to the joint solve)."""
-    return rank_seated_refusing(pairs, key, metre, voice_ranges)[0]
+    """Rank the (subject, cs) *pairs* fewest beat octaves first, then by the realised objective,
+    keeping only pairings that certify clean at their SEATED register (design S16.1). Unlike
+    `ranked_over_variants` (which lifts the CS to certify's abstract anchors and judges
+    register-invariant classes), this certifies the lines AS SEATED -- each at its voice's own
+    opening octave and compass -- so `range` and the register-dependent exposed second are decided
+    on the concrete MIDI (`seat_faults`). The pairs are DOVETAILED (one voice carries, the other
+    supports, S16.3), so figuration never collides. The exchange is the SEAT: the subject sounds in
+    the leader voice and the CS in the follower voice, and invertibility is what keeps that clean at
+    either voice's register. *interval* is the scheduled exchange interval (8/10/12, the duetto's
+    Device B) or None; *onset* is where the rep lands in the piece, so the beat-octave count reads
+    the piece's beats (W4; see `rank_seated_refusing`). Empty = no deployable seat (fall through to
+    the joint solve)."""
+    return rank_seated_refusing(pairs, key, metre, voice_ranges, interval=interval, onset=onset)[0]
 
 
 def rank_seated_refusing(
     pairs: list[tuple[SliceVoice, SliceVoice]],
     key: str, metre: tuple[int, int], voice_ranges: dict[int, tuple[int, int]],
+    *, interval: int | None, onset: Fraction,
 ) -> tuple[list[SeatedExchange], Counter[str]]:
     """`rank_seated`, plus WHY the pairings it drops were dropped: how many pairings each seat-fault
     kind refused (a pairing counts once per distinct kind it carries). The counts are read off the
     verdicts the ranking already computes, so an empty ranking names its reason at no extra cost
-    (D003, #0377) and the ranking itself is unchanged."""
+    (D003, #0377).
+
+    The ranking is lexicographic, `(beat_octaves, -score)` (W4, the 2026-09-18 ruling: the class is
+    a warning that PRICES a seat and never vetoes one): a seat free of octaves on consecutive beats
+    outranks any seat that carries one, whatever its objective, and a pairing whose every seat
+    carries the class is still returned. The count is taken on the pair that will be SEATED -- the
+    subject over the countersubject lifted to *interval* when one seats (`seated_at_interval`, which
+    the carrier tries first), else over the plain countersubject -- placed at *onset*, the rep's
+    onset in the piece, so it reads the piece's beats and not the fragment's own."""
     from theory.harmony import realise_statement_voices
     from counterpoint.objective_realised import objective_score
     out: list[SeatedExchange] = []
@@ -238,5 +260,24 @@ def rank_seated_refusing(
             refused.update({f.kind for f in faults})
             continue
         notes = realise_statement_voices(voices=[subject, cs], key=key, metre=metre)
-        out.append(SeatedExchange(subject, cs, objective_score(notes=notes, metre=metre)))
-    return sorted(out, key=lambda e: -e.score), refused
+        lifted: SliceVoice | None = (
+            None if interval is None
+            else seated_at_interval(subject, cs, interval, key, metre, voice_ranges))
+        seated: list[Note] = (
+            notes if lifted is None
+            else realise_statement_voices(voices=[subject, lifted], key=key, metre=metre))
+        out.append(SeatedExchange(
+            subject=subject, cs=cs, score=objective_score(notes=notes, metre=metre),
+            lifted=lifted, beat_octaves=_beat_octave_count(notes=seated, onset=onset, metre=metre)))
+    return sorted(out, key=lambda e: (e.beat_octaves, -e.score)), refused
+
+
+def _beat_octave_count(*, notes: list[Note], onset: Fraction, metre: tuple[int, int]) -> int:
+    """How many W4 beat octaves the realised pair *notes* (voice 0 over voice 1, onsets from 0)
+    carries once placed at *onset* in the piece -- the checker's own detector
+    (`find_pair_beat_octaves`, the single authority), read at the piece's beat phase, so a rep that
+    opens off a beat is judged on the beats it will actually sound on."""
+    from checker.piece_checker_beat_octaves import find_pair_beat_octaves
+    placed: list[Note] = [replace(n, onset=onset + n.onset) for n in notes]
+    return len(find_pair_beat_octaves(
+        [n for n in placed if n.voice == 0], [n for n in placed if n.voice == 1], metre=metre))
