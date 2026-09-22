@@ -5,11 +5,11 @@
 #
 # Treble over a real bass floor -- the natural two-voice spread (the soprano/bass
 # division of an invention), top to bottom:
-#   - recorder_alto [65,88]  -- the treble (voice 0)
+#   - recorder_alto [65,91]  -- the treble (voice 0)
 #   - recorder_bass [53,76]  -- the floor  (voice 1)
 #
 # Rendered through VCSL's Baroque recorders in Sforzando, exactly as the consort:
-#   --target vcsl_recorder --consort baroque_recorder_duo
+#   --target vcsl_recorder --consort recorder_duo
 # (The VCSL "- Sustain" SFZ are velocity-mapped with no CC/LFO, so the render
 # target is vcsl_recorder, not vpo_baroque.)
 #

@@ -571,7 +571,7 @@ In a consort of several bodies every voice of a body takes the body's position (
 began following the carrier — the seat and the depth were measuring the same thing. The rule stays, as the one
 place a keyboard's seats are decided. The rule owns every seat of such a body, so an authored `level_db` on any of its voices
 is refused. Every other voice keeps its authored `level_db` (unity when none): the `harp` declares one
-actuator, so its authored `-3 dB` left-hand seat stands; `baroque_recorder_duo`'s bass recorder `-7 dB`.
+actuator, so its authored `-3 dB` left-hand seat stands; `recorder_duo`'s bass recorder `-7 dB`.
 
 **Balance** (`src/mix/consort_accompaniment.py`), wherever one keyboard body sounds beside one or more
 solo (single-actuator) bodies:

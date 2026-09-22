@@ -139,7 +139,7 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
   they are the only dance composes left in the repository. **If a change can only be exercised
   through a dance, say so and STOP.**
 - **Consort** (`--consort <name>`): override the genre's `consort:` — audition a genre
-  on a different instrument body (`organ`, `baroque_recorder_duo`, …). It supersedes
+  on a different instrument body (`organ`, `recorder_duo`, …). It supersedes
   instrumentation and feeds the scoring/compass, so it **changes the engraved piece**. The
   humanisation follows automatically: the consort is who plays, so the humanise **instrument**
   is derived from it (operator ruling 2026-08-24) — `--humanise`, if given, only picks the

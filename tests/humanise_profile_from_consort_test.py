@@ -3,7 +3,7 @@
 `--consort organ` must humanise as organ WITHOUT a matching `--humanise`: the consort's
 per-voice `profile` is who plays, so `_effective_humanise_profile` takes the INSTRUMENT from
 the consort and keeps only the STYLE from the caller's profile. This is the falsifiable unit
-for that derivation (the compose-level proof is that `--consort baroque_recorder_duo` with no
+for that derivation (the compose-level proof is that `--consort recorder_duo` with no
 `--humanise` now composes -- it was a hard profile-match failure before). The function reads
 only `consort_mix.profiles`, so a minimal stand-in with that attribute is the fixture.
 """

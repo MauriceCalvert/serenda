@@ -310,7 +310,7 @@ python tools/reaper_render.py --mid output/.../piece.human.mid \
 ### Compose then render in one shot (skip publish)
 
 ```
-python tools/reaper_render.py --genre invention --consort baroque_recorder_duo \
+python tools/reaper_render.py --genre invention --consort recorder_duo \
     --key C --seed 42 --out mix.flac
 ```
 

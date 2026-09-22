@@ -15,7 +15,7 @@ renders via `reaper.exe -renderproject`, which renders and exits on its own.
 
     # or compose first, then render:
     python tools/reaper_render.py \
-        --genre invention --consort baroque_recorder_duo --target vcsl_recorder \
+        --genre invention --consort recorder_duo --target vcsl_recorder \
         --seed 42 --key C --out mix.flac
 
 Every render plays through a consort: the genre's own, or --consort. A genre that binds

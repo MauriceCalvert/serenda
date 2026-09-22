@@ -202,7 +202,7 @@ def check_binding_exposes_no_render_attribute() -> None:
 
 
 def check_load_splits_into_two_surfaces() -> None:
-    binding, mix = load_consort("baroque_recorder_duo", voice_count=2)
+    binding, mix = load_consort("recorder_duo", voice_count=2)
     assert isinstance(binding, ConsortBinding) and isinstance(mix, ConsortMix)
     assert binding.instruments == ("recorder_alto", "recorder_bass")
     assert binding.actuators == (None, None)
@@ -267,7 +267,7 @@ def check_harpsichord_seats_both_hands_alike_and_leaves_balance_to_the_duck() ->
 
 def check_rejects_voice_count_mismatch() -> None:
     with pytest.raises(AssertionError):
-        load_consort("baroque_recorder_duo", voice_count=3)
+        load_consort("recorder_duo", voice_count=3)
 
 
 def check_scoring_function_rejects_an_consort_mix() -> None:
@@ -275,6 +275,6 @@ def check_scoring_function_rejects_an_consort_mix() -> None:
     # handing it the render-facing ConsortMix is the A005-boundary breach the
     # isinstance gate prevents. Falsifiable: drop the gate and this stops raising.
     from driver import scoring_from_consort
-    _binding, mix = load_consort("baroque_recorder_duo", voice_count=2)
+    _binding, mix = load_consort("recorder_duo", voice_count=2)
     with pytest.raises(AssertionError):
         scoring_from_consort(mix)

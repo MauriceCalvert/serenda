@@ -1,0 +1,54 @@
+# Temperament certificate (finding #0412), written by tools/certify_temperament.py.
+# Measurements, not verdicts: the render gate re-judges them. Never edit by hand;
+# re-certify instead.
+consort: recorder_trio
+key:
+  tuning:
+    scale: data/tuning/werck3.scl
+    scale_sha256: 38629f6e1e0b03bd411e3d82b92304c7cfaf37c4c8933d2cd360640c4b27e25a
+    tonic: C
+    reference_hz: 415.0
+    offsets_cents: [11.73, 1.955, 3.91, 5.865, 1.955, 9.775, 0.0, 7.82, 3.91, 0.0, 7.82, 3.91]
+  voices:
+  - index: 0
+    mix: recorder_soprano
+    compass: [72, 95]
+    fx_source: src/publisher/fx_sources/recorder_soprano.rpp
+    fx_source_sha256: afb5df81961bb5a5f1926ef24b28d065f370ce862f97da19e7ff54e4ae538d5f
+    patches:
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder - Sustain (werck3
+        on C).sfz', sha256: f493b6f72dfc646b8cb7692a7dec81e6bb3e5d756ff05c989607a3f57a3675cb}
+  - index: 1
+    mix: recorder_alto
+    compass: [65, 91]
+    fx_source: src/publisher/fx_sources/recorder_alto.rpp
+    fx_source_sha256: 8811c2fde72bab5735360160403d25712de37ab744c286633aac86a372bfa0e7
+    patches:
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder - Sustain (werck3
+        on C).sfz', sha256: eb37ae3db8c576da0a49ff2eddb70e4dced63bad8e2880b434fe2a7db76802e1}
+  - index: 2
+    mix: recorder_bass
+    compass: [53, 76]
+    fx_source: src/publisher/fx_sources/recorder_bass.rpp
+    fx_source_sha256: 13279596880e51ba9b31b72cfe88131fc5063754252d77303769f21ddc0ae55f
+    patches:
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Bass Recorder - Sustain (werck3
+        on C).sfz', sha256: 8934b522e6fba9464bc66644f5f4fb84870eefd262453960f9a4256e00ee02fe}
+probe: {passes: 40}
+voices:
+- index: 0
+  a4_hz: 415.847
+  bands:
+  - {low: 72, slope: 1.0019, slope_se: 1.0e-05, fit_rms_cents: 0.0194, pairs: 480}
+  - {low: 84, slope: 1.0012, slope_se: 1.0e-05, fit_rms_cents: 0.014, pairs: 480}
+- index: 1
+  a4_hz: 415.459
+  bands:
+  - {low: 65, slope: 1.00708, slope_se: 1.0e-05, fit_rms_cents: 0.0446, pairs: 480}
+  - {low: 77, slope: 1.00151, slope_se: 0.0, fit_rms_cents: 0.0149, pairs: 480}
+  - {low: 80, slope: 1.00168, slope_se: 0.0, fit_rms_cents: 0.0127, pairs: 480}
+- index: 2
+  a4_hz: 414.7
+  bands:
+  - {low: 53, slope: 1.00521, slope_se: 1.0e-05, fit_rms_cents: 0.0226, pairs: 480}
+  - {low: 65, slope: 1.00015, slope_se: 1.0e-05, fit_rms_cents: 0.0105, pairs: 480}

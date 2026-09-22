@@ -82,8 +82,8 @@ nothing composed or rendered: a render still sounds it unless `--voice` leaves i
 | `harpsichord4` | +0.35 / +0.117 / -0.117 / -0.35 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `harp`, `violin_duo` (one single-actuator body) | 0.0 / 0.0 | as authored (harp 0 / -3) | as authored / all duck |
 | `violin_solo` (one sounding body; the cello a placeholder) | 0.0 / 0.0 | as authored | as authored / all duck |
-| every duo (`violin_cello`, `flute_cello`, `florence`, `oboe_violone`, `recorder_alto_bassoon`, `baroque_recorder_duo`) | -0.5 / +0.5 | as authored | as authored / all duck |
-| `sinfonia_trio` | -0.5 / +0.5 / 0.0 | as authored | as authored / all duck |
+| every duo (`violin_cello`, `flute_cello`, `florence`, `oboe_violone`, `recorder_alto_bassoon`, `recorder_duo`) | -0.5 / +0.5 | as authored | as authored / all duck |
+| `sinfonia_trio`, `recorder_trio` | -0.5 / +0.5 / 0.0 | as authored | as authored / all duck |
 | `flute_harpsichord` | -0.5 / +0.5 / +0.5 | 0 / -6 / -9 | hands `harpsichord_lute`; flute never ducks |
 
 ## Top-level keys

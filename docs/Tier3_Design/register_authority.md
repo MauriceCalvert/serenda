@@ -274,7 +274,7 @@ bound to ONE keyboard hand for the whole piece, which plans in that hand's own b
 (#0400, 2026-09-16; its compass stays the keyboard's). The mined
 centres are the **harpsichord prior**; unconditioned they are provably infeasible on consorts
 shipping today (`violin.yaml` floor 55 > bass home 54; `recorder_soprano.yaml` floor 72 >
-treble home 71.5, and `baroque_recorder_duo` / `oboe_violone` compose via `--consort` now).
+treble home 71.5, and `recorder_duo` / `oboe_violone` compose via `--consort` now).
 Per-instrument-family homes are authored-or-mined at consort adoption (§6.9); the draw
 asserts `home ± half_width ⊂ band`.
 

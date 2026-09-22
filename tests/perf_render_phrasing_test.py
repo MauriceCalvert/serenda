@@ -15,7 +15,7 @@ from humanisation.target import VoiceCurves
 from mix.consort import load_consort
 from mix.resolve import static_mix_plan
 
-_, _CONSORT_MIX = load_consort("baroque_recorder_duo", voice_count=2)
+_, _CONSORT_MIX = load_consort("recorder_duo", voice_count=2)
 # voice 0 leads, voice 1 ducks -- the M1/M2 static role.
 _MIX = static_mix_plan(_CONSORT_MIX, lead_voice=0, total=Fraction(4))
 

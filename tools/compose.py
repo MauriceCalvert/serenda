@@ -171,7 +171,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--consort", default=None, metavar="NAME",
         help="who plays what: a data/consorts/<NAME>.yaml binding (harpsichord, organ, "
-             "baroque_recorder_duo, ...), overriding the genre YAML `consort:`. It supersedes "
+             "recorder_duo, ...), overriding the genre YAML `consort:`. It supersedes "
              "instrumentation and feeds the scoring/compass, so it CHANGES the engraved piece "
              "(not a render-only dial) -- audition a genre on a different instrument body. "
              "Inline only, like --home-key. The humanisation follows automatically: the consort "
