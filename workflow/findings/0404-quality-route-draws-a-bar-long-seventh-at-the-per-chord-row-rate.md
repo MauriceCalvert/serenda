@@ -671,3 +671,61 @@ fails at master: `data/grammars/device_schedule/motion_preludes_cells.yaml` carr
 2026-08-03 corpus stamp while the staged vocabulary it was promoted from now carries 2026-09-21.
 Pre-existing -- this branch changes no file the test reads -- and re-promoting the pool is an
 ear-gated, note-moving change that `continue_code_drain.md` section 5's hard stop covers.
+
+
+## 2026-09-22 -- THE NAMED NEXT STEP IS BUILT AND INERT. Fifth mechanism, and the finding should stop here.
+
+The section above named it precisely: *"rank chord membership UNDER `tier` and `in_window` rather
+than over them -- state the chord in the register the plan already asked for, or not at all."*
+
+Built exactly so. `spun_peer_change.bar_change_rank`, a second key order for the peer's WHOLE-BAR
+unpinned onset only, the measured mid-bar `change_rank` untouched, wired through a distinct
+`bar_change_pcs` so the two populations keep their own rankings.
+
+**It works, it costs nothing, and it does almost nothing.**
+
+| | master | with the reorder | the EAR-REFUSED build |
+|---|---|---|---|
+| `peer.free` at onset | 23/48 **0.479** | 27/48 **0.563** | 0.854 |
+| `prelude C/2` bar 3 opens | E5 (76) | **E5 (76)** | B5 (83) -- Bob's lurch |
+| errors / warnings, 6 seeds | 0 / 2,0,3,1,9,9 | **identical** | identical |
+| **notes moved** | -- | **12 of 1471 = 0.82%** | 5-11 per seed |
+| pieces bit-identical | -- | **3 of 6** (Bb/4, G/5, Eb/6) | 0 |
+
+The register half of the prediction held exactly: bar 3 stays at E5, so ranking the chord under the
+register terms does buy the tone without the leap Bob refused. **The rate half missed badly** -- I
+predicted 0.80-0.90 and got 0.563 -- and the reason is structural: `tier` is a fine-grained
+distance band, so it rarely leaves a tie for a lower-priority `chord` term to break. Ranked over
+the register terms the chord term decides; ranked under them it almost never gets to.
+
+### Why it is REVERTED rather than landed, and the reason is the operator's
+
+> **"be careful, we're writing music not splitting statistical hairs"** (2026-09-22)
+
+Twelve notes in 1471, with half the pieces bit-identical, is a ratio moving and no music moving. It
+is precisely *"a corpus gap is a diagnostic, never the work item"* and *"Bob's sentence is the spec
+-- never a mined ratio as the target"*. A change that buys eight points of a chord-tone rate and
+cannot be heard is not worth the mechanism it adds, however clean its gates.
+
+**So the at-onset gap is not closable by RANKING at all**, and that is the finding this attempt
+produces. Over the register terms it is audible and wrong (ear-refused). Under them it is right and
+inaudible. There is no third position in a sort key, because those are the only two places the term
+can go.
+
+### What must not be re-proposed, added to the list above
+
+- **`bar_change_rank` in either order.** Over the register terms: built, metric-clean, EAR-REFUSED.
+  Under them: built, metric-positive, **INERT at 0.82% of notes**. The sort key is exhausted.
+
+### Where this finding actually stands
+
+Five mechanisms have now died on it. Its measured live gap -- `peer.free` sounding a chord tone at
+0.479 against Bach's 0.98 for that population -- is real and is **not** reachable from the peer's
+ranking. Bob's own headline on the last read was never the peer at all: *"the piece has no tonic --
+the figure in bar 1 spells E-G-B; the bass under it is C3"*, which is the FIGURE's, and the live
+*re-voice the figure's ANCHOR* ruling owned by #0415.
+
+**Recommendation, for the operator and not taken here: this finding is spent in its current
+framing.** Its head is refuted, its scope line is wrong, five mechanisms are refuted or ear-refused,
+and what remains of it is a measurement that belongs to the figure. It should close rather than
+accumulate a sixth.
