@@ -1677,7 +1677,7 @@ them, body only, before the build: **17 of 24 sounded.** Silent: C/1002 16+1/2 (
 (`F V/V`, B); C/1000 10+1/2 (`C V/V`, F#); Am/1000 16+1/2 (`Em V`, D#); Am/1002 12+1/2 (`Am V/v`,
 D#), 16+1/2 (`Em V`, D#), 24+1/2 (`C V/vi`, G#).
 
-### Built: `src/weave/weave_stated_dominant.py` (new, 25 statements)
+### Built (and reverted below): `src/weave/weave_stated_dominant.py` (new, 25 statements)
 
 A MARCH candidate is offered to the search only if its SOUNDED block (`weave_alteration.sounded`, the
 pitches the search then gates) states the leading tone of every dominant run it completes --
@@ -1750,14 +1750,187 @@ entry's head F4 is a falling major seventh onto the bass's D4). On master the sa
 collisions (bars 13 and 17). Piece-wide the collision count FELL -- voice-pair unison/crossing bar-events
 11 -> 7, bars 17, 22 and 24 cleared -- but a gate that obliges a march to state a pitch also obliges the
 search to take whatever march does, and the march's register is governed only at the dwell's onset
-(`dwell_lane`), not by its cells. That is the first follow-on fault (`way_of_working.md`), and the
-brief's own rule is that a refusal ends the change.
+(`dwell_lane`), not by its cells. That is the first follow-on fault (`way_of_working.md`), and under
+this session's gate a Bob refusal ends the change.
 
-**REVERTED in the next commit.** Kept: the measurement (`tools/probe_station_dominant.py`, its run
-definition moved into the tool), `theory.grid_harmony.leading_tone_pc` (the speller reads it; the tool
-reads it), and the `probe_notes_moved` fix. The build stays on this branch's history for a later
+**REVERTED** -- the build is `fc2242168`, the revert `1432a73a2`, both on `s/f0411-station`. Kept:
+the measurement (`tools/probe_station_dominant.py`, its run definition moved into the tool),
+`theory.grid_harmony.leading_tone_pc` (the speller reads it; the tool reads it), and the
+`probe_notes_moved` fix. The build stays on this branch's history for a later
 session: **re-entry condition** -- a march whose cells keep their voices' register bands (`copy_notes`
 seats each cell at level 0 and the copies then step out of it: on master C/1002's v0 falls 9-11
 semitones under its band floor of 71 in bars 17-24, which is where it met the inner voice). Until that
 exists, forcing a different march is forcing a different collision. It is `fingerprints_w8_weave.md`
 sec 5's "copies bounded by the register (`seatable`)", item 3's, not this section's.
+
+## 2026-09-23 (second) -- the freeze/collision root: the hold's ONSET margin was BUILT, confirmed as predicted, and REFUSED by blind Bob -- and both refusals have ONE cause
+
+The orchestrating session re-opened the evening section's item 2 (Bob had named the fault, so sec 2.4's
+*"evidence, not imposed"* could be revisited) and asked that the candidate be checked against the
+MECHANISM before it was built.
+
+### Verified against the mechanism first: the candidate reaches only part of it
+
+The evening section's six collision bars on C/1002 (v0 meeting v1 on a literal unison), read one by one
+on master's surface (`e530b0c7b`, the same 636 notes Bob read), and what makes each:
+
+| bar | what collides | mechanism |
+|---|---|---|
+| 6 | v1's dwell A4 STRUCK on v0's attack A4 | a hold at the upper weaving voice's attack -- `dwell_lane`'s ceiling IS that attack |
+| 13 | A#4 in v0 and v1 at the entry's downbeat | the ENTRY's own vertical: the complex opens S on 1 under both CS on 6, seated here in one octave (also bar 4: A3/A3) |
+| 17 | v0's cell E4-C4-E4 falls onto v1's held C4 | a hold struck a major third under the attack; the lead's cell descends onto it |
+| 20 | v0 A4-G4-F4-E4-D4 meets v1 A#3-C4-D4 on D4 | two WEAVING cells in contrary motion, no hold |
+| 22, 24 | v0 G4-F4-E4-D4-E4 through v1's held E4 | a hold struck a minor third under the attack; the lead crosses it |
+
+**So the second pass's candidate -- a ceiling a minor third under the upper voice's ATTACK -- reaches
+bar 6 only on this piece.** Bars 17, 22, 24 start a third or more under the attack and are met AFTER it;
+13 is the complex's; 20 is not a hold. (The reverted item-1 build redrew bars 16-24 and cleared 17, 22
+and 24 by accident of the redraw -- and struck three new collisions in their place.)
+
+**What the corpus says about each half** (`tools/probe_hold_sides.py`, new; the `sinfonias` slice, holds
+of a dotted crotchet or longer -- every woven dwell is a half-bar or a bar -- while both other voices
+attack inside them; the same code reads ours):
+
+| long hold (>= a dotted crotchet), at its ONSET, against the voice weaving beside it | Bach, 15 Sinfonias | ours, 4 pieces, master | ours, after |
+|---|---|---|---|
+| inner hold under the treble: struck in unison / crossed | **0 of 129** (min gap 3) | **10 of 69** | **0 of 67** (min 3) |
+| inner hold under the treble: closer than a minor third | 0 of 129 | 10 of 69 | 0 of 67 |
+| treble hold over the inner voice: unison / crossed | **0 of 116** (min 1) | **2 of 48** | **0 of 50** |
+| bass hold under the inner voice: unison / crossed | 0 of 56 (min 2) | 0 of 35 | 0 of 35 |
+| inner hold over the bass: unison / crossed | 3 of 119 | 0 of 68 | 0 of 66 |
+| DURING the hold: the treble meets or crosses an inner hold | 10 of 140 (7.1%) | 14 of 69 | 3 of 67 |
+
+(Denominators are the holds whose neighbour sounds at the hold's first sixteenth; the DURING row counts
+every hold.)
+
+The onset is where we leave Bach: he never STRIKES a long hold on the pitch of the voice above an inner
+hold, or of the inner voice beside an outer one (0 of 301 across those three), and an inner hold starts
+at least a minor third under the treble in 129 of 129 (`weave_grammar.yaml`'s `pairing.top_gap_semitones` p10 = 3.0 says the same from another
+population). What happens DURING the hold is not a gap: his treble meets or crosses a long inner hold in
+10 of 140 (7.1%), ours 4 of 69 once the onset unisons are set aside. So the onset margin is the
+canonical form and a whole-cell bound is not -- imposing "the lead never touches the hold" would be 0%
+against his 7%, a statistic nobody heard. (Nor over the bass: an inner hold does start on the bass's
+pitch, 3 times in 119, and our doubled-bass rule already forbids it.)
+
+(`weaver_algorithm.md` sec 2.4's 129 of 129 reproduces on the current `canonical.db`. The dwell miner
+that produced it could no longer run: `mine_sinfonia_weave.SINFONIA_IDS` was a literal id tuple that
+went stale at the corpus rebuild -- 1367 is now a four-actuator file and the loader asserted -- so both
+miners now read the population through `slice_movements` and its stamp check, and reproduce the
+handoff's tessitura 73.3 / 65.7 / 53.3 exactly.)
+
+### Built (and reverted below): the ONSET margin in `weave_dwell.dwell_lane`
+
+- Between the pair the lane's roof is `upper - 3`: a dwell starts at least a MINOR THIRD under the
+  upper weaving voice's attack (129 of 129).
+- Above the pair (a treble support) the floor is `upper + 1`: strictly over the inner voice's attack
+  (116 of 116).
+- Below the pair, and over the bass between it, no margin is written: the lower neighbour is the lowest
+  attacking voice and `dwell_candidates` already refuses its pitch class (the doubled bass) -- a test
+  pins that, so the redundancy is a checked fact rather than an assumption.
+- `dwell_note` ASSERTS a dwell is at least a dotted crotchet, the length the margins were measured on
+  (every woven dwell is: a half-bar march copy, a stretto's bar). A shorter hold must be measured
+  before it borrows the law.
+
+Tests (`tests/weave_dwell_law_test.py`): the lanes' exact bounds move; one new check per side refusing
+the unison the old lane OFFERED (between: the #0410 repro's own F4 held on the flute's F4; above: a
+treble hold on the inner voice's E4), the below side pinned as already refused, the short dwell refused,
+and the episode, march-rotation and stretto checks tightened to the margin. Tools:
+`tools/probe_hold_sides.py` (new, one instrument for Bach and ours), and both sinfonia miners' population
+fixed as above.
+
+### Predicted in writing, then composed once (C/1002, C/1000, Am/1000, Am/1002, on master's behaviour)
+
+| prediction | result |
+|---|---|
+| 0 errors, the same subject draws (offsets 4, 6, 0, 4) | **held** |
+| onset unisons 10/69 (inner) and 2/48 (treble) -> 0 | **held**: 0 of 67 and 0 of 50, inner holds' least onset gap under the treble 3 |
+| pitches identical up to the first march that chose a unison dwell -- at the latest bars 6, 6, 26, 11 | **held exactly** at 6, 6, 26 and 11 |
+| C/1002: bar 6's unison goes, bar 13's stays | **held**: bar 6's dwell A4 (on v0's A4) is now D4, D-F-A under the lead; it is the ONLY note of C/1002 that moves, so 13, 17, 20, 22 and 24 stand |
+| contacts DURING a hold stay near Bach's 10 of 140 | **held**: 3 of 67 |
+
+E011: 66 of 2234 notes moved (2.95%: Am/1002 35, C/1000 29, C/1002 1, Am/1000 1) -- a listener named the
+fault, so the bar does not apply. Voice-pair unison/crossing bar-events over the four bodies 32 -> 19
+(C/1002 11 -> 10, C/1000 11 -> 6, Am/1000 4 -> 2, Am/1002 6 -> 1).
+
+**What it does not reach on the repro, stated before the read, not after it.** C/1002 moves one note.
+Its remaining collisions are 13 (the complex's vertical), 20 (two weaving cells) and 17/22/24 (the lead's
+cell falling onto or through a hold that started a third or more under it, 9-11 semitones below the lead's
+own band floor because `copy_notes` seats a cell at level 0 and the march's copies then step out of it).
+The last is `fingerprints_w8_weave.md` sec 5's register-bounded copies -- item 3's, not this one's.
+
+**The FREEZE itself is not changed, deliberately.** Bars where the inner voice has two onsets or fewer
+(body bars 5-29) are the same before and after on three pieces (C/1002 14, 17, 22; C/1000 11, 23; Am/1000
+6, 7, 10, 15-17, 28) and Am/1002 gains bar 28. The margin moves WHERE a hold starts, not how long it is
+held or who holds it; the third pass measured the support's tenure at Bach's own median (1 beat) and
+its rest rate at his, so a tenure change is not what the numbers ask for. What Bob named as the
+obstacle -- the lead arriving on the held note -- is the onset; that is what is built.
+
+### BOB, BLIND (sinfonia Am/1002 after the margin -- the piece it moved most, 35 notes -- focus bars 11-17 and 26-30)
+
+**VERDICT: REFUSED.** In his words:
+
+> *"Bars 26-27 collapse the three voices into octaves. There are six octave-to-octave moves by the beat
+> in eight beats, and on three of those beats all three voices sound the same pitch class."*
+
+> *"Bar 11 lands on A minor, then the top rests an eighth and leaps a major seventh, C5 to B5. It sits
+> there for two beats while the middle voice circles C-D-C-B underneath."*
+
+> *"At bar 14, beat 2, the bass climbs E-G-B straight onto the middle voice's B3 in unison."*
+
+He names no top/middle unison at a hold's onset anywhere in the piece -- the fault the margin targets is
+gone, and he does not hear it.
+
+**Why the refusal ends the change, checked against the file.** Every one of those three faults is in a
+bar the margin MOVED, and none was there before it:
+
+- **bar 11**: master struck v1's dwell B4 on v0's B4 (the unison). With the between lane closed to it,
+  the copy's support ROTATED to the treble, which took a hold on B5 -- a major seventh up from its C5 --
+  and handed the cell to the middle voice.
+- **bars 26-27**: master's march under the held E4 had the bass on A2-B2-C3-B2-D3. The redrawn march's
+  bass runs C3-D3-E3-D3-C3 against the top's C5 and E5, and the next copy's inner cell A3-B3-C4 against
+  the top's A4 and C5: octaves by the beat, E3-E4-E5 on beat 2 -- the beat-level doubling the
+  note-to-note parallel gate does not see.
+- **bar 14**: master's dwell G4 was on v0's G4; the re-picked dwell B3 is where the bass cell E3-G3-B3
+  arrives.
+
+That is the same follow-on as item 1's, one level down: the margin removes a candidate, and the search
+takes the next gate-clean one in table order -- another voice's hold, another march -- whose own faults
+nothing ranks. **REVERTED.** Kept: `tools/probe_hold_sides.py`, the miners' population fix, and sec 2.4's
+measured facts, with the margin recorded as built, heard and refused.
+
+### What both refusals say, and it is the one thing this section adds
+
+**Both builds did exactly what they were predicted to do, both removed the fault they targeted, and both
+were refused for faults of the candidate the search took INSTEAD.** The weave has no preference among
+gate-clean candidates (`fingerprints_w8_weave.md`'s extraction note 3: *"the weaver has NO cost function:
+every decision is first-fit over a fixed candidate order gated by `gate_faults`"*). So any obligation
+added to it -- sound the leading tone, keep off the lead's pitch -- is a filter on a first-fit walk, and
+the survivor is simply the next row of the table: a march whose cells leave their band, a hold on another
+voice a seventh away, a copy doubling the top in octaves. The gate is blind to all three (they are not
+hard kinds); Bob is not.
+
+**Recorded for whoever takes this next, not built, not filed:** neither obligation can be re-tried on
+this search as it stands. Two things would change that, both already specified elsewhere: the march's
+copies bounded by the register (`fingerprints_w8_weave.md` sec 5, item 3's), and a RANKING among
+gate-clean candidates instead of table order -- which is the missing cost function, and a design question
+this finding cannot answer inside a session.
+
+### What this finding owes now (revised)
+
+1. **The station's dominant.** Measured: the plan is inside Bach's range, the statement is not (leading
+   tone attacked in 0.087 of a minor station's half-bars against his 0.330). The statement gate is built,
+   heard and refused (`fc2242168`, reverted `1432a73a2`); re-try it only after (a) or (b) below. Bach's
+   leading tone outside his dominants (0.330 against 0.145) is reached by no warrant of ours -- recorded.
+2. **The freeze/collision root.** The onset margin is built, heard and refused (this section's two
+   commits); the corpus facts are in `weaver_algorithm.md` sec 2.4. What remains on C/1002 is 13 (the
+   complex's vertical), 20 (two weaving cells) and 17/22/24 (the lead's cell leaving its band).
+3. Bullets 2-6 of the original list, unchanged: prepared dissonance and ties, episode variety (W8 sec 5),
+   literal repeats (W8 sec 6), downbeat coincidence, the close.
+4. **Not the weave's, measured:** the arrival's complete triad (Bach 9/22 at minor V->i downbeats);
+   C/1002's arrival vertical is the drawn complex's own 1-6-6, which also makes the bar-4 and bar-13
+   unisons -- the subject library's.
+
+The two design questions both refusals point at, for the operator and not filed: **(a)** march copies
+bounded by their voices' register bands (W8 sec 5, item 3's), and **(b)** a ranking among gate-clean
+candidates in place of table order -- the weave's missing cost function. Until one exists, an obligation
+added to the weave moves faults rather than removing them.

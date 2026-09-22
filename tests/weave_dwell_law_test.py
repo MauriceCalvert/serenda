@@ -14,6 +14,11 @@ can hold. What is pinned here is that the rotation is a rotation and not a relax
 fixed-role path still refuses the #0410 fixture that the rotating path survives by handing the
 posture to an outer voice.
 
+#0411 (2026-09-23) adds the ONSET margin: a hold is never struck on the pitch of the voice weaving
+beside it, and a hold between the pair starts at least a minor third under the upper voice -- Bach's
+long holds, 129 of 129 a minor third under the treble, 116 of 116 above the inner voice, 56 of 56
+below it (tools/probe_hold_sides.py). Blind Bob: *"the lead meets the inner voice on LITERAL UNISON."*
+
 #0430 adds the OTHER end of the reach: a device's FIRST dwell is drawn nearest the dwell voice's own
 last sounding pitch (``weave_note.last_pitches``, threaded by the search) and within an octave of it,
 so the hold continues the line's register instead of restarting at the lane's floor beside the bass.
@@ -58,18 +63,50 @@ def _no_lawful_support() -> WeaveComplex:
 
 # --- the lane (positive + REJECT) --------------------------------------------------------------
 
-def check_the_lane_runs_from_the_lower_voice_to_the_upper_under_the_apex() -> None:
-    assert dwell_lane(band=_BAND, apex=_APEX, upper=77, lower=52) == (53, 77)
+def check_the_lane_runs_from_the_lower_voice_to_a_third_under_the_upper_under_the_apex() -> None:
+    assert dwell_lane(band=_BAND, apex=_APEX, upper=77, lower=52) == (53, 74)
     assert dwell_lane(band=_BAND, apex=_APEX, upper=83, lower=57) == (57, 78)
-    assert dwell_lane(band=_BAND, apex=None, upper=83, lower=57) == (57, 83)
+    assert dwell_lane(band=_BAND, apex=None, upper=83, lower=57) == (57, 80)
 
 
 def check_the_lane_is_read_on_the_supporting_voice_s_own_side() -> None:
     # #0411: the support role rotates, so the same law is read ABOVE the pair for a treble support
     # and BELOW it for a bass one. The pair's attacks are 65 (upper) and 57 (lower).
-    assert dwell_lane(band=_BAND, apex=_APEX, upper=65, lower=57, side="between") == (57, 65)
-    assert dwell_lane(band=_BAND, apex=_APEX, upper=65, lower=57, side="above") == (65, 78)
+    assert dwell_lane(band=_BAND, apex=_APEX, upper=65, lower=57, side="between") == (57, 62)
+    assert dwell_lane(band=_BAND, apex=_APEX, upper=65, lower=57, side="above") == (66, 78)
     assert dwell_lane(band=_BAND, apex=None, upper=65, lower=57, side="below") == (53, 57)
+
+
+def check_a_hold_is_never_struck_on_the_pitch_of_the_voice_weaving_beside_it() -> None:
+    # REJECT (E007), one per side: the attack-bounded lane OFFERED the unison and the lane drops it.
+    # Between the pair it is the #0410 repro's own dwell -- F4 held on the flute's F4 over A3.
+    old_between = dwell_candidates(key="C", lane=(57, 65), harmony=[65, 57], prev=None)
+    assert 65 in old_between, old_between                    # the fixture is live
+    between = dwell_lane(band=_BAND, apex=_APEX, upper=65, lower=57, side="between")
+    assert 65 not in dwell_candidates(key="C", lane=between, harmony=[65, 57], prev=None)
+    # A treble hold over an inner voice attacking E4, the bass on C3: the old floor was E4 itself.
+    old_above = dwell_candidates(key="C", lane=(64, 78), harmony=[64, 48], prev=None)
+    assert 64 in old_above, old_above
+    above = dwell_lane(band=_BAND, apex=_APEX, upper=64, lower=48, side="above")
+    assert 64 not in dwell_candidates(key="C", lane=above, harmony=[64, 48], prev=None)
+    # A bass hold under the inner voice's E4 needs no margin: that voice is the pair's LOWEST, and
+    # the dwell law never doubles the lowest attacking pitch class -- its lane keeps E4, its
+    # candidates never did.
+    below = dwell_lane(band=_BAND, apex=None, upper=72, lower=64, side="below")
+    assert below[1] == 64, below
+    assert 64 not in dwell_candidates(key="C", lane=below, harmony=[72, 64], prev=None)
+
+
+def check_a_dwell_shorter_than_the_measured_hold_is_refused() -> None:
+    # REJECT: the margins were measured on holds of a dotted crotchet or longer; a crotchet dwell
+    # is a hold nobody measured, and laying one must throw rather than borrow the law.
+    pair = [Placed(pitch=69, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=6,
+                   role="x", prov="hi"),
+            Placed(pitch=57, onset=Fraction(0), duration=Fraction(1, 4), voice=2, degree=6,
+                   role="y", prov="lo")]
+    with pytest.raises(AssertionError):
+        dwell_note(key="C", metre=(4, 4), surface=pair, lane=(57, 66), harmony=[69, 57], prev=None,
+                   onset=Fraction(0), duration=Fraction(1, 4), voice=1, prov="d")
 
 
 def check_a_lane_with_no_room_on_its_own_side_is_empty() -> None:
@@ -98,7 +135,9 @@ def check_no_dwell_rises_above_the_upper_weaving_voice() -> None:
     assert 72 in band_wide, band_wide  # the fixture is live: the old law's floater
     lawful = dwell_candidates(key="C", lane=dwell_lane(band=_BAND, apex=_APEX, upper=65, lower=57),
                               harmony=[65, 57], prev=None)
-    assert lawful and max(lawful) <= 65, lawful
+    # Empty since #0411: the only lawful tone the old lane held was the flute's own F4, which the
+    # onset margin refuses (check_a_hold_is_never_struck_on_the_pitch_of_the_voice_weaving_beside_it).
+    assert all(m <= 65 - 3 for m in lawful), lawful
 
 
 def check_no_dwell_exceeds_the_planned_apex() -> None:
@@ -143,14 +182,14 @@ def check_a_device_enters_its_first_dwell_from_the_voices_own_line() -> None:
 def check_a_line_out_of_reach_of_its_lane_refuses_the_device() -> None:
     # REJECT: the voice's own line is more than an octave from every lawful tone of the lane, so
     # the copy has no dwell at all -- the device refuses rather than dropping to the lane's floor.
-    lane = dwell_lane(band=_BAND, apex=_APEX, upper=65, lower=57)
-    assert dwell_candidates(key="C", lane=lane, harmony=[65, 57], prev=None), "fixture is dead"
-    assert dwell_candidates(key="C", lane=lane, harmony=[65, 57], prev=84) == []
-    pair = [Placed(pitch=65, onset=Fraction(0), duration=Fraction(1, 2), voice=0, degree=4,
+    lane = dwell_lane(band=_BAND, apex=_APEX, upper=67, lower=57)
+    assert dwell_candidates(key="C", lane=lane, harmony=[67, 57], prev=None), "fixture is dead"
+    assert dwell_candidates(key="C", lane=lane, harmony=[67, 57], prev=84) == []
+    pair = [Placed(pitch=67, onset=Fraction(0), duration=Fraction(1, 2), voice=0, degree=5,
                    role="x", prov="hi"),
             Placed(pitch=57, onset=Fraction(0), duration=Fraction(1, 2), voice=2, degree=6,
                    role="y", prov="lo")]
-    assert dwell_note(key="C", metre=(4, 4), surface=pair, lane=lane, harmony=[65, 57], prev=84,
+    assert dwell_note(key="C", metre=(4, 4), surface=pair, lane=lane, harmony=[67, 57], prev=84,
                       onset=Fraction(0), duration=Fraction(1, 2), voice=1, prov="d") is None
 
 
@@ -203,7 +242,7 @@ def check_every_episode_copy_holds_a_dwell_between_its_pair() -> None:
     for d in dwells:
         upper = next(p.pitch for p in ep if p.voice == 0 and p.onset == d.onset)
         lower = next(p.pitch for p in ep if p.voice == 2 and p.onset == d.onset)
-        assert lower <= d.pitch <= upper, (d.prov, lower, d.pitch, upper)
+        assert lower <= d.pitch <= upper - 3, (d.prov, lower, d.pitch, upper)
     assert all(abs(b.pitch - a.pitch) <= 12 for a, b in zip(dwells, dwells[1:]))
 
 
@@ -255,8 +294,8 @@ def check_a_march_rotates_the_support_and_holds_it_on_its_own_side() -> None:
         side = support_side(support=d.voice,
                             weave_voices=tuple(p.voice for p in block
                                                if p.voice != d.voice and p.onset == d.onset))
-        expected = {"above": d.pitch >= pair[0], "between": pair[1] <= d.pitch <= pair[0],
-                    "below": d.pitch <= pair[1]}
+        expected = {"above": d.pitch > pair[0], "between": pair[1] <= d.pitch <= pair[0] - 3,
+                    "below": d.pitch < pair[1]}
         assert expected[side], (d.prov, side, d.pitch, pair)
 
 
@@ -267,7 +306,7 @@ def check_a_stretto_dwell_sits_between_its_two_subjects() -> None:
     (dwell,) = [p for p in st if p.role == "dwell"]
     lead = min((p for p in st if p.voice == 2), key=lambda p: p.onset)
     follower = min((p for p in st if p.voice == 0), key=lambda p: p.onset)
-    assert lead.pitch <= dwell.pitch <= follower.pitch, (lead.pitch, dwell.pitch, follower.pitch)
+    assert lead.pitch <= dwell.pitch <= follower.pitch - 3, (lead.pitch, dwell.pitch, follower.pitch)
 
 
 def check_a_stretto_with_no_lawful_dwell_is_refused_and_untabled() -> None:

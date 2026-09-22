@@ -28,7 +28,7 @@ import argparse
 from dataclasses import dataclass
 
 from analysis.io.corpus_reader import Row, open_ro
-from mine_sinfonia_weave import SINFONIA_IDS, load_sinfonia, pitch_at, quant
+from mine_sinfonia_weave import SINFONIA_COUNT, load_sinfonia, pitch_at, quant, sinfonia_ids
 
 _EPS: float = 1e-6
 _HOLD_MINIMA: tuple[float, ...] = (0.25, 0.375, 0.5)   # quarter, dotted quarter, half (whole notes)
@@ -61,7 +61,7 @@ def _attacks_inside(voice: list[Row], t0: float, t1: float) -> bool:
     return any(t0 + _EPS < r.offset < t1 - _EPS for r in voice)
 
 
-def _samples(t0: float, t1: float) -> list[float]:
+def samples(t0: float, t1: float) -> list[float]:
     """Mid-slot instants on the 16th grid inside [t0, t1)."""
     out: list[float] = []
     t: float = t0 + _SIXTEENTH / 2
@@ -71,7 +71,7 @@ def _samples(t0: float, t1: float) -> list[float]:
     return out
 
 
-def _is_chord_tone(inner: list[Row], i: int) -> bool:
+def is_chord_tone(inner: list[Row], i: int) -> bool:
     note: Row = inner[i]
     return any(abs(r.offset - note.offset) < _EPS for j, r in enumerate(inner) if j != i)
 
@@ -94,7 +94,7 @@ def _hold(mid: int, voices: dict[str, list[Row]], i: int, apex: int) -> Hold:
     t0, t1 = note.offset, note.offset + note.duration
     above: list[int] = []
     below: list[int] = []
-    for t in _samples(t0, t1):
+    for t in samples(t0, t1):
         tp, bp = pitch_at(treble, t), pitch_at(bass, t)
         if tp is not None:
             above.append(note.midi - tp)
@@ -126,7 +126,7 @@ def holds_of(mid: int, voices: dict[str, list[Row]], minimum: float) -> list[Hol
     apex: int = max(r.midi for r in inner)
     out: list[Hold] = []
     for i, note in enumerate(inner):
-        if note.duration < minimum - _EPS or _is_chord_tone(inner, i):
+        if note.duration < minimum - _EPS or is_chord_tone(inner, i):
             continue
         t0, t1 = note.offset, note.offset + note.duration
         if _attacks_inside(voices["treble"], t0, t1) and _attacks_inside(voices["bass"], t0, t1):
@@ -162,7 +162,7 @@ def _q(values: list[float]) -> str:
 def report(minimum: float, holds: list[Hold]) -> None:
     movements: int = len({h.movement_id for h in holds})
     print(f"\nholds >= {minimum:g} whole notes: {len(holds)} in {movements} of "
-          f"{len(SINFONIA_IDS)} sinfonias")
+          f"{SINFONIA_COUNT} sinfonias")
     crossing: list[Hold] = [h for h in holds if h.above_treble_max is not None
                             and h.above_treble_max > 0]
     print(f"  1. above the treble at some instant: {len(crossing)} holds "
@@ -199,10 +199,11 @@ def main() -> None:
     parser.add_argument("--db", required=True, help="the main checkout's corpus/canonical.db")
     args = parser.parse_args()
     conn = open_ro(args.db)
+    ids: tuple[int, ...] = sinfonia_ids(conn, args.db)
     voices_by_id: dict[int, dict[str, list[Row]]] = {
-        mid: load_sinfonia(conn, mid).voices for mid in SINFONIA_IDS}
+        mid: load_sinfonia(conn, mid).voices for mid in ids}
     for minimum in _HOLD_MINIMA:
-        holds: list[Hold] = [h for mid in SINFONIA_IDS
+        holds: list[Hold] = [h for mid in ids
                              for h in holds_of(mid, voices_by_id[mid], minimum)]
         report(minimum, holds)
 

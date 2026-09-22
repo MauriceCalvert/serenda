@@ -38,11 +38,16 @@ from statistics import mean, median
 from analysis.io.corpus_provenance import require_current_interpret, stamp_of, to_json
 from analysis.io.corpus_reader import Row, open_ro
 from analysis.io.canonical_reader import load_movement
+from analysis.io.mined_slice import slice_movements
 from analysis.io.paths import mined_dir
 
 _DEFAULT_DB = "corpus/canonical.db"
-# The 15 keyboard Sinfonias, act=3, BWV 787-801 (BWV 80/156/826 excluded per r3_5).
-SINFONIA_IDS = (24, 1364, 32, 1366, 1367, 1368, 36, 1370, 1371, 25, 1373, 1374, 1375, 29, 30)
+# The 15 keyboard Sinfonias, act=3, BWV 787-801 (BWV 80/156/826 excluded per r3_5): the `sinfonias`
+# slice, read through `slice_movements` so a corpus rebuild that moves an id is REFUSED by the stamp
+# check rather than silently mining other music. The literal id tuple that stood here went stale at a
+# rebuild (1364/1366/... became other files, 1367 a four-actuator one) and the miner asserted.
+SLICE: str = "sinfonias"
+SINFONIA_COUNT: int = 15
 ROLES = ("treble", "inner", "bass")     # tessitura identity, by mean MIDI
 BEAT = 0.25                             # a quarter-note, in whole-note units (4/4 -> 4/bar)
 SIXTEENTH = 0.0625                      # the finest structural currency
@@ -61,6 +66,15 @@ class Movement:
     span: float                         # whole notes from movement start to last release
     bars: int
     duration_doubt: int
+
+
+def sinfonia_ids(conn, db: str) -> tuple[int, ...]:
+    """The 15 keyboard Sinfonias' movement ids, from the staged slice (stamp-checked)."""
+    ids: tuple[int, ...] = tuple(sorted(slice_movements(conn=conn, db=db, slice_name=SLICE)))
+    assert len(ids) == SINFONIA_COUNT, (
+        f"the {SLICE!r} slice holds {len(ids)} movements, not the {SINFONIA_COUNT} Sinfonias "
+        f"BWV 787-801; re-stage the slice")
+    return ids
 
 
 def load_sinfonia(conn, movement_id: int) -> Movement:
@@ -399,9 +413,9 @@ class Scan:
         self.bottom_gaps = []
 
 
-def scan(conn) -> Scan:
+def scan(conn, ids: tuple[int, ...]) -> Scan:
     s = Scan()
-    for mid in SINFONIA_IDS:
+    for mid in ids:
         mv = load_sinfonia(conn, mid)
         s.n += 1
         for role in ROLES:
@@ -630,7 +644,7 @@ def main(argv: list[str]) -> int:
     conn = open_ro(db)
     require_current_interpret(conn, db)
     stamp = to_json(stamp_of(conn, db))
-    s = scan(conn)
+    s = scan(conn, sinfonia_ids(conn, db))
     report(s)
     if "--write" in argv:
         _write_artifact(s, stamp)
