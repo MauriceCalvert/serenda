@@ -612,6 +612,11 @@ hold BWV 873's fugue on the old reading, with a header stating the now-fixed def
 
 ## 6. Outstanding list — carried, not filed
 
+- **`src/analysis/device/cell_bar_shapes.py` sits at 79 of the M008 cap of 80** (measured directly
+  2026-09-22, not inferred from a green lawcheck). It is NEW, so M008 is live on it, and it has ONE
+  statement of headroom. Anything added to the bar-cell read trips the cap on the spot -- plan it as
+  data or as a further split. Its sibling `extract_cell_vocab.py` fell 132 -> 56 in the same change
+  and is under the cap for the first time.
 - **Two pre-existing M008 breaches**: `canonical_certify.py` at **116**, `tools/mine_chord_quality.py`
   at **109**, cap 80. Grandfathered; neither introduced here (certify was 122 and was *reduced*
   while gaining two invariants).
