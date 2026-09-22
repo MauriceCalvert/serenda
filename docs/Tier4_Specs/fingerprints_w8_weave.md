@@ -1,10 +1,12 @@
 # Spec: fingerprints W8 — the woven sinfonia sounds the plan (#0411)
 
-**Status:** PARTLY BUILT (2026-09-21). **Section 3's STATION KEY is built and landed** as
+**Status:** PARTLY BUILT (updated 2026-09-22). **Section 3's STATION KEY is built and landed** as
 `src/weave/weave_station_key.py` (+ `Placed.local_key`, `weave_itinerary(grid=...)`,
-`weaver_algorithm.md` sec 2.5), closing #0411's binding fault: each woven BLOCK is a real
+`weaver_algorithm.md` sec 2.5; `2cf1743b8`), closing #0411's binding fault: each woven BLOCK is a real
 transposition to the key the plan's grid sounds at its onset, so a non-home station sounds its own
-scale (sinfonia C/1002 body: 0 of 30 bars carried a non-home pitch class, now 11 of 30). Three
+scale (sinfonia C/1002 body: 0 of 30 bars carried a non-home pitch class, now 11 of 30; the whole
+32-bar piece gives 12 of 32, which is the figure #0411's table prints after a body-only "before" —
+one measurement at two scopes, both `2cf1743b8`). Three
 deliberate departures from what section 3 specified, each measured:
 
 1. The key is read **per BLOCK, not per note**. The grid holds sub-beat slots whose local key
@@ -16,11 +18,29 @@ deliberate departures from what section 3 specified, each measured:
    the station, so `_SUBSTITUTE_DELTAS` survives as the deploy-or-substitute ladder within the
    station key -- additive, and it keeps the refusal behaviour that was measured to work.
    `transposition_levels` / `level_feasible` / the tonal-answer repair therefore all stay live.
-3. `raised_natural_pcs` is **not** minted: section 4's stated-pivot channel is still owed, so a
-   minor station sounds natural minor (no C-sharp in a D minor station) and a `V/x` pivot slot is
-   still unsounded.
+3. `raised_natural_pcs` is not minted per note by this section (`station_midi` was not built). It
+   is **SOUNDED since `c00b37ed9`** (2026-09-22) by another route: `weave_alteration.sounded` hands
+   every drawn block to `theory.grid_harmony.spell_lines` before `_clean_with` gates it (§4's status;
+   `weaver_algorithm.md` sec 2.5a). Since `0f48e1c17` a minor station's dominant carries the raise
+   (L010 amended 2026-09-22), and since `aefeefb1b` the melodic 6th stepping into it is licensed
+   (L010's checker clause). What stays owed is §4's GATE: a warranted slot whose block holds no note
+   of the raised pitch class still sounds natural.
 
-Sections 2, 4, 5, 6 and 7 remain UNBUILT and their prerequisites (the corpus freeze, W1-W3) stand.
+Also on `master`: the exposition's line keyed by its ENTRY, not the grid (`10e37497f`,
+`weave_station_key.station_at_key`); the tonal answer's head SHELVED with its re-entry condition
+(`4b52ba54c`, `weaver_algorithm.md` sec 2.5.1); the inner voice's support role read from the mined
+grammar (`598292435`, `weave_support.py`).
+
+§2, §4's gate, §5, §6 and §7 remain UNBUILT, as do §3's slot read in `dwell_candidates` and §10's new
+test files. **Both conditions §12's fourth hard stop names are present on `master` today:** the march's parity
+clocks survive — direction by half-bar parity (`weaver_search.py:130`), exchange by copy parity
+(`weave_march.py:49`) — beside the copy ceiling `_MAX_MARCH_COPIES = 4` (`weaver_search.py:37`) that
+§5 retires with them; and `weave_rest_pass._TARGET_BEATS` is a copy of the mined cell-length medians
+(`weave_grammar.yaml` `chop.cell_length_beats`: 6.75 / 5.75 / 2.75), which §2's reader replaces.
+Prerequisites: W1/W2 are on `master` (`d757106fb`, `68437bdce`); W3's seam grades are not (§4's gate
+keys on them; no `seam_grade` in `src/`); the corpus freeze was granted 2026-09-21 (#0405) and the
+last rebuild is owed (`algorithmic_fingerprints.md` §5.1 item 10), after which §5.1 item 9
+regenerates `weave_grammar.yaml`.
 Original status: specification, nothing built (2026-09-18). #0411's own session (`severity: high`, `scope:
 weave`, `rules: [D017]`, READY in the queue); this file and `algorithmic_fingerprints.md` are its
 brief. The common contract is `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`. The weave's
@@ -51,10 +71,15 @@ piece for a device" (deploy-or-substitute); the sinfonia anchors are read fresh,
    "thresholds are data" clause), while `weave_dwell._REACH_SEMITONES = 12` comes from the dwell
    miner's REPORT (#0410: "303 holds") and was NEVER written to data — `tools/mine_sinfonia_dwell.py`
    has no `--write` and the slice folder holds only `weave_grammar.yaml`; the slice is stamped
-   2026-08-03 (stale) and holds none of the four measurements the finding asks for.
+   2026-08-03 (stale) and holds none of the four measurements the finding asks for. [2026-09-22:
+   "ZERO readers" no longer holds — `weave_support.py` reads it (`GRAMMAR_PATH`, `598292435`) for
+   the support role. `_TARGET_BEATS` and `_REACH_SEMITONES = 12` are still Python literals, the
+   dwell miner still has only `--db`, and the file still has no `dwell:` section.]
 6. Two further clocks live in the weave: march direction by half-bar-index parity
    (`weaver_search.py:111`), voice exchange by copy parity (`weave_episode.py:111`); plus
-   `_MAX_MARCH_COPIES = 4` and the seeded model rotation.
+   `_MAX_MARCH_COPIES = 4` and the seeded model rotation. [2026-09-22: now `weaver_search.py:130`
+   and `weave_march.py:49` — the copy parity moved into `weave_march.py` with `598292435`; both
+   still live.]
 7. The literal recapitulation has a code cause: exposition coordinates `("exp", k, breaths)` and
    development `("stmt", level, order, ...)` never meet in the novelty set, and level-0
    `statement_candidates` walks the orbit in the exposition's order.
@@ -216,6 +241,14 @@ def realize_line_in_grid(*, line: WeaveLine, grid: HarmonicGrid, seat_octave: in
 > What remains below is the **gate** — "certify what you deploy" — which would make a station whose
 > material never touches the raised degree *refuse* rather than sound natural. It is unchanged by
 > the mint and must not be assumed built.
+>
+> [Later 2026-09-22: the minor-`v` planner item is BUILT — L010 amended, a minor key area's dominant
+> raises unconditionally (`0f48e1c17`, `harmonic_planner_resolve._should_force_dominant`), and the
+> melodic 6th stepping into it is licensed by L010's checker clause (`aefeefb1b`). Bob on C/1002
+> after it: one C♯ in bars 13-17 against roughly eighteen C naturals, *"the stretch is modal and
+> unled"* — the warrant is built, the statement is this gate's. #0411's leading-tone question is
+> discharged by E011's ear exception (`4680697a4`; `algorithmic_fingerprints.md` §5.1, closing
+> paragraph). The gate is still not built.]
 
 The plan's seam slot (W3: `HarmonicSlot.seam_grade != ""`, the applied dominant `V/x` with its
 `raised_natural_pcs`) is planned and, until the mint above, never sounded, because the weave's cells

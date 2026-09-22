@@ -1,10 +1,17 @@
 # Algorithmic fingerprints — the campaign
 
-**Status: PLAN v2 + STEP 0 MEASURED (session S1, 2026-09-18).** The measurement tools are built
-and the four slices are re-mined on the 2026-09-17 corpus; §3 now carries the numbers with their
-populations, and §9 records what they refuted. **No engine code is built.** The numbers are
-PROVISIONAL until the operator declares the corpus frozen, and one ruling is owed before W3's
-prelude arm: the six cello preludes the rebuild put into the `preludes` slice (§3.0).
+**Status (2026-09-22): PARTLY BUILT, NOT complete** (the completion audit and its unblocking
+rulings are §5.1). Step 0 is measured (session S1, `b5c6baace`), re-mined on the 2026-09-21 corpus
+by #0523 (`924f55268`, `f6e59269d`); §3 carries the numbers with their populations, and §9 records
+what they refuted. **W1 + W2 are built and on `master`** (`d757106fb`, S2b `68437bdce`,
+2026-09-19) but have NOT passed their gate (§5.1 item 2). **W7** has only option 1, the stretto
+gate's tail clause (`6093bbd7f`); its re-sweep is owed and ruled to run now (§5.1 items 3–5).
+**W8** is partly built (§4 W8). **W3, W4 and W6 are not built.** **W5** is closed by #0521's
+direction ruling (`wontfix`, 2026-09-21), with residue (§4 W5). No campaign gate has run (§6: no
+genre matrix, no external re-assessment). The cello-prelude ruling is MADE (#0523, 2026-09-21: solo
+strings are excluded and the `preludes` slice is 96 works again, §3.0) and the corpus freeze was
+granted 2026-09-21 (#0405); the numbers stay PROVISIONAL only until the one rebuild still owed
+(§5.1 item 10).
 
 Seeded by the external 25/30 assessment of
 `publish/001_Duetto_G_Major_Harpsichord` (its `assessment.md`), read against that piece's `.trace`,
@@ -138,7 +145,9 @@ compass; #0407 close approach; #0417 final bass drop). The duetto's `seated_at_i
 the **lowest** clean octave in `_LIFT_SEAT_OCTAVES`, but for the LIFTED countersubject, which must
 stay above the subject — an upper-voice, duetto-only instance. The F♯1s are the bass's figuration
 inside its planned register at bars 5/17/41; which of `_compute_register`, `_assign_octaves` or the
-carrier's candidate ranking puts the band there is Step 0 item 11.
+carrier's candidate ranking puts the band there is Step 0 item 11. [2026-09-22: measured and CLOSED
+-- the certified exchange carrier's falling figure from a B2 seat; it does not reproduce on
+`master` (lowest note D2); §3.9.]
 
 **R6 — the 2-bar frames have no prizes, and it is the product, not the instrument.** From
 `provenance.json`: `4-4_2bar_bar_2v` 81,108 pairs / 4,151 invertible / **3** with a self-stretto /
@@ -167,21 +176,28 @@ detector's floor is 3 (`detect_seq.SEQ_MIN_BARS`); the grid never gives an episo
 
 **Provenance.** Four slices re-mined on the 2026-09-17 `canonical.db`
 (`load/quantise/select/pin/decorate @2.0.0@2026-09-17T15:23:02`, `interpret 3.0.0@2026-09-17`);
-every artefact below carries that stamp and states its own population and caveats. The tools are
+every artefact below states its own population and caveats. **[2026-09-22: the committed artefacts
+now carry `@2.0.0@2026-09-21T16:14:30`** — re-mined by #0523 on the rebuilt corpus (`preludes` in
+`924f55268`; `inventions`, `duetti`, `sinfonias` in `f6e59269d`); `walk_panels.yaml` carries its
+grammar's 2026-08-03 stamp. The `preludes` rows in §3.3–§3.5 below are the 2026-09-18 102-work
+reading; the artefacts now hold the 96-work one (e.g. `beat_verticals` 35 works measured, not 40;
+raw interior cadences 462, not 463) — read the artefact, not the table.] The tools are
 `tools/mine_{subject_length,entry_spacing,beat_verticals,interior_cadence,sequence_spans,episode_material,walk_panels}.py`,
 each taking `--slice` as an argument (M010) with a pure core under `src/analysis/`. The stale
 2026-08-03 figures this section used to quote are gone.
 
-**Numbers here are PROVISIONAL until the corpus is declared frozen** (the specs' §6 rule; master's
-#0474 and the cello-split's open items can rebuild the DB, and a rebuild invalidates every id-carrying
-artefact). Everything is re-runnable: one command chain plus seven tools.
+**Numbers here are PROVISIONAL until the last rebuild** (the specs' §6 rule; a rebuild invalidates
+every id-carrying artefact). The corpus freeze was granted 2026-09-21 (#0405: *"This is the CORPUS
+FREEZE ruling"*); one rebuild is still owed — the nine #0474-repaired cello movements re-split, then
+the rebuild #0473 forces — and the S1 chain re-runs after it (§5.1 item 10). Everything is
+re-runnable: one command chain plus seven tools.
 
 ### 3.0 What the regeneration itself said
 
 | slice | selected / barrable | against §2.2's expectation |
 |---|---|---|
 | `inventions` | 15 / 15 | as expected |
-| `preludes` | **102 / 102** | expected 97 / 96 — see below |
+| `preludes` | **102 / 102** | expected 97 / 96 — see below; **96 / 96 since #0523** (2026-09-21) |
 | `duetti` | 4 / 4 | as expected |
 | `sinfonias` | 15 / 15 | as expected |
 
@@ -196,7 +212,11 @@ reads `data/mined/preludes/{break_grammar,prelude_interior_cadence,prelude_journ
 **So those three files and `register_frame.yaml` were deliberately LEFT on the 2026-08-03 stamp**,
 visibly stale rather than silently contaminated, and every new artefact names the six in its
 `caveats:`. **Whether the prelude slice should exclude them is an operator ruling, owed before W3's
-prelude arm.**
+prelude arm.** [2026-09-22: RULED 2026-09-21 (#0523, `implemented`): *"EXCLUDE SOLO STRINGS"* — the
+exclusion sits in the slice descriptor, and the slice is the same 96 works as before the split
+(`924f55268`). `break_grammar.yaml` and `prelude_journey.yaml` are re-mined on the 2026-09-21 stamp;
+`prelude_interior_cadence.yaml` is still on 2026-08-03; `{preludes,inventions}/register_frame.yaml`
+hard-stopped in #0523's re-mine and is ruled regenerated (§5.1 item 9).]
 
 The mined device grammar is unmoved by the rebuild: `inventions.yaml` still states `D.modulate` 2
 (2–4), `D.pedal` 4, `D.sequence.down` 3 (21 runs, 3–5), `D.sequence.up` 3 (12 runs, 3–4), `D.solo` 1
@@ -233,6 +253,8 @@ is a stretto or a mislabelled accompanied opening, not a distance: BWV 778, 784,
   a sinfonia's subject length is not one number.
 - **`bars:` counts ONLY the onset measurements**, so the duetti's is `{1: 1, 2: 1, 8: 1}` and the
   sinfonias' is empty. Neither is fit to draw from. **W7's ruling owes which series a genre draws.**
+  [2026-09-22: answered by §5.1 item 8 — its own table where the evidence suffices, else
+  `inventions` as a proxy declared in the genre YAML.]
 
 ### 3.2 Item 2 — entries, their spacing, and where the piles actually sit
 
@@ -348,7 +370,8 @@ the 124 additions are almost all PAC at strength 5 (BWV 806 went from one interi
 measurement, not a judgement about which reading is better, and it is recorded here because
 `interior_cadence_confirmation.md` §5's mapping ("PAC is the minority; the IAC/HC pair is the
 vocabulary") was derived from the superseded mix. **W3 re-derives its grade table from the cleaned
-series here, and the six cello preludes must be ruled on first.**
+series here, and the six cello preludes must be ruled on first.** [2026-09-22: ruled — excluded,
+#0523, §3.0.]
 
 By station, on the cleaned series, the stations are not equally served: the preludes put PAC 64 /
 IAC 47 / HC 21 in the middle, PAC 21 / HC 13 / IAC 6 at the return and only PAC 8 / IAC 7 / HC 3 at
@@ -440,16 +463,25 @@ the record only: W2 stops reading the curve for devices.
 
 ### 3.9 Still owed
 
-- **Item 9** (the 2-bar frames' stretto gates, per gate) needs a `src/subject_generator` per-gate
-  tally and is run at W7's start — `fingerprints_w7_subjects.md` §2–§3, deliberately out of S1's
-  no-`src`-engine scope.
-- **Item 11** (which seat puts the duetto's bass band at F♯1) needs a compose and the register trace;
-  it is W5's first step.
-- **The operator's ruling on the six cello preludes in the `preludes` slice** (§3.0), owed before
-  W3's prelude arm, W4's prelude cells and any re-mine of `break_grammar.yaml`,
-  `prelude_journey.yaml` or `register_frame.yaml`.
-- **The corpus freeze.** Until it is declared, every number above is provisional and the slices are
-  re-mined for good afterwards.
+- **Item 9** (the 2-bar frames' stretto gates, per gate) — **ANSWERED by W7 (`6093bbd7f`,
+  2026-09-21)**: the zero was `_follower_onsets_aligned`, which refused 88.5 % / 97.2 % of the
+  1-bar / 2-bar frames' candidate delays before a vertical was judged (§4 W7, §9);
+  `tools/probe_stretto_gate.py` is the per-pass census. The sweep-side tally of
+  `fingerprints_w7_subjects.md` §2 is not built.
+- **Item 11** (which seat puts the duetto's bass band at F♯1) — still unanswered (W5 closed without
+  it); **ruled MEASURED, §5.1 item 11**: fixed if a defect, closed if it is Bach's.
+  [2026-09-22, measured (§5.1 item 11): in the published duetto G/1
+  (`publish/001_Duetto_G_Major_Harpsichord`, 2026-09-17) the F♯1 notes (MIDI 30) at bars 5, 17 and
+  41 are the second bar of three two-bar episodes realised by the certified exchange carrier: the
+  bass figure B2 F♯2 E2 B1 F♯1 falls 17 semitones in half a bar from a B2 seat. It does NOT
+  reproduce on `master` (`4680697a4`): today's duetto G/1 has its lowest note at D2 (MIDI 38).
+  Bach's floor over BWV 772-805 (`canonical.db`, `vNoteStrict`) is B1 (MIDI 35), and the Duetti's is
+  C2-D2, so the published F♯1 sat five semitones below anything Bach wrote: a defect, since
+  repaired. Item 11 is CLOSED; W5's ruling 2 is answered by §5.1 item 8.]
+- **The operator's ruling on the six cello preludes in the `preludes` slice** — **MADE 2026-09-21**
+  (#0523: excluded; §3.0).
+- **The corpus freeze** — **granted 2026-09-21** (#0405). One rebuild and the S1 re-run are still
+  owed (§5.1 item 10); until then every number above is provisional.
 
 ---
 
@@ -509,7 +541,8 @@ that is the signal, never a shorter panel.
 **Gate.** §6 matrix; blind Bob on the development of one seed per genre; Chaz reads each trace's
 walk against the grammar (a transition absent from the corpus is a defect) and the entry causes
 against the journey. **The operator's ear on whole pieces before merge** (a form redesign, not a
-correction).
+correction). [2026-09-22: superseded by §5.1 item 2 — the gate is a blind Bob read of the FORM on
+one duetto and one sinfonia; W1 has been on `master` since 2026-09-19.]
 
 **Docs (same commit).** `planner_authority.md` §9; `planner_authority_specs.md` §16.2 (the D018
 audit: the constant retired) and its L028 inventory; `planner_authority_measurements.md` §3's
@@ -645,7 +678,8 @@ three overrides are untouched.
   or "the walk gave fewer panels than the exhibition owes" is REPORTED with its journey — the
   refusal is the signal, never a shortened link or a dropped cause.
 
-**Outcome — session S2, 2026-09-19 (BUILT, uncommitted on `s/fingerprints-s2`).**
+**Outcome — session S2, 2026-09-19 (BUILT, uncommitted on `s/fingerprints-s2`).** [2026-09-22: on
+`master` since 2026-09-19 as `d757106fb`, with S2b's `68437bdce`.]
 
 Built as settled above, with ONE spec claim found false at the first compose and corrected in
 place (§9's S2 table carries it): **§4.2's `device_schedule_geometry.tile` cannot lay out a fixed
@@ -741,7 +775,8 @@ What he confirms in passing is that the FORM reads: the exposition is clear, the
 realised on.
 
 **Owed before the ear:** items 2 and 3 above; #0472's crossing gate; and Bob on the duetto and
-sinfonia once the invention is fit.
+sinfonia once the invention is fit. [2026-09-22: #0472 is `implemented` (`8dafccadb`); the gate is
+now §5.1 item 2.]
 
 **Outcome — session S2b, 2026-09-19 (the two defects that blocked the audition).**
 
@@ -872,7 +907,10 @@ which.** It spends the grid's freedom where freedom exists and refuses to degrad
 not; at bar 28 it logs that exactly one of 36 seats renders cleanly. **Every surviving paste is a
 place where the register left nothing to choose between — #0466 / W5, recorded there with this
 evidence.** Defect 3 does not close until the register authority lands, and no amount of choosing
-closes it first.
+closes it first. [2026-09-22: that direction was abandoned 2026-09-21 — #0466 `superseded` into
+#0521, #0521 `wontfix` (`03696a944`) — so this closure condition cannot be met as written. §5.1
+item 13 homes the register FUSION (Bob's item 1) on #0414; the pastes are not among its five, and
+open #0496 still points them at the closed #0466.]
 
 **What Bob raises that is new, with its owner (none of it this session's, none of it re-derived
 here):**
@@ -881,7 +919,7 @@ here):**
 |---|---|
 | *"The piece never breathes"* — no rest over a semiquaver and no interior arrival in 37 bars | **UPHELD, and it was not D017's fault.** Ruled by ear the same day: the invention is NOT a continuous genre, and D017's "light, not breaking the flow" had never been implemented. #0490 built the compliant gesture and the invention now takes carried interior arrivals |
 | the register peak is at bar 5 of 37, and the spacing runs 0–24 semitones with no principle | **W5 / #0466** — the same root as the pastes |
-| no stretto anywhere, *"at the close all but obligatory"* | **W2 / W7**: the invention line frame's ledger owed none (`stretto: optional`, `pile_floor() == 1`), which §4 W1's S5 predicted and the corpus permits. **SUPERSEDED 2026-09-22 (#0496 axis 1):** the operator re-opened exchange and mirror stretto for the invention, reversing 2026-08-16, so the genre declares a device schedule and every seed's ledger now holds the octave exchange its frame certifies; `pile_floor()` rises above 1 wherever the drawn row certifies a mirror stretto (52 of the frame's 512 committed rows). `stretto: optional` was never the gate on any of this -- `exhibition_ledger._add_self_strettos` refuses only `stretto: none`. Whether the CLOSE should owe one regardless is still W2's to answer |
+| no stretto anywhere, *"at the close all but obligatory"* | **W2 / W7**: the invention line frame's ledger owed none (`stretto: optional`, `pile_floor() == 1`), which §4 W1's S5 predicted and the corpus permits. **SUPERSEDED 2026-09-22 (#0496 axis 1):** the operator re-opened exchange and mirror stretto for the invention, reversing 2026-08-16, so the genre declares a device schedule and every seed's ledger now holds the octave exchange its frame certifies; `pile_floor()` rises above 1 wherever the drawn row certifies a mirror stretto (52 of the frame's 512 committed rows). `stretto: optional` was never the gate on any of this -- `exhibition_ledger._add_self_strettos` refuses only `stretto: none`. Whether the CLOSE should owe one regardless is still W2's to answer (decided after the W7 re-sweep, §5.1 item 7) |
 | the close DECELERATES — quavers three bars out, no prepared dominant, no 4–3, no trill | **W3** (arrivals that land) and `unified_close.md` |
 | the tonal answer's head opens on a leap and outlines a tritone where the subject stepped | the answer mutation (`543e4a29`). Bob said it in S2 too, in the same words. Not W1's, and it is his second-oldest unanswered complaint |
 | bars 15 and 30: the bass chatters 12–14 notes against 5–7 above | the episode's lead hand-off against its figuration density — **W6** |
@@ -912,11 +950,18 @@ episodes (20%) hold one voice while the other attacks.** One voice holds, the ot
 over it, the attack rate roughly halving instead of falling by four fifths. `continuous_flow` comes
 off the invention only after it lands. This is W3's neighbourhood (arrivals that land) and W6's (the
 episode that breathes); it is ahead of both in the queue now, because the ear has ruled on it.
+[2026-09-22: #0490 is `implemented` (`4a85b118f`, 2026-09-19): `invention.yaml` carries
+`continuous_flow: false` and `carry_interior_cadence: true`.]
 
 **Gate status: 1 and 2 met, 3 half-met, 4 not reached.** The checker is clean (G/1000 restored, no
 cell worse), `development_distribution_test` is green, Bob retracts the episode-material defect by
 name and refuses the seat defect. **The ear is still NOT to be asked.** The next item is not a
 parameter on anything built here: it is the register authority, which now has a bar-by-bar witness.
+[2026-09-22: the register authority is NOT the next item — its direction was abandoned 2026-09-21
+(#0521 `wontfix`, §4 W5); of what this outcome sent it, §5.1 item 13 homes the register fusion on
+#0414, and the pastes stay unowned (Defect 3 above). W1/W2's gate is now §5.1 item 2 (a blind Bob
+read of the FORM on one duetto and one sinfonia; the operator's 2026-09-19/20/22 hearings are not
+taken as it), NOT RUN as of `4680697a4`.]
 
 
 ### W2 — The peak is a build: the full certified set, each combination once, in order  *(F2)*
@@ -990,7 +1035,10 @@ same move W1 already makes for the journey: the walk is drawn with FIXED POINTS,
 owes three exchange-capable panels" is a fixed point of the same kind.
 
 `walk_development` therefore takes `min_exchange_panels: int` (0 for every genre whose ledger owes
-no exchange — the invention and the sinfonia are untouched) and draws successive walks from its
+no exchange — the invention and the sinfonia are untouched [2026-09-22: no longer the invention —
+since `2194e89a7` (#0496 axis 1) `invention.yaml` declares `deploy_exchange: [8]`, so its ledger
+owes one exchange on every seed and `development_placer` conditions its walk on it]) and draws
+successive walks from its
 ONE salted stream until one carries at least that many `EXCHANGE_DEVICES` blocks, refusing after
 `WALK_ATTEMPTS_MAX` with the grammar, the body length and the owed count named (L021 — a
 conditioned draw, never a relaxed requirement). The condition is conservative: `tile_development`
@@ -1014,6 +1062,16 @@ the conditional rate directly** — predicted 1–3 attempts typically, and a re
   tables cannot certify (W8's territory). Read fresh.
 - No `parallel_perfect`-class change is predicted by W2 (that is W4).
 
+**Outcome (status 2026-09-22).** **BUILT, on `master` since 2026-09-19** in `d757106fb` with W1 (the
+S2 and S2b outcomes under §4 W1 are W2's too), and extended since by #0505 (`e7d30977d`, the pile's
+floor conditions the walk), #0500 (`791a48f78`, a delayed entry's stretto follower completes its
+statement), #0526 (`cfaab0bf1`, the pile's stretto follower) and #0496 axis 1 (`2194e89a7`: the
+invention declares a device schedule, so its ledger owes exchange@8 on every seed and a mirror
+stretto where the drawn row certifies one — S3's invention prediction above no longer holds). **The
+gate is NOT met**: it is §5.1 item 2's blind Bob read of the form on one duetto and one sinfonia,
+not run as of `4680697a4`. The sinfonia's ledger reaches its plan, not yet its sound (W8). Whether
+the invention's close owes a stretto regardless is decided after the W7 re-sweep (§5.1 item 7).
+
 ### W3 — Arrivals that land  *(F3)*
 
 **Goal.** The listener experiences each key arrival, and a long continuous piece gets interior
@@ -1034,7 +1092,7 @@ punctuation — within D017 (light, elided, no strength-5 tells, no stamp).
   legal, the root planted by the *confirming* cadence — 2 of 26 modulations plant it at the first
   sonority) and the planning order (the grid is planned after entries). The arrival is rooted by
   (a)'s confirmation; the `chord_not_stated` warnings at arrival bars are #0467's tie-break, its own
-  finding.
+  finding [2026-09-22: #0467 is `implemented`, `fe0ea91e5`].
 - **(c) WITHDRAWN as written (2026-09-21).** `draw_chord_quality: true` for the imitative genres
   was #0384, now CLOSED `superseded`: with the opt-in forced on, invention C/Am, duetto Am and
   sinfonia Am draw **10 sevenths in 768 slots (0.013)**, all ten in the sinfonia, because every
@@ -1042,6 +1100,8 @@ punctuation — within D017 (light, elided, no strength-5 tells, no stamp).
   And #0404's regrain is itself refuted: Bach's seventh share is FLAT in span (0.463 to 0.635
   over six bands, 9791 spans), so conditioning the table on length ADDS sevenths. What is left
   is the span gate, which #0404 now owns and which is ear-gated behind the figure work.
+  [2026-09-22: #0404 closed `superseded` (`eebf0d2fd`) without carrying the span gate; §5.1 item 13
+  homes the `MIN_SEVENTH_SPAN = 3/4` gate on W3.]
 
 **Corpus ground.** §3: the duetti's cadence rows as a hypothesis, the prelude table's type mix, the
 inventions' 0–3 interior rows after #0326; Step 0 item 4.
@@ -1063,6 +1123,12 @@ comments.
 **Ruling.** None: the grading is pinned; the ear decides. (If a PAC-class interior confirmation at
 the dominant is wanted — the mined 7 % — that is his call at the audition.)
 
+**Status (2026-09-22): NOT BUILT** — no W3 deliverable is on `master`; the build spec is
+`fingerprints_w3_seams.md`. §5.1 item 1 decouples it: the IMITATIVE arm (invention, duetto,
+sinfonia) builds now, and only the prelude arm waits for the n-voice preludes' S1.0. §5.1 item 8
+answers its two cadence-table rulings; §5.1 item 13 homes two faults on it (the span gate above and
+"the close DECELERATES", §4 W1).
+
 ### W4 — Beat-level octaves get one predicate, a tier, and their own wiring  *(F4)*
 
 **Goal.** No octave→octave on consecutive beats with a passing note between, no contrary octaves,
@@ -1071,13 +1137,18 @@ no bass doubling the treble's root on strong beats beyond Bach's own rate — in
 **Mechanism.** ONE new predicate beside `is_parallel_perfect_pair` — the **metric arm**: two
 verticals a beat apart (the metre's beat, `theory.metre_beats`, per metre class) both a perfect
 octave/unison class, similar or contrary motion, intervening notes allowed. The note-to-note D013
-rule is untouched. **The wiring bill, stated:** `find_pair_parallels` gains the beat length and its
-10 callers pass it; the 10 four-pitch callers (the episode renderer's seams and the joint solve's
-boundary among them — the very seats R4 blames) get a beat-aware sibling or their own gate; the
-counterpoint solver gets a CP-SAT law beside `add_parallel_perfect`; the weaver's gate is W8's. **At
-the seats the class is PRICED, not hard**: `solver_costs_pairwise.perfect_on_strong_cost` is extended
-to the consecutive-beat class and ranked above a hidden octave; a hard veto at zero would contradict
-the ceiling and, under L030, refuse seeds Bach would have written. The checker reports a new kind
+rule is untouched. **The wiring bill is the spec's**, which corrects this paragraph and governs
+(`fingerprints_w4_octaves.md` §1, §4, §9): `find_pair_parallels` and `is_parallel_perfect_pair` are
+unchanged and a sibling `find_pair_beat_octaves` carries the class; the call sites are 10 + 9, not
+10 + 10, and the **nine** four-pitch seam callers in eight modules (the episode renderer's seams and
+`solver_pair._seam_ok`, the joint solve's boundary, among them) are left untouched and named,
+because the class is priced where candidates are RANKED; the counterpoint solver gets a CP-SAT law
+beside `add_parallel_perfect`; the weaver's gate is W8's. **At the seats the class is PRICED, not
+hard**: `perfect_on_strong_cost` is a `SolverConfig` field whose price the two live DP loops inline
+(`interval_quality_cost` is on no live path), so those two statements are rewritten in place to add
+a new `beat_octave_term` at a new `beat_octave_cost`, above a hidden octave, and the certified
+carriers' `rank_seated` sorts by the class; a hard veto at zero would contradict the ceiling and,
+under L030, refuse seeds Bach would have written. The checker reports a new kind
 (`beat_octaves`) at **warning** tier; adding a kind changes the ruled tier list (#0396: "the checker
 tiers win"; `constants_piece.py`: "promote only on an operator ruling"), so it is a ruling, and
 `checker_bach_calibration.md` §5 — which proposed an ERROR above Bach's per-movement ceiling — is
@@ -1102,6 +1173,12 @@ episode bars. No A/B (a correction with corpus ground).
 
 **Ruling.** The new kind's tier (warning) and that the seats price it rather than veto it.
 
+**Status (2026-09-22): NOT BUILT** — no W4 deliverable is on `master` (S0's T3 measurement is the
+only W4 material); the build spec is `fingerprints_w4_octaves.md`. §5.1 item 1 decouples it: the
+IMITATIVE arm builds now, and only the prelude arm waits for the n-voice preludes' S1.0. §5.1 item
+13 homes one fault on it: the bare quarter-note octave on beat four (invention C/1000 bars 4, 6,
+10, 22, 29, 33).
+
 ### W5 — Register continuity across spans  *(F5; the register-authority drain, own sessions)*
 
 **Goal.** The hands keep a plan across entry/episode seams; no span seats its register alone.
@@ -1114,7 +1191,10 @@ rejected §8). #0466 holds the design question (Bach's inter-hand spacing across
 first), #0481 the compass hold, #0407/#0417 the close. Duetto G/1 goes onto #0466 as a repro with
 Step 0 item 11's answer.
 
-**Ruling.** None here; #0466 is queued and that campaign doc governs.
+**Ruling.** None here; #0466 is queued and that campaign doc governs. [2026-09-22: #0466 is closed
+`superseded` into #0521, and #0521 `wontfix` on the operator's direction ruling of 2026-09-21
+(`03696a944`): the plan-governed entry seat is dropped from the imitative path, so the Mechanism
+above no longer stands there. Status at the end of this section.]
 
 **State, 2026-09-21 — the PLAN side landed; the seat still does not read it.** #0466's second
 question is answered: the invention's register script is drawn, solved, validated and traced, and
@@ -1150,7 +1230,8 @@ first time (`tools/probe_hand_gap.py` against the slice's own `gap_q`) -- but **
 not rank the two candidates**: on the two statistics master misses by most, p90 and the spread,
 the plan-seated build is the closer of the two (+1.1 and -0.3 against -1.8 and -1.4). Closing a
 1-2 semitone gap on a mined statistic is "chasing statistics, not nice music", so #0521 is now
-`assignee: operator` for the direction ruling. And what Bob hears as a gulf is the LINES --
+`assignee: operator` for the direction ruling [2026-09-22: ruled the same day — #0521 closed
+`wontfix`, `03696a944`]. And what Bob hears as a gulf is the LINES --
 *"the two hands are being written against a shared chord rather than against each other"* --
 which is W7's.
 
@@ -1161,13 +1242,31 @@ from `driver_spans.planned_stamp_pitches` — the adjacent entry and cadence spe
 not the DP chain (which covers no duetto and no cadence) — so an episode's window is statable at
 plan time and no note moved. The rest of **#0515** is the band's own width, which this does not
 touch: the share of episode notes outside the planned band is 21% before and after, because the
-band is not what the carrier follows. **#0516 is NOT one of them any more** —
-closed `wontfix` 2026-09-21: the three apexes one hand carries (the arc's 78, the instrument's
-tessitura 84, the frame's drawn 85) are three JOBS and must not be unified, the drawn apex is
-already bounded by the compass, and the six residual 1-semitone breaches are a marginal edge on a
-mined number whose ceiling-or-target ruling belongs to S7.
+band is not what the carrier follows. [2026-09-22: #0515 closed `superseded` (`0f48e1c17`).]
+**#0516 is NOT one of them any more** — closed `wontfix` 2026-09-21: the three apexes one hand
+carries (the arc's 78, the instrument's tessitura 84, the frame's drawn 85) are three JOBS and
+must not be unified, the drawn apex is already bounded by the compass, and the six residual
+1-semitone breaches are a marginal edge on a mined number whose ceiling-or-target ruling belongs
+to S7.
 The S4 pre-code analysis W5 owes — what `_search_anchor_grid` buys besides register — is done and
 recorded in #0466.
+
+**Status (2026-09-22): CLOSED by the direction ruling, with residue.** The plan side landed (#0514,
+#0517, #0518 — all `implemented` — and #0515's first half, above). The entry seat reading the plan
+was built, moved every hand-gap quantile 2-3 semitones WIDER where master already matches Bach's
+`gap_q`, and was discarded with the direction (#0521 `wontfix`; the branch survives as
+`rescue/0520-entryseat`, §8). Residue: Step 0 item 11 (the duetto's F♯1) is ruled MEASURED (§5.1
+item 11); spec ruling 2 (a duetto register slice) is answered by §5.1 item 8; the register fusion
+Bob named in S2 is homed on #0414 (§5.1 item 13); W1's Defect 3 (the pastes) has no owner (§4 W1);
+the two `register_frame.yaml` hard stops of #0523 are ruled regenerated (§5.1 item 9).
+[2026-09-22, measured (§5.1 item 11): in the published duetto G/1
+(`publish/001_Duetto_G_Major_Harpsichord`, 2026-09-17) the F♯1 notes (MIDI 30) at bars 5, 17 and 41
+are the second bar of three two-bar episodes realised by the certified exchange carrier: the bass
+figure B2 F♯2 E2 B1 F♯1 falls 17 semitones in half a bar from a B2 seat. It does NOT reproduce on
+`master` (`4680697a4`): today's duetto G/1 has its lowest note at D2 (MIDI 38). Bach's floor over
+BWV 772-805 (`canonical.db`, `vNoteStrict`) is B1 (MIDI 35), and the Duetti's is C2-D2, so the
+published F♯1 sat five semitones below anything Bach wrote: a defect, since repaired. Item 11 is
+CLOSED; W5's ruling 2 is answered by §5.1 item 8.]
 
 ### W6 — The episode alphabet, and one episode that breathes  *(F7; after W7)*
 
@@ -1198,11 +1297,20 @@ whole pieces before merge.
 
 **Ruling.** Whether the suspension-chain episode is wanted (ear).
 
+**Status (2026-09-22): NOT BUILT**, save two sub-parts absorbed elsewhere and on `master`: the source
+chosen by the walked device, then by the gap's seams (W1 `d757106fb`, S2b `68437bdce`), and the
+honest fill (#0499, `a001d03e6`). The build spec is `fingerprints_w6_episodes.md`. The Bob form pass
+of §5.1 item 2 discharges its prerequisite "the ear has heard S2"; §5.1 item 6 approves #0496 axis 3
+(the broken-chord carrier only where the grid chord would go unstated), and W6's §5.2 is reconciled
+to it when W6 is built.
+
 ### W7 — The subject frame  *(F6; ruling first)*
 
 **Goal.** A subject with a fingerprint for every imitative genre: the length drawn from the genre's
-corpus twin (the invention draws 1 or 2 at Bach's 4:2; the duetto and sinfonia are fixed at 1), and a
-2-bar row that certifies the devices the genre exhibits.
+corpus twin (the invention draws 1 or 2 at Bach's 4:2; the duetto and sinfonia are pinned at 1
+today, and the standing rule — §5, W7 option 2 — has every imitative genre draw from its slice, or
+from `inventions` as a proxy declared in its genre YAML where its own evidence does not suffice,
+§5.1 item 8), and a 2-bar row that certifies the devices the genre exhibits.
 
 **The fact (R6) -- MEASURED AND ROOT-CAUSED 2026-09-21; the mechanism stated here was WRONG.**
 Every 2-bar frame held 0 prizes, and it was not the double gate, not the offset grid, not the
@@ -1272,7 +1380,8 @@ Recommendation: 1 then 2, and every imitative genre draws its subject length fro
 `brief_resolver_subject_length` (L029 registry field), as the invention does.
 
 **Gate.** Subjects are ear-chosen: the operator's blind ranking of prize demos
-(`sg_engaging_subjects_solution.md`).
+(`sg_engaging_subjects_solution.md`). [2026-09-22: superseded by §5.1 item 4 — Bob ranks the demos,
+across inventions and duetti; the operator receives the winners' renders.]
 
 **Docs.** `bicinium_genre.md` §2.3 is already stale (it says the 2-bar frame carries 16 grails and
 the duetto draws `prize_C_65_00`); `subjects/_readme.md`; `counterpoint_solver_legal_set.md` (the live
@@ -1280,13 +1389,32 @@ subject authority); `duetto.yaml`.
 
 **Ruling.** Which option; the rung per frame.
 
+**Status (2026-09-22): PARTLY BUILT.** Option 1 is built (`6093bbd7f`), and the certifier has
+changed four further times since the manifests were swept (#0509, #0511, #0519, #0500). None of it moves a
+composed note yet:
+compose reads the six `subject_prizes.yaml` manifests, all still dated `fd28ee68f` (2026-09-17),
+and they diverge from the live certifier by **1,546 offsets** (1,448 gained, 98 lost;
+`workflow/todo.md`). **Ruled 2026-09-22:** the certifier's parallel-unison admission (duetto G/1007
+bar 23) is fixed first (§5.1 item 5), then the six-frame re-sweep runs NOW, not after W4 (§5.1
+item 3), and Bob ranks its demos (§5.1 item 4). Not built: option 2 (the rung per length), the
+duetto's and sinfonia's length draw (its series answered by §5.1 item 8), and *Owed next* (2) and
+(3) above.
+
 ### W8 — The weave sounds the plan  *(the sinfonia's arm; #0411)*
 
-W1–W3 reach the sinfonia's plan; #0411 records that the weave transports the triple diatonically and
-the planned journey never sounds, and the weaver gates only at hard kinds, so W3's pivots and W4's
+W1–W3 reach the sinfonia's plan; #0411 recorded that the weave transports the triple diatonically and
+the planned journey never sounded, and the weaver gates only at hard kinds, so W3's pivots and W4's
 class do not reach its sound. This is #0411's own campaign (READY, high, in the queue): the woven
 body must realise the planned grid and seams, and its gate must read the new kind. Not designed
-here; named so the matrix's sinfonia cells are honest.
+here — its build spec is `docs/Tier4_Specs/fingerprints_w8_weave.md`; named so the matrix's sinfonia
+cells are honest.
+
+**Status (2026-09-22): PARTLY BUILT; #0411 OPEN.** On `master`: the spec's §3 station key
+(`2cf1743b8`: each woven block is a real transposition to its station's key), the mint half of §4
+(`c00b37ed9`: the weave reads the planner's alteration channel), and the planner/law work that mint
+needed — L010's minor-dominant v half (`0f48e1c17`) and its melodic-6th clause (`aefeefb1b`). Not
+built: §2 (the sinfonias' Step 0), §4's stated-pivot gate, §5 (the plan-keyed march), §6 (the
+recapitulation) and §7 (the gate reading the grid).
 
 ---
 
@@ -1315,6 +1443,68 @@ heard W1/W2; W7 option 1 then option 2 as the standing rule, with every imitativ
 subject length from its slice; Step 0 grammars promoted only after the operator has seen the
 mine's numbers; W3(c) WITHDRAWN 2026-09-21 (see the item above), so nothing is owed on it.
 
+### 5.1 · RULED 2026-09-22 — the unblocking rulings (operator, on a completion audit)
+
+A read-only audit of every item against its spec, `master` (`4680697a4`), the findings and
+`todo.md` found the campaign NOT complete: W1/W2 built but not past their gate; W3, W4, W6 not
+built; W7 only its tail-clause relaxation (`6093bbd7f`); W8 partly built; W5 closed by the #0521
+direction ruling with residue; no campaign gate run. The operator ruled on everything that held it,
+each as recommended:
+
+1. **Decouple W3 and W4 from the n-voice preludes.** Each builds its IMITATIVE arm (invention,
+   duetto, sinfonia) now; only its PRELUDE arm waits for the n-voice preludes' S1.0 (which has no
+   branch and no session). This replaces the index order that held all of S3/S4 behind S1.0.
+2. **W1/W2's gate is a blind Bob read of the FORM**, on one duetto and one sinfonia: do the
+   development's entries fall well, and does the peak build? A pass meets the gate; faults another
+   item owns (subject, register, episodes, #0411) do not count against it. That pass also discharges
+   W6's prerequisite "the ear has heard S2". The operator's 2026-09-19/20/22 hearings are NOT taken
+   as the gate (the 09-20 Scarborough piece is the degenerate all-ground shape and never exercised W1).
+3. **W7's six-frame re-sweep runs NOW**, not after W4. If W4 later moves the solver's legal set, a
+   second sweep is accepted; its ear cost is paid only if prizes move.
+4. **Bob ranks the W7 demos** (the 2026-09-21 delegation), across inventions and duetti; the operator
+   receives the winners' renders. This replaces the spec's "operator's blind ranking".
+5. **The stretto certifier's parallel-unison admission is FIXED before the re-sweep** (duetto G/1007
+   bar 23, `mirror_stretto@3/8`: B3/B3 then D4/D4 once the follower sounds complete; recorded in
+   `todo.md`). Fix, not file: the re-sweep then runs once, on a correct certifier.
+6. **#0496 axis 3 — approved.** The broken-chord carrier is offered only where the rep's ordinary
+   realisation would leave the grid chord unstated — the fault it was built for (#0314) — instead of
+   whenever the texture is two-voice (`render_repetition.py`'s gate). The cascade inverts. It
+   replaces behaviour, and that is ruled; Bob is the gate and no share is a target. W6 §5.2 (the
+   release carrier tried FIRST) is reconciled to it when W6 is built.
+7. **Whether the invention's CLOSE owes a stretto is decided AFTER the re-sweep**, on how many rows
+   of the invention frame then certify one (52 of 512 today). Nothing waits on it meanwhile.
+8. **Thin genres — a standing rule.** A genre draws its OWN mined table where its evidence suffices,
+   and otherwise borrows the `inventions` table as a proxy DECLARED in its genre YAML. "Suffices" is a
+   design bound the building session states with its rationale. This one rule answers §5 item 5
+   (duetti/sinfonias device grammars), W3's two cadence-table rulings, W7 §6's length series
+   (duetti `{1: 1, 2: 1, 8: 1}`, sinfonias empty — §3.1), and W5's ruling 2 (a duetto register slice).
+9. **The three #0523 HARD-STOP artefacts are regenerated** on the rebuilt corpus —
+   `data/mined/inventions/register_frame.yaml`, `data/mined/preludes/register_frame.yaml`,
+   `data/mined/sinfonias/weave_grammar.yaml`, all read live at compose time — and Bob gates the
+   pieces before commit.
+10. **The last rebuild (#0474, #0473).** A session stages the nine re-split cello movements; the
+    operator swaps them into his folder by hand; the session then runs the one rebuild #0473 forces
+    and re-runs the S1 chain, after which §3's numbers stop being PROVISIONAL. The freeze itself was
+    granted 2026-09-21 (#0405: *"This is the CORPUS FREEZE ruling"*).
+11. **W5's Step 0 item 11 is MEASURED**: which decision seats duetto G/1's bass at F♯1 (bars 5, 17,
+    41). Fixed if it is a defect, closed if it is Bach's. W5's ruling 2 is answered by item 8.
+    [Done the same night: a defect, already repaired on `master`; CLOSED, §3.9.]
+12. **#0414's anchor seam may be built** in `counterpoint.arpeggiate`: at a rep joint, register
+    continuity wins over full chord statement when the figure is truncated. Bob gates. (The
+    2026-09-22 instruction was to stop only if the fix had to give the DP the figure; it does not.)
+13. **The five unowned faults are homed**, so none is lost and none is filed: the bare quarter-note
+    octave on beat four (invention C/1000 bars 4, 6, 10, 22, 29, 33; #0496 "unowned") → **W4**; the
+    duetto's isolated single-bar repeat shape (#0496 §3) → **#0496 axis 3**; the register fusion
+    Bob named in S2 (§4 W1) → **#0414**; the `MIN_SEVENTH_SPAN = 3/4` span gate left ownerless by
+    #0404's closure → **W3**; "the close DECELERATES" (§4 W1's S2b table) → **W3** and
+    `unified_close.md`.
+14. **Order:** the certifier fix and the W7 re-sweep (items 5, 3, 4) go FIRST. The rest is not ruled.
+
+Also ruled the same day and already on `master`: E011's ear exception (`4680697a4`), which discharges
+#0411's leading-tone question. The rulings above that touch open findings (#0496 items 6 and 13,
+#0414 items 12 and 13, #0411) are recorded HERE; a parallel drain session was working those findings
+when they were given, so it carries them into the findings.
+
 ---
 
 ## 6 · Gates, the genre matrix, and the re-assessment
@@ -1337,6 +1527,8 @@ mine's numbers; W3(c) WITHDRAWN 2026-09-21 (see the item above), so nothing is o
   form, the arrival rhetoric or the texture: they are **ear-gated on whole pieces before merge**
   (invention, sinfonia, duetto, prelude — not dances), per the standing "don't merge ear-gated
   texture changes" and `register_authority.md` §10 ("Bob-approved is not ear-approved").
+  [2026-09-22: the operator delegated the ear to Bob on 2026-09-21 (CLAUDE.md, *Pipeline and
+  Evaluation* step 4); W1/W2 merged 2026-09-19 and their gate is now §5.1 item 2.]
 - **The external ruler**: re-publish duetto G/1 through the publish procedure (`runbook.md` §4) and
   re-run the same external assessment on the republished bundle (same rubric, same three files:
   `.trace`, `.note`, `.brief`) after W4 and after W7. Seed 1 stays the reference. The operator's ear
@@ -1364,8 +1556,11 @@ Reference compose (from a checkout root):
 - **No new curve.** The arc's `f(bar / total_bars)` is named as debt and left; devices stop reading
   it.
 - **No longer pieces, no per-genre branch.** Lengths stay as ruled; one engine (A002).
-- **No interior stamp.** `plan_cadences` stays zeroed; every confirmation is a grid inflection the
-  running figure carries (D017).
+- **No interior stamp.** `plan_cadences` stays zeroed for the continuous genres; every confirmation
+  is a grid inflection the running figure carries (D017). The invention left that class on
+  2026-09-19 (#0490, `implemented`, `4a85b118f`: `invention.yaml` `continuous_flow: false`,
+  `carry_interior_cadence: true`), so it plans interior arrivals — carried by the running surface
+  (the carried family, `cadence_select.CARRIED_FAMILY`), never stamped.
 - **The dances' own instance of F1** (the operator's 2026-06-23 verdict: "all cut from the same
   harmonic and rhythmical model") is the same disease at the harmonic-progression level and is
   **out of this pass by the plan's own scoping**: the operator's 2026-09-15 remark that dances were
@@ -1384,12 +1579,25 @@ Reference compose (from a checkout root):
   takes W3; `register_authority.md` takes W5; #0411 takes W8.
 - Sessions: Step 0 (1–2, main checkout for the mines) → W1 + W2 (1–2, one worktree, they share the
   walk) → W3 (1) → W4 (1, may run beside W3) → W7 (the sweep any time; the draw rule after the ruling)
-  → W6 (1–2). W5 is #0466's own drain; W8 is #0411's. Each session ends at a clean state — tests
-  green, pipeline read, outstanding list empty — then asks to commit.
-- Findings kept current in the session that touches them (`way_of_working.md`): #0466 (duetto repro
-  + Step 0 item 11), #0467 (W3's pointer), #0381 (its scope is `RootPin`), #0411 (W8), #0481 / #0407 /
-  #0417 (W5), #0346's anchor note (superseded by "read fresh"). New findings only for work that
-  deserves its own session.
+  → W6 (1–2). W5 was #0466's own drain (closed 2026-09-21, §4 W5); W8 is #0411's. Each session
+  ends at a clean state — tests green, pipeline read, outstanding list empty — then asks to commit.
+  [2026-09-22: the certifier fix and the W7 re-sweep go FIRST (§5.1 items 5, 3, 14).]
+- Findings kept current in the session that touches them (`way_of_working.md`). **Open** as of
+  `4680697a4`: #0411 (W8), #0496 (W2's ledger, W6's carrier cascade — axis 3 approved, §5.1
+  item 6 — and W7's re-sweep), #0414 (the rep-joint anchor seam, §5.1 item 12, and the register
+  fusion homed there by §5.1 item 13). **Closed** since this list was first written: #0466
+  `superseded` (into #0521, `wontfix`); #0467, #0381, #0481 and #0346 `implemented`; #0407 and
+  #0417 `superseded`. New findings only for work that deserves its own session.
+- **Rescue branches — unmerged, NOT on `master`; the finding files named here exist on no other
+  ref.**
+  `rescue/0520-entryseat` (`0f499e8b1`) is W5's built-and-discarded entry seat plus the #0520
+  finding file master cites (`register_authority.md`, the 2026-09-21 logs); its sibling
+  `rescue/0520-entryseat-earlier` (`a154d7300`) is an earlier tip carrying the same finding file.
+  `rescue/w7-alignment-gate-stash` (`91cec0409`, a stash of `s/w7-subject-frame`) holds the unfiled
+  alignment-gate analysis behind W7 option 1 — drafted as
+  `0522-the-alignment-gate-refuses-97-percent-of-two-bar-stretto-delays.md` in its untracked-files
+  parent `4fe568e8f` — which code cited as `#0522` until 2026-09-22; master's own #0522 is an
+  unrelated archived finding.
 
 ---
 
@@ -1397,7 +1605,7 @@ Reference compose (from a checkout root):
 
 | v1 claim | Verdict | Correction in v2 |
 |---|---|---|
-| A metric arm on `find_pair_parallels` reaches every seat "with no new wiring" | REFUTED | 10 + 10 call sites, no metre parameter, a CP-SAT re-encoding, a separate weave gate — the bill is in W4; the class is priced at seats, not hard |
+| A metric arm on `find_pair_parallels` reaches every seat "with no new wiring" | REFUTED | 10 + 10 call sites [2026-09-22: 10 + 9 per `fingerprints_w4_octaves.md` §9], no metre parameter, a CP-SAT re-encoding, a separate weave gate — the bill is in W4; the class is priced at seats, not hard |
 | `seated_at_interval`'s "lowest octave" causes the F♯1 bass | REFUTED | that seat lifts the upper voice; the general seat is `_assign_octaves` over `_compute_register`; the cause is Step 0 item 11 |
 | Bach's inter-entry gaps are "bimodal, never periodic" | REFUTED | a 0.5–3-bar plateau with a tail; BWV 773 and BWV 803's blocks run periods; the D018 target is "no period shared across seeds" |
 | Per-movement gap figures | WEAKENED | v1 quoted whole notes as bars for 3/8 and 12/8 pieces; v2 states bars by metre, and the mined slice is stale (regenerate first) |
@@ -1487,40 +1695,51 @@ slug; master's #0485 is a mix finding and the integrator renumbers).
 
 | Session | Item | Settle first (into this doc) |
 |---|---|---|
-| S1 | Step 0 | **DONE 2026-09-18.** Seven tools under `tools/` (slice as an argument), eight shared modules under `src/analysis/` and `src/theory/`, their outputs committed under `data/mined/<slice>/` with provenance, and items 1–8 and 10 written into §3 with their populations and caveats. The pile / link / stretch definition is the subject-relative one; the entry population is `exact` by the hand-check, with `all` always written beside it. Items 9 and 11 stay with W7 and W5. Every number is PROVISIONAL until the corpus freeze, and §9 records the five claims the measurements refuted. |
-| S2 | W1 + W2 | the fixed-point conditioning of `walk_schedule` and the journey reconciliation (a design, new); the entry-cause law and its data shape; the exhibition ledger's shape on `DeviceSchedule`; the retirement list (the constant, the three clocks, the interleave) and what replaces each in the same commit; predictions per matrix cell derived from Step 0 item 7. |
-| S3 | W3 | the grade table per genre from Step 0 item 4; which proto carries the approach in duple metres under B3; the annotation labels; the misattribution fix. |
-| S4 | W4 | the predicate's signature (beat length per metre class); the bill per call site (10 note-list sites, 10 four-pitch sites, the CP-SAT law); the cost term; the kind and tier entries; authored must-reject fixtures. |
-| S5 | W7 | Step 0 item 9's gate numbers → the criteria decision; the rung declaration per frame; the length draw through `brief_resolver_subject_length`; the blind ranking of demos. |
-| S6 | W6 | after W7: the source choice by device; the suspension-chain episode carrier's design; the follower-transform reading from Step 0 item 6. |
-| — | W5, W8 | #0466's and #0411's own sessions, this doc as their brief. |
+| S1 | Step 0 | **DONE** (`b5c6baace`, 2026-09-19). Seven tools under `tools/` (slice as an argument), eight shared modules under `src/analysis/` and `src/theory/`, their outputs committed under `data/mined/<slice>/` with provenance, and items 1–8 and 10 written into §3 with their populations and caveats. The pile / link / stretch definition is the subject-relative one; the entry population is `exact` by the hand-check, with `all` always written beside it. Items 9 and 11 stay with W7 and W5. Every number is PROVISIONAL until the corpus freeze, and §9 records the five claims the measurements refuted. [2026-09-22: re-mined on the 2026-09-21 corpus (#0523); item 9 answered by W7, item 11 measured and CLOSED (§5.1 item 11, §3.9); the freeze is granted and the numbers stay PROVISIONAL only until the last rebuild and the S1 re-run (§5.1 item 10).] |
+| S2 | W1 + W2 | **BUILT, on `master` 2026-09-19** (`d757106fb`, S2b `68437bdce`); gate NOT met (§5.1 item 2). Settled first: the fixed-point conditioning of `walk_schedule` and the journey reconciliation (a design, new); the entry-cause law and its data shape; the exhibition ledger's shape on `DeviceSchedule`; the retirement list (the constant, the three clocks, the interleave) and what replaces each in the same commit; predictions per matrix cell derived from Step 0 item 7. |
+| S3 | W3 | **NOT BUILT**; the imitative arm builds now, the prelude arm after S1.0 (§5.1 item 1). Settle first: the grade table per genre from Step 0 item 4; which proto carries the approach in duple metres under B3; the annotation labels; the misattribution fix. |
+| S4 | W4 | **NOT BUILT**; the imitative arm builds now, the prelude arm after S1.0 (§5.1 item 1). Settle first: the predicate's signature (beat length per metre class); the bill per call site (10 note-list sites, 9 four-pitch sites left untouched per `fingerprints_w4_octaves.md` §1, the CP-SAT law); the cost term; the kind and tier entries; authored must-reject fixtures. |
+| S5 | W7 | **PARTLY BUILT**: option 1 (`6093bbd7f`); the re-sweep runs NOW, after the certifier fix, and Bob ranks the demos (§5.1 items 3–5). Settle first: Step 0 item 9's gate numbers → the criteria decision; the rung declaration per frame; the length draw through `brief_resolver_subject_length`; the blind ranking of demos. |
+| S6 | W6 | **NOT BUILT** (two sub-parts absorbed, §4 W6). Settle first, after W7: the source choice by device; the suspension-chain episode carrier's design; the follower-transform reading from Step 0 item 6. |
+| — | W5, W8 | #0466's and #0411's own sessions, this doc as their brief. **W5 CLOSED** by #0521's direction ruling (`wontfix`, 2026-09-21), with residue (§4 W5); **W8 PARTLY BUILT**, #0411 open (§4 W8). |
 
 **The two parallel campaigns, and where they touch this one.**
 
-- **N-voice preludes** (`s/prelude-voices`, `docs/Tier3_Design/prelude_voices.md`; S0's N=2 census in
-  progress, then S1.0, a restatement predicted note-identical for every consumer, against P4
-  baselines the operator approved by ear on 2026-09-17). It rebuilds the prelude family's realizer
+- **N-voice preludes** (`docs/Tier3_Design/prelude_voices.md`; S0's corpus half is on `master` via
+  `759db5fcb` (2026-09-21), and S0's N=2 census half, then S1.0, are next — **no branch, worktree
+  or session is on it** as of 2026-09-22, and `s/prelude-voices` no longer exists. S1.0 is a
+  restatement predicted note-identical for every consumer, against P4 baselines the operator
+  approved by ear on 2026-09-17). It rebuilds the prelude family's realizer
   (`realizer/spun_*`), its register seats (`register/skeleton`, `seat_window`, the ladder) and its
   plan data. **Touches W3's prelude arm** (the seam pass re-stamps the prelude's whole-bar proto, and
   any note change at a seam moves the referent S1.0 must hold), **W4** (the metric predicate's seats
   in `spun_*` and `gait_*` are the modules it is restructuring; and a predicate written after it is
-  written once for N voice pairs), and **W5** (the same seats). **Rule: W3's prelude arm, W4 and W5
-  start only after S1.0 is on `master`.** W1, W2, W6, W7 and W8 do not touch its files.
-- **Cello prelude** (`solo_line`; S4a on `master` at `c55fcb10`; S4b block/apex, S4c sevenths,
-  S3c, S5 and S6 owed). One voice, no pairs: no overlap with W1/W2/W4's seats/W6/W7. **Its corpus
-  work is the shared surface**: the 2026-09-17 `canonical.db` rebuild is the cello-suite split, which
-  is what moved the movement ids and staled every mined slice (that branch's finding
+  written once for N voice pairs), and **W5** (the same seats). **Rule: W3's and W4's PRELUDE arms
+  start only after S1.0 is on `master`; their imitative arms build now (§5.1 item 1). W5 is closed
+  (§4 W5).** W1, W2, W6, W7 and W8 do not touch its files.
+- **Cello prelude** (`solo_line`; `cello_prelude.md` §8.9's stages, S4a on `master` at `c55fcb10`,
+  and the R10 rules layer's own build order, `cello_prelude_rules_layer.md` §7, each name an S5:
+  §8.9's is *the checker*, the rules layer's is *restore the pooled surface*). One voice, no
+  pairs: no overlap with W1/W2/W4's seats/W6/W7. **Its corpus work is the shared surface**: the
+  2026-09-17 `canonical.db` rebuild is the cello-suite split, which is what moved the movement ids
+  and staled every mined slice (that branch's finding
   `staged-mined-slices-address-pre-cello-split-movement-ids`, its #0484, names it for the nvoice
   slices too), and #0474 (cello dance sections off the bar grid) may rebuild it again. **Rule: Step 0
   writes its tools now against the current DB, but its numbers are final — and the slices are
   regenerated for good — only once the corpus is declared frozen** (the split's open items resolved
-  or the operator ruling the DB stable). S5 touches the checker: W4's kind is added after S5 lands, or
-  in one session with it.
+  or the operator ruling the DB stable). [2026-09-22: the freeze was granted 2026-09-21 (#0405) and
+  #0474 is `implemented`; the one rebuild still owed is §5.1 item 10.] §8.9's S5 (the checker)
+  touches the checker: W4's kind is added after it lands, or in one session with it; of it, only
+  #0491's repeat-run law (`004006ba3`) is on `master` (an ungated WIP salvage; its commit reads
+  'NOT gated, do not merge'; #0491 open).
 
 **Order, therefore.** Now, in parallel with both campaigns: Step 0's tools and provisional numbers;
 W1 + W2 (imitative planner only); W7's sweeps and gate measurement (subject library only); W8 as
 #0411's session. After S1.0 lands and the corpus is frozen: Step 0's final numbers, then W3, W4, W5.
-W6 last. The external re-assessment of duetto G/1 runs after W4 and again after W7.
+W6 last. The external re-assessment of duetto G/1 runs after W4 and again after W7. [2026-09-22,
+§5.1: W7's re-sweep running now is consistent with this (item 3) and goes FIRST, after the
+certifier fix (items 5, 14); W3's and W4's imitative arms no longer wait for S1.0 (item 1); W5 is
+closed; Step 0's final numbers follow the last rebuild (item 10). Neither re-assessment has run.]
 
 **The build specs (2026-09-18).** Sessions are sequential (operator ruling); each item has a Tier-4
 spec — `fingerprints_s0_measure.md`, `fingerprints_w1_form.md`, `fingerprints_w2_devices.md`,

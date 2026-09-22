@@ -1,8 +1,15 @@
 # Spec: fingerprints W6 — the episode alphabet, and one episode that breathes
 
-**Status:** Specification, nothing built (2026-09-18). Session S6, the LAST of the campaign: after W7
-(the tail zones are unviable on a 1-bar subject) and after the ear has heard W1/W2. The common contract
-is `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`.
+**Status (2026-09-22):** NOT BUILT, save two sub-parts absorbed elsewhere and on `master`: the
+skeleton source chosen by the walked device, then by the gap's two seams (W1 `d757106fb`, S2b
+`68437bdce`, 2026-09-19; §2 records it), and "the fill made honest" (#0499, `a001d03e6`,
+2026-09-21; item 5 below and §4 record it). None of §2's CS-led sources, §3's sequence draw, §4's
+release augment, §5's carrier and ladder, §6's follower rule, §7's invariants or §8's tests is on
+`master` (`4680697a4`). Session S6, the LAST of the campaign: after W7 and after the W1/W2 gate — a
+blind Bob read of the form, which discharges "the ear has heard W1/W2"
+(`algorithmic_fingerprints.md` §5.1 item 2). Original status: specification, nothing built
+(2026-09-18); its reason for following W7, "the tail zones are unviable on a 1-bar subject", is
+qualified by #0496 (see Prerequisites). The common contract is `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`.
 
 **Rulings (2026-09-18, approved):** the suspension-chain / held-note release episode is wanted — yes,
 last, ear-gated on whole pieces before merge. The follower transform schedule stays mirrored (the
@@ -27,16 +34,27 @@ last, ear-gated on whole pieces before merge. The follower transform schedule st
    gone; `_max_planned` replaces it as an UPPER bound on the advance and its only job is to size the
    count so the statements cannot overrun. Augment can be widened without re-opening this.
 6. Step 0 item 6's data is not in hand until S0's T6 (`episode_material.yaml`) is promoted.
+   [2026-09-22: in hand — `data/mined/{inventions,duetti}/episode_material.yaml` on `master` since
+   `b5c6baace`, re-mined `f6e59269d`; PROVISIONAL until `algorithmic_fingerprints.md` §5.1 item 10's
+   last rebuild. Its reading (charter §3.6): Bach mirrors 8.3 % of invention and 0.9 % of duetto
+   episode bars, below §6's one half; the 2026-09-15 ruling owes a re-reading, not ruled in §5.1.]
 
 **Responsibility:** (1) the CS-led skeleton sources and their place in W1's preference lists; (2) a
 `D.sequence` panel that is a real 3–5-bar sequence (a drawn diatonic interval, the drift cap kept);
 (3) augment admitted on the RELEASE for every imitative genre, the fill made honest; (4) ONE
 suspension-chain release carrier, placed per piece at the corpus rate, seated in the carrier ladder;
-(5) the follower-transform reading from T6; tests, docs, #0381 kept honest.
+(5) the follower-transform reading from T6; tests, docs, #0381 kept honest. [2026-09-22: charter
+§3.6 reading 2 homes a diatonic matcher on W6 ('a diatonic matcher is W6's to specify': T6 matches
+exact semitone intervals, so its `free` share is an upper bound); this spec does not yet carry it.]
 
 **Prerequisites:** W1 (`EpisodeSpec.device`, `skeleton_for`, `lead_for_gap`, the causes and stations),
 W2 (the ledger), W7 (2-bar subjects reach the duetto; the tail zones are viable), S0 T5/T6 promoted,
 the corpus frozen. W4 landed (the carrier's seat ranking reads `find_pair_beat_octaves`).
+[2026-09-22: W1/W2 are on `master` (`d757106fb`, `68437bdce`). Zone poverty is per ROW, not
+universal on 1-bar subjects: #0496 measured invention C/1000's drawn 1-bar row with all four zones
+viable (3 materials); the poverty lies in the 1-bar two-voice frames (10 of 33 and 8 of 13 prizes
+give one material) and in no 2-bar frame. The freeze was granted 2026-09-21 (#0405); the last rebuild is
+owed (`algorithmic_fingerprints.md` §5.1 item 10).]
 
 **Depends on:** `episode.episode_planner_skeleton`, `.episode_planner_zone`, `.episode_planner_build`,
 `.episode_planner_schedule`, `.episode_planner_transposition`, `.rhythm_transform_*`,
@@ -205,7 +223,9 @@ per-episode flag, the rate at which one of Bach's episodes carries a held voice;
 episode's `release` field (§4) is `"suspension_chain"` (else `"plain"`), its lead voice is
 `layout.top` (the suspending voice is the upper; a bass suspension is not this carrier), and its
 progression is the chain's own: a STEPWISE root line whose direction is drawn from T6's pooled
-`held_bass_steps` histogram (the bass's diatonic step under a held voice — S0 §4.6 records it; an
+`held_bass_steps` histogram (the bass's motion under a held voice, in SIGNED SEMITONES — not
+diatonic steps, since the core is not given the local key: the artefact's own caveat and
+`algorithmic_fingerprints.md` §3.6; unit corrected here 2026-09-22 — S0 §4.6 records it; an
 absent or empty histogram is a stop, never a guessed direction), supplied to
 `assign_episode_progressions` as that episode's fixed progression (a new keyword `fixed: dict[int,
 tuple[int, ...]]`, index → progression; the grid builder's L021 assert unchanged). Restricted to
@@ -225,6 +245,12 @@ texture whose slots are frame-diatonic, which a stepwise diatonic release progre
 carrier placed after it would never be reached and §9's prediction could not hold. On any other
 episode the suspension step does not run. The function shrinks; the decline record is unchanged;
 `reject_infeasible_rep` names the new path.
+
+> [2026-09-22: `algorithmic_fingerprints.md` §5.1 item 6 APPROVED #0496 axis 3 — the broken-chord
+> carrier is offered only where the rep's ordinary realisation would leave the grid chord unstated,
+> so the cascade this section keeps (exchange → compound → arpeggio → D3) inverts. This ladder is
+> reconciled to that ruling when W6 is built. Axis 3 is not built on `master`: `render_repetition.py`
+> is unchanged since `f62328c1f`.]
 
 ### 5.3 The carrier
 
@@ -343,7 +369,8 @@ before the code.
   certified suspension chain` — the FIRST carrier tried — and the `.note` carries a note held across
   every chord change in the upper voice.
 - Invention C/1000 and Am/1000: same shape; the 1-bar seeds still fall through the tail sources (a
-  capability, traced).
+  capability, traced). [2026-09-22: not on C/1000 — its drawn 1-bar row has all four zones viable
+  (#0496); see Prerequisites.]
 - Matrix: error-clean counts never worse; the chain's declines are counted per cell; a cell where the
   carrier declines on EVERY seed drawn in is a stop (the chain's progression or seat is wrong, not the
   draw).

@@ -88,7 +88,8 @@ def _follower_onsets_aligned(
     does not must finish on or before the next leader onset (never straddle one).
     Rejects rhythmically impossible strettos.
 
-    THE TAIL (operator ruling 2026-09-21, #0522). A follower onset later than the
+    THE TAIL (operator ruling 2026-09-21: `algorithmic_fingerprints.md` section 4 W7,
+    'The fact (R6)'). A follower onset later than the
     leader's LAST onset used to be refused too, because the lookahead for "the next
     leader onset" returned nothing -- although no leader attack remains there to be
     straddled, so the rule stated above is vacuously satisfied. That branch was not

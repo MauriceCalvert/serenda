@@ -13,13 +13,14 @@ The three refusals are not equivalent:
   must outlast the other voice's attack or there is nothing held over.
 * `first_off_grid` -- the follower's first overlapping onset is not a leader onset at all.
 
-A follower onset past the leader's LAST onset is NOT a refusal (operator ruling 2026-09-21,
-#0522): no leader attack remains there to be straddled, so the straddle rule is vacuously
-satisfied. The gate refused it until that ruling, because its lookahead returned nothing, and
-that branch alone refused 60.9% of the 1-bar frame's candidate delays and 30.3% of the 2-bar
-frame's -- a pure length artefact, since the leader's final note is a larger share of a short
-subject. `note_placements` still COUNTS those notes under `past_last_onset`, because where a
-follower's notes fall is a descriptive fact worth censusing; it is simply not a verdict.
+A follower onset past the leader's LAST onset is NOT a refusal (operator ruling 2026-09-21:
+`algorithmic_fingerprints.md` section 4 W7, 'The fact (R6)'): no leader attack remains there
+to be straddled, so the straddle rule is vacuously satisfied. The gate refused it until that ruling, because its
+lookahead returned nothing, and that branch alone refused 60.9% of the 1-bar frame's candidate
+delays and 30.3% of the 2-bar frame's -- a pure length artefact, since the leader's final note
+is a larger share of a short subject. `note_placements` still COUNTS those notes under
+`past_last_onset`, because where a follower's notes fall is a descriptive fact worth
+censusing; it is simply not a verdict.
 
 `align_verdict` is equivalent to the gate's own boolean by construction; the equivalence is
 asserted, over the gate itself, by `tools/probe_stretto_gate.py --verify`.

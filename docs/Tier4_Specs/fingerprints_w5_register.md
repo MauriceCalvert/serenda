@@ -1,7 +1,24 @@
 # Spec: fingerprints W5 — register continuity across spans (the register-authority drain, bounded)
 
-**Status:** Specification, nothing built (2026-09-18). W5 is #0466's own session(s); the common
-contract is `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`, and `register_authority.md` +
+**Status:** **CLOSED by the #0521 direction ruling, with residue** (re-verified 2026-09-22 on
+`master` `4680697a4`; charter `algorithmic_fingerprints.md` §5.1). #0466 closed `superseded` into
+#0521 (`27e392a7e`), and #0521 closed `wontfix` (`03696a944`, operator 2026-09-21): the
+plan-governed entry seat is dropped from the imitative path, because `tools/probe_hand_gap.py` puts
+master's hand gap at 10.3 / 17.5 / 23.3 against Bach's 10.8 / 18.0 / 25.1 (p10/p50/p90). #0521's
+direction ruling (`03696a944`) dropped the plan-governed entry seat from the imitative path; it did
+not choose among (a)/(b)/(c). S3 (#0518, `e4a2260e3`) is built; S4's entry seat is abandoned. Not
+yet recorded in `register_authority_specs.md` §13.14 (§8's bill). **Landed by other mechanisms than
+this spec's:** §4 on the transform/store path as #0426 (`4942bf69c`); §5 as #0481 (`082c2f60e`,
+`f2709b917`) and #0504 (`dad89f2a1`) — see the notes under each. **Residue:** §2 (Step 0 item 11)
+is ruled MEASURED (§5.1 item 11), not yet done [2026-09-22, measured (§5.1 item 11): a defect of the
+published duetto G/1, since repaired; item 11 is CLOSED — §2's note]; the certified carriers still seat from `spec.opening_octave`, carried by open
+#0414; the register fusion Bob named in S2 is homed to #0414 (§5.1 item 13); ruling 2 is answered
+(§5.1 item 8) but `duetto.yaml` declares no `register_slice` yet. No §8 ear read was recorded. The
+discarded entry-seat build (#0520; branch `s/w5-entryseat`, tip `0f499e8b1`, NOT on `master`) is kept
+on `rescue/0520-entryseat`: it and its sibling `rescue/0520-entryseat-earlier` (`a154d7300`) hold
+the only copies of the #0520 finding file, and it holds the seat-ledger candidate room that took
+verbatim bars from 46 to 0 (its tip's message). The common contract is
+`docs/Tier4_Specs/algorithmic_fingerprints_specs.md`, and `register_authority.md` +
 `register_authority_specs.md` GOVERN the register layer (their §9.1 campaign rules and §13.14
 re-scope bind this file).
 
@@ -18,13 +35,18 @@ re-scope bind this file).
 4. The register authority's approved re-scope (specs §13.14, ratified 2026-08-28) VOIDS the
    figure/subject/melody from the script's authority and keeps the walk/support voice; imitative
    genres have no `figure_register_trajectory`, so which half governs their subject line is an OPEN
-   RULING, not an assumption.
+   RULING, not an assumption. [2026-09-22: #0521's direction ruling (`03696a944`) dropped the
+   plan-governed entry seat from the imitative path; it did not choose among (a)/(b)/(c). S3 (#0518,
+   `e4a2260e3`) is built; S4's entry seat is abandoned. Not yet recorded in
+   `register_authority_specs.md` §13.14 (§8's bill). See §3.]
 5. The F♯1 bass in duetto G/1 bars 5/17/41 is, by the code, #0426's mechanism on the certified
    exchange path: at reps `r >= exchange_at` the bass carries the skeleton's LOWER line seated at
    `opening_octave[1]`, an octave chosen for the skeleton's UPPER line in that voice; the lifted
    countersubject must stay above the subject, so with the bass as follower `seated_at_interval`
    declines and the own-octave line is used; the `range` gate is the SOUNDING compass (29..65), so
-   MIDI 30 passes. A hypothesis until measured on the plan objects (§2).
+   MIDI 30 passes. A hypothesis until measured on the plan objects (§2). [2026-09-22: measured --
+   the certified exchange carrier's falling figure from a B2 seat; it no longer reproduces on
+   `master`; §2's note.]
 
 **Responsibility (bounded):** (1) the measurement that names the F♯1 cause on the plan objects;
 (2) the two rulings the register layer owes before any seat is made to read a target; (3) the one
@@ -62,6 +84,19 @@ S1.0 (the seats in `spun_*` and `register/skeleton` are that campaign's) and for
 
 ## 2 · The measurement — item 11 of S0, done here (the slot object is the authority)
 
+[2026-09-22: **NOT yet done; ruled MEASURED** (charter §5.1 item 11): fixed if it is a defect, closed
+if it is Bach's. #0466 is archived `superseded`, so the "Record in #0466" below is void; the charter
+§2 R5 record stands.]
+
+[2026-09-22, measured (§5.1 item 11): in the published duetto G/1
+(`publish/001_Duetto_G_Major_Harpsichord`, 2026-09-17) the F♯1 notes (MIDI 30) at bars 5, 17 and 41
+are the second bar of three two-bar episodes realised by the certified exchange carrier: the bass
+figure B2 F♯2 E2 B1 F♯1 falls 17 semitones in half a bar from a B2 seat. It does NOT reproduce on
+`master` (`4680697a4`): today's duetto G/1 has its lowest note at D2 (MIDI 38). Bach's floor over
+BWV 772-805 (`canonical.db`, `vNoteStrict`) is B1 (MIDI 35), and the Duetti's is C2-D2, so the
+published F♯1 sat five semitones below anything Bach wrote: a defect, since repaired. Item 11 is
+CLOSED; W5's ruling 2 is answered by §5.1 item 8.]
+
 Compose the reference (`.venv\Scripts\python.exe tools\compose.py --genre duetto --home-key G --seed 1 --out output\w5_g1 --no-pdf --mechanical`)
 and read the PLAN OBJECTS through the driver's result (`ComposeResult.plan`), never the trace:
 `plan.episodes[0]` (bars 4–5), `[5]` (16–17) and the episode at 40–41: `register[1]`,
@@ -97,15 +132,28 @@ stop and is written into #0466 before anything is changed.
    imitative genres, so "trajectory-owned" there means the arc band + `_assign_octaves` /
    `pl_anchored_octaves` — and choosing it requires the operator to amend specs §13.14 in the same
    ruling. §4 is built under any answer; §6 under (b), or under (a) only after that amendment.
+   [2026-09-22: #0521's direction ruling (`03696a944`) dropped the plan-governed entry seat from the
+   imitative path; it did not choose among (a)/(b)/(c). S3 (#0518, `e4a2260e3`) is built; S4's entry
+   seat is abandoned. Not yet recorded in `register_authority_specs.md` §13.14 (§8's bill).]
 2. **A register slice for the duetto.** `register_slice` is data on the genre YAML (M010, #0339); the
    four duetti are under `HULL_MIN_POPULATION = 16`. Options: `register_slice: inventions` as an
    explicit proxy (the same 2-voice keyboard frame family; the duetto's home/apex/gather then draw
    from the inventions' hull) with a comment naming the ruling; or a duetti artefact under a stamped
    `floor_exception` (the invention's own precedent). The sinfonia stays undeclared.
+   [2026-09-22: **answered** by the thin-genre standing rule (charter §5.1 items 8 and 11): the duetto
+   reads its own slice where its evidence suffices, else `inventions` as a proxy declared in its genre
+   YAML. Not yet declared — `data/genres/duetto.yaml` has no `register_slice`.]
 
 ---
 
 ## 4 · The per-line opening octave (#0426's fix; the campaign's own build)
+
+[2026-09-22: **landed on the transform/store path by a different mechanism**, #0426 (`4942bf69c`):
+`_build_rep_slice` takes the octave `_pl_range_and_octave` chooses, and the store, the pedal-crossing
+test and the rep boundary read the same two octaves. `opening_for`, `opening_octave_swapped`,
+`render_repetition_octaves.py` and the swapped-map invariant were not built. The certified carriers
+still seat from `spec.opening_octave` (`render_certified_exchange.py:221-222`,
+`render_certified_arpeggio.py:209`) — open #0414's "term 1".]
 
 **Root.** `EpisodeSpec.opening_octave: dict[int, int]` is per VOICE, computed by
 `_compute_octaves` for the skeleton's upper line in the lead voice and lower line in the follower.
@@ -164,6 +212,12 @@ prep reps inside the band. Read fresh; the checker's `range` count does not rise
 
 ## 5 · The episode figure's born-in-compass contract (#0481)
 
+[2026-09-22: **resolved by other means.** #0481's range errors were in the appended CLOSE, not the
+episode figure, and were fixed at source by `src/cadence/final_seat.py` (`082c2f60e`, `f2709b917`:
+122 range errors to 1); the one left, an episode arpeggio a note over its compass, was #0504
+(`dad89f2a1`: the arpeggio's seat gate judges the altered notes). The candidate-list compass filter
+and `tests/figure_compass_test.py` below were never built.]
+
 L003: the compass is a hard bound at realisation. The figure realiser reaches above it (108 soprano
 `range` errors in 200 pieces; `invention G/1002` bars 36–38 sounds G6/F♯6 against F1–F6 with the
 frame's apex at 85 and the realised line at 91). The seats: `render_grids_register.seat_voice`
@@ -195,6 +249,11 @@ figure; no `range` error from an episode figure remains in the matrix.
 ---
 
 ## 6 · The register-authority stages S3/S4 — entry conditions only
+
+[2026-09-22: #0521's direction ruling (`03696a944`) dropped the plan-governed entry seat from the
+imitative path; it did not choose among (a)/(b)/(c). S3 (#0518, `e4a2260e3`) is built; S4's entry
+seat is abandoned. Not yet recorded in `register_authority_specs.md` §13.14 (§8's bill). That file's
+status records S4, S6, S7 and S8 without a build outcome.]
 
 Under ruling 1(b) — or 1(a) only after the §13.14 amendment §3 names — S3 and S4 are built as
 `register_authority_specs.md` §7 and §8 specify AS RE-SCOPED BY ITS §13.14 (approved 2026-08-28),
@@ -228,7 +287,8 @@ S3/S4's, named here so they are not rediscovered.
   traced; one inside is admitted; the free-tail postcondition asserts.
 - `tests/register_wiring_test.py`: unchanged (no renderer imports the script modules under §4/§5).
 - Findings: #0466 gains the duetto repro and the §2 answer; #0426 gains the §4 resolution when it
-  lands; #0481 the §5 resolution.
+  lands; #0481 the §5 resolution. [2026-09-22: all three are archived — #0466 `superseded`, #0426
+  and #0481 `implemented` with their own Resolutions.]
 
 ---
 
@@ -252,7 +312,8 @@ comment, ruling 2); `algorithmic_fingerprints.md` §2 R5 (the measured cause) an
 
 ## 9 · Hard stops
 
-- The measured cause differs from the hypothesis: write it into #0466 first.
+- The measured cause differs from the hypothesis: write it into #0466 first. [2026-09-22: #0466 is
+  archived `superseded`; see §2's note.]
 - Any seat reading realised notes; any octave shift applied after realisation.
 - A statement added to a module at 80 (`render_repetition_frame.py`, `render_certified_exchange.py`,
   `render_certified_arpeggio.py`): split first.

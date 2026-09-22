@@ -1,8 +1,10 @@
 # Spec: fingerprints S0 — the measurements (Step 0 of `algorithmic_fingerprints.md`)
 
-**Status: BUILT, session S1, 2026-09-18.** The seven tools, their cores and the four regenerated
-slices are in the tree; the numbers are in `docs/Tier3_Design/algorithmic_fingerprints.md` §3 and
-what they refuted is in its §9. The common contract (gates, matrix, conventions) is
+**Status: BUILT, session S1** (`b5c6baace`, 2026-09-19). The seven tools, their cores and the four
+regenerated slices are in the tree; the numbers are in
+`docs/Tier3_Design/algorithmic_fingerprints.md` §3 and what they refuted is in its §9. Re-mined on
+the 2026-09-21 corpus by #0523 (`924f55268`, `f6e59269d`); PROVISIONAL until the last rebuild and
+the S1 re-run (charter §5.1 item 10). The common contract (gates, matrix, conventions) is
 `docs/Tier4_Specs/algorithmic_fingerprints_specs.md` and governs this file.
 
 ### What the build corrected in this spec
@@ -12,9 +14,9 @@ re-proposed (the specs' §1 rule). The campaign doc's §9 carries the same list 
 
 | This spec said | Built as | Why |
 |---|---|---|
-| preludes phase 2: 97 selected, 96 barrable (§2.2) | **102 / 102** | the cello-suite split put BWV 1007–1012 into the slice; nothing was dropped |
-| every tool-written file in a regenerated folder is re-run so the folder carries one stamp (§2.3) | `break_grammar.yaml`, `prelude_journey.yaml`, `register_frame.yaml` and `prelude_interior_cadence.yaml` LEFT on 2026-08-03 | `tools/mine_cello_prelude_arc.py` pins the first three as its KEYBOARD reference; re-mining them would put the six cello preludes inside their own comparator. Visibly stale beats silently contaminated. Owed: an operator ruling on the slice |
-| `prelude_interior_cadence.yaml` is deleted and its consumers updated (§4.4) | the file KEPT as a frozen record, its TOOL deleted, its one runtime reader annotated | same reason; repointing it is the ruling, not a rename |
+| preludes phase 2: 97 selected, 96 barrable (§2.2) | **102 / 102** | the cello-suite split put BWV 1007–1012 into the slice; nothing was dropped [2026-09-22: 96 again since #0523 (`924f55268`) excluded solo strings at the slice descriptor] |
+| every tool-written file in a regenerated folder is re-run so the folder carries one stamp (§2.3) | `break_grammar.yaml`, `prelude_journey.yaml`, `register_frame.yaml` and `prelude_interior_cadence.yaml` LEFT on 2026-08-03 | `tools/mine_cello_prelude_arc.py` pins the first three as its KEYBOARD reference; re-mining them would put the six cello preludes inside their own comparator. Visibly stale beats silently contaminated. Owed: an operator ruling on the slice [2026-09-22: RULED 2026-09-21, #0523: solo strings are excluded; `break_grammar.yaml` and `prelude_journey.yaml` re-mined in `924f55268`. `register_frame.yaml` HARD-STOPPED there, as did `inventions/register_frame.yaml` and `sinfonias/weave_grammar.yaml`, which S1 also left on 2026-08-03; all three are ruled regenerated (charter §5.1 item 9), not yet done] |
+| `prelude_interior_cadence.yaml` is deleted and its consumers updated (§4.4) | the file KEPT as a frozen record, its TOOL deleted, its one runtime reader annotated | same reason; repointing it is the ruling, not a rename [2026-09-22: the ruling is made (#0523); the file is still on 2026-08-03 and `_KEYBOARD_CADENCE` in `tools/mine_cello_prelude_arc.py` still reads it: the repoint is not done] |
 | T1 measures the duetti and sinfonias by the onset method (§4.1) | a SECOND instrument added: the corpus's head-to-answer distance, with an `overlaps_head` guard | the onset method measures 3 of 4 duetti and 0 of 15 sinfonias. The two agree exactly on all six inventions the first can measure |
 | a work T1 skipped is measured with the `head` row's span (§4.2) | that fallback REMOVED; the theme distance is used, else the work is refused by name | `interpret_theme.HEAD` is five intervals, so a head row is six notes by construction and never a subject length |
 | `in_sequence` reads a T5 run at `min_bars=2` (§4.2, §4.4 pass 4) | the DETECT floor, `min_bars=3` | at floor 2 the flag saturates — all twelve of BWV 772's exact entries sit inside a two-bar run |

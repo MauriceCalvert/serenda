@@ -13,8 +13,11 @@ this gate.
 > and the mapping §4.4 pins rests on it. **W3 re-derives its grade table from
 > `data/mined/<slice>/interior_cadence.yaml`** (the slice-neutral artefact
 > `tools/mine_interior_cadence.py` writes, raw and cleaned, with the journey station of each
-> survivor), and **the six cello preludes the rebuild put into the prelude slice must be ruled on
-> first**. Measurement and diagnosis:
+> survivor). The six cello preludes the rebuild put into the prelude slice are **ruled OUT**
+> (operator 2026-09-21, #0523): the slice is the 96 works again, re-mined at `924f55268` (raw PAC
+> 32.3 %; after the four hygiene passes **PAC 43.4 %, the largest type**). W3 is not built; its
+> imitative arm builds now and only its prelude arm waits for the n-voice preludes' S1.0
+> (`algorithmic_fingerprints.md` §5.1 item 1). Measurement and diagnosis:
 > [`algorithmic_fingerprints.md`](algorithmic_fingerprints.md) §3.0 and §3.4.
 Grounded in the measured baseline ([`harmonic_journey_spine.md`](harmonic_journey_spine.md) §2.2), the
 mined vocabulary (§5), and the render-path map that corrected the mechanism (§3). Builds on the landed
@@ -130,11 +133,14 @@ reads `Mod G (V/V)` · `Mod Dm (V/v)` · `Mod C (V/bVII)` · `PAC (final)`.
 - The **final** remains the only HARD close (D017), including the retrieved-running-final (§11).
 - **`plan_cadences` and sectional genres are untouched** — this is purely a harmonic-grid change gated on
   `confirm_key_seams`; the prelude and dances are byte-identical.
-- **Grading (deferred, ear-gated):** the mine (§5) says the dominant earns a stronger confirmation than
-  vi/ii. Not yet built — every seam currently gets the same single light pivot (the IAC/HC level). A
-  future step could give the dominant a 2-half-bar `V/V→V` approach.
+- **Grading (deferred, ear-gated):** the mine (§5) said the dominant earns a stronger confirmation than
+  vi/ii — §5 is SUPERSEDED (status header), and on the 2026-09-21 re-mine `vi` and `ii` are PAC-led
+  (`data/mined/preludes/interior_cadence.yaml` `type_by_area`), so W3 re-derives the grading. Not yet
+  built — every seam currently gets the same single light pivot (the IAC/HC level). A future step could
+  give the dominant a 2-half-bar `V/V→V` approach.
 - **Density (ear-gated):** the pivot fires on every journey seam (3 on this invention). The mined median
-  is 1/piece; whether to budget it down is the operator's ear.
+  is 1/piece (§5's superseded figure; the 2026-09-21 cleaned `median_low` is 2); whether to budget it
+  down is the operator's ear.
 
 ## 5 · Corpus grounding — MINED (2026-08-24), SUPERSEDED (2026-09-18)
 
@@ -152,6 +158,8 @@ mined from. 338 interior cadences, all confidence ≥ 0.55.
 
 **On today's corpus the same command over the same slice gives 462 raw rows and 219 after the four
 hygiene passes (median 1 per piece), and the slice itself now holds 102 movements.**
+[2026-09-22: the six cello preludes were ruled out (#0523); on the 2026-09-21 re-mine (`924f55268`)
+the slice is 96 works again: 462 raw, 219 cleaned, cleaned `median_low` 2 with 18 of 96 at zero.]
 
 **The measured vocabulary — "subtle & idiomatic", quantified:**
 
@@ -180,7 +188,10 @@ elided arm now records BWV 772's b7 PAC and gives 11/15 inventions an interior c
 no longer holds — but the proxy ruling stands on its own operator-set grounds: the elision *mechanism*
 (the next-entry overlap below) is still authored, not mined, and the prelude vocabulary remains the
 richer confirmation alphabet. Both are continuous 2-voice figuration, so the prelude vocabulary carries
-the invention and the duetto.
+the invention and the duetto. [2026-09-22: superseded by `algorithmic_fingerprints.md` §5.1 item 8 —
+a genre grades from its OWN slice's table where its evidence suffices, otherwise from `inventions` as a
+proxy declared in its genre YAML; the prelude vocabulary no longer carries the invention or the duetto.
+Not yet built (W3).]
 
 **Still authored, not mined — the elision mechanism.** How the arrival *overlaps* the next entry
 (§3, §4.2) is a note-level/timing fact `tCadence` does not carry; it is authored from the idiom + ear.
@@ -230,9 +241,16 @@ across a strong beat, no repose required). Did not block this change (the prelud
 
 ## 8 · Open questions / ear-gated (operator)
 
+> **2026-09-22: the three "PINNED by §5" items below are UNPINNED** — §5 is SUPERSEDED (status
+> header). On the 2026-09-21 re-mine (`data/mined/preludes/interior_cadence.yaml`, 96 works) the
+> cleaned table is PAC 43.4 % / IAC 29.2 % / HC 17.8 % (IAC + HC 47 %, not 78 %), cleaned density
+> `median_low` 2 with 18 of 96 at zero, and `vi`/`ii` are PAC-led. W3 re-derives all three from
+> that table; the bullets are kept as the 2026-08-24 record.
+
 - **Confirmation density — PINNED by §5, tune by ear.** Corpus median is **1** interior cadence/piece
   (mean 3.5, ~45% zero); the `bars//14` budget matches. Open only: should a genre confirm *only* the
-  primary arrival (the duetto's "one sanctioned interior arrival", `axes.md` §7), or up to budget?
+  primary arrival (the duetto's "one sanctioned interior arrival" — a misattribution: `axes.md` §7 says
+  only "subtle ... never a heavy mid-piece halt", charter §9), or up to budget?
 - **Evasion vocabulary — PINNED by §5.** IAC/HC-weighted (78% together), PAC reserved for the dominant
   and the final. No longer an open guess.
 - **Grading — PINNED by §5.** V may take an occasional PAC; vi/III/ii take IAC; the minor tonic takes a

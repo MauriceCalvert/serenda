@@ -9,6 +9,10 @@
 > `bass_voice = 1 - figure_voice` (`:41-42`), now a warning-only detector called from
 > `realizer/realize_emit.py:80`. The vc3 held-inner config Step 6 would unblock is gone too:
 > `FigurationSpec.held_inner` was deleted 2026-09-15 and `wtc_prelude.yaml` at `ca21c0b0`.
+> **Step 14's parity line is RETIRED (2026-09-19).** `lead = layout.bass if gap_idx % 2 == 0 else
+> layout.top` in `episode_planner_build.py` was a gap-index clock (L028); fingerprints W1
+> (`d757106fb`) replaced it with the hand-off `episode_planner_material.lead_for_gap` — the episode
+> is led by the outer voice that did NOT lead the entry before it. The layout seats are unchanged.
 
 **Status:** BUILT (2026-08-01), byte-neutral. Steps 1-5 and 8-18 landed as designed;
 `src/common/voice_layout.py` is the canonical REGISTER source, `SpanRoles` the ROLE
@@ -110,7 +114,7 @@ fill unification lands **independently of and before** any fortspinnung re-index
 11. `cadence_planner_octaves.py`: `layout.top/bass` for soprano/bass.
 12. `cadence_render_pipeline.py`: `VoiceLayout.from_present(spec.octaves keys)` (works with scoring=None).
 13. `episode_renderer.py`: build ctx top/bottom from layout; `pair_other`→`layout.other_outer`.
-14. `episode_planner_build.py`: `lead = layout.bass if even else layout.top` (do NOT collapse lead→top).
+14. `episode_planner_build.py`: `lead = layout.bass if even else layout.top` (do NOT collapse lead→top). [2026-09-22: retired by W1 `d757106fb` — `lead_for_gap`, see the header box.]
 15. `episode_planner_octaves.py`: `follower = layout.other_outer(lead)` (fixes latent vc≥3 divergence).
 16. `render_finalise.py`: `follower = layout.other_outer(leader)` via `from_present(opening_octave keys)`.
 17. BATCH episode top-hardcodes (`render_free_tail_voices:342/402`, `render_repetition_solve:141/152/207`, `render_repetition_lines:292/344`): `== 0`→`== layout.top`.

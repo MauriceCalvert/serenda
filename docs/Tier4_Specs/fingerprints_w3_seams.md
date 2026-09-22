@@ -1,21 +1,53 @@
 # Spec: fingerprints W3 — graded seam confirmation for every genre with `pivot_seams`
 
-**Status:** Specification, nothing built (2026-09-18). Session S3. The common contract is
-`docs/Tier4_Specs/algorithmic_fingerprints_specs.md`.
+**Status:** Specification, **NOT BUILT** (re-verified 2026-09-22 on `master` `4680697a4`: no
+`seam_grade`, `SEAM_GRADES`, `cadence_vocabulary` or `draw_seam_grades` anywhere, and
+`harmonic_planner_seam.py` still hardcodes the prelude pass's `"V/V"`). Session S3. **Its IMITATIVE
+arm may build now; only its PRELUDE arm waits for the n-voice preludes' S1.0** (charter
+`algorithmic_fingerprints.md` §5.1 item 1, replacing the index order that held all of S3 behind
+S1.0). S0's four T4 tables are on `master` on the 2026-09-21 corpus (`924f55268`, `f6e59269d`). **Homed here
+2026-09-22 (§5.1 item 13), neither yet in this spec's scope** (§1.2 still leaves the quality draw,
+`_apply_dominant_prep` and the final untouched): the `MIN_SEVENTH_SPAN = 3/4` span gate
+(`constants_harmonic_grammar.py`, read by `quality_draw.py`), ownerless since #0404 closed
+`superseded` (`eebf0d2fd`); and Bob's "the close DECELERATES" (charter §4 W1, the S2b table), shared
+with `unified_close.md`. Three later facts are recorded below the Ruling record. The common contract
+is `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`.
 
-**Ruling record:** no ruling asked on the grading (pinned by `interior_cadence_confirmation.md` §5;
-its ear gate, closed 2026-09-15 without an audition, is re-opened: W3 goes to the operator's ear on
-whole pieces before merge). W3(b) — "an arrival entry plants the root" — is WITHDRAWN (it contradicts
-the 2026-08-07 ruling: rootedness is hard at structural points only, an interior inversion is legal,
-the root is planted by the confirming cadence; `piece_checker_harmony`). W3(c) (chord-quality draw)
-waits on #0404 and is not here. **Two rulings this session OWES before the duetto/sinfonia and
-invention cells compose:** (1) the cadence table the duetto and sinfonia grade from — their own
+**Ruling record:** no ruling asked on the grading (pinned by `interior_cadence_confirmation.md` §5 —
+a premise now superseded, fact (b) below; its ear gate, closed 2026-09-15 without an audition, is
+re-opened: W3 goes to the operator's ear on whole pieces before merge). W3(b) — "an arrival entry
+plants the root" — is WITHDRAWN (it contradicts the 2026-08-07 ruling: rootedness is hard at
+structural points only, an interior inversion is legal, the root is planted by the confirming
+cadence; `piece_checker_harmony`). W3(c) (chord-quality draw) was WITHDRAWN 2026-09-21 (#0384 closed
+`superseded`, `54bc22e9d`; charter §5 item 6); its leftover span gate is now W3's (Status). **Two
+rulings this session OWED before the duetto/sinfonia and invention cells compose — both ANSWERED
+2026-09-22 by the thin-genre standing rule (charter §5.1 item 8):** a genre grades from its OWN
+slice's table where its evidence suffices, else borrows `inventions` as a proxy DECLARED in its
+genre YAML ("suffices" is a bound the building session states with its rationale), so neither the
+invention nor the duetto grades from `preludes` and the 2026-08-24 prelude proxy is retired. The
+questions as asked: (1) the cadence table the duetto and sinfonia grade from — their own
 `duetti`/`sinfonias` tables (S0's T4 produces them) or `inventions` as an explicit proxy: the charter
 granted no proxy (its §5 lists six items, none this), and W1's "explicit proxy" for the device grammar
 is a separate ruling; (2) the supersession of the 2026-08-24 ruling in the design doc §5 that "the
 prelude vocabulary carries the invention and the duetto" — the charter's W3(a) (approved) moves every
 genre to ITS OWN slice's table, which retires that ruling; the operator confirms, else the invention
-declares `cadence_vocabulary: preludes`. Both are asked at settle time and recorded in the design doc.
+declares `cadence_vocabulary: preludes`. Recording the answer in the design doc stays in §8's bill.
+
+**Facts since 2026-09-18** (recorded 2026-09-22; the design below does not yet absorb them):
+(a) **The invention is no longer a continuous genre.** #0490 (implemented; `4a85b118f`, `4e8563fc`,
+`d57a6b33`) set `continuous_flow: false` and `carry_interior_cadence: true` in
+`data/genres/invention.yaml`, so the invention now plans carried interior cadences — two per seed in
+#0490's twelve-cell matrix (`4a85b118f`; charter §9). §1.2's "`plan_cadences` stays zeroed for
+continuous genres" no longer covers it, and the imitative pass skips a seam whose arrival bar is a
+cadence (`harmonic_planner_seam.py`, `owner[b][0] == "cadence"`). (b) **"Pinned by §5" no longer
+holds:** `interior_cadence_confirmation.md`'s header declares §5's measured vocabulary SUPERSEDED
+(`b5c6baace`) — the rebuilt prelude mix is PAC 32.3 % raw, and PAC is the largest type of the
+cleaned table (0.4338, `data/mined/preludes/interior_cadence.yaml`); §2's draw reads the re-mined T4
+tables, not §5. (c) **E011 is a gate this spec predates** (`laws.md`: ruled 2026-09-22 in
+`c83b0d8c2`; "THE EAR OVERRIDES THE BAR" added in `4680697a4`): fewer than 2 % of notes MOVED refutes a
+change unless a listener named the fault, and `light` is today's imitative pivot (§2.1), so that arm
+moves notes only where a seam draws another grade. The ear this spec gives the operator has been
+Bob's since 2026-09-21 (CLAUDE.md, Pipeline and Evaluation step 4).
 
 **Responsibility:** Every interior key seam of a genre with `pivot_seams` (prelude, toccata_prelude,
 invention, duetto, sinfonia in plan) carries one of a small closed set of GRADES, drawn per seam from
@@ -32,9 +64,9 @@ computed numeral. The annotation labels the grade and its validator recomputes i
 (`fingerprints_s0_measure.md` §2.3 names it as a deliverable); the session-start checklist verifies
 each `data/mined/<slice>/interior_cadence.yaml` exists with `cleaned.by_station`. **The prelude
 arm** (the device-schedule pass and every note the prelude family changes at a seam) starts only after
-the n-voice preludes' S1.0 restatement is on `master` (the campaign doc §10); the imitative arm may
-land first if the operator sequences it so — the two passes no-op on each other's owners, so they are
-separable commits.
+the n-voice preludes' S1.0 restatement is on `master` (the campaign doc §10); the imitative arm lands
+first — ruled 2026-09-22 (charter §5.1 item 1) — and the two passes no-op on each other's owners, so
+they are separable commits.
 
 **Depends on:** `planner.harmonic_planner` (`plan_harmonic_grid`, `_apply_harmony_passes`),
 `planner.harmonic_planner_seam` (both passes; its `_ROMAN_BY_SEMITONE` / `_applied_dominant_numeral`
@@ -65,7 +97,7 @@ leading-tone fixture that §6 of the design doc promised and never got; tests; d
   it establishes from the sounding notes; figuration-owned in the prelude family: the span's own
   progression). W3 stamps the OUTGOING bar(s) only, with one named exception (§3.2, the prelude
   family's `deceptive` grade on the arrival's figuration proto). The `chord_not_stated` warnings at
-  arrival bars are #0467's tie-break (its own finding), not W3's.
+  arrival bars were #0467's tie-break, not W3's; #0467 is closed `implemented` (`fe0ea91e5`).
 - `draw_chord_quality` (W3c), the quality draw, `_should_force_dominant` (B2), the dominant prep of
   the final (`_apply_dominant_prep`), the sequence applied dominants — untouched.
 - The half-bar clock's own rules (B3) — untouched; W3 only emits protos the clock already leaves
@@ -101,7 +133,7 @@ The genre names its cadence slice (M010, data):
 # data/genres/invention.yaml
 cadence_vocabulary: inventions     # the slice whose cleaned interior-cadence table grades this genre's seams (charter W3(a); supersedes the 2026-08-24 prelude proxy -- ruling (2) above)
 # data/genres/duetto.yaml, sinfonia.yaml
-cadence_vocabulary: duetti         # / sinfonias -- their own T4 tables, OR `inventions` as an explicit proxy if the operator so rules (ruling (1) above); never cited as already granted
+cadence_vocabulary: duetti         # / sinfonias -- their own T4 tables where their evidence suffices, OR `inventions` as a proxy declared here (ruling (1) above, answered by the charter's 5.1 item 8)
 # data/genres/prelude.yaml, toccata_prelude.yaml
 cadence_vocabulary: preludes
 ```
@@ -267,8 +299,9 @@ the bar. `tests/half_bar_clock_test.py` gains the two fixtures.
   The bar before each arrival carries the drawn grade; `Mod D (approach V/II->V/V)` or `Mod D (light
   V/V)` per the draw; notes change in the outgoing bars only; 0 errors; the leading tone of each
   incoming key sounds in its approach (the fixture of §6 asserts it on the grid).
-- **Invention Dm/1000**: its seams graded from the same table; the four `chord_not_stated` warnings
-  at arrival bars are unchanged (#0467's).
+- **Invention Dm/1000**: its seams graded from the same table; its `chord_not_stated` warnings are
+  unchanged by W3 (#0467, implemented `fe0ea91e5`: its Resolution found the four at arrival bars
+  already gone and ONE left, at bar 2, on the warrant path).
 - **Prelude C/1000** (three seams; after S1.0): the non-fifth seam(s) now voiced with the computed
   numeral; notes change at the seams only; the B3 split behaviour at graded bars per §3.4.
 - Five-seed test: the grade sequence differs across seeds and its pooled shares sit inside the
@@ -338,7 +371,7 @@ module docstring, `harmonic_planner_windows.py` (the moved import), `annotation/
 `confirm_key_seams`'s "imitative model only" stays true),
 genre YAML comments (invention, duetto, sinfonia, prelude, toccata_prelude); `data/genres/_readme.md`,
 `grammar.md`, `brief_resolver.md` (the new key); `data/mined/_readme.md:20`; `workflow/survey_2026-09-14_uncompleted_work.md:130-136`
-(the table now has a reader); #0467 (the pointer: arrival-bar `chord_not_stated` is its tie-break).
+(the table now has a reader). (#0467 needs no pointer: it is archived `implemented`, `fe0ea91e5`.)
 
 ---
 

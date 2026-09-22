@@ -959,6 +959,10 @@ python tools/reaper_render.py --mid <dir>/sinfonia_Am_1000.human.mid \
 are `prize_Am_1013_08` (Am), `prize_C_1010_13` (C), `prize_C_1022_24` (C) — `--home-key` is part of
 the recipe (without it the key is seed-drawn and a pinned subject may refuse). Determinism guarantees a
 byte-identical body on re-run; if it ever differs, the weaver regressed — bisect against these three.
+[2026-09-22: SUPERSEDED — the three anchors were RETIRED as a regression on 2026-09-16 (below) and exist
+in no committed frame (`data/counterpoint/subjects/_readme.md`), so this recipe cannot pin them. The live
+regression is the targeted weave tests plus a seed census on the committed frame (the [2026-09-21]
+paragraph closing this section).]
 
 **2026-09-01 (unified close Stage 3, `unified_close.md` §3.4):** the close engine now appends the
 final at plan time for every genre, and the imitative plan's entries/episodes fill the whole body

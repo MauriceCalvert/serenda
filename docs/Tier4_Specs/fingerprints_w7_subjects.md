@@ -1,15 +1,35 @@
 # Spec: fingerprints W7 — the subject frame (the double gate measured, a rung per length, the length drawn)
 
-**Status:** Specification, nothing built (2026-09-18). Session S5 (the sweeps and the gate measurement
-run any time; the draw rule after the ruling on the numbers). The common contract is
-`docs/Tier4_Specs/algorithmic_fingerprints_specs.md`. `counterpoint_solver_legal_set.md` and
-`data/counterpoint/subjects/_readme.md` are the live subject authority.
+**Status (2026-09-22):** PARTLY BUILT. Option 1 as ruled and done 2026-09-21 is on `master`: the
+alignment gate's TAIL clause is relaxed (`6093bbd7f`; `algorithmic_fingerprints.md` §4 W7), beside
+the certifier fixes #0500, #0509, #0511 (`e255c0bb4`) and #0519 (`911f170dc`) and #0497's draw
+repair (`74bd3d04d`: the blind draw reads both manifest spans).
+None of it reaches a composed note yet: compose reads the manifests, and all six
+`subject_prizes.yaml` still date from `fd28ee68f` (2026-09-17). Against the live certifier they
+differ by **1,546 stretto offsets** (406 recorded, 1,756 live: 1,448 gained, 98 lost —
+`workflow/todo.md`), and the three 2-bar frames hold one prize between them (charter §4 W7). §2–§9
+are NOT built. **Ruled 2026-09-22** (`algorithmic_fingerprints.md` §5.1), in this order: the
+certifier's parallel-unison admission (duetto G/1007 bar 23) is FIXED first (item 5); then the
+six-frame re-sweep runs NOW, not after W4, a second sweep accepted if W4 later moves the legal set
+(item 3); Bob ranks the demos across inventions and duetti and the operator receives the winners'
+renders (item 4 — replaces the operator's blind ranking in §7 and §11). §6's length series is
+answered by the thin-genre rule (item 8); whether the invention's close owes a stretto is decided
+after the re-sweep (item 7). §2, §3's deeper sweeps, §4 and §10 rest on the double-gate premise
+refuted 2026-09-21 (a note at each). Original status: specification, nothing built (2026-09-18),
+session S5. The common contract is `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`.
+`counterpoint_solver_legal_set.md` and `data/counterpoint/subjects/_readme.md` are the live subject
+authority.
 
 **Rulings (2026-09-18, approved):** option 1 then option 2 as the standing rule — deeper complex
 sweeps of the 2-bar frames with the double gate measured per gate, the criteria decision made on those
 numbers; then a genre-declared rung PER LENGTH, throwing at source when the frame has none (L021),
 never a runtime step-down; and every imitative genre draws its subject length from its slice through
 `brief_resolver_subject_length` (the duetto and sinfonia from their own promoted tables, ruling 5).
+[2026-09-22: option 1's measurement found the 2-bar zero was neither the answer gate nor sweep
+depth but the alignment gate's tail clause, which was relaxed (`6093bbd7f`; charter §4 W7, option 1).
+The duetto's and sinfonia's tables: `algorithmic_fingerprints.md` §5.1 item 8 — a genre draws its
+OWN mined table where its evidence suffices, else the `inventions` table as a proxy declared in its
+genre YAML.]
 
 **What the extraction corrected (read before anything else):**
 1. There is no `--frame` flag. The frame is the tuple (`--metre`, `--length-bars`, `--harmonic-rhythm`,
@@ -28,7 +48,9 @@ never a runtime step-down; and every imitative genre draws its subject length fr
    and the resolver refuses any rung above `ordinary` on `invertible: false`.
 5. Only `invention.yaml` carries `subject_length_source`; `duetto.yaml` and `sinfonia.yaml` pin
    `subject_length_bars: 1`; no `data/mined/duetti/` or `sinfonias/` `subject_length.yaml` exists
-   (S0's T1 makes them).
+   (S0's T1 makes them). [2026-09-22: both exist since `b5c6baace`, re-mined `f6e59269d`: duetti
+   `bars: {1: 1, 2: 1, 8: 1}`, sinfonias `bars:` empty. Neither genre YAML names a
+   `subject_length_source` yet.]
 6. The blind-ranking builder lives in a pruned worktree's `output/` (untracked), not under `tools/`;
    `dcp_render_entry.py`'s names are not blind; `_readme.md` documents a `--stem` flag that does not
    exist; `subject_demo.py` recomputes the mirror-stretto sections WITHOUT `subject_alteration` while
@@ -42,7 +64,9 @@ draw for every imitative genre (§6); the blind-ranking tool under `tools/` and 
 **Prerequisites:** S0's T1 promoted for `duetti` and `sinfonias` (§6 only). W4 landed or not: a
 sweep's `provenance.json` `git_rev` says whether the beat-octave law (W4 §4.4) was in the solver;
 the index's build order runs the deeper sweeps AFTER W4 when the sessions are sequential, so the
-committed rows are certified under the same legal set the campaign ends with.
+committed rows are certified under the same legal set the campaign ends with. [2026-09-22:
+superseded — the re-sweep runs NOW, before W4, and a second sweep is accepted if W4 moves the legal
+set (`algorithmic_fingerprints.md` §5.1 item 3). §6's T1 promotion is answered by §5.1 item 8.]
 
 ---
 
@@ -76,6 +100,13 @@ invention}.yaml`, `tools/dcp_blind_demos.py` (new), `midi/subject_demo.py`, docs
 
 ## 2 · The per-gate tally — `src/subject_generator/subject_dcp_stretto_gates.py` (new)
 
+> [2026-09-22: NOT BUILT, and its premise is REFUTED. The double gate (self against answer) was not
+> what starved the 2-bar frames: `_follower_onsets_aligned` refused 88.5 % of the 1-bar frame's and
+> 97.2 % of the 2-bar frame's candidate delays before either gate judged a vertical
+> (`algorithmic_fingerprints.md` §4 W7 "The fact (R6)", and §9). `tools/probe_stretto_gate.py`
+> (`6093bbd7f`) already censuses the self / answer / mirror passes read-only. Whether this sweep-side
+> tally is still wanted is unsettled.]
+
 ```python
 @dataclass(frozen=True)
 class StrettoGates:
@@ -107,6 +138,11 @@ side and the attestation are unchanged until §4 rules).
 ---
 
 ## 3 · The deeper sweeps and their promotion
+
+> [2026-09-22: the DEEPER sweeps are superseded in substance — option 1's measurement found the
+> 2-bar zero was neither the answer gate nor sweep depth (charter §4 W7). What stands is the
+> six-frame re-sweep and promotion on the live certifier, ruled NOW (`algorithmic_fingerprints.md`
+> §5.1 item 3, after item 5's certifier fix); not run. The committed rows are still `fd28ee68f`'s.]
 
 From the main checkout (the library is committed data; `_readme.md` § "Re-sweep after 2026-09-17"):
 
@@ -141,6 +177,9 @@ re-sweep kept 144 of 500 for the same reason), the invention's and duetto's draw
 ---
 
 ## 4 · The criteria decision — the procedure, with both mechanisms ready
+
+> [2026-09-22: never asked. Its prediction and both options rest on the double-gate premise refuted
+> 2026-09-21 (see §2's note).]
 
 **Prediction (falsifiable):** on the 2-bar 2v frame `with_self_stretto` is at least an order of
 magnitude above `with_both_stretto` (3) — the answer gate starves the frame — OR it is within a factor
@@ -210,6 +249,11 @@ intricacy_by_length: {1: grail, 2: tour_de_force}   # W7 (2026-09-18): the rung 
 
 ## 6 · The length drawn by every imitative genre
 
+> [2026-09-22: the series question is ANSWERED by `algorithmic_fingerprints.md` §5.1 item 8 — a
+> genre draws its OWN mined table where its evidence suffices, else the `inventions` table as a proxy
+> DECLARED in its genre YAML (duetti `{1: 1, 2: 1, 8: 1}`, sinfonias empty). Not built:
+> `duetto.yaml` and `sinfonia.yaml` still pin `subject_length_bars: 1` with no source.]
+
 After S0's T1 has produced and the operator has seen `data/mined/duetti/subject_length.yaml` and
 `data/mined/sinfonias/subject_length.yaml` (ruling 5: promoted only then): `duetto.yaml` gains
 `subject_length_source: duetti`, `sinfonia.yaml` `subject_length_source: sinfonias`, and both KEEP
@@ -229,6 +273,10 @@ exhibition (W2) then has the tail zones (W6) and whatever the 2-bar row certifie
 ---
 
 ## 7 · Blind ranking — `tools/dcp_blind_demos.py` (new, ≤ 80) and demo fidelity
+
+> [2026-09-22: BOB ranks, across inventions and duetti; the operator receives the winners' renders
+> (`algorithmic_fingerprints.md` §5.1 item 4). Not built: no `tools/dcp_blind_demos.py`, and
+> `subject_demo.py` still calls `viable_inversion_stretto_offsets` without `subject_alteration`.]
 
 ```
 .venv\Scripts\python.exe tools\dcp_blind_demos.py --manifest data\counterpoint\subjects\4-4_2bar_bar_2v\subject_prizes.yaml --manifest data\counterpoint\subjects\4-4_1bar_bar_2v\subject_prizes.yaml --per-mode 5 --span prizes --seed 1000 --out d:\downloads\serenda\w7_blind --key output\w7_blind_key.csv
@@ -290,6 +338,9 @@ real `--prizes/--ranked` flags.
 
 ## 10 · Predictions
 
+> [2026-09-22: the first two bullets rest on §2's tally and §3's deeper sweeps, whose premise is
+> refuted (see §2's note).]
+
 - The tally header on every frame: `with_both_stretto == with_stretto` (identity); on the 1-bar 2v
   frame `with_self_stretto >= 93`.
 - The 2-bar 2v frame after 4× seeds: `invertible_subjects` ≈ 4 × 4,264 (the composed-subject count
@@ -305,7 +356,8 @@ real `--prizes/--ranked` flags.
 The index matrix (duetto and invention cells; the sinfonia's 1-bar draw unchanged until its table
 promotes); the tests above; lawcheck `--new-only`; M008 measured on `subject_dcp_search.py` (≤ 80
 after its two statements), `brief_resolver.py` (no growth), the new modules; the blind ranking is the
-ear gate for the subjects the frames now list (the operator ranks; the key is read after). Docs:
+ear gate for the subjects the frames now list (the operator ranks; the key is read after) [2026-09-22:
+Bob ranks, the operator receives the winners' renders — `algorithmic_fingerprints.md` §5.1 item 4]. Docs:
 `counterpoint_solver_legal_set.md` §12 (item 4's ladder lists all five rungs; the per-length rung;
 the gate tally; ruling (a)/(b) recorded), §20 (the deeper sweep under the span law);
 `subjects/_readme.md` (sweep table and frame bullets re-numbered from the new `provenance.json`; the
@@ -314,7 +366,7 @@ its own rows and `finalize_manifest` is for killed runs only); `bicinium_genre.m
 §2.3 and §5 title (stale 2-bar/16-grail/`prize_C_65_00`
 text replaced by the live frame facts), §4.2 (the attestation on a lower rung); `brief_resolver.md`
 (the two resolvers); `grammar.md` (`intricacy_by_length`, the `invertible` comment);
-`data/genres/_readme.md`; `duetto.yaml`/`sinfonia.yaml` comments (line 50's "the 2-bar frame carries
+`data/genres/_readme.md`; `duetto.yaml`/`sinfonia.yaml` comments (line 54's "the 2-bar frame carries
 only major grails today" removed); `sg_engaging_subjects_solution.md` §6/§8 (the length draw for every
 imitative genre; the repeatable blind tool); `subject_dcp_stretto_offsets.py` / `subject_dcp_search.py`
 docstrings and `_CRITERION_*` comments if ruling (b); `algorithmic_fingerprints.md` §2 R6 (the

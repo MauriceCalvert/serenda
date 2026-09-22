@@ -1,4 +1,5 @@
-"""Fixtures for the follower-onset alignment gate and its restated rule (#0522).
+"""Fixtures for the follower-onset alignment gate and its restated rule
+(`algorithmic_fingerprints.md` section 4 W7, 'The fact (R6)').
 
 Two things must hold together and neither had a test.
 

@@ -1,34 +1,45 @@
 # Algorithmic fingerprints — the build specs: index, common contract, session protocol
 
-**Status:** Specification index (2026-09-18). The campaign is `docs/Tier3_Design/algorithmic_fingerprints.md`
+**Status:** Specification index (2026-09-18); each item's build status is the table's last column
+(2026-09-22). The campaign is `docs/Tier3_Design/algorithmic_fingerprints.md`
 (the charter: roots, rulings, gates, what is refuted). This file is the contract every item spec
 below shares, and the order they are built in. Sessions are SEQUENTIAL (operator, 2026-09-18); the
 operator manages sessions; each session builds ONE spec (S2 builds two) in its own worktree.
 
-| Session | Item | Spec | Builds after | Ear-gated |
-|---|---|---|---|---|
-| S1 | Step 0 measurements | [`fingerprints_s0_measure.md`](fingerprints_s0_measure.md) | **BUILT 2026-09-18**; numbers PROVISIONAL until the corpus freeze | no |
-| S2 | W1 form + W2 devices | [`fingerprints_w1_form.md`](fingerprints_w1_form.md), [`fingerprints_w2_devices.md`](fingerprints_w2_devices.md) | S1 | yes (form) |
-| S3 | W3 seams | [`fingerprints_w3_seams.md`](fingerprints_w3_seams.md) | S1; the PRELUDE arm after the n-voice preludes' S1.0 is on `master` | yes (arrival rhetoric) |
-| S4 | W4 octaves | [`fingerprints_w4_octaves.md`](fingerprints_w4_octaves.md) | S1; the n-voice preludes' S1.0; the cello prelude's S5 (checker) landed or in one session | no (corrective, corpus-grounded) |
-| S5 | W7 subjects | [`fingerprints_w7_subjects.md`](fingerprints_w7_subjects.md) | S1's T1 for `duetti`/`sinfonias`; the sweeps after S4 (the solver's legal set is then final) | blind ranking of demos |
-| S6 | W6 episodes | [`fingerprints_w6_episodes.md`](fingerprints_w6_episodes.md) | S2, S4, S5; the ear has heard S2 | yes (texture; the release explicitly) |
-| own | W5 register | [`fingerprints_w5_register.md`](fingerprints_w5_register.md) | §2–§5 any time after S1; §6 after the n-voice preludes' S1.0 and the two rulings | yes (#0466's drain) |
-| own | W8 weave | [`fingerprints_w8_weave.md`](fingerprints_w8_weave.md) | S2, S3 (the plan's causes, combinations and seam grades reach the woven plan) | yes (whole pieces) |
+| Session | Item | Spec | Builds after | Ear-gated | Status (2026-09-22) |
+|---|---|---|---|---|---|
+| S1 | Step 0 measurements | [`fingerprints_s0_measure.md`](fingerprints_s0_measure.md) | nothing | no | **BUILT** (`b5c6baace`); re-mined on the 2026-09-21 corpus by #0523 (`924f55268`, `f6e59269d`); numbers PROVISIONAL until the last rebuild and the S1 re-run (charter §5.1 item 10) |
+| S2 | W1 form + W2 devices | [`fingerprints_w1_form.md`](fingerprints_w1_form.md), [`fingerprints_w2_devices.md`](fingerprints_w2_devices.md) | S1 | yes (form): a blind Bob read of the FORM on one duetto and one sinfonia (charter §5.1 item 2) | **BUILT, on `master` 2026-09-19** (`d757106fb`; S2b `68437bdce`); gate NOT met |
+| S3 | W3 seams | [`fingerprints_w3_seams.md`](fingerprints_w3_seams.md) | S1; the PRELUDE arm after the n-voice preludes' S1.0 is on `master`; the imitative arm does not wait (charter §5.1 item 1) | yes (arrival rhetoric) | **NOT BUILT** |
+| S4 | W4 octaves | [`fingerprints_w4_octaves.md`](fingerprints_w4_octaves.md) | S1; the cello prelude's S5 (checker) landed or in one session; the PRELUDE arm after the n-voice preludes' S1.0, the imitative arm now (charter §5.1 item 1) | no (corrective, corpus-grounded) | **NOT BUILT** |
+| S5 | W7 subjects | [`fingerprints_w7_subjects.md`](fingerprints_w7_subjects.md) | S1's T1 for `duetti`/`sinfonias`; the six-frame re-sweep runs NOW, after the certifier's parallel-unison fix, not after S4 (charter §5.1 items 3, 5) | blind ranking of demos, by Bob, across inventions and duetti (charter §5.1 item 4) | **PARTLY BUILT**: option 1, the stretto gate's tail clause (`6093bbd7f`); the re-sweep not run (all six `subject_prizes.yaml` date from `fd28ee68f`) |
+| S6 | W6 episodes | [`fingerprints_w6_episodes.md`](fingerprints_w6_episodes.md) | S2, S4, S5; the ear has heard S2 (S2's Bob FORM pass discharges it: charter §5.1 item 2) | yes (texture; the release explicitly) | **NOT BUILT** |
+| own | W5 register | [`fingerprints_w5_register.md`](fingerprints_w5_register.md) | §2–§5 any time after S1; §6 after the n-voice preludes' S1.0 and the two rulings | yes (#0466's drain) | **CLOSED by #0521's direction ruling** (`wontfix`, 2026-09-21), with residue: Step 0 item 11 is owed and ruled to be measured (charter §5.1 item 11), ruling 2 is answered by §5.1 item 8, the rep-joint register root is open #0414 (§5.1 item 12) |
+| own | W8 weave | [`fingerprints_w8_weave.md`](fingerprints_w8_weave.md) | S2, S3 (the plan's causes, combinations and seam grades reach the woven plan) | yes (whole pieces) | **PARTLY BUILT**: §3's station key (`2cf1743b8`) and §4's mint half (`c00b37ed9`); #0411 open |
 
-**S1 is done (2026-09-18):** the seven tools, their cores, and `inventions` / `preludes` / `duetti`
-/ `sinfonias` re-mined on the 2026-09-17 corpus. Read `algorithmic_fingerprints.md` §3 before
-predicting anything — three of its numbers REFUTE mechanisms the charter states, the largest being
-that the far point does not attract entry piles (2 of 43, at its own base rate) while the
-exposition holds 27 of 43 on 12 % of the bars. One ruling is owed before S3's prelude arm and any
-re-mine of the prelude standalone artefacts: the six cello preludes the rebuild put into the
-`preludes` slice (§3.0).
+**S1 is done** (`b5c6baace`, 2026-09-19): the seven tools, their cores, and `inventions` /
+`preludes` / `duetti` / `sinfonias` mined on the 2026-09-17 corpus, then re-mined on the 2026-09-21
+corpus by #0523 (`924f55268`, `f6e59269d`). Read `algorithmic_fingerprints.md` §3 before predicting
+anything, and its §9 beside it: the refutation S1 reported as the largest, that the far point does
+not attract entry piles (2 of 43), was itself **OVER-CORRECTED** (§9): 27 of the 43 are the
+movements' own expositions, and against the 16 interior piles the far point is at its base rate
+(2 observed, 1.27 expected), neither attractor nor repellent. The cello-prelude ruling is MADE
+(#0523, operator 2026-09-21): solo strings are excluded from the `preludes` slice at its descriptor
+(96 works again), which let `prelude_journey.yaml` and `break_grammar.yaml` be re-mined;
+`{preludes,inventions}/register_frame.yaml` hard-stopped and is ruled regenerated (charter §5.1
+item 9).
 
-**Order, therefore:** S1 (tools and provisional numbers, in parallel with both external campaigns) →
-S2 → W8 may start (it needs S2 + S3's plan data; if S3 is not yet in, W8 builds against W3's
-`seam_grade` contract from its spec and re-reads when S3 lands) → after the n-voice preludes' S1.0
-and the corpus freeze: S1's final numbers → S3 → S4 → S5 → W5 → S6 last. The external
-re-assessment of duetto G/1 runs after S4 and again after S5 (§4).
+**Order, therefore** (amended 2026-09-22 by charter §5.1 items 1, 3 and 14): S1 (tools and
+provisional numbers, in parallel with both external campaigns) → S2 → W8 may start (it needs S2 +
+S3's plan data; if S3 is not yet in, W8 builds against W3's `seam_grade` contract from its spec and
+re-reads when S3 lands) → FIRST the stretto certifier's parallel-unison fix and S5's six-frame
+re-sweep, now rather than after S4 (a second sweep is accepted if S4 later moves the solver's legal
+set) → S3 → S4 → S6 last (W5 closed by #0521; its residue is in its row), S3 and S4 building their
+IMITATIVE arms without waiting for the n-voice preludes. Only their PRELUDE arms wait for the
+n-voice preludes' S1.0; S1's
+final numbers wait for the last rebuild and the S1 re-run (§5.1 item 10). Past what goes first,
+the order is the 2026-09-18 one (§5.1 item 14 rules nothing further). The external re-assessment
+of duetto G/1 runs after S4 and again after S5 (§8).
 
 ---
 
@@ -244,11 +255,13 @@ and a question to the operator, not a fake win.
 
 ## 6 · The two parallel campaigns — the rules
 
-- **N-voice preludes** (`s/prelude-voices`; `docs/Tier3_Design/prelude_voices.md`): rebuilds the
+- **N-voice preludes** (`docs/Tier3_Design/prelude_voices.md`; no branch or session as of
+  2026-09-22, charter §10): rebuilds the
   prelude family's realizer (`realizer/spun_*`), register seats (`register/skeleton`, `seat_window`,
   the ladder) and plan data; its S1.0 is a restatement predicted note-identical against
-  ear-approved P4 baselines. **W3's prelude arm, W4 and W5 §6 start only after S1.0 is on `master`**
-  (they touch its seats); W1, W2, W6, W7, W8 do not touch its files. A session finding itself
+  ear-approved P4 baselines. **W3's prelude arm and W4's prelude arm start only after S1.0
+  is on `master`** (they touch its seats; W4's imitative arm no longer waits, charter §5.1 item 1);
+  W1, W2, W6, W7, W8 do not touch its files. A session finding itself
   editing a `spun_*` or `register/skeleton` module before S1.0 has landed stops.
 - **Cello prelude** (`solo_line`; S4a on `master`): one voice, no pairs — no overlap with the seats.
   **Its corpus work is the shared surface**: the 2026-09-17 `canonical.db` rebuild staled every mined
@@ -256,7 +269,10 @@ and a question to the operator, not a fake win.
   `staged-mined-slices-address-pre-cello-split-movement-ids`, its #0484 there; master's #0484 is a mix
   finding — cite the slug), and #0474 may rebuild it again. S1 writes its tools now against the current DB;
   **S1's numbers are final, and the slices regenerated for good, only once the corpus is declared
-  frozen**. Its checker stage S5 and W4 touch `checker/`: W4 after S5, or in one session with it.
+  frozen**. [2026-09-22: the freeze was granted 2026-09-21 (#0405) and the slices re-mined on it
+  (#0523); the one rebuild #0473 forces after #0474's re-split is still owed, and the S1 re-run after
+  it ends PROVISIONAL (charter §5.1 item 10).] Its checker stage S5 and W4 touch `checker/`: W4
+  after S5, or in one session with it.
 
 ---
 

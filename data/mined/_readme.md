@@ -27,7 +27,12 @@ D.trade) ... this slice is not one texture with episodes"* — so the run fails 
 every time, leaving phases 1-10a staged. It is **evidence only**: three Tier-3 design docs cite
 its measurements and no code reads it, a legitimate state for a mined slice.
 `sinfonias/` also holds `weave_grammar.yaml`, written by
-`tools/mine_sinfonia_weave.py` rather than this pipeline; no `src/` or `tests/` code loads it.
+`tools/mine_sinfonia_weave.py` rather than this pipeline. It is READ LIVE at compose time:
+`src/weave/weave_support.GRAMMAR_PATH` loads its `support_role_identity` for the weave's
+support-role rotation (#0411, `598292435`; `weaver_episode` is the caller, `tests/weave_support_test.py`
+its test), so rewriting it moves every woven piece and is a #0523 hard stop, not a refresh. The
+operator ruled on 2026-09-22 that it IS regenerated on the rebuilt corpus, Bob gating the pieces
+before commit (`docs/Tier3_Design/algorithmic_fingerprints.md` §5.1 item 9); not yet done.
 `nvoice/` is the N-voice prelude design's S0 measurement home (`docs/Tier3_Design/prelude_voices.md`
 §10), one folder per topic, each with a `provenance.json` holding the corpus stamp and its populations
 as (catalog, number, ordinal) triples; `nvoice/populations/` is written by `tools/nvoice_corpus.py` and records each pinned population's
@@ -44,11 +49,14 @@ NAME and says why in its header: it is a PRIOR, a previous measurement's answer 
 state what it overturned, not a prediction and not a population. Neither belongs in `data/selection/`,
 which holds which movements a measurement READS and by what criteria.
 `_corpus/` is not a slice: its corpus-wide tables have their own `_readme.md`. Beside the
-pipeline's own files, three tools write into a slice folder: `tools/mine_prelude_journey.py`
-(`prelude_journey.yaml`), `tools/mine_prelude_cadence.py` (`prelude_interior_cadence.yaml`) and
+pipeline's own files, other tools write into a slice folder (the full list is
+§ *Tools that write into a slice folder* below), among them `tools/mine_prelude_journey.py`
+(`prelude_journey.yaml`) and
 `tools/mine_prelude_break.py` (`break_grammar.yaml` — per piece the two-voice contract, the
 harmonic clock, the form events with their crest window, and the pooled rates; the prelude break
-plan's alphabet, `docs/Tier3_Design/prelude_break_plan.md` §5.2).
+plan's alphabet, `docs/Tier3_Design/prelude_break_plan.md` §5.2). `tools/mine_prelude_cadence.py`
+no longer exists (replaced by `mine_interior_cadence.py` at `b5c6baace`); its
+`prelude_interior_cadence.yaml` is a RECORD (below).
 
 **The prelude slice grew by six with the corpus, and the operator ruled it back.** The
 2026-09-17 rebuild split the cello suites, so `--genre prelude --max-actuators 4` also
@@ -72,8 +80,10 @@ oversight: its `seam_bounds` and `apex_h_log_slope` are measured over the CORPUS
 strict-2-voice population (312 movements, 283 after the solo-string exclusion), which the
 #0461 roster change and the exclusion both move — numbers that trace to neither BWV 873 nor
 the prelude population, and `src/planner/register_frame_load` reads them LIVE at compose time.
-Regenerating it is an ear-gated change and needs the operator. `prelude_interior_cadence.yaml`
-has no regenerator and stays a RECORD.
+Regenerating it is an ear-gated change and needs the operator. [2026-09-22: ruled — both
+`{preludes,inventions}/register_frame.yaml` are regenerated on the rebuilt corpus, Bob gating the
+pieces before commit (`docs/Tier3_Design/algorithmic_fingerprints.md` §5.1 item 9); not yet done.]
+`prelude_interior_cadence.yaml` has no regenerator and stays a RECORD.
 
 **`motion_preludes/break_grammar.yaml` and `motion_preludes/prelude_journey.yaml` stay on the
 2026-08-03 stamp for the same reason, and the mismatch with their own folder's 2026-09-21

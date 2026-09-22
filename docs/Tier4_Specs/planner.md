@@ -36,15 +36,27 @@ Calls sub-planners in this fixed order:
    inventions: non-home-mode bar fraction max 0.44, median 0.238). A
    route that strands the home mode in the minority is refused at the
    draw, never repaired; if the genre pool offers none, the draw throws.
-2. `key_journey = key_planner.allocate_key_bars(brief.subject_key_path, total_bars, jitter_rng)` —
-   with jitter armed, every arrival after the first shifts by a draw
-   in [-2, +2], re-clamped to strictly ascending with at least
-   MIN_KEY_AREA_BARS (3) per area.
+2. `key_journey = key_planner.allocate_key_bars(keys=brief.subject_key_path, total_bars=body_bars, jitter_rng=jitter_rng, **model.journey_bounds(brief=brief))`
+   (inside `CompositionModel.plan_spine`) — with jitter armed, every
+   arrival after the first shifts by a draw in [-2, +2], re-clamped to
+   strictly ascending by the three bounds the MODEL states:
+   `min_area_bars`, `last_area_min_bars` (default MIN_KEY_AREA_BARS, 3)
+   and `first_arrival_min_bar` (default 1). The imitative model's
+   `journey_bounds` sets all three from the subject's own length — a
+   subject plus the shortest renderable episode per area (fingerprints
+   W1 §4.7, `d757106fb`), plus the carried interior cadence's bars
+   since `d57a6b338` (#0490).
 3. `arc = arc_planner.plan_arc(total_bars, tension_curve, scoring)`
 4. `cadences = cadence_planner.plan_cadences(key_journey, arc, total_bars, brief.metre, scoring, templates_path, brief.inversion_distances[0])`
-5. `entries = entry_planner.plan_entries(key_journey, cadences, arc, pair, voice_count, total_bars, scoring)`
-6. `episodes = episode_planner.plan_episodes(entries, cadences, key_journey, pair, voice_count, total_bars, arc, scoring, brief.scope)`
-7. `validate_plan_invariants(entries, episodes, cadences, total_bars, voice_count)`
+5. `entries, ledger = entry_planner.plan_entries(key_journey, cadences, arc, pair, voice_count, total_bars, scoring, development, ledger, ...)`
+   — returns `tuple[list[EntrySpec], ExhibitionLedger]`. `development` (`planner.development_placer`,
+   W1) and the exhibition `ledger` (`planner.exhibition_ledger`, W2) are built once in
+   `imitative.build_spans` before this call (`d757106fb`; `src/planner/entry_planner_sequence.py`).
+6. `episodes = episode_planner.plan_episodes(entries, cadences, key_journey, pair, voice_count, total_bars, arc, scoring, brief.scope, development, recap_bar, ledger, schedule)`
+   — W1 (`d757106fb`) added `development`, `recap_bar` and `ledger`: one gap is one block of the
+   development's walk (`src/episode/episode_planner.py`).
+7. `validate_plan_invariants(entries, episodes, cadences, total_bars, voice_count, key_journey, development, ledger)`
+   — the last three add W1's caused-development and W2's exhibition invariants.
 8. `harmonic_grid = harmonic_planner.plan_harmonic_grid(key_journey, cadences, entries, episodes, total_bars, brief.metre)` —
    the per-bar/half-bar functional grid (v1.2 Phase H; spec:
    harmonic_grid.md). Runs after the invariants because it reads the
@@ -70,7 +82,11 @@ keeps `total_bars` (the piece). The `L1 Plan` trace line reads `N bars (B body +
 | invention | 34 (v1_plan ruling 2: ~30-40) | 12 |
 | fugue   | 48          | 20           |
 
-### `validate_plan_invariants(entries, episodes, cadences, total_bars, voice_count) -> None`
+### `validate_plan_invariants(entries, episodes, cadences, total_bars, voice_count, key_journey=None, development=None, ledger=None) -> None`
+
+`key_journey` + `development` add W1's caused-development set and `ledger` W2's exhibition set
+(`src/planner/plan_invariants.py`, `d757106fb`); all three default to None, so a plan built without
+them (a test DTO) keeps the historical checks alone.
 
 The runtime plan invariants, and the authority: the Alloy model `formal_plan.als` they once
 mirrored was archived 2026-09-15. Raises `ValueError`

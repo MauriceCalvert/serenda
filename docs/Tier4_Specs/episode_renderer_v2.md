@@ -476,6 +476,12 @@ The solver for repetition `r+1` does not automatically see repetition
 
 - However, the `pl_low`/`pl_high` range is consistent across repetitions
   (same voice, same instrument), so register continuity is maintained.
+  [2026-09-22: FALSE — #0414 (open) measures the incoming repetition placed
+  ONE OCTAVE off: 25 of 49 rep joints of ≥ 9 st (51%) would overlap the
+  outgoing unit if the incoming figure moved one octave. Each rep picks its
+  own octave; see #0414 § "The root" and `fingerprints_w5_register.md` §8.
+  The repair at the rep joint is ruled (`algorithmic_fingerprints.md` §5.1
+  item 12), not built.]
 
 - If the first knot of `r+1` produces a large interval from the last
   note of `r`, that is an expected consequence of sequential transposition.

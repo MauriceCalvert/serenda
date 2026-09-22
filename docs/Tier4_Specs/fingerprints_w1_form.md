@@ -1,8 +1,11 @@
 # Spec: fingerprints W1 — the imitative development placed by causes (the walk with fixed points)
 
-**Status:** Specification, nothing built (2026-09-18). Session S2 of the campaign, built together with
-W2 (`fingerprints_w2_devices.md`) in one worktree: W1 gives every development entry a CAUSE and every
-episode a DEVICE; W2 decides which certified combination each caused entry exhibits. The common
+**Status:** BUILT, on `master` 2026-09-19 (specified 2026-09-18): session S2 `d757106fb`, S2b
+`68437bdce`, extended by `840c9dc65` (§4.7a), `d57a6b338` (§4.7b, #0495) and `e7d30977d` (#0505).
+Gate NOT met: it is a blind Bob read of the FORM on one duetto and one sinfonia (charter §5.1 item
+2), which replaces §10's "the operator's ear on whole pieces before merge". Session S2 of the
+campaign, built together with W2 (`fingerprints_w2_devices.md`) in one worktree: W1 gives every
+development entry a CAUSE and every episode a DEVICE; W2 decides which certified combination each caused entry exhibits. The common
 contract is `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`.
 
 **Rulings (2026-09-18, approved):** (1) the imitative development takes the device walk with fixed
@@ -36,6 +39,22 @@ settled §S1–§S4 and §9's S2 table — read them before this file). Six clai
 on S0's own artefacts and are corrected in place: the pile-size population (§4.4), the trade-link
 population (§4.3, wrong twice over), the pile's universality (§4.5), the walk's exchange capacity
 (§4.2, W2 §4.1), the panel count a prediction names (§9), and the `plan_spine` threading (§4.7).
+
+**As built (2026-09-22)** — where the code on `master` departs from §4's names; the body below is
+left as specified.
+- §4.2's `walk_development(..., seed, ..., min_exchange_panels, ...)` is
+  `development_walk.draw_walk(*, grammar, rng, span_bars, bars_of, max_devices)`: ONE walk. The
+  attempt loop is `development_placer._blocks`, on the one `SEED_FORM_WALK_SALT` stream, and it
+  accepts a walk on FOUR conditions: a ground block (`has_ground`); at least
+  `len(ledger.exchanges())` exchange-capable panels (`exchange_panels`); a tiling whose every block
+  holds a statement and a `MIN_EPISODE_BARS` episode; and, since #0505 (`e7d30977d`), a far point
+  that seats the pile the ledger owes (`development_walk.pile_seats`). `span_bars` is
+  `tileable_bars` and `max_devices` is `affordable_devices` (§4.7b).
+- §4.3's `draw_links` takes `rng` (the piece's one link stream, which the cells continue), not `seed`.
+- §4.4's `draw_pile_size` takes a `ceiling` (#0505): the ledger's floor is owed, the drawn surplus
+  above it is clamped to what the far-point block can stack.
+- §4.5's `plan_development` takes `entry_bars`, `dev_start`, `recap_bar`, `ledger` and
+  `cadence_bars` in place of the pair, the cadences, the voice count, the seed and `pile_floor`.
 
 **Design:** `algorithmic_fingerprints.md` §2 R1, §4 W1, §9. Corpus ground: S0's
 `data/mined/<slice>/entry_spacing.yaml` (T2), `walk_panels.yaml` (T7), the promoted
@@ -190,11 +209,13 @@ def walk_development(*, grammar: ScheduleGrammar, seed: int, span_bars: int, bar
 
     **CONDITIONED on the exhibition (S2, 2026-09-19).** `min_exchange_panels` is W2's owed exchange
     count (`len(ledger.exchanges())`; 0 for every genre without a device schedule -- the invention
-    and the sinfonia, whose walk is therefore byte-unconditioned). Successive walks are drawn from
-    the ONE salted stream until one carries at least that many EXCHANGE_DEVICES blocks; after
-    WALK_ATTEMPTS_MAX it REFUSES naming the grammar, the span and the owed count (L021: a
-    conditioned draw, never a relaxed requirement). MEASURED WHY: the duetto owes 3 exchanges and
-    the promoted inventions grammar gives 2.88 exchange-capable panels per walk at 45 target bars
+    and the sinfonia, whose walk is therefore byte-unconditioned) [2026-09-22: no longer the
+    invention: since `2194e89a7` (#0496 axis 1) `invention.yaml` declares `deploy_exchange: [8]`,
+    so its walk is conditioned on one exchange panel; the sinfonia's count is still 0]. Successive
+    walks are drawn from the ONE salted stream until one carries at least that many
+    EXCHANGE_DEVICES blocks; after WALK_ATTEMPTS_MAX it REFUSES naming the grammar, the span and
+    the owed count (L021: a conditioned draw, never a relaxed requirement). MEASURED WHY: the
+    duetto owes 3 exchanges and the promoted inventions grammar gives 2.88 exchange-capable panels per walk at 45 target bars
     (`walk_panels.yaml`: 59 + 52 + 33 over 50 walks), 3.02 at 50 -- so W2 S4.1's refusal would
     otherwise fire on about half of all duetto seeds. The condition is CONSERVATIVE: tile_development
     may split a walked device at a journey boundary into several same-device blocks, which can only
@@ -353,7 +374,8 @@ Algorithm, in order:
    span_bars=last_bar − dev_start + 1, bars_of=bars_of_grammar(grammar=),
    min_exchange_panels=len(ledger.exchanges()), tracer=tracer)` — the exhibition's own fixed point
    (§4.2; 0 for every genre without a device schedule, so the invention's and sinfonia's walks are
-   unconditioned).
+   unconditioned) [2026-09-22: the sinfonia only; the invention owes `exchange@8` since `2194e89a7`,
+   #0496 axis 1].
 3. `boundaries` = the arrivals inside the span; `far_point` = the arrival with the greatest
    `fifths_distance(key=arrival_key, home=key_journey[0][1])`, ties → the later arrival (as
    `climax_block` ties), or `None` when the journey has no non-home arrival; `blocks =
@@ -362,7 +384,10 @@ Algorithm, in order:
    `return` = a block inside the last home-key area; `middle` otherwise). **No far point:** no pile
    when `pile_floor == 1` (the ledger holds no pile combinations — the invention's line frame
    routinely: `invertible: false`, no mirror stretto), else REFUSE naming the journey (W2 §4.3 states
-   the same conditional rule). Traced either way.
+   the same conditional rule). Traced either way. [2026-09-22: the invention deploys the mirror
+   stretto since `2194e89a7` (#0496 axis 1), certified by about one committed line-frame row in ten
+   (52 of 512, `invention.yaml`) until the six-frame re-sweep, so `pile_floor == 1` is its usual
+   case, not its only one.]
 4. `links = draw_links(slice_name=brief.device_grammar, seed=seed)`; `pile_size =
    draw_pile_size(slice_name=, seed=, floor=pile_floor)`.
 5. For each block: if `device in GROUND_DEVICES`: `trade_cells(...)` → causes `arrival` for the first
@@ -517,7 +542,9 @@ every block costs 6 while the walk still adds a device every 3 bars — it over-
 at EVERY length, and no body length converges. Capping the draw is not a shortened block (L021):
 the walk stops, and the ground takes the bars it would have filled, which is what a ground is. The
 result is an all-ground development (four trade blocks for the 4-bar subject); whether that is
-what a long subject should sound like is #0495's open ruling.
+what a long subject should sound like was #0495's ruling, RULED 2026-09-20 by ear ("excellent,
+approved", `e57160f9c`): the all-ground development is the built behaviour and #0495 is
+`implemented`.
 
 ### 4.8 The episode planner — device-driven choices (`episode_planner_build`, new `episode_planner_material.py`)
 
@@ -655,7 +682,9 @@ panels). From `panels_by_device` at 45 target bars, W1's class is `(59 + 52 + 33
 - Invention C/1000 (1-bar and 2-bar): no exchanges, `stretto: optional`, `invertible: false`, so
   `ledger.pile_floor() == 1` on most rows and **there is no pile** — the corpus's majority case (18
   of 29 works). Bob's "clockwork entries every three bars" leaves his read: the ground's links are
-  drawn, not a period.
+  drawn, not a period. [2026-09-22: "no exchanges" is false since `2194e89a7` (#0496 axis 1):
+  every invention ledger now owes `exchange@8` (C/1000: bars 8-9), plus a mirror stretto where the
+  drawn row certifies one (Am/1000 piles it at bar 22); #0496, axis 1 §5.]
 - Sinfonia: entries and treatments change; the body is read fresh (never diffed).
 - Matrix error-clean counts not below the pre-W1 counts; a seed refusing on "block too short" is
   reported with its journey (the refusal is the signal).
@@ -674,7 +703,9 @@ fixture for each retired clock; the `lead_for` cyclic index keeps its marker); l
 `validate.py`; M008 counts measured directly. `tests/key_arrival_alignment_test.py` is deleted with
 its module. Blind Bob on the development of one seed per genre; Chaz reads each trace's walk against
 the grammar's transitions (an absent transition is a defect) and the causes against the journey; the
-operator's ear on whole pieces before merge.
+operator's ear on whole pieces before merge. [2026-09-22: W1 merged (`d757106fb`) before this
+gate ran; the gate is now a blind Bob read of the FORM on one duetto and one sinfonia, and the
+operator's 2026-09-19/20/22 hearings are not taken as it (charter §5.1 item 2).]
 
 ---
 

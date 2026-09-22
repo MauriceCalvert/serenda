@@ -1,6 +1,15 @@
 # Spec: fingerprints W4 — beat-level octaves: one predicate, a warning kind, priced at the seats
 
-**Status:** Specification, nothing built (2026-09-18). Session S4. The common contract is
+**Status:** Specification, **NOT BUILT** (re-verified 2026-09-22 on `master` `4680697a4`: no
+`is_beat_octave_pair`, `find_pair_beat_octaves`, `beat_octave_cost`, `law_beat_octaves` or
+`"beat_octaves"` kind anywhere; the dead HC7 is still in `solver_constraints_hard.py`). Session S4. **Its
+IMITATIVE arm may build now; only its PRELUDE arm — §4.3's spun seats, which are the n-voice
+preludes' — waits for that campaign's S1.0** (charter `algorithmic_fingerprints.md` §5.1 item 1,
+replacing the index order that held all of S4 behind S1.0). S0's T3 input is on `master`, re-mined on
+the 2026-09-21 corpus (`924f55268`, `f6e59269d`). **Homed here 2026-09-22 (§5.1 item 13):** the bare
+quarter-note octave both voices strike on beat four (invention C/1000 bars 4, 6, 10, 22, 29, 33;
+#0496 "Also observed, unowned"); §3's predicate reads two CONSECUTIVE octave beats, so whether it
+sees this single one is unmeasured. §2's `beat_length` already exists — see its note. The common contract is
 `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`.
 
 **Ruling (2026-09-18, approved):** a new checker kind `beat_octaves` at WARNING tier (the tier list
@@ -18,9 +27,14 @@ and forbid it in the subject solver's legal set. Retire the dead HC7. Leave the 
 proposal is superseded here). Corpus ground: S0's T3 `data/mined/<slice>/beat_verticals.yaml`
 (per-piece octave-beat and consecutive-octave shares by metre class).
 
-**Prerequisites:** S0 landed (T3). **After the n-voice preludes' S1.0 is on `master`** (the spun
-seats are that campaign's), and after the cello prelude's checker stage S5 has landed or in one
-session with it (both touch `checker/`).
+**Prerequisites:** S0 landed (T3). **The prelude arm (§4.3) after the n-voice preludes' S1.0 is on
+`master`** (the spun seats are that campaign's); the imitative arm does not wait for it (charter §5.1
+item 1). And after the cello prelude's checker stage has landed or in one session with it (both
+touch `checker/`) — that is `cello_prelude.md` §8.9's **"S5 — the checker"** (§8.6's three changes
+with their must-reject fixtures, plus the Bach calibration test), NOT `cello_prelude_rules_layer.md`'s
+S5 ("restore the pooled surface"). [2026-09-22: of that stage only #0491's repeat-run law is on
+`master` (`piece_checker_repeat_runs.py`, `004006ba3`) (an ungated WIP salvage; its commit reads
+'NOT gated, do not merge'; #0491 open); §8.6's three changes are not built.]
 
 **Depends on:** `checker.piece_checker_parallels`, `checker.piece_checker_applicator`,
 `checker.piece_checker_timeline._sounding_walk`, `checker.piece_checker_faults`,
@@ -74,6 +88,11 @@ def is_beat_onset(*, onset: Fraction, metre: tuple[int, int]) -> bool
     (time by time), marked `# lawcheck: L028 a coordinate conversion within one unit (time)`."""
 ```
 `beat_onsets_in_range` calls `beat_length`. `theory/metre.py` (at 80) is not touched.
+
+[2026-09-22: `theory.metre.beat_length(metre)` already exists (`src/theory/metre.py:40`,
+`a155126fd`) and #0476 made it the one beat authority (`038290ad1`); the `beat_length` above would
+duplicate it, and `beat_onsets_in_range` restates its formula inline with its own `_COMPOUND_GROUP`.
+Reconciling §2 is the S4 settle's.]
 
 ---
 
@@ -228,7 +247,9 @@ subject-hard kind: admitted without the law, refused with it). The oracle needs 
 `check_piece` to it) gains `"beat_octaves"`, else the fixture's `faults == {kind}` assertion fails
 regardless of the law. `TWO_VOICE_HARD_ERROR_KINDS` is untouched.
 **Consequence:** the committed subject frames were swept without this law; W7's sweeps run under it
-and the prize counts may fall. `TWO_VOICE_HARD_ERROR_KINDS` (the certify GATE) is not changed: the
+and the prize counts may fall. [2026-09-22: W7's six-frame re-sweep runs NOW, before W4 (charter
+§5.1 item 3); if this law then moves the legal set a second sweep is accepted, its ear cost paid only
+if prizes move.] `TWO_VOICE_HARD_ERROR_KINDS` (the certify GATE) is not changed: the
 solve is stricter than the gate, as the law file's docstring already states.
 
 ---
@@ -280,7 +301,8 @@ over the inventions now tallies `beat_octaves:warning=N` — the note-to-note ca
   (compound carrier) likewise; the checker reports what remains.
 - Invention C/1000: the strong-beat octave share Bob counted (34 of 64) falls; the number is read
   off the checker and T3's histogram, not asserted.
-- Subject sweeps (W7): fewer prizes; the count is recorded.
+- Subject sweeps (W7): fewer prizes; the count is recorded (the sweep AFTER W4 is the second one
+  §5.1 item 3 accepts — the first re-sweep runs before W4).
 
 ---
 

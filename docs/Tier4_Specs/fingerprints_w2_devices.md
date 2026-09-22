@@ -1,6 +1,9 @@
 # Spec: fingerprints W2 — the exhibition ledger (every certified combination once, in build order, by station)
 
-**Status:** Specification, nothing built (2026-09-18). Session S2, built with W1
+**Status:** BUILT, on `master` 2026-09-19 (specified 2026-09-18): session S2 `d757106fb`, with
+the #0505 (`e7d30977d`) and #0526 (`cfaab0bf1`) follow-ons; the invention's ledger was widened
+2026-09-22 (`2194e89a7`, #0496 axis 1, §1.2). Gate NOT met: it is a blind Bob read of the FORM
+on one duetto and one sinfonia (charter §5.1 item 2). Session S2, built with W1
 (`fingerprints_w1_form.md`) in one worktree; this file supersedes W1's transitional treatment table.
 The common contract is `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`.
 
@@ -313,7 +316,10 @@ combination once) and the trace's `L2 Cause` lines (every device on its station)
   traced; a refusal at `WALK_ATTEMPTS_MAX` is then a reported event, not a coin flip.
 - Invention C/1000 (line frame; `stretto: optional`): ledger = inversion (+ a self stretto only if the
   row certifies one); the three tension-band strettos Bob heard collapse to at most one at the
-  peroration plus the pile's if certified; the `L1 Exhibition` line lists ≤ 2 items.
+  peroration plus the pile's if certified; the `L1 Exhibition` line lists ≤ 2 items. [2026-09-22:
+  superseded by `2194e89a7` (#0496 axis 1): the invention now declares `deploy_exchange: [8]` and
+  `deploy_mirror_stretto: true`, so every ledger carries `exchange@8` and runs to 2-3 items (C/1000
+  `[exchange@8, inversion]`; Am/1000 and Am/1002 three); #0496, axis 1 §5.]
 - Sinfonia: the plan's treatments follow the ledger; the weave substitutes where its own tables cannot
   certify (deploy-or-substitute) — W8's territory; read fresh.
 - No `parallel_perfect`-class change is predicted by W2 itself (that is W4).
@@ -339,6 +345,8 @@ Lawcheck `--new-only`; `validate.py`; M008 direct counts (`domain_plan.py` 77 af
 `entry_planner_treatment.py` (27) under 80 after the rewrite; `entry_planner_spans.py` and
 `entry_planner_build.py` measured, ≤ 80). Bob blind on the climax region and the return of one
 seed per genre; Chaz on the `L1 Exhibition` line; the operator's ear on whole pieces before merge.
+[2026-09-22: W2 merged (`d757106fb`) before this gate ran; the gate is now a blind Bob read of the
+FORM on one duetto and one sinfonia (does the peak build?), charter §5.1 item 2.]
 
 ---
 
