@@ -1,0 +1,11 @@
+## 2026-09-23 (01:53) — W3 imitative arm: built and confirmed, refused by blind Bob at its own seams, parked on s/w3-seams -- two questions for the operator
+
+**Fingerprints W3, imitative arm: built, confirmed on paper, refused by blind Bob at its own seams -- PARKED on s/w3-seams (34fd1d113).**
+
+Built to settled design D1-D10: seam grades (light / approach / dwell / deceptive) drawn per interior key arrival from the genre's mined interior-cadence table by journey station (salt 733; the charter 5.1 item 8 bound -- a table suffices when no work holds more than half its rows, so the duetto borrows `inventions`: BWV 803 holds 17 of 25); an episode-owned seam stamped on its bar's two halves; graded annotation marks; JOURNEY_STATIONS / CORPUS_CADENCE_TYPES single-homed; 15 modules onto MINED_DIR; the interior-cadence artefacts' misleading caveat and comment corrected. 891 targeted tests green; lawcheck, M008, validate clean.
+
+Confirmed on the 17-cell matrix (before/after on fc511092e): 0 errors; 233 of 11,124 notes moved (2.09 %), every one inside a stamped approach/dwell episode; W1's cause lines identical; invention C/1000 bar 12 = V/II then V/V exactly as predicted.
+
+Bob (blind: invention C/1000 2-bar, duetto G/1, sinfonia C/1000): NOT FIT, deciding faults owned elsewhere. Chaz's attribution: at W3's own seams Bob FAULTS two and credits one. Faulted: invention bar 12 ("the promise is broken inside a single beat" -- the approach's first half names a D-major target but the alteration channel can declare only C#, so the support voice spells F natural; systematic for approaches into major keys except IV); sinfonia bar 23 (a woven dwell respelled B-flat to B: "a tritone", "B diminished"). Credited: sinfonia bar 17's approach, "the best harmonic writing in the piece". Bob's duetto credits fall on unchanged notes.
+
+Parked, not merged (Bob's refusal ends a change). Two operator questions recorded in the charter W3 Outcome: (1) an L010 amendment letting an approach's first half declare the raises of the chord it moves into -- scoped, no hard stop, partial -- or else redefine approach as the incoming key's shared pre-dominant then V/incoming (design + corpus); (2) stamp no first halves on the woven sinfonia until W8 section 5.
