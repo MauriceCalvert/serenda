@@ -53,6 +53,7 @@ from types import MappingProxyType
 from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, GeneratedSubjectPair,
                            HarmonicGrid, Scoring)
 from common.domain_register import BarWindow, RegisterEvent, RegisterFrame, RegisterScript
+from planner.register_later_windows import with_later_windows
 from planner.register_script_costs import DPSpan, build_dp_spans
 
 
@@ -165,7 +166,8 @@ def solve_register_script(*, frame: RegisterFrame, events: tuple[RegisterEvent, 
                           episodes: list[EpisodeSpec], grid: HarmonicGrid | None,
                           scoring: Scoring, total_bars: int, bar_length: Fraction,
                           pair: GeneratedSubjectPair | None = None) -> RegisterScript:
-    """Solve the whole-piece per-bar per-voice register script over the span chain.
+    """Solve the whole-piece per-bar per-voice register script over the span chain, and state each split
+    spun bar's later principal windows on it (`register_later_windows`, S1.0 C12).
 
     The solved WINDOWS depend on the span chain and the frame alone -- `events` is carried onto
     the script for the ledger and the window() guard, and no cost reads it -- which is why the
@@ -173,9 +175,10 @@ def solve_register_script(*, frame: RegisterFrame, events: tuple[RegisterEvent, 
     spans = build_dp_spans(frame=frame, figurations=figurations, entries=entries,
                            episodes=episodes, grid=grid, scoring=scoring, bar_length=bar_length,
                            pair=pair)
-    chosen = solve_placements(spans)
-    return assemble_script(spans=spans, chosen=chosen, events=events, scoring=scoring,
-                           total_bars=total_bars)
+    script = assemble_script(spans=spans, chosen=solve_placements(spans), events=events, scoring=scoring,
+                             total_bars=total_bars)
+    return with_later_windows(script=script, figurations=figurations, grid=grid, scoring=scoring,
+                              bar_length=bar_length)
 
 
 def assemble_script(*, spans: tuple[DPSpan, ...], chosen: tuple[dict[int, int], ...],

@@ -119,8 +119,42 @@ def pair_seats(
     place the octave is actually decided. It is also why only the SUPPORT yields to the
     clearance: the figure's octave is authored and the support's is not.
 
-    Returns the (figure, support) root seats as diatonic positions in *frame_key*.
+    The support's target is `support_target`'s: the plan's walk seat for the bar where one is stamped,
+    the legacy target where none is. Returns the (figure, support) root seats as diatonic positions in
+    *frame_key*.
     """
+    return pair_seats_at(slot=slot, spec=spec, bar=bar, roles=roles, frame_key=frame_key, fig_inst=fig_inst,
+                         sup_inst=sup_inst, up=up, down=down,
+                         sup_target=support_target(spec=spec, roles=roles, bar=bar))
+
+
+def support_target(*, spec: FigurationSpec, roles: SpanRoles, bar: int) -> int:
+    """The support/WALK voice's register target in *bar* (MIDI). On the SCRIPTED (prelude) path it is
+    the register authority's per-bar walk seat (register_authority_specs.md S13.7: `walk_targets`,
+    home-anchored and continuous, so the support no longer octave-flips as the chord root moves -- the
+    owed-ears Bb/15 bass seam). Off it (every non-scripted spun genre, `walk_targets` empty) the legacy
+    target stands: the bass-led upper voice an octave above its target (a true upper register over the
+    bass-migrated figure, not hugging it, register-continuous into GATHER). Not a fallback-as-sin -- it
+    is the legacy REGIME every later stage still owns."""
+    walk_targets: tuple[int, ...] = (
+        spec.gait_variant.walk_targets if spec.gait_variant is not None else ())
+    if not walk_targets:
+        return roles.walk_target + (0 if roles.fig_is_upper else BASS_LED_SUPPORT_LIFT)
+    assert 1 <= bar <= len(walk_targets) and walk_targets[bar - 1] != 0, (
+        f"bar {bar}: this spun bar is on the SCRIPTED path but the register plan gave it no walk "
+        f"seat (walk_targets spans {len(walk_targets)}). A spun bar must be covered by the walk "
+        f"DP -- fix attach_register_plan / build_dp_spans, never seat at 0 (Chaz S2 review).")
+    return walk_targets[bar - 1]
+
+
+def pair_seats_at(
+    *, slot: HarmonicSlot, spec: FigurationSpec, bar: int, roles: SpanRoles, frame_key: str,
+    fig_inst: Instrument, sup_inst: Instrument, up: int, down: int, sup_target: int,
+) -> tuple[int, int]:
+    """`pair_seats` with the support aimed at *sup_target* (MIDI) rather than at `support_target`'s --
+    the one seat arithmetic, for a caller that states the target itself: the planner deriving a split
+    bar's later-window seat from the bar's own walk seat before any walk seat is stamped
+    (`planner.register_later_windows`, prelude_voices.md S10 C12)."""
     assert spec.spun_develop is None or (
         spec.gait_variant is not None and spec.gait_variant.register_targets), (
         f"span at bar {spec.start_bar} sets spun_develop={spec.spun_develop!r} but carries no "
@@ -136,23 +170,6 @@ def pair_seats(
         slot=slot, frame_key=frame_key, target_midi=fig_target,
         max_offset=max_offset, inst_low=seat_low, inst_high=seat_high,
     )
-    # The support/WALK voice's register target. On the SCRIPTED (prelude) path it is the register
-    # authority's per-bar walk seat (register_authority_specs.md S13.7: `walk_targets`, home-anchored
-    # and continuous, so the support no longer octave-flips as the chord root moves -- the owed-ears
-    # Bb/15 bass seam). Off it (every non-scripted spun genre, `walk_targets` empty) the legacy target
-    # stands: the bass-led upper voice an octave above its target (a true upper register over the
-    # bass-migrated figure, not hugging it, register-continuous into GATHER). Not a fallback-as-sin
-    # -- it is the legacy REGIME every later stage still owns.
-    walk_targets: tuple[int, ...] = (
-        spec.gait_variant.walk_targets if spec.gait_variant is not None else ())
-    if walk_targets:
-        assert 1 <= bar <= len(walk_targets) and walk_targets[bar - 1] != 0, (
-            f"bar {bar}: this spun bar is on the SCRIPTED path but the register plan gave it no walk "
-            f"seat (walk_targets spans {len(walk_targets)}). A spun bar must be covered by the walk "
-            f"DP -- fix attach_register_plan / build_dp_spans, never seat at 0 (Chaz S2 review).")
-        sup_target: int = walk_targets[bar - 1]
-    else:
-        sup_target = roles.walk_target + (0 if roles.fig_is_upper else BASS_LED_SUPPORT_LIFT)
     sup_seats: tuple[tuple[int, int], ...] = octave_seats(
         root_degree, frame_key, 0, sup_inst.sounding_low, sup_inst.sounding_high,
     )

@@ -20,7 +20,7 @@ from realizer.spun_gesture import _seat, _SpanFrame, _strong_beat_support
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi, octave_seats
 from register.span_frame import span_roles
-from register.support_seat import pair_seats, support_octave
+from register.support_seat import pair_seats, pair_seats_at, support_octave, support_target
 
 CELL = GestureCell(intervals=(1, 1), durations=(Fraction(1, 4),) * 3)
 LH_C = octave_seats(1, "C", 0, 29, 65)     # C roots 36, 48, 60
@@ -124,3 +124,17 @@ def check_a_support_compass_holding_no_root_is_refused() -> None:
     """A support compass of [61, 70] holds no C at all."""
     with pytest.raises(AssertionError, match="no octave seats the support's root"):
         _seats(_spec(register_targets=(72,)), sup_inst=a_instrument(name="lh", sounding_low=61, sounding_high=70))
+
+
+def check_pair_seats_is_pair_seats_at_aimed_at_the_support_target() -> None:
+    """S1.0 C12's split: `pair_seats` aims the support at `support_target` (the stamped walk seat, else the
+    legacy target); `pair_seats_at` takes the aim from its caller and moves ONLY the support with it."""
+    scoring = a_scoring()
+    for spec in (_spec(register_targets=(72,), walk_targets=(60,)), _spec(register_targets=(72,))):
+        roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
+        up, down = cell_reach(CELL.intervals)
+        common = dict(slot=a_slot(), spec=spec, bar=1, roles=roles, frame_key="C", up=up, down=down,
+                      fig_inst=scoring.assignments[roles.fig_voice], sup_inst=scoring.assignments[roles.walk_voice])
+        assert pair_seats(**common) == pair_seats_at(**common, sup_target=support_target(spec=spec, roles=roles, bar=1))
+        aimed = pair_seats_at(**common, sup_target=40)
+        assert aimed[0] == pair_seats(**common)[0] and _MIDI(aimed[1]) == 36, "only the support follows the aim"

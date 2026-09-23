@@ -14,10 +14,11 @@ clearance SWITCHED OFF (R3, `later_window_comparator: unfiltered_rule`):
             window, so it is REPORTED, never classed.
 
 The unfiltered pick is `support_octave` itself, handed a SENTINEL figure root that every seat clears: its filter
-then passes everything and only HEAD's own pick rule is left, which is never restated. What IS restated is the
-support TARGET, because `pair_seats` inlines it (its walk-target branch: the DP walk seat where `walk_targets` is
-stamped, else the legacy walk target plus the bass-led lift). The `kept_is_head_seat` self-check falsifies a
-drifted restatement: HEAD's clearing pick equals the unfiltered one exactly when the two targets agree.
+then passes everything and only HEAD's own pick rule is left, which is never restated. The support TARGET is
+HEAD's too, `register.support_seat.support_target` (public since S1.0 C12: the DP walk seat where `walk_targets` is
+stamped, else the legacy walk target plus the bass-led lift); only its SOURCE label is this tool's. The
+`kept_is_head_seat` self-check still holds the pick to HEAD's: the clearing pick equals the unfiltered one exactly
+when nothing had to move.
 
 R2 (`reoctave_population: dp_seated_pooled`): the band is read on the pooled windows the DP walk seats
 (`seat_source` walk_dp, which is prelude and toccata_prelude at HEAD); the legacy-seated windows are the reference
@@ -39,14 +40,14 @@ from __future__ import annotations
 from typing import Callable, Mapping, Sequence, cast
 
 from common import voice_layout
-from common.constants import BASS_LED_SUPPORT_LIFT, FIGURATION_SUPPORT_CLEARANCE
+from common.constants import FIGURATION_SUPPORT_CLEARANCE
 from common.domain import FigurationSpec
 from nvoice_plan_read import DONE, Item, PlanRead
 from register.chord_window import bar_windows
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi, octave_seats, root_degree_in_frame
-from register.support_seat import pair_seats, support_octave
-from register.span_frame import SpanRoles, span_roles
+from register.support_seat import pair_seats, support_octave, support_target
+from register.span_frame import span_roles
 from texture_grammar_stats import share
 
 ARTEFACT = "seat_clearance.yaml"
@@ -91,12 +92,9 @@ def classify(*, seats: Seats, target: int, fig_root: int, fig_is_upper: bool, ba
     return unfiltered, any_clear, REOCTAVE if any_clear else RELAXED
 
 
-def support_target(*, spec: FigurationSpec, roles: SpanRoles, bar: int) -> tuple[int, str]:
-    """The support's target and its seat source, as `pair_seats` reads them (restated; see the module doc)."""
-    walk = spec.gait_variant.walk_targets if spec.gait_variant is not None else ()
-    if walk:
-        return walk[bar - 1], WALK_DP
-    return roles.walk_target + (0 if roles.fig_is_upper else BASS_LED_SUPPORT_LIFT), LEGACY
+def seat_source(*, spec: FigurationSpec) -> str:
+    """Which regime aims the support (`support_target`'s branch): the DP walk seat, or the legacy target."""
+    return WALK_DP if spec.gait_variant is not None and spec.gait_variant.walk_targets else LEGACY
 
 
 def window_row(*, window: int, bar: int, fig_root: int, planned_fig_root: int | None, head_seat: int,
@@ -126,7 +124,7 @@ def span_rows(*, read: PlanRead, spec: FigurationSpec, solo: bool) -> list[dict[
         for w, win in enumerate(windows):
             fig_base, sup_base = pair_seats(slot=win.slot, spec=spec, bar=bar, roles=roles, frame_key=spec.from_key,
                                             fig_inst=fig_inst, sup_inst=sup_inst, up=up, down=down)
-            target, source = support_target(spec=spec, roles=roles, bar=bar)
+            target, source = support_target(spec=spec, roles=roles, bar=bar), seat_source(spec=spec)
             seats = octave_seats(root_degree_in_frame(slot=win.slot, frame_key=spec.from_key), spec.from_key, 0,
                                  sup_inst.sounding_low, sup_inst.sounding_high)
             rows.append({"genre": read.genre, "seed": read.seed, "bar": bar, "window": w, "n_windows": len(windows),

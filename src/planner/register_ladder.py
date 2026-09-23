@@ -16,8 +16,9 @@ from fractions import Fraction
 
 from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, GeneratedSubjectPair,
                            HarmonicGrid, Scoring)
-from common.domain_register import RegisterEvent, RegisterFrame, RegisterScript, event_bar
+from common.domain_register import RegisterEvent, RegisterFrame, RegisterScript
 from planner.plan_invariants_register import validate_register_plan
+from planner.register_later_windows import with_later_windows
 from planner.register_ledger_build import build_seam_ledger
 from planner.register_script_costs import DPSpan, build_dp_spans
 from planner.register_script_solve import assemble_script, solve_placements
@@ -73,8 +74,10 @@ def apply_ladder(*, frame: RegisterFrame, events: tuple[RegisterEvent, ...],
     events_now, script = events, None
     for rung, transform in enumerate(_RUNGS, start=1):
         spans, events_now = transform(spans=spans, events=events_now, bar_length=bar_length)
-        script = assemble_script(spans=spans, chosen=solve_placements(spans),
-                                 events=events_now, scoring=scoring, total_bars=total_bars)
+        script = with_later_windows(
+            script=assemble_script(spans=spans, chosen=solve_placements(spans), events=events_now,
+                                   scoring=scoring, total_bars=total_bars),
+            figurations=figurations, grid=grid, scoring=scoring, bar_length=bar_length)
         ledger = build_seam_ledger(script=script, events=events_now, frame=frame,
                                    scoring=scoring, m4_bounds=m4_bounds, bar_length=bar_length)
         residual = validate_register_plan(ledger=ledger, script=script, frame=frame,

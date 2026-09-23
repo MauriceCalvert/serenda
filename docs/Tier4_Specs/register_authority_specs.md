@@ -237,10 +237,13 @@ class BarWindow:
 @dataclass(frozen=True)
 class RegisterScript:
     bars: Mapping[int, tuple[BarWindow | None, ...]]  # voice -> per-bar, 1-based, whole
-                                                 # piece; None = TACET, never forward-filled
+                                                 # piece; None = TACET, never forward-filled;
+                                                 # each bar's FIRST chord window (w=0)
     events: tuple[RegisterEvent, ...]
-    def window(self, *, voice: int, bar: int,
-               onset: Fraction | None = None) -> BarWindow | None: ...
+    later: Mapping[tuple[int, int, int], BarWindow] = {}  # (voice, bar, w>=1): a split bar's
+                                                 # later windows (prelude_voices.md S1.0 C12)
+    def window(self, *, voice: int, bar: int, bar_length: Fraction,
+               onset: Fraction | None = None, w: int = 0) -> BarWindow | None: ...
                                                  # onset REQUIRED at an event bar (asserts);
                                                  # event bars are keyed to the event's side
 ```

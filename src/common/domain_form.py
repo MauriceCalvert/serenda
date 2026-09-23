@@ -77,9 +77,10 @@ class FormalPlan:
     # exempts exactly those pairs there (L004's "intentional and marked" clause). Empty for every
     # genre but a `crossing_exempt` canon.
     crossing_exempt_pairs: tuple[tuple[int, int], ...] = ()
-    # The solved register script (register_authority_specs.md S13.5), carried by
-    # `attach_register_plan` so the post-render realized-register trace can compare each bar's
-    # planned target with what sounded. Diagnostics only, never a seat input (design S12 risk 1).
+    # The solved register script (register_authority_specs.md S13.5), keyed (voice, bar, window)
+    # since prelude_voices.md S1.0 C12 -- each bar's first window plus a split bar's later ones --
+    # carried by `attach_register_plan` so the post-render realized-register trace can compare each
+    # bar's planned target with what sounded. Diagnostics only, never a seat input (design S12 risk 1).
     # Typed loosely, like `close_plan` and `canon`; None where no register artefact covers the
     # genre and on the canon path (its by-construction frame, S4.7).
     register_script:    object | None = None

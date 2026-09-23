@@ -2,7 +2,7 @@
 
 The one register fabric (register_authority.md S4, register_authority_specs.md S4.1). A
 per-piece RegisterFrame (drawn), a chain of RegisterEvents (the only motivated register
-moves), and the RegisterScript (per bar per voice, solved globally). Everything here is a
+moves), and the RegisterScript (per voice, bar and chord window, solved globally). Everything here is a
 frozen plan-side value (A005/L022); the draw lives in register_frame_draw, the solve in
 register_script_solve, the proofs in the SeamLedger (domain_register_ledger).
 
@@ -115,20 +115,36 @@ class BarWindow:
 
 @dataclass(frozen=True)
 class RegisterScript:
+    """Keyed (voice, bar, window) (prelude_voices.md S4.3, S1.0 C12). `bars` holds each bar's FIRST
+    window, w=0 -- the bar's whole window where the harmony holds, and the one every validator, ledger
+    builder and walk stamp reads. `later` holds a split bar's later windows, w >= 1, for the voices the
+    plan seats there (from S1.0 the principal's, derived by the render's own seat rule); nothing judges
+    them until S1.3."""
     bars: Mapping[int, tuple[BarWindow | None, ...]]  # voice -> per-bar, 1-based, whole piece;
                                                       # None = TACET, never forward-filled
     events: tuple[RegisterEvent, ...]
+    later: Mapping[tuple[int, int, int], BarWindow] = field(default_factory=dict)  # (voice, bar, w>=1)
 
     def __post_init__(self) -> None:
         lengths = {len(windows) for windows in self.bars.values()}
         assert len(lengths) <= 1, (
             f"voices cover different bar spans: {[(v, len(w)) for v, w in self.bars.items()]}")
+        for voice, bar, w in self.later:
+            assert voice in self.bars and 1 <= bar <= len(self.bars[voice]) and w >= 1, (
+                f"later window {(voice, bar, w)}: a later window is (a scripted voice, a bar of the piece, w >= 1)"
+                f" -- w=0 is the bar's own entry in `bars`")
+            assert self.bars[voice][bar - 1] is not None, (
+                f"later window {(voice, bar, w)} on a TACET bar: a voice silent at the bar's first window has "
+                f"no seat for its later ones to follow -- script the first window or drop the later one")
+            assert w == 1 or (voice, bar, w - 1) in self.later, (
+                f"later window {(voice, bar, w)} skips window {w - 1}: a bar's windows are consecutive")
 
     def window(self, *, voice: int, bar: int, bar_length: Fraction,
-               onset: Fraction | None = None) -> BarWindow | None:
-        """The window for (voice, bar); None = TACET (never forward-filled). `onset` is a GUARD,
-        not a selector: BarWindow is per-bar (one window per bar, no before/after sides), so the
-        accessor cannot key an event's side. At an event bar a caller that passes no `onset` has
+               onset: Fraction | None = None, w: int = 0) -> BarWindow | None:
+        """The window for (voice, bar, *w*); None = TACET (never forward-filled). *w* is the chord
+        window within the bar (S1.0 C12): 0 reads `bars`, w >= 1 reads `later` and refuses a window
+        the plan does not script. `onset` is a GUARD, not a selector: a window has no before/after
+        sides at an event, so the accessor cannot key an event's side. At an event bar a caller that passes no `onset` has
         not reckoned with the event -- window() refuses that read (pass the onset to acknowledge
         it). `bar_length` maps each event's absolute onset to its bar (`event_bar`), so the guard
         is correct at ANY bar length, not only unit bars."""
@@ -141,7 +157,13 @@ class RegisterScript:
                 assert event_bar(onset=event.onset, bar_length=bar_length) != bar, (
                     f"bar {bar} carries event {event.kind} at {event.onset}; window() needs "
                     f"an onset to acknowledge the event bar")
-        return windows[bar - 1]
+        if w == 0:
+            return windows[bar - 1]
+        assert (voice, bar, w) in self.later, (
+            f"window {w} of bar {bar} is not scripted for voice {voice}: the bar has no such window, or the "
+            f"plan does not seat this voice in it (later windows scripted: "
+            f"{sorted(k for k in self.later if k[:2] == (voice, bar))})")
+        return self.later[(voice, bar, w)]
 
 
 def event_bar(*, onset: Fraction, bar_length: Fraction) -> int:
