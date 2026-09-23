@@ -1,0 +1,39 @@
+# DCP catalogue entry -- seed 1288, C. Derived tables (cells/chaining/vertical) are rebuilt at instantiation.
+frame: {metre: [4, 4], bars: 1, harmonic_rhythm: bar, mode: major}
+home_key: C
+seed: 1288
+
+subject:
+  degrees: [1, 1, 4, 7, 7, 3, 6, 6, 2, 5]
+  durations: ['1/8', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/8', '1/8', '1/4']
+  pitch_levels: [0, 0, 3, -1, -1, 2, -2, -2, 1, 4]
+  kopfmotiv_notes: 2
+  fortspinnung_notes: 7
+counter_subject:
+  degrees: [4, 3, 2, 3]
+  durations: ['1/8', '1/2', '1/4', '1/8']
+  pitch_levels: [0, -1, -2, -1]
+  rhythm: {changes: 3, dovetail: 3}
+counter_subject_2:
+  degrees: [6, 5, 1, 4, 7, 4, 1, 7]
+  durations: ['1/4', '1/8', '1/8', '1/8', '1/16', '1/8', '1/8', '1/16']
+  pitch_levels: [0, -1, -5, -2, 1, -2, -5, -6]
+
+answer:
+  optimal: real
+  degrees: [5, 5, 1, 4, 4, 7, 3, 3, 6, 2]
+  mutations: []
+  alternative: tonal
+
+harmonic_skeleton: ['I']
+triple_counterpoint:
+  clean_orderings: ['S / CS1 / CS2', 'CS1 / CS2 / S', 'CS2 / S / CS1', 'CS2 / CS1 / S']
+  pair_invertible_at:
+    S x CS1: {intervals: [8, 10, 12], shifts: {8: 14, 10: 16, 12: 11}}
+    S x CS2: {intervals: [8, 12], shifts: {8: 14, 12: 18}}
+    CS1 x CS2: {intervals: [8, 10, 12], shifts: {8: 14, 10: 16, 12: 18}}
+stretto_offsets:
+  - {offset: '5/16', quality: 0.62}
+inversion_stretto_offsets:
+  - {offset: '7/16', quality: 0.85}
+  - {offset: '1/2', quality: 0.73}

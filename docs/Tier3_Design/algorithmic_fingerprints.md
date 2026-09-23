@@ -2255,9 +2255,19 @@ duetto's and sinfonia's length draw (its series answered by §5.1 item 8), and *
   (3) `prize_Am_15_193`'s exchanges at the 10th and 12th are
   refused too (an unprepared seventh struck on the downbeat; delayed parallel octaves). These are
   W7 §4's criteria question, now with ear evidence rather than a tally: see *Still owed* below.
-- **Still owed (W7):** the faults Bob named on the refreshed demos are answered (above: the
-  suspension bound, the unstruck accent judged by R015 and by the stretto certifier, the weak-beat
-  leap measured and not a rule) and the six frames re-swept under them. Also owed: option 2 (the rung per length); the duetto/sinfonia length draw (§5.1 item 8
+- **Re-swept under them (2026-09-23, `data/counterpoint/subjects/_readme.md`):** prizes 382 -> 306 (1-bar),
+  51 -> 39 (1-bar line), 3 -> 0 (2-bar), 0 -> 0 (2-bar line), 272 -> 211 (1-bar triple, 393 admitted) and
+  2 -> 0 (2-bar triple, 189 admitted). The fault Bob named is gone from every frame's demos: no dissonance is
+  held through to the next strong beat (master: 6, all in the 2-bar triple), and no unstruck dissonant accent
+  goes unresolved in either 2-bar frame (master: 10) or in any 1-bar pair or exchange (master: 10); those left
+  sit in the stretto tails and later demo sections. Stored and live certification agree on every row (0
+  offsets). One-material prizes are unchanged (16.3 % against 15.4 %). Invention C/1000, G/1005, duetto
+  G/1001 and sinfonia C/1000 compose with 0 errors. **Blind Bob refused the MATERIAL again**, not the fix:
+  the 2-bar frame's top subject, the 1-bar top prize and the 1-bar triple's top prize are all NOT FIT, for a
+  companion displaced by a sixteenth, sour inversions at the 12th, stretto a sixteenth off the beat, stammered
+  repeats and no cadence. Two of the three are pairs master's library already holds unchanged, so this is the
+  standing refusal of W7 §4's criteria question, not a regression.
+- **Still owed (W7):** W7 §4's criteria question, with Bob's second refusal as its evidence. Also owed: option 2 (the rung per length); the duetto/sinfonia length draw (§5.1 item 8
   answers the series); *Owed next* (2) and (3); the imported library under
   `data/counterpoint/imported/` was certified 2026-09-20 and is not re-certified by a frame sweep.
   (Whether the invention's CLOSE owes a stretto is DECIDED, no -- §5.1 item 7.)

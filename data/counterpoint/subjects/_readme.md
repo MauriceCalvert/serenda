@@ -87,8 +87,12 @@ in every frame but starved the 2-bar triple -- 4 admitted, the layered solve tim
 -- so each solve's grid now gives every voice only the range its seat needs, and all six frames are re-swept again:
 §20 of `counterpoint_solver_legal_set.md`.)*
 
-**THE COMMITTED LIBRARY TODAY -- re-swept 2026-09-23 (fingerprints W7, charter §5.1 items 3-5).** All six
-frames were re-swept and promoted under three changes at once: the stretto certifier judges the whole
+**THE COMMITTED LIBRARY TODAY -- re-swept TWICE on 2026-09-23 (fingerprints W7).** The SECOND sweep (the
+numbers in the table) adds W7's two certifier fixes (`algorithmic_fingerprints.md` §4 W7): a suspension resolves
+before the next strong beat -- in the solver law, the checker's R015 and the stretto certifier -- and a strong
+beat NEITHER voice strikes must sound an invertible consonance or an admitted suspension
+(`subject_dcp_stretto_points.held_accent_rejects`). Stored and live certification agree on every row (0
+offsets). The FIRST sweep (charter §5.1 items 3-5) re-swept and promoted all six frames under three changes at once: the stretto certifier judges the whole
 window the follower sounds (the leader's companion tail and its join, #0500's overhang -- below, *A stretto
 is certified over the whole time its follower SOUNDS*); W4's subject law forbids beat octaves
 (`counterpoint.law_beat_octaves` in the CP-SAT legal set, and `subject_dcp_statement_gate.statement_beat_octaves`
@@ -98,18 +102,21 @@ that BUILT each frame; these are the numbers it has now:
 
 | frame | pairs | self-stretto | mirror-stretto | prizes | one-material prizes |
 |---|---|---|---|---|---|
-| `4-4_1bar_bar_2v` | 90,392 | 734 | 1,197 | **382** (was 33) | 15.4 % (was 30.3 %) |
-| `4-4_1bar_bar_2v_line` | 93,812 | 382 | 1,116 | **51** (was 13) | 11.8 % (was 61.5 %) |
-| `4-4_2bar_bar_2v` | 80,986 | 56 | 82 | **3** (was 0) | -- |
-| `4-4_2bar_bar_2v_line` | 85,233 | 10 | 78 | **0** | -- |
-| `4-4_1bar_bar_3v` | 3,913 triples, 393 admitted | | | **272** | |
-| `4-4_2bar_bar_3v` | 3,984 triples, 178 admitted | | | **2** | |
+| `4-4_1bar_bar_2v` | 90,392 | 606 | 1,136 | **306** (first sweep 382; before, 33) | 16.3 % (15.4 %; 30.3 %) |
+| `4-4_1bar_bar_2v_line` | 93,812 | 320 | 1,075 | **39** (51; 13) | 12.8 % (11.8 %; 61.5 %) |
+| `4-4_2bar_bar_2v` | 80,556 | 16 | 53 | **0** (3; 0) | -- |
+| `4-4_2bar_bar_2v_line` | 85,233 | 4 | 49 | **0** (0) | -- |
+| `4-4_1bar_bar_3v` | 3,911 triples, 393 admitted | | | **211** (272) | |
+| `4-4_2bar_bar_3v` | 3,972 triples, 189 admitted | | | **0** (2) | |
 
-Stored and live certification agree on every row of every frame (0 offsets gained or lost; before this
-sweep the six manifests disagreed with the live certifier on 1,546 offsets). No row's certified pair
+On the first sweep, stored and live certification agreed on every row of every frame (0 offsets gained or
+lost; before it the six manifests disagreed with the live certifier on 1,546 offsets). No row's certified pair
 carries a beat octave. Composed on it, 40 of 40 invention seeds (C, G, Am, Dm x 1000-1009) compose (38 of
 40 on the old library), with the same error kinds and counts; blind Bob ranked the top demos of the old and
 new libraries even in the top half, with the mean rank leaning about one place to the old (charter §4 W7 Outcome).
+On the second sweep, no demo holds a dissonance through to the next strong beat. Invention C/1000 and G/1005,
+duetto G/1001 and sinfonia C/1000 compose with 0 errors. Blind Bob refused the MATERIAL of the top demos again, not
+the fix: two of the three he read are pairs the first sweep already held unchanged (charter §4 W7).
 
 The voice count is **always** suffixed, so 2-voice and 3-voice frames are symmetric and
 self-labelling:
