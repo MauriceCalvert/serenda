@@ -13,7 +13,11 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 **Tonal plan**
 
 - `key_planner.py`, `key_planner_journey_shape.py`, `key_planner_arrival_jitter.py` — bar
-  allocation for the key journey, proportional placement, and arrival jitter with re-clamp.
+  allocation for the key journey, proportional placement (`JourneyShape`; `HISTORICAL_SHAPE`
+  35 % / 80 % by default), and arrival jitter with re-clamp.
+- `journey_station_shape.py` — ruling (b): the `JourneyShape` a `device_grammar` slice measures
+  (its `entry_spacing.yaml` station shares), and `journey_shape_for`, the one choice the executor
+  and the route guard both read.
 - `key_journey_resolver.py` — an abstract journey plus a concrete home key → concrete keys.
 - `harmonic_planner*.py` — the per-bar / sub-bar functional grid: prototypes from the sounding
   line and from cadence-owned bars (whose harmonies start where the stamped template's bass

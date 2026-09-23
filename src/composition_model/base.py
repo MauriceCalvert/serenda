@@ -47,6 +47,7 @@ from common.domain import (
 )
 from planner.cadence_final_draw import FinalCadenceRequest
 from planner.cadence_planner import plan_cadences
+from planner.journey_station_shape import journey_shape_for
 from planner.key_planner import allocate_key_bars
 from rng import RngSource
 from tracer import NULL_TRACER, Tracer
@@ -297,7 +298,9 @@ class CompositionModel(ABC):
 
         The default is the shared behaviour of every model that does not
         override it (imitative, canon_engine, prelude_arch) -- `allocate_key_bars`
-        (last arrival anchored late) + the arc-driven `plan_cadences`. A model
+        (last arrival anchored late) + the arc-driven `plan_cadences`. The journey is
+        placed by the brief's `device_grammar` slice's measured station shares when the
+        genre names one, else by the spec's historical shape (`journey_shape_for`). A model
         whose *time-governor* differs (the periodic model's binary I->V || V->I
         motion, with a structural medial cadence at the midpoint; the canon and
         device_schedule spines) overrides this; the
@@ -307,6 +310,7 @@ class CompositionModel(ABC):
             keys=brief.subject_key_path,
             total_bars=body_bars,
             jitter_rng=jitter_rng,
+            shape=journey_shape_for(slice_name=brief.device_grammar),
             **self.journey_bounds(brief=brief),
         )
         # The FINAL is built from this model's one statement of it (`final_cadence_request`: a

@@ -7,9 +7,10 @@ Replaces the hardcoded `development_journey_{mode}` genre lists (retired from
 `docs/Tier3_Design/harmonic_grammar_campaign.md` (invention journey calibration).
 
 Only the ALPHABET changes -- WHICH key areas the development visits, at the corpus rate. The
-35%/80% bar-placement shape (`key_planner_journey_shape`) and the 0.44 opposite-mode guard
-(`journey_mode_balance`) are untouched and still enforced here; this module composes a route and
-hands the guard the final say. The retired lists mis-served the minor mode in particular: `iv`
+bar-placement shape (`key_planner_journey_shape`; the slice's measured station shares since
+ruling (b), passed in as `shape`) and the 0.44 opposite-mode guard (`journey_mode_balance`) are
+enforced here under the SAME shape the executor places the piece by; this module composes a route
+and hands the guard the final say. The retired lists mis-served the minor mode in particular: `iv`
 appeared in 1 of 15 movements yet `VII` (the natural bVII, 31 bars) and the relative major `III`
 (22 bars) were under-served -- `III` a mere seed-lottery. The mined draw restores them at rate.
 
@@ -34,6 +35,7 @@ import yaml
 
 from common.constants_root import _ROOT
 from planner.journey_mode_balance import keeps_home_mode_dominant
+from planner.key_planner_journey_shape import HISTORICAL_SHAPE, JourneyShape
 from planner.key_journey_resolver import ROMAN_OFFSETS
 
 INVENTION_JOURNEY_PATH: Path = (
@@ -124,13 +126,16 @@ def draw_route(
     seed: int,
     salt: int,
     route_len: int = _ROUTE_LEN,
+    shape: JourneyShape = HISTORICAL_SHAPE,
 ) -> list[str]:
     """The full Roman-numeral journey `exposition + development + closing tonic`, its development
     areas dwell-weighted-drawn from the mined alphabet and its home mode kept dominant.
 
     Enumerates every development route of `route_len` and `route_len - 1` distinct non-tonic
     areas, keeps only those the guard admits, and seed-picks one weighted by the geometric mean
-    of its tokens' dwell. Throws (L030) if the mined alphabet admits no guard-passing route."""
+    of its tokens' dwell. Throws (L030) if the mined alphabet admits no guard-passing route.
+    `shape` is the placement the executor will give the journey, so the guard measures the bars
+    the piece will actually spend in each mode."""
     assert home_mode in _MODES, f"home_mode must be one of {_MODES}; got {home_mode!r}"
     alphabet: dict[str, float] = _resolvable_alphabet(dwell_mode=dwell[home_mode])
     assert len(alphabet) >= route_len, (
@@ -147,7 +152,8 @@ def draw_route(
         for combo in itertools.combinations(tokens, size):
             development: list[str] = sorted(combo, key=lambda t: alphabet[t], reverse=True)
             journey: list[str] = list(exposition_labels) + development + [tonic]
-            if keeps_home_mode_dominant(journey_labels=journey, home_mode=home_mode):
+            if keeps_home_mode_dominant(
+                    journey_labels=journey, home_mode=home_mode, shape=shape):
                 admissible.append((math.prod(alphabet[t] for t in combo), journey))
         if admissible:
             by_size[size] = admissible

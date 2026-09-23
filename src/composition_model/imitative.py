@@ -58,11 +58,13 @@ from planner import entry_planner
 from planner.development_placer import plan_development
 from planner.entry_planner_spans import _entry_bars, _recap_bar
 from planner.exhibition_ledger import build_ledger, exhibition_line, mark_exchanges
+from brief.brief_slice import slice_name
 from imitative.imitative_journey import draw_route, invention_dwell
 from cadence.cadence_interior_span import interior_arrival_bars
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import arrival_count
 from planner.key_planner_arrival_jitter import minimum_total_bars
+from planner.journey_station_shape import journey_shape_for
 from planner.plan_invariants import validate_plan_invariants
 from planner.progression_planner import assign_episode_progressions
 from planner.quality_source import quality_context
@@ -168,7 +170,9 @@ class ImitativeModel(CompositionModel):
         # law throws if no route qualifies (imitative.imitative_journey; the retired
         # development_journey_{mode} lists mis-served the relative major / bVII).
         # `scope` no longer bounds length here -- the mined route length is fixed at
-        # the corpus-typical (imitative.imitative_journey._ROUTE_LEN).
+        # the corpus-typical (imitative.imitative_journey._ROUTE_LEN). The guard measures the
+        # route under the placement `plan_spine` will give it: the genre's grammar slice's
+        # station shares (ruling (b), `planner.journey_station_shape`).
         return draw_route(
             dwell=invention_dwell(),
             home_mode=mode_key,
@@ -176,6 +180,7 @@ class ImitativeModel(CompositionModel):
             tonic=tonic,
             seed=seed,
             salt=SEED_FORM_JOURNEY_SALT,
+            shape=journey_shape_for(slice_name=slice_name(merged=merged, key="device_grammar")),
         )
 
     def emit_warnings(

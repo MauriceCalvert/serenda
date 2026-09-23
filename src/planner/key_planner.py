@@ -10,7 +10,7 @@ import logging
 
 from common.constants import KEY_PC, PITCH_CLASS_NAMES_MIXED
 from planner.key_planner_arrival_jitter import MIN_KEY_AREA_BARS, jittered_journey
-from planner.key_planner_journey_shape import base_journey
+from planner.key_planner_journey_shape import HISTORICAL_SHAPE, JourneyShape, base_journey
 from rng import RngSource
 from theory.grid_harmony import natural_scale_pcs, triad_pcs
 from theory.harmony import parse_key
@@ -50,13 +50,16 @@ def allocate_key_bars(
     min_area_bars: int = MIN_KEY_AREA_BARS,
     last_area_min_bars: int = MIN_KEY_AREA_BARS,
     first_arrival_min_bar: int = 1,
+    shape: JourneyShape = HISTORICAL_SHAPE,
 ) -> list[tuple[int, str]]:
     """Anchor a key list to bars: (bar, key) pairs, sorted, first = (1, keys[0]).
 
     Consecutive duplicate keys are merged first (the resolver's
-    octave-answer exposition repeats the tonic). Proportions per the
-    spec: first area ~35% of the piece, the tonic return begins at
-    ~80%, middle areas divide the remainder equally.
+    octave-answer exposition repeats the tonic). Proportions per
+    *shape*: by default the spec's first area ~35% of the piece and the
+    tonic return at ~80%; the imitative model passes its slice's measured
+    station shares (ruling (b), 2026-09-23). Middle areas divide the
+    remainder equally.
 
     jitter_rng (v1.3 item 1, OD-1 tier 1): when given, every arrival
     after the first shifts by a draw in [-2, +2], then the journey is
@@ -81,7 +84,8 @@ def allocate_key_bars(
     if len(merged) == 1:
         return [(1, merged[0])]
 
-    journey: list[tuple[int, str]] = base_journey(merged=merged, total_bars=total_bars)
+    journey: list[tuple[int, str]] = base_journey(
+        merged=merged, total_bars=total_bars, shape=shape)
 
     if jitter_rng is not None:
         journey = jittered_journey(

@@ -1265,6 +1265,125 @@ What (b), as posed, does not reach:
 (The file-by-file build plan that transcribes LS2-LS3 is the session's; the evidence scripts
 that produced LS1 and LS6 are committed as `tools/mine_panel_layout.py`.)
 
+**LS9 · The confirming compose, 2026-09-23 (as built, `s/w1-layout`).**
+- **LS6 confirmed bar for bar on all five cells.** Duetto G/1: `1 2 3 10 14 18 21 25 28 29 30 33 38
+  43`, accepted at attempt 3. Duetto C/1000: `1 2 3 13 17 20 24 28 29 34 38 44`. Invention C/1000
+  (1-bar): `1 2 3 9 13 16 21 24 29 33`. The 2-bar invention REFUSES (tally 29 / 30 / 5). Sinfonia
+  C/1000: `1 2 3 4 8 11 18 24 27`, attempt 1 rejected by the fifth condition. All four composed
+  cells are E010 error-clean.
+- **Diagnostics (never gates).** Gaps of exactly 3 bars, which at a 1-bar subject are both the floor
+  period and the [2.5, 3.5) SL share: duetto G/1 3 of 13 (was 8 of 16), duetto C/1000 1 of 11,
+  invention C/1000 2 of 9, sinfonia C/1000 2 of 8.
+- **Refusals match LS6 over seeds 1 and 1000-1019.** Invention (length drawn): the planner refuses
+  1001 and 1017, both 2-bar draws. Master refuses 1017 and also 1014, an episode voice crossing in the
+  body, which the paper model cannot see. Duetto G: 1011 and 1018.
+- **The error-clean count FELL: 16 of 18 inventions and 16 of 19 duetti, against master's 18 of 19
+  and 18 of 19 on the same seeds.** W1 §9 predicted no fall. Every new error is a `literal_repeat`
+  in an episode. Four of the five sit in a `D.sequence.*` panel realised inside one key area:
+  invention C/1 at bar 10, duetto G/1001 at bars 14 and 36, duetto G/1014 at bar 33. The fifth is
+  duetto C/1004's 12-bar home-key link, bars 4-15.
+  - **Root.** `transposition_for` returns 0 for a same-key gap, so the panel's repetitions stand in
+    place. That is W6 §3's stated root, not a W1 defect. It stayed silent on master because every
+    panel there was its 2-bar floor. The settle draws Bach's 3-5 bars, and at that length an
+    unmoving cell loops.
+  - **Owner.** It goes to W6 §3 (`fingerprints_w6_episodes.md`), with these seeds as its
+    must-clear set. It is never repaired in W1 by shortening a panel (LS5 item 4).
+- **The augment over-charge, fixed in this change.** An intermediate batch of 40 pieces showed a
+  second mechanism behind these loops. In a two-voice texture a certified carrier takes every
+  non-prep repetition in ONE span, but an augment was charged TWO: augment sounded on 9 of 2097
+  repetitions, and the unconsumed span became a free run-on that looped. Longer links grew that
+  run-on, and it produced `literal_repeat` in 7 of 17 composed duetti (master: 0 of 20). The planner
+  now schedules only the transforms the realising path sounds
+  (`episode_planner_schedule.admitted_transforms`, gated on `carrier_texture`, the predicate the
+  renderer's carrier branch reads). On that batch, errors fell from 10 to 6.
+- **The gate read (§5.1 item 2), blind Bob on the FORM, 2026-09-23: both pieces REFUSED, and the
+  clock is gone from both.** Duetto G/1 (piece J): *"The spacing of entries is not mechanical"*. He
+  refuses the proportion instead: *"The first 20 bars never leave G and state the subject four times
+  at the same pitch level ... That is 43% of the piece standing still."* That is ruling (b)'s
+  question (LS7), and LS10 below builds it. Sinfonia C/1000 (piece K): *"every episode is built from
+  halves of the subject"* is W8's saturation (#0411), which §5.1 item 2 does not count. *"Nothing
+  is closed off between bar 1 and bar 30"*, with no cadence closing a section, is W3's arrivals
+  (parked). Neither read names a W1 fault.
+
+**LS10 · Ruling (b), taken 2026-09-23 under the operator's unattended delegation ("if you need
+musical opinion, ask Bob; make sensible decisions yourself"), on Bob's refusal above.**
+- **The rule.** The journey's first area and tonic return are the grammar slice's MEASURED station
+  shares (`entry_spacing.yaml` `pooled.<ruled>.station_bar_shares`). The first area ends at the
+  `exposition` share (inventions 0.137) and the return begins at one minus the `return` share
+  (0.7913). This replaces the spec's 0.35 / 0.80, for the genres that name a `device_grammar` slice
+  (invention, duetto, sinfonia; the latter two read `inventions` under ruling 5).
+- **Scope.** Every other model keeps the historical shape: `allocate_key_bars` and `base_journey`
+  default to `HISTORICAL_SHAPE`. The route guard (`journey_mode_balance`) measures under the SAME
+  shape the executor applies, through one function, `planner.journey_station_shape.journey_shape_for`.
+  A guard that estimated 0.35 while the piece was placed at 0.137 would cap bars the piece never
+  sounds.
+- **Predictions, written before the confirming compose.** The jitter stream does not depend on the
+  shape, so each arrival keeps its old offset; W1's clamps are the floor.
+
+  | cell | journey now | predicted |
+  |---|---|---|
+  | duetto G/1 | G@1 D@18 Em@25 Bm@28 G@38 | G@1 D@8 Em@18 Bm@25 G@38 |
+  | duetto C/1000 | C@1 G@17 Dm@28 C@38 | C@1 G@7 Dm@22 C@37 |
+  | invention C/1000, 1-bar | C@1 G@13 Dm@21 C@29 | C@1 G@7 (clamped from 6) Dm@18 C@29 |
+  | sinfonia C/1000 | C@1 G@11 Dm@18 C@24 | C@1 G@7 (clamped from 5) Dm@15 C@24 |
+
+  - In every cell the home area's seat falls to 0, so it holds no panel.
+  - The route draws are unchanged: at a 0.137 first area, a 3-area route with two opposite-mode
+    areas measures 0.436, still inside the 0.44 cap, and every route refused before is still
+    refused.
+  - The walks and bar lists downstream are new draws and are not predicted bar for bar. Invariants
+    only: the ruler holds, and every cell is error-clean.
+- **Confirmed at the one compose, 2026-09-23.**
+  - Duetto C/1000, invention C/1000 and sinfonia C/1000 match the table exactly.
+  - Duetto G/1 gives G@1 D@8 Em@18 **Bm@24** G@38. The one-bar miss is the prediction's arithmetic,
+    not the build. On the old journey, Bm's jitter draw was -2, and the Em-plus-`min_area` clamp
+    raised it to 28; the table read that as a -1 draw. At the true -2 the prediction is 26 - 2 = 24.
+  - Every cell's home area holds no panel: quotas [0,1,0,2,0], [0,1,2,0], [0,1,1,0] and [0,0,1,0].
+  - The routes are unchanged, and all four cells are error-clean.
+  - Duetto G/1's entries are now `1 2 3 8 14 18 24 25 26 29 33 38 43`; its home key holds bars 1-7,
+    where it held 1-17.
+- **The census improves over seeds 1 and 1000-1019.** Each figure is the error-clean count of the
+  pieces composed:
+
+  | genre | master | settle | settle + (b) |
+  |---|---|---|---|
+  | invention C | 18 of 19 | 16 of 18 | 18 of 18 |
+  | duetto G | 18 of 19 | 16 of 19 | 19 of 21 |
+  | sinfonia C | -- | -- | 21 of 21 |
+
+  - The duetto now refuses nothing: 1011 and 1018 compose.
+  - The invention refuses 1014 (the episode voice crossing master also refuses), 1017 (a 2-bar
+    draw) and 1018, a 1-bar geometric refusal (areas [4, 5, 6, 3, 5]). The 2-bar 1001 now composes.
+  - The two remaining duetto errors: 1001 bar 36 sits in a same-key `D.sequence.up` panel (W6 §3),
+    and 1017 bar 45 is master's own dominant-prep loop.
+- **The gate re-read (§5.1 item 2), blind Bob on the FORM, with (b): both pieces REFUSED again,
+  and both faults he named on master are gone.** Duetto G/1 (piece L): *"The opening is crisp"*.
+  The home key no longer stands still and no clock is heard. The refusal moves to the back half:
+  *"it peaks at bars 25-27 and then marks time in B minor for ten bars"*. What he heard, and where
+  each part goes:
+  1. **W1's own residue: a panel departs with a FULL statement.** In the Bm area, the pile's entry
+     (24-26) is followed by two panels, each departing with a statement in the same key (29, 33).
+     The seat grid then repeats a seat already sounded (the `entry_seat_ledger` warning), so bars 29
+     and 33 sound as bars 25 and 24 again: *"a lecturer repeating his last slide"*. Fact 4 says Bach
+     departs a run on a head (a contour row starts 24 of 30 runs), almost never on an exact
+     statement (3 of 30). This is LS8 item 3's second way out, owed to W1 as its next increment and
+     NOT built here.
+  2. **W2: no build past the far point.** The only tightening is the far-point pile. The
+     peroration's octave stretto a quaver apart sits in the low register, *"bar 1 again with an
+     echo underneath"*. That is ruling (a)'s question, and register.
+  3. **W3: the arrival inversion at bar 8 is buried** (*"goes by unnoticed"*). W3 is parked.
+
+  Sinfonia C/1000 (piece M): bars 8-13 *"run on a treadmill"*, the middle keys *"plateau"*, and there
+  are only two real cadences. The first is the weave's saturation (W8, #0411), the second W3. The
+  sinfonia sounds its weave, not this plan (LS8 item 7). **The settle and (b) are LANDED as a step**,
+  on the W4 precedent: Bob's remaining faults lie outside what the change does, the faults he named
+  on master are cured, and the error-clean census stands at or above master's. §5.1 item 2 stays
+  NOT MET.
+- **One test fixture moved.** `tests/formal_planner_fixtures.make_brief` (a 2-bar subject at the
+  body's length floor) now walks one development key area, not two. Under (b) its two middle areas
+  were 8 bars each, one short of a sequence panel (2 + 3) beside its 4-bar opening ground. What the
+  fixture needs, as it states, is a journey whose areas can seat a walk.
+
 ### W2 — The peak is a build: the full certified set, each combination once, in order  *(F2)*
 
 **Goal.** "Why *here*?" answered: for every imitative genre, every certified device × certified

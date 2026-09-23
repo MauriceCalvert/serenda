@@ -4,9 +4,13 @@
 `68437bdce`, extended by `840c9dc65` (§4.7a), `d57a6b338` (§4.7b, #0495) and `e7d30977d` (#0505).
 The LAYOUT was rebuilt by the layout settle (2026-09-23, `s/w1-layout`; campaign doc §4 W1,
 *Settled design -- the layout settle*, LS1-LS8): see *As built -- the layout settle* below and the
-corrections in §1.2, §4.2-§4.5, §6 and §8. Gate NOT met: it is a blind Bob read of the FORM on
-one duetto and one sinfonia (charter §5.1 item 2), which replaces §10's "the operator's ear on
-whole pieces before merge". Session S2 of the
+corrections in §1.2, §4.2-§4.5, §6 and §8. It landed with ruling (b), the journey placed by the
+slice's measured station shares (campaign doc LS10). Gate NOT met: it is a blind Bob read of the
+FORM on one duetto and one sinfonia (charter §5.1 item 2), which replaces §10's "the operator's ear
+on whole pieces before merge". Bob's two faults on master (the clock, and the home key held for 43 %
+of the piece) are gone from his re-read. What he refuses now is listed with owners in the campaign
+doc's LS10. W1's own part is a panel departing with a FULL statement where Bach departs on a head
+(fact 4). Session S2 of the
 campaign, built together with W2 (`fingerprints_w2_devices.md`) in one worktree: W1 gives every
 development entry a CAUSE and every episode a DEVICE; W2 decides which certified combination each caused entry exhibits. The common
 contract is `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`.
@@ -922,7 +926,14 @@ the campaign doc §4 W1.]
   drawn row certifies one (Am/1000 piles it at bar 22); #0496, axis 1 §5.]
 - Sinfonia: entries and treatments change; the body is read fresh (never diffed).
 - Matrix error-clean counts not below the pre-W1 counts; a seed refusing on "block too short" is
-  reported with its journey (the refusal is the signal).
+  reported with its journey (the refusal is the signal). [2026-09-23, the layout settle: NOT met.
+  Over seeds 1 and 1000-1019 the count is 16 of 18 inventions and 16 of 19 duetti, against master's
+  18 and 18. Every new error is an episode `literal_repeat`, four of the five in a same-key
+  `D.sequence` panel, which Bach's 3-5-bar spans now make long enough to loop. The cure is W6 §3, and
+  the seeds are its must-clear set (campaign doc §4 W1, LS9).] [2026-09-23, with ruling (b) (LS10):
+  MET. The imitative journey is placed by the slice's measured station shares, and the count is 18
+  of 18 inventions (master 18 of 19) and 19 of 21 duetti (master 18 of 19); the duetto refuses
+  nothing. One W6-class error remains: duetto G/1001 at bar 36.]
 
 ---
 

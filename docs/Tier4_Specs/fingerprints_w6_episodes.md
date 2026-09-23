@@ -31,8 +31,17 @@ last, ear-gated on whole pieces before merge. The follower transform schedule st
    SUPERSEDED by the operator's ruling on #0499 (2026-09-21).** The middle section now ALWAYS ends
    with a directed free run-on that soaks up whatever the repetitions leave over, so nothing forces
    the last rep full and nothing relies on R016 clipping to close a gap. `_compute_total_planned` is
-   gone; `_max_planned` replaces it as an UPPER bound on the advance and its only job is to size the
-   count so the statements cannot overrun. Augment can be widened without re-opening this.
+   gone; `_max_planned` replaces it and its only job is to size the count so the statements cannot
+   overrun. **Augment can NOT be widened freely (2026-09-23):** an over-charge is not free, it
+   becomes the run-on, and a run-on of a bar or more loops a three-degree cell (`literal_repeat`).
+   In a two-voice texture a certified carrier takes every non-prep rep in ONE span, so an augment
+   scheduled there was charged two and sounded on 9 of 2097 reps; W1's longer links turned that
+   charge into `literal_repeat` in 7 of 17 composed duetti (0 of 20 on `master`). The planner now admits a transform only where
+   the realising path sounds it (`episode_planner_schedule.admitted_transforms`, gated on
+   `carrier_texture`, the predicate the renderer's carrier branch reads): a carrier texture
+   schedules no augment, and `_max_planned` is exact there. **§4's release augment therefore owes a
+   path that SOUNDS it** -- the release's reps taken off the carrier ladder, or a release carrier
+   that realises the augmented rhythm -- before it may be admitted in the invention or duetto.
 6. Step 0 item 6's data is not in hand until S0's T6 (`episode_material.yaml`) is promoted.
    [2026-09-22: in hand — `data/mined/{inventions,duetti}/episode_material.yaml` on `master` since
    `b5c6baace`, re-mined `f6e59269d`; PROVISIONAL until `algorithmic_fingerprints.md` §5.1 item 10's
@@ -140,6 +149,18 @@ two-note shake ... in fourteen bars"*. So the inversion is not buildable before 
 is a sequence whose roots follow ONE drawn interval -- this section. Both builds are on
 `s/f0496-axis3` (`7dc14d7aa`); W6 takes them with this section, and the inversion then serves it.
 
+**[2026-09-23: W1's layout settle makes this section owe error-cleanliness, not only the ear.]**
+Once panels are Bach's drawn 3-5 bars instead of the 2-bar floor, a same-key `D.sequence` panel
+whose repetitions do not move loops (`literal_repeat`). Over seeds 1 and 1000-1019 (invention C,
+duetto G), four of the settle's five new checker errors sit in such a panel: invention C/1 at bar
+10, duetto G/1001 at bars 14 and 36, and duetto G/1014 at bar 33. The fifth is duetto C/1004's 12-bar
+home-key link at bars 4-15 (campaign doc §4 W1, LS9). These seeds are this section's MUST-CLEAR set.
+The error-clean count stands at 16 of 18 inventions and 16 of 19 duetti, against master's 18 and 18
+before the settle. Ruling (b), which landed with the settle (LS10), moves every journey, so those
+bars no longer hold those panels. On the same seeds the one W6-class error left is duetto G/1001 at
+bar 36, a same-key `D.sequence.up` panel. That seed is this section's must-clear set now. The root
+is unchanged: any same-key sequence panel of 3-5 bars can loop until it steps.
+
 ```python
 SEED_EPISODE_SEQUENCE_SALT: int = 467      # common/constants_form.py; re-exported by common.constants
 def sequence_interval(*, device: str, seed: int, gap_index: int, table: SequenceSteps,
@@ -212,9 +233,15 @@ this section planned is what shipped, minus its name: `_fill_schedule` stays in
 `episode_planner_build.py` and descends `n_reps` while `_max_planned(...) > available`, rebuilding
 both schedules per candidate (`_schedules`). The differences that matter:
 
-- `_compute_total_planned` is **deleted**. `_max_planned` is its successor and is documented as an
-  UPPER bound on the advance, not a forecast — a certified exchange or arpeggio advances ONE span
-  whatever its transform, so no plan can predict the realised advance, only bound it;
+- `_compute_total_planned` is **deleted**. `_max_planned` is its successor. It was first documented
+  as an UPPER bound on the advance, not a forecast — a certified exchange or arpeggio advances ONE
+  span whatever its transform, so no plan could predict the realised advance, only bound it. That
+  bound over-charged every augment a carrier took, and the over-charge grew the run-on into loops
+  (item 5 above). **Since 2026-09-23 the schedule names only transforms the realising path sounds**
+  (`admitted_transforms`): a two-voice texture schedules no augment, every rep advances one span
+  whichever path takes it, and `_max_planned` is EXACT there — an upper bound only on a thicker
+  texture's certified exchange (`exchange_at`) carrying an augment-scheduled rep, which no shipped
+  genre reaches (augment needs `scope: extended`, which only the two-voice duetto has);
 - the descent is safe only BECAUSE the run-on always exists. The same descent was implemented and
   swept BEFORE the ruling and it halved the duetto's yield (24 produced / 16 refused → 12 / 28),
   every new refusal an UNDERFILL — the failure the always-present tail now makes impossible;

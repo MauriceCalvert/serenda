@@ -23,9 +23,17 @@ always `(1, keys[0])`. Consecutive duplicate keys are merged first
 (the octave-answer exposition repeats the tonic in
 `subject_key_path`).
 
-Bar proportions: first area ~35% of total; middle areas divide the
-span up to the tonic return equally; the tonic return begins at ~80%
-of total. All positions are rounded to whole bars.
+Bar proportions are the caller's `JourneyShape` (`key_planner_journey_shape`): the first area
+ends at `shape.first_area` of the body, middle areas divide the span up to the tonic return
+equally, and the tonic return begins at `shape.tonic_return`. All positions are rounded to whole
+bars. The default, `HISTORICAL_SHAPE`, is the original first area ~35% and return ~80%, and every
+model whose brief names no `device_grammar` slice keeps it. **Since ruling (b) (2026-09-23,
+`algorithmic_fingerprints.md` section 4 W1, LS10)** a brief that names one -- the imitative genres --
+is placed by that slice's MEASURED station shares (`planner.journey_station_shape.journey_shape_for`:
+first area = the `exposition` station's share of `entry_spacing.yaml`, inventions 0.137; return =
+one less the `return` station's, 0.7913). Blind Bob refused the 35% first area on duetto G/1:
+*"The first 20 bars never leave G."* The route guard (`journey_mode_balance`) measures a route under
+the same shape, through the same function.
 
 These arrival bars are a **proportional centre, not a final stamp**, and the jitter draws around
 that centre. A composition_model may BOUND the draw through its `journey_bounds` hook
