@@ -108,12 +108,17 @@ def beat_octave_term(
     if ((follower_degrees[follower_pl] - leader_degrees[leader_pl])
             % DIATONIC_DEGREE_COUNT != PIECE_OCTAVE_CLASS):  # lawcheck: L028 a degree identity
         return 0.0
+    # *end* is where the FIRST voice stops sounding: a merged position at or past it has one voice
+    # left and no vertical to price, and a span it cuts short closes there (duetto C/1001's
+    # 31/8 against an end of 15/4 asserted here before).
+    if onsets[p] >= end:
+        return 0.0
     beat: Fraction = beat_length(metre=metre)
     beat_t: Fraction = ceil(onsets[p] / beat) * beat
-    next_onset: Fraction = onsets[p + 1] if p + 1 < len(onsets) else end
+    next_onset: Fraction = min(onsets[p + 1], end) if p + 1 < len(onsets) else end
     assert next_onset > onsets[p], (
-        f"beat_octave_term: merged position {p} at {onsets[p]} stops sounding at {next_onset} -- "
-        f"the merged grid must be strictly increasing and `end` must lie after its last onset")
+        f"beat_octave_term: merged position {p} at {onsets[p]} is not followed by a later onset "
+        f"({next_onset}) -- the merged grid must be strictly increasing")
     if beat_t >= next_onset:
         return 0.0
     prior_t: Fraction = beat_t - beat

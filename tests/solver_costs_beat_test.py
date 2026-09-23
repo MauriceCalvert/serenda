@@ -179,6 +179,23 @@ class CheckBeatOctaveTermIsSilent:
         chain: list[PairState] = [(7, 7, 0, 0), (7, 9, 0, 0)]
         assert _term(onsets=onsets, chain=chain, leader_pl=8, follower_pl=-6) == 0.0
 
+    def check_a_position_after_the_first_voice_stops_prices_nothing(self) -> None:
+        """One voice has stopped at `end` (15/4) and the merged grid still carries the other's
+        onset at 31/8 -- duetto C/1001's own numbers, which asserted before: one voice left, no
+        vertical, nothing priced (never a refusal)."""
+        onsets: list[Fraction] = [Fraction(3), Fraction(13, 4), Fraction(7, 2), Fraction(31, 8)]
+        chain: list[PairState] = [(7, 7, 0, 0), (7, 7, 0, 0), (7, 7, 0, 0)]
+        assert _term(onsets=onsets, chain=chain, leader_pl=8, follower_pl=-6,
+                     end=Fraction(15, 4)) == 0.0
+
+    def check_a_span_the_first_voice_ends_closes_there(self) -> None:
+        """Beat 1 an octave; both move into two octaves at 1/8, the next merged onset is at 3/8,
+        but the first voice stops at 3/16 -- the span closes at `end`, before beat 2 (1/4), so the
+        octave never sounds on a beat against the other voice."""
+        assert _term(onsets=[Fraction(0), Fraction(1, 8), Fraction(3, 8)],
+                     chain=[(7, 7, 0, 0)], leader_pl=8, follower_pl=-6,
+                     end=Fraction(3, 16)) == 0.0
+
     def check_no_previous_beat_inside_the_solve(self) -> None:
         """A solve opening off the beat (1/8): its first beat (1/4) has no previous beat inside
         the solve, whatever sounded before it."""
