@@ -210,9 +210,9 @@ def render_retrieved(
         f"no whole-octave seat puts this retrieved final ({retrieved.bwv}) inside the register "
         f"the body held: floored window {seat_window} from a planned body floor of "
         f"{spec.body_floor}. The final is drawn BEFORE the register plan exists (#0346, the span "
-        f"sizes the body), so the draw's own seatability filter could not know this floor -- the "
-        f"gesture must be rejected and another walked to, never squeezed in under the body "
-        f"(#0417, L030)")
+        f"sizes the body), and the register plan's close handover re-walks a final the floor rules "
+        f"out (planner.cadence_final_draw.refloor_final, #0417) -- reaching here means the plan was "
+        f"never handed over, never a gesture to squeeze in under the body (L030)")
     shift: int = _octave_shift(
         retrieved=retrieved, delta_pc=delta_pc, bass_floor=bass_floor, top_floor=top_floor,
         top_target=top_target, bass_target=bass_target, top_ceiling=top_ceiling,

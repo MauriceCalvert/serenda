@@ -598,6 +598,16 @@ gestures. The design here is simply to **finish the §5 build**:
   whose upper voice enters the close by a median **0**, never drops an octave in 77 movements,
   and exceeds its own body's ceiling in **1 of 77, by +4**. The handover owes a CEILING beside
   the floor, and a rule for which of the two yields when they disagree.
+- **A floor the drawn final cannot meet walks the draw on (#0417, 2026-09-23).** The final is drawn
+  before the body is planned (#0346: its span sizes the body), so the draw's seatability filter reads
+  the instrument's compass and cannot know the floor the register plan later states. Where that
+  floor leaves the drawn two-voice frame no whole-octave seat, the close handover REJECTS it and
+  re-walks the same seeded draw to the next final of the SAME span seated in both the checker's
+  compass and the floored window (`planner.cadence_final_draw.refloor_final`, traced `L2 Close`),
+  or refuses naming the floor. It happens at plan time, before any render -- a draw, not a reseat --
+  and no final of another span is admitted, since the body is already sized by this one. Found by
+  invention C/1006 under the parked W1 LS11 plan (a body floor of 43), where the renderer's guard
+  asserted.
 - The **gather** (Bob Q4): the lead-in bars walk each voice from the tail's register to the
   cadence's — the lead-in's musical purpose *is* register reconciliation ("the drop is a
   conclusion, not an ambush"). The final bass drop to the low tonic stays — it is the idiom —

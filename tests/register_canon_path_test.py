@@ -33,7 +33,8 @@ def check_attach_register_plan_does_not_crash_on_the_canon_degenerate_path() -> 
     figs = canon_cycles(home_key="C", total_bars=_TOTAL_BARS, ground=_GROUND)
     plan = a_plan(genre="canon", total_bars=_TOTAL_BARS, cadences=[], figurations=figs)
 
-    result = attach_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=NULL_TRACER)
+    result = attach_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=NULL_TRACER,
+                                  final_request=None)
 
     # the canon figuration specs are byte-untouched -- none was walk-stamped, gait_variant stays None
     assert result.figurations == figs

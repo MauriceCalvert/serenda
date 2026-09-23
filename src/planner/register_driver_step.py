@@ -20,6 +20,7 @@ from common.domain import FigurationSpec, GeneratedSubjectPair, Scoring
 from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand, RegisterFrame,
                                     RegisterScript)
 from common.voice_layout import from_scoring
+from planner.cadence_final_draw import FinalCadenceRequest, refloor_final
 from planner.plan_invariants_register import validate_register_plan
 from register.span_frame import span_roles
 from planner.register_events import classify_events
@@ -132,6 +133,7 @@ def _walk_targets(*, script: RegisterScript, figurations: list[FigurationSpec], 
 
 
 def attach_register_plan(*, plan, scoring: Scoring, brief, tracer,
+                         final_request: FinalCadenceRequest | None,
                          pair: GeneratedSubjectPair | None = None):
     """Run the register plan, then stamp the WALK voice's per-bar target + window onto the
     figuration specs' `walk_targets` / `walk_window` (S13.7) so the spun seat and second voice read
@@ -139,7 +141,9 @@ def attach_register_plan(*, plan, scoring: Scoring, brief, tracer,
     `plan` unchanged where no artefact covers the genre, the genre carries no figuration spans, or
     the genre is the canon degenerate frame (S4.7: register-by-construction, no walk to stamp).
     Otherwise the solved script also rides on `plan.register_script`, for the post-render
-    realized-register trace (S13.5, diagnostics only)."""
+    realized-register trace (S13.5, diagnostics only). `final_request` is the model's own statement
+    of its final (`final_cadence_request`), from which the close handover re-walks a retrieved final
+    the body's floor rules out (#0417); None for a Form that appends no close."""
     result = run_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer, pair=pair)
     # The canon degenerate frame (S4.7) is a NON-None result -- run_register_plan has already drawn
     # and traced its by-construction one-band proof object -- but its figuration specs are the
@@ -157,7 +161,8 @@ def attach_register_plan(*, plan, scoring: Scoring, brief, tracer,
     # measured on invention C/1000: the close sat on C4/G1 against a frame whose own gather targets
     # are 70/47, ten semitones below the body it had just left.
     plan = _stamp_close_handover(plan=replace(plan, register_script=result.script),
-                                 frame=result.frame, script=result.script, scoring=scoring)
+                                 frame=result.frame, script=result.script, scoring=scoring,
+                                 request=final_request, tracer=tracer)
     if not plan.figurations:
         return plan
     targets, windows = _walk_targets(script=result.script, figurations=plan.figurations,
@@ -196,7 +201,7 @@ def _body_floor(*, script: RegisterScript, plan, voice: int) -> int | None:
 
 
 def _stamp_close_handover(*, plan, frame: RegisterFrame, script: RegisterScript,
-                          scoring: Scoring):
+                          scoring: Scoring, request: FinalCadenceRequest | None, tracer):
     """Stamp the frame's per-voice gather target AND the body's own floor onto the final RETRIEVED
     cadence spec.
 
@@ -209,7 +214,8 @@ def _stamp_close_handover(*, plan, frame: RegisterFrame, script: RegisterScript,
 
     A no-op unless the final cadence is a retrieved gesture whose outer voices the frame covers;
     template finals are floored by their own planner (`cadence_planner_octaves`) and off-frame
-    voices are left untouched."""
+    voices are left untouched. A retrieved final the floor leaves no seat is re-walked here, at plan
+    time and before any render, to the next one of its draw that has one (`refloor_final`, #0417)."""
     if not plan.cadences:
         return plan
     final = max(plan.cadences, key=lambda c: c.bar)
@@ -219,8 +225,10 @@ def _stamp_close_handover(*, plan, frame: RegisterFrame, script: RegisterScript,
     target = frame.gather.target_by_voice
     if layout.top not in target or layout.bass not in target:
         return plan
-    stamped = replace(final, gather_target=dict(target),
-                      body_floor=_body_floor(script=script, plan=plan, voice=layout.bass))
+    floor = _body_floor(script=script, plan=plan, voice=layout.bass)
+    stamped = replace(final, gather_target=dict(target), body_floor=floor, retrieved=final.retrieved
+                      if request is None else refloor_final(
+                          request=request, drawn=final.retrieved, body_floor=floor, tracer=tracer))
     cadences = [stamped if c is final else c for c in plan.cadences]
     return replace(plan, cadences=cadences)
 

@@ -21,7 +21,7 @@ from pathlib import Path
 
 from cadence.cadence_grammar import load_final_family, load_weight_model, templates_for_metre
 from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
-from cadence.cadence_retrieval import draw_retrieved_final
+from cadence.cadence_retrieval import draw_retrieved_final, outer_frame_finals, seatable_in
 from cadence.cadence_select import CadenceDraw, draw_final
 from common.constants import (
     CADENCE_FINAL_FAMILY_PATH,
@@ -30,8 +30,10 @@ from common.constants import (
     CADENCE_WEIGHT_PATH,
     SEED_CADENCE_FINAL_SALT,
 )
+from cadence.final_seat import floored_compasses
 from common.domain import CadenceSpec, RetrievedFinal
 from planner.key_planner import is_major
+from tracer import NULL_TRACER, Tracer
 from theory.harmony import parse_key
 
 # Templates rendered WITHOUT the added cadential suspension: the grande's soprano sits degree-3 on
@@ -138,6 +140,51 @@ def draw_final_cadence(*, request: FinalCadenceRequest, templates_path: Path) ->
     template: CadenceTemplate = load_cadence_template(
         templates_path=templates_path, name=draw.template, metre=request.metre)
     return FinalCadence(bars=template.bars, retrieved=None, draw=draw)
+
+
+def refloor_final(
+    *, request: FinalCadenceRequest, drawn: RetrievedFinal, body_floor: int | None,
+    tracer: Tracer = NULL_TRACER,
+) -> RetrievedFinal:
+    """The final THE REGISTER PLAN can seat (#0417): *drawn*, or -- when the body's floor leaves it
+    no whole-octave seat -- the next final of the SAME seeded walk and the SAME span that has one.
+
+    The final is drawn before the body is planned (#0346: its span sizes the body), so the draw's
+    own seatability filter reads the instrument's compass and cannot know the floor the register
+    plan later gives the body. When that floor rules the drawn gesture out, the gesture is REJECTED
+    and the draw walks on from the same seeded index -- the fix `cadence_gesture_render`'s assert
+    names ("the gesture must be rejected and another walked to, never squeezed in under the body")
+    -- and never squeezed in, reseated after, or lengthened: a final of another span would change a
+    body already sized by this one. No such final is a refusal naming the floor.
+
+    Only a two-voice FRAME is floored (`floored_compasses`); an N-voice draw seats each voice alone,
+    and `body_floor` None (a genre with no register script) leaves the draw as it is."""
+    if body_floor is None or len(drawn.lines) != 2:
+        return drawn
+    tonic_pc: int = key_tonic_pc(key=request.local_key)
+    window: tuple[tuple[int, int], ...] = floored_compasses(
+        compasses=request.compasses, body_floor=body_floor)
+    if seatable_in(final=drawn, tonic_pc=tonic_pc, compasses=window, shared=True):
+        return drawn
+    assert request.running_subdivision is not None, (
+        "a retrieved final reached the floor walk without a running subdivision -- only a running "
+        "final is retrieved (draw_final_cadence)")
+    walked: RetrievedFinal | None = next((
+        f for f in outer_frame_finals(
+            mode="major" if is_major(key=request.local_key) else "minor", metre=request.metre,
+            subdivision=request.running_subdivision, variant=final_variant(seed=request.seed))
+        if f.bars == drawn.bars
+        and seatable_in(final=f, tonic_pc=tonic_pc, compasses=request.compasses, shared=True)
+        and seatable_in(final=f, tonic_pc=tonic_pc, compasses=window, shared=True)), None)
+    assert walked is not None, (
+        f"no {drawn.bars}-bar two-voice Bach final of this walk has a whole-octave seat above the "
+        f"body's floor {body_floor} (window {window}; the drawn {drawn.bwv} had none): the body sits "
+        f"too high for any final of the span it was sized by (#0346, #0417) -- widen the finals "
+        f"vocabulary, never a final squeezed under the body (L030)")
+    tracer.trace_decision(
+        f"L2 Close final {drawn.bwv} has no seat above the body floor {body_floor}: walked to "
+        f"{walked.bwv}, the next {drawn.bars}-bar final of the same draw (#0417)")
+    return walked
 
 
 def final_span_bars(*, request: FinalCadenceRequest, templates_path: Path) -> int:
