@@ -82,7 +82,10 @@ def check_agreement_refuses_profiles_of_two_metres() -> None:
 
 def check_weak_slots_leave_out_strong_beats_and_window_starts() -> None:
     assert cp.slot_grid(4, 4).weak == tuple(i for i in range(16) if i not in (0, 8))
-    assert cp.slot_grid(3, 4).weak == tuple(i for i in range(12) if i not in (0, 8))
+    # 3/4 and 3/8 are accented on the downbeat alone (#0476, 086ab6a00: one beat authority,
+    # theory.metre), and neither has a half-bar window, so only slot 0 is not weak.
+    assert cp.slot_grid(3, 4).weak == tuple(range(1, 12))
+    assert cp.slot_grid(3, 8).weak == tuple(range(1, 6))
     assert cp.slot_grid(9, 8).weak == tuple(i for i in range(18) if i not in (0, 6, 12))
     assert cp.slot_grid(6, 8).weak == tuple(i for i in range(12) if i not in (0, 6))
     assert cp.slot_grid(2, 2).weak == tuple(i for i in range(16) if i not in (0, 8))

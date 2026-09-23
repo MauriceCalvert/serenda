@@ -4,11 +4,11 @@
   "schema": "canonical",
   "db_label": "canonical.db",
   "derivations": [
-   "decorate@2.0.0@2026-09-17T15:23:02",
-   "load@2.0.0@2026-09-17T15:23:02",
-   "pin@2.0.0@2026-09-17T15:23:02",
-   "quantise@2.0.0@2026-09-17T15:23:02",
-   "select@2.0.0@2026-09-17T15:23:02"
+   "decorate@2.0.0@2026-09-21T16:14:30",
+   "load@2.0.0@2026-09-21T16:14:30",
+   "pin@2.0.0@2026-09-21T16:14:30",
+   "quantise@2.0.0@2026-09-21T16:14:30",
+   "select@2.0.0@2026-09-21T16:14:30"
   ]
  },
  "movements": [
@@ -792,11 +792,11 @@
   "schema": "canonical",
   "db_label": "canonical.db",
   "derivations": [
-   "decorate@2.0.0@2026-08-03T17:58:17",
-   "load@2.0.0@2026-08-03T17:58:17",
-   "pin@2.0.0@2026-08-03T17:58:17",
-   "quantise@2.0.0@2026-08-03T17:58:17",
-   "select@2.0.0@2026-08-03T17:58:17"
+   "decorate@2.0.0@2026-09-21T16:14:30",
+   "load@2.0.0@2026-09-21T16:14:30",
+   "pin@2.0.0@2026-09-21T16:14:30",
+   "quantise@2.0.0@2026-09-21T16:14:30",
+   "select@2.0.0@2026-09-21T16:14:30"
   ]
  },
  "restaged": [
@@ -806,6 +806,7 @@
   "ADDED populations[*].density_attacks_per_whole_note_pooled_c: the pooled-over-cells reading F4 is judged on.",
   "ADDED negative_results entries: every metre and candidate population where the floor UNIT moves the verdict, and every REFUTED pre-registered expectation.",
   "RELABELLED the `reason` strings: 'secondary-C bars' / 'pooled 3v+4v' -> the unit's own name, because the count's unit and pooled population are now both variable. Same rule, same counts, same verdicts.",
-  "REMOVED the local QUANTILES / quantiles() duplication: both now come from texture_grammar_stats (identical linear-interpolation definition and 2-place rounding, so every quantile is byte-identical)."
+  "REMOVED the local QUANTILES / quantiles() duplication: both now come from texture_grammar_stats (identical linear-interpolation definition and 2-place rounding, so every quantile is byte-identical).",
+  "2026-09-23 re-stage: the 2026-09-17 file predated two changes on master. (1) The reference peer_rhythm.yaml is the #0523 re-mine (solo strings refused; reference bars 3/4 3949, 4/4 2916, 6/8 792, 12/8 517), so every vs_2v_peer interval row moved. (2) 3/4 and 3/8 are accented on the downbeat alone (#0476, 086ab6a00), so 3/4 has 11 weak slots, not 10. Every pre-registered outcome (F1 HOLDS, F2 REFUTED, F3-F6 HOLD), every movement-bar and secondary-C count, and the fig13 agreement the R10 ruling rests on are unchanged."
  ]
 }

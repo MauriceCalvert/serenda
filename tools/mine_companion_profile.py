@@ -110,7 +110,12 @@ RESTAGE_NOTES: tuple[str, ...] = (
     "RELABELLED the `reason` strings: 'secondary-C bars' / 'pooled 3v+4v' -> the unit's own name, because the "
     "count's unit and pooled population are now both variable. Same rule, same counts, same verdicts.",
     "REMOVED the local QUANTILES / quantiles() duplication: both now come from texture_grammar_stats (identical "
-    "linear-interpolation definition and 2-place rounding, so every quantile is byte-identical).")
+    "linear-interpolation definition and 2-place rounding, so every quantile is byte-identical).",
+    "2026-09-23 re-stage: the 2026-09-17 file predated two changes on master. (1) The reference peer_rhythm.yaml "
+    "is the #0523 re-mine (solo strings refused; reference bars 3/4 3949, 4/4 2916, 6/8 792, 12/8 517), so every "
+    "vs_2v_peer interval row moved. (2) 3/4 and 3/8 are accented on the downbeat alone (#0476, 086ab6a00), so 3/4 "
+    "has 11 weak slots, not 10. Every pre-registered outcome (F1 HOLDS, F2 REFUTED, F3-F6 HOLD), every movement-bar "
+    "and secondary-C count, and the fig13 agreement the R10 ruling rests on are unchanged.")
 
 DEFINITIONS: Mapping[str, str] = {
     "voice_bar": "bar index b in 0..n_bars-2 (the last bar is the close) with exactly one R1 runner; each non-runner "
