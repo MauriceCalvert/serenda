@@ -147,7 +147,7 @@ def check_a_form_with_no_interior_is_refused() -> None:
     """Two phases is an opening and a close with no piece between them."""
     with pytest.raises(AssertionError, match="has no interior"):
         Archetype(name="x", attested_by=1, phase_count=(2, 4), phase_bars=(5.0, 5.0), sequences=0,
-                  interior=((TRAVEL_SPIN, 1),), opening_lengths=((4, 1),),
+                  closes_over="V", interior=((TRAVEL_SPIN, 1),), opening_lengths=((4, 1),),
                   interior_lengths=((4, 1),), close_lengths=((4, 1),))
 
 
@@ -155,12 +155,32 @@ def check_more_sequences_than_interior_slots_is_refused() -> None:
     """A shape that cannot hold its own device count is not a shape."""
     with pytest.raises(AssertionError, match="cannot fit"):
         Archetype(name="x", attested_by=1, phase_count=(4, 6), phase_bars=(5.0, 5.0), sequences=4,
-                  interior=((SEQUENCE, 4),), opening_lengths=((4, 1),), interior_lengths=((4, 1),),
+                  closes_over="V", interior=((SEQUENCE, 4),), opening_lengths=((4, 1),), interior_lengths=((4, 1),),
                   close_lengths=((4, 1),))
 
 
 def check_an_empty_length_pool_is_refused() -> None:
     with pytest.raises(AssertionError, match="length pool"):
         Archetype(name="x", attested_by=1, phase_count=(4, 6), phase_bars=(5.0, 5.0), sequences=0,
-                  interior=((PEDAL, 1),), opening_lengths=(), interior_lengths=((4, 1),),
+                  closes_over="I", interior=((PEDAL, 1),), opening_lengths=(), interior_lengths=((4, 1),),
                   close_lengths=((4, 1),))
+
+
+def check_a_close_standing_on_no_pedal_degree_is_refused() -> None:
+    """S9.4 rule 4 is only usable if the degree is one a pedal can stand on: `solo_line_rules_pedals`
+    reads it straight into the block the apex sings over, so a phase name the mine could not reduce
+    must stop here and not arrive as a pitch class nobody can seat."""
+    with pytest.raises(AssertionError, match="not a pedal degree"):
+        Archetype(name="x", attested_by=1, phase_count=(4, 6), phase_bars=(5.0, 5.0), sequences=0,
+                  closes_over="iv", interior=((PEDAL, 1),), opening_lengths=((4, 1),),
+                  interior_lengths=((4, 1),), close_lengths=((4, 1),))
+
+
+@pytest.mark.parametrize("archetype, degree", [("spun", "V"), ("sequential", "I")])
+def check_each_archetype_carries_the_pedal_its_close_stands_on(archetypes, archetype: str,
+                                                               degree: str) -> None:
+    """The promoted value, read off the closing phase's own name: BWV 1007 and 1008 end
+    `dominant_pedal_to_close`, BWV 1009 and 1010 `tonic_pedal_close`. It is what decides whether the
+    closing block is also the home-dominant one, so it is asserted and not merely loaded."""
+    found = next(a for a in archetypes if a.name == archetype)
+    assert found.closes_over == degree

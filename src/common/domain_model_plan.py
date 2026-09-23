@@ -21,27 +21,28 @@ from common.domain_clock import PlanClock
 from common.domain_top import PlanTop
 from common.domain_weave import PlanWeave
 from common.domain_figure import PlanFigure
-from common.domain_model_parts import (PITCH_CLASSES, PlanApex, PlanBars, PlanClose, PlanDevice,
-                                       PlanPedal, PlanPhase, PlanRegion, assert_tiles)
+from common.domain_model_parts import (PlanApex, PlanBars, PlanClose, PlanDevice, PlanPedal,
+                                       PlanPhase, PlanRegion, assert_tiles)
 
 _TILE_ENDS = ("start", "end")
 
 
 @dataclass(frozen=True)
 class ModelPlan:
-    """The drawn model's architecture in the drawn key. `transpose` is the rise in semitones (0-11)
-    from the model's own tonic to the drawn one; `block` indexes the dominant block in `pedals`, and
+    """A piece's architecture in its own key -- taken from one model file, or SYNTHESISED from the
+    family's rules (R10). It carries no transposition: a synthesised plan has no source tonic to
+    have risen from (S6.3), and the model path folds its own rise into the pitches it reads, so this
+    aggregate states only where the music IS. `block` indexes the dominant block in `pedals`, and
     `block_tile_end` says which end of the figure tile its pedal occupies (S2.10). `devices` are in
     bar order and may overlap where Bach's do (a chain inside a sequence shares its links).
-    `phase_degrees` names, per arch type, the degrees the model's own span of that type uses (its pedal
-    block and its close): a walk keeps those spans to them (S8.11). `bass` is the model's own free bass,
+    `phase_degrees` names, per arch type, the degrees a span of that type keeps to (S8.11), and is
+    EMPTY where no measurement supplies it rather than guessed. `bass` is the model's own free bass,
     the counts its bass anchors are drawn with (S8.13); `top` the counts its upper strand is drawn with and
     the band between the two (S13); `figure` its own tiles, the vocabulary its line is drawn from (S8.14)."""
     model:          str
     metre:          tuple[int, int]
     bars:           int
     home_key:       str
-    transpose:      int
     arch:           tuple[PlanBars, ...]
     phases:         tuple[PlanPhase, ...]
     regions:        tuple[PlanRegion, ...]
@@ -69,7 +70,6 @@ class ModelPlan:
         assert max(self.apex.bars) <= self.bars, f"{self.model}: the apex falls past the piece"
         assert self.close.last_bar == self.close.final_bar == self.bars, (
             f"{self.model}: the close must end the piece with its final chord, got {self.close}")
-        assert 0 <= self.transpose < PITCH_CLASSES, f"transpose {self.transpose!r}"
         assert list(self.devices) == sorted(self.devices, key=lambda d: (d.first_bar, d.last_bar)), (
             f"{self.model}: the devices must be in bar order")
         assert all(name in {a.name for a in self.arch} and degrees for name, degrees in self.phase_degrees), (

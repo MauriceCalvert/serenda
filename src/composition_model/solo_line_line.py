@@ -35,7 +35,7 @@ from composition_model.solo_line_move import LineTile, exact_repeat
 from composition_model.solo_line_seam import SeamWeights
 from composition_model.solo_line_shape import Shape
 from composition_model.solo_line_tiles import degree
-from composition_model.solo_line_windows import LineWindow, apex_seat, windows
+from composition_model.solo_line_windows import LineWindow, windows
 from rng import RngSource
 
 REST = "rest"                       # a window the family's vocabulary cannot fill at all

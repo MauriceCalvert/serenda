@@ -56,16 +56,52 @@ def backward(*, offers: tuple[CellOffer, ...], seams: SeamWeights,
     for index in range(len(offers) - 2, -1, -1):
         found = _step(here=offers[index], ahead=offers[index + 1], beta=out[0], seams=seams)
         if _ends_a_figure(here=offers[index], ahead=offers[index + 1]):
-            for mask in MASKS:
-                if not mask & ROOF or (needs[index] and not mask & FLOOR):
-                    found[:, mask] = 0.0
+            found = _steered(found=found, needs_floor=needs[index])
         top = found.max()
-        assert top > 0, (
-            f"no line leaves window {index} (bar {offers[index].window.seat.bar}) for the one after it: "
-            f"every cell the family offers there ends where nothing the family plays can follow, or "
-            f"leaves the bar without one of its two anchors")
+        assert top > 0, _stuck(here=offers[index], ahead=offers[index + 1], beta=out[0],
+                               seams=seams, index=index)
         out.insert(0, found / top)
     return out
+
+
+def _stuck(*, here: CellOffer, ahead: CellOffer, beta: np.ndarray, seams: SeamWeights,
+           index: int) -> str:
+    """WHY no line leaves a window: which of the three factors went empty, each counted.
+
+    The product is the family's SEAM onto the next window's seats, times the shapes that window's
+    cell offers, times what those can still finish from. A refusal that names none of the three
+    sends a reader to the wrong one, and the three fail for entirely different reasons -- a register
+    the family never leapt, a phase and bar position it wrote no shape at, and a dead end ahead."""
+    joins = _seams(here=here, ahead=ahead, seams=seams)
+    return (f"no line leaves window {index} (bar {here.window.seat.bar}) for the one after it. "
+            f"This window seats MIDI {here.seats[0]}-{here.seats[-1]}; the next, at bar "
+            f"{ahead.window.seat.bar}, seats {ahead.seats[0]}-{ahead.seats[-1]} and its pool holds "
+            f"{len(ahead.pool)} shape(s) for {ahead.window.seat.phase}/{ahead.window.place}. The "
+            f"family writes {int((joins > 0).sum())} of the {joins.size} seams between those two "
+            f"registers, and the next window can finish the piece from {int((beta > 0).sum())} of "
+            f"its {beta.size} states.")
+
+
+def _steered(*, found: np.ndarray, needs_floor: bool) -> np.ndarray:
+    """One figure window's weights, PREFERRING the states that sounded the anchors the plan named.
+
+    S21.9, written after three designs each failed in a way that ruled out a direction: the two
+    strands are WEIGHTS on the cell, never targets it must hit. They were targets here -- every
+    state that had not sounded the roof, and the floor where the clock asked for one, was zeroed --
+    and S19.6's refusals are exactly that: a cell asked to touch two planned pitches cannot always
+    do it, and BWV 1009 refused 111 seeds of 200.
+
+    The reaching states WIN wherever any of them exists, so where a target could be met this writes
+    the line the target wrote; where none can, the window keeps what it has instead of killing the
+    piece. The roof is then an OUTPUT the chain is steered toward, and nothing can fail.
+
+    A preference and not a multiplier, because the family supplies no number to multiply by: a
+    weight pulled out of the air is an authored constant (L029) and an ordering needs none."""
+    wanted = np.zeros_like(found)
+    for mask in MASKS:
+        if mask & ROOF and (mask & FLOOR or not needs_floor):
+            wanted[:, mask] = found[:, mask]
+    return wanted if wanted.any() else found
 
 
 def _final(*, offer: CellOffer, seams: SeamWeights, onto: int) -> np.ndarray:

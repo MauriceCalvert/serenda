@@ -51,6 +51,10 @@ _SPUN, _SEQUENTIAL = "spun", "sequential"
 # have drawn, so the vocabulary is reduced to what a generator can always honour.
 _SEQUENCE, _TRAVEL_SPIN, _HOME_SPIN, _PEDAL = "sequence", "travel_spin", "home_spin", "pedal"
 _KINDS: tuple[str, ...] = (_SEQUENCE, _TRAVEL_SPIN, _HOME_SPIN, _PEDAL)
+# The degree an archetype's CLOSING PEDAL stands on, keyed by the first word of the closing phase's
+# own name. S9.4 rule 4 measured WHICH pedal each archetype closes over and S9.5 says an archetype
+# carries "the closing type and its pedal degree" -- the type was reduced and the degree was not.
+_CLOSING_DEGREES: dict[str, str] = {"dominant": "V", "tonic": "I"}
 # The complete preludes. 1011's intro is an introduction and 1012 is the metre R1 refuses.
 _COMPLETE: tuple[str, ...] = ("BWV 1007", "BWV 1008", "BWV 1009", "BWV 1010")
 _ROUND: int = 3
@@ -89,6 +93,24 @@ def _phase_kind(name: str) -> str:
 
 def _names(arc: dict, label: str) -> list[str]:
     return [phase["name"] for phase in arc["parts"][label]["phases"]]
+
+
+def _closes_over(names: list[str]) -> str:
+    """The DEGREE an archetype's closing pedal stands on, read off its closing phase's own name.
+
+    A closing phase is named for the pedal it stands on -- BWV 1007 and 1008 end
+    `dominant_pedal_to_close`, BWV 1009 and 1010 `tonic_pedal_close` -- so the degree is the name's
+    first word and nothing is inferred. An archetype whose members disagree carries no closing
+    degree at all and says so rather than taking a majority."""
+    unknown = [name for name in names if name.split("_")[0] not in _CLOSING_DEGREES]
+    assert not unknown, (
+        f"the closing phases {unknown} name no pedal among {sorted(_CLOSING_DEGREES)}; S9.4 reads "
+        f"the closing degree off the phase name and cannot read these")
+    found = {_CLOSING_DEGREES[name.split("_")[0]] for name in names}
+    assert len(found) == 1, (
+        f"the closing phases {sorted(names)} stand on {sorted(found)}; an archetype closes over ONE "
+        f"pedal (S9.4 rule 4) and these members disagree")
+    return found.pop()
 
 
 def _archetype_of(arc: dict, label: str) -> str:
@@ -167,6 +189,7 @@ def archetype(arc: dict, name: str, labels: list[str]) -> dict[str, Any]:
             "sequences": sequences.pop(),
             "openings": sorted({_names(arc, label)[0] for label in labels}),
             "close": sorted({_names(arc, label)[-1] for label in labels}),
+            "closes_over": _closes_over(sorted({_names(arc, label)[-1] for label in labels})),
             "interior": _interior(arc, labels),
             "phase_lengths": _lengths(arc, labels),
             "first_interior_kind": sorted(firsts),

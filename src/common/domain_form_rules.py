@@ -55,7 +55,6 @@ class FormRules:
     `phase_bin` wide."""
     population:        int
     pedal_blocks:      int
-    apex_midi:         int
     final_span:        int
     metre:             tuple[tuple[int, int], ...]
     figure_windows:    tuple[str, ...]

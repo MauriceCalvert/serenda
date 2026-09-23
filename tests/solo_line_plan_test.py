@@ -1,4 +1,4 @@
-"""The solo line's plan layer (S2, cello_prelude.md S8.10): the drawn model becomes the piece's plan.
+"""The solo line's plan layer (S2, cello_prelude.md S8.10): a named model piece becomes a plan.
 
 What S2 promises, each as a check: the model is drawn among the models of the piece's mode (R5 leaves
 the major ones), its metre is the piece's, its key itinerary is the key journey bar for bar in the
@@ -6,6 +6,11 @@ drawn key, the spans are its phases split at the key changes, and the rest of th
 pedal runs, the dominant block, the apex and climb, the close -- is carried in the drawn key. Every
 refusal ships the input it must reject (E007). The model files are the committed promotions; their
 own values are proved against the mined data by tests/analysis/cello_prelude_model_test.py.
+
+R10 TOOK THE COMPOSE PATH OFF `model_plan` and the two checks at the foot of this module are what
+guard the replacement: the Form's resolve-time hooks now answer from the SYNTHESIS, and a piece's
+length is the drawn archetype's own sum. `model_plan` itself is still exercised here and is still
+how the analysis gates instantiate a real Bach piece -- see its module docstring.
 """
 from __future__ import annotations
 
@@ -16,8 +21,11 @@ import pytest
 
 from common.domain import ModelPlan, PlanPhase
 from composition_model import get_model
+from composition_model.solo_line_form_rules import load_form_rules
 from composition_model.solo_line_plan import (drawn_model, model_files, model_labels, model_metre,
                                               model_plan, plan_spans)
+from composition_model.solo_line_rules_draw import drawn_form
+from composition_model.solo_line_synth import synthesized_plan
 from composition_model.solo_line_trace import plan_lines, spans_line
 from planner.key_journey_resolver import resolve_journey
 from tests.solo_line_fixtures import MODELS
@@ -40,16 +48,20 @@ def check_the_key_journey_is_the_models_itinerary_in_the_drawn_key() -> None:
     """BWV 1007 in C: its G-major itinerary I 1-4, V 5-10, ii 11-12, I 13-42, moved up a fourth."""
     plan = _plan(_model("1007"), "C")
     assert [(r.first_bar, r.key) for r in plan.regions] == [(1, "C"), (5, "G"), (11, "Dm"), (13, "C")]
-    assert (plan.metre, plan.bars, plan.transpose) == ((4, 4), 42, 5)
+    assert (plan.metre, plan.bars) == ((4, 4), 42)
 
 
 def check_every_pitch_moves_by_the_one_transposition() -> None:
-    """BWV 1009 in F: the model's C up 5. A pedal or the apex keeps its model MIDI and gains its pitch
-    class in the new key; the seat is decided later (S8.3), never here."""
+    """BWV 1009 in F: the model's C up 5. A pedal keeps its model MIDI and gains its pitch class in the
+    new key; the seat is decided later (S8.3), never here. The apex carries its BARS and no pitch at all:
+    its pitch is its own chord's, inside the slice's top band (rules_layer S12.7).
+
+    The rise is not a field on the plan -- a synthesised plan has no source tonic to have risen from
+    (S6.3), so the model builder folds its own rise into the pitch classes it reads and states no
+    transposition. What the plan must still show is that ONE rise moved every pitch."""
     plan = _plan(_model("1009"), "F")
-    assert plan.transpose == 5
     assert all(p.pitch_class == (p.model_midi + 5) % 12 for p in plan.pedals)
-    assert (plan.apex.model_midi, plan.apex.pitch_class) == (67, 0)   # the model's G4 -> C
+    assert plan.apex.bars == (48,)   # the model's own apex bar, not its G4
 
 
 @pytest.mark.parametrize("bwv, home_key", [("1007", "C"), ("1007", "Bb"), ("1009", "F"), ("1009", "Eb")])
@@ -82,16 +94,31 @@ def check_the_close_ends_the_piece_on_the_models_final_spacing() -> None:
     assert _plan(_model("1009"), "F").close.final_intervals == (7, 16, 24)
 
 
-def check_the_form_takes_its_metre_and_keys_from_the_drawn_model() -> None:
-    """At resolve time the Form states the drawn model's metre and itinerary; the planner's own draw
-    is the same model, so the two can never disagree."""
+def check_the_form_takes_its_metre_and_keys_from_the_synthesis() -> None:
+    """R10's DETERMINISM GATE (S6.1). A piece's architecture is derived five separate times -- twice
+    above the Form and three times inside it -- and the five agree only because every draw behind
+    them is a pure, memoized function of `(slice, seed, mode)`. At resolve time the Form now states
+    the SYNTHESIS's metre and itinerary; before the wiring it stated a named Bach piece's."""
     form = get_model("solo_line")
+    attested = load_form_rules(slice_name=MODELS).metre
     for seed in range(1000, 1012):
-        model = drawn_model(slice_name=MODELS, seed=seed, mode="major")
-        assert form.pinned_metre(merged=_MERGED, seed=seed, mode="major") == model_metre(model=model)
+        synth = synthesized_plan(slice_name=MODELS, seed=seed, mode="major")
+        assert form.pinned_metre(merged=_MERGED, seed=seed, mode="major") == synth.metre
+        assert synth.metre in attested, f"seed {seed}: {synth.metre} is not a metre the family wrote"
         assert form.journey_labels(
             merged=_MERGED, mode_key="major", tonic="I", dominant_label="V", answer_interval=5,
-            seed=seed, scope="short") == model_labels(model=model), "scope must not truncate a model"
+            seed=seed, scope="short") == list(synth.itinerary), "scope must not truncate a journey"
+
+
+def check_the_length_is_the_drawn_archetypes_own_sum() -> None:
+    """S9.3: an archetype scales by ADDING phases at its own phase length, so a piece's length is
+    the sum of the phases drawn and never a quantity drawn first. `body_bars` and the plan cannot
+    disagree about it because ONE memoized draw answers both."""
+    for seed in range(1000, 1012):
+        archetype, layout = drawn_form(slice_name=MODELS, seed=seed)
+        assert layout.bars == sum(p.last_bar - p.first_bar + 1 for p in layout.phases)
+        assert drawn_form(slice_name=MODELS, seed=seed)[1] is layout, "the form draw is memoized"
+        assert archetype.phase_count[0] <= len(layout.phases) <= archetype.phase_count[1]
 
 
 def check_every_other_form_pins_no_metre() -> None:

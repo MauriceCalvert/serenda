@@ -10,10 +10,16 @@ The Form is a technique, not a genre (M009): any solo melodic instrument can tak
 file names its corpus slice (`plan_models:`, its models and its grammar) and its consort; this module
 names neither.
 
-STAGE: S4d of section 8.9 (sections 8.10-8.15, then 11-12). The PLAN is the drawn model's: one Bach piece per
-composition (ruling R4), its metre (`pinned_metre`), its key itinerary as the key journey, one span
-per phase split at the key changes, and the whole architecture carried on `FormalPlan.model_plan`.
-The WALK is `solo_line_walk`: Bach's grammar conditioned on that architecture, the model's own devices
+STAGE: R10's wiring (`docs/Tier3_Design/cello_prelude_rules_layer.md` S9/S10). The PLAN is the
+RULES': a FORM ARCHETYPE drawn from `data/grammars/<slice>/archetypes.yaml` and realised into
+phases (`solo_line_rules_draw`), a metre and a key itinerary synthesised from the promoted form
+bands (`solo_line_synth`), key regions, pedal blocks, apex, close and harmonic devices assembled by
+`solo_line_rules_plan` -- and NOT one named Bach piece, which is what ruling R4 used to require and
+R10 retires. What is still read from a model file is the SURFACE alone: the five per-piece tables
+`bass`, `top`, `clock`, `figure` and `weave`, plus the final chord's inner intervals and
+`block_tile_end` (S6.4's residue, and the work of S4's engine swap and S5). The whole architecture
+is carried on `FormalPlan.model_plan`.
+The WALK is `solo_line_walk`: Bach's grammar conditioned on that architecture, the drawn devices
 held as link classes at their bars; `solo_line_quality` then makes some falling-fifth chords APPLIED
 dominants (S3b, section 8.12); `solo_line_bass` plans one BASS ANCHOR per bar on the grid (S3d,
 section 8.13), carried on `FormalPlan.bass`, and `solo_line_top` one TOP ANCHOR per bar above it (S3e,
@@ -44,18 +50,20 @@ from composition_model.solo_line_bass import draw_bass
 from composition_model.solo_line_bass_grammar import load_bass_grammar
 from composition_model.solo_line_close import final_sonority
 from composition_model.solo_line_weave import draw_weave
-from composition_model.solo_line_plan import (SOLO_VOICE, drawn_model, model_bars, model_labels,
-                                              model_metre, model_plan, plan_spans, walk_grid)
+from composition_model.solo_line_plan import SOLO_VOICE, plan_spans, walk_grid
+from composition_model.solo_line_rules_draw import composed_plan, drawn_form
+from composition_model.solo_line_synth import synthesized_plan
 from composition_model.solo_line_quality import applied_dominants, load_applied
 from composition_model.solo_line_top import draw_top
 from composition_model.solo_line_top_grammar import load_top_grammar
-from composition_model.solo_line_trace import (bass_line, close_line, plan_lines, weave_line,
-                                               spans_line, top_line)
+from composition_model.solo_line_trace import (bass_line, close_line, plan_lines, spans_line,
+                                               top_line, weave_line)
 from composition_model.solo_line_walk import draw_walk
 from composition_model.solo_line_walk_grammar import load_walk_grammar
 from composition_model.solo_line_clock import clock
 from composition_model.solo_line_windows import apex_seat, grounds
 from emission.emit import RawVoices, spell_and_emit
+from planner.key_journey_resolver import resolve_journey
 from rng import RngSource
 from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
 from theory.grid_harmony import slot_at
@@ -87,16 +95,17 @@ class SoloLineModel(CompositionModel):
         return None
 
     def pinned_metre(self, *, merged: dict, seed: int, mode: str) -> tuple[int, int] | None:
-        """The drawn model's metre: 1009's beat tiles need its 3/4 (section 8.4)."""
-        return model_metre(model=drawn_model(slice_name=_models(merged), seed=seed, mode=mode))
+        """The SYNTHESISED metre, drawn from the metres the family attests (R10 S6.1)."""
+        return synthesized_plan(slice_name=_models(merged), seed=seed, mode=mode).metre
 
     def journey_labels(
         self, *, merged: dict, mode_key: str, tonic: str, dominant_label: str,
         answer_interval: int, seed: int, scope: str,
     ) -> list[str]:
-        """The drawn model's key itinerary, region by region (section 8.2). `scope` does not
-        truncate it: the architecture is the model's whole (ruling R4)."""
-        return model_labels(model=drawn_model(slice_name=_models(merged), seed=seed, mode=mode_key))
+        """The SYNTHESISED key itinerary, region by region (R10 S6.1). `scope` does not truncate
+        it: a prelude leaves home and comes back, and half of that is not an architecture."""
+        return list(synthesized_plan(slice_name=_models(merged), seed=seed,
+                                     mode=mode_key).itinerary)
 
     def emit_warnings(self, *, merged: dict, stretto: str, archetype: str) -> None:
         return None
@@ -109,9 +118,10 @@ class SoloLineModel(CompositionModel):
         return None
 
     def body_bars(self, *, brief: ResolvedBrief) -> int:
-        """The drawn model's own length. Block lengths do not scale with the piece (5 / 4 / 17 bars
-        against 42 / 63 / 88), so there is no measured basis for stretching an architecture."""
-        return model_bars(model=_drawn(brief=brief))
+        """The drawn archetype's own length -- the SUM of the phases it realised (S9.3). An
+        archetype scales by adding phases at its own phase length, never by stretching them, so the
+        length is a consequence of the tiling and is neither drawn nor handed over."""
+        return _form(brief=brief)[1].bars
 
     def final_running_subdivision(
         self, *, rhythmic_archetype: str, continuous_flow: bool, base_subdivision: int,
@@ -144,8 +154,8 @@ class SoloLineModel(CompositionModel):
     ) -> PlanSpans:
         """One span per phase, split at the key changes, each carrying the harmonic walk (S3a: Bach's
         grammar conditioned on the model's architecture) as degrees of its own key; then the bass anchors
-        on the grid that walk builds (S3d), the top anchors above them (S3e), and the LINE that stands on
-        the one and reaches the other (S4d)."""
+        on the grid that walk builds (S3d), the top anchors above them (S3e), and the SURFACE woven
+        between the two (S4e)."""
         plan = _plan(brief=brief)
         assert total_bars == plan.bars, f"the piece is {total_bars} bars but {plan.model} is {plan.bars}"
         family = _models({"plan_models": brief.plan_models})
@@ -165,9 +175,11 @@ class SoloLineModel(CompositionModel):
                       plan=plan, bass=bass[:-1],
                       per_bar=plan.figure.windows_per_bar(bar_length(metre=brief.metre)),
                       rng=content_rng)
+        top_grammar = load_top_grammar(slice_name=family)
+        apex = apex_seat(apex=plan.apex, grid=grid, bar_length=bar_length(metre=brief.metre),
+                         band=top_grammar.band, compass=compass)
         top = draw_top(plan=plan, grid=grid, bass=bass[:-1], bar_length=bar_length(metre=brief.metre),
-                       grammar=load_top_grammar(slice_name=family), compass=compass,
-                       apex_midi=apex_seat(apex=plan.apex, compass=compass), rng=content_rng)
+                       grammar=top_grammar, compass=compass, apex_midi=apex, rng=content_rng)
         tracer.trace_decision(top_line(anchors=top, bass=bass))
         # The last bar is the model's own stated sonority (S8.5, S16), not a drawn figure, so the
         # surface covers every bar but that one.
@@ -177,6 +189,8 @@ class SoloLineModel(CompositionModel):
         # filling what is left -- rather than a cell drawn and the strands read off what it touched.
         # The piece states ONE principal figure and HOLDS it over stretches of `figure_hold_windows`
         # (#0513): a surface drawn afresh at every window wrote a different shape in every bar.
+        # S5 puts the CELL back here and is NOT yet a swap that composes: see rules_layer.md S7 item
+        # S5 for the three windows that refuse and what each of them needs.
         woven = draw_weave(plan=plan, grid=grid, bass=bass[:-1], top=top,
                            bar_length=bar_length(metre=brief.metre), drawn=drawn,
                            hold=_hold(brief=brief), rng=content_rng)
@@ -222,14 +236,21 @@ def _hold(*, brief: ResolvedBrief) -> int:
     return brief.figure_hold_windows
 
 
-def _drawn(*, brief: ResolvedBrief) -> dict:
-    """The one model this piece follows (ruling R4): the same draw the resolver made."""
-    return drawn_model(slice_name=_models({"plan_models": brief.plan_models}), seed=brief.seed,
-                       mode=brief.mode)
+def _form(*, brief: ResolvedBrief) -> tuple:
+    """The archetype this piece is and its realised phases -- the same draw every hook gets."""
+    return drawn_form(slice_name=_models({"plan_models": brief.plan_models}), seed=brief.seed)
 
 
 def _plan(*, brief: ResolvedBrief) -> ModelPlan:
-    """The drawn model in the brief's key, on the key path and metre the resolver took from it."""
-    return model_plan(model=_drawn(brief=brief), home_key=brief.home_key,
-                      key_path=brief.subject_key_path, metre=brief.metre)
-
+    """The plan a compose builds (`solo_line_rules_draw.composed_plan`), once the brief is shown to
+    carry the metre and key path the resolver took from the same synthesis."""
+    slice_name = _models({"plan_models": brief.plan_models})
+    synth = synthesized_plan(slice_name=slice_name, seed=brief.seed, mode=brief.mode)
+    assert tuple(brief.metre) == synth.metre and list(brief.subject_key_path) == resolve_journey(
+        home_key=brief.home_key, journey=list(synth.itinerary)), (
+        f"{synth.where}: the piece is in {brief.metre} on {brief.subject_key_path}, but the "
+        f"synthesis drew {synth.metre} on {synth.itinerary} in {brief.home_key}. A solo line's "
+        f"metre and key path ARE the synthesis's (R10 S6.1, the determinism gate), so a brief that "
+        f"states either routes around the Form; remove the key from the brief.")
+    return composed_plan(slice_name=slice_name, seed=brief.seed, mode=brief.mode,
+                         home_key=brief.home_key)

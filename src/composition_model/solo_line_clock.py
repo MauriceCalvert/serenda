@@ -21,11 +21,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from common.domain import BassAnchor, ModelPlan
+from composition_model.solo_line_cell_offer import positions
 from composition_model.solo_line_draw import pick
 from composition_model.solo_line_windows import BarGround, LineWindow
 from rng import RngSource
 
 _PEDAL = "pedal"                    # the anchor kind whose clock is exact, never drawn (S14)
+_TWO_STRANDS = 2                    # the seats a window needs before there are two strands to separate
 
 
 @dataclass(frozen=True)
@@ -147,7 +149,15 @@ def floors(*, windows: tuple[LineWindow, ...], struck: tuple[bool, ...],
 
     A bar the clock does not drive -- the apex bars, whose band is the architecture's and can span three
     octaves -- is left UNCONSTRAINED rather than forbidden, so the bar can still sound its anchor
-    somewhere; forbidding it outright leaves the piece's last cell unable to hold both bits at once."""
+    somewhere; forbidding it outright leaves the piece's last cell unable to hold both bits at once.
+
+    A window TOO NARROW TO HOLD TWO STRANDS is left unconstrained for the same reason and it is not the
+    same case. The exclusivity exists to separate a bass from the line above it; a window whose roof is
+    its own floor has one seat, every pitch in it IS the anchor, and forbidding the anchor there forbids
+    the window entirely -- `solo_line_cell_offer` then offers no cell at all and the chain refuses the
+    piece. Bach writes such a window once in BWV 1009's 254 and never in BWV 1007's 84, so it is rare
+    rather than impossible, and when he writes one he is plainly not separating two strands in it."""
     free = set(plan.apex.bars)
-    return tuple(None if one.seat.bar in free else (one.opens_figure and carries)
+    return tuple(None if one.seat.bar in free or len(positions(window=one)) < _TWO_STRANDS
+                 else (one.opens_figure and carries)
                  for one, carries in zip(windows, struck))

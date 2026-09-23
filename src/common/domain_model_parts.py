@@ -88,9 +88,12 @@ class PlanPedal:
 
 @dataclass(frozen=True)
 class PlanApex:
-    """The piece's highest note, where it sounds, and how the line climbs to it (S2.4)."""
-    pitch_class:     int
-    model_midi:      int
+    """WHERE the piece's highest note sounds and how the line climbs to it (S2.4) -- never WHICH pitch.
+
+    The pitch is the apex bar's own chord's highest member inside the slice's mined top band
+    (`solo_line_windows.apex_seat`), so it follows the key and the harmony. A pitch carried here is
+    what made every G- and D-major piece refuse: the three spec preludes all top out on G4, that was
+    promoted as a key-free law, and a V chord in G or D has no G to hold it (rules_layer S12.7)."""
     bars:            tuple[int, ...]
     climb:           str
     climb_start_bar: int
@@ -99,7 +102,6 @@ class PlanApex:
 
     def __post_init__(self) -> None:
         assert self.bars and all(type(b) is int and b >= 1 for b in self.bars), f"apex bars {self.bars!r}"
-        assert 0 <= self.pitch_class < PITCH_CLASSES, f"apex pitch class {self.pitch_class!r}"
 
 
 @dataclass(frozen=True)

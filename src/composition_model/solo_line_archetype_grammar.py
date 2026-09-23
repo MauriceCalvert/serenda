@@ -58,6 +58,7 @@ def _archetype(doc: dict, name: str) -> Archetype:
         phase_count=_band(doc, "archetypes", name, "phase_count"),
         phase_bars=_band(doc, "archetypes", name, "phase_bars"),
         sequences=int(_leaf(doc, "archetypes", name, "sequences")),
+        closes_over=str(_leaf(doc, "archetypes", name, "closes_over")),
         interior=_pairs(doc, "archetypes", name, "interior"),
         opening_lengths=_pairs(doc, *lengths, "opening"),
         interior_lengths=_pairs(doc, *lengths, "interior"),

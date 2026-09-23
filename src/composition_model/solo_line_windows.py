@@ -23,12 +23,12 @@ from fractions import Fraction
 
 from common.domain import BassAnchor, HarmonicGrid, ModelPlan, PlanApex, TopAnchor
 from common.domain_figure import FIGURE_CONTEXTS
+from composition_model.solo_line_bass import bar_chord
 from composition_model.solo_line_tiles import Key, natural, scale, to_pos
 from theory.grid_harmony import slot_at
 from theory.harmony_scale import parse_key
 
 _SAME_ROOT, _HELD, _MOVES = FIGURE_CONTEXTS
-_APEX_BAND = (-6, 6)             # the semitones below and above the model's apex its seat is drawn from
 _BAR_LINE, _INSIDE = "bar_line", "inside"
 _PITCH_CLASSES = 12
 _STEPS = 7
@@ -94,15 +94,23 @@ class LineWindow:
     opens_figure: bool = True
 
 
-def apex_seat(*, apex: PlanApex, compass: tuple[int, int]) -> int:
-    """The drawn key's apex pitch, seated in the band around the model's own apex (S8.14)."""
-    found = [m for m in range(apex.model_midi + _APEX_BAND[0], apex.model_midi + _APEX_BAND[1])
-             if m % _PITCH_CLASSES == apex.pitch_class]  # lawcheck: L028 pitch-class fold
-    assert len(found) == 1, f"the apex class {apex.pitch_class} sits {len(found)} times beside {apex.model_midi}"
-    assert compass[0] <= found[0] <= compass[1], (
-        f"the apex seats at MIDI {found[0]}, outside the instrument's compass {compass}; this model's apex "
-        f"cannot be reached in this key")
-    return found[0]
+def apex_seat(*, apex: PlanApex, grid: HarmonicGrid, bar_length: Fraction, band: tuple[int, int],
+              compass: tuple[int, int]) -> int:
+    """The apex PITCH: the highest member of the apex bar's own chord inside the slice's top band.
+
+    The band is the slice's one register authority for the upper strand -- mined from its own pieces
+    (`walk_top.yaml`, "a band of REGISTER, not of key") -- so the ceiling is whatever instrument and
+    style the slice was measured on, and nothing here names one. The chord is the walk's, so the apex
+    follows the key and the harmony: over a dominant pedal in C it is G4, in G the chord's F#4, in D
+    its E4. A pitch fixed before the walk (the retired `apex_ceiling` law, G4 in every key) left a V
+    chord in G or D nothing to hold, and every such piece refused (rules_layer S12.7)."""
+    assert compass[0] <= band[0] and band[1] <= compass[1], (
+        f"the slice's top band {band} leaves the instrument's compass {compass}; a solo line's grammar "
+        f"belongs to the instrument its family was written for")
+    _root, pcs = bar_chord(grid=grid, onset=(apex.bars[0] - 1) * bar_length)
+    found = [m for m in range(band[0], band[1] + 1) if m % _PITCH_CLASSES in pcs]  # lawcheck: L028 pitch-class fold
+    assert found, f"bar {apex.bars[0]}: its chord {sorted(pcs)} has no member inside the top band {band}"
+    return max(found)
 
 
 def windows(*, plan: ModelPlan, grid: HarmonicGrid, bass: tuple[BassAnchor, ...],
