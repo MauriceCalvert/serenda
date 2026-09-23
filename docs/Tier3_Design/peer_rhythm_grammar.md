@@ -2,10 +2,14 @@
 
 **Status: BUILT @`2e9db53c` (2026-08-15), §4 phases A and B; the mined artefact is
 `data/mined/_corpus/peer_rhythm.yaml`, not `data/grammars/<schedule>/` (§3). (Corrected 2026-09-15; this
-line read "DESIGN, measured, ready to implement. Not started.")** Operator ruling 2026-08-14:
+line read "DESIGN, measured, ready to implement. Not started.") Since 2026-09-23 a dialogue piece
+never runs its figure in 8ths in 3/8 (operator ruling), and the peer profile is also measured per
+figure currency but still drawn per metre (§6).**
+Operator ruling 2026-08-14:
 *"hard coded things like `_PEER_FLOOR_STEP` are forbidden — they must be drawn."* The moving-peer
 rhythm (`src/realizer/spun_peer.py`) was built from authored constants; this replaces them with a
-corpus-mined grammar drawn per piece and per bar. Applies to **every spun genre** (the peer is the
+corpus-mined grammar drawn per piece and per bar. Applies to **every spun genre** (today only the prelude's
+two Forms carry a spun_dialogue span -- census 2026-09-23, §6; the peer is the
 shared second voice of `spun_dialogue`). Precondition met: **#0278** removed the illegal
 `_first_parallel_free` fallback, so the busy/equal class is now realisable.
 
@@ -97,7 +101,7 @@ in figure gaps) is the residue, not a hocket.
 |---|---|---|
 | **A** | mine → artifact + loader | reproduces §2 numbers; loader rejection fixtures green |
 | **B** | planner draw + spec field; `spun_peer` reads it, constants deleted | realised density/shape match §2 within tolerance; **no** new `parallel_perfect` over a spun sweep; per-metre coverage |
-| **C** | audition across spun genres (prelude, invention, others) | Bob→Chaz + **operator ear** — the shared-authority blast radius means the gate is an audition, not a metric (#0278) |
+| **C** | audition across spun genres (prelude, invention, others; since the invention moved to the imitative Form, the prelude's two Forms only -- §6) | Bob→Chaz + **operator ear** — the shared-authority blast radius means the gate is an audition, not a metric (#0278) |
 
 **Do not** land B without C: it is an ear-gated texture change on every spun genre.
 
@@ -109,3 +113,104 @@ in figure gaps) is the residue, not a hocket.
   per-piece rate (§2.2); a fixed clock cannot express it. It is a draw.
 - **Authoring per-metre weights — rejected.** Each metre's profile is mined from its own bars or the
   metre is not composed.
+
+## 6 · The figure's currency: a refusal, and a measured split not drawn from (2026-09-23)
+
+**The fault, by ear.** Operator, P4 hearing of prelude seed 15 (Bb, 3/8, a figure running in 8ths
+throughout): *"weird, lots of parallel rhythm"*. The peer struck exactly the figure's onsets in 15 of
+29 bars. Bob, blind, said the same ("lockstep").
+
+**The root.** §2.3's profile is keyed by metre alone and pooled over every two-voice bar, the largest
+share of which (49%; 69% in 3/8) run their figure in 16ths -- so in 3/8 it is close to Bach's peer
+against a 16th figure: every slot within 0.05 except the 8th after the downbeat (0.63 pooled, 0.72
+against 16ths). Against a figure running in 8ths its high-rate slots are
+exactly the figure's onsets, and `spun_peer.peer_onsets_in_bar` keeps the drawn slots
+highest-rate-first up to the figure's onset count, so a 3-onset 8th figure in 3/8 gets a peer on 0, 2
+and 4 whenever the coins land there.
+
+**The measurement** (canonical.db, the §2 population; each bar classed by its figure's currency --
+the figure actuator's modal gap between consecutive onsets in the bar, binned by
+`common.figure_currency.modal_currency`, the rule the planner classes a drawn cell by; the profiling
+floor of 100 bars, `analysis.device.peer_currency_profile.MIN_PROFILE_BARS`, applies to every
+(currency, metre)). WHERE the peer attacks depends on what the figure runs in; HOW MANY times barely
+does (peer:figure ratio 0.53-0.64 for 16th and 8th figures alike). Against an 8th figure the peer
+keeps the downbeat and the beats, strikes the 8ths between less often than the pooled profile says,
+and the 16ths almost never -- except in 3/2, and in 3/8, which shows no drop:
+
+| metre | 8th-figure bars | slot 2 (the 8th after the downbeat) 8th / pooled | 16th slots, 8th figure |
+|---|---|---|---|
+| 3/4 | 1314 | 0.21 / 0.46 | 0.03-0.08 |
+| 4/4 | 904 | 0.25 / 0.44 | 0.00-0.02 |
+| 2/2 | 493 | 0.18 / 0.23 | 0.01-0.03 |
+| 2/4 | 309 | 0.34 / 0.44 | 0.00-0.05 |
+| 12/8 | 287 | 0.37 / 0.46 | 0.00-0.08 |
+| 3/2 | 259 | 0.14 / 0.11 | 0.00-0.02 |
+| 9/8 | 162 | 0.31 / 0.45 | 0.00-0.01 |
+| 6/8 | 153 | 0.16 / 0.36 | 0.00-0.05 |
+| 3/8 | **100** | 0.61 / 0.63 | 0.30-0.31 |
+
+The artefact carries these as `currency_profiles` beside `metre_profiles`, which the re-mine left
+byte-identical (`data/mined/_corpus/_readme.md`). The mine's split lives in
+`analysis.device.peer_currency_profile`; the currency rule, once, in `common.figure_currency`.
+
+**Ruling 1 (operator, 2026-09-23): 8ths in 3/8 are REFUSED** -- re-ruled the same day on a corrected
+count. First reported at 96 bars (under the floor, refused like 8/4); under the engine's own currency
+rule, which the mine must share, four tied bars flip class and the count is exactly 100. Refused
+anyway, by ruling: 74 of the 100 bars are BWV 848/1, 777 and 830/3, averaging 848's peer on the 8ths
+against a busier voice with 777/830's hocket on the off-beat 16ths; only 49 run straight 8ths as
+prelude 15 does; and even that profile, drawn against prelude 15's figure, keeps the high-rate 8th
+slots -- simulated on its own density and shape draw, lockstep 55% of bars -> 52%, where Bach's peer
+is in lockstep in 13 of those 100 bars.
+
+The refusal is DATA, `data/grammars/peer_rhythm_refusals.yaml` (reason in full), loaded with the table
+(`planner.peer_rhythm_refusals`); an entry must name a metre the artefact profiles, else it refuses
+nothing and the load throws. `planner.peer_rhythm_source.serves_figure` asks it, and a dialogue
+piece's cell draw never admits a refused currency: `composition_model.device_schedule_seat.
+seat_spun_cell`'s `seats` (so the currency, shape, head and companion draws see one admissible set),
+`_rederive_cell` (a dialogue liquidation whose augmentation would run 8ths in 3/8 plays the head, as a
+transform the head cannot carry does), and the arch's `draw_cell` (the gate as its `seats`, after the
+shuffle, so every admitted cell draws as before). `stamp_peer_grammar` throws, naming the ruling, on a
+dialogue span that slipped past the gate.
+
+**Ruling 2 (operator, 2026-09-23), the SPLIT: the peer's rates stay the METRE's; the per-currency
+profiles are measured and not drawn from.** A draw keyed by (metre, figure currency) was built and
+composed. It made the peer against an 8th figure sparser, as Bach's is -- and exposed a pre-existing
+blind spot: `spun_peer` picks a peer note's pitch against the figure note at the peer's own onset,
+never against the figure onsets it sounds THROUGH. A sparser peer holds longer, so prelude 24 (4/4,
+8ths) gained eight clashes the metre-keyed draw did not make (parallel 7ths and 9ths at bars 15 and
+17; fourths and a tritone at 5, 7, 8, 18), though its dissonant attack points fell 56 -> 46 overall;
+it did not reach the lockstep runs Bob named in bars 5, 9, 12, 16 and 17, all present before. Blind
+Bob refused the piece; Chaz traced the new clashes to the held note. So the keying waits on a
+held-note consonance check in `spun_peer._ranked_peer_positions` (score a candidate by its worst
+interval against every figure onset in [onset, end)) -- which moves every dialogue piece, 16th pieces
+included, and so is its own ear-gated change. **Not built.** The invariant of both rulings: every
+piece whose figure is not refused comes out note-identical.
+
+**Ruling 3 (operator, 2026-09-23): a one-bar relief BREATH is exempt.** A breath bar
+(`planner.relief_schedule`) augments the 16th head into 8ths for one bar, which in a 3/8 dialogue piece
+is the refused currency for that bar, and the peer can strike with it there. The fault the ear named
+was SUSTAINED lockstep, and the operator approved prelude 4 with its two breaths (bars 5 and 11) in
+it; so the refusal governs the figure a span is SEATED with -- its cell and its augmented liquidation
+-- and not a breath. Prelude 18 breathes five times in 3/8; prelude 1 and 15 never; the arch has no
+breath.
+
+**Blast radius, measured** (the same seeds composed before and after in one checkout, `.note` diff):
+
+| piece | before -> after |
+|---|---|
+| prelude 1, 3, 6, 8, 22, 23, 24; prelude_arch 1000, 1001 | **note-identical** |
+| prelude 15 (3/8) | redrawn as a 16th figure; lockstep bars 15/29 -> 0/29. Bob, blind: the 16ths now "genuinely pass between" the voices in bars 3-15; he refuses the piece on the prelude engine's standing faults (one-bar cell restated at pitch, no interior cadence), not on its rhythm |
+| prelude_arch 1014 (3/8) | redrawn as a 16th figure; lockstep bars 25/36 -> 4/36 |
+| prelude_arch 1015 (3/8) | redrawn as a 16th figure; lockstep bars 20/41 -> 3/41 |
+| prelude 4 (3/8) | bars 17-19 only: the augmented liquidation now plays the 16th head |
+
+Census of what can move (262 plans, 2026-09-23): only the prelude's two Forms carry a `spun_dialogue`
+span -- the invention, duetto and sinfonia plan with no FigurationSpec at all, and the toccata carries
+none. Of prelude 1-24 and prelude_arch 1000-1024, four plans run an 8th dialogue figure in 3/8
+(prelude 4's close, 15; prelude_arch 1014, 1015).
+
+**What Bob found that this change does not own**, traced by Chaz and carried to the prelude work:
+`spun_parallel` strikes one repeated pitch per bar when the cell returns to its head on every 8th
+(prelude 15 bars 20-24, a drum bass); weak-onset peer notes rank consonance ninth of ten keys
+(`spun_peer.py`, the dissonances at prelude 15 bars 6, 9, 14, 15); the grid's cycling roots restate
+the one-bar cell at pitch; `continuous_flow` plans no interior cadence.

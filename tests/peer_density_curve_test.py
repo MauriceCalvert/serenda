@@ -89,6 +89,9 @@ def _table_text(*rows: str) -> str:
         f"density_population:\n{body}\n"
         "metre_profiles:\n"
         "  '4/4': {slots: 16, bars: 200, rates: [" + ", ".join(["0.5"] * 16) + "]}\n"
+        "currency_profiles:\n"
+        "  '8th':\n"
+        "    '4/4': {slots: 16, bars: 120, rates: [" + ", ".join(["0.4"] * 16) + "]}\n"
     )
 
 
@@ -101,7 +104,9 @@ def _load(text: str, tmp_path):
     from planner.peer_rhythm_table import load_peer_rhythm_table
     p = tmp_path / "peer_rhythm.yaml"
     p.write_text(text, encoding="utf-8")
-    return load_peer_rhythm_table(path=p)
+    ruled = tmp_path / "peer_rhythm_refusals.yaml"
+    ruled.write_text("refusals: []\n", encoding="utf-8")
+    return load_peer_rhythm_table(path=p, refusals=ruled)
 
 
 def _population(curve: str) -> list[str]:

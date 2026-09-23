@@ -36,6 +36,9 @@ direction the layering law enforces.
 - `keysignature.py` — key-signature inference by tonal profile plus cadence weighting.
 - `currency.py` — the surface CURRENCY: the note-value class a passage is written in, one definition
   shared by the prelude break-grammar mine and the Bach-finals vocabulary and draw.
+- `figure_currency.py` — a FIGURE's governing currency, a different question from `currency.py`: its
+  modal note value binned 8th/16th/32nd/other. The one rule the cell's currency draw, the peer's
+  refusal gate (`serves_figure`) and the peer-rhythm mine share.
 - `range_guard.py` — the born-in-compass exit guard for generators.
 - `treatment_table.py` — loader for `data/treatments/treatments.yaml`.
 - `testing/` — fixture builders and fakes for the value contracts and ports.

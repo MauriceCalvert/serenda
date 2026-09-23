@@ -52,11 +52,13 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
 **Peer-rhythm mining**
 
 - `extract_peer_rhythm.py`, `extract_peer_rhythm_io.py`, `peer_rhythm_types.py`,
-  `peer_density_curve.py`, (`tools/mine_peer_rhythm.py`) — the two-voice PEER RHYTHM grammar over
-  the two-actuator clavier corpus: the pure core over plain rows, its DB reader + YAML emitter, its
-  records, and the density admission floor with the per-position density CURVE. The curve is the
-  shape the per-movement median discards, and it is what lets a consumer give the peer a
-  trajectory instead of one stationary level. Stages `data/mined/_corpus/peer_rhythm.yaml`.
+  `peer_density_curve.py`, `peer_currency_profile.py`, (`tools/mine_peer_rhythm.py`) — the two-voice
+  PEER RHYTHM grammar over the two-actuator clavier corpus: the pure core over plain rows, its DB
+  reader + YAML emitter, its records, the density admission floor with the per-position density
+  CURVE, and the 100-bar profile floor with the per-metre build and the split by the FIGURE's
+  currency (`currency_profiles`, measured and read by no draw -- peer_rhythm_grammar.md §6). The
+  curve is the shape the per-movement median discards, and it is what lets a consumer give the peer
+  a trajectory instead of one stationary level. Stages `data/mined/_corpus/peer_rhythm.yaml`.
 
 **Countersubject-figure mining**
 

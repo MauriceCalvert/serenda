@@ -29,7 +29,7 @@ from typing import Callable
 from common.domain import GestureCell, ResolvedBrief
 from composition_model.device_schedule_cell_metre import SourcedCell, cell_fits_metre
 from composition_model.device_schedule_cells import _interesting, _load_vocab
-from composition_model.device_schedule_currency import cell_currency
+from common.figure_currency import cell_currency
 from composition_model.device_schedule_geometry import GRAMMARS_DIR
 
 SHAPE_ALTERNATION: str = "alternation"

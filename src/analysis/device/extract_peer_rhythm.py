@@ -12,14 +12,19 @@ drawn grammar needs (peer_rhythm_grammar.md section 3):
   * a **per-metre weight profile** -- for each metre stated in enough bars, the rate at which the
     peer ATTACKS each bar-relative 16th slot (4/4: downbeat ~0.86, other beats ~0.72, 8th
     off-beats ~0.47, 16th off-beats ~0.19). The peer reinforces the metre's pulse.
+  * the same profile **split by the FIGURE's currency** (`peer_currency_profile`): against an 8th
+    figure the peer keeps the beats, strikes the 8ths between less often and the 16ths almost never,
+    which the pooled profile -- 49% of its bars against 16ths -- cannot say. Measured, and read by no
+    draw (the split ruling, 2026-09-23).
 
 A two-voice bar = both actuators of a two-actuator movement sound in it; the PEER is the actuator
 with the FEWER distinct onsets (ties by actuator id). DENSITY is metre-blind (a metre-changing
 movement still contributes one), but the PROFILE is pooled only over metre-stable movements.
 
 Pure core over plain rows (`mine_peer_rhythm`); the thin DB reader and the YAML emitter live in
-`extract_peer_rhythm_io`, the records in `peer_rhythm_types`, and the density floor + position
-curve in `peer_density_curve` (four modules for the M008 cap).
+`extract_peer_rhythm_io`, the records in `peer_rhythm_types`, the density floor + position
+curve in `peer_density_curve`, and the profile floor + builds + currency split in
+`peer_currency_profile` (five modules for the M008 cap).
 Movements are excluded loud-and-counted, never silently.
 """
 from __future__ import annotations
@@ -28,21 +33,17 @@ import statistics
 from collections import Counter
 from fractions import Fraction
 
-from analysis.device.peer_density_curve import MIN_TWO_VOICE_BARS, density_curve
-from analysis.device.peer_rhythm_types import (
-    MetreProfile, MovementDensity, NoteRow, PeerRhythm,
+from analysis.device.peer_currency_profile import (
+    SlotCounts, add_counts, add_currency_counts, bar_figure_currency, build_currency_profiles,
+    build_profiles, slot_counts,
 )
+from analysis.device.peer_density_curve import MIN_TWO_VOICE_BARS, density_curve
+from analysis.device.peer_rhythm_types import MovementDensity, NoteRow, PeerRhythm
 
 # The articulation grid a weight profile is read on: a peer onset is recorded in the
 # bar-relative SIXTEENTH it attacks. A 4/4 bar is 16 slots; the peer's corpus onsets do not
 # subdivide below the 16th, so a finer grid would only lengthen the profile with empty slots.
 _SLOT: Fraction = Fraction(1, 16)
-
-# Admission floor for a METRE PROFILE: a per-slot attack rate is a binomial proportion whose
-# standard error stays under ~0.05 once the metre has ~100 bars, an order below the 0.2-wide
-# gaps the profile encodes. A metre stated in fewer bars is not profiled (peer_rhythm_grammar.md
-# section 5); the loader THROWS when a consumer asks for an unprofiled metre.
-_MIN_METRE_BARS: int = 100
 
 # `beat` is stated to a beat fraction; snap it to the 16th grid before the bar-start subtraction
 # so a float beat cannot drift the bar origin off the grid.
@@ -87,12 +88,12 @@ def _peer_slots(
 
 def _mine_movement(
     rows: list[NoteRow], meta: dict,
-) -> "tuple[MovementDensity | None, str | None, tuple[int, int] | None, list[frozenset[int]]]":
-    """One movement -> (density row, skip-reason, metre key, slot sets). The density row is None
-    (with a counted reason) when the movement never sustains both voices for the floor; the metre
-    key is None when the metre is unstable (metre-blind for the profile), so the caller pools its
-    slot sets only when it is not. A numerator-1 signature is an anacrusis marker, not a metre
-    (CLAUDE.md), so it is metre-blind exactly as a metre change is."""
+) -> "tuple[MovementDensity | None, str | None, tuple[int, int] | None, list[tuple[frozenset[int], str | None]]]":
+    """One movement -> (density row, skip-reason, metre key, per-bar (slot set, figure currency)).
+    The density row is None (with a counted reason) when the movement never sustains both voices
+    for the floor; the metre key is None when the metre is unstable (metre-blind for the profile),
+    so the caller pools its slot sets only when it is not. A numerator-1 signature is an anacrusis
+    marker, not a metre (CLAUDE.md), so it is metre-blind exactly as a metre change is."""
     num, den = meta["time_num"], meta["time_den"]
     stable: bool = (num is not None and den is not None and int(num) >= 2
                     and not bool(meta["metre_changes"]))
@@ -101,7 +102,7 @@ def _mine_movement(
         bars.setdefault(row.bar, {}).setdefault(row.actuator, []).append(row)
     ratios: list[float] = []
     equal_bars: int = 0
-    slot_sets: list[frozenset[int]] = []
+    slot_sets: list[tuple[frozenset[int], str | None]] = []
     for bar in sorted(bars):
         acts = bars[bar]
         if len(acts) != 2:
@@ -117,7 +118,7 @@ def _mine_movement(
         got = _peer_slots(bar_notes=acts, peer_act=peer_act, num=int(num), den=int(den)) \
             if stable else None
         if got is not None:
-            slot_sets.append(got)
+            slot_sets.append((got, bar_figure_currency(bar_notes=acts, peer_act=peer_act)))
     if len(ratios) < MIN_TWO_VOICE_BARS:
         return None, f"fewer than {MIN_TWO_VOICE_BARS} two-voice bars", None, []
     row = MovementDensity(
@@ -126,23 +127,6 @@ def _mine_movement(
         two_voice_bars=len(ratios), density=round(statistics.median(ratios), 4),
         equal_rate=round(equal_bars / len(ratios), 4), curve=density_curve(ratios))
     return row, None, ((int(num), int(den)) if stable else None), slot_sets
-
-
-def _build_profiles(
-    pooled: dict[tuple[int, int], list],
-) -> "tuple[list[MetreProfile], dict[str, int]]":
-    """The pooled per-metre attack counts -> profiles, with the below-floor metres counted."""
-    profiles: list[MetreProfile] = []
-    profile_excluded: dict[str, int] = {}
-    for (num, den), (attacks, bar_count) in sorted(pooled.items()):
-        metre = f"{num}/{den}"
-        if bar_count < _MIN_METRE_BARS:
-            profile_excluded[metre] = bar_count
-            continue
-        profiles.append(MetreProfile(
-            metre=metre, slots=len(attacks), bars=bar_count,
-            rates=tuple(round(a / bar_count, 4) for a in attacks)))
-    return profiles, profile_excluded
 
 
 def mine_peer_rhythm(
@@ -154,7 +138,9 @@ def mine_peer_rhythm(
     metre_changes(bool); time_num is None where the corpus states no metre."""
     densities: list[MovementDensity] = []
     excluded: dict[str, int] = {}
-    pooled: dict[tuple[int, int], list] = {}   # (num, den) -> [attacks per slot, bar count]
+    pooled: dict[tuple[int, int], SlotCounts] = {}            # (num, den) -> its peer attacks
+    by_currency: dict[str, dict[tuple[int, int], SlotCounts]] = {}   # figure currency -> its pool
+    single_onset: int = 0                    # pooled bars whose figure struck once: no currency
     total_two_voice: int = 0
     for mid in sorted(rows_by_movement):
         row, reason, metre_key, slot_sets = _mine_movement(
@@ -165,15 +151,18 @@ def mine_peer_rhythm(
         densities.append(row)
         total_two_voice += row.two_voice_bars
         if metre_key is not None:
-            bucket = pooled.setdefault(metre_key, [[0] * int(Fraction(*metre_key) / _SLOT), 0])
-            for sset in slot_sets:
-                bucket[1] += 1
-                for i in sset:
-                    bucket[0][i] += 1
-    profiles, profile_excluded = _build_profiles(pooled)
+            slots: int = int(Fraction(*metre_key) / _SLOT)
+            pooled = add_counts(pool=pooled, metre=metre_key, counts=slot_counts(
+                slot_sets=[sset for sset, _c in slot_sets], slots=slots))
+            by_currency = add_currency_counts(
+                pools=by_currency, metre=metre_key, bars=slot_sets, slots=slots)
+            single_onset += sum(1 for _s, c in slot_sets if c is None)
+    profiles, profile_excluded = build_profiles(pooled=pooled)
+    currency_profiles, currency_excluded = build_currency_profiles(pools=by_currency)
     densities.sort(key=lambda d: (d.catalog_number, d.ordinal))
-    profiles.sort(key=lambda p: (-p.bars, p.metre))
     return PeerRhythm(
         densities=tuple(densities), profiles=tuple(profiles),
         total_two_voice_bars=total_two_voice,
-        excluded=excluded, profile_excluded=profile_excluded)
+        excluded=excluded, profile_excluded=profile_excluded,
+        currency_profiles=currency_profiles, currency_profile_excluded=currency_excluded,
+        single_onset_bars=single_onset)

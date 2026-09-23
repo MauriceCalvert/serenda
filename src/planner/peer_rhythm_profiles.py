@@ -1,4 +1,5 @@
-"""The mined peer artefact's per-metre WEIGHT PROFILES, and the shared field checker.
+"""The mined peer artefact's per-metre WEIGHT PROFILES (pooled, and per figure currency), and the
+shared field checker.
 
 A sibling of `peer_rhythm_table` for the M008 size cap, and a cohesive one: the profile
 record, the slot-count derivation that says how long it must be, and the check that refuses a
@@ -13,6 +14,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
+
+from common.figure_currency import FIGURE_CURRENCIES
 
 # The articulation grid the profiles are read on (must match extract_peer_rhythm._SLOT): a
 # metre's slot count is its bar length in 16ths, so the loader can recompute it and refuse a
@@ -84,4 +87,27 @@ def _checked_profiles(*, raw: object, source: str) -> dict[str, MetreWeightProfi
             for i, r in enumerate(rates_raw))
         out[metre] = MetreWeightProfile(
             metre=metre, slots=expected_slots, bars=bars, rates=rates)
+    return out
+
+
+def _checked_currency_profiles(
+    *, raw: object, source: str,
+) -> dict[str, dict[str, MetreWeightProfile]]:
+    """The per-CURRENCY profiles: for each figure currency, the metre profiles Bach's peer states
+    against a figure running in it (peer_rhythm_grammar.md S6). Each inner mapping is checked exactly
+    as `metre_profiles` is. A MISSING section is a throw, not an empty table: the artefact and this
+    loader are re-mined together, so its absence means the file predates the currency split. The
+    section is read by no draw (the split ruling, peer_rhythm_grammar.md S6), but a partial artefact
+    is refused rather than half-trusted."""
+    assert isinstance(raw, dict) and raw, (
+        f"{source}: `currency_profiles` must be a non-empty mapping of figure currency -> metre "
+        f"profiles, got {raw!r}. A file without it predates the currency-keyed mine -- re-run "
+        f"tools/mine_peer_rhythm.py")
+    out: dict[str, dict[str, MetreWeightProfile]] = {}
+    for currency, body in raw.items():
+        assert currency in FIGURE_CURRENCIES, (
+            f"{source}: currency_profiles key {currency!r} is not a figure currency "
+            f"{FIGURE_CURRENCIES} (common.figure_currency); the mine classes a bar's figure by that "
+            f"rule alone, so another key means the file was written by a different mine")
+        out[str(currency)] = _checked_profiles(raw=body, source=f"{source} [{currency}]")
     return out

@@ -92,8 +92,21 @@ metres those 11 sat in (4/4, 3/4, 6/8, 12/8) are the only profiles whose bar cou
 `excluded` / `profile_excluded` are unchanged. Without the clause the same re-mine reads 272
 movements, gaining BWV 1008-1012 — the cello suites the #0461 rebuild split.
 
-- `meta` — `corpus` stamp, `movements`, `two_voice_bars`, and the `excluded` /
-  `profile_excluded` census.
+**Split by the FIGURE's currency since 2026-09-23, and not drawn from** (peer_rhythm_grammar.md
+§6). The mine also classes each bar by its figure's currency — the figure actuator's modal onset
+gap, binned by `common.figure_currency.modal_currency`, the rule the planner classes a drawn cell by —
+and pools per (currency, metre) under the same 100-bar floor. The re-mine was ADDITIVE:
+`density_population` and `metre_profiles` are byte-identical to the 2026-09-21 file; only
+`currency_profiles` and two `meta` counts were added. **The split is measured and NOT drawn from**
+(operator ruling 2026-09-23): the peer's rates stay the metre's, because a sparser peer drawn from
+the 8th split holds notes across figure onsets its pitch was never checked against (prelude 24
+gained eight clashes). What the figure's currency decides is whether a dialogue piece may run in it
+at all: 8ths in 3/8 are refused by ruling in `data/grammars/peer_rhythm_refusals.yaml`, which lives
+there because a re-mine must not be able to drop a ruling.
+
+- `meta` — `corpus` stamp, `movements`, `two_voice_bars`, the `excluded` / `profile_excluded`
+  census, `currency_profile_excluded` (per currency, the metres under the floor and their bar
+  counts) and `single_onset_bars` (pooled bars whose figure struck once, so carry no currency).
 - `density_population` — one row per movement: `{catalog_number, ordinal, title, metre, bars,
   density, equal_rate, curve}`. `density` is the movement's median peer:figure onset ratio (a
   piece draws its density from this population); `curve` is that ratio's median in each of 8
@@ -102,6 +115,10 @@ movements, gaining BWV 1008-1012 — the cello suites the #0461 rebuild split.
   16th (or metre-appropriate) slot. Density is metre-blind, so a metre-changing movement
   contributes a density but no profile; a metre below the profiling floor is dropped and
   counted.
+- `currency_profiles` — per figure currency (`8th`, `16th`, `32nd`, `other`), per metre,
+  `{slots, bars, rates}`: the same rates over only the bars whose figure runs in that currency.
+  Against 8ths Bach's peer keeps to the beats (3/4 slot 2: 0.21 against 0.46 pooled). Loaded and
+  validated by `planner/peer_rhythm_table.py`; read by no draw (the split ruling).
 
 ## canon_rhythm.yaml
 

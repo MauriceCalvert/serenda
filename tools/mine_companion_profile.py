@@ -3,7 +3,8 @@
 
 Design: docs/Tier3_Design/prelude_voices.md revision 4 -- sec 4.6 "Weak onsets" (a secondary's per-slot coins come
 "from the 3-voice companion profile if it lies inside the 2-voice profile's sampling interval, else a mined companion
-profile. A metre is admitted only above 100 bars", extract_peer_rhythm.py:45), sec 4.2 (N=4: pooled 3v+4v), R10
+profile. A metre is admitted only above 100 bars"; the floor is analysis.device.peer_currency_profile.MIN_PROFILE_BARS,
+which admits AT 100), sec 4.2 (N=4: pooled 3v+4v), R10
 (prelude3 metres), sec 10 S0. Stages data/mined/nvoice/companion_profile/ (companion_profile.yaml, provenance.json).
 
 POPULATIONS (tools/nvoice_corpus.py): fig13 (3v, R2); fig4_solo_clean (4v texture population, R2); their pool;
@@ -11,7 +12,7 @@ prel2fig (N=2 CONTROL through the same code: does this definition reproduce the 
 trusted4 (4v register/harmony population: a labelled SENSITIVITY count, outside R2's texture ruling, no verdict).
 
 REFERENCE: data/mined/_corpus/peer_rhythm.yaml through HEAD's own validated loader
-(planner.peer_rhythm_table.load_peer_rhythm_table). The floor is HEAD's (extract_peer_rhythm._MIN_METRE_BARS). The
+(planner.peer_rhythm_table.load_peer_rhythm_table). The floor is HEAD's (peer_currency_profile.MIN_PROFILE_BARS). The
 metre list is HEAD's prelude palette before the close filter (brief_resolver_metre.metre_palette over
 data/genres/prelude.yaml), plus every metre the populations state.
 
@@ -42,10 +43,10 @@ from typing import Any, Mapping, Sequence
 
 import yaml
 
-from analysis.device.extract_peer_rhythm import _MIN_METRE_BARS as PROFILE_FLOOR_BARS  # the one floor, sec 4.6
+from analysis.device.peer_currency_profile import MIN_PROFILE_BARS as PROFILE_FLOOR_BARS  # the one floor, sec 4.6
 from brief.brief_resolver_metre import metre_palette
 from driver_scoring import GENRES_DIR
-from planner.peer_rhythm_source import PEER_RHYTHM_TABLE_PATH
+from planner.peer_rhythm_source import PEER_RHYTHM_REFUSALS_PATH, PEER_RHYTHM_TABLE_PATH
 from planner.peer_rhythm_table import load_peer_rhythm_table
 from theory.metre import has_half_bar, is_strong_beat_onset
 
@@ -626,7 +627,7 @@ def main(argv: Sequence[str]) -> int:
     ap.add_argument("--topic", default=TOPIC)
     ns = ap.parse_args(argv)
     conn = nc.open_ro(ns.db)
-    table = load_peer_rhythm_table(path=PEER_RHYTHM_TABLE_PATH)
+    table = load_peer_rhythm_table(path=PEER_RHYTHM_TABLE_PATH, refusals=PEER_RHYTHM_REFUSALS_PATH)
     refs = {m: Reference(metre=m, bars=p.bars, rates=tuple(p.rates)) for m, p in table.profiles.items()}
     genre = yaml.safe_load((GENRES_DIR / PRELUDE_GENRE_FILE).read_text(encoding="utf-8"))
     palette = {metre_text(n, d)

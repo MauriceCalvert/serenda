@@ -5,6 +5,12 @@ One accessor, so the path is written once and the table is parsed once per proce
 density scalar, stamped onto every spun_dialogue span at plan time so the executor reads plain
 data and never imports the planner (A009, `common.peer_grammar.PeerBarGrammar`).
 
+`serves_figure` is the one gate a figure's draw consults before a dialogue piece runs in a currency:
+the operator refuses a (figure currency, metre) the draw must never compose -- 8ths in 3/8, ruled
+2026-09-23 after prelude 15 (peer_rhythm_grammar.md S6); a one-bar relief breath is exempt. The peer's rates themselves stay keyed by the
+metre alone (the same day's split ruling): the artefact's per-currency profiles are measured and
+not drawn from.
+
 **The path is the STAGED artefact, deliberately.** `tools/mine_peer_rhythm.py` writes
 `data/mined/_corpus/`, and promotion into `data/grammars/device_schedule/` is a separate,
 considered act that has not happened: the drawn peer has not been auditioned by ear (Phase C).
@@ -22,11 +28,18 @@ from common.constants_planner_axes import (
     SEED_AXIS_PEER_SALT, SEED_AXIS_PEER_SHAPE_SALT,
 )
 from common.domain import FigurationSpec
+from common.figure_currency import cell_currency
 from common.peer_grammar import PeerBarGrammar
 from planner.peer_rhythm_table import PeerRhythmTable, load_peer_rhythm_table
 
 PEER_RHYTHM_TABLE_PATH: Path = (
     MINED_DIR / "_corpus" / "peer_rhythm.yaml"
+)
+# The operator's rulings on which (figure currency, metre) a dialogue piece may never compose --
+# authored, not mined, so it lives among the shared grammars rather than beside the regenerable
+# artefact (a re-mine must not be able to drop a ruling).
+PEER_RHYTHM_REFUSALS_PATH: Path = (
+    Path(__file__).resolve().parents[2] / "data" / "grammars" / "peer_rhythm_refusals.yaml"
 )
 # The family device_isa stamps on a moving-peer span (device_isa._SPUN). Only these spans read
 # the peer grammar; every other span leaves it None and is byte-identical.
@@ -34,17 +47,19 @@ _DIALOGUE_FAMILY: str = "spun_dialogue"
 _CACHE: dict[str, PeerRhythmTable] = {}
 
 
-def peer_rhythm_table(*, path: Path = PEER_RHYTHM_TABLE_PATH) -> PeerRhythmTable:
-    """The mined table, parsed and validated once per process."""
-    key: str = str(path)
+def peer_rhythm_table(
+    *, path: Path = PEER_RHYTHM_TABLE_PATH, refusals: Path = PEER_RHYTHM_REFUSALS_PATH,
+) -> PeerRhythmTable:
+    """The mined table with its ruled refusals, parsed and validated once per process."""
+    key: str = f"{path}|{refusals}"
     if key not in _CACHE:
-        _CACHE[key] = load_peer_rhythm_table(path=path)
+        _CACHE[key] = load_peer_rhythm_table(path=path, refusals=refusals)
     return _CACHE[key]
 
 
 def profiled_metres(*, path: Path = PEER_RHYTHM_TABLE_PATH) -> frozenset[tuple[int, int]]:
     """The metres the corpus profiled a two-voice peer rhythm for -- the metres a spun_dialogue
-    genre (prelude, prelude_arch, invention) can render in. A metre outside this set has too few
+    piece (the prelude's two Forms) can render in. A metre outside this set has too few
     two-voice corpus bars to measure (peer_rhythm.yaml's profiling floor), so `profile()` THROWS
     on it (L021: no authored articulation under the appearance of a measurement). The metre
     palette intersects with this so the seed never draws a metre the peer rhythm cannot serve --
@@ -54,6 +69,24 @@ def profiled_metres(*, path: Path = PEER_RHYTHM_TABLE_PATH) -> frozenset[tuple[i
         for m in peer_rhythm_table(path=path).profiles
         for n, d in [m.split("/")]
     )
+
+
+def serves_figure(
+    *, spans: list[FigurationSpec], metre: tuple[int, int], currency: str,
+    path: Path = PEER_RHYTHM_TABLE_PATH,
+) -> bool:
+    """Whether a figure running in `currency` may be spun over `spans` in `metre`: always, where no
+    span is a moving-peer dialogue (nothing draws a peer against it); otherwise unless an operator
+    ruling refuses the pair (`PeerRhythmTable.serves`). A gate shaped like the metre palette's, but its
+    entries are rulings, not the profiling floor: 8ths in 3/8 hold exactly 100 two-voice bars and are
+    refused because prelude 15's peer struck with its 8th figure in 15 of 29 bars.
+
+    It governs the figure a span is SEATED with -- its cell and its augmented liquidation. A one-bar
+    relief breath (`relief_schedule`) is exempt by the same day's ruling: the fault the ear named was
+    sustained lockstep, and a single breath bar is not that."""
+    if not any(sp.figure_family == _DIALOGUE_FAMILY for sp in spans):
+        return True
+    return peer_rhythm_table(path=path).serves(metre=f"{metre[0]}/{metre[1]}", currency=currency)
 
 
 def _position_scale(
@@ -83,6 +116,21 @@ def _position_scale(
         bar - 1: shape[i * len(shape) // len(body)]
         for i, bar in enumerate(body)
     }
+
+
+def _assert_served(*, span: FigurationSpec, metre: tuple[int, int], path: Path) -> None:
+    """A dialogue span whose figure the refusal gate should have stopped is a caller that skipped
+    `serves_figure` -- a throw naming the ruling, never a peer drawn against a refused figure."""
+    if span.figure_family != _DIALOGUE_FAMILY:
+        return
+    assert span.spun_cell is not None, (
+        f"the spun_dialogue span at bar {span.start_bar} carries no spun_cell; stamp the peer after "
+        f"the cell is seated")
+    currency: str = cell_currency(span.spun_cell)
+    assert serves_figure(spans=[span], metre=metre, currency=currency, path=path), (
+        f"the spun_dialogue span at bar {span.start_bar} runs its figure in {currency} in "
+        f"{metre[0]}/{metre[1]}, which an operator ruling REFUSES "
+        f"(data/grammars/peer_rhythm_refusals.yaml); the cell draw must gate on serves_figure")
 
 
 def stamp_peer_grammar(
@@ -119,17 +167,27 @@ def stamp_peer_grammar(
     2026-08-15): the corpus mixture is 37% flat / 29% rising / 17% falling / 16% arch, and a
     motion prelude that comes out falling is not the genre. See `rising_shapes`.
 
-    Every spun_dialogue genre gets this, which today means the invention as well as the
-    prelude -- both are through-composed spun pieces on the shared device_schedule spine, and
-    the mined population is corpus-wide (it includes the inventions), so a genre gate here
-    would be a mode switch asserting a difference the measurement does not state. Both are
-    ear-gated together.
+    Every spun_dialogue piece gets this, which today means the prelude's two Forms (the device walk
+    and the arch). The invention plans under the imitative Form and carries no FigurationSpec at
+    all (measured 2026-09-23 over 105 invention plans), so it never reads this; the mined
+    population is still corpus-wide, the inventions included, because a genre gate would assert a
+    difference the measurement does not state.
+
+    **The rates are the METRE's, whatever the figure runs in** (operator ruling 2026-09-23, the
+    split). Bach's peer against an 8th figure keeps to the beats (peer_rhythm_grammar.md S6), and a
+    draw keyed by the figure's currency was built and measured -- but a sparser peer holds its
+    notes across figure onsets its pitch was never checked against, and prelude 24 gained eight
+    clashes. So the rates stay metre-only until the held note is checked, and what a figure's
+    currency decides is only whether the piece may run in it at all: a span the refusal gate should
+    have stopped THROWS here, never draws.
 
     A piece with no moving-peer span acquires no grammar and touches no table -- so a genre
     that never dialogues is unaffected, and the profile lookup (which THROWS on an unprofiled
     metre) fires only when a piece actually needs the peer in that metre."""
     if not any(sp.figure_family == _DIALOGUE_FAMILY for sp in spans):
         return spans
+    for sp in spans:
+        _assert_served(span=sp, metre=metre, path=path)
     table: PeerRhythmTable = peer_rhythm_table(path=path)
     population = table.density_values()
     rng = axis_rng(seed=seed, salt=SEED_AXIS_PEER_SALT)

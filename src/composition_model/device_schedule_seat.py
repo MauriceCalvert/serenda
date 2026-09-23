@@ -31,11 +31,8 @@ from common.domain import (
     Scoring,
 )
 from composition_model.device_schedule_cells import CELL_KIND_FIGURE, draw_cell, is_bland
-from composition_model.device_schedule_currency import (
-    cell_currency,
-    feasible_currencies,
-    piece_currency,
-)
+from common.figure_currency import cell_currency
+from composition_model.device_schedule_currency import feasible_currencies, piece_currency
 from composition_model.device_schedule_geometry import recipes
 from composition_model.device_schedule_shape import cell_shape, feasible_shapes, piece_shape
 from planner.cell_transforms import (
@@ -45,6 +42,7 @@ from planner.cell_transforms import (
     diminish_cell,
 )
 from planner.cell_derivations import draw_derived_companion
+from planner.peer_rhythm_source import serves_figure
 from planner.figure_slot_schedule import (
     FIGURE_COMPANION,
     FIGURE_HEAD,
@@ -57,7 +55,7 @@ from theory.metre import bar_length
 
 def _rederive_cell(
     spec: FigurationSpec, *, probe: GestureCell, head: GestureCell, grid: HarmonicGrid,
-    bar_length: Fraction,
+    bar_length: Fraction, metre: tuple[int, int],
 ) -> GestureCell:
     """The span's cell re-derived onto HEAD, preserving the climax diminution / terminal liquidation a
     panel carried on the PROBE -- so the density wave and closing ritard follow the piece's drawn
@@ -71,7 +69,10 @@ def _rederive_cell(
     half-bar clock's re-seat rule (`theory.cell_attack`) that the drawn head is already held to
     (`cell_seats_spans`). Augmenting a long-note cell over a split bar broke it: BWV 922's figure
     doubled to 1/8 3/8 1/8 3/8 in a 2/4 liquidation left the second chord unattacked and every second
-    voice with no figure to seat against (prelude_break_plan.md S5.3, B3 defect 2026-09-17)."""
+    voice with no figure to seat against (prelude_break_plan.md S5.3, B3 defect 2026-09-17). Or the
+    panel is a moving-peer DIALOGUE span and an operator ruling refuses the transformed cell's
+    currency in this metre (`serves_figure`, 2026-09-23): a 16th head augmented into 8ths in 3/8 is
+    the texture Bach almost never writes, so that liquidation plays the head."""
     spun: "GestureCell | None" = spec.spun_cell
     if spun == probe:
         return head
@@ -81,7 +82,8 @@ def _rederive_cell(
             carried: bool = all(
                 attacks_every_chord(cell=played, bar=b, bar_length=bar_length, grid=grid)
                 for b in range(spec.start_bar, spec.start_bar + spec.bars))
-            return played if carried else head
+            served: bool = serves_figure(spans=[spec], metre=metre, currency=cell_currency(played))
+            return played if carried and served else head
     return head
 
 # The two RNG streams the companion mechanism owns (A005: seed-derived, distinct from the cell,
@@ -252,8 +254,13 @@ def seat_spun_cell(
         brief=brief, blocks=blocks, climax=climax, liquidation=liquidation)
     bl = bar_length(metre=brief.metre)
 
+    # A cell SEATS only where it fits the compass AND, in a piece with a moving-peer dialogue span,
+    # where no operator ruling refuses its currency in this metre (`serves_figure`, 2026-09-23): so
+    # the currency, shape, head and companion draws all see one admissible set, and a 3/8 dialogue
+    # piece never runs in 8ths. The ruling test goes first -- it is a table lookup.
     def seats(c: GestureCell) -> bool:
-        return cell_seats_spans(
+        return serves_figure(
+            spans=figurations, metre=brief.metre, currency=cell_currency(c)) and cell_seats_spans(
             cell=c, figurations=figurations, harmonic_grid=harmonic_grid,
             scoring=scoring, bar_length=bl)
 
@@ -285,7 +292,7 @@ def seat_spun_cell(
         return [
             f if f.spun_cell is None
             else dataclasses.replace(f, spun_cell=_rederive_cell(
-                f, probe=probe, head=head, grid=harmonic_grid, bar_length=bl))
+                f, probe=probe, head=head, grid=harmonic_grid, bar_length=bl, metre=brief.metre))
             for f in figurations
         ]
     out: list[FigurationSpec] = []
@@ -296,7 +303,8 @@ def seat_spun_cell(
         if f.spun_cell != probe:   # a transformed panel (climax diminution / liquidation augment)
             out.append(dataclasses.replace(
                 f, spun_cell=_rederive_cell(
-                    f, probe=probe, head=head, grid=harmonic_grid, bar_length=bl)))
+                    f, probe=probe, head=head, grid=harmonic_grid, bar_length=bl,
+                    metre=brief.metre)))
             continue
         out.extend(_split_by_slot(spec=f, figure_slots=figure_slots, head=head, companion=companion))
     return out

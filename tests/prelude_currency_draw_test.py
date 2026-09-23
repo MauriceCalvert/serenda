@@ -8,11 +8,13 @@ set so it never falls back), and `feasible_currencies`. The compose grid is 1/16
 {8th, 16th} only -- a quarter (or a dotted eighth) is "other", never a target.
 """
 from fractions import Fraction
+
+import pytest
 from types import SimpleNamespace
 
 from common.domain import GestureCell
+from common.figure_currency import cell_currency
 from composition_model.device_schedule_currency import (
-    cell_currency,
     currency_first,
     feasible_currencies,
     piece_currency,
@@ -101,3 +103,10 @@ def check_feasible_currencies_reads_the_pool() -> None:
     # A seat that rejects everything leaves nothing feasible -> the empty set (piece_currency then
     # nominal-16ths, and draw_cell throws on the empty pool rather than degrading).
     assert feasible_currencies(brief=brief, seats=lambda c: False, metre=(4, 4)) == frozenset()
+
+
+def check_piece_currency_refuses_an_empty_feasible_set() -> None:
+    """REJECT: no grid currency has an admissible cell. The throw is here, naming every gate a cell
+    passes -- the peer refusal among them -- not two draws later as a disagreement between gates."""
+    with pytest.raises(AssertionError, match="no operator ruling refuses"):
+        piece_currency(brief=SimpleNamespace(seed=7), feasible=frozenset())

@@ -1,0 +1,26 @@
+# (Figure currency, metre) pairs a moving-peer DIALOGUE piece may never compose, each by operator ruling.
+#
+# The peer of a spun_dialogue span is drawn from `data/mined/_corpus/peer_rhythm.yaml`'s profile for
+# the METRE, whatever its figure runs in (the split ruling, 2026-09-23). A pair named here is one whose
+# peer the ear refused: a dialogue piece never runs its figure in that currency in that metre
+# (planner.peer_rhythm_source.serves_figure gates the cell draw and an augmented liquidation; the
+# peer stamp throws on a span that slipped past it). A one-bar relief breath is exempt, by ruling.
+#
+# Loaded by planner.peer_rhythm_refusals.load_peer_refusals with the table. Every entry must name a
+# metre the artefact profiles -- a refusal in a metre no dialogue piece is composed in refuses nothing,
+# is stale, and THROWS, so a re-mine that drops the metre forces the ruling to be deleted, not
+# forgotten. See docs/Tier3_Design/peer_rhythm_grammar.md section 6.
+refusals:
+  - currency: '8th'
+    metre: '3/8'
+    ruled: '2026-09-23'
+    reason: >-
+      The operator heard prelude 15 (Bb, 3/8, a figure running in 8ths throughout) as "weird, lots of
+      parallel rhythm": its peer, drawn from the 3/8 profile -- in effect Bach's peer against 16ths --
+      struck exactly the figure's onsets in 15 of 29 bars. Bach almost never runs a dialogue figure in
+      8ths in 3/8: 100 two-voice bars under the engine's own currency rule (common.figure_currency),
+      74 of them from BWV 848/1, 777 and 830/3, averaging two textures -- 848's peer on the 8ths
+      against a busier voice and 777/830's hocket on the off-beat 16ths; only 49 run straight 8ths as
+      prelude 15 does. Even that 8th profile, drawn against prelude 15's figure, keeps the high-rate
+      8th slots, which are the figure's own onsets: simulated on its own draw, lockstep 55% of bars ->
+      52%, where Bach's peer is in lockstep in 13 of those 100 bars. So the combination is refused.

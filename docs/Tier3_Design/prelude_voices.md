@@ -722,11 +722,12 @@ P(attack | tie legal), wf3 same code: middle under a top runner .114; bass under
   - The peer owes it only on a window that starts the bar (`is_downbeat = j == 0 and not change_pcs`, spun_peer.py:336; spun_dialogue.py:88-90). This is the B3 refit (f).
   - The leaping bass owes it on the bar's first beat (spun_leapbass.py:94).
 - **The suspension is decided at render.** At each window's first strike with a carried previous pitch, the family leans on that pitch if it clears the figure, is dissonant against the sounding figure note, and resolves down a diatonic step to a chord tone at the beat's midpoint without planing a parallel (spun_suspension.py:70-108, :141-158). A span's first bar has no carried pitch (spun_gesture.py:123).
-- **The peer rhythm is one seeded stream** (peer_rhythm_source.py:135-159):
-  - a density drawn on `SEED_AXIS_PEER_SALT`, and a tilt;
-  - a RISING shape pinned by operator ruling 2026-08-15, drawn on its own salt (:118-121, :141-142);
-  - then one `rng.random()` per 16th slot per bar, in order, strong slots included (:146-152);
-  - then the A4 seam lift sets every slot on lift bars (:155-159).
+- **The peer rhythm is one seeded stream** (`peer_rhythm_source.stamp_peer_grammar`, :193-217 at 2026-09-23):
+  - first, a dialogue span whose figure an operator ruling refuses throws before any draw (`_assert_served`, :189-190; 8ths in 3/8, peer_rhythm_grammar.md §6);
+  - a density drawn on `SEED_AXIS_PEER_SALT`, and a tilt (:193-194);
+  - a RISING shape pinned by operator ruling 2026-08-15, drawn on its own salt (`PeerRhythmTable.rising_shapes`; :199-200);
+  - then one `rng.random()` per 16th slot per bar, in order, strong slots included (:204-208);
+  - then the A4 seam lift sets every slot on lift bars (:216-217).
 - **The peer's direction** restarts every bar on purpose (spun_peer.py:318-320).
 - **The peer's scripted window** is read per BAR, for both halves of a split bar (spun_dialogue.py:80).
 - **Peer candidates fall back to the seat** when the band is empty (spun_peer.py:126-137).
@@ -1201,7 +1202,7 @@ INFERENCE (revision 2 arithmetic, in seat geometry): at N=3, with runner seat S,
 - **Options:** attack, or tie. A tie is legal iff the pc lies in both windows' `chord_pcs`, and the DP enforces the same seat.
 - **Hold pattern:** drawn BEFORE the seat solve, on `SEED_AXIS_ARTICULATION_SALT`, from `P(attack | runner seat, rank, role, tie legal)`. Tie legality is read from the grid's common tones between consecutive windows. The draw is conditioned on the principal's strike rule and, for the hold exchange, on the other secondary's pattern and on who held last. S0: the secondary attacks .875 when the principal holds a legal tie vs .408 when it attacks; after its own hold it ties again .452 (n=31). **The exchange table is re-staged with its state reset at owner changes** (164 `given_previous_holders` rows -> 149, 12 cells -> 10; §3.2), so no cell carries a holder state across a runner hand-off. 9 of the 10 back off and 7 reach the pooled split; `mid|secondary` keeps its own cell (n=6, tie_legal 1.0), and `mid|neither` and `mid|principal` back off only as far as `mid` (used_n 19).
 - **Proof:** the DP proves each tie by edge rows (§4.5). An infeasible tie is removed only by the ladder or refused, never silently.
-- **Weak onsets:** per-slot coins on the secondary's slot salt, at a per-piece density keyed by (N, class), from a mined companion profile. A metre is admitted only above 100 bars (`src/analysis/device/extract_peer_rhythm.py:45`, `_MIN_METRE_BARS`).
+- **Weak onsets:** per-slot coins on the secondary's slot salt, at a per-piece density keyed by (N, class), from a mined companion profile. A metre is admitted at 100 bars (`analysis.device.peer_currency_profile.MIN_PROFILE_BARS`, which admits AT the floor; it moved there from `extract_peer_rhythm` on 2026-09-23).
   - **S0: the comparison test as written is dropped.** Revision 4 used the 3-voice profile only if it lay inside the 2-voice profile's sampling interval. That test fails for Bach's own N=2 prelude companion in every metre (4/4: 14/14 weak slots outside, because `peer_rhythm.yaml` pools about 3000 all-genre bars, giving an interval of about +-.02), so it measures a definition difference, not N.
   - **Population and unit, RULED with R10 (2026-09-17): the profile is fig13 pooled with trusted4, and the 100-bar floor is counted in MOVEMENT bars**, the unit R10's own evidence counted. In prelude3's ruled metre that pool holds 3315 movement bars (1008 secondary-C voice-bars, 719 secondary-C bars) against fig13's 97, and it disagrees with fig13 on no weak slot. All three units and all three candidate pools stay staged beside the ruled one, each with the verdict it gives, in `companion_profile.yaml` `verdicts[metre].floor_units` — S0's tool chose neither.
 - **Co-attack:** a secondary's weak slots are re-weighted against the principal's expected onsets by the mined co-attack ratio (S0 fig13: .814).

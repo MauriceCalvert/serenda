@@ -214,7 +214,7 @@ seat, which figure, the companion voice, whether a gather occurs, the note curre
   [`device_schedule_model.py`](../../src/composition_model/device_schedule_model.py),
   [`device_schedule_geometry.py:100`](../../src/composition_model/device_schedule_geometry.py))
 - **gather** rate — whether a dominant-pedal gather fires ([`device_schedule_gather.py:86`](../../src/composition_model/device_schedule_gather.py))
-- **currency** — eighth-note vs. other prevailing motion ([`device_schedule_currency.py:95`](../../src/composition_model/device_schedule_currency.py))
+- **currency** — eighth-note vs. other prevailing motion ([`device_schedule_currency.piece_currency`](../../src/composition_model/device_schedule_currency.py)); a 3/8 moving-peer dialogue piece never draws the eighth (operator ruling 2026-09-23, peer_rhythm_grammar.md §6)
 
 Effect: the seed chooses the *content* of the figuration — which idiomatic cells are strung
 through the piece — while the schedule's *skeleton* (where figures sit, the harmonic plan) is

@@ -90,7 +90,8 @@ from composition_model.device_schedule_cells import draw_cell
 from composition_model.device_schedule_vm_route import _mined_recipes as mined_recipes
 from planner.figure_register_trajectory import stamp_figure_register
 from planner.harmonic_planner import plan_harmonic_grid
-from planner.peer_rhythm_source import stamp_peer_grammar
+from common.figure_currency import cell_currency
+from planner.peer_rhythm_source import serves_figure, stamp_peer_grammar
 from planner.plan_invariants import validate_figuration_invariants
 from realizer.realize_plan import ResolvedPlan, build_resolved_plan
 from realizer.realize_seam import SpanCarry, empty_carry
@@ -313,10 +314,15 @@ class PreludeArchModel(CompositionModel):
         # (846's own), where the density ranking would bury that calm figure under a denser
         # cell. Its own salted stream so a different cell does not re-order the other draws.
         # Filled onto the spun spans; the pedal phases are untouched -- their figure is
-        # `F.arpeggio` (the VM pedal policy), not the cell.
+        # `F.arpeggio` (the VM pedal policy), not the cell. The spin spans are moving-peer dialogue,
+        # so the cell must be in a currency no operator ruling refuses in this metre
+        # (`serves_figure`, 2026-09-23: never 8ths in 3/8) -- a gate, not a preference, applied after
+        # the shuffle so every cell it admits is drawn exactly as before.
         cell: GestureCell = draw_cell(
             brief=brief, rng=random.Random(brief.seed + CELL_RNG_SALT),
             prefer_contour="arpeggio",
+            seats=lambda c: serves_figure(
+                spans=[fg for _phase, fg in phases], metre=brief.metre, currency=cell_currency(c)),
         )
         _trace_phases(phases=phases, cell=cell, tracer=tracer)
         spans: list[FigurationSpec] = [

@@ -6,7 +6,7 @@ here to keep the import direction one way (plan_tree imports this, not the rever
 """
 from __future__ import annotations
 
-from composition_model.device_schedule_currency import cell_currency
+from common.figure_currency import cell_currency
 from composition_model.device_schedule_shape import cell_shape
 from planner.break_plan import PlannedEvent, swell_block
 from planner.half_bar_clock import HALF_BAR

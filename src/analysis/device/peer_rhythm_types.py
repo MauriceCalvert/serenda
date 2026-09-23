@@ -55,3 +55,8 @@ class PeerRhythm:
     total_two_voice_bars: int
     excluded: dict[str, int]           # density reason -> movement count
     profile_excluded: dict[str, int]   # metre 'num/den' -> bars dropped below the floor
+    # The same profiles split by the FIGURE's currency (`peer_currency_profile`), each under the
+    # same floor: currency -> its profiles, and currency -> metre -> bars dropped below it.
+    currency_profiles: dict[str, tuple[MetreProfile, ...]]
+    currency_profile_excluded: dict[str, dict[str, int]]
+    single_onset_bars: int             # pooled bars whose figure struck once, so carry no currency

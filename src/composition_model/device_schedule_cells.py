@@ -258,7 +258,10 @@ def _draw_mined_cell(
         f"no drawable cell among {len(pool)} in {path.name} (brief seed {brief.seed}, "
         f"metre {brief.metre[0]}/{brief.metre[1]}): {unfit} fail the metre gate (the statement "
         f"must divide the bar AND its repeat must fit the beats, #0507), "
-        f"{dull} fail no_repeat, {unseated} are refused by the caller's seat gate (the spun seat "
-        f"on this scoring's figure compass; for a COMPANION draw also 'distinct from the head, at "
-        f"the piece's currency'). Widen the vocabulary (re-mine the slice), the figure voice's "
+        f"{dull} fail no_repeat, {unseated} are refused by the caller's seat gate (the device "
+        f"walk's spun seat on this scoring's figure compass; for a COMPANION draw also 'distinct "
+        f"from the head, at the piece's currency'; in a moving-peer dialogue piece -- the arch's "
+        f"only gate -- 'a currency no operator ruling refuses in this metre', never 8ths in 3/8, "
+        f"planner.peer_rhythm_source.serves_figure). Widen the vocabulary (re-mine the slice), the "
+        f"figure voice's "
         f"compass, or compose in a metre the slice actually uses.")

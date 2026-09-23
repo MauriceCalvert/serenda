@@ -1,12 +1,13 @@
 # grammars
 
-**Promoted, corpus-stamped grammars that composition reads at plan time** — as opposed to the
+**Promoted, corpus-stamped grammars (and one authored operator ruling, `peer_rhythm_refusals.yaml`)
+that composition reads at plan time** — as opposed to the
 mined artefacts under `data/mined/<slice>/`, which are analysis output. Promotion (copying a
 mined file here) is a separate, deliberate act: re-mining a file here moves the corresponding
 decision for *every* piece, so each file re-asserts its own published statistics at load and
 rejects a re-mine against a different population rather than adopting it silently.
 
-Two files sit at this root; two subfolders hold their own stacks.
+Three files sit at this root (two promoted grammars and one ruling); two subfolders hold their own stacks.
 
 ## Map
 
@@ -56,3 +57,28 @@ a length decided up front, not the R1 output-length conversion. Regenerate with
   `close_shape.length_cdf`: ascending bars, non-decreasing mass, last cumulative `1.0`. A genre
   present here must have a matching `counts` entry. A genre absent from `lengths` draws from
   `GENRE_BARS_RANGE`, and that authored table shrinks entry by entry as this file grows.
+
+## `peer_rhythm_refusals.yaml` — figure currencies a dialogue piece may never run in
+
+**Authored, not mined, and not corpus-stamped** — the one file at this root that is a ruling rather
+than a promoted measurement. The moving peer of a `spun_dialogue` span is drawn from
+`data/mined/_corpus/peer_rhythm.yaml`'s profile for the METRE, whatever the figure runs in
+(`docs/Tier3_Design/peer_rhythm_grammar.md` §6, the split ruling). A (figure currency, metre)
+listed here is one whose peer the ear refused: `planner.peer_rhythm_table.PeerRhythmTable.serves`
+answers no for it, so the cell draw (`planner.peer_rhythm_source.serves_figure`) never gives a
+dialogue piece a figure in that currency in that metre, and the peer stamp throws on a span that
+slipped past the gate. It governs the figure a span is SEATED with -- its cell and an augmented
+liquidation; a one-bar relief breath is exempt (the same day's ruling). It lives here, not beside the artefact, because a re-mine must not be able
+to drop a ruling. Loaded with the table by `planner/peer_rhythm_refusals.py::load_peer_refusals`;
+`set(data)` must equal exactly `{refusals}`.
+
+- `refusals` — a list; each entry carries exactly `{currency, metre, ruled, reason}`. `currency`
+  must be a `common.figure_currency.FIGURE_CURRENCIES` value and `reason` non-blank. Each entry
+  must name a metre the mined table profiles: a refusal in a metre no dialogue piece is composed
+  in refuses nothing, is STALE and throws, so a re-mine that drops the metre forces the entry to be
+  deleted rather than forgotten. A pair may be refused once.
+
+One entry today: **8ths in 3/8** (operator ruling 2026-09-23), after prelude 15's peer struck with
+its running-8th figure in 15 of 29 bars. Bach's own 3/8 8th-figure bars (100, 74 of them from BWV
+848/777/830) average two textures, and even that profile left the peer in lockstep in 52% of bars
+against Bach's 13%.

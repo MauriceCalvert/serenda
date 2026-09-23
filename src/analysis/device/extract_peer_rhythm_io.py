@@ -10,7 +10,7 @@ import sqlite3
 from fractions import Fraction
 
 from analysis.device.extract_peer_rhythm import mine_peer_rhythm
-from analysis.device.peer_rhythm_types import NoteRow, PeerRhythm
+from analysis.device.peer_rhythm_types import MetreProfile, NoteRow, PeerRhythm
 
 
 def mine_slice_peer_rhythm(conn: sqlite3.Connection, movements: list[int]) -> PeerRhythm:
@@ -51,23 +51,29 @@ def _yq(text: object) -> str:
 
 def emit(vocab: PeerRhythm, *, stamp_json: str) -> str:
     """The committed YAML: provenance first, the drawable density population, the shared per-metre
-    weight profiles, exclusions stated rather than smoothed over."""
+    weight profiles, the same split by the figure's currency, exclusions stated rather than smoothed
+    over."""
     lines: list[str] = [
         "# Two-voice PEER RHYTHM grammar, mined by analysis.device.extract_peer_rhythm over the",
         "# two-actuator clavier corpus. `density_population` is one median peer:figure onset",
         "# ratio per movement (the planner draws a piece's density from it) plus that ratio's",
         "# POSITION CURVE -- its median in each of 8 equal position bins, same units, so the",
         "# movement's density SHAPE survives the median a swell needs; `metre_profiles`",
-        "# is each metre's pooled per-16th-slot peer attack rate. Density is metre-blind, so a",
-        "# metre-changing movement contributes a density but no profile; a metre below the",
-        "# profiling floor is dropped and counted, never authored. See peer_rhythm_grammar.md.",
+        "# is each metre's pooled per-16th-slot peer attack rate, and `currency_profiles` the same",
+        "# rates split by the FIGURE's currency (its modal onset gap, common.figure_currency) --",
+        "# measured, and not drawn from: the peer's rates stay the metre's by ruling (2026-09-23).",
+        "# Density is metre-blind, so a metre-changing movement contributes a density but no",
+        "# profile; a metre or (currency, metre) below the profiling floor is dropped and counted,",
+        "# never authored. See peer_rhythm_grammar.md.",
         "# Regenerable: python tools/mine_peer_rhythm.py",
         "meta:",
         f"  corpus: {stamp_json}",
         f"  movements: {len(vocab.densities)}",
         f"  two_voice_bars: {vocab.total_two_voice_bars}",
-        f"  excluded: {{{', '.join(f'{k!r}: {v}' for k, v in sorted(vocab.excluded.items()))}}}",
-        f"  profile_excluded: {{{', '.join(f'{k!r}: {v}' for k, v in sorted(vocab.profile_excluded.items()))}}}",
+        f"  excluded: {_flow(vocab.excluded)}",
+        f"  profile_excluded: {_flow(vocab.profile_excluded)}",
+        f"  currency_profile_excluded: {{{', '.join(f'{c!r}: {_flow(m)}' for c, m in sorted(vocab.currency_profile_excluded.items()))}}}",
+        f"  single_onset_bars: {vocab.single_onset_bars}",
         "density_population:",
     ]
     for d in vocab.densities:
@@ -77,8 +83,20 @@ def emit(vocab: PeerRhythm, *, stamp_json: str) -> str:
             f"density: {d.density}, equal_rate: {d.equal_rate}, "
             f"curve: [{', '.join(str(c) for c in d.curve)}]}}")
     lines.append("metre_profiles:")
-    for p in vocab.profiles:
-        lines.append(
-            f"  '{p.metre}': {{slots: {p.slots}, bars: {p.bars}, "
-            f"rates: [{', '.join(str(r) for r in p.rates)}]}}")
+    lines.extend(f"  {_profile(p)}" for p in vocab.profiles)
+    lines.append("currency_profiles:")
+    for currency, profiles in sorted(vocab.currency_profiles.items()):
+        lines.append(f"  '{currency}':")
+        lines.extend(f"    {_profile(p)}" for p in profiles)
     return "\n".join(lines) + "\n"
+
+
+def _profile(p: MetreProfile) -> str:
+    """One profile as a flow-mapping entry, `metre_profiles` and `currency_profiles` alike."""
+    return (f"'{p.metre}': {{slots: {p.slots}, bars: {p.bars}, "
+            f"rates: [{', '.join(str(r) for r in p.rates)}]}}")
+
+
+def _flow(counts: dict[str, int]) -> str:
+    """A name -> count map as a YAML flow mapping, keys sorted -- every count map the header states."""
+    return "{" + ", ".join(f"{k!r}: {v}" for k, v in sorted(counts.items())) + "}"

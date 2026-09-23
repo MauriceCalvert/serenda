@@ -28,12 +28,12 @@ the duration sequences have different lengths -- so `note_count_differs` is a su
 """
 from __future__ import annotations
 
-from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction
 
 from analysis.device.cell_bar_shapes import movement_shapes
 from analysis.device.extract_cell_vocab import MIN_CELL_BARS
+from common.figure_currency import modal_value
 
 # How many ranked figures an inventory keeps per movement. The question is about the SECOND;
 # a third is kept so a reader can see how fast a movement's ranking falls away, which is what
@@ -90,13 +90,14 @@ def signs_of(figure: FigureRead) -> tuple[int, ...]:
 
 
 def modal_note_value(figure: FigureRead) -> Fraction:
-    """The figure's modal duration -- the value `cell_currency` bins into 8th/16th/32nd.
+    """The figure's modal duration -- `common.figure_currency.modal_value`, the value
+    `modal_currency` bins into 8th/16th/32nd.
 
-    Reported raw rather than binned: binning it here would import the composition layer into
-    an analysis module. Equal modal values imply an equal currency; unequal ones do not imply
-    an unequal currency (two values can share a bin), so a count of differences taken on this
-    is an UPPER BOUND on a currency change."""
-    return Counter(figure.durations).most_common(1)[0][0]
+    Reported raw rather than binned, because the inventory's question is a DIFFERENCE between two
+    figures: equal modal values imply an equal currency, unequal ones do not imply an unequal
+    currency (two values can share a bin), so a count of differences taken on this is an UPPER
+    BOUND on a currency change."""
+    return modal_value(figure.durations)
 
 
 def is_tiling(first: tuple[Fraction, ...], second: tuple[Fraction, ...]) -> bool:

@@ -862,9 +862,34 @@ note-identical; after the one rule, all five were note-identical again, and Cm s
 -- to be refused at ENGRAVE by an unrelated, latent speller fault in its bar-20 gather pedal (#0480), which the
 bar-36 crash had hidden.
 
+**Carried here from the peer-currency change (2026-09-23) -- the dialogue texture's standing faults.**
+Blind Bob on prelude 15 (re-drawn as a 16th figure) and prelude 24 (4/4, 8ths); Chaz traced each against
+the pre-change compose of the same seed (peer_rhythm_grammar.md §6). None is that change's; all three are
+this plan's texture, and the first is what the currency-keyed peer rates now wait on.
+
+1. *A held peer note is never checked against the figure onsets it sounds through.* `spun_peer` ranks a
+   candidate against `_fig_sounding(onset)` -- the figure at the peer's OWN onset -- and the parallel veto
+   is the only test over the note's length (`_first_parallel_free`, perfect intervals only). Present on
+   master: prelude 24 b14 beats 2 and 4 (E4 over a held D2, F4 over a held E2, ninths), b20-21 (the held
+   `spun_support` bass, the same blind spot). A sparser peer exposes it more: the currency-keyed draw made
+   prelude 24's peer Bach-sparse against its 8ths and gained eight clashes (parallel 7ths at b15, 9ths at
+   b17; b5, b7, b8, b18), which is why the split ruling parked the keying. Direction (Chaz): score a
+   candidate by its worst interval against every figure onset in `[onset, end)`, above `melodic` on weak
+   onsets. It moves every dialogue piece, 16th pieces included -- an ear-gated change of its own.
+2. *Weak-onset consonance ranks ninth of ten keys* in `_ranked_peer_positions` (under step size and line
+   continuation), so a weak peer onset lands on the figure's dissonance freely: prelude 15 b6 and b9
+   (ninths on beat 2, identical before the change), b14 (M7, m9, P4 in three 16ths), b15, b19 beat 2.5
+   (D4 over C3), and the beat-3 ninths of b5, b7, b11. The same family as 1.
+3. *`spun_parallel`'s drum bass.* Its bass strikes every other figure note a sixth below
+   (`_shadow_period`, `spin_bar_parallel`), so a 16th cell that returns to its head pitch on every 8th makes
+   the bass one pitch struck three times a bar -- prelude 15 b20-24 (B♭2, D3, E♭3). Direction (Chaz): skip a
+   strike that repeats the previous struck pitch, or strike the cell's pitch-distinct notes. Any
+   head-returning 16th cell exposes it.
+
 **B4 — Staircase (E3).** `transform_block_cell` generalised from two block indices to an N-step
 currency plan across the tail blocks (the ground is never climax-eligible), the last step the
-climax. Reachable as ≥ 2 steps only on an 8th-currency seed (about one in four) since 1/64 is not a
+climax. Reachable as ≥ 2 steps only on an 8th-currency seed (about one in four where 8ths are admissible --
+never in a 3/8 dialogue piece, peer_rhythm_grammar.md §6) since 1/64 is not a
 legal value, and only where the alternatives rule (A3) admits the last step. 0330 is WONTFIX by
 operator ruling; this reopens its Lever 3 at the sustained-block rate (about one piece in five) and
 needs his explicit decision (§5.6 item 8).

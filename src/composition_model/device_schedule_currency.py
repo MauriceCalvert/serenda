@@ -14,30 +14,27 @@ FALLBACK IS ILLEGAL (operator 2026-08-25): the per-piece currency is drawn from 
 the currencies that actually have a seatable cell for this piece -- exactly as the metre is drawn from
 the mined-and-profiled metres. So an 8th target is only ever chosen when an 8th cell seats, never a
 silent 16th.
+
+In a piece carrying a moving-peer DIALOGUE span, a cell also "seats" only where no operator ruling
+refuses its currency in this metre (`planner.peer_rhythm_source.serves_figure`, the caller's `seats`;
+peer_rhythm_grammar.md S6). A gate shaped like the metre palette's, but its entries are operator
+rulings, not the profiling floor: 8ths in 3/8 hold exactly 100 two-voice bars and are refused because
+the ear refused prelude 15's lockstep (2026-09-23), so a 3/8 dialogue piece never draws an 8th
+currency.
 """
 from __future__ import annotations
 
 import random
-from collections import Counter
-from fractions import Fraction
 from typing import Callable
 
 from common.domain import GestureCell, ResolvedBrief
+# A cell's governing currency -- its MODAL note value binned by magnitude, a quarter or slower being
+# "other" (a real prelude figure but never a draw target) -- is defined ONCE in `common.figure_currency`,
+# because the peer-rhythm mine and the peer refusal gate (`serves_figure`) must class a figure exactly
+# as this draw does (L017). Every reader imports it from there.
+from common.figure_currency import CURR_8TH, CURR_16TH, cell_currency
 from composition_model.device_schedule_cell_metre import SourcedCell
 from composition_model.device_schedule_geometry import GRAMMARS_DIR
-
-# A cell's governing currency, binned by its MODAL note-value's magnitude (dotted values fall to the
-# nearest bin). A value at a quarter or slower is "other" -- a real prelude figure but not a currency
-# this axis targets, so it is never a draw target.
-CURR_8TH: str = "8th"
-CURR_16TH: str = "16th"
-_CURR_32ND: str = "32nd"
-_CURR_OTHER: str = "other"
-# Magnitude bin edges (whole-note units): [3/32, 3/16) -> 8th, [3/64, 3/32) -> 16th,
-# [0, 3/64) -> 32nd, >= 3/16 -> other. 1/8=0.125, 1/16=0.0625, 1/32=0.03125 sit at each bin's centre.
-_CURR_8TH_FLOOR: Fraction = Fraction(3, 32)   # 0.09375
-_CURR_16TH_FLOOR: Fraction = Fraction(3, 64)  # 0.046875
-_CURR_8TH_CEIL: Fraction = Fraction(3, 16)    # 0.1875 -- at/above is a quarter-ish "other"
 
 # The compose grid is 1/16 (operator ruling 2026-08-25), so the currency axis is {8th, 16th}.
 _GRID_CURRENCIES: frozenset = frozenset({CURR_8TH, CURR_16TH})
@@ -45,19 +42,6 @@ _GRID_CURRENCIES: frozenset = frozenset({CURR_8TH, CURR_16TH})
 # split of Bach's governing currency, 21 to 65) when BOTH are feasible; the 16th remainder otherwise.
 _EIGHTH_RATE: float = 0.24
 _CURRENCY_RNG_SALT: int = 0xC0DA11  # distinct from the cell/develop/companion/walk salts
-
-
-def cell_currency(cell: GestureCell) -> str:
-    """A cell's governing currency: its MODAL note-value, binned by magnitude to 8th/16th/32nd, else
-    'other' (a quarter or slower). Used to rank the draw toward the piece's target currency."""
-    modal: Fraction = Counter(cell.durations).most_common(1)[0][0]
-    if modal >= _CURR_8TH_CEIL:
-        return _CURR_OTHER
-    if modal >= _CURR_8TH_FLOOR:
-        return CURR_8TH
-    if modal >= _CURR_16TH_FLOOR:
-        return CURR_16TH
-    return _CURR_32ND
 
 
 def currency_first(pool: list[SourcedCell], target: str) -> list[SourcedCell]:
@@ -99,9 +83,14 @@ def feasible_currencies(
 
 def piece_currency(*, brief: ResolvedBrief, feasible: frozenset) -> str:
     """The piece's governing currency, drawn from the FEASIBLE set at Bach's rate -- never a fallback.
-    Both feasible -> ~24% eighth off the seed (A005, deterministic); one feasible -> that one; the
-    empty set (no interesting seatable cell at all) -> 16th nominally, and `draw_cell` then throws
-    loudly on the empty pool rather than degrading here."""
+    Both feasible -> ~24% eighth off the seed (A005, deterministic); one feasible -> that one. The
+    empty set is a THROW here, naming every gate a cell passes: no interesting cell fits the metre,
+    seats in compass and, in a dialogue piece, is in a currency no operator ruling refuses."""
+    assert feasible, (
+        f"seed {brief.seed}: no grid currency ({sorted(_GRID_CURRENCIES)}) has a cell that fits the "
+        f"metre, is interesting, seats in the figure compass and -- in a moving-peer dialogue piece -- "
+        f"runs in a currency no operator ruling refuses (data/grammars/peer_rhythm_refusals.yaml; "
+        f"never 8ths in 3/8). Widen the cell vocabulary or the compass, or compose in another metre.")
     if CURR_8TH in feasible and CURR_16TH in feasible:
         return CURR_8TH if random.Random(brief.seed + _CURRENCY_RNG_SALT).random() < _EIGHTH_RATE \
             else CURR_16TH

@@ -3,7 +3,7 @@
 `data/mined/_corpus/peer_rhythm.yaml` -- produced by `tools/mine_peer_rhythm.py` over every
 two-actuator movement of canonical.db, and read from that STAGED location until an ear-audition
 promotes it into `data/grammars/device_schedule/` (the `quality_source` precedent). Two
-products, because the drawn peer needs two different things:
+products the drawn peer needs, and a third measured beside them:
 
   * `density_population` -- one median peer:figure onset ratio per movement, plus that ratio's
     per-position CURVE. The planner draws a piece's peer density from this POPULATION on its own
@@ -16,6 +16,16 @@ products, because the drawn peer needs two different things:
     classes are the drawable thing, not their average.
   * `metre_profiles` -- per metre, the pooled peer attack RATE of each bar-relative 16th slot.
     The planner shapes the per-bar peer onset schedule from these metrical weights.
+  * `currency_profiles` -- the same rates split by the FIGURE's currency (peer_rhythm_grammar.md
+    S6): WHERE Bach's peer attacks depends on what the figure runs in (against an 8th figure it
+    keeps the beats, strikes the 8ths between less often than the pooled profile says -- 3/4: 0.21
+    against 0.46 -- and the 16ths almost never).
+    MEASURED AND NOT DRAWN FROM (operator ruling 2026-09-23, the split): the peer's rates stay the
+    metre's until a held peer note is checked against the figure onsets it sounds through. Loaded
+    and validated all the same -- external data is checked once, at load, or not trusted.
+
+A (figure currency, metre) can be refused by operator ruling (`data/grammars/peer_rhythm_refusals.
+yaml`, `peer_rhythm_refusals`): `serves` answers no for it, so the figure's draw never composes it.
 
 External data, so every field is checked here and never again: a density outside (0, 1], a
 profile whose rates leave [0, 1] or whose length disagrees with its metre, a population too
@@ -27,7 +37,7 @@ authored articulation into the piece under the appearance of a measurement.
 from __future__ import annotations
 
 import statistics
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from pathlib import Path
 
@@ -35,9 +45,11 @@ import yaml
 
 from axis_draw.axis_artefact import parse_corpus_stamp
 from common.constants import HULL_MIN_POPULATION
+from common.figure_currency import FIGURE_CURRENCIES
 from planner.peer_rhythm_profiles import (
-    MetreWeightProfile, _checked_float, _checked_profiles,
+    MetreWeightProfile, _checked_currency_profiles, _checked_float, _checked_profiles,
 )
+from planner.peer_rhythm_refusals import PeerRefusal, load_peer_refusals
 
 
 @dataclass(frozen=True)
@@ -58,10 +70,13 @@ class PeerDensityRow:
 
 @dataclass(frozen=True)
 class PeerRhythmTable:
-    """The whole artefact: the drawable density population + the shared metre profiles."""
+    """The whole artefact: the drawable density population + the shared metre profiles, pooled and
+    split by the figure's currency."""
 
     densities: tuple[PeerDensityRow, ...]
     profiles: dict[str, MetreWeightProfile]
+    currency_profiles: dict[str, dict[str, MetreWeightProfile]]
+    refusals: tuple[PeerRefusal, ...]   # (figure currency, metre) pairs ruled out of the draw
 
     def density_values(self) -> tuple[float, ...]:
         """The population a piece draws its peer density from, ascending -- the `rng.choice`
@@ -109,6 +124,20 @@ class PeerRhythmTable:
             f"from these, and a handful is not a population -- re-mine, never widen the class to "
             f"fill it")
         return tuple(out)
+
+    def _refusal(self, *, metre: str, currency: str) -> "PeerRefusal | None":
+        """The ruling that refuses a figure running in `currency` in `metre`, if one does."""
+        assert currency in FIGURE_CURRENCIES, (
+            f"{currency!r} is not a figure currency {FIGURE_CURRENCIES}; class the figure with "
+            f"common.figure_currency.cell_currency, never by hand")
+        return next((r for r in self.refusals if (r.currency, r.metre) == (currency, metre)), None)
+
+    def serves(self, *, metre: str, currency: str) -> bool:
+        """Whether no operator ruling refuses a dialogue figure running in `currency` in `metre` -- the
+        question a figure's draw asks before it lets a dialogue piece run in that currency. It answers
+        the ruling ONLY: a metre the corpus never profiled is `profile`'s throw, with its own reason,
+        and the metre palette never draws one (`peer_rhythm_source.profiled_metres`)."""
+        return self._refusal(metre=metre, currency=currency) is None
 
     def profile(self, *, metre: str) -> MetreWeightProfile:
         """The pooled weight profile for one metre.
@@ -180,8 +209,9 @@ def _checked_densities(*, raw: object, source: str) -> tuple[PeerDensityRow, ...
     return tuple(out)
 
 
-def load_peer_rhythm_table(*, path: Path) -> PeerRhythmTable:
-    """Read and fully validate the artefact. Throws on anything it cannot trust."""
+def load_peer_rhythm_table(*, path: Path, refusals: Path) -> PeerRhythmTable:
+    """Read and fully validate the artefact and the ruled refusals against it. Throws on anything
+    it cannot trust."""
     assert path.is_file(), (
         f"peer-rhythm artefact not found: {path}. Mine it with "
         f"`python tools/mine_peer_rhythm.py` -- there is no built-in table to fall back to, "
@@ -195,6 +225,11 @@ def load_peer_rhythm_table(*, path: Path) -> PeerRhythmTable:
         f"{source}: `meta` must be a mapping carrying the corpus stamp")
     # A009: the PLANNER-side stamp reader, the same one quality_table / genre_length use.
     parse_corpus_stamp(raw=meta.get("corpus"), source=source)
-    return PeerRhythmTable(
+    table = PeerRhythmTable(
         densities=_checked_densities(raw=raw.get("density_population"), source=source),
-        profiles=_checked_profiles(raw=raw.get("metre_profiles"), source=source))
+        profiles=_checked_profiles(raw=raw.get("metre_profiles"), source=source),
+        currency_profiles=_checked_currency_profiles(
+            raw=raw.get("currency_profiles"), source=source),
+        refusals=())
+    return replace(table, refusals=load_peer_refusals(
+        path=refusals, profiled=lambda metre: metre in table.profiles))
