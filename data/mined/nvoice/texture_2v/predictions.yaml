@@ -10,8 +10,8 @@ rows:
   predicted_band: .60-.67
   in_band: 'yes'
   source: sec 10 S0
-- measure: prel2fig P(attack | tie legal, bass runner) [tolerance 1/48, full labels, runner-attack positions; 20/41]
-  value: 0.488
+- measure: prel2fig P(attack | tie legal, bass runner) [tolerance 1/48, full labels, runner-attack positions; 12/25]
+  value: 0.48
   predicted_band: .40-.58
   in_band: 'yes'
   source: sec 10 S0
@@ -150,12 +150,12 @@ rows:
   in_band: no prediction
   source: sec 3.5
 - measure: prel2fig P(attack | tie legal) bass under a top runner (tolerance, full)
-  value: 0.644
+  value: 0.533
   predicted_band: no prediction (design value .644)
   in_band: no prediction
   source: sec 3.5
 - measure: prel2fig P(attack | tie legal) top under a bass runner (tolerance, full)
-  value: 0.488
+  value: 0.48
   predicted_band: no prediction (design value .488)
   in_band: no prediction
   source: sec 3.5

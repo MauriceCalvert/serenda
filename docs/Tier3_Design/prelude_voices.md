@@ -600,13 +600,14 @@ P(attack | tie legal), wf3 same code: middle under a top runner .114; bass under
 - **S0 reproduces the device rows exactly:** D.trade top runs C .893 / R' .107 (n=121), bass runs C .617 / R' .383 (60); D.solo bass T 1.0 (8), top T .615 / H .385 (13). Device labels come from the staged runs through their own `args.json` feats (#0484-safe). In every studied piece the last labelled bar = live n_bars - 1, and the live HEAD detector gives the same labels (0 differences).
 
 **Articulation** (positions where the runner attacks; tolerance 1/48 whole note, because BWV 882 enters 1/96 late at 15+ downbeats)
-- Bass companion under a top runner: downbeat .929 (210/226); strong beat .862; strong beat or window start .859.
-- Top companion under a bass runner: downbeat .789 (105/133; .677 strictly aligned); strong beat .709; strong beat or window start .88.
+- Bass companion under a top runner: downbeat .929 (210/226); strong beat .850 (17/20; .862 over 203 before the re-stage below); strong beat or window start .859.
+- Top companion under a bass runner: downbeat .789 (105/133; .677 strictly aligned); strong beat .333 (3/9; .709 over 117 before the re-stage below); strong beat or window start .88.
 - Non-attacks: legal tie 50-75%; rest 23-40% (late entry, typically 2 sixteenths); step-down suspension 0-12%; neither <= 8%.
-- P(attack | tie legal): .644 under a top runner, .488 under a bass runner. P(attack | tie illegal): .976 and .918.
+- P(attack | tie legal): .533 under a top runner, .480 under a bass runner (.644 / .488 before the re-stage below). P(attack | tie illegal): .976 and .918.
 - motion2: .87-1.0 at every position. Engine: 1.0 (140/141).
-- P(attack | tie legal) is .49-.64 at N=2 against .11-.35 at N=3 (§3.2). A secondary's table is therefore keyed by N. The principal's strike rule stays its family's (§4.6).
+- P(attack | tie legal) is .48-.53 at N=2 against .13-.33 at N=3 (§3.2; .49-.64 against .11-.35 before the re-stage below). A secondary's table is therefore keyed by N. The principal's strike rule stays its family's (§4.6).
 - **S0 ratified:** bass runner .488 (20/41; strict .439, triad .467); top runner .644. Tie illegal .918 / .976.
+- **Re-staged 2026-09-23 under the one-accent ruling** (`a8ec72c9e`, `038290ad1`, `086ab6a00`: 3/4 and 3/8 accent the downbeat alone; the tables had been staged on 2026-09-18, before it). A simple triple bar's beat 3 is no longer a STRONG position, so the "strong beat" rows lost nearly all their bars (203 -> 20 under a top runner, 117 -> 9 under a bass runner) and the tie-legal rates moved to .533 / .480 (12/25); the `strong+window` rows, every downbeat and every banded verdict are unchanged (the one out-of-band N=3 row, fig13 top|mid|H .688, was out before). The "strong beat" rows are now thin and are read as such.
 
 **Harmony (S0)**
 - **Who sounds a labelled 7th, by chord-window span (#0404).** 83.5% of seventh windows are shorter than half a bar. There the runner alone sounds the 7th .59-.67 and the companion alone .26-.30. In windows of a bar or longer: runner .33-.48, runner + companion .36-.44. The runner owns a short 7th; a bar-long 7th is shared.
@@ -1953,7 +1954,7 @@ A number outside its band is a HARD STOP for interpretation, reported in `predic
 - (v) shows Bach's per-piece rates cannot be realised over the engine's blocks: a clock-design question to the operator before S2.
 
 **S0 outcome (corpus half; live DB stamp 2026-09-17T15:23:02; every number re-derived by an independent verifier)**
-- **N=2, all in band:** pooled change .340; lone top .637; P(attack | tie legal, bass runner) .488; C density p50 8.0 / 8.0; homes 71.0 / 54.0; G3 .939 / .951; quote near <= far (bass 1/131 vs 3/127; top 0/58 vs 1/55).
+- **N=2, all in band:** pooled change .340; lone top .637; P(attack | tie legal, bass runner) .488 (.480, 12/25, on the 2026-09-23 re-stage, still in .40-.58); C density p50 8.0 / 8.0; homes 71.0 / 54.0; G3 .939 / .951; quote near <= far (bass 1/131 vs 3/127; top 0/58 vs 1/55).
 - **N=3 on fig13, in band:**
   - lone owner .602 / .278 / .120;
   - pooled change .263;

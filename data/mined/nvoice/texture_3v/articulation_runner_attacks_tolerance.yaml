@@ -14,9 +14,9 @@ fig13:
       n: 47
       share: 0.553
     bass|mid|secondary|ALL|strong:
-      attacks: 12
-      n: 32
-      share: 0.375
+      attacks: 8
+      n: 20
+      share: 0.4
     bass|mid|secondary|ALL|strong+window:
       attacks: 25
       n: 31
@@ -30,9 +30,9 @@ fig13:
       n: 31
       share: 0.581
     bass|mid|secondary|C|strong:
-      attacks: 6
-      n: 16
-      share: 0.375
+      attacks: 5
+      n: 11
+      share: 0.455
     bass|mid|secondary|C|strong+window:
       attacks: 18
       n: 24
@@ -46,9 +46,9 @@ fig13:
       n: 8
       share: 0.375
     bass|mid|secondary|H|strong:
-      attacks: 2
-      n: 7
-      share: 0.286
+      attacks: 0
+      n: 1
+      share: 0.0
     bass|mid|secondary|H|strong+window:
       attacks: 1
       n: 1
@@ -62,9 +62,9 @@ fig13:
       n: 8
       share: 0.625
     bass|mid|secondary|R'|strong:
-      attacks: 4
-      n: 9
-      share: 0.444
+      attacks: 3
+      n: 8
+      share: 0.375
     bass|mid|secondary|R'|strong+window:
       attacks: 6
       n: 6
@@ -74,9 +74,9 @@ fig13:
       n: 52
       share: 0.615
     bass|top|principal|ALL|strong:
-      attacks: 17
-      n: 31
-      share: 0.548
+      attacks: 13
+      n: 20
+      share: 0.65
     bass|top|principal|ALL|strong+window:
       attacks: 13
       n: 31
@@ -90,9 +90,9 @@ fig13:
       n: 33
       share: 0.606
     bass|top|principal|C|strong:
-      attacks: 15
-      n: 23
-      share: 0.652
+      attacks: 11
+      n: 17
+      share: 0.647
     bass|top|principal|C|strong+window:
       attacks: 10
       n: 21
@@ -105,10 +105,6 @@ fig13:
       attacks: 4
       n: 5
       share: 0.8
-    bass|top|principal|H|strong:
-      attacks: 0
-      n: 2
-      share: 0.0
     bass|top|principal|H|strong+window:
       attacks: 2
       n: 5
@@ -119,8 +115,8 @@ fig13:
       share: 0.571
     bass|top|principal|R'|strong:
       attacks: 2
-      n: 6
-      share: 0.333
+      n: 3
+      share: 0.667
     bass|top|principal|R'|strong+window:
       attacks: 1
       n: 5
@@ -134,9 +130,9 @@ fig13:
       n: 11
       share: 0.818
     mid|bass|principal|ALL|strong:
-      attacks: 11
-      n: 15
-      share: 0.733
+      attacks: 5
+      n: 7
+      share: 0.714
     mid|bass|principal|ALL|strong+window:
       attacks: 11
       n: 14
@@ -150,8 +146,8 @@ fig13:
       n: 8
       share: 0.875
     mid|bass|principal|C|strong:
-      attacks: 10
-      n: 10
+      attacks: 4
+      n: 4
       share: 1.0
     mid|bass|principal|C|strong+window:
       attacks: 7
@@ -167,7 +163,7 @@ fig13:
       share: 0.5
     mid|bass|principal|H|strong:
       attacks: 0
-      n: 4
+      n: 2
       share: 0.0
     mid|bass|principal|H|strong+window:
       attacks: 3
@@ -191,8 +187,8 @@ fig13:
       share: 0.5
     mid|top|secondary|ALL|strong:
       attacks: 3
-      n: 15
-      share: 0.2
+      n: 7
+      share: 0.429
     mid|top|secondary|ALL|strong+window:
       attacks: 5
       n: 13
@@ -207,7 +203,7 @@ fig13:
       share: 0.6
     mid|top|secondary|C|strong:
       attacks: 0
-      n: 4
+      n: 1
       share: 0.0
     mid|top|secondary|C|strong+window:
       attacks: 1
@@ -219,8 +215,8 @@ fig13:
       share: 0.25
     mid|top|secondary|H|strong:
       attacks: 3
-      n: 11
-      share: 0.273
+      n: 6
+      share: 0.5
     mid|top|secondary|H|strong+window:
       attacks: 3
       n: 4
@@ -242,9 +238,9 @@ fig13:
       n: 105
       share: 0.838
     top|bass|principal|ALL|strong:
-      attacks: 56
-      n: 73
-      share: 0.767
+      attacks: 23
+      n: 26
+      share: 0.885
     top|bass|principal|ALL|strong+window:
       attacks: 28
       n: 36
@@ -258,9 +254,9 @@ fig13:
       n: 82
       share: 0.878
     top|bass|principal|C|strong:
-      attacks: 44
-      n: 51
-      share: 0.863
+      attacks: 15
+      n: 17
+      share: 0.882
     top|bass|principal|C|strong+window:
       attacks: 21
       n: 23
@@ -274,9 +270,9 @@ fig13:
       n: 14
       share: 0.786
     top|bass|principal|H|strong:
-      attacks: 3
-      n: 12
-      share: 0.25
+      attacks: 1
+      n: 2
+      share: 0.5
     top|bass|principal|H|strong+window:
       attacks: 6
       n: 10
@@ -290,9 +286,9 @@ fig13:
       n: 9
       share: 0.556
     top|bass|principal|R'|strong:
-      attacks: 9
-      n: 10
-      share: 0.9
+      attacks: 7
+      n: 7
+      share: 1.0
     top|bass|principal|R'|strong+window:
       attacks: 1
       n: 3
@@ -306,9 +302,9 @@ fig13:
       n: 88
       share: 0.511
     top|mid|secondary|ALL|strong:
-      attacks: 31
-      n: 67
-      share: 0.463
+      attacks: 6
+      n: 20
+      share: 0.3
     top|mid|secondary|ALL|strong+window:
       attacks: 15
       n: 33
@@ -322,9 +318,9 @@ fig13:
       n: 60
       share: 0.517
     top|mid|secondary|C|strong:
-      attacks: 26
-      n: 44
-      share: 0.591
+      attacks: 5
+      n: 9
+      share: 0.556
     top|mid|secondary|C|strong+window:
       attacks: 11
       n: 19
@@ -338,9 +334,9 @@ fig13:
       n: 21
       share: 0.429
     top|mid|secondary|H|strong:
-      attacks: 2
-      n: 20
-      share: 0.1
+      attacks: 1
+      n: 11
+      share: 0.091
     top|mid|secondary|H|strong+window:
       attacks: 1
       n: 10
@@ -353,10 +349,6 @@ fig13:
       attacks: 5
       n: 7
       share: 0.714
-    top|mid|secondary|R'|strong:
-      attacks: 3
-      n: 3
-      share: 1.0
     top|mid|secondary|R'|strong+window:
       attacks: 3
       n: 4
@@ -364,32 +356,28 @@ fig13:
   attack_given_tie_legality:
     bass|mid|secondary|C|full|tie_illegal:
       attacks: 21
-      n: 26
-      share: 0.808
+      n: 24
+      share: 0.875
     bass|mid|secondary|C|full|tie_legal:
       attacks: 4
-      n: 18
-      share: 0.222
+      n: 17
+      share: 0.235
     bass|mid|secondary|C|triad|tie_illegal:
       attacks: 22
-      n: 31
-      share: 0.71
+      n: 29
+      share: 0.759
     bass|mid|secondary|C|triad|tie_legal:
       attacks: 3
-      n: 13
-      share: 0.231
-    bass|mid|secondary|H|full|tie_illegal:
-      attacks: 2
-      n: 3
-      share: 0.667
+      n: 12
+      share: 0.25
     bass|mid|secondary|H|full|tie_legal:
       attacks: 0
-      n: 4
+      n: 2
       share: 0.0
     bass|mid|secondary|H|triad|tie_illegal:
-      attacks: 2
-      n: 6
-      share: 0.333
+      attacks: 0
+      n: 1
+      share: 0.0
     bass|mid|secondary|H|triad|tie_legal:
       attacks: 0
       n: 1
@@ -411,33 +399,33 @@ fig13:
       n: 3
       share: 0.0
     bass|top|principal|C|full|tie_illegal:
-      attacks: 25
-      n: 30
-      share: 0.833
+      attacks: 23
+      n: 28
+      share: 0.821
     bass|top|principal|C|full|tie_legal:
       attacks: 2
-      n: 18
-      share: 0.111
+      n: 16
+      share: 0.125
     bass|top|principal|C|triad|tie_illegal:
-      attacks: 25
-      n: 38
-      share: 0.658
+      attacks: 23
+      n: 36
+      share: 0.639
     bass|top|principal|C|triad|tie_legal:
       attacks: 2
-      n: 10
-      share: 0.2
+      n: 8
+      share: 0.25
     bass|top|principal|H|full|tie_illegal:
       attacks: 4
       n: 4
       share: 1.0
     bass|top|principal|H|full|tie_legal:
       attacks: 1
-      n: 4
-      share: 0.25
+      n: 3
+      share: 0.333
     bass|top|principal|H|triad|tie_illegal:
       attacks: 5
-      n: 6
-      share: 0.833
+      n: 5
+      share: 1.0
     bass|top|principal|H|triad|tie_legal:
       attacks: 0
       n: 2
@@ -448,28 +436,28 @@ fig13:
       share: 0.667
     bass|top|principal|R'|full|tie_legal:
       attacks: 1
-      n: 9
-      share: 0.111
+      n: 6
+      share: 0.167
     bass|top|principal|R'|triad|tie_illegal:
       attacks: 4
-      n: 12
-      share: 0.333
+      n: 10
+      share: 0.4
     bass|top|principal|R'|triad|tie_legal:
       attacks: 1
-      n: 3
-      share: 0.333
+      n: 2
+      share: 0.5
     mid|bass|principal|C|full|tie_illegal:
-      attacks: 15
-      n: 15
+      attacks: 12
+      n: 12
       share: 1.0
     mid|bass|principal|C|full|tie_legal:
       attacks: 1
       n: 3
       share: 0.333
     mid|bass|principal|C|triad|tie_illegal:
-      attacks: 15
-      n: 16
-      share: 0.938
+      attacks: 12
+      n: 13
+      share: 0.923
     mid|bass|principal|C|triad|tie_legal:
       attacks: 1
       n: 2
@@ -500,32 +488,32 @@ fig13:
       share: 1.0
     mid|top|secondary|C|full|tie_illegal:
       attacks: 2
-      n: 6
-      share: 0.333
+      n: 5
+      share: 0.4
     mid|top|secondary|C|full|tie_legal:
       attacks: 1
       n: 3
       share: 0.333
     mid|top|secondary|C|triad|tie_illegal:
       attacks: 2
-      n: 7
-      share: 0.286
+      n: 6
+      share: 0.333
     mid|top|secondary|C|triad|tie_legal:
       attacks: 1
       n: 2
       share: 0.5
     mid|top|secondary|H|full|tie_illegal:
       attacks: 4
-      n: 6
-      share: 0.667
+      n: 4
+      share: 1.0
     mid|top|secondary|H|full|tie_legal:
       attacks: 0
       n: 8
       share: 0.0
     mid|top|secondary|H|triad|tie_illegal:
       attacks: 4
-      n: 6
-      share: 0.667
+      n: 4
+      share: 1.0
     mid|top|secondary|H|triad|tie_legal:
       attacks: 0
       n: 8
@@ -539,37 +527,37 @@ fig13:
       n: 1
       share: 1.0
     top|bass|principal|C|full|tie_illegal:
-      attacks: 90
-      n: 100
-      share: 0.9
+      attacks: 68
+      n: 76
+      share: 0.895
     top|bass|principal|C|full|tie_legal:
       attacks: 6
       n: 12
       share: 0.5
     top|bass|principal|C|triad|tie_illegal:
-      attacks: 91
-      n: 105
-      share: 0.867
+      attacks: 69
+      n: 81
+      share: 0.852
     top|bass|principal|C|triad|tie_legal:
       attacks: 5
       n: 7
       share: 0.714
     top|bass|principal|H|full|tie_illegal:
-      attacks: 13
-      n: 17
-      share: 0.765
+      attacks: 11
+      n: 13
+      share: 0.846
     top|bass|principal|H|full|tie_legal:
       attacks: 2
-      n: 10
-      share: 0.2
+      n: 7
+      share: 0.286
     top|bass|principal|H|triad|tie_illegal:
-      attacks: 13
-      n: 18
-      share: 0.722
+      attacks: 11
+      n: 14
+      share: 0.786
     top|bass|principal|H|triad|tie_legal:
       attacks: 2
-      n: 9
-      share: 0.222
+      n: 6
+      share: 0.333
     top|bass|principal|R'|full|tie_illegal:
       attacks: 7
       n: 10
@@ -587,48 +575,48 @@ fig13:
       n: 1
       share: 0.0
     top|mid|secondary|C|full|tie_illegal:
-      attacks: 44
-      n: 61
-      share: 0.721
+      attacks: 29
+      n: 42
+      share: 0.69
     top|mid|secondary|C|full|tie_legal:
       attacks: 4
-      n: 30
-      share: 0.133
+      n: 23
+      share: 0.174
     top|mid|secondary|C|triad|tie_illegal:
-      attacks: 46
-      n: 72
-      share: 0.639
+      attacks: 31
+      n: 50
+      share: 0.62
     top|mid|secondary|C|triad|tie_legal:
       attacks: 2
-      n: 19
-      share: 0.105
+      n: 15
+      share: 0.133
     top|mid|secondary|H|full|tie_illegal:
       attacks: 8
-      n: 20
-      share: 0.4
+      n: 18
+      share: 0.444
     top|mid|secondary|H|full|tie_legal:
       attacks: 0
-      n: 11
+      n: 10
       share: 0.0
     top|mid|secondary|H|triad|tie_illegal:
       attacks: 8
-      n: 24
-      share: 0.333
+      n: 22
+      share: 0.364
     top|mid|secondary|H|triad|tie_legal:
       attacks: 0
-      n: 7
+      n: 6
       share: 0.0
     top|mid|secondary|R'|full|tie_illegal:
-      attacks: 8
-      n: 8
+      attacks: 6
+      n: 6
       share: 1.0
     top|mid|secondary|R'|full|tie_legal:
       attacks: 1
       n: 3
       share: 0.333
     top|mid|secondary|R'|triad|tie_illegal:
-      attacks: 8
-      n: 8
+      attacks: 6
+      n: 6
       share: 1.0
     top|mid|secondary|R'|triad|tie_legal:
       attacks: 1
@@ -641,10 +629,9 @@ fig13:
         tie_legal: 0.615
         rest: 0.385
     bass|mid|secondary|strong:
-      n: 12
+      n: 6
       shares:
-        tie_legal: 0.75
-        rest: 0.25
+        tie_legal: 1.0
     bass|mid|secondary|strong+window:
       n: 4
       shares:
@@ -656,7 +643,7 @@ fig13:
         suspension_legal: 0.154
         rest: 0.154
     bass|top|principal|strong:
-      n: 10
+      n: 4
       shares:
         tie_legal: 1.0
     bass|top|principal|strong+window:
@@ -687,11 +674,9 @@ fig13:
         tie_legal: 0.75
         neither: 0.25
     mid|top|secondary|strong:
-      n: 4
+      n: 1
       shares:
-        rest: 0.5
-        tie_legal: 0.25
-        held_into_new_chord_member: 0.25
+        tie_legal: 1.0
     mid|top|secondary|strong+window:
       n: 4
       shares:
@@ -707,10 +692,9 @@ fig13:
         tie_legal: 0.615
         rest: 0.385
     top|bass|principal|strong:
-      n: 8
+      n: 1
       shares:
-        rest: 0.625
-        tie_legal: 0.375
+        rest: 1.0
     top|bass|principal|strong+window:
       n: 4
       shares:
@@ -730,11 +714,10 @@ fig13:
         held_into_new_chord_member: 0.034
         neither: 0.034
     top|mid|secondary|strong:
-      n: 18
+      n: 4
       shares:
-        tie_legal: 0.5
-        rest: 0.333
-        suspension_legal: 0.167
+        rest: 0.75
+        tie_legal: 0.25
     top|mid|secondary|strong+window:
       n: 8
       shares:
@@ -804,51 +787,51 @@ fig13:
       cells_backed_off: 6
       cells:
         bass|attack:
-          n: 28
+          n: 26
           observed:
-            tie_legal: 0.464
-            attack: 0.321
-            rest: 0.214
+            tie_legal: 0.5
+            attack: 0.346
+            rest: 0.154
           used: bass|attack
-          used_n: 28
+          used_n: 26
           distribution:
-            tie_legal: 0.464
-            attack: 0.321
-            rest: 0.214
+            tie_legal: 0.5
+            attack: 0.346
+            rest: 0.154
           levels_dropped: 0
           chain:
           - level: bass|attack
-            n: 28
+            n: 26
             kept: true
           - level: bass
-            n: 62
+            n: 54
             kept: false
           - level: (all)
-            n: 219
+            n: 177
             kept: true
         bass|held_into_new_chord_member:
           n: 1
           observed:
             attack: 1.0
           used: (all)
-          used_n: 219
+          used_n: 177
           distribution:
-            attack: 0.484
-            tie_legal: 0.32
-            rest: 0.151
-            suspension_legal: 0.027
-            held_into_new_chord_member: 0.009
-            neither: 0.009
+            attack: 0.492
+            tie_legal: 0.333
+            rest: 0.141
+            suspension_legal: 0.017
+            neither: 0.011
+            held_into_new_chord_member: 0.006
           levels_dropped: 2
           chain:
           - level: bass|held_into_new_chord_member
             n: 1
             kept: false
           - level: bass
-            n: 62
+            n: 54
             kept: false
           - level: (all)
-            n: 219
+            n: 177
             kept: true
         bass|rest:
           n: 3
@@ -856,24 +839,24 @@ fig13:
             attack: 0.667
             rest: 0.333
           used: (all)
-          used_n: 219
+          used_n: 177
           distribution:
-            attack: 0.484
-            tie_legal: 0.32
-            rest: 0.151
-            suspension_legal: 0.027
-            held_into_new_chord_member: 0.009
-            neither: 0.009
+            attack: 0.492
+            tie_legal: 0.333
+            rest: 0.141
+            suspension_legal: 0.017
+            neither: 0.011
+            held_into_new_chord_member: 0.006
           levels_dropped: 2
           chain:
           - level: bass|rest
             n: 3
             kept: false
           - level: bass
-            n: 62
+            n: 54
             kept: false
           - level: (all)
-            n: 219
+            n: 177
             kept: true
         bass|suspension_legal:
           n: 3
@@ -881,101 +864,95 @@ fig13:
             attack: 0.667
             tie_legal: 0.333
           used: (all)
-          used_n: 219
+          used_n: 177
           distribution:
-            attack: 0.484
-            tie_legal: 0.32
-            rest: 0.151
-            suspension_legal: 0.027
-            held_into_new_chord_member: 0.009
-            neither: 0.009
+            attack: 0.492
+            tie_legal: 0.333
+            rest: 0.141
+            suspension_legal: 0.017
+            neither: 0.011
+            held_into_new_chord_member: 0.006
           levels_dropped: 2
           chain:
           - level: bass|suspension_legal
             n: 3
             kept: false
           - level: bass
-            n: 62
+            n: 54
             kept: false
           - level: (all)
-            n: 219
+            n: 177
             kept: true
         bass|tie_legal:
-          n: 27
+          n: 21
           observed:
-            attack: 0.704
-            tie_legal: 0.259
-            rest: 0.037
-          used: (all)
-          used_n: 219
+            attack: 0.81
+            tie_legal: 0.19
+          used: bass|tie_legal
+          used_n: 21
           distribution:
-            attack: 0.484
-            tie_legal: 0.32
-            rest: 0.151
-            suspension_legal: 0.027
-            held_into_new_chord_member: 0.009
-            neither: 0.009
-          levels_dropped: 2
+            attack: 0.81
+            tie_legal: 0.19
+          levels_dropped: 0
           chain:
           - level: bass|tie_legal
-            n: 27
-            kept: false
+            n: 21
+            kept: true
           - level: bass
-            n: 62
+            n: 54
             kept: false
           - level: (all)
-            n: 219
+            n: 177
             kept: true
         mid|attack:
-          n: 20
+          n: 17
           observed:
-            tie_legal: 0.4
-            attack: 0.35
-            rest: 0.2
-            held_into_new_chord_member: 0.05
+            tie_legal: 0.471
+            attack: 0.412
+            rest: 0.118
           used: (all)
-          used_n: 219
+          used_n: 177
           distribution:
-            attack: 0.484
-            tie_legal: 0.32
-            rest: 0.151
-            suspension_legal: 0.027
-            held_into_new_chord_member: 0.009
-            neither: 0.009
+            attack: 0.492
+            tie_legal: 0.333
+            rest: 0.141
+            suspension_legal: 0.017
+            neither: 0.011
+            held_into_new_chord_member: 0.006
           levels_dropped: 2
           chain:
           - level: mid|attack
-            n: 20
+            n: 17
             kept: false
           - level: mid
-            n: 24
+            n: 21
             kept: false
           - level: (all)
-            n: 219
+            n: 177
             kept: true
         mid|rest:
           n: 1
           observed:
             tie_legal: 1.0
           used: (all)
-          used_n: 219
+          used_n: 177
           distribution:
-            attack: 0.484
-            tie_legal: 0.32
-            rest: 0.151
-            suspension_legal: 0.027
-            held_into_new_chord_member: 0.009
-            neither: 0.009
+            attack: 0.492
+            tie_legal: 0.333
+            rest: 0.141
+            suspension_legal: 0.017
+            neither: 0.011
+            held_into_new_chord_member: 0.006
           levels_dropped: 2
           chain:
           - level: mid|rest
             n: 1
             kept: false
           - level: mid
-            n: 24
+            n: 21
             kept: false
           - level: (all)
-            n: 219
+            n: 177
             kept: true
         mid|tie_legal:
           n: 3
@@ -995,81 +972,82 @@ fig13:
             n: 3
             kept: true
           - level: mid
-            n: 24
+            n: 21
             kept: false
           - level: (all)
-            n: 219
+            n: 177
             kept: true
         top|attack:
-          n: 102
+          n: 78
           observed:
-            attack: 0.373
-            tie_legal: 0.373
-            rest: 0.186
-            suspension_legal: 0.059
-            held_into_new_chord_member: 0.01
-          used: top|attack
-          used_n: 102
+            tie_legal: 0.385
+            attack: 0.359
+            rest: 0.205
+            suspension_legal: 0.038
+            held_into_new_chord_member: 0.013
+          used: (all)
+          used_n: 177
           distribution:
-            attack: 0.373
-            tie_legal: 0.373
-            rest: 0.186
-            suspension_legal: 0.059
-            held_into_new_chord_member: 0.01
-          levels_dropped: 0
+            attack: 0.492
+            tie_legal: 0.333
+            rest: 0.141
+            suspension_legal: 0.017
+            neither: 0.011
+            held_into_new_chord_member: 0.006
+          levels_dropped: 2
           chain:
           - level: top|attack
-            n: 102
-            kept: true
+            n: 78
+            kept: false
           - level: top
-            n: 133
+            n: 102
             kept: false
           - level: (all)
-            n: 219
+            n: 177
             kept: true
         top|rest:
-          n: 17
+          n: 13
           observed:
-            attack: 0.882
-            rest: 0.118
+            attack: 0.846
+            rest: 0.154
           used: top|rest
-          used_n: 17
+          used_n: 13
           distribution:
-            attack: 0.882
-            rest: 0.118
+            attack: 0.846
+            rest: 0.154
           levels_dropped: 0
           chain:
           - level: top|rest
-            n: 17
+            n: 13
             kept: true
           - level: top
-            n: 133
+            n: 102
             kept: false
           - level: (all)
-            n: 219
+            n: 177
             kept: true
         top|tie_legal:
-          n: 14
+          n: 11
           observed:
-            attack: 0.857
-            neither: 0.071
-            tie_legal: 0.071
+            attack: 0.818
+            neither: 0.091
+            tie_legal: 0.091
           used: top|tie_legal
-          used_n: 14
+          used_n: 11
           distribution:
-            attack: 0.857
-            neither: 0.071
-            tie_legal: 0.071
+            attack: 0.818
+            neither: 0.091
+            tie_legal: 0.091
           levels_dropped: 0
           chain:
           - level: top|tie_legal
-            n: 14
+            n: 11
             kept: true
           - level: top
-            n: 133
+            n: 102
             kept: false
           - level: (all)
-            n: 219
+            n: 177
             kept: true
     given_previous_holders:
       rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
@@ -1077,56 +1055,53 @@ fig13:
       variables:
       - runner_seat
       - condition
-      cells_backed_off: 9
+      cells_backed_off: 8
       cells:
         bass|both:
-          n: 5
+          n: 3
           observed:
-            rest: 0.4
-            tie_legal: 0.4
-            attack: 0.2
+            attack: 0.333
+            rest: 0.333
+            tie_legal: 0.333
           used: (all)
-          used_n: 113
+          used_n: 85
           distribution:
-            attack: 0.522
-            tie_legal: 0.301
-            rest: 0.159
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
+            attack: 0.506
+            tie_legal: 0.329
+            rest: 0.153
+            suspension_legal: 0.012
           levels_dropped: 2
           chain:
           - level: bass|both
-            n: 5
+            n: 3
             kept: false
           - level: bass
-            n: 27
+            n: 23
             kept: false
           - level: (all)
-            n: 113
+            n: 85
             kept: true
         bass|neither:
-          n: 6
+          n: 4
           observed:
-            attack: 0.667
-            rest: 0.333
+            attack: 1.0
           used: (all)
-          used_n: 113
+          used_n: 85
           distribution:
-            attack: 0.522
-            tie_legal: 0.301
-            rest: 0.159
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
+            attack: 0.506
+            tie_legal: 0.329
+            rest: 0.153
+            suspension_legal: 0.012
           levels_dropped: 2
           chain:
           - level: bass|neither
-            n: 6
+            n: 4
             kept: false
           - level: bass
-            n: 27
+            n: 23
             kept: false
           - level: (all)
-            n: 113
+            n: 85
             kept: true
         bass|principal:
           n: 10
@@ -1135,23 +1110,22 @@ fig13:
             tie_legal: 0.3
             rest: 0.1
           used: (all)
-          used_n: 113
+          used_n: 85
           distribution:
-            attack: 0.522
-            tie_legal: 0.301
-            rest: 0.159
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
+            attack: 0.506
+            tie_legal: 0.329
+            rest: 0.153
+            suspension_legal: 0.012
           levels_dropped: 2
           chain:
           - level: bass|principal
             n: 10
             kept: false
           - level: bass
-            n: 27
+            n: 23
             kept: false
           - level: (all)
-            n: 113
+            n: 85
             kept: true
         bass|secondary:
           n: 6
@@ -1159,165 +1133,158 @@ fig13:
             attack: 0.833
             tie_legal: 0.167
           used: (all)
-          used_n: 113
+          used_n: 85
           distribution:
-            attack: 0.522
-            tie_legal: 0.301
-            rest: 0.159
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
+            attack: 0.506
+            tie_legal: 0.329
+            rest: 0.153
+            suspension_legal: 0.012
           levels_dropped: 2
           chain:
           - level: bass|secondary
             n: 6
             kept: false
           - level: bass
-            n: 27
+            n: 23
             kept: false
           - level: (all)
-            n: 113
+            n: 85
             kept: true
         mid|neither:
-          n: 4
+          n: 3
           observed:
-            attack: 0.5
-            held_into_new_chord_member: 0.25
-            rest: 0.25
+            attack: 0.667
+            rest: 0.333
           used: mid|neither
-          used_n: 4
+          used_n: 3
           distribution:
-            attack: 0.5
-            held_into_new_chord_member: 0.25
-            rest: 0.25
+            attack: 0.667
+            rest: 0.333
           levels_dropped: 0
           chain:
           - level: mid|neither
-            n: 4
+            n: 3
             kept: true
           - level: mid
-            n: 9
-            kept: true
+            n: 8
+            kept: false
           - level: (all)
-            n: 113
+            n: 85
             kept: true
         mid|principal:
           n: 1
           observed:
             tie_legal: 1.0
-          used: mid
-          used_n: 9
+          used: (all)
+          used_n: 85
           distribution:
-            tie_legal: 0.556
-            attack: 0.222
-            held_into_new_chord_member: 0.111
-            rest: 0.111
-          levels_dropped: 1
+            attack: 0.506
+            tie_legal: 0.329
+            rest: 0.153
+            suspension_legal: 0.012
+          levels_dropped: 2
           chain:
           - level: mid|principal
             n: 1
             kept: false
           - level: mid
-            n: 9
-            kept: true
+            n: 8
+            kept: false
           - level: (all)
-            n: 113
+            n: 85
             kept: true
         mid|secondary:
           n: 4
           observed:
             tie_legal: 1.0
-          used: mid
-          used_n: 9
+          used: (all)
+          used_n: 85
           distribution:
-            tie_legal: 0.556
-            attack: 0.222
-            held_into_new_chord_member: 0.111
-            rest: 0.111
-          levels_dropped: 1
+            attack: 0.506
+            tie_legal: 0.329
+            rest: 0.153
+            suspension_legal: 0.012
+          levels_dropped: 2
           chain:
           - level: mid|secondary
             n: 4
             kept: false
           - level: mid
-            n: 9
-            kept: true
+            n: 8
+            kept: false
           - level: (all)
-            n: 113
+            n: 85
             kept: true
         top|neither:
-          n: 45
+          n: 30
           observed:
-            attack: 0.578
-            tie_legal: 0.222
-            rest: 0.178
-            suspension_legal: 0.022
+            attack: 0.533
+            tie_legal: 0.267
+            rest: 0.2
           used: (all)
-          used_n: 113
+          used_n: 85
           distribution:
-            attack: 0.522
-            tie_legal: 0.301
-            rest: 0.159
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
+            attack: 0.506
+            tie_legal: 0.329
+            rest: 0.153
+            suspension_legal: 0.012
           levels_dropped: 2
           chain:
           - level: top|neither
-            n: 45
+            n: 30
             kept: false
           - level: top
-            n: 77
+            n: 54
             kept: false
           - level: (all)
-            n: 113
+            n: 85
             kept: true
         top|principal:
-          n: 6
+          n: 5
           observed:
-            attack: 0.833
-            tie_legal: 0.167
-          used: (all)
-          used_n: 113
+            attack: 0.6
+            suspension_legal: 0.2
+            tie_legal: 0.2
+          used: top|principal
+          used_n: 5
           distribution:
-            attack: 0.522
-            tie_legal: 0.301
-            rest: 0.159
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
-          levels_dropped: 2
+            attack: 0.6
+            suspension_legal: 0.2
+            tie_legal: 0.2
+          levels_dropped: 0
           chain:
           - level: top|principal
-            n: 6
-            kept: false
+            n: 5
+            kept: true
           - level: top
-            n: 77
+            n: 54
             kept: false
           - level: (all)
-            n: 113
+            n: 85
             kept: true
         top|secondary:
-          n: 26
+          n: 19
           observed:
-            tie_legal: 0.462
-            attack: 0.385
-            rest: 0.154
+            tie_legal: 0.474
+            attack: 0.316
+            rest: 0.211
           used: (all)
-          used_n: 113
+          used_n: 85
           distribution:
-            attack: 0.522
-            tie_legal: 0.301
-            rest: 0.159
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
+            attack: 0.506
+            tie_legal: 0.329
+            rest: 0.153
+            suspension_legal: 0.012
           levels_dropped: 2
           chain:
           - level: top|secondary
-            n: 26
+            n: 19
             kept: false
           - level: top
-            n: 77
+            n: 54
             kept: false
           - level: (all)
-            n: 113
+            n: 85
             kept: true
   attack_given_tie_legality_backed_off:
     rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
@@ -1330,58 +1297,31 @@ fig13:
     cells_backed_off: 32
     cells:
       tie_illegal|bass|mid|C:
-        n: 26
+        n: 24
         observed:
-          attack: 0.808
-          no_attack: 0.192
+          attack: 0.875
+          no_attack: 0.125
         used: tie_illegal
-        used_n: 326
+        used_n: 262
         distribution:
-          attack: 0.791
-          no_attack: 0.209
+          attack: 0.802
+          no_attack: 0.198
         levels_dropped: 3
         chain:
         - level: tie_illegal|bass|mid|C
-          n: 26
+          n: 24
           kept: false
         - level: tie_illegal|bass|mid
-          n: 37
+          n: 32
           kept: false
         - level: tie_illegal|bass
-          n: 77
+          n: 70
           kept: false
         - level: tie_illegal
-          n: 326
+          n: 262
           kept: true
         - level: (all)
-          n: 466
-          kept: true
-      tie_illegal|bass|mid|H:
-        n: 3
-        observed:
-          attack: 0.667
-          no_attack: 0.333
-        used: tie_illegal
-        used_n: 326
-        distribution:
-          attack: 0.791
-          no_attack: 0.209
-        levels_dropped: 3
-        chain:
-        - level: tie_illegal|bass|mid|H
-          n: 3
-          kept: false
-        - level: tie_illegal|bass|mid
-          n: 37
-          kept: false
-        - level: tie_illegal|bass
-          n: 77
-          kept: false
-        - level: tie_illegal
-          n: 326
-          kept: true
-        - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_illegal|bass|mid|R':
         n: 8
@@ -1389,79 +1329,79 @@ fig13:
           attack: 0.75
           no_attack: 0.25
         used: tie_illegal
-        used_n: 326
+        used_n: 262
         distribution:
-          attack: 0.791
-          no_attack: 0.209
+          attack: 0.802
+          no_attack: 0.198
         levels_dropped: 3
         chain:
         - level: tie_illegal|bass|mid|R'
           n: 8
           kept: false
         - level: tie_illegal|bass|mid
-          n: 37
+          n: 32
           kept: false
         - level: tie_illegal|bass
-          n: 77
+          n: 70
           kept: false
         - level: tie_illegal
-          n: 326
+          n: 262
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_illegal|bass|top|C:
-        n: 30
+        n: 28
         observed:
-          attack: 0.833
-          no_attack: 0.167
+          attack: 0.821
+          no_attack: 0.179
         used: tie_illegal
-        used_n: 326
+        used_n: 262
         distribution:
-          attack: 0.791
-          no_attack: 0.209
+          attack: 0.802
+          no_attack: 0.198
         levels_dropped: 3
         chain:
         - level: tie_illegal|bass|top|C
-          n: 30
+          n: 28
           kept: false
         - level: tie_illegal|bass|top
-          n: 40
+          n: 38
           kept: false
         - level: tie_illegal|bass
-          n: 77
+          n: 70
           kept: false
         - level: tie_illegal
-          n: 326
+          n: 262
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_illegal|bass|top|H:
         n: 4
         observed:
           attack: 1.0
         used: tie_illegal
-        used_n: 326
+        used_n: 262
         distribution:
-          attack: 0.791
-          no_attack: 0.209
+          attack: 0.802
+          no_attack: 0.198
         levels_dropped: 3
         chain:
         - level: tie_illegal|bass|top|H
           n: 4
           kept: false
         - level: tie_illegal|bass|top
-          n: 40
+          n: 38
           kept: false
         - level: tie_illegal|bass
-          n: 77
+          n: 70
           kept: false
         - level: tie_illegal
-          n: 326
+          n: 262
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_illegal|bass|top|R':
         n: 6
@@ -1469,52 +1409,52 @@ fig13:
           attack: 0.667
           no_attack: 0.333
         used: tie_illegal
-        used_n: 326
+        used_n: 262
         distribution:
-          attack: 0.791
-          no_attack: 0.209
+          attack: 0.802
+          no_attack: 0.198
         levels_dropped: 3
         chain:
         - level: tie_illegal|bass|top|R'
           n: 6
           kept: false
         - level: tie_illegal|bass|top
-          n: 40
+          n: 38
           kept: false
         - level: tie_illegal|bass
-          n: 77
+          n: 70
           kept: false
         - level: tie_illegal
-          n: 326
+          n: 262
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_illegal|mid|bass|C:
-        n: 15
+        n: 12
         observed:
           attack: 1.0
         used: tie_illegal
-        used_n: 326
+        used_n: 262
         distribution:
-          attack: 0.791
-          no_attack: 0.209
+          attack: 0.802
+          no_attack: 0.198
         levels_dropped: 3
         chain:
         - level: tie_illegal|mid|bass|C
-          n: 15
+          n: 12
           kept: false
         - level: tie_illegal|mid|bass
-          n: 21
+          n: 18
           kept: false
         - level: tie_illegal|mid
-          n: 33
+          n: 27
           kept: false
         - level: tie_illegal
-          n: 326
+          n: 262
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_illegal|mid|bass|H:
         n: 5
@@ -1522,160 +1462,159 @@ fig13:
           attack: 0.8
           no_attack: 0.2
         used: tie_illegal
-        used_n: 326
+        used_n: 262
         distribution:
-          attack: 0.791
-          no_attack: 0.209
+          attack: 0.802
+          no_attack: 0.198
         levels_dropped: 3
         chain:
         - level: tie_illegal|mid|bass|H
           n: 5
           kept: false
         - level: tie_illegal|mid|bass
-          n: 21
+          n: 18
           kept: false
         - level: tie_illegal|mid
-          n: 33
+          n: 27
           kept: false
         - level: tie_illegal
-          n: 326
+          n: 262
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_illegal|mid|bass|R':
         n: 1
         observed:
           attack: 1.0
         used: tie_illegal
-        used_n: 326
+        used_n: 262
         distribution:
-          attack: 0.791
-          no_attack: 0.209
+          attack: 0.802
+          no_attack: 0.198
         levels_dropped: 3
         chain:
         - level: tie_illegal|mid|bass|R'
           n: 1
           kept: false
         - level: tie_illegal|mid|bass
-          n: 21
+          n: 18
           kept: false
         - level: tie_illegal|mid
-          n: 33
+          n: 27
           kept: false
         - level: tie_illegal
-          n: 326
+          n: 262
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_illegal|mid|top|C:
-        n: 6
+        n: 5
         observed:
-          no_attack: 0.667
-          attack: 0.333
-        used: tie_illegal|mid|top
-        used_n: 12
+          no_attack: 0.6
+          attack: 0.4
+        used: tie_illegal
+        used_n: 262
         distribution:
-          attack: 0.5
-          no_attack: 0.5
-        levels_dropped: 1
+          attack: 0.802
+          no_attack: 0.198
+        levels_dropped: 3
         chain:
         - level: tie_illegal|mid|top|C
-          n: 6
+          n: 5
           kept: false
         - level: tie_illegal|mid|top
-          n: 12
-          kept: true
+          n: 9
+          kept: false
         - level: tie_illegal|mid
-          n: 33
+          n: 27
           kept: false
         - level: tie_illegal
-          n: 326
+          n: 262
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_illegal|mid|top|H:
-        n: 6
+        n: 4
         observed:
-          attack: 0.667
-          no_attack: 0.333
-        used: tie_illegal|mid|top
-        used_n: 12
+          attack: 1.0
+        used: tie_illegal
+        used_n: 262
         distribution:
-          attack: 0.5
-          no_attack: 0.5
-        levels_dropped: 1
+          attack: 0.802
+          no_attack: 0.198
+        levels_dropped: 3
         chain:
         - level: tie_illegal|mid|top|H
-          n: 6
+          n: 4
           kept: false
         - level: tie_illegal|mid|top
-          n: 12
-          kept: true
+          n: 9
+          kept: false
         - level: tie_illegal|mid
-          n: 33
+          n: 27
           kept: false
         - level: tie_illegal
-          n: 326
+          n: 262
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_illegal|top|bass|C:
-        n: 100
+        n: 76
         observed:
-          attack: 0.9
-          no_attack: 0.1
+          attack: 0.895
+          no_attack: 0.105
         used: tie_illegal|top|bass
-        used_n: 127
+        used_n: 99
         distribution:
-          attack: 0.866
-          no_attack: 0.134
+          attack: 0.869
+          no_attack: 0.131
         levels_dropped: 1
         chain:
         - level: tie_illegal|top|bass|C
-          n: 100
+          n: 76
           kept: false
         - level: tie_illegal|top|bass
-          n: 127
+          n: 99
           kept: true
         - level: tie_illegal|top
-          n: 216
+          n: 165
           kept: false
         - level: tie_illegal
-          n: 326
+          n: 262
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_illegal|top|bass|H:
-        n: 17
+        n: 13
         observed:
-          attack: 0.765
-          no_attack: 0.235
+          attack: 0.846
+          no_attack: 0.154
         used: tie_illegal|top|bass
-        used_n: 127
+        used_n: 99
         distribution:
-          attack: 0.866
-          no_attack: 0.134
+          attack: 0.869
+          no_attack: 0.131
         levels_dropped: 1
         chain:
         - level: tie_illegal|top|bass|H
-          n: 17
+          n: 13
           kept: false
         - level: tie_illegal|top|bass
-          n: 127
+          n: 99
           kept: true
         - level: tie_illegal|top
-          n: 216
+          n: 165
           kept: false
         - level: tie_illegal
-          n: 326
+          n: 262
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_illegal|top|bass|R':
         n: 10
@@ -1683,159 +1622,159 @@ fig13:
           attack: 0.7
           no_attack: 0.3
         used: tie_illegal|top|bass
-        used_n: 127
+        used_n: 99
         distribution:
-          attack: 0.866
-          no_attack: 0.134
+          attack: 0.869
+          no_attack: 0.131
         levels_dropped: 1
         chain:
         - level: tie_illegal|top|bass|R'
           n: 10
           kept: false
         - level: tie_illegal|top|bass
-          n: 127
+          n: 99
           kept: true
         - level: tie_illegal|top
-          n: 216
+          n: 165
           kept: false
         - level: tie_illegal
-          n: 326
+          n: 262
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_illegal|top|mid|C:
-        n: 61
+        n: 42
         observed:
-          attack: 0.721
-          no_attack: 0.279
+          attack: 0.69
+          no_attack: 0.31
         used: tie_illegal|top|mid
-        used_n: 89
+        used_n: 66
         distribution:
-          attack: 0.674
-          no_attack: 0.326
+          attack: 0.652
+          no_attack: 0.348
         levels_dropped: 1
         chain:
         - level: tie_illegal|top|mid|C
-          n: 61
+          n: 42
           kept: false
         - level: tie_illegal|top|mid
-          n: 89
+          n: 66
           kept: true
         - level: tie_illegal|top
-          n: 216
+          n: 165
           kept: false
         - level: tie_illegal
-          n: 326
+          n: 262
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_illegal|top|mid|H:
-        n: 20
+        n: 18
         observed:
-          no_attack: 0.6
-          attack: 0.4
-        used: tie_illegal|top|mid|H
-        used_n: 20
+          no_attack: 0.556
+          attack: 0.444
+        used: tie_illegal|top|mid
+        used_n: 66
         distribution:
-          no_attack: 0.6
-          attack: 0.4
-        levels_dropped: 0
+          attack: 0.652
+          no_attack: 0.348
+        levels_dropped: 1
         chain:
         - level: tie_illegal|top|mid|H
-          n: 20
-          kept: true
+          n: 18
+          kept: false
         - level: tie_illegal|top|mid
-          n: 89
+          n: 66
           kept: true
         - level: tie_illegal|top
-          n: 216
+          n: 165
           kept: false
         - level: tie_illegal
-          n: 326
+          n: 262
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_illegal|top|mid|R':
-        n: 8
+        n: 6
         observed:
           attack: 1.0
         used: tie_illegal|top|mid
-        used_n: 89
+        used_n: 66
         distribution:
-          attack: 0.674
-          no_attack: 0.326
+          attack: 0.652
+          no_attack: 0.348
         levels_dropped: 1
         chain:
         - level: tie_illegal|top|mid|R'
-          n: 8
+          n: 6
           kept: false
         - level: tie_illegal|top|mid
-          n: 89
+          n: 66
           kept: true
         - level: tie_illegal|top
-          n: 216
+          n: 165
           kept: false
         - level: tie_illegal
-          n: 326
+          n: 262
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_legal|bass|mid|C:
-        n: 18
+        n: 17
         observed:
-          no_attack: 0.778
-          attack: 0.222
+          no_attack: 0.765
+          attack: 0.235
         used: tie_legal
-        used_n: 140
+        used_n: 120
         distribution:
-          no_attack: 0.821
-          attack: 0.179
+          no_attack: 0.792
+          attack: 0.208
         levels_dropped: 3
         chain:
         - level: tie_legal|bass|mid|C
-          n: 18
+          n: 17
           kept: false
         - level: tie_legal|bass|mid
-          n: 26
+          n: 23
           kept: false
         - level: tie_legal|bass
-          n: 57
+          n: 48
           kept: false
         - level: tie_legal
-          n: 140
+          n: 120
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_legal|bass|mid|H:
-        n: 4
+        n: 2
         observed:
           no_attack: 1.0
         used: tie_legal
-        used_n: 140
+        used_n: 120
         distribution:
-          no_attack: 0.821
-          attack: 0.179
+          no_attack: 0.792
+          attack: 0.208
         levels_dropped: 3
         chain:
         - level: tie_legal|bass|mid|H
-          n: 4
+          n: 2
           kept: false
         - level: tie_legal|bass|mid
-          n: 26
+          n: 23
           kept: false
         - level: tie_legal|bass
-          n: 57
+          n: 48
           kept: false
         - level: tie_legal
-          n: 140
+          n: 120
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_legal|bass|mid|R':
         n: 4
@@ -1843,107 +1782,107 @@ fig13:
           no_attack: 0.75
           attack: 0.25
         used: tie_legal
-        used_n: 140
+        used_n: 120
         distribution:
-          no_attack: 0.821
-          attack: 0.179
+          no_attack: 0.792
+          attack: 0.208
         levels_dropped: 3
         chain:
         - level: tie_legal|bass|mid|R'
           n: 4
           kept: false
         - level: tie_legal|bass|mid
-          n: 26
+          n: 23
           kept: false
         - level: tie_legal|bass
-          n: 57
+          n: 48
           kept: false
         - level: tie_legal
-          n: 140
+          n: 120
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_legal|bass|top|C:
-        n: 18
+        n: 16
         observed:
-          no_attack: 0.889
-          attack: 0.111
+          no_attack: 0.875
+          attack: 0.125
         used: tie_legal
-        used_n: 140
+        used_n: 120
         distribution:
-          no_attack: 0.821
-          attack: 0.179
+          no_attack: 0.792
+          attack: 0.208
         levels_dropped: 3
         chain:
         - level: tie_legal|bass|top|C
-          n: 18
+          n: 16
           kept: false
         - level: tie_legal|bass|top
-          n: 31
+          n: 25
           kept: false
         - level: tie_legal|bass
-          n: 57
+          n: 48
           kept: false
         - level: tie_legal
-          n: 140
+          n: 120
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_legal|bass|top|H:
-        n: 4
+        n: 3
         observed:
-          no_attack: 0.75
-          attack: 0.25
+          no_attack: 0.667
+          attack: 0.333
         used: tie_legal
-        used_n: 140
+        used_n: 120
         distribution:
-          no_attack: 0.821
-          attack: 0.179
+          no_attack: 0.792
+          attack: 0.208
         levels_dropped: 3
         chain:
         - level: tie_legal|bass|top|H
-          n: 4
+          n: 3
           kept: false
         - level: tie_legal|bass|top
-          n: 31
+          n: 25
           kept: false
         - level: tie_legal|bass
-          n: 57
+          n: 48
           kept: false
         - level: tie_legal
-          n: 140
+          n: 120
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_legal|bass|top|R':
-        n: 9
+        n: 6
         observed:
-          no_attack: 0.889
-          attack: 0.111
+          no_attack: 0.833
+          attack: 0.167
         used: tie_legal
-        used_n: 140
+        used_n: 120
         distribution:
-          no_attack: 0.821
-          attack: 0.179
+          no_attack: 0.792
+          attack: 0.208
         levels_dropped: 3
         chain:
         - level: tie_legal|bass|top|R'
-          n: 9
+          n: 6
           kept: false
         - level: tie_legal|bass|top
-          n: 31
+          n: 25
           kept: false
         - level: tie_legal|bass
-          n: 57
+          n: 48
           kept: false
         - level: tie_legal
-          n: 140
+          n: 120
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_legal|mid|bass|C:
         n: 3
@@ -1951,10 +1890,10 @@ fig13:
           no_attack: 0.667
           attack: 0.333
         used: tie_legal
-        used_n: 140
+        used_n: 120
         distribution:
-          no_attack: 0.821
-          attack: 0.179
+          no_attack: 0.792
+          attack: 0.208
         levels_dropped: 3
         chain:
         - level: tie_legal|mid|bass|C
@@ -1967,20 +1906,20 @@ fig13:
           n: 16
           kept: false
         - level: tie_legal
-          n: 140
+          n: 120
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_legal|mid|bass|H:
         n: 1
         observed:
           no_attack: 1.0
         used: tie_legal
-        used_n: 140
+        used_n: 120
         distribution:
-          no_attack: 0.821
-          attack: 0.179
+          no_attack: 0.792
+          attack: 0.208
         levels_dropped: 3
         chain:
         - level: tie_legal|mid|bass|H
@@ -1993,10 +1932,10 @@ fig13:
           n: 16
           kept: false
         - level: tie_legal
-          n: 140
+          n: 120
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_legal|mid|top|C:
         n: 3
@@ -2004,10 +1943,10 @@ fig13:
           no_attack: 0.667
           attack: 0.333
         used: tie_legal
-        used_n: 140
+        used_n: 120
         distribution:
-          no_attack: 0.821
-          attack: 0.179
+          no_attack: 0.792
+          attack: 0.208
         levels_dropped: 3
         chain:
         - level: tie_legal|mid|top|C
@@ -2020,20 +1959,20 @@ fig13:
           n: 16
           kept: false
         - level: tie_legal
-          n: 140
+          n: 120
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_legal|mid|top|H:
         n: 8
         observed:
           no_attack: 1.0
         used: tie_legal
-        used_n: 140
+        used_n: 120
         distribution:
-          no_attack: 0.821
-          attack: 0.179
+          no_attack: 0.792
+          attack: 0.208
         levels_dropped: 3
         chain:
         - level: tie_legal|mid|top|H
@@ -2046,10 +1985,10 @@ fig13:
           n: 16
           kept: false
         - level: tie_legal
-          n: 140
+          n: 120
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_legal|mid|top|R':
         n: 1
@@ -2071,10 +2010,10 @@ fig13:
           n: 16
           kept: false
         - level: tie_legal
-          n: 140
+          n: 120
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_legal|top|bass|C:
         n: 12
@@ -2082,132 +2021,132 @@ fig13:
           attack: 0.5
           no_attack: 0.5
         used: tie_legal
-        used_n: 140
+        used_n: 120
         distribution:
-          no_attack: 0.821
-          attack: 0.179
+          no_attack: 0.792
+          attack: 0.208
         levels_dropped: 3
         chain:
         - level: tie_legal|top|bass|C
           n: 12
           kept: false
         - level: tie_legal|top|bass
-          n: 23
+          n: 20
           kept: false
         - level: tie_legal|top
-          n: 67
+          n: 56
           kept: false
         - level: tie_legal
-          n: 140
+          n: 120
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_legal|top|bass|H:
-        n: 10
+        n: 7
         observed:
-          no_attack: 0.8
-          attack: 0.2
+          no_attack: 0.714
+          attack: 0.286
         used: tie_legal
-        used_n: 140
+        used_n: 120
         distribution:
-          no_attack: 0.821
-          attack: 0.179
+          no_attack: 0.792
+          attack: 0.208
         levels_dropped: 3
         chain:
         - level: tie_legal|top|bass|H
-          n: 10
+          n: 7
           kept: false
         - level: tie_legal|top|bass
-          n: 23
+          n: 20
           kept: false
         - level: tie_legal|top
-          n: 67
+          n: 56
           kept: false
         - level: tie_legal
-          n: 140
+          n: 120
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_legal|top|bass|R':
         n: 1
         observed:
           no_attack: 1.0
         used: tie_legal
-        used_n: 140
+        used_n: 120
         distribution:
-          no_attack: 0.821
-          attack: 0.179
+          no_attack: 0.792
+          attack: 0.208
         levels_dropped: 3
         chain:
         - level: tie_legal|top|bass|R'
           n: 1
           kept: false
         - level: tie_legal|top|bass
-          n: 23
+          n: 20
           kept: false
         - level: tie_legal|top
-          n: 67
+          n: 56
           kept: false
         - level: tie_legal
-          n: 140
+          n: 120
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_legal|top|mid|C:
-        n: 30
+        n: 23
         observed:
-          no_attack: 0.867
-          attack: 0.133
+          no_attack: 0.826
+          attack: 0.174
         used: tie_legal
-        used_n: 140
+        used_n: 120
         distribution:
-          no_attack: 0.821
-          attack: 0.179
+          no_attack: 0.792
+          attack: 0.208
         levels_dropped: 3
         chain:
         - level: tie_legal|top|mid|C
-          n: 30
+          n: 23
           kept: false
         - level: tie_legal|top|mid
-          n: 44
+          n: 36
           kept: false
         - level: tie_legal|top
-          n: 67
+          n: 56
           kept: false
         - level: tie_legal
-          n: 140
+          n: 120
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_legal|top|mid|H:
-        n: 11
+        n: 10
         observed:
           no_attack: 1.0
         used: tie_legal
-        used_n: 140
+        used_n: 120
         distribution:
-          no_attack: 0.821
-          attack: 0.179
+          no_attack: 0.792
+          attack: 0.208
         levels_dropped: 3
         chain:
         - level: tie_legal|top|mid|H
-          n: 11
+          n: 10
           kept: false
         - level: tie_legal|top|mid
-          n: 44
+          n: 36
           kept: false
         - level: tie_legal|top
-          n: 67
+          n: 56
           kept: false
         - level: tie_legal
-          n: 140
+          n: 120
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
       tie_legal|top|mid|R':
         n: 3
@@ -2215,26 +2154,26 @@ fig13:
           no_attack: 0.667
           attack: 0.333
         used: tie_legal
-        used_n: 140
+        used_n: 120
         distribution:
-          no_attack: 0.821
-          attack: 0.179
+          no_attack: 0.792
+          attack: 0.208
         levels_dropped: 3
         chain:
         - level: tie_legal|top|mid|R'
           n: 3
           kept: false
         - level: tie_legal|top|mid
-          n: 44
+          n: 36
           kept: false
         - level: tie_legal|top
-          n: 67
+          n: 56
           kept: false
         - level: tie_legal
-          n: 140
+          n: 120
           kept: true
         - level: (all)
-          n: 466
+          n: 382
           kept: true
 fig13_no_0405:
   after_last_live_window_start_state_pooled:
@@ -2252,9 +2191,9 @@ fig13_no_0405:
       n: 42
       share: 0.524
     bass|mid|secondary|ALL|strong:
-      attacks: 9
-      n: 25
-      share: 0.36
+      attacks: 5
+      n: 13
+      share: 0.385
     bass|mid|secondary|ALL|strong+window:
       attacks: 22
       n: 28
@@ -2268,9 +2207,9 @@ fig13_no_0405:
       n: 29
       share: 0.586
     bass|mid|secondary|C|strong:
-      attacks: 6
-      n: 16
-      share: 0.375
+      attacks: 5
+      n: 11
+      share: 0.455
     bass|mid|secondary|C|strong+window:
       attacks: 16
       n: 22
@@ -2283,10 +2222,6 @@ fig13_no_0405:
       attacks: 2
       n: 7
       share: 0.286
-    bass|mid|secondary|H|strong:
-      attacks: 2
-      n: 6
-      share: 0.333
     bass|mid|secondary|H|window:
       attacks: 1
       n: 2
@@ -2296,9 +2231,9 @@ fig13_no_0405:
       n: 6
       share: 0.5
     bass|mid|secondary|R'|strong:
-      attacks: 1
-      n: 3
-      share: 0.333
+      attacks: 0
+      n: 2
+      share: 0.0
     bass|mid|secondary|R'|strong+window:
       attacks: 6
       n: 6
@@ -2308,9 +2243,9 @@ fig13_no_0405:
       n: 47
       share: 0.638
     bass|top|principal|ALL|strong:
-      attacks: 13
-      n: 24
-      share: 0.542
+      attacks: 9
+      n: 13
+      share: 0.692
     bass|top|principal|ALL|strong+window:
       attacks: 13
       n: 28
@@ -2324,9 +2259,9 @@ fig13_no_0405:
       n: 30
       share: 0.633
     bass|top|principal|C|strong:
-      attacks: 13
-      n: 19
-      share: 0.684
+      attacks: 9
+      n: 13
+      share: 0.692
     bass|top|principal|C|strong+window:
       attacks: 10
       n: 19
@@ -2339,10 +2274,6 @@ fig13_no_0405:
       attacks: 4
       n: 4
       share: 1.0
-    bass|top|principal|H|strong:
-      attacks: 0
-      n: 2
-      share: 0.0
     bass|top|principal|H|strong+window:
       attacks: 2
       n: 4
@@ -2351,10 +2282,6 @@ fig13_no_0405:
       attacks: 7
       n: 13
       share: 0.538
-    bass|top|principal|R'|strong:
-      attacks: 0
-      n: 3
-      share: 0.0
     bass|top|principal|R'|strong+window:
       attacks: 1
       n: 5
@@ -2368,9 +2295,9 @@ fig13_no_0405:
       n: 11
       share: 0.818
     mid|bass|principal|ALL|strong:
-      attacks: 11
-      n: 15
-      share: 0.733
+      attacks: 5
+      n: 7
+      share: 0.714
     mid|bass|principal|ALL|strong+window:
       attacks: 9
       n: 11
@@ -2384,8 +2311,8 @@ fig13_no_0405:
       n: 8
       share: 0.875
     mid|bass|principal|C|strong:
-      attacks: 10
-      n: 10
+      attacks: 4
+      n: 4
       share: 1.0
     mid|bass|principal|C|strong+window:
       attacks: 7
@@ -2401,7 +2328,7 @@ fig13_no_0405:
       share: 0.5
     mid|bass|principal|H|strong:
       attacks: 0
-      n: 4
+      n: 2
       share: 0.0
     mid|bass|principal|H|strong+window:
       attacks: 1
@@ -2425,8 +2352,8 @@ fig13_no_0405:
       share: 0.5
     mid|top|secondary|ALL|strong:
       attacks: 3
-      n: 15
-      share: 0.2
+      n: 7
+      share: 0.429
     mid|top|secondary|ALL|strong+window:
       attacks: 5
       n: 10
@@ -2441,7 +2368,7 @@ fig13_no_0405:
       share: 0.6
     mid|top|secondary|C|strong:
       attacks: 0
-      n: 4
+      n: 1
       share: 0.0
     mid|top|secondary|C|strong+window:
       attacks: 1
@@ -2453,8 +2380,8 @@ fig13_no_0405:
       share: 0.25
     mid|top|secondary|H|strong:
       attacks: 3
-      n: 11
-      share: 0.273
+      n: 6
+      share: 0.5
     mid|top|secondary|H|strong+window:
       attacks: 3
       n: 4
@@ -2476,9 +2403,9 @@ fig13_no_0405:
       n: 101
       share: 0.832
     top|bass|principal|ALL|strong:
-      attacks: 52
-      n: 69
-      share: 0.754
+      attacks: 19
+      n: 22
+      share: 0.864
     top|bass|principal|ALL|strong+window:
       attacks: 26
       n: 33
@@ -2492,9 +2419,9 @@ fig13_no_0405:
       n: 82
       share: 0.878
     top|bass|principal|C|strong:
-      attacks: 44
-      n: 51
-      share: 0.863
+      attacks: 15
+      n: 17
+      share: 0.882
     top|bass|principal|C|strong+window:
       attacks: 21
       n: 23
@@ -2508,9 +2435,9 @@ fig13_no_0405:
       n: 12
       share: 0.75
     top|bass|principal|H|strong:
-      attacks: 3
-      n: 12
-      share: 0.25
+      attacks: 1
+      n: 2
+      share: 0.5
     top|bass|principal|H|strong+window:
       attacks: 4
       n: 7
@@ -2524,9 +2451,9 @@ fig13_no_0405:
       n: 7
       share: 0.429
     top|bass|principal|R'|strong:
-      attacks: 5
-      n: 6
-      share: 0.833
+      attacks: 3
+      n: 3
+      share: 1.0
     top|bass|principal|R'|strong+window:
       attacks: 1
       n: 3
@@ -2540,9 +2467,9 @@ fig13_no_0405:
       n: 84
       share: 0.524
     top|mid|secondary|ALL|strong:
-      attacks: 29
-      n: 63
-      share: 0.46
+      attacks: 4
+      n: 16
+      share: 0.25
     top|mid|secondary|ALL|strong+window:
       attacks: 14
       n: 30
@@ -2556,9 +2483,9 @@ fig13_no_0405:
       n: 58
       share: 0.534
     top|mid|secondary|C|strong:
-      attacks: 25
-      n: 42
-      share: 0.595
+      attacks: 4
+      n: 7
+      share: 0.571
     top|mid|secondary|C|strong+window:
       attacks: 10
       n: 17
@@ -2572,9 +2499,9 @@ fig13_no_0405:
       n: 19
       share: 0.421
     top|mid|secondary|H|strong:
-      attacks: 1
-      n: 18
-      share: 0.056
+      attacks: 0
+      n: 9
+      share: 0.0
     top|mid|secondary|H|strong+window:
       attacks: 1
       n: 9
@@ -2587,10 +2514,6 @@ fig13_no_0405:
       attacks: 5
       n: 7
       share: 0.714
-    top|mid|secondary|R'|strong:
-      attacks: 3
-      n: 3
-      share: 1.0
     top|mid|secondary|R'|strong+window:
       attacks: 3
       n: 4
@@ -2598,32 +2521,28 @@ fig13_no_0405:
   attack_given_tie_legality:
     bass|mid|secondary|C|full|tie_illegal:
       attacks: 21
-      n: 25
-      share: 0.84
+      n: 23
+      share: 0.913
     bass|mid|secondary|C|full|tie_legal:
       attacks: 3
-      n: 17
-      share: 0.176
+      n: 16
+      share: 0.188
     bass|mid|secondary|C|triad|tie_illegal:
       attacks: 21
-      n: 29
-      share: 0.724
+      n: 27
+      share: 0.778
     bass|mid|secondary|C|triad|tie_legal:
       attacks: 3
-      n: 13
-      share: 0.231
-    bass|mid|secondary|H|full|tie_illegal:
-      attacks: 2
-      n: 3
-      share: 0.667
+      n: 12
+      share: 0.25
     bass|mid|secondary|H|full|tie_legal:
       attacks: 0
-      n: 4
+      n: 2
       share: 0.0
     bass|mid|secondary|H|triad|tie_illegal:
-      attacks: 2
-      n: 6
-      share: 0.333
+      attacks: 0
+      n: 1
+      share: 0.0
     bass|mid|secondary|H|triad|tie_legal:
       attacks: 0
       n: 1
@@ -2645,33 +2564,33 @@ fig13_no_0405:
       n: 2
       share: 0.0
     bass|top|principal|C|full|tie_illegal:
-      attacks: 23
-      n: 26
-      share: 0.885
+      attacks: 21
+      n: 24
+      share: 0.875
     bass|top|principal|C|full|tie_legal:
       attacks: 2
-      n: 17
-      share: 0.118
+      n: 15
+      share: 0.133
     bass|top|principal|C|triad|tie_illegal:
-      attacks: 23
-      n: 34
-      share: 0.676
+      attacks: 21
+      n: 32
+      share: 0.656
     bass|top|principal|C|triad|tie_legal:
       attacks: 2
-      n: 9
-      share: 0.222
+      n: 7
+      share: 0.286
     bass|top|principal|H|full|tie_illegal:
       attacks: 4
       n: 4
       share: 1.0
     bass|top|principal|H|full|tie_legal:
       attacks: 1
-      n: 4
-      share: 0.25
+      n: 3
+      share: 0.333
     bass|top|principal|H|triad|tie_illegal:
       attacks: 5
-      n: 6
-      share: 0.833
+      n: 5
+      share: 1.0
     bass|top|principal|H|triad|tie_legal:
       attacks: 0
       n: 2
@@ -2682,28 +2601,28 @@ fig13_no_0405:
       share: 0.667
     bass|top|principal|R'|full|tie_legal:
       attacks: 1
-      n: 8
-      share: 0.125
+      n: 5
+      share: 0.2
     bass|top|principal|R'|triad|tie_illegal:
       attacks: 4
-      n: 12
-      share: 0.333
+      n: 10
+      share: 0.4
     bass|top|principal|R'|triad|tie_legal:
       attacks: 1
-      n: 2
-      share: 0.5
+      n: 1
+      share: 1.0
     mid|bass|principal|C|full|tie_illegal:
-      attacks: 15
-      n: 15
+      attacks: 12
+      n: 12
       share: 1.0
     mid|bass|principal|C|full|tie_legal:
       attacks: 1
       n: 3
       share: 0.333
     mid|bass|principal|C|triad|tie_illegal:
-      attacks: 15
-      n: 16
-      share: 0.938
+      attacks: 12
+      n: 13
+      share: 0.923
     mid|bass|principal|C|triad|tie_legal:
       attacks: 1
       n: 2
@@ -2734,32 +2653,32 @@ fig13_no_0405:
       share: 1.0
     mid|top|secondary|C|full|tie_illegal:
       attacks: 2
-      n: 4
-      share: 0.5
+      n: 3
+      share: 0.667
     mid|top|secondary|C|full|tie_legal:
       attacks: 1
       n: 3
       share: 0.333
     mid|top|secondary|C|triad|tie_illegal:
       attacks: 2
-      n: 5
-      share: 0.4
+      n: 4
+      share: 0.5
     mid|top|secondary|C|triad|tie_legal:
       attacks: 1
       n: 2
       share: 0.5
     mid|top|secondary|H|full|tie_illegal:
       attacks: 4
-      n: 6
-      share: 0.667
+      n: 4
+      share: 1.0
     mid|top|secondary|H|full|tie_legal:
       attacks: 0
       n: 8
       share: 0.0
     mid|top|secondary|H|triad|tie_illegal:
       attacks: 4
-      n: 6
-      share: 0.667
+      n: 4
+      share: 1.0
     mid|top|secondary|H|triad|tie_legal:
       attacks: 0
       n: 8
@@ -2773,37 +2692,37 @@ fig13_no_0405:
       n: 1
       share: 1.0
     top|bass|principal|C|full|tie_illegal:
-      attacks: 90
-      n: 100
-      share: 0.9
+      attacks: 68
+      n: 76
+      share: 0.895
     top|bass|principal|C|full|tie_legal:
       attacks: 6
       n: 12
       share: 0.5
     top|bass|principal|C|triad|tie_illegal:
-      attacks: 91
-      n: 105
-      share: 0.867
+      attacks: 69
+      n: 81
+      share: 0.852
     top|bass|principal|C|triad|tie_legal:
       attacks: 5
       n: 7
       share: 0.714
     top|bass|principal|H|full|tie_illegal:
-      attacks: 13
-      n: 17
-      share: 0.765
+      attacks: 11
+      n: 13
+      share: 0.846
     top|bass|principal|H|full|tie_legal:
       attacks: 1
-      n: 9
-      share: 0.111
+      n: 6
+      share: 0.167
     top|bass|principal|H|triad|tie_illegal:
-      attacks: 13
-      n: 18
-      share: 0.722
+      attacks: 11
+      n: 14
+      share: 0.786
     top|bass|principal|H|triad|tie_legal:
       attacks: 1
-      n: 8
-      share: 0.125
+      n: 5
+      share: 0.2
     top|bass|principal|R'|full|tie_illegal:
       attacks: 3
       n: 6
@@ -2821,48 +2740,48 @@ fig13_no_0405:
       n: 1
       share: 0.0
     top|mid|secondary|C|full|tie_illegal:
-      attacks: 43
-      n: 59
-      share: 0.729
+      attacks: 28
+      n: 40
+      share: 0.7
     top|mid|secondary|C|full|tie_legal:
       attacks: 4
-      n: 29
-      share: 0.138
+      n: 22
+      share: 0.182
     top|mid|secondary|C|triad|tie_illegal:
-      attacks: 45
-      n: 70
-      share: 0.643
+      attacks: 30
+      n: 48
+      share: 0.625
     top|mid|secondary|C|triad|tie_legal:
       attacks: 2
-      n: 18
-      share: 0.111
+      n: 14
+      share: 0.143
     top|mid|secondary|H|full|tie_illegal:
       attacks: 7
-      n: 19
-      share: 0.368
+      n: 17
+      share: 0.412
     top|mid|secondary|H|full|tie_legal:
       attacks: 0
-      n: 10
+      n: 9
       share: 0.0
     top|mid|secondary|H|triad|tie_illegal:
       attacks: 7
-      n: 23
-      share: 0.304
+      n: 21
+      share: 0.333
     top|mid|secondary|H|triad|tie_legal:
       attacks: 0
-      n: 6
+      n: 5
       share: 0.0
     top|mid|secondary|R'|full|tie_illegal:
-      attacks: 8
-      n: 8
+      attacks: 6
+      n: 6
       share: 1.0
     top|mid|secondary|R'|full|tie_legal:
       attacks: 1
       n: 3
       share: 0.333
     top|mid|secondary|R'|triad|tie_illegal:
-      attacks: 8
-      n: 8
+      attacks: 6
+      n: 6
       share: 1.0
     top|mid|secondary|R'|triad|tie_legal:
       attacks: 1
@@ -2875,10 +2794,9 @@ fig13_no_0405:
         tie_legal: 0.667
         rest: 0.333
     bass|mid|secondary|strong:
-      n: 11
+      n: 5
       shares:
-        tie_legal: 0.727
-        rest: 0.273
+        tie_legal: 1.0
     bass|mid|secondary|strong+window:
       n: 4
       shares:
@@ -2890,7 +2808,7 @@ fig13_no_0405:
         suspension_legal: 0.167
         rest: 0.083
     bass|top|principal|strong:
-      n: 8
+      n: 2
       shares:
         tie_legal: 1.0
     bass|top|principal|strong+window:
@@ -2920,11 +2838,9 @@ fig13_no_0405:
         tie_legal: 0.75
         neither: 0.25
     mid|top|secondary|strong:
-      n: 4
+      n: 1
       shares:
-        rest: 0.5
-        tie_legal: 0.25
-        held_into_new_chord_member: 0.25
+        tie_legal: 1.0
     mid|top|secondary|strong+window:
       n: 2
       shares:
@@ -2939,10 +2855,9 @@ fig13_no_0405:
         tie_legal: 0.615
         rest: 0.385
     top|bass|principal|strong:
-      n: 8
+      n: 1
       shares:
-        rest: 0.625
-        tie_legal: 0.375
+        rest: 1.0
     top|bass|principal|strong+window:
       n: 4
       shares:
@@ -2962,11 +2877,9 @@ fig13_no_0405:
         held_into_new_chord_member: 0.037
         neither: 0.037
     top|mid|secondary|strong:
-      n: 17
+      n: 3
       shares:
-        tie_legal: 0.471
-        rest: 0.353
-        suspension_legal: 0.176
+        rest: 1.0
     top|mid|secondary|strong+window:
       n: 8
       shares:
@@ -3036,75 +2949,75 @@ fig13_no_0405:
       cells_backed_off: 6
       cells:
         bass|attack:
-          n: 26
+          n: 24
           observed:
-            tie_legal: 0.462
-            attack: 0.308
-            rest: 0.231
+            tie_legal: 0.5
+            attack: 0.333
+            rest: 0.167
           used: bass|attack
-          used_n: 26
+          used_n: 24
           distribution:
-            tie_legal: 0.462
-            attack: 0.308
-            rest: 0.231
+            tie_legal: 0.5
+            attack: 0.333
+            rest: 0.167
           levels_dropped: 0
           chain:
           - level: bass|attack
-            n: 26
+            n: 24
             kept: true
           - level: bass
-            n: 56
+            n: 48
             kept: false
           - level: (all)
-            n: 206
+            n: 164
             kept: true
         bass|held_into_new_chord_member:
           n: 1
           observed:
             attack: 1.0
           used: (all)
-          used_n: 206
+          used_n: 164
           distribution:
-            attack: 0.485
-            tie_legal: 0.325
-            rest: 0.141
-            suspension_legal: 0.029
-            held_into_new_chord_member: 0.01
-            neither: 0.01
+            attack: 0.494
+            tie_legal: 0.341
+            rest: 0.128
+            suspension_legal: 0.018
+            neither: 0.012
+            held_into_new_chord_member: 0.006
           levels_dropped: 2
           chain:
           - level: bass|held_into_new_chord_member
             n: 1
             kept: false
           - level: bass
-            n: 56
+            n: 48
             kept: false
           - level: (all)
-            n: 206
+            n: 164
             kept: true
         bass|rest:
           n: 1
           observed:
             attack: 1.0
           used: (all)
-          used_n: 206
+          used_n: 164
           distribution:
-            attack: 0.485
-            tie_legal: 0.325
-            rest: 0.141
-            suspension_legal: 0.029
-            held_into_new_chord_member: 0.01
-            neither: 0.01
+            attack: 0.494
+            tie_legal: 0.341
+            rest: 0.128
+            suspension_legal: 0.018
+            neither: 0.012
+            held_into_new_chord_member: 0.006
           levels_dropped: 2
           chain:
           - level: bass|rest
             n: 1
             kept: false
           - level: bass
-            n: 56
+            n: 48
             kept: false
           - level: (all)
-            n: 206
+            n: 164
             kept: true
         bass|suspension_legal:
           n: 3
@@ -3112,101 +3025,98 @@ fig13_no_0405:
             attack: 0.667
             tie_legal: 0.333
           used: (all)
-          used_n: 206
+          used_n: 164
           distribution:
-            attack: 0.485
-            tie_legal: 0.325
-            rest: 0.141
-            suspension_legal: 0.029
-            held_into_new_chord_member: 0.01
-            neither: 0.01
+            attack: 0.494
+            tie_legal: 0.341
+            rest: 0.128
+            suspension_legal: 0.018
+            neither: 0.012
+            held_into_new_chord_member: 0.006
           levels_dropped: 2
           chain:
           - level: bass|suspension_legal
             n: 3
             kept: false
           - level: bass
-            n: 56
+            n: 48
             kept: false
           - level: (all)
-            n: 206
+            n: 164
             kept: true
         bass|tie_legal:
-          n: 25
+          n: 19
           observed:
-            attack: 0.68
-            tie_legal: 0.28
-            rest: 0.04
+            attack: 0.789
+            tie_legal: 0.211
           used: (all)
-          used_n: 206
+          used_n: 164
           distribution:
-            attack: 0.485
-            tie_legal: 0.325
-            rest: 0.141
-            suspension_legal: 0.029
-            held_into_new_chord_member: 0.01
-            neither: 0.01
+            attack: 0.494
+            tie_legal: 0.341
+            rest: 0.128
+            suspension_legal: 0.018
+            neither: 0.012
+            held_into_new_chord_member: 0.006
           levels_dropped: 2
           chain:
           - level: bass|tie_legal
-            n: 25
+            n: 19
             kept: false
           - level: bass
-            n: 56
+            n: 48
             kept: false
           - level: (all)
-            n: 206
+            n: 164
             kept: true
         mid|attack:
-          n: 18
+          n: 15
           observed:
-            tie_legal: 0.444
-            attack: 0.389
-            rest: 0.111
-            held_into_new_chord_member: 0.056
+            tie_legal: 0.533
+            attack: 0.467
           used: (all)
-          used_n: 206
+          used_n: 164
           distribution:
-            attack: 0.485
-            tie_legal: 0.325
-            rest: 0.141
-            suspension_legal: 0.029
-            held_into_new_chord_member: 0.01
-            neither: 0.01
+            attack: 0.494
+            tie_legal: 0.341
+            rest: 0.128
+            suspension_legal: 0.018
+            neither: 0.012
+            held_into_new_chord_member: 0.006
           levels_dropped: 2
           chain:
           - level: mid|attack
-            n: 18
+            n: 15
             kept: false
           - level: mid
-            n: 22
+            n: 19
             kept: false
           - level: (all)
-            n: 206
+            n: 164
             kept: true
         mid|rest:
           n: 1
           observed:
             tie_legal: 1.0
           used: (all)
-          used_n: 206
+          used_n: 164
           distribution:
-            attack: 0.485
-            tie_legal: 0.325
-            rest: 0.141
-            suspension_legal: 0.029
-            held_into_new_chord_member: 0.01
-            neither: 0.01
+            attack: 0.494
+            tie_legal: 0.341
+            rest: 0.128
+            suspension_legal: 0.018
+            neither: 0.012
+            held_into_new_chord_member: 0.006
           levels_dropped: 2
           chain:
           - level: mid|rest
             n: 1
             kept: false
           - level: mid
-            n: 22
+            n: 19
             kept: false
           - level: (all)
-            n: 206
+            n: 164
             kept: true
         mid|tie_legal:
           n: 3
@@ -3226,81 +3136,81 @@ fig13_no_0405:
             n: 3
             kept: true
           - level: mid
-            n: 22
+            n: 19
             kept: false
           - level: (all)
-            n: 206
+            n: 164
             kept: true
         top|attack:
-          n: 97
+          n: 73
           observed:
-            attack: 0.371
-            tie_legal: 0.371
-            rest: 0.186
-            suspension_legal: 0.062
-            held_into_new_chord_member: 0.01
+            tie_legal: 0.384
+            attack: 0.356
+            rest: 0.205
+            suspension_legal: 0.041
+            held_into_new_chord_member: 0.014
           used: top|attack
-          used_n: 97
+          used_n: 73
           distribution:
-            attack: 0.371
-            tie_legal: 0.371
-            rest: 0.186
-            suspension_legal: 0.062
-            held_into_new_chord_member: 0.01
+            tie_legal: 0.384
+            attack: 0.356
+            rest: 0.205
+            suspension_legal: 0.041
+            held_into_new_chord_member: 0.014
           levels_dropped: 0
           chain:
           - level: top|attack
-            n: 97
+            n: 73
             kept: true
           - level: top
-            n: 128
+            n: 97
             kept: false
           - level: (all)
-            n: 206
+            n: 164
             kept: true
         top|rest:
-          n: 17
+          n: 13
           observed:
-            attack: 0.882
-            rest: 0.118
+            attack: 0.846
+            rest: 0.154
           used: top|rest
-          used_n: 17
+          used_n: 13
           distribution:
-            attack: 0.882
-            rest: 0.118
+            attack: 0.846
+            rest: 0.154
           levels_dropped: 0
           chain:
           - level: top|rest
-            n: 17
+            n: 13
             kept: true
           - level: top
-            n: 128
+            n: 97
             kept: false
           - level: (all)
-            n: 206
+            n: 164
             kept: true
         top|tie_legal:
-          n: 14
+          n: 11
           observed:
-            attack: 0.857
-            neither: 0.071
-            tie_legal: 0.071
+            attack: 0.818
+            neither: 0.091
+            tie_legal: 0.091
           used: top|tie_legal
-          used_n: 14
+          used_n: 11
           distribution:
-            attack: 0.857
-            neither: 0.071
-            tie_legal: 0.071
+            attack: 0.818
+            neither: 0.091
+            tie_legal: 0.091
           levels_dropped: 0
           chain:
           - level: top|tie_legal
-            n: 14
+            n: 11
             kept: true
           - level: top
-            n: 128
+            n: 97
             kept: false
           - level: (all)
-            n: 206
+            n: 164
             kept: true
     given_previous_holders:
       rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
@@ -3308,56 +3218,53 @@ fig13_no_0405:
       variables:
       - runner_seat
       - condition
-      cells_backed_off: 9
+      cells_backed_off: 8
       cells:
         bass|both:
-          n: 5
+          n: 3
           observed:
-            rest: 0.4
-            tie_legal: 0.4
-            attack: 0.2
+            attack: 0.333
+            rest: 0.333
+            tie_legal: 0.333
           used: (all)
-          used_n: 110
+          used_n: 82
           distribution:
-            attack: 0.518
-            tie_legal: 0.309
-            rest: 0.155
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
+            attack: 0.5
+            tie_legal: 0.341
+            rest: 0.146
+            suspension_legal: 0.012
           levels_dropped: 2
           chain:
           - level: bass|both
-            n: 5
+            n: 3
             kept: false
           - level: bass
-            n: 26
+            n: 22
             kept: false
           - level: (all)
-            n: 110
+            n: 82
             kept: true
         bass|neither:
-          n: 5
+          n: 3
           observed:
-            attack: 0.6
-            rest: 0.4
+            attack: 1.0
           used: (all)
-          used_n: 110
+          used_n: 82
           distribution:
-            attack: 0.518
-            tie_legal: 0.309
-            rest: 0.155
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
+            attack: 0.5
+            tie_legal: 0.341
+            rest: 0.146
+            suspension_legal: 0.012
           levels_dropped: 2
           chain:
           - level: bass|neither
-            n: 5
+            n: 3
             kept: false
           - level: bass
-            n: 26
+            n: 22
             kept: false
           - level: (all)
-            n: 110
+            n: 82
             kept: true
         bass|principal:
           n: 10
@@ -3366,23 +3273,22 @@ fig13_no_0405:
             tie_legal: 0.3
             rest: 0.1
           used: (all)
-          used_n: 110
+          used_n: 82
           distribution:
-            attack: 0.518
-            tie_legal: 0.309
-            rest: 0.155
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
+            attack: 0.5
+            tie_legal: 0.341
+            rest: 0.146
+            suspension_legal: 0.012
           levels_dropped: 2
           chain:
           - level: bass|principal
             n: 10
             kept: false
           - level: bass
-            n: 26
+            n: 22
             kept: false
           - level: (all)
-            n: 110
+            n: 82
             kept: true
         bass|secondary:
           n: 6
@@ -3390,161 +3296,152 @@ fig13_no_0405:
             attack: 0.833
             tie_legal: 0.167
           used: (all)
-          used_n: 110
+          used_n: 82
           distribution:
-            attack: 0.518
-            tie_legal: 0.309
-            rest: 0.155
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
+            attack: 0.5
+            tie_legal: 0.341
+            rest: 0.146
+            suspension_legal: 0.012
           levels_dropped: 2
           chain:
           - level: bass|secondary
             n: 6
             kept: false
           - level: bass
-            n: 26
+            n: 22
             kept: false
           - level: (all)
-            n: 110
+            n: 82
             kept: true
         mid|neither:
-          n: 3
+          n: 2
           observed:
-            attack: 0.667
-            held_into_new_chord_member: 0.333
+            attack: 1.0
           used: mid|neither
-          used_n: 3
+          used_n: 2
           distribution:
-            attack: 0.667
-            held_into_new_chord_member: 0.333
+            attack: 1.0
           levels_dropped: 0
           chain:
           - level: mid|neither
-            n: 3
+            n: 2
             kept: true
           - level: mid
-            n: 8
+            n: 7
             kept: true
           - level: (all)
-            n: 110
+            n: 82
             kept: true
         mid|principal:
           n: 1
           observed:
             tie_legal: 1.0
           used: mid
-          used_n: 8
+          used_n: 7
           distribution:
-            tie_legal: 0.625
-            attack: 0.25
-            held_into_new_chord_member: 0.125
+            tie_legal: 0.714
+            attack: 0.286
           levels_dropped: 1
           chain:
           - level: mid|principal
             n: 1
             kept: false
           - level: mid
-            n: 8
+            n: 7
             kept: true
           - level: (all)
-            n: 110
+            n: 82
             kept: true
         mid|secondary:
           n: 4
           observed:
             tie_legal: 1.0
           used: mid
-          used_n: 8
+          used_n: 7
           distribution:
-            tie_legal: 0.625
-            attack: 0.25
-            held_into_new_chord_member: 0.125
+            tie_legal: 0.714
+            attack: 0.286
           levels_dropped: 1
           chain:
           - level: mid|secondary
             n: 4
             kept: false
           - level: mid
-            n: 8
+            n: 7
             kept: true
           - level: (all)
-            n: 110
+            n: 82
             kept: true
         top|neither:
-          n: 45
+          n: 30
           observed:
-            attack: 0.578
-            tie_legal: 0.222
-            rest: 0.178
-            suspension_legal: 0.022
+            attack: 0.533
+            tie_legal: 0.267
+            rest: 0.2
           used: (all)
-          used_n: 110
+          used_n: 82
           distribution:
-            attack: 0.518
-            tie_legal: 0.309
-            rest: 0.155
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
+            attack: 0.5
+            tie_legal: 0.341
+            rest: 0.146
+            suspension_legal: 0.012
           levels_dropped: 2
           chain:
           - level: top|neither
-            n: 45
+            n: 30
             kept: false
           - level: top
-            n: 76
+            n: 53
             kept: false
           - level: (all)
-            n: 110
+            n: 82
             kept: true
         top|principal:
-          n: 6
+          n: 5
           observed:
-            attack: 0.833
-            tie_legal: 0.167
-          used: (all)
-          used_n: 110
+            attack: 0.6
+            suspension_legal: 0.2
+            tie_legal: 0.2
+          used: top|principal
+          used_n: 5
           distribution:
-            attack: 0.518
-            tie_legal: 0.309
-            rest: 0.155
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
-          levels_dropped: 2
+            attack: 0.6
+            suspension_legal: 0.2
+            tie_legal: 0.2
+          levels_dropped: 0
           chain:
           - level: top|principal
-            n: 6
-            kept: false
+            n: 5
+            kept: true
           - level: top
-            n: 76
+            n: 53
             kept: false
           - level: (all)
-            n: 110
+            n: 82
             kept: true
         top|secondary:
-          n: 25
+          n: 18
           observed:
-            tie_legal: 0.48
-            attack: 0.36
-            rest: 0.16
+            tie_legal: 0.5
+            attack: 0.278
+            rest: 0.222
           used: (all)
-          used_n: 110
+          used_n: 82
           distribution:
-            attack: 0.518
-            tie_legal: 0.309
-            rest: 0.155
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
+            attack: 0.5
+            tie_legal: 0.341
+            rest: 0.146
+            suspension_legal: 0.012
           levels_dropped: 2
           chain:
           - level: top|secondary
-            n: 25
+            n: 18
             kept: false
           - level: top
-            n: 76
+            n: 53
             kept: false
           - level: (all)
-            n: 110
+            n: 82
             kept: true
   attack_given_tie_legality_backed_off:
     rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
@@ -3557,58 +3454,31 @@ fig13_no_0405:
     cells_backed_off: 30
     cells:
       tie_illegal|bass|mid|C:
-        n: 25
+        n: 23
         observed:
-          attack: 0.84
-          no_attack: 0.16
+          attack: 0.913
+          no_attack: 0.087
         used: tie_illegal
-        used_n: 307
+        used_n: 243
         distribution:
-          attack: 0.798
-          no_attack: 0.202
+          attack: 0.811
+          no_attack: 0.189
         levels_dropped: 3
         chain:
         - level: tie_illegal|bass|mid|C
-          n: 25
+          n: 23
           kept: false
         - level: tie_illegal|bass|mid
-          n: 33
+          n: 28
           kept: false
         - level: tie_illegal|bass
-          n: 69
+          n: 62
           kept: false
         - level: tie_illegal
-          n: 307
+          n: 243
           kept: true
         - level: (all)
-          n: 440
-          kept: true
-      tie_illegal|bass|mid|H:
-        n: 3
-        observed:
-          attack: 0.667
-          no_attack: 0.333
-        used: tie_illegal
-        used_n: 307
-        distribution:
-          attack: 0.798
-          no_attack: 0.202
-        levels_dropped: 3
-        chain:
-        - level: tie_illegal|bass|mid|H
-          n: 3
-          kept: false
-        - level: tie_illegal|bass|mid
-          n: 33
-          kept: false
-        - level: tie_illegal|bass
-          n: 69
-          kept: false
-        - level: tie_illegal
-          n: 307
-          kept: true
-        - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_illegal|bass|mid|R':
         n: 5
@@ -3616,79 +3486,79 @@ fig13_no_0405:
           attack: 0.6
           no_attack: 0.4
         used: tie_illegal
-        used_n: 307
+        used_n: 243
         distribution:
-          attack: 0.798
-          no_attack: 0.202
+          attack: 0.811
+          no_attack: 0.189
         levels_dropped: 3
         chain:
         - level: tie_illegal|bass|mid|R'
           n: 5
           kept: false
         - level: tie_illegal|bass|mid
-          n: 33
+          n: 28
           kept: false
         - level: tie_illegal|bass
-          n: 69
+          n: 62
           kept: false
         - level: tie_illegal
-          n: 307
+          n: 243
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_illegal|bass|top|C:
-        n: 26
+        n: 24
         observed:
-          attack: 0.885
-          no_attack: 0.115
+          attack: 0.875
+          no_attack: 0.125
         used: tie_illegal
-        used_n: 307
+        used_n: 243
         distribution:
-          attack: 0.798
-          no_attack: 0.202
+          attack: 0.811
+          no_attack: 0.189
         levels_dropped: 3
         chain:
         - level: tie_illegal|bass|top|C
-          n: 26
+          n: 24
           kept: false
         - level: tie_illegal|bass|top
-          n: 36
+          n: 34
           kept: false
         - level: tie_illegal|bass
-          n: 69
+          n: 62
           kept: false
         - level: tie_illegal
-          n: 307
+          n: 243
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_illegal|bass|top|H:
         n: 4
         observed:
           attack: 1.0
         used: tie_illegal
-        used_n: 307
+        used_n: 243
         distribution:
-          attack: 0.798
-          no_attack: 0.202
+          attack: 0.811
+          no_attack: 0.189
         levels_dropped: 3
         chain:
         - level: tie_illegal|bass|top|H
           n: 4
           kept: false
         - level: tie_illegal|bass|top
-          n: 36
+          n: 34
           kept: false
         - level: tie_illegal|bass
-          n: 69
+          n: 62
           kept: false
         - level: tie_illegal
-          n: 307
+          n: 243
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_illegal|bass|top|R':
         n: 6
@@ -3696,213 +3566,212 @@ fig13_no_0405:
           attack: 0.667
           no_attack: 0.333
         used: tie_illegal
-        used_n: 307
+        used_n: 243
         distribution:
-          attack: 0.798
-          no_attack: 0.202
+          attack: 0.811
+          no_attack: 0.189
         levels_dropped: 3
         chain:
         - level: tie_illegal|bass|top|R'
           n: 6
           kept: false
         - level: tie_illegal|bass|top
-          n: 36
+          n: 34
           kept: false
         - level: tie_illegal|bass
-          n: 69
+          n: 62
           kept: false
         - level: tie_illegal
-          n: 307
+          n: 243
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_illegal|mid|bass|C:
-        n: 15
+        n: 12
         observed:
           attack: 1.0
         used: tie_illegal
-        used_n: 307
+        used_n: 243
         distribution:
-          attack: 0.798
-          no_attack: 0.202
+          attack: 0.811
+          no_attack: 0.189
         levels_dropped: 3
         chain:
         - level: tie_illegal|mid|bass|C
-          n: 15
+          n: 12
           kept: false
         - level: tie_illegal|mid|bass
-          n: 19
+          n: 16
           kept: false
         - level: tie_illegal|mid
-          n: 29
+          n: 23
           kept: false
         - level: tie_illegal
-          n: 307
+          n: 243
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_illegal|mid|bass|H:
         n: 3
         observed:
           attack: 0.667
           no_attack: 0.333
-        used: tie_illegal|mid|bass|H
-        used_n: 3
+        used: tie_illegal
+        used_n: 243
         distribution:
-          attack: 0.667
-          no_attack: 0.333
-        levels_dropped: 0
+          attack: 0.811
+          no_attack: 0.189
+        levels_dropped: 3
         chain:
         - level: tie_illegal|mid|bass|H
           n: 3
-          kept: true
+          kept: false
         - level: tie_illegal|mid|bass
-          n: 19
+          n: 16
           kept: false
         - level: tie_illegal|mid
-          n: 29
+          n: 23
           kept: false
         - level: tie_illegal
-          n: 307
+          n: 243
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_illegal|mid|bass|R':
         n: 1
         observed:
           attack: 1.0
         used: tie_illegal
-        used_n: 307
+        used_n: 243
         distribution:
-          attack: 0.798
-          no_attack: 0.202
+          attack: 0.811
+          no_attack: 0.189
         levels_dropped: 3
         chain:
         - level: tie_illegal|mid|bass|R'
           n: 1
           kept: false
         - level: tie_illegal|mid|bass
-          n: 19
+          n: 16
           kept: false
         - level: tie_illegal|mid
-          n: 29
+          n: 23
           kept: false
         - level: tie_illegal
-          n: 307
+          n: 243
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_illegal|mid|top|C:
-        n: 4
-        observed:
-          attack: 0.5
-          no_attack: 0.5
-        used: tie_illegal
-        used_n: 307
-        distribution:
-          attack: 0.798
-          no_attack: 0.202
-        levels_dropped: 3
-        chain:
-        - level: tie_illegal|mid|top|C
-          n: 4
-          kept: false
-        - level: tie_illegal|mid|top
-          n: 10
-          kept: false
-        - level: tie_illegal|mid
-          n: 29
-          kept: false
-        - level: tie_illegal
-          n: 307
-          kept: true
-        - level: (all)
-          n: 440
-          kept: true
-      tie_illegal|mid|top|H:
-        n: 6
+        n: 3
         observed:
           attack: 0.667
           no_attack: 0.333
         used: tie_illegal
-        used_n: 307
+        used_n: 243
         distribution:
-          attack: 0.798
-          no_attack: 0.202
+          attack: 0.811
+          no_attack: 0.189
+        levels_dropped: 3
+        chain:
+        - level: tie_illegal|mid|top|C
+          n: 3
+          kept: false
+        - level: tie_illegal|mid|top
+          n: 7
+          kept: false
+        - level: tie_illegal|mid
+          n: 23
+          kept: false
+        - level: tie_illegal
+          n: 243
+          kept: true
+        - level: (all)
+          n: 356
+          kept: true
+      tie_illegal|mid|top|H:
+        n: 4
+        observed:
+          attack: 1.0
+        used: tie_illegal
+        used_n: 243
+        distribution:
+          attack: 0.811
+          no_attack: 0.189
         levels_dropped: 3
         chain:
         - level: tie_illegal|mid|top|H
-          n: 6
+          n: 4
           kept: false
         - level: tie_illegal|mid|top
-          n: 10
+          n: 7
           kept: false
         - level: tie_illegal|mid
-          n: 29
+          n: 23
           kept: false
         - level: tie_illegal
-          n: 307
+          n: 243
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_illegal|top|bass|C:
-        n: 100
+        n: 76
         observed:
-          attack: 0.9
-          no_attack: 0.1
-        used: tie_illegal|top|bass
-        used_n: 123
+          attack: 0.895
+          no_attack: 0.105
+        used: tie_illegal
+        used_n: 243
         distribution:
-          attack: 0.862
-          no_attack: 0.138
-        levels_dropped: 1
+          attack: 0.811
+          no_attack: 0.189
+        levels_dropped: 3
         chain:
         - level: tie_illegal|top|bass|C
-          n: 100
+          n: 76
           kept: false
         - level: tie_illegal|top|bass
-          n: 123
-          kept: true
+          n: 95
+          kept: false
         - level: tie_illegal|top
-          n: 209
+          n: 158
           kept: false
         - level: tie_illegal
-          n: 307
+          n: 243
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_illegal|top|bass|H:
-        n: 17
+        n: 13
         observed:
-          attack: 0.765
-          no_attack: 0.235
-        used: tie_illegal|top|bass
-        used_n: 123
+          attack: 0.846
+          no_attack: 0.154
+        used: tie_illegal
+        used_n: 243
         distribution:
-          attack: 0.862
-          no_attack: 0.138
-        levels_dropped: 1
+          attack: 0.811
+          no_attack: 0.189
+        levels_dropped: 3
         chain:
         - level: tie_illegal|top|bass|H
-          n: 17
+          n: 13
           kept: false
         - level: tie_illegal|top|bass
-          n: 123
-          kept: true
+          n: 95
+          kept: false
         - level: tie_illegal|top
-          n: 209
+          n: 158
           kept: false
         - level: tie_illegal
-          n: 307
+          n: 243
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_illegal|top|bass|R':
         n: 6
@@ -3920,149 +3789,149 @@ fig13_no_0405:
           n: 6
           kept: true
         - level: tie_illegal|top|bass
-          n: 123
-          kept: true
+          n: 95
+          kept: false
         - level: tie_illegal|top
-          n: 209
+          n: 158
           kept: false
         - level: tie_illegal
-          n: 307
+          n: 243
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_illegal|top|mid|C:
-        n: 59
+        n: 40
         observed:
-          attack: 0.729
-          no_attack: 0.271
+          attack: 0.7
+          no_attack: 0.3
         used: tie_illegal|top|mid
-        used_n: 86
+        used_n: 63
         distribution:
-          attack: 0.674
-          no_attack: 0.326
+          attack: 0.651
+          no_attack: 0.349
         levels_dropped: 1
         chain:
         - level: tie_illegal|top|mid|C
-          n: 59
+          n: 40
           kept: false
         - level: tie_illegal|top|mid
-          n: 86
+          n: 63
           kept: true
         - level: tie_illegal|top
-          n: 209
+          n: 158
           kept: false
         - level: tie_illegal
-          n: 307
+          n: 243
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_illegal|top|mid|H:
-        n: 19
+        n: 17
         observed:
-          no_attack: 0.632
-          attack: 0.368
+          no_attack: 0.588
+          attack: 0.412
         used: tie_illegal|top|mid|H
-        used_n: 19
+        used_n: 17
         distribution:
-          no_attack: 0.632
-          attack: 0.368
+          no_attack: 0.588
+          attack: 0.412
         levels_dropped: 0
         chain:
         - level: tie_illegal|top|mid|H
-          n: 19
+          n: 17
           kept: true
         - level: tie_illegal|top|mid
-          n: 86
+          n: 63
           kept: true
         - level: tie_illegal|top
-          n: 209
+          n: 158
           kept: false
         - level: tie_illegal
-          n: 307
+          n: 243
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_illegal|top|mid|R':
-        n: 8
+        n: 6
         observed:
           attack: 1.0
         used: tie_illegal|top|mid
-        used_n: 86
+        used_n: 63
         distribution:
-          attack: 0.674
-          no_attack: 0.326
+          attack: 0.651
+          no_attack: 0.349
         levels_dropped: 1
         chain:
         - level: tie_illegal|top|mid|R'
-          n: 8
+          n: 6
           kept: false
         - level: tie_illegal|top|mid
-          n: 86
+          n: 63
           kept: true
         - level: tie_illegal|top
-          n: 209
+          n: 158
           kept: false
         - level: tie_illegal
-          n: 307
+          n: 243
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_legal|bass|mid|C:
-        n: 17
+        n: 16
         observed:
-          no_attack: 0.824
-          attack: 0.176
+          no_attack: 0.812
+          attack: 0.188
         used: tie_legal
-        used_n: 133
+        used_n: 113
         distribution:
-          no_attack: 0.827
-          attack: 0.173
+          no_attack: 0.796
+          attack: 0.204
         levels_dropped: 3
         chain:
         - level: tie_legal|bass|mid|C
-          n: 17
+          n: 16
           kept: false
         - level: tie_legal|bass|mid
-          n: 24
+          n: 21
           kept: false
         - level: tie_legal|bass
-          n: 53
+          n: 44
           kept: false
         - level: tie_legal
-          n: 133
+          n: 113
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_legal|bass|mid|H:
-        n: 4
+        n: 2
         observed:
           no_attack: 1.0
         used: tie_legal
-        used_n: 133
+        used_n: 113
         distribution:
-          no_attack: 0.827
-          attack: 0.173
+          no_attack: 0.796
+          attack: 0.204
         levels_dropped: 3
         chain:
         - level: tie_legal|bass|mid|H
-          n: 4
+          n: 2
           kept: false
         - level: tie_legal|bass|mid
-          n: 24
+          n: 21
           kept: false
         - level: tie_legal|bass
-          n: 53
+          n: 44
           kept: false
         - level: tie_legal
-          n: 133
+          n: 113
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_legal|bass|mid|R':
         n: 3
@@ -4070,107 +3939,107 @@ fig13_no_0405:
           no_attack: 0.667
           attack: 0.333
         used: tie_legal
-        used_n: 133
+        used_n: 113
         distribution:
-          no_attack: 0.827
-          attack: 0.173
+          no_attack: 0.796
+          attack: 0.204
         levels_dropped: 3
         chain:
         - level: tie_legal|bass|mid|R'
           n: 3
           kept: false
         - level: tie_legal|bass|mid
-          n: 24
+          n: 21
           kept: false
         - level: tie_legal|bass
-          n: 53
+          n: 44
           kept: false
         - level: tie_legal
-          n: 133
+          n: 113
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_legal|bass|top|C:
-        n: 17
+        n: 15
         observed:
-          no_attack: 0.882
-          attack: 0.118
+          no_attack: 0.867
+          attack: 0.133
         used: tie_legal
-        used_n: 133
+        used_n: 113
         distribution:
-          no_attack: 0.827
-          attack: 0.173
+          no_attack: 0.796
+          attack: 0.204
         levels_dropped: 3
         chain:
         - level: tie_legal|bass|top|C
-          n: 17
+          n: 15
           kept: false
         - level: tie_legal|bass|top
-          n: 29
+          n: 23
           kept: false
         - level: tie_legal|bass
-          n: 53
+          n: 44
           kept: false
         - level: tie_legal
-          n: 133
+          n: 113
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_legal|bass|top|H:
-        n: 4
+        n: 3
         observed:
-          no_attack: 0.75
-          attack: 0.25
+          no_attack: 0.667
+          attack: 0.333
         used: tie_legal
-        used_n: 133
+        used_n: 113
         distribution:
-          no_attack: 0.827
-          attack: 0.173
+          no_attack: 0.796
+          attack: 0.204
         levels_dropped: 3
         chain:
         - level: tie_legal|bass|top|H
-          n: 4
+          n: 3
           kept: false
         - level: tie_legal|bass|top
-          n: 29
+          n: 23
           kept: false
         - level: tie_legal|bass
-          n: 53
+          n: 44
           kept: false
         - level: tie_legal
-          n: 133
+          n: 113
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_legal|bass|top|R':
-        n: 8
+        n: 5
         observed:
-          no_attack: 0.875
-          attack: 0.125
+          no_attack: 0.8
+          attack: 0.2
         used: tie_legal
-        used_n: 133
+        used_n: 113
         distribution:
-          no_attack: 0.827
-          attack: 0.173
+          no_attack: 0.796
+          attack: 0.204
         levels_dropped: 3
         chain:
         - level: tie_legal|bass|top|R'
-          n: 8
+          n: 5
           kept: false
         - level: tie_legal|bass|top
-          n: 29
+          n: 23
           kept: false
         - level: tie_legal|bass
-          n: 53
+          n: 44
           kept: false
         - level: tie_legal
-          n: 133
+          n: 113
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_legal|mid|bass|C:
         n: 3
@@ -4178,10 +4047,10 @@ fig13_no_0405:
           no_attack: 0.667
           attack: 0.333
         used: tie_legal
-        used_n: 133
+        used_n: 113
         distribution:
-          no_attack: 0.827
-          attack: 0.173
+          no_attack: 0.796
+          attack: 0.204
         levels_dropped: 3
         chain:
         - level: tie_legal|mid|bass|C
@@ -4194,20 +4063,20 @@ fig13_no_0405:
           n: 16
           kept: false
         - level: tie_legal
-          n: 133
+          n: 113
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_legal|mid|bass|H:
         n: 1
         observed:
           no_attack: 1.0
         used: tie_legal
-        used_n: 133
+        used_n: 113
         distribution:
-          no_attack: 0.827
-          attack: 0.173
+          no_attack: 0.796
+          attack: 0.204
         levels_dropped: 3
         chain:
         - level: tie_legal|mid|bass|H
@@ -4220,10 +4089,10 @@ fig13_no_0405:
           n: 16
           kept: false
         - level: tie_legal
-          n: 133
+          n: 113
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_legal|mid|top|C:
         n: 3
@@ -4231,10 +4100,10 @@ fig13_no_0405:
           no_attack: 0.667
           attack: 0.333
         used: tie_legal
-        used_n: 133
+        used_n: 113
         distribution:
-          no_attack: 0.827
-          attack: 0.173
+          no_attack: 0.796
+          attack: 0.204
         levels_dropped: 3
         chain:
         - level: tie_legal|mid|top|C
@@ -4247,20 +4116,20 @@ fig13_no_0405:
           n: 16
           kept: false
         - level: tie_legal
-          n: 133
+          n: 113
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_legal|mid|top|H:
         n: 8
         observed:
           no_attack: 1.0
         used: tie_legal
-        used_n: 133
+        used_n: 113
         distribution:
-          no_attack: 0.827
-          attack: 0.173
+          no_attack: 0.796
+          attack: 0.204
         levels_dropped: 3
         chain:
         - level: tie_legal|mid|top|H
@@ -4273,10 +4142,10 @@ fig13_no_0405:
           n: 16
           kept: false
         - level: tie_legal
-          n: 133
+          n: 113
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_legal|mid|top|R':
         n: 1
@@ -4298,10 +4167,10 @@ fig13_no_0405:
           n: 16
           kept: false
         - level: tie_legal
-          n: 133
+          n: 113
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_legal|top|bass|C:
         n: 12
@@ -4309,132 +4178,132 @@ fig13_no_0405:
           attack: 0.5
           no_attack: 0.5
         used: tie_legal
-        used_n: 133
+        used_n: 113
         distribution:
-          no_attack: 0.827
-          attack: 0.173
+          no_attack: 0.796
+          attack: 0.204
         levels_dropped: 3
         chain:
         - level: tie_legal|top|bass|C
           n: 12
           kept: false
         - level: tie_legal|top|bass
-          n: 22
+          n: 19
           kept: false
         - level: tie_legal|top
-          n: 64
+          n: 53
           kept: false
         - level: tie_legal
-          n: 133
+          n: 113
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_legal|top|bass|H:
-        n: 9
+        n: 6
         observed:
-          no_attack: 0.889
-          attack: 0.111
+          no_attack: 0.833
+          attack: 0.167
         used: tie_legal
-        used_n: 133
+        used_n: 113
         distribution:
-          no_attack: 0.827
-          attack: 0.173
+          no_attack: 0.796
+          attack: 0.204
         levels_dropped: 3
         chain:
         - level: tie_legal|top|bass|H
-          n: 9
+          n: 6
           kept: false
         - level: tie_legal|top|bass
-          n: 22
+          n: 19
           kept: false
         - level: tie_legal|top
-          n: 64
+          n: 53
           kept: false
         - level: tie_legal
-          n: 133
+          n: 113
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_legal|top|bass|R':
         n: 1
         observed:
           no_attack: 1.0
         used: tie_legal
-        used_n: 133
+        used_n: 113
         distribution:
-          no_attack: 0.827
-          attack: 0.173
+          no_attack: 0.796
+          attack: 0.204
         levels_dropped: 3
         chain:
         - level: tie_legal|top|bass|R'
           n: 1
           kept: false
         - level: tie_legal|top|bass
-          n: 22
+          n: 19
           kept: false
         - level: tie_legal|top
-          n: 64
+          n: 53
           kept: false
         - level: tie_legal
-          n: 133
+          n: 113
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_legal|top|mid|C:
-        n: 29
+        n: 22
         observed:
-          no_attack: 0.862
-          attack: 0.138
+          no_attack: 0.818
+          attack: 0.182
         used: tie_legal
-        used_n: 133
+        used_n: 113
         distribution:
-          no_attack: 0.827
-          attack: 0.173
+          no_attack: 0.796
+          attack: 0.204
         levels_dropped: 3
         chain:
         - level: tie_legal|top|mid|C
-          n: 29
+          n: 22
           kept: false
         - level: tie_legal|top|mid
-          n: 42
+          n: 34
           kept: false
         - level: tie_legal|top
-          n: 64
+          n: 53
           kept: false
         - level: tie_legal
-          n: 133
+          n: 113
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_legal|top|mid|H:
-        n: 10
+        n: 9
         observed:
           no_attack: 1.0
         used: tie_legal
-        used_n: 133
+        used_n: 113
         distribution:
-          no_attack: 0.827
-          attack: 0.173
+          no_attack: 0.796
+          attack: 0.204
         levels_dropped: 3
         chain:
         - level: tie_legal|top|mid|H
-          n: 10
+          n: 9
           kept: false
         - level: tie_legal|top|mid
-          n: 42
+          n: 34
           kept: false
         - level: tie_legal|top
-          n: 64
+          n: 53
           kept: false
         - level: tie_legal
-          n: 133
+          n: 113
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
       tie_legal|top|mid|R':
         n: 3
@@ -4442,26 +4311,26 @@ fig13_no_0405:
           no_attack: 0.667
           attack: 0.333
         used: tie_legal
-        used_n: 133
+        used_n: 113
         distribution:
-          no_attack: 0.827
-          attack: 0.173
+          no_attack: 0.796
+          attack: 0.204
         levels_dropped: 3
         chain:
         - level: tie_legal|top|mid|R'
           n: 3
           kept: false
         - level: tie_legal|top|mid
-          n: 42
+          n: 34
           kept: false
         - level: tie_legal|top
-          n: 64
+          n: 53
           kept: false
         - level: tie_legal
-          n: 133
+          n: 113
           kept: true
         - level: (all)
-          n: 440
+          n: 356
           kept: true
 fig3:
   after_last_live_window_start_state_pooled:
@@ -4479,9 +4348,9 @@ fig3:
       n: 47
       share: 0.553
     bass|mid|secondary|ALL|strong:
-      attacks: 12
-      n: 32
-      share: 0.375
+      attacks: 8
+      n: 20
+      share: 0.4
     bass|mid|secondary|ALL|strong+window:
       attacks: 25
       n: 31
@@ -4495,9 +4364,9 @@ fig3:
       n: 31
       share: 0.581
     bass|mid|secondary|C|strong:
-      attacks: 6
-      n: 16
-      share: 0.375
+      attacks: 5
+      n: 11
+      share: 0.455
     bass|mid|secondary|C|strong+window:
       attacks: 18
       n: 24
@@ -4511,9 +4380,9 @@ fig3:
       n: 8
       share: 0.375
     bass|mid|secondary|H|strong:
-      attacks: 2
-      n: 7
-      share: 0.286
+      attacks: 0
+      n: 1
+      share: 0.0
     bass|mid|secondary|H|strong+window:
       attacks: 1
       n: 1
@@ -4527,9 +4396,9 @@ fig3:
       n: 8
       share: 0.625
     bass|mid|secondary|R'|strong:
-      attacks: 4
-      n: 9
-      share: 0.444
+      attacks: 3
+      n: 8
+      share: 0.375
     bass|mid|secondary|R'|strong+window:
       attacks: 6
       n: 6
@@ -4539,9 +4408,9 @@ fig3:
       n: 52
       share: 0.615
     bass|top|principal|ALL|strong:
-      attacks: 17
-      n: 31
-      share: 0.548
+      attacks: 13
+      n: 20
+      share: 0.65
     bass|top|principal|ALL|strong+window:
       attacks: 13
       n: 31
@@ -4555,9 +4424,9 @@ fig3:
       n: 33
       share: 0.606
     bass|top|principal|C|strong:
-      attacks: 15
-      n: 23
-      share: 0.652
+      attacks: 11
+      n: 17
+      share: 0.647
     bass|top|principal|C|strong+window:
       attacks: 10
       n: 21
@@ -4570,10 +4439,6 @@ fig3:
       attacks: 4
       n: 5
       share: 0.8
-    bass|top|principal|H|strong:
-      attacks: 0
-      n: 2
-      share: 0.0
     bass|top|principal|H|strong+window:
       attacks: 2
       n: 5
@@ -4584,8 +4449,8 @@ fig3:
       share: 0.571
     bass|top|principal|R'|strong:
       attacks: 2
-      n: 6
-      share: 0.333
+      n: 3
+      share: 0.667
     bass|top|principal|R'|strong+window:
       attacks: 1
       n: 5
@@ -4599,9 +4464,9 @@ fig3:
       n: 11
       share: 0.818
     mid|bass|principal|ALL|strong:
-      attacks: 11
-      n: 15
-      share: 0.733
+      attacks: 5
+      n: 7
+      share: 0.714
     mid|bass|principal|ALL|strong+window:
       attacks: 11
       n: 14
@@ -4615,8 +4480,8 @@ fig3:
       n: 8
       share: 0.875
     mid|bass|principal|C|strong:
-      attacks: 10
-      n: 10
+      attacks: 4
+      n: 4
       share: 1.0
     mid|bass|principal|C|strong+window:
       attacks: 7
@@ -4632,7 +4497,7 @@ fig3:
       share: 0.5
     mid|bass|principal|H|strong:
       attacks: 0
-      n: 4
+      n: 2
       share: 0.0
     mid|bass|principal|H|strong+window:
       attacks: 3
@@ -4656,8 +4521,8 @@ fig3:
       share: 0.5
     mid|top|secondary|ALL|strong:
       attacks: 3
-      n: 15
-      share: 0.2
+      n: 7
+      share: 0.429
     mid|top|secondary|ALL|strong+window:
       attacks: 5
       n: 13
@@ -4672,7 +4537,7 @@ fig3:
       share: 0.6
     mid|top|secondary|C|strong:
       attacks: 0
-      n: 4
+      n: 1
       share: 0.0
     mid|top|secondary|C|strong+window:
       attacks: 1
@@ -4684,8 +4549,8 @@ fig3:
       share: 0.25
     mid|top|secondary|H|strong:
       attacks: 3
-      n: 11
-      share: 0.273
+      n: 6
+      share: 0.5
     mid|top|secondary|H|strong+window:
       attacks: 3
       n: 4
@@ -4707,9 +4572,9 @@ fig3:
       n: 105
       share: 0.838
     top|bass|principal|ALL|strong:
-      attacks: 56
-      n: 73
-      share: 0.767
+      attacks: 23
+      n: 26
+      share: 0.885
     top|bass|principal|ALL|strong+window:
       attacks: 28
       n: 38
@@ -4723,9 +4588,9 @@ fig3:
       n: 82
       share: 0.878
     top|bass|principal|C|strong:
-      attacks: 44
-      n: 51
-      share: 0.863
+      attacks: 15
+      n: 17
+      share: 0.882
     top|bass|principal|C|strong+window:
       attacks: 21
       n: 23
@@ -4739,9 +4604,9 @@ fig3:
       n: 14
       share: 0.786
     top|bass|principal|H|strong:
-      attacks: 3
-      n: 12
-      share: 0.25
+      attacks: 1
+      n: 2
+      share: 0.5
     top|bass|principal|H|strong+window:
       attacks: 6
       n: 12
@@ -4755,9 +4620,9 @@ fig3:
       n: 9
       share: 0.556
     top|bass|principal|R'|strong:
-      attacks: 9
-      n: 10
-      share: 0.9
+      attacks: 7
+      n: 7
+      share: 1.0
     top|bass|principal|R'|strong+window:
       attacks: 1
       n: 3
@@ -4771,9 +4636,9 @@ fig3:
       n: 88
       share: 0.511
     top|mid|secondary|ALL|strong:
-      attacks: 31
-      n: 67
-      share: 0.463
+      attacks: 6
+      n: 20
+      share: 0.3
     top|mid|secondary|ALL|strong+window:
       attacks: 15
       n: 35
@@ -4787,9 +4652,9 @@ fig3:
       n: 60
       share: 0.517
     top|mid|secondary|C|strong:
-      attacks: 26
-      n: 44
-      share: 0.591
+      attacks: 5
+      n: 9
+      share: 0.556
     top|mid|secondary|C|strong+window:
       attacks: 11
       n: 19
@@ -4803,9 +4668,9 @@ fig3:
       n: 21
       share: 0.429
     top|mid|secondary|H|strong:
-      attacks: 2
-      n: 20
-      share: 0.1
+      attacks: 1
+      n: 11
+      share: 0.091
     top|mid|secondary|H|strong+window:
       attacks: 1
       n: 12
@@ -4818,10 +4683,6 @@ fig3:
       attacks: 5
       n: 7
       share: 0.714
-    top|mid|secondary|R'|strong:
-      attacks: 3
-      n: 3
-      share: 1.0
     top|mid|secondary|R'|strong+window:
       attacks: 3
       n: 4
@@ -4829,32 +4690,28 @@ fig3:
   attack_given_tie_legality:
     bass|mid|secondary|C|full|tie_illegal:
       attacks: 21
-      n: 26
-      share: 0.808
+      n: 24
+      share: 0.875
     bass|mid|secondary|C|full|tie_legal:
       attacks: 4
-      n: 18
-      share: 0.222
+      n: 17
+      share: 0.235
     bass|mid|secondary|C|triad|tie_illegal:
       attacks: 22
-      n: 31
-      share: 0.71
+      n: 29
+      share: 0.759
     bass|mid|secondary|C|triad|tie_legal:
       attacks: 3
-      n: 13
-      share: 0.231
-    bass|mid|secondary|H|full|tie_illegal:
-      attacks: 2
-      n: 3
-      share: 0.667
+      n: 12
+      share: 0.25
     bass|mid|secondary|H|full|tie_legal:
       attacks: 0
-      n: 4
+      n: 2
       share: 0.0
     bass|mid|secondary|H|triad|tie_illegal:
-      attacks: 2
-      n: 6
-      share: 0.333
+      attacks: 0
+      n: 1
+      share: 0.0
     bass|mid|secondary|H|triad|tie_legal:
       attacks: 0
       n: 1
@@ -4876,33 +4733,33 @@ fig3:
       n: 3
       share: 0.0
     bass|top|principal|C|full|tie_illegal:
-      attacks: 25
-      n: 30
-      share: 0.833
+      attacks: 23
+      n: 28
+      share: 0.821
     bass|top|principal|C|full|tie_legal:
       attacks: 2
-      n: 18
-      share: 0.111
+      n: 16
+      share: 0.125
     bass|top|principal|C|triad|tie_illegal:
-      attacks: 25
-      n: 38
-      share: 0.658
+      attacks: 23
+      n: 36
+      share: 0.639
     bass|top|principal|C|triad|tie_legal:
       attacks: 2
-      n: 10
-      share: 0.2
+      n: 8
+      share: 0.25
     bass|top|principal|H|full|tie_illegal:
       attacks: 4
       n: 4
       share: 1.0
     bass|top|principal|H|full|tie_legal:
       attacks: 1
-      n: 4
-      share: 0.25
+      n: 3
+      share: 0.333
     bass|top|principal|H|triad|tie_illegal:
       attacks: 5
-      n: 6
-      share: 0.833
+      n: 5
+      share: 1.0
     bass|top|principal|H|triad|tie_legal:
       attacks: 0
       n: 2
@@ -4913,28 +4770,28 @@ fig3:
       share: 0.667
     bass|top|principal|R'|full|tie_legal:
       attacks: 1
-      n: 9
-      share: 0.111
+      n: 6
+      share: 0.167
     bass|top|principal|R'|triad|tie_illegal:
       attacks: 4
-      n: 12
-      share: 0.333
+      n: 10
+      share: 0.4
     bass|top|principal|R'|triad|tie_legal:
       attacks: 1
-      n: 3
-      share: 0.333
+      n: 2
+      share: 0.5
     mid|bass|principal|C|full|tie_illegal:
-      attacks: 15
-      n: 15
+      attacks: 12
+      n: 12
       share: 1.0
     mid|bass|principal|C|full|tie_legal:
       attacks: 1
       n: 3
       share: 0.333
     mid|bass|principal|C|triad|tie_illegal:
-      attacks: 15
-      n: 16
-      share: 0.938
+      attacks: 12
+      n: 13
+      share: 0.923
     mid|bass|principal|C|triad|tie_legal:
       attacks: 1
       n: 2
@@ -4965,32 +4822,32 @@ fig3:
       share: 1.0
     mid|top|secondary|C|full|tie_illegal:
       attacks: 2
-      n: 6
-      share: 0.333
+      n: 5
+      share: 0.4
     mid|top|secondary|C|full|tie_legal:
       attacks: 1
       n: 3
       share: 0.333
     mid|top|secondary|C|triad|tie_illegal:
       attacks: 2
-      n: 7
-      share: 0.286
+      n: 6
+      share: 0.333
     mid|top|secondary|C|triad|tie_legal:
       attacks: 1
       n: 2
       share: 0.5
     mid|top|secondary|H|full|tie_illegal:
       attacks: 4
-      n: 6
-      share: 0.667
+      n: 4
+      share: 1.0
     mid|top|secondary|H|full|tie_legal:
       attacks: 0
       n: 8
       share: 0.0
     mid|top|secondary|H|triad|tie_illegal:
       attacks: 4
-      n: 6
-      share: 0.667
+      n: 4
+      share: 1.0
     mid|top|secondary|H|triad|tie_legal:
       attacks: 0
       n: 8
@@ -5004,37 +4861,37 @@ fig3:
       n: 1
       share: 1.0
     top|bass|principal|C|full|tie_illegal:
-      attacks: 90
-      n: 100
-      share: 0.9
+      attacks: 68
+      n: 76
+      share: 0.895
     top|bass|principal|C|full|tie_legal:
       attacks: 6
       n: 12
       share: 0.5
     top|bass|principal|C|triad|tie_illegal:
-      attacks: 91
-      n: 105
-      share: 0.867
+      attacks: 69
+      n: 81
+      share: 0.852
     top|bass|principal|C|triad|tie_legal:
       attacks: 5
       n: 7
       share: 0.714
     top|bass|principal|H|full|tie_illegal:
-      attacks: 13
-      n: 18
-      share: 0.722
+      attacks: 11
+      n: 14
+      share: 0.786
     top|bass|principal|H|full|tie_legal:
       attacks: 2
-      n: 11
-      share: 0.182
+      n: 8
+      share: 0.25
     top|bass|principal|H|triad|tie_illegal:
-      attacks: 13
-      n: 19
-      share: 0.684
+      attacks: 11
+      n: 15
+      share: 0.733
     top|bass|principal|H|triad|tie_legal:
       attacks: 2
-      n: 10
-      share: 0.2
+      n: 7
+      share: 0.286
     top|bass|principal|R'|full|tie_illegal:
       attacks: 7
       n: 10
@@ -5052,48 +4909,48 @@ fig3:
       n: 1
       share: 0.0
     top|mid|secondary|C|full|tie_illegal:
-      attacks: 44
-      n: 61
-      share: 0.721
+      attacks: 29
+      n: 42
+      share: 0.69
     top|mid|secondary|C|full|tie_legal:
       attacks: 4
-      n: 30
-      share: 0.133
+      n: 23
+      share: 0.174
     top|mid|secondary|C|triad|tie_illegal:
-      attacks: 46
-      n: 72
-      share: 0.639
+      attacks: 31
+      n: 50
+      share: 0.62
     top|mid|secondary|C|triad|tie_legal:
       attacks: 2
-      n: 19
-      share: 0.105
+      n: 15
+      share: 0.133
     top|mid|secondary|H|full|tie_illegal:
       attacks: 8
-      n: 20
-      share: 0.4
+      n: 18
+      share: 0.444
     top|mid|secondary|H|full|tie_legal:
       attacks: 0
-      n: 13
+      n: 12
       share: 0.0
     top|mid|secondary|H|triad|tie_illegal:
       attacks: 8
-      n: 25
-      share: 0.32
+      n: 23
+      share: 0.348
     top|mid|secondary|H|triad|tie_legal:
       attacks: 0
-      n: 8
+      n: 7
       share: 0.0
     top|mid|secondary|R'|full|tie_illegal:
-      attacks: 8
-      n: 8
+      attacks: 6
+      n: 6
       share: 1.0
     top|mid|secondary|R'|full|tie_legal:
       attacks: 1
       n: 3
       share: 0.333
     top|mid|secondary|R'|triad|tie_illegal:
-      attacks: 8
-      n: 8
+      attacks: 6
+      n: 6
       share: 1.0
     top|mid|secondary|R'|triad|tie_legal:
       attacks: 1
@@ -5106,10 +4963,9 @@ fig3:
         tie_legal: 0.615
         rest: 0.385
     bass|mid|secondary|strong:
-      n: 12
+      n: 6
       shares:
-        tie_legal: 0.75
-        rest: 0.25
+        tie_legal: 1.0
     bass|mid|secondary|strong+window:
       n: 4
       shares:
@@ -5121,7 +4977,7 @@ fig3:
         suspension_legal: 0.154
         rest: 0.154
     bass|top|principal|strong:
-      n: 10
+      n: 4
       shares:
         tie_legal: 1.0
     bass|top|principal|strong+window:
@@ -5152,11 +5008,9 @@ fig3:
         tie_legal: 0.75
         neither: 0.25
     mid|top|secondary|strong:
-      n: 4
+      n: 1
       shares:
-        rest: 0.5
-        tie_legal: 0.25
-        held_into_new_chord_member: 0.25
+        tie_legal: 1.0
     mid|top|secondary|strong+window:
       n: 4
       shares:
@@ -5172,10 +5026,9 @@ fig3:
         tie_legal: 0.615
         rest: 0.385
     top|bass|principal|strong:
-      n: 8
+      n: 1
       shares:
-        rest: 0.625
-        tie_legal: 0.375
+        rest: 1.0
     top|bass|principal|strong+window:
       n: 6
       shares:
@@ -5196,11 +5049,10 @@ fig3:
         held_into_new_chord_member: 0.034
         neither: 0.034
     top|mid|secondary|strong:
-      n: 18
+      n: 4
       shares:
-        tie_legal: 0.5
-        rest: 0.333
-        suspension_legal: 0.167
+        rest: 0.75
+        tie_legal: 0.25
     top|mid|secondary|strong+window:
       n: 10
       shares:
@@ -5270,51 +5122,51 @@ fig3:
       cells_backed_off: 7
       cells:
         bass|attack:
-          n: 28
+          n: 26
           observed:
-            tie_legal: 0.464
-            attack: 0.321
-            rest: 0.214
+            tie_legal: 0.5
+            attack: 0.346
+            rest: 0.154
           used: bass|attack
-          used_n: 28
+          used_n: 26
           distribution:
-            tie_legal: 0.464
-            attack: 0.321
-            rest: 0.214
+            tie_legal: 0.5
+            attack: 0.346
+            rest: 0.154
           levels_dropped: 0
           chain:
           - level: bass|attack
-            n: 28
+            n: 26
             kept: true
           - level: bass
-            n: 62
+            n: 54
             kept: false
           - level: (all)
-            n: 221
+            n: 179
             kept: true
         bass|held_into_new_chord_member:
           n: 1
           observed:
             attack: 1.0
           used: (all)
-          used_n: 221
+          used_n: 179
           distribution:
-            attack: 0.48
-            tie_legal: 0.326
-            rest: 0.149
-            suspension_legal: 0.027
-            held_into_new_chord_member: 0.009
-            neither: 0.009
+            attack: 0.486
+            tie_legal: 0.341
+            rest: 0.14
+            suspension_legal: 0.017
+            neither: 0.011
+            held_into_new_chord_member: 0.006
           levels_dropped: 2
           chain:
           - level: bass|held_into_new_chord_member
             n: 1
             kept: false
           - level: bass
-            n: 62
+            n: 54
             kept: false
           - level: (all)
-            n: 221
+            n: 179
             kept: true
         bass|rest:
           n: 3
@@ -5322,24 +5174,24 @@ fig3:
             attack: 0.667
             rest: 0.333
           used: (all)
-          used_n: 221
+          used_n: 179
           distribution:
-            attack: 0.48
-            tie_legal: 0.326
-            rest: 0.149
-            suspension_legal: 0.027
-            held_into_new_chord_member: 0.009
-            neither: 0.009
+            attack: 0.486
+            tie_legal: 0.341
+            rest: 0.14
+            suspension_legal: 0.017
+            neither: 0.011
+            held_into_new_chord_member: 0.006
           levels_dropped: 2
           chain:
           - level: bass|rest
             n: 3
             kept: false
           - level: bass
-            n: 62
+            n: 54
             kept: false
           - level: (all)
-            n: 221
+            n: 179
             kept: true
         bass|suspension_legal:
           n: 3
@@ -5347,101 +5199,95 @@ fig3:
             attack: 0.667
             tie_legal: 0.333
           used: (all)
-          used_n: 221
+          used_n: 179
           distribution:
-            attack: 0.48
-            tie_legal: 0.326
-            rest: 0.149
-            suspension_legal: 0.027
-            held_into_new_chord_member: 0.009
-            neither: 0.009
+            attack: 0.486
+            tie_legal: 0.341
+            rest: 0.14
+            suspension_legal: 0.017
+            neither: 0.011
+            held_into_new_chord_member: 0.006
           levels_dropped: 2
           chain:
           - level: bass|suspension_legal
             n: 3
             kept: false
           - level: bass
-            n: 62
+            n: 54
             kept: false
           - level: (all)
-            n: 221
+            n: 179
             kept: true
         bass|tie_legal:
-          n: 27
+          n: 21
           observed:
-            attack: 0.704
-            tie_legal: 0.259
-            rest: 0.037
-          used: (all)
-          used_n: 221
+            attack: 0.81
+            tie_legal: 0.19
+          used: bass|tie_legal
+          used_n: 21
           distribution:
-            attack: 0.48
-            tie_legal: 0.326
-            rest: 0.149
-            suspension_legal: 0.027
-            held_into_new_chord_member: 0.009
-            neither: 0.009
-          levels_dropped: 2
+            attack: 0.81
+            tie_legal: 0.19
+          levels_dropped: 0
           chain:
           - level: bass|tie_legal
-            n: 27
-            kept: false
+            n: 21
+            kept: true
           - level: bass
-            n: 62
+            n: 54
             kept: false
           - level: (all)
-            n: 221
+            n: 179
             kept: true
         mid|attack:
-          n: 20
+          n: 17
           observed:
-            tie_legal: 0.4
-            attack: 0.35
-            rest: 0.2
-            held_into_new_chord_member: 0.05
+            tie_legal: 0.471
+            attack: 0.412
+            rest: 0.118
           used: (all)
-          used_n: 221
+          used_n: 179
           distribution:
-            attack: 0.48
-            tie_legal: 0.326
-            rest: 0.149
-            suspension_legal: 0.027
-            held_into_new_chord_member: 0.009
-            neither: 0.009
+            attack: 0.486
+            tie_legal: 0.341
+            rest: 0.14
+            suspension_legal: 0.017
+            neither: 0.011
+            held_into_new_chord_member: 0.006
           levels_dropped: 2
           chain:
           - level: mid|attack
-            n: 20
+            n: 17
             kept: false
           - level: mid
-            n: 24
+            n: 21
             kept: false
           - level: (all)
-            n: 221
+            n: 179
             kept: true
         mid|rest:
           n: 1
           observed:
             tie_legal: 1.0
           used: (all)
-          used_n: 221
+          used_n: 179
           distribution:
-            attack: 0.48
-            tie_legal: 0.326
-            rest: 0.149
-            suspension_legal: 0.027
-            held_into_new_chord_member: 0.009
-            neither: 0.009
+            attack: 0.486
+            tie_legal: 0.341
+            rest: 0.14
+            suspension_legal: 0.017
+            neither: 0.011
+            held_into_new_chord_member: 0.006
           levels_dropped: 2
           chain:
           - level: mid|rest
             n: 1
             kept: false
           - level: mid
-            n: 24
+            n: 21
             kept: false
           - level: (all)
-            n: 221
+            n: 179
             kept: true
         mid|tie_legal:
           n: 3
@@ -5461,105 +5307,106 @@ fig3:
             n: 3
             kept: true
           - level: mid
-            n: 24
+            n: 21
             kept: false
           - level: (all)
-            n: 221
+            n: 179
             kept: true
         top|attack:
-          n: 102
+          n: 78
           observed:
-            attack: 0.373
-            tie_legal: 0.373
-            rest: 0.186
-            suspension_legal: 0.059
-            held_into_new_chord_member: 0.01
-          used: top|attack
-          used_n: 102
+            tie_legal: 0.385
+            attack: 0.359
+            rest: 0.205
+            suspension_legal: 0.038
+            held_into_new_chord_member: 0.013
+          used: (all)
+          used_n: 179
           distribution:
-            attack: 0.373
-            tie_legal: 0.373
-            rest: 0.186
-            suspension_legal: 0.059
-            held_into_new_chord_member: 0.01
-          levels_dropped: 0
+            attack: 0.486
+            tie_legal: 0.341
+            rest: 0.14
+            suspension_legal: 0.017
+            neither: 0.011
+            held_into_new_chord_member: 0.006
+          levels_dropped: 2
           chain:
           - level: top|attack
-            n: 102
-            kept: true
+            n: 78
+            kept: false
           - level: top
-            n: 135
+            n: 104
             kept: false
           - level: (all)
-            n: 221
+            n: 179
             kept: true
         top|held_into_new_chord_member:
           n: 1
           observed:
             tie_legal: 1.0
           used: (all)
-          used_n: 221
+          used_n: 179
           distribution:
-            attack: 0.48
-            tie_legal: 0.326
-            rest: 0.149
-            suspension_legal: 0.027
-            held_into_new_chord_member: 0.009
-            neither: 0.009
+            attack: 0.486
+            tie_legal: 0.341
+            rest: 0.14
+            suspension_legal: 0.017
+            neither: 0.011
+            held_into_new_chord_member: 0.006
           levels_dropped: 2
           chain:
           - level: top|held_into_new_chord_member
             n: 1
             kept: false
           - level: top
-            n: 135
+            n: 104
             kept: false
           - level: (all)
-            n: 221
+            n: 179
             kept: true
         top|rest:
-          n: 17
+          n: 13
           observed:
-            attack: 0.882
-            rest: 0.118
+            attack: 0.846
+            rest: 0.154
           used: top|rest
-          used_n: 17
+          used_n: 13
           distribution:
-            attack: 0.882
-            rest: 0.118
+            attack: 0.846
+            rest: 0.154
           levels_dropped: 0
           chain:
           - level: top|rest
-            n: 17
+            n: 13
             kept: true
           - level: top
-            n: 135
+            n: 104
             kept: false
           - level: (all)
-            n: 221
+            n: 179
             kept: true
         top|tie_legal:
-          n: 15
+          n: 12
           observed:
-            attack: 0.8
-            tie_legal: 0.133
-            neither: 0.067
+            attack: 0.75
+            tie_legal: 0.167
+            neither: 0.083
           used: top|tie_legal
-          used_n: 15
+          used_n: 12
           distribution:
-            attack: 0.8
-            tie_legal: 0.133
-            neither: 0.067
+            attack: 0.75
+            tie_legal: 0.167
+            neither: 0.083
           levels_dropped: 0
           chain:
           - level: top|tie_legal
-            n: 15
+            n: 12
             kept: true
           - level: top
-            n: 135
+            n: 104
             kept: false
           - level: (all)
-            n: 221
+            n: 179
             kept: true
     given_previous_holders:
       rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
@@ -5567,56 +5414,53 @@ fig3:
       variables:
       - runner_seat
       - condition
-      cells_backed_off: 10
+      cells_backed_off: 9
       cells:
         bass|both:
-          n: 5
+          n: 3
           observed:
-            rest: 0.4
-            tie_legal: 0.4
-            attack: 0.2
+            attack: 0.333
+            rest: 0.333
+            tie_legal: 0.333
           used: (all)
-          used_n: 114
+          used_n: 86
           distribution:
-            attack: 0.518
-            tie_legal: 0.307
-            rest: 0.158
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
+            attack: 0.5
+            tie_legal: 0.337
+            rest: 0.151
+            suspension_legal: 0.012
           levels_dropped: 2
           chain:
           - level: bass|both
-            n: 5
+            n: 3
             kept: false
           - level: bass
-            n: 27
+            n: 23
             kept: false
           - level: (all)
-            n: 114
+            n: 86
             kept: true
         bass|neither:
-          n: 6
+          n: 4
           observed:
-            attack: 0.667
-            rest: 0.333
+            attack: 1.0
           used: (all)
-          used_n: 114
+          used_n: 86
           distribution:
-            attack: 0.518
-            tie_legal: 0.307
-            rest: 0.158
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
+            attack: 0.5
+            tie_legal: 0.337
+            rest: 0.151
+            suspension_legal: 0.012
           levels_dropped: 2
           chain:
           - level: bass|neither
-            n: 6
+            n: 4
             kept: false
           - level: bass
-            n: 27
+            n: 23
             kept: false
           - level: (all)
-            n: 114
+            n: 86
             kept: true
         bass|principal:
           n: 10
@@ -5625,23 +5469,22 @@ fig3:
             tie_legal: 0.3
             rest: 0.1
           used: (all)
-          used_n: 114
+          used_n: 86
           distribution:
-            attack: 0.518
-            tie_legal: 0.307
-            rest: 0.158
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
+            attack: 0.5
+            tie_legal: 0.337
+            rest: 0.151
+            suspension_legal: 0.012
           levels_dropped: 2
           chain:
           - level: bass|principal
             n: 10
             kept: false
           - level: bass
-            n: 27
+            n: 23
             kept: false
           - level: (all)
-            n: 114
+            n: 86
             kept: true
         bass|secondary:
           n: 6
@@ -5649,188 +5492,180 @@ fig3:
             attack: 0.833
             tie_legal: 0.167
           used: (all)
-          used_n: 114
+          used_n: 86
           distribution:
-            attack: 0.518
-            tie_legal: 0.307
-            rest: 0.158
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
+            attack: 0.5
+            tie_legal: 0.337
+            rest: 0.151
+            suspension_legal: 0.012
           levels_dropped: 2
           chain:
           - level: bass|secondary
             n: 6
             kept: false
           - level: bass
-            n: 27
+            n: 23
             kept: false
           - level: (all)
-            n: 114
+            n: 86
             kept: true
         mid|neither:
-          n: 4
+          n: 3
           observed:
-            attack: 0.5
-            held_into_new_chord_member: 0.25
-            rest: 0.25
+            attack: 0.667
+            rest: 0.333
           used: mid|neither
-          used_n: 4
+          used_n: 3
           distribution:
-            attack: 0.5
-            held_into_new_chord_member: 0.25
-            rest: 0.25
+            attack: 0.667
+            rest: 0.333
           levels_dropped: 0
           chain:
           - level: mid|neither
-            n: 4
+            n: 3
             kept: true
           - level: mid
-            n: 9
-            kept: true
+            n: 8
+            kept: false
           - level: (all)
-            n: 114
+            n: 86
             kept: true
         mid|principal:
           n: 1
           observed:
             tie_legal: 1.0
-          used: mid
-          used_n: 9
+          used: (all)
+          used_n: 86
           distribution:
-            tie_legal: 0.556
-            attack: 0.222
-            held_into_new_chord_member: 0.111
-            rest: 0.111
-          levels_dropped: 1
+            attack: 0.5
+            tie_legal: 0.337
+            rest: 0.151
+            suspension_legal: 0.012
+          levels_dropped: 2
           chain:
           - level: mid|principal
             n: 1
             kept: false
           - level: mid
-            n: 9
-            kept: true
+            n: 8
+            kept: false
           - level: (all)
-            n: 114
+            n: 86
             kept: true
         mid|secondary:
           n: 4
           observed:
             tie_legal: 1.0
-          used: mid
-          used_n: 9
+          used: (all)
+          used_n: 86
           distribution:
-            tie_legal: 0.556
-            attack: 0.222
-            held_into_new_chord_member: 0.111
-            rest: 0.111
-          levels_dropped: 1
+            attack: 0.5
+            tie_legal: 0.337
+            rest: 0.151
+            suspension_legal: 0.012
+          levels_dropped: 2
           chain:
           - level: mid|secondary
             n: 4
             kept: false
           - level: mid
-            n: 9
-            kept: true
+            n: 8
+            kept: false
           - level: (all)
-            n: 114
+            n: 86
             kept: true
         top|both:
           n: 1
           observed:
             tie_legal: 1.0
           used: (all)
-          used_n: 114
+          used_n: 86
           distribution:
-            attack: 0.518
-            tie_legal: 0.307
-            rest: 0.158
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
+            attack: 0.5
+            tie_legal: 0.337
+            rest: 0.151
+            suspension_legal: 0.012
           levels_dropped: 2
           chain:
           - level: top|both
             n: 1
             kept: false
           - level: top
-            n: 78
+            n: 55
             kept: false
           - level: (all)
-            n: 114
+            n: 86
             kept: true
         top|neither:
-          n: 45
+          n: 30
           observed:
-            attack: 0.578
-            tie_legal: 0.222
-            rest: 0.178
-            suspension_legal: 0.022
+            attack: 0.533
+            tie_legal: 0.267
+            rest: 0.2
           used: (all)
-          used_n: 114
+          used_n: 86
           distribution:
-            attack: 0.518
-            tie_legal: 0.307
-            rest: 0.158
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
+            attack: 0.5
+            tie_legal: 0.337
+            rest: 0.151
+            suspension_legal: 0.012
           levels_dropped: 2
           chain:
           - level: top|neither
-            n: 45
+            n: 30
             kept: false
           - level: top
-            n: 78
+            n: 55
             kept: false
           - level: (all)
-            n: 114
+            n: 86
             kept: true
         top|principal:
-          n: 6
+          n: 5
           observed:
-            attack: 0.833
-            tie_legal: 0.167
-          used: (all)
-          used_n: 114
+            attack: 0.6
+            suspension_legal: 0.2
+            tie_legal: 0.2
+          used: top|principal
+          used_n: 5
           distribution:
-            attack: 0.518
-            tie_legal: 0.307
-            rest: 0.158
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
-          levels_dropped: 2
+            attack: 0.6
+            suspension_legal: 0.2
+            tie_legal: 0.2
+          levels_dropped: 0
           chain:
           - level: top|principal
-            n: 6
-            kept: false
+            n: 5
+            kept: true
           - level: top
-            n: 78
+            n: 55
             kept: false
           - level: (all)
-            n: 114
+            n: 86
             kept: true
         top|secondary:
-          n: 26
+          n: 19
           observed:
-            tie_legal: 0.462
-            attack: 0.385
-            rest: 0.154
+            tie_legal: 0.474
+            attack: 0.316
+            rest: 0.211
           used: (all)
-          used_n: 114
+          used_n: 86
           distribution:
-            attack: 0.518
-            tie_legal: 0.307
-            rest: 0.158
-            held_into_new_chord_member: 0.009
-            suspension_legal: 0.009
+            attack: 0.5
+            tie_legal: 0.337
+            rest: 0.151
+            suspension_legal: 0.012
           levels_dropped: 2
           chain:
           - level: top|secondary
-            n: 26
+            n: 19
             kept: false
           - level: top
-            n: 78
+            n: 55
             kept: false
           - level: (all)
-            n: 114
+            n: 86
             kept: true
   attack_given_tie_legality_backed_off:
     rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
@@ -5843,58 +5678,31 @@ fig3:
     cells_backed_off: 32
     cells:
       tie_illegal|bass|mid|C:
-        n: 26
+        n: 24
         observed:
-          attack: 0.808
-          no_attack: 0.192
+          attack: 0.875
+          no_attack: 0.125
         used: tie_illegal
-        used_n: 327
+        used_n: 263
         distribution:
-          attack: 0.789
-          no_attack: 0.211
+          attack: 0.798
+          no_attack: 0.202
         levels_dropped: 3
         chain:
         - level: tie_illegal|bass|mid|C
-          n: 26
+          n: 24
           kept: false
         - level: tie_illegal|bass|mid
-          n: 37
+          n: 32
           kept: false
         - level: tie_illegal|bass
-          n: 77
+          n: 70
           kept: false
         - level: tie_illegal
-          n: 327
+          n: 263
           kept: true
         - level: (all)
-          n: 470
-          kept: true
-      tie_illegal|bass|mid|H:
-        n: 3
-        observed:
-          attack: 0.667
-          no_attack: 0.333
-        used: tie_illegal
-        used_n: 327
-        distribution:
-          attack: 0.789
-          no_attack: 0.211
-        levels_dropped: 3
-        chain:
-        - level: tie_illegal|bass|mid|H
-          n: 3
-          kept: false
-        - level: tie_illegal|bass|mid
-          n: 37
-          kept: false
-        - level: tie_illegal|bass
-          n: 77
-          kept: false
-        - level: tie_illegal
-          n: 327
-          kept: true
-        - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_illegal|bass|mid|R':
         n: 8
@@ -5902,79 +5710,79 @@ fig3:
           attack: 0.75
           no_attack: 0.25
         used: tie_illegal
-        used_n: 327
+        used_n: 263
         distribution:
-          attack: 0.789
-          no_attack: 0.211
+          attack: 0.798
+          no_attack: 0.202
         levels_dropped: 3
         chain:
         - level: tie_illegal|bass|mid|R'
           n: 8
           kept: false
         - level: tie_illegal|bass|mid
-          n: 37
+          n: 32
           kept: false
         - level: tie_illegal|bass
-          n: 77
+          n: 70
           kept: false
         - level: tie_illegal
-          n: 327
+          n: 263
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_illegal|bass|top|C:
-        n: 30
+        n: 28
         observed:
-          attack: 0.833
-          no_attack: 0.167
+          attack: 0.821
+          no_attack: 0.179
         used: tie_illegal
-        used_n: 327
+        used_n: 263
         distribution:
-          attack: 0.789
-          no_attack: 0.211
+          attack: 0.798
+          no_attack: 0.202
         levels_dropped: 3
         chain:
         - level: tie_illegal|bass|top|C
-          n: 30
+          n: 28
           kept: false
         - level: tie_illegal|bass|top
-          n: 40
+          n: 38
           kept: false
         - level: tie_illegal|bass
-          n: 77
+          n: 70
           kept: false
         - level: tie_illegal
-          n: 327
+          n: 263
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_illegal|bass|top|H:
         n: 4
         observed:
           attack: 1.0
         used: tie_illegal
-        used_n: 327
+        used_n: 263
         distribution:
-          attack: 0.789
-          no_attack: 0.211
+          attack: 0.798
+          no_attack: 0.202
         levels_dropped: 3
         chain:
         - level: tie_illegal|bass|top|H
           n: 4
           kept: false
         - level: tie_illegal|bass|top
-          n: 40
+          n: 38
           kept: false
         - level: tie_illegal|bass
-          n: 77
+          n: 70
           kept: false
         - level: tie_illegal
-          n: 327
+          n: 263
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_illegal|bass|top|R':
         n: 6
@@ -5982,52 +5790,52 @@ fig3:
           attack: 0.667
           no_attack: 0.333
         used: tie_illegal
-        used_n: 327
+        used_n: 263
         distribution:
-          attack: 0.789
-          no_attack: 0.211
+          attack: 0.798
+          no_attack: 0.202
         levels_dropped: 3
         chain:
         - level: tie_illegal|bass|top|R'
           n: 6
           kept: false
         - level: tie_illegal|bass|top
-          n: 40
+          n: 38
           kept: false
         - level: tie_illegal|bass
-          n: 77
+          n: 70
           kept: false
         - level: tie_illegal
-          n: 327
+          n: 263
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_illegal|mid|bass|C:
-        n: 15
+        n: 12
         observed:
           attack: 1.0
         used: tie_illegal
-        used_n: 327
+        used_n: 263
         distribution:
-          attack: 0.789
-          no_attack: 0.211
+          attack: 0.798
+          no_attack: 0.202
         levels_dropped: 3
         chain:
         - level: tie_illegal|mid|bass|C
-          n: 15
+          n: 12
           kept: false
         - level: tie_illegal|mid|bass
-          n: 21
+          n: 18
           kept: false
         - level: tie_illegal|mid
-          n: 33
+          n: 27
           kept: false
         - level: tie_illegal
-          n: 327
+          n: 263
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_illegal|mid|bass|H:
         n: 5
@@ -6035,320 +5843,319 @@ fig3:
           attack: 0.8
           no_attack: 0.2
         used: tie_illegal
-        used_n: 327
+        used_n: 263
         distribution:
-          attack: 0.789
-          no_attack: 0.211
+          attack: 0.798
+          no_attack: 0.202
         levels_dropped: 3
         chain:
         - level: tie_illegal|mid|bass|H
           n: 5
           kept: false
         - level: tie_illegal|mid|bass
-          n: 21
+          n: 18
           kept: false
         - level: tie_illegal|mid
-          n: 33
+          n: 27
           kept: false
         - level: tie_illegal
-          n: 327
+          n: 263
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_illegal|mid|bass|R':
         n: 1
         observed:
           attack: 1.0
         used: tie_illegal
-        used_n: 327
+        used_n: 263
         distribution:
-          attack: 0.789
-          no_attack: 0.211
+          attack: 0.798
+          no_attack: 0.202
         levels_dropped: 3
         chain:
         - level: tie_illegal|mid|bass|R'
           n: 1
           kept: false
         - level: tie_illegal|mid|bass
-          n: 21
-          kept: false
-        - level: tie_illegal|mid
-          n: 33
-          kept: false
-        - level: tie_illegal
-          n: 327
-          kept: true
-        - level: (all)
-          n: 470
-          kept: true
-      tie_illegal|mid|top|C:
-        n: 6
-        observed:
-          no_attack: 0.667
-          attack: 0.333
-        used: tie_illegal|mid|top
-        used_n: 12
-        distribution:
-          attack: 0.5
-          no_attack: 0.5
-        levels_dropped: 1
-        chain:
-        - level: tie_illegal|mid|top|C
-          n: 6
-          kept: false
-        - level: tie_illegal|mid|top
-          n: 12
-          kept: true
-        - level: tie_illegal|mid
-          n: 33
-          kept: false
-        - level: tie_illegal
-          n: 327
-          kept: true
-        - level: (all)
-          n: 470
-          kept: true
-      tie_illegal|mid|top|H:
-        n: 6
-        observed:
-          attack: 0.667
-          no_attack: 0.333
-        used: tie_illegal|mid|top
-        used_n: 12
-        distribution:
-          attack: 0.5
-          no_attack: 0.5
-        levels_dropped: 1
-        chain:
-        - level: tie_illegal|mid|top|H
-          n: 6
-          kept: false
-        - level: tie_illegal|mid|top
-          n: 12
-          kept: true
-        - level: tie_illegal|mid
-          n: 33
-          kept: false
-        - level: tie_illegal
-          n: 327
-          kept: true
-        - level: (all)
-          n: 470
-          kept: true
-      tie_illegal|top|bass|C:
-        n: 100
-        observed:
-          attack: 0.9
-          no_attack: 0.1
-        used: tie_illegal|top|bass
-        used_n: 128
-        distribution:
-          attack: 0.859
-          no_attack: 0.141
-        levels_dropped: 1
-        chain:
-        - level: tie_illegal|top|bass|C
-          n: 100
-          kept: false
-        - level: tie_illegal|top|bass
-          n: 128
-          kept: true
-        - level: tie_illegal|top
-          n: 217
-          kept: false
-        - level: tie_illegal
-          n: 327
-          kept: true
-        - level: (all)
-          n: 470
-          kept: true
-      tie_illegal|top|bass|H:
-        n: 18
-        observed:
-          attack: 0.722
-          no_attack: 0.278
-        used: tie_illegal|top|bass
-        used_n: 128
-        distribution:
-          attack: 0.859
-          no_attack: 0.141
-        levels_dropped: 1
-        chain:
-        - level: tie_illegal|top|bass|H
           n: 18
           kept: false
-        - level: tie_illegal|top|bass
-          n: 128
-          kept: true
-        - level: tie_illegal|top
-          n: 217
+        - level: tie_illegal|mid
+          n: 27
           kept: false
         - level: tie_illegal
-          n: 327
+          n: 263
           kept: true
         - level: (all)
-          n: 470
+          n: 386
+          kept: true
+      tie_illegal|mid|top|C:
+        n: 5
+        observed:
+          no_attack: 0.6
+          attack: 0.4
+        used: tie_illegal
+        used_n: 263
+        distribution:
+          attack: 0.798
+          no_attack: 0.202
+        levels_dropped: 3
+        chain:
+        - level: tie_illegal|mid|top|C
+          n: 5
+          kept: false
+        - level: tie_illegal|mid|top
+          n: 9
+          kept: false
+        - level: tie_illegal|mid
+          n: 27
+          kept: false
+        - level: tie_illegal
+          n: 263
+          kept: true
+        - level: (all)
+          n: 386
+          kept: true
+      tie_illegal|mid|top|H:
+        n: 4
+        observed:
+          attack: 1.0
+        used: tie_illegal
+        used_n: 263
+        distribution:
+          attack: 0.798
+          no_attack: 0.202
+        levels_dropped: 3
+        chain:
+        - level: tie_illegal|mid|top|H
+          n: 4
+          kept: false
+        - level: tie_illegal|mid|top
+          n: 9
+          kept: false
+        - level: tie_illegal|mid
+          n: 27
+          kept: false
+        - level: tie_illegal
+          n: 263
+          kept: true
+        - level: (all)
+          n: 386
+          kept: true
+      tie_illegal|top|bass|C:
+        n: 76
+        observed:
+          attack: 0.895
+          no_attack: 0.105
+        used: tie_illegal
+        used_n: 263
+        distribution:
+          attack: 0.798
+          no_attack: 0.202
+        levels_dropped: 3
+        chain:
+        - level: tie_illegal|top|bass|C
+          n: 76
+          kept: false
+        - level: tie_illegal|top|bass
+          n: 100
+          kept: false
+        - level: tie_illegal|top
+          n: 166
+          kept: false
+        - level: tie_illegal
+          n: 263
+          kept: true
+        - level: (all)
+          n: 386
+          kept: true
+      tie_illegal|top|bass|H:
+        n: 14
+        observed:
+          attack: 0.786
+          no_attack: 0.214
+        used: tie_illegal
+        used_n: 263
+        distribution:
+          attack: 0.798
+          no_attack: 0.202
+        levels_dropped: 3
+        chain:
+        - level: tie_illegal|top|bass|H
+          n: 14
+          kept: false
+        - level: tie_illegal|top|bass
+          n: 100
+          kept: false
+        - level: tie_illegal|top
+          n: 166
+          kept: false
+        - level: tie_illegal
+          n: 263
+          kept: true
+        - level: (all)
+          n: 386
           kept: true
       tie_illegal|top|bass|R':
         n: 10
         observed:
           attack: 0.7
           no_attack: 0.3
-        used: tie_illegal|top|bass
-        used_n: 128
+        used: tie_illegal
+        used_n: 263
         distribution:
-          attack: 0.859
-          no_attack: 0.141
-        levels_dropped: 1
+          attack: 0.798
+          no_attack: 0.202
+        levels_dropped: 3
         chain:
         - level: tie_illegal|top|bass|R'
           n: 10
           kept: false
         - level: tie_illegal|top|bass
-          n: 128
-          kept: true
+          n: 100
+          kept: false
         - level: tie_illegal|top
-          n: 217
+          n: 166
           kept: false
         - level: tie_illegal
-          n: 327
+          n: 263
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_illegal|top|mid|C:
-        n: 61
+        n: 42
         observed:
-          attack: 0.721
-          no_attack: 0.279
+          attack: 0.69
+          no_attack: 0.31
         used: tie_illegal|top|mid
-        used_n: 89
+        used_n: 66
         distribution:
-          attack: 0.674
-          no_attack: 0.326
+          attack: 0.652
+          no_attack: 0.348
         levels_dropped: 1
         chain:
         - level: tie_illegal|top|mid|C
-          n: 61
+          n: 42
           kept: false
         - level: tie_illegal|top|mid
-          n: 89
+          n: 66
           kept: true
         - level: tie_illegal|top
-          n: 217
+          n: 166
           kept: false
         - level: tie_illegal
-          n: 327
+          n: 263
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_illegal|top|mid|H:
-        n: 20
+        n: 18
         observed:
-          no_attack: 0.6
-          attack: 0.4
-        used: tie_illegal|top|mid|H
-        used_n: 20
+          no_attack: 0.556
+          attack: 0.444
+        used: tie_illegal|top|mid
+        used_n: 66
         distribution:
-          no_attack: 0.6
-          attack: 0.4
-        levels_dropped: 0
+          attack: 0.652
+          no_attack: 0.348
+        levels_dropped: 1
         chain:
         - level: tie_illegal|top|mid|H
-          n: 20
-          kept: true
+          n: 18
+          kept: false
         - level: tie_illegal|top|mid
-          n: 89
+          n: 66
           kept: true
         - level: tie_illegal|top
-          n: 217
+          n: 166
           kept: false
         - level: tie_illegal
-          n: 327
+          n: 263
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_illegal|top|mid|R':
-        n: 8
+        n: 6
         observed:
           attack: 1.0
         used: tie_illegal|top|mid
-        used_n: 89
+        used_n: 66
         distribution:
-          attack: 0.674
-          no_attack: 0.326
+          attack: 0.652
+          no_attack: 0.348
         levels_dropped: 1
         chain:
         - level: tie_illegal|top|mid|R'
-          n: 8
+          n: 6
           kept: false
         - level: tie_illegal|top|mid
-          n: 89
+          n: 66
           kept: true
         - level: tie_illegal|top
-          n: 217
+          n: 166
           kept: false
         - level: tie_illegal
-          n: 327
+          n: 263
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_legal|bass|mid|C:
-        n: 18
+        n: 17
         observed:
-          no_attack: 0.778
-          attack: 0.222
+          no_attack: 0.765
+          attack: 0.235
         used: tie_legal
-        used_n: 143
+        used_n: 123
         distribution:
-          no_attack: 0.825
-          attack: 0.175
+          no_attack: 0.797
+          attack: 0.203
         levels_dropped: 3
         chain:
         - level: tie_legal|bass|mid|C
-          n: 18
+          n: 17
           kept: false
         - level: tie_legal|bass|mid
-          n: 26
+          n: 23
           kept: false
         - level: tie_legal|bass
-          n: 57
+          n: 48
           kept: false
         - level: tie_legal
-          n: 143
+          n: 123
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_legal|bass|mid|H:
-        n: 4
+        n: 2
         observed:
           no_attack: 1.0
         used: tie_legal
-        used_n: 143
+        used_n: 123
         distribution:
-          no_attack: 0.825
-          attack: 0.175
+          no_attack: 0.797
+          attack: 0.203
         levels_dropped: 3
         chain:
         - level: tie_legal|bass|mid|H
-          n: 4
+          n: 2
           kept: false
         - level: tie_legal|bass|mid
-          n: 26
+          n: 23
           kept: false
         - level: tie_legal|bass
-          n: 57
+          n: 48
           kept: false
         - level: tie_legal
-          n: 143
+          n: 123
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_legal|bass|mid|R':
         n: 4
@@ -6356,107 +6163,107 @@ fig3:
           no_attack: 0.75
           attack: 0.25
         used: tie_legal
-        used_n: 143
+        used_n: 123
         distribution:
-          no_attack: 0.825
-          attack: 0.175
+          no_attack: 0.797
+          attack: 0.203
         levels_dropped: 3
         chain:
         - level: tie_legal|bass|mid|R'
           n: 4
           kept: false
         - level: tie_legal|bass|mid
-          n: 26
+          n: 23
           kept: false
         - level: tie_legal|bass
-          n: 57
+          n: 48
           kept: false
         - level: tie_legal
-          n: 143
+          n: 123
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_legal|bass|top|C:
-        n: 18
+        n: 16
         observed:
-          no_attack: 0.889
-          attack: 0.111
+          no_attack: 0.875
+          attack: 0.125
         used: tie_legal
-        used_n: 143
+        used_n: 123
         distribution:
-          no_attack: 0.825
-          attack: 0.175
+          no_attack: 0.797
+          attack: 0.203
         levels_dropped: 3
         chain:
         - level: tie_legal|bass|top|C
-          n: 18
+          n: 16
           kept: false
         - level: tie_legal|bass|top
-          n: 31
+          n: 25
           kept: false
         - level: tie_legal|bass
-          n: 57
+          n: 48
           kept: false
         - level: tie_legal
-          n: 143
+          n: 123
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_legal|bass|top|H:
-        n: 4
+        n: 3
         observed:
-          no_attack: 0.75
-          attack: 0.25
+          no_attack: 0.667
+          attack: 0.333
         used: tie_legal
-        used_n: 143
+        used_n: 123
         distribution:
-          no_attack: 0.825
-          attack: 0.175
+          no_attack: 0.797
+          attack: 0.203
         levels_dropped: 3
         chain:
         - level: tie_legal|bass|top|H
-          n: 4
+          n: 3
           kept: false
         - level: tie_legal|bass|top
-          n: 31
+          n: 25
           kept: false
         - level: tie_legal|bass
-          n: 57
+          n: 48
           kept: false
         - level: tie_legal
-          n: 143
+          n: 123
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_legal|bass|top|R':
-        n: 9
+        n: 6
         observed:
-          no_attack: 0.889
-          attack: 0.111
+          no_attack: 0.833
+          attack: 0.167
         used: tie_legal
-        used_n: 143
+        used_n: 123
         distribution:
-          no_attack: 0.825
-          attack: 0.175
+          no_attack: 0.797
+          attack: 0.203
         levels_dropped: 3
         chain:
         - level: tie_legal|bass|top|R'
-          n: 9
+          n: 6
           kept: false
         - level: tie_legal|bass|top
-          n: 31
+          n: 25
           kept: false
         - level: tie_legal|bass
-          n: 57
+          n: 48
           kept: false
         - level: tie_legal
-          n: 143
+          n: 123
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_legal|mid|bass|C:
         n: 3
@@ -6464,10 +6271,10 @@ fig3:
           no_attack: 0.667
           attack: 0.333
         used: tie_legal
-        used_n: 143
+        used_n: 123
         distribution:
-          no_attack: 0.825
-          attack: 0.175
+          no_attack: 0.797
+          attack: 0.203
         levels_dropped: 3
         chain:
         - level: tie_legal|mid|bass|C
@@ -6480,20 +6287,20 @@ fig3:
           n: 16
           kept: false
         - level: tie_legal
-          n: 143
+          n: 123
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_legal|mid|bass|H:
         n: 1
         observed:
           no_attack: 1.0
         used: tie_legal
-        used_n: 143
+        used_n: 123
         distribution:
-          no_attack: 0.825
-          attack: 0.175
+          no_attack: 0.797
+          attack: 0.203
         levels_dropped: 3
         chain:
         - level: tie_legal|mid|bass|H
@@ -6506,10 +6313,10 @@ fig3:
           n: 16
           kept: false
         - level: tie_legal
-          n: 143
+          n: 123
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_legal|mid|top|C:
         n: 3
@@ -6517,10 +6324,10 @@ fig3:
           no_attack: 0.667
           attack: 0.333
         used: tie_legal
-        used_n: 143
+        used_n: 123
         distribution:
-          no_attack: 0.825
-          attack: 0.175
+          no_attack: 0.797
+          attack: 0.203
         levels_dropped: 3
         chain:
         - level: tie_legal|mid|top|C
@@ -6533,20 +6340,20 @@ fig3:
           n: 16
           kept: false
         - level: tie_legal
-          n: 143
+          n: 123
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_legal|mid|top|H:
         n: 8
         observed:
           no_attack: 1.0
         used: tie_legal
-        used_n: 143
+        used_n: 123
         distribution:
-          no_attack: 0.825
-          attack: 0.175
+          no_attack: 0.797
+          attack: 0.203
         levels_dropped: 3
         chain:
         - level: tie_legal|mid|top|H
@@ -6559,10 +6366,10 @@ fig3:
           n: 16
           kept: false
         - level: tie_legal
-          n: 143
+          n: 123
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_legal|mid|top|R':
         n: 1
@@ -6584,10 +6391,10 @@ fig3:
           n: 16
           kept: false
         - level: tie_legal
-          n: 143
+          n: 123
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_legal|top|bass|C:
         n: 12
@@ -6595,132 +6402,132 @@ fig3:
           attack: 0.5
           no_attack: 0.5
         used: tie_legal
-        used_n: 143
+        used_n: 123
         distribution:
-          no_attack: 0.825
-          attack: 0.175
+          no_attack: 0.797
+          attack: 0.203
         levels_dropped: 3
         chain:
         - level: tie_legal|top|bass|C
           n: 12
           kept: false
         - level: tie_legal|top|bass
-          n: 24
+          n: 21
           kept: false
         - level: tie_legal|top
-          n: 70
+          n: 59
           kept: false
         - level: tie_legal
-          n: 143
+          n: 123
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_legal|top|bass|H:
-        n: 11
+        n: 8
         observed:
-          no_attack: 0.818
-          attack: 0.182
+          no_attack: 0.75
+          attack: 0.25
         used: tie_legal
-        used_n: 143
+        used_n: 123
         distribution:
-          no_attack: 0.825
-          attack: 0.175
+          no_attack: 0.797
+          attack: 0.203
         levels_dropped: 3
         chain:
         - level: tie_legal|top|bass|H
-          n: 11
+          n: 8
           kept: false
         - level: tie_legal|top|bass
-          n: 24
+          n: 21
           kept: false
         - level: tie_legal|top
-          n: 70
+          n: 59
           kept: false
         - level: tie_legal
-          n: 143
+          n: 123
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_legal|top|bass|R':
         n: 1
         observed:
           no_attack: 1.0
         used: tie_legal
-        used_n: 143
+        used_n: 123
         distribution:
-          no_attack: 0.825
-          attack: 0.175
+          no_attack: 0.797
+          attack: 0.203
         levels_dropped: 3
         chain:
         - level: tie_legal|top|bass|R'
           n: 1
           kept: false
         - level: tie_legal|top|bass
-          n: 24
+          n: 21
           kept: false
         - level: tie_legal|top
-          n: 70
+          n: 59
           kept: false
         - level: tie_legal
-          n: 143
+          n: 123
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_legal|top|mid|C:
-        n: 30
+        n: 23
         observed:
-          no_attack: 0.867
-          attack: 0.133
+          no_attack: 0.826
+          attack: 0.174
         used: tie_legal
-        used_n: 143
+        used_n: 123
         distribution:
-          no_attack: 0.825
-          attack: 0.175
+          no_attack: 0.797
+          attack: 0.203
         levels_dropped: 3
         chain:
         - level: tie_legal|top|mid|C
-          n: 30
+          n: 23
           kept: false
         - level: tie_legal|top|mid
-          n: 46
+          n: 38
           kept: false
         - level: tie_legal|top
-          n: 70
+          n: 59
           kept: false
         - level: tie_legal
-          n: 143
+          n: 123
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_legal|top|mid|H:
-        n: 13
+        n: 12
         observed:
           no_attack: 1.0
         used: tie_legal
-        used_n: 143
+        used_n: 123
         distribution:
-          no_attack: 0.825
-          attack: 0.175
+          no_attack: 0.797
+          attack: 0.203
         levels_dropped: 3
         chain:
         - level: tie_legal|top|mid|H
-          n: 13
+          n: 12
           kept: false
         - level: tie_legal|top|mid
-          n: 46
+          n: 38
           kept: false
         - level: tie_legal|top
-          n: 70
+          n: 59
           kept: false
         - level: tie_legal
-          n: 143
+          n: 123
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
       tie_legal|top|mid|R':
         n: 3
@@ -6728,26 +6535,26 @@ fig3:
           no_attack: 0.667
           attack: 0.333
         used: tie_legal
-        used_n: 143
+        used_n: 123
         distribution:
-          no_attack: 0.825
-          attack: 0.175
+          no_attack: 0.797
+          attack: 0.203
         levels_dropped: 3
         chain:
         - level: tie_legal|top|mid|R'
           n: 3
           kept: false
         - level: tie_legal|top|mid
-          n: 46
+          n: 38
           kept: false
         - level: tie_legal|top
-          n: 70
+          n: 59
           kept: false
         - level: tie_legal
-          n: 143
+          n: 123
           kept: true
         - level: (all)
-          n: 470
+          n: 386
           kept: true
 bwv846:
   after_last_live_window_start_state_pooled:

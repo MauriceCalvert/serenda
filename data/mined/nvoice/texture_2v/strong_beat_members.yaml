@@ -8,7 +8,7 @@ prel2fig:
     - runner_seat
     - companion_rank
     - position
-    cells_backed_off: 6
+    cells_backed_off: 4
     cells:
       bass|top|downbeat:
         n: 125
@@ -20,59 +20,51 @@ prel2fig:
           seventh: 0.144
           non_chord: 0.064
         used: bass
-        used_n: 251
+        used_n: 184
         distribution:
-          root: 0.251
           fifth: 0.223
-          silent: 0.195
+          root: 0.223
+          silent: 0.196
           third: 0.179
-          seventh: 0.1
-          non_chord: 0.052
+          seventh: 0.114
+          non_chord: 0.065
         levels_dropped: 2
         chain:
         - level: bass|top|downbeat
           n: 125
           kept: false
         - level: bass|top
-          n: 251
+          n: 184
           kept: false
         - level: bass
-          n: 251
+          n: 184
           kept: true
         - level: (all)
-          n: 693
+          n: 486
           kept: true
       bass|top|strong:
-        n: 71
+        n: 4
         observed:
-          root: 0.324
-          fifth: 0.211
-          third: 0.211
-          silent: 0.183
-          seventh: 0.056
-          non_chord: 0.014
-        used: bass
-        used_n: 251
+          third: 0.75
+          root: 0.25
+        used: bass|top|strong
+        used_n: 4
         distribution:
-          root: 0.251
-          fifth: 0.223
-          silent: 0.195
-          third: 0.179
-          seventh: 0.1
-          non_chord: 0.052
-        levels_dropped: 2
+          third: 0.75
+          root: 0.25
+        levels_dropped: 0
         chain:
         - level: bass|top|strong
-          n: 71
-          kept: false
+          n: 4
+          kept: true
         - level: bass|top
-          n: 251
+          n: 184
           kept: false
         - level: bass
-          n: 251
+          n: 184
           kept: true
         - level: (all)
-          n: 693
+          n: 486
           kept: true
       bass|top|strong+window:
         n: 55
@@ -84,27 +76,27 @@ prel2fig:
           non_chord: 0.073
           seventh: 0.055
         used: bass
-        used_n: 251
+        used_n: 184
         distribution:
-          root: 0.251
           fifth: 0.223
-          silent: 0.195
+          root: 0.223
+          silent: 0.196
           third: 0.179
-          seventh: 0.1
-          non_chord: 0.052
+          seventh: 0.114
+          non_chord: 0.065
         levels_dropped: 2
         chain:
         - level: bass|top|strong+window
           n: 55
           kept: false
         - level: bass|top
-          n: 251
+          n: 184
           kept: false
         - level: bass
-          n: 251
+          n: 184
           kept: true
         - level: (all)
-          n: 693
+          n: 486
           kept: true
       top|bass|downbeat:
         n: 203
@@ -116,59 +108,57 @@ prel2fig:
           non_chord: 0.059
           silent: 0.025
         used: top
-        used_n: 442
+        used_n: 302
         distribution:
-          root: 0.376
-          third: 0.265
-          fifth: 0.208
-          seventh: 0.072
-          non_chord: 0.048
-          silent: 0.032
+          root: 0.374
+          third: 0.252
+          fifth: 0.205
+          seventh: 0.079
+          non_chord: 0.063
+          silent: 0.026
         levels_dropped: 2
         chain:
         - level: top|bass|downbeat
           n: 203
           kept: false
         - level: top|bass
-          n: 442
+          n: 302
           kept: false
         - level: top
-          n: 442
+          n: 302
           kept: true
         - level: (all)
-          n: 693
+          n: 486
           kept: true
       top|bass|strong:
-        n: 161
+        n: 21
         observed:
-          root: 0.348
-          third: 0.273
-          fifth: 0.261
-          seventh: 0.05
-          silent: 0.043
-          non_chord: 0.025
-        used: top
-        used_n: 442
+          fifth: 0.571
+          root: 0.143
+          third: 0.143
+          non_chord: 0.095
+          silent: 0.048
+        used: top|bass|strong
+        used_n: 21
         distribution:
-          root: 0.376
-          third: 0.265
-          fifth: 0.208
-          seventh: 0.072
-          non_chord: 0.048
-          silent: 0.032
-        levels_dropped: 2
+          fifth: 0.571
+          root: 0.143
+          third: 0.143
+          non_chord: 0.095
+          silent: 0.048
+        levels_dropped: 0
         chain:
         - level: top|bass|strong
-          n: 161
-          kept: false
+          n: 21
+          kept: true
         - level: top|bass
-          n: 442
+          n: 302
           kept: false
         - level: top
-          n: 442
+          n: 302
           kept: true
         - level: (all)
-          n: 693
+          n: 486
           kept: true
       top|bass|strong+window:
         n: 78
@@ -180,27 +170,27 @@ prel2fig:
           non_chord: 0.064
           silent: 0.026
         used: top
-        used_n: 442
+        used_n: 302
         distribution:
-          root: 0.376
-          third: 0.265
-          fifth: 0.208
-          seventh: 0.072
-          non_chord: 0.048
-          silent: 0.032
+          root: 0.374
+          third: 0.252
+          fifth: 0.205
+          seventh: 0.079
+          non_chord: 0.063
+          silent: 0.026
         levels_dropped: 2
         chain:
         - level: top|bass|strong+window
           n: 78
           kept: false
         - level: top|bass
-          n: 442
+          n: 302
           kept: false
         - level: top
-          n: 442
+          n: 302
           kept: true
         - level: (all)
-          n: 693
+          n: 486
           kept: true
   attacked_tolerance_1_48:
     rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
@@ -209,7 +199,7 @@ prel2fig:
     - runner_seat
     - companion_rank
     - position
-    cells_backed_off: 5
+    cells_backed_off: 4
     cells:
       bass|top|downbeat:
         n: 91
@@ -221,58 +211,55 @@ prel2fig:
           silent: 0.143
           non_chord: 0.066
         used: bass
-        used_n: 191
+        used_n: 139
         distribution:
-          fifth: 0.257
-          root: 0.257
-          third: 0.204
-          seventh: 0.115
-          silent: 0.115
-          non_chord: 0.052
+          fifth: 0.252
+          root: 0.245
+          third: 0.209
+          seventh: 0.129
+          silent: 0.094
+          non_chord: 0.072
         levels_dropped: 2
         chain:
         - level: bass|top|downbeat
           n: 91
           kept: false
         - level: bass|top
-          n: 191
+          n: 139
           kept: false
         - level: bass
-          n: 191
+          n: 139
           kept: true
         - level: (all)
-          n: 594
+          n: 416
           kept: true
       bass|top|strong:
-        n: 55
+        n: 3
         observed:
-          root: 0.291
-          fifth: 0.255
-          third: 0.218
-          silent: 0.164
-          seventh: 0.073
+          third: 0.667
+          root: 0.333
         used: bass
-        used_n: 191
+        used_n: 139
         distribution:
-          fifth: 0.257
-          root: 0.257
-          third: 0.204
-          seventh: 0.115
-          silent: 0.115
-          non_chord: 0.052
+          fifth: 0.252
+          root: 0.245
+          third: 0.209
+          seventh: 0.129
+          silent: 0.094
+          non_chord: 0.072
         levels_dropped: 2
         chain:
         - level: bass|top|strong
-          n: 55
+          n: 3
           kept: false
         - level: bass|top
-          n: 191
+          n: 139
           kept: false
         - level: bass
-          n: 191
+          n: 139
           kept: true
         - level: (all)
-          n: 594
+          n: 416
           kept: true
       bass|top|strong+window:
         n: 45
@@ -296,13 +283,13 @@ prel2fig:
           n: 45
           kept: true
         - level: bass|top
-          n: 191
+          n: 139
           kept: false
         - level: bass
-          n: 191
+          n: 139
           kept: true
         - level: (all)
-          n: 594
+          n: 416
           kept: true
       top|bass|downbeat:
         n: 190
@@ -313,56 +300,54 @@ prel2fig:
           seventh: 0.079
           non_chord: 0.063
         used: top
-        used_n: 403
+        used_n: 277
         distribution:
-          root: 0.39
-          third: 0.285
+          root: 0.379
+          third: 0.274
           fifth: 0.199
-          seventh: 0.074
-          non_chord: 0.052
+          seventh: 0.079
+          non_chord: 0.069
         levels_dropped: 2
         chain:
         - level: top|bass|downbeat
           n: 190
           kept: false
         - level: top|bass
-          n: 403
+          n: 277
           kept: false
         - level: top
-          n: 403
+          n: 277
           kept: true
         - level: (all)
-          n: 594
+          n: 416
           kept: true
       top|bass|strong:
-        n: 146
+        n: 20
         observed:
-          root: 0.377
-          third: 0.288
-          fifth: 0.253
-          seventh: 0.055
-          non_chord: 0.027
-        used: top
-        used_n: 403
+          fifth: 0.6
+          root: 0.15
+          third: 0.15
+          non_chord: 0.1
+        used: top|bass|strong
+        used_n: 20
         distribution:
-          root: 0.39
-          third: 0.285
-          fifth: 0.199
-          seventh: 0.074
-          non_chord: 0.052
-        levels_dropped: 2
+          fifth: 0.6
+          root: 0.15
+          third: 0.15
+          non_chord: 0.1
+        levels_dropped: 0
         chain:
         - level: top|bass|strong
-          n: 146
-          kept: false
+          n: 20
+          kept: true
         - level: top|bass
-          n: 403
+          n: 277
           kept: false
         - level: top
-          n: 403
+          n: 277
           kept: true
         - level: (all)
-          n: 594
+          n: 416
           kept: true
       top|bass|strong+window:
         n: 67
@@ -373,26 +358,26 @@ prel2fig:
           seventh: 0.104
           non_chord: 0.075
         used: top
-        used_n: 403
+        used_n: 277
         distribution:
-          root: 0.39
-          third: 0.285
+          root: 0.379
+          third: 0.274
           fifth: 0.199
-          seventh: 0.074
-          non_chord: 0.052
+          seventh: 0.079
+          non_chord: 0.069
         levels_dropped: 2
         chain:
         - level: top|bass|strong+window
           n: 67
           kept: false
         - level: top|bass
-          n: 403
+          n: 277
           kept: false
         - level: top
-          n: 403
+          n: 277
           kept: true
         - level: (all)
-          n: 594
+          n: 416
           kept: true
 motion2:
   caveat: '#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them;
@@ -793,59 +778,55 @@ inv2fig:
           silent: 0.096
           seventh: 0.072
         used: bass
-        used_n: 151
+        used_n: 119
         distribution:
-          third: 0.298
-          root: 0.238
-          fifth: 0.205
-          non_chord: 0.113
-          silent: 0.079
-          seventh: 0.066
+          third: 0.353
+          fifth: 0.202
+          root: 0.168
+          non_chord: 0.126
+          silent: 0.084
+          seventh: 0.067
         levels_dropped: 2
         chain:
         - level: bass|top|downbeat
           n: 83
           kept: false
         - level: bass|top
-          n: 151
+          n: 119
           kept: false
         - level: bass
-          n: 151
+          n: 119
           kept: true
         - level: (all)
-          n: 344
+          n: 272
           kept: true
       bass|top|strong:
-        n: 34
+        n: 2
         observed:
-          root: 0.471
-          fifth: 0.235
-          third: 0.118
-          non_chord: 0.059
-          seventh: 0.059
-          silent: 0.059
-        used: bass|top|strong
-        used_n: 34
+          fifth: 0.5
+          third: 0.5
+        used: bass
+        used_n: 119
         distribution:
-          root: 0.471
-          fifth: 0.235
-          third: 0.118
-          non_chord: 0.059
-          seventh: 0.059
-          silent: 0.059
-        levels_dropped: 0
+          third: 0.353
+          fifth: 0.202
+          root: 0.168
+          non_chord: 0.126
+          silent: 0.084
+          seventh: 0.067
+        levels_dropped: 2
         chain:
         - level: bass|top|strong
-          n: 34
-          kept: true
+          n: 2
+          kept: false
         - level: bass|top
-          n: 151
+          n: 119
           kept: false
         - level: bass
-          n: 151
+          n: 119
           kept: true
         - level: (all)
-          n: 344
+          n: 272
           kept: true
       bass|top|strong+window:
         n: 34
@@ -857,27 +838,27 @@ inv2fig:
           seventh: 0.059
           silent: 0.059
         used: bass
-        used_n: 151
+        used_n: 119
         distribution:
-          third: 0.298
-          root: 0.238
-          fifth: 0.205
-          non_chord: 0.113
-          silent: 0.079
-          seventh: 0.066
+          third: 0.353
+          fifth: 0.202
+          root: 0.168
+          non_chord: 0.126
+          silent: 0.084
+          seventh: 0.067
         levels_dropped: 2
         chain:
         - level: bass|top|strong+window
           n: 34
           kept: false
         - level: bass|top
-          n: 151
+          n: 119
           kept: false
         - level: bass
-          n: 151
+          n: 119
           kept: true
         - level: (all)
-          n: 344
+          n: 272
           kept: true
       top|bass|downbeat:
         n: 98
@@ -888,60 +869,57 @@ inv2fig:
           non_chord: 0.092
           seventh: 0.082
           silent: 0.041
-        used: (all)
-        used_n: 344
+        used: top|bass|downbeat
+        used_n: 98
         distribution:
-          root: 0.323
-          third: 0.227
-          fifth: 0.198
-          silent: 0.09
-          non_chord: 0.087
-          seventh: 0.076
-        levels_dropped: 3
+          root: 0.418
+          fifth: 0.184
+          third: 0.184
+          non_chord: 0.092
+          seventh: 0.082
+          silent: 0.041
+        levels_dropped: 0
         chain:
         - level: top|bass|downbeat
           n: 98
-          kept: false
+          kept: true
         - level: top|bass
-          n: 193
+          n: 153
           kept: false
         - level: top
-          n: 193
-          kept: false
+          n: 153
+          kept: true
         - level: (all)
-          n: 344
+          n: 272
           kept: true
       top|bass|strong:
-        n: 43
+        n: 3
         observed:
-          root: 0.419
-          fifth: 0.209
-          third: 0.14
-          seventh: 0.093
-          non_chord: 0.07
-          silent: 0.07
-        used: (all)
-        used_n: 344
+          non_chord: 0.333
+          root: 0.333
+          silent: 0.333
+        used: top
+        used_n: 153
         distribution:
-          root: 0.323
-          third: 0.227
-          fifth: 0.198
-          silent: 0.09
-          non_chord: 0.087
-          seventh: 0.076
-        levels_dropped: 3
+          root: 0.379
+          fifth: 0.183
+          third: 0.176
+          silent: 0.111
+          seventh: 0.078
+          non_chord: 0.072
+        levels_dropped: 2
         chain:
         - level: top|bass|strong
-          n: 43
+          n: 3
           kept: false
         - level: top|bass
-          n: 193
+          n: 153
           kept: false
         - level: top
-          n: 193
-          kept: false
+          n: 153
+          kept: true
         - level: (all)
-          n: 344
+          n: 272
           kept: true
       top|bass|strong+window:
         n: 52
@@ -967,13 +945,13 @@ inv2fig:
           n: 52
           kept: true
         - level: top|bass
-          n: 193
+          n: 153
           kept: false
         - level: top
-          n: 193
-          kept: false
+          n: 153
+          kept: true
         - level: (all)
-          n: 344
+          n: 272
           kept: true
   attacked_tolerance_1_48:
     rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
@@ -993,56 +971,53 @@ inv2fig:
           non_chord: 0.092
           seventh: 0.062
         used: bass
-        used_n: 121
+        used_n: 95
         distribution:
-          third: 0.355
-          root: 0.273
-          fifth: 0.215
-          non_chord: 0.099
-          seventh: 0.058
+          third: 0.421
+          root: 0.211
+          fifth: 0.2
+          non_chord: 0.105
+          seventh: 0.063
         levels_dropped: 2
         chain:
         - level: bass|top|downbeat
           n: 65
           kept: false
         - level: bass|top
-          n: 121
+          n: 95
           kept: false
         - level: bass
-          n: 121
+          n: 95
           kept: true
         - level: (all)
-          n: 283
+          n: 222
           kept: true
       bass|top|strong:
-        n: 28
+        n: 2
         observed:
-          root: 0.464
-          fifth: 0.286
-          third: 0.143
-          non_chord: 0.071
-          seventh: 0.036
-        used: bass|top|strong
-        used_n: 28
+          fifth: 0.5
+          third: 0.5
+        used: bass
+        used_n: 95
         distribution:
-          root: 0.464
-          fifth: 0.286
-          third: 0.143
-          non_chord: 0.071
-          seventh: 0.036
-        levels_dropped: 0
+          third: 0.421
+          root: 0.211
+          fifth: 0.2
+          non_chord: 0.105
+          seventh: 0.063
+        levels_dropped: 2
         chain:
         - level: bass|top|strong
-          n: 28
-          kept: true
+          n: 2
+          kept: false
         - level: bass|top
-          n: 121
+          n: 95
           kept: false
         - level: bass
-          n: 121
+          n: 95
           kept: true
         - level: (all)
-          n: 283
+          n: 222
           kept: true
       bass|top|strong+window:
         n: 28
@@ -1053,26 +1028,26 @@ inv2fig:
           root: 0.143
           seventh: 0.071
         used: bass
-        used_n: 121
+        used_n: 95
         distribution:
-          third: 0.355
-          root: 0.273
-          fifth: 0.215
-          non_chord: 0.099
-          seventh: 0.058
+          third: 0.421
+          root: 0.211
+          fifth: 0.2
+          non_chord: 0.105
+          seventh: 0.063
         levels_dropped: 2
         chain:
         - level: bass|top|strong+window
           n: 28
           kept: false
         - level: bass|top
-          n: 121
+          n: 95
           kept: false
         - level: bass
-          n: 121
+          n: 95
           kept: true
         - level: (all)
-          n: 283
+          n: 222
           kept: true
       top|bass|downbeat:
         n: 87
@@ -1082,57 +1057,51 @@ inv2fig:
           third: 0.195
           seventh: 0.08
           non_chord: 0.057
-        used: (all)
-        used_n: 283
+        used: top
+        used_n: 127
         distribution:
-          root: 0.367
-          third: 0.265
-          fifth: 0.216
-          seventh: 0.078
-          non_chord: 0.074
-        levels_dropped: 3
+          root: 0.449
+          fifth: 0.205
+          third: 0.205
+          seventh: 0.087
+          non_chord: 0.055
+        levels_dropped: 2
         chain:
         - level: top|bass|downbeat
           n: 87
           kept: false
         - level: top|bass
-          n: 162
+          n: 127
           kept: false
         - level: top
-          n: 162
-          kept: false
+          n: 127
+          kept: true
         - level: (all)
-          n: 283
+          n: 222
           kept: true
       top|bass|strong:
-        n: 37
+        n: 2
         observed:
-          root: 0.405
-          fifth: 0.243
-          third: 0.162
-          seventh: 0.108
-          non_chord: 0.081
-        used: (all)
-        used_n: 283
+          non_chord: 0.5
+          root: 0.5
+        used: top|bass|strong
+        used_n: 2
         distribution:
-          root: 0.367
-          third: 0.265
-          fifth: 0.216
-          seventh: 0.078
-          non_chord: 0.074
-        levels_dropped: 3
+          non_chord: 0.5
+          root: 0.5
+        levels_dropped: 0
         chain:
         - level: top|bass|strong
-          n: 37
-          kept: false
+          n: 2
+          kept: true
         - level: top|bass
-          n: 162
+          n: 127
           kept: false
         - level: top
-          n: 162
-          kept: false
+          n: 127
+          kept: true
         - level: (all)
-          n: 283
+          n: 222
           kept: true
       top|bass|strong+window:
         n: 38
@@ -1142,27 +1111,27 @@ inv2fig:
           fifth: 0.211
           seventh: 0.105
           non_chord: 0.026
-        used: (all)
-        used_n: 283
+        used: top
+        used_n: 127
         distribution:
-          root: 0.367
-          third: 0.265
-          fifth: 0.216
-          seventh: 0.078
-          non_chord: 0.074
-        levels_dropped: 3
+          root: 0.449
+          fifth: 0.205
+          third: 0.205
+          seventh: 0.087
+          non_chord: 0.055
+        levels_dropped: 2
         chain:
         - level: top|bass|strong+window
           n: 38
           kept: false
         - level: top|bass
-          n: 162
+          n: 127
           kept: false
         - level: top
-          n: 162
-          kept: false
+          n: 127
+          kept: true
         - level: (all)
-          n: 283
+          n: 222
           kept: true
 lute:
   caveat: '#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them;
@@ -1196,7 +1165,7 @@ lute:
           n: 1
           kept: true
         - level: (all)
-          n: 194
+          n: 158
           kept: true
       top|bass|downbeat:
         n: 124
@@ -1222,41 +1191,13 @@ lute:
           n: 124
           kept: true
         - level: top|bass
-          n: 193
+          n: 157
           kept: false
         - level: top
-          n: 193
+          n: 157
           kept: false
         - level: (all)
-          n: 194
-          kept: true
-      top|bass|strong:
-        n: 36
-        observed:
-          third: 0.528
-          fifth: 0.278
-          root: 0.167
-          silent: 0.028
-        used: top|bass|strong
-        used_n: 36
-        distribution:
-          third: 0.528
-          fifth: 0.278
-          root: 0.167
-          silent: 0.028
-        levels_dropped: 0
-        chain:
-        - level: top|bass|strong
-          n: 36
-          kept: true
-        - level: top|bass
-          n: 193
-          kept: false
-        - level: top
-          n: 193
-          kept: false
-        - level: (all)
-          n: 194
+          n: 158
           kept: true
       top|bass|strong+window:
         n: 33
@@ -1280,13 +1221,13 @@ lute:
           n: 33
           kept: true
         - level: top|bass
-          n: 193
+          n: 157
           kept: false
         - level: top
-          n: 193
+          n: 157
           kept: false
         - level: (all)
-          n: 194
+          n: 158
           kept: true
   attacked_tolerance_1_48:
     rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
@@ -1305,53 +1246,27 @@ lute:
           seventh: 0.131
           third: 0.101
           non_chord: 0.051
-        used: top|bass|downbeat
-        used_n: 99
+        used: (all)
+        used_n: 131
         distribution:
-          root: 0.485
-          fifth: 0.232
-          seventh: 0.131
-          third: 0.101
-          non_chord: 0.051
-        levels_dropped: 0
+          root: 0.466
+          fifth: 0.214
+          third: 0.176
+          seventh: 0.099
+          non_chord: 0.046
+        levels_dropped: 3
         chain:
         - level: top|bass|downbeat
           n: 99
-          kept: true
+          kept: false
         - level: top|bass
-          n: 166
+          n: 131
           kept: false
         - level: top
-          n: 166
+          n: 131
           kept: false
         - level: (all)
-          n: 166
-          kept: true
-      top|bass|strong:
-        n: 35
-        observed:
-          third: 0.543
-          fifth: 0.286
-          root: 0.171
-        used: top|bass|strong
-        used_n: 35
-        distribution:
-          third: 0.543
-          fifth: 0.286
-          root: 0.171
-        levels_dropped: 0
-        chain:
-        - level: top|bass|strong
-          n: 35
-          kept: true
-        - level: top|bass
-          n: 166
-          kept: false
-        - level: top
-          n: 166
-          kept: false
-        - level: (all)
-          n: 166
+          n: 131
           kept: true
       top|bass|strong+window:
         n: 32
@@ -1360,27 +1275,26 @@ lute:
           third: 0.406
           fifth: 0.156
           non_chord: 0.031
-        used: (all)
-        used_n: 166
+        used: top|bass|strong+window
+        used_n: 32
         distribution:
-          root: 0.404
-          third: 0.253
-          fifth: 0.229
-          seventh: 0.078
-          non_chord: 0.036
-        levels_dropped: 3
+          root: 0.406
+          third: 0.406
+          fifth: 0.156
+          non_chord: 0.031
+        levels_dropped: 0
         chain:
         - level: top|bass|strong+window
           n: 32
-          kept: false
+          kept: true
         - level: top|bass
-          n: 166
+          n: 131
           kept: false
         - level: top
-          n: 166
+          n: 131
           kept: false
         - level: (all)
-          n: 166
+          n: 131
           kept: true
 plus850:
   caveat: '#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them;

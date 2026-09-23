@@ -52,13 +52,13 @@ by_population:
         arrival_dominant_to_tonic:
           anchor:
             changes: 16
-            pairs: 33
-            rate: 0.485
+            pairs: 34
+            rate: 0.471
           no_anchor:
             changes: 164
-            pairs: 369
-            rate: 0.444
-          fisher_change_greater_at_anchor_p: 0.394
+            pairs: 368
+            rate: 0.446
+          fisher_change_greater_at_anchor_p: 0.4584
           anchored: false
       metrical_reported_beside_them:
         odd_bar_number (METRICAL):
@@ -345,13 +345,13 @@ by_population:
         arrival_dominant_to_tonic:
           anchor:
             changes: 16
-            pairs: 37
-            rate: 0.432
+            pairs: 38
+            rate: 0.421
           no_anchor:
             changes: 165
-            pairs: 399
-            rate: 0.414
-          fisher_change_greater_at_anchor_p: 0.4773
+            pairs: 398
+            rate: 0.415
+          fisher_change_greater_at_anchor_p: 0.5345
           anchored: false
       metrical_reported_beside_them:
         odd_bar_number (METRICAL):
