@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+from common.constants_duration import GENERATOR_FLOOR, RUN_ON_MIN, RUN_ON_NOTES
 from common.domain import PairedSkeleton
 from episode.rhythm_transform import (
     TransformSpec,
@@ -17,15 +18,10 @@ from episode.rhythm_transform import (
 )
 
 # A directed free tail is a PATH -- it departs an opening and arrives at a target -- so its grid
-# must carry a departure and an arrival. One position is not a path: the solver refuses it
-# (solver_path.solve_episode_voice asserts >= 2 grid positions and >= 2 knots), and rightly, since
-# a single note cannot be directed anywhere.
-_MIN_TAIL_POSITIONS: int = 2
-
-# Halvings of the tile pattern allowed while fitting it into a short window. Each halving doubles
-# how many tiles a fixed window holds, so two positions are reached in ceil(log2(pattern/window))
-# steps; the cap is a runaway guard, never a tuning knob.
-_DIMINUTION_LIMIT: int = 16
+# must carry a departure and an arrival: `RUN_ON_NOTES` positions, each at least the generator's
+# finest note. One position is not a path: the solver refuses it (solver_path.solve_episode_voice
+# asserts >= 2 grid positions and >= 2 knots), and rightly, since a single note cannot be directed
+# anywhere.
 
 
 def _slice_lower_to_span(
@@ -93,11 +89,19 @@ def _tiled_tail_grid(
     before. The final tile is shortened to land on episode_end.
 
     The window is whatever the episode has left, and the episode's LENGTH is not this
-    function's business: a tail of any window must be renderable. When the window is too
-    short to hold two tiles, the pattern is DIMINISHED -- halved, keeping its proportions and
-    so its rhythmic identity -- until it does. Without that a window shorter than one tile
-    yields a single truncated position, which is not a path and which the solver refuses
-    outright (#0502: the seed is lost, not rendered shorter)."""
+    function's business: a tail of any window at least `RUN_ON_MIN` long must be renderable. When
+    the window is too short to hold two tiles, the pattern is DIMINISHED -- halved, keeping its
+    proportions and so its rhythmic identity -- until it does (#0502), but never off the
+    generator's lattice: a halving that would put a note below `GENERATOR_FLOOR` or off its
+    multiples is not taken, and a window the pattern still cannot fill twice is tiled in the
+    generator's finest note. Halving past the lattice turned a sixteenth-long tail into 5/128s,
+    which no score can carry (invention C/1019); the planner no longer leaves a run-on that
+    short, and this refuses one."""
+    assert episode_end - tail_onset >= RUN_ON_MIN, (
+        f"the free tail [{tail_onset}, {episode_end}) is {episode_end - tail_onset} long, under "
+        f"the {RUN_ON_MIN} a directed run-on needs ({RUN_ON_NOTES} notes of at least "
+        f"{GENERATOR_FLOOR}). The planner leaves a run-on that is empty or at least that long "
+        f"(episode_planner_build._fill_schedule) -- the caller opened a tail it has no time for")
     base: TransformedGrid = apply_transform(
         base_durations=base_durations, transform=transform,
     )
@@ -105,23 +109,23 @@ def _tiled_tail_grid(
     assert pattern, "transform produced an empty duration pattern"
     positions: list[tuple[Fraction, Fraction]] = _tile(
         pattern=pattern, tail_onset=tail_onset, episode_end=episode_end)
-    halvings: int = 0
-    while len(positions) < _MIN_TAIL_POSITIONS and halvings < _DIMINUTION_LIMIT:
+    while len(positions) < RUN_ON_NOTES and _on_lattice(tuple(d / 2 for d in pattern)):
         pattern = tuple(d / 2 for d in pattern)
-        halvings += 1
-        positions = _tile(
-            pattern=pattern, tail_onset=tail_onset, episode_end=episode_end)
-    assert len(positions) >= _MIN_TAIL_POSITIONS, (
-        f"the free tail [{tail_onset}, {episode_end}) still holds {len(positions)} position(s) "
-        f"after {halvings} diminutions of transform {transform.name!r} -- the window is not a "
-        f"span at all. The caller must not open a tail it has no time for "
-        f"(episode.render_free_tail._render_free_tail)"
-    )
+        positions = _tile(pattern=pattern, tail_onset=tail_onset, episode_end=episode_end)
+    if len(positions) < RUN_ON_NOTES:
+        # The pattern can halve no further on the lattice: the window is walked in its finest note.
+        positions = _tile(pattern=(GENERATOR_FLOOR,), tail_onset=tail_onset,
+                          episode_end=episode_end)
     return TransformedGrid(
         positions=tuple(positions),
         knot_mask=tuple(False for _ in positions),
         transform_name=transform.name,
     )
+
+
+def _on_lattice(pattern: tuple[Fraction, ...]) -> bool:
+    """Whether every duration of *pattern* is a whole number of the generator's finest note."""
+    return all(d >= GENERATOR_FLOOR and d % GENERATOR_FLOOR == 0 for d in pattern)
 
 
 def _get_transform(name: str, transforms: list[TransformSpec]) -> TransformSpec:

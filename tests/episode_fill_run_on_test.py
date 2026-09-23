@@ -27,6 +27,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+from common.constants_duration import RUN_ON_MIN
 from common.domain import LINK_DEVICE, PairedSkeleton, Scoring
 from common.testing.dto_builders import a_instrument, a_scoring
 from episode.episode_planner_build import _fill_schedule
@@ -182,3 +183,21 @@ def check_a_thicker_texture_still_admits_augment() -> None:
     assert _max_planned(
         skeleton=_skeleton(), transform_schedule=schedule, metre=_METRE,
     ) == (n_reps + len(_augments(schedule))) * span, "a sounded augment is charged two spans"
+
+
+def check_a_run_on_is_never_a_sliver() -> None:
+    """MUST-REJECT the sliver: the gap holds three statements and a SIXTEENTH -- a run-on no
+    directed path fits (invention C/1019, a #0500 overhang of 7/16 against half-bar statements).
+    The count hands one statement back, so the run-on is a statement and a sixteenth long."""
+    skeleton = _skeleton()
+    span: Fraction = _statement_span(skeleton=skeleton, metre=_METRE)
+    available: Fraction = 3 * span + Fraction(1, 16)
+    n_reps, _frag, schedule = _fill_schedule(
+        skeleton=skeleton, available=available, statement_span=span, trans_interval=0,
+        scope="extended", episode_tension=0.5,
+        transforms=admitted_transforms(transforms=load_transforms(), scoring=a_scoring()),
+        metre=_METRE, device=LINK_DEVICE, gap_start=4, gap_bars=2)
+    run_on: Fraction = available - _max_planned(
+        skeleton=skeleton, transform_schedule=schedule, metre=_METRE)
+    assert n_reps == 2, n_reps
+    assert run_on == 0 or run_on >= RUN_ON_MIN, run_on

@@ -89,3 +89,16 @@ LEGAL_GRID: Fraction = min(VALID_DURATIONS)
 GENERATOR_DURATIONS: frozenset[Fraction] = frozenset(
     d for d in VALID_DURATIONS if d >= Fraction(1, 16)
 )
+
+# The generator's finest note: nothing it CONSTRUCTS is shorter, and every constructed onset and
+# duration lies on its lattice.
+GENERATOR_FLOOR: Fraction = min(GENERATOR_DURATIONS)
+
+# An episode's free tail -- the run-on -- is a directed PATH (a departure and an arrival), so it
+# needs this many notes, each at least GENERATOR_FLOOR: RUN_ON_MIN is the shortest run-on the
+# generator can sound. The planner leaves a run-on that is either empty or at least this long
+# (`episode.episode_planner_build._fill_schedule`); the tiler refuses anything shorter
+# (`episode.render_grids_tile._tiled_tail_grid`). Without the floor a sixteenth-long run-on was
+# diminished into 5/128s and the compose refused off the grid (invention C/1019, bar 23).
+RUN_ON_NOTES: int = 2
+RUN_ON_MIN: Fraction = RUN_ON_NOTES * GENERATOR_FLOOR

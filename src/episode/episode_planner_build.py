@@ -11,6 +11,7 @@ import logging
 from fractions import Fraction
 
 from common.constants import COMPOUND_LINK_MIN_BARS, EPISODE_DRIFT_CAP_DIATONIC
+from common.constants_duration import RUN_ON_MIN
 from common.domain import (
     DeviceSchedule,
     DramaturgicArc,
@@ -170,6 +171,12 @@ def _schedules(
     )
 
 
+def _run_on_fits(remainder: Fraction) -> bool:
+    """Whether the run-on the statements leave is soundable: none at all, or a directed path of at
+    least `RUN_ON_MIN` (common.constants_duration). Negative is an overrun (#0499)."""
+    return remainder == 0 or remainder >= RUN_ON_MIN
+
+
 def _fill_schedule(
     *,
     skeleton: PairedSkeleton,
@@ -224,8 +231,11 @@ def _fill_schedule(
     is a deliberate hand-over to the run-on, not a charge. Over-charging is NOT free: the charge the render never draws lands in the run-on, and
     a run-on of a bar or more between two knots loops a three-degree cell (the #0413
     mechanism above) -- an augment charged two spans on a repetition the carrier advanced
-    in one grew exactly those run-ons, and W1's longer links grew them further. Returns
-    (n_reps, frag_schedule, transform_schedule)."""
+    in one grew exactly those run-ons, and W1's longer links grew them further. Nor may the
+    run-on be a SLIVER: it is a directed path of at least two of the generator's finest notes
+    (`RUN_ON_MIN`), so a remainder shorter than that hands one statement back to it (invention
+    C/1019: a #0500 overhang of 7/16 left five half-bar statements a sixteenth-long run-on, which
+    the tiler diminished into 5/128s). Returns (n_reps, frag_schedule, transform_schedule)."""
     n_reps: int = max(1, int(available / statement_span))
     if device == PREP_DEVICE:
         n_reps = min(n_reps, _PREP_STATEMENTS)
@@ -235,9 +245,9 @@ def _fill_schedule(
         skeleton=skeleton, n_reps=n_reps, scope=scope,
         episode_tension=episode_tension, transforms=transforms,
     )
-    while n_reps > 1 and _max_planned(
+    while n_reps > 1 and not _run_on_fits(available - _max_planned(
         skeleton=skeleton, transform_schedule=transform_schedule, metre=metre,
-    ) > available:
+    )):
         n_reps -= 1
         frag_schedule, transform_schedule = _schedules(
             skeleton=skeleton, n_reps=n_reps, scope=scope,
