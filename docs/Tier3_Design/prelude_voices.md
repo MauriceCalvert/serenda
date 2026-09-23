@@ -4,7 +4,7 @@
 
 - **Revision 9 (2026-09-23). S0's N=2 CENSUS HALF, (i)-(viii), is BUILT and staged** under
   `data/mined/nvoice/plan_census_2v/` by `tools/census_nvoice_plans.py`, over 82 plans (prelude 1-24,
-  toccata_prelude 1-8, prelude_arch and invention 1000-1024) on master `ea81917b8`. Every pre-registered band
+  toccata_prelude 1-8, prelude_arch and invention 1000-1024) on master `aec053330`. Every pre-registered band
   holds and the (v) stop does not fire. The census reads HEAD's own plan functions through a tools-side mirror
   of `driver.compose`'s plan prefix, proved plan-equal to a real compose on one seed of each genre. The build plan
   found ten questions the design left open (R1-R10). They were taken at the plan's recommended defaults
