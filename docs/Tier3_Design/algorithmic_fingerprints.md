@@ -965,6 +965,291 @@ read of the FORM on one duetto and one sinfonia; the operator's 2026-09-19/20/22
 taken as it), NOT RUN as of `4680697a4`.]
 
 
+**Settled design -- the layout settle, 2026-09-23 (written before code).**
+
+The gate read (§4 W2, *Gate read*) failed the FORM of duetto G/1 and sinfonia C/1000 on one sentence, and that sentence is the spec. After the exposition *"the subject returns in G every three bars, like a clock striking"*. Chaz's root was confirmed line by line on `master` `8dce373cd` and on a freshly recomposed trace. W1's layout rebuilds the retired grid in four ways:
+
+- **Every panel is its floor.** `development_tiler._admits`/`_fill` size a panel `max(entry_bars + MIN_EPISODE_BARS, bars_of(d))` from ONE median. All 35 panels in the 15 composed pieces are exactly `entry_bars + 2`, so every sequence sounds for 2 bars, one below the corpus's floor of 3.
+- **Each panel carries one entry.**
+- **The walk is front-loaded.** The greedy `_devices_per_segment` fills the first key area first. It took 4 of 5 walked devices in duetto G/1, and 26 of 35 and 15 of 19 over the five-seed panels. That area is the home key, at 34-38 % of the body.
+- **The ground is split equally, and `trade_cells` draws a link and then overwrites it.**
+
+This settle stays inside W1. It changes nothing in the key planner and nothing in the exhibition ledger, so it pre-empts neither pending ruling: (a) where the tightest stretto goes, and (b) the key planner's station shares. The corpus is used as a diagnostic, to say which shapes are real. The ruler is Bob's sentence made falsifiable. Neither is a ratio to hit (operator, 2026-09-19).
+
+**LS1 · The corpus facts it rests on.**
+
+Populations:
+- inventions: 15 works / 508 bars;
+- duetti: 4 works / 369 bars;
+- sinfonias: 15 works / 544 bars.
+
+Entry measures use only the works with a stated subject length: 13 / 4 / 12.
+
+How the facts were read:
+- **Key areas** come from `tKeyArea`, read HELD. An arrival is the onset of an area of `MODULATE_MIN_BARS` (2) or more bars in a new key. The raw reading is reported beside it.
+- **The reading is coarse.** 38-48 % of raw areas are one bar long.
+- **Every sequence count is a lower bound**, because the detector's floor is 3 bars.
+- **The scratch mine** that measured these reproduces the committed `sequence_spans.yaml` runs and `entry_spacing.yaml` exact gaps with 0 mismatches. It is committed below as `tools/mine_panel_layout.py`, so every number the layout reads can be regenerated.
+
+1. **Bach puts his sequences where the bars are.**
+   - Floor-3 run starts by third of the development: 10 / 8 / 7, 6 / 8 / 11, 6 / 10 / 9.
+   - The first held development area holds 8 of 22 runs on 0.308 of the bars, 2 of 25 on 0.087, and 5 of 23 on 0.244.
+   - Nothing is front-loaded.
+2. **No key area holds three: 0 of 174.**
+   - Interior held areas carrying 0 / 1 / 2 sequence runs: 36 / 20 / 1 (57 areas), 28 / 19 / 3 (50), 46 / 19 / 2 (67).
+   - Counting D.modulate, D.pedal and D.solo detections as well, two areas reach three. Neither has three renderable disjoint panels:
+     - BWV 774: two one-bar solos;
+     - BWV 780: a D.modulate detected inside a sequence's own bars.
+3. **After the exposition, the home key holds no device of its own: 8 of 8.**
+   - 12 runs start in the opening home area across the 34 works.
+   - 8 are TRANSITIONS: they end on the bar before the first held arrival, or cross it. There is one per work: BWV 776, 777, 778, 779, 781, 788, 793, 801.
+   - 4 lie under the exposition's own statements: 776 b3, 777 b3, 780 b1, 805 b4.
+   - None stays in the home key.
+   - Per slice: transitions 5 / 0 / 3; under the exposition 3 / 1 / 0; home-only 0 / 0 / 0.
+   - D.modulate (3 / 2 / 8) and D.pedal (1 / 0 / 0) occur only in development areas.
+   - 26 of the 34 works put nothing there at all.
+4. **The mined span is the sequence alone.**
+   - Floor-3 runs: {3: 26, 4: 5, 5: 2} (33 runs), {3: 21, 4: 3, 5: 2} (26), {3: 23, 4: 5, 5: 1, 6: 1} (30). 77-81 % are exactly three bars.
+   - The grammar's own detection (inventions) gives D.sequence.down {3: 17, 4: 2, 5: 2}, D.sequence.up {3: 9, 4: 3}, D.modulate {2: 2, 4: 1}, D.pedal {4: 1}, D.solo {1: 6, 2: 3}. These are the runs whose `median_low` is `span_bars`.
+   - An exact entry starts in the run's first bar in only 3 of 30, 4 of 26 and 4 of 24 runs.
+   - No exact statement sounds anywhere in the run in 16, 11 and 11 of them.
+   - A contour row sounds in the first bar in 24, 18 and 24.
+   - So "a panel is its mined span" put the departing statement INSIDE the span, and the sequence was cut to 2 bars.
+5. **Bach never writes three equal gaps longer than a subject: 0 of 29 works.**
+   - Measured in subject lengths (SL). No work has 3 or more consecutive equal entry gaps of 1.25 SL or longer, at any tolerance up to ±1/4 SL.
+   - This holds on the ruled `exact` population (28 / 15 / 13 such gaps) and on `all` (38 / 49 / 20).
+   - The longest such run is 2: BWV 772, 773, 788 and 798 at ±1/4; BWV 773 alone at tolerance 0 (5.0 SL twice).
+   - The equal runs he does write are 1 SL or shorter: exposition chains and piles (BWV 772's exposition, 781 b14, 802 b18 and b46, and 798's exposition at 1.04 SL).
+6. **The link depends on the subject's length.**
+   - The positive `gap - subject` series (inventions, n = 30 over 10 works) is 0.5 / 4.5 / 13.7 bars at p10 / p50 / p90, but 0.25 / 3.25 / 9.0 SL. BWV 777's 12- and 14-bar links are 3 and 3.5 lengths of its 4-bar subject.
+   - Drawn in bars for a 1-bar subject, they become 12 and 14 SL.
+   - All 12 long draws in the five traced cells came from works with 2-4-bar subjects, and every one was then overwritten.
+   - At a 1-bar subject, 20 of the 30 values render at or above `MIN_EPISODE_BARS`; at 2 bars, 24 do.
+   - BWV 785's single value renders at neither.
+7. **Where W1 is narrower than Bach: recorded here, not changed.**
+   - A third of his sequences cross a held arrival: 11 / 33, 6 / 26, 14 / 30. That is at chance (sliding each run over its movement gives 11.1 / 9.2 / 9.9). W1's panel never straddles an arrival.
+   - He marks a held arrival with an EXACT entry within -1..+2 bars in only 16 / 72, 14 / 54 and 19 / 82 cases (contour rows: 54 / 72, 34 / 54, 62 / 82). W1 states every arrival with a full statement (`EveryArrivalStated`).
+
+**LS2 · The four changes.** Each one replaces a constant or a clock with a draw or with a rule read from data, in the same commit (§4's rule).
+
+1. **A panel is its departing statement plus a DRAWN span.**
+   - **Size.** Block = `entry_bars + s`. `s` is drawn from the grammar slice's mined run-length histogram for that device, restricted to lengths `>= MIN_EPISODE_BARS`.
+   - **Conditioned, never clamped.** D.solo always draws 2. A sequence draws 3/4/5 at 17:2:2.
+   - **The draw.** One `rng.choices(lengths ascending, weights=counts)` per walked panel, in walk order.
+   - **The salt: `SEED_FORM_SPAN_SALT = 479`**, new, in `constants_form.py`.
+     - None of the existing salts is free: 457/461/463 are W1's, 467/469 are reserved for W6, and 733 for W3.
+     - 479 is unused in `src/`, below the 601 axis floor, and clear of `seed` and `seed + 1`.
+     - It is one stream per piece, continued across attempts (A005).
+   - **When it is drawn.** Inside the attempt loop, after the ground and exchange conditions, so the fit check and the fill read the same numbers.
+   - **Where it is read.** From `data/mined/<slice>/panel_layout.yaml` (`span_runs`). The loader REFUSES any device whose `median_low` differs from the promoted grammar's `span_bars`: the two artefacts describe one population, or neither is trusted.
+   - **Unchanged.** `ScheduleGrammar.bars_of` and `bars_of_grammar` stay the MEDIAN. They price the walk's length (`walk_schedule`), which the prelude shares.
+2. **The walk is SPREAD across the key areas by the mined measure.** Exact rule, in order:
+   - **Caps.**
+     - An area's SEAT is `(len(area) - opener) // minimum`, with `minimum = entry_bars + MIN_EPISODE_BARS`. It is how many of the smallest panels the area can hold beside its opening ground.
+     - `opener = minimum`, except at the far point when the ledger owes a pile, where it is `pile_floor * entry_bars + MIN_EPISODE_BARS`.
+     - An area's cap is `min(seat, area_max)`.
+     - The HOME area is the development's first, always in the home key. Its cap is `min(seat, home_max)` when the walk's first panel is a `D.sequence.*`, and 0 otherwise.
+     - `area_max` (2, fact 2) and `home_max` (1, fact 3) are read from `panel_layout.yaml`.
+     - The same loader refuses `home_only != 0`, because that is the premise of the home rule.
+   - **Apportion (divisor, D'Hondt).**
+     - Each walked panel in turn goes to the area that would have the most bars per panel once it holds it: `len(area) / (panels_there + 1)`, among areas still below their cap.
+     - Ties go to the LATER area.
+     - If no area has room, the draw is rejected: *"the key areas cannot seat this walk"*.
+     - Fact 1 says Bach's sequences fall in proportion to the bars. The divisor form states that for a count without scaling by a fraction of a total (L028). The later tie-break leans away from the home key, which Bach leaves empty in 26 of 34 works.
+   - **Slice.**
+     - The walk is cut in order. A panel goes to the first area, from the current one onward, that still has quota left.
+     - When an area's quota fills, the pointer moves on, so the grounds walked after it OPEN the next area.
+     - Leading grounds stay in the home area.
+     - Every seam inside an area is therefore a walked transition (Chaz's S2 rule, kept).
+     - By construction, the home area's panel is its LAST block. It ends on the bar before the first arrival: fact 3's transition.
+   - **Fit.**
+     - An area whose slice opens on a panel first gets `ground_of(walk)` (kept).
+     - The draw is rejected unless every area can hold `sum(panel bars) + opener + minimum x (its other grounds)`.
+   - This replaces `_devices_per_segment` (the greedy fill) and `_admits`.
+3. **Drawn links set the ground's block sizes.** Inside an area the panels keep their drawn bars, and the ground blocks share the rest by their CELLS:
+   - **Every ground block but the area's LAST is ONE cell.**
+     - The cell is the arrival or trade statement, or the far point's pile.
+     - Its link is drawn, then capped by the room that leaves each later ground its minimum: `link = min(L, room)`. A long draw fills the room; it is not redrawn.
+     - When `room == MIN_EPISODE_BARS`, nothing is drawn.
+   - **The area's last ground holds cells while another one fits.**
+     - `L` is kept when `L <= room - entry_bars - MIN_EPISODE_BARS`.
+     - Otherwise that draw ENDS the block, and the cell's link is the remainder.
+     - Where the room admits only one value (`room < entry_bars + 2 x MIN_EPISODE_BARS`), nothing is drawn.
+   - **The link population is fact 6's, in SUBJECT LENGTHS.**
+     - `(gap - subject) / subject` over the ruled population, rendered as `int(L x entry_bars + 1/2)`.
+     - Only values `>= MIN_EPISODE_BARS` bars are kept. A value below the floor is outside the population at this subject; it is never pushed onto the floor with `max(floor, ...)`. That clamp turned the below-floor third of the draws into exactly the floor period.
+     - A work with no renderable value is not a hull member.
+     - The positive-gap definition, the hull blend (k = 3, weight <= 0.5) and the single stream (461) are S2's and unchanged. Only the unit is corrected.
+   - **A pile of n is n entries.**
+     - The first n - 1 cells abut, and the n-th draws its link.
+     - Today the n-th cell ALSO abuts, so the next cell's entry lands on the pile. Duetto G/1's traced `pile=3` sounds four entries at bars 28-31 (the fourth a `trade`); invention C/1001's `pile=2` sounds three at 20-22.
+     - This is an off-by-one in `trade_cells`, fixed here because this change rewrites that loop.
+   - The result: one undrawn remainder per AREA, not one per block. This replaces `_fill`'s equal split (lines 165-174) and `trade_cells`' draw-then-overwrite (lines 137-143).
+4. **The ruler rejects a period, both as a test and as the draw's fifth condition.**
+   - **Statistic.**
+     - Take the plan's whole entry list (exposition, development, peroration) and express the gaps in subject lengths.
+     - A RUN is a sequence of consecutive gaps above `1 + 1/4` SL, each within 1/4 SL of the run's first gap.
+     - Gaps at or below `1 + 1/4` SL are exempt. That band is the mine's own `pile` class (gap <= subject) widened by the tolerance. An exposition chain or a pile IS equal spacing, and Bach writes both.
+     - The 1/4 SL tolerance is a mechanism parameter (D018). It is the widest tolerance at which fact 5 does not change.
+   - **Bound: data, never a literal.**
+     - The bound is Bach's longest run over the genre's slice. It is computed at load time from the committed `entry_spacing.yaml` (ruled population, each work's gaps over its own subject) by the SAME function.
+     - It is 2 on `inventions`, which every imitative genre walks (explicit proxy, ruling 5).
+     - A slice promoted later brings its own bound. The duetti's would be 1, from four works.
+   - **Journey runs are named, not hidden.**
+     - A gap is FORCED when it runs from the first bar of a development area shorter than `2 x minimum` to the next arrival (or the peroration), with no entry between. Such an area can seat its arrival cell and nothing else.
+     - A run whose gaps are all forced belongs to the JOURNEY. No draw of W1's can move an arrival, so it is traced (`journey`) and never conditioned.
+     - Every other run is W1's.
+   - **The fifth condition.**
+     - A draw is accepted only when its W1 runs are within the bound.
+     - D018 allows a measured zero (0 of 29 works) as a hard rule. This condition has the same shape as the four W1 already draws under, all from the seed (A005).
+     - Why a condition and not only a test: the paper model (LS6) shows that the settle's own draws, left unconditioned, still coincide into a W1 run of 3 or more in 4 of 21 inventions, 3 of 19 duetti and 2 of 21 sinfonias.
+     - The causes are lumpy per-work link populations (BWV 773's are {4, 4} SL) against panels that are 4 bars long at a 1-bar subject 81 % of the time.
+     - A test alone would therefore fail on real seeds and ship a clock Bob would hear.
+   - **Test.**
+     - It lives in `tests/development_ruler_test.py`.
+     - Its must-reject fixture is the failed duetto's own list: bars 1 2 3 6 9 12 15 18 22 25 28 29 30 31 34 38 43 at a 1-bar subject. The gaps are 1 1 3 3 3 3 3 4 3 3 1 1 1 3 4 5: a W1 run of 5.
+     - It replaces the bar-bin envelope check, which admitted that list (the 2-3 bin at 0.571 against p90 0.667). Bins in bars compared with Bach's bars, across his subjects of 1/2 to 6 3/8 bars, were never commensurate.
+     - The [2.5, 3.5) SL share and the floor-period share remain DIAGNOSTICS that the confirming compose reports. They are never gates.
+
+`_rotate_panel_off_far_point` is deleted. Every area opens on a ground block, and the far point is always an area's first bar, so the rotation can never fire. `lay_out` asserts that invariant instead.
+
+**LS3 · Modules, functions, M008.** Counts are `check_m008._statement_lines`; each function is capped at 30.
+
+| module | now | change | budget |
+|---|---|---|---|
+| `common/constants_form.py` | 28/80 | adds `SEED_FORM_SPAN_SALT: int = 479` | 29 |
+| `analysis/device/extract_span_bars.py` | 43/80 | extract `span_runs(*, pieces, members) -> dict[str, dict[int, int]]` (the run histograms `mine` already builds, minus ground and point markers); `mine` takes its medians from it | <= 50 |
+| `analysis/form/panel_layout.py` | new | pure core of the mine (facts 1-3) | <= 80 |
+| `tools/mine_panel_layout.py` | new | the tool | measurement tool, `# lawcheck: M008` opt-out allowed |
+| `planner/development_panels.py` | new | `PanelCorpus`, `load_panel_corpus`, `draw_panel_bars` | <= 50 |
+| `planner/development_spread.py` | new | `panel_caps`, `apportion`, `slices` | <= 50 |
+| `planner/development_tiler.py` | 64/80 | `lay_out` returns area skeletons plus the fit check; delete `_devices_per_segment`, `_admits`, `_fill`'s equal split; keep `segments_of`, `ground_of` | <= 60 |
+| `planner/development_ground.py` | new | `realise` returns blocks and cells | <= 50 |
+| `planner/development_cells.py` | 43/80 | `trade_cells` (pile of n, no forced draw, a draw that ends the block); new `lead_cell`; `pile_size_for` reads the area | <= 60 |
+| `planner/development_links.py` | 68/80 | populations in SL, rendered; members filtered; `next_link` loses the clamp | <= 76; if more, move `pile_sizes_interior` to `development_cells` |
+| `planner/development_ruler.py` | new | `equal_gap_run`, `forced_gaps`, `bach_bound` | <= 50 |
+| `planner/development_draw.py` | new | the five-condition loop, moved out of `_blocks`; per-attempt body `_attempt` <= 30 | <= 75 |
+| `planner/development_walk.py` | 38/80 | delete `_rotate_panel_off_far_point`, `pile_seats`, `blocks_fit` (the fit check now owns them); `tile_development` becomes a thin call | <= 30 |
+| `planner/development_placer.py` | 76/80, `_blocks` 29/30 | `_blocks` deleted; stamp stations; causes from cells; trace | <= 55 |
+
+Untouched:
+- `domain_plan.py` (80/80);
+- `device_schedule_grammar_load.py` (80/80);
+- `device_schedule_walk.py`, `key_planner*`, `development_grammar.py`, `development_stations.py`, `domain_development.py`, `exhibition_ledger.py`, `imitative.py`;
+- every `entry_planner_*` and `episode_planner_*` module.
+
+**LS4 · What stays, kept as it is.**
+- **The conditioned walk.** Its four conditions and its single salted stream (457) stay. `WALK_ATTEMPTS_MAX = 64` stays: in the paper model, raising it to 256 rescues none of the settle's refusals, because every one is geometric.
+- **The walk's own length accounting.** `draw_walk` / `walk_schedule` / `affordable_devices` (#0495) and the median `bars_of`.
+- **`segments_of`**, including an interior cadence owning its own bars.
+- **Contiguous walk slices, and a segment opening on a ground block** (Chaz's S2). `walk=` and `blocks=` are still traced separately.
+- **The cause vocabulary.** `_causes` / `_ground_cause`: arrival, panel_start, panel_end, pile, trade, peroration.
+- **The pile.** It appears only when the ledger owes it; it is placed at the far point. `draw_pile_size` keeps its interior series, floor and ceiling (#0505).
+- **The link population's definition**, the hull blend, and the one link stream per piece.
+- **The journey reservation** (spec §4.7, §4.7a).
+- **W2's ledger and station mapping, whole.** Ruling (a) is not touched.
+- **S2b's pieces**: the seam-conditioned material, the seat ledger and the transform ledger.
+- **`MIN_EPISODE_BARS`** as a feasibility bound.
+- **`plan_invariants_development`.**
+- **The distribution test's pairwise-different and causes checks.**
+
+**LS5 · Hard stops.**
+1. **The committed mine tool does not reproduce LS1.** That means facts 2-3's counts, or the grammar's span histogram (inventions: sequences per interior area {0: 36, 1: 20, 2: 1}; transitions 5, under the exposition 3, home-only 0). A scratch reading is not a tool's reading.
+2. **A span histogram's `median_low` differs from `span_bars`.** Refuse and re-mine; never override.
+3. **A composed plan has a W1 run above the bound.** The fifth condition is mis-wired.
+4. **A 1-bar cell refuses, or the 2-bar invention refuses more often than LS6 predicts.** Stop. The following are all forbidden: a shortened panel, a relaxed cap, a dropped exchange, a raised `WALK_ATTEMPTS_MAX`, and a ruler bound read from anywhere but the data.
+5. **A confirming compose's entry list differs from LS6's.** The build departs from this spec. Stop and re-read before a second compose (`way_of_working.md`).
+6. **A module is over its LS3 budget**, or `development_placer` or `development_links` goes above 80. Split as LS3 says; never compress.
+7. **A 1-bar cell is not E010 error-clean.** It does not reach Bob.
+8. **Bob hears a clock made only of forced gaps.** That clock belongs to the key planner (LS8 item 2). It goes on the outstanding list; it is never a reason to retune W1.
+
+**LS6 · Predictions, as numbers to confirm.**
+
+What the paper model is:
+- These rules, run over the key planner's own inputs for each seed. The inputs (journey, recap, cadence bars, ledger) were captured at `plan_development` from plan-only runs of `master` `8dce373cd`.
+- The walk is drawn by the live `draw_walk`.
+- Under the draw order specified in LS2, the lists below are bar-exact.
+- They are predictions for the one confirming compose, not fixtures (E008).
+
+Per confirming cell:
+
+| cell | areas (start, tileable bars) | caps -> quota | blocks per area | home area | development entries (with exposition and peroration) | gaps | W1 run |
+|---|---|---|---|---|---|---|---|
+| duetto G/1 (owes 3 exchanges, pile floor 3) | 3/15, 18/7, 25/3, 28/10, 38/5 | [1,1,0,1,0] = 3 = owed, so forced -> [1,1,0,1,0] | [2,2,1,2,1] = 8 (was [5,2,1,1,1] = 10) | trade + one D.sequence.down at 14-17 into D; 3 entries (3, 10, 14), was 5 | 1 2 3 10 14 18 21 25 28 29 30 33 38 43 (14 entries, was 17) | 1 1 7 4 4 3 4 3 1 1 3 5 5 | 2 |
+| duetto C/1000 (owes 3, pile floor 2) | 3/14, 17/11, 28/10, 38/6 | [1,2,2,1] -> [1,1,1,0] | [2,2,2,1] | trade + D.sequence.down at 13-16 | 1 2 3 13 17 20 24 28 29 34 38 44 | 1 1 10 4 3 4 4 1 5 4 6 | 2 |
+| invention C/1000, 1-bar (owes 1, no pile) | 3/10, 13/7, 21/7, 29/4 (cadence bars 20, 28) | [1,1,1,0] -> [1,0,1,0]; G/Dm tie at 7 goes to Dm | [2,1,2,1] | trade + D.sequence.down at 9-12 | 1 2 3 9 13 16 21 24 29 33 | 1 1 6 4 3 5 3 5 4 | 1 |
+| invention C/1000, 2-bar | 5/8, 13/7, 21/6, 28/4 | -- | -- | -- | **REFUSES**: the owed exchange panel needs 2 + 3 bars beside a 4-bar ground, 9 bars in one area; tally 30 "the key areas cannot seat", 30 "an area cannot hold its slice", 4 "no ground" | -- | -- |
+| sinfonia C/1000 (owes nothing) | 4/7, 11/7, 18/6, 24/3 | attempt 1 [trade, seq.down] is rejected by the fifth condition (18, 21, 24 then the forced 24->27 make a W1 run of 3); attempt 2 [trade, imitate] has no panel | [2,1,1,1] | trade + imitate, entries 4 and 8 | 1 2 3 4 8 11 18 24 27 | 1 1 1 4 3 7 6 3 | 1 |
+
+Duetto G/1 in detail:
+- **Walk.** Accepted at attempt 3: `[D.trade, D.sequence.down, D.imitate, D.sequence.up, D.modulate]`. Attempt 1 has no ground. Attempt 2 is master's accepted walk, which has four panels, and the areas seat three.
+- **Exchanges.** They now land one per key area: @8 on bars 15-17 (G), @10 on 22-24 (D), @12 on 34-37 (Bm). On master all three sat in G, at 7-8, 13-14 and 16-17.
+- **Pile.** Exactly 3 entries (28-30).
+- **Floor period.** Gaps of exactly 3 bars fall from 8 of 16 to 3 of 13.
+
+The other traced cells:
+- Duetto C/1000 and invention C/1000 accept master's own attempt-1 walk.
+- Five-seed duetto G/1000-1004: gaps 1 1 10 4 3 4 4 1 5 4 6 / 1 1 10 5 4 6 1 1 4 4 3 6 / 1 1 5 7 4 6 1 3 4 4 5 3 / 1 1 7 3 4 8 1 1 4 4 6 3 / 1 1 13 4 6 5 1 1 3 5 4 3. Attempts 1 / 2 / 7 / 13 / 1.
+- Five-seed invention 1-bar C/1000-1004: gaps 1 1 6 4 3 5 3 5 4 / 1 1 6 4 7 1 4 5 3 / 1 1 5 4 4 1 5 9 3 / 1 1 6 4 5 7 4 3 / 1 1 4 5 7 6 3.
+- Every one of these lists has a W1 run of 2 or less, and no two share an entry grid.
+- The link members change wherever BWV 785 was a candidate.
+
+Over seeds 1 and 1000-1019 per cell (paper model):
+
+| cell | master refused | settle refused | W1 run >= 3, unconditioned | journey runs > 2 | attempts p50 / p90 / max |
+|---|---|---|---|---|---|
+| invention, 1-bar pinned | 0/21 | 0/21 | 4/21 | 0 | 2 / 4 / 7 |
+| invention, length drawn | 1/21 | 2/21 (+1001, a 2-bar draw) | 4/19 | 0 | 2 / 6 / 7 |
+| invention, 2-bar pinned | 8/21 | 12/21 (+1000, 1001, 1003, 1010) | 1/9 | 0 | 5 / 14 / 14 |
+| duetto G | 1/21 | 2/21 (+1011) | 3/19 | 0 | 3 / 18 / 21 |
+| sinfonia C | 0/21 | 0/21 | 2/21 | 5/21 (C/1, 1007, 1012, 1017, 1018) | 1 / 3 / 7 |
+
+The fifth condition costs 0.1-0.5 extra rejected attempts per plan.
+
+Invariants, true on every seed by construction:
+- the home area holds at most one panel, and when it holds one, that panel is a sequence ending on the home area's last bar;
+- no area holds more than two panels;
+- every panel is `entry_bars` plus a span from the histogram (at 1 bar: sequences 4/5/6, modulate 3/5, pedal 5, solo 3);
+- no pile has an extra abutting entry.
+
+**LS7 · What ruling (b) would add, and what it would not.**
+
+What (b) adds:
+- **The first arrival moves.** At the mined station shares (0.06 / 0.137 / 0.125 of the body) it falls at bar 4 / 6 / 5. W1's own reservation, `first_arrival_min_bar`, then decides: bar 6 for the duetto, 7 for the 1-bar invention, 10 for the 2-bar invention, 7 for the sinfonia.
+- **The home area shrinks to one `minimum` area.** Its seat becomes 0, so its cap is 0 by capacity and the home rule never fires. The rule stays correct for when it can fire.
+- **The bars move to the middle**, and the divisor spread places the walk there. Under (b) alone, the greedy fill would front-load the second area instead.
+- **Fewer gaps are forced.** More middle areas reach `2 x minimum`.
+- **The 2-bar invention's 9-bar exchange panel finds an area.** The refusals this settle adds are the evidence (b) is waiting on.
+
+What (b), as posed, does not reach:
+- `base_journey` divides the middle evenly (±2 jitter, clamped at `min_area_bars`).
+- A body at its length floor therefore still has every area at `min_area_bars`.
+- The five sinfonia journey clocks are unchanged by (b).
+- Bach's interior held areas are not even: p10 / p50 / p90 of 2 / 4 / 9, 2 / 5 / 11, 2 / 4 / 8 bars.
+
+**LS8 · What the goal needs that this does not address.**
+1. **The BUILD.** Bob also said *"the middle entries are spaced no closer than the opening ones"*. That is W2's work, under ruling (a). This settle removes the clock; it does not make a build. If Bob refuses the form for lack of a build, that refusal is W2's.
+2. **The journey's own period** (LS7). It affects 5 of 21 sinfonia seeds. It is the key planner's; it goes on the outstanding list and is not filed without asking.
+3. **The 2-bar invention's owed `exchange@8`** (#0496 axis 1).
+   - Master already refuses 8 of 21 two-bar seeds: 6 for "too few exchange panels" under #0495's device cap, and 2 on geometry.
+   - The settle refuses 12. Master composed the other four only by rendering a 2-bar sequence.
+   - There are three ways out, and none is taken here:
+     - ruling (b);
+     - the panel departs from the preceding cell's statement instead of its own (fact 4: 3 of 30);
+     - a panel crosses an arrival (fact 7).
+4. **The arrival statement (fact 7).** In an area shorter than `2 x minimum`, the arrival's full statement fills the whole area.
+5. **An alternating period (3, 4, 3, 4)** is not a run of equal gaps, so the ruler does not see it. The floor-period share is reported for it.
+6. **`LeadSchedule.lead_for(dev_index)`** still strictly alternates between two voices. It is marked, and kept by the W1 spec §4.6. It was not measured here.
+7. **The sinfonia sounds its weave, not this plan** (W8, #0411).
+8. **The duetto and the sinfonia read `inventions`** for links, piles, spans and the ruler's bound (ruling 5), unchanged.
+
+**Two counts in the gate read are corrected against the recomposed trace:**
+- 8 of the duetto's 16 gaps are exactly 3 bars, not 9.
+- 6 of its 7 link draws were overwritten, not 7 of 8. The one kept, at bar 31, drew the 2-bar floor.
+
+(The file-by-file build plan that transcribes LS2-LS3 is the session's; the evidence scripts
+that produced LS1 and LS6 are committed as `tools/mine_panel_layout.py`.)
+
 ### W2 — The peak is a build: the full certified set, each combination once, in order  *(F2)*
 
 **Goal.** "Why *here*?" answered: for every imitative genre, every certified device × certified
@@ -1094,7 +1379,7 @@ so §5.1 item 2 does not count it here.
   and it is the HOME key because `key_planner_journey_shape._FIRST_AREA_FRACTION = 0.35` puts the first
   arrival at 38 % of the body against a corpus opening home-key share of 0.06 (duetti) / 0.137
   (inventions) / 0.125 (sinfonias). (4) Ground blocks are split equally and `trade_cells` discards the
-  drawn link (7 of 8 discarded). Result: 9 of this duetto's 16 entry gaps are exactly 3 bars, against
+  drawn link (6 of 7 overwritten -- corrected by the layout settle's recomposed trace). Result: 8 of this duetto's 16 entry gaps are exactly 3 bars, against
   3-7 % of Bach's gaps in [2.5, 3.5) subject lengths (medians 1.0-1.35, p90 5.3-7.8). The distribution
   test cannot catch it: it runs the invention fixture only, its bins are bars, every p10 is 0.0, and its
   "no two seeds share a grid" check passes a shifted period.
