@@ -1,0 +1,5330 @@
+summary:
+  by_genre:
+    prelude:
+      plans: 24
+      trading: 24
+      head_rows_equal_plan: 24
+      migrations_drawn: 17
+      migrations_in_swap_ground: 17
+      plans_with_flipped_bars: 17
+      flipped_bars: 51
+    toccata_prelude:
+      plans: 8
+      trading: 0
+      head_rows_equal_plan: 0
+      migrations_drawn: 3
+      migrations_in_swap_ground: 3
+      plans_with_flipped_bars: 3
+      flipped_bars: 12
+rows:
+- genre: prelude
+  seed: 1
+  key: Bb
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 5
+    device: D.trade
+    swap: 2
+  - start: 6
+    bars: 3
+    device: D.trade
+    swap: 2
+  - start: 9
+    bars: 7
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: 9
+    run: 4
+    in_swap_ground: true
+    flipped_bars:
+    - 9
+    - 10
+    - 12
+  realised:
+    whole_piece_chain:
+      changes: 6
+      pairs: 26
+      rate: 0.231
+    trade_only:
+      changes: 6
+      pairs: 12
+      rate: 0.5
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 10
+      pairs: 26
+      rate: 0.385
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 10
+      pairs: 26
+      rate: 0.385
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 6
+      pairs: 26
+      rate: 0.231
+    trade_only:
+      changes: 6
+      pairs: 12
+      rate: 0.5
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 26
+      rate: 0.231
+    trade_only:
+      changes: 6
+      pairs: 12
+      rate: 0.5
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 26
+      rate: 0.077
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 26
+      rate: 0.077
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 26
+      rate: 0.077
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 26
+      rate: 0.077
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  realisable_range:
+    min: 0.077
+    max: 0.385
+- genre: prelude
+  seed: 2
+  key: F
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 5
+    device: D.trade
+    swap: 2
+  - start: 6
+    bars: 3
+    device: D.trade
+    swap: 2
+  - start: 9
+    bars: 5
+    device: D.trade
+    swap: 2
+  - start: 14
+    bars: 2
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: 9
+    run: 4
+    in_swap_ground: true
+    flipped_bars:
+    - 9
+    - 10
+    - 12
+  realised:
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 4
+      pairs: 11
+      rate: 0.364
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 10
+      pairs: 20
+      rate: 0.5
+    trade_only:
+      changes: 8
+      pairs: 11
+      rate: 0.727
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 10
+      pairs: 20
+      rate: 0.5
+    trade_only:
+      changes: 8
+      pairs: 11
+      rate: 0.727
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 4
+      pairs: 11
+      rate: 0.364
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 4
+      pairs: 11
+      rate: 0.364
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 3
+      pairs: 11
+      rate: 0.273
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 3
+      pairs: 11
+      rate: 0.273
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 20
+      rate: 0.1
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 20
+      rate: 0.1
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 20
+      rate: 0.1
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 20
+      rate: 0.1
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 20
+      rate: 0.1
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 20
+      rate: 0.1
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 20
+      rate: 0.1
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 20
+      rate: 0.1
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  realisable_range:
+    min: 0.1
+    max: 0.5
+- genre: prelude
+  seed: 3
+  key: Bb
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 7
+    device: D.trade
+    swap: 2
+  - start: 8
+    bars: 8
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: 8
+    run: 4
+    in_swap_ground: true
+    flipped_bars:
+    - 8
+    - 9
+    - 11
+  realised:
+    whole_piece_chain:
+      changes: 8
+      pairs: 20
+      rate: 0.4
+    trade_only:
+      changes: 7
+      pairs: 13
+      rate: 0.538
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 12
+      pairs: 20
+      rate: 0.6
+    trade_only:
+      changes: 10
+      pairs: 13
+      rate: 0.769
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 12
+      pairs: 20
+      rate: 0.6
+    trade_only:
+      changes: 10
+      pairs: 13
+      rate: 0.769
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 8
+      pairs: 20
+      rate: 0.4
+    trade_only:
+      changes: 7
+      pairs: 13
+      rate: 0.538
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 8
+      pairs: 20
+      rate: 0.4
+    trade_only:
+      changes: 7
+      pairs: 13
+      rate: 0.538
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 6
+      pairs: 20
+      rate: 0.3
+    trade_only:
+      changes: 4
+      pairs: 13
+      rate: 0.308
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 20
+      rate: 0.3
+    trade_only:
+      changes: 4
+      pairs: 13
+      rate: 0.308
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 20
+      rate: 0.1
+    trade_only:
+      changes: 1
+      pairs: 13
+      rate: 0.077
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 20
+      rate: 0.1
+    trade_only:
+      changes: 1
+      pairs: 13
+      rate: 0.077
+  realisable_range:
+    min: 0.1
+    max: 0.6
+- genre: prelude
+  seed: 4
+  key: Bb
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 5
+    device: D.trade
+    swap: 2
+  - start: 6
+    bars: 2
+    device: D.trade
+    swap: 2
+  - start: 8
+    bars: 3
+    device: D.trade
+    swap: 2
+  - start: 11
+    bars: 2
+    device: D.trade
+    swap: 2
+  - start: 13
+    bars: 3
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: null
+    run: null
+    in_swap_ground: null
+    flipped_bars: []
+  realised:
+    whole_piece_chain:
+      changes: 6
+      pairs: 18
+      rate: 0.333
+    trade_only:
+      changes: 4
+      pairs: 10
+      rate: 0.4
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 12
+      pairs: 18
+      rate: 0.667
+    trade_only:
+      changes: 10
+      pairs: 10
+      rate: 1.0
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 12
+      pairs: 18
+      rate: 0.667
+    trade_only:
+      changes: 10
+      pairs: 10
+      rate: 1.0
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 6
+      pairs: 18
+      rate: 0.333
+    trade_only:
+      changes: 4
+      pairs: 10
+      rate: 0.4
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 18
+      rate: 0.333
+    trade_only:
+      changes: 4
+      pairs: 10
+      rate: 0.4
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 18
+      rate: 0.111
+    trade_only:
+      changes: 2
+      pairs: 10
+      rate: 0.2
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 18
+      rate: 0.111
+    trade_only:
+      changes: 2
+      pairs: 10
+      rate: 0.2
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 18
+      rate: 0.111
+    trade_only:
+      changes: 1
+      pairs: 10
+      rate: 0.1
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 18
+      rate: 0.111
+    trade_only:
+      changes: 1
+      pairs: 10
+      rate: 0.1
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 0
+      pairs: 18
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 0
+      pairs: 18
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 0
+      pairs: 18
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 0
+      pairs: 18
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 0
+      pairs: 18
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 0
+      pairs: 18
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 0
+      pairs: 18
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 0
+      pairs: 18
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  realisable_range:
+    min: 0.0
+    max: 0.667
+- genre: prelude
+  seed: 5
+  key: Eb
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 8
+    device: D.trade
+    swap: 2
+  - start: 9
+    bars: 7
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: 9
+    run: 4
+    in_swap_ground: true
+    flipped_bars:
+    - 9
+    - 10
+    - 12
+  realised:
+    whole_piece_chain:
+      changes: 8
+      pairs: 22
+      rate: 0.364
+    trade_only:
+      changes: 7
+      pairs: 13
+      rate: 0.538
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 10
+      pairs: 22
+      rate: 0.455
+    trade_only:
+      changes: 10
+      pairs: 13
+      rate: 0.769
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 10
+      pairs: 22
+      rate: 0.455
+    trade_only:
+      changes: 10
+      pairs: 13
+      rate: 0.769
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 8
+      pairs: 22
+      rate: 0.364
+    trade_only:
+      changes: 7
+      pairs: 13
+      rate: 0.538
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 8
+      pairs: 22
+      rate: 0.364
+    trade_only:
+      changes: 7
+      pairs: 13
+      rate: 0.538
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 4
+      pairs: 13
+      rate: 0.308
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 4
+      pairs: 13
+      rate: 0.308
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 1
+      pairs: 13
+      rate: 0.077
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 1
+      pairs: 13
+      rate: 0.077
+  realisable_range:
+    min: 0.091
+    max: 0.455
+- genre: prelude
+  seed: 6
+  key: F
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 4
+    device: D.trade
+    swap: 2
+  - start: 5
+    bars: 4
+    device: D.trade
+    swap: 2
+  - start: 9
+    bars: 4
+    device: D.trade
+    swap: 2
+  - start: 13
+    bars: 1
+    device: D.trade
+    swap: 2
+  - start: 14
+    bars: 2
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: null
+    run: null
+    in_swap_ground: null
+    flipped_bars: []
+  realised:
+    whole_piece_chain:
+      changes: 7
+      pairs: 14
+      rate: 0.5
+    trade_only:
+      changes: 7
+      pairs: 10
+      rate: 0.7
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 13
+      pairs: 14
+      rate: 0.929
+    trade_only:
+      changes: 10
+      pairs: 10
+      rate: 1.0
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 13
+      pairs: 14
+      rate: 0.929
+    trade_only:
+      changes: 10
+      pairs: 10
+      rate: 1.0
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 7
+      pairs: 14
+      rate: 0.5
+    trade_only:
+      changes: 7
+      pairs: 10
+      rate: 0.7
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 14
+      rate: 0.429
+    trade_only:
+      changes: 6
+      pairs: 10
+      rate: 0.6
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 7
+      pairs: 14
+      rate: 0.5
+    trade_only:
+      changes: 4
+      pairs: 10
+      rate: 0.4
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 14
+      rate: 0.429
+    trade_only:
+      changes: 3
+      pairs: 10
+      rate: 0.3
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  realisable_range:
+    min: 0.0
+    max: 0.929
+- genre: prelude
+  seed: 7
+  key: Eb
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 11
+    device: D.trade
+    swap: 2
+  - start: 12
+    bars: 4
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: 12
+    run: 4
+    in_swap_ground: true
+    flipped_bars:
+    - 12
+    - 13
+    - 15
+  realised:
+    whole_piece_chain:
+      changes: 8
+      pairs: 26
+      rate: 0.308
+    trade_only:
+      changes: 6
+      pairs: 13
+      rate: 0.462
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 12
+      pairs: 26
+      rate: 0.462
+    trade_only:
+      changes: 10
+      pairs: 13
+      rate: 0.769
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 12
+      pairs: 26
+      rate: 0.462
+    trade_only:
+      changes: 10
+      pairs: 13
+      rate: 0.769
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 8
+      pairs: 26
+      rate: 0.308
+    trade_only:
+      changes: 6
+      pairs: 13
+      rate: 0.462
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 8
+      pairs: 26
+      rate: 0.308
+    trade_only:
+      changes: 6
+      pairs: 13
+      rate: 0.462
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 6
+      pairs: 26
+      rate: 0.231
+    trade_only:
+      changes: 4
+      pairs: 13
+      rate: 0.308
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 26
+      rate: 0.231
+    trade_only:
+      changes: 4
+      pairs: 13
+      rate: 0.308
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 26
+      rate: 0.077
+    trade_only:
+      changes: 1
+      pairs: 13
+      rate: 0.077
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 26
+      rate: 0.077
+    trade_only:
+      changes: 1
+      pairs: 13
+      rate: 0.077
+  realisable_range:
+    min: 0.077
+    max: 0.462
+- genre: prelude
+  seed: 8
+  key: Bb
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 9
+    device: D.trade
+    swap: 2
+  - start: 10
+    bars: 5
+    device: D.trade
+    swap: 2
+  - start: 15
+    bars: 3
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 17
+  migration:
+    bar: null
+    run: null
+    in_swap_ground: null
+    flipped_bars: []
+  realised:
+    whole_piece_chain:
+      changes: 10
+      pairs: 34
+      rate: 0.294
+    trade_only:
+      changes: 8
+      pairs: 14
+      rate: 0.571
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 17
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 14
+      pairs: 34
+      rate: 0.412
+    trade_only:
+      changes: 14
+      pairs: 14
+      rate: 1.0
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 14
+      pairs: 34
+      rate: 0.412
+    trade_only:
+      changes: 14
+      pairs: 14
+      rate: 1.0
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 10
+      pairs: 34
+      rate: 0.294
+    trade_only:
+      changes: 8
+      pairs: 14
+      rate: 0.571
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 10
+      pairs: 34
+      rate: 0.294
+    trade_only:
+      changes: 8
+      pairs: 14
+      rate: 0.571
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 6
+      pairs: 34
+      rate: 0.176
+    trade_only:
+      changes: 6
+      pairs: 14
+      rate: 0.429
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 34
+      rate: 0.176
+    trade_only:
+      changes: 6
+      pairs: 14
+      rate: 0.429
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 34
+      rate: 0.118
+    trade_only:
+      changes: 3
+      pairs: 14
+      rate: 0.214
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 34
+      rate: 0.118
+    trade_only:
+      changes: 3
+      pairs: 14
+      rate: 0.214
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 34
+      rate: 0.059
+    trade_only:
+      changes: 2
+      pairs: 14
+      rate: 0.143
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 34
+      rate: 0.059
+    trade_only:
+      changes: 2
+      pairs: 14
+      rate: 0.143
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 34
+      rate: 0.059
+    trade_only:
+      changes: 1
+      pairs: 14
+      rate: 0.071
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 34
+      rate: 0.059
+    trade_only:
+      changes: 1
+      pairs: 14
+      rate: 0.071
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 34
+      rate: 0.059
+    trade_only:
+      changes: 1
+      pairs: 14
+      rate: 0.071
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 34
+      rate: 0.059
+    trade_only:
+      changes: 1
+      pairs: 14
+      rate: 0.071
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 34
+      rate: 0.059
+    trade_only:
+      changes: 1
+      pairs: 14
+      rate: 0.071
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 34
+      rate: 0.059
+    trade_only:
+      changes: 1
+      pairs: 14
+      rate: 0.071
+  realisable_range:
+    min: 0.059
+    max: 0.412
+- genre: prelude
+  seed: 9
+  key: C
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 5
+    device: D.trade
+    swap: 2
+  - start: 6
+    bars: 5
+    device: D.trade
+    swap: 2
+  - start: 11
+    bars: 5
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: null
+    run: null
+    in_swap_ground: null
+    flipped_bars: []
+  realised:
+    whole_piece_chain:
+      changes: 8
+      pairs: 19
+      rate: 0.421
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 12
+      pairs: 19
+      rate: 0.632
+    trade_only:
+      changes: 12
+      pairs: 12
+      rate: 1.0
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 12
+      pairs: 19
+      rate: 0.632
+    trade_only:
+      changes: 12
+      pairs: 12
+      rate: 1.0
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 8
+      pairs: 19
+      rate: 0.421
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 19
+      rate: 0.316
+    trade_only:
+      changes: 6
+      pairs: 12
+      rate: 0.5
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 6
+      pairs: 19
+      rate: 0.316
+    trade_only:
+      changes: 6
+      pairs: 12
+      rate: 0.5
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 19
+      rate: 0.316
+    trade_only:
+      changes: 6
+      pairs: 12
+      rate: 0.5
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 6
+      pairs: 19
+      rate: 0.316
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 19
+      rate: 0.316
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 0
+      pairs: 19
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 0
+      pairs: 19
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 0
+      pairs: 19
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 0
+      pairs: 19
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 0
+      pairs: 19
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 0
+      pairs: 19
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 0
+      pairs: 19
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 0
+      pairs: 19
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  realisable_range:
+    min: 0.0
+    max: 0.632
+- genre: prelude
+  seed: 10
+  key: F
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 6
+    device: D.trade
+    swap: 2
+  - start: 7
+    bars: 3
+    device: D.trade
+    swap: 2
+  - start: 10
+    bars: 6
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: null
+    run: null
+    in_swap_ground: null
+    flipped_bars: []
+  realised:
+    whole_piece_chain:
+      changes: 10
+      pairs: 16
+      rate: 0.625
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 14
+      pairs: 16
+      rate: 0.875
+    trade_only:
+      changes: 12
+      pairs: 12
+      rate: 1.0
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 14
+      pairs: 16
+      rate: 0.875
+    trade_only:
+      changes: 12
+      pairs: 12
+      rate: 1.0
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 10
+      pairs: 16
+      rate: 0.625
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 10
+      pairs: 16
+      rate: 0.625
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 6
+      pairs: 16
+      rate: 0.375
+    trade_only:
+      changes: 5
+      pairs: 12
+      rate: 0.417
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 16
+      rate: 0.25
+    trade_only:
+      changes: 4
+      pairs: 12
+      rate: 0.333
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 16
+      rate: 0.25
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 16
+      rate: 0.25
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 16
+      rate: 0.25
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 16
+      rate: 0.25
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 0
+      pairs: 16
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 0
+      pairs: 16
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 0
+      pairs: 16
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 0
+      pairs: 16
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 0
+      pairs: 16
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 0
+      pairs: 16
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  realisable_range:
+    min: 0.0
+    max: 0.875
+- genre: prelude
+  seed: 11
+  key: C
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 9
+    device: D.trade
+    swap: 2
+  - start: 10
+    bars: 6
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: 10
+    run: 4
+    in_swap_ground: true
+    flipped_bars:
+    - 10
+    - 11
+    - 13
+  realised:
+    whole_piece_chain:
+      changes: 8
+      pairs: 22
+      rate: 0.364
+    trade_only:
+      changes: 7
+      pairs: 13
+      rate: 0.538
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 12
+      pairs: 22
+      rate: 0.545
+    trade_only:
+      changes: 10
+      pairs: 13
+      rate: 0.769
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 12
+      pairs: 22
+      rate: 0.545
+    trade_only:
+      changes: 10
+      pairs: 13
+      rate: 0.769
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 8
+      pairs: 22
+      rate: 0.364
+    trade_only:
+      changes: 7
+      pairs: 13
+      rate: 0.538
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 8
+      pairs: 22
+      rate: 0.364
+    trade_only:
+      changes: 7
+      pairs: 13
+      rate: 0.538
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 6
+      pairs: 22
+      rate: 0.273
+    trade_only:
+      changes: 5
+      pairs: 13
+      rate: 0.385
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 22
+      rate: 0.273
+    trade_only:
+      changes: 5
+      pairs: 13
+      rate: 0.385
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 6
+      pairs: 22
+      rate: 0.273
+    trade_only:
+      changes: 4
+      pairs: 13
+      rate: 0.308
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 22
+      rate: 0.273
+    trade_only:
+      changes: 4
+      pairs: 13
+      rate: 0.308
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  realisable_range:
+    min: 0.091
+    max: 0.545
+- genre: prelude
+  seed: 12
+  key: C
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 6
+    device: D.trade
+    swap: 2
+  - start: 7
+    bars: 8
+    device: D.trade
+    swap: 2
+  - start: 15
+    bars: 1
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: null
+    run: null
+    in_swap_ground: null
+    flipped_bars: []
+  realised:
+    whole_piece_chain:
+      changes: 10
+      pairs: 14
+      rate: 0.714
+    trade_only:
+      changes: 8
+      pairs: 12
+      rate: 0.667
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 14
+      pairs: 14
+      rate: 1.0
+    trade_only:
+      changes: 12
+      pairs: 12
+      rate: 1.0
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 14
+      pairs: 14
+      rate: 1.0
+    trade_only:
+      changes: 12
+      pairs: 12
+      rate: 1.0
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 10
+      pairs: 14
+      rate: 0.714
+    trade_only:
+      changes: 8
+      pairs: 12
+      rate: 0.667
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 8
+      pairs: 14
+      rate: 0.571
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 6
+      pairs: 14
+      rate: 0.429
+    trade_only:
+      changes: 5
+      pairs: 12
+      rate: 0.417
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 14
+      rate: 0.429
+    trade_only:
+      changes: 5
+      pairs: 12
+      rate: 0.417
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 14
+      rate: 0.286
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 14
+      rate: 0.286
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 14
+      rate: 0.286
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 14
+      rate: 0.286
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 14
+      rate: 0.143
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 14
+      rate: 0.143
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 14
+      rate: 0.143
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 14
+      rate: 0.143
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  realisable_range:
+    min: 0.0
+    max: 1.0
+- genre: prelude
+  seed: 13
+  key: Eb
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 8
+    device: D.trade
+    swap: 2
+  - start: 9
+    bars: 4
+    device: D.trade
+    swap: 2
+  - start: 13
+    bars: 3
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: 9
+    run: 4
+    in_swap_ground: true
+    flipped_bars:
+    - 9
+    - 10
+    - 12
+  realised:
+    whole_piece_chain:
+      changes: 8
+      pairs: 22
+      rate: 0.364
+    trade_only:
+      changes: 5
+      pairs: 12
+      rate: 0.417
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 10
+      pairs: 22
+      rate: 0.455
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 10
+      pairs: 22
+      rate: 0.455
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 8
+      pairs: 22
+      rate: 0.364
+    trade_only:
+      changes: 5
+      pairs: 12
+      rate: 0.417
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 8
+      pairs: 22
+      rate: 0.364
+    trade_only:
+      changes: 5
+      pairs: 12
+      rate: 0.417
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  realisable_range:
+    min: 0.091
+    max: 0.455
+- genre: prelude
+  seed: 14
+  key: F
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 8
+    device: D.trade
+    swap: 2
+  - start: 9
+    bars: 3
+    device: D.trade
+    swap: 2
+  - start: 12
+    bars: 4
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: 9
+    run: 4
+    in_swap_ground: true
+    flipped_bars:
+    - 9
+    - 10
+    - 12
+  realised:
+    whole_piece_chain:
+      changes: 8
+      pairs: 24
+      rate: 0.333
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 10
+      pairs: 24
+      rate: 0.417
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 10
+      pairs: 24
+      rate: 0.417
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 8
+      pairs: 24
+      rate: 0.333
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 8
+      pairs: 24
+      rate: 0.333
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 6
+      pairs: 24
+      rate: 0.25
+    trade_only:
+      changes: 5
+      pairs: 12
+      rate: 0.417
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 24
+      rate: 0.25
+    trade_only:
+      changes: 5
+      pairs: 12
+      rate: 0.417
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 24
+      rate: 0.167
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 24
+      rate: 0.167
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 24
+      rate: 0.083
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 24
+      rate: 0.083
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 24
+      rate: 0.083
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 24
+      rate: 0.083
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 24
+      rate: 0.083
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 24
+      rate: 0.083
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 24
+      rate: 0.083
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 24
+      rate: 0.083
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  realisable_range:
+    min: 0.083
+    max: 0.417
+- genre: prelude
+  seed: 15
+  key: Bb
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 11
+    device: D.trade
+    swap: 2
+  - start: 12
+    bars: 4
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: 12
+    run: 4
+    in_swap_ground: true
+    flipped_bars:
+    - 12
+    - 13
+    - 15
+  realised:
+    whole_piece_chain:
+      changes: 8
+      pairs: 23
+      rate: 0.348
+    trade_only:
+      changes: 6
+      pairs: 13
+      rate: 0.462
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 12
+      pairs: 23
+      rate: 0.522
+    trade_only:
+      changes: 10
+      pairs: 13
+      rate: 0.769
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 12
+      pairs: 23
+      rate: 0.522
+    trade_only:
+      changes: 10
+      pairs: 13
+      rate: 0.769
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 8
+      pairs: 23
+      rate: 0.348
+    trade_only:
+      changes: 6
+      pairs: 13
+      rate: 0.462
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 8
+      pairs: 23
+      rate: 0.348
+    trade_only:
+      changes: 6
+      pairs: 13
+      rate: 0.462
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 6
+      pairs: 23
+      rate: 0.261
+    trade_only:
+      changes: 4
+      pairs: 13
+      rate: 0.308
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 23
+      rate: 0.261
+    trade_only:
+      changes: 4
+      pairs: 13
+      rate: 0.308
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 23
+      rate: 0.087
+    trade_only:
+      changes: 1
+      pairs: 13
+      rate: 0.077
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 23
+      rate: 0.087
+    trade_only:
+      changes: 1
+      pairs: 13
+      rate: 0.077
+  realisable_range:
+    min: 0.087
+    max: 0.522
+- genre: prelude
+  seed: 16
+  key: Eb
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 7
+    device: D.trade
+    swap: 2
+  - start: 8
+    bars: 7
+    device: D.trade
+    swap: 2
+  - start: 15
+    bars: 1
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: 8
+    run: 4
+    in_swap_ground: true
+    flipped_bars:
+    - 8
+    - 9
+    - 11
+  realised:
+    whole_piece_chain:
+      changes: 8
+      pairs: 17
+      rate: 0.471
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 10
+      pairs: 17
+      rate: 0.588
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 10
+      pairs: 17
+      rate: 0.588
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 8
+      pairs: 17
+      rate: 0.471
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 8
+      pairs: 17
+      rate: 0.471
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 17
+      rate: 0.235
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 17
+      rate: 0.235
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 17
+      rate: 0.235
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 17
+      rate: 0.235
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 17
+      rate: 0.235
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 17
+      rate: 0.235
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 17
+      rate: 0.235
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 17
+      rate: 0.235
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  realisable_range:
+    min: 0.118
+    max: 0.588
+- genre: prelude
+  seed: 17
+  key: C
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 4
+    device: D.trade
+    swap: 2
+  - start: 5
+    bars: 4
+    device: D.trade
+    swap: 2
+  - start: 9
+    bars: 5
+    device: D.trade
+    swap: 2
+  - start: 14
+    bars: 2
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: 9
+    run: 4
+    in_swap_ground: true
+    flipped_bars:
+    - 9
+    - 10
+    - 12
+  realised:
+    whole_piece_chain:
+      changes: 8
+      pairs: 17
+      rate: 0.471
+    trade_only:
+      changes: 6
+      pairs: 11
+      rate: 0.545
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 10
+      pairs: 17
+      rate: 0.588
+    trade_only:
+      changes: 8
+      pairs: 11
+      rate: 0.727
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 10
+      pairs: 17
+      rate: 0.588
+    trade_only:
+      changes: 8
+      pairs: 11
+      rate: 0.727
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 8
+      pairs: 17
+      rate: 0.471
+    trade_only:
+      changes: 6
+      pairs: 11
+      rate: 0.545
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 17
+      rate: 0.353
+    trade_only:
+      changes: 5
+      pairs: 11
+      rate: 0.455
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 6
+      pairs: 17
+      rate: 0.353
+    trade_only:
+      changes: 4
+      pairs: 11
+      rate: 0.364
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 17
+      rate: 0.235
+    trade_only:
+      changes: 3
+      pairs: 11
+      rate: 0.273
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    trade_only:
+      changes: 0
+      pairs: 11
+      rate: 0.0
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    trade_only:
+      changes: 0
+      pairs: 11
+      rate: 0.0
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  realisable_range:
+    min: 0.118
+    max: 0.588
+- genre: prelude
+  seed: 18
+  key: Bb
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 7
+    device: D.trade
+    swap: 2
+  - start: 8
+    bars: 2
+    device: D.trade
+    swap: 2
+  - start: 10
+    bars: 6
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: null
+    run: null
+    in_swap_ground: null
+    flipped_bars: []
+  realised:
+    whole_piece_chain:
+      changes: 8
+      pairs: 24
+      rate: 0.333
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 14
+      pairs: 24
+      rate: 0.583
+    trade_only:
+      changes: 12
+      pairs: 12
+      rate: 1.0
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 14
+      pairs: 24
+      rate: 0.583
+    trade_only:
+      changes: 12
+      pairs: 12
+      rate: 1.0
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 8
+      pairs: 24
+      rate: 0.333
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 8
+      pairs: 24
+      rate: 0.333
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 24
+      rate: 0.167
+    trade_only:
+      changes: 4
+      pairs: 12
+      rate: 0.333
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 24
+      rate: 0.167
+    trade_only:
+      changes: 4
+      pairs: 12
+      rate: 0.333
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 24
+      rate: 0.167
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 24
+      rate: 0.167
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 24
+      rate: 0.167
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 24
+      rate: 0.167
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 24
+      rate: 0.083
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 24
+      rate: 0.083
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 0
+      pairs: 24
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 0
+      pairs: 24
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 0
+      pairs: 24
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 0
+      pairs: 24
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  realisable_range:
+    min: 0.0
+    max: 0.583
+- genre: prelude
+  seed: 19
+  key: F
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 10
+    device: D.trade
+    swap: 2
+  - start: 11
+    bars: 3
+    device: D.trade
+    swap: 2
+  - start: 14
+    bars: 2
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: 11
+    run: 4
+    in_swap_ground: true
+    flipped_bars:
+    - 11
+    - 12
+    - 14
+  realised:
+    whole_piece_chain:
+      changes: 8
+      pairs: 28
+      rate: 0.286
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 10
+      pairs: 28
+      rate: 0.357
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 10
+      pairs: 28
+      rate: 0.357
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 8
+      pairs: 28
+      rate: 0.286
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 8
+      pairs: 28
+      rate: 0.286
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 6
+      pairs: 28
+      rate: 0.214
+    trade_only:
+      changes: 5
+      pairs: 12
+      rate: 0.417
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 28
+      rate: 0.214
+    trade_only:
+      changes: 5
+      pairs: 12
+      rate: 0.417
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 28
+      rate: 0.143
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 28
+      rate: 0.143
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 28
+      rate: 0.143
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 28
+      rate: 0.143
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 28
+      rate: 0.143
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 28
+      rate: 0.143
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 28
+      rate: 0.071
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 28
+      rate: 0.071
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 28
+      rate: 0.071
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 28
+      rate: 0.071
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  realisable_range:
+    min: 0.071
+    max: 0.357
+- genre: prelude
+  seed: 20
+  key: Bb
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 4
+    device: D.trade
+    swap: 2
+  - start: 5
+    bars: 1
+    device: D.trade
+    swap: 2
+  - start: 6
+    bars: 9
+    device: D.trade
+    swap: 2
+  - start: 15
+    bars: 1
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: 6
+    run: 4
+    in_swap_ground: true
+    flipped_bars:
+    - 6
+    - 7
+    - 9
+  realised:
+    whole_piece_chain:
+      changes: 8
+      pairs: 14
+      rate: 0.571
+    trade_only:
+      changes: 7
+      pairs: 11
+      rate: 0.636
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 10
+      pairs: 14
+      rate: 0.714
+    trade_only:
+      changes: 8
+      pairs: 11
+      rate: 0.727
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 10
+      pairs: 14
+      rate: 0.714
+    trade_only:
+      changes: 8
+      pairs: 11
+      rate: 0.727
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 8
+      pairs: 14
+      rate: 0.571
+    trade_only:
+      changes: 7
+      pairs: 11
+      rate: 0.636
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 8
+      pairs: 14
+      rate: 0.571
+    trade_only:
+      changes: 6
+      pairs: 11
+      rate: 0.545
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 6
+      pairs: 14
+      rate: 0.429
+    trade_only:
+      changes: 4
+      pairs: 11
+      rate: 0.364
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 14
+      rate: 0.429
+    trade_only:
+      changes: 4
+      pairs: 11
+      rate: 0.364
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 14
+      rate: 0.286
+    trade_only:
+      changes: 2
+      pairs: 11
+      rate: 0.182
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 14
+      rate: 0.143
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 14
+      rate: 0.286
+    trade_only:
+      changes: 3
+      pairs: 11
+      rate: 0.273
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 14
+      rate: 0.286
+    trade_only:
+      changes: 3
+      pairs: 11
+      rate: 0.273
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 14
+      rate: 0.286
+    trade_only:
+      changes: 3
+      pairs: 11
+      rate: 0.273
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 14
+      rate: 0.286
+    trade_only:
+      changes: 2
+      pairs: 11
+      rate: 0.182
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 14
+      rate: 0.286
+    trade_only:
+      changes: 3
+      pairs: 11
+      rate: 0.273
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 14
+      rate: 0.286
+    trade_only:
+      changes: 2
+      pairs: 11
+      rate: 0.182
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 14
+      rate: 0.286
+    trade_only:
+      changes: 2
+      pairs: 11
+      rate: 0.182
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 14
+      rate: 0.286
+    trade_only:
+      changes: 2
+      pairs: 11
+      rate: 0.182
+  realisable_range:
+    min: 0.143
+    max: 0.714
+- genre: prelude
+  seed: 21
+  key: Bb
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 10
+    device: D.trade
+    swap: 2
+  - start: 11
+    bars: 4
+    device: D.trade
+    swap: 2
+  - start: 15
+    bars: 1
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: 11
+    run: 4
+    in_swap_ground: true
+    flipped_bars:
+    - 11
+    - 12
+    - 14
+  realised:
+    whole_piece_chain:
+      changes: 8
+      pairs: 22
+      rate: 0.364
+    trade_only:
+      changes: 6
+      pairs: 12
+      rate: 0.5
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 10
+      pairs: 22
+      rate: 0.455
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 10
+      pairs: 22
+      rate: 0.455
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 8
+      pairs: 22
+      rate: 0.364
+    trade_only:
+      changes: 6
+      pairs: 12
+      rate: 0.5
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 8
+      pairs: 22
+      rate: 0.364
+    trade_only:
+      changes: 6
+      pairs: 12
+      rate: 0.5
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 6
+      pairs: 22
+      rate: 0.273
+    trade_only:
+      changes: 4
+      pairs: 12
+      rate: 0.333
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 22
+      rate: 0.273
+    trade_only:
+      changes: 4
+      pairs: 12
+      rate: 0.333
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  realisable_range:
+    min: 0.091
+    max: 0.455
+- genre: prelude
+  seed: 22
+  key: Bb
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 7
+    device: D.trade
+    swap: 2
+  - start: 8
+    bars: 7
+    device: D.trade
+    swap: 2
+  - start: 15
+    bars: 1
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: 8
+    run: 4
+    in_swap_ground: true
+    flipped_bars:
+    - 8
+    - 9
+    - 11
+  realised:
+    whole_piece_chain:
+      changes: 8
+      pairs: 23
+      rate: 0.348
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 10
+      pairs: 23
+      rate: 0.435
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 10
+      pairs: 23
+      rate: 0.435
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 8
+      pairs: 23
+      rate: 0.348
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 8
+      pairs: 23
+      rate: 0.348
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 23
+      rate: 0.087
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 23
+      rate: 0.087
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 23
+      rate: 0.087
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 23
+      rate: 0.087
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  realisable_range:
+    min: 0.087
+    max: 0.435
+- genre: prelude
+  seed: 23
+  key: Eb
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 10
+    device: D.trade
+    swap: 2
+  - start: 11
+    bars: 3
+    device: D.trade
+    swap: 2
+  - start: 14
+    bars: 2
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: 11
+    run: 4
+    in_swap_ground: true
+    flipped_bars:
+    - 11
+    - 12
+    - 14
+  realised:
+    whole_piece_chain:
+      changes: 8
+      pairs: 29
+      rate: 0.276
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 10
+      pairs: 29
+      rate: 0.345
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 10
+      pairs: 29
+      rate: 0.345
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 8
+      pairs: 29
+      rate: 0.276
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 8
+      pairs: 29
+      rate: 0.276
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 6
+      pairs: 29
+      rate: 0.207
+    trade_only:
+      changes: 5
+      pairs: 12
+      rate: 0.417
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 29
+      rate: 0.207
+    trade_only:
+      changes: 5
+      pairs: 12
+      rate: 0.417
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 29
+      rate: 0.138
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 29
+      rate: 0.138
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 29
+      rate: 0.138
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 29
+      rate: 0.138
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 29
+      rate: 0.138
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 29
+      rate: 0.138
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 29
+      rate: 0.069
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 29
+      rate: 0.069
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 29
+      rate: 0.069
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 29
+      rate: 0.069
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  realisable_range:
+    min: 0.069
+    max: 0.345
+- genre: prelude
+  seed: 24
+  key: C
+  contract: swap_dialogue
+  contract_fixed: false
+  trades: true
+  sub_blocks:
+  - start: 1
+    bars: 9
+    device: D.trade
+    swap: 2
+  - start: 10
+    bars: 5
+    device: D.trade
+    swap: 2
+  - start: 15
+    bars: 1
+    device: D.trade
+    swap: 2
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: 10
+    run: 4
+    in_swap_ground: true
+    flipped_bars:
+    - 10
+    - 11
+    - 13
+  realised:
+    whole_piece_chain:
+      changes: 6
+      pairs: 23
+      rate: 0.261
+    trade_only:
+      changes: 6
+      pairs: 12
+      rate: 0.5
+  head_row:
+    P: 2
+    halving: press
+    equals_plan: true
+    bars_checked: 15
+  rates:
+  - P: 1
+    halving: press
+    whole_piece_chain:
+      changes: 10
+      pairs: 23
+      rate: 0.435
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 1
+    halving: none
+    whole_piece_chain:
+      changes: 10
+      pairs: 23
+      rate: 0.435
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 2
+    halving: press
+    whole_piece_chain:
+      changes: 6
+      pairs: 23
+      rate: 0.261
+    trade_only:
+      changes: 6
+      pairs: 12
+      rate: 0.5
+  - P: 2
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 23
+      rate: 0.261
+    trade_only:
+      changes: 6
+      pairs: 12
+      rate: 0.5
+  - P: 3
+    halving: press
+    whole_piece_chain:
+      changes: 6
+      pairs: 23
+      rate: 0.261
+    trade_only:
+      changes: 5
+      pairs: 12
+      rate: 0.417
+  - P: 3
+    halving: none
+    whole_piece_chain:
+      changes: 6
+      pairs: 23
+      rate: 0.261
+    trade_only:
+      changes: 5
+      pairs: 12
+      rate: 0.417
+  - P: 4
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 4
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 5
+    halving: press
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    halving: none
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 6
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 23
+      rate: 0.087
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 6
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 23
+      rate: 0.087
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 7
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 23
+      rate: 0.087
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 7
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 23
+      rate: 0.087
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 8
+    halving: press
+    whole_piece_chain:
+      changes: 2
+      pairs: 23
+      rate: 0.087
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 8
+    halving: none
+    whole_piece_chain:
+      changes: 2
+      pairs: 23
+      rate: 0.087
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  realisable_range:
+    min: 0.087
+    max: 0.435
+- genre: toccata_prelude
+  seed: 1
+  key: G
+  contract: fixed_leaping_bass
+  contract_fixed: true
+  trades: false
+  sub_blocks:
+  - start: 1
+    bars: 5
+    device: D.trade
+    swap: null
+  - start: 6
+    bars: 3
+    device: D.trade
+    swap: null
+  - start: 9
+    bars: 7
+    device: D.trade
+    swap: null
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: null
+    run: null
+    in_swap_ground: null
+    flipped_bars: []
+  realised:
+    whole_piece_chain:
+      changes: 0
+      pairs: 26
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  head_row: null
+  rates: []
+  realisable_range: null
+- genre: toccata_prelude
+  seed: 2
+  key: C
+  contract: fixed_leaping_bass
+  contract_fixed: true
+  trades: false
+  sub_blocks:
+  - start: 1
+    bars: 5
+    device: D.trade
+    swap: null
+  - start: 6
+    bars: 3
+    device: D.trade
+    swap: null
+  - start: 9
+    bars: 5
+    device: D.trade
+    swap: null
+  - start: 14
+    bars: 2
+    device: D.trade
+    swap: null
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: null
+    run: null
+    in_swap_ground: null
+    flipped_bars: []
+  realised:
+    whole_piece_chain:
+      changes: 0
+      pairs: 20
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 11
+      rate: 0.0
+  head_row: null
+  rates: []
+  realisable_range: null
+- genre: toccata_prelude
+  seed: 3
+  key: G
+  contract: fixed_leaping_bass
+  contract_fixed: true
+  trades: false
+  sub_blocks:
+  - start: 1
+    bars: 7
+    device: D.trade
+    swap: null
+  - start: 8
+    bars: 8
+    device: D.trade
+    swap: null
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: null
+    run: null
+    in_swap_ground: null
+    flipped_bars: []
+  realised:
+    whole_piece_chain:
+      changes: 0
+      pairs: 20
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 13
+      rate: 0.0
+  head_row: null
+  rates: []
+  realisable_range: null
+- genre: toccata_prelude
+  seed: 4
+  key: G
+  contract: fixed_leaping_bass
+  contract_fixed: true
+  trades: false
+  sub_blocks:
+  - start: 1
+    bars: 5
+    device: D.trade
+    swap: null
+  - start: 6
+    bars: 2
+    device: D.trade
+    swap: null
+  - start: 8
+    bars: 3
+    device: D.trade
+    swap: null
+  - start: 11
+    bars: 2
+    device: D.trade
+    swap: null
+  - start: 13
+    bars: 3
+    device: D.trade
+    swap: null
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: 11
+    run: 4
+    in_swap_ground: true
+    flipped_bars:
+    - 11
+    - 12
+    - 13
+    - 14
+  realised:
+    whole_piece_chain:
+      changes: 2
+      pairs: 18
+      rate: 0.111
+    trade_only:
+      changes: 1
+      pairs: 10
+      rate: 0.1
+  head_row: null
+  rates: []
+  realisable_range: null
+- genre: toccata_prelude
+  seed: 5
+  key: F
+  contract: fixed_leaping_bass
+  contract_fixed: true
+  trades: false
+  sub_blocks:
+  - start: 1
+    bars: 8
+    device: D.trade
+    swap: null
+  - start: 9
+    bars: 7
+    device: D.trade
+    swap: null
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: null
+    run: null
+    in_swap_ground: null
+    flipped_bars: []
+  realised:
+    whole_piece_chain:
+      changes: 0
+      pairs: 22
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 13
+      rate: 0.0
+  head_row: null
+  rates: []
+  realisable_range: null
+- genre: toccata_prelude
+  seed: 6
+  key: F
+  contract: fixed_leaping_bass
+  contract_fixed: true
+  trades: false
+  sub_blocks:
+  - start: 1
+    bars: 4
+    device: D.trade
+    swap: null
+  - start: 5
+    bars: 4
+    device: D.trade
+    swap: null
+  - start: 9
+    bars: 4
+    device: D.trade
+    swap: null
+  - start: 13
+    bars: 1
+    device: D.trade
+    swap: null
+  - start: 14
+    bars: 2
+    device: D.trade
+    swap: null
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: null
+    run: null
+    in_swap_ground: null
+    flipped_bars: []
+  realised:
+    whole_piece_chain:
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  head_row: null
+  rates: []
+  realisable_range: null
+- genre: toccata_prelude
+  seed: 7
+  key: D
+  contract: fixed_leaping_bass
+  contract_fixed: true
+  trades: false
+  sub_blocks:
+  - start: 1
+    bars: 11
+    device: D.trade
+    swap: null
+  - start: 12
+    bars: 4
+    device: D.trade
+    swap: null
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: 12
+    run: 4
+    in_swap_ground: true
+    flipped_bars:
+    - 12
+    - 13
+    - 14
+    - 15
+  realised:
+    whole_piece_chain:
+      changes: 2
+      pairs: 26
+      rate: 0.077
+    trade_only:
+      changes: 0
+      pairs: 13
+      rate: 0.0
+  head_row: null
+  rates: []
+  realisable_range: null
+- genre: toccata_prelude
+  seed: 8
+  key: G
+  contract: fixed_leaping_bass
+  contract_fixed: true
+  trades: false
+  sub_blocks:
+  - start: 1
+    bars: 9
+    device: D.trade
+    swap: null
+  - start: 10
+    bars: 5
+    device: D.trade
+    swap: null
+  - start: 15
+    bars: 1
+    device: D.trade
+    swap: null
+  merged_grounds:
+  - start: 1
+    bars: 15
+  migration:
+    bar: 10
+    run: 4
+    in_swap_ground: true
+    flipped_bars:
+    - 10
+    - 11
+    - 12
+    - 13
+  realised:
+    whole_piece_chain:
+      changes: 2
+      pairs: 34
+      rate: 0.059
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  head_row: null
+  rates: []
+  realisable_range: null

@@ -1,0 +1,58 @@
+negative_results: []
+refused:
+- genre: invention
+  seed: 1017
+  home_key: null
+  stage: plan
+  type: AssertionError
+  message_first_line: '64 draws of the inventions walk over the development''s key areas of [5, 5, 4, 5, 4] bars met none
+    of the five conditions: the walk carries a ground block; it carries the 1 exchange-capable panel(s) the exhibition owes;
+    the key areas seat its panels (at most 2 per key area, and the home area at most 1, a sequence into the first arrival);
+    every key area holds its slice -- an exchange panel needs 8 bars in one key area (2 of subject, the shortest mined exchange
+    span of 2 and the area''s 4-bar opening ground), and the ledger owes no pile at the far point; and no W1 run of equal
+    entry gaps exceeds Bach''s bound of 2. Draws rejected: {''no ground block'': 5, ''too few exchange panels'': 59}. Lengthen
+    the body (GENRE_BARS_RANGE), shorten the key path or narrow the genre''s deploy_exchange -- never a shortened block or
+    a relaxed bound (L021)'
+  raised_at: src/planner/development_draw.py:111
+- genre: invention
+  seed: 1018
+  home_key: null
+  stage: plan
+  type: AssertionError
+  message_first_line: '64 draws of the inventions walk over the development''s key areas of [4, 5, 6, 3, 5] bars met none
+    of the five conditions: the walk carries a ground block; it carries the 1 exchange-capable panel(s) the exhibition owes;
+    the key areas seat its panels (at most 2 per key area, and the home area at most 1, a sequence into the first arrival);
+    every key area holds its slice -- an exchange panel needs 6 bars in one key area (1 of subject, the shortest mined exchange
+    span of 2 and the area''s 3-bar opening ground), and the ledger owes no pile at the far point; and no W1 run of equal
+    entry gaps exceeds Bach''s bound of 2. Draws rejected: {''a key area cannot hold its slice'': 47, ''too few exchange panels'':
+    14, ''no ground block'': 3}. Lengthen the body (GENRE_BARS_RANGE), shorten the key path or narrow the genre''s deploy_exchange
+    -- never a shortened block or a relaxed bound (L021)'
+  raised_at: src/planner/development_draw.py:111
+- genre: invention
+  seed: 1023
+  home_key: null
+  stage: plan
+  type: AssertionError
+  message_first_line: '64 draws of the inventions walk over the development''s key areas of [4, 4, 3, 6, 6] bars met none
+    of the five conditions: the walk carries a ground block; it carries the 1 exchange-capable panel(s) the exhibition owes;
+    the key areas seat its panels (at most 2 per key area, and the home area at most 1, a sequence into the first arrival);
+    every key area holds its slice -- an exchange panel needs 6 bars in one key area (1 of subject, the shortest mined exchange
+    span of 2 and the area''s 3-bar opening ground), and the ledger owes no pile at the far point; and no W1 run of equal
+    entry gaps exceeds Bach''s bound of 2. Draws rejected: {''a key area cannot hold its slice'': 47, ''no ground block'':
+    4, ''too few exchange panels'': 13}. Lengthen the body (GENRE_BARS_RANGE), shorten the key path or narrow the genre''s
+    deploy_exchange -- never a shortened block or a relaxed bound (L021)'
+  raised_at: src/planner/development_draw.py:111
+- genre: invention
+  seed: 1024
+  home_key: null
+  stage: plan
+  type: AssertionError
+  message_first_line: '64 draws of the inventions walk over the development''s key areas of [5, 5, 4, 4, 4] bars met none
+    of the five conditions: the walk carries a ground block; it carries the 1 exchange-capable panel(s) the exhibition owes;
+    the key areas seat its panels (at most 2 per key area, and the home area at most 1, a sequence into the first arrival);
+    every key area holds its slice -- an exchange panel needs 8 bars in one key area (2 of subject, the shortest mined exchange
+    span of 2 and the area''s 4-bar opening ground), and the ledger owes no pile at the far point; and no W1 run of equal
+    entry gaps exceeds Bach''s bound of 2. Draws rejected: {''no ground block'': 10, ''too few exchange panels'': 54}. Lengthen
+    the body (GENRE_BARS_RANGE), shorten the key path or narrow the genre''s deploy_exchange -- never a shortened block or
+    a relaxed bound (L021)'
+  raised_at: src/planner/development_draw.py:111

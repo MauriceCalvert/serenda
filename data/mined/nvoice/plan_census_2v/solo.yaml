@@ -1,0 +1,519 @@
+summary:
+  definitions:
+    reentry_reach: walk_seat_leap
+  per_genre:
+    prelude:
+      plans: 24
+      solo_plans: 4
+      incidence: 0.167
+      solo_seeds:
+      - 9
+      - 14
+      - 19
+      - 22
+      lead_role:
+        soprano: 4
+      blocks: 4
+      block_bars:
+      - 2
+      - 2
+      - 2
+      - 2
+      reentry_reach: []
+      reentry_null:
+        after_cadence: 4
+    toccata_prelude:
+      plans: 8
+      solo_plans: 0
+      incidence: 0.0
+      solo_seeds: []
+      lead_role: {}
+      blocks: 0
+      block_bars: []
+      reentry_reach: []
+      reentry_null: {}
+  by_genre_seed:
+    prelude:
+      1:
+        solo_drawn: false
+        solo_bars: 0
+      2:
+        solo_drawn: false
+        solo_bars: 0
+      3:
+        solo_drawn: false
+        solo_bars: 0
+      4:
+        solo_drawn: false
+        solo_bars: 0
+      5:
+        solo_drawn: false
+        solo_bars: 0
+      6:
+        solo_drawn: false
+        solo_bars: 0
+      7:
+        solo_drawn: false
+        solo_bars: 0
+      8:
+        solo_drawn: false
+        solo_bars: 0
+      9:
+        solo_drawn: true
+        solo_bars: 2
+      10:
+        solo_drawn: false
+        solo_bars: 0
+      11:
+        solo_drawn: false
+        solo_bars: 0
+      12:
+        solo_drawn: false
+        solo_bars: 0
+      13:
+        solo_drawn: false
+        solo_bars: 0
+      14:
+        solo_drawn: true
+        solo_bars: 2
+      15:
+        solo_drawn: false
+        solo_bars: 0
+      16:
+        solo_drawn: false
+        solo_bars: 0
+      17:
+        solo_drawn: false
+        solo_bars: 0
+      18:
+        solo_drawn: false
+        solo_bars: 0
+      19:
+        solo_drawn: true
+        solo_bars: 2
+      20:
+        solo_drawn: false
+        solo_bars: 0
+      21:
+        solo_drawn: false
+        solo_bars: 0
+      22:
+        solo_drawn: true
+        solo_bars: 2
+      23:
+        solo_drawn: false
+        solo_bars: 0
+      24:
+        solo_drawn: false
+        solo_bars: 0
+    toccata_prelude:
+      1:
+        solo_drawn: false
+        solo_bars: 0
+      2:
+        solo_drawn: false
+        solo_bars: 0
+      3:
+        solo_drawn: false
+        solo_bars: 0
+      4:
+        solo_drawn: false
+        solo_bars: 0
+      5:
+        solo_drawn: false
+        solo_bars: 0
+      6:
+        solo_drawn: false
+        solo_bars: 0
+      7:
+        solo_drawn: false
+        solo_bars: 0
+      8:
+        solo_drawn: false
+        solo_bars: 0
+  negative_results: []
+rows:
+- genre: prelude
+  seed: 1
+  key: Bb
+  lead_role: soprano
+  total_bars: 29
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: prelude
+  seed: 2
+  key: F
+  lead_role: soprano
+  total_bars: 23
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: prelude
+  seed: 3
+  key: Bb
+  lead_role: soprano
+  total_bars: 23
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: prelude
+  seed: 4
+  key: Bb
+  lead_role: soprano
+  total_bars: 21
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: prelude
+  seed: 5
+  key: Eb
+  lead_role: soprano
+  total_bars: 25
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: prelude
+  seed: 6
+  key: F
+  lead_role: soprano
+  total_bars: 17
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: prelude
+  seed: 7
+  key: Eb
+  lead_role: soprano
+  total_bars: 36
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: prelude
+  seed: 8
+  key: Bb
+  lead_role: bass
+  total_bars: 37
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: prelude
+  seed: 9
+  key: C
+  lead_role: soprano
+  total_bars: 22
+  solo_drawn: true
+  solo_bars: 2
+  named_off_render: []
+  device_off_render: []
+  blocks:
+  - start: 19
+    end: 20
+    bars: 2
+    dropped_voice: 1
+    seats_inside:
+    - 50
+    - 55
+    seat_before:
+      bar: 18
+      voice: 1
+      midi: 53
+    before_reason: null
+    seat_after: null
+    after_reason: cadence
+    reentry_reach: null
+    reentry_null: after_cadence
+- genre: prelude
+  seed: 10
+  key: F
+  lead_role: bass
+  total_bars: 22
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: prelude
+  seed: 11
+  key: C
+  lead_role: soprano
+  total_bars: 25
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: prelude
+  seed: 12
+  key: C
+  lead_role: bass
+  total_bars: 19
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: prelude
+  seed: 13
+  key: Eb
+  lead_role: bass
+  total_bars: 25
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: prelude
+  seed: 14
+  key: F
+  lead_role: soprano
+  total_bars: 27
+  solo_drawn: true
+  solo_bars: 2
+  named_off_render: []
+  device_off_render: []
+  blocks:
+  - start: 24
+    end: 25
+    bars: 2
+    dropped_voice: 1
+    seats_inside:
+    - 43
+    - 48
+    seat_before:
+      bar: 23
+      voice: 1
+      midi: 38
+    before_reason: null
+    seat_after: null
+    after_reason: cadence
+    reentry_reach: null
+    reentry_null: after_cadence
+- genre: prelude
+  seed: 15
+  key: Bb
+  lead_role: soprano
+  total_bars: 29
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: prelude
+  seed: 16
+  key: Eb
+  lead_role: soprano
+  total_bars: 23
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: prelude
+  seed: 17
+  key: C
+  lead_role: soprano
+  total_bars: 20
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: prelude
+  seed: 18
+  key: Bb
+  lead_role: soprano
+  total_bars: 27
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: prelude
+  seed: 19
+  key: F
+  lead_role: soprano
+  total_bars: 31
+  solo_drawn: true
+  solo_bars: 2
+  named_off_render: []
+  device_off_render: []
+  blocks:
+  - start: 28
+    end: 29
+    bars: 2
+    dropped_voice: 1
+    seats_inside:
+    - 55
+    - 48
+    seat_before:
+      bar: 27
+      voice: 1
+      midi: 55
+    before_reason: null
+    seat_after: null
+    after_reason: cadence
+    reentry_reach: null
+    reentry_null: after_cadence
+- genre: prelude
+  seed: 20
+  key: Bb
+  lead_role: bass
+  total_bars: 19
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: prelude
+  seed: 21
+  key: Bb
+  lead_role: soprano
+  total_bars: 29
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: prelude
+  seed: 22
+  key: Bb
+  lead_role: soprano
+  total_bars: 26
+  solo_drawn: true
+  solo_bars: 2
+  named_off_render: []
+  device_off_render: []
+  blocks:
+  - start: 23
+    end: 24
+    bars: 2
+    dropped_voice: 1
+    seats_inside:
+    - 48
+    - 53
+    seat_before:
+      bar: 22
+      voice: 1
+      midi: 50
+    before_reason: null
+    seat_after: null
+    after_reason: cadence
+    reentry_reach: null
+    reentry_null: after_cadence
+- genre: prelude
+  seed: 23
+  key: Eb
+  lead_role: soprano
+  total_bars: 32
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: prelude
+  seed: 24
+  key: C
+  lead_role: bass
+  total_bars: 26
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: toccata_prelude
+  seed: 1
+  key: G
+  lead_role: soprano
+  total_bars: 29
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: toccata_prelude
+  seed: 2
+  key: C
+  lead_role: soprano
+  total_bars: 23
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: toccata_prelude
+  seed: 3
+  key: G
+  lead_role: soprano
+  total_bars: 23
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: toccata_prelude
+  seed: 4
+  key: G
+  lead_role: soprano
+  total_bars: 21
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: toccata_prelude
+  seed: 5
+  key: F
+  lead_role: soprano
+  total_bars: 25
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: toccata_prelude
+  seed: 6
+  key: F
+  lead_role: soprano
+  total_bars: 17
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: toccata_prelude
+  seed: 7
+  key: D
+  lead_role: soprano
+  total_bars: 36
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []
+- genre: toccata_prelude
+  seed: 8
+  key: G
+  lead_role: bass
+  total_bars: 37
+  solo_drawn: false
+  solo_bars: 0
+  named_off_render: []
+  device_off_render: []
+  blocks: []

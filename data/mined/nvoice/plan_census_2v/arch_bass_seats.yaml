@@ -1,0 +1,3581 @@
+summary:
+  plans: 25
+  refused_seeds: []
+  seeds_with_bass_led_spin: 25
+  min_octave_moves: 4
+  seeds_without_move: []
+  octave_moves: 136
+  vii_dim_count: 132
+  vii_dim_by_degree:
+    7: 132
+  by_seed:
+    1000:
+      has_bass_led_spin: true
+      octave_moves: 5
+      vii_dim_count: 5
+    1001:
+      has_bass_led_spin: true
+      octave_moves: 5
+      vii_dim_count: 5
+    1002:
+      has_bass_led_spin: true
+      octave_moves: 5
+      vii_dim_count: 6
+    1003:
+      has_bass_led_spin: true
+      octave_moves: 5
+      vii_dim_count: 5
+    1004:
+      has_bass_led_spin: true
+      octave_moves: 4
+      vii_dim_count: 4
+    1005:
+      has_bass_led_spin: true
+      octave_moves: 5
+      vii_dim_count: 6
+    1006:
+      has_bass_led_spin: true
+      octave_moves: 10
+      vii_dim_count: 6
+    1007:
+      has_bass_led_spin: true
+      octave_moves: 4
+      vii_dim_count: 5
+    1008:
+      has_bass_led_spin: true
+      octave_moves: 5
+      vii_dim_count: 6
+    1009:
+      has_bass_led_spin: true
+      octave_moves: 5
+      vii_dim_count: 6
+    1010:
+      has_bass_led_spin: true
+      octave_moves: 5
+      vii_dim_count: 5
+    1011:
+      has_bass_led_spin: true
+      octave_moves: 8
+      vii_dim_count: 5
+    1012:
+      has_bass_led_spin: true
+      octave_moves: 6
+      vii_dim_count: 4
+    1013:
+      has_bass_led_spin: true
+      octave_moves: 6
+      vii_dim_count: 6
+    1014:
+      has_bass_led_spin: true
+      octave_moves: 5
+      vii_dim_count: 5
+    1015:
+      has_bass_led_spin: true
+      octave_moves: 6
+      vii_dim_count: 6
+    1016:
+      has_bass_led_spin: true
+      octave_moves: 7
+      vii_dim_count: 6
+    1017:
+      has_bass_led_spin: true
+      octave_moves: 5
+      vii_dim_count: 5
+    1018:
+      has_bass_led_spin: true
+      octave_moves: 4
+      vii_dim_count: 4
+    1019:
+      has_bass_led_spin: true
+      octave_moves: 6
+      vii_dim_count: 6
+    1020:
+      has_bass_led_spin: true
+      octave_moves: 6
+      vii_dim_count: 6
+    1021:
+      has_bass_led_spin: true
+      octave_moves: 5
+      vii_dim_count: 6
+    1022:
+      has_bass_led_spin: true
+      octave_moves: 5
+      vii_dim_count: 5
+    1023:
+      has_bass_led_spin: true
+      octave_moves: 4
+      vii_dim_count: 4
+    1024:
+      has_bass_led_spin: true
+      octave_moves: 5
+      vii_dim_count: 5
+rows:
+- genre: prelude_arch
+  seed: 1000
+  stage_reached: done
+  key: C
+  metre: 2/2
+  spin_segments:
+  - start: 5
+    bars: 2
+    lead_role: soprano
+  - start: 7
+    bars: 3
+    lead_role: bass
+  - start: 10
+    bars: 3
+    lead_role: soprano
+  - start: 13
+    bars: 3
+    lead_role: bass
+  - start: 16
+    bars: 3
+    lead_role: soprano
+  - start: 19
+    bars: 3
+    lead_role: bass
+  - start: 22
+    bars: 3
+    lead_role: soprano
+  - start: 25
+    bars: 3
+    lead_role: bass
+  - start: 28
+    bars: 3
+    lead_role: soprano
+  has_bass_led_spin: true
+  bars:
+  - bar: 7
+    degree: 3
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 13
+    degree: 6
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 19
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 25
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 26
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 27
+    degree: 3
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  octave_moves: 5
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  - bar: 26
+    degree: 7
+    quality: diminished
+  vii_dim_count: 5
+- genre: prelude_arch
+  seed: 1001
+  stage_reached: done
+  key: F
+  metre: 3/4
+  spin_segments:
+  - start: 5
+    bars: 2
+    lead_role: soprano
+  - start: 7
+    bars: 3
+    lead_role: bass
+  - start: 10
+    bars: 3
+    lead_role: soprano
+  - start: 13
+    bars: 3
+    lead_role: bass
+  - start: 16
+    bars: 3
+    lead_role: soprano
+  - start: 19
+    bars: 3
+    lead_role: bass
+  - start: 22
+    bars: 3
+    lead_role: soprano
+  - start: 25
+    bars: 3
+    lead_role: bass
+  - start: 28
+    bars: 3
+    lead_role: soprano
+  has_bass_led_spin: true
+  bars:
+  - bar: 7
+    degree: 3
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 13
+    degree: 6
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 70
+    nearest76_dp: 70
+    nearest76_render: 70
+    moves: false
+  - bar: 19
+    degree: 2
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 70
+    nearest76_dp: 70
+    nearest76_render: 70
+    moves: false
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 25
+    degree: 4
+    home: 76
+    legacy_seat: 70
+    nearest76_dp: 70
+    nearest76_render: 70
+    moves: false
+  - bar: 26
+    degree: 7
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 27
+    degree: 3
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  octave_moves: 5
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  - bar: 26
+    degree: 7
+    quality: diminished
+  vii_dim_count: 5
+- genre: prelude_arch
+  seed: 1002
+  stage_reached: done
+  key: C
+  metre: 4/4
+  spin_segments:
+  - start: 5
+    bars: 3
+    lead_role: soprano
+  - start: 8
+    bars: 3
+    lead_role: bass
+  - start: 11
+    bars: 3
+    lead_role: soprano
+  - start: 14
+    bars: 3
+    lead_role: bass
+  - start: 17
+    bars: 3
+    lead_role: soprano
+  - start: 20
+    bars: 3
+    lead_role: bass
+  - start: 23
+    bars: 3
+    lead_role: soprano
+  - start: 26
+    bars: 3
+    lead_role: bass
+  - start: 29
+    bars: 3
+    lead_role: soprano
+  has_bass_led_spin: true
+  bars:
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 10
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 16
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 22
+    degree: 3
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 26
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 27
+    degree: 3
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 28
+    degree: 6
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  octave_moves: 5
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  - bar: 26
+    degree: 7
+    quality: diminished
+  - bar: 31
+    degree: 7
+    quality: diminished
+  vii_dim_count: 6
+- genre: prelude_arch
+  seed: 1003
+  stage_reached: done
+  key: C
+  metre: 2/2
+  spin_segments:
+  - start: 5
+    bars: 3
+    lead_role: soprano
+  - start: 8
+    bars: 3
+    lead_role: bass
+  - start: 11
+    bars: 3
+    lead_role: soprano
+  - start: 14
+    bars: 3
+    lead_role: bass
+  - start: 17
+    bars: 3
+    lead_role: soprano
+  - start: 20
+    bars: 3
+    lead_role: bass
+  - start: 23
+    bars: 3
+    lead_role: soprano
+  - start: 26
+    bars: 4
+    lead_role: bass
+  has_bass_led_spin: true
+  bars:
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 10
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 16
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 22
+    degree: 3
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 26
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 27
+    degree: 3
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 28
+    degree: 6
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 29
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  octave_moves: 5
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  - bar: 26
+    degree: 7
+    quality: diminished
+  vii_dim_count: 5
+- genre: prelude_arch
+  seed: 1004
+  stage_reached: done
+  key: C
+  metre: 3/8
+  spin_segments:
+  - start: 5
+    bars: 3
+    lead_role: soprano
+  - start: 8
+    bars: 3
+    lead_role: bass
+  - start: 11
+    bars: 3
+    lead_role: soprano
+  - start: 14
+    bars: 3
+    lead_role: bass
+  - start: 17
+    bars: 3
+    lead_role: soprano
+  - start: 20
+    bars: 3
+    lead_role: bass
+  - start: 23
+    bars: 3
+    lead_role: soprano
+  has_bass_led_spin: true
+  bars:
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 10
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 16
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 22
+    degree: 3
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  octave_moves: 4
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  vii_dim_count: 4
+- genre: prelude_arch
+  seed: 1005
+  stage_reached: done
+  key: C
+  metre: 2/2
+  spin_segments:
+  - start: 5
+    bars: 3
+    lead_role: soprano
+  - start: 8
+    bars: 3
+    lead_role: bass
+  - start: 11
+    bars: 3
+    lead_role: soprano
+  - start: 14
+    bars: 3
+    lead_role: bass
+  - start: 17
+    bars: 3
+    lead_role: soprano
+  - start: 20
+    bars: 3
+    lead_role: bass
+  - start: 23
+    bars: 3
+    lead_role: soprano
+  - start: 26
+    bars: 3
+    lead_role: bass
+  - start: 29
+    bars: 4
+    lead_role: soprano
+  has_bass_led_spin: true
+  bars:
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 10
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 16
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 22
+    degree: 3
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 26
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 27
+    degree: 3
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 28
+    degree: 6
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  octave_moves: 5
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  - bar: 26
+    degree: 7
+    quality: diminished
+  - bar: 31
+    degree: 7
+    quality: diminished
+  vii_dim_count: 6
+- genre: prelude_arch
+  seed: 1006
+  stage_reached: done
+  key: Eb
+  metre: 2/2
+  spin_segments:
+  - start: 5
+    bars: 3
+    lead_role: soprano
+  - start: 8
+    bars: 3
+    lead_role: bass
+  - start: 11
+    bars: 3
+    lead_role: soprano
+  - start: 14
+    bars: 3
+    lead_role: bass
+  - start: 17
+    bars: 3
+    lead_role: soprano
+  - start: 20
+    bars: 3
+    lead_role: bass
+  - start: 23
+    bars: 3
+    lead_role: soprano
+  - start: 26
+    bars: 3
+    lead_role: bass
+  - start: 29
+    bars: 3
+    lead_role: soprano
+  - start: 32
+    bars: 4
+    lead_role: bass
+  has_bass_led_spin: true
+  bars:
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 72
+    nearest76_dp: 72
+    nearest76_render: 72
+    moves: false
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 10
+    degree: 4
+    home: 76
+    legacy_seat: 68
+    nearest76_dp: 80
+    nearest76_render: 80
+    moves: true
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 68
+    nearest76_dp: 80
+    nearest76_render: 80
+    moves: true
+  - bar: 16
+    degree: 7
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 68
+    nearest76_dp: 80
+    nearest76_render: 80
+    moves: true
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 22
+    degree: 3
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 26
+    degree: 7
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 27
+    degree: 3
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 28
+    degree: 6
+    home: 76
+    legacy_seat: 72
+    nearest76_dp: 72
+    nearest76_render: 72
+    moves: false
+  - bar: 32
+    degree: 3
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 33
+    degree: 6
+    home: 76
+    legacy_seat: 72
+    nearest76_dp: 72
+    nearest76_render: 72
+    moves: false
+  - bar: 34
+    degree: 2
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 35
+    degree: 4
+    home: 76
+    legacy_seat: 68
+    nearest76_dp: 80
+    nearest76_render: 80
+    moves: true
+  octave_moves: 10
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  - bar: 26
+    degree: 7
+    quality: diminished
+  - bar: 31
+    degree: 7
+    quality: diminished
+  vii_dim_count: 6
+- genre: prelude_arch
+  seed: 1007
+  stage_reached: done
+  key: F
+  metre: 6/8
+  spin_segments:
+  - start: 5
+    bars: 3
+    lead_role: soprano
+  - start: 8
+    bars: 3
+    lead_role: bass
+  - start: 11
+    bars: 3
+    lead_role: soprano
+  - start: 14
+    bars: 3
+    lead_role: bass
+  - start: 17
+    bars: 3
+    lead_role: soprano
+  - start: 20
+    bars: 3
+    lead_role: bass
+  - start: 23
+    bars: 3
+    lead_role: soprano
+  - start: 26
+    bars: 3
+    lead_role: bass
+  has_bass_led_spin: true
+  bars:
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 10
+    degree: 4
+    home: 76
+    legacy_seat: 70
+    nearest76_dp: 70
+    nearest76_render: 70
+    moves: false
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 70
+    nearest76_dp: 70
+    nearest76_render: 70
+    moves: false
+  - bar: 16
+    degree: 7
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 70
+    nearest76_dp: 70
+    nearest76_render: 70
+    moves: false
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 22
+    degree: 3
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 26
+    degree: 7
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 27
+    degree: 3
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 28
+    degree: 6
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  octave_moves: 4
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  - bar: 26
+    degree: 7
+    quality: diminished
+  vii_dim_count: 5
+- genre: prelude_arch
+  seed: 1008
+  stage_reached: done
+  key: C
+  metre: 2/2
+  spin_segments:
+  - start: 5
+    bars: 3
+    lead_role: soprano
+  - start: 8
+    bars: 3
+    lead_role: bass
+  - start: 11
+    bars: 3
+    lead_role: soprano
+  - start: 14
+    bars: 3
+    lead_role: bass
+  - start: 17
+    bars: 3
+    lead_role: soprano
+  - start: 20
+    bars: 3
+    lead_role: bass
+  - start: 23
+    bars: 3
+    lead_role: soprano
+  - start: 26
+    bars: 3
+    lead_role: bass
+  - start: 29
+    bars: 3
+    lead_role: soprano
+  has_bass_led_spin: true
+  bars:
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 10
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 16
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 22
+    degree: 3
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 26
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 27
+    degree: 3
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 28
+    degree: 6
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  octave_moves: 5
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  - bar: 26
+    degree: 7
+    quality: diminished
+  - bar: 31
+    degree: 7
+    quality: diminished
+  vii_dim_count: 6
+- genre: prelude_arch
+  seed: 1009
+  stage_reached: done
+  key: Bb
+  metre: 3/8
+  spin_segments:
+  - start: 5
+    bars: 3
+    lead_role: soprano
+  - start: 8
+    bars: 3
+    lead_role: bass
+  - start: 11
+    bars: 3
+    lead_role: soprano
+  - start: 14
+    bars: 3
+    lead_role: bass
+  - start: 17
+    bars: 3
+    lead_role: soprano
+  - start: 20
+    bars: 3
+    lead_role: bass
+  - start: 23
+    bars: 3
+    lead_role: soprano
+  - start: 26
+    bars: 3
+    lead_role: bass
+  - start: 29
+    bars: 4
+    lead_role: soprano
+  has_bass_led_spin: true
+  bars:
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 72
+    nearest76_dp: 72
+    nearest76_render: 72
+    moves: false
+  - bar: 10
+    degree: 4
+    home: 76
+    legacy_seat: 75
+    nearest76_dp: 75
+    nearest76_render: 75
+    moves: false
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 72
+    nearest76_dp: 72
+    nearest76_render: 72
+    moves: false
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 75
+    nearest76_dp: 75
+    nearest76_render: 75
+    moves: false
+  - bar: 16
+    degree: 7
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 75
+    nearest76_dp: 75
+    nearest76_render: 75
+    moves: false
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 22
+    degree: 3
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 26
+    degree: 7
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 27
+    degree: 3
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 28
+    degree: 6
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  octave_moves: 5
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  - bar: 26
+    degree: 7
+    quality: diminished
+  - bar: 31
+    degree: 7
+    quality: diminished
+  vii_dim_count: 6
+- genre: prelude_arch
+  seed: 1010
+  stage_reached: done
+  key: Bb
+  metre: 6/8
+  spin_segments:
+  - start: 5
+    bars: 3
+    lead_role: soprano
+  - start: 8
+    bars: 3
+    lead_role: bass
+  - start: 11
+    bars: 3
+    lead_role: soprano
+  - start: 14
+    bars: 3
+    lead_role: bass
+  - start: 17
+    bars: 3
+    lead_role: soprano
+  - start: 20
+    bars: 3
+    lead_role: bass
+  - start: 23
+    bars: 3
+    lead_role: soprano
+  - start: 26
+    bars: 3
+    lead_role: bass
+  has_bass_led_spin: true
+  bars:
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 72
+    nearest76_dp: 72
+    nearest76_render: 72
+    moves: false
+  - bar: 10
+    degree: 4
+    home: 76
+    legacy_seat: 75
+    nearest76_dp: 75
+    nearest76_render: 75
+    moves: false
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 72
+    nearest76_dp: 72
+    nearest76_render: 72
+    moves: false
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 75
+    nearest76_dp: 75
+    nearest76_render: 75
+    moves: false
+  - bar: 16
+    degree: 7
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 75
+    nearest76_dp: 75
+    nearest76_render: 75
+    moves: false
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 22
+    degree: 3
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 26
+    degree: 7
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 27
+    degree: 3
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 28
+    degree: 6
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  octave_moves: 5
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  - bar: 26
+    degree: 7
+    quality: diminished
+  vii_dim_count: 5
+- genre: prelude_arch
+  seed: 1011
+  stage_reached: done
+  key: Eb
+  metre: 4/4
+  spin_segments:
+  - start: 5
+    bars: 3
+    lead_role: soprano
+  - start: 8
+    bars: 3
+    lead_role: bass
+  - start: 11
+    bars: 3
+    lead_role: soprano
+  - start: 14
+    bars: 3
+    lead_role: bass
+  - start: 17
+    bars: 3
+    lead_role: soprano
+  - start: 20
+    bars: 3
+    lead_role: bass
+  - start: 23
+    bars: 3
+    lead_role: soprano
+  - start: 26
+    bars: 4
+    lead_role: bass
+  has_bass_led_spin: true
+  bars:
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 72
+    nearest76_dp: 72
+    nearest76_render: 72
+    moves: false
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 10
+    degree: 4
+    home: 76
+    legacy_seat: 68
+    nearest76_dp: 80
+    nearest76_render: 80
+    moves: true
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 68
+    nearest76_dp: 80
+    nearest76_render: 80
+    moves: true
+  - bar: 16
+    degree: 7
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 68
+    nearest76_dp: 80
+    nearest76_render: 80
+    moves: true
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 22
+    degree: 3
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 26
+    degree: 7
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 27
+    degree: 3
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 28
+    degree: 6
+    home: 76
+    legacy_seat: 72
+    nearest76_dp: 72
+    nearest76_render: 72
+    moves: false
+  - bar: 29
+    degree: 2
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  octave_moves: 8
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  - bar: 26
+    degree: 7
+    quality: diminished
+  vii_dim_count: 5
+- genre: prelude_arch
+  seed: 1012
+  stage_reached: done
+  key: Eb
+  metre: 9/8
+  spin_segments:
+  - start: 5
+    bars: 3
+    lead_role: soprano
+  - start: 8
+    bars: 3
+    lead_role: bass
+  - start: 11
+    bars: 3
+    lead_role: soprano
+  - start: 14
+    bars: 3
+    lead_role: bass
+  - start: 17
+    bars: 3
+    lead_role: soprano
+  - start: 20
+    bars: 3
+    lead_role: bass
+  - start: 23
+    bars: 3
+    lead_role: soprano
+  has_bass_led_spin: true
+  bars:
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 72
+    nearest76_dp: 72
+    nearest76_render: 72
+    moves: false
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 10
+    degree: 4
+    home: 76
+    legacy_seat: 68
+    nearest76_dp: 80
+    nearest76_render: 80
+    moves: true
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 68
+    nearest76_dp: 80
+    nearest76_render: 80
+    moves: true
+  - bar: 16
+    degree: 7
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 68
+    nearest76_dp: 80
+    nearest76_render: 80
+    moves: true
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 22
+    degree: 3
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  octave_moves: 6
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  vii_dim_count: 4
+- genre: prelude_arch
+  seed: 1013
+  stage_reached: done
+  key: C
+  metre: 2/2
+  spin_segments:
+  - start: 5
+    bars: 2
+    lead_role: soprano
+  - start: 7
+    bars: 3
+    lead_role: bass
+  - start: 10
+    bars: 3
+    lead_role: soprano
+  - start: 13
+    bars: 3
+    lead_role: bass
+  - start: 16
+    bars: 3
+    lead_role: soprano
+  - start: 19
+    bars: 3
+    lead_role: bass
+  - start: 22
+    bars: 3
+    lead_role: soprano
+  - start: 25
+    bars: 3
+    lead_role: bass
+  - start: 28
+    bars: 3
+    lead_role: soprano
+  - start: 31
+    bars: 3
+    lead_role: bass
+  has_bass_led_spin: true
+  bars:
+  - bar: 7
+    degree: 3
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 13
+    degree: 6
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 19
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 25
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 26
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 27
+    degree: 3
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 31
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 32
+    degree: 3
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 33
+    degree: 6
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  octave_moves: 6
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  - bar: 26
+    degree: 7
+    quality: diminished
+  - bar: 31
+    degree: 7
+    quality: diminished
+  vii_dim_count: 6
+- genre: prelude_arch
+  seed: 1014
+  stage_reached: done
+  key: F
+  metre: 3/8
+  spin_segments:
+  - start: 5
+    bars: 3
+    lead_role: soprano
+  - start: 8
+    bars: 3
+    lead_role: bass
+  - start: 11
+    bars: 3
+    lead_role: soprano
+  - start: 14
+    bars: 3
+    lead_role: bass
+  - start: 17
+    bars: 3
+    lead_role: soprano
+  - start: 20
+    bars: 3
+    lead_role: bass
+  - start: 23
+    bars: 3
+    lead_role: soprano
+  - start: 26
+    bars: 4
+    lead_role: bass
+  has_bass_led_spin: true
+  bars:
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 10
+    degree: 4
+    home: 76
+    legacy_seat: 70
+    nearest76_dp: 70
+    nearest76_render: 70
+    moves: false
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 70
+    nearest76_dp: 70
+    nearest76_render: 70
+    moves: false
+  - bar: 16
+    degree: 7
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 70
+    nearest76_dp: 70
+    nearest76_render: 70
+    moves: false
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 22
+    degree: 3
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 26
+    degree: 7
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 27
+    degree: 3
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 28
+    degree: 6
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 29
+    degree: 2
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  octave_moves: 5
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  - bar: 26
+    degree: 7
+    quality: diminished
+  vii_dim_count: 5
+- genre: prelude_arch
+  seed: 1015
+  stage_reached: done
+  key: F
+  metre: 3/8
+  spin_segments:
+  - start: 5
+    bars: 3
+    lead_role: soprano
+  - start: 8
+    bars: 3
+    lead_role: bass
+  - start: 11
+    bars: 3
+    lead_role: soprano
+  - start: 14
+    bars: 3
+    lead_role: bass
+  - start: 17
+    bars: 3
+    lead_role: soprano
+  - start: 20
+    bars: 3
+    lead_role: bass
+  - start: 23
+    bars: 3
+    lead_role: soprano
+  - start: 26
+    bars: 3
+    lead_role: bass
+  - start: 29
+    bars: 3
+    lead_role: soprano
+  - start: 32
+    bars: 3
+    lead_role: bass
+  has_bass_led_spin: true
+  bars:
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 10
+    degree: 4
+    home: 76
+    legacy_seat: 70
+    nearest76_dp: 70
+    nearest76_render: 70
+    moves: false
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 70
+    nearest76_dp: 70
+    nearest76_render: 70
+    moves: false
+  - bar: 16
+    degree: 7
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 70
+    nearest76_dp: 70
+    nearest76_render: 70
+    moves: false
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 22
+    degree: 3
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 26
+    degree: 7
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 27
+    degree: 3
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 28
+    degree: 6
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 32
+    degree: 3
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 33
+    degree: 6
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 34
+    degree: 2
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  octave_moves: 6
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  - bar: 26
+    degree: 7
+    quality: diminished
+  - bar: 31
+    degree: 7
+    quality: diminished
+  vii_dim_count: 6
+- genre: prelude_arch
+  seed: 1016
+  stage_reached: done
+  key: Eb
+  metre: 3/4
+  spin_segments:
+  - start: 5
+    bars: 3
+    lead_role: soprano
+  - start: 8
+    bars: 3
+    lead_role: bass
+  - start: 11
+    bars: 3
+    lead_role: soprano
+  - start: 14
+    bars: 3
+    lead_role: bass
+  - start: 17
+    bars: 3
+    lead_role: soprano
+  - start: 20
+    bars: 3
+    lead_role: bass
+  - start: 23
+    bars: 3
+    lead_role: soprano
+  - start: 26
+    bars: 3
+    lead_role: bass
+  - start: 29
+    bars: 4
+    lead_role: soprano
+  has_bass_led_spin: true
+  bars:
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 72
+    nearest76_dp: 72
+    nearest76_render: 72
+    moves: false
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 10
+    degree: 4
+    home: 76
+    legacy_seat: 68
+    nearest76_dp: 80
+    nearest76_render: 80
+    moves: true
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 68
+    nearest76_dp: 80
+    nearest76_render: 80
+    moves: true
+  - bar: 16
+    degree: 7
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 68
+    nearest76_dp: 80
+    nearest76_render: 80
+    moves: true
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 22
+    degree: 3
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 26
+    degree: 7
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 27
+    degree: 3
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 28
+    degree: 6
+    home: 76
+    legacy_seat: 72
+    nearest76_dp: 72
+    nearest76_render: 72
+    moves: false
+  octave_moves: 7
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  - bar: 26
+    degree: 7
+    quality: diminished
+  - bar: 31
+    degree: 7
+    quality: diminished
+  vii_dim_count: 6
+- genre: prelude_arch
+  seed: 1017
+  stage_reached: done
+  key: C
+  metre: 4/4
+  spin_segments:
+  - start: 5
+    bars: 3
+    lead_role: soprano
+  - start: 8
+    bars: 3
+    lead_role: bass
+  - start: 11
+    bars: 3
+    lead_role: soprano
+  - start: 14
+    bars: 3
+    lead_role: bass
+  - start: 17
+    bars: 3
+    lead_role: soprano
+  - start: 20
+    bars: 3
+    lead_role: bass
+  - start: 23
+    bars: 3
+    lead_role: soprano
+  - start: 26
+    bars: 3
+    lead_role: bass
+  has_bass_led_spin: true
+  bars:
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 10
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 16
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 22
+    degree: 3
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 26
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 27
+    degree: 3
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 28
+    degree: 6
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  octave_moves: 5
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  - bar: 26
+    degree: 7
+    quality: diminished
+  vii_dim_count: 5
+- genre: prelude_arch
+  seed: 1018
+  stage_reached: done
+  key: C
+  metre: 6/8
+  spin_segments:
+  - start: 5
+    bars: 3
+    lead_role: soprano
+  - start: 8
+    bars: 3
+    lead_role: bass
+  - start: 11
+    bars: 3
+    lead_role: soprano
+  - start: 14
+    bars: 3
+    lead_role: bass
+  - start: 17
+    bars: 3
+    lead_role: soprano
+  - start: 20
+    bars: 3
+    lead_role: bass
+  - start: 23
+    bars: 3
+    lead_role: soprano
+  has_bass_led_spin: true
+  bars:
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 10
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 16
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 22
+    degree: 3
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  octave_moves: 4
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  vii_dim_count: 4
+- genre: prelude_arch
+  seed: 1019
+  stage_reached: done
+  key: F
+  metre: 3/4
+  spin_segments:
+  - start: 5
+    bars: 3
+    lead_role: soprano
+  - start: 8
+    bars: 3
+    lead_role: bass
+  - start: 11
+    bars: 3
+    lead_role: soprano
+  - start: 14
+    bars: 3
+    lead_role: bass
+  - start: 17
+    bars: 3
+    lead_role: soprano
+  - start: 20
+    bars: 3
+    lead_role: bass
+  - start: 23
+    bars: 3
+    lead_role: soprano
+  - start: 26
+    bars: 3
+    lead_role: bass
+  - start: 29
+    bars: 3
+    lead_role: soprano
+  - start: 32
+    bars: 3
+    lead_role: bass
+  has_bass_led_spin: true
+  bars:
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 10
+    degree: 4
+    home: 76
+    legacy_seat: 70
+    nearest76_dp: 70
+    nearest76_render: 70
+    moves: false
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 70
+    nearest76_dp: 70
+    nearest76_render: 70
+    moves: false
+  - bar: 16
+    degree: 7
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 70
+    nearest76_dp: 70
+    nearest76_render: 70
+    moves: false
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 22
+    degree: 3
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 26
+    degree: 7
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 27
+    degree: 3
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 28
+    degree: 6
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 32
+    degree: 3
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 33
+    degree: 6
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 34
+    degree: 2
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  octave_moves: 6
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  - bar: 26
+    degree: 7
+    quality: diminished
+  - bar: 31
+    degree: 7
+    quality: diminished
+  vii_dim_count: 6
+- genre: prelude_arch
+  seed: 1020
+  stage_reached: done
+  key: F
+  metre: 6/8
+  spin_segments:
+  - start: 5
+    bars: 3
+    lead_role: soprano
+  - start: 8
+    bars: 3
+    lead_role: bass
+  - start: 11
+    bars: 3
+    lead_role: soprano
+  - start: 14
+    bars: 3
+    lead_role: bass
+  - start: 17
+    bars: 3
+    lead_role: soprano
+  - start: 20
+    bars: 3
+    lead_role: bass
+  - start: 23
+    bars: 3
+    lead_role: soprano
+  - start: 26
+    bars: 3
+    lead_role: bass
+  - start: 29
+    bars: 3
+    lead_role: soprano
+  - start: 32
+    bars: 3
+    lead_role: bass
+  has_bass_led_spin: true
+  bars:
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 10
+    degree: 4
+    home: 76
+    legacy_seat: 70
+    nearest76_dp: 70
+    nearest76_render: 70
+    moves: false
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 70
+    nearest76_dp: 70
+    nearest76_render: 70
+    moves: false
+  - bar: 16
+    degree: 7
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 70
+    nearest76_dp: 70
+    nearest76_render: 70
+    moves: false
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 22
+    degree: 3
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 26
+    degree: 7
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 27
+    degree: 3
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 28
+    degree: 6
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 32
+    degree: 3
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 33
+    degree: 6
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 34
+    degree: 2
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  octave_moves: 6
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  - bar: 26
+    degree: 7
+    quality: diminished
+  - bar: 31
+    degree: 7
+    quality: diminished
+  vii_dim_count: 6
+- genre: prelude_arch
+  seed: 1021
+  stage_reached: done
+  key: Bb
+  metre: 9/8
+  spin_segments:
+  - start: 5
+    bars: 3
+    lead_role: soprano
+  - start: 8
+    bars: 3
+    lead_role: bass
+  - start: 11
+    bars: 3
+    lead_role: soprano
+  - start: 14
+    bars: 3
+    lead_role: bass
+  - start: 17
+    bars: 3
+    lead_role: soprano
+  - start: 20
+    bars: 3
+    lead_role: bass
+  - start: 23
+    bars: 3
+    lead_role: soprano
+  - start: 26
+    bars: 3
+    lead_role: bass
+  - start: 29
+    bars: 4
+    lead_role: soprano
+  has_bass_led_spin: true
+  bars:
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 72
+    nearest76_dp: 72
+    nearest76_render: 72
+    moves: false
+  - bar: 10
+    degree: 4
+    home: 76
+    legacy_seat: 75
+    nearest76_dp: 75
+    nearest76_render: 75
+    moves: false
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 72
+    nearest76_dp: 72
+    nearest76_render: 72
+    moves: false
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 75
+    nearest76_dp: 75
+    nearest76_render: 75
+    moves: false
+  - bar: 16
+    degree: 7
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 75
+    nearest76_dp: 75
+    nearest76_render: 75
+    moves: false
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 22
+    degree: 3
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 26
+    degree: 7
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 27
+    degree: 3
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 28
+    degree: 6
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  octave_moves: 5
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  - bar: 26
+    degree: 7
+    quality: diminished
+  - bar: 31
+    degree: 7
+    quality: diminished
+  vii_dim_count: 6
+- genre: prelude_arch
+  seed: 1022
+  stage_reached: done
+  key: Bb
+  metre: 3/4
+  spin_segments:
+  - start: 5
+    bars: 3
+    lead_role: soprano
+  - start: 8
+    bars: 3
+    lead_role: bass
+  - start: 11
+    bars: 3
+    lead_role: soprano
+  - start: 14
+    bars: 3
+    lead_role: bass
+  - start: 17
+    bars: 3
+    lead_role: soprano
+  - start: 20
+    bars: 3
+    lead_role: bass
+  - start: 23
+    bars: 3
+    lead_role: soprano
+  - start: 26
+    bars: 4
+    lead_role: bass
+  has_bass_led_spin: true
+  bars:
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 72
+    nearest76_dp: 72
+    nearest76_render: 72
+    moves: false
+  - bar: 10
+    degree: 4
+    home: 76
+    legacy_seat: 75
+    nearest76_dp: 75
+    nearest76_render: 75
+    moves: false
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 72
+    nearest76_dp: 72
+    nearest76_render: 72
+    moves: false
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 75
+    nearest76_dp: 75
+    nearest76_render: 75
+    moves: false
+  - bar: 16
+    degree: 7
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 75
+    nearest76_dp: 75
+    nearest76_render: 75
+    moves: false
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 22
+    degree: 3
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 26
+    degree: 7
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 27
+    degree: 3
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 28
+    degree: 6
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 29
+    degree: 2
+    home: 76
+    legacy_seat: 72
+    nearest76_dp: 72
+    nearest76_render: 72
+    moves: false
+  octave_moves: 5
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  - bar: 26
+    degree: 7
+    quality: diminished
+  vii_dim_count: 5
+- genre: prelude_arch
+  seed: 1023
+  stage_reached: done
+  key: C
+  metre: 9/8
+  spin_segments:
+  - start: 5
+    bars: 3
+    lead_role: soprano
+  - start: 8
+    bars: 3
+    lead_role: bass
+  - start: 11
+    bars: 3
+    lead_role: soprano
+  - start: 14
+    bars: 3
+    lead_role: bass
+  - start: 17
+    bars: 3
+    lead_role: soprano
+  - start: 20
+    bars: 3
+    lead_role: bass
+  - start: 23
+    bars: 3
+    lead_role: soprano
+  has_bass_led_spin: true
+  bars:
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 10
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 16
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 65
+    nearest76_dp: 77
+    nearest76_render: 77
+    moves: true
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 71
+    nearest76_dp: 71
+    nearest76_render: 71
+    moves: false
+  - bar: 22
+    degree: 3
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  octave_moves: 4
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  vii_dim_count: 4
+- genre: prelude_arch
+  seed: 1024
+  stage_reached: done
+  key: F
+  metre: 3/4
+  spin_segments:
+  - start: 5
+    bars: 2
+    lead_role: soprano
+  - start: 7
+    bars: 3
+    lead_role: bass
+  - start: 10
+    bars: 3
+    lead_role: soprano
+  - start: 13
+    bars: 3
+    lead_role: bass
+  - start: 16
+    bars: 3
+    lead_role: soprano
+  - start: 19
+    bars: 3
+    lead_role: bass
+  - start: 22
+    bars: 3
+    lead_role: soprano
+  - start: 25
+    bars: 3
+    lead_role: bass
+  has_bass_led_spin: true
+  bars:
+  - bar: 7
+    degree: 3
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  - bar: 8
+    degree: 6
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 9
+    degree: 2
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 13
+    degree: 6
+    home: 76
+    legacy_seat: 74
+    nearest76_dp: 74
+    nearest76_render: 74
+    moves: false
+  - bar: 14
+    degree: 2
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 15
+    degree: 4
+    home: 76
+    legacy_seat: 70
+    nearest76_dp: 70
+    nearest76_render: 70
+    moves: false
+  - bar: 19
+    degree: 2
+    home: 76
+    legacy_seat: 67
+    nearest76_dp: 79
+    nearest76_render: 79
+    moves: true
+  - bar: 20
+    degree: 4
+    home: 76
+    legacy_seat: 70
+    nearest76_dp: 70
+    nearest76_render: 70
+    moves: false
+  - bar: 21
+    degree: 7
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 25
+    degree: 4
+    home: 76
+    legacy_seat: 70
+    nearest76_dp: 70
+    nearest76_render: 70
+    moves: false
+  - bar: 26
+    degree: 7
+    home: 76
+    legacy_seat: 76
+    nearest76_dp: 76
+    nearest76_render: 76
+    moves: false
+  - bar: 27
+    degree: 3
+    home: 76
+    legacy_seat: 69
+    nearest76_dp: 81
+    nearest76_render: 81
+    moves: true
+  octave_moves: 5
+  vii_dim_bars:
+  - bar: 6
+    degree: 7
+    quality: diminished
+  - bar: 11
+    degree: 7
+    quality: diminished
+  - bar: 16
+    degree: 7
+    quality: diminished
+  - bar: 21
+    degree: 7
+    quality: diminished
+  - bar: 26
+    degree: 7
+    quality: diminished
+  vii_dim_count: 5

@@ -1,0 +1,649 @@
+{
+ "tool": "tools/census_nvoice_plans.py",
+ "run_at": "2026-09-23T13:13:35+02:00",
+ "registration_sha256": "dac740b2cd8af0fbe5f2d22c82922bb0e2ade51d9d3a1c705358e5a52c2dfd85",
+ "population_sha256": "89eb28697f909d94f943c699672cf5b6f73428467c2b4e60c176c567a404d5fe",
+ "plans": [
+  {
+   "genre": "prelude",
+   "seed": 1,
+   "home_key": null,
+   "key": "Bb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 2,
+   "home_key": null,
+   "key": "F",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 3,
+   "home_key": null,
+   "key": "Bb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 4,
+   "home_key": null,
+   "key": "Bb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 5,
+   "home_key": null,
+   "key": "Eb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 6,
+   "home_key": null,
+   "key": "F",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 7,
+   "home_key": null,
+   "key": "Eb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 8,
+   "home_key": null,
+   "key": "Bb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 9,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 10,
+   "home_key": null,
+   "key": "F",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 11,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 12,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 13,
+   "home_key": null,
+   "key": "Eb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 14,
+   "home_key": null,
+   "key": "F",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 15,
+   "home_key": null,
+   "key": "Bb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 16,
+   "home_key": null,
+   "key": "Eb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 17,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 18,
+   "home_key": null,
+   "key": "Bb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 19,
+   "home_key": null,
+   "key": "F",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 20,
+   "home_key": null,
+   "key": "Bb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 21,
+   "home_key": null,
+   "key": "Bb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 22,
+   "home_key": null,
+   "key": "Bb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 23,
+   "home_key": null,
+   "key": "Eb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 24,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "toccata_prelude",
+   "seed": 1,
+   "home_key": null,
+   "key": "G",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "toccata_prelude",
+   "seed": 2,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "toccata_prelude",
+   "seed": 3,
+   "home_key": null,
+   "key": "G",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "toccata_prelude",
+   "seed": 4,
+   "home_key": null,
+   "key": "G",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "toccata_prelude",
+   "seed": 5,
+   "home_key": null,
+   "key": "F",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "toccata_prelude",
+   "seed": 6,
+   "home_key": null,
+   "key": "F",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "toccata_prelude",
+   "seed": 7,
+   "home_key": null,
+   "key": "D",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "toccata_prelude",
+   "seed": 8,
+   "home_key": null,
+   "key": "G",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1000,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1001,
+   "home_key": null,
+   "key": "F",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1002,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1003,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1004,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1005,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1006,
+   "home_key": null,
+   "key": "Eb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1007,
+   "home_key": null,
+   "key": "F",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1008,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1009,
+   "home_key": null,
+   "key": "Bb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1010,
+   "home_key": null,
+   "key": "Bb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1011,
+   "home_key": null,
+   "key": "Eb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1012,
+   "home_key": null,
+   "key": "Eb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1013,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1014,
+   "home_key": null,
+   "key": "F",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1015,
+   "home_key": null,
+   "key": "F",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1016,
+   "home_key": null,
+   "key": "Eb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1017,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1018,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1019,
+   "home_key": null,
+   "key": "F",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1020,
+   "home_key": null,
+   "key": "F",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1021,
+   "home_key": null,
+   "key": "Bb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1022,
+   "home_key": null,
+   "key": "Bb",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1023,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude_arch",
+   "seed": 1024,
+   "home_key": null,
+   "key": "F",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1000,
+   "home_key": null,
+   "key": "A",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1001,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1002,
+   "home_key": null,
+   "key": "F",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1003,
+   "home_key": null,
+   "key": "A",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1004,
+   "home_key": null,
+   "key": "A",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1005,
+   "home_key": null,
+   "key": "A",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1006,
+   "home_key": null,
+   "key": "D",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1007,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1008,
+   "home_key": null,
+   "key": "F",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1009,
+   "home_key": null,
+   "key": "G",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1010,
+   "home_key": null,
+   "key": "F",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1011,
+   "home_key": null,
+   "key": "D",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1012,
+   "home_key": null,
+   "key": "D",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1013,
+   "home_key": null,
+   "key": "A",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1014,
+   "home_key": null,
+   "key": "F",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1015,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1016,
+   "home_key": null,
+   "key": "D",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1017,
+   "home_key": null,
+   "key": "A",
+   "stage_reached": "plan"
+  },
+  {
+   "genre": "invention",
+   "seed": 1018,
+   "home_key": null,
+   "key": "A",
+   "stage_reached": "plan"
+  },
+  {
+   "genre": "invention",
+   "seed": 1019,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1020,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1021,
+   "home_key": null,
+   "key": "F",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1022,
+   "home_key": null,
+   "key": "G",
+   "stage_reached": "done"
+  },
+  {
+   "genre": "invention",
+   "seed": 1023,
+   "home_key": null,
+   "key": "A",
+   "stage_reached": "plan"
+  },
+  {
+   "genre": "invention",
+   "seed": 1024,
+   "home_key": null,
+   "key": "C",
+   "stage_reached": "plan"
+  }
+ ],
+ "refused": [
+  {
+   "genre": "invention",
+   "seed": 1017,
+   "home_key": null,
+   "stage": "plan",
+   "type": "AssertionError",
+   "message_first_line": "64 draws of the inventions walk over the development's key areas of [5, 5, 4, 5, 4] bars met none of the five conditions: the walk carries a ground block; it carries the 1 exchange-capable panel(s) the exhibition owes; the key areas seat its panels (at most 2 per key area, and the home area at most 1, a sequence into the first arrival); every key area holds its slice -- an exchange panel needs 8 bars in one key area (2 of subject, the shortest mined exchange span of 2 and the area's 4-bar opening ground), and the ledger owes no pile at the far point; and no W1 run of equal entry gaps exceeds Bach's bound of 2. Draws rejected: {'no ground block': 5, 'too few exchange panels': 59}. Lengthen the body (GENRE_BARS_RANGE), shorten the key path or narrow the genre's deploy_exchange -- never a shortened block or a relaxed bound (L021)",
+   "raised_at": "src/planner/development_draw.py:111"
+  },
+  {
+   "genre": "invention",
+   "seed": 1018,
+   "home_key": null,
+   "stage": "plan",
+   "type": "AssertionError",
+   "message_first_line": "64 draws of the inventions walk over the development's key areas of [4, 5, 6, 3, 5] bars met none of the five conditions: the walk carries a ground block; it carries the 1 exchange-capable panel(s) the exhibition owes; the key areas seat its panels (at most 2 per key area, and the home area at most 1, a sequence into the first arrival); every key area holds its slice -- an exchange panel needs 6 bars in one key area (1 of subject, the shortest mined exchange span of 2 and the area's 3-bar opening ground), and the ledger owes no pile at the far point; and no W1 run of equal entry gaps exceeds Bach's bound of 2. Draws rejected: {'a key area cannot hold its slice': 47, 'too few exchange panels': 14, 'no ground block': 3}. Lengthen the body (GENRE_BARS_RANGE), shorten the key path or narrow the genre's deploy_exchange -- never a shortened block or a relaxed bound (L021)",
+   "raised_at": "src/planner/development_draw.py:111"
+  },
+  {
+   "genre": "invention",
+   "seed": 1023,
+   "home_key": null,
+   "stage": "plan",
+   "type": "AssertionError",
+   "message_first_line": "64 draws of the inventions walk over the development's key areas of [4, 4, 3, 6, 6] bars met none of the five conditions: the walk carries a ground block; it carries the 1 exchange-capable panel(s) the exhibition owes; the key areas seat its panels (at most 2 per key area, and the home area at most 1, a sequence into the first arrival); every key area holds its slice -- an exchange panel needs 6 bars in one key area (1 of subject, the shortest mined exchange span of 2 and the area's 3-bar opening ground), and the ledger owes no pile at the far point; and no W1 run of equal entry gaps exceeds Bach's bound of 2. Draws rejected: {'a key area cannot hold its slice': 47, 'no ground block': 4, 'too few exchange panels': 13}. Lengthen the body (GENRE_BARS_RANGE), shorten the key path or narrow the genre's deploy_exchange -- never a shortened block or a relaxed bound (L021)",
+   "raised_at": "src/planner/development_draw.py:111"
+  },
+  {
+   "genre": "invention",
+   "seed": 1024,
+   "home_key": null,
+   "stage": "plan",
+   "type": "AssertionError",
+   "message_first_line": "64 draws of the inventions walk over the development's key areas of [5, 5, 4, 4, 4] bars met none of the five conditions: the walk carries a ground block; it carries the 1 exchange-capable panel(s) the exhibition owes; the key areas seat its panels (at most 2 per key area, and the home area at most 1, a sequence into the first arrival); every key area holds its slice -- an exchange panel needs 8 bars in one key area (2 of subject, the shortest mined exchange span of 2 and the area's 4-bar opening ground), and the ledger owes no pile at the far point; and no W1 run of equal entry gaps exceeds Bach's bound of 2. Draws rejected: {'no ground block': 10, 'too few exchange panels': 54}. Lengthen the body (GENRE_BARS_RANGE), shorten the key path or narrow the genre's deploy_exchange -- never a shortened block or a relaxed bound (L021)",
+   "raised_at": "src/planner/development_draw.py:111"
+  }
+ ],
+ "cross_checks": {
+  "trade_bars_checked": 482,
+  "device_plans_proved": 32
+ },
+ "code": {
+  "head": "92020f146bda8126712d80f23a53a340656e97be",
+  "import_closure_files": 713,
+  "import_closure_scan_roots": [
+   "src",
+   "data"
+  ],
+  "dirty_draw_path_files": [],
+  "dirty_import_closure_files": [],
+  "dirty_draw_path_data_files": []
+ },
+ "dirty_measurement_files": [],
+ "artefacts": [
+  "ladder.yaml",
+  "seat_clearance.yaml",
+  "solo.yaml",
+  "halving.yaml",
+  "trade_clock.yaml",
+  "arch_bass_seats.yaml",
+  "s1_5_candidates.yaml",
+  "s1_seed_set.yaml",
+  "predictions.yaml",
+  "negative_results.yaml",
+  "provenance.json"
+ ]
+}

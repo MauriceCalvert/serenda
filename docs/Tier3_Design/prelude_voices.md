@@ -4,7 +4,7 @@
 
 - **Revision 9 (2026-09-23). S0's N=2 CENSUS HALF, (i)-(viii), is BUILT and staged** under
   `data/mined/nvoice/plan_census_2v/` by `tools/census_nvoice_plans.py`, over 82 plans (prelude 1-24,
-  toccata_prelude 1-8, prelude_arch and invention 1000-1024) at HEAD `2ec34982`. Every pre-registered band
+  toccata_prelude 1-8, prelude_arch and invention 1000-1024) on master `ea81917b8`. Every pre-registered band
   holds and the (v) stop does not fire. The census reads HEAD's own plan functions through a tools-side mirror
   of `driver.compose`'s plan prefix, proved plan-equal to a real compose on one seed of each genre. The build plan
   found ten questions the design left open (R1-R10). They were taken at the plan's recommended defaults
@@ -1735,7 +1735,10 @@ under the operator's delegation, 2026-09-23, and each is a `definitions` token i
 - **(i) seat clearance, IN BAND.** Re-octave is .004 of the DP-seated spun windows: 4 of 909 over prelude and
   toccata_prelude: 3 on prelude 24 (bars 10-12, each the second window of a split bar) and 1 on toccata_prelude 7
   (bar 10, its first window). Relaxations are 0 on seeds 1-5 and 8/15/23, and 0 anywhere. None of the 3,861
-  self-check applications failed. The P4 half of the relaxation stop is *pending P4*.
+  self-check applications failed. The P4 half of the relaxation stop is *pending P4*. Three of the four
+  re-octaves exist only under R3's comparator, HEAD's at-or-below rule for a bass-led support: at each, the seat
+  nearest the target already clears and HEAD takes it. A nearest-only comparator gives 1 of 909. The verdict holds
+  either way.
 - **(ii) ladder.** It fires on 7 of 24 preludes and 1 of 8 toccatas, and every firing clears at rung 1. Invention
   traces 76 entry violations over 15 of its 21 planned seeds but never climbs the ladder (see §3.6). **Four
   invention seeds refuse at plan time: 1017, 1018, 1023 and 1024.** They refuse in the W1 development draw
@@ -1743,13 +1746,20 @@ under the operator's delegation, 2026-09-23, and each is a `definitions` token i
   which owns the cure (charter §4 W1 LS10).
 - **(iii) D.solo:** it is drawn on 4 of 24 preludes (9, 14, 19 and 22), each as one 2-bar block, and on no
   toccata. None of the base seeds 1-5 and 8/15/23 draws one. Every re-entry reach is null, because each block is
-  followed by a cadence.
+  followed by a cadence, so on this population (iii)'s re-entry reach has no number.
 - **(iv) halving:** 5 of 24 preludes have bars the press affects, 6 bars in all, pre- and post-migrate alike.
   Every toccata contract is fixed, so it has none.
 - **(v) trade clock, the stop HOLDS.** All 24 preludes trade, and Bach's median .32 lies inside the realisable
   range on all 24. q10 .09 is reachable on 15 and q90 .65 on 5, so a Bach-high per-piece rate is the scarce end.
   The P=2/press re-roll equals the plan's roles on all 24. Migration is drawn on 17 preludes (51 flipped bars)
-  and 3 toccatas (12).
+  and 3 toccatas (12). **Against the design values it quotes** (reported, never a verdict; `predictions.yaml`
+  `design_values`):
+  - The realised whole-piece rates run .266/.356/.55 (q10/50/90). 7 of the 24 lie outside the engine range
+    .23-.47 that §3.5 cites: seed 2 below (.200), and seeds 6, 10, 12, 16, 17 and 20 above, up to .714. That range
+    was measured on pre-P2 renders.
+  - The press re-roll's median whole-piece rate for P = 1..8 is .511/.356/.242/.174/.161/.128/.089/.085, well
+    under the nominal 1.0/.667/.5/.333/.25/.222/.2/.167. The whole-piece chain also counts the spun bars outside
+    the trade blocks, and resets at every non-spun bar.
 - **(vi) prelude_arch, IN BAND.** All 25 seeds have a bass-led SPIN segment, and every seed has at least 4
   octave moves (136 in all). There are 132 vii° SPIN bars, all on degree 7.
 - **(vii) candidates:** S1.5a has 238 tenure-internal starts (prelude 134, toccata 79, prelude_arch 25). By cause

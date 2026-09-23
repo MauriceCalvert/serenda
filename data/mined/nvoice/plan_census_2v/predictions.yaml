@@ -1,0 +1,122 @@
+hard_stop_rule: 'A number outside its band: re-measure or re-read, never tune. A relaxation on a P4-approved seed goes to
+  the operator. (v): Bach''s per-piece rates unrealisable over the engine''s blocks is a clock-design question to the operator
+  before S2 -- operationally (definitions.trade_clock_stop), Bach''s per-piece median outside the realisable whole_piece_chain
+  range on more than half of the trading plans.'
+rows:
+- kind: band
+  name: reoctave_share
+  as_written: re-octave incidence <= 5% of spun windows
+  low: null
+  high: 0.05
+  value: 0.004
+  verdict: 'yes'
+  genres:
+  - prelude
+  - toccata_prelude
+  windows: 909
+  reoctave: 4
+- kind: band
+  name: relaxations_on_referent
+  as_written: relaxation incidence 0 on seeds 1-5 and 8/15/23
+  low: null
+  high: 0.0
+  value: 0
+  verdict: 'yes'
+  referent: prelude [1, 2, 3, 4, 5, 8, 15, 23]
+  relaxed_on_measured: 0
+  relaxed_seeds: []
+  missing: []
+  p4:
+    approved: null
+    relaxed_on_approved: null
+    verdict: pending P4
+- kind: band
+  name: arch_octave_moves_per_seed
+  as_written: at least one octave move per prelude_arch seed with a bass-led SPIN segment
+  low: 1.0
+  high: null
+  value: 4
+  verdict: 'yes'
+  min_on_measured: 4
+  seeds_with_bass_led_spin: 25
+  seeds_without_move: []
+  refused_seeds: []
+- kind: stop
+  name: trade_clock_stop
+  verdict: holds
+  rule: median_outside_range_on_majority
+  genre: prelude
+  referent:
+    q10: 0.09
+    median: 0.32
+    q90: 0.65
+  plans_trading: 24
+  median_outside_count: 0
+  fires: false
+  median_outside: []
+  q10_covered_count: 15
+  q90_covered_count: 5
+no_prior:
+  ladder: (ii) measurements with no prior; a count is not a stop
+  solo: (iii) measurements with no prior; a count is not a stop
+  halving: '(iv) no prior: sec 3.5''s 0 affected bars were counted on pre-P2 pieces those seeds no longer compose'
+  trade_clock: (v) measurements with no prior; a count is not a stop
+  candidates: (vii) measurements with no prior; a count is not a stop
+design_values:
+  bach_per_piece_change:
+    quoted: .09/.32/.65 (prel2fig q10/50/90, X2/df 5.38)
+    genre: prelude
+    staged:
+      plans_trading: 24
+      q10_covered_count: 15
+      median_outside_count: 0
+      q90_covered_count: 5
+  engine_whole_piece_change:
+    quoted: .23-.47
+    genre: prelude
+    staged:
+      q10_50_90:
+      - 0.266
+      - 0.356
+      - 0.55
+      by_seed:
+        1: 0.231
+        2: 0.2
+        3: 0.4
+        4: 0.333
+        5: 0.364
+        6: 0.5
+        7: 0.308
+        8: 0.294
+        9: 0.421
+        10: 0.625
+        11: 0.364
+        12: 0.714
+        13: 0.364
+        14: 0.333
+        15: 0.348
+        16: 0.471
+        17: 0.471
+        18: 0.333
+        19: 0.286
+        20: 0.571
+        21: 0.364
+        22: 0.348
+        23: 0.276
+        24: 0.261
+  nominal_change_by_period:
+    quoted: 1.0/.667/.5/.333/.25/.222/.2/.167
+    genre: prelude
+    staged:
+      1: 0.511
+      2: 0.356
+      3: 0.242
+      4: 0.174
+      5: 0.161
+      6: 0.128
+      7: 0.089
+      8: 0.085
+  worked_examples:
+    quoted: P=4, 8-bar block SSSSBBSS .286; 6-bar block .2
+    genre: prelude
+    staged: null

@@ -1,0 +1,881 @@
+summary:
+  by_genre:
+    prelude:
+      plans: 24
+      contract_fixed: 0
+      plans_affected:
+        pre_migrate: 5
+        post_migrate: 5
+      affected_bars:
+        pre_migrate: 6
+        post_migrate: 6
+    toccata_prelude:
+      plans: 8
+      contract_fixed: 8
+      plans_affected:
+        pre_migrate: 0
+        post_migrate: 0
+      affected_bars:
+        pre_migrate: 0
+        post_migrate: 0
+rows:
+- genre: prelude
+  seed: 1
+  key: Bb
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 29
+  press_bar: 19
+  sub_blocks:
+  - start: 1
+    bars: 5
+    device: D.trade
+    contains_press: false
+  - start: 6
+    bars: 3
+    device: D.trade
+    contains_press: false
+  - start: 9
+    bars: 7
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: prelude
+  seed: 2
+  key: F
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 23
+  press_bar: 15
+  sub_blocks:
+  - start: 1
+    bars: 5
+    device: D.trade
+    contains_press: false
+  - start: 6
+    bars: 3
+    device: D.trade
+    contains_press: false
+  - start: 9
+    bars: 5
+    device: D.trade
+    contains_press: false
+  - start: 14
+    bars: 2
+    device: D.trade
+    contains_press: true
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: prelude
+  seed: 3
+  key: Bb
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 23
+  press_bar: 15
+  sub_blocks:
+  - start: 1
+    bars: 7
+    device: D.trade
+    contains_press: false
+  - start: 8
+    bars: 8
+    device: D.trade
+    contains_press: true
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: prelude
+  seed: 4
+  key: Bb
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 21
+  press_bar: 14
+  sub_blocks:
+  - start: 1
+    bars: 5
+    device: D.trade
+    contains_press: false
+  - start: 6
+    bars: 2
+    device: D.trade
+    contains_press: false
+  - start: 8
+    bars: 3
+    device: D.trade
+    contains_press: false
+  - start: 11
+    bars: 2
+    device: D.trade
+    contains_press: false
+  - start: 13
+    bars: 3
+    device: D.trade
+    contains_press: true
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: prelude
+  seed: 5
+  key: Eb
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 25
+  press_bar: 16
+  sub_blocks:
+  - start: 1
+    bars: 8
+    device: D.trade
+    contains_press: false
+  - start: 9
+    bars: 7
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: prelude
+  seed: 6
+  key: F
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 17
+  press_bar: 11
+  sub_blocks:
+  - start: 1
+    bars: 4
+    device: D.trade
+    contains_press: false
+  - start: 5
+    bars: 4
+    device: D.trade
+    contains_press: false
+  - start: 9
+    bars: 4
+    device: D.trade
+    contains_press: true
+  - start: 13
+    bars: 1
+    device: D.trade
+    contains_press: false
+  - start: 14
+    bars: 2
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate:
+    - 15
+    post_migrate:
+    - 15
+  counts:
+    pre_migrate: 1
+    post_migrate: 1
+- genre: prelude
+  seed: 7
+  key: Eb
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 36
+  press_bar: 23
+  sub_blocks:
+  - start: 1
+    bars: 11
+    device: D.trade
+    contains_press: false
+  - start: 12
+    bars: 4
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: prelude
+  seed: 8
+  key: Bb
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 37
+  press_bar: 24
+  sub_blocks:
+  - start: 1
+    bars: 9
+    device: D.trade
+    contains_press: false
+  - start: 10
+    bars: 5
+    device: D.trade
+    contains_press: false
+  - start: 15
+    bars: 3
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: prelude
+  seed: 9
+  key: C
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 22
+  press_bar: 14
+  sub_blocks:
+  - start: 1
+    bars: 5
+    device: D.trade
+    contains_press: false
+  - start: 6
+    bars: 5
+    device: D.trade
+    contains_press: false
+  - start: 11
+    bars: 5
+    device: D.trade
+    contains_press: true
+  affected:
+    pre_migrate:
+    - 15
+    post_migrate:
+    - 15
+  counts:
+    pre_migrate: 1
+    post_migrate: 1
+- genre: prelude
+  seed: 10
+  key: F
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 22
+  press_bar: 14
+  sub_blocks:
+  - start: 1
+    bars: 6
+    device: D.trade
+    contains_press: false
+  - start: 7
+    bars: 3
+    device: D.trade
+    contains_press: false
+  - start: 10
+    bars: 6
+    device: D.trade
+    contains_press: true
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: prelude
+  seed: 11
+  key: C
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 25
+  press_bar: 16
+  sub_blocks:
+  - start: 1
+    bars: 9
+    device: D.trade
+    contains_press: false
+  - start: 10
+    bars: 6
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: prelude
+  seed: 12
+  key: C
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 19
+  press_bar: 12
+  sub_blocks:
+  - start: 1
+    bars: 6
+    device: D.trade
+    contains_press: false
+  - start: 7
+    bars: 8
+    device: D.trade
+    contains_press: true
+  - start: 15
+    bars: 1
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate:
+    - 14
+    post_migrate:
+    - 14
+  counts:
+    pre_migrate: 1
+    post_migrate: 1
+- genre: prelude
+  seed: 13
+  key: Eb
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 25
+  press_bar: 16
+  sub_blocks:
+  - start: 1
+    bars: 8
+    device: D.trade
+    contains_press: false
+  - start: 9
+    bars: 4
+    device: D.trade
+    contains_press: false
+  - start: 13
+    bars: 3
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: prelude
+  seed: 14
+  key: F
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 27
+  press_bar: 18
+  sub_blocks:
+  - start: 1
+    bars: 8
+    device: D.trade
+    contains_press: false
+  - start: 9
+    bars: 3
+    device: D.trade
+    contains_press: false
+  - start: 12
+    bars: 4
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: prelude
+  seed: 15
+  key: Bb
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 29
+  press_bar: 19
+  sub_blocks:
+  - start: 1
+    bars: 11
+    device: D.trade
+    contains_press: false
+  - start: 12
+    bars: 4
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: prelude
+  seed: 16
+  key: Eb
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 23
+  press_bar: 15
+  sub_blocks:
+  - start: 1
+    bars: 7
+    device: D.trade
+    contains_press: false
+  - start: 8
+    bars: 7
+    device: D.trade
+    contains_press: false
+  - start: 15
+    bars: 1
+    device: D.trade
+    contains_press: true
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: prelude
+  seed: 17
+  key: C
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 20
+  press_bar: 13
+  sub_blocks:
+  - start: 1
+    bars: 4
+    device: D.trade
+    contains_press: false
+  - start: 5
+    bars: 4
+    device: D.trade
+    contains_press: false
+  - start: 9
+    bars: 5
+    device: D.trade
+    contains_press: true
+  - start: 14
+    bars: 2
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate:
+    - 15
+    post_migrate:
+    - 15
+  counts:
+    pre_migrate: 1
+    post_migrate: 1
+- genre: prelude
+  seed: 18
+  key: Bb
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 27
+  press_bar: 18
+  sub_blocks:
+  - start: 1
+    bars: 7
+    device: D.trade
+    contains_press: false
+  - start: 8
+    bars: 2
+    device: D.trade
+    contains_press: false
+  - start: 10
+    bars: 6
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: prelude
+  seed: 19
+  key: F
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 31
+  press_bar: 20
+  sub_blocks:
+  - start: 1
+    bars: 10
+    device: D.trade
+    contains_press: false
+  - start: 11
+    bars: 3
+    device: D.trade
+    contains_press: false
+  - start: 14
+    bars: 2
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: prelude
+  seed: 20
+  key: Bb
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 19
+  press_bar: 12
+  sub_blocks:
+  - start: 1
+    bars: 4
+    device: D.trade
+    contains_press: false
+  - start: 5
+    bars: 1
+    device: D.trade
+    contains_press: false
+  - start: 6
+    bars: 9
+    device: D.trade
+    contains_press: true
+  - start: 15
+    bars: 1
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate:
+    - 13
+    - 14
+    post_migrate:
+    - 13
+    - 14
+  counts:
+    pre_migrate: 2
+    post_migrate: 2
+- genre: prelude
+  seed: 21
+  key: Bb
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 29
+  press_bar: 19
+  sub_blocks:
+  - start: 1
+    bars: 10
+    device: D.trade
+    contains_press: false
+  - start: 11
+    bars: 4
+    device: D.trade
+    contains_press: false
+  - start: 15
+    bars: 1
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: prelude
+  seed: 22
+  key: Bb
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 26
+  press_bar: 17
+  sub_blocks:
+  - start: 1
+    bars: 7
+    device: D.trade
+    contains_press: false
+  - start: 8
+    bars: 7
+    device: D.trade
+    contains_press: false
+  - start: 15
+    bars: 1
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: prelude
+  seed: 23
+  key: Eb
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 32
+  press_bar: 21
+  sub_blocks:
+  - start: 1
+    bars: 10
+    device: D.trade
+    contains_press: false
+  - start: 11
+    bars: 3
+    device: D.trade
+    contains_press: false
+  - start: 14
+    bars: 2
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: prelude
+  seed: 24
+  key: C
+  contract: swap_dialogue
+  contract_fixed: false
+  total_bars: 26
+  press_bar: 17
+  sub_blocks:
+  - start: 1
+    bars: 9
+    device: D.trade
+    contains_press: false
+  - start: 10
+    bars: 5
+    device: D.trade
+    contains_press: false
+  - start: 15
+    bars: 1
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: toccata_prelude
+  seed: 1
+  key: G
+  contract: fixed_leaping_bass
+  contract_fixed: true
+  total_bars: 29
+  press_bar: 19
+  sub_blocks:
+  - start: 1
+    bars: 5
+    device: D.trade
+    contains_press: false
+  - start: 6
+    bars: 3
+    device: D.trade
+    contains_press: false
+  - start: 9
+    bars: 7
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: toccata_prelude
+  seed: 2
+  key: C
+  contract: fixed_leaping_bass
+  contract_fixed: true
+  total_bars: 23
+  press_bar: 15
+  sub_blocks:
+  - start: 1
+    bars: 5
+    device: D.trade
+    contains_press: false
+  - start: 6
+    bars: 3
+    device: D.trade
+    contains_press: false
+  - start: 9
+    bars: 5
+    device: D.trade
+    contains_press: false
+  - start: 14
+    bars: 2
+    device: D.trade
+    contains_press: true
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: toccata_prelude
+  seed: 3
+  key: G
+  contract: fixed_leaping_bass
+  contract_fixed: true
+  total_bars: 23
+  press_bar: 15
+  sub_blocks:
+  - start: 1
+    bars: 7
+    device: D.trade
+    contains_press: false
+  - start: 8
+    bars: 8
+    device: D.trade
+    contains_press: true
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: toccata_prelude
+  seed: 4
+  key: G
+  contract: fixed_leaping_bass
+  contract_fixed: true
+  total_bars: 21
+  press_bar: 14
+  sub_blocks:
+  - start: 1
+    bars: 5
+    device: D.trade
+    contains_press: false
+  - start: 6
+    bars: 2
+    device: D.trade
+    contains_press: false
+  - start: 8
+    bars: 3
+    device: D.trade
+    contains_press: false
+  - start: 11
+    bars: 2
+    device: D.trade
+    contains_press: false
+  - start: 13
+    bars: 3
+    device: D.trade
+    contains_press: true
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: toccata_prelude
+  seed: 5
+  key: F
+  contract: fixed_leaping_bass
+  contract_fixed: true
+  total_bars: 25
+  press_bar: 16
+  sub_blocks:
+  - start: 1
+    bars: 8
+    device: D.trade
+    contains_press: false
+  - start: 9
+    bars: 7
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: toccata_prelude
+  seed: 6
+  key: F
+  contract: fixed_leaping_bass
+  contract_fixed: true
+  total_bars: 17
+  press_bar: 11
+  sub_blocks:
+  - start: 1
+    bars: 4
+    device: D.trade
+    contains_press: false
+  - start: 5
+    bars: 4
+    device: D.trade
+    contains_press: false
+  - start: 9
+    bars: 4
+    device: D.trade
+    contains_press: true
+  - start: 13
+    bars: 1
+    device: D.trade
+    contains_press: false
+  - start: 14
+    bars: 2
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: toccata_prelude
+  seed: 7
+  key: D
+  contract: fixed_leaping_bass
+  contract_fixed: true
+  total_bars: 36
+  press_bar: 23
+  sub_blocks:
+  - start: 1
+    bars: 11
+    device: D.trade
+    contains_press: false
+  - start: 12
+    bars: 4
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
+- genre: toccata_prelude
+  seed: 8
+  key: G
+  contract: fixed_leaping_bass
+  contract_fixed: true
+  total_bars: 37
+  press_bar: 24
+  sub_blocks:
+  - start: 1
+    bars: 9
+    device: D.trade
+    contains_press: false
+  - start: 10
+    bars: 5
+    device: D.trade
+    contains_press: false
+  - start: 15
+    bars: 1
+    device: D.trade
+    contains_press: false
+  affected:
+    pre_migrate: []
+    post_migrate: []
+  counts:
+    pre_migrate: 0
+    post_migrate: 0
