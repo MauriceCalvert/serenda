@@ -1,0 +1,17 @@
+### Piece 105  (piece_id 105)
+key D major | metre 4/4 | 25 bars | 668 notes | 3 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       16th    20.8   34:38  0.74  45-83      A      
+b5  -8       16th    31.5   42:48  1.0   40-81      E      
+b9  -12      16th    27.5   49:20  0.71  45-79      B      
+b13 -16      16th    26.0   39:41  0.83  37-84      C#     
+b17 -20      16th    26.0   35:34  0.69  38-79      E      
+b21 -24      16th    30.5   53:43  0.83  45-83      C#     
+b25 -25      16th    4.8    6:5    0.75  38-78      D      
+
+TONAL PATH (bass-root per 4-bar window): A E B C# E C# D
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

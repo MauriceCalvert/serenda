@@ -1,0 +1,28 @@
+### BWV 796 No.10 in G, BWV796  (id 98)
+metre 3/4 | 33 bars | 624 notes | 3 streams | durationDoubt 1
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 385 slots | 381 filled | occupancy 0.9896 | longest gap 1 @ 0.0625
+
+STREAMS
+  116        D2-E4    26st  201 notes
+  114        D4-C6    22st  220 notes
+  115        C#3-E5    27st  203 notes
+
+CURRENCY
+  16th x451 | 8th x94 | quarter x45 | half x11 | d-quarter x9 | d-half x6 | d-8th x4 | 1.5000 x3 | whole x1
+
+TEXTURE
+  crossings 2 | dovetail 1144
+  doubling  none
+
+LANDMARKS
+  climax  C6 b16 (114)
+  nadir   D2 b2 (116)
+
+RECURRENCE (1 bar pairs)
+  transposed b16~b19[-5,-5,-5]
+
+HYGIENE
+  rare duration 'whole' (1x)

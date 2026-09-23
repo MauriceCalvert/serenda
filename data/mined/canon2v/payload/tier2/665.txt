@@ -1,0 +1,12 @@
+### Tier-2 layers, movement 665
+KEY AREAS (20): b1-1 G major [anchored 0.05] -> b2-2 D major [detected 0.01] -> b3-9 G major [detected 0.11] -> b10-11 D major [detected 0.11] -> b12-12 A major [detected 0.06] -> b13-18 D major [detected 0.19] -> b19-25 G major [detected 0.11] -> b26-27 D major [detected 0.11] -> b28-28 A major [detected 0.06] -> b29-34 D major [detected 0.15] -> b35-35 A minor [detected 0.08] -> b36-36 G major [detected 0.02] -> b37-39 A minor [detected 0.11] -> b40-42 D major [detected 0.05] -> b43-50 G major [detected 0.16] -> b51-51 A minor [detected 0.08] -> b52-52 G major [detected 0.02] -> b53-55 A minor [detected 0.11] -> b56-58 D major [detected 0.05] -> b59-64 G major [detected 0.15]
+CADENCES (5): b16 PAC str5 in D major [degree-arrival 0.90] | b32 PAC str5 in D major [degree-arrival 0.90] | b37 IAC str4 in A minor [degree-arrival 0.75] | b53 IAC str4 in A minor [degree-arrival 0.75] | b64 IAC str4 FINAL in G major [degree-arrival 0.75]
+SECTIONS (3): exordium b1-1 (G major) [degree-arrival 0.40] | body b2-58 (modulating) [degree-arrival 0.40] | conclusion b59-64 (G major) [degree-arrival 0.40]
+  (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
+THEMES (10): answer x1 spans 0.75-1.12 (head 0-0.375) [head-restatement 0.50-0.50] | episode x4 spans 0.375-14.4 (head 0-0.375) [head-restatement 0.40-0.40] | head x1 spans 0-0.375 (head 0-0.375) [head-restatement 0.90-0.90] | ritornello x1 spans 12-12.4 (head 0-0.375) [head-restatement 0.50-0.50] | subject x3 spans 2.38-14.7 (head 0-0.375) [head-restatement 0.85-0.85]
+  entry offsets (whole notes, subject/answer/head): 0, 0.75, 2.38, 12.8, 14.4
+CLASS: form through_composed [0.50] | idiom running_figuration [0.75] | texture imitative [0.95] | method authored-heuristic
+  (method 'authored-heuristic' means a rule in this repository decided it, not a source. Weigh it as a hypothesis to test against the notes.)
+HARMONY: 111 row(s) behind the key-area path above, deliberately not printed -- a movement's chord rows are a dump, not a digest. Query tHarmony directly if a specific bar needs its chord.
+
+EVERY value above carries its method and confidence because Tier 2 is a CALIBRATED snapshot, not a derivation: its labels may move between runs. Where a Tier-2 value and a heuristic in another digest disagree, THIS LAYER WINS -- it is what the corpus states -- but say which you used.

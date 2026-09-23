@@ -3,20 +3,20 @@
   "label": "duetti",
   "db": "canonical.db",
   "nums": [
-    40,
+    113,
+    1414,
     1415,
-    1416,
-    1418
+    1417
   ],
   "sample": [
-    40,
+    113,
+    1414,
     1415,
-    1416,
-    1418
+    1417
   ],
   "feats": [
     {
-      "n": 40,
+      "n": 113,
       "key": "G",
       "mode": "major",
       "key_auth": "catalogue",
@@ -40,7 +40,7 @@
       "work_genre": "duet"
     },
     {
-      "n": 1415,
+      "n": 1414,
       "key": "E",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -64,7 +64,7 @@
       "work_genre": "duet"
     },
     {
-      "n": 1416,
+      "n": 1415,
       "key": "F",
       "mode": "major",
       "key_auth": "catalogue",
@@ -88,7 +88,7 @@
       "work_genre": "duet"
     },
     {
-      "n": 1418,
+      "n": 1417,
       "key": "A",
       "mode": "minor",
       "key_auth": "catalogue",

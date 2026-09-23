@@ -1,0 +1,77 @@
+### BWV 852 Prelude  (id 1169)
+metre 4/4 | 70 bars | 1428 notes | 4 streams | durationDoubt 19
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 1105 slots | 926 filled | occupancy 0.838 | longest gap 3 @ 9.0625
+
+STREAMS
+  5299       D2-D#4   25st  304 notes
+  5297       F3-G5    26st  354 notes
+  5296       A#3-C6    26st  439 notes
+  5298       G2-C5    29st  331 notes
+
+CURRENCY
+  16th x820 | quarter x186 | 8th x141 | half x130 | 32nd x50 | 0.5625 x24 | 0.3125 x19 | d-half x17 | d-quarter x11 | whole x9 | 0.6667 x4 | 0.6250 x4 | 2.0000 x3 | 0.0156 x2 | d-8th x2 | 0.1562 x1 | 0.2188 x1 | 0.8750 x1 | 1.2500 x1 | 1.8125 x1 | 1.0625 x1
+
+TEXTURE
+  crossings 2 | dovetail 4576
+  doubling  none
+
+LANDMARKS
+  climax  C6 b5 (5296)
+  nadir   D2 b38 (5299)
+
+RECURRENCE (0 bar pairs)
+
+HYGIENE
+  rare duration '0.0156' (2x)
+  rare duration '0.1562' (1x)
+  rare duration '0.2188' (1x)
+  rare duration '0.8750' (1x)
+  rare duration '1.0625' (1x)
+  rare duration '1.2500' (1x)
+  rare duration '1.8125' (1x)
+  rare duration 'd-8th' (2x)
+  stranded onset at 9.25 (4 grid units clear)
+  stranded onset at 9.5 (4 grid units clear)
+  stranded onset at 9.75 (4 grid units clear)
+  stranded onset at 10 (4 grid units clear)
+  stranded onset at 10.25 (4 grid units clear)
+  stranded onset at 10.5 (4 grid units clear)
+  stranded onset at 10.75 (4 grid units clear)
+  stranded onset at 11 (4 grid units clear)
+  stranded onset at 11.25 (4 grid units clear)
+  stranded onset at 11.5 (4 grid units clear)
+  stranded onset at 11.75 (4 grid units clear)
+  stranded onset at 12 (4 grid units clear)
+  stranded onset at 12.25 (4 grid units clear)
+  stranded onset at 12.5 (4 grid units clear)
+  stranded onset at 12.75 (4 grid units clear)
+  stranded onset at 13 (4 grid units clear)
+  stranded onset at 13.25 (4 grid units clear)
+  stranded onset at 13.5 (4 grid units clear)
+  stranded onset at 13.75 (4 grid units clear)
+  stranded onset at 14.25 (4 grid units clear)
+  stranded onset at 14.5 (4 grid units clear)
+  stranded onset at 14.75 (4 grid units clear)
+  stranded onset at 15.25 (4 grid units clear)
+  stranded onset at 15.5 (4 grid units clear)
+  stranded onset at 15.75 (4 grid units clear)
+  stranded onset at 16.5 (4 grid units clear)
+  stranded onset at 16.75 (4 grid units clear)
+  stranded onset at 17 (4 grid units clear)
+  stranded onset at 17.25 (4 grid units clear)
+  stranded onset at 17.75 (4 grid units clear)
+  stranded onset at 18.25 (4 grid units clear)
+  stranded onset at 18.75 (4 grid units clear)
+  stranded onset at 19.75 (4 grid units clear)
+  stranded onset at 20.25 (4 grid units clear)
+  stranded onset at 21.25 (4 grid units clear)
+  stranded onset at 21.5 (4 grid units clear)
+  stranded onset at 21.75 (4 grid units clear)
+  stranded onset at 22.25 (4 grid units clear)
+  stranded onset at 22.75 (4 grid units clear)
+  stranded onset at 23.25 (4 grid units clear)
+  stranded onset at 23.75 (4 grid units clear)
+  stranded onset at 66.75 (4 grid units clear)

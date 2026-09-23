@@ -1,0 +1,53 @@
+# piece 596  tonic G major  bars 13  voices 2
+
+-- bar  1  harm 4:M|4:M  n=[0, 1] --
+  A: G3:1:4:=
+
+-- bar  2  harm 4:d|4:M  n=[0, 2] --
+  A: F#3:7:4:= E3:6:4:=
+
+-- bar  3  harm 5:M|1:M  n=[1, 2] --
+  S: D4:5:4:=
+  A: D3:5:4:= B2:3:4:=
+
+-- bar  4  harm 4:M|5:M  n=[2, 2] --
+  S: E4:6:4:= F#4:7:4:=
+  A: C3:4:4:= D3:5:4:=
+
+-- bar  5  harm 4:M|6:m  n=[2, 2] --
+  S: G4:1:4:=P B4:3:4:=
+  A: G2:1:4:= G3:1:4:=
+
+-- bar  6  harm 5:M|4:M  n=[2, 2] --
+  S: A4:2:4:= G4:1:4:=
+  A: F#3:7:4:= E3:6:4:=
+
+-- bar  7  harm 5:M|1:M  n=[2, 2] --
+  S: D5:5:4:=P D4:5:4:=
+  A: D3:5:4:= B2:3:4:=
+
+-- bar  8  harm 4:M|5:M  n=[2, 2] --
+  S: E4:6:4:= F#4:7:4:=
+  A: C3:4:4:= D3:5:4:=
+
+-- bar  9  harm 4:M|6:m  n=[2, 2] --
+  S: G4:1:4:=P B4:3:4:=
+  A: G2:1:4:= G3:1:4:=
+
+-- bar 10  harm 5:M|4:M  n=[2, 2] --
+  S: A4:2:4:= G4:1:4:=
+  A: F#3:7:4:= E3:6:4:=
+
+-- bar 11  harm 5:M|1:M  n=[2, 2] --
+  S: D5:5:4:=P D4:5:4:=
+  A: D3:5:4:= B2:3:4:=
+
+-- bar 12  harm 4:M|5:M  n=[2, 2] --
+  S: E4:6:4:= F#4:7:4:=
+  A: C3:4:4:= D3:5:4:=
+
+-- bar 13  harm 4:M|4:M  n=[1, 1] --
+  S: G4:1:2:=P
+  A: G2:1:2:=
+
+# token PITCH:DEG:RHY:FLAGS  RHY=note value (16=16th 8=8th 4=quarter 2=half 1=whole 32=32nd; '.'=dotted).  FLAGS: '='chordtone 'x'NCT; vs bass '~'diss 'P'perfect 's'suspension.  DEG vs tonic: 1 b2 2 b3 3 4 #4 5 b6 6 b7 7.

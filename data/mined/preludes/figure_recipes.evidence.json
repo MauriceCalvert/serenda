@@ -27,11 +27,11 @@
  },
  "F.trill": {
   "confusion": {
-   "F.trill": 48,
-   "unclaimed": 27,
+   "F.trill": 46,
+   "unclaimed": 28,
    "F.scale": 10,
    "V.neighbour": 5,
-   "F.hold": 4,
+   "F.hold": 5,
    "F.arpeggio": 3,
    "F.osc_axis": 2,
    "F.suspension": 1,
@@ -71,8 +71,8 @@
    "F.scale": 20,
    "F.arpeggio": 6,
    "F.hold": 3,
-   "F.osc_axis": 3,
    "F.trill": 3,
+   "F.osc_axis": 3,
    "V.turn": 1,
    "F.suspension": 1
   }
@@ -108,13 +108,13 @@
  },
  "_global": {
   "coverage": {
-   "covered_cells": 16104,
+   "covered_cells": 15817,
    "residue_cells": 0,
    "coverage_pct": 100,
    "residue_figures": {}
   },
   "subdivision_pieces": {
-   "16": 64,
+   "16": 63,
    "8": 26,
    "32": 5,
    "64": 1

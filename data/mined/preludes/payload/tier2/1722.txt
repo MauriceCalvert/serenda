@@ -1,0 +1,12 @@
+### Tier-2 layers, movement 1722
+KEY AREAS (5): b1-6 F major [anchored 0.05] -> b7-10 D minor [detected 0.13] -> b11-18 A minor [detected 0.15] -> b19-20 C major [detected 0.03] -> b21-24 F major [detected 0.26]
+CADENCES (3): b17 PAC str5 in A minor [degree-arrival 0.90] | b19 PAC str5 in C major [degree-arrival 0.90] | b24 PAC str5 FINAL in F major [degree-arrival 0.90]
+SECTIONS (3): exordium b1-6 (F major) [degree-arrival 0.40] | body b7-20 (modulating) [degree-arrival 0.40] | conclusion b21-24 (F major) [degree-arrival 0.40]
+  (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
+THEMES (26): answer x1 spans 0.562-0.875 (head 0.0625-0.375) [head-restatement 0.50-0.50] | episode x7 spans 0.875-23.5 (head 0.0625-0.375) [head-restatement 0.40-0.40] | head x1 spans 0.0625-0.375 (head 0.0625-0.375) [head-restatement 0.90-0.90] | ritornello x1 spans 19.1-19.4 (head 0.0625-0.375) [head-restatement 0.50-0.50] | subject x16 spans 2.12-21.9 (head 0.0625-0.375) [head-restatement 0.50-0.85]
+  entry offsets (whole notes, subject/answer/head): 0.0625, 0.562, 2.12, 2.62, 4.56, 5.06, 7.06, 7.56, 10.1, 12.5, 13.1, 13.6, +6 more
+CLASS: form through_composed [0.50] | idiom running_figuration [0.76] | texture homophonic [0.70] | method authored-heuristic
+  (method 'authored-heuristic' means a rule in this repository decided it, not a source. Weigh it as a hypothesis to test against the notes.)
+HARMONY: 75 row(s) behind the key-area path above, deliberately not printed -- a movement's chord rows are a dump, not a digest. Query tHarmony directly if a specific bar needs its chord.
+
+EVERY value above carries its method and confidence because Tier 2 is a CALIBRATED snapshot, not a derivation: its labels may move between runs. Where a Tier-2 value and a heuristic in another digest disagree, THIS LAYER WINS -- it is what the corpus states -- but say which you used.

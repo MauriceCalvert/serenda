@@ -1,0 +1,27 @@
+### BWV 1075 Canon a2 perpetuus_BWV1075  (id 275)
+metre 3/2 | 11 bars | 107 notes | 2 streams | durationDoubt 0
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.25 wn | 61 slots | 61 filled | occupancy 1.0 | longest gap 0 @ 0
+
+STREAMS
+  751        D4-F5    15st  56 notes
+  752        D4-F5    15st  51 notes
+
+CURRENCY
+  quarter x96 | half x9 | 1.5000 x2
+
+TEXTURE
+  crossings 19 | dovetail 18
+  doubling  none
+
+LANDMARKS
+  climax  F5 b2 (751)
+  nadir   D4 b4 (751)
+
+RECURRENCE (6 bar pairs)
+  literal    b2~b6[+0,+0] b2~b10[+0,+0] b3~b7[+0,+0] b4~b8[+0,+0] b5~b9[+0,+0] b6~b10[+0,+0]
+
+HYGIENE
+  rare duration '1.5000' (2x)

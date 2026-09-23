@@ -3,16 +3,17 @@
   "schema": "canonical",
   "db_label": "canonical.db",
   "derivations": [
-   "decorate@2.0.0@2026-09-21T16:14:30",
-   "load@2.0.0@2026-09-21T16:14:30",
-   "pin@2.0.0@2026-09-21T16:14:30",
-   "quantise@2.0.0@2026-09-21T16:14:30",
-   "select@2.0.0@2026-09-21T16:14:30"
+   "decorate@2.0.0@2026-09-23T20:46:15",
+   "inputs@1.1.0@2026-09-23T20:46:15",
+   "load@2.0.0@2026-09-23T20:46:15",
+   "pin@2.0.0@2026-09-23T20:46:15",
+   "quantise@2.0.0@2026-09-23T20:46:15",
+   "select@2.0.0@2026-09-23T20:46:15"
   ]
  },
  "pieces": [
   {
-   "piece_id": 8,
+   "piece_id": 81,
    "mode": "minor",
    "tonic": "A",
    "voices": 2,
@@ -67,7 +68,7 @@
    ]
   },
   {
-   "piece_id": 9,
+   "piece_id": 82,
    "mode": "major",
    "tonic": "A#",
    "voices": 2,
@@ -132,7 +133,7 @@
    ]
   },
   {
-   "piece_id": 13,
+   "piece_id": 86,
    "mode": "minor",
    "tonic": "D",
    "voices": 2,
@@ -207,7 +208,7 @@
    ]
   },
   {
-   "piece_id": 16,
+   "piece_id": 89,
    "mode": "minor",
    "tonic": "E",
    "voices": 2,
@@ -282,7 +283,7 @@
    ]
   },
   {
-   "piece_id": 18,
+   "piece_id": 91,
    "mode": "minor",
    "tonic": "F",
    "voices": 2,
@@ -363,7 +364,7 @@
    ]
   },
   {
-   "piece_id": 1385,
+   "piece_id": 1384,
    "mode": "major",
    "tonic": "C",
    "voices": 2,
@@ -428,7 +429,7 @@
    ]
   },
   {
-   "piece_id": 1386,
+   "piece_id": 1385,
    "mode": "minor",
    "tonic": "C",
    "voices": 2,
@@ -503,7 +504,7 @@
    ]
   },
   {
-   "piece_id": 1387,
+   "piece_id": 1386,
    "mode": "major",
    "tonic": "D",
    "voices": 2,
@@ -574,7 +575,7 @@
    "rules": []
   },
   {
-   "piece_id": 1389,
+   "piece_id": 1388,
    "mode": "major",
    "tonic": "D#",
    "voices": 2,
@@ -659,7 +660,7 @@
    ]
   },
   {
-   "piece_id": 1390,
+   "piece_id": 1389,
    "mode": "major",
    "tonic": "E",
    "voices": 2,
@@ -730,7 +731,7 @@
    ]
   },
   {
-   "piece_id": 1392,
+   "piece_id": 1391,
    "mode": "major",
    "tonic": "F",
    "voices": 2,
@@ -805,7 +806,7 @@
    ]
   },
   {
-   "piece_id": 1394,
+   "piece_id": 1393,
    "mode": "major",
    "tonic": "G",
    "voices": 2,
@@ -895,7 +896,7 @@
    ]
   },
   {
-   "piece_id": 1395,
+   "piece_id": 1394,
    "mode": "minor",
    "tonic": "G",
    "voices": 2,
@@ -975,7 +976,7 @@
    ]
   },
   {
-   "piece_id": 1396,
+   "piece_id": 1395,
    "mode": "major",
    "tonic": "A",
    "voices": 2,
@@ -1055,7 +1056,7 @@
    ]
   },
   {
-   "piece_id": 1399,
+   "piece_id": 1398,
    "mode": "minor",
    "tonic": "B",
    "voices": 2,

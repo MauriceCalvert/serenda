@@ -1,0 +1,27 @@
+### BWV 860 Prelude  (id 1124)
+metre 4/4 | 19 bars | 608 notes | 2 streams | durationDoubt 0
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.041667 wn | 433 slots | 433 filled | occupancy 1.0 | longest gap 0 @ 0
+
+STREAMS
+  5147       G2-C6    41st  335 notes
+  5148       D2-A4    31st  273 notes
+
+CURRENCY
+  0.0417 x499 | 8th x103 | whole x4 | 0.1667 x2
+
+TEXTURE
+  crossings 0 | dovetail 530
+  doubling  none
+
+LANDMARKS
+  climax  C6 b8 (5147)
+  nadir   D2 b15 (5148)
+
+RECURRENCE (1 bar pairs)
+  transposed b6~b8[+7,-5]
+
+HYGIENE
+  rare duration '0.1667' (2x)

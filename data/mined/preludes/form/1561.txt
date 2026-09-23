@@ -1,0 +1,19 @@
+### Piece 1561  (piece_id 1561)
+key C major | metre 4/4 | 35 bars | 549 notes | 3 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       16th    16.0   48:8   0.0   59-77      C      
+b5  -8       16th    16.0   48:8   0.0   59-81      C      
+b9  -12      16th    16.0   48:8   0.0   50-73      D      
+b13 -16      16th    16.0   48:8   0.0   52-74      F      
+b17 -20      16th    16.0   48:8   0.0   43-65      G      
+b21 -24      16th    16.0   48:8   0.0   41-64      F      
+b25 -28      16th    16.0   48:8   0.0   43-66      G      
+b29 -32      16th    16.0   48:8   0.0   36-67      C      
+b33 -35      0.0104  9.2    31:3   0.0   36-77      C      
+
+TONAL PATH (bass-root per 4-bar window): C C D F G F G C C
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

@@ -3,34 +3,34 @@
   "label": "canon2v",
   "db": "canonical.db",
   "nums": [
-    176,
-    177,
-    178,
-    179,
-    202,
-    206,
-    563,
-    564,
-    565,
-    566,
-    634
+    249,
+    250,
+    251,
+    252,
+    275,
+    279,
+    594,
+    595,
+    596,
+    597,
+    665
   ],
   "sample": [
-    176,
-    177,
-    178,
-    179,
-    202,
-    206,
-    563,
-    564,
-    565,
-    566,
-    634
+    249,
+    250,
+    251,
+    252,
+    275,
+    279,
+    594,
+    595,
+    596,
+    597,
+    665
   ],
   "feats": [
     {
-      "n": 176,
+      "n": 249,
       "key": "D",
       "mode": "minor",
       "key_auth": "tier2-keyarea",
@@ -54,7 +54,7 @@
       "work_genre": "fugue"
     },
     {
-      "n": 177,
+      "n": 250,
       "key": "D",
       "mode": "minor",
       "key_auth": "tier2-keyarea",
@@ -78,7 +78,7 @@
       "work_genre": "fugue"
     },
     {
-      "n": 178,
+      "n": 251,
       "key": "D",
       "mode": "minor",
       "key_auth": "tier2-keyarea",
@@ -102,7 +102,7 @@
       "work_genre": "fugue"
     },
     {
-      "n": 179,
+      "n": 252,
       "key": "D",
       "mode": "minor",
       "key_auth": "tier2-keyarea",
@@ -126,7 +126,7 @@
       "work_genre": "fugue"
     },
     {
-      "n": 202,
+      "n": 275,
       "key": "D",
       "mode": "major",
       "key_auth": "catalogue",
@@ -150,7 +150,7 @@
       "work_genre": "canon"
     },
     {
-      "n": 206,
+      "n": 279,
       "key": "D",
       "mode": "major",
       "key_auth": "catalogue",
@@ -174,7 +174,7 @@
       "work_genre": "canon"
     },
     {
-      "n": 563,
+      "n": 594,
       "key": "G",
       "mode": "major",
       "key_auth": "catalogue",
@@ -198,7 +198,7 @@
       "work_genre": ""
     },
     {
-      "n": 564,
+      "n": 595,
       "key": "G",
       "mode": "major",
       "key_auth": "catalogue",
@@ -222,7 +222,7 @@
       "work_genre": ""
     },
     {
-      "n": 565,
+      "n": 596,
       "key": "G",
       "mode": "major",
       "key_auth": "catalogue",
@@ -246,7 +246,7 @@
       "work_genre": ""
     },
     {
-      "n": 566,
+      "n": 597,
       "key": "G",
       "mode": "major",
       "key_auth": "catalogue",
@@ -270,7 +270,7 @@
       "work_genre": ""
     },
     {
-      "n": 634,
+      "n": 665,
       "key": "G",
       "mode": "major",
       "key_auth": "catalogue",

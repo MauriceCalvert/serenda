@@ -1,0 +1,28 @@
+### BWV 785 No.14 in Bb, BWV785  (id 82)
+metre 4/4 | 39 bars | 592 notes | 2 streams | durationDoubt 2
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 609 slots | 417 filled | occupancy 0.6847 | longest gap 1 @ 0.0625
+
+STREAMS
+  89         C2-A#4   34st  297 notes
+  88         A3-A#5   25st  295 notes
+
+CURRENCY
+  16th x272 | 8th x245 | quarter x58 | d-quarter x9 | half x6 | whole x2
+
+TEXTURE
+  crossings 0 | dovetail 342
+  doubling  none
+
+LANDMARKS
+  climax  A#5 b1 (88)
+  nadir   C2 b23 (89)
+
+RECURRENCE (3 bar pairs)
+  transposed b18~b22[-7,-7] b24~b25[+5,+5]
+  exchanged  b1~b11[-17,+19]
+
+HYGIENE
+  rare duration 'whole' (2x)

@@ -1,0 +1,20 @@
+### Piece 1139  (piece_id 1139)
+key C minor | metre 4/4 | 39 bars | 1090 notes | 2 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       16th    32.0   64:64  1.0   48-84      D#     
+b5  -8       16th    32.0   64:64  1.0   46-87      C      
+b9  -12      16th    32.0   64:64  1.0   43-84      G#     
+b13 -16      16th    32.0   64:64  1.0   50-80      F      
+b17 -20      16th    32.0   64:64  1.0   44-77      C      
+b21 -24      16th    32.0   64:64  1.0   43-80      G      
+b25 -28      0.0469  16.0   15:49  0.0   43-87      G      
+b29 -32      16th    31.8   64:63  0.98  51-92      G      
+b33 -36      0.0234  21.5   16:70  0.23  41-84      F      
+b37 -39      0.0469  11.2   45:0   0.0   40-72      E      
+
+TONAL PATH (bass-root per 4-bar window): D# C G# F C G G G F E
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

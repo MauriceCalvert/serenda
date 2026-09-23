@@ -1,32 +1,27 @@
-### BWV 772  (id 1385)
-metre 4/4 | 22 bars | 478 notes | 2 streams | durationDoubt 11
+### BWV 773  (id 1385)
+metre 4/4 | 27 bars | 717 notes | 2 streams | durationDoubt 0
   (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
 
 SURFACE
-  grid 0.0625 wn | 337 slots | 337 filled | occupancy 1.0 | longest gap 0 @ 0.0625
+  grid 0.0625 wn | 415 slots | 415 filled | occupancy 1.0 | longest gap 0 @ 0.125
 
 STREAMS
-  6544       C4-C6    24st  259 notes
-  6545       C2-A#4   34st  219 notes
+  6449       C4-C6    24st  374 notes
+  6450       C2-C5    36st  343 notes
 
 CURRENCY
-  16th x337 | 8th x95 | 0.0208 x16 | 0.0417 x12 | 0.5625 x7 | 0.3125 x2 | 0.1458 x2 | 32nd x2 | 0.0104 x2 | d-8th x1 | d-half x1 | whole x1
+  16th x541 | 0.0208 x64 | 8th x41 | 0.0417 x33 | d-8th x14 | 0.3125 x12 | 32nd x10 | whole x2
 
 TEXTURE
-  crossings 0 | dovetail 370
+  crossings 1 | dovetail 344
   doubling  none
 
 LANDMARKS
-  climax  C6 b20 (6544)
-  nadir   C2 b22 (6545)
+  climax  C6 b8 (6449)
+  nadir   C2 b25 (6450)
 
-RECURRENCE (0 bar pairs)
+RECURRENCE (6 bar pairs)
+  exchanged  b4~b14[-17,+7] b5~b15[-17,+7] b6~b16[-17,+7] b7~b17[-17,+7] b8~b18[-17,+7] b10~b20[-17,+7]
 
 HYGIENE
-  rare duration '0.0104' (2x)
-  rare duration '0.1458' (2x)
-  rare duration '0.3125' (2x)
-  rare duration '32nd' (2x)
-  rare duration 'd-8th' (1x)
-  rare duration 'd-half' (1x)
-  rare duration 'whole' (1x)
+  rare duration 'whole' (2x)

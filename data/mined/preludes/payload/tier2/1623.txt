@@ -1,0 +1,12 @@
+### Tier-2 layers, movement 1623
+KEY AREAS (8): b1-4 D# minor [detected 0.21] -> b5-9 F# major [detected 0.07] -> b10-16 A# minor [detected 0.19] -> b17-21 D# minor [detected 0.08] -> b22-26 G# minor [detected 0.17] -> b27-30 D# minor [detected 0.06] -> b31-33 A# minor [detected 0.08] -> b34-36 D# minor [detected 0.17]
+CADENCES (3): b16 PAC str5 in A# minor [degree-arrival 0.90] | b24 PAC str5 in G# minor [degree-arrival 0.90] | b36 PAC str5 FINAL in D# minor [degree-arrival 0.90]
+SECTIONS (3): exordium b1-4 (D# minor) [degree-arrival 0.40] | body b5-33 (modulating) [degree-arrival 0.40] | conclusion b34-36 (D# minor) [degree-arrival 0.40]
+  (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
+THEMES (119): answer x1 spans 1-1.31 (head 0-0.312) [head-restatement 0.50-0.50] | episode x20 spans 0.562-35.9 (head 0-0.312) [head-restatement 0.40-0.40] | head x1 spans 0-0.312 (head 0-0.312) [head-restatement 0.90-0.90] | subject x97 spans 0.125-34.1 (head 0-0.312) [head-restatement 0.50-0.85]
+  entry offsets (whole notes, subject/answer/head): 0, 0.125, 0.25, 1, 1.12, 1.25, 2.62, 2.77, 3.12, 3.27, 4.12, 4.62, +87 more
+CLASS: form binary [0.55] | idiom cantabile_melodic [0.69] | texture imitative [0.75] | method authored-heuristic
+  (method 'authored-heuristic' means a rule in this repository decided it, not a source. Weigh it as a hypothesis to test against the notes.)
+HARMONY: 75 row(s) behind the key-area path above, deliberately not printed -- a movement's chord rows are a dump, not a digest. Query tHarmony directly if a specific bar needs its chord.
+
+EVERY value above carries its method and confidence because Tier 2 is a CALIBRATED snapshot, not a derivation: its labels may move between runs. Where a Tier-2 value and a heuristic in another digest disagree, THIS LAYER WINS -- it is what the corpus states -- but say which you used.

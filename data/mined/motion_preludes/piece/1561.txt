@@ -1,0 +1,29 @@
+### BWV 846 Notebook A. M. Bach (1725) No. 29 Prelude (short version of WTC I No. 1/1)  (id 1561)
+metre 4/4 | 35 bars | 549 notes | 3 streams | durationDoubt 6
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 546 slots | 546 filled | occupancy 1.0 | longest gap 0 @ 0
+
+STREAMS
+  6912       C2-C4    24st  67 notes
+  6911       B2-E4    17st  67 notes
+  6910       D3-A5    31st  415 notes
+
+CURRENCY
+  16th x412 | half x64 | d-quarter x64 | whole x4 | d-half x3 | 0.0104 x2
+
+TEXTURE
+  crossings 0 | dovetail 1662
+  doubling  none
+
+LANDMARKS
+  climax  A5 b5 (6910)
+  nadir   C2 b32 (6912)
+
+RECURRENCE (39 bar pairs)
+  literal    b1~b4[+0] b8~b9[+0] b16~b17[+0] b18~b27[+0] b18~b31[+0] b19~b25[+0] b26~b30[+0] b27~b31[+0]
+  transposed b1~b11[-5] b1~b19[-12] b1~b25[-12] b4~b11[-5] b4~b19[-12] b4~b25[-12] b5~b7[-2] b5~b13[-7] b5~b15[-9] b6~b8[-2] b6~b9[-2] b6~b16[-9]  (+19 more)
+
+HYGIENE
+  rare duration '0.0104' (2x)

@@ -1,12 +1,12 @@
 ### Tier-2 layers, movement 1395
-KEY AREAS (4): b1-3 G minor [detected 0.13] -> b4-12 D minor [detected 0.19] -> b13-15 C minor [detected 0.14] -> b16-23 G minor [detected 0.13]
-CADENCES (2): b11 PAC str5 in D minor [degree-arrival 0.90] | b23 PAC str5 FINAL in G minor [degree-arrival 0.90]
-SECTIONS (3): exordium b1-3 (G minor) [degree-arrival 0.40] | body b4-15 (modulating) [degree-arrival 0.40] | conclusion b16-23 (G minor) [degree-arrival 0.40]
+KEY AREAS (8): b1-1 A major [detected 0.06] -> b2-2 E major [detected 0.04] -> b3-3 A major [detected 0.01] -> b4-6 E major [detected 0.06] -> b7-7 A major [detected 0.01] -> b8-11 F# minor [detected 0.16] -> b12-12 C# minor [detected 0.05] -> b13-21 A major [detected 0.17]
+CADENCES (1): b21 PAC str5 FINAL in A major [degree-arrival 0.90]
+SECTIONS (3): exordium b1-1 (A major) [degree-arrival 0.40] | body b2-12 (modulating) [degree-arrival 0.40] | conclusion b13-21 (A major) [degree-arrival 0.40]
   (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
-THEMES (16): answer x1 spans 6.38-6.69 (head 0-0.688) [head-restatement 0.50-0.50] | countersubject x2 spans 6.38-18.2 (head 0-0.688) [head-restatement 0.30-0.30] | episode x5 spans 0.688-22.6 (head 0-0.688) [head-restatement 0.40-0.40] | head x1 spans 0-0.688 (head 0-0.688) [head-restatement 0.90-0.90] | subject x7 spans 4.77-21.7 (head 0-0.688) [head-restatement 0.50-0.50]
-  entry offsets (whole notes, subject/answer/head): 0, 4.77, 6.38, 8.38, 9.31, 9.62, 17.9, 20.4, 21.4
-CLASS: form fugue [0.75] | idiom mixed [0.44] | texture imitative [0.92] | method authored-heuristic
+THEMES (16): answer x1 spans 3-3.41 (head 0-0.406) [head-restatement 0.50-0.50] | episode x8 spans 0.406-31.1 (head 0-0.406) [head-restatement 0.40-0.40] | head x1 spans 0-0.406 (head 0-0.406) [head-restatement 0.90-0.90] | subject x6 spans 6-25.9 (head 0-0.406) [head-restatement 0.50-0.85]
+  entry offsets (whole notes, subject/answer/head): 0, 3, 6, 7.5, 15, 20.2, 21.8, 25.5
+CLASS: form fugue [0.75] | idiom mixed [0.36] | texture imitative [0.94] | method authored-heuristic
   (method 'authored-heuristic' means a rule in this repository decided it, not a source. Weigh it as a hypothesis to test against the notes.)
-HARMONY: 41 row(s) behind the key-area path above, deliberately not printed -- a movement's chord rows are a dump, not a digest. Query tHarmony directly if a specific bar needs its chord.
+HARMONY: 75 row(s) behind the key-area path above, deliberately not printed -- a movement's chord rows are a dump, not a digest. Query tHarmony directly if a specific bar needs its chord.
 
 EVERY value above carries its method and confidence because Tier 2 is a CALIBRATED snapshot, not a derivation: its labels may move between runs. Where a Tier-2 value and a heuristic in another digest disagree, THIS LAYER WINS -- it is what the corpus states -- but say which you used.

@@ -1,29 +1,33 @@
-### BWV 934  (id 1729)
-metre 3/4 | 40 bars | 351 notes | 2 streams | durationDoubt 3
+### BWV 935  (id 1729)
+metre 3/8 | 48 bars | 439 notes | 2 streams | durationDoubt 3
   (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
 
 SURFACE
-  grid 0.125 wn | 239 slots | 238 filled | occupancy 0.9958 | longest gap 1 @ 14.875
+  grid 0.0625 wn | 287 slots | 286 filled | occupancy 0.9965 | longest gap 1 @ 8.9375
 
 STREAMS
-  7532       G3-A#5   27st  221 notes
-  7533       D2-D#4   25st  130 notes
+  7437       A3-C6    27st  237 notes
+  7438       D2-G4    29st  202 notes
 
 CURRENCY
-  8th x234 | quarter x103 | 16th x4 | d-quarter x4 | half x3 | 0.0417 x2 | 0.5417 x1
+  16th x321 | 8th x96 | 0.0208 x10 | d-8th x3 | 32nd x2 | d-quarter x2 | quarter x2 | 0.0417 x1 | 0.3125 x1 | 0.3333 x1
 
 TEXTURE
-  crossings 0 | dovetail 250
+  crossings 0 | dovetail 262
   doubling  none
 
 LANDMARKS
-  climax  A#5 b21 (7532)
-  nadir   D2 b37 (7533)
+  climax  C6 b25 (7437)
+  nadir   D2 b48 (7438)
 
-RECURRENCE (4 bar pairs)
-  transposed b17~b18[+5] b34~b36[-5] b35~b37[-5]
-  loose      b8~b14[-19]
+RECURRENCE (5 bar pairs)
+  literal    b15~b46[+0]
+  transposed b3~b43[+5] b9~b12[-5] b13~b16[-5] b20~b27[+7]
 
 HYGIENE
-  rare duration '0.0417' (2x)
-  rare duration '0.5417' (1x)
+  rare duration '0.0417' (1x)
+  rare duration '0.3125' (1x)
+  rare duration '0.3333' (1x)
+  rare duration '32nd' (2x)
+  rare duration 'd-quarter' (2x)
+  rare duration 'quarter' (2x)

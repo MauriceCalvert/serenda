@@ -1,0 +1,16 @@
+### Piece 1722  (piece_id 1722)
+key F major | metre 4/4 | 24 bars | 662 notes | 3 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       0.0208  28.5   48:35  0.46  48-81      E      
+b5  -8       16th    29.5   52:31  0.54  48-84      E      
+b9  -12      16th    26.8   51:42  0.57  40-76      G      
+b13 -16      0.0208  25.0   52:28  0.37  40-76      G#     
+b17 -20      16th    30.5   36:45  0.8   41-82      A      
+b21 -24      16th    25.2   42:37  0.64  41-74      A      
+
+TONAL PATH (bass-root per 4-bar window): E E G G# A A
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

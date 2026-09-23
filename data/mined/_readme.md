@@ -1,25 +1,26 @@
 # `data/mined/` — the analysis pipeline's one data home
 
 One folder per **slice**: `data/mined/<slice>/`. A slice is a genre-coherent set of
-canonical-corpus movements (`inventions` = the 15 two-part inventions, `preludes` = 96
+canonical-corpus movements (`inventions` = the 15 two-part inventions, `preludes` = 95
 preludes). Everything the analysis pipeline reads or writes for that slice lives in its
 folder and is **committed** — a mined grammar is corpus work, not scratch, and the digests
 that produced it are the same claim about the same corpus generation (operator ruling
 2026-08-02; `src/analysis/io/paths.py`).
 
-**The slices on disk** (corrected 2026-09-21, second pass: six pipeline slices are committed
-and ALL SIX are now on the current corpus). `inventions` (15 movements), `preludes` (96,
+**The slices on disk** (corrected 2026-09-23, Stage 0 of the solo-violin plan: six pipeline
+slices are committed and ALL SIX were re-mined on the Stage-0 corpus, whose build renumbered every
+movement -- see *The 2026-09-23 re-mine* below). `inventions` (15 movements), `preludes` (95,
 `--max-actuators 4`), `duetti` (4, `--genre duet`), `sinfonias` (15, BWV 787-801),
 `motion_preludes` (20 preludes named by BWV number; the `prelude` genre's `schedule_type`) and
 `canon2v` (11 movements, `--genre canon --max-actuators 2`) are full device-schedule mines on
-the **2026-09-21** corpus. The last two had stayed on the 2026-08-03 stamp, which is #0523's
-own subject: their stored ids addressed other music after the #0461 rebuild renumbered every
-movement from about 375 upward. Re-mining moved their ids and NOTHING else — every feature row,
-every detected figure and device, every member's mode / bars / device path is identical, and
-`piece/` and `payload/opening/` move only by ACTUATOR id. The two exceptions are recorded where
-they belong: `motion_preludes/tier2/` moves in 8 of its 20 movements (the 2026-09-17 Tier-2
-re-interpretation, mostly an added PAC — see the interior-cadence note under *The two rules that make
-it safe* below),
+the **2026-09-23** corpus. At the 2026-09-21 re-mine before it, the last two came off the
+2026-08-03 stamp, which is #0523's own subject: their stored ids addressed other music after the
+#0461 rebuild renumbered every movement from about 375 upward. Re-mining moved their ids and
+NOTHING else — every feature row, every detected figure and device, every member's mode / bars /
+device path is identical, and `piece/` and `payload/opening/` move only by ACTUATOR id.
+The two exceptions are recorded where they belong: `motion_preludes/tier2/` moves in 8 of its
+20 movements (the 2026-09-17 Tier-2 re-interpretation, mostly an added PAC — see the
+interior-cadence note under *The two rules that make it safe* below),
 and two additive schema fields arrived in the mining code between the runs (`features.json`'s
 `inner_*` columns, `figure_recipes.yaml`'s `distinctiveness`). `canon2v` carries no `grammars/`,
 `figure_recipes.yaml`, `cell_vocabulary.yaml` or `run.json`, and that is the ENGINE's ruling, not
@@ -70,25 +71,28 @@ string (`tWork.scoring` `Vl`/`Vc`). The slice is 96 again — the same 96 works,
 re-mine confirmed it: outside BWV 873 (below) and the six removals, **every per-movement file is
 byte-identical**.
 
-BWV 1006's Preludio stays, deliberately: the catalogue files that work under section `lute`
-with no scoring at all, so on the corpus's own statement it is the lute suite, not a solo
-violin. If that is wrong it is wrong in `bach_catalogue.yaml`, not in a reader.
+BWV 1006's Preludio stayed, deliberately, while the catalogue filed that work under section
+`lute` with no scoring: on the corpus's own statement it was the lute suite, not a solo violin.
+It was wrong in `bach_catalogue.yaml` and was fixed there — operator ruling 2026-09-23 (Q7,
+*"fix it; accept the moves"*): BWV 1006 is Partita No. 3 for violin, scored `Vl`. The 2026-09-23
+re-mine therefore dropped 1006/1 (movement 770 in the 2026-09-21 files) and the slice is **95**;
+its owners judge the moved numbers. What moved with it is listed under *The 2026-09-23 re-mine*.
 
 `break_grammar.yaml` and `prelude_journey.yaml` were re-mined with the rest: the exclusion is
 what unblocked them, since the reason they were frozen was that regenerating them would put the
 cello preludes inside their own comparator (`tools/mine_cello_prelude_arc.py` reads both as its
 **keyboard reference**). **`register_frame.yaml` was NOT**, and that is a hard stop, not an
 oversight: its `seam_bounds` and `apex_h_log_slope` are measured over the CORPUS-WIDE
-strict-2-voice population (312 movements, 283 after the solo-string exclusion), which the
-#0461 roster change and the exclusion both move — numbers that trace to neither BWV 873 nor
-the prelude population, and `src/planner/register_frame_load` reads them LIVE at compose time.
+strict-2-voice population (312 movements, 283 after the solo-string exclusion, 282 since BWV 1006
+is scored `Vl`), which the #0461 roster change and the exclusion both move — numbers that trace
+to neither BWV 873 nor the prelude population, and `src/planner/register_frame_load` reads them LIVE at compose time.
 Regenerating it is an ear-gated change and needs the operator. [2026-09-22: ruled — both
 `{preludes,inventions}/register_frame.yaml` are regenerated on the rebuilt corpus, Bob gating the
 pieces before commit (`docs/Tier3_Design/algorithmic_fingerprints.md` §5.1 item 9); not yet done.]
 `prelude_interior_cadence.yaml` has no regenerator and stays a RECORD.
 
 **`motion_preludes/break_grammar.yaml` and `motion_preludes/prelude_journey.yaml` stay on the
-2026-08-03 stamp for the same reason, and the mismatch with their own folder's 2026-09-21
+2026-08-03 stamp for the same reason, and the mismatch with their own folder's 2026-09-23
 `provenance.json` is DELIBERATE.** `data/genres/prelude.yaml` and `toccata_prelude.yaml` declare
 `schedule_type: motion_preludes`, and the engine reads both artefacts LIVE from
 `data/mined/<schedule_type>/` at compose time — `composition_model.device_schedule_break` the
@@ -193,10 +197,11 @@ evidence, by the analysis workflows.
 A folder also reflects the pipeline **as it stood when that slice was mined** — read
 `meta.corpus.derivations` and `provenance.json` before comparing two slices. All six pipeline
 slices (`inventions`, `preludes`, `duetti`, `sinfonias`, `motion_preludes`, `canon2v`) are now
-stamped against the **2026-09-21** corpus, so a cross-slice comparison no longer has to check
-which generation each came from. What still must never be pooled is a slice's folder with the
-FOUR artefacts deliberately left behind on an older stamp — `preludes/register_frame.yaml`,
-`preludes/prelude_interior_cadence.yaml`, `motion_preludes/break_grammar.yaml` and
+stamped against the **2026-09-23** corpus, so a cross-slice comparison no longer has to check
+which generation each came from. What must never be pooled with them is any artefact left on an
+older stamp -- since 2026-09-23 that is every side file in the six folders (*The 2026-09-23
+re-mine*, below), and before it already the artefacts deliberately left behind —
+`preludes/register_frame.yaml`, `preludes/prelude_interior_cadence.yaml`, `motion_preludes/break_grammar.yaml` and
 `motion_preludes/prelude_journey.yaml` (`inventions/register_frame.yaml` and the two
 `walk_panels.yaml` likewise, the latter dated by the PROMOTED grammar rather than by a corpus
 read), and `sinfonias/weave_grammar.yaml`, which spells its stamp `corpus_stamp:` rather than
@@ -216,10 +221,14 @@ The two are not the same event, and only one moves ids.
 |---|---|---|
 | ROSTER change (2026-08-03 → 2026-09-17, the cello split loaded 42 movements) | every id above ~375 moved by +37 | `motion_preludes/break_grammar.yaml`'s 20 staged ids: **16 now address a different WORK** (BWV 245 chorales, BWV 1016/1019 violin sonatas, BWV 815/830/831 dances) and the other 4 a NON-PREFERRED row of the right work — so all 20 are wrong |
 | SAME-ROSTER rebuild (2026-09-17 → 2026-09-21; 1823 files, byte-identical) | none | **598 of 598** staged ids re-selected to the same id: all 592 across the twelve `nvoice/` slices, plus `cello_preludes/`'s six (BWV 1007-1012) and its BWV 1006 comparator (id 770, which the 2026-09-21 `preludes/` slice independently also gives) |
+| ROSTER + SOURCE-ORDER change (2026-09-21 → 2026-09-23, Stage 0: the committed root loads FIRST, 73 committed files replace 74 played ones) | **every id moved** | 1,902 of 1,976 movements matched by `(tFile.path, ordinal)`, in six monotone shifts from +73 to -1; the 74 unmatched are the superseded BWV 1001-1012 files. Detail under *The 2026-09-23 re-mine* |
 
-So `cello_preludes/` and every `nvoice/` topic read STALE against today's DB while their ids
-are in fact correct. **Do not re-mine them on stamp evidence alone** — that would spend the
-N-voice workstream's corpus half to change nothing.
+So against the 2026-09-21 DB, `cello_preludes/` and every `nvoice/` topic read STALE while their
+ids were in fact correct, and the rule was **do not re-mine them on stamp evidence alone**. **The
+Stage-0 rebuild REVERSES that for itself:** it is a roster change, so every id stamped before
+2026-09-23 now addresses other music (old 963, the whole-sonata BWV 1001 file, is a BWV 979/2 row
+in the Stage-0 DB). The rule stands for the NEXT same-roster rebuild: check which change happened
+first.
 
 **`cello_preludes/checker_calibration.yaml` IS owed a re-mine, and the cello campaign owns it** —
 not on stamp evidence: it is stale against the CHECKER (violin V1 decision (i), 2026-09-23, under the
@@ -240,4 +249,68 @@ is red on the violin worktree's base `0b44d4f20` and on master (measured 2026-09
 `cello_preludes/` and grammar identical); the same whole-chain re-mine and re-promotion closes it.
 
 Earlier wording here said "all five are stamped against the 2026-08-03 corpus", then "four
-slices ... 2026-09-17"; the 2026-09-18 and 2026-09-21 re-mines are what made each false in turn.
+slices ... 2026-09-17", then "... 2026-09-21"; the 2026-09-18, 2026-09-21 and 2026-09-23 re-mines
+are what made each false in turn.
+
+## The 2026-09-23 re-mine (Stage 0: BWV 1001-1012 committed)
+
+Stage 0 of the solo-violin plan (`docs/Tier3_Design/violin_prelude.md` §5.4-§5.6) made
+`corpus/sources/bach/` a second source root that loads first, so **this rebuild moved every
+id**. The map, measured read-only between the 2026-09-21 and the Stage-0 builds by joining
+`(tFile.path, tMovement.ordinal)`: 1,902 old movements have a successor (0 `preferred` flips, 0
+work changes); old 1-367 **+73**, 410-750 **+31**, 759-762 **+23**, 768-769 **+18**, 776-958
+**+12**, 972-1976 **-1**; old 368-409, 751-758, 763-767, 770-775 and 959-971 (the played BWV
+1001-1012 files) have none. Actuators shift the same way (8,031 mapped, monotone). Use it to READ
+an artefact still on the 2026-09-21 stamp, never to repoint one.
+
+**Re-mined on it:** the six pipeline slices, phases 1-12 of `tools\analyse.cmd` with each
+`provenance.json`'s own query, from `serenda-wt\violin-sources` against that worktree's Stage-0
+build (`canon2v` stops at phase 10b as always). Predicted before the run and verified file by
+file through the map:
+
+- `canon2v`, `duetti`, `inventions`, `motion_preludes`, `sinfonias`: every per-movement file is its
+  old counterpart with only the printed ids changed (the movement id in each header; actuator ids
+  in `piece/`'s STREAMS and LANDMARKS, whose column padding shrinks where an id gains a digit, and
+  in the opening's `track` column; `"n"` in `payload/feats/`). JSON rows are identical under the
+  map; `gesture_grammar.yaml`, `grammar.json` and `figure_recipes*` are byte-identical;
+  `grammars/<slice>.yaml` and `cell_vocabulary.yaml` move by the stamp and member ids only.
+- `preludes`: 1006/1 leaves (96 -> 95 movements, 92 -> 91 feature rows, whose `num` renumbers after
+  it); every other movement's files move as above. The aggregates move by exactly 1006/1's share:
+  `grammars/preludes.yaml` (95 members, `start` D.solo 20 -> 19, seven transition counts -1,
+  fewer episode runs, **`span_bars` unchanged**), `grammar.json`, `figure_recipes*` (covered cells
+  16,104 -> 15,817) and `cell_vocabulary.yaml` (21 -> 20 cells). The agent `sample` in `args.json`
+  re-seats: 1006/1 and BWV 810/1 out, BWV 833/1 and 924a/1 in. `gesture_grammar.yaml` does not
+  move: its region is two-actuator movements and 1006/1 had four.
+
+Of the re-mined files composition reads exactly one live, `inventions/figure_recipes.yaml`
+(`counterpoint/gesture_figure`), and it is byte-identical: this re-mine moves no composed note.
+
+**Left on their own stamps, deliberately** -- each is read live or owned elsewhere, so
+regenerating it is its owner's act, not a refresh:
+
+- **Every side file in the six folders** (the table under *Tools that write into a slice
+  folder*). Each was mined over its slice's population as it stood, so the `preludes/` ones
+  (`break_grammar`, `prelude_journey`, `figure_inventory`, `interior_cadence`, `sequence_spans`,
+  `subject_length`, `beat_verticals`) still count 1006/1, and every raw id in any of them predates
+  Stage 0. Two are read at compose time: `interior_cadence.yaml` (`planner/seam_grade_draw.py`)
+  and `preludes/prelude_journey.yaml` (`planner/journey_vocabulary.py`).
+- **Live-read tables, ear-gated and owned by their genres:** `motion_preludes/break_grammar.yaml`
+  and `prelude_journey.yaml` (above), `_corpus/chord_quality.yaml`, `_corpus/half_bar_clock.yaml`
+  and `data/cadences/bach_finals.json`.
+- **Both `register_frame.yaml`** (`preludes/`, `inventions/`): ruling RQ14
+  (`docs/Tier3_Design/prelude_voices.md`) -- the 2-rank artefacts keep their pre-rebuild ids as
+  provenance and are re-keyed by hand. Never re-mined here.
+- **`cello_preludes/`** and the models and grammar promoted from it: owned by the cello campaign,
+  and Stage 0 moves their CONTENT, not only their ids -- each committed cello movement loads as one
+  actuator where the played file had two. Its six ids (368-403) and its comparator (770) have no
+  successor.
+- **`nvoice/`**: each topic's `provenance.json` `movements` list is pre-Stage-0 ids, but the bodies
+  are keyed by (catalog, number, ordinal) triple and do not move with the renumbering.
+  `populations/` still records the staged preludes base as 92 members (91 now); its owner
+  re-derives it.
+- **`*_result.json` / `*_dossier.md`** (the agent workflows' output; the preludes one read a sample
+  that held 1006/1), `sinfonias/weave_grammar.yaml`, and everything under `data/grammars/` --
+  `device_schedule/preludes_cells.yaml` still carries 1006/1's cell as promoted.
+
+Until the Stage-0 DB is swapped into the main checkout (`violin_prelude.md` §5.7), main's corpus
+is the 2026-09-21 build, so a staged-slice reader run there refuses these six stamps -- correctly.

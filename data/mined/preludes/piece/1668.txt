@@ -1,0 +1,30 @@
+### BWV 900 Prelude  (id 1668)
+metre 4/4 | 18 bars | 532 notes | 3 streams | durationDoubt 4
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 285 slots | 285 filled | occupancy 1.0 | longest gap 0 @ 0
+
+STREAMS
+  7252       E2-G4    27st  237 notes
+  7250       B3-C6    25st  222 notes
+  7251       D#3-F#5   27st  73 notes
+
+CURRENCY
+  16th x268 | 8th x129 | 32nd x118 | 0.0208 x6 | quarter x3 | d-quarter x3 | half x2 | 0.0417 x1 | 0.0833 x1 | d-8th x1
+
+TEXTURE
+  crossings 0 | dovetail 502
+  doubling  none
+
+LANDMARKS
+  climax  C6 b14 (7250)
+  nadir   E2 b1 (7252)
+
+RECURRENCE (0 bar pairs)
+
+HYGIENE
+  rare duration '0.0417' (1x)
+  rare duration '0.0833' (1x)
+  rare duration 'd-8th' (1x)
+  rare duration 'half' (2x)

@@ -1,0 +1,36 @@
+### BWV 805  (id 1417)
+metre 2/2 | 108 bars | 1205 notes | 2 streams | durationDoubt 0
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.125 wn | 853 slots | 773 filled | occupancy 0.9062 | longest gap 3 @ 0.625
+
+STREAMS
+  6529       D2-A#4   32st  613 notes
+  6528       G#3-B5    27st  592 notes
+
+CURRENCY
+  8th x803 | quarter x150 | 0.0417 x90 | half x53 | 0.0833 x50 | d-quarter x23 | d-half x15 | whole x9 | 0.0365 x4 | 16th x3 | 0.0260 x2 | 0.0208 x2 | 32nd x1
+
+TEXTURE
+  crossings 0 | dovetail 844
+  doubling  none
+
+LANDMARKS
+  climax  B5 b15 (6528)
+  nadir   D2 b33 (6529)
+
+RECURRENCE (91 bar pairs)
+  literal    b4~b99[+0] b6~b8[+0] b7~b102[+0] b10~b71[+0] b11~b72[+0,+0] b12~b73[+0] b13~b74[+0,+0] b14~b75[+0,+0] b15~b76[+0] b16~b77[+0,+0]
+  transposed b4~b44[-5] b7~b47[-5] b11~b35[-7,-7] b12~b36[-7] b13~b37[-7,-7] b14~b38[-7,-7] b15~b39[-7] b16~b40[-7,-7] b18~b23[-5,-5] b18~b84[-5,+7] b22~b83[+0,+12] b23~b84[+0,+12]  (+21 more)
+  exchanged  b11~b43[-24,+12] b11~b98[-19,+17] b13~b45[-24,+12] b13~b100[-19,+17] b14~b46[-24,+12] b14~b101[-19,+17] b16~b48[-24,+12] b16~b103[-19,+17] b18~b50[-17,+19] b18~b55[-22,+14] b18~b79[-12,+24] b19~b51[-17,+19]  (+36 more)
+
+HYGIENE
+  rare duration '0.0208' (2x)
+  rare duration '0.0260' (2x)
+  rare duration '32nd' (1x)
+  stranded onset at 1 (4 grid units clear)
+  stranded onset at 1.5 (4 grid units clear)
+  stranded onset at 2 (4 grid units clear)
+  stranded onset at 2.75 (4 grid units clear)
+  stranded onset at 3.75 (4 grid units clear)

@@ -3,78 +3,78 @@
   "label": "preludes",
   "db": "canonical.db",
   "nums": [
-    95,
-    476,
-    770,
-    837,
-    839,
-    868,
-    973,
-    1110,
-    1113,
-    1119,
-    1125,
-    1128,
-    1131,
-    1134,
-    1137,
-    1140,
-    1143,
-    1146,
-    1149,
-    1152,
-    1155,
-    1161,
-    1167,
-    1170,
-    1176,
-    1179,
-    1196,
-    1199,
-    1204,
-    1206,
-    1211,
-    1215,
-    1217,
-    1219,
-    1230,
-    1233,
-    1279,
-    1457,
-    1473,
-    1484,
-    1516,
-    1543,
-    1562,
-    1566,
-    1570,
-    1576,
-    1584,
-    1588,
-    1612,
-    1614,
-    1616,
-    1618,
-    1624,
-    1626,
-    1628,
-    1632,
-    1634,
-    1636,
-    1642,
-    1650,
-    1658,
-    1660,
-    1662,
-    1669,
-    1671,
-    1673,
+    168,
+    507,
+    849,
+    851,
+    880,
+    972,
+    1109,
+    1112,
+    1118,
+    1124,
+    1127,
+    1130,
+    1133,
+    1136,
+    1139,
+    1142,
+    1145,
+    1148,
+    1151,
+    1154,
+    1160,
+    1166,
+    1169,
+    1175,
+    1178,
+    1195,
+    1198,
+    1203,
+    1205,
+    1210,
+    1214,
+    1216,
+    1218,
+    1229,
+    1232,
+    1278,
+    1456,
+    1472,
+    1483,
+    1515,
+    1542,
+    1561,
+    1565,
+    1569,
+    1575,
+    1583,
+    1587,
+    1611,
+    1613,
+    1615,
+    1617,
+    1623,
+    1625,
+    1627,
+    1631,
+    1633,
+    1635,
+    1641,
+    1649,
+    1657,
+    1659,
+    1661,
+    1668,
+    1670,
+    1672,
+    1717,
     1718,
     1719,
     1720,
-    1721,
-    1723,
-    1725,
+    1722,
+    1724,
+    1727,
     1728,
     1729,
     1730,
@@ -85,37 +85,36 @@
     1735,
     1736,
     1737,
-    1738,
-    1776,
-    1907,
-    1919,
-    1927,
-    1929,
-    1939,
-    1955,
-    1962,
-    1969
+    1775,
+    1906,
+    1918,
+    1926,
+    1928,
+    1938,
+    1954,
+    1961,
+    1968
   ],
   "sample": [
-    95,
-    770,
-    973,
-    1113,
-    1140,
-    1170,
-    1473,
-    1516,
-    1566,
-    1576,
-    1614,
-    1673,
-    1738,
-    1927,
-    1962
+    168,
+    972,
+    1112,
+    1139,
+    1169,
+    1472,
+    1515,
+    1542,
+    1565,
+    1575,
+    1613,
+    1672,
+    1718,
+    1737,
+    1926
   ],
   "feats": [
     {
-      "n": 95,
+      "n": 168,
       "key": "C",
       "mode": "major",
       "key_auth": "catalogue",
@@ -139,7 +138,7 @@
       "work_genre": "prelude"
     },
     {
-      "n": 476,
+      "n": 507,
       "key": "G",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -163,31 +162,7 @@
       "work_genre": ""
     },
     {
-      "n": 770,
-      "key": "E",
-      "mode": "major",
-      "key_auth": "catalogue",
-      "metre": "3/4",
-      "homo": 0.0,
-      "curr": "16th",
-      "run": 0.938,
-      "axis": 0.114,
-      "ped": 1,
-      "bassstep": 0.857,
-      "bassleap": 0.143,
-      "imit": null,
-      "treb": 70,
-      "bass": 29,
-      "unnamed": 29,
-      "cat": "BWV",
-      "num": "1006",
-      "ord": 1,
-      "title": "Preludio",
-      "genre": "prelude",
-      "work_genre": "suite"
-    },
-    {
-      "n": 837,
+      "n": 849,
       "key": "F",
       "mode": "major",
       "key_auth": "catalogue",
@@ -211,7 +186,7 @@
       "work_genre": "prelude"
     },
     {
-      "n": 839,
+      "n": 851,
       "key": "D",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -235,7 +210,7 @@
       "work_genre": "prelude-and-fughetta"
     },
     {
-      "n": 868,
+      "n": 880,
       "key": "D#",
       "mode": "major",
       "key_auth": "catalogue",
@@ -259,7 +234,7 @@
       "work_genre": "prelude"
     },
     {
-      "n": 973,
+      "n": 972,
       "key": "E",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -283,7 +258,7 @@
       "work_genre": "suite"
     },
     {
-      "n": 1110,
+      "n": 1109,
       "key": "E",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -307,7 +282,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1113,
+      "n": 1112,
       "key": "F",
       "mode": "major",
       "key_auth": "catalogue",
@@ -331,7 +306,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1119,
+      "n": 1118,
       "key": "F#",
       "mode": "major",
       "key_auth": "catalogue",
@@ -355,7 +330,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1125,
+      "n": 1124,
       "key": "G",
       "mode": "major",
       "key_auth": "catalogue",
@@ -379,7 +354,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1128,
+      "n": 1127,
       "key": "G",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -403,7 +378,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1131,
+      "n": 1130,
       "key": "G#",
       "mode": "major",
       "key_auth": "catalogue",
@@ -427,7 +402,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1134,
+      "n": 1133,
       "key": "G#",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -451,7 +426,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1137,
+      "n": 1136,
       "key": "A",
       "mode": "major",
       "key_auth": "catalogue",
@@ -475,7 +450,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1140,
+      "n": 1139,
       "key": "C",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -499,7 +474,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1143,
+      "n": 1142,
       "key": "A",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -523,7 +498,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1146,
+      "n": 1145,
       "key": "A#",
       "mode": "major",
       "key_auth": "catalogue",
@@ -547,7 +522,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1149,
+      "n": 1148,
       "key": "A#",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -571,7 +546,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1152,
+      "n": 1151,
       "key": "B",
       "mode": "major",
       "key_auth": "catalogue",
@@ -595,7 +570,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1155,
+      "n": 1154,
       "key": "B",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -619,7 +594,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1161,
+      "n": 1160,
       "key": "C#",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -643,7 +618,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1167,
+      "n": 1166,
       "key": "D",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -667,7 +642,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1170,
+      "n": 1169,
       "key": "D#",
       "mode": "major",
       "key_auth": "catalogue",
@@ -691,7 +666,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1176,
+      "n": 1175,
       "key": "E",
       "mode": "major",
       "key_auth": "catalogue",
@@ -715,7 +690,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1179,
+      "n": 1178,
       "key": "C",
       "mode": "major",
       "key_auth": "catalogue",
@@ -739,7 +714,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1196,
+      "n": 1195,
       "key": "G",
       "mode": "major",
       "key_auth": "catalogue",
@@ -763,7 +738,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1199,
+      "n": 1198,
       "key": "G",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -787,7 +762,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1204,
+      "n": 1203,
       "key": "G#",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -811,7 +786,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1206,
+      "n": 1205,
       "key": "A",
       "mode": "major",
       "key_auth": "catalogue",
@@ -835,7 +810,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1211,
+      "n": 1210,
       "key": "A",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -859,7 +834,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1215,
+      "n": 1214,
       "key": "A#",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -883,7 +858,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1217,
+      "n": 1216,
       "key": "B",
       "mode": "major",
       "key_auth": "catalogue",
@@ -907,7 +882,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1219,
+      "n": 1218,
       "key": "B",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -931,7 +906,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1230,
+      "n": 1229,
       "key": "D",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -955,7 +930,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1233,
+      "n": 1232,
       "key": "D#",
       "mode": "major",
       "key_auth": "catalogue",
@@ -979,7 +954,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1279,
+      "n": 1278,
       "key": "D",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -1003,7 +978,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1457,
+      "n": 1456,
       "key": "A",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -1027,7 +1002,7 @@
       "work_genre": "suite"
     },
     {
-      "n": 1473,
+      "n": 1472,
       "key": "A#",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1051,7 +1026,7 @@
       "work_genre": "suite"
     },
     {
-      "n": 1484,
+      "n": 1483,
       "key": "F",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -1075,7 +1050,7 @@
       "work_genre": "suite"
     },
     {
-      "n": 1516,
+      "n": 1515,
       "key": "G",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1099,7 +1074,7 @@
       "work_genre": "partita"
     },
     {
-      "n": 1543,
+      "n": 1542,
       "key": "F",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1123,7 +1098,7 @@
       "work_genre": "prelude-and-partita"
     },
     {
-      "n": 1562,
+      "n": 1561,
       "key": "C",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1147,7 +1122,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1566,
+      "n": 1565,
       "key": "C#",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1171,7 +1146,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1570,
+      "n": 1569,
       "key": "D",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1195,7 +1170,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1576,
+      "n": 1575,
       "key": "D#",
       "mode": "minor",
       "key_auth": "tier2-keyarea",
@@ -1219,7 +1194,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1584,
+      "n": 1583,
       "key": "F",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -1243,7 +1218,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1588,
+      "n": 1587,
       "key": "F#",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -1267,7 +1242,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1612,
+      "n": 1611,
       "key": "C",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -1291,7 +1266,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1614,
+      "n": 1613,
       "key": "C#",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1315,7 +1290,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1616,
+      "n": 1615,
       "key": "C#",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -1339,7 +1314,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1618,
+      "n": 1617,
       "key": "D",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1363,7 +1338,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1624,
+      "n": 1623,
       "key": "D#",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -1387,7 +1362,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1626,
+      "n": 1625,
       "key": "E",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1411,7 +1386,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1628,
+      "n": 1627,
       "key": "E",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -1435,7 +1410,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1632,
+      "n": 1631,
       "key": "F",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -1459,7 +1434,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1634,
+      "n": 1633,
       "key": "F#",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1483,7 +1458,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1636,
+      "n": 1635,
       "key": "F#",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -1507,7 +1482,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1642,
+      "n": 1641,
       "key": "G#",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1531,7 +1506,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1650,
+      "n": 1649,
       "key": "A#",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1555,7 +1530,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1658,
+      "n": 1657,
       "key": "A",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -1579,7 +1554,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1660,
+      "n": 1659,
       "key": "A",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -1603,7 +1578,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1662,
+      "n": 1661,
       "key": "A",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1627,7 +1602,7 @@
       "work_genre": "prelude-and-fugue"
     },
     {
-      "n": 1669,
+      "n": 1668,
       "key": "E",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -1651,7 +1626,7 @@
       "work_genre": "prelude-and-fughetta"
     },
     {
-      "n": 1671,
+      "n": 1670,
       "key": "F",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1675,7 +1650,7 @@
       "work_genre": "prelude-and-fughetta"
     },
     {
-      "n": 1673,
+      "n": 1672,
       "key": "G",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1699,7 +1674,7 @@
       "work_genre": "prelude-and-fughetta"
     },
     {
-      "n": 1718,
+      "n": 1717,
       "key": "C",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1723,7 +1698,7 @@
       "work_genre": "prelude"
     },
     {
-      "n": 1719,
+      "n": 1718,
       "key": "C",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1747,7 +1722,7 @@
       "work_genre": "prelude"
     },
     {
-      "n": 1720,
+      "n": 1719,
       "key": "D",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1771,7 +1746,7 @@
       "work_genre": "prelude"
     },
     {
-      "n": 1721,
+      "n": 1720,
       "key": "D",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -1795,7 +1770,7 @@
       "work_genre": "prelude"
     },
     {
-      "n": 1723,
+      "n": 1722,
       "key": "F",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1819,7 +1794,7 @@
       "work_genre": "prelude"
     },
     {
-      "n": 1725,
+      "n": 1724,
       "key": "G",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -1843,7 +1818,7 @@
       "work_genre": "prelude"
     },
     {
-      "n": 1728,
+      "n": 1727,
       "key": "C",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1867,7 +1842,7 @@
       "work_genre": "prelude"
     },
     {
-      "n": 1729,
+      "n": 1728,
       "key": "C",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -1891,7 +1866,7 @@
       "work_genre": "prelude"
     },
     {
-      "n": 1730,
+      "n": 1729,
       "key": "D",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -1915,7 +1890,7 @@
       "work_genre": "prelude"
     },
     {
-      "n": 1731,
+      "n": 1730,
       "key": "D",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1939,7 +1914,7 @@
       "work_genre": "prelude"
     },
     {
-      "n": 1732,
+      "n": 1731,
       "key": "E",
       "mode": "major",
       "key_auth": "catalogue",
@@ -1963,7 +1938,7 @@
       "work_genre": "prelude"
     },
     {
-      "n": 1733,
+      "n": 1732,
       "key": "E",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -1987,7 +1962,7 @@
       "work_genre": "prelude"
     },
     {
-      "n": 1734,
+      "n": 1733,
       "key": "C",
       "mode": "major",
       "key_auth": "catalogue",
@@ -2011,7 +1986,7 @@
       "work_genre": "prelude"
     },
     {
-      "n": 1735,
+      "n": 1734,
       "key": "D",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -2035,7 +2010,7 @@
       "work_genre": "prelude"
     },
     {
-      "n": 1736,
+      "n": 1735,
       "key": "E",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -2059,7 +2034,7 @@
       "work_genre": "prelude"
     },
     {
-      "n": 1737,
+      "n": 1736,
       "key": "A",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -2083,7 +2058,7 @@
       "work_genre": "prelude"
     },
     {
-      "n": 1738,
+      "n": 1737,
       "key": "C",
       "mode": "major",
       "key_auth": "catalogue",
@@ -2107,7 +2082,7 @@
       "work_genre": "prelude"
     },
     {
-      "n": 1776,
+      "n": 1775,
       "key": "A",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -2131,7 +2106,7 @@
       "work_genre": "sonata"
     },
     {
-      "n": 1907,
+      "n": 1906,
       "key": "G",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -2155,7 +2130,7 @@
       "work_genre": "suite"
     },
     {
-      "n": 1919,
+      "n": 1918,
       "key": "C",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -2179,7 +2154,7 @@
       "work_genre": "suite"
     },
     {
-      "n": 1927,
+      "n": 1926,
       "key": "C",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -2203,7 +2178,7 @@
       "work_genre": "prelude"
     },
     {
-      "n": 1929,
+      "n": 1928,
       "key": "A",
       "mode": "major",
       "key_auth": "catalogue",
@@ -2227,7 +2202,7 @@
       "work_genre": "suite"
     },
     {
-      "n": 1939,
+      "n": 1938,
       "key": "A",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -2251,7 +2226,7 @@
       "work_genre": ""
     },
     {
-      "n": 1955,
+      "n": 1954,
       "key": "F",
       "mode": "major",
       "key_auth": "catalogue",
@@ -2275,7 +2250,7 @@
       "work_genre": ""
     },
     {
-      "n": 1962,
+      "n": 1961,
       "key": "E",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -2299,7 +2274,7 @@
       "work_genre": ""
     },
     {
-      "n": 1969,
+      "n": 1968,
       "key": "D",
       "mode": "minor",
       "key_auth": "catalogue",

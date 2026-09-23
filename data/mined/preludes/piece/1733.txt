@@ -1,28 +1,29 @@
-### BWV 938  (id 1733)
-metre 3/8 | 48 bars | 447 notes | 2 streams | durationDoubt 3
+### BWV 939  (id 1733)
+metre 4/4 | 16 bars | 183 notes | 2 streams | durationDoubt 2
   (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
 
 SURFACE
-  grid 0.0625 wn | 284 slots | 282 filled | occupancy 0.993 | longest gap 1 @ 7.3125
+  grid 0.125 wn | 121 slots | 117 filled | occupancy 0.9669 | longest gap 1 @ 5.625
 
 STREAMS
-  7542       E2-A4    29st  209 notes
-  7541       C4-C6    24st  238 notes
+  7447       C2-D4    26st  68 notes
+  7446       C4-C6    24st  115 notes
 
 CURRENCY
-  16th x299 | 8th x92 | 0.0208 x32 | 0.0833 x12 | d-8th x9 | 0.3333 x3
+  8th x110 | quarter x28 | 16th x16 | half x14 | 0.0417 x4 | d-quarter x3 | whole x3 | 2.0000 x2 | 0.1667 x2 | 1.1250 x1
 
 TEXTURE
-  crossings 0 | dovetail 302
+  crossings 0 | dovetail 148
   doubling  none
 
 LANDMARKS
-  climax  C6 b12 (7541)
-  nadir   E2 b1 (7542)
+  climax  C6 b13 (7446)
+  nadir   C2 b1 (7447)
 
-RECURRENCE (3 bar pairs)
-  literal    b10~b12[+0]
-  transposed b21~b23[+5,-7] b22~b24[+5,+5]
+RECURRENCE (1 bar pairs)
+  transposed b1~b8[+2]
 
 HYGIENE
-  clean
+  rare duration '0.1667' (2x)
+  rare duration '1.1250' (1x)
+  rare duration '2.0000' (2x)

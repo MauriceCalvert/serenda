@@ -3,42 +3,42 @@
   "label": "sinfonias",
   "db": "canonical.db",
   "nums": [
-    24,
-    25,
-    29,
-    30,
-    32,
-    36,
-    1401,
+    97,
+    98,
+    102,
+    103,
+    105,
+    109,
+    1400,
+    1402,
     1403,
     1404,
-    1405,
+    1406,
     1407,
-    1408,
+    1409,
     1410,
-    1411,
-    1412
+    1411
   ],
   "sample": [
-    24,
-    25,
-    29,
-    30,
-    32,
-    36,
-    1401,
+    97,
+    98,
+    102,
+    103,
+    105,
+    109,
+    1400,
+    1402,
     1403,
     1404,
-    1405,
+    1406,
     1407,
-    1408,
+    1409,
     1410,
-    1411,
-    1412
+    1411
   ],
   "feats": [
     {
-      "n": 24,
+      "n": 97,
       "key": "C",
       "mode": "major",
       "key_auth": "catalogue",
@@ -62,7 +62,7 @@
       "work_genre": "sinfonia"
     },
     {
-      "n": 25,
+      "n": 98,
       "key": "G",
       "mode": "major",
       "key_auth": "catalogue",
@@ -86,7 +86,7 @@
       "work_genre": "sinfonia"
     },
     {
-      "n": 29,
+      "n": 102,
       "key": "A#",
       "mode": "major",
       "key_auth": "catalogue",
@@ -110,7 +110,7 @@
       "work_genre": "sinfonia"
     },
     {
-      "n": 30,
+      "n": 103,
       "key": "B",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -134,7 +134,7 @@
       "work_genre": "sinfonia"
     },
     {
-      "n": 32,
+      "n": 105,
       "key": "D",
       "mode": "major",
       "key_auth": "catalogue",
@@ -158,7 +158,7 @@
       "work_genre": "sinfonia"
     },
     {
-      "n": 36,
+      "n": 109,
       "key": "E",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -182,7 +182,7 @@
       "work_genre": "sinfonia"
     },
     {
-      "n": 1401,
+      "n": 1400,
       "key": "C",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -206,7 +206,7 @@
       "work_genre": "sinfonia"
     },
     {
-      "n": 1403,
+      "n": 1402,
       "key": "D",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -230,7 +230,7 @@
       "work_genre": "sinfonia"
     },
     {
-      "n": 1404,
+      "n": 1403,
       "key": "D#",
       "mode": "major",
       "key_auth": "catalogue",
@@ -254,7 +254,7 @@
       "work_genre": "sinfonia"
     },
     {
-      "n": 1405,
+      "n": 1404,
       "key": "E",
       "mode": "major",
       "key_auth": "catalogue",
@@ -278,7 +278,7 @@
       "work_genre": "sinfonia"
     },
     {
-      "n": 1407,
+      "n": 1406,
       "key": "F",
       "mode": "major",
       "key_auth": "catalogue",
@@ -302,7 +302,7 @@
       "work_genre": "sinfonia"
     },
     {
-      "n": 1408,
+      "n": 1407,
       "key": "F",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -326,7 +326,7 @@
       "work_genre": "sinfonia"
     },
     {
-      "n": 1410,
+      "n": 1409,
       "key": "G",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -350,7 +350,7 @@
       "work_genre": "sinfonia"
     },
     {
-      "n": 1411,
+      "n": 1410,
       "key": "A",
       "mode": "major",
       "key_auth": "catalogue",
@@ -374,7 +374,7 @@
       "work_genre": "sinfonia"
     },
     {
-      "n": 1412,
+      "n": 1411,
       "key": "A",
       "mode": "minor",
       "key_auth": "catalogue",

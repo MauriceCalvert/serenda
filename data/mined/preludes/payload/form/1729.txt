@@ -1,20 +1,22 @@
 ### Piece 1729  (piece_id 1729)
-key C minor | metre 3/4 | 40 bars | 351 notes | 2 voices
+key D minor | metre 3/8 | 48 bars | 439 notes | 2 voices
   (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
   (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
   (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
 
 window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
-b1  -4       16th    9.0    26:10  0.38  43-80      G#     
-b5  -8       8th     9.0    24:12  0.5   46-80      C      
-b9  -12      8th     9.0    24:12  0.5   46-75      A#     
-b13 -16      8th     9.0    21:15  0.57  39-68      D#     
-b17 -20      8th     7.5    12:18  0.39  46-79      D      
-b21 -24      8th     9.0    24:12  0.5   41-82      F      
-b25 -28      8th     9.0    24:12  0.5   46-80      D      
-b29 -32      0.0417  9.2    22:15  0.5   43-74      G      
-b33 -36      8th     8.8    23:12  0.48  43-79      B      
-b37 -40      8th     8.2    21:12  0.48  38-77      F#     
+b1  -4       0.0208  9.8    27:12  0.3   45-70      A      
+b5  -8       16th    8.2    24:9   0.38  41-79      G      
+b9  -12      16th    9.0    24:12  0.5   52-75      G      
+b13 -16      16th    9.0    12:24  0.5   53-79      A      
+b17 -20      16th    9.0    24:12  0.5   48-80      E      
+b21 -24      32nd    9.2    14:23  0.57  41-70      A      
+b25 -28      16th    9.0    24:12  0.5   52-84      G      
+b29 -32      16th    11.0   20:24  0.83  42-81      A#     
+b33 -36      16th    9.0    24:12  0.5   50-74      D      
+b37 -40      16th    10.0   19:21  0.76  41-81      A      
+b41 -44      16th    7.8    10:21  0.33  45-81      A      
+b45 -48      16th    8.8    15:20  0.6   38-77      F      
 
-TONAL PATH (bass-root per 4-bar window): G# C A# D# D F D G B F#
+TONAL PATH (bass-root per 4-bar window): A G G A E A G A# D A A F
 CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

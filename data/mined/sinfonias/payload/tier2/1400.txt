@@ -1,0 +1,12 @@
+### Tier-2 layers, movement 1400
+KEY AREAS (7): b1-5 C minor [detected 0.18] -> b6-7 D# major [detected 0.13] -> b8-14 G minor [detected 0.20] -> b15-18 A# major [detected 0.08] -> b19-20 D# major [detected 0.10] -> b21-21 F minor [detected 0.01] -> b22-32 C minor [detected 0.14]
+CADENCES (4): b10 PAC str5 in G minor [degree-arrival 0.90] | b24 Phrygian str2 in C minor [degree-arrival 0.60] | b28 PAC str5 in C minor [degree-arrival 0.90] | b32 PAC str5 FINAL in C minor [degree-arrival 0.90]
+SECTIONS (3): exordium b1-5 (C minor) [degree-arrival 0.40] | body b6-21 (modulating) [degree-arrival 0.40] | conclusion b22-32 (C minor) [degree-arrival 0.40]
+  (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
+THEMES (38): answer x1 spans 3.38-4.5 (head 0-0.625) [head-restatement 0.50-0.50] | episode x11 spans 1.5-47.3 (head 0-0.625) [head-restatement 0.40-0.40] | head x1 spans 0-0.625 (head 0-0.625) [head-restatement 0.90-0.90] | ritornello x1 spans 40.5-41.1 (head 0-0.625) [head-restatement 0.50-0.50] | subject x24 spans 0.375-44.9 (head 0-0.625) [head-restatement 0.50-0.85]
+  entry offsets (whole notes, subject/answer/head): 0, 0.375, 3.38, 5, 6, 7.5, 9, 9.75, 12.8, 13.1, 16.1, 18.8, +14 more
+CLASS: form binary [0.55] | idiom walking [0.42] | texture imitative [0.70] | method authored-heuristic
+  (method 'authored-heuristic' means a rule in this repository decided it, not a source. Weigh it as a hypothesis to test against the notes.)
+HARMONY: 123 row(s) behind the key-area path above, deliberately not printed -- a movement's chord rows are a dump, not a digest. Query tHarmony directly if a specific bar needs its chord.
+
+EVERY value above carries its method and confidence because Tier 2 is a CALIBRATED snapshot, not a derivation: its labels may move between runs. Where a Tier-2 value and a heuristic in another digest disagree, THIS LAYER WINS -- it is what the corpus states -- but say which you used.

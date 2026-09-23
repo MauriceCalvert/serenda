@@ -1,0 +1,32 @@
+### BWV 870 Prelude  (id 1178)
+metre 4/4 | 34 bars | 834 notes | 4 streams | durationDoubt 15
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 529 slots | 529 filled | occupancy 1.0 | longest gap 0 @ 0
+
+STREAMS
+  5329       C2-C4    24st  197 notes
+  5326       G3-C6    29st  278 notes
+  5328       A2-G4    22st  157 notes
+  5327       F#3-G5    25st  202 notes
+
+CURRENCY
+  16th x475 | 8th x118 | 0.3125 x48 | d-8th x47 | 32nd x39 | quarter x27 | half x20 | 0.4375 x14 | d-quarter x13 | 0.5625 x10 | whole x6 | 0.6875 x5 | d-half x4 | 2.0000 x3 | 1.3125 x1 | 0.9375 x1 | 0.3333 x1 | 0.1562 x1 | 0.8750 x1
+
+TEXTURE
+  crossings 0 | dovetail 2980
+  doubling  none
+
+LANDMARKS
+  climax  C6 b26 (5326)
+  nadir   C2 b1 (5329)
+
+RECURRENCE (0 bar pairs)
+
+HYGIENE
+  rare duration '0.1562' (1x)
+  rare duration '0.3333' (1x)
+  rare duration '0.8750' (1x)
+  rare duration '0.9375' (1x)
+  rare duration '1.3125' (1x)

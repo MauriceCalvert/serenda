@@ -1,7 +1,7 @@
 [
  {
   "num": 1,
-  "piece_id": 40,
+  "piece_id": 113,
   "key": "G",
   "mode": "major",
   "key_auth": "catalogue",
@@ -48,7 +48,7 @@
  },
  {
   "num": 2,
-  "piece_id": 1415,
+  "piece_id": 1414,
   "key": "E",
   "mode": "minor",
   "key_auth": "catalogue",
@@ -96,7 +96,7 @@
  },
  {
   "num": 3,
-  "piece_id": 1416,
+  "piece_id": 1415,
   "key": "F",
   "mode": "major",
   "key_auth": "catalogue",
@@ -145,7 +145,7 @@
  },
  {
   "num": 4,
-  "piece_id": 1418,
+  "piece_id": 1417,
   "key": "A",
   "mode": "minor",
   "key_auth": "catalogue",

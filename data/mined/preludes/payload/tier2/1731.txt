@@ -1,12 +1,12 @@
 ### Tier-2 layers, movement 1731
-KEY AREAS (17): b1-3 D major [detected 0.09] -> b4-4 A major [detected 0.22] -> b5-5 D major [detected 0.04] -> b6-9 A major [detected 0.17] -> b10-13 D major [detected 0.03] -> b14-14 B minor [detected 0.08] -> b15-15 A major [detected 0.08] -> b16-16 E major [detected 0.02] -> b17-22 A major [detected 0.20] -> b23-24 D major [detected 0.04] -> b25-25 G major [detected 0.03] -> b26-35 E minor [detected 0.18] -> b36-36 E major [detected 0.01] -> b37-41 A major [detected 0.15] -> b42-43 D major [detected 0.09] -> b44-44 A major [detected 0.02] -> b45-48 D major [detected 0.24]
-CADENCES (4): b20 PAC str5 in A major [degree-arrival 0.90] | b36 PAC str5 in E major [degree-arrival 0.90] | b48 PAC str5 in D major [degree-arrival 0.90] | b48 PAC str5 FINAL in D major [degree-arrival 0.90]
-SECTIONS (3): exordium b1-3 (D major) [degree-arrival 0.40] | body b4-44 (modulating) [degree-arrival 0.40] | conclusion b45-48 (D major) [degree-arrival 0.40]
+KEY AREAS (8): b1-2 E major [detected 0.11] -> b3-5 B major [detected 0.05] -> b6-8 E major [detected 0.17] -> b9-12 B major [detected 0.17] -> b13-15 F# minor [detected 0.08] -> b16-16 F# major [detected 0.02] -> b17-17 B major [detected 0.08] -> b18-20 E major [detected 0.20]
+CADENCES (2): b10 PAC str5 in B major [degree-arrival 0.90] | b20 PAC str5 FINAL in E major [degree-arrival 0.90]
+SECTIONS (3): exordium b1-2 (E major) [degree-arrival 0.40] | body b3-17 (modulating) [degree-arrival 0.40] | conclusion b18-20 (E major) [degree-arrival 0.40]
   (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
-THEMES (20): answer x1 spans 3.25-3.88 (head 0-0.875) [head-restatement 0.50-0.50] | episode x3 spans 0.875-13.9 (head 0-0.875) [head-restatement 0.40-0.40] | head x1 spans 0-0.875 (head 0-0.875) [head-restatement 0.90-0.90] | subject x15 spans 2.62-23.5 (head 0-0.875) [head-restatement 0.50-0.85]
-  entry offsets (whole notes, subject/answer/head): 0, 2.62, 3.12, 3.25, 6.44, 6.94, 8, 8.88, 13.9, 14, 14.6, 15.2, +5 more
-CLASS: form through_composed [0.50] | idiom cantabile_melodic [0.65] | texture homophonic [0.70] | method authored-heuristic
+THEMES (73): answer x1 spans 2-2.31 (head 0-0.312) [head-restatement 0.50-0.50] | episode x11 spans 0.562-19.8 (head 0-0.312) [head-restatement 0.40-0.40] | head x1 spans 0-0.312 (head 0-0.312) [head-restatement 0.90-0.90] | subject x60 spans 0.125-19.2 (head 0-0.312) [head-restatement 0.50-0.50]
+  entry offsets (whole notes, subject/answer/head): 0, 0.125, 0.25, 1, 1.12, 1.25, 1.38, 1.5, 1.62, 2, 2.12, 2.25, +50 more
+CLASS: form binary [0.55] | idiom mixed [0.44] | texture imitative [0.93] | method authored-heuristic
   (method 'authored-heuristic' means a rule in this repository decided it, not a source. Weigh it as a hypothesis to test against the notes.)
-HARMONY: 63 row(s) behind the key-area path above, deliberately not printed -- a movement's chord rows are a dump, not a digest. Query tHarmony directly if a specific bar needs its chord.
+HARMONY: 64 row(s) behind the key-area path above, deliberately not printed -- a movement's chord rows are a dump, not a digest. Query tHarmony directly if a specific bar needs its chord.
 
 EVERY value above carries its method and confidence because Tier 2 is a CALIBRATED snapshot, not a derivation: its labels may move between runs. Where a Tier-2 value and a heuristic in another digest disagree, THIS LAYER WINS -- it is what the corpus states -- but say which you used.

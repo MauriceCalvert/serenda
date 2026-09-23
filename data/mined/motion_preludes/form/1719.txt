@@ -1,0 +1,15 @@
+### Piece 1719  (piece_id 1719)
+key D major | metre 4/4 | 18 bars | 439 notes | 3 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       16th    24.8   42:40  0.6   45-83      C#     
+b5  -8       16th    24.5   43:33  0.53  43-83      G      
+b9  -12      16th    23.5   25:48  0.52  38-74      D      
+b13 -16      0.0208  26.0   31:41  0.78  43-76      A      
+b17 -18      16th    11.0   9:21   0.52  38-66      D      
+
+TONAL PATH (bass-root per 4-bar window): C# G D A D
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

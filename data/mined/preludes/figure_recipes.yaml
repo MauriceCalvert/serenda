@@ -5,27 +5,27 @@
 figures:
   F.arpeggio:
     realize: broken_chord
-    n: {cells: 1985, pieces: 93, runs: 2310, notes: 8994, maj: 44, min: 49}
+    n: {cells: 1945, pieces: 92, runs: 2242, notes: 8784, maj: 43, min: 49}
     distinctiveness: genre-general
-    currency: {16: 47, 8: 41, 32: 12}
+    currency: {16: 45, 8: 42, 32: 12, 64: 1}
     evidence: {chordtone_pct: 100, classifier_diagnostics: {'contour': {'arch': 63, 'up': 21, 'down': 16}, 'notes_per_run': [3, 4]}}
   F.hold:
     realize: hold
-    n: {cells: 3785, pieces: 94, runs: 4341, notes: 7086, maj: 44, min: 50}
+    n: {cells: 3779, pieces: 93, runs: 4334, notes: 7077, maj: 43, min: 50}
     distinctiveness: genre-general
     evidence: {chordtone_pct: 87, classifier_diagnostics: {'notes_per_run': [1, 2]}, currency_censored: {4: 78, 2: 19, 1: 3}}
   F.osc_axis:
     realize: oscillate
-    n: {cells: 1990, pieces: 92, runs: 2354, notes: 11995, maj: 43, min: 49}
+    n: {cells: 1949, pieces: 91, runs: 2301, notes: 11765, maj: 42, min: 49}
     distinctiveness: genre-general
     currency: {16: 64, 8: 26, 32: 10}
-    evidence: {chordtone_pct: 81, classifier_diagnostics: {'axis_interval': {3: 43, 4: 23, 5: 21, 7: 13}, 'notes_per_run': [3, 6]}}
+    evidence: {chordtone_pct: 81, classifier_diagnostics: {'axis_interval': {3: 43, 4: 22, 5: 22, 7: 13}, 'notes_per_run': [3, 6]}}
   F.scale:
     realize: scale
-    n: {cells: 3471, pieces: 95, runs: 4325, notes: 17464, maj: 44, min: 51}
+    n: {cells: 3442, pieces: 94, runs: 4289, notes: 17295, maj: 43, min: 51}
     distinctiveness: genre-general
-    currency: {16: 66, 8: 23, 32: 11}
-    evidence: {chordtone_pct: 49, classifier_diagnostics: {'direction': {'down': 54, 'up': 46}, 'notes_per_run': [3, 5]}}
+    currency: {16: 65, 8: 23, 32: 12}
+    evidence: {chordtone_pct: 49, classifier_diagnostics: {'direction': {'down': 53, 'up': 47}, 'notes_per_run': [3, 5]}}
   F.subject:
     realize: state_subject
     n: {cells: 0, pieces: 0, runs: 0, notes: 0, maj: 0, min: 0}
@@ -37,16 +37,16 @@ figures:
     evidence: {chordtone_pct: 31, classifier_diagnostics: {}, currency_censored: {8: 79, 4: 18, 2: 3}}
   F.trill:
     realize: oscillate
-    n: {cells: 1616, pieces: 89, runs: 1922, notes: 7965, maj: 39, min: 50}
+    n: {cells: 1469, pieces: 88, runs: 1775, notes: 7298, maj: 38, min: 50}
     distinctiveness: genre-general
-    evidence: {chordtone_pct: 59, classifier_diagnostics: {'axis_interval': {2: 47, 1: 27, 0: 26}, 'notes_per_run': [1, 6]}, currency_censored: {16: 62, 8: 20, 32: 14, 64: 4}}
+    evidence: {chordtone_pct: 57, classifier_diagnostics: {'axis_interval': {2: 52, 1: 30, 0: 18}, 'notes_per_run': [1, 6]}, currency_censored: {16: 58, 8: 22, 32: 16, 64: 4}}
   V.neighbour:
     realize: oscillate
-    n: {cells: 2531, pieces: 92, runs: 3029, notes: 8577, maj: 41, min: 51}
+    n: {cells: 2509, pieces: 91, runs: 3006, notes: 8508, maj: 40, min: 51}
     distinctiveness: genre-general
-    evidence: {chordtone_pct: 53, classifier_diagnostics: {'axis_interval': {2: 55, 1: 45}, 'notes_per_run': [3, 3]}, currency_censored: {16: 67, 8: 23, 32: 10}}
+    evidence: {chordtone_pct: 53, classifier_diagnostics: {'axis_interval': {2: 55, 1: 45}, 'notes_per_run': [3, 3]}, currency_censored: {16: 66, 8: 23, 32: 10, 64: 1}}
   V.turn:
     realize: oscillate
-    n: {cells: 237, pieces: 49, runs: 240, notes: 1154, maj: 25, min: 24}
+    n: {cells: 235, pieces: 48, runs: 238, notes: 1144, maj: 24, min: 24}
     distinctiveness: dialect
-    evidence: {chordtone_pct: 51, classifier_diagnostics: {'axis_interval': {2: 98, 1: 2}, 'notes_per_run': [5, 5]}, currency_censored: {16: 60, 8: 20, 32: 18, 64: 2}}
+    evidence: {chordtone_pct: 51, classifier_diagnostics: {'axis_interval': {2: 97, 1: 3}, 'notes_per_run': [5, 5]}, currency_censored: {16: 60, 8: 20, 32: 18, 64: 2}}

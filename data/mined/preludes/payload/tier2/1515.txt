@@ -1,0 +1,12 @@
+### Tier-2 layers, movement 1515
+KEY AREAS (21): b1-8 G major [detected 0.24] -> b9-10 D major [detected 0.06] -> b11-11 B minor [detected 0.17] -> b12-13 A major [detected 0.10] -> b14-29 D major [detected 0.16] -> b30-36 A major [detected 0.09] -> b37-37 D major [detected 0.17] -> b38-39 A major [detected 0.10] -> b40-46 E minor [detected 0.29] -> b47-47 B minor [detected 0.04] -> b48-51 E minor [detected 0.10] -> b52-58 A minor [detected 0.17] -> b59-70 C major [detected 0.14] -> b71-72 G major [detected 0.07] -> b73-73 D major [detected 0.08] -> b74-74 G major [detected 0.03] -> b75-75 D major [detected 0.11] -> b76-77 G minor [detected 0.02] -> b78-83 G major [detected 0.10] -> b84-84 D major [detected 0.08] -> b85-95 G major [detected 0.17]
+CADENCES (4): b51 IAC str4 in E minor [degree-arrival 0.75] | b74 PAC str5 in G major [degree-arrival 0.90] | b88 PAC str5 in G major [degree-arrival 0.90] | b95 PAC str5 FINAL in G major [degree-arrival 0.90]
+SECTIONS (3): exordium b1-8 (G major) [degree-arrival 0.40] | body b9-84 (modulating) [degree-arrival 0.40] | conclusion b85-95 (G major) [degree-arrival 0.40]
+  (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
+THEMES (4): episode x1 spans 0.5-12 (head 0-0.5) [head-restatement 0.40-0.40] | head x1 spans 0-0.5 (head 0-0.5) [head-restatement 0.90-0.90] | subject x2 spans 12-48.5 (head 0-0.5) [head-restatement 0.85-0.85]
+  entry offsets (whole notes, subject/answer/head): 0, 12, 48
+CLASS: form through_composed [0.50] | idiom running_figuration [0.85] | texture homophonic [0.70] | method authored-heuristic
+  (method 'authored-heuristic' means a rule in this repository decided it, not a source. Weigh it as a hypothesis to test against the notes.)
+HARMONY: 115 row(s) behind the key-area path above, deliberately not printed -- a movement's chord rows are a dump, not a digest. Query tHarmony directly if a specific bar needs its chord.
+
+EVERY value above carries its method and confidence because Tier 2 is a CALIBRATED snapshot, not a derivation: its labels may move between runs. Where a Tier-2 value and a heuristic in another digest disagree, THIS LAYER WINS -- it is what the corpus states -- but say which you used.
