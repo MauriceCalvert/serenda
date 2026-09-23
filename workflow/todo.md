@@ -823,7 +823,10 @@ six -- an entry PILE in most invention seeds, not one in ten.
 So the re-sweep's ear cost is now a TWO-GENRE cost, and the blind ranking that gates it must hear
 inventions as well as duetti. It also raises a plan-feasibility question nobody has measured: a
 mirror stretto lands at `far_point_pile`, `pile_floor()` rises with every certified offset, and
-`development_placer._blocks` REFUSES a walk whose far point cannot seat the pile. The duetto
+`development_placer._blocks` REFUSES a walk whose far point cannot seat the pile [2026-09-23:
+since W1's layout settle the conditioned draw (`development_draw`) rejects it: the far point's key
+area must seat the owed pile plus an episode beside its panels (`development_spread.panel_caps`,
+`development_tiler.lay_out`)]. The duetto
 affords that on a 44-50 bar body; the invention has 30-40 (`formal_planner.GENRE_BARS_RANGE`).
 **Measure the refusal rate over invention seeds BEFORE promoting the swept frames**, or the sweep
 will be judged by the seeds that survived it.
