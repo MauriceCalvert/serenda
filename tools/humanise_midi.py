@@ -7,7 +7,11 @@ phrases, and writes a humanised .mid through the project's own writer.
 
 Usage:
     python tools/humanise_midi.py IN.mid OUT.mid
-        [--profile harpsichord/baroque] [--bars-per-phrase 4]
+        [--profile harpsichord/baroque] [--bars-per-phrase 4] [--target vpo_ks]
+
+`--target` writes the render target's dialect exactly as a compose does (the dynamic CC
+curve for a cc-mode target, the articulation labels a keyswitch target arms): a sustained
+sampler such as VPO renders dead-flat without it, and `reaper_render` refuses that render.
 
 Deterministic: same input + profile -> identical output (A005).
 """
@@ -24,8 +28,11 @@ from mido.messages import BaseMessage
 
 from common.constants import HUMANISATION_DEFAULT_INTENSITY
 from common.domain import Note
+from driver_sidecar import _build_render_curves
 from exordium.exordium_writer import _Event, _write_mid
-from humanisation import humanise, load_profile
+from humanisation import load_profile
+from humanisation.engine import humanise_with_labels
+from humanisation.target import load_target
 from humanisation.analysis import phrases_by_bar
 
 _DEFAULT_KEY: str = "C"
@@ -154,6 +161,10 @@ def main() -> int:
         help="expressive intensity in [0, 1]; lower is more restrained "
              f"(default {HUMANISATION_DEFAULT_INTENSITY})",
     )
+    parser.add_argument(
+        "--target", type=str, default=None, metavar="NAME",
+        help="render-engine target (data/humanisation/targets/<name>.yaml), as compose's "
+             "--target: writes its dynamic CC / keyswitch dialect")
     args = parser.parse_args()
 
     assert args.input.exists(), f"input not found: {args.input}"
@@ -171,7 +182,7 @@ def main() -> int:
         bar_whole=float(bar_whole),
         bars_per_phrase=args.bars_per_phrase,
     )
-    performed = humanise(
+    performed, labels = humanise_with_labels(
         notes=read.notes,
         base_velocity=read.base_velocity,
         profile=profile,
@@ -186,6 +197,8 @@ def main() -> int:
                channel=p.voice, velocity=p.velocity)
         for p in performed
     ]
+    target = load_target(args.target) if args.target else None
+    curves = _build_render_curves(target=target, events=events, labels_by_voice=labels)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     _write_mid(
         events=events,
@@ -193,6 +206,8 @@ def main() -> int:
         home_key=read.home_key,
         path=args.output,
         tempo_bpm=read.tempo_bpm,
+        target=target,
+        curves=curves,
     )
     print(
         f"humanised {len(read.notes)} notes "
