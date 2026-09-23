@@ -1,0 +1,38 @@
+# DCP catalogue entry -- seed 2, Am. Derived tables (cells/chaining/vertical) are rebuilt at instantiation.
+frame: {metre: [4, 4], bars: 1, harmonic_rhythm: bar, mode: minor}
+home_key: Am
+seed: 2
+
+subject:
+  degrees: [5, 5, 7, 7, 3, 3, 5, 5, 5, 4, 3]
+  durations: ['1/8', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/8', '1/16', '1/16', '1/4']
+  pitch_levels: [0, 0, 2, 2, -2, -2, 0, 0, 7, 6, 5]
+  alteration: [0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0]
+  kopfmotiv_notes: 4
+  fortspinnung_notes: 10
+counter_subject:
+  degrees: [3, 7, 6, 6, 7, 3, 2, 1, 7]
+  durations: ['1/8', '1/16', '1/8', '1/16', '1/8', '1/4', '1/16', '1/8', '1/16']
+  pitch_levels: [0, -3, -4, -4, -3, 0, -1, -2, -3]
+  alteration: [0, 0, 0, 1, 1, 0, 0, 0, 1]
+  rhythm: {changes: 8, dovetail: 5}
+
+answer:
+  optimal: tonal
+  degrees: [1, 1, 4, 4, 7, 7, 2, 2, 2, 1, 7]
+  mutations: [[0, -1], [1, -1]]
+  alternative: real
+
+harmonic_skeleton: ['i']
+invertible_at: [8, 10, 12]
+inversion_shifts:
+  - {distance: 8, diatonic_shift: 21}
+  - {distance: 10, diatonic_shift: 23}
+  - {distance: 12, diatonic_shift: 25}
+stretto_offsets:
+  - {offset: '1/8', quality: 0.87}
+inversion_stretto_offsets:
+  - {offset: '1/4', quality: 0.79}
+  - {offset: '3/8', quality: 0.86}
+  - {offset: '7/16', quality: 0.8}
+  - {offset: '1/2', quality: 0.77}

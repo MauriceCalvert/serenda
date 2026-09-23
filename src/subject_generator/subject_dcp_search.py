@@ -42,6 +42,7 @@ from counterpoint.stretto_tail import companion_line
 from theory.harmony_degrees import answer_pitch_levels
 from subject_generator.subject_dcp_statement_gate import (
     cs_meets_onsets_per_bar,
+    statement_beat_octaves,
     statement_pair_faults,
 )
 from subject_generator.subject_dcp_stretto_rank import (
@@ -161,7 +162,10 @@ def _statement_clean(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> boo
         subject_alteration=pair.subject_alteration,
         cs_alteration=pair.cs1_alteration,
     )
-    return not faults
+    # W4's law reaches the CP-SAT legal set only; a LINE frame's countersubject is constructed, so the
+    # beat-octave refusal is taken here for it (statement_beat_octaves). An invertible frame's solve
+    # already excludes the class.
+    return not faults and (brief.invertible or statement_beat_octaves(pair=pair, brief=brief) == 0)
 
 
 def collect_pairs(

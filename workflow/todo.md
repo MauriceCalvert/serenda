@@ -525,6 +525,8 @@ Two consequences worth acting on, neither of them this drain's to decide:
 
 ## The six subject-prize manifests are stale against a certifier that has moved four times
 
+**RESOLVED 2026-09-23 -- all six frames re-swept and promoted (charter §4 W7 Outcome): stored and live certification now agree on every row (0 offsets gained or lost against 1,546). Blind Bob ranked the old and new top demos level.**
+
 Rehomed here 2026-09-21 because it was recorded in exactly ONE open finding, **#0496**, and that
 finding is being worked now. A `## Resolution` in an archived finding is a record, not a work
 item, so closing #0496 without this entry would have retired a measured, ear-gated obligation by
@@ -781,6 +783,8 @@ as "the preludes slice".
 
 ## The six-frame re-sweep now owes a FIELD as well as a gate (#0496 axis 2, 2026-09-22)
 
+**RESOLVED 2026-09-23 -- the re-sweep writes `fortspinnung_notes` on every row; one-material prizes fall 30 % -> 15 % (1-bar) and 62 % -> 12 % (line), so the zone-split gate is not owed (charter §4 W7 Outcome).**
+
 Added to what the ear-gated re-sweep must produce, beside the zone-split gate already recorded
 above.
 
@@ -798,6 +802,8 @@ That inversion is the heuristic, not the subjects. The construction-time refusal
 specified catches 1 draft in 119; the lossy manifest accounts for the rest.
 
 ## The six-frame re-sweep now has a SECOND consumer: the invention (#0496 axis 1, 2026-09-22)
+
+**RESOLVED 2026-09-23 -- measured before promotion: 40 of 40 invention seeds (C, G, Am, Dm x 1000-1009) compose on the re-swept library (38 before), same error kinds and counts, 4 mirror strettos as before. The first run's 2 walk refusals (W1's placer, `subject_C_12_247`) did not recur on the final library.**
 
 Recorded here rather than filed. It does not change what the sweep must DO; it changes who pays
 when it lands, and that is the half nobody has costed.
@@ -823,6 +829,8 @@ affords that on a 44-50 bar body; the invention has 30-40 (`formal_planner.GENRE
 will be judged by the seeds that survived it.
 
 ## The stretto certifier admits an offset that PARALLELS once the follower is complete
+
+**RESOLVED 2026-09-23 -- root-caused wider than this entry guessed: the certifier judged only the statements' overlap and never the leader's companion tail over the overhang or its join; it now judges the rendered window (`counterpoint.stretto_tail.lead_line`), fixture `tests/stretto_rendered_window_test.py` (charter §4 W7 Outcome).**
 
 Found 2026-09-22 while gating #0526, and carried rather than filed (no finding without the
 operator). **It is not #0526's defect and #0526 must not be blamed for it**, but #0526 is what

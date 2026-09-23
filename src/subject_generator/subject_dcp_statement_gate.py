@@ -129,6 +129,28 @@ def _statement_hard_faults(
             if f.kind in PAIR_GATE_HARD_KINDS]
 
 
+def statement_beat_octaves(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> int:
+    """How many beat octaves (W4's `beat_octaves`: an octave class on two consecutive beats while a
+    voice moves) the pair's canonical home-key statement sounds.
+
+    The subject solver's legal set forbids the class (`counterpoint.law_beat_octaves`, fingerprints
+    W4), but a LINE frame's countersubject is CONSTRUCTED (`counterpoint.cs_build_*`), never solved,
+    so that law never reaches it; the sweep refuses the pair here instead, at the gate the
+    construction already answers to. It is kept OUT of `PAIR_GATE_HARD_KINDS`, which the weave and
+    canon gates share and the W4 ruling leaves unchanged."""
+    from checker.piece_checker import check_piece
+    from checker.piece_checker_beat_octaves import KIND as BEAT_OCTAVES_KIND
+    notes = realise_statement_notes(
+        subject_degrees=pair.subject_degrees, subject_durations=pair.subject_durations,
+        subject_pitch_levels=pair.subject_pitch_levels, cs_degrees=pair.cs1_degrees,
+        cs_durations=pair.cs1_durations, cs_pitch_levels=pair.cs1_pitch_levels,
+        key=brief.home_key, metre=pair.metre,
+        subject_alteration=pair.subject_alteration, cs_alteration=pair.cs1_alteration,
+    )
+    return sum(1 for f in check_piece(notes=notes, metre=pair.metre, voice_ranges=_UNBOUNDED_RANGE)
+               if f.kind == BEAT_OCTAVES_KIND)
+
+
 def _pair_statement_faults(
     pair: GeneratedSubjectPair,
     key: str,

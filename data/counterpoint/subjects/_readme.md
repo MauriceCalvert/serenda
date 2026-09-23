@@ -87,6 +87,30 @@ in every frame but starved the 2-bar triple -- 4 admitted, the layered solve tim
 -- so each solve's grid now gives every voice only the range its seat needs, and all six frames are re-swept again:
 §20 of `counterpoint_solver_legal_set.md`.)*
 
+**THE COMMITTED LIBRARY TODAY -- re-swept 2026-09-23 (fingerprints W7, charter §5.1 items 3-5).** All six
+frames were re-swept and promoted under three changes at once: the stretto certifier judges the whole
+window the follower sounds (the leader's companion tail and its join, #0500's overhang -- below, *A stretto
+is certified over the whole time its follower SOUNDS*); W4's subject law forbids beat octaves
+(`counterpoint.law_beat_octaves` in the CP-SAT legal set, and `subject_dcp_statement_gate.statement_beat_octaves`
+for a LINE frame, whose countersubject is constructed and never solved); and every row now stores
+`fortspinnung_notes` (#0496 axis 2). The frame descriptions and the table below keep the numbers of the sweeps
+that BUILT each frame; these are the numbers it has now:
+
+| frame | pairs | self-stretto | mirror-stretto | prizes | one-material prizes |
+|---|---|---|---|---|---|
+| `4-4_1bar_bar_2v` | 90,392 | 734 | 1,197 | **382** (was 33) | 15.4 % (was 30.3 %) |
+| `4-4_1bar_bar_2v_line` | 93,812 | 382 | 1,116 | **51** (was 13) | 11.8 % (was 61.5 %) |
+| `4-4_2bar_bar_2v` | 80,986 | 56 | 82 | **3** (was 0) | -- |
+| `4-4_2bar_bar_2v_line` | 85,233 | 10 | 78 | **0** | -- |
+| `4-4_1bar_bar_3v` | 3,913 triples, 393 admitted | | | **272** | |
+| `4-4_2bar_bar_3v` | 3,984 triples, 178 admitted | | | **2** | |
+
+Stored and live certification agree on every row of every frame (0 offsets gained or lost; before this
+sweep the six manifests disagreed with the live certifier on 1,546 offsets). No row's certified pair
+carries a beat octave. Composed on it, 40 of 40 invention seeds (C, G, Am, Dm x 1000-1009) compose (38 of
+40 on the old library), with the same error kinds and counts; blind Bob ranked the top demos of the old and
+new libraries level (charter §4 W7 Outcome).
+
 The voice count is **always** suffixed, so 2-voice and 3-voice frames are symmetric and
 self-labelling:
 
@@ -395,6 +419,6 @@ into the subject's contour frame -- which is exactly the line the entry renderer
 only the two statements' overlap had certified duetto G/1007's mirror stretto at 3/8, whose join
 into the tail sounds parallel unisons; and cs1 was never certified against the INVERSION a mirror
 follower sounds, nor at the metric positions a delay moves its tail to. Re-certified over the
-committed frames, the live offsets fall from 1,756 to 641 and the prizes to 23 / 13 / 17 / 0 / 0 / 0
+rows committed BEFORE the 2026-09-23 re-sweep, the live offsets fell from 1,756 to 641 and the prizes to 23 / 13 / 17 / 0 / 0 / 0
 (1-bar 2v / 1-bar line / 1-bar 3v / the three 2-bar frames). The answer pass keeps the bare
 statements: no treatment renders an answer follower at a delay.

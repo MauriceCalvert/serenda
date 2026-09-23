@@ -546,3 +546,36 @@ def check_line_frame_requires_the_octave() -> None:
                                    harmonic_rhythm="bar", invertible=invertible)
         assert (evaluate_pair(pair=no_octave, brief=brief, seed=2) is not None) is invertible
         assert evaluate_pair(pair=octave_only, brief=brief, seed=2) is not None
+
+
+def _beat_octave_pair() -> GeneratedSubjectPair:
+    """An authored pair whose canonical statement sounds C5/C4 then E5/E3: an octave class on two
+    consecutive beats while both voices move (contrary) -- W4's `beat_octaves`, and nothing else."""
+    q = Fraction(1, 4)
+    return dataclasses.replace(
+        _seed2_pair(),
+        subject_degrees=[1, 3, 5, 3], subject_durations=[q, q, q, q], subject_pitch_levels=[0, 2, 4, 2],
+        cs1_degrees=[1, 3, 3, 5], cs1_durations=[q, q, q, q], cs1_pitch_levels=[0, -5, -5, -3],
+    )
+
+
+def check_the_statement_counts_a_beat_octave() -> None:
+    """The helper reads the canonical home-key statement through check_piece's own kind."""
+    from subject_generator.subject_dcp_brief import build_search_brief
+    from subject_generator.subject_dcp_statement_gate import statement_beat_octaves
+    brief = build_search_brief(mode="major", seed=2, length_bars=1, metre=(4, 4), harmonic_rhythm="bar")
+    assert statement_beat_octaves(pair=_beat_octave_pair(), brief=brief) >= 1
+
+
+def check_a_line_frame_refuses_a_beat_octave_the_solver_never_saw() -> None:
+    """MUST REJECT: a LINE frame's countersubject is constructed, so W4's CP-SAT law never reaches
+    it; the gate refuses the pair instead. An invertible frame is not refused here -- its solve
+    already excludes the class (counterpoint.law_beat_octaves)."""
+    from subject_generator.subject_dcp_brief import build_search_brief
+    from subject_generator.subject_dcp_search import _statement_clean
+    brief = build_search_brief(mode="major", seed=2, length_bars=1, metre=(4, 4), harmonic_rhythm="bar")
+    pair = _beat_octave_pair()
+    line_brief = dataclasses.replace(brief, invertible=False)
+    invertible_brief = dataclasses.replace(brief, invertible=True)
+    assert not _statement_clean(pair=pair, brief=line_brief)
+    assert _statement_clean(pair=pair, brief=invertible_brief) is True

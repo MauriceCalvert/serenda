@@ -5,7 +5,7 @@ rulings are §5.1). Step 0 is measured (session S1, `b5c6baace`), re-mined on th
 by #0523 (`924f55268`, `f6e59269d`); §3 carries the numbers with their populations, and §9 records
 what they refuted. **W1 + W2 are built and on `master`** (`d757106fb`, S2b `68437bdce`,
 2026-09-19) but have NOT passed their gate (§5.1 item 2). **W7** has only option 1, the stretto
-gate's tail clause (`6093bbd7f`); its re-sweep is owed and ruled to run now (§5.1 items 3–5).
+gate's tail clause (`6093bbd7f`); [2026-09-23: the certifier now judges the rendered window and all six frames are re-swept and promoted under it and W4's law -- §4 W7 Outcome].
 **W8** is partly built (§4 W8). **W3 and W6 are not built.** [2026-09-23: **W4's imitative arm is
 built** (session S4) and ON `master` (`ae50be6d1`, 2026-09-23), released as ruled; its prelude arm waits for S1.0. **W3's imitative arm is built but PARKED** on `s/w3-seams` (`34fd1d113`): blind Bob refused it at its own seams (§4 W3 Outcome).] **W5** is closed by #0521's
 direction ruling (`wontfix`, 2026-09-21), with residue (§4 W5). No campaign gate has run (§6: no
@@ -1627,6 +1627,40 @@ bar 23) is fixed first (§5.1 item 5), then the six-frame re-sweep runs NOW, not
 item 3), and Bob ranks its demos (§5.1 item 4). Not built: option 2 (the rung per length), the
 duetto's and sinfonia's length draw (its series answered by §5.1 item 8), and *Owed next* (2) and
 (3) above.
+
+**Outcome — the certifier fix and the six-frame re-sweep, 2026-09-23 (unattended session).**
+- **The certifier's unison admission, root-caused wider than reported.** Duetto G/1007 bar 23
+  (`prize_C_74_04`, mirror_stretto@3/8) sounded B3/B3 -> D4/D4 at the leader's JOIN into cs1's tail.
+  The certifier judged only the two STATEMENTS' overlap; over the follower's overhang the leader plays
+  cs1's tail (#0500), which nothing judged -- not against a mirror follower's inversion, not at the
+  metric positions a delay moves it to, not across the join. And the tail's pitch levels (cs1's own
+  frame) were appended to the subject's, rendering it in the wrong octaves (D4 B2 C4 for D4 B3 C4).
+  `counterpoint.stretto_tail.lead_line` now builds the leader's line once; the planner seats it, the
+  renderer emits it, the self and mirror passes judge it (the ANSWER pass keeps the bare statements:
+  no treatment renders an answer follower at a delay).
+- **One combined sweep, not two.** Run 1 swept under the certifier fix alone; P12 then showed W4's
+  subject law (on `master` by then) would refuse 5-10 % of its rows, 25 of 379 prizes among them --
+  the second sweep §5.1 item 3 accepted. Rather than pay the ear twice, run 1 served as the
+  measurement and run 2 swept all six frames under both. It exposed that W4's law never reached the
+  LINE frames (their countersubject is constructed, not solved; 24/549 and 50/500 rows carried a beat
+  octave), so the sweep's gate refuses the class for a line frame too
+  (`subject_dcp_statement_gate.statement_beat_octaves`) and the two line frames were swept again.
+- **The library now:** prizes 382 / 51 / 3 / 0 (2v 1-bar / 1-bar line / 2-bar / 2-bar line; were 33
+  / 13 / 0 / 0) and 272 / 2 (3v); stored and live certification agree on every row (0 gained, 0 lost,
+  against 1,546); no certified pair carries a beat octave; `fortspinnung_notes` is written, and the
+  one-material prizes fall 30 % -> 15 % and 62 % -> 12 % -- the zone-split gate the re-sweep was to add
+  is not owed, because the split got better, not worse. 40 of 40 invention seeds compose (38 before;
+  run 1 had refused 2 on W1's walk), with the same error kinds and counts and the same four mirror
+  strettos.
+- **Bob ranked blind** the top six prize demos of each library, shuffled, for the duetto's frame and
+  the invention's: level both times -- the top half splits 3-3 in each set; mean ranks old 5.7 / new
+  7.3 (duetto frame) and old 6.3 / new 6.7 (invention frame), with a NEW subject first in the second.
+  A corrective change the ear ranks level is promoted. Bob's demo faults sit on both sides and are the
+  demos' own (the demo still shows statement-only strettos, not the compose-time tail).
+- **Still owed (W7):** option 2 (the rung per length); the duetto/sinfonia length draw (§5.1 item 8
+  answers the series); *Owed next* (2) and (3); whether the invention's CLOSE owes a stretto (§5.1 item
+  7: 51 line-frame prizes now certify one); the imported library under `data/counterpoint/imported/`
+  was certified 2026-09-20 and is not re-certified by a frame sweep.
 
 ### W8 — The weave sounds the plan  *(the sinfonia's arm; #0411)*
 
