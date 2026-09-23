@@ -55,14 +55,18 @@ def peroration_seat(
     """The pinned seat of a peroration whose treatment is the self stretto, or None for any other
     treatment (a statement peroration keeps the ordinary grid).
 
-    The pool is every earlier entry *lead_voice* led with the subject itself: an inversion's lead
-    line is the inverted subject, and the exposition's TONAL answer (`key_windows`) sounds its head
-    in another key than `local_key`, so neither states a subject level this arithmetic can read."""
+    The pool is every earlier entry *lead_voice* led with the subject, read at the SEAT the planner
+    gave it: the subject's first degree at the lead's first octave in the entry's key, which is the
+    arithmetic `_fit_and_assign` seated it by -- the exposition's answer included, tonal or real (a
+    tonal answer's head then SOUNDS a step away, at the fourth, but it was seated at this level). An
+    inversion's lead line is the inverted subject, seated by its own degrees, so it is left out. The
+    exposition gives every voice a statement or an answer, so the pool is never empty on a real
+    plan (the sinfonia's middle voice may lead nothing else: seed 1003)."""
     if treatment != _PINNED_TREATMENT:
         return None
     firsts: list[int] = [
         _subject_first_midi(spec=e, pair=pair) for e in entries
-        if e.lead_voice == lead_voice and e.treatment != _NOT_THE_SUBJECT and not e.key_windows]
+        if e.lead_voice == lead_voice and e.treatment != _NOT_THE_SUBJECT]
     assert firsts, (
         f"the peroration stretto is led by voice {lead_voice}, which led no subject entry before it "
         f"({len(entries)} entries planned): the exposition gives every voice an entry, so the plan "

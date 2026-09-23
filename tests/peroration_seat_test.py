@@ -39,13 +39,14 @@ def check_the_seat_aims_at_the_lead_voices_highest_subject_entry() -> None:
     assert seat == PinnedSeat(lead_first=67, spread=24)
 
 
-def check_a_tonal_answer_states_no_subject_level() -> None:
-    """The exposition's tonal answer sounds its head in another key than its `local_key`, so its
-    first degree is not the subject's there: it is left out of the pool."""
+def check_a_tonal_answer_counts_at_the_seat_the_planner_gave_it() -> None:
+    """The exposition's tonal answer was seated by the same arithmetic (the subject's first degree
+    at its first octave in its local key), so its level counts, though its head SOUNDS at the
+    fourth. It is the only entry the sinfonia's middle voice may lead before the peroration."""
     answer = replace(_entry(lead=0, octave=6), key_windows=((Fraction(0), "C"), (Fraction(1, 4), "G")))
     seat = peroration_seat(entries=[_entry(lead=0, octave=4), answer], lead_voice=0, pair=_PAIR,
                            treatment="stretto")
-    assert seat is not None and seat.lead_first == 60
+    assert seat is not None and seat.lead_first == 84
 
 
 def check_only_the_self_stretto_peroration_is_pinned() -> None:
