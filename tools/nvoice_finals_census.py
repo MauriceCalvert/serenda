@@ -18,7 +18,17 @@ WHAT IT CALLS (production, never restated):
   * `cadence.cadence_retrieval.draw_retrieved_final` -- THE draw, over variants 0..40 (the sec 3.4 method) and
     over variants 0..P-1, where P is the cell's appropriate pool (`_outer_frame_pool` / `_voice_pool`): the
     walk reads the variant only modulo P (`(variant + step) % count`), and CADENCE_VARIANT_MAX is 1e6, so
-    0..P-1 is every draw a seed can make and the start counts are each final's exact draw share;
+    0..P-1 is every draw a seed can make and the start counts are each final's exact draw share. Since #0481
+    the draw walks PAST any final with no whole-octave seat in the piece's key and its voices' compasses, so it
+    is a function of (cell, key, compasses): it is made once per home tonic in HOME_TONICS, with `tonic_pc`
+    the home tonic and `compasses` = production's own (`draw_compasses`): `FinalCadenceRequest.compasses` is
+    `voice_layout.body_compasses(scoring)`, the per-BODY compass the CHECKER gates on, so on the harpsichord
+    every voice is asked with the keyboard's whole union, never the per-hand seats `rank_compasses` gives the
+    SEATING. The compass model is therefore a seating axis only: both models are drawn alike;
+  * `cadence.cadence_retrieval.outer_frame_finals` / `cadence_retrieval_voices.voice_finals` (require_third
+    False, variant 0) filtered by `cadence.cadence_retrieval.seatable_in` under the draw's own `shared`
+    convention -- the walk composed as `final_drawable` composes it -- to find a KEY REFUSAL before drawing: a
+    drawable cell with no seatable final at (model, tonic), where production's draw would assert;
   * `playability.playability_vertical_veto.body_can_hold` -- holdability, on the harpsichord's own reach model
     (`data/instruments/harpsichord.yaml`: RH [53,89] / LH [29,65], <= 3 notes a hand), its span replaced by
     R8's 12 (the file's own 10 is reported beside it, and a range-free span-12 model separates a stretch
@@ -55,9 +65,16 @@ SEATS (the floors/ceiling the shift reads, and the compass-escape count): two mo
 Instrument: `assert_in_range` would refuse it at render. Holdability itself is "any two-hand assignment" (sec 3.2
 Hands), exactly `body_can_hold`, whatever the seats.
 
+KEYS AND WEIGHTS: a final drawn at (cell, home tonic) -- with production's compasses, so the draw is the same
+under both compass models (`draw_compasses`) -- is seated under each model ONLY at the delta its key implies,
+`(tonic - source_tonic_pc) mod 12` (`key_delta`), for every target set -- never at a key it was not drawn in. Every pooled, ruled and consequence row weights cells equal; within a cell, its
+drawable keys equal (renormalised per model over the keys that did not refuse); within a key, finals by that
+key's exact draw share; each (compass model, target set) stratum is read separately, and states beside it the
+share of its (cell, key) pairs that are key refusals (`refused_cell_key_share`).
+
 RULED-METRE ROWS (sec 10 S3e reads these, never the pooled row): one aggregate residual / holdability /
 escape row per RULING -- R10(a) {4/4} and R10(b) {4/4, 3/4} at three voices, S5 {4/4} at four -- built from the
-same weighting as the pooled row (cells equal, finals by draw share, transpositions equal).
+same weighting as the pooled row.
 
 CODE STATE: the dirty check covers the REAL import closure (every repo file `sys.modules` was loaded from
 after the build), not a hand-listed prefix set, plus the data directories the draw path reads. The check
@@ -68,8 +85,9 @@ file could match), so an untracked module the draw imports is now caught.
 
 IDS (#0484): `bach_finals.json` stores its own corpus generation's `movement_id` (it orders the walk). It is
 never joined against the live corpus. A drawn final is matched to its vocabulary entry by content, and an entry
-to a live (catalog, number, ordinal) by re-extracting every keyed live movement of the same catalogue number
-(the stored `bwv` is a bare catalog_number: "126" is BWV Anh. 126) with the miner's own `movement_gesture` and
+to a live (catalog, number, ordinal) by re-extracting every live movement of the same catalogue number that the
+MINER reads (`extract_bach_finals.FINAL_SOURCES_SQL`; the stored `bwv` is a bare catalog_number: "126" is BWV
+Anh. 126) with the miner's own `movement_gesture` and
 comparing the stored voices exactly. An entry that does not reproduce is recorded as UNRESOLVED, never guessed.
 
 BAR ARITHMETIC (`bar_arithmetic_audit` in the report). This used to be the ONE S0 tool that took
@@ -99,6 +117,7 @@ import hashlib
 import sqlite3
 import sys
 from collections import Counter
+from collections.abc import Iterator
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
@@ -112,12 +131,15 @@ import register_frame_ranks_load as rank_frame_load
 from nvoice_code_state import REPO, code_state
 from analysis.io.paths import mined_dir
 from brief.brief_resolver_metre import metre_palette
-from cadence.cadence_retrieval import _library, _outer_frame_pool, _voices_frac, draw_retrieved_final
-from cadence.cadence_retrieval_voices import _voice_pool
+from cadence.cadence_retrieval import (_library, _outer_frame_pool, _voices_frac, draw_retrieved_final,
+                                       outer_frame_finals, seatable_in)
+from cadence.cadence_retrieval_voices import _voice_pool, voice_finals
 from cadence.final_coverage import final_drawable
 from common.constants import CADENCE_BACH_FINALS_PATH, FULL_MIDI_RANGE, INSTRUMENTS_DIR
 from common.domain import RetrievedFinal
-from extract_bach_finals import movement_gesture
+from common.voice_layout import body_compasses
+from driver_scoring import keyboard_scoring
+from extract_bach_finals import FINAL_SOURCES_SQL, movement_gesture
 from mine_register_frame_ranks import ARTEFACT_FILE as RANK_FRAME_FILE
 from mine_register_frame_ranks import TOPIC_BY_VOICES as RANK_FRAME_TOPICS
 from planner.register_frame_load import RegisterArtefact, load_register_frame
@@ -125,7 +147,7 @@ from playability.playability_reach_model import InstrumentReach
 from playability.playability_schema_loader import load_instrument_reach
 from playability.playability_vertical_veto import body_can_hold
 
-SCHEMA = "nvoice_finals_census/2"
+SCHEMA = "nvoice_finals_census/3"
 TOPIC = "finals_census"
 CENSUS_FILE = "finals_census.yaml"
 GENRES_DIR = REPO / "data" / "genres"
@@ -143,12 +165,16 @@ PRELUDE3_VOICES, PRELUDE4_VOICES = 3, 4   # sec 4.10's two N-voice preludes; als
 SEATED_VOICE_COUNTS = (PRELUDE3_VOICES, PRELUDE4_VOICES)
 MODES = ("major", "minor")
 VARIANTS_SAMPLED = 41            # variants 0..40: the sec 3.4 method
-TRANSPOSITIONS = tuple(range(nc.PITCH_CLASSES))   # delta = (tonic - source tonic) mod 12: every home key
+# Every home key a piece can close in, as its tonic pitch class. Since #0481 the draw is a function of the key
+# (`draw_retrieved_final(tonic_pc=...)`), so the census draws once per home tonic; a final's transposition delta
+# is DERIVED from the key it was drawn in (`key_delta`), never swept on its own.
+HOME_TONICS = tuple(range(nc.PITCH_CLASSES))
 ROUND_PLACES = 4                 # every share and draw fraction in the report is stated to this many places
 _QUANTILE_WEIGHT_SLACK = 1e-12   # float slack on "the cumulative weight has reached q": a sum landing exactly
 #                                  on q must not be pushed past it by binary-float error
 
 HARPSICHORD_FILE = "harpsichord.yaml"
+DRAW_KEYBOARD = HARPSICHORD_FILE.removesuffix(".yaml")   # the keyboard the prelude's consort scores through
 STATED_HANDS: Mapping[str, tuple[int, int]] = {"right_hand": (53, 89), "left_hand": (29, 65)}
 BASS_HAND = "left_hand"
 UPPER_HAND = "right_hand"
@@ -182,6 +208,8 @@ THIRD_PCS = frozenset({3, 4})    # minor and major third above the tonic
 ABS_QUANTILE_FIELD = f"abs_p{round(RESIDUAL_QUANTILES[-1] * 100)}"
 RANK_ROW_FIELDS: tuple[str, ...] = (tuple(f"p{round(q * 100)}" for q in RESIDUAL_QUANTILES)
                                     + (ABS_QUANTILE_FIELD, "abs_max", "compass_escape_share"))
+# Stated beside every residual stratum: the share of the stratum's (cell, home key) pairs that are KEY REFUSALS.
+REFUSED_SHARE_FIELD = "refused_cell_key_share"
 REQUIRED_TOP: Mapping[str, type] = {"cells": list, "candidates": list, "residuals": dict, "flags": dict,
                                     "consequences": dict, "ruled_metre_residuals": dict}
 
@@ -225,7 +253,39 @@ RESTAGE_NOTES: tuple[str, ...] = (
     "InstrumentReach's own span -- and is now stated once as nvoice_corpus.R8_HAND_SPAN. The hold-model labels "
     "(r8_span12, span12_unranged) are built from it rather than typed, so they are the same strings, and "
     "`hands.span_source` records that 12 is the operator's R8(b) RULING, not a measurement and not "
-    "harpsichord.yaml's own span of 10.")
+    "harpsichord.yaml's own span of 10.",
+    "2026-09-23 re-stage, schema 2 -> 3. The census could not run: since #0481 (082c2f60e) "
+    "draw_retrieved_final REQUIRES tonic_pc and compasses and walks past any final with no whole-octave seat in "
+    "the piece's key and compasses, so a draw is a function of (cell, key, compasses). The draw is now made per "
+    "(cell, home tonic 0..11) with PRODUCTION's compasses -- voice_layout.body_compasses of the harpsichord "
+    "keyboard scoring, the checker's union for every voice, as FinalCadenceRequest carries them -- never the "
+    "per-hand rank_compasses the seating reads; a final is seated under EACH compass model at the key it was "
+    "drawn in (TRANSPOSITIONS retired for HOME_TONICS; the delta "
+    "is derived). A drawable cell with no seatable final at a (model, key) is a KEY REFUSAL, found before drawing "
+    "by production's own walk and seatable_in: there are NONE, under either model, in any cell "
+    "(refused_cell_key_share 0 in every stratum). Weights: cells equal, drawable keys equal, finals by that key's "
+    "draw share. cells[] now state by_compass_model (refused_keys, draws per key, finals with keys_drawn and "
+    "mean share); draws_attempted_0_40, distinct_bwv_0_40, draws_0_40, distinct_finals_all_variants and "
+    "seed_invariant_close are gone; flags.seed_invariant_cells became seed_invariant_keys_by_cell, and "
+    "refused_keys_by_cell is added. candidates[].draw_share_in_cell became draw_share_by_model_and_key and "
+    "draw_weight_in_cell_by_model; consequences' span12_holdable_draw_share_at_some_seating (any key, any model) "
+    "became by_compass_model.<model>.span12_holdable_draw_share_at_some_target_set (the key a final is DRAWN in, "
+    "never another); flags.unholdable_at_span12_any_seat keeps its meaning (any seating the final has).",
+    "2026-09-23: MOST OF WHAT MOVED IS #0425/#0525 (186ce6f38), not #0481. The staged census was built at "
+    "7f1345eb from vocabulary sha256 3526ea1b; #0525 re-cut all 405 endings on the barline (sha256 660abb1e), so "
+    "pools, vocabulary indices and drawn finals moved in every voice count before any key was read. Among the "
+    "seated cells: 3v major 3/4 draws {796, 51}, not the singleton {212}; 3v major 6/8 draws the singleton {212}, "
+    "not {244}; 3v minor 3/4 draws {793 .8, 1052 .2}, not {1052}; 3v major 4/4 loses 998 (13 finals); 4v major "
+    "4/4 loses 576. Seed-invariant cells 12 -> 9; refused cells 15, unchanged. Pooled 3v R8 holdable (R14, "
+    "gather_p50) .8525 -> .7538 at fig13_ranks; R10(a) .633 -> .6224; R10(b) .8165 -> .5946; S5 .3718 -> "
+    ".3097; 3v bass escape .0512 -> .0007. #0417 (81823f5bf) is NOT on this draw path (refloor_final is a "
+    "plan-time walk the census does not call) and moves nothing here.",
+    "2026-09-23: content resolution searched every keyed movement of a catalogue number, and the #0525 miner "
+    "asserts on a movement with no bar grid -- the re-stage stopped on BWV 1066's movement 715 (no time "
+    "signature, no final cadence). Candidates are now the MINER'S OWN population (extract_bach_finals."
+    "FINAL_SOURCES_SQL, stated once there): a movement the miner never read cannot be an entry's source. "
+    "bar_arithmetic_audit.candidate_movements_reached reads that narrower population (303 for this draw set, "
+    "against 321 under the old query); 0 entries unresolved.")
 
 # sec 3.4 as the design states it (major, sub 1/16, variants 0..40, BEFORE P2): the prior this census re-runs.
 # It is DATA -- `data/mined/nvoice/finals_census/prior_sec_3_4.yaml` -- and NOT a population (#0524): that file
@@ -328,20 +388,41 @@ def renderable_palette(merged: Mapping[str, Any], expected: Sequence[tuple[int, 
 # --- the draw census -------------------------------------------------------------------------------------------
 
 @dataclass(frozen=True)
-class CellDraws:
-    cell: Cell
-    drawable: bool
-    pool: int                                  # appropriate entries the walk starts over
+class KeyDraws:
+    """The draw at ONE (compass model, home tonic) of a cell."""
     sampled: tuple[int, ...]                   # vocabulary index drawn at variants 0..40
     starts: Mapping[int, int]                  # vocabulary index -> pool starts that draw it (all variants)
-    finals: Mapping[int, RetrievedFinal]       # vocabulary index -> the drawn lines
 
-    @property
-    def seed_invariant(self) -> bool:
-        return self.drawable and len(self.starts) == 1
 
-    def share(self, index: int) -> float:
-        return self.starts[index] / self.pool
+@dataclass(frozen=True)
+class CellDraws:
+    cell: Cell
+    drawable: bool                             # final_coverage.final_drawable: False = a key-free refused cell
+    pool: int                                  # appropriate entries the walk starts over
+    # compass model -> home tonic -> the draw there, or None for a KEY REFUSAL (no seatable final in that key
+    # and those compasses: production's draw would assert). Empty per model for a key-free refused cell.
+    keys: Mapping[str, Mapping[int, KeyDraws | None]]
+    finals: Mapping[int, RetrievedFinal]       # vocabulary index -> the drawn lines (key-free: never transposed)
+
+    def refused_keys(self, model: str) -> tuple[int, ...]:
+        return tuple(t for t, k in self.keys[model].items() if k is None)
+
+    def drawn_keys(self, model: str) -> dict[int, KeyDraws]:
+        return {t: k for t, k in self.keys[model].items() if k is not None}
+
+    def seed_invariant_keys(self, model: str) -> tuple[int, ...]:
+        return tuple(t for t, k in self.drawn_keys(model).items() if len(k.starts) == 1)
+
+    def share(self, model: str, tonic: int, index: int) -> float:
+        """The final's exact draw share in that key: its pool starts over the pool."""
+        drawn = self.keys[model][tonic]
+        assert drawn is not None, f"{self.cell.label} {model}: tonic pc {tonic} is a key refusal; nothing is drawn"
+        return drawn.starts.get(index, 0) / self.pool
+
+    def weight(self, model: str, tonic: int, index: int) -> float:
+        """The final's weight WITHIN the cell under `model`: the cell's drawable keys equal (renormalised over
+        the keys that did not refuse), the final by that key's draw share -- so it sums to 1 over the cell."""
+        return self.share(model, tonic, index) / len(self.drawn_keys(model))
 
 
 def pool_size(cell: Cell) -> int:
@@ -364,37 +445,94 @@ def match_entry(final: RetrievedFinal, library: Sequence[Mapping[str, Any]], cel
     return hits[0]
 
 
-def census_cell(cell: Cell, library: Sequence[Mapping[str, Any]]) -> CellDraws:
+Compasses = tuple[tuple[int, int], ...]
+
+
+def seat_is_shared(voices: int) -> bool:
+    """The draw's OWN seat convention (#0481), read where the census asks the draw's predicate: a TWO-voice
+    frame moves as one body, so its lines take ONE whole-octave shift (`cadence_retrieval._draw_outer_frame`
+    passes shared=True); an N-voice draw seats each line alone (`cadence_retrieval_voices.draw_voices` passes
+    shared=False)."""
+    return voices == 2
+
+
+def walk_finals(cell: Cell) -> Iterator[RetrievedFinal]:
+    """The draw's own walk from variant 0, composed the way `final_coverage.final_drawable` composes it. At N
+    voices it is the require_third=False tier: every require_third=True final is also in it, so it holds a
+    seatable final exactly when `draw_voices` finds one in either tier. The walk visits the whole pool from any
+    start, so variant 0 decides it for every seed."""
+    if cell.voices == 2:
+        return outer_frame_finals(mode=cell.mode, metre=cell.metre, subdivision=SUBDIVISION, variant=0)
+    return voice_finals(mode=cell.mode, metre=cell.metre, subdivision=SUBDIVISION, variant=0,
+                        voice_count=cell.voices, require_third=False)
+
+
+def draw_compasses(voices: int) -> Compasses:
+    """The compasses production's draw is asked with (#0481), top to bottom: `composition_model.base` builds
+    `FinalCadenceRequest.compasses` as `voice_layout.body_compasses(scoring)`, the per-BODY range the CHECKER
+    gates on, and the prelude's harpsichord consort scores through `driver_scoring.keyboard_scoring` -- so every
+    voice is asked with the keyboard's whole union. CALLED, never restated: the per-hand `rank_compasses` are
+    the renderer's musical seats, which the SEATING reads and the draw does not."""
+    return body_compasses(scoring=keyboard_scoring(DRAW_KEYBOARD, voice_count=voices))
+
+
+def key_closable(cell: Cell, tonic: int, compasses: Compasses) -> bool:
+    """Whether production's draw can close this cell in this key and these compasses: its own walk filtered by
+    its own seat predicate (`cadence_retrieval.seatable_in`). False is a KEY REFUSAL -- the draw would assert
+    and the piece would refuse -- so the census records it and never draws there."""
+    shared = seat_is_shared(cell.voices)
+    return any(seatable_in(final=f, tonic_pc=tonic, compasses=compasses, shared=shared) for f in walk_finals(cell))
+
+
+def census_cell(cell: Cell, library: Sequence[Mapping[str, Any]],
+                compasses_by_model: Mapping[str, Compasses]) -> CellDraws:
+    """The draw census of one cell at every (compass model, home tonic). Two models naming the same compasses
+    (every 2-voice cell) are drawn once: the draw is a function of (cell, key, compasses) alone."""
+    assert set(compasses_by_model) == set(COMPASS_MODELS), (
+        f"{cell.label}: compasses for {sorted(compasses_by_model)}, the census draws under {list(COMPASS_MODELS)}")
     drawable = final_drawable(mode=cell.mode, metre=cell.metre, subdivision=SUBDIVISION, voice_count=cell.voices)
     pool = pool_size(cell)
     if not drawable:
-        return CellDraws(cell=cell, drawable=False, pool=pool, sampled=(), starts={}, finals={})
+        return CellDraws(cell=cell, drawable=False, pool=pool, keys={m: {} for m in COMPASS_MODELS}, finals={})
     index_of: dict[RetrievedFinal, int] = {}
 
-    def draw(variant: int) -> int:
+    def draw(variant: int, tonic: int, compasses: Compasses) -> int:
         final = draw_retrieved_final(mode=cell.mode, metre=cell.metre, subdivision=SUBDIVISION, variant=variant,
-                                     voice_count=cell.voices)
+                                     voice_count=cell.voices, tonic_pc=tonic, compasses=compasses)
         if final not in index_of:
             index_of[final] = match_entry(final, library, cell)
         return index_of[final]
 
-    sampled = tuple(draw(v) for v in range(VARIANTS_SAMPLED))
-    starts = Counter(draw(v) for v in range(pool))
-    assert set(sampled) <= set(starts), f"{cell.label}: a sampled variant drew a final no pool start draws"
+    def key_draws(tonic: int, compasses: Compasses) -> KeyDraws | None:
+        if not key_closable(cell, tonic, compasses):
+            return None
+        sampled = tuple(draw(v, tonic, compasses) for v in range(VARIANTS_SAMPLED))
+        starts = Counter(draw(v, tonic, compasses) for v in range(pool))
+        assert set(sampled) <= set(starts), (
+            f"{cell.label} tonic pc {tonic}: a sampled variant drew a final no pool start draws")
+        return KeyDraws(sampled=sampled, starts=dict(starts))
+
+    by_compasses: dict[Compasses, dict[int, KeyDraws | None]] = {}
+    for compasses in dict.fromkeys(compasses_by_model.values()):
+        by_compasses[compasses] = {t: key_draws(t, compasses) for t in HOME_TONICS}
     finals = {i: f for f, i in index_of.items()}
     assert len(finals) == len(index_of), f"{cell.label}: two drawn reductions map to one vocabulary entry"
-    return CellDraws(cell=cell, drawable=True, pool=pool, sampled=sampled, starts=dict(starts), finals=finals)
+    return CellDraws(cell=cell, drawable=True, pool=pool, finals=finals,
+                     keys={m: by_compasses[c] for m, c in compasses_by_model.items()})
 
 
 # --- content resolution (#0484: never by stored id) -------------------------------------------------------------
 
 # Every catalogue: the vocabulary's `bwv` is a bare catalog_number, so "126" is BWV Anh. 126 (the Musette), not BWV 126.
-# Candidates are every keyed movement of the catalogue number; the METRE is compared on the
-# re-extracted GESTURE, not on tMovement. Since #0525 an entry carries its WINDOW's metre, which for
-# the 11 metre-changing sources in the vocabulary is not the head signature -- filtering candidates
-# by time_num/time_den would make every one of them unresolvable by construction.
-_CANDIDATE_SQL = ("SELECT ID, key FROM vMovement WHERE catalog_number = ? AND key IS NOT NULL "
-                  "ORDER BY ID")
+# Candidates are the movements of the catalogue number that the MINER reads (`FINAL_SOURCES_SQL`, its own
+# population, stated once there): a keyed movement outside it was never mined, so it cannot be an entry's
+# source -- and it may carry no bar grid at all, which `movement_gesture` refuses by assert (BWV 1066's
+# movement 715 states no time signature and closes no final cadence; the 2026-09-23 re-stage stopped on it). The METRE is compared on the
+# re-extracted GESTURE, not on tMovement. Since #0525 an entry carries its WINDOW's metre, which for the 11
+# metre-changing sources in the vocabulary is not the head signature -- filtering candidates by
+# time_num/time_den would make every one of them unresolvable by construction.
+_CANDIDATE_SQL = (f"SELECT DISTINCT movement, key FROM ({FINAL_SOURCES_SQL}) WHERE catalog_number = ? "
+                  "ORDER BY movement")
 
 
 def unique_key(matches: Sequence[nc.MovementKey]) -> nc.MovementKey | None:
@@ -514,21 +652,30 @@ def attack_verticals(lines: Sequence[Sequence[tuple[Fraction, Fraction, int]]]) 
 class Seating:
     compass_model: str
     target_set: str
-    delta: int
+    tonic: int                          # the home key the final was DRAWN in
+    delta: int                          # derived from it: key_delta(final, tonic)
     shift: int
     residuals: tuple[int, ...]          # seated resolving note - target, per rank
     held_share: Mapping[str, float]     # hold model -> share of attack instants holdable
     escapes: tuple[bool, ...]           # per rank: a note outside its hand's compass
 
 
-def seat_final(final: RetrievedFinal, *, compass_model: str, target_set: str, targets: Sequence[int], delta: int,
+def key_delta(final: RetrievedFinal, tonic: int) -> int:
+    """The pitch-class delta a final drawn in the key of `tonic` is transposed by -- the draw's own
+    (`cadence_retrieval.seatable_in`)."""
+    return (tonic - final.source_tonic_pc) % nc.PITCH_CLASSES  # lawcheck: L028 pc minus pc, mod 12 = the transposing pc delta
+
+
+def seat_final(final: RetrievedFinal, *, compass_model: str, target_set: str, targets: Sequence[int], tonic: int,
                compasses: Sequence[tuple[int, int]], models: Mapping[str, InstrumentReach]) -> Seating:
+    """Seat a final drawn in the key of `tonic` at that key's delta, under the compasses it was drawn in."""
+    delta = key_delta(final, tonic)
     shift = gathered_shift(final.lines, delta=delta, targets=targets, compasses=compasses)
     moved = delta + shift
     seated = tuple(tuple((o, d, m + moved) for o, d, m in line) for line in final.lines)
     verticals = attack_verticals(seated)
     return Seating(
-        compass_model=compass_model, target_set=target_set, delta=delta, shift=shift,
+        compass_model=compass_model, target_set=target_set, tonic=tonic, delta=delta, shift=shift,
         residuals=tuple(line[-1][2] - t for line, t in zip(seated, targets)),
         held_share={name: sum(body_can_hold(v, reach) for v in verticals) / len(verticals)
                     for name, reach in models.items()},
@@ -672,32 +819,63 @@ def resolving_order(final: RetrievedFinal) -> str:
     return "crossed" if any(a < b for a, b in zip(ends, ends[1:])) else "unison"
 
 
+def cell_weight(draws: CellDraws, model: str, index: int) -> float:
+    """The final's weight in the cell under `model`: its draw share averaged over the cell's drawable keys."""
+    return sum(draws.weight(model, t, index) for t in draws.drawn_keys(model))
+
+
+def sampled_bwv_any_key(draws: CellDraws, model: str, library: Sequence[Mapping[str, Any]]) -> list[str]:
+    """The BWVs variants 0..40 draw in ANY drawable key under `model`, in key then draw order."""
+    return list(dict.fromkeys(library[i]["bwv"] for k in draws.drawn_keys(model).values() for i in k.sampled))
+
+
+def model_record(draws: CellDraws, model: str, library: Sequence[Mapping[str, Any]]) -> dict[str, object]:
+    """One compass model's draw census of a cell: its key refusals, the variants 0..40 draws per key, and every
+    final drawn at any key with the keys it is drawn in and its draw share averaged over the drawable keys."""
+    drawn = draws.drawn_keys(model)
+    indices = sorted({i for k in drawn.values() for i in k.starts}, key=lambda i: (-cell_weight(draws, model, i), i))
+    return {
+        "refused_keys": list(draws.refused_keys(model)),
+        "draws_0_40_by_key": {t: [{"bwv": library[i]["bwv"], "vocabulary_index": i, "count": n}
+                                  for i, n in Counter(k.sampled).most_common()] for t, k in drawn.items()},
+        "distinct_bwv_0_40_any_key": sampled_bwv_any_key(draws, model, library),
+        "distinct_finals_all_keys": [
+            {"bwv": library[i]["bwv"], "vocabulary_index": i,
+             "keys_drawn": [t for t, k in drawn.items() if i in k.starts],
+             "mean_draw_share_over_drawable_keys": round(cell_weight(draws, model, i), ROUND_PLACES)}
+            for i in indices],
+        "seed_invariant_keys": list(draws.seed_invariant_keys(model))}
+
+
 def cell_record(draws: CellDraws, library: Sequence[Mapping[str, Any]], prior_table: PriorTable) -> dict[str, object]:
+    """One cell. The sec 3.4 PRIOR was measured key-free, before #0481: it is compared against the union over
+    keys of the variants 0..40 draws (read under COMPASS_R14; both models draw alike, `draw_compasses`)."""
     cell = draws.cell
-    sampled_bwv = list(dict.fromkeys(library[i]["bwv"] for i in draws.sampled))
     prior = prior_table.get((cell.voices, cell.mode, cell.metre), "absent")
     record: dict[str, object] = {
         "voices": cell.voices, "mode": cell.mode, "metre": metre_text(cell.metre), "drawable": draws.drawable,
-        "pool": draws.pool, "draws_attempted_0_40": len(draws.sampled),
-        "distinct_bwv_0_40": sampled_bwv,
-        "draws_0_40": [{"bwv": library[i]["bwv"], "vocabulary_index": i, "count": n}
-                       for i, n in Counter(draws.sampled).most_common()],
-        "distinct_finals_all_variants": [{"bwv": library[i]["bwv"], "vocabulary_index": i,
-                                          "draw_share": round(draws.share(i), ROUND_PLACES)}
-                                         for i in sorted(draws.starts, key=lambda i: -draws.starts[i])],
-        "seed_invariant_close": draws.seed_invariant}
+        "pool": draws.pool,
+        "by_compass_model": {m: model_record(draws, m, library) for m in COMPASS_MODELS} if draws.drawable else {}}
     if prior != "absent":
         record["prior_sec_3_4"] = "refused" if prior is None else list(prior)
-        record["prior_agrees"] = (not draws.drawable) if prior is None else set(prior) == set(sampled_bwv)
+        record["prior_agrees"] = ((not draws.drawable) if prior is None
+                                  else set(prior) == set(sampled_bwv_any_key(draws, COMPASS_R14, library)))
     return record
 
 
 def seatings_for(draws: CellDraws, *, targets: Mapping[str, tuple[int, ...]], reach: InstrumentReach,
                  models: Mapping[str, InstrumentReach]) -> dict[int, list[Seating]]:
-    return {i: [seat_final(f, compass_model=model, target_set=name, targets=t, delta=d,
-                           compasses=rank_compasses(draws.cell.voices, reach, model), models=models)
-                for model in COMPASS_MODELS for name, t in targets.items() for d in TRANSPOSITIONS]
-            for i, f in draws.finals.items()}
+    """Every seating of every drawn final: a final drawn at a home tonic is seated under each compass model at
+    that key's delta only, once per target set -- never at a key it was not drawn in."""
+    out: dict[int, list[Seating]] = {}
+    for model in COMPASS_MODELS:
+        compasses = rank_compasses(draws.cell.voices, reach, model)
+        for tonic, drawn in draws.drawn_keys(model).items():
+            for i in drawn.starts:
+                out.setdefault(i, []).extend(
+                    seat_final(draws.finals[i], compass_model=model, target_set=name, targets=t, tonic=tonic,
+                               compasses=compasses, models=models) for name, t in targets.items())
+    return out
 
 
 def candidate_record(draws: CellDraws, index: int, seatings: Sequence[Seating],
@@ -708,6 +886,7 @@ def candidate_record(draws: CellDraws, index: int, seatings: Sequence[Seating],
     for model, name in dict.fromkeys((s.compass_model, s.target_set) for s in seatings):
         rows = [s for s in seatings if (s.compass_model, s.target_set) == (model, name)]
         by_set.setdefault(model, {})[name] = {
+            "keys_seated": sorted(s.tonic for s in rows),
             "shift_counts": dict(Counter(s.shift for s in rows)),
             "residual_counts_by_rank": [dict(sorted(Counter(s.residuals[r] for s in rows).items()))
                                         for r in range(len(final.lines))],
@@ -720,7 +899,10 @@ def candidate_record(draws: CellDraws, index: int, seatings: Sequence[Seating],
         "voices": draws.cell.voices, "mode": draws.cell.mode, "metre": metre_text(draws.cell.metre),
         "bwv": final.bwv, "vocabulary_index": index, "vocabulary_movement_id_not_live": entry["movement_id"],
         "live_key": None if key is None else key.as_triple(),
-        "draw_share_in_cell": round(draws.share(index), ROUND_PLACES),
+        "draw_share_by_model_and_key": {m: {t: round(draws.share(m, t, index), ROUND_PLACES)
+                                            for t, k in draws.drawn_keys(m).items() if index in k.starts}
+                                        for m in COMPASS_MODELS},
+        "draw_weight_in_cell_by_model": {m: round(cell_weight(draws, m, index), ROUND_PLACES) for m in COMPASS_MODELS},
         "bars": final.bars, "attack_instants": len(attack_verticals(final.lines)),
         "resolving_pcs_rel_tonic": [(line[-1][2] - final.source_tonic_pc) % nc.PITCH_CLASSES for line in final.lines],
         "resolving_order": resolving_order(final),
@@ -729,24 +911,39 @@ def candidate_record(draws: CellDraws, index: int, seatings: Sequence[Seating],
         "by_compass_model_and_target_set": by_set}
 
 
+def chosen_cells(all_draws: Sequence[CellDraws], voices: int, cells: Sequence[Cell] | None = None) -> list[CellDraws]:
+    """The drawable cells of `voices` (or of `cells`) a pooled or ruled row reads; key-free refused cells are out."""
+    return [d for d in all_draws if d.cell.voices == voices and d.drawable and (cells is None or d.cell in cells)]
+
+
 def weighted_rows(all_draws: Sequence[CellDraws], seatings: Mapping[Cell, Mapping[int, Sequence[Seating]]],
                   voices: int, cells: Sequence[Cell] | None = None) -> list[tuple[Seating, float]]:
-    """Every seating of every drawable cell of `voices` (or of `cells`), weighted: cells equal, finals by draw share,
-    transpositions equal; each (compass model, target set) is its own stratum, read separately."""
-    chosen = [d for d in all_draws if d.cell.voices == voices and d.drawable and (cells is None or d.cell in cells)]
+    """Every seating of every drawable cell of `voices` (or of `cells`), weighted: cells equal; within a cell its
+    drawable keys equal (renormalised over the keys that did not refuse, per compass model); within a key, finals
+    by that key's draw share. Each (compass model, target set) is its own stratum, read separately, and holds
+    exactly one seating per (key, final) drawn under that model."""
+    chosen = chosen_cells(all_draws, voices, cells)
     out: list[tuple[Seating, float]] = []
     for d in chosen:
         for i, rows in seatings[d.cell].items():
-            per_set = Counter((s.compass_model, s.target_set) for s in rows)
-            out.extend((s, d.share(i) / len(chosen) / per_set[(s.compass_model, s.target_set)]) for s in rows)
+            out.extend((s, d.weight(s.compass_model, s.tonic, i) / len(chosen)) for s in rows)
     return out
 
 
+def refused_key_share(all_draws: Sequence[CellDraws], voices: int, compass_model: str,
+                      cells: Sequence[Cell] | None = None) -> float:
+    """The share of a row's (cell, home key) pairs that are KEY REFUSALS under `compass_model`."""
+    chosen = chosen_cells(all_draws, voices, cells)
+    assert chosen, f"refused_key_share: no drawable cell at {voices} voices"
+    refused = sum(len(d.refused_keys(compass_model)) for d in chosen)
+    return round(refused / (len(chosen) * len(HOME_TONICS)), ROUND_PLACES)
+
+
 def distribution(rows: Sequence[tuple[Seating, float]], compass_model: str, target_set: str,
-                 ranks: int) -> dict[str, object]:
+                 ranks: int, refused_share: float) -> dict[str, object]:
     chosen = [(s, w) for s, w in rows if (s.compass_model, s.target_set) == (compass_model, target_set)]
     if not chosen:
-        return {"n_seatings": 0}
+        return {"n_seatings": 0, REFUSED_SHARE_FIELD: refused_share}
     per_rank = []
     for r in range(ranks):
         signed = [(float(s.residuals[r]), w) for s, w in chosen]
@@ -757,42 +954,56 @@ def distribution(rows: Sequence[tuple[Seating, float]], compass_model: str, targ
                          "compass_escape_share": round(sum(w for s, w in chosen if s.escapes[r])
                                                        / sum(w for _s, w in chosen), ROUND_PLACES)})
     total = sum(w for _s, w in chosen)
-    return {"n_seatings": len(chosen), "by_rank": per_rank,
+    return {"n_seatings": len(chosen), REFUSED_SHARE_FIELD: refused_share, "by_rank": per_rank,
             "fully_holdable_share": {m: round(sum(w for s, w in chosen if s.held_share[m] == 1) / total, ROUND_PLACES)
                                      for m in HOLD_MODELS},
             "instant_holdable_share": {m: round(sum(w * s.held_share[m] for s, w in chosen) / total, ROUND_PLACES)
                                        for m in HOLD_MODELS}}
 
 
-def any_seating_holdable_share(draws: CellDraws, rows: Mapping[int, Sequence[Seating]]) -> float:
-    """The cell's draw share whose gesture is fully holdable at span 12 in AT LEAST ONE seating, over every
-    (compass model, target set, transposition). The range-free span model is seat-invariant only for a FIXED
-    seating: the gathered shift reads the compasses, so a different seat moves the pitches -- hence `any`."""
-    return round(sum(draws.share(i) for i, seats in rows.items()
-                     if any(s.held_share[HOLD_UNRANGED] == 1 for s in seats)), ROUND_PLACES)
+def any_seating_holdable_share(draws: CellDraws, rows: Mapping[int, Sequence[Seating]], model: str) -> float:
+    """The cell's draw weight under `model` whose gesture, in the key it was drawn in, is fully holdable at span
+    12 in AT LEAST ONE target set's seating. The key is the piece's, not a free choice, so a (key, final) counts
+    only on its own seatings; the range-free span model is seat-invariant only for a FIXED seating (the gathered
+    shift reads the targets and compasses), hence `any` over the target sets."""
+    holdable = {(s.tonic, i) for i, seats in rows.items() for s in seats
+                if s.compass_model == model and s.held_share[HOLD_UNRANGED] == 1}
+    return round(sum(draws.weight(model, t, i) for t, i in holdable), ROUND_PLACES)
+
+
+def keyed_draw_record(draws: CellDraws, model: str, rows: Mapping[int, Sequence[Seating]]) -> dict[str, object]:
+    """One compass model's draw consequence for a ruled cell: the key refusals, what is drawn, and how much of it
+    a hand can hold in the key it is drawn in."""
+    drawn = draws.drawn_keys(model)
+    indices = {i for k in drawn.values() for i in k.starts}
+    return {"refused_keys": list(draws.refused_keys(model)), "finals": len(indices),
+            "bwv": sorted({draws.finals[i].bwv for i in indices}),
+            "seed_invariant_keys": list(draws.seed_invariant_keys(model)),
+            "span12_holdable_draw_share_at_some_target_set": any_seating_holdable_share(draws, rows, model)}
 
 
 def metre_consequence(all_draws: Sequence[CellDraws], voices: int, metres: Sequence[tuple[int, int]],
                       seatings: Mapping[Cell, Mapping[int, Sequence[Seating]]],
                       sources: Sequence[str]) -> dict[str, object]:
-    """Per cell of a ruling's metres: what the draw is, and the seated consequence per target SOURCE at that
-    source's own gather_p50 (never one source's number read as the other's)."""
+    """Per cell of a ruling's metres: what the draw is per compass model (with its key refusals), and the
+    seated consequence per target SOURCE at that source's own gather_p50 (never one source's number read as the
+    other's)."""
     gather_p50 = GATHER_QUANTILES[1][0]
     out: dict[str, object] = {}
     for d in (x for x in all_draws if x.cell.voices == voices and x.cell.metre in metres):
         rows = weighted_rows(all_draws, seatings, voices, cells=[d.cell]) if d.drawable else []
         by_source: dict[str, object] = {}
         for source in sources:
-            here = distribution(rows, COMPASS_R14, qualified(source, gather_p50), voices) if rows else {}
+            here = (distribution(rows, COMPASS_R14, qualified(source, gather_p50), voices,
+                                 refused_key_share(all_draws, voices, COMPASS_R14, cells=[d.cell])) if rows else {})
             by_source[source] = None if not here.get("n_seatings") else {
                 "r8_fully_holdable_share_r14_gather_p50": here["fully_holdable_share"][HOLD_R8],
                 "span12_unranged_holdable_share_r14_gather_p50": here["fully_holdable_share"][HOLD_UNRANGED],
                 "compass_escape_share_by_rank_r14_gather_p50": [r["compass_escape_share"] for r in here["by_rank"]]}
         out[d.cell.label] = {
-            "refused": not d.drawable, "finals": len(d.starts), "bwv": sorted({d.finals[i].bwv for i in d.starts}),
-            "seed_invariant_close": d.seed_invariant,
-            "span12_holdable_draw_share_at_some_seating": (any_seating_holdable_share(d, seatings[d.cell])
-                                                           if d.drawable else None),
+            "refused": not d.drawable,
+            "by_compass_model": ({m: keyed_draw_record(d, m, seatings[d.cell]) for m in COMPASS_MODELS}
+                                 if d.drawable else None),
             "by_target_source": by_source}
     return out
 
@@ -801,7 +1012,8 @@ def ruled_row(all_draws: Sequence[CellDraws], voices: int, metres: Sequence[tupl
               seatings: Mapping[Cell, Mapping[int, Sequence[Seating]]],
               sets: Sequence[str]) -> dict[str, object]:
     """The AGGREGATE row over a ruling's metres -- what S3e reads (never the pooled row over every drawable
-    metre). Weighted exactly as the pooled row: cells equal, finals by draw share, transpositions equal."""
+    metre). Weighted exactly as the pooled row: cells equal, drawable keys equal within a cell, finals by that
+    key's draw share."""
     wanted = [Cell(voices, mode, m) for mode in MODES for m in metres]
     drawable = [d.cell for d in all_draws if d.cell in wanted and d.drawable]
     refused = [d.cell.label for d in all_draws if d.cell in wanted and not d.drawable]
@@ -809,8 +1021,13 @@ def ruled_row(all_draws: Sequence[CellDraws], voices: int, metres: Sequence[tupl
     rows = weighted_rows(all_draws, seatings, voices, cells=drawable)
     return {"voices": voices, "metres": [metre_text(m) for m in metres],
             "cells": [c.label for c in drawable], "refused_cells": refused,
+            "refused_keys_by_cell": {model: {d.cell.label: list(d.refused_keys(model)) for d in all_draws
+                                             if d.cell in drawable and d.refused_keys(model)}
+                                     for model in COMPASS_MODELS},
             "by_compass_model_and_target_set": {
-                model: {name: distribution(rows, model, name, voices) for name in sets}
+                model: {name: distribution(rows, model, name, voices,
+                                           refused_key_share(all_draws, voices, model, cells=drawable))
+                        for name in sets}
                 for model in COMPASS_MODELS},
             "primary_target_set": primary_set(voices, GATHER_QUANTILES[1][0])}
 
@@ -853,7 +1070,10 @@ def build(conn: sqlite3.Connection, *, genre: str, expected: Sequence[tuple[int,
     merged = genre_inputs(genre)
     palette = renderable_palette(merged, expected)
     library = _library()
-    all_draws = [census_cell(Cell(v, mode, m), library) for v in VOICE_COUNTS for mode in MODES for m in palette]
+    reach = keyboard_reach()
+    drawn_with = {v: {model: draw_compasses(v) for model in COMPASS_MODELS} for v in VOICE_COUNTS}
+    all_draws = [census_cell(Cell(v, mode, m), library, drawn_with[v])
+                 for v in VOICE_COUNTS for mode in MODES for m in palette]
     for v in VOICE_COUNTS:
         for mode in MODES:
             drawable = tuple(d.cell.metre for d in all_draws if d.cell.voices == v and d.cell.mode == mode and d.drawable)
@@ -861,7 +1081,7 @@ def build(conn: sqlite3.Connection, *, genre: str, expected: Sequence[tuple[int,
                 closable = metre_palette(merged=dict(merged), mode=mode, final_surface=SUBDIVISION, voice_count=v)
                 assert set(closable) == set(drawable), f"{v}v {mode}: resolver palette {closable} != drawable {drawable}"
     slice_name = str(merged["register_slice"])
-    reach, frame = keyboard_reach(), load_register_frame(slice_name=slice_name)
+    frame = load_register_frame(slice_name=slice_name)
     frame_path = Path(mined_dir(slice_name)) / REGISTER_FRAME_FILE
     rank_path = nc.staged_dir(RANK_FRAME_TOPICS[PRELUDE3_VOICES]) / RANK_FRAME_FILE
     rank_frame = rank_frame_load.load_rank_frame(rank_path)
@@ -871,7 +1091,7 @@ def build(conn: sqlite3.Connection, *, genre: str, expected: Sequence[tuple[int,
     sources = {v: sorted({name.split(TARGET_SOURCE_SEPARATOR)[0] for name in targets[v]}) for v in SEATED_VOICE_COUNTS}
     seatings = {d.cell: seatings_for(d, targets=targets[d.cell.voices], reach=reach, models=models)
                 for d in all_draws if d.drawable and d.cell.voices in SEATED_VOICE_COUNTS}
-    indices = sorted({i for d in all_draws for i in d.starts})
+    indices = sorted({i for d in all_draws for i in d.finals})
     resolution = {i: resolve_entry(conn, library[i]) for i in indices}
     resolved = {i: r[0] for i, r in resolution.items()}
     candidates = [candidate_record(d, i, seatings[d.cell][i], library, resolved)
@@ -879,9 +1099,23 @@ def build(conn: sqlite3.Connection, *, genre: str, expected: Sequence[tuple[int,
     report = {
         "schema": SCHEMA, "genre": genre, "subdivision": str(SUBDIVISION), "palette": [metre_text(m) for m in palette],
         "variants": {"sampled": f"0..{VARIANTS_SAMPLED - 1}", "all": "0..pool-1 (the walk reads variant mod pool)",
-                     "refusal": "a refused cell is never drawn -- draw_retrieved_final asserts (no fallback, L030) "
-                                "-- so its draws_attempted_0_40 is 0 and `drawable` is read from "
-                                "cadence.final_coverage.final_drawable"},
+                     "keys": (f"every home tonic pc {HOME_TONICS[0]}..{HOME_TONICS[-1]}: since #0481 the draw is a "
+                              "function of (cell, key, compasses), so each cell is drawn per home tonic with "
+                              "draw_retrieved_final(tonic_pc=tonic, compasses=draw_compasses) -- production's own "
+                              "compasses, the checker's body compass; a drawn final is seated under each compass "
+                              "model at delta (tonic - source_tonic_pc) mod 12"),
+                     "draw_compasses": {v: {model: [list(c) for c in cs] for model, cs in drawn_with[v].items()}
+                                        for v in VOICE_COUNTS},
+                     "refusal": "a key-free refused cell (cadence.final_coverage.final_drawable False) is never drawn "
+                                "-- draw_retrieved_final asserts (no fallback, L030) -- and states by_compass_model {}",
+                     "key_refusal": "a drawable cell whose walk (final_coverage's composition: outer_frame_finals / "
+                                    "voice_finals require_third=False, variant 0) holds no final seatable_in the key "
+                                    "and compasses (shared = the draw's own: True for the 2-voice frame, False per "
+                                    "line) is a KEY REFUSAL: production's draw would assert, so it is recorded in "
+                                    "refused_keys, never drawn, and its share of the (cell, key) pairs is stated "
+                                    f"beside every residual stratum as {REFUSED_SHARE_FIELD}",
+                     "prior": "prior_sec_3_4 was measured key-free, before #0481; prior_agrees compares it with "
+                              f"by_compass_model.{COMPASS_R14}.distinct_bwv_0_40_any_key (the union over keys)"},
         "hands": {"file": HARPSICHORD_FILE, "stated": {k: list(v) for k, v in STATED_HANDS.items()},
                   "max_per_hand": MAX_PER_HAND,
                   "span_source": ("the operator's R8(b) ruling (sec 9), not a measurement and not this file's own "
@@ -895,10 +1129,16 @@ def build(conn: sqlite3.Connection, *, genre: str, expected: Sequence[tuple[int,
                                            for model in COMPASS_MODELS} for v in SEATED_VOICE_COUNTS}},
         "cells": [cell_record(d, library, prior_table) for d in all_draws],
         "candidates": candidates,
-        "residuals": {v: {model: {name: distribution(weighted_rows(all_draws, seatings, v), model, name, v)
+        "residuals": {v: {model: {name: distribution(weighted_rows(all_draws, seatings, v), model, name, v,
+                                                     refused_key_share(all_draws, v, model))
                                   for name in targets[v]} for model in COMPASS_MODELS}
                       for v in SEATED_VOICE_COUNTS},
-        "flags": {"seed_invariant_cells": [d.cell.label for d in all_draws if d.seed_invariant],
+        "flags": {"seed_invariant_keys_by_cell": {model: {d.cell.label: list(d.seed_invariant_keys(model))
+                                                          for d in all_draws if d.seed_invariant_keys(model)}
+                                                  for model in COMPASS_MODELS},
+                  "refused_keys_by_cell": {model: {d.cell.label: list(d.refused_keys(model))
+                                                   for d in all_draws if d.drawable and d.refused_keys(model)}
+                                           for model in COMPASS_MODELS},
                   "refused_cells": [d.cell.label for d in all_draws if not d.drawable],
                   "unholdable_at_span12_any_seat": [_candidate_label(c) for c in candidates if not _holdable_somewhere(c)],
                   "resolving_sonority_without_third": [_candidate_label(c) for c in candidates
@@ -922,7 +1162,7 @@ def build(conn: sqlite3.Connection, *, genre: str, expected: Sequence[tuple[int,
         "bar_arithmetic_audit": bar_arithmetic_audit(conn, library, resolution)}
     report["target_source_agreement"] = source_agreement(report["residuals"],
                                                          report["ruled_metre_residuals"]["rows"], sources)
-    populations = {f"finals_{v}v": sorted({resolved[i] for d in all_draws if d.cell.voices == v for i in d.starts
+    populations = {f"finals_{v}v": sorted({resolved[i] for d in all_draws if d.cell.voices == v for i in d.finals
                                            if resolved[i] is not None}) for v in VOICE_COUNTS}
     return report, populations
 
@@ -958,6 +1198,10 @@ def validate_distribution(raw: object, *, voices: int, source: str) -> Mapping[s
     seatings = raw.get("n_seatings")
     assert isinstance(seatings, int) and not isinstance(seatings, bool) and seatings >= 0, (
         f"{source}: n_seatings must be a non-negative int, got {seatings!r}")
+    assert REFUSED_SHARE_FIELD in raw, (
+        f"{source}: states no {REFUSED_SHARE_FIELD!r} (the stratum's key-refusal share); re-run the census")
+    assert 0.0 <= _number(raw[REFUSED_SHARE_FIELD], source=f"{source}.{REFUSED_SHARE_FIELD}") <= 1.0, (
+        f"{source}.{REFUSED_SHARE_FIELD}: {raw[REFUSED_SHARE_FIELD]!r} is not a share in [0, 1]")
     ranks = raw.get("by_rank", [])
     assert isinstance(ranks, list), f"{source}: by_rank must be a list, got {type(ranks).__name__}"
     assert len(ranks) == (0 if seatings == 0 else voices), (
@@ -975,6 +1219,25 @@ def validate_distribution(raw: object, *, voices: int, source: str) -> Mapping[s
     return raw
 
 
+def validate_cell_models(cell: Mapping[str, Any], *, source: str) -> None:
+    """A cell's per-model draw census: a key-free refused cell states none; a drawable one states every compass
+    model, each with its key refusals as home tonic pcs and a draw record for exactly the keys that did not
+    refuse (a refused key is never drawn)."""
+    models = cell.get("by_compass_model")
+    assert isinstance(models, dict), f"{source}: by_compass_model must be a mapping, got {type(models).__name__}"
+    assert set(models) == (set(COMPASS_MODELS) if cell["drawable"] else set()), (
+        f"{source}: by_compass_model is keyed by {sorted(models)}; a drawable cell states {list(COMPASS_MODELS)}, a "
+        f"refused cell none")
+    for model, record in models.items():
+        assert isinstance(record, dict), f"{source}.{model}: a model record is a mapping"
+        refused, drawn = record.get("refused_keys"), record.get("draws_0_40_by_key")
+        assert isinstance(refused, list) and all(not isinstance(t, bool) and t in HOME_TONICS for t in refused), (
+            f"{source}.{model}: refused_keys must list home tonic pcs {HOME_TONICS[0]}..{HOME_TONICS[-1]}, got "
+            f"{refused!r}")
+        assert isinstance(drawn, dict) and set(drawn) == set(HOME_TONICS) - set(refused), (
+            f"{source}.{model}: draws_0_40_by_key must state exactly the keys that did not refuse")
+
+
 def validate_census(raw: object, *, source: str) -> dict[str, Any]:
     assert isinstance(raw, dict), f"{source}: a census is a mapping, got {type(raw).__name__}"
     assert raw.get("schema") == SCHEMA, f"{source}: schema {raw.get('schema')!r} != {SCHEMA!r}; re-run the census"
@@ -988,6 +1251,7 @@ def validate_census(raw: object, *, source: str) -> dict[str, Any]:
             f"{source}: malformed cell {cell!r}")
         parse_metres(str(cell.get("metre", "")))
         assert isinstance(cell.get("drawable"), bool), f"{source}: cell {cell.get('metre')} has no boolean drawable"
+        validate_cell_models(cell, source=f"{source}: cell {cell.get('voices')}v {cell.get('mode')} {cell.get('metre')}")
     residuals = raw["residuals"]
     assert set(residuals) == set(SEATED_VOICE_COUNTS), (
         f"{source}: residuals must be keyed by {list(SEATED_VOICE_COUNTS)}, got {sorted(residuals)}")

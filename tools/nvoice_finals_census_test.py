@@ -3,10 +3,12 @@
 Falsifiers first (E007): every reader and validator is shown REJECTING a malformed input. The one ported
 computation -- sec 4.9's gathered N-line shift -- is held to production's two-line `_octave_shift` over a sweep
 of transpositions and gather targets. No corpus: fixtures are hand-built finals; the instrument file is the
-repo's own data.
+repo's own data, and the key-refusal checks draw from the repo's own finals vocabulary
+(`data/cadences/bach_finals.json`, through production's walk) at the smallest pools -- a draw, never a compose.
 """
 from __future__ import annotations
 
+import dataclasses
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -19,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nvoice_corpus as nc  # noqa: E402
 import nvoice_finals_census as census  # noqa: E402
 from cadence.cadence_gesture_render import _octave_shift  # noqa: E402
+from cadence.cadence_retrieval import _library  # noqa: E402
 from common.constants import INSTRUMENTS_DIR  # noqa: E402
 from common.domain import RetrievedFinal  # noqa: E402
 
@@ -48,7 +51,7 @@ TWO_LINE_FIXTURES = (
 def check_gathered_shift_is_production_octave_shift_at_two_lines() -> None:
     for final in TWO_LINE_FIXTURES:
         assert max(m for _o, _d, m in final.hi) - min(m for _o, _d, m in final.hi) <= PORT_TOP_AMBIT_MAX
-        for delta in census.TRANSPOSITIONS:
+        for delta in range(nc.PITCH_CLASSES):
             for top in range(58, 90, 5):
                 for bass in range(36, 66, 4):
                     port = census.gathered_shift(final.lines, delta=delta, targets=(top, bass), compasses=(RH, LH))
@@ -308,21 +311,32 @@ def _held() -> dict:
 
 def _dist(ranks: int) -> dict:
     rank = {"p10": -3.0, "p50": 0.0, "p90": 4.0, "abs_p90": 5.0, "abs_max": 9.0, "compass_escape_share": 0.0}
-    return {"n_seatings": 12, "by_rank": [dict(rank) for _ in range(ranks)],
+    return {"n_seatings": 12, census.REFUSED_SHARE_FIELD: 0.25, "by_rank": [dict(rank) for _ in range(ranks)],
             "fully_holdable_share": _held(), "instant_holdable_share": _held()}
+
+
+REFUSED_KEY = 5
+
+
+def _model_record() -> dict:
+    return {"refused_keys": [REFUSED_KEY],
+            "draws_0_40_by_key": {t: [{"bwv": "1", "vocabulary_index": 0, "count": 41}]
+                                  for t in census.HOME_TONICS if t != REFUSED_KEY}}
 
 
 def _valid_census() -> dict:
     three = {SET_3V: _dist(3)}
     four = {SET_4V: _dist(4)}
-    empty = {SET_4V: {"n_seatings": 0}}
+    empty = {SET_4V: {"n_seatings": 0, census.REFUSED_SHARE_FIELD: 1.0}}
     rows = {name: {"voices": voices, "metres": [f"{m[0]}/{m[1]}" for m in metres], "cells": ["x"],
                    "refused_cells": [], "primary_target_set": SET_3V if voices == 3 else SET_4V,
                    "by_compass_model_and_target_set": {model: (three if voices == 3 else four)
                                                        for model in census.COMPASS_MODELS}}
             for name, voices, metres, _cite in census.RULED_ROWS}
     return {"schema": census.SCHEMA,
-            "cells": [{"voices": 3, "mode": "major", "metre": "4/4", "drawable": True}],
+            "cells": [{"voices": 3, "mode": "major", "metre": "4/4", "drawable": True,
+                       "by_compass_model": {m: _model_record() for m in census.COMPASS_MODELS}},
+                      {"voices": 4, "mode": "minor", "metre": "9/8", "drawable": False, "by_compass_model": {}}],
             "candidates": [], "flags": {}, "consequences": {},
             "residuals": {3: {census.COMPASS_R14: three, census.COMPASS_HEAD: three},
                           4: {census.COMPASS_R14: empty, census.COMPASS_HEAD: empty}},
@@ -343,6 +357,18 @@ def check_validate_census_accepts_the_written_shape_and_rejects_malformed_ones(t
     faults = [
         [1, 2],
         broken(lambda r: r.update(schema="nvoice_finals_census/0")),
+        broken(lambda r: r.update(schema="nvoice_finals_census/2")),    # the key-free census, before #0481
+        broken(lambda r: r["cells"][0].pop("by_compass_model")),
+        broken(lambda r: r["cells"][0]["by_compass_model"].pop(census.COMPASS_HEAD)),
+        broken(lambda r: r["cells"][1].update(by_compass_model={census.COMPASS_R14: _model_record()})),
+        broken(lambda r: r["cells"][0]["by_compass_model"][census.COMPASS_R14]["draws_0_40_by_key"].update(
+            {REFUSED_KEY: []})),                                         # a refused key is never drawn
+        broken(lambda r: r["cells"][0]["by_compass_model"][census.COMPASS_R14]["draws_0_40_by_key"].pop(0)),
+        broken(lambda r: r["cells"][0]["by_compass_model"][census.COMPASS_R14].update(refused_keys=[12])),
+        broken(lambda r: r["cells"][0]["by_compass_model"][census.COMPASS_R14].update(refused_keys=[True])),
+        broken(lambda r: r["residuals"][3][census.COMPASS_R14][SET_3V].pop(census.REFUSED_SHARE_FIELD)),
+        broken(lambda r: r["residuals"][3][census.COMPASS_R14][SET_3V].update({census.REFUSED_SHARE_FIELD: 1.5})),
+        broken(lambda r: r["residuals"][4][census.COMPASS_R14][SET_4V].pop(census.REFUSED_SHARE_FIELD)),
         broken(lambda r: r.pop("candidates")),
         broken(lambda r: r.update(candidates={})),                      # present but not a list
         broken(lambda r: r.pop("ruled_metre_residuals")),
@@ -378,3 +404,142 @@ def check_validate_census_accepts_the_written_shape_and_rejects_malformed_ones(t
     for raw in faults:
         with pytest.raises(AssertionError):
             census.validate_census(raw, source="fixture")
+
+
+# --- the keyed draw census (#0481) ---------------------------------------------------------------------------------
+
+NARROW_2 = ((60, 61), (40, 41))              # no Bach final fits a two-semitone compass at any whole-octave seat
+NARROW_3 = ((60, 61), (50, 51), (40, 41))
+SMALL_2V = census.Cell(2, "major", (2, 2))   # the smallest drawable pools: a draw census costs (41 + pool) per key
+SMALL_3V = census.Cell(3, "major", (2, 2))
+
+
+def _compasses(voices: int) -> dict[str, tuple[tuple[int, int], ...]]:
+    reach = census.keyboard_reach()
+    return {m: census.rank_compasses(voices, reach, m) for m in census.COMPASS_MODELS}
+
+
+def check_the_draw_is_asked_with_the_checkers_body_compass_not_the_hand_seats() -> None:
+    """#0481: production's FinalCadenceRequest carries voice_layout.body_compasses -- the per-BODY range the
+    checker gates on, the keyboard's whole union for every voice -- so the census draws with that, never with
+    the per-hand seats the seating reads (which would drop finals production draws)."""
+    reach = census.keyboard_reach()
+    for voices in census.VOICE_COUNTS:
+        seats = census.rank_compasses(voices, reach, census.COMPASS_R14)
+        union = (min(lo for lo, _hi in seats), max(hi for _lo, hi in seats))
+        assert census.draw_compasses(voices) == (union,) * voices, voices
+        assert census.draw_compasses(voices) != seats, "the draw must not be asked with the hand seats"
+
+
+def check_key_closable_is_the_draw_s_walk_under_its_own_seat_predicate() -> None:
+    for cell, narrow in ((SMALL_2V, NARROW_2), (SMALL_3V, NARROW_3)):
+        seats = _compasses(cell.voices)[census.COMPASS_R14]
+        assert any(census.key_closable(cell, t, seats) for t in census.HOME_TONICS), cell.label
+        assert not any(census.key_closable(cell, t, narrow) for t in census.HOME_TONICS), cell.label
+    assert census.seat_is_shared(2) and not census.seat_is_shared(3) and not census.seat_is_shared(4)
+
+
+def check_a_key_with_no_seatable_final_is_a_key_refusal_and_is_never_drawn(monkeypatch: pytest.MonkeyPatch) -> None:
+    real_draw = census.draw_retrieved_final
+    calls: list[tuple[int, tuple[tuple[int, int], ...]]] = []
+
+    def spy(**request: object) -> RetrievedFinal:
+        calls.append((request["tonic_pc"], request["compasses"]))
+        return real_draw(**request)
+
+    monkeypatch.setattr(census, "draw_retrieved_final", spy)
+    compasses = {**_compasses(2), census.COMPASS_R14: NARROW_2}
+    draws = census.census_cell(SMALL_2V, _library(), compasses)
+    assert draws.drawable
+    assert draws.refused_keys(census.COMPASS_R14) == census.HOME_TONICS      # every key refused under the narrow seat
+    assert draws.drawn_keys(census.COMPASS_R14) == {}
+    assert all(c != NARROW_2 for _t, c in calls)                             # ... and never drawn there
+    head = draws.drawn_keys(census.COMPASS_HEAD)
+    assert head and {t for t, _c in calls} == set(head)
+    assert len(calls) == len(head) * (census.VARIANTS_SAMPLED + draws.pool)
+    # one key refused by the predicate alone: that key is recorded and never drawn, every other one is
+    real_closable = census.key_closable
+    monkeypatch.setattr(census, "key_closable", lambda cell, t, cs: t != REFUSED_KEY and real_closable(cell, t, cs))
+    calls.clear()
+    draws = census.census_cell(SMALL_2V, _library(), _compasses(2))
+    for model in census.COMPASS_MODELS:
+        assert REFUSED_KEY in draws.refused_keys(model) and REFUSED_KEY not in draws.drawn_keys(model)
+    assert REFUSED_KEY not in {t for t, _c in calls}
+    # both models give the 2-voice frame the same seats, so the cell is drawn once, not once per model
+    assert len(calls) == len(draws.drawn_keys(census.COMPASS_R14)) * (census.VARIANTS_SAMPLED + draws.pool)
+
+
+F7 = _final(_line((0, H, 76), (H, H, 74)), _line((0, H, 67), (H, H, 65)), _line((0, H, 48), (H, H, 47)),
+            tonic=2, bwv="7")
+F8 = _final(_line((0, H, 81), (H, H, 79)), _line((0, H, 72), (H, H, 71)), _line((0, H, 57), (H, H, 55)),
+            tonic=9, bwv="8")
+
+
+def _keyed(drawn: dict[int, census.KeyDraws]) -> dict[int, census.KeyDraws | None]:
+    return {t: drawn.get(t) for t in census.HOME_TONICS}
+
+
+def _hand_cell() -> census.CellDraws:
+    """R14: key 0 draws 7 (3 starts) and 8 (1), key 4 draws 8 (4); every other key refused. HEAD: key 0 only."""
+    r14 = _keyed({0: census.KeyDraws(sampled=(7, 7), starts={7: 3, 8: 1}),
+                  4: census.KeyDraws(sampled=(8,), starts={8: 4})})
+    head = _keyed({0: census.KeyDraws(sampled=(7,), starts={7: 4})})
+    return census.CellDraws(cell=census.Cell(3, "major", (4, 4)), drawable=True, pool=4,
+                            keys={census.COMPASS_R14: r14, census.COMPASS_HEAD: head}, finals={7: F7, 8: F8})
+
+
+TARGETS_3 = {"a": (72, 64, 48), "b": (69, 62, 46)}
+
+
+def _hand_seatings(draws: census.CellDraws) -> dict[int, list[census.Seating]]:
+    reach = census.keyboard_reach()
+    return census.seatings_for(draws, targets=TARGETS_3, reach=reach, models=census.hold_models(reach))
+
+
+def check_a_drawn_final_is_seated_only_at_its_own_key_s_delta_and_model() -> None:
+    draws = _hand_cell()
+    seatings = _hand_seatings(draws)
+    got = [(i, s.compass_model, s.tonic, s.target_set) for i, rows in seatings.items() for s in rows]
+    want = {(i, m, t, name) for m, t, i in ((census.COMPASS_R14, 0, 7), (census.COMPASS_R14, 0, 8),
+                                            (census.COMPASS_R14, 4, 8), (census.COMPASS_HEAD, 0, 7))
+            for name in TARGETS_3}
+    assert len(got) == len(want) and set(got) == want
+    for i, rows in seatings.items():
+        for s in rows:
+            assert s.delta == (s.tonic - draws.finals[i].source_tonic_pc) % nc.PITCH_CLASSES
+
+
+def check_a_cell_s_weights_sum_to_one_per_stratum_over_its_drawable_keys() -> None:
+    draws = _hand_cell()
+    rows = census.weighted_rows([draws], {draws.cell: _hand_seatings(draws)}, 3)
+    totals: dict[tuple[str, str], float] = {}
+    for s, w in rows:
+        totals[(s.compass_model, s.target_set)] = totals.get((s.compass_model, s.target_set), 0.0) + w
+        assert s.tonic not in draws.refused_keys(s.compass_model)          # a refused key takes no weight
+    assert set(totals) == {(m, n) for m in census.COMPASS_MODELS for n in TARGETS_3}
+    assert all(abs(total - 1.0) < 1e-12 for total in totals.values()), totals
+    # keys equal, finals by that key's share: key 0 gives 7 3/4 and 8 1/4, key 4 gives 8 all, each key half
+    r14_a = sorted(round(w, 12) for s, w in rows if s.compass_model == census.COMPASS_R14 and s.target_set == "a")
+    assert r14_a == [0.125, 0.375, 0.5]
+    assert census.refused_key_share([draws], 3, census.COMPASS_R14) == round(10 / 12, census.ROUND_PLACES)
+    assert census.refused_key_share([draws], 3, census.COMPASS_HEAD) == round(11 / 12, census.ROUND_PLACES)
+    # two cells: cells equal, so the stratum still sums to one and each cell's key-4 final takes half its .5
+    other = dataclasses.replace(draws, cell=census.Cell(3, "minor", (4, 4)))
+    both = census.weighted_rows([draws, other], {draws.cell: _hand_seatings(draws),
+                                                 other.cell: _hand_seatings(other)}, 3)
+    stratum = [(s, w) for s, w in both if (s.compass_model, s.target_set) == (census.COMPASS_R14, "a")]
+    assert abs(sum(w for _s, w in stratum) - 1.0) < 1e-12
+    assert sorted(round(w, 12) for s, w in stratum if s.tonic == 4) == [0.25, 0.25]
+
+
+def check_prior_agrees_reads_the_union_over_keys_under_the_r14_seats() -> None:
+    library = [{"bwv": str(i)} for i in range(9)]
+    draws = _hand_cell()
+    key = (3, "major", (4, 4))
+    both = census.cell_record(draws, library, {key: ("7", "8")})
+    assert both["prior_agrees"] is True                       # 7 only at key 0, 8 only at key 4: the union holds both
+    assert both["by_compass_model"][census.COMPASS_R14]["distinct_bwv_0_40_any_key"] == ["7", "8"]
+    assert both["by_compass_model"][census.COMPASS_R14]["refused_keys"] == [t for t in census.HOME_TONICS
+                                                                          if t not in (0, 4)]
+    assert census.cell_record(draws, library, {key: ("7",)})["prior_agrees"] is False   # HEAD's {7} is not read
+    assert census.cell_record(draws, library, {key: None})["prior_agrees"] is False     # drawable, prior refused

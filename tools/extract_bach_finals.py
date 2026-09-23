@@ -63,6 +63,14 @@ _NOTE_SQL = (
     "join tFile f on f.ID = mv.file "
     "where n.movement=? and n.Offset is not null "
     "order by n.Offset")
+# The movements the vocabulary is mined FROM: every `is_final` cadence of a keyed movement with at
+# least two actuators. Stated once, because a reader resolving an entry back to its live source
+# (`nvoice_finals_census.resolve_entry`) must search exactly this population and no wider -- a
+# keyed movement outside it was never read, and may not even carry a bar grid.
+FINAL_SOURCES_SQL: str = (
+    "select c.movement, m.catalog_number, m.key, m.actuators "
+    "from tCadence c join vMovement m on m.ID = c.movement "
+    "where c.is_final = 1 and m.key is not null and m.actuators >= 2")
 # Fewer notes than this is a fragment, not a cadence: the outer frame needs two lines to read.
 _MIN_MOVEMENT_NOTES: int = 4
 _ONSET_TICK: int = 4    # the onset_tick column's position in _NOTE_SQL's row
@@ -185,11 +193,7 @@ def extract(db: Path) -> list[dict]:
     The movement's stored `time_num`/`time_den` is NOT read: a movement that changes metre has no
     single bar length, so the metre is the WINDOW's and comes from the bar grid with it (#0525)."""
     conn: Connection = connect(str(db))
-    finals = list(conn.execute(
-        "select c.movement, m.catalog_number, m.key, m.actuators "
-        "from tCadence c join vMovement m on m.ID = c.movement "
-        "where c.is_final = 1 and m.key is not null and m.actuators >= 2 "
-        "order by m.catalog_number"))
+    finals = list(conn.execute(f"{FINAL_SOURCES_SQL} order by m.catalog_number"))
     library: list[dict] = []
     illegal: int = 0
     unarrived: list[str] = []
