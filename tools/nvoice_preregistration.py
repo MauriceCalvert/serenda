@@ -30,6 +30,11 @@ import yaml
 REGISTRATION_FILE = "preregistration.yaml"
 SCHEMA_KEY = "schema"
 VERSION_KEY = "version"
+# The verdict tokens `band_verdict` writes, and the float slack it grants a bound: a share is staged to a few
+# places, so a value this close to a bound is inside it. The ONE home of the band rule: `mine_texture_grammar`
+# and `mine_register_frame_ranks` judge their bands through it too.
+IN_BAND, OUT_OF_BAND = "yes", "no"
+BAND_SLACK = 1e-9
 
 
 def read(directory: Path, *, schema: str, version: int, keys: Sequence[str],
@@ -101,6 +106,39 @@ def bound(row: Mapping[str, object], key: str, *, where: str) -> float | None:
     assert got is None or (isinstance(got, (int, float)) and not isinstance(got, bool)), (
         f"{where}: `{key}` must be a number or null (a one-sided band), got {got!r}")
     return None if got is None else float(got)
+
+
+def integer(row: Mapping[str, object], key: str, *, where: str) -> int:
+    """A count or a seed. Never a bool (`true` is an int in python) and never a float (`3.0` is a typo
+    for a seed, and `number` would read it)."""
+    got = row[key]
+    assert isinstance(got, int) and not isinstance(got, bool), f"{where}: `{key}` must be an integer, got {got!r}"
+    return got
+
+
+def integers(row: Mapping[str, object], key: str, *, where: str, empty: bool = False) -> tuple[int, ...]:
+    """A list of DISTINCT integers (a seed list), in the file's order. Empty only where the caller says a
+    registration may name none (`empty`); a repeat is a typo for another seed, never a weight."""
+    got = row[key]
+    assert isinstance(got, list) and (empty or got), (
+        f"{where}: `{key}` must be a {'' if empty else 'non-empty '}list, got {got!r}")
+    bad = [v for v in got if not isinstance(v, int) or isinstance(v, bool)]
+    assert not bad and len(set(got)) == len(got), f"{where}: `{key}` must list distinct integers, got {got!r}"
+    return tuple(got)
+
+
+def band_verdict(value: float | None, low: float | None, high: float | None) -> str:
+    """Whether a measured value lies inside its PRE-REGISTERED band -- never the other way round. `None` on
+    one side is the ONE-SIDED band the design writes; a band with neither side is no band (a `no_prior` item
+    is quoted, not judged). An unmeasured value (None) is not in any band."""
+    assert low is not None or high is not None, "band_verdict: a band needs at least one bound; quote a no-prior item instead"
+    assert low is None or high is None or low <= high, f"band_verdict: band [{low}, {high}] is empty"
+    assert value is None or (isinstance(value, (int, float)) and not isinstance(value, bool)), (
+        f"band_verdict: {value!r} is not a measured number")
+    if value is None:
+        return OUT_OF_BAND
+    inside = (low is None or value >= low - BAND_SLACK) and (high is None or value <= high + BAND_SLACK)
+    return IN_BAND if inside else OUT_OF_BAND
 
 
 def text(row: Mapping[str, object], key: str, *, where: str) -> str:

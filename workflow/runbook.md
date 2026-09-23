@@ -522,6 +522,24 @@ the floor's measurements (the ruler battery on canonical.db, and all four rules 
 
 ---
 
+## 6a2. The N-voice prelude S0 plan census (N=2)
+
+A MEASUREMENT over HEAD's plan data, never a gate (`docs/Tier3_Design/prelude_voices.md` §10 S0). It
+builds each plan of `data/mined/nvoice/plan_census_2v/plan_population.yaml` once, by a tools-side mirror of
+`compose`'s plan prefix (no render), measures items (i)-(viii) and re-stages every artefact of that folder.
+It reads the registration beside it first and refuses one it does not implement; it refuses to run on a
+dirty draw path (`src/`, `data/`). About two minutes for the 82 plans:
+
+```bash
+.venv/Scripts/python.exe tools/census_nvoice_plans.py
+```
+
+Exit 0 always; the verdicts are `predictions.yaml`, the refused plans `negative_results.yaml`. `--topic
+<dir>` (under `data/` or `output/`) runs a copy of the registration and population instead. Re-prove the
+plan mirror (plan-equal to a real compose, one seed per genre) whenever compose's plan prefix changes.
+
+---
+
 ## 6b. Compose on YOUR OWN subject (import a `.mid`)
 
 Write a subject in your notation program, export it as a single unaccompanied line, and the DCP

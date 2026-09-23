@@ -60,7 +60,11 @@ escape row per RULING -- R10(a) {4/4} and R10(b) {4/4, 3/4} at three voices, S5 
 same weighting as the pooled row (cells equal, finals by draw share, transpositions equal).
 
 CODE STATE: the dirty check covers the REAL import closure (every repo file `sys.modules` was loaded from
-after the build), not a hand-listed prefix set, plus the data directories the draw path reads.
+after the build), not a hand-listed prefix set, plus the data directories the draw path reads. The check
+itself lives in `nvoice_code_state` (moved there so the plan census shares it); this census passes it its
+own scan roots, `CODE_SCAN_ROOTS` and `DRAW_PATH_DATA`. Since the move, an untracked folder under them is
+listed FILE BY FILE in the `dirty_*` lists (git's default named the folder alone, which no import-closure
+file could match), so an untracked module the draw imports is now caught.
 
 IDS (#0484): `bach_finals.json` stores its own corpus generation's `movement_id` (it orders the walk). It is
 never joined against the live corpus. A drawn final is matched to its vocabulary entry by content, and an entry
@@ -93,7 +97,6 @@ import argparse
 import dataclasses
 import hashlib
 import sqlite3
-import subprocess
 import sys
 from collections import Counter
 from dataclasses import dataclass
@@ -106,6 +109,7 @@ import yaml
 import nvoice_corpus as nc
 import nvoice_preregistration as pre
 import register_frame_ranks_load as rank_frame_load
+from nvoice_code_state import REPO, code_state
 from analysis.io.paths import mined_dir
 from brief.brief_resolver_metre import metre_palette
 from cadence.cadence_retrieval import _library, _outer_frame_pool, _voices_frac, draw_retrieved_final
@@ -124,7 +128,6 @@ from playability.playability_vertical_veto import body_can_hold
 SCHEMA = "nvoice_finals_census/2"
 TOPIC = "finals_census"
 CENSUS_FILE = "finals_census.yaml"
-REPO = Path(__file__).resolve().parents[1]
 GENRES_DIR = REPO / "data" / "genres"
 GENRE_KEYS = ("metre", "schedule_type", "register_slice")
 # The data trees the draw path READS, whose files carry no module, so every dirty file under them is reported.
@@ -132,9 +135,6 @@ GENRE_KEYS = ("metre", "schedule_type", "register_slice")
 # its own corpus stamp, which dates it exactly where a dirty flag would only say "changed".)
 DRAW_PATH_DATA = ("data/cadences", "data/genres", "data/instruments")
 CODE_SCAN_ROOTS = ("src", "tools")   # scanned, then intersected with the real import closure (`code_state`)
-DIRTY_SCAN_ROOTS = CODE_SCAN_ROOTS + DRAW_PATH_DATA
-PORCELAIN_RENAME = " -> "        # `git status --porcelain` spells a rename "XY old -> new"
-PORCELAIN_PATH_AT = 3            # ... and the path starts after the two status letters and one space
 REGISTER_FRAME_FILE = "register_frame.yaml"
 
 SUBDIVISION = Fraction(1, 16)
@@ -826,47 +826,6 @@ def _holdable_somewhere(c: Mapping[str, Any]) -> bool:
                for model in c["by_compass_model_and_target_set"].values() for ts in model.values())
 
 
-def import_closure() -> list[str]:
-    """Every repo file the loaded modules were imported from, repo-relative POSIX. This is the REAL draw path:
-    a hand-listed package prefix set misses whatever the draw imports transitively (src/theory, src/register,
-    src/realizer are all in it), and an uncommitted file there changes the numbers this report states."""
-    out: set[str] = set()
-    for module in list(sys.modules.values()):
-        raw = getattr(module, "__file__", None)
-        resolved = None if raw is None else Path(raw).resolve()
-        if resolved is not None and resolved.is_relative_to(REPO):
-            out.add(resolved.relative_to(REPO).as_posix())
-    return sorted(out)
-
-
-def porcelain_paths(lines: Sequence[str]) -> list[str]:
-    """The repo-relative paths `git status --porcelain` named. A rename states `old -> new`: the NEW path is
-    the working-tree file, and a quoted path (a space or a non-ASCII byte in it) is unquoted."""
-    out: list[str] = []
-    for line in lines:
-        assert len(line) > PORCELAIN_PATH_AT, f"porcelain_paths: {line!r} is not a `git status --porcelain` line"
-        path = line[PORCELAIN_PATH_AT:]
-        path = path.split(PORCELAIN_RENAME)[-1] if PORCELAIN_RENAME in path else path
-        out.append(path[1:-1] if path.startswith('"') and path.endswith('"') else path)
-    return out
-
-
-def code_state() -> dict[str, object]:
-    """HEAD, and every uncommitted file the census's own draw path reads: the intersection of the live import
-    closure with the dirty working tree, plus the dirty files of the data trees the draw path reads."""
-    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True,
-                          check=True).stdout.strip()
-    dirty = porcelain_paths(subprocess.run(["git", "status", "--porcelain", "--", *DIRTY_SCAN_ROOTS], cwd=REPO,
-                                           capture_output=True, text=True, check=True).stdout.splitlines())
-    closure = import_closure()
-    code = sorted(set(dirty) & set(closure))
-    data = sorted(p for p in dirty if p.startswith(DRAW_PATH_DATA))
-    return {"head": head, "import_closure_files": len(closure),
-            "import_closure_scan_roots": list(DIRTY_SCAN_ROOTS),
-            "dirty_draw_path_files": sorted(set(code) | set(data)),
-            "dirty_import_closure_files": code, "dirty_draw_path_data_files": data}
-
-
 def source_agreement(residuals: Mapping[int, Mapping[str, Mapping[str, Any]]],
                      ruled: Mapping[str, Mapping[str, Any]], sources: Mapping[int, Sequence[str]]) -> dict[str, object]:
     """Whether the two target sources state the SAME row, read off the rows themselves (sec 3.4's caveat claims
@@ -1067,7 +1026,7 @@ def main(argv: Sequence[str]) -> int:
     args = parser.parse_args(argv)
     conn = nc.open_ro(args.db)
     report, populations = build(conn, genre=args.genre, expected=parse_metres(args.expect_palette))
-    report["code"] = code_state()
+    report["code"] = code_state(code_roots=CODE_SCAN_ROOTS, data_roots=DRAW_PATH_DATA)
     vocabulary = Path(CADENCE_BACH_FINALS_PATH)
     report["vocabulary"] = {"path": vocabulary.relative_to(REPO).as_posix(), "count": len(_library()),
                             "sha256": hashlib.sha256(vocabulary.read_bytes()).hexdigest()}

@@ -149,6 +149,49 @@ def check_a_named_file_other_than_the_registration_is_read(tmp_path) -> None:
     assert body["count"] == 2
 
 
+def check_an_integer_is_neither_a_bool_nor_a_float(tmp_path) -> None:
+    body = _read(tmp_path)
+    assert pre.integer(body, "count", where="x") == 2
+    for bad in ("count: true", "count: 2.0", "count: '2'"):
+        with pytest.raises(AssertionError, match="must be an integer"):
+            pre.integer(_read(tmp_path, GOOD.replace("count: 2", bad)), "count", where="x")
+
+
+# --- the band verdict: the verdict follows the REGISTRATION, and nothing else ---------------------------
+
+def _verdict(tmp_path: Path, text: str, value: float | None) -> str:
+    band = _read(tmp_path, text)["band"]
+    return pre.band_verdict(value, pre.bound(band, "low", where="x"), pre.bound(band, "high", where="x"))
+
+
+def check_the_verdict_flips_when_the_registered_band_is_edited(tmp_path) -> None:
+    """The same measured value, two registrations: the band is data, so editing it (and only that) flips
+    the verdict. GOOD's band is the one-sided `>= 0.1`."""
+    assert _verdict(tmp_path, GOOD, 0.3) == pre.IN_BAND
+    assert _verdict(tmp_path, GOOD.replace("high: null", "high: 0.2"), 0.3) == pre.OUT_OF_BAND
+    assert _verdict(tmp_path, GOOD.replace("low: 0.1", "low: 0.35"), 0.3) == pre.OUT_OF_BAND
+
+
+def check_the_verdict_grants_the_slack_and_no_more() -> None:
+    """The rule `mine_texture_grammar._band` executes: a bound is inclusive to within BAND_SLACK."""
+    assert pre.band_verdict(0.05 + pre.BAND_SLACK / 2, None, 0.05) == pre.IN_BAND
+    assert pre.band_verdict(0.05 + pre.BAND_SLACK * 2, None, 0.05) == pre.OUT_OF_BAND
+    assert pre.band_verdict(1 - pre.BAND_SLACK / 2, 1, None) == pre.IN_BAND
+    assert pre.band_verdict(0, None, 0) == pre.IN_BAND, "a zero band admits zero"
+    assert pre.band_verdict(None, 0.3, 0.38) == pre.OUT_OF_BAND, "an unmeasured value is in no band"
+
+
+def check_a_band_the_verdict_cannot_judge_is_refused() -> None:
+    with pytest.raises(AssertionError, match="needs at least one bound"):
+        pre.band_verdict(0.3, None, None)
+    with pytest.raises(AssertionError, match="is empty"):
+        pre.band_verdict(0.3, 0.4, 0.2)
+    with pytest.raises(AssertionError, match="is not a measured number"):
+        pre.band_verdict(True, 0.0, 1.0)
+    with pytest.raises(AssertionError, match="is not a measured number"):
+        pre.band_verdict("0.3", 0.0, 1.0)
+
+
 # --- the LIVE registrations, read through the tools' own key lists ------------------------------------
 
 def check_every_staged_registration_loads_through_its_own_tool() -> None:
@@ -170,9 +213,19 @@ def check_every_staged_registration_loads_through_its_own_tool() -> None:
         fr.registration(2).dock_band
 
     # THE BANDS ARE DATA (#0524): the verdict follows the registration and nothing else.
-    assert tg._band(0.34, two.bands["pooled_change"]) == tg.YES
-    assert tg._band(0.34, (0.35, 0.40, ".35-.40")) == tg.NO
-    assert tg._band(0.02, three.bands["palette_middle_T"]) == tg.YES, "a null low is a one-sided band"
+    assert tg._band(0.34, two.bands["pooled_change"]) == pre.IN_BAND
+    assert tg._band(0.34, (0.35, 0.40, ".35-.40")) == pre.OUT_OF_BAND
+    assert tg._band(0.02, three.bands["palette_middle_T"]) == pre.IN_BAND, "a null low is a one-sided band"
+
+    # The S0 N=2 PLAN census: its registration reads through the CLI's own reader (every definition token one
+    # the census implements), and its live population builds every seed that registration speaks for.
+    import census_nvoice_plans as cnp  # noqa: E402
+    from nvoice_plan_population_load import load_plan_population  # noqa: E402
+    plans = cnp.registration(cnp.DEFAULT_TOPIC)
+    cnp.check_population(plans, load_plan_population(cnp.DEFAULT_TOPIC), where="live population")
+    assert set(plans.bands) == set(cnp.BANDS) and set(plans.no_prior) == set(cnp.NO_PRIOR_KEYS)
+    assert plans.trade_referent["q10"] <= plans.trade_referent["median"] <= plans.trade_referent["q90"]
+    assert plans.p4_approved is None, "P4 is unheard (R10): its referent row reads 'pending P4' until it is"
 
     assert sorted(sq.preregistered(sq.TOPIC)) == ["E1", "E2", "E3", "E4", "E5"]
     prior = fc.prior_sec_3_4()

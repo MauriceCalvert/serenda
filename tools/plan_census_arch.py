@@ -1,0 +1,181 @@
+"""plan_census_arch -- census item (vi): prelude_arch's bass-led SPIN seats, and its diminished SPIN bars.
+
+prelude_voices.md sec 10 S0, N=2 census (vi): "prelude_arch: per bass-led SPIN bar, the legacy seat (at or below
+76) vs the root seat nearest 76 (the S1.1a list); the count of vii-diminished SPIN bars (the S1.1b quality list)".
+Build plan sec 3 (vi). It applies to every plan whose model IS a `PreludeArchModel` (no genre literal); every
+other plan gives no row, and an arch plan the engine refused gives a row that says so and nothing else.
+
+THE PHASES are re-derived by HEAD's own `_phase_spans`, called as `PreludeArchModel.build_spans` calls it (the
+home key; the body end = the piece total less the final cadence's bars), and PROVED against the plan: the phase
+layout's (start_bar, bars, lead_role) must be the plan's figuration spans one for one (`spin_segments`, an
+ASSERT -- otherwise the labels would be read off spans the plan does not have). The measurements read the PLAN's
+own specs for the SPIN phases (the stamped register targets, the drawn cell), never the unstamped phase specs.
+
+PER BASS-LED SPIN BAR (the genre's bar clock: one chord window per bar, asserted). The walk voice's home is
+`walk_target + BASS_LED_SUPPORT_LIFT` (76, the home the register DP anchors a bass-led walk at):
+  legacy_seat       the render's own support seat, `_bar_bases`' support root in MIDI -- the legacy target,
+                    because the genre stamps no walk seat (asserted: a stamped one means S1.1a has landed and this
+                    item would be measuring a regime that is gone);
+  nearest76_dp      the seat nearest the home among `voice_candidates` at the DP's figuration reach
+                    (`_DEFAULT_REACH`): the set S1.1a's DP chooses from (R8: the move flag reads this set);
+  nearest76_render  the same over the render's own seat set (`octave_seats` at offset 0 in the walk's compass);
+  moves             legacy_seat != nearest76_dp.
+A tie goes to the LOWER seat, the rule `_find_octave` and `_support_octave` break theirs by.
+
+PER SPIN BAR (either lead): the slot's quality by `identify_quality`, counted when its template contains the
+diminished triad (diminished, halfdim7, dim7 -- read off QUALITY_TEMPLATES, never typed). The degree is REPORTED,
+never filtered on: degree 7 alone is wrong (a natural 7 in minor is not diminished unless the grid raises it), and
+a diminished chord on another degree is listed with its degree, so S1.1b's reporter settles its own list (the
+design disagrees on that list's source, :1902 vs :1408).
+
+PRIVATE CROSS-MODULE READS, into src/ this S0 stage may not edit (promotion owed, with the exact site):
+`composition_model.prelude_arch._phase_spans` (and its "SPIN" label, a literal there with no constant to import),
+`realizer.spun_seat._bar_bases`, `register.skeleton._root_degree_in_frame`,
+`planner.register_script_costs._DEFAULT_REACH`. Each IS the engine's own rule; restating one would be the worse
+defect.
+"""
+from __future__ import annotations
+
+from collections import Counter
+from typing import Mapping, Sequence
+
+from common import voice_layout
+from common.constants import BASS_LED_SUPPORT_LIFT
+from common.domain import FigurationSpec, FormalPlan, HarmonicSlot, Scoring
+from composition_model.prelude_arch import PreludeArchModel, _phase_spans
+from nvoice_plan_read import DONE, Item, PlanRead
+from nvoice_preregistration import integer
+from planner.register_script_costs import _DEFAULT_REACH, voice_candidates
+from realizer.realize_window import bar_windows
+from realizer.spun_seat import _bar_bases
+from register.seat_window import cell_reach
+from register.skeleton import _root_degree_in_frame, key_pos_midi, octave_seats
+from register.span_frame import span_roles
+from theory.chord_spelling import QUALITY_OFFSETS, QUALITY_TEMPLATES, identify_quality
+
+ARTEFACT = "arch_bass_seats.yaml"
+SPIN = "SPIN"   # `_phase_spans`' label for a SPIN span
+# The seat sets the rows report, as preregistration `definitions.arch_nearest_set` names them (R8).
+ARCH_NEAREST_SETS: tuple[str, ...] = ("dp_candidates", "render_set")
+DIMINISHED_QUALITIES: tuple[str, ...] = tuple(
+    name for name, offsets in QUALITY_TEMPLATES if QUALITY_OFFSETS["diminished"] <= offsets)
+
+
+def spin_segments(*, phases: Sequence[tuple[str, FigurationSpec]],
+                  figurations: Sequence[FigurationSpec]) -> list[FigurationSpec]:
+    """The PLAN's specs for the SPIN phases, once the phase layout is proved to be the plan's spans."""
+    planned = {(fg.start_bar, fg.bars, fg.lead_role): fg for fg in figurations}
+    layout = sorted((fg.start_bar, fg.bars, fg.lead_role) for _label, fg in phases)
+    assert len(planned) == len(figurations) and layout == sorted(planned), (
+        f"plan_census_arch: the phase layout {layout} is not the plan's figuration spans "
+        f"{sorted((fg.start_bar, fg.bars, fg.lead_role) for fg in figurations)} -- _phase_spans no longer "
+        f"builds this plan's spans, so its phase labels cannot be read off them")
+    return [planned[(fg.start_bar, fg.bars, fg.lead_role)] for label, fg in phases if label == SPIN]
+
+
+def _bars(spec: FigurationSpec) -> range:
+    return range(spec.start_bar, spec.start_bar + spec.bars)
+
+
+def _slot(*, plan: FormalPlan, bar: int) -> HarmonicSlot:
+    windows = bar_windows(bar=bar, bar_length=plan.bar_length, grid=plan.harmonic_grid)
+    assert len(windows) == 1, (
+        f"plan_census_arch: SPIN bar {bar} has {len(windows)} chord windows; item (vi) reads the genre's bar "
+        f"clock, one window per bar. A split SPIN bar means the arch's harmonic rhythm changed: re-read the design")
+    return windows[0].slot
+
+
+def _nearest(seats: Sequence[int], home: int) -> int:
+    return min(seats, key=lambda midi: (abs(midi - home), midi))
+
+
+def bass_seat_row(*, spec: FigurationSpec, bar: int, slot: HarmonicSlot, scoring: Scoring) -> dict[str, object]:
+    """One bass-led SPIN bar: the legacy render seat against the seat nearest the walk's home in each set."""
+    roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
+    assert not roles.fig_is_upper and spec.spun_cell is not None, (
+        f"plan_census_arch: bar {bar} is not a bass-led spun bar (fig_is_upper {roles.fig_is_upper}, "
+        f"cell drawn {spec.spun_cell is not None})")
+    stamped = spec.gait_variant.walk_targets if spec.gait_variant is not None else ()
+    assert not stamped, (
+        f"plan_census_arch: bar {bar} carries {len(stamped)} stamped walk seats, so the render no longer seats "
+        f"it on the legacy target: S1.1a has landed and item (vi) measures a regime that is gone")
+    up, down = cell_reach(spec.spun_cell.intervals)
+    sup_inst = scoring.assignments[roles.walk_voice]
+    _fig, sup_base = _bar_bases(slot=slot, spec=spec, bar=bar, roles=roles, frame_key=spec.from_key,
+                                fig_inst=scoring.assignments[roles.fig_voice], sup_inst=sup_inst, up=up, down=down)
+    degree = _root_degree_in_frame(slot=slot, frame_key=spec.from_key)
+    home = roles.walk_target + BASS_LED_SUPPORT_LIFT
+    dp = voice_candidates(voice=roles.walk_voice, home_centre=float(home), reach=_DEFAULT_REACH,
+                          frame_key=spec.from_key, scoring=scoring, root_degree=degree)[0]
+    render = [midi for _octave, midi in octave_seats(
+        degree, spec.from_key, 0, sup_inst.sounding_low, sup_inst.sounding_high)]
+    legacy, nearest_dp = key_pos_midi(spec.from_key)(sup_base), _nearest(dp, home)
+    return {"bar": bar, "degree": degree, "home": home, "legacy_seat": legacy, "nearest76_dp": nearest_dp,
+            "nearest76_render": _nearest(render, home), "moves": legacy != nearest_dp}
+
+
+def dim_bar(*, spec: FigurationSpec, bar: int, slot: HarmonicSlot) -> dict[str, object] | None:
+    """The bar's diminished-family quality and degree, or None when the slot is not diminished."""
+    quality = identify_quality(root_pc=slot.root_pc, pcs=slot.chord_pcs)
+    if quality not in DIMINISHED_QUALITIES:
+        return None
+    return {"bar": bar, "degree": _root_degree_in_frame(slot=slot, frame_key=spec.from_key), "quality": quality}
+
+
+def measure(read: PlanRead) -> list[dict[str, object]]:
+    """One row per prelude_arch plan: its SPIN segments, bass-led seats and diminished SPIN bars."""
+    if not isinstance(read.model, PreludeArchModel):
+        return []
+    if read.stage_reached != DONE:
+        return [{"genre": read.genre, "seed": read.seed, "stage_reached": read.stage_reached}]
+    brief, plan, scoring = read.brief, read.plan, read.scoring
+    assert brief is not None and plan is not None and scoring is not None and plan.cadences, (
+        f"plan_census_arch: {read.genre} seed {read.seed} reached {DONE} without a brief, a plan with its final "
+        f"cadence (the phases end where it starts) and a scoring")
+    spin = spin_segments(phases=_phase_spans(home_key=brief.home_key,
+                                             body_end=plan.total_bars - plan.cadences[-1].bars),
+                         figurations=plan.figurations)
+    layout = voice_layout.from_scoring(scoring=scoring)
+    bass = [spec for spec in spin if not span_roles(spec=spec, layout=layout).fig_is_upper]
+    seats = [bass_seat_row(spec=spec, bar=bar, slot=_slot(plan=plan, bar=bar), scoring=scoring)
+             for spec in bass for bar in _bars(spec)]
+    dims = [row for spec in spin for bar in _bars(spec)
+            if (row := dim_bar(spec=spec, bar=bar, slot=_slot(plan=plan, bar=bar))) is not None]
+    return [{"genre": read.genre, "seed": read.seed, "stage_reached": DONE, "key": brief.home_key,
+             "metre": f"{brief.metre[0]}/{brief.metre[1]}",
+             "spin_segments": [{"start": s.start_bar, "bars": s.bars, "lead_role": s.lead_role} for s in spin],
+             "has_bass_led_spin": bool(bass), "bars": seats,
+             "octave_moves": sum(1 for row in seats if row["moves"]), "vii_dim_bars": dims, "vii_dim_count": len(dims)}]
+
+
+def _bass_led(row: Mapping[str, object]) -> bool:
+    got = row["has_bass_led_spin"]
+    assert isinstance(got, bool), f"{ARTEFACT}: seed {row['seed']} has_bass_led_spin is {got!r}, not a bool"
+    return got
+
+
+def _dim_bars(row: Mapping[str, object]) -> list[Mapping[str, object]]:
+    got = row["vii_dim_bars"]
+    assert isinstance(got, list), f"{ARTEFACT}: seed {row['seed']} vii_dim_bars is {got!r}, not a list"
+    return got
+
+
+def summarise(rows: Sequence[Mapping[str, object]]) -> dict[str, object]:
+    """Per seed, and the value `bands.arch_octave_moves_per_seed` binds: the FEWEST moves on a seed with a
+    bass-led SPIN segment (`min_octave_moves`; None when no seed has one)."""
+    done = [row for row in rows if row["stage_reached"] == DONE]
+    by_seed = {integer(row, "seed", where=ARTEFACT): {
+        "has_bass_led_spin": _bass_led(row), "octave_moves": integer(row, "octave_moves", where=ARTEFACT),
+        "vii_dim_count": integer(row, "vii_dim_count", where=ARTEFACT)} for row in done}
+    assert len(by_seed) == len(done), (
+        f"{ARTEFACT}: two measured prelude_arch rows share a seed, and by_seed is keyed by the seed alone")
+    moves ={seed: cell["octave_moves"] for seed, cell in by_seed.items() if cell["has_bass_led_spin"]}
+    degrees = Counter(integer(bar, "degree", where=ARTEFACT) for row in done for bar in _dim_bars(row))
+    return {"plans": len(rows), "refused_seeds": [row["seed"] for row in rows if row["stage_reached"] != DONE],
+            "seeds_with_bass_led_spin": len(moves), "min_octave_moves": min(moves.values(), default=None),
+            "seeds_without_move": [seed for seed, count in moves.items() if count == 0],
+            "octave_moves": sum(moves.values()), "vii_dim_count": sum(len(_dim_bars(row)) for row in done),
+            "vii_dim_by_degree": dict(sorted(degrees.items())), "by_seed": by_seed}
+
+
+ITEMS: tuple[Item, ...] = (Item(artefact=ARTEFACT, measure=measure, summarise=summarise),)

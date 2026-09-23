@@ -273,13 +273,6 @@ def check_stamp_record_reads_both_loaders_spellings_and_refuses_an_undated_stamp
             census.stamp_record(bad, source="fixture")
 
 
-def check_porcelain_paths_reads_renames_and_quoted_paths() -> None:
-    assert census.porcelain_paths([" M src/a.py", "?? tools/b.py", "R  src/old.py -> src/new.py",
-                                   ' M "src/a b.py"']) == ["src/a.py", "tools/b.py", "src/new.py", "src/a b.py"]
-    with pytest.raises(AssertionError):
-        census.porcelain_paths([" M "])
-
-
 def check_holdable_somewhere_reads_the_seat_invariant_span_model() -> None:
     def candidate(unranged: float, ranged: float) -> dict:
         shares = {census.HOLD_R8: ranged, census.HOLD_UNRANGED: unranged, census.HOLD_FILE: 0.0}

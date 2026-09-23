@@ -807,7 +807,7 @@ def schema_comparison(frames: Sequence[PieceFrame], names: Sequence[str]) -> dic
 
 def _band(measure: str, value: object, band: str, ok: bool | None) -> dict[str, object]:
     return {"measure": measure, "value": value, "predicted_band": band,
-            "in_band": "no prediction" if ok is None else ("yes" if ok else "no")}
+            "in_band": "no prediction" if ok is None else (pre.IN_BAND if ok else pre.OUT_OF_BAND)}
 
 
 def _share_text(share: float) -> str:

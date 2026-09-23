@@ -1,0 +1,17 @@
+# THE PLANS the S0 N=2 census builds: `docs/Tier3_Design/prelude_voices.md` sec 10 S0 ("over prelude seeds
+# 1-24 ..., toccata 1-8, prelude_arch 1000-1024 and invention 1000-1024").
+#
+# AUTHORED INPUT, read by `tools/nvoice_plan_population_load.py` and never written by the census. It is not a
+# corpus population, so it does not belong in `data/selection/` (which holds corpus movements only); it follows
+# the `finals_census/prior_sec_3_4.yaml` precedent of a topic-local descriptor with its own schema.
+#
+# `seeds` is the inclusive range first..last. `home_key: null` = the SEED-DRAWN key
+# (`src/brief/brief_resolver_journey.py` `_resolve_home_key`), the "default keys" sec 5.5 composes the S1
+# seeds at; a forced key is a key name (`C`, `Am`), never `auto` and never empty.
+schema: nvoice_plan_population
+version: 1
+plans:
+- {genre: prelude,         seeds: {first: 1,    last: 24},   home_key: null}
+- {genre: toccata_prelude, seeds: {first: 1,    last: 8},    home_key: null}
+- {genre: prelude_arch,    seeds: {first: 1000, last: 1024}, home_key: null}
+- {genre: invention,       seeds: {first: 1000, last: 1024}, home_key: null}

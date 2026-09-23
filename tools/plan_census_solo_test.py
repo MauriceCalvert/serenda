@@ -1,0 +1,145 @@
+"""tools/plan_census_solo: census item (iii) -- solo blocks, the dropped voice's seats and the re-entry reach.
+
+No compose: plans are hand-built (dto_builders) with the walk seats `attach_register_plan` would stamp, and
+the named and device bar sets are handed in, as `measure` hands in HEAD's `solo_bars` and the proved device
+blocks. Falsifiers (E007): a solo or spun neighbour bar with no walk seat, a block that drops two voices, a
+bar in no span and no cadence, overlapping spans, a bar that is not 1-based and a duplicate summary row are
+each REFUSED; a named or built solo bar the render does not drop is RECORDED, never asserted.
+"""
+from __future__ import annotations
+
+import sys
+from dataclasses import replace
+from fractions import Fraction
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import plan_census_solo as solo  # noqa: E402
+from nvoice_plan_read import DONE, PlanRead  # noqa: E402
+from common.domain import FormalPlan, GestureCell  # noqa: E402
+from common.testing.dto_builders import (  # noqa: E402
+    a_brief, a_cadence_spec, a_figuration_spec, a_plan, a_scoring, a_variant)
+from composition_model import get_model  # noqa: E402
+
+S, B = "soprano", "bass"
+TOP, BASS = 0, 1   # a_scoring's layout: voice 0 is the top seat, voice 1 the bass
+CELL = GestureCell(intervals=(2, -1), durations=(Fraction(1, 8),) * 3)
+TOTAL = 12         # body bars 1-10, the close's cadence 11-12
+WT = (50, 52, 55, 57, 48, 60, 62, 72, 45, 47, 0, 0)   # the walk's DP seat per bar; the cadence has none
+# (start, bars, lead_role, spun): solos at 3-4 (between soprano-led spans) and 9-10 (after a bass-led bar)
+RUNS = ((1, 2, S, True), (3, 2, S, True), (5, 1, S, True), (6, 2, S, False), (8, 1, B, True), (9, 2, S, True))
+
+
+def _plan(runs: tuple[tuple[int, int, str, bool], ...] = RUNS, targets: tuple[int, ...] = WT) -> FormalPlan:
+    variant = replace(a_variant(), walk_targets=targets)
+    spans = [a_figuration_spec(start_bar=start, bars=bars, lead_role=role, gait_variant=variant)
+             for start, bars, role, _spun in runs]
+    return a_plan(genre="prelude", total_bars=TOTAL, entries=[], cadences=[a_cadence_spec(bar=TOTAL, bars=2)],
+                  figurations=[replace(f, spun_cell=CELL) if run[3] else f for f, run in zip(spans, runs)])
+
+
+def _row(*, named: set[int], device: set[int], seed: int = 1, plan: FormalPlan | None = None) -> dict[str, object]:
+    row = solo.solo_row(plan=_plan() if plan is None else plan, scoring=a_scoring(), named=named, device=device)
+    return {"genre": "prelude", "seed": seed, "key": "C", "lead_role": S, **row}
+
+
+def check_solo_bars_group_into_contiguous_blocks() -> None:
+    assert solo.solo_blocks({9, 3, 4, 10, 12}) == [(3, 4), (9, 10), (12, 12)]
+    assert solo.solo_blocks([]) == []
+    with pytest.raises(AssertionError, match="1-based"):
+        solo.solo_blocks({0, 1})
+
+
+def check_the_reach_is_the_dropped_walk_seat_leap_across_the_solo() -> None:
+    row = _row(named={3, 4, 9, 10}, device={3, 4, 9, 10})
+    assert row["blocks"][0] == {
+        "start": 3, "end": 4, "bars": 2, "dropped_voice": BASS, "seats_inside": [55, 57],
+        "seat_before": {"bar": 2, "voice": BASS, "midi": 52}, "before_reason": None,
+        "seat_after": {"bar": 5, "voice": BASS, "midi": 48}, "after_reason": None,
+        "reentry_reach": 4, "reentry_null": None}
+    assert (row["solo_drawn"], row["solo_bars"], row["named_off_render"], row["device_off_render"]) == (True, 4, [], [])
+
+
+def check_the_reach_is_null_beside_a_walk_in_the_other_voice_or_a_cadence() -> None:
+    block = _row(named={3, 4, 9, 10}, device={3, 4, 9, 10})["blocks"][1]
+    assert block["seat_before"] == {"bar": 8, "voice": TOP, "midi": 72}, "the bass-led bar walks in the top voice"
+    assert (block["before_reason"], block["seat_after"], block["after_reason"]) == ("other_walk_voice", None, "cadence")
+    assert (block["reentry_reach"], block["reentry_null"]) == (None, "before_other_walk_voice")
+
+
+def check_the_reach_is_null_beside_a_pedal_and_at_the_piece_start() -> None:
+    runs = ((1, 2, S, True), (3, 2, S, False), (5, 2, S, True), (7, 4, S, True))
+    first, second = _row(plan=_plan(runs), named={1, 2, 5, 6}, device={1, 2, 5, 6})["blocks"]
+    assert (first["before_reason"], first["after_reason"], first["reentry_null"]) == (
+        "outside_piece", "pedal", "before_outside_piece")
+    assert (second["before_reason"], second["after_reason"], second["reentry_null"]) == ("pedal", None, "before_pedal")
+    assert second["seat_after"] == {"bar": 7, "voice": BASS, "midi": 62} and second["reentry_reach"] is None
+
+
+def check_a_solo_bar_with_no_walk_seat_stamped_is_refused() -> None:
+    with pytest.raises(AssertionError, match=r"bar 4 \(span at bar 3\) has no walk seat stamped"):
+        _row(plan=_plan(targets=WT[:3] + (0,) + WT[4:]), named={3, 4}, device={3, 4})
+    with pytest.raises(AssertionError, match="bar 3 .*walk_targets spans 0 bars"):
+        _row(plan=_plan(targets=()), named={3, 4}, device={3, 4})
+
+
+def check_a_spun_neighbour_with_no_walk_seat_is_refused() -> None:
+    with pytest.raises(AssertionError, match=r"bar 2 \(span at bar 1\) has no walk seat stamped"):
+        _row(plan=_plan(targets=(50, 0) + WT[2:]), named={3, 4}, device={3, 4})
+
+
+def check_a_block_that_drops_two_voices_is_refused() -> None:
+    with pytest.raises(AssertionError, match=r"bars 8-10 drops walk voices \[0, 1\]"):
+        _row(named={8, 9, 10}, device={8, 9, 10})
+
+
+def check_a_bar_in_no_span_and_no_cadence_is_refused() -> None:
+    holed = ((1, 2, S, True), (3, 2, S, True), (6, 5, S, True))
+    with pytest.raises(AssertionError, match="bar 5 lies in no figuration span and no cadence"):
+        _row(plan=_plan(holed), named={3, 4}, device={3, 4})
+
+
+def check_overlapping_spans_are_refused() -> None:
+    with pytest.raises(AssertionError, match="figuration spans overlap"):
+        _row(plan=_plan(RUNS + ((10, 1, S, True),)), named={3, 4}, device={3, 4})
+
+
+def check_a_named_or_built_bar_the_render_does_not_drop_is_recorded() -> None:
+    widened = _row(named={9}, device={9, 10})
+    assert (widened["solo_bars"], widened["named_off_render"], widened["device_off_render"]) == (2, [10], [])
+    mid_span = _row(named={4}, device={3, 4})
+    assert (mid_span["solo_bars"], mid_span["blocks"], mid_span["named_off_render"]) == (0, [], [4])
+    assert mid_span["device_off_render"] == [3, 4] and mid_span["solo_drawn"]
+
+
+def check_the_summary_keys_every_seed_and_records_every_disagreement() -> None:
+    rows = [_row(named={3, 4, 9, 10}, device={3, 4, 9, 10}, seed=1), _row(named=set(), device=set(), seed=2),
+            _row(named={9}, device={9, 10}, seed=3)]
+    summary = solo.summarise(rows)
+    assert summary["by_genre_seed"] == {"prelude": {1: {"solo_drawn": True, "solo_bars": 4},
+                                                    2: {"solo_drawn": False, "solo_bars": 0},
+                                                    3: {"solo_drawn": True, "solo_bars": 2}}}
+    assert summary["per_genre"] == {"prelude": {
+        "plans": 3, "solo_plans": 2, "incidence": 0.667, "solo_seeds": [1, 3], "lead_role": {S: 2}, "blocks": 3,
+        "block_bars": [2, 2, 2], "reentry_reach": [4], "reentry_null": {"before_other_walk_voice": 2}}}
+    assert summary["negative_results"] == [
+        {"genre": "prelude", "seed": 3, "check": solo.CHECK_NAMED, "detail": "bars [10]"}]
+    assert summary["definitions"] == {"reentry_reach": solo.REENTRY_REACH}
+
+
+def check_a_duplicate_summary_row_is_refused() -> None:
+    row = _row(named=set(), device=set())
+    with pytest.raises(AssertionError, match="prelude seed 1 has two rows"):
+        solo.summarise([row, row])
+
+
+def check_measure_skips_every_plan_it_does_not_apply_to() -> None:
+    def read(model: str, stage: str) -> PlanRead:
+        return PlanRead(genre="fixture", seed=1, home_key=None, stage_reached=stage, refusal=None,
+                        brief=a_brief(), scoring=a_scoring(), model=get_model(model), pair=None, plan=_plan(),
+                        trace=())
+    assert solo.measure(read("imitative", DONE)) == []
+    assert solo.measure(read("device_schedule", "register")) == []
+    assert [item.artefact for item in solo.ITEMS] == [solo.ARTEFACT]

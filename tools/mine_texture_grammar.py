@@ -51,9 +51,7 @@ LABEL_RUNS = {"preludes": "preludes", "motion_preludes": "motion_preludes", "inv
 M11 = nc.movement_set("m11_device_labels")
 FLOOR_EXCEPTION_3V = nc.FLOOR_EXCEPTION_3V
 TOPIC = {2: "texture_2v", 3: "texture_3v"}
-YES, NO = "yes", "no"
 NO_PREDICTION = "no prediction"
-BAND_SLACK = 1e-9               # a share is staged to three places; a value this close to a bound is inside it
 LABEL_TOLERANCE, LABEL_STRICT = "tolerance", "strict"
 # The design SECTION each row is quoted from is the registration's (`source_bands`, `source_design_values`);
 # this one is not, because sec 4.3's negative is a row the design states NO number for, so it is not a
@@ -250,12 +248,9 @@ def legal_pooled(counts: ar.ArticulationCounts, seat: str, rank: str, legality: 
 
 
 def _band(value: float | None, band: Band) -> str:
-    """Whether a measured value lies inside its PRE-REGISTERED band (sec 10 S0). Never the other way round."""
+    """Whether a measured value lies inside its PRE-REGISTERED band (sec 10 S0), by the one shared rule."""
     lo, hi, _text = band
-    if value is None:
-        return NO
-    inside = (lo is None or value >= lo - BAND_SLACK) and (hi is None or value <= hi + BAND_SLACK)
-    return YES if inside else NO
+    return pre.band_verdict(value, lo, hi)
 
 
 def _row(measure: str, value: float | None, band: Band, source: str) -> dict[str, object]:
@@ -286,7 +281,7 @@ def predictions_two(results: Mapping[str, Mapping[str, object]], reg: Registrati
         rows.append({"measure": f"prel2fig Q0 {rank} C near {x['near']['hits']}/{x['near']['n']} vs far window "
                                 f"{x['far_window']['hits']}/{x['far_window']['n']}",
                      "value": f"{x['near']['share']} vs {x['far_window']['share']}", "predicted_band": QUOTE_BAND_TEXT,
-                     "in_band": YES if x["near_at_most_far_window"] else NO, "source": reg.source_bands})
+                     "in_band": pre.IN_BAND if x["near_at_most_far_window"] else pre.OUT_OF_BAND, "source": reg.source_bands})
     return rows + references_two(results, reg)
 
 
