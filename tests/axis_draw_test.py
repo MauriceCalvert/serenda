@@ -24,13 +24,15 @@ from common.constants import AXIS_SALTS
 from common.constants import REG_FRAME_SALT_BASES, REG_VOICE_SALT_STRIDE
 from common import constants_cadence, constants_form
 
-# The EIGHT existing public salts. The distinctness fixture asserts against the tree, never
+# Every existing public non-axis salt. The distinctness fixture asserts against the tree, never
 # against a doc's enumeration -- a fixture that reads a list inherits that list's staleness.
 # The non-axis salts, IMPORTED rather than re-typed: a hand list drifts (it already omitted 421,
-# 431, 433 and 443 before fingerprints W1 added 457/461/463 to the same module).
+# 431, 433 and 443 before fingerprints W1 added 457/461/463/479 to the same module). `type(v) is
+# int`, never isinstance: the SEED_FORM_VARIES_* knobs are bools, isinstance(False, int) is True,
+# and two False knobs would read as two salts of 0.
 _EXISTING_SALTS: tuple[int, ...] = tuple(
     value for name, value in sorted(vars(constants_form).items()) + sorted(vars(constants_cadence).items())
-    if name.startswith("SEED_") and isinstance(value, int))
+    if name.startswith("SEED_") and type(value) is int)
 _MIN_AXIS_SALT: int = 601
 
 _AXES: tuple[AxisDecl, ...] = (
@@ -101,6 +103,34 @@ def check_every_axis_salt_is_distinct() -> None:
     assert min(AXIS_SALTS) >= _MIN_AXIS_SALT, (
         f"an axis salt below {_MIN_AXIS_SALT} risks coinciding with the brief resolver's "
         f"unsalted Random(seed) / Random(seed + 1) base streams")
+
+
+def _salts_of(namespace: dict[str, object]) -> tuple[int, ...]:
+    """The SEED_* integer salts of one namespace, bools excluded (see _EXISTING_SALTS)."""
+    return tuple(v for n, v in sorted(namespace.items())
+                 if n.startswith("SEED_") and type(v) is int)
+
+
+def _collisions(salts: tuple[int, ...]) -> list[int]:
+    """Every salt value held by more than one name."""
+    return sorted({s for s in salts if salts.count(s) > 1})
+
+
+def check_every_non_axis_salt_is_distinct() -> None:
+    """Two SEED_* salts equal within one piece read the identical stream, so their two axes
+    move together (constants_form's salt note). Read off the tree, never a doc list."""
+    salts = _salts_of(vars(constants_form)) + _salts_of(vars(constants_cadence))
+    assert salts == _EXISTING_SALTS
+    assert not _collisions(salts), f"non-axis SEED_* salts collide: {_collisions(salts)}"
+
+
+def check_the_distinct_salt_check_rejects_a_collision() -> None:
+    """The must-reject half: a duplicated salt is caught, and two bool knobs are NOT read as
+    two salts of 0 (isinstance would have admitted them and reported a false collision)."""
+    fake: dict[str, object] = {"SEED_A_SALT": 457, "SEED_B_SALT": 457,
+                               "SEED_FORM_VARIES_X": False, "SEED_FORM_VARIES_Y": False}
+    assert _collisions(_salts_of(fake)) == [457]
+    assert not _collisions(_salts_of({"SEED_FORM_VARIES_X": False, "SEED_FORM_VARIES_Y": False}))
 
 
 def check_register_frame_salts_are_distinct_under_voice_offset() -> None:

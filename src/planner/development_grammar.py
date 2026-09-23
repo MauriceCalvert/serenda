@@ -4,9 +4,12 @@ One engine (A002): the imitative development reuses the device-schedule grammar 
 shared device RECIPES as pure pieces rather than re-deriving either. Both come from
 `device_schedule/`, the lower layer, never from `composition_model` -- the models import the
 planner, so that dependency runs one way only and a `planner` module reaching back would be the
-cycle it looks like. What this family adds is in its siblings: the walk and its conditions
-(`development_walk`), the layout (`development_tiler`), the trade links (`development_links`),
-the cells and the pile (`development_cells`) and the causes (`development_placer`).
+cycle it looks like. What this family adds is in its siblings: the walk (`development_walk`), the
+conditioned draw and its five conditions (`development_draw`), the panel spans
+(`development_panels`), the spread over the key areas (`development_spread`), the layout and its
+fit (`development_tiler`), the ground's realisation (`development_ground`), the trade links
+(`development_links`), the cells and the pile (`development_cells`), the equal-gap ruler
+(`development_ruler`) and the causes (`development_placer`).
 """
 from __future__ import annotations
 

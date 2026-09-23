@@ -49,6 +49,7 @@ from __future__ import annotations
 
 import collections
 import os
+import sqlite3
 from pathlib import Path
 
 from analysis.device.device_bars import span, total_bars
@@ -151,6 +152,21 @@ def emit(slice_name: str, members: list[dict], *, stamp: CorpusStamp,
     return "\n".join(lines) + "\n"
 
 
+def slice_members(*, pieces: list[dict], conn: sqlite3.Connection) -> list[dict]:
+    """The slice's MEMBERS -- every discovery piece with a core device, with its DB bar count
+    and its device path -- exactly as `build_grammar` hands them to the span mine. Public so a
+    second reader of that mine's population (`tools/mine_panel_layout.py`) reads these members
+    and not a copy of the rule that makes them (A007)."""
+    members: list[dict] = []
+    for p in pieces:
+        path = _core_path(p)
+        if not path:
+            continue                                        # a piece with no core device: skip
+        members.append({"piece_id": int(p["piece_id"]), "mode": str(p["mode"]),
+                        "bars": total_bars(conn, p["piece_id"]), "path": path})
+    return members
+
+
 def build_grammar(*, discovery: Path, corpus_dir: str, db: str, out_dir: Path,
                   slice_name: str, base_spans: dict[str, int]) -> list[str]:
     """Mine ONE device-schedule grammar for the slice; return the summary.
@@ -182,13 +198,7 @@ def build_grammar(*, discovery: Path, corpus_dir: str, db: str, out_dir: Path,
     assert_pieces_present(conn, [int(p["piece_id"]) for p in pieces],
                           db_label=db, source=f"discovery {discovery.name}",
                           artefact=stamp)
-    members: list[dict] = []
-    for p in pieces:
-        path = _core_path(p)
-        if not path:
-            continue                                        # a piece with no core device: skip
-        members.append({"piece_id": int(p["piece_id"]), "mode": str(p["mode"]),
-                        "bars": total_bars(conn, p["piece_id"]), "path": path})
+    members: list[dict] = slice_members(pieces=pieces, conn=conn)
     conn.close()
     assert members, (
         f"slice {slice_name!r}: no piece in {discovery.name} carries a core device, so the "

@@ -312,7 +312,11 @@ has no corpus ground at `exact`; on `all` it is populated. **W1 answered the def
 ONSET-TO-ONSET distance (one subject-length longer than the episode W1 draws) and the `link` CLASS
 is a one-subject-wide window, five of whose six invention values fall below `MIN_EPISODE_BARS`. The
 settled population is the positive `gap − subject` series over the ruled population, of which the
-`link` class is the low tail.**
+`link` class is the low tail.** [2026-09-23, the layout settle (§4 W1, fact 6): its UNIT is the
+subject length (SL), not the bar — `(gap − subject) / subject`, each over the work's own subject,
+rendered at the piece's subject as `int(L × entry_bars + 1/2)`. On the inventions it is 0.25 /
+3.25 / 9.0 SL at p10 / p50 / p90, against 0.5 / 4.5 / 13.7 bars; read in bars, BWV 777's 12- and
+14-bar links (3 and 3.5 lengths of its 4-bar subject) became 12 and 14 lengths of a 1-bar one.]
 
 Two caveats the artefacts carry and a reader must weigh. Same-offset rows in two actuators are merged
 as ONE entry (37 merges in the inventions, 7 in the sinfonias, 2 in the duetti). And a station is read
@@ -507,7 +511,10 @@ journey's arrivals and its far point; the prelude's walk derives its journey *fr
 fifths chain at each `D.modulate`, and the imitative journey comes from the brief and is not a
 fifths chain, so the two must be reconciled, not merged). The walk sizes the **panels** — the
 sequences, modulate, pedal and solo blocks, spans from the mined `span_bars` spread — and states one
-**ground** block. **Inside the ground, entries are placed by causes, never by a drawn gap**: each
+**ground** block. [2026-09-23: true only since the layout settle, below. Until then the layout read
+ONE number per device, the spread's median, so every panel sounded its floor; now each panel is its
+departing statement plus a span DRAWN from the slice's mined run-length histogram
+(`panel_layout.yaml`'s `span_runs`, whose `median_low` is `span_bars`).] **Inside the ground, entries are placed by causes, never by a drawn gap**: each
 key arrival places an entry (the journey); each panel's onset and end places one (a sequence departs
 from a statement and lands on one); the far point places a **pile** (entries one subject-length
 apart, BWV 802 b18–21; the placement law from Step 0 item 2); the tonic return places the peroration.
@@ -641,7 +648,13 @@ over 10 works (p10 0.50, p50 5.50, p90 14.0, max 19.0), duetti n = 15 over 4 wor
 every slice's member count. **Risk named:** a long draw inside a ground block yields FEWER cells
 there (BWV 775 puts 19 bars between two exact statements; BWV 782 states its subject exactly twice
 in the whole movement). That is the corpus, not a bug — in this engine the long material is the
-panels' — and §8's distribution test is the ruler.
+panels' — and §8's distribution test is the ruler. [2026-09-23, corrected by the layout settle
+below (fact 6, LS2.3): the population is in SUBJECT LENGTHS, not bars, and it is no longer floored.
+A value that renders under `MIN_EPISODE_BARS` at the piece's subject is outside the population
+there and is left out — `max(floor, …)` had turned the below-floor third of the draws into exactly
+the floor period — and a work with no renderable value is not a blend member. The definition, the
+hull blend and the one stream stand. The ruler is now `planner.development_ruler`, not §8's bin
+envelope.]
 
 **S3 · Which panel count W1's prediction means (§3.7's owed answer): NEITHER mined key.** W1
 classes `D.imitate` as GROUND (`GROUND_DEVICES`), so `panels_per_walk` (2–11) over-counts; it
@@ -692,7 +705,9 @@ least that far apart, so an eight-bar arrival gap admits exactly ONE chunk edge 
 of invention C/1000 were rejected, every one for a two-bar block.** The prelude's tiler is
 proportional BECAUSE a prelude derives its journey from its own walk. `planner.development_tiler`
 replaces it with W1's brief in its own words: each ARRIVAL SEGMENT takes a share of the walked
-PANELS at their MINED spans, and the GROUND takes the residual.
+PANELS at their MINED spans, and the GROUND takes the residual. [2026-09-23: that layout rebuilt
+the retired grid and is superseded by the layout settle below — panels at DRAWN spans, the walk
+spread over the key areas by a divisor rule, the ground sized by its cells, and a ruler.]
 
 The walk is CONDITIONED, and all three conditions are properties of the draw, never repairs of
 it: it must carry a ground block (the promoted grammar does not guarantee one — `D.sequence.down
@@ -2287,10 +2302,10 @@ the same artefacts.** Recorded so neither the original claim nor its over-correc
 | T2 can test the charter's far-point placement law | **REFUTED** | The law is `climax_placement.py`'s, quoting the deleted 2026-08-04 dossier verbatim: the intensity peak sits at or just after the tonal far point *"using one of three interchangeable devices — a stretto pile-up of entries, a diminution wave (currency halves), or a raw density surge"*, and *"the devices themselves are generic; the placement contract is the reusable law"*. T2 sees only the first, and only over exact head restatements. **It could not have confirmed the law and did not refute it** |
 | the pile's size is drawn from `pooled.<ruled>.pile_sizes` (W1 §4.4) | **REFUTED** | that series is 63 % exposition, so drawing from it draws the exposition. The INTERIOR series, derived exactly from the committed `per_work.<work>.piles` on `station != "exposition"`, is `{2: 8, 3: 2, 4: 5, 5: 1}` pooled over the three imitative slices |
 | the pile is placed on every imitative plan | **REFUTED** | **18 of 29 works carry no interior pile at all** (one in 8, two in BWV 777 / 781, four in BWV 802). The pile exists only where the ledger owes pile combinations, and the invention's line frame routinely owes none |
-| `links_in_ground` is the trade-link population (W1 §4.3) | **REFUTED, twice** | it is every gap classed `link`, as an ONSET-TO-ONSET distance — **one subject-length longer than the episode W1 draws** (a 2× error on the duetti) — and the `link` CLASS is a one-subject-wide window: five of the inventions' six values (L = 0.33, 0.33, 0.5, 1.0, 1.5, 2.25 bars) fall below `MIN_EPISODE_BARS`. Settled population: the positive `gap − subject` series over the ruled population (n = 30 / 15 / 15) |
+| `links_in_ground` is the trade-link population (W1 §4.3) | **REFUTED, twice** | it is every gap classed `link`, as an ONSET-TO-ONSET distance — **one subject-length longer than the episode W1 draws** (a 2× error on the duetti) — and the `link` CLASS is a one-subject-wide window: five of the inventions' six values (L = 0.33, 0.33, 0.5, 1.0, 1.5, 2.25 bars) fall below `MIN_EPISODE_BARS`. Settled population: the positive `gap − subject` series over the ruled population (n = 30 / 15 / 15). [2026-09-23: in SUBJECT LENGTHS since the layout settle (§4 W1, fact 6), never floored] |
 | "1–3 panels per walk" names one of S0's two panel counts (W1 §9) | **REFUTED as posed** | W1's class is NEITHER: it puts `D.imitate` in the ground and `D.modulate` / `D.pedal` / `D.solo` in the panels. Its own count is a mean of **3.3 per walk at 45 target bars** (`panels_by_device`), bounded by the two mined keys |
 | the duetto's certified exchange set fits the walk (W2 §4.1's refusal is rare) | **REFUTED** | the duetto owes 3 exchanges and an exchange needs a two-voice MOVING panel, so its hosts are `D.sequence.*` and `D.modulate` alone: **2.88 per walk at 45 target bars, 3.02 at 50** — the refusal would fire on roughly half of all seeds. Settled: the walk is CONDITIONED on the exhibition's requirement (W2 settled §S2), overturning no ruling |
-| W1 §4.2 lays the development out with `device_schedule_geometry.tile` and the arrivals as `required_boundaries` | **REFUTED at the first compose** | proportional allocation cannot respect a journey it did not derive: the ground takes two thirds of the span, the panels compress into the tail, and a boundary splitting a chunk near its end leaves a two-bar block. With three arrivals, **64 draws of invention C/1000 were rejected, every one for a block under the minimum**. `planner.development_tiler` lays out per ARRIVAL SEGMENT instead — panels at their mined spans, the ground as the residual — which is W1's brief in its own words |
+| W1 §4.2 lays the development out with `device_schedule_geometry.tile` and the arrivals as `required_boundaries` | **REFUTED at the first compose** | proportional allocation cannot respect a journey it did not derive: the ground takes two thirds of the span, the panels compress into the tail, and a boundary splitting a chunk near its end leaves a two-bar block. With three arrivals, **64 draws of invention C/1000 were rejected, every one for a block under the minimum**. `planner.development_tiler` lays out per ARRIVAL SEGMENT instead — panels at their mined spans, the ground as the residual — which is W1's brief in its own words. [2026-09-23: that layout rebuilt the retired grid — every panel at its floor, the walk front-loaded, the residual split equally — and the layout settle (§4 W1) replaced it] |
 | the promoted grammar always yields a ground block (W1 §4.2's assertion) | **REFUTED** | `D.sequence.down D.modulate` is a legal walk of the inventions grammar. A groundless walk is a REJECTED DRAW, not a defect in the grammar; the assertion becomes the refusal after `WALK_ATTEMPTS_MAX` |
 | the development span holds no cadence bar | **REFUTED as of #0490** | it was true of the roster only while every imitative genre was continuous-flow. The invention left that class on 2026-09-19 and its development span now holds two carried interior cadences per seed, so the branch written for the case — a segment stops at a cadence and resumes after it, `ArrivalPrecededByEpisode` counting it as the joint — is live and exercised by every invention cell |
 | W1 §4.7 needs `pair` threaded through `plan_spine` | **REFUTED** | `ResolvedBrief.subject_length_bars` is already on the brief `plan_spine` receives, and is the key the DCP frame is indexed by; the identity `_entry_bars(pair) == brief.subject_length_bars` is ASSERTED in `imitative.build_spans` instead. Four models the ruling never named keep their signatures |

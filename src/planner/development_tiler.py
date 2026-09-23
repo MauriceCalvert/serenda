@@ -21,17 +21,35 @@ imitative journey is given, and proportion cannot respect a fixed point.
 
 So the layout here is W1's brief in its own words: *"the walk sizes the PANELS -- the sequences,
 modulate, pedal and solo blocks, spans from the mined `span_bars` spread -- and states one
-GROUND block"*. Each segment takes a share of the walked panels at their MINED spans, and the
-ground takes what is left -- the residual, which is what a ground is, and what the mine reports it
-as (`walk_panels.yaml`'s `ground_residual_bars`). A panel therefore never straddles an arrival and
-never stretches past its mined span, and nothing is repaired after the fact: a walk whose panels a
-segment cannot hold is a rejected DRAW.
+GROUND block"* (the W1 layout settle, LS2, made that sentence true):
+
+  * the DRAW sizes each panel -- its departing statement plus a span drawn from the slice's mined
+    run-length histogram (`development_panels`), never the median and never a floor;
+  * the SPREAD decides which key area holds which panels (`development_spread`: caps from the
+    corpus, a divisor apportionment, contiguous walk slices);
+  * the GROUND is sized by its CELLS, later (`development_ground`): every ground block but an
+    area's last is one cell, and the area's last takes the remainder.
+
+This module holds the geometry between them: the areas themselves (`segments_of`), and each area's
+ordered items with the FIT check (`lay_out`). A panel never straddles an arrival, and every area
+OPENS on a ground block -- so the far point, always an area's first bar, always opens on the
+ground that stacks the pile. Nothing is repaired after the fact: a walk an area cannot hold is a
+rejected DRAW.
 """
 from __future__ import annotations
 
-from typing import Callable
+from dataclasses import dataclass
 
 from common.domain import GROUND_DEVICE, GROUND_DEVICES
+from planner.development_spread import slices
+
+
+@dataclass(frozen=True)
+class SegmentLayout:
+    """One key area and its blocks in order: (device, bars), a GROUND's bars 0 until its cells
+    size it (`development_ground.realise`)."""
+    segment: range
+    items: tuple[tuple[str, int], ...]
 
 
 def segments_of(
@@ -73,108 +91,34 @@ def lay_out(
     *,
     segments: list[range],
     devices: tuple[str, ...],
-    bars_of: Callable[[str], int],
+    panel_bars: tuple[int, ...],
+    quotas: list[int],
     minimum: int,
-) -> tuple[tuple[int, int, str], ...] | None:
-    """(start_bar, bars, device) over the whole span, or None when this walk does not fit.
+    far_point: int | None,
+    pile_opener: int,
+) -> tuple[SegmentLayout, ...] | None:
+    """Each area's items, or None when an area cannot hold its slice.
 
-    The walk's ORDER is preserved: each segment takes a CONTIGUOUS slice of it, so every
-    block-to-block seam inside a segment is a transition the grammar actually mined. (The seams AT
-    the segment boundaries are the key journey's, not the grammar's -- an arrival interrupts the
-    chain, it does not follow from it.) Inside a segment the panels take their mined spans and the
-    GROUND blocks share what is left; a segment whose slice opens on a panel is given the walk's
-    ground device first where there is room, so the arrival is stated by a trade cell and the panel
-    departs from that statement."""
+    *quotas* are each area's panel count (`development_spread.apportion`), cut into contiguous
+    walk slices by `development_spread.slices`; *panel_bars* are each walked device's drawn bars.
+    An area whose slice is empty or opens on a panel is given the walk's ground first, so its
+    arrival is stated by a trade cell and the panel departs from that statement. The FIT: an area
+    holds its panels at their drawn bars, its opening ground at *pile_opener* bars at the far
+    point (the pile the ledger owes and an episode) or `minimum` elsewhere, and every other ground
+    at `minimum` -- a statement and the shortest renderable episode."""
+    assert len(quotas) == len(segments), f"{len(quotas)} quotas for {len(segments)} key areas"
     ground: str = ground_of(devices=devices)
-    shares: list[int] = _devices_per_segment(
-        segments=segments, devices=devices, bars_of=bars_of, minimum=minimum)
-    if not shares:
-        return None
-    out: list[tuple[int, int, str]] = []
-    taken: int = 0
-    for segment, share in zip(segments, shares):
-        filled = _fill(
-            segment=segment, devices=devices[taken:taken + share], ground=ground,
-            bars_of=bars_of, minimum=minimum)
-        if filled is None:
+    out: list[SegmentLayout] = []
+    for segment, cut in zip(segments, slices(devices=devices, quotas=quotas)):
+        items: list[tuple[str, int]] = [(devices[p], panel_bars[p]) for p in cut]
+        if not items or items[0][0] not in GROUND_DEVICES:
+            items.insert(0, (ground, 0))
+        grounds: int = sum(1 for device, _bars in items if device in GROUND_DEVICES)
+        opener: int = pile_opener if segment.start == far_point else minimum
+        if sum(bars for _d, bars in items) + opener + minimum * (grounds - 1) > len(segment):
             return None
-        out.extend(filled)
-        taken += share
+        out.append(SegmentLayout(segment=segment, items=tuple(items)))
+    assert far_point is None or any(layout.segment.start == far_point for layout in out), (
+        f"the far point at bar {far_point} opens no key area {[s.start for s in segments]}: it is "
+        f"an arrival, and every arrival begins an area whose first block is a ground")
     return tuple(out)
-
-
-def _devices_per_segment(
-    *,
-    segments: list[range],
-    devices: tuple[str, ...],
-    bars_of: Callable[[str], int],
-    minimum: int,
-) -> list[int]:
-    """A contiguous slice of the walk per segment, filled in order until the segment is full.
-
-    Empty when the walk does not fit at all -- a rejected DRAW, never a dropped device."""
-    shares: list[int] = [0] * len(segments)
-    index: int = 0
-    for position, device in enumerate(devices):
-        while index < len(segments) and not _admits(
-                segment=segments[index], devices=devices[position - shares[index]:position + 1],
-                bars_of=bars_of, minimum=minimum):
-            index += 1
-        if index >= len(segments):
-            return []
-        shares[index] += 1
-    return shares
-
-
-def _admits(
-    *,
-    segment: range,
-    devices: tuple[str, ...],
-    bars_of: Callable[[str], int],
-    minimum: int,
-) -> bool:
-    """Whether this segment can hold this slice: every block at or above `minimum`, and a ground
-    block for the residual when the slice opens on a panel."""
-    claimed: int = sum(
-        max(minimum, bars_of(d)) if d not in GROUND_DEVICES else minimum for d in devices)
-    opens_on_panel: bool = bool(devices) and devices[0] not in GROUND_DEVICES
-    return claimed + (minimum if opens_on_panel else 0) <= len(segment)
-
-
-def _fill(
-    *,
-    segment: range,
-    devices: tuple[str, ...],
-    ground: str,
-    bars_of: Callable[[str], int],
-    minimum: int,
-) -> list[tuple[int, int, str]] | None:
-    """One segment's blocks, or None when it cannot hold them.
-
-    A segment under `minimum` cannot state the subject and run an episode, so it is a rejected
-    LAYOUT. It arises only where an interior cadence chops the development into pieces -- which no
-    continuous-flow genre does, and every imitative genre in the roster is one."""
-    if len(segment) < minimum:
-        return None
-    laid: list[str] = list(devices)
-    if not laid or laid[0] not in GROUND_DEVICES:
-        laid = [ground, *laid]
-    spans: list[int] = [
-        0 if d in GROUND_DEVICES else max(minimum, bars_of(d)) for d in laid]
-    grounds: list[int] = [i for i, d in enumerate(laid) if d in GROUND_DEVICES]
-    residual: int = len(segment) - sum(spans)
-    if residual < minimum * len(grounds):
-        return None
-    # The residual cut into as many equal parts as the segment has ground blocks. Written as
-    # CUT POINTS rather than a quotient plus a remainder: every term is in bars, so there is no
-    # modulus to justify, and the arithmetic says what it does -- divide this many bars among
-    # these blocks.
-    edges: list[int] = [residual * i // len(grounds) for i in range(len(grounds) + 1)]
-    for order, index in enumerate(grounds):
-        spans[index] = edges[order + 1] - edges[order]
-    starts: list[int] = [segment.start]
-    for span in spans[:-1]:
-        starts.append(starts[-1] + span)
-    assert sum(spans) == len(segment), (
-        f"segment {segment.start}-{segment.stop - 1} laid out {sum(spans)} bars")
-    return [(start, span, device) for start, span, device in zip(starts, spans, laid)]

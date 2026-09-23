@@ -37,6 +37,7 @@ movement in the slice actually ran -- never an average of two lengths neither of
 from __future__ import annotations
 
 import statistics
+from collections import Counter
 from dataclasses import dataclass
 
 from analysis.device.device_bars import parse_bars, run_lengths
@@ -113,26 +114,45 @@ def _residuals(
     return out
 
 
+def _runs_and_ground(
+    *, pieces: list[dict], members: list[dict],
+) -> tuple[dict[str, list[int]], "str | None"]:
+    """Every device's consecutive-run lengths over the members' pieces, and the ground."""
+    bars_of: dict[int, int] = {int(m["piece_id"]): int(m["bars"]) for m in members}
+    runs: dict[str, list[int]] = _by_device(
+        pieces, lambda d, p: run_lengths(d.get("bars", "")) if int(p["piece_id"]) in bars_of
+        else None)
+    return runs, _ground(_cover([p for p in pieces if int(p["piece_id"]) in bars_of], bars_of))
+
+
+def span_runs(*, pieces: list[dict], members: list[dict]) -> dict[str, dict[int, int]]:
+    """Per EPISODE device (not the ground, not a point marker), `{run length in bars: runs}`:
+    the population whose `median_low` is the grammar's `span_bars`, over the same pieces and
+    members `mine` is handed. A consumer that DRAWS a span reads this, so the drawn population
+    and the median the walk prices are one measurement, never two."""
+    runs, ground = _runs_and_ground(pieces=pieces, members=members)
+    return {name: dict(sorted(Counter(lengths).items()))
+            for name, lengths in sorted(runs.items())
+            if lengths and name != ground and name not in POINT_MARKER_DEVICES}
+
+
 def mine(
     *, pieces: list[dict], members: list[dict], base_spans: dict[str, int],
 ) -> SpanMine:
     """Mine the slice's per-device spans from its discovery + its members' bar counts.
 
     `base_spans` is the authored fallback (`base_recipes.yaml`) -- read here only to price the
-    devices this pass declines to mine when solving the ground's residual, never emitted."""
-    bars_of: dict[int, int] = {int(m["piece_id"]): int(m["bars"]) for m in members}
-    runs: dict[str, list[int]] = _by_device(
-        pieces, lambda d, p: run_lengths(d.get("bars", "")) if int(p["piece_id"]) in bars_of
-        else None)
-    ground: "str | None" = _ground(_cover(
-        [p for p in pieces if int(p["piece_id"]) in bars_of], bars_of))
-    spans: dict[str, int] = {
-        name: int(statistics.median_low(lengths))
-        for name, lengths in sorted(runs.items())
-        if lengths and name != ground and name not in POINT_MARKER_DEVICES}
+    devices this pass declines to mine when solving the ground's residual, never emitted. The
+    episode medians come from `span_runs`' histograms, so the span a panel draws and the span
+    the walk prices are one computation."""
+    runs, ground = _runs_and_ground(pieces=pieces, members=members)
+    histograms: dict[str, dict[int, int]] = span_runs(pieces=pieces, members=members)
+    spans: dict[str, int] = {name: int(statistics.median_low(Counter(h).elements()))
+                             for name, h in histograms.items()}
     report: list[str] = [
-        f"#   {name:<17} {spans[name]:>3}   median of {len(runs[name]):>2} episode runs "
-        f"({min(runs[name])}..{max(runs[name])} bars)" for name in sorted(spans)]
+        f"#   {name:<17} {spans[name]:>3}   median of {sum(histograms[name].values()):>2} "
+        f"episode runs ({min(histograms[name])}..{max(histograms[name])} bars)"
+        for name in sorted(spans)]
     if ground is not None:
         res: list[int] = _residuals(members=members, spans=spans, ground=ground,
                                     base_spans=base_spans)

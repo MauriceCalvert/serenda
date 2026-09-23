@@ -1,0 +1,204 @@
+"""THE CONDITIONED DRAW of the development: five conditions, three streams (W1 layout settle, LS2).
+
+A draw is accepted only when all five hold, each a property of the DRAW rather than a repair of it:
+
+  1. the walk carries a GROUND block -- the imitative fabric, which the grammar does not guarantee;
+  2. it carries at least as many EXCHANGE-capable panels as the exhibition ledger owes (W2 S4.1);
+  3. the key areas SEAT its panels (`development_spread`: the corpus caps and the divisor rule);
+  4. every key area HOLDS its slice at the drawn spans, the far point's with the pile the ledger
+     owes there (`development_tiler.lay_out`, the fit check);
+  5. the plan's whole entry list carries no W1 run of equal gaps above Bach's own bound (THE
+     RULER, `development_ruler`). The paper model showed the settle's own draws, left
+     unconditioned, still coincide into a run of 3 or more in 4 of 21 inventions -- lumpy per-work
+     link populations against panels that are 4 bars long at a 1-bar subject 81 % of the time --
+     so a test alone would fail on real seeds and ship a clock Bob would hear.
+
+Each attempt draws, in order: the WALK (stream `SEED_FORM_WALK_SALT`, 457), the two walk
+conditions, the PANEL SPANS (`SEED_FORM_SPAN_SALT`, 479, only for a walk that passed them), the
+caps and the layout, the PILE (its own salted draw, #0505), the CELLS (the one link stream,
+`SEED_FORM_LINK_SALT`, 461, whose members are drawn once BEFORE the loop and whose links every
+attempt continues) and the ruler. Every stream is one per piece, continued across attempts, so the
+accepted draw is a function of the seed alone (A005). After `WALK_ATTEMPTS_MAX` the draw refuses,
+naming what the key areas could not seat -- never a shortened block or a relaxed bound (L021).
+"""
+from __future__ import annotations
+
+import random
+from collections import Counter
+from dataclasses import dataclass, replace
+from fractions import Fraction
+
+from common.constants import (
+    MIN_EPISODE_BARS,
+    SEED_FORM_LINK_SALT,
+    SEED_FORM_SPAN_SALT,
+    SEED_FORM_WALK_SALT,
+)
+from common.domain import EXCHANGE_DEVICES, ExhibitionLedger, GROUND_DEVICES, ResolvedBrief
+from device_schedule.device_schedule_grammar_load import ScheduleGrammar
+from planner.development_cells import TradeCell, pile_size_for
+from planner.development_grammar import bars_of_grammar, development_grammar
+from planner.development_ground import realise
+from planner.development_links import LinkDraw, draw_links
+from planner.development_panels import PanelCorpus, draw_panel_bars, load_panel_corpus
+from planner.development_ruler import bach_bound, equal_gap_run, forced_gaps
+from planner.development_spread import apportion, panel_caps
+from planner.development_stations import far_point_bar
+from planner.development_tiler import lay_out, segments_of
+from planner.development_walk import (
+    WALK_ATTEMPTS_MAX,
+    affordable_devices,
+    draw_walk,
+    exchange_panels,
+    has_ground,
+)
+
+
+@dataclass(frozen=True)
+class DevelopmentDraw:
+    """The accepted draw: the walk, what it laid out, and how many draws it took to reach it."""
+    devices: tuple[str, ...]
+    panel_bars: tuple[int, ...]                  # per walk position; 0 for a ground
+    quotas: tuple[int, ...]                      # panels per key area
+    blocks: tuple[tuple[int, int, str], ...]     # (start_bar, bars, device)
+    cells: tuple[tuple[TradeCell, ...], ...]     # per block; a panel's one cell is its departure
+    links: LinkDraw
+    pile_size: int
+    ruler: tuple[int, int, int]                  # (W1 run, Bach's bound, journey run)
+    attempts: int = 0
+    rejected: tuple[tuple[str, int], ...] = ()
+
+
+def draw_development(
+    *, brief: ResolvedBrief, entry_bars: int, key_journey: list[tuple[int, str]], dev_start: int,
+    recap_bar: int, ledger: ExhibitionLedger, cadence_bars: frozenset[int],
+) -> DevelopmentDraw:
+    """The first draw of the seed's streams that meets all five conditions, or a refusal."""
+    assert dev_start == 1 + brief.voice_count * entry_bars, (
+        f"the development starts at bar {dev_start}, not after the {brief.voice_count}-voice "
+        f"exposition of {entry_bars}-bar statements from bar 1 -- the ruler reads the exposition "
+        f"as that chain (entry_planner_spans._append_exposition_entries)")
+    span: range = range(dev_start, recap_bar)
+    boundaries: frozenset[int] = frozenset(b for b, _k in key_journey if b in span)
+    segments: list[range] = segments_of(
+        first_bar=dev_start, last_bar=recap_bar - 1, boundaries=boundaries,
+        cadence_bars=cadence_bars)
+    minimum: int = entry_bars + MIN_EPISODE_BARS
+    grammar: ScheduleGrammar = development_grammar(brief=brief)
+    corpus: PanelCorpus = load_panel_corpus(slice_name=brief.device_grammar, grammar=grammar)
+    link_rng: random.Random = random.Random(brief.seed + SEED_FORM_LINK_SALT)
+    links: LinkDraw = draw_links(
+        slice_name=brief.device_grammar, rng=link_rng, entry_bars=entry_bars,
+        floor=MIN_EPISODE_BARS)
+    streams: tuple[random.Random, ...] = (
+        random.Random(brief.seed + SEED_FORM_WALK_SALT),
+        random.Random(brief.seed + SEED_FORM_SPAN_SALT), link_rng)
+    far_point: int | None = far_point_bar(key_journey=key_journey, span=span)
+    max_devices: int = affordable_devices(
+        tileable=sum(len(segment) for segment in segments), segments=len(boundaries) + 1,
+        minimum=minimum)
+    rejected: Counter = Counter()
+    for attempt in range(1, WALK_ATTEMPTS_MAX + 1):
+        got: DevelopmentDraw | str = _attempt(
+            brief=brief, grammar=grammar, corpus=corpus, streams=streams, links=links,
+            segments=segments, far_point=far_point, arrivals=(*sorted(boundaries), recap_bar),
+            exposition=tuple(range(1, dev_start, entry_bars)), entry_bars=entry_bars,
+            ledger=ledger, max_devices=max_devices)
+        if isinstance(got, str):
+            rejected[got] += 1
+            continue
+        return replace(got, attempts=attempt, rejected=tuple(sorted(rejected.items())))
+    assert False, _refusal(
+        brief=brief, segments=segments, ledger=ledger, entry_bars=entry_bars, corpus=corpus,
+        rejected=rejected)
+
+
+def _attempt(
+    *, brief: ResolvedBrief, grammar: ScheduleGrammar, corpus: PanelCorpus,
+    streams: tuple[random.Random, ...], links: LinkDraw, segments: list[range],
+    far_point: int | None, arrivals: tuple[int, ...], exposition: tuple[int, ...],
+    entry_bars: int, ledger: ExhibitionLedger, max_devices: int,
+) -> DevelopmentDraw | str:
+    """One draw: the accepted development, or the name of the condition it failed."""
+    walk_rng, span_rng, link_rng = streams
+    minimum: int = entry_bars + MIN_EPISODE_BARS
+    devices: tuple[str, ...] = draw_walk(
+        grammar=grammar, rng=walk_rng, bars_of=bars_of_grammar(grammar=grammar),
+        span_bars=sum(len(segment) for segment in segments), max_devices=max_devices)
+    if not has_ground(devices=devices):
+        return "no ground block"
+    if exchange_panels(devices=devices) < len(ledger.exchanges()):
+        return "too few exchange panels"
+    panel_bars: tuple[int, ...] = draw_panel_bars(
+        devices=devices, corpus=corpus, rng=span_rng, entry_bars=entry_bars,
+        floor=MIN_EPISODE_BARS)
+    pile_floor: int = ledger.pile_floor()
+    opener: int = pile_floor * entry_bars + MIN_EPISODE_BARS if pile_floor > 1 else minimum
+    quotas: list[int] | None = apportion(
+        segments=segments, panels=sum(1 for d in devices if d not in GROUND_DEVICES),
+        caps=panel_caps(segments=segments, devices=devices, far_point=far_point,
+                        minimum=minimum, pile_opener=opener, corpus=corpus))
+    if quotas is None:
+        return "the key areas cannot seat this walk"
+    layouts = lay_out(segments=segments, devices=devices, panel_bars=panel_bars, quotas=quotas,
+                      minimum=minimum, far_point=far_point, pile_opener=opener)
+    if layouts is None:
+        return "a key area cannot hold its slice"
+    pile_size: int = pile_size_for(brief=brief, layouts=layouts, far_point=far_point,
+                                   ledger=ledger, entry_bars=entry_bars, minimum=minimum)
+    blocks, cells = realise(layouts=layouts, entry_bars=entry_bars, links=links, rng=link_rng,
+                            far_point=far_point, pile_size=pile_size, floor=MIN_EPISODE_BARS,
+                            minimum=minimum)
+    ruler: tuple[int, int, int] = _ruler(
+        cells=cells, segments=segments, arrivals=arrivals, entry_bars=entry_bars,
+        exposition=exposition, slice_name=brief.device_grammar)
+    if ruler[0] > ruler[1]:
+        return "a W1 run above the bound"
+    return DevelopmentDraw(
+        devices=devices, panel_bars=panel_bars, quotas=tuple(quotas), blocks=blocks, cells=cells,
+        links=links, pile_size=pile_size, ruler=ruler)
+
+
+def _ruler(
+    *, cells: tuple[tuple[TradeCell, ...], ...], segments: list[range], arrivals: tuple[int, ...],
+    entry_bars: int, exposition: tuple[int, ...], slice_name: str,
+) -> tuple[int, int, int]:
+    """(W1 run, Bach's bound, journey run) over the plan's WHOLE entry list: the exposition, every
+    cell's statement, and the peroration (the last of *arrivals*)."""
+    bars: list[int] = [
+        *exposition, *(cell.entry_bar for block in cells for cell in block), arrivals[-1]]
+    forced: frozenset[int] = forced_gaps(
+        bars=bars, area_starts=[s.start for s in segments],
+        area_lengths=[len(s) for s in segments], arrivals=arrivals,
+        minimum=entry_bars + MIN_EPISODE_BARS)
+    w1, journey = equal_gap_run(
+        gaps_sl=[Fraction(b - a, entry_bars) for a, b in zip(bars, bars[1:])], forced=forced)
+    return w1, bach_bound(slice_name=slice_name), journey
+
+
+def _refusal(
+    *, brief: ResolvedBrief, segments: list[range], ledger: ExhibitionLedger, entry_bars: int,
+    corpus: PanelCorpus, rejected: Counter,
+) -> str:
+    """The refusal: the five conditions, the areas, what an exchange panel needs, the tally."""
+    shortest: int = min((n for d in sorted(EXCHANGE_DEVICES & set(corpus.span_runs))
+                         for n in corpus.span_runs[d] if n >= MIN_EPISODE_BARS), default=0)
+    minimum: int = entry_bars + MIN_EPISODE_BARS
+    pile_floor: int = ledger.pile_floor()
+    pile: str = (
+        f"the far point's opening ground needs {pile_floor * entry_bars + MIN_EPISODE_BARS} bars "
+        f"(the {pile_floor}-entry pile the ledger owes and an episode)" if pile_floor > 1 else
+        "the ledger owes no pile at the far point")
+    return (
+        f"{WALK_ATTEMPTS_MAX} draws of the {brief.device_grammar} walk over the development's key "
+        f"areas of {[len(s) for s in segments]} bars met none of the five conditions: the walk "
+        f"carries a ground block; it carries the {len(ledger.exchanges())} exchange-capable "
+        f"panel(s) the exhibition owes; the key areas seat its panels (at most {corpus.area_max} "
+        f"per key area, and the home area at most {corpus.home_max}, a sequence into the first "
+        f"arrival); every key area holds its slice -- an exchange panel needs "
+        f"{entry_bars + shortest + minimum} bars in one key area ({entry_bars} of subject, the "
+        f"shortest mined exchange span of {shortest} and the area's {minimum}-bar opening "
+        f"ground), and {pile}; and no W1 run of equal entry gaps exceeds Bach's bound of "
+        f"{bach_bound(slice_name=brief.device_grammar)}. Draws rejected: {dict(rejected)}. "
+        f"Lengthen the body (GENRE_BARS_RANGE), shorten the key path or narrow the genre's "
+        f"deploy_exchange -- never a shortened block or a relaxed bound (L021)")

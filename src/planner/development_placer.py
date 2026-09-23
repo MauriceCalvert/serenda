@@ -12,43 +12,24 @@ moved the journey to suit itself. Here the journey is fixed first and every entr
   * the ground's remaining cells are TRADES, their links drawn from the corpus;
   * the tonic return takes the PERORATION (placed by `entry_planner_spans`, caused here).
 
-Between causes there is no entry.
+Between causes there is no entry. WHERE each block goes and how long it runs is the conditioned
+draw's (`development_draw`, the W1 layout settle); here each block is stamped with its journey
+station and each of its cells given its cause.
 """
 from __future__ import annotations
 
-import random
-from collections import Counter
-from typing import Callable
-
-from common.constants import (
-    MIN_EPISODE_BARS,
-    SEED_FORM_LINK_SALT,
-    SEED_FORM_WALK_SALT,
-)
+from common.constants import MIN_EPISODE_BARS
 from common.domain import (
     DevelopmentBlock,
-    GROUND_DEVICE,
     DevelopmentPlan,
     EntryCause,
     ExhibitionLedger,
     GROUND_DEVICES,
     ResolvedBrief,
 )
-from planner.development_cells import TradeCell, pile_entries_for, pile_size_for, trade_cells
-from planner.development_grammar import bars_of_grammar, development_grammar
-from planner.development_links import LinkDraw, draw_links
+from planner.development_cells import TradeCell, pile_entries_for
+from planner.development_draw import DevelopmentDraw, draw_development
 from planner.development_stations import far_point_bar, station_of, tonic_return_bar
-from planner.development_walk import (
-    WALK_ATTEMPTS_MAX,
-    blocks_fit,
-    draw_walk,
-    exchange_panels,
-    affordable_devices,
-    has_ground,
-    pile_seats,
-    tile_development,
-    tileable_bars,
-)
 from tracer import NULL_TRACER, Tracer
 
 
@@ -63,156 +44,63 @@ def plan_development(
     cadence_bars: frozenset[int] = frozenset(),
     tracer: Tracer = NULL_TRACER,
 ) -> DevelopmentPlan:
-    """The development's blocks and causes over `[dev_start, recap_bar - 1]`."""
+    """The development's blocks and causes over `[dev_start, recap_bar - 1]`.
+
+    The conditioned draw (`development_draw`) lays the walk over the key areas and realises every
+    block's cells; here each block is stamped with its journey STATION and each cell given its
+    CAUSE."""
     last_bar: int = recap_bar - 1
     assert last_bar - dev_start + 1 >= entry_bars + MIN_EPISODE_BARS, (
         f"the development span {dev_start}-{last_bar} is "
         f"{last_bar - dev_start + 1} bars and one trade cell needs {entry_bars} (the subject) + "
         f"{MIN_EPISODE_BARS} (the shortest renderable episode): this body is too short for an "
         f"imitative development -- lengthen it (GENRE_BARS_RANGE) or shorten the subject")
-    blocks, devices, attempts = _blocks(
-        brief=brief, key_journey=key_journey, dev_start=dev_start, last_bar=last_bar,
-        entry_bars=entry_bars, min_exchange_panels=len(ledger.exchanges()),
-        pile_floor=ledger.pile_floor(), cadence_bars=cadence_bars, tracer=tracer)
-    # ONE link stream per piece (A005): the blend's members are drawn from it and every cell's
-    # link CONTINUES it, so the sequence of links is a function of the seed alone and cannot
-    # correlate with the member draw.
-    link_rng: random.Random = random.Random(brief.seed + SEED_FORM_LINK_SALT)
-    links: LinkDraw = draw_links(slice_name=brief.device_grammar, rng=link_rng)
-    pile_size: int = pile_size_for(
-        brief=brief, blocks=blocks, ledger=ledger, entry_bars=entry_bars)
-    causes: tuple[EntryCause, ...] = _causes(
-        blocks=blocks, entry_bars=entry_bars, links=links, rng=link_rng, pile_size=pile_size)
-    _trace(tracer=tracer, devices=devices, blocks=blocks, links=links, pile_size=pile_size,
-           causes=causes, attempts=attempts)
-    return DevelopmentPlan(
-        blocks=blocks, causes=causes, link_members=links.members,
-        link_weights=links.weights, walk_attempts=attempts)
-
-
-def _blocks(
-    *, brief: ResolvedBrief, key_journey: list[tuple[int, str]], dev_start: int, last_bar: int,
-    entry_bars: int, min_exchange_panels: int, pile_floor: int, cadence_bars: frozenset[int],
-    tracer: Tracer,
-) -> tuple[tuple[DevelopmentBlock, ...], tuple[str, ...], int]:
-    """The CONDITIONED walk, tiled at the journey's arrivals and stamped with its stations.
-
-    Four conditions, all properties of the DRAW rather than repairs of it: the walk must carry a
-    ground block (the imitative fabric -- the grammar does not guarantee one), it must give the
-    exhibition at least as many exchange-capable panels as it owes (W2 S4.1 -- the promoted
-    inventions grammar yields 2.88 per walk at 45 target bars against a duetto's 3, so an
-    unconditioned walk would refuse about half of all duetto seeds), its tiling must leave every
-    block able to hold a statement and an episode, and its far point must seat the pile the ledger
-    owes there (#0505 -- the fourth, added last because nothing tested it and the duetto refused
-    two fifths of its seeds on the block that happened to land there). Successive walks come from
-    the ONE salted stream, so the accepted walk is still a function of the seed alone (A005)."""
-    grammar = development_grammar(brief=brief)
-    bars_of: Callable[[str], int] = bars_of_grammar(grammar=grammar)
-    span: range = range(dev_start, last_bar + 1)
-    boundaries: frozenset[int] = frozenset(b for b, _k in key_journey if b in span)
+    drawn: DevelopmentDraw = draw_development(
+        brief=brief, entry_bars=entry_bars, key_journey=key_journey, dev_start=dev_start,
+        recap_bar=recap_bar, ledger=ledger, cadence_bars=cadence_bars)
+    span: range = range(dev_start, recap_bar)
     far_point: int | None = far_point_bar(key_journey=key_journey, span=span)
-    tonic_return: int = tonic_return_bar(key_journey=key_journey)
-    minimum: int = entry_bars + MIN_EPISODE_BARS
-    tileable: int = tileable_bars(
-        first_bar=dev_start, last_bar=last_bar, boundaries=boundaries,
-        cadence_bars=cadence_bars)
-    rng: random.Random = random.Random(brief.seed + SEED_FORM_WALK_SALT)
-    rejected: Counter = Counter()
-    for attempt in range(1, WALK_ATTEMPTS_MAX + 1):
-        devices: tuple[str, ...] = draw_walk(
-            grammar=grammar, rng=rng, bars_of=bars_of,
-            # Not `len(span)`: an interior cadence owns its bars and the blocks tile what is
-            # left, so the walk is drawn against the bars it can actually occupy (#0490 made
-            # that set non-empty for the invention), and it carries no more devices than that
-            # many bars can be laid out as blocks (#0495).
-            span_bars=tileable,
-            max_devices=affordable_devices(
-                tileable=tileable, segments=len(boundaries) + 1, minimum=minimum))
-        if not has_ground(devices=devices):
-            rejected["no ground block"] += 1
-            continue
-        if exchange_panels(devices=devices) < min_exchange_panels:
-            rejected["too few exchange panels"] += 1
-            continue
-        tiled = tile_development(
-            first_bar=dev_start, last_bar=last_bar, devices=devices, bars_of=bars_of,
-            boundaries=boundaries, cadence_bars=cadence_bars, far_point=far_point,
-            minimum=minimum, tracer=tracer)
-        if tiled is None:
-            rejected["the segments cannot carry this device count"] += 1
-            continue
-        if far_point is not None and pile_floor > 1 and not pile_seats(
-                blocks=tiled, far_point=far_point,
-                needs_bars=pile_floor * entry_bars + MIN_EPISODE_BARS):
-            rejected["the far point cannot seat the pile"] += 1
-            continue
-        assert blocks_fit(blocks=tiled, minimum=minimum), (
-            f"the layout produced a block under {minimum} bars: "
-            f"[{', '.join(f'{d}:{b}@{s}' for s, b, d in tiled)}]. development_tiler builds every "
-            f"block at or above the bound, so this is a tiler defect")
-        return tuple(
-            DevelopmentBlock(
-                start_bar=start, bars=bars, device=device,
-                starts_on_arrival=start in boundaries,
-                station=station_of(
-                    start_bar=start, far_point=far_point, tonic_return=tonic_return))
-            for start, bars, device in tiled), devices, attempt
-    assert False, (
-        f"{WALK_ATTEMPTS_MAX} walks of {grammar.type_name} over the {len(span)}-bar development "
-        f"span {dev_start}-{last_bar} met none of the four conditions: the walk must carry a "
-        f"{GROUND_DEVICE} ground block, every block must hold {entry_bars} "
-        f"bar(s) of subject plus a {MIN_EPISODE_BARS}-bar episode, the exhibition owes "
-        f"{min_exchange_panels} exchange-capable panel(s), and the far point at bar {far_point} "
-        f"must open on a ground block of {pile_floor * entry_bars + MIN_EPISODE_BARS} bar(s) to "
-        f"seat the {pile_floor - 1} pile combination(s) the ledger owes there. With "
-        f"{len(boundaries)} key arrival(s) "
-        f"splitting the span this needs at least {minimum * (len(boundaries) + 1)} bars -- "
-        f"lengthen the body (GENRE_BARS_RANGE), shorten the key path, or narrow the genre's "
-        f"deploy_exchange. Never a shortened block (L021). Draws rejected: {dict(rejected)}")
+    arrivals: frozenset[int] = frozenset(b for b, _k in key_journey if b in span)
+    blocks: tuple[DevelopmentBlock, ...] = tuple(
+        DevelopmentBlock(
+            start_bar=start, bars=bars, device=device, starts_on_arrival=start in arrivals,
+            station=station_of(start_bar=start, far_point=far_point,
+                               tonic_return=tonic_return_bar(key_journey=key_journey)))
+        for start, bars, device in drawn.blocks)
+    causes: tuple[EntryCause, ...] = _causes(
+        blocks=blocks, cells=drawn.cells, pile_size=drawn.pile_size)
+    _trace(tracer=tracer, drawn=drawn, blocks=blocks, causes=causes, entry_bars=entry_bars)
+    return DevelopmentPlan(
+        blocks=blocks, causes=causes, link_members=drawn.links.members,
+        link_weights=drawn.links.weights, walk_attempts=drawn.attempts)
 
 
 def _causes(
-    *, blocks: tuple[DevelopmentBlock, ...], entry_bars: int, links: LinkDraw,
-    rng: random.Random, pile_size: int,
+    *, blocks: tuple[DevelopmentBlock, ...], cells: tuple[tuple[TradeCell, ...], ...],
+    pile_size: int,
 ) -> tuple[EntryCause, ...]:
-    """One cause per entry, block by block, continuing the piece's one link stream."""
+    """One cause per cell, block by block: a panel's one cell is the statement it departs from."""
     out: list[EntryCause] = []
     previous_was_panel: bool = False
-    for index, block in enumerate(blocks):
+    for index, (block, block_cells) in enumerate(zip(blocks, cells, strict=True)):
         if block.device in GROUND_DEVICES:
-            out.extend(_ground_causes(
-                block=block, index=index, entry_bars=entry_bars, links=links, rng=rng,
-                pile_size=pile_size, after_panel=previous_was_panel))
+            piled: int = pile_entries_for(block=block, pile_size=pile_size)
+            out.extend(
+                EntryCause(bar=cell.entry_bar, block_index=index, cause=_ground_cause(
+                    position=position, block=block, piled=piled, after_panel=previous_was_panel))
+                for position, cell in enumerate(block_cells))
             previous_was_panel = False
             continue
-        assert block.bars >= entry_bars + MIN_EPISODE_BARS, (
-            f"the {block.device} panel at bar {block.start_bar} is {block.bars} bars and must hold "
-            f"the statement it departs from ({entry_bars}) plus its own episode "
-            f"({MIN_EPISODE_BARS}): lengthen the body or widen the journey's key-area spacing")
+        assert [cell.entry_bar for cell in block_cells] == [block.start_bar], (
+            f"the {block.device} panel at bar {block.start_bar} carries entries "
+            f"{[cell.entry_bar for cell in block_cells]}: a panel departs from ONE statement, "
+            f"its first bar (development_ground.realise)")
         out.append(EntryCause(
             bar=block.start_bar,
             cause="arrival" if block.starts_on_arrival else "panel_start",
             block_index=index))
         previous_was_panel = True
     return tuple(out)
-
-
-def _ground_causes(
-    *, block: DevelopmentBlock, index: int, entry_bars: int, links: LinkDraw,
-    rng: random.Random, pile_size: int, after_panel: bool,
-) -> list[EntryCause]:
-    """A ground block's trade cells, each with its cause."""
-    piled: int = pile_entries_for(block=block, pile_size=pile_size)
-    cells: tuple[TradeCell, ...] = trade_cells(
-        block=block, entry_bars=entry_bars, links=links, rng=rng,
-        pile_entries=piled, floor=MIN_EPISODE_BARS)
-    out: list[EntryCause] = []
-    for position, cell in enumerate(cells):
-        out.append(EntryCause(
-            bar=cell.entry_bar, block_index=index,
-            cause=_ground_cause(position=position, block=block, piled=piled,
-                                after_panel=after_panel)))
-    return out
 
 
 def _ground_cause(
@@ -230,24 +118,32 @@ def _ground_cause(
 
 
 def _trace(
-    *, tracer: Tracer, devices: tuple[str, ...], blocks: tuple[DevelopmentBlock, ...],
-    links: LinkDraw, pile_size: int, causes: tuple[EntryCause, ...], attempts: int,
+    *, tracer: Tracer, drawn: DevelopmentDraw, blocks: tuple[DevelopmentBlock, ...],
+    causes: tuple[EntryCause, ...], entry_bars: int,
 ) -> None:
     """The WALK and the BLOCKS are traced apart, because only the first is the grammar's.
 
     Chaz reads `walk=` against the promoted grammar's own transitions -- an adjacency the corpus
     never carries is a defect. `blocks=` is that walk laid over the key journey, so two of its
     seams are NOT transitions and must not be read as one: where an arrival cuts a ground in two,
-    and where a segment whose slice opens on a panel is given the ground its arrival is stated
-    by."""
-    walk: str = ", ".join(devices)
+    and where an area whose slice opens on a panel is given the ground its arrival is stated by.
+    The first line also carries every decision the draw took (D003): the attempts and what each
+    rejected draw failed, each panel's drawn SPAN past its statement, each key area's panel
+    QUOTA, the link blend, the pile and the RULER -- the W1 run against Bach's bound, and the
+    journey's own run, named and never conditioned."""
+    spans: str = ", ".join(
+        f"{device}:{bars - entry_bars}"
+        for device, bars in zip(drawn.devices, drawn.panel_bars) if device not in GROUND_DEVICES)
     members: str = ", ".join(
-        f"{w} {p:.2f}" for w, p in zip(links.members, links.weights))
+        f"{w} {p:.2f}" for w, p in zip(drawn.links.members, drawn.links.weights))
     pile_bar: int = next((c.bar for c in causes if c.cause == "pile"), 0)
-    laid: str = ", ".join(f"{b.device}:{b.bars}@{b.start_bar}" for b in blocks)
+    w1, bound, journey = drawn.ruler
     tracer.trace_decision(
-        f"L1 Development: walk=[{walk}] attempts={attempts} links=[{members}] "
-        f"pile={pile_size}@bar {pile_bar or '-'}")
+        f"L1 Development: walk=[{', '.join(drawn.devices)}] attempts={drawn.attempts} "
+        f"rejected={dict(drawn.rejected)} spans=[{spans}] quota={list(drawn.quotas)} "
+        f"links=[{members}] pile={drawn.pile_size}@bar {pile_bar or '-'} "
+        f"ruler=W1 {w1}/{bound} journey {journey}")
+    laid: str = ", ".join(f"{b.device}:{b.bars}@{b.start_bar}" for b in blocks)
     tracer.trace_decision(f"L1 Development blocks=[{laid}]")
     for cause in causes:
         block: DevelopmentBlock = blocks[cause.block_index]

@@ -79,8 +79,9 @@ The matrix (`algorithmic_fingerprints.md` §6): genres invention (1-bar and 2-ba
 sinfonia, prelude, toccata_prelude; keys C, G, Am, Dm; seeds 1000–1004. Not every item touches every
 cell — each spec names its cells. Reported per item, per cell: error-clean count before/after
 (never worse); the item's own counts (W4 warning shares against T3's per-piece ceiling; W1's
-entry-gap histogram against T2's; W2's device sequence; W3's seam grades; W6's skeleton sources and
-release; W7's frame and rung; W8's stations and stated pivots). Warnings are reported, never gating
+entry-gap histogram against T2's [since the layout settle, 2026-09-23: W1's equal-gap run against
+Bach's bound, with the `[2.5, 3.5)` SL share and the floor-period share as diagnostics]; W2's
+device sequence; W3's seam grades; W6's skeleton sources and release; W7's frame and rung; W8's stations and stated pivots). Warnings are reported, never gating
 (E010: zero ERRORS before anything is heard).
 
 One confirming compose per cell, predicted on paper first; a five-seed distribution test where the
@@ -200,15 +201,25 @@ voice`. Reserved here (verified free on 2026-09-18; re-grep `_SALT` at session s
 | `SEED_FORM_WALK_SALT` | 457 | W1 | `constants_form.py` |
 | `SEED_FORM_LINK_SALT` | 461 | W1 | `constants_form.py` |
 | `SEED_FORM_PILE_SALT` | 463 | W1 | `constants_form.py` |
+| `SEED_FORM_SPAN_SALT` | 479 | W1 (the layout settle, 2026-09-23: the panel-span draw) | `constants_form.py` |
 | `SEED_EPISODE_SEQUENCE_SALT` | 467 | W6 | `constants_form.py` |
 | `SEED_EPISODE_RELEASE_SALT` | 469 | W6 | `constants_form.py` |
 | `SEED_AXIS_SEAM_GRADE_SALT` | 733 | W3 | `constants_planner_axes.py`, added to `AXIS_SALTS` |
 
-The collision fixture (`tests/axis_draw_test.py::check_every_axis_salt_is_distinct`) reads
-`AXIS_SALTS` from the tree but compares it against a HAND LIST `_EXISTING_SALTS` of eight non-axis
-salts that already omits 421, 431, 433 and 443: the W3 session adds those four (or makes the fixture
-import them from `constants_form` / `constants_cadence`) and its 733, and the W1 and W6 sessions add
-457/461/463 and 467/469 to that list in the same commit, so the fixture sees every reserved salt.
+The collision fixtures in `tests/axis_draw_test.py` read every salt from the TREE, never from a
+hand list. [Corrected 2026-09-23: the hand list `_EXISTING_SALTS` this paragraph described -- eight
+non-axis salts, already missing 421, 431, 433 and 443 -- was replaced earlier by a list the fixture
+IMPORTS: every `SEED_*` integer of `constants_form` and `constants_cadence`. A salt added to either
+module is therefore seen with no edit to the test, and the per-session "add it to the list" step is
+gone.] `check_every_axis_salt_is_distinct` checks that the axis salts (`AXIS_SALTS`) are distinct,
+disjoint from every non-axis salt, and at or above the 601 axis floor, which keeps them clear of
+the unsalted `seed` / `seed + 1` streams. `check_every_non_axis_salt_is_distinct` (added by W1's layout settle) checks the
+non-axis salts against each other, which nothing checked before. Both filter with
+`type(v) is int`, because the `SEED_FORM_VARIES_*` knobs are bools and `isinstance(False, int)` is
+True. The must-reject is `check_the_distinct_salt_check_rejects_a_collision`: a duplicated salt is
+caught, and two bool knobs are not read as two salts of 0. A salt RESERVED here but not yet defined
+(W6's 467/469, W3's 733) is outside the tree, so the fixture cannot see it: re-grep this table
+before choosing a new one.
 
 Constants moved or added with a cross-module home: `HULL_MAX_WEIGHT = 0.50` (W1, from
 `axis_hull._HULL_MAX_WEIGHT` to `common/constants_planner_axes.py` beside `HULL_BLEND_K`, re-exported

@@ -85,7 +85,10 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
   (detected across nearly the whole movement — `D.trade` at a median 95.5% over the fifteen
   inventions) from the EPISODES cut into it, and gives the ground the residual the episodes
   leave. Declines any device whose detector reports a point rather than a duration
-  (`D.imitate`, `D.close`) and says so in the emitted comments.
+  (`D.imitate`, `D.close`) and says so in the emitted comments. `span_runs` is the per-episode
+  run-length HISTOGRAM the median is taken from (one computation): `tools/mine_panel_layout.py`
+  writes it into `panel_layout.yaml`, where the imitative development draws a panel's span from
+  it. `extract_type_grammars.slice_members` is the member rule both read.
 - `device_recover.py` — round-trip: recover the device chain from a *generated* `.note`.
 - `extract_canon_rhythm.py` + `extract_canon_rhythm_table.py` + `extract_canon_rhythm_io.py` +
   `extract_canon_rhythm_emit.py` (types in `canon_rhythm_types.py`) — how Bach's canonic voices

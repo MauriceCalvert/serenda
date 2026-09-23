@@ -164,12 +164,12 @@ def plan_episodes(
 def _assert_exhibition_fits(*, ledger: ExhibitionLedger | None, panels: int) -> None:
     """A walk that gave fewer exchange-capable panels than the exhibition owes is a REFUSAL.
 
-    `development_walk.walk_development` conditions the draw on exactly this count, so reaching
-    here means the tiler lost a panel the walk had (it can only add them) -- a defect, not an
-    unlucky seed. Never a dropped combination (L021)."""
+    `development_draw.draw_development` conditions the draw on exactly this count, and the layout
+    keeps every walked panel as ONE block, so reaching here means a panel the walk had never
+    reached an episode gap -- a defect, not an unlucky seed. Never a dropped combination (L021)."""
     owed: int = 0 if ledger is None else len(ledger.exchanges())
     assert panels >= owed, (
         f"the exhibition owes {owed} voice exchange(s) and the walk's tiling gave {panels} "
         f"exchange-capable panel(s): the conditioned walk should have made this impossible "
-        f"(development_walk.walk_development draws until the count is met), so this is a tiling "
+        f"(development_draw.draw_development draws until the count is met), so this is a layout "
         f"defect -- never a dropped combination")

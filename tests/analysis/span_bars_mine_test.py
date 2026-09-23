@@ -9,7 +9,7 @@ the ground device's residual, and the refusal to publish a point-marker detector
 import pytest
 
 from analysis.device.device_bars import run_lengths, span
-from analysis.device.extract_span_bars import POINT_MARKER_DEVICES, mine
+from analysis.device.extract_span_bars import POINT_MARKER_DEVICES, mine, span_runs
 
 # One synthetic slice: two pieces over a GROUND device (present nearly throughout) with EPISODES
 # cut into it. Bars are the discovery's own string grammar.
@@ -103,3 +103,24 @@ def check_two_ground_devices_are_refused():
                for p in _PIECES]
     with pytest.raises(AssertionError, match="D.imitate, D.trade"):
         mine(pieces=doubled, members=_MEMBERS, base_spans=_BASE)
+
+
+def check_span_runs_is_the_histogram_the_median_is_taken_from():
+    """`span_runs` is the population a panel DRAWS from, and `mine` takes its medians from it,
+    so the two cannot describe different populations. Falsifiable on the fixture: the
+    sequence's runs are 3, 3 (piece 1) and 5 (piece 2), the solo's 1 and 2; the ground (D.trade)
+    and the point marker (D.close) are absent, because neither is an episode length."""
+    runs = span_runs(pieces=_PIECES, members=_MEMBERS)
+    assert runs == {"D.sequence.down": {3: 2, 5: 1}, "D.solo": {1: 1, 2: 1}}, runs
+    spans = _mined().spans
+    for name, histogram in runs.items():
+        lengths = sorted(length for length, n in histogram.items() for _ in range(n))
+        assert spans[name] == lengths[(len(lengths) - 1) // 2], (name, histogram, spans[name])
+
+
+def check_span_runs_reads_members_only():
+    """The must-reject: a piece that is not a member (no core path, so `build_grammar` never
+    hands it to `mine`) must not reach the histogram. Piece 2 dropped from the members takes its
+    5-bar sequence and its 2-bar solo with it."""
+    runs = span_runs(pieces=_PIECES, members=_MEMBERS[:1])
+    assert runs == {"D.sequence.down": {3: 2}, "D.solo": {1: 1}}, runs

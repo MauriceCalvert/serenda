@@ -61,11 +61,21 @@ tool's IO outside it, and every population and caveat is stated in the artefact 
   movement's OWN subject (the only definition that survives a metre change), a fixed bin
   grid for reporting, and the maximal pile runs.
 - `entry_spacing_report.py` — the hand-rolled YAML of that mine, with both confidence
-  populations and the per-work envelope W1's five-seed test is held to.
+  populations and the per-work envelope W1's five-seed test was held to until W1's layout settle
+  retired it for the equal-gap ruler (`planner.development_ruler`), which reads the same file's
+  ruled `gaps_bars` over each work's own subject.
 - `episode_material.py` — what an episode is made of: which of head / tail / countersubject
   / free each voice quotes at an exact directed-interval match, whether the two voices
   mirror rhythmically, and whether one HOLDS while the other attacks (the release texture,
   with the bass's own step out of each held beat).
+- `panel_layout.py` — where Bach puts a development's sequences against its HELD key areas
+  (fingerprints W1's layout settle, LS1 facts 1-3; the IO shell is
+  `tools/mine_panel_layout.py`). A held arrival is the onset of a `MODULATE_MIN_BARS`+ area
+  in a new key, so a one-bar `tKeyArea` row is never one; the held areas partition the
+  movement, and the interior ones are all but the first and the last. A floor-3 run starting
+  in the opening home area is a TRANSITION (it ends on the bar before the first arrival or
+  later), else UNDER_EXPOSITION (it starts before the last voice's first exact statement
+  ends), else HOME_ONLY — and one no subject length can class is REFUSED, never guessed.
 
 ## Outputs
 

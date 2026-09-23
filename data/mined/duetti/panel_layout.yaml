@@ -1,0 +1,45 @@
+# data/mined/duetti/panel_layout.yaml
+# The imitative development's LAYOUT facts (fingerprints W1, the layout settle):
+# how long each episode device runs (span_runs, the histogram the grammar's
+# span_bars is the median_low of), how many sequences Bach puts in one interior
+# held key area, what the opening home area holds after the exposition, and how
+# his sequences spread over the development. Core: src/analysis/form/panel_layout.py.
+# Regenerable:
+#   python tools/mine_panel_layout.py --db <canonical.db> --slice duetti
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-21T16:14:30, load@2.0.0@2026-09-21T16:14:30, pin@2.0.0@2026-09-21T16:14:30, quantise@2.0.0@2026-09-21T16:14:30, select@2.0.0@2026-09-21T16:14:30]
+population:
+  slice: duetti
+  works_in_slice: 4
+  works_read: 4
+  refused: []
+  bars: 369
+  works_with_subject_length: 4
+  raw_key_areas: 123
+  raw_one_bar_areas: 59
+  held_min_bars: 2
+  sequence_floor: 3
+caveats:
+  - "Key areas are tKeyArea read HELD: an arrival is the onset of an area of 2 or more bars in a key other than the previous held key. The raw reading is stated beside it in population."
+  - "The reading is coarse: tKeyArea is read per bar at low confidence and 59 of 123 raw areas are one bar long."
+  - "Every sequence count is a LOWER BOUND: the detector reads one root per bar, needs a constant step and its floor is 3 bars."
+span_runs:
+  D.modulate: {2: 2}
+  D.sequence.down: {3: 11, 5: 2, 7: 1, 8: 1}
+  D.sequence.up: {3: 9}
+  D.solo: {1: 1, 4: 1, 8: 1}
+held_areas:
+  interior: {areas: 50, sequences_per_area: {0: 28, 1: 19, 2: 3}}
+  opening_home: {transition: 0, under_exposition: 1, home_only: 0, transitions_per_work_max: 0}
+spread:
+  run_starts_by_third: [6, 8, 11]
+  first_area_runs: 2
+  interior_runs: 25
+  first_area_bar_share: "2/23"
+per_work:
+  BWV 802: {held_areas: [[1, 5], [6, 11], [12, 13], [14, 24], [25, 29], [30, 31], [32, 33], [34, 43], [44, 52], [53, 54], [55, 57], [58, 59], [60, 70], [71, 73]], interior_runs: [0, 0, 0, 1, 0, 0, 1, 2, 1, 0, 1, 1], opening: [], thirds: [0, 3, 4]}
+  BWV 803: {held_areas: [[1, 5], [6, 11], [12, 19], [20, 22], [23, 24], [25, 29], [30, 39], [40, 43], [44, 49], [50, 51], [52, 57], [58, 59], [60, 63], [64, 72], [73, 74], [75, 86], [87, 88], [89, 92], [93, 95], [96, 102], [103, 110], [111, 112], [113, 118], [119, 123], [124, 131], [132, 134], [135, 136], [137, 141], [142, 149]], interior_runs: [1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 1, 0, 0, 1], opening: [], thirds: [3, 3, 5]}
+  BWV 804: {held_areas: [[1, 10], [11, 17], [18, 22], [23, 25], [26, 27], [28, 39]], interior_runs: [1, 1, 0, 0], opening: [], thirds: [1, 1, 0]}
+  BWV 805: {held_areas: [[1, 12], [13, 19], [20, 29], [30, 44], [45, 50], [51, 73], [74, 80], [81, 93], [94, 108]], interior_runs: [0, 1, 2, 0, 0, 0, 2], opening: [[4, under_exposition]], thirds: [2, 1, 2]}

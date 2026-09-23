@@ -412,6 +412,11 @@ pooled:
 `per_work_bin_shares` (nearest-rank p10/p50/p90, the `median_low` discipline, over each work's OWN
 bin shares) is the envelope W1's five-seed distribution test reads
 (`fingerprints_w1_form.md` §8); `per_work.<work>.links_in_ground` is the link population W1 blends.
+[2026-09-23: neither is read any more. S2 (2026-09-19) replaced `links_in_ground` with the positive
+`gap - subject` series of `per_work.<work>.<ruled>.gaps_bars`, and W1's layout settle expressed it
+in subject lengths. The layout settle also retired the bin envelope for the ruler
+(`planner.development_ruler`), which reads the same `gaps_bars` over each work's own subject.
+`fingerprints_w1_form.md` §4.3 and §8.]
 
 Fractions are written as quoted `n/d` strings (`render_scalar`); a loader reading them uses
 `Fraction(text)`.

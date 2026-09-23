@@ -20,8 +20,11 @@ from driver import compose
 from tests.genre_fixture import a_genre_with_interior_boundaries
 
 _GENRE: str = a_genre_with_interior_boundaries()
-_BRIEF: dict = {"genre": _GENRE, "home_key": "C", "seed": 13}
-_STEM: str = f"{_GENRE}_C_13"
+# The seed only has to COMPOSE: this test is about annotation, not planner feasibility. Seed 13
+# stopped composing when the 2026-09-23 re-sweep raised the far-point pile its drawn row owes past what
+# that journey's far point can seat (an honest refusal, L021); seed 1 composes error-clean.
+_BRIEF: dict = {"genre": _GENRE, "home_key": "C", "seed": 1}
+_STEM: str = f"{_GENRE}_C_1"
 
 
 def _find_lilypond() -> str | None:

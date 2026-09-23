@@ -76,18 +76,27 @@ None to accept the default.
 **Development:** Every entry has a CAUSE, and `planner.development_placer` assigns them before
 this module runs (fingerprints W1, `docs/Tier4_Specs/fingerprints_w1_form.md`). The walk over the
 genre's promoted `device_grammar` cuts the span into a GROUND block and its PANELS, laid out
-segment by segment between the key arrivals (`development_tiler`); then a key arrival places a
+key area by key area between the arrivals: each panel is its departing statement plus a span
+drawn from Bach's own run lengths (`development_panels`), the panels are spread over the key areas
+by the corpus's caps and a divisor rule (`development_spread`, `development_tiler`), and the
+ground blocks are sized by their cells (`development_ground`), all under one conditioned draw
+(`development_draw`, the W1 layout settle). Then a key arrival places a
 statement that establishes its key, a panel places one to depart from and the ground block after
 it one to land on, the far point's ground block stacks the exhibition PILE where the ledger owes
 one, and the ground's remaining cells are TRADES whose links are drawn from the slice's measured
-entry spacing (`development_links`: the positive `gap - subject` series, blended over k works with
-the register frame's hull discipline). Between causes there is no entry.
+entry spacing (`development_links`: the positive `gap - subject` series in subject lengths,
+rendered at the piece's subject and blended over k works with the register frame's hull
+discipline). Between causes there is no entry.
 
 This retires the DENSITY GRID -- one entry every `entry_bars + DEVELOPMENT_EPISODE_GAP_BARS` bars
 from the end of the exposition to the recap -- which placed statements on a period no listener
 could account for (Bob: "clockwork entries every three bars") and which every seed of a genre
-shared. `tests/development_distribution_test.py` is D018's falsifiable half: five seeds, pairwise
-different entry grids, every gap-bin share inside Bach's per-work envelope.
+shared. D018's falsifiable half is two tests: `tests/development_distribution_test.py` (five
+seeds, pairwise different entry grids) and `tests/development_ruler_test.py` (no plan's entry list
+carries a run of equal gaps longer than a subject beyond Bach's own longest, which is also the
+draw's fifth condition). The ruler replaced the bin-share envelope check in the W1 layout settle
+(2026-09-23): bins in bars against Bach's bars were never commensurate across his subject lengths,
+and the envelope admitted the very clock Bob heard.
 
 The DEVICE each caused entry enters under comes from the piece's exhibition LEDGER by STATION
 (`treatment_for`, below), never from the tension curve.
@@ -335,5 +344,8 @@ The real `check_*` names, and what each holds the module to.
 | `exhibition_ledger_test` | build order, stations, and eight must-rejects |
 | `plan_invariants_exhibition_test` | each combination once, all placed, each on its station |
 | `plan_invariants_development_test` | every entry caused, every arrival stated, every arrival preceded by a joint |
-| `development_layout_test` | the segment layout, the trade cells, the corpus populations |
-| `development_distribution_test` | D018: five seeds differ, and the gap histogram sits inside Bach's |
+| `development_layout_test` | the key-area layout (caps, apportionment, slices, the fit), the trade cells and the pile |
+| `development_panels_test` | the panel-span histograms: six must-reject artefacts, and no span drawn under the floor |
+| `development_links_test` | the link population in subject lengths, rendered at the subject, and its blend members |
+| `development_ruler_test` | the equal-gap ruler and Bach's bound, and no composing plan above it over every imitative genre |
+| `development_distribution_test` | D018: five seeds differ, and every arrival and entry is caused |

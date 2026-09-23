@@ -28,10 +28,13 @@ DOMINANT_PREP_BARS_INTERMEDIATE: int = 1
 # >= 2 knots (two points to interpolate the directed line between), so the
 # shortest episode that renders is two bars. It is a RENDERER FEASIBILITY BOUND and
 # nothing else: the development's entry spacing is drawn from the corpus (W1's
-# development_links), and this is only the floor every drawn link, every tiled panel
-# and the journey-split (which must not cut a gap below it) are held to -- a shared
-# floor, one source. It was also the retired entry-density grid's period, which is
-# exactly what made that grid a clock.
+# development_links), and this is only the floor every drawn link and every drawn panel
+# span is restricted to, and the journey-split (which must not cut a gap below it) is
+# held to -- a shared floor, one source. A drawn value under it is outside the population
+# at that subject and is left out, never raised onto it (W1 layout settle): the old
+# max(floor, ...) turned the below-floor third of the link draws into exactly the floor
+# period. It was also the retired entry-density grid's period, which is exactly what
+# made that grid a clock.
 MIN_EPISODE_BARS: int = 2
 
 # ---------------------------------------------------------------------------
@@ -115,12 +118,15 @@ SEED_SUBJECT_LENGTH_SALT: int = 443  # the imitative subject-length draw (brief_
 SEED_EPISODE_HARMONY_SALT: int = 433  # the per-episode half-bar root-motion walk (moving-bass
                                       # progression). Salted further by the episode's gap index so
                                       # each episode of one piece draws an independent sequence.
-# The imitative DEVELOPMENT's three form draws (fingerprints W1): which devices the development
-# walks, how long each trade link runs, and how many entries the far-point pile stacks. Three
-# streams, never one, so the walk's shape and the links' lengths cannot correlate.
+# The imitative DEVELOPMENT's four form draws (fingerprints W1): which devices the development
+# walks, how long each trade link runs, how many entries the far-point pile stacks, and how many
+# bars each walked panel's span sounds. Four streams, never one, so the walk's shape, the links'
+# lengths and the panels' spans cannot correlate.
 SEED_FORM_WALK_SALT: int = 457
 SEED_FORM_LINK_SALT: int = 461
 SEED_FORM_PILE_SALT: int = 463
+# The development's panel-span draw (W1 layout settle); 467/469 reserved W6, 733 W3.
+SEED_FORM_SPAN_SALT: int = 479
 
 # The answer's per-note diatonic transposition (counterpoint.answer): a fifth up (the real answer, and a tonal
 # answer's tonic-region notes) or a fourth up (a tonal answer's dominant-region head notes), and the exact semitones

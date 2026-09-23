@@ -41,6 +41,21 @@ def roster_genres() -> list[str]:
     )
 
 
+def roster_genres_of(*, form: str) -> list[str]:
+    """Every live roster genre (`roster_genres`) on the `form` technique, sorted. For a test whose
+    assertion is a property of the FORM: it sweeps every genre the roster offers on it today,
+    never one named in the test (M010), and refuses an empty sweep rather than pass vacuously."""
+    genres: list[str] = [
+        genre for genre in roster_genres()
+        if (yaml.safe_load((_GENRES / f"{genre}.yaml").read_text(encoding="utf-8")) or {}).get(
+            "form") == form
+    ]
+    assert genres, (
+        f"no live roster genre is on the {form!r} Form -- every one is shelved or on another "
+        f"Form, so a test sweeping it has nothing to test and must be re-grounded")
+    return genres
+
+
 def a_composable_genre() -> str:
     """One roster genre -- a stable, cull-surviving pick for a vehicle test. Purely
     roster-derived: the returned name is whatever `data/genres/` holds, not a literal."""

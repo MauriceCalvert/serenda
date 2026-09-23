@@ -2,8 +2,11 @@
 
 **Status:** BUILT, on `master` 2026-09-19 (specified 2026-09-18): session S2 `d757106fb`, S2b
 `68437bdce`, extended by `840c9dc65` (§4.7a), `d57a6b338` (§4.7b, #0495) and `e7d30977d` (#0505).
-Gate NOT met: it is a blind Bob read of the FORM on one duetto and one sinfonia (charter §5.1 item
-2), which replaces §10's "the operator's ear on whole pieces before merge". Session S2 of the
+The LAYOUT was rebuilt by the layout settle (2026-09-23, `s/w1-layout`; campaign doc §4 W1,
+*Settled design -- the layout settle*, LS1-LS8): see *As built -- the layout settle* below and the
+corrections in §1.2, §4.2-§4.5, §6 and §8. Gate NOT met: it is a blind Bob read of the FORM on
+one duetto and one sinfonia (charter §5.1 item 2), which replaces §10's "the operator's ear on
+whole pieces before merge". Session S2 of the
 campaign, built together with W2 (`fingerprints_w2_devices.md`) in one worktree: W1 gives every
 development entry a CAUSE and every episode a DEVICE; W2 decides which certified combination each caused entry exhibits. The common
 contract is `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`.
@@ -32,7 +35,10 @@ prelude derives its journey from its own walk. `planner.development_tiler` repla
 spec's own brief: each ARRIVAL SEGMENT takes a share of the walked PANELS at their MINED spans and
 the GROUND takes the residual. Two consequences recorded with it: a groundless walk is a rejected
 DRAW (the grammar does not guarantee one) and an interior cadence owns its own bars (a segment
-stops at one and resumes after it). §9 of the campaign doc carries all three.
+stops at one and resumes after it). §9 of the campaign doc carries all three. [2026-09-23: that
+layout is itself superseded by the layout settle -- every panel at its floor, the walk
+front-loaded into the first key area and the residual split equally rebuilt the retired grid.
+§4.2's second correction carries what replaced it.]
 
 **CORRECTED BY SESSION S2's SETTLE STEP, 2026-09-19** (`algorithmic_fingerprints.md` §4 W1's
 settled §S1–§S4 and §9's S2 table — read them before this file). Six claims below were found false
@@ -49,16 +55,57 @@ left as specified.
   `len(ledger.exchanges())` exchange-capable panels (`exchange_panels`); a tiling whose every block
   holds a statement and a `MIN_EPISODE_BARS` episode; and, since #0505 (`e7d30977d`), a far point
   that seats the pile the ledger owes (`development_walk.pile_seats`). `span_bars` is
-  `tileable_bars` and `max_devices` is `affordable_devices` (§4.7b).
+  `tileable_bars` and `max_devices` is `affordable_devices` (§4.7b). [2026-09-23: superseded by
+  the layout settle, below -- the loop is `development_draw.draw_development`, on three streams,
+  under FIVE conditions; `_blocks` and `pile_seats` are deleted.]
 - §4.3's `draw_links` takes `rng` (the piece's one link stream, which the cells continue), not `seed`.
+  [2026-09-23: and `entry_bars` and `floor`, to render the population at the piece's subject.]
 - §4.4's `draw_pile_size` takes a `ceiling` (#0505): the ledger's floor is owed, the drawn surplus
   above it is clamped to what the far-point block can stack.
 - §4.5's `plan_development` takes `entry_bars`, `dev_start`, `recap_bar`, `ledger` and
   `cadence_bars` in place of the pair, the cadences, the voice count, the seed and `pile_floor`.
 
+**As built -- the layout settle (2026-09-23, `s/w1-layout`).** The design is the campaign doc's
+§4 W1 *Settled design -- the layout settle* (LS1-LS8, facts 1-7 and the build plan); §4.2-§4.5,
+§6 and §8 below carry what it corrected, each in place. Where the code departs from the names in
+§4 and from the settle's own build plan:
+- **Deleted.** `development_walk.tile_development`, `pile_seats`, `blocks_fit` and
+  `_rotate_panel_off_far_point`; `development_tiler._devices_per_segment`, `_admits` and
+  `_fill`; `development_placer._blocks`. `development_walk` keeps `draw_walk`, `has_ground`,
+  `exchange_panels`, `tileable_bars`, `affordable_devices` and `WALK_ATTEMPTS_MAX = 64`;
+  `development_tiler` keeps `segments_of` and `ground_of`.
+- **The conditioned draw** is `development_draw.draw_development(*, brief, entry_bars,
+  key_journey, dev_start, recap_bar, ledger, cadence_bars) -> DevelopmentDraw` (§4.5's
+  correction), with its per-attempt body `_attempt`. A rejected attempt returns the NAME of the
+  condition it failed, and those names are the refusal's tally.
+- **New modules.** `development_panels` (`PanelCorpus`, `load_panel_corpus`, `draw_panel_bars`),
+  `development_spread` (`panel_caps`, `apportion`, `slices`), `development_ground` (`realise`),
+  `development_ruler` (`equal_gap_run`, `forced_gaps`, `bach_bound`, `EQUAL_GAP_TOLERANCE`,
+  `PILE_BAND`), and the mine `src/analysis/form/panel_layout.py` + `tools/mine_panel_layout.py`,
+  which writes `data/mined/<slice>/panel_layout.yaml`. Its `span_runs` come from
+  `analysis/device/extract_span_bars.span_runs`, the same histograms the grammar's `span_bars`
+  medians are taken from (one computation).
+- **`lay_out` takes `quotas`, not `caps`.** The draw calls `panel_caps`, then `apportion`, then
+  `lay_out`, which cuts the slices itself; so "the key areas cannot seat this walk" and "a key area
+  cannot hold its slice" stay two tallies.
+- **Cells carry every cause.** `lead_cell` and `trade_cells` take `start_bar` (and `trade_cells`
+  `bars`) instead of a `DevelopmentBlock`, because blocks are stamped with their stations after
+  the draw; `lead_cell` returns the cells, not a bare link. A PANEL block carries ONE `TradeCell`
+  -- its departing statement, the link set to its span -- so the placer builds every cause from
+  cells.
+- **The ruler's entry list.** The exposition is read as `range(1, dev_start, entry_bars)`, with an
+  assert that `dev_start == 1 + voice_count * entry_bars`, and the peroration as `recap_bar`.
+- **The refusal's "an exchange panel needs" figure** takes the shortest playable span over ALL
+  exchange devices -- `D.modulate`'s 2 -- so it names 8 bars for the 2-bar invention, where the
+  settle's LS6 prose says 9 (the sequence's 3).
+- **The trace's `pile=K@bar B`** keeps its old meaning: `B` is the first entry caused `pile`
+  (duetto G/1: 29), not the far point's arrival entry that opens the pile (28).
+
 **Design:** `algorithmic_fingerprints.md` §2 R1, §4 W1, §9. Corpus ground: S0's
 `data/mined/<slice>/entry_spacing.yaml` (T2), `walk_panels.yaml` (T7), the promoted
-`data/grammars/device_schedule/inventions.yaml`.
+`data/grammars/device_schedule/inventions.yaml`; since the layout settle also
+`data/mined/<slice>/panel_layout.yaml` (`tools/mine_panel_layout.py`: the panel-span histograms
+and the key-area caps).
 
 **Prerequisites:** S0 landed (the artefacts above exist on `master` with the frozen stamp). The
 corpus frozen.
@@ -95,6 +142,10 @@ declaration of the grammar slice. The trace and the invariants. The tests and do
 - A 1-bar link is unrenderable today: an episode needs ≥ `MIN_EPISODE_BARS = 2` bars (two knots,
   `constants_form.py`). Links are floored at that bound (§4.4); the distribution test excludes the
   `1-2` bin (§8). A trade cell that renders its own 1-bar link is renderer work outside W1.
+  [2026-09-23, the layout settle: no link is floored any more. A value that renders under the
+  bound at the piece's subject is outside the population there and is left out, never raised onto
+  it (§4.3), and a panel's span is drawn only from the lengths at or above it (§4.2). The bin check
+  is retired for the ruler (§8).]
 - The harmonic grid, the seam pivot (W3), the register seats (W5), the carriers' contents (W4, W6).
 
 ---
@@ -195,6 +246,51 @@ def bars_of_grammar(*, grammar: ScheduleGrammar) -> Callable[[str], int]
 
 ### 4.2 `src/planner/development_walk.py` (new) — the walk, and the tiling at fixed points
 
+**CORRECTED BY THE LAYOUT SETTLE, 2026-09-23 -- the tiler** (campaign doc §4 W1, LS2.1-LS2.2).
+`tile_development` below was replaced at the first compose (the header's first correction), and
+its replacement rebuilt the retired grid in its turn. `development_tiler._admits` / `_fill` sized
+every panel `max(entry_bars + MIN_EPISODE_BARS, bars_of(d))` off ONE median, so all 35 panels in 15
+composed pieces were exactly `entry_bars + 2`. The greedy `_devices_per_segment` filled the first
+key area first -- 4 of duetto G/1's 5 walked devices, in the home key. And the ground's residual
+was split equally.
+Rule (2), the far-point rotation, is DELETED: every key area now opens on a ground block and the
+far point is always an area's first bar, so it could never fire, and `development_tiler.lay_out`
+asserts that invariant instead. The layout is three pieces, each a draw or a rule read from data:
+- **A panel is its departing statement plus a DRAWN span** (`development_panels.draw_panel_bars`).
+  The block is `entry_bars + s`. `s` is drawn from the slice's mined run-length histogram for that
+  device (`data/mined/<slice>/panel_layout.yaml`, `span_runs`), restricted to `s >=
+  MIN_EPISODE_BARS`: conditioned, never clamped. `D.solo` {1: 6, 2: 3} always draws 2, and a
+  sequence draws 3/4/5 at 17:2:2. One `rng.choices` per walked panel, in walk order, on the span
+  stream (`SEED_FORM_SPAN_SALT`, §6). The mined span is the SEQUENCE ALONE (fact 4: an exact entry
+  starts in a run's first bar in only 3 of 30), which is why the statement is added and not
+  counted inside it. `load_panel_corpus` refuses a histogram whose `median_low` is not the
+  grammar's `span_bars` (one population, or neither is trusted), a walked panel device the file
+  lacks, and `home_only != 0`. `ScheduleGrammar.bars_of` stays the MEDIAN: it prices the walk's
+  length (`walk_schedule`), which the prelude shares.
+- **The walk is SPREAD over the key areas** (`development_spread`).
+  - CAPS: an area SEATS `(len - opener) // minimum` of the smallest panels beside its opening
+    ground (`opener` is `pile_floor * entry_bars + MIN_EPISODE_BARS` at the far point when the
+    ledger owes a pile, else `minimum`). Its cap is that, held to `area_max` (fact 2: 0 of 174 held
+    areas hold three sequences). The HOME area, the development's first, is held to `home_max`
+    when the walk's first panel is a `D.sequence.*` and to 0 otherwise (fact 3: 8 of 8 runs in the
+    opening home area after the exposition are transitions into the first arrival). Both are read
+    from `panel_layout.yaml` (`max(sequences_per_area)`, `transitions_per_work_max`).
+  - APPORTION (divisor, D'Hondt): each panel in turn goes to the area with the most bars per panel
+    once it holds it, among those under their cap; ties go to the LATER area. No area with room:
+    *"the key areas cannot seat this walk"*, a rejected draw.
+  - SLICE: the walk is cut in order by a pointer that moves on when an area's quota fills, so the
+    grounds walked after it open the next area. Every seam inside an area is a walked transition
+    (S2's Chaz rule, kept), and the home area's panel is its LAST block.
+- **The FIT** (`development_tiler.lay_out(*, segments, devices, panel_bars, quotas, minimum,
+  far_point, pile_opener) -> tuple[SegmentLayout, ...] | None`). An area whose slice is empty or
+  opens on a panel is given the walk's ground first (`ground_of`). The draw is rejected unless
+  every area holds `sum(panel bars) + opener + minimum x (its other grounds)`: *"a key area cannot
+  hold its slice"*. A `SegmentLayout` is the area and its ordered `(device, bars)` items, a
+  ground's bars 0 until its cells size it (§4.4).
+
+A panel still never straddles an arrival. A third of Bach's sequences cross a held arrival, at
+chance; that is recorded in the settle (fact 7) and not changed.
+
 ```python
 SEED_FORM_WALK_SALT: int = 457          # home: common/constants_form.py beside the other SEED_FORM_* salts; distinct from every salt listed there
 WALK_ATTEMPTS_MAX: int = 64             # the conditioned walk's attempt bound (a design bound, not a musical number)
@@ -275,6 +371,26 @@ slice: inventions n = 30 over 10 works (p10 0.50 / p50 5.50 / p90 14.0 / max 19.
 over 4 works (1.88 / 6.75 / 17.5 / 24.0), sinfonias n = 15 over 6 works (0.25 / 5.00 / 13.3 /
 29.5). `HULL_BLEND_K = 3` fits every member count.
 
+**CORRECTED BY THE LAYOUT SETTLE, 2026-09-23 -- the unit, and what the draw is conditioned on**
+(campaign doc §4 W1, fact 6 and LS2.3). The link depends on the subject's length: the inventions'
+positive series is 0.5 / 4.5 / 13.7 bars at p10 / p50 / p90, but 0.25 / 3.25 / 9.0 SUBJECT
+LENGTHS (SL). BWV 777's 12- and 14-bar links are 3 and 3.5 lengths of its 4-bar subject, and drawn
+in bars for a 1-bar subject they became 12 and 14 lengths. All 12 long draws in the five traced
+cells came from works with 2-4-bar subjects. So, as built:
+- `load_link_populations` returns `(gap - subject) / subject` per work, in SL, each over that
+  work's own subject. The positive-gap definition, the ruled population, the hull blend
+  (`HULL_BLEND_K`, `HULL_MAX_WEIGHT`) and the single stream (461) are S2's and unchanged.
+- `draw_links(*, slice_name, rng, entry_bars, floor, k=HULL_BLEND_K)` RENDERS each value at the
+  piece's subject, `int(v * entry_bars + 1/2)`, and keeps the values `>= floor`. A value under the
+  floor is outside the population at this subject and is left out, never pushed onto the floor:
+  `max(floor, ...)` turned the below-floor third of the draws into exactly the floor period. The
+  members are sampled from `sorted(works with a renderable value)`, so which works CAN blend
+  depends on the subject (BWV 785's one value renders at neither 1 nor 2 bars). At a 1-bar subject
+  20 of the 30 values render; at 2 bars, 24. `LinkDraw.populations` holds whole bars.
+- `next_link` loses the clamp. It picks a member by weight and a uniform value of its rendered
+  population, and REFUSES a value under `floor` (a draw built some other way), never raises it
+  (L021).
+
 ```python
 SEED_FORM_LINK_SALT: int = 461          # constants_form.py
 HULL_MAX_WEIGHT: float = 0.50           # MOVED from axis_draw.axis_hull._HULL_MAX_WEIGHT to common/constants_planner_axes.py beside HULL_BLEND_K (L002: now two readers), re-exported through the common/constants.py facade (which defines no value); axis_hull imports it; the constants_planner_axes.py header comment saying it "belongs to axis_hull.py" changes in the same commit
@@ -344,6 +460,40 @@ def draw_pile_size(*, slice_name: str, seed: int, floor: int) -> int
     loader, beside load_link_populations."""
 ```
 
+**CORRECTED BY THE LAYOUT SETTLE, 2026-09-23 -- the cells SIZE the ground, and a pile of n is n
+entries** (campaign doc §4 W1, LS2.3). The S2 layout split the ground's residual equally between
+its blocks, and `trade_cells` then drew a link and overwrote it with the remainder: 6 of duetto
+G/1's 7 link draws were overwritten, and the one kept drew the 2-bar floor. Inside a key area the
+panels now keep their drawn bars, and the ground blocks share the rest by their CELLS
+(`development_ground.realise(*, layouts, entry_bars, links, rng, far_point, pile_size, floor,
+minimum) -> (blocks, cells_per_block)`, area by area):
+- **Every ground block but the area's LAST is ONE cell** --
+  `lead_cell(*, start_bar, room_max, entries, entry_bars, links, rng, floor) -> tuple[TradeCell,
+  ...]`: the arrival or trade statement, or the far point's pile of `entries` abutting, and one
+  link. The link is drawn and capped by `room_max`, the room that leaves every later ground its
+  `minimum`: `min(next_link, room_max)`. A long draw fills the room and is not redrawn. When
+  `room_max == floor`, nothing is drawn and the link is the floor.
+- **The area's LAST ground holds cells while another one fits** -- `trade_cells(*, start_bar, bars,
+  entry_bars, links, rng, pile_entries, floor)` (was `block=`). A drawn link is kept when it leaves
+  room for another cell and its episode (`L <= room - entry_bars - floor`). Otherwise that draw
+  ENDS the block and the cell's link is the remainder. Where the room admits only one value
+  (`room < entry_bars + 2 x floor`), nothing is drawn. The block still ends on an episode of at
+  least `floor` bars, so the bar before the next boundary is episode-owned (W3's seam pivot).
+- **A pile of n is n entries.** The first n - 1 cells abut and the n-th draws its link. As
+  specified above ("the first `pile_entries` cells ... take link_bars 0"), the n-th cell ALSO
+  abutted, so the next cell's entry landed on the pile: duetto G/1's traced `pile=3` sounded four
+  entries at bars 28-31, and invention C/1001's `pile=2` three at 20-22.
+- **A PANEL block carries one cell**: the statement it departs from, its link the panel's span.
+  So every cause is built from cells (§4.5).
+- `pile_entries_for` is unchanged. `pile_size_for(*, brief, layouts, far_point, ledger,
+  entry_bars, minimum)` reads the far point's `SegmentLayout`: its capacity is `(len - panels -
+  minimum x (grounds - 1) - MIN_EPISODE_BARS) // entry_bars`, and the layout's fit check has
+  already seated the ledger's floor. `draw_pile_size` keeps its interior series, floor and
+  `ceiling` (#0505).
+
+The result is one undrawn remainder per AREA, not one per block. The link stream is the piece's
+one (461), continued cell by cell and across the draw's attempts (A005).
+
 The pile is the trade chain at its densest — BWV 802's bars 18–21 — and it is placed at the far
 point. **The warrant, restated after S2's re-derivation (campaign §4 W1 settled §S1):** not "Bach
 piles entries there" (T2 cannot measure it: `climax_placement`'s law names a stretto pile-up, a
@@ -401,6 +551,41 @@ Algorithm, in order:
    device: refused by name (the must-reject fixture of §3).
 6. Trace: `L1 Development: walk=[D.trade:31, D.sequence.down:4, ...] links=[BWV 772, BWV 775, BWV 783] weights=[0.41, 0.34, 0.25] pile=3@bar 27` and one `L2 Cause bar N <cause> block=<i> station=<w2-station|->` per cause (`tracer.trace_decision`).
 7. Return `DevelopmentPlan(blocks, causes, link_members, link_weights)`.
+
+**CORRECTED BY THE LAYOUT SETTLE, 2026-09-23 -- steps 2-5 are ONE conditioned draw, and it has a
+FIFTH condition** (campaign doc §4 W1, LS2.4). `plan_development` asserts step 1's bound, then calls
+`development_draw.draw_development`. That draws the link members ONCE, before the loop
+(`draw_links` on `random.Random(seed + SEED_FORM_LINK_SALT)`, §4.3), then per attempt, in order:
+1. the WALK (`draw_walk`, stream 457);
+2. `has_ground` -- else *"no ground block"*;
+3. `exchange_panels >= len(ledger.exchanges())` -- else *"too few exchange panels"*;
+4. the PANEL SPANS (`draw_panel_bars`, stream 479), only for a walk that passed 2-3;
+5. the caps, then `apportion` (*"the key areas cannot seat this walk"*), then `lay_out` (*"a key
+   area cannot hold its slice"*) -- §4.2's correction;
+6. the pile (`pile_size_for`: its own salted draw, clamped to the far point's capacity, the floor
+   already seated by the fit check);
+7. the cells (`realise`, the link stream continued) -- §4.4's correction;
+8. **the RULER, the fifth condition**: the plan's whole entry list -- the exposition
+   (`range(1, dev_start, entry_bars)`), every cell's statement and the peroration (`recap_bar`)
+   -- with its gaps in subject lengths. A draw whose W1 run exceeds Bach's bound for the slice is
+   rejected (*"a W1 run above the bound"*). The statistic, the bound and the forced gaps are §8's.
+   Why a condition and not only a test: in the settle's paper model the draws above, left
+   unconditioned, still coincide into a W1 run of 3 or more in 4 of 21 inventions, 3 of 19 duetti
+   and 2 of 21 sinfonias -- lumpy per-work link populations against panels that are 4 bars long
+   at a 1-bar subject 81 % of the time.
+
+The three streams (walk, span, link) are one per piece each, continued across attempts, and the
+pile's draw is re-seeded from the seed alone, so the accepted draw is a function of the seed (A005).
+After `WALK_ATTEMPTS_MAX` the draw REFUSES, naming the five conditions, the
+key areas' lengths, the owed exchanges, the bars an exchange panel needs in one key area, the pile
+the far point owes, Bach's bound and the rejection tally -- *"never a shortened block or a relaxed
+bound (L021)"*. Step 3's rotation and step 5's per-block `trade_cells` call are gone. Step 5's
+CAUSES are built from the draw's cells by the unchanged rule: a panel's ONE cell is the statement
+it departs from (`arrival` or `panel_start`), and a ground's cells take `arrival`, `pile`,
+`panel_end` or `trade`. Step 6's first trace line is now
+`L1 Development: walk=[...] attempts=N rejected={...} spans=[<device>:<span>, ...] quota=[...]
+links=[<work> <weight>, ...] pile=K@bar B ruler=W1 r/bound journey j` (D003), followed by
+`L1 Development blocks=[...]`; the `L2 Cause` lines are unchanged.
 
 **The station mapping W2 reads** (one rule, here): the `arrival` cause on the FIRST non-home arrival
 → W2 station `first_arrival` (even when that block is also the far-point pile: the inversion carries
@@ -462,7 +647,8 @@ calls `allocate_key_bars` with the default `MIN_KEY_AREA_BARS`):
 - `first_arrival_min_bar = dev_start + entry_bars + MIN_EPISODE_BARS` — **CORRECTED
   2026-09-19**, from `dev_start + MIN_EPISODE_BARS`. The development is cut at its arrivals
   and EVERY segment, the first one included, must hold a statement and an episode
-  (`development_tiler._fill`), so the first arrival sits a full `min_area_bars` past the
+  (`development_tiler._fill`; since the layout settle, the fit check in
+  `development_tiler.lay_out`), so the first arrival sits a full `min_area_bars` past the
   exposition — which is what this section's own prose already said ("the first arrival sits
   that far past the exposition") and what the code did not do. Invisible at 1–2 bars, where
   the drawn body puts the first arrival near bar 13 and the clamp never binds; at 4 bars it
@@ -618,6 +804,9 @@ following panel are always two gaps; `split_gaps_at_journeys` stays as a guard. 
 | `SEED_FORM_WALK_SALT` | 457 | `common/constants_form.py` | mechanism (salt) |
 | `SEED_FORM_LINK_SALT` | 461 | same | mechanism (salt) |
 | `SEED_FORM_PILE_SALT` | 463 | same | mechanism (salt) |
+| `SEED_FORM_SPAN_SALT` | 479 | same | mechanism (salt): the panel-span draw, added by the layout settle; 467/469 are reserved for W6 and 733 for W3, so none of them was free |
+| `EQUAL_GAP_TOLERANCE` | 1/4 SL | `planner/development_ruler.py` | mechanism parameter (D018): the widest tolerance at which the ruler's corpus fact (0 of 29 works) does not change |
+| `PILE_BAND` | 1 SL | `planner/development_ruler.py` | vocabulary: the entry-spacing mine's own `pile` class (gap <= subject); the ruler exempts gaps up to `PILE_BAND + EQUAL_GAP_TOLERANCE` |
 | `HULL_MAX_WEIGHT` | 0.50 | `common/constants_planner_axes.py` (moved; facade re-export) | mechanism |
 | `IMITATIVE_FORBIDDEN_OPENERS` | `{"D.solo"}` | `planner/development_grammar.py` | design bound (the exposition is the solo) |
 | `EXCHANGE_DEVICES` | `{D.sequence.down, D.sequence.up, D.modulate}` | `common/domain_development.py` | vocabulary (the panels a voice exchange can sound on) |
@@ -630,7 +819,12 @@ Retired: `DEVELOPMENT_EPISODE_GAP_BARS`, `INVERSION_DEV_PERIOD`, `STRETTO_DEV_TE
 `_SKELETON_CYCLE`, `align_journey_to_entries` (`entry_planner_alignment.py`) and the imitative
 `align_journey` override. `ARRIVAL_JITTER_MAX` and `jittered_journey` stay (they gain the three
 bounds of §4.7). No new fixed musical number: the link, the pile size and the panel spans are drawn;
-the arrivals come from the journey.
+the arrivals come from the journey. [2026-09-23: this sentence became TRUE with the layout settle.
+Before it the panel spans were not drawn: each was the grammar's median (`bars_of`), floored at
+`entry_bars + MIN_EPISODE_BARS`, so every panel sounded exactly its floor. Now each span is drawn
+from the slice's run-length histogram (§4.2), and the numbers the layout reads beside it are DATA,
+not constants: `area_max` and `home_max` from `panel_layout.yaml`, and the ruler's bound computed
+from `entry_spacing.yaml` at load time (§8).]
 
 ---
 
@@ -664,6 +858,45 @@ the roster's invention slice via `tests/genre_fixture.form_field(form="imitative
   purpose — `fingerprints_s0_measure.md` §4.2);
 - every arrival is an entry, every entry has a cause (the invariants, exercised end to end).
 
+**CORRECTED BY THE LAYOUT SETTLE, 2026-09-23 -- the bin envelope is RETIRED, and the RULER replaces
+it** (campaign doc §4 W1, fact 5 and LS2.4). The second bullet admitted the very clock Bob heard:
+the failed duetto G/1's list sat inside the envelope (its 2-3 bin at 0.571 against a p90 of
+0.667). Bins in bars, compared with Bach's bars across his subjects of 1/2 to 6 3/8 bars, were
+never commensurate. `check_each_seeds_gap_histogram_sits_inside_bachs_envelope`, `_bin_of`,
+`_corpus_envelope` and `_EXCLUDED_BIN` are deleted; the pairwise-different and causes checks stay.
+
+**The ruler** (`planner/development_ruler.py`) is Bob's sentence made falsifiable. Bach never
+writes three equal gaps longer than a subject: 0 of 29 works, on the ruled population and on
+`all`, at any tolerance up to 1/4 SL.
+- **Statistic** (`equal_gap_run(*, gaps_sl, forced) -> (W1 run, journey run)`). Take the plan's
+  whole entry list -- exposition, development, peroration -- with its gaps in subject lengths. A
+  RUN is consecutive gaps above `PILE_BAND + EQUAL_GAP_TOLERANCE` (`1 + 1/4` SL), each within
+  1/4 SL of the run's FIRST gap; every start is tried. A gap at or below the band is exempt:
+  an exposition chain or a pile IS equal spacing, and Bach writes both.
+- **Journey runs are named, not hidden** (`forced_gaps`). A gap is FORCED when it runs from the
+  first bar of a development area shorter than `2 x minimum` to the next arrival (or the
+  peroration) with no entry between. Such an area seats its arrival cell and nothing else, and no
+  draw of W1's can move an arrival. A run whose gaps are ALL forced is the key planner's JOURNEY
+  run: traced (`journey j`), never conditioned. Every other run is W1's.
+- **The bound is data** (`bach_bound(*, slice_name, path=None)`): the max over the slice's works of
+  the same statistic, each work's ruled `gaps_bars` over its own subject, read from the committed
+  `entry_spacing.yaml` at load time. It is 2 on `inventions`, which every imitative genre walks
+  (ruling 5). A slice promoted later brings its own.
+- **Enforced twice.** As the conditioned draw's fifth condition (§4.5's correction), and in
+  `tests/development_ruler_test.py`. Its authored must-rejects include the failed duetto's own list
+  (bars 1 2 3 6 9 12 15 18 22 25 28 29 30 31 34 38 43 at a 1-bar subject: a W1 run of 5), `3, 13/4,
+  3` SL (a run of 3), a 6-bar area's entries 18 21 24 27 (a W1 run of 3, not the journey's), an
+  unordered entry list, a forced index outside the gaps, and faulty artefacts. The exempt side
+  includes `1 2 3 4` and five 3-bar areas at a 1-bar subject (W1 0, journey 5). Its plan-level
+  half is compose-free (`formal_planner.plan`) over every `imitative` roster genre
+  (`genre_fixture.roster_genres_of`) x seeds 1 and 1000-1004 x keys C and G. It asserts that every
+  plan that composes stays within the bound, that every refusal carries the key-area message, and
+  that each genre composes at least once.
+
+The `[2.5, 3.5)` SL share and the floor-period share remain DIAGNOSTICS that a confirming compose
+reports. They are never gates. An alternating period (3, 4, 3, 4) is not a run of equal gaps, and
+the floor-period share is what reports it.
+
 ---
 
 ## 9 · Predictions (written before the one confirming compose per cell)
@@ -673,7 +906,9 @@ list with its numbers. **The panel count a prediction names is W1's OWN class, w
 S0's two keys** (`panels_per_walk` 2–11 counts `D.imitate`, which W1 puts in the ground;
 `sequence_panels_per_walk` 1–6 omits `D.modulate` / `D.pedal` / `D.solo`, which W1 puts in the
 panels). From `panels_by_device` at 45 target bars, W1's class is `(59 + 52 + 33 + 13 + 8) / 50` =
-**3.3 panels per walk, range 2–8**.
+**3.3 panels per walk, range 2–8**. [2026-09-23: the layout settle's own predictions -- entry
+lists bar for bar per confirming cell, and refusal and attempt rates over 21 seeds -- are LS6 in
+the campaign doc §4 W1.]
 - Duetto G/1: journey G–D–Em–Bm–G unchanged in KEY (L017), arrival BARS moved by §4.7's
   reservation; walk = one ground + 2–8 panels (mean 3.3), drawn under the exhibition's
   `min_exchange_panels = 3` in 1–3 attempts; entries ≈ 2 (exposition) + 4 (arrivals) + 1–2 panel

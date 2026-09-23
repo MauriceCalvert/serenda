@@ -5,6 +5,15 @@ A trade cell is `[entry: entry_bars][link: L]`, so the quantity wanted is the fr
 between two consecutive statements -- `L = gap - subject`, over the ruled population, keeping the
 strictly positive values (a `pile` gap yields zero or less: that IS the pile).
 
+**In SUBJECT LENGTHS, not bars** (the W1 layout settle, fact 6). The link depends on the
+subject's length: the inventions' positive series is 0.5 / 4.5 / 13.7 bars at p10 / p50 / p90 but
+0.25 / 3.25 / 9.0 subject lengths, and BWV 777's 12- and 14-bar links are 3 and 3.5 lengths of its
+4-bar subject -- drawn in bars for a 1-bar subject they were 12 and 14 lengths. So a value is
+`(gap - subject) / subject`, and a piece RENDERS it at its own subject, `int(v * entry_bars + 1/2)`.
+A rendered value under the renderable floor is outside the population at that subject and is
+left out, never pushed onto the floor: the old `max(floor, ...)` turned the below-floor third of
+the draws into exactly the floor period. A work with no renderable value is not a blend member.
+
 **Not `links_in_ground`** (session S2's correction, 2026-09-19). That key is every gap classed
 `link` as an ONSET-TO-ONSET distance, so drawing it would make every episode one whole subject too
 long -- a 2x error on the duetti. And the `link` CLASS is the one-subject-wide window
@@ -35,16 +44,20 @@ _EXPOSITION: str = "exposition"
 
 @dataclass(frozen=True)
 class LinkDraw:
-    """The k works this piece blends, their weights, and each one's link population in bars."""
+    """The k works this piece blends, their weights, and each one's link population RENDERED at
+    this piece's subject: whole bars, every one at or above the renderable floor."""
     members: tuple[str, ...]
     weights: tuple[float, ...]
-    populations: tuple[tuple[Fraction, ...], ...]
+    populations: tuple[tuple[int, ...], ...]
 
     def __post_init__(self) -> None:
         assert len(self.members) == len(self.weights) == len(self.populations), (
             f"{len(self.members)} members, {len(self.weights)} weights, "
             f"{len(self.populations)} populations")
         assert self.members, "a link draw with no members"
+        assert all(self.populations), (
+            f"a link draw member with an empty population: {self.members} -- a work with no "
+            f"renderable value is not a member (`draw_links`)")
 
 
 def _document(*, slice_name: str, path: Path | None) -> dict:
@@ -74,7 +87,8 @@ def _subject_bars(*, work: str, data: dict, where: str) -> Fraction:
 def load_link_populations(
     *, slice_name: str, path: Path | None = None,
 ) -> dict[str, tuple[Fraction, ...]]:
-    """Per work, the POSITIVE `gap - subject` values of the ruled population, in bars.
+    """Per work, the POSITIVE `gap - subject` values of the ruled population, in SUBJECT LENGTHS:
+    `(gap - subject) / subject`, each over that work's own subject (fact 6).
 
     A work whose population is empty cannot be a blend member and is left out by name."""
     doc: dict = _document(slice_name=slice_name, path=path)
@@ -87,7 +101,7 @@ def load_link_populations(
         assert isinstance(series, list), (
             f"{where}: {work} carries no `{ruling}.gaps_bars` list")
         links: tuple[Fraction, ...] = tuple(
-            gap for gap in (Fraction(str(g)) - subject for g in series) if gap > 0)
+            free / subject for free in (Fraction(str(g)) - subject for g in series) if free > 0)
         if links:
             out[work] = links
     assert out, f"{where}: no work carries any free material between two statements"
@@ -117,31 +131,47 @@ def pile_sizes_interior(*, slice_name: str, path: Path | None = None) -> dict[in
     return sizes
 
 
-def draw_links(*, slice_name: str, rng: random.Random, k: int = HULL_BLEND_K) -> LinkDraw:
-    """The k works this piece blends and their simplex weights.
+def draw_links(
+    *, slice_name: str, rng: random.Random, entry_bars: int, floor: int, k: int = HULL_BLEND_K,
+) -> LinkDraw:
+    """The k works this piece blends, their simplex weights, and their populations RENDERED at a
+    subject of *entry_bars* bars: `int(v * entry_bars + 1/2)`, keeping the values at or above
+    *floor*. A value under the floor is outside the population at this subject -- left out, never
+    raised to the floor -- and a work left with none is not a member, so which works CAN blend
+    depends on the subject (BWV 785's one link, 18/31 of its subject, renders at neither a 1- nor
+    a 2-bar subject).
 
     `rng` is the piece's ONE link stream (A005: `random.Random(seed + SEED_FORM_LINK_SALT)`), and
     every cell's `next_link` CONTINUES it -- the member draw and the link draws must not be two
     streams off one seed, or the blend a piece gets and the lengths it then draws would be two
-    correlated views of the same numbers."""
-    populations: dict[str, tuple[Fraction, ...]] = load_link_populations(slice_name=slice_name)
-    works: list[str] = sorted(populations)
+    correlated views of the same numbers. `floor` is MIN_EPISODE_BARS -- the renderer's
+    feasibility bound, passed in rather than read here, so this module knows only the corpus."""
+    assert entry_bars >= 1 and floor >= 1, f"a {entry_bars}-bar subject and a {floor}-bar floor"
+    rendered: dict[str, tuple[int, ...]] = {}
+    for work, values in load_link_populations(slice_name=slice_name).items():
+        kept: tuple[int, ...] = tuple(
+            bars for bars in (int(v * entry_bars + Fraction(1, 2)) for v in values)
+            if bars >= floor)
+        if kept:
+            rendered[work] = kept
+    works: list[str] = sorted(rendered)
     assert k <= len(works), (
-        f"the {slice_name!r} slice has {len(works)} works with a link population and the hull "
-        f"blend needs {k}: mine a wider slice, or lower HULL_BLEND_K (R4e forbids below 3)")
+        f"the {slice_name!r} slice has {len(works)} works with a link renderable at a "
+        f"{entry_bars}-bar subject and a {floor}-bar floor, and the hull blend needs {k}: mine a "
+        f"wider slice, or lower HULL_BLEND_K (R4e forbids below 3) -- never a clamped link")
     members: tuple[str, ...] = tuple(sorted(rng.sample(works, k)))
     return LinkDraw(
         members=members,
         weights=tuple(simplex_weights(rng=rng, k=k, max_weight=HULL_MAX_WEIGHT)),
-        populations=tuple(populations[w] for w in members))
+        populations=tuple(rendered[w] for w in members))
 
 
 def next_link(*, draw: LinkDraw, rng: random.Random, floor: int) -> int:
     """One link span in whole bars: a member chosen by its weight, then a uniform member of that
-    work's own population, rounded (half up), then held to *floor*.
+    work's own rendered population.
 
-    `floor` is MIN_EPISODE_BARS -- the renderer's feasibility bound, passed in rather than read
-    here, so this module knows only the corpus."""
+    Nothing is held to *floor* here: `draw_links` kept only the values at or above it, so a value
+    under it is a draw built some other way, and it is REFUSED, never clamped (L021)."""
     assert floor >= 1, f"a link floor of {floor} bars"
     pick: float = rng.random() * sum(draw.weights)
     running: float = 0.0
@@ -151,5 +181,9 @@ def next_link(*, draw: LinkDraw, rng: random.Random, floor: int) -> int:
         if pick <= running:
             index = i
             break
-    chosen: Fraction = rng.choice(list(draw.populations[index]))
-    return max(floor, int(chosen + Fraction(1, 2)))
+    chosen: int = rng.choice(draw.populations[index])
+    assert chosen >= floor, (
+        f"{draw.members[index]}'s rendered link population carries {chosen} bar(s), under the "
+        f"{floor}-bar floor: build the draw with `draw_links`, which keeps only the values a "
+        f"piece can render -- never a link raised to the floor (L021)")
+    return chosen

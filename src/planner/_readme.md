@@ -91,17 +91,38 @@ key journey onto that clock) are DELETED (fingerprints W1, 2026-09-19). What rep
 
 - `development_grammar.py` — which promoted grammar this genre's development walks
   (`ResolvedBrief.device_grammar`), and how long each device runs.
-- `development_walk.py` — one draw of the walk, its acceptance tests, and the far-point rotation.
-  The walk is the prelude's own (`device_schedule_walk.walk_schedule`), called unchanged.
-- `development_tiler.py` — the layout, per ARRIVAL SEGMENT: the walk's panels at their mined
-  spans, the ground taking the residual. NOT the prelude's proportional tiler, which cannot
-  respect a journey it did not derive (that module's header carries the measurement).
-- `development_links.py` — the trade link drawn from the slice's measured entry spacing, blended
-  over k works with the register frame's hull discipline.
-- `development_cells.py` — a ground block as `[entry][link][entry][link]...`, and the far-point
-  pile.
+- `development_walk.py` — one draw of the walk and the two tests that are the walk's own (a ground
+  block, enough exchange-capable panels), plus the walk's length budget (`tileable_bars`,
+  `affordable_devices`). The walk is the prelude's own (`device_schedule_walk.walk_schedule`),
+  called unchanged.
+- `development_draw.py` — THE CONDITIONED DRAW (the W1 layout settle): walk, panel spans, layout,
+  pile, cells and ruler per attempt, on three salted streams, accepted only when all five
+  conditions hold (a ground; the owed exchange panels; the key areas seat the panels; every area
+  holds its slice; no W1 run of equal gaps above Bach's bound), else a refusal naming them.
+- `development_panels.py` — a panel's SIZE: its departing statement plus a span drawn from the
+  slice's mined run-length histogram (`data/mined/<slice>/panel_layout.yaml`), never the median
+  and never raised to a floor. The loader refuses a histogram that is not the grammar's own
+  population, and reads the two key-area caps.
+- `development_spread.py` — which KEY AREA holds which panels: caps from the corpus (no area holds
+  three; the home area only a sequence into the first arrival), a divisor apportionment that
+  leans away from the home key, and contiguous walk slices.
+- `development_tiler.py` — the geometry: the key areas themselves (`segments_of`, an interior
+  cadence owning its bars) and each area's ordered blocks with the FIT check (`lay_out`). NOT the
+  prelude's proportional tiler, which cannot respect a journey it did not derive (that module's
+  header carries the measurement).
+- `development_ground.py` — the ground REALISED: panels keep their drawn bars and each ground
+  block is sized by its cells, so an area has one undrawn remainder, not one per block.
+- `development_links.py` — the trade link drawn from the slice's measured entry spacing, in
+  SUBJECT LENGTHS rendered at the piece's subject, blended over k works with the register frame's
+  hull discipline.
+- `development_cells.py` — a ground block as `[entry][link][entry][link]...`: the one-cell lead
+  block, the area's last block, and the far-point pile (a pile of n is n entries).
+- `development_ruler.py` — THE RULER: a period in the plan's entry list, in subject lengths, against
+  Bach's own longest run over the slice. A run made only of forced journey gaps is the key
+  planner's, named and never conditioned.
 - `development_stations.py` — the tonal far point and the tonic return, off the planned journey.
-- `development_placer.py` — the conditioned draw, and a CAUSE for every entry.
+- `development_placer.py` — the development plan: calls the draw, stamps each block's journey
+  station, gives every entry a CAUSE, and writes the `L1 Development` trace.
 - `exhibition_ledger.py` — the piece's certified device x offset combinations, in build order, each
   placed exactly once (fingerprints W2).
 - `plan_invariants_development.py`, `plan_invariants_exhibition.py` — the falsifiable half of both.

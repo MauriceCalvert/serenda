@@ -77,7 +77,11 @@ def make_brief(**overrides) -> ResolvedBrief:
         affect="Freude",
         mode="major",
         home_key="C",
-        subject_key_path=["C", "C", "G", "Am", "Dm", "C"],
+        # Three development key areas, not four: at a 2-bar subject and the body's length floor, four
+        # areas are each one arrival cell long, and the only plan they admit enters every 4 bars -- the
+        # retired grid's clock, which the layout settle's ruler refuses (charter section 4 W1, LS2.4). The
+        # property this fixture needs is a journey whose areas can seat a walk.
+        subject_key_path=["C", "C", "G", "Am", "C"],
         answer_key_path=None,
         archetype="scalar",
         metre=(4, 4),
