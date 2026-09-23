@@ -34,6 +34,7 @@ from episode.episode_planner_schedule import (
     _compute_fragmentation_schedule,
     _max_planned,
     _statement_span,
+    admitted_transforms,
     statement_rhythm,
 )
 from episode.episode_planner_material import lead_for_gap, skeleton_for
@@ -65,7 +66,9 @@ _PREP_STATEMENTS: int = 2
 # bar or more it has nowhere to go, so it oscillates a three-note cell instead. Measured on
 # the duetto in C: seeds 1002, 1003 and 1004 went from 0 errors to 3, 2 and 2, every one a
 # `literal_repeat` in the tail. Do not re-propose it without first giving the run-on
-# somewhere to aim.
+# somewhere to aim. The same mechanism is what an augment charged two spans on a repetition
+# the certified carrier advanced in one did, silently -- which is why a carrier texture
+# schedules no augment (`episode_planner_schedule.admitted_transforms`).
 
 
 def _fresh_transform(
@@ -194,14 +197,13 @@ def _fill_schedule(
 
     THE MIDDLE SECTION ALWAYS ENDS WITH A FREE RUN-ON (operator ruling on #0499): the
     tail soaks up whatever the repeats leave over, so what the plan owes and what the
-    render consumed no longer have to agree to the last quarter-note. They CANNOT be
-    made to agree: which path realises a repetition is a render-time decision -- a
-    certified exchange or arpeggio seats a certified pair and advances one span
-    whatever its transform, while the generic path advances two under an augment --
-    and a count fixed in advance is therefore always a guess. Solving the count
-    against a FORECAST of that was implemented and swept, and it halved the duetto's
-    yield (24 produced / 16 refused -> 12 / 28, every new refusal an underfill),
-    because the forecast drops statements the renderer would have fitted.
+    render consumed no longer have to agree to the last quarter-note. Which path realises
+    a repetition is a render-time decision -- a certified carrier seats a certified pair
+    and advances one span whatever its transform, while the generic path advances two
+    under an augment. Solving the count against a FORECAST of that decision was
+    implemented and swept, and it halved the duetto's yield (24 produced / 16 refused ->
+    12 / 28, every new refusal an underfill), because the forecast drops statements the
+    renderer would have fitted.
 
     So the forecast is gone from the two things it used to decide: whether there is a
     tail at all, and -- when the statements were forecast to cover the gap exactly --
@@ -211,12 +213,19 @@ def _fill_schedule(
     attestation would then all report a repetition count the music does not carry, and an
     attestation naming devices that do not sound is the defect #0500 exists to end.
 
-    What survives is `_max_planned`, and only to bound the count: an UPPER bound on the
-    advance, so the statements can never OVERRUN the gap and leave a repetition opening
-    at or past the episode's end with no span to render in. That is the other sign of the
-    same disagreement, and the ruling's "the hard failure class disappears" covers both.
-    Over-charging is now free, because the slack lands in the run-on instead of in an
-    underfill. Returns (n_reps, frag_schedule, transform_schedule)."""
+    What removes the guess is the SCHEDULE, not a forecast: the caller passes only the
+    transforms the realising path sounds (`admitted_transforms`), so a carrier texture --
+    where the carrier takes the repetition -- schedules no augment, and every repetition
+    advances one span whichever path takes it. `_max_planned` sizes the count against
+    that advance, so the statements can never OVERRUN the gap (a repetition opening at or
+    past the episode's end with no span to render in, the other sign of #0499), and in a
+    carrier texture it is EXACT, so the run-on is the sub-span remainder the floor leaves --
+    save where the drift cap or `_PREP_STATEMENTS` holds the count below that floor, which
+    is a deliberate hand-over to the run-on, not a charge. Over-charging is NOT free: the charge the render never draws lands in the run-on, and
+    a run-on of a bar or more between two knots loops a three-degree cell (the #0413
+    mechanism above) -- an augment charged two spans on a repetition the carrier advanced
+    in one grew exactly those run-ons, and W1's longer links grew them further. Returns
+    (n_reps, frag_schedule, transform_schedule)."""
     n_reps: int = max(1, int(available / statement_span))
     if device == PREP_DEVICE:
         n_reps = min(n_reps, _PREP_STATEMENTS)
@@ -374,11 +383,13 @@ def _plan_one_episode(
 
     # 5-6. Fill: whole statements tile the gap; a directed free tail ALWAYS follows and
     # takes any remainder (never a static pad, never a sliver last rep). See _fill_schedule.
+    # The schedule names only transforms the realising path SOUNDS (`admitted_transforms`):
+    # a carrier texture's repetitions are carried in one span, so it schedules no augment.
     n_reps, frag_schedule, transform_schedule = _fill_schedule(
         skeleton=skeleton, available=available, statement_span=statement_span,
         trans_interval=trans_interval, scope=scope, episode_tension=episode_tension,
-        transforms=transforms, metre=pair.metre, device=device,
-        gap_start=gap_start, gap_bars=gap_bars,
+        transforms=admitted_transforms(transforms=transforms, scoring=scoring),
+        metre=pair.metre, device=device, gap_start=gap_start, gap_bars=gap_bars,
     )
 
     # 7. Lead of the skeleton's outer pair: the HAND-OFF -- whichever outer voice did not lead

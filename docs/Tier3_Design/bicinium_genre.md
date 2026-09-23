@@ -672,7 +672,10 @@ on top never changes (a test of that refused every duetto). What moves is the LI
 the renderer hands the skeleton's upper line to the other voice. An exchange repetition realised by the
 broken-chord arpeggio instead -- the cascade reaches it when the certified seat declines -- trades
 nothing and does not count. Repetition windows come from `theory.statement_span`, widened by one span
-per earlier `augment` (a generic augment rep may advance two spans, which no plan can know).
+per earlier `augment` (a generic augment rep may advance two spans). The duetto schedules none since
+2026-09-23: in a two-voice texture a certified carrier takes every non-prep rep in one span, so the
+planner withholds augment there (`episode_planner_schedule.admitted_transforms`) and a duetto's
+windows are exact; the widening remains for a texture that still schedules one.
 
 Every placed `stretto` / `mirror_stretto` entry is recovered, owed or not. The paragraph above that
 has the gate recover "every stretto offset … and the pseudo-third-voice span" overstates it: one

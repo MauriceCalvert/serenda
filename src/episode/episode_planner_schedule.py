@@ -1,13 +1,17 @@
 """Fragmentation schedule and duration accounting for episode repetitions.
 
 Chooses how many skeleton notes each repetition uses and the beat-aligned
-span one statement occupies. Split out of episode_planner for M008 size.
+span one statement occupies, and which transforms a schedule may name -- the
+ones the path that realises the repetition SOUNDS. Split out of episode_planner
+for M008 size. The renderer reads `carrier_texture` from here, so the planner
+and the renderer consult one statement of which repetitions a certified carrier
+takes.
 """
 from __future__ import annotations
 
 from fractions import Fraction
 
-from common.domain import PairedSkeleton
+from common.domain import PairedSkeleton, Scoring
 from episode.rhythm_transform import TransformSpec, apply_transform
 from theory.statement_span import statement_span
 
@@ -111,28 +115,78 @@ def _statement_span(
     return statement_span(total_duration=skeleton.total_duration, metre=metre)
 
 
+def carrier_texture(*, scoring: Scoring) -> bool:
+    """True for a TWO-VOICE texture, where every non-prep repetition is tried on a certified
+    carrier FIRST (`render_repetition._render_repetition`) and the transform path is only what
+    it falls through to. The one statement of that rule: the renderer gates its carriers on it
+    and the planner gates its transforms on it (`admitted_transforms`).
+
+    Why two voices -- the case finding 0314 addresses: one running scale-subject voice cannot
+    state a half-bar-moving triad, so the carrier arpeggiates the chord while the support runs
+    the subject (division of labour). This covers a MODULATING episode too (Am->C and the like):
+    its descending half-bar chords are the very case that most needs the third stated, and the
+    sequenced-support fonte (a re-rooted subject fragment stepping down the chain) is the
+    idiomatic descending-sequence line. The carrier spells every slot in ONE frame key, so a
+    modulating episode only arpeggiates a slot whose WHOLE chord is frame-diatonic
+    (`_all_slots_diatonic(whole_chord=True)`); a to-key chord the from key cannot spell
+    (Dm->C's G-B-D) falls through rather than fabricate a chromatic. A >2-voice texture layers
+    its middle voice separately and states the chord that way, so it is not this path's
+    business."""
+    return len(scoring.assignments) == 2
+
+
+def admitted_transforms(
+    *, transforms: list[TransformSpec], scoring: Scoring,
+) -> list[TransformSpec]:
+    """The transforms an episode's schedule may name: only those the path that realises its
+    repetitions SOUNDS.
+
+    A certified carrier seats a certified pair and advances ONE span whatever the schedule
+    names, so a transform scheduled on a carried repetition is never heard. For every transform
+    but augment that costs nothing -- it advances one span either way. An augment is charged TWO
+    by `_max_planned`, because the transform path doubles under it, while in a carrier texture
+    the carrier takes the repetition in one: across the 40-piece invention/duetto batch on W1's
+    layout (2026-09-23) augment sounded on 9 of 2097 repetitions. The unconsumed span did not
+    vanish, it became the episode's free run-on, and a run-on of a bar or more between two
+    knots tiles a flat line and loops a three-degree cell (`literal_repeat`; the mechanism #0413
+    measured). So a carrier texture admits no augment: every repetition then advances one span
+    whichever path takes it, and `_max_planned` is exact there.
+
+    A dominant-PREP repetition skips the carriers and WOULD sound an augment, but which
+    repetitions are prep is decided by the harmonic grid, and the grid is planned FROM the
+    episodes (`plan_harmonic_grid` reads them), so no plan can tell a prep repetition from a
+    carried one. The prep-device episode never reaches the augment gate anyway -- it is held to
+    two statements and `select_transform` admits augment only from four. Outside a carrier
+    texture the transform path realises every repetition a certified exchange does not take,
+    so augment is admitted as before (`_max_planned` names that exchange residue)."""
+    if not carrier_texture(scoring=scoring):
+        return transforms
+    return [t for t in transforms if t.type != "augment"]
+
+
 def _max_planned(
     skeleton: PairedSkeleton,
     transform_schedule: tuple[str, ...],
     metre: tuple[int, int],
 ) -> Fraction:
-    """The MOST of the gap these repetitions can consume -- an upper bound, never a forecast.
+    """What these repetitions consume of the gap: one statement span each, two under an augment.
 
-    Each repetition advances the cumulative offset by one statement span, except a generic
-    (transform-realised) repetition under an augment, which advances two
-    (`render_repetition_store._finalise_repetition`). A certified exchange or arpeggio seats
-    a certified pair and advances ONE span whatever its transform, so which of the two a
-    repetition takes is a render-time decision and no plan can know it. Two spans is
-    therefore the bound on any repetition and this sum is the bound on all of them.
+    A transform-realised repetition advances the cumulative offset one statement span, or two
+    under an augment (`render_repetition_store._finalise_repetition`); a certified carrier
+    advances ONE whatever its transform. The schedule names only what its path sounds
+    (`admitted_transforms`), so in a carrier texture -- where the carrier takes the repetition --
+    there is no augment to charge and this sum is EXACT: it is what the carrier path advances.
+    Outside a carrier texture an augment is realised by the transform path and charged two. The
+    one residue is a thicker texture's certified exchange (`exchange_at`), which may carry an
+    augment-scheduled repetition in one span; there it remains an upper bound, and no shipped
+    genre reaches it (augment needs `scope: extended`, which only the two-voice duetto has).
 
-    Its ONE use is to size the count so the statements cannot OVERRUN the gap -- the sign of
-    #0499's disagreement that leaves a repetition opening at or past the episode's end with
-    no span to render in. Being an upper bound it can over-charge, and the slack it leaves is
-    exactly what the directed free run-on is for (operator ruling on #0499). This is why the
-    same descent, tried BEFORE that ruling, halved the duetto's yield: every one of its new
-    refusals was an UNDERFILL, the failure the always-present run-on now makes impossible.
-    It decides the COUNT and nothing else -- it no longer decides whether there is a tail,
-    and it no longer forces the final statement full."""
+    Its ONE use is to size the count so the statements neither OVERRUN the gap (#0499: a
+    repetition opening at or past the episode's end with no span to render in) nor leave it an
+    over-charge to swallow. Over-charging is NOT free: whatever it withholds from the
+    statements becomes the directed free run-on (operator ruling on #0499), and a run-on of a
+    bar or more loops. It decides the COUNT and nothing else -- it does not decide whether
+    there is a tail, and it does not force the final statement full."""
     span: Fraction = _statement_span(skeleton=skeleton, metre=metre)
     return sum(
         (span * 2 if name.startswith("augment") else span for name in transform_schedule),

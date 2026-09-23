@@ -18,6 +18,10 @@ realised by a constraint solver rather than by a template.
   subject-zone / concurrent-countersubject indexing.
 - `episode_planner_schedule.py`, `episode_planner_transposition.py` — the fragmentation
   schedule, duration accounting, and the per-repetition transposition around the key journey.
+  The schedule module also holds `carrier_texture` (a two-voice texture, whose non-prep
+  repetitions a certified carrier takes first -- the renderer's carrier gate reads it) and
+  `admitted_transforms`, which withholds augment from that texture: a carried repetition advances
+  one span and never sounds the augment it would be charged two for.
 - `episode_planner_register.py`, `episode_planner_octaves.py`, `episode_planner_offset.py` —
   register targets, octave assignment, and the lower voice's rhythmic offset.
 

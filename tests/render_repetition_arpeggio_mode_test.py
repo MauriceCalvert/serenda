@@ -1,4 +1,4 @@
-"""`_arpeggio_mode` gates the division-of-labour arpeggio path (finding 0314).
+"""`carrier_texture` gates the division-of-labour arpeggio path (finding 0314).
 
 It must admit a MODULATING two-voice episode -- the Am->C descending-sequence case
 whose half-bar thirds go unstated on the joint net (chord_not_stated), and whose
@@ -6,38 +6,34 @@ descending sequenced-support fonte is the idiomatic line -- and not only a stati
 It must still EXCLUDE a >2-voice texture, which states the chord via its own middle
 voice and is not this path's business.
 
-Falsifiable: if the retired `transposition_interval == 0` guard were reinstated, the
-modulating two-voice case below would go False and its assert would fail. The
->2-voice case guards the other side (the predicate must not admit a thick texture).
+The predicate was the renderer's private `_arpeggio_mode(ctx)`; it now lives in
+`episode_planner_schedule` because the planner consults the SAME rule to decide which
+transforms a schedule may name (A007). It reads the scoring alone, so a
+`transposition_interval == 0` guard (the retired one this file used to falsify) cannot
+be reinstated without changing its signature -- which these calls would then refuse.
 """
-from types import SimpleNamespace
+from common.testing.dto_builders import a_instrument, a_scoring
+from episode.episode_planner_schedule import carrier_texture
 
-from episode.render_repetition import _arpeggio_mode
 
-
-def _ctx(*, n_voices: int, transposition: int) -> object:
-    """A stand-in episode context exposing the two attributes `_arpeggio_mode` reads:
-    the voice count (`scoring.assignments`) and the per-rep transposition. The
-    transposition is present so a reinstated `transposition_interval == 0` guard would
-    read it and falsify the modulating case, not silently pass."""
-    return SimpleNamespace(
-        scoring=SimpleNamespace(assignments=tuple(range(n_voices))),
-        spec=SimpleNamespace(transposition_interval=transposition),
+def _three_voices() -> object:
+    """A three-voice harpsichord: RH, a middle hand, LH."""
+    return a_scoring(
+        assignments={
+            0: a_instrument(name="rh", sounding_low=53, sounding_high=89),
+            1: a_instrument(name="mid", sounding_low=41, sounding_high=77),
+            2: a_instrument(name="lh", sounding_low=29, sounding_high=65),
+        },
+        preferences={0: "high", 1: "mid", 2: "low"},
     )
 
 
-def check_modulating_two_voice_episode_is_arpeggio_eligible() -> None:
-    """The change under test: a modulating (transposition != 0) two-voice episode tries
-    the arpeggio -- the Am->C descending sequence that most needs its thirds stated."""
-    assert _arpeggio_mode(_ctx(n_voices=2, transposition=-2))
+def check_two_voice_texture_is_arpeggio_eligible() -> None:
+    """The finding-0314 case, static or modulating alike: the predicate never reads the
+    transposition, so a modulating two-voice episode is eligible exactly as a static one."""
+    assert carrier_texture(scoring=a_scoring())
 
 
-def check_static_two_voice_episode_is_arpeggio_eligible() -> None:
-    """The original finding-0314 case stays eligible."""
-    assert _arpeggio_mode(_ctx(n_voices=2, transposition=0))
-
-
-def check_three_voice_episode_is_not_arpeggio_eligible() -> None:
+def check_three_voice_texture_is_not_arpeggio_eligible() -> None:
     """A >2-voice texture states the chord through its middle voice -- excluded."""
-    assert not _arpeggio_mode(_ctx(n_voices=3, transposition=0))
-    assert not _arpeggio_mode(_ctx(n_voices=3, transposition=-2))
+    assert not carrier_texture(scoring=_three_voices())

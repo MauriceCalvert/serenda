@@ -33,7 +33,11 @@ applied by `rhythm_transform_apply.apply_transform`. Top level is a single **req
 - `scope` — str, closed set `{any, short, extended}`. Gates the transform against the piece's
   length band: an `augment` is admitted only when `scope == "extended"` **and** the figure has
   `>= 4` repetitions. (The current `augment`/`augment_head` entries carry `scope: extended`;
-  every other entry is `any`.)
+  every other entry is `any`.) Before selection the episode planner also withholds every
+  `type: augment` entry from a TWO-VOICE texture (`episode_planner_schedule.admitted_transforms`):
+  there a certified carrier takes the repetition in one span and never sounds the augment it
+  would be charged two for. The duetto is the only `extended` genre and is two-voice, so no
+  shipped genre schedules augment.
 
 Selection is a chain of deterministic filters, not a draw: rep 0 is always `original`; the
 previous transform is excluded; `augment` is gated as above; `original` is dropped from later

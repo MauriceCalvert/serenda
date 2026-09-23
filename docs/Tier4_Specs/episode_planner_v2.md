@@ -196,6 +196,10 @@ For each gap:
    ```
    Adjust if augmentation is planned (augmented repetitions consume
    `2 * base_dur`).
+   *(Current: `episode_planner_build._fill_schedule` floors whole statement spans, applies the
+   drift and prep caps, and descends while `_max_planned` exceeds the gap; its transforms come
+   from `episode_planner_schedule.admitted_transforms`, so a two-voice texture plans no augment
+   at all -- see §4.)*
 
 5. **Compute fragmentation schedule**: a tuple of `n_reps` integers,
    each the number of upper skeleton notes to use for that
@@ -294,6 +298,16 @@ the circle of fifths. Uses the root pitch classes from
 ---
 
 ## 4. Duration Accounting
+
+> **Current (2026-09-23).** The pseudo-code below is the original design. What ships: every
+> episode ends in a directed free run-on (operator ruling on #0499), and the count is sized
+> against `episode_planner_schedule._max_planned` -- one statement span per repetition, two
+> under an augment -- so the statements never overrun. A transform is admitted only where the
+> path that realises the repetition SOUNDS it (`admitted_transforms`): in a two-voice texture a
+> certified carrier takes every non-prep repetition in ONE span whatever its transform, so an
+> augment there was charged two spans, sounded almost never, and the unconsumed span became a
+> run-on long enough to loop (`literal_repeat`). A two-voice texture therefore schedules no
+> augment, and the charge equals the carried advance exactly.
 
 The episode planner must verify that the planned repetitions fill the
 available bars. After computing `repetition_count`, `fragmentation_schedule`,

@@ -145,7 +145,7 @@ band model does not govern them. Ear-gated: A/B renders in `d:\downloads\serenda
 ## The current seam — why the root leaks today (root-caused 2026-08-26)
 
 A two-voice episode rep is dispatched (`render_repetition._render_repetition`) to the **chord-
-stating arpeggio path first** (`_arpeggio_mode` is True for every 2-voice episode → `render_
+stating arpeggio path first** (`carrier_texture`, formerly `_arpeggio_mode`, is True for every 2-voice episode → `render_
 certified_arpeggio._certified_arpeggio_output`), which states each slot's chord **by construction**
 (the carrier voices every half-bar slot's chord inside the voice's register band — see *Carrier
 register frame* below). The leak is a **two-layer fall-through**:

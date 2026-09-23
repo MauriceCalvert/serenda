@@ -19,6 +19,7 @@ from __future__ import annotations
 import logging
 from fractions import Fraction
 
+from episode.episode_planner_schedule import carrier_texture
 from episode.render_certified_arpeggio import _certified_arpeggio_output
 from episode.render_certified_exchange import _certified_exchange_output
 from episode.render_refusal import EXCHANGE_DECLINED, CarrierDecline
@@ -43,20 +44,6 @@ from episode.render_types import (
 from tracer import NULL_TRACER, Tracer
 
 logger: logging.Logger = logging.getLogger(__name__)
-
-
-def _arpeggio_mode(ctx: _EpisodeContext) -> bool:
-    """A two-voice episode -- the case finding 0314 addresses: one running scale-subject voice
-    cannot state a half-bar-moving triad, so the carrier arpeggiates the chord while the support
-    runs the subject (division of labour). This covers a MODULATING episode too (Am->C and the
-    like): its descending half-bar chords are the very case that most needs the third stated, and
-    the sequenced-support fonte (a re-rooted subject fragment stepping down the chain) is the
-    idiomatic descending-sequence line. The carrier spells every slot in ONE frame key, so a
-    modulating episode only arpeggiates a slot whose WHOLE chord is frame-diatonic (`_all_slots_
-    diatonic(whole_chord=True)`); a to-key chord the from key cannot spell (Dm->C's G-B-D) falls
-    through rather than fabricate a chromatic. A >2-voice texture layers its middle voice separately
-    and states the chord that way, so it is not this path's business."""
-    return len(ctx.scoring.assignments) == 2
 
 
 def _realised(
@@ -163,7 +150,10 @@ def _render_repetition(
             return _realised(developed, tracer=tracer, ctx=ctx, frame=frame, r=r,
                              path="certified exchange (scheduled interval)")
         declines.append(EXCHANGE_DECLINED)
-    if _arpeggio_mode(ctx) and not frame.is_prep_rep:
+    # WHICH texture takes this branch is `carrier_texture`, the one statement of the rule the
+    # planner reads too: it withholds augment from a carrier texture's schedule, since a carried
+    # repetition advances one span and never sounds the augment it would be charged two for.
+    if carrier_texture(scoring=ctx.scoring) and not frame.is_prep_rep:
         # Device E (bicinium_genre.md S3.3b): a scheduled compound episode tries the two-band
         # compound-melody carrier FIRST -- one line implies two, the pair reads near-three-voice.
         # It recedes to the plain arpeggio below where it cannot seat (a clean chord-stating texture,

@@ -280,7 +280,21 @@ the augmented rhythm IS the surface.
 
 Augmentation doubles the total duration of one skeleton statement. The
 episode planner accounts for this when computing how many repetitions
-fit in the available bars.
+fit in the available bars (`episode_planner_schedule._max_planned` charges
+an augment two statement spans).
+
+**The planner admits augment only where the path that realises the repetition
+SOUNDS it (2026-09-23).** In a two-voice texture every non-prep repetition is
+tried on a certified carrier first, and a carrier advances ONE span whatever
+its transform -- so an augment scheduled there was charged two spans and heard
+almost never (9 of 2097 repetitions across a 40-piece invention/duetto batch),
+and the unconsumed span became a free run-on long enough to loop
+(`literal_repeat`). `episode_planner_schedule.admitted_transforms` therefore
+withholds every `type: augment` entry from a carrier texture
+(`carrier_texture`, the predicate the renderer's carrier gate reads) BEFORE
+`select_transform` sees the list; `select_transform` itself is unchanged, and
+its rule 2 gate still governs every other texture. Since only the two-voice
+duetto has `scope: extended`, no shipped genre schedules augment today.
 
 ---
 

@@ -109,12 +109,13 @@ def _build_rep_frame(
         f"{rep_onset}, at or past the episode's end {ctx.episode_end} (the episode opens at "
         f"{ctx.episode_onset}, one statement spans {ctx.statement_span}, transforms "
         f"{list(spec.transform_schedule)}, fragmentation {list(spec.fragmentation_schedule)}). "
-        f"The count is the PLANNER's and it counts raw statement spans "
+        f"The count is the PLANNER's, sized against `episode_planner_schedule._max_planned` "
         f"(episode_planner_build._fill_schedule), while the offset is the RENDERER's and each rep "
         f"advances by what its PATH realised -- a certified exchange or arpeggio by one span "
-        f"whatever its transform, the generic path by two under an augment. So a gap can be full "
-        f"before its last statement opens. That disagreement is #0499's, measured there; do not "
-        f"repair it here by trimming the count, which drops statements the plan owes.")
+        f"whatever its transform, the generic path by two under an augment. A rep advancing MORE "
+        f"than `_max_planned` charged it is the only way a gap fills before its last statement "
+        f"opens. That disagreement is #0499's, measured there; do not repair it here by trimming "
+        f"the count, which drops statements the plan owes.")
 
     is_prep_rep: bool = _span_is_dominant_prep(
         harmonic_grid=ctx.harmonic_grid, start=rep_onset, end=rep_end,
