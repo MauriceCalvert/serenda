@@ -37,7 +37,10 @@ def plan_lines(*, plan: FormalPlan, tempo: int) -> list[str]:
         spans.append((
             ep.start_bar,
             f"L2 Episode bars {ep.start_bar}-{ep.start_bar + ep.bars - 1} "
-            f"{ep.from_key} -> {ep.to_key} device={ep.device or '-'} band {band}",
+            f"{ep.from_key} -> {ep.to_key} device={ep.device or '-'} band {band}"
+            # A same-key sequence panel's per-unit step and the roots that follow it (W6 3.1).
+            + (f" sequence step={ep.sequence_step:+d} roots={''.join(map(str, ep.harmonic_progression))}"
+               if ep.sequence_step else ""),
         ))
     for c in plan.cadences:
         prov: str = ""

@@ -1960,6 +1960,14 @@ CLOSED; W5's ruling 2 is answered by §5.1 item 8.]
 
 ### W6 — The episode alphabet, and one episode that breathes  *(F7; after W7)*
 
+**[2026-09-23: §3, the `D.sequence` panel as a sequence, LANDED ahead of the rest of W6.]** W1's
+residue needs it: a panel that departs on the subject's head (fact 4) is an ostinato until the
+panel steps. The spec's per-statement conversion was refuted, and the unit is the BAR (spec §3.1:
+Bach's line follows its root step per bar, measured by `tools/probe_sequence_line_step.py`). The
+first compose also exposed a latent double transposition in the episode renderer, now fixed. Blind
+Bob approves the panels that step and refuses the link episodes. What he names inside §3 is the
+next increment, the model repeated as a unit (spec §3.2).
+
 **Goal.** Episodes differ in *character*: sequences on the tail, a countersubject-led episode, and
 one held-note / suspension-chain release after the climax — invention and duetto in sound, the
 sinfonia through W8.

@@ -198,10 +198,12 @@ def _arpeggio_candidate_pairs(
     # A MODULATING episode is a single DESCENDING line, not a hand-to-hand antiphon: swapping the
     # carrier mid-descent reads as a character-break and vaults the follower an octave to grab the
     # next chord (the bar-24 pinch, finding 0314). So the leader carries the arpeggio throughout a
-    # modulating episode -- one continuous descending arc, the smooth support always below it.
+    # modulating episode -- one continuous descending arc, the smooth support always below it. A
+    # same-key SEQUENCE panel keeps its roles too (W6 section 3.1): its unit repeats at a fixed
+    # interval, and a role exchange every bar would make each voice's cell recur only every two.
     arpeggiate_leader: bool = (
         frame.is_prep_rep
-        or ctx.spec.transposition_interval != 0
+        or ctx.spec.transposition_interval != 0 or ctx.spec.sequence_step != 0
         or int(start // ctx.bar_length) % 2 == 0
     )
     subject: SliceVoice = (

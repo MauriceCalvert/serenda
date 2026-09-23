@@ -29,7 +29,9 @@ realised by a constraint solver rather than by a template.
 
 - `episode_renderer.py` — the driver; `render_types.py` its shared frozen records.
 - `render_grids*.py` — grid construction, extension, resampling, tiling, and the
-  pitch-level / degree / register arithmetic underneath.
+  pitch-level / degree / register arithmetic underneath. A transposition moves a voice's
+  DEGREES only: its pitch levels are relative to the opening degree, so shifting them too
+  sounded every note twice the step (fixed with W6 section 3.1).
 - `render_knots*.py` — knot construction, register placement, harmonic context, and the
   follower re-derivation that keeps the follower off the leader's contour.
 - `render_repetition*.py`, `render_rep_reseat.py` — the per-repetition phase: frame, lines,

@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import EntrySpec, EpisodeSpec, Note
+from common.episode_transposition import rep_transposition
 from theory.harmony import wrap_degree
 from theory.statement_span import statement_span
 
@@ -152,11 +153,14 @@ def _leader_line_traded(
     for r in range(episode.exchange_at, episode.repetition_count):
         frag: tuple[int, ...] = pls[:episode.fragmentation_schedule[r]]
         rise: int = next((b - a for a, b in zip(frag, frag[1:]) if b != a), 0)  # 0: never moves
-        degree: int = wrap_degree(d=episode.skeleton.upper_degrees[0]
-                                  + episode.transposition_interval * r + episode.pl_offset)
         slack: int = sum(1 for name in episode.transform_schedule[:r] if "augment" in name)
+        # The rep's opening degree at each candidate onset: a sequence panel's transposition is
+        # its UNIT's, so it is read at the onset (common.episode_transposition).
         if any(opening + k * span < end
-               and _opens_line(line=line, onset=opening + k * span, degree=degree, rise=rise)
+               and _opens_line(line=line, onset=opening + k * span, rise=rise, degree=wrap_degree(
+                   d=episode.skeleton.upper_degrees[0] + rep_transposition(
+                       spec=episode, rep=r, onset=opening + k * span, statement_span=span,
+                       bar_length=bar_length)))
                for k in range(r, r + slack + 1)):
             return True
     return False

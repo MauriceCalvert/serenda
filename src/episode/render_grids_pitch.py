@@ -18,15 +18,20 @@ def _transpose_voice(
     pitch_levels: tuple[int, ...],
     diatonic_steps: int,
 ) -> tuple[tuple[int, ...], tuple[int, ...]]:
-    """Transpose degrees and pitch levels by *diatonic_steps*.
+    """Transpose a voice by *diatonic_steps*: its degrees move, wrapped into [1, 7]; its pitch
+    levels do NOT.
 
-    Degrees wrap into [1, 7].  Pitch levels shift linearly.
-    """
+    A pitch level is RELATIVE to the voice's opening degree -- the skeleton stores `pl - base_pl`,
+    so the first is 0, and a note sounds at `anchor_octave * 7 + (opening_degree - 1) + pl`
+    (`_snap_pl_to_degree`: the emitted degree is `opening_degree + pl`). Moving the opening
+    degree therefore already moves every note by *diatonic_steps*; shifting the pitch levels too
+    moved each note by TWICE the step while its degree claimed once (W6 section 3.1: a sequence
+    stepping +1 per bar sounded +2 and left the instrument's range). The octave the transposed
+    opening sits in is the anchor's (`_pl_range_and_octave`), chosen inside the planned band."""
     new_degrees: tuple[int, ...] = tuple(
         wrap_degree(d=d + diatonic_steps) for d in degrees
     )
-    new_pls: tuple[int, ...] = tuple(pl + diatonic_steps for pl in pitch_levels)
-    return new_degrees, new_pls
+    return new_degrees, tuple(pitch_levels)
 
 
 def _snap_pl_to_degree(

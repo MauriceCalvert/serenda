@@ -119,7 +119,8 @@ def _diminished_degrees(key: str) -> frozenset[int]:
 
 
 def assign_episode_progressions(
-    episodes: list["EpisodeSpec"], *, seed: int, voice_count: int,
+    episodes: list["EpisodeSpec"], *, seed: int, voice_count: int, slice_name: str = "",
+    metre: tuple[int, int] = (4, 4),
 ) -> list["EpisodeSpec"]:
     """Give every episode its moving-bass harmony (`EpisodeSpec.harmonic_progression`).
 
@@ -129,20 +130,50 @@ def assign_episode_progressions(
     by its index, so a piece's several episodes sequence independently (A005: RNG in the planner).
 
     *voice_count* gates the diminished-degree withholding (`plan_episode_progression`): a two-voice
-    episode cannot state a root-position diminished triad, so the walk never puts one in the grid."""
+    episode cannot state a root-position diminished triad, so the walk never puts one in the grid.
+
+    A same-key `D.sequence` panel is a SEQUENCE instead (W6 section 3.1,
+    `planner.sequence_progression`): its per-unit step is drawn from *slice_name*'s floor-3 runs
+    and stamped as `sequence_step`, and its harmony is one unit's model shifted by the line's offset
+    every unit. *metre* sizes the unit (a bar, or a statement's own bars)."""
+    return [
+        _episode_harmony(ep, index=i, seed=seed, voice_count=voice_count,
+                         slice_name=slice_name, metre=metre)
+        for i, ep in enumerate(episodes)
+    ]
+
+
+def _episode_harmony(
+    ep: "EpisodeSpec", *, index: int, seed: int, voice_count: int, slice_name: str,
+    metre: tuple[int, int],
+) -> "EpisodeSpec":
+    """One episode's harmony: the free walk, or -- on a same-key sequence panel -- the sequence."""
     from dataclasses import replace as _replace
     from random import Random
 
-    from common.constants import SEED_EPISODE_HARMONY_SALT
+    from common.constants import SEED_EPISODE_HARMONY_SALT, SEED_EPISODE_SEQUENCE_SALT
+    from common.episode_transposition import unit_bars
+    from planner.sequence_progression import (
+        SEQUENCE_DEVICES, draw_step, load_sequence_steps, sequence_progression, units_of)
+    from theory.metre import bar_length
+    from theory.statement_span import statement_span
 
-    return [
-        _replace(ep, harmonic_progression=plan_episode_progression(
-            bars=ep.bars, key=ep.from_key,
-            rng=Random(seed + SEED_EPISODE_HARMONY_SALT + i),
-            voice_count=voice_count,
-        ))
-        for i, ep in enumerate(episodes)
-    ]
+    rng: Random = Random(seed + SEED_EPISODE_HARMONY_SALT + index)
+    if ep.device not in SEQUENCE_DEVICES or ep.from_key != ep.to_key:
+        return _replace(ep, harmonic_progression=plan_episode_progression(
+            bars=ep.bars, key=ep.from_key, rng=rng, voice_count=voice_count))
+    assert slice_name, (
+        f"the {ep.device} panel at bar {ep.start_bar} needs its genre's device_grammar slice to "
+        f"draw its sequence step from, and none was named")
+    unit: int = unit_bars(
+        statement_span=statement_span(total_duration=ep.skeleton.total_duration, metre=metre),
+        bar_length=bar_length(metre))
+    step: int = draw_step(
+        device=ep.device, units=units_of(bars=ep.bars, unit=unit),
+        table=load_sequence_steps(slice_name=slice_name),
+        rng=Random(seed + SEED_EPISODE_SEQUENCE_SALT + index))
+    return _replace(ep, sequence_step=step, harmonic_progression=sequence_progression(
+        bars=ep.bars, unit=unit, step=step, key=ep.from_key, rng=rng))
 
 
 def plan_episode_progression(

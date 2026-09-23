@@ -35,6 +35,9 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   context and the admitted draw (prelude break plan B3; the pivot and no-repeat rules are the B3
   refit, applied in `harmonic_planner_clock.py`).
 - `progression_planner.py` — composed functional progressions.
+- `sequence_progression.py` — a same-key D.sequence panel as a sequence (W6 section 3.1): its
+  per-unit step drawn from the slice's floor-3 runs under the drift cap, and its harmony, one
+  model shifted by the line's offset every unit.
 
 **Rhetoric and shape**
 

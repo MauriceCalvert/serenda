@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+from common.episode_transposition import rep_transposition
 from episode.render_grids import _transpose_voice
 from episode.render_repetition_frame import _RepFrame, _RepSlice
 from episode.render_seams import _span_is_dominant_prep
@@ -69,7 +70,9 @@ def _next_rep_boundary(
     )
     if next_prep and frame.follower_voice != ctx.bottom_voice:
         return None
-    next_trans: int = spec.transposition_interval * (r + 1) + spec.pl_offset
+    next_trans: int = rep_transposition(
+        spec=spec, rep=r + 1, onset=next_onset, statement_span=ctx.statement_span,
+        bar_length=ctx.bar_length)
     n_up_deg, n_up_pls = _transpose_voice(
         degrees=sl.upper_deg, pitch_levels=sl.upper_pls,
         diatonic_steps=next_trans,

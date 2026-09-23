@@ -1,6 +1,7 @@
 # Spec: fingerprints W6 — the episode alphabet, and one episode that breathes
 
-**Status (2026-09-22):** NOT BUILT, save two sub-parts absorbed elsewhere and on `master`: the
+**Status (2026-09-23):** §3 (the `D.sequence` panel as a sequence) BUILT on `s/w6-sequence` under
+its settled §3.1; the rest as below. **Status (2026-09-22):** NOT BUILT, save two sub-parts absorbed elsewhere and on `master`: the
 skeleton source chosen by the walked device, then by the gap's two seams (W1 `d757106fb`, S2b
 `68437bdce`, 2026-09-19; §2 records it), and "the fill made honest" (#0499, `a001d03e6`,
 2026-09-21; item 5 below and §4 record it). None of §2's CS-led sources, §3's sequence draw, §4's
@@ -192,9 +193,132 @@ grammar walk with `max_root_run=1`) draws from the root-motion grammar independe
 (`root_r = root_0 + interval·r`; one authority for the sequence), the walk supplying only the
 within-statement half-bar motion, and that coupling is settled into the campaign doc before code.
 
+### 3.1 · SETTLED 2026-09-23, before code: the unit is the BAR, not the statement
+
+**The per-statement conversion above is REFUTED, and the code block is superseded.** Three facts:
+
+1. **The corpus step is per BAR.** A run is constant root motion over ADJACENT BARS
+   (`sequence_spans.yaml` caveat 1; `detect_seq_runs`), so Bach's sequence model is one bar.
+2. **The LINE follows the root.** New measurement, `tools/probe_sequence_line_step.py`: the floor-3
+   runs of all three slices, adjacent bars aligned note for note, each voice's per-bar diatonic step.
+   - At root step -1 the line moves -1 in 35 aligned pairs (18 of them exact), with no rival.
+   - At +1 it moves +1 (10 pairs). At -2 it moves -2 (5 pairs, thin).
+   - At the folded fifth +3 it moves +3 (19 pairs) or -4 (17), its octave complement. The line
+     alternates to stay in register; this is Bach's falling-fifths sequence written in a line.
+   - Many pairs do not align note for note, so Bach varies his repetitions often.
+3. **Converting to the statement multiplies the drift.** A quarter-bar statement at a per-bar step
+   of -1 moves -1 per QUARTER, which is -4 per bar. The drift cap then stops the sequence after
+   five statements (1 1/4 bars), and the rest becomes the run-on this section exists to remove.
+
+**The design.**
+- **The draw** (planner layer, `planner/sequence_progression.py`, called from
+  `assign_episode_progressions`, which already owns the episode harmony's RNG).
+  - Scope: a same-key `D.sequence.down` / `.up` episode (`from_key == to_key`).
+  - The step is drawn from the slice's FLOOR-3 histogram for its direction (`pooled.min_bars_3`):
+    the audible runs, the same population W1's panel spans are drawn from. Inventions: down
+    {-2: 4, -1: 9, 3: 8}; up {-3: 4, 1: 5, 2: 3}.
+  - It is drawn by `random.Random(seed + SEED_EPISODE_SEQUENCE_SALT + i)`, the salt 467 W1 reserved
+    for W6.
+  - **Conditioned, never clamped.** A step of |1| or |2| is admissible only if
+    `|step| * (units - 1) <= EPISODE_DRIFT_CAP_DIATONIC`. A fifth is always admissible, because the
+    fold keeps its drift within 3.
+- **The unit.** It is `ceil(statement_span / bar_length)` bars: one bar for every sub-bar statement.
+  A statement longer than a bar is transposed whole, so its unit is its own bars.
+- **The line's offset per unit is a pure function**, `common/episode_transposition.sequence_offset`.
+  - For |step| <= 2 it is `step * u`.
+  - For a folded fifth, each unit takes whichever of `step` and `step - 7*sign(step)` leaves the
+    cumulative offset nearer 0. For +3 that gives 0, 3, -1, 2, -2: the even units descend by a step,
+    which is Bach's alternation.
+- **The harmony follows the line.** The model is one unit's half-bar roots, drawn from the SAME
+  grammar walk as every episode (`plan_grammar_progression`, `max_root_run=1`, `close=()`). Unit `u`
+  sounds the model shifted by `sequence_offset(u)` (degrees mod 7), so the roots follow ONE interval.
+  Two conditions apply to the model draw:
+  - It must not hold a root across a unit seam, where its last root plus the unit's step equals its
+    first. It is redrawn; the walk's own `max_root_run` rule is applied at the seam.
+  - The two-voice diminished-degree withholding does NOT apply to a sequence. Bach's sequences pass
+    through vii and ii in two voices, and `chord_not_stated` is a warning (demoted 2026-08-26),
+    never a gate.
+- **The transposition of a repetition** is `transposition_interval * r + sequence_offset(unit of
+  its onset) + pl_offset`. That is one function, read by every site that transposed by
+  `transposition_interval * r`: the rep frame, the cross-rep boundary, the lines' and follower's
+  tail aim (as the delta to the NEXT rep's transposition), and the checker's exchange recovery.
+  Statements inside one unit share its transposition: the model is the unit, not the statement.
+- **`EpisodeSpec.sequence_step: int = 0`** is the one new field. `PairedSkeleton` moves to
+  `common/domain_skeleton.py` first, because `domain_plan.py` is at 80 of 80 statements.
+  `transposition_interval` keeps its meaning (per repetition, 0 on a same-key gap), so the drift
+  cap on `_fill_schedule`'s count is untouched.
+- **The two ladder consequences.**
+  - `arpeggiate_leader` is True on a sequence panel: the roles stay fixed, because a role exchange
+    per bar would break the unit's identity.
+  - The whole-chord gate stays keyed on `transposition_interval`, so a same-key sequence is not
+    gated. Every chord it sounds is diatonic in its one key, spelled by its grid.
+
+**Predictions, for the one confirming compose.**
+- Duetto G/1001's bar-36 loop (a `D.sequence.up` panel in Am, bars 35-37) disappears.
+- Every `D.sequence` episode's trace names its step and unit, and its progression is the model
+  shifted by the offsets.
+- Seeds 1 and 1000-1019 (invention C, duetto G, sinfonia C) stay at least as error-clean as
+  master at `ba4d788e6`: 18 of 18, 19 of 21 and 21 of 21.
+- The sinfonia is unaffected in SOUND: its episodes are the weave's (LS8 item 7). Its plan changes.
+
+**Hard stops.** A follow-on fault at the first compose; a surprise; a loop inside a single unit.
+The last is not this section's: it is the within-unit variety of the carriers and the transforms.
+
+### 3.2 · As built, 2026-09-23 (`s/w6-sequence`)
+
+- **The first compose hit a hard stop, and its root was a latent bug.** Five of 21 duetti carried
+  `range` errors (G6/A6 over an F6 ceiling), always at the end of a panel stepping +1 or +2. The
+  cause was `episode.render_grids_pitch._transpose_voice`: it moved the wrapped degrees AND the
+  pitch levels, but a pitch level is RELATIVE to the opening degree (the skeleton stores
+  `pl - base_pl`, and a note sounds at `anchor_octave * 7 + (opening_degree - 1) + pl`). So every
+  transposed repetition sounded TWICE its step, and its declared degrees disagreed with its sounded
+  ones. It was invisible on master, where every same-key episode had t = 0. The v1_5 N4 drift that
+  "dove a fifth past the instrument's bottom key" is probably the same doubling on the old
+  key-crossing episodes. Fixed at source: a transposition moves the degrees only. The must-reject
+  is `tests/episode_transposition_test.py::check_a_transposed_voice_sounds_every_note_the_step_away`.
+- **The census, over seeds 1 and 1000-1019.** Error-clean of composed pieces:
+  - invention C: 18 of 18 (master 18 of 18);
+  - duetto G: 20 of 21 (master 19 of 21). Duetto G/1001's bar-36 loop is gone; the one error left
+    is G/1017 bar 45, master's own dominant-prep loop, which the master-faults session owns;
+  - sinfonia C: 21 of 21. Its sound barely moves: C/1001-1003 are byte-identical to master and
+    C/1000 differs by 4 lines, because the weave reads little of the episode plan.
+- **Blind Bob on the episodes of duetto G/1001 and invention C/1000: REFUSED**, but the sequence
+  panels are the parts he approves. On the step -1 panel (duetto bars 18-22): *"Competent, the only
+  one that is ... The ear hears a pattern moved to new pitches, and it stops at three, as it
+  should."* On the step -2 panel (invention bars 14-17): *"the one pattern in the piece really
+  moved to new pitches"*. The rising-fifths panel (duetto 35-37) is *"passable"*. The weight of his
+  refusal is the LINK episodes, which change no key and rock on one texture (*"the worst: eight bars
+  of the bar-4 texture"*). They are §3's neighbours in this spec (§2 sources, §5 the ladder), not
+  §3. Landed as a step on the W4/W1 precedent.
+- **§3's own residue, named by Bob, is the next increment.** Both halves come from one principle:
+  a sequence repeats its MODEL, one unit realised once, at a new pitch.
+  - **The unit echoes itself.** A half-bar statement is said twice inside its bar before the
+    sequence moves. Duetto bar 15 plays `D4 D4 E4 F#4 D5 C#5` twice in the upper voice: *"a
+    stammer, not an episode"* (bars 13-16).
+  - **Each unit is realised afresh.** The carrier ladder chooses per repetition, so unit 2 is not
+    unit 1 moved: *"One chord per bar, each broken up differently"* (invention bars 25-28, a
+    folded-fifth panel).
+  - Bach's model is one bar-long figure. `tools/probe_sequence_line_step.py` finds half of his
+    aligned step -1 pairs EXACT (18 of 35) and the rest varied, so the model is repeated, often
+    literally.
+
 ---
 
 ## 4 · Augment on the release — `rhythm_transform_select.py` (51/80; `select_transform` 30/30)
+
+**[2026-09-23: PRECONDITION -- the span one augment rep occupies has no owner.]** Root-caused and
+adversarially verified by the parallel master-faults session on master's duetto G/1016 (the
+`Need >= 2 knots` crash in `render_knots_build.py`). `render_repetition_frame._build_rep_frame`
+sets `rep_end = min(rep_onset + statement_span, episode_end)` whatever the transform, while the
+generic path realises an AUGMENT rep over two spans. The doubling is re-derived separately in four
+places: `_finalise_repetition`, `_next_rep_boundary`, the underfill assert and `_max_planned`. The
+follower grid is truncated to the one-span window, so an augmented two-note follower keeps one knot
+and asserts, and elsewhere both voices fall silent after an augment rep. It is unreachable since
+`4ba6bfa74` (a carrier texture schedules no augment). **Whoever admits augment on the release first
+gives the span one owner**, which takes the advance the REALISING path makes. The certified paths
+share `_next_rep_boundary` and advance one span. `window_end <= episode_end` is asserted only for
+augment windows: a one-rep episode shorter than a span after #0500's `start_offset` clamps
+legitimately.
 
 **The release** = the last episode before the peroration (W1's `DevelopmentPlan`: the gap whose end
 is the `peroration` cause). ONE field, declared here and referred to by §5.1: `EpisodeSpec.release:

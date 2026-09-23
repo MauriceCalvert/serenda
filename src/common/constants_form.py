@@ -50,7 +50,8 @@ CADENCE_BUDGET_BARS_PER: int = 14
 
 # Maximum cumulative sequential drift of an episode, in diatonic
 # steps: |transposition_interval| * (repetitions - 1) never exceeds
-# this. Bach sequences run 2-4 statements and then change fabric;
+# this, and neither does a same-key D.sequence panel's per-unit step
+# over its units (the step draw is conditioned on it, W6 section 3.1). Bach sequences run 2-4 statements and then change fabric;
 # the bars beyond the cap are filled by the directed free tail.
 # (v1_5 N4: uncapped drift on the longer post-demotion spans dove a
 # fifth past the instrument's bottom key.)
@@ -125,8 +126,11 @@ SEED_EPISODE_HARMONY_SALT: int = 433  # the per-episode half-bar root-motion wal
 SEED_FORM_WALK_SALT: int = 457
 SEED_FORM_LINK_SALT: int = 461
 SEED_FORM_PILE_SALT: int = 463
-# The development's panel-span draw (W1 layout settle); 467/469 reserved W6, 733 W3.
+# The development's panel-span draw (W1 layout settle); 469 reserved W6, 733 W3.
 SEED_FORM_SPAN_SALT: int = 479
+# A same-key D.sequence panel's per-unit step draw (W6 section 3.1), one stream per episode
+# (salted further by the episode's index), apart from its model's root walk (433).
+SEED_EPISODE_SEQUENCE_SALT: int = 467
 
 # The answer's per-note diatonic transposition (counterpoint.answer): a fifth up (the real answer, and a tonal
 # answer's tonic-region notes) or a fourth up (a tonal answer's dominant-region head notes), and the exact semitones

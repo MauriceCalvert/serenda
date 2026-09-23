@@ -347,6 +347,9 @@ class ImitativeModel(CompositionModel):
             ),
             seed=brief.seed,
             voice_count=brief.voice_count,
+            # A same-key D.sequence panel draws its step from the genre's grammar slice (W6 3.1).
+            slice_name=brief.device_grammar,
+            metre=pair.metre,
         )
         # The exchanges are the last combinations placed, so the ledger is complete only here.
         ledger = mark_exchanges(ledger=ledger, episodes=episodes)

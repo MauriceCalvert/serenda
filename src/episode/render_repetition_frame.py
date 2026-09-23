@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 
+from common.episode_transposition import rep_transposition
 from episode.render_grids import (
     _pl_range_and_octave,
     _get_transform,
@@ -150,7 +151,9 @@ def _build_rep_slice(
     lower_deg, lower_dur, lower_pls = _slice_lower_to_span(
         skeleton=spec.skeleton, target_span=upper_span,
     )
-    trans: int = spec.transposition_interval * r + spec.pl_offset
+    trans: int = rep_transposition(
+        spec=spec, rep=r, onset=frame.rep_onset, statement_span=ctx.statement_span,
+        bar_length=ctx.bar_length)
     upper_deg_t, upper_pls_t = _transpose_voice(
         degrees=upper_deg, pitch_levels=upper_pls, diatonic_steps=trans,
     )

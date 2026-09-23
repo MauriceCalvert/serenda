@@ -13,6 +13,9 @@ if TYPE_CHECKING:
 # FigurationSpec lives in its own module now (M008 / finding #0250); re-exported here
 # so importers are unchanged.
 from common.domain_plan_figuration import FigurationSpec as FigurationSpec
+# PairedSkeleton likewise (W6 section 3.1: this module was at the M008 cap and EpisodeSpec
+# gained `sequence_step`); re-exported so importers are unchanged.
+from common.domain_skeleton import PairedSkeleton as PairedSkeleton
 
 # The entry treatments an emitter renders (entry_renderer_treatments._emit_treatment). Narrowed
 # 2026-09-15 (operator ruling): imitation, augmentation, diminution and dialogue_invert were named
@@ -149,19 +152,6 @@ class LeadSchedule:
         return self.order[index % len(self.order)]  # lawcheck: L028 cyclic index into the voice rotation, not cross-unit arithmetic
 
 @dataclass(frozen=True)
-class PairedSkeleton:
-    """Two-voice structural skeleton for episode sequencing."""
-    upper_degrees:       tuple[int, ...]
-    upper_durations:     tuple[Fraction, ...]
-    upper_pitch_levels:  tuple[int, ...]
-    lower_degrees:       tuple[int, ...]
-    lower_durations:     tuple[Fraction, ...]
-    lower_pitch_levels:  tuple[int, ...]
-    total_duration:      Fraction               # time span of one full statement
-    source:              str                    # "kopfmotiv" | "kadenz" | "fortspinnung" | "inverted_kopfmotiv"
-    lower_onset_offset:  Fraction               # temporal displacement of lower voice from upper;
-
-@dataclass(frozen=True)
 class EpisodeSpec:
     start_bar:              int
     bars:                   int
@@ -217,6 +207,12 @@ class EpisodeSpec:
     # the episode's skeleton source, its lead voice and whether it carries an exchange -- the three
     # index clocks it replaces (fingerprints W1). Empty only on a bare test DTO.
     device:                 str = ""
+    # A same-key D.sequence panel's per-UNIT diatonic step, drawn from the slice's floor-3 run
+    # histogram (planner.sequence_progression; W6 section 3.1). A unit is one bar, or a statement's
+    # own bars when it is longer; every repetition is transposed by the unit it opens in
+    # (common.episode_transposition). 0 off a sequence panel, where only `transposition_interval`
+    # moves the line.
+    sequence_step:          int = 0
 
 @dataclass(frozen=True)
 class GaitVariant:

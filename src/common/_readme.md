@@ -6,9 +6,13 @@ direction the layering law enforces.
 
 **Domain types**
 
+- `episode_transposition.py` — where an episode repetition is transposed: the per-rep drift plus a
+  same-key D.sequence panel's per-unit offset (W6 section 3.1); the one function the rep frame, the
+  cross-rep boundary and the checker's exchange recovery read.
 - `domain.py` — the facade. Behind it: `domain_brief.py` (the resolved brief),
   `domain_form.py` and `domain_plan.py` (the formal plan and its span specs — entries,
-  episodes, gait, figuration), `domain_harmony.py` (the functional grid),
+  episodes, gait, figuration; `domain_skeleton.py` holds the episode's `PairedSkeleton`),
+  `domain_harmony.py` (the functional grid),
   `domain_subject.py`, `domain_cadence.py`, `domain_exordium.py`, `domain_note.py`,
   `domain_instrument.py`, `domain_scoring.py`, `domain_surface.py` (the surface-algebra
   recipe), `domain_arioso.py`, `domain_model_plan.py` (a model piece's architecture in the drawn
