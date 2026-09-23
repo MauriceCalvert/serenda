@@ -30,6 +30,7 @@ from __future__ import annotations
 import random
 from dataclasses import replace
 
+from common.constants import FIGURE_FAMILY_PEDAL
 from common.domain import FigurationSpec, HarmonicGrid, ResolvedBrief
 from composition_model.device_schedule_gather_harmony import apply_gather_arc_harmony
 from theory.metre import bar_length
@@ -56,7 +57,6 @@ _GATHER_TARGET_BARS: int = 3
 # (measured: Cm crashed at F#6=90 before this). One semitone: the #4 is a single-step raise.
 _GATHER_SUMMIT_HEADROOM_ST: int = 1
 _PEDAL: str = "D.pedal"          # the walk/block DEVICE token
-_PEDAL_FAMILY: str = "pedal"     # the FigurationSpec.figure_family a D.pedal realises to (device_isa)
 _CLOSE: str = "D.close"
 # The gather is a DEPLOYABLE device, not a mandatory ending: the corpus places the held-bass
 # pre-cadence gather in ~14% of prelude/toccata/fantasia movements (2026-08-23). So it is drawn
@@ -150,7 +150,7 @@ def mark_gather_headroom(
     start, _bars = gather
     return [
         replace(fg, summit_headroom=_GATHER_SUMMIT_HEADROOM_ST)
-        if fg.start_bar == start and fg.figure_family == _PEDAL_FAMILY else fg
+        if fg.start_bar == start and fg.figure_family == FIGURE_FAMILY_PEDAL else fg
         for fg in figurations
     ]
 

@@ -22,7 +22,12 @@ and the owners.
 """
 from __future__ import annotations
 
-from common.constants import FIGURATION_LEAD_ROLES, FIGURATION_LEAD_SOPRANO
+from common.constants import (
+    FIGURATION_LEAD_ROLES,
+    FIGURATION_LEAD_SOPRANO,
+    FIGURE_FAMILY_DIALOGUE,
+    FIGURE_FAMILY_PEDAL,
+)
 from common.constants_two_voice_contract import CONTRACT_SWAP_DIALOGUE
 from common.domain import FigurationSpec, GestureCell
 from device_schedule.device_schedule_contract import spin_family
@@ -42,8 +47,7 @@ DEVELOP_MODES: frozenset[str] = frozenset({DEVELOP_STATE, "descend", "ascend"})
 # and the carrier-swap) but runs a MOVING 8th-note peer counter-line as the second voice -- a real
 # two-voice invention texture, not a soloist over a held strong-beat drone (operator ear 2026-07-15:
 # "good lead, accompaniment is weak"). The pedal keeps its own held drone (its gather is the point).
-_SPUN: str = "spun_dialogue"
-_PEDAL_FAMILY: str = "pedal"
+_SPUN: str = FIGURE_FAMILY_DIALOGUE
 # The descending-fifths cycle and its shared cursor are GONE (harmonic_grammar_campaign.md
 # step 3). Every spun span of every device-schedule prelude took its roots from
 # `_FIFTHS_CYCLE = (1, 4, 7, 3, 6, 2, 5)` walked by one continuous cursor, unbroken across span
@@ -266,7 +270,7 @@ def _pedal(
     degree: int = recipe.harmony.degree if recipe.harmony.degree is not None else 1
     return [FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,
-        progression=progression, figure_family=_PEDAL_FAMILY,
+        progression=progression, figure_family=FIGURE_FAMILY_PEDAL,
         lead_role=FIGURATION_LEAD_SOPRANO, pedal_degree=degree)]
 
 

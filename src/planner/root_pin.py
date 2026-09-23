@@ -43,6 +43,13 @@ from common.constants import (
     ROOT_PIN_WINDOW_EVERY,
     ROOT_PIN_WINDOW_NONE,
 )
+from common.constants import (
+    FIGURE_FAMILY_DIALOGUE,
+    FIGURE_FAMILY_GESTURE,
+    FIGURE_FAMILY_LEAPBASS,
+    FIGURE_FAMILY_PARALLEL,
+    FIGURE_FAMILY_SUSPENSION,
+)
 from common.domain import FigurationSpec, HarmonicGrid, RootPin, RootPinRule, Scoring
 
 # The PER-FAMILY onset rule, as data (#0381). Each spun family's second voice owes the slot root
@@ -58,11 +65,11 @@ from common.domain import FigurationSpec, HarmonicGrid, RootPin, RootPinRule, Sc
 # by name -- which is the coupling that keeps this table and `realize_spun_delegate._SPUN_FAMILIES`
 # honest without a second copy of the family names.
 _FAMILY_WINDOW_RULE: dict[str, str] = {
-    "spun_gesture":    ROOT_PIN_WINDOW_EVERY,
-    "spun_suspension": ROOT_PIN_WINDOW_EVERY,
-    "spun_leapbass":   ROOT_PIN_WINDOW_EVERY,
-    "spun_dialogue":   ROOT_PIN_WINDOW_BAR_START,
-    "spun_parallel":   ROOT_PIN_WINDOW_NONE,
+    FIGURE_FAMILY_GESTURE:    ROOT_PIN_WINDOW_EVERY,
+    FIGURE_FAMILY_SUSPENSION: ROOT_PIN_WINDOW_EVERY,
+    FIGURE_FAMILY_LEAPBASS:   ROOT_PIN_WINDOW_EVERY,
+    FIGURE_FAMILY_DIALOGUE:   ROOT_PIN_WINDOW_BAR_START,
+    FIGURE_FAMILY_PARALLEL:   ROOT_PIN_WINDOW_NONE,
 }
 
 

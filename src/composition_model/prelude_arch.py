@@ -90,6 +90,7 @@ from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.device_schedule_cells import draw_cell
 from composition_model.device_schedule_vm_route import resolved_plan
 from common.constants_texture import OWNER_CAUSE_PHASE, TENURE_LAW_EVEN_SPLIT
+from common.constants import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_PEDAL
 from planner.texture_plan import plan_texture, turn_line
 from planner.texture_preset_load import assert_tenure_law
 from common.constants import FIGURATION_LEAD_SOPRANO
@@ -111,12 +112,11 @@ from tracer import NULL_TRACER, Tracer
 # The budgets + station patterns are NORMATIVE, so they live in common.constants_phase_bank_arch
 # (L002); imported at the top under this module's historical private names
 # (_HEAD_BARS/_GATHER_BARS/_PEDAL_BARS/_MIN_SPIN_BARS/_HEAD_CELL/_SPIN_STATIONS).
-_SPUN_FAMILY: str = "spun_dialogue"  # HEAD + the alternating SPIN spans spin the drawn gesture
+_SPUN_FAMILY: str = FIGURE_FAMILY_DIALOGUE  # HEAD + the alternating SPIN spans spin the drawn gesture
 # over a MOVING peer (spun_dialogue), not a held drone (spun_gesture): the follow voice carries
 # the corpus peer rhythm so it is not rhythmically dead under the lead figure (operator ear
 # 2026-08-19). Only the second voice differs between the two families; the lead figure, seating,
 # rotation and carrier-swap are shared (realizer.spun_gesture.render_spun_span).
-_PEDAL_FAMILY: str = "pedal"
 _DOMINANT_DEGREE: int = 5        # the GATHER pedal degree (the dominant pedal)
 _TONIC_DEGREE: int = 1           # the PEDAL degree (the tonic pedal) and head close
 # The cell draw's RNG stream salt (same value device_schedule uses, so the draw aligns).
@@ -159,7 +159,7 @@ def _pedal_span(
     each bar's own slot)."""
     return FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,
-        progression=_tiled(harmony, bars), figure_family=_PEDAL_FAMILY,
+        progression=_tiled(harmony, bars), figure_family=FIGURE_FAMILY_PEDAL,
         lead_role="soprano", pedal_degree=pedal_degree,
     )
 

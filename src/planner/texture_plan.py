@@ -21,7 +21,8 @@ once), and both are asserted -- so every owner turn has spans to state (`turn_li
 from dataclasses import replace
 
 from common import voice_layout
-from common.constants_texture import PEDAL_FAMILY, PRINCIPAL_BY_FAMILY, SEAT_CLASS_PRINCIPAL
+from common.constants import FIGURE_FAMILY_PEDAL
+from common.constants_texture import PRINCIPAL_BY_FAMILY, SEAT_CLASS_PRINCIPAL
 from common.domain import FigurationSpec, Scoring
 from common.domain_span_texture import OwnerSchedule, OwnerTurn, SpanTexture, seated_texture
 from common.voice_layout import VoiceLayout
@@ -63,7 +64,7 @@ def span_texture(
         f"the span at bar {spec.start_bar} is {spec.lead_role}-led, but the owner schedule says {owned}: "
         f"the span and the schedule must be one statement")
     roles: SpanRoles = span_roles(spec=spec, layout=layout)
-    pedal: bool = family == PEDAL_FAMILY
+    pedal: bool = family == FIGURE_FAMILY_PEDAL
     return seated_texture(
         runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family=family,
         cause=owners.turn_at(bar=spec.start_bar).cause,

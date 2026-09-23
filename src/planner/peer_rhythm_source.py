@@ -27,6 +27,7 @@ from axis_draw.axis_streams import axis_rng
 from common.constants_planner_axes import (
     SEED_AXIS_PEER_SALT, SEED_AXIS_PEER_SHAPE_SALT,
 )
+from common.constants import FIGURE_FAMILY_DIALOGUE
 from common.domain import FigurationSpec
 from common.figure_currency import cell_currency
 from common.peer_grammar import PeerBarGrammar
@@ -43,7 +44,7 @@ PEER_RHYTHM_REFUSALS_PATH: Path = (
 )
 # The family device_isa stamps on a moving-peer span (device_isa._SPUN). Only these spans read
 # the peer grammar; every other span leaves it None and is byte-identical.
-_DIALOGUE_FAMILY: str = "spun_dialogue"
+_DIALOGUE_FAMILY: str = FIGURE_FAMILY_DIALOGUE
 _CACHE: dict[str, PeerRhythmTable] = {}
 
 

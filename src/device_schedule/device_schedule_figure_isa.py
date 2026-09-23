@@ -8,16 +8,17 @@ the plan tree and the "every figure binds" gate, S12).
 """
 from __future__ import annotations
 
+from common.constants import FIGURE_FAMILY_GESTURE, FIGURE_FAMILY_PEDAL
 from device_schedule.device_schedule_recipe_types import FigureRecipe
 
 # primitive (realize:) -> the figure family / cadence surface it realises (S3 table).
 # suspend/oscillate realise as CADENCE TELLS at the close (not a figuration family); the trace
 # reads the planned CadenceSpec's tells there, so their family is the descriptor "cadence".
 _FAMILY_OF: dict[str, str] = {
-    "state_subject": "spun_gesture",   # the drawn invariant cell, tiled/spun
+    "state_subject": FIGURE_FAMILY_GESTURE,   # the drawn invariant cell, tiled/spun
     "broken_chord":  "arpeggio",       # chord-tone arpeggiation
     "scale":         "scalar",         # stepwise run
-    "hold":          "pedal",          # the held pedal-support voice
+    "hold":          FIGURE_FAMILY_PEDAL,     # the held pedal-support voice
     "suspend":       "cadence",        # a prepared 4-3 suspension tell
     "oscillate":     "cadence",        # a cadential trill / neighbour tell
 }

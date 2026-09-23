@@ -24,6 +24,14 @@ from __future__ import annotations
 from dataclasses import replace
 from fractions import Fraction
 
+from common.constants import (
+    FIGURE_FAMILY_DIALOGUE,
+    FIGURE_FAMILY_GESTURE,
+    FIGURE_FAMILY_LEAPBASS,
+    FIGURE_FAMILY_PARALLEL,
+    FIGURE_FAMILY_SUSPENSION,
+    SPUN_FIGURE_FAMILIES,
+)
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
 from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
 from realizer.spun_dialogue import _render_spun_dialogue_span
@@ -35,14 +43,17 @@ from tracer import NULL_TRACER, Tracer
 
 # The spin-family dispatch (relocated from the deleted `figuration_renderer` facade at T10). Each
 # spun renderer already lives in `src/realizer/` (T8), so the table is the realizer's own now and
-# `realize_plan._VM_SPUN_FAMILIES` must name exactly this key set (asserted below).
+# Its key set must be exactly SPUN_FIGURE_FAMILIES, the set `realize_plan.vm_figure_bars` claims (asserted).
 _SPUN_FAMILIES = {
-    "spun_gesture": _render_spun_gesture_span,
-    "spun_dialogue": _render_spun_dialogue_span,
-    "spun_parallel": _render_spun_parallel_span,
-    "spun_suspension": _render_spun_suspension_span,
-    "spun_leapbass": _render_spun_leapbass_span,
+    FIGURE_FAMILY_GESTURE: _render_spun_gesture_span,
+    FIGURE_FAMILY_DIALOGUE: _render_spun_dialogue_span,
+    FIGURE_FAMILY_PARALLEL: _render_spun_parallel_span,
+    FIGURE_FAMILY_SUSPENSION: _render_spun_suspension_span,
+    FIGURE_FAMILY_LEAPBASS: _render_spun_leapbass_span,
 }
+assert set(_SPUN_FAMILIES) == SPUN_FIGURE_FAMILIES, (
+    f"the spun dispatch binds {sorted(_SPUN_FAMILIES)} but the VM claims {sorted(SPUN_FIGURE_FAMILIES)}: "
+    f"add the renderer (or the family) so the VM never claims a span it cannot render")
 
 
 def spun_span_notes(

@@ -10,8 +10,18 @@ defect; a deliberate recall is a different figure and does not pass through here
 Pure/deterministic given the rng (A005). Mutable state (the idea list, the seen set) is
 LOCAL to one ledger build -- a fresh Pool per piece, never shared across call boundaries.
 """
+from common.constants import FIGURATION_LEAD_SOPRANO, FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_PARALLEL
 from common.domain import GestureCell
-from planner.cell_transforms import drop_anchor, invert_cell, lift_rest
+from planner.cell_transforms import (
+    can_subdivide,
+    drop_anchor,
+    invert_cell,
+    lift_rest,
+    ornament_cell,
+    step_run,
+    subdivide_cell,
+)
+from planner.material_ledger import LedgerEntry
 from rng import RngSource
 
 # Draw weighting: deepen the current branch, sometimes branch off an interior idea,
@@ -69,8 +79,8 @@ class Pool:
 # minims, and the operator's ruling (2026-07-21) is "not a minim anywhere" (BWV 926). The
 # dialogue peer (an 8th-note counter-line) and the parallel-6th shadow (an 8th-grid
 # companion) both keep the follower in constant motion.
-_DIALOGUE: str = "spun_dialogue"
-_PARALLEL: str = "spun_parallel"
+_DIALOGUE: str = FIGURE_FAMILY_DIALOGUE
+_PARALLEL: str = FIGURE_FAMILY_PARALLEL
 _MOVING: tuple[str, ...] = (_DIALOGUE, _PARALLEL)
 
 # The parallel-6th shadow is a HIGHLIGHT, not a co-default. The old strict dialogue/parallel
@@ -98,3 +108,37 @@ def churn_family(*, prev: str, rng: "RngSource") -> str:
 # deterministically (no Math.random -- A005) without a float RNG method.
 _TICK_SCALE: int = 100
 _DRAW_TICKS: tuple[int, ...] = tuple(range(_TICK_SCALE))
+
+
+def new_idea_cell(*, parent: GestureCell, rng: "RngSource") -> tuple[str, GestureCell]:
+    """A NEW idea DERIVED from a pool parent -- a related-but-distinct transform (the figure names the
+    relationship the trace reports). Rhythm-enriching subdivision when the parent supports it (mined: 16th
+    passing motion, never dotted). Moved here from derivation_scheduler (M008, S1.0 C6b)."""
+    figures: list[tuple[str, GestureCell]] = [
+        ("invert", invert_cell(cell=parent)),
+        ("lift", lift_rest(cell=parent)),
+        ("drop", drop_anchor(cell=parent)),
+        ("run", step_run(cell=parent, direction=-1)),
+        ("ornament", ornament_cell(cell=parent)),
+    ]
+    if can_subdivide(cell=parent):
+        figures.append(("subdivide", subdivide_cell(cell=parent, direction=rng.choice((-1, 1)))))
+    return rng.choice(figures)
+
+
+class LedgerDraft:
+    """The derivation ledger under construction and its live material pool -- LOCAL to one build (A005),
+    mutable like the Pool it carries, so a plain class and not a (frozen) dataclass."""
+
+    def __init__(self) -> None:
+        self.entries: list[LedgerEntry] = []
+        self.pool: Pool = Pool()
+
+    def put(self, *, figure: str, source: int | None, cell: GestureCell, degree: int,
+            family: str = FIGURE_FAMILY_DIALOGUE, anchor: int | None = None) -> int:
+        """Append the next bar's entry; its ledger index."""
+        self.entries.append(LedgerEntry(
+            bar=len(self.entries) + 1, figure=figure, source=source, cell=cell,
+            family=family, lead_role=FIGURATION_LEAD_SOPRANO, degree=degree, anchor=anchor,
+        ))
+        return len(self.entries) - 1

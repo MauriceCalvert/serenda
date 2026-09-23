@@ -16,6 +16,12 @@ from fractions import Fraction
 # annotation<-device_schedule edge is A009-permitted (neither is a LAYER_MAP layer)
 # and deliberate: one spelling authority, not two (finding 0302).
 from annotation.vocab import pc_name
+from common.constants import (
+    FIGURE_FAMILY_DIALOGUE,
+    FIGURE_FAMILY_GESTURE,
+    FIGURE_FAMILY_LEAPBASS,
+    FIGURE_FAMILY_PEDAL,
+)
 from common.domain import FigurationSpec, HarmonicGrid
 from device_schedule.device_schedule_plan_tree_op import op_line
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
@@ -27,10 +33,10 @@ from tracer_tree import TraceNode
 # The accompaniment (second-voice) texture per figure family, surfaced so the trace shows what the
 # NON-lead voice does (operator ear 2026-07-15: "no information about the accompaniment").
 _ACCOMP_TEXTURE: dict[str, str] = {
-    "spun_dialogue": "moving peer counter-line (8th-note, varied rhythm, contrary motion)",
-    "spun_gesture":  "held strong-beat support (one chord tone per strong beat)",
-    "pedal":         "held pedal drone (F.hold bass)",
-    "spun_leapbass": "leaping bass (one short chord-tone strike per beat, by leap; no hand-off)",
+    FIGURE_FAMILY_DIALOGUE: "moving peer counter-line (8th-note, varied rhythm, contrary motion)",
+    FIGURE_FAMILY_GESTURE:  "held strong-beat support (one chord tone per strong beat)",
+    FIGURE_FAMILY_PEDAL:    "held pedal drone (F.hold bass)",
+    FIGURE_FAMILY_LEAPBASS: "leaping bass (one short chord-tone strike per beat, by leap; no hand-off)",
 }
 
 # A one-line gloss per device (the block header), so the tree reads without the spec.

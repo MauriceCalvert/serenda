@@ -20,7 +20,8 @@ from dataclasses import replace
 from fractions import Fraction
 
 from common import voice_layout
-from common.constants_texture import OWNER_CAUSE_PEDAL, PEDAL_FAMILY
+from common.constants import FIGURE_FAMILY_PEDAL
+from common.constants_texture import OWNER_CAUSE_PEDAL
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
 from common.domain_span_texture import seated_texture
 from realizer.realize_companion_draw import planned_holders
@@ -43,7 +44,7 @@ _AUTHORED_ARPEGGIO: MinedFigureRecipe = MinedFigureRecipe(
     contour=None, direction=None, axis_interval=None,
     evidence=RecipeEvidence(cells=0, pieces=0, runs=0, notes=0, maj=0, min=0, chordtone_pct=0),
 )
-# The runner-claim family is PEDAL_FAMILY (`realize_plan.vm_figure_bars`): a pedal-family span runs
+# The runner-claim family is FIGURE_FAMILY_PEDAL (`realize_plan.vm_figure_bars`): a pedal-family span runs
 # F.arpeggio (broken_chord) over a drawn companion, which IS figure-over-bass. Claiming it here keeps the
 # family out of the caller.
 
@@ -53,7 +54,7 @@ def authored_plan(*, spec: FigurationSpec, scoring: Scoring) -> tuple[Figuration
     the authored F.arpeggio, and the planned texture -- the runner and the holder seated by the span's rank
     roles, the holder per bar drawn by the planner's own draw (`planned_holders` at `span_locus`) at the
     phrase index the plan gives the span."""
-    claimed = replace(spec, figure_family=PEDAL_FAMILY)
+    claimed = replace(spec, figure_family=FIGURE_FAMILY_PEDAL)
     resolved = build_resolved_plan(
         figurations=(claimed,), recipes={"F.arpeggio": _AUTHORED_ARPEGGIO},
         base_subdivision=_ARPEGGIO_SUBDIVISION,
@@ -62,7 +63,7 @@ def authored_plan(*, spec: FigurationSpec, scoring: Scoring) -> tuple[Figuration
     roles = span_roles(spec=claimed, layout=voice_layout.from_scoring(scoring=scoring))
     locus = span_locus(spec=claimed, phrase_index=recipe.phrase_index, base_subdivision=recipe.base_subdivision)
     return replace(claimed, texture=seated_texture(
-        runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family=PEDAL_FAMILY,
+        runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family=FIGURE_FAMILY_PEDAL,
         cause=OWNER_CAUSE_PEDAL, holder_by_bar=planned_holders(locus=locus, bars=claimed.bars),
         phrase_index=recipe.phrase_index, drawn_at_bar=claimed.start_bar)), resolved
 

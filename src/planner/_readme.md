@@ -65,8 +65,10 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 **Material and entries**
 
 - `material_ledger.py` — the planner's whole-piece memory.
-- `derivation_pool.py`, `derivation_scheduler.py` — the growing tree of ideas and the
-  derivation ledger behind whole-piece-aware planning.
+- `derivation_pool.py`, `derivation_scheduler.py`, `derivation_regions.py` — the growing tree of ideas
+  (and the ledger draft it grows in), the derivation ledger behind whole-piece-aware planning, and the
+  ledger's region structure. Dormant: their Form, `prelude_derivation`, was deleted at T1
+  (vm_migration.md S5.6 records the genre line that restores it); only their tests call them.
 - `cell_transforms.py`, `thematic_transform.py` — the transformation vocabulary of baroque
   motivic development.
 - `entry_planner*.py` — bars, voices, treatments, registers and explicit octaves for every

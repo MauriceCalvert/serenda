@@ -11,6 +11,7 @@ from __future__ import annotations
 import random
 
 from common.domain_subject import GestureCell
+from device_schedule.device_schedule_device_isa import POLICY_PEDAL, POLICY_SPIN
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
 from planner.cell_derivations import derivation_name
 from planner.cell_transforms import augment_cell, can_augment, can_diminish, diminish_cell
@@ -55,9 +56,9 @@ def bar_figures(*, recipe: DeviceRecipe, bars: int) -> list[str]:
     """The per-bar figure the device's policy realises, for the trace's per-bar leaf. A spin device
     states the invariant cell (F.subject); a pedal device realises its single upper figure family
     (arpeggio this pass -- expands is single-figure, S13)."""
-    if recipe.policy == "spin":
+    if recipe.policy == POLICY_SPIN:
         return [FIGURE_SUBJECT] * bars
-    if recipe.policy == "pedal":
+    if recipe.policy == POLICY_PEDAL:
         assert len(recipe.expands) == 1, (
             f"the pedal renderer realises ONE upper figure family this pass; expands for "
             f"{recipe.name!r} must be single-figure, got {recipe.expands} (see S13/finding)")

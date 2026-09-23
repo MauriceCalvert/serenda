@@ -67,6 +67,7 @@ from device_schedule.device_schedule_device_isa import realise_device
 from planner.device_schedule_owner import plan_owner_schedule
 from planner.texture_preset_load import assert_tenure_law
 from common.constants_texture import TENURE_LAW_PERIOD_PAIR
+from common.constants import FIGURE_FAMILY_DIALOGUE
 from planner.cadence_planner import plan_cadences
 from composition_model.device_schedule_break import plan_break
 from composition_model.device_schedule_climax import transform_block_cell
@@ -89,7 +90,7 @@ _DEVELOP_RNG_SALT: int = 0xDE7E     # the ground's develop-schedule stream (sepa
 # The moving-peer spin family (device_isa._SPUN), and the recipe default when a device names
 # none. A block of this family carries the piece's drawn rising peer-density trajectory, so
 # its far point is already intensified and the climax diminution is declined there.
-_MOVING_PEER_FAMILY: str = "spun_dialogue"
+_MOVING_PEER_FAMILY: str = FIGURE_FAMILY_DIALOGUE
 # The device whose block sheds a voice in seam 3b (`solo_bars`): a solo block is already a
 # density collapse, so it declines the liquidation augment (#0344).
 _SOLO_DEVICE: str = "D.solo"

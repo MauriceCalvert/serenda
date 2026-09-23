@@ -1043,7 +1043,7 @@ transcription forced; the rest transcribes the mechanism.
    asserts), realized S2-side; `melody_skeleton`'s own fallback is an S8 concern.
 
 3. **[verified — REFINES §5.1] The pedal GATHER/PEDAL phases stay LEGACY at S2 (cross-regime), owned
-   by S5.** The prelude's close phases (`_PEDAL_FAMILY`, `F.arpeggio` over a held pedal) seat through
+   by S5.** The prelude's close phases (the `pedal` family, `FIGURE_FAMILY_PEDAL` since S1.0 C6b; `F.arpeggio` over a held pedal) seat through
    `span_frame._bar_base_positions` at the constant `roles.fig_target` (the trajectory override is
    NOT passed at `realize_span.py:118` — verified). The gather/close register is S5's engine (design
    §4.5, §9.1.2). So S2 scripts the **HEAD/SPIN spun body** (`spun_dialogue`); the GATHER/PEDAL close

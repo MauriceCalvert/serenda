@@ -18,10 +18,9 @@ episode-texture work, and M006 requires it unique (operator ruling 2026-09-23).
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from common.constants_figuration import FIGURATION_LEAD_ROLES
+from common.constants_figuration import FIGURATION_LEAD_ROLES, FIGURE_FAMILY_PEDAL
 from common.constants_texture import (
     OWNER_CAUSES,
-    PEDAL_FAMILY,
     PRINCIPAL_BY_FAMILY,
     SEAT_CLASS_PRINCIPAL,
     SEAT_CLASS_RUNNER,
@@ -67,7 +66,7 @@ class SpanTexture:
     drawn_at_bar: int | None = None
 
     def __post_init__(self) -> None:
-        pedal: bool = self.principal_family == PEDAL_FAMILY
+        pedal: bool = self.principal_family == FIGURE_FAMILY_PEDAL
         assert pedal == bool(self.holder_by_bar) == (self.phrase_index is not None) == (
             self.drawn_at_bar is not None), (
             f"a PEDAL span texture carries its holder per bar and the phrase index and start bar they were "

@@ -11,6 +11,7 @@ from __future__ import annotations
 import dataclasses
 from fractions import Fraction
 
+from common.constants import FIGURE_FAMILY_PARALLEL, FIGURE_FAMILY_SUSPENSION
 from common.domain import FigurationSpec, HarmonicGrid
 from theory.grid_harmony import slot_at
 from theory.metre import bar_length as _bar_length
@@ -18,8 +19,8 @@ from tracer import Tracer
 
 # The sequence texture upgraded (from parallel 6ths to a held-support suspension) when the span carries
 # an applied-dominant V/V -- the locked shadow cannot sound the raised leading tone (see base_recipes).
-SEQUENCE_DEFAULT_FAMILY: str = "spun_parallel"
-SEQUENCE_APPLIED_FAMILY: str = "spun_suspension"
+SEQUENCE_DEFAULT_FAMILY: str = FIGURE_FAMILY_PARALLEL
+SEQUENCE_APPLIED_FAMILY: str = FIGURE_FAMILY_SUSPENSION
 
 
 def auto_texture_sequences(

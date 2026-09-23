@@ -5,6 +5,14 @@ Normative closed sets read by the domain type that refuses anything else
 (`planner.device_schedule_owner`, `composition_model.prelude_arch`) and the census that proves it
 against the plan (`tools/nvoice_plan_blocks.py`), so they live here per the constants law.
 """
+from common.constants_figuration import (
+    FIGURE_FAMILY_DIALOGUE,
+    FIGURE_FAMILY_GESTURE,
+    FIGURE_FAMILY_LEAPBASS,
+    FIGURE_FAMILY_PARALLEL,
+    FIGURE_FAMILY_PEDAL,
+    FIGURE_FAMILY_SUSPENSION,
+)
 
 # WHY a body bar has its owner: the rule that put the running figure in that register. One cause
 # per bar; a turn is a maximal run of one (owner, cause).
@@ -86,12 +94,11 @@ STRIKE_PEER: str = "runner_strong_onsets_and_drawn_slots"
 STRIKE_LEAP: str = "every_beat"
 STRIKE_SHADOW: str = "locked_to_runner"
 STRIKE_PEDAL_HOLDER: str = "holder_class_per_bar"
-PEDAL_FAMILY: str = "pedal"      # the family whose principal is a per-bar holder (holder_by_bar, S1.0 C6)
 PRINCIPAL_BY_FAMILY: dict[str, tuple[str, str, str]] = {
-    "spun_dialogue":   (SEAT_ROLE_COMPANION, "peer", STRIKE_PEER),
-    "spun_gesture":    (SEAT_ROLE_HELD, "held", STRIKE_HELD),
-    "spun_suspension": (SEAT_ROLE_HELD, "suspension", STRIKE_HELD),
-    "spun_parallel":   (SEAT_ROLE_COMPANION, "shadow", STRIKE_SHADOW),
-    "spun_leapbass":   (SEAT_ROLE_COMPANION, "leap", STRIKE_LEAP),
-    PEDAL_FAMILY:      (SEAT_ROLE_HELD, "pedal_holder", STRIKE_PEDAL_HOLDER),
+    FIGURE_FAMILY_DIALOGUE:   (SEAT_ROLE_COMPANION, "peer", STRIKE_PEER),
+    FIGURE_FAMILY_GESTURE:    (SEAT_ROLE_HELD, "held", STRIKE_HELD),
+    FIGURE_FAMILY_SUSPENSION: (SEAT_ROLE_HELD, "suspension", STRIKE_HELD),
+    FIGURE_FAMILY_PARALLEL:   (SEAT_ROLE_COMPANION, "shadow", STRIKE_SHADOW),
+    FIGURE_FAMILY_LEAPBASS:   (SEAT_ROLE_COMPANION, "leap", STRIKE_LEAP),
+    FIGURE_FAMILY_PEDAL:      (SEAT_ROLE_HELD, "pedal_holder", STRIKE_PEDAL_HOLDER),
 }

@@ -111,6 +111,20 @@ FIGURATION_BASS_MIN_DURATION: Fraction = Fraction(1, 16)
 FIGURATION_BASS_UNIFORM_MIN_ATTACKS: int = 3     # a bar this dense, all-equal, is uniform
 FIGURATION_BASS_MAX_UNVARIED_BARS: int = 2       # > this many identical bars is a stall
 
+# The figure FAMILIES a span's `figure_family` names: device_isa and prelude_arch stamp them, the planner keys
+# its tables by them, the realizer dispatches on them. Stated once here (S1.0 C6b): they were string literals
+# in eighteen modules. The data (base_recipes.yaml `figure_family:`) spells the same strings.
+FIGURE_FAMILY_DIALOGUE: str = "spun_dialogue"       # a moving peer counter-line under/over the figure
+FIGURE_FAMILY_GESTURE: str = "spun_gesture"         # held strong-beat support
+FIGURE_FAMILY_SUSPENSION: str = "spun_suspension"   # held support that suspends into the V/V
+FIGURE_FAMILY_PARALLEL: str = "spun_parallel"       # the parallel-6th shadow
+FIGURE_FAMILY_LEAPBASS: str = "spun_leapbass"       # one leaping chord-tone strike per beat
+FIGURE_FAMILY_PEDAL: str = "pedal"                  # the gather: F.arpeggio over a per-bar holder
+# The families the spun engine renders (realize_spun_delegate) and a spin device may name.
+SPUN_FIGURE_FAMILIES: frozenset[str] = frozenset({
+    FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_GESTURE, FIGURE_FAMILY_SUSPENSION, FIGURE_FAMILY_PARALLEL,
+    FIGURE_FAMILY_LEAPBASS})
+
 # The arpeggio-family SHAPE machinery -- FIGURATION_CHORD_TONE_LADDER, the melody peak/trough
 # indices, the role wave, the `_FigureShape` record, FIGURATION_FIGURE_SHAPES + its variant count
 # and import-time guard -- was EXCISED at T10 with the budget figure engine it fed

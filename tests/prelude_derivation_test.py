@@ -15,7 +15,8 @@ from fractions import Fraction
 import pytest
 
 from common.domain import GestureCell
-from planner.derivation_scheduler import build_derivation_ledger, derivation_regions
+from planner.derivation_regions import derivation_regions
+from planner.derivation_scheduler import build_derivation_ledger
 from planner.key_planner import dominant, key_at_bar
 from planner.material_ledger import derived_fraction, ledger_to_specs
 

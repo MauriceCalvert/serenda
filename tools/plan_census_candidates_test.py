@@ -18,7 +18,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plan_census_candidates as cand  # noqa: E402
 from nvoice_plan_read import DONE, PlanRead  # noqa: E402
-from common.constants_texture import PEDAL_FAMILY  # noqa: E402
+from common.constants import FIGURE_FAMILY_PEDAL  # noqa: E402
 from common.domain import FigurationSpec, GestureCell  # noqa: E402
 from common.domain_span_texture import of_bars  # noqa: E402
 from common.testing.dto_builders import a_brief, a_figuration_spec, a_plan, a_scoring  # noqa: E402
@@ -43,7 +43,7 @@ def _spun(start: int, bars: int, *, role: str = S, key: str = "C", cell: Gesture
 
 
 def _pedal(start: int, bars: int) -> FigurationSpec:
-    return dataclasses.replace(a_figuration_spec(start_bar=start, bars=bars), figure_family=PEDAL_FAMILY)
+    return dataclasses.replace(a_figuration_spec(start_bar=start, bars=bars), figure_family=FIGURE_FAMILY_PEDAL)
 
 
 def _planned(figs: list[FigurationSpec]) -> list[FigurationSpec]:

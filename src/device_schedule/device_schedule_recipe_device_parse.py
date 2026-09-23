@@ -6,6 +6,7 @@ fixtures: unknown policy, unknown harmony op, bad develop mode, unknown figure i
 """
 from __future__ import annotations
 
+from common.constants import SPUN_FIGURE_FAMILIES
 from device_schedule.device_schedule_device_isa import DEVELOP_MODES, HARMONY_OPS, POLICIES
 from device_schedule.device_schedule_recipe_types import DeviceRecipe, HarmonyOp
 
@@ -13,8 +14,7 @@ from device_schedule.device_schedule_recipe_types import DeviceRecipe, HarmonyOp
 # render_spun_span supports -- free counterpoint, parallel 6ths, melody+accompaniment. Kept here (not
 # common.constants) so the parser rejects a non-spun family (chordal/arpeggio) that the spin policy
 # cannot route; the render dispatch validates the full VALID_FIGURE_FAMILIES set.
-_SPIN_TEXTURES: frozenset[str] = frozenset(
-    {"spun_dialogue", "spun_parallel", "spun_gesture", "spun_suspension", "spun_leapbass"})
+_SPIN_TEXTURES: frozenset[str] = SPUN_FIGURE_FAMILIES
 
 
 def parse_device(

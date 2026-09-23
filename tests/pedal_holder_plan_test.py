@@ -19,7 +19,7 @@ from fractions import Fraction
 
 import pytest
 
-from common.constants_texture import PEDAL_FAMILY
+from common.constants import FIGURE_FAMILY_PEDAL
 from common.domain import FigurationSpec, Note
 from common.domain_span_texture import SpanTexture
 from common.testing.dto_builders import a_figuration_spec, a_grid, a_scoring, a_slot
@@ -58,7 +58,7 @@ def _pedal_faults(p: SpunPlan) -> tuple[list[str], list[str]]:
         if texture is None:
             faults.append(f"{where}: no texture")
             continue
-        if spec.figure_family != PEDAL_FAMILY:
+        if spec.figure_family != FIGURE_FAMILY_PEDAL:
             if texture.holder_by_bar:
                 faults.append(f"{where}: a {spec.figure_family} span carries holders")
             continue
@@ -97,7 +97,7 @@ def check_the_probe_draws_each_region_at_its_one_span_plans_index() -> None:
         texture = claimed.texture
         assert texture is not None and (texture.phrase_index, texture.drawn_at_bar) == (0, spec.start_bar), texture
         assert texture.holder_by_bar == _drawn(phrase_index=0, spec=spec, base_subdivision=recipe.base_subdivision)
-        assert texture.principal_family == PEDAL_FAMILY
+        assert texture.principal_family == FIGURE_FAMILY_PEDAL
 
 
 # ---- the render reads the plan -------------------------------------------------------------------------------

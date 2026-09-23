@@ -14,6 +14,7 @@ recipe's own, so the `prelude` genre is unchanged by construction.
 """
 from __future__ import annotations
 
+from common.constants import FIGURE_FAMILY_LEAPBASS
 from common.constants_two_voice_contract import (
     CONTRACT_FIXED_LEAPING_BASS,
     TWO_VOICE_CONTRACTS,
@@ -21,7 +22,7 @@ from common.constants_two_voice_contract import (
 )
 
 # The spin texture of a fixed-division piece (realizer.spun_leapbass).
-LEAPING_BASS_FAMILY: str = "spun_leapbass"
+LEAPING_BASS_FAMILY: str = FIGURE_FAMILY_LEAPBASS
 
 
 def assert_contract_built(contract: str) -> None:

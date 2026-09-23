@@ -34,6 +34,7 @@ from __future__ import annotations
 from dataclasses import replace
 from fractions import Fraction
 
+from common.constants import FIGURE_FAMILY_PEDAL
 from planner.half_bar_clock import ClockContext, drawn_admitted, move_class
 from planner.harmonic_grammar_sampler import _fold
 from planner.harmonic_planner_proto import Proto
@@ -42,9 +43,7 @@ from theory.harmony import MAJOR_SCALE_ST, parse_key
 from theory.metre import bar_length, has_half_bar
 
 # The figure family the VM renders bar by bar from `slot_at(bar_start)` (realize_span's pedal path).
-# Named here, not imported, to keep the planner below the realizer (A009) -- the same value
-# `harmonic_planner_dominant._PEDAL_FAMILY` names.
-_PEDAL_FAMILY: str = "pedal"
+# Named once in common (constants_figuration), which every layer may read (A009).
 # A signed fold of +5: the root rises a fourth, i.e. falls a fifth into the next downbeat.
 _FALLS_A_FIFTH: int = 5
 _DOMINANT_ABOVE_TONIC: int = 7
@@ -67,7 +66,7 @@ def proto_root_pc(*, proto: Proto) -> int:
 def _splits(*, proto: Proto, owner: tuple[str, object], bl: Fraction) -> bool:
     """A plain whole-bar figuration proto no functional pass has authored."""
     kind, spec = owner
-    return (kind == "figuration" and getattr(spec, "figure_family", None) != _PEDAL_FAMILY
+    return (kind == "figuration" and getattr(spec, "figure_family", None) != FIGURE_FAMILY_PEDAL
             and proto.end - proto.start == bl
             and not proto.is_dominant_prep and not proto.force_dominant
             and proto.secondary_target is None and proto.numeral_override is None

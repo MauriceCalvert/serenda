@@ -15,6 +15,7 @@ from common.constants import (
     DOMINANT_PREP_BARS_FINAL,
     DOMINANT_PREP_BARS_INTERMEDIATE,
 )
+from common.constants import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_PEDAL
 from common.domain import CadenceSpec
 from planner.harmonic_planner_proto import Proto, _bar_window
 from planner.key_planner import dominant
@@ -27,10 +28,8 @@ from tracer import NULL_TRACER, Tracer
 # OFF the raised leading tone the way a held support / the auto-upgraded sequence can, so a V/V there
 # would false-relate). Every other spun family either keeps off the leading tone (gesture/suspension) or
 # is auto-upgraded to one that does (parallel -> suspension, device_schedule_texture.auto_texture_
-# sequences). Named here (not imported from device_schedule) to keep the planner below the composition-
-# model layer (A009); the strings are the data values figure_family uses (base_recipes.yaml).
-_PEDAL_FAMILY: str = "pedal"
-_APPLIED_DOMINANT_SKIP_FAMILIES: frozenset[str] = frozenset({_PEDAL_FAMILY, "spun_dialogue"})
+# sequences). The names are common's (constants_figuration): the data values figure_family uses.
+_APPLIED_DOMINANT_SKIP_FAMILIES: frozenset[str] = frozenset({FIGURE_FAMILY_PEDAL, FIGURE_FAMILY_DIALOGUE})
 _FIFTH_ABOVE = 7
 _PITCH_CLASSES = 12
 
