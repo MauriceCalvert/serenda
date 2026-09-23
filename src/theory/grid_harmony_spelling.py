@@ -51,15 +51,17 @@ def spell_line(
     form is not a melodic-minor inflection but a non-chord tone
     clashing with the harmony underneath.
 
-    **Under the current producers this makes the exception unreachable,
-    and that is stated rather than hidden.** `raised_natural_pcs` has
-    one producer, `alterations_from_chord`, which derives it as
+    **It is reachable through ONE producer.** `raised_natural_pcs` is
+    mostly `alterations_from_chord`, which derives it as
     `{(cp - 1) % 12 for cp in chord_pcs if cp not in scale}` -- so for
-    every pc it lists, the raised form IS a chord pc by construction.
-    The condition is kept explicit instead of deleted because a test
-    builder can construct a slot the producers cannot, and because a
-    future producer that declares a raise NOT backed by a chord tone
-    would want exactly this behaviour.
+    every pc it lists, the raised form IS a chord pc by construction,
+    and the exception cannot fire. The second producer (2026-09-23) is
+    a W3 approach's FIRST half, which also declares the raises of the
+    chord it moves into (`harmonic_planner_resolve._forward_raises`,
+    L010 as amended): V/II in C declares F# with no F# in its own
+    chord. That raise is exactly the case this condition was kept for,
+    so a stepwise-falling F natural there keeps its natural form --
+    the amendment is partial by design, and the ruling says so.
     - Pass 2, ascending submediant: a natural 6th stepping up into a
       raised leading tone is raised too, removing the augmented
       second pass 1 would otherwise create.

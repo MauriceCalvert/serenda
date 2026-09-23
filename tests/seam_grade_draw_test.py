@@ -233,13 +233,13 @@ def _fixture_slice(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, doc: dict,
 
 def check_the_draw_refuses_an_undeclared_vocabulary() -> None:
     with pytest.raises(AssertionError, match="cadence_vocabulary"):
-        draw_seam_grades(slice_name="", key_journey=[(1, "C"), (9, "G")], seed=1)
+        draw_seam_grades(woven=False, slice_name="", key_journey=[(1, "C"), (9, "G")], seed=1)
 
 
 def check_the_draw_refuses_a_repeated_journey_key(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     name = _fixture_slice(tmp_path, monkeypatch, _good_doc())
     with pytest.raises(AssertionError, match="repeats a key"):
-        draw_seam_grades(slice_name=name, key_journey=[(1, "C"), (9, "G"), (13, "G")], seed=1)
+        draw_seam_grades(woven=False, slice_name=name, key_journey=[(1, "C"), (9, "G"), (13, "G")], seed=1)
 
 
 def check_the_draw_refuses_a_journey_out_of_bar_order(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -247,26 +247,26 @@ def check_the_draw_refuses_a_journey_out_of_bar_order(tmp_path: Path, monkeypatc
     would silently reorder the stream and every station with it."""
     name = _fixture_slice(tmp_path, monkeypatch, _good_doc())
     with pytest.raises(AssertionError, match="ascending bar order"):
-        draw_seam_grades(slice_name=name, key_journey=[(1, "C"), (13, "G"), (9, "D")], seed=1)
+        draw_seam_grades(woven=False, slice_name=name, key_journey=[(1, "C"), (13, "G"), (9, "D")], seed=1)
 
 
 def check_the_draw_refuses_a_slice_past_the_bound(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     doc = _doc(by_station=_stations(middle={"PAC": 3}), per_work={"BWV 900": _rows(3)})
     name = _fixture_slice(tmp_path, monkeypatch, doc)
     with pytest.raises(AssertionError, match="does not suffice"):
-        draw_seam_grades(slice_name=name, key_journey=[(1, "C"), (9, "G")], seed=1)
+        draw_seam_grades(woven=False, slice_name=name, key_journey=[(1, "C"), (9, "G")], seed=1)
 
 
 def check_a_journey_with_no_interior_seam_draws_nothing(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     name = _fixture_slice(tmp_path, monkeypatch, _good_doc())
-    drawn = draw_seam_grades(slice_name=name, key_journey=[(1, "C")], seed=7)
+    drawn = draw_seam_grades(woven=False, slice_name=name, key_journey=[(1, "C")], seed=7)
     assert drawn == SeamGrades(slice_name=name, grades=())
 
 
 def check_each_seam_records_its_keys_and_station(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     name = _fixture_slice(tmp_path, monkeypatch, _good_doc())
-    drawn = draw_seam_grades(slice_name=name, key_journey=_ALL_STATIONS, seed=3)
+    drawn = draw_seam_grades(woven=False, slice_name=name, key_journey=_ALL_STATIONS, seed=3)
     assert [(g.arrival_bar, g.from_key, g.incoming, g.station) for g in drawn.grades] == [
         (5, "C", "Cm", "exposition"), (9, "Cm", "G", "middle"),
         (17, "G", "F#", "far_point"), (25, "F#", "C", "return")]
@@ -282,12 +282,12 @@ def check_the_draw_replays_through_its_axis_stream_one_draw_per_seam(
     name = _fixture_slice(tmp_path, monkeypatch, _good_doc())
     table = load_station_table(slice_name=name)
     for seed in range(60):
-        drawn = draw_seam_grades(slice_name=name, key_journey=_ALL_STATIONS, seed=seed)
+        drawn = draw_seam_grades(woven=False, slice_name=name, key_journey=_ALL_STATIONS, seed=seed)
         rng = axis_rng(seed=seed, salt=SEED_AXIS_SEAM_GRADE_SALT)
         for seam in drawn.grades:
             weights = grade_weights(types=table[seam.station])
             assert seam.grade == rng.choices(tuple(weights), weights=tuple(weights.values()))[0], seed
-        assert draw_seam_grades(slice_name=name, key_journey=_ALL_STATIONS, seed=seed) == drawn
+        assert draw_seam_grades(woven=False, slice_name=name, key_journey=_ALL_STATIONS, seed=seed) == drawn
 
 
 def check_tied_counts_in_any_table_order_draw_identically(
@@ -301,8 +301,8 @@ def check_tied_counts_in_any_table_order_draw_identically(
     monkeypatch.setattr(seam_grade_draw, "MINED_DIR", tmp_path)
     journey = [(1, "C"), (9, "G"), (13, "D"), (17, "Am"), (25, "C")]
     for seed in range(40):
-        a = draw_seam_grades(slice_name="first", key_journey=journey, seed=seed)
-        b = draw_seam_grades(slice_name="second", key_journey=journey, seed=seed)
+        a = draw_seam_grades(woven=False, slice_name="first", key_journey=journey, seed=seed)
+        b = draw_seam_grades(woven=False, slice_name="second", key_journey=journey, seed=seed)
         assert [g.grade for g in a.grades] == [g.grade for g in b.grades], seed
 
 
@@ -315,11 +315,54 @@ def check_the_draw_traces_the_table_and_the_grades(
             lines.append(line)
 
     name = _fixture_slice(tmp_path, monkeypatch, _good_doc())
-    drawn = draw_seam_grades(slice_name=name, key_journey=_ALL_STATIONS, seed=5, tracer=_Recorder())
+    drawn = draw_seam_grades(woven=False, slice_name=name, key_journey=_ALL_STATIONS, seed=5, tracer=_Recorder())
     assert lines[0] == (f"L1 SeamTable {name}: exposition=floor middle=light:2,approach:3 "
                         f"far_point=dwell:1 return=floor")
     assert lines[1] == f"L1 SeamGrades {name}: " + ", ".join(
         f"{g.incoming}@{g.arrival_bar} {g.grade} ({g.station})" for g in drawn.grades)
+
+
+def check_the_woven_surface_draws_the_same_grades_and_stamps_every_seam_light(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Charter S5.1 item 18: the woven sinfonia stamps no first half until W8 S5. The surface never
+    enters the draw, so each seed draws the SAME grades on either surface; only the stamp differs."""
+    name = _fixture_slice(tmp_path, monkeypatch, _good_doc())
+    seen: set[str] = set()
+    for seed in range(60):
+        plain = draw_seam_grades(woven=False, slice_name=name, key_journey=_ALL_STATIONS, seed=seed)
+        woven = draw_seam_grades(woven=True, slice_name=name, key_journey=_ALL_STATIONS, seed=seed)
+        assert [g.grade for g in woven.grades] == [g.grade for g in plain.grades], seed
+        assert all(g.woven and g.stamp == "light" for g in woven.grades), seed
+        seen |= {g.grade for g in woven.grades}
+    assert {"approach", "dwell"} <= seen, "the fixture must draw the grades the woven cap removes"
+
+
+def check_the_ordinary_surface_stamps_the_drawn_grade_but_deceptive() -> None:
+    """D7: an imitative arrival is an entry's tonic, which a deceptive landing cannot turn aside."""
+    stamps = {grade: SeamGrade(arrival_bar=9, from_key="C", incoming="G", station="middle",
+                               grade=grade).stamp for grade in SEAM_GRADES}
+    assert stamps == {"light": "light", "approach": "approach", "dwell": "dwell", "deceptive": "light"}
+
+
+def check_a_stamp_refuses_a_grade_outside_the_vocabulary() -> None:
+    """Must reject: a record whose grade is no grade has no stamp."""
+    with pytest.raises(AssertionError, match="not one of"):
+        _ = SeamGrade(arrival_bar=9, from_key="C", incoming="G", station="middle", grade="heavy").stamp
+
+
+def check_the_woven_draw_says_so_in_its_trace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    lines: list[str] = []
+
+    class _Recorder:
+        def trace_decision(self, line: str) -> None:
+            lines.append(line)
+
+    name = _fixture_slice(tmp_path, monkeypatch, _good_doc())
+    drawn = draw_seam_grades(woven=True, slice_name=name, key_journey=_ALL_STATIONS, seed=5,
+                             tracer=_Recorder())
+    assert lines[1] == f"L1 SeamGrades {name}: " + ", ".join(
+        f"{g.incoming}@{g.arrival_bar} {g.grade} ({g.station})" for g in drawn.grades) + (
+        " [woven: every seam stamps light until W8 S5]")
 
 
 # ---------------------------------------------------------------------------
@@ -372,7 +415,7 @@ def check_each_station_draws_the_tables_own_mix(slice_name: str, monkeypatch: py
                         lambda *, slice_name, path=None: table)
     tallies: dict[str, dict[str, int]] = {station: {} for station in JOURNEY_STATIONS}
     for seed in _SEEDS:
-        for seam in draw_seam_grades(slice_name=slice_name, key_journey=_ALL_STATIONS, seed=seed).grades:
+        for seam in draw_seam_grades(woven=False, slice_name=slice_name, key_journey=_ALL_STATIONS, seed=seed).grades:
             assert seam.station == _STATION_OF_BAR[seam.arrival_bar]
             tallies[seam.station][seam.grade] = tallies[seam.station].get(seam.grade, 0) + 1
     for station in JOURNEY_STATIONS:

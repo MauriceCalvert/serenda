@@ -243,6 +243,30 @@ def _resolve_chord(
     return chord, out_numeral, function, root_pc
 
 
+def _forward_raises(*, proto: Proto, chord: frozenset[int]) -> frozenset[int]:
+    """The raises a W3 approach's FIRST half declares for the chord it moves into -- L010 as
+    amended 2026-09-23 (charter S5.1 item 17, W3 Q1: ALLOW).
+
+    The approach is V/dominant-of-incoming -> V/incoming over the outgoing bar, and the first half
+    declared only its own chord's raises. So a support voice under V/II in C spelled F natural (D
+    MINOR's collection) and the second half's F# reversed it inside a beat -- blind Bob on invention
+    C/1000 bar 12: *"the promise is broken inside a single beat"*. The first half therefore ALSO
+    declares V/incoming's raises (F#), the incoming key's leading tone, not only the tonicised
+    degree's own.
+
+    **A raise the first half's own chord would contradict is not declared.** Where V/incoming raises
+    a natural that the first chord SOUNDS (Dm -> Em: V/Em raises the B-flat that V/Bm's A# is,
+    sharp-only), declaring it would re-spell a chord tone and break the chord; the chord it sounds
+    wins, and the incoming chord's own slot still raises it. None of *proto*'s own raises is taken
+    away. A proto that leads into nothing -- every one but an approach's first half -- declares
+    nothing more."""
+    if proto.leads_into is None:
+        return frozenset()
+    ahead: frozenset[int] = alterations_from_chord(
+        chord_pcs=dominant_triad_pcs(key=proto.leads_into), local_key=proto.local_key)
+    return ahead - chord
+
+
 def resolve_protos(
     protos: list[Proto], quality: QualityContext | None = None,
 ) -> list[HarmonicSlot]:
@@ -292,7 +316,9 @@ def resolve_protos(
         # sharp table -- named it F-sharp, and the chromatic checker licensed an unwarranted
         # note through the flat reading (#0360). The sharp reading of the same chord declares
         # F raised, which is what the note actually is.
-        raised = alterations_from_chord(chord_pcs=chord, local_key=p.local_key)
+        # An approach's first half also declares the chord it moves into (`_forward_raises`).
+        raised = alterations_from_chord(chord_pcs=chord, local_key=p.local_key) | _forward_raises(
+            proto=p, chord=chord)
         slots.append(HarmonicSlot(
             start=p.start,
             end=p.end,

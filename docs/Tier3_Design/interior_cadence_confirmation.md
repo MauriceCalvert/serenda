@@ -3,7 +3,9 @@
 **Status: LANDED (Steps 1+2) in `3afd3a65` — `s/audible-modulation` is integrated and gone.**
 The ear gate was CLOSED without an audition (operator ruling 2026-09-15: skip). **The deferred
 GRADING step is BUILT for the imitative genres by fingerprints W3** (2026-09-23, `s/w3-seams`;
-`docs/Tier4_Specs/fingerprints_w3_seams.md`). It covers the invention, the duetto and the sinfonia;
+`docs/Tier4_Specs/fingerprints_w3_seams.md`; LANDED 2026-09-23 on `s/w3-land` with the operator's two
+rulings: an approach's first half declares the incoming chord's raises (L010), and the woven sinfonia
+stamps every seam light until W8 §5). It covers the invention, the duetto and the sinfonia;
 the prelude family's grading is W3's prelude arm, after S1.0. W3's ear is Bob's, not a skipped
 gate: since 2026-09-21 the operator delegates every ear gate to Bob (CLAUDE.md, Pipeline and
 Evaluation step 4). The DENSITY step stays unbuilt (§4.4).

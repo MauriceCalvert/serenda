@@ -813,18 +813,19 @@ def check_entry_slots_follow_the_sounding_line() -> None:
 # ---------------------------------------------------------------------------
 
 
-def _seam_protos() -> list[Proto]:
-    """Bar 1 is the episode bar before a G arrival (two halves in C, I then IV), bar 2 the arrival."""
+def _seam_protos(*, from_key: str = "C", incoming: str = "G") -> list[Proto]:
+    """Bar 1 is the episode bar before an arrival (two halves in *from_key*, I then IV), bar 2 the
+    arrival in *incoming*."""
     half: Fraction = BL / 2
     plain = dict(force_dominant=False, secondary_target=None, numeral_override=None, is_dominant_prep=False)
-    return [Proto(start=Fraction(0), end=half, local_key="C", root_degree=1, **plain),
-            Proto(start=half, end=BL, local_key="C", root_degree=4, **plain),
-            Proto(start=BL, end=2 * BL, local_key="G", root_degree=1, **plain)]
+    return [Proto(start=Fraction(0), end=half, local_key=from_key, root_degree=1, **plain),
+            Proto(start=half, end=BL, local_key=from_key, root_degree=4, **plain),
+            Proto(start=BL, end=2 * BL, local_key=incoming, root_degree=1, **plain)]
 
 
-def _stamped_slots(grade: str) -> list[HarmonicSlot]:
-    protos = _seam_protos()
-    seam = SeamGrade(arrival_bar=2, from_key="C", incoming="G", station="middle", grade=grade)
+def _stamped_slots(grade: str, *, from_key: str = "C", incoming: str = "G") -> list[HarmonicSlot]:
+    protos = _seam_protos(from_key=from_key, incoming=incoming)
+    seam = SeamGrade(arrival_bar=2, from_key=from_key, incoming=incoming, station="middle", grade=grade)
     stamped = stamp_episode_seam(first=protos[0], second=protos[1], seam=seam)
     assert stamped is not None
     return resolve_protos(protos=[*stamped, protos[2]])
@@ -832,15 +833,29 @@ def _stamped_slots(grade: str) -> list[HarmonicSlot]:
 
 def check_an_approach_seam_warrants_each_halfs_own_leading_tone() -> None:
     """C -> G approach: V/II (A C# E) raises C, then V/V (D F# A) raises F -- both dominant
-    function, both carrying the grade. The assertions are exact, so a swapped stamp fails them."""
+    function, both carrying the grade. The first half ALSO declares the F# of the chord it moves
+    into (L010 as amended 2026-09-23, charter S5.1 item 17), so a support voice under V/II spells D
+    major, not D minor. The assertions are exact, so a swapped stamp fails them."""
     first, second, arrival = _stamped_slots("approach")
     assert (first.numeral, first.function, first.raised_natural_pcs, first.seam_grade) == (
-        "V/II", "D", frozenset({0}), "approach")
+        "V/II", "D", frozenset({0, 5}), "approach")
     assert first.chord_pcs == frozenset({9, 1, 4}) and first.local_key == "C"
     assert (second.numeral, second.function, second.raised_natural_pcs, second.seam_grade) == (
         "V/V", "D", frozenset({5}), "approach")
     assert second.chord_pcs == frozenset({2, 6, 9}) and second.local_key == "C"
     assert arrival.seam_grade == "" and not arrival.is_dominant_prep
+
+
+def check_an_approach_first_half_never_respells_its_own_chord_tone() -> None:
+    """Must reject a forward raise that would re-spell a tone the first half SOUNDS. Dm -> Em:
+    V/Bm (F# A# C#) raises F and C in D minor; V/Em (B D# F#) raises B-flat, D and F, but B-flat
+    (pc 10) IS V/Bm's A#, sharp-only -- declaring it would sound B natural in place of the chord's
+    third. The first half declares D and F ahead, and not pc 10; the second half raises all three."""
+    first, second, _arrival = _stamped_slots("approach", from_key="Dm", incoming="Em")
+    assert first.chord_pcs == frozenset({6, 10, 1}) and first.numeral == "V/vi"
+    assert first.raised_natural_pcs == frozenset({0, 2, 5})
+    assert 10 not in first.raised_natural_pcs
+    assert second.chord_pcs == frozenset({11, 3, 6}) and second.raised_natural_pcs == frozenset({10, 2, 5})
 
 
 def check_a_light_seam_leaves_the_first_half_and_raises_the_last() -> None:

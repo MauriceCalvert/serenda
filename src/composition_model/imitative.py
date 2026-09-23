@@ -390,9 +390,11 @@ class ImitativeModel(CompositionModel):
             pivot_seams=brief.confirm_key_seams,
             # Each interior arrival's GRADE of approach (fingerprints W3), drawn from the genre's
             # `cadence_vocabulary` table whenever the seams are confirmed -- the seam pass refuses
-            # an episode seam without one, and a genre that confirms none draws nothing.
+            # an episode seam without one, and a genre that confirms none draws nothing. The woven
+            # sinfonia stamps every seam light until W8 S5 (charter S5.1 item 18).
             seam_grades=draw_seam_grades(
                 slice_name=brief.cadence_vocabulary, key_journey=key_journey, seed=brief.seed,
+                woven=is_woven(brief=brief, pair=pair),
                 tracer=tracer) if brief.confirm_key_seams else None,
             # The mined chord-quality draw, as the prelude takes it (#0384): opt-in per genre, off in every
             # shipped genre until its ear A/B is heard (operator ruling 2026-09-15, planner_authority.md

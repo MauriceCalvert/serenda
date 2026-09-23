@@ -387,6 +387,29 @@ at least as error-clean as §3.2's (18/18, 20/21, 21/21).
   5-8 and 42-46: *"one hand plays semiquaver broken chords while the other taps a single chord
   tone, then they swap"*, every bar.
 
+### 3.5 · The link's texture, and its join into the next entry (OWED; designed before code)
+
+The next W6 item after §3.4 (charter §5.1 item 2's gate names it: Bob's LS10 re-read heard the links as
+*"harmony filled in, not a melody"*). Nothing here is built. It holds what the design must answer, so
+nothing named is lost.
+
+- **The carrier support line.** Duetto G/1001 bars 26-33: *"in 14 of 16 half-bars the upper voice
+  repeats one pitch three or four times"*. The arpeggio carrier's support voice taps a chord tone
+  while the other voice breaks the chord.
+- **The per-bar role swap.** Bars 5-8 and 42-46: *"one hand plays semiquaver broken chords while the
+  other taps a single chord tone, then they swap"*, every bar. That is the carrier's per-bar role
+  exchange over a free half-bar walk (§3.3's residue).
+- **Long same-key links.** A long link in one key should be sequenced at Bach's rate (the task list's
+  item 4), not rocked on one texture: invention C/1000 bars 8-12, *"five bars going round one spot"*.
+- **The join into the next entry.** Nothing costs an episode's LAST vertical against the next entry's
+  FIRST. The episode solver's `direct_perfect` term lives inside the episode's own path
+  (`solver_path`), and `render_certified_exchange._clears_seams` checks only parallels at a rep
+  seam. So an episode can reach an entry's downbeat octave by leaps in both voices. Blind Bob named
+  it at invention C/1000 bar 7 on W3's landing read (*"the octave G4/G3 is reached by leaps in both
+  voices in the same direction"*), and on `master` at duetto G/1 bar 29 (*"a hidden octave with a
+  leap"*). `laws.md`'s relaxation ladder already ranks the hidden octave (item 6.5); the join is
+  simply outside every cost that reads it.
+
 ---
 
 ## 4 · Augment on the release — `rhythm_transform_select.py` (51/80; `select_transform` 30/30)

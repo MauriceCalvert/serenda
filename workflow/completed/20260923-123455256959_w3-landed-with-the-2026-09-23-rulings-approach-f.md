@@ -1,0 +1,9 @@
+## 2026-09-23 (12:34) — W3 landed with the 2026-09-23 rulings: approach first half declares the incoming raises; woven sinfonia goes light
+
+W3's imitative arm LANDED with the operator's two 2026-09-23 rulings (charter 5.1 items 17-18), on s/w3-land: the parked s/w3-seams commit re-based onto master 2ec349827, the rulings built on top.
+
+- Q1 (L010, ALLOW): the stamp marks an approach's first half `leads_into=incoming`; resolve_protos declares V/incoming's raises there too, less any natural its own chord sounds (`_forward_raises`). laws.md L010 gains the seam-approach amendment; spell_line's docstring names the second producer (the descent clause is now reachable, as ruled: partial).
+- Q2 (woven sinfonia light until W8 5): `SeamGrade.woven` from `is_woven` at the one call site; `SeamGrade.stamp` = drawn grade, deceptive->light (D7), woven->light. The draw never reads the surface.
+- Confirming compose, 13 cells (seed 1000 x C/G/Am/Dm x invention/duetto/sinfonia + duetto G/1), before = master and the parked arm, same checkout: sinfonia byte-identical to master (P10); Q1 moves 17/8842 notes vs the parked arm, each the incoming leading tone in an approach's first half (invention C/1000 bar 6 F3->F#3); error count = master's (12/13 clean; invention G/1000 bar 35 literal_repeat is master's dominant-prep loop). Arm vs master 2.11 %.
+- Blind Bob: invention C/1000 FIT, the approach credited; duetto G/1 and Am/1000 NOT FIT on master's notes (peroration octave shadow -> ruling (a); parallel octaves; stagnation; recycled bars). Chaz: every W3 stamp that moves notes is credited. The direct octave into the entry after an episode (invention bar 7) is a general join class, homed on W6 3.5.
+- 581 targeted tests green. M008: harmonic_planner_resolve 80 (at cap), seam_grade_draw 75, seam_grade stamp 33, imitative 79 unchanged.

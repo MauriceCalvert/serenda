@@ -1632,10 +1632,9 @@ commit ask:
 - whether a seam behind a carried cadence, which is in the outgoing key, should also get its
   V/incoming.
 
-**Status (2026-09-23): IMITATIVE ARM BUILT** on `s/w3-seams`. It covers the invention, the duetto
-and the sinfonia: the draw, the stamp, the `seam_grade` grid field, the graded `Mod` label, the
-trace, and the tests. It was uncommitted when this was written, and its gate (one confirming compose
-per cell, then Bob and Chaz) had not run. **The PRELUDE ARM is NOT BUILT**; it waits for the n-voice
+**Status (2026-09-23): IMITATIVE ARM LANDED** (`s/w3-land`, below). It covers the invention, the
+duetto and the sinfonia: the draw, the stamp, the `seam_grade` grid field, the graded `Mod` label,
+the trace, and the tests. **The PRELUDE ARM is NOT BUILT**; it waits for the n-voice
 preludes' S1.0 (§5.1 item 1). Of the two faults §5.1 item 13 homed here, neither is in this build:
 - the span gate rides the prelude arm (spec §11);
 - "the close DECELERATES" is W3(d), measured before it is designed, in a separate commit (spec §12).
@@ -1680,7 +1679,24 @@ corpus measurement (#0439: Bach ends an interior seam's approach on V of the inc
 (2) **The woven sinfonia**: stamp no first halves there (approach and dwell -> light) until W8 §5 lets
 the weave draw against the grid -- costs the one credit, removes the bar-23 class. The W3 prelude arm,
 `MIN_SEVENTH_SPAN` and W3(d) (the close) are untouched by this outcome. [2026-09-23: both RULED as
-recommended -- (1) ALLOW, (2) light until W8 §5 (§5.1 items 17, 18). W3 resumes on `s/w3-seams`.]
+recommended -- (1) ALLOW, (2) light until W8 §5 (§5.1 items 17, 18).]
+
+**Outcome -- the rulings built, 2026-09-23: LANDED** (`s/w3-land`; the parked arm re-based onto `master`
+`2ec349827`, the rulings on top; `fingerprints_w3_seams.md` §14). **Q1:** an approach's first half is
+marked `leads_into` by the stamp, and the resolve pass declares V/incoming's raises there too, less any
+natural its own chord sounds (L010's seam-approach amendment, `laws.md`). **Q2:** the draw record names
+its surface (`SeamGrade.woven`), and a woven seam stamps light. At the one compose (13 cells, seed
+1000 × C/G/Am/Dm × three genres, plus duetto G/1) every prediction held: the sinfonia is
+byte-identical to `master`; Q1 moves 17 of 8,842 notes against the parked arm, each one the incoming
+leading tone raised in an approach's first half (invention C/1000 bar 6 F3 → F♯3 among them); the
+error count equals `master`'s (12 of 13 clean, the one error `master`'s own dominant-prep loop at
+invention G/1000 bar 35). Against `master` the arm moves 2.11 %. **Blind Bob:** invention C/1000 FIT,
+its approach credited (*"The chain of secondary dominants ... into bar 7 is clear and well paced"*);
+duetto G/1 and Am/1000 NOT FIT on faults on notes identical to `master` (the peroration's octave
+shadow, §5.1 item 15; parallel octaves; stagnation; recycled bars). Chaz: every W3 stamp that moves
+notes is credited. One fault at a W3 seam belongs to a general class, a direct octave into the entry
+after an episode (nothing costs an episode's last vertical against the next entry's first); it is
+homed on the link/episode join work (`fingerprints_w6_episodes.md` §3.5).
 
 ### W4 — Beat-level octaves get one predicate, a tier, and their own wiring  *(F4)*
 

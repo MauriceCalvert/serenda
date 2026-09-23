@@ -148,9 +148,10 @@ def _imitative(*, from_key: str = _HOME, incoming: str = _DOM) -> tuple[list[Pro
     return protos, owner
 
 
-def _grades(grade: str, *, from_key: str = _HOME, incoming: str = _DOM) -> SeamGrades:
+def _grades(grade: str, *, from_key: str = _HOME, incoming: str = _DOM, woven: bool = False) -> SeamGrades:
     return SeamGrades(slice_name="fixture", grades=(SeamGrade(
-        arrival_bar=4, from_key=from_key, incoming=incoming, station="middle", grade=grade),))
+        arrival_bar=4, from_key=from_key, incoming=incoming, station="middle", grade=grade,
+        woven=woven),))
 
 
 class _Recorder(NullTracer):
@@ -188,6 +189,8 @@ def check_imitative_approach_chains_v_of_the_dominant_into_v_of_the_arrival() ->
     assert _stamp(out[2]) == ("D", "V/II", "approach")
     assert _stamp(out[3]) == ("G", "V/V", "approach")
     assert all(p.local_key == _HOME and not p.is_dominant_prep for p in out[2:4])
+    # L010 as amended 2026-09-23: the first half declares the chord it moves into; the last does not.
+    assert (out[2].leads_into, out[3].leads_into) == ("G", None)
     assert recorder.lines == [
         "L2h Harmony: imitative seam bar 3 elides a pivot into G (V/II->V/V -> I at bar 4, "
         "grade=approach, station=middle, carried by the episode figure, no cadence)"]
@@ -198,6 +201,7 @@ def check_imitative_dwell_holds_v_of_the_arrival_across_the_bar() -> None:
     recorder = _Recorder()
     out = _run_imitative(protos=protos, owner=owner, seam_grades=_grades("dwell"), tracer=recorder)
     assert _stamp(out[2]) == _stamp(out[3]) == ("G", "V/V", "dwell")
+    assert out[2].leads_into is None, "a dwell's first half already IS V/incoming"
     assert "(V/V -> I at bar 4, grade=dwell," in recorder.lines[0]
 
 
@@ -210,6 +214,19 @@ def check_imitative_deceptive_is_stamped_light() -> None:
     assert out[2] == protos[2]
     assert _stamp(out[3]) == ("G", "V/V", "light")
     assert "grade=deceptive->light" in recorder.lines[0]
+
+
+def check_imitative_woven_approach_and_dwell_stamp_light() -> None:
+    """Charter S5.1 item 18: on the woven sinfonia no first half is stamped until W8 S5 -- an
+    approach or a dwell writes the light pivot, and the trace names the drawn grade beside it."""
+    for grade in ("approach", "dwell"):
+        protos, owner = _imitative()
+        recorder = _Recorder()
+        out = _run_imitative(protos=protos, owner=owner, seam_grades=_grades(grade, woven=True),
+                             tracer=recorder)
+        assert out[2] == protos[2], grade
+        assert _stamp(out[3]) == ("G", "V/V", "light") and out[3].leads_into is None, grade
+        assert f"grade={grade}->light" in recorder.lines[0], grade
 
 
 def check_imitative_approach_into_a_minor_key() -> None:

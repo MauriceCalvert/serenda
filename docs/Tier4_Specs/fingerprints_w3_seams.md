@@ -1,10 +1,10 @@
 # Spec: fingerprints W3 — graded seam confirmation for every genre with `pivot_seams`
 
-**Status: IMITATIVE ARM BUILT 2026-09-23** on `s/w3-seams` (off `master` `883cec937`; uncommitted
-when this was written) for the invention, the duetto and the sinfonia: the draw, the stamp, the
-grid field, the annotation, the trace and their tests (§6), with the targeted tests green. **The §7
-gate had not run when this was written**: no confirming compose, no Bob, no Chaz, no E011 screen.
-Its outcome goes here before the commit. **The PRELUDE ARM is NOT BUILT.** It waits for the n-voice
+**Status: IMITATIVE ARM LANDED 2026-09-23** (`s/w3-land`, re-based onto `master` `2ec349827`) for
+the invention, the duetto and the sinfonia: the draw, the stamp, the grid field, the annotation, the
+trace and their tests (§6). It was first built on `s/w3-seams`, refused by blind Bob at two of its own
+seams and parked on two questions; the operator ruled both on 2026-09-23 (charter §5.1 items 17-18),
+and §14 builds them and records the gate. **The PRELUDE ARM is NOT BUILT.** It waits for the n-voice
 preludes' S1.0 (charter `algorithmic_fingerprints.md` §5.1 item 1); its bill is §10. Charter §5.1
 item 13 homed two more faults on W3. Both are specified here and **neither is in this build**: the
 `MIN_SEVENTH_SPAN = 3/4` span gate (§11: the imitative arm cannot reach it, so it rides the prelude
@@ -855,4 +855,121 @@ ornament carrier on the retrieved penultimate. It is a question for the operator
 - **Operator:** a `unified_close` stage for the 4-3 and the trill (§12).
 - **A design question for the operator's ear**, to raise at Bob's read: a seam behind a carried
   cadence gets no V/incoming, because the carried cadence is in the outgoing key (a PAC in G, then
-  Dm enters bare).
+  Dm enters bare). [2026-09-23: still open. Bob's read of invention C/1000 names exactly this --
+  *"Straight from the G cadence to D3 ... Nothing prepares D minor"* (bar 18) -- as unprepared but
+  "acceptable right after a cadence"; not a refusal. The two ruled questions are §14.]
+
+---
+
+## 14 · The two rulings, built (2026-09-23, `s/w3-land`)
+
+The imitative arm was built on `s/w3-seams`, confirmed on paper, refused by blind Bob at two of its
+own seams and parked on two questions (charter §4 W3, *Outcome*). The operator ruled both as
+recommended on 2026-09-23 (charter §5.1 items 17 and 18). The arm is re-based onto `master`
+(`2ec349827`: W1's layout settle, ruling (b), W6 §3-§3.4 and W4 all landed underneath it) as
+`s/w3-land`, and the two rulings are built on top, designed here before code.
+
+**Q1 (L010) -- ALLOW: an approach's first half declares the raises of the chord it moves into.**
+- **The fault.** Invention C/1000 bar 12 (the parked build): the first half is V/II (A C♯ E) and
+  declares only C♯, so a support voice under it takes C major's F natural -- D MINOR's collection --
+  and the second half's V/V (D F♯ A) reverses it inside a beat. Systematic on every approach into a
+  major key but IV.
+- **The rule.** The stamp marks an approach's first half with `Proto.leads_into = incoming` (a
+  dwell's first half already IS V/incoming; light never touches it). `resolve_protos` at its
+  `raised` line declares `alterations_from_chord(V/incoming) - chord_pcs` beside the half's own
+  raises (`_forward_raises`). C→G: V/II declares {C, F} (C♯, F♯), V/V declares {F}. The collection
+  under the first half is D major, of which A major is V.
+- **The guard.** A forward raise the first chord itself SOUNDS is not declared: re-spelling it would
+  break the chord. Dm→Em: V/Bm (F♯ A♯ C♯) sounds pc 10, the diatonic B♭ that V/Em raises; the first
+  half declares {C, D, F}, never pc 10. Tested exactly
+  (`check_an_approach_first_half_never_respells_its_own_chord_tone`). On the journeys the imitative
+  planner draws (diatonic degrees of home), only a minor-to-supertonic seam reaches it.
+- **Partial, as ruled.** The declaration has no chord tone behind it, so the line speller's descent
+  clause (`spell_line`, pass 1) keeps a stepwise-FALLING F natural there. Its docstring said that
+  clause was unreachable under the one producer; it now names this second producer. The episode
+  solver's own path (`counterpoint_spelling.realised_midi`) has no descent clause and raises every F.
+- **Law.** L010 gains the seam-approach amendment (`laws.md`). It is the grid declaring a function's
+  chord, so it is L010's warrant, not a figural licence.
+
+**Q2 -- the woven sinfonia GOES LIGHT until W8 §5.**
+- **The fault.** Sinfonia C/1000 bar 23: a `dwell` stamp reached the woven surface only as a
+  respelling (B♭ → B in the drawn block), *"bass leaps a tritone (F2 to B2)"*. The weave sounds its
+  own blocks and reads the grid only for alterations (P6), so the natural that happens to be in the
+  block decides the outcome.
+- **The rule.** The draw record names its surface: `SeamGrade.woven`, set from
+  `composition_model.woven.is_woven` at the one call site (`imitative.build_spans`, a keyword inside
+  the existing call; `build_spans` stays at 18). `SeamGrade.stamp` is what the stamp WRITES: the
+  drawn grade, `deceptive` → `light` (D7, moved here from the stamp module), and on a woven surface
+  every grade → `light`. The draw never reads the surface, so a seed draws the same grades on
+  either (tested). `L1 SeamGrades` stays the pure draw (D9) with a `[woven: ...]` suffix; the
+  stamped `L2h` line reads `grade=approach->light`.
+- **Cost, accepted by the ruling.** Bob's one credit (sinfonia bar 17's applied-dominant chain) goes
+  with the bar-23 class.
+
+**Predictions for the one confirming compose** (the matrix of §7, seed 1000 × C/G/Am/Dm × invention,
+duetto, sinfonia, plus duetto G/1; before = `master` `2ec349827`, and the parked arm re-based):
+- **P10. The sinfonia's notes are byte-identical to `master`** in every cell. Under Q2 every woven
+  seam stamps `light`, which is master's own pivot (fact (c)); nothing else in the arm reaches the
+  weave's sound. Only the `Mod` label text differs, and the lean census writes no annotation.
+- **P11. Against the parked arm, Q1 moves notes only inside an episode whose outgoing bar carries an
+  `approach` stamp**, and inside it only toward the incoming key's collection (a natural of V/incoming
+  raised in the first half). A `light` or `dwell` seam, and every cell whose seams draw neither,
+  is identical to the parked arm.
+- **P12. The error count of every cell is unchanged** from `master` (E010). No `unwarranted_chromatic`
+  can appear at a first half: its new raises are declared on the grid.
+- **P13.** The duetto and invention cells keep the parked arm's stamped seams (same draw, same
+  stations), since `woven` is False there.
+
+**Tests added** (§6's files): `seam_grade_draw_test` -- the woven surface draws the same grades and
+stamps every seam light, the ordinary surface stamps the drawn grade but deceptive, a grade outside
+the vocabulary has no stamp (must-reject), the woven draw's trace suffix; `seam_pivot_test` -- an
+approach's first half leads into the arrival and the last does not, a dwell's first half leads
+nowhere, a woven approach or dwell stamps light; `harmonic_planner_test` -- the approach's first half
+declares {C, F} exactly, and the Dm→Em must-reject (its own chord tone is never re-spelled).
+
+**Confirmed at the one compose, 2026-09-23** (the thirteen cells, on `master` `2ec349827`; before =
+`master` and the parked arm re-based, each exported with `git archive` and composed in this checkout).
+- **P10 holds exactly.** All four sinfonia cells are byte-identical to `master`. The parked arm had
+  moved 0-5 notes there (bars 14 and 23, its approach and dwell seams).
+- **P11 holds exactly.** Against the parked arm, Q1 moves 0-2 notes per cell, 17 of 8,842 in all, and
+  every one is the incoming key's leading tone raised in an approach's first half, on beat 2 or 2.75:
+  invention C/1000 bar 6 F3 → F♯3 (C→G, the bar Bob refused on the parked arm), invention G and
+  duetto G bar 6 C → C♯ (G→D), duetto C bar 6 F2 → F♯2, duetto Am bar 36 G → G♯ in both voices
+  (C→Am), duetto Dm bar 36 C → C♯, duetto G/1 bar 7 C4 → C♯4. Invention Am and Dm are identical
+  (their approaches' first halves sound no natural that V/incoming raises).
+- **P12 holds.** Every cell's error count equals `master`'s: 12 of 13 error-clean. The one error is
+  invention G/1000 bar 35, `literal_repeat`, and it is `master`'s own (the dominant-prep pedal-tail
+  loop that `s/prep-loop2` owns); the notes there are identical to master.
+- **The arm against `master` (the E011 screen):** 187 of 8,842 notes moved (2.11 %), every one in a
+  stamped approach bar: invention 2.69-3.43 % per cell (bar 6), duetto 1.93-4.39 % (bars 6 and 36, or
+  7 on G/1), sinfonia 0. Ruling (b) moved the journeys, so the invention cells now sit above the
+  2 % bar on their own; the provenance is a named fault either way (§7).
+- **Targeted tests:** §6's files, the 2026-08-07 guards and the resolve-pass tests, 581 passed.
+
+**Blind Bob** (rubric and `.note` only, asked "where does the music arrive somewhere?") on invention
+C/1000, duetto G/1 and duetto Am/1000:
+- **Invention C/1000: FIT.** Bar 6, the approach Q1 repaired, is credited: *"The chain of secondary
+  dominants (A7 to D7/C to D6 to G) into bar 7 is clear and well paced"*, the arrival heard as
+  prepared and landing.
+- **Duetto G/1 and duetto Am/1000: NOT FIT**, each on faults on notes identical to `master`:
+  parallel octaves at bars 28-29, the peroration's octave shadow at bar 43 (ruling (a)'s register,
+  charter §5.1 item 15), the B-minor stagnation (bars 24-37); the recycled bars 22-35 and the
+  dominant that slumps D♯ → D (bars 6-7, 10, 20-21) in the Am piece.
+- **Chaz's attribution at W3's own seams: every stamp that moves notes is credited.** Duetto G/1 bar
+  7: *"the key change is heard as a key change"*. Duetto Am bar 6: *"The pivot is audible"*. Duetto
+  Am bar 36: *"Bar 36 prepares A minor"*. The parked arm's two refusals are gone: the F/F♯ reversal
+  (Q1) and the woven respelling (Q2).
+- **Two small things at W3's seams, neither a refusal.**
+  - Duetto Am bar 36, beat 2.75: Q1's G♯3 under a held A4 is a passing major seventh (it was a ninth
+    against G3). It is the trade Q1 makes: the bass now steps A3-G♯3 into the E-major half instead of
+    G3 then G♯3 a sixteenth later, the reversal Bob refused on the parked arm.
+  - Invention C/1000 bar 7: *"the octave G4/G3 is reached by leaps in both voices in the same
+    direction (D4 up to G4 against B2 up to G3)"*. The approach's last notes are new (master reached
+    the same downbeat by F♯4 → G4). The class is not W3's: nothing costs an episode's last vertical
+    against the next ENTRY's first. The solver's `direct_perfect` term lives inside the episode
+    (`solver_path`), and `_clears_seams` checks only parallels at a rep seam. Bob hears the same class
+    on `master` (duetto G/1 bar 29, *"a hidden octave with a leap"* at a cadence). It is homed on the
+    link/episode join work (`fingerprints_w6_episodes.md` §3.5), which owns that join.
+
+**Landed** on the W4/W1 precedent: W3's own locus is credited at every seam it moves, the faults Bob
+refused on the parked arm are cured, and the error count equals `master`'s.

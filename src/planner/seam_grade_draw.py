@@ -11,7 +11,11 @@ more than half of its cleaned rows (charter S5.1 item 8, the bound stated with W
 categorical mix is one piece dominating it, not a work count. A table past the bound is refused
 here, so a genre that declares it fails at compose time and is told to declare the proxy instead.
 
-This module draws; `harmonic_planner_seam_grade` stamps. The L1 `SeamTable` line is the weights,
+This module draws; `harmonic_planner_seam_grade` stamps. Each record also says what its surface
+can carry (`SeamGrade.stamp`): an imitative arrival is an entry's tonic, which a deceptive landing
+cannot turn aside (D7), and the WOVEN sinfonia stamps every seam light until W8 S5 lets the weave
+draw against the grid (charter S5.1 item 18, ruled 2026-09-23). The draw itself never reads the
+surface, so a seam's drawn grade is the same on either. The L1 `SeamTable` line is the weights,
 the L1 `SeamGrades` line the draw -- what Chaz checks against the table; the stamp's L2h lines are
 what he checks against the grid.
 """
@@ -47,17 +51,36 @@ _GRADE_OF_TYPE: dict[str, str] = {
     "HC": "dwell", "Phrygian": "dwell", "deceptive": "deceptive",
 }
 _FLOOR: dict[str, int] = {"light": 1}     # an empty station: the ruled floor, the plain pivot
+# What an imitative EPISODE seam stamps of each drawn grade (D7): the arrival is an entry's tonic
+# statement, which a deceptive landing cannot turn aside, so `deceptive` stamps the light pivot.
+_EPISODE_STAMP: dict[str, str] = {
+    "light": "light", "approach": "approach", "dwell": "dwell", "deceptive": "light",
+}
+# The woven surface's one stamp (charter S5.1 item 18): no first half, only the light pivot.
+_WOVEN_STAMP: str = "light"
+assert set(_EPISODE_STAMP) == set(SEAM_GRADES), (
+    f"_EPISODE_STAMP maps {sorted(_EPISODE_STAMP)}, SEAM_GRADES is {SEAM_GRADES}: every grade needs a stamp")
 _MAX_WORK_SHARE: Fraction = Fraction(1, 2)
 
 
 @dataclass(frozen=True)
 class SeamGrade:
-    """One interior arrival's drawn grade and where on the journey it stands."""
+    """One interior arrival's drawn grade, where on the journey it stands, and whether its surface
+    is the woven sinfonia's (default False: an ordinary imitative episode)."""
     arrival_bar: int
     from_key: str
     incoming: str
     station: str
     grade: str
+    woven: bool = False
+
+    @property
+    def stamp(self) -> str:
+        """The grade the imitative stamp WRITES: the drawn one, save that `deceptive` stamps light
+        (D7) and a woven surface stamps every seam light (charter S5.1 item 18)."""
+        assert self.grade in _EPISODE_STAMP, (
+            f"seam grade {self.grade!r} at bar {self.arrival_bar} is not one of {tuple(_EPISODE_STAMP)}")
+        return _WOVEN_STAMP if self.woven else _EPISODE_STAMP[self.grade]
 
 
 @dataclass(frozen=True)
@@ -155,9 +178,12 @@ def _table_line(*, slice_name: str, table: StationTable) -> str:
 
 
 def draw_seam_grades(
-    *, slice_name: str, key_journey: list[tuple[int, str]], seed: int, tracer: Tracer = NULL_TRACER,
+    *, slice_name: str, key_journey: list[tuple[int, str]], seed: int, woven: bool,
+    tracer: Tracer = NULL_TRACER,
 ) -> SeamGrades:
-    """Draw every interior arrival's grade from its station's row of *slice_name*'s table."""
+    """Draw every interior arrival's grade from its station's row of *slice_name*'s table. *woven*
+    names the surface the grades will be stamped on (the woven sinfonia's stamps light, charter
+    S5.1 item 18); it never enters the draw, so the same seed draws the same grades either way."""
     assert slice_name, (
         "the genre confirms its key seams but declares no `cadence_vocabulary:` -- name the slice "
         "whose data/mined/<slice>/interior_cadence.yaml grades them (a thin genre declares the "
@@ -176,8 +202,10 @@ def draw_seam_grades(
         weights: dict[str, int] = grade_weights(types=table[station])
         grade: str = rng.choices(tuple(weights), weights=tuple(weights.values()))[0]
         grades.append(SeamGrade(
-            arrival_bar=bar, from_key=from_key, incoming=incoming, station=station, grade=grade))
+            arrival_bar=bar, from_key=from_key, incoming=incoming, station=station, grade=grade,
+            woven=woven))
     tracer.trace_decision(_table_line(slice_name=slice_name, table=table))
     tracer.trace_decision(f"L1 SeamGrades {slice_name}: " + (", ".join(
-        f"{g.incoming}@{g.arrival_bar} {g.grade} ({g.station})" for g in grades) or "no interior arrival"))
+        f"{g.incoming}@{g.arrival_bar} {g.grade} ({g.station})" for g in grades)
+        or "no interior arrival") + (" [woven: every seam stamps light until W8 S5]" if woven else ""))
     return SeamGrades(slice_name=slice_name, grades=tuple(grades))

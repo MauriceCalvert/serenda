@@ -93,7 +93,11 @@ Chord content is pitch classes, not degrees, so a consumer in any
 degree frame (an episode rendering in `from_key`, a cadence in
 `local_key`) reads the same harmony without frame conversion errors.
 `raised_natural_pcs` says: any sounded natural pc p in this slot is
-spelled p+1 (subject to the melodic convention below).
+spelled p+1 (subject to the melodic convention below). It is the slot's OWN chord's raises
+(`alterations_from_chord`), with one addition: a W3 approach's first half also declares the raises
+of the chord it moves into, `V/incoming` (`Proto.leads_into`, `_forward_raises`; L010 as amended
+2026-09-23), less any natural its own chord sounds. So that raise is the one a slot declares
+WITHOUT a chord tone behind it.
 
 ## Construction (plan_harmonic_grid)
 
@@ -143,7 +147,9 @@ files its raised tones in `raised_natural_pcs`.
 | planned secondaries (`apply_planned_secondaries`) | `secondaries` (the solo line) | the bars a Form placed up front, before any other pass |
 | sequence bloom (`_apply_sequence_applied_dominants`) | `applied_dominants` | a descending-fifths sequence's 2 → 5 step as `V/V`, one per cycle |
 | figuration seam pivot (`_apply_seam_applied_dominant`) | `pivot_seams` (the device schedule, always) | the last whole outgoing bar of a FIFTH-UP figuration→figuration seam as `V/V`; skip families, cadence-abutting seams and non-fifth seams are left alone (W3's prelude arm grades it) |
-| episode seam pivot (`_apply_seam_applied_dominant_imitative`) | `pivot_seams` (the imitative model, from `confirm_key_seams`) + `seam_grades` | the outgoing EPISODE bar's two halves, by the grade drawn for the arrival (fingerprints W3): `light` = the last half `V/incoming`; `approach` = V of the incoming key's dominant, then `V/incoming`; `dwell` = `V/incoming` on both halves; `deceptive` → `light`. A cadence joint (a carried cadence on the bar before, or a cadence-owned arrival) is traced and left alone; an entry-owned bar before an arrival is refused; so is an episode seam with no grades |
+| episode seam pivot (`_apply_seam_applied_dominant_imitative`) | `pivot_seams` (the imitative model, from `confirm_key_seams`) + `seam_grades` | the outgoing EPISODE bar's two halves, by the grade drawn for the arrival (fingerprints W3): `light` = the last half `V/incoming`; `approach` = V of the incoming key's dominant, then `V/incoming`; `dwell` = `V/incoming` on both halves; `deceptive` → `light`; on the WOVEN sinfonia every grade
+stamps `light` until W8 §5 (`SeamGrade.stamp`, charter §5.1 item 18). An approach's first half also
+declares `V/incoming`'s raises (L010 as amended 2026-09-23). A cadence joint (a carried cadence on the bar before, or a cadence-owned arrival) is traced and left alone; an entry-owned bar before an arrival is refused; so is an episode seam with no grades |
 
 The episode pass's numerals, and an entry window's applied V/x (`harmonic_planner_windows`), come
 from `harmonic_planner_seam_grade.applied_dominant_numeral`. It gives the target key's degree in the

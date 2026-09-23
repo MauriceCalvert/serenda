@@ -31,6 +31,10 @@ class Proto:
     # The SEAM_GRADES member a W3 seam stamp wrote (harmonic_planner_seam_grade), copied onto the
     # slot by the resolve pass. "" = no seam grade touched this proto, which leaves it unchanged.
     seam_grade:       str = ""
+    # The key whose applied dominant the NEXT half sounds, when this half is a W3 approach's first
+    # half: the resolve pass declares that chord's raises here too (L010 as amended 2026-09-23,
+    # charter S5.1 item 17). None -- every other proto -- declares only its own chord's raises.
+    leads_into:       str | None = None
 
 
 def _bar_window(bar: int, bl: Fraction) -> tuple[Fraction, Fraction]:

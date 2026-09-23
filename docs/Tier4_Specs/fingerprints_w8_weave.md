@@ -286,6 +286,13 @@ gains `L3 Weave bar N station <key> <coordinate>` per placed block
 
 ## 5 · The marches follow the plan — `src/weave/weaver_march_plan.py` (new)
 
+**[2026-09-23: this section also lifts W3's woven cap.]** Until the weave draws against the grid, the
+woven sinfonia stamps every W3 seam `light` (charter §5.1 item 18; `SeamGrade.woven`, whose `stamp`
+is always `light`): a graded first half reached the woven surface only as a respelling in a drawn
+block (sinfonia C/1000 bar 23, *"bass leaps a tritone"*). When this section lands, the cap goes with
+it -- `imitative.build_spans` stops passing `woven=True` -- and the confirming compose re-reads the
+sinfonia's graded seams.
+
 **Root.** `direction = -1 if int(onset / half) % 2 == 0 else 1` (half-bar parity, L028),
 `(exchange and c % 2 == 1)` (copy parity), `_MAX_MARCH_COPIES = 4`, the seeded rotation.
 
