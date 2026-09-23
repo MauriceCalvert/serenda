@@ -1073,6 +1073,49 @@ gate is NOT met**: it is §5.1 item 2's blind Bob read of the form on one duetto
 not run as of `4680697a4`. The sinfonia's ledger reaches its plan, not yet its sound (W8). Whether
 the invention's close owes a stretto regardless is decided after the W7 re-sweep (§5.1 item 7).
 
+**Gate read -- §5.1 item 2, 2026-09-23: FAILED on both pieces** (blind Bob, form only; duetto G/1
+and sinfonia C/1000 composed on `master` `2746bfb92`, the re-swept library). Duetto: *"The piece
+never builds. The middle entries are spaced no closer than the opening ones, and the subject is never
+turned upside down. The only stretto is a one-bar echo at the octave, an eighth apart, that turns up
+after the return has already landed"*; after the exposition the subject returns in G every three bars,
+*"like a clock striking"*. Sinfonia: the subject's back half sounds in some voice every half-bar
+through the episodes, so *"an entry has nothing to stand out from"*; the one close stretto sits on a
+single chord. **Chaz's attribution (traces recomposed bit-identical):** the form failure is **W1's
+first, W2's second**; the sinfonia's saturation is **W8's** (#0411's weave: every gap filled with
+back-to-back half-bar marches whose cells are the subject's own windows, 30 of 38 episode half-bars),
+so §5.1 item 2 does not count it here.
+- **The single root -- W1's layout rebuilds the retired grid.** (1) Panel size = its floor:
+  `development_tiler._admits`/`_fill` size a panel `max(entry_bars + MIN_EPISODE_BARS, bars_of(d))`, and
+  `bars_of` returns ONE MEDIAN per device (sequence 3, modulate 2), so every exchange-capable panel is
+  exactly the old period -- and the mined span measures the sequence alone while the block must also hold
+  its departing statement, so the sequence rendered is 2 bars, under the corpus minimum of 3. (2) One
+  entry per panel (`development_placer._causes`). (3) Greedy front-loading
+  (`development_tiler._devices_per_segment`): the first key-area segment took 4 of the walk's 5 devices,
+  and it is the HOME key because `key_planner_journey_shape._FIRST_AREA_FRACTION = 0.35` puts the first
+  arrival at 38 % of the body against a corpus opening home-key share of 0.06 (duetti) / 0.137
+  (inventions) / 0.125 (sinfonias). (4) Ground blocks are split equally and `trade_cells` discards the
+  drawn link (7 of 8 discarded). Result: 9 of this duetto's 16 entry gaps are exactly 3 bars, against
+  3-7 % of Bach's gaps in [2.5, 3.5) subject lengths (medians 1.0-1.35, p90 5.3-7.8). The distribution
+  test cannot catch it: it runs the invention fixture only, its bins are bars, every p10 is 0.0, and its
+  "no two seeds share a grid" check passes a shifted period.
+- **W2:** `exhibition_ledger._add_self_strettos` always reserves the BEST self stretto for the
+  peroration, so the tightest device always lands after the return and the pile gets the looser
+  mirrors -- the charter's W2 Goal says "the tightest as the far-point pile", the spec's §3 step 4 says
+  the opposite: **charter and spec conflict**. The bar-18 inversion is masked by its own head in the
+  flanking episodes (S2b rule 1) and a counter-line as busy as it; the far-point mirror strettos enter on
+  odd sixteenths (7/16, 3/16; ~30 % of the one-bar frames' certified offsets are odd), pushed further
+  off the barline by the #0526 slide chain.
+- **Owed design work (W1's layout settle, not code yet):** size each panel as its departing statement
+  plus a DRAW from the mined 3-5-bar span (and state what the mined span measures); spread the walk
+  across key-area segments by a corpus measure of where panels fall relative to arrivals and stations
+  (a new mine); let drawn links set block sizes; replace the distribution test with a ruler that
+  rejects a period (gaps in subject lengths, all three imitative genres, a run-of-equal-gaps statistic,
+  this duetto's gap list as its must-reject fixture). **Two rulings are the operator's:** (a) does the
+  tightest certified stretto go to the far point (charter) or the peroration (spec)? (b) may
+  `_FIRST_AREA_FRACTION` / `_TONIC_RETURN_FRACTION` become the slice's measured station shares --
+  key-planner work every model reads? One measurement is owed before ruling on odd-offset piles: Bach's
+  stretto offsets on the beat against off it.
+
 ### W3 — Arrivals that land  *(F3)*
 
 **Goal.** The listener experiences each key arrival, and a long continuous piece gets interior
@@ -1732,6 +1775,7 @@ each as recommended:
    item owns (subject, register, episodes, #0411) do not count against it. That pass also discharges
    W6's prerequisite "the ear has heard S2". The operator's 2026-09-19/20/22 hearings are NOT taken
    as the gate (the 09-20 Scarborough piece is the degenerate all-ground shape and never exercised W1).
+   [2026-09-23: RUN, and **FAILED** on both pieces -- §4 W2's "Gate read" below.]
 3. **W7's six-frame re-sweep runs NOW**, not after W4. If W4 later moves the solver's legal set, a
    second sweep is accepted; its ear cost is paid only if prizes move.
 4. **Bob ranks the W7 demos** (the 2026-09-21 delegation), across inventions and duetti; the operator
@@ -1750,6 +1794,10 @@ each as recommended:
    follow one drawn interval (`fingerprints_w6_episodes.md` §3 note).]
 7. **Whether the invention's CLOSE owes a stretto is decided AFTER the re-sweep**, on how many rows
    of the invention frame then certify one (52 of 512 today). Nothing waits on it meanwhile.
+   [2026-09-23, DECIDED after the re-sweep: **NO** -- the close does not owe a stretto; the subject
+   decides, as now. On the re-swept line frames 206 of 544 one-bar rows (38 %) certify a stretto and
+   only 6 of 500 two-bar rows (1 %): requiring one would leave the 2-bar invention six subjects and
+   cut the 1-bar pool by 62 %.]
 8. **Thin genres — a standing rule.** A genre draws its OWN mined table where its evidence suffices,
    and otherwise borrows the `inventions` table as a proxy DECLARED in its genre YAML. "Suffices" is a
    design bound the building session states with its rationale. This one rule answers §5 item 5
