@@ -176,9 +176,10 @@ def check_run_register_plan_gates_the_post_ladder_chain_not_the_pre_ladder_event
     monkeypatch.setattr(register_driver_step, "reach_bounds",
                         lambda **_kwargs: dict(_TIGHT_CONTINUATION))
     figs = [_fig(1), _fig(5, develop="descend")]
-    plan = a_plan(genre="prelude", total_bars=8, bar_length=_BL, figurations=figs, entries=[],
-                  episodes=[], cadences=[], harmonic_grid=_grid(8))
     brief = replace(a_brief(seed=3, home_key="C"), register_slice="preludes")
+    plan = replace(a_plan(genre="prelude", total_bars=8, bar_length=_BL, figurations=figs, entries=[],
+                          episodes=[], cadences=[], harmonic_grid=_grid(8)),
+                   register_frame=draw_frame(scoring=a_scoring(), slice_name="preludes", total_bars=8, seed=3))
     result = run_register_plan(plan=plan, scoring=a_scoring(), brief=brief, tracer=NULL_TRACER)
     assert result is not None                                     # gated clean, no throw
     assert len(result.script.events) > 1                          # the ladder did fire (breaths in)
@@ -195,9 +196,10 @@ def check_run_register_plan_gates_red_when_the_figuration_plan_cannot_be_proved(
                         lambda **_kwargs: {"continuation": 0, "entry": 0, "sequence_walk": 0,
                                           "exchange": 0, "gather": 0})
     figs = [_fig(1), _fig(5, develop="descend")]
-    plan = a_plan(genre="prelude", total_bars=8, bar_length=_BL, figurations=figs, entries=[],
-                  episodes=[], cadences=[], harmonic_grid=_grid(8))
     brief = replace(a_brief(seed=3, home_key="C"), register_slice="preludes")
+    plan = replace(a_plan(genre="prelude", total_bars=8, bar_length=_BL, figurations=figs, entries=[],
+                          episodes=[], cadences=[], harmonic_grid=_grid(8)),
+                   register_frame=draw_frame(scoring=a_scoring(), slice_name="preludes", total_bars=8, seed=3))
     with pytest.raises(AssertionError, match="not provable"):
         run_register_plan(plan=plan, scoring=a_scoring(), brief=brief, tracer=NULL_TRACER)
 

@@ -11,6 +11,7 @@ from common.domain_top import TopAnchor
 from common.domain_figure import LineNote
 from common.domain_cadence import CadenceSpec, DramaturgicArc
 from common.domain_harmony import HarmonicGrid
+from common.domain_register import RegisterFrame
 from common.domain_model_plan import ModelPlan
 from common.domain_span_texture import OwnerSchedule
 from common.domain_plan import (
@@ -82,6 +83,11 @@ class FormalPlan:
     # Typed loosely, like `close_plan` and `canon`; None where no register artefact covers the
     # genre and on the canon path (its by-construction frame, S4.7).
     register_script:    object | None = None
+    # The piece's REGISTER FRAME (register_authority_specs.md S4.1): drawn in `formal_planner.plan` BEFORE
+    # the spans are built (S1.0 C8), so the span builder can seat against it (S1.1+), and read by the
+    # register plan (`register_driver_step`), which drew it after the plan until C8. None where the genre
+    # declares no `register_slice:` and on the canon path, whose by-construction band is its own (S4.7).
+    register_frame:     RegisterFrame | None = None
     # The solo line's architecture in the drawn key, carried from `PlanSpans.model_plan`
     # (cello_prelude.md S8.10): drawn from the promoted rules since R10 retired ruling R4's one-model
     # draw (cello_prelude_rules_layer.md S12.1), with only its surface tables read from a model file.

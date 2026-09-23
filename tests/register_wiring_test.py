@@ -5,8 +5,10 @@ walk_window), never by importing the solver.
 
 A stage does not land red -- these checks fail the moment an object goes dark. Static source
 analysis (the call sites are known and stable) is enough. `register_driver_step.attach_register_plan`
-(which wraps run_register_plan) is the single production caller for the plan-side objects; the driver
-calls it; the tracer and the walk-target stamp carry the script's `window` accessor.
+(which wraps run_register_plan) is the single production caller for the plan-side objects but one; the
+driver calls it; the tracer and the walk-target stamp carry the script's `window` accessor. The one is
+`draw_frame`, which `formal_planner.plan` calls BEFORE the spans are built (S1.0 C8), and the register
+step no longer does.
 """
 from pathlib import Path
 
@@ -26,9 +28,16 @@ def check_driver_attaches_the_register_plan() -> None:
 
 def check_step_calls_every_plan_object() -> None:
     step = _read("planner/register_driver_step.py")
-    for name in ("draw_frame(", "classify_events(", "solve_register_script(",
+    for name in ("classify_events(", "solve_register_script(",
                  "build_seam_ledger(", "validate_register_plan(", "apply_ladder("):
         assert name in step, f"the register-plan step does not call {name} -- {name[:-1]} is dark"
+
+
+def check_the_frame_is_drawn_in_the_formal_planner_and_nowhere_after() -> None:
+    """S1.0 C8: `formal_planner.plan` draws the frame; the register step reads the plan's."""
+    assert "draw_frame(" in _read("planner/formal_planner.py"), "draw_frame has no production caller"
+    assert "draw_frame(" not in _read("planner/register_driver_step.py"), (
+        "the register step draws its own frame again -- it must read FormalPlan.register_frame")
 
 
 def check_script_window_has_a_production_caller() -> None:

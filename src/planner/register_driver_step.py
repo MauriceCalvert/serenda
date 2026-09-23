@@ -1,15 +1,17 @@
 """The driver's DARK register plan step (register_authority_specs.md S4, S4.8 wiring).
 
-One call the driver makes right after the plan is built, before any note is rendered: draw the
-frame, classify the events, solve the script, build + validate (report-only) the ledger, run the
-ladder if it reports anything, and trace the planned table. No renderer reads the result -- S1
+One call the driver makes right after the plan is built, before any note is rendered: read the
+plan's frame (drawn by `formal_planner.plan` before the spans, S1.0 C8), classify the events, solve
+the script, build + validate (report-only) the ledger, run the ladder if it reports anything, and
+trace the planned table. No renderer reads the result -- S1
 is byte-inert (E008); the ONLY production readers are this dark path and the tracer. Membership
 is DATA, never a genre name in code (M010, finding #0339): a genre that declares
 `register_slice:` in its YAML draws the hull of that slice; the canon takes the degenerate exempt
 path off its `canon:` lock (S4.7); every other genre returns None (its register authority joins
 at a later stage). This module is the single production caller that satisfies
-the S4.8 wiring gate for draw_frame/classify_events/solve_register_script/build_seam_ledger/
-validate_register_plan/apply_ladder (and, through the tracer, RegisterScript.window).
+the S4.8 wiring gate for classify_events/solve_register_script/build_seam_ledger/
+validate_register_plan/apply_ladder (and, through the tracer, RegisterScript.window); draw_frame's is
+`formal_planner.plan`.
 """
 from dataclasses import dataclass, replace
 from fractions import Fraction
@@ -24,7 +26,6 @@ from planner.cadence_final_draw import FinalCadenceRequest, refloor_final
 from planner.plan_invariants_register import validate_register_plan
 from register.span_frame import span_roles
 from planner.register_events import classify_events
-from planner.register_frame_draw import draw_frame
 from planner.register_frame_load import load_register_frame
 from planner.register_ladder import apply_ladder
 from planner.register_ledger_build import build_seam_ledger, reach_bounds
@@ -34,8 +35,7 @@ from planner.register_trace import trace_register_plan
 
 @dataclass(frozen=True)
 class RegisterPlanResult:
-    frame: RegisterFrame
-    script: RegisterScript
+    script: RegisterScript          # the frame is the plan's own (`FormalPlan.register_frame`, S1.0 C8)
 
 
 def run_register_plan(*, plan, scoring: Scoring, brief, tracer,
@@ -49,8 +49,10 @@ def run_register_plan(*, plan, scoring: Scoring, brief, tracer,
     slice_dir = brief.register_slice
     if not slice_dir:
         return None
-    frame = draw_frame(scoring=scoring, slice_name=slice_dir, total_bars=plan.total_bars,
-                       seed=brief.seed)
+    frame: RegisterFrame | None = plan.register_frame
+    assert frame is not None, (
+        f"{brief.genre} declares register_slice {slice_dir!r} but its plan carries no register frame: "
+        f"formal_planner.plan draws it before the spans (S1.0 C8) -- a plan built without it cannot be scripted")
     events = classify_events(figurations=plan.figurations, entries=plan.entries,
                              episodes=plan.episodes, grid=plan.harmonic_grid, scoring=scoring,
                              total_bars=plan.total_bars, bar_length=plan.bar_length)
@@ -106,7 +108,7 @@ def run_register_plan(*, plan, scoring: Scoring, brief, tracer,
     trace_register_plan(script=script, frame=frame, bar_length=plan.bar_length,
                         violations=gated, regime="script" if scripted else "legacy",
                         floor_exception=artefact.floor_exception, tracer=tracer)
-    return RegisterPlanResult(frame=frame, script=script)
+    return RegisterPlanResult(script=script)
 
 
 def _walk_targets(*, script: RegisterScript, figurations: list[FigurationSpec], scoring: Scoring,
@@ -161,7 +163,7 @@ def attach_register_plan(*, plan, scoring: Scoring, brief, tracer,
     # measured on invention C/1000: the close sat on C4/G1 against a frame whose own gather targets
     # are 70/47, ten semitones below the body it had just left.
     plan = _stamp_close_handover(plan=replace(plan, register_script=result.script),
-                                 frame=result.frame, script=result.script, scoring=scoring,
+                                 frame=plan.register_frame, script=result.script, scoring=scoring,
                                  request=final_request, tracer=tracer)
     if not plan.figurations:
         return plan
@@ -259,4 +261,4 @@ def _canon_plan(*, plan, scoring: Scoring, brief, tracer) -> RegisterPlanResult:
                                         bar_length=plan.bar_length, report_only=True)
     trace_register_plan(script=script, frame=frame, bar_length=plan.bar_length,
                         violations=violations, regime="legacy", tracer=tracer)
-    return RegisterPlanResult(frame=frame, script=script)
+    return RegisterPlanResult(script=script)

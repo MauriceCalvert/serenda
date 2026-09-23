@@ -30,6 +30,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
+from common.domain_register import RegisterFrame
 from composition_model import PlanSpans, get_model
 from composition_model.base import CompositionModel
 # Re-exported for external callers (formal_planner_test), which import the invariant
@@ -45,6 +46,7 @@ from planner.root_pin import stamp_root_pins
 from planner.cadence_final_draw import appended_close_bars, assert_final_span_agrees
 from planner.genre_length import draw_debt_body_bars, load_genre_lengths
 from planner.formal_planner_trace import trace_harmonic_grid
+from planner.register_frame_draw import draw_frame
 from theory.metre import bar_length
 from tracer import NULL_TRACER, Tracer
 
@@ -247,7 +249,7 @@ def _resolve_body_length(
 def _finalize_plan(
     *, genre: str, brief: ResolvedBrief, total_bars: int, bars: int, bl: Fraction, spans: PlanSpans,
     cadences: list[CadenceSpec], arc: DramaturgicArc, scoring: Scoring,
-    key_journey: list[tuple[int, str]], tracer: Tracer,
+    key_journey: list[tuple[int, str]], tracer: Tracer, register_frame: RegisterFrame | None,
 ) -> FormalPlan:
     """Assemble the FormalPlan over the appended piece, trace it, and run the S5.10 post-close
     gate (S4.7). Lifted verbatim out of `plan` (M008); no RNG here, so byte-identical."""
@@ -271,6 +273,7 @@ def _finalize_plan(
         top=spans.top,
         line=spans.line,
         owner_schedule=spans.owner_schedule,
+        register_frame=register_frame,
         coverage_validated=True,
         # The spun spans carry their PLANNED root-statement rule from here on (#0381): the
         # per-family onset rule the four second-voice families used to re-derive inline, now
@@ -415,6 +418,13 @@ def plan(
     content_rng: random.Random = random.Random(
         brief.seed + SEED_CONTENT_VARIANT_SALT
     )
+    # The piece's REGISTER FRAME (register_authority_specs.md S4.1), drawn BEFORE the spans exist so the
+    # span builder can seat against it (S1.0 C8; the register plan drew it after the plan until then).
+    # Pure (A005): its own salted axis streams, no trace. Only a genre declaring `register_slice:` draws
+    # one; the canon's by-construction band is its own (S4.7).
+    register_frame: RegisterFrame | None = (
+        draw_frame(scoring=scoring, slice_name=brief.register_slice, total_bars=total_bars, seed=brief.seed)
+        if brief.register_slice and brief.canon is None else None)
     spans: PlanSpans = model.build_spans(
         brief=brief,
         pair=pair,
@@ -430,4 +440,4 @@ def plan(
     return _finalize_plan(
         genre=genre, brief=brief, total_bars=total_bars, bars=bars, bl=bl,
         spans=spans, cadences=cadences, arc=arc, scoring=scoring,
-        key_journey=key_journey, tracer=tracer)
+        key_journey=key_journey, tracer=tracer, register_frame=register_frame)

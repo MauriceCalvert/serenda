@@ -501,7 +501,9 @@ OK-by-exemption (a named verdict, not an absent path).
 
 - Wiring test green: `draw_frame`, `classify_events`, `solve_register_script`,
   `build_seam_ledger`, `validate_register_plan`, `RegisterScript.window` each have ≥1
-  production caller (the driver plan path calls them dark and traces).
+  production caller (the driver plan path calls them dark and traces). Since prelude_voices.md S1.0 C8
+  `draw_frame`'s caller is `formal_planner.plan`, before the spans are built, and the frame rides
+  `FormalPlan.register_frame` into the register step.
 - Dark-by-construction, verified on the construction side (E008 forbids any output diff,
   even once): an import/grep check that no renderer module reaches the script (the wiring
   test's inverse — the ONLY production readers at S1 are the driver's dark plan path and the
@@ -739,7 +741,7 @@ pre-authorized if the DP measures over cap; technique names — M009)
 | `src/planner/register_ledger_build.py` | `build_seam_ledger`, `reach_bounds` (43) | ledger tests |
 | `src/planner/plan_invariants_register.py` | `validate_register_plan` (61) | the §4.5 reject fixtures |
 | `src/planner/register_trace.py` | plan/realized trace table (30) | trace shape check |
-| `src/planner/register_driver_step.py` | `run_register_plan` — the §4.8 dark-step production caller + canon §4.7 (32) — **doc-drift add** | wiring test |
+| `src/planner/register_driver_step.py` | `run_register_plan` — the §4.8 dark-step production caller + canon §4.7 (32) — **doc-drift add**; it reads the plan's frame (`FormalPlan.register_frame`, drawn in `formal_planner.plan` since prelude_voices.md S1.0 C8) | wiring test |
 | `tools/mine_register_frame.py` + `_m1.._m5` | S0 instruments | gold-sample checks in-tool |
 | `tests/register_wiring_test.py` | per-stage production-caller gates | itself |
 

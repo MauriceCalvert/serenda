@@ -19,6 +19,7 @@ from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand, R
                                     RegisterScript)
 from common.testing.dto_builders import a_cadence_spec, a_plan, a_scoring
 from planner.register_driver_step import _stamp_close_handover
+from tracer import NULL_TRACER
 
 _Q: Fraction = Fraction(1, 4)
 
@@ -101,7 +102,8 @@ def check_stamp_close_handover_stamps_a_retrieved_final() -> None:
     """The final retrieved cadence gains the frame's per-voice gather target."""
     plan = a_plan(genre="prelude", cadences=[_retrieved_cadence()])
     out = _stamp_close_handover(plan=plan, frame=_frame(gather={0: 67, 1: 47}),
-                                script=_script(lo=48), scoring=a_scoring())
+                                script=_script(lo=48), scoring=a_scoring(),
+                                request=None, tracer=NULL_TRACER)
     final = max(out.cadences, key=lambda c: c.bar)
     assert final.gather_target == {0: 67, 1: 47}, final.gather_target
 
@@ -110,7 +112,8 @@ def check_stamp_close_handover_is_a_noop_on_a_template_final() -> None:
     """A template (non-retrieved) final is untouched -- its gather_target stays None."""
     plan = a_plan(genre="prelude", cadences=[a_cadence_spec(bar=8)])
     out = _stamp_close_handover(plan=plan, frame=_frame(gather={0: 67, 1: 47}),
-                                script=_script(lo=48), scoring=a_scoring())
+                                script=_script(lo=48), scoring=a_scoring(),
+                                request=None, tracer=NULL_TRACER)
     assert max(out.cadences, key=lambda c: c.bar).gather_target is None
     assert out is plan                                 # nothing rebuilt
 
@@ -119,7 +122,8 @@ def check_stamp_close_handover_is_a_noop_when_the_frame_omits_a_voice() -> None:
     """A frame that does not cover both outer voices leaves the final unstamped (defensive)."""
     plan = a_plan(genre="prelude", cadences=[_retrieved_cadence()])
     out = _stamp_close_handover(plan=plan, frame=_frame(gather={0: 67}),
-                                script=_script(lo=48), scoring=a_scoring())
+                                script=_script(lo=48), scoring=a_scoring(),
+                                request=None, tracer=NULL_TRACER)
     assert max(out.cadences, key=lambda c: c.bar).gather_target is None
 
 
@@ -190,7 +194,8 @@ def check_stamp_close_handover_stamps_the_bodys_floor() -> None:
     BODY's bars -- the bound `gather` (a centre-relative marginal) cannot express."""
     plan = a_plan(genre="prelude", cadences=[_retrieved_cadence()])
     out = _stamp_close_handover(plan=plan, frame=_frame(gather={0: 67, 1: 47}),
-                                script=_script(lo=48), scoring=a_scoring())
+                                script=_script(lo=48), scoring=a_scoring(),
+                                request=None, tracer=NULL_TRACER)
     assert max(out.cadences, key=lambda c: c.bar).body_floor == 48
 
 

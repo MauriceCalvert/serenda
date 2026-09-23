@@ -22,7 +22,7 @@ from common.domain import HarmonicGrid
 from common.domain_register import ApexSpan, GatherSpec, HomeBand, RegisterFrame
 from common.testing.dto_builders import a_entry_spec, a_pair, a_scoring
 from planner.register_driver_step import run_register_plan
-from tracer import NULL_TRACER
+from planner.register_frame_draw import draw_frame
 
 _BL = Fraction(1)
 
@@ -43,16 +43,19 @@ _HIGH_REACHING = a_pair(subject_degrees=[1, 2, 1], subject_pitch_levels=[0, 8, 0
                         cs1_degrees=[1, 7, 1], cs1_pitch_levels=[0, -1, 0])
 
 
-def _plan(*, figurations: list) -> SimpleNamespace:
+def _plan(*, figurations: list, frame: RegisterFrame) -> SimpleNamespace:
+    """The plan, carrying the register frame `formal_planner.plan` draws before the spans (S1.0 C8)."""
     return SimpleNamespace(
         figurations=figurations,
         entries=[a_entry_spec(bar=1, entry_bars=2, octaves={0: [4, 4], 1: [3, 3]})],
-        episodes=[], harmonic_grid=HarmonicGrid(slots=()), total_bars=8, bar_length=_BL)
+        episodes=[], harmonic_grid=HarmonicGrid(slots=()), total_bars=8, bar_length=_BL,
+        register_frame=frame)
 
 
 def _run(tracer) -> object:
-    brief = SimpleNamespace(canon=None, register_slice=_a_register_slice(), seed=1000)
-    return run_register_plan(plan=_plan(figurations=[]), scoring=a_scoring(), brief=brief,
+    brief = SimpleNamespace(canon=None, register_slice=_a_register_slice(), seed=1000, genre="fixture")
+    frame = draw_frame(scoring=a_scoring(), slice_name=brief.register_slice, total_bars=8, seed=brief.seed)
+    return run_register_plan(plan=_plan(figurations=[], frame=frame), scoring=a_scoring(), brief=brief,
                              tracer=tracer, pair=_HIGH_REACHING)
 
 

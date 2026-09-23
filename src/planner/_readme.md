@@ -5,7 +5,8 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 
 **Assembly**
 
-- `formal_planner.py` — the assembler: brief + subject pair in, validated plan out;
+- `formal_planner.py` — the assembler: brief + subject pair in, validated plan out (the piece's register
+  frame drawn before the spans, `FormalPlan.register_frame`, S1.0 C8);
   `formal_planner_trace.py` its harmony-grid trace.
 - `plan_invariants.py`, `plan_invariants_checks.py` — the runtime invariants, mirroring the
   formal plan specification.

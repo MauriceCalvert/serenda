@@ -41,7 +41,9 @@ from planner import formal_planner
 from planner.register_driver_step import attach_register_plan
 from tracer import NullTracer
 
-STAGES = ("resolve", "pair", "plan", "register")   # the stage a refusal is raised in, in chain order
+# The stage a refusal is raised in, in chain order. The register FRAME is drawn in "plan" since S1.0 C8
+# (`formal_planner.plan`, before the spans); "register" is the script, its ledger, gate and ladder.
+STAGES = ("resolve", "pair", "plan", "register")
 DONE = "done"                                      # stage_reached when the whole chain built
 TRACE_REGISTER, TRACE_DECISION = "register", "decision"
 ENGINE_ROOT = "src"                                # where an engine refusal (L030) is raised
