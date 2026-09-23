@@ -126,7 +126,8 @@ def _chain(*, genre: str, seed: int, home_key: str | None, tracer: Recorder, bui
     built["plan"] = plan = formal_planner.plan(brief=brief, pair=pair, scoring=scoring, tension_curve=curve,
                                                tracer=tracer, model=model)
     built["stage"] = STAGES[3]
-    built["plan"] = attach_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer, pair=pair)
+    built["plan"] = attach_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer, pair=pair,
+                                         final_request=model.final_cadence_request(brief=brief, scoring=scoring))
     built["stage"] = DONE
 
 
