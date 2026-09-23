@@ -7,16 +7,16 @@ resolver asks this predicate for each metre it could draw and offers only the me
 exists: a minor prelude never draws a metre Bach left no minor close in (the Em seed-34 crash: a
 minor 2/4 prelude, whose metre palette had been ruled on major closes only).
 
-It reads the draw's OWN walk (`outer_frame_finals`, `voice_finals`), never a restatement of its
-filters, so the two cannot disagree: a request is drawable exactly when that walk yields a final.
+It reads the draw's OWN walk -- the close's line-source row's (`cadence_line_sources`, S1.0 C15:
+`outer_frame_finals` for the landing frame, `voice_finals` for the actuator voices) -- never a restatement
+of its filters, so the two cannot disagree: a request is drawable exactly when that walk yields a final.
 The walk visits the whole pool from any start, so the answer holds for every seed. The throw in the
 draw stays, as the guard for a caller that bypasses the resolver.
 """
 from fractions import Fraction
 from functools import lru_cache
 
-from cadence.cadence_retrieval import outer_frame_finals
-from cadence.cadence_retrieval_voices import voice_finals
+from cadence.cadence_line_sources import line_source, walk_finals
 
 _MODES: frozenset[str] = frozenset({"major", "minor"})
 
@@ -29,9 +29,5 @@ def final_drawable(
     assert mode in _MODES, f"final_drawable: mode must be one of {sorted(_MODES)}, got {mode!r}"
     assert voice_count >= 2, f"final_drawable: a close needs at least two voices, got {voice_count}"
     assert subdivision > 0, f"final_drawable: the running note value must be positive, got {subdivision}"
-    if voice_count == 2:
-        return next(outer_frame_finals(
-            mode=mode, metre=metre, subdivision=subdivision, variant=0), None) is not None
-    return next(voice_finals(
-        mode=mode, metre=metre, subdivision=subdivision, variant=0, voice_count=voice_count,
-        require_third=False), None) is not None
+    return next(walk_finals(source=line_source(voice_count=voice_count), mode=mode, metre=metre,
+                            subdivision=subdivision, variant=0, voice_count=voice_count), None) is not None

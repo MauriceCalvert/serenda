@@ -44,6 +44,9 @@ CADENCE_WEIGHT_PATH: Path = _ROOT / "data" / "cadences" / "weight.yaml"
 # draws a gesture appropriate to the piece's last bars. Checked in so compose
 # never touches the gitignored corpus DB.
 CADENCE_BACH_FINALS_PATH: Path = _ROOT / "data" / "cadences" / "bach_finals.json"
+# Which walk draws a close of N lines, and the two flags its consumers read (prelude_voices.md S4.9,
+# S1.0 C15): loaded and gated by cadence.cadence_line_sources.
+CADENCE_LINE_SOURCES_PATH: Path = _ROOT / "data" / "cadences" / "line_sources.yaml"
 
 # A drawn final must be a genuine two-line clausula, not an outer slice of a
 # thicker texture that happens to coincide: at least this fraction of its frames

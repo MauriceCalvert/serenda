@@ -84,36 +84,36 @@ def _lines2(entry: dict) -> tuple:
 
 def check_a_fitting_entry_is_appropriate() -> None:
     """POSITIVE: the baseline entry passes every clause."""
-    assert cr._appropriate(_entry(), mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
+    assert cr._appropriate(_entry(), mode="major", metre=(4, 4), subdivision=_SIXTEENTH)
 
 
 def check_wrong_mode_rejected() -> None:
     assert not cr._appropriate(
-        _entry(mode="minor"), mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
+        _entry(mode="minor"), mode="major", metre=(4, 4), subdivision=_SIXTEENTH)
 
 
 def check_wrong_metre_rejected() -> None:
     assert not cr._appropriate(
-        _entry(metre=[3, 4]), mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
+        _entry(metre=[3, 4]), mode="major", metre=(4, 4), subdivision=_SIXTEENTH)
 
 
 def check_a_close_written_for_a_slower_body_is_rejected() -> None:
     """A close Bach wrote after an 8th body -- a chorale, an aria, a tutti -- ruptures a 16th texture
     (operator ruling 2026-08-21), whatever its own window does."""
     assert not cr._appropriate(
-        _entry(body_currency="8th"), mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
+        _entry(body_currency="8th"), mode="major", metre=(4, 4), subdivision=_SIXTEENTH)
 
 
 def check_a_close_written_for_a_faster_body_is_rejected() -> None:
     """A close from a 32nd toccata belongs to a faster piece: its body is not the piece's."""
     assert not cr._appropriate(
-        _entry(body_currency="32nd"), mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
+        _entry(body_currency="32nd"), mode="major", metre=(4, 4), subdivision=_SIXTEENTH)
 
 
 def check_a_final_with_no_measured_body_is_rejected() -> None:
     """A movement with nothing before its closing window has no body to match -- never appropriate."""
     assert not cr._appropriate(
-        _entry(body_currency=None), mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
+        _entry(body_currency=None), mode="major", metre=(4, 4), subdivision=_SIXTEENTH)
 
 
 def check_a_broadened_close_after_a_matching_body_is_appropriate() -> None:
@@ -121,7 +121,7 @@ def check_a_broadened_close_after_a_matching_body_is_appropriate() -> None:
     window's median note is an 8th or slower (all nine minor 2/4 finals). The old median ceiling
     (1.5x the surface) refused every one; the body test ignores the median."""
     assert cr._appropriate(
-        _entry(subdivision=0.25), mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
+        _entry(subdivision=0.25), mode="major", metre=(4, 4), subdivision=_SIXTEENTH)
 
 
 # --- RUNNING: the stamped lines keep the surface, falsified -----------------
@@ -171,37 +171,30 @@ def check_an_unmeasured_vocabulary_entry_throws() -> None:
     stale = _entry()
     del stale["body_currency"]
     with pytest.raises(AssertionError, match="extract_bach_finals"):
-        cr._appropriate(stale, mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
+        cr._appropriate(stale, mode="major", metre=(4, 4), subdivision=_SIXTEENTH)
 
 
 def check_unrooted_close_rejected() -> None:
     assert not cr._appropriate(
-        _entry(final_pc_lo=7), mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
+        _entry(final_pc_lo=7), mode="major", metre=(4, 4), subdivision=_SIXTEENTH)
 
 
 def check_non_octave_top_rejected_for_two_voices() -> None:
     """A two-voice close wants the bare OCTAVE: the top voice not on the tonic (an inner/third
     close) is out."""
     assert not cr._appropriate(
-        _entry(final_pc_hi=4), mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
-
-
-def check_triad_top_accepted_for_three_voices() -> None:
-    """A three-or-more-voice close lands on the tonic TRIAD, so a soprano on the third (pc 4) is
-    appropriate -- where the two-voice draw rejects it."""
-    assert cr._appropriate(
-        _entry(final_pc_hi=4), mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=3)
+        _entry(final_pc_hi=4), mode="major", metre=(4, 4), subdivision=_SIXTEENTH)
 
 
 def check_monophonic_slice_rejected() -> None:
     assert not cr._appropriate(
-        _entry(distinctness=0.1), mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
+        _entry(distinctness=0.1), mode="major", metre=(4, 4), subdivision=_SIXTEENTH)
 
 
 def check_plunging_soprano_rejected() -> None:
     """A HI line ranging over three octaves is a thick-texture reduction, not a soprano -- rejected."""
     assert not cr._appropriate(
-        _entry(hi_range=40), mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
+        _entry(hi_range=40), mode="major", metre=(4, 4), subdivision=_SIXTEENTH)
 
 
 # --- the fit filter (leap / unison), falsified -----------------------------
@@ -250,7 +243,7 @@ def check_offgrid_ornament_note_not_stampable_but_appropriate() -> None:
     offgrid = _entry(hi=[[0.0, Fraction(1, 64), 72],
                          [Fraction(1, 64), 0.5 - Fraction(1, 64), 72], [0.5, 0.5, 72]])
     assert not cr._composable_on_grid(_lines2(offgrid))
-    assert cr._appropriate(offgrid, mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
+    assert cr._appropriate(offgrid, mode="major", metre=(4, 4), subdivision=_SIXTEENTH)
 
 
 def check_offgrid_onset_not_stampable() -> None:
@@ -307,7 +300,7 @@ def check_a_pair_silent_for_most_of_the_window_is_not_distinct() -> None:
         [[0.0, 1.5, 60]],                   # inner voice, sounding under the soprano until 1.5
         [[1.5, 0.5, 48]],                   # bass, entering at 1.5 to land the close
     ])
-    assert cr._appropriate(entry, mode="major", metre=(4, 4), subdivision=_SIXTEENTH, voice_count=2)
+    assert cr._appropriate(entry, mode="major", metre=(4, 4), subdivision=_SIXTEENTH)
     lines = _lines2(entry)
     assert [m for _o, _d, m in lines[1]] == [48], lines
     assert not cr._pair_is_distinct(entry, lines)
@@ -359,7 +352,7 @@ def check_the_vocabulary_holds_appropriate_finals_the_strata_splice() -> None:
         e for e in cr._library()
         if _own_surface(e) is not None
         and cr._appropriate(e, mode=e["mode"], metre=tuple(e["metre"]),
-                            subdivision=_own_surface(e), voice_count=2)
+                            subdivision=_own_surface(e))
         and not _strata_keep_to_one_voice(e)
         and cr._two_voice_lines(e) is not None
         and cr._two_voice_lines(e) != strata_from_window(
@@ -379,7 +372,7 @@ def check_vocabulary_has_appropriate_non_arrival_finals() -> None:
         e for e in cr._library()
         if _own_surface(e) is not None
         and cr._appropriate(e, mode=e["mode"], metre=tuple(e["metre"]),
-                            subdivision=_own_surface(e), voice_count=2)
+                            subdivision=_own_surface(e))
         and cr._two_voice_lines(e) is not None
         and not cr._lands(cr._two_voice_lines(e), metre=tuple(e["metre"]),
                           subdivision=_own_surface(e), bars=e["bars"])
@@ -455,7 +448,7 @@ def check_vocabulary_has_appropriate_offgrid_finals() -> None:
         and not cr._composable_on_grid(cr._two_voice_lines(e))
         and _own_surface(e) is not None
         and cr._appropriate(e, mode=e["mode"], metre=tuple(e["metre"]),
-                            subdivision=_own_surface(e), voice_count=2)
+                            subdivision=_own_surface(e))
     ]
     assert offgrid_appropriate, "no appropriate-but-off-grid final -- skip is vacuous"
 

@@ -9,8 +9,9 @@ consort, where a strata reduction jumps between voices. It requires a FULL, root
 resolves to the tonic, every voice is still sounding there, and together they root a tonic triad.
 
 The shared low-level filters (`_library`, `_voices_frac`, `_composable_on_grid`, `_lines_fit`,
-`_lands`, `_triad_pcs`) live in `cadence_retrieval`; `draw_retrieved_final` there dispatches here for
-voice_count >= 3 (a function-level import, so this module can read those helpers without a cycle).
+`_lands`, `_triad_pcs`) live in `cadence_retrieval`; `draw_retrieved_final` there reaches this walk
+through the close's line-source row (`cadence_line_sources`, S1.0 C15: the actuator voices, at three and
+four lines), imported at function level so this module can read those helpers without a cycle.
 """
 from collections.abc import Iterator
 from fractions import Fraction

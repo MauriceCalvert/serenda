@@ -111,16 +111,28 @@ the vocabulary offered in 3/4.
 - **`verticals`** — per attack `[onset, span, [sounding midi, top→bottom]]`, the readable projection
   of the window (no draw reads it: a sample cannot say which note or voice sounds it, #0352/#0394);
 - **`voices`** — the true per-actuator voice lines (each note `[onset, dur, midi]`), register-sorted
-  top→bottom; the source of every draw. A **two-voice** close reads its two landing voices from them
-  (`finals_geometry.landing_voice_lines`, #0394); a **three-or-more-voice** close is reduced to the
-  piece's voice count by register (`cadence_retrieval_voices._reduce_to_n_voices`).
+  top→bottom; the source of every draw. Which walk reads them is the close's LINE-SOURCE ROW
+  (`line_sources.yaml`, below): a **two-voice** close is the landing frame, reading its two landing
+  voices (`finals_geometry.landing_voice_lines`, #0394); a **three-or-more-voice** close is the actuator
+  voices, reduced to the piece's voice count by register (`cadence_retrieval_voices._reduce_to_n_voices`).
 
 The pitches are absolute MIDI beside the source tonic, so a consumer re-keys by a pitch-class delta
 and seats each voice into its own instrument's register (`cadence_gesture_render`). Rebuild:
 `python tools/extract_bach_finals.py --db <canonical.db> --out data/cadences/bach_finals.json`.
 Which (mode, metre, voice count) requests have any final is measured by
-`cadence.final_coverage.final_drawable`, and the brief resolver offers a piece only the metres it
-admits. Under the currency surface filter (2026-09-17) the minor-4/4 three-voice request draws from
+`cadence.final_coverage.final_drawable`, through the same line-source row as the draw, and the brief
+resolver offers a piece only the metres it admits.
+
+## `line_sources.yaml`
+
+The close's line-source rows (`docs/Tier3_Design/prelude_voices.md` §4.9, S1.0 C15), keyed by line
+count -- `{2: landing_frame, 3: actuator_voices, 4: actuator_voices}` -- each row carrying only the
+flags a consumer reads: the seat convention (`shared`: one whole-octave shift for the gesture;
+`per_line`: each line in its own compass) and the body-floor walk (the landing frame only, #0417).
+`cadence/cadence_line_sources.py` loads and gates it (exact keys, no duplicate key, counts a run from
+2, flags in their enums) and binds each row id to its walk; the draw, `final_drawable`, the floor walk
+and the finals census read the row instead of a `voice_count == 2` branch. A line count the file gives
+no row for is refused by name. Under the currency surface filter (2026-09-17) the minor-4/4 three-voice request draws from
 seven finals; under the former median ceiling it had ONE (BWV 578; finding #0347, `unified_close.md`
 §3.5).
 

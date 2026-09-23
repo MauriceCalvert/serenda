@@ -1,0 +1,21 @@
+# The close's LINE-SOURCE rows (docs/Tier3_Design/prelude_voices.md S4.9 "Close line-source rows"; S1.0 C15).
+#
+# A retrieved Bach final is drawn by one of two walks, chosen by how many lines the close has: two lines
+# take the LANDING FRAME (the landing voices of any appropriate final, one whole-octave shift for the
+# gesture, re-walked above the body's floor); three or more take the ACTUATOR VOICES (the per-actuator
+# voices of a final with at least that many, each seated in its own compass). A row carries only the
+# flags a consumer reads -- the seat convention and the body-floor walk; the walk itself is bound to the
+# row id in code (cadence/cadence_line_sources.py), which refuses a row id it has no walk for and a walk
+# no row names. Loaded and gated there: exact keys, no duplicate key, counts a run from 2, flags in their
+# enums.
+rows:
+  landing_frame:
+    seat: shared          # one whole-octave shift moves the frame as one body (#0481)
+    floor_walk: true      # re-walked when the register plan's body floor rules the draw out (#0417)
+  actuator_voices:
+    seat: per_line        # each line seated in its own compass
+    floor_walk: false     # no floor: each line seats in the unfloored body compass
+by_line_count:
+  2: landing_frame
+  3: actuator_voices
+  4: actuator_voices

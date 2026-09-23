@@ -8,9 +8,12 @@ unless a `floor_exception` ruling is stamped beside it.
 Promoted from `planner.register_frame_load` (its `_exact` and its inline floor gate) when the texture
 presets became their second reader (prelude_voices.md S10 S1.0 C4); the messages are the register
 frame's own. The typed-value gates -- a finite `number`, an `optional` one, a `count`, an `ascending` row --
-joined them when the register frame took its rank schema (S1.0 C9).
+joined them when the register frame took its rank schema (S1.0 C9). `unique_yaml` parses YAML refusing a
+duplicate mapping key, which PyYAML's own loaders keep silently, the last one winning (S1.0 C15).
 """
 import math
+
+import yaml
 
 from common.constants import HULL_MIN_POPULATION
 
@@ -53,3 +56,32 @@ def ascending(*, raw: object, length: int, source: str) -> tuple[float, ...]:
     values = tuple(number(raw=v, source=f"{source}[{i}]") for i, v in enumerate(raw))
     assert list(values) == sorted(values), f"{source}: must ascend, got {list(values)}"
     return values
+
+
+_MERGE_TAG: str = "tag:yaml.org,2002:merge"
+
+
+class _UniqueKeyLoader(yaml.SafeLoader):
+    """SafeLoader that refuses a duplicate key in any mapping. A `<<` merge key is not a key: it is left to
+    PyYAML's own merge, where an explicit key overriding a merged one is the point."""
+
+    def construct_mapping(self, node: yaml.MappingNode, deep: bool = False) -> dict:
+        seen: list[object] = []
+        for key_node, _value in node.value:
+            if key_node.tag == _MERGE_TAG:
+                continue
+            key = self.construct_object(key_node, deep=deep)
+            assert key not in seen, (
+                f"{key_node.start_mark.name} line {key_node.start_mark.line + 1}: duplicate key {key!r} -- a "
+                f"repeated key silently overrides the first; keep one")
+            seen.append(key)
+        return super().construct_mapping(node, deep=deep)
+
+
+def unique_yaml(*, text: str, source: str) -> object:
+    """*text* parsed as YAML (safe), refused if any mapping repeats a key; *source* names the refusal."""
+    loader = _UniqueKeyLoader(text)
+    loader.name = source          # the Mark every refusal names
+    data = loader.get_single_data()
+    loader.dispose()
+    return data

@@ -162,7 +162,7 @@ def _triad_pcs(mode: str) -> frozenset[int]:
 
 
 def _appropriate(
-    entry: dict, *, mode: str, metre: tuple[int, int], subdivision: Fraction, voice_count: int,
+    entry: dict, *, mode: str, metre: tuple[int, int], subdivision: Fraction,
 ) -> bool:
     """Every appropriateness filter, ANDed. See the module docstring.
 
@@ -172,20 +172,18 @@ def _appropriate(
     count. The drawn lines (a two-voice pair's own distinctness, the inner voices' triad landing,
     FIT) are judged later, on the chosen final.
 
-    The BASS roots the close on the tonic for every voice count. The SOPRANO landing is
-    voice-count-aware: a two-voice close is the bare tonic OCTAVE (soprano on the tonic, 14/15 of
-    Bach's inventions -- kept strict so a two-voice draw is unchanged); a three-or-more-voice close
-    lands on the tonic TRIAD, so its soprano may sit on the third or fifth (the ordinary full-triad
-    sinfonia close)."""
+    The BASS roots the close on the tonic, and the SOPRANO lands on it too: the landing frame's close
+    is the bare tonic OCTAVE (14/15 of Bach's inventions). This is the landing-frame row's filter alone
+    (`cadence_line_sources`); a three-or-more-line close is the actuator-voices row's, whose soprano may
+    take any tonic-triad pc (`cadence_retrieval_voices._n_voice_appropriate`), so the voice-count branch
+    this filter carried for it was dead and went at S1.0 C15."""
     hi_rel: int = (entry["final_pc_hi"] - entry["tonic_pc"]) % 12  # lawcheck: L028 pc relative to tonic
-    soprano_lands: bool = (
-        hi_rel == 0 if voice_count == 2 else hi_rel in _triad_pcs(mode))
     return (
         entry["mode"] == mode
         and tuple(entry["metre"]) == metre
         and closes_a_matching_body(entry, subdivision=subdivision)
         and entry["final_pc_lo"] == entry["tonic_pc"]   # the bass roots the close
-        and soprano_lands
+        and hi_rel == 0                                 # the soprano lands on the tonic: the octave
         and entry["distinctness"] >= CADENCE_RETRIEVAL_MIN_DISTINCTNESS
         and entry["hi_range"] <= CADENCE_RETRIEVAL_MAX_SOPRANO_RANGE_SEMITONES
     )
@@ -293,9 +291,10 @@ def draw_retrieved_final(
     """The appropriate Bach final for a running piece at ``voice_count`` voices, seed-picked among
     the fit.
 
-    A TWO-voice draw takes the two landing voices of any appropriate final (#0394). A THREE-or-more-
-    voice draw takes the true per-actuator VOICES of a final, reducing Bach's richer closes to the
-    essential N by register (`cadence_retrieval_voices`, a split for M008). Both start at the seeded
+    The close's line-source row picks the walk (`cadence_line_sources`, S1.0 C15). A TWO-voice draw, the
+    landing frame, takes the two landing voices of any appropriate final (#0394). A three- or four-voice
+    draw, the actuator voices, takes the true per-actuator VOICES of a final, reducing Bach's richer
+    closes to the essential N by register (`cadence_retrieval_voices`, a split for M008). Both start at the seeded
     index and walk to the first STAMPABLE, FIT, LANDING, SEATABLE survivor (no fallback, L030).
 
     SEATABLE is the piece-dependent one (#0481): the gesture moves by whole octaves only, so one
@@ -304,13 +303,9 @@ def draw_retrieved_final(
     have put its bass under the keyboard. `tonic_pc` and `compasses` (top to bottom, the compass the
     CHECKER gates on) are what make that decidable here, where another final can still be walked to,
     rather than at the render where it cannot."""
-    if voice_count == 2:
-        return _draw_outer_frame(mode=mode, metre=metre, subdivision=subdivision, variant=variant,
-                                 tonic_pc=tonic_pc, compasses=compasses)
-    from cadence.cadence_retrieval_voices import draw_voices  # function-level: breaks the import cycle
-    return draw_voices(
-        mode=mode, metre=metre, subdivision=subdivision, variant=variant, voice_count=voice_count,
-        tonic_pc=tonic_pc, compasses=compasses)
+    from cadence.cadence_line_sources import draw_row_final, line_source  # function-level: breaks the import cycle
+    return draw_row_final(source=line_source(voice_count=voice_count), mode=mode, metre=metre, subdivision=subdivision,
+                      variant=variant, voice_count=voice_count, tonic_pc=tonic_pc, compasses=compasses)
 
 
 def seatable_in(
@@ -325,7 +320,7 @@ def seatable_in(
         compasses=compasses, shared=shared)
 
 
-def _draw_outer_frame(
+def draw_outer_frame(
     *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int,
     tonic_pc: int, compasses: tuple[tuple[int, int], ...],
 ) -> RetrievedFinal:
@@ -355,7 +350,7 @@ def _outer_frame_pool(*, mode: str, metre: tuple[int, int], subdivision: Fractio
     """The appropriate two-voice finals in walk order (movement id) -- a pure function of the request."""
     return tuple(sorted(
         (e for e in _library()
-         if _appropriate(e, mode=mode, metre=metre, subdivision=subdivision, voice_count=2)),
+         if _appropriate(e, mode=mode, metre=metre, subdivision=subdivision)),
         key=lambda e: e["movement_id"]))
 
 

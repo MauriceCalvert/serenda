@@ -9,6 +9,7 @@ from fractions import Fraction
 import pytest
 
 from cadence import cadence_retrieval as cr
+from cadence.cadence_line_sources import line_counts
 from cadence.final_coverage import final_drawable
 from common.constants import FULL_MIDI_RANGE
 from planner.cadence_final_draw import final_variant
@@ -72,12 +73,13 @@ def check_the_seed_34_crash_request_is_now_drawable() -> None:
 
 
 def check_drawable_agrees_with_the_draw_for_every_variant() -> None:
-    """THE CONTRACT: over every (mode, metre) the vocabulary holds, at two and three voices, the
-    predicate says yes exactly when the draw returns a final -- for each variant tried, since the
-    walk covers the whole pool from any start."""
+    """THE CONTRACT: over every (mode, metre) the vocabulary holds, at every line count a close
+    line-source row is given for (S1.0 C15), the predicate says yes exactly when the draw returns a
+    final -- for each variant tried, since the walk covers the whole pool from any start."""
     slices = {(e["mode"], tuple(e["metre"])) for e in cr._library()}
+    assert line_counts() == (2, 3, 4), line_counts()
     for mode, metre in sorted(slices):
-        for voice_count in (2, 3):
+        for voice_count in line_counts():
             drawable = final_drawable(
                 mode=mode, metre=metre, subdivision=_SIXTEENTH, voice_count=voice_count)
             for variant in (0, 7, 1000, 4093):
