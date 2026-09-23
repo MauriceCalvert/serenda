@@ -64,6 +64,7 @@ from composition_model.device_schedule_solo import solo_lead_role
 from composition_model.device_schedule_texture import auto_texture_sequences
 from composition_model.device_schedule_tree import emit_plan_tree
 from device_schedule.device_schedule_device_isa import realise_device
+from planner.device_schedule_owner import plan_owner_schedule
 from planner.cadence_planner import plan_cadences
 from composition_model.device_schedule_break import plan_break
 from composition_model.device_schedule_climax import transform_block_cell
@@ -254,6 +255,14 @@ class DeviceScheduleModel(CompositionModel):
             blocks=blocks, probe=probe, key_journey=key_journey, home=brief.home_key,
             total_bars=total_bars, body_roots=body_roots, brief=brief, tracer=tracer,
         )
+        # WHO carries the figure in every body bar, planned before any span exists
+        # (planner.device_schedule_owner, the period_pair law) over plan_break's OUTPUT blocks: the
+        # carrier swap, its halving at the piece's press bar, the break plan's migration and the
+        # per-piece D.solo register (#0359, one draw per PIECE, so every solo block commits
+        # together). The devices read their slice; none computes a role.
+        owners = plan_owner_schedule(
+            blocks=blocks, devices=recipes().devices, contract=brief.contract, total_bars=total_bars,
+            migration=break_plan.migration, solo_role=solo_lead_role(brief=brief), seed=brief.seed)
         for i, (start, bars, dev) in enumerate(blocks):
             key = key_at_bar(key_journey=key_journey, bar=start)
             recipe = recipes().device(dev)
@@ -284,15 +293,10 @@ class DeviceScheduleModel(CompositionModel):
             figurations.extend(realise_device(
                 recipe=recipe, start_bar=start, bars=bars, key=key,
                 cell=block_cell, progression=body_roots[spent:spent + bars],
-                total_bars=total_bars, develop_plan=develop_plan,
+                owners=owners.owners(start=start, bars=bars), develop_plan=develop_plan,
                 # The piece's two-voice CONTRACT (prelude_break_plan.md B1, a genre preset):
                 # the swap dialogue leaves every device byte-identical.
                 contract=brief.contract,
-                migration=break_plan.migration,
-                # WHICH register carries an unaccompanied passage (#0359): one draw per
-                # PIECE, so every solo block commits together as a Bach movement does. Pure in
-                # the seed, so asking per block costs nothing and carries no state.
-                lead_role=(solo_lead_role(brief=brief) if dev == _SOLO_DEVICE else "soprano"),
             ))
             spent += bars
         validate_figuration_invariants(
@@ -354,7 +358,8 @@ class DeviceScheduleModel(CompositionModel):
             figurations=figurations, harmonic_grid=harmonic_grid, blocks=blocks,
             brief=brief, metre=brief.metre,
         )
-        return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=harmonic_grid)
+        return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=harmonic_grid,
+                         owner_schedule=owners)
 
     # --- Seam 3b: render (shared engine; a solo keeps its FIGURE alone; emit the trace tree) ---
 

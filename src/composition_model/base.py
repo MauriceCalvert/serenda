@@ -45,6 +45,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
+from common.domain_span_texture import OwnerSchedule
 from planner.cadence_final_draw import FinalCadenceRequest
 from planner.cadence_planner import plan_cadences
 from planner.journey_station_shape import journey_shape_for
@@ -109,6 +110,10 @@ class PlanSpans:
     # The planned line (cello_prelude.md S8.14), handed to `FormalPlan.line`. Empty for every Form
     # that lays its surface at render time instead of planning it.
     line: tuple[LineNote, ...] = ()
+    # WHO carries the running figure in every body bar, and why (prelude_voices.md S4.4), handed to
+    # `FormalPlan.owner_schedule`: planned by the spun-path Forms (device_schedule's period_pair,
+    # prelude_arch's even_split). None for every Form that plans no owner schedule.
+    owner_schedule: OwnerSchedule | None = None
 
 
 class CompositionModel(ABC):

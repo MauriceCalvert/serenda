@@ -12,6 +12,7 @@ from common.domain_figure import LineNote
 from common.domain_cadence import CadenceSpec, DramaturgicArc
 from common.domain_harmony import HarmonicGrid
 from common.domain_model_plan import ModelPlan
+from common.domain_span_texture import OwnerSchedule
 from common.domain_plan import (
     EntrySpec,
     EpisodeSpec,
@@ -97,3 +98,7 @@ class FormalPlan:
     # planned it with the grid so the grid can carry what it sounds, and the render only emits it. Empty
     # for every Form whose render lays its own surface.
     line:               tuple[LineNote, ...] = ()
+    # WHO carries the running figure in every body bar, and why (prelude_voices.md S4.4), carried
+    # from `PlanSpans.owner_schedule`: the spun-path Forms plan it before any span exists, and every
+    # span's `lead_role` is its owner. None for every Form that plans none (RQ4).
+    owner_schedule:     OwnerSchedule | None = None

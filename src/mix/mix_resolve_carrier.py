@@ -10,7 +10,7 @@ the figure. The balance never handed over; the operator heard it on 2026-09-18, 
 takes the lead mid-piece it stays ducked"*.
 
 The record was always there: each ``FigurationSpec`` carries the ``lead_role`` its device
-scheduled (``device_schedule_device_isa._swap_roles``), ``soprano`` or ``bass``. This module
+was handed by the owner schedule (``planner.device_schedule_owner``), ``soprano`` or ``bass``. This module
 turns those spans into the same ``(lo, hi, leader)`` timeline the entry reader produces, so
 section 4.3's ride is built from one shape whichever record the plan carries. ``lead_voice`` on
 the spec is NOT that record -- it is the figuring upper voice and is pinned to 0 on every

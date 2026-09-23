@@ -27,7 +27,7 @@ from common.constants_phase_bank_arch import (
 )
 from common.domain import FigurationSpec
 from composition_model import MODELS
-from composition_model.prelude_arch import _phase_spans
+from composition_model.prelude_arch import _phase_spans, _phase_turns
 from realizer.realize_plan import STATE_SUBJECT, vm_figure_bars
 
 _KEY = "C"
@@ -41,7 +41,7 @@ _FIFTH_STEPS_DOWN = 4
 
 
 def _phases(body_end: int = _BODY) -> list[tuple[str, FigurationSpec]]:
-    return _phase_spans(home_key=_KEY, body_end=body_end)
+    return _phase_spans(home_key=_KEY, body_end=body_end, turns=_phase_turns(body_end=body_end))
 
 
 def _is_descending_fifth(frm: int, to: int) -> bool:

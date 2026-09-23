@@ -19,6 +19,8 @@ direction the layering law enforces.
   key -- `FormalPlan.model_plan`, the solo line's plan layer) with its parts in `domain_model_parts.py`
   (arch, phase, region, pedal, apex, close and harmonic device), and `domain_bass.py` (the model's own free
   bass, `PlanBass`, and the planned bass anchor of each bar, `BassAnchor` -- `FormalPlan.bass`).
+  `domain_span_texture.py` holds a spun-path Form's planned texture: the `OwnerSchedule` (who owns
+  the figure in every body bar, and why -- `FormalPlan.owner_schedule`).
 
 **Constants**
 
@@ -27,7 +29,8 @@ direction the layering law enforces.
   `constants_form.py`, `constants_humanisation.py`, `constants_notation.py`,
   `constants_piece.py`, `constants_phase_bank_arch.py` (the normative WTC-prelude arch geometry),
   `constants_taxonomy.py`, `constants_root.py`, `constants_two_voice_contract.py` (the two-voice
-  contracts a device-schedule genre pins). A constant used by one module lives in that
+  contracts a device-schedule genre pins), `constants_texture.py` (the texture plan's closed
+  vocabularies: why a bar has its owner). A constant used by one module lives in that
   module, not here.
 
 **Primitives and services**

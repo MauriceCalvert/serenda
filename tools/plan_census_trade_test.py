@@ -2,7 +2,7 @@
 
 No compose. Blocks and figuration spans are hand-built with dto_builders. Each fixture span carries the lead role
 HEAD's schedule gives its bar (`nvoice_plan_blocks.planned_roles`) and a spun cell, except on a pedal, so the
-fixture passes the self-checks. The expected rows are worked by hand from `_swap_roles` (block 9-16 of a
+fixture passes the self-checks. The expected rows are worked by hand from `swap_roles` (block 9-16 of a
 20-bar piece, press 13: SSBSSBSB with the halving, SSBSSBSS without). Falsifiers (E007):
 - a block list that fails self-check (c);
 - a stop with no trading plan of its genre, and another genre's trading plan joining its denominator;

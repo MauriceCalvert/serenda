@@ -8,7 +8,7 @@ wrong: 33% against the slice's measured 5.14% pooled, median 2.4%
 full per-movement population and the limits). The figure was asked to breathe about six and a
 half times as often as Bach's running preludes do.
 
-It also sat, undetected, in exact phase with `device_isa._bass_led_bars`' role period of 3, so
+It also sat, undetected, in exact phase with the carrier swap's role period of 3 (`bass_led_bars`), so
 every bass-led turn of the carrier swap landed on the thinned bar and the bass never received
 the running figure. **That lock dissolves here because the drawn RATE is 5% and its spread
 period is therefore about 20 -- coprime to 3 and to `CARRIER_SWAP_COPRIME_BARS = 7` -- and NOT

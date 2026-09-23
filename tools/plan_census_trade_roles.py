@@ -5,9 +5,10 @@ prelude_voices.md sec 10 S0 (iv) counts the bars the press-bar halving changes; 
 owner-change rate each period P in 1..8 REALISES over the seed's actual trade blocks and migration run. Sec 3.5
 says why that is not the nominal 2/(P+b(P)): every block restarts on the top voice, the last turn is cut at the
 block's end, and the migration overrides roles. Nothing here restates HEAD's schedule. A block's roles are
-`nvoice_plan_blocks.block_roles`, which is HEAD's own `_swap_roles` followed by `_migrate`. Its bass turn is
-`_bass_led_bars` at TWO_VOICE_UPPER_LOWER_RATIO, the one turn ratio built (registration token
-`two_voice_upper_lower`, build plan R7). A sweep changes only the period it hands over.
+`nvoice_plan_blocks.block_roles`, which is production's own `swap_roles` followed by the migration run
+(`migrated`, planner.device_schedule_owner). Its bass turn is `bass_led_bars` at the N=2 clock's ratio,
+TWO_VOICE_UPPER_LOWER_RATIO, the one turn ratio built (registration token `two_voice_upper_lower`, build plan
+R7). A sweep changes only the period it hands over.
 
 THE RATE (registration `definitions.rate_scope`, build plan R6). Both scopes are staged:
 - `whole_piece_chain` applies sec 3.5's clock to plan owners. A change is an adjacent pair of SPUN bars whose
@@ -24,8 +25,8 @@ from typing import Iterable, Mapping, Sequence
 
 from composition_model.device_schedule_geometry import recipes
 from device_schedule.device_schedule_contract import swap_period
-from device_schedule.device_schedule_device_isa import press_bar
 from nvoice_plan_blocks import Block, block_roles
+from planner.device_schedule_owner import press_bar
 from texture_grammar_stats import SHARE_PLACES
 
 PERIODS = range(1, 9)                            # sec 10 S0 (v): "each P in 1..8"
@@ -35,7 +36,7 @@ WHOLE_PIECE_CHAIN, TRADE_ONLY = "whole_piece_chain", "trade_only"
 RATE_SCOPES = (WHOLE_PIECE_CHAIN, TRADE_ONLY)    # the tokens registration definitions.rate_scope may name
 PRE_MIGRATE, POST_MIGRATE = "pre_migrate", "post_migrate"
 HALVING_ROLES = (PRE_MIGRATE, POST_MIGRATE)      # the tokens registration definitions.halving_roles may name
-TURN_RATIOS = ("two_voice_upper_lower",)         # definitions.turn_ratio: HEAD's `_bass_led_bars`, the only one
+TURN_RATIOS = ("two_voice_upper_lower",)         # definitions.turn_ratio: HEAD's `bass_led_bars`, the only one
 
 Migration = tuple[int, int] | None               # BreakPlan.migration: (first bar, run), or none drawn
 
@@ -54,14 +55,14 @@ def swap_blocks(*, blocks: Sequence[Block], contract: str, total_bars: int) -> l
     picked = [(start, bars, device, recipes().device(device)) for start, bars, device in blocks]
     return [SwapBlock(start=start, bars=bars, device=device,
                       swap=swap_period(contract=contract, recipe_swap=recipe.swap_period_bars),
-                      press=press_bar(recipe=recipe, total_bars=total_bars))
+                      press=press_bar(halves_at=recipe.swap_halves_at, total_bars=total_bars))
             for start, bars, device, recipe in picked if recipe.swap_period_bars is not None]
 
 
 def roll(*, blocks: Sequence[SwapBlock], period: int | None, halving: str, migration: Migration) -> dict[int, str]:
-    """bar -> lead role over *blocks*. Each block restarts on the soprano, as `_spin` does. Its period is
-    *period*, or each block's own HEAD period when that is None; a fixed contract's None is kept, so such a
-    block never trades. The period halves from the press bar, or never. The roles are then migrated
+    """bar -> lead role over *blocks*. Each block restarts on the soprano, as `plan_owner_schedule` does. Its
+    period is *period*, or each block's own HEAD period when that is None; a fixed contract's None is kept, so
+    such a block never trades. The period halves from the press bar, or never. The roles are then migrated
     (*migration* None gives the pre-migrate roles)."""
     assert period is None or (type(period) is int and period in PERIODS), (
         f"roll: period {period!r} is outside the census's P in {PERIODS.start}..{PERIODS.stop - 1}")

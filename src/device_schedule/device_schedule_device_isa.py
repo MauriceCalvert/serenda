@@ -4,36 +4,39 @@ Replaces the model's hardcoded ``_realize`` if-ladder with a declarative policy 
 each device binds to ONE policy that decides how its figures tile its span.
 
   spin  -- the invariant cell (spun_gesture) spun per chord over a descending-fifths grid;
-           the device's ``develop`` (state/descend/ascend) and, for a trade, its swap period
+           the device's ``develop`` (state/descend/ascend) and, for a trade, its carrier swap
            are the only differences. modulate is a spin whose key journey steps a fifth here
            (stamped upstream by the key journey); solo is a spin whose ACCOMPANIMENT is
-           dropped in render_body, leaving the figure alone on the register the planner drew
-           for it (#0359 -- usually the soprano, a fifth of pieces the bass). sequence.down descends (rosalia), sequence.up ASCENDS (the mirror).
+           dropped at render (realizer.span_render_loop), leaving the figure alone on the
+           register the planner drew for it (#0359 -- usually the soprano, a fifth of pieces
+           the bass). sequence.down descends (rosalia), sequence.up ASCENDS (the mirror).
   pedal -- the arpeggio figure over a held pedal ``degree``, routed to the VM's pedal-GATHER span
            (realizer.realize_plan; the figuration_pedal renderer this line named was excised at T10).
 
-The cadence policy (D.close) is realised by the cadence planner, not here (the close is a
-CadenceSpec, not a FigurationSpec), so realise_device never sees it. Determinism (A005): a pure
-function of the recipe, the drawn cell and the shared fifths cursor.
+WHICH register carries the figure in each bar is not decided here: the planner's owner schedule
+(planner.device_schedule_owner, prelude_voices.md S4.4) hands every device its per-bar owners, and
+the ISA cuts one span per (owner, develop) run. The cadence policy (D.close) is realised by the
+cadence planner, not here (the close is a CadenceSpec, not a FigurationSpec), so realise_device
+never sees it. Determinism (A005): a pure function of the recipe, the drawn cell, the root slice
+and the owners.
 """
 from __future__ import annotations
 
-from math import gcd
-
-from common.constants import FIGURATION_LEAD_ROLES
+from common.constants import FIGURATION_LEAD_ROLES, FIGURATION_LEAD_SOPRANO
 from common.constants_two_voice_contract import CONTRACT_SWAP_DIALOGUE
-from common.constants_two_voice_texture import (
-    CARRIER_SWAP_COPRIME_BARS,
-    TWO_VOICE_UPPER_LOWER_RATIO,
-)
 from common.domain import FigurationSpec, GestureCell
-from device_schedule.device_schedule_contract import spin_family, swap_period
+from device_schedule.device_schedule_contract import spin_family
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
 
-# The closed sets the recipe loader validates against.
-POLICIES: frozenset[str] = frozenset({"spin", "pedal", "cadence"})
-HARMONY_OPS: frozenset[str] = frozenset({"sequence", "modulate", "pedal", "solo", "cadence"})
-DEVELOP_MODES: frozenset[str] = frozenset({"state", "descend", "ascend"})
+# The closed sets the recipe loader validates against. The members the owner planner reads
+# (planner.device_schedule_owner) are named, so the vocabulary has one spelling.
+POLICY_SPIN: str = "spin"
+POLICY_PEDAL: str = "pedal"
+HARMONY_OP_SOLO: str = "solo"
+DEVELOP_STATE: str = "state"
+POLICIES: frozenset[str] = frozenset({POLICY_SPIN, POLICY_PEDAL, "cadence"})
+HARMONY_OPS: frozenset[str] = frozenset({"sequence", "modulate", "pedal", HARMONY_OP_SOLO, "cadence"})
+DEVELOP_MODES: frozenset[str] = frozenset({DEVELOP_STATE, "descend", "ascend"})
 
 # The spin figure family. spun_dialogue tiles the SAME cell as the lead (with the develop rosalia
 # and the carrier-swap) but runs a MOVING 8th-note peer counter-line as the second voice -- a real
@@ -63,7 +66,7 @@ _PEDAL_FAMILY: str = "pedal"
 # a different harmonic phase -- no literal repeat", and a grammar walked continuously across the
 # whole body gives that by construction rather than by phase arithmetic.
 # develop mode -> the FigurationSpec.spun_develop value ("state" rotates in place -> None).
-_SPUN_DEVELOP: dict[str, "str | None"] = {"state": None, "descend": "descend", "ascend": "ascend"}
+_SPUN_DEVELOP: dict[str, "str | None"] = {DEVELOP_STATE: None, "descend": "descend", "ascend": "ascend"}
 # The `_MAX_DEVELOP_RUN = 3` cap is RETIRED (operator ruling 2026-08-13). It chopped a develop
 # rosalia into <=3-bar runs, forcing an in-place `state` bar after every three of travel, on the
 # reading that "6 bars descending is too much". The real rule is narrower: Bach never writes three
@@ -73,25 +76,11 @@ _SPUN_DEVELOP: dict[str, "str | None"] = {"state": None, "descend": "descend", "
 # (planner.develop_schedule, state runs capped at two), and a develop span here runs uncapped.
 
 
-def press_bar(*, recipe: DeviceRecipe, total_bars: int) -> "int | None":
-    """The absolute bar at which this device's carrier-swap period HALVES, or None if it does not.
-
-    The escalation is the PIECE's, not the block's: the corpus fixes one exchange period per piece
-    and halves it once, at the intensification (opening_dossier two_voice). So the fraction is read
-    against the whole piece and a device block simply finds out whether that bar falls inside it --
-    a piece whose walk draws two D.trade blocks escalates ONCE, in whichever block holds the bar,
-    rather than once per block."""
-    if recipe.swap_halves_at is None:
-        return None
-    return max(1, round(total_bars * recipe.swap_halves_at))
-
-
 def realise_device(
     *, recipe: DeviceRecipe, start_bar: int, bars: int, key: str,
-    cell: GestureCell, progression: tuple[int, ...], total_bars: int,
-    develop_plan: "tuple[str, ...] | None" = None, lead_role: str = "soprano",
+    cell: GestureCell, progression: tuple[int, ...], owners: tuple[str, ...],
+    develop_plan: "tuple[str, ...] | None" = None,
     contract: str = CONTRACT_SWAP_DIALOGUE,
-    migration: "tuple[int, int] | None" = None,
 ) -> list[FigurationSpec]:
     """One device -> its complete, distinct realisation (1+ figuration spans).
 
@@ -99,47 +88,29 @@ def realise_device(
     bar. The device SPENDS it; it never derives harmony for itself (that is what the fifths cursor
     did, and it is why every prelude on this path ran one unbroken circle for its whole length).
 
-    *total_bars* is the PIECE's length, and it is here for one reason: the carrier-swap escalation
-    is a property of the piece's shape, not of a block's, so the device must be able to place the
-    piece's intensification (`press_bar`). It is handed in rather than derived -- a device knows
-    only its own span.
+    *owners* is this device's slice of the planner's owner schedule, one lead role per bar
+    (planner.device_schedule_owner): which register carries the figure. A trade's owners alternate
+    by turn; every other device runs ONE carrier for its span, and a develop rosalia and a pedal
+    are soprano-led by definition -- a slice that says otherwise is a planner bug, refused here
+    rather than silently dropped.
 
     *develop_plan* is a per-bar develop schedule (`state`/`descend`/`ascend`, one per bar) the
     planner draws for a CARRIER-SWAP ground so its figure varies across the span instead of pinning
     to one mode (planner.develop_schedule; operator ruling 2026-08-13). None -> the device's own
     recipe develop for every bar (the directional devices keep their defining mode; a flat plan is
-    byte-identical to the un-planned ground).
-
-    *lead_role* is which register carries the figure across a PLAIN state spin, drawn by the
-    planner (A005 -- this module draws nothing). It exists for `D.solo`: the surviving line of an
-    unaccompanied passage is the figure's, and which voice that is, is a musical decision the
-    corpus states (finding #0359, `SOLO_LOWER_VOICE_PIECE_SHARE`) rather than a literal. Default
-    "soprano" keeps every other caller byte-identical. A carrier swap computes its own per-turn
-    roles and a develop rosalia is defined soprano-led, so neither accepts an override -- passing
-    one is a caller bug, and asserted as such rather than silently dropped."""
+    byte-identical to the un-planned ground)."""
     assert len(progression) == bars, (
         f"device {recipe.name!r} at bar {start_bar} was handed {len(progression)} root degrees for "
         f"{bars} bars. The piece-level plan (planner.harmonic_grammar) must be sliced exactly to "
         f"each device's span -- a short slice means the block tiling and the plan disagree."
     )
-    assert total_bars >= bars, (
-        f"device {recipe.name!r} spans {bars} bars inside a piece of {total_bars} -- a block "
-        f"cannot be longer than its piece. The caller passed the wrong frame."
+    assert len(owners) == bars, (
+        f"device {recipe.name!r} at bar {start_bar} ({bars} bars) was handed {len(owners)} owners "
+        f"{owners}: the owner schedule gives exactly one owner per bar of the device."
     )
-    assert lead_role in FIGURATION_LEAD_ROLES, (
-        f"device {recipe.name!r} at bar {start_bar} was handed lead_role {lead_role!r}; "
-        f"the roles are {sorted(FIGURATION_LEAD_ROLES)}."
-    )
-    assert lead_role == "soprano" or (
-        recipe.policy == "spin" and recipe.swap_period_bars is None
-        and _SPUN_DEVELOP[recipe.develop] is None
-    ), (
-        f"device {recipe.name!r} was handed lead_role {lead_role!r}, but only a PLAIN state spin "
-        f"(policy 'spin', no swap_period_bars, develop 'state') carries the figure on a drawn "
-        f"register. This device is policy {recipe.policy!r}, swap "
-        f"{recipe.swap_period_bars!r}, develop {recipe.develop!r}: a carrier swap sets its own "
-        f"per-turn roles and a develop rosalia is soprano-led by definition, so the override "
-        f"would be silently dropped. Draw the role only for the device that reads it (#0359)."
+    assert all(o in FIGURATION_LEAD_ROLES for o in owners), (
+        f"device {recipe.name!r} at bar {start_bar} was handed owners {owners}: an owner is a lead "
+        f"role, one of {sorted(FIGURATION_LEAD_ROLES)}."
     )
     policy = _POLICY_REALISE.get(recipe.policy)
     assert policy is not None, (
@@ -148,81 +119,45 @@ def realise_device(
         f"cadence planner's job, not the figuration body). Fix the recipe or the tiling."
     )
     return policy(recipe=recipe, start_bar=start_bar, bars=bars, key=key, cell=cell,
-                  progression=progression, total_bars=total_bars, develop_plan=develop_plan,
-                  lead_role=lead_role, contract=contract, migration=migration)
+                  progression=progression, owners=owners, develop_plan=develop_plan,
+                  contract=contract)
 
 
 def _spin(
     *, recipe: DeviceRecipe, start_bar: int, bars: int, key: str,
-    cell: GestureCell, progression: tuple[int, ...], total_bars: int,
-    develop_plan: "tuple[str, ...] | None", lead_role: str = "soprano",
-    contract: str = CONTRACT_SWAP_DIALOGUE,
-    migration: "tuple[int, int] | None" = None,
+    cell: GestureCell, progression: tuple[int, ...], owners: tuple[str, ...],
+    develop_plan: "tuple[str, ...] | None", contract: str = CONTRACT_SWAP_DIALOGUE,
 ) -> list[FigurationSpec]:
-    """Spin the invariant cell. A trade (swap_period_bars set) hands the figure between the voices
-    every swap period, halving that period once at the piece's intensification if the recipe asks,
-    AND develops per the ground's per-bar develop schedule (develop_plan); a develop rosalia
-    (descend/ascend) marches the whole span (the cap is retired, 2026-08-13); a plain state spin
-    runs one carrier for the whole span."""
+    """Spin the invariant cell. A trade (swap_period_bars set) runs the owners it is handed -- the
+    planner's carrier swap, halved at the piece's intensification, migrated -- AND develops per the
+    ground's per-bar develop schedule (develop_plan); a develop rosalia (descend/ascend) marches the
+    whole span soprano-led (the cap is retired, 2026-08-13); a plain state spin runs its one
+    carrier (the soprano, or a D.solo's drawn register) for the whole span."""
     # The device's spin texture (A003) under the piece's two-voice CONTRACT: its recipe's own
     # (default dialogue) on the swap dialogue, the leaping bass on a fixed-division piece
-    # (device_schedule_contract, prelude_break_plan.md B1a).
+    # (device_schedule_contract, prelude_break_plan.md B1a). Whether the swap runs is the owner
+    # schedule's (the contract zeroes it there).
     family: str = spin_family(contract=contract, recipe_family=recipe.figure_family, default=_SPUN)
     if recipe.swap_period_bars is not None:
         modes: tuple[str, ...] = develop_plan if develop_plan is not None else (recipe.develop,) * bars
         assert len(modes) == bars, (
             f"trade develop schedule is {len(modes)} modes for {bars} bars at {start_bar}")
         develops: tuple["str | None", ...] = tuple(_SPUN_DEVELOP[m] for m in modes)
-        # The carrier swap runs on the swap dialogue and is switched off by a fixed-division
-        # contract (every bar soprano-led); the develop schedule runs either way.
-        swap: "int | None" = swap_period(contract=contract, recipe_swap=recipe.swap_period_bars)
-        roles: list[str] = ["soprano"] * bars if swap is None else _swap_roles(
-            bars=bars, swap=swap, start_bar=start_bar,
-            halve_from=press_bar(recipe=recipe, total_bars=total_bars))
         return _trade_specs(start_bar=start_bar, bars=bars, key=key, cell=cell,
-                            progression=progression, develops=develops,
-                            roles=_migrate(roles=roles, start_bar=start_bar, migration=migration),
+                            progression=progression, develops=develops, roles=list(owners),
                             family=family)
+    assert len(set(owners)) == 1, (
+        f"device {recipe.name!r} at bar {start_bar} is not a trade, so it runs ONE carrier for its "
+        f"span; the owner schedule handed it {owners}")
     develop: "str | None" = _SPUN_DEVELOP[recipe.develop]
     if develop is None:
         return [_spun_spec(start_bar=start_bar, bars=bars, key=key, cell=cell,
-                           progression=progression, role=lead_role, develop=None, family=family)]
+                           progression=progression, role=owners[0], develop=None, family=family)]
+    assert owners[0] == FIGURATION_LEAD_SOPRANO, (
+        f"develop rosalia {recipe.name!r} at bar {start_bar} is soprano-led by definition; the owner "
+        f"schedule handed it {owners[0]!r}")
     return _develop_specs(start_bar=start_bar, bars=bars, key=key, cell=cell,
                           progression=progression, develop=develop, family=family)
-
-
-def _swap_roles(
-    *, bars: int, swap: int, start_bar: int, halve_from: "int | None",
-) -> list[str]:
-    """The per-bar LEAD ROLE across a carrier swap -- 'soprano'/'bass', alternating every turn, the
-    period halving once from *halve_from*, the bass turn asymmetric (`_bass_led_bars`). This is the
-    swap schedule ALONE; the develop schedule is orthogonal (which voice carries vs how the figure
-    moves) and coalesced against it in `_trade_specs`."""
-    roles: list[str] = []
-    bar, remaining, role = start_bar, bars, "soprano"
-    while remaining > 0:
-        period: int = (swap if halve_from is None or bar < halve_from
-                       else max(1, swap // 2))
-        turn: int = period if role == "soprano" else _bass_led_bars(period=period)
-        chunk: int = min(turn, remaining)
-        roles.extend([role] * chunk)
-        bar += chunk
-        remaining -= chunk
-        role = "bass" if role == "soprano" else "soprano"
-    return roles
-
-
-def _migrate(*, roles: list[str], start_bar: int, migration: "tuple[int, int] | None") -> list[str]:
-    """The break plan's MIGRATION (prelude_break_plan.md A2): over its run -- `(first bar, bars)`,
-    the mined crest window -- the figure sinks into the BASS whatever the swap schedule says, and
-    comes back after. This is where the "bass turn never outruns the soprano's" contract of
-    `_bass_led_bars` is lifted, for a migration piece only (operator decision 4, its condition met by
-    the mine: Bach's per-piece lower-busier share disperses at X2/df 5.6-8, so a bass-led section
-    is his, not the pooled ratio's). Off a migration (None) the roles are byte-identical."""
-    if migration is None:
-        return roles
-    first, run = migration
-    return ["bass" if first <= start_bar + i < first + run else role for i, role in enumerate(roles)]
 
 
 def _trade_specs(
@@ -230,7 +165,8 @@ def _trade_specs(
     develops: tuple["str | None", ...], roles: list[str], family: str,
 ) -> list[FigurationSpec]:
     """The carrier-swap: hand the figure between the voices per *roles* -- one lead role per bar,
-    `_swap_roles`' alternation for a swap dialogue, all soprano under a fixed-division contract --
+    the owner schedule's (planner.device_schedule_owner): the swap's alternation on a swap dialogue,
+    all soprano under a fixed-division contract, the bass over a migration run --
     so both voices take turns running the cell (the invention dialogue) where the contract swaps,
     AND develop per the ground's per-bar schedule *develops* (state/descend/ascend). A spec is
     emitted per maximal run of constant (role, develop): the swap says WHICH voice, the develop
@@ -242,7 +178,8 @@ def _trade_specs(
 
     From *halve_from* on, the period HALVES -- the corpus's one structural escalation, and on this
     engine the only thing that ever happened to a long trade block: a 33-bar ground device at a
-    fixed two-bar period is seventeen identical exchanges, a metronomic relay. The dossier is
+    fixed two-bar period is seventeen identical exchanges, a metronomic relay (the arithmetic is
+    the owner planner's, `swap_roles` and `bass_led_bars`). The dossier is
     explicit that the period is the piece's structural clock and that halving it is "the standard,
     and often the only, structural escalation, applied exactly where the sequence needs driving".
 
@@ -256,7 +193,7 @@ def _trade_specs(
     lower -- a ratio of 2.27 : 1 -- while this engine ran 1.45 : 1, because a swap that hands the
     figure over in EQUAL turns cannot produce an unequal texture whatever else is changed. The
     soprano-led turn therefore takes the mined period and the bass-led turn takes
-    ``_bass_led_bars`` of it. Nothing else about the exchange moves: the period is still the mined
+    ``bass_led_bars`` of it. Nothing else about the exchange moves: the period is still the mined
     one, the escalation still halves it once, and the harmony still walks straight through.
 
     It also breaks the four-bar LOCK-STEP (section 5.18). The role period was ``2 * swap`` -- 4 for
@@ -264,7 +201,7 @@ def _trade_specs(
     pair recurred exceptionlessly and 100% of this engine's 85 verbatim bar pairs shared
     (root, led role, bar index mod 4) with every distance a multiple of 4 and ZERO residue.
     Measured after the change: 13 of 65, so the coincidence survives only as a coincidence
-    (section 5.24). The asymmetric period is ``swap + _bass_led_bars(swap)``, chosen coprime to
+    (section 5.24). The asymmetric period is ``swap + bass_led_bars(swap)``, chosen coprime to
     the ``CARRIER_SWAP_COPRIME_BARS`` seed (7), so the pair no longer recurs in phase. (The seed
     was the peer's shape-cycle length until the peer rhythm became a per-bar draw with no cycle,
     peer_rhythm_grammar.md; it survives as the coprimality seed alone.)"""
@@ -283,38 +220,6 @@ def _trade_specs(
                               role=role, develop=dev, family=family))
         b += run
     return out
-
-
-def _bass_led_bars(*, period: int) -> int:
-    """How many bars the BASS-led turn of a carrier swap runs, against a soprano-led turn of
-    *period*: the turn nearest the corpus's own upper : lower busy ratio whose ROLE PERIOD stays
-    coprime to the carrier-swap coprimality seed (``CARRIER_SWAP_COPRIME_BARS``).
-
-    Two preferences, in this order, and the second is why this is a RANKED choice rather than one
-    division. Section 5.18 measured that 100% of this engine's 85 verbatim bar pairs SHARED (planned
-    root, led role, bar index mod 4), every distance a multiple of 4, with ZERO residue -- because
-    the role period was ``2 * swap`` = 4 and the peer's rhythm cycle was also 4. With this
-    asymmetry in place it is 13 of 65 (section 5.24). Periods sharing a
-    factor LOCK. So a role period ``period + bass`` coprime to ``CARRIER_SWAP_COPRIME_BARS`` is
-    preferred over one that is not, and the corpus ratio then picks among the survivors: a mined
-    swap of 2 gives a bass turn of 1 and a role period of 3, a swap of 4 gives 1 and 5.
-
-    It RANKS rather than gates, because a gate here can empty. At the carrier-swap escalation the
-    period halves to 1, and a one-bar soprano turn admits only a one-bar bass turn -- role period
-    2, which shares a factor with 4 and cannot be avoided at any bass turn. A hard filter would
-    have to abort a compose over it. The lock is broken there by the interlock draw instead: the
-    peer's rhythm is no longer a pure function of the bar index once a per-piece drawn set of bars
-    takes the figure's own onsets, so two bars four apart differ whenever exactly one is drawn.
-
-    Never zero, and never longer than the soprano turn: a swap that never hands the figure over is
-    not a swap -- the trade device's whole signature, recoverable from the notes by the round-trip
-    gate, is that both voices take turns -- and a bass turn that outran the soprano's would invert
-    the very ratio this exists to state."""
-    wanted: float = period / TWO_VOICE_UPPER_LOWER_RATIO
-    return min(
-        range(1, period + 1),
-        key=lambda b: (gcd(period + b, CARRIER_SWAP_COPRIME_BARS) != 1, abs(b - wanted), b),
-    )
 
 
 def _develop_specs(
@@ -344,25 +249,25 @@ def _spun_spec(
 
 def _pedal(
     *, recipe: DeviceRecipe, start_bar: int, bars: int, key: str,
-    cell: GestureCell, progression: tuple[int, ...], total_bars: int,
-    develop_plan: "tuple[str, ...] | None" = None, lead_role: str = "soprano",
+    cell: GestureCell, progression: tuple[int, ...], owners: tuple[str, ...],
+    develop_plan: "tuple[str, ...] | None" = None,
     contract: str = CONTRACT_SWAP_DIALOGUE,
-    migration: "tuple[int, int] | None" = None,
 ) -> list[FigurationSpec]:
     """A held pedal: the bass sustains ``harmony.degree`` while the arpeggio figure moves above
     it over the planned progression -- a dominant prolongation, the gather into the close.
 
-    ``total_bars`` is taken for the shared policy contract and not consumed: only the carrier swap
-    escalates, and a pedal has no exchange period to halve. ``develop_plan`` is likewise for the
-    shared policy contract -- a pedal's figure is the arpeggio, not the spun cell, so it has no
-    develop mode to schedule. ``lead_role`` the same: the pedal's registers are its own (the bass
-    holds the degree, the arpeggio moves above it), so `realise_device` refuses a non-default one
-    here rather than letting it look effective."""
+    ``develop_plan`` and ``contract`` are taken for the shared policy contract and not consumed:
+    a pedal's figure is the arpeggio, not the spun cell, so it has no develop mode and no swap.
+    Its owners are the soprano by definition (the bass holds the degree, the arpeggio moves
+    above it), and a slice that says otherwise is refused rather than let look effective."""
+    assert all(o == FIGURATION_LEAD_SOPRANO for o in owners), (
+        f"pedal {recipe.name!r} at bar {start_bar} is soprano-led by definition; the owner "
+        f"schedule handed it {owners}")
     degree: int = recipe.harmony.degree if recipe.harmony.degree is not None else 1
     return [FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,
         progression=progression, figure_family=_PEDAL_FAMILY,
-        lead_role="soprano", pedal_degree=degree)]
+        lead_role=FIGURATION_LEAD_SOPRANO, pedal_degree=degree)]
 
 
-_POLICY_REALISE = {"spin": _spin, "pedal": _pedal}
+_POLICY_REALISE = {POLICY_SPIN: _spin, POLICY_PEDAL: _pedal}

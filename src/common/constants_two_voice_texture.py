@@ -60,7 +60,7 @@ TWO_VOICE_BUSY_TARGET: dict[str, float] = {
     "equal": 0.1360,
 }
 
-# The carrier-swap coprimality seed. `device_isa._bass_led_bars` PREFERS a role period coprime
+# The carrier-swap coprimality seed. `planner.device_schedule_owner.bass_led_bars` PREFERS a role period coprime
 # to this, so the (planned root, led role, bar index) triple does not recur in phase: section
 # 5.18 measured 100% of 85 verbatim bar pairs sharing (root, role, bar mod 4) when the swap's
 # role period and the peer's shape cycle were BOTH 4. The asymmetric swap period broke that lock

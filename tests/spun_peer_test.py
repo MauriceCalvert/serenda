@@ -17,7 +17,7 @@ from common.constants import (
     ROOT_PIN_WINDOW_EVERY,
     ROOT_PIN_WINDOW_NONE,
 )
-from common.constants_two_voice_texture import CARRIER_SWAP_COPRIME_BARS
+from common.constants_two_voice_texture import CARRIER_SWAP_COPRIME_BARS, TWO_VOICE_UPPER_LOWER_RATIO
 from common.domain import HarmonicSlot, Note, RootPin, RootPinRule
 from realizer.spun_peer import peer_onsets_in_bar, spin_bar_peer
 from realizer.spun_request import window_root_pin
@@ -118,14 +118,20 @@ def check_the_carrier_swap_prefers_a_role_period_that_cannot_lock():
     """Section 5.18's mechanism, refused at the draw. 100% of this engine's 85 verbatim bar pairs
     shared (root, led role, bar index mod 4) with ZERO residue, because the shape cycle was 4 long
     and the swap's role period was also 4. The bass turn PREFERS a role period coprime to the
-    carrier-swap coprimality seed, and the corpus ratio picks among the survivors.
+    carrier-swap coprimality seed, and the corpus ratio picks among the survivors. Both are the
+    law's parameters (planner.device_schedule_owner), handed here from their N=2 homes.
 
     It ranks rather than gates, so it can never abort a compose: it must return a real turn for
     every period, including the escalated one. Falsifiable: a hard filter over "coprime only"
     raises on the period where none exists, and a plain round(period / ratio) returns 2 for a mined
     swap of 5, whose role period of 7 locks with the seed exactly."""
     from math import gcd
-    from device_schedule.device_schedule_device_isa import _bass_led_bars
+    from planner.device_schedule_owner import bass_led_bars
+
+    def _bass_led_bars(*, period: int) -> int:
+        return bass_led_bars(period=period, ratio=TWO_VOICE_UPPER_LOWER_RATIO,
+                             coprime=CARRIER_SWAP_COPRIME_BARS)
+
     for period in range(1, 33):
         bass = _bass_led_bars(period=period)
         assert 1 <= bass <= period, (

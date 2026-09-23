@@ -270,6 +270,7 @@ def _finalize_plan(
         bass=spans.bass,
         top=spans.top,
         line=spans.line,
+        owner_schedule=spans.owner_schedule,
         coverage_validated=True,
         # The spun spans carry their PLANNED root-statement rule from here on (#0381): the
         # per-family onset rule the four second-voice families used to re-derive inline, now

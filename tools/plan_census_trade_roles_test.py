@@ -1,10 +1,11 @@
 """tools/plan_census_trade_roles: the owner arithmetic of census items (iv) and (v).
 
 No compose: swap blocks come from HEAD's own recipes (`D.trade`: swap 2, halving at .65), and role maps are
-written by hand. The expected roles are worked from HEAD's `_swap_roles` and `_bass_led_bars` by hand (P=4 gives
-a bass turn of 2; P=2 gives 1). The design's worked examples (prelude_voices.md sec 3.5) are the first checks.
-The falsifiers (E007) follow: a period outside 1..8, an empty block, a sweep over a block that does not trade, a
-head row that is not the plan's roles, and two periods in one piece.
+written by hand. The expected roles are worked from production's `swap_roles` and `bass_led_bars`
+(planner.device_schedule_owner) by hand (P=4 gives a bass turn of 2; P=2 gives 1). The design's worked examples
+(prelude_voices.md sec 3.5) are the first checks. The falsifiers (E007) follow: a period outside 1..8, an empty
+block, a sweep over a block that does not trade, a head row that is not the plan's roles, and two periods in one
+piece.
 """
 from __future__ import annotations
 

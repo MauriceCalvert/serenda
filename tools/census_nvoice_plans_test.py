@@ -31,7 +31,8 @@ import census_nvoice_plans as cnp  # noqa: E402
 import nvoice_code_state as cs  # noqa: E402
 import nvoice_preregistration as pre  # noqa: E402
 from nvoice_plan_population_load import POPULATION_FILE, load_plan_population  # noqa: E402
-from nvoice_plan_read import STAGES, PlanRead, Refusal  # noqa: E402
+from nvoice_plan_read import DONE, STAGES, PlanRead, Refusal  # noqa: E402
+from common.constants_texture import OWNER_CAUSE_PEDAL, OWNER_CAUSE_SOLO, OWNER_CAUSE_SWAP_TURN  # noqa: E402
 
 Edit = Callable[[dict], None]
 
@@ -307,13 +308,30 @@ def check_a_refused_plan_is_measured_not_raised() -> None:
     read = PlanRead(genre="fixture", seed=3, home_key=None, stage_reached=STAGES[0], refusal=refusal, brief=None,
                     scoring=None, model=None, pair=None, plan=None, trace=())
     got = cnp.measured(read)
-    assert (got.stage_reached, got.checked_bars, got.props, got.drawn_key) == (STAGES[0], None, [], None)
+    assert (got.stage_reached, got.checked_bars, got.checked_by_cause, got.props, got.drawn_key) == (
+        STAGES[0], None, None, [], None)
     assert set(got.rows) == {item.artefact for item in cnp.ITEMS}
     assert cnp.refused([got]) == [{"genre": "fixture", "seed": 3, "home_key": None, "stage": STAGES[0],
                                    "type": "AssertionError", "message_first_line": "no such key",
                                    "raised_at": "src/x.py:1"}]
     negatives = cnp.negatives({"a.yaml": {"negative_results": [{"check": "c"}]}, "b.yaml": {}}, [got])
     assert negatives["negative_results"] == [{"artefact": "a.yaml", "check": "c"}] and len(negatives["refused"]) == 1
+
+
+def check_the_provenance_counts_every_proved_body_bar_and_each_cause(tmp_path: Path, monkeypatch) -> None:
+    """Self-check (c)'s bars, every owner cause, summed over the device plans; a plan off device_schedule adds none."""
+    monkeypatch.setattr(cnp, "plan_provenance", lambda topic, **kw: kw)
+
+    def plan(seed: int, by_cause: dict[str, int] | None) -> cnp.Measured:
+        return cnp.Measured(key=("fixture", seed, None), drawn_key=None, stage_reached=DONE, refusal=None, rows={},
+                            props=[], checked_bars=None if by_cause is None else sum(by_cause.values()),
+                            checked_by_cause=by_cause)
+    got = [plan(1, {OWNER_CAUSE_SWAP_TURN: 6, OWNER_CAUSE_PEDAL: 2}), plan(2, None),
+           plan(3, {OWNER_CAUSE_SOLO: 3, OWNER_CAUSE_SWAP_TURN: 4})]
+    record = cnp.provenance(tmp_path, cnp.registration(_topic(tmp_path)), got, "0" * 64)
+    assert record["cross_checks"] == {
+        "owner_bars_checked": 15, "device_plans_proved": 2,
+        "owner_bars_by_cause": {OWNER_CAUSE_PEDAL: 2, OWNER_CAUSE_SOLO: 3, OWNER_CAUSE_SWAP_TURN: 10}}
 
 
 def check_artefact_names_never_collide(monkeypatch) -> None:

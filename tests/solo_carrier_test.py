@@ -6,6 +6,11 @@ soprano-led, keeping voice 0 happened to keep the FIGURE. Change one without the
 solo keeps the WALK instead -- an unaccompanied accompaniment. These check the pair moves
 together: the ISA seats the figure on the drawn register, and the seam reads the role rather
 than a constant.
+
+The drawn register now reaches the ISA as the device's slice of the planner's owner schedule
+(planner.device_schedule_owner, prelude_voices.md S4.4), one lead role per bar. The ISA computes
+no owner of its own, so the refusals are of a slice it cannot honour: the wrong length, a role
+outside the set, a varying slice on a one-carrier device, a bass on a soprano-led one.
 """
 from fractions import Fraction
 
@@ -14,7 +19,7 @@ import pytest
 from common.constants_two_voice_texture import SOLO_LOWER_VOICE_PIECE_SHARE
 from common.domain import GestureCell
 from common.voice_layout import VoiceLayout
-from device_schedule.device_schedule_device_isa import _SPUN, _spin, realise_device
+from device_schedule.device_schedule_device_isa import _spin, realise_device
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
 from device_schedule.device_schedule_plan_tree_op import op_line
 from register.span_frame import span_roles
@@ -22,19 +27,26 @@ from register.span_frame import span_roles
 _CELL = GestureCell(intervals=(2, -3), durations=(Fraction(1, 16),) * 3)
 _WALK: tuple[int, ...] = (1, 4)
 _TWO_VOICE = VoiceLayout(present=(0, 1))
+_BASS_SLICE: tuple[str, ...] = ("bass", "bass")
+_SOPRANO_SLICE: tuple[str, ...] = ("soprano", "soprano")
+
+
+def _device(name: str) -> DeviceRecipe:
+    """A shipped device recipe by name."""
+    from composition_model.device_schedule_geometry import recipes
+    return recipes().device(name)
 
 
 def _solo_recipe() -> DeviceRecipe:
     """The shipped D.solo shape: a plain state spin (no swap, develop 'state')."""
-    from composition_model.device_schedule_geometry import recipes
-    return recipes().device("D.solo")
+    return _device("D.solo")
 
 
 def check_a_bass_led_solo_seats_the_figure_on_the_LOWER_voice() -> None:
-    """The whole point: lead_role 'bass' must move the FIGURE, not merely relabel the span.
+    """The whole point: a bass owner slice must move the FIGURE, not merely relabel the span.
     span_roles must resolve fig_voice to the layout's bass and the vertical sense to False."""
     specs = _spin(recipe=_solo_recipe(), start_bar=1, bars=2, key="C", cell=_CELL,
-                  progression=_WALK, total_bars=8, develop_plan=None, lead_role="bass")
+                  progression=_WALK, owners=_BASS_SLICE, develop_plan=None)
     assert len(specs) == 1, f"a plain state spin is one span, got {len(specs)}"
     assert specs[0].lead_role == "bass"
     roles = span_roles(spec=specs[0], layout=_TWO_VOICE)
@@ -45,37 +57,67 @@ def check_a_bass_led_solo_seats_the_figure_on_the_LOWER_voice() -> None:
     assert roles.fig_is_upper is False
 
 
-def check_the_default_stays_soprano_led() -> None:
-    """THE BYTE-IDENTITY FIXTURE. Every caller that does not draw a role must be unchanged --
-    this is what keeps the ~80% of pieces the corpus leaves alone identical."""
+def check_a_SOPRANO_slice_stays_soprano_led() -> None:
+    """THE BYTE-IDENTITY FIXTURE. Every solo the planner does not draw into the bass gets a
+    soprano slice, and must seat the figure exactly where the retired default did -- this is what
+    keeps the ~80% of pieces the corpus leaves alone identical."""
     specs = _spin(recipe=_solo_recipe(), start_bar=1, bars=2, key="C", cell=_CELL,
-                  progression=_WALK, total_bars=8, develop_plan=None)
+                  progression=_WALK, owners=_SOPRANO_SLICE, develop_plan=None)
     assert specs[0].lead_role == "soprano"
     assert span_roles(spec=specs[0], layout=_TWO_VOICE).fig_voice == _TWO_VOICE.top
 
 
-def check_a_CARRIER_SWAP_REFUSES_a_drawn_role() -> None:
-    """REJECT FIXTURE. A trade computes its own per-turn roles, so an override would be silently
-    dropped -- exactly the accidental-agreement failure this finding is about. It must throw."""
-    from composition_model.device_schedule_geometry import recipes
-    with pytest.raises(AssertionError, match="PLAIN state spin"):
-        realise_device(recipe=recipes().device("D.trade"), start_bar=1, bars=4, key="C",
-                       cell=_CELL, progression=(1, 4, 5, 1), total_bars=8, lead_role="bass")
+def check_a_CARRIER_SWAP_runs_the_owners_it_is_handed() -> None:
+    """A trade no longer computes its own per-turn roles, so a slice it dropped in favour of its
+    own arithmetic would be exactly the accidental-agreement failure this finding is about. Every
+    bar of the realisation must carry the owner the schedule handed it. The slice is one the swap
+    law can NEVER produce (it opens on the bass), so an ISA that recomputed the swap would fail."""
+    owners = ("bass", "soprano", "soprano", "bass")
+    specs = realise_device(recipe=_device("D.trade"), start_bar=1, bars=4, key="C",
+                           cell=_CELL, progression=(1, 4, 5, 1), owners=owners)
+    per_bar = tuple(s.lead_role for s in specs for _ in range(s.bars))
+    assert per_bar == owners, f"a trade must run its owner slice {owners} bar by bar, got {per_bar}"
 
 
-def check_a_PEDAL_REFUSES_a_drawn_role() -> None:
-    """REJECT FIXTURE. A pedal's registers are its own (bass holds, arpeggio moves above)."""
-    from composition_model.device_schedule_geometry import recipes
-    with pytest.raises(AssertionError, match="PLAIN state spin"):
-        realise_device(recipe=recipes().device("D.pedal"), start_bar=1, bars=3, key="C",
-                       cell=_CELL, progression=(5, 5, 5), total_bars=8, lead_role="bass")
+def check_a_VARYING_slice_on_a_plain_spin_is_refused() -> None:
+    """REJECT FIXTURE. A plain spin runs ONE carrier for its whole span; a slice that changes owner
+    mid-span would be silently collapsed onto its first bar. It must throw."""
+    with pytest.raises(AssertionError, match="runs ONE carrier"):
+        realise_device(recipe=_solo_recipe(), start_bar=1, bars=2, key="C", cell=_CELL,
+                       progression=_WALK, owners=("soprano", "bass"))
+
+
+def check_a_DEVELOP_ROSALIA_REFUSES_a_bass_owner() -> None:
+    """REJECT FIXTURE. A develop rosalia is soprano-led by definition; a constant bass slice passes
+    the one-carrier gate and must still be refused rather than dropped."""
+    with pytest.raises(AssertionError, match="soprano-led by definition"):
+        realise_device(recipe=_device("D.sequence.down"), start_bar=1, bars=2, key="C",
+                       cell=_CELL, progression=_WALK, owners=_BASS_SLICE)
+
+
+def check_a_PEDAL_REFUSES_a_bass_owner() -> None:
+    """REJECT FIXTURE. A pedal's registers are its own (bass holds, arpeggio moves above). Both an
+    all-bass slice and a MIXED one are refused: a check of the first bar alone would pass the second."""
+    for owners in (("bass",) * 3, ("soprano", "bass", "soprano")):
+        with pytest.raises(AssertionError, match="soprano-led by definition"):
+            realise_device(recipe=_device("D.pedal"), start_bar=1, bars=3, key="C",
+                           cell=_CELL, progression=(5, 5, 5), owners=owners)
+
+
+def check_an_owner_slice_of_the_WRONG_LENGTH_is_refused() -> None:
+    """REJECT FIXTURE. The schedule gives one owner per bar; a short or long slice means the owner
+    schedule and the block tiling disagree, and neither end may be guessed."""
+    for owners in (("bass",), ("bass",) * 3):
+        with pytest.raises(AssertionError, match="exactly one owner per bar"):
+            realise_device(recipe=_solo_recipe(), start_bar=1, bars=2, key="C", cell=_CELL,
+                           progression=_WALK, owners=owners)
 
 
 def check_an_UNKNOWN_role_is_refused() -> None:
     """REJECT FIXTURE. The role set is closed; a typo must not seat a figure nowhere."""
-    with pytest.raises(AssertionError, match="the roles are"):
+    with pytest.raises(AssertionError, match="an owner is a lead role"):
         realise_device(recipe=_solo_recipe(), start_bar=1, bars=2, key="C", cell=_CELL,
-                       progression=_WALK, total_bars=8, lead_role="tenor")
+                       progression=_WALK, owners=("tenor", "tenor"))
 
 
 def check_the_trace_names_the_voice_that_actually_RESTS() -> None:
@@ -83,9 +125,9 @@ def check_the_trace_names_the_voice_that_actually_RESTS() -> None:
     unconditionally; on a bass-led solo the SOPRANO is the silent one."""
     recipe = _solo_recipe()
     bass = _spin(recipe=recipe, start_bar=1, bars=2, key="C", cell=_CELL, progression=_WALK,
-                 total_bars=8, develop_plan=None, lead_role="bass")
+                 owners=_BASS_SLICE, develop_plan=None)
     sop = _spin(recipe=recipe, start_bar=1, bars=2, key="C", cell=_CELL, progression=_WALK,
-                total_bars=8, develop_plan=None)
+                owners=_SOPRANO_SLICE, develop_plan=None)
     assert "soprano tacet" in op_line(recipe=recipe, specs=tuple(bass), from_key="C", to_key="C")
     assert "bass tacet" in op_line(recipe=recipe, specs=tuple(sop), from_key="C", to_key="C")
 

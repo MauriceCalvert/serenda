@@ -27,7 +27,7 @@ from common.domain import FigurationSpec, GestureCell, HarmonicGrid  # noqa: E40
 from common.testing.dto_builders import (a_brief, a_cadence_spec, a_figuration_spec, a_grid, a_plan,  # noqa: E402
                                          a_scoring, a_slot, a_variant)
 from composition_model import get_model  # noqa: E402
-from composition_model.prelude_arch import _phase_spans  # noqa: E402
+from composition_model.prelude_arch import _phase_spans, _phase_turns  # noqa: E402
 
 BODY_END, TOTAL = 13, 15
 CELL = GestureCell(intervals=(1, -1), durations=(Fraction(1, 8),) * 3)
@@ -46,7 +46,7 @@ def _grid(chords: dict[int, tuple[int, frozenset[int]]]) -> HarmonicGrid:
 
 def _figurations() -> list[FigurationSpec]:
     return [replace(fg, spun_cell=CELL) if label in ("HEAD", arch.SPIN) else fg
-            for label, fg in _phase_spans(home_key="C", body_end=BODY_END)]
+            for label, fg in _phase_spans(home_key="C", body_end=BODY_END, turns=_phase_turns(body_end=BODY_END))]
 
 
 def _read(*, figurations: list[FigurationSpec] | None = None, grid: HarmonicGrid | None = None,

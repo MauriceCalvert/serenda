@@ -326,9 +326,12 @@ FIGURE_RELIEF_AUGMENT: int = 2
 # only two and at N=3 leave the inner seat between them. The closed role set is DERIVED from the
 # role -> rank map, so a role cannot exist without its rank. Each rank's base-octave register
 # target is the figure's when it leads from that rank and the walk's when the walk sits there.
+FIGURATION_LEAD_SOPRANO: str = "soprano"
+FIGURATION_LEAD_BASS: str = "bass"
 FIGURATION_RANK_TOP: str = "top"
 FIGURATION_RANK_BASS: str = "bass"
-FIGURATION_LEAD_RANK: dict[str, str] = {"soprano": FIGURATION_RANK_TOP, "bass": FIGURATION_RANK_BASS}
+FIGURATION_LEAD_RANK: dict[str, str] = {
+    FIGURATION_LEAD_SOPRANO: FIGURATION_RANK_TOP, FIGURATION_LEAD_BASS: FIGURATION_RANK_BASS}
 FIGURATION_RANK_TARGET_MIDI: dict[str, int] = {
     FIGURATION_RANK_TOP: FIGURATION_UPPER_TARGET_MIDI,
     FIGURATION_RANK_BASS: FIGURATION_LOWER_TARGET_MIDI,

@@ -343,7 +343,7 @@ lead_timeline: list[(span_lo, span_hi, leader)]
   used to collapse the whole prelude and toccata-prelude line to "voice 0 throughout", straight
   through the carrier swap, whose entire subject is which hand holds the figure. Each
   `FigurationSpec` carries the `lead_role` its device scheduled (`soprano` / `bass`, from
-  `device_schedule_device_isa._swap_roles`); those spans become the same `(lo, hi, leader)`
+  the owner schedule, `planner.device_schedule_owner`); those spans become the same `(lo, hi, leader)`
   timeline, `soprano` naming the layout's top seat and `bass` its REGISTER bass. A bar no span
   covers — the appended final cadence, an anacrusis — holds the carrier beside it, so this
   timeline is total and gapless too. `FigurationSpec.lead_voice` is **not** that record: it is

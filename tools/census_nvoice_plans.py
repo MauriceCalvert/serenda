@@ -20,8 +20,8 @@
      itself, joined from (iii)'s and (v)'s rows; `predictions.yaml` holds one row per registered band (value,
      band, verdict by `nvoice_preregistration.band_verdict`) and the (v) stop row; `negative_results.yaml` every
      item's recorded self-check failures and every refused plan; `provenance.json` the registration's and the
-     population's sha256, the plans, the refusals and the cross-checks (the swap-block bars `device_blocks`'s
-     self-check (c) proved), and the code state.
+     population's sha256, the plans, the refusals and the cross-checks (the body bars `device_blocks`'s
+     self-check (c) proved, every bar and every owner cause, and those bars per cause), and the code state.
   5. The draw path is ASSERTED clean twice (`nvoice_code_state.plan_draw_state`): before the first plan, and after
      the last, over the whole import closure, BEFORE anything is written. Every artefact is computed whole first
      (`staged`), and only then written (`stage`): the old provenance removed, every table, the provenance LAST. A
@@ -37,6 +37,7 @@ import dataclasses
 import hashlib
 import sys
 import time
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping, Sequence
@@ -113,7 +114,8 @@ class Measured:
     refusal: Mapping[str, object] | None
     rows: Mapping[str, list[dict[str, object]]]   # artefact -> rows
     props: list[dict[str, object]]                # item (viii)'s own plan properties
-    checked_bars: int | None                      # device_blocks self-check (c)'s bars; None off device_schedule
+    checked_bars: int | None                      # device_blocks self-check (c)'s body bars; None off device_schedule
+    checked_by_cause: Mapping[str, int] | None    # the same bars per owner cause; None off device_schedule
 
 
 # --- the registration, read first and whole -------------------------------------------------------------------------
@@ -195,13 +197,15 @@ def check_population(reg: Registration, plans: Sequence[PlanKey], *, where: str)
 # --- building and measuring -----------------------------------------------------------------------------------------
 
 def measured(read: PlanRead) -> Measured:
-    """Every item's rows for one plan, the seed set's plan properties, and the proved swap-block bars."""
-    device = read.stage_reached == DONE and isinstance(read.model, DeviceScheduleModel)
+    """Every item's rows for one plan, the seed set's plan properties, and the proved body bars."""
+    found = (device_blocks(read) if read.stage_reached == DONE and isinstance(read.model, DeviceScheduleModel)
+             else None)
     return Measured(key=(read.genre, read.seed, read.home_key),
                     drawn_key=None if read.brief is None else read.brief.home_key, stage_reached=read.stage_reached,
                     refusal=None if read.refusal is None else dataclasses.asdict(read.refusal),
                     rows={item.artefact: item.measure(read) for item in ITEMS}, props=seedset.measure(read),
-                    checked_bars=device_blocks(read).checked_bars if device else None)
+                    checked_bars=None if found is None else found.checked_bars,
+                    checked_by_cause=None if found is None else dict(found.checked_by_cause))
 
 
 def _timed(key: PlanKey) -> tuple[Measured, float, float]:
@@ -323,11 +327,14 @@ def staged(reg: Registration, got: Sequence[Measured]) -> dict[str, dict[str, ob
 def provenance(topic: Path, reg: Registration, got: Sequence[Measured], population_sha256: str) -> dict[str, object]:
     """The run's provenance record, its draw path ASSERTED clean over the whole import closure; nothing written."""
     checked = [m.checked_bars for m in got if m.checked_bars is not None]
+    by_cause = sum((Counter(m.checked_by_cause) for m in got if m.checked_by_cause is not None), Counter())
     plans = [{"genre": m.key[0], "seed": m.key[1], "home_key": m.key[2], "key": m.drawn_key,
               "stage_reached": m.stage_reached} for m in got]
     return plan_provenance(
         topic, tool=TOOL, registration_sha256=reg.sha256, population_sha256=population_sha256, plans=plans,
-        refused=refused(got), cross_checks={"trade_bars_checked": sum(checked), "device_plans_proved": len(checked)},
+        refused=refused(got), cross_checks={"owner_bars_checked": sum(checked),
+                                            "owner_bars_by_cause": dict(sorted(by_cause.items())),
+                                            "device_plans_proved": len(checked)},
         exclude=(DEFAULT_TOPIC,), extra={"artefacts": artefact_names()})
 
 

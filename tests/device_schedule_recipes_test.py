@@ -9,11 +9,13 @@ from fractions import Fraction
 
 import pytest
 
+from common.constants_two_voice_contract import CONTRACT_SWAP_DIALOGUE
 from common.domain import GestureCell
 from device_schedule.device_schedule_device_isa import realise_device
 from device_schedule.device_schedule_grammar_recipes import load_recipes, parse_recipes
 from device_schedule.device_schedule_figure_isa import PRIMITIVES, bind_figure
 from device_schedule.device_schedule_figure_schedule import bar_figures, draw_figure
+from planner.device_schedule_owner import plan_owner_schedule
 import random
 
 
@@ -108,9 +110,14 @@ def _cell() -> GestureCell:
 # supply this was deleted at 47446dec -- one continuous circle across every span was the fabric
 # defect the root-motion grammar replaced -- so these fixtures pass a slice, as the model does.
 #
-# A piece frame these span fixtures sit comfortably inside. `realise_device` needs it for one
+# A device is also HANDED its owners, one lead role per bar (planner.device_schedule_owner): which
+# register carries the figure is the owner schedule's, not the ISA's. The sequence devices are
+# develop rosalias and the pedal holds its degree under the arpeggio, so each is soprano-led by
+# definition and its fixture hands it an all-soprano slice. Only the trade's owners are PLANNED.
+#
+# A piece frame the trade fixture sits comfortably inside. The owner planner needs it for one
 # thing: placing the piece's intensification, where the carrier-swap period halves. At 40 bars
-# that falls at b26, past every 4-bar fixture below, so each one exercises the UNESCALATED period.
+# that falls at b26, past the 4-bar trade fixture below, so it exercises the UNESCALATED period.
 _TOTAL: int = 40
 
 
@@ -121,9 +128,9 @@ def _progression(bars: int) -> tuple[int, ...]:
 def check_sequence_up_ascends_and_down_descends_and_differ():
     r = load_recipes()
     up = realise_device(recipe=r.device("D.sequence.up"), start_bar=1, bars=4, key="C",
-                        cell=_cell(), progression=_progression(4), total_bars=_TOTAL)
+                        cell=_cell(), progression=_progression(4), owners=("soprano",) * 4)
     dn = realise_device(recipe=r.device("D.sequence.down"), start_bar=1, bars=4, key="C",
-                        cell=_cell(), progression=_progression(4), total_bars=_TOTAL)
+                        cell=_cell(), progression=_progression(4), owners=("soprano",) * 4)
     assert up[0].spun_develop == "ascend"
     assert dn[0].spun_develop == "descend"
     assert up[0].spun_develop != dn[0].spun_develop, "seq.up must NOT fold onto seq.down"
@@ -131,11 +138,17 @@ def check_sequence_up_ascends_and_down_descends_and_differ():
 
 def check_trade_swaps_lead_role():
     r = load_recipes()
+    # The swap is PLANNED (the owner schedule over this one trade block) and the ISA runs it: the
+    # trade must cut its spans on the planned owners, so a planner or an ISA that stops swapping
+    # fails here alike.
+    owners = plan_owner_schedule(
+        blocks=((1, 4, "D.trade"),), devices=r.devices, contract=CONTRACT_SWAP_DIALOGUE,
+        total_bars=_TOTAL, migration=None, solo_role="soprano", seed=1).owners(start=1, bars=4)
     specs = realise_device(recipe=r.device("D.trade"), start_bar=1, bars=4, key="C",
-                           cell=_cell(), progression=_progression(4), total_bars=_TOTAL)
+                           cell=_cell(), progression=_progression(4), owners=owners)
     roles = [s.lead_role for s in specs]
     # The carrier ALTERNATES, soprano first. The turns are asymmetric -- a soprano turn is the
-    # mined period (2), a bass turn `_bass_led_bars` of it (1), section 5.17 -- so a 4-bar block is
+    # mined period (2), a bass turn `bass_led_bars` of it (1), section 5.17 -- so a 4-bar block is
     # S(2) B(1) S(1), not two equal turns; the invariant under test is the alternation.
     assert roles[0] == "soprano" and all(a != b for a, b in zip(roles, roles[1:])), (
         f"the trade must hand the carrier between the voices, soprano first, got {roles}")
@@ -144,7 +157,7 @@ def check_trade_swaps_lead_role():
 def check_pedal_realises_pedal_family_on_the_degree():
     r = load_recipes()
     specs = realise_device(recipe=r.device("D.pedal"), start_bar=1, bars=3, key="C",
-                           cell=_cell(), progression=_progression(3), total_bars=_TOTAL)
+                           cell=_cell(), progression=_progression(3), owners=("soprano",) * 3)
     assert len(specs) == 1 and specs[0].figure_family == "pedal" and specs[0].pedal_degree == 5
 
 
@@ -156,7 +169,7 @@ def check_a_device_is_refused_a_progression_that_does_not_match_its_span():
     r = load_recipes()
     with pytest.raises(AssertionError, match="root degrees"):
         realise_device(recipe=r.device("D.sequence.down"), start_bar=1, bars=4, key="C",
-                       cell=_cell(), progression=_progression(3), total_bars=_TOTAL)
+                       cell=_cell(), progression=_progression(3), owners=("soprano",) * 4)
 
 
 def check_bar_figures_spin_is_all_subject_pedal_is_all_arpeggio():

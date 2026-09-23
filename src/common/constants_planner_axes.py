@@ -48,6 +48,12 @@ SEED_AXIS_HALF_BAR_CLOCK_SALT:  int = 727
 # order, from the genre's mined interior-cadence table -- its own stream, so adding it re-rolls
 # nothing that existed. 733 lies above every register-frame +2*voice window (the highest is 709..715).
 SEED_AXIS_SEAM_GRADE_SALT:      int = 733
+# The OWNER PERIOD (prelude_voices.md S4.4, `planner.device_schedule_owner.period_pair`): the
+# per-piece carrier-swap period P, drawn by inverse CDF from the clock population on its own
+# stream, so it re-rolls nothing that existed. At N=2 the population is one point and P is the
+# same for any draw. 739 is prime and clear of every window above (the register frame's
+# +2*voice windows end at 715).
+SEED_AXIS_OWNER_PERIOD_SALT:    int = 739
 # --- Register-authority frame salts (register_authority_specs.md S4.2 / S12.2 B.6) ---
 # The register FRAME draws one field per stream, each stream salted PER FIELD then offset
 # PER VOICE by +2*voice (register_frame_draw). Because axis_rng is Random(seed + salt),
@@ -69,6 +75,7 @@ REG_VOICE_SALT_STRIDE: int = 2
 # distinctness -- no registry, no enum, no fixture (S6.3).
 AXIS_SALTS: tuple[int, ...] = (
     SEED_AXIS_BREAK_SALT, SEED_AXIS_HALF_BAR_CLOCK_SALT, SEED_AXIS_SEAM_GRADE_SALT,
+    SEED_AXIS_OWNER_PERIOD_SALT,
     SEED_AXIS_REGISTER_SALT, SEED_AXIS_CLOSE_LENGTH_SALT, SEED_AXIS_HULL_SALT,
     SEED_AXIS_QUALITY_PROFILE_SALT, SEED_AXIS_QUALITY_SALT, SEED_AXIS_PEER_SALT,
     SEED_AXIS_PEER_SHAPE_SALT,

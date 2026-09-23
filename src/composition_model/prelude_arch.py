@@ -89,6 +89,10 @@ from common.domain import (
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.device_schedule_cells import draw_cell
 from composition_model.device_schedule_vm_route import resolved_plan
+from common.constants_texture import OWNER_CAUSE_PHASE
+from common.constants import FIGURATION_LEAD_SOPRANO
+from common.domain_span_texture import OwnerSchedule, OwnerTurn, of_bars
+from planner.device_schedule_owner import even_split
 from planner.figure_register_trajectory import stamp_figure_register
 from planner.harmonic_planner import plan_harmonic_grid
 from common.figure_currency import cell_currency
@@ -120,14 +124,6 @@ CELL_RNG_SALT: int = 0xCE11
 def _tiled(cell: tuple[int, ...], bars: int) -> tuple[int, ...]:
     """*cell* repeated to *bars* entries -- the station cycle laid over a span."""
     return tuple(cell[i % len(cell)] for i in range(bars))  # lawcheck: L028 index arithmetic, not a quantity -- both sides are positions in the cycle
-
-
-def _even_split(*, total: int, parts: int) -> list[int]:
-    """*total* bars divided into *parts* contiguous, near-equal segments (the LATER segments take
-    the one-bar remainder, so the FIRST carrier swap falls as early as the bar count allows), the
-    lengths summing back to *total* exactly."""
-    base, extra = divmod(total, parts)  # lawcheck: L028 dividing a BAR count into segment bar counts
-    return [base + (1 if i >= parts - extra else 0) for i in range(parts)]  # lawcheck: L028 remainder distribution over segment indices
 
 
 def _spun_span(
@@ -166,10 +162,33 @@ def _pedal_span(
     )
 
 
-def _phase_spans(*, home_key: str, body_end: int) -> list[tuple[str, FigurationSpec]]:
-    """The phase-bank arch over body bars [1, body_end], each span labelled with its PHASE:
-    HEAD, the alternating carrier-swapped SPIN spans, GATHER (dominant pedal), PEDAL (tonic
-    pedal). The terminal cadence owns [body_end + 1, total].
+def _phase_turns(*, body_end: int) -> tuple[OwnerTurn, ...]:
+    """WHO carries the figure through the phase bank, planned before any span exists (prelude_voices.md
+    S4.4, the `even_split` law): the HEAD, then the SPIN's turns, then GATHER and PEDAL, one turn per
+    phase span and every cause `phase`. The HEAD and both pedals are soprano-led; the SPIN trades
+    hands about every _SPIN_SWAP_BARS bars (operator ear 2026-08-19), alternating soprano-led /
+    bass-led, instead of one swap at the spin's midpoint (which fell ~13 bars in)."""
+    spin_total: int = body_end - _HEAD_BARS - _GATHER_BARS - _PEDAL_BARS
+    assert spin_total >= _MIN_SPIN_BARS, (
+        f"prelude arch: {body_end} body bars leave {spin_total} for the spin (need "
+        f">= {_MIN_SPIN_BARS}); ask for more total bars (a WTC prelude wants room to "
+        f"travel before it gathers onto the pedals)"
+    )
+    gather: int = 1 + _HEAD_BARS + spin_total
+    return (
+        (OwnerTurn(start=1, bars=_HEAD_BARS, owner=FIGURATION_LEAD_SOPRANO, cause=OWNER_CAUSE_PHASE),)
+        + even_split(start_bar=1 + _HEAD_BARS, total=spin_total, turn_bars=_SPIN_SWAP_BARS)
+        + (OwnerTurn(start=gather, bars=_GATHER_BARS, owner=FIGURATION_LEAD_SOPRANO, cause=OWNER_CAUSE_PHASE),
+           OwnerTurn(start=gather + _GATHER_BARS, bars=_PEDAL_BARS, owner=FIGURATION_LEAD_SOPRANO,
+                     cause=OWNER_CAUSE_PHASE)))
+
+
+def _phase_spans(
+    *, home_key: str, body_end: int, turns: tuple[OwnerTurn, ...],
+) -> list[tuple[str, FigurationSpec]]:
+    """The phase-bank arch over body bars [1, body_end], each span labelled with its PHASE and led
+    by its planned owner turn (`_phase_turns`): HEAD, the alternating carrier-swapped SPIN spans,
+    GATHER (dominant pedal), PEDAL (tonic pedal). The terminal cadence owns [body_end + 1, total].
 
     **The SPIN's roots are `STATIONS_SPIN` tiled** -- `(4, 7, 3, 6, 2)`, a diatonic
     descending-fifths circle that withholds the tonic AND the dominant for its whole length,
@@ -197,41 +216,25 @@ def _phase_spans(*, home_key: str, body_end: int) -> list[tuple[str, FigurationS
     piece before and after); and four dominant arrivals before the GATHER devalue the GATHER,
     which IS this piece's dominant arrival. Phrasing a tonic-withheld span can only add
     dominants to a span whose job is to postpone one."""
-    spin_total: int = body_end - _HEAD_BARS - _GATHER_BARS - _PEDAL_BARS
-    assert spin_total >= _MIN_SPIN_BARS, (
-        f"prelude arch: {body_end} body bars leave {spin_total} for the spin (need "
-        f">= {_MIN_SPIN_BARS}); ask for more total bars (a WTC prelude wants room to "
-        f"travel before it gathers onto the pedals)"
-    )
-    # The carrier swap: the figure trades hands about every _SPIN_SWAP_BARS bars (operator ear
-    # 2026-08-19), alternating soprano-led / bass-led, instead of one swap at the spin's midpoint
-    # (which fell ~13 bars in). ONE circle over the whole spin, SLICED across every swap, so the
-    # descending-fifths harmony runs straight through each hand-trade instead of restarting at it.
-    spin: tuple[int, ...] = _tiled(_SPIN_STATIONS, spin_total)
-    swaps: int = max(2, round(spin_total / _SPIN_SWAP_BARS))  # >= 2: the spin always trades hands
-    seg_lens: list[int] = _even_split(total=spin_total, parts=swaps)
-    spans: list[tuple[str, FigurationSpec]] = []
-    bar: int = 1
-    spans.append(("HEAD", _spun_span(
-        start_bar=bar, bars=_HEAD_BARS, key=home_key,
-        progression=_tiled(_HEAD_CELL, _HEAD_BARS), lead_role="soprano")))
-    bar += _HEAD_BARS
-    pos: int = 0
-    for i, seg in enumerate(seg_lens):
-        role: str = "soprano" if i % 2 == 0 else "bass"  # lawcheck: L028 alternation index, not a quantity
+    head, *spin_turns, gather, pedal = turns
+    # ONE circle over the whole spin, SLICED across every owner turn, so the descending-fifths
+    # harmony runs straight through each hand-trade instead of restarting at it.
+    spin: tuple[int, ...] = _tiled(_SPIN_STATIONS, sum(t.bars for t in spin_turns))
+    spans: list[tuple[str, FigurationSpec]] = [("HEAD", _spun_span(
+        start_bar=head.start, bars=head.bars, key=home_key,
+        progression=_tiled(_HEAD_CELL, head.bars), lead_role=head.owner))]
+    for turn in spin_turns:
+        pos: int = turn.start - spin_turns[0].start
         spans.append(("SPIN", _spun_span(
-            start_bar=bar, bars=seg, key=home_key,
-            progression=spin[pos:pos + seg], lead_role=role)))
-        bar += seg
-        pos += seg
+            start_bar=turn.start, bars=turn.bars, key=home_key,
+            progression=spin[pos:pos + turn.bars], lead_role=turn.owner)))
     spans.append(("GATHER", _pedal_span(
-        start_bar=bar, bars=_GATHER_BARS, key=home_key,
+        start_bar=gather.start, bars=gather.bars, key=home_key,
         pedal_degree=_DOMINANT_DEGREE, harmony=_GATHER_HARMONY)))
-    bar += _GATHER_BARS
     spans.append(("PEDAL", _pedal_span(
-        start_bar=bar, bars=_PEDAL_BARS, key=home_key,
+        start_bar=pedal.start, bars=pedal.bars, key=home_key,
         pedal_degree=_TONIC_DEGREE, harmony=_PEDAL_HARMONY)))
-    bar += _PEDAL_BARS
+    bar: int = pedal.start + pedal.bars
     assert bar == body_end + 1, (
         f"prelude arch: phases covered to bar {bar - 1}, expected {body_end}"
     )
@@ -255,6 +258,13 @@ def _trace_phases(
         f"GATHER on degree {_DOMINANT_DEGREE} and PEDAL on degree {_TONIC_DEGREE} arpeggiate "
         f"over a held pedal"
     )
+
+
+def _phase_owners(*, turns: tuple[OwnerTurn, ...]) -> OwnerSchedule:
+    """The phase bank's owner schedule: the planned turns, compressed to maximal turns (the HEAD and
+    the first SPIN turn are both soprano-led `phase` bars, so they are one turn of the schedule)."""
+    return of_bars(first_bar=turns[0].start, owners=[t.owner for t in turns for _bar in range(t.bars)],
+                   causes=[t.cause for t in turns for _bar in range(t.bars)])
 
 
 class PreludeArchModel(CompositionModel):
@@ -301,8 +311,9 @@ class PreludeArchModel(CompositionModel):
         content_rng: "RngSource", tracer: Tracer = NULL_TRACER,
     ) -> PlanSpans:
         final: CadenceSpec = cadences[-1]
+        turns: tuple[OwnerTurn, ...] = _phase_turns(body_end=total_bars - final.bars)
         phases: list[tuple[str, FigurationSpec]] = _phase_spans(
-            home_key=brief.home_key, body_end=total_bars - final.bars,
+            home_key=brief.home_key, body_end=total_bars - final.bars, turns=turns,
         )
         # The piece's INVARIANT cell, drawn here in the planner (A005) from the slice's own
         # soprano-mined vocabulary and spun -- shape AND coupled rhythm -- through every
@@ -350,6 +361,7 @@ class PreludeArchModel(CompositionModel):
         )
         return PlanSpans(
             entries=[], episodes=[], figurations=spans, harmonic_grid=harmonic_grid,
+            owner_schedule=_phase_owners(turns=turns),
         )
 
     # --- Seam 3b: render (the VM, one span at a time) ------------------------------------

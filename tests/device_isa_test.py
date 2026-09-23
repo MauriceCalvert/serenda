@@ -9,22 +9,34 @@ run of constant (lead role, develop mode) -- the swap says WHICH voice carries, 
 HOW the figure moves, and they are orthogonal. A FLAT schedule (every bar one mode) reproduces the
 per-role swap turns byte for byte, which is what keeps the un-planned ground and every non-develop
 caller unchanged.
+
+The swap arithmetic itself -- the per-turn roles, the escalation, the migration run -- is the
+planner's owner schedule (planner.device_schedule_owner, prelude_voices.md S4.4); the ISA runs the
+roles it is handed. Its laws are checked here at their new home, with the N=2 ratio and coprimality
+key passed from theirs.
 """
 from fractions import Fraction
 from itertools import groupby
 
+from common.constants_two_voice_texture import CARRIER_SWAP_COPRIME_BARS, TWO_VOICE_UPPER_LOWER_RATIO
 from common.domain import GestureCell
 from device_schedule.device_schedule_device_isa import (
     _SPUN,
     _develop_specs,
-    _swap_roles,
     _trade_specs,
 )
+from planner.device_schedule_owner import swap_roles
 
 _CELL = GestureCell(intervals=(2, -3), durations=(Fraction(1, 16),) * 3)
 # A planned slice standing in for whatever the piece-level grammar produced. Deliberately NOT a
 # fifths cycle: the ISA is indifferent to what the harmony says, it only SPENDS its slice.
 _WALK: tuple[int, ...] = (1, 2, 6, 4, 5, 1)
+
+
+def _two_voice_roles(*, bars: int, swap: int, halve_from: int | None) -> list[str]:
+    """The owner planner's swap roles for a block from bar 1, under the N=2 ratio and key."""
+    return swap_roles(bars=bars, swap=swap, start_bar=1, halve_from=halve_from,
+                      ratio=TWO_VOICE_UPPER_LOWER_RATIO, coprime=CARRIER_SWAP_COPRIME_BARS)
 
 
 def check_a_develop_span_is_ONE_unbroken_run() -> None:
@@ -45,7 +57,7 @@ def check_a_FLAT_trade_is_exactly_the_per_role_swap_turns() -> None:
     passing a plan unchanged."""
     bars = 8
     develops: tuple[None, ...] = (None,) * bars
-    roles = _swap_roles(bars=bars, swap=2, start_bar=1, halve_from=None)
+    roles = _two_voice_roles(bars=bars, swap=2, halve_from=None)
     specs = _trade_specs(start_bar=1, bars=bars, key="C", cell=_CELL,
                          progression=tuple(range(bars)), develops=develops, roles=roles,
                          family=_SPUN)
@@ -62,7 +74,7 @@ def check_a_VARIED_trade_splits_a_role_turn_at_a_develop_change() -> None:
     schedule bar by bar."""
     bars = 6
     develops = ("descend", "descend", None, None, "ascend", "ascend")   # varies inside each turn
-    roles = _swap_roles(bars=bars, swap=3, start_bar=1, halve_from=None)
+    roles = _two_voice_roles(bars=bars, swap=3, halve_from=None)
     specs = _trade_specs(start_bar=1, bars=bars, key="C", cell=_CELL,
                          progression=tuple(range(bars)), develops=develops, roles=roles,
                          family=_SPUN)
@@ -80,7 +92,7 @@ def check_the_trade_progression_runs_continuously_across_the_splits() -> None:
     bars = 6
     develops = ("descend", None, "ascend", "ascend", None, "descend")
     prog = (1, 4, 5, 6, 2, 3)
-    roles = _swap_roles(bars=bars, swap=2, start_bar=1, halve_from=None)
+    roles = _two_voice_roles(bars=bars, swap=2, halve_from=None)
     specs = _trade_specs(start_bar=1, bars=bars, key="C", cell=_CELL,
                          progression=prog, develops=develops, roles=roles,
                          family=_SPUN)
@@ -88,24 +100,15 @@ def check_the_trade_progression_runs_continuously_across_the_splits() -> None:
     assert stitched == prog, f"the slices must stitch back to the whole progression, got {stitched}"
 
 
-def check_a_migration_hands_the_figure_to_the_bass_over_its_run() -> None:
-    """The break plan's migration (A2): over `(first bar, run)` every bar is bass-led whatever the
-    swap said; outside it the swap's own roles stand, so a piece without a migration is
-    byte-identical. Falsifiable against the un-lifted `_bass_led_bars` contract (a bass turn never
-    longer than the soprano's)."""
-    from device_schedule.device_schedule_device_isa import _migrate
-    roles = _swap_roles(bars=12, swap=2, start_bar=1, halve_from=None)
-    assert _migrate(roles=roles, start_bar=1, migration=None) == roles
-    out = _migrate(roles=roles, start_bar=1, migration=(5, 4))
-    assert out[4:8] == ["bass"] * 4 and out[:4] == roles[:4] and out[8:] == roles[8:]
-    later = _migrate(roles=roles, start_bar=9, migration=(5, 4))     # a block starting past the run
-    assert later == roles
+# The break plan's MIGRATION no longer passes through the ISA: the owner planner applies it
+# (planner.device_schedule_owner), and its hand-worked maps -- the (5, 4) run over 12 bars, the run
+# clipped at a block edge, the fixed contract's migration -- are in tests/device_schedule_owner_test.py.
 
 
 def check_the_swap_period_halves_at_the_escalation() -> None:
-    """`_swap_roles` still escalates: from `halve_from` on, the soprano turn halves (the piece's
+    """`swap_roles` still escalates: from `halve_from` on, the soprano turn halves (the piece's
     one structural press). Before the boundary the turn is the mined period; after, half of it."""
-    roles = _swap_roles(bars=12, swap=2, start_bar=1, halve_from=7)
+    roles = _two_voice_roles(bars=12, swap=2, halve_from=7)
     runs_before = [len(list(g)) for k, g in groupby(roles[:6]) if k == "soprano"]
     runs_after = [len(list(g)) for k, g in groupby(roles[6:]) if k == "soprano"]
     assert max(runs_before) == 2, f"before the escalation the soprano turn is the period 2, got {runs_before}"

@@ -21,7 +21,7 @@ from common.domain import GestureCell
 # WHICH bars is no longer this module's decision, and is no longer a period. It was `bar %
 # _RELIEF_PERIOD` with `_RELIEF_PERIOD = 3`: L028 family 2 (a modulus on a bar index selecting a
 # musical value), D018 (a musical decision taken from a fixed number), 33% against the slice's
-# measured 5.14% pooled / 2.4% median, and in exact phase with `device_isa._bass_led_bars`' role
+# measured 5.14% pooled / 2.4% median, and in exact phase with the carrier swap's (`bass_led_bars`) role
 # period of 3 -- so every bass-led turn of the carrier swap landed on the thinned bar and the bass
 # never received the running figure. The schedule is DRAWN per piece in the planner and carried on
 # the spec (`planner.relief_schedule`, `planner_authority_measurements.md` S10,

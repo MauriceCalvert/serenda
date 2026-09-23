@@ -416,9 +416,9 @@ compass; the draw already throws naming each gate's toll.
 **A2 — Migration (E3).** The corpus event the operator would hear as a form event: *the tune goes
 to the left hand for a section and comes back for the close.* NOT at the far point: the mine (§5.2
 *Outcome*) crests migration in the FIRST half of the span (median 0.41 / 0.28, p90 0.58) — the
-figure sinks into the bass after the opening statement, at a block seam there. Seam: `_swap_roles`
+figure sinks into the bass after the opening statement, at a block seam there. Seam: `swap_roles` (planner.device_schedule_owner since S1.0 C3)
 takes a per-piece swap PLAN (a roles list; `_trade_specs` consumes any). Two contracts stand in the
-way and are named, not bypassed: `_bass_led_bars` refuses a bass turn longer than the soprano's
+way and are named, not bypassed: `bass_led_bars` refuses a bass turn longer than the soprano's
 ("never longer … would invert the very ratio this exists to state"), so the plan is capped at equal
 turns (2/2) unless that contract is lifted for a migration piece — the per-piece dispersion the mine
 measures decides; and the piece-level `swap_halves_at` (0.65) lands inside the far-point window, so
@@ -905,7 +905,7 @@ voice drives while the other reposes — a rhythmic complement, or pitch-contrar
 **B6 — The walk subordinated (E6).** The journey's phases are the frame; the plan's anchors are
 forced block seams as the spine's phase boundaries already are. Known consequence (seam lens): a
 forced seam splits the 15-bar `D.trade` into sub-blocks; a ≤ 6-bar sub-block becomes
-climax-eligible and, if last, liquidation-eligible, `_swap_roles` restarts at soprano at each
+climax-eligible and, if last, liquidation-eligible, `swap_roles` restarts at soprano at each
 sub-block and the develop stream is reseeded per block — so the prelude's own baseline shifts under
 any seam before an event is heard. B6 therefore exempts the trade ground from sub-block climax
 eligibility and predicts which block carries the climax after the seam. The devices-per-phase and

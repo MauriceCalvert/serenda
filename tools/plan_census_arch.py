@@ -42,7 +42,7 @@ from typing import Mapping, Sequence
 from common import voice_layout
 from common.constants import BASS_LED_SUPPORT_LIFT
 from common.domain import FigurationSpec, FormalPlan, HarmonicSlot, Scoring
-from composition_model.prelude_arch import PreludeArchModel, _phase_spans
+from composition_model.prelude_arch import PreludeArchModel, _phase_spans, _phase_turns
 from nvoice_plan_read import DONE, Item, PlanRead
 from nvoice_preregistration import integer
 from planner.register_script_costs import _DEFAULT_REACH, voice_candidates
@@ -132,8 +132,9 @@ def measure(read: PlanRead) -> list[dict[str, object]]:
     assert brief is not None and plan is not None and scoring is not None and plan.cadences, (
         f"plan_census_arch: {read.genre} seed {read.seed} reached {DONE} without a brief, a plan with its final "
         f"cadence (the phases end where it starts) and a scoring")
-    spin = spin_segments(phases=_phase_spans(home_key=brief.home_key,
-                                             body_end=plan.total_bars - plan.cadences[-1].bars),
+    body_end = plan.total_bars - plan.cadences[-1].bars
+    spin = spin_segments(phases=_phase_spans(home_key=brief.home_key, body_end=body_end,
+                                             turns=_phase_turns(body_end=body_end)),
                          figurations=plan.figurations)
     layout = voice_layout.from_scoring(scoring=scoring)
     bass = [spec for spec in spin if not span_roles(spec=spec, layout=layout).fig_is_upper]
