@@ -11,8 +11,8 @@
   under the operator's delegation, and the (v) hard stop was given an operational test; both are stated in §10 S0
   and copied into the registration. Two statements here were stale and are corrected: only the figuration
   chain can refuse a register plan (since `59cfc1a03`), and 21 code cites had drifted. Outcome and definitions:
-  §10 S0, *S0 N=2 census*. **Next:** P4's baseline hearings (census (i)'s referent row reads *pending P4*),
-  then S1.0.
+  §10 S0, *S0 N=2 census*. P4 is recorded as heard: the operator approved its baselines on 2026-09-18 for
+  prelude 1-5 (§10 P4). **Next:** the part of P4 still owed, the prelude hearing of seeds 8/15/23, then S1.0.
 - **Revision 8 (2026-09-21). The PREDICTIONS left the code too (finding #0524), byte-neutrally.** The
   2026-09-18 ruling moved which movements a measurement reads; it did not move what the design PREDICTED,
   and the bands below were still python tables whose own comment said *"nothing but the design edits this
@@ -1683,7 +1683,7 @@ Each stage ends in ONE confirming action with its prediction written first. A fa
 - **P1. DONE:** rebased onto `7f1345eb`.
 - **P2. DONE:** merged as `975e5b9e` (Q2). It changed metres, finals, the surface filter, tempo and the three genre files S1 edits.
 - **P3. RULED 2026-09-17 (§9 ruling 6): the pre-P2 folders are audio-only records.** Every pre-P2 prelude and toccata folder, preludes4 included, re-composes in a different metre and close, so `tools/publish_folder.py` refuses it; none is re-published, and no S1 claim rests on one. P3 no longer blocks the first one-path merge.
-- **P4.** Baseline hearings per Q2 before the toccata_prelude and prelude_arch gates, **plus the prelude baseline hearing of master's current set** (seeds 1-5 and 8/15/23 as they compose now). By P3's ruling that hearing **is the referent**: census (i), census (iv), S1.3's refusal stop and the S1.6 whole-set gate are judged against it (§5.5). Every P4 and S1 Bob brief names the known faults: #0415 (prelude AND toccata), #0404, #0407 (closes), #0399. #0425 was on that list and is FIXED (2026-09-21).
+- **P4.** Baseline hearings per Q2 before the toccata_prelude and prelude_arch gates, **plus the prelude baseline hearing of master's current set** (seeds 1-5 and 8/15/23 as they compose now). By P3's ruling that hearing **is the referent**: census (i), census (iv), S1.3's refusal stop and the S1.6 whole-set gate are judged against it (§5.5). Every P4 and S1 Bob brief names the known faults: #0415 (prelude AND toccata), #0404, #0407 (closes), #0399. #0425 was on that list and is FIXED (2026-09-21). **Heard and approved on 2026-09-18** (the operator: *"all approved"*): prelude 1-5, toccata_prelude 2-5 and prelude_arch 1004/1007/1000/1021, composed on master on 2026-09-17. Toccata 1 was left out for its close's 12 range errors (#0482). The delivery folder, `d:\downloads\serenda\baseline_2026-09-17`, has since been cleared, and this line is the record. **Still owed:** prelude seeds 8/15/23, which were not in that hearing.
 - **P5.** Q1-Q4 RULED 2026-09-17, and the six S0 rulings taken the same day (§9). What is still open there ("Still open after these rulings") blocks nothing before S2.
 
 ### S0: measurement and census (tools/ and data/mined only; no src edits; calls HEAD production functions)
@@ -1728,14 +1728,17 @@ under the operator's delegation, 2026-09-23, and each is a `definitions` token i
 - **R8, (vi)'s seat set** (`dp_candidates`, `render_set`): both columns are staged. The move flag reads the DP
   candidate set that S1.1a's DP chooses among.
 - **R9, (viii)'s tie-break:** keep the base set, and add the lowest seed carrying each missing property.
-- **R10, (i)'s referent:** P4 is not heard, so the registration carries `p4_approved: null`. That row's verdict
-  reads *pending P4*, and the census could run before P4.
+- **R10, (i)'s referent:** the build plan found no record of the P4 hearing and proposed `p4_approved: null`
+  (*pending P4*). The hearing had been made. The operator approved the baseline on 2026-09-18 for seeds 1-5 (§10
+  P4), so the registration carries `p4_approved: [1, 2, 3, 4, 5]`. 8/15/23 are referent seeds that no hearing has
+  approved yet.
 
 **S0 N=2 census, outcome** (82 plans, 78 planned, 4 refused; every number from the staged artefacts):
 - **(i) seat clearance, IN BAND.** Re-octave is .004 of the DP-seated spun windows: 4 of 909 over prelude and
   toccata_prelude: 3 on prelude 24 (bars 10-12, each the second window of a split bar) and 1 on toccata_prelude 7
   (bar 10, its first window). Relaxations are 0 on seeds 1-5 and 8/15/23, and 0 anywhere. None of the 3,861
-  self-check applications failed. The P4 half of the relaxation stop is *pending P4*. Three of the four
+  self-check applications failed. The P4 half of the relaxation stop is clear: 0 relaxations on the approved
+  seeds 1-5. Three of the four
   re-octaves exist only under R3's comparator, HEAD's at-or-below rule for a bass-led support: at each, the seat
   nearest the target already clears and HEAD takes it. A nearest-only comparator gives 1 of 909. The verdict holds
   either way.

@@ -225,7 +225,8 @@ def check_every_staged_registration_loads_through_its_own_tool() -> None:
     cnp.check_population(plans, load_plan_population(cnp.DEFAULT_TOPIC), where="live population")
     assert set(plans.bands) == set(cnp.BANDS) and set(plans.no_prior) == set(cnp.NO_PRIOR_KEYS)
     assert plans.trade_referent["q10"] <= plans.trade_referent["median"] <= plans.trade_referent["q90"]
-    assert plans.p4_approved is None, "P4 is unheard (R10): its referent row reads 'pending P4' until it is"
+    assert plans.p4_approved is None or set(plans.p4_approved) <= set(plans.referent_seeds), (
+        "P4 approves referent seeds, or is null until the hearing is made (R10)")
 
     assert sorted(sq.preregistered(sq.TOPIC)) == ["E1", "E2", "E3", "E4", "E5"]
     prior = fc.prior_sec_3_4()

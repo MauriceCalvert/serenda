@@ -14,8 +14,9 @@
 # each taken at its recommended default under the operator's delegation 2026-09-23), plus the operational form
 # of the (v) hard stop; the census refuses a token it does not implement. `trade_clock_referent` is the NUMERIC
 # form of `design_values.bach_per_piece_change`, the one quoted value the (v) stop compares against.
-# `referent.p4_approved: null` = the P4 prelude baseline hearing has not happened (build plan R10); the
-# referent-seed relaxation row then reads "pending P4", and the census may run before P4.
+# `referent.p4_approved` = the referent seeds the P4 prelude baseline hearing APPROVED (null would mean not heard
+# yet; the row then reads "pending P4"). The operator approved that baseline on 2026-09-18 for seeds 1-5
+# (prelude_voices.md sec 10 P4); 8/15/23 were not in it, so they are referent seeds but not approved ones.
 schema: nvoice_plan_census_preregistration
 version: 1
 voices: 2
@@ -23,7 +24,7 @@ source_bands: sec 10 S0 N=2 census (INFERENCE), prelude_voices.md:1742-1746
 referent:
   genre: prelude
   seeds: [1, 2, 3, 4, 5, 8, 15, 23]
-  p4_approved: null
+  p4_approved: [1, 2, 3, 4, 5]
 bands:
   reoctave_share:
     low: null

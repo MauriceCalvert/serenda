@@ -79,7 +79,9 @@ def check_a_temp_copy_of_the_live_registration_reads(tmp_path: Path) -> None:
     reg = cnp.registration(_topic(tmp_path))
     live = _live()
     assert reg.referent_genre == live["referent"]["genre"] and list(reg.referent_seeds) == live["referent"]["seeds"]
-    assert reg.p4_approved is None and set(reg.bands) == set(cnp.BANDS) and len(reg.sha256) == 64
+    approved = live["referent"]["p4_approved"]
+    assert reg.p4_approved == (None if approved is None else tuple(approved))
+    assert set(reg.bands) == set(cnp.BANDS) and len(reg.sha256) == 64
     assert reg.trade_referent == {q: live["trade_clock_referent"][q] for q in ("q10", "median", "q90")}
 
 
@@ -195,7 +197,7 @@ def check_a_refused_arch_seed_leaves_the_octave_move_band_unmeasured(tmp_path: P
 
 
 def check_a_relaxation_on_a_p4_approved_seed_goes_to_the_operator(tmp_path: Path) -> None:
-    reg = cnp.registration(_topic(tmp_path))
+    reg = cnp.registration(_topic(tmp_path, _set("referent.p4_approved", None)))
     first, second = reg.referent_seeds[:2]
     row = cnp.predictions(reg, _summaries(reg, relaxed={first: 2}), STOP)[1]
     assert (row["value"], row["verdict"], row["p4"]["verdict"]) == (2, pre.OUT_OF_BAND, cnp.P4_PENDING)

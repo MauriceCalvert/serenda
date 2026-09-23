@@ -27,9 +27,14 @@ rows:
   relaxed_seeds: []
   missing: []
   p4:
-    approved: null
-    relaxed_on_approved: null
-    verdict: pending P4
+    approved:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    relaxed_on_approved: []
+    verdict: clear
 - kind: band
   name: arch_octave_moves_per_seed
   as_written: at least one octave move per prelude_arch seed with a bass-led SPIN segment
