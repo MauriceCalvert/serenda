@@ -3,8 +3,9 @@
 Accumulated `RawVoices` are spelled ONCE per span (both voices coordinated, A007), range-guarded
 (L003), and passed through the falsifiable detectors (find_pair_parallels within-span; the
 walking-bass stall guard). Detected faults are LOGGED and generation continues (D010/D012/D015:
-a musical fault never aborts) -- the piece_checker gate is the whole-body backstop. The drone
-holder is exempt from the walking-bass stall guard (a held pedal is a pedal by design, R015 amended).
+a musical fault never aborts) -- the piece_checker gate is the whole-body backstop. The stall guard
+judges only the bars whose PLANNED holder walks (`holder_by_bar`, S1.0 C6): a drone bar is exempt (a
+held pedal is a pedal by design, R015 amended), and so is a bar that sounds only the pedal pitch.
 """
 from __future__ import annotations
 
@@ -64,7 +65,7 @@ def _keyed(
 
 def emit_span(
     *, raw: RawVoices, harmonic_grid: HarmonicGrid, scoring: Scoring, spec: FigurationSpec,
-    bar_length: Fraction, runner_voice: int, holder_voice: int, drone_holder: bool,
+    bar_length: Fraction, runner_voice: int, holder_voice: int, walk_bars: tuple[int, ...], pedal_pitch: int,
 ) -> list[Note]:
     """Spell + range-guard + detect (log) the accumulated span; return the spelled Notes."""
     notes = _keyed(
@@ -76,7 +77,7 @@ def emit_span(
     holder = [n for n in notes if n.voice == holder_voice]
     for fault in find_pair_parallels(runner, holder, runner_voice, holder_voice):
         _LOG.warning("realizer within-span parallel at onset %s: %s", fault.onset, fault.detail)
-    if not drone_holder:
-        for message in bass_rhythm_faults(notes, spec, bar_length):
-            _LOG.warning("realizer span stall (bars %s-%s): %s", spec.start_bar, last_bar, message)
+    for message in bass_rhythm_faults(notes=notes, bars=walk_bars, bar_length=bar_length,
+                                      holder_voice=holder_voice, pedal_pitch=pedal_pitch):
+        _LOG.warning("realizer span stall (bars %s-%s): %s", spec.start_bar, last_bar, message)
     return notes

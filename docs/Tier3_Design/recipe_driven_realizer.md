@@ -162,8 +162,8 @@ Each parked item carries an escalation reference.
   │        MinedFigureRecipe]  (devices/rules from base; figures OVERLAID by mine; merge asserts) │
   │ device_isa.realise_device(...) ───────────────────────────► list[FigurationSpec]        │
   │ realize_plan.build_resolved_plan(blocks, recipes, brief) ─► ResolvedPlan                │
-  │       (SpanRecipe per span: figure_bars[Euclid spread of expands] + phrase_index/segment/  │
-  │        span_start_bar/base_subdivision[from brief])                                       │
+  │       (SpanRecipe per span: figure_bars[Euclid spread of expands] + phrase_index/         │
+  │        base_subdivision[from brief])                                                      │
   │ plan_cadences(...) ───────────────────────────────────────► list[CadenceSpec] (final PAC)│
   │ plan_harmonic_grid(...) ──────────────────────────────────► HarmonicGrid                │
   └───────────────────────────────────────────────────────────────────────────────────────┘
@@ -346,9 +346,10 @@ class SpanRecipe:
     start_bar: int                                  # == FigurationSpec.start_bar (the join key)
     figure_bars: tuple[str, ...]                      # one figure name per bar; len == spec.bars
     phrase_index: int
-    segment: int
-    span_start_bar: int                             # for the cross-span phase base (determinism)
     base_subdivision: int                           # from brief (§6.4); NOT a corpus read
+# As built (S1.0 C6, prelude_voices.md): `segment` and `span_start_bar` were removed -- always 0 and the
+# span's own start bar, they are stated once by `realize_plan.span_locus`, the Locus the render and the
+# texture planner's `holder_by_bar` both draw at.
 
 @dataclass(frozen=True)
 class ResolvedPlan:
@@ -793,7 +794,10 @@ built — so nothing "renders wrong" in v1; the genre simply stays legacy). Esca
 ### 7.7 Post-render guard (D010 detect)
 
 `figuration.figuration_checker.figuration_bass_rhythm_faults(notes, spec, bar_length) -> list[str]`
-after each span (a falsifiable stall detector shipping with reject fixtures). It complements the
+after each span (a falsifiable stall detector shipping with reject fixtures). As built:
+`emission.bass_rhythm.bass_rhythm_faults(*, notes, bars, bar_length, holder_voice, pedal_pitch)`, the holder
+voice the caller's (S1.0 C6); `emit_span` runs it over the bars whose planned holder walks, and a bar sounding
+nothing but the pedal pitch is exempt. It complements the
 pre-emit `assert_run_realizes` (§4.8): the contract prevents the class at construction, the guard
 detects any that slipped.
 

@@ -17,7 +17,7 @@ from common.constants_texture import (
     SEAT_MATERIALS,
     SEAT_ROLES,
 )
-from common.domain_span_texture import OwnerSchedule, OwnerTurn, SeatRole, SpanTexture, of_bars
+from common.domain_span_texture import OwnerSchedule, OwnerTurn, SeatRole, SpanTexture, of_bars, seated_texture
 
 _S: str = "soprano"
 _B: str = "bass"
@@ -107,8 +107,42 @@ def check_every_principal_row_builds_a_valid_texture() -> None:
         "spun_dialogue", "spun_gesture", "spun_suspension", "spun_parallel", "spun_leapbass", "pedal"}
     for family, (role, material, strike) in PRINCIPAL_BY_FAMILY.items():
         principal = SeatRole(voice=1, role=role, klass="principal", material=material, cause="spin")
-        texture = SpanTexture(seats=(_runner(0), principal), principal_family=family, strike_rule=strike)
+        pedal = family == "pedal"
+        texture = SpanTexture(seats=(_runner(0), principal), principal_family=family, strike_rule=strike,
+                              holder_by_bar=("walk",) if pedal else (), phrase_index=0 if pedal else None,
+                              drawn_at_bar=1 if pedal else None)
         assert (texture.runner, texture.principal, texture.principal_family) == (0, 1, family)
+
+
+def check_seated_texture_seats_the_runner_and_the_familys_principal_in_voice_order() -> None:
+    """A bass runner (v1) under a leaping-bass principal (v0): the seats come out in voice order, the principal
+    carrying its family's row, both the turn's cause (S1.0 C6: the one construction)."""
+    assert seated_texture(runner_voice=1, principal_voice=0, family="spun_leapbass", cause=_SWAP) == SpanTexture(
+        seats=(SeatRole(voice=0, role="C", klass="principal", material="leap", cause=_SWAP),
+               SeatRole(voice=1, role="R", klass="runner", material="figure", cause=_SWAP)),
+        principal_family="spun_leapbass", strike_rule="every_beat")
+
+
+def check_seated_texture_carries_a_pedal_spans_holders() -> None:
+    texture = seated_texture(runner_voice=0, principal_voice=1, family="pedal", cause="pedal",
+                             holder_by_bar=("walk", "drone"), phrase_index=3, drawn_at_bar=9)
+    assert (texture.holder_by_bar, texture.phrase_index, texture.drawn_at_bar, texture.strike_rule) == (
+        ("walk", "drone"), 3, 9, "holder_class_per_bar")
+
+
+def check_seated_texture_refuses_a_family_with_no_row() -> None:
+    with pytest.raises(AssertionError, match=re.escape("figure family 'spun_arpeggio' has no principal row")):
+        seated_texture(runner_voice=0, principal_voice=1, family="spun_arpeggio", cause=_SWAP)
+
+
+def check_a_pedal_texture_must_carry_its_holders_and_no_other_may() -> None:
+    """REJECT both halves of the pedal invariant (S1.0 C6): a pedal texture with no holder per bar, and a
+    spun texture carrying one."""
+    with pytest.raises(AssertionError, match="a PEDAL span texture carries its holder per bar"):
+        seated_texture(runner_voice=0, principal_voice=1, family="pedal", cause="pedal")
+    with pytest.raises(AssertionError, match="a PEDAL span texture carries its holder per bar"):
+        seated_texture(runner_voice=0, principal_voice=1, family="spun_gesture", cause=_SWAP,
+                       holder_by_bar=("walk",), phrase_index=0, drawn_at_bar=1)
 
 
 def check_seats_out_of_voice_order_are_refused() -> None:

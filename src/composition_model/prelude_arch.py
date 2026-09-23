@@ -371,7 +371,7 @@ class PreludeArchModel(CompositionModel):
         owners: OwnerSchedule = _phase_owners(turns=turns)
         spans = plan_texture(figurations=stamp_peer_grammar(
             spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars,
-        ), owners=owners, scoring=scoring)
+        ), owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision)
         _trace_turns(spans=spans, owners=owners, tracer=tracer)
         return PlanSpans(
             entries=[], episodes=[], figurations=spans, harmonic_grid=harmonic_grid,

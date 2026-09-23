@@ -14,38 +14,29 @@ S1.5a  A spun span (one carrying a `spun_cell`) starting at bar s is INSIDE A TE
        names beside the develop cuts, and on the toccata every tenure-internal first strike. `suspension_span`
        marks a start in the V/V upgrade's family (`SEQUENCE_APPLIED_FAMILY`), where S1.5a "may now LEAN".
 S1.5b  A span with no `spun_cell` whose bar start-1 is spun: the first pedal bar after a spun span. Its
-       `holder_class` is the companion the render draws for that bar, exactly as `realize_span._realize_bar`
-       draws it -- the span's pinned `companion`, else `draw_companion` at the span's Locus, ordinal 0 -- over
-       the VM `ResolvedPlan` the model's own render builds (`device_schedule_vm_route.resolved_plan`, which both
-       Forms' render reaches since S1.0 C1). prelude_arch's GATHER entry bar is such a bar, so the rule lists it;
-       no phase is named here.
+       `holder_class` is the companion the render sounds on that bar, read off the PLAN: the span's planned
+       `texture.holder_by_bar[0]` (S1.0 C6), which the texture planner draws with the render's own pick
+       (`draw_companion` at the span's Locus, ordinal 0) and the render reads, asserting its phrase index.
+       The pin `FigurationSpec.companion` retired with no producer (RQ7), and with it the `pinned` column.
+       prelude_arch's GATHER entry bar is such a bar, so the rule lists it; no phase is named here.
 
 One Item writes both lists: every row carries `kind` (s1_5a | s1_5b), the artefact's rows ARE the two lists, and
 `summarise` counts them. A plan the engine refused composes nothing, so it has no candidates ([]).
 
-PRIVATE CROSS-MODULE READ, into src/ this S0 stage may not edit (promotion owed, with the exact site):
-`realizer.realize_span._build_span_ctx` (the span's Locus, built as the render builds it, never restated). The
-arch's own `_resolved_plan`, the second such read, was retired by S1.0 C1: both Forms now render through the one
-public `resolved_plan`.
+No private cross-module read remains: S1.0 C1 retired the arch's `_resolved_plan`, and C6 the render's
+`_build_span_ctx` (the Locus) together with the per-Form VM route this item built to reach it -- the holder is
+planned now, so the plan states it.
 """
 from __future__ import annotations
 
 from collections import Counter
-from typing import Callable, Mapping, Sequence
+from typing import Mapping, Sequence
 
 from common import voice_layout
-from common.domain import FigurationSpec, FormalPlan, HarmonicGrid, ResolvedBrief, Scoring
-from composition_model.base import CompositionModel
-from composition_model.device_schedule_model import DeviceScheduleModel
+from common.domain import FigurationSpec, Scoring
 from composition_model.device_schedule_texture import SEQUENCE_APPLIED_FAMILY
-from composition_model.device_schedule_vm_route import resolved_plan
-from composition_model.prelude_arch import PreludeArchModel
 from nvoice_plan_read import DONE, Item, PlanRead, tally
-from realizer.realize_companion_draw import draw_companion
-from realizer.realize_plan import STATE_SUBJECT, ResolvedPlan
-from realizer.realize_span import _build_span_ctx
 from register.span_frame import span_roles
-from theory.metre import bar_length
 
 ARTEFACT = "s1_5_candidates.yaml"
 KIND_A, KIND_B = "s1_5a", "s1_5b"
@@ -53,12 +44,6 @@ KINDS = (KIND_A, KIND_B)
 # (cause token, the FigurationSpec field whose change it names), in the order a row lists them.
 CAUSES = (("key_seam", "from_key"), ("develop", "spun_develop"), ("cell", "spun_cell"), ("family", "figure_family"))
 BLOCK_SEAM = "block_seam"      # no listed field changed: the seam is the tiling's (a spine sub-block or device seam)
-Route = Callable[[CompositionModel, ResolvedBrief, FormalPlan], ResolvedPlan]
-# The VM plan each span-tiled Form's render builds, keyed by the model's exact type (no genre literal).
-ROUTES: dict[type, Route] = {
-    DeviceScheduleModel: lambda model, brief, plan: resolved_plan(brief=brief, plan=plan),
-    PreludeArchModel: lambda model, brief, plan: resolved_plan(brief=brief, plan=plan),
-}
 
 
 def spun_by_bar(figurations: Sequence[FigurationSpec]) -> dict[int, FigurationSpec]:
@@ -93,33 +78,19 @@ def pedal_after_spun(figurations: Sequence[FigurationSpec]) -> list[tuple[Figura
             if spec.spun_cell is None and spec.start_bar - 1 in spun]
 
 
-def holder_rows(*, pairs: Sequence[tuple[FigurationSpec, FigurationSpec]], resolved: ResolvedPlan,
-                scoring: Scoring, metre: tuple[int, int], harmonic_grid: HarmonicGrid) -> list[dict[str, object]]:
-    """S1.5b: the companion each first pedal bar draws, as `realize_span._realize_bar` draws its bar 0."""
+def holder_rows(*, pairs: Sequence[tuple[FigurationSpec, FigurationSpec]]) -> list[dict[str, object]]:
+    """S1.5b: the holder class each first pedal bar carries -- its planned `texture.holder_by_bar[0]`, which the
+    render reads (S1.0 C6). A pedal span with no planned holder is refused: its render would refuse it too."""
     out: list[dict[str, object]] = []
     for spec, prev in pairs:
-        recipe = resolved.span_recipes.get(spec.start_bar)
-        assert recipe is not None, (
+        texture = spec.texture
+        assert texture is not None and texture.holder_by_bar, (
             f"plan_census_candidates: the pedal span at bar {spec.start_bar} (figure_family {spec.figure_family!r}) "
-            f"has no SpanRecipe in the resolved VM plan, so its render refuses it (span_render_loop.render_spans) -- fix the plan")
-        assert recipe.figure_bars[0] != STATE_SUBJECT, (
-            f"plan_census_candidates: the span at bar {spec.start_bar} carries no spun cell, yet its recipe delegates "
-            f"it to the spun engine ({STATE_SUBJECT}), which asserts the cell -- a planner fault, not a pedal span")
-        ctx = _build_span_ctx(spec=spec, resolved=resolved, scoring=scoring, bar_length=bar_length(metre=metre),
-                              metre=metre, harmonic_grid=harmonic_grid)
+            f"carries no planned holder per bar, so its render refuses it (realize_span) -- a spun-path Form "
+            f"plans every span's texture (planner.texture_plan); fix the plan")
         out.append({"kind": KIND_B, "pedal_start": spec.start_bar, "prev_spun_start": prev.start_bar,
-                    "holder_class": spec.companion or draw_companion(locus=ctx.locus, ordinal=0),
-                    "pinned": spec.companion is not None})
+                    "holder_class": texture.holder_by_bar[0]})
     return out
-
-
-def route_of(*, model: CompositionModel | None, brief: ResolvedBrief, plan: FormalPlan, where: str) -> ResolvedPlan:
-    """The VM ResolvedPlan this plan's render builds; a Form with no route here is refused, never skipped."""
-    route = ROUTES.get(type(model))
-    assert route is not None and model is not None, (
-        f"plan_census_candidates: {where} is a {type(model).__name__} plan with a pedal span after a spun one, and "
-        f"no VM route resolves it here (known: {sorted(t.__name__ for t in ROUTES)})")
-    return route(model, brief, plan)
 
 
 def measure(read: PlanRead) -> list[dict[str, object]]:
@@ -128,17 +99,14 @@ def measure(read: PlanRead) -> list[dict[str, object]]:
         return []
     assert read.brief is not None and read.plan is not None and read.scoring is not None, (
         f"plan_census_candidates: {read.genre} seed {read.seed} reached {DONE} without a brief, plan and scoring")
-    plan, where = read.plan, f"{read.genre} seed {read.seed}"
-    rows, pairs = tenure_starts(figurations=plan.figurations, scoring=read.scoring), pedal_after_spun(plan.figurations)
-    if pairs:
-        resolved = route_of(model=read.model, brief=read.brief, plan=plan, where=where)
-        rows += holder_rows(pairs=pairs, resolved=resolved, scoring=read.scoring, metre=read.brief.metre,
-                            harmonic_grid=plan.harmonic_grid)
+    plan = read.plan
+    rows = tenure_starts(figurations=plan.figurations, scoring=read.scoring)
+    rows += holder_rows(pairs=pedal_after_spun(plan.figurations))
     return [{"kind": row["kind"], "genre": read.genre, "seed": read.seed, **row} for row in rows]
 
 
 def summarise(rows: Sequence[Mapping[str, object]]) -> dict[str, object]:
-    """The counts per genre, cause, class and pin. The two lists are the artefact's ROWS (each row carries its
+    """The counts per genre, cause and class. The two lists are the artefact's ROWS (each row carries its
     `kind`), which the census CLI writes beside this summary, so they are not repeated here."""
     unknown = sorted({str(r["kind"]) for r in rows} - set(KINDS))
     assert not unknown, f"plan_census_candidates: rows of unknown kind {unknown}; the kinds are {KINDS}"
@@ -150,8 +118,7 @@ def summarise(rows: Sequence[Mapping[str, object]]) -> dict[str, object]:
                             for kind in KINDS},
         "s1_5a_causes": tally([c for r in a for c in r["cause"]]),
         "s1_5a_suspension_spans": tally([r["genre"] for r in a if r["suspension_span"]]),
-        "s1_5b_holder_classes": tally([r["holder_class"] for r in b]),
-        "s1_5b_pinned": sum(bool(r["pinned"]) for r in b)}}
+        "s1_5b_holder_classes": tally([r["holder_class"] for r in b])}}
 
 
 ITEMS: tuple[Item, ...] = (Item(artefact=ARTEFACT, measure=measure, summarise=summarise),)

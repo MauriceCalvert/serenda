@@ -23,7 +23,8 @@ direction the layering law enforces.
   bass, `PlanBass`, and the planned bass anchor of each bar, `BassAnchor` -- `FormalPlan.bass`).
   `domain_span_texture.py` holds a spun-path Form's planned texture: the `OwnerSchedule` (who owns
   the figure in every body bar, and why -- `FormalPlan.owner_schedule`) and each span's `SpanTexture`
-  (its seats' roles and materials -- `FigurationSpec.texture`).
+  (its seats' roles and materials -- `FigurationSpec.texture`; a pedal span's holder per bar, which the
+  render reads), built by `seated_texture`.
   `domain_texture_preset.py` holds the genre's texture PRESET (`texture:`; the tenure law's clock and
   where each value's home is), loaded by `planner/texture_preset_load.py`; `artefact_gates.py` holds the
   exact-key and population-floor gates every loaded artefact passes.

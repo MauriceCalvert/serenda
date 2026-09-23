@@ -1,7 +1,10 @@
 """The companion dispatch seam -- {drone | follower | walk | tacet} (line_engine_socket.md S2/S10.2).
 
-The holder was a hardcoded `drone_bar` call in `realize_span._realize_bar`; that call site now draws
-or pins a companion name and dispatches it here through `companion_of` (corrected 2026-09-15). This
+The holder was a hardcoded `drone_bar` call in `realize_span._realize_bar`; that call site now reads
+the PLANNED holder class of its bar (`texture.holder_by_bar`, drawn by the texture planner, S1.0 C6) and
+dispatches it here through `companion_of`. `root_kick` and `tacet` lost their one producer, the pin
+`FigurationSpec.companion`, at C6; they stay bound as the seam's vocabulary (line_engine_socket.md S2), kept
+capabilities with no producer like the four FigurationSpec fields of 2026-09-15. This
 table is the seam mirroring `realize_figure`'s `_REALIZERS` for
 the runner side (A001/A002: one engine, per-companion behaviour is data). Each companion is a pure
 `Companion = Callable[[CompanionCtx], list[RawNote]]`, figure-check EXEMPT (S4): a held sub-bar
@@ -13,6 +16,7 @@ from typing import Callable
 
 from realizer.realize_companion import drone_bar, root_kick_bar
 from realizer.realize_companion_ctx import CompanionCtx
+from realizer.realize_companion_draw import HOLDER_DRONE, HOLDER_WALK
 from realizer.realize_context import RawNote
 from realizer.realize_degree import degree_in_key
 from realizer.realize_follower import echo_follower
@@ -74,9 +78,9 @@ def root_kick(ctx: CompanionCtx) -> list[RawNote]:
 
 
 _COMPANIONS: dict[str, Companion] = {
-    "drone": drone,
+    HOLDER_DRONE: drone,
     "follower": echo_follower,
-    "walk": walk_companion,
+    HOLDER_WALK: walk_companion,
     "tacet": tacet,
     "root_kick": root_kick,
 }

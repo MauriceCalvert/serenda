@@ -13,7 +13,7 @@ import logging
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
+from common.domain import FigurationSpec, HarmonicGrid, HarmonicSlot, Note, Scoring
 from emission.emit import RawVoices
 from register.skeleton import key_pos_midi, pedal_midi
 from common import voice_layout
@@ -25,19 +25,19 @@ from realizer.realize_broken_chord import arpeggio_summit_offset, cadence_arch
 from realizer.realize_subject import subject_span
 from realizer.realize_carrier import CarrierToken, fresh_token
 from realizer.realize_companion_ctx import CompanionCtx
-from realizer.realize_companion_draw import draw_companion
+from realizer.realize_companion_draw import HOLDER_DRONE, HOLDER_WALK
 from realizer.realize_companion_table import companion_of
 from realizer.realize_roles import LineRoles
 
-# Each companion's declared intensity (the closed set in realize_companion_ctx): the walk
-# TILES its window with a moving chord tone, the drone re-strikes a fixed pitch.
-_COMPANION_INTENSITY: dict[str, str] = {
-    "walk": "moving", "drone": "drone", "root_kick": "sparse", "tacet": "tacet"}
-from realizer.realize_context import Locus, RealizeCtx, RealizeRoles
+# Each holder class's declared intensity (the closed set in realize_companion_ctx): the walk TILES
+# its window with a moving chord tone, the drone re-strikes a fixed pitch. These are the classes a plan
+# can name (`planned_holders`); `root_kick` and `tacet` lost their one producer, the pin, at S1.0 C6.
+_COMPANION_INTENSITY: dict[str, str] = {HOLDER_WALK: "moving", HOLDER_DRONE: "drone"}
+from realizer.realize_context import Locus, RawNote, RealizeCtx, RealizeRoles
 from realizer.realize_contract import assert_run_realizes
 from realizer.realize_emit import emit_span
 from realizer.realize_pack import pack_runs
-from realizer.realize_plan import STATE_SUBJECT, ResolvedPlan, SpanRecipe
+from realizer.realize_plan import STATE_SUBJECT, ResolvedPlan, SpanRecipe, span_locus
 from realizer.realize_recipe import MinedFigureRecipe
 from realizer.realize_seam import SpanCarry, empty_carry, next_carry, seam_faults
 from realizer.realize_spun_delegate import spun_span_notes
@@ -45,11 +45,6 @@ from realizer.spun_carry import SpunCarry
 from realizer.realize_table import realize_figure
 
 _LOG = logging.getLogger(__name__)
-
-
-def _is_minor(key: str) -> bool:
-    """A minor key is a lowercase root + 'm' (CLAUDE.md notation). Inert in v1 (S2.3)."""
-    return key.endswith("m")
 
 
 @dataclass(frozen=True)
@@ -66,6 +61,7 @@ class _SpanCtx:
     locus: Locus
     recipes: dict[str, MinedFigureRecipe]
     pedal_pitch: int
+    holders: tuple[str, ...]            # the planned holder class per bar (texture.holder_by_bar, C6)
 
 
 def _build_span_ctx(
@@ -74,6 +70,13 @@ def _build_span_ctx(
 ) -> _SpanCtx:
     """Resolve the span's register roles, drone pitch and position axes once."""
     sr = resolved.span_recipes[spec.start_bar]
+    texture = spec.texture
+    assert texture is not None and (texture.phrase_index, texture.drawn_at_bar) == (
+        sr.phrase_index, spec.start_bar) and len(texture.holder_by_bar) == spec.bars, (
+        f"the pedal span at bar {spec.start_bar} must carry its planned holder per bar, drawn at the render's "
+        f"phrase index {sr.phrase_index} and start bar {spec.start_bar}: texture {texture!r}. A span list that "
+        f"changed between plan and render (a span inserted, split, moved or reordered after plan_texture) "
+        f"re-indexes every later span")
     roles = span_roles(
         spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
     runner_inst = scoring.assignments[roles.fig_voice]
@@ -87,14 +90,11 @@ def _build_span_ctx(
         key=spec.from_key, degree=spec.pedal_degree, target_midi=roles.walk_target,
         inst_low=holder_inst.sounding_low, inst_high=holder_inst.sounding_high,
     )
-    locus = Locus(
-        phrase_index=sr.phrase_index, segment=sr.segment, span_start_bar=sr.span_start_bar,
-        base_subdivision=sr.base_subdivision, is_minor=_is_minor(spec.from_key),
-    )
+    locus = span_locus(spec=spec, phrase_index=sr.phrase_index, base_subdivision=sr.base_subdivision)
     return _SpanCtx(
         spec=spec, recipe_bars=sr, scoring=scoring, bar_length=bar_length, metre=metre,
         harmonic_grid=harmonic_grid, roles=roles, realize_roles=realize_roles, locus=locus,
-        recipes=resolved.recipes, pedal_pitch=pedal_pitch,
+        recipes=resolved.recipes, pedal_pitch=pedal_pitch, holders=texture.holder_by_bar,
     )
 
 
@@ -144,11 +144,9 @@ def _realize_bar(*, sc: _SpanCtx, bar: int, bar_idx: int, run_ordinal: int,
     # WHICH companion is drawn from the mined 93/7 split (realize_companion_draw, cited to
     # planner_authority_measurements.md S9). Deterministic: a Dist walked by stream_index,
     # never RNG (A005).
-    # A span may PIN its companion (`spec.companion`; the excised rondo perpetuo pinned `tacet`,
-    # and no producer sets one today, corrected 2026-09-15); otherwise
-    # WHICH companion is drawn from the mined 93/7 split. A pin overrides the draw so a genre that
-    # needs a specific bass (the moving root) is not left to the pedal split.
-    name = sc.spec.companion or draw_companion(locus=sc.locus, ordinal=bar_idx)
+    # Since S1.0 C6 the PLANNER draws it (`texture.holder_by_bar`, the same pick at the same Locus
+    # index) and the render reads the plan; the pin `spec.companion` retired with no producer (RQ7).
+    name = sc.holders[bar_idx]
     holder_bar = companion_of(name)(_companion_ctx(
         sc=sc, slot=slot, bar_start=bar_start, bar_end=bar_end, runner_bar=runner_bar,
         token=token, intensity=_COMPANION_INTENSITY[name],
@@ -217,7 +215,8 @@ def realize_span(
         run_ordinal += n_runs
     notes = emit_span(
         raw=raw, harmonic_grid=harmonic_grid, scoring=scoring, spec=spec, bar_length=bar_length,
-        runner_voice=sc.roles.fig_voice, holder_voice=sc.roles.walk_voice, drone_holder=True,
+        runner_voice=sc.roles.fig_voice, holder_voice=sc.roles.walk_voice, pedal_pitch=sc.pedal_pitch,
+        walk_bars=tuple(spec.start_bar + i for i, h in enumerate(sc.holders) if h != HOLDER_DRONE),
     )
     for fault in seam_faults(
         notes=notes, carry=carry, runner_voice=sc.roles.fig_voice, holder_voice=sc.roles.walk_voice,

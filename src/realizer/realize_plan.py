@@ -19,6 +19,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from common.domain import FigurationSpec
+from realizer.realize_context import Locus
 from realizer.realize_recipe import MinedFigureRecipe
 
 _VM_PEDAL_FAMILY: str = "pedal"        # the gather span device_isa stamps (figure_family)
@@ -37,8 +38,6 @@ class SpanRecipe:
     start_bar: int                      # == FigurationSpec.start_bar (the join key)
     figure_bars: tuple[str, ...]          # one figure name per bar; len == spec.bars
     phrase_index: int                   # V001 span-stable position axis (cross-span variation)
-    segment: int
-    span_start_bar: int                 # the cross-span phase base (determinism)
     base_subdivision: int               # the genre grain (condition_currency, S6.4)
 
 
@@ -63,18 +62,34 @@ def vm_figure_bars(*, spec: FigurationSpec) -> "tuple[str, ...] | None":
     return None
 
 
+def phrase_indices(*, figurations: "tuple[FigurationSpec, ...] | list[FigurationSpec]") -> dict[int, int]:
+    """start bar -> the span's PHRASE INDEX: its position among ALL the plan's figurations in bar order (the
+    V001 span-stable axis), VM-eligible or not. One rule, read by `build_resolved_plan` and by the texture
+    planner, whose `holder_by_bar` the render then checks against it (S1.0 C6)."""
+    return {spec.start_bar: idx for idx, spec in enumerate(sorted(figurations, key=lambda f: f.start_bar))}
+
+
+def span_locus(*, spec: FigurationSpec, phrase_index: int, base_subdivision: int) -> Locus:
+    """The span's V001 Locus, the one the render draws at: segment 0 (a VM span is one segment) and the
+    span's own start bar as the cross-span phase base. The SpanRecipe carried both as fields until S1.0 C6,
+    always these two values; the planner's `holder_by_bar` and the render now read this one statement."""
+    return Locus(phrase_index=phrase_index, segment=0, span_start_bar=spec.start_bar,
+                 base_subdivision=base_subdivision, is_minor=spec.from_key.endswith("m"))
+
+
 def build_resolved_plan(
     *, figurations: tuple[FigurationSpec, ...], recipes: dict[str, MinedFigureRecipe],
     base_subdivision: int,
 ) -> ResolvedPlan:
     """Build the ResolvedPlan: a SpanRecipe per VM-eligible span, keyed by its start_bar."""
     span_recipes: dict[int, SpanRecipe] = {}
-    for idx, spec in enumerate(sorted(figurations, key=lambda f: f.start_bar)):
+    indices: dict[int, int] = phrase_indices(figurations=figurations)
+    for spec in sorted(figurations, key=lambda f: f.start_bar):
         figure_bars = vm_figure_bars(spec=spec)
         if figure_bars is None:
             continue
         span_recipes[spec.start_bar] = SpanRecipe(
-            start_bar=spec.start_bar, figure_bars=figure_bars, phrase_index=idx, segment=0,
-            span_start_bar=spec.start_bar, base_subdivision=base_subdivision,
+            start_bar=spec.start_bar, figure_bars=figure_bars, phrase_index=indices[spec.start_bar],
+            base_subdivision=base_subdivision,
         )
     return ResolvedPlan(span_recipes=span_recipes, recipes=recipes)

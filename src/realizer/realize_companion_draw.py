@@ -30,7 +30,9 @@ from realizer.realize_dist import Dist
 # planner_authority_measurements.md S9: the pedal-span lower voice MOVES 93.3%, holds 6.7%.
 # Rounded to integers because `Dist` requires weights in 1..100 summing to 100 (a mined
 # distribution is apportioned over 100 slots, not sampled). Keys ascending, as Dist asserts.
-COMPANION_UNDER_PEDAL: Dist = Dist(pairs=(("drone", 7), ("walk", 93)))
+HOLDER_DRONE: str = "drone"
+HOLDER_WALK: str = "walk"
+COMPANION_UNDER_PEDAL: Dist = Dist(pairs=((HOLDER_DRONE, 7), (HOLDER_WALK, 93)))
 
 
 def draw_companion(*, locus: Locus, ordinal: int) -> str:
@@ -41,3 +43,10 @@ def draw_companion(*, locus: Locus, ordinal: int) -> str:
     """
     return str(COMPANION_UNDER_PEDAL.pick(
         index=locus.stream_index(kind=KIND_COMPANION, ordinal=ordinal)))
+
+
+def planned_holders(*, locus: Locus, bars: int) -> tuple[str, ...]:
+    """A pedal span's holder class for every bar, drawn at plan time by the SAME pick the render made at
+    bar time (`draw_companion`, ordinal = the bar's index in the span): the planner's `holder_by_bar`
+    (S1.0 C6), which the render now reads instead of drawing."""
+    return tuple(draw_companion(locus=locus, ordinal=i) for i in range(bars))

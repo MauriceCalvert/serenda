@@ -52,14 +52,18 @@ def _span(*, start: int, bars: int, lead: str, family: str, texture: SpanTexture
 
 def _textured(*, start: int, bars: int, lead: str, family: str, cause: str) -> FigurationSpec:
     """A *lead*-led span of *family* with its N=2 texture: the runner on the lead's voice, the family's
-    principal on the other, in voice order, every seat carrying *cause*."""
+    principal on the other, in voice order, every seat carrying *cause*; a pedal span also a walking holder
+    per bar at phrase index 0 (the holders are not what a turn line states)."""
     role, material, strike = PRINCIPAL_BY_FAMILY[family]
     runner_voice, principal_voice = _N2_RUNNER_PRINCIPAL[lead]
     runner = SeatRole(voice=runner_voice, role="R", klass="runner", material="figure", cause=cause)
     principal = SeatRole(voice=principal_voice, role=role, klass="principal", material=material, cause=cause)
     seats = (runner, principal) if lead == _S else (principal, runner)
     return _span(start=start, bars=bars, lead=lead, family=family,
-                 texture=SpanTexture(seats=seats, principal_family=family, strike_rule=strike))
+                 texture=SpanTexture(seats=seats, principal_family=family, strike_rule=strike,
+                                     holder_by_bar=("walk",) * bars if family == "pedal" else (),
+                                     phrase_index=0 if family == "pedal" else None,
+                                     drawn_at_bar=start if family == "pedal" else None))
 
 
 class _Recorder(NullTracer):

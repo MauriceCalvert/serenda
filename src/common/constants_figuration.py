@@ -105,8 +105,9 @@ FIGURATION_BASS_MIN_DURATION: Fraction = Fraction(1, 16)
 
 # A figuration validator (checker) rejects an UNVARIED bass: a bar whose attacks
 # are all one value (a "bar of nothing but crotchets"), or this many consecutive
-# bars sharing one duration multiset (an unvaried stretch). Falsifiable guard
-# for #0073 -- the rejected static bass trips it.
+# bars sharing one onset-ordered rhythm (an unvaried stretch). Falsifiable guard
+# for #0073 -- the rejected static bass trips it. A bar sounding nothing but the
+# pedal pitch is a pedal bar, judged by neither rule (emission.bass_rhythm, S1.0 C6).
 FIGURATION_BASS_UNIFORM_MIN_ATTACKS: int = 3     # a bar this dense, all-equal, is uniform
 FIGURATION_BASS_MAX_UNVARIED_BARS: int = 2       # > this many identical bars is a stall
 

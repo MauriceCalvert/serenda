@@ -133,18 +133,13 @@ class FigurationSpec:
     # must carry one and `spun_elaboration` refuses without it, because an absent draw is a
     # planner fault and must never read as "no relief" (A005).
     relief_bars:  "frozenset[int] | None" = None
-    # Corrected 2026-09-15 -- the five fields below (companion, anchor_root, subject_line,
-    # register_octave, breathe) are a kept render capability with no producer: the rondo_perpetuo
-    # Form that set companion/subject_line/register_octave/breathe was excised with its genre at
-    # 5fc1bbd9 (2026-08-25), and no FigurationSpec constructor in src/ sets any of the five today,
-    # so each rides its default. Read "the rondo perpetuo sets" below as history.
-    # The span's PINNED companion (holder) name, overriding the mined pedal draw
-    # (realize_span._realize_bar). None (the default) leaves the draw untouched, so every
-    # existing span is byte-identical. The rondo perpetuo sets "root_kick" -- a bass that STATES
-    # each bar's chord root (the moving circle-of-fifths bass), which the voice-led walk does
-    # not. Validated by companion_of's dispatch assert at render, not here (domain must not
-    # import the realizer's companion table).
-    companion:    "str | None" = None
+    # Corrected 2026-09-15 -- the four fields below (anchor_root, subject_line, register_octave,
+    # breathe) are a kept render capability with no producer: the rondo_perpetuo Form that set
+    # subject_line/register_octave/breathe was excised with its genre at 5fc1bbd9 (2026-08-25), and
+    # no FigurationSpec constructor in src/ sets any of the four today, so each rides its default.
+    # Read "the rondo perpetuo sets" below as history. A fifth, the PINNED holder `companion`,
+    # retired at S1.0 C6 (RQ7): the planner draws a pedal span's holder per bar
+    # (`texture.holder_by_bar`) and the render reads it.
     # s/violin-capriccio: emit the figure as a SINGLE-voice bariolage (the low chord root recurs as
     # the pedal, the ladder rungs climb between) instead of the root-excluded sweep. False (the
     # default) leaves every keyboard span byte-identical. The rondo perpetuo sets it True and tacets its
@@ -184,8 +179,9 @@ class FigurationSpec:
     # The span's PLANNED TEXTURE (prelude_voices.md S4.3; S1.0 C5): each seat's role, class, material
     # and cause, the principal's family and its strike rule, stamped by `planner.texture_plan` on every
     # span of a spun-path Form. Recorded, not read, at N=2 -- the families keep computing their rules at
-    # render -- and `dataclasses.replace` carries it through every later stamp. None (the default) on
-    # every span of every other Form, which plans no texture.
+    # render -- save a pedal span's holder per bar, which the render reads (C6); `dataclasses.replace`
+    # carries it through every later stamp. None (the default) on every span of every other Form, which
+    # plans no texture; the chromatic probe's one-span pedal plan carries its own (`realize_authored`).
     texture:      "SpanTexture | None" = None
     # `pedal_walk_bars` and `pedal_scale_bars` stood here: the pedal idiom's per-bar drone/walk and
     # scale-surface bar sets. No producer or reader was left (the pedal-surface planner and the gait

@@ -2,8 +2,9 @@
 genre's texture PRESET, which names the law that plans it, is `common.domain_texture_preset`.
 
 `SpanTexture` is one figuration span's planned texture: each seat's role, class, material and cause, the
-principal's family and the id of its strike rule (S4.3, S4.6). At N=2 it is recorded, not read: the
-families keep computing their rules at render (S1.0 C5), and S1.1+ read the plan.
+principal's family and the id of its strike rule (S4.3, S4.6). At N=2 it is recorded, not read -- the
+families keep computing their rules at render (S1.0 C5), and S1.1+ read the plan -- save a pedal span's
+holder per bar, which the render reads since S1.0 C6. `seated_texture` is its one construction.
 
 `OwnerSchedule` is the ONE statement of which register carries the running figure in every body
 bar, and why (each turn's cause), built in the planner before any span exists and read by the
@@ -20,6 +21,7 @@ from dataclasses import dataclass
 from common.constants_figuration import FIGURATION_LEAD_ROLES
 from common.constants_texture import (
     OWNER_CAUSES,
+    PEDAL_FAMILY,
     PRINCIPAL_BY_FAMILY,
     SEAT_CLASS_PRINCIPAL,
     SEAT_CLASS_RUNNER,
@@ -55,8 +57,22 @@ class SpanTexture:
     seats: tuple[SeatRole, ...]
     principal_family: str
     strike_rule: str
+    # A PEDAL span's principal holder class per bar ("drone" / "walk"), drawn by the planner with the
+    # render's own pick, and the Locus it was drawn at -- the phrase index and the span's start bar, the two
+    # coordinates the pick's stream index reads -- which the render asserts are its own, so a span list that
+    # drifted between plan and render (re-indexed or moved) is a refusal, never a silent re-pick (S1.0 C6).
+    # Empty / None on every other span.
+    holder_by_bar: tuple[str, ...] = ()
+    phrase_index: int | None = None
+    drawn_at_bar: int | None = None
 
     def __post_init__(self) -> None:
+        pedal: bool = self.principal_family == PEDAL_FAMILY
+        assert pedal == bool(self.holder_by_bar) == (self.phrase_index is not None) == (
+            self.drawn_at_bar is not None), (
+            f"a PEDAL span texture carries its holder per bar and the phrase index and start bar they were "
+            f"drawn at, and no other does: family {self.principal_family!r}, holder_by_bar {self.holder_by_bar}, "
+            f"phrase_index {self.phrase_index}, drawn_at_bar {self.drawn_at_bar}")
         voices: list[int] = [s.voice for s in self.seats]
         assert voices == sorted(set(voices)), f"span texture seats {voices} are not distinct voices in order"
         classes: list[str] = [s.klass for s in self.seats]
@@ -79,6 +95,26 @@ class SpanTexture:
     @property
     def principal(self) -> int:
         return next(s.voice for s in self.seats if s.klass == SEAT_CLASS_PRINCIPAL)
+
+
+def seated_texture(
+    *, runner_voice: int, principal_voice: int, family: str, cause: str,
+    holder_by_bar: tuple[str, ...] = (), phrase_index: int | None = None, drawn_at_bar: int | None = None,
+) -> SpanTexture:
+    """A span's texture from its two seats: the runner runs the figure, the principal takes *family*'s row
+    (`PRINCIPAL_BY_FAMILY`: role, material, strike rule), both under the owner *cause* of the turn the span
+    starts in. The one construction the texture planner and the chromatic probe's one-span plan share."""
+    assert family in PRINCIPAL_BY_FAMILY, (
+        f"figure family {family!r} has no principal row ({sorted(PRINCIPAL_BY_FAMILY)}); add it to "
+        f"constants_texture.PRINCIPAL_BY_FAMILY with its strike rule")
+    role, material, strike = PRINCIPAL_BY_FAMILY[family]
+    seats: tuple[SeatRole, ...] = (
+        SeatRole(voice=runner_voice, role=SEAT_ROLE_RUNNER, klass=SEAT_CLASS_RUNNER,
+                 material=SEAT_MATERIAL_FIGURE, cause=cause),
+        SeatRole(voice=principal_voice, role=role, klass=SEAT_CLASS_PRINCIPAL, material=material, cause=cause))
+    return SpanTexture(seats=tuple(sorted(seats, key=lambda seat: seat.voice)), principal_family=family,
+                       strike_rule=strike, holder_by_bar=holder_by_bar, phrase_index=phrase_index,
+                       drawn_at_bar=drawn_at_bar)
 
 
 @dataclass(frozen=True)

@@ -13,7 +13,8 @@ freely.
 - `realize_span.py` — the driver for one figuration span; `realize_table.py` — the figure
   primitive dispatch table; `realize_emit.py` — the per-span emit tail.
 - `realize_context.py` — the resolution context and its position-parameterised selector.
-- `realize_plan.py` — the resolved plan carried alongside.
+- `realize_plan.py` — the resolved plan carried alongside, and the one statement of a span's phrase
+  index and V001 Locus (`phrase_indices`, `span_locus`) that the texture planner and the render share.
 - `realize_contract.py` — the pre-emit construction contract: what must hold before a note is
   written.
 - `realize_pack.py` — the bar-budget run-packing loop.

@@ -18,7 +18,8 @@ Split out of device_schedule_model (M008). It is one function because the ORDER 
    own stream and carried on every dialogue span; the seam lift is the break plan's;
 5. the planned TEXTURE (planner.texture_plan, S1.0 C5): every span's seats, read off the FINAL
    spans (their families already rewritten by the contract and the V/V upgrade) and the owner
-   schedule. It draws nothing.
+   schedule. It consumes no stream: the pedal holders it plans (S1.0 C6) are the VM's deterministic
+   Dist walk by Locus index.
 
 `prelude_arch` does NOT run this chain: it stamps the register trajectory, the peer grammar and the
 texture only (`prelude_arch.build_spans`). The hand-over, relief and seam-lift stamps would move its
@@ -55,4 +56,4 @@ def stamp_spans(
         spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars,
         handover=handover, lift_bars=seam_bars(plan=break_plan, blocks=blocks),
     )
-    return plan_texture(figurations=spans, owners=owners, scoring=scoring)
+    return plan_texture(figurations=spans, owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision)

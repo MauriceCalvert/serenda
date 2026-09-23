@@ -5,7 +5,7 @@ The order is the contract. The hand-over bars are read off the PRE-stamp spans; 
 trajectory must precede relief (relief reads the final spans); relief is the second and last
 consumer of `content_rng`, after the phrased body -- moving either re-rolls every relief draw.
 The planned TEXTURE (S1.0 C5) is the fifth and LAST stamp: it copies each span's final family, so
-it reads the spans every earlier stamp produced, draws nothing, and is what `stamp_spans` returns.
+it reads the spans every earlier stamp produced, consumes no stream, and is what `stamp_spans` returns.
 Its input is a DATAFLOW fact the order cannot show: the spans handed to it must be the ones the peer
 stamp produced, not the function's own argument or a later rebinding. Read structurally (AST), so each
 probe can be shown a wrong body and must REJECT it (E007).

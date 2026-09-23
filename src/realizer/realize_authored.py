@@ -10,19 +10,26 @@ there is no slice to measure, so the currency and run length are stated, not min
 This is the VM's `render_figuration` replacement for the no-mine case: it builds a single-span
 `ResolvedPlan` around an authored F.arpeggio recipe and delegates to `realize_span`, so the probe
 renders a broken-chord figure over a drawn companion bass -- the same runner+companion join every
-device-schedule span uses (T7), not a second engine.
+device-schedule span uses (T7), not a second engine. Like every VM pedal span it carries its planned texture
+(S1.0 C6): `authored_plan` seats it and draws its holder per bar at the phrase index its one-span plan gives
+it (0), so each region of the probe is drawn alone.
 """
 from __future__ import annotations
 
 from dataclasses import replace
 from fractions import Fraction
 
+from common import voice_layout
+from common.constants_texture import OWNER_CAUSE_PEDAL, PEDAL_FAMILY
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
+from common.domain_span_texture import seated_texture
+from realizer.realize_companion_draw import planned_holders
 from realizer.realize_dist import make_dist
-from realizer.realize_plan import build_resolved_plan
+from realizer.realize_plan import ResolvedPlan, build_resolved_plan, span_locus
 from realizer.realize_recipe import MinedFigureRecipe, RecipeEvidence
 from realizer.realize_seam import empty_carry
 from realizer.realize_span import realize_span
+from register.span_frame import span_roles
 from tracer import NULL_TRACER, Tracer
 
 # The probe's authored broken-chord figure. It has no slice, so these are STATED: a semiquaver
@@ -36,10 +43,28 @@ _AUTHORED_ARPEGGIO: MinedFigureRecipe = MinedFigureRecipe(
     contour=None, direction=None, axis_interval=None,
     evidence=RecipeEvidence(cells=0, pieces=0, runs=0, notes=0, maj=0, min=0, chordtone_pct=0),
 )
-# The runner-claim family (`realize_plan.vm_figure_bars`): a `pedal`-family span runs F.arpeggio
-# (broken_chord) over a drawn companion, which IS figure-over-bass. Naming it here keeps the one
-# string the VM claims by out of the caller.
-_ARPEGGIO_FAMILY: str = "pedal"
+# The runner-claim family is PEDAL_FAMILY (`realize_plan.vm_figure_bars`): a pedal-family span runs
+# F.arpeggio (broken_chord) over a drawn companion, which IS figure-over-bass. Claiming it here keeps the
+# family out of the caller.
+
+
+def authored_plan(*, spec: FigurationSpec, scoring: Scoring) -> tuple[FigurationSpec, ResolvedPlan]:
+    """*spec* claimed as the probe's one-span pedal plan, and that plan: the pedal family, the VM plan around
+    the authored F.arpeggio, and the planned texture -- the runner and the holder seated by the span's rank
+    roles, the holder per bar drawn by the planner's own draw (`planned_holders` at `span_locus`) at the
+    phrase index the plan gives the span."""
+    claimed = replace(spec, figure_family=PEDAL_FAMILY)
+    resolved = build_resolved_plan(
+        figurations=(claimed,), recipes={"F.arpeggio": _AUTHORED_ARPEGGIO},
+        base_subdivision=_ARPEGGIO_SUBDIVISION,
+    )
+    recipe = resolved.span_recipes[claimed.start_bar]
+    roles = span_roles(spec=claimed, layout=voice_layout.from_scoring(scoring=scoring))
+    locus = span_locus(spec=claimed, phrase_index=recipe.phrase_index, base_subdivision=recipe.base_subdivision)
+    return replace(claimed, texture=seated_texture(
+        runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family=PEDAL_FAMILY,
+        cause=OWNER_CAUSE_PEDAL, holder_by_bar=planned_holders(locus=locus, bars=claimed.bars),
+        phrase_index=recipe.phrase_index, drawn_at_bar=claimed.start_bar)), resolved
 
 
 def render_authored_arpeggio_span(
@@ -52,11 +77,7 @@ def render_authored_arpeggio_span(
     constant-key spans exactly so this holds); a chromatic chord tone the frame key cannot spell
     would trip the runner's chord-tone contract (#0294), the same limit every VM span has.
     """
-    claimed = replace(spec, figure_family=_ARPEGGIO_FAMILY)
-    resolved = build_resolved_plan(
-        figurations=(claimed,), recipes={"F.arpeggio": _AUTHORED_ARPEGGIO},
-        base_subdivision=_ARPEGGIO_SUBDIVISION,
-    )
+    claimed, resolved = authored_plan(spec=spec, scoring=scoring)
     notes, _carry = realize_span(
         spec=claimed, resolved=resolved, scoring=scoring, bar_length=bar_length,
         metre=metre, harmonic_grid=harmonic_grid, carry=empty_carry(), tracer=tracer,

@@ -86,11 +86,12 @@ STRIKE_PEER: str = "runner_strong_onsets_and_drawn_slots"
 STRIKE_LEAP: str = "every_beat"
 STRIKE_SHADOW: str = "locked_to_runner"
 STRIKE_PEDAL_HOLDER: str = "holder_class_per_bar"
+PEDAL_FAMILY: str = "pedal"      # the family whose principal is a per-bar holder (holder_by_bar, S1.0 C6)
 PRINCIPAL_BY_FAMILY: dict[str, tuple[str, str, str]] = {
     "spun_dialogue":   (SEAT_ROLE_COMPANION, "peer", STRIKE_PEER),
     "spun_gesture":    (SEAT_ROLE_HELD, "held", STRIKE_HELD),
     "spun_suspension": (SEAT_ROLE_HELD, "suspension", STRIKE_HELD),
     "spun_parallel":   (SEAT_ROLE_COMPANION, "shadow", STRIKE_SHADOW),
     "spun_leapbass":   (SEAT_ROLE_COMPANION, "leap", STRIKE_LEAP),
-    "pedal":           (SEAT_ROLE_HELD, "pedal_holder", STRIKE_PEDAL_HOLDER),
+    PEDAL_FAMILY:      (SEAT_ROLE_HELD, "pedal_holder", STRIKE_PEDAL_HOLDER),
 }
