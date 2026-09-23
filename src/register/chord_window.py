@@ -12,6 +12,10 @@ Within one window a voice is WHOLLY runner or WHOLLY follower, so a mid-bar carr
 BETWEEN windows and the runner contract applies per window unchanged. `pack_runs` is
 duration-agnostic and threads an absolute onset cursor, so a mid-bar window tiles into runs and
 `is_strong_beat_onset` stays correct against the true bar.
+
+Moved from `realizer/realize_window.py` at prelude_voices.md S10, S1.0 C10 (RQ11), beside the shared
+pair seat (`register.support_seat`): the planner's register script is to seat each window too
+(S1.0 C12), and a plan-side reader may not import the realizer.
 """
 from __future__ import annotations
 

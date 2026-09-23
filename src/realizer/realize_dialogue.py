@@ -26,7 +26,7 @@ from realizer.realize_companion_ctx import CompanionCtx
 from realizer.realize_companion_table import companion_of
 from realizer.realize_context import RawNote
 from realizer.realize_roles import LineRoles
-from realizer.realize_window import ChordWindow
+from register.chord_window import ChordWindow
 
 _LOG = logging.getLogger(__name__)
 

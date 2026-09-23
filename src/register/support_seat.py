@@ -1,0 +1,170 @@
+"""Where a spun chord window's two lines SIT: the figure root near its planned register target and
+the support root among the octaves that CLEAR it, seated as a PAIR (#0264).
+
+The one seat rule, shared (A007): the renderer seats every chord window through ``pair_seats``
+(``realizer.spun_gesture._seat``), and the census tools read the SAME function rather than a
+restatement of it, as the planner's register script is to (S1.0 C12). That is why it moved out of
+``realizer.spun_seat`` (prelude_voices.md S10, S1.0 C10): a plan-side reader may not import the
+realizer. Its non-throwing twin, the draw-time prediction, is
+``realizer.spun_seat.cell_seats_spans``; the two share one budget function (``fig_seat_window``),
+which is what makes that prediction exact.
+
+The two lines used to be two independent argmins three lines apart -- each individually in
+compass and on the correct side, because the ROLE frame guarantees the side (L004) -- and "above"
+is satisfied by two semitones as happily as by two octaves. It is not a hypothetical: a
+SOPRANO-led ``ascend`` develop span opens the figure's home an octave BELOW its role target
+(``_DEVELOP_HOME_LIFT``), landing it on 52 -- the support's target exactly -- so both argmins chose
+the SAME octave for every bar of the span. The gate is now the compass and the ruled clearance
+TOGETHER: ``support_octave`` picks the support's octave against the figure's chosen one, so the
+pair is born clear rather than repaired after the fact (D008). Only the SUPPORT yields -- the
+figure's octave is the planner's (L025, #0229).
+
+Determinism (A005): integer arithmetic over the drawn cell, the grid and the scoring.
+"""
+
+import logging
+
+from common.constants import BASS_LED_SUPPORT_LIFT, FIGURATION_SUPPORT_CLEARANCE
+from common.domain import FigurationSpec, HarmonicSlot, Instrument
+from register.seat_window import fig_seat_window
+from register.skeleton import key_pos_midi, octave_seats, root_degree_in_frame, voice_base_pos
+from register.span_frame import SpanRoles, fig_register_target
+
+_logger: logging.Logger = logging.getLogger(__name__)
+
+# BASS_LED_SUPPORT_LIFT (an octave the bass-led upper support sits above its register target) is
+# promoted to common.constants_figuration (L002) -- the register-authority DP anchors the walk
+# voice's ear-tuned home at the SAME `walk_target + lift` (register_authority_specs.md S13.7), so
+# the scripted seat below and this legacy target agree.
+
+# The DEVELOP opening lift ("a descend opens an octave HIGH and marches down into the middle",
+# operator ear 2026-07-15) used to be added to the register target in the seat. It lives in
+# ``planner.figure_register_trajectory._DEVELOP_HOME_LIFT`` (#0229 fix-direction item 3): with
+# the planner naming an EXACT octave, a second lift inside the seat would double-count it, and
+# "this descend span opens high" is a plan decision, so it is planned (A005).
+
+
+def support_octave(
+    *, seats: tuple[tuple[int, int], ...], target_midi: int,
+    fig_root_midi: int, fig_is_upper: bool, bar: int,
+) -> int:
+    """The support's octave, chosen AGAINST the figure's seat instead of beside it (#0264).
+
+    Both lines seat the SAME chord root in the SAME frame key, so their seats differ only by
+    whole octaves and the gap between them is always a multiple of 12: at this layer
+    "clear by a minor sixth" therefore means "not in the figure's own octave, on the support's
+    own side". *seats* is ``octave_seats``' COMPLETE choice set, so this is a choice among what
+    the compass allows, never a nudge away from a chosen pitch (L025 -- the caller owns the
+    octave; D008 -- nothing downstream repairs a seat).
+
+    The FIGURE does not move: the planner names its octave exactly
+    (``planner.figure_register_trajectory``), and a seat that re-decided it would silently
+    overrule the plan -- the precise failure #0229 measured in 35 of 60 pieces. So the support
+    yields, taking the seat nearest its OWN target among those that clear.
+
+    Where the compass admits no clearing seat the widest gap is taken and SAID -- the compass
+    has already made the decision and stating it is honest where pretending otherwise is not
+    (the sanctioned, logged relaxation of R014/D015, not a quality fallback: L021 forbids
+    degrading to avoid failure, and there is no non-degraded seat here to choose instead)."""
+    def gap(seat: tuple[int, int]) -> int:
+        return fig_root_midi - seat[1] if fig_is_upper else seat[1] - fig_root_midi
+    clear: list[tuple[int, int]] = [
+        s for s in seats if gap(s) >= FIGURATION_SUPPORT_CLEARANCE]
+    if not clear:
+        widest: tuple[int, int] = max(seats, key=lambda s: (gap(s), -abs(s[1] - target_midi)))
+        _logger.debug(
+            "bar %d: no support seat clears the figure's root %d by %d semitones "
+            "(%s-led); taking the widest gap available, %d",
+            bar, fig_root_midi, FIGURATION_SUPPORT_CLEARANCE,
+            "soprano" if fig_is_upper else "bass", gap(widest),
+        )
+        return widest[0]
+    # A BASS-LED support is the UPPER voice: seat it AT-OR-BELOW its register target rather than
+    # at the nearest root, so it sings AROUND its target (rising from below) instead of seated an
+    # octave above it and climbing higher still -- the too-high bar-10 peer (D6 / the raised C#6,
+    # planner_authority.md S12.7). The lower-voice (soprano-led) support keeps the nearest root:
+    # its risk is the opposite (riding UP into the figure), already held by the clearance gap.
+    # Fall back to the nearest clearing seat when nothing at-or-below clears (L021: no degrade).
+    pool: list[tuple[int, int]] = clear if fig_is_upper else (
+        [s for s in clear if s[1] <= target_midi] or clear)
+    return min(pool, key=lambda s: (abs(s[1] - target_midi), s[0]))[0]
+
+
+def pair_seats(
+    *, slot: HarmonicSlot, spec: FigurationSpec, bar: int, roles: SpanRoles, frame_key: str,
+    fig_inst: Instrument, sup_inst: Instrument, up: int, down: int,
+) -> tuple[int, int]:
+    """Seat the figure root and the support root for one chord window AS A PAIR (#0264) --
+    the figure near its register role's target (finding #0072), the support near its own
+    among the octaves that CLEAR the figure. The figure seat only reserves the ROOT
+    anchor's own cell -- its up-reach above and, via a raised floor, its down-reach below,
+    each plus the snap cushion -- so the seating window stays wide; the OTHER rotation
+    anchors are kept in compass by rotation_anchors itself, not the seat. WHICH chord tones
+    those are is the bar chord's own business and no longer a fixed third and fifth
+    (`spun_cell.chord_snap_offsets`), which is why the seat may not name them.
+
+    The target is the PER-BAR one (#0229). This read `roles.fig_target` directly -- a module
+    constant, so every bar of every piece was seated at one fixed height and the seat had no
+    memory of where the previous bar went. `fig_register_target` is the shared accessor its
+    four sibling families already use (`figuration_arpeggio`, `_chromatic`, `_bariolage`,
+    `_scalar`); the spun family alone kept a private answer, which is a straight A007 fork.
+    Reading it here makes the planner's trajectory authoritative where the renderer actually
+    seats (the one arrangement of the three cuts #0229 measured that did not get silently
+    overruled), and it is continuous ACROSS span boundaries by construction, because
+    `register_targets` is indexed by ABSOLUTE bar over the whole piece.
+
+    Where a trajectory is stamped the target is EXACT -- the planner names the root MIDI of
+    the octave it chose, so ``voice_base_pos``'s argmin has a zero-distance winner and no
+    decision left to make. That is L025's "the caller owns the octave" honoured at the one
+    place the octave is actually decided. It is also why only the SUPPORT yields to the
+    clearance: the figure's octave is authored and the support's is not.
+
+    Returns the (figure, support) root seats as diatonic positions in *frame_key*.
+    """
+    assert spec.spun_develop is None or (
+        spec.gait_variant is not None and spec.gait_variant.register_targets), (
+        f"span at bar {spec.start_bar} sets spun_develop={spec.spun_develop!r} but carries no "
+        f"register trajectory. The develop opening lift is planned now "
+        f"(planner.figure_register_trajectory._DEVELOP_HOME_LIFT), not added in the seat, so a "
+        f"develop span without a trajectory would open at the plain target and march from the "
+        f"wrong end. Stamp plan_figure_register on every span in the model's build_spans."
+    )
+    root_degree: int = root_degree_in_frame(slot=slot, frame_key=frame_key)
+    fig_target: int = fig_register_target(spec=spec, roles=roles, bar=bar)
+    max_offset, seat_low, seat_high = fig_seat_window(fig_inst=fig_inst, up=up, down=down)
+    fig_base: int = voice_base_pos(
+        slot=slot, frame_key=frame_key, target_midi=fig_target,
+        max_offset=max_offset, inst_low=seat_low, inst_high=seat_high,
+    )
+    # The support/WALK voice's register target. On the SCRIPTED (prelude) path it is the register
+    # authority's per-bar walk seat (register_authority_specs.md S13.7: `walk_targets`, home-anchored
+    # and continuous, so the support no longer octave-flips as the chord root moves -- the owed-ears
+    # Bb/15 bass seam). Off it (every non-scripted spun genre, `walk_targets` empty) the legacy target
+    # stands: the bass-led upper voice an octave above its target (a true upper register over the
+    # bass-migrated figure, not hugging it, register-continuous into GATHER). Not a fallback-as-sin
+    # -- it is the legacy REGIME every later stage still owns.
+    walk_targets: tuple[int, ...] = (
+        spec.gait_variant.walk_targets if spec.gait_variant is not None else ())
+    if walk_targets:
+        assert 1 <= bar <= len(walk_targets) and walk_targets[bar - 1] != 0, (
+            f"bar {bar}: this spun bar is on the SCRIPTED path but the register plan gave it no walk "
+            f"seat (walk_targets spans {len(walk_targets)}). A spun bar must be covered by the walk "
+            f"DP -- fix attach_register_plan / build_dp_spans, never seat at 0 (Chaz S2 review).")
+        sup_target: int = walk_targets[bar - 1]
+    else:
+        sup_target = roles.walk_target + (0 if roles.fig_is_upper else BASS_LED_SUPPORT_LIFT)
+    sup_seats: tuple[tuple[int, int], ...] = octave_seats(
+        root_degree, frame_key, 0, sup_inst.sounding_low, sup_inst.sounding_high,
+    )
+    assert sup_seats, (
+        f"bar {bar}: no octave seats the support's root (degree {root_degree} of "
+        f"{frame_key!r}) inside [{sup_inst.sounding_low}, {sup_inst.sounding_high}]. The "
+        f"support voice's compass cannot hold this chord at all -- fix the instrumentation, "
+        f"not the seat."
+    )
+    sup_octave: int = support_octave(
+        seats=sup_seats, target_midi=sup_target,
+        fig_root_midi=key_pos_midi(frame_key)(fig_base),
+        fig_is_upper=roles.fig_is_upper, bar=bar,
+    )
+    return fig_base, sup_octave * 7 + (root_degree - 1)

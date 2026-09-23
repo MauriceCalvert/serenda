@@ -13,7 +13,7 @@ from theory.chord_ladder import chord_tone_ladder
 
 from realizer.realize_dialogue import DialogueWindow
 from realizer.realize_roles import LineRoles
-from realizer.realize_window import ChordWindow
+from register.chord_window import ChordWindow
 
 _HALF: Fraction = Fraction(1, 2)
 # A I-IV-V-I progression in C -- diatonic triads (no raised leading tone), so the fixture exercises the

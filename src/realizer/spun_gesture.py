@@ -13,7 +13,7 @@ voice 1 (L004) whichever leads.
 This module is the SPAN ORCHESTRATOR every spun family shares (A007) -- it walks the bars,
 and each family hands it only its own second voice, called once per bar with the shared
 ``SecondVoiceRequest`` (spun_request, which owns that contract). The other pieces
-it drives live next door: the seat (spun_seat), one bar's figure
+it drives live next door: the seat (register.support_seat), one bar's figure
 (spun_bar), the per-bar figure note-making (spun_cell /
 spun_rosalia) and the held support
 (spun_support). Determinism (A005): every pitch is a function of the drawn cell
@@ -44,7 +44,7 @@ from realizer.spun_carry import (
     SpunCarry,
     bar_spun_carry,
 )
-from realizer.realize_window import ChordWindow, bar_windows
+from register.chord_window import ChordWindow, bar_windows
 from realizer.spun_cell import RawNote
 from realizer.spun_request import (
     SecondVoice,
@@ -52,9 +52,9 @@ from realizer.spun_request import (
     window_root_pin,
     window_strikes,
 )
-from realizer.spun_seat import _bar_bases
 from register.seat_window import cell_reach
 from register.skeleton import PosMidi
+from register.support_seat import pair_seats
 from realizer.spun_support import spin_bar_support
 from theory.chord_spelling import quality_tone_pcs
 from tracer import NULL_TRACER, Tracer
@@ -94,7 +94,7 @@ def render_spun_span(
     moving peer counter-line (spun_dialogue). Everything except the second voice (seating,
     rotation, carrier-swap by ``spec.lead_role``, spelling, range guard) is shared here.
 
-    The figure's register comes from the PLAN: ``_bar_bases`` seats each bar at the per-bar target
+    The figure's register comes from the PLAN: ``pair_seats`` seats each bar at the per-bar target
     the planner laid down (``planner.figure_register_trajectory``), absolute-bar indexed, so the
     register is continuous across bar AND span seams by construction. An ``elaborate`` span used to
     get that continuity from a post-hoc proximity re-octave instead (``_thread_bar_octave``, finding
@@ -105,7 +105,7 @@ def render_spun_span(
     previous SPAN's at the first -- so the shared D013 authority sees the vertical pair that straddles
     the boundary. A non-elaborate span passes the empty carry throughout and is byte-unchanged.
 
-    The loop walks each bar's CHORD WINDOWS (`realize_window.bar_windows`): one per bar wherever the
+    The loop walks each bar's CHORD WINDOWS (`register.chord_window.bar_windows`): one per bar wherever the
     harmony holds the bar -- every bar of a bar-clock piece, which therefore renders exactly as it
     did -- and two where the half-bar clock changes chord at the half (prelude_break_plan.md S5.3
     B3). Each window seats its own chord and calls the second voice on it; a statement that opens in a
@@ -210,8 +210,8 @@ def _spin_window(
 
 
 def _seat(*, frame: _SpanFrame, bar: int, slot: HarmonicSlot) -> tuple[int, int]:
-    """The (figure, support) diatonic seats of *slot*'s chord in *bar* (`spun_seat._bar_bases`)."""
-    return _bar_bases(
+    """The (figure, support) diatonic seats of *slot*'s chord in *bar* (`register.support_seat.pair_seats`)."""
+    return pair_seats(
         slot=slot, spec=frame.spec, bar=bar, roles=frame.roles, frame_key=frame.spec.from_key,
         fig_inst=frame.fig_inst, sup_inst=frame.sup_inst, up=frame.up, down=frame.down,
     )

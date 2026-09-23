@@ -11,7 +11,7 @@ and the register planner (figure_register_trajectory, register_script_costs) imp
 
 This module owns the per-bar register primitives they share:
 
-``_root_degree_in_frame(slot, frame_key)``
+``root_degree_in_frame(slot, frame_key)``
     The slot chord's root as a 1-based degree of *frame_key*'s natural scale.
 
 ``octave_seats(...)``
@@ -59,7 +59,7 @@ from theory.harmony import (
 PosMidi = Callable[[int], int]
 
 
-def _root_degree_in_frame(slot: HarmonicSlot, frame_key: str) -> int:
+def root_degree_in_frame(slot: HarmonicSlot, frame_key: str) -> int:
     """The slot chord's root as a 1-based degree of *frame_key*'s natural
     scale. A raised root (a cross-frame secondary dominant) maps to the
     degree one semitone below it, as chord_degrees_in_frame does (one definition:
@@ -209,7 +209,7 @@ def voice_base_pos(
     voice (ground, to hold the two-voice spacing) passes a lowered ceiling, so
     the cap stays the caller's decision and this helper stays a pure
     composition of the two register primitives."""
-    root_degree: int = _root_degree_in_frame(slot=slot, frame_key=frame_key)
+    root_degree: int = root_degree_in_frame(slot=slot, frame_key=frame_key)
     octave: int = _voice_octave(
         root_degree=root_degree, frame_key=frame_key, target_midi=target_midi,
         max_offset=max_offset, inst_low=inst_low, inst_high=inst_high,
@@ -231,7 +231,7 @@ def voice_base_fits(
     parameter here. The draw-time seat gate (#0163) asks this for every bar of
     every spun span, so a cell whose reach cannot be born in compass is rejected
     at the draw instead of aborting ``_voice_octave`` at render."""
-    root_degree: int = _root_degree_in_frame(slot=slot, frame_key=frame_key)
+    root_degree: int = root_degree_in_frame(slot=slot, frame_key=frame_key)
     return _find_octave(
         root_degree, frame_key, inst_low, max_offset, inst_low, inst_high,
     ) is not None

@@ -27,7 +27,7 @@ def attacks_at(*, cell: GestureCell, offset: Fraction) -> bool:
 
 def attacks_every_chord(*, cell: GestureCell, bar: int, bar_length: Fraction, grid: HarmonicGrid) -> bool:
     """Whether *cell* attacks the start of every chord window of 1-based *bar*: each grid slot overlapping
-    the bar, clipped to it (`realizer.realize_window.bar_windows`). A bar holding one chord has one window,
+    the bar, clipped to it (`register.chord_window.bar_windows`). A bar holding one chord has one window,
     from the barline, which every cell attacks."""
     bar_start: Fraction = (bar - 1) * bar_length
     bar_end: Fraction = bar * bar_length

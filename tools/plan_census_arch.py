@@ -13,14 +13,14 @@ own specs for the SPIN phases (the stamped register targets, the drawn cell), ne
 
 PER BASS-LED SPIN BAR (the genre's bar clock: one chord window per bar, asserted). The walk voice's home is
 `walk_target + BASS_LED_SUPPORT_LIFT` (76, the home the register DP anchors a bass-led walk at):
-  legacy_seat       the render's own support seat, `_bar_bases`' support root in MIDI -- the legacy target,
+  legacy_seat       the render's own support seat, `pair_seats`' support root in MIDI -- the legacy target,
                     because the genre stamps no walk seat (asserted: a stamped one means S1.1a has landed and this
                     item would be measuring a regime that is gone);
   nearest76_dp      the seat nearest the home among `voice_candidates` at the DP's figuration reach
                     (`_DEFAULT_REACH`): the set S1.1a's DP chooses from (R8: the move flag reads this set);
   nearest76_render  the same over the render's own seat set (`octave_seats` at offset 0 in the walk's compass);
   moves             legacy_seat != nearest76_dp.
-A tie goes to the LOWER seat, the rule `_find_octave` and `_support_octave` break theirs by.
+A tie goes to the LOWER seat, the rule `_find_octave` and `support_octave` break theirs by.
 
 PER SPIN BAR (either lead): the slot's quality by `identify_quality`, counted when its template contains the
 diminished triad (diminished, halfdim7, dim7 -- read off QUALITY_TEMPLATES, never typed). The degree is REPORTED,
@@ -30,8 +30,8 @@ design disagrees on that list's source, :1902 vs :1408).
 
 PRIVATE CROSS-MODULE READS, into src/ this S0 stage may not edit (promotion owed, with the exact site):
 `composition_model.prelude_arch._phase_spans` (and its "SPIN" label, a literal there with no constant to import),
-`realizer.spun_seat._bar_bases`, `register.skeleton._root_degree_in_frame`,
-`planner.register_script_costs._DEFAULT_REACH`. Each IS the engine's own rule; restating one would be the worse
+`planner.register_script_costs._DEFAULT_REACH` (`register.support_seat.pair_seats` and
+`register.skeleton.root_degree_in_frame` were promoted at S1.0 C10). Each IS the engine's own rule; restating one would be the worse
 defect.
 """
 from __future__ import annotations
@@ -46,10 +46,10 @@ from composition_model.prelude_arch import PreludeArchModel, _phase_spans, _phas
 from nvoice_plan_read import DONE, Item, PlanRead
 from nvoice_preregistration import integer
 from planner.register_script_costs import _DEFAULT_REACH, voice_candidates
-from realizer.realize_window import bar_windows
-from realizer.spun_seat import _bar_bases
+from register.chord_window import bar_windows
 from register.seat_window import cell_reach
-from register.skeleton import _root_degree_in_frame, key_pos_midi, octave_seats
+from register.skeleton import key_pos_midi, octave_seats, root_degree_in_frame
+from register.support_seat import pair_seats
 from register.span_frame import span_roles
 from theory.chord_spelling import QUALITY_OFFSETS, QUALITY_TEMPLATES, identify_quality
 
@@ -101,9 +101,9 @@ def bass_seat_row(*, spec: FigurationSpec, bar: int, slot: HarmonicSlot, scoring
         f"it on the legacy target: S1.1a has landed and item (vi) measures a regime that is gone")
     up, down = cell_reach(spec.spun_cell.intervals)
     sup_inst = scoring.assignments[roles.walk_voice]
-    _fig, sup_base = _bar_bases(slot=slot, spec=spec, bar=bar, roles=roles, frame_key=spec.from_key,
+    _fig, sup_base = pair_seats(slot=slot, spec=spec, bar=bar, roles=roles, frame_key=spec.from_key,
                                 fig_inst=scoring.assignments[roles.fig_voice], sup_inst=sup_inst, up=up, down=down)
-    degree = _root_degree_in_frame(slot=slot, frame_key=spec.from_key)
+    degree = root_degree_in_frame(slot=slot, frame_key=spec.from_key)
     home = roles.walk_target + BASS_LED_SUPPORT_LIFT
     dp = voice_candidates(voice=roles.walk_voice, home_centre=float(home), reach=_DEFAULT_REACH,
                           frame_key=spec.from_key, scoring=scoring, root_degree=degree)[0]
@@ -119,7 +119,7 @@ def dim_bar(*, spec: FigurationSpec, bar: int, slot: HarmonicSlot) -> dict[str, 
     quality = identify_quality(root_pc=slot.root_pc, pcs=slot.chord_pcs)
     if quality not in DIMINISHED_QUALITIES:
         return None
-    return {"bar": bar, "degree": _root_degree_in_frame(slot=slot, frame_key=spec.from_key), "quality": quality}
+    return {"bar": bar, "degree": root_degree_in_frame(slot=slot, frame_key=spec.from_key), "quality": quality}
 
 
 def measure(read: PlanRead) -> list[dict[str, object]]:

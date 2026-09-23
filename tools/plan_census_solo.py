@@ -25,7 +25,7 @@ this module implements for the registration's `definitions.reentry_reach` (build
 is the dropped voice. Otherwise it is null, and the reason names the side and the cause: outside the piece, a
 cadence bar, a pedal span (device_schedule's one unspun realisation), or a spun bar walking in the other voice.
 A solo or spun neighbour bar with no walk seat stamped THROWS: it would be the spun seat's own refusal
-(spun_seat.py:157-164), never a reach of 0. The registration binds this item to `no_prior.solo`, which the CLI
+(`register.support_seat.pair_seats`), never a reach of 0. The registration binds this item to `no_prior.solo`, which the CLI
 quotes and never compares.
 
 PRIVATE CROSS-MODULE READS, into src/ this S0 stage may not edit (promotion owed, with the exact site):

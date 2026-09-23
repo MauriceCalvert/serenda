@@ -5,7 +5,7 @@ It runs LAST: two of its four properties are other items' rows, joined here, nev
 
   duple_half_bar  the resolved brief's harmonic rhythm is the half-bar clock (`brief_resolver_genre` narrows it
                   to `bar` on a metre with no half) AND at least one spun bar changes chord at the half -- a bar
-                  `realize_window.bar_windows` splits, the count the plan tree's CLOCK line states;
+                  `register.chord_window.bar_windows` splits, the count the plan tree's CLOCK line states;
   triple          the metre has no half bar (`theory.metre.has_half_bar`: 3/4, 3/8, 9/8);
   solo            item (iii)'s `solo_drawn`: the plan BUILT a D.solo block (`plan_census_solo`);
   migration       item (v)'s `migration.flipped_bars` is non-empty: the drawn migration flips a bar
@@ -29,7 +29,7 @@ from typing import Mapping, Sequence
 import nvoice_preregistration as pre
 from nvoice_plan_read import DONE, PlanRead
 from planner.half_bar_clock import HALF_BAR
-from realizer.realize_window import bar_windows
+from register.chord_window import bar_windows
 from theory.metre import has_half_bar
 
 ARTEFACT = "s1_seed_set.yaml"

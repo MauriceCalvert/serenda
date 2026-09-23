@@ -177,7 +177,7 @@ def _apply_sequence_applied_dominants(
     leading tone of degree 5) is what the spun figure then spins. This REUSES the secondary_target
     proto branch (harmonic_planner_resolve._resolve_chord): the applied dominant of the next chord
     shares the CURRENT diatonic step's root (degree 2's pc IS the V/V root), so root_pc -- hence the
-    figure's register seat (_root_degree_in_frame) -- is UNCHANGED, and local_key stays from_key, so
+    figure's register seat (root_degree_in_frame) -- is UNCHANGED, and local_key stays from_key, so
     the spun figure's from_key spelling does not clash (unlike the seam tonicisation pass, deleted
     2026-09-15, which re-keyed local_key and threw the '5 semitones off' spelling clash). Opt-in (device_schedule sets it): every
     other genre keeps applied_dominants=False and is byte-identical."""

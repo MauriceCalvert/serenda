@@ -19,7 +19,7 @@ from realizer.realize_dialogue import dialogue_notes
 from realizer.realize_follower import echo_follower
 from realizer.realize_roles import LineRoles
 from realizer.realize_walk import walk_companion
-from realizer.realize_window import bar_windows
+from register.chord_window import bar_windows
 
 from tests.socket_fixtures import dialogue_stretch, simple_runner
 

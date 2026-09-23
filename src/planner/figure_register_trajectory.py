@@ -1,6 +1,6 @@
 """The PLANNER's per-bar figure register trajectory: which OCTAVE each bar's figure sits in.
 
-The seat (``spun_seat._bar_bases`` -> ``voice_base_pos``) chooses the octave whose
+The seat (``support_seat.pair_seats`` -> ``voice_base_pos``) chooses the octave whose
 chord root lands nearest a register target. With a CONSTANT target that is a per-bar argmin to
 a constant: every bar quantises to the octave grid independently, so the DIFFERENCE between two
 bars can be twice the quantisation error, and every step is undone by the next. Measured over
@@ -117,7 +117,7 @@ from fractions import Fraction
 
 from common.domain import FigurationSpec, GaitVariant, HarmonicGrid, Scoring
 from common import voice_layout
-from register.skeleton import _root_degree_in_frame, octave_seats
+from register.skeleton import root_degree_in_frame, octave_seats
 from register.span_frame import SpanRoles, span_roles
 from register.seat_window import cell_reach, fig_seat_window
 from theory.grid_harmony import slot_at
@@ -295,7 +295,7 @@ def plan_figure_register(
             continue
         roles, home, max_offset, seat_low, seat_high = _span_seat(spec=spec, scoring=scoring)
         seats: tuple[tuple[int, int], ...] = octave_seats(
-            _root_degree_in_frame(
+            root_degree_in_frame(
                 slot=slot_at(grid=harmonic_grid, onset=(bar - 1) * bar_length),
                 frame_key=spec.from_key),
             spec.from_key, max_offset, seat_low, seat_high,

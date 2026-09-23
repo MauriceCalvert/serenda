@@ -7,7 +7,7 @@ sounding-surface window (reserving CHROMATIC_RAISE_SEMITONES + ORNAMENT_HEADROOM
 ceiling, design S12 risk 5), and the event target where an event span pulls a voice. The DP
 core (register_script_solve) reads voices/candidates/home_seat/event_target; the assembly reads
 bars/window. Genre-branched: figuration spans yield ONE DPSpan PER BAR (S2, S13.7) -- candidates
-from the bar's own chord root (`_root_degree_in_frame(slot_at(grid, bar))`), so the per-bar node
+from the bar's own chord root (`root_degree_in_frame(slot_at(grid, bar))`), so the per-bar node
 cost `|seat-home|` + edge cost `|seat-prev_bar|` IS the state joint cost the render seats to a
 zero-distance winner; the imitative chain yields per-span entry/episode DPSpans over a moderate
 default reach (tonic-anchored, unchanged -- the exact material reach is an S3/S4 concern).
@@ -26,7 +26,7 @@ from planner.entry_line_seats import line_home_seat, line_seats, voice_compass
 from planner.entry_material_line import entry_line
 from planner.episode_band_seats import episode_bands
 from register.seat_window import fig_seat_window
-from register.skeleton import _root_degree_in_frame, octave_seats
+from register.skeleton import root_degree_in_frame, octave_seats
 from register.span_frame import span_roles
 from theory.grid_harmony import slot_at
 
@@ -104,7 +104,7 @@ def _figuration_bars(*, fg: FigurationSpec, scoring: Scoring, layout,
     out: list[DPSpan] = []
     for bar in range(fg.start_bar, fg.start_bar + fg.bars):
         slot = slot_at(grid=grid, onset=(bar - 1) * bar_length)
-        root_degree = _root_degree_in_frame(slot=slot, frame_key=fg.from_key)
+        root_degree = root_degree_in_frame(slot=slot, frame_key=fg.from_key)
         c, h, w = voice_candidates(voice=walk, home_centre=walk_home, reach=_DEFAULT_REACH,
                                    frame_key=fg.from_key, root_degree=root_degree, scoring=scoring)
         out.append(DPSpan(bars=(bar,), voices=(walk,), candidates={walk: c},

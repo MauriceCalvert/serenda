@@ -6,7 +6,7 @@ import pytest
 
 from common.domain import HarmonicSlot
 from realizer.realize_degree import degree_in_key
-from register.skeleton import _root_degree_in_frame
+from register.skeleton import root_degree_in_frame
 from theory.grid_harmony import degree_of_pc
 
 _KEYS: tuple[str, ...] = ("C", "G", "D#", "A#", "F#", "Am", "Cm", "D#m", "G#m")
@@ -43,4 +43,4 @@ def check_the_companion_helper_and_the_register_seat_share_the_definition() -> N
             slot = HarmonicSlot(start=Fraction(0), end=Fraction(1), local_key=key, function="T",
                                 numeral="I", root_pc=pc, chord_pcs=frozenset({pc}),
                                 raised_natural_pcs=frozenset(), is_dominant_prep=False)
-            assert degree_in_key(pitch=60 + pc, local_key=key) == _root_degree_in_frame(slot, key)
+            assert degree_in_key(pitch=60 + pc, local_key=key) == root_degree_in_frame(slot, key)

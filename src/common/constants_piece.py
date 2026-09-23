@@ -431,10 +431,10 @@ PIECE_VALID_METRE_DENOMINATORS: frozenset[int] = frozenset({2, 4, 8})
 # This is the CORPUS's own cut and it is not a preference. `tNoteDeco.leap_or_step` is written
 # with it at decorate time (`corpus.tools.canonical.decorate_line`), so the value is baked into
 # every canonical DB -- changing it silently re-labels 3.5 million stored notes and invalidates
-# every measurement taken against them. Named here because three layers read it and L017 forbids
-# them disagreeing: the corpus decorator that writes it, `tools/probe_skip_chordtone.py` which
-# compares Bach's notes to ours through it, and `realizer.spun_seat`'s #0404 chord-statement
-# screen, which must classify a candidate cell exactly as the corpus classified Bach.
+# every measurement taken against them. Named here because two layers read it and L017 forbids
+# them disagreeing: the corpus decorator that writes it, and `tools/probe_skip_chordtone.py` which
+# compares Bach's notes to ours through it. (The #0404 chord-statement screen that would have made
+# the realizer a third reader was refused -- `realizer.spun_cell`'s docstring.)
 LEAP_OR_STEP_SEMITONES: int = 2
 
 # The brief's spelling of the VM realizer (`realizer: vm`, D016): since T10 excised the budget

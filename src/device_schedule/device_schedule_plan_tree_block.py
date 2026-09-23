@@ -27,7 +27,7 @@ from device_schedule.device_schedule_plan_tree_op import op_line
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
 from common.domain_subject import GestureCell
 from device_schedule.device_schedule_figure_schedule import bar_figures, cell_figure_label
-from realizer.realize_window import bar_windows
+from register.chord_window import bar_windows
 from tracer_tree import TraceNode
 
 # The accompaniment (second-voice) texture per figure family, surfaced so the trace shows what the

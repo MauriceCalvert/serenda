@@ -1,6 +1,6 @@
 """tools/plan_census_seats: census item (i), seat clearance incidence per spun chord window.
 
-No compose: every plan is hand-built (dto_builders) and read through HEAD's own seat (`_bar_bases`). The
+No compose: every plan is hand-built (dto_builders) and read through HEAD's own seat (`register.support_seat.pair_seats`). The
 harpsichord default of `a_scoring` seats a C chord's support at 36/48/60 (LH 29-65) or 60/72/84 (RH 53-89);
 the (1, 1) cell's figure seat window admits C roots 60/72 in the RH and 36/48 in the LH. One fixture per class,
 the bass-led at-or-below pick, a split bar, and the sentinel's equivalence to a hand-computed pick.

@@ -10,7 +10,7 @@ from common.figure_currency import cell_currency
 from composition_model.device_schedule_shape import cell_shape
 from planner.break_plan import PlannedEvent, swell_block
 from planner.half_bar_clock import HALF_BAR
-from realizer.realize_window import bar_windows
+from register.chord_window import bar_windows
 from tracer_tree import TraceNode
 
 

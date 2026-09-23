@@ -11,7 +11,7 @@ ACCOMPANY interface. Pure/deterministic (A005): a function of the lead, the grid
 from __future__ import annotations
 
 from common.domain import HarmonicGrid, Note
-from register.skeleton import PosMidi, _root_degree_in_frame, key_pos_midi
+from register.skeleton import PosMidi, root_degree_in_frame, key_pos_midi
 from surface.arioso_voicing import _ARIOSO_BASS_TARGET_MIDI, _seat_degree
 from gait.gait_renderer import _strong_beat_offsets
 from theory.grid_harmony import slot_at
@@ -61,7 +61,7 @@ def root_bass_pulses(
         local_key: str = mf.local_keys[i]
         pos_midi: PosMidi = key_pos_midi(local_key)
         slot = slot_at(grid=grid, onset=bar_start)
-        root_deg: int = _root_degree_in_frame(slot=slot, frame_key=local_key)
+        root_deg: int = root_degree_in_frame(slot=slot, frame_key=local_key)
         bass_pos: int = _seat_degree(
             degree=root_deg, local_key=local_key, target_midi=_ARIOSO_BASS_TARGET_MIDI,
             inst_low=lo, inst_high=hi,

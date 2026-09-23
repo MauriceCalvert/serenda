@@ -38,7 +38,7 @@ def cell_reach(intervals: tuple[int, ...]) -> tuple[int, int]:
 def fig_seat_window(*, fig_inst: Instrument, up: int, down: int) -> tuple[int, int, int]:
     """The born-in-compass budget the spun figure seat reserves for a cell of reach
     (*up*, *down*) on *fig_inst*: (max_offset above the root, a raised floor reserving the
-    down-reach in semitones, inst_high). Shared by the THROWING seat (``_bar_bases``) and the
+    down-reach in semitones, inst_high). Shared by the THROWING seat (``pair_seats``) and the
     draw-time seatability gate (``cell_seats_spans``) so the gate predicts the render seat
     exactly and the two can never drift (A007).
 

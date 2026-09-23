@@ -3006,7 +3006,7 @@
    {
     "name": "raised_natural_pcs (slot field)",
     "gloss": "Natural pitch classes of local_key that this chord requires spelled a semitone higher (the chromatic-spelling / leading-tone warrant); every chord pc must be diatonic or exactly one semitone above a diatonic pc.",
-    "detail": "Filled in harmonic_planner_resolve where a slot resolves to a chord that raises a natural (dominant_triad_pcs for an upgraded D-slot)."
+    "detail": "Filled in harmonic_planner_resolve where a slot resolves to a chord that raises a natural (dominant_triad_pcs for an upgraded D-slot); a W3 approach's first half also declares the raises of the chord it moves into (L010 as amended 2026-09-23)."
    },
    {
     "name": "ROMAN_OFFSETS",
@@ -3185,7 +3185,7 @@
    {
     "name": "bar_windows",
     "gloss": "Yields the sub-bar CHORD WINDOWS of a bar (each harmonic-grid slot clipped to the bar); a whole-bar slot gives the degenerate length-1 case.",
-    "detail": "realize_window.py; ChordWindow is the socket's harmonic grain, not the whole bar."
+    "detail": "register/chord_window.py; ChordWindow is the socket's harmonic grain, not the whole bar."
    },
    {
     "name": "bass_line",
@@ -3441,7 +3441,7 @@
    "src/realizer/realize_span.py",
    "src/realizer/realize_pack.py",
    "src/realizer/realize_parallel_filter.py",
-   "src/realizer/realize_window.py",
+   "src/register/chord_window.py",
    "src/realizer/realize_emit.py",
    "src/realizer/realize_plan.py",
    "src/realizer/realize_dist.py",

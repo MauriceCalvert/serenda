@@ -1,0 +1,22 @@
+# register/ — register geometry shared by the planner and the realizer
+
+Pure seat and frame arithmetic: nothing here makes notes, and nothing here imports `realizer/` —
+so the planner reads the same rules the renderer seats by (A007), never a restatement.
+
+- `skeleton.py` — the per-bar base-position skeleton: a key's `pos -> midi` mapper, a chord
+  root's degree in the frame (`root_degree_in_frame`), the octaves that seat it
+  (`octave_seats`) and the throwing / non-throwing voice seats (`voice_base_pos`,
+  `voice_base_fits`).
+- `seat_window.py` — how much compass a tiled cell needs (`cell_reach`) and the born-in-compass
+  budget the spun figure seat reserves (`fig_seat_window`).
+- `support_seat.py` — the spun chord window's PAIR seat (#0264): `pair_seats` (the figure near
+  its planned target, the support among the octaves that clear it) and `support_octave`. The
+  render seats every spun window through it; the draw-time prediction is
+  `realizer/spun_seat.cell_seats_spans`. Moved out of the realizer at S1.0 C10.
+- `chord_window.py` — the sub-bar chord window (`bar_windows`, `ChordWindow`): the harmonic
+  grain a bar is seated against, one window per bar on a bar clock, two where the half-bar clock
+  splits it. Moved from `realizer/realize_window.py` at S1.0 C10 (RQ11).
+- `span_frame.py` — the per-span register-role frame (`span_roles`, `SpanRoles`) and the
+  figure's per-bar register target (`fig_register_target`).
+- `chord_ladder_pos.py` — the chord-tone ladder in diatonic-position space (D4).
+- `melody_skeleton.py` — the melody core's register context and tonal-plane goal skeleton.

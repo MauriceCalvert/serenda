@@ -166,7 +166,7 @@ What determines where a span's music sits, and who can see it today:
 |---|---|
 | the whole piece's register shape (apex, gather) | nobody (arc apex fields exist, largely inert) |
 | the voice's own previous line (seam reach, L003) | spun path only (`SpunCarry`); episodes/entries/cadences: repairs only |
-| the partner voice's concurrent line (L004) | `spun_seat._support_octave` only — the one joint seat in the tree |
+| the partner voice's concurrent line (L004) | `spun_seat._support_octave` only — the one joint seat in the tree (`register.support_seat.support_octave` since prelude_voices.md S1.0 C10) |
 | the material's own reach and contour | the seat window (`register\seat_window.py`) — this part works |
 | the instrument's hand compass (L003 hard bound) | inconsistently (five layers, two doors to `max_leap`) |
 
@@ -523,7 +523,8 @@ the-octave references. It is corpus-measurable before building (§8, M3) and ear
 
 ### 4.4 The render contract — realise inside the script, prove you did
 
-- **Seats read the script.** Every seat (`spun_seat._bar_bases`, episode `seat_voice`, entry
+- **Seats read the script.** Every seat (`spun_seat._bar_bases` [`register.support_seat.pair_seats` since
+  prelude_voices.md S1.0 C10], episode `seat_voice`, entry
   and exordium octave pickers, cadence seating) takes its target from the script — never from
   a module constant, never from a private arc call. `seat_voice` and its kin stop being
   deciders and become an assertion that the planned seat fits.

@@ -28,7 +28,7 @@ in that runner state (a piece whose phi in the state is unmeasured, under 3 bars
   runner seat    register.skeleton.octave_seats over register.seat_window.fig_seat_window, within
                  planner.figure_register_trajectory._REGISTER_LEASH of the home (+ _DEVELOP_HOME_LIFT);
                  R6(c)'s frame home is converted to seat space by planner.register_script_costs.voice_candidates.
-  principal      HEAD's pick is realizer.spun_seat._support_octave over octave_seats (the render's own set,
+  principal      HEAD's pick is register.support_seat.support_octave over octave_seats (the render's own set,
                  sec 4.5 "From S1.3"); the R9(a) re-request order is every other seat clearing the runner
                  by 8 on its own side, nearest the home first. A1 (8, hard from S1.3) is required.
   pedal window   runner = voice_base_pos with realize_broken_chord.arpeggio_summit_offset at span_roles'
@@ -51,7 +51,8 @@ every share that moves.
 
 PRIVATE CROSS-MODULE READS, all into src/ this S0 stage may not edit (promotion owed, with the exact site):
 `composition_model.device_schedule_cells._load_vocab`, `planner.figure_register_trajectory._REGISTER_LEASH`
-and `._DEVELOP_HOME_LIFT`, `realizer.spun_seat._support_octave`, `register.skeleton._root_degree_in_frame`.
+and `._DEVELOP_HOME_LIFT` (`register.support_seat.support_octave` and `register.skeleton.root_degree_in_frame`
+were promoted at S1.0 C10).
 Each IS the engine's own geometry, and the census exists to read HEAD's seat rules rather than restate them,
 so restating any of them here would be the worse defect. Promote them where they live (one rename each, plus
 their callers) in the S1 commits that may touch src/.
@@ -91,16 +92,15 @@ from playability.playability_reach_model import InstrumentReach
 from playability.playability_schema_loader import load_instrument_reach
 from playability.playability_vertical_veto import body_can_hold
 from realizer.realize_broken_chord import arpeggio_summit_offset
-from realizer.spun_seat import _support_octave
 from register.seat_window import cell_reach, fig_seat_window
-from register.skeleton import _root_degree_in_frame, key_pos_midi, octave_seats, pedal_midi, voice_base_pos
+from register.skeleton import key_pos_midi, octave_seats, pedal_midi, root_degree_in_frame, voice_base_pos
+from register.support_seat import support_octave
 from register.span_frame import SpanRoles, span_roles
 from theory.chord_spelling import identify_quality, quality_pcs
 from theory.grid_harmony import alterations_from_chord, dominant_triad_pcs, natural_scale_pcs, triad_pcs
 
 import nvoice_corpus as nc
 import register_frame_ranks_load as rl
-from mine_register_common import quantiles
 
 TOPIC = "seat_census_3v"
 FRAME_TOPIC = "frame_ranks_3v"
@@ -298,7 +298,7 @@ def _spun_runner_seats(chord: Chord, inst: Instrument, up: int, down: int, home:
     docstring, NOT CENSUSED). The two readings BRACKET the state bar rather than reproduce it, which is what
     `leash_sensitivity` reports; neither is HEAD's own pick."""
     max_offset, seat_low, seat_high = fig_seat_window(fig_inst=inst, up=up, down=down)
-    degree = _root_degree_in_frame(slot=chord.slot, frame_key=chord.key)
+    degree = root_degree_in_frame(slot=chord.slot, frame_key=chord.key)
     seats = octave_seats(degree, chord.key, max_offset, seat_low, seat_high)
     chosen = list(seats) if not leash else (
         [s for s in seats if abs(s[1] - home) <= _REGISTER_LEASH]
@@ -325,23 +325,23 @@ def clears(runner: int, seat: int, fig_is_upper: bool) -> bool:
 
 @dataclass(frozen=True)
 class Principal:
-    head: int                      # HEAD's _support_octave pick
+    head: int                      # HEAD's support_octave pick
     relaxed: bool                  # the pick fails A1 (HEAD's logged widest-gap relaxation)
     candidates: tuple[int, ...]    # R9(a) order, A1-clearing only
 
 
 def principal_candidates(chord: Chord, roles: SpanRoles, scoring: Scoring, runner: int, home: int) -> Principal:
-    """HEAD's _support_octave pick first, then every other seat clearing the runner by 8 on its own side, nearest
+    """HEAD's support_octave pick first, then every other seat clearing the runner by 8 on its own side, nearest
     the home first. A candidate failing A1 is dropped (A1 is hard from S1.3)."""
     return _principal(chord, scoring.assignments[roles.walk_voice], roles.fig_is_upper, runner, home)
 
 
 @functools.lru_cache(maxsize=None)
 def _principal(chord: Chord, inst: Instrument, fig_is_upper: bool, runner: int, home: int) -> Principal:
-    degree = _root_degree_in_frame(slot=chord.slot, frame_key=chord.key)
+    degree = root_degree_in_frame(slot=chord.slot, frame_key=chord.key)
     seats = octave_seats(degree, chord.key, 0, inst.sounding_low, inst.sounding_high)
     assert seats, f"{chord.key} degree {degree}: no principal root seat in [{inst.sounding_low}, {inst.sounding_high}]"
-    octave = _support_octave(seats=seats, target_midi=home, fig_root_midi=runner, fig_is_upper=fig_is_upper, bar=0)
+    octave = support_octave(seats=seats, target_midi=home, fig_root_midi=runner, fig_is_upper=fig_is_upper, bar=0)
     head = dict(seats)[octave]
     rest = sorted((m for _o, m in seats if m != head and clears(runner, m, fig_is_upper)), key=lambda m: (abs(m - home), m))
     relaxed = not clears(runner, head, fig_is_upper)
@@ -415,7 +415,7 @@ def runner_home(r6: str, roles: SpanRoles, movement: rl.RankMovement, chord: Cho
     centre = movement.state_homes[runner_rank(roles)][runner_rank(roles)]
     if centre is None:
         return None
-    degree = _root_degree_in_frame(slot=chord.slot, frame_key=chord.key)
+    degree = root_degree_in_frame(slot=chord.slot, frame_key=chord.key)
     _c, home_seat, _w = voice_candidates(voice=roles.fig_voice, home_centre=centre, reach=(up, down),
                                          frame_key=chord.key, scoring=scoring, root_degree=degree)
     return home_seat + lift
@@ -758,7 +758,7 @@ def main(argv: Sequence[str]) -> int:
         "caveats": [
             "windows are an enumeration (keys x diatonic chords x cell reaches x develop x leashed runner seats x pieces), "
             "weighted by the cell pool and uniform elsewhere; S2's plans weight them by what the planner draws",
-            "the principal's DP continuity edge is not modelled: HEAD's pick is _support_octave at the home",
+            "the principal's DP continuity edge is not modelled: HEAD's pick is support_octave at the home",
             "the pedal runner seat ignores the gather's summit headroom (the raised #4)",
             "the R7(b) and A2 floors are Bach bar medians against runner bar extremes; the census reads them against "
             "seats and lane reserves",

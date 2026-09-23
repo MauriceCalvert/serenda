@@ -1,8 +1,8 @@
 """plan_census_seats -- S0 N=2 census item (i): seat clearance incidence, one row per spun chord window.
 
 prelude_voices.md sec 10 S0, N=2 census (i); build plan sec 3 (i). For every chord window of every bar of every
-spun span (`spun_cell` set) of a finished plan -- EVERY window `realize_window.bar_windows` yields, never an
-assumed two -- the render's own seat (`spun_seat._bar_bases`, called exactly as `spun_gesture._seat` calls it)
+spun span (`spun_cell` set) of a finished plan -- EVERY window `register.chord_window.bar_windows` yields, never an
+assumed two -- the render's own seat (`register.support_seat.pair_seats`, called exactly as `spun_gesture._seat` calls it)
 gives the figure root and HEAD's support seat, and the window is classed against HEAD's pick rule with the
 clearance SWITCHED OFF (R3, `later_window_comparator: unfiltered_rule`):
 
@@ -13,9 +13,9 @@ clearance SWITCHED OFF (R3, `later_window_comparator: unfiltered_rule`):
   mismatch  window 0's figure root is not the PLANNED root (`register_targets`): S1.3's premise fails in that
             window, so it is REPORTED, never classed.
 
-The unfiltered pick is `_support_octave` itself, handed a SENTINEL figure root that every seat clears: its filter
+The unfiltered pick is `support_octave` itself, handed a SENTINEL figure root that every seat clears: its filter
 then passes everything and only HEAD's own pick rule is left, which is never restated. What IS restated is the
-support TARGET, because `_bar_bases` inlines it (spun_seat.py:157-166: the DP walk seat where `walk_targets` is
+support TARGET, because `pair_seats` inlines it (its walk-target branch: the DP walk seat where `walk_targets` is
 stamped, else the legacy walk target plus the bass-led lift). The `kept_is_head_seat` self-check falsifies a
 drifted restatement: HEAD's clearing pick equals the unfiltered one exactly when the two targets agree.
 
@@ -28,11 +28,11 @@ S1.3 would refuse in them.
 
 SELF-CHECKS ARE MEASURED, NOT ASSERTED: the census measures S1.3's premise, so each check in `CHECKS` is applied
 from the row's own fields and every failure is a `negative_results` entry. HEAD's own asserts (a spun bar with no
-walk seat, spun_seat.py:160-163) surface uncaught.
+walk seat, in `pair_seats`) surface uncaught.
 
-PRIVATE CROSS-MODULE READS, into src/ this S0 stage may not edit (promotion owed, with the exact site):
-`realizer.spun_seat._bar_bases` and `._support_octave`, `register.skeleton._root_degree_in_frame`. Each IS the
-render's own seat rule; restating one here would be the worse defect.
+The seat rules are read, never restated: `register.support_seat.pair_seats` and `.support_octave`,
+`register.skeleton.root_degree_in_frame` (promoted from private at S1.0 C10). Each IS the render's own seat
+rule; restating one here would be the worse defect.
 """
 from __future__ import annotations
 
@@ -42,10 +42,10 @@ from common import voice_layout
 from common.constants import BASS_LED_SUPPORT_LIFT, FIGURATION_SUPPORT_CLEARANCE
 from common.domain import FigurationSpec
 from nvoice_plan_read import DONE, Item, PlanRead
-from realizer.realize_window import bar_windows
-from realizer.spun_seat import _bar_bases, _support_octave
+from register.chord_window import bar_windows
 from register.seat_window import cell_reach
-from register.skeleton import _root_degree_in_frame, key_pos_midi, octave_seats
+from register.skeleton import key_pos_midi, octave_seats, root_degree_in_frame
+from register.support_seat import pair_seats, support_octave
 from register.span_frame import SpanRoles, span_roles
 from texture_grammar_stats import share
 
@@ -71,18 +71,18 @@ _DETAIL = ("span_start", "lead_role", "seat_source", "planned_fig_root", "fig_ro
 
 
 def gap(seat: int, *, fig_root: int, fig_is_upper: bool) -> int:
-    """Semitones from the support seat to the figure root, on the support's own side (`_support_octave`'s gap)."""
+    """Semitones from the support seat to the figure root, on the support's own side (`support_octave`'s gap)."""
     return fig_root - seat if fig_is_upper else seat - fig_root
 
 
 def classify(*, seats: Seats, target: int, fig_root: int, fig_is_upper: bool, bar: int) -> tuple[int, bool, str]:
-    """(the unfiltered seat's MIDI, whether ANY seat clears, kept|reoctave|relaxed): HEAD's `_support_octave`
+    """(the unfiltered seat's MIDI, whether ANY seat clears, kept|reoctave|relaxed): HEAD's `support_octave`
     handed a sentinel figure root that every seat clears, so only its pick rule decides."""
     assert seats, f"classify: bar {bar} has an empty support seat set, so there is nothing to class"
     midis = [m for _o, m in seats]
     sentinel = (max(midis) + FIGURATION_SUPPORT_CLEARANCE if fig_is_upper
                 else min(midis) - FIGURATION_SUPPORT_CLEARANCE)
-    unfiltered = dict(seats)[_support_octave(seats=seats, target_midi=target, fig_root_midi=sentinel,
+    unfiltered = dict(seats)[support_octave(seats=seats, target_midi=target, fig_root_midi=sentinel,
                                              fig_is_upper=fig_is_upper, bar=bar)]
     any_clear = any(gap(m, fig_root=fig_root, fig_is_upper=fig_is_upper) >= FIGURATION_SUPPORT_CLEARANCE
                     for m in midis)
@@ -92,7 +92,7 @@ def classify(*, seats: Seats, target: int, fig_root: int, fig_is_upper: bool, ba
 
 
 def support_target(*, spec: FigurationSpec, roles: SpanRoles, bar: int) -> tuple[int, str]:
-    """The support's target and its seat source, as `_bar_bases` reads them (restated; see the module doc)."""
+    """The support's target and its seat source, as `pair_seats` reads them (restated; see the module doc)."""
     walk = spec.gait_variant.walk_targets if spec.gait_variant is not None else ()
     if walk:
         return walk[bar - 1], WALK_DP
@@ -113,7 +113,7 @@ def window_row(*, window: int, bar: int, fig_root: int, planned_fig_root: int | 
 
 
 def span_rows(*, read: PlanRead, spec: FigurationSpec, solo: bool) -> list[dict[str, object]]:
-    """Every chord window of every bar of one spun span, seated by `_bar_bases` exactly as `spun_gesture._seat`."""
+    """Every chord window of every bar of one spun span, seated by `pair_seats` exactly as `spun_gesture._seat`."""
     assert read.scoring is not None and read.plan is not None and spec.spun_cell is not None, (
         f"span_rows: {read.genre} seed {read.seed} span at bar {spec.start_bar} has no scoring, plan or cell")
     roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=read.scoring))
@@ -124,10 +124,10 @@ def span_rows(*, read: PlanRead, spec: FigurationSpec, solo: bool) -> list[dict[
     for bar in range(spec.start_bar, spec.start_bar + spec.bars):
         windows = bar_windows(bar=bar, bar_length=read.plan.bar_length, grid=read.plan.harmonic_grid)
         for w, win in enumerate(windows):
-            fig_base, sup_base = _bar_bases(slot=win.slot, spec=spec, bar=bar, roles=roles, frame_key=spec.from_key,
+            fig_base, sup_base = pair_seats(slot=win.slot, spec=spec, bar=bar, roles=roles, frame_key=spec.from_key,
                                             fig_inst=fig_inst, sup_inst=sup_inst, up=up, down=down)
             target, source = support_target(spec=spec, roles=roles, bar=bar)
-            seats = octave_seats(_root_degree_in_frame(slot=win.slot, frame_key=spec.from_key), spec.from_key, 0,
+            seats = octave_seats(root_degree_in_frame(slot=win.slot, frame_key=spec.from_key), spec.from_key, 0,
                                  sup_inst.sounding_low, sup_inst.sounding_high)
             rows.append({"genre": read.genre, "seed": read.seed, "bar": bar, "window": w, "n_windows": len(windows),
                          "span_start": spec.start_bar, "figure_family": spec.figure_family,

@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import FigurationSpec, GestureCell, HarmonicSlot, Instrument
-from realizer.realize_window import ChordWindow
+from register.chord_window import ChordWindow
 from realizer.spun_cell import (
     RawNote,
     chord_snap_offsets,

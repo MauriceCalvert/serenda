@@ -11,7 +11,7 @@ any residual parallel.
 """
 
 from common.domain import HarmonicSlot
-from register.skeleton import PosMidi, _root_degree_in_frame, _voice_octave
+from register.skeleton import PosMidi, root_degree_in_frame, _voice_octave
 from theory.grid_harmony import natural_scale_pcs
 
 # The arioso bass sits LOW (a keyboard left-hand bass) so the melody (a high singing
@@ -97,7 +97,7 @@ def candidate_voicings(
     it is parallel-poor by construction; the accompaniment loop then takes the first
     that the find_pair_parallels veto confirms clean. Each position is seated inside its
     own voice's sounding range (harpsichord4 splits v1/v2 to the right hand, v3 left)."""
-    root: int = _root_degree_in_frame(slot=slot, frame_key=local_key)
+    root: int = root_degree_in_frame(slot=slot, frame_key=local_key)
     tones: list[int] = sorted(set(degrees))
     inner_order: list[int] = [t for t in tones if t != root] + [root]
     bass_order: list[int] = [root] + [t for t in tones if t != root]
