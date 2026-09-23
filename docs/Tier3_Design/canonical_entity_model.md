@@ -100,8 +100,9 @@ tBuildInput        (name PK, sha256, derivation → tDerivation)
 ```
 
 `tBuildInput` is the corpus's record of what the build READ, as `tDerivation` is its record
-of what CODE read it. One row per catalogue or rule YAML the chain consumes, keyed by
-basename and holding that file's `sha256` at build time. It exists because the derivation
+of what CODE read it. One row per catalogue, rule YAML or committed manifest the chain
+consumes, keyed by basename and holding that file's `sha256` at build time — of its text as
+git stores it, every CRLF read as LF, so a checkout's line endings cannot move it. It exists because the derivation
 stamps record versions only, so an edit to `bach_catalogue.yaml` or to a rule YAML left the
 smart build reading CURRENT and certify green (#0473). The source ROSTER is deliberately NOT
 in it — `tFile.sha256` and `tFileReject.sha256` already hold it file by file, and a second

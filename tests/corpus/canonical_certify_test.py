@@ -23,7 +23,7 @@ import os
 import sqlite3
 
 from canonical_fixture import RAN_AT, make_file, off, on
-from certify_fixture import catalogue_path
+from certify_fixture import catalogue_path, played_roots
 from certify_reject_fixture import _broken, _corpus, _run
 from corpus.tools.canonical.canonical_certify import certify
 
@@ -54,7 +54,8 @@ def check_a_sound_corpus_certifies_green(tmp_path) -> None:
 def check_inv1_rejects_a_source_neither_loaded_nor_refused(tmp_path) -> None:
     db_path, sources, exclusions = _corpus(tmp_path)
     make_file(os.path.join(sources, "bwv0782.mid"), tracks=[[on(60), off(60, t=480)]])
-    result = certify(db_path=db_path, sources_dir=sources, exclusions_path=exclusions,
+    result = certify(db_path=db_path, roots=played_roots(tmp_path, sources),
+                     exclusions_path=exclusions,
                      catalogue_path=catalogue_path(tmp_path))
     assert _broken(result, 1)
 
@@ -202,7 +203,8 @@ def check_inv17_rejects_a_source_edited_in_place(tmp_path) -> None:
     db_path, sources, exclusions = _corpus(tmp_path)
     make_file(os.path.join(sources, "bwv0781.mid"),
               tracks=[[on(72), off(72, t=480)], [on(55), off(55, t=480)]])
-    result = certify(db_path=db_path, sources_dir=sources, exclusions_path=exclusions,
+    result = certify(db_path=db_path, roots=played_roots(tmp_path, sources),
+                     exclusions_path=exclusions,
                      catalogue_path=catalogue_path(tmp_path))
     assert _broken(result, 17)
     assert not _broken(result, 1), "invariant 1 cannot see this, which is why 17 exists"
@@ -237,7 +239,8 @@ def check_inv17_rejects_a_source_path_stored_in_a_non_canonical_form(tmp_path) -
     conn.execute("UPDATE tFile SET path = REPLACE(path, ?, ?)", (os.sep, "/"))
     conn.commit()
     conn.close()
-    result = certify(db_path=db_path, sources_dir=sources, exclusions_path=exclusions,
+    result = certify(db_path=db_path, roots=played_roots(tmp_path, sources),
+                     exclusions_path=exclusions,
                      catalogue_path=catalogue_path(tmp_path))
     assert _broken(result, 17)
     assert not _broken(result, 1), "invariant 1 compares basenames, so it passes this"
@@ -270,7 +273,8 @@ def check_inv18_rejects_a_genre_the_catalogue_states_and_the_corpus_lacks(tmp_pa
     stated = str(tmp_path / "stated.yaml")
     with open(stated, "w", encoding="ascii") as handle:
         handle.write(_STATED_CATALOGUE)
-    result = certify(db_path=db_path, sources_dir=sources, exclusions_path=exclusions,
+    result = certify(db_path=db_path, roots=played_roots(tmp_path, sources),
+                     exclusions_path=exclusions,
                      catalogue_path=stated)
     assert _broken(result, 18)
 
@@ -287,7 +291,8 @@ def check_inv18_accepts_a_movement_carrying_the_genre_its_record_states(tmp_path
     stated = str(tmp_path / "stated.yaml")
     with open(stated, "w", encoding="ascii") as handle:
         handle.write(_STATED_CATALOGUE)
-    result = certify(db_path=db_path, sources_dir=sources, exclusions_path=exclusions,
+    result = certify(db_path=db_path, roots=played_roots(tmp_path, sources),
+                     exclusions_path=exclusions,
                      catalogue_path=stated)
     assert not _broken(result, 18), [
         f"{v.subject}: {v.message}" for v in result.violations if v.invariant == 18]

@@ -110,7 +110,10 @@ def check_shipped_artefact_refuses_solo_strings():
     which is what `tools/mine_peer_rhythm.py`'s solo-string clause exists to stop. The works are
     named here rather than resolved from `tWork.scoring` because a test over the SHIPPED artefact
     has no corpus in front of it; the mine itself must never name a number (`selection_source`).
-    BWV 1006 is deliberately absent from this list: the catalogue files it under `lute`.
+    BWV 1006 stays off this list only until `peer_rhythm.yaml` is re-mined: the catalogue now
+    files it as Partita No. 3 for violin (scoring Vl; operator ruling Q7, 2026-09-23), so the mine
+    refuses it, but the shipped file still holds the 1006/5 row the earlier mine took when the
+    catalogue filed it under `lute`. It joins the list at the re-mine (violin_prelude.md S5.6).
     """
     if not _ARTEFACT.is_file():
         pytest.skip(f"mined artefact absent: {_ARTEFACT}")

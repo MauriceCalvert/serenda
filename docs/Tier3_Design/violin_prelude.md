@@ -155,11 +155,12 @@ home into a real cadence."*
 
 **5.1 Audit** — one manifest row per movement of 1001–1012, each check a committed tool with a fixture
 it must reject; 1006/1 first.
-- **Identity:** 1006 → Partita No. 3, violin (`bach_catalogue.yaml:13920-13925` says `lute`). The
+- **Identity:** 1006 → Partita No. 3, violin (`bach_catalogue.yaml` filed it as a lute `Suite`; fixed
+  at source with Stage 0, operator ruling Q7, 2026-09-23). The
   sonata openers keep an empty genre (a tempo mark is not a form) and are selected by catalogue triple.
-- **Segmentation:** the whole-sonata file (movement 963) excluded; "Menuet I and II" stays one
-  movement (a split renumbers later triples and gains the prelude nothing); the staged #0474 cello
-  re-splits go in.
+- **Segmentation:** the whole-sonata file (`Sonata No.1 for Solo Violin in G_BWV1001.mid`) excluded;
+  "Menuet I and II" stays one movement (a split renumbers later triples and gains the prelude
+  nothing); the staged #0474 cello re-splits go in.
 - **Bars, pickup, metre** against the comparator: 1006/1 is 138 full bars opening on a quaver rest
   (the `.note` header's `pickup 5/8` is fixed in the extractor rule that wrote it); cut time is stored
   as **2/2** (ruled) in the SEVEN movements the NBA writes alla breve — 1001/2, 1002/2, 1002/7, 1002/8,
@@ -197,19 +198,27 @@ inputs are fingerprinted in git's stored form (CRLF→LF), `.mid` bytes raw, so 
 between checkouts never plans a REBUILD; the E: copies go into `source_exclusions.yaml` as
 `superseded_by_committed` (74 rows, generated from the manifest's `supersedes`); the manifest joins
 `input_paths()`; `build_canonical.cmd` passes `--committed`. Consequence: every movement id renumbers
-(the committed files load first), so every id-stamped artefact is re-keyed by catalogue triple (§5.6).
+(the committed files load first), so no artefact stamped before Stage 0 may be joined to the new DB by
+id (§5.6).
 
 **5.5 Certify invariant 19 — BUILT.** The folder and the manifest name the same files; the manifest's
 `supersedes` equals the exclusions; each manifest movement has exactly one `tFile`, under the token,
 at the manifest sha, holding one movement of the claimed work whose metre, key, notes, bars, actuator
 count and instrument equal the manifest; no claimed work from another root; no fold leaves a repeat.
-Must reject: a sha mismatch, a duplicate from E:, a bar count off by one, an unfolded repeat, an
-unmanifested file, an exclusion nothing supersedes, a wrong metre, a second actuator, a defaulted
-instrument.
+Must reject: a sha mismatch, a duplicate from E:, a bar count off by one, an unfolded repeat, a fold
+over silence, an unmanifested file, an exclusion nothing supersedes, a wrong metre, a second actuator,
+a defaulted instrument.
 
-**5.6 Re-mine: predict, then decompose (#0523).** List every mined artefact touching 1001–1012
-(`prelude_journey.yaml:89` is read live at compose time); re-key staged artefacts by catalogue
-triple; stop on any unpredicted move.
+**5.6 Re-mine: predicted, then verified through the old→new id map (#0523).** Scope decided under
+the operator's delegation, 2026-09-23. Stage 0 re-mines the SIX staged pipeline slices (canon2v,
+duetti, inventions, motion_preludes, preludes, sinfonias) against the final Stage-0 DB, in their own
+commit right after the sources and before the swap. The map is joined on (`tFile.path`, ordinal); it
+CHECKS the re-mine and never repoints anything. Every other mined artefact that touches 1001–1012 or
+stores an id keeps its stamp until its owner regenerates it: the side files (two are read at compose
+time, `interior_cadence.yaml` and `preludes/prelude_journey.yaml`), the live-read tables, both
+`register_frame.yaml` (RQ14), `cello_preludes/` with its models and grammar, `nvoice/`,
+`data/cadences/bach_finals.json` and `data/grammars/` — the full list is in `data/mined/_readme.md`
+§ *The 2026-09-23 re-mine*. Stop on any unpredicted move.
 
 **5.7 Swap — other sessions read this DB.** Build, certify and commit on `s/violin-sources` against
 the worktree's own DB copy; then, at the operator's moment, in one sitting: ff master → `git rebase

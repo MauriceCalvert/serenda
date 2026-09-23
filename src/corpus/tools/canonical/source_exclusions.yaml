@@ -1,4 +1,9 @@
-# Sources the phase-0 loader cannot read, declared with a reason (POP section 7).
+# Played sources kept off the roster, each declared with a reason (POP section 7). The
+# reason is one of `canonical_inputs.EXCLUSION_REASONS`, and the reader refuses any other:
+#
+#   malformed_key_signature, data_byte_out_of_range -- the loader cannot read the file (below);
+#   superseded_by_committed -- the committed root corpus/sources/bach/ now owns the music
+#     (the section at the end; certify invariant 19 holds it to the committed manifest).
 #
 # SPEC section 8 clause 9 "errors are loud" governs UNEXPECTED unreadable files: one not in
 # this roster still fails the build. This roster makes a KNOWN, measured loss visible
@@ -39,3 +44,232 @@ exclusions:
   - file: "Toccata and Fugue in D_BWV565 (famous organ work; authorship questionable) - 1.Toccata.mid"
     reason: data_byte_out_of_range
     detail: "mido OSError: data byte must be in range 0..127"
+
+  # --- superseded_by_committed (violin_prelude.md S5.4, operator ruling 2026-09-23) ---
+  # The played copies of BWV 1001-1012 leave the roster: corpus/sources/bach/ (committed,
+  # repaired to the NBA, merged to one actuator, repeats folded) is the build's source of
+  # truth for those works. Exactly the manifest's `supersedes` list, name for name -- certify
+  # invariant 19 refuses any difference either way. The files stay on disk as witnesses;
+  # nothing here says they are unreadable. Generated from corpus/sources/bach/_manifest.yaml.
+  - file: "Sonata No.1 for Solo Violin in G_BWV1001 - 1.Adagio.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1001_01.mid (played sha256 dccf72f93ca9)"
+  - file: "Sonata No.1 for Solo Violin in G_BWV1001 - 2.Fuga.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1001_02.mid (played sha256 ae786a7875b7)"
+  - file: "Sonata No.1 for Solo Violin in G_BWV1001 - 3.Siciliano.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1001_03.mid (played sha256 e247320fbf38)"
+  - file: "Sonata No.1 for Solo Violin in G_BWV1001 - 4.Presto.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1001_04.mid (played sha256 b8301c20592b)"
+  - file: "Partita No.1 for Solo Violin in B_BWV1002 - 1.Allemande.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1002_01.mid (played sha256 00ac43ccf290)"
+  - file: "Partita No.1 for Solo Violin in B_BWV1002 - 2.Allemande Double.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1002_02.mid (played sha256 5fc5a4606a1e)"
+  - file: "Partita No.1 for Solo Violin in B_BWV1002 - 3.Courante.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1002_03.mid (played sha256 699df9c24989)"
+  - file: "Partita No.1 for Solo Violin in B_BWV1002 - 4.Couante Double (Presto).mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1002_04.mid (played sha256 75f15debba47)"
+  - file: "Partita No.1 for Solo Violin in B_BWV1002 - 5.Sarabande.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1002_05.mid (played sha256 ab7b5ce30e12)"
+  - file: "Partita No.1 for Solo Violin in B_BWV1002 - 6.Sarabande Double.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1002_06.mid (played sha256 1cc9ba852dc2)"
+  - file: "Partita No.1 for Solo Violin in B_BWV1002 - 7.Tempo di Borea.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1002_07.mid (played sha256 aac243a996b1)"
+  - file: "Partita No.1 for Solo Violin in B_BWV1002 - 8.Tempo di bourree Double.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1002_08.mid (played sha256 d111e6c53dad)"
+  - file: "Sonata No.2 for Solo Violin in A_BWV1003 - 1.Grave.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1003_01.mid (played sha256 d6af40d53a0c)"
+  - file: "Sonata No.2 for Solo Violin in A_BWV1003 (Grossman) - 2.Fuga.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1003_02.mid (played sha256 0fc1f512bc22)"
+  - file: "Sonata No.2 for Solo Violin in A_BWV1003 - 3.Andante.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1003_03.mid (played sha256 f04c5d74e30c)"
+  - file: "Sonata No.2 for Solo Violin in A_BWV1003 - 4.Allegro.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1003_04.mid (played sha256 f58324e45c25)"
+  - file: "Partita No.2 for Solo Violin in D_BWV1004 - 1.Allemanda.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1004_01.mid (played sha256 38bd6f6e0517)"
+  - file: "Partita No.2 for Solo Violin in D_BWV1004 - 2.Corrente.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1004_02.mid (played sha256 ea46a5de7d9f)"
+  - file: "Partita No.2 for Solo Violin in D_BWV1004 - 3.Sarabanda.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1004_03.mid (played sha256 87092b057211)"
+  - file: "Partita No.2 for Solo Violin in D_BWV1004 - 4.Giga.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1004_04.mid (played sha256 b76db297d195)"
+  - file: "Partita No.2 for Solo Violin in D_BWV1004 - 5.Ciaccona.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1004_05.mid (played sha256 e84b7d69c133)"
+  - file: "Sonata No.3 for Solo Violin in C_BWV1005 - 1.Adagio.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1005_01.mid (played sha256 cd6e9efb4db8)"
+  - file: "Sonata No.3 for Solo Violin in C_BWV1005 - 2.Fuga Alla breve.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1005_02.mid (played sha256 4178dc7ae78d)"
+  - file: "Sonata No.3 for Solo Violin in C_BWV1005 - 3.Largo.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1005_03.mid (played sha256 fbf3f151bd5c)"
+  - file: "Sonata No.3 for Solo Violin in C_BWV1005 - 4.Allegro assai.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1005_04.mid (played sha256 db533075a34e)"
+  - file: "Partita No.3 for Solo Violin in E_BWV1006 - 1.Prelude.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1006_01.mid (played sha256 23f553df80c2)"
+  - file: "Partita No.3 for Solo Violin in E_BWV1006 - 2.Loure.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1006_02.mid (played sha256 5d13b07cf4d9)"
+  - file: "Partita No.3 for Solo Violin in E_BWV1006 - 3.Gavotte en Rondeau.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1006_03.mid (played sha256 1d76b712b1f2)"
+  - file: "Partita No.3 for Solo Violin in E_BWV1006 - 4.Menuet 1 and 2.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1006_04.mid (played sha256 5d0513b35a43)"
+  - file: "Partita No.3 for Solo Violin in E_BWV1006 - 5.Bourree.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1006_05.mid (played sha256 fbbdf4f63242)"
+  - file: "Partita No.3 for Solo Violin in E_BWV1006 - 6.Gigue.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1006_06.mid (played sha256 dd74293fe7f4)"
+  - file: "Cello Suite No.1 in G_BWV1007 (split) - 1.Prelude.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1007_01.mid (played sha256 9f637c91014d)"
+  - file: "Cello Suite No.1 in G_BWV1007 (split) - 2.Allemande.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1007_02.mid (played sha256 85bbb1b442bc)"
+  - file: "Cello Suite No.1 in G_BWV1007 (split) - 3.Courante.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1007_03.mid (played sha256 7555b6d7b3fb)"
+  - file: "Cello Suite No.1 in G_BWV1007 (split) - 4.Sarabande.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1007_04.mid (played sha256 ea1d14af11cf)"
+  - file: "Cello Suite No.1 in G_BWV1007 (split) - 5.Menuet I.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1007_05.mid (played sha256 6ff711d0718b)"
+  - file: "Cello Suite No.1 in G_BWV1007 (split) - 6.Menuet II.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1007_06.mid (played sha256 180db0f4d118)"
+  - file: "Cello Suite No.1 in G_BWV1007 (split) - 7.Gigue.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1007_07.mid (played sha256 cfc4937d6629)"
+  - file: "Cello Suite No.2 in D_BWV1008 (split) - 1.Prelude.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1008_01.mid (played sha256 67ddbdf0a996)"
+  - file: "Cello Suite No.2 in D_BWV1008 (split) - 2.Allemande.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1008_02.mid (played sha256 6810a1d2f6cc)"
+  - file: "Cello Suite No.2 in D_BWV1008 (split) - 3.Courante.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1008_03.mid (played sha256 796015dffafb)"
+  - file: "Cello Suite No.2 in D_BWV1008 (split) - 4.Sarabande.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1008_04.mid (played sha256 8b1d4783ef41)"
+  - file: "Cello Suite No.2 in D_BWV1008 (split) - 5.Menuet I.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1008_05.mid (played sha256 f13dc8f2291e)"
+  - file: "Cello Suite No.2 in D_BWV1008 (split) - 6.Menuet II.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1008_06.mid (played sha256 0896853ee5b9)"
+  - file: "Cello Suite No.2 in D_BWV1008 (split) - 7.Gigue.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1008_07.mid (played sha256 0a945b62624d)"
+  - file: "Cello Suite No.3 in C_BWV1009 (split) - 1.Prelude.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1009_01.mid (played sha256 20665cdaa7be)"
+  - file: "Cello Suite No.3 in C_BWV1009 (split) - 2.Allemande.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1009_02.mid (played sha256 e5c627fa17a8)"
+  - file: "Cello Suite No.3 in C_BWV1009 (split) - 3.Courante.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1009_03.mid (played sha256 38df7e929fa0)"
+  - file: "Cello Suite No.3 in C_BWV1009 (split) - 4.Sarabande.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1009_04.mid (played sha256 c3fa14157079)"
+  - file: "Cello Suite No.3 in C_BWV1009 (split) - 5.Bourree I.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1009_05.mid (played sha256 1b36cf05aa04)"
+  - file: "Cello Suite No.3 in C_BWV1009 (split) - 6.Bourree II.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1009_06.mid (played sha256 b5266aca5643)"
+  - file: "Cello Suite No.3 in C_BWV1009 (split) - 7.Gigue.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1009_07.mid (played sha256 7dfdb7ad2b2f)"
+  - file: "Cello Suite No.4 in Eb_BWV1010 (split) - 1.Prelude.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1010_01.mid (played sha256 fa853a3e72f0)"
+  - file: "Cello Suite No.4 in Eb_BWV1010 (split) - 2.Allemande.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1010_02.mid (played sha256 0275e844be91)"
+  - file: "Cello Suite No.4 in Eb_BWV1010 (split) - 3.Courante.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1010_03.mid (played sha256 4575dd3bcbba)"
+  - file: "Cello Suite No.4 in Eb_BWV1010 (split) - 4.Sarabande.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1010_04.mid (played sha256 4e74d1be712a)"
+  - file: "Cello Suite No.4 in Eb_BWV1010 (split) - 5.Bourree I.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1010_05.mid (played sha256 7494fd8b1c8f)"
+  - file: "Cello Suite No.4 in Eb_BWV1010 (split) - 6.Bourree II.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1010_06.mid (played sha256 a1919c47ddd8)"
+  - file: "Cello Suite No.4 in Eb_BWV1010 (split) - 7.Gigue.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1010_07.mid (played sha256 daba6bdf5c6d)"
+  - file: "Cello Suite No.5 in C_BWV1011 (split) - 1.Prelude.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1011_01.mid (played sha256 b3a73be46b3a)"
+  - file: "Cello Suite No.5 in C_BWV1011 (split) - 2.Allemande.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1011_02.mid (played sha256 f69362593099)"
+  - file: "Cello Suite No.5 in C_BWV1011 (split) - 3.Courante.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1011_03.mid (played sha256 cda4e6a491e7)"
+  - file: "Cello Suite No.5 in C_BWV1011 (split) - 4.Sarabande.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1011_04.mid (played sha256 95888da1973b)"
+  - file: "Cello Suite No.5 in C_BWV1011 (split) - 5.Gavotte I.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1011_05.mid (played sha256 c8fe23f18996)"
+  - file: "Cello Suite No.5 in C_BWV1011 (split) - 6.Gavotte II.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1011_06.mid (played sha256 07c18c5aec5a)"
+  - file: "Cello Suite No.5 in C_BWV1011 (split) - 7.Gigue.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1011_07.mid (played sha256 32b7296b7e26)"
+  - file: "Cello Suite No.6 in D_BWV1012 (split) - 1.Prelude.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1012_01.mid (played sha256 70ea8caa583a)"
+  - file: "Cello Suite No.6 in D_BWV1012 (split) - 2.Allemande.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1012_02.mid (played sha256 25283f0273b1)"
+  - file: "Cello Suite No.6 in D_BWV1012 (split) - 3.Courante.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1012_03.mid (played sha256 ab040c549253)"
+  - file: "Cello Suite No.6 in D_BWV1012 (split) - 4.Sarabande.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1012_04.mid (played sha256 34b7360eab5f)"
+  - file: "Cello Suite No.6 in D_BWV1012 (split) - 5.Gavotte I.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1012_05.mid (played sha256 c2874031b27a)"
+  - file: "Cello Suite No.6 in D_BWV1012 (split) - 6.Gavotte II.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1012_06.mid (played sha256 581cc3b48893)"
+  - file: "Cello Suite No.6 in D_BWV1012 (split) - 7.Gigue.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1012_07.mid (played sha256 dc67a4c77255)"
+  - file: "Sonata No.1 for Solo Violin in G_BWV1001.mid"
+    reason: superseded_by_committed
+    detail: "superseded by corpus/sources/bach/bwv1001_01.mid .. bwv1001_04.mid (played sha256 dd06d9e59313)"

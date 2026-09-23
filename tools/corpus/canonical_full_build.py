@@ -31,7 +31,7 @@ from corpus.tools.canonical import canonical_dbio, canonical_schema, canonical_v
 from corpus.tools.canonical.canonical_decorate import decorate_all
 from corpus.tools.canonical.canonical_inputs import (CATALOGUE_PATH, EXCLUSIONS_PATH,
                                                      PACKAGE_DIR, excluded_names,
-                                                     source_path, stamp_inputs)
+                                                     stamp_inputs)
 from corpus.tools.canonical.canonical_interpret import interpret_all
 from corpus.tools.canonical.canonical_quantise import quantise_all
 from corpus.tools.canonical.canonical_select import select_preferred
@@ -39,6 +39,8 @@ from corpus.tools.canonical.instrument_map import load_instrument_map
 from corpus.tools.canonical.load_pass import load_paths
 from corpus.tools.canonical.movement_quality import measure_quality
 from corpus.tools.canonical.source_identity import load_identities
+from corpus.tools.canonical.source_roots import (COMMITTED_TOKEN, SourceRoots, midi_names,
+                                                 offered_sources)
 from corpus.tools.canonical.source_rules_load import load_movement_rules
 
 logger = logging.getLogger("canonical_build")
@@ -49,22 +51,23 @@ logger = logging.getLogger("canonical_build")
 # the fingerprint proves nothing (#0473).
 
 
-def source_roster(*, sources_dir: str, exclusions_path: str) -> tuple[str, ...]:
-    """Every .mid under sources_dir minus the declared exclusions.
+def source_roster(*, roots: SourceRoots, exclusions_path: str) -> dict[str, str]:
+    """Stored path -> file on disk: every .mid of both roots, minus the declared exclusions.
 
-    Paths are absolute and normalised (`canonical_inputs.source_path`), so `tFile.path` does
-    not depend on how the operator spelled `--sources`: a forward-slashed source directory
-    once stored 1,823 paths in a form the default invocation would have read as 1,823
-    changed files, and certify passed it green because invariant 1 compares basenames.
+    Two roots (violin_prelude.md S5.4): the played roster and the committed source of truth,
+    whose works' played copies the exclusions retire as `superseded_by_committed`. Stored
+    spellings are `source_roots`': a played path absolute and normalised, so `tFile.path` does
+    not depend on how the operator spelled `--sources` (a forward-slashed source directory
+    once stored 1,823 paths in a form the default invocation would have read as 1,823 changed
+    files, and certify passed it green because invariant 1 compares basenames); a committed
+    path under its root token, so it does not depend on which checkout ran the build.
     """
-    assert os.path.isdir(sources_dir), f"source directory not found: {sources_dir!r}"
     excluded = excluded_names(exclusions_path)
-    names = sorted(n for n in os.listdir(sources_dir) if n.lower().endswith(".mid"))
-    missing = excluded - set(names)
+    missing = excluded - set(midi_names(roots.sources_dir))
     assert not missing, (
-        f"{exclusions_path} excludes files absent from {sources_dir}: "
+        f"{exclusions_path} excludes files absent from {roots.sources_dir}: "
         f"{sorted(missing)} -- fix the roster, it must mirror reality.")
-    return tuple(source_path(sources_dir, n) for n in names if n not in excluded)
+    return offered_sources(roots, excluded=excluded)
 
 
 def _report_load(report) -> None:
@@ -81,10 +84,12 @@ def _report_load(report) -> None:
             logger.info("  %s: %s", label, entry)
 
 
-def build(*, sources_dir: str, db_path: str) -> None:
+def build(*, roots: SourceRoots, db_path: str) -> None:
     ran_at = datetime.datetime.now().isoformat(timespec="seconds")
-    paths = source_roster(sources_dir=sources_dir, exclusions_path=EXCLUSIONS_PATH)
-    logger.info("load: %d sources, catalogue %s", len(paths), CATALOGUE_PATH)
+    sources = source_roster(roots=roots, exclusions_path=EXCLUSIONS_PATH)
+    logger.info("load: %d sources (%d from the committed root %s), catalogue %s",
+                len(sources), sum(p.startswith(COMMITTED_TOKEN) for p in sources),
+                roots.committed_dir, CATALOGUE_PATH)
     conn = canonical_dbio.create_db(db_path=db_path)
     canonical_schema.create_schema(conn)
     # BEFORE the load, not after: the stamp says what this build is about to read, and a
@@ -92,7 +97,7 @@ def build(*, sources_dir: str, db_path: str) -> None:
     # reading. It is written first so a half-built DB is refused by the fingerprint too.
     stamp_inputs(conn, ran_at=ran_at)
     report = load_paths(
-        conn, paths=paths, ran_at=ran_at,
+        conn, sources=sources, ran_at=ran_at,
         rules=load_movement_rules(os.path.join(PACKAGE_DIR, "movement_rules.yaml")),
         instruments=load_instrument_map(os.path.join(PACKAGE_DIR, "gm_instruments.yaml")),
         catalogue_path=CATALOGUE_PATH,

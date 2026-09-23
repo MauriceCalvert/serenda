@@ -64,9 +64,11 @@ def check_a_lone_record_is_not_a_complete_enumeration() -> None:
 
 
 def check_an_ordinal_the_corpus_does_not_encode_is_legal() -> None:
-    """BWV 819 prints five movements and the corpus holds four; BWV 1006's ordinal 3 is
-    simply absent. The catalogue is a strict superset of tWork (E11) and naming a movement
-    nobody encoded states a true fact about the WORK, so this must NOT fail."""
+    """BWV 819 prints five movements and the corpus holds four. The shape here is built: a
+    six-movement work whose ordinal 3 is not encoded (the number 1006 is a label only -- the
+    corpus holds all six of its movements, from the committed root). The catalogue is a strict
+    superset of tWork (E11) and naming a movement nobody encoded states a true fact about the
+    WORK, so this must NOT fail."""
     found = _found({(_BWV, "1006"): (1, 2, 3, 4, 5, 6)},
                    {(_BWV, "1006"): (1, 2, 4, 5, 6)})
     assert [(d.ordinal, d.kind) for d in found] == [(3, UNENCODED)]
@@ -120,9 +122,10 @@ def check_completeness_is_contiguity_from_one_over_more_than_one() -> None:
 
 
 def check_a_gap_inside_an_enumeration_downgrades_it_to_sparse() -> None:
-    """BWV 1006: the catalogue names 1..6 and the corpus lacks ordinal 3. That list is
-    still complete. But a catalogue that named only 1, 2, 4, 5, 6 would be sparse, and must
-    not then be held to a completeness it never claimed."""
+    """A built shape under the label BWV 1006 (the corpus holds all six of its movements): a
+    catalogue naming 1..6 over a corpus lacking ordinal 3 is still a complete list. But a
+    catalogue that named only 1, 2, 4, 5, 6 would be sparse, and must not then be held to a
+    completeness it never claimed."""
     assert unnamed(_found({(_BWV, "1006"): (1, 2, 4, 5, 6)},
                           {(_BWV, "1006"): (1, 2, 3, 4, 5, 6)})) == ()
     assert len(unnamed(_found({(_BWV, "1006"): (1, 2, 3, 4, 5)},

@@ -29,6 +29,7 @@ from corpus.tools.canonical.canonical_decorate import decorate_all
 from corpus.tools.canonical.canonical_interpret import interpret_all
 from corpus.tools.canonical.canonical_quantise import quantise_all
 from corpus.tools.canonical.canonical_schema import DDL, seed_genres
+from corpus.tools.canonical.source_roots import MANIFEST_NAME, SourceRoots
 
 RUN_DATE = "2026-07-30"
 
@@ -161,11 +162,24 @@ def catalogue_path(tmp_path) -> str:
     return path
 
 
+def played_roots(tmp_path, sources: str) -> SourceRoots:
+    """A fixture corpus's two roots: its played sources and an EMPTY committed root.
+
+    Empty rather than absent: the build and the gate read both roots (violin_prelude.md
+    S5.4), and a manifest of no movements superseding nothing is a legal committed root -- the
+    gate then holds the corpus to nothing, as a corpus that commits nothing should be."""
+    committed = tmp_path / "committed"
+    committed.mkdir(exist_ok=True)
+    (committed / MANIFEST_NAME).write_text("movements: []\nsupersedes: []\n",
+                                           encoding="ascii")
+    return SourceRoots(sources_dir=sources, committed_dir=str(committed))
+
+
 def run_certify(tmp_path, conn, db_path, sources):
     """Commit, close and certify a fixture corpus (shared by the certify test batteries)."""
     conn.commit()
     conn.close()
-    return certify(db_path=db_path, sources_dir=sources,
+    return certify(db_path=db_path, roots=played_roots(tmp_path, sources),
                    exclusions_path=empty_exclusions(tmp_path),
                    catalogue_path=catalogue_path(tmp_path))
 

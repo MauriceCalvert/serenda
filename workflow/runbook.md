@@ -33,12 +33,24 @@ is apples-to-apples.
 
 ## 0a. Rebuild the canonical corpus (Bach)
 
-From the **main checkout** — the corpus DBs are gitignored and main-checkout only.
+From the **main checkout** — the corpus DBs are gitignored and main-checkout only (a
+worktree may rehearse a build into its OWN `corpus\` folder; it never writes main's DB).
 Certify is the mandatory final gate and runs on every invocation.
 
 ```bash
 tools\corpus\build_canonical.cmd E:\Music\midi\Bach
 ```
+
+**Two source roots** (violin_prelude.md §5.4, operator ruling 2026-09-23). The argument is the
+PLAYED roster; the second root is the checkout's own **`corpus\sources\bach\`**, which is
+COMMITTED (tracked in git, in every checkout) and is the source of truth for BWV 1001-1012 —
+repaired to the NBA, one actuator per movement, written-out repeats folded; its `_readme.md`
+says how it is written. `source_exclusions.yaml` retires the 74 played copies of those works
+(`superseded_by_committed`), and certify invariant 19 holds the corpus to the committed
+`_manifest.yaml`. A committed file is stored in `tFile.path` as
+`<repo>/corpus/sources/bach/<name>` and resolved against the RUNNING checkout, so a DB built in
+a worktree is CURRENT in the main checkout as long as the committed bytes agree; the build and
+certify refuse a `--committed` folder that is not the running checkout's own.
 
 That is the whole thing, and it is **smart and idempotent** (operator ruling 2026-08-04):
 run it any time. It reads the DB's own `tDerivation` stamps and redoes only the stale
@@ -49,8 +61,9 @@ canonical corpus. A `-journal`/`-wal` sidecar refuses outright: another session 
 mid-write, or a crashed writer left a corpse — you adjudicate, the driver never guesses.
 The stamps record CODE versions; since #0473 the build also records what that code READ, so
 an INPUT change now plans REBUILD and names the input that moved — a source added, removed,
-renamed or changed in place, an edit to `bach_catalogue.yaml`, or an edit to any rule YAML
-under `src/corpus/tools/canonical/`. You no longer delete the DB by hand for those: the
+renamed or changed in place (in either root), an edit to `bach_catalogue.yaml`, an edit to
+any rule YAML under `src/corpus/tools/canonical/`, or an edit to the committed
+`corpus\sources\bach\_manifest.yaml`. You no longer delete the DB by hand for those: the
 driver's REBUILD branch does it. Certify gates the same fact as invariant 17. **A corpus
 built before the input fingerprint existed cannot say what it read, so the first run after
 that landed plans REBUILD once, by design.** If you do need to force one anyway (PowerShell):
@@ -62,11 +75,11 @@ Remove-Item corpus\canonical.db, corpus\canonical.db-wal, corpus\canonical.db-sh
 The two steps it runs, if you need them separately (paths relative to the checkout):
 
 ```bash
-.venv\Scripts\python.exe tools\corpus\canonical_build.py --sources E:\Music\midi\Bach --db corpus\canonical.db
+.venv\Scripts\python.exe tools\corpus\canonical_build.py --sources E:\Music\midi\Bach --committed corpus\sources\bach --db corpus\canonical.db
 ```
 
 ```bash
-.venv\Scripts\python.exe tools\corpus\canonical_certify_cli.py --db corpus\canonical.db --sources E:\Music\midi\Bach --exclusions src\corpus\tools\canonical\source_exclusions.yaml --catalogue docs\Tier6_Reference\bach_catalogue.yaml
+.venv\Scripts\python.exe tools\corpus\canonical_certify_cli.py --db corpus\canonical.db --sources E:\Music\midi\Bach --committed corpus\sources\bach --exclusions src\corpus\tools\canonical\source_exclusions.yaml --catalogue docs\Tier6_Reference\bach_catalogue.yaml
 ```
 
 `canonical_build.py` runs the merged load pass (parse → identify → segment → elide →
@@ -82,11 +95,13 @@ sidecars before copying. Related: `rawDuration` in the legacy DBs is a MIDI **ga
 a notated duration — never read it as note length.
 
 **What green looks like** — the shape of a correct run over the full source folder (the
-2026-09-17 build, 1,927 sources after exclusions, the split cello suites of #0461 included;
-about 35 min to build and 13 min to certify):
+2026-09-23 rehearsal, 1,926 sources after exclusions — 1,853 played plus the 73 committed
+movements of BWV 1001-1012 — the split cello suites of #0461 now arriving through the
+committed root; measured on that rehearsal, about 12 min for the build to converge and 9 min
+to certify):
 
 ```
-tFile: 1,823     tMovement: 1,976     tActuator: 8,201     tNote: 3,516,907
+tFile: 1,822     tMovement: 1,975     tActuator: 8,104     tNote: 3,489,737
 refused unpositioned: 62   unidentified: 40   multi_work: 2
 certify: GREEN (0 violations)
 ```

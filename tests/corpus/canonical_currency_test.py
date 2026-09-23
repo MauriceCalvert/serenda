@@ -17,15 +17,15 @@ import pytest
 
 from analysis.io.corpus_provenance import require_current_interpret, stamp_of
 from canonical_fixture import make_file, off, on
-from certify_fixture import build_interpreted, rejects
+from certify_fixture import build_interpreted, played_roots, rejects
 from corpus.tools.canonical.canonical_currency import (CURRENT, DECORATE, INTERPRET,
                                                        REBUILD, build_plan)
-from corpus.tools.canonical.canonical_inputs import source_path
 from corpus.tools.canonical.canonical_dbio import mint_derivation
 from corpus.tools.canonical.canonical_interpret import INTERPRET_VERSION, interpret_all
 from corpus.tools.canonical.canonical_select import SELECT_PASS, SELECT_VERSION
 from corpus.tools.canonical.interpret_schema import INTERPRET_TABLES
 from corpus.tools.canonical.load_pass import LOAD_PASS, LOAD_VERSION
+from corpus.tools.canonical.source_roots import source_path
 
 
 def _as_canonically_built(conn: sqlite3.Connection) -> None:
@@ -47,13 +47,13 @@ def check_a_raw_fixture_corpus_plans_a_rebuild(tmp_path) -> None:
     """The truthful verdict on a fixture corpus: its loader is not the real load pass
     (`load@test`, no select stamp), so converging one means rebuilding it."""
     conn, _db, sources = build_interpreted(tmp_path)
-    assert build_plan(conn, sources_dir=sources).action == REBUILD
+    assert build_plan(conn, roots=played_roots(tmp_path, sources)).action == REBUILD
 
 
 def check_a_current_corpus_plans_nothing(tmp_path) -> None:
     conn, _db, sources = build_interpreted(tmp_path)
     _as_canonically_built(conn)
-    assert build_plan(conn, sources_dir=sources).action == CURRENT
+    assert build_plan(conn, roots=played_roots(tmp_path, sources)).action == CURRENT
 
 
 def check_a_stale_interpret_stamp_plans_one_pass(tmp_path) -> None:
@@ -61,12 +61,12 @@ def check_a_stale_interpret_stamp_plans_one_pass(tmp_path) -> None:
     conn, _db, sources = build_interpreted(tmp_path)
     _as_canonically_built(conn)
     conn.execute("UPDATE tDerivation SET version = '0.0.1' WHERE pass = 'interpret'")
-    plan = build_plan(conn, sources_dir=sources)
+    plan = build_plan(conn, roots=played_roots(tmp_path, sources))
     assert plan.action == INTERPRET and "0.0.1" in plan.reason
     # reject: a corpus interpreted before layer stamping existed has no stamp at all --
     # the plan must treat NEVER exactly like stale, not like current.
     conn.execute("DELETE FROM tDerivation WHERE pass = 'interpret'")
-    plan = build_plan(conn, sources_dir=sources)
+    plan = build_plan(conn, roots=played_roots(tmp_path, sources))
     assert plan.action == INTERPRET and "NEVER" in plan.reason
 
 
@@ -75,7 +75,7 @@ def check_a_stale_decoration_replans_both_tiers(tmp_path) -> None:
     conn, _db, sources = build_interpreted(tmp_path)
     _as_canonically_built(conn)
     conn.execute("UPDATE tDerivation SET version = '0.0.1' WHERE pass = 'decorate'")
-    assert build_plan(conn, sources_dir=sources).action == DECORATE
+    assert build_plan(conn, roots=played_roots(tmp_path, sources)).action == DECORATE
 
 
 def check_stale_tier1_plans_a_rebuild(tmp_path) -> None:
@@ -84,12 +84,12 @@ def check_stale_tier1_plans_a_rebuild(tmp_path) -> None:
     conn, _db, sources = build_interpreted(tmp_path)
     _as_canonically_built(conn)
     conn.execute("UPDATE tDerivation SET version = '0.0.1' WHERE pass = 'load'")
-    plan = build_plan(conn, sources_dir=sources)
+    plan = build_plan(conn, roots=played_roots(tmp_path, sources))
     assert plan.action == REBUILD and "load" in plan.reason
     # reject: a file with no tDerivation at all is not a canonical corpus and can only be
     # rebuilt -- never "converged".
     bare = sqlite3.connect(":memory:")
-    assert build_plan(bare, sources_dir=sources).action == REBUILD
+    assert build_plan(bare, roots=played_roots(tmp_path, sources)).action == REBUILD
 
 
 def check_an_added_source_plans_a_rebuild(tmp_path) -> None:
@@ -98,9 +98,9 @@ def check_an_added_source_plans_a_rebuild(tmp_path) -> None:
     CURRENT over a corpus that had never read the new file."""
     conn, _db, sources = build_interpreted(tmp_path)
     _as_canonically_built(conn)
-    assert build_plan(conn, sources_dir=sources).action == CURRENT
+    assert build_plan(conn, roots=played_roots(tmp_path, sources)).action == CURRENT
     make_file(os.path.join(sources, "bwv0782.mid"), tracks=[[on(60), off(60, t=480)]])
-    plan = build_plan(conn, sources_dir=sources)
+    plan = build_plan(conn, roots=played_roots(tmp_path, sources))
     assert plan.action == REBUILD and "bwv0782.mid" in plan.reason, plan.reason
 
 
@@ -109,7 +109,7 @@ def check_a_removed_source_plans_a_rebuild(tmp_path) -> None:
     conn, _db, sources = build_interpreted(tmp_path)
     _as_canonically_built(conn)
     os.remove(next(os.path.join(sources, n) for n in os.listdir(sources)))
-    plan = build_plan(conn, sources_dir=sources)
+    plan = build_plan(conn, roots=played_roots(tmp_path, sources))
     assert plan.action == REBUILD and "no longer on disk" in plan.reason, plan.reason
 
 
@@ -123,7 +123,7 @@ def check_a_source_edited_in_place_plans_a_rebuild(tmp_path) -> None:
     name = next(n for n in os.listdir(sources) if n.lower().endswith(".mid"))
     make_file(os.path.join(sources, name),
               tracks=[[on(72), off(72, t=480), on(74), off(74, t=480)]])
-    plan = build_plan(conn, sources_dir=sources)
+    plan = build_plan(conn, roots=played_roots(tmp_path, sources))
     assert plan.action == REBUILD and "content changed" in plan.reason, plan.reason
 
 
@@ -138,12 +138,26 @@ def check_a_changed_rule_file_plans_a_rebuild(tmp_path) -> None:
     _as_canonically_built(conn)
     conn.execute("UPDATE tBuildInput SET sha256 = ? WHERE name = 'movement_rules.yaml'",
                  ("0" * 64,))
-    plan = build_plan(conn, sources_dir=sources)
+    plan = build_plan(conn, roots=played_roots(tmp_path, sources))
     assert plan.action == REBUILD and "movement_rules.yaml" in plan.reason, plan.reason
     # reject: a rule file the build never stamped at all -- the omission a new YAML makes.
     conn.execute("DELETE FROM tBuildInput WHERE name = 'movement_rules.yaml'")
-    plan = build_plan(conn, sources_dir=sources)
+    plan = build_plan(conn, roots=played_roots(tmp_path, sources))
     assert plan.action == REBUILD and "absent from the corpus" in plan.reason, plan.reason
+
+
+def check_a_changed_committed_manifest_plans_a_rebuild(tmp_path) -> None:
+    """The committed root's `_manifest.yaml` is an input (violin_prelude.md S5.4): certify
+    invariant 19 holds the corpus to it, so a manifest re-written after the build is a
+    corpus certified against facts it was not built beside. Doctored on the stamp side, as
+    above -- a test may not rewrite the checkout's own manifest."""
+    conn, _db, sources = build_interpreted(tmp_path)
+    _as_canonically_built(conn)
+    assert build_plan(conn, roots=played_roots(tmp_path, sources)).action == CURRENT
+    conn.execute("UPDATE tBuildInput SET sha256 = ? WHERE name = '_manifest.yaml'",
+                 ("0" * 64,))
+    plan = build_plan(conn, roots=played_roots(tmp_path, sources))
+    assert plan.action == REBUILD and "_manifest.yaml" in plan.reason, plan.reason
 
 
 def check_a_corpus_with_no_input_fingerprint_plans_a_rebuild(tmp_path) -> None:
@@ -154,7 +168,7 @@ def check_a_corpus_with_no_input_fingerprint_plans_a_rebuild(tmp_path) -> None:
     conn, _db, sources = build_interpreted(tmp_path)
     _as_canonically_built(conn)
     conn.execute("DELETE FROM tDerivation WHERE pass = 'inputs'")
-    plan = build_plan(conn, sources_dir=sources)
+    plan = build_plan(conn, roots=played_roots(tmp_path, sources))
     assert plan.action == REBUILD and "#0473" in plan.reason, plan.reason
 
 
@@ -177,10 +191,10 @@ def check_the_latest_stamp_decides(tmp_path) -> None:
     conn.execute("INSERT INTO tDerivation (pass, version, ran_at) "
                  "VALUES ('decorate', '0.0.1', '2020-01-01')")
     conn.execute("UPDATE tDerivation SET ID = 0 WHERE version = '0.0.1'")
-    assert build_plan(conn, sources_dir=sources).action == CURRENT
+    assert build_plan(conn, roots=played_roots(tmp_path, sources)).action == CURRENT
     # reject: the same old stamp with the NEWEST id is real staleness.
     conn.execute("UPDATE tDerivation SET ID = 999999 WHERE version = '0.0.1'")
-    assert build_plan(conn, sources_dir=sources).action == DECORATE
+    assert build_plan(conn, roots=played_roots(tmp_path, sources)).action == DECORATE
 
 
 def check_rerunning_interpret_keeps_one_stamp(tmp_path) -> None:

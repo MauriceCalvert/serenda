@@ -42,8 +42,9 @@ There is no tVoice table and no tNote.voice column. The corpus records ACTUATORS
 the notes they produce; a voice is an inference the corpus does not make.
 
 tBuildInput is the corpus's record of what the build READ, as tDerivation is its record of
-what CODE read it (#0473). One row per catalogue or rule YAML, keyed by basename, holding
-that file's sha256 at build time. The source roster is NOT in it -- tFile.sha256 and
+what CODE read it (#0473). One row per catalogue, rule YAML or committed manifest, keyed by
+basename, holding that file's sha256 at build time -- of its text as git stores it, every CRLF
+read as LF (`canonical_inputs.text_digest_of`), so a checkout's line endings cannot move it. The source roster is NOT in it -- tFile.sha256 and
 tFileReject.sha256 already hold it file by file, and `canonical_inputs` compares those.
 
 tGenre is the one table on no arrow of the chain: a REFERENCE table, seeded from

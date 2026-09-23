@@ -12,6 +12,7 @@ itself is which collection a file belongs to.
 """
 from __future__ import annotations
 
+import dataclasses
 import logging
 import os
 import re
@@ -83,11 +84,15 @@ def _work_of(conn: sqlite3.Connection, name: SourceName):
                         letter=name.letter)
 
 
-def load_paths(conn: sqlite3.Connection, *, paths: tuple[str, ...], ran_at: str,
+def load_paths(conn: sqlite3.Connection, *, sources: dict[str, str], ran_at: str,
                rules: MovementRules, instruments: InstrumentMap, catalogue_path: str,
                identities: dict[str, SourceIdentity]) -> LoadReport:
-    assert paths, ("load_paths got an empty path list -- point the build at the source "
-                   "directory's .mid files.")
+    """Load every source: `sources` maps the path the corpus STORES to the file on disk.
+
+    Two spellings because a committed source is stored under its checkout-free root token
+    and read from the running checkout (`source_roots`); a played source is both at once."""
+    assert sources, ("load_paths got an empty source roster -- point the build at the "
+                     "source roots' .mid files.")
     derivation = mint_derivation(conn, pass_name=LOAD_PASS, version=LOAD_VERSION,
                                  ran_at=ran_at)
     populate_works(conn, catalogue_path=catalogue_path)
@@ -101,17 +106,17 @@ def load_paths(conn: sqlite3.Connection, *, paths: tuple[str, ...], ran_at: str,
     # consumer below sees one answer (#0275). Checked against the roster and the catalogue
     # first: a statement about a file that is gone, or a work that is gone, stops the build.
     assert_roster_real(identities,
-                       source_names=frozenset(os.path.basename(p) for p in paths),
+                       source_names=frozenset(os.path.basename(p) for p in sources),
                        catalogue_keys=frozenset(
                            (str(c), str(n)) for c, n in conn.execute(
                                "SELECT catalog, catalog_number FROM tWork")))
     parsed = {path: reidentify(parse_source_name(path, rules=rules),
-                               identities=identities) for path in sorted(paths)}
+                               identities=identities) for path in sorted(sources)}
     names = {path: name for path, (name, _note) in parsed.items()}
     notes_reported += [note for _name, note in parsed.values() if note]
     shifted = _shift_groups(names.values())
     for path, name in names.items():
-        parse = read_source(path=path)
+        parse = dataclasses.replace(read_source(path=sources[path]), path=path)
         work = _work_of(conn, name)
         if work is not None and work.note:
             notes_reported.append(work.note)

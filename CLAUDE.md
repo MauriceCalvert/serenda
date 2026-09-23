@@ -28,8 +28,10 @@ If there is no instruction from the user, run `todo.cmd` and propose the top REA
 
 Analyse the **corpus DB**, never the `.note` samples (ruling 2026-07-10). `.note` is for
 **gesture/head-motif work only** — read `corpus/samples/README.md`. The corpus source
-material lives under `corpus/` (main-checkout only): `corpus/samples/<composer>/` are the
-per-piece openings, `corpus/subjects/<composer>/` the extracted subject+bass, beside the DBs.
+material lives under `corpus/`: `corpus/samples/<composer>/` are the per-piece openings,
+`corpus/subjects/<composer>/` the extracted subject+bass — `corpus/samples/` and
+`corpus/subjects/` sit beside the DBs, gitignored, main-checkout only; `corpus/sources/bach/` is
+COMMITTED — the build's source of truth for BWV 1001–1012 (see its `_readme.md`).
 
 **Bach = `corpus/canonical.db`.** `bach.db` is RETIRED: read-only provenance, never written,
 never analysed. Full schema in `canonical_entity_model.md`; the load-bearing facts:
@@ -62,12 +64,14 @@ never analysed. Full schema in `canonical_entity_model.md`; the load-bearing fac
 `vivaldi`): `tPiece` / `tTrack` / `tNote` / `tMeta`, surfaced through `vPiece`. Order by
 **`rawOffset`** (`Offset` is quantised). They hold full pieces — no extraction step.
 
-All DBs live in `corpus/`, gitignored, **main checkout only**. Rebuild Bach with
-`tools\corpus\build_canonical.cmd` from the main checkout — the chain runs entire or not at
-all and `canonical_certify` is its mandatory final gate. Only `src/corpus/tools/canonical/`
-writes `canonical.db`; every other writer refuses `bach`. `ensure_vpiece.py` is **legacy-schema
-only**. Mined Bach artefacts and `corpus/samples/` `.note` files were regenerated from
-`canonical.db` (#0201, #0204, #0248); none reads `bach.db`.
+All DBs live in `corpus/`, gitignored, **main checkout only** (a worktree may rehearse a build
+into its own `corpus/`). Rebuild Bach with `tools\corpus\build_canonical.cmd` from the main
+checkout — the chain runs entire or not at all and `canonical_certify` is its mandatory final
+gate. `build_canonical` reads two roots, the played E: roster and the committed
+`corpus/sources/bach/`, stored in `tFile.path` as `<repo>/corpus/sources/bach/<name>`. Only
+`src/corpus/tools/canonical/` writes `canonical.db`; every other writer refuses `bach`.
+`ensure_vpiece.py` is **legacy-schema only**. Mined Bach artefacts and `corpus/samples/` `.note`
+files were regenerated from `canonical.db` (#0201, #0204, #0248); none reads `bach.db`.
 
 ## Git
 

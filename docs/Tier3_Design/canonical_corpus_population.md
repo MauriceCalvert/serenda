@@ -482,7 +482,11 @@ REPORTS movements whose winner would change instead of swapping them (SPEC §6);
   violation; the excluded roster itself is printed (never silent). The spec's SPEC §8.9
   loud-fail governs **unexpected** unreadables: a file not in the roster still fails
   the build. (The 8 were never in bach.db either — nothing is lost vs the old
-  corpus; the roster makes the loss visible and reversible.)
+  corpus; the roster makes the loss visible and reversible.) Since 2026-09-23 the roster
+  also names the 74 played copies of BWV 1001-1012 under a third reason,
+  `superseded_by_committed`: the committed root `corpus/sources/bach/` owns that music, and
+  certify invariant 19 refuses any difference between those entries and the committed
+  manifest's `supersedes` list. The reasons are a closed set (`canonical_inputs.EXCLUSION_REASONS`).
 - **The identity roster is asserted.** `source_identity.yaml` names the sources whose
   FILENAME states the wrong catalogue work, with a reason each. The load pass applies it to
   the parsed `SourceName` before anything reads a work key, and `assert_roster_real` refuses

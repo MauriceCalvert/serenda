@@ -1,0 +1,56 @@
+# Which comparator-edition files hold each solo-violin movement (tools/corpus/solo_strings_audit.py).
+#
+# The comparator is the Bach Violin Dataset's public-domain MusicXML (edition unnamed), downloaded
+# with the operator's approval on 2026-09-23 (violin_prelude.md S5.2). It is NOT in the repository:
+# the audit is given its `scores` root (`--comparator`), and every path below is relative to it.
+#
+# Keyed by catalogue triple, never by a stored movement id. The dataset numbers movements its own
+# way in one place: BWV 1006's "Menuet I and II" is ONE corpus movement (ordinal 4, the ruling in
+# violin_prelude.md S5.1 keeps it one) and TWO dataset files (mov4 Menuet I, mov5 Menuet II), so
+# every later 1006 movement is one number higher in the dataset. The source plays Menuet I (both
+# repeats) then Menuet II (both repeats) and no da capo: 68 + 64 = 132 bars, the corpus's count.
+#
+# THE VARIANT FILES ARE NOT READ. Besides `bwvNNNN_movK.mxl` the dataset ships `_00` and `_10`
+# variants of some movements; measured 2026-09-23 by expanding each against its base file:
+#  - `_00` = no repeat taken: every one of the twelve is exactly half its base's played length, its
+#    repeat signs and first endings removed (1002/1 loses its two first-ending bars: 25 measures
+#    against 27);
+#  - `_10` = the first section repeated, the second played once: 2A + B, the five measured at
+#    0.700, 0.625, 0.647, 0.647 and 0.692 of the base, the first four an exact prefix of the base's
+#    played notes.
+# They are the dataset's performance variants (which repeats a recording took), not other readings.
+# The base file carries every repeat sign, which is what a source with its repeats written out plays.
+# The whole-work files (`bwvNNNN.mxl`) duplicate the movement files and are not read either.
+
+movements:
+  - {catalog: BWV, number: "1001", ordinal: 1, files: [bwv1001/bwv1001_mov1.mxl]}
+  - {catalog: BWV, number: "1001", ordinal: 2, files: [bwv1001/bwv1001_mov2.mxl]}
+  - {catalog: BWV, number: "1001", ordinal: 3, files: [bwv1001/bwv1001_mov3.mxl]}
+  - {catalog: BWV, number: "1001", ordinal: 4, files: [bwv1001/bwv1001_mov4.mxl]}
+  - {catalog: BWV, number: "1002", ordinal: 1, files: [bwv1002/bwv1002_mov1.mxl]}
+  - {catalog: BWV, number: "1002", ordinal: 2, files: [bwv1002/bwv1002_mov2.mxl]}
+  - {catalog: BWV, number: "1002", ordinal: 3, files: [bwv1002/bwv1002_mov3.mxl]}
+  - {catalog: BWV, number: "1002", ordinal: 4, files: [bwv1002/bwv1002_mov4.mxl]}
+  - {catalog: BWV, number: "1002", ordinal: 5, files: [bwv1002/bwv1002_mov5.mxl]}
+  - {catalog: BWV, number: "1002", ordinal: 6, files: [bwv1002/bwv1002_mov6.mxl]}
+  - {catalog: BWV, number: "1002", ordinal: 7, files: [bwv1002/bwv1002_mov7.mxl]}
+  - {catalog: BWV, number: "1002", ordinal: 8, files: [bwv1002/bwv1002_mov8.mxl]}
+  - {catalog: BWV, number: "1003", ordinal: 1, files: [bwv1003/bwv1003_mov1.mxl]}
+  - {catalog: BWV, number: "1003", ordinal: 2, files: [bwv1003/bwv1003_mov2.mxl]}
+  - {catalog: BWV, number: "1003", ordinal: 3, files: [bwv1003/bwv1003_mov3.mxl]}
+  - {catalog: BWV, number: "1003", ordinal: 4, files: [bwv1003/bwv1003_mov4.mxl]}
+  - {catalog: BWV, number: "1004", ordinal: 1, files: [bwv1004/bwv1004_mov1.mxl]}
+  - {catalog: BWV, number: "1004", ordinal: 2, files: [bwv1004/bwv1004_mov2.mxl]}
+  - {catalog: BWV, number: "1004", ordinal: 3, files: [bwv1004/bwv1004_mov3.mxl]}
+  - {catalog: BWV, number: "1004", ordinal: 4, files: [bwv1004/bwv1004_mov4.mxl]}
+  - {catalog: BWV, number: "1004", ordinal: 5, files: [bwv1004/bwv1004_mov5.mxl]}
+  - {catalog: BWV, number: "1005", ordinal: 1, files: [bwv1005/bwv1005_mov1.mxl]}
+  - {catalog: BWV, number: "1005", ordinal: 2, files: [bwv1005/bwv1005_mov2.mxl]}
+  - {catalog: BWV, number: "1005", ordinal: 3, files: [bwv1005/bwv1005_mov3.mxl]}
+  - {catalog: BWV, number: "1005", ordinal: 4, files: [bwv1005/bwv1005_mov4.mxl]}
+  - {catalog: BWV, number: "1006", ordinal: 1, files: [bwv1006/bwv1006_mov1.mxl]}
+  - {catalog: BWV, number: "1006", ordinal: 2, files: [bwv1006/bwv1006_mov2.mxl]}
+  - {catalog: BWV, number: "1006", ordinal: 3, files: [bwv1006/bwv1006_mov3.mxl]}
+  - {catalog: BWV, number: "1006", ordinal: 4, files: [bwv1006/bwv1006_mov4.mxl, bwv1006/bwv1006_mov5.mxl]}
+  - {catalog: BWV, number: "1006", ordinal: 5, files: [bwv1006/bwv1006_mov6.mxl]}
+  - {catalog: BWV, number: "1006", ordinal: 6, files: [bwv1006/bwv1006_mov7.mxl]}

@@ -30,12 +30,25 @@ is elided at load and then dropped (E5/E6).
   invariant 18, so the tool that reports a genre disagreement and the gate that refuses it
   read the same roster.
 - `canonical_inputs.py` — what the build READ (#0473): the roster read back out of
-  `tFile`/`tFileReject`, and the catalogue and rule YAMLs stamped into `tBuildInput`. The
-  derivation stamps record CODE versions only, so an input change used to leave the smart
-  build reading CURRENT and the gate green. One module, three readers: the build stamps,
-  `canonical_currency` plans on it, certify gates it (inv 17).
-- `canonical_certify.py` — phase 7, the mandatory gate, run LAST: eleven structural invariants
-  (inv 1-10 and inv 17, the last supplied by `canonical_inputs`) plus three layer gates — `certify_fields.py` (inv 11, field
+  `tFile`/`tFileReject`, and the catalogue, the rule YAMLs and the committed manifest stamped
+  into `tBuildInput`. The derivation stamps record CODE versions only, so an input change used
+  to leave the smart build reading CURRENT and the gate green. One module, three readers: the
+  build stamps, `canonical_currency` plans on it, certify gates it (inv 17). A stamped input is
+  TEXT (the closed rule: a suffix in `TEXT_SUFFIXES`) hashed as git stores it, every CRLF read as
+  LF (`text_digest_of`), so an LF and a CRLF checkout of one content are one stamp; a source
+  `.mid` keeps its raw digest (`digest_of`). It is also the one reader of
+  `source_exclusions.yaml`, whose reasons are a closed set (`EXCLUSION_REASONS`).
+- `source_roots.py` — the build's TWO source roots (violin_prelude.md §5.4): the played roster
+  (`--sources`, stored absolute) and the committed root `corpus/sources/bach/` (`--committed`,
+  the source of truth for BWV 1001-1012), whose files are stored under the checkout-free root
+  token `<repo>/corpus/sources/bach/<name>` and resolved against the RUNNING checkout. The one
+  listing the build, the currency plan and certify all walk (`offered_sources`).
+- `committed_manifest.py` — the one reader of the committed root's `_manifest.yaml`: the facts
+  invariant 19 holds the corpus to.
+- `canonical_certify.py` — phase 7, the mandatory gate, run LAST: twelve structural invariants
+  (inv 1-10, inv 17 supplied by `canonical_inputs`, and inv 19; inv 1 and inv 19 — the
+  source roster over both roots, and the committed source of truth — live in
+  `certify_sources.py`) plus three layer gates — `certify_fields.py` (inv 11, field
   discipline), `certify_decoration.py` (inv 13), `certify_interpret.py` (inv 14), and
   `certify_genre.py` (inv 16, the vocabulary; inv 18, every movement genre re-derived
   against the catalogue the build read — #0390). Never
@@ -52,6 +65,8 @@ is elided at load and then dropped (E5/E6).
   Every one of them is listed in `canonical_inputs.RULE_FILES` and fingerprinted into
   `tBuildInput`, so an edit to any of them forces a rebuild instead of passing unseen. Adding
   a rule YAML without adding it there is a violation of invariant 17, not a silence.
+  `source_exclusions.yaml` names 8 unreadable files and the 74 played copies of BWV 1001-1012
+  the committed root supersedes (`superseded_by_committed`).
 
 There is deliberately no `vPiece` view and no voice surface: a stale reader fails loudly
 rather than misjoining, and voice separation is refused work, not deferred work.

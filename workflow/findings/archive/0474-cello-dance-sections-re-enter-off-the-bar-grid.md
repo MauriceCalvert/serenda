@@ -85,18 +85,24 @@ section twice, verbatim. Nor is any bar irregular: **no copy of any section hold
 its own last bar line (0/12)**, and the off-grid onsets a section carries are the same ornament
 placements in both copies.
 
-**What the drift actually is.** 12/12 drifts sit wholly in the SILENT GAP between a section's
+**What the drift actually is.** 11/11 drifts sit wholly in the SILENT GAP between a section's
 last onset and the next section's first onset: the source mis-shortens a section's LAST bar
-against the upbeat. It is one note value in 11/12 -- +/-96 (a sixteenth) x8, +48 (a
+against the upbeat. It is one note value in 10/11 -- +/-96 (a sixteenth) x7, +48 (a
 thirty-second, and BWV 1009's Allemande runs thirty-seconds) x2, +192 (an eighth, one beat of
-3/8) x1 -- and 336 in the twelfth, BWV 1007's Sarabande, whose upbeat is 0 so there was nothing
-to shorten against. Five of the twelve are exactly +/-the upbeat (BWV 1011's Allemande x3, BWV
+3/8) x1 -- and 336 in the eleventh, BWV 1007's Sarabande, whose upbeat is 0 so there was nothing
+to shorten against. Five of the eleven are exactly +/-the upbeat (BWV 1011's Allemande x3, BWV
 1008's Allemande, BWV 1011's Gigue): the last bar shortened twice over, or not at all.
 
-**TWELVE seams, not eleven.** The table above missed BWV 1007's Allemande B1: *both* of that
-movement's A sections run 16 bars + 96, so B1 enters off the grid as well as A2. The seam count
-per dance is now 1007 Allemande 2, 1007 Sarabande 1, 1008 Allemande 1, 1009 Allemande 2,
-1009 Bourree II 2, 1011 Allemande 3, 1011 Gigue 1.
+**ELEVEN seams -- the table above was right.** *(Corrected 2026-09-23, violin_prelude.md S5 Stage
+0, operator ruling.)* This resolution first claimed a twelfth, BWV 1007's Allemande B1, reasoning
+that *both* A sections run 16 bars + 96. They do not: A1 runs 16 bars + 96 (A2 enters a sixteenth
+late), but B's upbeat is ONE sixteenth (A3), not A's two, so A2's last bar is rightly a sixteenth
+short and B1 already enters exactly 16 bars after A2's downbeat. Measured on the re-split: with
+both seams the B section's opening D3+A3 lands at bar 33.9375 and 14 bars (2-65) lose their
+downbeat attack; with the A2 seam alone it lands at 34.0 and none do. The seam count per dance
+is 1007 Allemande 1, 1007 Sarabande 1, 1008 Allemande 1, 1009 Allemande 2, 1009 Bourree II 2,
+1011 Allemande 3, 1011 Gigue 1; the B1 seam `[113856, -96]` is removed from
+`cello_suite_split.yaml`.
 
 **The repair.** `src/corpus/tools/suite_split_repair.py` (new) gives a movement two named
 repairs, both validated in `cello_suite_split.yaml` and both written into the split file's
@@ -104,10 +110,10 @@ provenance text:
 
 - `seams: [[source tick of a section's entry, ticks to move it]]` moves that entry and everything
   after it onto the previous section's bar grid. A note still sounding keeps its onset and its
-  gate, truncated to the repaired seam -- a gate is a MIDI gate, never notation. Three notes are
-  truncated in the whole corpus, each onto the note value its own figure implies: 274 -> 192
-  twice (BWV 1007's Allemande) and 548 -> 384 once (BWV 1011's Gigue). No seam moves an onset and
-  none vacates one.
+  gate, truncated to the repaired seam -- a gate is a MIDI gate, never notation. Two notes are
+  truncated in the whole corpus (three while the wrong 1007 B1 seam stood), each onto the note
+  value its own figure implies: 274 -> 192 once (BWV 1007's Allemande, before A2) and 548 -> 384
+  once (BWV 1011's Gigue). No seam moves an onset and none vacates one.
 - `dropped_metres: [source tick]` drops a time signature the source states and its music never
   takes. BWV 1011's Gavotte II toggles 2/2 -> 4/4 -> 2/2 twice over stretches of exactly three
   bars, and a 2/2 bar and a 4/4 bar are both 1536 ticks, so the four rows said nothing. BWV 1012's
@@ -118,11 +124,15 @@ provenance text:
 **Verified by re-splitting all six suites into a scratch directory and measuring the 42 outputs
 against the unrepaired split**: note counts and pitch order identical in 42/42; 33/42 files
 byte-identical (only the nine repaired movements move); sections still off the bar grid
-**12 -> 0** over the 36 binary movements; time signatures 5 -> 1 in the two toggling movements;
-exactly the three predicted gate truncations and no other.
+**11 -> 0** over the 36 binary movements (the 2026-09-21 count of 12 -> 0 included the wrong 1007
+B1 seam, which itself moved B1 OFF the grid); time signatures 5 -> 1 in the two toggling
+movements; exactly the two predicted gate truncations and no other.
 
 **Owed, and outside a session's reach:** the split files in `E:\Music\midi\Bach` are the
 operator's folder, placed there by hand, and the splitter never overwrites -- so the nine repaired
 movements must be re-split and replaced, and `canonical.db` rebuilt, before any of this reaches
-the corpus. Nothing generated changes until then: the preludes, which are what the engine reads
-today, are among the 33 byte-identical files.
+the corpus. *(2026-09-23: superseded by violin_prelude.md S5 -- the nine re-splits, from the
+corrected table, are written into the committed source folder `corpus/sources/bach/` by
+`tools/corpus/solo_strings_commit.py`, which the build reads as the source of truth for BWV
+1001-1012; the E: split files leave the roster.)* Nothing generated changes until then: the
+preludes, which are what the engine reads today, are among the 33 byte-identical files.

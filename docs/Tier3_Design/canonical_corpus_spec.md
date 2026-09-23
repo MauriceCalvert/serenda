@@ -14,7 +14,8 @@ scratch**: new schema, new loader, new metadata, complete tests. **The movement 
 fundamental unit.** Replaces the cleaning-fork model that derived a second corpus from
 `bach.db`, whose spec, build and corpus were deleted the same day. Corpus DBs are
 gitignored (main-checkout only), so the source lives on a branch and runs against the
-main-checkout `corpus/`.*
+main-checkout `corpus/`. Since 2026-09-23 one source root is COMMITTED: `corpus/sources/bach/`,
+the source of truth for BWV 1001-1012 (§10 invariants 1 and 19, violin_prelude.md §5).*
 
 *Revised 2026-07-28 (adversarial spec review; 19 confirmed/partial defects fixed in place):
 `tEvent` + per-chunk meta keys, (channel, pitch) note identity, velocity-0 / orphan-note-off /
@@ -615,10 +616,13 @@ than merely passing: a note reaches its file down one foreign-key path, so "a no
 windows", "a note in none" and "an encoding whose movement belongs to another work" are not
 green checks now, they are malformed. Keeping them would have read as coverage.
 
-1. **Roster.** Every `.mid` in the sources directory is a `tFile`, a `tFileReject`, or
-   declared in `source_exclusions.yaml` — and never both loaded and refused. A file that
+1. **Roster.** Every `.mid` in either source root — the played roster (`--sources`) and the
+   committed root (`--committed`, `corpus/sources/bach/`, `source_roots.py`) — is a `tFile`, a
+   `tFileReject`, or declared in `source_exclusions.yaml` — and never both loaded and refused.
+   The exclusions govern the played roster only; a basename in both roots, or an exclusion
+   naming a committed file, is refused before the build reads anything. A file that
    vanishes between the roster and the corpus is the failure the reject table exists to
-   prevent. *(This gate compares NAMES on disk against paths in the DB. It does not open
+   prevent. (`certify_sources.check_roster`, which reads the same listing the build does.) *(This gate compares NAMES on disk against paths in the DB. It does not open
    any file, and it does not check that an excluded file was left unloaded.)* **Invariant
    17 is the content half of the same question and deliberately overlaps this one**: a
    source edited in place, or a path stored in a non-canonical spelling, is invisible here
@@ -636,7 +640,9 @@ green checks now, they are malformed. Keeping them would have read as coverage.
    two distinct pairs in total, and comparing those two numbers says nothing. The movement's
    own stored notes give back its tick span (`MIN`/`MAX(onset_tick)`), and the file's pairs
    are counted inside that span. A `tFile` whose path is no longer on disk is a violation:
-   the corpus would otherwise assert an elision it cannot show.
+   the corpus would otherwise assert an elision it cannot show. A committed source's path is
+   its ROOT TOKEN (`<repo>/corpus/sources/bach/<name>`), resolved into the running checkout's
+   committed root by `source_roots.on_disk` before it is opened.
 
    **What this gate does NOT do** (finding 0222): it never checks that the file at that path
    is the file that was loaded, and its span comes from the STORED notes, so it cannot see a
@@ -781,7 +787,15 @@ green checks now, they are malformed. Keeping them would have read as coverage.
     (#0261). The catalogue and the rule YAMLs leave no other trace, so their digests are
     stamped into **`tBuildInput`** at build time, under a derivation stamp of their own
     (`inputs`). The gate demands: every offered source is held at the same bytes and the
-    same PATH, and every fingerprinted file hashes to what was stamped.
+    same PATH, and every fingerprinted file hashes to what was stamped. Since 2026-09-23
+    (`inputs` 1.1.0) the roster spans both source roots, a committed source's PATH is its
+    root token, and the committed root's `_manifest.yaml` is a fingerprinted input beside
+    the catalogue and the rule YAMLs. A fingerprinted input is TEXT and is hashed as git
+    stores it — every CRLF read as LF (`canonical_inputs.text_digest_of`) — because
+    `.gitattributes` stores text LF and checks it out native: the same content is LF where a
+    tool wrote it and CRLF where git did, and a raw digest made a worktree-built corpus a
+    REBUILD in the main checkout. Text is decided by suffix (`TEXT_SUFFIXES`, `.yaml`), never
+    by reading the content; a source `.mid` is `binary` and keeps its raw digest.
 
     A corpus with **no `tBuildInput`** is a VIOLATION, not an ABSENT report — the treatment
     invariant 16 gives a missing `tGenre`, for the same reason: it is not an earlier stage
@@ -817,6 +831,39 @@ green checks now, they are malformed. Keeping them would have read as coverage.
     Measured GREEN on the corpus rebuilt 2026-09-21: 0 gained, 0 lost, 0 changed over 1,351
     preferred movements. #0383's 21 are gone — the rebuild was in band, so the finding's
     "guard a fresh build or audit an existing one?" dilemma dissolved before it was answered.
+19. **Committed sources** (`certify_sources.py`, violin_prelude.md §5.5, operator ruling
+    2026-09-23). `corpus/sources/bach/` holds BWV 1001-1012 as committed, verified MIDI —
+    repaired to the NBA, merged to one actuator, written-out repeats folded — and is the
+    build's source of truth for those works; `source_exclusions.yaml` retires their played
+    copies under the reason `superseded_by_committed`. The gate holds the corpus to the
+    committed `_manifest.yaml` (read once by `committed_manifest.py`): the folder and the
+    manifest name the same files, and the manifest's `supersedes` list is the exclusion
+    roster's `superseded_by_committed` set, name for name; each manifest movement has
+    exactly ONE `tFile`, stored under the root token, at the manifest's sha256, holding one
+    movement of the claimed work and ordinal whose metre (with its changes), key, note
+    count and bar count (`MAX(tNote.bar)`) are the manifest's; that movement is ONE actuator
+    (the merge ruling) naming the manifest's instrument, and NO `tActuatorInstrument` row
+    where the manifest names none (1011 scordatura, 1012 five strings — the instrument-free
+    ruling), so a loader that splits a channel or defaults a GM program is refused; no file
+    of a claimed work comes from another root; and no fold leaves a repeat — a folded
+    section's pass-1 window (counted from the movement's origin, as the metre is) holds
+    notes, and is not repeated, onset and pitch for onset and pitch, in the window after it.
+
+    **Why a root token.** `tFile.path` for a committed source is
+    `<repo>/corpus/sources/bach/<name>`, never an absolute path: an absolute path names a
+    CHECKOUT, so a corpus built in a worktree would name worktree paths and the main
+    checkout's invariant 17 would read every committed source as removed and added. The
+    token is resolved against the RUNNING checkout — the build and certify accept only this
+    checkout's own committed folder (`source_roots.checkout_roots`) — so one DB is current in
+    every checkout holding the same committed bytes.
+
+    Its reject fixtures (`certify_committed_test.py`, beside a GREEN committed corpus): a sha
+    mismatch, a played duplicate of a claimed work, a bar count off by one, an unfolded
+    repeat, a fold section over silence, an unmanifested committed file, an exclusion no
+    manifest supersedes, a metre the corpus does not hold, a movement split across two
+    actuators, an instrument where the manifest names none, and a missing instrument the
+    manifest names; and the manifest reader (`committed_manifest.py`) refuses, whole, a row
+    whose instrument contradicts its GM program (`none` with a program, a name with none).
 
 ## 11. Tests
 

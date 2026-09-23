@@ -13919,10 +13919,19 @@
     key: C major
 - catalog: BWV
   number: '1006'
-  title: Suite
-  section: lute
-  genre: suite
+  # Partita No. 3 for solo violin, not a lute suite (operator ruling 2026-09-23, Q7: "fix
+  # it; accept the moves"). This record read `title: Suite`, `section: lute`, `genre: suite`
+  # and no scoring or date -- the facts of the lute arrangement, BWV 1006a, on the violin
+  # work every corpus source of 1006 is (the committed `corpus/sources/bach/bwv1006_*.mid`).
+  # The title follows the series' own spelling for its partitas (1002, 1004). The moves are
+  # accepted and judged by their owners: 1006/1 leaves the keyboard `preludes` slice
+  # (`selection_source` refuses scoring `Vl`) and 1006/5 leaves `peer_rhythm`.
+  title: 'Partitas and sonatas for solo violin No. 6: Partita No. 3'
+  section: chamber
+  genre: partita
   key: E major
+  scoring: Vl
+  date: '1720'
   movements:
   - ordinal: 1
     title: Preludio

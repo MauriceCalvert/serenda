@@ -41,6 +41,7 @@ from corpus.tools.canonical.canonical_interpret import INTERPRET_PASS, INTERPRET
 from corpus.tools.canonical.canonical_quantise import QUANTISE_PASS, QUANTISE_VERSION
 from corpus.tools.canonical.canonical_select import SELECT_PASS, SELECT_VERSION
 from corpus.tools.canonical.load_pass import LOAD_PASS, LOAD_VERSION
+from corpus.tools.canonical.source_roots import SourceRoots
 
 REBUILD = "rebuild"
 DECORATE = "decorate"
@@ -66,12 +67,12 @@ def latest_stamp(conn: sqlite3.Connection, pass_name: str) -> str | None:
     return None if row is None else str(row[0])
 
 
-def build_plan(conn: sqlite3.Connection, *, sources_dir: str) -> BuildPlan:
+def build_plan(conn: sqlite3.Connection, *, roots: SourceRoots) -> BuildPlan:
     """Compare every pass's stamp against its code version AND every input against disk.
 
-    `sources_dir` is not optional and has no default: a plan computed without the roster is
-    the plan #0473 is about, and one that could be asked for by omitting an argument would
-    be asked for."""
+    `roots` is not optional and has no default: a plan computed without the roster -- either
+    root of it -- is the plan #0473 is about, and one that could be asked for by omitting an
+    argument would be asked for."""
     has_derivation = conn.execute(
         "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'tDerivation'"
         ).fetchone()
@@ -83,8 +84,7 @@ def build_plan(conn: sqlite3.Connection, *, sources_dir: str) -> BuildPlan:
             f"the input fingerprint is stamped {stamped_inputs or 'NEVER'} against code "
             f"{INPUTS_VERSION}: this corpus cannot say which catalogue and rule files it "
             f"was built from (#0473), so its currency cannot be judged and it is rebuilt"))
-    changed = input_differences(conn, sources_dir=sources_dir,
-                                excluded=excluded_names(EXCLUSIONS_PATH))
+    changed = input_differences(conn, roots=roots, excluded=excluded_names(EXCLUSIONS_PATH))
     if changed:
         return BuildPlan(REBUILD, (
             f"{len(changed)} build input(s) moved under the corpus: {'; '.join(changed[:3])}"

@@ -8,7 +8,7 @@ half-withheld row is what would turn an honest absence into a lie.
 from __future__ import annotations
 
 from certify_fixture import (build_decorated, build_valid,
-                             catalogue_path, empty_exclusions)
+                             catalogue_path, empty_exclusions, played_roots)
 from corpus.tools.canonical.canonical_certify import certify
 from corpus.tools.canonical.canonical_decorate import DECORATE_VERSION
 from corpus.tools.canonical.certify_decoration import _PER_MOVEMENT, _SPARSE
@@ -18,7 +18,7 @@ from corpus.tools.canonical.decorate_schema import DECO_TABLES
 def _run(tmp_path, conn, db_path, sources):
     conn.commit()
     conn.close()
-    return certify(db_path=db_path, sources_dir=sources,
+    return certify(db_path=db_path, roots=played_roots(tmp_path, sources),
                    exclusions_path=empty_exclusions(tmp_path),
                    catalogue_path=catalogue_path(tmp_path))
 

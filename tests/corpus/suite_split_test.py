@@ -244,7 +244,7 @@ def check_the_committed_table_names_parse_to_their_own_work_and_ordinal() -> Non
     rules = load_movement_rules(os.path.join(_TOOLS, "canonical", "movement_rules.yaml"))
     suites = load_split_table(_TABLE)
     assert sum(len(s.movements) for s in suites) == 42
-    assert sum(len(m.seams) for s in suites for m in s.movements) == 12          # #0474
+    assert sum(len(m.seams) for s in suites for m in s.movements) == 11          # #0474 (the 1007/2 B1 seam removed 2026-09-23)
     assert sum(len(m.dropped_metres) for s in suites for m in s.movements) == 8
     for suite in suites:
         for movement in suite.movements:

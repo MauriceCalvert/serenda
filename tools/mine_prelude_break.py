@@ -49,8 +49,10 @@ _USAGE: str = "python tools/mine_prelude_break.py --db <canonical.db> --slice <n
 HALF_BAR_CLOCK_ABOVE: float = 1.5
 # Members of the all-preludes slice that are not motion preludes: the lute works by BWV number,
 # and any prelude whose WORK is a suite/partita/sonata (English Suites carry an empty work_genre
-# and a "Suites" work title). Flagged, never dropped: both populations are reported.
-_LUTE_NUMBERS: frozenset[str] = frozenset({"995", "996", "997", "998", "999", "1006"})
+# and a "Suites" work title). Flagged, never dropped: both populations are reported. BWV 1006 left
+# this list with the catalogue fix (operator ruling 2026-09-23: Partita No. 3 for violin, not a
+# lute suite) -- scored `Vl`, its prelude is no longer in the slice at all.
+_LUTE_NUMBERS: frozenset[str] = frozenset({"995", "996", "997", "998", "999"})
 _NON_MOTION_WORK_GENRES: frozenset[str] = frozenset({"suite", "partita", "sonata"})
 _WORK_SQL = "SELECT catalog_number, work_title, work_genre FROM vMovement WHERE ID = ?"
 

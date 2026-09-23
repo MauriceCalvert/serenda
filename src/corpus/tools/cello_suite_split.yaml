@@ -25,16 +25,19 @@
 # Two further repairs, both measured 2026-09-21 and both applied here (#0474). Each edits what
 # the source SAYS, so each is named on its movement and in the split file's provenance text.
 #  - `seams`: [source tick of a repeated section's entry, ticks to move it and everything after].
-#    TWELVE section entries in seven dances re-enter off the previous section's bar grid, so every
-#    later bar and beat is shifted (the finding's table listed eleven: BWV 1007's Allemande drifts
-#    at BOTH its seams, not one). The measurement that fixed the shape: the two copies of every
-#    section are onset for onset identical -- 16/16 pairs, front- and back-aligned, equal onset
-#    counts -- so there is NO first- or second-time ending anywhere in these dances, and no copy
-#    holds an onset past its own last bar line, so 12/12 drifts sit wholly in the silent gap at the
-#    seam. The source mis-shortens a section's LAST bar against the upbeat, by one note value in
-#    11/12 (+/-96 a sixteenth x8, +48 a thirty-second x2, +192 an eighth x1) and by 336 in the
-#    twelfth (1007's Sarabande, whose upbeat is 0). Three seams truncate the gate of the note still
-#    sounding (274 -> 192 twice, 548 -> 384 once); no seam moves an onset and none vacates one.
+#    ELEVEN section entries in seven dances re-enter off the previous section's bar grid, so every
+#    later bar and beat is shifted -- the finding's table was right. A twelfth seam (BWV 1007's
+#    Allemande B1, source 113856) was added 2026-09-21 and REMOVED 2026-09-23 (violin_prelude.md
+#    S5, operator ruling): B's upbeat is ONE sixteenth (A3), not A's two, so B1 already enters on
+#    A2's grid, and moving it put 14 bars off their downbeats. The measurement that fixed the
+#    shape: the two copies of every section are onset for onset identical -- 16/16 pairs, front-
+#    and back-aligned, equal onset counts -- so there is NO first- or second-time ending anywhere
+#    in these dances, and no copy holds an onset past its own last bar line, so 11/11 drifts sit
+#    wholly in the silent gap at the seam. The source mis-shortens a section's LAST bar against
+#    the upbeat, by one note value in 10/11 (+/-96 a sixteenth x7, +48 a thirty-second x2, +192 an
+#    eighth x1) and by 336 in the eleventh (1007's Sarabande, whose upbeat is 0). Two seams
+#    truncate the gate of the note still sounding (274 -> 192 once, 548 -> 384 once); no seam
+#    moves an onset and none vacates one.
 #  - `dropped_metres`: source ticks of time signatures the source states and its music never takes.
 
 suites:
@@ -50,11 +53,12 @@ suites:
         title: Allemande
         pickup: 192
         segments: [[64512, 163008]]
-        seams: [[89184, -96], [113856, -96]]
+        seams: [[89184, -96]]
         repair: >-
-          moved the entries of A2 (source 89184) and B1 (source 113856) 96 ticks earlier: each A
-          section runs 16 bars of 4/4 plus one sixteenth, its last bar shortened by one sixteenth
-          against the two-sixteenth upbeat rather than by two
+          moved the entry of A2 (source 89184) 96 ticks earlier: A1 runs 16 bars of 4/4 plus one
+          sixteenth, its last bar shortened by one sixteenth against the two-sixteenth upbeat
+          rather than by two. B1 (source 113856) is NOT moved: B's upbeat is one sixteenth (A3),
+          so A2's last bar is rightly one sixteenth short and B1 enters on A2's grid
       - {ordinal: 3, title: Courante, pickup: 192, segments: [[163008, 259776]]}
       - ordinal: 4
         title: Sarabande

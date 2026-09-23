@@ -34,8 +34,15 @@ when its layer has not been written -- a canonical DB before decoration is a rea
     inv 14 interpretation coherence: the Tier-2 layer agrees with Tier 1
     inv 15 ordinal identity: does a movement's ordinal index its work? (0253/0254)
     inv 16 genre vocabulary: both genre columns gated against tGenre
-    inv 17 build inputs: the roster, catalogue and rule YAMLs are the ones built from
+    inv 17 build inputs: the roster, catalogue, rule YAMLs and manifest are the ones built from
     inv 18 catalogue agreement: every movement genre is the one the build would write
+    inv 19 committed sources: the committed root is what the corpus holds for its works
+
+inv 1 and inv 19 live in `certify_sources`: both ask what the build was OFFERED, from two
+roots since the committed source of truth arrived (violin_prelude.md S5.4-5.5). Inv 3
+re-reads a file through `source_roots.on_disk` and inv 17 hashes the roster through
+`source_roots.offered_sources`, so a committed source's root token opens the RUNNING
+checkout's copy.
 
 inv 17 is the CONTENT half of inv 1 and the reason #0473 was filed. Inv 1 asks whether
 every source NAME is accounted for; it opens no file, so a source edited in place, an edit
@@ -76,23 +83,28 @@ from corpus.tools.canonical.certify_genre import check_genre
 from corpus.tools.canonical.certify_identity import check_identity
 from corpus.tools.canonical.certify_interpret import check_interpretation
 from corpus.tools.canonical.certify_register import displaced_readings
+from corpus.tools.canonical.certify_sources import check_committed, check_roster
 from corpus.tools.canonical.certify_types import CertifyResult, Violation
 from corpus.tools.canonical.midi_load.source_reader import read_source
+from corpus.tools.canonical.source_roots import SourceRoots, on_disk
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 logger = logging.getLogger("canonical_certify")
 
 
-def certify(*, db_path: str, sources_dir: str, exclusions_path: str,
+def certify(*, db_path: str, roots: SourceRoots, exclusions_path: str,
             catalogue_path: str) -> CertifyResult:
     conn = connect_ro(db_path)
     excluded = excluded_names(exclusions_path)
     violations: list[Violation] = []
-    for check in (_inv1_roster, _inv2_junk_exclusive, _inv3_actuator_reread,
+    for check in (check_roster, _inv2_junk_exclusive, _inv3_actuator_reread,
                   _inv4_no_unit_metre, _inv5_one_preferred_per_set,
                   _inv6_preferred_not_junk, _inv7_no_empty_parents, _inv8_stamped,
                   _inv9_refusals_named, _inv10_no_vpiece, check_inputs):
-        violations += check(conn, sources_dir=sources_dir, excluded=excluded)
+        violations += check(conn, roots=roots, excluded=excluded)
+    # Not in the loop: it reads the exclusion REASONS, not only the names, because the
+    # manifest's `supersedes` list must equal the roster's superseded_by_committed set.
+    violations += check_committed(conn, roots=roots, exclusions_path=exclusions_path)
     reports = _reports(conn)
     # The LAYER gates. Each takes only the connection and returns its own reports, because
     # each answers a question about a layer that may or may not be there -- so the report
@@ -128,26 +140,6 @@ def _v(invariant: int, subject: str, message: str) -> Violation:
     return Violation(invariant=invariant, subject=subject, message=message)
 
 
-def _inv1_roster(conn: sqlite3.Connection, *, sources_dir: str,
-                 excluded: frozenset[str], **_) -> list[Violation]:
-    """A source is loaded or declared refused. A file that vanishes between the roster
-    and the corpus is the failure the reject table exists to prevent."""
-    on_disk = {n for n in os.listdir(sources_dir) if n.lower().endswith(".mid")}
-    held = {os.path.basename(str(p)) for p, in conn.execute("SELECT path FROM tFile")}
-    refused = {os.path.basename(str(p))
-               for p, in conn.execute("SELECT path FROM tFileReject")}
-    missing = sorted(on_disk - excluded - held - refused)
-    both = sorted(held & refused)
-    out = []
-    if missing:
-        out.append(_v(1, "roster", f"{len(missing)} source(s) neither loaded nor "
-                                   f"refused, e.g. {missing[:5]}"))
-    if both:
-        out.append(_v(1, "roster", f"{len(both)} source(s) both loaded and refused: "
-                                   f"{both[:5]}"))
-    return out
-
-
 def _inv2_junk_exclusive(conn: sqlite3.Connection, **_) -> list[Violation]:
     """A note that should not sound cannot also be a real note read imperfectly. The
     old companion CHECK cannot span two tables, so it is gated here."""
@@ -156,7 +148,8 @@ def _inv2_junk_exclusive(conn: sqlite3.Connection, **_) -> list[Violation]:
     return [_v(2, "notes", f"{n} note(s) are both junk and release-doubtful")] if n else []
 
 
-def _inv3_actuator_reread(conn: sqlite3.Connection, **_) -> list[Violation]:
+def _inv3_actuator_reread(conn: sqlite3.Connection, *, roots: SourceRoots,
+                          **_) -> list[Violation]:
     """The elision, checked against the files rather than trusted (E5).
 
     PER MOVEMENT, not per file. An actuator belongs to a movement, so a 46-movement
@@ -167,16 +160,17 @@ def _inv3_actuator_reread(conn: sqlite3.Connection, **_) -> list[Violation]:
     `(track, channel)` is not recoverable from the corpus at all.
     """
     out: list[Violation] = []
-    for file_id, path in conn.execute(
+    for file_id, stored_path in conn.execute(
             "SELECT ID, path FROM tFile ORDER BY ID").fetchall():
-        name = os.path.basename(str(path))
-        if not os.path.isfile(str(path)):
+        path = on_disk(str(stored_path), committed_dir=roots.committed_dir)
+        name = os.path.basename(path)
+        if not os.path.isfile(path):
             out.append(_v(3, name, "in tFile but not on disk -- the elision cannot be "
                                    "re-checked, so the corpus asserts what it cannot "
                                    "show"))
             continue
         notes = [(n.number, n.channel, n.onset_tick)
-                 for c in read_source(path=str(path)).chunks for n in c.notes]
+                 for c in read_source(path=path).chunks for n in c.notes]
         for movement, stored, lo, hi in conn.execute("""
                 SELECT m.ID, (SELECT COUNT(*) FROM tActuator a WHERE a.movement = m.ID),
                        MIN(n.onset_tick), MAX(n.onset_tick)

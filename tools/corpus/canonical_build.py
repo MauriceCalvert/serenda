@@ -18,6 +18,10 @@ used to plan CURRENT and leave certify to fail on whatever the new values happen
 break. **A corpus built before the input stamp existed cannot say what it read, so the
 first run after that landed plans REBUILD once, by design.**
 
+Two source roots (violin_prelude.md S5.4): `--sources`, the played roster, and `--committed`,
+this checkout's own `corpus/sources/bach` -- the source of truth for BWV 1001-1012, stored
+under a checkout-free root token (`source_roots`). `checkout_roots` refuses any other folder.
+
 Certify is invoked separately (build_canonical.cmd runs it after EVERY convergence,
 including a no-op one) so the gate can never be "included" and quietly weakened: the plan
 trusts stamps, and certify is what proves the corpus behind them. The wall clock is read
@@ -37,12 +41,13 @@ from corpus.tools.canonical.canonical_currency import (CURRENT, DECORATE, INTERP
                                                        REBUILD, build_plan)
 from corpus.tools.canonical.canonical_decorate import decorate_all
 from corpus.tools.canonical.canonical_interpret import interpret_all
+from corpus.tools.canonical.source_roots import SourceRoots, checkout_roots
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 logger = logging.getLogger("canonical_build")
 
 
-def converge(*, sources_dir: str, db_path: str) -> None:
+def converge(*, roots: SourceRoots, db_path: str) -> None:
     """Make ``db_path`` current with the code, redoing only the stale suffix (idempotent).
 
     The decision is `canonical_currency.build_plan` over the DB's own stamps; the only
@@ -52,7 +57,7 @@ def converge(*, sources_dir: str, db_path: str) -> None:
     writer's corpse, and the operator adjudicates that, never this driver."""
     if not os.path.exists(db_path):
         logger.info("no corpus at %s -- building from scratch", db_path)
-        build(sources_dir=sources_dir, db_path=db_path)
+        build(roots=roots, db_path=db_path)
         return
     sidecars = [db_path + s for s in ("-journal", "-wal", "-shm")
                 if os.path.exists(db_path + s)]
@@ -61,12 +66,12 @@ def converge(*, sources_dir: str, db_path: str) -> None:
         f"corpse. Converging over either would be the rebuild-collision hazard -- if no "
         f"other session is running, delete {db_path} AND its sidecars, then re-run.")
     conn = canonical_dbio.connect(db_path)
-    plan = build_plan(conn, sources_dir=sources_dir)
+    plan = build_plan(conn, roots=roots)
     logger.info("corpus state: %s -- %s", plan.action.upper(), plan.reason)
     if plan.action == REBUILD:
         conn.close()
         os.remove(db_path)
-        build(sources_dir=sources_dir, db_path=db_path)
+        build(roots=roots, db_path=db_path)
         return
     if plan.action == CURRENT:
         conn.close()
@@ -87,7 +92,12 @@ def converge(*, sources_dir: str, db_path: str) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="Converge canonical.db to the current code (smart, idempotent).")
-    parser.add_argument("--sources", required=True, help="MIDI source directory")
+    parser.add_argument("--sources", required=True, help="played MIDI source directory")
+    # Required, never defaulted: a build without its committed root would load BWV 1001-1012
+    # from nowhere, because the exclusions retire their played copies.
+    parser.add_argument("--committed", required=True,
+                        help="this checkout's committed source root (corpus/sources/bach)")
     parser.add_argument("--db", required=True, help="target canonical.db path")
     args = parser.parse_args()
-    converge(sources_dir=args.sources, db_path=args.db)
+    converge(roots=checkout_roots(sources_dir=args.sources, committed_dir=args.committed),
+             db_path=args.db)

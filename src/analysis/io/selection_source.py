@@ -22,10 +22,12 @@ re-admit the very movements this refuses, which is the same silent-drift class #
 about, so a declared label the corpus does not carry throws.
 
 `Vl` and `Vc` are the catalogue's spellings for the unaccompanied violin and cello works
-(BWV 1001-1005 and 1007-1012). BWV 1006 is deliberately NOT reached: the catalogue files
-it under section `lute` with no scoring at all, so on the corpus's own statement it is
-the lute suite, and reading it as a solo string here would be this module inventing a
-fact the catalogue does not assert. Fix that in the catalogue if it is wrong, not here.
+(BWV 1001-1006 and 1007-1012). BWV 1006 was once NOT reached, deliberately: the catalogue
+filed it under section `lute` with no scoring, so on the corpus's own statement it was the
+lute suite, and reading it as a solo string here would have been this module inventing a
+fact the catalogue did not assert. The catalogue was wrong and was fixed there, not here:
+operator ruling 2026-09-23 (Q7, "fix it; accept the moves") scores it `Vl`, Partita No. 3
+for violin, so 1006/1 leaves the keyboard `preludes` slice and 1006/5 `peer_rhythm`.
 """
 from __future__ import annotations
 

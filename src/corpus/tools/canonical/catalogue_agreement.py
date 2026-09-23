@@ -6,8 +6,8 @@ of them is an error:
 
   * the catalogue names an ordinal the corpus does not encode -- **not an error**. The file
     is a strict SUPERSET of `tWork` (E11) and of its movements: BWV 819 prints five
-    movements and the corpus holds four, BWV 1006 prints six and the corpus holds five.
-    Naming the missing one costs nothing and states a fact about the WORK.
+    movements and the corpus holds four. Naming the missing one costs nothing and states a
+    fact about the WORK.
   * the corpus encodes an ordinal the catalogue does not name, **for a work whose
     enumeration claims to be COMPLETE** -- an ERROR. Its siblings get a title, a key and a
     genre from the catalogue and it silently gets none, so it drops out of every genre

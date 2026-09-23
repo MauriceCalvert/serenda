@@ -1,7 +1,17 @@
 @echo off
 REM Canonical-corpus build chain (canonical_entity_model.md + canonical_corpus_spec.md).
-REM Run from the MAIN CHECKOUT (corpus DBs are gitignored, main-checkout only):
+REM Run from the MAIN CHECKOUT -- the DB it writes, corpus\canonical.db, is gitignored and
+REM main-checkout only (a worktree may rehearse a build into its OWN corpus\ folder):
 REM   tools\corpus\build_canonical.cmd [E:\Music\midi\Bach]
+REM
+REM TWO SOURCE ROOTS (violin_prelude.md S5.4, operator ruling 2026-09-23). The argument is the
+REM PLAYED roster; the COMMITTED root is this checkout's own corpus\sources\bach, tracked in
+REM git, and it is the source of truth for BWV 1001-1012: source_exclusions.yaml retires the
+REM played copies of those works (superseded_by_committed) and certify invariant 19 holds the
+REM corpus to the committed _manifest.yaml. A committed file is stored in tFile.path as
+REM <repo>/corpus/sources/bach/<name> and resolved against the RUNNING checkout, so a DB built
+REM in a worktree is current in the main checkout when the committed bytes agree. The build
+REM refuses a --committed folder that is not this checkout's own.
 REM
 REM SMART AND IDEMPOTENT (operator ruling 2026-08-04): run it ANY time. The driver reads
 REM the DB's own derivation stamps and redoes only the stale suffix -- nothing when the
@@ -12,7 +22,8 @@ REM A -journal/-wal sidecar refuses outright: another session mid-write, or a cr
 REM writer -- you adjudicate, the driver never guesses. The stamps record CODE versions;
 REM since #0473 the build ALSO records what that code READ, so an INPUT change now plans
 REM REBUILD and names what moved: a source added, removed, renamed or changed in place, or
-REM an edit to bach_catalogue.yaml or to any canonical rule YAML. You no longer delete the
+REM an edit to bach_catalogue.yaml, to any canonical rule YAML or to the committed
+REM _manifest.yaml, or a committed file re-written. You no longer delete the
 REM DB by hand for those -- the driver's REBUILD branch does it. A corpus built before the
 REM input fingerprint existed cannot say what it read, so the FIRST run after that landed
 REM plans REBUILD once, by design.
@@ -43,6 +54,7 @@ if "%SOURCES%"=="" set SOURCES=E:\Music\midi\Bach
 set ROOT=%~dp0..\..
 set DB=%ROOT%\corpus\canonical.db
 set PY=%ROOT%\.venv\Scripts\python.exe
+set COMMITTED=%ROOT%\corpus\sources\bach
 set RULES=%ROOT%\src\corpus\tools\canonical\source_exclusions.yaml
 REM Certify invariant 15 reads the SAME catalogue the load pass did: its fourth check
 REM compares a file's marker windows against the movement count the catalogue attests.
@@ -55,11 +67,11 @@ if not exist "%PY%" (
 )
 
 echo === converge: redo only the stale suffix of load..quantise..select..decorate..interpret ===
-"%PY%" "%~dp0canonical_build.py" --sources "%SOURCES%" --db "%DB%"
+"%PY%" "%~dp0canonical_build.py" --sources "%SOURCES%" --committed "%COMMITTED%" --db "%DB%"
 if errorlevel 1 goto :failed
 
 echo === certify (MANDATORY gate -- runs LAST, read-only) ===
-"%PY%" "%~dp0canonical_certify_cli.py" --db "%DB%" --sources "%SOURCES%" --exclusions "%RULES%" --catalogue "%CATALOGUE%"
+"%PY%" "%~dp0canonical_certify_cli.py" --db "%DB%" --sources "%SOURCES%" --committed "%COMMITTED%" --exclusions "%RULES%" --catalogue "%CATALOGUE%"
 if errorlevel 1 goto :failed
 
 echo BUILD GREEN: %DB%

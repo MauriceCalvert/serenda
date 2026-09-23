@@ -4,10 +4,12 @@
 so every one of the build's inputs was invisible both to the smart build's currency
 decision and to the gate:
 
-  * the source ROSTER -- a `.mid` added to, removed from or renamed in the sources
-    directory, or a source edited in place;
+  * the source ROSTER -- a `.mid` added to, removed from or renamed in either source root
+    (the played roster and the committed root, `source_roots`), or a source edited in place;
   * `docs/Tier6_Reference/bach_catalogue.yaml` -- movement titles, genres, keys, ordinals;
-  * the rule YAMLs this package owns, which decide what the load and select passes do.
+  * the rule YAMLs this package owns, which decide what the load and select passes do;
+  * the committed root's `_manifest.yaml`, the facts certify invariant 19 holds the corpus
+    to (violin_prelude.md S5.4).
 
 With any of those changed and the code unchanged, `build_plan` read CURRENT and certify
 then failed on whichever invariant the new values happened to break -- loudly, but as a
@@ -20,11 +22,25 @@ TWO SOURCES, ONE QUESTION. The roster is NOT fingerprinted into a table: `tFile.
 `tFileReject.sha256` already record it file by file, so a stamp table would be a second
 source of truth (#0261) -- the roster comparison below reads those columns, which means it
 also works on a corpus built before this module existed. `tBuildInput` holds exactly the
-files the chain reads that leave no other trace: the catalogue and the rule YAMLs.
+files the chain reads that leave no other trace: the catalogue, the rule YAMLs and the
+committed manifest.
 
-`source_path` is the ONE spelling of a source path, and it is absolute-and-normalised
-because that near-miss says it must be: the path a source is stored under may not depend on
-how the operator spelled `--sources`.
+The stored spelling of a source is `source_roots`': a played source absolute-and-normalised
+(`source_path`), because that near-miss says the path may not depend on how the operator
+spelled `--sources`; a committed source under the checkout-free root token, because the path
+may not depend on WHICH checkout built the corpus either.
+
+A TEXT INPUT IS HASHED AS GIT STORES IT. `.gitattributes` stores every text file LF
+(`* text=auto`) and checks it out NATIVE (`core.eol`), so one input can sit in two checkouts
+as two byte strings: the committed manifest and `source_exclusions.yaml` were LF where a tool
+wrote them in a worktree, and would be CRLF wherever git next checks them out. Stamped raw,
+the same content was two digests, and a DB built in the worktree read "content changed" in
+the main checkout -- a REBUILD of a current corpus, while other sessions were reading it.
+So a text input's digest reads every CRLF as LF, the form git keeps in the object store
+(`text_digest_of`), and a source `.mid` -- `binary` in `.gitattributes` -- keeps its raw
+digest (`digest_of`), the one `tFile.sha256` and `tFileReject.sha256` hold. Which files are
+text is a CLOSED rule, never a sniff of the content: a suffix in TEXT_SUFFIXES, and every
+input `tBuildInput` fingerprints must carry one.
 
 COST, measured 2026-09-21 over the whole Bach roster (1,935 files, 33.4 MB): 121 ms to hash
 every source, against 42 ms to merely stat them. The smart build is meant to be cheap to
@@ -40,20 +56,33 @@ import yaml
 
 from corpus.tools.canonical.canonical_dbio import mint_derivation
 from corpus.tools.canonical.certify_types import INPUTS_INVARIANT, Violation
+from corpus.tools.canonical.source_roots import (COMMITTED_DIR, MANIFEST_NAME, REPO_ROOT,
+                                                 SourceRoots, offered_sources)
 
 # The fingerprint is stamped as a PASS so the ordinary staleness machinery covers it: a
 # corpus that predates it carries no stamp, `build_plan` reads that exactly as it reads a
 # stale load pass, and bumping the version if the fingerprint's DEFINITION changes forces
-# the rebuild that would then be owed.
+# the rebuild that would then be owed. 1.1.0: the committed manifest joined the inputs, and
+# a text input is hashed as git stores it (`text_digest_of`) -- one version, because both
+# landed before 1.1.0 was committed; the one DB stamped under the first alone, the
+# violin-sources rehearsal, is rebuilt.
 INPUTS_PASS = "inputs"
-INPUTS_VERSION = "1.0.0"
+INPUTS_VERSION = "1.1.0"
 
 PACKAGE_DIR = os.path.dirname(os.path.abspath(__file__))
-# The catalogue sits four levels up, under docs/. Read off the INSTALLED package, never off
-# a script's location, for the same reason the rule YAMLs are.
-CATALOGUE_PATH = os.path.normpath(os.path.join(
-    PACKAGE_DIR, "..", "..", "..", "..", "docs", "Tier6_Reference", "bach_catalogue.yaml"))
+# The catalogue sits under docs/ and the manifest under corpus/sources/bach/. Both are read
+# off the INSTALLED package's checkout, never off a script's location, for the same reason
+# the rule YAMLs are.
+CATALOGUE_PATH = os.path.join(REPO_ROOT, "docs", "Tier6_Reference", "bach_catalogue.yaml")
+MANIFEST_PATH = os.path.join(COMMITTED_DIR, MANIFEST_NAME)
 EXCLUSIONS_PATH = os.path.join(PACKAGE_DIR, "source_exclusions.yaml")
+
+# Why a played source is kept off the roster. The first two are the strict-unreadable files
+# (measured 2026-07-28); the third is a file whose music the committed root now owns, named
+# by the manifest's `supersedes` list and gated by certify invariant 19.
+SUPERSEDED_BY_COMMITTED = "superseded_by_committed"
+EXCLUSION_REASONS: tuple[str, ...] = ("malformed_key_signature", "data_byte_out_of_range",
+                                      SUPERSEDED_BY_COMMITTED)
 
 # Every file the chain reads whose content the corpus does not otherwise hold. Adding a
 # rule YAML without adding it here is the failure this list exists to prevent, and certify
@@ -71,42 +100,71 @@ RULE_FILES: tuple[str, ...] = (
 
 _SHOWN = 5                        # differences named in a message; the count carries the rest
 
-
-def source_path(sources_dir: str, name: str) -> str:
-    """The one spelling of a source's path: absolute, normalised, separator-canonical."""
-    return os.path.abspath(os.path.join(sources_dir, name))
+# The closed rule for TEXT: a file with one of these suffixes is hashed as git stores it
+# (`text_digest_of`). Every input `tBuildInput` fingerprints is one; a `.mid` never is.
+TEXT_SUFFIXES: tuple[str, ...] = (".yaml",)
 
 
 def input_paths() -> dict[str, str]:
     """Basename -> absolute path, for every input `tBuildInput` fingerprints."""
     paths = {name: os.path.join(PACKAGE_DIR, name) for name in RULE_FILES}
     paths[os.path.basename(CATALOGUE_PATH)] = CATALOGUE_PATH
+    paths[MANIFEST_NAME] = MANIFEST_PATH
     return paths
 
 
-def digest_of(path: str) -> str:
-    """A file's sha256, hex -- the same digest `tFile.sha256` holds for a source."""
+def _read_input(path: str) -> bytes:
     assert os.path.isfile(path), (
         f"build input not found: {path!r}. Every input the corpus names must be readable "
         f"for its currency to be judged -- restore the file or correct the path in "
         f"canonical_inputs.RULE_FILES; never drop the stamp.")
     with open(path, "rb") as handle:
-        return hashlib.sha256(handle.read()).hexdigest()
+        return handle.read()
+
+
+def digest_of(path: str) -> str:
+    """A BINARY file's sha256, hex, of its raw bytes -- the digest `tFile.sha256` holds."""
+    return hashlib.sha256(_read_input(path)).hexdigest()
+
+
+def text_digest_of(path: str) -> str:
+    """A TEXT file's sha256, hex, as git stores it: every CRLF read as LF, so an LF and a
+    CRLF checkout of one content are one digest. Text is a suffix in TEXT_SUFFIXES."""
+    assert path.lower().endswith(TEXT_SUFFIXES), (
+        f"{path!r} is not a text input: text is decided by suffix, {TEXT_SUFFIXES}, never by "
+        f"reading the content. Hash a binary file with digest_of, or add its suffix here "
+        f"(and check .gitattributes stores it as text) if it genuinely is one.")
+    return hashlib.sha256(_read_input(path).replace(b"\r\n", b"\n")).hexdigest()
 
 
 def disk_digests() -> dict[str, str]:
-    """What the catalogue and rule YAMLs hash to RIGHT NOW."""
-    return {name: digest_of(path) for name, path in input_paths().items()}
+    """What the catalogue, the rule YAMLs and the manifest hash to RIGHT NOW, as text."""
+    return {name: text_digest_of(path) for name, path in input_paths().items()}
 
 
-def excluded_names(path: str) -> frozenset[str]:
-    """The `source_exclusions.yaml` roster -- the one reader of that file's shape (A007)."""
+def exclusion_reasons(path: str) -> dict[str, str]:
+    """The `source_exclusions.yaml` roster, name -> reason -- the one reader of that file's
+    shape (A007). A reason outside EXCLUSION_REASONS is refused: the reason is what tells a
+    lost unreadable file from one the committed root replaced, and invariant 19 reads it."""
     assert os.path.isfile(path), f"exclusion roster not found: {path!r}"
     with open(path, encoding="utf-8") as handle:
         raw = yaml.safe_load(handle)
     assert isinstance(raw, dict) and isinstance(raw.get("exclusions"), list), (
         f"{path}: expected a mapping with an 'exclusions' list")
-    return frozenset(str(entry["file"]) for entry in raw["exclusions"])
+    entries = raw["exclusions"]
+    assert all(isinstance(e, dict) and {"file", "reason", "detail"} <= set(e)
+               for e in entries), f"{path}: every exclusion needs a file, a reason, a detail"
+    out = {str(e["file"]): str(e["reason"]) for e in entries}
+    assert len(out) == len(entries), f"{path}: a file is excluded twice"
+    unknown = sorted(set(out.values()) - set(EXCLUSION_REASONS))
+    assert not unknown, (f"{path}: exclusion reason(s) {unknown} are not one of "
+                         f"{EXCLUSION_REASONS} -- add a reason here, with its gate, first")
+    return out
+
+
+def excluded_names(path: str) -> frozenset[str]:
+    """The names `source_exclusions.yaml` keeps off the played roster, whatever the reason."""
+    return frozenset(exclusion_reasons(path))
 
 
 def stamp_inputs(conn: sqlite3.Connection, *, ran_at: str) -> None:
@@ -118,12 +176,10 @@ def stamp_inputs(conn: sqlite3.Connection, *, ran_at: str) -> None:
         [(name, digest, derivation) for name, digest in sorted(disk_digests().items())])
 
 
-def roster_on_disk(*, sources_dir: str, excluded: frozenset[str]) -> dict[str, str]:
-    """Source path -> sha256 for every `.mid` the build would be offered."""
-    assert os.path.isdir(sources_dir), f"source directory not found: {sources_dir!r}"
-    names = sorted(n for n in os.listdir(sources_dir) if n.lower().endswith(".mid"))
-    offered = [source_path(sources_dir, n) for n in names if n not in excluded]
-    return {path: digest_of(path) for path in offered}
+def roster_on_disk(*, roots: SourceRoots, excluded: frozenset[str]) -> dict[str, str]:
+    """Stored path -> sha256 for every `.mid` either root would offer the build."""
+    offered = offered_sources(roots, excluded=excluded)
+    return {stored: digest_of(path) for stored, path in offered.items()}
 
 
 def roster_in_db(conn: sqlite3.Connection) -> dict[str, str]:
@@ -162,15 +218,15 @@ def rule_differences(conn: sqlite3.Connection) -> list[str]:
     return _differences(disk_digests(), stamped, noun="tBuildInput")
 
 
-def input_differences(conn: sqlite3.Connection, *, sources_dir: str,
+def input_differences(conn: sqlite3.Connection, *, roots: SourceRoots,
                       excluded: frozenset[str]) -> tuple[str, ...]:
     """Every way this corpus's inputs differ from the ones on disk now. Empty means current."""
-    roster = _differences(roster_on_disk(sources_dir=sources_dir, excluded=excluded),
+    roster = _differences(roster_on_disk(roots=roots, excluded=excluded),
                           roster_in_db(conn), noun="roster")
     return tuple(roster + rule_differences(conn))
 
 
-def check_inputs(conn: sqlite3.Connection, *, sources_dir: str,
+def check_inputs(conn: sqlite3.Connection, *, roots: SourceRoots,
                  excluded: frozenset[str], **_) -> list[Violation]:
     """Invariant 17 -- the corpus's inputs are still the ones it was built from.
 
@@ -179,7 +235,7 @@ def check_inputs(conn: sqlite3.Connection, *, sources_dir: str,
     bytes that are there now. A source edited in place, a catalogue edit, a rule-YAML edit
     and a re-spelled source path are all invisible to the first question.
     """
-    found = input_differences(conn, sources_dir=sources_dir, excluded=excluded)
+    found = input_differences(conn, roots=roots, excluded=excluded)
     if not found:
         return []
     tail = "" if len(found) <= _SHOWN else f", and {len(found) - _SHOWN} more"

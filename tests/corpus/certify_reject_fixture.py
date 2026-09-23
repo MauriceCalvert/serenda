@@ -19,7 +19,7 @@ import mido
 import yaml
 
 from canonical_fixture import RAN_AT, make_file, off, on
-from certify_fixture import catalogue_path
+from certify_fixture import catalogue_path, played_roots
 from schema_fixture import stripped_ddl
 from corpus.tools.canonical import canonical_views
 from corpus.tools.canonical.canonical_certify import certify
@@ -90,7 +90,8 @@ def _run(tmp_path, *statements: str):
         conn.execute(statement)
     conn.commit()
     conn.close()
-    return certify(db_path=db_path, sources_dir=sources, exclusions_path=exclusions,
+    return certify(db_path=db_path, roots=played_roots(tmp_path, sources),
+                   exclusions_path=exclusions,
                    catalogue_path=catalogue_path(tmp_path))
 
 

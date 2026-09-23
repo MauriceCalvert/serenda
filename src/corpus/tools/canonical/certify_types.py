@@ -58,6 +58,11 @@ INPUTS_INVARIANT: int = 17
 # questions: 16 asks whether the VALUE is a declared genre, 18 whether it is the value the
 # build would write. A genre set out of band passes 16 and fails 18.
 CATALOGUE_INVARIANT: int = 18
+# The committed source of truth (violin_prelude.md S5.5): every movement the committed root's
+# manifest names is held once, from that root, at the manifest's bytes and facts, with no fold
+# leaving a repeat -- and no work it claims comes from another root. Raised by `certify_sources`
+# from four separate checks, so declared here for the reason the others are.
+COMMITTED_INVARIANT: int = 19
 
 
 def scalar(conn: sqlite3.Connection, sql: str) -> int:
