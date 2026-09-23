@@ -26,19 +26,27 @@ from composition_model.device_schedule_model import DeviceScheduleModel  # noqa:
 from register.skeleton import octave_seats  # noqa: E402
 from register.span_frame import span_roles  # noqa: E402
 from common import voice_layout  # noqa: E402
+from common.domain_lane import WindowLane  # noqa: E402
 from common.domain_span_texture import seated_texture  # noqa: E402
 
 CELL = GestureCell(intervals=(1, 1), durations=(Fraction(1, 4),) * 3)
 RH_C_SEATS = octave_seats(1, "C", 0, 53, 89)   # C roots 60, 72, 84
 
 
-def _spec(*, register_targets: tuple[int, ...], walk_targets: tuple[int, ...] = (), lead_role: str = "soprano",
-          solo: bool = False):
-    """A one-bar held-support span with its planned texture, its principal marked dropped on a D.solo span."""
-    variant = replace(a_variant(register_targets=register_targets), walk_targets=walk_targets)
-    spec = replace(a_figuration_spec(start_bar=1, bars=1, lead_role=lead_role, gait_variant=variant),
+def _spec(*, register_targets: tuple[int, ...], walk_seats: tuple[int, ...] = (), lead_role: str = "soprano",
+          solo: bool = False, later: dict[tuple[int, int], int] | None = None):
+    """A one-bar held-support span with its planned texture, its principal marked dropped on a D.solo span; the walk
+    seats are stamped as first-window lanes of its walk voice (a 0 seat leaves the bar unlaned), and *later* as a
+    split bar's derived later-window lanes, (bar, w) -> seat, as `register_lanes` stamps them."""
+    spec = replace(a_figuration_spec(start_bar=1, bars=1, lead_role=lead_role,
+                                     gait_variant=a_variant(register_targets=register_targets)),
                    spun_cell=CELL, figure_family="spun_gesture")
     roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=a_scoring()))
+    lanes = {roles.walk_voice: {**{(bar, 0): WindowLane(target=t, lo=0, hi=127, derived=False)
+                                   for bar, t in enumerate(walk_seats, start=1) if t},
+                                **{key: WindowLane(target=t, lo=0, hi=127, derived=True)
+                                   for key, t in (later or {}).items()}}} if walk_seats else None
+    spec = replace(spec, gait_variant=replace(spec.gait_variant, lanes=lanes))
     return replace(spec, texture=seated_texture(
         runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family="spun_gesture",
         cause="solo" if solo else "spin", principal_dropped=solo))
@@ -65,7 +73,7 @@ def _pick(row: dict[str, object]) -> tuple[object, ...]:
 # --- one fixture per class ---------------------------------------------------------------------------------------
 
 def check_a_walk_seat_clearing_the_figure_is_kept() -> None:
-    row = _one(_read(_spec(register_targets=(72,), walk_targets=(48,))))
+    row = _one(_read(_spec(register_targets=(72,), walk_seats=(48,))))
     assert _pick(row) == (72, 48, 48, 48, True, pcs.KEPT)
     assert (row["seat_source"], row["fig_root_matches_plan"], row["gap_head"], row["solo"]) == (
         pcs.WALK_DP, True, 24, False)
@@ -74,7 +82,7 @@ def check_a_walk_seat_clearing_the_figure_is_kept() -> None:
 
 def check_a_walk_seat_inside_the_figures_octave_is_reoctaved() -> None:
     """The DP seat 60 sits on the figure's own root; 48 clears, so HEAD re-octaves the support down to it."""
-    row = _one(_read(_spec(register_targets=(60,), walk_targets=(60,))))
+    row = _one(_read(_spec(register_targets=(60,), walk_seats=(60,))))
     assert _pick(row) == (60, 60, 60, 48, True, pcs.REOCTAVE)
 
 
@@ -82,7 +90,7 @@ def check_a_narrow_support_compass_is_relaxed() -> None:
     """A support compass of [55, 65] seats C only at 60, the figure's own root: nothing clears."""
     narrow = a_scoring(assignments={0: a_instrument(name="rh", sounding_low=53, sounding_high=89),
                                     1: a_instrument(name="lh", sounding_low=55, sounding_high=65)})
-    row = _one(_read(_spec(register_targets=(60,), walk_targets=(60,)), scoring=narrow))
+    row = _one(_read(_spec(register_targets=(60,), walk_seats=(60,)), scoring=narrow))
     assert _pick(row) == (60, 60, 60, 60, False, pcs.RELAXED)
     assert (row["gap_head"], row["gap_widest"]) == (0, 0)
     assert pcs.negative_results([row]) == []
@@ -97,11 +105,13 @@ def check_a_bass_led_legacy_support_is_seated_at_or_below_its_target() -> None:
 
 def check_a_split_bar_gives_one_row_per_window() -> None:
     """C then G at the half: window 1 re-seats the figure onto G (67, nearest the bar's 72) and the support onto
-    G nearest the bar's walk seat 48 (43); only window 0 is compared with the planned root."""
+    G nearest the bar's walk seat 48 (43) -- the seat the plan derives for that window and stamps as its lane
+    (S1.0 C12/C14), on which the render's pick is idempotent; the row's target stays the bar's walk seat, the S0
+    comparator. Only window 0 is compared with the planned root."""
     grid = a_grid(slots=(a_slot(start=Fraction(0), end=Fraction(1, 2)),
                          a_slot(start=Fraction(1, 2), end=Fraction(1), function="D", numeral="V", root_pc=7,
                                 chord_pcs=frozenset({7, 11, 2}))))
-    rows = pcs.measure(_read(_spec(register_targets=(72,), walk_targets=(48,)), grid=grid))
+    rows = pcs.measure(_read(_spec(register_targets=(72,), walk_seats=(48,), later={(1, 1): 43}), grid=grid))
     assert [(r["window"], r["n_windows"]) for r in rows] == [(0, 2), (1, 2)]
     assert _pick(rows[1]) == (67, 48, 43, 43, True, pcs.KEPT)
     assert [r["fig_root_matches_plan"] for r in rows] == [True, None]
@@ -127,13 +137,13 @@ def check_the_bass_led_pick_is_not_the_nearest() -> None:
 # --- must reject ------------------------------------------------------------------------------------------------
 
 def check_a_stamped_walk_seat_of_zero_surfaces_heads_assert() -> None:
-    with pytest.raises(AssertionError, match="gave it no walk seat"):
-        pcs.measure(_read(_spec(register_targets=(72,), walk_targets=(0,))))
+    with pytest.raises(AssertionError, match="no lane \\(no walk seat\\)"):
+        pcs.measure(_read(_spec(register_targets=(72,), walk_seats=(0,))))
 
 
 def check_a_window0_figure_root_off_the_plan_is_a_mismatch_not_a_class() -> None:
     """The plan names 61, which is no C root: the seat takes 60, so S1.3's premise fails in this window."""
-    row = _one(_read(_spec(register_targets=(61,), walk_targets=(48,))))
+    row = _one(_read(_spec(register_targets=(61,), walk_seats=(48,))))
     assert (row["fig_root"], row["planned_fig_root"], row["fig_root_matches_plan"], row["class"]) == (
         60, 61, False, pcs.MISMATCH)
     summary = pcs.summarise([row])
@@ -143,19 +153,19 @@ def check_a_window0_figure_root_off_the_plan_is_a_mismatch_not_a_class() -> None
 
 def check_a_dp_seat_outside_the_render_set_is_reported() -> None:
     """A walk seat of 50 is no C root: the unfiltered pick lands on 48, so the DP seat is not a render seat."""
-    row = _one(_read(_spec(register_targets=(72,), walk_targets=(50,))))
+    row = _one(_read(_spec(register_targets=(72,), walk_seats=(50,))))
     assert row["class"] == pcs.KEPT
     assert [(n["check"], n["bar"], n["window"]) for n in pcs.negative_results([row])] == [
         ("dp_seat_in_render_set", 1, 0)]
 
 
 def check_a_kept_row_off_the_head_seat_is_reported() -> None:
-    row = {**_one(_read(_spec(register_targets=(72,), walk_targets=(48,)))), "head_seat": 36}
+    row = {**_one(_read(_spec(register_targets=(72,), walk_seats=(48,)))), "head_seat": 36}
     assert [n["check"] for n in pcs.negative_results([row])] == ["kept_is_head_seat"]
 
 
 def check_a_relaxed_row_short_of_the_widest_gap_is_reported() -> None:
-    row = {**_one(_read(_spec(register_targets=(60,), walk_targets=(60,)), scoring=a_scoring(assignments={
+    row = {**_one(_read(_spec(register_targets=(60,), walk_seats=(60,)), scoring=a_scoring(assignments={
         0: a_instrument(name="rh", sounding_low=53, sounding_high=89),
         1: a_instrument(name="lh", sounding_low=55, sounding_high=65)}))), "gap_head": -12}
     assert [n["check"] for n in pcs.negative_results([row])] == ["relaxed_is_widest_gap"]
@@ -169,28 +179,28 @@ def check_an_empty_seat_set_is_refused() -> None:
 # --- applicability and the summary -------------------------------------------------------------------------------
 
 def check_a_refused_plan_or_a_plan_without_spun_spans_has_no_rows() -> None:
-    spec = _spec(register_targets=(72,), walk_targets=(48,))
+    spec = _spec(register_targets=(72,), walk_seats=(48,))
     assert pcs.measure(_read(spec, stage="plan")) == []
     assert pcs.measure(_read(replace(spec, spun_cell=None))) == []
 
 
 def check_a_solo_span_is_flagged_by_its_planned_mark() -> None:
     """The render drops what the span's texture marks (S1.0 C7), so that mark is the flag, on any Form."""
-    assert _one(_read(_spec(register_targets=(72,), walk_targets=(48,), solo=True)))["solo"] is True
-    assert _one(_read(_spec(register_targets=(72,), walk_targets=(48,))))["solo"] is False
+    assert _one(_read(_spec(register_targets=(72,), walk_seats=(48,), solo=True)))["solo"] is True
+    assert _one(_read(_spec(register_targets=(72,), walk_seats=(48,))))["solo"] is False
 
 
 def check_a_span_with_no_planned_texture_is_refused() -> None:
-    spec = replace(_spec(register_targets=(72,), walk_targets=(48,)), texture=None)
+    spec = replace(_spec(register_targets=(72,), walk_seats=(48,)), texture=None)
     with pytest.raises(AssertionError, match="carries no planned texture"):
         pcs.measure(_read(spec))
 
 
 def check_the_summary_pools_by_seat_regime() -> None:
-    kept = pcs.measure(_read(_spec(register_targets=(72,), walk_targets=(48,)), seed=1))
-    reoct = pcs.measure(_read(_spec(register_targets=(60,), walk_targets=(60,), solo=True), seed=2,
+    kept = pcs.measure(_read(_spec(register_targets=(72,), walk_seats=(48,)), seed=1))
+    reoct = pcs.measure(_read(_spec(register_targets=(60,), walk_seats=(60,), solo=True), seed=2,
                               model=DeviceScheduleModel()))
-    toccata = pcs.measure(_read(_spec(register_targets=(72,), walk_targets=(48,)), genre="toccata_prelude"))
+    toccata = pcs.measure(_read(_spec(register_targets=(72,), walk_seats=(48,)), genre="toccata_prelude"))
     legacy = pcs.measure(_read(_spec(register_targets=(48,), lead_role="bass"), genre="prelude_arch", seed=1000))
     summary = pcs.summarise(kept + reoct + toccata + legacy)
     assert summary["by_genre_seed"]["prelude"] == {

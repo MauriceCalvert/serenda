@@ -25,6 +25,8 @@ direction the layering law enforces.
   the figure in every body bar, and why -- `FormalPlan.owner_schedule`) and each span's `SpanTexture`
   (its seats' roles and materials -- `FigurationSpec.texture`; a pedal span's holder per bar and a D.solo
   span's dropped voices, which the render reads), built by `seated_texture`.
+  `domain_lane.py` holds the register plan's LANE: `WindowLane`, one voice's planned seat in one chord
+  window, and the `LaneDoor` it is keyed in (`GaitVariant.lanes`, S1.0 C14).
   `domain_texture_preset.py` holds the genre's texture PRESET (`texture:`; the tenure law's clock and
   where each value's home is), loaded by `planner/texture_preset_load.py`; `constants_rank.py` holds the rank vocabulary (top, mid,
   bass and the orders by voice count, S1.0 C9); `artefact_gates.py` holds the

@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plan_census_arch as arch  # noqa: E402
 from nvoice_plan_read import DONE, PlanRead  # noqa: E402
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid  # noqa: E402
+from common.domain_lane import WindowLane  # noqa: E402
 from common.testing.dto_builders import (a_brief, a_cadence_spec, a_figuration_spec, a_grid, a_plan,  # noqa: E402
                                          a_scoring, a_slot, a_variant)
 from composition_model import get_model  # noqa: E402
@@ -101,7 +102,8 @@ def check_a_phase_layout_that_disagrees_with_the_plan_is_refused() -> None:
 
 
 def check_a_stamped_walk_seat_is_refused() -> None:
-    walked = replace(a_variant(), walk_targets=(76,) * TOTAL)
+    walked = replace(a_variant(), lanes={0: {(bar, 0): WindowLane(target=76, lo=0, hi=127, derived=False)
+                                              for bar in range(1, TOTAL + 1)}})
     stamped = [replace(fg, gait_variant=walked) if fg.start_bar == 7 else fg for fg in _figurations()]
     with pytest.raises(AssertionError, match="S1.1a has landed"):
         arch.measure(_read(figurations=stamped))

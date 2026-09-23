@@ -95,13 +95,13 @@ def bass_seat_row(*, spec: FigurationSpec, bar: int, slot: HarmonicSlot, scoring
     assert not roles.fig_is_upper and spec.spun_cell is not None, (
         f"plan_census_arch: bar {bar} is not a bass-led spun bar (fig_is_upper {roles.fig_is_upper}, "
         f"cell drawn {spec.spun_cell is not None})")
-    stamped = spec.gait_variant.walk_targets if spec.gait_variant is not None else ()
-    assert not stamped, (
-        f"plan_census_arch: bar {bar} carries {len(stamped)} stamped walk seats, so the render no longer seats "
-        f"it on the legacy target: S1.1a has landed and item (vi) measures a regime that is gone")
+    stamped = spec.gait_variant.lanes if spec.gait_variant is not None else None
+    assert stamped is None, (
+        f"plan_census_arch: bar {bar} carries stamped lanes for voices {sorted(stamped)}, so the render no longer "
+        f"seats it on the legacy target: S1.1a has landed and item (vi) measures a regime that is gone")
     up, down = cell_reach(spec.spun_cell.intervals)
     sup_inst = scoring.assignments[roles.walk_voice]
-    _fig, sup_base = pair_seats(slot=slot, spec=spec, bar=bar, roles=roles, frame_key=spec.from_key,
+    _fig, sup_base = pair_seats(slot=slot, spec=spec, bar=bar, w=0, roles=roles, frame_key=spec.from_key,
                                 fig_inst=scoring.assignments[roles.fig_voice], sup_inst=sup_inst, up=up, down=down)
     degree = root_degree_in_frame(slot=slot, frame_key=spec.from_key)
     home = roles.walk_target + BASS_LED_SUPPORT_LIFT

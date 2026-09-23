@@ -17,21 +17,28 @@ the spelling and the range guard. Only the counter-line differs, so the shipped 
 (spun_gesture) is byte-unchanged; only the grammar figures route here. Determinism (A005):
 every pitch is a pure function of the drawn cell and the grid; no render-time RNG.
 """
+from collections.abc import Mapping
 from fractions import Fraction
+from types import MappingProxyType
 
+from common import voice_layout
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
+from common.domain_lane import WindowLane
 from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
 from realizer.spun_cell import RawNote
 from realizer.spun_gesture import render_spun_span
 from realizer.spun_peer import peer_onsets_in_bar, spin_bar_peer
 from realizer.spun_request import SecondVoice, SecondVoiceRequest
+from register.span_frame import span_roles
 from tracer import NULL_TRACER, Tracer
+
+_NO_LANES: Mapping[tuple[int, int], WindowLane] = MappingProxyType({})
 
 
 def _make_moving_peer(
     *, patterns: tuple[tuple[int, ...], ...], rates: tuple[float, ...],
     handover_bars: frozenset[int] = frozenset(), targets: tuple[int, ...] = (),
-    windows: tuple[tuple[int, int], ...] = (),
+    lanes: Mapping[tuple[int, int], WindowLane] = _NO_LANES,
 ) -> SecondVoice:
     """Bind this piece's DRAWN peer grammar into the moving-peer callback: the per-bar stochastic
     slot draw, the metre's slot rates, the hand-over bars, and the piece-wide figure register
@@ -73,11 +80,13 @@ def _make_moving_peer(
                 f"bar whose adjacent successor spun span exists, so its entry IS planned -- fix the "
                 f"stamp (span_frame.handover_bars / stamp_figure_register), never default here.")
             approach_midi = targets[entry_bar - 1]
-        # The SCRIPTED walk window (register_authority_specs.md S13.7): the peer prefers it (a
-        # ranked key, not a hard bound -- the parallel veto still escapes it), so the moving line
-        # stays in the planned register. Off the scripted path (`windows` empty) it is None and the
-        # peer is byte-identical.
-        window: "tuple[int, int] | None" = windows[bar_index] if bar_index < len(windows) else None
+        # The SCRIPTED walk window (register_authority_specs.md S13.7): the peer prefers the bounds of
+        # its window's LANE (S1.0 C14: the bar's window, at a split bar's later window too) -- a ranked
+        # key, not a hard bound, the parallel veto still escapes it -- so the moving line stays in the
+        # planned register. Off the scripted path (no lanes) it is None and the peer is byte-identical;
+        # on it the seat has already refused a window without a lane.
+        lane: WindowLane | None = lanes.get((bar_index + 1, req.window_index))
+        window: "tuple[int, int] | None" = None if lane is None else (lane.lo, lane.hi)
         return spin_bar_peer(
             fig_notes=req.fig_notes, peer_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
             peer_onsets=_window_onsets(req=req, pattern=pattern, rates=rates),
@@ -135,5 +144,13 @@ def _render_spun_dialogue_span(
             patterns=spec.peer_grammar.patterns, rates=spec.peer_grammar.rates,
             handover_bars=spec.peer_grammar.handover_bars,
             targets=spec.gait_variant.register_targets if spec.gait_variant is not None else (),
-            windows=spec.gait_variant.walk_window if spec.gait_variant is not None else ()),
+            lanes=_walk_lanes(spec=spec, scoring=scoring)),
         label="SpunDialogue", tracer=tracer, carry=spun_carry)
+
+
+def _walk_lanes(*, spec: FigurationSpec, scoring: Scoring) -> Mapping[tuple[int, int], WindowLane]:
+    """The span's walk voice's lanes -- the peer IS the walk voice -- or none off the scripted path."""
+    if spec.gait_variant is None or spec.gait_variant.lanes is None:
+        return _NO_LANES
+    walk = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=scoring)).walk_voice
+    return spec.gait_variant.lanes.get(walk, _NO_LANES)

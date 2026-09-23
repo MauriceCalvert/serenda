@@ -14,6 +14,7 @@ from fractions import Fraction
 import pytest
 
 from common.domain import FigurationSpec, GestureCell, HarmonicSlot, Instrument
+from common.domain_lane import WindowLane
 from common.testing.dto_builders import a_figuration_spec, a_instrument, a_scoring, a_slot, a_variant
 from common import voice_layout
 from realizer.spun_gesture import _seat, _SpanFrame, _strong_beat_support
@@ -73,9 +74,14 @@ def check_where_nothing_clears_the_widest_gap_is_taken_and_said(caplog: pytest.L
 
 def _spec(*, register_targets: tuple[int, ...], walk_targets: tuple[int, ...] = (),
           lead_role: str = "soprano") -> FigurationSpec:
-    variant = replace(a_variant(register_targets=register_targets), walk_targets=walk_targets)
-    return replace(a_figuration_spec(start_bar=1, bars=1, lead_role=lead_role, gait_variant=variant),
+    """One spun bar; *walk_targets* are stamped as first-window lanes of its walk voice (the plan's walk seats)."""
+    spec = replace(a_figuration_spec(start_bar=1, bars=1, lead_role=lead_role,
+                                     gait_variant=a_variant(register_targets=register_targets)),
                    spun_cell=CELL, figure_family="spun_gesture")
+    walk = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=a_scoring())).walk_voice
+    lanes = {walk: {(bar, 0): WindowLane(target=t, lo=0, hi=127, derived=False)
+                    for bar, t in enumerate(walk_targets, start=1)}} if walk_targets else None
+    return replace(spec, gait_variant=replace(spec.gait_variant, lanes=lanes))
 
 
 def _seats(spec: FigurationSpec, *, slot: HarmonicSlot | None = None,
@@ -83,7 +89,7 @@ def _seats(spec: FigurationSpec, *, slot: HarmonicSlot | None = None,
     scoring = a_scoring()
     roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
     up, down = cell_reach(CELL.intervals)
-    return pair_seats(slot=slot if slot is not None else a_slot(), spec=spec, bar=1, roles=roles, frame_key="C",
+    return pair_seats(slot=slot if slot is not None else a_slot(), spec=spec, bar=1, w=0, roles=roles, frame_key="C",
                       fig_inst=scoring.assignments[roles.fig_voice],
                       sup_inst=sup_inst if sup_inst is not None else scoring.assignments[roles.walk_voice],
                       up=up, down=down)
@@ -101,7 +107,7 @@ def check_the_render_seat_is_the_shared_function() -> None:
                            fig_inst=scoring.assignments[roles.fig_voice], sup_inst=scoring.assignments[roles.walk_voice],
                            metre=(4, 4), opens_on_root=True, second_voice=_strong_beat_support)
         for slot in (a_slot(), dominant):
-            assert _seat(frame=frame, bar=1, slot=slot) == _seats(spec, slot=slot)
+            assert _seat(frame=frame, bar=1, slot=slot, w=0) == _seats(spec, slot=slot)
 
 
 def check_the_scripted_support_reads_its_walk_seat_and_the_legacy_one_its_lifted_target() -> None:
@@ -133,8 +139,9 @@ def check_pair_seats_is_pair_seats_at_aimed_at_the_support_target() -> None:
     for spec in (_spec(register_targets=(72,), walk_targets=(60,)), _spec(register_targets=(72,))):
         roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
         up, down = cell_reach(CELL.intervals)
-        common = dict(slot=a_slot(), spec=spec, bar=1, roles=roles, frame_key="C", up=up, down=down,
+        common = dict(slot=a_slot(), spec=spec, bar=1, w=0, roles=roles, frame_key="C", up=up, down=down,
                       fig_inst=scoring.assignments[roles.fig_voice], sup_inst=scoring.assignments[roles.walk_voice])
-        assert pair_seats(**common) == pair_seats_at(**common, sup_target=support_target(spec=spec, roles=roles, bar=1))
-        aimed = pair_seats_at(**common, sup_target=40)
+        at = {k: v for k, v in common.items() if k != "w"}
+        assert pair_seats(**common) == pair_seats_at(**at, sup_target=support_target(spec=spec, roles=roles, bar=1, w=0))
+        aimed = pair_seats_at(**at, sup_target=40)
         assert aimed[0] == pair_seats(**common)[0] and _MIDI(aimed[1]) == 36, "only the support follows the aim"

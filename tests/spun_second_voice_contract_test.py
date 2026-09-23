@@ -51,7 +51,7 @@ def _request(*, prev_pos: int | None = _PREV_POS) -> SecondVoiceRequest:
     """The request ``render_spun_span`` builds for one bar, filled for the figure above."""
     return SecondVoiceRequest(
         fig_notes=list(_FIG), base_pos=_BASE_POS, fig_is_upper=True,
-        bar_start=Fraction(0), bar_end=Fraction(1), bar_span=(Fraction(0), Fraction(1)),
+        bar_start=Fraction(0), bar_end=Fraction(1), bar_span=(Fraction(0), Fraction(1)), window_index=0,
         metre=(4, 4),
         inst_low=_LOW, inst_high=_HIGH, prev_pos=prev_pos, pos_midi=key_pos_midi("C"),
         raised_pcs=frozenset(), quality_pcs=frozenset(), chord_pcs=frozenset(), root_pin=None,

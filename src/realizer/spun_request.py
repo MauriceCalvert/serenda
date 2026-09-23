@@ -45,6 +45,8 @@ class SecondVoiceRequest:
     bar_start:    Fraction             # the WINDOW's bounds, in whole notes from the piece's start --
     bar_end:      Fraction             # the bar's own bounds wherever the harmony holds the bar
     bar_span:     tuple[Fraction, Fraction]  # the BAR's bounds, for what is drawn per bar (a peer rhythm)
+    window_index: int                  # the chord window's index in its bar (0 = the first): the key of the
+                                       # plan's lane for it, (bar, window_index) (S1.0 C14)
     metre:        tuple[int, int]      # (numerator, denominator)
     inst_low:     int                  # the second voice's instrument compass, sounding MIDI
     inst_high:    int

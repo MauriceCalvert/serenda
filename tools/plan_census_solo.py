@@ -19,7 +19,7 @@ Nothing is restated -- every column is HEAD's own function or HEAD's own render 
 whether or not its walk reached a D.solo. A block is a contiguous run of heard bars. Its dropped voice is the
 solo spans' `span_roles(...).walk_voice` (at N=2 the one voice the render removes), and `seats_inside` are
 that voice's DP seats, which
-`attach_register_plan` stamps into `walk_targets` although nobody hears them. RE-ENTRY REACH is the one token
+`attach_register_plan` stamps into the lane door (`GaitVariant.lanes`) although nobody hears them. RE-ENTRY REACH is the one token
 this module implements for the registration's `definitions.reentry_reach` (build plan R4, `walk_seat_leap`):
 |walk seat at bar end+1 - walk seat at bar start-1|, taken only when both neighbours are spun bars whose walk
 is the dropped voice. Otherwise it is null, and the reason names the side and the cause: outside the piece, a
@@ -67,14 +67,17 @@ def solo_blocks(bars: Iterable[int]) -> list[tuple[int, int]]:
 
 
 def walk_seat(*, spec: FigurationSpec, bar: int, layout: VoiceLayout) -> dict[str, int]:
-    """`{bar, voice, midi}`: the span's walk voice and its DP seat at `bar`, as the spun seat reads it."""
-    targets = spec.gait_variant.walk_targets if spec.gait_variant is not None else ()
-    assert 1 <= bar <= len(targets) and targets[bar - 1] != 0, (
-        f"plan_census_solo: bar {bar} (span at bar {spec.start_bar}) has no walk seat stamped (walk_targets "
-        f"spans {len(targets)} bars). Item (iii) reads the register plan's DP walk seat (S13.7), which "
-        f"attach_register_plan stamps on every spun bar, a solo's included, and which the render's spun seat "
-        f"refuses to read as 0 -- fix the register plan, never read a missing seat as a reach")
-    return {"bar": bar, "voice": span_roles(spec=spec, layout=layout).walk_voice, "midi": targets[bar - 1]}
+    """`{bar, voice, midi}`: the span's walk voice and its DP seat at `bar` (its first window's lane), as the
+    spun seat reads it."""
+    walk = span_roles(spec=spec, layout=layout).walk_voice
+    lanes = spec.gait_variant.lanes if spec.gait_variant is not None else None
+    lane = None if lanes is None else lanes.get(walk, {}).get((bar, 0))
+    assert lane is not None, (
+        f"plan_census_solo: bar {bar} (span at bar {spec.start_bar}) has no walk seat stamped (no lane for v{walk} "
+        f"at ({bar}, 0)). Item (iii) reads the register plan's DP walk seat (S13.7), which attach_register_plan "
+        f"stamps on every spun bar, a solo's included, and which the render's spun seat refuses to render "
+        f"without -- fix the register plan, never read a missing seat as a reach")
+    return {"bar": bar, "voice": walk, "midi": lane.target}
 
 
 def neighbour(*, bar: int, plan: FormalPlan, covering: Mapping[int, FigurationSpec], layout: VoiceLayout,

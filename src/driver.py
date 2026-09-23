@@ -310,9 +310,9 @@ def compose(
 
     # Register authority (register_authority_specs.md S13.7): draw the frame, classify events,
     # solve the per-bar script, validate + gate the WALK-voice ledger, trace the planned table --
-    # then stamp the walk voice's per-bar seat onto the figuration specs' DEDICATED
-    # `walk_targets`/`walk_window` pair (NOT `bass_targets` -- Chaz S2 review) so the spun seat reads
-    # them, and stamp the frame's gather target onto the final retrieved cadence (close handover,
+    # then stamp the walk voice's seat per chord window onto the figuration specs' DEDICATED lane
+    # door, `GaitVariant.lanes` (S1.0 C14; NOT `bass_targets` -- Chaz S2 review) so the spun seat reads
+    # it, and stamp the frame's gather target onto the final retrieved cadence (close handover,
     # S4.5). The FIGURE keeps its trajectory; only the walk/support voice is scripted at S2. Only
     # prelude/invention are walk-stamped; canon's degenerate frame (S4.7) and every other genre (a
     # None return) leave `plan` unchanged.

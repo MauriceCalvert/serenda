@@ -14,20 +14,18 @@ validate_register_plan/apply_ladder (and, through the tracer, RegisterScript.win
 `formal_planner.plan`.
 """
 from dataclasses import dataclass, replace
-from fractions import Fraction
 
 from canon.canon_band import dux_band
-from common.constants import FULL_MIDI_RANGE
-from common.domain import FigurationSpec, GeneratedSubjectPair, Scoring
+from common.domain import GeneratedSubjectPair, Scoring
 from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand, RegisterFrame,
                                     RegisterScript)
 from common.voice_layout import from_scoring
 from planner.cadence_final_draw import FinalCadenceRequest, refloor_final
 from planner.plan_invariants_register import validate_register_plan
-from register.span_frame import span_roles
 from planner.register_events import classify_events
 from planner.register_frame_load import load_register_frame
 from planner.register_ladder import apply_ladder
+from planner.register_lanes import plan_lanes, stamp_lanes
 from planner.register_ledger_build import build_seam_ledger, reach_bounds
 from planner.register_script_solve import solve_register_script
 from planner.register_trace import trace_register_plan
@@ -111,35 +109,13 @@ def run_register_plan(*, plan, scoring: Scoring, brief, tracer,
     return RegisterPlanResult(script=script)
 
 
-def _walk_targets(*, script: RegisterScript, figurations: list[FigurationSpec], scoring: Scoring,
-                  total_bars: int, bar_length: Fraction
-                  ) -> tuple[tuple[int, ...], tuple[tuple[int, int], ...]]:
-    """The walk/support voice's per-bar SEAT target AND sounding window (lo, hi), absolute-bar
-    1-based, off the solved script -- the values the spun seat/second voice read from `walk_targets`
-    / `walk_window` (S13.7). Only SPUN spans; pedal/cadence bars keep (0, FULL_MIDI_RANGE), never
-    read by the spun seat."""
-    layout = from_scoring(scoring=scoring)
-    targets: list[int] = [0] * total_bars
-    windows: list[tuple[int, int]] = [FULL_MIDI_RANGE] * total_bars
-    for fg in figurations:
-        if fg.spun_cell is None:
-            continue
-        walk = span_roles(spec=fg, layout=layout).walk_voice
-        for bar in range(fg.start_bar, fg.start_bar + fg.bars):
-            if 1 <= bar <= total_bars:
-                w = script.window(voice=walk, bar=bar, bar_length=bar_length,
-                                  onset=(bar - 1) * bar_length)
-                if w is not None:
-                    targets[bar - 1], windows[bar - 1] = w.target, (w.lo, w.hi)
-    return tuple(targets), tuple(windows)
-
-
 def attach_register_plan(*, plan, scoring: Scoring, brief, tracer,
                          final_request: FinalCadenceRequest | None,
                          pair: GeneratedSubjectPair | None = None):
-    """Run the register plan, then stamp the WALK voice's per-bar target + window onto the
-    figuration specs' `walk_targets` / `walk_window` (S13.7) so the spun seat and second voice read
-    them -- the figure keeps its trajectory, only the walk/support voice is scripted at S2. Returns
+    """Run the register plan, then stamp its LANE DOOR (`register_lanes`, S1.0 C14 -- the walk voice's
+    seat and window per chord window, S13.7's per-bar walk pair) onto the figuration specs so the spun
+    seat and second voice read them -- the figure keeps its trajectory, only the walk/support voice is
+    scripted at S2. Returns
     `plan` unchanged where no artefact covers the genre, the genre carries no figuration spans, or
     the genre is the canon degenerate frame (S4.7: register-by-construction, no walk to stamp).
     Otherwise the solved script also rides on `plan.register_script`, for the post-render
@@ -167,24 +143,10 @@ def attach_register_plan(*, plan, scoring: Scoring, brief, tracer,
                                  request=final_request, tracer=tracer)
     if not plan.figurations:
         return plan
-    targets, windows = _walk_targets(script=result.script, figurations=plan.figurations,
-                                     scoring=scoring, total_bars=plan.total_bars,
-                                     bar_length=plan.bar_length)
-    figs = [replace(fg, gait_variant=_stamp_walk(gv=fg.gait_variant, targets=targets,
-                                                 windows=windows))
-            for fg in plan.figurations]
-    return replace(plan, figurations=figs)
-
-
-def _stamp_walk(*, gv, targets: tuple[int, ...], windows: tuple[tuple[int, int], ...]):
-    """Add `walk_targets` + `walk_window` to a figuration spec's GaitVariant, preserving the figure
-    trajectory's `register_targets`. A DEDICATED pair, not the gait `bass_targets` (Chaz S2 review).
-    The gait_variant is present -- stamp_figure_register runs first in build_spans -- so a missing
-    one is a planner-order bug, not a render fallback (L021)."""
-    assert gv is not None, (
-        "a figuration spec reached attach_register_plan with no gait_variant; the figure register "
-        "trajectory (stamp_figure_register) must run in build_spans before the register plan.")
-    return replace(gv, walk_targets=targets, walk_window=windows)
+    lanes = plan_lanes(script=result.script, figurations=plan.figurations, scoring=scoring,
+                       total_bars=plan.total_bars, bar_length=plan.bar_length)
+    return replace(plan, figurations=[replace(fg, gait_variant=stamp_lanes(gv=fg.gait_variant, lanes=lanes))
+                                      for fg in plan.figurations])
 
 
 def _body_floor(*, script: RegisterScript, plan, voice: int) -> int | None:

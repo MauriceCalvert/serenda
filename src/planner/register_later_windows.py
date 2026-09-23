@@ -6,8 +6,8 @@ the support takes the octave that clears the figure's root in THAT window, aimed
 seat. The script held the bar's first window only, so the principal's second seat was the render's
 decision alone. It is derived here by the render's own arithmetic (`pair_seats_at`, A007) and stated on
 the script as window w >= 1: the target is the support root the render will seat, the bounds the bar's
-first window's. Nothing judges it at S1.0 -- validators, the ledger and the walk stamp read w=0 -- and
-S1.3 judges it. Both `solve_register_script` and the ladder attach it, each from its own solved w=0.
+first window's. `register_lanes` stamps it as the window's derived lane, which the render seats from
+(S1.0 C14); nothing JUDGES it at S1.0 -- validators and the ledger read w=0 -- and S1.3 judges it. Both `solve_register_script` and the ladder attach it, each from its own solved w=0.
 """
 from dataclasses import replace
 from fractions import Fraction

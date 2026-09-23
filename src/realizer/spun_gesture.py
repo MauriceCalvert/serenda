@@ -138,9 +138,9 @@ def render_spun_span(
     for bar in range(spec.start_bar, spec.start_bar + spec.bars):
         windows: tuple[ChordWindow, ...] = bar_windows(
             bar=bar, bar_length=bar_length, grid=harmonic_grid)
-        for window in windows:
+        for w, window in enumerate(windows):
             fig_notes, sup_notes, prev_sup_pos = _spin_window(
-                frame=frame, bar=bar, bar_length=bar_length, window=window, windows=windows,
+                frame=frame, bar=bar, bar_length=bar_length, w=w, windows=windows,
                 prev_sup_pos=prev_sup_pos, seam=seam)
             raw[roles.fig_voice].extend(fig_notes)
             raw[roles.walk_voice].extend(sup_notes)
@@ -162,26 +162,27 @@ def render_spun_span(
 
 
 def _spin_window(
-    *, frame: _SpanFrame, bar: int, bar_length: Fraction, window: ChordWindow,
+    *, frame: _SpanFrame, bar: int, bar_length: Fraction, w: int,
     windows: tuple[ChordWindow, ...], prev_sup_pos: "int | None", seam: SpunCarry,
 ) -> tuple[list[RawNote], list[RawNote], int]:
-    """One chord window: seat its chord, spin the figure over it, and call the second voice on it.
+    """Chord window *w* of the bar: seat its chord, spin the figure over it, and call the second voice on it.
     A whole-bar window takes the bar-clock path exactly (the figure's ``window`` is then None). The
     bar's EARLIER windows go to the figure with their seats, where a statement crossing into this one
     began (the B3 refit)."""
+    window: ChordWindow = windows[w]
     spec, roles, slot = frame.spec, frame.roles, window.slot
     bar_start: Fraction = (bar - 1) * bar_length
     bar_end: Fraction = bar * bar_length
     whole: bool = (window.win_start, window.win_end) == (bar_start, bar_end)
-    fig_base, sup_base = _seat(frame=frame, bar=bar, slot=slot)
+    fig_base, sup_base = _seat(frame=frame, bar=bar, slot=slot, w=w)
     fig_notes: list[RawNote] = _bar_fig_notes(
         spec=spec, cell=frame.cell, fig_base=fig_base, up=frame.up, down=frame.down,
         fig_inst=frame.fig_inst, bar=bar, bar_start=bar_start, bar_end=bar_end,
         metre=frame.metre, pos_midi=frame.pos_midi, figure_is_bass=not roles.fig_is_upper,
         slot=slot, opens_on_root=frame.opens_on_root,
         window=None if whole else (window.win_start, window.win_end),
-        earlier=tuple((w, _seat(frame=frame, bar=bar, slot=w.slot)[0])
-                      for w in windows if w.win_end <= window.win_start),
+        earlier=tuple((win, _seat(frame=frame, bar=bar, slot=win.slot, w=i)[0])
+                      for i, win in enumerate(windows) if win.win_end <= window.win_start),
     )
     # The support seats against the figure's PLANNED register, which is now the register that
     # actually sounds -- nothing re-octaves the bar after the fact -- so its imperfect-consonance/
@@ -190,7 +191,7 @@ def _spin_window(
     # prelude_arch) keeps its byte-identical support.
     sup_notes, sup_pos = frame.second_voice(SecondVoiceRequest(
         fig_notes=fig_notes, base_pos=sup_base, fig_is_upper=roles.fig_is_upper,
-        bar_start=window.win_start, bar_end=window.win_end, bar_span=(bar_start, bar_end),
+        bar_start=window.win_start, bar_end=window.win_end, bar_span=(bar_start, bar_end), window_index=w,
         metre=frame.metre, inst_low=frame.sup_inst.sounding_low,
         inst_high=frame.sup_inst.sounding_high, prev_pos=prev_sup_pos, pos_midi=frame.pos_midi,
         raised_pcs=slot.raised_natural_pcs if spec.elaborate else frozenset(),
@@ -209,10 +210,11 @@ def _spin_window(
     return fig_notes, sup_notes, sup_pos
 
 
-def _seat(*, frame: _SpanFrame, bar: int, slot: HarmonicSlot) -> tuple[int, int]:
-    """The (figure, support) diatonic seats of *slot*'s chord in *bar* (`register.support_seat.pair_seats`)."""
+def _seat(*, frame: _SpanFrame, bar: int, slot: HarmonicSlot, w: int) -> tuple[int, int]:
+    """The (figure, support) diatonic seats of *slot*'s chord, chord window *w* of *bar*
+    (`register.support_seat.pair_seats`)."""
     return pair_seats(
-        slot=slot, spec=frame.spec, bar=bar, roles=frame.roles, frame_key=frame.spec.from_key,
+        slot=slot, spec=frame.spec, bar=bar, w=w, roles=frame.roles, frame_key=frame.spec.from_key,
         fig_inst=frame.fig_inst, sup_inst=frame.sup_inst, up=frame.up, down=frame.down,
     )
 

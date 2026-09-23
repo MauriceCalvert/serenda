@@ -27,7 +27,8 @@ re-scope bind this file).
    `run_register_plan` returns `None` and duetto G/1's trace carries no `R1/R2/R3` line at all. Only
    the invention and the prelude family draw a frame.
 2. For the invention the script exists but is DARK for every entry and episode: `attach_register_plan`
-   stamps only the close handover and the prelude's `walk_targets`; `tests/register_wiring_test.py::check_no_renderer_reaches_the_script`
+   stamps only the close handover and the prelude's `walk_targets` (its lane door, `GaitVariant.lanes`,
+   since prelude_voices.md S1.0 C14); `tests/register_wiring_test.py::check_no_renderer_reaches_the_script`
    forbids any renderer importing the script modules. No seat named by the campaign plan reads the
    ledger today.
 3. `rank_seated` chooses no octave — the carriers seat at `EpisodeSpec.opening_octave` (the planner's

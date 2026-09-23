@@ -15,8 +15,11 @@ clearance SWITCHED OFF (R3, `later_window_comparator: unfiltered_rule`):
 
 The unfiltered pick is `support_octave` itself, handed a SENTINEL figure root that every seat clears: its filter
 then passes everything and only HEAD's own pick rule is left, which is never restated. The support TARGET is
-HEAD's too, `register.support_seat.support_target` (public since S1.0 C12: the DP walk seat where `walk_targets` is
-stamped, else the legacy walk target plus the bass-led lift); only its SOURCE label is this tool's. The
+HEAD's too, `register.support_seat.support_target` (public since S1.0 C12: the DP walk seat where lanes are
+stamped, else the legacy walk target plus the bass-led lift), read at every window as the bar's FIRST-window aim --
+the S0 comparator this census was registered on (R3), so a later window is classed against the bar's walk seat,
+never against its own derived lane (S1.0 C14), on which the render's pick is idempotent; only the SOURCE label is
+this tool's. The
 `kept_is_head_seat` self-check still holds the pick to HEAD's: the clearing pick equals the unfiltered one exactly
 when nothing had to move.
 
@@ -94,7 +97,7 @@ def classify(*, seats: Seats, target: int, fig_root: int, fig_is_upper: bool, ba
 
 def seat_source(*, spec: FigurationSpec) -> str:
     """Which regime aims the support (`support_target`'s branch): the DP walk seat, or the legacy target."""
-    return WALK_DP if spec.gait_variant is not None and spec.gait_variant.walk_targets else LEGACY
+    return WALK_DP if spec.gait_variant is not None and spec.gait_variant.lanes is not None else LEGACY
 
 
 def window_row(*, window: int, bar: int, fig_root: int, planned_fig_root: int | None, head_seat: int,
@@ -122,9 +125,9 @@ def span_rows(*, read: PlanRead, spec: FigurationSpec, solo: bool) -> list[dict[
     for bar in range(spec.start_bar, spec.start_bar + spec.bars):
         windows = bar_windows(bar=bar, bar_length=read.plan.bar_length, grid=read.plan.harmonic_grid)
         for w, win in enumerate(windows):
-            fig_base, sup_base = pair_seats(slot=win.slot, spec=spec, bar=bar, roles=roles, frame_key=spec.from_key,
+            fig_base, sup_base = pair_seats(slot=win.slot, spec=spec, bar=bar, w=w, roles=roles, frame_key=spec.from_key,
                                             fig_inst=fig_inst, sup_inst=sup_inst, up=up, down=down)
-            target, source = support_target(spec=spec, roles=roles, bar=bar), seat_source(spec=spec)
+            target, source = support_target(spec=spec, roles=roles, bar=bar, w=0), seat_source(spec=spec)
             seats = octave_seats(root_degree_in_frame(slot=win.slot, frame_key=spec.from_key), spec.from_key, 0,
                                  sup_inst.sounding_low, sup_inst.sounding_high)
             rows.append({"genre": read.genre, "seed": read.seed, "bar": bar, "window": w, "n_windows": len(windows),

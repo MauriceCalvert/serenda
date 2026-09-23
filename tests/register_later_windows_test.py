@@ -17,7 +17,7 @@ from common.domain_register_ledger import SeamRow
 from common.testing.dto_builders import a_scoring, a_variant
 from common.voice_layout import from_scoring
 from planner.plan_invariants_register import validate_register_plan
-from planner.register_driver_step import _stamp_walk, _walk_targets
+from planner.register_lanes import plan_lanes, stamp_lanes
 from planner.register_events import classify_events
 from planner.register_frame_draw import draw_frame
 from planner.register_frame_load import load_register_frame
@@ -30,7 +30,7 @@ from register.chord_window import bar_windows
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi
 from register.span_frame import span_roles
-from register.support_seat import pair_seats
+from register.support_seat import pair_seats_at, support_target
 
 _BL = Fraction(1)
 _TOTAL = 4
@@ -72,23 +72,25 @@ def _solve(setup: Setup) -> RegisterScript:
 
 
 def _render_picks(*, script: RegisterScript, setup: Setup) -> dict[tuple[int, int, int], BarWindow]:
-    """The ORACLE, independent of the derivation: stamp the walk seats exactly as production does
-    (`_walk_targets` / `_stamp_walk`), then seat every later chord window of every split bar exactly as the
-    render does (`pair_seats`, which `spun_gesture._seat` is), bounded by the bar's first window."""
+    """The ORACLE, independent of the derivation: stamp the bars' FIRST-window walk seats exactly as production
+    does (`register_lanes`, with the later windows left out -- they are what is under test), then seat every
+    later chord window of every split bar exactly as the render did before lanes carried it: aimed at the bar's
+    walk seat (`pair_seats_at` on `support_target` of window 0), bounded by the bar's first window."""
     scoring, figs, _frame, _events = setup
-    targets, windows = _walk_targets(script=script, figurations=figs, scoring=scoring, total_bars=_TOTAL,
-                                     bar_length=_BL)
+    lanes = plan_lanes(script=replace(script, later={}), figurations=figs, scoring=scoring, total_bars=_TOTAL,
+                       bar_length=_BL)
     picks: dict[tuple[int, int, int], BarWindow] = {}
     for spec in figs:
-        stamped = replace(spec, gait_variant=_stamp_walk(gv=spec.gait_variant, targets=targets, windows=windows))
+        stamped = replace(spec, gait_variant=stamp_lanes(gv=spec.gait_variant, lanes=lanes))
         roles = span_roles(spec=spec, layout=from_scoring(scoring=scoring))
         up, down = cell_reach(_CELL.intervals)
         for bar in range(spec.start_bar, spec.start_bar + spec.bars):
             first = script.bars[roles.walk_voice][bar - 1]
             for w, win in list(enumerate(bar_windows(bar=bar, bar_length=_BL, grid=_grid())))[1:]:
-                _fig, sup = pair_seats(slot=win.slot, spec=stamped, bar=bar, roles=roles, frame_key="C",
-                                       fig_inst=scoring.assignments[roles.fig_voice],
-                                       sup_inst=scoring.assignments[roles.walk_voice], up=up, down=down)
+                _fig, sup = pair_seats_at(slot=win.slot, spec=stamped, bar=bar, roles=roles, frame_key="C",
+                                          fig_inst=scoring.assignments[roles.fig_voice],
+                                          sup_inst=scoring.assignments[roles.walk_voice], up=up, down=down,
+                                          sup_target=support_target(spec=stamped, roles=roles, bar=bar, w=0))
                 picks[(roles.walk_voice, bar, w)] = BarWindow(target=key_pos_midi("C")(sup), lo=first.lo, hi=first.hi)
     return picks
 

@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
+from common.domain_lane import LaneDoor
+
 if TYPE_CHECKING:
     from common.domain_brief import ResolvedBrief
 # FigurationSpec lives in its own module now (M008 / finding #0250); re-exported here
@@ -247,15 +249,17 @@ class GaitVariant:
     register_targets: tuple[int, ...] = ()   # melody voice (gait/periodic + the spun FIGURE)
     bass_targets:     tuple[int, ...] = ()   # gait/periodic BASS trajectory (melody_skeleton); S2
                                              # leaves this UNPRODUCED -- the register authority uses
-                                             # `walk_targets` below, a DIFFERENT voice + contract
-    # The register-authority per-bar WALK/support-voice SEAT target and sounding window (lo, hi),
-    # absolute-bar (S2, register_authority_specs.md S13.7). A DEDICATED pair, NOT `bass_targets`:
-    # the walk is the SUPPORT voice (the UPPER voice in the bass-led case), a different voice and
-    # contract than the gait `bass_targets` that `register.melody_skeleton` reads -- overloading the
-    # one field would seat a future figuration+surface genre's bass at MIDI 0 (Chaz S2 review). The
-    # spun seat reads `walk_targets`; the moving peer prefers `walk_window` as a ranked key it can
-    # escape (the owed-ears Bb/15 seam). Empty off the scripted path. Produced by
-    # planner.register_driver_step.attach_register_plan.
-    walk_targets: tuple[int, ...] = ()
-    walk_window:  tuple[tuple[int, int], ...] = ()
+                                             # `lanes` below, a DIFFERENT voice + contract
+    # The register plan's LANE DOOR (prelude_voices.md S4.3, S1.0 C14): voice -> (bar, window index)
+    # -> WindowLane, one lane per chord window the plan seats a voice in -- at S1.0 the walk/support
+    # voice of every spun bar: the DP seat and its window at w=0, the derived seat at a split bar's
+    # later window. It replaced the per-bar `walk_targets`/`walk_window` pair (S2, S13.7). A
+    # DEDICATED field, NOT `bass_targets`: the walk is the SUPPORT voice (the UPPER voice in the
+    # bass-led case), a different voice and contract than the gait `bass_targets` that
+    # `register.melody_skeleton` reads (Chaz S2 review). The spun seat aims the support at its
+    # window's lane target; the moving peer prefers the lane's (lo, hi) as a ranked key it can escape
+    # (the owed-ears Bb/15 seam). None OFF the scripted path; a stamped door -- even an empty one -- IS
+    # the scripted path, so the seat refuses a rendered window it holds no lane for (HEAD's "a stamped
+    # walk_targets of zeros" rule). Produced by planner.register_lanes, read-only once stamped.
+    lanes: LaneDoor | None = None
 

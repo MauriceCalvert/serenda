@@ -1341,6 +1341,10 @@ against the pre-S2 baseline (main checkout @bf453a4b):
    `spun_seat._bar_bases` reads `walk_targets` for the support's `sup_target` (asserting a scripted
    spun bar is covered, never seat at 0), and the moving peer prefers `walk_window` as a ranked key
    (2b). One render seam changed (`_bar_bases` `sup_target`); the figure path is untouched.
+   *(Since prelude_voices.md S1.0 C14 the pair is ONE voice-keyed lane door, `GaitVariant.lanes`
+   (voice -> (bar, chord window) -> `WindowLane`), written by `planner/register_lanes.py` and read by
+   `register.support_seat.support_target` and the moving peer per chord window; the dedicated-field
+   rule and the never-seat-at-0 refusal stand.)*
 2. **The DP places ONLY the walk voice** (`register_script_costs._figuration_bars`), per bar, at the
    walk's EAR-TUNED home (`walk_target` + the bass-led lift — operator ruling: the frame's per-voice
    home is the FIGURE home and sits the bass-led walk too low to clear the figure; and placing the
@@ -1522,8 +1526,9 @@ down to meet it.
    its ear-tuned home to `frame.gather.target_by_voice[walk_voice]` — a smooth descent (corpus slope
    ≈ −2.17 st/bar; "instalments, not a leap"). The DP's edge-continuity cost interpolates; set the
    per-bar home target descending (home → mid → gather) so the placed walk is a walk, not a step.
-3. **Threading unchanged.** Reuses `walk_targets`/`walk_window` (`attach_register_plan`); the renderer
-   reads the stamped carrier; byte-inert off the prelude/figuration path.
+3. **Threading unchanged.** Reuses `walk_targets`/`walk_window` (`attach_register_plan`; the lane door
+   `GaitVariant.lanes` since prelude_voices.md S1.0 C14); the renderer reads the stamped carrier;
+   byte-inert off the prelude/figuration path.
 
 **Corpus grounding.** Slope −2.17 st/bar; bass floor −5.7 (corpus) / −6.2 (prelude) below home is the
 destination; the voices SPREAD at the close (bass drops ~6, treble ~2.5) — the descent pulls the

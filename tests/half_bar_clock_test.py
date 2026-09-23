@@ -356,7 +356,8 @@ def _request(*, window: tuple[Fraction, Fraction], bar: tuple[Fraction, Fraction
              metre: tuple[int, int], fig: list) -> SecondVoiceRequest:
     return SecondVoiceRequest(
         fig_notes=fig, base_pos=24, fig_is_upper=True, bar_start=window[0], bar_end=window[1],
-        bar_span=bar, metre=metre, inst_low=29, inst_high=89, prev_pos=None,
+        bar_span=bar, window_index=0 if window[0] == bar[0] else 1, metre=metre, inst_low=29, inst_high=89,
+        prev_pos=None,
         pos_midi=key_pos_midi("C"), raised_pcs=frozenset(), quality_pcs=frozenset(),
         chord_pcs=frozenset(), root_pin=None, prev_fig=(), prev_sup=())
 

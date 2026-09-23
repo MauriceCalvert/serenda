@@ -116,10 +116,10 @@ class BarWindow:
 @dataclass(frozen=True)
 class RegisterScript:
     """Keyed (voice, bar, window) (prelude_voices.md S4.3, S1.0 C12). `bars` holds each bar's FIRST
-    window, w=0 -- the bar's whole window where the harmony holds, and the one every validator, ledger
-    builder and walk stamp reads. `later` holds a split bar's later windows, w >= 1, for the voices the
-    plan seats there (from S1.0 the principal's, derived by the render's own seat rule); nothing judges
-    them until S1.3."""
+    window, w=0 -- the bar's whole window where the harmony holds, and the one every validator and ledger
+    builder reads. `later` holds a split bar's later windows, w >= 1, for the voices the plan seats there
+    (from S1.0 the principal's, derived by the render's own seat rule); `register_lanes` stamps both as
+    lanes the render seats from (S1.0 C14), and nothing judges the later ones until S1.3."""
     bars: Mapping[int, tuple[BarWindow | None, ...]]  # voice -> per-bar, 1-based, whole piece;
                                                       # None = TACET, never forward-filled
     events: tuple[RegisterEvent, ...]

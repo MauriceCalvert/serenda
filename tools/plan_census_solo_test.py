@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plan_census_solo as solo  # noqa: E402
 from nvoice_plan_read import DONE, PlanRead  # noqa: E402
 from common.domain import FigurationSpec, FormalPlan, GestureCell  # noqa: E402
+from common.domain_lane import WindowLane  # noqa: E402
 from common.domain_span_texture import seated_texture  # noqa: E402
 from common.voice_layout import from_scoring  # noqa: E402
 from common.testing.dto_builders import (  # noqa: E402
@@ -49,11 +50,20 @@ def _textured(spec: FigurationSpec, *, dropped: bool) -> FigurationSpec:
 
 def _plan(runs: tuple[tuple[int, int, str, bool], ...] = RUNS, targets: tuple[int, ...] = WT,
           marked: frozenset[int] = frozenset()) -> FormalPlan:
-    """The plan, each span whose START bar is in *marked* carrying a dropped principal."""
-    variant = replace(a_variant(), walk_targets=targets)
-    spans = [a_figuration_spec(start_bar=start, bars=bars, lead_role=role, gait_variant=variant)
+    """The plan, each span whose START bar is in *marked* carrying a dropped principal; *targets* are the walk's
+    seats per bar, stamped as each spun span's walk-voice first-window lanes (a 0 seat leaves the bar unlaned)."""
+    spans = [a_figuration_spec(start_bar=start, bars=bars, lead_role=role, gait_variant=a_variant())
              for start, bars, role, _spun in runs]
     spans = [replace(f, spun_cell=CELL) if run[3] else f for f, run in zip(spans, runs)]
+    layout = from_scoring(scoring=a_scoring())
+    lanes: dict[int, dict[tuple[int, int], WindowLane]] = {}
+    for f in spans:
+        walk = span_roles(spec=f, layout=layout).walk_voice
+        for bar in range(f.start_bar, f.start_bar + f.bars):
+            if f.spun_cell is not None and bar <= len(targets) and targets[bar - 1]:
+                lanes.setdefault(walk, {})[(bar, 0)] = WindowLane(target=targets[bar - 1], lo=0, hi=127,
+                                                                  derived=False)
+    spans = [replace(f, gait_variant=replace(f.gait_variant, lanes=lanes)) for f in spans]
     return a_plan(genre="prelude", total_bars=TOTAL, entries=[], cadences=[a_cadence_spec(bar=TOTAL, bars=2)],
                   figurations=[_textured(f, dropped=f.start_bar in marked) for f in spans])
 
@@ -101,7 +111,7 @@ def check_the_reach_is_null_beside_a_pedal_and_at_the_piece_start() -> None:
 def check_a_solo_bar_with_no_walk_seat_stamped_is_refused() -> None:
     with pytest.raises(AssertionError, match=r"bar 4 \(span at bar 3\) has no walk seat stamped"):
         _row(plan=_plan(targets=WT[:3] + (0,) + WT[4:], marked=frozenset({3})), named={3, 4}, device={3, 4})
-    with pytest.raises(AssertionError, match="bar 3 .*walk_targets spans 0 bars"):
+    with pytest.raises(AssertionError, match=r"bar 3 .*no lane for v"):
         _row(plan=_plan(targets=(), marked=frozenset({3})), named={3, 4}, device={3, 4})
 
 

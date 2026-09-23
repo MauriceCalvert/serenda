@@ -1,7 +1,7 @@
 """Wiring gate (register_authority_specs.md S4.8, S2.2, S13.7): every named register-plan object
 has >= 1 NON-TEST production caller, and no renderer IMPORTS the script modules -- at S2 the walk
-voice reads the script's OUTPUT through the planner-stamped carrier (GaitVariant.walk_targets /
-walk_window), never by importing the solver.
+voice reads the script's OUTPUT through the planner-stamped carrier (the lane door, GaitVariant.lanes,
+since prelude_voices.md S1.0 C14), never by importing the solver.
 
 A stage does not land red -- these checks fail the moment an object goes dark. Static source
 analysis (the call sites are known and stable) is enough. `register_driver_step.attach_register_plan`
@@ -29,7 +29,8 @@ def check_driver_attaches_the_register_plan() -> None:
 def check_step_calls_every_plan_object() -> None:
     step = _read("planner/register_driver_step.py")
     for name in ("classify_events(", "solve_register_script(",
-                 "build_seam_ledger(", "validate_register_plan(", "apply_ladder("):
+                 "build_seam_ledger(", "validate_register_plan(", "apply_ladder(",
+                 "plan_lanes(", "stamp_lanes("):
         assert name in step, f"the register-plan step does not call {name} -- {name[:-1]} is dark"
 
 
@@ -46,12 +47,12 @@ def check_script_window_has_a_production_caller() -> None:
 
 
 def check_no_renderer_reaches_the_script() -> None:
-    """The script reaches the render ONLY through the planner-stamped carrier (walk_targets /
-    walk_window), never by import (S13.7 threading = Option B): no render-layer module may import
-    the script solver, costs, ladder, driver step, or ledger builder -- the plan/render separation
-    the register authority keeps."""
+    """The script reaches the render ONLY through the planner-stamped carrier (the lane door), never by
+    import (S13.7 threading = Option B): no render-layer module may import the script solver, costs,
+    ladder, driver step, ledger builder or lane stamp -- the plan/render separation the register
+    authority keeps."""
     forbidden = ("register_script_solve", "register_script_costs", "register_ladder",
-                 "register_driver_step", "register_ledger_build")
+                 "register_driver_step", "register_ledger_build", "register_lanes")
     for area in ("realizer", "output", "composition_model", "exordium", "episode",
                  "close", "cadence", "gait", "surface", "canon"):
         for module in (_SRC / area).rglob("*.py"):
