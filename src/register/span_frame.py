@@ -15,8 +15,10 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.constants import (
-    FIGURATION_LOWER_TARGET_MIDI,
-    FIGURATION_UPPER_TARGET_MIDI,
+    FIGURATION_LEAD_RANK,
+    FIGURATION_RANK_BASS,
+    FIGURATION_RANK_TARGET_MIDI,
+    FIGURATION_RANK_TOP,
     PIECE_PERFECT_SEMITONE_CLASSES,
 )
 from common.domain import (
@@ -38,12 +40,12 @@ class SpanRoles:
     which voice INDEX each maps to is resolved from a ``VoiceLayout`` so voice 0
     stays above the bass (L004) whichever line leads.
 
-    soprano-leads (the default): figure on the layout's TOP seat, walk on its
-    BASS seat. bass-leads: figure at the BASS, walk on TOP. ``fig_is_upper`` is
-    the vertical sense the producers and guards read (the figure on top, or the
-    walk on top). The role is keyed to ``lead_role``, NEVER hardwired to a
-    register -- and the register it resolves to is the layout's, never a
-    re-derived ``1 - lead_voice``."""
+    The lead role names a RANK (``FIGURATION_LEAD_RANK``): soprano-leads puts the
+    figure on the layout's TOP seat and the walk on its BASS seat; bass-leads the
+    figure at the BASS and the walk on TOP. ``fig_is_upper`` is the vertical sense
+    the producers and guards read (the figure on top, or the walk on top). The
+    role is keyed to ``lead_role``, NEVER hardwired to a register -- and the rank
+    resolves to the layout's seat, never a re-derived ``1 - lead_voice``."""
     fig_voice:     int   # voice index carrying the running figure
     walk_voice:    int   # voice index carrying the slow melodic line
     fig_target:    int   # register target (MIDI) for the figure's base octave
@@ -52,26 +54,24 @@ class SpanRoles:
 
 
 def span_roles(*, spec: FigurationSpec, layout: VoiceLayout) -> SpanRoles:
-    """Resolve the span's role binding from ``spec.lead_role`` over *layout*. The
-    figure rides the TOP seat when the soprano leads and the BASS seat when the
-    bass leads, so the higher-sounding line is always the top voice -- no
-    crossing. At three voices the walk stays on the register BASS (it is
-    ``layout.bass``, not "the voice that is not the figure"), which is what
-    leaves the inner seat free for a held fill."""
-    upper_voice: int = layout.top
-    lower_voice: int = layout.bass
-    if spec.lead_role == "bass":
-        return SpanRoles(
-            fig_voice=lower_voice, walk_voice=upper_voice,
-            fig_target=FIGURATION_LOWER_TARGET_MIDI,
-            walk_target=FIGURATION_UPPER_TARGET_MIDI,
-            fig_is_upper=False,
-        )
+    """Resolve the span's role binding from ``spec.lead_role`` over *layout*, by RANK
+    (prelude_voices.md S4.2, RQ10). The lead role names the rank the FIGURE rides
+    (``FIGURATION_LEAD_RANK``) and the WALK takes the other OUTER rank, each seated
+    through the layout: at N=2 those are the only two voices; at N=3 the inner seat
+    between them is left free for a held fill, whichever line leads -- the walk is the
+    register BASS under a soprano lead and the TOP seat under a bass lead. The
+    higher-sounding line is therefore always the lower voice index -- no crossing (L004)."""
+    assert spec.lead_role in FIGURATION_LEAD_RANK, (
+        f"span at bar {spec.start_bar} has lead_role {spec.lead_role!r}, which names no rank; "
+        f"the lead roles are {sorted(FIGURATION_LEAD_RANK)} (FIGURATION_LEAD_RANK)")
+    seat: dict[str, int] = {FIGURATION_RANK_TOP: layout.top, FIGURATION_RANK_BASS: layout.bass}
+    fig_rank: str = FIGURATION_LEAD_RANK[spec.lead_role]
+    walk_rank: str = FIGURATION_RANK_BASS if fig_rank == FIGURATION_RANK_TOP else FIGURATION_RANK_TOP
     return SpanRoles(
-        fig_voice=upper_voice, walk_voice=lower_voice,
-        fig_target=FIGURATION_UPPER_TARGET_MIDI,
-        walk_target=FIGURATION_LOWER_TARGET_MIDI,
-        fig_is_upper=True,
+        fig_voice=seat[fig_rank], walk_voice=seat[walk_rank],
+        fig_target=FIGURATION_RANK_TARGET_MIDI[fig_rank],
+        walk_target=FIGURATION_RANK_TARGET_MIDI[walk_rank],
+        fig_is_upper=fig_rank == FIGURATION_RANK_TOP,
     )
 
 

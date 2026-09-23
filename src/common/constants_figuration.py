@@ -319,7 +319,21 @@ FIGURE_RELIEF_AUGMENT: int = 2
 # Normative closed set, read by the domain (spec validation), the figuration
 # renderer/checker, the figuration model and the brief resolver, so it lives
 # here per the constants law.
-FIGURATION_LEAD_ROLES: frozenset[str] = frozenset({"soprano", "bass"})
+#
+# A lead role names the RANK the figure rides, and the rank is resolved to a voice index through
+# the VoiceLayout, never restated as an index (prelude_voices.md S4.2, RQ10: named ranks). The two
+# outer ranks are the figuration's: the TOP seat and the register BASS seat, which at N=2 are the
+# only two and at N=3 leave the inner seat between them. The closed role set is DERIVED from the
+# role -> rank map, so a role cannot exist without its rank. Each rank's base-octave register
+# target is the figure's when it leads from that rank and the walk's when the walk sits there.
+FIGURATION_RANK_TOP: str = "top"
+FIGURATION_RANK_BASS: str = "bass"
+FIGURATION_LEAD_RANK: dict[str, str] = {"soprano": FIGURATION_RANK_TOP, "bass": FIGURATION_RANK_BASS}
+FIGURATION_RANK_TARGET_MIDI: dict[str, int] = {
+    FIGURATION_RANK_TOP: FIGURATION_UPPER_TARGET_MIDI,
+    FIGURATION_RANK_BASS: FIGURATION_LOWER_TARGET_MIDI,
+}
+FIGURATION_LEAD_ROLES: frozenset[str] = frozenset(FIGURATION_LEAD_RANK)
 
 # Which of a spun span's CHORD WINDOWS carry the planned ROOT PIN (#0381, the operator's
 # 2026-09-21 ruling; docs/Tier3_Design/root_pin.md). The root-statement decision -- which voice
