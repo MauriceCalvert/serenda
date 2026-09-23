@@ -1543,6 +1543,19 @@ so §5.1 item 2 does not count it here.
   stretto offsets on the beat against off it. [2026-09-23: both RULED. (a) the peroration, with its
   register fixed (§5.1 item 15); (b) taken under delegation and landed (§4 W1 LS10, §5.1 item 16).]
 
+**Ruling (a)'s register fix -- designed 2026-09-23** (`fingerprints_w2_devices.md` §4.4a). A
+peroration stretto takes a pinned seat: its leader at the highest level its voice has entered at,
+its follower a double octave away, the instrument band still outranking both. Corpus: every
+cross-voice octave pile in the inventions stands two octaves apart or wider (8 of 8; BWV 802's
+single-octave pair is the duetti's partner), and both return piles' leaders stand at their voice's
+highest entry level (2 of 2). Bach's final entries do NOT climb above the opening (9 of 15 at it), so
+the lift never exceeds a level the piece has already sounded. **LANDED 2026-09-23** (`s/peroration-register`;
+spec §4.4a *Confirmed*): every seat as predicted, 0 errors, and blind Bob hears duetto G/1's peroration
+as *"a last word"*, *"heard as the peak"* (FIT). Two residues are the operator's and register cannot
+reach them: the 1/8 self stretto of a one-bar subject sounds as an ECHO at any spacing (*"an echo, not a
+second voice"*; the 7/16 stretto in Am/1000 is credited as two voices), and the planning band blocks
+the lift in three of five cells, where Bob hears *"the opening again"*.
+
 ### W3 — Arrivals that land  *(F3)*
 
 **Goal.** The listener experiences each key arrival, and a long continuous piece gets interior

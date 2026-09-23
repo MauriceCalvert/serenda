@@ -223,6 +223,105 @@ precondition naming W1 §4.7 — no placement branch, no fallback (L021). Likewi
 `ledger.next_for(station="peroration")`; with none (a pair without a self stretto) it is a statement,
 as today.
 
+#### 4.4a The peroration stretto's REGISTER (ruling (a), 2026-09-23; designed before code)
+
+**The ruling.** The tightest self stretto stays at the peroration, *"with its register fixed so it
+is not buried low"* (charter §5.1 item 15). Blind Bob on duetto G/1: *"bar 1 again with an echo
+underneath"* (LS10), and on the W3 landing read, bar 43: *"The lower voice then plays the subject an
+octave below and an eighth behind ... heard as a smeared doubling, not as two voices."*
+
+**The root (our side).** Nothing in the planner gives the peroration a register of its own
+(`_append_peroration_entry` passes only the arc, the scoring and the seats). The leader is fitted
+to `arc_planner.register_target` at the recap bar, which sits AFTER the arc's climax, where the
+target is falling. The follower's octave is the first clean `cs_anchor` in the grid, 9, whose
+nearest octave is the leader minus 12. And the lead-drop grid (0, 12, 5, 17) can only LOWER the
+leader. Measured on the five duetto cells of the W3 matrix: the peroration's leader is at its
+voice's OPENING pitch in four (G4, G4, A4, D5), an octave BELOW it in one (Am/1000: E4 against the
+opening's E5), and the follower is one octave below the leader in all five.
+
+**The corpus fact** (`tools/probe_peroration_register.py`, `exact` population, inventions 15
+works, duetti 4):
+- **A cross-voice pile at the octave stands a DOUBLE octave apart.** 8 of 8 in the inventions sit at
+  24 semitones or wider: 772 +24, 773 -24, 775 -24, 776 +24, 777 -24, 779 +24, 781 -24 and -36. The
+  partner is BWV 802, the duetti's one overlapping pile, whose two cross-voice pairs are at the
+  single octave (±12).
+- **A return pile's leader stands at its voice's HIGHEST entry level**: 2 of 2 (BWV 773: C5, equal to
+  the opening, with the bass two octaves below; BWV 775: D5, its highest, an octave above its
+  opening, with the bass two octaves below).
+- **What the corpus does NOT support, stated so it is not re-proposed:** "the last entry climbs
+  above the opening" -- Bach's final entries start at the opening pitch in 9 of 15 inventions, below
+  it in 4, and sit 4 semitones under their voice's median (13 of 15 under its 90th percentile). So
+  the rule lifts the peroration's leader to the highest level its voice has ENTERED at, never to a
+  register the piece has not visited.
+
+**The rule.** A peroration whose treatment is `stretto` takes a PINNED seat
+(`planner/peroration_seat.py`):
+- the leader's opening aims at the highest first pitch its voice has sounded at any earlier
+  subject entry (statement, answer, stretto or mirror-stretto lead; an inversion is not the subject
+  and is not counted);
+- the follower's opening aims at 24 semitones from the leader's, on its role's side.
+The seat replaces the entry's lead-drop × anchor grid by that one target pair; the delay is still
+the ledger's owed offset. The registers are widened to hold the targets, because the target is the
+piece's own measured seat, not the arc's. **The instrument band still outranks everything**
+(`pl_anchored_octaves`: overflow outside the planning band ranks first): where the lifted line would
+overflow, the leader keeps the octave the band admits, and so does the follower. That is the existing
+band policy, not a fallback; no band is relaxed for this rule.
+
+**Predictions, for the one confirming compose** (the five duetto cells of the W3 matrix; the lead
+line is the subject plus cs1's tail up to the follower's end, the harpsichord upper band's ceiling
+84, and the lower voice's planning floor):
+- duetto G/1: leader G4 → **G5** (its highest entry was D5, bar 14; the lifted line tops at B5, 83),
+  follower **G3** unchanged: spread 24;
+- duetto Am/1000: leader E4 → **E5** (highest G5, bar 30; tops at C6, 84), follower **E3**: spread 24;
+- duetto G/1000: leader **D5** unchanged (its highest was E5; D6 would overflow by 9), follower D4 →
+  **D3**: spread 24;
+- duetto C/1000 (G5 would overflow by 2) and Dm/1000 (A5 by 5), and each follower a double octave
+  down would cross the floor: **unchanged**, byte-identical;
+- every other entry and every episode is unchanged in plan. Notes move only in the peroration
+  entry's bars and the episode or close that follows it, which is judged against the new seat.
+  The error count stays at `master`'s, because the certified stretto's intervals are octave-invariant
+  (the certifier states its verdicts do not depend on which voice is on top), so a double octave
+  sounds the same interval classes.
+
+**Confirmed at the one compose, 2026-09-23** (the five duetto cells, invention C/1000 and sinfonia
+C/1000 as controls; before = `master` `e061a8b3c`, the same checkout):
+- Every seat as predicted: G/1 G5/G3, Am/1000 E5/E3, G/1000 D5/D3; C/1000, Dm/1000, invention C/1000
+  and sinfonia C/1000 byte-identical (the band, a statement peroration, the weave). Every cell 0
+  errors.
+- **What the prediction missed:** the notes also move in the LINK that precedes the peroration
+  (duetto G/1 bars 39-42; Am bar 43; G/1000 bar 42), because an episode is realised against the
+  entry it hands on to (its band and tail aim read that entry's seat). The move stays on the moved
+  entry's own joins: the link into it, the entry, and the dominant preparation after it. Moved
+  notes: G/1 51 (6.56 %), G/1000 41 (5.30 %), Am 23 (2.82 %); a listener named the fault, so E011's
+  bar does not apply.
+
+**Blind Bob, asked only how each piece ends** (duetto G/1, Am/1000, G/1000):
+- **G/1: FIT**, and the fault he named is gone: *"The upper voice plays the subject exactly, an
+  octave above the opening ... It is set apart by register and by being approached, so it reads as
+  a last word"*; *"The last statement sits in the piece's top register, so it is heard as the peak."*
+- **Am/1000: NOT FIT on other owners' bars** -- the return that copies bar 3, the approach to bar 44
+  over a bare octave, the voices fusing at the close. The stretto itself is credited: *"The two
+  voices are two octaves apart. They are independent, not one shadowing the other ... a real build
+  of three entries piling up."*
+- **G/1000: NOT FIT**, at the peroration the band left unchanged: the leader stays at its opening
+  D5 (D6 overflows), *"it sounds like the opening again"*.
+
+**The residue, which register cannot reach -- the operator's, recorded, not filed:**
+1. **The 1/8 self stretto of a one-bar subject is an ECHO at any spacing.** G/1 and G/1000 at two
+   octaves: *"The bass repeats the upper line two octaves lower and one eighth note later ... an
+   echo, not a second voice"*; *"one arpeggio with an echo underneath"*. At one octave it was *"a
+   smeared doubling"*. The Am piece's 7/16 stretto is heard as two voices. So the echo is the DELAY's,
+   the ledger's tightest certified offset (ruling (a) keeps the tightest at the peroration), and not
+   the seat's.
+2. **The planning band blocks the leader's lift in three of five cells** (C/1000 by 2 semitones,
+   Dm/1000 by 5, G/1000 by 9), and there the peroration stays at the opening pitch. Bach's own final
+   entries sit at the opening pitch in 9 of 15 inventions, but Bob hears it as "the opening again";
+   what would lift it past the band (a lower-voice lead, a different octave split) is a change to
+   the lead schedule, outside the ruling's register scope.
+
+**Landed** on the W4/W1 precedent: the named fault is cured on the named piece, the stretto is
+credited where its delay lets it be two voices, nothing regressed, and the error count is unchanged.
+
 ### 4.5 Every other caused entry
 
 `trade`, `panel_end`, and any pile entry beyond the combinations → `statement`. No device is ever

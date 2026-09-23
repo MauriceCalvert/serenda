@@ -42,6 +42,7 @@ from planner.entry_planner_mirror import (
     mirror_stretto_delay_candidates,
 )
 from planner.entry_planner_registers import _registers_for_entry
+from planner.peroration_seat import PinnedSeat
 from planner.entry_planner_seam import _new_faults
 from counterpoint.stretto_tail import entry_overhang
 
@@ -74,8 +75,12 @@ def _build_entry(
     schedule: DeviceSchedule | None = None,
     delay_candidates: list[Fraction | None] | None = None,
     seats: frozenset[SeatKey] = frozenset(),
+    pinned: PinnedSeat | None = None,
 ) -> EntrySpec:
     """Build a development/peroration entry.
+
+    pinned: the peroration stretto's seat (`peroration_seat`, ruling (a)), which replaces the
+    lead-drop x CS-anchor grid by its one aim; None -- every other entry -- searches the grid.
 
     Realisation-aware treatment gate (v1.1 item 2, #0009): the planned
     treatment is rendered across the anchor-candidate grid and the best
@@ -125,6 +130,7 @@ def _build_entry(
         start_offset=start_offset,
         delay_candidates=delay_candidates,
         seats=seats,
+        pinned=pinned,
     )
     if seat_key(spec=spec) in seats:
         _logger.warning(
@@ -213,8 +219,13 @@ def _search_anchor_grid(
     seats: frozenset[SeatKey],
     may_overhang: bool,
     start_offset: Fraction,
+    pinned: PinnedSeat | None = None,
 ) -> tuple[EntrySpec, list]:
     """Best (spec, faults) across the delay x lead-drop x CS-anchor grid.
+
+    *pinned* (the peroration stretto, ruling (a)) collapses the register grid to its one aim: no
+    lead drop, the one spread as the anchor, the leader aimed at `pinned.lead_first`. The delays
+    are still searched, and the instrument band still outranks the aim (`pl_anchored_octaves`).
 
     Canonical delay first across the whole register grid, so a stretto
     whose canonical delay is already best is byte-identical (#0050). The
@@ -232,9 +243,11 @@ def _search_anchor_grid(
     best_spec: EntrySpec | None = None
     best_errors: list | None = None
     best_key: tuple[int, int, int, int, int, int] | None = None
+    lead_drops: tuple[int, ...] = (0, 12, 5, 17) if pinned is None else (0,)
+    anchors: tuple[int, ...] = tuple(CS_ANCHOR_CANDIDATES) if pinned is None else (pinned.spread,)
     for delay in delay_candidates:
-        for lead_drop in (0, 12, 5, 17):
-            for delta in CS_ANCHOR_CANDIDATES:
+        for lead_drop in lead_drops:
+            for delta in anchors:
                 register, octaves = _fit_and_assign(
                     treatment=treatment,
                     pair=pair,
@@ -250,6 +263,7 @@ def _search_anchor_grid(
                     # finishes (#0500), so it is fitted to that longer line. None off the
                     # delayed path, where the lead's line is the subject and nothing else.
                     delay=delay,
+                    lead_target=None if pinned is None else pinned.lead_first,
                 )
                 candidate: EntrySpec = EntrySpec(
                     bar=bar,
@@ -394,6 +408,7 @@ def _best_candidate_for_treatment(
     start_offset: Fraction = Fraction(0),
     delay_candidates: list[Fraction | None] | None = None,
     seats: frozenset[SeatKey] = frozenset(),
+    pinned: PinnedSeat | None = None,
 ) -> tuple[EntrySpec, list]:
     """Best (spec, faults) over the anchor-candidate grid for one
     treatment; faults == [] means the realisation gate passed. With
@@ -491,4 +506,5 @@ def _best_candidate_for_treatment(
         seats=seats,
         may_overhang=may_overhang,
         start_offset=start_offset,
+        pinned=pinned,
     )

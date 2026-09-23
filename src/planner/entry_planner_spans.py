@@ -42,6 +42,7 @@ from planner.entry_planner_registers import _registers_for_entry
 from planner.entry_planner_seam import _adjacent_context_notes
 from planner.entry_planner_answer import exposition_key
 from planner.key_planner import key_at_bar
+from planner.peroration_seat import peroration_seat
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -341,6 +342,7 @@ def _append_peroration_entry(
             key_journey=key_journey, cadence_bars=cadence_bars,
         ),
     )
+    lead_voice: int = lead_schedule.lead_for(dev_index)
     spec: EntrySpec = _build_entry(
         bar=pero_bar,
         # The peroration is the LAST entry, so every other stamp is already placed: `taken`
@@ -349,7 +351,7 @@ def _append_peroration_entry(
         # #0526's slide never reaches this span. The rule is the one #0500 shipped, unchanged.
         may_overhang=(pero_bar + entry_bars) not in frozenset(taken | set(cadence_bars)),
         local_key=key_at_bar(key_journey=key_journey, bar=pero_bar),
-        lead_voice=lead_schedule.lead_for(dev_index),
+        lead_voice=lead_voice,
         treatment=treatment,
         entry_bars=entry_bars,
         pair=pair,
@@ -365,6 +367,10 @@ def _append_peroration_entry(
         schedule=schedule,
         delay_candidates=_owed_delays(combination),
         seats=seats_taken(entries=entries),
+        # Ruling (a), 2026-09-23: a peroration stretto is not buried low -- its leader aims at the
+        # highest level its voice has entered at, its follower a double octave away (S4.4a).
+        pinned=peroration_seat(
+            entries=entries, lead_voice=lead_voice, pair=pair, treatment=treatment),
     )
     entries.append(_stamped(spec=spec, cause="peroration", combination=combination))
     return ledger if combination is None else ledger.mark(ordinal=combination.ordinal)

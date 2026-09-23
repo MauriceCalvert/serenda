@@ -113,6 +113,29 @@ def _line_for_voice(
     return pair.cs1_degrees, pair.cs1_pitch_levels
 
 
+def _first_target(
+    *, voice: int, lead_voice: int, is_lead: bool, lead_first_pitch: int | None, cs_anchor: int,
+    lead_drop: int, lead_target: int | None, register: tuple[int, int],
+) -> int | None:
+    """Where one voice's OPENING pitch aims, or None for its register centre.
+
+    The counter voice anchors a clean interval from the lead's actual opening pitch (not its own
+    register centre), on the side its ROLE demands: a higher-role CS (lower voice index) rides ABOVE
+    the lead, a lower-role CS below. Anchoring below unconditionally collapsed the upper voice into
+    the lower's octave whenever the LOWER voice led the subject -- the answer's soprano CS must ride
+    above a bass-led subject (invertible counterpoint), not under it (register-collision report
+    2026-07-18). Computed here once, explicitly -- not render-time proximity (L025). The lead aims at
+    a pinned `lead_target` when one is given (the peroration stretto, ruling (a)), else a
+    `lead_drop` below its register centre, else nowhere in particular."""
+    if not is_lead and lead_first_pitch is not None:
+        return lead_first_pitch + cs_anchor if voice < lead_voice else lead_first_pitch - cs_anchor
+    if is_lead and lead_target is not None:
+        return lead_target
+    if is_lead and lead_drop:
+        return (register[0] + register[1]) // 2 - lead_drop
+    return None
+
+
 def _fit_and_assign(
     treatment: str,
     pair: GeneratedSubjectPair,
@@ -125,6 +148,7 @@ def _fit_and_assign(
     cs_anchor: int = 9,
     lead_drop: int = 0,
     delay: Fraction | None = None,
+    lead_target: int | None = None,
 ) -> tuple[dict[int, tuple[int, int]], dict[int, list[int]]]:
     """Fit each active voice's register to its line, then assign explicit
     octaves. Returns the (possibly widened) register dict and octaves.
@@ -132,7 +156,14 @@ def _fit_and_assign(
     `delay` is the delayed treatment's imitation offset and is passed straight to
     `_line_for_voice`, which lengthens the LEAD's line by cs1's tail (#0500). The lead's
     register is therefore fitted to the line it actually plays, continuation included, rather
-    than to a statement that stops while its follower is still sounding."""
+    than to a statement that stops while its follower is still sounding.
+
+    `lead_target` (the peroration stretto's pinned seat, ruling (a)) is where the LEAD's opening
+    aims, in place of the register centre; the follower then aims `cs_anchor` from the lead's
+    actual opening as ever. Both voices' registers are widened to hold their aims, because a pinned
+    aim is the piece's own measured seat and not the arc's, so the arc's window must not clamp it.
+    The planning band still outranks the aim (`pl_anchored_octaves`). None leaves every other entry
+    exactly as before."""
     fitted: dict[int, tuple[int, int]] = dict(register)
     octaves: dict[int, list[int]] = {}
     voices: list[tuple[int, bool]] = [(lead_voice, True)]
@@ -154,25 +185,12 @@ def _fit_and_assign(
                 degree=inv_degrees[0], octave=octs[0], key=key,
             )
         else:
-            # The counter voice anchors a clean interval from the lead's actual
-            # opening pitch (not its own register centre), on the side its ROLE
-            # demands: a higher-role CS (lower voice index) rides ABOVE the lead, a
-            # lower-role CS below. Anchoring below unconditionally collapsed the
-            # upper voice into the lower's octave whenever the LOWER voice led the
-            # subject -- the answer's soprano CS must ride above a bass-led subject
-            # (invertible counterpoint), not under it (register-collision report
-            # 2026-07-18). Computed here once, explicitly -- not render-time
-            # proximity (L025).
-            target: int | None = None
-            if not is_lead and lead_first_pitch is not None:
-                cs_above: bool = voice < lead_voice
-                target = (
-                    lead_first_pitch + cs_anchor if cs_above
-                    else lead_first_pitch - cs_anchor
-                )
-            elif is_lead and lead_drop:
-                lo_r, hi_r = fitted[voice]
-                target = (lo_r + hi_r) // 2 - lead_drop
+            target: int | None = _first_target(
+                voice=voice, lead_voice=lead_voice, is_lead=is_lead,
+                lead_first_pitch=lead_first_pitch, cs_anchor=cs_anchor, lead_drop=lead_drop,
+                lead_target=lead_target, register=fitted[voice])
+            if lead_target is not None and target is not None:
+                fitted[voice] = (min(fitted[voice][0], target), max(fitted[voice][1], target))
             # The voice's own body planning band (#0079): a keyboard's two
             # hands share one body, so this is the historic piece-wide union
             # (byte-identical); a consort voice rides its own instrument, so
