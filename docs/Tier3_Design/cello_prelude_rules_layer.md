@@ -116,7 +116,7 @@ derived, none estimated.** Promoted to `data/grammars/cello_prelude/form.yaml` b
 | **exactly 3 pedal blocks** (bass pedal, `harmony == pedal`, ≥ 3 bars) | 3/3 R1, and 1011 intro |
 | **the close's first bar IS the third pedal block's first bar** | 3/3 R1 (bars 37 / 59 / 81), 4/6 family |
 | **the apex sits INSIDE a home-dominant pedal block** | 3/3 R1, 5/6 family; `arc.yaml` computes the claim itself |
-| **apex pitch = MIDI 67 (G4)** — in G major, D minor AND C major | 3/3 R1. The ceiling is the instrument's, not the key's |
+| ~~**apex pitch = MIDI 67 (G4)** — in G major, D minor AND C major~~ | **RETIRED 2026-09-23 (S12.7).** 3/3 R1 but 3/6 family (1010 F4, 1011 D#4, 1012 G5), and as a pitch it refused every piece in G or D. The register it named is `walk_top.yaml`'s band; the apex is its bar's chord's highest member inside that band |
 | **final sonority spans exactly 24 semitones, bottom pc = top pc = tonic** | 4/4 of the family preludes that end on a chord |
 | **phase 1 is the opening, the last phase is the close** | 6/6 |
 | **the itinerary opens on the tonic and closes on the tonic** | 5/6 (1011 intro is an introduction and ends on v) |
@@ -169,7 +169,7 @@ themselves are published instead, and the `rule` column below now quotes them.
 - **Any confidence interval on anything above.** Every range is an observed min–max over 3 or 6 pieces, and
   must be read as "no member of the family lies outside this", never as an estimated distribution.
 
-## 4. The pooling settlement — five tables collapse to three scalars
+## 4. The pooling settlement — five tables collapse to four scalars
 
 Full measurement in `cello_prelude.md` **S22**. The finding that reorganises it:
 
@@ -193,8 +193,10 @@ take a half bar as the window, land on the same fractions after re-expression �
 on bass share and 0.39 on top share at fraction 3/4. **Same metre, same window, same grain, opposite
 answers: the weave interior is per-piece for real.**
 
-So the rules layer stores **three per-piece scalars** — `hold` ∈ [0,1] given to both strands and the clock,
-`weave_mode` ∈ {octave, close}, `tie` ∈ {tied, untied} — and **four family constants**: move size 4.1
+So the rules layer stores **four per-piece scalars** (§7's S4 added the fourth, `conjunctness`, PINNED
+at 0.521 rather than drawn; this paragraph read "three" until 2026-09-21) — `hold` ∈ [0,1] given to
+both strands and the clock, `weave_mode` ∈ {octave, close}, `tie` ∈ {tied, untied}, `conjunctness`
+pinned — and **four family constants**: move size 4.1
 semitones, pedal-strike multiplier 1.302, `opens_window` 0.42 (the MARGINAL; the clock needs the
 conditional, #0491 and S5), and the weave head (chord-tone 0.92, bass
 0.40, top 0.30). The gap's *centre* is a register decision that was never the family's to make.
@@ -383,7 +385,9 @@ band that was wrong, it was the draw.
   name (a length the proportions cannot describe, a close that places no block, a mode the family never
   wrote).
 - **S3 — cut the model path.** Delete `data/models/cello_prelude/` from the compose path. **Gate:** the
-  acceptance test — compose with the directory absent. **Blocked on S4 and S5** (§6.4).
+  acceptance test — compose with the directory absent. **Still blocked, and now by less: §12 wired the
+  FORM, so a model file supplies the five surface tables, the final chord's inner intervals and
+  `block_tile_end`, and nothing else.** S4's engine swap and S5 are what remain.
 - **S4 — the scalars. MEASURED AND PROMOTED; the engine swap is not done.** `tools/mine_cello_prelude_surface.py`
   → `data/mined/cello_preludes/surface.yaml` → `data/grammars/cello_prelude/surface.yaml`. Every S22
   number reproduces exactly, and three averaging disagreements with it are published side by side rather
@@ -417,14 +421,14 @@ band that was wrong, it was the draw.
   the family's empty gap would have reinvented the fault. Three refusals besides.
   **This renders S2's length machinery dead** — `admissible_lengths`, `draw_bars` and the
   feasibility intersections have no caller once the Form reads an archetype.
-- **S10 — the DEVICES. MEASURED, PROMOTED AND BUILT; not yet on the compose path.**
+- **S10 — the DEVICES. MEASURED, PROMOTED AND BUILT; ON the compose path since the wiring (§12).**
   `tools/mine_cello_prelude_devices.py` → `data/mined/cello_preludes/devices.yaml` →
   `data/grammars/cello_prelude/devices.yaml`; `solo_line_devices.draw_devices` seats them and
   `solo_line_rules_plan.rules_plan` assembles a whole `ModelPlan` from the rules with the surface
   still borrowed from a model file. **Gate:** `tests/solo_line_devices_test.py` (29 checks — the
   region rule, the whole-shape rule, ten refusals) and `tests/solo_line_rules_plan_test.py`
   (14 checks — the two tilings, the two promoted bands, the devices, two refusals).
-  **What it is NOT is on the compose path**: `_plan` in `solo_line.py` still calls `model_plan`,
+  **Until the wiring (§12) it was NOT on the compose path**: `_plan` in `solo_line.py` called `model_plan`,
   because §6.4's *"wiring is one atomic step, after S4 and S5"* still holds and S5 is not built.
   Building `rules_plan` found two faults in it that only running it could find — the key-region
   tiling dropped its final return edge, and it read the per-region `away_length_fraction` while
@@ -436,7 +440,46 @@ band that was wrong, it was the draw.
   covers ten. A weighted chain over an unheld figure still writes a different figure in every bar, so
   S5 needs a second half -- a drawn figure the piece HOLDS, the archetype ruling applied to the
   surface. Finding #0513.
-  **THAT SECOND HALF IS BUILT (2026-09-21), on the WEAVE rather than on the cell grammar** --
+  **THE SWAP IS BUILT; ONE PROBE SEED IN THREE COMPOSES (2026-09-21, `s/cello-wire`; landed with the
+  wiring by the 2026-09-23 rescue, §12).**
+  Re-pointing `solo_line.build_spans` at `draw_line` is two lines and it refuses -- but NOT for the
+  reason first written here, and that first reason is **REFUTED and must not be re-proposed**.
+
+  **The register is not at fault.** The first diagnosis was that the rules-built plan hands the cell
+  path windows too narrow for the family's vocabulary: 0.214 of composed windows sit five semitones
+  or less above their bass. Asked of the family, **BWV 1007 writes 0.107 of its own figure windows at
+  five semitones or less and BWV 1009 writes 0.307** (`top.window_gap.sizes`, both model files).
+  Ours sits BETWEEN them. Bach writes narrow windows constantly; the question is what fills one.
+
+  Three window classes refuse, and they are three different faults:
+
+  1. **A ONE-SEAT window, where two rules contradict each other.** `solo_line_cell_offer.positions`
+     allows a window whose roof IS its floor -- BWV 1009 writes one in 254 -- and
+     `solo_line_clock.floors` then forbids a non-carrying window from touching the anchor. In a
+     one-seat window every pitch IS the anchor, so the window offers nothing at all. **FIXED**: the
+     exclusivity exists to separate two strands and a one-seat window has one, so it is left
+     unconstrained exactly as an apex bar is.
+  2. **`pedal_block` vocabulary handed to a window with no pedal under it -- the wiring's own bug.**
+     `_ARCH` mapped the archetype's PEDAL phase kind straight onto the arch type `pedal_block`, and
+     `line_cells.yaml`'s `pedal_block` cell is the leap-heavy arpeggiation Bach writes OVER a pedal:
+     47 of its 57 shapes are one of two leaping four-note figures, which do not fit a three-seat
+     window. **Both model files refute that mapping** -- BWV 1007's `pedal_on_I` (16-18) and
+     `upper_reiterated_pedal_on_II` (31-36) both carry arch `home_stretch`, and the only span either
+     file names `pedal_block` is the home-dominant block itself. **FIXED**: a pedal PHASE takes its
+     tonal role and the BLOCK is overlaid where it actually sits. Seed 1005 then composes.
+  3. **The CLOSE's own pool, still open.** `close/bar_line` holds three shapes (twelve of its
+     fourteen mined cells are the single note `0|`), and in a 3/4 piece -- where the figure window IS
+     one cell -- the chain asks that one cell to sound both the bass anchor and a roof eight diatonic
+     seats above it. No shape can. A fourth, also open: a one-seat window reached across a 7-12
+     semitone seam the family attests in 2 of 4 seatings.
+
+  **S21.9's first half is built and kept** (`solo_line_cell_chain._steered`: the strands PREFERRED,
+  never required). It moves a refusal one window earlier and no further, because the demand
+  re-appears as the next window's own cell mask -- so a preference on the mask filter cannot express
+  it and **S21.9's second sentence is the real mechanism**: the chain's state must carry the
+  window's REALISED highest seat, weighted by `top.window_motion`, which removes the roof as a
+  constraint instead of loosening it. That is a change to `solo_line_cell_weights.shape_matrices`
+  (a third index), not to a filter.   **THAT SECOND HALF IS BUILT (2026-09-21), on the WEAVE rather than on the cell grammar** --
   `solo_line_weave_figure` with its `solo_line_weave_seats` companion, the hold length the genre's own
   `figure_hold_windows:` dial. It did not need S5 and does not supply it: the cell grammar is still
   read by nothing, and the pooled surface is still borrowed from a model file. What it changes is the
@@ -985,3 +1028,207 @@ That is `solo_line_top`'s roof plan, not the weave's, and it is the same shape o
 inventions' `gap_q` (#0521): a JOINT quantity reproduced from two MARGINALS. Nothing here should be
 widened to work around it — the reach of one seat is Bach's own and moving it is the knob this method
 forbids.
+
+---
+
+## 12. THE WIRING — the island is on the compose path (2026-09-21)
+
+Operator: *"Wire the cello's S0-S10 island then build S5."* S6.4 had said *"wiring is one atomic
+step, after S4 and S5"*; the instruction reverses that order, and this section records what the
+reversal cost and what it bought. **It bought the whole FORM.** What it did not buy is S3's
+acceptance test, because the five surface tables still have no piece-free source — exactly the
+residue S6.4 measured.
+
+### 12.1 What now decides a piece
+
+| | before | after |
+|---|---|---|
+| metre (`pinned_metre`) | the drawn model's | `synthesized_plan(...).metre`, drawn from the attested pair |
+| key itinerary (`journey_labels`) | the drawn model's | `synthesized_plan(...).itinerary` |
+| length (`body_bars`) | the drawn model's 42 or 88 | the drawn archetype's own **sum of phases** (S9.3) |
+| phases, arch, regions, pedals, apex, close, devices | the drawn model's | `rules_plan`, from the promoted rules |
+| `bass`, `top`, `clock`, `figure`, `weave`, the final chord's intervals, `block_tile_end` | the drawn model's | **still the drawn model's** — S4's engine swap and S5 |
+
+`solo_line_rules_draw.drawn_form(slice, seed)` is the second memoized draw beside
+`solo_line_synth.synthesized_plan(slice, seed, mode)`: it draws the archetype and realises it, and
+is keyed on `(slice, seed)` alone because the archetype vocabulary names no key. Together they are
+S6.1's determinism gate, and `solo_line._plan` re-asserts it — the brief's metre and key path must
+BE the synthesis's, or a brief has routed around the Form.
+
+The model file is now chosen **by the piece's METRE** and for nothing else. That is not a
+preference: the five borrowed tables are counted per bar or per beat, a half-bar figure window does
+not divide a 3/4 bar, and a strike histogram counted in 4/4 describes no 3/4 piece.
+
+### 12.2 Three faults only running it could find
+
+All three were in the S9/S10 island, all three invisible to its own gate, and all three are fixed
+here with a check that would have caught them.
+
+1. **Every pedal block stood on pitch class 0.** `PlanPedal.pitch_class` was a literal `0`;
+   `solo_line_bass_rules._seats` reads it as the pitch the bass stands on, and
+   `solo_line_walk_anchors._admitted` reads it as the note the bar's triad must hold. In C major a
+   hardcoded 0 reads as a perfectly good tonic pedal, which is why the S10 gate — written in C —
+   passed. A block now stands on the **tonic of the key region it opens in**, and the home-dominant
+   block on the **home dominant**, which is what "home-dominant pedal" means. The gate asserts it in
+   A major.
+2. **The last block was always the dominant, so the close opened on a V pedal.** S9.4's fourth rule
+   says WHICH pedal the close stands on belongs to the archetype — `spun` closes over the dominant,
+   `sequential` over the tonic — and the rule was measured and never reduced to a degree a generator
+   could read. It is now mined (`closes_over`, read off the closing phase's own name:
+   `dominant_pedal_to_close` → V, `tonic_pedal_close` → I) and promoted. Without it,
+   `walk_anchors` narrowed one bar to the tonic (the cadence arrives there) and to the dominant (the
+   block opens there) at once, and **every seed of a tonic-closing form refused**.
+3. **The closing block could cover the final bar**, which `solo_line_bass.segments` refuses outright:
+   which of the pedal and the stated final sonority holds that bar's bass is undecided. It is now cut
+   a bar short, and the tail is the arch's `close`.
+
+Two consequences worth stating. **The arch's closing phase is CUT where its pedal ends** for a
+dominant-closing form — which is not an invention: BWV 1007's own model file makes that cut, one
+`dominant_pedal_to_close` phase carrying `arch: [pedal_block, close]` and its arch rows splitting
+37-41 from 42. And **`phase_degrees` is now empty.** The island stated `close: (I,)`, which holds a
+whole 8-10 bar closing phase on the tonic chord where BWV 1009's own close does not (I 0.75,
+III 0.125, IV 0.125); S6.4 already records that the field has no piece-free source, so a rules-built
+plan states none and lets the cadence anchors do the work they already did.
+
+`ModelPlan.transpose` is **deleted** (S6.3 asked for it): a synthesised plan has no source tonic to
+have risen from, the model builder folds its own rise into the pitch classes it reads, and the only
+reader was a trace line that would otherwise have printed `+0 semitones` under every prelude.
+
+### 12.3 The fourth fault, which took two sweeps to see [MEAS]
+
+The first thirteen seeds composed **eight** pieces and refused five, every refusal the same assert:
+*"no walk honours every anchor and device from bar 1"*. The message named no bar, so the first thing
+this session did was make it name one (`solo_line_walk._dead`: the DEEPEST bar with no live state,
+its admitted roots, its forced link and whether it closes a region or lies inside a device — the
+empty entries are a prefix, so the deepest one is the cause and every earlier one is it propagating
+back). Four of the five then read alike:
+
+```
+seed 1001: Bar 75 ... admits roots (0,)  ... link out 'falling_fifth' ... inside a harmonic device
+seed 1002: Bar 78 ... admits roots (7,)  ... link out 'falling_step'  ... inside a harmonic device
+seed 1010: Bar 58 ... admits roots (7,)  ... link out 'rising_step'   ... inside a harmonic device
+seed 1013: Bar 43 ... admits roots (7,)  ... link out 'rising_step'   ... inside a harmonic device
+```
+
+**A drawn device was seated over a bar the anchors had already pinned to ONE root.** Root 0 is the
+tonic — bar 1, the final bar, or the cadence; root 7 the dominant — the bar before the cadence or
+the one the dominant block opens on. A period-2 run forces a link out of every bar it covers, and a
+bar whose root is fixed can honour that link only by luck. S10.3b measured where a run sits against
+the key regions and against the phrase tiling and got both right; it never asked about the cadence
+or the block, which are the bars the walk does not get to choose.
+
+**The fix is a feasibility precondition with ONE authority.** `solo_line_walk_anchors.pinned_bars`
+names those bars — it is the same function `_admitted` narrows them with, refactored so the two
+cannot drift (A007) — and `solo_line_devices._free` seats a run clear of them. `rules_plan` builds
+the arch and the pedals before the devices for exactly that reason.
+
+**The hypothesis that was checked and REFUTED, so it is not re-proposed.** The first guess was that
+a drawn class pair walks out of its key — a ten-chord `falling_fifth+falling_third` leaving C major.
+It does not. `theory.root_motion.link_class` reads the key's own diminished fifth AS a fifth
+(`_DIATONIC_TRITONE`: IV→VII falling, VII→IV rising), so **every one of the six link classes has
+exactly one diatonic successor from every root of a natural scale** and a period-2 chain can always
+be walked inside its key from any root. Filtering the pool for diatonic walkability would remove
+nothing at all.
+
+### 12.4 What it composes [MEAS]
+
+Thirteen seeds, `--genre cello_prelude --home-key C`, after the fix:
+
+| | seeds |
+|---|---|
+| error-clean, 0 warnings | **12** — 1001–1012 |
+| error-clean, 1 warning | 1 — 1013 |
+| refused | **0** (was 5 of 13) |
+
+Lengths 47–86 bars against Bach's own 42–91; `spun` realises 45–68 and `sequential` 75–101, which is
+the separation S9 split them on arriving at the output. Every piece states 10 or more pitch classes,
+which is what §10 built the devices for.
+
+### 12.5 A fifth fault, which only S5's probe could find
+
+`_ARCH` mapped the archetype's PEDAL phase KIND onto the engine's arch type `pedal_block`. The
+engine means something narrower by that name: in BOTH model files the only span called `pedal_block`
+is the home-dominant block, and BWV 1007's other two pedal phases -- `pedal_on_I` at 16-18 and
+`upper_reiterated_pedal_on_II` at 31-36 -- carry `home_stretch`. So the wiring labelled stretches
+`pedal_block` with no pedal under them.
+
+Nothing on the weave path reads the arch name, so this cost nothing there and was invisible until
+S5's probe handed those bars `line_cells.yaml`'s `pedal_block` vocabulary -- the leap-heavy
+arpeggiation Bach writes over a pedal, 47 of its 57 shapes being one of two leaping four-note
+figures -- and the cell could not fit. **A pedal PHASE now takes its tonal role and the BLOCK is
+overlaid where it actually sits**, which also folds in S9.4's closing cut as one rule rather than a
+special case. Re-swept: 13 of 13 seeds unchanged on the weave path.
+
+### 12.6 What the wiring does not address
+
+- **A MINOR prelude is now reachable.** R5 refused one because `data/models/cello_prelude/` holds no
+  minor model; the architecture no longer comes from there, and `form_arc.yaml` attests the minor
+  itinerary `i III iv v iv i`. Nothing has been composed in it and nothing has been heard.
+- **`solo_line_weave` is still the surface**, so `data/models/` cannot be deleted and S3's acceptance
+  test cannot run. S5's swap was built and refuted the same day — see §7's S5 entry.
+- **Whether a piece drawn this way is MUSIC** is Bob's question and then the operator's. Thirteen
+  error-clean seeds is the precondition E010 asks for and nothing more; this is the fifth section in
+  a row to end *"nothing here has been heard"*, and the first one that can be.
+
+### 12.7 The rescue onto master, the apex that refused two keys, and the ear's verdict (2026-09-23)
+
+**The wiring above sat uncommitted in `s/cello-wire`, 276 commits behind master, for two days.** On the
+operator's *"Rescue it, now"* its diff was replayed onto master in `s/cello-wire-rescue` (patch
+backups kept, the original worktree untouched). Two textual conflicts resolved -- `solo_line.py` keeps
+BOTH #0513's `_hold` and this section's `_form`/`rules_plan`, and this document keeps §11.5/§11.6
+beside §12 -- and master's #0491 work carries through, because it changed only the model files'
+SURFACE tables, which `_surface` still reads. The branch's edit to #0492 was dropped: master's
+archived #0492 already says more.
+
+**The confirming compose refused G and D (G/1000, D/1000), in the untouched branch as well.** The law
+`apex_ceiling` put the apex at G4 in EVERY key -- promoted from 3/3 of the spec while its own mine
+listed 1010 F4, 1011 D#4 and 1012 G5 as counterexamples (3/6 of the family) -- and the walk asked the
+apex bar's chord, pinned to V by the dominant block, to hold it. V in C holds G; V in G (D-F#-A) and in
+D (A-C#-E) does not, so no root was admitted. All thirteen of §12.4's seeds were in C, the same blind
+spot as §12.2's pitch-class-0 pedal.
+
+**Ruled 2026-09-23: a ceiling, not a pitch -- and not a cello number.** The law is NOT promoted (the
+grammar says why); `PlanApex` carries WHERE the apex sounds and never which pitch; `apex_seat` takes the
+apex bar's own chord's highest member inside the slice's MINED top band (`walk_top.yaml`, the slice's
+one register authority for the upper strand); the walk no longer holds the apex bar to a pitch class.
+Predicted and confirmed: the four C seeds are BIT-IDENTICAL to before (V holds G, so the anchor was
+redundant there and the seat is G4 again); G/1000 and D/1000 compose error-clean, apex F#4 and E4.
+Tests: three new checks in `solo_line_rules_plan_test.py` (the apex in G and D; two must-reject
+fixtures).
+
+**Outstanding, if this lands:**
+1. **In G the apex sits one semitone UNDER the final chord's top** (F#4 against G4). Bach's final top
+   sits 0-8 semitones below his apex (S16.4); C (-7) and D (-2) are inside that, G is not. Bach's own
+   answer in 1007 is I6/4 over the dominant pedal at the apex, which the V anchor forbids.
+2. ~~**The walk refuses some `spun` plans in G and D**~~ -- **a FIXTURE artefact, resolved.** The
+   refusals (bar 12, a key region's last bar, cannot sound that region's V->I) came from
+   `solo_line_rules_plan_test`'s fixture, which holds ONE itinerary across every seed and so pairs
+   forms and key paths no compose draws together. The whole-plan construction is now one function,
+   `solo_line_rules_draw.composed_plan`, which `solo_line._plan` and the apex checks both call; on it,
+   seeds 0-7 in G and in D all walk.
+3. **`solo_line_weave_test [1007-C]` slot 1 falls to 0.779 against a floor of 0.791 -- the apex fix
+   moved it (attributed: the same file on the replay WITHOUT the apex edits, exported from the index,
+   runs `2 failed / 10 passed`, only master's two `[1009-F]`).** The case is BWV 1007 TRANSPOSED into C
+   on the MODEL path, which no compose takes any more. The old seat put its apex at C5 -- a fourth above
+   the slice's top band, S16.4's "an octave too high" -- so no free roof was ever capped below G4. With
+   the apex inside the band (G4), every other roof is held under it, as Bach's are (1007's G4 sounds only
+   at its apex bars), and G4 -- a chord tone of I and V in C -- leaves the free roofs. The passing number
+   was an artefact of an apex outside the band. The canonical repair is to gate the weave on
+   COMPOSE-PATH plans (`composed_plan`), grouped by the surface model each metre reads; not done here.
+4. D/1000 carries 8 `unseated_repeat` warnings and one `monotone_pitch_field`.
+
+**BLIND BOB REFUSES IT.** Two independent reads of four pieces -- the rescued rules-drawn form (G/1000,
+C/1005) against master's BWV-1007-copied form at the same seeds, labels hidden: both rescued pieces
+NOT FIT in both reads and ranked below master's; master's took one FIT in each. The rescued G piece:
+*"Pleasant for the first minute; after that it just circles the same octave"* (112 bars of 3/4, where
+the family's longest 3/4 prelude is 88); the rescued C piece does not state its key until bar 5. What
+the ear held in the copied form: *"a tonic pedal figure that returns, then a dominant pedal and
+cadential 6/4 peak that end in a real cadence"* -- and the copy was heard as one: *"one plan in two
+keys"*, *"the outline is borrowed"*. **Drawing the form from archetypes and bands removes the
+plagiarism and loses the FRAME.** Nothing in §9's archetypes places a statement, a return or a summit
+reached by a run; they are what a form must carry as objects, not hope for.
+
+**The operator auditioned it and ruled (2026-09-23): *"preludes are no worse, merge, ff."*** His ear
+overrules the Bob gate here (renders: `d:\downloads\serenda\cello_rescue\`, G/1000, C/1001, C/1005). The
+wiring lands; what Bob named -- no frame, a key not stated, circling -- is the form's open fault, and it
+is the first stage of the violin plan (`violin_prelude.md` S7.5, V1).

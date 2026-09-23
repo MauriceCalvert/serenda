@@ -101,9 +101,9 @@ def model_plan(
     block, tile_end = part.block(model, pedals, where)
     return ModelPlan(
         model=where, metre=tuple(metre), bars=model_bars(model=model), home_key=home_key,
-        transpose=transpose, arch=part.arch(model, where), phases=part.phases(model, where),
+        arch=part.arch(model, where), phases=part.phases(model, where),
         regions=_regions(model=model, key_path=key_path), pedals=pedals, block=block,
-        block_tile_end=tile_end, apex=part.apex(model, transpose, where), close=part.close(model, where),
+        block_tile_end=tile_end, apex=part.apex(model, where), close=part.close(model, where),
         devices=part.devices(model, where), phase_degrees=_phase_degrees(model=model),
         bass=model_bass(model=model, where=where), top=model_top(model=model, where=where),
         clock=model_clock(model=model, where=where),

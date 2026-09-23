@@ -39,16 +39,11 @@ laws:
     holds:
       value: 3
       source: [laws, apex_inside_a_home_dominant_block, spec_holds]
-  apex_ceiling:
-    note: >-
-      one apex pitch across three different home keys, so the ceiling is the instrument's and not the
-      key's. A transposed piece does not transpose it
-    midi:
-      value: 67
-      source: [laws, apex_ceiling, value]
-    holds:
-      value: 3
-      source: [laws, apex_ceiling, spec_holds]
+  # `apex_ceiling` (G4 = MIDI 67 in every key) is NOT promoted. It holds 3 of the 3 spec preludes and
+  # 3 of the 6 in the family (the mine lists 1010 F4, 1011 D#4 and 1012 G5 as counterexamples), and
+  # the register it names is walk_top.yaml's band, already promoted. As a pitch it left a V chord in G
+  # or D nothing to hold and every such piece refused; the apex is now its bar's chord's highest member
+  # inside that band (rules_layer S12.7).
   final_sonority:
     note: >-
       the closing chord spans exactly two octaves, the tonic under the tonic. Silent about a prelude

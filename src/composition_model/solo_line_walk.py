@@ -45,14 +45,42 @@ def walk_roots(*, rules: tuple[BarRule, ...], grammar: WalkGrammar, beta: list[d
     """One root (pitch class) per bar, drawn forward through the backward weights `beta`."""
     start: State = (rules[0].roots[0], False, None, 0)
     assert start in beta[0], (
-        "no walk honours every anchor and device from bar 1 -- the architecture cannot be realised with "
-        "this grammar (a rule in solo_line_walk_rules contradicts the promoted data)")
+        f"no walk honours every anchor and device from bar 1 -- the architecture cannot be realised "
+        f"with this grammar. {_dead(rules=rules, beta=beta)}")
     roots = [start[0]]
     state = start
     for bar in range(len(rules) - 1):
         state = _choose(rules=rules, grammar=grammar, beta=beta, bar=bar, state=state, rng=rng)
         roots.append(state[0])
     return roots
+
+
+def _dead(*, rules: tuple[BarRule, ...], beta: list[dict[State, float]]) -> str:
+    """WHERE the backward pass ran out of live states, and what that bar was asked to be.
+
+    Without this the refusal names no bar and no rule, so a reader cannot tell a device forcing an
+    impossible chain from a two-bar key region with no room for its own V->I. L021 asks a refusal to
+    say what failed and where the fix is; this is that half."""
+    empty = [bar for bar, live in enumerate(beta) if not live]
+    if not empty:
+        return (f"every bar has a live state, so the architecture fails at its START: bar 1 admits "
+                f"only root {rules[0].roots[0]} and no walk leaves it")
+    # The empty entries are a PREFIX -- a bar no walk can finish from leaves the bar before it none
+    # either -- so the DEEPEST one is the cause and every earlier one is that cause propagating back.
+    rule = rules[empty[-1]]
+    return (f"Bar {empty[-1] + 1} is the deepest bar no walk can finish from. It admits roots "
+            f"{rule.roots} in key {rule.key}, "
+            f"its link out is {rule.link!r} and it refuses {sorted(rule.refused)}"
+            + (", it is a key region's LAST bar so that region's own V->I must have sounded by it"
+               if rule.closes else "")
+            + (", and it lies inside a harmonic device" if rule.in_device else "")
+            + f". The key regions open at bars {_region_firsts(rules)}.")
+
+
+def _region_firsts(rules: tuple[BarRule, ...]) -> list[int]:
+    """The 1-based first bar of each key region, as the walk's own conditioning sees them."""
+    return [index + 1 for index, rule in enumerate(rules)
+            if index == 0 or rules[index - 1].region != rule.region]
 
 
 def backward(*, rules: tuple[BarRule, ...], grammar: WalkGrammar) -> list[dict[State, float]]:

@@ -55,7 +55,9 @@ def _drawn(bwv: str, home_key: str, draws: int):
                       plan=plan, bass=bass[:-1],
                       per_bar=plan.figure.windows_per_bar(length), rng=rng)
         top = draw_top(plan=plan, grid=grid, bass=bass[:-1], bar_length=length, grammar=top_grammar,
-                       compass=COMPASS, apex_midi=apex_seat(apex=plan.apex, compass=COMPASS), rng=rng)
+                       compass=COMPASS, apex_midi=apex_seat(apex=plan.apex, grid=grid, bar_length=length,
+                                                            band=top_grammar.band, compass=COMPASS),
+                       rng=rng)
         close = final_sonority(plan=plan, grid=grid, anchor=bass[-1], bar_length=length)
         out.append((bass, top, draw_weave(plan=plan, grid=grid, bass=bass[:-1], top=top,
                                           bar_length=length, drawn=drawn, hold=HOLD_WINDOWS,

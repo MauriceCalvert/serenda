@@ -1,7 +1,7 @@
 """The solo line's plan, stated in the trace.
 
-`docs/Tier3_Design/cello_prelude.md` S8.10: the plan layer's gate reads these lines -- the model drawn
-and its transposition, the arch, the phases, the key regions, the pedal runs and the dominant block, the
+`docs/Tier3_Design/cello_prelude.md` S8.10: the plan layer's gate reads these lines -- where the plan
+came from, the arch, the phases, the key regions, the pedal runs and the dominant block, the
 apex and its climb, the close, and the spans the Form planned from them. Every bar is 1-based, as the
 model file states it; a plan pitch is named by its pitch class in the drawn key, because its seat is
 decided later -- by the bass anchors (S8.13), whose `L1 Bass` line names each seated pitch in the internal
@@ -27,8 +27,8 @@ def plan_lines(*, plan: ModelPlan) -> list[str]:
     block = plan.pedals[plan.block]
     apex = plan.apex
     return [
-        f"L1 Model: {plan.model} in {plan.home_key} (the model's key +{plan.transpose} semitones), "
-        f"{plan.metre[0]}/{plan.metre[1]}, {plan.bars} bars",
+        f"L1 Model: {plan.model} in {plan.home_key}, {plan.metre[0]}/{plan.metre[1]}, "
+        f"{plan.bars} bars",
         "L1 Model arch: " + " | ".join(f"{a.name} {_bars(a.first_bar, a.last_bar)}" for a in plan.arch),
         "L1 Model phases: " + " | ".join(
             f"{p.name} {_bars(p.first_bar, p.last_bar)}" for p in plan.phases),
@@ -36,7 +36,8 @@ def plan_lines(*, plan: ModelPlan) -> list[str]:
             f"{r.degree} {r.key} {_bars(r.first_bar, r.last_bar)}" for r in plan.regions),
         "L1 Model pedals: " + " | ".join(_pedal(pedal=p, name=name) for p in plan.pedals),
         f"L1 Model block: {_pedal(pedal=block, name=name)}, its pedal at the tile's {plan.block_tile_end}",
-        f"L1 Model apex: {name(apex.pitch_class)} at bar {','.join(str(b) for b in apex.bars)}; climb "
+        f"L1 Model apex: bar {','.join(str(b) for b in apex.bars)}, its chord's highest member in the top "
+        f"band; climb "
         f"{apex.climb} from bar {apex.climb_start_bar}, +{apex.climb_semitones} in {apex.climb_bars} bar(s)",
         f"L1 Model close: window {_bars(plan.close.first_bar, plan.close.last_bar)}, final chord bar "
         f"{plan.close.final_bar} at " + " ".join(f"+{i}" for i in plan.close.final_intervals)

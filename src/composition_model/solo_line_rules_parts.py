@@ -1,7 +1,8 @@
-"""The PARTS of a rules-built plan: regions, pedal blocks, the apex and the close (R10 S9/S10).
+"""The KEY REGIONS of a rules-built plan: home, the away stretch, home again (R10 S9/S10).
 
-Each is built from the promoted rules and the drawn archetype layout, never from a model file.
-`solo_line_rules_plan` assembles them into the `ModelPlan` the rest of the Form already reads.
+Built from the promoted rules and the resolver's own itinerary, never from a model file.
+`solo_line_rules_plan` assembles this and `solo_line_rules_pedals` into the `ModelPlan` the rest of
+the Form already reads; `bar_at` is the one reading both share.
 
 WHAT IS STILL BORROWED, and it is named here so nobody has to grep for it: the five SURFACE tables
 (`bass`, `top`, `clock`, `figure`, `weave`), the close's final intervals, the apex's climb and
@@ -14,12 +15,8 @@ from __future__ import annotations
 import math
 import random
 
-from common.domain_archetype import ArchetypeLayout
 from common.domain_form_rules import FormRules
-from common.domain_model_parts import PlanPedal, PlanRegion
-
-# The law's own reading of a pedal block's placement: `(first_bar - 1) / bars`, as arc.yaml states it.
-_HOME, _DOMINANT = "I", "V"
+from common.domain_model_parts import PlanRegion
 
 
 def bar_at(*, fraction: float, bars: int) -> int:
@@ -106,36 +103,4 @@ def _cuts(*, rng: random.Random, first: int, last: int, parts: int, floor: int,
     for length in lengths[:-1]:
         at += length
         out.append(at)
-    return out
-
-
-def pedals(*, rng: random.Random, rules: FormRules, layout: ArchetypeLayout,
-           bars: int) -> tuple[tuple[PlanPedal, ...], int]:
-    """The three pedal blocks and which of them carries the dominant.
-
-    The LAST one is placed by law -- the close opens on it -- and the archetype's own closing phase
-    is what says where that is, so the two layers meet here rather than being reconciled later."""
-    close_opens = layout.phases[-1].first_bar
-    firsts = [bar_at(fraction=rng.uniform(*rules.block_at[index]), bars=bars)
-              for index in range(rules.pedal_blocks - 1)] + [close_opens]
-    lengths = [rng.randint(*rules.block_bars) for _ in range(rules.pedal_blocks - 1)]
-    lengths.append(min(rng.randint(*rules.dominant_ordinary), bars - close_opens + 1))
-    ordered = sorted(zip(firsts, lengths))
-    spaced = _space(ordered=ordered, bars=bars)
-    block = len(spaced) - 1
-    return tuple(
-        PlanPedal(degree=_DOMINANT if index == block else _HOME,
-                  pitch_class=0, model_midi=0, first_bar=first, last_bar=first + length - 1,
-                  changes_harmony=True, block=index == block, holds_apex=index == block)
-        for index, (first, length) in enumerate(spaced)), block
-
-
-def _space(*, ordered: list[tuple[int, int]], bars: int) -> list[tuple[int, int]]:
-    """Pull each block back so none runs into the next, keeping every one at least a bar long."""
-    out: list[tuple[int, int]] = []
-    for index, (first, length) in enumerate(ordered):
-        ceiling = ordered[index + 1][0] - 1 if index + 1 < len(ordered) else bars
-        room = ceiling - first + 1
-        assert room >= 1, f"pedal block {index + 1} at bar {first} has no room before {ceiling}"
-        out.append((first, min(length, room)))
     return out

@@ -106,13 +106,13 @@ def block(model: dict, found: tuple[PlanPedal, ...], where: str) -> tuple[int, s
     return run, need(spec, "occupies_tile", str, where)
 
 
-def apex(model: dict, transpose: int, where: str) -> PlanApex:
+def apex(model: dict, where: str) -> PlanApex:
+    """The model's apex BARS and its climb. Its pitch is not read: a plan names where the apex sounds,
+    and the pitch is that bar's chord's, inside the slice's top band (`solo_line_windows.apex_seat`)."""
     top = need(model, "apex", dict, where)
     climb = need(model, "climb", dict, where)
-    model_midi = midi(need(top, "pitch", str, where), where)
     return PlanApex(
-        pitch_class=(model_midi + transpose) % _PITCH_CLASSES,  # lawcheck: L028 pitch-class fold
-        model_midi=model_midi, bars=tuple(need(top, "bars", list, where)),
+        bars=tuple(need(top, "bars", list, where)),
         climb=need(climb, "method", str, where), climb_start_bar=need(climb, "start_bar", int, where),
         climb_semitones=need(climb, "gain_semitones", int, where),
         climb_bars=need(climb, "bars_to_apex", int, where))

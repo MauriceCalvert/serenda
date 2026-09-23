@@ -71,19 +71,30 @@ def load_devices(*, slice_name: str, archetype: str) -> ArchetypeDevices:
         shapes=tuple(_shape(raw, archetype=archetype, index=index) for index, raw in enumerate(pool)))
 
 
-def _free(*, region: PlanRegion, shape: DeviceShape, taken: list[tuple[int, int]]) -> list[int]:
-    """Every first bar inside one region at which this shape fits and touches no device already laid."""
+def _free(*, region: PlanRegion, shape: DeviceShape, taken: list[tuple[int, int]],
+          pinned: frozenset[int]) -> list[int]:
+    """Every first bar inside one region at which this shape fits, touches no device already laid,
+    and covers no bar whose ROOT the architecture has already decided.
+
+    `pinned` is `solo_line_walk_anchors.pinned_bars`, read and never re-derived. A run forces a link
+    out of every bar it covers, so a bar narrowed to one root -- the cadence, the bar before it, the
+    dominant block's first bar, a static pedal -- can honour that link only by luck, and the walk
+    refuses the whole piece when it cannot. Seating around them is what makes a run drawable rather
+    than a coin toss; S10.3b's own measurement -- a run lies inside ONE key region -- is the other
+    half, and neither replaces the other."""
     last = region.last_bar - shape.bars + 1
     return [first for first in range(region.first_bar, last + 1)
-            if not any(first <= end and start <= first + shape.bars - 1 for start, end in taken)]
+            if not any(first <= end and start <= first + shape.bars - 1 for start, end in taken)
+            and pinned.isdisjoint(range(first, first + shape.bars))]
 
 
-def _seats(*, pool: ArchetypeDevices, regions: tuple[PlanRegion, ...],
-           taken: list[tuple[int, int]]) -> dict[DeviceShape, list[int]]:
+def _seats(*, pool: ArchetypeDevices, regions: tuple[PlanRegion, ...], taken: list[tuple[int, int]],
+           pinned: frozenset[int]) -> dict[DeviceShape, list[int]]:
     """Which shapes can still be seated, and where. Enumerated before anything is drawn."""
     out: dict[DeviceShape, list[int]] = {}
     for shape in pool.shapes:
-        bars = [first for region in regions for first in _free(region=region, shape=shape, taken=taken)]
+        bars = [first for region in regions
+                for first in _free(region=region, shape=shape, taken=taken, pinned=pinned)]
         if bars:
             out[shape] = bars
     return out
@@ -97,8 +108,10 @@ def _lay(*, shape: DeviceShape, first: int) -> PlanDevice:
 
 
 def draw_devices(*, rng: random.Random, slice_name: str, archetype: str,
-                 regions: tuple[PlanRegion, ...]) -> tuple[PlanDevice, ...]:
-    """The piece's harmonic devices: whole shapes from the archetype's pool, seated inside key regions.
+                 regions: tuple[PlanRegion, ...],
+                 pinned: frozenset[int] = frozenset()) -> tuple[PlanDevice, ...]:
+    """The piece's harmonic devices: whole shapes from the archetype's pool, seated inside key regions
+    and clear of the bars the architecture has already pinned to a root.
 
     The shape is drawn from those that can still be seated, so the draw always lands; the pool holds
     a shape once per run that wrote it, so drawing uniformly from it draws in proportion to what the
@@ -109,7 +122,7 @@ def draw_devices(*, rng: random.Random, slice_name: str, archetype: str,
     taken: list[tuple[int, int]] = []
     laid: list[PlanDevice] = []
     for _ in range(wanted):
-        seats = _seats(pool=pool, regions=regions, taken=taken)
+        seats = _seats(pool=pool, regions=regions, taken=taken, pinned=pinned)
         if not seats:
             break
         shape = rng.choice(sorted(seats, key=lambda one: (one.bars, one.classes, one.offsets)))

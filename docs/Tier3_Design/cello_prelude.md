@@ -2548,7 +2548,8 @@ where it works -- seed 1002's penultimate bar now peaks exactly on the chord's t
 **Bach's final chord tops out 0 to 8 semitones below his apex. Ours sits twelve below -- outside his
 whole range.** The chord is built correctly (anchor + 24, exactly his); it is the APEX that is too high,
 because `apex_seat` transposes the model's apex by pitch class into a +/-6 band and 1007's G4 in G
-becomes C5 in C. So the piece climbs to a peak an octave above where it finally lands, and Bob heard
+becomes C5 in C. *(That `apex_seat` is gone: since 2026-09-23 the apex is its bar's chord's highest
+member inside the slice's top band -- `cello_prelude_rules_layer.md` S12.7.)* So the piece climbs to a peak an octave above where it finally lands, and Bob heard
 precisely that: *"the climax and the ending are not connected to each other"*.
 
 **Reverted.** The arrival is right and cannot be built until the apex and the final chord stand in

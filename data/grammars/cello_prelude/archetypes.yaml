@@ -46,6 +46,14 @@ archetypes:
     sequences:
       value: 0
       source: [archetypes, spun, sequences]
+    closes_over:
+      note: >-
+        the degree the CLOSING PEDAL stands on. S9's fourth rule is that the close opens on the last
+        pedal block and that WHICH pedal that is belongs to the archetype; the degree is read off the
+        closing phase's own name (`dominant_pedal_to_close`), never chosen. It is what tells the
+        engine whether the closing block is also the home-dominant block the apex sings over
+      value: V
+      source: [archetypes, spun, closes_over]
     interior:
       note: >-
         the interior phases pooled, reduced to KINDS. The mine's own names carry a degree
@@ -92,6 +100,13 @@ archetypes:
         1010 four among seven. The count does not scale with the piece
       value: 4
       source: [archetypes, sequential, sequences]
+    closes_over:
+      note: >-
+        the TONIC, read off `tonic_pedal_close`. This archetype's home-dominant block is therefore
+        NOT its closing one -- BWV 1009 puts its seventeen-bar dominant pedal at the half way mark --
+        which is the whole reason the degree has to be carried rather than assumed
+      value: I
+      source: [archetypes, sequential, closes_over]
     interior:
       value: {sequence: 8, travel_spin: 4, home_spin: 2, pedal: 1}
       source: [archetypes, sequential, interior]

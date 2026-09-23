@@ -46,6 +46,7 @@ archetypes:
     sequences: 0
     openings: [opening_statement, tonic_pedal_head]
     close: [dominant_pedal_to_close]
+    closes_over: V
     interior: {travel_spin: 6, home_spin: 6, pedal: 4}
     phase_lengths:
       opening:
@@ -82,6 +83,7 @@ archetypes:
     sequences: 4
     openings: [opening_statement, tonic_pedal_head]
     close: [tonic_pedal_close]
+    closes_over: I
     interior: {sequence: 8, travel_spin: 4, home_spin: 2, pedal: 1}
     phase_lengths:
       opening:

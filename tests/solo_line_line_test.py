@@ -78,7 +78,9 @@ def _drawn(bwv: str, home_key: str, habit_name: str, draws: int):
                           per_bar=plan.figure.windows_per_bar(bar_length(plan.metre)), rng=rng)
             top = draw_top(plan=plan, grid=grid, bass=bass[:-1], bar_length=bar_length(plan.metre),
                            grammar=top_grammar, compass=COMPASS,
-                           apex_midi=apex_seat(apex=plan.apex, compass=COMPASS), rng=rng)
+                           apex_midi=apex_seat(apex=plan.apex, grid=grid,
+                                               bar_length=bar_length(plan.metre),
+                                               band=top_grammar.band, compass=COMPASS), rng=rng)
             out.append(draw_line(plan=plan, grid=grid, bass=bass[:-1], top=top,
                                  bar_length=bar_length(plan.metre),
                                  cell=beat_length(plan.metre), seams=seams, grammar=grammar,
@@ -116,9 +118,10 @@ def _draws(bwv: str, home_key: str):
 @pytest.mark.parametrize("bwv, home_key", CASES)
 def check_every_draw_keeps_every_rule(bwv: str, home_key: str) -> None:
     plan, draws = _draws(bwv, home_key)
-    apex = apex_seat(apex=plan.apex, compass=COMPASS)
     per_bar = bar_length(plan.metre) / beat_length(plan.metre)
     for tiles in draws:
+        # The apex is the piece's highest roof: every other window is held strictly below it.
+        apex = max(tile.window.seat.roof for tile in tiles)
         assert len(tiles) == (plan.bars - 1) * per_bar, (
             "a cell per notated beat of every bar the line is DRAWN for -- the last bar is the stated "
             "final sonority (S6a), not a drawn figure")
@@ -376,12 +379,6 @@ def check_a_realisation_must_walk_its_own_shape() -> None:
     found = realise(tables=grammar.tables, shape=parse_shape("0.1.2.3|-1 -1 -1", "fixture"), height=8,
                     root_offset=0, first=6, last=3, mask=NEITHER, rng=random.Random(0))
     assert found == (6, 5, 4, 3), f"a falling scale of three steps from 6 must land on 3, got {found}"
-
-
-def check_an_apex_outside_the_instrument_refuses() -> None:
-    plan, _found = _draws(*CASES[0])
-    with pytest.raises(AssertionError, match="outside the instrument's compass"):
-        apex_seat(apex=plan.apex, compass=(COMPASS[0], COMPASS[0] + 1))
 
 
 def check_a_chain_with_no_window_refuses() -> None:

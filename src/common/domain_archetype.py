@@ -29,6 +29,12 @@ PEDAL: str = "pedal"
 INTERIOR_KINDS: tuple[str, ...] = (SEQUENCE, TRAVEL_SPIN, HOME_SPIN, PEDAL)
 OPENING: str = "opening"
 CLOSE: str = "close"
+# The degrees a PEDAL BLOCK stands on. The family names every block for its degree and the two a
+# generator can always honour are the tonic and the dominant of the key the block sits in; S9.4's
+# fourth rule is that WHICH of them the closing block takes belongs to the archetype.
+TONIC_DEGREE: str = "I"
+DOMINANT_DEGREE: str = "V"
+PEDAL_DEGREES: tuple[str, ...] = (TONIC_DEGREE, DOMINANT_DEGREE)
 
 
 @dataclass(frozen=True)
@@ -43,6 +49,7 @@ class Archetype:
     phase_count:     tuple[int, int]
     phase_bars:      tuple[float, float]
     sequences:       int
+    closes_over:     str
     interior:        tuple[tuple[str, int], ...]
     opening_lengths: tuple[tuple[int, int], ...]
     interior_lengths: tuple[tuple[int, int], ...]
@@ -58,6 +65,9 @@ class Archetype:
             f"interior phases of its shortest form")
         assert {kind for kind, _count in self.interior} <= set(INTERIOR_KINDS), (
             f"{self.name}: interior {self.interior} is outside {INTERIOR_KINDS}")
+        assert self.closes_over in PEDAL_DEGREES, (
+            f"{self.name}: its close stands on {self.closes_over!r}, which is not a pedal degree "
+            f"among {PEDAL_DEGREES}")
         for where, pool in (("opening", self.opening_lengths), ("interior", self.interior_lengths),
                             ("close", self.close_lengths)):
             assert pool and all(bars > 0 and count > 0 for bars, count in pool), (

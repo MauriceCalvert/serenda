@@ -92,7 +92,6 @@ def load_form_rules(*, slice_name: str) -> FormRules:
     return FormRules(
         population=int(_leaf(laws, _LAWS, "population", "n")),
         pedal_blocks=int(_leaf(laws, _LAWS, "laws", "pedal_blocks_per_piece", "count")),
-        apex_midi=int(_leaf(laws, _LAWS, "laws", "apex_ceiling", "midi")),
         final_span=int(_leaf(laws, _LAWS, "laws", "final_sonority", "span_semitones")),
         metre=_metres(laws, _LAWS),
         figure_windows=tuple(str(w) for w in _leaf(laws, _LAWS, "frame", "figure_window",
