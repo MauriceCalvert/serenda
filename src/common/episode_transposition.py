@@ -54,13 +54,30 @@ def unit_bars(*, statement_span: Fraction, bar_length: Fraction) -> int:
     return max(1, ceil(statement_span / bar_length))
 
 
+def _folded(steps: int) -> int:
+    """A diatonic distance folded to the nearest octave-equivalent in [-3, 3]."""
+    folded: int = steps % DIATONIC_DEGREE_COUNT
+    return folded - DIATONIC_DEGREE_COUNT if folded > _FOLDED_FIFTH else folded
+
+
+def model_offset(*, spec: EpisodeSpec, half_bar: int) -> int:
+    """How far the MODEL's root at `half_bar` of its unit lies from the model's first root, folded:
+    the line follows its own chord change inside the unit (W6 section 3.3), so a unit's two halves
+    are the statement on two roots -- never the same half-bar said twice at one pitch."""
+    model: tuple[int, ...] = spec.harmonic_progression
+    assert 0 <= half_bar < len(model), (
+        f"half-bar {half_bar} of a unit is outside the episode's progression {model}")
+    return _folded(model[half_bar] - model[0])
+
+
 def rep_transposition(
     *, spec: EpisodeSpec, rep: int, onset: Fraction, statement_span: Fraction,
     bar_length: Fraction,
 ) -> int:
     """The diatonic transposition of the repetition `rep` opening at `onset` (whole notes from the
     piece's start): the key-crossing drift, the register shift, and -- on a sequence panel -- the
-    offset of the unit it opens in."""
+    offset of the unit it opens in plus its half-bar's place in the model (the line follows the
+    model's roots, so the unit is the statement on each of the model's chords, moved as a whole)."""
     base: int = spec.transposition_interval * rep + spec.pl_offset
     if spec.sequence_step == 0:
         return base
@@ -68,5 +85,9 @@ def rep_transposition(
     assert 0 <= bar_index < spec.bars, (
         f"repetition {rep} opens at {onset}, outside the episode's bars {spec.start_bar}-"
         f"{spec.start_bar + spec.bars - 1}")
-    unit: int = bar_index // unit_bars(statement_span=statement_span, bar_length=bar_length)
-    return base + sequence_offset(step=spec.sequence_step, unit=unit)
+    per_unit: int = unit_bars(statement_span=statement_span, bar_length=bar_length)
+    unit: int = bar_index // per_unit
+    half_bar: int = int(
+        (onset - (spec.start_bar - 1 + unit * per_unit) * bar_length) // (bar_length / 2))
+    return (base + sequence_offset(step=spec.sequence_step, unit=unit)
+            + model_offset(spec=spec, half_bar=half_bar))

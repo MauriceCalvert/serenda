@@ -75,6 +75,9 @@ class _RepSlice:
     leader_transform: TransformSpec
     follower_transform: TransformSpec
     transform_pairs: tuple[tuple[TransformSpec, TransformSpec], ...]
+    # The rep's diatonic transposition (common.episode_transposition): a carrier that seats at an
+    # opening octave adds the octave its transposed opening degree wraps into (`octave_carry`).
+    trans: int = 0
 
 
 def _build_rep_frame(
@@ -214,6 +217,7 @@ def _build_rep_slice(
         is_consort=is_consort,
         leader_transform=leader_transform,
         follower_transform=follower_transform,
+        trans=trans,
         transform_pairs=(
             (leader_transform, follower_transform),
             (_get_transform(name="original", transforms=ctx.transforms),

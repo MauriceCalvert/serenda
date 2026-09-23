@@ -34,6 +34,14 @@ def _transpose_voice(
     return new_degrees, tuple(pitch_levels)
 
 
+def octave_carry(*, degree: int, steps: int) -> int:
+    """How many octaves a line opening on `degree` crosses when transposed by `steps`: the degree
+    wraps into [1, 7] (`_transpose_voice`), so a seat anchored on an octave must add this or the
+    line falls back almost an octave instead of stepping on (W6 section 3.3: blind Bob, *"at every
+    link both voices fall back a ninth, so the climb is a sawtooth"*)."""
+    return (degree - 1 + steps) // 7  # lawcheck: L028 a degree position divided into whole octaves
+
+
 def _snap_pl_to_degree(
     pl: int,
     desired_degree: int,

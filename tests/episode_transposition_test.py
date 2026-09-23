@@ -14,7 +14,7 @@ import pytest
 
 from common.episode_transposition import rep_transposition, sequence_offset, unit_bars
 from common.testing.dto_builders import a_episode_spec
-from episode.render_grids_pitch import _transpose_voice
+from episode.render_grids_pitch import _transpose_voice, octave_carry
 
 _BAR: Fraction = Fraction(1)
 _QUARTER: Fraction = Fraction(1, 4)
@@ -55,15 +55,39 @@ def check_off_a_sequence_the_transposition_is_the_per_rep_drift() -> None:
         spec=spec, rep=3, onset=Fraction(0), statement_span=_QUARTER, bar_length=_BAR) == -1
 
 
-def check_statements_inside_one_bar_share_its_transposition() -> None:
-    """Episode at bar 5, four bars, step -1, quarter statements: reps 0-3 sit in bar 5 at 0, reps
-    4-7 in bar 6 at -1, and rep 8 in bar 7 at -2 -- never -1 per statement."""
+def check_statements_follow_the_models_roots_and_the_unit_moves_whole() -> None:
+    """Episode at bar 5, four bars, step -1, a model on roots 1 then 6 (a third below, folded -2),
+    quarter statements. Each half-bar sits on its model root and each unit moves the whole
+    model a step: 0 0 -2 -2 | -1 -1 -3 -3 | -2 -- never the same half-bar twice at one pitch, and
+    never -1 per statement."""
     spec = replace(a_episode_spec(start_bar=5, bars=4, from_key="C", to_key="C",
-                                  transposition_interval=0), sequence_step=-1)
+                                  transposition_interval=0,
+                                  harmonic_progression=(1, 6, 7, 5, 6, 4, 5, 3)),
+                   sequence_step=-1)
     onset0: Fraction = Fraction(4)
     got = [rep_transposition(spec=spec, rep=r, onset=onset0 + r * _QUARTER,
                              statement_span=_QUARTER, bar_length=_BAR) for r in range(9)]
-    assert got == [0, 0, 0, 0, -1, -1, -1, -1, -2]
+    assert got == [0, 0, -2, -2, -1, -1, -3, -3, -2]
+
+
+def check_a_units_two_halves_never_share_a_pitch() -> None:
+    """MUST-REJECT the stammer: the model's two roots differ (the walk's max_root_run=1), so a
+    half-bar statement's two appearances in its unit are always a step apart or more."""
+    spec = replace(a_episode_spec(start_bar=1, bars=3, from_key="C", to_key="C",
+                                  transposition_interval=0,
+                                  harmonic_progression=(1, 2, 7, 1, 6, 7)),
+                   sequence_step=-1)
+    half: Fraction = Fraction(1, 2)
+    got = [rep_transposition(spec=spec, rep=r, onset=r * half, statement_span=half,
+                             bar_length=_BAR) for r in range(6)]
+    assert all(got[2 * u] != got[2 * u + 1] for u in range(3)), got
+
+
+def check_the_octave_carries_when_the_opening_degree_wraps() -> None:
+    assert octave_carry(degree=7, steps=1) == 1
+    assert octave_carry(degree=1, steps=-1) == -1
+    assert octave_carry(degree=3, steps=2) == 0
+    assert octave_carry(degree=5, steps=0) == 0
 
 
 def _positions(degrees: tuple[int, ...], pls: tuple[int, ...], octave: int) -> list[int]:

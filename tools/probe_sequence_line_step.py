@@ -18,6 +18,7 @@ from __future__ import annotations
 import re
 import sys
 from collections import Counter
+from fractions import Fraction
 from pathlib import Path
 
 import yaml
@@ -90,12 +91,68 @@ def measure(slice_name: str) -> dict[int, Counter]:
     return out
 
 
+def _value(token: str) -> Fraction:
+    """A decorated token's note value in whole notes (`16` a semiquaver, `8.` a dotted quaver,
+    `~0.0417` an irregular value the decorator could only approximate)."""
+    raw: str = token.split(":")[2]
+    if raw.startswith("~"):
+        return Fraction(raw[1:]).limit_denominator(96)
+    base: Fraction = Fraction(1, int(raw.rstrip(".")))
+    return base * Fraction(3, 2) if raw.endswith(".") else base
+
+
+def halves_of(path: Path) -> dict[int, dict[str, tuple[list[int], list[int]]]]:
+    """bar -> voice -> (first-half, second-half) diatonic positions, splitting each bar's notes by
+    their accumulated onset at half a 4/4 bar."""
+    out: dict[int, dict[str, tuple[list[int], list[int]]]] = {}
+    bar: int = -1
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        header, voiced = _BAR.match(line), _VOICE.match(line)
+        if header:
+            bar = int(header.group(1))
+            out[bar] = {}
+        elif voiced and bar > 0:
+            first: list[int] = []
+            second: list[int] = []
+            onset: Fraction = Fraction(0)
+            for token in voiced.group(2).split():
+                (first if onset < Fraction(1, 2) else second).append(diatonic(token))
+                onset += _value(token)
+            out[bar][voiced.group(1)] = (first, second)
+    return out
+
+
+def measure_halves(slice_name: str) -> Counter:
+    """Within each bar of a floor-3 run (4/4 works only): (step from the first half to the second,
+    exact) for every voice whose halves align note for note, else ('unaligned', False)."""
+    root: Path = _ROOT / "data" / "mined" / slice_name
+    spans: dict = yaml.safe_load((root / "sequence_spans.yaml").read_text(encoding="utf-8"))
+    out: Counter = Counter()
+    for piece in sorted((root / "piece").glob("*.txt")):
+        text: list[str] = piece.read_text(encoding="utf-8").splitlines()
+        work = _WORK.search(text[0])
+        if not work or not any(line.startswith("metre 4/4") for line in text[:3]):
+            continue
+        halves = halves_of(root / "decorated" / piece.name)
+        data: dict = next((d for w, d in spans["per_work"].items()
+                           if _WORK.search(w) and _WORK.search(w).group(1) == work.group(1)), {})
+        for first, length, _step in data.get("runs_3") or []:
+            for bar in range(first, first + length):
+                for voice, (a, b) in halves.get(bar, {}).items():
+                    got = pair_step(a, b)
+                    out[got if got is not None else ("unaligned", False)] += 1
+    return out
+
+
 def report(slice_name: str) -> None:
     print(f"== {slice_name}: root step -> line step (EXACT = every note moves by it)")
     for root_step, counts in sorted(measure(slice_name).items()):
         cells = ", ".join(
             f"{step}{'*' if exact else ''}: {n}" for (step, exact), n in counts.most_common())
         print(f"  root {root_step:+d}: {cells}")
+    halves: Counter = measure_halves(slice_name)
+    cells = ", ".join(f"{step}{'*' if exact else ''}: {n}" for (step, exact), n in halves.most_common())
+    print(f"  inside a run bar, first half -> second half (4/4 only): {cells}")
 
 
 if __name__ == "__main__":

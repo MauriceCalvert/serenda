@@ -302,6 +302,70 @@ The last is not this section's: it is the within-unit variety of the carriers an
     aligned step -1 pairs EXACT (18 of 35) and the rest varied, so the model is repeated, often
     literally.
 
+### 3.3 · The unit's two halves differ (settled 2026-09-23, before code)
+
+**The corpus fact.** The probe's second statistic splits every bar of a floor-3 run (4/4 works) at
+its half and aligns the halves. The results:
+- **The halves are different material.** They are unaligned in 55 of 84 voice-bars (inventions)
+  and 60 of 74 (sinfonias).
+- **Bach never echoes at the same pitch.** Only 2 of 84 halves sit at the same pitch, and neither
+  is exact. Across all three slices there is no exact same-pitch half.
+
+So a unit of one statement said twice at one pitch is the fault. Duetto bar 15 plays
+`D4 D4 E4 F#4 D5 C#5` twice.
+
+**First attempt, REFUTED at its compose and reverted: exchange the voices in the second half of
+each unit.**
+- The duetto's echo went. Bob on bars 13-16: *"the first real episode ... heard as a pattern moved
+  to new pitches"*, where he had heard *"a stammer"*.
+- The prediction failed in invention C/1000 bar 15. Two certified-exchange statements of a
+  two-note fortspinnung still sounded `D4 B3 D4 G4` twice. A carrier's seat is set by register and
+  diminution ranking, not by which voice nominally leads, so the flip did not reach the pitches.
+
+**The root.** Inside a unit the HARMONY already moves: the model is two half-bar roots [r0, r1],
+with r1 != r0 guaranteed by the walk's `max_root_run=1`. The LINE ignored that change, held at one
+transposition for the whole unit.
+
+**The rule, settled.**
+- **Each statement is transposed to its half-bar's model root.** The offset is
+  `sequence_offset(unit) + fold(model[h] - model[0])`, folded into [-3, 3]
+  (`common.episode_transposition.model_offset`, read by `rep_transposition`).
+- The unit's halves are therefore always different pitches, and each fits its chord.
+- The unit moves as a whole: a model of two transposed cells, repeated at one step. That is a
+  sequence whose cells move by FIXED intervals, the thing Bob found missing when #0496 axis 3
+  re-rooted on a random walk.
+
+**Second fault, same compose: the octave did not carry.**
+- Bob: *"at every link both voices fall back a ninth, so the climb is a sawtooth"*, and *"the
+  same pitches an octave away"*.
+- A transposed opening degree wraps into [1, 7]. The certified exchange and the arpeggio seat at
+  the planner's `opening_octave`, so each wrap dropped the line almost an octave. The joint solve
+  was spared because it re-anchors in the band.
+- Fixed: both carriers add `octave_carry(degree, steps)` (`episode.render_grids_pitch`) from the
+  rep's transposition, which the frame now carries on the slice (`_RepSlice.trans`). It is 0 at
+  t = 0, so nothing off a sequence panel moves.
+
+**Prediction.** Invention C/1000 bar 15 and duetto G/1001 bars 13-16 carry no same-pitch half-bar,
+and the sequence panels climb or fall without an octave fold-back at a unit seam. The census stays
+at least as error-clean as §3.2's (18/18, 20/21, 21/21).
+
+**Confirmed 2026-09-23, and landed.**
+- **Notes.** The halves differ: invention bar 15 `D4 B3 D4 G4 | F#4 A4 D5 A4 F#4`, duetto bar 15
+  `D5 D5 E5 F#5 D6 C#6 | E5 A4 C#5 A4`, and duetto bar 16 is bar 15 exactly one step up.
+- **Census.** 18/18, 20/21, 21/21, unchanged.
+- **Blind Bob approves the panels.** Duetto G/1001 bars 13-16: *"it climbs, and means it ... It
+  goes somewhere"*. Bars 18-22: *"you clearly hear a pattern moved. It is used three times and
+  broken off the third time, not flogged."* Invention C/1000 bars 14-17: *"the best ... it goes"*.
+- **Residue, the folded fifth over three units.** Invention bars 25-28, a rising-fifths panel of
+  three units, read as *"a plateau of see-sawing"*. The alternation 0, -3, +1 only turns into a
+  descent over more units (Bach's runs); over three it zig-zags. Measure before changing: the
+  length distribution of Bach's fifth runs against his step runs.
+- **Both episode reads still REFUSE, now wholly on the LINK episodes.** *"each bar, one voice
+  drums repeated notes while the other breaks the chord, then they swap"* (duetto bars 4-11,
+  26-33, 42-46); *"five bars going round one spot"* (invention bars 8-12). That is the link's
+  realisation (the arpeggio carrier's per-bar role exchange over a free half-bar walk), W6's next
+  item after §3.
+
 ---
 
 ## 4 · Augment on the release — `rhythm_transform_select.py` (51/80; `select_transform` 30/30)

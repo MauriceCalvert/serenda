@@ -45,6 +45,7 @@ from counterpoint.duration_window import (
     default_window,
 )
 from counterpoint.episode_exchange import rank_seated
+from episode.render_grids_pitch import octave_carry
 from episode.render_exchange_interval import exchange_cs_options
 from episode.render_certified_chord import _slot_stated, _states_grid_chords  # noqa: F401
 from episode.render_certified_context import (
@@ -219,8 +220,12 @@ def _certified_exchange_output(
     window = default_window()
     span: Fraction = ctx.statement_span
     token: str = _slice_token(frame=frame, sl=sl, key=ctx.key)
-    lead_oct: int = ctx.spec.opening_octave[frame.leader_voice]
-    foll_oct: int = ctx.spec.opening_octave[frame.follower_voice]
+    # Each line at its voice's own opening octave, carried by the octave its transposed opening
+    # degree wraps into, so a sequence steps on instead of falling back (W6 section 3.3).
+    lead_oct: int = ctx.spec.opening_octave[frame.leader_voice] + octave_carry(
+        degree=sl.upper_deg[0], steps=sl.trans)
+    foll_oct: int = ctx.spec.opening_octave[frame.follower_voice] + octave_carry(
+        degree=sl.lower_deg[0], steps=sl.trans)
     pairs: list[tuple[SliceVoice, SliceVoice]] = dovetail_candidates(
         (list(sl.upper_deg_t), list(sl.upper_dur), list(sl.upper_pls_t), lead_oct),
         (list(sl.lower_deg_t), list(sl.lower_dur), list(sl.lower_pls_t), foll_oct),

@@ -43,6 +43,7 @@ from episode.render_certified_exchange import (
     _slice_token,
     _voice_ranges,
 )
+from episode.render_grids_pitch import octave_carry
 from episode.render_refusal import CarrierDecline
 from episode.render_repetition_boundary import _cross_rep_boundary
 from episode.render_repetition_frame import _RepFrame, _RepSlice
@@ -208,7 +209,8 @@ def _arpeggio_candidate_pairs(
     )
     subject: SliceVoice = (
         list(sl.upper_deg_t), list(sl.upper_dur), list(sl.upper_pls_t),
-        ctx.spec.opening_octave[frame.leader_voice],
+        ctx.spec.opening_octave[frame.leader_voice]
+        + octave_carry(degree=sl.upper_deg[0], steps=sl.trans),
     )
     arp_voice, arp_frame = (
         (frame.leader_voice, lead_frame) if arpeggiate_leader else (frame.follower_voice, foll_frame))
