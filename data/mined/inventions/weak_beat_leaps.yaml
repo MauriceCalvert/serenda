@@ -1,0 +1,87 @@
+# data/mined/inventions/weak_beat_leaps.yaml
+# A WEAK-beat attack of one voice against a note the other voice HOLDS, forming a
+# dissonance: is the struck note a step shape (passing, neighbour, appoggiatura,
+# escape), or LEAPT into and out of? For W7 (the stretto certifier costs all of them
+# as passing). Census: src/analysis/harmony/weak_beat_leaps.py.
+# Regenerable:
+#   python tools/mine_weak_beat_leaps.py --db <canonical.db> --slice inventions
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-21T16:14:30, load@2.0.0@2026-09-21T16:14:30, pin@2.0.0@2026-09-21T16:14:30, quantise@2.0.0@2026-09-21T16:14:30, select@2.0.0@2026-09-21T16:14:30]
+population:
+  slice: inventions
+  works_in_slice: 15
+  measured: 15
+  skipped: 0
+  voices: 2
+caveats:
+  - "TWO-ACTUATOR movements only, read as `mine_strong_beat_dissonance` reads them."
+  - "`duration` is the stored inter-onset interval, truncated where a gate is held: a truncated hold reads as ended, so the points are a LOWER bound."
+  - "`open` notes have no contiguous neighbour on a side (a rest or a truncation), so their motion cannot be read; they are counted apart, never folded into a share."
+skipped: []
+totals:
+  points: 1285
+  shapes: {step: 1212, leapt: 58, open: 15}
+  leapt_share_of_readable: 0.0457
+per_work:
+  BWV 772:
+    metre: [4, 4]
+    points: 80
+    shapes: {step: 76, leapt: 2, open: 2}
+  BWV 773:
+    metre: [4, 4]
+    points: 60
+    shapes: {step: 59, leapt: 0, open: 1}
+  BWV 774:
+    metre: [3, 8]
+    points: 80
+    shapes: {step: 80, leapt: 0, open: 0}
+  BWV 775:
+    metre: [3, 8]
+    points: 60
+    shapes: {step: 60, leapt: 0, open: 0}
+  BWV 776:
+    metre: [4, 4]
+    points: 129
+    shapes: {step: 129, leapt: 0, open: 0}
+  BWV 777:
+    metre: [3, 8]
+    points: 109
+    shapes: {step: 103, leapt: 6, open: 0}
+  BWV 778:
+    metre: [4, 4]
+    points: 88
+    shapes: {step: 84, leapt: 3, open: 1}
+  BWV 779:
+    metre: [3, 4]
+    points: 65
+    shapes: {step: 53, leapt: 12, open: 0}
+  BWV 780:
+    metre: [3, 4]
+    points: 110
+    shapes: {step: 101, leapt: 0, open: 9}
+  BWV 781:
+    metre: [9, 8]
+    points: 72
+    shapes: {step: 69, leapt: 3, open: 0}
+  BWV 782:
+    metre: [4, 4]
+    points: 80
+    shapes: {step: 80, leapt: 0, open: 0}
+  BWV 783:
+    metre: [12, 8]
+    points: 141
+    shapes: {step: 136, leapt: 5, open: 0}
+  BWV 784:
+    metre: [4, 4]
+    points: 42
+    shapes: {step: 27, leapt: 14, open: 1}
+  BWV 785:
+    metre: [4, 4]
+    points: 83
+    shapes: {step: 76, leapt: 6, open: 1}
+  BWV 786:
+    metre: [4, 4]
+    points: 86
+    shapes: {step: 79, leapt: 7, open: 0}

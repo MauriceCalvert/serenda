@@ -52,6 +52,17 @@ via `tools/mine_seventh_realisation.py`.
   certifier REJECTS an offset outright for any strong-beat dissonance, and a suspension is one
   by definition. An OPEN beat is counted apart; a share with no denominator is `None`.
   `tools/mine_strong_beat_dissonance.py`.
+- `held_dissonance.py` — a dissonance HELD into a strong beat (one voice attacked before it):
+  is it still sounding at the NEXT strong beat, and what does a suspension's falling step land
+  on, and when? For W7: the checker's suspension branch and the solver law that mirrors it had
+  no bound on either. Bach, two-voice inventions and duetti: 0 of 111 held dissonances reach the
+  next accent, all 53 suspensions resolve before it, 6 of 53 onto another dissonance.
+  `tools/mine_held_dissonance.py`.
+- `weak_beat_leaps.py` — a WEAK-beat attack of one voice against a note the other HOLDS,
+  dissonant: a step shape (passing, neighbour, appoggiatura, escape) or leapt into AND out of?
+  For W7: the stretto certifier costs all of them as passing. Bach leaps in and out of 4.6% of
+  the inventions' readable cases and 13.3% of the duetti's, so it is not a rule.
+  `tools/mine_weak_beat_leaps.py`.
 - `cadence_hygiene.py` — the four artefacts of the `degree-arrival` detector, removed
   SEPARATELY and COUNTED: duplicate rows, rows a bar apart (BWV 846 states one at every half
   bar), a row sitting on a detected entry, and a row inside a detected sequence. The cleaned

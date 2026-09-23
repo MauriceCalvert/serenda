@@ -2,14 +2,21 @@
 
 Every strong-beat vertical whose class is dissonant (not in {0,3,4,7,8,9}) must be
 TREATED or absent, subject to the >=1/8 weight gate. Treatment mirrors
-`_dissonance_justified` exactly:
+`checker.piece_checker_dissonance._justified_index` exactly:
 
-  * a suspension (sustained in): justified iff it resolves down by step;
+  * a suspension (sustained in): justified iff it resolves down by step BEFORE the next
+    strong beat -- Bach's bound in all 53 of the inventions' and duetti's two-voice
+    suspensions (`data/mined/{inventions,duetti}/held_dissonance.yaml`, W7);
   * an attacked dissonance: justified iff it resolves down by step (appoggiatura)
     OR it is approached by step AND left by step (accented passing / neighbour).
 
-Both collapse to `res_down[v][c] OR (step_into[v][c] AND left_step[v][c])` on the grid
-(step_into implies the note attacks, so the suspension branch keeps only res_down).
+Both collapse to `timely_res_down[v][c] OR (step_into[v][c] AND left_step[v][c])` on the
+grid (step_into implies the note attacks, so the suspension branch keeps only the
+resolution). `timely_res_down` is `res_down` with the suspension's bound: a note attacked AT
+the strong cell is an appoggiatura and unbounded, a note HELD into it must be left -- its
+successor attacked -- before the next strong cell. Without the bound the committed pair
+`prize_C_11_00` held a fourth through both strong beats of its second bar, 'resolved' three
+beats later onto another fourth, and blind Bob refused it (2026-09-23).
 Hard EVERYWHERE in the subject -- not cadence-scoped: a subject is clean throughout, so
 the whole-piece cadence-only-error tiering does not apply (design S4).
 
@@ -59,8 +66,8 @@ def add_unprepared_dissonance(
             vt.consonant[c],
             md.long_note[hi][c].negated(),
             md.long_note[lo][c].negated(),
-            md.res_down[hi][c], pass_hi,
-            md.res_down[lo][c], pass_lo,
+            _resolves_in_time(m=m, gm=gm, md=md, v=hi, c=c, tag=tag), pass_hi,
+            _resolves_in_time(m=m, gm=gm, md=md, v=lo, c=c, tag=tag), pass_lo,
         ]
         supported = _chord_supported_fourth(
             m=m, gm=gm, vt=vt, lo=lo, others=others, c=c, tag=tag)
@@ -97,6 +104,27 @@ def _chord_supported_fourth(
     m.add_bool_and([is_fourth, any_below]).only_enforce_if(supported)
     m.add_bool_or([is_fourth.negated(), any_below.negated()]).only_enforce_if(supported.negated())
     return supported
+
+
+def _resolves_in_time(
+    *, m: cp_model.CpModel, gm: GridModel, md: Melodic, v: int, c: int, tag: str,
+) -> cp_model.IntVar:
+    """A bool == (the note sounding at strong cell *c* resolves down by step, AND -- when it was
+    HELD into *c* -- its successor is attacked before the next strong cell). The window starts at
+    *c* itself, so an attack there (an appoggiatura) satisfies the bound whatever follows. With
+    no later strong cell in the grid the bound is vacuous: `res_down` already needs a successor
+    attack inside it. Fully reified, as `_passing` is, so it cannot be set true spuriously."""
+    later: int | None = next((k for k in range(c + 1, gm.n_cells) if gm.geom.strong[k]), None)
+    if later is None:
+        return md.res_down[v][c]
+    window: list[cp_model.IntVar] = [gm.attack[v][k] for k in range(c, later)]
+    timely: cp_model.IntVar = m.new_bool_var(f"timely_{tag}_{v}_{c}")
+    m.add_bool_or(window).only_enforce_if(timely)
+    m.add_bool_and([a.negated() for a in window]).only_enforce_if(timely.negated())
+    b: cp_model.IntVar = m.new_bool_var(f"rdt_{tag}_{v}_{c}")
+    m.add_bool_and([md.res_down[v][c], timely]).only_enforce_if(b)
+    m.add_bool_or([md.res_down[v][c].negated(), timely.negated()]).only_enforce_if(b.negated())
+    return b
 
 
 def _passing(m: cp_model.CpModel, md: Melodic, v: int, c: int, tag: str = "") -> cp_model.IntVar:

@@ -91,11 +91,12 @@ def _prepared(
 
 
 def _is_suspension(
-    *, voice: SuspensionVoice, other: SuspensionVoice, onset: Fraction,
+    *, voice: SuspensionVoice, other: SuspensionVoice, onset: Fraction, resolve_by: Fraction,
 ) -> bool:
     """Is *voice* SUSPENDED at *onset*: holding a note it attacked EARLIER, prepared
     consonantly at that attack, and resolving DOWN BY ONE DIATONIC STEP to its contiguous
-    successor?
+    successor, struck before *resolve_by* (the next strong beat: Bach resolves every one of his
+    53 two-voice suspensions before the next accent, `held_dissonance.yaml`, W7)?
 
     The three together are the figure. A note struck here is an appoggiatura, a note with no
     successor resolves nowhere, and a departure upward or by leap is not a resolution -- the
@@ -113,14 +114,18 @@ def _is_suspension(
         return False
     if voice.positions[index + 1] != voice.positions[index] - 1:
         return False
+    if voice.events[index + 1].onset >= resolve_by:
+        return False
     return _prepared(voice=voice, index=index, other=other)
 
 
 def admits_suspension(
     *, leader: SuspensionVoice, follower: SuspensionVoice,
-    onset: Fraction, interval_st: int,
+    onset: Fraction, interval_st: int, resolve_by: Fraction,
 ) -> bool:
     """Is this strong-beat dissonance a PREPARED SUSPENSION the gate must admit (#0511)?
+    *resolve_by* is the time the resolution must be struck before -- the caller's next strong
+    beat, the bound the checker and the subject solver apply to a suspension too (W7).
 
     *interval_st* is the check point's interval CLASS (semitones mod 12). A class outside the
     two suspendable pairs answers False without reading the voices at all -- that is
@@ -137,5 +142,5 @@ def admits_suspension(
         sounding_index(events=follower.events, onset=onset)].midi
     upper, lower = (leader, follower) if lead_midi > foll_midi else (follower, leader)
     if interval_st in UPPER_SUSPENSION_ST:
-        return _is_suspension(voice=upper, other=lower, onset=onset)
-    return _is_suspension(voice=lower, other=upper, onset=onset)
+        return _is_suspension(voice=upper, other=lower, onset=onset, resolve_by=resolve_by)
+    return _is_suspension(voice=lower, other=upper, onset=onset, resolve_by=resolve_by)

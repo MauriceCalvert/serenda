@@ -1,0 +1,43 @@
+# data/mined/duetti/weak_beat_leaps.yaml
+# A WEAK-beat attack of one voice against a note the other voice HOLDS, forming a
+# dissonance: is the struck note a step shape (passing, neighbour, appoggiatura,
+# escape), or LEAPT into and out of? For W7 (the stretto certifier costs all of them
+# as passing). Census: src/analysis/harmony/weak_beat_leaps.py.
+# Regenerable:
+#   python tools/mine_weak_beat_leaps.py --db <canonical.db> --slice duetti
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-21T16:14:30, load@2.0.0@2026-09-21T16:14:30, pin@2.0.0@2026-09-21T16:14:30, quantise@2.0.0@2026-09-21T16:14:30, select@2.0.0@2026-09-21T16:14:30]
+population:
+  slice: duetti
+  works_in_slice: 4
+  measured: 4
+  skipped: 0
+  voices: 2
+caveats:
+  - "TWO-ACTUATOR movements only, read as `mine_strong_beat_dissonance` reads them."
+  - "`duration` is the stored inter-onset interval, truncated where a gate is held: a truncated hold reads as ended, so the points are a LOWER bound."
+  - "`open` notes have no contiguous neighbour on a side (a rest or a truncation), so their motion cannot be read; they are counted apart, never folded into a share."
+skipped: []
+totals:
+  points: 474
+  shapes: {step: 410, leapt: 63, open: 1}
+  leapt_share_of_readable: 0.1332
+per_work:
+  BWV 802:
+    metre: [3, 4]
+    points: 124
+    shapes: {step: 122, leapt: 2, open: 0}
+  BWV 803:
+    metre: [2, 4]
+    points: 154
+    shapes: {step: 127, leapt: 27, open: 0}
+  BWV 804:
+    metre: [12, 8]
+    points: 47
+    shapes: {step: 42, leapt: 4, open: 1}
+  BWV 805:
+    metre: [2, 2]
+    points: 149
+    shapes: {step: 119, leapt: 30, open: 0}

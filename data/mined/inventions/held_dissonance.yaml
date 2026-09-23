@@ -1,0 +1,153 @@
+# data/mined/inventions/held_dissonance.yaml
+# A dissonance HELD into a strong beat (one voice attacked before the beat):
+# does Bach keep it to the NEXT strong beat (`spans`: the same two notes still
+# sounding, nothing struck between), and what does a SUSPENSION's falling step
+# land on against the other voice (`landing`), and when (`late`: at or after
+# the next strong beat; `delays`: beat to step, in whole notes)?
+# Census: src/analysis/harmony/held_dissonance.py. For W7 (the suspension rule).
+# Regenerable:
+#   python tools/mine_held_dissonance.py --db <canonical.db> --slice inventions
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-21T16:14:30, load@2.0.0@2026-09-21T16:14:30, pin@2.0.0@2026-09-21T16:14:30, quantise@2.0.0@2026-09-21T16:14:30, select@2.0.0@2026-09-21T16:14:30]
+population:
+  slice: inventions
+  works_in_slice: 15
+  measured: 15
+  skipped: 0
+  voices: 2
+caveats:
+  - "TWO-ACTUATOR movements only, read as `mine_strong_beat_dissonance` reads them."
+  - "`duration` is the stored inter-onset interval, truncated where a gate is held: a truncated note reads as struck rather than held, so `held` and `spans` are LOWER bounds, and a truncated suspension is not counted as one."
+  - "A suspension is counted once per SUSPENDING voice: a beat where both held notes fall a step counts twice in `suspensions`, once in `held`."
+skipped: []
+totals:
+  held: 49
+  spans: 0
+  suspensions: 21
+  landing: {consonant: 16, dissonant: 5, open: 0}
+  late: 0
+  delays: {"1/16": 17, "1/8": 4}
+  spanning_works: []
+per_work:
+  BWV 772:
+    metre: [4, 4]
+    held: 4
+    spans: 0
+    suspensions: 0
+    landing: {consonant: 0, dissonant: 0, open: 0}
+    late: 0
+    delays: {}
+  BWV 773:
+    metre: [4, 4]
+    held: 7
+    spans: 0
+    suspensions: 0
+    landing: {consonant: 0, dissonant: 0, open: 0}
+    late: 0
+    delays: {}
+  BWV 774:
+    metre: [3, 8]
+    held: 5
+    spans: 0
+    suspensions: 1
+    landing: {consonant: 1, dissonant: 0, open: 0}
+    late: 0
+    delays: {"1/16": 1}
+  BWV 775:
+    metre: [3, 8]
+    held: 2
+    spans: 0
+    suspensions: 1
+    landing: {consonant: 1, dissonant: 0, open: 0}
+    late: 0
+    delays: {"1/8": 1}
+  BWV 776:
+    metre: [4, 4]
+    held: 0
+    spans: 0
+    suspensions: 0
+    landing: {consonant: 0, dissonant: 0, open: 0}
+    late: 0
+    delays: {}
+  BWV 777:
+    metre: [3, 8]
+    held: 17
+    spans: 0
+    suspensions: 14
+    landing: {consonant: 11, dissonant: 3, open: 0}
+    late: 0
+    delays: {"1/16": 14}
+  BWV 778:
+    metre: [4, 4]
+    held: 0
+    spans: 0
+    suspensions: 0
+    landing: {consonant: 0, dissonant: 0, open: 0}
+    late: 0
+    delays: {}
+  BWV 779:
+    metre: [3, 4]
+    held: 0
+    spans: 0
+    suspensions: 0
+    landing: {consonant: 0, dissonant: 0, open: 0}
+    late: 0
+    delays: {}
+  BWV 780:
+    metre: [3, 4]
+    held: 0
+    spans: 0
+    suspensions: 0
+    landing: {consonant: 0, dissonant: 0, open: 0}
+    late: 0
+    delays: {}
+  BWV 781:
+    metre: [9, 8]
+    held: 5
+    spans: 0
+    suspensions: 1
+    landing: {consonant: 0, dissonant: 1, open: 0}
+    late: 0
+    delays: {"1/8": 1}
+  BWV 782:
+    metre: [4, 4]
+    held: 4
+    spans: 0
+    suspensions: 3
+    landing: {consonant: 2, dissonant: 1, open: 0}
+    late: 0
+    delays: {"1/16": 1, "1/8": 2}
+  BWV 783:
+    metre: [12, 8]
+    held: 0
+    spans: 0
+    suspensions: 0
+    landing: {consonant: 0, dissonant: 0, open: 0}
+    late: 0
+    delays: {}
+  BWV 784:
+    metre: [4, 4]
+    held: 3
+    spans: 0
+    suspensions: 1
+    landing: {consonant: 1, dissonant: 0, open: 0}
+    late: 0
+    delays: {"1/16": 1}
+  BWV 785:
+    metre: [4, 4]
+    held: 1
+    spans: 0
+    suspensions: 0
+    landing: {consonant: 0, dissonant: 0, open: 0}
+    late: 0
+    delays: {}
+  BWV 786:
+    metre: [4, 4]
+    held: 1
+    spans: 0
+    suspensions: 0
+    landing: {consonant: 0, dissonant: 0, open: 0}
+    late: 0
+    delays: {}

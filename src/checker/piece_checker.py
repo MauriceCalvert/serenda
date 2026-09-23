@@ -57,7 +57,6 @@ from checker.piece_checker_crossing import (
 from checker.piece_checker_dissonance import (
     _check_pair_dissonance,
     _check_strong_beat_dissonance,
-    _dissonance_justified,
 )
 from checker.piece_checker_exposed_seconds import (
     _check_exposed_pair,

@@ -13,6 +13,7 @@ from common.constants import (
 )
 from common.domain import Note
 from theory.metre import bar_length, is_strong_beat_onset
+from theory.metre_beats import beat_onsets_in_range, next_strong_beat_onset
 
 from checker.piece_checker_consonance import chord_context_consonant
 from checker.piece_checker_faults import PieceFault
@@ -20,8 +21,7 @@ from checker.piece_checker_harmony import _in_spans
 from checker.piece_checker_render import midi
 from checker.piece_checker_timeline import (
     _is_pedal_index,
-    _note_index_at,
-    _pair_vertical_indices,
+    _sounding_index_walk,
     _sounding_walk,
 )
 
@@ -64,14 +64,13 @@ def _check_pair_dissonance(
 ) -> list[PieceFault]:
     faults: list[PieceFault] = []
     bl: Fraction = bar_length(metre=metre)
-    verticals: list[tuple[Fraction, int, int]] = _pair_vertical_indices(a_notes=a_notes, b_notes=b_notes)
-    # Every OTHER voice's sounding note at each common offset, walked once per voice (no rescan).
+    verticals: list[tuple[Fraction, int, int]] = _strong_verticals(
+        a_notes=a_notes, b_notes=b_notes, metre=metre)
+    # Every OTHER voice's sounding note at each strong beat, walked once per voice (no rescan).
     offsets: list[Fraction] = [t for t, _ia, _ib in verticals]
     others: list[list[Note | None]] = [
         _sounding_walk(vnotes=wn, positions=offsets) for wn in (other_voices or {}).values()]
     for k, (t, ia, ib) in enumerate(verticals):
-        if not is_strong_beat_onset(onset=t, metre=metre):
-            continue
         na, nb = a_notes[ia], b_notes[ib]
         # Verbatim retrieved-gesture INTERIOR: both members attacked inside the same
         # retrieved cadence span. The gesture is real Bach seated by ONE rigid whole-
@@ -119,8 +118,8 @@ def _check_pair_dissonance(
             _is_arpeggiated(vnotes=a_notes, idx=ia) or _is_arpeggiated(vnotes=b_notes, idx=ib)
         ):
             continue
-        if (_justified_index(vnotes=a_notes, idx=ia, position=t)
-                or _justified_index(vnotes=b_notes, idx=ib, position=t)):
+        if (_justified_index(vnotes=a_notes, idx=ia, position=t, metre=metre)
+                or _justified_index(vnotes=b_notes, idx=ib, position=t, metre=metre)):
             continue
         faults.append(PieceFault(
             kind="unprepared_dissonance",
@@ -129,10 +128,35 @@ def _check_pair_dissonance(
             detail=(
                 f"{midi(na.pitch)} against {midi(nb.pitch)} ({iv} semitones apart) "
                 f"on a strong beat with neither voice prepared (R015: step-approach "
-                f"and step-leave, or suspension resolving down by step)"
+                f"and step-leave, or suspension resolving down by step before the next "
+                f"strong beat)"
             ),
         ))
     return faults
+
+
+def _strong_verticals(
+    a_notes: list[Note], b_notes: list[Note], metre: tuple[int, int],
+) -> list[tuple[Fraction, int, int]]:
+    """Every STRONG beat at which both voices sound, with the index of each voice's sounding
+    note -- struck there or HELD across it.
+
+    R015 used to read only the offsets where some voice attacks (`_pair_vertical_indices`), so a
+    dissonance held through an accent with nothing struck on it was never judged, although it is
+    the vertical the ear hears on that beat and the subject solver's own law judges it on every
+    strong cell (`counterpoint.law_dissonance`). A certified pair held a fourth through BOTH
+    strong beats of a bar that way (`prize_C_11_00`, refused by blind Bob 2026-09-23; W7).
+    Every strong beat is a beat onset, so this is a superset of the old reading."""
+    if not a_notes or not b_notes:
+        return []
+    start: Fraction = min(a_notes[0].onset, b_notes[0].onset)
+    end: Fraction = max(n.onset + n.duration for n in (a_notes[-1], b_notes[-1]))
+    strong: list[Fraction] = [t for t in beat_onsets_in_range(start=start, end=end, metre=metre)
+                              if is_strong_beat_onset(onset=t, metre=metre)]
+    a_at: list[int | None] = _sounding_index_walk(vnotes=a_notes, positions=strong)
+    b_at: list[int | None] = _sounding_index_walk(vnotes=b_notes, positions=strong)
+    return [(t, ia, ib) for t, ia, ib in zip(strong, a_at, b_at)
+            if ia is not None and ib is not None]
 
 
 def _is_arpeggiated(vnotes: list[Note], idx: int) -> bool:
@@ -152,16 +176,24 @@ def _is_arpeggiated(vnotes: list[Note], idx: int) -> bool:
     return leapt_in and leapt_out
 
 
-def _dissonance_justified(
-    vnotes: list[Note],
-    position: Fraction,
+def _justified_index(
+    vnotes: list[Note], idx: int, position: Fraction, metre: tuple[int, int],
 ) -> bool:
-    """True if this voice's note at *position* legitimises the dissonance.
+    """True if this voice's note at *idx*, the one sounding at *position*, legitimises the
+    dissonance.
 
     The treatment R015 tests for is a downward-step RESOLUTION (or a
     step-both-sides passing tone). Three legitimate shapes:
     - suspension: the note SUSTAINS into *position* (attacked earlier) and
-      resolves DOWNWARD by step to a contiguous successor;
+      resolves DOWNWARD by step to a contiguous successor BEFORE the next strong
+      beat. Bach's suspension resolves before the next accent in all 53 of the
+      inventions' and duetti's two-voice suspensions, and none of his held
+      dissonances is still sounding at the next strong beat (0 of 111,
+      `data/mined/{inventions,duetti}/held_dissonance.yaml`). Without the bound a
+      fourth held through BOTH strong beats of a bar was justified by a step three
+      beats later (the certified pair `prize_C_11_00`, refused by blind Bob,
+      2026-09-23). The destination is NOT gated: 6 of Bach's 53 land on another
+      dissonance (a chain);
     - appoggiatura / accented resolving dissonance: the note ATTACKS at
       *position* and resolves DOWN by step to a contiguous successor,
       whatever its approach. This is the figure the former rule missed --
@@ -179,12 +211,6 @@ def _dissonance_justified(
     whose upper member leaps away), is still unjustified -- the falsifying
     cases the checker keeps rejecting.
     """
-    idx: int | None = _note_index_at(vnotes=vnotes, position=position)
-    return idx is not None and _justified_index(vnotes=vnotes, idx=idx, position=position)
-
-
-def _justified_index(vnotes: list[Note], idx: int, position: Fraction) -> bool:
-    """`_dissonance_justified` for the note at *idx*, the one sounding at *position*."""
     cur: Note = vnotes[idx]
     nxt: Note | None = vnotes[idx + 1] if idx + 1 < len(vnotes) else None
     contiguous_next: bool = (
@@ -195,8 +221,8 @@ def _justified_index(vnotes: list[Note], idx: int, position: Fraction) -> bool:
 
     resolves_down_by_step: bool = 0 < (cur.pitch - nxt.pitch) <= PIECE_STEP_MAX_SEMITONES
     if cur.onset < position:
-        # Suspension: sustained in, must resolve down by step, no exception.
-        return resolves_down_by_step
+        # Suspension: sustained in, must resolve down by step before the next accent.
+        return resolves_down_by_step and nxt.onset < next_strong_beat_onset(position, metre)
 
     # Attacked here. A downward step resolves it (appoggiatura / accented
     # dissonance); otherwise it is only an accented passing/neighbour tone

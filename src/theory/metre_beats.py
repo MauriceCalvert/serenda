@@ -31,7 +31,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 
-from theory.metre import bar_length, beat_length
+from theory.metre import bar_length, beat_length, is_strong_beat_onset
 
 
 def beat_onsets_in_range(*, start: Fraction, end: Fraction, metre: tuple[int, int]) -> list[Fraction]:
@@ -53,3 +53,19 @@ def is_beat_onset(*, onset: Fraction, metre: tuple[int, int]) -> bool:
     beat of *metre* -- exactly the onsets `beat_onsets_in_range` yields. No bar-relative step is
     needed: every bar is a whole number of beats, so a beat of the piece is a beat of its bar."""
     return onset % beat_length(metre=metre) == 0
+
+
+def next_strong_beat_onset(onset: Fraction, metre: tuple[int, int]) -> Fraction:
+    """The first metrical strong beat strictly AFTER *onset*: the accent by which a dissonance
+    held into a strong beat must be gone -- a suspension resolves before the next accent, which
+    Bach does in all 53 of the inventions' and duetti's two-voice suspensions
+    (`data/mined/{inventions,duetti}/held_dissonance.yaml`).
+
+    Read off `is_strong_beat_onset`, the one statement of where the accents fall, walking the
+    metre's own beat unit, so a compound or odd bar answers exactly as that predicate does.
+    Every downbeat is strong, so the walk ends within one bar."""
+    unit: Fraction = Fraction(1, metre[1])
+    t: Fraction = (onset // unit + 1) * unit
+    while not is_strong_beat_onset(t, metre):
+        t += unit
+    return t

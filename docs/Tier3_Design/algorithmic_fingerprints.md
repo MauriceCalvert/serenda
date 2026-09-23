@@ -2233,16 +2233,31 @@ duetto's and sinfonia's length draw (its series answered by §5.1 item 8), and *
   fatal) and never asks how it is approached or left. (2) `prize_C_11_00`, the 2-bar frame's top
   prize, is refused in 7 of 9 sections from its own pairing: in its second bar NEITHER voice
   strikes beat 1 or 3, and what sounds across both is a fourth (E5 over a B2 held for a bar), which
-  every exchange then inverts into a fifth (@15), a seventh (@10) or a ninth (@12). The pair's
-  solver judges strong CELLS, held notes included (`counterpoint.law_dissonance`), so why it admits
-  this fourth is NOT yet traced; the stretto certifier would not see it at all, its check points
-  being attack onsets only (`subject_checker_voices.find_common_offsets`). (3) `prize_Am_15_193`'s exchanges at the 10th and 12th are
+  every exchange then inverts into a fifth (@15), a seventh (@10) or a ninth (@12). **Traced and
+  fixed (2026-09-23):** the pair's solver judges strong CELLS, held notes included
+  (`counterpoint.law_dissonance`), and admitted the fourth as a SUSPENSION because the bass B2
+  falls a step to A2 -- at beat 4, three beats later, onto another fourth (D5/A2). The rule never
+  asked WHEN. Bach does: of his 111 dissonances held into a strong beat in the two-voice inventions
+  and duetti none survives to the next strong beat, and all 53 suspensions resolve before it
+  (`data/mined/{inventions,duetti}/held_dissonance.yaml`, `tools/mine_held_dissonance.py`); 6 of the
+  53 land on another dissonance, so the destination stays ungated. The solver law, the checker's
+  R015 and the stretto certifier's suspension admission now bound a suspension by the next strong
+  beat, and R015 judges every strong beat both voices sound -- it read attack offsets only, and the
+  bar-long B2 here was a checker 'pedal' besides. The six frames are re-swept under it. The stretto
+  certifier now judges those accents too (`subject_dcp_stretto_points.held_accent_rejects`: a strong
+  beat neither voice strikes must sound an invertible consonance or an admitted suspension); it
+  read attack onsets only, and re-ranking the committed 1-bar frame under it cuts the prizes 382 ->
+  305 (the suspension bound alone: -> 379). Bob's other stretto complaint, the mirror stretto's
+  ninth leapt into and out of at beat 3.5, is NOT a rule: Bach strikes a weak-beat dissonance against
+  a held note and leaves it by leap as it came in 4.6% of the inventions' readable cases and 13.3%
+  of the duetti's (`data/mined/{inventions,duetti}/weak_beat_leaps.yaml`), so costing it as passing
+  matches him; what Bob heard there is harmonic ('two chords at once').
+  (3) `prize_Am_15_193`'s exchanges at the 10th and 12th are
   refused too (an unprepared seventh struck on the downbeat; delayed parallel octaves). These are
   W7 §4's criteria question, now with ear evidence rather than a tally: see *Still owed* below.
-- **Still owed (W7):** the faults Bob named on the refreshed demos (above: the held strong-beat
-  fourth the pair solver admits for a reason not yet traced, the stretto certifier's onset-only
-  check points, and the weak-beat dissonance it admits without asking how it is approached or
-  left) -- a change to the legal set, so a re-sweep of every frame and a re-ranking by Bob; option 2 (the rung per length); the duetto/sinfonia length draw (§5.1 item 8
+- **Still owed (W7):** the faults Bob named on the refreshed demos are answered (above: the
+  suspension bound, the unstruck accent judged by R015 and by the stretto certifier, the weak-beat
+  leap measured and not a rule) and the six frames re-swept under them. Also owed: option 2 (the rung per length); the duetto/sinfonia length draw (§5.1 item 8
   answers the series); *Owed next* (2) and (3); the imported library under
   `data/counterpoint/imported/` was certified 2026-09-20 and is not re-certified by a frame sweep.
   (Whether the invention's CLOSE owes a stretto is DECIDED, no -- §5.1 item 7.)

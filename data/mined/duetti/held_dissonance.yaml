@@ -1,0 +1,65 @@
+# data/mined/duetti/held_dissonance.yaml
+# A dissonance HELD into a strong beat (one voice attacked before the beat):
+# does Bach keep it to the NEXT strong beat (`spans`: the same two notes still
+# sounding, nothing struck between), and what does a SUSPENSION's falling step
+# land on against the other voice (`landing`), and when (`late`: at or after
+# the next strong beat; `delays`: beat to step, in whole notes)?
+# Census: src/analysis/harmony/held_dissonance.py. For W7 (the suspension rule).
+# Regenerable:
+#   python tools/mine_held_dissonance.py --db <canonical.db> --slice duetti
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-21T16:14:30, load@2.0.0@2026-09-21T16:14:30, pin@2.0.0@2026-09-21T16:14:30, quantise@2.0.0@2026-09-21T16:14:30, select@2.0.0@2026-09-21T16:14:30]
+population:
+  slice: duetti
+  works_in_slice: 4
+  measured: 4
+  skipped: 0
+  voices: 2
+caveats:
+  - "TWO-ACTUATOR movements only, read as `mine_strong_beat_dissonance` reads them."
+  - "`duration` is the stored inter-onset interval, truncated where a gate is held: a truncated note reads as struck rather than held, so `held` and `spans` are LOWER bounds, and a truncated suspension is not counted as one."
+  - "A suspension is counted once per SUSPENDING voice: a beat where both held notes fall a step counts twice in `suspensions`, once in `held`."
+skipped: []
+totals:
+  held: 62
+  spans: 0
+  suspensions: 32
+  landing: {consonant: 29, dissonant: 1, open: 2}
+  late: 0
+  delays: {"1/16": 6, "1/8": 12, "1/4": 14}
+  spanning_works: []
+per_work:
+  BWV 802:
+    metre: [3, 4]
+    held: 8
+    spans: 0
+    suspensions: 2
+    landing: {consonant: 2, dissonant: 0, open: 0}
+    late: 0
+    delays: {"1/16": 2}
+  BWV 803:
+    metre: [2, 4]
+    held: 6
+    spans: 0
+    suspensions: 6
+    landing: {consonant: 6, dissonant: 0, open: 0}
+    late: 0
+    delays: {"1/16": 2, "1/8": 4}
+  BWV 804:
+    metre: [12, 8]
+    held: 17
+    spans: 0
+    suspensions: 4
+    landing: {consonant: 1, dissonant: 1, open: 2}
+    late: 0
+    delays: {"1/16": 2, "1/8": 2}
+  BWV 805:
+    metre: [2, 2]
+    held: 31
+    spans: 0
+    suspensions: 20
+    landing: {consonant: 20, dissonant: 0, open: 0}
+    late: 0
+    delays: {"1/8": 6, "1/4": 14}

@@ -209,14 +209,14 @@ def check_the_gate_admits_a_prepared_seven_six_and_its_inversion_only() -> None:
     held = _sus([_ev(F(0), F(1, 2), 1, 72), _ev(F(1, 2), F(1), 7, 71)], [35, 34])
     struck = _sus([_ev(F(0), F(1, 4), 1, 48), _ev(F(1, 4), F(1, 2), 2, 50)], [21, 22])
     assert admits_suspension(
-        leader=held, follower=struck, onset=F(1, 4), interval_st=10), (
+        leader=held, follower=struck, onset=F(1, 4), interval_st=10, resolve_by=F(1)), (
         "a prepared 7-6 held by the upper voice IS the figure the ruling admits")
     # the same figure seen from the other side: the LOWER voice holds D3 and resolves to C3
     # under an upper voice that strikes a major second above it -- class 2, the 2-3.
     low_held = _sus([_ev(F(0), F(1, 2), 2, 50), _ev(F(1, 2), F(1), 1, 48)], [22, 21])
     high_struck = _sus([_ev(F(0), F(1, 4), 1, 62), _ev(F(1, 4), F(1, 2), 2, 52)], [29, 23])
     assert admits_suspension(
-        leader=high_struck, follower=low_held, onset=F(1, 4), interval_st=2), (
+        leader=high_struck, follower=low_held, onset=F(1, 4), interval_st=2, resolve_by=F(1)), (
         "the 2-3 is the 7-6 inverted, and is admitted with it")
 
     # REFUSED 1 -- correction 1: a bare perfect fifth or fourth is not a suspendable
@@ -226,7 +226,7 @@ def check_the_gate_admits_a_prepared_seven_six_and_its_inversion_only() -> None:
     for midi, klass in ((53, 7), (55, 5)):
         perfect = _sus([_ev(F(0), F(1, 4), 1, 48), _ev(F(1, 4), F(1, 2), 4, midi)], [21, 24])
         assert not admits_suspension(
-            leader=held, follower=perfect, onset=F(1, 4), interval_st=klass), (
+            leader=held, follower=perfect, onset=F(1, 4), interval_st=klass, resolve_by=F(1)), (
             f"class {klass} is a perfect interval, not a suspension, however it is held")
 
     # REFUSED 2 -- correction 3: the wrong voice holds it. Class 1/2 asks the LOWER voice and
@@ -234,18 +234,18 @@ def check_the_gate_admits_a_prepared_seven_six_and_its_inversion_only() -> None:
     # dissonance instead of resolving it.
     ninth = _sus([_ev(F(0), F(1, 4), 1, 48), _ev(F(1, 4), F(1, 2), 7, 59)], [21, 27])
     assert not admits_suspension(
-        leader=held, follower=ninth, onset=F(1, 4), interval_st=1), (
+        leader=held, follower=ninth, onset=F(1, 4), interval_st=1, resolve_by=F(1)), (
         "a 9-8 is the upper voice holding class 1/2; that face is NOT admitted")
     assert not admits_suspension(
         leader=_sus([_ev(F(0), F(1, 4), 1, 72), _ev(F(1, 4), F(1, 2), 1, 72)], [35, 35]),
-        follower=low_held, onset=F(1, 4), interval_st=10), (
+        follower=low_held, onset=F(1, 4), interval_st=10, resolve_by=F(1)), (
         "a seventh the LOWER voice abandons downward resolves nothing")
 
     # REFUSED 3 -- correction 4: the held note was itself a dissonance when it was struck, so
     # nothing prepared it. Same sustain, same downward step, no preparation.
     unprepared = _sus([_ev(F(0), F(1, 4), 2, 50), _ev(F(1, 4), F(1, 2), 2, 50)], [22, 22])
     assert not admits_suspension(
-        leader=held, follower=unprepared, onset=F(1, 4), interval_st=10), (
+        leader=held, follower=unprepared, onset=F(1, 4), interval_st=10, resolve_by=F(1)), (
         "a dissonance struck as a dissonance is an appoggiatura, not a suspension")
 
     # REFUSED 4 -- the ruling's own boundary: a SUSTAIN that resolves anywhere but one
@@ -256,17 +256,24 @@ def check_the_gate_admits_a_prepared_seven_six_and_its_inversion_only() -> None:
     ):
         assert not admits_suspension(
             leader=_sus([_ev(F(0), F(1, 2), 1, 72), _ev(F(1, 2), F(1), 2, 74)], positions),
-            follower=struck, onset=F(1, 4), interval_st=10), why
+            follower=struck, onset=F(1, 4), interval_st=10, resolve_by=F(1)), why
     assert not admits_suspension(
         leader=_sus([_ev(F(0), F(1), 1, 72)], [35]),
-        follower=struck, onset=F(1, 4), interval_st=10), (
+        follower=struck, onset=F(1, 4), interval_st=10, resolve_by=F(1)), (
         "the line's last note has no contiguous successor to resolve to")
     # and a note STRUCK at the check point is an appoggiatura, whatever it resolves to.
     assert not admits_suspension(
         leader=_sus([_ev(F(0), F(1, 4), 1, 72), _ev(F(1, 4), F(1, 2), 1, 72),
                      _ev(F(1, 2), F(1), 7, 71)], [35, 35, 34]),
-        follower=struck, onset=F(1, 4), interval_st=10), (
+        follower=struck, onset=F(1, 4), interval_st=10, resolve_by=F(1)), (
         "a fresh strike is not a sustain, so it is not a suspension")
+
+    # REFUSED 5 -- W7: the resolution comes too LATE. The same prepared 7-6, but the next
+    # strong beat falls where the upper voice only then steps down: a dissonance held until
+    # the next accent is not a suspension (Bach: 0 of 53 two-voice suspensions).
+    assert not admits_suspension(
+        leader=held, follower=struck, onset=F(1, 4), interval_st=10, resolve_by=F(1, 2)), (
+        "a resolution struck AT the next strong beat is late; the figure must resolve before it")
 
 
 def check_a_suspension_makes_the_offset_viable_end_to_end() -> None:
@@ -317,8 +324,30 @@ def check_a_note_struck_at_the_point_is_no_suspension_even_when_it_is_consonant(
     partner = _sus([_ev(F(0), F(1), 1, 48)], [21])
     struck = _sus([_ev(F(0), F(1, 4), 1, 72), _ev(F(1, 4), F(1, 2), 1, 72),
                    _ev(F(1, 2), F(1), 7, 71)], [35, 35, 34])
-    assert not _is_suspension(voice=struck, other=partner, onset=F(1, 4)), (
+    assert not _is_suspension(voice=struck, other=partner, onset=F(1, 4), resolve_by=F(1)), (
         "a note attacked AT the point is an appoggiatura however consonant its attack was")
     held = _sus([_ev(F(0), F(1, 2), 1, 72), _ev(F(1, 2), F(1), 7, 71)], [35, 34])
-    assert _is_suspension(voice=held, other=partner, onset=F(1, 4)), (
+    assert _is_suspension(voice=held, other=partner, onset=F(1, 4), resolve_by=F(1)), (
         "held over from a consonance and resolving down a step, it is the figure")
+
+
+def check_a_stretto_judges_the_accent_neither_voice_strikes() -> None:
+    """W7: the check points are ATTACK onsets, so a vertical both voices HOLD across a strong
+    beat was never judged. MUST-REJECT: both lines strike on beat 2 and hold through beat 3 on a
+    seventh (C5 over D4) that nothing prepared. The same hold on a sixth (C5 over E4) passes, and
+    so does an offset with no unstruck accent at all."""
+    from fractions import Fraction as F
+    from subject_generator.subject_dcp_stretto_points import held_accent_rejects
+
+    def line(first_midi: int, held_midi: int) -> object:
+        return _sus([_ev(F(0), F(1, 4), 1, first_midi), _ev(F(1, 4), F(3, 4), 2, held_midi),
+                     _ev(F(3, 4), F(1), 1, first_midi)], [0, 1, 0])
+
+    upper = line(74, 72)
+    assert held_accent_rejects(leader=upper, follower=line(60, 62), metre=(4, 4)), (
+        "a seventh held by both voices across beat 3 is an unjudged strong-beat dissonance")
+    assert not held_accent_rejects(leader=upper, follower=line(60, 64), metre=(4, 4)), (
+        "a sixth held across beat 3 is an invertible consonance")
+    struck = _sus([_ev(F(k, 4), F(k + 1, 4), 1, 60) for k in range(4)], [0, 0, 0, 0])
+    assert not held_accent_rejects(leader=upper, follower=struck, metre=(4, 4)), (
+        "beat 3 is struck by the follower, so the attack-point gate owns it")

@@ -35,32 +35,33 @@ invariant, which is why the line is realised and not re-derived.
 from dataclasses import dataclass
 from fractions import Fraction
 
-from common.domain import IntervalPoint, VoiceEvent
-from theory.metre import is_strong_beat_onset
+from common.domain import VoiceEvent
 from subject_generator.subject_checker_pitch import diatonic_positions
 from subject_generator.subject_checker_lockstep import (
     checkpoint_positions,
     has_diatonic_lockstep,
 )
-from subject_generator.subject_checker_suspension import (
-    SuspensionVoice,
-    admits_suspension,
-)
+from subject_generator.subject_checker_suspension import SuspensionVoice
 from subject_generator.subject_checker_voices import (
     CHECKER_CS_REGISTER,
     CHECKER_LEAD_REGISTER,
-    INVERTIBLE_CONSONANCE_ST,
     build_voice_events,
     compute_interval_sequence,
     detect_parallel_faults,
     find_common_offsets,
 )
+# The per-point verdicts live beside this module (M008); re-exported, since the probe and the
+# tests read them here.
+from subject_generator.subject_dcp_stretto_points import (  # noqa: F401
+    WEAK_CONSONANCE_ST,
+    _SEMITONE_COST,
+    _SEMITONE_ST,
+    _TRITONE_ST,
+    _check_verdict,
+    _tally_points,
+    held_accent_rejects,
+)
 
-# Consonant on a WEAK beat (counted toward quality): the full set incl. P4/P5.
-WEAK_CONSONANCE_ST: frozenset[int] = frozenset({0, 3, 4, 5, 7, 8, 9})
-_TRITONE_ST: int = 6
-_SEMITONE_ST: frozenset[int] = frozenset({1, 11})  # m2 / M7
-_SEMITONE_COST: int = 4
 # Quality floor: below this fraction of consonant check-points the offset is not
 # a viable stretto (andante STRETTO_MIN_QUALITY).
 STRETTO_MIN_QUALITY: Fraction = Fraction(3, 5)
@@ -125,60 +126,6 @@ def _follower_onsets_aligned(
         if ev.end > nxt:
             return False
     return True
-
-
-def _check_verdict(
-    *, is_strong: bool, interval_st: int, suspended: bool,
-) -> tuple[bool, int, int]:
-    """Classify one overlap check-point by its interval class (semitones mod 12):
-    ``(is_reject, consonant_delta, cost_delta)``. Flat guard clauses, not an
-    if/elif dispatch (A001). A strong beat admits only the invertible consonances;
-    a weak beat rejects only the tritone and costs a passing dissonance.
-
-    *suspended* is the caller's verdict that this strong-beat dissonance is a prepared
-    suspension (`subject_checker_suspension.admits_suspension`, #0511). It does not make
-    the vertical consonant -- it lets the figure be COSTED on the weak branch, the same
-    treatment the same dissonance gets one beat later, instead of rejecting the offset."""
-    if is_strong and interval_st in INVERTIBLE_CONSONANCE_ST:
-        return False, 1, 0
-    if is_strong and not suspended:
-        return True, 0, 0
-    if interval_st == _TRITONE_ST:
-        return True, 0, 0
-    if interval_st in _SEMITONE_ST:
-        return False, 0, _SEMITONE_COST
-    if interval_st in WEAK_CONSONANCE_ST:
-        return False, 1, 0
-    return False, 0, 1
-
-
-def _tally_points(
-    *, points: list[IntervalPoint], metre: tuple[int, int],
-    leader: SuspensionVoice, follower: SuspensionVoice,
-) -> tuple[bool, int, int]:
-    """Walk the overlap's check points: ``(rejected, consonant_count, dissonance_cost)``.
-
-    The suspension question is asked only where it can change the answer -- a strong beat
-    whose class is not an invertible consonance, i.e. exactly the points the gate would
-    otherwise reject the whole offset on."""
-    consonant: int = 0
-    cost: int = 0
-    for p in points:
-        interval_class: int = p.interval_st % 12
-        strong: bool = is_strong_beat_onset(p.onset, metre)
-        dissonant: bool = strong and interval_class not in INVERTIBLE_CONSONANCE_ST
-        rejected, cons_delta, cost_delta = _check_verdict(
-            is_strong=strong,
-            interval_st=interval_class,
-            suspended=dissonant and admits_suspension(
-                leader=leader, follower=follower,
-                onset=p.onset, interval_st=interval_class),
-        )
-        if rejected:
-            return True, 0, 0
-        consonant += cons_delta
-        cost += cost_delta
-    return False, consonant, cost
 
 
 def evaluate_stretto_offset(
@@ -262,12 +209,11 @@ def evaluate_stretto_offset(
             events=events_follower, common_offsets=common, positions=positions_follower),
     ):
         return reject
+    leader_line = SuspensionVoice(events=events_leader, positions=positions_leader)
+    follower_line = SuspensionVoice(events=events_follower, positions=positions_follower)
     rejected, consonant, cost = _tally_points(
-        points=points, metre=metre,
-        leader=SuspensionVoice(events=events_leader, positions=positions_leader),
-        follower=SuspensionVoice(events=events_follower, positions=positions_follower),
-    )
-    if rejected:
+        points=points, metre=metre, leader=leader_line, follower=follower_line)
+    if rejected or held_accent_rejects(leader=leader_line, follower=follower_line, metre=metre):
         return reject
     total: int = len(points)
     quality: Fraction = Fraction(consonant, total)

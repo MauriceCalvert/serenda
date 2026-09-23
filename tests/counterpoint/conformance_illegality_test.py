@@ -8,6 +8,7 @@ the model is infeasible -- the solver's feasible set excludes it.
 
 from fractions import Fraction
 
+from counterpoint.duration_window import DurationWindow
 from tests.counterpoint.support import (
     build, cells_from_notes, feasible, make_frame, pin_realised, tonic_slot,
 )
@@ -100,3 +101,35 @@ def check_cross_voice_seventh_false_relation_is_refused() -> None:
     #    A  G#  A  B   over   F  G  F  E   -- G#/G collide on beat 2, both approached/left by step
     _pin(gm, [69, 68, 69, 71], [65, 67, 65, 64])
     assert not feasible(gm)
+
+
+# W7: a suspension resolves BEFORE the next strong beat. Bach does in all 53 of the inventions'
+# and duetti's two-voice suspensions (data/mined/*/held_dissonance.yaml). The complex solve's
+# countersubject window admits notes up to a whole bar (solve_complex.cs_window), which is where
+# the bound bites: without it a fourth was held through both strong beats of a bar and 'resolved'
+# three beats later (the committed pair prize_C_11_00, refused by blind Bob 2026-09-23).
+_LONG = DurationWindow(longest=Fraction(1), ratiospan=Fraction(1, 16))
+
+
+def _held_seventh(late: bool):
+    """C5 struck on beat 2 over E4 (a sixth -- prepared), HELD into beat 3 where the lower voice
+    strikes D4 (a seventh); C5 falls to B4 on beat 4 (timely) or only on the next downbeat
+    (late). Everything else is consonant, stepwise or contrary, so only the bound decides."""
+    frame = make_frame(metre=(4, 4), n_bars=2, window=_LONG, ranges={0: (60, 84), 1: (48, 72)})
+    gm = build(frame)
+    q, h = Fraction(1, 4), Fraction(1, 2)
+    up_dur, up = (([q, Fraction(3, 4), h, h], [76, 72, 71, 76]) if late
+                  else ([q, h, q, h, h], [76, 72, 71, 72, 76]))
+    pin_realised(gm, 0, cells_from_notes(up_dur, up, gm.geom.unit, gm.n_cells))
+    lo_dur, lo = [q, q, q, q, h, h], [60, 64, 62, 55, 64, 60]
+    pin_realised(gm, 1, cells_from_notes(lo_dur, lo, gm.geom.unit, gm.n_cells))
+    return gm
+
+
+def check_a_suspension_resolved_before_the_next_accent_is_legal() -> None:
+    assert feasible(_held_seventh(late=False)), "a 7-6 resolved on beat 4 is a suspension"
+
+
+def check_a_suspension_held_to_the_next_accent_is_refused() -> None:
+    """MUST-REJECT: the same seventh, its step down struck only ON the next downbeat."""
+    assert not feasible(_held_seventh(late=True))
