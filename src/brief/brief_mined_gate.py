@@ -34,14 +34,13 @@ declaration already exists would create two ways to say the same thing.
 """
 from __future__ import annotations
 
+from common.constants import REALIZER_VM
 from device_schedule.device_schedule_grammar_attribution import (
     GRAMMARS_DIR,
     describes,
     overlay_path,
     read_attribution,
 )
-
-_VM: str = "vm"
 
 
 def assert_mined_or_borrowed(*, genre: str, occasion: str, schedule_type: str, realizer: str,
@@ -54,7 +53,7 @@ def assert_mined_or_borrowed(*, genre: str, occasion: str, schedule_type: str, r
     Raises `ValueError` -- a configuration error the operator fixes in a genre file, not an
     assert about internal state. Silent on every legacy-routed genre.
     """
-    if realizer != _VM:
+    if realizer != REALIZER_VM:
         return
     if borrow_mine:
         return                      # a declared borrow; recorded in the trace and the header

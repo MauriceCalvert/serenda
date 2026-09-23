@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 
-from common.domain import FormalPlan, Note, ResolvedBrief
+from common.domain import FormalPlan, ResolvedBrief
 from composition_model.device_schedule_geometry import (
     grammar_for,
     key_journey,
@@ -24,15 +24,6 @@ from composition_model.device_schedule_break import planned_break
 from composition_model.device_schedule_spine import has_journey_spine, spine_required_boundaries
 from device_schedule import device_schedule_plan_tree as plan_tree
 from tracer import Tracer
-
-
-def voice_counts(*, notes: list[Note], voice_count: int) -> tuple[int, ...]:
-    """Per-voice note counts for the trace's realise leaf (index == voice)."""
-    counts = [0] * voice_count
-    for n in notes:
-        if 0 <= n.voice < voice_count:
-            counts[n.voice] += 1
-    return tuple(counts)
 
 
 def emit_plan_tree(

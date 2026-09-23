@@ -708,7 +708,9 @@ settled in writing first, because three of them are not discoverable by composin
 **D1 · The model keeps its PLAN and moves its RENDER seam onto the VM.** `render_figuration` and
 the budget figure family are NOT restored — that would put two figure engines back and undo T10
 (A002: the VM is the one figure engine). `render_model_body` builds a `ResolvedPlan` from its own
-frozen figurations and calls `realize_span` per span. Nothing else about the phase bank moves. This
+frozen figurations and calls `realize_span` per span (since 2026-09-23, prelude_voices.md S1.0 C1,
+through the span-render loop it shares with device_schedule, `realizer.span_render_loop`; no note
+moved). Nothing else about the phase bank moves. This
 is what "T9 claims the body" was always meant to be, arriving on a Form that was already shaped for
 it: the arch's spun phases are `spun_gesture`, which `vm_figure_bars` claims as `state_subject` and
 `realize_spun_delegate` renders through the untouched spun stack (D2), and its pedal phases are the
@@ -735,7 +737,8 @@ switch and become the genre's *declaration* of which figure engine composes its 
 declaration is what arms the refusal at brief resolution, and it is the only thing that does. A
 Form that reaches the VM and does not declare it is precisely the silent state #0292 exists to
 forbid. So `prelude_arch` declares `realizer: vm`, and asserts it at its own render seam with the
-same message shape `render_one_span` uses.
+same message shape `render_one_span` uses. (Since 2026-09-23, prelude_voices.md S1.0 C1, both Forms
+reach the one assert in `device_schedule_vm_route.resolved_plan`, and `render_one_span` is gone.)
 
 **D3 · The gate compares the wrong half of the triple, and `prelude_arch` is the first case that
 exposes it.** `assert_mined_or_borrowed` tests `attribution.genre == brief.genre` — but

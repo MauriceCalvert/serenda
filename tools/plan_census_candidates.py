@@ -16,16 +16,17 @@ S1.5a  A spun span (one carrying a `spun_cell`) starting at bar s is INSIDE A TE
 S1.5b  A span with no `spun_cell` whose bar start-1 is spun: the first pedal bar after a spun span. Its
        `holder_class` is the companion the render draws for that bar, exactly as `realize_span._realize_bar`
        draws it -- the span's pinned `companion`, else `draw_companion` at the span's Locus, ordinal 0 -- over
-       the VM `ResolvedPlan` the model's own render builds (device_schedule's `resolved_plan`, prelude_arch's
-       `_resolved_plan`). prelude_arch's GATHER entry bar is such a bar, so the rule lists it; no phase is
-       named here.
+       the VM `ResolvedPlan` the model's own render builds (`device_schedule_vm_route.resolved_plan`, which both
+       Forms' render reaches since S1.0 C1). prelude_arch's GATHER entry bar is such a bar, so the rule lists it;
+       no phase is named here.
 
 One Item writes both lists: every row carries `kind` (s1_5a | s1_5b), the artefact's rows ARE the two lists, and
 `summarise` counts them. A plan the engine refused composes nothing, so it has no candidates ([]).
 
-PRIVATE CROSS-MODULE READS, into src/ this S0 stage may not edit (promotion owed, with the exact site):
-`realizer.realize_span._build_span_ctx` (the span's Locus, built as the render builds it, never restated) and
-`composition_model.prelude_arch.PreludeArchModel._resolved_plan` (the arch's own VM plan).
+PRIVATE CROSS-MODULE READ, into src/ this S0 stage may not edit (promotion owed, with the exact site):
+`realizer.realize_span._build_span_ctx` (the span's Locus, built as the render builds it, never restated). The
+arch's own `_resolved_plan`, the second such read, was retired by S1.0 C1: both Forms now render through the one
+public `resolved_plan`.
 """
 from __future__ import annotations
 
@@ -52,11 +53,11 @@ KINDS = (KIND_A, KIND_B)
 # (cause token, the FigurationSpec field whose change it names), in the order a row lists them.
 CAUSES = (("key_seam", "from_key"), ("develop", "spun_develop"), ("cell", "spun_cell"), ("family", "figure_family"))
 BLOCK_SEAM = "block_seam"      # no listed field changed: the seam is the tiling's (a spine sub-block or device seam)
-Route = Callable[[CompositionModel, ResolvedBrief, FormalPlan], "ResolvedPlan | None"]
+Route = Callable[[CompositionModel, ResolvedBrief, FormalPlan], ResolvedPlan]
 # The VM plan each span-tiled Form's render builds, keyed by the model's exact type (no genre literal).
 ROUTES: dict[type, Route] = {
     DeviceScheduleModel: lambda model, brief, plan: resolved_plan(brief=brief, plan=plan),
-    PreludeArchModel: lambda model, brief, plan: model._resolved_plan(brief=brief, plan=plan),
+    PreludeArchModel: lambda model, brief, plan: resolved_plan(brief=brief, plan=plan),
 }
 
 
@@ -100,7 +101,7 @@ def holder_rows(*, pairs: Sequence[tuple[FigurationSpec, FigurationSpec]], resol
         recipe = resolved.span_recipes.get(spec.start_bar)
         assert recipe is not None, (
             f"plan_census_candidates: the pedal span at bar {spec.start_bar} (figure_family {spec.figure_family!r}) "
-            f"has no SpanRecipe in the resolved VM plan, so its render refuses it (render_one_span) -- fix the plan")
+            f"has no SpanRecipe in the resolved VM plan, so its render refuses it (span_render_loop.render_spans) -- fix the plan")
         assert recipe.figure_bars[0] != STATE_SUBJECT, (
             f"plan_census_candidates: the span at bar {spec.start_bar} carries no spun cell, yet its recipe delegates "
             f"it to the spun engine ({STATE_SUBJECT}), which asserts the cell -- a planner fault, not a pedal span")
@@ -118,11 +119,7 @@ def route_of(*, model: CompositionModel | None, brief: ResolvedBrief, plan: Form
     assert route is not None and model is not None, (
         f"plan_census_candidates: {where} is a {type(model).__name__} plan with a pedal span after a spun one, and "
         f"no VM route resolves it here (known: {sorted(t.__name__ for t in ROUTES)})")
-    resolved = route(model, brief, plan)
-    assert resolved is not None, (
-        f"plan_census_candidates: {where} resolves no VM plan (brief.realizer {brief.realizer!r}), so its render "
-        f"refuses every span")
-    return resolved
+    return route(model, brief, plan)
 
 
 def measure(read: PlanRead) -> list[dict[str, object]]:

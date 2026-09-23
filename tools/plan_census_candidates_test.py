@@ -141,7 +141,8 @@ def check_a_pedal_on_a_form_with_no_vm_route_is_refused() -> None:
 
 
 def check_a_device_schedule_plan_off_the_vm_is_refused() -> None:
-    with pytest.raises(AssertionError, match="resolves no VM plan .*'legacy'"):
+    """The route is production's own `resolved_plan`, which refuses a brief off the VM itself (S1.0 C1)."""
+    with pytest.raises(AssertionError, match="composes only under `realizer: vm` .*'legacy'"):
         cand.measure(_read([_spun(1, 2), _pedal(3, 1)], model="device_schedule"))
 
 

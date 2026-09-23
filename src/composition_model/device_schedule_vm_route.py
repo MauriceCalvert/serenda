@@ -1,33 +1,26 @@
-"""The recipe-driven-realizer routing seam for the device-schedule model (recipe_driven_realizer.md S9).
+"""The recipe-driven-realizer routing seam for the spun-path Forms (recipe_driven_realizer.md S9).
 
-`render_body` renders each figuration span through the mined-grammar realizer (the VM). `brief.realizer`
-(the one big knob, D016) once chose between it and the legacy figure engine; T10 excised that engine
-(and `render_figuration` with it), so the route is VM-only and a brief without `realizer: vm` is
-refused at its first span (`render_one_span`). This module owns the route, and with it WHICH slice's
-mined figure overlay conditions the realised figures (`_overlay_path`), so the model stays small
-(M008): it builds the VM `ResolvedPlan` from the frozen figurations (a deterministic re-derivation, no
-new FigurationSpec field -- P4) and routes every span through `realize_span`, threading the seam carry
-(`realizer.spun_carry.SpunCarry`) so a span's opening is vetoed against its predecessor's close
-through the one parallel authority (L017).
+Every figuration span of `device_schedule` and `prelude_arch` renders through the mined-grammar
+realizer (the VM). `brief.realizer` (the one big knob, D016) once chose between it and the legacy
+figure engine; T10 excised that engine (and `render_figuration` with it), so the route is VM-only
+and a brief without `realizer: vm` is refused here (`resolved_plan`). This module owns the route,
+and with it WHICH slice's mined figure overlay conditions the realised figures (`_overlay_path`), so
+the models stay small (M008): it builds the VM `ResolvedPlan` from the frozen figurations (a
+deterministic re-derivation, no new FigurationSpec field -- P4). The spans themselves render in
+`realizer.span_render_loop`, which threads the seam carries through `realize_span`.
 """
 from __future__ import annotations
 
-from fractions import Fraction
 from pathlib import Path
 
-import yaml
-
-from common.domain import FigurationSpec, FormalPlan, Note, ResolvedBrief, Scoring
-from realizer.spun_carry import SpunCarry as SpunSeamCarry
+from common.constants import REALIZER_VM
+from common.domain import FormalPlan, ResolvedBrief
 from realizer.realize_plan import ResolvedPlan, build_resolved_plan
 from realizer.realize_recipe import MinedFigureRecipe
 from device_schedule.device_schedule_grammar_attribution import (
     describes, overlay_path, read_attribution,
 )
 from realizer.realize_recipe_load import load_recipes
-from realizer.realize_seam import SpanCarry
-from realizer.realize_span import realize_span
-from tracer import Tracer
 
 _GRAMMARS_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "grammars" / "device_schedule"
 _BASE_RECIPES_PATH: Path = _GRAMMARS_DIR / "base_recipes.yaml"
@@ -73,44 +66,23 @@ def _mined_recipes(*, schedule_type: str, occasion: str,
     return _MINED_RECIPES_CACHE[key]
 
 
-def resolved_plan(*, brief: ResolvedBrief, plan: FormalPlan) -> "ResolvedPlan | None":
-    """The VM ResolvedPlan when brief.realizer=='vm', else None -- which `render_one_span`
-    refuses, because the legacy engine a None once routed to is excised (T10)."""
-    if brief.realizer != "vm":
-        return None
+def resolved_plan(*, brief: ResolvedBrief, plan: FormalPlan) -> ResolvedPlan:
+    """The VM ResolvedPlan over *plan*'s frozen figurations.
+
+    `realizer: vm` is REQUIRED, and the requirement is not decorative (vm_migration.md S5.6b D2):
+    the budget figure engine is excised (T10), so the VM is the only engine a figuration span can
+    render through, and the declaration is what arms the unmined-genre refusal (#0292) at brief
+    resolution. A Form that reached the render without it would compose on whatever overlay
+    resolved, unasked."""
+    assert brief.realizer == REALIZER_VM, (
+        f"{brief.genre} composes only under `realizer: vm` (brief.realizer is {brief.realizer!r}). "
+        f"The budget figure engine is excised (T10), so the VM is the only figure engine a "
+        f"figuration span can render through -- and the declaration is what arms the #0292 "
+        f"refusal at brief resolution. Set `realizer: vm` in data/genres/{brief.genre}.yaml."
+    )
     return build_resolved_plan(
         figurations=tuple(plan.figurations),
         recipes=_mined_recipes(schedule_type=brief.schedule_type, occasion=brief.occasion,
                                borrowed=bool(brief.borrow_mine)),
         base_subdivision=brief.base_subdivision,
-    )
-
-
-def render_one_span(
-    *, fg: FigurationSpec, brief: ResolvedBrief, plan: FormalPlan, scoring: Scoring,
-    bar_length: Fraction, resolved: "ResolvedPlan | None", carry: SpanCarry,
-    spun_carry: SpunSeamCarry, tracer: Tracer,
-) -> tuple[list[Note], SpanCarry]:
-    """Render one span through the VM. The budget figure engine is excised (T10), so the route is
-    VM-ONLY: every figuration span is a pedal or spun family that `vm_figure_bars` claims, and a
-    span with no `SpanRecipe` is a REFUSAL, not a silent fall-through (S3.1) -- a device_schedule
-    genre composes only under `realizer: vm`.
-
-    ``spun_carry`` threads the previous span's closing notes per voice into `realize_span`, so a
-    spun span's opening bar is parallel-vetoed against its predecessor (finding 0177, L017)."""
-    assert resolved is not None, (
-        f"device_schedule span at bar {fg.start_bar} reached the render route with no resolved VM "
-        f"plan: the budget figure engine is excised (T10), so device_schedule composes only under "
-        f"realizer: vm (brief.realizer is {brief.realizer!r})."
-    )
-    span_recipe = resolved.span_recipes.get(fg.start_bar)
-    assert span_recipe is not None, (
-        f"device_schedule span at bar {fg.start_bar} (figure_family {fg.figure_family!r}) has no VM "
-        f"SpanRecipe: after the excision every figuration span must be VM-eligible. "
-        f"vm_figure_bars claims the pedal family and the spun families; a span outside them cannot "
-        f"render (the cadence close is a CadenceSpec, not a FigurationSpec, so it never reaches here)."
-    )
-    return realize_span(
-        spec=fg, resolved=resolved, scoring=scoring, bar_length=bar_length, metre=brief.metre,
-        harmonic_grid=plan.harmonic_grid, carry=carry, spun_carry=spun_carry, tracer=tracer,
     )

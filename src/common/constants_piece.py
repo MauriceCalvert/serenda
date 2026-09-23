@@ -436,3 +436,9 @@ PIECE_VALID_METRE_DENOMINATORS: frozenset[int] = frozenset({2, 4, 8})
 # compares Bach's notes to ours through it, and `realizer.spun_seat`'s #0404 chord-statement
 # screen, which must classify a candidate cell exactly as the corpus classified Bach.
 LEAP_OR_STEP_SEMITONES: int = 2
+
+# The brief's spelling of the VM realizer (`realizer: vm`, D016): since T10 excised the budget
+# figure engine it is the only engine a figuration span renders through. Two layers read it and
+# must agree (L017): the brief-time mined-overlay gate (`brief.brief_mined_gate`) and the render
+# route's refusal (`composition_model.device_schedule_vm_route.resolved_plan`).
+REALIZER_VM: str = "vm"

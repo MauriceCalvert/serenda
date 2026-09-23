@@ -25,9 +25,9 @@ from fractions import Fraction
 
 from checker.piece_checker import is_parallel_perfect_pair
 from composition_model.device_schedule_geometry import solo_bars
-from composition_model.device_schedule_solo import solo_figure_voice
 from driver import compose
 from gait.gait_walk_line import _first_legal_bass
+from realizer.span_render_loop import solo_figure_voice
 
 
 # ---------------------------------------------------------------------------

@@ -1,9 +1,9 @@
 """The `D.solo` block's CARRIER: which register plays the unaccompanied line (finding #0359).
 
-Split out of device_schedule_model, which sits exactly on the M008 cap (the same reason
-device_schedule_geometry was split out of it). ``solo_bars`` -- WHICH bars are solo -- stays in
-geometry beside the tiling it re-walks; this module owns only WHICH VOICE survives them, the
-question geometry never asked.
+Split out of device_schedule_model (M008), as device_schedule_geometry was. ``solo_bars`` --
+WHICH bars are solo -- stays in geometry beside the tiling it re-walks; this module owns only WHICH
+REGISTER carries them, the question geometry never asked. The render resolves that register to a
+voice index through the span's role (`realizer.span_render_loop.solo_figure_voice`).
 
 **Why a draw at all.** The engine could not state a bass solo in any genre at any seed, because
 two independent literals agreed by accident: `device_isa._spin` seated a plain state spin
@@ -23,9 +23,7 @@ from __future__ import annotations
 import random
 
 from common.constants_two_voice_texture import SOLO_LOWER_VOICE_PIECE_SHARE
-from common.domain import FigurationSpec, ResolvedBrief, Scoring
-from common.voice_layout import VoiceLayout, from_scoring
-from register.span_frame import span_roles
+from common.domain import ResolvedBrief
 
 # The solo carrier's own stream, distinct from the cell / develop / relief / peer draws so the
 # register choice varies per seed without perturbing any of them (A005).
@@ -39,14 +37,3 @@ def solo_lead_role(*, brief: ResolvedBrief) -> str:
     drawn: float = random.Random(brief.seed + _SOLO_LEAD_RNG_SALT).random()
     return "bass" if drawn < SOLO_LOWER_VOICE_PIECE_SHARE else "soprano"
 
-
-def solo_figure_voice(*, spec: FigurationSpec, scoring: Scoring) -> int:
-    """The voice INDEX that survives *spec*'s solo bars: the one carrying the FIGURE.
-
-    Read through ``span_roles`` rather than assumed, so it tracks the span's drawn ``lead_role``
-    instead of restating it. A bass-led span puts the figure on the layout's bass seat and this
-    returns that index; the retired literal ``0`` returned the register TOP, which is the WALK
-    there -- keeping it would strand the accompaniment alone (#0359, the #0344 collapse in a new
-    place)."""
-    layout: VoiceLayout = from_scoring(scoring=scoring)
-    return span_roles(spec=spec, layout=layout).fig_voice

@@ -20,8 +20,10 @@ ONE executor (this model); the TYPE is the loaded schedule grammar. This module 
 what each stage of the pipeline asks the model for -- and delegates the parts that are not the
 model's own decision: the walk/tiling/journey geometry every seam re-derives
 (device_schedule_geometry), the harmonic-necessity texture choice (device_schedule_texture), the
-seat draw (device_schedule_seat), the realizer route (device_schedule_vm_route) and the run's own
-explanation (device_schedule_tree). See docs/Tier3_Design/device_schedule_executor.md.
+seat draw (device_schedule_seat), the span stamps (device_schedule_stamps), the realizer route
+(device_schedule_vm_route), the span-render loop it shares with prelude_arch
+(realizer.span_render_loop) and the run's own explanation (device_schedule_tree). See
+docs/Tier3_Design/device_schedule_executor.md.
 """
 from __future__ import annotations
 
@@ -58,32 +60,24 @@ from composition_model.device_schedule_spine import (
 from composition_model.device_schedule_cells import draw_cell
 from composition_model.device_schedule_gather import apply_gather
 from composition_model.device_schedule_seat import seat_spun_cell
-from composition_model.device_schedule_solo import solo_figure_voice, solo_lead_role
+from composition_model.device_schedule_solo import solo_lead_role
 from composition_model.device_schedule_texture import auto_texture_sequences
-from composition_model.device_schedule_tree import emit_plan_tree, voice_counts
+from composition_model.device_schedule_tree import emit_plan_tree
 from device_schedule.device_schedule_device_isa import realise_device
 from planner.cadence_planner import plan_cadences
-from composition_model.device_schedule_break import plan_break, seam_bars
+from composition_model.device_schedule_break import plan_break
 from composition_model.device_schedule_climax import transform_block_cell
 from planner.develop_schedule import plan_develop_runs
-from planner.figure_register_trajectory import stamp_figure_register
 from planner.harmonic_grammar import TONIC_CLOSE
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.half_bar_clock import half_bar_clock
 from planner.phrase_plan import Phrase, plan_phrased_body
 from planner.key_planner import key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
-from planner.peer_rhythm_source import stamp_peer_grammar
 from planner.quality_source import quality_context
-from planner.relief_schedule import stamp_relief_bars
-from register.span_frame import handover_bars
-from composition_model.device_schedule_vm_route import render_one_span, resolved_plan
-from realizer.spun_carry import (
-    EMPTY_SPUN_CARRY,
-    SpunCarry as SpunSeamCarry,
-    next_spun_carry,
-)
-from realizer.realize_seam import SpanCarry, empty_carry
+from composition_model.device_schedule_stamps import stamp_spans
+from composition_model.device_schedule_vm_route import resolved_plan
+from realizer.span_render_loop import render_spans
 from rng import RngSource
 from tracer import NULL_TRACER, Tracer
 
@@ -346,32 +340,13 @@ class DeviceScheduleModel(CompositionModel):
             scoring=scoring, probe=probe, cell_rng_salt=_CELL_RNG_SALT,
             blocks=blocks, climax=climax, liquidation=liquidation,
         )
-        # The per-bar figure REGISTER trajectory (#0229/#0244): which OCTAVE each bar's figure
-        # sits in, decided here against the FINAL cell and the real grid. Last, because the seat
-        # window is a function of the cell's reach and the chord roots are the grid's. It also
-        # carries the develop opening lift, which used to be a +-12 inside the seat.
-        # WHICH bars the figure BREATHES on (P1a): drawn off the measured slice population and
-        # stamped on every span, replacing `spun_elaboration`'s authored `bar % 3` -- which ran
-        # six and a half times the corpus rate and sat in exact phase with the carrier swap's
-        # role period. It wraps the register stamp rather than following it as its own statement
-        # because this module sits exactly ON the M008 cap; both are one-job passes over the
-        # final span set, and the relief draw must see that set (the texture pass and the seat
-        # rewrite spans above, and the candidate bars are theirs).
-        # The moving peer's per-bar rhythm is drawn and stamped in the SAME wrapped pass (this
-        # module is on the M008 cap): a per-piece density off the mined population tilts the
-        # metre's slot rates, then each bar's peer slots are drawn stochastically (A005) and
-        # carried on every dialogue span, read by realizer.spun_peer -- replacing spun_peer's
-        # authored `_PEER_*` constants (peer_rhythm_grammar.md). No dialogue span -> untouched.
-        # The hand-over bars (#0333 Part 2) are a function of the span structure (lead_role +
-        # spun_cell), unchanged by the stamps below, so compute them from the pre-stamp figurations
-        # and carry them onto the peer grammar for the seam-approach gesture (span_frame.handover_bars).
-        handover: frozenset[int] = handover_bars(figurations=figurations, scoring=scoring)
-        figurations = stamp_peer_grammar(spans=stamp_relief_bars(spans=stamp_figure_register(
-            figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring,
-            metre=brief.metre, total_bars=total_bars,
-        ), rng=content_rng, harmonic_grid=harmonic_grid, metre=brief.metre),
-            seed=brief.seed, metre=brief.metre, total_bars=total_bars, handover=handover,
-            lift_bars=seam_bars(plan=break_plan, blocks=blocks))
+        # The hand-over, register, relief and peer stamps over the FINAL span set, in their one
+        # order (device_schedule_stamps): relief is content_rng's second consumer, after the
+        # phrased body above.
+        figurations = stamp_spans(
+            figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring, brief=brief,
+            total_bars=total_bars, content_rng=content_rng, break_plan=break_plan, blocks=blocks,
+        )
         # #0207 arc: apply the pre-cadence gather -- the chromatic 4 -> #4 -> 5 harmony over its grid
         # slots and the raised-#4 compass headroom on its span (device_schedule_gather.apply_gather).
         # LAST, so no stamp pass drops the headroom; a no-op off the gather (byte-identical elsewhere).
@@ -387,33 +362,13 @@ class DeviceScheduleModel(CompositionModel):
         self, *, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
         scoring: Scoring, bar_length: Fraction, tracer: Tracer,
     ) -> list[Note]:
-        solo = solo_bars(brief=brief, plan=plan)
-        resolved = resolved_plan(brief=brief, plan=plan)         # None unless realizer=="vm"
-        notes: list[Note] = []
-        counts: dict[int, tuple[int, ...]] = {}
-        carry: SpanCarry = empty_carry()
-        # The legacy route's seam context: the previous span's closing notes per VOICE, so the next
-        # spun span's opening bar is parallel-vetoed against what actually sounded (finding 0177).
-        # Taken AFTER the solo drop, so it carries the surface the checker will read.
-        spun: SpunSeamCarry = EMPTY_SPUN_CARRY
-        for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
-            span_notes, carry = render_one_span(
-                fg=fg, brief=brief, plan=plan, scoring=scoring, bar_length=bar_length,
-                resolved=resolved, carry=carry, spun_carry=spun, tracer=tracer,
-            )
-            if fg.start_bar in solo:                   # a solo device: keep the FIGURE alone
-                # The surviving line is the one carrying the FIGURE, whichever register that is
-                # -- `span_roles` resolves it from the span's lead_role (#0359). It was the
-                # literal voice 0, which agreed with the spec only because a plain state spin was
-                # itself hardcoded soprano-led: two literals that happened to match. Read the role
-                # and they cannot drift, and a bass-led solo keeps the figure instead of stranding
-                # the walk -- an unaccompanied ACCOMPANIMENT, the #0344 collapse in a new place.
-                span_notes = [n for n in span_notes
-                              if n.voice == solo_figure_voice(spec=fg, scoring=scoring)]
-            spun = next_spun_carry(notes=span_notes, spec=fg)
-            notes.extend(span_notes)
-            counts[fg.start_bar] = voice_counts(notes=span_notes, voice_count=plan.voice_count)
-            tracer.trace_render_span(spec=fg, notes=span_notes, plan=plan)
+        # The shared loop renders every span (realizer.span_render_loop); a solo device keeps
+        # its FIGURE alone on the bars `solo_bars` names, and the tally feeds the trace tree.
+        notes, counts = render_spans(
+            plan=plan, resolved=resolved_plan(brief=brief, plan=plan), scoring=scoring,
+            bar_length=bar_length, metre=brief.metre,
+            solo_bars=frozenset(solo_bars(brief=brief, plan=plan)), tracer=tracer,
+        )
         if _tracer.TRACE_ENABLED:                      # build the tree only when tracing (S13)
             emit_plan_tree(
                 brief=brief, plan=plan, counts=counts, bar_length=bar_length, tracer=tracer,

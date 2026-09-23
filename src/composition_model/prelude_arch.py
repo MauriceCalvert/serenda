@@ -22,8 +22,9 @@ are the grammar (form_dossier S3/S4). This Form realises that phase-bank:
 RESTORED 2026-08-16 (vm_migration.md S5.6b) after deletion at `eef62753` -- a ROSTER cull
 under M010, never a verdict on the music, which was ear-approved. **The phase-bank PLAN
 returns intact; the RENDER seam moves onto the VM.** The budget figure engine is excised
-(T10) and the VM is the one figure engine (A002), so `render_model_body` builds a
-`ResolvedPlan` over its own frozen spans and drives `realizer.realize_span` per span. That
+(T10) and the VM is the one figure engine (A002), so `render_model_body` renders its own frozen
+spans through the span-render loop it shares with device_schedule (`realizer.span_render_loop`,
+which drives `realizer.realize_span` per span). That
 is what "T9 claims the body" was always meant to be, arriving on a Form already shaped for
 it: the spun phases are `spun_dialogue`, which `vm_figure_bars` claims as `state_subject` and
 `realize_spun_delegate` renders through the untouched spun stack (D2) -- the lead runs the
@@ -87,16 +88,13 @@ from common.domain import (
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.device_schedule_cells import draw_cell
-from composition_model.device_schedule_vm_route import _mined_recipes as mined_recipes
+from composition_model.device_schedule_vm_route import resolved_plan
 from planner.figure_register_trajectory import stamp_figure_register
 from planner.harmonic_planner import plan_harmonic_grid
 from common.figure_currency import cell_currency
 from planner.peer_rhythm_source import serves_figure, stamp_peer_grammar
 from planner.plan_invariants import validate_figuration_invariants
-from realizer.realize_plan import ResolvedPlan, build_resolved_plan
-from realizer.realize_seam import SpanCarry, empty_carry
-from realizer.realize_span import realize_span
-from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry, next_spun_carry
+from realizer.span_render_loop import render_spans
 from rng import RngSource
 from tracer import NULL_TRACER, Tracer
 
@@ -115,7 +113,6 @@ _SPUN_FAMILY: str = "spun_dialogue"  # HEAD + the alternating SPIN spans spin th
 _PEDAL_FAMILY: str = "pedal"
 _DOMINANT_DEGREE: int = 5        # the GATHER pedal degree (the dominant pedal)
 _TONIC_DEGREE: int = 1           # the PEDAL degree (the tonic pedal) and head close
-_VM: str = "vm"
 # The cell draw's RNG stream salt (same value device_schedule uses, so the draw aligns).
 CELL_RNG_SALT: int = 0xCE11
 
@@ -366,51 +363,8 @@ class PreludeArchModel(CompositionModel):
         phases delegate whole to the spun engine (`state_subject`), the pedal phases run
         `F.arpeggio` over the held companion -- one engine, two claims, decided by the family
         the plan stamped."""
-        resolved: ResolvedPlan = self._resolved_plan(brief=brief, plan=plan)
-        notes: list[Note] = []
-        carry: SpanCarry = empty_carry()
-        spun: SpunCarry = EMPTY_SPUN_CARRY
-        for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
-            assert fg.start_bar in resolved.span_recipes, (
-                f"prelude arch span at bar {fg.start_bar} (figure_family "
-                f"{fg.figure_family!r}) has no VM SpanRecipe: every phase must be "
-                f"VM-eligible. vm_figure_bars claims the pedal family and the spun "
-                f"families; a span outside them cannot render (the terminal cadence is a "
-                f"CadenceSpec, not a FigurationSpec, so it never reaches here)."
-            )
-            span_notes, carry = realize_span(
-                spec=fg, resolved=resolved, scoring=scoring, bar_length=bar_length,
-                metre=brief.metre, harmonic_grid=plan.harmonic_grid, carry=carry,
-                spun_carry=spun, tracer=tracer,
-            )
-            spun = next_spun_carry(notes=span_notes, spec=fg)
-            notes.extend(span_notes)
-            tracer.trace_render_span(spec=fg, notes=span_notes, plan=plan)
+        notes, _counts = render_spans(
+            plan=plan, resolved=resolved_plan(brief=brief, plan=plan), scoring=scoring,
+            bar_length=bar_length, metre=brief.metre, solo_bars=frozenset(), tracer=tracer,
+        )
         return notes
-
-    def _resolved_plan(self, *, brief: ResolvedBrief, plan: FormalPlan) -> ResolvedPlan:
-        """The VM plan over this piece's frozen phases.
-
-        Built here rather than through `device_schedule_vm_route.resolved_plan`, whose asserts
-        speak for the device-schedule Form and whose `None` branch is a legacy route this Form
-        never had. The recipe SOURCE is shared, so both Forms answer #0292 with one assert.
-
-        `realizer: vm` is REQUIRED, and the requirement is not decorative (vm_migration.md
-        S5.6b D2): the declaration is what arms the unmined-genre refusal at brief resolution,
-        and a Form that reached `realize_span` without it would compose on whatever overlay
-        resolved, unasked."""
-        assert brief.realizer == _VM, (
-            f"prelude_arch composes only under `realizer: vm` (brief.realizer is "
-            f"{brief.realizer!r}). The budget figure engine is excised (T10), so the VM is "
-            f"the only figure engine this Form can render through -- and the declaration is "
-            f"what arms the #0292 refusal at brief resolution. Set `realizer: vm` in "
-            f"data/genres/{brief.genre}.yaml."
-        )
-        return build_resolved_plan(
-            figurations=tuple(plan.figurations),
-            recipes=mined_recipes(
-                schedule_type=brief.schedule_type, occasion=brief.occasion,
-                borrowed=bool(brief.borrow_mine),
-            ),
-            base_subdivision=brief.base_subdivision,
-        )

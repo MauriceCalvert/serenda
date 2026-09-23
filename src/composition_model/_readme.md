@@ -32,13 +32,18 @@ branch in the pipeline.
   sibling `device_schedule_*.py` modules — `device_schedule_geometry.py` the walk / tiling /
   key-journey re-derivation every seam shares, `device_schedule_texture.py` the
   harmonic-necessity texture choice, `device_schedule_seat.py` its seatable spun-cell
-  selection, `device_schedule_vm_route.py` its routing seam into the recipe-driven realizer,
-  `device_schedule_tree.py` the run's single indented `.trace` explanation, and the
-  `cells / climax / currency / gather / gather_harmony / spine` seams. The VM engine itself
+  selection, `device_schedule_stamps.py` the ordered hand-over / register / relief / peer stamps
+  over the final span set, `device_schedule_solo.py` the per-piece solo register draw,
+  `device_schedule_vm_route.py` the routing seam into the recipe-driven realizer (the VM plan
+  both spun-path Forms render through), `device_schedule_tree.py` the run's single indented
+  `.trace` explanation, and the `cells / climax / currency / gather / gather_harmony / spine`
+  seams. The span-render loop is shared with `prelude_arch` and lives in
+  `realizer/span_render_loop.py`. The VM engine itself
   lives in `src/device_schedule/`.
 - `prelude_arch.py` — `PreludeArchModel`: the WTC 846 phase-bank grammar (HEAD → SPIN,
   carrier-swapped descending fifths with tonic withheld → GATHER, dominant pedal → PEDAL,
-  tonic pedal → terminal cadence). Renders through the VM; draws an arpeggio-contour cell.
+  tonic pedal → terminal cadence). Renders through the VM (the shared span-render loop); draws
+  an arpeggio-contour cell.
 - `solo_line.py` — `SoloLineModel`: the solo line (`docs/Tier3_Design/cello_prelude.md` S8), the one
   Form whose piece has no second voice at all — ONE line carrying its own harmony, a chord per bar
   over a planned bass. Its data is the corpus SLICE the genre names with `plan_models:`

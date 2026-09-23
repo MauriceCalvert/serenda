@@ -6,7 +6,7 @@ Nothing is restated -- every column is HEAD's own function or HEAD's own render 
 
   named    `device_schedule_geometry.solo_bars`, the bar set the render ASKS about. It re-walks the tiling
            without the spine's seams, which splits a device's chunk and never moves its bars.
-  heard    the render's own rule (`DeviceScheduleModel.render_model_body`): every bar of every figuration span
+  heard    the render's own rule (`realizer.span_render_loop.render_spans`): every bar of every figuration span
            whose START bar is named keeps its figure alone. The blocks and every count read this set.
   device   the bars of the D.solo blocks the plan was BUILT with, re-derived and proved by
            `nvoice_plan_blocks.device_blocks`. `named` and `device` are each compared with `heard`, and a

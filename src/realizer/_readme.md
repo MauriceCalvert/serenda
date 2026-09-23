@@ -7,6 +7,9 @@ freely.
 
 **Driver and context**
 
+- `span_render_loop.py` — the spun-path Forms' shared body loop (`device_schedule` and
+  `prelude_arch`): every figuration span in bar order through `realize_span`, threading the two
+  seam carries and the D.solo drop.
 - `realize_span.py` — the driver for one figuration span; `realize_table.py` — the figure
   primitive dispatch table; `realize_emit.py` — the per-span emit tail.
 - `realize_context.py` — the resolution context and its position-parameterised selector.

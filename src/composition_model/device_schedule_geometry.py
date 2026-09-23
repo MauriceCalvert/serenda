@@ -180,7 +180,7 @@ def solo_bars(*, brief: ResolvedBrief, plan: FormalPlan) -> set[int]:
     """The bars belonging to D.solo blocks (re-derived deterministically), so render_body
     can leave ONE line sounding there. WHICH voice survives is not this function's question --
     it is drawn per piece and resolved from the span's role by
-    ``device_schedule_solo.solo_figure_voice`` (#0359); this names the bars only."""
+    ``realizer.span_render_loop.solo_figure_voice`` (#0359); this names the bars only."""
     cadence_bars = {b for c in plan.cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
     blocks = tiled_blocks(
         brief=brief, total_bars=piece_total_bars(plan=plan), cadence_bars=cadence_bars)

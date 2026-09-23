@@ -1,0 +1,52 @@
+"""The device-schedule span STAMPS: the passes that run over the FINAL span set, in their one
+order (prelude_voices.md S4.1 stage 5, S10 S1.0 C1).
+
+Split out of device_schedule_model (M008). It is one function because the ORDER is the contract:
+
+1. the HAND-OVER bars (#0333 Part 2) -- a function of the span structure (lead_role +
+   spun_cell), which the stamps below do not change, so they are read off the PRE-stamp spans
+   and carried onto the peer grammar for the seam-approach gesture (`span_frame.handover_bars`);
+2. the per-bar figure REGISTER trajectory (#0229/#0244): which OCTAVE each bar's figure sits in,
+   against the FINAL cell and the real grid, since the seat window is a function of the cell's
+   reach and the chord roots are the grid's. It also carries the develop opening lift;
+3. WHICH bars the figure BREATHES on (P1a), drawn off the measured slice population, replacing
+   `spun_elaboration`'s authored `bar % 3`. The ONE pass here that consumes ``content_rng``, and
+   the second consumer of that stream after the phrased body (`plan_phrased_body`), so moving it
+   re-rolls every relief draw;
+4. the moving peer's per-bar RHYTHM (peer_rhythm_grammar.md): a per-piece density off the mined
+   population tilts the metre's slot rates, then each bar's peer slots are drawn on the peer's
+   own stream and carried on every dialogue span; the seam lift is the break plan's.
+
+`prelude_arch` does NOT run this chain: it stamps the register trajectory and the peer grammar
+only (`prelude_arch.build_spans`). The hand-over, relief and seam-lift stamps would move its
+notes (they are read by `spun_dialogue`), and its seam behaviour is ear-approved as it stands.
+"""
+from __future__ import annotations
+
+from common.domain import FigurationSpec, HarmonicGrid, ResolvedBrief, Scoring
+from composition_model.device_schedule_break import seam_bars
+from planner.break_plan import BreakPlan
+from planner.figure_register_trajectory import stamp_figure_register
+from planner.peer_rhythm_source import stamp_peer_grammar
+from planner.relief_schedule import stamp_relief_bars
+from register.span_frame import handover_bars
+from rng import RngSource
+
+
+def stamp_spans(
+    *, figurations: list[FigurationSpec], harmonic_grid: HarmonicGrid, scoring: Scoring,
+    brief: ResolvedBrief, total_bars: int, content_rng: RngSource, break_plan: BreakPlan,
+    blocks: list[tuple[int, int, str]],
+) -> list[FigurationSpec]:
+    """Stamp the hand-over, register, relief and peer passes onto *figurations*, in that order."""
+    handover: frozenset[int] = handover_bars(figurations=figurations, scoring=scoring)
+    spans: list[FigurationSpec] = stamp_figure_register(
+        figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring,
+        metre=brief.metre, total_bars=total_bars,
+    )
+    spans = stamp_relief_bars(
+        spans=spans, rng=content_rng, harmonic_grid=harmonic_grid, metre=brief.metre)
+    return stamp_peer_grammar(
+        spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars,
+        handover=handover, lift_bars=seam_bars(plan=break_plan, blocks=blocks),
+    )
