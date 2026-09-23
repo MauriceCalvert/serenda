@@ -91,6 +91,19 @@ of the BWV slice give it (operator ruling, 2026-08-03).
   The N-voice engine is the delivered campaign in `docs/Tier3_Design/nvoice_readiness.md`.
 - **Beat** — a **position** within a bar (a coordinate), not a container. Notes sit at
   beats; strong/weak is a property of the position.
+- **Runner · owner · turn** — the *runner* is the voice running the running figure in a bar, the
+  busier line of a spun texture. The planner's **owner schedule** (`prelude_voices.md` §4.4) names,
+  for every body bar, the voice that is runner there -- the bar's *owner* -- and why (its *cause*:
+  swap turn, migration, solo, develop, spin, pedal, phase). A **turn** is a maximal run of bars with
+  one owner and one cause. *Carrier* is the same idea under its older names -- the "carrier swap"
+  (`D.trade`, `CARRIER_SWAP_COPRIME_BARS`) and the W6 episode texture's `carriers` -- and those names
+  stand; a plan object says **owner** (settled 2026-09-23, S1.0).
+- **Tenure law** — the rule that builds an owner schedule: `period_pair` (a per-piece swap period,
+  the device walk) or `even_split` (near-equal turns, the prelude arch); `definitions.md` § *Tenure
+  Laws*.
+- **Texture preset** — a genre's named texture, one file under
+  `data/grammars/device_schedule/textures/` (the genre key `texture:`): its voice count, contract,
+  tenure law and where the law's population lives. Required on a Form that runs a tenure law.
 
 ## 5 · Consort & Instrumentation  (was: ensemble & forces)  [canonical]
 

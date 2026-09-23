@@ -19,7 +19,8 @@ from pathlib import Path
 import yaml
 
 from axis_draw.axis_artefact import CorpusStampFields, parse_corpus_stamp
-from common.constants import HULL_MAX_WORK_SHARE, HULL_MIN_POPULATION
+from common.artefact_gates import assert_population_floor, exact_keys
+from common.constants import HULL_MAX_WORK_SHARE
 from common.domain_register import REGISTER_SHAPE_CLASSES
 
 _MINED_DIR: Path = MINED_DIR
@@ -76,17 +77,8 @@ class RegisterArtefact:
     dispersion: dict[str, float]
 
 
-def _exact(*, raw: object, keys: frozenset[str], source: str, optional: frozenset[str] = frozenset()) -> dict:
-    assert isinstance(raw, dict), f"{source}: expected a mapping, got {type(raw).__name__}"
-    present = set(raw)
-    assert keys <= present <= keys | optional, (
-        f"{source}: keys {sorted(present)} != required {sorted(keys)}"
-        f"{' (optional ' + str(sorted(optional)) + ')' if optional else ''}")
-    return raw
-
-
 def _params(*, raw: object, source: str) -> VoiceParams:
-    d = _exact(raw=raw, keys=_PARAM_KEYS, source=source)
+    d = exact_keys(raw=raw, keys=_PARAM_KEYS, source=source)
     assert d["shape"] in REGISTER_SHAPE_CLASSES, (
         f"{source}: shape {d['shape']!r} not in {REGISTER_SHAPE_CLASSES}")
     opening = 0.0 if d["opening"] is None else float(d["opening"])
@@ -97,8 +89,8 @@ def _params(*, raw: object, source: str) -> VoiceParams:
 
 
 def _movement(*, raw: object, source: str) -> RegisterMovement:
-    d = _exact(raw=raw, keys=_MOVEMENT_KEYS, source=source)
-    voices = _exact(raw=d["voices"], keys=_VOICE_KEYS, source=f"{source} voices")
+    d = exact_keys(raw=raw, keys=_MOVEMENT_KEYS, source=source)
+    voices = exact_keys(raw=d["voices"], keys=_VOICE_KEYS, source=f"{source} voices")
     return RegisterMovement(
         movement_id=int(d["id"]), work=str(d["work"]), bars=int(d["bars"]),
         upper=_params(raw=voices["upper"], source=f"{source} upper"),
@@ -106,7 +98,7 @@ def _movement(*, raw: object, source: str) -> RegisterMovement:
 
 
 def _bound(*, raw: object, source: str) -> SeamBound:
-    d = _exact(raw=raw, keys=_BOUND_KEYS, source=source)
+    d = exact_keys(raw=raw, keys=_BOUND_KEYS, source=source)
     return SeamBound(p50=float(d["p50"]), p95=float(d["p95"]), p99=float(d["p99"]),
                      n=int(d["n"]), trusted=bool(d["trusted"]))
 
@@ -122,13 +114,11 @@ def load_register_frame(*, slice_name: str) -> RegisterArtefact:
         f"e.g. --slice prelude writes the 'preludes' artefact) -- NOT --slice {slice_name}, which "
         f"selects no movements")
     src = str(path)
-    raw = _exact(raw=yaml.safe_load(path.read_text(encoding="utf-8")),
+    raw = exact_keys(raw=yaml.safe_load(path.read_text(encoding="utf-8")),
                  keys=_TOP_KEYS, source=src, optional=frozenset({"floor_exception"}))
     floor_exception = raw.get("floor_exception")
     population = int(raw["population"])
-    assert population >= HULL_MIN_POPULATION or floor_exception, (
-        f"{src}: population {population} < HULL_MIN_POPULATION {HULL_MIN_POPULATION} and no "
-        f"floor_exception ruling stamped")
+    assert_population_floor(population=population, floor_exception=floor_exception, source=src)
     movements = tuple(_movement(raw=m, source=f"{src} movement {i}")
                       for i, m in enumerate(raw["movements"]))
     assert len(movements) == population, (
@@ -141,9 +131,9 @@ def load_register_frame(*, slice_name: str) -> RegisterArtefact:
         f"works (axis_draw.axis_quote), and a slice this dominated by one work can exhaust "
         f"that draw -- mine a slice spread over more works")
     bounds = {k: _bound(raw=v, source=f"{src} seam_bounds.{k}")
-              for k, v in _exact(raw=raw["seam_bounds"], keys=_BOUND_KINDS, source=f"{src} seam_bounds").items()}
+              for k, v in exact_keys(raw=raw["seam_bounds"], keys=_BOUND_KINDS, source=f"{src} seam_bounds").items()}
     dispersion = {k: float(v) for k, v in
-                  _exact(raw=raw["dispersion"], keys=_DISPERSION_KEYS, source=f"{src} dispersion").items()}
+                  exact_keys(raw=raw["dispersion"], keys=_DISPERSION_KEYS, source=f"{src} dispersion").items()}
     return RegisterArtefact(
         corpus=parse_corpus_stamp(raw=raw["corpus_stamp"], source=f"{src} corpus_stamp"),
         slice_name=str(raw["slice"]), population=population,

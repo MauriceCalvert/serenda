@@ -1,4 +1,5 @@
-"""The planned TEXTURE of a spun-path Form (prelude_voices.md S4.3): who owns the figure, bar by bar.
+"""The planned TEXTURE of a spun-path Form (prelude_voices.md S4.3): who owns the figure, bar by bar. The
+genre's texture PRESET, which names the law that plans it, is `common.domain_texture_preset`.
 
 `OwnerSchedule` is the ONE statement of which register carries the running figure in every body
 bar, and why (each turn's cause), built in the planner before any span exists and read by the

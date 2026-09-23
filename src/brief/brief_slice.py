@@ -13,13 +13,17 @@ from __future__ import annotations
 _REFUSED_COMPONENTS: frozenset[str] = frozenset({".", ".."})
 
 
-def slice_name(*, merged: dict, key: str, default: str = "") -> str:
-    """The slice named by genre key *key*, refused unless it is one safe path component."""
+def slice_name(
+    *, merged: dict, key: str, default: str = "",
+    names: str = "ONE folder under data/ (a corpus slice)",
+) -> str:
+    """The slice named by genre key *key*, refused unless it is one safe path component. *names* says
+    what the component names, for the refusal (a slice folder by default; a key naming a FILE says so)."""
     raw: object = merged.get(key, default)
     name: str = str(raw)
     if not name:
         return ""
     assert "/" not in name and "\\" not in name and name not in _REFUSED_COMPONENTS, (
-        f"genre key `{key}: {raw!r}` must name ONE folder under data/ (a corpus slice), not a "
+        f"genre key `{key}: {raw!r}` must name {names}, not a "
         f"path: `/`, `\\`, `.` and `..` are refused")
     return name

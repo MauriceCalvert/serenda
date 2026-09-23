@@ -79,6 +79,10 @@ class ResolvedBrief:
     # `prelude` names the swap dialogue, the toccata-prelude the fixed leaping bass. Read by
     # the device ISA alone; inert on every other Form.
     contract:               str = CONTRACT_SWAP_DIALOGUE
+    # The genre's TEXTURE PRESET (prelude_voices.md S4.3; `texture:`, resolved by
+    # brief_resolver_texture): one file under data/grammars/device_schedule/textures/. Required on a
+    # spun-path Form (device_schedule, prelude_arch) at any voice count, refused on every other ("").
+    texture:                str = ""
     # The Occasion vector (genre_taxonomy.md S3): the piece's title / rhetorical
     # function (prelude, minuet, fugue, ...). Resolved from `genre`/`--occasion`
     # via the legality matrix; informational on the brief (the occasion's

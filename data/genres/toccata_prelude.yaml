@@ -22,6 +22,8 @@ continuous_flow:     true
 # The two-voice contract this line pins (common.constants_two_voice_contract): every spin device
 # wears the leaping bass (realizer.spun_leapbass) and no device swaps the figure between the hands.
 contract:            fixed_leaping_bass
+# The TEXTURE PRESET (prelude_voices.md S4.3): the fixed-division contract's texture at two voices.
+texture:             leaping_bass_2v
 humanisation_intensity: 0.4
 # Freude (joy): a brisk, bright, running MAJOR affect -- a toccata runs, it does not stroll. The
 # prelude's Zaertlichkeit gives a walking Andante; 850 is a running D-major piece. EAR-GATED (the

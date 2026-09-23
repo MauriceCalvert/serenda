@@ -12,7 +12,8 @@ walks only its development. `legality.yaml` still admits `invention x device_sch
 `tests/device_schedule_figure_overlay_test.py` reads it, and `vm_migration.md` 1.2 names it the
 route back to the VM. These are the same artefacts the analysis pipeline mines
 under `data/mined/<slice>/`, copied here by a separate, deliberate promotion; composition reads
-*only* this folder. Four kinds of file live here, two of them per-slice and two shared:
+*only* this folder. Five kinds of file live here, two of them per-slice, two shared and one per
+genre texture:
 
 | Kind | Files | Loader |
 |---|---|---|
@@ -20,6 +21,7 @@ under `data/mined/<slice>/`, copied here by a separate, deliberate promotion; co
 | Shared **ISA / base recipes** | `base_recipes.yaml` | `device_schedule/device_schedule_grammar_recipes.py::load_recipes` (+ `device_schedule_recipe_device_parse.py`) |
 | Shared **mined figure overlay** | `figure_recipes.yaml` | `realizer/realize_recipe_load.py::load_recipes` (merged with base) |
 | Per-slice **cell vocabulary** | `preludes_cells.yaml`, `motion_preludes_cells.yaml` | `composition_model/device_schedule_cells.py::_load_vocab` |
+| Per-genre **texture preset** | `textures/runner_companions_2v.yaml`, `textures/leaping_bass_2v.yaml`, `textures/arch_2v.yaml` | `planner/texture_preset_load.py::load_texture_preset` |
 
 The organising principle throughout: **the slice is the category** (operator ruling 2026-08-02).
 One grammar per slice, named after it and corpus-stamped; the five-bucket type classifier this
@@ -103,6 +105,8 @@ repertoires returned the same numbers, so they are a property of the realise pri
 - `swap_period_bars` — optional positive int, the carrier-swap period (D.trade).
 - `swap_halves_at` — optional float strictly in `(0, 1)`, the fraction of the piece where the swap
   period halves (the escalation). Requires `swap_period_bars` to be set, else it is a hard error.
+  With `swap_period_bars` it is the N=2 `period_pair` clock's ONE home: a texture preset's
+  `population: {reference: device_vocabulary}` points here and restates neither (RQ2, below).
 - `bass_figure` — optional; a known figure name for the lower voice (D.pedal's `F.hold`).
 - (`corpus_wide_cells.yaml` beside the `<slice>_cells.yaml` pools is the RETIRED corpus-wide
   prelude pool of 2026-08-19, read by no genre since the prelude break plan's A1 promoted
@@ -110,7 +114,8 @@ repertoires returned the same numbers, so they are a property of the realise pri
 - `figure_family` — optional; a spin texture in `_SPIN_TEXTURES` (`spun_dialogue`, `spun_parallel`,
   `spun_gesture`, `spun_suspension`, `spun_leapbass`). A non-spun family is rejected. Absent = the
   default texture. A genre's `contract: fixed_leaping_bass` overrides every spin device's family to
-  `spun_leapbass` and switches its carrier swap off (`device_schedule_contract.py`).
+  `spun_leapbass` and switches its carrier swap off (`device_schedule_contract.py`) -- the same
+  `period_pair` tenure law, with the contract zeroing the swap (`leaping_bass_2v`, below).
 
 ### `rules:` — `name -> {enforce, scope}`
 - `enforce` — **required**, a checker in `device_rules.CHECKERS`
@@ -176,3 +181,22 @@ At draw the pool is seeded-shuffled then ranked (variety-first, or contour-first
 cell_fits_metre` (the statement must divide the composing bar AND its repeat must fit that bar's
 beats — the 2026-09-21 ruling), `_interesting` (`no_repeat`), and the caller's seat probe. An empty
 draw throws, naming each gate's toll.
+
+---
+
+## Texture presets (`textures/<name>.yaml`)
+
+A spun-path genre's TEXTURE at one voice count (`prelude_voices.md` S4.3), named by its `texture:` key
+and authored, not promoted from `data/mined/`. It states the `voice_count` and `contract` it is for
+(the resolver refuses a genre that disagrees), a `clock` -- the tenure law that deals the body's bars
+to owners, and that law's population -- the device table and the holder weights. **At N=2 every value
+already has a home the engine reads, so a preset REFERENCES the home and restates no number** (RQ2,
+ruled 2026-09-23; L017): the population `device_vocabulary` is the D.trade row above and
+`phase_bank` the arch's `SPIN_SWAP_BARS`; the device table `base_recipes` is each recipe's
+`figure_family` and `phase_bank` the arch's authored families. S2's N=3 presets list measured `rows:`
+instead, held to the hull floor unless a `floor_exception` is ruled. Keys are exact, `schema` is
+`texture_preset` and `name` is the file stem; the grammar is `grammar.md` §
+*data/grammars/device_schedule/textures/\*.yaml*, the values `definitions.md` § *Texture Presets*.
+Only `clock.law` is read today (the resolver and each Form's `assert_tenure_law`); `clock.population`,
+`devices` and `holders` are validated and read by nothing yet -- the N=2 laws read their homes directly,
+and the span texture plan (S1.0 C5) reads the device table.

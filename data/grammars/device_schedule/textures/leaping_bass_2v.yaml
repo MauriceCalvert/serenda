@@ -1,0 +1,23 @@
+# TexturePreset (prelude_voices.md S4.3; loader planner/texture_preset_load.py). The toccata-prelude's
+# texture at N=2: one unbroken running line over a leaping bass, the figure never handed over. Each
+# field NAMES its value's home and restates nothing (RQ2, ruled 2026-09-23; L017).
+schema: texture_preset
+name: leaping_bass_2v
+voice_count: 2
+contract: fixed_leaping_bass
+clock:
+  # period_pair with the contract zeroing the swap (device_schedule_contract.swap_period): every
+  # trade block is one plain soprano run, and only the break plan's migration moves the owner.
+  law: period_pair
+  # The device vocabulary's one swap period (base_recipes.yaml D.trade) -- read by the law, then
+  # zeroed by this contract.
+  population:
+    reference: device_vocabulary
+# Every spin device wears the leaping bass under this contract (device_schedule_contract.spin_family);
+# the pedal keeps its own family.
+devices: base_recipes
+# The pedal holder's per-bar class: the drone/walk pick of realizer/realize_companion_draw.py.
+holders: realize_companion_draw
+provenance: >-
+  S1.0 C4 (2026-09-23). The fixed-division contract (prelude_break_plan.md B1a), ear-approved as
+  toccata_prelude (P4 baseline 2026-09-18). Every value is referenced from its home.

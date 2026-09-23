@@ -1,0 +1,306 @@
+"""Texture presets: the shipped files, the loader's MUST-REJECT fixtures, and the Form's tenure-law gate
+(planner/texture_preset_load.py; prelude_voices.md S4.3, S10 S1.0 C4).
+
+The shipped-preset checks read the real `data/grammars/device_schedule/textures/` and state each file's
+values literally. Every loader refusal runs on a synthetic preset written into pytest's tmp dir, the
+loader pointed at it by monkeypatching its `_TEXTURES_DIR` anchor and emptying its module-global
+`_CACHE`. Each fixture breaks exactly ONE rule of an otherwise valid preset (E007) and is matched on the
+refusal's message, so a different assert firing cannot pass the check. No preset name here is a genre
+(M010): a genre names its preset in `data/genres/`, and that resolution is brief_resolver_texture's.
+"""
+import re
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+import yaml
+
+from common.constants import HULL_MIN_POPULATION
+from common.constants_texture import LAW_POPULATION_REFERENCE, TENURE_LAWS
+from common.constants_two_voice_contract import TWO_VOICE_CONTRACTS, TWO_VOICE_CONTRACTS_BUILT
+from common.domain_texture_preset import TextureClock, TexturePreset
+from planner import texture_preset_load
+from planner.texture_preset_load import assert_tenure_law, load_texture_preset
+
+_NAME: str = "probe_2v"
+_FORM: str = "probe"
+_RULING: str = "operator ruling: under-floor rows accepted for this texture"
+_TOP_KEYS: frozenset[str] = frozenset(
+    {"schema", "name", "voice_count", "contract", "clock", "devices", "holders", "provenance"})
+_REAL_DIR: Path = texture_preset_load._TEXTURES_DIR
+
+def _preset(*, name: str = _NAME) -> dict:
+    """A valid N=2 preset referencing its population's home (the shape every shipped preset has)."""
+    return {
+        "schema": "texture_preset",
+        "name": name,
+        "voice_count": 2,
+        "contract": "swap_dialogue",
+        "clock": {"law": "period_pair", "population": {"reference": "device_vocabulary"}},
+        "devices": "base_recipes",
+        "holders": "realize_companion_draw",
+        "provenance": "a synthetic fixture",
+    }
+
+
+def _rows(count: int) -> list[float]:
+    return [float(i) for i in range(count)]
+
+
+def _write(*, directory: Path, raw: object, stem: str = _NAME) -> Path:
+    path: Path = directory / f"{stem}.yaml"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+    return path
+
+
+@pytest.fixture
+def textures(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """The loader re-anchored on an empty tmp textures dir, with a fresh cache."""
+    directory: Path = tmp_path / "textures"
+    directory.mkdir()
+    monkeypatch.setattr(texture_preset_load, "_TEXTURES_DIR", directory)
+    monkeypatch.setattr(texture_preset_load, "_CACHE", {})
+    return directory
+
+
+# ---- the shipped presets: their STRUCTURE, never their values (the YAML is the one home, L017) ------
+
+_SHIPPED: list[Path] = sorted(_REAL_DIR.glob("*.yaml"))
+
+
+@pytest.mark.parametrize("path", _SHIPPED, ids=lambda p: p.stem)
+def check_every_shipped_preset_references_its_laws_home(path: Path) -> None:
+    """Every preset on disk loads under its own name, and an N=2 preset (the only kind shipped before S2)
+    references the population home its law reads and lists no rows (RQ2)."""
+    preset: TexturePreset = load_texture_preset(name=path.stem)
+    assert preset.name == path.stem and preset.provenance
+    assert preset.clock.population_reference == LAW_POPULATION_REFERENCE[preset.clock.law]
+    assert preset.clock.population_rows == () and preset.clock.floor_exception is None
+
+
+@pytest.mark.parametrize("path", _SHIPPED, ids=lambda p: p.stem)
+def check_tenure_law_accepts_a_presets_own_law_and_refuses_every_other(path: Path) -> None:
+    own: str = load_texture_preset(name=path.stem).clock.law
+    assert_tenure_law(texture=path.stem, law=own, form=_FORM)
+    for other in sorted(TENURE_LAWS - {own}):
+        with pytest.raises(AssertionError, match=re.escape(
+                f"texture preset {path.stem!r} names tenure law {own!r}, but the {_FORM} Form runs {other!r}")):
+            assert_tenure_law(texture=path.stem, law=other, form=_FORM)
+
+
+# ---- loader: accepts -------------------------------------------------------------------------------
+
+def check_the_base_fixture_loads(textures: Path) -> None:
+    """The fixture every reject breaks is itself valid, so each reject breaks exactly one rule."""
+    _write(directory=textures, raw=_preset())
+    preset: TexturePreset = load_texture_preset(name=_NAME)
+    assert (preset.voice_count, preset.clock.law, preset.clock.population_reference) == (
+        2, "period_pair", "device_vocabulary")
+
+
+def check_rows_at_the_floor_load_without_a_ruling(textures: Path) -> None:
+    raw: dict = _preset()
+    raw["clock"]["population"] = {"rows": _rows(HULL_MIN_POPULATION)}
+    _write(directory=textures, raw=raw)
+    clock: TextureClock = load_texture_preset(name=_NAME).clock
+    assert clock.population_rows == tuple(_rows(HULL_MIN_POPULATION))
+    assert clock.population_reference == ""
+    assert clock.floor_exception is None
+
+
+def check_rows_under_the_floor_load_with_a_floor_exception(textures: Path) -> None:
+    raw: dict = _preset()
+    raw["clock"]["population"] = {"rows": _rows(HULL_MIN_POPULATION - 1), "floor_exception": _RULING}
+    _write(directory=textures, raw=raw)
+    clock: TextureClock = load_texture_preset(name=_NAME).clock
+    assert clock.population_rows == tuple(_rows(HULL_MIN_POPULATION - 1))
+    assert clock.floor_exception == _RULING
+
+
+def check_a_second_load_returns_the_cached_object(textures: Path) -> None:
+    path: Path = _write(directory=textures, raw=_preset())
+    first: TexturePreset = load_texture_preset(name=_NAME)
+    path.unlink()                                   # a re-read would now be refused as a missing file
+    assert load_texture_preset(name=_NAME) is first
+
+
+# ---- loader: MUST-REJECT, one broken rule each -----------------------------------------------------
+
+def _drop_top(raw: dict) -> None:
+    del raw["provenance"]
+
+
+def _extra_top(raw: dict) -> None:
+    raw["inner_seat"] = "alto"
+
+
+def _population(value: object) -> Callable[[dict], None]:
+    def mutate(raw: dict) -> None:
+        raw["clock"]["population"] = value
+    return mutate
+
+
+def _set(key: str, value: object) -> Callable[[dict], None]:
+    def mutate(raw: dict) -> None:
+        raw[key] = value
+    return mutate
+
+
+def _set_clock(key: str, value: object) -> Callable[[dict], None]:
+    def mutate(raw: dict) -> None:
+        raw["clock"][key] = value
+    return mutate
+
+
+def _drop_clock(key: str) -> Callable[[dict], None]:
+    def mutate(raw: dict) -> None:
+        del raw["clock"][key]
+    return mutate
+
+
+def _law_with_reference(law: str, reference: str) -> Callable[[dict], None]:
+    def mutate(raw: dict) -> None:
+        raw["clock"] = {"law": law, "population": {"reference": reference}}
+    return mutate
+
+
+_EITHER: str = "population must be a mapping with EITHER `reference:` (the home it reads) OR `rows:`"
+_NEITHER: str = "never both and never neither (an empty population is refused)"
+_FLOOR: str = (f"clock: population {HULL_MIN_POPULATION - 1} < HULL_MIN_POPULATION {HULL_MIN_POPULATION} and no "
+               f"floor_exception ruling stamped")
+_NOT_NUMBERS: str = "population rows must be a list of finite numbers"
+
+_REJECTS: list[tuple[str, Callable[[dict], None], str]] = [
+    ("missing top key", _drop_top,
+     f"keys {sorted(_TOP_KEYS - {'provenance'})} != required {sorted(_TOP_KEYS)}"),
+    ("extra top key", _extra_top,
+     f"keys {sorted(_TOP_KEYS | {'inner_seat'})} != required {sorted(_TOP_KEYS)}"),
+    ("schema token", _set("schema", "register_frame"),
+     f"schema 'register_frame' / name {_NAME!r} must be 'texture_preset' / {_NAME!r} (the file's own name)"),
+    ("name is not the stem", _set("name", "other_2v"),
+     f"schema 'texture_preset' / name 'other_2v' must be 'texture_preset' / {_NAME!r} (the file's own name)"),
+    ("voice_count a string", _set("voice_count", "2"), "voice_count '2' is not an integer"),
+    ("voice_count a float", _set("voice_count", 2.0), "voice_count 2.0 is not an integer"),
+    ("voice_count a bool", _set("voice_count", True), "voice_count True is not an integer"),
+    ("voice_count 1", _set("voice_count", 1), "voice_count 1 is under the two a texture needs"),
+    ("unknown contract", _set("contract", "no_such_contract"),
+     "contract 'no_such_contract' is not one of the built contracts"),
+    ("unknown device table", _set("devices", "no_such_table"), "device table 'no_such_table' names no home in"),
+    ("unknown holder", _set("holders", "no_such_holder"), "holder weights 'no_such_holder' name no home in"),
+    ("empty provenance", _set("provenance", "   "), "a preset names itself and states its provenance"),
+    ("clock not a mapping", _set("clock", "period_pair"), "clock: expected a mapping, got str"),
+    ("clock missing population", _drop_clock("population"), "clock: keys ['law'] != required ['law', 'population']"),
+    ("clock extra key", _set_clock("period", 4),
+     "clock: keys ['law', 'period', 'population'] != required ['law', 'population']"),
+    ("unknown tenure law", _set_clock("law", "round_robin"), "tenure law 'round_robin' is not one of"),
+    ("population both", _population({"reference": "device_vocabulary", "rows": _rows(HULL_MIN_POPULATION)}),
+     _EITHER),
+    ("population neither", _population({}), _EITHER),
+    ("population only a ruling", _population({"floor_exception": _RULING}), _EITHER),
+    ("population a bare string", _population("device_vocabulary"), _EITHER),
+    ("population a bare list", _population(_rows(HULL_MIN_POPULATION)), _EITHER),
+    ("population rows empty", _population({"rows": []}), _NEITHER),
+    ("population reference empty", _population({"reference": ""}), _NEITHER),
+    ("rows under the floor", _population({"rows": _rows(HULL_MIN_POPULATION - 1)}), _FLOOR),
+    ("floor_exception beside a reference", _population({"reference": "device_vocabulary", "floor_exception": _RULING}),
+     "clock population: keys ['floor_exception', 'reference'] != required ['reference']"),
+    ("extra key beside rows", _population({"rows": _rows(HULL_MIN_POPULATION), "weights": [1.0]}),
+     "clock population: keys ['rows', 'weights'] != required ['rows'] (optional ['floor_exception'])"),
+    ("rows not numbers", _population({"rows": ["a"] * HULL_MIN_POPULATION}), _NOT_NUMBERS),
+    ("rows holding a bool", _population({"rows": _rows(HULL_MIN_POPULATION - 1) + [True]}), _NOT_NUMBERS),
+    ("rows a string", _population({"rows": "1 2 3"}), _NOT_NUMBERS),
+    ("period_pair reading the phase bank", _law_with_reference("period_pair", "phase_bank"),
+     "law 'period_pair' reads its population from 'device_vocabulary', not 'phase_bank'"),
+    ("even_split reading the device vocabulary", _law_with_reference("even_split", "device_vocabulary"),
+     "law 'even_split' reads its population from 'phase_bank', not 'device_vocabulary'"),
+    ("reference to no home", _law_with_reference("period_pair", "corpus_median"),
+     "law 'period_pair' reads its population from 'device_vocabulary', not 'corpus_median'"),
+    # YAML reads an empty value as None and a bare token as a number or a bool; stringifying either would
+    # forge a valid-looking value ('None', '0', 'True'), so each is refused as not text.
+    ("provenance null", _set("provenance", None), "`provenance` must be text, got None"),
+    ("contract a number", _set("contract", 7), "`contract` must be text, got 7"),
+    ("devices null", _set("devices", None), "`devices` must be text, got None"),
+    ("holders a bool", _set("holders", True), "`holders` must be text, got True"),
+    ("law a number", _set_clock("law", 5), "`law` must be text, got 5"),
+    ("reference a number", _population({"reference": 3}), "`reference` must be text, got 3"),
+    ("floor_exception a number", _population({"rows": _rows(HULL_MIN_POPULATION - 1), "floor_exception": 0}),
+     "`floor_exception` must be text, got 0"),
+    ("floor_exception a bool", _population({"rows": _rows(HULL_MIN_POPULATION - 1), "floor_exception": True}),
+     "`floor_exception` must be text, got True"),
+    ("rows holding NaN", _population({"rows": _rows(HULL_MIN_POPULATION - 1) + [float("nan")]}), _NOT_NUMBERS),
+    ("rows holding infinity", _population({"rows": _rows(HULL_MIN_POPULATION - 1) + [float("inf")]}), _NOT_NUMBERS),
+]
+
+
+@pytest.mark.parametrize("mutate, message", [(m, msg) for _, m, msg in _REJECTS], ids=[i for i, _, _ in _REJECTS])
+def check_loader_rejects(textures: Path, mutate: Callable[[dict], None], message: str) -> None:
+    raw: dict = _preset()
+    mutate(raw)
+    _write(directory=textures, raw=raw)
+    with pytest.raises(AssertionError, match=re.escape(message)):
+        load_texture_preset(name=_NAME)
+
+
+@pytest.mark.parametrize("document, kind", [("", "NoneType"), ("- a\n- b\n", "list")], ids=["empty", "list"])
+def check_loader_rejects_a_file_that_is_not_a_mapping(textures: Path, document: str, kind: str) -> None:
+    (textures / f"{_NAME}.yaml").write_text(document, encoding="utf-8")
+    with pytest.raises(AssertionError, match=re.escape(f"expected a mapping, got {kind}")):
+        load_texture_preset(name=_NAME)
+
+
+def check_loader_rejects_a_missing_file(textures: Path) -> None:
+    _write(directory=textures, raw=_preset(name="present_2v"), stem="present_2v")
+    with pytest.raises(AssertionError, match=re.escape(
+            f"no texture preset 'absent_2v' at {textures / 'absent_2v.yaml'}: the genre's `texture:` must name "
+            f"one of ['present_2v']")):
+        load_texture_preset(name="absent_2v")
+
+
+@pytest.mark.parametrize("name", ["../x", "a/b", "a\\b", ".", "..", ""])
+def check_loader_rejects_a_name_that_is_not_one_file_name(textures: Path, name: str) -> None:
+    """Refused before any file is read: a VALID preset naming itself *name* sits exactly where the
+    path would resolve, so without the name gate the load would succeed."""
+    _write(directory=textures, raw=_preset(name=name), stem=name)
+    with pytest.raises(AssertionError, match=re.escape(
+            f"texture preset name {name!r} must be ONE file name under {textures}: `/`, a backslash, `.` and "
+            f"`..` are refused")):
+        load_texture_preset(name=name)
+
+
+# ---- the two domain refusals the loader cannot reach -----------------------------------------------
+
+def check_clock_rejects_a_floor_exception_beside_a_reference() -> None:
+    """The loader's exact-key gate on a referenced population fires first (see the reject table), so the
+    domain type's own refusal is exercised directly."""
+    with pytest.raises(AssertionError, match=re.escape(
+            "probe: a floor_exception rules on measured rows; a referenced population has none")):
+        TextureClock(law="period_pair", population_reference="device_vocabulary", population_rows=(),
+                     floor_exception=_RULING, source="probe")
+
+
+def check_clock_rejects_a_reference_beside_rows() -> None:
+    """The loader's either/or gate refuses both first, so the type's own `!=` is exercised directly: a
+    clock with BOTH a reference and rows (at the floor, so no other gate fires)."""
+    with pytest.raises(AssertionError, match=re.escape("never both and never neither")):
+        TextureClock(law="period_pair", population_reference="device_vocabulary",
+                     population_rows=tuple(_rows(HULL_MIN_POPULATION)), floor_exception=None, source="probe")
+
+
+@pytest.mark.parametrize("contract", sorted(TWO_VOICE_CONTRACTS - TWO_VOICE_CONTRACTS_BUILT))
+def check_preset_rejects_a_contract_in_the_alphabet_but_not_built(contract: str) -> None:
+    """The gate is the BUILT set, not the whole alphabet: a named but unbuilt contract is refused."""
+    clock: TextureClock = TextureClock(law="period_pair", population_reference="device_vocabulary",
+                                       population_rows=(), floor_exception=None, source="probe")
+    with pytest.raises(AssertionError, match=re.escape(f"contract {contract!r} is not one of the built contracts")):
+        TexturePreset(name="probe_2v", voice_count=2, contract=contract, clock=clock, devices="base_recipes",
+                      holders="realize_companion_draw", provenance="a synthetic fixture")
+
+
+def check_preset_rejects_an_empty_name() -> None:
+    """The loader's name gate refuses an empty name first, so the domain type's refusal is exercised directly."""
+    clock: TextureClock = TextureClock(law="period_pair", population_reference="device_vocabulary",
+                                       population_rows=(), floor_exception=None, source="probe")
+    with pytest.raises(AssertionError, match=re.escape("a preset names itself and states its provenance")):
+        TexturePreset(name="", voice_count=2, contract="swap_dialogue", clock=clock, devices="base_recipes",
+                      holders="realize_companion_draw", provenance="a synthetic fixture")

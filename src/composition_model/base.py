@@ -134,6 +134,18 @@ class CompositionModel(ABC):
     #: the generator being forced into parallel perfects (D013).
     min_voice_overlap_semitones: int = 0
 
+    #: The TENURE LAW this Form runs (common.constants_texture.TENURE_LAWS; prelude_voices.md S4.4), or
+    #: "" for a Form that plans no owner schedule. A Form that runs one composes only with a TEXTURE
+    #: PRESET naming that law (the genre's `texture:`, S4.3) -- keyed on the Form, never on a genre name
+    #: (M010): `brief_resolver_texture` requires the key and the law where this is set and refuses the
+    #: key everywhere else, and the Form asserts the law again where it plans.
+    tenure_law: str = ""
+
+    @property
+    def requires_texture(self) -> bool:
+        """Whether this Form composes only with a texture preset: exactly when it runs a tenure law."""
+        return bool(self.tenure_law)
+
     # --- Seam 1: resolve -----------------------------------------------------
 
     @abstractmethod

@@ -65,6 +65,8 @@ from composition_model.device_schedule_texture import auto_texture_sequences
 from composition_model.device_schedule_tree import emit_plan_tree
 from device_schedule.device_schedule_device_isa import realise_device
 from planner.device_schedule_owner import plan_owner_schedule
+from planner.texture_preset_load import assert_tenure_law
+from common.constants_texture import TENURE_LAW_PERIOD_PAIR
 from planner.cadence_planner import plan_cadences
 from composition_model.device_schedule_break import plan_break
 from composition_model.device_schedule_climax import transform_block_cell
@@ -105,6 +107,7 @@ _SOLO_DEVICE: str = "D.solo"
 
 class DeviceScheduleModel(CompositionModel):
     name = "device_schedule"
+    tenure_law = TENURE_LAW_PERIOD_PAIR
 
     # --- Seam 1: resolve (inert -- no subject geometry) ----------------------------------
 
@@ -261,6 +264,7 @@ class DeviceScheduleModel(CompositionModel):
         # carrier swap, its halving at the piece's press bar, the break plan's migration and the
         # per-piece D.solo register (#0359, one draw per PIECE, so every solo block commits
         # together). The devices read their slice; none computes a role.
+        assert_tenure_law(texture=brief.texture, law=self.tenure_law, form=self.name)
         owners = plan_owner_schedule(
             blocks=blocks, devices=recipes().devices, contract=brief.contract, total_bars=total_bars,
             migration=break_plan.migration, solo_role=solo_lead_role(brief=brief), seed=brief.seed)

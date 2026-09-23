@@ -1,0 +1,95 @@
+"""Load a genre's TEXTURE PRESET (prelude_voices.md S4.3, S10 S1.0 C4) from
+`data/grammars/device_schedule/textures/<name>.yaml`, refusing any defect by name.
+
+The file is external data, so every key is checked exactly (a missing key and an extra key are both
+refused, `common.artefact_gates.exact_keys`), the schema token and the file's own name must agree with
+what was asked for, and every value is validated by the domain types (`TextureClock`, `TexturePreset`):
+an unknown tenure law, a population that is neither a reference nor rows, an empty population, rows
+under the hull floor without a `floor_exception` ruling, a reference to no home.
+
+`assert_tenure_law` is the Form's side of the contract: each Form runs one tenure law and asserts the
+preset names it, so a preset handed to the wrong Form is refused before any bar is owned.
+"""
+import math
+from pathlib import Path
+
+import yaml
+
+from common.artefact_gates import exact_keys
+from common.domain_texture_preset import TextureClock, TexturePreset
+
+_TEXTURES_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "grammars" / "device_schedule" / "textures"
+_SCHEMA: str = "texture_preset"
+_TOP_KEYS = frozenset({"schema", "name", "voice_count", "contract", "clock", "devices", "holders", "provenance"})
+_CLOCK_KEYS = frozenset({"law", "population"})
+_REFERENCE_KEYS = frozenset({"reference"})
+_ROWS_KEYS = frozenset({"rows"})
+_CACHE: dict[str, TexturePreset] = {}
+
+
+def load_texture_preset(*, name: str) -> TexturePreset:
+    """The preset `<name>.yaml`, validated; loaded once per name."""
+    if name not in _CACHE:
+        _CACHE[name] = _load(name=name)
+    return _CACHE[name]
+
+
+def assert_tenure_law(*, texture: str, law: str, form: str) -> None:
+    """Refuse a preset whose clock names a tenure law *form* cannot run."""
+    named: str = load_texture_preset(name=texture).clock.law
+    assert named == law, (
+        f"texture preset {texture!r} names tenure law {named!r}, but the {form} Form runs {law!r}; "
+        f"the genre file names a preset built for another Form")
+
+
+def _load(*, name: str) -> TexturePreset:
+    assert name and "/" not in name and "\\" not in name and name not in (".", ".."), (
+        f"texture preset name {name!r} must be ONE file name under {_TEXTURES_DIR}: `/`, a backslash, `.` and "
+        f"`..` are refused")
+    path: Path = _TEXTURES_DIR / f"{name}.yaml"
+    assert path.exists(), (
+        f"no texture preset {name!r} at {path}: the genre's `texture:` must name one of "
+        f"{sorted(p.stem for p in _TEXTURES_DIR.glob('*.yaml'))}")
+    src: str = str(path)
+    raw: dict = exact_keys(raw=yaml.safe_load(path.read_text(encoding="utf-8")), keys=_TOP_KEYS, source=src)
+    assert raw["schema"] == _SCHEMA and raw["name"] == name, (
+        f"{src}: schema {raw['schema']!r} / name {raw['name']!r} must be {_SCHEMA!r} / {name!r} (the file's own name)")
+    assert isinstance(raw["voice_count"], int) and not isinstance(raw["voice_count"], bool), (
+        f"{src}: voice_count {raw['voice_count']!r} is not an integer")
+    return TexturePreset(
+        name=name, voice_count=raw["voice_count"], contract=_text(raw=raw, key="contract", source=src),
+        clock=_clock(raw=raw["clock"], source=f"{src} clock"), devices=_text(raw=raw, key="devices", source=src),
+        holders=_text(raw=raw, key="holders", source=src),
+        provenance=_text(raw=raw, key="provenance", source=src).strip())
+
+
+def _text(*, raw: dict, key: str, source: str) -> str:
+    """*raw[key]*, refused unless it is a string: YAML reads an empty value as None and a bare token as a
+    number or a bool, and stringifying either would forge a valid-looking value ('None', 'True')."""
+    value: object = raw[key]
+    assert isinstance(value, str), f"{source}: `{key}` must be text, got {value!r}"
+    return value
+
+
+def _clock(*, raw: object, source: str) -> TextureClock:
+    clock: dict = exact_keys(raw=raw, keys=_CLOCK_KEYS, source=source)
+    population: object = clock["population"]
+    assert isinstance(population, dict) and ("reference" in population) != ("rows" in population), (
+        f"{source}: population must be a mapping with EITHER `reference:` (the home it reads) OR `rows:` "
+        f"(measured values), got {population!r}")
+    if "reference" in population:
+        exact_keys(raw=population, keys=_REFERENCE_KEYS, source=f"{source} population")
+        return TextureClock(law=_text(raw=clock, key="law", source=source),
+                            population_reference=_text(raw=population, key="reference", source=source),
+                            population_rows=(), floor_exception=None, source=source)
+    exact_keys(raw=population, keys=_ROWS_KEYS, source=f"{source} population",
+               optional=frozenset({"floor_exception"}))
+    rows: object = population["rows"]
+    assert isinstance(rows, list) and all(
+        isinstance(r, (int, float)) and not isinstance(r, bool) and math.isfinite(r) for r in rows), (
+        f"{source}: population rows must be a list of finite numbers, got {rows!r}")
+    return TextureClock(law=_text(raw=clock, key="law", source=source), population_reference="",
+                        population_rows=tuple(float(r) for r in rows),
+                        floor_exception=(_text(raw=population, key="floor_exception", source=source)
+                                         if "floor_exception" in population else None),
+                        source=source)

@@ -26,6 +26,7 @@ from common.constants import (
 from brief.brief_mined_gate import assert_mined_or_borrowed
 from brief.brief_recorded import assert_recorded_agree
 from brief.brief_slice import slice_name
+from brief.brief_resolver_texture import resolve_texture
 from brief.brief_resolver_genre import GenreResolution, resolve_genre, resolved_harmonic_rhythm
 from brief.brief_resolver_canon import resolve_canon_spec
 from brief.brief_resolver_instrument import resolve_instrument
@@ -379,6 +380,10 @@ def resolve(
         subject_rhythm_source=subject_rhythm_source,
         invertible=_resolve_invertible(merged=merged, intricacy=intricacy),
         contract=_resolve_contract(merged=merged),
+        # The texture preset: required on a spun-path Form, refused elsewhere, and agreeing with the
+        # brief's voice count and contract (brief_resolver_texture).
+        texture=resolve_texture(merged=merged, composition_model=genre.composition_model,
+                                voice_count=genre.voice_count, contract=_resolve_contract(merged=merged)),
         deploy_exchange=deploy_exchange,
         deploy_mirror_stretto=deploy_mirror_stretto,
         pseudo_third_voice=pseudo_third_voice,

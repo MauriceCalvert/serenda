@@ -1,0 +1,262 @@
+"""The genre's `texture:` key (prelude_voices.md S4.3, S10 S1.0 C4; brief_resolver_texture).
+
+A spun-path Form (`CompositionModel.requires_texture`) composes only with a texture preset, and every
+other Form takes none. Every genre here is chosen BY ITS FORM from `data/genres/*.yaml` (the shelved
+presets skipped), never named (M010), and every preset by what its own YAML states (voice count,
+contract), never by a name literal.
+
+Pinned: the live roster resolves (a non-empty texture agreeing with the brief on voice count and
+contract on a spun-path Form, '' elsewhere) and the Forms that require a texture are exactly the two
+spun-path Forms. REJECTS (E007), each a modified genre copy resolved from `tmp_path` and matched on its
+message: a spun-path genre with no texture; one naming the OTHER contract's preset; a texture on a Form
+that takes none; a texture that is a path (`../x`, `a/b`, `a\\b`, `.`, `..`); a preset for another voice
+count. ROUND TRIP (#0506): a resolved brief's `.brief` mapping re-resolves to the same texture, its
+recorded fields agreeing.
+"""
+from __future__ import annotations
+
+import re
+import shutil
+from pathlib import Path
+
+import pytest
+import yaml
+
+import planner.texture_preset_load as texture_preset_load
+from brief.brief_dump import brief_mapping
+from brief.brief_recorded import assert_recorded_agree
+from brief.brief_resolver import resolve
+from common.constants_taxonomy import SHELVED_PRESETS
+from common.domain import ResolvedBrief
+from common.domain_texture_preset import TexturePreset
+from composition_model import MODELS
+from composition_model.device_schedule_model import DeviceScheduleModel
+from composition_model.prelude_arch import PreludeArchModel
+from driver_scoring import AFFECTS_DIR, GENRES_DIR
+from planner.texture_preset_load import load_texture_preset
+
+_SEED: int = 1000
+# The path-shaped values `brief_slice.slice_name` must refuse (CLAUDE.md, Coding: `/` and `\` and
+# `.`/`..` explicitly, never `os.sep` alone).
+_PATH_VALUES: tuple[str, ...] = ("../x", "a/b", "a\\b", ".", "..")
+
+
+def _genre_file(stem: str) -> dict:
+    data: object = yaml.safe_load((GENRES_DIR / f"{stem}.yaml").read_text(encoding="utf-8"))
+    assert isinstance(data, dict), f"{stem}.yaml is not a YAML mapping"
+    return data
+
+
+def _spun_forms() -> frozenset[str]:
+    """The Forms that compose only with a texture preset, read off the registry."""
+    return frozenset(name for name, model in MODELS.items() if model.requires_texture)
+
+
+def _live_genres() -> list[str]:
+    """Every genre file the roster offers today, compound stems included, shelved presets skipped."""
+    return sorted(p.stem for p in GENRES_DIR.glob("*.yaml") if p.stem not in SHELVED_PRESETS)
+
+
+def _genres_on(*, spun: bool) -> list[str]:
+    """The live genres on a spun-path Form (`spun`) or on any other Form; refuses an empty sweep."""
+    genres: list[str] = [
+        stem for stem in _live_genres() if (str(_genre_file(stem).get("form")) in _spun_forms()) == spun]
+    assert genres, f"no live genre is {'on' if spun else 'off'} a spun-path Form -- the sweep tests nothing"
+    return genres
+
+
+def _shipped_presets() -> list[TexturePreset]:
+    """Every shipped texture preset, loaded (so its voice count and contract are what its YAML states)."""
+    stems: list[str] = sorted(p.stem for p in texture_preset_load._TEXTURES_DIR.glob("*.yaml"))
+    assert stems, f"no texture preset under {texture_preset_load._TEXTURES_DIR}"
+    return [load_texture_preset(name=stem) for stem in stems]
+
+
+def _resolve(*, genres_dir: Path, brief: dict) -> ResolvedBrief:
+    return resolve(genres_dir=genres_dir, affects_dir=AFFECTS_DIR, brief=brief)
+
+
+def _shipped(stem: str) -> ResolvedBrief:
+    return _resolve(genres_dir=GENRES_DIR, brief={"genre": stem, "seed": _SEED})
+
+
+def _genre_copy(*, genres_dir: Path, stem: str, drop: tuple[str, ...] = (), **changes: object) -> str:
+    """The shipped genre `stem` written into `genres_dir` with `drop` removed and `changes` set; the
+    copy is read back so a YAML re-typing of a changed value cannot pass for the fixture."""
+    data: dict = _genre_file(stem)
+    for key in drop:
+        assert key in data, f"{stem}.yaml has no `{key}` to remove -- the fixture proves nothing"
+        del data[key]
+    data.update(changes)
+    genres_dir.mkdir(parents=True, exist_ok=True)
+    path: Path = genres_dir / f"{stem}.yaml"
+    path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+    written: dict = yaml.safe_load(path.read_text(encoding="utf-8"))
+    assert all(written[k] == v for k, v in changes.items()) and not set(drop) & set(written), (
+        f"the copy of {stem}.yaml did not keep the fixture's edit: {written}")
+    return stem
+
+
+def _a_non_spun_genre(*, voice_count: int) -> str:
+    """The first live genre off every spun-path Form at `voice_count`, and without a `canon:` block
+    (that block reads its presets beside the genres dir, which a tmp copy does not carry)."""
+    genres: list[str] = [
+        stem for stem in _genres_on(spun=False)
+        if _genre_file(stem).get("voice_count") == voice_count and "canon" not in _genre_file(stem)]
+    assert genres, f"no live non-spun {voice_count}-voice genre without a canon block"
+    return genres[0]
+
+
+# --- The live roster --------------------------------------------------------------------------------
+
+
+def check_the_forms_that_require_a_texture_are_exactly_the_spun_path_forms() -> None:
+    """The flag sits on the two spun-path Forms and nowhere else, and each has a live genre, so the
+    sweep below reaches both."""
+    assert _spun_forms() == {DeviceScheduleModel.name, PreludeArchModel.name}, sorted(_spun_forms())
+    covered: set[str] = {str(_genre_file(stem)["form"]) for stem in _genres_on(spun=True)}
+    assert covered == _spun_forms(), f"no live genre on {sorted(_spun_forms() - covered)}"
+
+
+@pytest.mark.parametrize("stem", _genres_on(spun=True))
+def check_a_spun_path_genre_resolves_a_preset_that_agrees(stem: str) -> None:
+    """The resolved texture is the file's, and the preset it names is for this voice count and contract."""
+    resolved: ResolvedBrief = _shipped(stem)
+    assert resolved.texture and resolved.texture == _genre_file(stem)["texture"], resolved.texture
+    preset: TexturePreset = load_texture_preset(name=resolved.texture)
+    assert preset.voice_count == resolved.voice_count, (preset.voice_count, resolved.voice_count)
+    assert preset.contract == resolved.contract, (preset.contract, resolved.contract)
+
+
+@pytest.mark.parametrize("stem", _genres_on(spun=False))
+def check_every_other_genre_resolves_no_texture(stem: str) -> None:
+    assert _shipped(stem).texture == ""
+
+
+# --- REJECTS (E007) ---------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("stem", _genres_on(spun=True))
+def check_a_spun_path_genre_without_a_texture_is_refused(stem: str, tmp_path: Path) -> None:
+    form: str = str(_genre_file(stem)["form"])
+    _genre_copy(genres_dir=tmp_path, stem=stem, drop=("texture",))
+    with pytest.raises(AssertionError, match=re.escape(f"the {form} Form composes only with a texture preset")):
+        _resolve(genres_dir=tmp_path, brief={"genre": stem, "seed": _SEED})
+
+
+@pytest.mark.parametrize("stem", _genres_on(spun=True))
+def check_a_spun_path_genre_naming_another_contracts_preset_is_refused(stem: str, tmp_path: Path) -> None:
+    """Every shipped preset for this voice count but another contract is refused, naming both contracts."""
+    shipped: ResolvedBrief = _shipped(stem)
+    foreign: list[TexturePreset] = [
+        p for p in _shipped_presets()
+        if p.voice_count == shipped.voice_count and p.contract != shipped.contract]
+    assert foreign, f"no shipped {shipped.voice_count}-voice preset outside {shipped.contract!r}"
+    for preset in foreign:
+        _genre_copy(genres_dir=tmp_path, stem=stem, texture=preset.name)
+        expected: str = (f"texture preset {preset.name!r} is the {preset.contract!r} contract's texture; "
+                         f"the genre states `contract: {shipped.contract}`")
+        with pytest.raises(AssertionError, match=re.escape(expected)):
+            _resolve(genres_dir=tmp_path, brief={"genre": stem, "seed": _SEED})
+
+
+@pytest.mark.parametrize("stem", _genres_on(spun=True))
+def check_a_spun_path_genre_naming_another_forms_preset_is_refused(stem: str, tmp_path: Path) -> None:
+    """A preset that agrees on voice count AND contract but runs another Form's tenure law is refused at
+    the brief, naming both laws. Where no shipped preset is such a one for this genre, there is nothing to
+    refuse (the device walk's toccata has no even_split twin); the sweep must find at least one overall."""
+    shipped: ResolvedBrief = _shipped(stem)
+    law: str = MODELS[shipped.composition_model].tenure_law
+    foreign: list[TexturePreset] = [
+        p for p in _shipped_presets() if p.voice_count == shipped.voice_count
+        and p.contract == shipped.contract and p.clock.law != law]
+    for preset in foreign:
+        _genre_copy(genres_dir=tmp_path, stem=stem, texture=preset.name)
+        expected: str = (f"texture preset {preset.name!r} runs the {preset.clock.law!r} tenure law; the "
+                         f"{shipped.composition_model} Form runs {law!r}")
+        with pytest.raises(AssertionError, match=re.escape(expected)):
+            _resolve(genres_dir=tmp_path, brief={"genre": stem, "seed": _SEED})
+
+
+def check_some_shipped_preset_is_another_forms_twin() -> None:
+    """The law check above must bite somewhere: some spun-path genre has a same-voice, same-contract preset
+    of the other law (today the prelude and the arch, both swap dialogue)."""
+    assert any(
+        p.voice_count == _shipped(stem).voice_count and p.contract == _shipped(stem).contract
+        and p.clock.law != MODELS[_shipped(stem).composition_model].tenure_law
+        for stem in _genres_on(spun=True) for p in _shipped_presets())
+
+
+def check_both_spun_path_forms_assert_their_tenure_law_where_they_plan() -> None:
+    """Each Form runs the law it declares, asserting it in `build_spans` against the brief's preset (a brief
+    built without `resolve` still cannot hand a Form another Form's preset). Read structurally."""
+    import ast
+    import inspect
+    for name in sorted(_spun_forms()):
+        model = MODELS[name]
+        tree = ast.parse(inspect.getsource(type(model)))
+        calls = [c for c in ast.walk(tree) if isinstance(c, ast.Call)
+                 and getattr(c.func, "id", getattr(c.func, "attr", "")) == "assert_tenure_law"]
+        assert calls, f"{name}: build_spans never asserts its tenure law"
+        law_args = [kw.value for c in calls for kw in c.keywords if kw.arg == "law"]
+        assert all(isinstance(v, ast.Attribute) and v.attr == "tenure_law" for v in law_args), (
+            f"{name}: assert_tenure_law must be handed the Form's own `self.tenure_law`")
+
+
+def check_a_texture_on_a_form_that_takes_none_is_refused(tmp_path: Path) -> None:
+    """A preset that agrees with the genre on voice count and contract is still refused: only the Form
+    disagrees."""
+    stem: str = _a_non_spun_genre(voice_count=int(_genre_file(_genres_on(spun=True)[0])["voice_count"]))
+    shipped: ResolvedBrief = _shipped(stem)
+    agreeing: list[TexturePreset] = [
+        p for p in _shipped_presets() if p.voice_count == shipped.voice_count and p.contract == shipped.contract]
+    assert agreeing, f"no shipped preset for {shipped.voice_count} voices and {shipped.contract!r}"
+    name: str = agreeing[0].name
+    _genre_copy(genres_dir=tmp_path, stem=stem, texture=name)
+    expected: str = f"`texture: {name}` is set on the {shipped.composition_model} Form, which takes no texture preset"
+    with pytest.raises(AssertionError, match=re.escape(expected)):
+        _resolve(genres_dir=tmp_path, brief={"genre": stem, "seed": _SEED})
+
+
+@pytest.mark.parametrize("value", _PATH_VALUES)
+def check_a_texture_that_is_a_path_is_refused(value: str, tmp_path: Path) -> None:
+    stem: str = _genre_copy(genres_dir=tmp_path, stem=_genres_on(spun=True)[0], texture=value)
+    with pytest.raises(AssertionError, match=re.escape(f"genre key `texture: {value!r}` must name ONE texture preset file")):
+        _resolve(genres_dir=tmp_path, brief={"genre": stem, "seed": _SEED})
+
+
+def check_a_preset_for_another_voice_count_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A copy of the genre's own preset, one voice up, beside the shipped presets: it loads (so the
+    refusal is the resolver's voice-count check, not the loader's), and the genre naming it is refused."""
+    stem: str = _genres_on(spun=True)[0]
+    shipped: ResolvedBrief = _shipped(stem)
+    textures: Path = tmp_path / "textures"
+    shutil.copytree(texture_preset_load._TEXTURES_DIR, textures)
+    raw: dict = yaml.safe_load((textures / f"{shipped.texture}.yaml").read_text(encoding="utf-8"))
+    voices: int = shipped.voice_count + 1
+    name: str = f"{shipped.texture}_{voices}v_fixture"
+    raw.update(name=name, voice_count=voices)
+    (textures / f"{name}.yaml").write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+    monkeypatch.setattr(texture_preset_load, "_TEXTURES_DIR", textures)
+    monkeypatch.setattr(texture_preset_load, "_CACHE", {})
+    assert load_texture_preset(name=name).voice_count == voices
+    genres: Path = tmp_path / "genres"
+    _genre_copy(genres_dir=genres, stem=stem, texture=name)
+    expected: str = f"texture preset {name!r} is for {voices} voices; the genre composes {shipped.voice_count}"
+    with pytest.raises(AssertionError, match=re.escape(expected)):
+        _resolve(genres_dir=genres, brief={"genre": stem, "seed": _SEED})
+
+
+# --- ROUND TRIP (#0506) -----------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("stem", [*_genres_on(spun=True), _genres_on(spun=False)[0]])
+def check_a_written_brief_re_resolves_to_the_same_texture(stem: str) -> None:
+    """The `.brief` mapping carries the texture as input; re-resolving it agrees on every recorded field
+    and on the texture."""
+    first: ResolvedBrief = _shipped(stem)
+    mapping: dict = brief_mapping(first)
+    assert mapping["texture"] == first.texture, (mapping["texture"], first.texture)
+    second: ResolvedBrief = _resolve(genres_dir=GENRES_DIR, brief=mapping)
+    assert_recorded_agree(brief=mapping, resolved=second)
+    assert second.texture == first.texture, (second.texture, first.texture)

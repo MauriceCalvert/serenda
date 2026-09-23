@@ -48,6 +48,10 @@ realizer:            vm
 # Named here rather than defaulted so no preset relies on silence; the toccata_prelude sibling
 # names `fixed_leaping_bass` and is otherwise this file.
 contract:            swap_dialogue
+# The TEXTURE PRESET (prelude_voices.md S4.3; data/grammars/device_schedule/textures/): the swap
+# dialogue's runner-and-companion texture at two voices. The resolver refuses a preset whose voice
+# count or contract disagrees with this file's.
+texture:             runner_companions_2v
 # Continuous flow (law D017), stated EXPLICITLY. It used to be inferred: the
 # resolver defaults it from `idiom in CONTINUOUS_FLOW_IDIOMS`, and this file's
 # now-removed `idiom: broken_chord` was a member. The prelude's flow was never a

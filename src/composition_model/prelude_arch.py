@@ -89,7 +89,8 @@ from common.domain import (
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.device_schedule_cells import draw_cell
 from composition_model.device_schedule_vm_route import resolved_plan
-from common.constants_texture import OWNER_CAUSE_PHASE
+from common.constants_texture import OWNER_CAUSE_PHASE, TENURE_LAW_EVEN_SPLIT
+from planner.texture_preset_load import assert_tenure_law
 from common.constants import FIGURATION_LEAD_SOPRANO
 from common.domain_span_texture import OwnerSchedule, OwnerTurn, of_bars
 from planner.device_schedule_owner import even_split
@@ -269,6 +270,7 @@ def _phase_owners(*, turns: tuple[OwnerTurn, ...]) -> OwnerSchedule:
 
 class PreludeArchModel(CompositionModel):
     name = "prelude_arch"
+    tenure_law = TENURE_LAW_EVEN_SPLIT
 
     def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:
         # No subject: the same inert, schema-valid defaults the other non-imitative Forms
@@ -311,6 +313,7 @@ class PreludeArchModel(CompositionModel):
         content_rng: "RngSource", tracer: Tracer = NULL_TRACER,
     ) -> PlanSpans:
         final: CadenceSpec = cadences[-1]
+        assert_tenure_law(texture=brief.texture, law=self.tenure_law, form=self.name)
         turns: tuple[OwnerTurn, ...] = _phase_turns(body_end=total_bars - final.bars)
         phases: list[tuple[str, FigurationSpec]] = _phase_spans(
             home_key=brief.home_key, body_end=total_bars - final.bars, turns=turns,

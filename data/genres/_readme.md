@@ -88,9 +88,21 @@ block, the key and the legal set:
   the `prelude`) or `fixed_leaping_bass` (one running line over a bass that strikes a chord tone
   per beat by leap, never taking the figure — the `toccata_prelude`). A PRESET per genre line,
   never a drawn rate (`prelude_break_plan.md` B1, operator decision 1). Defaults to the swap
-  dialogue; the shipped presets name it explicitly. `interlocked_bass_engine` is in the alphabet
-  and refused: its line (`pedal_prelude`, step B1b) was built and retired by the operator's ear on
-  2026-09-16.
+  dialogue; the shipped presets name it explicitly, `prelude_arch` included (RQ8, ruled 2026-09-23:
+  its SPIN hands the figure between the hands, and its `texture:` is checked against a stated
+  contract, not a silent default). `interlocked_bass_engine` is in the alphabet and refused: its line
+  (`pedal_prelude`, step B1b) was built and retired by the operator's ear on 2026-09-16.
+- `texture` — the genre's TEXTURE PRESET (`prelude_voices.md` S4.3): ONE file stem under
+  `data/grammars/device_schedule/textures/` (`planner/texture_preset_load.py`), naming the texture's
+  tenure law and where its population, device table and holder weights live. **Required** on a
+  spun-path Form (`device_schedule`, `prelude_arch`) at any voice count, and **refused** on every other
+  Form -- keyed on the Form's `CompositionModel.requires_texture`, never on a genre name (M010). The
+  preset must agree with this file on what the file already decides, its `voice_count` and its
+  `contract`; either mismatch is refused at resolve, naming the preset (`brief/brief_resolver_texture.py`).
+  Each Form then asserts the preset's tenure law is the one it runs (`period_pair` on device_schedule,
+  `even_split` on prelude_arch). One file name, never a path (`brief_slice.slice_name` refuses `/`,
+  `\`, `.` and `..`). Shipped: `prelude` -> `runner_companions_2v`, `toccata_prelude` ->
+  `leaping_bass_2v`, `prelude_arch` -> `arch_2v`; the values are `definitions.md` § *Texture Presets*.
 - `continuous_flow` — `true` inserts **no** interior cadence (a running surface spins straight
   through every key arrival; only the final PAC closes hard). Optional; defaults from whether
   `idiom` is a continuous-flow idiom.

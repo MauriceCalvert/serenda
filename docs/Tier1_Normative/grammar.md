@@ -123,6 +123,14 @@ FormalPlan      ::= genre: STRING
                     cadences: [CadenceSpec+]
                     arc: DramaturgicArc
                     coverage_validated: BOOL
+                    owner_schedule: OwnerSchedule | NULL  # the spun-path Forms' plan (S1.0 C3); NULL
+                                                          # for every Form that plans none
+
+OwnerSchedule   ::= turns: [OwnerTurn+]                   # contiguous, maximal (adjacent turns differ
+                                                          # in owner or cause), one owner per body bar
+OwnerTurn       ::= start: POS_INT  bars: POS_INT
+                    owner: "soprano" | "bass"             # a lead role until S5 adds inner ranks
+                    cause: "swap_turn" | "migration" | "solo" | "develop" | "spin" | "pedal" | "phase"
 
 ResolvedBrief   ::= genre: STRING
                     affect: STRING
@@ -145,6 +153,9 @@ ResolvedBrief   ::= genre: STRING
                     exordium: STRING
                     seed: INT
                     rhythmic_archetype: STRING
+                    contract: "swap_dialogue" | "fixed_leaping_bass"   # default "swap_dialogue"
+                    texture: STRING                       # the texture_preset stem; "" on a Form
+                                                          # whose requires_texture is unset
                     # sequenceability_weight / notes_per_bar / contour /
                     # interval_vocabulary: REMOVED 2026-09-21 (#0440) -- parsed and
                     # carried here, read by no planner, realizer or checker.
@@ -260,6 +271,26 @@ genre           ::= form: STRING                          # the retired `composi
                                                           # (charter §5.1 item 8). An imitative genre
                                                           # setting confirm_key_seams and declaring
                                                           # none is REFUSED at the draw (L021)
+                    contract: "swap_dialogue" | "fixed_leaping_bass"
+                                                          # optional; default "swap_dialogue". The
+                                                          # two-voice contract a spun-path Form holds
+                                                          # for the whole piece; the BUILT set of
+                                                          # common/constants_two_voice_contract.py
+                                                          # ("interlocked_bass_engine" is in its
+                                                          # alphabet and refused). Every shipped
+                                                          # spun-path genre states it (RQ8)
+                    texture: STRING                       # a texture_preset stem under
+                                                          # data/grammars/device_schedule/textures/
+                                                          # (below). REQUIRED on a spun-path Form
+                                                          # (device_schedule, prelude_arch: the Forms
+                                                          # that run a tenure law), REFUSED on every
+                                                          # other. The preset's voice_count and contract
+                                                          # must equal this file's, and its clock.law must
+                                                          # be the Form's own tenure_law -- all three
+                                                          # checked by brief_resolver_texture, the law
+                                                          # again by the Form where it plans. One file
+                                                          # name, never a path: `/`, `\`, `.` and `..`
+                                                          # are refused
                     subject_rhythm_source: "inventions" | "canon"
                                                           # optional; default "inventions". WHICH mined
                                                           # table the product-A composer draws its
@@ -295,6 +326,42 @@ surface_block   ::= register: STRING                      # all five required: o
                     deployment: STRING                    # surface.surface_recipe (the SurfaceRecipe
                     accompaniment: STRING                 # fields)
                     voicing: STRING
+```
+
+### data/grammars/device_schedule/textures/*.yaml
+
+A spun-path genre's TEXTURE PRESET (`prelude_voices.md` S4.3), named by its `texture:` key and read
+by `planner.texture_preset_load.load_texture_preset` into `common.domain_texture_preset.TexturePreset`
+and `TextureClock`. At N=2 each field REFERENCES the home of its value and restates no number (RQ2,
+L017); measured `rows:` arrive with S2's N=3 presets. The values are definitions.md § *Texture
+Presets*.
+
+```
+                    # CLOSED key set at every level (common.artefact_gates.exact_keys): a missing
+                    # key and an extra key are both refused, naming the file and the sets.
+texture_preset  ::= schema: "texture_preset"
+                    name: STRING                          # == the file stem; `/`, `\`, `.`, `..` refused
+                    voice_count: POS_INT                  # >= 2; an int, never a bool; == the genre's
+                    contract: "swap_dialogue" | "fixed_leaping_bass"   # == the genre's contract
+                    clock: clock_block
+                    devices: "base_recipes" | "phase_bank"             # the device table's home
+                    holders: "realize_companion_draw"     # the pedal holder's weights' home
+                    provenance: STRING                    # non-empty
+
+clock_block     ::= law: "period_pair" | "even_split"    # the tenure law; each Form asserts its own
+                                                          # (device_schedule period_pair, prelude_arch
+                                                          # even_split: assert_tenure_law)
+                    population: population_block
+
+                    # EXACTLY ONE of the two: never both, never neither (an empty population is refused).
+population_block ::= reference: "device_vocabulary" | "phase_bank"
+                                                          # N=2: the home the law reads, and it must be
+                                                          # the law's own (period_pair ->
+                                                          # device_vocabulary, even_split -> phase_bank).
+                                                          # No floor_exception beside it
+                   | rows: [NUM+]                         # measured values (N=3, S2); numbers, never bools
+                     floor_exception: STRING              # optional; REQUIRED when len(rows) <
+                                                          # HULL_MIN_POPULATION (16): the ruling's stamp
 ```
 
 ### The `canon:` block and data/canon/presets/*.yaml
@@ -566,6 +633,8 @@ pattern         ::= STRING          (fnmatch glob, lower-case only)
 
 - `ResolvedBrief.genre` must match a file in `data/genres/`
 - `ResolvedBrief.affect` must match a file in `data/rhetoric/affects/`
+- `ResolvedBrief.texture` must match a file in `data/grammars/device_schedule/textures/` on a Form
+  whose `requires_texture` is set, and be `""` on every other
 - `EntrySpec.treatment` must be in `TREATMENT_VOCABULARY`
 - `CadenceSpec.cadence_type` must be in {"PAC", "HC", "IAC", "DC"}
 - All key strings must follow the convention in definitions.md §9

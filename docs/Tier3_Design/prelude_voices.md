@@ -885,6 +885,7 @@ Each row is ONE function. "E" marks an N=2 value that restates HEAD's ear-approv
 All objects are frozen plain data (A009), drawn in the planner (A005), and live in `common/domain_span_texture.py` unless marked. The name is not `domain_texture.py`: that file is the W6 fingerprints campaign's, on its parked branch `s/link-texture`, and M006 requires unique filenames (ruled 2026-09-23).
 
 **TexturePreset** (`data/grammars/device_schedule/textures/{runner_companions_2v, leaping_bass_2v, arch_2v, runner_companions_3v, runner_companions_4v}.yaml`; exact-key loader with reject fixtures at S1.0)
+- **As built at S1.0 (C4):** the type is `common/domain_texture_preset.TexturePreset` / `TextureClock` (split from `domain_span_texture`, M008), the loader `planner/texture_preset_load.py` (on the shared `common/artefact_gates` exact-key and floor gates, promoted from `register_frame_load`), the resolver `brief/brief_resolver_texture.py`. Every N=2 field is a REFERENCE token (`common/constants_texture.py`): `clock.population` `{reference: device_vocabulary}` (period_pair) or `{reference: phase_bank}` (even_split), `devices` `base_recipes` / `phase_bank`, `holders` `realize_companion_draw`; the loader also accepts `{rows: [...], floor_exception?}` for S2's measured populations, held to `HULL_MIN_POPULATION`. The ratio, coprime key and halving stay in the homes the `device_vocabulary` reference names (RQ2), so the N=2 files restate no measured value.
 - `voice_count` and `contract`. The resolver asserts both against the brief. `contract:` stays a genre key (ruled a preset 2026-09-15).
 - `inner_seat` (R14): `keyboard_union` at N>=3, absent at N=2.
 - `clock`:
@@ -2043,7 +2044,7 @@ Landed so far: C1 `f6f2a4b51` (one span-render loop for both Forms; the stamp ch
 | C1 | one span-render loop for both spun-path Forms (`realizer/span_render_loop.py`); the device_schedule stamp chain extracted (`device_schedule_stamps.py`); prelude_arch keeps its own two stamps | P + A | none |
 | C2 | `span_roles` keyed on named ranks (`FIGURATION_LEAD_RANK`, RQ10) | P + A | none |
 | C3 | the OwnerSchedule (`common/domain_span_texture.py`) and its laws (`planner/device_schedule_owner.py`: `period_pair`, `even_split`); P drawn on `SEED_AXIS_OWNER_PERIOD_SALT` = 739 from a one-point population; `realise_device(owners)`; `FormalPlan.owner_schedule` | P + A | none |
-| C4 | TexturePresets `runner_companions_2v`, `leaping_bass_2v`, `arch_2v`; the `texture:` genre key; `brief_resolver_texture.py`; `ResolvedBrief.texture` | P + A + I + X | every genre's `.brief` gains a `texture:` line (`''`, or the preset for the three); every engraved header's `brief` stamp changes (`brief_hash` hashes the whole brief). Nothing else |
+| C4 | TexturePresets `runner_companions_2v`, `leaping_bass_2v`, `arch_2v`; the `texture:` genre key; `brief_resolver_texture.py`; `ResolvedBrief.texture` | P + A + I + X | every genre's `.brief` gains a `texture:` line (`''`, or the preset for the three). Nothing else in a Q1 compose: the header's `brief` stamp (`brief_hash` hashes the whole brief, so it changes in every genre) is written only into a PDF compose's annotation, which Q1 (`--no-pdf`) does not produce |
 | C5 | SpanTexture and the FigurationSpec field changes; `plan_texture` (no reader) | P + A (+C) | P's `.trace` gains one tree node per owner turn (tree mode drops `trace_decision` lines); A's flat trace one line per turn |
 | C6 | `holder_by_bar` (the planner computes, the render reads and asserts `phrase_index`); `FigurationSpec.companion` retired (RQ7); the silenced bass-rhythm detector wired (RQ16) | P + A | log-only "realizer span stall" warnings on non-drone pedal spans, if any |
 | C7 | `dropped_after_render` | P + prelude 14, 19, 22 | none |
@@ -2079,7 +2080,10 @@ serves as commit k+1's BEFORE only when the composed tree equals the committed t
 
 **Confirming sets.** P = prelude 1-5, 8, 9, 15, 23 (the S1 seed set; 9 is the D.solo seed) + toccata_prelude 1, 2.
 A = prelude_arch 1004, 1007, 1000, 1021. I = invention C/1000, Eb/1084, Am/1003 (the #0406 repro, recorded in §5.5 as
-error-clean; #0472 and #0406 are closed). X = sinfonia C/1000, canon_third_accompanied 1, duetto G/1000. "Full" is P
+error-clean; #0472 and #0406 are closed; Eb/1084 carries 1 error at the base, the record). X = sinfonia C/1000,
+canon_third_accompanied 1, duetto G/1000; canon_third_accompanied 1 REFUSES at engraving at the base (three natives on
+staff 1, the designed rung-4 refusal of notation_output.md, §5 R18), so its `.note`, `.brief` and `.trace` are compared
+and the refusal must recur verbatim. "Full" is P
 + A + I + X. Optional control C = cello_prelude 1, a FigurationSpec type consumer (C5 only). bourree is SHELVED
 (`constants_taxonomy`, `vector_resolver.assert_not_shelved`) and is not composed.
 
@@ -2386,7 +2390,7 @@ One mechanism per audition, on its own salt: R6(b) docked top home; the R7 alter
 | dances (bourree, hornpipe, minuet, sarabande) | GaitVariant type only (`lanes` replaces `walk_targets`/`walk_window`, C14) | unchanged; **no compose**: every dance is SHELVED (`constants_taxonomy.py:110-115`, refused by `brief/vector_resolver.py:73-95`), and the 2026-09-21 ruling bars even a confirming compose (`constants_taxonomy.py:78-82`). The refusal sits in the CLI every confirming compose goes through (`tools/compose.py:218-223`); the engine stays able to compose them (`vector_resolver.py:80-84`). The periodic Form's five machinery tests (`tests/{gait,periodic,render_outputs,tempo_term,assembly}_test.py`) are the dances' only composes; `periodic.py:268` builds `GaitVariant` without the walk fields |
 | chromatic probe (`src/chromatic/panel_render.py`, run by `tools/chromatic/generate.py`) | `panel_render.py:72-91` builds the specs; `realizer/realize_authored.py:45-64` builds the one-span plan and runs realize_span's pedal path with an empty carry | `realize_authored` builds the probe's one-span SpanTexture (phrase_index 0, C6); `tests/chromatic/compose_test.py:13` imports the spec builder; no behaviour claim |
 
-'Unchanged' means note-identical. From C4 every genre's `.brief` gains a `texture:` line (`''` off the three presets; `brief_dump.brief_mapping` writes every field) and every engraved header's `brief` stamp changes (`annotation/provenance.py:27-32` hashes `astuple(brief)`). That is wider than R3's acceptance of the `texture` key for texture presets (§9). Dropping an empty key in `brief_mapping`, as it drops `instrumentation` under a consort (brief_dump.py:69-70), would keep other genres' `.brief` text but not their hash, so the widening goes to the operator before C4.
+'Unchanged' means note-identical. From C4 every genre's `.brief` gains a `texture:` line (`''` off the three presets; `brief_dump.brief_mapping` writes every field) and every engraved header's `brief` stamp changes (`annotation/provenance.py:27-32` hashes `astuple(brief)`). That is wider than R3's acceptance of the `texture` key for texture presets (§9). Dropping an empty key in `brief_mapping`, as it drops `instrumentation` under a consort (brief_dump.py:69-70), would keep other genres' `.brief` text but not their hash. **Decided at C4 (2026-09-23, under the operator's standing delegation): the key is dumped like every field.** The `.brief` is the piece's full provenance record (D003, #0506), an empty `texture:` line records that the genre names none, and W3's `cadence_vocabulary` set the precedent of a new field reaching every `.brief`. The header stamp is written only into a PDF compose's annotation.
 
 **New at N>=3:**
 - planner: companion_rhythm_source.py, companion_arc.py, hold_pattern.py;
@@ -2443,14 +2447,14 @@ Each new module <= 80 statements and each function <= 30, measured directly.
 - Tracer legend; humanisation.md §1.3.
 - domain_plan_figuration.py:36-41 M008 comment.
 - unified_close.md: the 4-voice claim (:335-340), and the draw, seatability and render splits on `voice_count` or the line count (:100-101, :113-115, :123-128), which read the line-source row. prelude_break_plan.md: B3 refit (f) is kept per family (:743); A2's migration seam (:419-424) and B6's per-sub-block restart (:907-909) belong to the OwnerSchedule, not `_swap_roles`.
-- data/genres/_readme.md (`texture:` key).
+- ~~data/genres/_readme.md (`texture:` key).~~ DONE at C4.
 - **From the S1.0 build plan (2026-09-23; every cite read at `00dd0d069`):**
-  - Tier 1:
+  - Tier 1 (all three DONE at C4, 2026-09-23; the term is **owner**, `carrier` kept in its established names):
     - `vocabulary.md` §4 (:80-93), which defines none of them at HEAD, gains owner, turn, tenure law, runner and texture preset. It reconciles **owner** with the fingerprints W6 **carrier**, which is the same idea: which voice carries per bar (`fingerprints_w6_episodes.md` §3.5, :397-402, "the carrier's per-bar role exchange"; `EpisodeTexture.carriers` on the parked `s/link-texture`). That idea is already spelled carrier in `mix/mix_resolve_carrier.py:1`, `render_mix.md` §4.1 (:340-350) and the carrier swap (`CARRIER_SWAP_COPRIME_BARS`). W6 §5's release and arpeggio carriers are realisation paths (`render_carrier_ladder`), a second sense the entry keeps apart. One spelling wins and the other docs follow it.
     - `grammar.md`: the genre production (:195-298) gains `texture:` (one preset name; `/`, `\`, `.`, `..` refused). A TexturePreset production is added for `data/grammars/device_schedule/textures/*.yaml`. `ResolvedBrief` (:127-150) gains `texture`; `FormalPlan` (:117-125) gains `owner_schedule` and `register_frame`.
     - `definitions.md`: the preset names, kept apart from §Textures (:779-784, `polyphonic` / `homophonic`), which uses the same word.
   - Data readmes:
-    - `data/grammars/device_schedule/_readme.md`: the `textures/` presets. `swap_period_bars` / `swap_halves_at` (:103-105) are the N=2 clock the preset references (RQ2). The contract's swap switch-off (:110-113) is `period_pair` with the contract zeroing swap (device_schedule_contract.py:49-53).
+    - DONE at C4: `data/grammars/device_schedule/_readme.md`: the `textures/` presets. `swap_period_bars` / `swap_halves_at` (:103-105) are the N=2 clock the preset references (RQ2). The contract's swap switch-off (:110-113) is `period_pair` with the contract zeroing swap (device_schedule_contract.py:49-53).
     - `data/cadences/_readme.md`: `line_sources.yaml`. The two-voice / three-or-more split (:113-116) and the `final_drawable` request (:121-122) read the line-source row.
   - Code docstrings and comments:
     - final_seat.py:13-19 and cadence_final_draw.py:160-161: the shared seat and the body floor are the line-source row's flags, not the line count;

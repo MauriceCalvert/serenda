@@ -1,0 +1,75 @@
+"""A genre's TEXTURE PRESET (prelude_voices.md S4.3): the `texture:` key's one file under
+`data/grammars/device_schedule/textures/`, loaded by `planner.texture_preset_load`.
+
+A preset states its voice count, its contract, its CLOCK (the tenure law and where that law's population
+lives), and where its device table and holder weights live. At N=2 every value already has a home the
+engine reads, so a preset REFERENCES the home and restates nothing (RQ2); S2's N=3 presets list measured
+population rows, held to the hull floor. Split from `common.domain_span_texture` (M008), which holds what
+the law PLANS -- the owner schedule and the span textures.
+"""
+from dataclasses import dataclass
+
+from common.artefact_gates import assert_population_floor
+from common.constants_texture import (
+    DEVICE_TABLE_REFERENCES,
+    HOLDER_REFERENCES,
+    LAW_POPULATION_REFERENCE,
+    TENURE_LAWS,
+)
+from common.constants_two_voice_contract import TWO_VOICE_CONTRACTS_BUILT
+
+
+@dataclass(frozen=True)
+class TextureClock:
+    """WHO-owns-when law: the tenure law, and its population -- a REFERENCE to the home that law reads
+    (`LAW_POPULATION_REFERENCE`, N=2) or measured ROWS held to the hull floor unless a
+    `floor_exception` ruling is stamped (N=3, S2). Exactly one of the two."""
+    law: str
+    population_reference: str
+    population_rows: tuple[float, ...]
+    floor_exception: str | None
+    source: str             # the artefact this clock was read from, for every refusal
+
+    def __post_init__(self) -> None:
+        assert self.law in TENURE_LAWS, (
+            f"{self.source}: tenure law {self.law!r} is not one of {sorted(TENURE_LAWS)}")
+        assert bool(self.population_reference) != bool(self.population_rows), (
+            f"{self.source}: a clock population is EITHER a reference to its home or measured rows, "
+            f"never both and never neither (an empty population is refused)")
+        if self.population_reference:
+            assert self.population_reference == LAW_POPULATION_REFERENCE[self.law], (
+                f"{self.source}: law {self.law!r} reads its population from "
+                f"{LAW_POPULATION_REFERENCE[self.law]!r}, not {self.population_reference!r}")
+            assert self.floor_exception is None, (
+                f"{self.source}: a floor_exception rules on measured rows; a referenced population has none")
+            return
+        assert_population_floor(population=len(self.population_rows),
+                                floor_exception=self.floor_exception, source=self.source)
+
+
+@dataclass(frozen=True)
+class TexturePreset:
+    """A genre's texture at one voice count (prelude_voices.md S4.3). The resolver asserts its
+    `voice_count` and `contract` against the brief's; each Form asserts it can run `clock.law`."""
+    name: str
+    voice_count: int
+    contract: str
+    clock: TextureClock
+    devices: str            # where the device table lives (DEVICE_TABLE_REFERENCES)
+    holders: str            # where the pedal holder's weights live (HOLDER_REFERENCES)
+    provenance: str
+
+    def __post_init__(self) -> None:
+        assert self.name and self.provenance, (
+            f"texture preset {self.name!r}: a preset names itself and states its provenance")
+        assert self.voice_count >= 2, (
+            f"texture preset {self.name!r}: voice_count {self.voice_count} is under the two a texture needs")
+        assert self.contract in TWO_VOICE_CONTRACTS_BUILT, (
+            f"texture preset {self.name!r}: contract {self.contract!r} is not one of the built "
+            f"contracts {sorted(TWO_VOICE_CONTRACTS_BUILT)}")
+        assert self.devices in DEVICE_TABLE_REFERENCES, (
+            f"texture preset {self.name!r}: device table {self.devices!r} names no home in "
+            f"{sorted(DEVICE_TABLE_REFERENCES)}")
+        assert self.holders in HOLDER_REFERENCES, (
+            f"texture preset {self.name!r}: holder weights {self.holders!r} name no home in "
+            f"{sorted(HOLDER_REFERENCES)}")

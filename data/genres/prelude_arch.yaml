@@ -30,6 +30,11 @@ form:                prelude_arch
 # the unmined-genre refusal at brief resolution (#0292, vm_migration.md S5.6b D2).
 # The model asserts it rather than defaulting.
 realizer:            vm
+# The two-voice CONTRACT, stated rather than defaulted so no preset relies on silence (RQ8, ruled
+# 2026-09-23): the arch's SPIN hands the figure between the hands, the swap dialogue.
+contract:            swap_dialogue
+# The TEXTURE PRESET (prelude_voices.md S4.3): the phase bank's texture at two voices.
+texture:             arch_2v
 # The corpus slice this Form's mined vocabulary comes from -- the same slice the
 # `prelude` genre reads, because this is the same occasion and the same repertoire.
 # It resolves both the figure overlay (figure_recipes.yaml, stamped slice preludes /

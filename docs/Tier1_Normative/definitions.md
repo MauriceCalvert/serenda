@@ -783,6 +783,89 @@ Onset timing for a voice event in an exordium recipe.
 | `polyphonic` | Independent melodic voices |
 | `homophonic` | Voices moving together rhythmically |
 
+## Texture Presets
+
+**Not the §Textures above**, which names a texture TYPE. A texture preset is a FILE,
+`data/grammars/device_schedule/textures/<name>.yaml` (grammar.md §
+*data/grammars/device_schedule/textures/\*.yaml*), named by a
+spun-path genre's `texture:` key (`prelude_voices.md` S4.3). The closed sets below are
+`src/common/constants_texture.py`; `common.domain_texture_preset.TextureClock` / `TexturePreset` refuse
+any other value.
+
+| Value | Form | `contract` | `clock.law` | `voice_count` | Genre | Status |
+|---|---|---|---|---|---|---|
+| `runner_companions_2v` | device_schedule | `swap_dialogue` | `period_pair` | 2 | `prelude` | [live] |
+| `leaping_bass_2v` | device_schedule | `fixed_leaping_bass` | `period_pair` | 2 | `toccata_prelude` | [live] |
+| `arch_2v` | prelude_arch | `swap_dialogue` | `even_split` | 2 | `prelude_arch` | [live] |
+
+A preset's `contract` is a BUILT two-voice contract (`TWO_VOICE_CONTRACTS_BUILT`,
+`common/constants_two_voice_contract.py`): `swap_dialogue` or `fixed_leaping_bass`.
+`interlocked_bass_engine` is in the alphabet and refused (built and retired by ear 2026-09-16).
+
+### Tenure Laws
+
+`clock.law`: how the body's bars are dealt to OWNERS (the register carrying the running figure).
+Each Form runs exactly one and asserts its preset names it (`planner.texture_preset_load.assert_tenure_law`).
+
+| Value | Form | Rule | Status |
+|---|---|---|---|
+| `period_pair` | device_schedule | One per-piece swap period P, drawn by inverse CDF (`planner.device_schedule_owner.plan_owner_schedule`); each trade block alternates soprano- and bass-led turns, the bass turn ranked by the coprime key, then the busy ratio, and P halves at `swap_halves_at`. Under `fixed_leaping_bass` the contract zeroes the swap: every trade is one soprano run, the migration run apart | [live] |
+| `even_split` | prelude_arch | The SPIN cut into max(2, round(bars / turn)) near-equal turns, the later turns taking the remainder, alternating soprano / bass from the soprano (`device_schedule_owner.even_split`). Draws nothing | [live] |
+| `drawn_tenure` | device_schedule, prelude_arch (N=4) | Tenure draws plus an owner-transition draw over the ranks (`prelude_voices.md` §6); joins `TENURE_LAWS` with its producer, and until then is refused | [planned] (S5) |
+
+### Population References
+
+`clock.population.reference`: the HOME a law reads its population from. At N=2 every value already
+has one, so the preset names it and restates no number (RQ2, ruled 2026-09-23; L017). Each law reads
+exactly one (`LAW_POPULATION_REFERENCE`); any other pairing is refused. S2's N=3 presets state measured
+`rows:` instead, held to `HULL_MIN_POPULATION` (16) unless a `floor_exception` ruling is stamped.
+
+| Value | Read by | Home | Status |
+|---|---|---|---|
+| `device_vocabulary` | `period_pair` | `base_recipes.yaml` D.trade `swap_period_bars` (P, a one-point population) and `swap_halves_at`, with the busy ratio and coprime key of `common/constants_two_voice_texture.py` | [live] |
+| `phase_bank` | `even_split` | `common/constants_phase_bank_arch.py` `SPIN_SWAP_BARS` (the turn length, operator ear 2026-08-19) | [live] |
+
+### Device-Table References
+
+`devices`: where one principal figure family per device lives (`DEVICE_TABLE_REFERENCES`).
+
+| Value | Home | Status |
+|---|---|---|
+| `base_recipes` | Each recipe's own `figure_family` (`base_recipes.yaml`), under the contract (`device_schedule_contract.spin_family`) | [live] |
+| `phase_bank` | The phase bank's authored families: `spun_dialogue` on HEAD and SPIN, `pedal` on GATHER and PEDAL (`composition_model/prelude_arch.py`) | [live] |
+
+### Holder References
+
+`holders`: where the pedal holder's per-bar weights live (`HOLDER_REFERENCES`).
+
+| Value | Home | Status |
+|---|---|---|
+| `realize_companion_draw` | The drone / walk pick of `realizer/realize_companion_draw.py` | [live] |
+
+Only `clock.law` is read today (the resolver and each Form check it). `clock.population`, `devices`
+and `holders` are validated and read by nothing yet: the N=2 laws read their homes directly
+(`two_voice_clock` the device vocabulary, prelude_arch `SPIN_SWAP_BARS`), and the span texture plan
+(S1.0 C5) reads the device table. The `.brief` records only the preset's name.
+
+### Owner Causes
+
+WHY a body bar has its owner: `OwnerTurn.cause` in the planned `OwnerSchedule`
+(`common.domain_span_texture`), one cause per bar; a turn is a maximal run of one (owner, cause).
+Closed set `OWNER_CAUSES` (`common/constants_texture.py`).
+
+| Value | Cause | Status |
+|---|---|---|
+| `swap_turn` | A carrier-swap turn (`period_pair`) | [live] |
+| `migration` | The break plan's migration run sinks the figure to the bass | [live] |
+| `solo` | A D.solo block, on the per-piece solo register (#0359) | [live] |
+| `develop` | A develop rosalia, soprano-led by definition | [live] |
+| `spin` | A plain state spin, one carrier for the whole device; also a trade whose contract zeroes the swap (`fixed_leaping_bass`) | [live] |
+| `pedal` | A pedal device: the figure arpeggiates above the held degree | [live] |
+| `phase` | A `prelude_arch` phase (`even_split`) | [live] |
+
+`gather` and `opening` are **not** causes: the arch's GATHER and HEAD are phases, and the device walk
+has no opening device. A planner that needs a new cause adds it to `OWNER_CAUSES` with its producer.
+
 ## Section Labels
 
 Single uppercase letter: `A` through `Z`. Invention uses A, B only.

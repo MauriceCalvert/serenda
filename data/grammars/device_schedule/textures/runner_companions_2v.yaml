@@ -1,0 +1,28 @@
+# TexturePreset (prelude_voices.md S4.3; loader planner/texture_preset_load.py). The prelude's texture at
+# N=2: one runner and one principal companion, the figure handed between the hands by the carrier swap.
+# At N=2 every value this texture needs already has a home the engine reads, so each field below NAMES
+# that home and restates nothing (RQ2, ruled 2026-09-23; L017). S2's N=3 presets list measured rows.
+schema: texture_preset
+name: runner_companions_2v
+voice_count: 2
+contract: swap_dialogue
+clock:
+  # period_pair (planner.device_schedule_owner.plan_owner_schedule): one per-piece swap period P,
+  # drawn by inverse CDF on SEED_AXIS_OWNER_PERIOD_SALT.
+  law: period_pair
+  # The device vocabulary's ONE swap period, a one-point population (base_recipes.yaml D.trade
+  # swap_period_bars, the corpus median, and its halving swap_halves_at), ranked by the busy ratio and
+  # the coprime key of common/constants_two_voice_texture.py -- so P is the same for any draw. The
+  # identical-at-every-seed axis and the authored halving are D018 debt, carried at N=2 and retired
+  # by S2's rows.
+  population:
+    reference: device_vocabulary
+# One principal family per device: each recipe's own figure_family (base_recipes.yaml), under the
+# contract (device_schedule_contract.spin_family). Ear-ruled at N=2; a Bach-grammar row replaces one
+# only by an S1.B ruling.
+devices: base_recipes
+# The pedal holder's per-bar class: the drone/walk pick of realizer/realize_companion_draw.py.
+holders: realize_companion_draw
+provenance: >-
+  S1.0 C4 (2026-09-23). The texture the prelude has had since the carrier swap (ear-approved; P4 baseline
+  2026-09-18/23). Every value is referenced from its home; nothing is mined here.
