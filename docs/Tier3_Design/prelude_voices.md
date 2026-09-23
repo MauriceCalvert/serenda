@@ -2,6 +2,14 @@
 
 ## 0. Status
 
+- **Revision 10 (2026-09-23). S1.0 is BUILDING, one note-identical commit at a time.** P4 is complete: the
+  operator approved prelude 15 on re-hear, so every referent seed is approved (§10 P4). The S1.0 build plan (20
+  commits, each confirmed by its own Q1(c) read) was taken whole: the operator ruled its 18 questions at the
+  recommended defaults, granted a standing commit-and-fast-forward approval conditional per commit, named S1.0's
+  type module `common/domain_span_texture.py` (the W6 campaign's parked branch holds `domain_texture.py`), and ruled
+  the merge order against the parked W3 branch independent (§9 *Ruled for S1.0*). §10 S1.0 is rewritten as the
+  commit sequence, and the design's drift was corrected against master `00dd0d069` (§3.6, §4, §5, §12, §13).
+  Landed: C1 `f6f2a4b51` (one span-render loop for both Forms; the stamp chain extracted), C2 `b188de55d` (span_roles keyed on named ranks), C3 `27f122714` (the owner schedule and its laws), each a 114/114 byte-identical Q1 read of P + A. **Next:** the next commit in §10 S1.0's table.
 - **Revision 9 (2026-09-23). S0's N=2 CENSUS HALF, (i)-(viii), is BUILT and staged** under
   `data/mined/nvoice/plan_census_2v/` by `tools/census_nvoice_plans.py`, over 82 plans (prelude 1-24,
   toccata_prelude 1-8, prelude_arch and invention 1000-1024) on master `aec053330`. Every pre-registered band
@@ -175,7 +183,7 @@ voice_corpus is a huge hard-coded mess, this must be yaml data, not code, the fo
 - Every function in §4.2 is called at every N.
 - N differs only in data (the texture preset, the texture grammar, the frame's rank rows) and in how many companions that data seats.
 - N=2 is the degenerate call: one runner, one principal, no secondaries.
-- Where the ruling's genres differ from each other, the difference is Form data (a tenure law, a strike rule of a material family), never a regime keyed on voice count.
+- Where the ruling's genres differ from each other, the difference is DATA -- the texture preset's tenure law (ruled 2026-09-23: its home is the preset, §9) and a material family's strike rule -- never a regime keyed on voice count.
 
 **What the path plans.** Every non-runner voice's plan is decided before any note exists: role, presence, strike rule or articulation, pitch-class claims, register seat and contour goal.
 - The runner's register comes from its trajectory (S13.7).
@@ -665,10 +673,12 @@ P(attack | tie legal), wf3 same code: middle under a top runner .114; bass under
 
 ### 3.6 Engine facts that constrain the design (FACT, HEAD unless marked)
 
+*HEAD in this section and in §4 is master `00dd0d069`, the base S1.0 builds on (drift corrected there on 2026-09-23). What each S1.0 commit changes, and where its code now lives, is recorded in §10 S1.0; the cites here are not re-pointed commit by commit.*
+
 **Scoring and range**
 - `keyboard_scoring` seats every non-bass voice on the right hand (driver_scoring.py:82-86), range [53,89].
 - harpsichord3 is the consort of canon_engine, canon_fifth_accompanied and canon_third_accompanied.
-- `assert_in_range` checks each note against its voice's own Instrument (range_guard.py:20-31), at `render_spun_span`'s exit (spun_gesture.py:145-149).
+- `assert_in_range` checks each note against its voice's own Instrument (range_guard.py:20-31), at `render_spun_span`'s exit (spun_gesture.py:157-160).
 
 **Clock**
 - D.trade's `swap_period_bars: 2` comes from the inventions census. `swap_halves_at: 0.65` is AUTHORED (base_recipes.yaml:70-88).
@@ -677,104 +687,106 @@ P(attack | tie legal), wf3 same code: middle under a top runner .114; bass under
 - `_bass_led_bars` ranks the coprime role period first, then the 2.27 ratio (:288-317). Its docstring example ("a swap of 4 gives 1 and 5", :300) contradicts its own key, which returns 2 (INFERENCE by arithmetic; wf3 m1_clock.txt confirms a bass turn of 2).
 - `swap_period` returns None under `fixed_leaping_bass` (device_schedule_contract.py:49-53).
 - `realise_device`'s only caller is device_schedule_model.py:290. Invention does not run the owner schedule.
-- prelude_arch has its own carrier-swap arithmetic: max(2, round(spin_total / SPIN_SWAP_BARS)) segments, an even split, alternating by index (prelude_arch.py:208-226; operator ear 2026-08-19).
+- prelude_arch has its own carrier-swap arithmetic: max(2, round(spin_total / SPIN_SWAP_BARS)) segments (`SPIN_SWAP_BARS` 3, constants_phase_bank_arch.py:22), an even split whose later segments take the remainder (`_even_split`, prelude_arch.py:128-133), alternating by index (:209-229; operator ear 2026-08-19).
 
 **Roles**
 - `span_roles` binds only top/bass, with targets 64/52 (span_frame.py:54-75).
 - The runner trajectory home reads `roles.fig_target` (figure_register_trajectory.py:178, :333).
-- The figure's opening offset is binary on `figure_is_bass` (spun_cell.py:78-92; spun_gesture.py:169).
-- The walk home is `walk_target` + `BASS_LED_SUPPORT_LIFT` 12 (register_script_costs.py:103; constants_figuration.py:247): 52 under a top runner, 76 under a bass runner.
-- The downbeat root obligation keys on `fig_is_upper`, a D011 soprano/bass branch (spun_peer.py:245; spun_support.py:190; spun_suspension.py:167; spun_leapbass.py:94).
+- The figure's opening offset is binary: the root for a bass figure, or for any figure of a `spun_parallel` span (`opens_on_root`, #0329; spun_parallel.py:217); else the third (`figure_opening_offset`, spun_cell.py:97-111; spun_gesture.py:180).
+- The walk home is `walk_target` + `BASS_LED_SUPPORT_LIFT` 12 (register_script_costs.py:103; constants_figuration.py:259): 52 under a top runner, 76 under a bass runner.
+- The root obligation is planner data keyed on the register bass (D011, #0381; built): `stamp_root_pins` pins `layout.bass` on every spun span (root_pin.py:77, :81-82; called at formal_planner.py:277), and `window_root_pin` returns a pin only where that voice is the span's walk voice (spun_request.py:100). No family branches on `fig_is_upper` for it (Realizer, root obligation).
 
 **Frame**
-- `RegisterFrame` is keyed by voice index in every field (domain_register.py:52-58). The canon's degenerate plan already builds it for N voices (register_driver_step.py:228-254).
-- `draw_frame` hardwires `_VOICES = ((0, upper), (1, lower))` (register_frame_draw.py:117).
+- `RegisterFrame` is keyed by voice index in every field (domain_register.py:52-58). The canon's degenerate plan already builds it for N voices (register_driver_step.py:236-262).
+- `draw_frame` hardwires `_VOICES = ((0, upper), (1, lower))` (register_frame_draw.py:26).
 - Homes are quantile draws per voice. The upper voice's apex_h and opening are quantile draws; the lower voice's come from the hull blend. Gathers come from the hull blend. The apex span uses voice 0's shape.
-- The frame's feasibility redraw (rung 0) is a bounded sub-seed loop INSIDE `draw_frame`, which throws naming the infeasible field (register_frame_draw.py:122-135).
-- The contracted axes are operator ruling Q1.
+- The frame's feasibility redraw (rung 0) is a bounded sub-seed loop INSIDE `draw_frame`, which throws naming the infeasible field (register_frame_draw.py:31-44).
+- The contracted axes are register-authority's Q1 of 2026-08-27 (register_authority_specs.md:801).
 - Salts are `SEED_REG_*_SALT + REG_VOICE_SALT_STRIDE x voice`.
-- `run_register_plan` returns None without a `register_slice` (register_driver_step.py:48-50). Only invention, prelude and toccata_prelude declare one (invention.yaml:16; prelude.yaml:23; toccata_prelude.yaml:15). Canon briefs route to `_canon_plan` (:42-43).
-- The loader refuses a population under `HULL_MIN_POPULATION` 16 unless a `floor_exception` ruling is stamped (constants_planner_axes.py:84; register_frame_load.py:128-130). Precedent: invention's 15, operator ruling 2026-08-27 (data/mined/inventions/register_frame.yaml:10).
+- `run_register_plan` returns None without a `register_slice` (register_driver_step.py:49-51). Only invention, prelude and toccata_prelude declare one (invention.yaml:16; prelude.yaml:24; toccata_prelude.yaml:16). Canon briefs route to `_canon_plan` first (:47-48).
+- The loader refuses a population under `HULL_MIN_POPULATION` 16 unless a `floor_exception` ruling is stamped (constants_planner_axes.py:93; register_frame_load.py:129-131). Precedent: invention's 15, operator ruling 2026-08-27 (data/mined/inventions/register_frame.yaml:10).
 
 **Register DP, validator, ladder**
 - One DPSpan per BAR for the walk voice only, from the downbeat slot's root (register_script_costs.py:88-112). Candidates are root octave seats inside `fig_seat_window` at reach (2,2), with a ceiling reserve (:59-85).
-- The imitative chain builds per-span DPSpans over entries and episodes (:103-132).
-- `solve_placements` has no empty-state path: a span with no states leaves `best` None, and the read raises a TypeError, not an L030 refusal (register_script_solve.py:174-197). `voice_candidates` asserts on an empty seat set (:57-62).
-- `DPSpan.event_target` is populated by nothing (:40).
-- `RegisterScript` holds one `BarWindow` per voice per bar (domain_register.py:95-128). `_reach`, `_pairs`, `_apex`, `_compass` and `_reentry` iterate per bar (plan_invariants_register.py:36-101).
+- The imitative chain builds per-span DPSpans over entries and episodes (:115-180, chained at :212-218).
+- `solve_placements` has no empty-state path (register_script_solve.py:72-95). A span with no states (a voice with no candidate) leaves an empty table. If a non-empty span follows it, each of that span's states keeps `best` None and `best[0]` raises a TypeError (:87-93); if none follows, `_backtrack`'s `min` over the empty last table raises a ValueError (:99). Neither is an L030 refusal. Unreachable at HEAD: every span builder asserts a non-empty seat set (`voice_candidates`, register_script_costs.py:69-74; `_entry_span` :170-174; `episode_bands`, episode_band_seats.py:92-94), and the ladder's `_trim` keeps one candidate (register_ladder.py:31-34). A span with NO voices is not empty: `itertools.product()` yields one empty state (register_script_solve.py:68-69), so it solves silently and seats nothing.
+- `DPSpan.event_target` is populated by nothing (register_script_costs.py:48).
+- `RegisterScript` holds one `BarWindow` per voice per bar (domain_register.py:89-128). `_reach`, `_pairs`, `_apex`, `_compass` and `_reentry` iterate per bar (plan_invariants_register.py:34-102).
 - `_pairs` judges a pair only where both voices are scripted, against the constant 8 (:64-77). At HEAD the prelude's runner is unscripted, so no prelude pair is judged.
-- **ONE ladder for both chains.** `apply_ladder` rebuilds the chain's DPSpans and runs the same `_RUNGS` for the figuration chain and the imitative chain (register_ladder.py:59, :74-94). Its rungs are blanket transforms (:26-55).
-- **Only the figuration chain can refuse (since `59cfc1a03`).** `run_register_plan` climbs the ladder only when the plan is scripted (`scripted = bool(plan.figurations)`, register_driver_step.py:78, :85-96), and only the scripted gate asserts (Q1, :103-104). The imitative chain traces its `R4 Ladder entry` violations (:79-84) and is judged report-only, so an unprovable invention register plan never refuses the seed. The ladder's own terminal (`assert not entries`, register_ladder.py:95-97) is unreachable from production, because a scripted chain carries no entries. The trace tag (`script` / `legacy`) follows `bool(plan.figurations)` (:105-107). S0 census (ii) measures it: invention 1000-1024 trace 76 entry violations over 15 plans, with 0 rung firings and 0 register refusals.
-- **The imitative script has no note reader.** `attach_register_plan` stamps the close handover from the FRAME's gather target, then returns when a plan has no figurations (register_driver_step.py:134-170). Invention's notes read only `frame.gather`.
+- **ONE ladder for both chains.** `apply_ladder` rebuilds the chain's DPSpans and runs the same `_RUNGS` for the figuration chain and the imitative chain (register_ladder.py:59, :74-94). Its rungs are blanket transforms (:27-56).
+- **Only the figuration chain can refuse (since `59cfc1a03`).** `run_register_plan` climbs the ladder only when the plan is scripted (`scripted = bool(plan.figurations)`, register_driver_step.py:79, :86-97), and only the scripted gate asserts (register-authority's Q1 of 2026-08-27, :104-105). The imitative chain traces its `R4 Ladder entry` violations (:80-85) and is judged report-only, so an unprovable invention register plan never refuses the seed. The ladder's own terminal (`assert not entries`, register_ladder.py:95-97) is unreachable from production, because a scripted chain carries no entries. The trace tag (`script` / `legacy`) follows `bool(plan.figurations)` (register_driver_step.py:106-108). S0 census (ii), re-staged 2026-09-23 (`plan_census_2v/ladder.yaml`), measures it: invention 1000-1024 trace 86 entry violations over 17 of the 21 seeds that plan, with 0 rung firings and 0 register refusals; the other four refuse earlier, in the W1 development draw (§5.5).
+- **The imitative script's one note reader is the close.** `attach_register_plan` stamps the close handover from the FRAME's gather target and the SCRIPT's body floor, then returns when a plan has no figurations (register_driver_step.py:135-174). The floor is the lowest bass window low over the body bars (`_body_floor`, :188-200, read at :228; #0417). It floors a retrieved close's seat window (cadence_gesture_render.py:206-209) and can re-walk the draw (`refloor_final`, register_driver_step.py:229-231). Invention's body notes read nothing from the plan; its close reads `frame.gather` and that floor.
 - HISTORICAL, not a current fact: the ladder fired 0 times on Bb 1-24 at S13.8 (2026-08-27, before B3, the B3 refit, #0394 and the close-draw work). S0 re-measures it.
 
 **Realizer**
-- **Each chord window is seated on its own root.** The span loop calls `_seat` per window (spun_gesture.py:127-135, :165, :195-200). The support's target is the BAR's walk seat, `walk_targets[bar-1]` (spun_seat.py:157-164). Its octave is the nearest seat of that window's root among those clearing the figure root by 8 on its own side (:58-95, :167-180). So the half's seat is taken nearest the bar's seat: the approved B3 refit's "bass stepping into it".
+- **Each chord window is seated on its own root.** The span loop calls `_seat` per window (spun_gesture.py:138-150, :176, :212-217). The support's target is the BAR's walk seat, `walk_targets[bar-1]` (spun_seat.py:157-164). Its octave is the nearest seat of that window's root among those clearing the figure root by 8 on its own side (:58-95, :167-180). So the half's seat is taken nearest the bar's seat: the approved B3 refit's "bass stepping into it".
 - **At-or-below for a bass-led support.** A bass-led (upper) support takes the clearing seat at or below its target, falling back to the nearest clearing seat (spun_seat.py:85-94).
 - **The widest-gap relaxation.** If no seat clears, the widest gap is taken and logged at DEBUG (spun_seat.py:96-103). Its docstring claims L021's sanctioned R014 relaxation.
 - **The legacy plan-less target.** An empty `walk_targets` gives `walk_target`, +12 when bass-led (spun_seat.py:165-166). prelude_arch runs it.
 - **Strike sets, by family.**
-  - Held support and suspension: every strong beat of the window plus the window's start, whether or not the figure attacks there (spun_request.py:65-71; spun_support.py:180-196; spun_suspension.py:336-368).
-  - Moving peer: every strong-beat FIGURE onset is mandatory (spun_peer.py:92). Drawn slots are added highest-rate first, capped at the figure's onset count (:95-98). A bar with no figure onset returns its downbeat (:85-86). A window starting inside the bar is always attacked (spun_dialogue.py:103-114).
-  - Leaping bass: every beat, a short strike (spun_leapbass.py:80-100).
+  - Held support and suspension: every strong beat of the window plus the window's start, whether or not the figure attacks there (spun_request.py:73-79; spun_support.py:188-204; spun_suspension.py:145-180, :185-195).
+  - Moving peer: every strong-beat FIGURE onset is mandatory (spun_peer.py:92-93). Drawn slots are added highest-rate first, capped at the figure's onset count (:94-99). A bar with no figure onset returns its downbeat (:86-87). A window starting inside the bar is always attacked (spun_dialogue.py:103-114).
+  - Leaping bass: every beat, a short strike (spun_leapbass.py:79-104).
   - Parallel shadow: locked to the figure (spun_parallel.py:1-24).
-- **Root obligation, by family.**
-  - Held support and suspension owe the root at the first strike of EVERY chord window (`state_root = fig_is_upper and j == 0` over `window_strikes`; spun_support.py:190; spun_suspension.py:167).
-  - The peer owes it only on a window that starts the bar (`is_downbeat = j == 0 and not change_pcs`, spun_peer.py:336; spun_dialogue.py:88-90). This is the B3 refit (f).
-  - The leaping bass owes it on the bar's first beat (spun_leapbass.py:94).
-- **The suspension is decided at render.** At each window's first strike with a carried previous pitch, the family leans on that pitch if it clears the figure, is dissonant against the sounding figure note, and resolves down a diatonic step to a chord tone at the beat's midpoint without planing a parallel (spun_suspension.py:70-108, :141-158). A span's first bar has no carried pitch (spun_gesture.py:123).
+- **Root obligation, by family.** The planner stamps each spun span's window rule (`_FAMILY_WINDOW_RULE`, root_pin.py:60-66); `window_root_pin` resolves it per chord window (spun_request.py:82-108, called at spun_gesture.py:203-205), and each family states the root at its own first onset in a pinned window (`owes_root`, spun_request.py:111-119).
+  - Held support and suspension owe the root at the first strike of EVERY chord window (`ROOT_PIN_WINDOW_EVERY`; spun_support.py:199; spun_suspension.py:174).
+  - The peer owes it only on a window that starts the bar (`ROOT_PIN_WINDOW_BAR_START`, spun_request.py:106-107; spun_peer.py:346). This is the B3 refit (f).
+  - The leaping bass owes it on the first beat of EVERY chord window, not only the bar's (`ROOT_PIN_WINDOW_EVERY`; spun_leapbass.py:96).
+  - The parallel shadow owes none (`ROOT_PIN_WINDOW_NONE`).
+- **The suspension is decided at render.** At each window's first strike with a carried previous pitch, the family leans on that pitch if it clears the figure, is dissonant against the sounding figure note, and resolves down a diatonic step to a chord tone at the beat's midpoint without planing a parallel (spun_suspension.py:70-109, :145-164). A span's first window has no carried pitch: `prev_sup_pos` resets per span (spun_gesture.py:134).
 - **The peer rhythm is one seeded stream** (`peer_rhythm_source.stamp_peer_grammar`, :193-217 at 2026-09-23):
   - first, a dialogue span whose figure an operator ruling refuses throws before any draw (`_assert_served`, :189-190; 8ths in 3/8, peer_rhythm_grammar.md §6);
-  - a density drawn on `SEED_AXIS_PEER_SALT`, and a tilt (:193-194);
+  - a density drawn on `SEED_AXIS_PEER_SALT`, and a tilt (:193-195);
   - a RISING shape pinned by operator ruling 2026-08-15, drawn on its own salt (`PeerRhythmTable.rising_shapes`; :199-200);
-  - then one `rng.random()` per 16th slot per bar, in order, strong slots included (:204-208);
+  - then one `rng.random()` per 16th slot per bar, in order, strong slots included (:204-210);
   - then the A4 seam lift sets every slot on lift bars (:216-217).
-- **The peer's direction** restarts every bar on purpose (spun_peer.py:318-320).
+- **The peer's direction** restarts on purpose at every call, one per chord window (spun_peer.py:327-329): every bar, and again at a split bar's second window. Its comment says "restarted each bar".
 - **The peer's scripted window** is read per BAR, for both halves of a split bar (spun_dialogue.py:80).
-- **Peer candidates fall back to the seat** when the band is empty (spun_peer.py:126-137).
+- **Peer candidates fall back to the seat** when the band is empty (spun_peer.py:127-138).
 - **Quality tones.**
-  - The peer and the suspension "want" a quality tone the figure did not sound in the bar (spun_peer.py:328; spun_suspension.py:335).
+  - The peer and the suspension "want" a quality tone the figure did not sound in the bar (spun_peer.py:337; spun_suspension.py:144). The leaping bass wants the slot's whole quality set (spun_leapbass.py:92); the held support wants none (spun_support.py:190-199).
   - `quality_tone_pcs` removes root, thirds and the perfect fifth, so a diminished triad keeps its diminished fifth (theory/chord_spelling.py:65-81).
   - prelude_arch's SPIN circle includes degree 7 (constants_phase_bank_arch.py:27), so its vii° bars carry a quality tone.
-- **`elaborate` gates companion semantics:** the seam carry (spun_gesture.py:126, :139), the raised-pc exclusion and the quality bias (:185-187), and the relief bars, snap and weave (spun_bar.py:114-137). device_schedule sets it (device_schedule_device_isa.py:342); prelude_arch does not (prelude_arch.py:143-146; docstring :50-56, which says turning the seam veto on "wants the operator's ear").
+- **`elaborate` gates companion semantics:** the seam carry (spun_gesture.py:137, :147-150), the raised-pc exclusion and the quality bias (:196-198), and the relief bars, snap and weave (spun_bar.py:113-139). device_schedule sets it (device_schedule_device_isa.py:342); prelude_arch does not (prelude_arch.py:144-147; docstring :50-56, which says turning the seam veto on "wants the operator's ear").
 - **Pedal spans.**
   - The holder is drawn PER BAR by a deterministic `Dist` over `Locus.stream_index`: walk 93 / drone 7 (realize_span.py:151; realize_companion_draw.py:33-43).
   - The raw voices are exactly runner and holder (realize_span.py:202).
   - The walker token is seeded from the planned pedal pitch (:204-207).
-  - Seam parallels are only warned (:218-225).
+  - Seam parallels are only warned (:222-225). The bass-rhythm detector never runs: `emit_span` is passed `drone_holder=True` unconditionally (:220; realize_emit.py:79-81), though 93 in 100 holders walk. RQ16 (ruled 2026-09-23) wires it at S1.0.
 - **The spun carry holds two tails** (spun_carry.py:35-37). `_first_parallel_free` asserts on exhaustion.
-- **Two model render loops.** device_schedule_model.py:386-420 renders each span and then DROPS non-figure voices in solo bars (:404-412). prelude_arch.py:354-383 has its own loop, with no solo handling.
+- **Two model render loops.** device_schedule_model.py:386-421 renders each span and then DROPS non-figure voices in solo bars (:404-412). prelude_arch.py:360-389 has its own loop, with no solo handling. Both thread TWO carries: `SpanCarry`, which every spun span resets to empty (realize_span.py:197), and `SpunCarry`. The drop keys on a span's START bar in `solo_bars`, re-tiled without the spine's seams (device_schedule_geometry.py:179-187), and the SpunCarry is taken from the post-drop notes (device_schedule_model.py:413).
 
 **Close**
-- **Line source by voice count.** `draw_retrieved_final` takes the #0394 landing-voice frame at 2 and actuator voices at >= 3 (cadence_retrieval.py:288-302; the >= 3 draw is cadence_retrieval_voices.py:145-206). Since P2 both walks are generators shared by the draw and by `cadence.final_coverage.final_drawable` (final_coverage.py:25-40), which keys the same `voice_count == 2` branch and is read at resolve by `brief_resolver_metre.metre_palette` (brief_resolver_metre.py:78-88).
+- **Line source by voice count.** `draw_retrieved_final` takes the #0394 landing-voice frame at 2 and actuator voices at >= 3 (cadence_retrieval.py:289-313, the branch :307-313; the >= 3 draw is cadence_retrieval_voices.py:146-219). Since P2 both walks are generators shared by the draw and by `cadence.final_coverage.final_drawable` (final_coverage.py:24-37), which keys the same `voice_count == 2` branch (:32) and is read at resolve by `brief_resolver_metre.metre_palette` (brief_resolver_metre.py:80-89).
 - **Line-count rules inside the draw:**
-  - the soprano lands on the tonic at 2, on any triad pc at >= 3 (cadence_retrieval.py:179-181);
-  - the unwarranted-chromatic filter runs only on the 2-voice walk (:228-253, applied :349);
-  - pair distinctness runs only on the 2-voice walk (:133-135, applied :344);
-  - the surface filters (`closes_a_matching_body`, `keeps_running`) are shared by both walks, not keyed by line count;
-  - the >= 3 walk prefers a final that sounds the third, then falls to the full set (cadence_retrieval_voices.py:145-171).
-- **Seating** is keyed on `is_two_voice_frame = len(lines) == 2` (cadence_gesture_render.py:173):
-  - a 2-line frame takes the whole-gesture shift and holds its last note to the barline (:113-114, :125-127);
-  - >= 3 lines seat each line in its own compass, with Bach's durations (:115-119).
-- **The shift** is the gathered 2-line mean when a gather target exists, else the top-floor rule (cadence_gesture_render.py:67-85). Its lowering safety checks only the BASS floor (:80-83). `gather_target` is read only at :152.
-- **No HEAD genre reaches a gathered >= 3-line close.** Sinfonia declares no `register_slice`, and canons return before the handover (register_driver_step.py:48-50, :150-151).
-- prelude_arch takes a template final unless its affect is running (`final_running_subdivision`, base.py:173-191); under a running affect it draws the 2-line row with no gather.
-- **Resolve-time refusal at HEAD.** `metre_palette` offers only metres whose final is drawable for the piece's mode, surface and voice count, and asserts when none is (brief_resolver_metre.py:78-88). An unclosable minor key is therefore already refused at resolve. `final_cadence_request` asserts that the scoring seats exactly `voice_count` voices (base.py:206-209).
+  - the soprano lands on the tonic at 2 (`_appropriate`, cadence_retrieval.py:180-182). `_appropriate` is called only with `voice_count=2` (:358), so its >= 3 branch (:182) is dead: the >= 3 pool is `_n_voice_appropriate` (cadence_retrieval_voices.py:131-143), and `_closes_rooted_triad` requires every voice sounding at the bass's resolution on a tonic-triad pc, the bass on the root (:87-110, applied :212);
+  - the unwarranted-chromatic filter runs only on the 2-voice walk (cadence_retrieval.py:229-254, applied :380);
+  - pair distinctness runs only on the 2-voice walk (cadence_retrieval.py:134-136, applied :375);
+  - the surface filters (`closes_a_matching_body`, `keeps_running`), stampability (`_composable_on_grid`), `_lines_fit` and `_lands` are shared by both walks, not keyed by line count (cadence_retrieval.py:186, :377-382; cadence_retrieval_voices.py:140, :211-215);
+  - the >= 3 walk prefers a final that sounds the third, then falls to the full set (cadence_retrieval_voices.py:170-172);
+  - both draws keep only a SEATABLE final (#0481): the 2-line frame under one shared whole-octave shift (`seatable_in(shared=True)`, cadence_retrieval.py:338), each >= 3 line in its own compass (`shared=False`, cadence_retrieval_voices.py:167-168).
+- **Seating** is keyed on `is_two_voice_frame = len(lines) == 2` (cadence_gesture_render.py:194):
+  - a 2-line frame takes the whole-gesture shift and holds its last note to the barline (:137-138, :150-152);
+  - >= 3 lines seat each line in its own compass, with Bach's durations (:139-144, :152).
+- **The shift** is the gathered 2-line mean when a gather target exists, else the top-floor rule (cadence_gesture_render.py:71-77). Its lowering safety checks only the BASS floor (:82-85). A 2-line frame's shift is then clamped into its shared legal seats (#0481, :86-97) over the checker's compasses floored at the planned body floor (#0417, :206-209). `gather_target` is read only at :177-179.
+- **No HEAD genre reaches a gathered >= 3-line close.** Sinfonia declares no `register_slice`, and canons return before the handover (register_driver_step.py:49-51, :154-155).
+- prelude_arch takes a template final unless its affect is running (`final_running_subdivision`, base.py:201-220); under a running affect it draws the 2-line row with no gather.
+- **Resolve-time refusal at HEAD.** `metre_palette` offers only metres whose final is drawable for the piece's mode, surface and voice count, and asserts when none is (brief_resolver_metre.py:80-89). An unclosable minor key is therefore already refused at resolve. `final_cadence_request` asserts that the scoring seats exactly `voice_count` voices (base.py:234-237).
 
 **Checker**
-- `bar_shape_repeat` audits the highest-mean voice (piece_checker_repetition.py:65-68).
+- `bar_shape_repeat` audits the highest-mean voice (piece_checker_repetition.py:68-71).
 - Names are `{0: soprano, 1: bass}` (annotation/vocab.py:25).
 - Interior spacing is defined on adjacent interior pairs only, N>=3 (nvoice_checker_rules.md:109-115).
 - R015 skips a pair only below 1/16 (constants_piece.py:83).
 
 **Imitative voice-count branches, in functions no in-ruling genre calls**
-- progression_planner.py:184 withholds diminished degrees at 2 voices.
+- progression_planner.py:240 withholds diminished degrees at 2 voices.
 - episode_planner_register.py:64 applies pull_to_middle at 2 voices.
-- episode/render_repetition.py:59 takes the certified-arpeggio path at 2 assignments.
+- episode/render_repetition.py:156 takes the certified-arpeggio path at 2 assignments (`carrier_texture`, episode_planner_schedule.py:118-136).
 
 **Other consumers**
-- `tools/chromatic/generate.py` -> `chromatic/panel_render.py:24` -> `realize_authored.render_authored_arpeggio_span` -> `realize_span` with an empty carry (realize_authored.py:60).
-- The frame's single planning call site is `formal_planner.py:415` (`model.build_spans`).
+- `tools/chromatic/generate.py` -> `chromatic/panel_render.py:139` -> `realize_authored.render_authored_arpeggio_span` -> `realize_span` with an empty carry (realize_authored.py:60).
+- The frame's single planning call site is `formal_planner.py:416` (`model.build_spans`).
 
 **P2 at HEAD** (FACT, `975e5b9e`; the wf4 drift probe against `8603c1cb`)
 - **Close-draw guarantee landed.** It changed `prelude.yaml` (2/2 and 9/8 unlocked), `prelude_arch.yaml`, `toccata_prelude.yaml`, `data/cadences/bach_finals.json`, the surface filter (`finals_surface`, `common.currency`) and compound-metre tempo (6/8 and 9/8 count per dotted-quarter beat).
@@ -782,20 +794,20 @@ P(attack | tie legal), wf3 same code: middle under a top runner .114; bass under
 - **One attack rule: `theory.cell_attack`.** A cell must attack every chord window's start. It is read by the head draw (`spun_seat.cell_seats_spans`), the panel transforms (`device_schedule_seat._rederive_cell`) and the relief gate (`relief_schedule._relieved_bar_statable`). `figure_clear_midi` asserts on a window with no figure note (spun_vertical.py:73-77).
 - **Re-publishing refuses changed notes.** `tools/publish_folder.py` re-composes a folder from its `.brief` and exits 1 on a `.note` mismatch. So every pre-P2 prelude and toccata folder, preludes4 included, now fails to publish (§10 P3). A `.brief`'s stated metre is not read on a pool genre (#0478).
 
-**M008 at HEAD** (statement counts measured with the M008 tokenize rule, `wf3/build_m008.py`)
-- At or near the cap:
-  - staff_assign 80 (`_grand_staff` 27);
-  - prelude_arch 79, not grandfathered (added 2026-07-12);
+**M008 at HEAD** (`00dd0d069`; statement counts by `workflow/tools/lawcheck/check_m008._statement_lines`; caps 80 per module, 30 per function)
+- At or near the cap, every one added after the cutoff, so M008 binds:
+  - register_driver_step 80 (`run_register_plan` 22);
+  - cadence_retrieval 80 (cadence_retrieval_voices 69, final_coverage 8);
+  - prelude_arch 79 (added 2026-07-12; `_phase_spans` 22);
   - build_running 79;
   - device_schedule_model 78 (`build_spans` 28);
-  - cadence_retrieval 78 (cadence_retrieval_voices 67, final_coverage 8);
+  - cadence_gesture_render 78 (`render_retrieved` 28);
   - spun_peer 75 (`_ranked_peer_positions` 26);
-  - register_driver_step 74;
-  - device_schedule_device_isa 72;
-  - cadence_gesture_render 72 (`render_retrieved` 25).
-- brief_resolver 90, grandfathered, over the cap and growing (`resolve` 24/30).
+  - staff_assign 72 (`_grand_staff` 27);
+  - device_schedule_device_isa 72, register_frame_load 72, domain_brief 72, domain_plan 71.
+- Grandfathered, so M008 does not bind: brief_resolver 99 (`resolve` 28), piece_checker 34 (`check_piece` 30), formal_planner 58 (`plan` 25). All three predate the 2026-06-29 cutoff (gitdate.py:48), and `check_m008.check` returns [] for them (:83).
 - relief_schedule `_relieved_bar_statable` 27/30.
-- Below the cap: realize_span 67, plan_invariants_register 61, spun_suspension 59, domain_register 58, register_script_costs 50, spun_seat 43, spun_gesture 46. (Revision 5 re-measured at `7f1345eb`.)
+- Below the cap: realize_span 67, constants_figuration 67, register_script_costs 63, plan_invariants_register 61, spun_suspension 59, domain_register 58, register_script_solve 54, spun_gesture 47, spun_seat 43, domain_plan_figuration 32, span_frame 28.
 
 ## 4. Architecture end to end
 
@@ -807,7 +819,7 @@ P(attack | tie legal), wf3 same code: middle under a top runner .114; bass under
 |---|---|---|---|---|---|
 | `prelude.yaml` | device_schedule | swap_dialogue | `runner_companions_2v` | 2 | preludes |
 | `toccata_prelude.yaml` | device_schedule | fixed_leaping_bass | `leaping_bass_2v` | 2 | preludes |
-| `prelude_arch.yaml` | prelude_arch | (swap_dialogue default) | `arch_2v` | 2 | preludes (NEW key, S1.1a) |
+| `prelude_arch.yaml` | prelude_arch | swap_dialogue (the default at HEAD; stated explicitly at S1.0, RQ8) | `arch_2v` | 2 | preludes (NEW key, S1.1a) |
 | NEW `prelude3.yaml` | device_schedule | swap_dialogue | `runner_companions_3v` | 3 | `preludes_3v` (Q4) |
 | NEW `prelude4.yaml` | device_schedule | swap_dialogue | `runner_companions_4v` | 4 | `keyboard_4v` |
 
@@ -817,16 +829,16 @@ prelude3 uses the harpsichord3 consort and metres **{4/4}** (R10(a), ruled 2026-
 
 | # | stage (HEAD site) | every N | N-keyed data |
 |---|---|---|---|
-| 1 | resolve (driver.py:231) | A sibling `brief_resolver_texture.py` parses `texture:` and loads the TexturePreset, asserting its voice_count and contract equal the brief's. A spun-path Form (device_schedule, prelude_arch) without `texture:` is refused at ANY voice count. An unclosable mode x metre x N is already refused by HEAD's `metre_palette` through `final_drawable` (§3.6); no second minor refusal is built. The metre rulings — **R10(a) prelude3 {4/4}** and prelude4 {4/4} — are written as `metre_exclude: [[2,2],[2,4],[3,4],[3,8],[6,8],[9,8]]`, every other metre of the prelude pool, because a pool genre never reads its `metre:` (#0478). `metre_palette` subtracts them from the mined pool before the close filter (brief_resolver_metre.py:62-70) and asserts if an exclusion empties the palette (:73-77). ResolvedBrief gains `texture`. | preset per (N, contract) |
-| 2 | scoring (driver.py:241) | `keyboard_scoring` for outer seats; inner seats ride the preset's `inner_seat` (R14; built at S3), producing exactly `voice_count` assignments (base.py:206-209 asserts it) | N=2: no inner seat |
+| 1 | resolve (driver.py:231) | A sibling `brief_resolver_texture.py` parses `texture:` and loads the TexturePreset, asserting its voice_count and contract equal the brief's. A spun-path Form (device_schedule, prelude_arch) without `texture:` is refused at ANY voice count. An unclosable mode x metre x N is already refused by HEAD's `metre_palette` through `final_drawable` (§3.6); no second minor refusal is built. The metre rulings — **R10(a) prelude3 {4/4}** and prelude4 {4/4} — are written as `metre_exclude: [[2,2],[2,4],[3,4],[3,8],[6,8],[9,8]]`, every other metre of the prelude pool, because a pool genre never reads its `metre:` (#0478). `metre_palette` subtracts them from the mined pool before the close filter (brief_resolver_metre.py:65-73) and asserts if an exclusion empties the palette (:74-79). ResolvedBrief gains `texture`. | preset per (N, contract) |
+| 2 | scoring (driver.py:241) | `keyboard_scoring` for outer seats; inner seats ride the preset's `inner_seat` (R14; built at S3), producing exactly `voice_count` assignments (base.py:234-237 asserts it) | N=2: no inner seat |
 | 3 | final draw (#0346) | `draw_retrieved_final` AND `final_coverage.final_drawable` (the resolver's metre palette) read the close line-source row for N (§4.9) | 2: landing_frame; >=3: actuator_voices |
-| 4 | frame | `draw_frame` over the artefact's rank rows, with its internal sub-seed feasibility loop; drawn ONCE in `formal_planner` just before `model.build_spans` (:415) for every brief with a `register_slice`, and stored on `FormalPlan.register_frame`; `run_register_plan` reads it and never redraws | 2-rank rows (existing artefacts re-keyed); `preludes_3v`; `keyboard_4v` |
-| 5 | build_spans (device_schedule_model.py:203-385) | tiling, phrases, break plan -> **plan_owner_schedule** -> `realise_device` consumes owners -> grid, auto-texture, `seat_spun_cell` -> extracted stamp chain: `handover_bars` -> `stamp_figure_register` -> `stamp_relief_bars` (content_rng, same order; keeps the `_rederive_cell` -> relief-gate order that `theory.cell_attack` relies on) -> `stamp_peer_grammar` (unchanged) -> **plan_texture** (roles, holder classes, and at N>=3 secondaries' roles, hold patterns and arcs) -> **stamp_companion_rhythms** (secondaries only) -> `apply_gather`. prelude_arch: its phase bank emits the OwnerSchedule, then the same stamps and `plan_texture`. | clock, device table, grammar |
+| 4 | frame | `draw_frame` over the artefact's rank rows, with its internal sub-seed feasibility loop; drawn ONCE in `formal_planner` just before `model.build_spans` (formal_planner.py:416) for every brief with a `register_slice` and no canon lock (canons route to `_canon_plan` first, register_driver_step.py:47-48), and stored on `FormalPlan.register_frame`; `run_register_plan` reads it and never redraws | 2-rank rows (existing artefacts re-keyed); `preludes_3v`; `keyboard_4v` |
+| 5 | build_spans (device_schedule_model.py:203-382) | tiling, phrases, break plan (:259-262) -> **plan_owner_schedule** on plan_break's output blocks -> `realise_device` consumes owners -> grid, auto-texture, `seat_spun_cell` -> extracted stamp chain (HEAD :368-374): `handover_bars` -> `stamp_figure_register` -> `stamp_relief_bars` (content_rng, same order; keeps the `_rederive_cell` -> relief-gate order that `theory.cell_attack` relies on) -> `stamp_peer_grammar` with `handover` and the seam `lift_bars` (unchanged) -> **plan_texture** (roles, holder classes, and at N>=3 secondaries' roles, hold patterns and arcs) -> **stamp_companion_rhythms** (secondaries only) -> `apply_gather` (:378-381). prelude_arch: its phase bank's `even_split` emits the OwnerSchedule; it keeps its OWN two stamps, `stamp_figure_register` then `stamp_peer_grammar` with no handover and no lift (prelude_arch.py:343-353), then `plan_texture`. The two chains are NOT unified: a `handover` stamp would re-rank the arch peer's last onset on the last bar of every SPIN segment that hands to the next (spun_dialogue.py:62-75), a note change on an ear-approved Form; relief draws bars only on `elaborate` spans (relief_schedule.py:143-149), which the arch's are not. | clock, device table, grammar |
 | 6 | attach_register_plan (driver.py:322) | figuration chain: DP over class-grain nodes (§4.5) -> ledger rows per (bar, window) -> HEAD ladder -> gate -> lane door -> close handover over every present voice -> trace. Imitative material: its own spans through the same solver, ladder and validator. | rows per (N, pair class) |
-| 7 | render | ONE shared span-render loop, called by both models, threads a voice-keyed CompanionState, one seam carry and solo presence. Per chord window: runner -> principal family -> (N>=3) prioritised search over secondaries -> one spell -> range guard. Pedal spans use an N-voice orchestrator. | secondaries exist at N>=3 |
-| 8 | close (cadence_gesture_render.py:136-183) | whole-gesture shift whenever the gather covers every present voice; durations and no-gather seating from the line-source row | 2 lines = HEAD formula |
-| 9 | gate (driver.py:362) | `check_piece`; rules keyed on pair class and calibration data | interior pairs at N>=3 |
-| 10 | outputs (driver.py:370) | planned rank staff homes for texture presets; names from the layout; static mix (R12) | split per N |
+| 7 | render | ONE shared span-render loop, called by both models, threads a voice-keyed CompanionState, the seam carry (HEAD's two, `SpanCarry` and `SpunCarry`, until S1.5b's voice-keyed carry) and solo presence (the drop keyed on a span's START bar in `solo_bars`, the SpunCarry taken after it). Per chord window: runner -> principal family -> (N>=3) prioritised search over secondaries -> one spell -> range guard. Pedal spans use an N-voice orchestrator. | secondaries exist at N>=3 |
+| 8 | close (cadence_gesture_render.py:161-235) | whole-gesture shift whenever the gather covers every present voice; durations and no-gather seating from the line-source row | 2 lines = HEAD formula |
+| 9 | gate (driver.py:364) | `check_piece`; rules keyed on pair class and calibration data | interior pairs at N>=3 |
+| 10 | outputs (driver.py:372) | planned rank staff homes for texture presets; names from the layout; static mix (R12) | split per N |
 
 ### 4.2 One path: the functions and their data by N
 
@@ -834,9 +846,9 @@ Each row is ONE function. "E" marks an N=2 value that restates HEAD's ear-approv
 
 | function | N=2 data | N=3 data | N=4 data (S5) | N=2 consumers |
 |---|---|---|---|---|
-| `plan_owner_schedule` -> OwnerSchedule | tenure law `period_pair`: one-point clock P=2, ratio 2.27, halving 0.65 (E; D018 debt; C1); under `fixed_leaping_bass` swap is None. prelude_arch: tenure law `even_split` (Form data) | `period_pair`: per-piece P from fig13's trading pieces' rates (881 and 883 non-trading, §8 item 3; S0 staged q .11/.37/.54 with them in, so the trading-only quantiles are owed); turn ratio 1.60; halving None (S0) | tenure law `drawn_tenure` + owner-transition draw (new law, §6) | prelude, toccata, prelude_arch |
+| `plan_owner_schedule` -> OwnerSchedule | tenure law `period_pair`: one-point clock P=2, ratio 2.27, coprime key 7, halving 0.65 (E; D018 debt; C1); under `fixed_leaping_bass` the same law runs with the contract zeroing the swap (device_schedule_contract.py:49-53). prelude_arch: tenure law `even_split` (`SPIN_SWAP_BARS` 3). The law's home is the TexturePreset: its `clock` names it and, at N=2, references the values' existing homes (base_recipes.yaml:88; constants_two_voice_texture.py:53, :71; constants_phase_bank_arch.py:22) rather than restating them (RQ2) | `period_pair`: per-piece P from fig13's trading pieces' rates (881 and 883 non-trading, §8 item 3; S0 staged q .11/.37/.54 with them in, so the trading-only quantiles are owed); turn ratio 1.60; halving None (S0) | tenure law `drawn_tenure` + owner-transition draw (new law, §6) | prelude, toccata, prelude_arch |
 | rank-keyed runner binding; RootPin keyed on "principal is the register bass" (D011) | runner top or bass (= span_frame.py:54-75) | same | + inner runner ranks (S5 code, §6) | all spun-path genres |
-| `plan_texture` -> SpanTexture; device table (one principal column) | principal family = recipe (E; C7); pedal holder class per bar = the same `Dist` picks (E); D.solo non-runner `dropped_after_render` until S1.4 | + secondary role draw per turn (R5) | + structural rests | prelude, toccata, prelude_arch |
+| `plan_texture` -> SpanTexture; device table (one principal column) | principal family = the span's final `figure_family`, copied after `spin_family` (device_schedule_contract.py:39-46) and `auto_texture_sequences` (device_schedule_texture.py:40-51), never looked up again (E; C7); pedal holder class per bar = the same `Dist` picks (E); D.solo non-runner `dropped_after_render` until S1.4, marked by the render's rule (span START in `solo_bars`) | + secondary role draw per turn (R5) | + structural rests | prelude, toccata, prelude_arch |
 | principal strike rule | per family, = HEAD (E; C2): held and suspension strike strong beats + window start; peer: mandatory strong-beat runner onsets + window start + a silent bar's downbeat, drawn slots added; leap every beat; shadow locked | same (the principal keeps its family) | same | same |
 | principal rhythm | `stamp_peer_grammar` unchanged (E; C3) | same | same | same |
 | secondary articulation + hold pattern, drawn BEFORE the seat solve | none (no secondaries) | S0 plan-grain table (legal .156, illegal .736); hold exchange conditioned on the principal's state (.875 vs .408) | pooled table | — |
@@ -845,7 +857,7 @@ Each row is ONE function. "E" marks an N=2 value that restates HEAD's ear-approv
 | home(rank, runner state) | runner: trajectory (S13.7); principal under an outer runner: `walk_target` + lift (E; C5, C6) | + inner companion by phi(runner state) | inner runner: frame home; principal during an inner-runner turn: frame home (R6(a)) | same |
 | DP (one solver, co-equal costs) | figuration: principal node per bar (downbeat window); second window of a split bar DERIVED by HEAD's seat rule (E) | + a node per window for every sounding secondary, pedal windows included | same | same + invention (imitative spans) |
 | principal candidates | HEAD reach window (register_script_costs.py:59-85) until S1.3; the render's seat set (spun_seat.py:167-169) from S1.3 | same | same | same |
-| admissible rows | A1 principal_runner 8 on both windows (E; C4), hard from S1.3; empty admissible set = L030 assert | + companion_runner at **R7(b)'s all-sounding floors** (ruled: top->mid 0.0, mid->top 2.0, mid->bass 1.1, bass->mid 2.0), A2 (p10 3), A3 allocation, tie rows, approach | + A4 holdability, A5 staff side | same |
+| admissible rows | A1 principal_runner 8 on both windows (E; C4), emitted only from S1.3, where it gates (RQ13); empty admissible set = L030 assert, landing with the S1.0 DPSpan hooks (RQ12) | + companion_runner at **R7(b)'s all-sounding floors** (ruled: top->mid 0.0, mid->top 2.0, mid->bass 1.1, bass->mid 2.0), A2 (p10 3), A3 allocation, tie rows, approach | + A4 holdability, A5 staff side | same |
 | ladder | HEAD rungs, one list (register_ladder.py:59) | same | same | + invention |
 | lane door `lanes[voice][(bar, w)]` | principal, HEAD values | + every secondary, pedal windows | same | prelude, toccata, prelude_arch |
 | companion search (R9(a)) | principal family called once (= HEAD call) | + secondaries, re-requests, `excluded` | same | same |
@@ -854,40 +866,41 @@ Each row is ONE function. "E" marks an N=2 value that restates HEAD's ear-approv
 | seam carry | voice-keyed, spun and pedal (S1.5b) | same | same | same |
 | solo presence | non-runner T (S1.4) | same | same | prelude, toccata |
 | close line-source row (read by the draw AND `final_coverage.final_drawable`) | 2 lines: landing_frame (E) | actuator_voices + the R8 holdability field, applied because prelude3 declares `inner_seat` (ruling (i)) | same | prelude, toccata, invention, prelude_arch under a running affect; every genre's metre palette at resolve (duetto, 2-voice canons: same row, unchanged; sinfonia and the 3v canons read the row without `inner_seat`, so the holdability field is inert for them) |
-| gathered close shift | mean over 2 lines = cadence_gesture_render.py:71-84 (equal to §4.9's rule only when the top line spans <= 24 st, S0) | mean over N lines | same | prelude, toccata, invention |
+| gathered close shift | mean over 2 lines = cadence_gesture_render.py:74-77, then its three safeties (:78-85) and the #0481 seat clamp (:86-97), all verbatim at S1.0 (§4.9); §4.9's every-line safety, deferred to S3e, equals them only when the top line spans <= 24 st (S0) | mean over N lines | same | prelude, toccata, invention |
 | inner seat Instrument | none | keyboard union seat (R14) | same | — |
 | staff home | planned rank home (engraving only) | same, <= 2 natives per staff | {S, A} / {T, B} (R18) | texture presets |
 | checker keys | `bar_shape_repeat` on the runner seat | + interior pairs, `hand_span` | same | texture presets |
 
 **Keyed on something other than N** (no operator question; each stays because no in-ruling genre forks through it):
-1. **Tenure law (Form data).** device_schedule's `period_pair` and prelude_arch's `even_split` (its declared structural clock, `SPIN_SWAP_BARS`, operator ear 2026-08-19) are two laws of one function, selected by the Form. Every consumer reads the OwnerSchedule, never the arithmetic. The N=4 `drawn_tenure` law is added at S5 (§6).
-2. **DP material.** Figuration material gives class-grain window nodes; imitative material gives entry and episode spans (register_script_costs.py:115-180). The solver, costs, ladder and validator are already one (register_ladder.py:68-74). The imitative script has no note reader (register_driver_step.py:134-170), so invention changes only through the frame and the close. Moving invention onto window nodes would re-solve a plan nothing plays.
-3. **Gate trace tag.** Only the figuration chain refuses an unprovable plan: its gate asserts (register_driver_step.py:103-104), while the imitative chain never climbs the ladder and is report-only (:85, since `59cfc1a03`). The `script` / `legacy` tag follows whether the walk is stamped (register_driver_step.py:80-84). It is kept as a trace fact, not a regime.
+1. **Tenure law (the TexturePreset's clock).** device_schedule's `period_pair` and prelude_arch's `even_split` (its declared structural clock, `SPIN_SWAP_BARS`, operator ear 2026-08-19) are two laws of one function. The preset's `clock` names the law (ruled 2026-09-23); at N=2 it references the values where they live today (RQ2), and each model asserts its preset names a law its Form can run. Every consumer reads the OwnerSchedule, never the arithmetic. The N=4 `drawn_tenure` law is added at S5 (§6).
+2. **DP material.** Figuration material gives class-grain window nodes; imitative material gives entry and episode spans (register_script_costs.py:115-180). The solver, costs, ladder and validator are already one (register_ladder.py:70-81). The imitative script's only note reader is the close's body floor (`_body_floor`, register_driver_step.py:188-200, read at :228; #0417), so invention changes only through the frame and the close. Moving invention onto window nodes would re-solve a plan only that floor reads.
+3. **Gate trace tag.** Only the figuration chain refuses an unprovable plan: its gate asserts (register_driver_step.py:104-105), while the imitative chain never climbs the ladder and is report-only (:86, since `59cfc1a03`). The `script` / `legacy` tag follows `scripted = bool(plan.figurations)` (register_driver_step.py:79, :107). It is kept as a trace fact, not a regime.
 4. **Close line-source rows** (§4.9). Data by line count inside one draw, one drawability predicate (`final_coverage.final_drawable`) and one renderer. Duetto, the 2-voice canons, sinfonia and the 3-voice canons read the same rows and are unchanged by construction; so are the metre palettes `metre_palette` offers.
-5. **Canon degenerate frame** (register_driver_step.py:228-254). Keyed on the brief's canon lock. It already builds the same `RegisterFrame` type for N voices, and canons are closed; untouched.
+5. **Canon degenerate frame** (register_driver_step.py:236-262). Keyed on the brief's canon lock. It already builds the same `RegisterFrame` type for N voices, and canons are closed; untouched.
 6. **Imitative voice-count branches** (§3.6). In planner and episode functions the prelude path never calls; untouched.
 7. **Inner seat for non-texture consorts.** Keyboard consorts without a texture preset (the harpsichord3 canons) keep `keyboard_scoring` (driver_scoring.py:82-86), because they declare no `inner_seat`.
 
 ### 4.3 Plan objects
 
-All objects are frozen plain data (A009), drawn in the planner (A005), and live in `common/domain_texture.py` unless marked.
+All objects are frozen plain data (A009), drawn in the planner (A005), and live in `common/domain_span_texture.py` unless marked. The name is not `domain_texture.py`: that file is the W6 fingerprints campaign's, on its parked branch `s/link-texture`, and M006 requires unique filenames (ruled 2026-09-23).
 
 **TexturePreset** (`data/grammars/device_schedule/textures/{runner_companions_2v, leaping_bass_2v, arch_2v, runner_companions_3v, runner_companions_4v}.yaml`; exact-key loader with reject fixtures at S1.0)
 - `voice_count` and `contract`. The resolver asserts both against the brief. `contract:` stays a genre key (ruled a preset 2026-09-15).
 - `inner_seat` (R14): `keyboard_union` at N>=3, absent at N=2.
 - `clock`:
-  - the tenure law;
+  - the tenure law. `period_pair`'s law includes its coprime key: `_bass_led_bars` ranks the bass turn b by (gcd(P + b, key) != 1, |b - P/ratio|, b), the key FIRST, then the ratio, then b (device_schedule_device_isa.py:313-317). The key (7) is part of the law, not a tie-break of the ratio;
   - the owner-change population reference and its source;
-  - the turn ratio;
+  - the turn ratio and the coprime key;
   - `halving` (a fraction or None).
+  - **At N=2 the clock names the law and REFERENCES its values' existing homes, never restates them (RQ2, ruled 2026-09-23; L017):** P from `base_recipes.yaml:88` `swap_period_bars`, which is also the swap-device predicate at seven `src` sites (device_schedule_break.py:43, device_schedule_model.py:288, device_schedule_seat.py:199, device_schedule_plan_tree_break.py:58, device_schedule_plan_tree_op.py:19, device_schedule_device_isa.py:134,171) and two tools (nvoice_plan_blocks.py:100, plan_census_trade_roles.py:58); halving from the same row's `swap_halves_at`; the ratio (2.27) and the coprime key (7) from `constants_two_voice_texture.py:53,71`. The numbers move into presets only when S2 adds the N=3 rows.
 - The device table: ONE principal family per device, plus the secondary role-draw inputs.
-  - N=2 principal rows restate `base_recipes.yaml`.
+  - N=2 principal rows reference their existing homes the same way (RQ2), never restate them: the recipe's `figure_family` (`base_recipes.yaml`), the contract's `spin_family` (device_schedule_contract.py:39-46) and the V/V upgrade (`auto_texture_sequences`, device_schedule_texture.py:51). `plan_texture` copies the span's final `figure_family`; it never looks a family up in the preset.
   - Sequence rows follow **R15(a), ruled 2026-09-17**: the principal's row is HEAD's own family (`spun_parallel` / `spun_suspension`) at every N, and there is no sequence-specific secondary row.
 - Per-row source and provenance. N=2 rows name their ear ruling. A Bach-grammar source replaces a row only by an S1.B ruling.
 - Grammar and artefact references.
 
 **TextureGrammar** (`data/mined/preludes/texture_grammar_2v.yaml` from prel2fig; `data/mined/preludes_3v/texture_grammar.yaml`; `data/mined/keyboard_4v/texture_grammar.yaml`; exact-key, throws on missing keys)
-- **Staging (S0).** S0's tables are staged under `data/mined/nvoice/texture_{2v,3v}/` and are not yet these files: `clock.yaml`, `roles.yaml`, `secondary_roles.yaml` (3v), the four `articulation_*.yaml`, `presence.yaml` (3v), `arcs.yaml`, `quotes_q0.yaml`, `density.yaml`, `attack_totals.yaml`, `entries.yaml`, `melodic_profile.yaml` and `approach.yaml` (3v), `quality_tones.yaml`, `strong_beat_members.yaml`, `co_attack.yaml` (3v), `non_trading.yaml`, **`harmony_anchor.yaml`** and **`negative_results.yaml`**, with `predictions.yaml` and `provenance.json` beside them. They are promoted into the engine-read paths at S1.0/S2, now that S0's artefact defects are fixed (§10 S0). They are never written over the pre-rebuild `data/mined/preludes` artefacts (#0484).
+- **Staging (S0).** S0's tables are staged under `data/mined/nvoice/texture_{2v,3v}/` and are not yet these files: `clock.yaml`, `roles.yaml`, `secondary_roles.yaml` (3v), the four `articulation_*.yaml`, `presence.yaml` (3v), `arcs.yaml`, `quotes_q0.yaml`, `density.yaml`, `attack_totals.yaml`, `entries.yaml`, `melodic_profile.yaml` and `approach.yaml` (3v), `quality_tones.yaml`, `strong_beat_members.yaml`, `co_attack.yaml` (3v), `non_trading.yaml`, **`harmony_anchor.yaml`** and **`negative_results.yaml`**, with `predictions.yaml` and `provenance.json` beside them. They are promoted into the engine-read paths at S2, now that S0's artefact defects are fixed (§10 S0). The TextureGrammar loader and the `texture_grammar_2v` promotion are S2 work too (RQ9, ruled 2026-09-23): no N=2 reader exists, and prel2fig's 15 members sit under the floor of 16 (`HULL_MIN_POPULATION`, constants_planner_axes.py:93) with no `floor_exception` ruled. They are never written over the pre-rebuild `data/mined/preludes` artefacts (#0484).
 - **Backoff rule.** A conditioning variable is kept only where the child cell's proportion differs from its parent's by more than 2 binomial SE. Otherwise the parent is used. Each table records the cell n, the parent chain and the backoff applied. This is not a musical decision from a fixed number (D018); it decides which measured distribution is supported.
   - **S0's reading (recorded before results were read):** the SE is the PARENT share's SE at the CHILD's n.
   - The rule has no minimum n, so a 1-3 bar child can be kept where its category is rare in the parent (for example bass | H | none, n=1).
@@ -918,10 +931,11 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
   - no per-device secondary role table at this n (S0: 28/37 cells back off);
   - no Bach 3-voice sequence idiom distinguishable from ordinary texture at this n (R15, S0; the Agresti-Coull 2 SE is .108 at n=44, `sequence_trio.yaml` `verdict_rule`). **R15 ruled (a)** on it, so the grammar carries the negative and no sequence row.
 
-**OwnerSchedule** (`planner/device_schedule_owner.py`)
-- Per body bar: the runner seat rank.
-- Per turn: its cause (swap_turn, migration, solo, develop, pedal, gather, opening, phase).
+**OwnerSchedule** (the type in `common/domain_span_texture.py`; `plan_owner_schedule` and `even_split` in `planner/device_schedule_owner.py`; RQ4, ruled 2026-09-23)
+- Per body bar: the runner seat rank, spelled `soprano`/`bass` until S5 adds inner ranks.
+- Per turn `(start, bars, owner, cause)`: its cause, from the closed set AS BUILT (C3, `common/constants_texture.py`): swap_turn, migration, solo, develop, spin, pedal, phase. `spin` names a plain spin's turn and a trade whose swap the contract zeroes (toccata_prelude, §4.4). The first list's `gather` and `opening` have no producer at any N planned so far -- prelude_arch's GATHER and its opening `HEAD` are phases, cause `phase` (ruled 2026-09-23) -- so they are not in the set; a planner that needs one adds it with its producer.
 - Built before the device loop at every N.
+- Carried `PlanSpans.owner_schedule` -> `FormalPlan.owner_schedule` (composition_model/base.py:75, domain_form.py:22); None for a Form without one.
 
 **SeatRole**
 - `role` in {R, C, H, T}.
@@ -930,6 +944,7 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
 - `cause`.
 
 **SpanTexture** (`FigurationSpec.texture`; every reader on a spun-path Form asserts it is set, L021)
+- Its fields and `SeatRole`'s are tuples and frozensets, never `Mapping`: the precedent is `FigurationSpec.peer_grammar` (domain_plan_figuration.py:73), a frozen `PeerBarGrammar` of tuples and a frozenset (peer_grammar.py:20-31).
 - `seats`, `principal`, `secondaries` (rank order; empty at N=2).
 - `holder_by_bar`: pedal spans only, the principal holder's class per bar. It is computed by the same `Dist` pick HEAD's render uses (realize_companion_draw.py:36-43), with a test that the planner's picks equal the render's per ordinal.
 - `rhythms`: weak-slot grammar per secondary.
@@ -943,14 +958,14 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
 - Drawn with a bounded sub-seed feasibility loop inside the draw (goal inside the rank's reach and seat Instrument), throwing with the infeasible field named, as `draw_frame` does.
 - Secondary material only. The principal's contour comes from its ear-tuned home and DP continuity.
 
-**WindowLane** (the lane door's element)
+**WindowLane** (the lane door's element; RQ15, ruled 2026-09-23: S1.0 builds `target`, `lo`, `hi`, `tie_from_previous` and `derived`; `members` and `quality_owner` join at S2, with their first reader)
 - `target`, `lo`, `hi`.
 - `members`: the allocated pitch-class set at the window start. At N=2 it is the chord's members.
 - `tie_from_previous: bool` (secondaries).
 - `quality_owner: bool`.
 - `derived: bool`: the principal's second window of a split bar.
 
-**GaitVariant** (domain_plan.py:202-215)
+**GaitVariant** (domain_plan.py:218-260)
 - `walk_targets` and `walk_window` are replaced by ONE voice-keyed door: `lanes: Mapping[int, Mapping[tuple[int, int], WindowLane]]`, keyed (bar, window index).
 - The runner keeps `register_targets`.
 - The only readers are spun_seat.py:157 and spun_dialogue.py:138.
@@ -980,45 +995,46 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
 
 **Exclusion** (built at S3)
 - (onset, kind, value), with kind in {pitch_class, at_or_below, at_or_above, interval_class_with_voice}.
-- Principal family entry points gain `excluded: tuple[Exclusion, ...] = ()`, including through the closures at spun_dialogue.py:31-92, spun_gesture.py:203-211 and spun_suspension.py:375-385.
-- An exclusion is applied AFTER every family fallback (spun_peer.py:126-137 falls back to the seat). An excluded fallback asserts.
+- Principal family entry points gain `excluded: tuple[Exclusion, ...] = ()`, including through the second-voice callbacks at spun_dialogue.py:31-92 (a closure), spun_gesture.py:220-228 and spun_suspension.py:185-195, all fed by the one `SecondVoiceRequest` built at spun_gesture.py:191-208.
+- An exclusion is applied AFTER every family fallback (spun_peer.py:118-138 falls back to the seat, at :138). An excluded fallback asserts.
 
-**Salts** (new primes, registered in `AXIS_SALTS` outside every existing window, constants_planner_axes.py:52-76)
-- At N=2: `SEED_AXIS_OWNER_PERIOD_SALT`, consumed by a one-point population, which returns the same value for any draw.
+**Salts** (new primes, registered in `AXIS_SALTS` (constants_planner_axes.py:70-77) outside every existing window: 617-653; the register-frame windows base..base+6 on the bases 659/673/683/691/701/709 (:59-66, highest 709-715); and 719 break, 727 half-bar clock and 733 W3 seam grade (:42-50), all three on master)
+- At N=2: `SEED_AXIS_OWNER_PERIOD_SALT = 739` (prime, S1.0), drawn through `axis_rng` and consumed by a one-point population, which returns the same value for any draw.
 - At N>=3 only: `SEED_AXIS_TEXTURE_ROLE_SALT`, `SEED_AXIS_COMPANION_RHYTHM_SALT` + stride x slot, `SEED_AXIS_ENTRY_OFFSET_SALT`, `SEED_AXIS_ARTICULATION_SALT`, `SEED_AXIS_ARC_SALT`, `SEED_REG_RANK_{PHI,GAP}_SALT`.
 - At N=4: `SEED_AXIS_TEXTURE_OWNER_SALT`.
 - None touches `content_rng`, `SEED_AXIS_PEER_SALT` or `SEED_AXIS_PEER_SHAPE_SALT`. The frame draw keeps today's `SEED_REG_*` + stride x rank.
 
 ### 4.4 Owner schedule and texture state
 
-**WHO runs: `plan_owner_schedule`**, called before the device loop (device_schedule_model.py:285-302) at every N.
-1. Read the Form's tenure law.
+**WHO runs: `plan_owner_schedule`**, called in `device_schedule_model.build_spans` between `plan_break` (device_schedule_model.py:259-262) and the device loop (:263-303), on plan_break's OUTPUT blocks (it returns them re-tiled, `widen_climax_panel`, device_schedule_climax.py:139-140), at every N.
+1. Read the preset's `clock.law`: the tenure law's home is the preset (ruled 2026-09-23), and the model asserts it is a law its Form runs.
 2. `period_pair`:
-   - draw one per-piece P by inverse CDF from the preset's clock population, on `SEED_AXIS_OWNER_PERIOD_SALT`;
-   - take b(P) from `_bass_led_bars`' ranked key with the preset's turn ratio;
-   - read `halving`;
-   - build per trade block with today's functions: `_swap_roles` (restart on the top per block), `_migrate`, the D.solo lead role (`SOLO_LOWER_VOICE_PIECE_SHARE`, keyed by N), soprano-led develop rosalias, and top-run pedal and gather.
-3. `even_split`: prelude_arch's phase bank (prelude_arch.py:208-226) emits the same object with cause `phase`. It draws nothing.
+   - draw one per-piece P by `inverse_cdf` (close/close_length.py:37-47) from the preset's clock population, on `axis_rng(seed, SEED_AXIS_OWNER_PERIOD_SALT)`, a fresh stream that never touches `content_rng`;
+   - take b(P) from `_bass_led_bars`' ranked key (device_schedule_device_isa.py:288-317) with the clock's turn ratio and coprime key, the key first (§4.3 `clock`);
+   - read `halving`: `press_bar` places it at `max(1, round(total_bars * halving))` of the whole piece (device_schedule_device_isa.py:76-86);
+   - build per post-`plan_break` block with today's functions, moved with `press_bar` and `_bass_led_bars` into `planner/device_schedule_owner.py` as their one home: `_swap_roles` (device_schedule_device_isa.py:194-212; restarts on the top per block, so two abutting D.trade sub-blocks of one ground each restart), `_migrate` (:215-225; swap blocks only, clipped at the block edge, and still applied under `fixed_leaping_bass`), the D.solo role, soprano-led develop rosalias, and top-run pedal and gather.
+   - The D.solo role is drawn once per piece by `device_schedule_solo.solo_lead_role` (device_schedule_solo.py:35-40) and passed in. Its scalar `SOLO_LOWER_VOICE_PIECE_SHARE` (constants_two_voice_texture.py:98) stays read there; keying it by N is S2.
+3. `even_split`: prelude_arch's phase bank (`_phase_spans`, prelude_arch.py:172-241; the swap arithmetic :209-229 over `_even_split`, :128-133) emits the same object, and every turn, the opening `HEAD` phase included, has cause `phase`. It draws nothing; `_phase_spans` reads each span's `lead_role` off it.
 4. `drawn_tenure` (S5): §6.
 
 **Data by N**
 - **N=2 (E; C1):**
-  - The population is one point, P=2, with ratio 2.27 and halving 0.65, so the schedule is today's arithmetic for any draw.
+  - The population is one point, P=2, with ratio 2.27, coprime key 7 and halving 0.65, each referenced from its existing home (§4.3 `clock`, RQ2), so the schedule is today's arithmetic for any draw.
   - This keeps a D018 debt (an axis identical at every seed) and the authored halving, both stated in the preset's provenance.
-  - Under `fixed_leaping_bass` the contract returns swap None, so the schedule is all top apart from migration.
+  - Toccata's no-trade is `period_pair` with the contract zeroing the swap (ruled 2026-09-23): under `fixed_leaping_bass`, `swap_period` returns None (device_schedule_contract.py:49-53, its single home), so the schedule is all top apart from migration. There is no separate no-trade law, and the preset restates no zero.
 - **N=3 (R4(b)):**
   - The population is fig13's per-piece rates less the non-trading class S0 decided (846 is its own texture; 881 and 883 are non-trading, §3.2). The trading-only quantiles are owed; S0 staged them with 881 and 883 included (q .11/.37/.54, X2/df 3.46).
   - **Turn ratio 1.60** (S0; top:bass mean lone tenure), not 2.27.
   - **Halving None** (S0: late shortening not supported, §3.2).
   - **The realised rate is not the nominal rate** (§3.5 worked example). S0 (v) computes, per seed, the realised per-piece rate each P gives over that seed's actual trade blocks and migration run. If Bach's per-piece rates cannot be realised over the engine's block lengths, that is a clock-design question for the operator before S2, never a band tweak.
 
-**`realise_device`** reads `owners` for a trade (A005: it still draws nothing). `_trade_specs` cuts a span per (owner, develop) run, as today, so turns start only at span starts.
+**`realise_device(owners=slice)`** replaces `_spin`'s inline roles (device_schedule_device_isa.py:171-189) for every device (A005: it still draws nothing). The owners carry the D.solo role, so the `lead_role` and `migration` arguments retire with their supply (device_schedule_model.py:301 and :297): `lead_role` (device_schedule_device_isa.py:92, asserted :129-143), `migration` (:94, read only by `_migrate` at :184). `total_bars` (:91) retires with them: `press_bar` (:181) is its only consumer, `:125` only asserts on it, and `_pedal` takes it unread (:355-356). A plain spin (D.solo included) asserts a constant slice; develop and pedal assert soprano. `_trade_specs` (:228-285) cuts a span per (owner, develop) run, as today, so turns start only at span starts.
 
 **Principal and secondaries.** The principal is the register bass unless it runs, otherwise the top. At N=4 an inner runner leaves the bass as principal. Secondaries are the rest, in rank order; there are none at N=2.
 
 **Companion roles (R5(b))**
 - N>=3: one draw per turn start of the secondaries' role vector, from the backed-off grammar, on `SEED_AXIS_TEXTURE_ROLE_SALT`. It is conditioned on the principal role the device table fixes, and on a pedal span on the modal holder class (walk, 93%).
-- N=2: nothing is drawn. The principal role is the recipe family (E; C7).
+- N=2: nothing is drawn. The principal role is the span's final `figure_family`, copied after `spin_family` and `auto_texture_sequences` (device_schedule_texture.py:51), never looked up in the preset (E; C7).
 
 **Device table** (one principal column at every N; N=2 rows are today's recipes)
 
@@ -1058,9 +1074,9 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
 
 **Pre-close.** The gather D.pedal block has the top running, the bass holding the dominant pedal per bar class, and secondaries as C lines on planned pedal-window lanes (§4.5). The appended retrieved final supplies the last bar. Nothing pulls toward the gather.
 
-**Trace (D003)**, one line per turn at every N:
+**Trace (D003)**, one entry per turn at every N. On device_schedule it is a tree node: the tree replaces the flat lines at serialise time (device_schedule_tree.py:66; tracer_pipeline.py:83-88,146-152), so a `trace_decision` line there never reaches the `.trace`. On prelude_arch it is a flat `trace_decision` line.
 - `Texture turn b9-10: runner v2 (swap_turn, P=4) | v0 C line arc fall 67->62 | v1 peer principal | drew C w=.73`.
-- At N=2: `Texture turn b1-2: runner v0 (opening, P=2 E) | v1 peer principal`.
+- At N=2: `Texture turn b1-2: runner v0 (swap_turn, P=2 E) | v1 peer principal`. prelude_arch's turns, the opening `HEAD` phase included, carry cause `phase`.
 - Pedal spans add `holder b17 walk, b18 drone`.
 
 ### 4.5 Register authority
@@ -1083,9 +1099,9 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
 **DP nodes (one solver, co-equal costs, class-keyed grain).**
 - **Principal, figuration material:** one node per bar, its downbeat window. This is HEAD's grain (register_script_costs.py:105-111).
   - Its second window in a split bar is DERIVED at plan time by HEAD's render rule: the second chord's root seat nearest the bar seat among those clearing the planned figure root by 8 on its own side, at or below for a bass-led (upper) principal, widest gap if none clears (spun_seat.py:58-103, :157-180).
-  - That rule moves into one shared seat function read by the planner and the render (A007). The derived seat's node cost is not counted (`free_voices` excludes it), so the downbeat optimum is HEAD's.
+  - That rule moves into one shared seat function in `register/`, read by the planner and the render (A007); `bar_windows` (realizer/realize_window.py:39) moves there with it (ruled 2026-09-23). The derived seat's node cost is not counted (`free_voices` excludes it), so the downbeat optimum is HEAD's.
 - **Secondaries (N>=3):** a node per chord window, pedal windows included. The runner's and the principal's planned seats are context rows at each node.
-- **Imitative material:** entry and episode spans, as HEAD (:103-132).
+- **Imitative material:** entry and episode spans, as HEAD (register_script_costs.py:115-180, built at :217-218).
 - **Edges.** Continuity edges join nodes sharing a voice. At a carrier swap the principal's edge drops because it changes voice index (S13.8 decision 2). A secondary keeps its edge across an outer swap.
 
 **Candidates**
@@ -1109,7 +1125,7 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
   - at N=4, the triad completed first, then the root doubled.
 - **A4 holdability** at the R8 span (N>=3).
 - **A5** (N=4): the rank-keyed staff side (R18).
-- **An empty admissible set is an explicit L030 assert** in the solver, naming the window, voices and failing rows, with a reject fixture. Today it would raise a TypeError (register_script_solve.py:189-195).
+- **An empty admissible set is an explicit L030 assert** in the solver, naming the window, voices and failing rows, with a reject fixture; it lands with the DPSpan hooks at S1.0 (ruled 2026-09-23). Today a span left with no candidate raises a TypeError where another span follows it (register_script_solve.py:93: `best` is None) or a ValueError where it is the last (:99: `min` over an empty table), never an L030 refusal.
 
 **`edge_admissible(prev, cur)`:**
 - **Tie rows** (N>=3): a secondary whose hold pattern ties into this window keeps the same seat, and that seat's pc lies in both windows' `chord_pcs`.
@@ -1120,15 +1136,17 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
 **Script and presence.**
 - The runner is never in `script.bars`. SpanTexture seats are the authority for R/C/H/T.
 - A companion's None in the script = T, asserted against the texture plan from S1.4.
-- D.solo non-runners are None from S1.4. Re-entry emits a per-voice entry event, as `_reentry` requires (plan_invariants_register.py:93-101).
+- D.solo non-runners are None from S1.4. Re-entry emits a per-voice entry event, as `_reentry` requires (plan_invariants_register.py:94-102).
 
 **Ledger**
 - `_pair_rows` emits rows per (bar, window) with class in {principal_runner, companion_runner, companion_companion, line_line} and a bound. `_pairs` reads `row.bound`.
-- Figuration chain: runner_clearance rows gate from S1.3.
+  - HEAD: one `order` and one `clearance` row per same-body pair, bound 0 and unread (register_ledger_build.py:80-92); `_pairs` judges each order-row pair on the bars where both voices are scripted, against the constant 8 (plan_invariants_register.py:64-77).
+  - S1.0 emits `line_line` rows at bound 8 (`FIGURATION_SUPPORT_CLEARANCE`), judged at w=0 only.
+- Figuration chain: `principal_runner` rows are not emitted until S1.3, where they gate (RQ13, ruled 2026-09-23).
 - Invention: line_line rows with bound 8 evaluate the inequality `_pairs` evaluates today (plan_invariants_register.py:72-76), so its validator output is identical (construction).
 - The max-gap row at mined p90 only reports (R11).
 
-**Gate.** A figuration plan that cannot be proven after the ladder refuses (Q1 ruling 2026-08-27; register_driver_step.py:85-104). The imitative chain is report-only: it never climbs the ladder and never refuses (:85, :103-104; since `59cfc1a03`), and the ladder's terminal (register_ladder.py:95-97) is unreachable from production.
+**Gate.** A figuration plan that cannot be proven after the ladder refuses (register-authority's Q1 ruling 2026-08-27; register_driver_step.py:86-105). The imitative chain is report-only: it never climbs the ladder and never refuses (:86, :104-105; since `59cfc1a03`), and the ladder's terminal (register_ladder.py:95-97) is unreachable from production.
 
 **Ladder.** HEAD's `_RUNGS`, one list, for every chain at every N; unchanged.
 - S2 predicts its firing rate at N=3.
@@ -1148,7 +1166,7 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
 - The principal's w=1 lane carries the derived seat. Its `lo`/`hi` are the bar window, as the peer reads today (spun_dialogue.py:80).
 - The plan-less branch (spun_seat.py:165-166) and the peer's window-None path are deleted at S1.1a, when prelude_arch reads a planned lane.
 
-**Close handover.** `_stamp_close_handover` over every present voice.
+**Close handover.** `_stamp_close_handover` over every present voice. HEAD already stamps the whole gather target (register_driver_step.py:229) but gates on top and bass only (:224-227); the gate becomes every `layout.present` voice. The body floor stays the bass's (:228).
 
 **S0 feasibility census** (N>=3; decides R7 and predicts S2). Recorded per device x runner seat x cell down-reach class x (R7 option, R6 option), including pedal windows:
 - the share of windows with an admissible assignment;
@@ -1186,15 +1204,15 @@ INFERENCE (revision 2 arithmetic, in seat geometry): at N=3, with runner seat S,
 ### 4.6 Rhythm and articulation
 
 **Principal (every N): its family's strike rule, restated exactly (E; C2).**
-- Held support and suspension strike every strong beat of the window and the window's start, whether or not the runner attacks there (spun_request.py:65-71).
-- The peer attacks every strong-beat runner onset, then its drawn slots highest-rate first up to the runner's onset count. It always attacks a window that starts inside the bar, and a bar with no runner onset gets its downbeat (spun_peer.py:83-104; spun_dialogue.py:103-114).
+- Held support and suspension strike every strong beat of the window and the window's start, whether or not the runner attacks there (spun_request.py:73-79).
+- The peer attacks every strong-beat runner onset, then its drawn slots highest-rate first up to the runner's onset count. It always attacks a window that starts inside the bar, and a bar with no runner onset gets its downbeat (spun_peer.py:84-105; spun_dialogue.py:103-114).
 - The leaping bass strikes every beat. The shadow is locked.
-- The principal's rhythm is `stamp_peer_grammar`, unchanged: the density and tilt, the pinned rising shape, the per-bar coin per 16th slot in order with strong slots included, and the A4 seam lift (peer_rhythm_source.py:118-159).
+- The principal's rhythm is `stamp_peer_grammar`, unchanged: the density and tilt, the pinned rising shape, the per-bar coin per 16th slot in order with strong slots included, and the A4 seam lift (peer_rhythm_source.py:193-217, after the `_assert_served` refusal at :189-190).
 - At N=2 the families keep computing these rules at render against the frozen runner; the plan records the family and its rule id.
 - Bach's 3-voice principal attacks less (bass C .87, top C .55; §3.2; S0 plan grain: principal P(attack | tie legal) .242). That difference is an S4 A/B, not N=3 data.
 
 **Suspension (every N): a family pitch decision, not an articulation option.**
-- The suspension family decides its lean at each window's first strike with a carried pitch, against the frozen runner (OD-1), by HEAD's rule (spun_suspension.py:70-108, :141-158).
+- The suspension family decides its lean at each window's first strike with a carried pitch, against the frozen runner (OD-1), by HEAD's rule (spun_suspension.py:70-109, :145-164).
 - The lean is exempt from member allocation: its resolution is the allocated member.
 - Secondaries are placed after the principal (R9(a)), so they see the lean.
 
@@ -1216,7 +1234,12 @@ INFERENCE (revision 2 arithmetic, in seat geometry): at N=3, with runner seat S,
 ### 4.7 Realizer
 
 **Orchestration.**
-- One shared span-render loop (`realizer/span_render_loop.py`), called by `device_schedule_model.render_model_body` and `prelude_arch.render_model_body`. It threads a voice-keyed CompanionState, one voice-keyed seam carry and solo presence.
+- One shared span-render loop (`realizer/span_render_loop.py`), called by `device_schedule_model.render_model_body` and `prelude_arch.render_model_body`, replacing today's two copies (device_schedule_model.py:386-421; prelude_arch.py:360-389).
+- At S1.0 it threads HEAD's state unchanged:
+  - **Two carries, not one.** The role-keyed VM `SpanCarry` (realize_seam.py:24-39): `realize_span` returns `empty_carry()` after a spun span (realize_span.py:193-197) and `next_carry` after a pedal span (:231-233). The voice-keyed `SpunCarry` (`next_spun_carry`, spun_carry.py:84-93), computed on the span's notes AFTER the solo drop (device_schedule_model.py:411-413).
+  - **No loop-scope `prev`.** The principal's `prev_sup_pos` resets per span inside the family (spun_gesture.py:134).
+  - **The solo drop is keyed on the span's START bar.** A span whose `start_bar` is in `solo_bars` keeps only `solo_figure_voice` (device_schedule_model.py:390, :404-412); a span that only overlaps a solo bar is kept whole. `solo_bars` re-derives the D.solo bars from `tiled_blocks`, not from the blocks `plan_break` returns (device_schedule_geometry.py:179-187; device_schedule_model.py:259-262). prelude_arch drops nothing.
+- Solo presence (S1.4), a voice-keyed CompanionState (S1.5a) and one voice-keyed seam carry (S1.5b) replace that state, below.
 - prelude_arch's phase bank supplies only its OwnerSchedule (M008: prelude_arch is at 79).
 - No RNG, and no invented roles, rests or octaves (A005, L025).
 
@@ -1250,43 +1273,44 @@ INFERENCE (revision 2 arithmetic, in seat geometry): at N=3, with runner seat S,
   - the S0 census (i), which counts the windows where HEAD relaxes today.
 
 **Companion semantics no longer read `elaborate`** (S1.1b).
-- The seam carry seeding (spun_gesture.py:126, :139), the raised-pc exclusion and the quality bias (:185-187) apply on every spun-path Form.
-- `elaborate` keeps runner elaboration only (spun_bar.py:114-137).
+- The seam carry seeding (spun_gesture.py:137, :147-150; spun_carry.py:90-91), the raised-pc exclusion and the quality bias (spun_gesture.py:196-198) apply on every spun-path Form.
+- `elaborate` keeps runner elaboration only (spun_bar.py:113-139).
 
 **CompanionState** (S1.5a).
 - Per voice: the last diatonic position, threaded across span starts while the voice's seat class is unchanged.
-- Direction is NOT threaded: the peer's per-bar direction restart (spun_peer.py:318-320) stays family data.
+- Direction is NOT threaded: the peer's direction restart at every call, one per chord window (spun_peer.py:327-329), stays family data.
 - A voice whose class changes starts unseeded: at a carrier swap (R<->C), which keeps S13.8's swap register event, and at T->sounding.
 - `prev` only ranks voice-leading inside the planned window; it never chooses a seat (planner_authority_rejected.md §8).
 
 **One seam carry** (S1.5b).
-- Voice-keyed, serving spun and pedal spans, and replacing `spun_carry`'s two tails (spun_carry.py:35-37).
+- Voice-keyed, serving spun and pedal spans, and replacing HEAD's two carries: the role-keyed VM `SpanCarry` (realize_seam.py:24-39), which a spun span resets (realize_span.py:197) and which at a pedal span only logs a seam parallel (:222-225), and `SpunCarry`'s two tails (spun_carry.py:35-37).
 - The pedal holder's candidates are vetoed against it through `_first_parallel_free`. A drone has one candidate, so a parallel against the carry asserts (L030); S1.5b's dark reporter counts these first.
 - The pedal walker is seeded from its own voice's carried last note where that voice was sounding (realize_span.py:204-207 otherwise).
 
 **Pedal spans (N-voice orchestrator).**
 - The runner seats through the shared pedal seat function.
-- The principal holder's class per bar comes from `holder_by_bar`; its seat hint is the planned pedal pitch (realize_span.py:175).
+- The principal holder's class per bar comes from `holder_by_bar` (S1.0), not from the render's draw `spec.companion or draw_companion(...)` (realize_span.py:151); `FigurationSpec.companion`, which nothing produces, retires (ruled 2026-09-23). Its seat hint is the planned pedal pitch (realize_span.py:175).
+- `emit_span`'s `drone_holder` is read off `holder_by_bar` (true iff every bar's holder is a drone), not the constant at realize_span.py:220, so the bass-rhythm stall detector, silent on the VM path since 398af4af6 (realize_emit.py:79-81), runs on a non-drone holder and reads `holder_voice` instead of re-deriving it (bass_rhythm.py:41-42). Its faults stay log-only warnings (ruled 2026-09-23).
 - Secondaries (N>=3) join the search with pedal-window lanes.
 
 **Sequence spans:** per R15(a) — the principal's own family (`spun_parallel` shadow, `spun_suspension` lean) and secondaries through the ordinary search. No sequence-specific producer exists.
 
-**Solo** (S1.4): runner only. Non-runners are T: not rendered, no longer rendered-then-dropped (device_schedule_model.py:404-412). The solo figure's notes do not read the support (spun_seat.py:143-149), so they are unchanged.
+**Solo** (S1.4): runner only. Non-runners are T: not rendered, no longer rendered-then-dropped (device_schedule_model.py:404-412). The T spans are exactly HEAD's dropped ones, those whose START bar is in `solo_bars`, marked `dropped_after_render` from S1.0. The solo figure's notes do not read the support (spun_seat.py:143-149), so they are unchanged.
 
 **Not reused:** the flattening companion consumers (realize_companion_ctx.py:62-71) and `episode.solve_voice`.
 
 ### 4.8 Harmony allocation
 
-**Harmonic plan** unchanged: one downbeat root per bar, the half-bar clock, drawn qualities, and the V/V bloom. The V/V skip on `spun_dialogue` and pedal spans (harmonic_planner_dominant.py:23-31) holds.
+**Harmonic plan** unchanged: one downbeat root per bar, the half-bar clock, drawn qualities, and the V/V bloom. The V/V skip on `spun_dialogue` and pedal spans (harmonic_planner_dominant.py:25-33) holds.
 
 **Claim order, per window, at every N:**
-1. **The runner states the chord.** Its elaboration weaves owed quality tones (spun_bar.py:128-137).
-2. **The root obligation is per family**, keyed on "principal is the register bass" (D011, replacing `fig_is_upper` at spun_peer.py:245, spun_support.py:190, spun_suspension.py:167 and spun_leapbass.py:94; equivalent at N=2):
+1. **The runner states the chord.** Its elaboration weaves owed quality tones (spun_bar.py:127-139).
+2. **The root obligation is per family**, keyed on "principal is the register bass" (D011; equivalent at N=2). Built at HEAD: `RootPinRule.voice` is `layout.bass` (root_pin.py:77-82), `window_root_pin` pins only where that is the principal's voice, `roles.walk_voice` (spun_request.py:100; spun_gesture.py:203-205), and the four families read `owes_root` where they read `fig_is_upper` (spun_peer.py:346, spun_support.py:199, spun_suspension.py:174, spun_leapbass.py:96). The pinned windows, per family (root_pin.py:60-66):
    - peer: on the downbeat window only (the B3 refit (f));
    - held support and suspension: at the first strike of every window;
-   - leaping bass: on the bar's first beat.
+   - leaping bass: on the first beat of every window, not of the bar (spun_leapbass.py:79, :96). toccata_prelude's bar clock (toccata_prelude.yaml:51) makes each window a bar.
 
-   The obligation is carried by a planned `RootPin` per window, with the family's onset rule stamped as a `RootPinRule` on the span (#0381, built on master 2026-09-21; `realizer.spun_request.window_root_pin` resolves it, `owes_root` names the onset). S1.0 re-keys that rule on D011 rather than re-building it. It stays a RANKED key: S13.8 2b showed that hardening a ranked key empties the parallel veto. A bass runner states the root by its seat. Secondaries carry no root obligation.
+   The obligation is carried by a planned `RootPin` per window, with the family's onset rule stamped as a `RootPinRule` on the span (#0381, built on master 2026-09-21; `realizer.spun_request.window_root_pin` resolves it, `owes_root` names the onset). The rule is already keyed on D011, so S1.0 builds nothing here but one N=3 fixture: a dense 3-voice layout pins voice 2 (§5.2). It stays a RANKED key: S13.8 2b showed that hardening a ranked key empties the parallel veto. A bass runner states the root by its seat. Secondaries carry no root obligation.
 3. **Quality ownership.**
    - The runner owns a quality pc its window notes sound (read in-window from the frozen runner, OD-1).
    - Otherwise ONE owner takes it as a ranked want: the principal's family want at N=2 (E). At N>=3 the owner is drawn per quality slot from S0's non-runner carrier shares, stratified by chord-window span (#0404). S0 finds principal and secondary close (under half a bar: principal .16-.29, secondary .14-.20), so neither is a fixed owner.
@@ -1305,31 +1329,50 @@ INFERENCE (revision 2 arithmetic, in seat geometry): at N=3, with runner seat S,
 ### 4.9 Close and opening
 
 **Close line-source rows** (cadence vocabulary data, `data/cadences/line_sources.yaml`, keyed by line count: {2: landing_frame, 3: actuator_voices, 4: actuator_voices}; read by every genre, replacing the code branches)
+- **A row carries only the flags a consumer reads (S1.0):** the seat convention (`shared` or `per_line`) and the body-floor walk (landing_frame only). The holdability field joins at S3e. `cadence/cadence_line_sources.py` binds each row id to its walk (`_draw_outer_frame`/`outer_frame_finals`, `draw_voices`/`voice_finals`); every other field in the table is what that walk and the renderer do, not row data.
+- **The HEAD branches it replaces:** the draw's dispatch (cadence_retrieval.py:307-313); `final_drawable`'s (final_coverage.py:32-37); `refloor_final`'s frame test (cadence_final_draw.py:162); the render's `is_two_voice_frame` (cadence_gesture_render.py:194), re-keyed on the final's `RetrievedFinal.line_source` provenance; the `shared=` of every `seatable_in` (cadence_retrieval.py:338, cadence_retrieval_voices.py:168, cadence_final_draw.py:167,177-178) and of the coverage sweep (tests/close_coverage_guarantee_test.py:119).
+- **M008:** cadence_retrieval is 80/80 and not grandfathered, so the rows live in `cadence_line_sources.py` and the change nets <= 0 in cadence_retrieval (the one-return dispatch saves 2, the dead N-branch 1). cadence_gesture_render is 78 (`render_retrieved` 28/30), cadence_retrieval_voices 69, final_coverage 8.
 
-| row field | landing_frame (= HEAD at 2 lines) | actuator_voices (= HEAD at >= 3 lines) |
+| field | landing_frame (= HEAD at 2 lines) | actuator_voices (= HEAD at >= 3 lines) |
 |---|---|---|
-| lines | the landing voices of any appropriate final (#0394; cadence_retrieval.py:124-130, walked at :331-355) | per-actuator voices reduced by register (`draw_voices`) |
-| soprano landing | tonic (:166-168) | any tonic-triad pc |
-| chromatic filter | figural-only (:215-240) | warranted (none) |
-| pair distinctness | applied (:313) | strata fit (`_lines_fit`) |
-| last note | held to the barline (cadence_gesture_render.py:125-127) | Bach's durations and rests |
-| seating without a gather | whole shift by the top-floor rule (:69-70) | per line in its own compass (:115-119) |
-| holdability | none (a 2-line close needs no hand test) | **R8 span 12, applied only where the preset declares `inner_seat`** (ruling (i), 2026-09-17) |
+| **seat convention** (row data) | `shared`: one whole-octave shift for the gesture; drawn with `seatable_in(shared=True)` (cadence_retrieval.py:335-338), clamped into `shared_seat_shifts` (cadence_gesture_render.py:86-97, :208, :219) | `per_line`: each line in its own compass; drawn with `seatable_in(shared=False)` (cadence_retrieval_voices.py:167-172), each line clamped into its `line_seat_shifts` (cadence_gesture_render.py:119-125, :141-144) |
+| **body-floor walk** (row data) | yes: seated in the floored window (:206-219), re-walked by `refloor_final` when the floor rules the draw out (cadence_final_draw.py:145-187) | no: `refloor_final` returns the draw (cadence_final_draw.py:162), and each line seats in the unfloored body compass (cadence_gesture_render.py:144, :233) |
+| walk | `_draw_outer_frame` over `outer_frame_finals` (cadence_retrieval.py:328-384) | `draw_voices` over `voice_finals` (cadence_retrieval_voices.py:146-219) |
+| lines | the landing voices of any appropriate final (#0394; cadence_retrieval.py:125-131, walked at :362-384; a final with no pair is passed over, :374-376) | the strictly monophonic per-actuator voices of a final with at least N of them (cadence_retrieval_voices.py:57-61, pool :186-195), reduced to N by register (`_reduce_to_n_voices`, :64-84) |
+| appropriateness | `_appropriate` at `voice_count=2` (cadence_retrieval.py:164-191; its one production call, :358) | `_n_voice_appropriate` (cadence_retrieval_voices.py:131-143): mode, metre, surface, stored distinctness and soprano ambit; no stored landing |
+| landing | bass and soprano on the tonic, from the stored frame (:187-188, :180-182) | a full rooted triad on the drawn voices: every line sounding at the bass's last onset, the lowest on the tonic, each on a tonic-triad pc, so the soprano may take any (`_closes_rooted_triad`, cadence_retrieval_voices.py:87-110) |
+| chromatic filter | figural-only (:229-254, applied :380) | warranted (none) |
+| pair distinctness | stored (:189) and on the drawn pair (`_pair_is_distinct`, :134-136, applied :375) | stored only (cadence_retrieval_voices.py:141) |
+| line fit | `_lines_fit` (:205-226, applied :379) | the same `_lines_fit` (cadence_retrieval_voices.py:213) |
+| third | none: the close is the bare octave | two tiers: a final that sounds the third (`_sounds_a_third`, :113-128) before the full set, each tier seat-filtered (:170-172); `final_drawable` reads the full set (final_coverage.py:35-37) |
+| last note | held to the barline (cadence_gesture_render.py:150-152) | Bach's durations and rests, clamped to the bar (:152) |
+| seating without a gather | whole shift by the top-floor rule (:71-72), then the three safeties (:78-85) and the clamp | per line in its own compass (:100-125); HEAD reads no gather on this row, and the whole shift computed at :216-219 is not read (:137-144) |
+| **holdability** (row data, S3e) | none (a 2-line close needs no hand test) | **R8 span 12, applied only where the preset declares `inner_seat`** (ruling (i), 2026-09-17) |
 
-- **Gathered seating (either source):** whole-gesture shift whenever the CadenceSpec's gather target covers every present voice.
-  - `ideal = mean over lines of (gather_target[v] - resolving note of line v)`; `shift = round(ideal / 12) * 12`.
-  - Raise while any line's lowest note is below its Instrument floor. Lower while the top line's peak exceeds its ceiling and no line falls under its floor.
-  - At two lines this equals cadence_gesture_render.py:71-84 only when the top line spans <= 24 st: HEAD's lowering safety checks the bass floor alone (:80-83), this rule every line's floor (S0 port test).
+- **`_appropriate`'s N-branch is dead** (`hi_rel in _triad_pcs(mode)` when `voice_count != 2`, cadence_retrieval.py:181-182): its one production call passes 2 (:358), the actuator walk reads `_n_voice_appropriate` instead, and only `tests/cadence_retrieval_test.py:189-193` reaches it. S1.0 deletes both.
+
+**Seat authority at HEAD (#0481, #0417).** Both rows keep it; S1.0 re-keys it on the row and moves nothing.
+- **Drawn only where seatable (#0481; 082c2f60e, f2709b917).** `FinalCadenceRequest.compasses` carries the checker's body compass top to bottom (`voice_layout.body_compasses`, base.py:245-248; cadence_final_draw.py:64-70). The draw walks past a final with no whole-octave seat in it at the piece's tonic, under the row's seat convention. That filter runs in the draw, outside the shared generators, so `final_drawable` and `metre_palette` are compass- and key-blind; `close_coverage_guarantee_test.py:117-119` sweeps seatability over every tonic.
+- **Clamped at the render (#0481).** A musically chosen shift is pulled to the nearest legal seat, an already-legal one unchanged and a tie to the lower (`nearest_seat`, final_seat.py:131-146), so a close that seats cleanly does not move.
+- **Floored at the body (#0417; aa27fa513).** The handover stamps `body_floor`, the lowest per-bar window low the solved script gives the bass over the body bars (`_body_floor`, register_driver_step.py:188-200, stamped :228-229), beside `gather_target`. `floored_compasses` raises the bottom line's compass low to `body_floor - 7`, Bach's deepest under-floor close (final_seat.py:43-76, n=82). The floor is a window, never a target: the gather still chooses the seat inside it.
+- **Re-walked at plan time (#0417; 81823f5bf).** The final is drawn before the register plan exists (#0346), so the draw cannot see the floor. Where the floor leaves the drawn frame no seat, `refloor_final` (cadence_final_draw.py:145-187), called from the handover with the model's `final_cadence_request` (register_driver_step.py:229-231; driver.py:322-324), walks the same seeded `outer_frame_finals` to the first final of the same span seated in both the compass and the floored window, traces `L2 Close`, and otherwise refuses naming the floor. The render's assert (cadence_gesture_render.py:208-215) is the guard for a plan never handed over.
+- **Frame only.** No N >= 3 close is floored or re-walked at HEAD (the body-floor walk row above).
+
+- **Gathered seating:** the shift aims the resolving sonority at the CadenceSpec's gather target when that target covers every `layout.present` voice; otherwise the targets are None and the row's no-gather seating runs.
+  - `ideal = sum(gather_target[v] - (line[-1][2] + delta_pc) for line, v in zip(lines, layout.present)) / len(lines)`, in line order and by true division; `shift = round(ideal / 12) * 12`, a `.5` tie to even. At two lines this is HEAD's `((top_target - hi_end) + (bass_target - lo_end)) / 2` (cadence_gesture_render.py:74-77) term for term.
+  - **S1.0 generalises the ideal and nothing else.** The three safeties (the bass-floor raise :78-79, the #0316 top-floor raise :80-81, the ceiling lower gated on the bass floor alone :82-85), the #0481 clamp (:86-97) and the #0417 floored window (:206-215) stay verbatim. The handover gate (register_driver_step.py:226, top and bass in the target) becomes every `layout.present` voice in the target, one for one; `body_floor` stays the bass's (:228).
+  - **The every-line safety is not ported at S1.0:** raise while any line's lowest note is below its Instrument floor; lower while the top line's peak exceeds its ceiling and no line falls under its floor. At two lines it equals HEAD only when the top line spans <= 24 st, because HEAD's lowering safety checks the bass floor alone (cadence_gesture_render.py:82-85; S0 port test). It waits for the gathered actuator_voices close it serves (S3e).
   - **No bass-ceiling safety (S0).** A wide bass line lands above its seat's ceiling: 3v bass escapes **.0007 of seatings at fig13_ranks:gather_p50** (.0101 at stated_2rank_gather; re-staged 2026-09-23, was .0512), and 212.4 is no longer drawn (§3.4). S3e designs the safety with a dark count on the ruled metre; it must be a no-op on every 2-line close.
-  - For actuator_voices this is new behaviour, but no HEAD genre reaches a gathered actuator-voices close (§3.6). Only prelude3/4 consume it.
+  - For actuator_voices this is new behaviour: at HEAD no actuator close reads the shift (`_render_voice_line` seats each line by `_seat_to_compass` and ignores `whole_transpose`, cadence_gesture_render.py:137-144), and no HEAD genre reaches a gathered actuator-voices close (§3.6). Only prelude3/4 consume it.
+  - **As written it conflicts with f2709b917 (owed at S3e).** A whole-gesture shift of an actuator_voices close needs one shift legal for every line at once. f2709b917 made that shared clamp the frame's alone (cadence_gesture_render.py:195-199, :208, :219), because the actuator draw guarantees only a seat per line (`seatable_in(shared=False)`, cadence_retrieval_voices.py:167-168): on the sinfonia's consort (60,91)/(53,76)/(34,69) 18 (key, final) pairs have no shared seat, and sinfonia C/1003 and C/1008 aborted on the clamp's refusal of a final the draw had approved. On the `per_line` row a gathered whole shift is therefore either unclamped (the single-ended safeties can leave a line out of compass, #0481's range faults) or clamped over a set the draw never made non-empty. Nor can the actuator_voices row's seat simply turn `shared`: sinfonia and the 3v canons read that row, and their draws and seats would move. The gathered close's shared seat and its body-floor walk (frame only at HEAD) must be keyed on the consumer, as holdability is on `inner_seat`, with a dark count first. It does not bite prelude3's unfloored keyboard compass: on the hands' [29,89] union no 3-voice final lacks a shared seat (f2709b917). The floored window at N >= 3 is unmeasured.
 - **Close playability filter (ruling (i), 2026-09-17; built at S3e).** The actuator_voices row carries a holdability field, and a preset that declares `inner_seat` — the keyboard 3- and 4-voice texture presets, and only those — draws only finals two hands can hold at R8's 12-semitone span (RH [53,89] / LH [29,65], <= 3 notes a hand, any two-hand assignment, any seat). What it keeps (§3.4): **prelude3 4/4 9 of 13 major finals and 2 of 3 minor (945, 956); prelude4 4/4 2 of 5 major (821, 862) and 2 of 3 minor (945, 639)** (re-staged 2026-09-23), the prelude4 pool to revisit at S5-0.
   - **Sinfonia and the canons are untouched**, because they declare no `inner_seat` and so never read the field; the filter is a preset-keyed row of the same draw, not a second walk.
   - The alternatives were (ii) exempting the appended close from `hand_span` and (iii) letting those seeds fail E010; both are refused by this ruling.
-  - **`final_coverage.final_drawable` reads the same filtered row** (since P2 it and the draw are one generator, §3.6), so the resolver's metre palette is computed on what the genre can actually draw and no seed resolves a metre whose finals the filter emptied.
-  - The filter must not empty a cell: an empty holdable set is an L030 refusal naming the cell, with a reject fixture, never a silent fall back to the unfiltered pool. On the ruled cells none empties (10 / 2 at three voices, 2 / 2 at four).
+  - **`final_coverage.final_drawable` reads the same filtered row** (since P2 it and the draw are one generator, §3.6), so the resolver's metre palette is computed on what the genre can actually draw and no seed resolves a metre whose finals the filter emptied. The #0481 seat filter is the only draw-time filter outside the generators (cadence_retrieval.py:335-338, cadence_retrieval_voices.py:167-172), which leaves the palette compass- and key-blind and the seat to `close_coverage_guarantee_test`; holdability tests any seat, so it can sit inside the shared walk.
+  - The filter must not empty a cell: an empty holdable set is an L030 refusal naming the cell, with a reject fixture, never a silent fall back to the unfiltered pool. On the ruled cells none empties (9 / 2 at three voices, 2 / 2 at four; re-staged 2026-09-23).
 - **Out-of-ruling genres are unchanged by construction:** duetto and the 2-voice canons read landing_frame without a gather; sinfonia and the 3-voice canons read actuator_voices without a gather, and neither declares `inner_seat`.
 - **The seam into the final** is a pure function of plan data (the shift). The last body window's reach row is proven at plan time.
-- **prelude_arch's template close** (base.py:173-191) is unchanged; it never reads `gather_target`.
+- **prelude_arch's template close** (`final_running_subdivision`, base.py:201-220) is unchanged; it never reads `gather_target`.
 
 **Opening**
 - The first turn has the top running (device_schedule_device_isa.py:202).
@@ -1350,17 +1393,17 @@ INFERENCE (revision 2 arithmetic, in seat geometry): at N=3, with runner seat S,
 **Hands:** derived feasibility, not a planned partition (A4 at plan, `body_can_hold` at source).
 
 **Engraving.**
-- Texture presets take their staff home from the voice's planned rank home against middle C, with each staff holding <= 2 natives (staff_assign.py:72-83; a sibling module, since staff_assign is at 80). Excursion handling is unchanged.
+- Texture presets take their staff home from the voice's planned rank home against middle C, with each staff holding <= 2 natives (`_numbering`, staff_assign.py:49-60). HEAD takes every home from the realised median (staff_assign.py:105-108), and no plan reaches `resolve_layout` (staff_layout.py:117-134). The planned home is the frame's `home[voice].centre`, not the script target; a centre of exactly 60 goes to the scoring preference, as `home_staff` breaks its tie (staff_excursion.py:46-55). prelude_arch has no frame before S1.1a and takes layout rank order, top -> staff 1 and bass -> staff 2 (RQ3, ruled 2026-09-23). The reader is a sibling module threaded as one argument through `engrave_score` -> `resolve_layout` -> `assign_staves` -> `_grand_staff`, so staff_assign (72) is touched. Excursion handling is unchanged.
   - N=2: engraving only. The S1.0 prediction counts voices whose realised median sits across middle C from their rank home.
   - N=4: {S, A} / {T, B} (R18).
 - Other genres keep realised-median homes.
 
-**Names:** from the layout (soprano/bass; soprano/alto/bass; S/A/T/B). Identical at N=2 (vocab.py:25; build_running at 79 takes a sibling module).
+**Names:** from the layout (soprano/bass; soprano/alto/bass; S/A/T/B), through `vocab.voice_full(voice, layout)`; HEAD's is a fixed `{0: soprano, 1: bass}` table with a `voice N` fallback (vocab.py:25, :116-118). Its readers: the header's smoothness gloss (build_header.py:61), the crossing and unison fault detail (piece_checker_crossing.py:28, :215, :234), the console fault voices (piece_checker_render.py:86-88). The trace LEGEND reads none of them: it is fixed 2-voice text at HEAD (tracer_tree.py:34-43). Identical at N=2. At N=3 the text changes (RQ6, ruled 2026-09-23): voice 1 reads alto where HEAD prints bass, and voice 2 bass where HEAD prints `voice 2` (sinfonia and the four 3-voice canons). build_running (79) names no voices and is not touched.
 
 **Mix and humanisation** (R12): static at every N (voice 0 lead, others -5 dB, LH seat -3 dB; humanisation melody voice 0).
 
 **Trace**
-- per-turn texture lines and holder classes;
+- per-turn texture lines and holder classes, as tree nodes in device_schedule's trace (its tree mode drops flat lines at serialise, tracer_pipeline.py:83-88, :146-151) and as flat lines in prelude_arch's;
 - per-window lanes per voice, with members, ties and arcs;
 - DP vetoes that bit;
 - ladder firings;
@@ -1370,11 +1413,11 @@ INFERENCE (revision 2 arithmetic, in seat geometry): at N=3, with runner seat S,
 
 ### 4.11 Checker
 
-- `bar_shape_repeat` audits the planned runner seat wherever a SpanTexture exists (piece_checker_repetition.py:65-68; S1.0). At N=2, warnings move from the highest-mean voice to the runner in bass-led bars. This is a D012 warning, not audible.
+- `bar_shape_repeat` audits the planned runner seat wherever a SpanTexture exists (S1.0), where HEAD audits the highest-mean voice (piece_checker_repetition.py:68-71). `check_piece` takes a `runner_by_bar` map built from SpanTexture seats, never from "has figurations": canon Forms carry figurations (canon_model.py:156, canon_engine_model.py:150). Semantics (RQ5, ruled 2026-09-23): a run never crosses a runner change and reports its runner voice; bars outside every SpanTexture (the close) are not audited. At N=2 a warning is added or removed only in a bar whose runner is not HEAD's highest-mean voice, or in a run touching a runner change. This is a D012 warning, not audible.
 - `interior_spacing` (decision #6; S3): adjacent INTERIOR pairs only (nvoice_checker_rules.md:109-115). A bar-median gap above the preset's mined p90 is a WARNING. There is no interior pair at N=2.
 - `hand_span` (S3): wraps `vertical_veto`, error tier where the preset carries calibration, with reject fixtures (E007). Vacuous at N=2.
 - Max-coincident-attacks (voice_instrument_model.md:56): retired for keyboard textures (R11).
-- Tier calibration at S0: `check_piece` over Bach's figural-13 and cleaned FIG_SOLO. Any error kind firing on Bach beyond its 2-part calibration (constants_piece.py:120-134) goes to the operator before S3.
+- Tier calibration at S0: `check_piece` over Bach's figural-13 and cleaned FIG_SOLO. Any error kind firing on Bach beyond its 2-part calibration (constants_piece.py:135-169) goes to the operator before S3.
 - **S0 calibration** (`checker_calibration/`; called as the 2026-08-28 calibration calls it: spans, grid, ranges and bodies None; two length readings, ioi primary and gate):
   - **Bars checked:** fig13 476; fig4_solo_clean 308 movement bars (158 census full bars); prel2fig 686 (858.1 refused: 12/16 is outside `check_piece`'s denominators); inv2fig 437; the 2026-08-28 inventions re-run, 14 movements and 474 bars (779.1 refused by the simultaneity rule).
   - **The re-run reproduces its record** (parallel_perfect 15 vs 16, crossing 10, unison 5), and the new reader agrees 18/18 with the old one where both run.
@@ -1406,10 +1449,11 @@ INFERENCE (revision 2 arithmetic, in seat geometry): at N=3, with runner seat S,
 **Outside the ruling, unchanged by construction:**
 - sinfonia, every canon and the canon degenerate plan;
 - duetto;
-- the dances, which share only the GaitVariant type and never read its walk fields;
-- the chromatic probe tool, which passes an empty carry and its own SpanTexture.
+- the dances, which share only the GaitVariant type and never read its walk fields. They are shelved (operator, 2026-09-21; constants_taxonomy.py:110-115) and `tools/compose.py:223` refuses them (`vector_resolver.assert_not_shelved`, :73-95), so no dance is in any confirming compose;
+- the chromatic probe tool, which passes an empty carry and its own SpanTexture;
+- cello_prelude, which builds `FigurationSpec` only for its harmonic grid and renders through `draw_weave` (§12).
 
-Each reads only rows or branches whose values for it are HEAD's (§4.2 list, §4.9).
+Each reads only rows or branches whose values for it are HEAD's (§4.2 list, §4.9). Their notes stay HEAD's; the 3-voice ones' fault text, trace fault lines and header gloss take the layout names (§4.10, RQ6).
 
 ### 5.2 Mechanisms, stage by stage
 
@@ -1417,11 +1461,11 @@ Every stage's window list comes from a dark reporter (Q1). The reporter solves t
 
 | stage | mechanism | prelude | toccata_prelude | prelude_arch | invention | how it is heard |
 |---|---|---|---|---|---|---|
-| S1.0 | restatement: OwnerSchedule; rank roles; D011 root key; SpanTexture with HEAD rows (families, strike rules, holder classes, `dropped_after_render`); stamp-chain extract; RegisterFrame rank rows (identical values) drawn in formal_planner; RegisterScript (bar, w) with the derived w=1 seat; lane door with HEAD values; line-source rows; close mean formula; shared span-render loop; checker runner seat; planned staff homes | predicted note-identical | predicted note-identical | predicted note-identical | predicted note-identical | not heard. `.brief` gains `texture`; trace gains texture lines; `bar_shape_repeat` warnings move; engraving staff homes may move |
+| S1.0 | restatement: OwnerSchedule; rank roles; D011 root key (on master: root_pin.py:77-83, stamped at formal_planner.py:277; owed an N=3 fixture); SpanTexture with HEAD rows (families, strike rules, holder classes, `dropped_after_render`); stamp-chain extract; RegisterFrame rank rows (identical values) drawn in formal_planner; RegisterScript (bar, w) with the derived w=1 seat; lane door with HEAD values; line-source rows; close mean formula; shared span-render loop; checker runner seat; planned staff homes | predicted note-identical | predicted note-identical | predicted note-identical | predicted note-identical | not heard. `.brief` gains `texture` in every genre (`brief_mapping` writes every field, brief_dump.py:47-71), so every `brief_hash` and the engraved header's `brief` line change (provenance.py:27-32, build_header.py:104); texture lines are tree nodes in device_schedule's trace (tree mode drops flat lines, tracer_pipeline.py:146-151) and flat lines in prelude_arch's; `bar_shape_repeat` warnings change only by RQ5's predicate (§4.11); staff homes move only for a voice whose realised median sits across middle C from its planned home; at N=3 fault text, trace fault lines and the header gloss take the layout names (RQ6, §4.10) |
 | S1.1a | prelude_arch onto the register plan: `register_slice: preludes`, DP, gate, lanes; plan-less seat branch deleted | none | none | bass-led SPIN walks move from the legacy at-or-below-76 seat to the DP seat nearest 76 (an octave up where the roots straddle 76; S0 (vi) list); soprano-led walks become DP-continuous around 52; the peer gains the scripted-window rank; the Q1 gate may refuse seeds | none | prelude_arch labelled A/B: "the figure is identical; listen to the other hand at these bars" |
 | S1.1b | companion semantics split from `elaborate` | none (already elaborate, device_schedule_device_isa.py:342) | none | the span-seam parallel veto; the quality want on vii° SPIN bars (S0 (vi) count); raised exclusion inert | none | prelude_arch A/B if its list is non-empty |
 | S1.2 | WITHDRAWN (revision 4): the principal keeps bar-grain seats and the derived half; no change | — | — | — | — | — |
-| S1.3 | plan-hard seat clearance: principal candidates = render seat set; A1 on both windows; relaxation deleted; L030 on an empty admissible set | windows where HEAD re-octaved or relaxed (census (i)) and their continuity neighbours; refusals exactly where the compass has no clearing seat | the leap floor seat in listed bars | listed bars | none (imitative rows unchanged) | A/B per genre with a non-empty list |
+| S1.3 | plan-hard seat clearance: principal candidates = render seat set; A1 on both windows; relaxation deleted; the empty-admissible L030 assert, landed at S1.0 (RQ12), now judges the render seat set | windows where HEAD re-octaved or relaxed (census (i)) and their continuity neighbours; refusals exactly where the compass has no clearing seat | the leap floor seat in listed bars | listed bars | none (imitative rows unchanged) | A/B per genre with a non-empty list |
 | S1.4 | D.solo non-runners T | walk seats adjacent to each solo block (the DP loses its thread through the solo); re-entry via an entry event. The solo figure is note-identical | same | none (no D.solo) | none | prelude A/B on seeds drawing D.solo |
 | S1.5a | spun CompanionState: position threaded within a seat class across span starts | first principal notes at spun span starts inside a tenure (develop and key-seam cuts); a V/V suspension-span start inside a tenure may now LEAN (a new downbeat dissonance; listed) | each span's first strike inside a tenure leaps from the previous strike | same-class SPIN span seams | none | prelude A/B (+ toccata and prelude_arch lists) |
 | S1.5b | one voice-keyed seam carry across spun and pedal spans (veto); walker seeded from the carried note | first pedal bars after a spun span; refusals where a drone's single candidate parallels the carry (reporter count) | same | GATHER entry bar | none | prelude A/B (+ prelude_arch list) |
@@ -1433,15 +1477,15 @@ Every stage's window list comes from a dark reporter (Q1). The reporter solves t
 
 ### 5.3 Where Bach's 2-voice data contradicts an ear-approved behaviour (S1.B)
 
-**Every row reverses or changes a recorded ear verdict; none is corrective.** Each is decided only by the operator's ear on a labelled A/B, one row per audition. The 2026-09-16 rule (no blind A/B for corrective, corpus-grounded changes) does not apply to these rows, nor to any S1 mechanism stage.
+**Every row reverses or changes a recorded ear verdict; none is corrective.** Each is decided by the ear on a labelled A/B, one row per audition -- Bob's blind read, which the operator's 2026-09-21 delegation made the gate (*"for everything that needs my ear, i delegate to bob"*), the operator vetoing asynchronously. The 2026-09-16 rule (no blind A/B for corrective, corpus-grounded changes) does not apply to these rows, nor to any S1 mechanism stage.
 
 | # | ear-approved behaviour (E, kept as N=2 data) | Bach N=2 (§3.5) | the change, if ruled | how it would be heard |
 |---|---|---|---|---|
-| C1 | D.trade clock P=2 (change .667; 1.0 after the press); ratio 2.27; halving 0.65 | per-piece median .32 (P≈4), q .09-.65, X2/df 5.38; no late halving; top share per piece .46-.84 | per-piece P from prel2fig; halving None; top-share draw | runner turns lengthen differently per seed; halving-affected bars per seed from S0 (iv) (0 on the 5 approved renders). This re-tiles the runner, so it is a whole-set change, and it reopens the coprime-lock argument (device_schedule_device_isa.py:293-307) |
+| C1 | D.trade clock P=2 (change .667; 1.0 after the press); ratio 2.27; halving 0.65 | per-piece median .32 (P≈4), q .09-.65, X2/df 5.38; no late halving; top share per piece .46-.84 | per-piece P from prel2fig; halving None; top-share draw | runner turns lengthen differently per seed; halving-affected bars per seed from S0 (iv): 6 bars on 5 of 24 preludes (6, 9, 12, 17, 20), 1 on the S1 seed set (seed 9, bar 15) and 0 on the P4-approved seeds 1-5, 8, 15, 23 (`plan_census_2v/halving.yaml`). This re-tiles the runner, so it is a whole-set change, and it reopens the coprime-lock argument (device_schedule_device_isa.py:293-312) |
 | C2 | principal strike rules (held strikes regardless of the runner; peer mandatory strong-beat attacks) | bass under a top runner .93; top under a bass runner .79 (strict .68), P(attack \| tie legal) .49; motion2 .87-1.0 | the N=2 conditional table for the principal | holds on common tones in about 10-20% of strong beats in bass-led bars |
 | C3 | peer rhythm grammar (density p50 6 per whole note, rising shape, seam lift) | C p50 8 (motion2 8) | the N=2 companion density population | a busier other hand, about a third more attacks |
 | C4 | 8-semitone clearance (#0264; engine G1 p50 17-19) | G1 p50 8-8.5; C > 4 attacks p50 5; G3 >= 8 in .94-.95 | a relaxed note-level clearance | a moving companion within the figure's octave. #0244's A/B rejected 1, 2 and 5 st. **R7(b) does not touch this row:** it bounds runner-adjacent SECONDARIES at N>=3 only, and the principal keeps 8 at every N |
-| C5 | bass/walk home 46-52, outer gap p50 24 | homes 71/54, gap p50 18 | rank-frame homes | a higher bass. 3 of 5 renders are in Bb: measure more keys first |
+| C5 | bass/walk home 46-52, outer gap p50 24 | homes 71/54, gap p50 18 | rank-frame homes | a higher bass. 3 of the 5 measured renders are in Bb (§3.5), as are 5 of the 8 P4-approved seeds (1, 3, 4, 8, 15): measure more keys first |
 | C6 | upper companion about 5 st below the upper runner (walk_target + lift) | +1.5 above (7+/3-) | a docked frame home | the bass-led upper voice sits higher |
 | C7 | D.modulate held support (H) | principal C in every device; H <= .087 | device table drawn at N=2 | the held support becomes a moving line |
 | C8 | two-runner bars .036 | .229 (motion2 .46) | none: no plan state (goal gap §8) | — |
@@ -1456,7 +1500,7 @@ Arcs and quotes do not contradict: the engine's arcs are inside Bach's shares, a
 - **The runner voice:** S13.7 trajectory, develop lift, marching, the #0333 swap handover, cell tiling, relief bars, weave, B3 refit statement tails. S1-S4 touch no runner code or salts (S5's additions: §6).
 - **The harmonic grid:** the half-bar clock, the B3 refit second chords, the V/V bloom.
 - **Blocks and the break plan:** migration, swell, seam; A1b figure shape; B2 verb.
-- **The owner clock** (E): P=2, 2.27, 0.65, restart on soprano, migration.
+- **The owner clock** (E): P=2, 2.27, the coprime key 7, 0.65, restart on soprano, migration.
 - **Principal strike rules** (E): per family, exactly as §4.6.
 - **The peer rhythm grammar** (E), exactly: density and tilt, the pinned RISING shape (operator 2026-08-15), the per-slot coin stream in order, the A4 seam lift, and the cap at the figure's onset count.
 - **Root obligations** (E), per family, including the B3 refit (f) for the peer and the per-window root for the held and suspension families.
@@ -1472,7 +1516,7 @@ Arcs and quotes do not contradict: the engine's arcs are inside Bach's shares, a
 - **Pedal and solo:** the pedal holder's per-bar walk 93 / drone 7; the solo figure note-identical.
 - **toccata_prelude:** BWV 850 leap order; attack every beat; seat as floor; root on beat 1 (ranked); no hand-over.
 - **prelude_arch:** phases and 3-bar swaps (`SPIN_SWAP_BARS`); the moving `spun_dialogue` follow; the richened pedal arpeggio; template close; relief bars off.
-  - **NOT kept, and stated:** its legacy at-or-below-76 bass-led walk seat (S1.1a) and its seam-veto-off state (S1.1b). prelude (S13.8, preludes4 approval 2026-09-16) and prelude_arch (2026-08-19) currently disagree here, and one path keeps one rule: prelude's, the more recent approval. prelude_arch's change is heard.
+  - **NOT kept, and stated:** its legacy at-or-below-76 bass-led walk seat (S1.1a) and its seam-veto-off state (S1.1b). prelude (S13.8, preludes4 approval 2026-09-16) and prelude_arch (2026-08-19) currently disagree here, and one path keeps one rule: prelude's, the more recent approval of the rule. P4 (2026-09-18) re-approved both sets, each on its own rule. prelude_arch's change is heard.
 - **invention:** frame draws on the same salts and values; rows at bound 8; imitative rungs and terminal; #0357 handover; the #0394 frame.
 
 ### 5.5 Approved states and re-audition gates
@@ -1486,33 +1530,34 @@ Arcs and quotes do not contradict: the engine's arcs are inside Bach's shares, a
   - the render stack changed (VCSL, balance, LH seat, temperament, reverb IR);
   - **P2 landed (`975e5b9e`): every prelude seed 1-24 now draws a new metre and close.** preludes4 seeds 1-5 resolve Bb 3/8, F 3/4, Bb 4/4, Bb 3/8, Eb 2/4, and seeds 8/15/23 resolve 4/4, 3/8, 3/4 at their default keys (wf4 drift probe). The approved pieces are no longer what those seeds compose, so the approved-seed referents in census (i), (iv) and the S1.3 stop are void.
   - **P3 RULED (2026-09-17): the old folders are audio-only records**, kept as they are and never re-published. **The referent is master's current set, heard first as a prelude baseline hearing (P4), and that hearing is what S1 is judged against** — census (i), census (iv), the S1.3 refusal stop and the S1.6 whole-set gate all read it.
-- **Known faults in the approved state:** B3 follow-ons, #0404, #0407, #0399, #0415. Retrieved-close fault #0407 (re-verify after #0394) is named in every P4/S1 close brief. **#0425 is FIXED (2026-09-21)** -- all 405 stored endings are re-cut on the barline, so a close brief no longer needs to name a window phase; any close heard before that date was heard on the old cut.
+  - **P4 heard and approved:** seeds 1-5 on 2026-09-18; 8 and 23 on 2026-09-23; 15 on re-hear the same day, after the operator's 3/8 refusal (`8de88d0c6`) re-made it with a 16th figure (§10 P4). Seed 4's approval predates that refusal, which moved its bars 17-19. This approved set is S1's referent.
+- **Known faults in the approved state:** B3 follow-ons, #0404, #0407, #0399, #0415. All four findings are closed: #0399 implemented (2026-09-21); #0407 superseded by #0417 (2026-09-21), whose close-bass drop is repaired on master (#0417 superseded 2026-09-22); #0404 superseded (2026-09-22); #0415 wontfix (2026-09-23), its premise standing on master. #0407 stays named in every S1 close brief. **#0425 is FIXED (2026-09-21)** -- all 405 stored endings are re-cut on the barline, so a close brief no longer needs to name a window phase; any close heard before that date was heard on the old cut.
 - **Gate per mechanism stage (S1.3, S1.4, S1.5a, S1.5b):** a labelled A/B.
   - A = the previous stage's commit, B = this stage's, both composed fresh in one session on the current stack.
   - WIP condition: unhumanised .mid, forced to harpsichord.
   - Delivered with the reporter's window list and "the figure is identical; listen to the other hand at these bars".
   - Before delivery: E010 zero errors, then Bob -> Chaz on B.
   - A stage whose list is empty on every seed has no listen.
-- **Seed set,** chosen at S0's census half (not yet built) from plan properties on master: >= 2 duple half-bar seeds, 1 triple, 1 drawing D.solo, 1 with migration, plus seeds 1-5 and 8/15/23 as they compose on master.
+- **Seed set** (S0 census (viii), `data/mined/nvoice/plan_census_2v/s1_seed_set.yaml`): prelude 1-5, 8, 9, 15 and 23, chosen from plan properties on master: >= 2 duple half-bar seeds (3, 5, 8), >= 1 triple (1, 2, 4, 9, 15, 23), 1 drawing D.solo (9, the one seed added), >= 1 with migration (1, 2, 3, 5, 15, 23), on the base seeds 1-5 and 8/15/23 as they compose on master.
 - **Whole-set gate (S1.6):** the one-path prelude set against master's current set — the P4 baseline, by P3's ruling — on the same seeds and stack, judged as a set ("approved" or named faults), never note for note.
-- **Decided by ear only.** Every S1 mechanism stage and every S1.B row is decided only by the operator's ear. No stage here is "decided on principle".
+- **Decided by ear only.** Every S1 mechanism stage and every S1.B row is decided by the ear -- Bob's blind read under the operator's 2026-09-21 delegation (BOB IS THE GATE: his pass releases, his refusal ends), the operator vetoing asynchronously. No stage here is "decided on principle".
 
 **toccata_prelude**
-- **Approved state:** none. B1a was built on 2026-09-16, judged NOT FIT by blind Bob on 3 seeds, and never auditioned. Open: #0407, #0404, and #0415 (Bob heard verbatim bars on seeds 1-3; the toccata runs a bar clock). #0415 goes into its P4 and S1 Bob briefs; no #0415 fix lands between S0 and S1.6. Since P2, 7 of 8 seeds draw a new metre, including unheard 2/2 and 9/8.
-- **Gate:** per Q2 item 4.
+- **Approved state:** P4, 2026-09-18 (the operator: *"all approved"*): seeds 2-5 as master composed them on 2026-09-17; seed 1 was left out for its close's range errors (§10 P4). Before P4 there was none: B1a (2026-09-16) was judged NOT FIT by blind Bob on 3 seeds and never auditioned. #0407 (superseded by #0417, 2026-09-21), #0404 (superseded, 2026-09-22) and #0415 (wontfix, 2026-09-23; Bob heard verbatim bars on seeds 1-3; the toccata runs a bar clock) are closed, and #0415 goes into its S1 Bob briefs. P2 gave 7 of 8 seeds a new metre; at HEAD none draws 2/2 or 9/8 (seeds 1-8: 4/4, 3/4, 6/8, 4/4, 2/4, 2/4, 3/4, 6/8; S0 census, `plan_census_2v/ladder.yaml`).
+- **Gate:** per Q2 item 4, ruled (4a) (§9): checker + Bob per stage, and one whole-set listen after S1.5b.
 
 **prelude_arch**
 - **Approved state:** 2026-08-19 (C_1004 3/8, C_1007 6/8, D_1000 2/2; richened pedal C_1007 and C_1021 9/8).
-- **Not re-approved since:** re-planned 35 -> 38 bars on 2026-09-02; the ninth-prelude gate is open; #0361's close A/B was "impossible to tell". P2 left its metres unchanged but made 6/8 and 9/8 play faster (1007, 1021).
-- **Gate:** per Q2 item 4. The recommended gate is a labelled A/B per mechanism stage (S1.1a, S1.1b, S1.3, S1.5a, S1.5b) on 1004/1007/1000/1021 against a baseline hearing of master's set (P4). Close-only A/Bs are useless here: its close does not change.
+- **Re-approved at P4** (2026-09-18, the operator: *"all approved"*): 1004, 1007, 1000 and 1021 as master composed them on 2026-09-17 (§10 P4). That hearing came after the 35 -> 38-bar re-plan (2026-09-02) and after P2, which left its metres unchanged but made 6/8 and 9/8 play faster (1007, 1021). Before it, the ninth-prelude gate was open and #0361's close A/B was "impossible to tell".
+- **Gate:** per Q2 item 4, ruled (4a) (§9): a labelled A/B per mechanism stage (S1.1a, S1.1b, S1.3, S1.5a, S1.5b) on 1004/1007/1000/1021 against the P4 baseline. Close-only A/Bs are useless here: its close does not change.
 
 **invention**
 - **Approved state:** "two_voice_close approved" (2026-09-15, C/1000); the gesture-floor set "all very pleasant" (2026-09-16). Five commits since are unheard.
 - **Gate:** no ear stage.
   - S1.0 confirming compose on C/1000, one minor seed and Eb/1084, against a written prediction: zero note change, identical R1/R2 frame lines and identical ladder lines, confirmed per Q1.
-  - **The minor seed** is picked from the rebased before-compose, with its HEAD E010 count and any render-time refusal stated verbatim. #0472 (episode crossing refusal) fires there. **#0406 (minor close leading tone) is CLOSED (2026-09-21)**, by #0425's re-cut: both its Am/1003 and Em/1105 repros now compose error-clean.
-  - Plus a plan-time refusal census over seeds 1000-1024, counting plan-time and render-time refusals separately.
-  - **#0466's fix stays out of the S1 window.** Giving the imitative chain a reader would falsify §4.2 item 2.
+  - **The minor seed is Am/1003**, #0406's repro. **#0406 (minor close leading tone) is CLOSED (2026-09-21)**, by #0425's re-cut: both its Am/1003 and Em/1105 repros now compose error-clean. Its HEAD E010 count and any render-time refusal go into the BEFORE record verbatim. #0472 (episode crossing refusal) no longer selects the seed: it is implemented and archived (2026-09-21), and both its live repros (Am/1001, E/1126) compose.
+  - Plus a plan-time refusal census over seeds 1000-1024, counting plan-time and render-time refusals separately. At HEAD four seeds refuse at plan time, 1017, 1018, 1023 and 1024, all in the W1 development draw (`development_draw.py:111-113`), not in the register plan (S0 census (ii), seed-drawn keys). The BEFORE record states them verbatim.
+  - **#0466 is closed** (superseded by #0521, 2026-09-21), and #0521's direction, the plan-governed entry seat, is abandoned (wontfix, operator 2026-09-21), so no fix of it is pending. Giving the imitative chain a body-note reader would still falsify §4.2 item 2.
   - Any difference is a hard stop, not an audition.
 
 ## 6. Four voices
@@ -1529,7 +1574,7 @@ Arcs and quotes do not contradict: the engine's arcs are inside Bach's shares, a
 1. **Owner schedule:** the `drawn_tenure` law, i.e. tenure draws plus an owner-transition draw over S/A/T. It is a new law of `plan_owner_schedule` that N=2 and N=3 never exercise, with its own tests and reject fixtures. `_swap_roles` alternates only soprano and bass (device_schedule_device_isa.py:194-212).
 2. **Runner binding:** `span_roles` binds a runner only to top or bass (span_frame.py:54-75). S5 adds rank-keyed binding for inner ranks. Outer-rank values stay unchanged (additive).
 3. **Runner home:** the trajectory reads `roles.fig_target` 64/52 (figure_register_trajectory.py:178, :333). An inner runner reads the frame's rank home.
-4. **Figure opening:** `figure_opening_offset` is binary on `figure_is_bass` (spun_cell.py:78-92; spun_gesture.py:169). An inner runner's opening degree is measured at S5-0, then keyed by rank.
+4. **Figure opening:** `figure_opening_offset` is binary: the root for a bass figure or any `spun_parallel` figure (`opens_on_root`, #0329; spun_parallel.py:217), else the third (spun_cell.py:97-111, the key at :111; spun_gesture.py:180-181; §3.6). An inner runner's opening degree is measured at S5-0, then keyed by rank.
 5. **Principal home in inner-runner turns:** from the frame (R6(a)).
 6. **SecondVoiceRequest side:** `fig_is_upper` is binary (spun_request.py). At N=4 the principal's side is read from rank order.
 
@@ -1549,7 +1594,7 @@ Arcs and quotes do not contradict: the engine's arcs are inside Bach's shares, a
 
 **Hazard.** The arioso forced parallels with 4 voices on triads (186a082e). Mitigations: A3, the plan-level parallel edge row, the 7th as a fourth pc, structural rests, principal re-request. Any exhaustion assert over the 5-seed set is a hard stop.
 
-**Engraving (R18).** {S, A} / {T, B}, because realised-median homes put three natives on one staff whenever A and T fall on the same side of middle C (staff_assign.py:78).
+**Engraving (R18).** {S, A} / {T, B}, because realised-median homes put three natives on one staff whenever A and T fall on the same side of middle C (homes at staff_assign.py:105-108; `_numbering` refuses a third native at :55-59).
 
 **Not modelled:** FIG_DIST, the 38% no-runner bars, two-runner bars.
 
@@ -1670,6 +1715,40 @@ Whether (1)-(7) are AUDIBLY different is the operator's ear (target §5).
 5. **R11(iv), checker tiers at N>=3: KEEP THE TIERS, RULED.** No unconditional error kind fires on Bach beyond the 2-part rate; five kinds could not run at all and are unmeasured, not zero; three cadence-scoped kinds fire above both references (§4.11). Counts come back only if S3's dark renders show those three firing in **prelude3's own cadence spans**. In production they are errors only inside authentic-cadence spans, and inside a retrieved Bach gesture unprepared_dissonance and masked_resolution are scoped out except at its seam (piece_checker.py:126-131). S0 measured them over whole movements, which is not where they gate.
 6. **P3, pre-P2 approvals: RULED audio-only.** Every pre-P2 prelude and toccata folder re-composes differently and cannot be re-published, so those folders are **audio-only records**. A **prelude baseline hearing of master's current set joins P4 and becomes the referent S1 is judged against** (§5.5, §10 P4).
 
+**Ruled for S1.0** (operator, 2026-09-23, one question; every answer at the build plan's recommendation):
+- **The M006 clash.** S1.0's texture types live in `common/domain_span_texture.py`. The W6 fingerprints campaign's
+  parked branch (`s/link-texture`) holds `common/domain_texture.py` for its episode texture. The two campaigns name
+  one idea twice, W6's `carrier` and S1.0's `owner` (which voice carries in a bar); the term is settled when S1.0
+  writes `vocabulary.md` (§13).
+- **RQ1, commit approval: a STANDING approval for the S1.0 stack, fast-forwarded to master per commit**,
+  conditional on a zero-note Q1 read, the commit's stated deltas only, its targeted tests and `validate.py`
+  green, and M008 measured. Any surprise stops the stack and goes back to the operator.
+- **RQ2-RQ18 at the plan's defaults:** RQ2 the N=2 clock values are REFERENCED from their existing homes
+  (`base_recipes.yaml` `swap_period_bars` / `swap_halves_at`, `constants_two_voice_texture`) and move into presets
+  only when S2 adds N=3 rows, the coprime key (7) being part of the law; RQ3 prelude_arch's planned staff homes by
+  layout rank (top -> staff 1, bass -> staff 2), a centre == 60 tie to the scoring preference; RQ4 the owner schedule
+  rides `PlanSpans` -> `FormalPlan.owner_schedule`, spelled soprano/bass until S5; RQ5 a `bar_shape_repeat` run never
+  crosses a runner change and reports its runner voice, and bars outside every SpanTexture (the close) are not
+  audited; RQ6 layout names are built now, correcting "voice 1 is the bass" at N=3; RQ7 `FigurationSpec.companion`
+  retires in C6; RQ8 `prelude_arch.yaml` states `contract: swap_dialogue`; RQ9 the TextureGrammar loader and its
+  promotion move to S2; RQ10 named ranks (`top`/`bass`) through the VoiceLayout, `walk_voice` kept, no `fig_rank`
+  field; RQ11 `bar_windows` moves to `register/`; RQ12 the empty-admissible assert lands with the hooks (C11); RQ13
+  no `principal_runner` rows until S1.3; RQ14 the 2-rank artefacts keep their pre-rebuild ids as provenance and are
+  re-keyed by hand, one `schema: ranks` loader with N>=3 fields required iff `len(ranks) >= 3`; RQ15 WindowLane
+  carries only target, lo, hi, tie_from_previous and derived at S1.0; RQ16 the silenced bass-rhythm detector is
+  wired in C6 (log-only warnings); RQ17 Q1 chaining only when the composed tree equals the committed tree; RQ18 no
+  Bob on a byte-identical `.note`, one Chaz pass over the stack at C20.
+- **Also taken at the defaults:** HEAD's phase cause is `phase`; the tenure law's home is the preset; the toccata's
+  no-trade is `period_pair` with the contract zeroing the swap (one home, `device_schedule_contract`); the
+  `SOLO_LOWER_VOICE_PIECE_SHARE` scalar stays in `device_schedule_solo`, N-keyed at S2.
+- **Merge order against the parked `s/w3-seams`: independent.** Whichever is ready lands first and the other
+  rebases; the overlaps are one-line (a `brief_keys` allowlist line, the salt tuple, one `ResolvedBrief` field each,
+  adjacent doc additions). W3's seam grades already hold salt 733 on master; S1.0 takes 739.
+- **Taken in the build, recorded here (C3):** the closed owner-cause set as built is {swap_turn, migration, solo,
+  develop, spin, pedal, phase}. A plain state spin (and a trade whose contract zeroes the swap) needed its own cause,
+  `spin`; `gather` and `opening`, in §4.3's first list, have no producer at any N planned so far (the arch's GATHER
+  and HEAD are phases), so they are not in the set.
+
 **Still open after these rulings** (none blocks S1.0; each is named where it bites):
 - **The RESET question on the `after_last_live_window_start_state` carry** in the staged articulation tables (§10 S0). The rename has LANDED (the field was staged as `window_start_persistence`, a name that claimed a previous window START it never read); what is left is the reset alone. The carry is one state per VOICE and survives an owner change, so its `after_<state>` condition is that voice's state at the last chord-WINDOW-START position at which it was live (a non-runner that is not tacet, so a held voice counts), many bars back on a return to an earlier owner. Resetting it at owner changes — as the hold exchange's `last_holders` does, that one naming a CLASS — would drop 335 of 1715 rows at N=2 (34 cells) and 412 of 3218 at N=3 (148 cells), summed over the four staged articulation runs per topic. A ruling before S2 reads the grammar; no plan object reads the field.
 - **The B3 change-beat widening** (§3.5): both readings are staged and labelled; the ruling on whether the widened population may inform design is still owed. S1 acts on none of it.
@@ -1686,7 +1765,7 @@ Each stage ends in ONE confirming action with its prediction written first. A fa
 - **P1. DONE:** rebased onto `7f1345eb`.
 - **P2. DONE:** merged as `975e5b9e` (Q2). It changed metres, finals, the surface filter, tempo and the three genre files S1 edits.
 - **P3. RULED 2026-09-17 (§9 ruling 6): the pre-P2 folders are audio-only records.** Every pre-P2 prelude and toccata folder, preludes4 included, re-composes in a different metre and close, so `tools/publish_folder.py` refuses it; none is re-published, and no S1 claim rests on one. P3 no longer blocks the first one-path merge.
-- **P4.** Baseline hearings per Q2 before the toccata_prelude and prelude_arch gates, **plus the prelude baseline hearing of master's current set** (seeds 1-5 and 8/15/23 as they compose now). By P3's ruling that hearing **is the referent**: census (i), census (iv), S1.3's refusal stop and the S1.6 whole-set gate are judged against it (§5.5). Every P4 and S1 Bob brief names the known faults: #0415 (prelude AND toccata), #0404, #0407 (closes), #0399. #0425 was on that list and is FIXED (2026-09-21). **Heard and approved on 2026-09-18** (the operator: *"all approved"*): prelude 1-5, toccata_prelude 2-5 and prelude_arch 1004/1007/1000/1021, composed on master on 2026-09-17. Toccata 1 was left out for its close's 12 range errors (#0482). The delivery folder, `d:\downloads\serenda\baseline_2026-09-17`, has since been cleared, and this line is the record. **Heard 2026-09-23** (renders `d:\downloads\serenda\p4_prelude_8_15_23`): **seeds 8 and 23 APPROVED** (*"nice enough"*); **seed 15 REFUSED** (*"weird, lots of parallel rhythm"*) -- its moving peer struck its running-8th figure's onsets in 15 of 29 bars. Fixed by the operator's 3/8 refusal (peer_rhythm_grammar.md §6, master `8de88d0c6`): a dialogue piece never runs its figure in 8ths in 3/8, so 15 now draws a 16th figure (lockstep bars 0/29) and is a different piece; delivered alone for his re-hear (`d:\downloads\serenda\p4_prelude_15_peerfix`). Blind Bob refuses it on the prelude engine's standing faults, not its rhythm. **Re-heard and APPROVED** by the operator the same day. Seed 4's approval (2026-09-18) predates the refusal, which moved its bars 17-19 (the augmented close now plays the 16th head).
+- **P4.** Baseline hearings per Q2 before the toccata_prelude and prelude_arch gates, **plus the prelude baseline hearing of master's current set** (seeds 1-5 and 8/15/23 as they compose now). By P3's ruling that hearing **is the referent**: census (i), census (iv), S1.3's refusal stop and the S1.6 whole-set gate are judged against it (§5.5). Every P4 and S1 Bob brief names the known faults: #0415 (prelude AND toccata), #0404, #0407 (closes), #0399. #0425 was on that list and is FIXED (2026-09-21). **Heard and approved on 2026-09-18** (the operator: *"all approved"*): prelude 1-5, toccata_prelude 2-5 and prelude_arch 1004/1007/1000/1021, composed on master on 2026-09-17. Toccata 1 was left out for its close's 12 range errors (#0522, since superseded: seed 1 now composes error-clean). The delivery folder, `d:\downloads\serenda\baseline_2026-09-17`, has since been cleared, and this line is the record. **Heard 2026-09-23** (renders `d:\downloads\serenda\p4_prelude_8_15_23`): **seeds 8 and 23 APPROVED** (*"nice enough"*); **seed 15 REFUSED** (*"weird, lots of parallel rhythm"*) -- its moving peer struck its running-8th figure's onsets in 15 of 29 bars. Fixed by the operator's 3/8 refusal (peer_rhythm_grammar.md §6, master `8de88d0c6`): a dialogue piece never runs its figure in 8ths in 3/8, so 15 now draws a 16th figure (lockstep bars 0/29) and is a different piece; delivered alone for his re-hear (`d:\downloads\serenda\p4_prelude_15_peerfix`). Blind Bob refuses it on the prelude engine's standing faults, not its rhythm. **Re-heard and APPROVED** by the operator the same day. Seed 4's approval (2026-09-18) predates the refusal, which moved its bars 17-19 (the augmented close now plays the 16th head).
 - **P5.** Q1-Q4 RULED 2026-09-17, and the six S0 rulings taken the same day (§9). What is still open there ("Still open after these rulings") blocks nothing before S2.
 
 ### S0: measurement and census (tools/ and data/mined only; no src edits; calls HEAD production functions)
@@ -1703,8 +1782,11 @@ scoring, pair, `formal_planner.plan`, `attach_register_plan`) and stops before t
 changes. `FormalPlan` does not carry the device blocks, the break plan or the press bar, so
 `tools/nvoice_plan_blocks.py` re-derives them with HEAD's functions and the same seeds `build_spans` uses. It
 then ASSERTS the result against the plan: the block bars equal the figuration body bars, each span lies inside
-one block, and every swap-block bar's re-derived role equals the plan's `lead_role`. That covers 482 bars over
-32 device plans. The registration is read before any plan is built and is pinned by sha256 in `provenance.json`,
+one block, and -- since S1.0 C3 -- the owner schedule re-derived by production's `plan_owner_schedule` equals
+the plan's own (`FormalPlan.owner_schedule`) turn for turn, owner and cause, with every body bar's `lead_role`
+its owner. That covers 760 bars over 32 device plans (develop 182, migration 80, pedal 29, solo 8, spin 167,
+swap_turn 294; re-staged at `27f122714`, every other artefact unchanged); before C3 the check read the
+swap-block bars only, 482 of them. The registration is read before any plan is built and is pinned by sha256 in `provenance.json`,
 with HEAD and an empty dirty draw path.
 
 *The definitions the design did not state* (build plan R1-R10). Each was taken at the plan's recommended default
@@ -1940,61 +2022,97 @@ A number outside its band is a HARD STOP for interpretation, reported in `predic
 
 #### S1.0 Restatement (predicted note-identical for every consumer)
 
-Built as a sequence of commits, each confirmed by Q1's instruments.
+**Status (revision 10): BUILDING, one note-identical commit at a time**, in `serenda-wt\nvoice-s1`, under the
+operator's standing approval (§9 *Ruled for S1.0*). Each commit lands on master only on a zero-note Q1 read.
+Landed so far: C1 `f6f2a4b51` (one span-render loop for both Forms; the stamp chain extracted), C2 `b188de55d` (span_roles keyed on named ranks), C3 `27f122714` (the owner schedule and its laws), each a 114/114 byte-identical Q1 read of P + A.
 
-**Build**
-- `plan_owner_schedule` + OwnerSchedule with the `period_pair` and `even_split` laws; N=2 E preset rows; prelude_arch's phase bank emits the object; `realise_device` takes `owners`.
-- Rank-keyed `span_roles` (top/bass values unchanged); the root obligation keyed on the register-bass principal (D011) in the four families.
-  - **#0381 choice, stated -- and BUILT ON MASTER 2026-09-21 under the operator's own ruling, so S1.0 inherits it rather than building it: wire `RootPin` now as a planner pin that carries HEAD's per-family onset rule** (peer: the bar-starting window; held and suspension: every window's first strike; leap: the bar's first beat). The four families read the pin instead of the inline `state_root` flag. It is note-identical by construction and gives one home (L017), per the operator's 2026-09-15 "wire it" ruling. S2's claim order reads the same pins and adds no third home.
-  - Wiring `plan_root_pins` AS BUILT would pin every slot onset, undo the B3 refit (f) and trip the note-identity stop, so its onset rule becomes family data first.
-- TexturePresets `runner_companions_2v`, `leaping_bass_2v`, `arch_2v`; the `texture:` key in the three genre files; `brief_resolver_texture.py`, `ResolvedBrief.texture`, and the refusal of a spun-path Form without texture.
-- `plan_texture` / SpanTexture on every spun and pedal span:
-  - family and strike-rule ids;
-  - `holder_by_bar` from the same `Dist` picks;
-  - `dropped_after_render` for D.solo non-runners.
-- Stamp-chain extract (same order, `content_rng` consumers unchanged). `stamp_peer_grammar` untouched.
-- `RegisterFrame.inner` (empty); `draw_frame` over rank rows; the re-keyed 2-rank artefacts; the frame drawn in `formal_planner` before `build_spans` and stored on `FormalPlan.register_frame`; `run_register_plan` reads it.
-- RegisterScript (bar, w) with the derived w=1 principal seat from the shared seat function; validators still judge w=0 only.
-- Per-(bar, w) pair rows with class and bound; DPSpan hooks (None) and `free_voices`.
-- The lane door with HEAD values and its readers (prelude_arch keeps its plan-less branch until S1.1a).
-- Line-source rows, read by the draw AND by `final_coverage.final_drawable` (the resolver's metre palette); `RetrievedFinal` provenance; the close mean formula; `_stamp_close_handover` over every voice.
-  - The rows live in `cadence_line_sources.py`, net zero statements in cadence_retrieval (78/80).
-  - No second minor refusal: `metre_palette` already refuses.
-- The shared span-render loop, called by both models, threading HEAD's state (per-span prev reset, two-tail carry, solo drop) unchanged.
-- Checker runner seat; names from the layout; planned staff homes (sibling module).
-- `FigurationSpec` field changes. The chromatic probe passes a SpanTexture.
+**Already on master, inherited (struck from the build list):**
+- #0381 RootPin, wired as a planner pin with HEAD's per-family onset rule (`planner/root_pin.py`, stamped in
+  `formal_planner._finalize_plan`; master 2026-09-21, under the operator's own ruling). The families read the pin
+  (`owes_root`).
+- D011's root key: `RootPinRule.voice = layout.bass`, compared with `roles.walk_voice`.
+- `plan_root_pins` AS BUILT stays unwired (test callers only). Wiring it would pin every slot onset, undo the B3
+  refit (f) and trip the note-identity stop. Keeping or deleting it is the operator's call, not S1.0 work.
+- No second minor refusal: `metre_palette` already refuses.
 
-**Not in S1.0** (N=2 never executes them): Exclusion and re-request, secondaries' producers, claim allocation among companions, the inner seat Instrument, interior checker keys, `hand_span`.
+**The commit sequence** (each note-identical by construction, each confirmed by its own Q1 read; the build plan
+`serenda-wt\nvoice-s1\output\s1_0_build_plan.md` holds each commit's scope, identity argument and tests):
 
-**Tests** (targeted, at the gate)
-- The one-point clock population returns P=2 for any draw; `_swap_roles` output is reproduced by the `period_pair` law and prelude_arch's by `even_split` (under Q1(b)).
+| C | what | Q1 set | predicted non-note deltas |
+|---|---|---|---|
+| C1 | one span-render loop for both spun-path Forms (`realizer/span_render_loop.py`); the device_schedule stamp chain extracted (`device_schedule_stamps.py`); prelude_arch keeps its own two stamps | P + A | none |
+| C2 | `span_roles` keyed on named ranks (`FIGURATION_LEAD_RANK`, RQ10) | P + A | none |
+| C3 | the OwnerSchedule (`common/domain_span_texture.py`) and its laws (`planner/device_schedule_owner.py`: `period_pair`, `even_split`); P drawn on `SEED_AXIS_OWNER_PERIOD_SALT` = 739 from a one-point population; `realise_device(owners)`; `FormalPlan.owner_schedule` | P + A | none |
+| C4 | TexturePresets `runner_companions_2v`, `leaping_bass_2v`, `arch_2v`; the `texture:` genre key; `brief_resolver_texture.py`; `ResolvedBrief.texture` | P + A + I + X | every genre's `.brief` gains a `texture:` line (`''`, or the preset for the three); every engraved header's `brief` stamp changes (`brief_hash` hashes the whole brief). Nothing else |
+| C5 | SpanTexture and the FigurationSpec field changes; `plan_texture` (no reader) | P + A (+C) | P's `.trace` gains one tree node per owner turn (tree mode drops `trace_decision` lines); A's flat trace one line per turn |
+| C6 | `holder_by_bar` (the planner computes, the render reads and asserts `phrase_index`); `FigurationSpec.companion` retired (RQ7); the silenced bass-rhythm detector wired (RQ16) | P + A | log-only "realizer span stall" warnings on non-drone pedal spans, if any |
+| C7 | `dropped_after_render` | P + prelude 14, 19, 22 | none |
+| C8 | the frame drawn in `formal_planner`, `FormalPlan.register_frame` | P + I + canon_third_accompanied 1 + the invention 1000-1024 refusal census | none; the same four refusals with identical messages |
+| C9 | the rank-row frame; the two artefacts re-keyed by hand (RQ14) | P + I | none |
+| C10 | the shared seat function (`register/support_seat.py`); `bar_windows` to `register/` (RQ11) | P + A | none |
+| C11 | DPSpan hooks (inert) and the empty-span L030 assert (RQ12) | I + prelude 1, 3 | none |
+| C12 | RegisterScript (bar, w) | P + I | none; R2 identical |
+| C13 | per-(pair, bar, w) `line_line` rows at bound 8; no `principal_runner` rows (RQ13) | I + P | none; ladder lines identical |
+| C14 | the lane door (`planner/register_lanes.py`, `WindowLane`, RQ15) | P + A | none |
+| C15 | line-source rows (`cadence/cadence_line_sources.py`, `data/cadences/line_sources.yaml`) | full | none |
+| C16 | `RetrievedFinal.line_source` | full | none |
+| C17 | the close mean formula and the handover gate over every layout voice | P + I + X | none |
+| C18 | the checker's runner seat (RQ5) | P + A | only `bar_shape_repeat` warnings, each in a bar whose runner differs from HEAD's highest-mean lead or in a run touching a runner change |
+| C19 | voice names from the layout (RQ6) | full | sinfonia and canon_third_accompanied: voice 1 'bass' -> 'alto' and voice 2 'voice 2' -> 'bass' in fault detail, console, `.trace` fault lines and the header gloss. Nothing at N=2 |
+| C20 | planned staff homes (`output/staff_home_planned.py`, RQ3) | P (+A) | `.ly`/`.mxl` staff home and `\voiceOne/Two` only for voices whose realised median crosses middle C against the planned home, counted from the BEFORE `.note` first |
+
+**Moved to S2 (RQ9):** the TextureGrammar loader and the `texture_grammar_2v` promotion. No N=2 reader exists,
+prel2fig holds 15 members against a floor of 16, and no `floor_exception` has been ruled.
+
+**M008 sequencing** (measured at `00dd0d069`): C1 lands before C3 and C5 (prelude_arch was 79, device_schedule_model
+78); `register_driver_step` (80/80): C8 nets 0, C14 frees about 17, C17 nets 0; `cadence_retrieval` (80/80): C15
+nets at most 0. `brief_resolver` (99), `piece_checker` and `formal_planner` predate the 2026-06-29 cutoff and are
+grandfathered, so the keyword-only wiring proposed for them is a style choice, not a law.
+
+**The instrument (Q1(c), per commit):** on the commit's base in `serenda-wt\nvoice-s1`, compose the commit's
+confirming set (BEFORE); apply the change; compose again (AFTER). Both sides: one base, one subject library,
+`--no-pdf --mechanical`. Every file is compared: each `.note` must be byte-identical, and `.brief`, `.trace`, `.ly`,
+`.mxl` (member by member), `.mid`, `.artefacts` and the per-seed error/warning summary must match the commit's stated
+deltas and nothing else. Calibrated 2026-09-23: two BEFORE runs at `00dd0d069` agree on all 114 files of P + A. The
+outputs are deleted after reading; nothing is committed and nothing becomes a test. Chaining (RQ17): commit k's AFTER
+serves as commit k+1's BEFORE only when the composed tree equals the committed tree.
+
+**Confirming sets.** P = prelude 1-5, 8, 9, 15, 23 (the S1 seed set; 9 is the D.solo seed) + toccata_prelude 1, 2.
+A = prelude_arch 1004, 1007, 1000, 1021. I = invention C/1000, Eb/1084, Am/1003 (the #0406 repro, recorded in §5.5 as
+error-clean; #0472 and #0406 are closed). X = sinfonia C/1000, canon_third_accompanied 1, duetto G/1000. "Full" is P
++ A + I + X. Optional control C = cello_prelude 1, a FigurationSpec type consumer (C5 only). bourree is SHELVED
+(`constants_taxonomy`, `vector_resolver.assert_not_shelved`) and is not composed.
+
+**Gates per commit (RQ1, RQ18):** a zero-note Q1 read, the stated deltas only, the commit's targeted tests,
+`validate.py`, and M008 measured directly on every touched module. No Bob on a byte-identical `.note`: there is
+nothing new to hear. One Chaz pass over the whole stack at C20.
+
+**Tests** (targeted, at each commit's gate; each commit's own list is in the build plan):
+- The one-point clock population returns P=2 for any draw; the owner maps are hand-worked (the `period_pair` law
+  reproduces HEAD's `_swap_roles` + `_migrate`, and prelude_arch's phases come from `even_split`); census check (c)
+  covers every bar and every cause.
 - The planner's `holder_by_bar` equals the render's per-ordinal picks.
 - The derived w=1 seat equals `_support_octave`'s choice for that window.
 - The 2-rank frame draw consumes `SEED_REG_*` + stride x rank and the Q1 contracted-axis sources.
 - line_line rows at bound 8 report exactly the bars where the target gap < 8.
 - Brute-force DP property test with hooks None, and with hooks (tacet gaps, a tie row, an exchange).
-- Structural call-order test of the moved chain.
-- Reject fixtures:
-  - the TexturePreset and TextureGrammar loaders on a missing key, an extra key, and a population under the floor without `floor_exception`;
-  - a device_schedule brief without `texture:` at N=2;
-  - a preset contract mismatch.
-- M008 measured directly for every touched module (§12).
-- `tests/close_coverage_guarantee_test.py` (every genre x affect x mode) on the gate.
+- Structural call-order tests of the moved chains (C1: both Forms reach the shared loop; the stamp order and the
+  `content_rng` consumers).
+- Reject fixtures: the TexturePreset loader on a missing key, an extra key, and a population under the floor without
+  `floor_exception`; a spun-path brief without `texture:`; a preset contract mismatch.
+- `tests/close_coverage_guarantee_test.py` (every genre x affect x mode) at the gates of C15-C17.
 
-**Confirming compose:** prelude (S1 seed set), toccata 1-2, prelude_arch 1004/1007/1000/1021, invention C/1000 + one minor + Eb/1084, sinfonia C/1000, canon_third_accompanied 1, duetto G/1000, bourree 1.
-- **Both sides of every Q1 before/after read are composed on ONE base commit with ONE subject library.** Never compare against older outputs: P2 changed these closes, and the main checkout holds an uncommitted re-sweep of the whole subject library.
-- The invention minor seed is chosen per §5.5 (#0472, #0406).
+**Not in S1.0** (N=2 never executes them): Exclusion and re-request, the secondaries' producers, claim allocation
+among companions, the inner-seat Instrument, interior checker keys, `hand_span`, and #0466.
 
-**Prediction**
-- E010 counts as before.
-- Plan decision lines computed on paper from the plan arithmetic (owner roles per bar, frame values from the artefact and salts, holder classes).
-- Checker differences only: `bar_shape_repeat` warnings moved to the runner seat.
-- `.brief` gains `texture` for the three texture presets only; per-turn texture lines in the trace.
-- Engraving: staff homes differ only where a voice's realised median sits across middle C from its rank home (counted).
-- `metre_palette` returns identical palettes for every genre x affect x mode x voice count.
-- No note differs anywhere.
+**Prediction (the stack):** E010 counts as before; no note differs anywhere; `metre_palette` returns identical
+palettes for every genre x affect x mode x voice count; the non-note deltas are exactly the per-commit column above.
 
-**Hard stop:** any note difference.
+**Hard stops:** any `.note` byte difference; any E010 change; a seed that refused before and composes now, or the
+reverse, or a re-worded refusal; any delta not in the commit's column; M008 over the cap on a non-grandfathered
+module; a Q1 read across two bases or two subject libraries.
+
+**P4 does not gate S1.0.** S1.0 moves no note, so the P4 referent binds from S1.3 on (§5.5).
 
 #### S1.1a prelude_arch onto the register plan
 
@@ -2016,7 +2134,7 @@ The principal keeps bar-grain seats with the derived half (§4.5). No N=2 change
 
 - **Build.**
   - First, the dark reporter: the old and new principal solve per plan; every window whose seat differs; every window with an empty admissible set.
-  - Then: principal candidates = the render seat set; A1 rows on w=0 and w=1; `_support_octave` returns and asserts the lane seat; the relaxation is deleted after its parity test; L030 on an empty admissible set.
+  - Then: principal candidates = the render seat set; A1 rows on w=0 and w=1; `_support_octave` returns and asserts the lane seat; the relaxation is deleted after its parity test; the empty-admissible L030 assert, landed with the S1.0 hooks (RQ12), now judges the render seat set.
 - **Prediction.** The reporter's window list and refusal list, equal to census (i) on HEAD-reachable windows. invention unchanged.
 - **Gate.** E010 zero, Bob -> Chaz, then an A/B per genre with a non-empty list (seeds 8/15/23 as they compose on master included for prelude).
 - **Hard stops:**
@@ -2195,48 +2313,63 @@ One mechanism per audition, on its own salt: R6(b) docked top home; the R7 alter
 
 ## 12. Blast radius
 
-**S1 edits on the executed path of the in-ruling genres**
-- **composition_model:** device_schedule_model.py (owner schedule call; chain extract; calls the shared loop) + new device_schedule_stamps.py; prelude_arch.py (OwnerSchedule emission; texture stamp; calls the shared loop).
+**S1 edits on the executed path of the in-ruling genres** (line cites at `00dd0d069`; C1-C20 here, in §13 and in its Observed list are the S1.0 build commits, never §5.3's contradiction rows C1-C11)
+- **composition_model:**
+  - device_schedule_model.py (the owner schedule call on `plan_break`'s output blocks, between `:259-262` and the block loop `:263`; the stamp chain `:368-374` extracted; its render loop `:386-421` becomes a call to the shared loop) + new device_schedule_stamps.py;
+  - prelude_arch.py (`_even_split` `:128-133`, the swap count and split `:214-215` and the soprano/bass alternation `:222-229` give way to `even_split`, and `_phase_spans` reads each span's `lead_role` off it; texture stamp; its loop `:360-389` becomes a call to the shared loop; its own two stamps `:343-353` stay);
+  - base.py (`PlanSpans.owner_schedule`, RQ4; `CompositionModel.requires_texture`);
+  - device_schedule_solo.py (`solo_figure_voice` `:43-52` moves to the shared loop; `solo_lead_role` is passed to the owner schedule; the `SOLO_LOWER_VOICE_PIECE_SHARE` read `:40` stays here, N-keyed at S2); device_schedule_tree.py (`voice_counts` `:29-35` moves to the shared loop); device_schedule_vm_route.py (`render_one_span` `:89-116` deleted); device_schedule_geometry.py (`solo_bars` `:179` takes `(brief, cadences, total_bars)` in place of HEAD's `(brief, plan)`, so `plan_texture` can mark `dropped_after_render` inside `build_spans`).
+- **device_schedule:** `src/device_schedule/device_schedule_device_isa.py` (`realise_device(owners=...)` replaces the roles `_spin` computes inline, `:171-189`; `press_bar` `:76`, `_swap_roles` `:194`, `_migrate` `:215` and `_bass_led_bars` `:288` move to device_schedule_owner.py).
 - **planner:**
   - new device_schedule_owner.py, texture_plan.py, register_lanes.py;
-  - formal_planner.py (frame draw before build_spans);
-  - device_schedule/device_schedule_device_isa.py (owners argument).
+  - formal_planner.py (frame draw in `plan()` before `build_spans` at `:416`; grandfathered).
 - **planner register:**
-  - register_driver_step.py (reads the plan frame; lane door);
+  - register_driver_step.py (reads `plan.register_frame` in place of the draw at `:52-53`, dropping `RegisterPlanResult.frame` `:37`; lane door; `_stamp_close_handover`'s gate `:226` over every `layout.present` voice);
   - register_script_costs.py (`free_voices`; derived half; S1.3 candidate set);
-  - register_script_solve.py (hooks; L030 on an empty set);
+  - register_script_solve.py (hooks; L030 on an empty set) and register_ladder.py (`apply_ladder` re-assembles the script at `:76-77`): both call the one w>=1 seat derivation, never register_driver_step;
   - register_ledger_build.py and plan_invariants_register.py (per-(bar, w) rows with class and bound);
-  - register_frame_draw.py and register_frame_load.py (rank rows);
+  - register_frame_draw.py and register_frame_load.py (rank rows; the rank-schema loader goes in a sibling of register_frame_load, at 72);
   - register_trace (windows).
-- **register:** span_frame.py (rank roles; pedal seat function); new shared seat function (the `_support_octave` rule for plan and render).
+- **register:** span_frame.py (rank roles in place of the register-name branch at `:63`; pedal seat function); new support_seat.py (the shared seat function for plan and render: `_support_octave` and `_bar_bases`' seat arithmetic from `spun_seat.py:58-103,143-181`) with `bar_windows` beside it (RQ11); skeleton.py (`_root_degree_in_frame` `:62` made public).
 - **common:**
-  - domain_texture.py and constants_texture.py (new);
-  - domain_plan_figuration.py; domain_plan.py (lane door);
+  - domain_span_texture.py and constants_texture.py (new; the name, §4.3);
+  - domain_plan_figuration.py (`FigurationSpec.texture`; `pedal_walk_bars` `:78` and `pedal_scale_bars` `:85` deleted; `companion` `:160` retired, RQ7); domain_plan.py (lane door: `GaitVariant.lanes` replaces `walk_targets`/`walk_window`, `:259-260`);
+  - domain_form.py (`FormalPlan.owner_schedule`, RQ4; `FormalPlan.register_frame`);
   - domain_register.py (RegisterFrame.inner; RegisterScript windows);
   - domain_brief.py (`texture`); domain_cadence.py (RetrievedFinal provenance);
-  - constants_planner_axes.py (owner salt).
+  - constants_planner_axes.py (owner salt); constants_figuration.py (the lead-role -> rank map).
 - **realizer:**
   - new span_render_loop.py;
-  - spun_seat.py (lane reads; S1.3 relaxation deleted; legacy branch deleted at S1.1a);
+  - spun_seat.py (lane reads; `_support_octave` and `_bar_bases`' seat arithmetic move to support_seat.py; S1.3 relaxation deleted; legacy branch deleted at S1.1a);
   - spun_dialogue.py (lanes);
   - spun_gesture.py (semantics off `elaborate` at S1.1b; CompanionState at S1.5a);
-  - spun_peer.py, spun_support.py, spun_suspension.py, spun_leapbass.py (D011 key; rule ids);
+  - spun_peer.py (its window-None path, `:247`, deleted at S1.1a);
+  - no D011 edit in spun_peer.py, spun_support.py, spun_suspension.py or spun_leapbass.py: the key is on master (#0381, `bfebfd190`, 2026-09-21). `planner/root_pin.py:69-84` stamps `RootPinRule(voice=layout.bass)` from `formal_planner.py:277`, and the four families read `owes_root` (spun_support.py:199, spun_suspension.py:174, spun_peer.py:346, spun_leapbass.py:96). At N=2 each family keeps computing its strike rule at render; the plan records the rule id (§4.6);
   - spun_carry.py (voice-keyed at S1.5b);
-  - realize_span.py (pedal orchestrator; seam carry; walker seed);
-  - realize_companion_draw.py (the pick exposed to the planner).
-- **cadence:** cadence_gesture_render.py (mean formula; row-keyed durations and seating); cadence_retrieval.py (row-keyed filters and source) + new cadence_line_sources.py; data/cadences/line_sources.yaml.
-- **brief:** new brief_resolver_texture.py; brief_keys.
-- **annotation and checker:** vocab + a sibling beside build_running (names from layout); piece_checker_repetition.py (runner seat).
-- **output:** new staff_home_planned.py beside staff_assign.
+  - realize_span.py (pedal orchestrator; seam carry; walker seed; the holder read off `holder_by_bar` at `:151` with a phrase_index assert; `drone_holder=True` at `:220` wired per RQ16);
+  - realize_emit.py (`:79-80`) and emission/bass_rhythm.py (`:41-42` take `holder_voice`): the silenced bass-rhythm detector wired in C6 (RQ16), log-only;
+  - realize_plan.py (the span-Locus rule `:66-80` exposed for texture_plan); realize_companion_draw.py (the pick exposed to the planner);
+  - realize_window.py (`bar_windows` `:39` moves to register/, RQ11);
+  - realize_authored.py (`:45-64`, the chromatic probe's one-span plan, builds its own one-span SpanTexture, phrase_index 0).
+- **cadence:** cadence_gesture_render.py (mean formula `:74-77`; row-keyed durations and seating; the line-count test `:194` re-keyed); cadence_retrieval.py (row-keyed filters and source: the `voice_count == 2` dispatch `:307-313`; `_appropriate`'s dead N-branch `:181-182` deleted) + new cadence_line_sources.py; data/cadences/line_sources.yaml; the rows' other readers final_coverage.py (`:32-37`), cadence_retrieval_voices.py (`seatable_in(shared=False)`, `:168`) and planner/cadence_final_draw.py (`refloor_final`, `:162,167,172-178`).
+- **brief:** new brief_resolver_texture.py; brief_keys.py (the `:27-37` allowlist); brief_resolver.py (the sibling called inside `resolve`; grandfathered).
+- **annotation and checker:** vocab.py (`voice_full(voice, layout)` replaces the 2-voice table, `:25,116-118`) and its readers build_header.py:61, piece_checker_crossing.py:215,234, piece_checker_render.py:86-88 and the tracer_tree.py LEGEND (`:33-43`); build_running.py is not touched (it names no voice); piece_checker_repetition.py (runner seat in place of the highest-mean lead, `:68-71`) and piece_checker.py (`check_piece(runner_by_bar=None)`; grandfathered), the map built by a driver.py helper keyed on SpanTexture.
+- **output:** new staff_home_planned.py; staff_assign.py, staff_layout.py and engrave.py thread one argument `engrave_score` (engrave.py:88) -> `resolve_layout` (staff_layout.py:117) -> `assign_staves` (staff_assign.py:146) -> `_grand_staff` (:95), whose homes today come from the realised median (staff_assign.py:105-108).
 - **data:**
-  - prelude.yaml, toccata_prelude.yaml, prelude_arch.yaml (`texture:`; `register_slice` for prelude_arch);
-  - grammars/device_schedule/textures/*;
-  - mined/preludes/texture_grammar_2v.yaml (promoted from S0's staged `nvoice/texture_2v`);
-  - the re-keyed preludes and inventions register_frame.yaml.
+  - prelude.yaml, toccata_prelude.yaml, prelude_arch.yaml (`texture:`; `register_slice` and an explicit `contract: swap_dialogue` for prelude_arch, RQ8);
+  - grammars/device_schedule/textures/{runner_companions_2v,leaping_bass_2v,arch_2v}.yaml: the `clock` names its law and, at N=2, references the values in their existing homes (RQ2: `base_recipes.yaml:88`, `constants_two_voice_texture.py:53,71`);
+  - the re-keyed preludes and inventions register_frame.yaml (by hand, `schema: ranks`, RQ14);
+  - not at S1: mined/preludes/texture_grammar_2v.yaml. Its promotion from S0's staged `nvoice/texture_2v`, and the TextureGrammar loader, move to S2 (RQ9): no N=2 reader exists, and prel2fig holds 15 members against the floor of 16 (`constants_planner_axes.py:93`) with no `floor_exception` ruled.
 - **tools:**
   - S0's tools (§0 Measurements), built and committed (`759db5fcb`, `89066ef23`): `nvoice_corpus.py`, the `texture_grammar_*` modules, `mine_b3_change_beat.py`, `register_frame_ranks_load.py`, `census_nvoice_seats.py`, `mine_quote_class.py`, `mine_sequence_trio.py`, `mine_companion_profile.py`, `nvoice_finals_census.py`, `nvoice_checker_calibration.py`, each with its `*_test.py`;
-  - the N=2 census (revision 9): `census_nvoice_plans.py`, `nvoice_plan_read.py`, `nvoice_plan_blocks.py`, `nvoice_plan_population_load.py`, `nvoice_code_state.py` and the `plan_census_*` item modules, each with its `*_test.py`;
-  - the chromatic/panel_render.py caller (passes a SpanTexture).
+  - the N=2 census (revision 9): `census_nvoice_plans.py`, `nvoice_plan_read.py`, `nvoice_plan_blocks.py`, `nvoice_plan_population_load.py`, `nvoice_code_state.py` and the `plan_census_*` item modules, each with its `*_test.py`.
+- **tools and tests that import what S1 moves or re-keys** (each ported in the commit that moves it):
+  - owner arithmetic (C3): `tools/nvoice_plan_blocks.py:36,84-106`, whose census check (c) skips non-swap blocks (`:100-101`) and is extended to every bar and cause; `tools/plan_census_trade_roles.py:27-28`; `tests/device_isa_test.py:17-22,96`; `tests/spun_peer_test.py:128` (`_bass_led_bars`); `tests/solo_carrier_test.py:17` (`_spin`, `realise_device`); `tests/device_schedule_{swap_escalation,recipes,contract}_test.py` (`realise_device` with no owners);
+  - render loop and solo drop (C1, C7): `tools/plan_census_candidates.py:103`, `tools/plan_census_seats.py:25-26,148`, `tools/plan_census_solo.py:9,134`; `tests/prelude_lead_swap_guards_test.py:28` (`solo_figure_voice`) and `:84` (`solo_bars`);
+  - seat function, `bar_windows` and lanes (C10, C14): `tools/plan_census_seats.py:46-49,97`, `tools/plan_census_solo.py:70`, `tools/plan_census_arch.py:45,49-52,98` (it imports `_phase_spans` too, C3), `tools/plan_census_seedset.py:32`, `tests/socket_coverage_test.py:22`, `tests/register_carrier_thread_test.py` (its must-reject at `:162-167`); in src, `device_schedule_plan_tree_block.py:24` and `device_schedule_plan_tree_break.py:13` import `bar_windows`;
+  - frame (C8, C9): `tests/register_wiring_test.py:27-31` (`draw_frame(` leaves the step) and `:39-53` (`register_lanes` joins the forbidden list, C14); `tests/register_regime_test.py:55` and `tests/register_ladder_test.py:182,202` (`run_register_plan` reads `plan.register_frame`); `tools/nvoice_plan_read.py:44` (a frame refusal is raised in `plan`, not `register`); `tests/register_frame_test.py:81` and `tools/nvoice_finals_census.py:747-748` (the 2-rank `upper`/`lower` rows); `tools/mine_register_frame.py:210,229-230` (its `# regenerate:` header, RQ14, and the 2-rank writer);
+  - line-source rows (C15): `tools/nvoice_finals_census.py:429,456,464` (the `voices == 2` branches read the row, L017); `tests/cadence_retrieval_test.py:189-193` deleted with `_appropriate`'s dead N-branch;
+  - `swap_halves_at` readers: unchanged at S1, since RQ2 leaves the value in `base_recipes.yaml:88` and the preset only references it; they move with it at S2: `tools/mine_texture_grammar.py:46-48,183-192`, `tools/texture_grammar_clock.py:19`, `tools/texture_grammar_test.py:252-257`.
 
 **Consumers**
 
@@ -2246,11 +2379,14 @@ One mechanism per audition, on its own salt: R6(b) docked top home; the R7 alter
 | toccata_prelude | same Form, leap family, register driver, gathered close | audible at S1.3, S1.5a, S1.5b; gate per Q2 |
 | prelude_arch | spun realizer, pedal path, phase clock, shared loop, template close | audible at S1.1a, S1.1b, S1.3, S1.5a, S1.5b; gate per Q2 |
 | invention | frame (rank rows, identical), imitative DP, rows, HEAD ladder, close handover, gathered 2-line close | predicted identical; confirming compose + refusal census |
-| sinfonia | close draw (actuator_voices row, no gather), resolver, scoring, checker | unchanged; confirming compose |
-| accompanied canons / canon_engine / canon | canon degenerate frame, no-gather close rows, `keyboard_scoring` | unchanged; confirming compose (canon_third_accompanied) |
+| sinfonia | close draw (actuator_voices row, no gather), resolver, scoring, checker, layout names | notes unchanged; C19 names voice 1 'alto' and voice 2 'bass' in fault detail, `.trace` fault lines and the header gloss, where HEAD prints 'bass' and 'voice 2' (RQ6); confirming compose |
+| accompanied canons / canon_engine / canon | canon degenerate frame, no-gather close rows, `keyboard_scoring`, layout names | notes unchanged; the 3-voice canons take sinfonia's C19 name deltas (RQ6); confirming compose (canon_third_accompanied) |
 | duetto | landing_frame row without gather, checker | unchanged; confirming compose |
-| dances | GaitVariant type only | unchanged; confirming compose (bourree) |
-| tools/chromatic probe | realize_span pedal path, empty carry | caller passes its SpanTexture; no behaviour claim |
+| cello_prelude | `FigurationSpec` type only: `solo_line_plan.py:132` (`walk_grid`) builds one per span for the harmonic grid; the solo_line Form renders through `draw_weave`, never realize_span | unchanged; optional control compose (cello_prelude 1) at C5, where the type gains `texture` and loses `pedal_walk_bars`/`pedal_scale_bars` |
+| dances (bourree, hornpipe, minuet, sarabande) | GaitVariant type only (`lanes` replaces `walk_targets`/`walk_window`, C14) | unchanged; **no compose**: every dance is SHELVED (`constants_taxonomy.py:110-115`, refused by `brief/vector_resolver.py:73-95`), and the 2026-09-21 ruling bars even a confirming compose (`constants_taxonomy.py:78-82`). The refusal sits in the CLI every confirming compose goes through (`tools/compose.py:218-223`); the engine stays able to compose them (`vector_resolver.py:80-84`). The periodic Form's five machinery tests (`tests/{gait,periodic,render_outputs,tempo_term,assembly}_test.py`) are the dances' only composes; `periodic.py:268` builds `GaitVariant` without the walk fields |
+| chromatic probe (`src/chromatic/panel_render.py`, run by `tools/chromatic/generate.py`) | `panel_render.py:72-91` builds the specs; `realizer/realize_authored.py:45-64` builds the one-span plan and runs realize_span's pedal path with an empty carry | `realize_authored` builds the probe's one-span SpanTexture (phrase_index 0, C6); `tests/chromatic/compose_test.py:13` imports the spec builder; no behaviour claim |
+
+'Unchanged' means note-identical. From C4 every genre's `.brief` gains a `texture:` line (`''` off the three presets; `brief_dump.brief_mapping` writes every field) and every engraved header's `brief` stamp changes (`annotation/provenance.py:27-32` hashes `astuple(brief)`). That is wider than R3's acceptance of the `texture` key for texture presets (§9). Dropping an empty key in `brief_mapping`, as it drops `instrumentation` under a consort (brief_dump.py:69-70), would keep other genres' `.brief` text but not their hash, so the widening goes to the operator before C4.
 
 **New at N>=3:**
 - planner: companion_rhythm_source.py, companion_arc.py, hold_pattern.py;
@@ -2262,17 +2398,22 @@ One mechanism per audition, on its own salt: R6(b) docked top home; the R7 alter
 
 Each new module <= 80 statements and each function <= 30, measured directly.
 
-**M008 pressure** (HEAD counts, §3.6; measured before EVERY stage's gate, not at S1.0 only)
-- **prelude_arch 79 (not grandfathered):** its render loop moves to span_render_loop.py and its owner emission to device_schedule_owner.py at S1.0.
-- **device_schedule_model 78 (`build_spans` 28):** the stamp-chain extract frees room.
-- **staff_assign 80:** untouched; planned homes in a sibling.
-- **build_running 79:** layout names in a sibling.
-- **cadence_retrieval 78 (revision 5; was 76):** line-source rows in cadence_line_sources.py, net zero here; provenance on RetrievedFinal outside it. `cadence_retrieval_voices` 67 and `final_coverage` 8 read the same rows.
-- **cadence_gesture_render 72 (`render_retrieved` 25):** the row-keyed duration and seating read goes into `_render_voice_line`'s caller data, not new statements in `render_retrieved`.
-- **spun_peer 75:** the D011 key replaces a term; measure.
-- **register_driver_step 74:** the frame draw leaves; the lane projection moves to register_lanes.py.
-- **device_schedule_device_isa 72:** the owner builder lives in its own module.
-- **brief_resolver 90** (revision 5; grandfathered but over the cap and growing; `resolve` 24/30): the texture parse is a sibling called from inside an existing keyword expression in `resolve`, adding no statement to the module.
+**M008 pressure** (HEAD `00dd0d069`, counted with `check_m008._statement_lines`; measured before EVERY stage's gate, not at S1.0 only)
+- **The cap binds only a module added after the cutoff.** `CUTOFF = "2026-06-29"` (`workflow/tools/lawcheck/gitdate.py:48`), and `check_m008.check` returns `[]` for an older module (`check_m008.py:82-83`). brief_resolver (added 2026-03-15), piece_checker and formal_planner (both 2026-06-10) predate it, so keeping them additive is a choice, not the law. Every other module below binds.
+- **register_driver_step 80, at the cap (`run_register_plan` 22):** C8 nets 0 (the frame draw leaves for formal_planner and `RegisterPlanResult.frame` is dropped); the lane projection moves to register_lanes.py (about -17, C14); C17 re-keys `_stamp_close_handover`'s gate one-for-one.
+- **cadence_retrieval 80, at the cap:** line-source rows in cadence_line_sources.py; the dispatch saves 2 and `_appropriate`'s dead N-branch 1, so C15 nets <= 0; provenance on RetrievedFinal outside it. `cadence_retrieval_voices` 69 and `final_coverage` 8 read the same rows.
+- **prelude_arch 79 (`_phase_spans` 22):** its render loop moves to span_render_loop.py and its owner emission to device_schedule_owner.py at S1.0; C1 lands before C3 and C5.
+- **device_schedule_model 78 (`build_spans` 28):** the render loop and the stamp-chain extract free room before the owner call adds 1 to `build_spans`.
+- **cadence_gesture_render 78 (`render_retrieved` 28/30):** the row-keyed duration and seating read goes into `_render_voice_line`'s caller data, and the line-count test (`:194`) is re-keyed one-for-one; no new statement in `render_retrieved`.
+- **spun_peer 75:** the D011 key is already on master (#0381), so S1.0 adds nothing; S1.1a deletes the window-None path.
+- **staff_assign 72 (`_grand_staff` 27): touched** by C20's one argument through `assign_staves` to `_grand_staff`; the planned homes live in staff_home_planned.py.
+- **build_running 79:** untouched; it names no voice.
+- **device_schedule_device_isa 72:** the owner builder and its four helpers leave for device_schedule_owner.py.
+- **register_frame_load 72:** the rank schema goes in a sibling.
+- **register_script_costs 63:** the inert hooks add about 3 (C11).
+- **Near or below the cap, measure at each gate:** domain_brief 72, domain_plan 71, constants_figuration 67, realize_span 67, domain_register 58, register_script_solve 54, domain_plan_figuration 32, span_frame 28.
+- **brief_resolver 99 (`resolve` 28/30), grandfathered:** the texture parse is a sibling called from inside an existing keyword expression in `resolve`, adding no statement.
+- **piece_checker 34 (`check_piece` 30) and formal_planner 58 (`plan` 25), grandfathered:** the runner-seat keyword is passed straight through, and the frame draw adds one statement to `plan`.
 
 ## 13. Doc drift owed in the build commits, and drift observed at HEAD
 
@@ -2284,37 +2425,60 @@ Each new module <= 80 statements and each function <= 30, measured directly.
   - one ladder for every chain;
   - §13.11 cross-reference: gather stays inert at every N.
 - register_authority.md §6.8(iv): hands are derived feasibility.
-- spun_peer.py:77-82 docstring: strike rules are plan-recorded family data.
+- spun_peer.py:78-83 docstring: strike rules are plan-recorded family data.
 - spun_seat.py:56-103 and :150-156 comments: relaxation and legacy regime gone.
 - spun_vertical.py:90-111 docstring: note-level clearance stays ranked; seat clearance is plan-hard.
-- spun_gesture.py:178-181 comment: `elaborate` no longer gates companion semantics.
+- spun_gesture.py:186-190 comment: `elaborate` no longer gates companion semantics.
 - prelude_arch.py:50-56 docstring (seam veto on; register plan).
 - register_ladder.py:1-13 docstring: one rung list; only the scripted chain climbs it, and only its gate refuses (since `59cfc1a03`).
 - register_driver_step.py:1-13 docstring (the frame is drawn in formal_planner; the script is read by the prelude family's render).
 - spun_carry.py:35-37 "strictly two-voice".
 - realize_companion_draw.py docstring (the pick is planned).
-- cadence_gesture_render.py:168-173 comment; cadence_retrieval.py:1-78 module docstring, :163-178 (`_appropriate`) and :288-296 (`draw_retrieved_final`) docstrings; cadence_retrieval_voices.py:3-14; final_coverage.py:1-13 (line-source rows, not voice count).
-- base_recipes.yaml D.trade comment: N=2 clock rows are ear-ruled preset data.
-- constants_two_voice_texture.py:53 comment (2.27 is N=2 clock data, a different quantity from the turn ratio).
+- cadence_gesture_render.py:189-199 comments (the two-line test is :194); cadence_retrieval.py:1-78 module docstring, :164-179 (`_appropriate`) and :289-306 (`draw_retrieved_final`) docstrings; cadence_retrieval_voices.py:3-14; final_coverage.py:1-13 (line-source rows, not voice count).
+- base_recipes.yaml:70-87 D.trade comment (the row is :88): `swap_period_bars` and `swap_halves_at` remain the one home of the ear-ruled N=2 clock, and the preset's `clock` references them (RQ2). They move into presets only when S2 adds N=3 rows.
+- constants_two_voice_texture.py:50-53 comment (2.27 is N=2 clock data, which the preset's `clock` references from here under RQ2; it is a different quantity from the turn ratio).
 - voice_instrument_model.md:56 (R11); nvoice_checker_rules.md decision #6.
 - harmonic_planner_dominant.py docstring.
 - harpsichord.yaml reach header (R8); harpsichord3.yaml header.
 - Tracer legend; humanisation.md §1.3.
 - domain_plan_figuration.py:36-41 M008 comment.
-- unified_close.md 4-voice claim; prelude_break_plan.md (B3 refit (f) kept per family).
+- unified_close.md: the 4-voice claim (:335-340), and the draw, seatability and render splits on `voice_count` or the line count (:100-101, :113-115, :123-128), which read the line-source row. prelude_break_plan.md: B3 refit (f) is kept per family (:743); A2's migration seam (:419-424) and B6's per-sub-block restart (:907-909) belong to the OwnerSchedule, not `_swap_roles`.
 - data/genres/_readme.md (`texture:` key).
+- **From the S1.0 build plan (2026-09-23; every cite read at `00dd0d069`):**
+  - Tier 1:
+    - `vocabulary.md` §4 (:80-93), which defines none of them at HEAD, gains owner, turn, tenure law, runner and texture preset. It reconciles **owner** with the fingerprints W6 **carrier**, which is the same idea: which voice carries per bar (`fingerprints_w6_episodes.md` §3.5, :397-402, "the carrier's per-bar role exchange"; `EpisodeTexture.carriers` on the parked `s/link-texture`). That idea is already spelled carrier in `mix/mix_resolve_carrier.py:1`, `render_mix.md` §4.1 (:340-350) and the carrier swap (`CARRIER_SWAP_COPRIME_BARS`). W6 §5's release and arpeggio carriers are realisation paths (`render_carrier_ladder`), a second sense the entry keeps apart. One spelling wins and the other docs follow it.
+    - `grammar.md`: the genre production (:195-298) gains `texture:` (one preset name; `/`, `\`, `.`, `..` refused). A TexturePreset production is added for `data/grammars/device_schedule/textures/*.yaml`. `ResolvedBrief` (:127-150) gains `texture`; `FormalPlan` (:117-125) gains `owner_schedule` and `register_frame`.
+    - `definitions.md`: the preset names, kept apart from §Textures (:779-784, `polyphonic` / `homophonic`), which uses the same word.
+  - Data readmes:
+    - `data/grammars/device_schedule/_readme.md`: the `textures/` presets. `swap_period_bars` / `swap_halves_at` (:103-105) are the N=2 clock the preset references (RQ2). The contract's swap switch-off (:110-113) is `period_pair` with the contract zeroing swap (device_schedule_contract.py:49-53).
+    - `data/cadences/_readme.md`: `line_sources.yaml`. The two-voice / three-or-more split (:113-116) and the `final_drawable` request (:121-122) read the line-source row.
+  - Code docstrings and comments:
+    - final_seat.py:13-19 and cadence_final_draw.py:160-161: the shared seat and the body floor are the line-source row's flags, not the line count;
+    - device_schedule_device_isa.py:113-119 (`lead_role` retires into the owner slice) and :162-166 (`_spin` reads the slice); :300 moves with `_bass_led_bars` into device_schedule_owner.py and is fixed there (Observed below);
+    - mix_resolve_carrier.py:12-13: `lead_role` is scheduled by the OwnerSchedule, not `_swap_roles`;
+    - spun_elaboration.py:24, relief_schedule.py:11,14 and constants_two_voice_texture.py:63-64,70: the role period and the coprime key's one reader are the `period_pair` law, not `device_isa._bass_led_bars`;
+    - domain_form.py:78-83: the script is keyed (voice, bar, window), and `register_frame` and `owner_schedule` sit beside it;
+    - domain_cadence.py:68-70: toccata_prelude declares `register_slice` too (toccata_prelude.yaml:16) and is stamped, so "today invention and prelude" is false at HEAD; from C17 the stamp needs a gather for every present voice;
+    - register_script_solve.py:7-8: the edge is seam displacement only (`_edge_cost`, :64-65). The SEPARATION term it names is recorded REFUTED at :18-26, so the docstring is false at HEAD; C11 touches the module;
+    - emission/bass_rhythm.py:38-40: the walk voice is the caller's `holder_voice`, not `1 - lead_voice`, once C6 wires the detector (RQ16). Until then its :8-10 claim is false: realize_span.py:220 passes `drone_holder=True`, and has since 398af4af6;
+    - data/genres/sinfonia.yaml:14-20: from C9 the frame is rank-rowed (`schema: ranks`, `RegisterFrame.inner`), not a 2-voice upper/lower family;
+    - staff_excursion.home_staff (:46-55): the home is the planned rank home where the plan states one (C20), and the median otherwise;
+    - vocab.voice_full and `_VOICE_FULL` (annotation/vocab.py:24-25, :116-118): names come from the layout (C19, RQ6).
+  - Specs: render_mix.md:345-346 (the carrier's `lead_role` comes from the OwnerSchedule); notation_output.md:412-413 (the home staff is the planned rank home); canon_engine.md:1203-1204 (`bar_shape_repeat` reads the runner seat where a SpanTexture states one, C18 and RQ5; a canon states none and keeps the highest-mean lead). unified_close.md and prelude_break_plan.md are listed above.
+  - Tools: tools/mine_cello_prelude_checkcal.py:193-194 (`bar_shape_repeat`'s lead is the runner seat where a SpanTexture states one).
+  - The name clash: "Q1" means two things. It is §9's Q1 (the before/after compose read, ruled (c)). It is also register-authority's Q1 of 2026-08-27 (register_authority_specs.md:801, :1209; the figuration gate, register_driver_step.py:98-105). Qualify the register-authority uses still bare (§1's rulings list, §10 S1.0) by name, as §3.6, §4.5's gate and the Observed list below do.
 - **From S0 (revision 5):**
   - `data/mined/_readme.md` names each `nvoice/` topic;
   - #0405 is amended to name BWV 966 as well as 873 (the work key is A minor, the movement C major);
   - #0471's cause is rewritten: a unison is stored once in the source MIDI, not a loader fault;
   - #0404's scope gains the span-stratified carrier result (§3.5, §3.2);
-  - the cadence_retrieval.py:229-237 docstring says the gate exempts a retrieved span from "the grid chord checks". The checker scopes out only chord_not_stated, unrooted_arrival, and internal unprepared_dissonance and masked_resolution (piece_checker.py:126-131), not `unwarranted_chromatic`, which is the kind #0406 fired (that finding closed 2026-09-21 with #0425's re-cut; the checker scoping reading stands);
+  - the cadence_retrieval.py:229-237 docstring says the gate exempts a retrieved span from "the grid chord checks". The checker scopes out only chord_not_stated, unrooted_arrival, and internal unprepared_dissonance and masked_resolution (piece_checker.py:138-143), not `unwarranted_chromatic`, which is the kind #0406 fired (that finding closed 2026-09-21 with #0425's re-cut; the checker scoping reading stands);
   - BWV 847.1 bars 30-32 (top voice to G#6, source max 92) are triaged as a possible octave displacement in the source MIDI;
   - the `bach_finals.json` `bwv: "126"` is BWV Anh. 126 for any printing reader.
 - **From S0's fix workflow (revision 6):**
   - the owed `src/` and committed-tool name promotions, and the duplicate constants still to fold into `nvoice_corpus`, are listed in §10 S0 "Still open"; each is S1 work;
   - a finding is owed on the mid-movement metre-change hole outside `nvoice_corpus` (§10 S0);
-  - three artefact-note corrections that move no number: `mine_b3_change_beat`'s re-stage note says "882 staged cells" where the file holds 872 measure cells beside 10 bar-kind rows; `mine_texture_grammar`'s write-up says "six module-level tables" and names seven; `nvoice_checker_calibration.py:136-149`'s prose calls the range expectation "PRE-STATED" (§4.11 states the requirement and reports the firing, but no pre-run 0-firing expectation) and calls CANNOT_RUN "kinds whose tier would list them", though three of the five are warnings.
+  - three artefact-note corrections that move no number: `mine_b3_change_beat`'s re-stage note says "882 staged cells" where the file holds 872 measure cells beside 10 bar-kind rows; `mine_texture_grammar`'s write-up says "six module-level tables" and names seven; `nvoice_checker_calibration.py:142-147`'s prose calls the range expectation "PRE-STATED" (§4.11 states the requirement and reports the firing, but no pre-run 0-firing expectation) and its :155-156 comment calls CANNOT_RUN "kinds whose tier would list them", though three of the five are warnings.
 
 **Corrected in revision 6** (revision 5 errors, each corrected against a staged artefact):
 - "the +-7 state leash cannot flip the result" (§4.5): REFUTED — median outer span 12 leashed, 24 unleashed, and all 192 state cells move a measure;
@@ -2352,7 +2516,7 @@ Each new module <= 80 statements and each function <= 30, measured directly.
 **Observed at HEAD, outside this design** (outstanding-list candidates, not fixed here):
 - `_bass_led_bars` docstring (device_schedule_device_isa.py:300): "a swap of 4 gives 1 and 5" contradicts its key, which returns 2.
 - piece_checker_dissonance.py:100-104 says "briefer than an eighth"; `PIECE_VERTICAL_MIN_DURATION` is 1/16 (constants_piece.py:83).
-- register_ladder.py:9-11 calls the figuration terminal "best-effort placement", but the Q1 gate asserts on a scripted plan (register_driver_step.py:103-104).
-- spun_gesture.py:180 names a `wtc_prelude` genre that has no genre file.
-- spun_suspension.py:1-17 and :267-282 docstrings say the suspension "lives at the downbeat"; since B3 it fires at every chord window's first strike with a carried pitch (:141-147 via `window_strikes`).
-- `solve_placements` raises a TypeError, not an L030 refusal, if a span ever has no states (register_script_solve.py:189-195). Unreachable at HEAD because `voice_candidates` asserts non-empty, but live once hooks exist; S1.3 owns the assert.
+- register_ladder.py:9-11 calls the figuration terminal "best-effort placement", but register-authority's Q1 gate asserts on a scripted plan (register_driver_step.py:104-105; the assert is plan_invariants_register.py:30).
+- spun_gesture.py:189 names a `wtc_prelude` genre that has no genre file.
+- spun_suspension.py's module docstring (:1-18) and the `_suspension`, `spin_bar_suspension` and `_suspension_support` docstrings (:74, :120, :186) say the suspension "lives at the downbeat". Since B3 it fires at every chord window's first strike with a carried pitch (:145-153, `j == 0` over `window_strikes`, :191; spun_request.py:73-79).
+- `solve_placements` raises a TypeError (register_script_solve.py:93, when a span before the last has no states) or a ValueError (:99, when the last span has none), not an L030 refusal. Unreachable at HEAD because every DPSpan builder asserts non-empty seats (register_script_costs.py:69, :170; episode_band_seats.py:92), but live once hooks exist; the assert lands with the hooks in C11 (RQ12).
