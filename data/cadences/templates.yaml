@@ -27,9 +27,8 @@ cadenza_semplice:
 # Soprano voices the cantizans (leading tone 7 -> 1) over the dominant
 # so a functioning minor dominant sounds its leading tone (#0045). The
 # 2 -> 7 step is a descending consonant third (not the augmented 3 -> 7
-# leap minor would otherwise force); the formula is seated as ONE line whose
-# contour its degrees fix (planner.cadence_planner_octaves.seat_formula), so
-# degree 7 sits just below the tonic and 7 -> 1 resolves up by a semitone.
+# leap minor would otherwise force); assign_octaves places degree 7 just
+# below the tonic, so 7 -> 1 resolves up by a semitone.
 cadenza_composta:
   "3/4":
     bars: 2

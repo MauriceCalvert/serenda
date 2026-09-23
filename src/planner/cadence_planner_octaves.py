@@ -19,16 +19,30 @@ from common.voice_layout import VoiceLayout
 from counterpoint.stretto_tail import join_steps
 from planner import arc_planner, entry_planner
 
-# A cadence soprano FORMULA is one line, seated whole (`_formula_contour`): the register picks
-# which octave the formula sits in and never an octave per note. The per-note walk it replaces
-# (`entry_planner.assign_octaves`, in-band first, nearest second) broke the line wherever the arc's
-# band edge cut through it -- a step became a seventh. Measured over invention C, duetto G,
-# sinfonia C and prelude C (seeds 1 and 1000-1019, master ba4d788e6): 9 of 13 interior
-# comma_cantizans and 6 of 13 comma_puntata folded (`A4 F#5 G5` for 2-7-1), and invention C/1018
-# bar 24 sounded `A#4 A5 G5 E5 F5` for 4-3-2-7-1 -- an unprepared dissonance left by a leap. #0490
-# had cured the same fold for comma_corrente alone, by a per-template exception
-# (`_DESCENT_TEMPLATES`, now gone) that anchored the line's TOP at the band apex; the whole-line
-# seat subsumes it for every template.
+# An INTERIOR cadence's soprano FORMULA keeps its own shape (`seat_formula`). WHERE it departs is
+# the register plan's existing call -- the first note of the per-note walk (`_walk`), nearest the
+# fitted arc band, or for a long descent anchored at the band's apex (`_DESCENT_TEMPLATES`) --
+# because every stamp and episode that aims at the cadence aims at that departure. HOW it continues
+# is the formula's own contour, never an octave per note. The walk carried on in-band first and
+# nearest second, and broke the line wherever the band edge cut through it -- a step became a
+# seventh. Measured over invention C, duetto G, sinfonia C and prelude C (seeds 1 and 1000-1019,
+# master ba4d788e6): 9 of 13 interior comma_cantizans and 6 of 13 comma_puntata folded
+# (`A4 F#5 G5` for 2-7-1), and invention C/1018 bar 24 sounded `A#4 A5 G5 E5 F5` for 4-3-2-7-1 --
+# an unprepared dissonance left by a leap. An interior arrival is mid-flow and its upper voice
+# RUNS INTO it, so a fold there is a broken line, never a flourish (#0490).
+#
+# Seating the whole line by the band instead (the least-spill octave) was built and refused: it
+# moved the departure an octave in the cadences it fixed, the approaching episode re-aimed at the
+# new pitch, and the approach windows into interior cadences went from 9 leaps of a ninth or more
+# to 16 (worse in 6, better in none; blind Bob on invention C/1011 bar 15: 'both voices leap at
+# once ... onto a struck minor 9th'). The cadence is planned before the entries and episodes, so it
+# cannot read its approach; it keeps the departure they were planned against
+# (register_authority.md item 4 owns a seat that reads its script).
+#
+# A FINAL keeps the walk whole: its upward fold into a high tonic is the approved flourish (P2,
+# cadenza_piana) and its long descent the P3 anchor, and keeping its departure instead sinks a
+# 4-2-7-1 below the raised final band (C/F4 D4 B3 C4 against the walk's F4 D4 B4 C5). Every final
+# in the invention, duetto, sinfonia and prelude is a retrieved Bach final in any case.
 #
 # Every soprano formula in data/cadences/templates.yaml moves by step or third, so its contour is
 # FIXED by its degrees: each move is the one representative in -3..+3
@@ -36,6 +50,11 @@ from planner import arc_planner, entry_planner
 # a pitch (L025). A fourth or fifth would be ambiguous -- which way the line leaps is a choice the
 # data would have to state -- so a formula asking for one is refused at seat time.
 _FORMULA_MAX_STEPS: int = 2
+
+# Formulas whose DEPARTURE is anchored at the band's apex rather than its centre: a long stepwise
+# descent to the tonic (P3; #0490 for the interior comma_corrente), which from the centre would sink
+# below the band before it lands. cadenza_piana (4-3-2-1) is not here: it departs from the centre.
+_DESCENT_TEMPLATES: frozenset[str] = frozenset({"cadenza_grande", "comma_corrente"})
 
 # How far below the soprano's ARRIVAL note the FINAL cadence grounds its bass root
 # (P1.3): two octaves, vs the interior tenth+ (16). The final thus resolves on a low,
@@ -79,17 +98,37 @@ def _formula_contour(*, degrees: tuple[int, ...] | list[int], name: str) -> list
 
 
 def seat_formula(
-    *, degrees: tuple[int, ...] | list[int], name: str, key: str,
-    register: tuple[int, int], band: tuple[int, int],
+    *, degrees: tuple[int, ...] | list[int], name: str, key: str, departure_octave: int,
 ) -> list[int]:
-    """Per-note octaves for a cadence soprano FORMULA seated as ONE line: the octave of its
-    first note is the one that keeps the whole line nearest *register* (the arc's target), inside
-    the voice's planning *band* first, and every other note follows by the formula's own contour
-    (`entry_planner.pl_anchored_octaves`, the seat entries already use)."""
-    return entry_planner.pl_anchored_octaves(
+    """Per-note octaves for a cadence soprano FORMULA: its first note in *departure_octave*,
+    every other note where the formula's own contour puts it (module note above). The seat is
+    `entry_planner.pl_anchored_octaves` -- the one statement of the contour-to-octave arithmetic --
+    pinned to the departure pitch itself, so the anchor is the caller's octave, not a guess."""
+    departure: int = entry_planner._degree_octave_midi(
+        degree=degrees[0], octave=departure_octave, key=key)
+    octaves: list[int] = entry_planner.pl_anchored_octaves(
         degrees=list(degrees), pitch_levels=_formula_contour(degrees=degrees, name=name),
-        key=key, register=register, ceiling=band[1], floor=band[0],
+        key=key, register=(departure, departure), first_target=departure,  # lawcheck: L029 a degenerate band AT the caller's departure pitch, pinning the anchor -- no register is chosen here
     )
+    assert octaves[0] == departure_octave, (
+        f"cadence template {name!r}: the formula was seated from octave {octaves[0]}, not its "
+        f"departure {departure_octave}")
+    return octaves
+
+
+def _walk(
+    *, template_name: str, degrees: list[int], key: str, register: tuple[int, int],
+    instrument_low: int,
+) -> list[int]:
+    """The register plan's per-note seat (`assign_octaves` on the fitted arc band; a long descent
+    anchored at the band's apex with every lower octave open beneath it, #0490 / P3): a FINAL's
+    whole soprano, and an interior formula's DEPARTURE (its first octave)."""
+    if template_name in _DESCENT_TEMPLATES:
+        return entry_planner.assign_octaves(
+            degrees=degrees, key=key, register=(instrument_low, register[1]),
+            first_target=register[1],
+        )
+    return entry_planner.assign_octaves(degrees=degrees, key=key, register=register)
 
 
 def _root_seat(*, degree: int, local_key: str, register: tuple[int, int], target: int) -> int:
@@ -172,6 +211,38 @@ def _bass_octave_seating(
     return bass_register, bass_target, None
 
 
+def bass_octaves(
+    *, template: CadenceTemplate, local_key: str, start_bar: int, arc: DramaturgicArc,
+    scoring: Scoring, total_bars: int, bass_voice: int, sop_pitches: list[int], is_final: bool,
+) -> list[int]:
+    """The close's bass octaves UNDER a seated soprano: the arc band fitted to the bass, the final
+    grounding or the interior #0038 lift (`_bass_octave_seating`), then the per-note seat -- whose
+    free 5-1 leap direction is the register choice #0417 grounds a final with."""
+    sop_min: int = min(sop_pitches)
+    sop_max: int = max(sop_pitches)
+    bass_inst = scoring.assignments[bass_voice]
+    bass_register: tuple[int, int] = entry_planner.fit_register(
+        degrees=list(template.bass.degrees),
+        key=local_key,
+        register=arc_planner.register_target(
+            arc=arc, voice=bass_voice, bar=start_bar, scoring=scoring,
+            total_bars=total_bars,
+        ),
+        instrument_range=(bass_inst.sounding_low, bass_inst.sounding_high),
+        voice=bass_voice,
+        bar=start_bar,
+    )
+    bass_register, bass_target, bass_root = _bass_octave_seating(
+        is_final=is_final, bass_inst=bass_inst, bass_register=bass_register,
+        sop_min=sop_min, sop_max=sop_max, sop_last=sop_pitches[-1],
+        template=template, local_key=local_key,
+    )
+    return entry_planner.assign_octaves(
+        degrees=list(template.bass.degrees), key=local_key,
+        register=bass_register, first_target=bass_target, last_target=bass_root,
+    )
+
+
 def _octaves_for(
     template_name: str,
     local_key: str,
@@ -215,40 +286,29 @@ def _octaves_for(
     # octave when it would otherwise breach -- and keep it below the
     # soprano's lowest note (no crossing, L004). Register is a soft hint
     # (L003); the octaves stay explicit and deterministic (L025).
-    octaves[soprano_voice] = seat_formula(
-        degrees=template.soprano.degrees, name=template_name, key=local_key,
+    sop_inst = scoring.assignments[soprano_voice]
+    sop_register: tuple[int, int] = entry_planner.fit_register(
+        degrees=list(template.soprano.degrees),
+        key=local_key,
         register=arc_planner.register_target(
             arc=arc, voice=soprano_voice, bar=start_bar, scoring=scoring,
             total_bars=total_bars,
         ),
-        band=scoring.voice_planning_band()[soprano_voice],
+        instrument_range=(sop_inst.sounding_low, sop_inst.sounding_high),
+        voice=soprano_voice,
+        bar=start_bar,
     )
+    walk: list[int] = _walk(
+        template_name=template_name, degrees=list(template.soprano.degrees), key=local_key,
+        register=sop_register, instrument_low=sop_inst.sounding_low)
+    octaves[soprano_voice] = walk if is_final else seat_formula(
+        degrees=template.soprano.degrees, name=template_name, key=local_key,
+        departure_octave=walk[0])
     sop_pitches: list[int] = [
         entry_planner._degree_octave_midi(degree=d, octave=o, key=local_key)
         for d, o in zip(template.soprano.degrees, octaves[soprano_voice])
     ]
-    sop_min: int = min(sop_pitches)
-    sop_max: int = max(sop_pitches)
-
-    bass_inst = scoring.assignments[bass_voice]
-    bass_register: tuple[int, int] = entry_planner.fit_register(
-        degrees=list(template.bass.degrees),
-        key=local_key,
-        register=arc_planner.register_target(
-            arc=arc, voice=bass_voice, bar=start_bar, scoring=scoring,
-            total_bars=total_bars,
-        ),
-        instrument_range=(bass_inst.sounding_low, bass_inst.sounding_high),
-        voice=bass_voice,
-        bar=start_bar,
-    )
-    bass_register, bass_target, bass_root = _bass_octave_seating(
-        is_final=is_final, bass_inst=bass_inst, bass_register=bass_register,
-        sop_min=sop_min, sop_max=sop_max, sop_last=sop_pitches[-1],
-        template=template, local_key=local_key,
-    )
-    octaves[bass_voice] = entry_planner.assign_octaves(
-        degrees=list(template.bass.degrees), key=local_key,
-        register=bass_register, first_target=bass_target, last_target=bass_root,
-    )
+    octaves[bass_voice] = bass_octaves(
+        template=template, local_key=local_key, start_bar=start_bar, arc=arc, scoring=scoring,
+        total_bars=total_bars, bass_voice=bass_voice, sop_pitches=sop_pitches, is_final=is_final)
     return octaves

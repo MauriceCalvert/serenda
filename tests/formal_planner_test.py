@@ -28,7 +28,7 @@ from common.domain import (
 from tests.entry_plan_fixture import entry_args, planned
 from tests.formal_planner_fixtures import TEMPLATES, make_brief, make_pair, make_scoring
 from tests.genre_fixture import form_field
-from planner import arc_planner, cadence_planner, entry_planner, formal_planner
+from planner import arc_planner, cadence_planner, cadence_planner_octaves, entry_planner, formal_planner
 from planner.development_placer import plan_development
 from planner.entry_planner_spans import _entry_bars, _recap_bar
 from planner.exhibition_ledger import build_ledger
@@ -318,10 +318,20 @@ def check_final_cadence_bass_is_grounded() -> None:
     final_sop, final_bass = _pitches(is_final=True)
     interior_sop, interior_bass = _pitches(is_final=False)
 
-    # (1) The final grounds the bass strictly lower than the non-final path.
-    assert min(final_bass) < min(interior_bass), (
-        f"final bass min {min(final_bass)} not grounded below the interior "
-        f"path's {min(interior_bass)} (P1.3 grounding inert)"
+    # (1) The final grounds the bass strictly lower than the interior rule would UNDER THE SAME
+    # SOPRANO. (Since 2026-09-23 an interior cadence keeps its formula's shape while a final keeps
+    # the per-note walk, so the two paths no longer seat the same soprano, and comparing their
+    # basses across two sopranos would test the soprano, not the grounding.)
+    sop_v, bass_v = sorted(scoring.assignments)
+    interior_rule_bass: list[int] = [
+        entry_planner._degree_octave_midi(degree=d, octave=o, key="C")
+        for d, o in zip(template.bass.degrees, cadence_planner_octaves.bass_octaves(
+            template=template, local_key="C", start_bar=29, arc=arc, scoring=scoring,
+            total_bars=30, bass_voice=bass_v, sop_pitches=final_sop, is_final=False))
+    ]
+    assert min(final_bass) < min(interior_rule_bass), (
+        f"final bass min {min(final_bass)} not grounded below the interior rule's "
+        f"{min(interior_rule_bass)} under the same soprano (P1.3 grounding inert)"
     )
     # No voice crossing in either: every bass note stays below the soprano floor.
     assert max(final_bass) < min(final_sop), (

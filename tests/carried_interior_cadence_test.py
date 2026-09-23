@@ -160,38 +160,36 @@ def check_carried_is_opt_in_so_every_other_genre_is_byte_identical() -> None:
         "carrying the arrival must change the GESTURE only, never its type or weight")
 
 
-def _seated_pitches(name: str, degrees: tuple[int, ...], key: str,
-                    register: tuple[int, int]) -> list[int]:
-    """The MIDI line a soprano formula is seated as, on a keyboard band."""
-    octaves = seat_formula(degrees=degrees, name=name, key=key, register=register,
-                           band=(53, 84))
+def _seated_pitches(name: str, degrees: tuple[int, ...], key: str, departure: int) -> list[int]:
+    """The MIDI line a soprano formula is seated as from *departure*."""
+    octaves = seat_formula(degrees=degrees, name=name, key=key, departure_octave=departure)
     return [_degree_octave_midi(degree=d, octave=o, key=key) for d, o in zip(degrees, octaves)]
 
 
-def check_a_formula_is_seated_as_one_line_where_the_band_cuts_it() -> None:
-    """MUST-REJECT the note-by-note seat: invention C/1018 bar 24 sounded comma_cantizans as
-    A#4 A5 G5 E5 F5 -- the arc band (73, 80) cut the 4-3-2-7-1 line, and the per-note walk moved
-    A4 up an octave, a seventh leap off an unprepared dissonance. Seated whole it is
-    A#5 A5 G5 E5 F5: the whole-line octave with the least spill, every move a step or a third."""
+def check_a_formula_keeps_its_shape_from_its_departure() -> None:
+    """MUST-REJECT the note-by-note seat: invention C/1018 bar 24 departed comma_cantizans on
+    A#4 and then carried on in-band first -- A5 G5 E5 F5, a seventh leap off an unprepared
+    dissonance. From the same departure the formula keeps its steps: A#4 A4 G4 E4 F4."""
     t = load_cadence_template(templates_path=_TEMPLATES, name="comma_cantizans", metre=(4, 4))
-    assert _seated_pitches("comma_cantizans", t.soprano.degrees, "F", (73, 80)) == [
-        82, 81, 79, 76, 77]
+    assert _seated_pitches("comma_cantizans", t.soprano.degrees, "F", 4) == [70, 69, 67, 64, 65]
 
 
-def check_every_soprano_formula_keeps_its_steps_in_every_band() -> None:
-    """Every template's soprano, in every metre it declares, seated against a narrow band slid
-    across the keyboard (7 semitones, the arc's band one bar off its climax), never sounds a move
-    wider than a third: a formula moves by step or third, and its seat may not fold one into a
-    sixth or seventh (9 of 13 interior comma_cantizans and 6 of 13 comma_puntata did, measured
-    over four genres on master ba4d788e6)."""
+def check_every_soprano_formula_keeps_its_steps_from_any_departure() -> None:
+    """Every template's soprano, in every metre it declares, from every departure octave a
+    keyboard cadence uses, sounds its first note in that octave and no move wider than a third:
+    the formula moves by step or third and its seat may not fold one into a sixth or seventh
+    (9 of 13 interior comma_cantizans and 6 of 13 comma_puntata did, measured over four genres
+    on master ba4d788e6)."""
     data = yaml.safe_load(_TEMPLATES.read_text(encoding="utf-8"))
     for name, metres in data.items():
         for metre_text, body in metres.items():
             degrees = tuple(body["soprano"]["degrees"])
-            for lo in range(60, 80):
-                line = _seated_pitches(name, degrees, "C", (lo, lo + 7))
+            for departure in (3, 4, 5):
+                line = _seated_pitches(name, degrees, "C", departure)
+                first = _degree_octave_midi(degree=degrees[0], octave=departure, key="C")
                 moves = [abs(b - a) for a, b in zip(line, line[1:])]
-                assert all(m <= 4 for m in moves), (name, metre_text, lo, line)
+                assert line[0] == first, (name, metre_text, departure, line)
+                assert all(m <= 4 for m in moves), (name, metre_text, departure, line)
 
 
 def check_every_carried_member_ENDS_SHORT_so_both_voices_breathe() -> None:

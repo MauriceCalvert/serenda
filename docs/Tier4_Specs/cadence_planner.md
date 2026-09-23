@@ -96,16 +96,22 @@ Rules:
   the last entry in key_journey whose bar <= resolution_bar.
 - **Octave assignment (`_octaves_for`):** For each CadenceSpec, load
   `templates.yaml`, then place the **soprano first** (the arc-driven outlier,
-  free to climb) as ONE LINE (`seat_formula`, 2026-09-23): its contour is fixed by
-  its degrees (each move the one representative in -3..+3, `join_steps`; every
-  template soprano moves by step or third, and a leap is refused at seat time), and
-  `entry_planner.pl_anchored_octaves` picks the single octave that keeps the whole
-  formula nearest the arc's band inside the voice's planning band. It replaced the
-  per-note `fit_register` + `assign_octaves` walk, which broke the formula wherever the
-  band edge cut it -- 9 of 13 interior `comma_cantizans` and 6 of 13 `comma_puntata`
-  folded a step into a sixth or seventh over four genres on master `ba4d788e6`, and
-  invention C/1018 sounded `A#4 A5 G5 E5 F5` (an unprepared dissonance left by a leap).
-  The per-template `_DESCENT_TEMPLATES` exception (#0490) is gone with it. The BASS
+  free to climb). An INTERIOR cadence's formula keeps its own shape (`seat_formula`,
+  2026-09-23): it DEPARTS where the register plan's per-note walk (`_walk`:
+  `fit_register` + `assign_octaves`, a long descent anchored at the band apex,
+  `_DESCENT_TEMPLATES`) puts its first note -- the pitch every stamp and episode aiming
+  at the cadence already aims at -- and CONTINUES by its own contour, fixed by its
+  degrees (each move the one representative in -3..+3, `join_steps`; every template
+  soprano moves by step or third, and a leap is refused at seat time). The walk carried
+  on note by note and broke the formula wherever the band edge cut it: 9 of 13 interior
+  `comma_cantizans` and 6 of 13 `comma_puntata` folded a step into a sixth or seventh
+  over four genres on master `ba4d788e6`, and invention C/1018 sounded `A#4 A5 G5 E5 F5`
+  (an unprepared dissonance left by a leap). Seating the whole line by the band instead
+  was refused: it moved the departure an octave, and the approaching episodes re-aimed
+  and leapt (approach leaps of a ninth or more 9 -> 16; blind Bob, invention C/1011
+  bar 15). A FINAL keeps the whole walk: its fold into a high tonic is the approved
+  flourish (P2) and its long descent the P3 anchor. The bass is seated under the result
+  (`bass_octaves`). The BASS
   is still seated per note (`assign_octaves`), because the direction of its cadential
   5-1 leap is a register choice (#0417 grounds a final on its root through
   `last_target`). Its stepwise templates (`cadenza_grande` 4-3-2, `cadenza_composta`
@@ -227,9 +233,9 @@ final keeps `cadenza_finale`, whose turn voices the cantizans (#0045); `realise(
 takes `is_minor` for this. The grande plans its own 3-bar harmonies in
 `_cadence_bar_protos` (IV, ii, V, I, each starting where its bass arrives on it, #0393),
 renders without the added suspension
-(`_NO_SUSPENSION_TEMPLATES` -- avoids a strong-beat-7th prep); its soprano, like every
-template's, is seated as one line (`seat_formula`), so the long descent cannot fold up
-an octave. `hemiola` stays wired-but-inert (tags the final, no metric reshape yet).
+(`_NO_SUSPENSION_TEMPLATES` -- avoids a strong-beat-7th prep), and seats its soprano
+anchored at the band apex (`_DESCENT_TEMPLATES`) so the long descent does not fold up an
+octave. `hemiola` stays wired-but-inert (tags the final, no metric reshape yet).
 
 ### `suspension_for(tension: float, inversion_interval: int) -> str | None`
 
