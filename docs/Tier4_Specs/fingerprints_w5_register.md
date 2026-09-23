@@ -218,6 +218,13 @@ episode figure, and were fixed at source by `src/cadence/final_seat.py` (`082c2f
 (`dad89f2a1`: the arpeggio's seat gate judges the altered notes). The candidate-list compass filter
 and `tests/figure_compass_test.py` below were never built.]
 
+[2026-09-23: the free tail no longer calls `seat_voice` (the "×2" caller below). It continues its
+repetition's seated frame and is never re-seated; its chord snap chooses only playable levels in that
+frame, and both its knots are asserted inside the playable band there (`render_free_tail_voices.
+_assert_continues_in_compass`) -- the "postcondition" below, built as a precondition on the knots,
+because a seat asked of a tail whose snap overshot F6 dropped its sounded E4 start to E3.
+`tests/free_tail_compass_test.py`.]
+
 L003: the compass is a hard bound at realisation. The figure realiser reaches above it (108 soprano
 `range` errors in 200 pieces; `invention G/1002` bars 36–38 sounds G6/F♯6 against F1–F6 with the
 frame's apex at 85 and the realised line at 91). The seats: `render_grids_register.seat_voice`

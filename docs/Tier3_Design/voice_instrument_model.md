@@ -220,7 +220,13 @@ voices a third-to-a-sixth below their floor. Now:
   knots), and the solver enumerates only pitch levels inside the seated compass
   (`cap_filter_pls`), so the line is BORN in range (D010) instead of folded into
   it afterward. The old emit-time seat (`_anchor_pos_in_compass`) is gone:
-  realisation reads the seated anchor. The keyboard-era per-seed octave
+  realisation reads the seated anchor. The directed **free tail** is not a
+  repetition and is never seated: it continues the last repetition's line in
+  that repetition's seated frame (#0472), its first knot a note already
+  sounded, so it reads the playable band in that frame (`capability_pl_bounds`),
+  chooses its chord-snapped targets inside it, and asserts both knots lie
+  there -- a whole-octave seat would move the sounded start (a keyboard tail
+  once seated -1 when its snap overshot F6). The keyboard-era per-seed octave
   correctors (`_octave_shift_if_needed`, `_uncrossed_opening_knots`) are retained
   for the single-body keyboard (where they are byte-identity-load-bearing and the
   wide compass absorbs them) and skipped for a consort (where the seat authority

@@ -126,7 +126,8 @@ def _degrees_to_notes(
 
     The stored opening octave IS the line's register frame (#0111 Stage 2.3):
     the per-rep capability-first register authority (`seat_voice`) already seated
-    each line inside its voice's compass and recorded the seated octave, so
+    each line inside its voice's compass and recorded the seated octave -- the free
+    tail stores its repetition's own, never re-seated (#0472) -- so
     realisation reads `base_pos = open_oct*7 + (open_deg-1)` directly -- the old
     emit-time whole-octave seat (`_anchor_pos_in_compass`, #0079/#0110) is gone
     (it could only translate, never reshape a span wider than a narrow consort

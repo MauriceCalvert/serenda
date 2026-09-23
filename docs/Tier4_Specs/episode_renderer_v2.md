@@ -106,10 +106,22 @@ barline, which is Bach's spine over 296 lower-led development entries of BWV
 772-786 (the continuing voice steps in: median 2 semitones, p90 7, an octave or
 more 3/296). The episode's planned band gives way to admit that pitch -- compass
 is a soft hint at planning time (L003) and the arrival is a note that will sound
--- while the voice's physical compass does not and is carried separately by
-`seat_voice`. A voice the next stamp does not sound keeps
-`EpisodeSpec.target_pitch_level`, the final statement's own anchor. The chord snap
-and the veto then run over the directed endpoint exactly as before.
+-- while the voice's physical compass does not: `_free_tail_openings` reads each
+voice's playable band in the frame the tail inherits from its last repetition
+(`capability_pl_bounds`) and keeps the window inside it. A voice the next stamp
+does not sound keeps `EpisodeSpec.target_pitch_level`, the final statement's own
+anchor. The chord snap and the veto then run over the directed endpoint, and the
+snap chooses only among the chord tones the voice can PLAY in that band: an
+arrival on the keyboard's top F6 over V takes D6, never the G6 above the compass.
+
+**The tail is never re-seated.** It continues the last repetition's line in that
+repetition's own frame (#0472), and its first knot is the repetition's last
+SOUNDED note, so no whole-octave seat (`seat_voice`) is asked of it: a seat pulls
+every knot at once, and the one that pulled a snapped G6 back into compass
+dropped the sounded E4 start to E3 under the bass's G3 pedal (invention C/1014 on
+an earlier subject library, refused as a crossing). Both endpoint knots are
+instead asserted inside the inherited band (`_assert_continues_in_compass`), which
+holds by construction once every target mover chooses inside it.
 
 Octave alternatives cannot escape a veto (interval class is
 octave-invariant), so escapes change the DEGREE, restricted to the

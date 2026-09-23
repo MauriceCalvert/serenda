@@ -68,13 +68,15 @@ def _render_free_tail(
     )
 
     # Functional targets at the joint (Phase H item 3): snap the directed
-    # tail's endpoints to the grid's chord at the episode end.
+    # tail's endpoints to the grid's chord at the episode end -- the nearest
+    # chord tone each voice can PLAY in the frame the tail inherits.
     target_upper_pl, target_lower_pl, end_slot, end_chord_degrees = (
         _free_tail_snap_targets(
             harmonic_grid=ctx.harmonic_grid, lf_last=grids.lf_last,
             key=ctx.key, target_upper_pl=openings.target_upper_pl,
             target_lower_pl=openings.target_lower_pl,
             upper_open=openings.upper_open, lower_open=openings.lower_open,
+            compass_u=openings.compass_u, compass_l=openings.compass_l,
         )
     )
 
@@ -109,7 +111,7 @@ def _render_free_tail(
         )
 
     leader = _free_tail_leader_setup(
-        spec=spec, scoring=ctx.scoring, harmonic_grid=ctx.harmonic_grid,
+        spec=spec, compass=openings.compass_u, harmonic_grid=ctx.harmonic_grid,
         leader_free_grid=grids.leader_free_grid,
         tail_l_transform=grids.tail_l_transform,
         leader_voice=leader_voice, bottom_voice=ctx.bottom_voice,
@@ -141,7 +143,7 @@ def _render_free_tail(
         tail_lower_open_oct = voices.tail_lower_open_oct
     else:
         follower = _free_tail_follower_setup(
-            scoring=ctx.scoring, harmonic_grid=ctx.harmonic_grid,
+            compass=openings.compass_l, harmonic_grid=ctx.harmonic_grid,
             follower_free_grid=grids.follower_free_grid,
             tail_f_transform=grids.tail_f_transform, leader=leader,
             follower_voice=follower_voice, bottom_voice=ctx.bottom_voice,
@@ -152,7 +154,6 @@ def _render_free_tail(
             target_lower_pl=target_lower_pl, ff_first=grids.ff_first,
             ff_last=grids.ff_last, cadence_onset=ctx.cadence_onset,
             tail_onset=tail_onset, bar_length=ctx.bar_length,
-            tail_lower_open_oct=openings.prev.lower_opening_octave,
             figure_history=figure_history, tracer=tracer,
         )
         ft_leader, ft_follower = _free_tail_pair_voices(
@@ -175,13 +176,12 @@ def _render_free_tail(
         )
         follower_free_grid = grids.follower_free_grid
         tail_lower_open_deg = openings.lower_open
-        tail_lower_open_oct = follower.tail_lower_open_oct
+        tail_lower_open_oct = openings.prev.lower_opening_octave
         tracer.trace_decision(
-            f"L2e Episode bar {int(tail_onset / ctx.bar_length) + 1}: free tail seats "
-            f"leader v{leader_voice} oct {openings.prev.upper_opening_octave}"
-            f"+{leader.ftl_seat}, follower v{follower_voice} oct "
-            f"{openings.prev.lower_opening_octave}"
-            f"+{follower.tail_lower_open_oct - openings.prev.lower_opening_octave}"
+            f"L2e Episode bar {int(tail_onset / ctx.bar_length) + 1}: free tail keeps "
+            f"the rep's frame, leader v{leader_voice} oct "
+            f"{openings.prev.upper_opening_octave}, follower v{follower_voice} oct "
+            f"{openings.prev.lower_opening_octave} (never re-seated, #0472)"
             f"; walks to v{leader_voice} pl {target_upper_pl} "
             f"(arrival {ctx.departure.get(leader_voice, '-')}), "
             f"v{follower_voice} pl {target_lower_pl} "
@@ -198,7 +198,7 @@ def _render_free_tail(
         onset_offset=tail_onset,
         total_cost=ft_leader.total_cost + ft_follower.total_cost,
         upper_opening_degree=openings.upper_open,
-        upper_opening_octave=openings.prev.upper_opening_octave + leader.ftl_seat,
+        upper_opening_octave=openings.prev.upper_opening_octave,
         lower_opening_degree=tail_lower_open_deg,
         lower_opening_octave=tail_lower_open_oct,
         # A tail over a prep span holds the same pedal the repetitions before it held, so

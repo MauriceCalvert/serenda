@@ -13,11 +13,12 @@ from fractions import Fraction
 
 from common.domain import EpisodeSpec, HarmonicGrid, HarmonicSlot, Scoring
 from episode.render_grids import (
+    PlCompass,
     _get_transform,
     _nearest_pl_for_degrees,
     _pl_range_in_frame,
-    _snap_pl_to_degree,
     _tiled_tail_grid,
+    capability_pl_bounds,
 )
 from episode.render_types import RepetitionResult
 from episode.rhythm_transform import TransformSpec, TransformedGrid
@@ -33,7 +34,11 @@ from theory.harmony_seat import nearest_diatonic_pos
 class _FreeTailOpenings:
     """The free tail's start/target register frame: the previous repetition's
     handoff pitch levels, the (snapped-later) target pitch levels, the two
-    voices' realised opening degrees, and each voice's pitch-level range."""
+    voices' realised opening degrees, each voice's pitch-level range, and each
+    voice's PLAYABLE band in that same inherited frame (`compass_u` / `compass_l`,
+    `capability_pl_bounds`) -- the hard bound every target the tail chooses lies in,
+    and the one its solve is bounded by. The tail CONTINUES the repetition's line, so it
+    is never re-seated: a whole-octave seat would move its first knot, a sounded note."""
     prev: RepetitionResult
     start_upper_pl: int
     start_lower_pl: int
@@ -45,6 +50,8 @@ class _FreeTailOpenings:
     pl_hi_u: int
     pl_lo_l: int
     pl_hi_l: int
+    compass_u: PlCompass
+    compass_l: PlCompass
 
 
 def _arrival_endpoint(
@@ -77,7 +84,8 @@ def _arrival_endpoint(
     stretto follower's own first note, not the pair's first common attack); before this
     only `render_certified_arpeggio` read it, for the carrier's band. It is an ARRIVAL, not
     a register hint: the caller's chord snap and the #0008 parallel veto still move this
-    endpoint afterwards, so the tail lands on a chord tone at or within a step of it.
+    endpoint afterwards, so the tail lands on the chord tone nearest it that the voice can
+    PLAY -- at or within a step of it, except where the compass edge forbids that step.
 
     THE WINDOW MUST ADMIT THE ARRIVAL, or the walk is only a shorter leap. The band is the
     episode's own planned register and `_pl_range_in_frame` derives the window from it; where
@@ -87,8 +95,10 @@ def _arrival_endpoint(
     endpoint into the band guarantees a leap at the joint however well the tail is directed.
     So the band gives way: it is a SOFT hint at planning time (L003) and the arrival is a
     note that will sound. The physical bound does not give way and is not reached from here
-    -- `seat_voice` derives the voice's own compass window from `Scoring.voice_capability`
-    and the solve carries it separately as `comp_pl_low/comp_pl_high/allowed_pls`.
+    -- `_free_tail_openings` reads the voice's own playable band in the tail's frame
+    (`capability_pl_bounds` over `Scoring.voice_capability`), keeps the window inside it, the
+    chord snap chooses within it, and the solve carries it as
+    `comp_pl_low/comp_pl_high/allowed_pls`.
 
     A voice the next stamp does not sound -- or an episode with no next stamp at all, the
     two adjacent halves of a journey-split gap -- has no arrival to walk into and keeps the
@@ -152,7 +162,21 @@ def _free_tail_openings(
     The DP seed remains untested by the solver's own veto; that is a second, deeper
     hole recorded on #0472 and not repaired here (`solver_pair` is one file every
     pair solve goes through). What is repaired is the seat that PRODUCED the crossed
-    seed."""
+    seed.
+
+    BECAUSE THE FRAME IS INHERITED, THE TAIL IS NEVER RE-SEATED. The repetition's seat
+    (`seat_voice`) already put its line in compass and stored the seated octave; the tail's
+    first knot is that line's last SOUNDED note. So this reads each voice's PLAYABLE band in
+    the inherited frame once (`capability_pl_bounds`, `compass_u` / `compass_l`) and every
+    choice downstream is made inside it: the chord snap (`_free_tail_snap_targets`), the
+    #0008 seam relaxation (bounded by the window) and the solve. The window is the planned
+    band widened to the arrival AND kept inside the playable band -- a no-op wherever the
+    arrival is playable, which is everywhere but a chromatic departure on the compass floor
+    that `nearest_diatonic_pos` rounds down past it. Asking `seat_voice` for a whole-octave
+    shift here was a teleport (invention C/1014 on an earlier subject library, bar 34): a
+    snap past the keyboard's top F6 made it seat the tail an octave down, and the shift moved
+    the already-sounded start knot E4 to E3, under the bass's G3 pedal -- a crossing the emit
+    gate refused."""
     prev: RepetitionResult = results[-1]
     start_upper_pl: int = prev.upper_pitch_levels[-1]
     start_lower_pl: int = prev.lower_pitch_levels[-1]
@@ -188,11 +212,21 @@ def _free_tail_openings(
         planned_pl=spec.target_pitch_level[1], root_pc=root_pc, scale=scale,
         band=band_l,
     )
+    compass_u: PlCompass = capability_pl_bounds(
+        base_pos=prev.upper_opening_octave * 7 + (upper_open - 1),
+        capability=scoring.voice_capability(leader_voice), root_pc=root_pc, scale=scale,
+    )
+    compass_l: PlCompass = capability_pl_bounds(
+        base_pos=prev.lower_opening_octave * 7 + (lower_open - 1),
+        capability=scoring.voice_capability(pair_other), root_pc=root_pc, scale=scale,
+    )
     return _FreeTailOpenings(
         prev=prev, start_upper_pl=start_upper_pl, start_lower_pl=start_lower_pl,
         target_upper_pl=target_upper_pl, target_lower_pl=target_lower_pl,
         upper_open=upper_open, lower_open=lower_open,
-        pl_lo_u=pl_lo_u, pl_hi_u=pl_hi_u, pl_lo_l=pl_lo_l, pl_hi_l=pl_hi_l,
+        pl_lo_u=max(pl_lo_u, compass_u[0]), pl_hi_u=min(pl_hi_u, compass_u[1]),
+        pl_lo_l=max(pl_lo_l, compass_l[0]), pl_hi_l=min(pl_hi_l, compass_l[1]),
+        compass_u=compass_u, compass_l=compass_l,
     )
 
 
@@ -255,32 +289,39 @@ def _free_tail_snap_targets(
     target_lower_pl: int,
     upper_open: int,
     lower_open: int,
+    compass_u: PlCompass,
+    compass_l: PlCompass,
 ) -> tuple[int, int, HarmonicSlot, frozenset[int]]:
     """Snap the directed tail's targets to the grid's chord at the episode end
     (Phase H item 3): the upper voice to the nearest chord tone, the lower to
     the chord ROOT when it is diatonic to the frame else the nearest chord
-    tone. Register intent is preserved -- a snap moves a target by at most 3
-    diatonic steps. Returns the adjusted (upper, lower) target pitch levels, the
-    end slot, and its chord degrees (all computed once here, the slot and chord
-    degrees reused by the seam contract)."""
+    tone -- in each case the nearest one the voice can SOUND, chosen among the
+    levels of its playable band in the tail's inherited frame (`compass_u` /
+    `compass_l`, `_free_tail_openings`). Register intent is preserved: wherever
+    the nearest carrier is playable it is taken, a move of at most 3 diatonic
+    steps, exactly as before the band was read; only at a compass edge does the
+    nearest PLAYABLE carrier win. A target past the compass was never a note the
+    voice could play, and the whole-octave seat that pulled it back moved the
+    tail's already-sounded first knot with it. Returns the adjusted (upper,
+    lower) target pitch levels, the end slot, and its chord degrees (all
+    computed once here, the slot and chord degrees reused by the seam contract)."""
     end_slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=lf_last)
     end_chord_degrees: frozenset[int] = chord_degrees_in_frame(
         slot=end_slot, frame_key=key,
     )
     frame_pcs: tuple[int, ...] = natural_scale_pcs(key=key)
-    target_upper_pl = _nearest_pl_for_degrees(
-        pl=target_upper_pl, degrees=end_chord_degrees,
-        opening_degree=upper_open,
+    lower_degrees: frozenset[int] = (
+        frozenset({frame_pcs.index(end_slot.root_pc) + 1})
+        if end_slot.root_pc in frame_pcs else end_chord_degrees
     )
-    if end_slot.root_pc in frame_pcs:
-        target_lower_pl = _snap_pl_to_degree(
-            pl=target_lower_pl,
-            desired_degree=frame_pcs.index(end_slot.root_pc) + 1,
-            opening_degree=lower_open,
-        )
-    else:
-        target_lower_pl = _nearest_pl_for_degrees(
-            pl=target_lower_pl, degrees=end_chord_degrees,
-            opening_degree=lower_open,
-        )
-    return target_upper_pl, target_lower_pl, end_slot, end_chord_degrees
+    return (
+        _nearest_pl_for_degrees(
+            pl=target_upper_pl, degrees=end_chord_degrees,
+            opening_degree=upper_open, compass=compass_u,
+        ),
+        _nearest_pl_for_degrees(
+            pl=target_lower_pl, degrees=lower_degrees,
+            opening_degree=lower_open, compass=compass_l,
+        ),
+        end_slot, end_chord_degrees,
+    )

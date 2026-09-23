@@ -1,7 +1,11 @@
 """Leader/follower voice realisation for the directed free tail.
 
-The leader is seated once on its endpoint knots and figured against the tiled
-tail grid; the follower is a dominant pedal when the whole tail lies inside a
+The tail CONTINUES the last repetition's line in the frame it inherits (#0472),
+so neither voice is re-seated: each is bounded by its playable band in that
+frame (`_FreeTailOpenings.compass_*`) and its two endpoint knots are asserted to
+lie inside it -- the first is a note that has already sounded, and a whole-octave
+seat would teleport it. The leader is figured against the tiled tail grid; the
+follower is a dominant pedal when the whole tail lies inside a
 prep zone (Phase H item 4), else co-optimised with the leader via the joint
 pair solve (#0057). When that solve is infeasible even at a full-octave follower
 window the tail cannot be realised cleanly, so it is REJECTED (thrown) -- the
@@ -18,7 +22,7 @@ from common.constants import EPISODE_SOFT_KNOT_PULL
 from common.domain import EpisodeSpec, HarmonicGrid, Scoring
 from counterpoint_solver import CounterpointSolver
 from episode.episode_solver import EpisodeKnot, PairVoiceInput, SolverResult
-from episode.render_grids import seat_voice
+from episode.render_grids import PlCompass
 from episode.render_knots import _figure_targets, _grid_leading_tone_context
 from episode.render_refusal import joint_decline, refusal_detail
 from episode.render_seams import _pedal_follower
@@ -27,6 +31,7 @@ from episode.solver_infeasibility import SolveDeath
 from episode.rhythm_transform import TransformSpec, TransformedGrid
 from episode.solver_types import SolverConfig
 from common.constants import TAIL_FIGURE_PHRASE_END, TAIL_FIGURE_PHRASE_START
+from theory.harmony import diatonic_pos_to_midi
 from tracer import NULL_TRACER, Tracer
 
 # The free tail's directed phrase window: the tail decorates the approach to
@@ -35,17 +40,53 @@ _TAIL_PHRASE_START: float = 0.8
 _TAIL_PHRASE_END: float = 1.0
 
 
+def _assert_continues_in_compass(
+    knots: list[EpisodeKnot],
+    compass: PlCompass,
+    base_pos: int,
+    voice: int,
+    root_pc: int,
+    scale: tuple[int, ...],
+    tail_bar: int,
+) -> None:
+    """Refuse a free-tail knot outside the voice's playable band in the tail's INHERITED frame.
+
+    The tail continues the last repetition's line, so it is never re-seated (#0472): its first
+    knot is that line's last SOUNDED note, and a whole-octave seat -- the only thing that could
+    pull a stray knot back into compass -- moves every knot, the sounded one included. That is
+    how a chord snap past the keyboard's top F6 once seated a tail an octave down and dropped its
+    E4 start to E3 under the bass's G3 pedal. By construction this never fires: the start knot
+    sounded in compass, and every target mover chooses inside the band (`_free_tail_snap_targets`
+    among the playable levels, the #0008 seam relaxation inside the window `_free_tail_openings`
+    keeps inside it). The band is the compass span a seat reads; a natural brass's in-series set
+    is the solve's own `allowed_pls` bound."""
+    comp_low, comp_high, _allowed = compass
+    for knot in knots:
+        midi: int = diatonic_pos_to_midi(
+            pos=base_pos + knot.pitch_level, root_pc=root_pc, scale=scale)
+        assert comp_low <= knot.pitch_level <= comp_high, (
+            f"Episode free tail at bar {tail_bar}: v{voice}'s knot at onset {knot.onset}, "
+            f"pl {knot.pitch_level} (MIDI {midi}), "
+            f"lies outside its playable band [{comp_low}, {comp_high}] in the frame the tail "
+            f"inherits from the last repetition (#0472). The tail CONTINUES that line and is never "
+            f"re-seated -- a whole-octave seat would move its first knot, a note already sounded. "
+            f"A START knot here means the repetition sounded out of compass: fix its seat "
+            f"(`seat_voice`). An END knot means a target mover chose a level the voice cannot play: "
+            f"fix `_free_tail_snap_targets` or the #0008 seam relaxation, which choose inside "
+            f"`_FreeTailOpenings.compass_*` -- never re-seat the tail."
+        )
+
+
 @dataclass(frozen=True)
 class _FreeTailLeader:
-    """The leader tail's seated frame and figure context: its two endpoint
-    knots, the seat compass, the leading-tone-per-beat and figure targets, the
+    """The leader tail's inherited frame and figure context: its two endpoint
+    knots, its playable band, the leading-tone-per-beat and figure targets, the
     leader's own contours (threaded to the follower), and its base position."""
     ft_l_knots: list[EpisodeKnot]
     ft_leader_base_pos: int
-    ftl_seat: int
     ftl_comp_lo: int
     ftl_comp_hi: int
-    ftl_allowed: frozenset[int]
+    ftl_allowed: frozenset[int] | None
     ft_l_lt: list[int | None]
     ft_l_fig: list[int | None]
     ft_l_contours: dict[Fraction, tuple[int, ...]]
@@ -53,7 +94,7 @@ class _FreeTailLeader:
 
 def _free_tail_leader_setup(
     spec: EpisodeSpec,
-    scoring: Scoring,
+    compass: PlCompass,
     harmonic_grid: HarmonicGrid,
     leader_free_grid: TransformedGrid,
     tail_l_transform: TransformSpec,
@@ -75,8 +116,10 @@ def _free_tail_leader_setup(
     figure_history: dict[int, list[str]],
     tracer: Tracer = NULL_TRACER,
 ) -> _FreeTailLeader:
-    """Build the leader tail's endpoint knots, seat it once on them (#0111
-    Stage 2.3), and read its leading-tone and figure-target context. Mutates
+    """Build the leader tail's endpoint knots, bound it by its playable band in
+    the inherited frame (*compass*, `_free_tail_openings`) with both knots asserted
+    inside it -- never re-seated, since its first knot already sounded -- and read
+    its leading-tone and figure-target context. Mutates
     `figure_history` in place exactly as the inline block did. The frame octave
     is the PREVIOUS REP's stored opening octave (*upper_open_oct*) -- the line's
     register frame the emit reads (#0111 Stage 2.3) -- not the planner's
@@ -94,10 +137,10 @@ def _free_tail_leader_setup(
         ),
     ]
     ft_leader_base_pos: int = upper_open_oct * 7 + (upper_open - 1)
-    ftl_seat, ftl_comp_lo, ftl_comp_hi, ftl_allowed = seat_voice(
-        base_pos=ft_leader_base_pos, knots=ft_l_knots,
-        capability=scoring.voice_capability(leader_voice),
-        root_pc=root_pc, scale=scale,
+    _assert_continues_in_compass(
+        knots=ft_l_knots, compass=compass, base_pos=ft_leader_base_pos,
+        voice=leader_voice, root_pc=root_pc, scale=scale,
+        tail_bar=int(tail_onset / bar_length) + 1,
     )
     ft_l_lt: list[int | None] = _grid_leading_tone_context(
         grid=leader_free_grid, harmonic_grid=harmonic_grid, frame_key=key,
@@ -117,8 +160,8 @@ def _free_tail_leader_setup(
     )
     return _FreeTailLeader(
         ft_l_knots=ft_l_knots, ft_leader_base_pos=ft_leader_base_pos,
-        ftl_seat=ftl_seat, ftl_comp_lo=ftl_comp_lo, ftl_comp_hi=ftl_comp_hi,
-        ftl_allowed=ftl_allowed, ft_l_lt=ft_l_lt, ft_l_fig=ft_l_fig,
+        ftl_comp_lo=compass[0], ftl_comp_hi=compass[1],
+        ftl_allowed=compass[2], ft_l_lt=ft_l_lt, ft_l_fig=ft_l_fig,
         ft_l_contours=ft_l_contours,
     )
 
@@ -204,21 +247,20 @@ def _free_tail_pedal_voices(
 
 @dataclass(frozen=True)
 class _FreeTailFollowerFrame:
-    """The follower tail's seated frame and figure context for the joint pair
-    solve: its endpoint knots, seat compass, figure/anti-planing targets, base
-    position, and the seat-adjusted stored opening octave."""
+    """The follower tail's inherited frame and figure context for the joint pair
+    solve: its endpoint knots, playable band, figure/anti-planing targets and base
+    position. Its stored opening octave is the repetition's own -- never re-seated."""
     ft_f_knots: list[EpisodeKnot]
     ft_follower_base_pos: int
     ftf_comp_lo: int
     ftf_comp_hi: int
-    ftf_allowed: frozenset[int]
+    ftf_allowed: frozenset[int] | None
     ft_f_fig: list[int | None]
     ft_f_anti: list[int | None]
-    tail_lower_open_oct: int
 
 
 def _free_tail_follower_setup(
-    scoring: Scoring,
+    compass: PlCompass,
     harmonic_grid: HarmonicGrid,
     follower_free_grid: TransformedGrid,
     tail_f_transform: TransformSpec,
@@ -238,12 +280,13 @@ def _free_tail_follower_setup(
     cadence_onset: float,
     tail_onset: Fraction,
     bar_length: Fraction,
-    tail_lower_open_oct: int,
     figure_history: dict[int, list[str]],
     tracer: Tracer = NULL_TRACER,
 ) -> _FreeTailFollowerFrame:
-    """Build the follower tail's endpoint knots, seat it (#0111 Stage 2.3,
-    carrying the seat into its stored opening octave), and read its figure /
+    """Build the follower tail's endpoint knots, bound it by its playable band in
+    the inherited frame (*compass*, `_free_tail_openings`) with both knots asserted
+    inside it -- never re-seated, since its first knot already sounded, so its
+    stored opening octave stays the repetition's -- and read its figure /
     anti-planing targets threaded against the leader's contours (#0095).
     Mutates `figure_history` in place exactly as the inline block did."""
     ft_f_knots: list[EpisodeKnot] = [
@@ -255,11 +298,11 @@ def _free_tail_follower_setup(
             pitch_level=target_lower_pl,
         ),
     ]
-    ftf_seat, ftf_comp_lo, ftf_comp_hi, ftf_allowed = seat_voice(
-        base_pos=lower_open_oct * 7 + (lower_open - 1),
-        knots=ft_f_knots,
-        capability=scoring.voice_capability(follower_voice),
-        root_pc=root_pc, scale=scale,
+    ft_follower_base_pos: int = lower_open_oct * 7 + (lower_open - 1)
+    _assert_continues_in_compass(
+        knots=ft_f_knots, compass=compass, base_pos=ft_follower_base_pos,
+        voice=follower_voice, root_pc=root_pc, scale=scale,
+        tail_bar=int(tail_onset / bar_length) + 1,
     )
     ft_f_fig: list[int | None]
     ft_f_anti: list[int | None]
@@ -274,12 +317,10 @@ def _free_tail_follower_setup(
         figure_history=figure_history, bass_voice=bottom_voice,
         leader_contours=leader.ft_l_contours, tracer=tracer,
     )
-    ft_follower_base_pos: int = lower_open_oct * 7 + (lower_open - 1)
     return _FreeTailFollowerFrame(
         ft_f_knots=ft_f_knots, ft_follower_base_pos=ft_follower_base_pos,
-        ftf_comp_lo=ftf_comp_lo, ftf_comp_hi=ftf_comp_hi,
-        ftf_allowed=ftf_allowed, ft_f_fig=ft_f_fig, ft_f_anti=ft_f_anti,
-        tail_lower_open_oct=tail_lower_open_oct + ftf_seat,
+        ftf_comp_lo=compass[0], ftf_comp_hi=compass[1],
+        ftf_allowed=compass[2], ft_f_fig=ft_f_fig, ft_f_anti=ft_f_anti,
     )
 
 

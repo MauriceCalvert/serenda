@@ -135,7 +135,14 @@ def seat_voice(
     line wider than the compass surfaces as a residual fault, never papered over
     (D008). Keyboard: the wide body-union compass contains the knots at the
     planner octave, so `seat == 0`, the band covers the whole line, and the
-    voice's anchor + enumeration are unchanged (byte-identical)."""
+    voice's anchor + enumeration are unchanged (byte-identical).
+
+    It seats a line that OPENS a register -- a repetition. A line that CONTINUES one
+    is not seated again: the directed free tail inherits its repetition's seated frame
+    (#0472) and reads only `capability_pl_bounds` in it, because a seat shifts EVERY
+    knot and a continuation's first knot is a note that has already sounded. Asked of a
+    tail whose chord snap had overshot the keyboard's top F6, this returned -1 and the
+    sounded E4 start became E3, under the bass pedal."""
     knot_pitches: list[int] = [
         diatonic_pos_to_midi(pos=base_pos + k.pitch_level, root_pc=root_pc, scale=scale)
         for k in knots

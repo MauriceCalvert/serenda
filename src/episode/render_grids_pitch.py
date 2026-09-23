@@ -12,6 +12,11 @@ from theory.harmony import (
     wrap_degree,
 )
 
+# A voice's PLAYABLE pitch levels in one pl frame: `(comp_low, comp_high, allowed_pls)`, the
+# inclusive band `render_grids_register.capability_pl_bounds` derives from the instrument compass
+# plus -- for a natural brass only -- the gapped in-series set (None = every level in the band).
+PlCompass = tuple[int, int, frozenset[int] | None]
+
 
 def _transpose_voice(
     degrees: tuple[int, ...],
@@ -52,7 +57,7 @@ def _snap_pl_to_degree(
     every 7 pitch levels, so a match exists within +/-3."""
     for delta in (0, -1, 1, -2, 2, -3, 3):
         candidate: int = pl + delta
-        if ((opening_degree - 1 + candidate) % 7) + 1 == desired_degree:
+        if wrap_degree(d=opening_degree + candidate) == desired_degree:
             return candidate
     assert False, "unreachable: every degree recurs within 7 pitch levels"
 
@@ -61,13 +66,33 @@ def _nearest_pl_for_degrees(
     pl: int,
     degrees: frozenset[int],
     opening_degree: int,
+    compass: PlCompass,
 ) -> int:
-    """Nearest pitch level to *pl* landing on any of *degrees*."""
+    """Nearest pitch level to *pl* landing on any of *degrees* that the voice can SOUND.
+
+    *compass* is the voice's playable band read in the SAME frame as *pl*
+    (`capability_pl_bounds`), so the candidates are the levels the instrument plays that carry
+    a wanted degree -- never merely the nearest level carrying one. Compass-blind, the free
+    tail's chord snap took an arrival at the keyboard's top F6 to the G6 above it; the
+    whole-octave seat that then pulled the line back into compass moved the tail's START knot
+    too, a note that had already sounded, and teleported it an octave under the bass pedal.
+
+    Nearest by diatonic distance, the lower on a tie. Where the nearest carrier is playable this
+    is exactly the compass-blind answer, so every in-compass snap is unchanged; at a compass edge
+    the nearest PLAYABLE carrier wins, because the compass is a hard bound at realisation and the
+    register hint is not (L003). A band that holds no carrier at all is a register-seat fault
+    upstream, refused here."""
     assert degrees, "empty target degree set"
+    comp_low, comp_high, allowed = compass
     candidates: list[int] = [
-        _snap_pl_to_degree(pl=pl, desired_degree=d, opening_degree=opening_degree)
-        for d in sorted(degrees)
+        c for c in range(comp_low, comp_high + 1)
+        if wrap_degree(d=opening_degree + c) in degrees and (allowed is None or c in allowed)
     ]
+    assert candidates, (
+        f"no playable pitch level in [{comp_low}, {comp_high}] (opening degree "
+        f"{opening_degree}) carries any of the degrees {sorted(degrees)}: the voice cannot "
+        f"sound the chord its target must land on -- fix the register seat that framed it"
+    )
     return min(candidates, key=lambda c: (abs(c - pl), c))
 
 

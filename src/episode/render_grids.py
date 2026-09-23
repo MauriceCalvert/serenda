@@ -21,6 +21,7 @@ from episode.render_grids_extend import (  # noqa: F401
     _truncate_grid,
 )
 from episode.render_grids_pitch import (  # noqa: F401
+    PlCompass,
     _nearest_pl_for_degrees,
     _pl_to_midi,
     _snap_pl_to_degree,
