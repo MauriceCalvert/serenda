@@ -12,6 +12,7 @@ cost `|seat-home|` + edge cost `|seat-prev_bar|` IS the state joint cost the ren
 zero-distance winner; the imitative chain yields per-span entry/episode DPSpans over a moderate
 default reach (tonic-anchored, unchanged -- the exact material reach is an S3/S4 concern).
 """
+from collections.abc import Callable, Mapping
 from fractions import Fraction
 
 from dataclasses import dataclass, field
@@ -50,6 +51,23 @@ class DPSpan:
     # below it everywhere). Empty where the span's window is not the material's real extent, so
     # a ceiling read off it would price a fiction.
     ceiling: dict[int, int] = field(default_factory=dict)
+    # The S1.0 hooks (prelude_voices.md S4.3 DPSpan and S4.5, S10 C11), inert until a later stage sets
+    # one; each sees read-only seats {voice: seat}. `admissible` returns the names of the rows one node
+    # FAILS (() = admissible; None = the whole candidate product), so a refusal can name them.
+    # `edge_admissible` judges one transition, the previous span's seats then this span's (None = every
+    # transition) -- EVERY consecutive pair, a tacet gap included, so it must allow a pair in which the
+    # voices it reads are absent. `free_voices` names the voices whose NODE cost counts here (None =
+    # every voice -- a seat derived from another's is not the DP's to price). The solver refuses a span
+    # they leave empty by name (L030, RQ12).
+    admissible: Callable[[Mapping[int, int]], tuple[str, ...]] | None = None
+    edge_admissible: Callable[[Mapping[int, int], Mapping[int, int]], bool] | None = None
+    free_voices: tuple[int, ...] | None = None
+
+    def __post_init__(self) -> None:
+        assert self.free_voices is None or (
+            set(self.free_voices) <= set(self.voices) and len(set(self.free_voices)) == len(self.free_voices)), (
+            f"DPSpan bars {self.bars}: free_voices {self.free_voices} must name distinct voices the span seats "
+            f"{self.voices} -- a node cost counts each placed voice at most once.")
 
 
 def _reach_semitones(steps: int) -> int:

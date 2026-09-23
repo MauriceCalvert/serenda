@@ -4,8 +4,8 @@
 State is the per-span placement VECTOR (one seat per sounding voice); a Viterbi over the span
 chain finds the minimum-cost placement. Costs are CO-EQUAL unit costs in semitones (no weights,
 D016): node = sum |seat - home_seat| (+ event target, + whatever the window sounds ABOVE the
-frame's apex ceiling), edge = seam displacement between spans sharing a voice PLUS the change in
-their SEPARATION.
+frame's apex ceiling), edge = seam displacement between spans sharing a voice (the SEPARATION term
+once proposed beside it is REFUTED, below).
 
 The ceiling term is the apex-supremacy obligation priced where the seat is CHOSEN. It used to be
 checked only afterwards, by `plan_invariants_register`, and repaired by the ladder -- and the
@@ -37,9 +37,18 @@ brute-force exactly (E005 property test). Deterministic, integer, RNG-free (A005
 (a voice absent between two spans) has NO seam edge -- re-entry is an entry event, not a
 continuation (design S4.3). The assembly fills each span's bars with the seated window; voices
 and bars no span covers stay None (TACET, never forward-filled).
+
+The S1.0 hooks (prelude_voices.md S10 C11): a span's `admissible` removes nodes and its
+`edge_admissible` transitions into it -- they narrow what the DP may choose -- while its
+`free_voices` narrows what it PRICES, the node cost counting only the voices it names (the
+tie-breaks still read every seat). All three are None at S1.0, where the solve is the unhooked
+one. A span they leave with no node is an L030 refusal naming its bars, voices, candidates and
+the rows its nodes failed; one with no transition from the span before it names both spans
+(RQ12) -- never the TypeError or ValueError an empty span used to surface as.
 """
 import itertools
 from fractions import Fraction
+from types import MappingProxyType
 
 from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, GeneratedSubjectPair,
                            HarmonicGrid, Scoring)
@@ -53,11 +62,13 @@ def _seats(span: DPSpan, state: tuple[int, ...]) -> dict[int, int]:
 
 def _span_value(span: DPSpan, state: tuple[int, ...],
                 seats: dict[int, int]) -> tuple[int, int, int]:
-    node = sum(abs(seats[v] - span.home_seat[v]) for v in span.voices)
+    """(node cost over the span's FREE voices, seat-sum, index-sum): the tie-breaks read every seat."""
+    free = span.voices if span.free_voices is None else span.free_voices
+    node = sum(abs(seats[v] - span.home_seat[v]) for v in free)
     node += sum(abs(seats[v] - span.event_target[v])
-                for v in span.voices if v in span.event_target)
+                for v in free if v in span.event_target)
     node += sum(max(0, span.window[v][seats[v]][1] - span.ceiling[v])
-                for v in span.voices if v in span.ceiling)
+                for v in free if v in span.ceiling)
     return (node, sum(seats.values()), sum(state))
 
 
@@ -65,8 +76,53 @@ def _edge_cost(seats_a: dict[int, int], seats_b: dict[int, int]) -> int:
     return sum(abs(seats_a[v] - seats_b[v]) for v in seats_a if v in seats_b)
 
 
+def _failed_rows(span: DPSpan, state: tuple[int, ...]) -> tuple[str, ...]:
+    """The rows *state*'s node fails, as the span's `admissible` hook names them (() with no hook)."""
+    if span.admissible is None:
+        return ()
+    rows = span.admissible(MappingProxyType(_seats(span, state)))
+    assert isinstance(rows, tuple), (
+        f"DPSpan bars {span.bars}: the admissible hook returned {rows!r}; it must return the tuple of the row "
+        f"names the node fails, () when it passes -- a bool would admit every node it means to refuse.")
+    return rows
+
+
 def _states(span: DPSpan) -> list[tuple[int, ...]]:
-    return list(itertools.product(*(range(len(span.candidates[v])) for v in span.voices)))
+    """The span's ADMISSIBLE states: the candidate product, less every node its `admissible` hook refuses.
+    None left is an L030 refusal naming the span and the rows its nodes failed (RQ12) -- it used to
+    surface as a TypeError at the next span (`best` None) or a ValueError at the last (`min` of nothing)."""
+    verdicts = [(s, _failed_rows(span, s))
+                for s in itertools.product(*(range(len(span.candidates[v])) for v in span.voices))]
+    states = [s for s, rows in verdicts if not rows]
+    assert states, (
+        f"register DP (L030): bars {span.bars} have NO admissible seat for voices {span.voices} "
+        f"(candidates {span.candidates}; failing rows {sorted({r for _s, rows in verdicts for r in rows})}) -- "
+        f"a voice has no candidate or every node fails a row. The plan cannot place this span; refuse it "
+        f"upstream, never seat outside the rows.")
+    return states
+
+
+def _edge_allowed(span: DPSpan, prev: dict[int, int], cur: dict[int, int]) -> bool:
+    """The span's `edge_admissible` verdict on one transition, over read-only seats."""
+    allowed = span.edge_admissible(MappingProxyType(prev), MappingProxyType(cur))
+    assert isinstance(allowed, bool), (
+        f"DPSpan bars {span.bars}: the edge_admissible hook returned {allowed!r}; it must return a bool.")
+    return allowed
+
+
+def _best_entry(*, prior: dict, span: DPSpan, seats: dict[int, int],
+                value: tuple[int, int, int]) -> tuple | None:
+    """The cheapest (total, predecessor state) into *seats* over the transitions `edge_admissible` allows,
+    under the total lexicographic tie-break; None when it allows none (the state is unreachable)."""
+    best: tuple | None = None
+    for pstate, (pval, pseats, _b) in prior.items():
+        if span.edge_admissible is not None and not _edge_allowed(span, pseats, seats):
+            continue
+        total = (pval[0] + _edge_cost(pseats, seats) + value[0],
+                 pval[1] + value[1], pval[2] + value[2])
+        if best is None or (total, pstate) < (best[0], best[1]):
+            best = (total, pstate)
+    return best
 
 
 def solve_placements(spans: tuple[DPSpan, ...]) -> tuple[dict[int, int], ...]:
@@ -78,19 +134,17 @@ def solve_placements(spans: tuple[DPSpan, ...]) -> tuple[dict[int, int], ...]:
                      _seats(spans[0], state), None)
              for state in _states(spans[0])}
     tables.append(first)
-    for span in spans[1:]:
-        prior = tables[-1]
+    for prev_span, span in zip(spans, spans[1:]):
         cur: dict = {}
         for state in _states(span):
             seats = _seats(span, state)
-            sv = _span_value(span, state, seats)
-            best: tuple | None = None
-            for pstate, (pval, pseats, _b) in prior.items():
-                total = (pval[0] + _edge_cost(pseats, seats) + sv[0],
-                         pval[1] + sv[1], pval[2] + sv[2])
-                if best is None or (total, pstate) < (best[0], best[1]):
-                    best = (total, pstate)
-            cur[state] = (best[0], seats, best[1])
+            best = _best_entry(prior=tables[-1], span=span, seats=seats, value=_span_value(span, state, seats))
+            if best is not None:
+                cur[state] = (best[0], seats, best[1])
+        assert cur, (
+            f"register DP (L030): no admissible transition from bars {prev_span.bars} into bars {span.bars} "
+            f"(voices {span.voices}) -- the span's edge_admissible hook refused every seat pair. The plan "
+            f"cannot join these spans; refuse it upstream, never seat outside the hook.")
         tables.append(cur)
     return _backtrack(spans=spans, tables=tables)
 

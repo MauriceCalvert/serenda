@@ -1,8 +1,12 @@
 """The register DP core (register_authority_specs.md S4.4): the Viterbi must equal brute-force
 under the total lexicographic tie-break, the tie-break must be total, and the global solve must
-not lock to a greedy prev-domination chain (the seed-23 rosalia class).
+not lock to a greedy prev-domination chain (the seed-23 rosalia class). The S1.0 hooks
+(prelude_voices.md S10 C11: `admissible`, `edge_admissible`, `free_voices`) are honoured and
+still optimal against a brute force that applies them itself, and a span they leave empty is an
+L030 refusal by name (RQ12).
 """
 import itertools
+from dataclasses import replace
 
 import pytest
 
@@ -94,3 +98,124 @@ def check_rosalia_does_not_lock_to_prev() -> None:
              _span(voices=(0,), candidates={0: (60, 72)}, home_seat={0: 60}))
     assert solve_placements(spans) == _brute(spans)
     assert solve_placements(spans)[2][0] == 60
+
+
+# ---- the S1.0 hooks (C11): inert by default, honoured and optimal when set --------------------------------------
+
+def _hooked_value(spans, chain) -> tuple[int, int, int]:
+    """(cost, seat-sum, index-sum) of a seat chain, by THIS file's arithmetic, not the solver's: the node over
+    each span's free voices, the seam over the voices a span shares with the one before it. The hook instances
+    set no event target or ceiling, which this does not price."""
+    assert not any(span.event_target or span.ceiling for span in spans), "price the event and ceiling terms first"
+    cost = 0
+    for i, (span, seats) in enumerate(zip(spans, chain)):
+        free = span.voices if span.free_voices is None else span.free_voices
+        cost += sum(abs(seats[v] - span.home_seat[v]) for v in free)
+        cost += sum(abs(chain[i - 1][v] - seats[v]) for v in seats if i and v in chain[i - 1])
+    return (cost, sum(sum(seats.values()) for seats in chain),
+            sum(span.candidates[v].index(seats[v]) for span, seats in zip(spans, chain) for v in seats))
+
+
+def _admits(spans, chain) -> bool:
+    return (all(span.admissible is None or not span.admissible(seats) for span, seats in zip(spans, chain))
+            and all(span.edge_admissible is None or span.edge_admissible(prev, seats)
+                    for span, prev, seats in zip(spans[1:], chain, chain[1:])))
+
+
+def _hooked_brute(spans) -> tuple[int, int, int]:
+    """The best value over EVERY candidate chain the hooks admit."""
+    per_span = [[dict(zip(span.voices, seats)) for seats in itertools.product(*(span.candidates[v] for v in span.voices))]
+                for span in spans]
+    return min(_hooked_value(spans, list(chain)) for chain in itertools.product(*per_span)
+               if _admits(spans, list(chain)))
+
+
+def _hooked_instances():
+    """Four hooks, each chosen to BIND: the unhooked optimum breaks it (checked below)."""
+    yield "tacet", (  # voice 0 is tacet in the middle span; the joint span then demands two octaves' clearance
+        _span(voices=(0,), candidates={0: (55, 67, 79)}, home_seat={0: 66}),
+        _span(voices=(1,), candidates={1: (43, 55)}, home_seat={1: 50}),
+        replace(_span(voices=(0, 1), candidates={0: (55, 67), 1: (43, 55)}, home_seat={0: 60, 1: 48}),
+                admissible=lambda seats: () if seats[0] - seats[1] >= 24 else ("order_24",)))
+    yield "tie", (  # voice 1 holds its seat into the next span (a tie row)
+        _span(voices=(0, 1), candidates={0: (60, 72), 1: (48, 60)}, home_seat={0: 70, 1: 50}),
+        replace(_span(voices=(0, 1), candidates={0: (60, 72), 1: (43, 55, 60)}, home_seat={0: 70, 1: 54}),
+                edge_admissible=lambda prev, cur: cur[1] == prev[1]))
+    yield "exchange", (  # the two voices trade seats across the join
+        _span(voices=(0, 1), candidates={0: (72,), 1: (48,)}, home_seat={0: 72, 1: 48}),
+        replace(_span(voices=(0, 1), candidates={0: (48, 72), 1: (48, 72)}, home_seat={0: 72, 1: 48}),
+                edge_admissible=lambda prev, cur: (cur[0], cur[1]) == (prev[1], prev[0])))
+    yield "free_voices", (  # voice 1's home no longer prices the middle span: 48 (seams 9) beats 60 (15)
+        _span(voices=(0, 1), candidates={0: (72,), 1: (48,)}, home_seat={0: 72, 1: 48}),
+        replace(_span(voices=(0, 1), candidates={0: (60, 72), 1: (48, 60)}, home_seat={0: 72, 1: 60}),
+                free_voices=(0,)),
+        _span(voices=(0, 1), candidates={0: (72,), 1: (57,)}, home_seat={0: 72, 1: 57}))
+
+
+_HOOKED = list(_hooked_instances())
+
+
+@pytest.mark.parametrize("name, spans", _HOOKED, ids=[name for name, _spans in _HOOKED])
+def check_the_dp_honours_its_hooks_and_is_still_optimal(name, spans) -> None:
+    chain = list(solve_placements(spans))
+    assert _admits(spans, chain), f"{name}: the DP seated outside its hooks"
+    assert _hooked_value(spans, chain) == _hooked_brute(spans), f"{name}: the DP is not optimal under its hooks"
+    unhooked = tuple(replace(span, admissible=None, edge_admissible=None, free_voices=None) for span in spans)
+    assert solve_placements(unhooked) != tuple(chain), f"{name}: the hook must bind, or this check proves nothing"
+
+
+def check_the_hooked_brute_agrees_with_the_solver_when_no_hook_is_set() -> None:
+    """The hooks are inert at S1.0: with none set, this file's own pricing finds the solver's optimum too."""
+    for spans in _instances():
+        assert all(s.admissible is None and s.edge_admissible is None and s.free_voices is None for s in spans)
+        assert _hooked_value(spans, list(solve_placements(spans))) == _hooked_brute(spans)
+
+
+def check_the_tie_breaks_read_every_seat_not_only_the_free_ones() -> None:
+    """Voice 1 is not free, so both its seats price 0; the seat-sum still reads it and takes 48, where a
+    tie-break over the free voices alone would fall to the index-sum and take 60 (listed first)."""
+    span = replace(_span(voices=(0, 1), candidates={0: (72,), 1: (60, 48)}, home_seat={0: 72, 1: 60}),
+                   free_voices=(0,))
+    assert solve_placements((span,)) == ({0: 72, 1: 48},)
+
+
+# ---- must reject (E007): an empty span is an L030 refusal naming it, never a TypeError (RQ12) -------------------
+
+def check_a_hook_that_empties_a_span_is_refused_by_name() -> None:
+    empty = replace(_span(voices=(0,), candidates={0: (60, 72)}, home_seat={0: 65}), bars=(2,),
+                    admissible=lambda seats: ("clearance",) if seats[0] < 72 else ("apex",))
+    first = _span(voices=(0,), candidates={0: (60, 72)}, home_seat={0: 65})
+    for spans in ((empty,), (first, empty), (empty, first)):
+        with pytest.raises(AssertionError, match=r"bars \(2,\) have NO admissible seat for voices \(0,\) "
+                                                 r".*failing rows \['apex', 'clearance'\]"):
+            solve_placements(spans)
+
+
+def check_a_hook_answering_a_bool_is_refused() -> None:
+    """`False` is falsy: read as "no failing rows" it would ADMIT the node the hook meant to refuse."""
+    liar = replace(_span(voices=(0,), candidates={0: (60, 72)}, home_seat={0: 65}), admissible=lambda seats: False)
+    with pytest.raises(AssertionError, match="must return the tuple"):
+        solve_placements((liar,))
+
+
+def check_a_voice_with_no_candidate_is_refused_by_name() -> None:
+    """The unhooked case RQ12 names: it raised a TypeError at the next span and a ValueError at the last."""
+    first = _span(voices=(0,), candidates={0: (60, 72)}, home_seat={0: 65})
+    bare = _span(voices=(0,), candidates={0: ()}, home_seat={0: 65})
+    for spans in ((first, bare), (bare, first)):
+        with pytest.raises(AssertionError, match="NO admissible seat"):
+            solve_placements(spans)
+
+
+def check_an_edge_hook_that_joins_nothing_is_refused_by_name() -> None:
+    first = _span(voices=(0,), candidates={0: (60, 72)}, home_seat={0: 65})
+    cut = replace(_span(voices=(0,), candidates={0: (60, 72)}, home_seat={0: 65}), bars=(2,),
+                  edge_admissible=lambda prev, cur: False)
+    with pytest.raises(AssertionError, match=r"no admissible transition from bars \(1,\) into bars \(2,\)"):
+        solve_placements((first, cut))
+
+
+def check_free_voices_outside_the_span_are_refused() -> None:
+    for bad in ((1,), (0, 0)):
+        with pytest.raises(AssertionError, match="must name distinct voices the span seats"):
+            replace(_span(voices=(0,), candidates={0: (60, 72)}, home_seat={0: 65}), free_voices=bad)
