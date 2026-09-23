@@ -51,8 +51,10 @@ about behaviour inside a chord window. Every form quantity a generator needs exi
 computed a range from it. Section 3 below is that computation.
 
 **And the family's surface vocabulary is now dead code.** `line_cells.yaml`, `line_moves.yaml`,
-`line_realise.yaml`, `line_habits.yaml` and `line_seam.yaml` are read by nothing. `solo_line.py` still
-imports `load_cell_grammar`, `draw_habit` and `load_seams` and never calls them. S21 (2026-09-20) replaced
+`line_realise.yaml`, `line_habits.yaml` and `line_seam.yaml` are read by nothing that composes: their
+loaders `load_cell_grammar`, `draw_habit` and `load_seams` are called only by `tests/solo_line_line_test.py`,
+the superseded cell path (#0492). (`solo_line.py` imported the three without calling them until `eabf5113c`,
+2026-09-22.) S21 (2026-09-20) replaced
 a pooled surface grammar with per-slot tables measured on one piece; `solo_line_weave_grammar.py` says so
 outright — *"One source only, and it is the MODEL's… Pooling those would describe no prelude."* The surface
 went from pooled to per-model while the module kept the word "grammar" in its name. **That is R10 run
@@ -238,7 +240,9 @@ The resolve-time hooks see **only** `(slice_name, seed, mode)` — no home key, 
 > plan-time ones.
 
 The existing asserts at `solo_line.py:131` and `:147` are the tripwire that catches impurity; keep them and
-re-message them as the R10 determinism gate.
+re-message them as the R10 determinism gate. (Since V1 build step 1 they are the weave engine's:
+`WeaveEngine.plan_spine` and `WeaveEngine.build_spans` in `solo_line_weave_engine.py`, beside `_plan`'s
+determinism gate.)
 
 ### 6.2 Blast radius: small
 
@@ -442,7 +446,8 @@ band that was wrong, it was the draw.
   surface. Finding #0513.
   **THE SWAP IS BUILT; ONE PROBE SEED IN THREE COMPOSES (2026-09-21, `s/cello-wire`; landed with the
   wiring by the 2026-09-23 rescue, §12).**
-  Re-pointing `solo_line.build_spans` at `draw_line` is two lines and it refuses -- but NOT for the
+  Re-pointing `WeaveEngine.build_spans` (`solo_line_weave_engine.py`; the Form's own `build_spans`
+  until violin V1 build step 1 moved it) at `draw_line` is two lines and it refuses -- but NOT for the
   reason first written here, and that first reason is **REFUTED and must not be re-proposed**.
 
   **The register is not at fault.** The first diagnosis was that the rules-built plan hands the cell
@@ -1052,7 +1057,7 @@ residue S6.4 measured.
 `solo_line_rules_draw.drawn_form(slice, seed)` is the second memoized draw beside
 `solo_line_synth.synthesized_plan(slice, seed, mode)`: it draws the archetype and realises it, and
 is keyed on `(slice, seed)` alone because the archetype vocabulary names no key. Together they are
-S6.1's determinism gate, and `solo_line._plan` re-asserts it — the brief's metre and key path must
+S6.1's determinism gate, and `solo_line_weave_engine._plan` re-asserts it — the brief's metre and key path must
 BE the synthesis's, or a brief has routed around the Form.
 
 The model file is now chosen **by the piece's METRE** and for nothing else. That is not a
@@ -1204,7 +1209,7 @@ fixtures).
    refusals (bar 12, a key region's last bar, cannot sound that region's V->I) came from
    `solo_line_rules_plan_test`'s fixture, which holds ONE itinerary across every seed and so pairs
    forms and key paths no compose draws together. The whole-plan construction is now one function,
-   `solo_line_rules_draw.composed_plan`, which `solo_line._plan` and the apex checks both call; on it,
+   `solo_line_rules_draw.composed_plan`, which `solo_line_weave_engine._plan` and the apex checks both call; on it,
    seeds 0-7 in G and in D all walk.
 3. **`solo_line_weave_test [1007-C]` slot 1 falls to 0.779 against a floor of 0.791 -- the apex fix
    moved it (attributed: the same file on the replay WITHOUT the apex edits, exported from the index,

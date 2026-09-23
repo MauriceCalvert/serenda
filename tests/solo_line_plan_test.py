@@ -28,9 +28,10 @@ from composition_model.solo_line_rules_draw import drawn_form
 from composition_model.solo_line_synth import synthesized_plan
 from composition_model.solo_line_trace import plan_lines, spans_line
 from planner.key_journey_resolver import resolve_journey
-from tests.solo_line_fixtures import MODELS
+from tests.solo_line_fixtures import ENGINE, MODELS
 
-_MERGED = {"plan_models": MODELS}
+# The merged genre dict the Form's resolve-time hooks read: the slice and the engine that plans it.
+_MERGED = {"plan_models": MODELS, "line_engine": ENGINE}
 
 
 def _model(bwv: str) -> dict:

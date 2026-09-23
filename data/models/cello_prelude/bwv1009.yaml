@@ -1,5 +1,7 @@
-# MODEL PRELUDE: BWV 1009/1 (C major, 3/4, 88 bars) -- the ARCHITECTURE a composition follows
-# in a new key (operator ruling R4: one model per piece, devices never recombined).
+# MODEL PRELUDE: BWV 1009/1 (C major, 3/4, 88 bars) -- the ARCHITECTURE a composition followed
+# in a new key under operator ruling R4 (one model per piece, devices never recombined). R10 retired
+# that draw: composition now reads only this file's SURFACE tables, for a piece in its metre
+# (data/models/cello_prelude/_readme.md).
 #
 # THIS FILE IS A PROMOTION, NOT A MEASUREMENT (ruling R7, build stage S0). Every value below is
 # copied from `data/mined/cello_preludes/`, and `tests/analysis/cello_prelude_model_test.py`

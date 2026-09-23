@@ -145,7 +145,7 @@ def check_piece(
     retrieved_spans: tuple[tuple[Fraction, Fraction], ...] = (),
     free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = (),
     check_span_boundary: bool = True,            # False for the woven surface
-    open_strings: dict[int, frozenset[int]] | None = None,   # the repeat-run law (#0491)
+    open_strings: dict[int, frozenset[int]] | None = None,   # the repeat-run law (#0491) and P1 (D019)
 ) -> list[PieceFault]:
 ```
 
@@ -347,6 +347,50 @@ max 44; all 48 breach 30), so the gate flagged real music. Wide two-voice spacin
 is judged by the ear now (operator ruling 2026-07-11), never a mechanical proxy.
 `PIECE_MAX_SPACING_SEMITONES` survives only as a *generator* voicing guide
 (arpeggio voicing/walk, cadence-octave planning, ground variation).
+
+### `literal_repeat` (D019) and its open-string pedal P1
+
+**Files:** `src/checker/piece_checker_repetition.py` (`_check_literal_repeats`), `src/checker/repetition.py`
+(`find_loops`, `_voice_loops`), `src/checker/repetition_scan.py` (`literal_runs`),
+`src/checker/repetition_pedal.py` (`pedal_exempt`)
+**Tests:** `tests/repetition_test.py`, `tests/repetition_pedal_test.py` (on the literal notes of
+`tests/repetition_pedal_fixtures.py`)
+
+Each voice line (`_split_by_voice`) is scanned for a `(pitch, duration)` cell of period >= 2 and
+>= 2 distinct pitches stated identically three or more times in a row (`literal_runs(hard=True)`); the
+runs are unioned into maximal spans and each span is one `literal_repeat` ERROR (a 2-pitch oscillation
+only across `_MIN_LOOP_BARS` bars).
+
+**P1** (violin V1 step 3, `docs/Tier3_Design/violin_prelude.md` S11.8; operator rulings Q5/Q5b). In an
+UNACCOMPANIED BOWED line -- the one voice `piece_checker_repeat_runs.bowed_solo` returns, i.e. a piece
+of one voice whose body declares open strings -- each literal run is judged BEFORE the union and is
+exempt when both hold:
+
+- (a) some open string is the k-th onset, for one fixed k, of every beat lying WHOLLY inside the run
+  (at least one; a beat the run only grazes is not judged), and the chain of beats carrying it at k,
+  extended both ways, covers at least `_MIN_LOOP_BARS` whole bars (a bar is `onset // bar_length`,
+  whole when every onset of it lies in the chain);
+- (b) fewer than two whole bars lie inside the run.
+
+`check_piece` passes its `open_strings`; `_check_literal_repeats(*, by_voice, metre, open_strings)`
+hands `find_loops` the bowed solo's strings alone, so every other texture -- and every caller passing
+`None` (the keyboard episode's cross-rep count, `find_loops_in_notes` and so `tools/repetition_cli.py`)
+-- is judged without P1. Calibration, measured on the built checker over one-line readings of the
+violin family F3 and the cello preludes: F3 `literal_repeat` 7 -> 5 (residues 1006/1 bars 92-93;
+1005/4 bars 35-36, 77-78, 137-138, 197-198, all kept as errors), cello 10 -> 8.
+
+### `dead_repeat` / `unseated_repeat` (#0491)
+
+**File:** `src/checker/piece_checker_repeat_runs.py` (`check_repeat_runs`)
+**Tests:** `tests/piece_checker_repeat_runs_test.py`
+
+The repeat-run law of an unaccompanied bowed line (D012): a pitch sounds three or more times running
+only on an open string, never more than three (`dead_repeat`, error); a run of two inside one beat is
+`unseated_repeat` (warning). Silent for every texture but `bowed_solo`'s. It receives the NOTES, not
+the voice lines, and groups the voices itself: a co-onset chord is a sonority and breaks the run it
+would join, where the voice line keeps only the chord's lowest member and would read it as a
+restatement (BWV 1008/1 bars 59-62, four chords over the stopped A2, passes; the same A2s as single
+notes fail). Over the cello control (BWV 1007-1012) the chord reading takes `dead_repeat` 12 -> 10.
 
 ### `span_boundary` (R016)
 

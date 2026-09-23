@@ -50,16 +50,37 @@ branch in the pipeline.
   an arpeggio-contour cell.
 - `solo_line.py` — `SoloLineModel`: the solo line (`docs/Tier3_Design/cello_prelude.md` S8), the one
   Form whose piece has no second voice at all — ONE line carrying its own harmony, a chord per bar
-  over a planned bass. Its data is the corpus SLICE the genre names with `plan_models:`
-  (`solo_line_slice.py`: the slice's models under `data/models/<slice>/`, its promoted grammar under
-  `data/grammars/<slice>/`, never a slice named in code). It draws ONE model plan per piece (ruling R4)
-  and takes its length, metre, key journey and spans from it; `solo_line_plan.py` draws the model,
-  instantiates it in the drawn key as a `ModelPlan` and builds the grid the walk carries (`walk_grid`;
-  `solo_line_plan_parts.py` reads each part of the model file, `solo_line_trace.py` states the plan and
-  the bass in the trace), `solo_line_walk.py` draws the harmonic walk -- Bach's free grammar
-  (`solo_line_walk_grammar.py`) conditioned on the model's anchors (`solo_line_walk_anchors.py`) and
+  over a planned bass. **The Form dispatches; a LINE ENGINE plans.** The hooks that decide a piece
+  (metre and key itinerary at resolve time, length, spine, spans) are forwarded to the engine the
+  genre names with `line_engine:` (`solo_line_engines.py`: the `ENGINES` registry, A001; an unknown or
+  missing name refuses with the legal set, L021); the Form keeps only its inert subject hooks and the
+  render, which emits the planned line. One engine is registered, `weave` (`solo_line_weave_engine.py`,
+  the cello's, holding the Form's former hooks verbatim), and what follows describes it. Its data is
+  the corpus SLICE the genre names with `plan_models:` (`solo_line_slice.py`: the slice's models under
+  `data/models/<slice>/`, its promoted grammar under `data/grammars/<slice>/`, never a slice named in
+  code), except the walk's own grammar, which is the slice the genre names with `walk_grammar:`. **Its
+  plan is the RULES', not a model piece's** (R10 retired ruling R4's one-model draw;
+  `docs/Tier3_Design/cello_prelude_rules_layer.md` S12.1): `solo_line_synth.py` synthesises the metre
+  and the key itinerary from the promoted form rules (`solo_line_form_rules.py`),
+  `solo_line_rules_draw.py` draws a FORM ARCHETYPE (`solo_line_archetype_grammar.py`) and realises its
+  phases -- the length is their sum -- and is the one construction of the plan (`composed_plan`), and
+  `solo_line_rules_plan.py` assembles the key regions, pedals, apex, close and harmonic devices
+  (`solo_line_devices.py`) into a `ModelPlan`. Only the SURFACE tables (`bass`, `top`, `clock`,
+  `figure`, `weave`, the final chord's intervals, `block_tile_end`) are still read from a model file:
+  the ONE in the piece's own metre, chosen, not drawn (`solo_line_rules_draw._surface`), each part read
+  by `solo_line_plan_parts.py`. `solo_line_plan.py` lists the model files and builds the grid the walk
+  carries (`walk_grid`); its `drawn_model` / `model_plan`, the R4 draw, are called only by tests.
+  `solo_line_trace.py` states the plan and the bass in the trace; `solo_line_walk.py` draws the
+  harmonic walk -- Bach's free grammar
+  (`solo_line_walk_grammar.py`) conditioned on the plan's anchors (`solo_line_walk_anchors.py`) and
   bar-line rules (`solo_line_walk_rules.py`), by exact conditioned sampling -- `solo_line_quality.py`
-  makes some of its falling-fifth chords applied dominants, `solo_line_bass.py` draws one bass anchor
+  makes some of its falling-fifth chords applied dominants. The walk chain reads its plan as a
+  `WalkPlan` (`common/domain_walk_plan.py`, exactly the fields it reads; `ModelPlan` satisfies it) and
+  takes a line engine's own conditioning beside the anchors: `admits` (the roots a bar's surface can
+  stand on; `admitted_roots` hands a placement search an empty bar without refusing, `admitted` refuses
+  it), `guarded` (no second consecutive hold into a guarded bar) and `plain` (never an applied
+  dominant, no coin drawn). The weave passes none of the three, so its walk is the anchors' alone.
+  Then `solo_line_bass.py` draws one bass anchor
   per bar on that grid by the same kind of sampling (the architecture's fixed anchors in
   `solo_line_bass_rules.py`, the family's and the model's weights in `solo_line_bass_grammar.py`), and
   `solo_line_weave.py` draws the SURFACE that stands on those anchors (S4e, S21) -- the two strands

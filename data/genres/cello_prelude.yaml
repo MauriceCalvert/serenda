@@ -6,13 +6,17 @@
 # two-stream break events and their keyboard register frame are all measured wrong for this music
 # (S2.2, S2.9), which is why this is a new Form rather than a knob on `prelude.yaml`.
 #
-# STAGE S4d (S8.9-S8.15, then sections 10-12.1): the drawn model's plan -- its metre, key itinerary,
-# phases, pedal runs, apex and close -- with Bach's walk conditioned on it, its applied dominants, one
-# bass anchor per bar, and THE LINE standing on those anchors: one CELL per notated beat, its shape
-# drawn from the FAMILY's pooled vocabulary and realised onto the bar's chord by the family's own
-# habits (ruling R8 -- no model's tile is ever copied). Still owed: the FORM drawn from the family's
-# bands (ruling R9, which retires R4), the pedal devices and the apex arrival (S4b), the seventh
-# (S4c), the checker (S5), the chords and the close (S6).
+# STAGE: R10's wiring (docs/Tier3_Design/cello_prelude_rules_layer.md S12) on the woven surface. No
+# model piece is drawn (R10 retired ruling R4): the metre and key itinerary are synthesised from the
+# promoted form rules, the length and phases come from a drawn FORM ARCHETYPE, and the key regions,
+# pedals, apex, close and harmonic devices are assembled by the rules. Bach's walk is conditioned on
+# that plan, some falling fifths become applied dominants, one bass and one top anchor are planned per
+# bar, and the SURFACE is woven between them (S4e, S21), one principal figure held over stretches
+# (#0513). Only the surface tables are still read from a model file -- the one in the piece's own
+# metre, chosen, not drawn (rules layer S6.4). The S4d cell line (one CELL per notated beat, ruling R8)
+# is SUPERSEDED and composes nothing; it is kept (violin V1 ruling Q14) with #0492's reds. Still owed:
+# a surface from piece-free tables (S4's engine swap and S5, rules layer S12.6) and the FRAME blind Bob
+# found missing -- no statement, return, summit or cadence (rules layer S12.7).
 occasion:            prelude
 # The solo line: one voice, its own harmony. A technique, not a genre (M009).
 form:                solo_line
@@ -23,10 +27,17 @@ voice_count:         1
 # One chord per bar, hand-measured at 0.91 / 0.89 / 0.98 of bars against the keyboard preludes'
 # 0.13-0.23 in 4/4 (S2.2). The half-bar clock is NOT used here.
 harmonic_rhythm:     bar
-# The corpus slice this genre follows: its model plans (data/models/cello_prelude/, one per piece,
-# ruling R4) and its promoted grammar (data/grammars/cello_prelude/). Major models only for now
-# (ruling R5); the 1008 minor model waits for an ear pass.
+# The corpus slice this genre plans from: its promoted grammar (data/grammars/cello_prelude/: the form
+# rules, archetypes and devices the plan is drawn from) and its model files (data/models/cello_prelude/),
+# read only for the surface tables of the piece's own metre. No model is followed (R10 retired R4), so
+# a minor piece is reachable (rules layer S12.6); the 1008 minor model is still not promoted (R5).
 plan_models:         cello_prelude
+# The LINE ENGINE that plans and draws the line (`composition_model/solo_line_engines.py`, registry
+# dispatch): `weave`, the rules' drawn form with Bach's walk on it and the woven surface.
+line_engine:         weave
+# The slice whose walk grammar (data/grammars/<slice>/walk_free.yaml: the free moves and the
+# applied-dominant shares) the harmonic walk follows -- the cello's own.
+walk_grammar:        cello_prelude
 consort:             cello_solo
 # How many consecutive FIGURE WINDOWS the line holds its principal figure -- THE OPERATOR'S DIAL
 # (#0513, ruling 2026-09-21: "leave the hold length as a dial", lengthen it if the piece still sounds
@@ -38,11 +49,12 @@ figure_hold_windows: 6
 # One staff. The clef is chosen from the line's own register, so a cello line reads in bass clef.
 engrave_solo:        true
 
-# Bach's three are 42, 63 and 88 bars; the model file's own length decides a piece (S8.2), so this
+# The drawn form archetype's own phases decide a piece's length (their sum, rules layer S9.3), so this
 # is the scope band the rest of the resolver needs, not the piece length.
 scope:               medium
-# The composing metre: the models are 4/4 (1007) and 3/4 (1009). Declared because every genre must;
-# the DRAWN MODEL's metre governs (`pinned_metre`, S8.10), so this value is never composed in on its own.
+# Declared because every genre must; the SYNTHESISED metre governs (`pinned_metre` ->
+# `solo_line_synth.synthesized_plan`, drawn from the metres the form rules attest, rules layer S12.1),
+# so this value is never composed in on its own.
 metre:               [4, 4]
 # Zaertlichkeit (tenderness): the calm, tender broken-chord flow of the G major prelude.
 default_affect:      Zaertlichkeit

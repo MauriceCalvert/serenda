@@ -23,26 +23,27 @@ from composition_model.solo_line_walk import backward, walk_roots
 from composition_model.solo_line_walk_grammar import load_walk_grammar
 from composition_model.solo_line_walk_rules import NUMERALS, bar_rules, token
 from planner.harmonic_planner import plan_harmonic_grid
-from tests.solo_line_fixtures import CASES, DRAWS, MODELS, plan_of, wilson
+from tests.solo_line_fixtures import CASES, DRAWS, WALK_GRAMMAR, plan_of, wilson
 from theory.harmony_scale import parse_key
 
-_TABLE = Path(__file__).resolve().parents[1] / "data" / "grammars" / MODELS / "walk_free.yaml"
+_TABLE = Path(__file__).resolve().parents[1] / "data" / "grammars" / WALK_GRAMMAR / "walk_free.yaml"
 
 
 @functools.lru_cache(maxsize=None)
 def _draws(bwv: str, home_key: str):
     """The bar rules, and per draw: the walk as degrees, its roots, and the applied dominants drawn after it."""
     plan = plan_of(bwv, home_key)
-    rules = bar_rules(plan=plan)
-    grammar = load_walk_grammar(slice_name=MODELS)
+    rules = bar_rules(plan=plan, admits={}, guarded=frozenset())
+    grammar = load_walk_grammar(slice_name=WALK_GRAMMAR)
     beta = backward(rules=rules, grammar=grammar)
-    shares = load_applied(slice_name=MODELS)
+    shares = load_applied(slice_name=WALK_GRAMMAR)
     out = []
     for seed in range(DRAWS):
         rng = random.Random(seed)
         roots = walk_roots(rules=rules, grammar=grammar, beta=beta, rng=rng)
         walk = tuple(NUMERALS.index(token(root=r, key=rules[i].key)) + 1 for i, r in enumerate(roots))
-        out.append((walk, tuple(roots), applied_dominants(plan=plan, walk=walk, shares=shares, rng=rng)))
+        out.append((walk, tuple(roots), applied_dominants(plan=plan, walk=walk, shares=shares, rng=rng,
+                                                          plain=frozenset())))
     return rules, out
 
 
@@ -85,7 +86,7 @@ def check_the_applied_shares_sit_inside_bachs_bands(bwv: str, home_key: str) -> 
 
 def check_a_degree_bach_never_applied_is_never_applied() -> None:
     """Bach's major-key vii before a falling fifth is never applied (0 of 2), so no draw makes one."""
-    assert load_applied(slice_name=MODELS)["major"]["VII"] == 0.0
+    assert load_applied(slice_name=WALK_GRAMMAR)["major"]["VII"] == 0.0
     for bwv, home_key in CASES:
         rules, draws = _draws(bwv, home_key)
         for walk, _roots, applied in draws:

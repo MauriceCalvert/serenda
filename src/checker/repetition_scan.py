@@ -20,8 +20,11 @@ _MIN_LOOP_COPIES: int = 3
 _MIN_PERIOD_EVENTS: int = 2
 # The repeating cell must contain at least this many DISTINCT pitches to read as
 # a melodic rut rather than an idiomatic oscillation. A pedal (1 distinct), a
-# tremolo or bariolage (2 alternating pitches, e.g. BWV 1006 Preludio), a turn
-# figure (3) are perpetual-motion idioms, not the "repetitive" complaint; the
+# tremolo or bariolage (2 alternating pitches), a turn figure (3) are perpetual-
+# motion idioms, not the "repetitive" complaint -- for this WARNING floor. The
+# HARD floor below drops it, so there BWV 1006/1's bariolage over the open E5
+# (bars 16-28) IS a literal loop, and it is spared by P1 instead, the open-string
+# pedal of an unaccompanied bowed line (`checker.repetition_pedal`, D019); the
 # operator's flagged loops are 14-event cells of ~9 distinct pitches. This is
 # also what keeps a broken-chord prelude honest: BWV 846 repeats an arpeggio
 # SHAPE over changing harmony, so its pitches change bar to bar and it is never
@@ -41,7 +44,8 @@ _MAX_PERIOD_EVENTS: int = 256
 
 # HARD-fault thresholds (operator ruling 2026-07-11: the same set of notes played
 # IDENTICALLY 3+ times in a row is a hard fault, not merely a warning). A pedal is
-# still exempt (period 1, handled by _MIN_PERIOD_EVENTS), but the idiom-sparing floors
+# still exempt (period 1, handled by _MIN_PERIOD_EVENTS), and an open-string pedal
+# bariolage by P1 downstream (`checker.repetition._voice_loops`), but the idiom-sparing floors
 # the WARNING gate uses are dropped: a "set of notes" is >= 2 distinct pitches, of any
 # length. A broken-chord prelude is still spared because over CHANGING harmony its
 # pitches change bar to bar (never a LITERAL loop); only a literally identical repeat

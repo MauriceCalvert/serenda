@@ -8,6 +8,9 @@ on a stopped one), never more than three (0 of 2283), and a run of two is a SEAM
 The discriminator the fixtures turn on is the STRING, not the length: `_OPEN` is the cello's own
 open-string map as `data/instruments/cello.yaml` declares it, and the same three-run passes on 57
 and fails on 55.
+
+The law reads the NOTES, chords intact (V1 step 3, `violin_prelude.md` S11.8): BWV 1008/1 bars 59-62,
+four chords over the stopped A2, is Bach's and passes; the same A2s sounded as single notes fail.
 """
 from fractions import Fraction
 
@@ -18,6 +21,7 @@ from checker.piece_checker_repeat_runs import check_repeat_runs as _repeat_law
 from checker.piece_checker_repeat_runs import repeat_runs
 from common.constants import PIECE_ERROR_KINDS, PIECE_FAULT_KINDS, PIECE_WARNING_KINDS
 from common.domain import Note
+from tests import repetition_pedal_fixtures as fx
 
 _METRE: tuple[int, int] = (4, 4)      # beat_length 1/4; a beat holds four sixteenths
 _SIXTEENTH: Fraction = Fraction(1, 16)
@@ -34,8 +38,8 @@ def _line(*, pitches: list[int], start: Fraction = Fraction(0)) -> list[Note]:
 
 def _faults(*, pitches: list[int], start: Fraction = Fraction(0),
             opens: frozenset[int] = _OPEN) -> list:
-    return _repeat_law(by_voice={0: _line(pitches=pitches, start=start)}, metre=_METRE,
-                             open_strings={0: opens})
+    return _repeat_law(notes=_line(pitches=pitches, start=start), metre=_METRE,
+                       open_strings={0: opens})
 
 
 def _kinds(faults: list) -> list[str]:
@@ -107,8 +111,8 @@ def check_a_body_with_no_open_strings_is_silent(opens) -> None:
     """MUST NOT REJECT: a keyboard or a wind has no open string, so the law does not reach it --
     silent, never exempt. `None` is the partial fixture that was told nothing at all."""
     strings = None if opens is None else {0: opens}
-    assert _repeat_law(by_voice={0: _line(pitches=[_G3] * 5)}, metre=_METRE,
-                             open_strings=strings) == []
+    assert _repeat_law(notes=_line(pitches=[_G3] * 5), metre=_METRE,
+                       open_strings=strings) == []
 
 
 def check_an_accompanied_bowed_line_is_out_of_scope() -> None:
@@ -116,8 +120,33 @@ def check_an_accompanied_bowed_line_is_out_of_scope() -> None:
     note freely and nothing has measured that, so a second voice puts the piece outside it."""
     other = [Note(pitch=48, onset=Fraction(0), duration=Fraction(1, 4), voice=1, degree=1,
                   local_key="C", ornament=None)]
-    assert _repeat_law(by_voice={0: _line(pitches=[_G3] * 5), 1: other}, metre=_METRE,
-                             open_strings={0: _OPEN, 1: _OPEN}) == []
+    assert _repeat_law(notes=_line(pitches=[_G3] * 5) + other, metre=_METRE,
+                       open_strings={0: _OPEN, 1: _OPEN}) == []
+
+
+_CHORDS_OVER_A2 = fx.passage(text=fx.BWV1008_1_BARS_57_62, metre=fx.THREE_FOUR)
+
+
+def _dead(notes: list[Note]) -> list[int]:
+    """The 1-based bars `check_piece` reports a `dead_repeat` in, on the cello's own strings."""
+    return [int(f.onset // Fraction(3, 4)) + 1
+            for f in _check_piece(notes=notes, metre=fx.THREE_FOUR, voice_ranges={0: (36, 76)},
+                                  open_strings={0: _OPEN})
+            if f.kind == "dead_repeat"]
+
+
+def check_chords_over_a_stopped_pitch_are_not_a_run() -> None:
+    """MUST NOT REJECT: BWV 1008/1 bars 59-62 are four chords whose lowest member is the stopped A2. Each
+    onset sounds a chord, so no run exists -- read as the voice's chord HEADS it was a stopped four-run."""
+    assert _dead(_CHORDS_OVER_A2) == []
+
+
+def check_the_same_a2s_as_single_notes_are_a_dead_repeat() -> None:
+    """MUST REJECT, the twin above: three single stopped A2s, no chord over them, are the dead repeat."""
+    singles = [note for note in _CHORDS_OVER_A2
+               if note.onset < Fraction(3, 2) or note.pitch == min(
+                   other.pitch for other in _CHORDS_OVER_A2 if other.onset == note.onset)]
+    assert _dead(singles[:-1]) == [3], f"three single stopped A2s must fail, got {_dead(singles[:-1])}"
 
 
 def check_the_driver_tiers_the_two_kinds_apart() -> None:

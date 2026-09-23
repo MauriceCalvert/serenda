@@ -19,16 +19,20 @@ doubt (CLAUDE.md coding rules).
   entry point that selects everything below.
 - `taxonomy/` — the legality matrix (which Forms/Idioms each occasion admits) and the suite
   sets.
-- `models/` — model ARCHITECTURES, one file per model piece, grouped in a directory a genre
-  names with `plan_models:` (the same slice name picks its promoted grammar under `grammars/`). A
-  Form that follows a model draws one per piece and keeps its bar count, phases, key itinerary,
-  pedals and close (`cello_prelude/`, the solo-line Form).
+- `models/` — model files, one per model piece, grouped in a directory a genre names with
+  `plan_models:` (the same slice name picks its promoted grammar under `grammars/`). **No piece
+  follows a model any more** (R10 retired ruling R4, `docs/Tier3_Design/cello_prelude_rules_layer.md`
+  S12.1): the solo line's `weave` engine takes its metre, key itinerary, length, phases, pedals, apex
+  and close from the promoted RULES, and reads a model file only for its SURFACE tables (`bass`,
+  `top`, `clock`, `figure`, `weave`, the final chord's intervals, `block_tile_end`) -- the one file in
+  the piece's own metre, chosen, not drawn (`cello_prelude/`: BWV 1007 in 4/4, BWV 1009 in 3/4).
 
 ### The grammar (how a body is built)
 
 - `grammars/` — the **live** (promoted) grammars composition reads: the device-schedule stacks
   and cell vocabularies (`device_schedule/`), the solo cello prelude's walk / bass / line / style
-  grammar (`cello_prelude/`, the slice a genre's `plan_models:` names), and the shared
+  grammar (`cello_prelude/`, the slice a genre's `plan_models:` names; its walk grammar is the slice
+  the genre's `walk_grammar:` names, the same one for the cello), and the shared
   length/close-shape data.
 - `mined/` — the analysis pipeline's output, one folder per corpus **slice**: the mined
   device-schedule grammar, figure recipes, and cell vocabulary a slice speaks, plus the digests

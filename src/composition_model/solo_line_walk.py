@@ -11,14 +11,23 @@ every way of finishing the piece that honours every rule after it; the forward d
 chord in proportion to its grammar weight times that weight. So every anchor holds on every draw, and the
 free bars follow the grammar exactly as far as the anchors let them -- never a draw that is patched, never
 a retry. A state is the root, whether the region's V->I has sounded, the last link's class and how long its
-run is (a hold is no link: it keeps both). A weight is rescaled bar by bar; only its ratios matter.
+run is (a hold is no link: it keeps both), and whether the bar was entered by a hold into a GUARDED bar
+(`held`): a second such hold is refused, so no guarded passage sounds one root three bars running. A move
+clears `held`. Where nothing is guarded it is never set, and every held state weighs exactly what its
+unheld twin does -- so a plan with no guard (the cello's) draws what it drew before the flag existed. A
+weight is rescaled bar by bar; only its ratios matter.
+
+A line engine may condition the walk further: `admits` narrows the bars it names to the roots its surface
+can stand on, and `guarded` names the bars the guard watches (`solo_line_walk_rules`). The weave passes
+neither.
 """
 from __future__ import annotations
 
 import functools
+from collections.abc import Mapping
 from itertools import product
 
-from common.domain import ModelPlan
+from common.domain import WalkPlan
 from composition_model.solo_line_draw import pick
 from composition_model.solo_line_walk_grammar import WalkGrammar
 from composition_model.solo_line_walk_rules import HOLD, NUMERALS, BarRule, bar_rules, token
@@ -30,12 +39,14 @@ _RUN_PAST = 3           # a run is only ever compared with the cap, so every len
 _CLASSES: tuple[str | None, ...] = (None,) + LINK_CLASSES + (TRITONE,)
 _DOMINANT, _TONIC = "V", "I"
 
-State = tuple[int, bool, "str | None", int]
+State = tuple[int, bool, "str | None", int, bool]     # root, heard, last class, run, held
 
 
-def draw_walk(*, plan: ModelPlan, grammar: WalkGrammar, rng: RngSource) -> tuple[int, ...]:
-    """One degree (1-7) per bar, each in its own bar's key: the piece's harmonic walk."""
-    rules = bar_rules(plan=plan)
+def draw_walk(*, plan: WalkPlan, grammar: WalkGrammar, rng: RngSource, admits: Mapping[int, frozenset[int]],
+              guarded: frozenset[int]) -> tuple[int, ...]:
+    """One degree (1-7) per bar, each in its own bar's key: the piece's harmonic walk, under a line engine's
+    own `admits` and `guarded` (1-based bars; `bar_rules`)."""
+    rules = bar_rules(plan=plan, admits=admits, guarded=guarded)
     roots = walk_roots(rules=rules, grammar=grammar, beta=backward(rules=rules, grammar=grammar), rng=rng)
     return tuple(NUMERALS.index(token(root=root, key=rule.key)) + 1 for root, rule in zip(roots, rules))
 
@@ -43,7 +54,7 @@ def draw_walk(*, plan: ModelPlan, grammar: WalkGrammar, rng: RngSource) -> tuple
 def walk_roots(*, rules: tuple[BarRule, ...], grammar: WalkGrammar, beta: list[dict[State, float]],
                rng: RngSource) -> list[int]:
     """One root (pitch class) per bar, drawn forward through the backward weights `beta`."""
-    start: State = (rules[0].roots[0], False, None, 0)
+    start: State = (rules[0].roots[0], False, None, 0, False)
     assert start in beta[0], (
         f"no walk honours every anchor and device from bar 1 -- the architecture cannot be realised "
         f"with this grammar. {_dead(rules=rules, beta=beta)}")
@@ -73,7 +84,8 @@ def _dead(*, rules: tuple[BarRule, ...], beta: list[dict[State, float]]) -> str:
             f"its link out is {rule.link!r} and it refuses {sorted(rule.refused)}"
             + (", it is a key region's LAST bar so that region's own V->I must have sounded by it"
                if rule.closes else "")
-            + (", and it lies inside a harmonic device" if rule.in_device else "")
+            + (", it lies inside a harmonic device" if rule.in_device else "")
+            + (", and it is guarded: no second consecutive hold enters it" if rule.guard else "")
             + f". The key regions open at bars {_region_firsts(rules)}.")
 
 
@@ -109,7 +121,7 @@ def _choose(*, rules: tuple[BarRule, ...], grammar: WalkGrammar, beta: list[dict
 
 
 def _states(rule: BarRule) -> list[State]:
-    return list(product(rule.roots, (False, True), _CLASSES, range(_RUN_PAST + 1)))
+    return list(product(rule.roots, (False, True), _CLASSES, range(_RUN_PAST + 1), (False, True)))
 
 
 def _alive(rule: BarRule, state: State) -> bool:
@@ -131,14 +143,16 @@ def step(*, rule: BarRule, following: BarRule, grammar: WalkGrammar, state: Stat
          root: int) -> tuple[float, State] | None:
     """The weight and the next state of moving from `state` at one bar to `root` at the next, or None
     when a rule forbids it. Read the leaving chord in its key and the arriving one in its own, as the
-    mined table counts a move across a region seam."""
-    here, heard, last, run = state
+    mined table counts a move across a region seam. A hold into a guarded bar sets `held`; a second one
+    while it is set is refused (the guard), and a move clears it."""
+    here, heard, last, run, held = state
     heard = heard and following.region == rule.region
     mode, leaving = rule.key[1], _token(here, rule.key)
     if root == here:
         free = rule.link is None and HOLD not in rule.refused
         weight = grammar.hold(mode, leaving) if free else float(rule.link == HOLD)
-        return (weight, (root, heard, last, run)) if weight > 0 else None
+        return (weight, (root, heard, last, run, following.guard)) if (
+            weight > 0 and not (held and following.guard)) else None
     cls = _link(here, rule.key, root, following.key)
     forced = rule.link is not None
     if (rule.link == HOLD or (forced and cls != rule.link)) or (not forced and cls in rule.refused):
@@ -149,7 +163,7 @@ def step(*, rule: BarRule, following: BarRule, grammar: WalkGrammar, state: Stat
     arriving = _token(root, following.key)
     weight = 1.0 if forced else (1.0 - grammar.hold(mode, leaving)) * grammar.move(mode, leaving, arriving)
     cadence = leaving == _DOMINANT and arriving == _TONIC and following.region == rule.region
-    return (weight, (root, heard or cadence, cls, run)) if weight > 0 else None
+    return (weight, (root, heard or cadence, cls, run, False)) if weight > 0 else None
 
 
 @functools.lru_cache(maxsize=None)

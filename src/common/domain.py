@@ -86,6 +86,7 @@ from common.domain_model_parts import (
     PlanRegion,
 )
 from common.domain_model_plan import ModelPlan
+from common.domain_walk_plan import WalkPlan
 from common.domain_archetype import Archetype, ArchetypeLayout, ArchetypePhase
 from common.domain_form_rules import FormMode, FormRules
 from common.domain_synth import SynthForm, SynthPedal, SynthPlan

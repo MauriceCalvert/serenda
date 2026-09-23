@@ -11,16 +11,21 @@ seed that repeats its walk repeats its colour.
 The result is the planner's own representation, `plan_harmonic_grid(secondaries=...)`: bar -> (the key whose
 dominant the bar is, its numeral). The seventh is not planned here -- on I (V7/IV) it is the whole of the
 difference, and it is the line's to sound (S4).
+
+A line engine may pass bars to keep PLAIN (`plain`, 1-based): such a bar never becomes an applied dominant
+and is passed over BEFORE its coin is drawn, so it spends nothing of the stream. An engine passes the bars
+its own surface cannot carry an applied chord on (the violin design would pass every bar but its departure's,
+`docs/Tier3_Design/violin_prelude.md` S11.2, S11.4; no engine passing any is built yet). The weave passes
+none, so the cello's draw is the one described above.
 """
 from __future__ import annotations
 
 from common.constants import PITCH_CLASS_NAMES, PITCH_CLASS_NAMES_FLAT
-from common.domain import ModelPlan
+from common.domain import WalkPlan
 from composition_model.solo_line_slice import read_grammar
-from composition_model.solo_line_walk_anchors import NUMERALS, natural_scale
+from composition_model.solo_line_walk_anchors import NUMERALS, bar_keys, natural_scale
 from planner.key_journey_resolver import SHARP_KEYS
 from rng import RngSource
-from theory.harmony_scale import parse_key
 
 _TABLE = "walk_free.yaml"
 _PERFECT_FALLING_FIFTH = 5          # semitones UP to the next root: a perfect fifth below
@@ -50,11 +55,14 @@ def load_applied(*, slice_name: str) -> dict[str, dict[str, float]]:
     return parse_applied(read_grammar(slice_name=slice_name, name=_TABLE)["applied"]["counts"]["value"])
 
 
-def applied_dominants(*, plan: ModelPlan, walk: tuple[int, ...], shares: dict[str, dict[str, float]],
-                      rng: RngSource) -> dict[int, tuple[str, str]]:
-    """Bar -> (the key whose dominant it is, its numeral), for every bar the draw makes an applied dominant."""
-    keys = [parse_key(next(r.key for r in plan.regions if r.first_bar <= b <= r.last_bar))
-            for b in range(1, plan.bars + 1)]
+def applied_dominants(*, plan: WalkPlan, walk: tuple[int, ...], shares: dict[str, dict[str, float]],
+                      rng: RngSource, plain: frozenset[int]) -> dict[int, tuple[str, str]]:
+    """Bar -> (the key whose dominant it is, its numeral), for every bar the draw makes an applied dominant.
+    A bar in `plain` (1-based) is never one and draws no coin."""
+    assert all(type(bar) is int and 1 <= bar <= plan.bars for bar in plain), (
+        f"{plan.model}: `plain` names bars {sorted(plain)}, but the piece's bars are 1-{plan.bars}; "
+        f"key it by 1-based bar")
+    keys, _regions = bar_keys(plan=plan)
     roots = [natural_scale(key)[step - 1] for key, step in zip(keys, walk)]
     out: dict[int, tuple[str, str]] = {}
     for bar in range(1, plan.bars):
@@ -64,7 +72,7 @@ def applied_dominants(*, plan: ModelPlan, walk: tuple[int, ...], shares: dict[st
         leaving = NUMERALS[walk[bar - 1] - 1]
         # A key's own V is major wherever it resolves (the planner forces it), even in minor.
         target = _MAJOR if NUMERALS[walk[bar] - 1] == _KEY_DOMINANT else _triad(there, arriving)
-        if leaving == _KEY_DOMINANT or target is None:
+        if leaving == _KEY_DOMINANT or target is None or bar in plain:
             continue
         if rng.random() >= shares[keys[bar - 1][1]].get(leaving, 0.0):
             continue

@@ -10,15 +10,23 @@ re-reads Bach's own downbeat roots through them:
   * every bar of a static pedal, and the dominant block's first bar: V;
   * the first bar of a pedal run whose harmony changes: a root whose triad holds the pedal;
   * a region's first bar: a PIVOT, a root diatonic in the key it leaves as well as the key it enters;
-  * the arch's pedal block and close: only the degrees the model's own block and close use.
+  * the arch's pedal block and close: only the degrees the model's own block and close use;
+  * every bar a LINE ENGINE conditions (`admits`, 1-based): only the roots its own surface can stand on
+    there (the violin design would pass its pin and `fall` bars, `docs/Tier3_Design/violin_prelude.md`
+    S11.4; no engine passing any is built yet). The weave conditions none, so the cello's anchors are the
+    ones above.
 
 Each anchor narrows a bar's roots on its own, so two that disagree leave none and the plan refuses rather than
-one silently overruling the other.
+one silently overruling the other. The computation is `admitted_roots`, which returns a bar left with NONE as
+an empty set -- so a line engine's placement search can skip a combination that cannot walk -- and the
+refusal is `admitted`, the one `bar_rules` calls: one copy of the anchors, two readers (A007).
 """
 from __future__ import annotations
 
-from common.domain import ModelPlan
-from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_SCALE_ST
+from collections.abc import Mapping
+
+from common.domain import WalkPlan
+from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_SCALE_ST, parse_key
 
 NUMERALS: tuple[str, ...] = ("I", "II", "III", "IV", "V", "VI", "VII")
 _TONIC = 1
@@ -38,17 +46,38 @@ def token(*, root: int, key: tuple[int, str]) -> str | None:
     return NUMERALS[scale.index(root)] if root in scale else None
 
 
-def admitted(*, plan: ModelPlan, keys: list[tuple[int, str]], regions: list[int]) -> list[tuple[int, ...]]:
-    """The roots every bar admits, in bar order (index 0 is bar 1)."""
+def bar_keys(*, plan: WalkPlan) -> tuple[list[tuple[int, str]], list[int]]:
+    """Per bar in order (index 0 is bar 1): its key, parsed, and the index of the key region it lies in."""
+    regions = [next(i for i, r in enumerate(plan.regions) if r.first_bar <= bar <= r.last_bar)
+               for bar in range(1, plan.bars + 1)]
+    return [parse_key(plan.regions[i].key) for i in regions], regions
+
+
+def admitted_roots(*, plan: WalkPlan, keys: list[tuple[int, str]], regions: list[int],
+                   admits: Mapping[int, frozenset[int]]) -> list[frozenset[int]]:
+    """The roots every bar admits, in bar order (index 0 is bar 1) -- EMPTY at a bar whose anchors contradict
+    each other. It never refuses: a placement search reads an empty bar as a combination that cannot walk."""
+    assert all(type(bar) is int and 1 <= bar <= plan.bars for bar in admits), (
+        f"{plan.model}: `admits` names bars {sorted(admits)}, but the piece's bars are 1-{plan.bars}; "
+        f"key it by 1-based bar")
     close = next(a for a in plan.arch if a.name == _CLOSE)
     out = []
     for bar in range(1, plan.bars + 1):
-        roots = _admitted(plan=plan, bar=bar, keys=keys, cadence=close.first_bar)
+        roots = _admitted(plan=plan, bar=bar, keys=keys, cadence=close.first_bar, admits=admits)
         if bar > 1 and regions[bar - 1] != regions[bar - 2]:
             roots &= set(natural_scale(keys[bar - 2]))
-        assert roots, f"{plan.model}: bar {bar} admits no root in {keys[bar - 1]}; its anchors contradict each other"
-        out.append(tuple(sorted(roots)))
+        out.append(frozenset(roots))
     return out
+
+
+def admitted(*, plan: WalkPlan, keys: list[tuple[int, str]], regions: list[int],
+             admits: Mapping[int, frozenset[int]]) -> list[tuple[int, ...]]:
+    """The roots every bar admits, in bar order (index 0 is bar 1); a bar that admits none refuses."""
+    found = admitted_roots(plan=plan, keys=keys, regions=regions, admits=admits)
+    for bar, roots in enumerate(found, start=1):
+        assert roots, (f"{plan.model}: bar {bar} admits no root in {keys[bar - 1]}; its anchors contradict "
+                       f"each other{' or the roots the line engine admits there' if bar in admits else ''}")
+    return [tuple(sorted(roots)) for roots in found]
 
 
 def tonic_bars(*, bars: int, cadence: int) -> frozenset[int]:
@@ -81,7 +110,8 @@ def pinned_bars(*, arch: tuple, pedals: tuple, block: int, bars: int) -> frozens
     return frozenset(bar for bar in found if 1 <= bar <= bars)
 
 
-def _admitted(*, plan: ModelPlan, bar: int, keys: list[tuple[int, str]], cadence: int) -> set[int]:
+def _admitted(*, plan: WalkPlan, bar: int, keys: list[tuple[int, str]], cadence: int,
+              admits: Mapping[int, frozenset[int]]) -> set[int]:
     key = keys[bar - 1]
     roots = set(natural_scale(key))
     if bar in tonic_bars(bars=plan.bars, cadence=cadence):
@@ -93,7 +123,7 @@ def _admitted(*, plan: ModelPlan, bar: int, keys: list[tuple[int, str]], cadence
     for name, degrees in plan.phase_degrees:
         if any(a.name == name and a.first_bar <= bar <= a.last_bar for a in plan.arch):
             roots = {r for r in roots if token(root=r, key=key) in degrees}
-    return roots
+    return roots & admits[bar] if bar in admits else roots
 
 
 def natural_scale(key: tuple[int, str]) -> list[int]:

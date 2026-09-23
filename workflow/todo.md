@@ -656,7 +656,8 @@ is the other reason not to repeat it idly.
 
 **`tests/solo_line_line_test.py` — 11 failures, and they are CORRECT.** It gates the CELL path
 (`draw_line`, `solo_line_cell_chain`), which has exactly one caller in the repository: that test
-file. `solo_line.py` composes with `draw_weave`, so **no composed note is affected**. Five of its
+file. The solo line composes on the `weave` line engine (`solo_line_weave_engine.py`), which draws its
+surface with `draw_weave`, so **no composed note is affected**. Five of its
 checks were previously green over a population of ZERO and three died of a `ZeroDivisionError`
 while shipping none of the input they reject; the failures are that being fixed, not broken. It
 cannot go green without build item S5 of `cello_prelude_rules_layer.md`. See #0492.

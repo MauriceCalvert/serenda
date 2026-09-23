@@ -26,11 +26,7 @@ from common.domain import BassAnchor, ModelPlan, PlanBass, PlanDevice
 from composition_model.solo_line_bass import bar_chord, draw_bass, draw_pitches
 from composition_model.solo_line_bass_grammar import BassGrammar, load_bass_grammar, model_bass, parse_bass_grammar
 from composition_model.solo_line_bass_rules import Segment, segments
-from composition_model.solo_line_plan import walk_grid
-from composition_model.solo_line_quality import applied_dominants, load_applied
 from composition_model.solo_line_slice import read_grammar
-from composition_model.solo_line_walk import draw_walk
-from composition_model.solo_line_walk_grammar import load_walk_grammar
 from tests.solo_line_fixtures import CASES, DRAWS, MODELS, drawn_grid, plan_of, wilson
 from theory.harmony_scale import parse_key
 from theory.metre import bar_length
@@ -90,7 +86,6 @@ def _move(grammar: BassGrammar, leap: int) -> str:
 @pytest.mark.parametrize("bwv, home_key", CASES)
 def check_every_draw_keeps_every_rule(bwv: str, home_key: str) -> None:
     plan, grammar, draws = _draws(bwv, home_key)
-    close = _close(plan)
     tonic = parse_key(plan.home_key)[0]
     seat = next(m for m in range(grammar.band[0], grammar.band[1] + 1) if m % _PITCH_CLASSES == tonic)
     for _grid, anchors in draws:

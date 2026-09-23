@@ -228,11 +228,23 @@ class ResolvedBrief:
     # loader). Read from the genre YAML `cadence_vocabulary:` through `brief_slice.slice_name`, which
     # refuses a path. "" alongside `confirm_key_seams` is REFUSED at the draw (L021: no default slice).
     cadence_vocabulary:     str = ""
-    # The corpus slice whose model plans (`data/models/<slice>/`) and promoted grammar
-    # (`data/grammars/<slice>/`) a Form follows, named by the genre YAML's `plan_models:` (M010:
-    # membership is DATA, never a genre name in code). The solo line follows ONE of its models per
-    # piece (cello_prelude.md ruling R4).
+    # The corpus slice a solo line plans from, named by the genre YAML's `plan_models:` (M010:
+    # membership is DATA, never a genre name in code): its promoted grammar (`data/grammars/<slice>/`)
+    # and its model files (`data/models/<slice>/`). No model piece is drawn (R10 retired ruling R4,
+    # cello_prelude_rules_layer.md S12.1): the weave engine draws the form from the promoted rules and
+    # reads a model file only for the surface tables of the piece's own metre.
     plan_models:            str = ""
+    # Which LINE ENGINE plans and draws a solo line (`composition_model.solo_line_engines`: registry
+    # dispatch, A001), named by the genre YAML's `line_engine:` -- `weave` is the cello's. "" = the
+    # genre declares none, which the solo line REFUSES at dispatch, naming the legal set (L021: no
+    # default engine). Read by nothing off the solo line.
+    line_engine:            str = ""
+    # The corpus slice whose promoted WALK grammar (`data/grammars/<slice>/walk_free.yaml`: the free
+    # moves and holds, and the applied-dominant shares) a solo line's harmonic walk follows, named by
+    # the genre YAML's `walk_grammar:`. Its own key because a family can walk on another family's
+    # grammar while its plan is its own (`docs/Tier3_Design/violin_prelude.md` S11.7: the violin design
+    # walks the cello's, PROVISIONAL). "" = none, which the weave engine REFUSES (L021: no default slice).
+    walk_grammar:           str = ""
     # How many consecutive FIGURE WINDOWS a solo line holds its principal figure (#0513, operator
     # ruling 2026-09-21: *"leave the hold length as a dial"*). Bach holds his commonest window shape
     # in stretches of mean 5.3-6.3 windows and covers one window in five with it; a surface that

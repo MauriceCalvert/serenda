@@ -69,7 +69,7 @@ def cross_rep_fault_count(*, notes: list[Note], metre: tuple[int, int]) -> int:
     by_voice: dict[int, list[Note]] = _split_by_voice(notes)
     return (
         len(_check_masked_resolutions(by_voice))
-        + len(_check_literal_repeats(by_voice=by_voice, metre=metre))
+        + len(_check_literal_repeats(by_voice=by_voice, metre=metre, open_strings=None))
     )
 
 

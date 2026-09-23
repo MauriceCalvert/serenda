@@ -23,7 +23,7 @@ from composition_model.solo_line_walk import State, step
 from composition_model.solo_line_walk_grammar import load_walk_grammar
 from composition_model.solo_line_walk_rules import bar_rules
 from planner.key_journey_resolver import resolve_journey
-from tests.solo_line_fixtures import MODELS
+from tests.solo_line_fixtures import MODELS, WALK_GRAMMAR
 
 _CENSUS = Path(__file__).resolve().parents[2] / "data" / "mined" / "cello_preludes" / "census.yaml"
 
@@ -44,7 +44,7 @@ def _bach(bwv: str) -> tuple[object, list[int]]:
 @pytest.mark.parametrize("bwv", ["1007", "1009"])
 def check_every_downbeat_root_is_one_its_bar_admits(bwv: str) -> None:
     plan, roots = _bach(bwv)
-    for bar, (rule, root) in enumerate(zip(bar_rules(plan=plan), roots), start=1):
+    for bar, (rule, root) in enumerate(zip(bar_rules(plan=plan, admits={}, guarded=frozenset()), roots), start=1):
         assert root in rule.roots, f"BWV {bwv} bar {bar}: Bach's root {root} is not among {rule.roots}"
 
 
@@ -52,9 +52,9 @@ def check_every_downbeat_root_is_one_its_bar_admits(bwv: str) -> None:
 def check_bachs_walk_is_a_draw_the_walk_can_make(bwv: str) -> None:
     """Every link allowed, every region closed on its V->I, and positive weight all the way."""
     plan, roots = _bach(bwv)
-    rules = bar_rules(plan=plan)
-    grammar = load_walk_grammar(slice_name=MODELS)
-    state: State = (roots[0], False, None, 0)
+    rules = bar_rules(plan=plan, admits={}, guarded=frozenset())
+    grammar = load_walk_grammar(slice_name=WALK_GRAMMAR)
+    state: State = (roots[0], False, None, 0, False)
     for bar in range(len(rules) - 1):
         stepped = step(rule=rules[bar], following=rules[bar + 1], grammar=grammar, state=state, root=roots[bar + 1])
         assert stepped is not None, (

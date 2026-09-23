@@ -6,11 +6,17 @@ warning. This reuses the loop scanner (checker.repetition in ``hard`` mode) and 
 per-voice loops onto error-kind PieceFaults. A broken-chord prelude over CHANGING harmony
 is spared automatically: its pitches change bar to bar, so it is never a LITERAL loop --
 only a literally identical repeat bites (repetition.py study, 250 real Bach pieces).
+
+An UNACCOMPANIED BOWED line alone (`piece_checker_repeat_runs.bowed_solo`) is judged with
+P1 (`checker.repetition_pedal`, D019): its bariolage over an open-string pedal -- BWV 1006/1
+bars 16-28, 1007/1 bars 31-33 -- is a figure, not a loop. Every other texture is judged
+without it.
 """
 
 from fractions import Fraction
 
 from checker.piece_checker_faults import PieceFault
+from checker.piece_checker_repeat_runs import bowed_solo
 from checker.repetition import find_loops
 from checker.repetition_invariant import (
     _MELODY_ONLY,
@@ -23,13 +29,19 @@ from theory.metre import bar_length
 
 
 def _check_literal_repeats(
+    *,
     by_voice: dict[int, list[Note]],
     metre: tuple[int, int],
+    open_strings: dict[int, frozenset[int]] | None,
 ) -> list[PieceFault]:
     """One `literal_repeat` error per voice run that repeats an identical (pitch,
     duration) cell >= 3 times (hard mode); empty when the surface never literally
-    triples."""
+    triples. `open_strings` is `check_piece`'s: P1 reads the bowed solo's alone, and
+    None (every keyboard caller) exempts nothing."""
     bl: Fraction = bar_length(metre=metre)
+    solo: int | None = bowed_solo(by_voice=by_voice, open_strings=open_strings)
+    exempting: dict[int, frozenset[int]] | None = (
+        None if solo is None or open_strings is None else {solo: open_strings[solo]})
     return [
         PieceFault(
             kind="literal_repeat",
@@ -37,7 +49,8 @@ def _check_literal_repeats(
             voices=(warning.voice,),
             detail=warning.detail,
         )
-        for warning in find_loops(by_voice=by_voice, metre=metre, hard=True)
+        for warning in find_loops(by_voice=by_voice, metre=metre, hard=True,
+                                  open_strings=exempting)
     ]
 
 

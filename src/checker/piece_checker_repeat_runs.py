@@ -24,13 +24,24 @@ already hold: it informs the audition and steers the generator, and never refuse
 something Bach does twice in three preludes. The links INSIDE a licit open-string run are not read
 for the seam: the family's own are its bariolage, which is a figure and not a seam event.
 
-**SCOPE: one voice, bowed.** The population measured is Bach's unaccompanied cello preludes, and the
-law is not extended past it. A repeated note in an ACCOMPANIED bass is a different event -- a pulse
-the other voices move against, and continuo writes it freely -- and nothing here has measured it. So
-this reads a piece of exactly ONE voice whose instrument declares open strings; every other texture
-and every keyboard is silent here, not exempted. The open strings arrive from the instrument's own
-bow geometry (`Instrument.open_strings`, off the YAML actuator's `reach.strings`), never named again
-as a constant: the physical fact lives with the instrument.
+**SCOPE: one voice, bowed.** The population measured is Bach's unaccompanied cello preludes; re-measured
+for the violin prelude (V1 step 3, `docs/Tier3_Design/violin_prelude.md` S11.8) over the violin family
+F3 -- BWV 1006/1, 1005/4, 1001/4, 1002/2, 1002/4, 1003/4, each read as one line on the violin's own
+open strings -- it finds 0 dead repeats, so the law reads any UNACCOMPANIED BOWED line, violin as much
+as cello. It is not extended to an ACCOMPANIED line: a repeated note in an accompanied bass is a
+different event -- a pulse the other voices move against, and continuo writes it freely -- and nothing
+here has measured it. So this reads a piece of exactly ONE voice whose instrument declares open strings
+(`bowed_solo`, which the literal-repeat gate's open-string pedal P1 reads too); every other texture and
+every keyboard is silent here, not exempted. The open strings arrive from the instrument's own bow
+geometry (`Instrument.open_strings`, off the YAML actuator's `reach.strings`), never named again as a
+constant: the physical fact lives with the instrument.
+
+**It reads the NOTES, chords intact** (`check_repeat_runs` groups each voice itself). A co-onset chord is
+a sonority, not a restatement, so it breaks the run it would join (`repeat_runs`); the voice LINES
+`check_piece` builds keep only a chord's lowest member, and read that way BWV 1008/1 bars 59-62 -- four
+chords over the stopped A2 -- was a four-run on a stopped pitch, a false error. With the chords intact
+it passes, three single stopped A2s still fail, and the cello control's `dead_repeat` goes 12 -> 10
+(1008/1 bar 59, 1012/1 bar 30).
 
 The generator half of the same law is `composition_model.solo_line_weave_deal` -- no slot of a figure
 window sounds the seat the slot before it sounded -- which satisfies every clause by construction and
@@ -42,6 +53,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from checker.piece_checker_faults import PieceFault
+from checker.repetition import notes_by_voice
 from common.domain import Note
 from theory.metre import beat_length
 
@@ -87,10 +99,15 @@ def _onsets(*, notes: list[Note]) -> list[tuple[Fraction, tuple[int, ...]]]:
     return [(onset, tuple(found[onset])) for onset in sorted(found)]
 
 
-def check_repeat_runs(*, by_voice: dict[int, list[Note]], metre: tuple[int, int],
+def check_repeat_runs(*, notes: list[Note], metre: tuple[int, int],
                       open_strings: dict[int, frozenset[int]] | None) -> list[PieceFault]:
-    """The repeat-run law over an unaccompanied bowed line; empty for every other texture."""
-    voice = _bowed_solo(by_voice=by_voice, open_strings=open_strings)
+    """The repeat-run law over an unaccompanied bowed line; empty for every other texture.
+
+    `notes` is the piece's every note, chord members included; the voices are grouped here, by the
+    repetition gate's own grouping (`checker.repetition.notes_by_voice`), so a chord reaches
+    `repeat_runs` whole and breaks a run (module docstring)."""
+    by_voice: dict[int, list[Note]] = notes_by_voice(notes=notes)
+    voice = bowed_solo(by_voice=by_voice, open_strings=open_strings)
     if voice is None:
         return []
     assert open_strings is not None, "a bowed solo voice was found, so its open strings were given"
@@ -100,9 +117,10 @@ def check_repeat_runs(*, by_voice: dict[int, list[Note]], metre: tuple[int, int]
             if one is not None]
 
 
-def _bowed_solo(*, by_voice: dict[int, list[Note]],
-                open_strings: dict[int, frozenset[int]] | None) -> int | None:
-    """The one voice this law reads: a piece of a single voice, on a body that has open strings."""
+def bowed_solo(*, by_voice: dict[int, list[Note]],
+               open_strings: dict[int, frozenset[int]] | None) -> int | None:
+    """The one voice this law -- and the literal-repeat gate's P1 -- reads: a piece of a single voice,
+    on a body that has open strings. None for every other texture."""
     if open_strings is None or len(by_voice) != 1:
         return None
     voice = next(iter(by_voice))

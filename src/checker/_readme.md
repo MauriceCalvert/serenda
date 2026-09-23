@@ -26,8 +26,11 @@ check that has never rejected anything is visibly untested.
   BWV 1007/1008/1009, against 0 of 2283 onsets on a stopped pitch), never more than
   three (0 of 2283), and a run of two is a SEAM event (11 of 13). The first two are the
   `dead_repeat` ERROR, the third the `unseated_repeat` WARNING. Scoped to a piece of ONE
-  voice whose body declares open strings: continuo repeats a bass note freely and
-  nothing has measured that, so every other texture is SILENT here, not exempted),
+  voice whose body declares open strings (`bowed_solo`; re-measured on the violin family
+  F3: 0 dead repeats): continuo repeats a bass note freely and nothing has measured that,
+  so every other texture is SILENT here, not exempted. It reads the NOTES with every chord
+  intact, so a chord breaks a run -- BWV 1008/1 bars 59-62, four chords over a stopped A2,
+  passes),
   `piece_checker_final.py` (#0399: the piece's LAST sonority -- every pitch sounding across
   the latest onset must be a unison/octave, third or fifth above the lowest of them.
   No rule judged the last chord, so a sarabande ended on a bare fourth with 0 errors and
@@ -42,6 +45,11 @@ check that has never rejected anything is visibly untested.
 - `repetition.py`, `repetition_scan.py` — the repetition gate: warn before an audition when a
   piece collapses into a literal loop. An identical note-set recurring three or more times is
   an error, not a texture; pedals are exempt.
+- `repetition_pedal.py` — P1 (D019, violin_prelude.md S11.8): in an unaccompanied BOWED line, a
+  literal run that re-strikes an open string on one fixed onset of every beat, over a chain of
+  at least `_MIN_LOOP_BARS` whole bars, and holds fewer than two whole bars itself, is Bach's
+  bariolage (BWV 1006/1 bars 16-28, 1007/1 bars 31-33), not a loop. Judged per run inside
+  `repetition._voice_loops`, before the union; the piece checker scopes it to `bowed_solo`.
 - `note_stream_reader.py` — reads a `.note` file (corpus samples or engine output) into
   per-voice rows; the canon metrics and `tools/canon_measure.py` read through it.
 - *Retired 2026-09-15:* the plagiarism gate (`interval_ngram.py`, `figuration_whitelist.py`,

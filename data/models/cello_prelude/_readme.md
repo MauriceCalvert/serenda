@@ -1,9 +1,21 @@
 # models / cello_prelude
 
-**One file per Bach prelude, holding that prelude's ARCHITECTURE.** A cello-prelude composition
-draws ONE model and follows it in a new key (operator ruling **R4**, `docs/Tier3_Design/cello_prelude.md`
-S6): its bar count, its phase order and proportions, its key itinerary, its pedal runs, its climb
-and its close. What varies between two pieces on the same model is the key, the figure material
+**What composition reads here today: the SURFACE tables only.** R10 retired ruling R4 below
+(`docs/Tier3_Design/cello_prelude_rules_layer.md` S12.1): no piece draws or follows a model. The
+`weave` engine takes the metre and key itinerary from the promoted form rules
+(`solo_line_synth.synthesized_plan`), the length and phases from a drawn form archetype
+(`solo_line_rules_draw.drawn_form`), and the regions, pedals, apex, close and devices from
+`solo_line_rules_plan`; from a model file it reads only `bass`, `top`, `clock`, `figure`, `weave`, the
+final chord's intervals and `block_tile_end`, and only from the ONE file in the piece's own metre,
+chosen, not drawn (`solo_line_rules_draw._surface`, rules layer S6.4) -- `bwv1007.yaml` for 4/4,
+`bwv1009.yaml` for 3/4. So a minor piece is reachable (rules layer S12.6) and reads a major model's
+surface tables. `solo_line_plan.drawn_model` / `model_plan`, the R4 draw below, are called only by
+tests. The rest of this file describes the files as R4 made them.
+
+**One file per Bach prelude, holding that prelude's ARCHITECTURE.** Under ruling **R4**
+(`docs/Tier3_Design/cello_prelude.md` S6, retired by R10 as above) a cello-prelude composition drew ONE
+model and followed it in a new key: its bar count, its phase order and proportions, its key itinerary,
+its pedal runs, its climb and its close. What varies between two pieces on the same model is the key, the figure material
 and the harmonic detail inside each phase — never the architecture, and the devices of two models
 are never recombined. With n = 3 preludes and one instance of each device per prelude, there is no
 evidence that a mixed architecture works.

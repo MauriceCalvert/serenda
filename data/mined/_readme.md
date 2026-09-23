@@ -221,5 +221,23 @@ So `cello_preludes/` and every `nvoice/` topic read STALE against today's DB whi
 are in fact correct. **Do not re-mine them on stamp evidence alone** — that would spend the
 N-voice workstream's corpus half to change nothing.
 
+**`cello_preludes/checker_calibration.yaml` IS owed a re-mine, and the cello campaign owns it** —
+not on stamp evidence: it is stale against the CHECKER (violin V1 decision (i), 2026-09-23, under the
+operator's delegation; `docs/Tier3_Design/violin_prelude.md` §11.8 and §11.13, `cello_prelude.md`
+S8.6). It predates #0491 (`dead_repeat`, `unseated_repeat`), W4 (`beat_octaves`, the vocabulary
+partition), `final_sonority` and P1 (`checker/repetition_pedal.py`), so it still records 1007/1 bar 31
+and 1009/1 bar 45 as `literal_repeat` errors that the checker no longer reports. Its tool
+(`tools/mine_cello_prelude_checkcal.py`) refuses today, because `chains.yaml` and `arc.yaml` carry the
+2026-09-17 stamp, and re-mining those two moves the cello's notes: their leaves are promoted verbatim
+into `data/grammars/cello_prelude/` (R7), which composition reads, so it is an ear-gated change. The
+Stage-0 source swap (`violin_prelude.md` §5.7) changes the cello sources from 2 actuators to 1, so
+**re-mine the whole `cello_preludes/` chain once, after the swap, and then the calibration**. The tool
+already passes the cello's open strings to the checker, so that re-mine carries P1. The chain is
+already MIXED: `strands.yaml` was re-mined on the 2026-09-21 DB at `df2703ed4` (#0491's band
+re-derivation) while the promoted grammar stays on the 2026-09-17 stamp, so
+`tests/analysis/cello_prelude_grammar_test.py::check_every_cited_mine_carries_the_promoted_corpus_stamp`
+is red on the violin worktree's base `0b44d4f20` and on master (measured 2026-09-23, both trees'
+`cello_preludes/` and grammar identical); the same whole-chain re-mine and re-promotion closes it.
+
 Earlier wording here said "all five are stamped against the 2026-08-03 corpus", then "four
 slices ... 2026-09-17"; the 2026-09-18 and 2026-09-21 re-mines are what made each false in turn.

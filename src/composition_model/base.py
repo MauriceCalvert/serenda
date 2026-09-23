@@ -98,8 +98,9 @@ class PlanSpans:
     # register inversion is the design, not a fault. Empty everywhere else, so the driver's span
     # grid is byte-identical for every other genre.
     crossing_exempt_pairs: tuple[tuple[int, int], ...] = ()
-    # The drawn model piece's architecture (cello_prelude.md S8.10), for a Form that follows one Bach
-    # piece; the planner hands it to `FormalPlan.model_plan` for the render. None for every other Form.
+    # The solo line's architecture (cello_prelude.md S8.10; drawn from the promoted rules since R10,
+    # cello_prelude_rules_layer.md S12.1); the planner hands it to `FormalPlan.model_plan` for the
+    # render. None for every other Form.
     model_plan: ModelPlan | None = None
     # The planned bass anchors, one per bar (cello_prelude.md S8.13), handed to `FormalPlan.bass`. Empty
     # for every Form that plans no bass of its own.

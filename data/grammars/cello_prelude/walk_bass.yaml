@@ -5,7 +5,8 @@
 # leaf of data/mined/cello_preludes/, named by its `source`, and re-derived by
 # tests/analysis/cello_prelude_grammar_test.py. Contract: _readme.md beside this file.
 # The MODEL's own number -- the member its free anchors take -- is promoted into the model files (`bass`),
-# because a piece follows one model (R4). Everything here is the census's statistic 8, one anchor per bar.
+# a per-model table read with the surface from the ONE model file in the piece's metre (rules layer
+# S6.4). Everything here is the census's statistic 8, one anchor per bar.
 schema_version: 1
 measure: S3d the bass anchors, promoted from the census's bass-anchor statistic
 reads: [census.yaml]

@@ -145,7 +145,7 @@ def check_transposing_sequence_is_not_flagged() -> None:
 def check_empty_and_short_voices_are_safe() -> None:
     # Fewer than the minimum events: no verdict, no crash.
     notes = _voice(cells=[60, 62, 64], dur=Fraction(1, 4))
-    assert find_loops({0: notes}, metre=_METRE) == []
+    assert find_loops({0: notes}, metre=_METRE, open_strings=None) == []
 
 
 # --------------------------------------------------------------------------

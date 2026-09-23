@@ -674,6 +674,28 @@ choice the mined data does not make for us):
 - **The repetition scoping needs two mechanisms, not one.** "Count repeats across bars, not within one" spares all ten
   of BWV 1009's `literal_repeat` errors (a 4-event cell × 3 = exactly one 3/4 bar) but NOT BWV 1007 bars 31-33, where
   an 8-event half-bar cell × 3 spans 1.5 bars. The bariolage needs its own exemption, alongside the within-bar one.
+  **Built 2026-09-23, the bariolage half only** (violin V1 step 3, `violin_prelude.md` S11.8; D019): P1
+  (`checker/repetition_pedal.py`) exempts, in a one-voice bowed line, a literal run whose open string sits on
+  one fixed onset of every beat over a chain of at least three whole bars, when the run itself holds fewer than
+  two whole bars. On the built checker it clears 1007 bars 31-33 (open A3) and 1009 bars 45-47 (open G2), and
+  nothing else in the family; the within-bar mechanism is NOT built, so 1009's other six (bars 21-23, 62, 64,
+  66, 68, 70) still fire. The same step made the repeat-run law (#0491) read the notes with chords intact, so
+  1008 bars 59-62 -- four chords over the stopped A2 -- no longer read as a stopped four-run.
+  `data/mined/cello_preludes/checker_calibration.yaml` still records 1007 bar 31 and 1009 bar 45 as
+  `literal_repeat` errors, and it is **OWED A RE-MINE BY THIS CAMPAIGN**, carried as documented drift
+  (violin V1 decision (i), 2026-09-23, under the operator's delegation; `violin_prelude.md` S11.8,
+  S11.13). Its miner refuses because `chains.yaml` and `arc.yaml` carry the 2026-09-17 corpus stamp;
+  re-mining those moves this Form's generator inputs (their leaves are promoted verbatim into
+  `data/grammars/cello_prelude/`, R7), which is an ear-gated change of this campaign's, not the
+  violin's; the file already predates #0491, W4 (`beat_octaves`, the vocabulary partition) and
+  `final_sonority`; and the pending Stage-0 DB swap (`violin_prelude.md` S5.7) changes the cello
+  sources from 2 actuators to 1, so a re-mine before it would be redone. **Re-mine the whole
+  `cello_preludes` chain after the swap, then the calibration**; the miner's call site already passes
+  the cello's open strings (`_repeat_margin_rows`), so that re-mine carries P1. The chain is already
+  mixed -- `strands.yaml` was re-mined on the 2026-09-21 DB at `df2703ed4` (#0491) while the grammar
+  is promoted from 2026-09-17, so `cello_prelude_grammar_test`'s
+  `check_every_cited_mine_carries_the_promoted_corpus_stamp` is red on master (`data/mined/_readme.md`);
+  the same re-mine and re-promotion closes it.
 - **The chromatic fix reaches at most 11 of the 27 residual faults.** The other 15 are wrong-quality slots in a
   *constructed* plan, not a checker defect. The calibration test must run against the engine's own planned quality,
   never a grid built to make the test pass.

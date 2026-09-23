@@ -23,18 +23,18 @@ from common.domain import PlanDevice
 from composition_model.solo_line_walk import State, backward, draw_walk, step, walk_roots
 from composition_model.solo_line_walk_grammar import WalkGrammar, load_walk_grammar
 from composition_model.solo_line_walk_rules import HOLD, NUMERALS, bar_rules, token
-from tests.solo_line_fixtures import CASES, DRAWS, MODELS, plan_of, wilson
+from tests.solo_line_fixtures import CASES, DRAWS, WALK_GRAMMAR, plan_of, wilson
 from theory.root_motion import link_class
 
-_GRAMMAR = Path(__file__).resolve().parents[1] / "data" / "grammars" / MODELS / "walk_free.yaml"
+_GRAMMAR = Path(__file__).resolve().parents[1] / "data" / "grammars" / WALK_GRAMMAR / "walk_free.yaml"
 
 
 @functools.lru_cache(maxsize=None)
 def _draws(bwv: str, home_key: str) -> tuple[object, tuple, tuple[tuple[int, ...], ...]]:
     """The plan, its bar rules, and `DRAWS` walks as roots -- one backward pass, many forward draws."""
     plan = plan_of(bwv, home_key)
-    rules = bar_rules(plan=plan)
-    grammar = load_walk_grammar(slice_name=MODELS)
+    rules = bar_rules(plan=plan, admits={}, guarded=frozenset())
+    grammar = load_walk_grammar(slice_name=WALK_GRAMMAR)
     beta = backward(rules=rules, grammar=grammar)
     walks = tuple(tuple(walk_roots(rules=rules, grammar=grammar, beta=beta, rng=random.Random(seed)))
                   for seed in range(DRAWS))
@@ -52,9 +52,9 @@ def check_every_draw_keeps_every_rule(bwv: str, home_key: str) -> None:
     """Each draw is walked through the walk's own `step`: every move allowed, every weight positive, every
     region closed on a V->I it has heard."""
     _plan_, rules, walks = _draws(bwv, home_key)
-    grammar = load_walk_grammar(slice_name=MODELS)
+    grammar = load_walk_grammar(slice_name=WALK_GRAMMAR)
     for walk in walks:
-        state: State = (walk[0], False, None, 0)
+        state: State = (walk[0], False, None, 0, False)
         assert walk[0] in rules[0].roots
         for bar in range(len(rules) - 1):
             stepped = step(rule=rules[bar], following=rules[bar + 1], grammar=grammar, state=state, root=walk[bar + 1])
@@ -86,9 +86,9 @@ def check_the_roots_inside_a_device_vary_where_the_anchors_leave_room() -> None:
 @pytest.mark.parametrize("bwv, home_key", CASES)
 def check_the_walk_is_seeded_and_varies_between_seeds(bwv: str, home_key: str) -> None:
     plan = plan_of(bwv, home_key)
-    grammar = load_walk_grammar(slice_name=MODELS)
-    once = draw_walk(plan=plan, grammar=grammar, rng=random.Random(7))
-    assert draw_walk(plan=plan, grammar=grammar, rng=random.Random(7)) == once
+    grammar = load_walk_grammar(slice_name=WALK_GRAMMAR)
+    once = draw_walk(plan=plan, grammar=grammar, rng=random.Random(7), admits={}, guarded=frozenset())
+    assert draw_walk(plan=plan, grammar=grammar, rng=random.Random(7), admits={}, guarded=frozenset()) == once
     _plan_, _rules, walks = _draws(bwv, home_key)
     assert len(set(walks)) > DRAWS // 2, "the free bars must be drawn, not fixed"
 
@@ -128,7 +128,7 @@ def check_anchors_that_disagree_refuse() -> None:
     pedals = list(plan.pedals)
     pedals[0] = replace(pedals[0], changes_harmony=False)
     with pytest.raises(AssertionError, match="admits no root"):
-        bar_rules(plan=replace(plan, pedals=tuple(pedals)))
+        bar_rules(plan=replace(plan, pedals=tuple(pedals)), admits={}, guarded=frozenset())
 
 
 def check_a_device_forced_against_a_static_hold_refuses() -> None:
@@ -136,7 +136,8 @@ def check_a_device_forced_against_a_static_hold_refuses() -> None:
     plan = plan_of("1007", "C")
     chain = PlanDevice(kind="chain", classes=("falling_fifth",), first_bar=31, last_bar=34, positions=(31, 32, 33, 34))
     with pytest.raises(AssertionError, match="is forced to"):
-        bar_rules(plan=replace(plan, devices=tuple(sorted(plan.devices + (chain,), key=lambda d: d.first_bar))))
+        bar_rules(plan=replace(plan, devices=tuple(sorted(plan.devices + (chain,), key=lambda d: d.first_bar))),
+                  admits={}, guarded=frozenset())
 
 
 def check_a_line_both_forced_and_refused_refuses() -> None:
@@ -147,27 +148,28 @@ def check_a_line_both_forced_and_refused_refuses() -> None:
     chain = PlanDevice(kind="chain", classes=("falling_fifth",), first_bar=26, last_bar=29, positions=(26, 27, 28, 29))
     devices = tuple(sorted(plan.devices + (run, chain), key=lambda d: d.first_bar))
     with pytest.raises(AssertionError, match="which a device refuses there"):
-        bar_rules(plan=replace(plan, devices=devices))
+        bar_rules(plan=replace(plan, devices=devices), admits={}, guarded=frozenset())
 
 
 def check_a_grammar_that_cannot_close_a_region_refuses() -> None:
     """Take V -> I out of the major grammar and no region can close on its cadence."""
-    grammar = load_walk_grammar(slice_name=MODELS)
+    grammar = load_walk_grammar(slice_name=WALK_GRAMMAR)
     major = {d: dict(row) for d, row in grammar.moves["major"].items()}
     major["V"] = {"II": 1}
     crippled = WalkGrammar(moves={**grammar.moves, "major": major},
                            leaves={**grammar.leaves, "major": {**grammar.leaves["major"], "V": 1}}, holds=grammar.holds)
     with pytest.raises(AssertionError, match="no walk honours every anchor"):
-        draw_walk(plan=plan_of("1007", "C"), grammar=crippled, rng=random.Random(1))
+        draw_walk(plan=plan_of("1007", "C"), grammar=crippled, rng=random.Random(1), admits={},
+                  guarded=frozenset())
 
 
 def check_a_forced_hold_is_never_a_move() -> None:
     """The walk's own step refuses a move across a static-pedal bar line."""
     plan = plan_of("1007", "C")
-    rules = bar_rules(plan=plan)
+    rules = bar_rules(plan=plan, admits={}, guarded=frozenset())
     line = next(i for i, r in enumerate(rules) if r.link == HOLD)
     here = rules[line].roots[0]
     other = next(r for r in rules[line + 1].roots + tuple(range(12)) if r != here)
-    assert step(rule=rules[line], following=rules[line + 1], grammar=load_walk_grammar(slice_name=MODELS),
-                state=(here, True, None, 0), root=other) is None
+    assert step(rule=rules[line], following=rules[line + 1], grammar=load_walk_grammar(slice_name=WALK_GRAMMAR),
+                state=(here, True, None, 0, False), root=other) is None
     assert NUMERALS[4] == token(root=here, key=rules[line].key), "a static pedal holds V"

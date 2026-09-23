@@ -143,10 +143,12 @@ def check_piece(
     by a rigid transpose), but kept at the seam. Default () exempts nothing.
     open_strings: per-voice open-string pitches of the body each voice rides
     (Scoring.voice_open_strings). The repeat-run law (#0491) reads it to tell a
-    bariolage from a dead repeat, and it reads an unaccompanied BOWED line only --
-    a piece of one voice whose body declares strings. None (the default, and every
-    partial fixture) skips it, exactly as a missing harmonic_grid skips the
-    chromatic checks.
+    bariolage from a dead repeat, and the literal-repeat gate's P1 (D019,
+    checker.repetition_pedal) to spare a bariolage over an open-string pedal; both
+    read an unaccompanied BOWED line only -- a piece of one voice whose body declares
+    strings. None (the default, and every partial fixture) skips the law and exempts
+    nothing from the gate, exactly as a missing harmonic_grid skips the chromatic
+    checks.
     free_tail_spans: [lo, hi) onset ranges owned by an episode's directed FREE TAIL
     (finding 0314). Scopes the masked_resolution rule OUT of these spans in
     _check_masked_resolutions (a directed 2-voice tail sheds its leading tone by leap;
@@ -175,6 +177,7 @@ def check_piece(
     faults.extend(_check_literal_repeats(
         by_voice=by_voice,
         metre=metre,
+        open_strings=open_strings,
     ))
     faults.extend(_check_repetition_invariant(
         by_voice=by_voice,
@@ -200,8 +203,10 @@ def check_piece(
     faults.extend(exposed_second_over_sustain(
         notes=notes, metre=metre, retrieved_spans=retrieved_spans))
     faults.extend(check_pitch_field(notes=notes, metre=metre))
+    # The NOTES, chords intact: by_voice keeps a chord's head, which would read a chord's
+    # lowest member as a restatement (the law groups the voices itself).
     faults.extend(check_repeat_runs(
-        by_voice=by_voice, metre=metre, open_strings=open_strings,
+        notes=notes, metre=metre, open_strings=open_strings,
     ))
     # #0399: the LAST chord, which no rule judged -- a bare fourth ended a piece with 0 errors.
     # Unconditional: it is dropped by KIND at the two-voice fragment gates, so it needs no flag

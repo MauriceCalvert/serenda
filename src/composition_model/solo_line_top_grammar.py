@@ -6,7 +6,8 @@ a top that HOLDS becomes a non-chord tone, a third is reached by a step, so the 
 share of each size a step or a leap takes; and the family's GAP between the two strands, as a histogram and
 not merely a range -- Bach wrote a gap of 3 semitones once in 179 bars and one of 12 twenty-nine times, so
 a band admitted uniformly would crowd the line into registers he barely used. The MODEL's own
-numbers are its model file's `top` block, read into `PlanTop` (R4: a piece follows one model): which member
+numbers are its model file's `top` block, read into `PlanTop` (read with the surface from the ONE model
+file in the piece's metre, cello_prelude_rules_layer.md S6.4): which member
 its tops take, its own gap band, and the tie between the top's move and the BASS's at the same bar line --
 which is a per-model table because it INVERTS between models (five preludes leap both strands together; BWV
 1007's bass leaps while its top steps, S13.3). Everything is checked here: a malformed promotion fails at

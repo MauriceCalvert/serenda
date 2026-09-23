@@ -1,12 +1,14 @@
 # Degree convention: 1-based (tonic=1, leading tone=7)
 # Key string convention: uppercase root = major, lowercase root + "m" = minor
 
-"""The architecture of ONE model piece, instantiated in the piece's own key (see common.domain facade).
+"""A solo line's ARCHITECTURE, instantiated in the piece's own key (see common.domain facade).
 
-A Form that follows a model (`docs/Tier3_Design/cello_prelude.md` S8.2, ruling R4) draws one Bach piece
-per composition and keeps its architecture: bar count, metre, phases, key itinerary, pedal runs, the
-dominant block, the apex and its climb, the close, and the harmonic devices (its chains and period-2
-runs, S8.11). `ModelPlan` is that architecture after the draw, in the drawn key -- the plan layer
+The architecture is bar count, metre, phases, key itinerary, pedal runs, the dominant block, the apex
+and its climb, the close, and the harmonic devices (chains and period-2 runs, S8.11). Ruling R4
+(`docs/Tier3_Design/cello_prelude.md` S8.2) took it whole from ONE drawn Bach piece; R10 retired that
+draw (`cello_prelude_rules_layer.md` S12.1), and the compose path now SYNTHESISES it from the family's
+promoted rules (`solo_line_rules_draw.composed_plan`), reading only the surface tables from the model
+file in the piece's own metre. `ModelPlan` is that architecture in the drawn key -- the plan layer
 (S8.10) -- carried on `FormalPlan.model_plan` so the walk, the line and the close read it instead of
 drawing it again (A005). Its parts live in `domain_model_parts`, and the bass clock in `domain_clock` (M008).
 

@@ -13,8 +13,12 @@ Why literal, per-voice, on the absolute (pitch, duration) plane -- grounded in a
 preludes the operator flagged):
 
 - Literal per-voice loops are near-absent in real Bach; the residue is pedal
-  points and bariolage (a single reiterated pitch, period 1) which
-  `_MIN_PERIOD_EVENTS` (in `checker.repetition_scan`) exempts. The collapsing
+  points (a single reiterated pitch, period 1), which `_MIN_PERIOD_EVENTS` (in
+  `checker.repetition_scan`) exempts, and the bowed BARIOLAGE over an open-string
+  pedal (a cell of period >= 2 re-striking an open string on one onset of every
+  beat -- BWV 1006/1 bars 16-28, 1007/1 bars 31-33), which the hard gate would
+  call a loop and which P1 (`checker.repetition_pedal`, D019) exempts for an
+  unaccompanied bowed line, judged per run before the union below. The collapsing
   generated tails DO contain them. Re-measured 2026-09-21 over all 1221
   `corpus/samples/bach` openings: 10 flagged, 0.8%, and the residue is NOT only
   pedals and bariolage -- it is continuo ostinati (BWV 1014/3, 979/1, 997/1,
@@ -56,6 +60,7 @@ audition, it does not gate composition.
 from dataclasses import dataclass
 from fractions import Fraction
 
+from checker.repetition_pedal import pedal_exempt
 from checker.repetition_scan import _HARD_OSCILLATION_MAX_DISTINCT, literal_runs
 from common.domain import Note
 from theory.metre import bar_length
@@ -63,7 +68,8 @@ from theory.metre import bar_length
 # A voice shorter than this has too few events to establish a loop.
 _MIN_VOICE_EVENTS: int = 8
 # ...and the looping span must cover at least this many bars (a one- or two-bar
-# echo is not the "repetitive after bar X" complaint).
+# echo is not the "repetitive after bar X" complaint). P1's pedal chain is held to the
+# same floor (`_voice_loops` passes it to `checker.repetition_pedal.pedal_exempt`).
 _MIN_LOOP_BARS: int = 3
 # The HARD gate (operator's 3-in-a-row rule) needs no minimum span for a real
 # FIGURE: three identical copies IS the fault, whatever the bars covered.
@@ -87,20 +93,35 @@ def find_loops_in_notes(
     metre: tuple[int, int],
     hard: bool = False,
 ) -> list[RepetitionWarning]:
-    """Group a flat note list by voice, then detect literal loops per voice."""
+    """Group a flat note list by voice, then detect literal loops per voice. No open strings
+    are known here (a `.note` names no instrument), so P1 exempts nothing."""
+    return find_loops(by_voice=notes_by_voice(notes=notes), metre=metre, hard=hard, open_strings=None)
+
+
+def notes_by_voice(*, notes: list[Note]) -> dict[int, list[Note]]:
+    """Every note under its voice, in the order given, chords intact: a co-onset member is kept,
+    never collapsed to a head (unlike `theory.voice_line.voice_lines`). The one grouping the
+    repetition readers share -- this gate and the repeat-run law (`checker.piece_checker_repeat_runs`)."""
     by_voice: dict[int, list[Note]] = {}
     for n in notes:
         by_voice.setdefault(n.voice, []).append(n)
-    return find_loops(by_voice=by_voice, metre=metre, hard=hard)
+    return by_voice
 
 
 def find_loops(
     by_voice: dict[int, list[Note]],
     metre: tuple[int, int],
     hard: bool = False,
+    *,
+    open_strings: dict[int, frozenset[int]] | None,
 ) -> list[RepetitionWarning]:
     """Every literal loop in the piece, one warning per maximal looping span
     per voice, ordered by (start_bar, voice).
+
+    `open_strings` maps a voice to the open strings P1 reads (`checker.repetition_pedal`):
+    a run that voice sounds as an open-string pedal bariolage is exempt. A voice absent
+    from it, or None, is judged without P1. The CALLER scopes it -- the piece checker
+    passes an unaccompanied bowed line's alone (`_check_literal_repeats`).
 
     A voice's events are ordered by (onset, -pitch) -- a polyphonic track's
     simultaneous notes become consecutive events, so a repeated chord-block is
@@ -114,7 +135,9 @@ def find_loops(
     warnings: list[RepetitionWarning] = []
     for voice in sorted(by_voice):
         events: list[Note] = sorted(by_voice[voice], key=lambda n: (n.onset, -n.pitch))
-        warnings.extend(_voice_loops(voice=voice, events=events, bl=bl, hard=hard))
+        warnings.extend(_voice_loops(
+            voice=voice, events=events, metre=metre, hard=hard,
+            open_strings=None if open_strings is None else open_strings.get(voice)))
     warnings.sort(key=lambda w: (w.start_bar, w.voice))
     return warnings
 
@@ -125,16 +148,25 @@ def _bar_of(onset: Fraction, bl: Fraction) -> int:
 
 
 def _voice_loops(
+    *,
     voice: int,
     events: list[Note],
-    bl: Fraction,
-    hard: bool = False,
+    metre: tuple[int, int],
+    hard: bool,
+    open_strings: frozenset[int] | None,
 ) -> list[RepetitionWarning]:
-    """Literal loops in one voice's ordered event stream."""
+    """Literal loops in one voice's ordered event stream. Each literal run is judged
+    for P1 BEFORE the union (`checker.repetition_pedal`): an exempt run never reaches
+    it, so it can neither report nor lengthen a neighbour's span."""
     if len(events) < _MIN_VOICE_EVENTS:
         return []
+    bl: Fraction = bar_length(metre=metre)
     symbols: list[tuple[int, Fraction]] = [(n.pitch, n.duration) for n in events]
-    runs: list[tuple[int, int, int]] = literal_runs(symbols=symbols, bl=bl, hard=hard)
+    runs: list[tuple[int, int, int]] = [
+        run for run in literal_runs(symbols=symbols, bl=bl, hard=hard)
+        if open_strings is None or not pedal_exempt(
+            events=events, run=run, metre=metre, open_strings=open_strings,
+            min_bars=_MIN_LOOP_BARS)]
     if not runs:
         return []
 

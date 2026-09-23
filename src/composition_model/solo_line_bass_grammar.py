@@ -5,8 +5,9 @@ anchor is seated in (Bach's bass register is the instrument's, not the key's); h
 free anchor, by the member it reaches -- a falling step lands on an inversion, a root is reached by a leap,
 so the two are drawn together -- and how it enters a fixed one; and the share of each size a step or a leap
 takes. The family instrument's open strings are `style.yaml`'s. The MODEL's own count of the member each of
-its free anchors takes is its model file's `bass` block, read into `PlanBass` (R4: a piece follows one
-model). Everything is checked here: a malformed promotion fails at load, naming the entry.
+its free anchors takes is its model file's `bass` block, read into `PlanBass` (a per-model table, read
+with the surface from the ONE model file in the piece's metre, cello_prelude_rules_layer.md S6.4).
+Everything is checked here: a malformed promotion fails at load, naming the entry.
 """
 from __future__ import annotations
 

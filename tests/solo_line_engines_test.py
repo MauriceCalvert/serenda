@@ -1,0 +1,176 @@
+"""The solo line's LINE ENGINES (`composition_model/solo_line_engines.py`; `docs/Tier3_Design/violin_prelude.md`
+S11.7, V1 build step 1).
+
+The `solo_line` Form forwards the hooks that plan and draw a piece to the engine its genre names with
+`line_engine:` -- registry dispatch (A001), no default engine (L021). What is asserted: the registry keys
+each engine by its own name; the Form forwards every hook, arguments unchanged, to the engine named and
+returns its answer; a genre naming no engine, or one the registry lacks, refuses with the legal set, both
+at the Form and end to end through the resolver; a resolved brief carries its genre's `line_engine:` and
+`walk_grammar:`; the weave engine refuses a brief with no walk grammar; and the test fixtures' per-engine
+roster read refuses an engine no genre declares. Every refusal ships the input it must reject (E007).
+
+Genres are read off `data/genres/` by their `form:` (M010): no genre is named here.
+"""
+from __future__ import annotations
+
+import dataclasses
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+import yaml
+
+from brief.brief_resolver import resolve
+from common.domain import ResolvedBrief
+from composition_model.solo_line import SoloLineModel
+from composition_model.solo_line_engines import ENGINES, line_engine
+from composition_model.solo_line_slice import slice_dir
+from composition_model.solo_line_weave_engine import _walk_grammar
+from driver_scoring import AFFECTS_DIR, GENRES_DIR
+from tests.genre_fixture import engine_field
+from tests.solo_line_fixtures import ENGINE, MODELS, WALK_GRAMMAR
+
+_HOOKS: tuple[str, ...] = ("pinned_metre", "journey_labels", "body_bars", "plan_spine", "build_spans")
+_UNKNOWN: str = "no_such_engine"
+_SEED: int = 1000
+
+
+def _declared(path: Path) -> dict:
+    loaded: object = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return loaded if isinstance(loaded, dict) else {}
+
+
+# Every genre file on the Form, by its `form:` -- compound stems included, as `form_field` reads them.
+_SOLO_GENRES: list[str] = [
+    p.stem for p in sorted(GENRES_DIR.glob("*.yaml")) if _declared(p).get("form") == SoloLineModel.name]
+
+
+class _Stub:
+    """A recording engine: every hook answers with its own name and remembers what it was handed."""
+
+    name: str = "stub_engine"
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, dict]] = []
+
+    def _answer(self, hook: str, kwargs: dict) -> str:
+        self.calls.append((hook, kwargs))
+        return f"{hook} answered"
+
+    def pinned_metre(self, **kwargs: object) -> str:
+        return self._answer("pinned_metre", kwargs)
+
+    def journey_labels(self, **kwargs: object) -> str:
+        return self._answer("journey_labels", kwargs)
+
+    def body_bars(self, **kwargs: object) -> str:
+        return self._answer("body_bars", kwargs)
+
+    def plan_spine(self, **kwargs: object) -> str:
+        return self._answer("plan_spine", kwargs)
+
+    def build_spans(self, **kwargs: object) -> str:
+        return self._answer("build_spans", kwargs)
+
+
+def _hook_arguments(hook: str) -> dict:
+    """Arguments for `hook` naming the stub engine; every value an identity token, so forwarding is exact."""
+    merged: dict = {"line_engine": _Stub.name}
+    brief: SimpleNamespace = SimpleNamespace(line_engine=_Stub.name)
+    token: object = object()
+    return {
+        "pinned_metre": {"merged": merged, "seed": _SEED, "mode": "major"},
+        "journey_labels": {"merged": merged, "mode_key": "major", "tonic": "I", "dominant_label": "V",
+                           "answer_interval": 5, "seed": _SEED, "scope": "short"},
+        "body_bars": {"brief": brief},
+        "plan_spine": {"brief": brief, "pair": token, "body_bars": 22, "jitter_rng": None, "arc": token,
+                       "scoring": token, "metre": (3, 4), "templates_path": Path("templates"),
+                       "inversion_interval": 7, "cadence_rng": token, "tracer": token},
+        "build_spans": {"brief": brief, "pair": token, "scoring": token, "arc": token, "cadences": [],
+                        "key_journey": [(1, "C")], "total_bars": 22, "content_rng": token, "tracer": token},
+    }[hook]
+
+
+def _resolved(genre: str, **overlay: object) -> ResolvedBrief:
+    return resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
+                   brief={"genre": genre, "seed": _SEED, "home_key": "C", **overlay})
+
+
+def check_the_roster_puts_a_genre_on_the_form() -> None:
+    """CONTROL: the sweeps below are not vacuous."""
+    assert _SOLO_GENRES, f"no genre under {GENRES_DIR} is on the {SoloLineModel.name!r} Form"
+
+
+def check_every_engine_is_registered_under_its_own_name_with_every_hook() -> None:
+    assert ENGINES, "the registry holds no engine, so no solo line can plan"
+    for name, engine in ENGINES.items():
+        assert engine.name == name, f"engine {engine!r} is registered as {name!r}"
+        missing: list[str] = [hook for hook in _HOOKS if not callable(getattr(engine, hook, None))]
+        assert not missing, f"engine {name!r} lacks the hooks {missing}"
+
+
+@pytest.mark.parametrize("hook", _HOOKS)
+def check_the_form_forwards_each_hook_unchanged_to_the_engine_its_genre_names(
+        hook: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    stub: _Stub = _Stub()
+    monkeypatch.setitem(ENGINES, stub.name, stub)
+    arguments: dict = _hook_arguments(hook)
+    assert getattr(SoloLineModel(), hook)(**arguments) == f"{hook} answered"
+    assert stub.calls == [(hook, arguments)], f"{hook} reached the engine as {stub.calls}"
+
+
+@pytest.mark.parametrize("named", [None, "", _UNKNOWN])
+def check_a_missing_or_unknown_engine_refuses_naming_the_legal_set(named: object) -> None:
+    """REJECT: no name, an empty one and one the registry lacks -- at the registry and at every hook
+    kind (a merged-dict hook and a brief hook)."""
+    merged: dict = {} if named is None else {"line_engine": named}
+    for attempt in (lambda: line_engine(name=named),
+                    lambda: SoloLineModel().pinned_metre(merged=merged, seed=_SEED, mode="major"),
+                    lambda: SoloLineModel().body_bars(brief=SimpleNamespace(line_engine=named))):
+        with pytest.raises(AssertionError, match="line_engine:") as refused:
+            attempt()
+        assert all(repr(name) in str(refused.value) for name in ENGINES), str(refused.value)
+
+
+@pytest.mark.parametrize("genre", _SOLO_GENRES)
+def check_every_genre_on_the_form_names_a_registered_engine_and_a_walk_grammar(genre: str) -> None:
+    declared: dict = _declared(GENRES_DIR / f"{genre}.yaml")
+    assert declared.get("line_engine") in ENGINES, (
+        f"{genre}.yaml names line_engine {declared.get('line_engine')!r}; the registry holds {sorted(ENGINES)}")
+    slice_dir(kind="grammars", slice_name=declared.get("walk_grammar"))
+
+
+@pytest.mark.parametrize("genre", _SOLO_GENRES)
+def check_a_resolved_brief_carries_its_genres_engine_and_walk_grammar(genre: str) -> None:
+    declared: dict = _declared(GENRES_DIR / f"{genre}.yaml")
+    brief: ResolvedBrief = _resolved(genre)
+    assert (brief.line_engine, brief.walk_grammar) == (declared["line_engine"], declared["walk_grammar"])
+
+
+@pytest.mark.parametrize("genre", _SOLO_GENRES)
+def check_a_brief_naming_an_unknown_engine_refuses_at_resolve(genre: str) -> None:
+    """REJECT, end to end: the Form pins the metre at resolve time, so the dispatch refuses there."""
+    with pytest.raises(AssertionError, match=_UNKNOWN):
+        _resolved(genre, line_engine=_UNKNOWN)
+
+
+@pytest.mark.parametrize("genre", _SOLO_GENRES)
+def check_a_walk_grammar_that_is_a_path_refuses_at_resolve(genre: str) -> None:
+    """REJECT: `walk_grammar:` becomes a path component, so it is ONE folder name (brief_slice)."""
+    with pytest.raises(AssertionError, match="walk_grammar"):
+        _resolved(genre, walk_grammar=f"../{WALK_GRAMMAR}")
+
+
+def check_the_weave_engine_reads_the_briefs_walk_grammar_and_refuses_none() -> None:
+    """ACCEPT the walk grammar a weave genre names; REJECT a brief with none (L021: no default slice)."""
+    brief: ResolvedBrief = _resolved(next(g for g in _SOLO_GENRES
+                                          if _declared(GENRES_DIR / f"{g}.yaml")["line_engine"] == ENGINE))
+    assert _walk_grammar(brief=brief) == WALK_GRAMMAR
+    with pytest.raises(AssertionError, match="walk_grammar:"):
+        _walk_grammar(brief=dataclasses.replace(brief, walk_grammar=""))
+
+
+def check_the_fixtures_read_one_engines_genres_and_refuse_an_engine_none_declares() -> None:
+    assert engine_field(form=SoloLineModel.name, engine=ENGINE, field="plan_models") == MODELS
+    with pytest.raises(AssertionError, match=_UNKNOWN):
+        engine_field(form=SoloLineModel.name, engine=_UNKNOWN, field="plan_models")

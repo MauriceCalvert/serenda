@@ -103,8 +103,16 @@ def form_field(*, form: str, field: str) -> str:
     return found[0]
 
 
-def plan_slice(*, form: str) -> str:
-    """The one corpus slice the roster's genres on the `form` technique name with `plan_models:` -- the
-    directory of model plans (`data/models/<slice>/`) and grammar (`data/grammars/<slice>/`) that Form
-    follows."""
-    return form_field(form=form, field="plan_models")
+def engine_field(*, form: str, engine: str, field: str) -> object:
+    """The one value the roster's genres on the `form` technique give `field` when their `line_engine:` is
+    `engine` -- `form_field` narrowed to one engine, for a Form that more than one line engine stands behind
+    (`composition_model/solo_line_engines.py`). A test of one engine reads that engine's genres only, so a
+    second engine's genre on the same Form never makes it ambiguous. Read from the roster, never written in
+    a test (M010); none, or two different values, refuses and names what the roster gave."""
+    docs = [yaml.safe_load(p.read_text(encoding="utf-8")) for p in sorted(_GENRES.glob("*.yaml"))]
+    found = sorted({d[field] for d in docs if isinstance(d, dict) and d.get("form") == form
+                    and d.get("line_engine") == engine and d.get(field)})
+    assert len(found) == 1, (
+        f"the roster gives {field} {found} on the {form!r} Form's {engine!r} line engine; a test of that "
+        f"engine needs exactly one -- parameterise the test, or name an engine a genre declares")
+    return found[0]

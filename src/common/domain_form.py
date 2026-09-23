@@ -82,10 +82,10 @@ class FormalPlan:
     # Typed loosely, like `close_plan` and `canon`; None where no register artefact covers the
     # genre and on the canon path (its by-construction frame, S4.7).
     register_script:    object | None = None
-    # The drawn MODEL piece's architecture in the drawn key, carried from `PlanSpans.model_plan`
-    # (cello_prelude.md S8.10): a Form that follows one Bach piece (the solo line, ruling R4) plans
-    # from it and its render reads it here instead of drawing it again (A005). None for every Form
-    # that follows no model.
+    # The solo line's architecture in the drawn key, carried from `PlanSpans.model_plan`
+    # (cello_prelude.md S8.10): drawn from the promoted rules since R10 retired ruling R4's one-model
+    # draw (cello_prelude_rules_layer.md S12.1), with only its surface tables read from a model file.
+    # The render reads it here instead of drawing it again (A005). None for every other Form.
     model_plan:         ModelPlan | None = None
     # The planned bass, one anchor per bar (cello_prelude.md S8.13), carried from `PlanSpans.bass`: the
     # line stands on it (S4). Empty for every Form that plans no bass of its own.

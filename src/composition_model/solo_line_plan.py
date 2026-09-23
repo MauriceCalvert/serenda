@@ -1,15 +1,15 @@
-"""The solo line's MODEL PLAN: the one Bach piece a composition follows, drawn and put in its key.
+"""The solo line's MODEL FILES, and the grid the walk carries.
 
-A composition on the `solo_line` Form follows ONE model piece's architecture in a new key
-(`docs/Tier3_Design/cello_prelude.md` S8.2, ruling R4): its length, metre, phases, key itinerary,
-pedal runs, climb and close -- never a recombination of two. The genre names the directory of model
-files with `plan_models:` (M010: the code never names a genre). This module lists those files, draws
-ONE per piece among the models of the piece's mode, and instantiates it in the drawn key as a
-`ModelPlan` (S8.10); `solo_line_plan_parts` reads each part of the file.
-
-The draw is a pure function of (directory, seed, mode), so the resolver (metre, key path) and the
-planner (length, spine, spans), which each ask for it, get the same model. The render reads the plan
-off `FormalPlan.model_plan` and draws nothing (A005).
+The genre names the directory of model files with `plan_models:` (M010: the code never names a genre),
+and this module lists them (`model_files`, `model_metre`); `solo_line_plan_parts` reads each part of a
+file. On the compose path no model is drawn or followed: R10 retired ruling R4
+(`docs/Tier3_Design/cello_prelude_rules_layer.md` S12.1), the plan is the rules'
+(`solo_line_rules_draw.composed_plan`), and a model file supplies only the surface tables of the piece's
+own metre (`solo_line_rules_draw._surface`). `drawn_model` and `model_plan` are R4's draw -- ONE Bach
+piece's whole architecture in a new key (`docs/Tier3_Design/cello_prelude.md` S8.2) -- and only tests
+call them. `plan_spans` and `walk_grid` belong to the walk chain and read their plan as a `WalkPlan`, so
+any plan type the walk reads builds a grid. The render reads the plan off `FormalPlan.model_plan` and
+draws nothing (A005).
 """
 from __future__ import annotations
 
@@ -18,14 +18,14 @@ import random
 
 import yaml
 
-from common.domain import CadenceSpec, FigurationSpec, HarmonicGrid, ModelPlan, PlanRegion
+from common.domain import CadenceSpec, FigurationSpec, HarmonicGrid, ModelPlan, PlanRegion, WalkPlan
 from composition_model import solo_line_plan_parts as part
 from composition_model.solo_line_bass_grammar import model_bass, model_clock
 from composition_model.solo_line_top_grammar import model_top
 from composition_model.solo_line_weave_grammar import model_weave
 from composition_model.solo_line_figure import model_figure
 from composition_model.solo_line_slice import slice_dir
-from composition_model.solo_line_walk_anchors import NUMERALS
+from composition_model.solo_line_walk_anchors import NUMERALS, bar_keys
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_journey_resolver import resolve_journey
 from theory.harmony_scale import parse_key
@@ -42,7 +42,8 @@ def model_files(*, slice_name: str) -> tuple[dict, ...]:
     The directory is named by the genre file, so this module never names a genre (M010)."""
     root = slice_dir(kind="models", slice_name=slice_name)
     names = sorted(n for n in os.listdir(root) if n.endswith(".yaml") and not n.startswith("_"))
-    assert names, f"{root} holds no model file; a solo line follows one Bach piece (ruling R4)"
+    assert names, (f"{root} holds no model file; the weave engine reads its surface tables from the "
+                   f"model file in the piece's own metre (cello_prelude_rules_layer.md S6.4)")
     found = []
     for name in names:
         with open(os.path.join(root, name), encoding="utf-8") as handle:
@@ -111,20 +112,22 @@ def model_plan(
         weave=model_weave(model=model, where=where))
 
 
-def plan_spans(*, plan: ModelPlan) -> tuple[tuple[int, int, str, str], ...]:
+def plan_spans(*, plan: WalkPlan) -> tuple[tuple[int, int, str, str], ...]:
     """The figuration spans as `(first bar, last bar, key, phase)`: one per phase, split where a key
-    region begins inside it, because a span's key is constant (FigurationSpec.from_key)."""
+    region begins inside it, because a span's key is constant (FigurationSpec.from_key). Each span's key is
+    its first bar's region's, read off the one bar -> region lookup (`bar_keys`, A007)."""
     starts = sorted(r.first_bar for r in plan.regions)
+    _keys, regions = bar_keys(plan=plan)
     out: list[tuple[int, int, str, str]] = []
     for phase in plan.phases:
         cuts = [phase.first_bar] + [b for b in starts if phase.first_bar < b <= phase.last_bar]
         for first, following in zip(cuts, cuts[1:] + [phase.last_bar + 1]):
-            out.append((first, following - 1, _key_at(plan=plan, bar=first), phase.name))
+            out.append((first, following - 1, plan.regions[regions[first - 1]].key, phase.name))
     return tuple(out)
 
 
 def walk_grid(
-    *, plan: ModelPlan, walk: tuple[int, ...], secondaries: dict[int, tuple[str, str]],
+    *, plan: WalkPlan, walk: tuple[int, ...], secondaries: dict[int, tuple[str, str]],
     key_journey: list[tuple[int, str]], cadences: list[CadenceSpec], tracer: Tracer = NULL_TRACER,
 ) -> tuple[list[FigurationSpec], HarmonicGrid]:
     """The figuration spans carrying the walk -- one per `plan_spans` span, as degrees of its own key --
@@ -159,10 +162,6 @@ def _phase_degrees(*, model: dict) -> tuple[tuple[str, tuple[str, ...]], ...]:
             f"{where}: phase_degrees.{name} must name degrees among {NUMERALS}, got {sorted(shares)}")
         found.append((name, tuple(sorted(shares))))
     return tuple(found)
-
-
-def _key_at(*, plan: ModelPlan, bar: int) -> str:
-    return next(r.key for r in plan.regions if r.first_bar <= bar <= r.last_bar)
 
 
 def _mode(*, model: dict) -> str:

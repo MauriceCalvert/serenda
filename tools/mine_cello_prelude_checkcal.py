@@ -189,7 +189,9 @@ _REGION_DOUBT_BARS: int = 3   # the M1 key-region boundary doubt, cello_prelude.
 # walks voice PAIRS; it is EXEMPT when it runs but a monophonic guard skips every case.
 _RUNS_ON_ONE_VOICE: dict[str, str] = {
     "range": "piece_checker_geometry._check_ranges walks each voice's notes against its declared range",
-    "literal_repeat": "piece_checker_repetition._check_literal_repeats -> repetition.find_loops, per voice",
+    "literal_repeat": "piece_checker_repetition._check_literal_repeats -> repetition.find_loops, per voice; "
+                      "a one-voice bowed line is judged with P1 (repetition_pedal), which spares a "
+                      "bariolage over an open-string pedal (D019)",
     "bar_shape_repeat": "piece_checker_repetition._check_repetition_invariant reads the LEAD voice; with "
                         "one voice that voice IS the lead",
     "monotone_pitch_field": "piece_checker_pitch_field.check_pitch_field folds the whole piece's pitch classes",
@@ -199,8 +201,9 @@ _RUNS_ON_ONE_VOICE: dict[str, str] = {
                       "onset from the note list, not the per-voice lines, so one voice's closing double "
                       "stop is judged; an ending that sounds one pitch is admitted (#0399)",
     "dead_repeat": "piece_checker_repeat_runs.check_repeat_runs reads ONLY a piece of exactly one voice whose "
-                   "body declares open strings (check_piece's open_strings); silent for every other "
-                   "texture and whenever open_strings is withheld (#0491)",
+                   "body declares open strings (check_piece's open_strings), from the NOTES with every "
+                   "chord intact, so a chord breaks a run; silent for every other texture and whenever "
+                   "open_strings is withheld (#0491)",
     "unseated_repeat": "piece_checker_repeat_runs.check_repeat_runs, the same one-voice bowed-solo reader as "
                        "dead_repeat: a run of two inside one beat (#0491)",
 }
@@ -589,18 +592,21 @@ def _kind_rows(faults: list[PieceFault], part: Part) -> dict:
         for kind in sorted(counts)}
 
 
-def _repeat_margin_rows(part: Part, heads: list[Note]) -> list[dict]:
+def _repeat_margin_rows(part: Part, heads: list[Note], open_strings: frozenset[int]) -> list[dict]:
     """Every LITERAL run the hard scanner finds, and whether the gate reports it.
 
     `repetition_scan.literal_runs` finds each maximal (pitch, duration) repeat; `find_loops`
     then drops a low-distinct OSCILLATION -- a bariolage, a trill, an octave drum -- unless it
-    drones for several bars (#0158, operator ruling 2026-07-12). This measures how close Bach
-    sails to the error: a run listed here as `reported: false` is one the exemption saves."""
+    drones for several bars (#0158, operator ruling 2026-07-12), and, given the cello's open
+    strings as `check_piece` gives them for this one-voice bowed line, a bariolage over an
+    open-string pedal (P1, `checker.repetition_pedal`, D019). This measures how close Bach
+    sails to the error: a run listed here as `reported: false` is one an exemption saves."""
     bl: Fraction = bar_length(metre=part.metre)
     symbols: list[tuple[int, Fraction]] = [(n.pitch, n.duration) for n in heads]
     reported: list[tuple[int, int]] = [
         (w.start_bar, w.end_bar)
-        for w in find_loops(by_voice={_VOICE: heads}, metre=part.metre, hard=True)]
+        for w in find_loops(by_voice={_VOICE: heads}, metre=part.metre, hard=True,
+                            open_strings={_VOICE: open_strings})]
     rows: list[dict] = []
     for first, after, period in sorted(literal_runs(symbols=symbols, bl=bl, hard=True)):
         lo: int = int(heads[first].onset / bl) + 1        # lawcheck: L028 whole notes to bar index, one coordinate conversion
@@ -836,7 +842,7 @@ def main(argv: list[str]) -> int:
         keys = _keys_by_bar(part, arc_part)
         spans = _spans(part, arc_part, end)
         cadences = _cadence_onsets(part, arc_part)
-        margin = _repeat_margin_rows(part, heads)
+        margin = _repeat_margin_rows(part, heads, open_strings)
         runs[number] = _run_rows(part, notes, spans, cadences, keys, end, low, high, open_strings)
         parts[number] = {
             "movement": part.movement, "metre": f"{part.metre[0]}/{part.metre[1]}",
