@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 
+from common.constants import SEED_EPISODE_HARMONY_SALT
 from common.episode_transposition import sequence_offset
 from planner.sequence_progression import (
     draw_step,
@@ -97,3 +98,42 @@ def check_a_falling_fifth_sequence_walks_the_circle() -> None:
 def check_a_partial_last_unit_counts() -> None:
     assert units_of(bars=5, unit=2) == 3
     assert units_of(bars=4, unit=1) == 4
+
+
+def _link(*, start_bar: int, bars: int, key: str, device: str = "link"):
+    from dataclasses import replace
+
+    from common.testing.dto_builders import a_episode_spec
+    return replace(a_episode_spec(start_bar=start_bar, bars=bars, from_key=key, to_key=key,
+                                  transposition_interval=0), device=device)
+
+
+def check_a_link_into_its_own_key_closes_on_the_dominant() -> None:
+    """Bob: "it gets there from IV, not V". A link whose next bar keeps its key ends on V."""
+    from planner.progression_planner import assign_episode_progressions
+    journey = [(1, "G"), (20, "D")]
+    [ep] = assign_episode_progressions(
+        [_link(start_bar=4, bars=4, key="G")], seed=3, voice_count=2, key_journey=journey)
+    assert ep.harmonic_progression[-1] == 5, ep.harmonic_progression
+
+
+def check_a_link_into_a_new_key_keeps_its_open_walk() -> None:
+    """MUST-REJECT the old key's V before a NEW key's arrival: that approach is the arrival's."""
+    from planner.progression_planner import assign_episode_progressions, plan_episode_progression
+    journey = [(1, "G"), (8, "D")]
+    [ep] = assign_episode_progressions(
+        [_link(start_bar=4, bars=4, key="G")], seed=3, voice_count=2, key_journey=journey)
+    open_walk = plan_episode_progression(
+        bars=4, key="G", rng=random.Random(3 + SEED_EPISODE_HARMONY_SALT), voice_count=2)
+    assert ep.harmonic_progression == open_walk
+
+
+def check_only_a_link_is_closed() -> None:
+    """A dominant-prep or a modulating panel keeps its own harmony: the close is the link's."""
+    from planner.progression_planner import assign_episode_progressions, plan_episode_progression
+    journey = [(1, "G"), (20, "D")]
+    [ep] = assign_episode_progressions(
+        [_link(start_bar=4, bars=4, key="G", device="D.modulate")], seed=3, voice_count=2,
+        key_journey=journey)
+    assert ep.harmonic_progression == plan_episode_progression(
+        bars=4, key="G", rng=random.Random(3 + SEED_EPISODE_HARMONY_SALT), voice_count=2)

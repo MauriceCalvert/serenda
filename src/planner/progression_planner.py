@@ -35,6 +35,8 @@ if TYPE_CHECKING:
 # the third/sixth/seventh, which moves the class of a handful of pairs; the callers here pass the
 # span's own key where they have it. C major is the neutral frame for a caller that does not.
 _GRAMMAR_FRAME_KEY: str = "C"
+# The delivering close: a walk that ends on the dominant, handing the resolution to what follows.
+_DOMINANT_CLOSE: tuple[int, ...] = (5,)
 
 
 def plan_figuration_progression(
@@ -120,7 +122,7 @@ def _diminished_degrees(key: str) -> frozenset[int]:
 
 def assign_episode_progressions(
     episodes: list["EpisodeSpec"], *, seed: int, voice_count: int, slice_name: str = "",
-    metre: tuple[int, int] = (4, 4),
+    metre: tuple[int, int] = (4, 4), key_journey: list[tuple[int, str]] | None = None,
 ) -> list["EpisodeSpec"]:
     """Give every episode its moving-bass harmony (`EpisodeSpec.harmonic_progression`).
 
@@ -135,17 +137,37 @@ def assign_episode_progressions(
     A same-key `D.sequence` panel is a SEQUENCE instead (W6 section 3.1,
     `planner.sequence_progression`): its per-unit step is drawn from *slice_name*'s floor-3 runs
     and stamped as `sequence_step`, and its harmony is one unit's model shifted by the line's offset
-    every unit. *metre* sizes the unit (a bar, or a statement's own bars)."""
+    every unit. *metre* sizes the unit (a bar, or a statement's own bars).
+
+    A `link` that hands on to its own key closes on that key's DOMINANT (`close=(5,)`, the
+    grammar's delivering close): the statement after it is prepared, not reached from wherever the
+    walk stopped (blind Bob: *"it gets there from IV, not V"*, *"arrives off a C chord, not a D"*).
+    *key_journey* says which key the bar after each episode is in; a link into a new key is the
+    arrival's to prepare (W3), and keeps its open walk."""
     return [
         _episode_harmony(ep, index=i, seed=seed, voice_count=voice_count,
-                         slice_name=slice_name, metre=metre)
+                         slice_name=slice_name, metre=metre,
+                         delivers=_delivers_its_key(ep=ep, key_journey=key_journey))
         for i, ep in enumerate(episodes)
     ]
 
 
+def _delivers_its_key(
+    *, ep: "EpisodeSpec", key_journey: list[tuple[int, str]] | None,
+) -> bool:
+    """True for a same-key `link` whose next bar is still in its key -- the statement it hands to
+    is in the key the link walks in, so the link can prepare it with that key's dominant."""
+    from common.domain_development import LINK_DEVICE
+    from planner.key_planner import key_at_bar
+
+    if key_journey is None or ep.device != LINK_DEVICE or ep.from_key != ep.to_key:
+        return False
+    return key_at_bar(key_journey=key_journey, bar=ep.start_bar + ep.bars) == ep.to_key
+
+
 def _episode_harmony(
     ep: "EpisodeSpec", *, index: int, seed: int, voice_count: int, slice_name: str,
-    metre: tuple[int, int],
+    metre: tuple[int, int], delivers: bool = False,
 ) -> "EpisodeSpec":
     """One episode's harmony: the free walk, or -- on a same-key sequence panel -- the sequence."""
     from dataclasses import replace as _replace
@@ -161,7 +183,8 @@ def _episode_harmony(
     rng: Random = Random(seed + SEED_EPISODE_HARMONY_SALT + index)
     if ep.device not in SEQUENCE_DEVICES or ep.from_key != ep.to_key:
         return _replace(ep, harmonic_progression=plan_episode_progression(
-            bars=ep.bars, key=ep.from_key, rng=rng, voice_count=voice_count))
+            bars=ep.bars, key=ep.from_key, rng=rng, voice_count=voice_count,
+            close=_DOMINANT_CLOSE if delivers else ()))
     assert slice_name, (
         f"the {ep.device} panel at bar {ep.start_bar} needs its genre's device_grammar slice to "
         f"draw its sequence step from, and none was named")
@@ -177,7 +200,7 @@ def _episode_harmony(
 
 
 def plan_episode_progression(
-    *, bars: int, key: str, rng: "RngSource", voice_count: int,
+    *, bars: int, key: str, rng: "RngSource", voice_count: int, close: tuple[int, ...] = (),
 ) -> tuple[int, ...]:
     """One episode span's moving-bass harmony: a root DEGREE per HALF-bar, so the
     returned tuple is ``2 * bars`` degrees in *key*.
@@ -199,9 +222,11 @@ def plan_episode_progression(
         spun/tiling figure has no cross-bar variation, so a held root renders as a repeated
         cell. This also switches the grammar's `same` (prolongation) OFF, which is right
         here: a held chord is the very tile we are removing.
-      * ``close=()`` -- an OPEN walk. The episode hands to the next entry or to a cadence
-        span, both of which establish their own harmony; it must not resolve itself home
-        (that is the cadence's job, and a self-resolved episode would double the arrival).
+      * ``close=()`` -- an OPEN walk by default. The episode hands to the next entry or to a
+        cadence span, both of which establish their own harmony; it must not resolve itself home
+        (that is the cadence's job, and a self-resolved episode would double the arrival). A link
+        that hands on to its own key passes ``close=(5,)`` instead: it ends on the dominant, which
+        PREPARES the statement without resolving it (`assign_episode_progressions`).
 
     A TWO-VOICE episode also WITHHOLDS the key's diminished-triad degree(s) from the walk
     (`_diminished_degrees`): a root-position diminished triad has no omissible tone, so two
@@ -215,5 +240,5 @@ def plan_episode_progression(
         _diminished_degrees(key) if voice_count == 2 else frozenset()
     )
     return plan_grammar_progression(
-        bars=2 * bars, key=key, rng=rng, close=(), max_root_run=1, avoid=avoid,
+        bars=2 * bars, key=key, rng=rng, close=close, max_root_run=1, avoid=avoid,
     )

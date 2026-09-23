@@ -350,6 +350,8 @@ class ImitativeModel(CompositionModel):
             # A same-key D.sequence panel draws its step from the genre's grammar slice (W6 3.1).
             slice_name=brief.device_grammar,
             metre=pair.metre,
+            # A same-key link closes on its key's dominant, preparing the statement it hands to.
+            key_journey=key_journey,
         )
         # The exchanges are the last combinations placed, so the ledger is complete only here.
         ledger = mark_exchanges(ledger=ledger, episodes=episodes)

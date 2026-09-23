@@ -366,6 +366,27 @@ at least as error-clean as §3.2's (18/18, 20/21, 21/21).
   realisation (the arpeggio carrier's per-bar role exchange over a free half-bar walk), W6's next
   item after §3.
 
+### 3.4 · A link that hands on to its own key closes on the dominant (2026-09-23, landed)
+
+- **The fault.** Across three blind reads Bob named entries that simply appear: *"it gets there
+  from IV, not V"*, *"arrives off a C chord, not a D"*, *"no dominant before the bar 33 entry"*.
+- **The root.** A link's harmony was an OPEN walk (`plan_episode_progression`, `close=()`), so it
+  stopped wherever the walk happened to stop.
+- **The rule.** A `link` whose next bar is still in its key (`key_journey`) closes on the key's
+  dominant: `close=(5,)`, the grammar's own delivering close
+  (`progression_planner.assign_episode_progressions`).
+  - A link into a NEW key keeps its open walk: that approach is the arrival's to prepare (W3).
+  - Panels, the dominant-prep episode and the modulating device keep their own harmony.
+- **Confirmed.**
+  - The census is unchanged (18/18, 20/21, 21/21), and every same-key link in duetto G/1001 ends
+    on V (bars 11 1/2, 33 1/2 and 46 1/2).
+  - Blind Bob on the approaches: RELEASE. *"Every entry outside a stretto has a dominant or a
+    leading-tone run in the half-bar before it, so nothing drops in cold."*
+- **Named next, the link's own texture.** Duetto G/1001 bars 26-33: *"in 14 of 16 half-bars the
+  upper voice repeats one pitch three or four times ... harmony filled in, not a melody"*. Bars
+  5-8 and 42-46: *"one hand plays semiquaver broken chords while the other taps a single chord
+  tone, then they swap"*, every bar.
+
 ---
 
 ## 4 · Augment on the release — `rhythm_transform_select.py` (51/80; `select_transform` 30/30)
