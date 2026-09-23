@@ -109,7 +109,7 @@ Stored and live certification agree on every row of every frame (0 offsets gaine
 sweep the six manifests disagreed with the live certifier on 1,546 offsets). No row's certified pair
 carries a beat octave. Composed on it, 40 of 40 invention seeds (C, G, Am, Dm x 1000-1009) compose (38 of
 40 on the old library), with the same error kinds and counts; blind Bob ranked the top demos of the old and
-new libraries level (charter §4 W7 Outcome).
+new libraries even in the top half, with the mean rank leaning about one place to the old (charter §4 W7 Outcome).
 
 The voice count is **always** suffixed, so 2-voice and 3-voice frames are symmetric and
 self-labelling:

@@ -525,7 +525,7 @@ Two consequences worth acting on, neither of them this drain's to decide:
 
 ## The six subject-prize manifests are stale against a certifier that has moved four times
 
-**RESOLVED 2026-09-23 -- all six frames re-swept and promoted (charter §4 W7 Outcome): stored and live certification now agree on every row (0 offsets gained or lost against 1,546). Blind Bob ranked the old and new top demos level.**
+**RESOLVED 2026-09-23 -- all six frames re-swept and promoted (charter §4 W7 Outcome): stored and live certification now agree on every row (0 offsets gained or lost against 1,546). Blind Bob ranked the old and new top demos even in the top half, mean rank leaning about one place to the old.**
 
 Rehomed here 2026-09-21 because it was recorded in exactly ONE open finding, **#0496**, and that
 finding is being worked now. A `## Resolution` in an archived finding is a record, not a work

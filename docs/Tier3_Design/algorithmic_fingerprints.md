@@ -1652,11 +1652,21 @@ duetto's and sinfonia's length draw (its series answered by §5.1 item 8), and *
   is not owed, because the split got better, not worse. 40 of 40 invention seeds compose (38 before;
   run 1 had refused 2 on W1's walk), with the same error kinds and counts and the same four mirror
   strettos.
-- **Bob ranked blind** the top six prize demos of each library, shuffled, for the duetto's frame and
-  the invention's: level both times -- the top half splits 3-3 in each set; mean ranks old 5.7 / new
-  7.3 (duetto frame) and old 6.3 / new 6.7 (invention frame), with a NEW subject first in the second.
-  A corrective change the ear ranks level is promoted. Bob's demo faults sit on both sides and are the
-  demos' own (the demo still shows statement-only strettos, not the compose-time tail).
+- **Bob ranked blind** the top six prize demos of each library, shuffled, for the duetto's frame (read
+  twice, independently) and the invention's: the top half splits 3-3 in all three reads; the mean ranks
+  lean to the OLD library -- old 5.7 / new 7.3 and old 5.8 / new 7.2 (duetto frame; the same two old
+  subjects first both times), old 6.3 / new 6.7 (invention frame, a NEW subject first). No loss is
+  shown in the top half and the lean is about one place in twelve; this re-sweep is the ruled
+  consequence of a correctness fix (*"fix it, and accept re-certification"*, #0519), so it is promoted.
+  Bob's demo faults sit on both sides and are the demos' own (the demo still shows statement-only
+  strettos, not the compose-time tail). **The lean is that demo infidelity, measured:** the old subject
+  Bob ranked FIRST in both duetto reads, `prize_Am_71_05`, loses BOTH its certified strettos (self 1/4,
+  mirror 3/8) under the rendered-window certifier -- its demo shows statement-only strettos that sing,
+  while a composed piece would sound its companion tail over the overhang, which fails. It is not in the
+  new frame. His second, `prize_Am_15_00`, survives as `prize_Am_15_193` with another countersubject.
+  So an old demo can show a stretto the composer could not play clean, and the ranking leans old for
+  that reason. **Owed (W7 §7):** the demo renders `counterpoint.stretto_tail.lead_line`, so a ranking
+  hears what composing plays.
 - **Still owed (W7):** option 2 (the rung per length); the duetto/sinfonia length draw (§5.1 item 8
   answers the series); *Owed next* (2) and (3); whether the invention's CLOSE owes a stretto (§5.1 item
   7: 51 line-frame prizes now certify one); the imported library under `data/counterpoint/imported/`
