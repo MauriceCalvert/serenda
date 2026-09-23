@@ -169,8 +169,8 @@ def _genre_length_bounds(*, genre: str, form: str) -> tuple[int, tuple[int, int]
 
 
 def _resolve_body_length(
-    *, brief: ResolvedBrief, genre: str, model: CompositionModel,
-    bars_range: tuple[int, int], scoring: Scoring,
+    *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, genre: str,
+    model: CompositionModel, bars_range: tuple[int, int], scoring: Scoring,
 ) -> int:
     """The body length -- exactly one of two length routes, no third state (S4.2a): a model
     derives its own length from its spans (`body_bars`) or is enumerated debt. The final
@@ -210,8 +210,9 @@ def _resolve_body_length(
             bars_range=bars_range)
     # The model's OWN floor. A model reserves bars for spans it must carry -- the imitative one
     # needs the exposition, an area per key arrival and the tonic return, all of them multiples
-    # of the SUBJECT's length -- and neither the mined CDF nor the authored range knows the
-    # subject or the key path. Every model that reserves nothing returns 0, so this is the
+    # of the SUBJECT's length, and at the far point the pile the PAIR's exhibition ledger owes
+    # (the O3 fix) -- and neither the mined CDF nor the authored range knows the subject, the
+    # pair or the key path. Every model that reserves nothing returns 0, so this is the
     # identity for every other model and for every subject short enough that the floor sits under
     # the range (1- and 2-bar subjects: floor 11-17 against a 30-40 bar draw).
     #
@@ -227,7 +228,7 @@ def _resolve_body_length(
     # time was proposed and rejected, and refusing it here is the same refusal moved one seam
     # down. A long subject makes a long piece -- a 4-bar subject is not a 30-bar invention -- so
     # the floor is stated in the log where it binds, and the piece is composed.
-    floor: int = model.minimum_body_bars(brief=brief)
+    floor: int = model.minimum_body_bars(brief=brief, pair=pair)
     if floor > bars:
         _logger.warning(
             "%s: a %d-bar subject over %s needs %d body bars and the length draw gave %d; "
@@ -340,7 +341,7 @@ def plan(
     # The body length and the (conditional) close draw, resolved together (S4.3): exactly one
     # of two length routes, no third state (S4.2a). `close` is drawn only if a consumer needs it.
     bars: int = _resolve_body_length(
-        brief=brief, genre=genre, model=model, bars_range=bars_range, scoring=scoring)
+        brief=brief, pair=pair, genre=genre, model=model, bars_range=bars_range, scoring=scoring)
     # No pinned-geometry branch survives, so the key-arrival jitter is unconditional:
     # a pinned length no longer silently disables it.
     jitter_rng: random.Random = random.Random(brief.seed + SEED_FORM_JITTER_SALT)
@@ -372,6 +373,7 @@ def plan(
     cadences: list[CadenceSpec]
     key_journey, cadences = model.plan_spine(
         brief=brief,
+        pair=pair,
         body_bars=bars,
         jitter_rng=jitter_rng,
         arc=arc,

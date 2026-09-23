@@ -7,9 +7,14 @@ docs/Tier4_Specs/key_planner.md.
 """
 
 import logging
+from collections.abc import Mapping
 
 from common.constants import KEY_PC, PITCH_CLASS_NAMES_MIXED
-from planner.key_planner_arrival_jitter import MIN_KEY_AREA_BARS, jittered_journey
+from planner.key_planner_arrival_jitter import (
+    MIN_KEY_AREA_BARS,
+    NO_AREA_EXTRAS,
+    jittered_journey,
+)
 from planner.key_planner_journey_shape import HISTORICAL_SHAPE, JourneyShape, base_journey
 from rng import RngSource
 from theory.grid_harmony import natural_scale_pcs, triad_pcs
@@ -51,6 +56,7 @@ def allocate_key_bars(
     last_area_min_bars: int = MIN_KEY_AREA_BARS,
     first_arrival_min_bar: int = 1,
     shape: JourneyShape = HISTORICAL_SHAPE,
+    area_extra_bars: Mapping[int, int] = NO_AREA_EXTRAS,
 ) -> list[tuple[int, str]]:
     """Anchor a key list to bars: (bar, key) pairs, sorted, first = (1, keys[0]).
 
@@ -67,12 +73,14 @@ def allocate_key_bars(
     MIN_KEY_AREA_BARS per area -- the proportions become a centre, not
     a stamp.
 
-    The three bounds are the CALLER's (fingerprints W1): the imitative
+    The four bounds are the CALLER's (fingerprints W1): the imitative
     development needs every arrival to be establishable by a subject
-    statement preceded by an episode, and the tonic return to hold the
+    statement preceded by an episode, the tonic return to hold the
     return statement, its link, the peroration and the dominant
-    preparation. Their defaults are the historical behaviour, so every
-    other model's journey is unchanged.
+    preparation, and the far point's area to hold the pile the
+    exhibition ledger owes there (`area_extra_bars`, the O3 fix). Their
+    defaults are the historical behaviour, so every other model's
+    journey is unchanged.
     """
     assert total_bars >= MIN_JOURNEY_BARS, (
         f"total_bars {total_bars} < minimum {MIN_JOURNEY_BARS}"
@@ -92,6 +100,7 @@ def allocate_key_bars(
             journey=journey, total_bars=total_bars, jitter_rng=jitter_rng,
             min_area_bars=min_area_bars, last_area_min_bars=last_area_min_bars,
             first_arrival_min_bar=first_arrival_min_bar,
+            area_extra_bars=area_extra_bars,
         )
 
     for (b1, _), (b2, _) in zip(journey, journey[1:]):

@@ -43,10 +43,11 @@ As-built deltas from the original draft (code wins):
 `align_journey_to_entries` and `entry_planner_grid.development_starts` are DELETED. The snap
 moved a planned key arrival onto the density grid's nearest entry start so nothing straddled a
 key change; W1 removes the grid, so there is nothing to snap to, and the constraint is imposed at
-the DRAW instead. `ImitativeModel.journey_bounds` hands `key_planner.allocate_key_bars` three
+the DRAW instead. `ImitativeModel.journey_bounds` hands `key_planner.allocate_key_bars` four
 bounds -- an area at least one subject plus the shortest renderable episode, a first arrival past
-the exposition by the same, and a last area holding the return statement, its link, the peroration
-and the dominant preparation -- so the jitter can only place arrivals the development can state
+the exposition by the same, a last area holding the return statement, its link, the peroration
+and the dominant preparation, and (the O3 fix, 2026-09-23) the far point's area holding the pile
+the exhibition ledger owes there as well -- so the jitter can only place arrivals the development can state
 (D008: nothing downstream repairs a musical decision). The journey's KEY SEQUENCE (L017, from the
 brief) was untouched by the snap and is untouched by this.
 

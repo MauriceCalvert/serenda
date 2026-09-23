@@ -668,7 +668,12 @@ the fix ('the frame {brief.subject_length_bars}-bar subject spans {entry_bars} b
 reservation and the entry grid would disagree'), so the assumption is falsifiable rather than
 silent. `base.plan_spine` and the canon / device_schedule / periodic / solo_line overrides keep
 their signatures — four models this ruling never named (`way_of_working.md` § *Implement the
-ruling, not its generalisation*). Must-reject fixtures: a
+ruling, not its generalisation*). **AMENDED 2026-09-23 (the O3 fix): the pair IS threaded now.**
+The reservation gained a fourth bound, the far point's area holding the pile the exhibition ledger
+owes there (§4.7a), and the ledger is the PAIR's — its certified self and mirror strettos — which
+no brief field carries. `plan_spine`, `journey_bounds` and `minimum_body_bars` take `pair` on the
+base and on every override (the other models ignore it); the S2 correction stands for
+`entry_bars` only. Must-reject fixtures: a
 return block of exactly `entry_bars` bars; a first arrival inside the exposition; two arrivals
 `entry_bars + 1` apart. The values are arithmetic on real terms, no fraction of a total.
 
@@ -685,25 +690,29 @@ and the placer refused all 64 walks.
 The circularity breaks cleanly: `allocate_key_bars` takes its KEYS from the brief, so the arrival
 COUNT is known before the length is drawn — only the arrivals' bars depend on it. So:
 
-- `CompositionModel.minimum_body_bars(brief) -> int` returns 0. Every other model is untouched
-  and its drawn length stands exactly as before.
+- `CompositionModel.minimum_body_bars(brief, pair) -> int` returns 0. Every other model is
+  untouched and its drawn length stands exactly as before.
 - `ImitativeModel` overrides it as `minimum_total_bars(arrivals=arrival_count(...),
-  **self.journey_bounds(brief=brief))` — the same dict, by the same keywords, as the clamp. There
-  is no second authority on the span arithmetic, and no number restated in two places.
+  **self.journey_bounds(brief=brief, pair=pair))` — the same dict, by the same keywords, as the
+  clamp. There is no second authority on the span arithmetic, and no number restated in two
+  places. (`pair` since the O3 fix, 2026-09-23 — see below.)
 - `_resolve_body_length` floors the drawn body by it. A CONSTRAINT on the draw, not a repair of
   one (L021); if the genre's range cannot reach the floor it refuses, naming the subject length,
   the key path and the floor.
 
 `minimum_total_bars` lives in `key_planner_arrival_jitter` beside the clamp it inverts: the clamp
 bounds arrival `idx` between `first_arrival_min_bar` and
-`total - last_area_min_bars - min_area_bars * remaining + 1`, and a body admits the journey
+`total - last_area_min_bars - min_area_bars * remaining - extras + 1` (`extras`: what
+`area_extra_bars` reserves for area `idx` and every later one), and a body admits the journey
 exactly when that window is non-empty at the first arrival. Solved for the total that is
-`(first_arrival_min_bar - 1) + min_area_bars * (arrivals - 1) + last_area_min_bars`.
+`(first_arrival_min_bar - 1) + min_area_bars * (arrivals - 1) + last_area_min_bars` plus every
+area's extra.
 
 **The two authorities agree exactly, and that is the check that the number is derived rather than
 tuned.** At the floor the development span comes out at `min_area_bars * (arrivals + 1)` — the
 placer's own stated necessary bound ("with N key arrivals splitting the span this needs at least
-`minimum * (N + 1)` bars").
+`minimum * (N + 1)` bars") — plus, since the O3 fix (2026-09-23, below), the far point's pile
+extra.
 
 **`min_area_bars` also pays for the interior cadence** (2026-09-20, after #0490). An area gives up
 its LAST bar to the carried comma that resolves at the next arrival minus one, and
@@ -713,6 +722,22 @@ carried family declares one bar in every metre, and the assert holds the members
 and returns 0 for a continuous-flow genre — which is every imitative genre except the invention,
 so nothing else moves. Worked: Dm, 4-bar subject, 2 voices, `Dm-Am-F-Dm` → `min_area` 7, floor 41,
 journey 1/16/23/30, development 9–35.
+
+**The far point's area also pays for the PILE** (the O3 fix, 2026-09-23). The fit check opens the
+far point's area on the pile the ledger owes, `development_draw.pile_opener` = `pile_floor *
+entry_bars + MIN_EPISODE_BARS`, where every other area opens on `minimum`; the uniform reservation
+never paid the difference. Sinfonia C/1 (3 voices, 1-bar subject, `C-G-Am-Em-C`, a pair
+certifying two self strettos, so `pile_floor` 2) drew a 21-bar body — exactly the uniform floor —
+so every arrival was clamped one area apart, the Em far point got 3 bars against a 4-bar opener,
+and `lay_out` refused all 64 walks. The reservation is now **exactly what the fit check demands of
+each area**: `area_extra_bars = {far: pile_opener - minimum}`, one entry per piled combination, on
+top of the area's cadence bar (the opener tiles what the cadence leaves, so the two never compete).
+The far point is `development_stations.far_point_index` on the merged key path, the rule
+`far_point_bar` reads over the arrivals; the ledger is `exhibition_ledger.ledger_for`, the builder
+`build_spans` uses. A journey that never leaves home (every canon, which inherits this
+reservation) reserves nothing and never builds the ledger. Worked: floor 22, journey
+1/7/10/13/17, development areas 3/3/3/4/3. No new number, no relaxed bound, no shortened block
+(L021).
 
 ### 4.7b The development's own two bounds (#0495)
 

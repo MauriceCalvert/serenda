@@ -9,23 +9,45 @@ could not be allocated over.
 Nothing here is extracted from a composed piece (E008): the floor is read off `journey_bounds` --
 the ONE authority on the imitative model's span arithmetic -- and the fixtures it must reject are
 journeys one bar short of it.
+
+The far point's area also reserves the pile the exhibition ledger owes there (the O3 fix,
+2026-09-23): sinfonia C/1's body sat on a floor that paid every area the same, its far point got
+three bars against a four-bar pile opener, and the development draw refused all 64 walks.
 """
 from __future__ import annotations
 
+import dataclasses
 import random
+from fractions import Fraction
 
 import pytest
 
 from common.constants import DOMINANT_PREP_BARS_FINAL, MIN_EPISODE_BARS
+from common.domain import GROUND_DEVICE, GeneratedSubjectPair, ResolvedBrief
+from common.testing.dto_builders import a_cadence_spec, a_pair
 from composition_model.base import CompositionModel
 from composition_model.imitative import ImitativeModel
+from planner.development_draw import DevelopmentDraw, draw_development, pile_opener
+from planner.development_stations import far_point_bar, far_point_index
+from planner.development_tiler import lay_out, segments_of
 from planner.development_walk import affordable_devices, tileable_bars
-from planner.key_planner import allocate_key_bars
+from planner.entry_planner_spans import _recap_bar
+from planner.exhibition_ledger import ledger_for
+from planner.key_planner import allocate_key_bars, merged_keys
+from planner.key_planner_arrival_jitter import minimum_total_bars
 from tests.formal_planner_fixtures import make_brief
 
 # The imported 4-bar subject's own brief: three arrivals over a 4-bar statement in two voices.
 _FOUR_BAR: dict = dict(
     subject_length_bars=4, subject_key_path=["Dm", "Am", "F", "Dm"], voice_count=2)
+# A pair certifying no stretto: its ledger owes the far point nothing, so the reservation is the
+# uniform one and every number the 4-bar fixtures state is the pre-O3 arithmetic, unchanged.
+_NO_PILE: GeneratedSubjectPair = a_pair()
+
+
+def check_the_no_pile_pair_owes_the_far_point_nothing() -> None:
+    """The premise every uniform-reservation fixture below rests on, stated so it can fail."""
+    assert ledger_for(brief=make_brief(**_FOUR_BAR), pair=_NO_PILE).pile_floor() == 1
 
 
 def check_the_floor_reserves_exposition_every_area_and_the_tonic_return() -> None:
@@ -35,7 +57,7 @@ def check_the_floor_reserves_exposition_every_area_and_the_tonic_return() -> Non
     each of Am and F (6+6), and the tonic return carries its statement, its link, the peroration
     and the dominant preparation (4+2+4+2)."""
     brief = make_brief(**_FOUR_BAR)
-    assert ImitativeModel().minimum_body_bars(brief=brief) == (
+    assert ImitativeModel().minimum_body_bars(brief=brief, pair=_NO_PILE) == (
         (2 * 4)
         + 3 * (4 + MIN_EPISODE_BARS)
         + (2 * 4) + MIN_EPISODE_BARS + DOMINANT_PREP_BARS_FINAL)
@@ -46,15 +68,15 @@ def check_the_floor_is_the_bounds_the_journey_is_actually_clamped_by() -> None:
     and a body one bar under it refuses -- the falsifier the whole change rests on."""
     brief = make_brief(**_FOUR_BAR)
     model = ImitativeModel()
-    floor: int = model.minimum_body_bars(brief=brief)
+    floor: int = model.minimum_body_bars(brief=brief, pair=_NO_PILE)
     journey = allocate_key_bars(
         keys=brief.subject_key_path, total_bars=floor, jitter_rng=random.Random(1),
-        **model.journey_bounds(brief=brief))
+        **model.journey_bounds(brief=brief, pair=_NO_PILE))
     assert [bar for bar, _key in journey] == [1, 15, 21, 27]
     with pytest.raises(AssertionError, match="no legal arrival bar"):
         allocate_key_bars(
             keys=brief.subject_key_path, total_bars=floor - 1, jitter_rng=random.Random(1),
-            **model.journey_bounds(brief=brief))
+            **model.journey_bounds(brief=brief, pair=_NO_PILE))
 
 
 def check_at_the_floor_every_development_segment_can_state_the_subject() -> None:
@@ -64,9 +86,9 @@ def check_at_the_floor_every_development_segment_can_state_the_subject() -> None
     arrival any earlier leaves a segment no block fits in, whatever the body's length."""
     brief = make_brief(**_FOUR_BAR)
     model = ImitativeModel()
-    bounds: dict[str, int] = model.journey_bounds(brief=brief)
+    bounds = model.journey_bounds(brief=brief, pair=_NO_PILE)
     journey = allocate_key_bars(
-        keys=brief.subject_key_path, total_bars=model.minimum_body_bars(brief=brief),
+        keys=brief.subject_key_path, total_bars=model.minimum_body_bars(brief=brief, pair=_NO_PILE),
         jitter_rng=random.Random(1), **bounds)
     dev_start: int = 1 + brief.voice_count * brief.subject_length_bars
     bars: list[int] = [bar for bar, _key in journey]
@@ -77,7 +99,7 @@ def check_at_the_floor_every_development_segment_can_state_the_subject() -> None
 def check_a_model_that_reserves_nothing_leaves_its_drawn_length_alone() -> None:
     """The base returns 0, so flooring by it is the identity for every non-imitative model."""
     assert CompositionModel.minimum_body_bars(
-        ImitativeModel(), brief=make_brief()) == 0
+        ImitativeModel(), brief=make_brief(), pair=None) == 0
 
 
 def check_the_floor_does_not_bind_on_the_subjects_the_repertoire_composes() -> None:
@@ -85,7 +107,7 @@ def check_the_floor_does_not_bind_on_the_subjects_the_repertoire_composes() -> N
     an existing piece -- it only refuses a length that was never composable."""
     for subject_bars in (1, 2):
         brief = make_brief(subject_length_bars=subject_bars)
-        assert ImitativeModel().minimum_body_bars(brief=brief) < 30
+        assert ImitativeModel().minimum_body_bars(brief=brief, pair=_NO_PILE) < 30
 
 
 # ---------------------------------------------------------------------------
@@ -119,3 +141,156 @@ def check_the_device_budget_never_falls_below_one() -> None:
     """A walk must carry its ground block; a budget of zero would refuse every draw rather than
     say what is wrong (L021 -- the span floor is `minimum_body_bars`' job, and it refuses there)."""
     assert affordable_devices(tileable=6, segments=4, minimum=6) == 1
+
+
+# ---------------------------------------------------------------------------
+# The far point's area reserves the pile the ledger owes (the O3 fix, 2026-09-23)
+# ---------------------------------------------------------------------------
+
+# Sinfonia C/1's shape: three voices, a 1-bar subject, an octave-answer exposition and the route
+# G-Am-Em home, continuous flow. The far point is Em, four fifths from C.
+_SINFONIA: dict = dict(
+    subject_length_bars=1, voice_count=3, inversion_distances=[7, 7], answer_interval=8,
+    subject_key_path=["C", "C", "G", "Am", "Em", "C"], continuous_flow=True, seed=1)
+# The O3 fault's journey: the uniform floor, every arrival clamped one area apart.
+_UNIFORM_BODY: int = 21
+
+
+def _piling_pair() -> GeneratedSubjectPair:
+    """A 1-bar pair certifying two self-stretto offsets: the best is kept for the peroration and
+    the other stacks at the far point, so the ledger's pile floor is 2 -- the arrival statement
+    and one stretto -- exactly the drawn subject's in the O3 refusal."""
+    return dataclasses.replace(
+        a_pair(), stretto_offset=None,
+        stretto_offsets=((Fraction(1, 4), 0.60, 0.70), (Fraction(3, 16), 0.81, 0.91)))
+
+
+def _allocate(*, brief: ResolvedBrief, body: int, bounds: dict, seed: int) -> list[tuple[int, str]]:
+    return allocate_key_bars(
+        keys=brief.subject_key_path, total_bars=body, jitter_rng=random.Random(seed), **bounds)
+
+
+def _development(
+    *, brief: ResolvedBrief, journey: list[tuple[int, str]], body: int,
+) -> tuple[list[range], int | None, int]:
+    """The development's key areas, its far point and its recap bar, read off the journey exactly
+    as `build_spans` reads them: the final cadence planned at the body's last bar and appended
+    past it, the recap from `_recap_bar`, the span cut at every arrival inside it."""
+    final = a_cadence_spec(bar=body + 2, bars=2)
+    recap: int = _recap_bar(cadences=[final], key_journey=journey, entry_bars=1)
+    dev_start: int = 1 + brief.voice_count * brief.subject_length_bars
+    span: range = range(dev_start, recap)
+    areas: list[range] = segments_of(
+        first_bar=dev_start, last_bar=recap - 1,
+        boundaries=frozenset(bar for bar, _key in journey if bar in span))
+    return areas, far_point_bar(key_journey=journey, span=span), recap
+
+
+def check_the_far_point_is_the_same_arrival_by_index_and_by_bar() -> None:
+    """ONE rule: the reservation finds the far point on the bare key path, the draw on the barred
+    journey, and the two name the same arrival -- Em, the fourth of the merged keys."""
+    brief = make_brief(**_SINFONIA)
+    keys: list[str] = merged_keys(keys=brief.subject_key_path)
+    journey = [(1, "C"), (7, "G"), (10, "Am"), (13, "Em"), (17, "C")]
+    assert keys == [key for _bar, key in journey]
+    assert far_point_index(keys=keys) == 3
+    assert far_point_bar(key_journey=journey, span=range(4, 20)) == 13
+
+
+def check_the_far_point_area_holds_the_pile_the_ledger_owes() -> None:
+    """The arithmetic in bars: the exposition states the subject three times (3), the home area and
+    the G and Am areas are a statement and an episode each (3 x 3), the Em area holds the pile's two
+    entries and an episode (4), and the tonic return its statement, link, peroration and dominant
+    preparation (1+2+1+2). 22, where the uniform reservation said 21. At that floor the journey is
+    forced whatever the jitter draws, and the far point's area is exactly the pile's opener."""
+    brief = make_brief(**_SINFONIA)
+    pair: GeneratedSubjectPair = _piling_pair()
+    model = ImitativeModel()
+    assert ledger_for(brief=brief, pair=pair).pile_floor() == 2
+    opener: int = pile_opener(ledger=ledger_for(brief=brief, pair=pair), entry_bars=1)
+    assert opener == 2 * 1 + MIN_EPISODE_BARS
+    floor: int = model.minimum_body_bars(brief=brief, pair=pair)
+    assert floor == (
+        3 * 1 + 3 * (1 + MIN_EPISODE_BARS) + opener
+        + (2 * 1 + MIN_EPISODE_BARS + DOMINANT_PREP_BARS_FINAL)) == _UNIFORM_BODY + 1
+    bounds = model.journey_bounds(brief=brief, pair=pair)
+    for seed in range(8):
+        journey = _allocate(brief=brief, body=floor, bounds=bounds, seed=seed)
+        assert journey == [(1, "C"), (7, "G"), (10, "Am"), (13, "Em"), (17, "C")]
+    # Above the floor the jitter moves the arrivals, and the far point's area never drops under the
+    # pile's opener: the clamp and the floor are the same inequality.
+    for body in range(floor, floor + 12):
+        for seed in range(8):
+            bars = [bar for bar, _key in _allocate(brief=brief, body=body, bounds=bounds, seed=seed)]
+            assert bars[4] - bars[3] >= opener, (body, seed, bars)
+
+
+def check_a_uniform_reservation_is_refused() -> None:
+    """MUST-REJECT. The reservation before the fix paid every area the same, so its floor was 21
+    and it clamped the far point's area to three bars: C@1 G@7 Am@10 Em@13 C@16. The development
+    draw's fit check refuses that area for EVERY walk -- a walk of the ground alone, the least any
+    walk asks, already needs the pile's four -- and the fixed reservation refuses that body."""
+    brief = make_brief(**_SINFONIA)
+    pair: GeneratedSubjectPair = _piling_pair()
+    bounds = ImitativeModel().journey_bounds(brief=brief, pair=pair)
+    uniform: dict = {key: value for key, value in bounds.items() if key != "area_extra_bars"}
+    assert minimum_total_bars(arrivals=4, **uniform) == _UNIFORM_BODY
+    journey = _allocate(brief=brief, body=_UNIFORM_BODY, bounds=uniform, seed=1)
+    assert [bar for bar, _key in journey] == [1, 7, 10, 13, 16]
+    areas, far, _recap = _development(brief=brief, journey=journey, body=_UNIFORM_BODY)
+    assert [len(area) for area in areas] == [3, 3, 3, 3, 3] and far == 13
+    assert lay_out(
+        segments=areas, devices=(GROUND_DEVICE,), panel_bars=(0,), quotas=[0] * len(areas),
+        minimum=1 + MIN_EPISODE_BARS, far_point=far,
+        pile_opener=pile_opener(ledger=ledger_for(brief=brief, pair=pair), entry_bars=1)) is None
+    with pytest.raises(AssertionError, match="no legal arrival bar"):
+        _allocate(brief=brief, body=_UNIFORM_BODY, bounds=bounds, seed=1)
+
+
+@pytest.mark.parametrize("extras", [{0: 1}, {5: 1}, {3: -1}])
+def check_an_extra_on_no_real_area_is_refused(extras: dict[int, int]) -> None:
+    """MUST-REJECT. Four arrivals open areas 1..4; area 0 is the opening tonic's, which
+    `first_arrival_min_bar` bounds, and a reservation cannot be negative. Both the floor and the
+    clamp refuse, so neither can silently drop a bar the model meant to reserve."""
+    with pytest.raises(AssertionError, match="must each name a key area 1..4"):
+        minimum_total_bars(arrivals=4, area_extra_bars=extras)
+    with pytest.raises(AssertionError, match="must each name a key area 1..4"):
+        allocate_key_bars(
+            keys=["C", "G", "Am", "Em", "C"], total_bars=40, jitter_rng=random.Random(1),
+            area_extra_bars=extras)
+
+
+def check_a_reservation_with_no_extras_is_the_uniform_one() -> None:
+    """Byte-neutral for every journey that names no extra: the default, and an explicit zero,
+    reproduce the uniform floor and the uniform clamp arrival for arrival."""
+    uniform: int = minimum_total_bars(arrivals=4, min_area_bars=3, last_area_min_bars=6,
+                                      first_arrival_min_bar=7)
+    assert uniform == minimum_total_bars(
+        arrivals=4, min_area_bars=3, last_area_min_bars=6, first_arrival_min_bar=7,
+        area_extra_bars={3: 0})
+    for seed in range(8):
+        assert allocate_key_bars(
+            keys=["C", "G", "Am", "Em", "C"], total_bars=30, jitter_rng=random.Random(seed),
+            min_area_bars=3, last_area_min_bars=6, first_arrival_min_bar=7) == allocate_key_bars(
+            keys=["C", "G", "Am", "Em", "C"], total_bars=30, jitter_rng=random.Random(seed),
+            min_area_bars=3, last_area_min_bars=6, first_arrival_min_bar=7,
+            area_extra_bars={3: 0})
+
+
+def check_the_floored_journey_is_drawable() -> None:
+    """The fixed floor's geometry -- development areas of 3, 3, 3, 4 and 3 bars, the four at the far
+    point -- is one the conditioned draw accepts, with the pile the ledger owes seated there."""
+    brief = make_brief(**_SINFONIA)
+    pair: GeneratedSubjectPair = _piling_pair()
+    model = ImitativeModel()
+    body: int = model.minimum_body_bars(brief=brief, pair=pair)
+    journey = _allocate(
+        brief=brief, body=body, bounds=model.journey_bounds(brief=brief, pair=pair), seed=brief.seed)
+    areas, far, recap = _development(brief=brief, journey=journey, body=body)
+    assert [len(area) for area in areas] == [3, 3, 3, 4, 3] and far == 13
+    ledger = ledger_for(brief=brief, pair=pair)
+    draw: DevelopmentDraw = draw_development(
+        brief=brief, entry_bars=1, key_journey=journey, dev_start=4, recap_bar=recap,
+        ledger=ledger, cadence_bars=frozenset())
+    assert draw.pile_size >= ledger.pile_floor()
+    assert any(start == far for start, _bars, _device in draw.blocks)

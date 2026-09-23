@@ -119,9 +119,9 @@ class PeriodicModel(CompositionModel):
         # archetype_bias in its YAML is honoured rather than silently overridden.
         return ModelKnobs(
             subject_length_bars=int(merged.get("subject_length_bars", 1)),
-            inversion_distances=[7] * (voice_count - 1),
-            stretto="none",
-            opening_degree=1,
+            inversion_distances=[7] * (voice_count - 1),  # lawcheck: L029 inert schema placeholder -- a periodic genre states no subject, so nothing draws or reads it
+            stretto="none",  # lawcheck: L029 inert schema placeholder -- a periodic genre states no subject, so nothing draws or reads it
+            opening_degree=1,  # lawcheck: L029 inert schema placeholder -- a periodic genre states no subject, so nothing draws or reads it
             archetype_bias=list(merged.get("archetype_bias", ["scalar"])),
         )
 
@@ -175,6 +175,7 @@ class PeriodicModel(CompositionModel):
         self,
         *,
         brief: ResolvedBrief,
+        pair: GeneratedSubjectPair | None,
         body_bars: int,
         jitter_rng: object,
         arc: DramaturgicArc,

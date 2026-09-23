@@ -18,9 +18,6 @@ from fractions import Fraction
 from pathlib import Path
 
 from common.constants import (
-    CADENCE_TEMPLATES_PATH,
-    DOMINANT_PREP_BARS_FINAL,
-    MIN_EPISODE_BARS,
     SEED_FORM_JOURNEY_SALT,
     SEED_FORM_LEAD_SALT,
     SEED_FORM_TIER2_SALT,
@@ -47,6 +44,7 @@ from common.domain import (
     Scoring,
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
+from composition_model.imitative_reservation import imitative_journey_bounds
 from composition_model.imitative_sounding import entries_sounding, split_exposition
 from composition_model.woven import is_woven
 from episode.episode_planner import plan_episodes
@@ -57,13 +55,12 @@ from entry.entry_renderer import render_entry
 from planner import entry_planner
 from planner.development_placer import plan_development
 from planner.entry_planner_spans import _entry_bars, _recap_bar
-from planner.exhibition_ledger import build_ledger, exhibition_line, mark_exchanges
+from planner.exhibition_ledger import exhibition_line, ledger_for, mark_exchanges
 from brief.brief_slice import slice_name
 from imitative.imitative_journey import draw_route, invention_dwell
-from cadence.cadence_interior_span import interior_arrival_bars
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import arrival_count
-from planner.key_planner_arrival_jitter import minimum_total_bars
+from planner.key_planner_arrival_jitter import JourneyBounds, minimum_total_bars
 from planner.journey_station_shape import journey_shape_for
 from planner.plan_invariants import validate_plan_invariants
 from planner.progression_planner import assign_episode_progressions
@@ -208,50 +205,30 @@ class ImitativeModel(CompositionModel):
 
     # --- Seam 2: plan --------------------------------------------------------
 
-    def journey_bounds(self, *, brief: ResolvedBrief) -> dict[str, int]:
-        """The bars the development and the tonic return must hold, imposed on the arrival DRAW
-        (fingerprints W1 S4.7).
+    def journey_bounds(
+        self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None,
+    ) -> JourneyBounds:
+        """The bars every key area must hold, imposed on the arrival DRAW (fingerprints W1 S4.7):
+        each area exactly what the development draw's fit check will demand of it -- a statement
+        and an episode (and the carried cadence's bar), the far point's area the pile the ledger
+        owes there as well, the tonic return its statement, link, peroration and dominant
+        preparation. Imposed HERE so nothing downstream has to move an arrival afterwards (D008);
+        the arithmetic is `composition_model.imitative_reservation`'s."""
+        return imitative_journey_bounds(brief=brief, pair=pair)
 
-        Every key arrival is ESTABLISHED by a subject statement, and W3's seam pivot needs the bar
-        before an arrival episode-owned, so an area is at least one subject plus the shortest
-        renderable episode, and the first arrival sits that far past the exposition. The LAST area
-        carries four things: the return statement, its link, the peroration and the dominant
-        preparation of the close. All four are arithmetic on real spans -- never a fraction of a
-        total -- and they are imposed HERE so nothing downstream has to move an arrival afterwards.
-        The key-arrival SNAP that used to do exactly that (`entry_planner_alignment`) is deleted
-        with this change (D008: nothing downstream repairs).
-
-        `brief.subject_length_bars` is the frame the subject library is INDEXED by, so it is the
-        statement's length; `build_spans` asserts the identity against the drawn pair."""
-        entry_bars: int = brief.subject_length_bars
-        # An area states the subject, runs the shortest renderable episode, and -- since #0490
-        # took the invention out of the continuous class -- gives up its last bar to the CARRIED
-        # interior cadence that resolves at the next arrival minus one. Those bars are owned by
-        # the cadence and `development_tiler` tiles around them, so an area that did not pay for
-        # its cadence bar is an area the tiler cannot fit a block in.
-        min_area: int = entry_bars + MIN_EPISODE_BARS + interior_arrival_bars(
-            brief=brief, templates_path=CADENCE_TEMPLATES_PATH)
-        return {
-            "min_area_bars": min_area,
-            "last_area_min_bars": (
-                2 * entry_bars + MIN_EPISODE_BARS + DOMINANT_PREP_BARS_FINAL),
-            # The exposition, then one whole area: the first arrival sits a full `min_area` past
-            # the exposition, written as that term so the two cannot drift (the bug this line
-            # carried until 2026-09-19 was exactly a restatement that had).
-            "first_arrival_min_bar": 1 + brief.voice_count * entry_bars + min_area,
-        }
-
-    def minimum_body_bars(self, *, brief: ResolvedBrief) -> int:
+    def minimum_body_bars(
+        self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None,
+    ) -> int:
         """The shortest body this brief's key journey can be allocated over.
 
-        `journey_bounds` reserves the exposition, each key area and the tonic return, all of
-        them arithmetic on the SUBJECT's own length; `key_planner_arrival_jitter` clamps the
-        arrivals by those three bounds and `minimum_total_bars` is that clamp solved for the
-        total. Both are handed the same dict by the same keywords, so the reservation and the
-        floor cannot drift -- there is no second authority on the span arithmetic here."""
+        `journey_bounds` reserves the exposition, each key area (the far point's with its pile) and
+        the tonic return; `key_planner_arrival_jitter` clamps the arrivals by those four bounds and
+        `minimum_total_bars` is that clamp solved for the total. Both are handed the same dict by
+        the same keywords, so the reservation and the floor cannot drift -- there is no second
+        authority on the span arithmetic here."""
         return minimum_total_bars(
             arrivals=arrival_count(keys=brief.subject_key_path),
-            **self.journey_bounds(brief=brief))
+            **self.journey_bounds(brief=brief, pair=pair))
 
     def build_spans(
         self,
@@ -275,15 +252,15 @@ class ImitativeModel(CompositionModel):
                 brief.seed + SEED_FORM_TIER2_SALT,
             ).choice([[0, 1], [1, 0]])
 
-        # The EXHIBITION LEDGER (fingerprints W2) is built ONCE, here, before anything reads it:
-        # the development's pile draws its size against the ledger's own floor, the entries mark
-        # each combination as they place it, and the episodes read the exchanges out of it. The
-        # duetto device schedule (bicinium_genre.md S3) is what the ledger reads its deployable
-        # set from; every other genre leaves those knobs at their byte-neutral defaults, so its
-        # ledger holds only what the PAIR certifies.
+        # The EXHIBITION LEDGER (fingerprints W2) is built here, before anything reads it: the
+        # development's pile draws its size against the ledger's own floor, the entries mark each
+        # combination as they place it, and the episodes read the exchanges out of it. The duetto
+        # device schedule (bicinium_genre.md S3) is what the ledger reads its deployable set from;
+        # every other genre leaves those knobs at their byte-neutral defaults, so its ledger holds
+        # only what the PAIR certifies. `ledger_for` is the ONE builder, shared with the journey
+        # reservation that sized the far point's area for this same ledger's pile.
         schedule: DeviceSchedule = DeviceSchedule.from_brief(brief)
-        ledger: ExhibitionLedger = build_ledger(
-            pair=pair, schedule=schedule, stretto=brief.stretto)
+        ledger: ExhibitionLedger = ledger_for(brief=brief, pair=pair)
         entry_bars: int = _entry_bars(pair)
         assert entry_bars == brief.subject_length_bars, (
             f"the {brief.subject_length_bars}-bar subject frame drew a pair spanning "

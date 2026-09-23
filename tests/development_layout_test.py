@@ -31,7 +31,13 @@ from planner.development_ground import realise
 from planner.development_links import LinkDraw, load_link_populations, pile_sizes_interior
 from planner.development_panels import PanelCorpus
 from planner.development_spread import apportion, panel_caps, slices
-from planner.development_stations import far_point_bar, seam_station, station_of, tonic_return_bar
+from planner.development_stations import (
+    far_point_bar,
+    far_point_index,
+    seam_station,
+    station_of,
+    tonic_return_bar,
+)
 from planner.development_tiler import SegmentLayout, lay_out, segments_of
 from tests.genre_fixture import form_field
 
@@ -493,6 +499,16 @@ def check_a_tie_at_the_far_point_goes_to_the_later_arrival() -> None:
 
 def check_a_journey_that_never_leaves_home_has_no_far_point() -> None:
     assert far_point_bar(key_journey=[(1, "C")], span=range(5, 30)) is None
+    assert far_point_index(keys=["C"]) is None
+    assert far_point_index(keys=["C", "Cm", "C"]) is None
+
+
+def check_the_far_point_index_is_the_same_rule_over_bare_keys() -> None:
+    """The reservation reads the far point before the arrivals have bars: the greatest fifths
+    distance, ties to the LATER key, home by pitch class -- the three cases above, by index."""
+    assert far_point_index(keys=["C", "G", "Am", "Dm", "C"]) == 2
+    assert far_point_index(keys=["C", "G", "Dm", "C"]) == 2
+    assert far_point_index(keys=["C", "G", "Cm"]) == 1
 
 
 def check_home_is_the_tonic_pitch_class_not_the_key_string() -> None:

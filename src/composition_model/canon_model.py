@@ -131,7 +131,7 @@ class CanonModel(ImitativeModel):
         )
 
     def plan_spine(
-        self, *, brief: ResolvedBrief, body_bars: int,
+        self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, body_bars: int,
         jitter_rng: "RngSource | None", arc: DramaturgicArc, scoring: Scoring,
         metre: tuple[int, int], templates_path: Path, inversion_interval: int,
         cadence_rng: "RngSource", tracer: Tracer = NULL_TRACER,

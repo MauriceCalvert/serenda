@@ -1,0 +1,73 @@
+"""The imitative journey's RESERVATION: the bars each key area must hold, imposed on the arrival DRAW
+(fingerprints W1 S4.7) and solved for the body's length floor (S4.7a).
+
+The rule: the journey reserves, for EACH key area, exactly what the development draw's fit check
+(`development_tiler.lay_out`) will demand of it -- never a fraction of a total, never a tunable.
+
+  * Every area holds its opening ground: one subject statement and the shortest renderable
+    episode (`minimum`), plus -- since #0490 took the invention out of the continuous class -- the
+    CARRIED interior cadence that resolves at the next arrival minus one. The tiler tiles around
+    those cadence bars, so an area that did not pay for them is an area no block fits in.
+  * The FAR POINT's area opens on the pile the exhibition ledger owes there
+    (`development_draw.pile_opener`), which is longer than `minimum` by one entry per piled
+    combination. The cadence bar is still the cadence's, so the pile's excess is ON TOP of the
+    uniform area, never in competition with it (the O3 fix, 2026-09-23: sinfonia C/1's 21-bar body
+    sat on the uniform floor, its Em far point got 3 bars against a 4-bar pile opener, and all 64
+    walks were refused).
+  * The first arrival sits a full uniform area past the exposition; the LAST area carries the
+    return statement, its link, the peroration and the dominant preparation of the close.
+
+`brief.subject_length_bars` is the frame the subject library is INDEXED by, so it is the
+statement's length; `ImitativeModel.build_spans` asserts the identity against the drawn pair. The
+PILE is the pair's -- how many self and mirror strettos it certifies -- so the reservation reads the
+same ledger `build_spans` places (`exhibition_ledger.ledger_for`), and the far point by the same
+rule the draw stacks it at (`development_stations.far_point_index`). A journey that never leaves
+home (every canon, which inherits this reservation with the imitative material) has no far point,
+reserves no pile and never builds the ledger here.
+"""
+from __future__ import annotations
+
+from common.constants import CADENCE_TEMPLATES_PATH, DOMINANT_PREP_BARS_FINAL, MIN_EPISODE_BARS
+from common.domain import GeneratedSubjectPair, ResolvedBrief
+from cadence.cadence_interior_span import interior_arrival_bars
+from planner.development_draw import pile_opener
+from planner.development_stations import far_point_index
+from planner.exhibition_ledger import ledger_for
+from planner.key_planner import merged_keys
+from planner.key_planner_arrival_jitter import JourneyBounds
+
+
+def imitative_journey_bounds(
+    *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None,
+) -> JourneyBounds:
+    """The four bounds the imitative journey's arrival draw is clamped by, as `allocate_key_bars`
+    keywords: the uniform area, the last area, the first arrival, and the far point's extra."""
+    entry_bars: int = brief.subject_length_bars
+    min_area: int = entry_bars + MIN_EPISODE_BARS + interior_arrival_bars(
+        brief=brief, templates_path=CADENCE_TEMPLATES_PATH)
+    # The journey index of the far point's opening arrival, over the MERGED keys -- the indices
+    # `allocate_key_bars` places.
+    far: int | None = far_point_index(keys=merged_keys(keys=brief.subject_key_path))
+    return JourneyBounds(
+        min_area_bars=min_area,
+        last_area_min_bars=2 * entry_bars + MIN_EPISODE_BARS + DOMINANT_PREP_BARS_FINAL,
+        # The exposition, then one whole area: the first arrival sits a full `min_area` past the
+        # exposition, written as that term so the two cannot drift (the bug this line carried
+        # until 2026-09-19 was exactly a restatement that had).
+        first_arrival_min_bar=1 + brief.voice_count * entry_bars + min_area,
+        # No far point, no pile to seat: a ledger that owes one anyway is refused by name where
+        # the pile is sized (`development_cells.pile_size_for`), never here.
+        area_extra_bars={} if far is None else {
+            far: _pile_extra(brief=brief, pair=pair, entry_bars=entry_bars)},
+    )
+
+
+def _pile_extra(*, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, entry_bars: int) -> int:
+    """What the far point's opening ground needs past `minimum`: one entry per combination the
+    ledger piles there, and 0 when it piles none."""
+    assert pair is not None, (
+        f"the {'-'.join(brief.subject_key_path)} journey has a far point, and the imitative "
+        f"reservation sizes its area by the pile the pair's certified strettos owe there, so it "
+        f"needs the subject pair: formal_planner must pass the pair it plans the spans with")
+    return pile_opener(ledger=ledger_for(brief=brief, pair=pair), entry_bars=entry_bars) - (
+        entry_bars + MIN_EPISODE_BARS)

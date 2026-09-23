@@ -37,25 +37,39 @@ the same shape, through the same function.
 
 These arrival bars are a **proportional centre, not a final stamp**, and the jitter draws around
 that centre. A composition_model may BOUND the draw through its `journey_bounds` hook
-(`composition_model/base.journey_bounds`, splatted into `allocate_key_bars`), which hands
-`key_planner_arrival_jitter.jittered_journey` three keywords:
+(`composition_model/base.journey_bounds(brief, pair)`, a `JourneyBounds` splatted into
+`allocate_key_bars`), which hands `key_planner_arrival_jitter.jittered_journey` four keywords:
 
 - `min_area_bars` -- every later arrival at least this far from the previous;
 - `last_area_min_bars` -- bars reserved after the last arrival;
-- `first_arrival_min_bar` -- the earliest the first arrival may sit.
+- `first_arrival_min_bar` -- the earliest the first arrival may sit;
+- `area_extra_bars` -- bars a NAMED area must hold beyond `min_area_bars`, keyed by the journey
+  index of the arrival that opens it (default none). Only the clamp reads it, never the draw: one
+  jitter draw per arrival either way, so a journey whose areas already hold the extras is
+  bar-for-bar unchanged.
 
 The imitative `min_area_bars` also pays for the CARRIED interior cadence, which resolves at the
 next arrival minus one and so takes the area's last bar (#0490; `cadence_interior_span`). It is 0
 for a continuous-flow genre.
 
-`minimum_total_bars` (same module, same three keywords, same defaults) is that clamp solved for
+The imitative FAR POINT's area also reserves the pile the exhibition ledger owes there (the O3 fix,
+2026-09-23): its opening ground is `development_draw.pile_opener` -- the pile's entries and an
+episode -- so `area_extra_bars` gives it `pile_opener - (entry_bars + MIN_EPISODE_BARS)` more, one
+entry per piled combination, on top of its cadence bar. The far point is found on the bare key path
+by `development_stations.far_point_index`, the rule the draw reads through `far_point_bar`. The pile
+is the PAIR's (its certified strettos), which is why `journey_bounds` and `plan_spine` take the
+pair. Sinfonia C/1 is the case: its 21-bar body sat on the uniform floor, the Em far point got 3
+bars against a 4-bar pile opener, and the development draw refused every walk; the floor is now 22.
+
+`minimum_total_bars` (same module, same four keywords, same defaults) is that clamp solved for
 `total_bars`: the shortest body a given arrival count fits in. `formal_planner` floors the length
 draw by it through `CompositionModel.minimum_body_bars`, so a body can never be drawn that its own
 journey cannot then be allocated over (the imported 4-bar subject, 2026-09-19). `merged_keys` and
 `arrival_count` are the one place consecutive duplicates are collapsed -- the opening tonic is not
 an arrival, and an octave-answer exposition that repeats it does not add one.
 
-All three default to `MIN_KEY_AREA_BARS`/bar 1, so a model that says nothing is unchanged. The
+All four default to `MIN_KEY_AREA_BARS`/bar 1/no extras, so a model that says nothing is
+unchanged. The
 IMITATIVE model passes its own (fingerprints W1 S4.7): a key arrival is ESTABLISHED by a subject
 statement preceded by an episode, so an area is one subject plus the shortest renderable episode,
 and the LAST area holds the return statement, its link, the peroration and the dominant

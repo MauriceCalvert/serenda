@@ -677,7 +677,13 @@ on the brief `plan_spine` receives**, and it is the key the DCP subject-library 
 by, so `_entry_bars(pair) == brief.subject_length_bars` by construction. The imitative model
 overrides `plan_spine` and reads the brief; `imitative.build_spans` ASSERTS the identity naming
 the fix, so the assumption is falsifiable rather than silent. `base.plan_spine` and the other
-three overrides are untouched.
+three overrides are untouched. [2026-09-23, **the O3 fix**: the pair IS now threaded —
+`plan_spine`, `journey_bounds` and `minimum_body_bars` take it on every model. The reservation
+gained the far point's PILE: its area holds `pile_opener - minimum` more bars, exactly what
+`lay_out` demands of it, and the pile is the pair's certified strettos, which no brief field
+carries. Sinfonia C/1 had refused all 64 walks: its 21-bar body sat on the uniform floor and its
+Em far point got 3 bars against a 4-bar pile opener. Floor now 22, journey C@1 G@7 Am@10 Em@13
+C@17, development areas 3/3/3/4/3. Spec §4.7, §4.7a; `composition_model/imitative_reservation.py`.]
 
 **S5 · Predictions (falsifiable, before the confirming compose).**
 
@@ -1242,7 +1248,7 @@ What (b) adds:
 
 What (b), as posed, does not reach:
 - `base_journey` divides the middle evenly (±2 jitter, clamped at `min_area_bars`).
-- A body at its length floor therefore still has every area at `min_area_bars`.
+- A body at its length floor therefore still has every area at `min_area_bars`. [2026-09-23: every area but the far point's, which since the O3 fix also holds the pile its ledger owes.]
 - The five sinfonia journey clocks are unchanged by (b).
 - Bach's interior held areas are not even: p10 / p50 / p90 of 2 / 4 / 9, 2 / 5 / 11, 2 / 4 / 8 bars.
 
@@ -2572,7 +2578,7 @@ the same artefacts.** Recorded so neither the original claim nor its over-correc
 | W1 §4.2 lays the development out with `device_schedule_geometry.tile` and the arrivals as `required_boundaries` | **REFUTED at the first compose** | proportional allocation cannot respect a journey it did not derive: the ground takes two thirds of the span, the panels compress into the tail, and a boundary splitting a chunk near its end leaves a two-bar block. With three arrivals, **64 draws of invention C/1000 were rejected, every one for a block under the minimum**. `planner.development_tiler` lays out per ARRIVAL SEGMENT instead — panels at their mined spans, the ground as the residual — which is W1's brief in its own words. [2026-09-23: that layout rebuilt the retired grid — every panel at its floor, the walk front-loaded, the residual split equally — and the layout settle (§4 W1) replaced it] |
 | the promoted grammar always yields a ground block (W1 §4.2's assertion) | **REFUTED** | `D.sequence.down D.modulate` is a legal walk of the inventions grammar. A groundless walk is a REJECTED DRAW, not a defect in the grammar; the assertion becomes the refusal after `WALK_ATTEMPTS_MAX` |
 | the development span holds no cadence bar | **REFUTED as of #0490** | it was true of the roster only while every imitative genre was continuous-flow. The invention left that class on 2026-09-19 and its development span now holds two carried interior cadences per seed, so the branch written for the case — a segment stops at a cadence and resumes after it, `ArrivalPrecededByEpisode` counting it as the joint — is live and exercised by every invention cell |
-| W1 §4.7 needs `pair` threaded through `plan_spine` | **REFUTED** | `ResolvedBrief.subject_length_bars` is already on the brief `plan_spine` receives, and is the key the DCP frame is indexed by; the identity `_entry_bars(pair) == brief.subject_length_bars` is ASSERTED in `imitative.build_spans` instead. Four models the ruling never named keep their signatures |
+| W1 §4.7 needs `pair` threaded through `plan_spine` | **REFUTED** | `ResolvedBrief.subject_length_bars` is already on the brief `plan_spine` receives, and is the key the DCP frame is indexed by; the identity `_entry_bars(pair) == brief.subject_length_bars` is ASSERTED in `imitative.build_spans` instead. Four models the ruling never named keep their signatures. **[2026-09-23: overtaken for the far point's PILE — the O3 fix threads `pair`, because the ledger is the pair's; the refutation stands for `entry_bars` only.]** |
 
 
 **Refuted by session S2b's root-cause pass, 2026-09-19.** Corrections to S2's own outcome notes,

@@ -23,6 +23,7 @@ from common.domain import (
     EpisodeSpec,
     ExhibitionLedger,
     GeneratedSubjectPair,
+    ResolvedBrief,
 )
 from counterpoint.inversion_counter import inversion_counter
 from planner.entry_planner_mirror import certified_inversion_stretto_delays
@@ -49,6 +50,16 @@ def build_ledger(
     _add_mirror_strettos(out=combinations, pair=pair, plan=plan)
     _add_self_strettos(out=combinations, pair=pair, stretto=stretto)
     return ExhibitionLedger(combinations=tuple(combinations))
+
+
+def ledger_for(*, brief: ResolvedBrief, pair: GeneratedSubjectPair) -> ExhibitionLedger:
+    """This piece's ledger before anything is placed: the pair's certified combinations under the
+    brief's device schedule and stretto knob. ONE statement of it, read by the journey's
+    reservation (`composition_model.imitative_reservation`, which sizes the far point's area for
+    the pile the ledger owes) and by `ImitativeModel.build_spans` (which places it), so the length
+    the body is floored at and the plan it then carries read the same ledger."""
+    return build_ledger(
+        pair=pair, schedule=DeviceSchedule.from_brief(brief), stretto=brief.stretto)
 
 
 def _append(out: list[Combination], *, kind: str, station: str,

@@ -23,17 +23,31 @@ def _is_home(*, key: str, home: str) -> bool:
     return tonic_midi_class(key) == tonic_midi_class(home)
 
 
+def far_point_index(*, keys: list[str]) -> int | None:
+    """THE far-point rule: the position in *keys* (a journey's keys in order, `keys[0]` its home)
+    of the key at the greatest fifths distance from home, or None when no key leaves home.
+
+    Ties go to the LATER position, as `climax_block` breaks them: the build rises, so the second
+    visit to the same remove is the peak. Stated once, over bare keys, because two layers need it
+    before and after the arrivals have bars: the journey's reservation reads it off the brief's key
+    path to size the far point's area (`composition_model.imitative_reservation`), and the draw
+    reads it through `far_point_bar` to stack the pile there."""
+    home: str = keys[0]
+    candidates: list[tuple[int, int]] = [
+        (fifths_distance(key=key, home=home), index)
+        for index, key in enumerate(keys) if not _is_home(key=key, home=home)]
+    return max(candidates)[1] if candidates else None
+
+
 def far_point_bar(*, key_journey: list[tuple[int, str]], span: range) -> int | None:
     """The arrival bar inside *span* at the greatest fifths distance from home, or None when the
-    journey never leaves home inside the development.
-
-    Ties go to the LATER arrival, as `climax_block` breaks them: the build rises, so the second
-    visit to the same remove is the peak."""
-    home: str = key_journey[0][1]
-    candidates: list[tuple[int, int]] = [
-        (fifths_distance(key=key, home=home), bar)
-        for bar, key in key_journey if bar in span and not _is_home(key=key, home=home)]
-    return max(candidates)[1] if candidates else None
+    journey never leaves home inside the development -- `far_point_index` over the arrivals the
+    span holds, so the draw's far point is the reservation's whenever every departure from home
+    lies in the development, which the imitative journey's own bounds guarantee (its first arrival
+    follows the exposition, and its last area is the tonic return)."""
+    inside: list[tuple[int, str]] = [(bar, key) for bar, key in key_journey if bar in span]
+    index: int | None = far_point_index(keys=[key_journey[0][1], *(key for _b, key in inside)])
+    return None if index is None else inside[index - 1][0]
 
 
 def tonic_return_bar(*, key_journey: list[tuple[int, str]]) -> int:

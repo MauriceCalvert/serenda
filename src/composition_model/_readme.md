@@ -12,6 +12,10 @@ branch in the pipeline.
 
 - `imitative.py` — `ImitativeModel`: subject stated, answered, developed. Serves invention,
   duetto and sinfonia.
+- `imitative_reservation.py` — the imitative journey's RESERVATION (`journey_bounds`): what each
+  key area must hold, exactly what the development draw's fit check demands of it -- a statement,
+  an episode and the carried cadence's bar, the far point's area the pile its ledger owes as well
+  (the O3 fix, 2026-09-23), the tonic return its statement, link, peroration and preparation.
 - `imitative_sounding.py` — what the imitative entries sound before spelling (the exposition and each
   later entry, through the renderers' own raw steps), handed to the harmonic planner (#0462).
 - `woven.py` — `is_woven`: whether a piece is realised by the weave (the sinfonia) rather than the block

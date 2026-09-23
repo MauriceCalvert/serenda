@@ -14,7 +14,10 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 
 - `key_planner.py`, `key_planner_journey_shape.py`, `key_planner_arrival_jitter.py` — bar
   allocation for the key journey, proportional placement (`JourneyShape`; `HISTORICAL_SHAPE`
-  35 % / 80 % by default), and arrival jitter with re-clamp.
+  35 % / 80 % by default), and arrival jitter with re-clamp. The clamp's bounds are the model's
+  (`JourneyBounds`): a uniform area, the last area, the first arrival, and per-area extras
+  (`area_extra_bars`) -- the imitative far point's pile; `minimum_total_bars` solves the same
+  bounds for the body's length floor.
 - `journey_station_shape.py` — ruling (b): the `JourneyShape` a `device_grammar` slice measures
   (its `entry_spacing.yaml` station shares), and `journey_shape_for`, the one choice the executor
   and the route guard both read.
@@ -110,6 +113,8 @@ key journey onto that clock) are DELETED (fingerprints W1, 2026-09-19). What rep
   pile, cells and ruler per attempt, on three salted streams, accepted only when all five
   conditions hold (a ground; the owed exchange panels; the key areas seat the panels; every area
   holds its slice; no W1 run of equal gaps above Bach's bound), else a refusal naming them.
+  `pile_opener` is the one statement of the far point's opening ground (the pile the ledger owes
+  and an episode), read by the draw, its refusal and the journey's reservation.
 - `development_panels.py` — a panel's SIZE: its departing statement plus a span drawn from the
   slice's mined run-length histogram (`data/mined/<slice>/panel_layout.yaml`), never the median
   and never raised to a floor. The loader refuses a histogram that is not the grammar's own
@@ -132,8 +137,11 @@ key journey onto that clock) are DELETED (fingerprints W1, 2026-09-19). What rep
   Bach's own longest run over the slice. A run made only of forced journey gaps is the key
   planner's, named and never conditioned.
 - `development_stations.py` — the tonal far point and the tonic return, off the planned journey.
+  The far-point rule is stated once over bare keys (`far_point_index`, which the journey's
+  reservation reads before the arrivals have bars) and read by `far_point_bar` over the arrivals.
 - `development_placer.py` — the development plan: calls the draw, stamps each block's journey
   station, gives every entry a CAUSE, and writes the `L1 Development` trace.
 - `exhibition_ledger.py` — the piece's certified device x offset combinations, in build order, each
-  placed exactly once (fingerprints W2).
+  placed exactly once (fingerprints W2). `ledger_for` is the one builder from a brief and pair,
+  shared by the journey's reservation and `ImitativeModel.build_spans`.
 - `plan_invariants_development.py`, `plan_invariants_exhibition.py` — the falsifiable half of both.

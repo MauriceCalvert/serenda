@@ -36,16 +36,20 @@ Calls sub-planners in this fixed order:
    inventions: non-home-mode bar fraction max 0.44, median 0.238). A
    route that strands the home mode in the minority is refused at the
    draw, never repaired; if the genre pool offers none, the draw throws.
-2. `key_journey = key_planner.allocate_key_bars(keys=brief.subject_key_path, total_bars=body_bars, jitter_rng=jitter_rng, **model.journey_bounds(brief=brief))`
+2. `key_journey = key_planner.allocate_key_bars(keys=brief.subject_key_path, total_bars=body_bars, jitter_rng=jitter_rng, **model.journey_bounds(brief=brief, pair=pair))`
    (inside `CompositionModel.plan_spine`) — with jitter armed, every
    arrival after the first shifts by a draw in [-2, +2], re-clamped to
-   strictly ascending by the three bounds the MODEL states:
-   `min_area_bars`, `last_area_min_bars` (default MIN_KEY_AREA_BARS, 3)
-   and `first_arrival_min_bar` (default 1). The imitative model's
-   `journey_bounds` sets all three from the subject's own length — a
-   subject plus the shortest renderable episode per area (fingerprints
-   W1 §4.7, `d757106fb`), plus the carried interior cadence's bars
-   since `d57a6b338` (#0490).
+   strictly ascending by the four bounds the MODEL states:
+   `min_area_bars`, `last_area_min_bars` (default MIN_KEY_AREA_BARS, 3),
+   `first_arrival_min_bar` (default 1) and `area_extra_bars` (default
+   none). The imitative model's `journey_bounds` sets the first three
+   from the subject's own length — a subject plus the shortest
+   renderable episode per area (fingerprints W1 §4.7, `d757106fb`),
+   plus the carried interior cadence's bars since `d57a6b338` (#0490) —
+   and the fourth from the PAIR: the far point's area also holds the
+   pile its exhibition ledger owes there (the O3 fix, 2026-09-23;
+   `composition_model/imitative_reservation.py`). `_resolve_body_length`
+   floors the body by the same bounds (`minimum_body_bars(brief, pair)`).
 3. `arc = arc_planner.plan_arc(total_bars, tension_curve, scoring)`
 4. `cadences = cadence_planner.plan_cadences(key_journey, arc, total_bars, brief.metre, scoring, templates_path, brief.inversion_distances[0])`
 5. `entries, ledger = entry_planner.plan_entries(key_journey, cadences, arc, pair, voice_count, total_bars, scoring, development, ledger, ...)`

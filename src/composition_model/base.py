@@ -50,6 +50,7 @@ from planner.cadence_final_draw import FinalCadenceRequest
 from planner.cadence_planner import plan_cadences
 from planner.journey_station_shape import journey_shape_for
 from planner.key_planner import allocate_key_bars
+from planner.key_planner_arrival_jitter import JourneyBounds
 from rng import RngSource
 from tracer import NULL_TRACER, Tracer
 
@@ -255,33 +256,39 @@ class CompositionModel(ABC):
 
     # --- Seam 2a: spine ------------------------------------------------------
 
-    def journey_bounds(self, *, brief: ResolvedBrief) -> dict[str, int]:
+    def journey_bounds(
+        self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None,
+    ) -> JourneyBounds:
         """Extra bounds this model puts on the key journey's arrival draw, as
         `allocate_key_bars` keywords. Empty by default, so a model that says nothing keeps the
         generic `MIN_KEY_AREA_BARS` spacing. The imitative model reserves the bars its
         development and its tonic return must hold (fingerprints W1 S4.7): a key arrival is
         ESTABLISHED by a subject statement preceded by an episode, so the spacing is the
-        subject's own length plus the shortest renderable episode -- imposed at the DRAW, never
-        by moving an arrival afterwards (D008)."""
-        _ = brief
-        return {}
+        subject's own length plus the shortest renderable episode, and the far point's area also
+        holds the pile the PAIR's exhibition ledger owes there -- which is why the pair is passed
+        (the O3 fix) -- imposed at the DRAW, never by moving an arrival afterwards (D008)."""
+        _ = (brief, pair)
+        return JourneyBounds()
 
-    def minimum_body_bars(self, *, brief: ResolvedBrief) -> int:
-        """The shortest body that can carry this model's own spans for THIS brief -- a floor on
-        the length draw (`planner.formal_planner._resolve_body_length`), not a length.
+    def minimum_body_bars(
+        self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None,
+    ) -> int:
+        """The shortest body that can carry this model's own spans for THIS brief and pair -- a
+        floor on the length draw (`planner.formal_planner._resolve_body_length`), not a length.
 
         Zero by default, so every model that states no span arithmetic is untouched and the
         drawn length stands exactly as before. A model that DOES reserve bars (the imitative
-        one, whose `journey_bounds` reserves the exposition, each key area and the tonic return)
-        states the same arithmetic here, so a length can never be drawn that its own journey
-        cannot then be allocated over."""
-        _ = brief
+        one, whose `journey_bounds` reserves the exposition, each key area -- the far point's
+        with the pile its ledger owes -- and the tonic return) states the same arithmetic here,
+        so a length can never be drawn that its own journey cannot then be allocated over."""
+        _ = (brief, pair)
         return 0
 
     def plan_spine(
         self,
         *,
         brief: ResolvedBrief,
+        pair: GeneratedSubjectPair | None,
         body_bars: int,
         jitter_rng: "RngSource | None",
         arc: DramaturgicArc,
@@ -301,6 +308,10 @@ class CompositionModel(ABC):
         piece total off the appended cadences (`close_append.piece_total_bars`), exactly as
         `build_spans` will receive it -- the two tilings must stay in lock-step (A005).
 
+        ``pair`` is the subject pair `build_spans` will receive (None for a model that draws
+        none). The default spine hands it to `journey_bounds`: the imitative reservation sizes the
+        far point's key area by the pile the pair's exhibition ledger owes there (the O3 fix).
+
         The default is the shared behaviour of every model that does not
         override it (imitative, canon_engine, prelude_arch) -- `allocate_key_bars`
         (last arrival anchored late) + the arc-driven `plan_cadences`. The journey is
@@ -316,7 +327,7 @@ class CompositionModel(ABC):
             total_bars=body_bars,
             jitter_rng=jitter_rng,
             shape=journey_shape_for(slice_name=brief.device_grammar),
-            **self.journey_bounds(brief=brief),
+            **self.journey_bounds(brief=brief, pair=pair),
         )
         # The FINAL is built from this model's one statement of it (`final_cadence_request`: a
         # retrieved Bach final for a running or continuous piece, else the family-drawn template),
