@@ -176,7 +176,8 @@ def _stamp_close_handover(*, plan, frame: RegisterFrame, script: RegisterScript,
     lands AT the body's floor and essentially never beneath it. One is the aim and the other is
     the window it is taken inside, so they do not compete (L017).
 
-    A no-op unless the final cadence is a retrieved gesture whose outer voices the frame covers;
+    A no-op unless the final cadence is a retrieved gesture whose every seated voice the frame's gather
+    covers (every `layout.present` voice, S1.0 C17 -- the outer two before it);
     template finals are floored by their own planner (`cadence_planner_octaves`) and off-frame
     voices are left untouched. A retrieved final the floor leaves no seat is re-walked here, at plan
     time and before any render, to the next one of its draw that has one (`refloor_final`, #0417)."""
@@ -187,7 +188,7 @@ def _stamp_close_handover(*, plan, frame: RegisterFrame, script: RegisterScript,
         return plan
     layout = from_scoring(scoring=scoring)
     target = frame.gather.target_by_voice
-    if layout.top not in target or layout.bass not in target:
+    if not all(v in target for v in layout.present):
         return plan
     floor = _body_floor(script=script, plan=plan, voice=layout.bass)
     stamped = replace(final, gather_target=dict(target), body_floor=floor, retrieved=final.retrieved

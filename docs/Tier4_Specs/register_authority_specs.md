@@ -1431,7 +1431,9 @@ register instead:
   per-voice gather target (SOUNDING-CENTRE MIDI, voice_layout keys).
 - `register_driver_step._stamp_close_handover` (planner) stamps it onto the final RETRIEVED cadence
   from `result.frame.gather.target_by_voice`, after the walk stamp, on the figuration path only. A
-  no-op on a template final or when the frame omits an outer voice; byte-inert on every other genre.
+  no-op on a template final or when the frame omits an outer voice (any `layout.present` voice since
+  prelude_voices.md S1.0 C17, where the shift also became the MEAN over every line); byte-inert on every
+  other genre.
 - `_octave_shift`, given a gather target, chooses the whole-gesture octave that centres the resolving
   sonority on the per-voice targets (the gesture's internal spacing is Bach's and fixed, so one shift
   serves both voices), then applies two RAISE-only safeties: bass never below its floor, soprano never

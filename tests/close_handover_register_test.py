@@ -7,18 +7,22 @@ Falsifiable pins for the two moving parts:
   to the former compass-floor rule; both keep the bass-floor + 0316 safeties.
 - `register_driver_step._stamp_close_handover`: stamps the gather target onto a RETRIEVED
   final only -- a template final and an off-frame voice are left untouched.
+- S1.0 C17 (prelude_voices.md S4.9): the handover centres the MEAN over every line (in line order,
+  HEAD's two-term average at two lines), and the targets exist only where the gather covers every
+  seated voice -- the render passes none otherwise, and the stamp refuses to hand over.
 """
 from dataclasses import replace
 from fractions import Fraction
 
 import pytest
 
+from cadence import cadence_gesture_render
 from cadence.cadence_gesture_render import _octave_shift, render_retrieved
-from common.constants import CLOSE_ROW_LANDING_FRAME
+from common.constants import CLOSE_ROW_ACTUATOR_VOICES, CLOSE_ROW_LANDING_FRAME
 from common.domain import CadenceSpec, RetrievedFinal
 from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand, RegisterFrame,
                                     RegisterScript)
-from common.testing.dto_builders import a_cadence_spec, a_plan, a_scoring
+from common.testing.dto_builders import a_cadence_spec, a_instrument, a_plan, a_scoring
 from planner.register_driver_step import _stamp_close_handover
 from tracer import NULL_TRACER
 
@@ -52,7 +56,7 @@ def check_octave_shift_seats_toward_the_gather_target() -> None:
     r = _retrieved(hi_midi=79, lo_midi=60)
     legacy = _octave_shift(retrieved=r, delta_pc=0, bass_floor=_BASS_FLOOR, top_floor=_TOP_FLOOR)
     handover = _octave_shift(retrieved=r, delta_pc=0, bass_floor=_BASS_FLOOR, top_floor=_TOP_FLOOR,
-                             top_target=67, bass_target=47)
+                             targets=(67, 47))
     assert handover == -12, handover                  # round(((67-79)+(47-60))/2 / 12)*12
     assert handover > legacy                           # the final rises from the floor to the body
     assert abs((79 + handover) - 67) <= 6              # top resolving note near its target
@@ -63,7 +67,7 @@ def check_octave_shift_bass_floor_safety_wins() -> None:
     """A gather target below the bass floor is raised by whole octaves back into compass."""
     r = _retrieved(hi_midi=79, lo_midi=60)
     shift = _octave_shift(retrieved=r, delta_pc=0, bass_floor=_BASS_FLOOR, top_floor=_TOP_FLOOR,
-                          top_target=40, bass_target=20)
+                          targets=(40, 20))
     assert 60 + shift >= _BASS_FLOOR                   # bass never below its floor
     assert 79 + shift >= _TOP_FLOOR
 
@@ -72,7 +76,7 @@ def check_octave_shift_top_floor_safety_wins_0316() -> None:
     """A gather target that would sink the soprano into the bass is raised (finding 0316)."""
     r = _retrieved(hi_midi=55, lo_midi=53)
     shift = _octave_shift(retrieved=r, delta_pc=0, bass_floor=_BASS_FLOOR, top_floor=_TOP_FLOOR,
-                          top_target=40, bass_target=38)
+                          targets=(40, 38))
     assert 55 + shift >= _TOP_FLOOR                    # soprano stays in the soprano compass
     assert 53 + shift >= _BASS_FLOOR
 
@@ -161,7 +165,7 @@ def check_octave_shift_lowers_a_final_that_would_breach_the_ceiling() -> None:
     r = _peaking(peak=91, resolve_hi=79, lo_midi=60)
     seated = _octave_shift(
         retrieved=r, delta_pc=0, bass_floor=_BASS_FLOOR, top_floor=_TOP_FLOOR,
-        top_target=79, bass_target=60, top_ceiling=_TOP_CEILING)
+        targets=(79, 60), top_ceiling=_TOP_CEILING)
     assert 91 + seated <= _TOP_CEILING, seated
     assert 60 + seated >= _BASS_FLOOR, seated
 
@@ -171,9 +175,9 @@ def check_the_ceiling_safety_does_not_fire_when_the_final_already_fits() -> None
     cannot quietly pull every close down an octave."""
     r = _peaking(peak=79, resolve_hi=72, lo_midi=55)
     without = _octave_shift(retrieved=r, delta_pc=0, bass_floor=_BASS_FLOOR, top_floor=_TOP_FLOOR,
-                            top_target=72, bass_target=52)
+                            targets=(72, 52))
     with_ceiling = _octave_shift(retrieved=r, delta_pc=0, bass_floor=_BASS_FLOOR,
-                                 top_floor=_TOP_FLOOR, top_target=72, bass_target=52,
+                                 top_floor=_TOP_FLOOR, targets=(72, 52),
                                  top_ceiling=_TOP_CEILING)
     assert with_ceiling == without, (with_ceiling, without)
 
@@ -184,7 +188,7 @@ def check_the_ceiling_never_pushes_the_bass_under_its_floor() -> None:
     r = _peaking(peak=91, resolve_hi=88, lo_midi=33)   # dropping an octave would put the bass at 21
     seated = _octave_shift(
         retrieved=r, delta_pc=0, bass_floor=_BASS_FLOOR, top_floor=_TOP_FLOOR,
-        top_target=88, bass_target=33, top_ceiling=_TOP_CEILING)
+        targets=(88, 33), top_ceiling=_TOP_CEILING)
     assert 33 + seated >= _BASS_FLOOR, seated          # the floor holds
 
 
@@ -241,3 +245,75 @@ def check_a_body_floor_above_the_lower_voices_ceiling_is_refused() -> None:
     spec = replace(_retrieved_cadence(gather_target={0: 67, 1: 47}), body_floor=120)
     with pytest.raises(AssertionError, match="above the lower voice's own ceiling"):
         render_retrieved(spec=spec, metre=(4, 4), scoring=a_scoring())
+
+
+# ---- S1.0 C17: the mean over every line, and the gate over every seated voice --------------------------------
+
+def _one_note_lines(*pitches: int) -> tuple:
+    return tuple(((Fraction(0), _Q, m),) for m in pitches)
+
+
+def check_octave_shift_centres_the_mean_over_every_line() -> None:
+    """Three lines resolving on 79, 72, 60 toward targets 67, 24, 48: the terms are -12, -48, -12, the mean -24,
+    so the shift is -24 -- where the outer two alone would give -12, and every line summed but halved as at two
+    lines (-72 / 2 = -36) -36. Falsifies both slips."""
+    three = RetrievedFinal(bwv="t", source_tonic_pc=0, bars=1, line_source=CLOSE_ROW_ACTUATOR_VOICES,
+                           lines=_one_note_lines(79, 72, 60))
+    assert _octave_shift(retrieved=three, delta_pc=0, bass_floor=0, top_floor=0, targets=(67, 24, 48)) == -24
+    with pytest.raises(AssertionError, match="one target per line"):
+        _octave_shift(retrieved=three, delta_pc=0, bass_floor=_BASS_FLOOR, top_floor=_TOP_FLOOR, targets=(67, 48))
+
+
+@pytest.mark.parametrize("targets, shift", [((66, 54), 0), ((78, 66), 24)], ids=["0.5 -> 0", "1.5 -> 2"])
+def check_a_half_octave_tie_rounds_to_even(targets: tuple[int, int], shift: int) -> None:
+    """An ideal of exactly half an octave (and one and a half) rounds half to EVEN, as HEAD's did."""
+    frame = RetrievedFinal(bwv="t", source_tonic_pc=0, bars=1, line_source=CLOSE_ROW_LANDING_FRAME,
+                           lines=_one_note_lines(60, 48))
+    assert _octave_shift(retrieved=frame, delta_pc=0, bass_floor=0, top_floor=0, targets=targets) == shift
+
+
+_THREE_VOICES = {0: a_instrument(name="rh", sounding_low=53, sounding_high=89),
+                 1: a_instrument(name="mid", sounding_low=41, sounding_high=77),
+                 2: a_instrument(name="lh", sounding_low=29, sounding_high=65)}
+
+
+@pytest.mark.parametrize("gather, targets", [({2: 47, 0: 67, 1: 55}, (67, 55, 47)), ({0: 67, 2: 47}, None)],
+                         ids=["every voice", "the inner voice missing"])
+def check_the_render_passes_targets_only_for_a_gather_covering_every_voice(
+        monkeypatch: pytest.MonkeyPatch, gather: dict[int, int], targets: tuple[int, ...] | None) -> None:
+    """The render hands `_octave_shift` one target per line in LINE order (the gather is written out of order,
+    so a reader of its insertion order fails) -- or none, the legacy rule, where the gather misses a seated
+    voice (at N=3 the actuator voices then seat line by line, reading no shift)."""
+    seen: list[object] = []
+    monkeypatch.setattr(cadence_gesture_render, "_octave_shift", lambda **kw: (seen.append(kw["targets"]), 0)[1])
+    three = RetrievedFinal(bwv="t", source_tonic_pc=0, bars=1, line_source=CLOSE_ROW_ACTUATOR_VOICES,
+                           lines=_one_note_lines(72, 60, 48))
+    spec = replace(a_cadence_spec(bar=8), retrieved=three, gather_target=gather)
+    render_retrieved(spec=spec, metre=(4, 4), scoring=a_scoring(assignments=_THREE_VOICES,
+                                                                preferences={0: "high", 1: "mid", 2: "low"}))
+    assert seen == [targets]
+
+
+def _frame3(*, gather: dict[int, int]) -> RegisterFrame:
+    voices = (0, 1, 2)
+    return RegisterFrame(
+        home={v: HomeBand(centre=70.0 - 8 * v, half_width=3) for v in voices},
+        shape={v: "flat" for v in voices}, opening={v: 0 for v in voices},
+        apex=ApexSpan(bar_lo=1, bar_hi=8, midi_by_voice={0: 80, 1: 70, 2: 60}),
+        gather=GatherSpec(bars_from_end=3, target_by_voice=gather), home_shift=None)
+
+
+@pytest.mark.parametrize("gather, stamped", [({0: 67, 1: 55, 2: 47}, True), ({0: 67, 2: 47}, False)],
+                         ids=["every voice", "the inner voice missing"])
+def check_the_handover_needs_a_gather_for_every_seated_voice(gather: dict[int, int], stamped: bool) -> None:
+    """MUST-REJECT: a three-voice frame whose gather lacks the inner voice leaves the final unstamped -- HEAD's
+    gate asked for the outer two only and would have handed over."""
+    scoring = a_scoring(assignments=_THREE_VOICES, preferences={0: "high", 1: "mid", 2: "low"})
+    script = RegisterScript(bars={v: tuple(BarWindow(target=60 - 6 * v, lo=48 - 6 * v, hi=72 - 6 * v)
+                                           for _ in range(8)) for v in (0, 1, 2)}, events=())
+    plan = a_plan(genre="prelude", cadences=[_retrieved_cadence()])
+    out = _stamp_close_handover(plan=plan, frame=_frame3(gather=gather), script=script, scoring=scoring,
+                                request=None, tracer=NULL_TRACER)
+    final = max(out.cadences, key=lambda c: c.bar)
+    assert (final.gather_target == gather) if stamped else (final.gather_target is None and out is plan)
+

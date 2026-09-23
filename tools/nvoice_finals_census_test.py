@@ -57,7 +57,7 @@ def check_gathered_shift_is_production_octave_shift_at_two_lines() -> None:
                 for bass in range(36, 66, 4):
                     port = census.gathered_shift(final.lines, delta=delta, targets=(top, bass), compasses=(RH, LH))
                     head = _octave_shift(retrieved=final, delta_pc=delta, bass_floor=LH[0], top_floor=RH[0],
-                                         top_target=top, bass_target=bass, top_ceiling=RH[1])
+                                         targets=(top, bass), top_ceiling=RH[1])
                     assert port == head, (final.lines, delta, top, bass, port, head)
 
 
@@ -70,14 +70,14 @@ def check_gathered_shift_holds_the_port_boundary_the_docstring_states() -> None:
     assert max(m for _o, _d, m in at_boundary.hi) - min(m for _o, _d, m in at_boundary.hi) == PORT_TOP_AMBIT_MAX
     assert census.gathered_shift(at_boundary.lines, delta=0, targets=(66, 48), compasses=(RH, LH)) == -12
     assert _octave_shift(retrieved=at_boundary, delta_pc=0, bass_floor=LH[0], top_floor=RH[0],
-                         top_target=66, bass_target=48, top_ceiling=RH[1]) == -12
+                         targets=(66, 48), top_ceiling=RH[1]) == -12
     # ambit 28: lowering would put the top line's own lowest note at 50, under RH 53. The port REFUSES to lower
     # (every line keeps its floor); production lowers, because it asks only whether the bass keeps its own.
     beyond = _final(_line((0, H, 90), (H, H, 62)), _line((0, H, 48), (H, H, 48)))
     assert max(m for _o, _d, m in beyond.hi) - min(m for _o, _d, m in beyond.hi) > PORT_TOP_AMBIT_MAX
     assert census.gathered_shift(beyond.lines, delta=0, targets=(62, 48), compasses=(RH, LH)) == 0
     assert _octave_shift(retrieved=beyond, delta_pc=0, bass_floor=LH[0], top_floor=RH[0],
-                         top_target=62, bass_target=48, top_ceiling=RH[1]) == -12
+                         targets=(62, 48), top_ceiling=RH[1]) == -12
 
 
 def check_gathered_shift_refuses_a_target_per_line_mismatch() -> None:

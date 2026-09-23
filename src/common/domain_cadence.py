@@ -93,10 +93,10 @@ class CadenceSpec:
     # corpus close register the retrieved final is seated toward, so the ending
     # is an idiomatic drop from the body rather than a plummet to the compass
     # floor. Stamped by attach_register_plan for every genre that declares a
-    # `register_slice` (today invention and prelude; corrected 2026-09-15). None
-    # wherever no frame was drawn -- every other genre, sinfonia and duetto
-    # included, and the canon's degenerate path -- where the retrieved renderer
-    # keeps the finding-0316 compass-floor seat.
+    # `register_slice` (today invention, prelude and toccata_prelude) whose frame's
+    # gather covers every seated voice (S1.0 C17). None wherever no frame was drawn --
+    # every other genre, sinfonia and duetto included, and the canon's degenerate
+    # path -- where the retrieved renderer keeps the finding-0316 compass-floor seat.
     gather_target: "dict[int, int] | None" = None
     # The BODY's own floor, as the plan states it: the lowest per-bar window the solved register
     # script gives the lower voice over the body's bars (#0417). It is the bound Bach honours and

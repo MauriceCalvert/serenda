@@ -41,20 +41,22 @@ def _degree(pitch: int, root_pc: int, scale: tuple[int, ...]) -> int:
 
 def _octave_shift(
     retrieved: RetrievedFinal, delta_pc: int, bass_floor: int, top_floor: int,
-    top_target: int | None = None, bass_target: int | None = None,
+    targets: tuple[int, ...] | None = None,
     top_ceiling: int | None = None, compasses: tuple[tuple[int, int], ...] | None = None,
 ) -> int:
     """The whole-gesture octave shift (a multiple of 12) that seats the retrieved final.
 
-    With a register HANDOVER (register_authority.md S4.5, S5) -- `top_target`/`bass_target`
-    the frame's per-voice gather target (the corpus close register, bass ~6 st below home) --
-    the gesture is seated toward that target: its internal spacing is fixed, so one whole-octave
-    shift serves both voices, chosen to centre the RESOLVING sonority on the two targets. This
-    replaces the compass-floor seat with an idiomatic drop from the body (the ending "flows"
-    into the close rather than plummeting to the register floor -- the owed-ears defect).
+    With a register HANDOVER (register_authority.md S4.5, S5) -- `targets` the frame's gather target
+    for each line's voice, top to bottom (the corpus close register, bass ~6 st below home) -- the
+    gesture is seated toward them: its internal spacing is fixed, so one whole-octave shift serves
+    every voice, chosen to centre the RESOLVING sonority on the targets -- the MEAN, over the lines in
+    line order, of each target less its line's last pitch (prelude_voices.md S4.9, S1.0 C17; at two
+    lines HEAD's two-term average, term for term). This replaces the compass-floor seat with an
+    idiomatic drop from the body (the ending "flows" into the close rather than plummeting to the
+    register floor -- the owed-ears defect).
 
-    Without a handover (`top_target`/`bass_target` None -- S1/legacy/non-prelude) the former rule
-    stands: seat the gesture's TOP line at or above the TOP voice's floor (the soprano gesture in
+    Without a handover (`targets` None -- S1/legacy/non-prelude, or a gather that misses a present
+    voice) the former rule stands: seat the gesture's TOP line at or above the TOP voice's floor (the soprano gesture in
     the soprano compass), never below it (finding 0316 -- no plummet into the bass).
 
     Both modes then apply two RAISE-only safeties: the bass never below its own floor, and (0316)
@@ -70,13 +72,15 @@ def _octave_shift(
     to report (D015), never silently squeezed."""
     hi_low: int = min(m for _, _, m in retrieved.hi) + delta_pc
     lo_low: int = min(m for _, _, m in retrieved.lo) + delta_pc
-    if top_target is None or bass_target is None:
+    if targets is None:
         shift: int = -(-(top_floor - hi_low) // 12) * 12  # ceil((top_floor-hi_low)/12) * 12
     else:
-        hi_end: int = retrieved.hi[-1][2] + delta_pc      # the resolving sonority: what the
-        lo_end: int = retrieved.lo[-1][2] + delta_pc      # gather target measures (final bar)
-        ideal: float = ((top_target - hi_end) + (bass_target - lo_end)) / 2
-        shift = round(ideal / 12) * 12
+        assert len(targets) == len(retrieved.lines), (
+            f"{len(targets)} gather targets for a {len(retrieved.lines)}-line final: one target per line, top to "
+            f"bottom, or none")
+        # the resolving sonority -- each line's last pitch -- is what the gather target measures (final bar)
+        ideal: float = sum(t - (line[-1][2] + delta_pc) for t, line in zip(targets, retrieved.lines)) / len(targets)
+        shift = round(ideal / 12) * 12                    # a .5 tie rounds half to even, as HEAD's did
     while lo_low + shift < bass_floor:                # bass safety: never below its own floor
         shift += 12
     while hi_low + shift < top_floor:                 # 0316 safety: soprano not into the bass
@@ -177,8 +181,9 @@ def render_retrieved(
     bass_floor: int = scoring.assignments[layout.bass].sounding_low
     top_floor: int = scoring.assignments[layout.top].sounding_low
     gather: dict[int, int] | None = spec.gather_target
-    top_target: int | None = gather.get(layout.top) if gather is not None else None
-    bass_target: int | None = gather.get(layout.bass) if gather is not None else None
+    # one gather target per line, top to bottom -- only where the gather covers every seated voice (S1.0 C17)
+    targets: tuple[int, ...] | None = (tuple(gather[v] for v in layout.present) if gather is not None
+                                       and all(v in gather for v in layout.present) else None)
     top_ceiling: int = scoring.assignments[layout.top].sounding_high
     # The compass the CHECKER gates on (`voice_compass`, a keyboard's two hands unioned into their
     # one body), top to bottom -- the bound a `range` fault is measured against, and so the one the
@@ -220,7 +225,7 @@ def render_retrieved(
         f"never handed over, never a gesture to squeeze in under the body (L030)")
     shift: int = _octave_shift(
         retrieved=retrieved, delta_pc=delta_pc, bass_floor=bass_floor, top_floor=top_floor,
-        top_target=top_target, bass_target=bass_target, top_ceiling=top_ceiling,
+        targets=targets, top_ceiling=top_ceiling,
         compasses=seat_window if shared else None)
     transpose: int = delta_pc + shift
 
