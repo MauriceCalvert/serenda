@@ -2,8 +2,9 @@
 S4.5).
 
 Re-walks the solved script and checks every seam obligation: reach (|planned exit - entry| <=
-the row's per-type bound), compass (windows within the voice's playable range), order + clearance
-(shared-body pairs never cross and keep FIGURATION_SUPPORT_CLEARANCE), apex_supremacy (from the
+the row's per-type bound), compass (windows within the voice's playable range), order (a
+shared-body pair's row: the pair never crosses, and keeps the row's bound -- a line_line row's is
+FIGURATION_SUPPORT_CLEARANCE; judged at each bar's first window, S1.0 C13), apex_supremacy (from the
 frame: a late_singleton keeps its cushioned window below the apex OUTSIDE the apex range, a
 corridor class below the ceiling everywhere), and re-entry (a window after a tacet must coincide
 with an entry event -- catching a forward-filled tacet). Returns violation strings; report_only
@@ -12,10 +13,9 @@ note: `bar_length` (anchor seams to event onsets) is an S1 refinement over S4.5,
 """
 from fractions import Fraction
 
-from common.constants import FIGURATION_SUPPORT_CLEARANCE
 from common.domain import Scoring
-from common.domain_register import RegisterFrame, RegisterScript, event_bar
-from common.domain_register_ledger import SeamRow
+from common.domain_register import BarWindow, RegisterFrame, RegisterScript, event_bar
+from common.domain_register_ledger import PAIR_CLASS_LINE_LINE, SeamRow
 
 
 def validate_register_plan(*, ledger: tuple[SeamRow, ...], script: RegisterScript,
@@ -62,19 +62,30 @@ def _compass(*, script: RegisterScript, scoring: Scoring) -> list[str]:
 
 
 def _pairs(*, ledger: tuple[SeamRow, ...], script: RegisterScript) -> list[str]:
+    """Each line_line row at its bar's first window, in ledger order (pair, then bar): a crossing, or a
+    gap short of the row's bound. The later windows and the other classes are judged from S1.3."""
     out: list[str] = []
-    for upper, lower in {row.pair for row in ledger if row.kind == "order"}:
-        wu, wl = script.bars[upper], script.bars[lower]
-        for bar in range(1, min(len(wu), len(wl)) + 1):
-            a, b = wu[bar - 1], wl[bar - 1]
-            if a is None or b is None:
-                continue
-            if a.target < b.target:
-                out.append(f"order v{upper}/{lower} bar {bar}: {a.target} < {b.target} (crossing)")
-            elif a.target - b.target < FIGURATION_SUPPORT_CLEARANCE:
-                out.append(f"clearance v{upper}/{lower} bar {bar}: {a.target - b.target} < "
-                           f"{FIGURATION_SUPPORT_CLEARANCE}")
+    for row in ledger:
+        if row.kind != "order" or row.pair_class != PAIR_CLASS_LINE_LINE or row.window != 0:
+            continue
+        upper, lower = row.pair
+        a, b = _pair_windows(row=row, script=script)
+        if a.target < b.target:
+            out.append(f"order v{upper}/{lower} bar {row.bar}: {a.target} < {b.target} (crossing)")
+        elif a.target - b.target < row.bound:
+            out.append(f"clearance v{upper}/{lower} bar {row.bar}: {a.target - b.target} < {row.bound}")
     return out
+
+
+def _pair_windows(*, row: SeamRow, script: RegisterScript) -> tuple[BarWindow, BarWindow]:
+    """The two first windows a pair row judges -- both scripted, or the ledger proves another script."""
+    upper, lower = row.pair
+    assert (upper in script.bars and lower in script.bars and row.bar <= len(script.bars[upper])
+            and script.bars[upper][row.bar - 1] is not None and script.bars[lower][row.bar - 1] is not None), (
+        f"order row v{upper}/{lower} bar {row.bar} names a window this script does not seat (voices "
+        f"{sorted(script.bars)}, {len(next(iter(script.bars.values()), ()))} bars): the ledger was not built from "
+        f"this script -- build the ledger from the script it proves")
+    return script.bars[upper][row.bar - 1], script.bars[lower][row.bar - 1]
 
 
 def _apex(*, frame: RegisterFrame, script: RegisterScript) -> list[str]:

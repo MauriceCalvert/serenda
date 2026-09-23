@@ -257,16 +257,21 @@ continuation event (re-entry after tacet must be an `entry`).
 ```python
 @dataclass(frozen=True)
 class SeamRow:
-    kind: str            # open set; S1 ships: reach | order | compass | clearance |
-                         #   apex_supremacy (the design §4.1 row name)
+    kind: str            # open set; ships: reach | order | compass | apex_supremacy (the
+                         #   design §4.1 row name); S1's unread `clearance` row folded into
+                         #   `order` at prelude_voices.md S1.0 C13
     boundary: Fraction   # anchored at the EVENT onset, not the barline
     seam_type: str       # in REGISTER_EVENT_KINDS
-    voice: int | None    # reach/compass: the voice; order/clearance: None
-    pair: tuple[int, int] | None   # order/clearance rows only; shared-body pairs only
+    voice: int | None    # reach/compass: the voice; order: None
+    pair: tuple[int, int] | None   # order rows only; shared-body pairs only
     proof: str           # "geometry" | "solver"
     exit_mode: str       # "pinned" | "hull"
     bound: int           # reach: per-type bound (entry = the continuation bound; continuation =
                          # mined M4 p99, read from the artefact, never a constant); others: st
+    pair_class: str | None = None  # order rows: principal_runner | companion_runner |
+                                   #   companion_companion | line_line (S1.0 emits line_line, bound 8)
+    bar: int | None = None         # order rows: the bar judged -- one row per (pair, bar, window)
+    window: int = 0                # order rows: the chord window (0 = the bar's first)
 ```
 
 Row POLICY per pair class from `Scoring.voice_bodies()` (design §4.2): distinct-body pairs
@@ -469,7 +474,9 @@ def validate_register_plan(*, ledger: tuple[SeamRow, ...], script: RegisterScrip
 Checks per row kind: reach (|planned exit − entry| ≤ row.bound, per exit_mode), order
 (shared-body adjacent pairs at the boundary vertical; an exchange row proves against the
 event's `carriage` permutation mapping), compass (sounding-surface windows ⊂ capability),
-clearance (`FIGURATION_SUPPORT_CLEARANCE` between concurrent home windows),
+clearance (`FIGURATION_SUPPORT_CLEARANCE` between concurrent home windows -- since
+prelude_voices.md S1.0 C13 the bound of each line_line `order` row, the validator reading
+`row.bound` and judging a crossing before a short gap, at each bar's first window),
 apex_supremacy (design §4.1: **late_singleton class** — every span outside `apex.bar_lo..hi`
 keeps its seat-window CUSHIONED budget (`fig_seat_window`, never raw `cell_reach`) below
 `apex.midi_by_voice`, and an attainment event is scheduled inside the range;

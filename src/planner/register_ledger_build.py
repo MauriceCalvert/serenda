@@ -2,9 +2,11 @@
 
 For every window-change seam the ledger emits a `reach` row (typed by the event at the seam;
 its bound is the M4-mined per-type reach), for every distinct window a `compass` row, and for
-every shared-body voice pair sounding together `order` + `clearance` rows. Distinct-body pairs
-get NO order row (register inversion is idiomatic there -- the #0103 body topology the checker
-already uses). apex_supremacy is a frame-level invariant checked in the validator, not a
+every shared-body voice pair an `order` row per chord window both voices are scripted in, with
+its class and bound (line_line at FIGURATION_SUPPORT_CLEARANCE; prelude_voices.md S1.0 C13 --
+before it, one bound-0 `order` and one `clearance` row per pair, neither read). Distinct-body
+pairs get NO order row (register inversion is idiomatic there -- the #0103 body topology the
+checker already uses). apex_supremacy is a frame-level invariant checked in the validator, not a
 per-seam row here. Signature note (over S4.5's sketch): `bar_length` anchors seams to event
 onsets, `frame` is unused here but kept for the validator's parallel signature -- both are S1
 refinements recorded in S12. The ledger is emitted, not gated; the validator checks it
@@ -12,9 +14,10 @@ report-only at S1.
 """
 from fractions import Fraction
 
+from common.constants import FIGURATION_SUPPORT_CLEARANCE
 from common.domain import Scoring
 from common.domain_register import (RegisterEvent, RegisterScript, event_bar)
-from common.domain_register_ledger import SeamRow
+from common.domain_register_ledger import PAIR_CLASS_LINE_LINE, SeamRow
 from planner.register_frame_load import RegisterArtefact, SeamBound
 
 
@@ -80,7 +83,9 @@ def _compass_rows(*, script: RegisterScript, scoring: Scoring) -> list[SeamRow]:
     return out
 
 
-def _pair_rows(*, script: RegisterScript, scoring: Scoring) -> list[SeamRow]:
+def _pair_rows(*, script: RegisterScript, scoring: Scoring, bar_length: Fraction) -> list[SeamRow]:
+    """Per shared-body pair, pair then bar then window: one line_line `order` row wherever both
+    voices are scripted (a TACET bar binds nothing)."""
     bodies = scoring.voice_bodies()
     voices = sorted(script.bars)
     out: list[SeamRow] = []
@@ -88,20 +93,34 @@ def _pair_rows(*, script: RegisterScript, scoring: Scoring) -> list[SeamRow]:
         for lower in voices[i + 1:]:
             if bodies[upper] != bodies[lower]:
                 continue                       # distinct-body pair: no order row (idiomatic)
-            for kind in ("order", "clearance"):
-                out.append(SeamRow(kind=kind, boundary=Fraction(0), seam_type="continuation",
-                                   voice=None, pair=(upper, lower), proof="geometry",
-                                   exit_mode="hull", bound=0))
+            for bar, window in _shared_windows(script=script, upper=upper, lower=lower):
+                out.append(SeamRow(kind="order", boundary=(bar - 1) * bar_length, seam_type="continuation",
+                                   voice=None, pair=(upper, lower), proof="geometry", exit_mode="hull",
+                                   bound=FIGURATION_SUPPORT_CLEARANCE, pair_class=PAIR_CLASS_LINE_LINE,
+                                   bar=bar, window=window))
+    return out
+
+
+def _shared_windows(*, script: RegisterScript, upper: int, lower: int) -> list[tuple[int, int]]:
+    """(bar, window) wherever both voices are scripted: the bar's first window, then its later ones."""
+    out: list[tuple[int, int]] = []
+    for bar in range(1, min(len(script.bars[upper]), len(script.bars[lower])) + 1):
+        if script.bars[upper][bar - 1] is None or script.bars[lower][bar - 1] is None:
+            continue
+        window = 0
+        while window == 0 or ((upper, bar, window) in script.later and (lower, bar, window) in script.later):
+            out.append((bar, window))
+            window += 1
     return out
 
 
 def build_seam_ledger(*, script: RegisterScript, events: tuple[RegisterEvent, ...],
                       frame, scoring: Scoring, m4_bounds: dict[str, int],
                       bar_length: Fraction) -> tuple[SeamRow, ...]:
-    """The whole ledger: reach + compass + order/clearance rows (apex_supremacy is validated
+    """The whole ledger: reach + compass + pair (order) rows (apex_supremacy is validated
     from the frame directly, S4.5). `frame` is accepted for signature parity with the validator."""
     del frame
     rows = _reach_rows(script=script, events=events, m4_bounds=m4_bounds, bar_length=bar_length)
     rows += _compass_rows(script=script, scoring=scoring)
-    rows += _pair_rows(script=script, scoring=scoring)
+    rows += _pair_rows(script=script, scoring=scoring, bar_length=bar_length)
     return tuple(rows)

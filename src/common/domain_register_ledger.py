@@ -3,22 +3,30 @@ register_authority_specs.md S4.1).
 
 One SeamRow per span boundary (and per frame invariant it discharges): the seam's type, the
 voice or shared-body pair it binds, how the proof is discharged (geometry vs solver), the
-exit-proof mode, and the reach/clearance bound it must not breach. Built by
-register_ledger_build; checked report-only by plan_invariants_register (S4.5). The `kind` set is
-OPEN data, not a closed enum of three (design S4.2) -- S1 ships the five below.
+exit-proof mode, and the reach/clearance bound it must not breach -- a pair row per (bar, chord
+window) with its class (prelude_voices.md S1.0 C13). Built by register_ledger_build; checked
+report-only by plan_invariants_register (S4.5). The `kind` set is OPEN data, not a closed enum
+(design S4.2) -- the four below ship.
 """
 from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain_register import REGISTER_EVENT_KINDS
 
-# The row kinds S1 ships (open set -- more join per stage as coverage goes live).
-SEAM_ROW_KINDS: tuple[str, ...] = (
-    "reach", "order", "compass", "clearance", "apex_supremacy")
+# The row kinds shipped (open set -- more join per stage as coverage goes live). The pair row is
+# `order`: its upper voice stands at least `bound` above its lower (prelude_voices.md S1.0 C13 folded
+# S1's unread `clearance` row into it -- a bound of 0 is a pure order, 8 the ruled clearance).
+SEAM_ROW_KINDS: tuple[str, ...] = ("reach", "order", "compass", "apex_supremacy")
 SEAM_PROOFS: tuple[str, ...] = ("geometry", "solver")
 SEAM_EXIT_MODES: tuple[str, ...] = ("pinned", "hull")
 # Row kinds that bind a shared-body PAIR (voice is None, pair is set); the rest bind one voice.
-_PAIR_KINDS: frozenset[str] = frozenset({"order", "clearance"})
+_PAIR_KINDS: frozenset[str] = frozenset({"order"})
+# A pair row's class (prelude_voices.md S4.5): who the two voices are to each other. S1.0 emits
+# line_line only (bound FIGURATION_SUPPORT_CLEARANCE); principal_runner joins at S1.3 (RQ13), the
+# companion classes at N >= 3.
+PAIR_CLASS_LINE_LINE: str = "line_line"
+PAIR_CLASSES: tuple[str, ...] = ("principal_runner", "companion_runner", "companion_companion",
+                                 PAIR_CLASS_LINE_LINE)
 
 
 @dataclass(frozen=True)
@@ -26,12 +34,15 @@ class SeamRow:
     kind: str                      # SEAM_ROW_KINDS (open set)
     boundary: Fraction             # anchored at the EVENT onset, not the barline
     seam_type: str                 # REGISTER_EVENT_KINDS
-    voice: int | None              # reach/compass/apex_supremacy: the voice; order/clearance: None
-    pair: tuple[int, int] | None   # order/clearance rows only; shared-body pairs only
+    voice: int | None              # reach/compass/apex_supremacy: the voice; order: None
+    pair: tuple[int, int] | None   # order rows only; shared-body pairs only
     proof: str                     # SEAM_PROOFS
     exit_mode: str                 # SEAM_EXIT_MODES
     bound: int                     # reach: per-type bound (entry = continuation reach; continuation
                                    # etc = mined M4 p99 from the artefact); others: semitones
+    pair_class: str | None = None  # order rows only: PAIR_CLASSES
+    bar: int | None = None         # order rows only: the 1-based bar the row judges
+    window: int = 0                # order rows only: the chord window within the bar (0 = first)
 
     def __post_init__(self) -> None:
         assert self.kind in SEAM_ROW_KINDS, f"row kind {self.kind!r} not in {SEAM_ROW_KINDS}"
@@ -40,9 +51,16 @@ class SeamRow:
         assert self.proof in SEAM_PROOFS, f"proof {self.proof!r} not in {SEAM_PROOFS}"
         assert self.exit_mode in SEAM_EXIT_MODES, (
             f"exit_mode {self.exit_mode!r} not in {SEAM_EXIT_MODES}")
-        if self.kind in _PAIR_KINDS:
-            assert self.pair is not None and self.voice is None, (
-                f"{self.kind} row binds a pair, not a voice: pair={self.pair}, voice={self.voice}")
-        else:
-            assert self.voice is not None and self.pair is None, (
-                f"{self.kind} row binds one voice, not a pair: voice={self.voice}, pair={self.pair}")
+        if self.kind not in _PAIR_KINDS:
+            assert (self.voice is not None and self.pair is None and self.pair_class is None and self.bar is None
+                    and self.window == 0), (
+                f"{self.kind} row binds one voice, not a pair: voice={self.voice}, pair={self.pair}, "
+                f"pair_class={self.pair_class}, bar={self.bar}, window={self.window}")
+            return
+        assert self.pair is not None and self.voice is None, (
+            f"{self.kind} row binds a pair, not a voice: pair={self.pair}, voice={self.voice}")
+        assert self.pair_class in PAIR_CLASSES, (
+            f"{self.kind} row's pair_class {self.pair_class!r} is not one of {PAIR_CLASSES}")
+        assert self.bar is not None and self.bar >= 1 and self.window >= 0, (
+            f"{self.kind} row for pair {self.pair} names no bar (bar={self.bar}, window={self.window}): a pair "
+            f"row judges one chord window of one bar")
