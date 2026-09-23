@@ -4,30 +4,32 @@
   "schema": "canonical",
   "db_label": "canonical.db",
   "derivations": [
-   "decorate@2.0.0@2026-09-17T15:23:02",
-   "load@2.0.0@2026-09-17T15:23:02",
-   "pin@2.0.0@2026-09-17T15:23:02",
-   "quantise@2.0.0@2026-09-17T15:23:02",
-   "select@2.0.0@2026-09-17T15:23:02"
+   "decorate@2.0.0@2026-09-21T16:14:30",
+   "load@2.0.0@2026-09-21T16:14:30",
+   "pin@2.0.0@2026-09-21T16:14:30",
+   "quantise@2.0.0@2026-09-21T16:14:30",
+   "select@2.0.0@2026-09-21T16:14:30"
   ]
  },
  "movements": [
   9,
   18,
   24,
+  25,
   29,
   32,
+  36,
   61,
   74,
   210,
   221,
   267,
   303,
-  304,
-  306,
   310,
+  316,
   320,
-  542,
+  342,
+  345,
   543,
   562,
   567,
@@ -35,13 +37,11 @@
   571,
   573,
   576,
-  611,
   613,
   615,
   624,
   647,
   664,
-  701,
   709,
   760,
   803,
@@ -60,20 +60,20 @@
   1284,
   1306,
   1315,
-  1346,
   1377,
   1392,
   1407,
   1412,
-  1449,
-  1451,
   1473,
   1501,
   1502,
   1504,
+  1506,
   1509,
   1516,
   1532,
+  1559,
+  1560,
   1579,
   1587,
   1595,
@@ -89,7 +89,6 @@
   1723,
   1730,
   1731,
-  1732,
   1741,
   1743,
   1745,
@@ -152,16 +151,6 @@
    [
     "BWV",
     "212",
-    4
-   ],
-   [
-    "BWV",
-    "212",
-    6
-   ],
-   [
-    "BWV",
-    "212",
     10
    ],
    [
@@ -178,6 +167,16 @@
     "BWV",
     "245",
     24
+   ],
+   [
+    "BWV",
+    "51",
+    1
+   ],
+   [
+    "BWV",
+    "51",
+    4
    ],
    [
     "BWV",
@@ -212,11 +211,6 @@
    [
     "BWV",
     "595",
-    1
-   ],
-   [
-    "BWV",
-    "599",
     1
    ],
    [
@@ -266,7 +260,7 @@
    ],
    [
     "BWV",
-    "789",
+    "793",
     1
    ],
    [
@@ -282,21 +276,6 @@
    [
     "BWV",
     "816",
-    1
-   ],
-   [
-    "BWV",
-    "816",
-    2
-   ],
-   [
-    "BWV",
-    "816",
-    7
-   ],
-   [
-    "BWV",
-    "817",
     2
    ],
    [
@@ -331,6 +310,11 @@
    ],
    [
     "BWV",
+    "827",
+    5
+   ],
+   [
+    "BWV",
     "828",
     1
    ],
@@ -343,6 +327,16 @@
     "BWV",
     "831",
     3
+   ],
+   [
+    "BWV",
+    "844",
+    1
+   ],
+   [
+    "BWV",
+    "844a",
+    1
    ],
    [
     "BWV",
@@ -416,11 +410,6 @@
    ],
    [
     "BWV",
-    "937",
-    1
-   ],
-   [
-    "BWV",
     "945",
     1
    ],
@@ -473,11 +462,6 @@
     "BWV",
     "985",
     1
-   ],
-   [
-    "BWV",
-    "988",
-    5
    ],
    [
     "BWV",
@@ -584,17 +568,17 @@
    [
     "BWV",
     "212",
-    4
-   ],
-   [
-    "BWV",
-    "244",
-    13
+    16
    ],
    [
     "BWV",
     "245",
     24
+   ],
+   [
+    "BWV",
+    "51",
+    4
    ],
    [
     "BWV",
@@ -609,6 +593,16 @@
    [
     "BWV",
     "789",
+    1
+   ],
+   [
+    "BWV",
+    "793",
+    1
+   ],
+   [
+    "BWV",
+    "796",
     1
    ],
    [
@@ -675,11 +669,6 @@
     "BWV",
     "988",
     31
-   ],
-   [
-    "BWV",
-    "998",
-    2
    ]
   ],
   "finals_4v": [
@@ -707,11 +696,6 @@
     "BWV",
     "557",
     2
-   ],
-   [
-    "BWV",
-    "576",
-    1
    ],
    [
     "BWV",
@@ -756,11 +740,11 @@
  "vocabulary": {
   "path": "data/cadences/bach_finals.json",
   "count": 405,
-  "sha256": "3526ea1b7eaca74815d36ced391fe577a5ec8f55422fdc34b71c322500c29207"
+  "sha256": "660abb1e7a0e60a09d52f08af631641aaee8b4da3fd60fe59983de2b2cebcb31"
  },
  "code": {
-  "head": "7f1345ebebab3eef584ac0358df0d51cbc4b409d",
-  "import_closure_files": 532,
+  "head": "756d1b072d31ceb3571f1ab8b9ade01e7ca4bc35",
+  "import_closure_files": 652,
   "import_closure_scan_roots": [
    "src",
    "tools",
@@ -768,31 +752,15 @@
    "data/genres",
    "data/instruments"
   ],
-  "dirty_draw_path_files": [
-   "src/realizer/realize_degree.py",
-   "src/register/skeleton.py",
-   "src/theory/grid_harmony.py",
-   "tools/mine_register_frame_ranks.py",
-   "tools/nvoice_corpus.py",
-   "tools/nvoice_finals_census.py",
-   "tools/register_frame_ranks_load.py"
-  ],
-  "dirty_import_closure_files": [
-   "src/realizer/realize_degree.py",
-   "src/register/skeleton.py",
-   "src/theory/grid_harmony.py",
-   "tools/mine_register_frame_ranks.py",
-   "tools/nvoice_corpus.py",
-   "tools/nvoice_finals_census.py",
-   "tools/register_frame_ranks_load.py"
-  ],
+  "dirty_draw_path_files": [],
+  "dirty_import_closure_files": [],
   "dirty_draw_path_data_files": []
  },
  "genre": "prelude",
  "target_source_artefacts": {
   "fig13_ranks": {
    "path": "data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml",
-   "sha256": "e8acecfd5763f266c4210439fb553b61dd1e1b91874fc03759232b7f3f22a373",
+   "sha256": "cf952c5de084a7301fa5abbb67c6859ed0ea98f3abad213ff8c4eec9c5851b66",
    "corpus_stamp": {
     "schema": "canonical",
     "db_label": "canonical.db",
@@ -830,8 +798,11 @@
   "RENAMED the per-cell span12_holdable_draw_share_at_any_seat, which read ONE stratum while claiming every seat. It is now span12_holdable_draw_share_at_some_seating, measured over every seating, beside the single-stratum value under by_target_source. Both are unchanged in value for every cell this run.",
   "FIXED code.dirty_draw_path_files: it read a hand-listed package prefix set and recorded [] while three uncommitted files in the real import closure (src/theory/grid_harmony.py, src/register/skeleton.py, src/realizer/realize_degree.py) were loaded. It now intersects the live import closure with the dirty tree.",
   "ADDED bar_arithmetic_audit (the S0 bar-arithmetic audit, schema unchanged): this is the one S0 tool that bars a movement off tMovement.time_num/time_den, so it states how many candidate movements change metre, which resolved ones do, and why an identity resolved that way cannot be a wrong bar reading (module docstring, BAR ARITHMETIC). A record only -- no measured value moved.",
-  "2026-09-18 verifier-defect re-stage, no measured value moved: the ruled hand span was held TWICE, as R8_SPAN here and R8_HAND_SPAN in census_nvoice_seats -- one number under two names, each replacing InstrumentReach's own span -- and is now stated once as nvoice_corpus.R8_HAND_SPAN. The hold-model labels (r8_span12, span12_unranged) are built from it rather than typed, so they are the same strings, and `hands.span_source` records that 12 is the operator's R8(b) RULING, not a measurement and not harpsichord.yaml's own span of 10."
+  "2026-09-18 verifier-defect re-stage, no measured value moved: the ruled hand span was held TWICE, as R8_SPAN here and R8_HAND_SPAN in census_nvoice_seats -- one number under two names, each replacing InstrumentReach's own span -- and is now stated once as nvoice_corpus.R8_HAND_SPAN. The hold-model labels (r8_span12, span12_unranged) are built from it rather than typed, so they are the same strings, and `hands.span_source` records that 12 is the operator's R8(b) RULING, not a measurement and not harpsichord.yaml's own span of 10.",
+  "2026-09-23 re-stage, schema 2 -> 3. The census could not run: since #0481 (082c2f60e) draw_retrieved_final REQUIRES tonic_pc and compasses and walks past any final with no whole-octave seat in the piece's key and compasses, so a draw is a function of (cell, key, compasses). The draw is now made per (cell, home tonic 0..11) with PRODUCTION's compasses -- voice_layout.body_compasses of the harpsichord keyboard scoring, the checker's union for every voice, as FinalCadenceRequest carries them -- never the per-hand rank_compasses the seating reads; a final is seated under EACH compass model at the key it was drawn in (TRANSPOSITIONS retired for HOME_TONICS; the delta is derived). A drawable cell with no seatable final at a (model, key) is a KEY REFUSAL, found before drawing by production's own walk and seatable_in: there are NONE, under either model, in any cell (refused_cell_key_share 0 in every stratum). Weights: cells equal, drawable keys equal, finals by that key's draw share. cells[] now state by_compass_model (refused_keys, draws per key, finals with keys_drawn and mean share); draws_attempted_0_40, distinct_bwv_0_40, draws_0_40, distinct_finals_all_variants and seed_invariant_close are gone; flags.seed_invariant_cells became seed_invariant_keys_by_cell, and refused_keys_by_cell is added. candidates[].draw_share_in_cell became draw_share_by_model_and_key and draw_weight_in_cell_by_model; consequences' span12_holdable_draw_share_at_some_seating (any key, any model) became by_compass_model.<model>.span12_holdable_draw_share_at_some_target_set (the key a final is DRAWN in, never another); flags.unholdable_at_span12_any_seat keeps its meaning (any seating the final has).",
+  "2026-09-23: MOST OF WHAT MOVED IS #0425/#0525 (186ce6f38), not #0481. The staged census was built at 7f1345eb from vocabulary sha256 3526ea1b; #0525 re-cut all 405 endings on the barline (sha256 660abb1e), so pools, vocabulary indices and drawn finals moved in every voice count before any key was read. Among the seated cells: 3v major 3/4 draws {796, 51}, not the singleton {212}; 3v major 6/8 draws the singleton {212}, not {244}; 3v minor 3/4 draws {793 .8, 1052 .2}, not {1052}; 3v major 4/4 loses 998 (13 finals); 4v major 4/4 loses 576. Seed-invariant cells 12 -> 9; refused cells 15, unchanged. Pooled 3v R8 holdable (R14, gather_p50) .8525 -> .7538 at fig13_ranks; R10(a) .633 -> .6224; R10(b) .8165 -> .5946; S5 .3718 -> .3097; 3v bass escape .0512 -> .0007. #0417 (81823f5bf) is NOT on this draw path (refloor_final is a plan-time walk the census does not call) and moves nothing here.",
+  "2026-09-23: content resolution searched every keyed movement of a catalogue number, and the #0525 miner asserts on a movement with no bar grid -- the re-stage stopped on BWV 1066's movement 715 (no time signature, no final cadence). Candidates are now the MINER'S OWN population (extract_bach_finals.FINAL_SOURCES_SQL, stated once there): a movement the miner never read cannot be an entry's source. bar_arithmetic_audit.candidate_movements_reached reads that narrower population (303 for this draw set, against 321 under the old query); 0 entries unresolved."
  ],
- "ids_note": "bach_finals.json movement_id is its own corpus generation (#0484): never joined; entries resolved by content (extract_bach_finals._final_gesture)",
+ "ids_note": "bach_finals.json movement_id is its own corpus generation (#0484): never joined; entries resolved by content (extract_bach_finals.movement_gesture)",
  "unresolved_vocabulary_entries": []
 }

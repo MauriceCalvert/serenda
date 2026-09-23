@@ -119,7 +119,7 @@ voice_corpus is a huge hard-coded mess, this must be yaml data, not code, the fo
 **Rulings, third set (2026-09-17), answering the S0 report:**
 1. **R7: (b).** The middle voice uses Bach's measured floor next to the runner; the 2-voice principal keeps the 8-semitone clearance (#0264), so **nothing changes at N=2**. It is a bet against #0264, so the (a)/(b) A/B stays at S4. The floor is read on ONE bar set, `all_sounding_bars` (§4.5): there the top->mid floor is **0.0** — no clearance under a top runner, an order only — where `each_floor_own_bars` gives -1.0.
 2. **R10: (a). prelude3's metres are {4/4} only**, written as `metre_exclude` listing every other pool metre (#0478: a pool genre never reads `metre:`). The secondary weak-slot rhythm comes from fig13 pooled with trusted4, with the 100-bar floor counted in MOVEMENT bars (both units are staged, §4.6).
-3. **Close playability: (i).** Keyboard 3- and 4-voice texture presets draw only closes two hands can hold at the R8 12-semitone span; sinfonia and the canons are untouched. prelude3 keeps 10 major and 2 minor 4/4 finals; prelude4 major keeps 2 (821, 862), to revisit at S5-0 (§4.9).
+3. **Close playability: (i).** Keyboard 3- and 4-voice texture presets draw only closes two hands can hold at the R8 12-semitone span; sinfonia and the canons are untouched. prelude3 keeps 9 major and 2 minor 4/4 finals (10 major when ruled; BWV 998 is no longer drawn since the 2026-09-21 re-cut, §3.4); prelude4 major keeps 2 (821, 862), to revisit at S5-0 (§4.9).
 4. **P3: the old folders are audio-only records.** A prelude baseline hearing of master's current set is added to P4 and becomes the referent S1 is judged against (§5.5, §10).
 
 **Defaults not overturned, now adopted:**
@@ -461,58 +461,59 @@ P(attack | tie legal), wf3 same code: middle under a top runner .114; bass under
 
 ### 3.4 Retrieved finals
 
-**Revision 4's table (major, variants 0..40, pre-P2) is superseded.** The census below is on HEAD `7f1345eb` and the production walk.
+**Revision 4's table (major, variants 0..40, pre-P2) is superseded.** The census below is **re-staged 2026-09-23** (schema 3) on master `3d0308d8` and the production walk; the first S0 staging (HEAD `7f1345eb`, 2026-09-17) is superseded by it. **What moved, and why.** The Bach finals were re-cut on the barline on 2026-09-21 (#0425/#0525; vocabulary sha256 `3526ea1b` -> `660abb1e`), which changed pools and draws before any key is read. And since #0481 the draw walks past any final with no whole-octave seat in the piece's key and compasses, so the census could not run until it drew per home key with production's compasses. Rows marked **MOVED** changed a number a ruling or a later stage reads.
 
 **S0 finals census** (`finals_census/`; `nvoice_finals_census.py`):
 - **Scope:** voices {2,3,4} x {major, minor} x the prelude palette {2/2, 2/4, 3/4, 3/8, 4/4, 6/8, 9/8} at surface 1/16. Refusal is read from `final_coverage.final_drawable`.
+- **Keys (#0481):** every cell is drawn at each of the 12 home keys with PRODUCTION's compasses -- `voice_layout.body_compasses`, the checker's union [29,89] for every voice on the harpsichord, as `FinalCadenceRequest` carries them, never the per-hand seats the seating reads -- and each drawn final is seated only at its own key. **No cell refuses any key.** The only key-dependent draws are 2v major 4/4's BWV 51 and 541 (not at pc 4) and 595 (not at pcs 6-9). Shares below are means over the 12 keys.
 - **Exact shares:** every pool start is counted, because the walk reads variant mod pool. Shares are exact against production's `randint(0, 1e6)`.
 - **Consistency:** 42/42 cells agree across `final_drawable`, the draw and `metre_palette`.
-- **Resolution:** entries are matched to live triples by content, never by the vocabulary's pre-rebuild `movement_id` (#0484: 64/405 match live ids, 284/405 match id+37). 127 entries resolve to 94 live movements, 0 unresolved.
+- **Resolution:** entries are matched to live triples by content, never by the vocabulary's stored `movement_id` (#0484), searching only the movements the miner reads (`extract_bach_finals.FINAL_SOURCES_SQL`). The 93 drawn entries resolve to 93 live movements, 0 unresolved.
 - **Naming:** the vocabulary's `bwv: "126"` is BWV Anh. 126.
 
 | cell | 3 voices (draw share where given) | 4 voices |
 |---|---|---|
 | major 2/2 | {901} | {901} |
-| major 2/4 | {1087 (unholdable), 936} | {1087} |
-| major 3/4 | **{212} singleton** | **{529} singleton** (bare octaves) |
+| major 2/4 | {1087 .875 over four entries (1087.11, .25, unholdable), 936 .125} | {1087} |
+| major 3/4 | **{796 .60, 51 .40}** (MOVED: was the {212} singleton) | **{529} singleton** (bare octaves) |
 | major 3/8 | {988} singleton | refused |
-| major 4/4 | 14 finals: 821 .39, 787, 800, 789, 1077, 129, 205, 1087, 1066, 998, 854, 858, 952, 988 | {1087 .308, 557 .423, 576 .115, 821 .038, 862 .038, 988 .077} |
-| major 6/8 | {244} singleton (top/inner unison) | refused |
+| major 4/4 | 13 finals: 821 .46, 1087 .15, 952 .08, 1066 .05, 988 .05, then 1077, 129, 205, 787, 789, 800, 854, 858 at .03 each (998 no longer drawn) | {557 .423, 1087 .308, 821 .154, 988 .077, 862 .038} (576 no longer drawn) |
+| major 6/8 | {212} singleton (212.16; was {244}) | refused |
 | major 9/8 | refused | refused |
 | minor 2/2, 2/4, 6/8, 9/8 | refused | refused |
-| minor 3/4 | **{1052} singleton** | refused |
-| minor 3/8 | drawable | refused |
-| minor 4/4 | {945 .50, 636 .44, 956 .06} | {945 .556, 639 .111, 636 .333} |
+| minor 3/4 | **{793 .80, 1052 .20}** (MOVED: was the {1052} singleton; 793.1 is unholdable) | refused |
+| minor 3/8 | {799 .50, 245 .25, 899 .25} | refused |
+| minor 4/4 | {636 .467, 945 .467, 956 .067} | {636 .50, 945 .375, 639 .125} |
 
 - **2 voices** (the shipping prelude):
-  - major 2/2 {828}; major 2/4 {936 .625, 1087 .25, Anh.126 .125}; major 3/4 11 BWV; major 3/8 {902, 212, 988, 978}; major 4/4 31 finals (pool 50; 5 are reached only at variants >= 41); major 6/8 {244, 982, 890, 990}; major 9/8 {825};
-  - minor 2/2 {831}, 2/4 {826}, 3/4 6 finals, 3/8 7, 4/4 8, 6/8 {997}; minor 9/8 refused.
-- **Seed-invariant cells (one final for every seed): 12.**
-  - 2v: major 2/2, major 9/8, minor 2/2, minor 2/4, minor 6/8.
-  - 3v: major 2/2, 3/4, 3/8, 6/8; minor 3/4.
+  - major 2/2 {828}; major 2/4 {936 .625, 1087 .25, Anh.126 .125}; major 3/4 11 BWV in 13 finals (817 out, 51 in); major 3/8 {902, 212, 988, 978}; major 4/4 28 finals (pool 48; 5 are reached only at variants >= 41: 990, 925, 928, 949, 952); major 6/8 {244, 982, 890, 990}; major 9/8 {825};
+  - minor 2/2 {831}, 2/4 {826 .71, 844 .14, 844a .14}, 3/4 8 finals (793 new), 3/8 7, 4/4 7 (599 out), 6/8 {997}; minor 9/8 refused.
+- **Seed-invariant cells (one final for every seed, at every key): 9** (was 12; 2v minor 2/4, 3v major 3/4 and 3v minor 3/4 now draw more than one).
+  - 2v: major 2/2, major 9/8, minor 2/2, minor 6/8.
+  - 3v: major 2/2, 3/8, 6/8.
   - 4v: major 2/2, 3/4.
 - **Refused cells: 15.**
 - **Target sources, named** (`targets.sources`; every row below states which it quotes):
   - `fig13_ranks` — the Q4 rank frame (homes 73.0 / 66.0 / 54.0; per-rank gather p50 -4.254 / -4.177 / -7.697, the NEAREST-RANK quantile `gather_quantiles` takes), **primary at three ranks** (`targets.sources.primary_by_voices`). Its seat targets are `[69, 62, 46]` (`targets.sets.3.fig13_ranks:gather_p50`, round(home + gather)). §3.2 reports the same frame at the INTERPOLATED p50 (-4.254 / -4.016 / -7.493), which would seat `[69, 62, 47]`: the estimators are **not** interchangeable — the bass seat moves a semitone — and only the nearest-rank reading seats a close.
   - `stated_2rank_gather` — §3.2/§3.3's stated homes with the pre-rebuild 2-rank preludes gather (upper p50 -2.46, lower -6.20; that artefact's own corpus stamp is 2026-08-03 against the live 2026-09-17). At FOUR ranks it is the only source, because no 4-rank frame is mined and the upper voice's offset then seats all three non-bass ranks: an INFERENCE, stated in `targets.sources.stated_2rank_gather.gather.inference`.
 - **Holdability** at R8 span 12 (RH [53,89] / LH [29,65], <= 3 notes a hand; any two-hand assignment, any seat):
-  - 3v finals no two hands can hold: 2/4 major 1087.11 (.25); 4/4 major 1066, 1077, 988.31 (.053 each) and 1087.14 (.132), .289 of the cell's draws; 4/4 minor 636.1 (.444).
-  - 4v {4/4}: major holdable only .077 (821, 862); minor .667 (945, 639; 636 not).
-  - Pooled over every drawable cell (R14 seats, gather_p50): 3v seatings fully holdable **.8525 at fig13_ranks**, .8349 at stated_2rank_gather (range-free .891 under either); 4v .449 (stated_2rank_gather).
-  - **Over the ruled metres** (`ruled_metre_residuals.rows`): R10(a) {4/4} 3v **.633** at fig13_ranks, .590 at stated_2rank_gather; R10(b) {4/4, 3/4} **.8165** / .754; S5 4v {4/4} .372.
+  - 3v finals no two hands can hold: 2/4 major 1087.11 (.25); 4/4 major 1066.1 and 988.31 (.051 each), 1077.1 (.026) and 1087.14 (.154), .282 of the cell's draws; 4/4 minor 636.1 (.467); **3/4 minor 793.1 (.80)**, new.
+  - 4v {4/4}: major holdable only .192 (821, 862); minor .50 (945, 639; 636 not).
+  - Pooled over every drawable cell (R14 seats, gather_p50): 3v seatings fully holdable **.7538 at fig13_ranks**, .7475 at stated_2rank_gather (range-free .8001 under either); 4v .4239 (stated_2rank_gather).
+  - **Over the ruled metres** (`ruled_metre_residuals.rows`): R10(a) {4/4} 3v **.6224** at fig13_ranks, .5803 at stated_2rank_gather; R10(b) {4/4, 3/4} **.5946** / .5568 (MOVED from .8165 / .754: minor 3/4 now draws the unholdable 793); S5 4v {4/4} .3097.
 - **Close residuals** under §4.9's gathered shift (seated resolving note minus target; |residual| p90 per rank top/mid/bass, or S/A/T/B; R14 seats at gather_p50):
-  - pooled 3v: 8/8/10 under BOTH sources; 4v: 9/6/9/8;
-  - **R10(a): 8/7/11 at fig13_ranks** (9/7/11 at stated_2rank_gather); **R10(b): 7/6/8** (7/6/9); **S5: 8/8/11/10**.
+  - pooled 3v: 8/8/11 at fig13_ranks and 9/8/11 at stated_2rank_gather (the sources no longer agree on the pooled row); 4v: 8/6/9/8;
+  - **R10(a): 8/7/11 at fig13_ranks** (9/7/11 at stated_2rank_gather); **R10(b): 8/7/11** (9/8/11); **S5: 8/8/11/10**.
   - S3e reads **R10(a)** — the ruled metre set — at the source the piece's frame draws from, fig13_ranks at three ranks, never the pooled row and never R10(b), which the artefact keeps only as the staged alternative (`ruled_metre_residuals.note`).
-- **Close playability, ruling (i) applied** (§9 ruling 3), over the ruled cells: 3v 4/4 keeps **10 of 14 major** finals (1066, 1077, 1087 and 988 drop) and **2 of 3 minor** (945, 956; 636 drops); 4v 4/4 keeps **2 of 6 major** (821, 862) and 2 of 3 minor (945, 639). The list is `flags.unholdable_at_span12_any_seat`.
+- **Close playability, ruling (i) applied** (§9 ruling 3), over the ruled cells: 3v 4/4 keeps **9 of 13 major** finals (1066, 1077, 1087 and 988 drop) and **2 of 3 minor** (945, 956; 636 drops); 4v 4/4 keeps **2 of 5 major** (821, 862; 557, 1087 and 988 drop) and 2 of 3 minor (945, 639). The list is `flags.unholdable_at_span12_any_seat`.
 - **Range:**
-  - The gathered shift has no bass-ceiling safety. A wide bass line (212, 998, 854, 945) lands above LH 65: 3v bass escapes **.0512 of seatings at fig13_ranks:gather_p50** (.0797 at stated_2rank_gather; .250 at gather_p90 under either).
-  - **212.4 escapes in 5 of 12 keys at fig13_ranks:gather_p50**, 7 of 12 at stated_2rank_gather.
-  - With HEAD's `keyboard_scoring` at 4v (inner ranks on the RH), the top rank escapes .243 at every target set. The 4v close needs R14's union seat.
-- **No third** in the resolving sonority: 244.13 (3v 6/8), 529.1 (4v 3/4), 639.1 (4v minor 4/4).
+  - The gathered shift has no bass-ceiling safety. A wide bass line lands above LH 65: 3v bass escapes **.0007 of seatings at fig13_ranks:gather_p50** (BWV 800.1 alone; .0101 at stated_2rank_gather, 800.1, 854.2 and 945.1; .1446 / .1465 at gather_p90). MOVED from .0512: the widest basses (212.4, 998) are no longer drawn.
+  - 212.4 is no longer drawn by any 3v cell; the 212 now drawn (212.16, 3v major 6/8) escapes in 0 of 12 keys under either source.
+  - With HEAD's `keyboard_scoring` at 4v (inner ranks on the RH), the top rank escapes .2447 at every target set. The 4v close needs R14's union seat.
+- **No third** in the resolving sonority: 529.1 (4v 3/4), 639.1 (4v minor 4/4), which also resolves on a unison.
 - **Caveats:**
   - at FOUR ranks the gather targets stay an INFERENCE from the 2-rank preludes gather (§3.3 homes, the pre-rebuild artefact);
-  - at three ranks the fig13 rank frame is primary, and the two sources agree on the POOLED |residual| p90 (8/8/10) while the RULED rows move: R10(a) 8/7/11 vs 9/7/11 and R8 .633 vs .590; R10(b) 7/6/8 vs 7/6/9 and .8165 vs .754 (`target_source_agreement`);
+  - at three ranks the fig13 rank frame is primary; the two sources NO LONGER agree on the POOLED |residual| p90 (8/8/11 against 9/8/11), and the RULED rows move: R10(a) 8/7/11 vs 9/7/11 and R8 .6224 vs .5803; R10(b) 8/7/11 vs 9/8/11 and .5946 vs .5568 (`target_source_agreement`);
   - #0471 can drop a doubled note from a final chord.
 
 ### 3.5 Two voices (FACT, wf3; probe-grade)
@@ -1317,9 +1318,9 @@ INFERENCE (revision 2 arithmetic, in seat geometry): at N=3, with runner seat S,
   - `ideal = mean over lines of (gather_target[v] - resolving note of line v)`; `shift = round(ideal / 12) * 12`.
   - Raise while any line's lowest note is below its Instrument floor. Lower while the top line's peak exceeds its ceiling and no line falls under its floor.
   - At two lines this equals cadence_gesture_render.py:71-84 only when the top line spans <= 24 st: HEAD's lowering safety checks the bass floor alone (:80-83), this rule every line's floor (S0 port test).
-  - **No bass-ceiling safety (S0).** A wide bass line lands above its seat's ceiling: 3v bass escapes **.0512 of seatings at fig13_ranks:gather_p50** (.0797 at stated_2rank_gather), and 212.4 in 5 of 12 keys (7 of 12 at stated_2rank_gather). S3e designs the safety with a dark count on the ruled metre; it must be a no-op on every 2-line close.
+  - **No bass-ceiling safety (S0).** A wide bass line lands above its seat's ceiling: 3v bass escapes **.0007 of seatings at fig13_ranks:gather_p50** (.0101 at stated_2rank_gather; re-staged 2026-09-23, was .0512), and 212.4 is no longer drawn (§3.4). S3e designs the safety with a dark count on the ruled metre; it must be a no-op on every 2-line close.
   - For actuator_voices this is new behaviour, but no HEAD genre reaches a gathered actuator-voices close (§3.6). Only prelude3/4 consume it.
-- **Close playability filter (ruling (i), 2026-09-17; built at S3e).** The actuator_voices row carries a holdability field, and a preset that declares `inner_seat` — the keyboard 3- and 4-voice texture presets, and only those — draws only finals two hands can hold at R8's 12-semitone span (RH [53,89] / LH [29,65], <= 3 notes a hand, any two-hand assignment, any seat). What it keeps (§3.4): **prelude3 4/4 10 of 14 major finals and 2 of 3 minor (945, 956); prelude4 4/4 2 of 6 major (821, 862) and 2 of 3 minor (945, 639)**, the prelude4 pool to revisit at S5-0.
+- **Close playability filter (ruling (i), 2026-09-17; built at S3e).** The actuator_voices row carries a holdability field, and a preset that declares `inner_seat` — the keyboard 3- and 4-voice texture presets, and only those — draws only finals two hands can hold at R8's 12-semitone span (RH [53,89] / LH [29,65], <= 3 notes a hand, any two-hand assignment, any seat). What it keeps (§3.4): **prelude3 4/4 9 of 13 major finals and 2 of 3 minor (945, 956); prelude4 4/4 2 of 5 major (821, 862) and 2 of 3 minor (945, 639)** (re-staged 2026-09-23), the prelude4 pool to revisit at S5-0.
   - **Sinfonia and the canons are untouched**, because they declare no `inner_seat` and so never read the field; the filter is a preset-keyed row of the same draw, not a second walk.
   - The alternatives were (ii) exempting the appended close from `hand_span` and (iii) letting those seeds fail E010; both are refused by this ruling.
   - **`final_coverage.final_drawable` reads the same filtered row** (since P2 it and the draw are one generator, §3.6), so the resolver's metre palette is computed on what the genre can actually draw and no seed resolves a metre whose finals the filter emptied.
@@ -1539,9 +1540,9 @@ Arcs and quotes do not contradict: the engine's arcs are inside Bach's shares, a
 
 **4-line finals (S0 census, §3.4).**
 - Revision 4's "only 4/4" is false at HEAD: major 2/2 {901}, 2/4 {1087} and 3/4 {529, bare octaves} are drawable too.
-- In {4/4}: major {557 .423, 1087 .308, 576 .115, 988 .077, 821 .038, 862 .038}; minor {945 .556, 636 .333, 639 .111}.
-- **Holdable at span 12: major .077 (only 821, 862), minor .667 (945, 639; 636 not).**
-- The close needs R14's union inner seat: under `keyboard_scoring` the top rank escapes its range in .243 of seatings.
+- In {4/4} (re-staged 2026-09-23): major {557 .423, 1087 .308, 821 .154, 988 .077, 862 .038}; minor {636 .50, 945 .375, 639 .125}.
+- **Holdable at span 12: major .192 (only 821, 862), minor .50 (945, 639; 636 not).**
+- The close needs R14's union inner seat: under `keyboard_scoring` the top rank escapes its range in .2447 of seatings.
 - S5-0's 4-line holdability item is answered (poor), and **prelude4's close is ruled: the (i) filter applies** (§9 ruling 3), so prelude4 draws 821 and 862 in major and 945 and 639 in minor. Whether two major finals are enough for a set is revisited at S5-0, before the build.
 
 **Hazard.** The arioso forced parallels with 4 voices on triads (186a082e). Mitigations: A3, the plan-level parallel edge row, the 7th as a fourth pc, structural rests, principal re-request. Any exhaustion assert over the 5-seed set is a hard stop.
@@ -1606,7 +1607,7 @@ Whether (1)-(7) are AUDIBLY different is the operator's ear (target §5).
 8. The 3-voice sequence trio: measured (S0: no idiom distinguishable from ordinary texture at n=44) and **ruled (a)** — the sequence span gets no idiom of its own at any N, so whatever Bach does there that ordinary texture does not remains unaddressed.
 9. Half-bar clock follow-on faults (strand collision, within-bar repeats, downbeat tritones), multiplied across voices.
 10. The motion_preludes device and break grammars, mined with outer-pair detectors and reused unchanged.
-11. Minor keys; the six metres R10(a) excludes; 2/4 presence planning. The close ruling (i) removes the unholdable draws but not the thin pool it leaves: prelude3 4/4 draws 10 major and 2 minor finals, prelude4 2 and 2, and 3/4's single close per mode (212, 1052) is only avoided by excluding the metre.
+11. Minor keys; the six metres R10(a) excludes; 2/4 presence planning. The close ruling (i) removes the unholdable draws but not the thin pool it leaves: prelude3 4/4 draws 9 major and 2 minor finals, prelude4 2 and 2. 3/4 no longer closes on a single final per mode (re-staged 2026-09-23: major {796, 51}; minor {793, 1052}, and (i) drops 793), see §9 R10.
 12. Sinfonia and 3v canon close crossings; sinfonia naming (separate findings).
 13. Prominence beyond the static mix; companion-specific humanisation.
 14. The N=2 D018 debts kept as E data: the one-point clock and the authored halving (C1), and the E rows C2-C7 and C11, pending S1.B rulings.
@@ -1660,9 +1661,9 @@ Whether (1)-(7) are AUDIBLY different is the operator's ear (target §5).
    - By R7's pre-stated rule (a) does not seat every class, so **runner-adjacent secondaries take the mined floor**; the principal keeps 8 (E), so **nothing changes at N=2**. It is a bet against #0264, and the (a)/(b) A/B stays at S4.
    - **The floor is read on ONE bar set: `all_sounding_bars`** (§4.5 states why; the frame's own reader recommends it). On that set **top->mid is 0.0** — under a top runner the row is an order and no clearance at all — where `each_floor_own_bars` gives -1.0. mid->bass is 1.1 against 1.4; mid->top 2.0 and bass->mid 2.0 are the same in both, and A2's 3.0 is the same number in both by construction.
    - Censused under the ruled reading: top runner + R6(a) admissible .944, k=1 .628, median outer span 12; R6(c) .934 / .563; bass runner .996 / .118; pedal .709 (R6a) / .628 (R6c).
-2. **R10, prelude3 metres: (a) RULED, {4/4}.** 3/4 is a single, seed-invariant close in BOTH modes (BWV 212 major, whose bass leaves its range in 5 of 12 keys at the fig13 rank targets and 7 of 12 at the stated ones; BWV 1052 minor), and closing every piece on one BWV per mode is what (a) avoids. Written as `metre_exclude` over the other six pool metres (#0478; §4.1).
+2. **R10, prelude3 metres: (a) RULED, {4/4}.** 3/4 is a single, seed-invariant close in BOTH modes (BWV 212 major, whose bass leaves its range in 5 of 12 keys at the fig13 rank targets and 7 of 12 at the stated ones; BWV 1052 minor), and closing every piece on one BWV per mode is what (a) avoids. Written as `metre_exclude` over the other six pool metres (#0478; §4.1). **Premise re-measured 2026-09-23** (§3.4 re-stage): 3/4 is no longer a single, seed-invariant close in either mode. Major draws {796 .60, 51 .40}, both holdable and neither escaping its seat; minor draws {793 .80, 1052 .20}, and ruling (i) drops the unholdable 793, leaving 1052 alone. The ruling stands as ruled; whether its reason still holds for major 3/4 is the operator's call.
    - **The weak-slot profile is fig13 + trusted4, and the floor is counted in MOVEMENT bars**, the unit R10's evidence counted. In 4/4 that pool holds 3315 movement bars (1008 voice-bars, 719 secondary-C bars) against fig13's 97 / 35 / 35, and agrees with fig13 on every weak slot; fig13 + cleaned FIG_SOLO clears 4/4 in movement bars alone (185) and disagrees at slot 12. Both units and all three candidate pools stay staged (`companion_profile.yaml` `verdicts[metre].floor_units`).
-3. **N-line close playability: (i) RULED.** No two hands can hold .289 of major and .444 of minor {4/4} prelude3 draws at R8, nor .923 of major prelude4 draws. The ruling puts a holdability field on the actuator_voices row, read only by presets declaring `inner_seat`, so **sinfonia and the canons are untouched**: prelude3 4/4 keeps 10 major and 2 minor finals (945, 956), prelude4 major keeps 2 (821, 862) and minor 2 (945, 639), the prelude4 pool to revisit at S5-0. (ii) exempting the close from `hand_span` and (iii) letting those seeds fail E010 are refused.
+3. **N-line close playability: (i) RULED.** No two hands can hold .289 of major and .444 of minor {4/4} prelude3 draws at R8, nor .923 of major prelude4 draws (re-staged 2026-09-23: .282, .467 and .808). The ruling puts a holdability field on the actuator_voices row, read only by presets declaring `inner_seat`, so **sinfonia and the canons are untouched**: prelude3 4/4 keeps 10 major and 2 minor finals (945, 956; 9 major since the 2026-09-21 re-cut, BWV 998 no longer being drawn), prelude4 major keeps 2 (821, 862) and minor 2 (945, 639), the prelude4 pool to revisit at S5-0. (ii) exempting the close from `hand_span` and (iii) letting those seeds fail E010 are refused.
 4. **R15, sequence trio: (a) RULED.** No option's signature beats its baseline (a 6/44 vs 17/164, Agresti-Coull 2 SE .108; b 0/44 vs 5/164; c 2/44 vs 6/164). The result is the same without #0405's two pieces (6/43 vs 17/153) and at N=2 (18/94 vs 48/352), and the strict readings of (b) and (c) are thinner still (0/44 vs 1/164 each). The principal keeps HEAD's family, so there is no S1.B row, and the secondary takes the ordinary backed-off C/H draw, with no sequence-specific row.
 5. **R11(iv), checker tiers at N>=3: KEEP THE TIERS, RULED.** No unconditional error kind fires on Bach beyond the 2-part rate; five kinds could not run at all and are unmeasured, not zero; three cadence-scoped kinds fire above both references (§4.11). Counts come back only if S3's dark renders show those three firing in **prelude3's own cadence spans**. In production they are errors only inside authentic-cadence spans, and inside a retrieved Bach gesture unprepared_dissonance and masked_resolution are scoped out except at its seam (piece_checker.py:126-131). S0 measured them over whole movements, which is not where they gate.
 6. **P3, pre-P2 approvals: RULED audio-only.** Every pre-P2 prelude and toccata folder re-composes differently and cannot be re-published, so those folders are **audio-only records**. A **prelude baseline hearing of master's current set joins P4 and becomes the referent S1 is judged against** (§5.5, §10 P4).
@@ -2096,7 +2097,7 @@ One row per audition (§5.3): C1 clock, C2 strike rules, C3 density, C4 clearanc
 - Middle step share 50-65%, leaps > 5th <= 5%, approach <= an octave on every note.
 - >= 70% of downbeats with 3 distinct pcs.
 - Zero adjacent crossing warnings; **zero `hand_span` faults on the close, now that the (i) filter draws only holdable finals** — a fault there means the filter was not applied or a seat moved after it.
-- Close lines in rank order, each residual within S0's p90 for the RULED metre at the frame's own target source: **R10(a) at fig13_ranks 8/7/11** (stated_2rank_gather 9/7/11), never the pooled 8/8/10 row (§3.4).
+- Close lines in rank order, each residual within S0's p90 for the RULED metre at the frame's own target source: **R10(a) at fig13_ranks 8/7/11** (stated_2rank_gather 9/7/11), never the pooled 8/8/11 row (§3.4).
 - #0415 replays counted on seeds 1-5 (every prelude3 seed is 4/4, so none keeps a triple bar clock).
 - **The three cadence-scoped checker kinds are counted inside prelude3's own cadence spans** (R11(iv)); a count there is what would reopen the tiers, and a count outside them is not.
 - Staves 2+1 with no engraving assert.
@@ -2110,7 +2111,7 @@ One mechanism per audition, on its own salt: R6(b) docked top home; the R7 alter
 
 ### S5: N=4, {4/4} only, after the S3 ear pass (ruling 3)
 
-- **S5-0 measurement:** FIG_SOLO cleaned (drop 606, 607, 852): owners, tenure, transitions, rests and placement; the inner runner's opening degree; the `keyboard_4v` rank artefact — which also gives four ranks their own gather, retiring the 2-rank INFERENCE the finals census had to use (§3.4). The 4-line final holdability at span 12 in 4/4 is ANSWERED by S0 (major .077, minor .667; §6), and **the close is ruled (i)**, so prelude4 draws 821 and 862 in major and 945 and 639 in minor; S5-0 states whether two major finals are enough before the build.
+- **S5-0 measurement:** FIG_SOLO cleaned (drop 606, 607, 852): owners, tenure, transitions, rests and placement; the inner runner's opening degree; the `keyboard_4v` rank artefact — which also gives four ranks their own gather, retiring the 2-rank INFERENCE the finals census had to use (§3.4). The 4-line final holdability at span 12 in 4/4 is ANSWERED by S0 (major .192, minor .50 on the 2026-09-23 re-stage; §6), and **the close is ruled (i)**, so prelude4 draws 821 and 862 in major and 945 and 639 in minor; S5-0 states whether two major finals are enough before the build.
 - **Build:**
   - the `drawn_tenure` law and the owner-transition draw;
   - rank-keyed runner binding, trajectory home and opening offset for inner ranks (§6);
@@ -2176,9 +2177,9 @@ One mechanism per audition, on its own salt: R6(b) docked top home; the R7 alter
     - Stop: Q2 item 4's granularity; never bundle mechanisms silently.
 16. **Checker tiers** firing on Bach-legal texture: **ruled (R11(iv), keep the tiers)**, so the signal is now narrow — those three kinds firing inside prelude3's own cadence spans at S3, which goes to the operator before any tier moves. Five kinds are unmeasured, not clean (§4.11).
 17. **Singleton or unplayable finals:** ruled, and what is left is named.
-    - RETIRED by R10(a): 3/4's single close per mode, since prelude3 excludes the metre.
-    - RETIRED by close ruling (i): the .289 major / .444 minor unholdable prelude3 draws and the .923 unholdable major prelude4 draws are not drawn.
-    - **STILL PRESENT:** the pool the filter leaves is thin — prelude3 4/4 draws 10 major and 2 minor finals, prelude4 2 and 2 — and **the gathered shift still lacks a bass ceiling** (3v bass escapes .0512 of seatings at fig13_ranks:gather_p50). Thin 4-voice ground (R13) is unchanged.
+    - RETIRED by R10(a): 3/4's single close per mode, since prelude3 excludes the metre. (Re-staged 2026-09-23, 3/4 no longer closes on a single final in either mode; §9 R10.)
+    - RETIRED by close ruling (i): the unholdable prelude3 draws (.282 major / .467 minor) and the .808 unholdable major prelude4 draws are not drawn (re-staged 2026-09-23; were .289 / .444 / .923).
+    - **STILL PRESENT:** the pool the filter leaves is thin — prelude3 4/4 draws 9 major and 2 minor finals, prelude4 2 and 2 — and **the gathered shift still lacks a bass ceiling** (3v bass escapes .0007 of seatings at fig13_ranks:gather_p50 and .0101 at stated_2rank_gather, re-staged 2026-09-23). Thin 4-voice ground (R13) is unchanged.
     - Stop: S3e's dark bass-ceiling count and S5-0's verdict on the prelude4 pool, never a constant.
 18. **Whack-a-mole tells**, each a hard stop: the first follow-on fault; reaching for a floor, band, window, weight, ratio, span or budget; a second recompose on one change.
 
@@ -2310,7 +2311,7 @@ Each new module <= 80 statements and each function <= 30, measured directly.
 - "A2 and R7(b) floors come from different bar sets" (§4.5): reconciled, both staged per bar set, and the design reads `all_sounding_bars`, where top->mid is 0.0 and mid->bass 1.1;
 - "no check has been made that the analysis pipeline's bar numbers match the geometry for movements with an anacrusis" (§3.5): the check is made — 140 movements, 156490 notes, 0 disagreements, 49 with an upbeat — and the corpus-wide disagreements are all mid-movement metre changes;
 - "runner changes not anchored to harmony (NOT yet measured)" (§4.3): measured — it holds at N=3 and is refuted at N=2 on prel2fig (p .0057, confounded with a bar period);
-- §3.4's residual, holdability and range rows quoted one target source without naming it: they are now named, and the RULED rows differ between sources (R10(a) 8/7/11 at fig13_ranks against 9/7/11; R8 .633 against .590);
+- §3.4's residual, holdability and range rows quoted one target source without naming it: they are now named, and the RULED rows differ between sources (R10(a) 8/7/11 at fig13_ranks against 9/7/11; R8 .6224 against .5803 on the 2026-09-23 re-stage);
 - "fig13 rank targets give the same |residual| p90 and R8 .844-.853": true of the POOLED row only;
 - the hold exchange's ".438 (n=32)" and ".516 (n=64)": re-counted with the state reset at owner changes to .452 (n=31) and .500 (n=62), over 149 rows;
 - R7, R10, the close playability question, R15, R11(iv) and P3 printed as OWED: all six are ruled (§9).
