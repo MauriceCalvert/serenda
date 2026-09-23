@@ -55,6 +55,8 @@ genre YAML.]
    `dcp_render_entry.py`'s names are not blind; `_readme.md` documents a `--stem` flag that does not
    exist; `subject_demo.py` recomputes the mirror-stretto sections WITHOUT `subject_alteration` while
    the manifest row passes it (a minor prize may demo a different mirror set than it records).
+   [2026-09-23: the demo half is fixed, and `--stem` now EXISTS -- built rather than struck from
+   the readme, beside `--committed`, the in-place refresh a renderer change owes (§7).]
 
 **Responsibility:** the per-gate tally in the sweep (§2); the deeper sweeps and their promotion (§3);
 the criteria decision procedure with both mechanisms ready (§4); the rung per length (§5); the length
@@ -275,8 +277,22 @@ exhibition (W2) then has the tail zones (W6) and whatever the 2-bar row certifie
 ## 7 · Blind ranking — `tools/dcp_blind_demos.py` (new, ≤ 80) and demo fidelity
 
 > [2026-09-22: BOB ranks, across inventions and duetti; the operator receives the winners' renders
-> (`algorithmic_fingerprints.md` §5.1 item 4). Not built: no `tools/dcp_blind_demos.py`, and
-> `subject_demo.py` still calls `viable_inversion_stretto_offsets` without `subject_alteration`.]
+> (`algorithmic_fingerprints.md` §5.1 item 4). Not built: no `tools/dcp_blind_demos.py`.
+> 2026-09-23: demo fidelity is BUILT, in two halves. The mirror sections read the pair's certified
+> `inversion_stretto_offsets` instead of recomputing them (`10cf610bf`), which supersedes passing
+> `subject_alteration` to a recompute. And in both the direct and the mirror stretto the LEADER plays
+> `counterpoint.stretto_tail.lead_line` -- its statement, then cs1's tail over the follower's
+> overhang -- the line the composer plays and the certifier judges, where it used to stop at its
+> statement and so could sing a stretto the composed piece fails (`prize_Am_71_05`). The triple
+> demo's strettos stay statement-only: the sinfonia composes through the weave, whose stretto has
+> no tail. The committed library is refreshed to it (`tools\dcp_render_entry.py --committed`, which
+> replaces a demo only where its `.mid`/`.note`/`.yaml` moved): exactly the 2-voice rows with a
+> stretto moved and nothing else did -- 1-bar 382/382, 1-bar line 63/71, 2-bar 20/20, 2-bar line
+> 0/20, both 3-voice frames 0 (272, 20). `--stem`, which `_readme.md` documented and the tool
+> lacked, is BUILT rather than struck from the readme. Blind Bob on two refreshed demos passed the
+> direct stretto's tail and refused the MATERIAL the demo now exposes -- the mirror stretto's tail,
+> a pairing's held strong-beat fourth, the exchanges it inverts into -- recorded with the evidence
+> in `algorithmic_fingerprints.md` §4 W7 and owed there.]
 
 ```
 .venv\Scripts\python.exe tools\dcp_blind_demos.py --manifest data\counterpoint\subjects\4-4_2bar_bar_2v\subject_prizes.yaml --manifest data\counterpoint\subjects\4-4_1bar_bar_2v\subject_prizes.yaml --per-mode 5 --span prizes --seed 1000 --out d:\downloads\serenda\w7_blind --key output\w7_blind_key.csv
@@ -292,7 +308,8 @@ Werckmeister III, A4=415.
 **Demo fidelity first:** `midi/subject_demo.py` passes `subject_alteration=pair.subject_alteration`
 to `viable_inversion_stretto_offsets` in both places (the sweep/manifest already do), so a minor
 prize's demo shows the mirror set its row records. `_readme.md`'s `--stem` line is corrected to the
-real `--prizes/--ranked` flags.
+real `--prizes/--ranked` flags. [2026-09-23: superseded as written -- the mirror set is READ, not
+recomputed, and `--stem` was built instead (the note above).]
 
 ---
 

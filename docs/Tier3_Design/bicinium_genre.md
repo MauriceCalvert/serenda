@@ -73,7 +73,7 @@ inversion_stretto_offsets:[{offset: '5/16', overlap: 0.69, quality: 0.91}, {offs
   `result_from_survivor` reads it — into a `DcpSubjectResult` for the catalogue/demo path
   (`subject_dcp_render.py:139-154`), never onto a pair.
 - `invertible_at`/`inversion_shifts` are read **only** by the certify relabel
-  (`subject_dcp_certify.py:55-56`) and the demo writer (`midi/subject_demo.py:92`); a grep of
+  (`subject_dcp_certify.py:55-56`) and the demo writer (`midi/subject_demo.py` `build_demo`); a grep of
   `src/planner`, `src/episode`, `src/composition_model`, `src/exordium` finds **zero** compose
   readers.
 - Self-stretto is the one live wire: `certified_stretto_delays(pair)` sorts `pair.stretto_offsets`
@@ -467,7 +467,7 @@ dead on compose (§0.2–0.3).
   with the interval-lifted derivative — the machinery already exists: `episode_exchange._exchanged`
   (`counterpoint/episode_exchange.py:53-65`) lifts the CS via `counterpoint.certify.exchange_shift`
   at the certified distance. Feed it `inversion_shifts[distance]` rather than re-deriving. The
-  concrete diatonic derivation to reuse is in the demo (`midi/subject_demo.py:45-56`):
+  concrete diatonic derivation to reuse is in the demo (`midi/subject_demo.py` `_emit_developments`):
   `base = anchor*7 + (deg0-1) + shift; cs_shifted = ((d-1+shift) % 7) + 1`.
 
   (`DCP_DISTANCES = (7, 9, 11)` diatonic steps map to interval numbers `{7:8, 9:10, 11:12}` via

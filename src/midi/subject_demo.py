@@ -8,6 +8,14 @@ its certified diatonic shift so it crosses above the subject, exactly
 MIRROR stretto (subject vs its own melodic inversion) at each viable delay, and the
 inverted subject alone. Every section is auto-seated for tessitura (subject_demo_seat).
 
+A stretto section sounds what a composed piece plays (W7 spec section 7): the LEADER plays
+``counterpoint.stretto_tail.lead_line`` -- its statement, then cs1's tail over the follower's
+overhang -- which is the line the certifier judged for every delay it lists. A leader that
+stopped at its statement showed strettos that sang where the composed piece failed
+(``prize_Am_71_05``). The TRIPLE demo's strettos keep the bare statement, because the triple's
+composer is the weave, whose stretto (``weave.weave_stretto.stretto_notes``) plays the subject
+in both voices over a dwell and carries no companion tail.
+
 This is the ONE source of the section layout: the MIDI/note writers
 (``subject_writer_events._build_events``) take its events, the score writer
 (``output.subject_demo_pdf``) takes its per-section clefs and labels.
@@ -15,6 +23,7 @@ This is the ONE source of the section layout: the MIDI/note writers
 from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
+from counterpoint.stretto_tail import StatedLine, companion_line, lead_line, subject_line
 from midi.subject_demo_seat import (
     CS_ANCHOR_OCT,
     FOLLOW_CHANNEL,
@@ -34,16 +43,35 @@ from theory.leading_tone import leading_tone_alterations
 __all__ = ["DemoTimeline", "build_demo", "canonical_key"]
 
 
+def _stretto_leader(pair: GeneratedSubjectPair, delay: Fraction) -> dict:
+    """The stretto LEADER's line dict: `counterpoint.stretto_tail.lead_line`, the subject and
+    then cs1's tail over the follower's overhang, on the subject's contour -- built exactly as
+    `planner.entry_planner_lines._line_for_voice` builds it for a composed piece and as the
+    stretto certifier judges it, for the self and the mirror stretto alike.
+
+    Its alteration is not passed: `DemoTimeline.pair_lines` spells every line by the melodic
+    rule (theory.leading_tone), and on the joined line that rule reproduces the line's own
+    certified alteration (the subject's, then cs1's tail) for every one of the 1,467 certified
+    strettos of the 2,044 committed 2-voice rows (measured 2026-09-23)."""
+    line: StatedLine = lead_line(
+        subject=subject_line(pair), companion=companion_line(pair), delay=delay)
+    return dict(degrees=list(line.degrees), durations=list(line.durations),
+                pitch_levels=list(line.pitch_levels), opening_octave=SUBJECT_ANCHOR_OCT,
+                channel=LEAD_CHANNEL, velocity=V_LEAD)
+
+
 def _emit_developments(
-    tl: DemoTimeline, *, key: str, metre: tuple[int, int], n: int,
-    s_deg: list[int], s_dur: list[Fraction], s_pl: list[int],
+    tl: DemoTimeline, *, pair: GeneratedSubjectPair, key: str, metre: tuple[int, int],
+    n: int, s_deg: list[int], s_dur: list[Fraction], s_pl: list[int],
     c_deg: list[int], c_dur: list[Fraction], c_pl: list[int],
     inv_deg: list[int], inv_pl: list[int],
     shifts: dict[int, int], strettos: list[tuple[Fraction, float]],
     mirrors: list[tuple[Fraction, float]],
 ) -> None:
     """The invertibility EXCHANGES (one per certified interval), the direct stretto(s),
-    the mirror stretto(s) and the inverted-subject solo -- numbered from *n*."""
+    the mirror stretto(s) and the inverted-subject solo -- numbered from *n*. In both
+    strettos the leader plays its whole composed line (`_stretto_leader`), not the bare
+    statement, so the section sounds the window the certifier judged."""
     for interval in sorted(shifts):
         shift: int = shifts[interval]
         base: int = CS_ANCHOR_OCT * 7 + (c_deg[0] - 1) + shift
@@ -61,8 +89,7 @@ def _emit_developments(
         n += 1
     for off, q in strettos:
         tl.pair_lines(f"{n}. Direct stretto @ {off} (q={round(float(q), 2)})", lines=[
-            dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
-                 opening_octave=SUBJECT_ANCHOR_OCT, channel=LEAD_CHANNEL, velocity=V_LEAD),
+            _stretto_leader(pair=pair, delay=off),
             dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
                  opening_octave=SUBJECT_ANCHOR_OCT - 1, channel=FOLLOW_CHANNEL, velocity=V_FOLLOW,
                  offset=off)])
@@ -73,8 +100,7 @@ def _emit_developments(
     for off, q in mirrors:
         tl.pair_lines(
             f"{n}. Mirror stretto @ {off} (q={round(float(q), 2)})", lines=[
-                dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
-                     opening_octave=SUBJECT_ANCHOR_OCT, channel=LEAD_CHANNEL, velocity=V_LEAD),
+                _stretto_leader(pair=pair, delay=off),
                 dict(degrees=inv_deg, durations=s_dur, pitch_levels=inv_pl,
                      opening_octave=SUBJECT_ANCHOR_OCT, channel=FOLLOW_CHANNEL, velocity=V_FOLLOW,
                      offset=off)])
@@ -115,7 +141,9 @@ def _build_triple_demo(
         tl.preseated(label, seated_order(pair=pair, order=order, key=key, metre=metre))
         n += 1
     # The SUBJECT's strettos (direct against a delayed copy, and against its own melodic
-    # inversion) -- the subject is the pinned prize subject, so these are its capability.
+    # inversion) -- the subject is the pinned prize subject, so these are its capability. The
+    # leader plays the bare statement: the triple composes through the weave, whose stretto has
+    # no companion tail (module docstring), unlike the 2-voice demo's `_stretto_leader`.
     for off, _ov, q in pair.stretto_offsets:
         tl.pair_lines(f"{n}. Direct stretto @ {off} (q={round(float(q), 2)})", lines=[
             dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
@@ -166,7 +194,7 @@ def build_demo(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> DemoTimeline
     tl.realised("3. Upright (S over CS)", upright,
                 chan_by_voice={0: 0, 1: 1}, vel_by_voice={0: V_LEAD, 1: V_FOLLOW})
     _emit_developments(
-        tl, key=key, metre=metre, n=4, s_deg=s_deg, s_dur=s_dur, s_pl=s_pl,
+        tl, pair=pair, key=key, metre=metre, n=4, s_deg=s_deg, s_dur=s_dur, s_pl=s_pl,
         c_deg=c_deg, c_dur=c_dur, c_pl=c_pl, inv_deg=inv_deg, inv_pl=inv_pl,
         shifts=shifts, strettos=strettos,
         mirrors=[(o, q) for o, _ov, q in pair.inversion_stretto_offsets])

@@ -30,7 +30,7 @@ PROVENANCE_NAME: str = "provenance.json"
 # Per-subject demonstration files the sweep renders beside the manifests; mirrored
 # into the committed store so the rendered demos travel with the subjects. `.yaml`
 # is a demo's own row-file -- BOTH manifests (also .yaml) are excluded by name.
-_DEMO_SUFFIXES: tuple[str, ...] = (".mid", ".note", ".pdf", ".yaml")
+DEMO_SUFFIXES: tuple[str, ...] = (".mid", ".note", ".pdf", ".yaml")
 _SWEEP_COUNT_KEYS: tuple[str, ...] = (
     "pairs_collected", "invertible_all_three", "with_stretto",
     "prize_count", "listed_in_manifest",
@@ -117,7 +117,7 @@ def _is_demo(path: Path) -> bool:
     the provenance stamp themselves (both would otherwise match a demo suffix)."""
     if path.name in (PRIZES_MANIFEST, PROVENANCE_NAME):
         return False
-    return any(path.name.endswith(sfx) for sfx in _DEMO_SUFFIXES)
+    return any(path.name.endswith(sfx) for sfx in DEMO_SUFFIXES)
 
 
 def _copy_demos(*, src_dir: Path, dest: Path) -> int:

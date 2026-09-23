@@ -27,8 +27,8 @@ here is hand-authored. A subject is key/mode-free invertible double counterpoint
 + the canonical key (C or Am) + the sweep seed + its rank `NN` (its position in the ranking). A
 compose names the row it drew in the `.trace` (`L1 Subject`) and the `.brief` (`drawn_subject`),
 and `--subject <stem>` pins any row. A name does not promise demo files: only the prizes and the
-top `--demos` are rendered, and `tools\dcp_render_entry.py --stem` renders any other row on
-demand.
+top `--demos` are rendered, and `tools\dcp_render_entry.py --stem <stem>` renders any named row on
+demand (`--prizes N` / `--ranked N` the first N rows of either span).
 
 **Which composer built a frame** (2026-09-15). The manifest header, and `provenance.json` after
 promotion, carry `subject_source`: `{product: complex, archetype: …, rhythm_source: …, head_rhythms: …}` —
@@ -343,12 +343,26 @@ of the frame folder(s).
 .venv\Scripts\python.exe tools\dcp_promote_subjects.py --src output\subjects_dcp
 ```
 
-### Re-render one row — `tools\dcp_render_entry.py`
+### Re-render rows — `tools\dcp_render_entry.py`
 
 Every manifest row is a lossless render source (pitch levels + skeleton + frame header), so any
-row rebuilds its demo family without re-solving:
+row rebuilds its demo family without re-solving. The tool takes the rows a finalized manifest
+names (`--stem <stem>`, repeatable, kept under that name) and/or the first N rows of the
+`prizes:` span (`--prizes N`) and of the `subjects:` span (`--ranked N`, named by position), and
+writes them under `<manifest dir>\renders` unless `--out` names another folder:
 ```
-.venv\Scripts\python.exe tools\dcp_render_entry.py data\counterpoint\subjects\4-4_1bar_bar_2v\subject_prizes.yaml --stem prize_C_1000_00
+.venv\Scripts\python.exe tools\dcp_render_entry.py data\counterpoint\subjects\4-4_1bar_bar_2v\subject_prizes.yaml --stem prize_Am_15_193 --out d:\downloads\serenda\renders
+```
+
+**After a change to the demo renderer** (`midi\subject_demo.py`) the committed demos here are the
+OLD renderer's until the frame is next re-swept. `--committed` refreshes them in place, one frame
+per call and alone: it re-renders every row whose demo is committed beside the manifest, and
+replaces a demo family only where a SOUNDING file (`.mid`, `.note`, or the `.yaml` row-file)
+moved. The `.pdf` is never the trigger -- Ghostscript stamps every engraving with its date and a
+fresh ID, so it never matches -- and so a change to the engraving ALONE
+(`output\subject_demo_pdf.py`) is not refreshed by it: re-promote the frame for that.
+```
+.venv\Scripts\python.exe tools\dcp_render_entry.py data\counterpoint\subjects\4-4_1bar_bar_2v\subject_prizes.yaml --committed
 ```
 
 ### Re-rank a committed frame — `tools\dcp_rerank_manifest.py`

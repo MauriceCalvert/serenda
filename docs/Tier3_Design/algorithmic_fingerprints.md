@@ -1708,12 +1708,38 @@ duetto's and sinfonia's length draw (its series answered by §5.1 item 8), and *
   while a composed piece would sound its companion tail over the overhang, which fails. It is not in the
   new frame. His second, `prize_Am_15_00`, survives as `prize_Am_15_193` with another countersubject.
   So an old demo can show a stretto the composer could not play clean, and the ranking leans old for
-  that reason. **Owed (W7 §7):** the demo renders `counterpoint.stretto_tail.lead_line`, so a ranking
-  hears what composing plays.
-- **Still owed (W7):** option 2 (the rung per length); the duetto/sinfonia length draw (§5.1 item 8
-  answers the series); *Owed next* (2) and (3); whether the invention's CLOSE owes a stretto (§5.1 item
-  7: 51 line-frame prizes now certify one); the imported library under `data/counterpoint/imported/`
-  was certified 2026-09-20 and is not re-certified by a frame sweep.
+  that reason. **Built (W7 §7, 2026-09-23):** the demo's direct and mirror stretto LEADER plays
+  `counterpoint.stretto_tail.lead_line` (`midi.subject_demo._stretto_leader`), so a ranking hears what
+  composing plays -- `prize_Am_15_193`'s direct stretto leader at 1/2 now sounds for 3/2, its
+  statement and then A4 B4 A4 G♯4 of cs1's tail, where the bare statement stopped at 1 (and the
+  section's seat, which reads the whole line, puts that leader an octave lower: it opens on E4, an
+  octave above its follower's E3, where it opened two octaves above). The triple demo keeps the bare statement, because the
+  sinfonia composes through the weave, whose stretto carries no tail. The committed library is
+  refreshed in place (`tools\dcp_render_entry.py --committed`): exactly the 2-voice rows with a
+  stretto moved -- 465 demos across the 1-bar, 1-bar line and 2-bar frames -- and nothing else did.
+  **Blind Bob on two refreshed demos (2026-09-23) -- the renderer passes, the MATERIAL does not.**
+  `prize_Am_15_193`'s direct stretto, tail included, is FIT (*"goes straight on into the tail of the
+  countersubject ... no gap and no collision"*). Every refusal is of the certified material, which the
+  bare-statement demo had hidden. (1) The MIRROR stretto fails in both demos, in its tail: a ninth
+  approached and left by leap at beat 3.5 over the tail's held A2 (`prize_Am_15_193` @3/8, q = 0.64),
+  and in `prize_C_11_00` @15/16 a B2 held for 11/16 under C5 minor ninths. The certifier costs any
+  weak-beat dissonance as "passing" (`subject_dcp_stretto._check_verdict`; only the tritone is
+  fatal) and never asks how it is approached or left. (2) `prize_C_11_00`, the 2-bar frame's top
+  prize, is refused in 7 of 9 sections from its own pairing: in its second bar NEITHER voice
+  strikes beat 1 or 3, and what sounds across both is a fourth (E5 over a B2 held for a bar), which
+  every exchange then inverts into a fifth (@15), a seventh (@10) or a ninth (@12). The pair's
+  solver judges strong CELLS, held notes included (`counterpoint.law_dissonance`), so why it admits
+  this fourth is NOT yet traced; the stretto certifier would not see it at all, its check points
+  being attack onsets only (`subject_checker_voices.find_common_offsets`). (3) `prize_Am_15_193`'s exchanges at the 10th and 12th are
+  refused too (an unprepared seventh struck on the downbeat; delayed parallel octaves). These are
+  W7 §4's criteria question, now with ear evidence rather than a tally: see *Still owed* below.
+- **Still owed (W7):** the faults Bob named on the refreshed demos (above: the held strong-beat
+  fourth the pair solver admits for a reason not yet traced, the stretto certifier's onset-only
+  check points, and the weak-beat dissonance it admits without asking how it is approached or
+  left) -- a change to the legal set, so a re-sweep of every frame and a re-ranking by Bob; option 2 (the rung per length); the duetto/sinfonia length draw (§5.1 item 8
+  answers the series); *Owed next* (2) and (3); the imported library under
+  `data/counterpoint/imported/` was certified 2026-09-20 and is not re-certified by a frame sweep.
+  (Whether the invention's CLOSE owes a stretto is DECIDED, no -- §5.1 item 7.)
 
 ### W8 — The weave sounds the plan  *(the sinfonia's arm; #0411)*
 

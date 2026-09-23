@@ -1,18 +1,20 @@
 """Tests for the default subject DEMONSTRATION renderer (midi.subject_demo).
 
 build_demo must lay out one section per capability the pair carries (subject / CS /
-upright / an EXCHANGE per certified interval / a direct stretto per viable offset /
-the inverted subject), render every note in the accidental-free canonical key of the
-pair's mode -- its naturals, plus in MINOR the melodic raise theory.leading_tone warrants
-on degrees 6 and 7 and nothing else -- and seat each section for tessitura.
+upright / an EXCHANGE per certified interval / a direct and a mirror stretto per certified
+offset, the leader playing its composed line into cs1's tail / the inverted subject),
+render every note in the accidental-free canonical key of the pair's mode -- its naturals,
+plus in MINOR the melodic raise theory.leading_tone warrants on degrees 6 and 7 and nothing
+else -- and seat each section for tessitura.
 """
 import dataclasses
 from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, SubjectZones
+from common.note_event import NoteEvent
 from common.testing.dto_builders import a_brief
-from midi.subject_demo import build_demo, canonical_key
-from midi.subject_demo_seat import seat_section
+from midi.subject_demo import DemoTimeline, build_demo, canonical_key
+from midi.subject_demo_seat import FOLLOW_CHANNEL, LEAD_CHANNEL, seat_section
 
 _WHITE: frozenset[int] = frozenset({0, 2, 4, 5, 7, 9, 11})
 # F# and G#: the raised submediant and leading tone of the canonical A minor -- the ONLY
@@ -156,6 +158,77 @@ def check_seat_section_splits_a_duet_across_the_staves() -> None:
            (Fraction(0), Fraction(1, 4), 48, 1, 50)]   # channel 1 lower
     clef, _shift = seat_section(raw)
     assert clef == {0: "treble", 1: "bass"}, clef
+
+
+# A countersubject with a QUARTER note on [5/8, 7/8): a 1/4 delay cuts cs1 at 3/4, through that
+# note, so the leader's continuation opens on it TRUNCATED to an eighth (the slice is taken in
+# time); a 1/2 delay cuts at 1/2, on a boundary, and the tail opens on a whole eighth.
+_TAIL_CS_DEGREES: list[int] = [3, 4, 5, 4, 3, 2, 3]
+_TAIL_CS_DURATIONS: list[Fraction] = [Fraction(1, 8)] * 5 + [Fraction(1, 4), Fraction(1, 8)]
+_TAIL_CS_LEVELS: list[int] = [0, 1, 2, 1, 0, -1, 0]
+_DIRECT_DELAY: Fraction = Fraction(1, 4)
+_MIRROR_DELAY: Fraction = Fraction(1, 2)
+# The widest join into the companion line, a fourth, in semitones (counterpoint.stretto_tail).
+_FOURTH_SEMITONES: int = 5
+
+
+def _stretto_pair() -> GeneratedSubjectPair:
+    """*_pair* with the countersubject above and a certified direct AND mirror stretto."""
+    return dataclasses.replace(
+        _pair(), cs1_degrees=_TAIL_CS_DEGREES, cs1_durations=_TAIL_CS_DURATIONS,
+        cs1_pitch_levels=_TAIL_CS_LEVELS,
+        stretto_offsets=((_DIRECT_DELAY, 0.75, 0.8),),
+        inversion_stretto_offsets=((_MIRROR_DELAY, 0.5, 0.8),))
+
+
+def _section_channel(tl: DemoTimeline, label: str,
+                     channel: int) -> tuple[Fraction, list[NoteEvent]]:
+    """(section start, the section's events on *channel* in onset order) for the one section
+    whose label contains *label*."""
+    starts: list[Fraction] = [pos for pos, _lab in tl.markers] + [tl.pos]
+    hits: list[int] = [i for i, (_pos, lab) in enumerate(tl.markers) if label in lab]
+    assert len(hits) == 1, (label, tl.markers)
+    lo, hi = starts[hits[0]], starts[hits[0] + 1]
+    return lo, sorted((e for e in tl.events if lo <= e.onset < hi and e.channel == channel),
+                      key=lambda e: e.onset)
+
+
+def _expected_tail(delay: Fraction) -> tuple[list[Fraction], int]:
+    """cs1's last *delay* of time, walked back from its end: (durations, notes in it)."""
+    out: list[Fraction] = []
+    left: Fraction = delay
+    for dur in reversed(_TAIL_CS_DURATIONS):
+        if left <= 0:
+            break
+        out.insert(0, min(dur, left))
+        left -= dur
+    return out, len(out)
+
+
+def check_a_stretto_leader_plays_its_statement_then_cs1s_tail() -> None:
+    """Both stretto sections' LEADER plays the composed lead line (W7 spec section 7): the whole
+    subject, then cs1's tail over the follower's overhang -- so it sounds for span + delay, the
+    window the certifier judged. The tail's rhythm is cs1's last `delay` (its first note cut in
+    time), its pitches are cs1's own notes moved by whole octaves, and it joins the subject by at
+    most a fourth. Must-reject: the bare-subject leader, which stops at the subject's span."""
+    pair = _stretto_pair()
+    tl = build_demo(pair, a_brief(seed=0))
+    span: Fraction = sum(pair.subject_durations, Fraction(0))
+    _cs_lo, cs_solo = _section_channel(tl, "2. Countersubject", FOLLOW_CHANNEL)
+    for label, delay in (("Direct stretto", _DIRECT_DELAY), ("Mirror stretto", _MIRROR_DELAY)):
+        lo, lead = _section_channel(tl, label, LEAD_CHANNEL)
+        sounding: Fraction = sum((e.duration for e in lead), Fraction(0))
+        assert sounding > span, (label, sounding, span)            # the bare statement fails here
+        assert sounding == span + delay, (label, sounding, span, delay)
+        assert lead[-1].onset + lead[-1].duration - lo == span + delay, label   # no gap
+        n: int = len(pair.subject_degrees)
+        assert [e.duration for e in lead[:n]] == list(pair.subject_durations), label
+        tail_durs, k = _expected_tail(delay)
+        tail = lead[n:]
+        assert [e.duration for e in tail] == tail_durs, (label, [e.duration for e in tail])
+        moved: set[int] = {t.pitch - c.pitch for t, c in zip(tail, cs_solo[-k:])}
+        assert len(moved) == 1 and next(iter(moved)) % 12 == 0, (label, moved)
+        assert abs(tail[0].pitch - lead[n - 1].pitch) <= _FOURTH_SEMITONES, label
 
 
 def check_seat_section_breaks_a_median_tie_without_dropping_a_voice() -> None:
