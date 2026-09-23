@@ -1370,8 +1370,10 @@ musical opinion, ask Bob; make sensible decisions yourself"), on Bob's refusal a
      NOT built here.
   2. **W2: no build past the far point.** The only tightening is the far-point pile. The
      peroration's octave stretto a quaver apart sits in the low register, *"bar 1 again with an
-     echo underneath"*. That is ruling (a)'s question, and register.
+     echo underneath"*. That is ruling (a)'s question, and register. [Ruled 2026-09-23: the stretto
+     stays at the peroration and its register is fixed (§5.1 item 15).]
   3. **W3: the arrival inversion at bar 8 is buried** (*"goes by unnoticed"*). W3 is parked.
+     [Unparked 2026-09-23 by §5.1 items 17 and 18.]
 
   Sinfonia C/1000 (piece M): bars 8-13 *"run on a treadmill"*, the middle keys *"plateau"*, and there
   are only two real cadences. The first is the weave's saturation (W8, #0411), the second W3. The
@@ -1387,9 +1389,10 @@ musical opinion, ask Bob; make sensible decisions yourself"), on Bob's refusal a
 ### W2 — The peak is a build: the full certified set, each combination once, in order  *(F2)*
 
 **Goal.** "Why *here*?" answered: for every imitative genre, every certified device × certified
-offset is exhibited once along a rising build, the tightest as the far-point pile, then a release,
-then the return — the standing 2026-08-23 ruling ("every certified combination … each offset") kept,
-and the same combination never repeated.
+offset is exhibited once along a rising build to the far-point pile, then a release, then the return
+and the peroration, which takes the tightest self stretto in a register that is not buried low
+(ruling (a), §5.1 item 15) — the standing 2026-08-23 ruling ("every certified combination … each
+offset") kept, and the same combination never repeated.
 
 **Mechanism.** An **exhibition ledger** on the plan (the `DeviceSchedule` carrier the duetto threads;
 the invention and sinfonia get the same carrier with their own certified sets): the combinations in
@@ -1533,7 +1536,8 @@ so §5.1 item 2 does not count it here.
   tightest certified stretto go to the far point (charter) or the peroration (spec)? (b) may
   `_FIRST_AREA_FRACTION` / `_TONIC_RETURN_FRACTION` become the slice's measured station shares --
   key-planner work every model reads? One measurement is owed before ruling on odd-offset piles: Bach's
-  stretto offsets on the beat against off it.
+  stretto offsets on the beat against off it. [2026-09-23: both RULED. (a) the peroration, with its
+  register fixed (§5.1 item 15); (b) taken under delegation and landed (§4 W1 LS10, §5.1 item 16).]
 
 ### W3 — Arrivals that land  *(F3)*
 
@@ -1631,7 +1635,8 @@ redefine approach as the incoming key's shared pre-dominant then V/incoming -- d
 corpus measurement (#0439: Bach ends an interior seam's approach on V of the incoming key in 8 of 57).
 (2) **The woven sinfonia**: stamp no first halves there (approach and dwell -> light) until W8 §5 lets
 the weave draw against the grid -- costs the one credit, removes the bar-23 class. The W3 prelude arm,
-`MIN_SEVENTH_SPAN` and W3(d) (the close) are untouched by this outcome.
+`MIN_SEVENTH_SPAN` and W3(d) (the close) are untouched by this outcome. [2026-09-23: both RULED as
+recommended -- (1) ALLOW, (2) light until W8 §5 (§5.1 items 17, 18). W3 resumes on `s/w3-seams`.]
 
 ### W4 — Beat-level octaves get one predicate, a tier, and their own wiring  *(F4)*
 
@@ -2228,7 +2233,8 @@ each as recommended:
    item owns (subject, register, episodes, #0411) do not count against it. That pass also discharges
    W6's prerequisite "the ear has heard S2". The operator's 2026-09-19/20/22 hearings are NOT taken
    as the gate (the 09-20 Scarborough piece is the degenerate all-ground shape and never exercised W1).
-   [2026-09-23: RUN, and **FAILED** on both pieces -- §4 W2's "Gate read" below.]
+   [2026-09-23: RUN, and **FAILED** on both pieces -- §4 W2's "Gate read" below. Re-read with the
+   layout settle and ruling (b) (§4 W1 LS10): FAILED again, on other faults. NOT MET.]
 3. **W7's six-frame re-sweep runs NOW**, not after W4. If W4 later moves the solver's legal set, a
    second sweep is accepted; its ear cost is paid only if prizes move.
 4. **Bob ranks the W7 demos** (the 2026-09-21 delegation), across inventions and duetti; the operator
@@ -2282,6 +2288,30 @@ Also ruled the same day and already on `master`: E011's ear exception (`4680697a
 #0411's leading-tone question. The rulings above that touch open findings (#0496 items 6 and 13,
 #0414 items 12 and 13, #0411) are recorded HERE; a parallel drain session was working those findings
 when they were given, so it carries them into the findings.
+
+**RULED 2026-09-23 — the questions the gate reads and W3's outcome left open** (operator, answering
+AskUserQuestion in the W7 lane's session; relayed to the W1/W6 lane, which records them here). Each
+item continues this section's numbering so it can be cited as *§5.1 item n*.
+
+15. **Ruling (a): the tightest self stretto stays at the PERORATION** — the spec's placement
+    (`fingerprints_w2_devices.md` §3 step 4; `exhibition_ledger._add_self_strettos` as built) — **with
+    its register fixed so it is not buried low.** Bob heard it on duetto G/1 as *"bar 1 again with an
+    echo underneath"* (§4 W1 LS10, item 2). W2's ledger is otherwise unchanged; the charter's W2 goal
+    line is amended to match. The register fix is owed work, designed before code and gated by Bob.
+16. **Ruling (b) was TAKEN ON THE OPERATOR'S BEHALF.** The journey's first area and tonic return sit
+    at the slice's measured station shares. This was decided under the unattended delegation of
+    2026-09-22/23 (*"if you need musical opinion, ask Bob; make sensible decisions yourself"*), on
+    Bob's refusal of the settle's proportion, and LANDED in `ba4d788e6` (§4 W1 LS10). It is recorded
+    here as delegated, not as his word, and he may overrule it.
+17. **W3 Q1 (L010): ALLOW.** An interior seam's approach may declare, in its FIRST half, the raises of
+    the chord it moves into — the incoming key's leading tone, not only its own tonicised degree's —
+    at `harmonic_planner_resolve.py`'s `raised` line. Bob's credited sinfonia bar 17 moving under it
+    is accepted.
+18. **W3 Q2: the woven sinfonia GOES LIGHT.** No approach or dwell first half is stamped on a woven
+    surface until W8 §5 lets the weave draw against the grid. The bar-17 credit goes with the bar-23
+    class.
+19. **The imported library is LEFT AS IS.** `data/counterpoint/imported/` (certified 2026-09-20) is
+    not re-certified by a frame re-sweep (§4 W7, *Still owed*).
 
 ---
 
@@ -2494,10 +2524,10 @@ slug; master's #0485 is a mix finding and the integrator renumbers).
 |---|---|---|
 | S1 | Step 0 | **DONE** (`b5c6baace`, 2026-09-19). Seven tools under `tools/` (slice as an argument), eight shared modules under `src/analysis/` and `src/theory/`, their outputs committed under `data/mined/<slice>/` with provenance, and items 1–8 and 10 written into §3 with their populations and caveats. The pile / link / stretch definition is the subject-relative one; the entry population is `exact` by the hand-check, with `all` always written beside it. Items 9 and 11 stay with W7 and W5. Every number is PROVISIONAL until the corpus freeze, and §9 records the five claims the measurements refuted. [2026-09-22: re-mined on the 2026-09-21 corpus (#0523); item 9 answered by W7, item 11 measured and CLOSED (§5.1 item 11, §3.9); the freeze is granted and the numbers stay PROVISIONAL only until the last rebuild and the S1 re-run (§5.1 item 10).] |
 | S2 | W1 + W2 | **BUILT, on `master` 2026-09-19** (`d757106fb`, S2b `68437bdce`); gate NOT met (§5.1 item 2). Settled first: the fixed-point conditioning of `walk_schedule` and the journey reconciliation (a design, new); the entry-cause law and its data shape; the exhibition ledger's shape on `DeviceSchedule`; the retirement list (the constant, the three clocks, the interleave) and what replaces each in the same commit; predictions per matrix cell derived from Step 0 item 7. |
-| S3 | W3 | **NOT BUILT**; the imitative arm builds now, the prelude arm after S1.0 (§5.1 item 1). Settle first: the grade table per genre from Step 0 item 4; which proto carries the approach in duple metres under B3; the annotation labels; the misattribution fix. |
+| S3 | W3 | **IMITATIVE ARM BUILT 2026-09-23 and PARKED on `s/w3-seams`** (§4 W3 Outcome); unparked by §5.1 items 17-18, resumes there. [Was: **NOT BUILT**.] The imitative arm builds now, the prelude arm after S1.0 (§5.1 item 1). Settle first: the grade table per genre from Step 0 item 4; which proto carries the approach in duple metres under B3; the annotation labels; the misattribution fix. |
 | S4 | W4 | **IMITATIVE ARM BUILT** 2026-09-23 (`s/w4-octaves`; settled first in §4 W4 "Settled design" and §9's S4 table, R1–R10; status and gate in §4 W4); the prelude arm after S1.0 (§5.1 item 1). [Was: **NOT BUILT**.] Settle first: the predicate's signature (beat length per metre class); the bill per call site (10 note-list sites, 9 four-pitch sites left untouched per `fingerprints_w4_octaves.md` §1, the CP-SAT law); the cost term; the kind and tier entries; authored must-reject fixtures. |
 | S5 | W7 | **PARTLY BUILT**: option 1 (`6093bbd7f`); the re-sweep runs NOW, after the certifier fix, and Bob ranks the demos (§5.1 items 3–5). Settle first: Step 0 item 9's gate numbers → the criteria decision; the rung declaration per frame; the length draw through `brief_resolver_subject_length`; the blind ranking of demos. |
-| S6 | W6 | **NOT BUILT** (two sub-parts absorbed, §4 W6). Settle first, after W7: the source choice by device; the suspension-chain episode carrier's design; the follower-transform reading from Step 0 item 6. |
+| S6 | W6 | **§3, §3.3, §3.4 LANDED 2026-09-23** (`5a4b16bb2`, `cdd66453d`, `ac2dca4a3`: a same-key sequence panel steps per bar, its halves follow the model's roots, a same-key link closes on V; `fingerprints_w6_episodes.md` §3.1-§3.4); the link's texture is next. [Was: **NOT BUILT** (two sub-parts absorbed, §4 W6).] Settle first, after W7: the source choice by device; the suspension-chain episode carrier's design; the follower-transform reading from Step 0 item 6. |
 | — | W5, W8 | #0466's and #0411's own sessions, this doc as their brief. **W5 CLOSED** by #0521's direction ruling (`wontfix`, 2026-09-21), with residue (§4 W5); **W8 PARTLY BUILT**, #0411 open (§4 W8). |
 
 **The two parallel campaigns, and where they touch this one.**
