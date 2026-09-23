@@ -8793,14 +8793,14 @@ rows:
   lead_role: soprano
   solo: false
   seat_source: walk_dp
-  planned_fig_root: 69
-  fig_root: 69
+  planned_fig_root: 81
+  fig_root: 81
   fig_root_matches_plan: true
   target: 45
   unfiltered_seat: 45
   head_seat: 45
-  gap_head: 24
-  gap_widest: 36
+  gap_head: 36
+  gap_widest: 48
   any_clear: true
   class: kept
 - genre: prelude
@@ -8813,14 +8813,14 @@ rows:
   lead_role: bass
   solo: false
   seat_source: walk_dp
-  planned_fig_root: 43
-  fig_root: 43
+  planned_fig_root: 55
+  fig_root: 55
   fig_root_matches_plan: true
   target: 79
   unfiltered_seat: 79
   head_seat: 79
-  gap_head: 36
-  gap_widest: 36
+  gap_head: 24
+  gap_widest: 24
   any_clear: true
   class: kept
 - genre: prelude
@@ -8873,14 +8873,14 @@ rows:
   lead_role: bass
   solo: false
   seat_source: walk_dp
-  planned_fig_root: 43
-  fig_root: 43
+  planned_fig_root: 55
+  fig_root: 55
   fig_root_matches_plan: true
   target: 79
   unfiltered_seat: 79
   head_seat: 79
-  gap_head: 36
-  gap_widest: 36
+  gap_head: 24
+  gap_widest: 24
   any_clear: true
   class: kept
 - genre: prelude
@@ -8933,14 +8933,14 @@ rows:
   lead_role: bass
   solo: false
   seat_source: walk_dp
-  planned_fig_root: 38
-  fig_root: 38
+  planned_fig_root: 50
+  fig_root: 50
   fig_root_matches_plan: true
   target: 74
   unfiltered_seat: 74
   head_seat: 74
-  gap_head: 36
-  gap_widest: 48
+  gap_head: 24
+  gap_widest: 36
   any_clear: true
   class: kept
 - genre: prelude
@@ -9013,14 +9013,14 @@ rows:
   lead_role: bass
   solo: false
   seat_source: walk_dp
-  planned_fig_root: 58
-  fig_root: 58
+  planned_fig_root: 46
+  fig_root: 46
   fig_root_matches_plan: true
   target: 70
   unfiltered_seat: 70
   head_seat: 70
-  gap_head: 12
-  gap_widest: 24
+  gap_head: 24
+  gap_widest: 36
   any_clear: true
   class: kept
 - genre: prelude
@@ -9053,14 +9053,14 @@ rows:
   lead_role: bass
   solo: false
   seat_source: walk_dp
-  planned_fig_root: 58
-  fig_root: 58
+  planned_fig_root: 46
+  fig_root: 46
   fig_root_matches_plan: true
   target: 70
   unfiltered_seat: 70
   head_seat: 70
-  gap_head: 12
-  gap_widest: 24
+  gap_head: 24
+  gap_widest: 36
   any_clear: true
   class: kept
 - genre: prelude
@@ -9113,14 +9113,14 @@ rows:
   lead_role: soprano
   solo: false
   seat_source: walk_dp
-  planned_fig_root: 60
-  fig_root: 60
+  planned_fig_root: 72
+  fig_root: 72
   fig_root_matches_plan: true
   target: 48
   unfiltered_seat: 48
   head_seat: 48
-  gap_head: 12
-  gap_widest: 24
+  gap_head: 24
+  gap_widest: 36
   any_clear: true
   class: kept
 - genre: prelude
@@ -9153,14 +9153,14 @@ rows:
   lead_role: soprano
   solo: false
   seat_source: walk_dp
-  planned_fig_root: 67
-  fig_root: 67
+  planned_fig_root: 79
+  fig_root: 79
   fig_root_matches_plan: true
   target: 55
   unfiltered_seat: 55
   head_seat: 55
-  gap_head: 12
-  gap_widest: 36
+  gap_head: 24
+  gap_widest: 48
   any_clear: true
   class: kept
 - genre: prelude
@@ -9213,14 +9213,14 @@ rows:
   lead_role: soprano
   solo: false
   seat_source: walk_dp
-  planned_fig_root: 58
-  fig_root: 58
+  planned_fig_root: 70
+  fig_root: 70
   fig_root_matches_plan: true
   target: 46
   unfiltered_seat: 46
   head_seat: 46
-  gap_head: 12
-  gap_widest: 24
+  gap_head: 24
+  gap_widest: 36
   any_clear: true
   class: kept
 - genre: prelude
@@ -9233,14 +9233,14 @@ rows:
   lead_role: soprano
   solo: false
   seat_source: walk_dp
-  planned_fig_root: 60
-  fig_root: 60
+  planned_fig_root: 72
+  fig_root: 72
   fig_root_matches_plan: true
   target: 48
   unfiltered_seat: 48
   head_seat: 48
-  gap_head: 12
-  gap_widest: 24
+  gap_head: 24
+  gap_widest: 36
   any_clear: true
   class: kept
 - genre: prelude
@@ -27073,14 +27073,14 @@ rows:
   lead_role: soprano
   solo: false
   seat_source: legacy
-  planned_fig_root: 60
-  fig_root: 60
+  planned_fig_root: 72
+  fig_root: 72
   fig_root_matches_plan: true
   target: 52
   unfiltered_seat: 48
   head_seat: 48
-  gap_head: 12
-  gap_widest: 24
+  gap_head: 24
+  gap_widest: 36
   any_clear: true
   class: kept
 - genre: prelude_arch
@@ -27193,14 +27193,14 @@ rows:
   lead_role: bass
   solo: false
   seat_source: legacy
-  planned_fig_root: 43
-  fig_root: 43
+  planned_fig_root: 55
+  fig_root: 55
   fig_root_matches_plan: true
   target: 76
   unfiltered_seat: 67
   head_seat: 67
-  gap_head: 24
-  gap_widest: 36
+  gap_head: 12
+  gap_widest: 24
   any_clear: true
   class: kept
 - genre: prelude_arch
@@ -27273,14 +27273,14 @@ rows:
   lead_role: soprano
   solo: false
   seat_source: legacy
-  planned_fig_root: 62
-  fig_root: 62
+  planned_fig_root: 74
+  fig_root: 74
   fig_root_matches_plan: true
   target: 52
   unfiltered_seat: 50
   head_seat: 50
-  gap_head: 12
-  gap_widest: 24
+  gap_head: 24
+  gap_widest: 36
   any_clear: true
   class: kept
 - genre: prelude_arch
@@ -27293,14 +27293,14 @@ rows:
   lead_role: bass
   solo: false
   seat_source: legacy
-  planned_fig_root: 43
-  fig_root: 43
+  planned_fig_root: 55
+  fig_root: 55
   fig_root_matches_plan: true
   target: 76
   unfiltered_seat: 67
   head_seat: 67
-  gap_head: 24
-  gap_widest: 36
+  gap_head: 12
+  gap_widest: 24
   any_clear: true
   class: kept
 - genre: prelude_arch
@@ -27373,14 +27373,14 @@ rows:
   lead_role: soprano
   solo: false
   seat_source: legacy
-  planned_fig_root: 62
-  fig_root: 62
+  planned_fig_root: 74
+  fig_root: 74
   fig_root_matches_plan: true
   target: 52
   unfiltered_seat: 50
   head_seat: 50
-  gap_head: 12
-  gap_widest: 24
+  gap_head: 24
+  gap_widest: 36
   any_clear: true
   class: kept
 - genre: prelude_arch
@@ -27453,14 +27453,14 @@ rows:
   lead_role: bass
   solo: false
   seat_source: legacy
-  planned_fig_root: 45
-  fig_root: 45
+  planned_fig_root: 57
+  fig_root: 57
   fig_root_matches_plan: true
   target: 76
   unfiltered_seat: 69
   head_seat: 69
-  gap_head: 24
-  gap_widest: 36
+  gap_head: 12
+  gap_widest: 24
   any_clear: true
   class: kept
 - genre: prelude_arch
@@ -27473,14 +27473,14 @@ rows:
   lead_role: soprano
   solo: false
   seat_source: legacy
-  planned_fig_root: 62
-  fig_root: 62
+  planned_fig_root: 74
+  fig_root: 74
   fig_root_matches_plan: true
   target: 52
   unfiltered_seat: 50
   head_seat: 50
-  gap_head: 12
-  gap_widest: 24
+  gap_head: 24
+  gap_widest: 36
   any_clear: true
   class: kept
 - genre: prelude_arch
@@ -27553,14 +27553,14 @@ rows:
   lead_role: bass
   solo: false
   seat_source: legacy
-  planned_fig_root: 45
-  fig_root: 45
+  planned_fig_root: 57
+  fig_root: 57
   fig_root_matches_plan: true
   target: 76
   unfiltered_seat: 69
   head_seat: 69
-  gap_head: 24
-  gap_widest: 36
+  gap_head: 12
+  gap_widest: 24
   any_clear: true
   class: kept
 - genre: prelude_arch
@@ -27593,14 +27593,14 @@ rows:
   lead_role: bass
   solo: false
   seat_source: legacy
-  planned_fig_root: 43
-  fig_root: 43
+  planned_fig_root: 55
+  fig_root: 55
   fig_root_matches_plan: true
   target: 76
   unfiltered_seat: 67
   head_seat: 67
-  gap_head: 24
-  gap_widest: 36
+  gap_head: 12
+  gap_widest: 24
   any_clear: true
   class: kept
 - genre: prelude_arch
@@ -27653,14 +27653,14 @@ rows:
   lead_role: soprano
   solo: false
   seat_source: legacy
-  planned_fig_root: 60
-  fig_root: 60
+  planned_fig_root: 72
+  fig_root: 72
   fig_root_matches_plan: true
   target: 52
   unfiltered_seat: 48
   head_seat: 48
-  gap_head: 12
-  gap_widest: 24
+  gap_head: 24
+  gap_widest: 36
   any_clear: true
   class: kept
 - genre: prelude_arch
@@ -27773,14 +27773,14 @@ rows:
   lead_role: bass
   solo: false
   seat_source: legacy
-  planned_fig_root: 43
-  fig_root: 43
+  planned_fig_root: 55
+  fig_root: 55
   fig_root_matches_plan: true
   target: 76
   unfiltered_seat: 67
   head_seat: 67
-  gap_head: 24
-  gap_widest: 36
+  gap_head: 12
+  gap_widest: 24
   any_clear: true
   class: kept
 - genre: prelude_arch
@@ -27853,14 +27853,14 @@ rows:
   lead_role: soprano
   solo: false
   seat_source: legacy
-  planned_fig_root: 62
-  fig_root: 62
+  planned_fig_root: 74
+  fig_root: 74
   fig_root_matches_plan: true
   target: 52
   unfiltered_seat: 50
   head_seat: 50
-  gap_head: 12
-  gap_widest: 24
+  gap_head: 24
+  gap_widest: 36
   any_clear: true
   class: kept
 - genre: prelude_arch
@@ -27873,14 +27873,14 @@ rows:
   lead_role: bass
   solo: false
   seat_source: legacy
-  planned_fig_root: 43
-  fig_root: 43
+  planned_fig_root: 55
+  fig_root: 55
   fig_root_matches_plan: true
   target: 76
   unfiltered_seat: 67
   head_seat: 67
-  gap_head: 24
-  gap_widest: 36
+  gap_head: 12
+  gap_widest: 24
   any_clear: true
   class: kept
 - genre: prelude_arch
@@ -27953,14 +27953,14 @@ rows:
   lead_role: soprano
   solo: false
   seat_source: legacy
-  planned_fig_root: 62
-  fig_root: 62
+  planned_fig_root: 74
+  fig_root: 74
   fig_root_matches_plan: true
   target: 52
   unfiltered_seat: 50
   head_seat: 50
-  gap_head: 12
-  gap_widest: 24
+  gap_head: 24
+  gap_widest: 36
   any_clear: true
   class: kept
 - genre: prelude_arch
@@ -28033,14 +28033,14 @@ rows:
   lead_role: bass
   solo: false
   seat_source: legacy
-  planned_fig_root: 45
-  fig_root: 45
+  planned_fig_root: 57
+  fig_root: 57
   fig_root_matches_plan: true
   target: 76
   unfiltered_seat: 69
   head_seat: 69
-  gap_head: 24
-  gap_widest: 36
+  gap_head: 12
+  gap_widest: 24
   any_clear: true
   class: kept
 - genre: prelude_arch
@@ -28053,14 +28053,14 @@ rows:
   lead_role: soprano
   solo: false
   seat_source: legacy
-  planned_fig_root: 62
-  fig_root: 62
+  planned_fig_root: 74
+  fig_root: 74
   fig_root_matches_plan: true
   target: 52
   unfiltered_seat: 50
   head_seat: 50
-  gap_head: 12
-  gap_widest: 24
+  gap_head: 24
+  gap_widest: 36
   any_clear: true
   class: kept
 - genre: prelude_arch
@@ -28133,14 +28133,14 @@ rows:
   lead_role: bass
   solo: false
   seat_source: legacy
-  planned_fig_root: 45
-  fig_root: 45
+  planned_fig_root: 57
+  fig_root: 57
   fig_root_matches_plan: true
   target: 76
   unfiltered_seat: 69
   head_seat: 69
-  gap_head: 24
-  gap_widest: 36
+  gap_head: 12
+  gap_widest: 24
   any_clear: true
   class: kept
 - genre: prelude_arch
@@ -28233,14 +28233,14 @@ rows:
   lead_role: bass
   solo: false
   seat_source: legacy
-  planned_fig_root: 45
-  fig_root: 45
+  planned_fig_root: 57
+  fig_root: 57
   fig_root_matches_plan: true
   target: 76
   unfiltered_seat: 69
   head_seat: 69
-  gap_head: 24
-  gap_widest: 36
+  gap_head: 12
+  gap_widest: 24
   any_clear: true
   class: kept
 - genre: prelude_arch
@@ -28273,14 +28273,14 @@ rows:
   lead_role: bass
   solo: false
   seat_source: legacy
-  planned_fig_root: 43
-  fig_root: 43
+  planned_fig_root: 55
+  fig_root: 55
   fig_root_matches_plan: true
   target: 76
   unfiltered_seat: 67
   head_seat: 67
-  gap_head: 24
-  gap_widest: 36
+  gap_head: 12
+  gap_widest: 24
   any_clear: true
   class: kept
 - genre: prelude_arch

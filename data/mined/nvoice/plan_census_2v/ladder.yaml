@@ -73,8 +73,8 @@ summary:
       - 1024
       refusal_sites:
         src/planner/development_draw.py:111: 4
-      entry_plans: 15
-      entry_violations_total: 76
+      entry_plans: 17
+      entry_violations_total: 86
       fired_seeds: []
       rung_firings: 0
       cleared_at_rung: {}
@@ -672,7 +672,7 @@ rows:
   regime: legacy
   stage_reached: done
   refusal: null
-  entry_violations: 9
+  entry_violations: 8
   rungs: []
   gate: report_only
 - genre: invention
@@ -692,7 +692,7 @@ rows:
   regime: legacy
   stage_reached: done
   refusal: null
-  entry_violations: 5
+  entry_violations: 3
   rungs: []
   gate: report_only
 - genre: invention
@@ -712,7 +712,7 @@ rows:
   regime: legacy
   stage_reached: done
   refusal: null
-  entry_violations: 8
+  entry_violations: 4
   rungs: []
   gate: report_only
 - genre: invention
@@ -722,7 +722,7 @@ rows:
   regime: legacy
   stage_reached: done
   refusal: null
-  entry_violations: 2
+  entry_violations: 6
   rungs: []
   gate: report_only
 - genre: invention
@@ -732,7 +732,7 @@ rows:
   regime: legacy
   stage_reached: done
   refusal: null
-  entry_violations: 6
+  entry_violations: 12
   rungs: []
   gate: report_only
 - genre: invention
@@ -742,7 +742,7 @@ rows:
   regime: legacy
   stage_reached: done
   refusal: null
-  entry_violations: 6
+  entry_violations: 1
   rungs: []
   gate: report_only
 - genre: invention
@@ -752,7 +752,7 @@ rows:
   regime: legacy
   stage_reached: done
   refusal: null
-  entry_violations: 0
+  entry_violations: 2
   rungs: []
   gate: report_only
 - genre: invention
@@ -762,7 +762,7 @@ rows:
   regime: legacy
   stage_reached: done
   refusal: null
-  entry_violations: 6
+  entry_violations: 15
   rungs: []
   gate: report_only
 - genre: invention
@@ -792,7 +792,7 @@ rows:
   regime: legacy
   stage_reached: done
   refusal: null
-  entry_violations: 3
+  entry_violations: 5
   rungs: []
   gate: report_only
 - genre: invention
@@ -802,7 +802,7 @@ rows:
   regime: legacy
   stage_reached: done
   refusal: null
-  entry_violations: 0
+  entry_violations: 2
   rungs: []
   gate: report_only
 - genre: invention
@@ -832,7 +832,7 @@ rows:
   regime: legacy
   stage_reached: done
   refusal: null
-  entry_violations: 5
+  entry_violations: 7
   rungs: []
   gate: report_only
 - genre: invention
@@ -884,7 +884,7 @@ rows:
   regime: legacy
   stage_reached: done
   refusal: null
-  entry_violations: 9
+  entry_violations: 5
   rungs: []
   gate: report_only
 - genre: invention
@@ -894,7 +894,7 @@ rows:
   regime: legacy
   stage_reached: done
   refusal: null
-  entry_violations: 3
+  entry_violations: 2
   rungs: []
   gate: report_only
 - genre: invention

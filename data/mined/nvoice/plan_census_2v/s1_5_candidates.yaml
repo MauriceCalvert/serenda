@@ -20,7 +20,7 @@ summary:
         toccata_prelude: 1
     s1_5a_causes:
       block_seam: 31
-      cell: 73
+      cell: 72
       develop: 159
       family: 45
       key_seam: 79
@@ -336,7 +336,6 @@ rows:
   fig_voice: 0
   cause:
   - key_seam
-  - cell
   suspension_span: false
   from_key_prev: D#
   from_key: Bb

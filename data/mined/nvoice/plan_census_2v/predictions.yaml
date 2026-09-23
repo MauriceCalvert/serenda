@@ -33,6 +33,8 @@ rows:
     - 3
     - 4
     - 5
+    - 8
+    - 23
     relaxed_on_approved: []
     verdict: clear
 - kind: band
