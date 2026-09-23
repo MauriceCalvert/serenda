@@ -10,13 +10,15 @@ against an F6 ceiling with nothing able to bring it down -- dropping an octave w
 its bass under the keyboard's bottom F, so the renderer's ceiling safety was blocked and the
 piece carried 12 `range` errors (E010: not fit for audition).
 
-Two readings, because the renderer seats two ways:
+Two readings, because the renderer seats two ways -- which one is the final's own line-source row's
+seat convention (`RetrievedFinal.line_source`, `cadence_line_sources`, S1.0 C16), never its line count at
+the call:
 
-* a TWO-voice draw is the outer FRAME (#0394) and takes ONE shared shift, so its legal seats are
-  the multiples of 12 in the INTERSECTION of the per-line windows -- which can be empty even
-  when each line alone would fit;
-* a THREE-or-more-voice draw carries the true voices and seats each into its own compass
-  independently, so each line has its own window and the gesture is seatable when none is empty.
+* the LANDING FRAME (a two-voice draw, #0394) takes ONE shared shift, so its legal seats are the
+  multiples of 12 in the INTERSECTION of the per-line windows -- which can be empty even when each
+  line alone would fit;
+* the ACTUATOR VOICES (a three- or four-voice draw) carry the true voices and seat each into its own
+  compass independently, so each line has its own window and the gesture is seatable when none is empty.
 
 The compass here is the one the CHECKER gates on (`Scoring.voice_compass()`, which unions a
 keyboard's two hands into the one body they share), never the narrower per-hand band. That is

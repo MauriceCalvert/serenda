@@ -84,12 +84,15 @@ from functools import lru_cache
 from pathlib import Path
 
 from common.constants import (
+    CLOSE_ROW_LANDING_FRAME,
+    CLOSE_SEAT_SHARED,
     CADENCE_BACH_FINALS_PATH,
     CADENCE_RETRIEVAL_MAX_SOPRANO_RANGE_SEMITONES,
     CADENCE_RETRIEVAL_MIN_DISTINCTNESS,
 )
 from common.constants_duration import LEGAL_GRID
 from common.domain import RetrievedFinal
+from cadence.cadence_line_sources import line_source, row_source
 from cadence.finals_geometry import landing_voice_lines, pair_distinctness
 from cadence.final_seat import is_seatable
 from cadence.finals_surface import closes_a_matching_body, keeps_running
@@ -303,21 +306,22 @@ def draw_retrieved_final(
     have put its bass under the keyboard. `tonic_pc` and `compasses` (top to bottom, the compass the
     CHECKER gates on) are what make that decidable here, where another final can still be walked to,
     rather than at the render where it cannot."""
-    from cadence.cadence_line_sources import draw_row_final, line_source  # function-level: breaks the import cycle
+    from cadence.cadence_line_walks import draw_row_final  # function-level: breaks the import cycle
     return draw_row_final(source=line_source(voice_count=voice_count), mode=mode, metre=metre, subdivision=subdivision,
                       variant=variant, voice_count=voice_count, tonic_pc=tonic_pc, compasses=compasses)
 
 
 def seatable_in(
-    *, final: RetrievedFinal, tonic_pc: int, compasses: tuple[tuple[int, int], ...], shared: bool,
+    *, final: RetrievedFinal, tonic_pc: int, compasses: tuple[tuple[int, int], ...],
 ) -> bool:
     """Whether this final has a legal whole-octave seat in a piece whose tonic is ``tonic_pc``
-    (#0481). The key delta is the draw's own: a final is transposed by pitch class, so WHICH key
-    the piece is in decides where the gesture lands and therefore whether it fits at all."""
+    (#0481), by its own row's seat convention (`RetrievedFinal.line_source`, S1.0 C16). The key delta
+    is the draw's own: a final is transposed by pitch class, so WHICH key the piece is in decides
+    where the gesture lands and therefore whether it fits at all."""
     return is_seatable(
         lines=final.lines,
         delta_pc=(tonic_pc - final.source_tonic_pc) % 12,  # lawcheck: L028 pc minus pc, mod 12 = the transposing pc delta
-        compasses=compasses, shared=shared)
+        compasses=compasses, shared=row_source(row=final.line_source).seat == CLOSE_SEAT_SHARED)
 
 
 def draw_outer_frame(
@@ -330,7 +334,7 @@ def draw_outer_frame(
     drawn: RetrievedFinal | None = next(
         (f for f in outer_frame_finals(
             mode=mode, metre=metre, subdivision=subdivision, variant=variant)
-         if seatable_in(final=f, tonic_pc=tonic_pc, compasses=compasses, shared=True)), None)
+         if seatable_in(final=f, tonic_pc=tonic_pc, compasses=compasses)), None)
     assert drawn is not None, (
         f"no appropriate, STAMPABLE, FIT, LANDING two-voice Bach final for mode={mode} "
         f"metre={metre[0]}/{metre[1]} at a running {subdivision} surface: none closes a body in that "
@@ -375,7 +379,7 @@ def outer_frame_finals(
                 and _no_unwarranted_chromatic(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"])
                 and _lands(lines, metre=metre, subdivision=subdivision, bars=cand["bars"])
                 and keeps_running(lines, subdivision=subdivision)):
-            yield RetrievedFinal(
-                bwv=cand["bwv"], source_tonic_pc=cand["tonic_pc"], bars=cand["bars"], lines=lines)
+            yield RetrievedFinal(bwv=cand["bwv"], source_tonic_pc=cand["tonic_pc"], bars=cand["bars"], lines=lines,
+                                 line_source=CLOSE_ROW_LANDING_FRAME)
 
 

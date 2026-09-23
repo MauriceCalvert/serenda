@@ -5,9 +5,10 @@
 # gesture, re-walked above the body's floor); three or more take the ACTUATOR VOICES (the per-actuator
 # voices of a final with at least that many, each seated in its own compass). A row carries only the
 # flags a consumer reads -- the seat convention and the body-floor walk; the walk itself is bound to the
-# row id in code (cadence/cadence_line_sources.py), which refuses a row id it has no walk for and a walk
-# no row names. Loaded and gated there: exact keys, no duplicate key, counts a run from 2, flags in their
-# enums.
+# row id in code (cadence/cadence_line_walks.py, which refuses at import a registry that is not exactly the
+# known rows, common.constants.CLOSE_ROWS). Loaded and gated by cadence/cadence_line_sources.py: exact keys,
+# the known rows, no duplicate key, counts a run from 2 reaching every row, each row only the line counts its
+# walk can yield, flags in their enums. A drawn final carries its row (RetrievedFinal.line_source, S1.0 C16).
 rows:
   landing_frame:
     seat: shared          # one whole-octave shift moves the frame as one body (#0481)

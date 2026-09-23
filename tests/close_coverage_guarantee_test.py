@@ -113,8 +113,10 @@ def check_every_offered_metre_closes(genre_file: Path) -> None:
                     assert final.retrieved is not None, (genre_file.stem, affect_name, mode, metre)
                     # #0481: the drawn final must be SEATABLE in those compasses, which is what
                     # `draw_final_cadence` filtered for -- restated here so the guarantee covers
-                    # the seat and not only the existence of a final.
+                    # the seat and not only the existence of a final. The seat convention is the
+                    # final's own row's (`RetrievedFinal.line_source`, S1.0 C16), not the genre's
+                    # voice count.
                     assert seatable_in(
                         final=final.retrieved, tonic_pc=key_tonic_pc(key=key),
-                        compasses=compasses, shared=genre.voice_count == 2), (
+                        compasses=compasses), (
                         genre_file.stem, affect_name, key, metre, seed, compasses)

@@ -22,7 +22,7 @@ import nvoice_corpus as nc  # noqa: E402
 import nvoice_finals_census as census  # noqa: E402
 from cadence.cadence_gesture_render import _octave_shift  # noqa: E402
 from cadence.cadence_retrieval import _library  # noqa: E402
-from common.constants import INSTRUMENTS_DIR  # noqa: E402
+from common.constants import CLOSE_ROW_ACTUATOR_VOICES, CLOSE_ROW_LANDING_FRAME, INSTRUMENTS_DIR  # noqa: E402
 from common.domain import RetrievedFinal  # noqa: E402
 
 Q = Fraction(1, 4)
@@ -37,7 +37,8 @@ def _line(*notes: tuple[Fraction, Fraction, int]) -> tuple[tuple[Fraction, Fract
 
 
 def _final(*lines: tuple[tuple[Fraction, Fraction, int], ...], tonic: int = 0, bwv: str = "1") -> RetrievedFinal:
-    return RetrievedFinal(bwv=bwv, source_tonic_pc=tonic, bars=2, lines=tuple(lines))
+    return RetrievedFinal(bwv=bwv, source_tonic_pc=tonic, bars=2, lines=tuple(lines),
+                          line_source=CLOSE_ROW_LANDING_FRAME if len(lines) == 2 else CLOSE_ROW_ACTUATOR_VOICES)
 
 
 TWO_LINE_FIXTURES = (
@@ -436,7 +437,6 @@ def check_key_closable_is_the_draw_s_walk_under_its_own_seat_predicate() -> None
         seats = _compasses(cell.voices)[census.COMPASS_R14]
         assert any(census.key_closable(cell, t, seats) for t in census.HOME_TONICS), cell.label
         assert not any(census.key_closable(cell, t, narrow) for t in census.HOME_TONICS), cell.label
-    assert census.seat_is_shared(2) and not census.seat_is_shared(3) and not census.seat_is_shared(4)
 
 
 def check_a_key_with_no_seatable_final_is_a_key_refusal_and_is_never_drawn(monkeypatch: pytest.MonkeyPatch) -> None:

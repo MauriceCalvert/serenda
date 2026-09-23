@@ -16,7 +16,8 @@ draw stays, as the guard for a caller that bypasses the resolver.
 from fractions import Fraction
 from functools import lru_cache
 
-from cadence.cadence_line_sources import line_source, walk_finals
+from cadence.cadence_line_sources import line_source
+from cadence.cadence_line_walks import walk_finals
 
 _MODES: frozenset[str] = frozenset({"major", "minor"})
 

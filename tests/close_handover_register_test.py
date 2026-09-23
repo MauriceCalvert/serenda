@@ -14,6 +14,7 @@ from fractions import Fraction
 import pytest
 
 from cadence.cadence_gesture_render import _octave_shift, render_retrieved
+from common.constants import CLOSE_ROW_LANDING_FRAME
 from common.domain import CadenceSpec, RetrievedFinal
 from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand, RegisterFrame,
                                     RegisterScript)
@@ -27,7 +28,7 @@ _Q: Fraction = Fraction(1, 4)
 def _retrieved(*, hi_midi: int, lo_midi: int) -> RetrievedFinal:
     """A one-note-per-voice retrieved final in C (source tonic pc 0): the two outer lines."""
     return RetrievedFinal(
-        bwv="test", source_tonic_pc=0, bars=1,
+        bwv="test", source_tonic_pc=0, bars=1, line_source=CLOSE_ROW_LANDING_FRAME,
         lines=(((Fraction(0), _Q, hi_midi),), ((Fraction(0), _Q, lo_midi),)))
 
 
@@ -148,7 +149,7 @@ def _peaking(*, peak: int, resolve_hi: int, lo_midi: int) -> RetrievedFinal:
     """A retrieved final whose soprano CLIMBS above where it resolves -- the shape the gather
     centring cannot see, because it aims the resolving sonority and never looks at the peak."""
     return RetrievedFinal(
-        bwv="test", source_tonic_pc=0, bars=1,
+        bwv="test", source_tonic_pc=0, bars=1, line_source=CLOSE_ROW_LANDING_FRAME,
         lines=(((Fraction(0), _Q, peak), (_Q, _Q, resolve_hi)),
                ((Fraction(0), _Q, lo_midi), (_Q, _Q, lo_midi))))
 

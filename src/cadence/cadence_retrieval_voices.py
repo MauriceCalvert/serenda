@@ -18,6 +18,7 @@ from fractions import Fraction
 from functools import lru_cache
 
 from common.constants import (
+    CLOSE_ROW_ACTUATOR_VOICES,
     CADENCE_RETRIEVAL_MAX_SOPRANO_RANGE_SEMITONES,
     CADENCE_RETRIEVAL_MIN_DISTINCTNESS,
 )
@@ -166,7 +167,7 @@ def draw_voices(
                          voice_count=voice_count)
 
     def _seatable(final: RetrievedFinal) -> bool:
-        return seatable_in(final=final, tonic_pc=tonic_pc, compasses=compasses, shared=False)
+        return seatable_in(final=final, tonic_pc=tonic_pc, compasses=compasses)
 
     drawn: RetrievedFinal | None = (
         next(filter(_seatable, voice_finals(**request, require_third=True)), None)
@@ -216,5 +217,5 @@ def voice_finals(
                 and keeps_running(lines, subdivision=subdivision)
                 and (not require_third
                      or _sounds_a_third(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"]))):
-            yield RetrievedFinal(
-                bwv=cand["bwv"], source_tonic_pc=cand["tonic_pc"], bars=cand["bars"], lines=lines)
+            yield RetrievedFinal(bwv=cand["bwv"], source_tonic_pc=cand["tonic_pc"], bars=cand["bars"], lines=lines,
+                                 line_source=CLOSE_ROW_ACTUATOR_VOICES)

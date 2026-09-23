@@ -131,7 +131,9 @@ import register_frame_ranks_load as rank_frame_load
 from nvoice_code_state import REPO, code_state
 from analysis.io.paths import mined_dir
 from brief.brief_resolver_metre import metre_palette
-from cadence import cadence_line_sources as line_sources
+from cadence.cadence_line_sources import line_source
+from cadence.cadence_line_walks import walk_finals as row_walk_finals
+from common.constants import CLOSE_ROW_LANDING_FRAME
 from cadence.cadence_retrieval import _library, _outer_frame_pool, _voices_frac, draw_retrieved_final, seatable_in
 from cadence.cadence_retrieval_voices import _voice_pool
 from cadence.final_coverage import final_drawable
@@ -428,7 +430,7 @@ class CellDraws:
 
 def pool_size(cell: Cell) -> int:
     """The cell's appropriate pool, by its close's line-source row (S1.0 C15)."""
-    if line_sources.line_source(voice_count=cell.voices).row == line_sources.ROW_LANDING_FRAME:
+    if line_source(voice_count=cell.voices).row == CLOSE_ROW_LANDING_FRAME:
         return len(_outer_frame_pool(mode=cell.mode, metre=cell.metre, subdivision=SUBDIVISION))
     return len(_voice_pool(mode=cell.mode, metre=cell.metre, subdivision=SUBDIVISION, voice_count=cell.voices))
 
@@ -450,21 +452,13 @@ def match_entry(final: RetrievedFinal, library: Sequence[Mapping[str, Any]], cel
 Compasses = tuple[tuple[int, int], ...]
 
 
-def seat_is_shared(voices: int) -> bool:
-    """The draw's OWN seat convention (#0481), its close's line-source row's (S1.0 C15): the landing frame
-    moves as one body, so its lines take ONE whole-octave shift (`cadence_retrieval.draw_outer_frame` passes
-    shared=True); the actuator voices seat each line alone (`cadence_retrieval_voices.draw_voices` passes
-    shared=False)."""
-    return line_sources.line_source(voice_count=voices).seat == line_sources.SEAT_SHARED
-
-
 def walk_finals(cell: Cell) -> Iterator[RetrievedFinal]:
     """The draw's own walk from variant 0, composed the way `final_coverage.final_drawable` composes it. At N
     voices it is the require_third=False tier: every require_third=True final is also in it, so it holds a
     seatable final exactly when `draw_voices` finds one in either tier. The walk visits the whole pool from any
     start, so variant 0 decides it for every seed."""
-    return line_sources.walk_finals(source=line_sources.line_source(voice_count=cell.voices), mode=cell.mode,
-                                    metre=cell.metre, subdivision=SUBDIVISION, variant=0, voice_count=cell.voices)
+    return row_walk_finals(source=line_source(voice_count=cell.voices), mode=cell.mode, metre=cell.metre,
+                           subdivision=SUBDIVISION, variant=0, voice_count=cell.voices)
 
 
 def draw_compasses(voices: int) -> Compasses:
@@ -478,10 +472,10 @@ def draw_compasses(voices: int) -> Compasses:
 
 def key_closable(cell: Cell, tonic: int, compasses: Compasses) -> bool:
     """Whether production's draw can close this cell in this key and these compasses: its own walk filtered by
-    its own seat predicate (`cadence_retrieval.seatable_in`). False is a KEY REFUSAL -- the draw would assert
-    and the piece would refuse -- so the census records it and never draws there."""
-    shared = seat_is_shared(cell.voices)
-    return any(seatable_in(final=f, tonic_pc=tonic, compasses=compasses, shared=shared) for f in walk_finals(cell))
+    its own seat predicate (`cadence_retrieval.seatable_in`, which seats each final by its own row's convention,
+    S1.0 C16). False is a KEY REFUSAL -- the draw would assert and the piece would refuse -- so the census records
+    it and never draws there."""
+    return any(seatable_in(final=f, tonic_pc=tonic, compasses=compasses) for f in walk_finals(cell))
 
 
 def census_cell(cell: Cell, library: Sequence[Mapping[str, Any]],

@@ -47,6 +47,15 @@ CADENCE_BACH_FINALS_PATH: Path = _ROOT / "data" / "cadences" / "bach_finals.json
 # Which walk draws a close of N lines, and the two flags its consumers read (prelude_voices.md S4.9,
 # S1.0 C15): loaded and gated by cadence.cadence_line_sources.
 CADENCE_LINE_SOURCES_PATH: Path = _ROOT / "data" / "cadences" / "line_sources.yaml"
+# The close line-source rows (S1.0 C15/C16): the ids a retrieved final is tagged with (`RetrievedFinal.
+# line_source`), and the seat conventions a row names -- one whole-octave shift for the gesture, or each
+# line in its own compass.
+CLOSE_ROW_LANDING_FRAME: str = "landing_frame"
+CLOSE_ROW_ACTUATOR_VOICES: str = "actuator_voices"
+CLOSE_ROWS: tuple[str, ...] = (CLOSE_ROW_LANDING_FRAME, CLOSE_ROW_ACTUATOR_VOICES)
+CLOSE_MIN_LINES: int = 2     # a close is at least a bass and a soprano -- the landing frame's two voices
+CLOSE_SEAT_SHARED: str = "shared"
+CLOSE_SEAT_PER_LINE: str = "per_line"
 
 # A drawn final must be a genuine two-line clausula, not an outer slice of a
 # thicker texture that happens to coincide: at least this fraction of its frames

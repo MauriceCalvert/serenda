@@ -20,6 +20,8 @@ from fractions import Fraction
 
 from cadence.final_seat import (floored_compasses, line_seat_shifts, nearest_seat,
                                 shared_seat_shifts)
+from common.constants import CLOSE_ROW_LANDING_FRAME, CLOSE_SEAT_SHARED
+from cadence.cadence_line_sources import LineSource, row_source
 from common.domain import CadenceSpec, Note, RetrievedFinal, Scoring
 from common import voice_layout
 from theory.harmony import MAJOR_SCALE_ST, MINOR_SCALE_ST, parse_key
@@ -118,8 +120,8 @@ def _seat_to_compass(pitches: list[int], lo: int, hi: int, seat: tuple[int, ...]
         shift -= 12
     assert seat, (
         f"no whole-octave shift places this retrieved line inside its voice's compass "
-        f"[{lo}, {hi}] -- the N-voice draw filters every line for one (`is_seatable(shared=False)`, "
-        f"#0481), so reaching here with none means the draw and the render disagree about the "
+        f"[{lo}, {hi}] -- the N-voice draw filters every line for one (`seatable_in` by its row's per-line "
+        f"seat, #0481), so reaching here with none means the draw and the render disagree about the "
         f"compass or the key delta; fix that, never seat the line out of range"
     )
     return nearest_seat(ideal=shift, shifts=seat)
@@ -191,10 +193,12 @@ def render_retrieved(
     # close). A three-or-more-voice draw carries the true VOICES with Bach's own durations and RESTS,
     # so it is stamped verbatim (clamped to the bar): a voice that resolved early and rests before
     # the barline stays silent, rather than being sustained through the close.
-    is_two_voice_frame: bool = len(retrieved.lines) == 2
-    # The SHARED seat clamp belongs to the two-voice frame alone, because only the frame moves as one
-    # body -- an N-voice draw seats each voice independently in `_render_voice_line` and never reads
-    # this shift. Computing the shared window anyway asked for a placement legal for every line AT
+    source: LineSource = row_source(row=retrieved.line_source)   # the final's row (S1.0 C16): its flags, read as the draw reads them
+    shared: bool = source.seat == CLOSE_SEAT_SHARED
+    # The SHARED seat clamp belongs to a row whose seat is shared -- the landing frame alone, because only
+    # the frame moves as one body; its floored window to a row with the floor walk (the row's own flags, as
+    # the draw's `seatable_in` and `refloor_final` read them, S1.0 C16) -- an N-voice draw seats each voice
+    # independently in `_render_voice_line` and never reads this shift. Computing the shared window anyway asked for a placement legal for every line AT
     # ONCE, which an N-voice gesture need not have and the draw never required of it; sinfonia C/1003
     # and C/1008 aborted on exactly that.
     #
@@ -204,8 +208,9 @@ def render_retrieved(
     # is not a musical bound at all, and against it the close was seated under everything the piece
     # had sounded. The per-hand `sounding_*` values above stay the MUSICAL seat.
     seat_window: tuple[tuple[int, int], ...] = floored_compasses(
-        compasses=voice_layout.body_compasses(scoring=scoring), body_floor=spec.body_floor)
-    assert not is_two_voice_frame or shared_seat_shifts(
+        compasses=voice_layout.body_compasses(scoring=scoring),
+        body_floor=spec.body_floor if source.floor_walk else None)
+    assert not shared or shared_seat_shifts(
         lines=retrieved.lines, delta_pc=delta_pc, compasses=seat_window), (
         f"no whole-octave seat puts this retrieved final ({retrieved.bwv}) inside the register "
         f"the body held: floored window {seat_window} from a planned body floor of "
@@ -216,7 +221,7 @@ def render_retrieved(
     shift: int = _octave_shift(
         retrieved=retrieved, delta_pc=delta_pc, bass_floor=bass_floor, top_floor=top_floor,
         top_target=top_target, bass_target=bass_target, top_ceiling=top_ceiling,
-        compasses=seat_window if is_two_voice_frame else None)
+        compasses=seat_window if shared else None)
     transpose: int = delta_pc + shift
 
     bl: Fraction = bar_length(metre=metre)
@@ -228,7 +233,8 @@ def render_retrieved(
     for line, voice in zip(retrieved.lines, layout.present):
         notes.extend(_render_voice_line(
             line=line, voice=voice, delta_pc=delta_pc, whole_transpose=transpose,
-            is_two_voice_frame=is_two_voice_frame, scoring=scoring, start_offset=start_offset,
+            is_two_voice_frame=retrieved.line_source == CLOSE_ROW_LANDING_FRAME, scoring=scoring,
+            start_offset=start_offset,
             end_offset=end_offset, root_pc=root_pc, scale=scale, local_key=spec.local_key,
             body_compass=body[voice]))
     notes.sort(key=lambda n: (n.onset, n.voice))

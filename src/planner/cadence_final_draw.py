@@ -21,7 +21,8 @@ from pathlib import Path
 
 from cadence.cadence_grammar import load_final_family, load_weight_model, templates_for_metre
 from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
-from cadence.cadence_line_sources import SEAT_SHARED, LineSource, line_source, walk_finals
+from cadence.cadence_line_sources import LineSource, row_source
+from cadence.cadence_line_walks import walk_finals
 from cadence.cadence_retrieval import draw_retrieved_final, seatable_in
 from cadence.cadence_select import CadenceDraw, draw_final
 from common.constants import (
@@ -158,19 +159,19 @@ def refloor_final(
     -- and never squeezed in, reseated after, or lengthened: a final of another span would change a
     body already sized by this one. No such final is a refusal naming the floor.
 
-    Only a row with the body-floor walk is floored (`floored_compasses`) -- the landing frame, whose
-    lines move as one body; the actuator voices seat each line alone (`cadence_line_sources`, S1.0 C15) --
+    Only a final whose row has the body-floor walk is floored (`floored_compasses`) -- the landing
+    frame, whose lines move as one body; the actuator voices seat each line alone (the final's own
+    `line_source`, S1.0 C16) --
     and `body_floor` None (a genre with no register script) leaves the draw as it is."""
     if body_floor is None:
         return drawn
-    source: LineSource = line_source(voice_count=len(drawn.lines))
+    source: LineSource = row_source(row=drawn.line_source)
     if not source.floor_walk:
         return drawn
-    shared: bool = source.seat == SEAT_SHARED
     tonic_pc: int = key_tonic_pc(key=request.local_key)
     window: tuple[tuple[int, int], ...] = floored_compasses(
         compasses=request.compasses, body_floor=body_floor)
-    if seatable_in(final=drawn, tonic_pc=tonic_pc, compasses=window, shared=shared):
+    if seatable_in(final=drawn, tonic_pc=tonic_pc, compasses=window):
         return drawn
     assert request.running_subdivision is not None, (
         "a retrieved final reached the floor walk without a running subdivision -- only a running "
@@ -181,8 +182,8 @@ def refloor_final(
             subdivision=request.running_subdivision, variant=final_variant(seed=request.seed),
             voice_count=len(drawn.lines))
         if f.bars == drawn.bars
-        and seatable_in(final=f, tonic_pc=tonic_pc, compasses=request.compasses, shared=shared)
-        and seatable_in(final=f, tonic_pc=tonic_pc, compasses=window, shared=shared)), None)
+        and seatable_in(final=f, tonic_pc=tonic_pc, compasses=request.compasses)
+        and seatable_in(final=f, tonic_pc=tonic_pc, compasses=window)), None)
     assert walked is not None, (
         f"no {drawn.bars}-bar two-voice Bach final of this walk has a whole-octave seat above the "
         f"body's floor {body_floor} (window {window}; the drawn {drawn.bwv} had none): the body sits "

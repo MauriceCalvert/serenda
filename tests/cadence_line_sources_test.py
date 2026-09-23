@@ -14,10 +14,12 @@ import pytest
 import yaml
 
 from cadence import cadence_line_sources as ls
-from cadence.cadence_retrieval import draw_outer_frame, draw_retrieved_final
+from cadence.cadence_line_walks import walk_finals
+from cadence.cadence_retrieval import draw_outer_frame, draw_retrieved_final, outer_frame_finals, seatable_in
 from cadence.cadence_retrieval_voices import draw_voices
 from common.artefact_gates import unique_yaml
-from common.constants import CADENCE_LINE_SOURCES_PATH
+from common.constants import (CADENCE_LINE_SOURCES_PATH, CLOSE_ROW_ACTUATOR_VOICES, CLOSE_ROW_LANDING_FRAME,
+                              CLOSE_SEAT_PER_LINE, CLOSE_SEAT_SHARED)
 from common.domain import RetrievedFinal
 
 _SIXTEENTH = Fraction(1, 16)
@@ -34,22 +36,22 @@ def _raw(**changes: object) -> dict:
 
 def check_the_shipped_rows_are_heads_branches() -> None:
     """Shared seat and the floor walk for the frame ONLY -- the two flags HEAD's `voice_count == 2` branches read."""
-    frame = ls.LineSource(row=ls.ROW_LANDING_FRAME, seat=ls.SEAT_SHARED, floor_walk=True)
-    voices = ls.LineSource(row=ls.ROW_ACTUATOR_VOICES, seat=ls.SEAT_PER_LINE, floor_walk=False)
+    frame = ls.LineSource(row=CLOSE_ROW_LANDING_FRAME, seat=CLOSE_SEAT_SHARED, floor_walk=True)
+    voices = ls.LineSource(row=CLOSE_ROW_ACTUATOR_VOICES, seat=CLOSE_SEAT_PER_LINE, floor_walk=False)
     assert {n: ls.line_source(voice_count=n) for n in ls.line_counts()} == {2: frame, 3: voices, 4: voices}
     assert ls.parse_line_sources(raw=_raw(), source="good") == {2: frame, 3: voices, 4: voices}
 
 
 def check_the_yaml_and_the_registry_agree_both_ways() -> None:
-    """A row the registry has no walk for, and a walk the file names no row for, are both refused."""
+    """A row id no walk is known for, and a known row the file leaves out, are both refused."""
     extra = _raw()
     extra["rows"]["choir"] = {"seat": "per_line", "floor_walk": False}
-    with pytest.raises(AssertionError, match="the registry's walks"):
+    with pytest.raises(AssertionError, match="the known close rows"):
         ls.parse_line_sources(raw=extra, source="extra row")
     missing = _raw()
     del missing["rows"]["actuator_voices"]
     missing["by_line_count"] = {2: "landing_frame"}
-    with pytest.raises(AssertionError, match="the registry's walks"):
+    with pytest.raises(AssertionError, match="the known close rows"):
         ls.parse_line_sources(raw=missing, source="missing row")
 
 
@@ -109,3 +111,67 @@ def check_the_draw_goes_through_the_row(voice_count: int, walk: Callable[..., Re
                    compasses=((53, 89),) + ((29, 65),) * (voice_count - 1))
     extra = {} if walk is draw_outer_frame else {"voice_count": voice_count}
     assert draw_retrieved_final(voice_count=voice_count, **request) == walk(**request, **extra)
+
+
+# ---- the final carries its row (S1.0 C16) ----------------------------------------------------------------------
+
+_LINE = ((Fraction(0), Fraction(1, 4), 60),)
+
+
+@pytest.mark.parametrize("lines, row, match", [
+    (2, CLOSE_ROW_ACTUATOR_VOICES, "2 lines tagged 'actuator_voices'"),
+    (3, CLOSE_ROW_LANDING_FRAME, "3 lines tagged 'landing_frame'"),
+    (2, "choir", "not a close line-source row"),
+], ids=["two lines as actuator voices", "three lines as a landing frame", "unknown row"])
+def check_a_final_tagged_with_a_row_its_lines_cannot_come_from_is_refused(lines: int, row: str, match: str) -> None:
+    with pytest.raises(AssertionError, match=match):
+        RetrievedFinal(bwv="t", source_tonic_pc=0, bars=1, lines=(_LINE,) * lines, line_source=row)
+
+
+@pytest.mark.parametrize("voice_count", [2, 3, 4])
+def check_each_walk_stamps_its_own_row(voice_count: int) -> None:
+    source = ls.line_source(voice_count=voice_count)
+    finals = list(walk_finals(source=source, mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=0,
+                              voice_count=voice_count))
+    assert finals and {f.line_source for f in finals} == {source.row}
+    assert ls.row_source(row=source.row) == source
+
+
+def check_the_seat_reads_the_finals_row() -> None:
+    """A landing frame moves as ONE body: a compass pair in which each line fits alone but no single shift fits
+    both refuses it -- the frame's shared seat, read off its row, not off a line count at the call."""
+    final = next(outer_frame_finals(mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=0))
+    top, bottom = final.lines[0], final.lines[-1]
+    hi_lo, hi_hi = min(m for _o, _d, m in top), max(m for _o, _d, m in top)
+    lo_lo, lo_hi = min(m for _o, _d, m in bottom), max(m for _o, _d, m in bottom)
+    apart = ((hi_lo + 12, hi_hi + 12), (lo_lo, lo_hi))       # each line's own octave, one octave apart
+    assert seatable_in(final=final, tonic_pc=final.source_tonic_pc, compasses=((hi_lo, hi_hi), (lo_lo, lo_hi)))
+    assert not seatable_in(final=final, tonic_pc=final.source_tonic_pc, compasses=apart)
+
+
+def check_actuator_voices_seat_line_by_line() -> None:
+    """The per-line direction: an actuator-voices final whose lines each fit their own compass, but under no
+    single shift together, IS seatable -- each line seats alone. A seat hard-coded to the shared convention
+    refuses it."""
+    final = next(walk_finals(source=ls.line_source(voice_count=3), mode="major", metre=(4, 4), subdivision=_SIXTEENTH,
+                             variant=0, voice_count=3))
+    spans = [(min(m for _o, _d, m in line), max(m for _o, _d, m in line)) for line in final.lines]
+    apart = ((spans[0][0] + 12, spans[0][1] + 12),) + tuple(spans[1:])
+    assert seatable_in(final=final, tonic_pc=final.source_tonic_pc, compasses=apart)
+    frame = next(outer_frame_finals(mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=0))
+    frame_spans = [(min(m for _o, _d, m in line), max(m for _o, _d, m in line)) for line in frame.lines]
+    assert not seatable_in(final=frame, tonic_pc=frame.source_tonic_pc,
+                           compasses=((frame_spans[0][0] + 12, frame_spans[0][1] + 12), frame_spans[1]))
+
+
+def check_a_declared_row_no_count_reaches_is_refused() -> None:
+    raw = _raw()
+    raw["by_line_count"] = {2: "landing_frame"}
+    with pytest.raises(AssertionError, match="reaches no line count for row"):
+        ls.parse_line_sources(raw=raw, source="unmapped row")
+
+
+def check_a_row_no_file_gives_is_refused_by_id() -> None:
+    with pytest.raises(AssertionError, match="no close line-source row 'choir'"):
+        ls.row_source(row="choir")
+

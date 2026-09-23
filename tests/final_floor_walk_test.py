@@ -12,6 +12,7 @@ import pytest
 
 from cadence.cadence_retrieval import seatable_in
 from cadence.final_seat import floored_compasses
+from common.constants import CLOSE_ROW_ACTUATOR_VOICES
 from planner.cadence_final_draw import (
     FinalCadenceRequest, draw_final_cadence, key_tonic_pc, refloor_final)
 from common.constants_cadence import CADENCE_TEMPLATES_PATH
@@ -42,12 +43,12 @@ def check_a_final_the_floor_rules_out_walks_to_the_next_of_its_span() -> None:
     drawn = _drawn()
     window = floored_compasses(compasses=_COMPASSES, body_floor=43)
     tonic = key_tonic_pc(key="C")
-    assert not seatable_in(final=drawn, tonic_pc=tonic, compasses=window, shared=True), (
+    assert not seatable_in(final=drawn, tonic_pc=tonic, compasses=window), (
         "the fixture no longer reproduces C/1006's unseatable final")
     walked = refloor_final(request=_REQUEST, drawn=drawn, body_floor=43)
     assert walked.bwv != drawn.bwv and walked.bars == drawn.bars
-    assert seatable_in(final=walked, tonic_pc=tonic, compasses=window, shared=True)
-    assert seatable_in(final=walked, tonic_pc=tonic, compasses=_COMPASSES, shared=True)
+    assert seatable_in(final=walked, tonic_pc=tonic, compasses=window)
+    assert seatable_in(final=walked, tonic_pc=tonic, compasses=_COMPASSES)
 
 
 def check_a_floor_no_final_can_meet_is_refused() -> None:
@@ -57,7 +58,8 @@ def check_a_floor_no_final_can_meet_is_refused() -> None:
 
 
 def check_an_n_voice_draw_is_not_floored() -> None:
-    """Only the two-voice frame moves as one body; a three-line draw seats each voice alone."""
+    """Only the landing frame moves as one body; a three-line draw -- the actuator voices, whose row has no
+    floor walk (its own `line_source`, S1.0 C16) -- seats each voice alone and is returned as drawn."""
     drawn = _drawn()
-    three = replace(drawn, lines=(*drawn.lines, drawn.lines[-1]))
+    three = replace(drawn, lines=(*drawn.lines, drawn.lines[-1]), line_source=CLOSE_ROW_ACTUATOR_VOICES)
     assert refloor_final(request=_REQUEST, drawn=three, body_floor=82) is three

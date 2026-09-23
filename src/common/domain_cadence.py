@@ -7,6 +7,24 @@
 from dataclasses import dataclass
 from fractions import Fraction
 
+from common.constants_cadence import (CLOSE_MIN_LINES, CLOSE_ROW_ACTUATOR_VOICES, CLOSE_ROW_LANDING_FRAME,
+                                      CLOSE_ROWS)
+
+# What each row's walk can structurally yield: the landing frame is its two landing voices, the actuator
+# voices a reduction to three or more. One entry per row in CLOSE_ROWS -- a new row states its own.
+_ROW_YIELDS = {
+    CLOSE_ROW_LANDING_FRAME: lambda lines: lines == CLOSE_MIN_LINES,
+    CLOSE_ROW_ACTUATOR_VOICES: lambda lines: lines > CLOSE_MIN_LINES,
+}
+assert set(_ROW_YIELDS) == set(CLOSE_ROWS), f"row_yields states {sorted(_ROW_YIELDS)}, the close rows are {CLOSE_ROWS}"
+
+
+def row_yields(*, row: str, lines: int) -> bool:
+    """Whether the close line-source *row*'s walk can yield a final of *lines* lines (prelude_voices.md S4.9,
+    S1.0 C16): the one statement of it, read by the row file's gate and by RetrievedFinal itself."""
+    assert row in _ROW_YIELDS, f"{row!r} is not a close line-source row {CLOSE_ROWS}"
+    return _ROW_YIELDS[row](lines)
+
 
 @dataclass(frozen=True)
 class RetrievedFinal:
@@ -19,11 +37,20 @@ class RetrievedFinal:
     onset relative to the gesture start. A two-voice draw has two lines, the
     voices that land the final sonority's top and bottom (#0394); a three-voice
     draw carries an inner voice too. This replaces the stamped clausula for a
-    running final."""
+    running final. `line_source` is the close line-source row whose walk drew it (S1.0 C16): every
+    consumer that seats or floors it reads its row, never its line count."""
     bwv:            str
     source_tonic_pc: int
     bars:           int   # bars the gesture occupies (the extraction window)
     lines:          tuple[tuple[tuple[Fraction, Fraction, int], ...], ...]
+    line_source:    str   # CLOSE_ROWS: the row whose walk drew this final
+
+    def __post_init__(self) -> None:
+        assert self.line_source in CLOSE_ROWS, (
+            f"final {self.bwv}: line_source {self.line_source!r} is not a close line-source row {CLOSE_ROWS}")
+        assert row_yields(row=self.line_source, lines=len(self.lines)), (
+            f"final {self.bwv}: {len(self.lines)} lines tagged {self.line_source!r} -- the landing frame is two "
+            f"lines, the actuator voices three or more; a walk stamps its own row")
 
     @property
     def hi(self) -> tuple[tuple[Fraction, Fraction, int], ...]:

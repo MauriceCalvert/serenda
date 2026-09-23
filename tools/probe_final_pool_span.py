@@ -22,11 +22,9 @@ Mechanical only: it reports the pool, never which member the piece should draw.
 """
 # lawcheck: M008 a measurement script -- one function per statistic
 import sys
-from fractions import Fraction
 
 from cadence.cadence_retrieval import outer_frame_finals, seatable_in
 from cadence.final_seat import shared_seat_shifts
-from common import voice_layout
 from common.domain import RetrievedFinal
 from driver import ComposeResult, compose
 from planner.cadence_final_draw import FinalCadenceRequest, key_tonic_pc
@@ -61,7 +59,7 @@ def _row(*, final: RetrievedFinal, request: FinalCadenceRequest, tonic_pc: int) 
     seats = shared_seat_shifts(lines=final.lines, delta_pc=delta_pc,
                                compasses=request.compasses)
     fit: str = "SEATABLE" if seatable_in(final=final, tonic_pc=tonic_pc,
-                                         compasses=request.compasses, shared=True) else "--------"
+                                         compasses=request.compasses) else "--------"
     return (f"  BWV {final.bwv:<12} bars {final.bars}  span {_span(final=final, delta_pc=delta_pc):3}"
             f"  seats {len(seats):2} {str(sorted(seats)):<18} dip {_dip(final):3}  {fit}")
 
@@ -85,8 +83,7 @@ def main(argv: list[str]) -> int:
     for final in pool:
         print(_row(final=final, request=request, tonic_pc=tonic_pc))
     seatable = [f for f in pool
-                if seatable_in(final=f, tonic_pc=tonic_pc, compasses=request.compasses,
-                               shared=True)]
+                if seatable_in(final=f, tonic_pc=tonic_pc, compasses=request.compasses)]
     multi = [f for f in seatable
              if len(shared_seat_shifts(lines=f.lines,
                                        delta_pc=(tonic_pc - f.source_tonic_pc) % 12,  # lawcheck: L028 pc minus pc, mod 12 = the transposing pc delta

@@ -223,8 +223,7 @@ def check_the_draw_refuses_the_final_that_cannot_be_seated() -> None:
         tonic_pc, mode = parse_key(key=key)
         for final in cr.outer_frame_finals(
                 mode=mode, metre=(4, 4), subdivision=_SIXTEENTH, variant=0):
-            if not cr.seatable_in(final=final, tonic_pc=tonic_pc, compasses=compasses,
-                                  shared=True):
+            if not cr.seatable_in(final=final, tonic_pc=tonic_pc, compasses=compasses):
                 unseatable.append((key, final.bwv))
     assert unseatable, (
         "no fit two-voice final is unseatable on the keyboard in any tested key, so #0481's "
@@ -236,4 +235,4 @@ def check_the_draw_refuses_the_final_that_cannot_be_seated() -> None:
                 mode=mode, metre=(4, 4), subdivision=_SIXTEENTH, variant=variant, voice_count=2,
                 tonic_pc=tonic_pc, compasses=compasses)
             assert drawn.bwv != bwv or cr.seatable_in(
-                final=drawn, tonic_pc=tonic_pc, compasses=compasses, shared=True), (key, bwv)
+                final=drawn, tonic_pc=tonic_pc, compasses=compasses), (key, bwv)
