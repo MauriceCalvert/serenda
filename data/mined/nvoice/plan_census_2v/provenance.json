@@ -1,7 +1,7 @@
 {
  "tool": "tools/census_nvoice_plans.py",
- "run_at": "2026-09-23T18:44:43+02:00",
- "registration_sha256": "dfe6981a45714250c4c891b27d0dfec291d1eb7407ef238b77c8dca461107eae",
+ "run_at": "2026-09-23T18:54:50+02:00",
+ "registration_sha256": "d4f7e458eedc7b0175c586e9a0f35bef85e9ffd7d3bb5ee984be6e7adcda43c6",
  "population_sha256": "89eb28697f909d94f943c699672cf5b6f73428467c2b4e60c176c567a404d5fe",
  "plans": [
   {
@@ -622,7 +622,7 @@
   "device_plans_proved": 32
  },
  "code": {
-  "head": "6edbe5ae7830a0e442227ceafcda3119161bc4b9",
+  "head": "62cb645ad0799c877d93694152e847c9b8b0c469",
   "import_closure_files": 726,
   "import_closure_scan_roots": [
    "src",

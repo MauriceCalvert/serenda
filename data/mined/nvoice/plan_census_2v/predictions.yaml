@@ -34,6 +34,7 @@ rows:
     - 4
     - 5
     - 8
+    - 15
     - 23
     relaxed_on_approved: []
     verdict: clear
