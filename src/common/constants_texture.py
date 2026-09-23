@@ -74,9 +74,12 @@ SEAT_CLASS_PRINCIPAL: str = "principal"
 SEAT_CLASS_SECONDARY: str = "secondary"
 SEAT_CLASSES: frozenset[str] = frozenset({SEAT_CLASS_RUNNER, SEAT_CLASS_PRINCIPAL, SEAT_CLASS_SECONDARY})
 SEAT_MATERIAL_FIGURE: str = "figure"
+# A non-runner in a D.solo span, rendered and then dropped by the span loop (S1.0 C7 to S1.4, when a
+# solo's non-runners stop being rendered at all). Its seat is role T.
+SEAT_MATERIAL_DROPPED: str = "dropped_after_render"
 SEAT_MATERIALS: frozenset[str] = frozenset({
     SEAT_MATERIAL_FIGURE, "peer", "held", "suspension", "shadow", "leap", "pedal_holder", "line",
-    "dropped_after_render", "rest",
+    SEAT_MATERIAL_DROPPED, "rest",
 })
 
 # The PRINCIPAL companion's row per span FAMILY (prelude_voices.md S4.6; E, C2): its role, its material and

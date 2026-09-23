@@ -4,8 +4,9 @@ Two literals used to agree by accident. The device ISA hardcoded `role="soprano"
 state spin, and render seam 3b hardcoded `n.voice == 0`; because every solo span was therefore
 soprano-led, keeping voice 0 happened to keep the FIGURE. Change one without the other and the
 solo keeps the WALK instead -- an unaccompanied accompaniment. These check the pair moves
-together: the ISA seats the figure on the drawn register, and the seam reads the role rather
-than a constant.
+together: the ISA seats the figure on the drawn register, and the solo keeps the span's runner
+(the texture planner marks the other voice dropped from the span's roles, S1.0 C7) rather than a
+constant voice.
 
 The drawn register now reaches the ISA as the device's slice of the planner's owner schedule
 (planner.device_schedule_owner, prelude_voices.md S4.4), one lead role per bar. The ISA computes
@@ -52,7 +53,7 @@ def check_a_bass_led_solo_seats_the_figure_on_the_LOWER_voice() -> None:
     roles = span_roles(spec=specs[0], layout=_TWO_VOICE)
     assert roles.fig_voice == _TWO_VOICE.bass, (
         f"a bass-led solo must carry the figure on the layout's bass voice "
-        f"({_TWO_VOICE.bass}), got {roles.fig_voice} -- seam 3b keeps fig_voice, so a figure "
+        f"({_TWO_VOICE.bass}), got {roles.fig_voice} -- the solo keeps the runner (fig_voice), so a figure "
         f"left on the top voice would strand the WALK alone")
     assert roles.fig_is_upper is False
 

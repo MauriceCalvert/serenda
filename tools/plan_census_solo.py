@@ -4,10 +4,11 @@ Design: docs/Tier3_Design/prelude_voices.md sec 10 S0 item (iii); the S0 build p
 to device_schedule plans that built (a refused seed is item (ii)'s row, and no other Form draws a D.solo).
 Nothing is restated -- every column is HEAD's own function or HEAD's own render rule:
 
-  named    `device_schedule_geometry.solo_bars`, the bar set the render ASKS about. It re-walks the tiling
-           without the spine's seams, which splits a device's chunk and never moves its bars.
-  heard    the render's own rule (`realizer.span_render_loop.render_spans`): every bar of every figuration span
-           whose START bar is named keeps its figure alone. The blocks and every count read this set.
+  named    `device_schedule_geometry.solo_bars`, the rule the texture planner marks by (S1.0 C7). It re-walks the
+           tiling without the spine's seams, which splits a device's chunk and never moves its bars.
+  heard    what the render drops (`realizer.span_render_loop.render_spans`): every bar of every figuration span
+           whose planned texture marks a voice `dropped_after_render` keeps its figure alone. Since C7 the plan
+           carries the mark, so `named` against `heard` is the planner's rule against the plan. The blocks and every count read this set.
   device   the bars of the D.solo blocks the plan was BUILT with, re-derived and proved by
            `nvoice_plan_blocks.device_blocks`. `named` and `device` are each compared with `heard`, and a
            difference is RECORDED (`negative_results`), not asserted: it is a HEAD fact, which the census
@@ -114,7 +115,10 @@ def solo_row(*, plan: FormalPlan, scoring: Scoring, named: AbstractSet[int],
     """The plan's solo columns: what the render hears alone, set beside what HEAD names and built."""
     covering = {bar: f for f in plan.figurations for bar in range(f.start_bar, f.start_bar + f.bars)}
     assert len(covering) == sum(f.bars for f in plan.figurations), "plan_census_solo: figuration spans overlap"
-    heard = {bar for f in plan.figurations if f.start_bar in named
+    assert all(f.texture is not None for f in plan.figurations), (
+        "plan_census_solo: a span carries no planned texture -- every span of a spun-path Form is stamped by "
+        "planner.texture_plan, and the render's solo drop reads it")
+    heard = {bar for f in plan.figurations if f.texture is not None and f.texture.dropped_voices
              for bar in range(f.start_bar, f.start_bar + f.bars)}
     layout = from_scoring(scoring=scoring)
     return {"total_bars": plan.total_bars, "solo_drawn": bool(device), "solo_bars": len(heard),

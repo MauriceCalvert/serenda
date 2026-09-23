@@ -24,15 +24,24 @@ from common.testing.dto_builders import (  # noqa: E402
     a_brief, a_figuration_spec, a_grid, a_instrument, a_plan, a_scoring, a_slot, a_variant)
 from composition_model.device_schedule_model import DeviceScheduleModel  # noqa: E402
 from register.skeleton import octave_seats  # noqa: E402
+from register.span_frame import span_roles  # noqa: E402
+from common import voice_layout  # noqa: E402
+from common.domain_span_texture import seated_texture  # noqa: E402
 
 CELL = GestureCell(intervals=(1, 1), durations=(Fraction(1, 4),) * 3)
 RH_C_SEATS = octave_seats(1, "C", 0, 53, 89)   # C roots 60, 72, 84
 
 
-def _spec(*, register_targets: tuple[int, ...], walk_targets: tuple[int, ...] = (), lead_role: str = "soprano"):
+def _spec(*, register_targets: tuple[int, ...], walk_targets: tuple[int, ...] = (), lead_role: str = "soprano",
+          solo: bool = False):
+    """A one-bar held-support span with its planned texture, its principal marked dropped on a D.solo span."""
     variant = replace(a_variant(register_targets=register_targets), walk_targets=walk_targets)
-    return replace(a_figuration_spec(start_bar=1, bars=1, lead_role=lead_role, gait_variant=variant),
+    spec = replace(a_figuration_spec(start_bar=1, bars=1, lead_role=lead_role, gait_variant=variant),
                    spun_cell=CELL, figure_family="spun_gesture")
+    roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=a_scoring()))
+    return replace(spec, texture=seated_texture(
+        runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family="spun_gesture",
+        cause="solo" if solo else "spin", principal_dropped=solo))
 
 
 def _read(spec, *, genre: str = "prelude", seed: int = 1, grid=None, scoring=None, model=None,
@@ -165,18 +174,22 @@ def check_a_refused_plan_or_a_plan_without_spun_spans_has_no_rows() -> None:
     assert pcs.measure(_read(replace(spec, spun_cell=None))) == []
 
 
-def check_a_solo_span_is_flagged_on_a_device_schedule_plan(monkeypatch: pytest.MonkeyPatch) -> None:
-    """HEAD's drop test is the span START in `solo_bars`; off a device_schedule model nothing is solo."""
-    monkeypatch.setattr(pcs, "solo_bars", lambda *, brief, plan: {1})
-    spec = _spec(register_targets=(72,), walk_targets=(48,))
-    assert _one(_read(spec, model=DeviceScheduleModel()))["solo"] is True
-    assert _one(_read(spec))["solo"] is False
+def check_a_solo_span_is_flagged_by_its_planned_mark() -> None:
+    """The render drops what the span's texture marks (S1.0 C7), so that mark is the flag, on any Form."""
+    assert _one(_read(_spec(register_targets=(72,), walk_targets=(48,), solo=True)))["solo"] is True
+    assert _one(_read(_spec(register_targets=(72,), walk_targets=(48,))))["solo"] is False
 
 
-def check_the_summary_pools_by_seat_regime(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(pcs, "solo_bars", lambda *, brief, plan: {1})
+def check_a_span_with_no_planned_texture_is_refused() -> None:
+    spec = replace(_spec(register_targets=(72,), walk_targets=(48,)), texture=None)
+    with pytest.raises(AssertionError, match="carries no planned texture"):
+        pcs.measure(_read(spec))
+
+
+def check_the_summary_pools_by_seat_regime() -> None:
     kept = pcs.measure(_read(_spec(register_targets=(72,), walk_targets=(48,)), seed=1))
-    reoct = pcs.measure(_read(_spec(register_targets=(60,), walk_targets=(60,)), seed=2, model=DeviceScheduleModel()))
+    reoct = pcs.measure(_read(_spec(register_targets=(60,), walk_targets=(60,), solo=True), seed=2,
+                              model=DeviceScheduleModel()))
     toccata = pcs.measure(_read(_spec(register_targets=(72,), walk_targets=(48,)), genre="toccata_prelude"))
     legacy = pcs.measure(_read(_spec(register_targets=(48,), lead_role="bass"), genre="prelude_arch", seed=1000))
     summary = pcs.summarise(kept + reoct + toccata + legacy)

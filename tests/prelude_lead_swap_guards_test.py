@@ -27,7 +27,8 @@ from checker.piece_checker import is_parallel_perfect_pair
 from composition_model.device_schedule_geometry import solo_bars
 from driver import compose
 from gait.gait_walk_line import _first_legal_bass
-from realizer.span_render_loop import solo_figure_voice
+from common import voice_layout
+from register.span_frame import span_roles
 
 
 # ---------------------------------------------------------------------------
@@ -65,7 +66,7 @@ def check_no_voice_crossing_in_any_accompanied_figuration_bar() -> None:
     single unaccompanied line, so there is no vertical pair to compare. The
     exemption is drawn from the plan's own re-derivation (`solo_bars`) and is
     itself asserted -- a solo bar MUST sound EXACTLY ONE voice, and it must be
-    the FIGURE's (`solo_figure_voice`) -- so a renderer that silently lost a
+    the FIGURE's (the span's rank-role figure voice) -- so a renderer that silently lost a
     voice, or that kept the WALK and dropped the figure, cannot hide behind it.
     A non-solo bar keeps the original both-voices-sound precondition unweakened.
 
@@ -92,7 +93,7 @@ def check_no_voice_crossing_in_any_accompanied_figuration_bar() -> None:
             fg = next(f for f in r.plan.figurations
                       if f.start_bar <= bar < f.start_bar + f.bars)
             assert r.scoring is not None, "compose must surface the resolved scoring"
-            kept: int = solo_figure_voice(spec=fg, scoring=r.scoring)
+            kept: int = span_roles(spec=fg, layout=voice_layout.from_scoring(scoring=r.scoring)).fig_voice
             sounding = {0: up, 1: dn}
             assert sounding[kept] and not sounding[1 - kept], (
                 f"bar {bar} is a D.solo bar on a {fg.lead_role}-led span, so the FIGURE's "

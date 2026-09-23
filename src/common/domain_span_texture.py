@@ -3,8 +3,9 @@ genre's texture PRESET, which names the law that plans it, is `common.domain_tex
 
 `SpanTexture` is one figuration span's planned texture: each seat's role, class, material and cause, the
 principal's family and the id of its strike rule (S4.3, S4.6). At N=2 it is recorded, not read -- the
-families keep computing their rules at render (S1.0 C5), and S1.1+ read the plan -- save a pedal span's
-holder per bar, which the render reads since S1.0 C6. `seated_texture` is its one construction.
+families keep computing their rules at render (S1.0 C5), and S1.1+ read the plan -- save two reads: a
+pedal span's holder per bar (S1.0 C6) and a D.solo span's dropped voices (C7). `seated_texture` is its
+one construction.
 
 `OwnerSchedule` is the ONE statement of which register carries the running figure in every body
 bar, and why (each turn's cause), built in the planner before any span exists and read by the
@@ -26,8 +27,10 @@ from common.constants_texture import (
     SEAT_CLASS_RUNNER,
     SEAT_CLASSES,
     SEAT_MATERIALS,
+    SEAT_MATERIAL_DROPPED,
     SEAT_MATERIAL_FIGURE,
     SEAT_ROLE_RUNNER,
+    SEAT_ROLE_TACET,
     SEAT_ROLES,
 )
 
@@ -47,6 +50,9 @@ class SeatRole:
         assert self.klass in SEAT_CLASSES, f"seat {self}: class outside {sorted(SEAT_CLASSES)}"
         assert self.material in SEAT_MATERIALS, f"seat {self}: material outside {sorted(SEAT_MATERIALS)}"
         assert self.cause in OWNER_CAUSES, f"seat {self}: cause outside {sorted(OWNER_CAUSES)}"
+        assert self.material != SEAT_MATERIAL_DROPPED or self.role == SEAT_ROLE_TACET, (
+            f"seat {self}: a seat dropped after render sounds nothing the listener hears, so its role is "
+            f"{SEAT_ROLE_TACET!r}")
 
 
 @dataclass(frozen=True)
@@ -83,6 +89,10 @@ class SpanTexture:
             f"{SEAT_MATERIAL_FIGURE!r}")
         assert self.principal_family in PRINCIPAL_BY_FAMILY, (
             f"span texture family {self.principal_family!r} has no principal row in {sorted(PRINCIPAL_BY_FAMILY)}")
+        dropped: frozenset[int] = frozenset(s.voice for s in self.seats if s.material == SEAT_MATERIAL_DROPPED)
+        assert not dropped or dropped == frozenset(voices) - {runner.voice}, (
+            f"a D.solo span keeps its runner ALONE: every other seat is dropped, but the texture drops voices "
+            f"{sorted(dropped)} of {voices} with runner v{runner.voice}")
         assert self.strike_rule == PRINCIPAL_BY_FAMILY[self.principal_family][2], (
             f"span texture family {self.principal_family!r} runs strike rule "
             f"{PRINCIPAL_BY_FAMILY[self.principal_family][2]!r}, not {self.strike_rule!r}")
@@ -95,14 +105,22 @@ class SpanTexture:
     def principal(self) -> int:
         return next(s.voice for s in self.seats if s.klass == SEAT_CLASS_PRINCIPAL)
 
+    @property
+    def dropped_voices(self) -> frozenset[int]:
+        """The voices rendered and then dropped (a D.solo span's non-runners, S1.0 C7): the span loop keeps
+        every other voice's notes."""
+        return frozenset(s.voice for s in self.seats if s.material == SEAT_MATERIAL_DROPPED)
+
 
 def seated_texture(
-    *, runner_voice: int, principal_voice: int, family: str, cause: str,
+    *, runner_voice: int, principal_voice: int, family: str, cause: str, principal_dropped: bool,
     holder_by_bar: tuple[str, ...] = (), phrase_index: int | None = None, drawn_at_bar: int | None = None,
 ) -> SpanTexture:
     """A span's texture from its two seats: the runner runs the figure, the principal takes *family*'s row
     (`PRINCIPAL_BY_FAMILY`: role, material, strike rule), both under the owner *cause* of the turn the span
-    starts in. The one construction the texture planner and the chromatic probe's one-span plan share."""
+    starts in. A *principal_dropped* principal (a D.solo span's, S1.0 C7) is rendered by its family and then
+    dropped: role T, material `dropped_after_render`, the family's strike rule kept. The one construction the
+    texture planner and the chromatic probe's one-span plan share."""
     assert family in PRINCIPAL_BY_FAMILY, (
         f"figure family {family!r} has no principal row ({sorted(PRINCIPAL_BY_FAMILY)}); add it to "
         f"constants_texture.PRINCIPAL_BY_FAMILY with its strike rule")
@@ -110,7 +128,9 @@ def seated_texture(
     seats: tuple[SeatRole, ...] = (
         SeatRole(voice=runner_voice, role=SEAT_ROLE_RUNNER, klass=SEAT_CLASS_RUNNER,
                  material=SEAT_MATERIAL_FIGURE, cause=cause),
-        SeatRole(voice=principal_voice, role=role, klass=SEAT_CLASS_PRINCIPAL, material=material, cause=cause))
+        SeatRole(voice=principal_voice, role=SEAT_ROLE_TACET if principal_dropped else role,
+                 klass=SEAT_CLASS_PRINCIPAL, material=SEAT_MATERIAL_DROPPED if principal_dropped else material,
+                 cause=cause))
     return SpanTexture(seats=tuple(sorted(seats, key=lambda seat: seat.voice)), principal_family=family,
                        strike_rule=strike, holder_by_bar=holder_by_bar, phrase_index=phrase_index,
                        drawn_at_bar=drawn_at_bar)

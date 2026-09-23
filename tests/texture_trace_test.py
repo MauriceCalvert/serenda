@@ -36,6 +36,8 @@ _B: str = "bass"
 # At N=2 the owner's register IS the runner's voice: soprano runs v0 over a v1 principal, bass runs v1
 # under a v0 principal (v0 is the upper voice, L004).
 _N2_RUNNER_PRINCIPAL: dict[str, tuple[int, int]] = {_S: (0, 1), _B: (1, 0)}
+# A D.solo span's principal (S1.0 C7): rendered, then dropped.
+_DROPPED: str = "dropped_after_render"
 # The principal's material per span family (S4.6), written out by hand.
 _MATERIAL_OF_FAMILY: dict[str, str] = {
     "spun_dialogue": "peer", "spun_gesture": "held", "spun_suspension": "suspension",
@@ -272,13 +274,16 @@ def _traced_plan(genre: str, seed: int, tracer: _Recorder) -> tuple[ResolvedBrie
 
 
 def _material_runs(plan: FormalPlan, turn: OwnerTurn) -> list[tuple[int, int, str]]:
-    """The turn's bars, each given the material of the family of the one span covering it (hand table), run-
+    """The turn's bars, each given the material of the family of the one span covering it (hand table) --
+    `dropped_after_render` where the span's texture marks its principal dropped (a D.solo span, S1.0 C7) -- run-
     length encoded: (first bar, last bar, material) per maximal run of one material."""
     runs: list[tuple[int, int, str]] = []
     for bar in range(turn.start, turn.start + turn.bars):
         covering = [f for f in plan.figurations if f.start_bar <= bar < f.start_bar + f.bars]
         assert len(covering) == 1, (bar, [f.start_bar for f in covering])
-        material = _MATERIAL_OF_FAMILY[str(covering[0].figure_family)]
+        texture = covering[0].texture
+        assert texture is not None, (bar, covering[0].start_bar)
+        material = (_DROPPED if texture.dropped_voices else _MATERIAL_OF_FAMILY[str(covering[0].figure_family)])
         if runs and runs[-1][2] == material:
             runs[-1] = (runs[-1][0], bar, material)
             continue

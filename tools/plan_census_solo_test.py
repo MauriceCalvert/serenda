@@ -1,8 +1,9 @@
 """tools/plan_census_solo: census item (iii) -- solo blocks, the dropped voice's seats and the re-entry reach.
 
-No compose: plans are hand-built (dto_builders) with the walk seats `attach_register_plan` would stamp, and
-the named and device bar sets are handed in, as `measure` hands in HEAD's `solo_bars` and the proved device
-blocks. Falsifiers (E007): a solo or spun neighbour bar with no walk seat, a block that drops two voices, a
+No compose: plans are hand-built (dto_builders) with the walk seats `attach_register_plan` would stamp and the
+planned textures `plan_texture` would stamp -- a span whose START bar is named marked dropped, as the planner
+marks by the same rule (S1.0 C7) -- and the named and device bar sets are handed in, as `measure` hands in
+HEAD's `solo_bars` and the proved device blocks. A plan whose marks leave the named rule is RECORDED. Falsifiers (E007): a solo or spun neighbour bar with no walk seat, a block that drops two voices, a
 bar in no span and no cadence, overlapping spans, a bar that is not 1-based and a duplicate summary row are
 each REFUSED; a named or built solo bar the render does not drop is RECORDED, never asserted.
 """
@@ -18,10 +19,13 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plan_census_solo as solo  # noqa: E402
 from nvoice_plan_read import DONE, PlanRead  # noqa: E402
-from common.domain import FormalPlan, GestureCell  # noqa: E402
+from common.domain import FigurationSpec, FormalPlan, GestureCell  # noqa: E402
+from common.domain_span_texture import seated_texture  # noqa: E402
+from common.voice_layout import from_scoring  # noqa: E402
 from common.testing.dto_builders import (  # noqa: E402
     a_brief, a_cadence_spec, a_figuration_spec, a_plan, a_scoring, a_variant)
 from composition_model import get_model  # noqa: E402
+from register.span_frame import span_roles  # noqa: E402
 
 S, B = "soprano", "bass"
 TOP, BASS = 0, 1   # a_scoring's layout: voice 0 is the top seat, voice 1 the bass
@@ -32,16 +36,32 @@ WT = (50, 52, 55, 57, 48, 60, 62, 72, 45, 47, 0, 0)   # the walk's DP seat per b
 RUNS = ((1, 2, S, True), (3, 2, S, True), (5, 1, S, True), (6, 2, S, False), (8, 1, B, True), (9, 2, S, True))
 
 
-def _plan(runs: tuple[tuple[int, int, str, bool], ...] = RUNS, targets: tuple[int, ...] = WT) -> FormalPlan:
+def _textured(spec: FigurationSpec, *, dropped: bool) -> FigurationSpec:
+    """*spec* with the texture the planner stamps: a spun span a dialogue, an unspun one a pedal (its holders)."""
+    roles = span_roles(spec=spec, layout=from_scoring(scoring=a_scoring()))
+    pedal = spec.spun_cell is None
+    return replace(spec, texture=seated_texture(
+        runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family="pedal" if pedal else "spun_dialogue",
+        cause="solo" if dropped else "spin", principal_dropped=dropped,
+        holder_by_bar=("walk",) * spec.bars if pedal else (), phrase_index=0 if pedal else None,
+        drawn_at_bar=spec.start_bar if pedal else None))
+
+
+def _plan(runs: tuple[tuple[int, int, str, bool], ...] = RUNS, targets: tuple[int, ...] = WT,
+          marked: frozenset[int] = frozenset()) -> FormalPlan:
+    """The plan, each span whose START bar is in *marked* carrying a dropped principal."""
     variant = replace(a_variant(), walk_targets=targets)
     spans = [a_figuration_spec(start_bar=start, bars=bars, lead_role=role, gait_variant=variant)
              for start, bars, role, _spun in runs]
+    spans = [replace(f, spun_cell=CELL) if run[3] else f for f, run in zip(spans, runs)]
     return a_plan(genre="prelude", total_bars=TOTAL, entries=[], cadences=[a_cadence_spec(bar=TOTAL, bars=2)],
-                  figurations=[replace(f, spun_cell=CELL) if run[3] else f for f, run in zip(spans, runs)])
+                  figurations=[_textured(f, dropped=f.start_bar in marked) for f in spans])
 
 
 def _row(*, named: set[int], device: set[int], seed: int = 1, plan: FormalPlan | None = None) -> dict[str, object]:
-    row = solo.solo_row(plan=_plan() if plan is None else plan, scoring=a_scoring(), named=named, device=device)
+    """The row of *plan* -- by default the fixture plan marked by the *named* rule, as the planner marks it."""
+    built = _plan(marked=frozenset(named)) if plan is None else plan
+    row = solo.solo_row(plan=built, scoring=a_scoring(), named=named, device=device)
     return {"genre": "prelude", "seed": seed, "key": "C", "lead_role": S, **row}
 
 
@@ -71,7 +91,7 @@ def check_the_reach_is_null_beside_a_walk_in_the_other_voice_or_a_cadence() -> N
 
 def check_the_reach_is_null_beside_a_pedal_and_at_the_piece_start() -> None:
     runs = ((1, 2, S, True), (3, 2, S, False), (5, 2, S, True), (7, 4, S, True))
-    first, second = _row(plan=_plan(runs), named={1, 2, 5, 6}, device={1, 2, 5, 6})["blocks"]
+    first, second = _row(plan=_plan(runs, marked=frozenset({1, 2, 5, 6})), named={1, 2, 5, 6}, device={1, 2, 5, 6})["blocks"]
     assert (first["before_reason"], first["after_reason"], first["reentry_null"]) == (
         "outside_piece", "pedal", "before_outside_piece")
     assert (second["before_reason"], second["after_reason"], second["reentry_null"]) == ("pedal", None, "before_pedal")
@@ -80,14 +100,14 @@ def check_the_reach_is_null_beside_a_pedal_and_at_the_piece_start() -> None:
 
 def check_a_solo_bar_with_no_walk_seat_stamped_is_refused() -> None:
     with pytest.raises(AssertionError, match=r"bar 4 \(span at bar 3\) has no walk seat stamped"):
-        _row(plan=_plan(targets=WT[:3] + (0,) + WT[4:]), named={3, 4}, device={3, 4})
+        _row(plan=_plan(targets=WT[:3] + (0,) + WT[4:], marked=frozenset({3})), named={3, 4}, device={3, 4})
     with pytest.raises(AssertionError, match="bar 3 .*walk_targets spans 0 bars"):
-        _row(plan=_plan(targets=()), named={3, 4}, device={3, 4})
+        _row(plan=_plan(targets=(), marked=frozenset({3})), named={3, 4}, device={3, 4})
 
 
 def check_a_spun_neighbour_with_no_walk_seat_is_refused() -> None:
     with pytest.raises(AssertionError, match=r"bar 2 \(span at bar 1\) has no walk seat stamped"):
-        _row(plan=_plan(targets=(50, 0) + WT[2:]), named={3, 4}, device={3, 4})
+        _row(plan=_plan(targets=(50, 0) + WT[2:], marked=frozenset({3})), named={3, 4}, device={3, 4})
 
 
 def check_a_block_that_drops_two_voices_is_refused() -> None:
@@ -98,12 +118,26 @@ def check_a_block_that_drops_two_voices_is_refused() -> None:
 def check_a_bar_in_no_span_and_no_cadence_is_refused() -> None:
     holed = ((1, 2, S, True), (3, 2, S, True), (6, 5, S, True))
     with pytest.raises(AssertionError, match="bar 5 lies in no figuration span and no cadence"):
-        _row(plan=_plan(holed), named={3, 4}, device={3, 4})
+        _row(plan=_plan(holed, marked=frozenset({3})), named={3, 4}, device={3, 4})
 
 
 def check_overlapping_spans_are_refused() -> None:
     with pytest.raises(AssertionError, match="figuration spans overlap"):
-        _row(plan=_plan(RUNS + ((10, 1, S, True),)), named={3, 4}, device={3, 4})
+        _row(plan=_plan(RUNS + ((10, 1, S, True),), marked=frozenset({3})), named={3, 4}, device={3, 4})
+
+
+def check_a_plan_whose_marks_leave_the_named_rule_is_recorded() -> None:
+    """The plan marks the b3-4 span the rule does not name: the render drops what the plan marks, so bars 3-4 are
+    heard alone and recorded against the named rule -- never asserted."""
+    row = _row(plan=_plan(marked=frozenset({3})), named=set(), device=set())
+    assert (row["solo_bars"], row["named_off_render"], row["device_off_render"]) == (2, [3, 4], [3, 4])
+
+
+def check_a_span_with_no_planned_texture_is_refused() -> None:
+    plan = _plan()
+    bare = replace(plan, figurations=[replace(plan.figurations[0], texture=None), *plan.figurations[1:]])
+    with pytest.raises(AssertionError, match="carries no planned texture"):
+        _row(plan=bare, named=set(), device=set())
 
 
 def check_a_named_or_built_bar_the_render_does_not_drop_is_recorded() -> None:

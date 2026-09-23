@@ -19,7 +19,8 @@ Split out of device_schedule_model (M008). It is one function because the ORDER 
 5. the planned TEXTURE (planner.texture_plan, S1.0 C5): every span's seats, read off the FINAL
    spans (their families already rewritten by the contract and the V/V upgrade) and the owner
    schedule. It consumes no stream: the pedal holders it plans (S1.0 C6) are the VM's deterministic
-   Dist walk by Locus index.
+   Dist walk by Locus index. It marks each D.solo span's non-runner dropped (C7) off *solo_bars*, the
+   bars the render's own rule names (`device_schedule_geometry.solo_bars_of`).
 
 `prelude_arch` does NOT run this chain: it stamps the register trajectory, the peer grammar and the
 texture only (`prelude_arch.build_spans`). The hand-over, relief and seam-lift stamps would move its
@@ -42,7 +43,7 @@ from rng import RngSource
 def stamp_spans(
     *, figurations: list[FigurationSpec], harmonic_grid: HarmonicGrid, scoring: Scoring,
     brief: ResolvedBrief, total_bars: int, content_rng: RngSource, break_plan: BreakPlan,
-    blocks: list[tuple[int, int, str]], owners: OwnerSchedule,
+    blocks: list[tuple[int, int, str]], owners: OwnerSchedule, solo_bars: frozenset[int],
 ) -> list[FigurationSpec]:
     """Stamp the hand-over, register, relief, peer and texture passes onto *figurations*, in that order."""
     handover: frozenset[int] = handover_bars(figurations=figurations, scoring=scoring)
@@ -56,4 +57,5 @@ def stamp_spans(
         spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars,
         handover=handover, lift_bars=seam_bars(plan=break_plan, blocks=blocks),
     )
-    return plan_texture(figurations=spans, owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision)
+    return plan_texture(figurations=spans, owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision,
+                        solo_bars=solo_bars)

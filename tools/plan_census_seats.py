@@ -22,8 +22,9 @@ drifted restatement: HEAD's clearing pick equals the unfiltered one exactly when
 R2 (`reoctave_population: dp_seated_pooled`): the band is read on the pooled windows the DP walk seats
 (`seat_source` walk_dp, which is prelude and toccata_prelude at HEAD); the legacy-seated windows are the reference
 row (prelude_arch, whose seat S1.1a replaces before S1.3). No genre is named in code: the seat regime pools.
-D.solo windows are FLAGGED and COUNTED (`solo`: HEAD's own `fg.start_bar in solo_bars` drop test,
-realizer.span_render_loop.render_spans); S1.3 would refuse in them.
+D.solo windows are FLAGGED and COUNTED (`solo`: the span's planned texture drops a voice -- the mark the texture
+planner makes by the render's rule since S1.0 C7, and the one realizer.span_render_loop.render_spans reads);
+S1.3 would refuse in them.
 
 SELF-CHECKS ARE MEASURED, NOT ASSERTED: the census measures S1.3's premise, so each check in `CHECKS` is applied
 from the row's own fields and every failure is a `negative_results` entry. HEAD's own asserts (a spun bar with no
@@ -40,8 +41,6 @@ from typing import Callable, Mapping, Sequence, cast
 from common import voice_layout
 from common.constants import BASS_LED_SUPPORT_LIFT, FIGURATION_SUPPORT_CLEARANCE
 from common.domain import FigurationSpec
-from composition_model.device_schedule_geometry import solo_bars
-from composition_model.device_schedule_model import DeviceScheduleModel
 from nvoice_plan_read import DONE, Item, PlanRead
 from realizer.realize_window import bar_windows
 from realizer.spun_seat import _bar_bases, _support_octave
@@ -145,9 +144,16 @@ def measure(read: PlanRead) -> list[dict[str, object]]:
         return []
     assert read.brief is not None and read.plan is not None, (
         f"measure: {read.genre} seed {read.seed} reached {DONE} without a brief and a plan")
-    solo = solo_bars(brief=read.brief, plan=read.plan) if isinstance(read.model, DeviceScheduleModel) else set()
     return [row for spec in sorted(read.plan.figurations, key=lambda f: f.start_bar) if spec.spun_cell is not None
-            for row in span_rows(read=read, spec=spec, solo=spec.start_bar in solo)]
+            for row in span_rows(read=read, spec=spec, solo=dropped(spec))]
+
+
+def dropped(spec: FigurationSpec) -> bool:
+    """Whether the span's planned texture drops a voice (a D.solo span, S1.0 C7): what the render drops."""
+    assert spec.texture is not None, (
+        f"plan_census_seats: the span at bar {spec.start_bar} carries no planned texture -- every span of a "
+        f"spun-path Form is stamped by planner.texture_plan, and the render's solo drop reads it")
+    return bool(spec.texture.dropped_voices)
 
 
 def counts(rows: Sequence[Row]) -> dict[str, object]:

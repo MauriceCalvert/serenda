@@ -4,7 +4,8 @@ bars land, and the key journey that follows from them.
 Split out of device_schedule_model (M008). Every seam of the model re-derives the same
 skeleton -- `body_bars` sizes the BODY from it (the terminal ``D.close``'s bars are the close
 engine's, appended past the body: close_append), plan_spine reads the key journey off it,
-build_spans expands each block, render_body asks which bars are solo, and the trace re-walks
+build_spans expands each block and asks which bars are solo (the texture planner marks their
+non-runners, S1.0 C7), and the trace re-walks
 it to explain the run. That re-derivation has to be DETERMINISTIC and
 identical at every seam (A005), which is exactly why it is one module and not five copies:
 the walk is seeded from the brief, the tiling is proportional to each device's
@@ -25,10 +26,9 @@ belongs to a walked device.
 from __future__ import annotations
 
 import random
-from pathlib import Path
 from typing import Callable
 
-from common.domain import CadenceSpec, FormalPlan, ResolvedBrief
+from common.domain import CadenceSpec, FigurationSpec, FormalPlan, ResolvedBrief
 from composition_model.device_schedule_gather import (
     deploy_pre_cadence_gather,
     widen_gather_backward,
@@ -37,7 +37,6 @@ from composition_model.device_schedule_gather import (
 # them too, and `planner` may not import `composition_model` (the models import the planner, so
 # the dependency runs one way only). Re-exported here so every existing importer resolves
 # unchanged -- device_schedule_cells among them.
-from device_schedule.device_schedule_grammar_load import ScheduleGrammar, load_schedule_grammar
 from device_schedule.device_schedule_grammars import GRAMMARS_DIR, grammar_for  # noqa: F401
 from device_schedule.device_schedule_grammar_recipes import load_recipes
 from device_schedule.device_schedule_recipe_types import Recipes
@@ -172,18 +171,27 @@ def tile(*, free_bars: list[int], devices: list[str],
 def piece_total_bars(*, plan: FormalPlan) -> int:
     """The piece's last bar (figuration spans + cadence bars) -- the shared total the tiling,
     the solo re-derive and the trace all size to."""
-    cadence_bars = {b for c in plan.cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
-    return max([f.start_bar + f.bars - 1 for f in plan.figurations] + sorted(cadence_bars) or [0])
+    return span_total_bars(figurations=plan.figurations, cadences=plan.cadences)
+
+
+def span_total_bars(*, figurations: list[FigurationSpec], cadences: list[CadenceSpec]) -> int:
+    """`piece_total_bars` off the plan's parts, before the FormalPlan exists (the texture planner, S1.0 C7)."""
+    cadence_bars = {b for c in cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
+    return max([f.start_bar + f.bars - 1 for f in figurations] + sorted(cadence_bars) or [0])
 
 
 def solo_bars(*, brief: ResolvedBrief, plan: FormalPlan) -> set[int]:
-    """The bars belonging to D.solo blocks (re-derived deterministically), so render_body
-    can leave ONE line sounding there. WHICH voice survives is not this function's question --
-    it is drawn per piece and resolved from the span's role by
-    ``realizer.span_render_loop.solo_figure_voice`` (#0359); this names the bars only."""
-    cadence_bars = {b for c in plan.cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
-    blocks = tiled_blocks(
-        brief=brief, total_bars=piece_total_bars(plan=plan), cadence_bars=cadence_bars)
+    """The bars belonging to D.solo blocks (re-derived deterministically) on a finished plan: the rule the
+    texture planner marks a solo span's non-runner by (`solo_bars_of`, S1.0 C7), so the span loop leaves ONE
+    line sounding there. WHICH voice survives is not this function's question -- it is drawn per piece and
+    seated through the span's role (the planned runner, #0359); this names the bars only."""
+    return solo_bars_of(brief=brief, cadences=plan.cadences, total_bars=piece_total_bars(plan=plan))
+
+
+def solo_bars_of(*, brief: ResolvedBrief, cadences: list[CadenceSpec], total_bars: int) -> set[int]:
+    """`solo_bars` off the plan's parts: the D.solo blocks of the tiling re-walked WITHOUT the spine's seams."""
+    cadence_bars = {b for c in cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
+    blocks = tiled_blocks(brief=brief, total_bars=total_bars, cadence_bars=cadence_bars)
     return {b for start, bars, dev in blocks if dev == "D.solo" for b in range(start, start + bars)}
 
 

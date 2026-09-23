@@ -53,8 +53,8 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 - `tempo.py` — affect-sourced tempo: term → bpm, plus the engraved marking.
 - `texture_plan.py` — each figuration span's planned texture (`FigurationSpec.texture`): the runner, the
   principal companion's role, material and strike-rule id, and the owner cause (S1.0 C5; recorded, not
-  yet read), and a pedal span's holder per bar, drawn by the render's own pick and read by the render
-  (S1.0 C6).
+  yet read), plus two things the render reads: a pedal span's holder per bar, drawn by the render's own
+  pick (C6), and a D.solo span's non-runner marked `dropped_after_render` (C7).
 - `texture_preset_load.py` — a genre's texture preset (`data/grammars/device_schedule/textures/`),
   loaded with every key checked exactly, and `assert_tenure_law`, the Form's side of the law contract.
 - `device_schedule_owner.py` — WHO carries the running figure in every body bar of a spun-path

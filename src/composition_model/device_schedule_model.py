@@ -50,8 +50,9 @@ from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.device_schedule_geometry import (
     body_devices,
     recipes,
-    solo_bars,
+    solo_bars_of,
     span_bars_of,
+    span_total_bars,
     tiled_blocks,
 )
 from composition_model.device_schedule_spine import (
@@ -356,7 +357,9 @@ class DeviceScheduleModel(CompositionModel):
         figurations = stamp_spans(
             figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring, brief=brief,
             total_bars=total_bars, content_rng=content_rng, break_plan=break_plan, blocks=blocks,
-            owners=owners,
+            owners=owners, solo_bars=frozenset(solo_bars_of(
+                brief=brief, cadences=cadences,
+                total_bars=span_total_bars(figurations=figurations, cadences=cadences))),
         )
         # #0207 arc: apply the pre-cadence gather -- the chromatic 4 -> #4 -> 5 harmony over its grid
         # slots and the raised-#4 compass headroom on its span (device_schedule_gather.apply_gather).
@@ -374,12 +377,12 @@ class DeviceScheduleModel(CompositionModel):
         self, *, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
         scoring: Scoring, bar_length: Fraction, tracer: Tracer,
     ) -> list[Note]:
-        # The shared loop renders every span (realizer.span_render_loop); a solo device keeps
-        # its FIGURE alone on the bars `solo_bars` names, and the tally feeds the trace tree.
+        # The shared loop renders every span (realizer.span_render_loop); a solo span keeps its
+        # FIGURE alone, the plan having marked its non-runner dropped (S1.0 C7), and the tally feeds
+        # the trace tree.
         notes, counts = render_spans(
             plan=plan, resolved=resolved_plan(brief=brief, plan=plan), scoring=scoring,
-            bar_length=bar_length, metre=brief.metre,
-            solo_bars=frozenset(solo_bars(brief=brief, plan=plan)), tracer=tracer,
+            bar_length=bar_length, metre=brief.metre, tracer=tracer,
         )
         if _tracer.TRACE_ENABLED:                      # build the tree only when tracing (S13)
             emit_plan_tree(

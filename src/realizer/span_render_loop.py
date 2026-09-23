@@ -13,38 +13,25 @@ it had been two copies of one loop. That state is:
 
 The per-span `prev` reset is not threaded here: it lives inside the spun family.
 
-**The solo drop.** A span whose START bar lies in ``solo_bars`` keeps only the voice carrying
-its FIGURE (a `D.solo` block, #0359). The key is the start bar because `solo_bars` names whole
-solo blocks, and a block is its spans: a span that merely OVERLAPS a solo bar is kept whole. A
-Form with no solo device passes an empty set.
+**The solo drop.** A span keeps only the voices its planned texture does not mark
+`dropped_after_render` (`SpanTexture.dropped_voices`): the texture planner marks a `D.solo` span's
+non-runner, keyed on the span's START bar (`device_schedule_geometry.solo_bars`, a block being its
+spans, so a span that merely OVERLAPS a solo bar is kept whole), and the runner carries the FIGURE
+whichever register leads (#0359). Since S1.0 C7 the loop READS the mark; it decides nothing.
 
 Nothing here draws (A005): the loop is a pure function of the plan it is handed. The model keeps
-what is its own -- which bars are solo, and the trace tree built from the counts returned here.
+what is its own -- the trace tree built from the counts returned here.
 """
 from __future__ import annotations
 
 from fractions import Fraction
 
-from common.domain import FigurationSpec, FormalPlan, Note, Scoring
-from common.voice_layout import VoiceLayout, from_scoring
+from common.domain import FormalPlan, Note, Scoring
 from realizer.realize_plan import ResolvedPlan
 from realizer.realize_seam import SpanCarry, empty_carry
 from realizer.realize_span import realize_span
 from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry, next_spun_carry
-from register.span_frame import span_roles
 from tracer import Tracer
-
-
-def solo_figure_voice(*, spec: FigurationSpec, scoring: Scoring) -> int:
-    """The voice INDEX that survives *spec*'s solo bars: the one carrying the FIGURE.
-
-    Read through ``span_roles`` rather than assumed, so it tracks the span's drawn ``lead_role``
-    instead of restating it. A bass-led span puts the figure on the layout's bass seat and this
-    returns that index; the retired literal ``0`` returned the register TOP, which is the WALK
-    there -- keeping it would strand the accompaniment alone (#0359, the #0344 collapse in a new
-    place)."""
-    layout: VoiceLayout = from_scoring(scoring=scoring)
-    return span_roles(spec=spec, layout=layout).fig_voice
 
 
 def voice_counts(*, notes: list[Note], voice_count: int) -> tuple[int, ...]:
@@ -58,10 +45,11 @@ def voice_counts(*, notes: list[Note], voice_count: int) -> tuple[int, ...]:
 
 def render_spans(
     *, plan: FormalPlan, resolved: ResolvedPlan, scoring: Scoring, bar_length: Fraction,
-    metre: tuple[int, int], solo_bars: frozenset[int], tracer: Tracer,
+    metre: tuple[int, int], tracer: Tracer,
 ) -> tuple[list[Note], dict[int, tuple[int, ...]]]:
     """Render every figuration span of *plan* in bar order; return the notes and, per span start
-    bar, the per-voice note counts of what survived the solo drop.
+    bar, the per-voice note counts of what survived the solo drop (the voices each span's planned
+    texture marks `dropped_after_render`).
 
     Every span must be VM-eligible: `vm_figure_bars` claims the pedal family and the spun
     families, and a span outside them has no `SpanRecipe` and is REFUSED here -- never a silent
@@ -77,13 +65,15 @@ def render_spans(
             f"SpanRecipe: every figuration span must be VM-eligible. vm_figure_bars claims the "
             f"pedal family and the spun families; a span outside them cannot render (the close is "
             f"a CadenceSpec, not a FigurationSpec, so it never reaches here).")
+        assert fg.texture is not None, (
+            f"the span at bar {fg.start_bar} carries no planned texture: every span of a spun-path Form "
+            f"is stamped by planner.texture_plan, and the solo drop reads it")
         span_notes, carry = realize_span(
             spec=fg, resolved=resolved, scoring=scoring, bar_length=bar_length, metre=metre,
             harmonic_grid=plan.harmonic_grid, carry=carry, spun_carry=spun, tracer=tracer,
         )
-        if fg.start_bar in solo_bars:
-            span_notes = [n for n in span_notes
-                          if n.voice == solo_figure_voice(spec=fg, scoring=scoring)]
+        dropped: frozenset[int] = fg.texture.dropped_voices
+        span_notes = [n for n in span_notes if n.voice not in dropped]
         spun = next_spun_carry(notes=span_notes, spec=fg)
         notes.extend(span_notes)
         counts[fg.start_bar] = voice_counts(notes=span_notes, voice_count=plan.voice_count)
