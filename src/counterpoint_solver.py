@@ -69,6 +69,7 @@ class CounterpointSolver(typing.Protocol):
         comp_pl_high: int | None = None,
         allowed_pls: frozenset[int] | None = None,
         infeasible_out: list[SolveDeath] | None = None,
+        forbid_figure_loops: bool = False,
     ) -> SolverResult | None: ...
 
     def solve_pair(

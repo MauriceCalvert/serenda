@@ -176,6 +176,9 @@ def _free_tail_pedal_voices(
         phrase_position_end=_TAIL_PHRASE_END,
         comp_pl_low=leader.ftl_comp_lo, comp_pl_high=leader.ftl_comp_hi,
         allowed_pls=leader.ftl_allowed,
+        # Over a static pedal gap the loop is the cheapest line: the solve refuses to close one
+        # (episode_renderer_v2.md S4.6a).
+        forbid_figure_loops=True,
     )
     assert ft_leader_solo is not None, (
         "Solver failed for free tail leader (pedal)"

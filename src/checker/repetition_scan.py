@@ -49,6 +49,15 @@ _MAX_PERIOD_EVENTS: int = 256
 _HARD_MIN_CELL_DISTINCT_PITCHES: int = 2
 _HARD_MIN_CELL_BAR_FRACTION: Fraction = Fraction(0)
 
+# ...but a genuine 2-pitch OSCILLATION -- a bariolage, an octave drum, a tremolo:
+# a low-distinct perpetual-motion idiom, not a melodic rut -- is spared under the
+# hard gate UNLESS it drones across a multi-bar span (operator ruling 2026-07-12,
+# #0158). A cell with more than this many distinct pitches is a real figure and
+# stays caught at any span (the original 3-pitch arpeggio-rut the hard gate was
+# built for is 3 distinct, so it is unaffected); a cell at or below it must span
+# `checker.repetition._MIN_LOOP_BARS` bars to count. The pedal (1 distinct) is already exempt upstream.
+_HARD_OSCILLATION_MAX_DISTINCT: int = 2
+
 
 def literal_runs(
     symbols: list[tuple[int, Fraction]],
@@ -106,3 +115,32 @@ def _cell_qualifies(
         (symbols[k][1] for k in range(start, start + period)), Fraction(0)
     )
     return cell_duration >= min_fraction * bl
+
+
+def figure_loop_span(*, period: int) -> int:
+    """How many symbols a hard loop of *period* occupies: `_MIN_LOOP_COPIES` copies of its cell."""
+    return _MIN_LOOP_COPIES * period
+
+
+def figure_loop_periods(*, length: int) -> range:
+    """Every cell period a stream of *length* symbols can hold a hard loop of (empty when none)."""
+    return range(_MIN_PERIOD_EVENTS, length // _MIN_LOOP_COPIES + 1)
+
+
+def closes_figure_loop(*, symbols: list[tuple[int, Fraction]], period: int) -> bool:
+    """Whether the stream's LAST `figure_loop_span(period)` (pitch, duration) symbols are identical
+    copies of ONE cell of *period* symbols holding more than `_HARD_OSCILLATION_MAX_DISTINCT`
+    pitches -- a FIGURE, which the hard gate calls an error at any span (`literal_runs(hard=True)`
+    with `checker.repetition._min_loop_bars`). The one definition a solver reads to refuse writing the loop the checker
+    would fault (episode.solver_path_history, episode_renderer_v2.md S4.6a). A two-pitch oscillation
+    counts only across `checker.repetition._MIN_LOOP_BARS` bars and a pedal not at all: those stay the checker's."""
+    assert period >= _MIN_PERIOD_EVENTS, (
+        f"a loop period of {period} is under the {_MIN_PERIOD_EVENTS}-event floor the checker "
+        f"scans (a period of one is a pedal, exempt)")
+    span: int = figure_loop_span(period=period)
+    if len(symbols) < span:
+        return False
+    tail: list[tuple[int, Fraction]] = symbols[-span:]
+    if any(tail[i] != tail[i - period] for i in range(period, span)):
+        return False
+    return len({pitch for pitch, _duration in tail[:period]}) > _HARD_OSCILLATION_MAX_DISTINCT

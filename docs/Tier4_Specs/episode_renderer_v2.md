@@ -406,6 +406,60 @@ def _render_free_tail(
     """
 ```
 
+### 4.6a The pedal tail never closes a figure loop (designed 2026-09-23, before code)
+
+**The fault.** A dominant-preparation episode's free tail over a pedal (`_free_tail_pedal_voices`)
+can loop: duetto G/1017 bar 45, invention G/1000 bar 35 on `master`, invention C/1000 bar 35 under
+the parked `s/prep-loop2` -- each a `literal_repeat` ERROR (e.g. G5 F5 E5 three times). Where the gap
+is static (the tail opens and must close on the same pitch, G5 -> G5 over the pedal), the solver's
+own cheapest path IS the loop: the single-voice DP (`solver_path._find_path`) carries only the last
+two pitch levels in its state, so a period-3 cell is priced like any other line (G->F->E->G costs
+0 + 0 + 1.5 a cycle, each note earning the cadence bonus near the target), and a repeat is vetoed
+outright with no neighbour. The parked branch proved the figure TARGETS cannot cure it: four
+different figure sequences all SOUNDED the same cell, because a target is a soft pull. **The cure
+must reach the solve** (its own diagnosis).
+
+**The rule.** One definition of the hard loop, read by the checker and the solver alike:
+`checker.repetition_scan.closes_figure_loop(symbols, period)` -- the stream's LAST `3 x period`
+(pitch, duration) symbols are three identical copies of one cell holding more than
+`_HARD_OSCILLATION_MAX_DISTINCT` distinct pitches, the loop the hard gate catches at any span. (A
+two-pitch oscillation counts only across `_MIN_LOOP_BARS` = 3 bars, which a pedal tail never spans,
+and a one-pitch pedal is exempt: both stay the checker's alone.) The DP takes an opt-in flag,
+`forbid_figure_loops` (default False, byte-identical everywhere else), and when it is set it VETOES
+any candidate that would close such a loop: per predecessor state it reconstructs the path's recent
+(pitch level, duration) history along its backpointers -- the beat-octave term's precedent
+(`solver_costs_beat._state_at`) -- and per candidate it asks the predicate for every period that fits.
+A veto, not a cost: the checker calls the loop an ERROR (E010), so no weight may buy it. The pedal
+tail sets the flag; no other solve does, because no other solve has produced the fault.
+
+**Predictions, for the one confirming compose** (duetto G/1017 and the invention seeds 1000-1019 in
+C and G, against `master` in this checkout): duetto G/1017's bar-45 loop and invention G/1000's bar-35
+loop are gone, with the error count otherwise unchanged; notes move only inside a dominant-prep
+episode's pedal tail, and only where the old path closed a loop (a tail that never looped is
+byte-identical, since the veto removes no path it chose); no solve dies of the veto (a static gap
+over a pedal has many non-looping lines).
+
+**Confirmed, 2026-09-23** (seeds 1 and 1000-1019, invention C / duetto G / sinfonia C, plus invention
+G/1000; before = `master` `a3f55800a`, the same checkout). Every prediction held: 4 of 40,800 notes
+moved, the two that closed each loop -- duetto G/1017 bar 45 (F#4 E4 -> E4 F#4) and invention G/1000
+bar 35 (D5 C5 -> C5 A4) -- and every other piece is byte-identical. Error-clean: duetto 21 of 21
+(`master` 20), invention 19 of 19 (`master` 18 of 19 with G/1000), sinfonia 21 of 21. The veto is
+the checker's own predicate, `checker.repetition_scan.closes_figure_loop`; the parked `s/prep-loop2`
+figure-exclusion attempt is superseded.
+
+**What the veto does not cure -- blind Bob on both pedal tails, 2026-09-23 (OWED design).** Both pieces
+NOT FIT, and at the pedal for the same reason: the line CIRCLES. Duetto G/1017 bar 45: *"G4-F#4-E4-F#4
+on beats 2 and 3 is repeated literally ... neither a proper trill nor a line with somewhere to go"*;
+invention G/1000 bar 35: sixteen semiquavers *"penned inside a minor third ... the line churns in place
+and then simply stops churning"*, under a ceiling (D5) the piece had long exceeded. The veto removed
+the third literal copy, which is all the checker's rule asks; the circling is upstream of it. **The
+root is the tail's STATIC GAP:** its two knots are the same pitch (the tail opens on the last note of
+the repetitions and closes on the arrival pitch, `render_free_tail_prep`), so every cheap line over it
+turns in place, whatever figures tile it. The cure is the parked branch's second option, an AUTHORED,
+directed shape for a pedal tail -- a sweep toward the cadence, the dominant held and resolved -- with
+the corpus's own pre-cadential pedals as its measure. It is design work for the dominant-prep episode,
+homed here and not filed.
+
 ### 4.7 _compute_pl_range
 
 ```python

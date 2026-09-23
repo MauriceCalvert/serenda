@@ -24,6 +24,7 @@ from theory.sg_constants import CONSONANT_INTERVAL_CLASSES
 from episode.solver_adjacency import adjacent_neighbours
 from episode.solver_costs import melodic_tritone_penalty
 from episode.solver_infeasibility import SolveDeath, VoiceAtDeath, solve_death, sounding
+from episode.solver_path_history import closes_figure_loop_at, seeded_maps
 from episode.solver_pinning import pinned_restrike_mask
 from episode.solver_types import (
     INF,
@@ -89,8 +90,12 @@ def _find_path(
     comp_pl_high: int | None = None,
     allowed_pls: frozenset[int] | None = None,
     infeasible_out: list[SolveDeath] | None = None,
+    forbid_figure_loops: bool = False,
 ) -> SolverResult | None:
     n: int = len(grid)
+    # Figure-loop veto (episode_renderer_v2.md S4.6a): with forbid_figure_loops a candidate that
+    # would close three identical copies of a >2-pitch cell is refused, read back along the
+    # backpointers (solver_path_history). Off by default, so every other solve is byte-identical.
     # Oriented interval classes (three_voice_texture.md T1b sub-step 3). The
     # legacy single-neighbour solve measures every vertical class as
     # (this_voice - neighbour) % 7, which is correct only when the neighbour is
@@ -225,11 +230,7 @@ def _find_path(
 
     # cost_map[t] maps State -> cumulative cost
     # pred_map[t] maps State -> predecessor State
-    cost_map: list[dict[State, float]] = [{} for _ in range(n)]
-    pred_map: list[dict[State, State | None]] = [{} for _ in range(n)]
-
-    cost_map[0][seed_state] = 0.0
-    pred_map[0][seed_state] = None
+    cost_map, pred_map = seeded_maps(n=n, seed_state=seed_state)
 
     n_minus1: int = max(n - 1, 1)
 
@@ -425,6 +426,11 @@ def _find_path(
                 # three equal notes still refuses, one column later.
                 if t >= 2 and pp_val == pv and cpl != pv - 1 and not pinned[t - 1]:
                     n_resolution += 1
+                    continue
+                # A figure loop is a repeated CELL: counted with the repeats (S4.6a).
+                if forbid_figure_loops and closes_figure_loop_at(
+                        pred_map=pred_map, t=t, state=prev_state, candidate_pl=cpl, grid=grid):
+                    n_repeat += 1
                     continue
 
                 if has_leader and pv != cpl:
@@ -873,6 +879,7 @@ def solve_episode_voice(
     comp_pl_high: int | None = None,
     allowed_pls: frozenset[int] | None = None,
     infeasible_out: list[SolveDeath] | None = None,
+    forbid_figure_loops: bool = False,
 ) -> SolverResult | None:
     """Find the optimal diatonic path through the rhythm grid.
 
@@ -1055,6 +1062,7 @@ def solve_episode_voice(
         comp_pl_high=comp_pl_high,
         allowed_pls=allowed_pls,
         infeasible_out=infeasible_out,
+        forbid_figure_loops=forbid_figure_loops,
     )
 
     return result

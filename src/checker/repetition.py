@@ -56,7 +56,7 @@ audition, it does not gate composition.
 from dataclasses import dataclass
 from fractions import Fraction
 
-from checker.repetition_scan import literal_runs
+from checker.repetition_scan import _HARD_OSCILLATION_MAX_DISTINCT, literal_runs
 from common.domain import Note
 from theory.metre import bar_length
 
@@ -68,14 +68,6 @@ _MIN_LOOP_BARS: int = 3
 # The HARD gate (operator's 3-in-a-row rule) needs no minimum span for a real
 # FIGURE: three identical copies IS the fault, whatever the bars covered.
 _HARD_MIN_LOOP_BARS: int = 1
-# ...but a genuine 2-pitch OSCILLATION -- a bariolage, an octave drum, a tremolo:
-# a low-distinct perpetual-motion idiom, not a melodic rut -- is spared under the
-# hard gate UNLESS it drones across a multi-bar span (operator ruling 2026-07-12,
-# #0158). A cell with more than this many distinct pitches is a real figure and
-# stays caught at any span (the original 3-pitch arpeggio-rut the hard gate was
-# built for is 3 distinct, so it is unaffected); a cell at or below it must span
-# `_MIN_LOOP_BARS` bars to count. The pedal (1 distinct) is already exempt upstream.
-_HARD_OSCILLATION_MAX_DISTINCT: int = 2
 
 
 @dataclass(frozen=True)

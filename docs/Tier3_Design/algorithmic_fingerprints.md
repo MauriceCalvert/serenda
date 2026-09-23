@@ -1359,7 +1359,8 @@ musical opinion, ask Bob; make sensible decisions yourself"), on Bob's refusal a
   - The invention refuses 1014 (the episode voice crossing master also refuses), 1017 (a 2-bar
     draw) and 1018, a 1-bar geometric refusal (areas [4, 5, 6, 3, 5]). The 2-bar 1001 now composes.
   - The two remaining duetto errors: 1001 bar 36 sits in a same-key `D.sequence.up` panel (W6 §3),
-    and 1017 bar 45 is master's own dominant-prep loop.
+    and 1017 bar 45 is master's own dominant-prep loop. [Both fixed: 1001 by W6 §3; 1017 on
+    2026-09-23 by the pedal tail's figure-loop veto, `episode_renderer_v2.md` §4.6a.]
 - **The gate re-read (§5.1 item 2), blind Bob on the FORM, with (b): both pieces REFUSED again,
   and both faults he named on master are gone.** Duetto G/1 (piece L): *"The opening is crisp"*.
   The home key no longer stands still and no clock is heard. The refusal moves to the back half:

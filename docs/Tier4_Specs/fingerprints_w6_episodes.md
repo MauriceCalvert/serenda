@@ -279,7 +279,8 @@ The last is not this section's: it is the within-unit variety of the carriers an
 - **The census, over seeds 1 and 1000-1019.** Error-clean of composed pieces:
   - invention C: 18 of 18 (master 18 of 18);
   - duetto G: 20 of 21 (master 19 of 21). Duetto G/1001's bar-36 loop is gone; the one error left
-    is G/1017 bar 45, master's own dominant-prep loop, which the master-faults session owns;
+    is G/1017 bar 45, master's own dominant-prep loop, which the master-faults session owns
+    [fixed 2026-09-23: the pedal tail's solve vetoes a figure loop, `episode_renderer_v2.md` §4.6a];
   - sinfonia C: 21 of 21. Its sound barely moves: C/1001-1003 are byte-identical to master and
     C/1000 differs by 4 lines, because the weave reads little of the episode plan.
 - **Blind Bob on the episodes of duetto G/1001 and invention C/1000: REFUSED**, but the sequence
