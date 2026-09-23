@@ -1,6 +1,6 @@
 {
  "tool": "tools/census_nvoice_plans.py",
- "run_at": "2026-09-23T20:22:10+02:00",
+ "run_at": "2026-09-23T22:20:42+02:00",
  "registration_sha256": "d4f7e458eedc7b0175c586e9a0f35bef85e9ffd7d3bb5ee984be6e7adcda43c6",
  "population_sha256": "89eb28697f909d94f943c699672cf5b6f73428467c2b4e60c176c567a404d5fe",
  "plans": [
@@ -586,8 +586,8 @@
    "home_key": null,
    "stage": "plan",
    "type": "AssertionError",
-   "message_first_line": "64 draws of the inventions walk over the development's key areas of [5, 5, 4, 5, 4] bars met none of the five conditions: the walk carries a ground block; it carries the 1 exchange-capable panel(s) the exhibition owes; the key areas seat its panels (at most 2 per key area, and the home area at most 1, a sequence into the first arrival); every key area holds its slice -- an exchange panel needs 8 bars in one key area (2 of subject, the shortest mined exchange span of 2 and the area's 4-bar opening ground), and the ledger owes no pile at the far point; and no W1 run of equal entry gaps exceeds Bach's bound of 2. Draws rejected: {'no ground block': 5, 'too few exchange panels': 59}. Lengthen the body (GENRE_BARS_RANGE), shorten the key path or narrow the genre's deploy_exchange -- never a shortened block or a relaxed bound (L021)",
-   "raised_at": "src/planner/development_draw.py:111"
+   "message_first_line": "64 draws of the inventions walk over the development's key areas of [5, 5, 4, 5, 4] bars met none of the five conditions: the walk carries a ground block; it carries the 1 exchange-capable panel(s) the exhibition owes; the key areas seat its panels (at most 2 per key area, and the home area at most 1, a sequence into the first arrival); every key area holds its slice -- an exchange panel needs 8 bars in one key area (2 of subject, the shortest mined exchange span of 2 and the area's 4-bar opening ground), and the ledger owes no pile at the far point; and no W1 run of equal entry gaps exceeds Bach's bound of 2. Draws rejected: {'no ground block': 5, 'too few exchange panels': 59}. Lengthen the body (the genre's length draw: GENRE_BARS_RANGE, or its mined length distribution), shorten the key path or narrow the genre's deploy_exchange -- never a shortened block or a relaxed bound (L021)",
+   "raised_at": "src/planner/development_draw.py:124"
   },
   {
    "genre": "invention",
@@ -595,8 +595,8 @@
    "home_key": null,
    "stage": "plan",
    "type": "AssertionError",
-   "message_first_line": "64 draws of the inventions walk over the development's key areas of [4, 5, 6, 3, 5] bars met none of the five conditions: the walk carries a ground block; it carries the 1 exchange-capable panel(s) the exhibition owes; the key areas seat its panels (at most 2 per key area, and the home area at most 1, a sequence into the first arrival); every key area holds its slice -- an exchange panel needs 6 bars in one key area (1 of subject, the shortest mined exchange span of 2 and the area's 3-bar opening ground), and the ledger owes no pile at the far point; and no W1 run of equal entry gaps exceeds Bach's bound of 2. Draws rejected: {'a key area cannot hold its slice': 47, 'too few exchange panels': 14, 'no ground block': 3}. Lengthen the body (GENRE_BARS_RANGE), shorten the key path or narrow the genre's deploy_exchange -- never a shortened block or a relaxed bound (L021)",
-   "raised_at": "src/planner/development_draw.py:111"
+   "message_first_line": "64 draws of the inventions walk over the development's key areas of [4, 5, 6, 3, 5] bars met none of the five conditions: the walk carries a ground block; it carries the 1 exchange-capable panel(s) the exhibition owes; the key areas seat its panels (at most 2 per key area, and the home area at most 1, a sequence into the first arrival); every key area holds its slice -- an exchange panel needs 6 bars in one key area (1 of subject, the shortest mined exchange span of 2 and the area's 3-bar opening ground), and the ledger owes no pile at the far point; and no W1 run of equal entry gaps exceeds Bach's bound of 2. Draws rejected: {'a key area cannot hold its slice': 47, 'too few exchange panels': 14, 'no ground block': 3}. Lengthen the body (the genre's length draw: GENRE_BARS_RANGE, or its mined length distribution), shorten the key path or narrow the genre's deploy_exchange -- never a shortened block or a relaxed bound (L021)",
+   "raised_at": "src/planner/development_draw.py:124"
   },
   {
    "genre": "invention",
@@ -604,8 +604,8 @@
    "home_key": null,
    "stage": "plan",
    "type": "AssertionError",
-   "message_first_line": "64 draws of the inventions walk over the development's key areas of [4, 4, 3, 6, 6] bars met none of the five conditions: the walk carries a ground block; it carries the 1 exchange-capable panel(s) the exhibition owes; the key areas seat its panels (at most 2 per key area, and the home area at most 1, a sequence into the first arrival); every key area holds its slice -- an exchange panel needs 6 bars in one key area (1 of subject, the shortest mined exchange span of 2 and the area's 3-bar opening ground), and the ledger owes no pile at the far point; and no W1 run of equal entry gaps exceeds Bach's bound of 2. Draws rejected: {'a key area cannot hold its slice': 47, 'no ground block': 4, 'too few exchange panels': 13}. Lengthen the body (GENRE_BARS_RANGE), shorten the key path or narrow the genre's deploy_exchange -- never a shortened block or a relaxed bound (L021)",
-   "raised_at": "src/planner/development_draw.py:111"
+   "message_first_line": "64 draws of the inventions walk over the development's key areas of [4, 4, 3, 6, 6] bars met none of the five conditions: the walk carries a ground block; it carries the 1 exchange-capable panel(s) the exhibition owes; the key areas seat its panels (at most 2 per key area, and the home area at most 1, a sequence into the first arrival); every key area holds its slice -- an exchange panel needs 6 bars in one key area (1 of subject, the shortest mined exchange span of 2 and the area's 3-bar opening ground), and the ledger owes no pile at the far point; and no W1 run of equal entry gaps exceeds Bach's bound of 2. Draws rejected: {'a key area cannot hold its slice': 47, 'no ground block': 4, 'too few exchange panels': 13}. Lengthen the body (the genre's length draw: GENRE_BARS_RANGE, or its mined length distribution), shorten the key path or narrow the genre's deploy_exchange -- never a shortened block or a relaxed bound (L021)",
+   "raised_at": "src/planner/development_draw.py:124"
   },
   {
    "genre": "invention",
@@ -613,8 +613,8 @@
    "home_key": null,
    "stage": "plan",
    "type": "AssertionError",
-   "message_first_line": "64 draws of the inventions walk over the development's key areas of [5, 5, 4, 4, 4] bars met none of the five conditions: the walk carries a ground block; it carries the 1 exchange-capable panel(s) the exhibition owes; the key areas seat its panels (at most 2 per key area, and the home area at most 1, a sequence into the first arrival); every key area holds its slice -- an exchange panel needs 8 bars in one key area (2 of subject, the shortest mined exchange span of 2 and the area's 4-bar opening ground), and the ledger owes no pile at the far point; and no W1 run of equal entry gaps exceeds Bach's bound of 2. Draws rejected: {'no ground block': 10, 'too few exchange panels': 54}. Lengthen the body (GENRE_BARS_RANGE), shorten the key path or narrow the genre's deploy_exchange -- never a shortened block or a relaxed bound (L021)",
-   "raised_at": "src/planner/development_draw.py:111"
+   "message_first_line": "64 draws of the inventions walk over the development's key areas of [5, 5, 4, 4, 4] bars met none of the five conditions: the walk carries a ground block; it carries the 1 exchange-capable panel(s) the exhibition owes; the key areas seat its panels (at most 2 per key area, and the home area at most 1, a sequence into the first arrival); every key area holds its slice -- an exchange panel needs 8 bars in one key area (2 of subject, the shortest mined exchange span of 2 and the area's 4-bar opening ground), and the ledger owes no pile at the far point; and no W1 run of equal entry gaps exceeds Bach's bound of 2. Draws rejected: {'no ground block': 10, 'too few exchange panels': 54}. Lengthen the body (the genre's length draw: GENRE_BARS_RANGE, or its mined length distribution), shorten the key path or narrow the genre's deploy_exchange -- never a shortened block or a relaxed bound (L021)",
+   "raised_at": "src/planner/development_draw.py:124"
   }
  ],
  "cross_checks": {
@@ -630,8 +630,8 @@
   "device_plans_proved": 32
  },
  "code": {
-  "head": "27f122714f198a351f2dc5aa7a8bfe8eee5f13b6",
-  "import_closure_files": 731,
+  "head": "8a9cd89bbcd6ad079b749dd4ea241493788129f6",
+  "import_closure_files": 742,
   "import_closure_scan_roots": [
    "src",
    "data"

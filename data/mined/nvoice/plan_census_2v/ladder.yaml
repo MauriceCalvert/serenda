@@ -72,7 +72,7 @@ summary:
       - 1023
       - 1024
       refusal_sites:
-        src/planner/development_draw.py:111: 4
+        src/planner/development_draw.py:124: 4
       entry_plans: 17
       entry_violations_total: 86
       fired_seeds: []
@@ -850,9 +850,9 @@ rows:
       every key area holds its slice -- an exchange panel needs 8 bars in one key area (2 of subject, the shortest mined exchange
       span of 2 and the area''s 4-bar opening ground), and the ledger owes no pile at the far point; and no W1 run of equal
       entry gaps exceeds Bach''s bound of 2. Draws rejected: {''no ground block'': 5, ''too few exchange panels'': 59}. Lengthen
-      the body (GENRE_BARS_RANGE), shorten the key path or narrow the genre''s deploy_exchange -- never a shortened block
-      or a relaxed bound (L021)'
-    raised_at: src/planner/development_draw.py:111
+      the body (the genre''s length draw: GENRE_BARS_RANGE, or its mined length distribution), shorten the key path or narrow
+      the genre''s deploy_exchange -- never a shortened block or a relaxed bound (L021)'
+    raised_at: src/planner/development_draw.py:124
   entry_violations: null
   rungs: []
   gate: null
@@ -871,9 +871,10 @@ rows:
       every key area holds its slice -- an exchange panel needs 6 bars in one key area (1 of subject, the shortest mined exchange
       span of 2 and the area''s 3-bar opening ground), and the ledger owes no pile at the far point; and no W1 run of equal
       entry gaps exceeds Bach''s bound of 2. Draws rejected: {''a key area cannot hold its slice'': 47, ''too few exchange
-      panels'': 14, ''no ground block'': 3}. Lengthen the body (GENRE_BARS_RANGE), shorten the key path or narrow the genre''s
-      deploy_exchange -- never a shortened block or a relaxed bound (L021)'
-    raised_at: src/planner/development_draw.py:111
+      panels'': 14, ''no ground block'': 3}. Lengthen the body (the genre''s length draw: GENRE_BARS_RANGE, or its mined length
+      distribution), shorten the key path or narrow the genre''s deploy_exchange -- never a shortened block or a relaxed bound
+      (L021)'
+    raised_at: src/planner/development_draw.py:124
   entry_violations: null
   rungs: []
   gate: null
@@ -932,9 +933,10 @@ rows:
       every key area holds its slice -- an exchange panel needs 6 bars in one key area (1 of subject, the shortest mined exchange
       span of 2 and the area''s 3-bar opening ground), and the ledger owes no pile at the far point; and no W1 run of equal
       entry gaps exceeds Bach''s bound of 2. Draws rejected: {''a key area cannot hold its slice'': 47, ''no ground block'':
-      4, ''too few exchange panels'': 13}. Lengthen the body (GENRE_BARS_RANGE), shorten the key path or narrow the genre''s
-      deploy_exchange -- never a shortened block or a relaxed bound (L021)'
-    raised_at: src/planner/development_draw.py:111
+      4, ''too few exchange panels'': 13}. Lengthen the body (the genre''s length draw: GENRE_BARS_RANGE, or its mined length
+      distribution), shorten the key path or narrow the genre''s deploy_exchange -- never a shortened block or a relaxed bound
+      (L021)'
+    raised_at: src/planner/development_draw.py:124
   entry_violations: null
   rungs: []
   gate: null
@@ -953,9 +955,9 @@ rows:
       every key area holds its slice -- an exchange panel needs 8 bars in one key area (2 of subject, the shortest mined exchange
       span of 2 and the area''s 4-bar opening ground), and the ledger owes no pile at the far point; and no W1 run of equal
       entry gaps exceeds Bach''s bound of 2. Draws rejected: {''no ground block'': 10, ''too few exchange panels'': 54}. Lengthen
-      the body (GENRE_BARS_RANGE), shorten the key path or narrow the genre''s deploy_exchange -- never a shortened block
-      or a relaxed bound (L021)'
-    raised_at: src/planner/development_draw.py:111
+      the body (the genre''s length draw: GENRE_BARS_RANGE, or its mined length distribution), shorten the key path or narrow
+      the genre''s deploy_exchange -- never a shortened block or a relaxed bound (L021)'
+    raised_at: src/planner/development_draw.py:124
   entry_violations: null
   rungs: []
   gate: null

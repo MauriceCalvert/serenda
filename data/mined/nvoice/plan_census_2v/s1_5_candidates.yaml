@@ -29,7 +29,6 @@ summary:
     s1_5b_holder_classes:
       drone: 1
       walk: 34
-    s1_5b_pinned: 0
 rows:
 - kind: s1_5a
   genre: prelude
@@ -557,14 +556,12 @@ rows:
   pedal_start: 26
   prev_spun_start: 23
   holder_class: walk
-  pinned: false
 - kind: s1_5b
   genre: prelude
   seed: 7
   pedal_start: 33
   prev_spun_start: 31
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude
   seed: 8
@@ -795,7 +792,6 @@ rows:
   pedal_start: 18
   prev_spun_start: 17
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude
   seed: 11
@@ -861,7 +857,6 @@ rows:
   pedal_start: 16
   prev_spun_start: 15
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude
   seed: 13
@@ -1055,7 +1050,6 @@ rows:
   pedal_start: 25
   prev_spun_start: 23
   holder_class: drone
-  pinned: false
 - kind: s1_5a
   genre: prelude
   seed: 16
@@ -1108,7 +1102,6 @@ rows:
   pedal_start: 19
   prev_spun_start: 17
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude
   seed: 17
@@ -1370,7 +1363,6 @@ rows:
   pedal_start: 16
   prev_spun_start: 15
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude
   seed: 21
@@ -1444,7 +1436,6 @@ rows:
   pedal_start: 24
   prev_spun_start: 21
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude
   seed: 22
@@ -2459,14 +2450,12 @@ rows:
   pedal_start: 26
   prev_spun_start: 23
   holder_class: walk
-  pinned: false
 - kind: s1_5b
   genre: toccata_prelude
   seed: 7
   pedal_start: 33
   prev_spun_start: 31
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: toccata_prelude
   seed: 8
@@ -2609,7 +2598,6 @@ rows:
   pedal_start: 31
   prev_spun_start: 28
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1001
@@ -2627,7 +2615,6 @@ rows:
   pedal_start: 31
   prev_spun_start: 28
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1002
@@ -2645,7 +2632,6 @@ rows:
   pedal_start: 32
   prev_spun_start: 29
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1003
@@ -2663,7 +2649,6 @@ rows:
   pedal_start: 30
   prev_spun_start: 26
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1004
@@ -2681,7 +2666,6 @@ rows:
   pedal_start: 26
   prev_spun_start: 23
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1005
@@ -2699,7 +2683,6 @@ rows:
   pedal_start: 33
   prev_spun_start: 29
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1006
@@ -2717,7 +2700,6 @@ rows:
   pedal_start: 36
   prev_spun_start: 32
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1007
@@ -2735,7 +2717,6 @@ rows:
   pedal_start: 29
   prev_spun_start: 26
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1008
@@ -2753,7 +2734,6 @@ rows:
   pedal_start: 32
   prev_spun_start: 29
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1009
@@ -2771,7 +2751,6 @@ rows:
   pedal_start: 33
   prev_spun_start: 29
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1010
@@ -2789,7 +2768,6 @@ rows:
   pedal_start: 29
   prev_spun_start: 26
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1011
@@ -2807,7 +2785,6 @@ rows:
   pedal_start: 30
   prev_spun_start: 26
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1012
@@ -2825,7 +2802,6 @@ rows:
   pedal_start: 26
   prev_spun_start: 23
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1013
@@ -2843,7 +2819,6 @@ rows:
   pedal_start: 34
   prev_spun_start: 31
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1014
@@ -2861,7 +2836,6 @@ rows:
   pedal_start: 30
   prev_spun_start: 26
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1015
@@ -2879,7 +2853,6 @@ rows:
   pedal_start: 35
   prev_spun_start: 32
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1016
@@ -2897,7 +2870,6 @@ rows:
   pedal_start: 33
   prev_spun_start: 29
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1017
@@ -2915,7 +2887,6 @@ rows:
   pedal_start: 29
   prev_spun_start: 26
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1018
@@ -2933,7 +2904,6 @@ rows:
   pedal_start: 26
   prev_spun_start: 23
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1019
@@ -2951,7 +2921,6 @@ rows:
   pedal_start: 35
   prev_spun_start: 32
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1020
@@ -2969,7 +2938,6 @@ rows:
   pedal_start: 35
   prev_spun_start: 32
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1021
@@ -2987,7 +2955,6 @@ rows:
   pedal_start: 33
   prev_spun_start: 29
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1022
@@ -3005,7 +2972,6 @@ rows:
   pedal_start: 30
   prev_spun_start: 26
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1023
@@ -3023,7 +2989,6 @@ rows:
   pedal_start: 26
   prev_spun_start: 23
   holder_class: walk
-  pinned: false
 - kind: s1_5a
   genre: prelude_arch
   seed: 1024
@@ -3041,4 +3006,3 @@ rows:
   pedal_start: 28
   prev_spun_start: 25
   holder_class: walk
-  pinned: false
