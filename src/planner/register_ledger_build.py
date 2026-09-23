@@ -29,6 +29,9 @@ def reach_bounds(*, artefact: RegisterArtefact) -> dict[str, int]:
     `cont`. (No S0 artefact carries `trusted:false`, so this is inert today -- correct the day a
     thin kind ships.)"""
     bounds = artefact.seam_bounds
+    assert bounds and all(b.p99 is not None for b in bounds.values()), (
+        f"{artefact.slice_name}: reach_bounds reads the corpus-wide seam bounds of a 2-rank artefact, every kind "
+        f"measured; a rank artefact's per-rank bounds (rank_seam_bounds) are read from S2")
     cont = round(bounds["continuation"].p99)
     return {
         "continuation": cont,

@@ -133,8 +133,6 @@ DECIMALS = 3
 CLASS_ALL = "ALL"
 CLASS_SPARSE = f"C<={SPARSE_COMPANION_ATTACKS_MAX}"
 CLASS_DENSE = f"C>{SPARSE_COMPANION_ATTACKS_MAX}"
-UPPER_LABEL = "upper"                # register_frame.yaml's 2-role names
-LOWER_LABEL = "lower"
 RESTAGE_NOTE = ("2026-09-17 verifier-defect re-stage: both floors are now read on BOTH bar sets and keyed by the set, "
                 "the first reading's values unchanged and the all_sounding_bars reading new (frame_ranks_report.yaml "
                 "floor_bar_sets states what moved and which reading a design row is entitled to); the band literals "
@@ -790,8 +788,8 @@ def schema_comparison(frames: Sequence[PieceFrame], names: Sequence[str]) -> dic
     for f in frames:
         yml = frame.get(f"{f.piece.key.catalog} {f.piece.key.number}")
         entry: dict[str, object] = {"movement": f.piece.key.label, "in_register_frame_yaml": yml is not None}
-        for r, (name, label) in enumerate(zip(names, (UPPER_LABEL, LOWER_LABEL))):
-            home = yml["voices"][label]["home"] if yml is not None else None  # type: ignore[index]
+        for r, name in enumerate(names):
+            home = yml["ranks"][name]["home"] if yml is not None else None  # type: ignore[index]
             entry[name] = {"rank_schema_home": f.ranks[r].bar_median_home, "m1_home": round(f.ranks[r].voice.home, DECIMALS),
                            "yaml_home": home}
             if home is not None:

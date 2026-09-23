@@ -7,12 +7,14 @@ artefact -- the one place a test reads mined numbers, because band-conditioning 
 under test and only the real bimodal prelude marginal exercises it.
 """
 import copy
+import dataclasses
 from fractions import Fraction
+from pathlib import Path
 
 import pytest
 import yaml
 
-from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand, RegisterEvent,
+from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand, InnerRank, RegisterEvent,
                                      RegisterFrame, RegisterScript)
 from common.testing.dto_builders import a_scoring
 from planner import register_frame_load
@@ -78,7 +80,7 @@ def check_real_artefacts_load() -> None:
 
 def check_null_opening_and_gather_impute_to_zero() -> None:
     art = load_register_frame(slice_name="preludes")
-    assert any(m.upper.gather == 0.0 or m.lower.opening == 0.0 for m in art.movements)
+    assert any(m.params["top"].gather == 0.0 or m.params["bass"].opening == 0.0 for m in art.movements)
 
 
 # ---- loader: E007 rejects ---------------------------------------------------
@@ -95,17 +97,17 @@ def _valid(**over) -> dict:
              "opening": None, "gather": None, "half_delta": 0.0}
     low = dict(voice, home=54.0)
     movement = {"id": 1, "work": "BWV 1", "bars": 30,
-                "voices": {"upper": dict(voice), "lower": dict(low)}, "gap_q": [8.0, 16.0, 24.0]}
+                "ranks": {"top": dict(voice), "bass": dict(low)}, "gap_q": {"top_bass": [8.0, 16.0, 24.0]}}
     data = {"corpus_stamp": {"schema": "canonical", "db_label": "canonical.db",
                              "derivations": ["load@2.0.0@t"]},
-            "slice": "s", "population": 2, "apex_h_log_slope": 1.0,
+            "schema": "ranks", "slice": "s", "population": 2, "ranks": ["top", "bass"], "apex_h_log_slope": 1.0,
             "floor_exception": "test",
             "movements": [dict(movement), dict(movement, id=2, work="BWV 2")],
             "seam_bounds": {k: {"p50": 2.0, "p95": 8.0, "p99": 13.0, "n": 100, "trusted": True}
                             for k in ("continuation", "entry", "sequence_walk", "exchange",
                                       "gather")},
-            "dispersion": {"home_upper": 0.6, "home_lower": 0.6, "apex_h_upper": 0.6,
-                           "opening_upper": 0.6}}
+            "dispersion": {"home_top": 0.6, "home_bass": 0.6, "apex_h_top": 0.6,
+                           "opening_top": 0.6}}
     data.update(over)
     return data
 
@@ -142,9 +144,184 @@ def check_loader_rejects_a_slice_dominated_by_one_work(tmp_path, monkeypatch) ->
         load_register_frame(slice_name="s")
 
 
+def check_loader_rejects_a_missing_movement_key(tmp_path, monkeypatch) -> None:
+    data = _valid()
+    del data["movements"][0]["gap_q"]
+    _dump(tmp_path, monkeypatch, data)
+    with pytest.raises(AssertionError, match="keys"):
+        load_register_frame(slice_name="s")
+
+
+def check_loader_rejects_an_extra_rank_key(tmp_path, monkeypatch) -> None:
+    """An inner-rank field on a 2-rank artefact is refused: those fields exist iff len(ranks) >= 3 (RQ14)."""
+    data = _valid()
+    data["movements"][0]["ranks"]["top"]["reach"] = [-4.0, 6.0]
+    _dump(tmp_path, monkeypatch, data)
+    with pytest.raises(AssertionError, match="keys"):
+        load_register_frame(slice_name="s")
+
+
+def check_loader_rejects_rank_names_that_disagree_with_the_rows(tmp_path, monkeypatch) -> None:
+    data = _valid()
+    data["movements"][0]["ranks"] = {"top": data["movements"][0]["ranks"]["top"],
+                                     "low": data["movements"][0]["ranks"]["bass"]}
+    _dump(tmp_path, monkeypatch, data)
+    with pytest.raises(AssertionError, match="ranks"):
+        load_register_frame(slice_name="s")
+
+
+@pytest.mark.parametrize("ranks", [["bass", "top"], ["top"], ["top", "mid"], ["top", "top", "bass"]])
+def check_loader_rejects_ranks_not_ordered_top_to_bass(tmp_path, monkeypatch, ranks) -> None:
+    _dump(tmp_path, monkeypatch, _valid(ranks=ranks))
+    with pytest.raises(AssertionError, match="ordered top -> bass|must be distinct"):
+        load_register_frame(slice_name="s")
+
+
+@pytest.mark.parametrize("mutate", [lambda m: m.pop("id"), lambda m: m.update(movement=["BWV", "1", 1])],
+                         ids=["no identity", "two identities"])
+def check_loader_rejects_a_row_naming_its_movement_twice_or_not_at_all(tmp_path, monkeypatch, mutate) -> None:
+    data = _valid()
+    mutate(data["movements"][0])
+    _dump(tmp_path, monkeypatch, data)
+    with pytest.raises(AssertionError, match="exactly one of"):
+        load_register_frame(slice_name="s")
+
+
+_THREE_RANK = Path(__file__).resolve().parents[1] / "data" / "mined" / "nvoice" / "frame_ranks_3v" / "register_frame_ranks.yaml"
+
+
+def _three_rank() -> dict:
+    return yaml.safe_load(_THREE_RANK.read_text(encoding="utf-8"))
+
+
+def check_the_staged_three_rank_artefact_loads_and_agrees_with_its_s0_reader(monkeypatch) -> None:
+    """One `schema: ranks` loader at every N (RQ14): the staged 3-rank artefact loads here, its inner-rank fields
+    required and read, and EVERY value it shares with its S0 reader (tools/register_frame_ranks_load.py) is that
+    reader's -- `opening`/`gather` null imputed to 0.0 here, None there."""
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "tools"))
+    import register_frame_ranks_load as s0
+    ours = register_frame_load.parse_register_frame(raw=_three_rank(), source=str(_THREE_RANK))
+    theirs = s0.load_rank_frame(_THREE_RANK)
+    assert (ours.ranks, ours.population, ours.apex_h_log_slope, ours.floor_exception, ours.dispersion) == (
+        theirs.ranks, theirs.population, theirs.apex_h_log_slope, theirs.floor_exception, theirs.dispersion)
+    assert len(ours.ranks) == 3 and ours.seam_bounds == {}
+    assert {r: {k: (v.p50, v.p95, v.p99, v.n, v.trusted) for k, v in kinds.items()}
+            for r, kinds in ours.rank_seam_bounds.items()} == {
+        r: {k: (v.p50, v.p95, v.p99, v.n, v.trusted) for k, v in kinds.items()} for r, kinds in theirs.seam_bounds.items()}
+    assert {s: (f.companion_companion, f.companion_runner) for s, f in ours.floors.items()} == {
+        s: (f.companion_companion, f.companion_runner) for s, f in theirs.floors.items()}
+    for mine, s0_row in zip(ours.movements, theirs.movements, strict=True):
+        assert mine.movement is not None and mine.movement_id is None
+        assert (mine.work, mine.bars, mine.metre, dict(mine.gap_q), mine.state_bars, mine.state_homes, mine.phi) == (
+            s0_row.work, s0_row.bars, s0_row.metre, dict(s0_row.gap_q), s0_row.state_bars, s0_row.state_homes,
+            s0_row.phi)
+        for rank in ours.ranks:
+            a, b = mine.params[rank], s0_row.ranks[rank]
+            assert (a.home, a.home_sd, a.shape, a.apex_h, a.apex_frac, a.half_delta, a.bar_median_home, a.reach) == (
+                b.home, b.home_sd, b.shape, b.apex_h, b.apex_frac, b.half_delta, b.bar_median_home, b.reach)
+            assert (a.opening, a.gather) == (0.0 if b.opening is None else b.opening, 0.0 if b.gather is None else b.gather)
+
+
+def _without(path: tuple, raw: dict) -> dict:
+    node = raw
+    for key in path[:-1]:
+        node = node[key]
+    del node[path[-1]]
+    return raw
+
+
+@pytest.mark.parametrize("path", [
+    ("floors",), ("movements", 0, "phi"), ("movements", 0, "metre"), ("movements", 0, "state_homes"),
+    ("movements", 0, "ranks", "mid", "reach"), ("movements", 0, "ranks", "top", "bar_median_home"),
+    ("movements", 0, "gap_q", "outer"),
+], ids=lambda p: ".".join(str(k) for k in p))
+def check_a_three_rank_artefact_missing_an_inner_field_is_refused(path) -> None:
+    with pytest.raises(AssertionError, match="keys"):
+        register_frame_load.parse_register_frame(raw=_without(path, _three_rank()), source="3-rank")
+
+
+def check_a_three_rank_artefact_with_corpus_wide_seam_bounds_is_refused() -> None:
+    raw = _three_rank()
+    raw["seam_bounds"] = raw["seam_bounds"]["top"]
+    with pytest.raises(AssertionError, match="keys"):
+        register_frame_load.parse_register_frame(raw=raw, source="3-rank, flat bounds")
+
+
+@pytest.mark.parametrize("stray", [
+    lambda d: d.update(floors={}), lambda d: d["movements"][0].update(metre="4/4"),
+    lambda d: d["movements"][0].update(phi={}), lambda d: d["movements"][0]["gap_q"].update(outer=[1.0, 2.0, 3.0]),
+    lambda d: d["movements"][0]["ranks"]["bass"].update(bar_median_home=54.0),
+], ids=["floors", "row metre", "row phi", "outer gap", "rank bar_median_home"])
+def check_a_two_rank_artefact_with_an_inner_field_is_refused(tmp_path, monkeypatch, stray) -> None:
+    data = _valid()
+    stray(data)
+    _dump(tmp_path, monkeypatch, data)
+    with pytest.raises(AssertionError, match="keys"):
+        load_register_frame(slice_name="s")
+
+
+@pytest.mark.parametrize("bound, match", [
+    ({"p50": None, "p95": None, "p99": None, "n": 0, "trusted": True}, "false if n=0"),
+    ({"p50": 2.0, "p95": None, "p99": 13.0, "n": 10, "trusted": True}, "measured one all three"),
+    ({"p50": None, "p95": None, "p99": None, "n": 0, "trusted": False}, "every corpus-wide seam kind is measured"),
+], ids=["empty but trusted", "partial quantiles", "empty corpus-wide kind"])
+def check_loader_rejects_a_bad_seam_bound(tmp_path, monkeypatch, bound, match) -> None:
+    data = _valid()
+    data["seam_bounds"]["exchange"] = bound
+    _dump(tmp_path, monkeypatch, data)
+    with pytest.raises(AssertionError, match=match):
+        load_register_frame(slice_name="s")
+
+
+@pytest.mark.parametrize("mutate, match", [
+    (lambda d: d["movements"][0]["ranks"]["top"].update(apex_frac=1.5), "apex_frac"),
+    (lambda d: d["movements"][0]["ranks"]["top"].update(home=float("nan")), "finite"),
+    (lambda d: d["movements"][0].update(bars=-3), "count"),
+    (lambda d: d["movements"][0]["gap_q"].update(top_bass=[16.0, 8.0, 24.0]), "ascend"),
+    (lambda d: d["movements"][1].update(id=1), "appears twice"),
+    (lambda d: d["movements"][0].update(work=""), "work must name"),
+], ids=["apex_frac out of range", "non-finite", "negative count", "descending gap", "duplicate id", "empty work"])
+def check_loader_rejects_a_bad_value(tmp_path, monkeypatch, mutate, match) -> None:
+    data = _valid()
+    mutate(data)
+    _dump(tmp_path, monkeypatch, data)
+    with pytest.raises(AssertionError, match=match):
+        load_register_frame(slice_name="s")
+
+
+def check_a_triple_that_disagrees_with_its_work_is_refused() -> None:
+    raw = _three_rank()
+    raw["movements"][0]["work"] = "BWV 999"
+    with pytest.raises(AssertionError, match="does not name movement"):
+        register_frame_load.parse_register_frame(raw=raw, source="3-rank, wrong work")
+
+
+def check_the_frame_refuses_an_inner_rank_that_is_not_framed_or_is_outer() -> None:
+    """RegisterFrame.inner (S1.0 C9): an inner rank is a framed, non-outer voice."""
+    inner_rank = InnerRank(phi={"top": 0.5}, reach=(-4.0, 6.0), adjacent_gap_q={"top_mid": (3.0, 6.0, 10.0)})
+    three = RegisterFrame(home={0: HomeBand(70.0, 2), 1: HomeBand(62.0, 2), 2: HomeBand(50.0, 2)},
+                          shape={0: "flat", 1: "flat", 2: "flat"}, opening={0: 0, 1: 0, 2: 0},
+                          apex=ApexSpan(bar_lo=1, bar_hi=8, midi_by_voice={0: 80, 1: 72, 2: 60}),
+                          gather=GatherSpec(bars_from_end=3, target_by_voice={0: 70, 1: 62, 2: 50}), home_shift=None)
+    assert dataclasses.replace(three, inner={1: inner_rank}).inner == {1: inner_rank}
+    for bad in ({0: inner_rank}, {2: inner_rank}, {5: inner_rank}):
+        with pytest.raises(AssertionError, match="inner ranks"):
+            dataclasses.replace(three, inner=bad)
+
+
+def check_the_contracted_axes_are_home_per_rank_and_the_top_ranks_apex_and_opening() -> None:
+    """Only HOME (per rank), the top rank's APEX and OPENING are quantile-drawn; everything else reuses the
+    HULL point (operator ruling Q1)."""
+    from planner.register_frame_axes import register_axes
+    axes = register_axes(artefact=load_register_frame(slice_name="preludes"))
+    assert {d.name for d in axes.axes if d.draw == "quantile"} == {
+        "home_top", "home_bass", "apex_h_res_top", "opening_top"}
+    assert {d.draw for d in axes.axes} == {"quantile", "blend"}
+
+
 def check_loader_rejects_a_bad_shape_class(tmp_path, monkeypatch) -> None:
     data = _valid()
-    data["movements"][0]["voices"]["upper"]["shape"] = "soaring"
+    data["movements"][0]["ranks"]["top"]["shape"] = "soaring"
     _dump(tmp_path, monkeypatch, data)
     with pytest.raises(AssertionError, match="shape"):
         load_register_frame(slice_name="s")
@@ -211,7 +388,7 @@ def check_draw_frame_throws_when_the_apex_is_unattainable(tmp_path, monkeypatch)
                          for i in (1, 2, 3)]     # distinct works: the blend bounds one work's share
     data["population"] = len(data["movements"])
     for movement in data["movements"]:
-        movement["voices"]["upper"]["apex_h"] = 200.0     # apex ~ home + ~200 + trend, over any hi
+        movement["ranks"]["top"]["apex_h"] = 200.0       # apex ~ home + ~200 + trend, over any hi
     _dump(tmp_path, monkeypatch, data)
     with pytest.raises(AssertionError, match="apex v0.*over ceiling"):
         draw_frame(scoring=a_scoring(), slice_name="s", total_bars=40, seed=1)

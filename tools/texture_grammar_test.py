@@ -172,7 +172,8 @@ def check_the_principal_is_the_bass_unless_it_runs_and_a_runner_rank_must_exist(
 
 def check_positions_are_heads_strong_beats_and_half_bar_window_starts() -> None:
     assert ar.bar_positions(4, 4) == ((0.0, "downbeat"), (0.5, "strong+window"))
-    assert ar.bar_positions(3, 4) == ((0.0, "downbeat"), (0.5, "strong"))
+    assert ar.bar_positions(3, 4) == ((0.0, "downbeat"),)   # an odd simple bar has ONE accent (086ab6a00)
+    assert ar.bar_positions(3, 8) == ((0.0, "downbeat"),)
     assert ar.bar_positions(2, 4) == ((0.0, "downbeat"), (0.25, "window"))
     assert ar.bar_positions(9, 8) == ((0.0, "downbeat"), (0.375, "strong"), (0.75, "strong"))
     assert ar.bar_positions(12, 8) == ((0.0, "downbeat"), (0.375, "strong"), (0.75, "strong+window"), (1.125, "strong"))
@@ -462,18 +463,19 @@ def check_the_live_state_carry_does_cross_an_owner_change_and_the_table_says_so(
 
 
 def check_a_strong_beat_that_is_not_a_chord_window_start_never_enters_the_carry() -> None:
-    """The other half of the name, and the defect the second rename fixed. A 3/4 bar has two positions -- the
-    downbeat (a window start) and beat 3 (strong, and no window, a triple bar having no half) -- and the carry
-    is read and written at the FIRST only. The low voice strikes each downbeat and is silent by beat 3, so were
-    beat 3 in the carry every row would read `after_rest`; they read `after_attack`. It is an H bar, not a C
-    one, which is the other half of "live non-runner": name the table after C and it claims the wrong set.
-    Beat 3 IS counted by the other tables -- `never enters the CARRY` is not `is not read`."""
-    assert ar.bar_positions(3, 4) == ((0.0, ar.POS_DOWNBEAT), (0.5, ar.POS_STRONG)), (
-        "the 3/4 fixture must offer a strong beat that is not a window start")
-    bar = 3 / 4
-    top = _stream(1, [(bar * b + i / 16, 1 / 16, 72) for b in range(4) for i in range(12)])
+    """The other half of the name, and the defect the second rename fixed. A 9/8 bar has three positions -- the
+    downbeat (a window start) and beats 2 and 3 (strong, and no window, a triple bar having no half) -- and the
+    carry is read and written at the FIRST only. The low voice strikes each downbeat and is silent by beat 2, so
+    were beats 2-3 in the carry every row would read `after_rest`; they read `after_attack`. It is an H bar, not
+    a C one, which is the other half of "live non-runner": name the table after C and it claims the wrong set.
+    Beats 2-3 ARE counted by the other tables -- `never enters the CARRY` is not `is not read`. (The fixture was
+    3/4 until 086ab6a00 ruled an odd simple bar has one accent: 3/4 no longer offers such a beat.)"""
+    assert ar.bar_positions(9, 8) == ((0.0, ar.POS_DOWNBEAT), (0.375, ar.POS_STRONG), (0.75, ar.POS_STRONG)), (
+        "the 9/8 fixture must offer strong beats that are not window starts")
+    bar = 9 / 8
+    top = _stream(1, [(bar * b + i / 16, 1 / 16, 72) for b in range(4) for i in range(18)])
     low = _stream(2, [(bar * b, 1 / 4, 60) for b in range(4)])
-    piece = _piece([top, low], metre=(3, 4))
+    piece = _piece([top, low], metre=(9, 8))
     assert [piece.runners(b) for b in range(4)] == [(0,)] * 4, "the top must be the lone runner in every bar"
     assert {piece.bars[b][1].role for b in range(4)} == {nc.ROLE_HELD}, "the carried voice is H, never C"
     windows = tuple(nc.chord_window(bar * b, bar, 0, "major") for b in range(-1, 4))
@@ -481,8 +483,8 @@ def check_a_strong_beat_that_is_not_a_chord_window_start_never_enters_the_carry(
                              runner_attack_only=False)
     assert dict(counts.after_last_live_window_start_state) == {("top", "bass", "after_attack"): [2, 2]}, (
         "bars 1-3 are read, so only the downbeats of bars 2 and 3 have a window start before them")
-    assert counts.non_attack[("top", "bass", nr.CLASS_PRINCIPAL, ar.POS_STRONG)][ar.STATE_REST] == 3, (
-        "the beat-3 rests are counted, and only kept out of the carry")
+    assert counts.non_attack[("top", "bass", nr.CLASS_PRINCIPAL, ar.POS_STRONG)][ar.STATE_REST] == 6, (
+        "the beat-2 and beat-3 rests of bars 1-3 are counted, and only kept out of the carry")
 
 
 # ---- line: quotes, quality tones, approach, melodic profile ----------------------------------------------------------

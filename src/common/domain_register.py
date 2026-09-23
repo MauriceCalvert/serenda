@@ -14,7 +14,7 @@ need only the object's own fields are asserted here; compass/joint/event-adjacen
 need Scoring or the span chain live in plan_invariants_register (report-only, S4.5).
 """
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 
 REGISTER_EVENT_KINDS: tuple[str, ...] = (
@@ -49,6 +49,16 @@ class HomeShift:
 
 
 @dataclass(frozen=True)
+class InnerRank:
+    """An INNER rank's frame (prelude_voices.md S4.3; drawn from S2): where it sits between the outer ranks per
+    runner state -- phi = (inner - bass) / (top - bass), None where unmeasured -- its bar-median reach about its
+    home, and the quantiles of its gaps to the adjacent ranks."""
+    phi: Mapping[str, float | None]                        # runner state -> phi
+    reach: tuple[float, float]                             # low, high: semitones about the rank's home
+    adjacent_gap_q: Mapping[str, tuple[float, float, float]]  # adjacent pair -> [p10, p50, p90]
+
+
+@dataclass(frozen=True)
 class RegisterFrame:
     home: Mapping[int, HomeBand]        # voice -> band
     shape: Mapping[int, str]            # voice -> shape class (REGISTER_SHAPE_CLASSES)
@@ -56,11 +66,17 @@ class RegisterFrame:
     opening: Mapping[int, int]          # voice -> disposition st vs home
     gather: GatherSpec
     home_shift: HomeShift | None        # None unless M1 attests bimodality (S1: always None)
+    # The inner ranks' frames, by voice (S1.0 C9): empty at two ranks and until S2 draws a 3-rank frame.
+    inner: Mapping[int, InnerRank] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         assert set(self.home) == set(self.shape) == set(self.opening), (
             f"frame voice keys disagree: home {sorted(self.home)}, shape "
             f"{sorted(self.shape)}, opening {sorted(self.opening)}")
+        outer = {min(self.home), max(self.home)} if self.home else set()
+        assert set(self.inner) <= set(self.home) and not set(self.inner) & outer, (
+            f"inner ranks {sorted(self.inner)} must be framed voices ({sorted(self.home)}) and never an outer "
+            f"one ({sorted(outer)}): the top and bass are framed by home/apex/opening/gather alone")
         for voice, klass in self.shape.items():
             assert klass in REGISTER_SHAPE_CLASSES, (
                 f"voice {voice} shape {klass!r} not in {REGISTER_SHAPE_CLASSES}")

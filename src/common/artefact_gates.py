@@ -1,4 +1,4 @@
-"""The two gates every hand-written or mined YAML artefact passes on load (A007: one home).
+"""The gates every hand-written or mined YAML artefact passes on load (A007: one home).
 
 `exact_keys`: a mapping carries exactly its required keys, plus any of its optional ones -- a missing
 key and an extra key are both refused, naming the source and the sets (external data is faulty until
@@ -7,8 +7,11 @@ unless a `floor_exception` ruling is stamped beside it.
 
 Promoted from `planner.register_frame_load` (its `_exact` and its inline floor gate) when the texture
 presets became their second reader (prelude_voices.md S10 S1.0 C4); the messages are the register
-frame's own.
+frame's own. The typed-value gates -- a finite `number`, an `optional` one, a `count`, an `ascending` row --
+joined them when the register frame took its rank schema (S1.0 C9).
 """
+import math
+
 from common.constants import HULL_MIN_POPULATION
 
 
@@ -28,3 +31,25 @@ def assert_population_floor(*, population: int, floor_exception: str | None, sou
     assert population >= HULL_MIN_POPULATION or floor_exception, (
         f"{source}: population {population} < HULL_MIN_POPULATION {HULL_MIN_POPULATION} and no "
         f"floor_exception ruling stamped")
+
+
+def number(*, raw: object, source: str) -> float:
+    assert isinstance(raw, (int, float)) and not isinstance(raw, bool) and math.isfinite(raw), (
+        f"{source}: expected a finite number, got {raw!r}")
+    return float(raw)
+
+
+def optional(*, raw: object, source: str) -> float | None:
+    return None if raw is None else number(raw=raw, source=source)
+
+
+def count(*, raw: object, source: str) -> int:
+    assert isinstance(raw, int) and not isinstance(raw, bool) and raw >= 0, f"{source}: expected a count, got {raw!r}"
+    return raw
+
+
+def ascending(*, raw: object, length: int, source: str) -> tuple[float, ...]:
+    assert isinstance(raw, list) and len(raw) == length, f"{source}: expected {length} numbers, got {raw!r}"
+    values = tuple(number(raw=v, source=f"{source}[{i}]") for i, v in enumerate(raw))
+    assert list(values) == sorted(values), f"{source}: must ascend, got {list(values)}"
+    return values

@@ -2,9 +2,11 @@
 
 The frame draws its OWN hull point from register_frame.yaml (the density hull point the spec
 names is dark -- S12.0.1): adapt the artefact to a PlannerAxes, blend it through the extended
-blend_vectors, then OVERRIDE the four contracted axes (home both voices, apex_h upper, opening
-upper) with band-conditioned inverse-CDF quantile draws (operator ruling Q1) while the rest
-reuse the hull point. `apex_h` is de-trended: the residual is drawn/blended and the piece's own
+blend_vectors, then OVERRIDE the four contracted axes (home per rank, apex_h and opening of the top
+rank) with band-conditioned inverse-CDF quantile draws (operator ruling Q1) while the rest
+reuse the hull point. The artefact's ranks map to the scoring's seated voices in register order (rank i ->
+the layout's i-th voice), and a rank's salt is its base + REG_VOICE_SALT_STRIDE x its rank index (S1.0 C9: at
+two ranks the rank index IS the voice). A 3-rank artefact's inner frame is drawn from S2. `apex_h` is de-trended: the residual is drawn/blended and the piece's own
 log-length trend added back (S11.8). `shape` comes from the max-weight movement (categorical).
 `home_shift` is None at S1 (M1 does not yet attest bimodality). Rung 0 (design S4.2): a bounded
 conditioned redraw over a sub-seed, then a throw naming the infeasible field.
@@ -17,13 +19,15 @@ from axis_draw.axis_streams import axis_rng
 from common.constants import (CLOSE_LEAD_IN_BARS, FIGURATION_SUPPORT_CLEARANCE,
                               REG_VOICE_SALT_STRIDE, SEED_AXIS_HULL_SALT, SEED_REG_APEX_SALT,
                               SEED_REG_HOME_SALT, SEED_REG_OPENING_SALT)
+from common import voice_layout
 from common.domain import Scoring
 from common.domain_register import ApexSpan, GatherSpec, HomeBand, RegisterFrame
 from planner.register_frame_axes import marginal, register_axes
-from planner.register_frame_load import RegisterArtefact, RegisterMovement, load_register_frame
+from planner.register_frame_load import RegisterArtefact, load_register_frame
 from planner.register_frame_quantile import band_nearest_mode, quantile_draw
+from common.constants_rank import RANK_BASS, RANK_TOP
+from planner.register_rank_rows import RegisterMovement, inner
 
-_VOICES: tuple[tuple[int, str], ...] = ((0, "upper"), (1, "lower"))
 _FRAME_REDRAW_LIMIT: int = 8      # rung-0 bounded redraw budget (design S4.2)
 _REDRAW_STRIDE: int = 10_000      # sub-seed offset per redraw attempt
 
@@ -51,26 +55,41 @@ def _draw(*, artefact: RegisterArtefact, axes: PlannerAxes, scoring: Scoring, to
     dominant = _dominant_movement(artefact=artefact, rows=rows, weights=weights)
     trend = artefact.apex_h_log_slope * math.log(total_bars)
     home, shape, opening, apex_midi, gather = {}, {}, {}, {}, {}
-    for voice, role in _VOICES:
-        half_width = max(1, round(blended[axes.column(name=f"home_sd_{role}")] / 2))
-        centre = _home_centre(artefact=artefact, role=role, scoring=scoring, voice=voice,
+    for index, (voice, rank) in enumerate(_rank_voices(artefact=artefact, scoring=scoring)):
+        half_width = max(1, round(blended[axes.column(name=f"home_sd_{rank}")] / 2))
+        centre = _home_centre(artefact=artefact, rank=rank, scoring=scoring, voice=voice, index=index,
                               half_width=half_width, seed=seed)
         home[voice] = HomeBand(centre=centre, half_width=half_width)
-        shape[voice] = (dominant.upper if role == "upper" else dominant.lower).shape
-        apex_res = (_quantile_field(artefact=artefact, field="apex_h_res", role=role,
-                                    salt=SEED_REG_APEX_SALT, voice=voice, seed=seed)
-                    if role == "upper" else blended[axes.column(name="apex_h_res_lower")])
+        shape[voice] = dominant.params[rank].shape
+        apex_res = (_quantile_field(artefact=artefact, field="apex_h_res", rank=rank,
+                                    salt=SEED_REG_APEX_SALT, index=index, seed=seed)
+                    if rank == RANK_TOP else blended[axes.column(name=f"apex_h_res_{rank}")])
         apex_midi[voice] = round(centre + apex_res + trend)
-        opening[voice] = round(_quantile_field(artefact=artefact, field="opening", role=role,
-                                               salt=SEED_REG_OPENING_SALT, voice=voice, seed=seed)
-                               if role == "upper" else blended[axes.column(name="opening_lower")])
-        gather[voice] = round(centre + blended[axes.column(name=f"gather_{role}")])
+        opening[voice] = round(_quantile_field(artefact=artefact, field="opening", rank=rank,
+                                               salt=SEED_REG_OPENING_SALT, index=index, seed=seed)
+                               if rank == RANK_TOP else blended[axes.column(name=f"opening_{rank}")])
+        gather[voice] = round(centre + blended[axes.column(name=f"gather_{rank}")])
+    top: int = voice_layout.from_scoring(scoring=scoring).top
     return RegisterFrame(
         home=home, shape=shape, opening=opening,
-        apex=_apex_span(shape_upper=shape[0], apex_frac=blended[axes.column(name="apex_frac_upper")],
+        apex=_apex_span(shape_top=shape[top], apex_frac=blended[axes.column(name=f"apex_frac_{RANK_TOP}")],
                         total_bars=total_bars, midi=apex_midi),
         gather=GatherSpec(bars_from_end=CLOSE_LEAD_IN_BARS, target_by_voice=gather),
         home_shift=None)
+
+
+def _rank_voices(*, artefact: RegisterArtefact, scoring: Scoring) -> tuple[tuple[int, str], ...]:
+    """(voice, rank) for every rank, rank i on the scoring layout's i-th seated voice (register order). The outer
+    ranks only: an inner rank's frame is S2's (RegisterFrame.inner)."""
+    layout = voice_layout.from_scoring(scoring=scoring)
+    assert not inner(artefact.ranks) and artefact.ranks == (RANK_TOP, RANK_BASS), (
+        f"{artefact.slice_name}: ranks {artefact.ranks} -- the frame draw draws the two outer ranks; a 3-rank "
+        f"frame (RegisterFrame.inner) is drawn from S2")
+    assert layout.voice_count == len(artefact.ranks), (
+        f"{artefact.slice_name}: {len(artefact.ranks)} ranks for a scoring seating {layout.voice_count} voices -- "
+        f"a frame frames every seated voice, so a {layout.voice_count}-voice genre points register_slice at a "
+        f"{layout.voice_count}-rank artefact")
+    return ((layout.top, RANK_TOP), (layout.bass, RANK_BASS))
 
 
 def _dominant_movement(*, artefact: RegisterArtefact, rows: tuple[MovementRow, ...],
@@ -80,29 +99,29 @@ def _dominant_movement(*, artefact: RegisterArtefact, rows: tuple[MovementRow, .
     return next(m for m in artefact.movements if m.movement_id == dominant_id)
 
 
-def _home_centre(*, artefact: RegisterArtefact, role: str, scoring: Scoring, voice: int,
+def _home_centre(*, artefact: RegisterArtefact, rank: str, scoring: Scoring, voice: int, index: int,
                  half_width: int, seed: int) -> float:
     """Band-conditioned quantile: split the home marginal at its valley, keep the mode nearest
     the voice's own-instrument band centre, draw within [band_lo+hw, band_hi-hw]."""
     inst = scoring.assignments[voice]
     band_lo, band_hi = inst.planning_low(), inst.planning_high()
-    mode = band_nearest_mode(values=marginal(artefact=artefact, field="home", role=role),
+    mode = band_nearest_mode(values=marginal(artefact=artefact, field="home", rank=rank),
                              band_centre=(band_lo + band_hi) / 2)
-    rng = axis_rng(seed=seed, salt=SEED_REG_HOME_SALT + REG_VOICE_SALT_STRIDE * voice)
+    rng = axis_rng(seed=seed, salt=SEED_REG_HOME_SALT + REG_VOICE_SALT_STRIDE * index)
     return quantile_draw(rng=rng, values=mode, lo=band_lo + half_width, hi=band_hi - half_width)
 
 
-def _quantile_field(*, artefact: RegisterArtefact, field: str, role: str, salt: int,
-                    voice: int, seed: int) -> float:
-    rng = axis_rng(seed=seed, salt=salt + REG_VOICE_SALT_STRIDE * voice)
-    return quantile_draw(rng=rng, values=marginal(artefact=artefact, field=field, role=role))
+def _quantile_field(*, artefact: RegisterArtefact, field: str, rank: str, salt: int,
+                    index: int, seed: int) -> float:
+    rng = axis_rng(seed=seed, salt=salt + REG_VOICE_SALT_STRIDE * index)
+    return quantile_draw(rng=rng, values=marginal(artefact=artefact, field=field, rank=rank))
 
 
-def _apex_span(*, shape_upper: str, apex_frac: float, total_bars: int,
+def _apex_span(*, shape_top: str, apex_frac: float, total_bars: int,
                midi: dict[int, int]) -> ApexSpan:
     """late_singleton -> a tight window at the apex_frac position; every corridor/crest class ->
     the ceiling-corridor 1..total_bars (design S4.1 apex-supremacy inversion)."""
-    if shape_upper != "late_singleton":
+    if shape_top != "late_singleton":
         return ApexSpan(bar_lo=1, bar_hi=total_bars, midi_by_voice=midi)
     centre = round(apex_frac * total_bars)  # lawcheck: L028 apex_frac is a fraction OF the piece; x total_bars is its absolute bar
     return ApexSpan(bar_lo=min(max(centre - 1, 1), total_bars),

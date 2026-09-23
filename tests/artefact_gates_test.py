@@ -11,7 +11,7 @@ import re
 
 import pytest
 
-from common.artefact_gates import assert_population_floor, exact_keys
+from common.artefact_gates import ascending, assert_population_floor, count, exact_keys, number, optional
 from common.constants import HULL_MIN_POPULATION
 
 _SOURCE: str = "fixture.yaml"
@@ -95,3 +95,30 @@ def check_population_floor_rejects_an_empty_floor_exception() -> None:
     """An empty stamp is no ruling: the gate reads the ruling's text, not the key's presence."""
     with pytest.raises(AssertionError, match=_floor_refusal(HULL_MIN_POPULATION - 1)):
         assert_population_floor(population=HULL_MIN_POPULATION - 1, floor_exception="", source=_SOURCE)
+
+
+# ---- the typed-value gates (S1.0 C9): accepts and MUST-REJECTs --------------------------------------------
+
+def check_the_typed_value_gates_accept_their_values() -> None:
+    assert (number(raw=3, source=_SOURCE), optional(raw=None, source=_SOURCE), count(raw=0, source=_SOURCE)) == (
+        3.0, None, 0)
+    assert ascending(raw=[1.0, 1.0, 2.5], length=3, source=_SOURCE) == (1.0, 1.0, 2.5)
+
+
+@pytest.mark.parametrize("raw", [float("nan"), float("inf"), True, "3", None], ids=repr)
+def check_number_rejects_a_non_finite_or_non_number(raw) -> None:
+    with pytest.raises(AssertionError, match="expected a finite number"):
+        number(raw=raw, source=_SOURCE)
+
+
+@pytest.mark.parametrize("raw", [-1, 2.0, False, None], ids=repr)
+def check_count_rejects_a_negative_non_int_or_bool(raw) -> None:
+    with pytest.raises(AssertionError, match="expected a count"):
+        count(raw=raw, source=_SOURCE)
+
+
+@pytest.mark.parametrize("raw, match", [([3.0, 1.0, 2.0], "must ascend"), ([1.0, 2.0], "expected 3 numbers"),
+                                        ((1.0, 2.0, 3.0), "expected 3 numbers")], ids=["descending", "short", "tuple"])
+def check_ascending_rejects_an_unordered_or_wrong_length_row(raw, match) -> None:
+    with pytest.raises(AssertionError, match=match):
+        ascending(raw=raw, length=3, source=_SOURCE)

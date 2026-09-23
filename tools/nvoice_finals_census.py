@@ -143,6 +143,7 @@ from extract_bach_finals import FINAL_SOURCES_SQL, movement_gesture
 from mine_register_frame_ranks import ARTEFACT_FILE as RANK_FRAME_FILE
 from mine_register_frame_ranks import TOPIC_BY_VOICES as RANK_FRAME_TOPICS
 from planner.register_frame_load import RegisterArtefact, load_register_frame
+from planner.register_rank_rows import RANK_BASS, RANK_TOP
 from playability.playability_reach_model import InstrumentReach
 from playability.playability_schema_loader import load_instrument_reach
 from playability.playability_vertical_veto import body_can_hold
@@ -744,8 +745,8 @@ def gather_quantiles(pairs: Sequence[tuple[float, float]], *, source: str) -> di
 def stated_target_sets(frame: RegisterArtefact) -> tuple[dict[int, dict[str, tuple[int, ...]]], dict[str, object]]:
     """sec 3.2 / 3.3's STATED homes with the pre-rebuild 2-rank genre gather: the upper voice's offset for every
     non-bass rank (INFERENCE -- a 2-rank artefact states no inner gather) and the lower voice's for the bass."""
-    upper = gather_quantiles([(m.upper.gather, 1.0) for m in frame.movements], source="2-rank frame upper")
-    lower = gather_quantiles([(m.lower.gather, 1.0) for m in frame.movements], source="2-rank frame lower")
+    upper = gather_quantiles([(m.params[RANK_TOP].gather, 1.0) for m in frame.movements], source="2-rank frame upper")
+    lower = gather_quantiles([(m.params[RANK_BASS].gather, 1.0) for m in frame.movements], source="2-rank frame lower")
     sets: dict[int, dict[str, tuple[int, ...]]] = {}
     for voices in SEATED_VOICE_COUNTS:
         homes = STATED_RANK_HOMES[voices]

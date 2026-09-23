@@ -1,68 +1,61 @@
 """Loader for the S0 register hull artefact (data/mined/<slice>/register_frame.yaml,
-grammar register_authority_specs.md S9.1).
+grammar register_authority_specs.md S9.1), in the RANK schema (`schema: ranks`, prelude_voices.md S10 S1.0 C9):
+one loader at every N, its rows (`register_rank_rows`) a parameter set per rank named top -> bass.
 
 Absolutely defensive (CLAUDE.md): every level is validated by exact key-set equality, so an
 unknown or missing key throws naming the file and the key rather than drawing a silent default.
-The one sanctioned imputation is `opening`/`gather` == null -> 0.0, the AR(1) open-at-home /
-gather-at-home stationary null (design S6.6) -- a suppressed opening IS the null, not missing
-data. Population below HULL_MIN_POPULATION throws UNLESS a `floor_exception` ruling is stamped
-(the 15 two-part inventions, operator ruling 2026-08-27). No work may hold more than
-HULL_MAX_WORK_SHARE of the rows: the hull blend's quote gate (axis_draw.axis_quote) relies on that
-bound to stay unreachable, and this is the one artefact that reaches the gate. The planner_axes
-loader that also asserted it was refused and deleted 2026-09-15 (planner_authority_rejected.md S9).
+The one sanctioned imputation is `opening`/`gather` == null -> 0.0 (`register_rank_rows`). Population below
+HULL_MIN_POPULATION throws UNLESS a `floor_exception` ruling is stamped (the 15 two-part inventions, operator
+ruling 2026-08-27). No work may hold more than HULL_MAX_WORK_SHARE of the rows: the hull blend's quote gate
+(axis_draw.axis_quote) relies on that bound to stay unreachable, and this is the one artefact that reaches the
+gate. The planner_axes loader that also asserted it was refused and deleted 2026-09-15 (planner_authority_rejected.md
+S9).
+
+What differs with the rank count is the inner ranks' own data, required iff `len(ranks) >= 3` (RQ14): the seam
+bounds are CORPUS-WIDE by event kind at two ranks (reach is physical) and PER RANK from three, where a kind no
+movement exercised is stamped empty (n 0, null quantiles); the `floors` table, keyed by the bar set each floor was
+read on, exists only from three. `dispersion` holds `home_<rank>` for every rank and `apex_h`/`opening` for the
+top rank. The staged 3-rank artefact (`data/mined/nvoice/frame_ranks_3v`) loads through here; its S0 reader
+`tools/register_frame_ranks_load.py` retires into this one when S2 promotes it.
 """
-from common.constants import MINED_DIR
 from collections import Counter
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
 
 from axis_draw.axis_artefact import CorpusStampFields, parse_corpus_stamp
-from common.artefact_gates import assert_population_floor, exact_keys
-from common.constants import HULL_MAX_WORK_SHARE
-from common.domain_register import REGISTER_SHAPE_CLASSES
+from common.artefact_gates import assert_population_floor, count, exact_keys, number, optional
+from common.constants import HULL_MAX_WORK_SHARE, MINED_DIR
+from common.domain_register import REGISTER_EVENT_KINDS
+from planner.register_rank_rows import SCHEMA_RANKS, RegisterMovement, inner, movement, rank_list
 
 _MINED_DIR: Path = MINED_DIR
-_TOP_KEYS = frozenset({"corpus_stamp", "slice", "population", "apex_h_log_slope",
+_TOP_KEYS = frozenset({"corpus_stamp", "schema", "slice", "population", "ranks", "apex_h_log_slope",
                        "movements", "seam_bounds", "dispersion"})
-_MOVEMENT_KEYS = frozenset({"id", "work", "bars", "voices", "gap_q"})
-_VOICE_KEYS = frozenset({"upper", "lower"})
-_PARAM_KEYS = frozenset({"home", "home_sd", "shape", "apex_h", "apex_frac",
-                         "opening", "gather", "half_delta"})
-_BOUND_KINDS = frozenset({"continuation", "entry", "sequence_walk", "exchange", "gather"})
+_TOP_KEYS_INNER = frozenset({"floors"})
 _BOUND_KEYS = frozenset({"p50", "p95", "p99", "n", "trusted"})
-_DISPERSION_KEYS = frozenset({"home_upper", "home_lower", "apex_h_upper", "opening_upper"})
-
-
-@dataclass(frozen=True)
-class VoiceParams:
-    home: float
-    home_sd: float
-    shape: str
-    apex_h: float
-    apex_frac: float
-    opening: float     # null in the artefact -> 0.0 (open at home)
-    gather: float      # null -> 0.0 (gather at home)
-    half_delta: float
-
-
-@dataclass(frozen=True)
-class RegisterMovement:
-    movement_id: int
-    work: str
-    bars: int
-    upper: VoiceParams
-    lower: VoiceParams
+# The bar sets a floor reading is stamped on: each floor on the bars its own definition names, and both on the
+# lone-runner bars in which every rank sounds (frame_ranks_report.yaml `floor_bar_sets`).
+FLOOR_BAR_SETS: tuple[str, ...] = ("each_floor_own_bars", "all_sounding_bars")
+_FLOOR_KEYS = frozenset({"companion_companion", "companion_runner"})
+_DISPERSION_TOP = ("apex_h", "opening")      # dispersion prefixes stated for the top rank only
 
 
 @dataclass(frozen=True)
 class SeamBound:
-    p50: float
-    p95: float
-    p99: float
+    p50: float | None      # None only on an empty kind (n 0), which a per-rank table may stamp
+    p95: float | None
+    p99: float | None
     n: int
     trusted: bool
+
+
+@dataclass(frozen=True)
+class RankFloors:
+    companion_companion: Mapping[str, float]              # lone outer runner rank -> A2 floor (p10)
+    companion_runner: Mapping[str, Mapping[str, float]]   # runner rank -> adjacent companion -> R7(b) floor
 
 
 @dataclass(frozen=True)
@@ -70,73 +63,93 @@ class RegisterArtefact:
     corpus: CorpusStampFields
     slice_name: str
     population: int
+    ranks: tuple[str, ...]
     apex_h_log_slope: float
     floor_exception: str | None
     movements: tuple[RegisterMovement, ...]
-    seam_bounds: dict[str, SeamBound]
+    seam_bounds: dict[str, SeamBound]                       # two ranks: corpus-wide by kind; else empty
+    rank_seam_bounds: Mapping[str, Mapping[str, SeamBound]]  # three or more: rank -> kind; else empty
+    floors: Mapping[str, RankFloors]                         # three or more: bar set -> floors; else empty
     dispersion: dict[str, float]
-
-
-def _params(*, raw: object, source: str) -> VoiceParams:
-    d = exact_keys(raw=raw, keys=_PARAM_KEYS, source=source)
-    assert d["shape"] in REGISTER_SHAPE_CLASSES, (
-        f"{source}: shape {d['shape']!r} not in {REGISTER_SHAPE_CLASSES}")
-    opening = 0.0 if d["opening"] is None else float(d["opening"])
-    gather = 0.0 if d["gather"] is None else float(d["gather"])
-    return VoiceParams(home=float(d["home"]), home_sd=float(d["home_sd"]), shape=str(d["shape"]),
-                       apex_h=float(d["apex_h"]), apex_frac=float(d["apex_frac"]),
-                       opening=opening, gather=gather, half_delta=float(d["half_delta"]))
-
-
-def _movement(*, raw: object, source: str) -> RegisterMovement:
-    d = exact_keys(raw=raw, keys=_MOVEMENT_KEYS, source=source)
-    voices = exact_keys(raw=d["voices"], keys=_VOICE_KEYS, source=f"{source} voices")
-    return RegisterMovement(
-        movement_id=int(d["id"]), work=str(d["work"]), bars=int(d["bars"]),
-        upper=_params(raw=voices["upper"], source=f"{source} upper"),
-        lower=_params(raw=voices["lower"], source=f"{source} lower"))
 
 
 def _bound(*, raw: object, source: str) -> SeamBound:
     d = exact_keys(raw=raw, keys=_BOUND_KEYS, source=source)
-    return SeamBound(p50=float(d["p50"]), p95=float(d["p95"]), p99=float(d["p99"]),
-                     n=int(d["n"]), trusted=bool(d["trusted"]))
+    n = count(raw=d["n"], source=f"{source} n")
+    q = [optional(raw=d[k], source=f"{source} {k}") for k in ("p50", "p95", "p99")]
+    assert (n == 0 and all(v is None for v in q)) or (n > 0 and all(v is not None for v in q)), (
+        f"{source}: an empty kind (n 0) has null quantiles and a measured one all three; got n={n} {q}")
+    assert isinstance(d["trusted"], bool) and (n > 0 or not d["trusted"]), f"{source}: trusted must be a bool, false if n=0"
+    return SeamBound(p50=q[0], p95=q[1], p99=q[2], n=n, trusted=d["trusted"])
 
 
-def load_register_frame(*, slice_name: str) -> RegisterArtefact:
-    """Load and validate data/mined/<slice_name>/register_frame.yaml. Throws naming the file
-    and key on any defect; accepts an under-floor population only under a floor_exception stamp."""
-    path = _MINED_DIR / slice_name / "register_frame.yaml"
-    assert path.exists(), (
-        f"no register hull artefact at {path}; mine it from the main checkout with "
-        f"tools\\mine_register_frame.py --db corpus\\canonical.db --slice <genre>, where <genre> is "
-        f"the GENRE whose register slice folder is {slice_name!r} (the miner maps genre->folder, "
-        f"e.g. --slice prelude writes the 'preludes' artefact) -- NOT --slice {slice_name}, which "
-        f"selects no movements")
-    src = str(path)
-    raw = exact_keys(raw=yaml.safe_load(path.read_text(encoding="utf-8")),
-                 keys=_TOP_KEYS, source=src, optional=frozenset({"floor_exception"}))
-    floor_exception = raw.get("floor_exception")
-    population = int(raw["population"])
-    assert_population_floor(population=population, floor_exception=floor_exception, source=src)
-    movements = tuple(_movement(raw=m, source=f"{src} movement {i}")
-                      for i, m in enumerate(raw["movements"]))
-    assert len(movements) == population, (
-        f"{src}: population {population} != {len(movements)} movement rows")
-    assert movements, f"{src}: no movement rows; a hull artefact needs a population"
+def _bounds(*, raw: object, source: str, measured: bool) -> dict[str, SeamBound]:
+    """One bound per event kind; *measured* (the corpus-wide 2-rank table) refuses an empty kind, which only a
+    per-rank table may stamp (an event no movement exercised in that rank)."""
+    rows = exact_keys(raw=raw, keys=frozenset(REGISTER_EVENT_KINDS), source=source)
+    out = {k: _bound(raw=v, source=f"{source}.{k}") for k, v in rows.items()}
+    assert not measured or all(b.n > 0 for b in out.values()), (
+        f"{source}: every corpus-wide seam kind is measured (n > 0); the empty kinds are {[k for k, b in out.items() if b.n == 0]}")
+    return out
+
+
+def _floors(*, raw: object, ranks: tuple[str, ...], source: str) -> RankFloors:
+    d = exact_keys(raw=raw, keys=_FLOOR_KEYS, source=source)
+    pairs = exact_keys(raw=d["companion_companion"], keys=frozenset((ranks[0], ranks[-1])), source=f"{source} pairs")
+    runner = exact_keys(raw=d["companion_runner"], keys=frozenset(ranks), source=f"{source} runner")
+    adjacent = {r: frozenset(ranks[j] for j in (i - 1, i + 1) if 0 <= j < len(ranks)) for i, r in enumerate(ranks)}
+    return RankFloors(
+        companion_companion={r: number(raw=v, source=f"{source}.companion_companion.{r}") for r, v in pairs.items()},
+        companion_runner={r: {c: number(raw=v, source=f"{source}.companion_runner.{r}.{c}") for c, v in exact_keys(
+            raw=runner[r], keys=adjacent[r], source=f"{source}.companion_runner.{r}").items()} for r in ranks})
+
+
+def _gates(*, movements: tuple[RegisterMovement, ...], population: int, src: str) -> None:
+    assert movements and len(movements) == population, f"{src}: population {population} != {len(movements)} rows"
+    names = [m.movement_id if m.movement is None else m.movement for m in movements]
+    assert len(set(names)) == len(names), f"{src}: a movement appears twice: {sorted(str(n) for n in names)}"
     top_work, top_count = Counter(m.work for m in movements).most_common(1)[0]
     assert top_count <= HULL_MAX_WORK_SHARE * population, (
         f"{src}: work {top_work!r} holds {top_count} of {population} movements, above "
         f"HULL_MAX_WORK_SHARE ({HULL_MAX_WORK_SHARE}); the hull blend draws from at least two "
         f"works (axis_draw.axis_quote), and a slice this dominated by one work can exhaust "
         f"that draw -- mine a slice spread over more works")
-    bounds = {k: _bound(raw=v, source=f"{src} seam_bounds.{k}")
-              for k, v in exact_keys(raw=raw["seam_bounds"], keys=_BOUND_KINDS, source=f"{src} seam_bounds").items()}
-    dispersion = {k: float(v) for k, v in
-                  exact_keys(raw=raw["dispersion"], keys=_DISPERSION_KEYS, source=f"{src} dispersion").items()}
+
+
+def load_register_frame(*, slice_name: str) -> RegisterArtefact:
+    """Load and validate data/mined/<slice_name>/register_frame.yaml."""
+    path = _MINED_DIR / slice_name / "register_frame.yaml"
+    assert path.exists(), (
+        f"no register hull artefact at {path}; it is a hand re-key of the 2026-08-03 mine (RQ14) -- restore it "
+        f"from git. Re-running tools\\mine_register_frame.py changes its values (#0484): that is the "
+        f"ruled, ear-gated re-mine (algorithmic_fingerprints.md S5.1 item 9), never a refresh")
+    return parse_register_frame(raw=yaml.safe_load(path.read_text(encoding="utf-8")), source=str(path))
+
+
+def parse_register_frame(*, raw: object, source: str) -> RegisterArtefact:
+    """Validate a parsed rank-schema artefact; throws naming the key on any defect."""
+    ranks = rank_list(raw=raw.get("ranks") if isinstance(raw, dict) else None, source=f"{source} ranks")
+    many = inner(ranks)
+    d = exact_keys(raw=raw, keys=_TOP_KEYS | (_TOP_KEYS_INNER if many else frozenset()), source=source,
+                   optional=frozenset({"floor_exception"}))
+    assert d["schema"] == SCHEMA_RANKS, f"{source}: schema {d['schema']!r} is not {SCHEMA_RANKS!r}"
+    floor_exception = d.get("floor_exception")
+    population = count(raw=d["population"], source=f"{source} population")
+    assert_population_floor(population=population, floor_exception=floor_exception, source=source)
+    assert isinstance(d["movements"], list), f"{source}: movements must be a list"
+    movements = tuple(movement(raw=m, ranks=ranks, source=f"{source} movement {i}") for i, m in enumerate(d["movements"]))
+    _gates(movements=movements, population=population, src=source)
+    names = tuple(f"home_{r}" for r in ranks) + tuple(f"{p}_{ranks[0]}" for p in _DISPERSION_TOP)
+    by_rank = exact_keys(raw=d["seam_bounds"], keys=frozenset(ranks), source=f"{source} seam_bounds") if many else {}
     return RegisterArtefact(
-        corpus=parse_corpus_stamp(raw=raw["corpus_stamp"], source=f"{src} corpus_stamp"),
-        slice_name=str(raw["slice"]), population=population,
-        apex_h_log_slope=float(raw["apex_h_log_slope"]),
-        floor_exception=None if floor_exception is None else str(floor_exception),
-        movements=movements, seam_bounds=bounds, dispersion=dispersion)
+        corpus=parse_corpus_stamp(raw=d["corpus_stamp"], source=f"{source} corpus_stamp"),
+        slice_name=str(d["slice"]), population=population, ranks=ranks,
+        apex_h_log_slope=number(raw=d["apex_h_log_slope"], source=f"{source} apex_h_log_slope"),
+        floor_exception=None if floor_exception is None else str(floor_exception), movements=movements,
+        seam_bounds={} if many else _bounds(raw=d["seam_bounds"], source=f"{source} seam_bounds", measured=True),
+        rank_seam_bounds={r: _bounds(raw=v, source=f"{source} seam_bounds.{r}", measured=False)
+                          for r, v in by_rank.items()},
+        floors={s: _floors(raw=v, ranks=ranks, source=f"{source} floors.{s}") for s, v in exact_keys(
+            raw=d["floors"], keys=frozenset(FLOOR_BAR_SETS), source=f"{source} floors").items()} if many else {},
+        dispersion={k: number(raw=v, source=f"{source} dispersion.{k}") for k, v in exact_keys(
+            raw=d["dispersion"], keys=frozenset(names), source=f"{source} dispersion").items()})

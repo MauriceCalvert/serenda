@@ -299,7 +299,9 @@ regenerating it is its owner's act, not a refresh:
   and `data/cadences/bach_finals.json`.
 - **Both `register_frame.yaml`** (`preludes/`, `inventions/`): ruling RQ14
   (`docs/Tier3_Design/prelude_voices.md`) -- the 2-rank artefacts keep their pre-rebuild ids as
-  provenance and are re-keyed by hand. Never re-mined here.
+  provenance and are re-keyed by hand; S1.0 C9 did so, to the rank schema (`schema: ranks`,
+  `ranks: [top, bass]`), every value unchanged. Never re-mined here: their re-mine is the ear-gated one
+  ruled 2026-09-22 (above), and `tools/mine_register_frame.py` now writes the rank schema.
 - **`cello_preludes/`** and the models and grammar promoted from it: owned by the cello campaign,
   and Stage 0 moves their CONTENT, not only their ids -- each committed cello movement loads as one
   actuator where the played file had two. Its six ids (368-403) and its comparator (770) have no

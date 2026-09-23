@@ -21,18 +21,9 @@ saying so, rather than returning something plausible.
 """
 from __future__ import annotations
 
-from typing import Mapping
-
-RANK_TOP = "top"
-RANK_MID = "mid"
-RANK_BASS = "bass"
-# voice count -> the ranks of that texture, TOP DOWN. Declaration order is the register order, which
-# is what lets a reader take `names[0]` and `names[-1]` as the outer pair at any N.
-RANK_NAMES: Mapping[int, tuple[str, ...]] = {
-    2: (RANK_TOP, RANK_BASS),
-    3: (RANK_TOP, RANK_MID, RANK_BASS),
-}
-RANK_ORDERS: tuple[tuple[str, ...], ...] = tuple(RANK_NAMES[n] for n in sorted(RANK_NAMES))
+# The vocabulary itself lives in src (common.constants_rank, S1.0 C9), where the production rank-schema loader
+# reads it too; this module re-exports it to the S0 tools and adds `rank_names`.
+from common.constants_rank import RANK_BASS, RANK_MID, RANK_NAMES, RANK_ORDERS, RANK_TOP  # noqa: F401
 
 
 def rank_names(voices: int) -> tuple[str, ...]:

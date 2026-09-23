@@ -13,38 +13,46 @@ on metre.
 import math
 
 from axis_draw.axis_artefact import AxisDecl, MovementRow, PlannerAxes
-from planner.register_frame_load import RegisterArtefact, RegisterMovement
+from common.constants_rank import RANK_BASS, RANK_TOP
+from planner.register_frame_load import RegisterArtefact
+from planner.register_rank_rows import RegisterMovement
 
-# (field, role, draw). The four contracted axes (home both voices, apex_h upper, opening upper --
-# S0 dispersion 0.583-0.612x, operator ruling Q1) are 'quantile'; the rest reuse the hull point.
+# (field, rank, draw) over the two OUTER ranks (an inner rank's frame is S2's, RegisterFrame.inner). The four
+# contracted axes (home per rank, apex_h and opening from the top rank -- S0 dispersion 0.583-0.612x, operator
+# ruling Q1) are 'quantile'; the rest reuse the hull point. The order is the S1 column order (S1.0 C9 renamed
+# the roles upper/lower to the ranks top/bass and moved nothing).
 _COLUMNS: tuple[tuple[str, str, str], ...] = (
-    ("home", "upper", "quantile"), ("home", "lower", "quantile"),
-    ("home_sd", "upper", "blend"), ("home_sd", "lower", "blend"),
-    ("apex_h_res", "upper", "quantile"), ("apex_h_res", "lower", "blend"),
-    ("apex_frac", "upper", "blend"), ("apex_frac", "lower", "blend"),
-    ("opening", "upper", "quantile"), ("opening", "lower", "blend"),
-    ("gather", "upper", "blend"), ("gather", "lower", "blend"),
+    ("home", RANK_TOP, "quantile"), ("home", RANK_BASS, "quantile"),
+    ("home_sd", RANK_TOP, "blend"), ("home_sd", RANK_BASS, "blend"),
+    ("apex_h_res", RANK_TOP, "quantile"), ("apex_h_res", RANK_BASS, "blend"),
+    ("apex_frac", RANK_TOP, "blend"), ("apex_frac", RANK_BASS, "blend"),
+    ("opening", RANK_TOP, "quantile"), ("opening", RANK_BASS, "blend"),
+    ("gather", RANK_TOP, "blend"), ("gather", RANK_BASS, "blend"),
 )
 COLUMN_NAMES: tuple[str, ...] = tuple(f"{f}_{r}" for f, r, _ in _COLUMNS)
 
 
-def _cell(*, movement: RegisterMovement, field: str, role: str, slope: float) -> float:
-    params = movement.upper if role == "upper" else movement.lower
+def _cell(*, movement: RegisterMovement, field: str, rank: str, slope: float) -> float:
+    params = movement.params[rank]
     if field == "apex_h_res":
         return params.apex_h - slope * math.log(movement.bars)
     return float(getattr(params, field))
 
 
-def marginal(*, artefact: RegisterArtefact, field: str, role: str) -> list[float]:
-    """The per-movement values of one (field, role) column -- the empirical sample the frame's
+def marginal(*, artefact: RegisterArtefact, field: str, rank: str) -> list[float]:
+    """The per-movement values of one (field, rank) column -- the empirical sample the frame's
     quantile draws read (apex_h_res already de-trended)."""
-    return [_cell(movement=m, field=field, role=role, slope=artefact.apex_h_log_slope)
+    return [_cell(movement=m, field=field, rank=rank, slope=artefact.apex_h_log_slope)
             for m in artefact.movements]
 
 
 def register_axes(*, artefact: RegisterArtefact) -> PlannerAxes:
-    """The artefact as a PlannerAxes: one MovementRow per movement over _COLUMNS."""
-    columns = [marginal(artefact=artefact, field=f, role=r) for f, r, _ in _COLUMNS]
+    """The artefact as a PlannerAxes: one MovementRow per movement over _COLUMNS. A row is keyed by its id: a
+    triple-keyed (re-mined, #0484) artefact is drawn from S2, where its rows gain their key."""
+    assert all(m.movement_id is not None for m in artefact.movements), (
+        f"{artefact.slice_name}: a row without an id cannot key the hull blend yet -- the triple-keyed rank "
+        f"artefacts are drawn from S2 (prelude_voices.md S10)")
+    columns = [marginal(artefact=artefact, field=f, rank=r) for f, r, _ in _COLUMNS]
     decls = tuple(AxisDecl(name=name, kind="scalar", draw=draw, condition="",
                            lo=min(col), hi=max(col))
                   for (_, _, draw), name, col in zip(_COLUMNS, COLUMN_NAMES, columns))

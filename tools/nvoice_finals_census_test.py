@@ -200,7 +200,7 @@ def check_nearest_rank_quantile_and_its_refusals() -> None:
 
 
 def _two_rank_frame() -> SimpleNamespace:
-    movements = [SimpleNamespace(upper=SimpleNamespace(gather=g_up), lower=SimpleNamespace(gather=g_lo))
+    movements = [SimpleNamespace(params={"top": SimpleNamespace(gather=g_up), "bass": SimpleNamespace(gather=g_lo)})
                  for g_up, g_lo in ((-4.0, -8.0), (0.0, -6.0), (2.0, 0.0))]
     return SimpleNamespace(movements=movements, slice_name="preludes", population=3,
                            corpus=SimpleNamespace(schema="canonical", db_label="canonical.db",

@@ -7,6 +7,9 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 
 - `formal_planner.py` — the assembler: brief + subject pair in, validated plan out (the piece's register
   frame drawn before the spans, `FormalPlan.register_frame`, S1.0 C8);
+- `register_frame_load.py`, `register_rank_rows.py`, `register_frame_axes.py`, `register_frame_draw.py` — the
+  register hull artefact in the rank schema (one loader at every N, S1.0 C9), its hull axes, and the per-piece
+  frame drawn from it;
   `formal_planner_trace.py` its harmony-grid trace.
 - `plan_invariants.py`, `plan_invariants_checks.py` — the runtime invariants, mirroring the
   formal plan specification.

@@ -1,119 +1,121 @@
-# regenerate: .venv\Scripts\python.exe tools\mine_register_frame.py --db corpus\canonical.db --slice invention
+# hand re-key of the 2026-08-03 mine to `schema: ranks` (prelude_voices.md S10 S1.0 C9, RQ14); the ids are that mine's, kept as provenance. Re-running tools\mine_register_frame.py changes values (#0484): that is the ruled, ear-gated re-mine on the rebuilt corpus (algorithmic_fingerprints.md S5.1 item 9), never a refresh.
 # S0 register-authority hull artefact (register_authority_specs.md §9.1); never yaml.dump. seam_bounds are corpus-wide (reach is physical); a type with trusted:false is under the min-n floor -- S1 uses a robust default for it. apex_h is raw ceiling-home; de-trend with apex_h_log_slope * ln(bars) (design §3.2).
 corpus_stamp:
   schema: canonical
   db_label: canonical.db
   derivations: ['decorate@2.0.0@2026-08-03T17:58:17', 'load@2.0.0@2026-08-03T17:58:17', 'pin@2.0.0@2026-08-03T17:58:17', 'quantise@2.0.0@2026-08-03T17:58:17', 'select@2.0.0@2026-08-03T17:58:17']
+schema: ranks
 slice: invention
 population: 15
+ranks: [top, bass]
 apex_h_log_slope: 1.019
 floor_exception: operator-ruling-2026-08-27-invention-slice-is-the-15-two-part-inventions
 movements:
   - id: 1348
     work: 'BWV 772'
     bars: 22
-    voices:
-      upper: {home: 73.02, home_sd: 3.52, shape: late_singleton, apex_h: 10.98, apex_frac: 0.905, opening: -2.86, gather: -5.35, half_delta: 2.74}
-      lower: {home: 57.30, home_sd: 4.94, shape: mid_crest, apex_h: 12.70, apex_frac: 0.476, opening: -4.30, gather: -21.30, half_delta: -0.66}
-    gap_q: [8.22, 17.28, 22.14]
+    ranks:
+      top: {home: 73.02, home_sd: 3.52, shape: late_singleton, apex_h: 10.98, apex_frac: 0.905, opening: -2.86, gather: -5.35, half_delta: 2.74}
+      bass: {home: 57.30, home_sd: 4.94, shape: mid_crest, apex_h: 12.70, apex_frac: 0.476, opening: -4.30, gather: -21.30, half_delta: -0.66}
+    gap_q: {top_bass: [8.22, 17.28, 22.14]}
   - id: 1349
     work: 'BWV 773'
     bars: 27
-    voices:
-      upper: {home: 73.33, home_sd: 3.25, shape: mid_crest, apex_h: 10.67, apex_frac: 0.269, opening: -0.52, gather: -1.33, half_delta: -2.56}
-      lower: {home: 57.94, home_sd: 5.06, shape: mid_crest, apex_h: 14.06, apex_frac: 0.346, opening: null, gather: -21.94, half_delta: -7.01}
-    gap_q: [9.03, 13.91, 27.77]
+    ranks:
+      top: {home: 73.33, home_sd: 3.25, shape: mid_crest, apex_h: 10.67, apex_frac: 0.269, opening: -0.52, gather: -1.33, half_delta: -2.56}
+      bass: {home: 57.94, home_sd: 5.06, shape: mid_crest, apex_h: 14.06, apex_frac: 0.346, opening: null, gather: -21.94, half_delta: -7.01}
+    gap_q: {top_bass: [9.03, 13.91, 27.77]}
   - id: 1350
     work: 'BWV 774'
     bars: 60
-    voices:
-      upper: {home: 71.34, home_sd: 4.14, shape: mid_crest, apex_h: 11.66, apex_frac: 0.271, opening: -7.43, gather: -9.34, half_delta: -2.11}
-      lower: {home: 54.36, home_sd: 5.52, shape: early_corridor, apex_h: 16.64, apex_frac: 0.322, opening: null, gather: -16.36, half_delta: -6.86}
-    gap_q: [10.30, 18.58, 23.75]
+    ranks:
+      top: {home: 71.34, home_sd: 4.14, shape: mid_crest, apex_h: 11.66, apex_frac: 0.271, opening: -7.43, gather: -9.34, half_delta: -2.11}
+      bass: {home: 54.36, home_sd: 5.52, shape: early_corridor, apex_h: 16.64, apex_frac: 0.322, opening: null, gather: -16.36, half_delta: -6.86}
+    gap_q: {top_bass: [10.30, 18.58, 23.75]}
   - id: 13
     work: 'BWV 775'
     bars: 52
-    voices:
-      upper: {home: 71.03, home_sd: 4.03, shape: early_corridor, apex_h: 10.97, apex_frac: 0.078, opening: -4.94, gather: -9.03, half_delta: -0.31}
-      lower: {home: 51.92, home_sd: 5.40, shape: mid_crest, apex_h: 13.08, apex_frac: 0.686, opening: null, gather: -13.92, half_delta: 1.07}
-    gap_q: [12.33, 19.50, 25.02]
+    ranks:
+      top: {home: 71.03, home_sd: 4.03, shape: early_corridor, apex_h: 10.97, apex_frac: 0.078, opening: -4.94, gather: -9.03, half_delta: -0.31}
+      bass: {home: 51.92, home_sd: 5.40, shape: mid_crest, apex_h: 13.08, apex_frac: 0.686, opening: null, gather: -13.92, half_delta: 1.07}
+    gap_q: {top_bass: [12.33, 19.50, 25.02]}
   - id: 1352
     work: 'BWV 776'
     bars: 32
-    voices:
-      upper: {home: 72.54, home_sd: 4.26, shape: mid_crest, apex_h: 11.46, apex_frac: 0.355, opening: -7.04, gather: 4.82, half_delta: -1.87}
-      lower: {home: 54.58, home_sd: 4.43, shape: early_corridor, apex_h: 10.42, apex_frac: 0.290, opening: 3.70, gather: -9.98, half_delta: -1.21}
-    gap_q: [7.45, 18.72, 28.66]
+    ranks:
+      top: {home: 72.54, home_sd: 4.26, shape: mid_crest, apex_h: 11.46, apex_frac: 0.355, opening: -7.04, gather: 4.82, half_delta: -1.87}
+      bass: {home: 54.58, home_sd: 4.43, shape: early_corridor, apex_h: 10.42, apex_frac: 0.290, opening: 3.70, gather: -9.98, half_delta: -1.21}
+    gap_q: {top_bass: [7.45, 18.72, 28.66]}
   - id: 1353
     work: 'BWV 777'
     bars: 62
-    voices:
-      upper: {home: 71.47, home_sd: 4.78, shape: early_corridor, apex_h: 11.53, apex_frac: 0.295, opening: 1.53, gather: -1.72, half_delta: -1.29}
-      lower: {home: 53.25, home_sd: 5.18, shape: early_corridor, apex_h: 10.75, apex_frac: 0.033, opening: 3.25, gather: -7.25, half_delta: 0.39}
-    gap_q: [9.97, 17.83, 28.80]
+    ranks:
+      top: {home: 71.47, home_sd: 4.78, shape: early_corridor, apex_h: 11.53, apex_frac: 0.295, opening: 1.53, gather: -1.72, half_delta: -1.29}
+      bass: {home: 53.25, home_sd: 5.18, shape: early_corridor, apex_h: 10.75, apex_frac: 0.033, opening: 3.25, gather: -7.25, half_delta: 0.39}
+    gap_q: {top_bass: [9.97, 17.83, 28.80]}
   - id: 16
     work: 'BWV 778'
     bars: 23
-    voices:
-      upper: {home: 73.21, home_sd: 3.63, shape: early_corridor, apex_h: 10.79, apex_frac: 0.091, opening: 0.68, gather: -6.21, half_delta: -3.57}
-      lower: {home: 52.50, home_sd: 5.10, shape: early_corridor, apex_h: 14.50, apex_frac: 0.500, opening: 3.97, gather: -2.70, half_delta: -1.04}
-    gap_q: [16.50, 19.36, 28.58]
+    ranks:
+      top: {home: 73.21, home_sd: 3.63, shape: early_corridor, apex_h: 10.79, apex_frac: 0.091, opening: 0.68, gather: -6.21, half_delta: -3.57}
+      bass: {home: 52.50, home_sd: 5.10, shape: early_corridor, apex_h: 14.50, apex_frac: 0.500, opening: 3.97, gather: -2.70, half_delta: -1.04}
+    gap_q: {top_bass: [16.50, 19.36, 28.58]}
   - id: 1355
     work: 'BWV 779'
     bars: 34
-    voices:
-      upper: {home: 71.99, home_sd: 5.34, shape: mid_crest, apex_h: 12.01, apex_frac: 0.091, opening: -2.48, gather: -11.32, half_delta: -2.79}
-      lower: {home: 55.62, home_sd: 6.09, shape: mid_crest, apex_h: 16.38, apex_frac: 0.121, opening: -0.42, gather: -14.62, half_delta: -5.06}
-    gap_q: [8.37, 16.75, 25.10]
+    ranks:
+      top: {home: 71.99, home_sd: 5.34, shape: mid_crest, apex_h: 12.01, apex_frac: 0.091, opening: -2.48, gather: -11.32, half_delta: -2.79}
+      bass: {home: 55.62, home_sd: 6.09, shape: mid_crest, apex_h: 16.38, apex_frac: 0.121, opening: -0.42, gather: -14.62, half_delta: -5.06}
+    gap_q: {top_bass: [8.37, 16.75, 25.10]}
   - id: 18
     work: 'BWV 780'
     bars: 34
-    voices:
-      upper: {home: 72.42, home_sd: 3.46, shape: mid_crest, apex_h: 11.58, apex_frac: 0.394, opening: -2.58, gather: -7.42, half_delta: -0.92}
-      lower: {home: 54.70, home_sd: 4.87, shape: mid_crest, apex_h: 15.30, apex_frac: 0.182, opening: -2.37, gather: -13.70, half_delta: -2.96}
-    gap_q: [11.75, 17.38, 24.17]
+    ranks:
+      top: {home: 72.42, home_sd: 3.46, shape: mid_crest, apex_h: 11.58, apex_frac: 0.394, opening: -2.58, gather: -7.42, half_delta: -0.92}
+      bass: {home: 54.70, home_sd: 4.87, shape: mid_crest, apex_h: 15.30, apex_frac: 0.182, opening: -2.37, gather: -13.70, half_delta: -2.96}
+    gap_q: {top_bass: [11.75, 17.38, 24.17]}
   - id: 1357
     work: 'BWV 781'
     bars: 32
-    voices:
-      upper: {home: 72.38, home_sd: 3.19, shape: mid_crest, apex_h: 11.62, apex_frac: 0.871, opening: 2.05, gather: -11.63, half_delta: -1.22}
-      lower: {home: 52.64, home_sd: 4.58, shape: late_singleton, apex_h: 14.36, apex_frac: 0.677, opening: 1.36, gather: -3.89, half_delta: -5.08}
-    gap_q: [12.06, 19.44, 26.19]
+    ranks:
+      top: {home: 72.38, home_sd: 3.19, shape: mid_crest, apex_h: 11.62, apex_frac: 0.871, opening: 2.05, gather: -11.63, half_delta: -1.22}
+      bass: {home: 52.64, home_sd: 4.58, shape: late_singleton, apex_h: 14.36, apex_frac: 0.677, opening: 1.36, gather: -3.89, half_delta: -5.08}
+    gap_q: {top_bass: [12.06, 19.44, 26.19]}
   - id: 1358
     work: 'BWV 782'
     bars: 23
-    voices:
-      upper: {home: 72.52, home_sd: 3.28, shape: early_corridor, apex_h: 9.48, apex_frac: 0.227, opening: -4.77, gather: -5.83, half_delta: -2.18}
-      lower: {home: 53.22, home_sd: 3.74, shape: mid_crest, apex_h: 10.78, apex_frac: 0.409, opening: 0.12, gather: -7.84, half_delta: -2.25}
-    gap_q: [13.88, 19.31, 25.92]
+    ranks:
+      top: {home: 72.52, home_sd: 3.28, shape: early_corridor, apex_h: 9.48, apex_frac: 0.227, opening: -4.77, gather: -5.83, half_delta: -2.18}
+      bass: {home: 53.22, home_sd: 3.74, shape: mid_crest, apex_h: 10.78, apex_frac: 0.409, opening: 0.12, gather: -7.84, half_delta: -2.25}
+    gap_q: {top_bass: [13.88, 19.31, 25.92]}
   - id: 1359
     work: 'BWV 783'
     bars: 21
-    voices:
-      upper: {home: 70.38, home_sd: 3.80, shape: mid_crest, apex_h: 12.62, apex_frac: 0.250, opening: 2.37, gather: 3.00, half_delta: -0.57}
-      lower: {home: 54.79, home_sd: 4.87, shape: mid_crest, apex_h: 14.21, apex_frac: 0.300, opening: -5.96, gather: -6.91, half_delta: -0.85}
-    gap_q: [6.82, 18.00, 24.84]
+    ranks:
+      top: {home: 70.38, home_sd: 3.80, shape: mid_crest, apex_h: 12.62, apex_frac: 0.250, opening: 2.37, gather: 3.00, half_delta: -0.57}
+      bass: {home: 54.79, home_sd: 4.87, shape: mid_crest, apex_h: 14.21, apex_frac: 0.300, opening: -5.96, gather: -6.91, half_delta: -0.85}
+    gap_q: {top_bass: [6.82, 18.00, 24.84]}
   - id: 8
     work: 'BWV 784'
     bars: 25
-    voices:
-      upper: {home: 71.39, home_sd: 3.73, shape: mid_crest, apex_h: 12.61, apex_frac: 0.333, opening: -1.33, gather: -4.78, half_delta: -1.36}
-      lower: {home: 55.70, home_sd: 4.18, shape: mid_crest, apex_h: 13.30, apex_frac: 0.333, opening: 0.75, gather: -12.30, half_delta: -4.46}
-    gap_q: [12.00, 15.58, 22.07]
+    ranks:
+      top: {home: 71.39, home_sd: 3.73, shape: mid_crest, apex_h: 12.61, apex_frac: 0.333, opening: -1.33, gather: -4.78, half_delta: -1.36}
+      bass: {home: 55.70, home_sd: 4.18, shape: mid_crest, apex_h: 13.30, apex_frac: 0.333, opening: 0.75, gather: -12.30, half_delta: -4.46}
+    gap_q: {top_bass: [12.00, 15.58, 22.07]}
   - id: 9
     work: 'BWV 785'
     bars: 39
-    voices:
-      upper: {home: 70.85, home_sd: 4.11, shape: early_corridor, apex_h: 11.15, apex_frac: 0.000, opening: 2.71, gather: -0.85, half_delta: -1.64}
-      lower: {home: 52.62, home_sd: 4.96, shape: late_singleton, apex_h: 17.38, apex_frac: 0.816, opening: 2.25, gather: -6.62, half_delta: -2.35}
-    gap_q: [12.80, 16.67, 25.15]
+    ranks:
+      top: {home: 70.85, home_sd: 4.11, shape: early_corridor, apex_h: 11.15, apex_frac: 0.000, opening: 2.71, gather: -0.85, half_delta: -1.64}
+      bass: {home: 52.62, home_sd: 4.96, shape: late_singleton, apex_h: 17.38, apex_frac: 0.816, opening: 2.25, gather: -6.62, half_delta: -2.35}
+    gap_q: {top_bass: [12.80, 16.67, 25.15]}
   - id: 1362
     work: 'BWV 786'
     bars: 22
-    voices:
-      upper: {home: 70.39, home_sd: 4.12, shape: early_corridor, apex_h: 13.61, apex_frac: 0.429, opening: -3.63, gather: 0.61, half_delta: -2.05}
-      lower: {home: 51.25, home_sd: 4.21, shape: early_corridor, apex_h: 12.75, apex_frac: 0.286, opening: -3.25, gather: -4.25, half_delta: 2.08}
-    gap_q: [10.83, 18.52, 26.78]
+    ranks:
+      top: {home: 70.39, home_sd: 4.12, shape: early_corridor, apex_h: 13.61, apex_frac: 0.429, opening: -3.63, gather: 0.61, half_delta: -2.05}
+      bass: {home: 51.25, home_sd: 4.21, shape: early_corridor, apex_h: 12.75, apex_frac: 0.286, opening: -3.25, gather: -4.25, half_delta: 2.08}
+    gap_q: {top_bass: [10.83, 18.52, 26.78]}
 seam_bounds:
   continuation: {p50: 2.67, p95: 8.81, p99: 13.24, n: 24930, trusted: true}
   entry: {p50: 3.28, p95: 11.40, p99: 14.87, n: 833, trusted: true}
@@ -121,7 +123,7 @@ seam_bounds:
   exchange: {p50: 2.71, p95: 7.33, p99: 7.53, n: 52, trusted: true}
   gather: {p50: 3.33, p95: 10.18, p99: 13.64, n: 1938, trusted: true}
 dispersion:
-  home_upper: 0.574
-  home_lower: 0.579
-  apex_h_upper: 0.573
-  opening_upper: 0.567
+  home_top: 0.574
+  home_bass: 0.579
+  apex_h_top: 0.573
+  opening_top: 0.567

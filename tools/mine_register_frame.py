@@ -14,7 +14,6 @@ Usage (run from the checkout holding corpus/canonical.db, or pass --db):
 """
 from __future__ import annotations
 
-import math
 import random
 import sys
 from dataclasses import dataclass, field
@@ -24,6 +23,7 @@ from statistics import mean, median, pstdev
 from analysis.io.barring import partition_barrable
 from analysis.io.corpus_provenance import require_current_interpret, stamp_of, to_json
 from analysis.io.paths import mined_dir
+from common.constants_rank import RANK_BASS, RANK_TOP
 
 from mine_register_common import (MovementRef, open_ro, quantiles, strict_two_voice,
                                   two_voice)
@@ -216,19 +216,21 @@ def _artefact_yaml(*, slice_name: str, stamp: dict, vectors: list, seam_rows: di
         "corpus_stamp:",
         f"  schema: {stamp['schema']}", f"  db_label: {stamp['db_label']}",
         f"  derivations: {stamp['derivations']}",
+        "schema: ranks",
         f"slice: {slice_name}",
         f"population: {len(vectors)}",
+        f"ranks: [{RANK_TOP}, {RANK_BASS}]",
         f"apex_h_log_slope: {_fmt(apex_slope, 3)}",
     ]
     if floor_exception:
         lines.append(f"floor_exception: {floor_exception}")
     lines.append("movements:")
     for ref, m1, gather, _ in vectors:
-        lines += [f"  - id: {m1.movement_id}", f"    work: {ref.work!r}",
-                  f"    bars: {m1.total_bars}", "    voices:",
-                  f"      upper: {_voice_yaml(m1.upper, gather['upper'])}",
-                  f"      lower: {_voice_yaml(m1.lower, gather['lower'])}",
-                  f"    gap_q: [{_fmt(m1.gap_q[0])}, {_fmt(m1.gap_q[1])}, {_fmt(m1.gap_q[2])}]"]
+        lines += [f"  - movement: [{ref.catalog}, {ref.catalog_number!r}, {ref.ordinal}]", f"    work: {ref.work!r}",
+                  f"    bars: {m1.total_bars}", "    ranks:",
+                  f"      {RANK_TOP}: {_voice_yaml(m1.upper, gather['upper'])}",
+                  f"      {RANK_BASS}: {_voice_yaml(m1.lower, gather['lower'])}",
+                  f"    gap_q: {{{RANK_TOP}_{RANK_BASS}: [{_fmt(m1.gap_q[0])}, {_fmt(m1.gap_q[1])}, {_fmt(m1.gap_q[2])}]}}"]
     lines.append("seam_bounds:")
     for e in M4.EVENTS:
         r = seam_rows[e]
@@ -243,11 +245,11 @@ def _artefact_yaml(*, slice_name: str, stamp: dict, vectors: list, seam_rows: di
 def _write_slice(slice_name: str, vectors: list, stamp: dict, seam_rows: dict,
                  apex_slope: float, floor_exception: str | None) -> None:
     disp = {
-        "home_upper": _dispersion([v[1].upper.home for v in vectors]),
-        "home_lower": _dispersion([v[1].lower.home for v in vectors]),
-        "apex_h_upper": _dispersion([v[1].upper.apex_h for v in vectors]),
-        "opening_upper": _dispersion([v[1].upper.opening for v in vectors
-                                      if v[1].upper.opening is not None]),
+        f"home_{RANK_TOP}": _dispersion([v[1].upper.home for v in vectors]),
+        f"home_{RANK_BASS}": _dispersion([v[1].lower.home for v in vectors]),
+        f"apex_h_{RANK_TOP}": _dispersion([v[1].upper.apex_h for v in vectors]),
+        f"opening_{RANK_TOP}": _dispersion([v[1].upper.opening for v in vectors
+                                            if v[1].upper.opening is not None]),
     }
     text = _artefact_yaml(slice_name=slice_name, stamp=stamp, vectors=vectors,
                           seam_rows=seam_rows, dispersion=disp,

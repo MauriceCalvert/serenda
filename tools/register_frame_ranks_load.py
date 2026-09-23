@@ -32,19 +32,12 @@ from common.constants import HULL_MAX_WORK_SHARE, HULL_MIN_POPULATION
 from common.domain_register import REGISTER_SHAPE_CLASSES
 
 import nvoice_corpus as nc
+from common.domain_register import REGISTER_EVENT_KINDS as SEAM_EVENTS
 from nvoice_rank import RANK_ORDERS
-
-SCHEMA_RANKS = "ranks"
-# A007: the rank vocabulary has ONE home, `nvoice_rank`; three S0 modules used to spell it apart.
-STATE_NONE = "none"
-STATE_MULTI = "multi"
-OUTER_GAP = "outer"
-SEAM_EVENTS = ("continuation", "entry", "sequence_walk", "exchange", "gather")
-QUANTILE_COUNT = 3        # a gap row is [p10, p50, p90]
-REACH_COUNT = 2           # a reach row is [low, high]
-# The bar sets a floor reading is stamped on. [0] is the first staged reading, each floor on the bars its own
-# definition names; [1] reads BOTH floors on one set, the lone-runner bars in which every rank sounds.
-FLOOR_BAR_SETS: tuple[str, str] = ("each_floor_own_bars", "all_sounding_bars")
+# A007: the rank schema's names have ONE home, the production loader this S0 reader retires into at S2
+# (planner.register_frame_load / register_rank_rows, S1.0 C9); the rank vocabulary is common.constants_rank's.
+from planner.register_frame_load import FLOOR_BAR_SETS
+from planner.register_rank_rows import OUTER_GAP, QUANTILE_COUNT, REACH_COUNT, SCHEMA_RANKS, STATE_MULTI, STATE_NONE
 DISPERSION_PREFIX_PER_RANK = "home"                   # dispersion holds home_<rank> for every rank ...
 DISPERSION_PREFIXES_TOP_RANK = ("apex_h", "opening")  # ... and these two for the top rank only
 _TOP_KEYS = frozenset({"corpus_stamp", "schema", "slice", "population", "ranks", "apex_h_log_slope",

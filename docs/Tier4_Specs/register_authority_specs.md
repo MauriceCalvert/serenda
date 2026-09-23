@@ -671,20 +671,26 @@ floor_exception: <ruling ref>  # OPTIONAL: the design §8 operator ruling that l
 apex_h_log_slope: <float>      # OLS slope of apex_h ~ ln(bars) over the mine population; S1
                                # de-trends the length-biased raw apex_h with it (S0 add,
                                # design §3.2 "conditioned on log(bar count)"). Corpus-wide.
+# As built since prelude_voices.md S1.0 C9: the RANK schema -- `schema: ranks` and `ranks: [top, bass]` (top
+# -> bass; inner ranks between from S2) sit beside `slice`; each row's parameter sets are keyed by RANK
+# (`ranks: {top: {...}, bass: {...}}`, formerly `voices: {upper, lower}`), `gap_q` by adjacent pair
+# (`{top_bass: [...]}`, plus `outer` from three ranks), and `dispersion` by rank (`home_top`, `home_bass`,
+# `apex_h_top`, `opening_top`). The inner ranks' own fields (a row's metre, runner-state bars and homes, phi; a
+# rank's bar_median_home and reach; per-rank seam bounds; the `floors` table) are required iff three or more
+# ranks. The two 2-rank artefacts are a hand re-key of the 2026-08-03 mine (RQ14), their ids kept as provenance.
 movements:
   - id: <tMovement.ID>
     work: <catalogue name>     # "BWV 772" — human-readable; ids are corpus-generation-scoped
     bars: <int>
-    voices:                    # keyed by ROLE, mined by median pitch
-      upper: {home: <float>, home_sd: <float>, shape: <class>, apex_h: <float>,
-              apex_frac: <float>, opening: <float>, gather: <float>, half_delta: <float>}
-      lower: {...}
-    gap_q: [<p10>, <p50>, <p90>]   # the JOINT fact: per-bar (upper - lower) quantiles.
-                               # Permitted by the loader's key-set and carried by NOTHING --
-                               # `RegisterMovement` has no such field, so the frame keeps only
-                               # the per-voice marginals and the DP places each voice from its
-                               # own. Two marginals cannot reproduce a joint distribution
-                               # (#0521, which owns the decision about wiring it).
+    ranks:                     # keyed by RANK (top -> bass), mined by median pitch
+      top: {home: <float>, home_sd: <float>, shape: <class>, apex_h: <float>,
+            apex_frac: <float>, opening: <float>, gather: <float>, half_delta: <float>}
+      bass: {...}
+    gap_q: {top_bass: [<p10>, <p50>, <p90>]}   # the JOINT fact: per-bar (top - bass) quantiles.
+                               # Loaded (`RegisterMovement.gap_q` since S1.0 C9) and READ by
+                               # nothing: the frame keeps only the per-rank marginals and the DP
+                               # places each voice from its own. Two marginals cannot reproduce a
+                               # joint distribution (#0521, which owns the decision about wiring it).
 seam_bounds:                   # M4, per event kind: the ledger's reach bounds. Corpus-wide
                                # (reach is physical). n = SAMPLE SIZE in voice-moves;
                                # trusted = n >= the min-seam floor: when false S1 must use a
@@ -695,7 +701,7 @@ seam_bounds:                   # M4, per event kind: the ledger's reach bounds. 
   exchange: {...}
   gather: {...}
 dispersion:                    # per frame field: blend-sd / corpus-sd (design §12 risk 3)
-  home_upper: <float>
+  home_top: <float>
   ...
 ```
 
@@ -802,7 +808,8 @@ same commit — done inline where cheap, flagged where structural).
 
 2. **[operator ruling 2026-08-27, Q1] Contracted axes → band-conditioned quantile override.**
    S0 dispersion (all four measured axes 0.583–0.612×) contracts variety under k=3 blend.
-   Ruling: `home_upper`, `home_lower`, `apex_h_upper`, `opening_upper` draw by
+   Ruling: `home_upper`, `home_lower`, `apex_h_upper`, `opening_upper` (named by rank since
+   prelude_voices.md S1.0 C9: `home_top`, `home_bass`, `apex_h_top`, `opening_top`) draw by
    **band-conditioned inverse-CDF quantile** over the per-slice marginal; every other frame
    field reuses the register hull point (blend for numerics, categorical from the max-weight
    row for `shape`). Restores the marginal variety the owed-ears verdict said to preserve
