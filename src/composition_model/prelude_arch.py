@@ -90,6 +90,7 @@ from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.device_schedule_cells import draw_cell
 from composition_model.device_schedule_vm_route import resolved_plan
 from common.constants_texture import OWNER_CAUSE_PHASE, TENURE_LAW_EVEN_SPLIT
+from planner.texture_plan import plan_texture, turn_line
 from planner.texture_preset_load import assert_tenure_law
 from common.constants import FIGURATION_LEAD_SOPRANO
 from common.domain_span_texture import OwnerSchedule, OwnerTurn, of_bars
@@ -268,6 +269,12 @@ def _phase_owners(*, turns: tuple[OwnerTurn, ...]) -> OwnerSchedule:
                    causes=[t.cause for t in turns for _bar in range(t.bars)])
 
 
+def _trace_turns(*, spans: list[FigurationSpec], owners: OwnerSchedule, tracer: Tracer) -> None:
+    """One line per owner turn, stating every covered span's principal (D003, `texture_plan.turn_line`)."""
+    for turn in owners.turns:
+        tracer.trace_decision("L2p Texture " + turn_line(turn=turn, spans=spans))
+
+
 class PreludeArchModel(CompositionModel):
     name = "prelude_arch"
     tenure_law = TENURE_LAW_EVEN_SPLIT
@@ -359,12 +366,16 @@ class PreludeArchModel(CompositionModel):
         # its own salt and stamped onto every spun_dialogue span (A005). This is what the shipped
         # `prelude` genre stamps too, so the arch's follow is now as alive as the device walk's --
         # the metre always has a peer profile, since the metre palette is gated on exactly that.
-        spans = stamp_peer_grammar(
+        # Then the planned TEXTURE of every span (planner.texture_plan, S1.0 C5), read off the final
+        # spans and the phase bank's owner schedule, stated once per owner turn in the trace (D003).
+        owners: OwnerSchedule = _phase_owners(turns=turns)
+        spans = plan_texture(figurations=stamp_peer_grammar(
             spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars,
-        )
+        ), owners=owners, scoring=scoring)
+        _trace_turns(spans=spans, owners=owners, tracer=tracer)
         return PlanSpans(
             entries=[], episodes=[], figurations=spans, harmonic_grid=harmonic_grid,
-            owner_schedule=_phase_owners(turns=turns),
+            owner_schedule=owners,
         )
 
     # --- Seam 3b: render (the VM, one span at a time) ------------------------------------

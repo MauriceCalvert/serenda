@@ -355,6 +355,7 @@ class DeviceScheduleModel(CompositionModel):
         figurations = stamp_spans(
             figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring, brief=brief,
             total_bars=total_bars, content_rng=content_rng, break_plan=break_plan, blocks=blocks,
+            owners=owners,
         )
         # #0207 arc: apply the pre-cadence gather -- the chromatic 4 -> #4 -> 5 harmony over its grid
         # slots and the raised-#4 compass headroom on its span (device_schedule_gather.apply_gather).

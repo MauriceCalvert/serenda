@@ -9,7 +9,7 @@
   type module `common/domain_span_texture.py` (the W6 campaign's parked branch holds `domain_texture.py`), and ruled
   the merge order against the parked W3 branch independent (§9 *Ruled for S1.0*). §10 S1.0 is rewritten as the
   commit sequence, and the design's drift was corrected against master `00dd0d069` (§3.6, §4, §5, §12, §13).
-  Landed: C1 `f6f2a4b51` (one span-render loop for both Forms; the stamp chain extracted), C2 `b188de55d` (span_roles keyed on named ranks), C3 `27f122714` (the owner schedule and its laws), each a 114/114 byte-identical Q1 read of P + A. **Next:** the next commit in §10 S1.0's table.
+  Landed: C1 `f6f2a4b51` (one span-render loop for both Forms; the stamp chain extracted), C2 `b188de55d` (span_roles keyed on named ranks), C3 `27f122714` (the owner schedule and its laws), each a 114/114 byte-identical Q1 read of P + A; C4 `38d35a199` (texture presets and the `texture:` key; P+A+I+X, only each `.brief`'s texture line); C5 (SpanTexture and `plan_texture`; only the P/A `.trace` texture lines). **Next:** the next commit in §10 S1.0's table.
 - **Revision 9 (2026-09-23). S0's N=2 CENSUS HALF, (i)-(viii), is BUILT and staged** under
   `data/mined/nvoice/plan_census_2v/` by `tools/census_nvoice_plans.py`, over 82 plans (prelude 1-24,
   toccata_prelude 1-8, prelude_arch and invention 1000-1024) on master `aec053330`. Every pre-registered band
@@ -945,6 +945,7 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
 - `cause`.
 
 **SpanTexture** (`FigurationSpec.texture`; every reader on a spun-path Form asserts it is set, L021)
+- **As built at S1.0 (C5):** `common/domain_span_texture.SpanTexture(seats, principal_family, strike_rule)` and `SeatRole(voice, role, klass, material, cause)`, stamped by `planner/texture_plan.plan_texture` at the tail of the device_schedule stamps (before the gather) and after the arch's peer stamp. At N=2 a span seats one runner (R, `figure`) and one principal whose role, material and strike-rule id are `constants_texture.PRINCIPAL_BY_FAMILY`'s row for the span's FINAL family (peer C, held H, suspension H, shadow C, leap C, pedal_holder H); the cause is the owner turn the span starts in. `principal` / `runner` are read off the seats; `holder_by_bar` lands at C6, `dropped_after_render` at C7; the S2+ fields (`rhythms`, `hold_patterns`, `entry_offsets`, `arcs`) are not built.
 - Its fields and `SeatRole`'s are tuples and frozensets, never `Mapping`: the precedent is `FigurationSpec.peer_grammar` (domain_plan_figuration.py:73), a frozen `PeerBarGrammar` of tuples and a frozenset (peer_grammar.py:20-31).
 - `seats`, `principal`, `secondaries` (rank order; empty at N=2).
 - `holder_by_bar`: pedal spans only, the principal holder's class per bar. It is computed by the same `Dist` pick HEAD's render uses (realize_companion_draw.py:36-43), with a test that the planner's picks equal the render's per ordinal.
@@ -1077,7 +1078,7 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
 
 **Trace (D003)**, one entry per turn at every N. On device_schedule it is a tree node: the tree replaces the flat lines at serialise time (device_schedule_tree.py:66; tracer_pipeline.py:83-88,146-152), so a `trace_decision` line there never reaches the `.trace`. On prelude_arch it is a flat `trace_decision` line.
 - `Texture turn b9-10: runner v2 (swap_turn, P=4) | v0 C line arc fall 67->62 | v1 peer principal | drew C w=.73`.
-- At N=2: `Texture turn b1-2: runner v0 (swap_turn, P=2 E) | v1 peer principal`. prelude_arch's turns, the opening `HEAD` phase included, carry cause `phase`.
+- At N=2, as built (S1.0 C5, `planner/texture_plan.turn_line`): `turn b1-2  runner v0 (swap_turn) | v1 peer principal`; a turn crossing families states the principal span by span, `turn b20-27  runner v0 (develop) | v1 held b20-23, shadow b24, suspension b25-27 principal` (prelude seed 1): adjacent spans of one material are one part, and a one-bar part prints as `b24`. The device walk states its turns as the children of one `TEXTURE` tree node (tree mode drops flat lines); prelude_arch prefixes each `L2p Texture `. P is not stated at N=2, where it is the same for every seed. prelude_arch's turns, the opening `HEAD` phase included, carry cause `phase`.
 - Pedal spans add `holder b17 walk, b18 drone`.
 
 ### 4.5 Register authority
@@ -2025,7 +2026,7 @@ A number outside its band is a HARD STOP for interpretation, reported in `predic
 
 **Status (revision 10): BUILDING, one note-identical commit at a time**, in `serenda-wt\nvoice-s1`, under the
 operator's standing approval (§9 *Ruled for S1.0*). Each commit lands on master only on a zero-note Q1 read.
-Landed so far: C1 `f6f2a4b51` (one span-render loop for both Forms; the stamp chain extracted), C2 `b188de55d` (span_roles keyed on named ranks), C3 `27f122714` (the owner schedule and its laws), each a 114/114 byte-identical Q1 read of P + A.
+Landed so far: C1 `f6f2a4b51` (one span-render loop for both Forms; the stamp chain extracted), C2 `b188de55d` (span_roles keyed on named ranks), C3 `27f122714` (the owner schedule and its laws), each a 114/114 byte-identical Q1 read of P + A; C4 `38d35a199` (texture presets and the `texture:` key; P+A+I+X, only each `.brief`'s texture line); C5 (SpanTexture and `plan_texture`; only the P/A `.trace` texture lines).
 
 **Already on master, inherited (struck from the build list):**
 - #0381 RootPin, wired as a planner pin with HEAD's per-family onset rule (`planner/root_pin.py`, stamped in
@@ -2045,7 +2046,7 @@ Landed so far: C1 `f6f2a4b51` (one span-render loop for both Forms; the stamp ch
 | C2 | `span_roles` keyed on named ranks (`FIGURATION_LEAD_RANK`, RQ10) | P + A | none |
 | C3 | the OwnerSchedule (`common/domain_span_texture.py`) and its laws (`planner/device_schedule_owner.py`: `period_pair`, `even_split`); P drawn on `SEED_AXIS_OWNER_PERIOD_SALT` = 739 from a one-point population; `realise_device(owners)`; `FormalPlan.owner_schedule` | P + A | none |
 | C4 | TexturePresets `runner_companions_2v`, `leaping_bass_2v`, `arch_2v`; the `texture:` genre key; `brief_resolver_texture.py`; `ResolvedBrief.texture` | P + A + I + X | every genre's `.brief` gains a `texture:` line (`''`, or the preset for the three). Nothing else in a Q1 compose: the header's `brief` stamp (`brief_hash` hashes the whole brief, so it changes in every genre) is written only into a PDF compose's annotation, which Q1 (`--no-pdf`) does not produce |
-| C5 | SpanTexture and the FigurationSpec field changes; `plan_texture` (no reader) | P + A (+C) | P's `.trace` gains one tree node per owner turn (tree mode drops `trace_decision` lines); A's flat trace one line per turn |
+| C5 | SpanTexture and the FigurationSpec field changes; `plan_texture` (no reader) | P + A (+C) | P's `.trace` gains one TEXTURE tree node holding one line per owner turn (tree mode drops `trace_decision` lines); A's flat trace one `L2p Texture` line per turn; C unchanged |
 | C6 | `holder_by_bar` (the planner computes, the render reads and asserts `phrase_index`); `FigurationSpec.companion` retired (RQ7); the silenced bass-rhythm detector wired (RQ16) | P + A | log-only "realizer span stall" warnings on non-drone pedal spans, if any |
 | C7 | `dropped_after_render` | P + prelude 14, 19, 22 | none |
 | C8 | the frame drawn in `formal_planner`, `FormalPlan.register_frame` | P + I + canon_third_accompanied 1 + the invention 1000-1024 refusal census | none; the same four refusals with identical messages |

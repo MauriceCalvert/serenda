@@ -7,6 +7,9 @@ a valid domain object without hand-assembling one.
 - `service_builders.py` — builders for the value contracts owned by higher layers.
 - `fakes.py` — fakes for the shell / edge ports (file, render, MIDI IO).
 - `service_fakes.py` — fakes for the service ports.
+- `spun_plans.py` — compose's plan prefix without the render, for real spun-path plans (the Forms that
+  require a texture preset, their genres read by Form, never named). `tools/nvoice_plan_read.py` keeps its
+  own staged copy of the same prefix, because the census records a refusal per stage.
 
 The fakes exist because the domain is a pure functional core and all IO lives at the edges:
 a test substitutes an edge rather than touching the disk.

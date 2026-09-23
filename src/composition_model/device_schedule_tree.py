@@ -53,5 +53,6 @@ def emit_plan_tree(
         cadence=max(plan.cadences, key=lambda c: c.bar), counts=counts,
         voice_count=plan.voice_count, bar_length=bar_length,
         break_plan=planned_break(brief=brief, total_bars=total_bars, blocks=blocks),
+        owner_schedule=plan.owner_schedule,
     )
     tracer.trace_tree(root=plan_tree.build_plan_tree(inputs=inputs))

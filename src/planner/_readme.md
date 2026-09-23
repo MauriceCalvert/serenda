@@ -51,6 +51,9 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   draw the spine builds the final from and `--bars` / the mined length route narrow a piece by
   (#0346), plus the plan-time gate that the two agree.
 - `tempo.py` — affect-sourced tempo: term → bpm, plus the engraved marking.
+- `texture_plan.py` — each figuration span's planned texture (`FigurationSpec.texture`): the runner, the
+  principal companion's role, material and strike-rule id, and the owner cause (S1.0 C5; recorded, not
+  yet read).
 - `texture_preset_load.py` — a genre's texture preset (`data/grammars/device_schedule/textures/`),
   loaded with every key checked exactly, and `assert_tenure_law`, the Form's side of the law contract.
 - `device_schedule_owner.py` — WHO carries the running figure in every body bar of a spun-path

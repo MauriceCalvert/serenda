@@ -11,9 +11,11 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import CadenceSpec, FigurationSpec, HarmonicGrid, ResolvedBrief
+from common.domain_span_texture import OwnerSchedule
 from device_schedule.device_schedule_device_rules import global_rules, phase_rules, picardy_active
 from device_schedule.device_schedule_plan_tree_block import block_node
 from device_schedule.device_schedule_plan_tree_break import break_node, clock_node, figure_node
+from device_schedule.device_schedule_plan_tree_texture import texture_node
 from device_schedule.device_schedule_recipe_types import Recipes
 from planner.break_plan import BreakPlan
 from planner.key_planner import is_major, key_at_bar
@@ -40,12 +42,13 @@ class TreeInputs:
     voice_count:   int
     bar_length:    Fraction
     break_plan:    BreakPlan          # the drawn form events (prelude_break_plan.md); empty off a grammar
+    owner_schedule: "OwnerSchedule | None"  # the plan's owner schedule, read by texture_node
 
 
 def build_plan_tree(*, inputs: TreeInputs) -> TraceNode:
     """The whole trace tree root."""
     children: list[TraceNode] = [_grammar_node(inputs), _walk_node(inputs), _key_node(inputs),
-                                 figure_node(inputs), break_node(inputs)]
+                                 figure_node(inputs), break_node(inputs), texture_node(inputs)]
     clock: "TraceNode | None" = clock_node(inputs)
     if clock is not None:
         children.append(clock)

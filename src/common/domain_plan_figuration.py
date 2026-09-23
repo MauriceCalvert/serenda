@@ -36,9 +36,8 @@ class FigurationSpec:
     # `melody_develops` stood here: a DEVELOPMENT-span marker for the binary's second half,
     # read by the melody core that D3 deleted. It had no production writer or reader left --
     # only the test builder and `tests/periodic_fortspinnung_test.py`, which had not COLLECTED
-    # since T1 took `_mark_development_span` out from under it. Deleted at P1a, whose
-    # `relief_bars` takes its statement (this module is 8 over the M008 cap, so a field can only
-    # be added against one that leaves).
+    # since T1 took `_mark_development_span` out from under it. Deleted at P1a. (The M008 note that
+    # stood here -- "8 over the cap" -- was stale: the module sits well under the cap, S1.0 C5.)
     # Which REGISTER carries the running figure this span (finding #0072, the
     # BWV 856 trade). "soprano" (the default) runs the fast figure in the HIGH
     # register over a slow melodic walking line below; "bass" runs the figure
@@ -71,18 +70,6 @@ class FigurationSpec:
     # data so the executor never imports the planner (A009). None (the default) leaves every
     # non-dialogue span byte-identical; only the moving peer reads it.
     peer_grammar: "PeerBarGrammar | None" = None
-    # The pedal idiom's per-bar bass mode (pedal render only): the ABSOLUTE bars that
-    # WALK (a voice-led walking bass) rather than DRONE (a held tonic pedal) -- the
-    # seed-drawn drone/walk span layout. None (the default) means not a spanned
-    # pedal piece; every other span leaves it None and is byte-identical.
-    pedal_walk_bars: "frozenset[int] | None" = None
-    # The pedal idiom's per-bar upper SURFACE (pedal render only, #0165): the ABSOLUTE DRONE
-    # bars whose figure runs a stepwise cascade instead of the broken chord -- the mined
-    # ~40% scale share of real pedal points, seed-drawn in the planner (A005,
-    # composition_model.pedal_surface). Walk bars are never in it: a stepwise run over a
-    # MOVING bass is the classic parallel generator, while over the oblique drone it cannot
-    # form one. None/empty (the default) leaves every span all-arpeggio and byte-identical.
-    pedal_scale_bars: "frozenset[int] | None" = None
     # The pedal idiom's drone scale DEGREE (pedal render only): 1 = the tonic drone (the
     # default, byte-identical for every existing pedal/gait span); 5 = the DOMINANT pedal,
     # the WTC prelude's GATHER phase (the bass gathers onto a held dominant as the tension
@@ -194,6 +181,16 @@ class FigurationSpec:
     # no root statement and is byte-identical; `render_spun_span` REFUSES a spun span without one,
     # because an absent stamp is a planner fault and must never read as "no root obligation" (A005).
     root_pin:     "RootPinRule | None" = None
+    # The span's PLANNED TEXTURE (prelude_voices.md S4.3; S1.0 C5): each seat's role, class, material
+    # and cause, the principal's family and its strike rule, stamped by `planner.texture_plan` on every
+    # span of a spun-path Form. Recorded, not read, at N=2 -- the families keep computing their rules at
+    # render -- and `dataclasses.replace` carries it through every later stamp. None (the default) on
+    # every span of every other Form, which plans no texture.
+    texture:      "SpanTexture | None" = None
+    # `pedal_walk_bars` and `pedal_scale_bars` stood here: the pedal idiom's per-bar drone/walk and
+    # scale-surface bar sets. No producer or reader was left (the pedal-surface planner and the gait
+    # pedal render that read them are excised); S1.0 C5 retired both. The per-bar holder class is the
+    # planner's `holder_by_bar` from C6.
 
     def __post_init__(self) -> None:
         assert self.spun_develop in (None, "descend", "ascend"), (

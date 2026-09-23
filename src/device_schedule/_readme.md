@@ -22,7 +22,8 @@ both. The grammar is data, so a new idiom is a YAML change rather than new code.
 
 - `device_schedule_walk.py` — the schedule walk: empirical start and transition distributions, the length knob.
 - `device_schedule_figure_schedule.py` — per-bar figure assignment within a device block.
-- `device_schedule_plan_tree.py`, `device_schedule_plan_tree_block.py`, `device_schedule_plan_tree_op.py` — the trace as one indented tree,
+- `device_schedule_plan_tree.py`, `device_schedule_plan_tree_block.py`, `device_schedule_plan_tree_op.py`,
+  `device_schedule_plan_tree_texture.py` (the owner turns and their planned texture) — the trace as one indented tree,
   block subtree and per-device op line, so a run can be debugged without reading the source.
 
 ## Outputs

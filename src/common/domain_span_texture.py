@@ -1,6 +1,10 @@
 """The planned TEXTURE of a spun-path Form (prelude_voices.md S4.3): who owns the figure, bar by bar. The
 genre's texture PRESET, which names the law that plans it, is `common.domain_texture_preset`.
 
+`SpanTexture` is one figuration span's planned texture: each seat's role, class, material and cause, the
+principal's family and the id of its strike rule (S4.3, S4.6). At N=2 it is recorded, not read: the
+families keep computing their rules at render (S1.0 C5), and S1.1+ read the plan.
+
 `OwnerSchedule` is the ONE statement of which register carries the running figure in every body
 bar, and why (each turn's cause), built in the planner before any span exists and read by the
 device ISA, which computes none (A005). Owners are spelled by lead role (`soprano` / `bass`,
@@ -14,7 +18,67 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from common.constants_figuration import FIGURATION_LEAD_ROLES
-from common.constants_texture import OWNER_CAUSES
+from common.constants_texture import (
+    OWNER_CAUSES,
+    PRINCIPAL_BY_FAMILY,
+    SEAT_CLASS_PRINCIPAL,
+    SEAT_CLASS_RUNNER,
+    SEAT_CLASSES,
+    SEAT_MATERIALS,
+    SEAT_MATERIAL_FIGURE,
+    SEAT_ROLE_RUNNER,
+    SEAT_ROLES,
+)
+
+
+@dataclass(frozen=True)
+class SeatRole:
+    """One voice's part in a span: role, class, material (constants_texture) and the owner cause of the
+    turn the span starts in."""
+    voice: int
+    role: str
+    klass: str
+    material: str
+    cause: str
+
+    def __post_init__(self) -> None:
+        assert self.role in SEAT_ROLES, f"seat {self}: role outside {sorted(SEAT_ROLES)}"
+        assert self.klass in SEAT_CLASSES, f"seat {self}: class outside {sorted(SEAT_CLASSES)}"
+        assert self.material in SEAT_MATERIALS, f"seat {self}: material outside {sorted(SEAT_MATERIALS)}"
+        assert self.cause in OWNER_CAUSES, f"seat {self}: cause outside {sorted(OWNER_CAUSES)}"
+
+
+@dataclass(frozen=True)
+class SpanTexture:
+    """A span's seats in voice order -- exactly one runner and one principal, secondaries from S2 -- with
+    the principal's family and the id of the strike rule that family runs (`PRINCIPAL_BY_FAMILY`)."""
+    seats: tuple[SeatRole, ...]
+    principal_family: str
+    strike_rule: str
+
+    def __post_init__(self) -> None:
+        voices: list[int] = [s.voice for s in self.seats]
+        assert voices == sorted(set(voices)), f"span texture seats {voices} are not distinct voices in order"
+        classes: list[str] = [s.klass for s in self.seats]
+        assert classes.count(SEAT_CLASS_RUNNER) == 1 and classes.count(SEAT_CLASS_PRINCIPAL) == 1, (
+            f"a span texture seats exactly one runner and one principal, got {classes}")
+        runner: SeatRole = next(s for s in self.seats if s.klass == SEAT_CLASS_RUNNER)
+        assert (runner.role, runner.material) == (SEAT_ROLE_RUNNER, SEAT_MATERIAL_FIGURE), (
+            f"the runner seat {runner} must run the figure: role {SEAT_ROLE_RUNNER!r}, material "
+            f"{SEAT_MATERIAL_FIGURE!r}")
+        assert self.principal_family in PRINCIPAL_BY_FAMILY, (
+            f"span texture family {self.principal_family!r} has no principal row in {sorted(PRINCIPAL_BY_FAMILY)}")
+        assert self.strike_rule == PRINCIPAL_BY_FAMILY[self.principal_family][2], (
+            f"span texture family {self.principal_family!r} runs strike rule "
+            f"{PRINCIPAL_BY_FAMILY[self.principal_family][2]!r}, not {self.strike_rule!r}")
+
+    @property
+    def runner(self) -> int:
+        return next(s.voice for s in self.seats if s.klass == SEAT_CLASS_RUNNER)
+
+    @property
+    def principal(self) -> int:
+        return next(s.voice for s in self.seats if s.klass == SEAT_CLASS_PRINCIPAL)
 
 
 @dataclass(frozen=True)
@@ -58,6 +122,12 @@ class OwnerSchedule:
     def end_bar(self) -> int:
         """One past the last owned bar."""
         return self.turns[-1].start + self.turns[-1].bars
+
+    def turn_at(self, *, bar: int) -> OwnerTurn:
+        """The turn owning *bar*, which must lie inside the schedule."""
+        assert self.first_bar <= bar < self.end_bar, (
+            f"bar {bar} is not inside the owner schedule {self.first_bar}..{self.end_bar - 1}")
+        return next(t for t in self.turns if t.start <= bar < t.start + t.bars)
 
     def owners(self, *, start: int, bars: int) -> tuple[str, ...]:
         """The owner of each bar of [start, start + bars), which must lie inside the schedule."""

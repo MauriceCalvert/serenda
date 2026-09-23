@@ -1,0 +1,98 @@
+"""PLAN each figuration span's TEXTURE (prelude_voices.md S4.3-S4.4, S10 S1.0 C5): which voice runs the
+figure, which is the principal companion and with what material, why (the owner cause of the turn the span
+starts in), and which strike rule the principal's family runs -- stamped on the span as
+`FigurationSpec.texture`.
+
+At N=2 the plan RECORDS what the render already does and nothing reads it: the families keep computing
+their strike rules against the frozen runner, and S1.1+ move the reads onto the plan. So the principal's
+family is COPIED from the span's final `figure_family` -- after the contract's spin family and the V/V
+upgrade (`auto_texture_sequences`) have rewritten it -- never looked up in a preset table: the record is the
+family that renders. Its role, material and strike rule are `constants_texture.PRINCIPAL_BY_FAMILY`'s, and a
+family with no row there is refused by name (L021).
+
+Pure (A005): no draw, no stream -- a function of the spans, the owner schedule and the scoring. The spans must
+cover exactly the owned bars, each span's `lead_role` must be its bars' owner (the same statement, planned
+once), and both are asserted -- so every owner turn has spans to state (`turn_line`).
+"""
+from dataclasses import replace
+
+from common import voice_layout
+from common.constants_texture import (
+    PRINCIPAL_BY_FAMILY,
+    SEAT_CLASS_PRINCIPAL,
+    SEAT_CLASS_RUNNER,
+    SEAT_MATERIAL_FIGURE,
+    SEAT_ROLE_RUNNER,
+)
+from common.domain import FigurationSpec, Scoring
+from common.domain_span_texture import OwnerSchedule, OwnerTurn, SeatRole, SpanTexture
+from common.voice_layout import VoiceLayout
+from register.span_frame import SpanRoles, span_roles
+
+
+def plan_texture(
+    *, figurations: list[FigurationSpec], owners: OwnerSchedule, scoring: Scoring,
+) -> list[FigurationSpec]:
+    """Every span of a spun-path Form with its planned texture stamped."""
+    covered: list[int] = sorted(b for f in figurations for b in range(f.start_bar, f.start_bar + f.bars))
+    owned: list[int] = list(range(owners.first_bar, owners.end_bar))
+    assert covered == owned, (
+        f"the figuration spans must cover the owned bars {owners.first_bar}..{owners.end_bar - 1} exactly "
+        f"once; not so at bars {sorted(b for b in set(owned) | set(covered) if covered.count(b) != (b in owned))}")
+    layout: VoiceLayout = voice_layout.from_scoring(scoring=scoring)
+    return [replace(spec, texture=span_texture(spec=spec, owners=owners, layout=layout)) for spec in figurations]
+
+
+def span_texture(*, spec: FigurationSpec, owners: OwnerSchedule, layout: VoiceLayout) -> SpanTexture:
+    """One span's texture: the runner and the principal seated through the span's rank roles."""
+    assert spec.figure_family is not None, (
+        f"the span at bar {spec.start_bar} carries no figure family: every span of a spun-path Form is stamped "
+        f"with one (device_isa, prelude_arch) before its texture is planned")
+    family: str = spec.figure_family
+    assert family in PRINCIPAL_BY_FAMILY, (
+        f"the span at bar {spec.start_bar} runs figure family {family!r}, which has no principal row "
+        f"({sorted(PRINCIPAL_BY_FAMILY)}); add it to constants_texture.PRINCIPAL_BY_FAMILY with its strike rule")
+    owned: tuple[str, ...] = owners.owners(start=spec.start_bar, bars=spec.bars)
+    assert owned == (spec.lead_role,) * spec.bars, (
+        f"the span at bar {spec.start_bar} is {spec.lead_role}-led, but the owner schedule says {owned}: "
+        f"the span and the schedule must be one statement")
+    roles: SpanRoles = span_roles(spec=spec, layout=layout)
+    role, material, strike = PRINCIPAL_BY_FAMILY[family]
+    cause: str = owners.turn_at(bar=spec.start_bar).cause
+    seats: list[SeatRole] = [
+        SeatRole(voice=roles.fig_voice, role=SEAT_ROLE_RUNNER, klass=SEAT_CLASS_RUNNER,
+                 material=SEAT_MATERIAL_FIGURE, cause=cause),
+        SeatRole(voice=roles.walk_voice, role=role, klass=SEAT_CLASS_PRINCIPAL, material=material, cause=cause),
+    ]
+    return SpanTexture(seats=tuple(sorted(seats, key=lambda seat: seat.voice)), principal_family=family,
+                       strike_rule=strike)
+
+
+def turn_line(*, turn: OwnerTurn, spans: list[FigurationSpec]) -> str:
+    """The trace's one line for an owner turn (D003: the planned texture is stated). The runner is the turn's;
+    the principal is stated span by span over the turn's bars, because one turn can hold several families
+    (a develop turn crossing a sequence's shadow into a V/V suspension; the arch's last SPIN turn running into
+    its pedals): `turn b20-27  runner v0 (develop) | v1 held b20-23, shadow b24, suspension b25-27 principal`,
+    adjacent spans of one material stated once, and `turn b9-10  runner v1 (swap_turn) | v0 peer principal`
+    when one material holds throughout."""
+    end: int = turn.start + turn.bars
+    parts: list[tuple[int, int, str]] = []
+    runner: int = -1
+    principal: int = -1
+    for spec in sorted(spans, key=lambda f: f.start_bar):
+        lo, hi = max(spec.start_bar, turn.start), min(spec.start_bar + spec.bars, end)
+        if lo >= hi:
+            continue
+        texture: SpanTexture | None = spec.texture
+        assert texture is not None, f"the span at bar {spec.start_bar} carries no planned texture to trace"
+        runner, principal = texture.runner, texture.principal
+        material: str = next(s.material for s in texture.seats if s.klass == SEAT_CLASS_PRINCIPAL)
+        if parts and parts[-1][2] == material and parts[-1][1] == lo - 1:
+            parts[-1] = (parts[-1][0], hi - 1, material)      # adjacent spans of one material: one part
+            continue
+        parts.append((lo, hi - 1, material))
+    assert parts and [bar for a, b, _m in parts for bar in range(a, b + 1)] == list(range(turn.start, end)), (
+        f"the owner turn b{turn.start}-{end - 1} is not covered by the spans it states")
+    materials: str = (parts[0][2] if len(parts) == 1
+                      else ", ".join(f"{m} b{a}" + (f"-{b}" if b > a else "") for a, b, m in parts))
+    return f"turn b{turn.start}-{end - 1}  runner v{runner} ({turn.cause}) | v{principal} {materials} principal"

@@ -51,3 +51,46 @@ LAW_POPULATION_REFERENCE: dict[str, str] = {
 }
 DEVICE_TABLE_REFERENCES: frozenset[str] = frozenset({"base_recipes", "phase_bank"})
 HOLDER_REFERENCES: frozenset[str] = frozenset({"realize_companion_draw"})
+
+# A SEAT's part in a span (prelude_voices.md S4.3 SeatRole): its ROLE -- R the runner, C a companion
+# line, H a held voice, T tacet -- its CLASS (the runner, the principal companion, a secondary) and its
+# MATERIAL. At N=2 a span has one runner and one principal; secondaries join at S2. The material set is
+# the design's closed set (`quote` removed by Q3); `dropped_after_render` lives from S1.0 to S1.4 only.
+SEAT_ROLE_RUNNER: str = "R"
+SEAT_ROLE_COMPANION: str = "C"
+SEAT_ROLE_HELD: str = "H"
+SEAT_ROLE_TACET: str = "T"
+SEAT_ROLES: frozenset[str] = frozenset({SEAT_ROLE_RUNNER, SEAT_ROLE_COMPANION, SEAT_ROLE_HELD, SEAT_ROLE_TACET})
+SEAT_CLASS_RUNNER: str = "runner"
+SEAT_CLASS_PRINCIPAL: str = "principal"
+SEAT_CLASS_SECONDARY: str = "secondary"
+SEAT_CLASSES: frozenset[str] = frozenset({SEAT_CLASS_RUNNER, SEAT_CLASS_PRINCIPAL, SEAT_CLASS_SECONDARY})
+SEAT_MATERIAL_FIGURE: str = "figure"
+SEAT_MATERIALS: frozenset[str] = frozenset({
+    SEAT_MATERIAL_FIGURE, "peer", "held", "suspension", "shadow", "leap", "pedal_holder", "line",
+    "dropped_after_render", "rest",
+})
+
+# The PRINCIPAL companion's row per span FAMILY (prelude_voices.md S4.6; E, C2): its role, its material and
+# the id of the strike rule its family computes at render against the frozen runner -- restated exactly
+# from HEAD's families, which keep computing the rules; the plan RECORDS which one each span runs. Kept
+# apart from `planner.root_pin`'s window table, which answers a different question (where the root is
+# stated). A span whose family is not a row is refused by name (L021).
+# - held support and suspension: every strong beat of the window and the window's start (spun_request);
+# - the peer: every strong-beat runner onset, then its drawn slots, a window starting inside the bar, a
+#   silent bar's downbeat (spun_peer, spun_dialogue);
+# - the leaping bass: every beat; the parallel shadow: locked to the runner;
+# - the pedal holder: its per-bar holder class (drone or walk, realize_companion_draw).
+STRIKE_HELD: str = "strong_beats_and_window_start"
+STRIKE_PEER: str = "runner_strong_onsets_and_drawn_slots"
+STRIKE_LEAP: str = "every_beat"
+STRIKE_SHADOW: str = "locked_to_runner"
+STRIKE_PEDAL_HOLDER: str = "holder_class_per_bar"
+PRINCIPAL_BY_FAMILY: dict[str, tuple[str, str, str]] = {
+    "spun_dialogue":   (SEAT_ROLE_COMPANION, "peer", STRIKE_PEER),
+    "spun_gesture":    (SEAT_ROLE_HELD, "held", STRIKE_HELD),
+    "spun_suspension": (SEAT_ROLE_HELD, "suspension", STRIKE_HELD),
+    "spun_parallel":   (SEAT_ROLE_COMPANION, "shadow", STRIKE_SHADOW),
+    "spun_leapbass":   (SEAT_ROLE_COMPANION, "leap", STRIKE_LEAP),
+    "pedal":           (SEAT_ROLE_HELD, "pedal_holder", STRIKE_PEDAL_HOLDER),
+}
