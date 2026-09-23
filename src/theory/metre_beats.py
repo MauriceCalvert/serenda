@@ -1,7 +1,8 @@
 """The BEAT onsets of a bar -- every beat, not only the strong ones.
 
-`theory.metre.strong_beat_onsets_in_range` answers where the metrical ACCENTS fall (every
-second beat of a simple metre, every dotted beat of a compound one); this answers where the
+`theory.metre.strong_beat_onsets_in_range` answers where the metrical ACCENTS fall (the
+onsets `is_strong_beat_onset` calls strong: the head of each group, the downbeat alone of an odd
+simple bar such as 3/4 or 3/8); this answers where the
 BEATS fall: every denominator unit of a simple metre (4/4 -> four quarters, 3/4 -> three,
 3/8 -> three eighths), every dotted group of a compound one (6/8 -> two dotted quarters,
 12/8 -> four). The leaping bass of the toccata-prelude strikes on each of them

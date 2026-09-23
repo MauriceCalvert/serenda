@@ -155,21 +155,19 @@ def strong_beat_onsets_in_range(
     end: Fraction,
     metre: tuple[int, int],
 ) -> list[Fraction]:
-    """Return all metrical strong-beat onsets in [start, end)."""
-    bl: Fraction = bar_length(metre=metre)
-    beat_unit: Fraction = Fraction(1, metre[1])
-    strong_step: Fraction = beat_unit * (3 if is_compound_metre(metre=metre) else 2)
-    first_bar: int = int(start / bl)
-    last_bar: int = int((end - Fraction(1, 1000000)) / bl) if end > Fraction(0) else 0
+    """Return all metrical strong-beat onsets in [start, end): every onset of the metre's
+    denominator unit that `is_strong_beat_onset` calls strong -- the one statement of where the
+    accents fall. It used to step every second (simple) or third (compound) unit from each bar
+    line, which is the alternation `is_strong_beat_onset` retired for an ODD simple bar: in 3/4
+    and 3/8 it claimed beat 3, the upbeat, so a held second voice re-struck its chord there
+    (`realizer.spun_request.window_strikes`)."""
+    unit: Fraction = Fraction(1, metre[1])
+    t: Fraction = -((-start) // unit) * unit          # the first unit onset at or after start
     result: list[Fraction] = []
-    for bar in range(first_bar, last_bar + 1):
-        bar_onset: Fraction = bl * bar
-        beat: Fraction = Fraction(0)
-        while beat < bl:
-            t: Fraction = bar_onset + beat
-            if start <= t < end:
-                result.append(t)
-            beat += strong_step
+    while t < end:
+        if is_strong_beat_onset(t, metre):
+            result.append(t)
+        t += unit
     return result
 
 

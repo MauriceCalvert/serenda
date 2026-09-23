@@ -112,3 +112,19 @@ def check_strong_beat_onsets_in_range_compound() -> None:
         start=Fraction(0), end=Fraction(1), metre=(4, 4),
     )
     assert got44 == [Fraction(0), Fraction(1, 2)], got44
+
+
+def check_strong_beat_onsets_agree_with_the_predicate_in_an_odd_bar() -> None:
+    """MUST-REJECT the retired alternation: a 3/4 bar is accented on its downbeat only, so beat 3
+    -- the upbeat into the next bar -- is not a strong onset; nor is the third eighth of 3/8. The
+    range reads `is_strong_beat_onset` rather than restating it."""
+    got34 = strong_beat_onsets_in_range(start=Fraction(0), end=Fraction(3, 2), metre=(3, 4))
+    assert got34 == [Fraction(0), Fraction(3, 4)], got34
+    got38 = strong_beat_onsets_in_range(start=Fraction(0), end=Fraction(3, 4), metre=(3, 8))
+    assert got38 == [Fraction(0), Fraction(3, 8)], got38
+    for metre in ((2, 4), (3, 4), (4, 4), (6, 8), (9, 8), (3, 8), (2, 2), (12, 8)):
+        span = Fraction(metre[0], metre[1]) * 3
+        got = strong_beat_onsets_in_range(start=Fraction(1, 16), end=span, metre=metre)
+        want = [Fraction(k, 64) for k in range(4, int(span * 64))
+                if is_strong_beat_onset(onset=Fraction(k, 64), metre=metre)]
+        assert got == want, (metre, got, want)
