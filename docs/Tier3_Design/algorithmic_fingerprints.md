@@ -2428,6 +2428,27 @@ item continues this section's numbering so it can be cited as *§5.1 item n*.
 19. **The imported library is LEFT AS IS.** `data/counterpoint/imported/` (certified 2026-09-20) is
     not re-certified by a frame re-sweep (§4 W7, *Still owed*).
 
+**RULED 2026-09-24 — the questions the unattended W1/W6 lane left open** (operator, answering
+AskUserQuestion; the evidence is `fingerprints_w6_episodes.md` §3.5.R and the log).
+
+20. **Links become SHORTER (W1).** Both link-texture attempts were refused -- the second because one
+    cell filled every link half-bar (*"two half-bar cells make 41 statements, about 20 1/2 of 51 bars"*)
+    -- and every realiser of a link's non-sequenced half has been refused. Bach's same-key gaps are
+    1-3 bars and his long gaps change key; ours run to 10 bars in one key. So the layout changes: a
+    same-key link is about 2-3 bars, one short sequence of the subject's cell plus the approach into
+    the next entry, with no filler; the longer stretches go to entries and key-changing episodes. W1
+    owns the layout; W6's thematic-link machinery (`s/thematic-links`, runs of the cell, exact copies,
+    the approach) is the realiser, without joints. Designed before code; Bob judges the form.
+21. **O2 (the per-episode stream overlap) is LEFT AS IS and documented.** In 5 of 21 census duetti the
+    11th episode's harmony stream (433 + 10) is the subject-length stream (443): a correlation, not a
+    fault, and fixing it would re-roll every approved episode. Recorded in `common/constants_form.py`
+    beside the salts.
+22. **Invention C/1017: RESERVE THE ROOM.** The key plan reserves one area long enough for the voice-
+    exchange panel the ledger owes, as it now reserves the far point's pile (O3, `4acf5b527`); about
+    four other inventions move a key arrival by 1-2 bars.
+23. **O4 is KEPT** (`3ccb8bd8e`): the episode countersubject keeps its certified contour, landed as a
+    correctness repair under E011's "an error is an error" though it moves 0.2% of census notes.
+
 ---
 
 ## 6 · Gates, the genre matrix, and the re-assessment

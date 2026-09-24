@@ -128,6 +128,12 @@ SEED_SUBJECT_LENGTH_SALT: int = 443  # the imitative subject-length draw (brief_
 SEED_EPISODE_HARMONY_SALT: int = 433  # the per-episode half-bar root-motion walk (moving-bass
                                       # progression). Salted further by the episode's gap index so
                                       # each episode of one piece draws an independent sequence.
+                                      # KNOWN OVERLAP, left as is (fingerprints charter 5.1 item
+                                      # 21, 2026-09-24): 433 + index meets the subject-length
+                                      # salt at index 10 (and FORM_WALK/LINK/PILE/EPISODE_SEQUENCE/
+                                      # FORM_SPAN at 24/28/30/34/46), so a piece with 11+ episodes
+                                      # correlates those draws; re-salting would re-roll every
+                                      # approved episode. New per-episode salts clear this window.
 # The imitative DEVELOPMENT's four form draws (fingerprints W1): which devices the development
 # walks, how long each trade link runs, how many entries the far-point pile stacks, and how many
 # bars each walked panel's span sounds. Four streams, never one, so the walk's shape, the links'
