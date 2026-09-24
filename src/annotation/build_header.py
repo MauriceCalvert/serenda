@@ -37,10 +37,11 @@ def _instrument(brief: ResolvedBrief) -> str:
 
 
 def _opening_register(notes: list[Note]) -> str:
-    """The first soprano (voice 0) note as a scientific pitch name (S7)."""
-    soprano: list[Note] = [n for n in notes if n.voice == 0]
-    assert soprano, "no voice-0 notes -- cannot state the opening register"
-    first: Note = min(soprano, key=lambda n: (n.onset, n.pitch))
+    """The first note of the TOP voice -- the top rank of the sounding voices' layout, as the smoothness
+    gloss names them (S1.0 C22) -- as a scientific pitch name (S7)."""
+    assert notes, "no notes -- cannot state the opening register"
+    top: int = voice_layout.from_present(indices=sorted({n.voice for n in notes})).top
+    first: Note = min((n for n in notes if n.voice == top), key=lambda n: (n.onset, n.pitch))
     return vocab.pitch_name(first.pitch)
 
 

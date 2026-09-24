@@ -237,6 +237,6 @@ def _unison_fault(
         detail=(
             f"the {voice_full(va, layout)} and the {voice_full(vb, layout)} sound the same pitch from "
             f"{at(onset=start, metre=metre)} to {at(onset=end, metre=metre)} "
-            f"(unison collapse of the two-voice texture, #0325; L004 boundary)"
+            f"(unison collapse of the pair, #0325; L004 boundary)"
         ),
     )

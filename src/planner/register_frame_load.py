@@ -23,10 +23,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-import yaml
-
 from axis_draw.axis_artefact import CorpusStampFields, parse_corpus_stamp
-from common.artefact_gates import assert_population_floor, count, exact_keys, number, optional
+from common.artefact_gates import assert_population_floor, count, exact_keys, number, optional, unique_yaml
 from common.constants import HULL_MAX_WORK_SHARE, MINED_DIR
 from common.domain_register import REGISTER_EVENT_KINDS
 from planner.register_rank_rows import SCHEMA_RANKS, RegisterMovement, inner, movement, rank_list
@@ -123,7 +121,8 @@ def load_register_frame(*, slice_name: str) -> RegisterArtefact:
         f"no register hull artefact at {path}; it is a hand re-key of the 2026-08-03 mine (RQ14) -- restore it "
         f"from git. Re-running tools\\mine_register_frame.py changes its values (#0484): that is the "
         f"ruled, ear-gated re-mine (algorithmic_fingerprints.md S5.1 item 9), never a refresh")
-    return parse_register_frame(raw=yaml.safe_load(path.read_text(encoding="utf-8")), source=str(path))
+    return parse_register_frame(raw=unique_yaml(text=path.read_text(encoding="utf-8"), source=str(path)),
+                                source=str(path))
 
 
 def parse_register_frame(*, raw: object, source: str) -> RegisterArtefact:

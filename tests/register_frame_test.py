@@ -112,6 +112,15 @@ def _valid(**over) -> dict:
     return data
 
 
+def check_loader_rejects_a_repeated_key(tmp_path, monkeypatch) -> None:
+    """S1.0 C22: a repeated key silently overrides the first under plain safe_load; the loader refuses it."""
+    _dump(tmp_path, monkeypatch, _valid())
+    path = tmp_path / "s" / "register_frame.yaml"
+    path.write_text(path.read_text(encoding="utf-8") + "population: 3\n", encoding="utf-8")
+    with pytest.raises(AssertionError, match="duplicate key 'population'"):
+        load_register_frame(slice_name="s")
+
+
 def check_loader_rejects_an_unknown_top_key(tmp_path, monkeypatch) -> None:
     _dump(tmp_path, monkeypatch, _valid(surprise=1))
     with pytest.raises(AssertionError, match="keys"):

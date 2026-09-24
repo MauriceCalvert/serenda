@@ -3,15 +3,17 @@
 The stamped-clausula renderer (cadence_render_pipeline) is degree-driven: it
 spells scale degrees onto a grid. A retrieved gesture is the opposite -- it
 already IS Bach's pitches, so nothing is spelled or raised; it is transposed to
-the piece's key by a pitch-class delta and octave-seated AS ONE, ALL its lines
-shifted together so Bach's own spacing and internal (chromatic) intervals
-survive intact. The gesture carries one line per voice (`RetrievedFinal.lines`,
-top -> bottom), mapped onto the scoring's seated voices top -> bottom: two lines
-for an invention, three for a sinfonia. The seat grounds the TOP line in the top
-voice's compass (the soprano gesture in the soprano register), with the bass
-floor as the safety, so the running upper voice hands off into the final by a
-leap bounded by its own range rather than plummeting into the bass (finding 0316);
-the inner lines ride between and the deployment gate confirms their range.
+the piece's key by a pitch-class delta and octave-seated by its ROW (the close's
+line-source row, prelude_voices.md S4.9; S1.0 C16, C22), read as the draw reads it.
+The gesture carries one line per voice (`RetrievedFinal.lines`, top -> bottom),
+mapped onto the scoring's seated voices top -> bottom. A SHARED row (the landing
+frame, two lines) moves ALL its lines by one whole-octave shift, so Bach's own
+spacing and internal (chromatic) intervals survive intact; that shift grounds the
+TOP line in the top voice's compass (the soprano gesture in the soprano register),
+with the bass floor as the safety, so the running upper voice hands off into the
+final by a leap bounded by its own range rather than plummeting into the bass
+(finding 0316). A PER-LINE row (the actuator voices, three or more) seats each line
+in its own compass, inside the floored window where the row walks the body floor.
 
 Deterministic (A005): the same spec + scoring yields the same notes.
 """
@@ -55,8 +57,8 @@ def _octave_shift(
     idiomatic drop from the body (the ending "flows" into the close rather than plummeting to the
     register floor -- the owed-ears defect).
 
-    Without a handover (`targets` None -- S1/legacy/non-prelude, or a gather that misses a present
-    voice) the former rule stands: seat the gesture's TOP line at or above the TOP voice's floor (the soprano gesture in
+    Without a handover (`targets` None -- no gather stamped: S1/legacy/non-prelude; a gather that misses a
+    present voice is refused by the caller since S1.0 C22) the former rule stands: seat the gesture's TOP line at or above the TOP voice's floor (the soprano gesture in
     the soprano compass), never below it (finding 0316 -- no plummet into the bass).
 
     Both modes then apply two RAISE-only safeties: the bass never below its own floor, and (0316)
@@ -132,29 +134,32 @@ def _seat_to_compass(pitches: list[int], lo: int, hi: int, seat: tuple[int, ...]
 
 
 def _render_voice_line(
-    *, line: tuple, voice: int, delta_pc: int, whole_transpose: int, is_two_voice_frame: bool,
+    *, line: tuple, voice: int, delta_pc: int, whole_transpose: int, shared: bool, holds_last: bool,
     scoring: Scoring, start_offset: Fraction, end_offset: Fraction, root_pc: int,
-    scale: tuple[int, ...], local_key: str, body_compass: tuple[int, int],
+    scale: tuple[int, ...], local_key: str, seat_compass: tuple[int, int],
 ) -> list[Note]:
-    """Render one retrieved voice line into its seated ``voice``. A two-voice frame keeps Bach's
-    exact spacing (the whole-gesture shift) and holds its last note to the barline; an N-voice draw
-    seats the voice into its OWN instrument's compass (`_seat_to_compass`) and stamps Bach's own
-    durations and rests (a voice that resolved early stays silent, clamped to the bar)."""
-    if is_two_voice_frame:
+    """Render one retrieved voice line into its seated ``voice``, by its row's flags (S1.0 C16, C22). A
+    row whose seat is SHARED moves every line by the one whole-gesture shift (Bach's exact spacing); a
+    PER-LINE row seats the line into its OWN instrument's compass (`_seat_to_compass`) within
+    *seat_compass* -- the row's floored window where the row walks the body floor, the body compass
+    otherwise. The landing-frame WALK yields one pitch per attack, legato, so its last note is held to
+    the barline (*holds_last*); the actuator voices keep Bach's own durations and rests (a voice that
+    resolved early stays silent, clamped to the bar)."""
+    if shared:
         transpose: int = whole_transpose
     else:
         inst = scoring.assignments[voice]
         transpose = delta_pc + _seat_to_compass(
             pitches=[m + delta_pc for _o, _d, m in line],
             lo=inst.sounding_low, hi=inst.sounding_high,
-            seat=line_seat_shifts(line=line, delta_pc=delta_pc, compass=body_compass))
+            seat=line_seat_shifts(line=line, delta_pc=delta_pc, compass=seat_compass))
     out: list[Note] = []
     for i, (onset, dur, midi) in enumerate(line):
         pitch: int = midi + transpose
         onset_abs: Fraction = start_offset + onset
         last: bool = i == len(line) - 1
         duration: Fraction = (
-            end_offset - onset_abs if (is_two_voice_frame and last)
+            end_offset - onset_abs if (holds_last and last)
             else min(dur, end_offset - onset_abs))
         assert start_offset <= onset_abs < end_offset, (
             f"R016: retrieved-cadence onset {onset_abs} outside [{start_offset}, {end_offset})")
@@ -181,29 +186,31 @@ def render_retrieved(
     bass_floor: int = scoring.assignments[layout.bass].sounding_low
     top_floor: int = scoring.assignments[layout.top].sounding_low
     gather: dict[int, int] | None = spec.gather_target
-    # one gather target per line, top to bottom -- only where the gather covers every seated voice (S1.0 C17)
-    targets: tuple[int, ...] | None = (tuple(gather[v] for v in layout.present) if gather is not None
-                                       and all(v in gather for v in layout.present) else None)
+    # one gather target per line, top to bottom. The register plan's handover stamps a gather only where it
+    # covers every seated voice (S1.0 C17), so a partial one is a planner fault, never a quiet fallback (C22).
+    assert gather is None or all(v in gather for v in layout.present), (
+        f"the close's gather target {gather} misses seated voice(s) {[v for v in layout.present if v not in gather]}: "
+        f"register_driver_step._stamp_close_handover stamps one only when it covers every present voice")
+    targets: tuple[int, ...] | None = tuple(gather[v] for v in layout.present) if gather is not None else None
     top_ceiling: int = scoring.assignments[layout.top].sounding_high
-    # The compass the CHECKER gates on (`voice_compass`, a keyboard's two hands unioned into their
-    # one body), top to bottom -- the bound a `range` fault is measured against, and so the one the
-    # seat must respect (#0481). The per-hand `sounding_*` values above stay the MUSICAL seat.
-    body: dict[int, tuple[int, int]] = scoring.voice_compass()
 
     assert len(retrieved.lines) == layout.voice_count, (
         f"retrieved final has {len(retrieved.lines)} lines but the scoring seats "
         f"{layout.voice_count} voices; the draw takes voice_count lines (cadence_retrieval)")
-    # A two-voice draw is the FRAME of the two landing voices (#0394) -- each one pitch per attack,
-    # legato, its last note held to the barline so the close fills its bar (the bare-octave invention
-    # close). A three-or-more-voice draw carries the true VOICES with Bach's own durations and RESTS,
-    # so it is stamped verbatim (clamped to the bar): a voice that resolved early and rests before
-    # the barline stays silent, rather than being sustained through the close.
-    source: LineSource = row_source(row=retrieved.line_source)   # the final's row (S1.0 C16): its flags, read as the draw reads them
+    # The final's ROW decides how it renders (S1.0 C16, C22), read as the draw reads it: its seat convention
+    # (one shared shift, or each line in its own compass) and its floor walk, the row's flags; and whether the
+    # last note fills the bar, its WALK's shape -- the landing frame (#0394) is one pitch per attack, legato,
+    # its last note held to the barline (the bare-octave invention close), while the actuator voices carry
+    # Bach's own durations and RESTS, stamped verbatim (clamped to the bar), so a voice that resolved early
+    # stays silent rather than being sustained through the close.
+    source: LineSource = row_source(row=retrieved.line_source)
     shared: bool = source.seat == CLOSE_SEAT_SHARED
+    holds_last: bool = retrieved.line_source == CLOSE_ROW_LANDING_FRAME
     # The SHARED seat clamp belongs to a row whose seat is shared -- the landing frame alone, because only
     # the frame moves as one body; its floored window to a row with the floor walk (the row's own flags, as
-    # the draw's `seatable_in` and `refloor_final` read them, S1.0 C16) -- an N-voice draw seats each voice
-    # independently in `_render_voice_line` and never reads this shift. Computing the shared window anyway asked for a placement legal for every line AT
+    # the draw's `seatable_in` and `refloor_final` read them, S1.0 C16) -- a per-line row seats each voice
+    # independently in `_render_voice_line`, inside the same window, and never reads this shift. Computing a
+    # shared placement anyway asked for one legal for every line AT
     # ONCE, which an N-voice gesture need not have and the draw never required of it; sinfonia C/1003
     # and C/1008 aborted on exactly that.
     #
@@ -234,13 +241,12 @@ def render_retrieved(
     end_offset: Fraction = bl * spec.bar
     notes: list[Note] = []
     # lines run top -> bottom, layout.present is the seated voice indices top -> bottom, so line k
-    # sounds in voice present[k]; the two-voice case is the old (hi, top), (lo, bass) mapping.
-    for line, voice in zip(retrieved.lines, layout.present):
+    # sounds in voice present[k] and seats in window k; the two-line case is the old (hi, top), (lo, bass).
+    for line, voice, compass in zip(retrieved.lines, layout.present, seat_window, strict=True):
         notes.extend(_render_voice_line(
-            line=line, voice=voice, delta_pc=delta_pc, whole_transpose=transpose,
-            is_two_voice_frame=retrieved.line_source == CLOSE_ROW_LANDING_FRAME, scoring=scoring,
-            start_offset=start_offset,
+            line=line, voice=voice, delta_pc=delta_pc, whole_transpose=transpose, shared=shared,
+            holds_last=holds_last, scoring=scoring, start_offset=start_offset,
             end_offset=end_offset, root_pc=root_pc, scale=scale, local_key=spec.local_key,
-            body_compass=body[voice]))
+            seat_compass=compass))
     notes.sort(key=lambda n: (n.onset, n.voice))
     return notes

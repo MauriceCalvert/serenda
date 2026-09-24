@@ -242,6 +242,14 @@ def check_loader_rejects(textures: Path, mutate: Callable[[dict], None], message
         load_texture_preset(name=_NAME)
 
 
+def check_loader_rejects_a_repeated_key(textures: Path) -> None:
+    """S1.0 C22: a repeated key silently overrides the first under plain safe_load; the loader refuses it."""
+    path: Path = _write(directory=textures, raw=_preset())
+    path.write_text(path.read_text(encoding="utf-8") + "devices: phase_bank\n", encoding="utf-8")
+    with pytest.raises(AssertionError, match="duplicate key 'devices'"):
+        load_texture_preset(name=_NAME)
+
+
 @pytest.mark.parametrize("document, kind", [("", "NoneType"), ("- a\n- b\n", "list")], ids=["empty", "list"])
 def check_loader_rejects_a_file_that_is_not_a_mapping(textures: Path, document: str, kind: str) -> None:
     (textures / f"{_NAME}.yaml").write_text(document, encoding="utf-8")

@@ -130,8 +130,9 @@ count -- `{2: landing_frame, 3: actuator_voices, 4: actuator_voices}` -- each ro
 flags a consumer reads: the seat convention (`shared`: one whole-octave shift for the gesture;
 `per_line`: each line in its own compass) and the body-floor walk (the landing frame only, #0417).
 `cadence/cadence_line_sources.py` loads and gates it (exact keys, no duplicate key, counts a run from
-2, flags in their enums) and binds each row id to its walk; the draw, `final_drawable`, the floor walk
-and the finals census read the row instead of a `voice_count == 2` branch. A line count the file gives
+2, flags in their enums), and `cadence/cadence_line_walks.py` binds each row id to its walk (split out at
+S1.0 C16); the draw, `final_drawable`, the floor walk, the seat, the render and the finals census read
+the row instead of a `voice_count == 2` branch. A line count the file gives
 no row for is refused by name. Under the currency surface filter (2026-09-17) the minor-4/4 three-voice request draws from
 seven finals; under the former median ceiling it had ONE (BWV 578; finding #0347, `unified_close.md`
 §3.5).

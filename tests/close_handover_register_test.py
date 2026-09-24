@@ -277,13 +277,7 @@ _THREE_VOICES = {0: a_instrument(name="rh", sounding_low=53, sounding_high=89),
                  2: a_instrument(name="lh", sounding_low=29, sounding_high=65)}
 
 
-@pytest.mark.parametrize("gather, targets", [({2: 47, 0: 67, 1: 55}, (67, 55, 47)), ({0: 67, 2: 47}, None)],
-                         ids=["every voice", "the inner voice missing"])
-def check_the_render_passes_targets_only_for_a_gather_covering_every_voice(
-        monkeypatch: pytest.MonkeyPatch, gather: dict[int, int], targets: tuple[int, ...] | None) -> None:
-    """The render hands `_octave_shift` one target per line in LINE order (the gather is written out of order,
-    so a reader of its insertion order fails) -- or none, the legacy rule, where the gather misses a seated
-    voice (at N=3 the actuator voices then seat line by line, reading no shift)."""
+def _render_three(*, monkeypatch: pytest.MonkeyPatch, gather: dict[int, int] | None) -> list[object]:
     seen: list[object] = []
     monkeypatch.setattr(cadence_gesture_render, "_octave_shift", lambda **kw: (seen.append(kw["targets"]), 0)[1])
     three = RetrievedFinal(bwv="t", source_tonic_pc=0, bars=1, line_source=CLOSE_ROW_ACTUATOR_VOICES,
@@ -291,7 +285,23 @@ def check_the_render_passes_targets_only_for_a_gather_covering_every_voice(
     spec = replace(a_cadence_spec(bar=8), retrieved=three, gather_target=gather)
     render_retrieved(spec=spec, metre=(4, 4), scoring=a_scoring(assignments=_THREE_VOICES,
                                                                 preferences={0: "high", 1: "mid", 2: "low"}))
-    assert seen == [targets]
+    return seen
+
+
+@pytest.mark.parametrize("gather, targets", [({2: 47, 0: 67, 1: 55}, (67, 55, 47)), (None, None)],
+                         ids=["every voice", "no gather"])
+def check_the_render_passes_one_target_per_line_in_line_order(
+        monkeypatch: pytest.MonkeyPatch, gather: dict[int, int] | None, targets: tuple[int, ...] | None) -> None:
+    """The render hands `_octave_shift` one target per line in LINE order (the gather is written out of order,
+    so a reader of its insertion order fails), or none where no gather was stamped."""
+    assert _render_three(monkeypatch=monkeypatch, gather=gather) == [targets]
+
+
+def check_a_gather_missing_a_seated_voice_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Must-reject (S1.0 C22): the handover stamps a gather only when it covers every present voice (C17), so a
+    partial one is a planner fault -- never the old quiet fall back to no targets."""
+    with pytest.raises(AssertionError, match=r"misses seated voice\(s\) \[1\]"):
+        _render_three(monkeypatch=monkeypatch, gather={0: 67, 2: 47})
 
 
 def _frame3(*, gather: dict[int, int]) -> RegisterFrame:

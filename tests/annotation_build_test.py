@@ -9,6 +9,7 @@ validator's reject fixtures.
 import dataclasses
 from fractions import Fraction
 
+from annotation.build_header import _opening_register
 from annotation.model import (
     LAYER_TEXTURAL,
     LAYER_THEMATIC,
@@ -83,6 +84,13 @@ class CheckHeader:
     def check_opening_register_is_first_soprano_note(self) -> None:
         # voice-0 opens on MIDI 72 = C5 (L025: C4 = 60).
         assert dict(_annotation().header.fields)["Opening register"] == "C5"
+
+    def check_opening_register_reads_the_top_rank_of_the_sounding_voices(self) -> None:
+        """S1.0 C22: the top RANK, not voice 0 -- a piece whose voice 0 never sounds opens on voice 1's first
+        note (HEAD refused it: "no voice-0 notes")."""
+        notes = [a_note(pitch=67, onset=Fraction(1, 4), voice=1), a_note(pitch=64, onset=Fraction(0), voice=1),
+                 a_note(pitch=48, onset=Fraction(0), voice=2)]
+        assert _opening_register(notes) == "E4"
 
     def check_hard_fault_count_is_an_integer(self) -> None:
         scores = {s.name: s.value for s in _annotation().header.scores}

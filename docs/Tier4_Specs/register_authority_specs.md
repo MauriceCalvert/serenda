@@ -1430,7 +1430,9 @@ register instead:
 - `CadenceSpec.gather_target: dict[int,int] | None` (new field, default None) carries the frame's
   per-voice gather target (SOUNDING-CENTRE MIDI, voice_layout keys).
 - `register_driver_step._stamp_close_handover` (planner) stamps it onto the final RETRIEVED cadence
-  from `result.frame.gather.target_by_voice`, after the walk stamp, on the figuration path only. A
+  from the plan's frame (`plan.register_frame.gather.target_by_voice`, drawn in formal_planner since
+  prelude_voices.md S1.0 C8), before the lane stamp and before the figuration-path gate -- the invention,
+  which scripts no figuration, gets it too. A
   no-op on a template final or when the frame omits an outer voice (any `layout.present` voice since
   prelude_voices.md S1.0 C17, where the shift also became the MEAN over every line); byte-inert on every
   other genre.

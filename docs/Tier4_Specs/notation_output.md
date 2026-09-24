@@ -337,7 +337,8 @@ def resolve_layout(
     notes:  tuple[NotatedNote, ...],   # includes rests (section 2.6)
     header: ScoreHeader,
     config: LayoutConfig,
-    planned_homes: dict[int, int] | None = None,   # voice -> home staff, a texture preset's (S3.3 step 1)
+    planned_homes: dict[int, int] | None,   # voice -> home staff, a texture preset's (S3.3 step 1); None asks
+                                            # for the realised median -- required, never defaulted
 ) -> tuple[LayoutTag, ...]:
 ```
 

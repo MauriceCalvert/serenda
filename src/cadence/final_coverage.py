@@ -18,6 +18,7 @@ from functools import lru_cache
 
 from cadence.cadence_line_sources import line_source
 from cadence.cadence_line_walks import walk_finals
+from common.constants import CLOSE_MIN_LINES
 
 _MODES: frozenset[str] = frozenset({"major", "minor"})
 
@@ -28,7 +29,8 @@ def final_drawable(
 ) -> bool:
     """True when a running final can be drawn for this request, for every seed."""
     assert mode in _MODES, f"final_drawable: mode must be one of {sorted(_MODES)}, got {mode!r}"
-    assert voice_count >= 2, f"final_drawable: a close needs at least two voices, got {voice_count}"
+    assert voice_count >= CLOSE_MIN_LINES, (
+        f"final_drawable: a close needs at least {CLOSE_MIN_LINES} lines, got {voice_count}")
     assert subdivision > 0, f"final_drawable: the running note value must be positive, got {subdivision}"
     return next(walk_finals(source=line_source(voice_count=voice_count), mode=mode, metre=metre,
                             subdivision=subdivision, variant=0, voice_count=voice_count), None) is not None

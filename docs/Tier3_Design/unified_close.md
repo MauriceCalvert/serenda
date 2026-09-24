@@ -97,8 +97,10 @@ soprano, bass, and the inner voice(s) nearest the evenly-spaced middle — so Ba
 five-part closes reduce to three cleanly (keyboard/organ actuators, being polyphonic, are dropped
 by `_strictly_monophonic`).
 
-**Draw.** `draw_retrieved_final(*, …, voice_count)` splits: `voice_count == 2` is the outer frame,
-read as its two landing voices (#0394); `>= 3` takes finals with **≥ n monophonic voices**, reduces to `n`, and requires a **FULL,
+**Draw.** `draw_retrieved_final(*, …, voice_count)` reads the close's LINE-SOURCE ROW
+(`data/cadences/line_sources.yaml`, prelude_voices.md S4.9, S1.0 C15-C16), never a `voice_count` branch:
+two lines are the LANDING FRAME row, read as a final's two landing voices (#0394); three or more the
+ACTUATOR VOICES row, which takes finals with **≥ n monophonic voices**, reduces to `n`, and requires a **FULL,
 rooted close** — the bass resolves to the tonic and **every** voice is still sounding at that
 resolution, together a tonic triad (`_closes_rooted_triad`, anchored on the bass's own last note so
 a bass-dropout junk close is rejected, and requiring all voices present so no upper voice vanishes).
@@ -110,9 +112,10 @@ position overshoots one end or the other -- and the renderer then has nothing le
 where an alternative still exists, so it filters there: `cadence.final_seat` computes the legal
 whole-octave seats, `FinalCadenceRequest.compasses` carries the piece's voice compasses (top to
 bottom, the per-BODY range the CHECKER gates a `range` fault on, not the narrower per-hand band), and
-an unseatable final is passed over for the next in the walk. The two-voice frame needs ONE SHARED
-shift legal for both lines -- which can fail where each line alone would fit -- while an N-voice draw
-seats each voice independently and needs only that no single line is stuck. Measured over the
+an unseatable final is passed over for the next in the walk. Each final is seated by its ROW's seat
+convention: a SHARED row (the landing frame) needs ONE shift legal for both lines -- which can fail where
+each line alone would fit -- while a PER-LINE row (the actuator voices) seats each voice independently and
+needs only that no single line is stuck; a row that walks the body floor seats inside the floored window. Measured over the
 vocabulary: 1 of 31 fit two-voice G-major finals is unseatable on the harpsichord, and no three-voice
 one is, so the pool is never emptied; `close_coverage_guarantee_test` holds that over the whole
 roster x every affect x both modes x every offered metre.
@@ -120,12 +123,13 @@ roster x every affect x both modes x every offered metre.
 **Domain.** `RetrievedFinal.lines: tuple[line, …]` top→bottom; `hi = lines[0]`, `lo = lines[-1]`
 as properties (back-compat).
 
-**Render.** `render_retrieved` maps `lines[k]` onto the scoring voices top→bottom (`voice_layout`).
-The two-voice frame keeps Bach's exact spacing (one whole-gesture octave shift, unchanged). An
-N-voice close **seats each voice into its own instrument's compass** (`_seat_to_compass`, key- and
-register-independent — the "relative pitches, any key" requirement) and stamps Bach's own durations
-and **rests** (a voice that resolved early stays silent; the two-voice frame's last note is still
-held to the barline).
+**Render.** `render_retrieved` maps `lines[k]` onto the scoring voices top→bottom (`voice_layout`)
+and reads the final's ROW flags exactly as the draw does (S1.0 C22). A shared row keeps Bach's exact
+spacing (one whole-gesture octave shift). A per-line row **seats each voice into its own instrument's
+compass** (`_seat_to_compass`, key- and register-independent — the "relative pitches, any key"
+requirement), inside the floored window where the row walks the floor. The landing-frame walk's last
+note is held to the barline (its one-pitch-per-attack legato shape); the actuator voices keep Bach's own
+durations and **rests** (a voice that resolved early stays silent).
 
 Both seats choose the shift on MUSICAL grounds first (the register handover's gather target, the top
 voice's floor, the #0316 no-plummet safety, the per-hand band) and are then **clamped into the legal
@@ -334,10 +338,11 @@ exposition's, unrelated to the close). The `L1 Plan` trace line now reads
 
 ## 4-voice
 
-Nothing voice-count-specific is hard-coded: the draw takes `voice_count`, the reducer takes `n`,
-the renderer iterates `lines`. Adding 4-voice support is: mine 4-voice finals (already present in
-the vocabulary as `voice_count >= 4` sources) and compose a 4-voice genre — no close-engine code
-change.
+Nothing voice-count-specific is hard-coded: the draw reads the line-source row, the reducer takes
+`n`, the renderer iterates `lines` by the row's flags. A 4-line close is a DATA row -- `line_sources.yaml`
+maps 4 to the actuator voices (S1.0 C15) -- over 4-voice finals already in the vocabulary; what is still
+to come is S3e's holdability filter and the bass-ceiling safety on that row (prelude_voices.md S4.9, S3e),
+not a close-engine branch on the count.
 
 ## Regression anchors
 

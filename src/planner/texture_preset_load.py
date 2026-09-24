@@ -1,8 +1,8 @@
 """Load a genre's TEXTURE PRESET (prelude_voices.md S4.3, S10 S1.0 C4) from
 `data/grammars/device_schedule/textures/<name>.yaml`, refusing any defect by name.
 
-The file is external data, so every key is checked exactly (a missing key and an extra key are both
-refused, `common.artefact_gates.exact_keys`), the schema token and the file's own name must agree with
+The file is external data, so every key is checked exactly (a missing key, an extra key and a repeated
+key are all refused, `common.artefact_gates.exact_keys` / `unique_yaml`), the schema token and the file's own name must agree with
 what was asked for, and every value is validated by the domain types (`TextureClock`, `TexturePreset`):
 an unknown tenure law, a population that is neither a reference nor rows, an empty population, rows
 under the hull floor without a `floor_exception` ruling, a reference to no home.
@@ -13,9 +13,7 @@ preset names it, so a preset handed to the wrong Form is refused before any bar 
 import math
 from pathlib import Path
 
-import yaml
-
-from common.artefact_gates import exact_keys
+from common.artefact_gates import exact_keys, unique_yaml
 from common.domain_texture_preset import TextureClock, TexturePreset
 
 _TEXTURES_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "grammars" / "device_schedule" / "textures"
@@ -51,7 +49,8 @@ def _load(*, name: str) -> TexturePreset:
         f"no texture preset {name!r} at {path}: the genre's `texture:` must name one of "
         f"{sorted(p.stem for p in _TEXTURES_DIR.glob('*.yaml'))}")
     src: str = str(path)
-    raw: dict = exact_keys(raw=yaml.safe_load(path.read_text(encoding="utf-8")), keys=_TOP_KEYS, source=src)
+    raw: dict = exact_keys(raw=unique_yaml(text=path.read_text(encoding="utf-8"), source=src), keys=_TOP_KEYS,
+                           source=src)
     assert raw["schema"] == _SCHEMA and raw["name"] == name, (
         f"{src}: schema {raw['schema']!r} / name {raw['name']!r} must be {_SCHEMA!r} / {name!r} (the file's own name)")
     assert isinstance(raw["voice_count"], int) and not isinstance(raw["voice_count"], bool), (
