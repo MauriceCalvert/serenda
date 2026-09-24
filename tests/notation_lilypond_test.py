@@ -31,9 +31,10 @@ def _emit(tmp_path, notes, *, total_bars=2, metre=(4, 4), tempo_term=None,
         total_bars=total_bars, tempo_bpm=96, anacrusis=anacrusis,
     )
     config = config_for(scoring)
-    tags = resolve_layout(notes=stream, header=header, config=config, planned_homes=None)
+    layout = resolve_layout(notes=stream, header=header, config=config, planned_homes=None)
+    tags = layout.tags
     path = tmp_path / "piece.ly"
-    write_lilypond(notes=stream, tags=tags, header=header, config=config, path=path)
+    write_lilypond(notes=stream, tags=tags, header=header, config=config, path=path, homes=layout.homes)
     return path, path.read_text(encoding="utf-8"), (stream, tags)
 
 

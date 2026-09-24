@@ -99,7 +99,7 @@ def artefact_lyric_lines(
         grouped.setdefault(a.voice, []).append(a)
     out: dict[int, list[str]] = {1: [], 2: []}
     for voice, items in sorted(grouped.items()):
-        staff: int = homes.get(voice, 1)
+        staff: int = homes[voice]
         toks: list[str] = []
         cursor: Fraction = Fraction(0)
         for a in sorted(items, key=lambda x: x.start):
@@ -136,7 +136,7 @@ def span_lyric_lines(
         grouped.setdefault((s.voice, s.layer), []).append(s)
     out: dict[int, list[str]] = {1: [], 2: []}
     for (voice, _layer), spans in sorted(grouped.items()):
-        staff: int = homes.get(voice, 1)
+        staff: int = homes[voice]
         toks: list[str] = []
         cursor: int = geometry.first_bar
         for s in sorted(spans, key=lambda s: s.start_bar):

@@ -31,7 +31,8 @@ class StaffAssignment:
     clef:         list[str]         # clef in force at each note
     clef_here:    list[str | None]  # printed clef change AT this note
     voice_number: list[int]         # the ONE numbering scheme (S3.3)
-    homes:        dict[int, int]    # voice -> home staff
+    homes:        dict[int, int]    # voice -> home staff, EVERY voice of the stream (a rest-only voice
+                                    # its preference staff; S1.0 C23)
 
 
 @dataclass(frozen=True)
@@ -52,7 +53,7 @@ class LayoutTag:
 
 @dataclass(frozen=True)
 class LayoutConfig:
-    policy:        str       # "grand_staff" | "one_per_voice" (S3.2)
+    policy:        str       # NOTATION_POLICY_* : grand_staff | one_per_voice | single_staff (S3.2)
     split_point:   int = MIDDLE_C
     hysteresis:    int = NOTATION_SPLIT_HYSTERESIS
     min_dwell:     Fraction = field(default_factory=lambda: NOTATION_MIN_DWELL)
@@ -62,3 +63,12 @@ class LayoutConfig:
     # the layout-check's reject fixture (the thing the law forbids).
     courtesy_on:   bool = False
     slope_quantum: Fraction = field(default_factory=lambda: NOTATION_SLOPE_QUANTUM)
+
+
+@dataclass(frozen=True)
+class ResolvedLayout:
+    """The resolver's output (S3.1): one tag per note, positional, and each voice's HOME staff as A1 decided it
+    -- the one statement of home the writers read (the Voice's host staff, the annotation's staff), never
+    re-derived from the tags (S1.0 C23)."""
+    tags:  tuple[LayoutTag, ...]
+    homes: dict[int, int]

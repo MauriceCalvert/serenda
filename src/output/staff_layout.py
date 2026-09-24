@@ -8,6 +8,8 @@ A2's group-uniform stems and A3's roles cannot disagree. Pure and
 deterministic (A005/A008): one LayoutTag per input note, positional.
 """
 
+from common.constants import (NOTATION_POLICY_GRAND_STAFF, NOTATION_POLICY_ONE_PER_VOICE,
+                              NOTATION_POLICY_SINGLE_STAFF)
 from common.domain import Scoring
 from output.accidental_state import assign_accidentals
 from output.bar_geometry import BarGeometry
@@ -16,7 +18,7 @@ from output.beam_units import build_groups
 from output.chord_group import group_chords
 from output.courtesy import assign_courtesy
 from output.cross_staff import flag_cross_staff
-from output.layout_types import LayoutConfig, LayoutTag
+from output.layout_types import LayoutConfig, LayoutTag, ResolvedLayout
 from output.score_types import NotatedNote, ScoreHeader
 from output.staff_assign import assign_staves
 from output.stem_assign import assign_stems
@@ -28,7 +30,7 @@ def config_for(scoring: Scoring) -> LayoutConfig:
     keyboard fugue is still grand staff); distinct bodies = one staff per
     voice, no brace."""
     bodies: set[str] = set(scoring.voice_bodies().values())
-    policy: str = "grand_staff" if len(bodies) == 1 else "one_per_voice"
+    policy: str = NOTATION_POLICY_GRAND_STAFF if len(bodies) == 1 else NOTATION_POLICY_ONE_PER_VOICE
     return LayoutConfig(policy=policy)
 
 
@@ -120,7 +122,7 @@ def resolve_layout(
     header: ScoreHeader,
     config: LayoutConfig,
     planned_homes: dict[int, int] | None,
-) -> tuple[LayoutTag, ...]:
+) -> ResolvedLayout:
     geometry = BarGeometry(
         metre=header.metre, total_bars=header.total_bars,
         anacrusis=header.anacrusis,
@@ -137,9 +139,9 @@ def resolve_layout(
         notes=notes, staff=staves.staff_index, clef=staves.clef,
         group_of=group_of, member_of=member_of,
         voice_number=staves.voice_number,
-        shared_staff_opposition=config.policy in ("grand_staff", "single_staff"),
+        shared_staff_opposition=config.policy in (NOTATION_POLICY_GRAND_STAFF, NOTATION_POLICY_SINGLE_STAFF),
     )
-    if config.policy == "single_staff":
+    if config.policy == NOTATION_POLICY_SINGLE_STAFF:
         # A clean solo line: force a stem direction ONLY where a note shares its
         # cell with another SOUNDING voice (the cadence). Everywhere else the
         # note carries no forced stem ("none") so LilyPond / MuseScore auto-pick
@@ -179,4 +181,4 @@ def resolve_layout(
             beam_positions=positions[i],
         ))
     assert len(tags) == len(notes)
-    return tuple(tags)
+    return ResolvedLayout(tags=tuple(tags), homes=dict(staves.homes))

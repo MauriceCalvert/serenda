@@ -16,13 +16,14 @@ from xml.etree.ElementTree import Element, SubElement
 from annotation import vocab
 from annotation.annotation_render import marks_by_bar
 from annotation.model import Annotation
+from common.constants import NOTATION_STAFF_LOWER, NOTATION_STAFF_UPPER
 from output.bar_geometry import BarGeometry
 from output.mx_support import sub
 
 # Which staff a channel rides on a grand staff (S5a): the tonal journey and the boundary marks
 # sit ABOVE the treble; the harmonic grid's chords sit BELOW the bass, the figured-bass seat.
-_KEY_STAFF: int = 1
-_CHORD_STAFF: int = 2
+_KEY_STAFF: int = NOTATION_STAFF_UPPER
+_CHORD_STAFF: int = NOTATION_STAFF_LOWER
 _WORDS_SIZE: str = "8"
 # A boundary mark is a small bold heading, NOT a boxed rehearsal mark: MuseScore frames
 # a <rehearsal> and centres it, which the operator refused (boxes gone, smaller font,
@@ -69,7 +70,7 @@ def measure_directions(
     for bar, text in _band_by_bar(annotation.chords, geometry=geometry).items():
         out.setdefault(bar, []).append(("below", _CHORD_STAFF, text, False))
     for span in annotation.spans:
-        staff: int = homes.get(span.voice, _KEY_STAFF)
+        staff: int = homes[span.voice]
         placement: str = "above" if staff == _KEY_STAFF else "below"
         out.setdefault(span.start_bar, []).append(
             (placement, staff, vocab.to_glyphs(span.text), False))
@@ -92,22 +93,19 @@ def _artefacts_by_bar(
     2026-07-10), so the overlay stays in `<direction>` words."""
     grouped: dict[tuple[int, int], list[str]] = {}
     for a in annotation.artefacts:
-        staff: int = homes.get(a.voice, _KEY_STAFF)
+        staff: int = homes[a.voice]
         bar: int = _bar_of(offset=a.start, geometry=geometry)
         grouped.setdefault((bar, staff), []).append(vocab.to_glyphs(a.text))
     return [(bar, staff, " ".join(texts)) for (bar, staff), texts in sorted(grouped.items())]
 
 
 def bar_directions(*, annotation: "Annotation | None", geometry: BarGeometry,
-                   notes: tuple, tags: tuple) -> "dict[int, list[tuple[str, int, str, bool]]] | None":
-    """The per-bar `<direction>` data for the writer, or None when unannotated. Derives each
-    voice's home staff from the stream (a span sits on its voice's staff; bands/marks are
-    voice-agnostic), then delegates to `measure_directions`."""
+                   homes: dict[int, int]) -> "dict[int, list[tuple[str, int, str, bool]]] | None":
+    """The per-bar `<direction>` data for the writer, or None when unannotated. A span sits on its
+    voice's HOME staff -- A1's, as the resolver returns it (S1.0 C23), never the staff its first note
+    happens to sit on; bands/marks are voice-agnostic. Delegates to `measure_directions`."""
     if annotation is None:
         return None
-    homes: dict[int, int] = {}
-    for i, note in enumerate(notes):
-        homes.setdefault(note.voice, tags[i].staff_index)
     return measure_directions(annotation=annotation, geometry=geometry, homes=homes)
 
 

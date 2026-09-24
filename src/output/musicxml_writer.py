@@ -10,6 +10,7 @@ from pathlib import Path
 from xml.etree.ElementTree import Element, SubElement, indent, tostring
 
 from annotation.model import Annotation
+from common.constants import NOTATION_POLICY_GRAND_STAFF, NOTATION_POLICY_SINGLE_STAFF
 from output import annotation_mx
 from output.bar_geometry import BarGeometry
 from output.layout_types import LayoutConfig, LayoutTag
@@ -135,6 +136,7 @@ def write_musicxml(
     header: ScoreHeader,
     config: LayoutConfig,
     path: Path,
+    homes: dict[int, int],
     extended: bool = False,
     annotation: Annotation | None = None,
 ) -> None:
@@ -147,7 +149,8 @@ def write_musicxml(
     the bass, each as a ``<direction>`` (never a ``<lyric>``, whose import the operator retired
     2026-07-09) -- a MuseScore import stays clean while carrying the analysis. None keeps the clean
     urtext. ``extended`` opts the analytical scale-degree lyric line in -- the score's own degree
-    channel, not annotation."""
+    channel, not annotation. *homes* is each voice's A1 home staff, as the resolver returns it (S1.0 C23):
+    an annotated span sits on its voice's home."""
     assert len(notes) == len(tags) and notes, "empty or mismatched stream"
     assert path.parent.exists(), f"output directory {path.parent} does not exist"
     geometry = BarGeometry(
@@ -155,14 +158,16 @@ def write_musicxml(
         anacrusis=header.anacrusis,
     )
     voices: list[int] = sorted(header.scoring.assignments)
+    assert all(v in homes for v in voices), (
+        f"voices {[v for v in voices if v not in homes]} have no home staff in {homes}: the resolver homes every "
+        f"voice of the stream (staff_assign), and every scored voice is in it (rest_fill)")
     # The analysis overlay (None unless annotated): all directions go on ONE part (the keyboard
     # part, or the first of a consort) so a joined analysis reads in one place; a grand staff
     # selects treble/bass by <staff>.
-    bar_directions = annotation_mx.bar_directions(
-        annotation=annotation, geometry=geometry, notes=notes, tags=tags)
+    bar_directions = annotation_mx.bar_directions(annotation=annotation, geometry=geometry, homes=homes)
     root: Element = Element("score-partwise", {"version": "4.0"})
     front_matter(root, header)
-    if config.policy == "single_staff":
+    if config.policy == NOTATION_POLICY_SINGLE_STAFF:
         # One unbraced part, every voice on staff 1 (a solo melodic instrument).
         # grand_staff=False => staves=1, no <staff> element, both voices looped
         # with a <backup> between them; the part's ONE clef is the one the layout read off its
@@ -176,8 +181,8 @@ def write_musicxml(
             bar_directions=bar_directions,
         ))
     else:
-        clefs, openers = initial_clefs(notes, tags, voices, config.policy == "grand_staff")
-        if config.policy == "grand_staff":
+        clefs, openers = initial_clefs(notes, tags, voices, config.policy == NOTATION_POLICY_GRAND_STAFF)
+        if config.policy == NOTATION_POLICY_GRAND_STAFF:
             root.append(part_list(header, [("P1", "", "keyboard")]))
             root.append(_build_part(
                 part_id="P1", voices=voices, notes=notes, tags=tags, header=header,

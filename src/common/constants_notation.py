@@ -126,6 +126,15 @@ NOTATION_LEDGER_LIMIT: int = 3
 # and is refused -- at the plan by `output.staff_home_planned`, at engraving by `staff_assign._numbering`.
 NOTATION_MAX_NATIVES: int = 2
 
+# The staff-layout POLICIES (notation_output.md S3.2): a keyboard body's braced grand staff, a staff per voice
+# for distinct bodies, one staff for a solo melodic instrument -- the names the resolver's passes and both
+# writers compare against, stated once (L002, S1.0 C23). And the grand staff's two staves as A1 numbers them.
+NOTATION_POLICY_GRAND_STAFF: str = "grand_staff"
+NOTATION_POLICY_ONE_PER_VOICE: str = "one_per_voice"
+NOTATION_POLICY_SINGLE_STAFF: str = "single_staff"
+NOTATION_STAFF_UPPER: int = 1
+NOTATION_STAFF_LOWER: int = 2
+
 # The dwell trigger fires only for a PASSAGE: at least this many firmly-far
 # notes in the run (operator, 2026-07-03: a single sustained note a step past
 # the divide is ledger-line writing -- a clef event for ONE note is the

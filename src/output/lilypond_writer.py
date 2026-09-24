@@ -12,6 +12,8 @@ spans on any staff two voices share -- native or cross-migrated (S3.3).
 from pathlib import Path
 
 from annotation.model import Annotation
+from common.constants import (NOTATION_POLICY_GRAND_STAFF, NOTATION_POLICY_ONE_PER_VOICE,
+                              NOTATION_POLICY_SINGLE_STAFF, NOTATION_STAFF_LOWER, NOTATION_STAFF_UPPER)
 from output import annotation_ly
 from output.bar_geometry import BarGeometry
 from output.layout_types import LayoutConfig, LayoutTag
@@ -21,21 +23,6 @@ from output.ly_staves import filler_tokens, shared_voice_slots, staff_block
 from output.ly_voice import voice_music
 from output.staff_layout import body_runs, hidden_rest_indices, vacant_bars
 from output.score_types import NotatedNote, ScoreHeader
-
-
-def _voice_homes(
-    notes: tuple[NotatedNote, ...], tags: tuple[LayoutTag, ...],
-    voices: list[int],
-) -> dict[int, int]:
-    """Each voice's majority staff -- the context its LilyPond Voice lives
-    in (a projection of A1's tags, not a re-decision)."""
-    homes: dict[int, int] = {}
-    for v in voices:
-        staves: list[int] = [
-            tags[i].staff_index for i, n in enumerate(notes) if n.voice == v
-        ]
-        homes[v] = max(set(staves), key=staves.count) if staves else 1
-    return homes
 
 
 def _opening_clefs(
@@ -65,9 +52,11 @@ def write_lilypond(
     header: ScoreHeader,
     config: LayoutConfig,
     path: Path,
+    homes: dict[int, int],
     annotation: Annotation | None = None,
 ) -> None:
-    """Emit the ``.ly``. When *annotation* is given (opt-in, annotation.md S2.1)
+    """Emit the ``.ly``. Each voice's LilyPond Voice lives on its *homes* staff -- A1's home, as the
+    resolver returns it (S1.0 C23), never re-derived from the tags. When *annotation* is given (opt-in, annotation.md S2.1)
     three running channels are written in: the boundary rehearsal marks, the
     per-voice Thematic/Textural span analysis lyrics (the span sink re-homed to
     LilyPond 2026-07-10), and the piece-anchored key/chord bands (S5a). The
@@ -78,14 +67,16 @@ def write_lilypond(
         metre=header.metre, total_bars=header.total_bars,
         anacrusis=header.anacrusis,
     )
-    grand: bool = config.policy == "grand_staff"
-    single: bool = config.policy == "single_staff"
+    grand: bool = config.policy == NOTATION_POLICY_GRAND_STAFF
+    single: bool = config.policy == NOTATION_POLICY_SINGLE_STAFF
     shared: bool = grand or single  # both put >1 voice on a shared staff (S3.3)
     voices: list[int] = sorted(header.scoring.assignments)
-    homes: dict[int, int] = _voice_homes(notes, tags, voices)
+    assert all(v in homes for v in voices), (
+        f"voices {[v for v in voices if v not in homes]} have no home staff in {homes}: the resolver homes every "
+        f"voice of the stream (staff_assign), and every scored voice is in it (rest_fill)")
     opening_clefs: dict[int, str] = {}
     skip_clef: set[int] = set()
-    if config.policy == "one_per_voice":
+    if config.policy == NOTATION_POLICY_ONE_PER_VOICE:
         opening_clefs, skip_clef = _opening_clefs(notes, tags, voices)
     if single:
         # A solo part's ONE clef rides on its first note (staff_assign): it becomes the staff's
@@ -141,9 +132,9 @@ def _score_body(
     shares ONE physical body braced into a PianoStaff inside it, so a flute over an obbligato
     harpsichord reads as a flute staff above a braced pair rather than three loose staves
     (#0401)."""
-    if config.policy == "grand_staff":
+    if config.policy == NOTATION_POLICY_GRAND_STAFF:
         return _grand_body(notes, tags, geometry, music, homes, voices, annotation)
-    if config.policy == "single_staff":
+    if config.policy == NOTATION_POLICY_SINGLE_STAFF:
         # The staff's one clef is what the layout read off the part's register (staff_assign):
         # treble for a violin part, bass for a cello line. It was hard-coded treble until
         # 2026-09-18, which put a cello on permanent ledger lines.
@@ -193,11 +184,17 @@ def _grand_body(
     )
     vacancies: dict[int, set[int]] = vacant_bars(notes, tags, geometry)
     lines: list[str] = ["  \\new PianoStaff <<"]
-    for staff, name, clef in ((1, "up", "treble"), (2, "down", "bass")):
+    for staff, name, clef in ((NOTATION_STAFF_UPPER, "up", "treble"), (NOTATION_STAFF_LOWER, "down", "bass")):
         blocks: list[list[str]] = [music[v] for v in voices if homes[v] == staff]
         vacant: set[int] = vacancies.get(staff, set())  # absent staff = never blank
+        # A staff the tags use but no voice is homed on -- a voice's excursions landing on a staff with no
+        # native, which a planned home allows (S1.0 C23) -- still exists: the filler spans the whole piece
+        # (spacers, rests on its vacant bars) and carries the staff's clef, so the visitor's change of staff
+        # finds it.
+        hosted_nowhere: bool = not blocks and staff in vacancies
         filler: list[str] | None = (
-            filler_tokens(vacant, geometry) if vacant else None
+            ([f'\\clef "{clef}"'] if hosted_nowhere else []) + filler_tokens(vacant, geometry)
+            if vacant or hosted_nowhere else None
         )
         if blocks or filler is not None:
             lines.extend(staff_block(name, blocks, clef, filler))

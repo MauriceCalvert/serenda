@@ -2,6 +2,7 @@
 
 from fractions import Fraction
 
+from common.constants import NOTATION_POLICY_GRAND_STAFF, NOTATION_POLICY_SINGLE_STAFF
 from output.bar_geometry import BarGeometry
 from output.key_notation import key_signature_alters
 from output.layout_types import LayoutConfig, LayoutTag
@@ -15,7 +16,7 @@ def check_staff_and_stem_rules(
     config: LayoutConfig,
 ) -> None:
     """REJECT 1 (flicker staff) and 2 (shared-staff stem opposition)."""
-    if config.policy not in ("grand_staff", "single_staff"):
+    if config.policy not in (NOTATION_POLICY_GRAND_STAFF, NOTATION_POLICY_SINGLE_STAFF):
         return  # one staff per voice: no migrations, no shared staves
     # single_staff has no migrations (REJECT 1 is vacuous: every note on staff 1),
     # but its voices DO share that staff -- REJECT 2 still guards their opposition.

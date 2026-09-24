@@ -27,7 +27,8 @@ staff is planned, `staff_home_planned`; its excursions still follow the sounding
 - `stem_assign.py` — stem direction by position; `beam_assign.py`, `beam_units.py` — beam roles
   and groups; `chord_group.py` — same-voice chords; `cross_staff.py` — cross-staff flagging.
 - `bar_geometry.py` — bar arithmetic with anacrusis; `rhythm_split.py` — beat-revealing duration
-  splitting; `rest_fill.py` — gap filling; `layout_types.py` — the tag vocabulary.
+  splitting; `rest_fill.py` — gap filling; `layout_types.py` — the tag vocabulary and `ResolvedLayout` (the tags plus each voice's A1 home, the one
+  home both writers read).
 
 **Backends**
 

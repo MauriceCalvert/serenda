@@ -78,8 +78,8 @@ class CheckOrnamentThroughTheWriters:
             brief=a_brief(), scoring=scoring, total_bars=1, tempo_bpm=96,
         )
         config = config_for(scoring)
-        tags = resolve_layout(notes=stream, header=header, config=config, planned_homes=None)
-        return stream, header, config, tags, tmp_path
+        layout = resolve_layout(notes=stream, header=header, config=config, planned_homes=None)
+        return stream, header, config, layout, tmp_path
 
     def check_sign_rides_the_attack_piece_only(self, tmp_path) -> None:
         stream, *_ = self._emit(tmp_path)
@@ -89,18 +89,18 @@ class CheckOrnamentThroughTheWriters:
     def check_musicxml_emits_trill_mark(self, tmp_path) -> None:
         from output.musicxml_writer import write_musicxml
         from xml.etree.ElementTree import fromstring
-        stream, header, config, tags, tmp = self._emit(tmp_path)
+        stream, header, config, layout, tmp = self._emit(tmp_path)
         path = tmp / "orn.musicxml"
-        write_musicxml(notes=stream, tags=tags, header=header, config=config, path=path)
+        write_musicxml(notes=stream, tags=layout.tags, header=header, config=config, path=path, homes=layout.homes)
         text = path.read_text(encoding="utf-8")
         root = fromstring(text[text.index("<score-partwise"):])
         assert len(root.findall(".//ornaments/trill-mark")) == 1
 
     def check_lilypond_emits_trill_post_event(self, tmp_path) -> None:
         from output.lilypond_writer import write_lilypond
-        stream, header, config, tags, tmp = self._emit(tmp_path)
+        stream, header, config, layout, tmp = self._emit(tmp_path)
         path = tmp / "orn.ly"
-        write_lilypond(notes=stream, tags=tags, header=header, config=config, path=path)
+        write_lilypond(notes=stream, tags=layout.tags, header=header, config=config, path=path, homes=layout.homes)
         text = path.read_text(encoding="utf-8")
         assert text.count("\\trill") == 1
         assert "b'2\\trill" in text

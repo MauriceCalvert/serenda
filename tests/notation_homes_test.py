@@ -1,0 +1,111 @@
+"""A1's home is the ONE home (notation_output.md S3.1, S3.3; prelude_voices.md S4.10, S1.0 C23).
+
+`staff_assign` homes EVERY voice of the stream -- a sounding voice by its planned or median register, a voice
+that only rests by its scoring preference, the staff its rests already sat on -- and the resolver returns those
+homes beside the tags (`ResolvedLayout`). The writers read them: the LilyPond Voice's host staff and the
+MusicXML direction staff are A1's home, never re-derived from the tags (the majority staff, the first note's
+staff). Must-rejects (E007): a writer handed no home for a scored voice.
+"""
+from fractions import Fraction
+
+import pytest
+
+from common.testing.dto_builders import a_brief, a_grid, a_note, a_scoring, a_slot
+from output import annotation_mx
+from output.bar_geometry import BarGeometry
+from output.layout_types import LayoutConfig
+from output.lilypond_writer import write_lilypond
+from output.score_source import build_score_source
+from output.score_types import NotatedNote
+from output.staff_assign import assign_staves
+from output.staff_layout import config_for, resolve_layout
+from tests.annotation_fixtures import build_sample_annotation
+
+_CONFIG = LayoutConfig(policy="grand_staff")
+_GEOMETRY = BarGeometry(metre=(4, 4), total_bars=2, anacrusis=Fraction(0))
+
+
+def _n(*, voice: int, midi: int, bar: int) -> NotatedNote:
+    return NotatedNote(onset=Fraction(bar - 1), duration=Fraction(1), bar=bar, voice=voice, is_rest=False, midi=midi,
+                       letter="C", alter=0, octave=midi // 12 - 1, tie_start=False, tie_stop=False, degree=1)
+
+
+def _rest(*, voice: int, bar: int) -> NotatedNote:
+    return NotatedNote(onset=Fraction(bar - 1), duration=Fraction(1), bar=bar, voice=voice, is_rest=True, midi=-1,
+                       letter="", alter=0, octave=0, tie_start=False, tie_stop=False, degree=0)
+
+
+@pytest.mark.parametrize("preference, staff", [("high", 1), ("low", 2)])
+def check_a_voice_that_only_rests_is_homed_on_its_preference_staff(preference: str, staff: int) -> None:
+    """Voice 1 rests throughout: A1 homes it where its rests sit, by its preference -- so every voice of the
+    stream has a home and no writer invents one."""
+    notes = (_n(voice=0, midi=72, bar=1), _rest(voice=1, bar=1))
+    assignment = assign_staves(notes=notes, scoring=a_scoring(preferences={0: "high", 1: preference}),
+                               policy="grand_staff", split=_CONFIG.split_point, hysteresis=_CONFIG.hysteresis,
+                               min_dwell=_CONFIG.min_dwell, ledger_limit=_CONFIG.ledger_limit, geometry=_GEOMETRY,
+                               planned_homes=None)
+    assert assignment.homes == {0: 1, 1: staff}
+    assert assignment.staff_index[1] == staff
+
+
+def _stream(notes: list) -> tuple:
+    return build_score_source(notes=notes, grid=a_grid(slots=(a_slot(start=Fraction(0), end=Fraction(8)),)),
+                              brief=a_brief(), scoring=a_scoring(), total_bars=2, tempo_bpm=96)
+
+
+def check_the_resolver_homes_a_silent_scored_voice_too() -> None:
+    """Voice 1 is scored but plays nothing: the rest filler gives it rests, and the resolver homes it on its
+    preference staff (a_scoring's bass: low -> 2) beside the sounding voice."""
+    stream, header = _stream([a_note(pitch=72, onset=Fraction(0), voice=0)])
+    layout = resolve_layout(notes=stream, header=header, config=config_for(a_scoring()), planned_homes=None)
+    assert layout.homes == {0: 1, 1: 2} and len(layout.tags) == len(stream)
+
+
+def check_the_lilypond_voice_lives_on_its_home_not_its_majority_staff(tmp_path) -> None:
+    """Both voices planned native to the upper staff; voice 1 sounds C2 throughout, so every note of it
+    migrates to the free lower staff -- its MAJORITY staff is the lower, its HOME the upper. Its Voice is
+    hosted on "up" (HEAD's majority rule hosted it on "down"), and the lower staff, homing no voice, still
+    exists in its clef for the visitor to change into (the staff was dropped when no voice was hosted)."""
+    stream, header = _stream([a_note(pitch=72, onset=Fraction(b), duration=Fraction(1), voice=0) for b in (0, 1)]
+                             + [a_note(pitch=36, onset=Fraction(b), duration=Fraction(1), voice=1) for b in (0, 1)])
+    config = config_for(a_scoring())
+    layout = resolve_layout(notes=stream, header=header, config=config, planned_homes={0: 1, 1: 1})
+    assert layout.homes == {0: 1, 1: 1}
+    assert {layout.tags[i].staff_index for i, n in enumerate(stream) if n.voice == 1 and not n.is_rest} == {2}
+    path = tmp_path / "homes.ly"
+    write_lilypond(notes=stream, tags=layout.tags, header=header, config=config, path=path, homes=layout.homes)
+    text = path.read_text(encoding="utf-8")
+    assert '\\new Voice = "upv1"' in text and '\\new Voice = "downv0"' not in text
+    assert '\\new Staff = "down"' in text and '\\clef "bass"' in text.split('\\new Staff = "down"')[1]
+
+
+def check_the_lilypond_writer_refuses_a_voice_with_no_home(tmp_path) -> None:
+    """Must-reject: the writer reads A1's homes and invents none."""
+    notes = [a_note(pitch=72, onset=Fraction(0), voice=0), a_note(pitch=48, onset=Fraction(0), voice=1)]
+    scoring = a_scoring()
+    stream, header = build_score_source(notes=notes, grid=a_grid(slots=(a_slot(start=Fraction(0), end=Fraction(8)),)),
+                                        brief=a_brief(), scoring=scoring, total_bars=2, tempo_bpm=96)
+    config = config_for(scoring)
+    layout = resolve_layout(notes=stream, header=header, config=config, planned_homes=None)
+    with pytest.raises(AssertionError, match=r"voices \[1\] have no home staff"):
+        write_lilypond(notes=stream, tags=layout.tags, header=header, config=config, path=tmp_path / "x.ly",
+                       homes={0: 1})
+
+
+def check_the_musicxml_directions_sit_on_the_given_home() -> None:
+    """A voice's span sits on the staff its HOME names -- swapping the homes swaps the spans' staves, where the
+    first-note rule would have read the stream."""
+    annotation = build_sample_annotation()
+    assert annotation.spans, "the sample annotation carries no span: the check compares nothing"
+    placed = annotation_mx.bar_directions(annotation=annotation, geometry=_GEOMETRY, homes={0: 1, 1: 2})
+    swapped = annotation_mx.bar_directions(annotation=annotation, geometry=_GEOMETRY, homes={0: 2, 1: 1})
+    voice_of = {s.text: s.voice for s in annotation.spans}
+    staves = {(text, staff) for entries in placed.values() for _p, staff, text, _m in entries if text in voice_of}
+    swapped_staves = {(t, s) for entries in swapped.values() for _p, s, t, _m in entries if t in voice_of}
+    assert staves and staves != swapped_staves
+    assert all(staff == {0: 1, 1: 2}[voice_of[text]] for text, staff in staves if voice_of[text] in (0, 1))
+
+
+def check_no_annotation_means_no_directions() -> None:
+    assert annotation_mx.bar_directions(annotation=None, geometry=_GEOMETRY, homes={0: 1}) is None
+

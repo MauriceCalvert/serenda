@@ -14,7 +14,8 @@ per voice, the clef from the voice's own register, no migration.
 
 from fractions import Fraction
 
-from common.constants import NOTATION_MAX_NATIVES
+from common.constants import (NOTATION_MAX_NATIVES, NOTATION_POLICY_GRAND_STAFF, NOTATION_POLICY_ONE_PER_VOICE,
+                              NOTATION_POLICY_SINGLE_STAFF, NOTATION_STAFF_LOWER, NOTATION_STAFF_UPPER)
 from common.domain import Scoring
 from output.bar_geometry import BarGeometry
 from output.score_types import NotatedNote
@@ -114,13 +115,13 @@ def _grand_staff(
         if planned_homes is None else planned_homes[v]
         for v in voices if midis_by_voice[v]
     }
-    staff: list[int] = [
-        homes.get(
-            n.voice,
-            1 if scoring.preferences.get(n.voice, "high") == "high" else 2,
-        )
-        for n in notes
-    ]
+    # A voice that only RESTS has no register to home it: its rests sit on its planned home where the plan
+    # states one, on its preference staff otherwise. A1 states that home too, so every voice of the stream is
+    # homed here and no writer re-derives one (S1.0 C23).
+    every: dict[int, int] = {v: homes[v] if v in homes else planned_homes[v] if planned_homes is not None else (
+        NOTATION_STAFF_UPPER if scoring.preferences.get(v, "high") == "high" else NOTATION_STAFF_LOWER)
+        for v in voices}
+    staff: list[int] = [every[n.voice] for n in notes]
     clef: list[str] = [default_clef(s) for s in staff]
     clef_here: list[str | None] = [None] * len(notes)
     for voice in voices:
@@ -147,7 +148,7 @@ def _grand_staff(
     assert all(num <= 4 for num in numbers), "more than four engraving voices"
     return StaffAssignment(
         staff_index=staff, clef=clef, clef_here=clef_here,
-        voice_number=numbers, homes=homes,
+        voice_number=numbers, homes=every,
     )
 
 
@@ -156,11 +157,11 @@ def assign_staves(
     split: int, hysteresis: int, min_dwell, ledger_limit: int,
     geometry: BarGeometry, planned_homes: dict[int, int] | None,
 ) -> StaffAssignment:
-    if policy == "one_per_voice":
+    if policy == NOTATION_POLICY_ONE_PER_VOICE:
         return _one_per_voice(notes, split)
-    if policy == "single_staff":
+    if policy == NOTATION_POLICY_SINGLE_STAFF:
         return solo_assignment(notes, split)
-    assert policy == "grand_staff", f"unknown layout policy {policy!r}"
+    assert policy == NOTATION_POLICY_GRAND_STAFF, f"unknown layout policy {policy!r}"
     return _grand_staff(
         notes=notes, scoring=scoring, split=split, hysteresis=hysteresis,
         min_dwell=min_dwell, ledger_limit=ledger_limit, geometry=geometry,

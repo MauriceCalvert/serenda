@@ -10,7 +10,7 @@ work, and a single passing note never flickers across the staves.
 from dataclasses import dataclass
 from fractions import Fraction
 
-from common.constants import NOTATION_MIN_RUN_NOTES
+from common.constants import NOTATION_MIN_RUN_NOTES, NOTATION_STAFF_LOWER, NOTATION_STAFF_UPPER
 
 from output.pitch_letters import staff_step
 from output.score_types import NotatedNote
@@ -49,10 +49,10 @@ def staff_of_centre(centre: float, split: int, preference: str) -> int:
     the realised median's (`home_staff`) and the planned one's
     (`staff_home_planned`)."""
     if centre > split:
-        return 1
+        return NOTATION_STAFF_UPPER
     if centre < split:
-        return 2
-    return 1 if preference == "high" else 2
+        return NOTATION_STAFF_LOWER
+    return NOTATION_STAFF_UPPER if preference == "high" else NOTATION_STAFF_LOWER
 
 
 def home_staff(midis: list[int], split: int, preference: str) -> int:

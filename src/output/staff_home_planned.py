@@ -15,22 +15,20 @@ median (None). Engraving only: no note moves.
 N=4's {S, A} / {T, B} allocation is S5's (its build list): no four-voice texture preset exists at S1.0, and
 centres that would seat three natives on one staff are refused here, never mis-seated.
 """
-from common.constants import NOTATION_MAX_NATIVES
+from common.constants import (NOTATION_MAX_NATIVES, NOTATION_POLICY_GRAND_STAFF, NOTATION_STAFF_LOWER,
+                              NOTATION_STAFF_UPPER)
 from common.domain import FormalPlan, ResolvedBrief, Scoring
 from common.domain_register import RegisterFrame
 from common.voice_layout import VoiceLayout, from_scoring
 from output.layout_types import LayoutConfig
 from output.staff_excursion import staff_of_centre
 
-_UPPER: int = 1              # the grand staff's two staves, as staff_assign numbers them
-_LOWER: int = 2
-_GRAND_STAFF: str = "grand_staff"   # the one LayoutConfig policy with homes (S3.2)
 
 
 def planned_homes(*, plan: FormalPlan | None, brief: ResolvedBrief, scoring: Scoring,
                   config: LayoutConfig) -> dict[int, int] | None:
     """voice -> its planned home staff, or None where the genre plans no texture or the layout is no grand staff."""
-    if not brief.texture or config.policy != _GRAND_STAFF:
+    if not brief.texture or config.policy != NOTATION_POLICY_GRAND_STAFF:   # the one policy with homes
         return None
     assert plan is not None, (
         f"{brief.genre}: a texture preset ({brief.texture}) engraves its staff homes from its plan, and none was "
@@ -45,14 +43,15 @@ def planned_homes(*, plan: FormalPlan | None, brief: ResolvedBrief, scoring: Sco
             f"{brief.genre} declares register slice {brief.register_slice!r} and texture {brief.texture!r}, but its "
             f"plan carries no register frame: a planned staff home reads the frame's home, never the realised "
             f"median -- the frame is drawn in formal_planner.plan")
-        homes: dict[int, int] = {v: _UPPER if v == layout.top else _LOWER for v in layout.present}
+        homes: dict[int, int] = {v: NOTATION_STAFF_UPPER if v == layout.top else NOTATION_STAFF_LOWER
+                                 for v in layout.present}
     else:
         assert sorted(frame.home) == list(layout.present), (
             f"{brief.genre}: the register frame homes voices {sorted(frame.home)} but the scoring seats "
             f"{layout.present} -- the frame is drawn for the scoring's layout (register_frame_draw)")
         homes = {v: staff_of_centre(frame.home[v].centre, config.split_point, scoring.preferences[v])
                  for v in layout.present}
-    for staff in (_UPPER, _LOWER):
+    for staff in (NOTATION_STAFF_UPPER, NOTATION_STAFF_LOWER):
         natives: list[int] = sorted(v for v, s in homes.items() if s == staff)
         assert len(natives) <= NOTATION_MAX_NATIVES, (
             f"{brief.genre}: {len(natives)} voices {natives} are planned native to staff {staff}; a staff holds at most "

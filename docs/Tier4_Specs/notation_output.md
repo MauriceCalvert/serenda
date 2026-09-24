@@ -82,7 +82,7 @@ score_source.build_score_source(...)      # unit conversion + spelling + rests
    |   -> tuple[NotatedNote, ...] + ScoreHeader
    v
 staff_layout.resolve_layout(notes, header, config)   # pure, deterministic (A005/A008)
-   |   -> tuple[LayoutTag, ...]   (one tag per note, positional)
+   |   -> ResolvedLayout: tags (one LayoutTag per note, positional) + homes (each voice's A1 home staff)
    v
    +--> musicxml_writer.write_musicxml(...)   # backend 1 (interchange floor)
    +--> lilypond_writer.write_lilypond(...)   # backend 2 (the finish)
@@ -127,7 +127,7 @@ New modules, each one cohesive job:
 | `src/output/spelling.py` | `spell_notated`: letter layer over `theory.grid_harmony.spell_line` -> `(letter, alter, octave)` (section 4). |
 | `src/output/rhythm_split.py` | notated-duration -> tied `(type, dots)` symbols, beat-revealing splits (shared, section 7). |
 | `src/output/rest_fill.py` | shared gap-fill: uncovered spans per bar/voice -> rest `NotatedNote`s (section 2.6, 3.9). |
-| `src/output/staff_layout.py` | `LayoutTag`, `LayoutConfig`, `resolve_layout`: the shared resolver orchestrator (a fold). |
+| `src/output/staff_layout.py` | `LayoutTag`, `LayoutConfig`, `resolve_layout` -> `ResolvedLayout` (tags + homes): the shared resolver orchestrator (a fold). |
 | `src/output/staff_assign.py` | A1 staff/hysteresis/min-dwell pass (pure). |
 | `src/output/staff_home_planned.py` | A1's planned HOME staves for a texture preset (S3.3 step 1; prelude_voices.md §4.10). |
 | `src/output/stem_assign.py` | A2 stem pass (pure). |
@@ -339,7 +339,7 @@ def resolve_layout(
     config: LayoutConfig,
     planned_homes: dict[int, int] | None,   # voice -> home staff, a texture preset's (S3.3 step 1); None asks
                                             # for the realised median -- required, never defaulted
-) -> tuple[LayoutTag, ...]:
+) -> ResolvedLayout:          # .tags: one LayoutTag per note, positional; .homes: voice -> A1's home staff
 ```
 
 Pure, deterministic (A005: no RNG, no state), one `LayoutTag` per input note,
@@ -420,7 +420,12 @@ Per voice, two-stage register sweep (the hard part of #0064):
    preset's voice takes its PLANNED home instead -- the register frame's home
    centre against middle C, or rank order where the genre draws no frame
    (`staff_home_planned`, prelude_voices.md S4.10, S1.0 C20); at most two voices
-   are planned native to one staff (R18).
+   are planned native to one staff (R18). A voice that only rests is homed on
+   its planned home where the plan states one, else its preference staff, where
+   its rests sit, so A1 states EVERY voice's home;
+   the resolver returns the homes beside the tags (`ResolvedLayout`), and both
+   writers read them -- the LilyPond Voice's host staff and the MusicXML
+   direction staff -- never re-deriving one from the tags (S1.0 C23).
 2. A note within `split_point +/- hysteresis` is AMBIGUOUS: it stays on the
    current staff and prints with a ledger line. This kills flicker on a note
    that merely brushes the divide.

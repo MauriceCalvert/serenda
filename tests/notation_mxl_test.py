@@ -40,9 +40,10 @@ def _write(path, **kw):
         brief=a_brief(metre=(4, 4)), scoring=scoring, total_bars=1, tempo_bpm=96,
     )
     config = config_for(scoring)
-    tags = resolve_layout(notes=stream, header=header, config=config, planned_homes=None)
+    layout = resolve_layout(notes=stream, header=header, config=config, planned_homes=None)
+    tags = layout.tags
     write_musicxml(notes=stream, tags=tags, header=header, config=config,
-                   path=path, **kw)
+                   path=path, homes=layout.homes, **kw)
     return path
 
 

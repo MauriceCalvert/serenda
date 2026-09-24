@@ -17,6 +17,7 @@ from annotation.annotation_build import build_annotation
 from annotation.model import Annotation
 from annotation.provenance import Provenance, brief_hash
 from annotation.validate import assert_annotation_valid
+from common.constants import NOTATION_POLICY_SINGLE_STAFF
 from common.domain import FormalPlan, HarmonicGrid, Note, ResolvedBrief, Scoring
 from output.bar_geometry import BarGeometry
 from output.layout_check import check_layout
@@ -136,11 +137,12 @@ def engrave_score(
         # otherwise brace it as a keyboard grand staff). NOTATION ONLY: the
         # 2-voice stream and audio are untouched. LayoutConfig's non-policy
         # fields keep config_for's defaults (config_for sets policy alone).
-        config = LayoutConfig(policy="single_staff")
+        config = LayoutConfig(policy=NOTATION_POLICY_SINGLE_STAFF)
     # The texture presets' voices take their home staff from the plan (S1.0 C20); every other genre's from
     # its realised median, as before.
-    tags = resolve_layout(notes=stream, header=header, config=config,
-                          planned_homes=planned_homes(plan=plan, brief=brief, scoring=scoring, config=config))
+    layout = resolve_layout(notes=stream, header=header, config=config,
+                            planned_homes=planned_homes(plan=plan, brief=brief, scoring=scoring, config=config))
+    tags = layout.tags
     check_layout(notes=stream, tags=tags, header=header, config=config)
     annotation: Annotation | None = None
     # A re-barred score (engrave_metre) is clean urtext on BOTH backends: the annotation spans/marks
@@ -178,12 +180,12 @@ def engrave_score(
     lilypond_path: Path = out_stem.with_suffix(".ly")
     write_musicxml(
         notes=stream, tags=tags, header=header, config=config,
-        path=mxl_path, extended=extended,
+        path=mxl_path, extended=extended, homes=layout.homes,
         annotation=annotation if annotate_musicxml else None,
     )
     write_lilypond(
         notes=stream, tags=tags, header=header, config=config,
-        path=lilypond_path,
-        annotation=annotation,   # None unless annotate_lilypond built it
+        path=lilypond_path, homes=layout.homes,
+        annotation=annotation if annotate_lilypond else None,
     )
     return mxl_path, lilypond_path
