@@ -42,6 +42,25 @@ def check_a_carrier_swap_is_an_entry_not_an_exchange() -> None:
     assert "exchange" not in [e.kind for e in events]
 
 
+def check_a_carrier_change_into_a_pedal_is_an_entry() -> None:
+    """S1.0 C28: a bass-led spun turn handing to a soprano-led pedal (no cell) changes the walk voice -- the
+    voice the script now seats enters; the spun->spun seam gesture never saw this boundary."""
+    figs = [_fig(start_bar=1, lead_role="bass"), _fig(start_bar=5, lead_role="soprano", spun_cell=None,
+                                                       figure_family="pedal")]
+    events = _classify(figurations=figs, total_bars=8)
+    assert [(e.kind, e.onset) for e in events] == [("entry", 4 * _BL)]
+
+
+def check_no_entry_without_a_carrier_change_or_across_a_gap() -> None:
+    """Must-reject: a same-carrier boundary is no entry, and neither is a carrier change across a gap (a
+    cadence between the spans is not an adjacent hand-over)."""
+    same = [_fig(start_bar=1, lead_role="soprano"), _fig(start_bar=5, lead_role="soprano", spun_cell=None,
+                                                          figure_family="pedal")]
+    gapped = [_fig(start_bar=1, bars=3, lead_role="bass"), _fig(start_bar=5, lead_role="soprano")]
+    assert [e.kind for e in _classify(figurations=same, total_bars=8)] == []
+    assert [e.kind for e in _classify(figurations=gapped, total_bars=8)] == []
+
+
 def check_an_episode_without_exchange_is_a_sequence_walk() -> None:
     episode = _episode(exchange_at=None)
     events = _classify(episodes=[episode], entries=[_entry()], figurations=[])

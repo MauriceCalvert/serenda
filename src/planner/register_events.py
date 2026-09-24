@@ -15,8 +15,8 @@ from fractions import Fraction
 from common.constants import CLOSE_LEAD_IN_BARS
 from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, HarmonicGrid, Scoring)
 from common.domain_register import RegisterEvent
-from common.voice_layout import from_scoring
-from register.span_frame import handover_bars, span_roles
+from common.voice_layout import VoiceLayout, from_scoring
+from register.span_frame import span_roles
 
 _ROSALIA_KINDS: frozenset[str] = frozenset({"descend", "ascend"})
 
@@ -43,15 +43,29 @@ def _figuration_events(*, figurations: list[FigurationSpec], scoring: Scoring,
             mat = f"fig:{fg.figure_family or 'figure'}"
             out.append(RegisterEvent(kind="sequence_walk", onset=(fg.start_bar - 1) * bar_length,
                                      carriage={roles.fig_voice: (mat, mat)}))
-    for last_bar in sorted(handover_bars(figurations=figurations, scoring=scoring)):
-        incoming = by_start.get(last_bar + 1)                # A2: carrier swap = an entry
-        if incoming is None:
-            continue
-        roles = span_roles(spec=incoming, layout=layout)
+    for incoming in _carrier_changes(figurations=figurations, by_start=by_start, layout=layout):
+        roles = span_roles(spec=incoming, layout=layout)     # A2: carrier swap = an entry
         mat = f"fig:{incoming.figure_family or 'figure'}"
-        out.append(RegisterEvent(kind="entry", onset=last_bar * bar_length,
+        out.append(RegisterEvent(kind="entry", onset=(incoming.start_bar - 1) * bar_length,
                                  carriage={roles.fig_voice: (mat, mat)}))
     return out
+
+
+def _carrier_changes(*, figurations: list[FigurationSpec], by_start: dict[int, FigurationSpec],
+                     layout: VoiceLayout) -> list[FigurationSpec]:
+    """Each span whose figure rides another voice than the ADJACENT span before it: the walk voice changes
+    hands there, so the voice now scripted enters (the ledger's entry seam; `_reentry` reads it). Every
+    adjacent pair counts -- a spun span into a pedal as much as a spun swap (S1.0 C28): the seam GESTURE
+    (`span_frame.handover_bars`) is a spun->spun question, but which voice the script seats is not, and a
+    bass-led turn into a soprano-led pedal otherwise read as a re-entry after tacet."""
+    return [fg for fg in sorted(figurations, key=lambda f: f.start_bar)
+            if (prev := _span_ending_at(by_start=by_start, bar=fg.start_bar - 1)) is not None
+            and span_roles(spec=prev, layout=layout).fig_voice != span_roles(spec=fg, layout=layout).fig_voice]
+
+
+def _span_ending_at(*, by_start: dict[int, FigurationSpec], bar: int) -> FigurationSpec | None:
+    """The span whose last bar is *bar*, or None (the piece's first span, or a gap such as a cadence)."""
+    return next((fg for fg in by_start.values() if fg.start_bar + fg.bars - 1 == bar), None)
 
 
 def _imitative_events(*, entries: list[EntrySpec], episodes: list[EpisodeSpec],
