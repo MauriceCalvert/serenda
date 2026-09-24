@@ -35,9 +35,9 @@ summary:
       stage_reached:
         done: 25
       regime:
-        none: 25
+        script: 25
       gate:
-        'null': 25
+        passed: 25
       refused_seeds: []
       refusal_sites: {}
       entry_plans: 0
@@ -393,252 +393,252 @@ rows:
   seed: 1000
   key: C
   metre: 2/2
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1001
   key: F
   metre: 3/4
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1002
   key: C
   metre: 4/4
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1003
   key: C
   metre: 2/2
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1004
   key: C
   metre: 3/8
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1005
   key: C
   metre: 2/2
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1006
   key: Eb
   metre: 2/2
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1007
   key: F
   metre: 6/8
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1008
   key: C
   metre: 2/2
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1009
   key: Bb
   metre: 3/8
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1010
   key: Bb
   metre: 6/8
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1011
   key: Eb
   metre: 4/4
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1012
   key: Eb
   metre: 9/8
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1013
   key: C
   metre: 2/2
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1014
   key: F
   metre: 3/8
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1015
   key: F
   metre: 3/8
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1016
   key: Eb
   metre: 3/4
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1017
   key: C
   metre: 4/4
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1018
   key: C
   metre: 6/8
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1019
   key: F
   metre: 3/4
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1020
   key: F
   metre: 6/8
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1021
   key: Bb
   metre: 9/8
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1022
   key: Bb
   metre: 3/4
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1023
   key: C
   metre: 9/8
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: prelude_arch
   seed: 1024
   key: F
   metre: 3/4
-  regime: none
+  regime: script
   stage_reached: done
   refusal: null
-  entry_violations: null
+  entry_violations: 0
   rungs: []
-  gate: null
+  gate: passed
 - genre: invention
   seed: 1000
   key: A

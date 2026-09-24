@@ -1853,6 +1853,11 @@ under the operator's delegation, 2026-09-23, and each is a `definitions` token i
   seat-clearance rows re-seat, re-octave rising 4 -> 10 of 909 (prelude 10: 1, prelude 24: 3 -> 4, toccata 8: 4), in
   band at .011; prelude 14's solo block seats inside at 55/48 (was 43/48). prelude_arch, invention and every other
   row are byte-identical.
+- **Census re-staged 2026-09-24** after S1.1a (`7f37fe468`: prelude_arch on the register plan). Only prelude_arch
+  rows move: all 25 plans now run the scripted regime and pass the gate (were regime none, gate null), none climbs
+  the ladder, and their spun windows join the DP-seated pool of item (i) -- 1,656 windows over prelude, prelude_arch
+  and toccata_prelude, re-octave 10 (none on the arch), .006, in band. (C30 moved no census row: the peer's rank is
+  render-side.) Every other row, band verdict and the S1 seed set are unchanged.
 
 **S0 N=2 census, outcome** (82 plans, 78 planned, 4 refused; every number from the staged artefacts):
 - **(i) seat clearance, IN BAND.** Re-octave is .004 of the DP-seated spun windows: 4 of 909 over prelude and

@@ -8,12 +8,13 @@ rows:
   as_written: re-octave incidence <= 5% of spun windows
   low: null
   high: 0.05
-  value: 0.011
+  value: 0.006
   verdict: 'yes'
   genres:
   - prelude
+  - prelude_arch
   - toccata_prelude
-  windows: 909
+  windows: 1656
   reoctave: 10
 - kind: band
   name: relaxations_on_referent
