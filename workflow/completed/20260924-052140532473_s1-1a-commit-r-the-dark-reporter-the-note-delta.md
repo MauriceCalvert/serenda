@@ -1,0 +1,14 @@
+## 2026-09-24 (05:21) — S1.1a commit R: the dark reporter, the note-delta classifier, census (vi) freed of the no-lanes assert
+
+S1.1a commit R (tools only): the dark reporter for prelude_arch on the register plan, a note-delta classifier, and census item (vi) freed of the no-lanes assert. No src change; the census is byte-stable.
+
+WHAT (S1.1a build plan, planner agent 2026-09-24; design prelude_voices.md S10 S1.1a "First, the dark reporter"):
+- `tools/nvoice_plan_read.plan_read(overlay=)`: a brief overlay merged after the forced key, so a plan can be built as if the genre YAML carried extra keys (S1.1a: `register_slice: preludes`); refuses an overlay naming genre, seed or home_key. Shared helpers `brief_dict`, `raised_at`.
+- `tools/plan_census_arch.bass_seat_row`: the legacy column is `pair_seats_at(..., sup_target=walk_target + lift)`, identical at HEAD and no longer dependent on stamped lanes, so census (vi) survives S1.1a unchanged (its stamped-lane assert would have refused the census once prelude_arch is scripted). `spin_segments` became `phase_segments` + `plan_phases` for the reporter.
+- `tools/plan_census_ladder.entry_list`: the violations the "R4 Ladder entry" line names (count asserted).
+- `tools/nvoice_s1_1a_{plan,render,reporter}.py`: per seed, the legacy plan and the overlay plan, both composed in process, joined per bar (legacy seat, DP seat raw and laned, lane, the new seat, move class, walk/figure/pedal notes changed, the peer in its lane before/after), per-seed summaries (gate, entry violations, ladder rungs, moved share, E010 A/B, staff homes, close identical) and totals; `arch_register_plan.yaml` + provenance.
+- `tools/nvoice_note_delta.py`: two compose folders' .note files compared per (piece, bar, track) against an optional listed set, with .brief and .trace deltas; for S1.1a's commit S and later stages.
+
+VERIFIED: tools tests (7 files) 179 green; the census re-run to a trial topic is byte-identical to plan_census_2v/ in every artefact (provenance differs only in head, run_at, the import closure and the dirty-file list); a two-seed trial of the reporter (1000, 1007). M008: plan 80, render 48, note_delta 70, plan_read 75, census_arch 66, census_ladder 75; the reporter CLI carries the analysis-tool marker (81).
+
+FIRST READING (the full 25-seed run and the decision follow): seed 1000 behaves as the design predicts (4 of 5 census (vi) octave moves up to the home seat survive; 10% of notes move, all in the walk voice; no ladder). Seed 1007 -- an AUDITION seed -- trips hard stop H2: four entry violations (three `apex_supremacy` on voice 0 at SPIN bars 9, 22, 27 -- the DP's octave-up to 79/81 breaks the frame's apex -- and the predicted `reentry` of v1 at the GATHER, bar 29), the ladder fires, rung 1 drops every bar's top candidate and 17 bars move DOWN, against the design's stated intent. Figure, pedal, close and E010 unchanged on both.

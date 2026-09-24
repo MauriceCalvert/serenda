@@ -15,7 +15,8 @@ own trace lines and HEAD's own branching.
   entry   the `R4 Ladder entry: N violations` line (register_driver_step.py:83-84). It is traced on BOTH
           regimes, so the report-only invention's would-fire count is read too. No line once the entry
           point was passed reads 0; null where the chain never passed it (a refusal before the gate, no
-          register plan, or the canon path, which has no ladder).
+          register plan, or the canon path, which has no ladder). `entry_list` returns the violations the
+          line names (S1.1a's reporter reads their kind and bar); no census table stages them.
   rungs   the `R4 Ladder rung K: M residual violations` lines (register_ladder.py:90-92); script only.
   gate    `refused` is the plan-time gate's assert, `register plan is not provable (gating)`
           (plan_invariants_register.py:30); `passed` a script plan that built; `report_only` a legacy plan
@@ -42,7 +43,8 @@ GATE_PASSED, GATE_REFUSED, GATE_REPORT_ONLY = "passed", "refused", "report_only"
 GATE_REFUSAL = "register plan is not provable (gating)"   # the head of the gate assert's message
 REGISTER_STAGE = STAGES[-1]                               # the stage `attach_register_plan` runs in
 _ENTRY_HEAD, _RUNG_HEAD, _FRAME_HEAD = "R4 Ladder entry", "R4 Ladder rung", "R1 Register frame"
-_ENTRY = re.compile(r"R4 Ladder entry: (\d+) violations(?: -- .*)?")
+_ENTRY = re.compile(r"R4 Ladder entry: (\d+) violations(?: -- (.*))?")
+_ENTRY_SEPARATOR = "; "   # register_driver_step joins the entry line's violations with it
 _RUNG = re.compile(r"R4 Ladder rung (\d+): (\d+) residual violations(?: -- .*)?")
 _FRAME = re.compile(r"R1 Register frame \[(\w+)\]: .*")
 
@@ -80,6 +82,18 @@ def entry_violations(trace: Sequence[tuple[str, str]]) -> int | None:
     """The `R4 Ladder entry` count; None when the trace holds no entry line."""
     match = _single(trace, _ENTRY_HEAD, _ENTRY)
     return None if match is None else int(match[1])
+
+
+def entry_list(trace: Sequence[tuple[str, str]]) -> list[str]:
+    """The violations the `R4 Ladder entry` line names, in its order ([] when no entry line); as many as its
+    count says, or the line is not one validator report."""
+    match = _single(trace, _ENTRY_HEAD, _ENTRY)
+    if match is None:
+        return []
+    named = match[2].split(_ENTRY_SEPARATOR) if match[2] else []
+    assert len(named) == int(match[1]), (
+        f"plan_census_ladder: the entry line counts {match[1]} violations and names {len(named)}: {named}")
+    return named
 
 
 def traced_regime(trace: Sequence[tuple[str, str]]) -> str | None:

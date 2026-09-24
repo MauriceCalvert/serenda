@@ -3,8 +3,9 @@
 No compose, and no real plan is built: the chain is exercised up to the pair stage, where a
 patched `_draw_pair` stands in for the engine refusing, so the capture is proved on HEAD's own resolve and
 scoring and nothing heavier. The plan mirror itself is proved by the confirming compose (build plan sec 4).
-Falsifiers (E007): an AssertionError raised outside the engine, an unknown stage, and any non-assertion
-exception are each REFUSED, never recorded as a census refusal. No genre is named here (M010): the chain's
+Falsifiers (E007): an AssertionError raised outside the engine, an unknown stage, any non-assertion
+exception, and an overlay naming a key plan_read states itself are each REFUSED, never recorded as a census
+refusal. No genre is named here (M010): the chain's
 vehicle is the first plan of the live census population, the plans `plan_read` exists to build.
 """
 from __future__ import annotations
@@ -93,6 +94,35 @@ def check_a_forced_key_reaches_the_brief(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setattr(npr, "_draw_pair", refusing_draw)
     got = npr.plan_read(GENRE, SEED, "Dm")
     assert got.brief is not None and got.brief.home_key == "Dm" and got.home_key == "Dm"
+
+
+def check_an_overlay_reaches_the_brief(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The overlay is merged into the brief: a slice name no genre declares arrives on the resolved brief, and
+    the same read without it keeps the genre's own (falsifiable: an ignored overlay leaves the two equal)."""
+    def refusing_draw(*, model: object, brief: object, tracer: npr.Recorder) -> None:
+        parse_key("H")
+
+    monkeypatch.setattr(npr, "_draw_pair", refusing_draw)
+    got = npr.plan_read(GENRE, SEED, None, overlay={"register_slice": "overlay_probe"})
+    plain = npr.plan_read(GENRE, SEED, None)
+    assert got.brief is not None and got.brief.register_slice == "overlay_probe"
+    assert plain.brief is not None and plain.brief.register_slice != "overlay_probe"
+
+
+@pytest.mark.parametrize("key", npr.OVERLAY_REFUSED)
+def check_an_overlay_naming_a_stated_key_is_refused(key: str) -> None:
+    """The genre, seed and home key are plan_read's own arguments: an overlay naming one is a caller's defect,
+    refused before the chain (so never recorded as an engine refusal)."""
+    with pytest.raises(AssertionError, match=f"the overlay names \\['{key}'\\]"):
+        npr.plan_read(GENRE, SEED, None, overlay={key: "C"})
+
+
+def check_raised_at_names_the_engine_frame_and_refuses_a_tool_frame() -> None:
+    assert npr.raised_at(_engine_refusal()).startswith("src/theory/harmony_scale.py:")
+    with pytest.raises(AssertionError) as info:
+        assert False, "a tool's own assert"
+    with pytest.raises(AssertionError, match="not an engine refusal"):
+        npr.raised_at(info.value)
 
 
 def check_a_non_assertion_exception_propagates(monkeypatch: pytest.MonkeyPatch) -> None:

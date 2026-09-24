@@ -8,8 +8,9 @@ figure) and a cell of reach (1, 0):
     at-or-below-76 pick is 65 (legacy); the DP set at reach (2, 2) is 65/77, so the seat nearest 76 is 77 in
     both sets and the bar MOVES -- the roots straddle 76;
   bar 8, C major: figure root C3 48; render seats 60/72/84, the legacy pick 72, the DP set 72 alone -- no move.
-Falsifiers (E007): a phase layout that disagrees with the plan, a stamped walk seat, and a split SPIN bar are
-each REFUSED, and the summary refuses a row whose bass-led flag is not a bool.
+Falsifiers (E007): a phase layout that disagrees with the plan and a split SPIN bar are each REFUSED, and the
+summary refuses a row whose bass-led flag is not a bool. A stamped lane leaves the legacy column unchanged, proved
+against the lane-reading seat, which differs on the same bars.
 """
 from __future__ import annotations
 
@@ -23,12 +24,17 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plan_census_arch as arch  # noqa: E402
 from nvoice_plan_read import DONE, PlanRead  # noqa: E402
+from common import voice_layout  # noqa: E402
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid  # noqa: E402
 from common.domain_lane import WindowLane  # noqa: E402
 from common.testing.dto_builders import (a_brief, a_cadence_spec, a_figuration_spec, a_grid, a_plan,  # noqa: E402
                                          a_scoring, a_slot, a_variant)
 from composition_model import get_model  # noqa: E402
 from composition_model.prelude_arch import _phase_spans, _phase_turns  # noqa: E402
+from register.seat_window import cell_reach  # noqa: E402
+from register.skeleton import key_pos_midi  # noqa: E402
+from register.span_frame import span_roles  # noqa: E402
+from register.support_seat import pair_seats  # noqa: E402
 
 BODY_END, TOTAL = 13, 15
 CELL = GestureCell(intervals=(1, -1), durations=(Fraction(1, 8),) * 3)
@@ -101,12 +107,22 @@ def check_a_phase_layout_that_disagrees_with_the_plan_is_refused() -> None:
         arch.measure(_read(figurations=[fg for fg in _figurations() if fg.start_bar != 9]))
 
 
-def check_a_stamped_walk_seat_is_refused() -> None:
-    walked = replace(a_variant(), lanes={0: {(bar, 0): WindowLane(target=76, lo=0, hi=127, derived=False)
+def check_a_stamped_lane_leaves_the_legacy_column_unchanged() -> None:
+    """The legacy column is aimed at the home explicitly, so a stamped lane never moves it. Falsifiable: the lane
+    here aims the walk at 89, where the lane-reading `pair_seats` seats bar 7 on 89 and bar 8 on 84 -- a legacy
+    column that read the lane would report those instead of 65 and 72."""
+    walked = replace(a_variant(), lanes={0: {(bar, 0): WindowLane(target=89, lo=0, hi=127, derived=False)
                                               for bar in range(1, TOTAL + 1)}})
     stamped = [replace(fg, gait_variant=walked) if fg.start_bar == 7 else fg for fg in _figurations()]
-    with pytest.raises(AssertionError, match="S1.1a has landed"):
-        arch.measure(_read(figurations=stamped))
+    assert arch.measure(_read(figurations=stamped)) == arch.measure(_read())
+    (spec,) = [fg for fg in stamped if fg.start_bar == 7]
+    roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=a_scoring()))
+    up, down = cell_reach(CELL.intervals)
+    lane_read = [key_pos_midi("C")(pair_seats(
+        slot=a_slot(root_pc=CHORDS[bar][0], chord_pcs=CHORDS[bar][1]), spec=spec, bar=bar, w=0, roles=roles,
+        frame_key="C", fig_inst=a_scoring().assignments[roles.fig_voice],
+        sup_inst=a_scoring().assignments[roles.walk_voice], up=up, down=down)[1]) for bar in (7, 8)]
+    assert lane_read == [89, 84], "the lane-reading seat differs, so the unchanged column is not vacuous"
 
 
 def check_a_split_spin_bar_is_refused() -> None:

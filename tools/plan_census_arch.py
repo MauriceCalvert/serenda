@@ -7,15 +7,16 @@ other plan gives no row, and an arch plan the engine refused gives a row that sa
 
 THE PHASES are re-derived by HEAD's own `_phase_spans`, called as `PreludeArchModel.build_spans` calls it (the
 home key; the body end = the piece total less the final cadence's bars), and PROVED against the plan: the phase
-layout's (start_bar, bars, lead_role) must be the plan's figuration spans one for one (`spin_segments`, an
+layout's (start_bar, bars, lead_role) must be the plan's figuration spans one for one (`phase_segments`, an
 ASSERT -- otherwise the labels would be read off spans the plan does not have). The measurements read the PLAN's
 own specs for the SPIN phases (the stamped register targets, the drawn cell), never the unstamped phase specs.
 
 PER BASS-LED SPIN BAR (the genre's bar clock: one chord window per bar, asserted). The walk voice's home is
 `walk_target + BASS_LED_SUPPORT_LIFT` (76, the home the register DP anchors a bass-led walk at):
-  legacy_seat       the render's own support seat, `pair_seats`' support root in MIDI -- the legacy target,
-                    because the genre stamps no walk seat (asserted: a stamped one means S1.1a has landed and this
-                    item would be measuring a regime that is gone);
+  legacy_seat       the LEGACY render seat: the one seat arithmetic, `pair_seats_at`, aimed at that home -- the
+                    legacy target `support_target` gives a bass-led walk where no lane is stamped. It is aimed
+                    there EXPLICITLY, so a stamped lane (S1.1a's register plan) never moves this column: the item
+                    reads the same regime before and after S1.1a, and S1.1a's reporter reads it beside the lane;
   nearest76_dp      the seat nearest the home among `voice_candidates` at the DP's figuration reach
                     (`_DEFAULT_REACH`): the set S1.1a's DP chooses from (R8: the move flag reads this set);
   nearest76_render  the same over the render's own seat set (`octave_seats` at offset 0 in the walk's compass);
@@ -30,7 +31,7 @@ design disagrees on that list's source, :1902 vs :1408).
 
 PRIVATE CROSS-MODULE READS, into src/ this S0 stage may not edit (promotion owed, with the exact site):
 `composition_model.prelude_arch._phase_spans` (and its "SPIN" label, a literal there with no constant to import),
-`planner.register_script_costs._DEFAULT_REACH` (`register.support_seat.pair_seats` and
+`planner.register_script_costs._DEFAULT_REACH` (`register.support_seat.pair_seats_at` and
 `register.skeleton.root_degree_in_frame` were promoted at S1.0 C10). Each IS the engine's own rule; restating one would be the worse
 defect.
 """
@@ -49,7 +50,7 @@ from planner.register_script_costs import _DEFAULT_REACH, voice_candidates
 from register.chord_window import bar_windows
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi, octave_seats, root_degree_in_frame
-from register.support_seat import pair_seats
+from register.support_seat import pair_seats_at
 from register.span_frame import span_roles
 from theory.chord_spelling import QUALITY_OFFSETS, QUALITY_TEMPLATES, identify_quality
 
@@ -61,16 +62,25 @@ DIMINISHED_QUALITIES: tuple[str, ...] = tuple(
     name for name, offsets in QUALITY_TEMPLATES if QUALITY_OFFSETS["diminished"] <= offsets)
 
 
-def spin_segments(*, phases: Sequence[tuple[str, FigurationSpec]],
-                  figurations: Sequence[FigurationSpec]) -> list[FigurationSpec]:
-    """The PLAN's specs for the SPIN phases, once the phase layout is proved to be the plan's spans."""
+def phase_segments(*, phases: Sequence[tuple[str, FigurationSpec]],
+                   figurations: Sequence[FigurationSpec]) -> list[tuple[str, FigurationSpec]]:
+    """The PLAN's spec for every phase, labelled, once the phase layout is proved to be the plan's spans."""
     planned = {(fg.start_bar, fg.bars, fg.lead_role): fg for fg in figurations}
     layout = sorted((fg.start_bar, fg.bars, fg.lead_role) for _label, fg in phases)
     assert len(planned) == len(figurations) and layout == sorted(planned), (
         f"plan_census_arch: the phase layout {layout} is not the plan's figuration spans "
         f"{sorted((fg.start_bar, fg.bars, fg.lead_role) for fg in figurations)} -- _phase_spans no longer "
         f"builds this plan's spans, so its phase labels cannot be read off them")
-    return [planned[(fg.start_bar, fg.bars, fg.lead_role)] for label, fg in phases if label == SPIN]
+    return [(label, planned[(fg.start_bar, fg.bars, fg.lead_role)]) for label, fg in phases]
+
+
+def plan_phases(*, home_key: str, plan: FormalPlan) -> list[tuple[str, FigurationSpec]]:
+    """The plan's specs labelled by HEAD's own phase layout, `_phase_spans` called as `build_spans` calls it:
+    the home key, and the body ending where the final cadence starts."""
+    body_end = plan.total_bars - plan.cadences[-1].bars
+    return phase_segments(phases=_phase_spans(home_key=home_key, body_end=body_end,
+                                              turns=_phase_turns(body_end=body_end)),
+                          figurations=plan.figurations)
 
 
 def _bars(spec: FigurationSpec) -> range:
@@ -95,16 +105,13 @@ def bass_seat_row(*, spec: FigurationSpec, bar: int, slot: HarmonicSlot, scoring
     assert not roles.fig_is_upper and spec.spun_cell is not None, (
         f"plan_census_arch: bar {bar} is not a bass-led spun bar (fig_is_upper {roles.fig_is_upper}, "
         f"cell drawn {spec.spun_cell is not None})")
-    stamped = spec.gait_variant.lanes if spec.gait_variant is not None else None
-    assert stamped is None, (
-        f"plan_census_arch: bar {bar} carries stamped lanes for voices {sorted(stamped)}, so the render no longer "
-        f"seats it on the legacy target: S1.1a has landed and item (vi) measures a regime that is gone")
+    home = roles.walk_target + BASS_LED_SUPPORT_LIFT
     up, down = cell_reach(spec.spun_cell.intervals)
     sup_inst = scoring.assignments[roles.walk_voice]
-    _fig, sup_base = pair_seats(slot=slot, spec=spec, bar=bar, w=0, roles=roles, frame_key=spec.from_key,
-                                fig_inst=scoring.assignments[roles.fig_voice], sup_inst=sup_inst, up=up, down=down)
+    _fig, sup_base = pair_seats_at(slot=slot, spec=spec, bar=bar, roles=roles, frame_key=spec.from_key,
+                                   fig_inst=scoring.assignments[roles.fig_voice], sup_inst=sup_inst, up=up,
+                                   down=down, sup_target=home)
     degree = root_degree_in_frame(slot=slot, frame_key=spec.from_key)
-    home = roles.walk_target + BASS_LED_SUPPORT_LIFT
     dp = voice_candidates(voice=roles.walk_voice, home_centre=float(home), reach=_DEFAULT_REACH,
                           frame_key=spec.from_key, scoring=scoring, root_degree=degree)[0]
     render = [midi for _octave, midi in octave_seats(
@@ -132,10 +139,7 @@ def measure(read: PlanRead) -> list[dict[str, object]]:
     assert brief is not None and plan is not None and scoring is not None and plan.cadences, (
         f"plan_census_arch: {read.genre} seed {read.seed} reached {DONE} without a brief, a plan with its final "
         f"cadence (the phases end where it starts) and a scoring")
-    body_end = plan.total_bars - plan.cadences[-1].bars
-    spin = spin_segments(phases=_phase_spans(home_key=brief.home_key, body_end=body_end,
-                                             turns=_phase_turns(body_end=body_end)),
-                         figurations=plan.figurations)
+    spin = [spec for label, spec in plan_phases(home_key=brief.home_key, plan=plan) if label == SPIN]
     layout = voice_layout.from_scoring(scoring=scoring)
     bass = [spec for spec in spin if not span_roles(spec=spec, layout=layout).fig_is_upper]
     seats = [bass_seat_row(spec=spec, bar=bar, slot=_slot(plan=plan, bar=bar), scoring=scoring)

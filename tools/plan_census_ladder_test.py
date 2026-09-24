@@ -5,8 +5,8 @@ formats -- the R4 lines written out as register_ladder.py:90-92 and register_dri
 (inline f-strings, nothing to call), the R1 line built by HEAD's own `register_plan_lines`. The row read off a
 live plan is proved against a traced compose (build plan sec 4 step 5), not here.
 Falsifiers (E007): a malformed R4 rung or entry line THROWS rather than being skipped; so do rungs out of order,
-two entry lines, a regime HEAD traced differently from the mirror, rungs on a non-script plan, and a gate
-refusal on a legacy plan.
+two entry lines, an entry line naming more or fewer violations than it counts, a regime HEAD traced differently
+from the mirror, rungs on a non-script plan, and a gate refusal on a legacy plan.
 """
 from __future__ import annotations
 
@@ -85,6 +85,21 @@ def check_rung_lines_read_as_rung_and_residual_in_firing_order() -> None:
 def check_no_ladder_lines_read_as_no_rungs_and_no_entry() -> None:
     trace = ((TRACE_REGISTER, _frame("script")), (TRACE_REGISTER, "R2 Register bar 1: v0=(70,64,76)"))
     assert (lad.rungs(trace), lad.entry_violations(trace), lad.traced_regime(trace)) == ([], None, "script")
+    assert lad.entry_list(trace) == []
+
+
+def check_the_entry_line_names_its_violations_in_order() -> None:
+    assert lad.entry_list(((TRACE_REGISTER, ENTRY),)) == ["reach v1 bar 3: 9 > 7 (walk)",
+                                                          "clearance v0/1 bar 5: 6 < 8"]
+
+
+@pytest.mark.parametrize("line", [
+    "R4 Ladder entry: 3 violations -- reach v1 bar 3: 9 > 7 (walk); clearance v0/1 bar 5: 6 < 8",
+    "R4 Ladder entry: 1 violations",
+])
+def check_an_entry_line_naming_fewer_or_more_than_its_count_throws(line: str) -> None:
+    with pytest.raises(AssertionError, match="violations and names"):
+        lad.entry_list(((TRACE_REGISTER, line),))
 
 
 def check_the_frame_line_reads_with_a_floor_exception_stamped() -> None:
