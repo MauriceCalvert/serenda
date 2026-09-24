@@ -28,7 +28,7 @@ from planner.entry_material_line import entry_line
 from planner.episode_band_seats import episode_bands
 from register.seat_window import fig_seat_window
 from register.skeleton import root_degree_in_frame, octave_seats
-from register.span_frame import span_roles
+from register.span_frame import SpanRoles, span_roles
 from theory.grid_harmony import slot_at
 
 _SEMITONES_PER_OCTAVE: int = 12
@@ -93,9 +93,23 @@ def voice_candidates(*, voice: int, home_centre: float, reach: tuple[int, int],
         f"is owned by the L030 ladder refusal or a deliberate rung, never papered over with a "
         f"fabricated non-root candidate (finding #0336).")
     candidates = tuple(root_midi for _octave, root_midi in seats)
-    offset = _reach_semitones(up - down) // 2
-    home_seat = min(max(round(home_centre) - offset, min(candidates)), max(candidates))
-    return candidates, home_seat, seat_windows(candidates=candidates, reach=reach, inst=inst)
+    return (candidates, clamped_home(home_centre=home_centre, reach=reach, candidates=candidates),
+            seat_windows(candidates=candidates, reach=reach, inst=inst))
+
+
+def clamped_home(*, home_centre: float, reach: tuple[int, int], candidates: tuple[int, ...]) -> int:
+    """The home converted to SEAT space -- the sounding centre less half the reach's up/down imbalance -- and
+    clamped into the candidates' span, so a node cost never reads a home the set cannot reach. Stated once for
+    `voice_candidates` and the S1.3 dark reporter's render-set diagnostic (`tools/nvoice_s1_3_plan.py`), which
+    re-seats the walk on the render's compass set -- the widening S1.3 measured and rejected -- by this clamp."""
+    return min(max(round(home_centre) - _reach_semitones(reach[0] - reach[1]) // 2, min(candidates)), max(candidates))
+
+
+def walk_home_centre(*, roles: SpanRoles) -> float:
+    """The figuration WALK's home in sounding-centre space: `walk_target`, plus BASS_LED_SUPPORT_LIFT when the walk
+    is the upper voice -- the ear-tuned, known-clear register (operator ruling 2026-08-27, `_figuration_bars`).
+    Stated once for every reader of a walk span's home (the S1.3 reporter's render-set diagnostic too)."""
+    return float(roles.walk_target + (0 if roles.fig_is_upper else BASS_LED_SUPPORT_LIFT))
 
 
 def seat_windows(*, candidates: tuple[int, ...], reach: tuple[int, int],
@@ -126,7 +140,7 @@ def _figuration_bars(*, fg: FigurationSpec, frame: RegisterFrame, scoring: Scori
     broke the apex, never has to."""
     roles = span_roles(spec=fg, layout=layout)
     walk = roles.walk_voice
-    walk_home = float(roles.walk_target + (0 if roles.fig_is_upper else BASS_LED_SUPPORT_LIFT))
+    walk_home = walk_home_centre(roles=roles)
     out: list[DPSpan] = []
     for bar in range(fg.start_bar, fg.start_bar + fg.bars):
         slot = slot_at(grid=grid, onset=(bar - 1) * bar_length)

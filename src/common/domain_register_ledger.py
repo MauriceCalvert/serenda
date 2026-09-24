@@ -22,10 +22,12 @@ SEAM_EXIT_MODES: tuple[str, ...] = ("pinned", "hull")
 # Row kinds that bind a shared-body PAIR (voice is None, pair is set); the rest bind one voice.
 _PAIR_KINDS: frozenset[str] = frozenset({"order"})
 # A pair row's class (prelude_voices.md S4.5): who the two voices are to each other. S1.0 emits
-# line_line only (bound FIGURATION_SUPPORT_CLEARANCE); principal_runner joins at S1.3 (RQ13), the
+# line_line only (bound FIGURATION_SUPPORT_CLEARANCE); principal_runner joins at S1.3 (RQ13) -- its name
+# already heads the walk's A1 `admissible` rows (planner.register_principal_clearance) -- the
 # companion classes at N >= 3.
 PAIR_CLASS_LINE_LINE: str = "line_line"
-PAIR_CLASSES: tuple[str, ...] = ("principal_runner", "companion_runner", "companion_companion",
+PAIR_CLASS_PRINCIPAL_RUNNER: str = "principal_runner"
+PAIR_CLASSES: tuple[str, ...] = (PAIR_CLASS_PRINCIPAL_RUNNER, "companion_runner", "companion_companion",
                                  PAIR_CLASS_LINE_LINE)
 
 

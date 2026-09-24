@@ -57,6 +57,18 @@ pedal notes changed), with the gate, the ladder rungs and the staff homes per se
 renders, stamped like `plan_census_2v/` (HEAD, the dirty draw path); the prediction S1.1a's build is confirmed against.
 A pre-S1.1a measurement: once S1.1a landed (the genre declares the slice) the reporter refuses at its own preconditions,
 so the topic is reproduced at the commit its provenance names.
+`s1_3_seat/` is S1.3's DARK REPORTER (`tools/nvoice_s1_3_reporter.py`, prelude_voices.md §10 S1.3): per plan of the census
+population, HEAD's own register chain solved four ways -- HEAD; S13, HEAD's own walk candidates with the A1 clearance
+hook (`src/planner/register_principal_clearance.py`, inert until S1.3's B1); and two DIAGNOSTICS of the rejected
+widening, the walk on the render's compass set with the apex hook alone (SET) and with A1 too (SET13) -- each followed
+by the later windows, the ledger and the report-only validator. `seat_solve.yaml` holds one row per spun chord window
+(the runner root, HEAD's lane and render seat, the S13 lane and its move class, the parity checks, whether HEAD's set
+has no A1-clearing seat where the render set has one, the SET and SET13 seats), the per-plan summaries (refusals,
+violations, ladder entries, the close's body floor, per solve) and the totals, with the cross-check against
+census (i) (`plan_census_2v/seat_clearance.yaml`, whose sha256 the provenance stamps beside the population's and the
+registration's). Stamped like `plan_census_2v/` (HEAD, an empty dirty draw path). A pre-S1.3 measurement: once B1
+wires A1 into the walk spans the reporter refuses at its own precondition, so the topic is reproduced at the commit its
+provenance names.
 `plan_census_2v/plan_population.yaml` is the third authored kind (schema `nvoice_plan_population`): the S0 N=2 census reads PLANS, not corpus movements, so its population is a list of (genre, seed range, home key) the tool builds plans for, read by `tools/nvoice_plan_population_load.py` -- a plan list, not a movement list, so it does not belong in `data/selection/` either. That topic's other files are measured over HEAD's plan data, not the corpus, so its `provenance.json` stamps HEAD, the registration and population sha256 and an empty dirty draw path instead of a corpus stamp (`tools/census_nvoice_plans.py`).
 `_corpus/` is not a slice: its corpus-wide tables have their own `_readme.md`. Beside the
 pipeline's own files, other tools write into a slice folder (the full list is

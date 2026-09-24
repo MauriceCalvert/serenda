@@ -9,7 +9,11 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   frame drawn before the spans, `FormalPlan.register_frame`, S1.0 C8);
 - `register_later_windows.py` — a split spun bar's later principal windows, derived by the render's own seat
   rule (S1.0 C12); `register_lanes.py` — the LANE DOOR: the solved script's walk seat per chord window,
-  stamped on `GaitVariant.lanes` for the render (S1.0 C14);
+  stamped on `GaitVariant.lanes` for the render (S1.0 C14); `register_principal_clearance.py` — A1, the walk's
+  plan-hard clearance from its runner over HEAD's own candidates: the runner roots, the `admissible` hook on
+  every chord window and the hook composition (prelude_voices.md §10 S1.3; inert until B1 wires it into
+  `_figuration_bars`, which is why it imports nothing from `register_script_costs`; measured first by
+  `tools/nvoice_s1_3_reporter.py`);
 - `register_frame_load.py`, `register_rank_rows.py`, `register_frame_axes.py`, `register_frame_draw.py` — the
   register hull artefact in the rank schema (one loader at every N, S1.0 C9), its hull axes, and the per-piece
   frame drawn from it;
