@@ -45,7 +45,11 @@ def _prelude_tokens(
     tokens: list[str] = []
     if bar is not None and note.bar != bar:
         tokens.append("|")
-    if grand_staff and not note.is_rest and tag.staff_index != staff:
+    # A REST changes staff too: A1 tags a whole-bar rest inside an excursion, and a rest after one, on the
+    # voice's HOME staff ("the vacated staff shows them", staff_assign._migrating) -- a rest left in the
+    # visited staff's context printed there, blanking the home staff for that bar (S1.0 C27; the MusicXML
+    # writer already places each rest by its tag).
+    if grand_staff and tag.staff_index != staff:
         tokens.append(f'\\change Staff = "{_STAFF_NAMES[tag.staff_index]}"')
         staff = tag.staff_index
     if want_slot != slot:

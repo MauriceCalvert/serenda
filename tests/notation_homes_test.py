@@ -79,6 +79,29 @@ def check_the_lilypond_voice_lives_on_its_home_not_its_majority_staff(tmp_path) 
     assert '\\new Staff = "down"' in text and '\\clef "bass"' in text.split('\\new Staff = "down"')[1]
 
 
+def check_a_rest_after_an_excursion_prints_on_its_home_staff(tmp_path) -> None:
+    """S1.0 C27: voice 1 (home the lower staff: its median is C2) climbs to C5 for bars 1-2 while voice 0 rests,
+    so the run migrates to the free upper staff; its bar-3 rest is tagged HOME. The LilyPond voice changes
+    back to "down" BEFORE that rest -- the writer used to change staff only before a sounding note, so the
+    rest printed on the upper staff and the lower staff was blank in bar 3."""
+    notes = ([a_note(pitch=72, onset=Fraction(b), duration=Fraction(1), voice=1) for b in (0, 1)]
+             + [a_note(pitch=36, onset=Fraction(b), duration=Fraction(1), voice=1) for b in (3, 4, 5)]
+             + [a_note(pitch=84, onset=Fraction(b), duration=Fraction(1), voice=0) for b in (3, 4, 5)])
+    stream, header = build_score_source(notes=notes, grid=a_grid(slots=(a_slot(start=Fraction(0), end=Fraction(8)),)),
+                                        brief=a_brief(), scoring=a_scoring(), total_bars=6, tempo_bpm=96)
+    config = config_for(a_scoring())
+    layout = resolve_layout(notes=stream, header=header, config=config, planned_homes=None)
+    rest = next(i for i, n in enumerate(stream) if n.voice == 1 and n.is_rest and n.bar == 3)
+    assert layout.homes[1] == 2 and layout.tags[rest].staff_index == 2
+    assert {layout.tags[i].staff_index for i, n in enumerate(stream) if n.voice == 1 and n.bar in (1, 2)} == {1}
+    path = tmp_path / "rest.ly"
+    write_lilypond(notes=stream, tags=layout.tags, header=header, config=config, path=path, homes=layout.homes)
+    voice = path.read_text(encoding="utf-8").split('\\new Voice = "downv0"')[1].split("}")[0]
+    to_up, back_down, rest_at = (voice.index('\\change Staff = "up"'), voice.index('\\change Staff = "down"'),
+                                 voice.index("R1"))
+    assert to_up < back_down < rest_at, voice
+
+
 def check_the_lilypond_writer_refuses_a_voice_with_no_home(tmp_path) -> None:
     """Must-reject: the writer reads A1's homes and invents none."""
     notes = [a_note(pitch=72, onset=Fraction(0), voice=0), a_note(pitch=48, onset=Fraction(0), voice=1)]

@@ -434,7 +434,9 @@ Per voice, two-stage register sweep (the hard part of #0064):
    operator: the occupied-destination clef-change realisation read horribly
    twice; register distribution and staff SHARING with opposed stems -- the
    very case this section's voice numbering defines -- do all the work, and
-   whole-bar rests never migrate so the vacated staff shows them; bars both
+   whole-bar rests never migrate so the vacated staff shows them -- both writers
+   print a rest on its tagged staff, LilyPond changing staff before a rest as
+   before a note (prelude_voices.md S1.0 C27); bars both
    voices vacate get a shared-projection filler rest,
    `staff_layout.vacant_bars`). The excursion COMMITS only when EITHER it
    is a sustained PASSAGE -- contiguous span >=
