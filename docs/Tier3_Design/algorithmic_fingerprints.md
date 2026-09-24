@@ -1399,6 +1399,8 @@ musical opinion, ask Bob; make sensible decisions yourself"), on Bob's refusal a
   were 8 bars each, one short of a sequence panel (2 + 3) beside its 4-bar opening ground. What the
   fixture needs, as it states, is a journey whose areas can seat a walk.
 
+**LS12 · The crossing panel: §5.1 items 25 and 26. Built and REFUSED (2026-09-25), PARKED on `s/panel-cross` (`c0c12ba9e`), not for master.** Designed as `fingerprints_w1_form.md` §4.9 on that branch (an owed exchange panel seated across a joint arrival, departing on the head, planned as one sequence and cut into two single-frame halves). Every plan-level prediction held in the census -- the live draw reproduced the paper model on 43/43 cells, sinfonia 21/21 and invention 18 + G/1000 byte-identical, the 8 predicted duetti moved, all 10 moved pieces error-clean -- and blind Bob refused all three he read (C/1018, duetto G/1, C/1013), each naming the crossing. The root, measured: the crossing spins the head's STATEMENT (a quarter or half bar) as its cell, 8-16 statements in 4 bars, where Bach's crossing sequences repeat a unit of about a bar 2-4 times (20/20) -- item 4's cell saturation again, and master's same-key 4-bar episodes carry it too (8 statements in 24 of 38). Also the crossing's own: W3 stamps the new key's dominant before the arrival and the continuing sequence denies it (*"a lurch"*, *"E minor never arrives"*). The next design is the SEQUENCE UNIT -- item 20's shorter links and item 31's 3-bar crossing rest on it. The branch's charter holds the full record.
+
 ### W2 — The peak is a build: the full certified set, each combination once, in order  *(F2)*
 
 **Goal.** "Why *here*?" answered: for every imitative genre, every certified device × certified
@@ -2445,9 +2447,44 @@ AskUserQuestion; the evidence is `fingerprints_w6_episodes.md` §3.5.R and the l
     beside the salts.
 22. **Invention C/1017: RESERVE THE ROOM.** The key plan reserves one area long enough for the voice-
     exchange panel the ledger owes, as it now reserves the far point's pile (O3, `4acf5b527`); about
-    four other inventions move a key arrival by 1-2 bars.
+    four other inventions move a key arrival by 1-2 bars. [BUILT 2026-09-24 as predicted and REFUSED by blind
+    Bob 3/3 (the reserved area is a 10-12 bar stall in one key); PARKED on `s/c1017-room`
+    (`ec734092a`). Items 24-27 below.]
 23. **O4 is KEPT** (`3ccb8bd8e`): the episode countersubject keeps its certified contour, landed as a
     correctness repair under E011's "an error is an error" though it moves 0.2% of census notes.
+
+**RULED 2026-09-24, afternoon -- after item 22 was built and refused** (operator, answering four
+questions; the evidence is the root-cause + Bach workflow `wf_37ca415e-67e`). Item 22 was built on
+`s/c1017-room` exactly as predicted, and blind Bob refused all three pieces he read (C/1017, C/1018,
+C/1012), each for a 10-12 bar stretch in ONE key: the reserved area itself. The root cause is W1's
+rule that a panel never straddles an arrival (`fingerprints_w1_form.md` §4.x, *"A panel still never
+straddles an arrival"*): an exchange panel seats inside one key area, so the owed exchange can only
+replay the area's opening entry in the same key. Bach's exchanges that return 2 or more bars after
+their model land in a NEW key, 16/17 in the inventions and 16/19 in the duets. A sequence whose unit
+swaps voices carries the key change itself, 4/4 in the duets (ours 0/3). Mid-piece he stays in one
+key at most 6 bars, 41/41.
+
+24. **Item 22 is PARKED** on `s/c1017-room` (`ec734092a`), not for master.
+25. **W1 drops its never-straddle rule:** a panel may cross a key arrival (fact 7).
+26. **The crossing panel departs on the HEAD, built together with the crossing** (LS11, parked on
+    `s/w1-panel-head`, folds in; Bach starts 3/30 sequences on an exact entry).
+27. **The duetto KEEPS its exchanges at the 10th and 12th**, although every Bach duet exchange
+    re-measured swaps at the octave.
+
+**RULED 2026-09-24, evening -- on the settled crossing design** (`fingerprints_w1_form.md` §4.9.10,
+answered by the operator):
+
+28. **Build the crossing NOW, before item 20**, accepting that the link before 5 of its 11 crossings
+    grows by 2 bars (to 6-8) until item 20's layout lands.
+29. **It lands as a STEP** if Bob passes invention C/1018 and refuses duetto G/1 only for faults
+    outside the crossing passage (the LS10 precedent).
+30. **Panels that do not cross keep their full opening statement** for now (G/1's same-key replays
+    at 29 and 33 stay).
+31. **The 4-bar crossing now; Bach's usual 3-bar crossing next**, as its own step: a renderer that
+    changes frame inside one episode.
+32. **A key-plan design opens after the crossing lands:** more, closer arrivals (Bach stays in one
+    key at most 6 bars mid-piece, 41/41; our duetto median is 14), with item 20's shorter links
+    designed alongside it. Order: crossing, 3-bar crossing, key plan.
 
 ---
 
