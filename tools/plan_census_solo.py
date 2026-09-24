@@ -2,17 +2,21 @@
 
 Design: docs/Tier3_Design/prelude_voices.md sec 10 S0 item (iii); the S0 build plan's sec 3 (iii). It applies
 to device_schedule plans that built (a refused seed is item (ii)'s row, and no other Form draws a D.solo).
-Nothing is restated -- every column is HEAD's own function or HEAD's own render rule:
+Nothing is restated -- every column is a production function, the render's own rule, or (`named`) the census's
+own independent re-walk of the tiling:
 
-  named    `device_schedule_geometry.solo_bars`, the rule the texture planner marks by (S1.0 C7). It re-walks the
-           tiling without the spine's seams, which splits a device's chunk and never moves its bars.
+  named    `named_solo_bars`: the D.solo blocks of the tiling re-walked without the spine's seams, which splits
+           a device's chunk and never moves its bars -- the rule the texture planner marked by from S1.0 C7 until
+           C21 moved the mark onto the owner schedule's `solo` turns; kept HERE, the census's own independent
+           re-walk, so `named` still cross-checks the plan against a second derivation.
   heard    what the render drops (`realizer.span_render_loop.render_spans`): every bar of every figuration span
            whose planned texture marks a voice `dropped_after_render` keeps its figure alone. Since C7 the plan
-           carries the mark, so `named` against `heard` is the planner's rule against the plan. The blocks and every count read this set.
+           carries the mark (off the owner schedule's `solo` turns since C21), so `named` against `heard` is an
+           independent derivation against the plan. The blocks and every count read this set.
   device   the bars of the D.solo blocks the plan was BUILT with, re-derived and proved by
            `nvoice_plan_blocks.device_blocks`. `named` and `device` are each compared with `heard`, and a
            difference is RECORDED (`negative_results`), not asserted: it is a HEAD fact, which the census
-           measures. A widened climax panel that IS a D.solo grows past the bars `solo_bars` names, and the
+           measures. A widened climax panel that IS a D.solo grows past the bars `named` names, and the
            render drops the walk over all of it.
 
 `lead_role` is the piece's drawn solo carrier (`device_schedule_solo.solo_lead_role`), one draw per piece
@@ -36,9 +40,9 @@ from __future__ import annotations
 from typing import AbstractSet, Iterable, Mapping, Sequence
 
 import nvoice_preregistration as pre
-from common.domain import FigurationSpec, FormalPlan, Scoring
+from common.domain import FigurationSpec, FormalPlan, ResolvedBrief, Scoring
 from common.voice_layout import VoiceLayout, from_scoring
-from composition_model.device_schedule_geometry import solo_bars
+from composition_model.device_schedule_geometry import piece_total_bars, tiled_blocks
 from composition_model.device_schedule_model import _SOLO_DEVICE, DeviceScheduleModel
 from composition_model.device_schedule_solo import solo_lead_role
 from nvoice_plan_blocks import device_blocks
@@ -130,6 +134,13 @@ def solo_row(*, plan: FormalPlan, scoring: Scoring, named: AbstractSet[int],
                        for first, last in solo_blocks(heard)]}
 
 
+def named_solo_bars(*, brief: ResolvedBrief, plan: FormalPlan) -> set[int]:
+    """The `named` column: the D.solo blocks of the tiling re-walked WITHOUT the spine's seams (module docstring)."""
+    cadence_bars = {b for c in plan.cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
+    blocks = tiled_blocks(brief=brief, total_bars=piece_total_bars(plan=plan), cadence_bars=cadence_bars)
+    return {b for start, bars, dev in blocks if dev == _SOLO_DEVICE for b in range(start, start + bars)}
+
+
 def measure(read: PlanRead) -> list[dict[str, object]]:
     """One row per device_schedule plan that built; [] for any other plan."""
     if read.stage_reached != DONE or not isinstance(read.model, DeviceScheduleModel):
@@ -138,7 +149,7 @@ def measure(read: PlanRead) -> list[dict[str, object]]:
         f"plan_census_solo: {read.genre}/{read.seed} reached {DONE} without a brief, plan and scoring")
     device = {bar for start, bars, dev in device_blocks(read).blocks if dev == _SOLO_DEVICE
               for bar in range(start, start + bars)}
-    row = solo_row(plan=read.plan, scoring=read.scoring, named=solo_bars(brief=read.brief, plan=read.plan),
+    row = solo_row(plan=read.plan, scoring=read.scoring, named=named_solo_bars(brief=read.brief, plan=read.plan),
                    device=device)
     return [{"genre": read.genre, "seed": read.seed, "key": read.brief.home_key,
              "lead_role": solo_lead_role(brief=read.brief), **row}]

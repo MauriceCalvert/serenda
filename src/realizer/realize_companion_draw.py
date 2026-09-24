@@ -21,6 +21,11 @@ untouched -- reaching for a rate knob when the CHOICE is wrong is the fourth har
 the one sanctioned exception), so this is not a random choice. It is the VM's existing
 distribution kernel -- a `Dist` walked by `Locus.stream_index`, exactly as currency, contour,
 direction, run length and axis are resolved. Same index, same companion, for ever.
+
+**The pick is PLANNED** (prelude_voices.md S4.6, S1.0 C6): the texture planner draws each pedal span's
+holder per bar through `planned_holders` at the span's own Locus and stamps it on the span
+(`SpanTexture.holder_by_bar`); the render reads that, asserting the phrase index and the start bar
+are its own, and draws nothing. This module is the one kernel both call.
 """
 from __future__ import annotations
 

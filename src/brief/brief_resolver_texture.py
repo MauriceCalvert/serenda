@@ -4,7 +4,10 @@ A spun-path Form (one that runs a tenure law, `CompositionModel.tenure_law` -- k
 never on a genre name, M010) composes only with a texture preset, at any voice count, and every
 other Form takes none. The preset must agree with the brief on the two things the brief already
 decides -- the voice count and the two-voice contract (`contract:` stays a genre key, ruled a preset
-2026-09-15) -- and with the Form on the one thing the Form decides: its tenure law. The key names ONE
+2026-09-15) -- and with the Form on the two things the Form decides: its tenure law and its device
+table. A preset's clock population must be a REFERENCE to its home: measured rows have no reader until
+S2 builds the N=3 clock, and a preset carrying them would compose on the N=2 clock unannounced (S1.0
+C21). The key names ONE
 file, so it goes through `brief_slice.slice_name`, which refuses a path component (`/`, a backslash,
 `.`, `..`).
 """
@@ -29,6 +32,9 @@ def resolve_texture(*, merged: dict, composition_model: str, voice_count: int, c
     assert name, (
         f"the {composition_model} Form composes only with a texture preset: the genre file must name one "
         f"with `texture:` (data/grammars/device_schedule/textures/)")
+    assert model.device_table, (
+        f"the {composition_model} Form runs tenure law {model.tenure_law!r} but names no `device_table`: a Form "
+        f"that plans an owner schedule states the device table it reads (CompositionModel.device_table)")
     preset = load_texture_preset(name=name)
     assert preset.voice_count == voice_count, (
         f"texture preset {name!r} is for {preset.voice_count} voices; the genre composes {voice_count}")
@@ -38,4 +44,10 @@ def resolve_texture(*, merged: dict, composition_model: str, voice_count: int, c
     assert preset.clock.law == model.tenure_law, (
         f"texture preset {name!r} runs the {preset.clock.law!r} tenure law; the {composition_model} Form "
         f"runs {model.tenure_law!r} -- name a preset built for this Form")
+    assert preset.devices == model.device_table, (
+        f"texture preset {name!r} names device table {preset.devices!r}; the {composition_model} Form reads "
+        f"{model.device_table!r} -- name a preset built for this Form")
+    assert not preset.clock.population_rows, (
+        f"texture preset {name!r} lists measured clock rows, which no owner schedule reads before S2 (the "
+        f"N=3 clock): a preset at N=2 references its population's home (RQ2)")
     return name

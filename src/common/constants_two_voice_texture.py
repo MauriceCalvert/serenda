@@ -47,9 +47,11 @@ against -- so they live here rather than module-private (L002). They are a CORPU
 an AUTHORED design, never a learned model.
 """
 
-# Bach's upper-busy : lower-busy ratio, 0.6056 / 0.2673. The carrier swap's soprano-led turn is
-# this many times longer than its bass-led turn, which is the only lever the engine has on the
-# ratio: every other spun span runs soprano-led throughout.
+# Bach's upper-busy : lower-busy ratio, 0.6056 / 0.2673 (which voice has more onsets, over 242
+# two-actuator movements of all genres). The carrier swap's soprano-led turn is ranked by it against
+# its bass-led turn (`planner.device_schedule_owner.bass_led_bars`). It is N=2 clock data: the texture
+# preset's `clock` REFERENCES it from here (prelude_voices.md RQ2) and restates nothing, and it is a
+# different quantity from the turn ratio S0 measured for S2's N=3 clock (1.60, mean lone tenure).
 TWO_VOICE_UPPER_LOWER_RATIO: float = 2.27
 
 # The full marginal, kept whole so a sweep can be scored against all three classes at once

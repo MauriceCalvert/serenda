@@ -10,8 +10,9 @@ the figure. The balance never handed over; the operator heard it on 2026-09-18, 
 takes the lead mid-piece it stays ducked"*.
 
 The record was always there: each ``FigurationSpec`` carries the ``lead_role`` its device
-was handed by the owner schedule (``planner.device_schedule_owner``), ``soprano`` or ``bass``. This module
-turns those spans into the same ``(lo, hi, leader)`` timeline the entry reader produces, so
+was handed by the owner schedule (``planner.device_schedule_owner``), and the span's rank roles
+(``register.span_frame.span_roles``, the resolver every other reader uses) seat it on a voice. This
+module turns those spans into the same ``(lo, hi, leader)`` timeline the entry reader produces, so
 section 4.3's ride is built from one shape whichever record the plan carries. ``lead_voice`` on
 the spec is NOT that record -- it is the figuring upper voice and is pinned to 0 on every
 device-schedule span.
@@ -23,13 +24,7 @@ from fractions import Fraction
 
 from common.domain_plan_figuration import FigurationSpec
 from common.voice_layout import VoiceLayout, dense
-
-_SOPRANO: str = "soprano"
-
-
-def _leader(role: str, layout: VoiceLayout) -> int:
-    """The voice index a carrier ROLE names: the soprano seat, or the REGISTER bass."""
-    return layout.top if role == _SOPRANO else layout.bass
+from register.span_frame import span_roles
 
 
 def _span_of(spec: FigurationSpec, bar_length: Fraction, total: Fraction) -> tuple[Fraction, Fraction]:
@@ -46,7 +41,7 @@ def carrier_timeline(figurations: list[FigurationSpec], *, bar_length: Fraction,
     assert figurations, "carrier_timeline needs at least one figuration span to read a carrier from"
     layout: VoiceLayout = dense(voice_count=voice_count)
     spans: list[tuple[Fraction, Fraction, int]] = sorted(
-        ((lo, hi, _leader(spec.lead_role, layout))
+        ((lo, hi, span_roles(spec=spec, layout=layout).fig_voice)
          for spec, (lo, hi) in ((s, _span_of(s, bar_length, total)) for s in figurations)
          if lo < hi), key=lambda s: s[0])
     assert spans, (

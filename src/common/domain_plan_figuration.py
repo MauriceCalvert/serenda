@@ -27,7 +27,10 @@ class FigurationSpec:
     start_bar:    int                # 1-based
     bars:         int                # bars covered
     from_key:     str                # local key the span sounds in (constant across the span)
-    lead_voice:   int                # the figuring (upper) voice; the other supports the bass
+    lead_voice:   int                # the figuring (upper) voice; the other supports the bass. On a
+                                     # spun-path span it is the UPPER voice, pinned to 0 whichever line
+                                     # leads -- the annotation's whole-piece Thematic layer sits there --
+                                     # and the running figure's voice is `texture.runner` (S1.0 C21)
     progression:  tuple[int, ...]    # one root degree per bar (the model-supplied
                                      # through-composed harmony; len == bars)
     gait_variant: "GaitVariant | None" = None  # periodic model only: the per-piece
@@ -43,8 +46,8 @@ class FigurationSpec:
     # register over a slow melodic walking line below; "bass" runs the figure
     # in the LOW register under a slow melodic line above. The figure voice is
     # always the louder-attacking line and the slow line its melodic complement;
-    # which voice INDEX each maps to is owned by the renderer, which keeps voice
-    # 0 above voice 1 (L004). Defaults to "soprano" so a non-trading prelude is
+    # which voice INDEX each maps to is owned by the span's rank roles, which keep
+    # a lower index above a higher one (L004). Defaults to "soprano" so a non-trading prelude is
     # byte-identical. Validated against FIGURATION_LEAD_ROLES at construction.
     lead_role:    str = "soprano"
     # The per-SPAN figure family (genre_taxonomy.md Phase 4, the sectional Form):
@@ -179,8 +182,9 @@ class FigurationSpec:
     # The span's PLANNED TEXTURE (prelude_voices.md S4.3; S1.0 C5): each seat's role, class, material
     # and cause, the principal's family and its strike rule, stamped by `planner.texture_plan` on every
     # span of a spun-path Form. Recorded, not read, at N=2 -- the families keep computing their rules at
-    # render -- save a pedal span's holder per bar, which the render reads (C6); `dataclasses.replace`
-    # carries it through every later stamp. None (the default) on every span of every other Form, which
+    # render -- save a pedal span's holder per bar (C6), a D.solo span's dropped voices (C7) and the
+    # runner the checker reads (C18); `dataclasses.replace` carries it through every later stamp. Its
+    # family is the span's `figure_family`, COPIED, and the two are asserted equal (C21). None (the default) on every span of every other Form, which
     # plans no texture; the chromatic probe's one-span pedal plan carries its own (`realize_authored`).
     texture:      "SpanTexture | None" = None
     # `pedal_walk_bars` and `pedal_scale_bars` stood here: the pedal idiom's per-bar drone/walk and
@@ -192,6 +196,9 @@ class FigurationSpec:
         assert self.spun_develop in (None, "descend", "ascend"), (
             f"FigurationSpec.spun_develop must be None, 'descend' or 'ascend', got "
             f"{self.spun_develop!r} -- extend the develop modes in the renderer first")
+        assert self.texture is None or self.texture.principal_family == self.figure_family, (
+            f"the span at bar {self.start_bar} runs figure family {self.figure_family!r}, but its planned "
+            f"texture records {self.texture.principal_family!r}: re-plan the texture after rewriting the family")
         assert self.lead_role in FIGURATION_LEAD_ROLES, (
             f"FigurationSpec.lead_role must be one of "
             f"{sorted(FIGURATION_LEAD_ROLES)}, got {self.lead_role!r}; fix the "

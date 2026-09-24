@@ -85,8 +85,8 @@ def check_widen_grows_the_gather_to_three_bars_backward():
 
 
 def check_widen_refuses_a_solo_or_modulate_donor():
-    """A D.solo is re-derived off the original tiling (solo_bars) and a D.modulate carries a key
-    step, so eating either would desync a re-derivation -- the widen must decline."""
+    """A D.modulate carries a key step and a D.solo is kept whole (the approved behaviour, kept when
+    S1.0 C21 moved the solo bars onto the owner schedule) -- the widen must decline either."""
     for donor in ("D.solo", "D.modulate"):
         blocks = [(1, 15, "D.trade"), (16, 3, donor), (19, 2, "D.pedal")]
         assert widen_gather_backward(blocks=blocks, brief=_brief()) == blocks

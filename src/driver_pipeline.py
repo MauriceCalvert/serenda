@@ -26,7 +26,6 @@ from common.domain import (
     Note,
     ResolvedBrief,
     Scoring,
-    FigurationSpec,
     FormalPlan,
 )
 from composition_model import get_model
@@ -329,9 +328,9 @@ def _gate_and_score(
         # 2-voice directed line implying rather than stating its harmony (corpus-measured).
         free_tail_spans=free_tail_spans,
         # The PLANNED runner per bar (S1.0 C18, RQ5): the repetition warning reads the voice the
-        # texture seats as runner, not the piece's highest voice. Keyed on span textures, never on
-        # "has figurations" -- the canon Forms carry figurations and no texture.
-        runner_by_bar=_runner_by_bar(plan),
+        # texture seats as runner, not the piece's highest voice. Keyed on the brief's texture preset,
+        # never on "has figurations" -- the canon Forms carry figurations and no texture.
+        runner_by_bar=_runner_by_bar(plan=plan, brief=brief),
     )
     layout: voice_layout.VoiceLayout = voice_layout.from_scoring(scoring=scoring)  # the faults' names (S1.0 C19)
     tracer.trace_faults(faults=_faults_to_trace(
@@ -362,10 +361,14 @@ def _gate_and_score(
     return faults, scores
 
 
-def _runner_by_bar(plan: FormalPlan) -> dict[int, int] | None:
-    """Bar -> the runner each planned span's texture seats (S1.0 C18); None where the plan seats no texture."""
-    textured: list[FigurationSpec] = [fg for fg in plan.figurations if fg.texture is not None]
-    if not textured:
+def _runner_by_bar(*, plan: FormalPlan, brief: ResolvedBrief) -> dict[int, int] | None:
+    """Bar -> the runner each span's planned texture seats (S1.0 C18); None for a genre with no texture
+    preset. A spun-path Form stamps every span (planner.texture_plan), so a span without one is refused."""
+    if not brief.texture:
         return None
-    return {bar: fg.texture.runner for fg in textured for bar in range(fg.start_bar, fg.start_bar + fg.bars)}
+    assert all(fg.texture is not None for fg in plan.figurations), (
+        f"{brief.genre} names texture {brief.texture!r}, but the spans at bars "
+        f"{[fg.start_bar for fg in plan.figurations if fg.texture is None]} carry no planned texture: "
+        f"planner.texture_plan stamps every span of a spun-path Form")
+    return {bar: fg.texture.runner for fg in plan.figurations for bar in range(fg.start_bar, fg.start_bar + fg.bars)}
 

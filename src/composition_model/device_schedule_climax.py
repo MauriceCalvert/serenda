@@ -23,7 +23,7 @@ from planner.climax_placement import climax_block, liquidation_block, widen_clim
 
 def transform_block_cell(
     *, index: int, climax: "int | None", liquidation: "int | None", probe: GestureCell,
-    peer_carries_lift: bool, block_drops_bass: bool = False,
+    peer_carries_lift: bool, block_drops_a_voice: bool = False,
 ) -> GestureCell:
     """The cell a block spins: the DIMINISHED probe at the climax panel (the density wave), the
     AUGMENTED probe at the terminal liquidation (the closing density ritard), and the plain probe
@@ -58,7 +58,7 @@ def transform_block_cell(
     tacet, so the contract is honoured once rather than twice -- exactly the alternatives-not-a-stack
     reasoning above, applied to the other end of the arch."""
     if index == liquidation:
-        return probe if block_drops_bass else augment_cell(cell=probe)
+        return probe if block_drops_a_voice else augment_cell(cell=probe)
     if index == climax and not peer_carries_lift:
         return diminish_cell(cell=probe)
     return probe

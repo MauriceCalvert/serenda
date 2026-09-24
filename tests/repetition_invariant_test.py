@@ -6,6 +6,7 @@ profile, or transposition-invariant contour), and MUST NOT flag a legal two-bar
 transposed repeat or a bar that changes by the third.
 """
 
+import re
 from dataclasses import replace
 from fractions import Fraction
 
@@ -20,7 +21,7 @@ from checker.repetition_invariant import (
 )
 from common.domain import Note
 from common.domain_span_texture import seated_texture
-from common.testing.dto_builders import a_figuration_spec, a_plan
+from common.testing.dto_builders import a_brief, a_figuration_spec, a_plan
 from driver_pipeline import _runner_by_bar
 
 
@@ -244,12 +245,26 @@ def check_a_runner_map_the_notes_cannot_bear_is_refused(runner_by_bar: dict[int,
         _repeats(notes, runner_by_bar)
 
 
-def check_the_driver_keys_the_map_on_span_textures_not_figurations() -> None:
-    """A plan whose figurations carry no texture (the canon Forms) keeps HEAD's rule (None); a textured span
-    maps each of its bars to its texture's runner."""
+def _textured(*, start: int, runner: int):
+    return replace(a_figuration_spec(start_bar=start, bars=2), figure_family="spun_gesture", texture=seated_texture(
+        runner_voice=runner, principal_voice=1 - runner, family="spun_gesture", cause="spin", principal_dropped=False))
+
+
+def check_the_driver_keys_the_map_on_the_briefs_texture_not_figurations() -> None:
+    """A genre with no texture preset (the canon Forms carry figurations and no texture) keeps HEAD's rule
+    (None); a texture preset's spans map each bar to its texture's runner."""
     bare = a_figuration_spec(start_bar=1, bars=2)
-    assert _runner_by_bar(a_plan(figurations=[bare])) is None
-    textured = replace(a_figuration_spec(start_bar=3, bars=2), texture=seated_texture(
-        runner_voice=1, principal_voice=0, family="spun_gesture", cause="spin", principal_dropped=False))
-    assert _runner_by_bar(a_plan(figurations=[bare, textured])) == {3: 1, 4: 1}
+    assert _runner_by_bar(plan=a_plan(figurations=[bare]), brief=a_brief()) is None
+    textured = a_plan(figurations=[_textured(start=1, runner=0), _textured(start=3, runner=1)])
+    assert _runner_by_bar(plan=textured, brief=a_brief()) is None   # keyed on the brief, never the spans
+    assert _runner_by_bar(plan=textured, brief=replace(a_brief(), texture="runner_companions_2v")) == {
+        1: 0, 2: 0, 3: 1, 4: 1}
+
+
+def check_a_texture_preset_with_an_unplanned_span_is_refused() -> None:
+    """Must-reject (S1.0 C21): planner.texture_plan stamps every span of a spun-path Form, so a bare span there
+    is a planner fault, never a span the warning silently reads by the old rule."""
+    plan = a_plan(figurations=[a_figuration_spec(start_bar=1, bars=2), _textured(start=3, runner=1)])
+    with pytest.raises(AssertionError, match=re.escape("the spans at bars [1] carry no planned texture")):
+        _runner_by_bar(plan=plan, brief=replace(a_brief(), texture="runner_companions_2v"))
 

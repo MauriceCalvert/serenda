@@ -44,9 +44,9 @@ def run_register_plan(*, plan, scoring: Scoring, brief, tracer,
     (`entry_material_reach`), so the plan must be handed the pair that sounds them."""
     if brief.canon is not None:
         return _canon_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer)
-    slice_dir = brief.register_slice
-    if not slice_dir:
+    if not brief.draws_register_frame:
         return None
+    slice_dir = brief.register_slice
     frame: RegisterFrame | None = plan.register_frame
     assert frame is not None, (
         f"{brief.genre} declares register_slice {slice_dir!r} but its plan carries no register frame: "

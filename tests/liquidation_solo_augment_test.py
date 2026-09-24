@@ -22,7 +22,7 @@ _PROBE: GestureCell = GestureCell(intervals=(5, -2), durations=(_E, _E, _E))
 def _at(index: int, *, liquidation: int, drops_bass: bool) -> GestureCell:
     return transform_block_cell(
         index=index, climax=None, liquidation=liquidation, probe=_PROBE,
-        peer_carries_lift=False, block_drops_bass=drops_bass)
+        peer_carries_lift=False, block_drops_a_voice=drops_bass)
 
 
 def check_a_plain_liquidation_still_augments() -> None:
@@ -52,5 +52,5 @@ def check_a_piece_with_no_liquidation_is_untouched() -> None:
     """`liquidation_block` returns None when the last block is too long to be a closing panel."""
     got = transform_block_cell(
         index=3, climax=None, liquidation=None, probe=_PROBE,
-        peer_carries_lift=False, block_drops_bass=True)
+        peer_carries_lift=False, block_drops_a_voice=True)
     assert got is _PROBE

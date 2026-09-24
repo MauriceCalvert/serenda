@@ -1925,7 +1925,7 @@
    {
     "name": "D.solo",
     "gloss": "A single unaccompanied line: render_body leaves ONE voice sounding in the solo bars; which voice survives is drawn per piece (#0359).",
-    "detail": "policy: spin, harmony {op: solo}, develop state, span_bars: 6. Recovery signature: one voice absent. device_schedule_geometry.solo_bars re-derives which bars."
+    "detail": "policy: spin, harmony {op: solo}, develop state, span_bars: 6. Recovery signature: one voice absent. planner/device_schedule_owner.py's solo turns name which bars."
    },
    {
     "name": "D.trade",

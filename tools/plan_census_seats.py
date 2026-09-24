@@ -27,7 +27,8 @@ R2 (`reoctave_population: dp_seated_pooled`): the band is read on the pooled win
 (`seat_source` walk_dp, which is prelude and toccata_prelude at HEAD); the legacy-seated windows are the reference
 row (prelude_arch, whose seat S1.1a replaces before S1.3). No genre is named in code: the seat regime pools.
 D.solo windows are FLAGGED and COUNTED (`solo`: the span's planned texture drops a voice -- the mark the texture
-planner makes by the render's rule since S1.0 C7, and the one realizer.span_render_loop.render_spans reads);
+planner makes off the owner schedule's `solo` turns since S1.0 C21, and the one
+realizer.span_render_loop.render_spans reads);
 S1.3 would refuse in them.
 
 SELF-CHECKS ARE MEASURED, NOT ASSERTED: the census measures S1.3's premise, so each check in `CHECKS` is applied

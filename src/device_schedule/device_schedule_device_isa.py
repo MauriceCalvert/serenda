@@ -38,9 +38,10 @@ from device_schedule.device_schedule_recipe_types import DeviceRecipe
 POLICY_SPIN: str = "spin"
 POLICY_PEDAL: str = "pedal"
 HARMONY_OP_SOLO: str = "solo"
+HARMONY_OP_PEDAL: str = "pedal"
 DEVELOP_STATE: str = "state"
 POLICIES: frozenset[str] = frozenset({POLICY_SPIN, POLICY_PEDAL, "cadence"})
-HARMONY_OPS: frozenset[str] = frozenset({"sequence", "modulate", "pedal", HARMONY_OP_SOLO, "cadence"})
+HARMONY_OPS: frozenset[str] = frozenset({"sequence", "modulate", HARMONY_OP_PEDAL, HARMONY_OP_SOLO, "cadence"})
 DEVELOP_MODES: frozenset[str] = frozenset({DEVELOP_STATE, "descend", "ascend"})
 
 # The spin figure family. spun_dialogue tiles the SAME cell as the lead (with the develop rosalia
@@ -161,7 +162,7 @@ def _spin(
         f"develop rosalia {recipe.name!r} at bar {start_bar} is soprano-led by definition; the owner "
         f"schedule handed it {owners[0]!r}")
     return _develop_specs(start_bar=start_bar, bars=bars, key=key, cell=cell,
-                          progression=progression, develop=develop, family=family)
+                          progression=progression, develop=develop, family=family, role=owners[0])
 
 
 def _trade_specs(
@@ -228,7 +229,7 @@ def _trade_specs(
 
 def _develop_specs(
     *, start_bar: int, bars: int, key: str, cell: GestureCell, progression: tuple[int, ...],
-    develop: str, family: str,
+    develop: str, family: str, role: str,
 ) -> list[FigurationSpec]:
     """A develop rosalia over the WHOLE span -- one spec, the figure marching (descend/ascend)
     every bar. The retired `_MAX_DEVELOP_RUN` cap chopped this into <=3-bar develop/state runs
@@ -236,7 +237,7 @@ def _develop_specs(
     is wrong). The harmony walks through it via the progression slice, one degree per bar, and the
     rosalia re-seats to the chord every barline (spun_rosalia), so nothing runs off the frame."""
     return [_spun_spec(start_bar=start_bar, bars=bars, key=key, cell=cell,
-                       progression=progression, role="soprano", develop=develop, family=family)]
+                       progression=progression, role=role, develop=develop, family=family)]
 
 
 def _spun_spec(
@@ -267,7 +268,10 @@ def _pedal(
     assert all(o == FIGURATION_LEAD_SOPRANO for o in owners), (
         f"pedal {recipe.name!r} at bar {start_bar} is soprano-led by definition; the owner "
         f"schedule handed it {owners}")
-    degree: int = recipe.harmony.degree if recipe.harmony.degree is not None else 1
+    assert recipe.harmony.degree is not None, (
+        f"pedal {recipe.name!r} at bar {start_bar} states no degree to hold; the recipe loader refuses such a "
+        f"pedal (device_schedule_recipe_device_parse), so this recipe was built past it")
+    degree: int = recipe.harmony.degree
     return [FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,
         progression=progression, figure_family=FIGURE_FAMILY_PEDAL,

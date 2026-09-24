@@ -10,13 +10,12 @@ the terminal cadence holds the dominant in the bass while the upper voice arpegg
 apex. The gather's chromatic top line is authored downstream (its progression and the #4 summit
 raise); this module only PLACES it.
 
-WALK-LEVEL, deliberately. ``solo_bars``, the key journey and the block tiling are all RE-DERIVED
-from ``plan_devices`` at every seam (device_schedule_geometry), so the substitution must live in
-the device chain itself -- a block swapped only in ``build_spans`` would leave ``solo_bars`` still
-dropping the bass under the very pedal this places (device_schedule_geometry.solo_bars re-walks the
-original chain). Applied inside ``plan_devices``, every consumer -- ``body_bars``, ``plan_spine``,
-``build_spans``, ``solo_bars``, the trace -- sees the same chain. Deterministic (A005): a pure
-function of the walked devices and the brief, no RNG of its own.
+WALK-LEVEL, deliberately. The key journey and the block tiling are RE-DERIVED from
+``plan_devices`` at every seam (device_schedule_geometry), so the substitution must live in the
+device chain itself -- a block swapped only in ``build_spans`` would leave the journey and the
+trace reading the old chain. Applied inside ``plan_devices``, every consumer -- ``body_bars``,
+``plan_spine``, ``build_spans`` and the owner schedule it plans, the trace -- sees the same chain.
+Deterministic (A005): a pure function of the walked devices and the brief, no RNG of its own.
 
 SCOPED to the free-keyboard preludes (corpus 2026-08-23: the held-bass pre-cadence gather is
 14-20% in prelude/toccata/fantasia, rare-to-absent in dances at 0-9% and in inventions at 7%).
@@ -43,10 +42,10 @@ _GATHER_SLICES: frozenset[str] = frozenset({"motion_preludes", "preludes"})
 # a device that is already a pedal or the terminal close is not a candidate to replace.
 _GATHER_UNREPLACEABLE: frozenset[str] = frozenset({"D.modulate", "D.pedal", "D.close"})
 # A predecessor the backward WIDEN must not eat a bar from: a ``D.modulate`` carries a key step
-# (its start is a journey seam), and a ``D.solo`` is re-derived independently by
-# ``device_schedule_geometry.solo_bars`` off the ORIGINAL tiling -- absorbing its bar would leave
-# that re-derivation dropping the bass under the gather's own held pedal. Mirror of the climax
-# widen's ``_UNABSORBABLE`` (planner.climax_placement).
+# (its start is a journey seam), and a ``D.solo`` was excluded while the solo bars were re-derived
+# off the ORIGINAL tiling (absorbing its bar would have dropped the bass under the gather's own held
+# pedal). Since S1.0 C21 the owner schedule states them, and the exclusion is kept as the approved
+# behaviour. Mirror of the climax widen's ``_UNABSORBABLE`` (planner.climax_placement).
 _GATHER_UNDONATABLE: frozenset[str] = frozenset({"D.modulate", "D.solo"})
 # The gather's target width: three summits (4 -> #4 -> 5) need three bars (device_schedule_gather_
 # harmony). Two is the fallback when the predecessor cannot donate -- a plain 4 -> 5 rise, no spike.
@@ -119,8 +118,8 @@ def widen_gather_backward(
     key step, a solo, or a block that would be eaten whole). The gather's END is fixed (it abuts the
     reserved cadence), only its START moves earlier; the predecessor shrinks from its END and keeps
     at least one bar, so its START -- a possible journey seam -- and every earlier block are
-    untouched, and the body stays contiguous with an unchanged total. Guarded so ``solo_bars`` and
-    the key journey, both re-derived off the original tiling, stay valid (see ``_GATHER_UNDONATABLE``)."""
+    untouched, and the body stays contiguous with an unchanged total. Guarded so the key journey,
+    re-derived off the original tiling, stays valid, and no solo loses a bar (see ``_GATHER_UNDONATABLE``)."""
     if gather_block_range(blocks=blocks, brief=brief) is None or len(blocks) < 2:
         return blocks
     start, bars, dev = blocks[-1]

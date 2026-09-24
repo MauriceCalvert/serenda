@@ -424,7 +424,7 @@ def plan(
     # one; the canon's by-construction band is its own (S4.7).
     register_frame: RegisterFrame | None = (
         draw_frame(scoring=scoring, slice_name=brief.register_slice, total_bars=total_bars, seed=brief.seed)
-        if brief.register_slice and brief.canon is None else None)
+        if brief.draws_register_frame else None)
     spans: PlanSpans = model.build_spans(
         brief=brief,
         pair=pair,

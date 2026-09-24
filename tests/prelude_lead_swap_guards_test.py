@@ -24,7 +24,7 @@ device schedule under the knob's name and held only because of what these seeds 
 from fractions import Fraction
 
 from checker.piece_checker import is_parallel_perfect_pair
-from composition_model.device_schedule_geometry import solo_bars
+from common.constants_texture import OWNER_CAUSE_SOLO
 from driver import compose
 from gait.gait_walk_line import _first_legal_bass
 from common import voice_layout
@@ -64,7 +64,7 @@ def check_no_voice_crossing_in_any_accompanied_figuration_bar() -> None:
 
     A `D.solo` block is exempt BY DEFINITION, not by tolerance: the device is a
     single unaccompanied line, so there is no vertical pair to compare. The
-    exemption is drawn from the plan's own re-derivation (`solo_bars`) and is
+    exemption is drawn from the plan's owner schedule (its `solo` turns) and is
     itself asserted -- a solo bar MUST sound EXACTLY ONE voice, and it must be
     the FIGURE's (the span's rank-role figure voice) -- so a renderer that silently lost a
     voice, or that kept the WALK and dropped the figure, cannot hide behind it.
@@ -82,7 +82,9 @@ def check_no_voice_crossing_in_any_accompanied_figuration_bar() -> None:
     seed-3331 walk had not landed on a solo block."""
     r = _prelude()
     assert r.brief is not None, "compose must surface the resolved brief"
-    solo: set[int] = solo_bars(brief=r.brief, plan=r.plan)
+    assert r.plan.owner_schedule is not None, "a device-schedule plan carries its owner schedule"
+    solo: set[int] = {b for t in r.plan.owner_schedule.turns if t.cause == OWNER_CAUSE_SOLO
+                      for b in range(t.start, t.start + t.bars)}
     bl: Fraction = r.plan.bar_length
     accompanied: int = 0
     for bar in _figuration_bars(r):

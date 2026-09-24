@@ -5,7 +5,11 @@ the frozen realisation. Declarative dispatch by harmony op (A001), no if-chain.
 """
 from __future__ import annotations
 
+from annotation.vocab import voice_full
+from common.constants import FIGURATION_LEAD_SOPRANO
 from common.domain import FigurationSpec
+from common.domain_span_texture import SpanTexture
+from common.voice_layout import VoiceLayout, from_present
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
 
 
@@ -45,7 +49,7 @@ def _role_runs(specs) -> str:
     ``S x2, B x1, S x2``. The role turns ARE the swap -- and a turn shrinking (``S x2`` -> ``S x1``)
     is the piece's one structural escalation, the period halving, shown by what ran rather than by
     a nominal period, now that a turn may be split across develop runs."""
-    return _bar_runs(specs, label=lambda s: "S" if s.lead_role == "soprano" else "B")
+    return _bar_runs(specs, label=lambda s: "S" if s.lead_role == FIGURATION_LEAD_SOPRANO else "B")
 
 
 def _develop_runs(specs) -> str:
@@ -60,11 +64,16 @@ def _op_modulate(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str) -> 
 
 
 def _op_solo(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str) -> str:
-    """Which voice is TACET is now drawn per piece (#0359), so the trace states the one that
-    actually falls silent rather than the literal "bass" it used to assume. A bass-led solo
-    keeps the figure in the lower register and rests the soprano."""
+    """Which voice is TACET is drawn per piece (#0359) and planned: the trace names the voices the
+    span's texture drops (`SpanTexture.dropped_voices`, S1.0 C7), by the texture's own seats, rather
+    than working the silent voice out again. A bass-led solo rests the soprano."""
     assert specs, "a D.solo device realises at least one figuration spec; got none"
-    tacet: str = "soprano" if specs[0].lead_role == "bass" else "bass"
+    texture: SpanTexture | None = specs[0].texture
+    assert texture is not None and texture.dropped_voices, (
+        f"the D.solo span at bar {specs[0].start_bar} carries no planned drop: the texture planner marks a "
+        f"solo span's non-runner (planner.texture_plan)")
+    seated: VoiceLayout = from_present(indices=sorted(s.voice for s in texture.seats))
+    tacet: str = " and ".join(voice_full(v, seated) for v in sorted(texture.dropped_voices))
     return f"{_cell_sig(specs)}  develop={recipe.develop}  solo ({tacet} tacet)"
 
 

@@ -4,26 +4,29 @@ starts in), and which strike rule the principal's family runs -- stamped on the 
 `FigurationSpec.texture`.
 
 At N=2 the plan RECORDS what the render already does and nothing reads it: the families keep computing
-their strike rules against the frozen runner, and S1.1+ move the reads onto the plan. Two reads have moved
-already: a pedal span's holder per bar (`holder_by_bar`, S1.0 C6) is drawn HERE, by the render's own pick
+their strike rules against the frozen runner, and S1.1+ move the reads onto the plan. Three reads have
+moved already: a pedal span's holder per bar (`holder_by_bar`, S1.0 C6) is drawn HERE, by the render's own pick
 (`draw_companion`) at the span's own Locus (`span_locus`, at its phrase index among ALL the spans), and the
-render reads it, asserting the index and the start bar are its own; and a D.solo span's non-runner is marked
-`dropped_after_render` HERE (C7), off the bars the render's own rule names, and the span loop drops it. So the principal's
+render reads it, asserting the index and the start bar are its own; a D.solo span's non-runner is marked
+`dropped_after_render` HERE (C7) -- a span whose start bar the owner schedule gives to a `solo` turn, the one
+statement of which bars are solo (C21; until then a re-walk of the tiling named them a second time) -- and
+the span loop drops it; and the checker reads each span's runner (C18). So the principal's
 family is COPIED from the span's final `figure_family` -- after the contract's spin family and the V/V
 upgrade (`auto_texture_sequences`) have rewritten it -- never looked up in a preset table: the record is the
 family that renders. Its role, material and strike rule are `constants_texture.PRINCIPAL_BY_FAMILY`'s, and a
 family with no row there is refused by name (L021).
 
 Pure (A005): no RNG, no stream -- the holder pick is the VM's deterministic Dist walk by Locus index -- a
-function of the spans, the owner schedule, the scoring, the genre grain and the solo bars. The spans must
-cover exactly the owned bars, each span's `lead_role` must be its bars' owner (the same statement, planned
-once), and both are asserted -- so every owner turn has spans to state (`turn_line`).
+function of the spans, the owner schedule, the scoring and the genre grain. The spans must cover exactly
+the owned bars, each span's `lead_role` must be its bars' owner (the same statement, planned once), and every
+span's seats must be the layout's voices -- all asserted, so every owner turn has spans to state (`turn_line`)
+and no seated voice goes unplanned.
 """
 from dataclasses import replace
 
 from common import voice_layout
 from common.constants import FIGURE_FAMILY_PEDAL
-from common.constants_texture import PRINCIPAL_BY_FAMILY, SEAT_CLASS_PRINCIPAL
+from common.constants_texture import OWNER_CAUSE_SOLO, PRINCIPAL_BY_FAMILY, SEAT_CLASS_PRINCIPAL
 from common.domain import FigurationSpec, Scoring
 from common.domain_span_texture import OwnerSchedule, OwnerTurn, SpanTexture, seated_texture
 from common.voice_layout import VoiceLayout
@@ -34,11 +37,9 @@ from register.span_frame import SpanRoles, span_roles
 
 def plan_texture(
     *, figurations: list[FigurationSpec], owners: OwnerSchedule, scoring: Scoring, base_subdivision: int,
-    solo_bars: frozenset[int],
 ) -> list[FigurationSpec]:
-    """Every span of a spun-path Form with its planned texture stamped. A span whose START bar is in *solo_bars*
-    -- the bars the Form's D.solo blocks name, by the render's own rule -- has its non-runner marked
-    `dropped_after_render` (S1.0 C7); a Form with no solo device passes an empty set."""
+    """Every span of a spun-path Form with its planned texture stamped. A span whose START bar the owner
+    schedule gives to a `solo` turn has its non-runner marked `dropped_after_render` (S1.0 C7, C21)."""
     covered: list[int] = sorted(b for f in figurations for b in range(f.start_bar, f.start_bar + f.bars))
     owned: list[int] = list(range(owners.first_bar, owners.end_bar))
     assert covered == owned, (
@@ -46,18 +47,23 @@ def plan_texture(
         f"once; not so at bars {sorted(b for b in set(owned) | set(covered) if covered.count(b) != (b in owned))}")
     layout: VoiceLayout = voice_layout.from_scoring(scoring=scoring)
     indices: dict[int, int] = phrase_indices(figurations=figurations)
-    return [replace(spec, texture=span_texture(
+    stamped: list[FigurationSpec] = [replace(spec, texture=span_texture(
         spec=spec, owners=owners, layout=layout, phrase_index=indices[spec.start_bar],
-        base_subdivision=base_subdivision, dropped=spec.start_bar in solo_bars)) for spec in figurations]
+        base_subdivision=base_subdivision)) for spec in figurations]
+    unseated: list[int] = [f.start_bar for f in stamped
+                           if sorted(s.voice for s in f.texture.seats) != list(layout.present)]
+    assert not unseated, (
+        f"the spans at bars {unseated} seat voices other than the layout's {layout.present}: a texture seats "
+        f"every voice (a runner, a principal and, from S2, the secondaries), so none passes unplanned")
+    return stamped
 
 
 def span_texture(
     *, spec: FigurationSpec, owners: OwnerSchedule, layout: VoiceLayout, phrase_index: int, base_subdivision: int,
-    dropped: bool,
 ) -> SpanTexture:
     """One span's texture: the runner and the principal seated through the span's rank roles; a pedal span
-    also its holder per bar, drawn by the render's own pick at the span's phrase index (C6); a *dropped* span
-    (a D.solo span) its principal marked `dropped_after_render` (C7)."""
+    also its holder per bar, drawn by the render's own pick at the span's phrase index (C6); a span starting
+    in a `solo` owner turn its principal marked `dropped_after_render` (C7, C21)."""
     assert spec.figure_family is not None, (
         f"the span at bar {spec.start_bar} carries no figure family: every span of a spun-path Form is stamped "
         f"with one (device_isa, prelude_arch) before its texture is planned")
@@ -71,9 +77,10 @@ def span_texture(
         f"the span and the schedule must be one statement")
     roles: SpanRoles = span_roles(spec=spec, layout=layout)
     pedal: bool = family == FIGURE_FAMILY_PEDAL
+    cause: str = owners.turn_at(bar=spec.start_bar).cause
     return seated_texture(
         runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family=family,
-        cause=owners.turn_at(bar=spec.start_bar).cause, principal_dropped=dropped,
+        cause=cause, principal_dropped=cause == OWNER_CAUSE_SOLO,
         holder_by_bar=planned_holders(locus=span_locus(spec=spec, phrase_index=phrase_index,
                                                        base_subdivision=base_subdivision), bars=spec.bars)
         if pedal else (),

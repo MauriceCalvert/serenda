@@ -141,6 +141,10 @@ class CompositionModel(ABC):
     #: (M010): `brief_resolver_texture` requires the key and the law where this is set and refuses the
     #: key everywhere else, and the Form asserts the law again where it plans.
     tenure_law: str = ""
+    #: The DEVICE TABLE this Form reads (common.constants_texture.DEVICE_TABLE_REFERENCES), set with
+    #: `tenure_law`: its texture preset must name it (`brief_resolver_texture`), so a preset cannot say
+    #: one table while the Form reads another (S1.0 C21).
+    device_table: str = ""
 
     @property
     def requires_texture(self) -> bool:

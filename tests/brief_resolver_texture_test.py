@@ -10,7 +10,8 @@ contract on a spun-path Form, '' elsewhere) and the Forms that require a texture
 spun-path Forms. REJECTS (E007), each a modified genre copy resolved from `tmp_path` and matched on its
 message: a spun-path genre with no texture; one naming the OTHER contract's preset; a texture on a Form
 that takes none; a texture that is a path (`../x`, `a/b`, `a\\b`, `.`, `..`); a preset for another voice
-count. ROUND TRIP (#0506): a resolved brief's `.brief` mapping re-resolves to the same texture, its
+count; a preset naming the other Form's device table; a preset listing measured clock rows (S1.0 C21).
+ROUND TRIP (#0506): a resolved brief's `.brief` mapping re-resolves to the same texture, its
 recorded fields agreeing.
 """
 from __future__ import annotations
@@ -27,6 +28,7 @@ from brief.brief_dump import brief_mapping
 from brief.brief_recorded import assert_recorded_agree
 from brief.brief_resolver import resolve
 from common.constants_taxonomy import SHELVED_PRESETS
+from common.constants_texture import DEVICE_TABLE_REFERENCES
 from common.domain import ResolvedBrief
 from common.domain_texture_preset import TexturePreset
 from composition_model import MODELS
@@ -245,6 +247,45 @@ def check_a_preset_for_another_voice_count_is_refused(tmp_path: Path, monkeypatc
     expected: str = f"texture preset {name!r} is for {voices} voices; the genre composes {shipped.voice_count}"
     with pytest.raises(AssertionError, match=re.escape(expected)):
         _resolve(genres_dir=genres, brief={"genre": stem, "seed": _SEED})
+
+
+def _preset_twin(*, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stem: str, **changes: object) -> str:
+    """A copy of *stem*'s own preset with *changes*, beside the shipped presets, loaded (so a refusal is the
+    resolver's, not the loader's); the genre copy naming it is written into `tmp_path/genres`."""
+    shipped: ResolvedBrief = _shipped(stem)
+    textures: Path = tmp_path / "textures"
+    shutil.copytree(texture_preset_load._TEXTURES_DIR, textures)
+    raw: dict = yaml.safe_load((textures / f"{shipped.texture}.yaml").read_text(encoding="utf-8"))
+    name: str = f"{shipped.texture}_twin_fixture"
+    raw.update(name=name, **changes)
+    (textures / f"{name}.yaml").write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+    monkeypatch.setattr(texture_preset_load, "_TEXTURES_DIR", textures)
+    monkeypatch.setattr(texture_preset_load, "_CACHE", {})
+    load_texture_preset(name=name)
+    _genre_copy(genres_dir=tmp_path / "genres", stem=stem, texture=name)
+    return name
+
+
+@pytest.mark.parametrize("stem", _genres_on(spun=True))
+def check_a_preset_naming_another_forms_device_table_is_refused(
+        stem: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """S1.0 C21: the Form reads ONE device table; a preset naming the other is refused, not carried unread."""
+    table: str = MODELS[str(_genre_file(stem)["form"])].device_table
+    other: str = next(t for t in DEVICE_TABLE_REFERENCES if t != table)
+    name: str = _preset_twin(tmp_path=tmp_path, monkeypatch=monkeypatch, stem=stem, devices=other)
+    with pytest.raises(AssertionError, match=re.escape(f"texture preset {name!r} names device table {other!r}")):
+        _resolve(genres_dir=tmp_path / "genres", brief={"genre": stem, "seed": _SEED})
+
+
+def check_a_preset_listing_measured_clock_rows_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """S1.0 C21: no owner schedule reads measured rows before S2's N=3 clock, so a preset listing them (valid to
+    the loader, a floor ruling stamped) is refused rather than composed on the N=2 clock unannounced."""
+    stem: str = _genres_on(spun=True)[0]
+    law: str = load_texture_preset(name=_shipped(stem).texture).clock.law
+    name: str = _preset_twin(tmp_path=tmp_path, monkeypatch=monkeypatch, stem=stem, clock={
+        "law": law, "population": {"rows": [2.0, 4.0], "floor_exception": "fixture ruling"}})
+    with pytest.raises(AssertionError, match=re.escape(f"texture preset {name!r} lists measured clock rows")):
+        _resolve(genres_dir=tmp_path / "genres", brief={"genre": stem, "seed": _SEED})
 
 
 # --- ROUND TRIP (#0506) -----------------------------------------------------------------------------

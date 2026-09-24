@@ -4,9 +4,9 @@ A grand staff seats each voice at a HOME staff and lets it make committed excurs
 (`staff_assign`). HEAD took every home from the voice's realised median against the split. A texture preset's
 voices take theirs from the PLAN: the register frame's home for the voice (its `home[voice].centre`, not the
 script target) against the layout's split point, an exact split going to the scoring's register preference --
-the one divide `staff_excursion.staff_of_centre` draws for both. A texture genre that draws no frame -- it
-declares no register slice (prelude_arch before S1.1a) -- takes the layout's rank order, the top voice on the
-upper staff and the rest on the lower (RQ3): a plan fact read through the SEAT layout, the one planned exception
+the one divide `staff_excursion.staff_of_centre` draws for both. A texture genre that draws no frame
+(`ResolvedBrief.draws_register_frame`: it declares no register slice, prelude_arch before S1.1a) takes the
+layout's rank order, the top voice on the upper staff and the rest on the lower (RQ3): a plan fact read through the SEAT layout, the one planned exception
 to "the output decides by pitch" (voice_layout's module docstring); the excursions, stems and numbering still
 decide by the sounding register. One that declares a slice and still reaches the engraver frameless is refused,
 never read off the realised median. A genre with no texture preset, or a layout with no grand staff, keeps the
@@ -41,7 +41,7 @@ def planned_homes(*, plan: FormalPlan | None, brief: ResolvedBrief, scoring: Sco
         f"{brief.genre}: the scoring seats {layout.present} but states register preferences for "
         f"{sorted(scoring.preferences)} -- a planned home's tie needs every seated voice's")
     if frame is None:
-        assert not brief.register_slice, (
+        assert not brief.draws_register_frame, (
             f"{brief.genre} declares register slice {brief.register_slice!r} and texture {brief.texture!r}, but its "
             f"plan carries no register frame: a planned staff home reads the frame's home, never the realised "
             f"median -- the frame is drawn in formal_planner.plan")

@@ -89,7 +89,7 @@ from common.domain import (
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.device_schedule_cells import draw_cell
 from composition_model.device_schedule_vm_route import resolved_plan
-from common.constants_texture import OWNER_CAUSE_PHASE, TENURE_LAW_EVEN_SPLIT
+from common.constants_texture import DEVICE_TABLE_PHASE_BANK, OWNER_CAUSE_PHASE, TENURE_LAW_EVEN_SPLIT
 from common.constants import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_PEDAL
 from planner.texture_plan import plan_texture, turn_line
 from planner.texture_preset_load import assert_tenure_law
@@ -143,7 +143,7 @@ def _spun_span(
 
 
 def _pedal_span(
-    *, start_bar: int, bars: int, key: str, pedal_degree: int, harmony: tuple[int, ...],
+    *, start_bar: int, bars: int, key: str, pedal_degree: int, harmony: tuple[int, ...], lead_role: str,
 ) -> FigurationSpec:
     """A pedal-arrival span: the bass HOLDS *pedal_degree* (5 = the GATHER dominant pedal, 1 = the
     PEDAL tonic close) while the upper voice arpeggiates a CHANGING *harmony* tiled over it. The bass
@@ -160,7 +160,7 @@ def _pedal_span(
     return FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,
         progression=_tiled(harmony, bars), figure_family=FIGURE_FAMILY_PEDAL,
-        lead_role="soprano", pedal_degree=pedal_degree,
+        lead_role=lead_role, pedal_degree=pedal_degree,
     )
 
 
@@ -232,10 +232,10 @@ def _phase_spans(
             progression=spin[pos:pos + turn.bars], lead_role=turn.owner)))
     spans.append(("GATHER", _pedal_span(
         start_bar=gather.start, bars=gather.bars, key=home_key,
-        pedal_degree=_DOMINANT_DEGREE, harmony=_GATHER_HARMONY)))
+        pedal_degree=_DOMINANT_DEGREE, harmony=_GATHER_HARMONY, lead_role=gather.owner)))
     spans.append(("PEDAL", _pedal_span(
         start_bar=pedal.start, bars=pedal.bars, key=home_key,
-        pedal_degree=_TONIC_DEGREE, harmony=_PEDAL_HARMONY)))
+        pedal_degree=_TONIC_DEGREE, harmony=_PEDAL_HARMONY, lead_role=pedal.owner)))
     bar: int = pedal.start + pedal.bars
     assert bar == body_end + 1, (
         f"prelude arch: phases covered to bar {bar - 1}, expected {body_end}"
@@ -278,6 +278,7 @@ def _trace_turns(*, spans: list[FigurationSpec], owners: OwnerSchedule, tracer: 
 class PreludeArchModel(CompositionModel):
     name = "prelude_arch"
     tenure_law = TENURE_LAW_EVEN_SPLIT
+    device_table = DEVICE_TABLE_PHASE_BANK
 
     def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:
         # No subject: the same inert, schema-valid defaults the other non-imitative Forms
@@ -371,7 +372,7 @@ class PreludeArchModel(CompositionModel):
         owners: OwnerSchedule = _phase_owners(turns=turns)
         spans = plan_texture(figurations=stamp_peer_grammar(
             spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars,
-        ), owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision, solo_bars=frozenset())
+        ), owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision)
         _trace_turns(spans=spans, owners=owners, tracer=tracer)
         return PlanSpans(
             entries=[], episodes=[], figurations=spans, harmonic_grid=harmonic_grid,

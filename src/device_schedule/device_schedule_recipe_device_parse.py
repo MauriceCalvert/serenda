@@ -7,7 +7,7 @@ fixtures: unknown policy, unknown harmony op, bad develop mode, unknown figure i
 from __future__ import annotations
 
 from common.constants import SPUN_FIGURE_FAMILIES
-from device_schedule.device_schedule_device_isa import DEVELOP_MODES, HARMONY_OPS, POLICIES
+from device_schedule.device_schedule_device_isa import DEVELOP_MODES, HARMONY_OP_PEDAL, HARMONY_OPS, POLICIES
 from device_schedule.device_schedule_recipe_types import DeviceRecipe, HarmonyOp
 
 # The spin textures a device may name (data-authored textural contrast): the second-voice families
@@ -64,6 +64,8 @@ def _harmony(name: str, raw: object, *, source: str) -> HarmonyOp:
     op: object = raw["op"]
     assert op in HARMONY_OPS, (
         f"{source}: device {name!r} harmony op {op!r} is unknown; known: {sorted(HARMONY_OPS)}")
+    assert op != HARMONY_OP_PEDAL or (isinstance(raw.get("degree"), int) and not isinstance(raw.get("degree"), bool)), (
+        f"{source}: device {name!r} is a pedal, which holds one scale degree: give its harmony an integer `degree`")
     return HarmonyOp(op=str(op), dir=raw.get("dir"), step=raw.get("step"),
                      degree=raw.get("degree"), strength=raw.get("strength"), locus=raw.get("locus"))
 

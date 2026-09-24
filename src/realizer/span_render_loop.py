@@ -15,7 +15,7 @@ The per-span `prev` reset is not threaded here: it lives inside the spun family.
 
 **The solo drop.** A span keeps only the voices its planned texture does not mark
 `dropped_after_render` (`SpanTexture.dropped_voices`): the texture planner marks a `D.solo` span's
-non-runner, keyed on the span's START bar (`device_schedule_geometry.solo_bars`, a block being its
+non-runner, keyed on the span's START bar (a span starting in a `solo` owner turn, a block being its
 spans, so a span that merely OVERLAPS a solo bar is kept whole), and the runner carries the FIGURE
 whichever register leads (#0359). Since S1.0 C7 the loop READS the mark; it decides nothing.
 

@@ -53,7 +53,8 @@ def _plan(*, figurations: list, frame: RegisterFrame) -> SimpleNamespace:
 
 
 def _run(tracer) -> object:
-    brief = SimpleNamespace(canon=None, register_slice=_a_register_slice(), seed=1000, genre="fixture")
+    brief = SimpleNamespace(canon=None, register_slice=_a_register_slice(), seed=1000, genre="fixture",
+                            draws_register_frame=True)
     frame = draw_frame(scoring=a_scoring(), slice_name=brief.register_slice, total_bars=8, seed=brief.seed)
     return run_register_plan(plan=_plan(figurations=[], frame=frame), scoring=a_scoring(), brief=brief,
                              tracer=tracer, pair=_HIGH_REACHING)

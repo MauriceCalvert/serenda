@@ -2,8 +2,8 @@
 
 No compose: plans are hand-built (dto_builders) with the walk seats `attach_register_plan` would stamp and the
 planned textures `plan_texture` would stamp -- a span whose START bar is named marked dropped, as the planner
-marks by the same rule (S1.0 C7) -- and the named and device bar sets are handed in, as `measure` hands in
-HEAD's `solo_bars` and the proved device blocks. A plan whose marks leave the named rule is RECORDED. Falsifiers (E007): a solo or spun neighbour bar with no walk seat, a block that drops two voices, a
+marks a span starting in a `solo` owner turn (S1.0 C7, C21) -- and the named and device bar sets are handed in,
+as `measure` hands in the census's own re-walk (`named_solo_bars`) and the proved device blocks. A plan whose marks leave the named rule is RECORDED. Falsifiers (E007): a solo or spun neighbour bar with no walk seat, a block that drops two voices, a
 bar in no span and no cadence, overlapping spans, a bar that is not 1-based and a duplicate summary row are
 each REFUSED; a named or built solo bar the render does not drop is RECORDED, never asserted.
 """
@@ -41,8 +41,9 @@ def _textured(spec: FigurationSpec, *, dropped: bool) -> FigurationSpec:
     """*spec* with the texture the planner stamps: a spun span a dialogue, an unspun one a pedal (its holders)."""
     roles = span_roles(spec=spec, layout=from_scoring(scoring=a_scoring()))
     pedal = spec.spun_cell is None
-    return replace(spec, texture=seated_texture(
-        runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family="pedal" if pedal else "spun_dialogue",
+    family = "pedal" if pedal else "spun_dialogue"
+    return replace(spec, figure_family=family, texture=seated_texture(
+        runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family=family,
         cause="solo" if dropped else "spin", principal_dropped=dropped,
         holder_by_bar=("walk",) * spec.bars if pedal else (), phrase_index=0 if pedal else None,
         drawn_at_bar=spec.start_bar if pedal else None))

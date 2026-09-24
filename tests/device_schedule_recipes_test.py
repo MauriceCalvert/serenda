@@ -81,6 +81,14 @@ def check_reject_malformed_scope():
         parse_recipes(bad, source="t")
 
 
+def check_reject_a_pedal_holding_no_degree():
+    """S1.0 C21: a pedal names the degree it holds at load, never defaulted to the tonic at realise."""
+    bad = _good()
+    bad["devices"]["D.pedal"]["harmony"] = {"op": "pedal"}
+    with pytest.raises(AssertionError, match="is a pedal, which holds one scale degree"):
+        parse_recipes(bad, source="t")
+
+
 def check_reject_expands_unknown_figure():
     bad = _good()
     bad["devices"]["D.sequence.down"]["expands"] = {"F.ghost": 100}

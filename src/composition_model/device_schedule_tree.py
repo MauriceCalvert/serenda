@@ -31,7 +31,7 @@ def emit_plan_tree(
     bar_length: Fraction, tracer: Tracer,
 ) -> None:
     """Build the single indented .trace tree from the frozen plan + the render tally and hand
-    it to the tracer (S8/S13). Pure re-derivation of the walk/blocks/journey, as solo_bars."""
+    it to the tracer (S8/S13). Pure re-derivation of the walk/blocks/journey."""
     grammar = grammar_for(schedule_type=brief.schedule_type)
     total_bars = piece_total_bars(plan=plan)
     cadence_bars = {b for c in plan.cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}

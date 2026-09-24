@@ -1,9 +1,9 @@
 """The `D.solo` block's CARRIER: which register plays the unaccompanied line (finding #0359).
 
-Split out of device_schedule_model (M008), as device_schedule_geometry was. ``solo_bars`` --
-WHICH bars are solo -- stays in geometry beside the tiling it re-walks; this module owns only WHICH
-REGISTER carries them, the question geometry never asked. The owner schedule seats that register as
-the span's runner, and the texture planner marks the other voice dropped (S1.0 C7).
+Split out of device_schedule_model (M008), as device_schedule_geometry was. WHICH bars are solo
+is the owner schedule's (its `solo` turns, S1.0 C21); this module owns only WHICH REGISTER carries
+them. The owner schedule seats that register as the span's runner, and the texture planner marks the
+other voice dropped (S1.0 C7).
 
 **Why a draw at all.** The engine could not state a bass solo in any genre at any seed, because
 two independent literals agreed by accident: `device_isa._spin` seated a plain state spin

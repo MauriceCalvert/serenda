@@ -1271,7 +1271,8 @@ cadence bar still wins).
 ### 4.7 The two totals
 
 `composition_model/device_schedule_geometry.py:146 piece_total_bars(*, plan)` re-derives the total
-from `plan.figurations` plus the cadence bars and is what `solo_bars` and the tiling re-derive read.
+from `plan.figurations` plus the cadence bars and is what the tiling re-derive reads (the solo bars were
+re-derived here too until prelude_voices S1.0 C21 moved them onto the owner schedule's `solo` turns).
 Nothing today checks that it equals `plan.total_bars`. Step 2 adds that check, because with length as
 an output the two derivations must agree or one of them is wrong:
 
@@ -3223,7 +3224,7 @@ new modulus, and that has been tried three times (mod 4, then a coprimality guar
 | the four thresholds on the fabricated tension curve — `tension >= 0.7` picking the suspension type, `TENSION_DENSE_THRESHOLD = 0.65` the rhythm transform, `FRAGMENTATION_TENSION_THRESHOLD = 0.6` fragmentation, ~~`STRETTO_DEV_TENSION = 0.75` stretto~~ (RETIRED 2026-09-19 by fingerprints W2: devices are placed at a journey STATION from the per-piece exhibition ledger and the entry path reads no tension at all) | the inventory's **fourth family**. L028 does not see the comparisons, and it does not need to: the curve they read is itself `f(bar / total_bars)`, which rule c3 rejects at its construction site in `arc_planner`. Kill the curve and the four thresholds have nothing to threshold — which is why they are on this list and not declared out of scope. Until step 5, they read a curve L028 has already condemned, and that is the honest state |
 
 `figuration_spun_peer.py:99` asserts at import that `len(_PEER_SHAPE_CYCLE) == PEER_RHYTHM_CYCLE_BARS`
-because `device_isa._bass_led_bars` prefers a carrier-swap role period coprime to it. Deleting the
+because `device_schedule_owner.bass_led_bars` prefers a carrier-swap role period coprime to it. Deleting the
 cycle means deleting that coupling too, and `PEER_RHYTHM_CYCLE_BARS` with it — which is why this is
 one step and not eight.
 

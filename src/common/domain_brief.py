@@ -411,3 +411,11 @@ class ResolvedBrief:
     # across the substitution; only the drawn MATERIAL advances. 0 (the default) is the byte-identical
     # first draw; a `subject_stem` pin ignores it (a pin bypasses the pool index entirely).
     draw_offset:            int = 0
+
+    @property
+    def draws_register_frame(self) -> bool:
+        """Whether the planner draws this piece a REGISTER FRAME (formal_planner.plan, S1.0 C8): exactly when
+        the genre declares a `register_slice:` and is no canon, whose by-construction band is its own
+        (register_authority_specs.md S4.7). The rule's one statement: the planner that draws the frame, the
+        register step that scripts it and the engraver that homes staves on it all ask here (S1.0 C21)."""
+        return bool(self.register_slice) and self.canon is None

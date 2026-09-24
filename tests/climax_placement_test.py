@@ -113,9 +113,9 @@ def check_widen_grows_the_climax_forward_into_its_follower():
 
 
 def check_widen_refuses_a_key_step_or_solo_donor():
-    """A `D.modulate` follower carries a key step and a `D.solo` is re-derived from the ORIGINAL
-    tiling downstream (`solo_bars`); eating either would desynchronise the journey or the bass
-    drop, so the widen declines and returns the tiling unchanged (reject fixture)."""
+    """A `D.modulate` follower carries a key step, and a `D.solo` is kept whole (the approved behaviour,
+    kept when S1.0 C21 moved the solo bars onto the owner schedule); the widen declines either and
+    returns the tiling unchanged (reject fixture)."""
     mod = [(1, 10, "D.trade"), (11, 1, "D.modulate"), (12, 6, "D.modulate"), (18, 2, "D.close")]
     assert widen_climax_panel(blocks=mod, climax=1, liquidation=3, key_journey=[(1, "C")], target_bars=4) == mod
     solo = [(1, 10, "D.trade"), (11, 1, "D.modulate"), (12, 6, "D.solo"), (18, 2, "D.close")]

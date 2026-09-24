@@ -44,7 +44,7 @@ def check_a_develop_span_is_ONE_unbroken_run() -> None:
     the capped code split it into descend(3) then state(3); this must not, and travel is free to
     run the whole span."""
     specs = _develop_specs(start_bar=1, bars=6, key="C", cell=_CELL, progression=_WALK,
-                           develop="descend", family=_SPUN)
+                           develop="descend", family=_SPUN, role="soprano")
     assert len(specs) == 1, f"a develop span must be one unbroken run, got {len(specs)} specs"
     assert specs[0].spun_develop == "descend" and specs[0].bars == 6
     assert specs[0].progression == _WALK, "the whole planned slice runs through the one span"

@@ -19,10 +19,13 @@ import pytest
 
 from common.constants_two_voice_texture import SOLO_LOWER_VOICE_PIECE_SHARE
 from common.domain import GestureCell
+from common.domain_span_texture import of_bars
+from common.testing.dto_builders import a_scoring
 from common.voice_layout import VoiceLayout
 from device_schedule.device_schedule_device_isa import _spin, realise_device
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
 from device_schedule.device_schedule_plan_tree_op import op_line
+from planner.texture_plan import plan_texture
 from register.span_frame import span_roles
 
 _CELL = GestureCell(intervals=(2, -3), durations=(Fraction(1, 16),) * 3)
@@ -121,16 +124,35 @@ def check_an_UNKNOWN_role_is_refused() -> None:
                        progression=_WALK, owners=("tenor", "tenor"))
 
 
+def _planned(owners: tuple[str, ...]) -> tuple:
+    """The solo device's spans with the texture the planner stamps over a `solo` owner turn (S1.0 C7, C21)."""
+    specs = _spin(recipe=_solo_recipe(), start_bar=1, bars=2, key="C", cell=_CELL, progression=_WALK,
+                  owners=owners, develop_plan=None)
+    schedule = of_bars(first_bar=1, owners=list(owners), causes=["solo"] * len(owners))
+    return tuple(plan_texture(figurations=specs, owners=schedule, scoring=a_scoring(), base_subdivision=4))
+
+
 def check_the_trace_names_the_voice_that_actually_RESTS() -> None:
     """D003: the run's own explanation must state the truth. The op line said "bass tacet"
-    unconditionally; on a bass-led solo the SOPRANO is the silent one."""
+    unconditionally; on a bass-led solo the SOPRANO is the silent one. Since S1.0 C21 it names the voice
+    the span's texture drops."""
     recipe = _solo_recipe()
-    bass = _spin(recipe=recipe, start_bar=1, bars=2, key="C", cell=_CELL, progression=_WALK,
-                 owners=_BASS_SLICE, develop_plan=None)
-    sop = _spin(recipe=recipe, start_bar=1, bars=2, key="C", cell=_CELL, progression=_WALK,
-                owners=_SOPRANO_SLICE, develop_plan=None)
-    assert "soprano tacet" in op_line(recipe=recipe, specs=tuple(bass), from_key="C", to_key="C")
-    assert "bass tacet" in op_line(recipe=recipe, specs=tuple(sop), from_key="C", to_key="C")
+    bass = _planned(_BASS_SLICE)
+    sop = _planned(_SOPRANO_SLICE)
+    assert "soprano tacet" in op_line(recipe=recipe, specs=bass, from_key="C", to_key="C")
+    assert "bass tacet" in op_line(recipe=recipe, specs=sop, from_key="C", to_key="C")
+
+
+def check_a_solo_span_with_no_planned_drop_is_refused_by_the_trace() -> None:
+    """Must-reject: the trace reads the plan's drop, never works the silent voice out again."""
+    bare = tuple(_spin(recipe=_solo_recipe(), start_bar=1, bars=2, key="C", cell=_CELL, progression=_WALK,
+                       owners=_BASS_SLICE, develop_plan=None))
+    with pytest.raises(AssertionError, match="carries no planned drop"):
+        op_line(recipe=_solo_recipe(), specs=bare, from_key="C", to_key="C")
+    undropped = tuple(plan_texture(figurations=list(bare), scoring=a_scoring(), base_subdivision=4,
+                                   owners=of_bars(first_bar=1, owners=list(_BASS_SLICE), causes=["spin"] * 2)))
+    with pytest.raises(AssertionError, match="carries no planned drop"):
+        op_line(recipe=_solo_recipe(), specs=undropped, from_key="C", to_key="C")
 
 
 def check_the_drawn_share_is_a_MOVEMENT_rate_in_the_measured_band() -> None:

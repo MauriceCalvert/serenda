@@ -57,7 +57,9 @@ LAW_POPULATION_REFERENCE: dict[str, str] = {
     TENURE_LAW_PERIOD_PAIR: POPULATION_REF_DEVICE_VOCABULARY,
     TENURE_LAW_EVEN_SPLIT: POPULATION_REF_PHASE_BANK,
 }
-DEVICE_TABLE_REFERENCES: frozenset[str] = frozenset({"base_recipes", "phase_bank"})
+DEVICE_TABLE_BASE_RECIPES: str = "base_recipes"
+DEVICE_TABLE_PHASE_BANK: str = "phase_bank"
+DEVICE_TABLE_REFERENCES: frozenset[str] = frozenset({DEVICE_TABLE_BASE_RECIPES, DEVICE_TABLE_PHASE_BANK})
 HOLDER_REFERENCES: frozenset[str] = frozenset({"realize_companion_draw"})
 
 # A SEAT's part in a span (prelude_voices.md S4.3 SeatRole): its ROLE -- R the runner, C a companion

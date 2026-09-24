@@ -4,8 +4,8 @@ bars land, and the key journey that follows from them.
 Split out of device_schedule_model (M008). Every seam of the model re-derives the same
 skeleton -- `body_bars` sizes the BODY from it (the terminal ``D.close``'s bars are the close
 engine's, appended past the body: close_append), plan_spine reads the key journey off it,
-build_spans expands each block and asks which bars are solo (the texture planner marks their
-non-runners, S1.0 C7), and the trace re-walks
+build_spans expands each block (which bars are solo is the owner schedule's, S1.0 C21), and
+the trace re-walks
 it to explain the run. That re-derivation has to be DETERMINISTIC and
 identical at every seam (A005), which is exactly why it is one module and not five copies:
 the walk is seeded from the brief, the tiling is proportional to each device's
@@ -28,7 +28,7 @@ from __future__ import annotations
 import random
 from typing import Callable
 
-from common.domain import CadenceSpec, FigurationSpec, FormalPlan, ResolvedBrief
+from common.domain import CadenceSpec, FormalPlan, ResolvedBrief
 from composition_model.device_schedule_gather import (
     deploy_pre_cadence_gather,
     widen_gather_backward,
@@ -129,7 +129,7 @@ def tiled_blocks(
                   required_boundaries=required_boundaries)
     # #0207 arc: widen the pre-cadence gather so its arpeggio can state the full 4 -> #4 -> 5 apex.
     # Applied HERE, in the shared block derivation, so every seam that re-derives the tiling (spine,
-    # build_spans, solo_bars, the trace) sees the same widened blocks (a no-op off the gather).
+    # build_spans, the trace) sees the same widened blocks (a no-op off the gather).
     return widen_gather_backward(blocks=blocks, brief=brief)
 
 
@@ -169,30 +169,10 @@ def tile(*, free_bars: list[int], devices: list[str],
 
 
 def piece_total_bars(*, plan: FormalPlan) -> int:
-    """The piece's last bar (figuration spans + cadence bars) -- the shared total the tiling,
-    the solo re-derive and the trace all size to."""
-    return span_total_bars(figurations=plan.figurations, cadences=plan.cadences)
-
-
-def span_total_bars(*, figurations: list[FigurationSpec], cadences: list[CadenceSpec]) -> int:
-    """`piece_total_bars` off the plan's parts, before the FormalPlan exists (the texture planner, S1.0 C7)."""
-    cadence_bars = {b for c in cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
-    return max([f.start_bar + f.bars - 1 for f in figurations] + sorted(cadence_bars) or [0])
-
-
-def solo_bars(*, brief: ResolvedBrief, plan: FormalPlan) -> set[int]:
-    """The bars belonging to D.solo blocks (re-derived deterministically) on a finished plan: the rule the
-    texture planner marks a solo span's non-runner by (`solo_bars_of`, S1.0 C7), so the span loop leaves ONE
-    line sounding there. WHICH voice survives is not this function's question -- it is drawn per piece and
-    seated through the span's role (the planned runner, #0359); this names the bars only."""
-    return solo_bars_of(brief=brief, cadences=plan.cadences, total_bars=piece_total_bars(plan=plan))
-
-
-def solo_bars_of(*, brief: ResolvedBrief, cadences: list[CadenceSpec], total_bars: int) -> set[int]:
-    """`solo_bars` off the plan's parts: the D.solo blocks of the tiling re-walked WITHOUT the spine's seams."""
-    cadence_bars = {b for c in cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
-    blocks = tiled_blocks(brief=brief, total_bars=total_bars, cadence_bars=cadence_bars)
-    return {b for start, bars, dev in blocks if dev == "D.solo" for b in range(start, start + bars)}
+    """The piece's last bar (figuration spans + cadence bars) -- the shared total the tiling and the
+    trace size to."""
+    cadence_bars = {b for c in plan.cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
+    return max([f.start_bar + f.bars - 1 for f in plan.figurations] + sorted(cadence_bars) or [0])
 
 
 def key_journey(

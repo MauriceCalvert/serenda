@@ -330,7 +330,7 @@ FIGURE_RELIEF_AUGMENT: int = 2
 # historical default, byte-identical); "bass" runs the figure in the LOW
 # register under a slow melodic line above. The figure is always the
 # faster-attacking line and the slow line its melodic complement; the renderer
-# owns which voice INDEX each maps to and keeps voice 0 above voice 1 (L004).
+# owns which voice INDEX each maps to and keeps a lower index above a higher one (L004).
 # Normative closed set, read by the domain (spec validation), the figuration
 # renderer/checker, the figuration model and the brief resolver, so it lives
 # here per the constants law.

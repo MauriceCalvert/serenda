@@ -3,9 +3,9 @@ genre's texture PRESET, which names the law that plans it, is `common.domain_tex
 
 `SpanTexture` is one figuration span's planned texture: each seat's role, class, material and cause, the
 principal's family and the id of its strike rule (S4.3, S4.6). At N=2 it is recorded, not read -- the
-families keep computing their rules at render (S1.0 C5), and S1.1+ read the plan -- save two reads: a
-pedal span's holder per bar (S1.0 C6) and a D.solo span's dropped voices (C7). `seated_texture` is its
-one construction.
+families keep computing their rules at render (S1.0 C5), and S1.1+ read the plan -- save three reads: a
+pedal span's holder per bar (S1.0 C6), a D.solo span's dropped voices (C7) and the runner the checker
+reads (C18). `seated_texture` is its one construction.
 
 `OwnerSchedule` is the ONE statement of which register carries the running figure in every body
 bar, and why (each turn's cause), built in the planner before any span exists and read by the

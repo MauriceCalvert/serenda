@@ -3,9 +3,9 @@
 The register-role binding (finding #0072) and the per-bar base-position and
 imperfect-consonance primitives it depends on. The VM realizer (realize_span), the
 device_schedule model (handover_bars; the solo span's roles) and the register planner
-(figure_register_trajectory, register_driver_step, register_events, register_script_costs)
-resolve their voices through this frame, so voice 0 stays above voice 1 (L004) whichever
-line leads.
+(figure_register_trajectory, register_driver_step, register_events, register_script_costs),
+the texture planner and the mix's carrier timeline resolve their voices through this frame,
+so a lower voice index stays above a higher one (L004) whichever line leads.
 
 Split out of figuration_renderer for M008 (module <=80 / function <=30). That module
 was excised at T10 (ea2e17f3), so every caller imports from here directly.

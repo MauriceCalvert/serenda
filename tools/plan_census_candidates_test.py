@@ -50,8 +50,7 @@ def _planned(figs: list[FigurationSpec]) -> list[FigurationSpec]:
     """*figs* with their textures planned by production's `plan_texture`, every bar owned by its span's lead."""
     leads = [f.lead_role for f in sorted(figs, key=lambda f: f.start_bar) for _b in range(f.bars)]
     owners = of_bars(first_bar=min(f.start_bar for f in figs), owners=leads, causes=[_SPIN] * len(leads))
-    return plan_texture(figurations=figs, owners=owners, scoring=a_scoring(), base_subdivision=SUBDIVISION,
-                        solo_bars=frozenset())
+    return plan_texture(figurations=figs, owners=owners, scoring=a_scoring(), base_subdivision=SUBDIVISION)
 
 
 def _holders(figs: list[FigurationSpec]) -> list[dict]:

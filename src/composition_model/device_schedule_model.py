@@ -50,9 +50,7 @@ from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.device_schedule_geometry import (
     body_devices,
     recipes,
-    solo_bars_of,
     span_bars_of,
-    span_total_bars,
     tiled_blocks,
 )
 from composition_model.device_schedule_spine import (
@@ -67,7 +65,7 @@ from composition_model.device_schedule_tree import emit_plan_tree
 from device_schedule.device_schedule_device_isa import realise_device
 from planner.device_schedule_owner import plan_owner_schedule
 from planner.texture_preset_load import assert_tenure_law
-from common.constants_texture import TENURE_LAW_PERIOD_PAIR
+from common.constants_texture import DEVICE_TABLE_BASE_RECIPES, OWNER_CAUSE_SOLO, TENURE_LAW_PERIOD_PAIR
 from common.constants import FIGURE_FAMILY_DIALOGUE
 from planner.cadence_planner import plan_cadences
 from composition_model.device_schedule_break import plan_break
@@ -92,8 +90,9 @@ _DEVELOP_RNG_SALT: int = 0xDE7E     # the ground's develop-schedule stream (sepa
 # none. A block of this family carries the piece's drawn rising peer-density trajectory, so
 # its far point is already intensified and the climax diminution is declined there.
 _MOVING_PEER_FAMILY: str = FIGURE_FAMILY_DIALOGUE
-# The device whose block sheds a voice in seam 3b (`solo_bars`): a solo block is already a
-# density collapse, so it declines the liquidation augment (#0344).
+# The device whose block sheds a voice in seam 3b -- read by the census tools (tools/plan_census_solo); the plan
+# itself reads the owner turns' `solo` cause, so a solo block, already a density collapse, declines the
+# liquidation augment (#0344) by that cause (S1.0 C21).
 _SOLO_DEVICE: str = "D.solo"
 
 # The piece ends on the final V->I PERFECT AUTHENTIC CADENCE (operator ear 2026-07-15: the earlier
@@ -110,6 +109,7 @@ _SOLO_DEVICE: str = "D.solo"
 class DeviceScheduleModel(CompositionModel):
     name = "device_schedule"
     tenure_law = TENURE_LAW_PERIOD_PAIR
+    device_table = DEVICE_TABLE_BASE_RECIPES
 
     # --- Seam 1: resolve (inert -- no subject geometry) ----------------------------------
 
@@ -285,7 +285,7 @@ class DeviceScheduleModel(CompositionModel):
                 index=i, climax=climax, liquidation=liquidation, probe=probe,
                 peer_carries_lift=(recipe.figure_family or _MOVING_PEER_FAMILY)
                 == _MOVING_PEER_FAMILY,
-                block_drops_bass=dev == _SOLO_DEVICE)
+                block_drops_a_voice=owners.turn_at(bar=start).cause == OWNER_CAUSE_SOLO)
             # A carrier-swap GROUND draws a per-bar develop schedule so its figure VARIES across the
             # span (arpeggiates / climbs / descends) instead of pinning to one mode -- the 32-bar
             # ground was `state` for its whole length and read as "wriggles in place rather than
@@ -357,9 +357,7 @@ class DeviceScheduleModel(CompositionModel):
         figurations = stamp_spans(
             figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring, brief=brief,
             total_bars=total_bars, content_rng=content_rng, break_plan=break_plan, blocks=blocks,
-            owners=owners, solo_bars=frozenset(solo_bars_of(
-                brief=brief, cadences=cadences,
-                total_bars=span_total_bars(figurations=figurations, cadences=cadences))),
+            owners=owners,
         )
         # #0207 arc: apply the pre-cadence gather -- the chromatic 4 -> #4 -> 5 harmony over its grid
         # slots and the raised-#4 compass headroom on its span (device_schedule_gather.apply_gather).
