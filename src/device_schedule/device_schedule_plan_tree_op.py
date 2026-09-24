@@ -65,15 +65,16 @@ def _op_modulate(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str) -> 
 
 def _op_solo(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str) -> str:
     """Which voice is TACET is drawn per piece (#0359) and planned: the trace names the voices the
-    span's texture drops (`SpanTexture.dropped_voices`, S1.0 C7), by the texture's own seats, rather
-    than working the silent voice out again. A bass-led solo rests the soprano."""
+    span's texture seats T (`SpanTexture.tacet_voices`, S1.0 C7; not rendered since S1.4 B1), by the
+    texture's own seats, rather than working the silent voice out again; the span is a solo by the
+    texture's one test (`SpanTexture.runner_alone`). A bass-led solo rests the soprano."""
     assert specs, "a D.solo device realises at least one figuration spec; got none"
     texture: SpanTexture | None = specs[0].texture
-    assert texture is not None and texture.dropped_voices, (
-        f"the D.solo span at bar {specs[0].start_bar} carries no planned drop: the texture planner marks a "
-        f"solo span's non-runner (planner.texture_plan)")
+    assert texture is not None and texture.runner_alone, (
+        f"the D.solo span at bar {specs[0].start_bar} seats no voice tacet: the texture planner seats a solo "
+        f"span's non-runner T (planner.texture_plan)")
     seated: VoiceLayout = from_present(indices=sorted(s.voice for s in texture.seats))
-    tacet: str = " and ".join(voice_full(v, seated) for v in sorted(texture.dropped_voices))
+    tacet: str = " and ".join(voice_full(v, seated) for v in sorted(texture.tacet_voices))
     return f"{_cell_sig(specs)}  develop={recipe.develop}  solo ({tacet} tacet)"
 
 

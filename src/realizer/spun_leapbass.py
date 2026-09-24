@@ -118,5 +118,5 @@ def _render_spun_leapbass_span(
     """Render one toccata span: the drawn cell tiled per chord in the running voice over the
     leaping bass, every bar soprano-led (the fixed-division contract never swaps)."""
     return render_spun_span(
-        spec, scoring, bar_length, metre, harmonic_grid,
+        spec=spec, scoring=scoring, bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,
         second_voice=_leaping_bass, label="SpunLeapbass", tracer=tracer, carry=spun_carry)

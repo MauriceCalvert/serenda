@@ -42,7 +42,7 @@ _SOLO: str = "solo"
 _DIALOGUE: str = "spun_dialogue"
 _PEER_STRIKE: str = "runner_strong_onsets_and_drawn_slots"
 _SUBDIVISION: int = 4
-_DROPPED: str = "dropped_after_render"
+_REST: str = "rest"      # a D.solo span's T principal (S1.4 B1)
 
 # Each family's principal (role, material, strike rule), written by hand from prelude_voices.md S4.6.
 _ROWS: dict[str, tuple[str, str, str]] = {
@@ -154,24 +154,25 @@ def _solo_owners(*, solo_from: int) -> OwnerSchedule:
     return of_bars(first_bar=1, owners=[_S, _S, _B, _B, _B, _B, _S, _S], causes=causes)
 
 
-def check_a_span_starting_in_a_solo_turn_drops_its_non_runner() -> None:
-    """The b3-6 bass span starts in the schedule's `solo` turn: its principal (v0) is T, `dropped_after_render`,
-    its family's strike rule kept; the runner is untouched, and so is every other span (S1.0 C7, C21)."""
+def check_a_span_starting_in_a_solo_turn_rests_its_non_runner() -> None:
+    """The b3-6 bass span starts in the schedule's `solo` turn: its principal (v0) is T, `rest`, its family's
+    strike rule kept (recorded, not run); the runner is untouched, and so is every other span (S1.0 C7, C21;
+    S1.4 B1)."""
     stamped = plan_texture(figurations=_fragment(), owners=_solo_owners(solo_from=3), scoring=a_scoring(),
                            base_subdivision=_SUBDIVISION)
     assert stamped[1].texture == SpanTexture(
-        seats=(_seat(0, "T", "principal", "dropped_after_render", _SOLO), _seat(1, "R", "runner", "figure", _SOLO)),
+        seats=(_seat(0, "T", "principal", _REST, _SOLO), _seat(1, "R", "runner", "figure", _SOLO)),
         principal_family=_DIALOGUE, strike_rule=_PEER_STRIKE), stamped[1].texture
-    assert stamped[1].texture.dropped_voices == frozenset({0})
-    assert [s.texture.dropped_voices for s in (stamped[0], stamped[2])] == [frozenset(), frozenset()]
+    assert stamped[1].texture.tacet_voices == frozenset({0})
+    assert [s.texture.tacet_voices for s in (stamped[0], stamped[2])] == [frozenset(), frozenset()]
 
 
 def check_a_span_that_only_overlaps_a_solo_turn_is_kept_whole() -> None:
-    """The mark is keyed on the span's START bar (a solo block is its spans): the b3-6 span, starting in the swap
-    turn and running into a b5-6 solo turn, is not marked."""
+    """The T seat is keyed on the span's START bar (a solo block is its spans): the b3-6 span, starting in the
+    swap turn and running into a b5-6 solo turn, seats no voice T."""
     stamped = plan_texture(figurations=_fragment(), owners=_solo_owners(solo_from=5), scoring=a_scoring(),
                            base_subdivision=_SUBDIVISION)
-    assert all(s.texture.dropped_voices == frozenset() for s in stamped)
+    assert all(s.texture.tacet_voices == frozenset() for s in stamped)
 
 
 # ---- the stamped spans, stated per owner turn (turn_line) ---------------------------------------
@@ -330,7 +331,7 @@ def _turn_faults(plan: FormalPlan) -> list[str]:
     faults: list[str] = []
     for t in plan.owner_schedule.turns:
         covered = [f for f in plan.figurations if f.start_bar < t.start + t.bars and t.start < f.start_bar + f.bars]
-        expected = {_DROPPED if f.texture.dropped_voices else _ROWS[str(f.figure_family)][1] for f in covered}
+        expected = {_REST if f.texture.tacet_voices else _ROWS[str(f.figure_family)][1] for f in covered}
         line = turn_line(turn=t, spans=plan.figurations)
         if _materials_named(line) != expected:
             faults.append(f"{line!r} names {sorted(_materials_named(line))}, its spans hold {sorted(expected)}")

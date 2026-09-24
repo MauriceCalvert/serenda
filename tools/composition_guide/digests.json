@@ -1924,7 +1924,7 @@
    },
    {
     "name": "D.solo",
-    "gloss": "A single unaccompanied line: render_body leaves ONE voice sounding in the solo bars; which voice survives is drawn per piece (#0359).",
+    "gloss": "A single unaccompanied line: the texture plan seats the non-runner tacet and the render renders the runner ALONE in the solo bars; which voice runs is drawn per piece (#0359).",
     "detail": "policy: spin, harmony {op: solo}, develop state, span_bars: 6. Recovery signature: one voice absent. planner/device_schedule_owner.py's solo turns name which bars."
    },
    {
@@ -2062,7 +2062,7 @@
    },
    {
     "name": "solo (harmony op)",
-    "gloss": "Harmony op for an unaccompanied line (bass tacet); drives D.solo.",
+    "gloss": "Harmony op for an unaccompanied line (the non-runner tacet); drives D.solo.",
     "detail": "op line: 'solo (bass tacet)'."
    },
    {

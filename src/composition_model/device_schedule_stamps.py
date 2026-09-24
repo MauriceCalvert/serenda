@@ -19,8 +19,8 @@ Split out of device_schedule_model (M008). It is one function because the ORDER 
 5. the planned TEXTURE (planner.texture_plan, S1.0 C5): every span's seats, read off the FINAL
    spans (their families already rewritten by the contract and the V/V upgrade) and the owner
    schedule. It consumes no stream: the pedal holders it plans (S1.0 C6) are the VM's deterministic
-   Dist walk by Locus index. It marks each D.solo span's non-runner dropped (C7) off the owner
-   schedule's `solo` turns (C21), the one statement of which bars are solo.
+   Dist walk by Locus index. It seats each D.solo span's non-runner T (C7; `(T, rest)`, not rendered
+   since S1.4 B1) off the owner schedule's `solo` turns (C21), the one statement of which bars are solo.
 
 `prelude_arch` does NOT run this chain: it stamps the register trajectory, the peer grammar and the
 texture only (`prelude_arch.build_spans`). The hand-over, relief and seam-lift stamps would move its

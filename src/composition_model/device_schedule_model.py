@@ -90,9 +90,9 @@ _DEVELOP_RNG_SALT: int = 0xDE7E     # the ground's develop-schedule stream (sepa
 # none. A block of this family carries the piece's drawn rising peer-density trajectory, so
 # its far point is already intensified and the climax diminution is declined there.
 _MOVING_PEER_FAMILY: str = FIGURE_FAMILY_DIALOGUE
-# The device whose block sheds a voice in seam 3b -- read by the census tools (tools/plan_census_solo); the plan
-# itself reads the owner turns' `solo` cause, so a solo block, already a density collapse, declines the
-# liquidation augment (#0344) by that cause (S1.0 C21).
+# The device whose block rests a voice (its non-runner seated T, not rendered since S1.4 B1) -- read by the
+# census tools (tools/plan_census_solo); the plan itself reads the owner turns' `solo` cause, so a solo block,
+# already a density collapse, declines the liquidation augment (#0344) by that cause (S1.0 C21).
 _SOLO_DEVICE: str = "D.solo"
 
 # The piece ends on the final V->I PERFECT AUTHENTIC CADENCE (operator ear 2026-07-15: the earlier
@@ -279,13 +279,13 @@ class DeviceScheduleModel(CompositionModel):
             # (a moving-peer family carries the piece's drawn rising density trajectory): the corpus
             # states the far-point break devices as alternatives, so a piece takes one, not both.
             # The AUGMENT is declined the same way when the liquidation block is a D.solo: that
-            # block sheds a voice in seam 3b, which already IS the closing density collapse, so
-            # augmenting as well thins the same two bars twice (#0344).
+            # block rests a voice (its non-runner T, never rendered), which already IS the closing
+            # density collapse, so augmenting as well thins the same two bars twice (#0344).
             block_cell: GestureCell = transform_block_cell(
                 index=i, climax=climax, liquidation=liquidation, probe=probe,
                 peer_carries_lift=(recipe.figure_family or _MOVING_PEER_FAMILY)
                 == _MOVING_PEER_FAMILY,
-                block_drops_a_voice=owners.turn_at(bar=start).cause == OWNER_CAUSE_SOLO)
+                block_rests_a_voice=owners.turn_at(bar=start).cause == OWNER_CAUSE_SOLO)
             # A carrier-swap GROUND draws a per-bar develop schedule so its figure VARIES across the
             # span (arpeggiates / climbs / descends) instead of pinning to one mode -- the 32-bar
             # ground was `state` for its whole length and read as "wriggles in place rather than
@@ -369,15 +369,15 @@ class DeviceScheduleModel(CompositionModel):
         return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=harmonic_grid,
                          owner_schedule=owners)
 
-    # --- Seam 3b: render (shared engine; a solo keeps its FIGURE alone; emit the trace tree) ---
+    # --- Seam 3b: render (shared engine; a solo sounds its FIGURE alone; emit the trace tree) ---
 
     def render_model_body(
         self, *, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
         scoring: Scoring, bar_length: Fraction, tracer: Tracer,
     ) -> list[Note]:
-        # The shared loop renders every span (realizer.span_render_loop); a solo span keeps its
-        # FIGURE alone, the plan having marked its non-runner dropped (S1.0 C7), and the tally feeds
-        # the trace tree.
+        # The shared loop renders every span (realizer.span_render_loop); a solo span renders its
+        # FIGURE alone, the plan having seated its non-runner T (S1.0 C7; the runner-alone render,
+        # S1.4 B1, realizer.realize_spun_delegate), and the tally feeds the trace tree.
         notes, counts = render_spans(
             plan=plan, resolved=resolved_plan(brief=brief, plan=plan), scoring=scoring,
             bar_length=bar_length, metre=brief.metre, tracer=tracer,

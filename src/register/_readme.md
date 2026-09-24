@@ -13,7 +13,8 @@ so the planner reads the same rules the renderer seats by (A007), never a restat
   its planned target, the support among the octaves that clear it), `pair_seats_at` (the same aimed
   at a given support target -- the planner's derived later window, S1.0 C12), `support_target` (the
   window's planned walk seat off the lane door, C14) and `support_octave`. The
-  render seats every spun window through it; the draw-time prediction is
+  render seats every spun window whose walk sounds through it, and a D.solo's runner-alone window
+  through `figure_seat`, the pair's figure half (S1.4 B1); the draw-time prediction is
   `realizer/spun_seat.cell_seats_spans`. Moved out of the realizer at S1.0 C10.
 - `chord_window.py` — the sub-bar chord window (`bar_windows`, `ChordWindow`): the harmonic
   grain a bar is seated against, one window per bar on a bar clock, two where the half-bar clock

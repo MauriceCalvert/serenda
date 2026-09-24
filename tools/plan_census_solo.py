@@ -9,26 +9,29 @@ own independent re-walk of the tiling:
            a device's chunk and never moves its bars -- the rule the texture planner marked by from S1.0 C7 until
            C21 moved the mark onto the owner schedule's `solo` turns; kept HERE, the census's own independent
            re-walk, so `named` still cross-checks the plan against a second derivation.
-  heard    what the render drops (`realizer.span_render_loop.render_spans`): every bar of every figuration span
-           whose planned texture marks a voice `dropped_after_render` keeps its figure alone. Since C7 the plan
-           carries the mark (off the owner schedule's `solo` turns since C21), so `named` against `heard` is an
-           independent derivation against the plan. The blocks and every count read this set.
+  heard    the bars whose planned texture seats its principal T (`SpanTexture.runner_alone`, the texture's one
+           test of a solo): the render renders the runner alone there
+           (`realizer.realize_spun_delegate`, S1.4 B1; from S1.0 C7 to S1.4 it rendered the pair and dropped the
+           T voice). Since C7 the plan carries the seat (off the owner schedule's `solo` turns since C21), so
+           `named` against `heard` is an independent derivation against the plan. The blocks and every count
+           read this set.
   device   the bars of the D.solo blocks the plan was BUILT with, re-derived and proved by
            `nvoice_plan_blocks.device_blocks`. `named` and `device` are each compared with `heard`, and a
            difference is RECORDED (`negative_results`), not asserted: it is a HEAD fact, which the census
            measures. A widened climax panel that IS a D.solo grows past the bars `named` names, and the
-           render drops the walk over all of it.
+           render rests the walk over all of it.
 
 `lead_role` is the piece's drawn solo carrier (`device_schedule_solo.solo_lead_role`), one draw per piece
 whether or not its walk reached a D.solo. A block is a contiguous run of heard bars. Its dropped voice is the
-solo spans' `span_roles(...).walk_voice` (at N=2 the one voice the render removes), and `seats_inside` are
+solo spans' `span_roles(...).walk_voice` (at N=2 the one voice the render does not render), and `seats_inside` are
 that voice's DP seats, which
 `attach_register_plan` stamps into the lane door (`GaitVariant.lanes`) although nobody hears them. RE-ENTRY REACH is the one token
 this module implements for the registration's `definitions.reentry_reach` (build plan R4, `walk_seat_leap`):
 |walk seat at bar end+1 - walk seat at bar start-1|, taken only when both neighbours are spun bars whose walk
 is the dropped voice. Otherwise it is null, and the reason names the side and the cause: outside the piece, a
 cadence bar, a pedal span (device_schedule's one unspun realisation), or a spun bar walking in the other voice.
-A solo or spun neighbour bar with no walk seat stamped THROWS: it would be the spun seat's own refusal
+A solo or spun neighbour bar with no walk seat stamped THROWS: the register plan stamps one on every spun bar (a
+solo's too, until S1.4 B3), and a sounding walk without one would be the spun seat's own refusal
 (`register.support_seat.pair_seats`), never a reach of 0. The registration binds this item to `no_prior.solo`, which the CLI
 quotes and never compares.
 
@@ -79,8 +82,8 @@ def walk_seat(*, spec: FigurationSpec, bar: int, layout: VoiceLayout) -> dict[st
     assert lane is not None, (
         f"plan_census_solo: bar {bar} (span at bar {spec.start_bar}) has no walk seat stamped (no lane for v{walk} "
         f"at ({bar}, 0)). Item (iii) reads the register plan's DP walk seat (S13.7), which attach_register_plan "
-        f"stamps on every spun bar, a solo's included, and which the render's spun seat refuses to render "
-        f"without -- fix the register plan, never read a missing seat as a reach")
+        f"stamps on every spun bar, a solo's included, and without which the render's spun seat refuses to render "
+        f"a sounding walk -- fix the register plan, never read a missing seat as a reach")
     return {"bar": bar, "voice": walk, "midi": lane.target}
 
 
@@ -124,8 +127,8 @@ def solo_row(*, plan: FormalPlan, scoring: Scoring, named: AbstractSet[int],
     assert len(covering) == sum(f.bars for f in plan.figurations), "plan_census_solo: figuration spans overlap"
     assert all(f.texture is not None for f in plan.figurations), (
         "plan_census_solo: a span carries no planned texture -- every span of a spun-path Form is stamped by "
-        "planner.texture_plan, and the render's solo drop reads it")
-    heard = {bar for f in plan.figurations if f.texture is not None and f.texture.dropped_voices
+        "planner.texture_plan, and the render reads its tacet seats")
+    heard = {bar for f in plan.figurations if f.texture is not None and f.texture.runner_alone
              for bar in range(f.start_bar, f.start_bar + f.bars)}
     layout = from_scoring(scoring=scoring)
     return {"total_bars": plan.total_bars, "solo_drawn": bool(device), "solo_bars": len(heard),

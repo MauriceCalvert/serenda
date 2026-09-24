@@ -1,11 +1,11 @@
 """tools/plan_census_solo: census item (iii) -- solo blocks, the dropped voice's seats and the re-entry reach.
 
 No compose: plans are hand-built (dto_builders) with the walk seats `attach_register_plan` would stamp and the
-planned textures `plan_texture` would stamp -- a span whose START bar is named marked dropped, as the planner
-marks a span starting in a `solo` owner turn (S1.0 C7, C21) -- and the named and device bar sets are handed in,
+planned textures `plan_texture` would stamp -- a span whose START bar is named seats its principal T, as the planner
+seats a span starting in a `solo` owner turn (S1.0 C7, C21) -- and the named and device bar sets are handed in,
 as `measure` hands in the census's own re-walk (`named_solo_bars`) and the proved device blocks. A plan whose marks leave the named rule is RECORDED. Falsifiers (E007): a solo or spun neighbour bar with no walk seat, a block that drops two voices, a
 bar in no span and no cadence, overlapping spans, a bar that is not 1-based and a duplicate summary row are
-each REFUSED; a named or built solo bar the render does not drop is RECORDED, never asserted.
+each REFUSED; a named or built solo bar whose walk the render does not rest is RECORDED, never asserted.
 """
 from __future__ import annotations
 
@@ -37,21 +37,21 @@ WT = (50, 52, 55, 57, 48, 60, 62, 72, 45, 47, 0, 0)   # the walk's DP seat per b
 RUNS = ((1, 2, S, True), (3, 2, S, True), (5, 1, S, True), (6, 2, S, False), (8, 1, B, True), (9, 2, S, True))
 
 
-def _textured(spec: FigurationSpec, *, dropped: bool) -> FigurationSpec:
+def _textured(spec: FigurationSpec, *, tacet: bool) -> FigurationSpec:
     """*spec* with the texture the planner stamps: a spun span a dialogue, an unspun one a pedal (its holders)."""
     roles = span_roles(spec=spec, layout=from_scoring(scoring=a_scoring()))
     pedal = spec.spun_cell is None
     family = "pedal" if pedal else "spun_dialogue"
     return replace(spec, figure_family=family, texture=seated_texture(
         runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family=family,
-        cause="solo" if dropped else "spin", principal_dropped=dropped,
+        cause="solo" if tacet else "spin", principal_tacet=tacet,
         holder_by_bar=("walk",) * spec.bars if pedal else (), phrase_index=0 if pedal else None,
         drawn_at_bar=spec.start_bar if pedal else None))
 
 
 def _plan(runs: tuple[tuple[int, int, str, bool], ...] = RUNS, targets: tuple[int, ...] = WT,
           marked: frozenset[int] = frozenset()) -> FormalPlan:
-    """The plan, each span whose START bar is in *marked* carrying a dropped principal; *targets* are the walk's
+    """The plan, each span whose START bar is in *marked* seating its principal T; *targets* are the walk's
     seats per bar, stamped as each spun span's walk-voice first-window lanes (a 0 seat leaves the bar unlaned)."""
     spans = [a_figuration_spec(start_bar=start, bars=bars, lead_role=role, gait_variant=a_variant())
              for start, bars, role, _spun in runs]
@@ -66,7 +66,7 @@ def _plan(runs: tuple[tuple[int, int, str, bool], ...] = RUNS, targets: tuple[in
                                                                   derived=False)
     spans = [replace(f, gait_variant=replace(f.gait_variant, lanes=lanes)) for f in spans]
     return a_plan(genre="prelude", total_bars=TOTAL, entries=[], cadences=[a_cadence_spec(bar=TOTAL, bars=2)],
-                  figurations=[_textured(f, dropped=f.start_bar in marked) for f in spans])
+                  figurations=[_textured(f, tacet=f.start_bar in marked) for f in spans])
 
 
 def _row(*, named: set[int], device: set[int], seed: int = 1, plan: FormalPlan | None = None) -> dict[str, object]:
@@ -138,8 +138,8 @@ def check_overlapping_spans_are_refused() -> None:
 
 
 def check_a_plan_whose_marks_leave_the_named_rule_is_recorded() -> None:
-    """The plan marks the b3-4 span the rule does not name: the render drops what the plan marks, so bars 3-4 are
-    heard alone and recorded against the named rule -- never asserted."""
+    """The plan seats the b3-4 span's principal T where the rule names no solo: the render renders that span's
+    runner alone, so bars 3-4 are heard alone and recorded against the named rule -- never asserted."""
     row = _row(plan=_plan(marked=frozenset({3})), named=set(), device=set())
     assert (row["solo_bars"], row["named_off_render"], row["device_off_render"]) == (2, [3, 4], [3, 4])
 
@@ -151,7 +151,7 @@ def check_a_span_with_no_planned_texture_is_refused() -> None:
         _row(plan=bare, named=set(), device=set())
 
 
-def check_a_named_or_built_bar_the_render_does_not_drop_is_recorded() -> None:
+def check_a_named_or_built_bar_whose_walk_the_render_does_not_rest_is_recorded() -> None:
     widened = _row(named={9}, device={9, 10})
     assert (widened["solo_bars"], widened["named_off_render"], widened["device_off_render"]) == (2, [10], [])
     mid_span = _row(named={4}, device={3, 4})

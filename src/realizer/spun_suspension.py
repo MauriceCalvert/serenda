@@ -206,6 +206,6 @@ def _render_spun_suspension_span(
 ) -> list[Note]:
     """Render one suspension span: the cell-tiled lead over a support that leans into 4-3/7-6 aches."""
     return render_spun_span(
-        spec, scoring, bar_length, metre, harmonic_grid,
+        spec=spec, scoring=scoring, bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,
         second_voice=_suspension_support, label="SpunSuspension", tracer=tracer,
         carry=spun_carry)

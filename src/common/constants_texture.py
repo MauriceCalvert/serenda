@@ -65,7 +65,9 @@ HOLDER_REFERENCES: frozenset[str] = frozenset({"realize_companion_draw"})
 # A SEAT's part in a span (prelude_voices.md S4.3 SeatRole): its ROLE -- R the runner, C a companion
 # line, H a held voice, T tacet -- its CLASS (the runner, the principal companion, a secondary) and its
 # MATERIAL. At N=2 a span has one runner and one principal; secondaries join at S2. The material set is
-# the design's closed set (`quote` removed by Q3); `dropped_after_render` lives from S1.0 to S1.4 only.
+# the design's closed set (`quote` removed by Q3). A T seat RESTS: its material is `rest`, and no other
+# seat's is -- it is not rendered (S1.4 B1) and not scripted (B3). `dropped_after_render`, S1.0 C7's
+# render-and-drop, was retired at S1.4 B1.
 SEAT_ROLE_RUNNER: str = "R"
 SEAT_ROLE_COMPANION: str = "C"
 SEAT_ROLE_HELD: str = "H"
@@ -76,16 +78,13 @@ SEAT_CLASS_PRINCIPAL: str = "principal"
 SEAT_CLASS_SECONDARY: str = "secondary"
 SEAT_CLASSES: frozenset[str] = frozenset({SEAT_CLASS_RUNNER, SEAT_CLASS_PRINCIPAL, SEAT_CLASS_SECONDARY})
 SEAT_MATERIAL_FIGURE: str = "figure"
-# A non-runner in a D.solo span, rendered and then dropped by the span loop (S1.0 C7 to S1.4, when a
-# solo's non-runners stop being rendered at all). Its seat is role T.
-SEAT_MATERIAL_DROPPED: str = "dropped_after_render"
-# A seat that RESTS: the material a T seat takes once S1.4 B1 retires `dropped_after_render` (a D.solo
-# non-runner is then `(T, rest)`, neither rendered nor, from B3, scripted). Named at S1.4 R, whose presence
-# fixtures build the T seat in that form already.
+# A seat that RESTS, the one material of a T seat (a D.solo span's non-runner, `(T, rest)`): not rendered
+# since S1.4 B1 -- the solo renders its runner alone (realizer.realize_spun_delegate) -- and not scripted
+# from B3.
 SEAT_MATERIAL_REST: str = "rest"
 SEAT_MATERIALS: frozenset[str] = frozenset({
     SEAT_MATERIAL_FIGURE, "peer", "held", "suspension", "shadow", "leap", "pedal_holder", "line",
-    SEAT_MATERIAL_DROPPED, SEAT_MATERIAL_REST,
+    SEAT_MATERIAL_REST,
 })
 
 # The PRINCIPAL companion's row per span FAMILY (prelude_voices.md S4.6; E, C2): its role, its material and

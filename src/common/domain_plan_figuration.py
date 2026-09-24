@@ -182,10 +182,11 @@ class FigurationSpec:
     # The span's PLANNED TEXTURE (prelude_voices.md S4.3; S1.0 C5): each seat's role, class, material
     # and cause, the principal's family and its strike rule, stamped by `planner.texture_plan` on every
     # span of a spun-path Form. Recorded, not read, at N=2 -- the families keep computing their rules at
-    # render -- save a pedal span's holder per bar (C6), a D.solo span's dropped voices (C7) and the
-    # runner the checker reads (C18); `dataclasses.replace` carries it through every later stamp. Its
-    # family is the span's `figure_family`, COPIED, and the two are asserted equal (C21). None (the default) on every span of every other Form, which
-    # plans no texture; the chromatic probe's one-span pedal plan carries its own (`realize_authored`).
+    # render -- save a pedal span's holder per bar (C6), a D.solo span's tacet voices (C7; not rendered
+    # since S1.4 B1) and the runner the checker reads (C18); `dataclasses.replace` carries it through
+    # every later stamp. Its family is the span's `figure_family`, COPIED, and the two are asserted
+    # equal (C21). None (the default) on every span of every other Form, which plans no texture; the
+    # chromatic probe's one-span pedal plan carries its own (`realize_authored`).
     texture:      "SpanTexture | None" = None
     # `pedal_walk_bars` and `pedal_scale_bars` stood here: the pedal idiom's per-bar drone/walk and
     # scale-surface bar sets. No producer or reader was left (the pedal-surface planner and the gait

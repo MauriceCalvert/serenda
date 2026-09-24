@@ -7,9 +7,10 @@ each device binds to ONE policy that decides how its figures tile its span.
            the device's ``develop`` (state/descend/ascend) and, for a trade, its carrier swap
            are the only differences. modulate is a spin whose key journey steps a fifth here
            (stamped upstream by the key journey); solo is a spin whose ACCOMPANIMENT is
-           dropped at render (realizer.span_render_loop), leaving the figure alone on the
-           register the planner drew for it (#0359 -- usually the soprano, a fifth of pieces
-           the bass). sequence.down descends (rosalia), sequence.up ASCENDS (the mirror).
+           tacet -- seated T by the texture plan and never rendered (realizer.realize_spun_delegate,
+           S1.4 B1) -- leaving the figure alone on the register the planner drew for it (#0359 --
+           usually the soprano, a fifth of pieces the bass). sequence.down descends (rosalia),
+           sequence.up ASCENDS (the mirror).
   pedal -- the arpeggio figure over a held pedal ``degree``, routed to the VM's pedal-GATHER span
            (realizer.realize_plan; the figuration_pedal renderer this line named was excised at T10).
 

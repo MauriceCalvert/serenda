@@ -42,7 +42,7 @@ NARROW = {0: a_instrument(name="rh", sounding_low=53, sounding_high=89),
 
 def _spec(*, register_targets: tuple[int, ...], walk_seats: tuple[int, ...] = (), lead_role: str = "soprano",
           solo: bool = False, later: dict[tuple[int, int], int] | None = None):
-    """A one-bar held-support span with its planned texture, its principal marked dropped on a D.solo span; the walk
+    """A one-bar held-support span with its planned texture, its principal seated T on a D.solo span; the walk
     seats are stamped as first-window lanes of its walk voice (a 0 seat leaves the bar unlaned), and *later* as a
     split bar's derived later-window lanes, (bar, w) -> seat, as `register_lanes` stamps them."""
     spec = replace(a_figuration_spec(start_bar=1, bars=1, lead_role=lead_role,
@@ -56,7 +56,7 @@ def _spec(*, register_targets: tuple[int, ...], walk_seats: tuple[int, ...] = ()
     spec = replace(spec, gait_variant=replace(spec.gait_variant, lanes=lanes))
     return replace(spec, texture=seated_texture(
         runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family="spun_gesture",
-        cause="solo" if solo else "spin", principal_dropped=solo))
+        cause="solo" if solo else "spin", principal_tacet=solo))
 
 
 def _read(spec, *, genre: str = "prelude", seed: int = 1, grid=None, scoring=None, model=None,
@@ -210,7 +210,8 @@ def check_a_refused_plan_or_a_plan_without_spun_spans_has_no_rows() -> None:
 
 
 def check_a_solo_span_is_flagged_by_its_planned_mark() -> None:
-    """The render drops what the span's texture marks (S1.0 C7), so that mark is the flag, on any Form."""
+    """The render renders the runner alone where the span's texture seats its principal T (S1.0 C7; S1.4 B1:
+    `SpanTexture.runner_alone`), so that T seat is the flag, on any Form."""
     assert _one(_read(_spec(register_targets=(72,), walk_seats=(48,), solo=True)))["solo"] is True
     assert _one(_read(_spec(register_targets=(72,), walk_seats=(48,))))["solo"] is False
 

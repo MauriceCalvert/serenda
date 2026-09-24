@@ -54,7 +54,7 @@ from realizer.spun_request import (
 )
 from register.seat_window import cell_reach
 from register.skeleton import PosMidi
-from register.support_seat import pair_seats
+from register.support_seat import figure_seat, pair_seats
 from realizer.spun_support import spin_bar_support
 from theory.chord_spelling import quality_tone_pcs
 from tracer import NULL_TRACER, Tracer
@@ -73,17 +73,17 @@ class _SpanFrame:
     sup_inst: Instrument
     metre: tuple[int, int]
     opens_on_root: bool
-    second_voice: SecondVoice
+    second_voice: SecondVoice | None     # None: the walk voice is TACET (a D.solo, S1.4 B1) -- the runner alone
 
 
 def render_spun_span(
+    *,
     spec: FigurationSpec,
     scoring: Scoring,
     bar_length: Fraction,
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
-    *,
-    second_voice: SecondVoice,
+    second_voice: SecondVoice | None,
     label: str,
     tracer: Tracer = NULL_TRACER,
     carry: SpunCarry = EMPTY_SPUN_CARRY,
@@ -111,7 +111,16 @@ def render_spun_span(
     did -- and two where the half-bar clock changes chord at the half (prelude_break_plan.md S5.3
     B3). Each window seats its own chord and calls the second voice on it; a statement that opens in a
     window opens on its chord, and the tail of one that began in an earlier window is re-fitted onto
-    it strand by strand (`spun_bar`, the B3 refit), never the first chord run on."""
+    it strand by strand (`spun_bar`, the B3 refit), never the first chord run on.
+
+    ``second_voice`` is REQUIRED, and None is a decision, not a default (L031): the span's walk voice is
+    TACET -- a D.solo's non-runner, seated T by the texture plan (S1.4 B1; `realize_spun_delegate` decides
+    it). The runner is then seated and spun ALONE: `_seat` takes the figure half of the pair seat
+    (`figure_seat`) without reading a lane, and `_spin_window` builds no second voice. The figure reads
+    nothing of the second voice, so its RAW notes are the paired render's runner; the empty walk line is
+    inert in the joint spelling (`spell_lines` reads notes only), which therefore spells the runner as the
+    pair did wherever the pair's second voice sounded no natural of a raised pitch class
+    (`realize_spun_delegate` says where that holds)."""
     assert spec.spun_cell is not None, (
         f"{label} span carries no cell -- the planner must draw the mined gesture and "
         "carry it on the FigurationSpec (A005); an empty cell means the executor ran "
@@ -151,7 +160,8 @@ def render_spun_span(
     tracer.trace_decision(
         f"L2s {label} bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} in "
         f"{spec.from_key}: cell {spec.spun_cell.intervals} ({spec.lead_role}-led figure "
-        f"v{roles.fig_voice} over v{roles.walk_voice})"
+        f"v{roles.fig_voice} " + (f"alone (v{roles.walk_voice} tacet))" if second_voice is None
+                                  else f"over v{roles.walk_voice})")
     )
     notes: list[Note] = spell_and_emit(raw=raw, harmonic_grid=harmonic_grid)
     assert_in_range(
@@ -164,11 +174,12 @@ def render_spun_span(
 def _spin_window(
     *, frame: _SpanFrame, bar: int, bar_length: Fraction, w: int,
     windows: tuple[ChordWindow, ...], prev_sup_pos: "int | None", seam: SpunCarry,
-) -> tuple[list[RawNote], list[RawNote], int]:
+) -> tuple[list[RawNote], list[RawNote], int | None]:
     """Chord window *w* of the bar: seat its chord, spin the figure over it, and call the second voice on it.
     A whole-bar window takes the bar-clock path exactly (the figure's ``window`` is then None). The
     bar's EARLIER windows go to the figure with their seats, where a statement crossing into this one
-    began (the B3 refit)."""
+    began (the B3 refit). A span with no second voice (its walk TACET, S1.4 B1) returns the figure
+    alone, right after it is spun, and the support position stays unthreaded."""
     window: ChordWindow = windows[w]
     spec, roles, slot = frame.spec, frame.roles, window.slot
     bar_start: Fraction = (bar - 1) * bar_length
@@ -184,6 +195,8 @@ def _spin_window(
         earlier=tuple((win, _seat(frame=frame, bar=bar, slot=win.slot, w=i)[0])
                       for i, win in enumerate(windows) if win.win_end <= window.win_start),
     )
+    if frame.second_voice is None:
+        return fig_notes, [], prev_sup_pos
     # The support seats against the figure's PLANNED register, which is now the register that
     # actually sounds -- nothing re-octaves the bar after the fact -- so its imperfect-consonance/
     # parallel checks are against the emitted notes (L004). The applied-dominant leading-tone
@@ -209,9 +222,13 @@ def _spin_window(
     return fig_notes, sup_notes, sup_pos
 
 
-def _seat(*, frame: _SpanFrame, bar: int, slot: HarmonicSlot, w: int) -> tuple[int, int]:
+def _seat(*, frame: _SpanFrame, bar: int, slot: HarmonicSlot, w: int) -> tuple[int, int | None]:
     """The (figure, support) diatonic seats of *slot*'s chord, chord window *w* of *bar*
-    (`register.support_seat.pair_seats`)."""
+    (`register.support_seat.pair_seats`). With no second voice (the walk TACET, S1.4 B1) the figure's
+    seat alone -- `figure_seat`, the pair seat's figure half -- and no support: no lane is read."""
+    if frame.second_voice is None:
+        return figure_seat(slot=slot, spec=frame.spec, bar=bar, roles=frame.roles, frame_key=frame.spec.from_key,
+                           fig_inst=frame.fig_inst, up=frame.up, down=frame.down), None
     return pair_seats(
         slot=slot, spec=frame.spec, bar=bar, w=w, roles=frame.roles, frame_key=frame.spec.from_key,
         fig_inst=frame.fig_inst, sup_inst=frame.sup_inst, up=frame.up, down=frame.down,
@@ -242,6 +259,6 @@ def _render_spun_gesture_span(
     strong-beat support, carrier-swapped by ``spec.lead_role`` (the shipped prelude_arch
     texture; byte-unchanged)."""
     return render_spun_span(
-        spec, scoring, bar_length, metre, harmonic_grid,
+        spec=spec, scoring=scoring, bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,
         second_voice=_strong_beat_support, label="SpunGesture", tracer=tracer,
         carry=spun_carry)

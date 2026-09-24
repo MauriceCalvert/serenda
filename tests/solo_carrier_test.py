@@ -4,9 +4,9 @@ Two literals used to agree by accident. The device ISA hardcoded `role="soprano"
 state spin, and render seam 3b hardcoded `n.voice == 0`; because every solo span was therefore
 soprano-led, keeping voice 0 happened to keep the FIGURE. Change one without the other and the
 solo keeps the WALK instead -- an unaccompanied accompaniment. These check the pair moves
-together: the ISA seats the figure on the drawn register, and the solo keeps the span's runner
-(the texture planner marks the other voice dropped from the span's roles, S1.0 C7) rather than a
-constant voice.
+together: the ISA seats the figure on the drawn register, and the solo sounds the span's runner
+(the texture planner seats the other voice T from the span's roles, S1.0 C7, and the render renders the
+runner alone, S1.4 B1) rather than a constant voice.
 
 The drawn register now reaches the ISA as the device's slice of the planner's owner schedule
 (planner.device_schedule_owner, prelude_voices.md S4.4), one lead role per bar. The ISA computes
@@ -135,7 +135,7 @@ def _planned(owners: tuple[str, ...]) -> tuple:
 def check_the_trace_names_the_voice_that_actually_RESTS() -> None:
     """D003: the run's own explanation must state the truth. The op line said "bass tacet"
     unconditionally; on a bass-led solo the SOPRANO is the silent one. Since S1.0 C21 it names the voice
-    the span's texture drops."""
+    the span's texture seats T."""
     recipe = _solo_recipe()
     bass = _planned(_BASS_SLICE)
     sop = _planned(_SOPRANO_SLICE)
@@ -143,16 +143,16 @@ def check_the_trace_names_the_voice_that_actually_RESTS() -> None:
     assert "bass tacet" in op_line(recipe=recipe, specs=sop, from_key="C", to_key="C")
 
 
-def check_a_solo_span_with_no_planned_drop_is_refused_by_the_trace() -> None:
-    """Must-reject: the trace reads the plan's drop, never works the silent voice out again."""
+def check_a_solo_span_with_no_planned_tacet_seat_is_refused_by_the_trace() -> None:
+    """Must-reject: the trace reads the plan's T seat, never works the silent voice out again."""
     bare = tuple(_spin(recipe=_solo_recipe(), start_bar=1, bars=2, key="C", cell=_CELL, progression=_WALK,
                        owners=_BASS_SLICE, develop_plan=None))
-    with pytest.raises(AssertionError, match="carries no planned drop"):
+    with pytest.raises(AssertionError, match="seats no voice tacet"):
         op_line(recipe=_solo_recipe(), specs=bare, from_key="C", to_key="C")
-    undropped = tuple(plan_texture(figurations=list(bare), scoring=a_scoring(), base_subdivision=4,
-                                   owners=of_bars(first_bar=1, owners=list(_BASS_SLICE), causes=["spin"] * 2)))
-    with pytest.raises(AssertionError, match="carries no planned drop"):
-        op_line(recipe=_solo_recipe(), specs=undropped, from_key="C", to_key="C")
+    sounding = tuple(plan_texture(figurations=list(bare), scoring=a_scoring(), base_subdivision=4,
+                                  owners=of_bars(first_bar=1, owners=list(_BASS_SLICE), causes=["spin"] * 2)))
+    with pytest.raises(AssertionError, match="seats no voice tacet"):
+        op_line(recipe=_solo_recipe(), specs=sounding, from_key="C", to_key="C")
 
 
 def check_the_drawn_share_is_a_MOVEMENT_rate_in_the_measured_band() -> None:

@@ -3,9 +3,10 @@
 per plan and per scripted window, before any src reads it (prelude_voices.md sec 10 S1.4; the S1.4 build plan's
 commit R).
 
-THE T BARS (`tacet_bars`): bar -> T voice, read off each span's planned texture (its seats with role T; at N=2 the
-one principal, which is the span's walk), asserted to be the bars of the owner schedule's `solo` turns -- the one
-statement of which bars are solo (S1.0 C21). A BLOCK is a maximal run of T bars resting one voice.
+THE T BARS (`tacet_bars`): bar -> T voice, read off each span's planned texture (`SpanTexture.tacet_voices`, its seats
+with role T; at N=2 the one principal, which is the span's walk), asserted to be the bars of the owner schedule's
+`solo` turns -- the one statement of which bars are solo (S1.0 C21). A BLOCK is a maximal run of T bars resting one
+voice.
 
 ONE CHAIN, THREE SOLVES (`solves`). HEAD's own `build_dp_spans` over the plan `nvoice_plan_read.plan_read` built,
 and two chains that differ from it only at the T bars:
@@ -67,7 +68,7 @@ import planner.register_driver_step as step
 from cadence.cadence_line_sources import row_source
 from close.close_append import _final
 from common import voice_layout
-from common.constants_texture import OWNER_CAUSE_SOLO, SEAT_ROLE_TACET
+from common.constants_texture import OWNER_CAUSE_SOLO
 from common.domain import CadenceSpec, FigurationSpec, FormalPlan
 from common.domain_register import BarWindow, RegisterEvent, RegisterScript, event_bar
 from nvoice_plan_read import DONE, PlanRead
@@ -121,11 +122,11 @@ class Solves:
 # -- the T bars ------------------------------------------------------------------------------------------------------
 
 def tacet_voices(*, spec: FigurationSpec) -> tuple[int, ...]:
-    """The voices *spec*'s planned texture seats T."""
+    """The voices *spec*'s planned texture seats T, ascending -- the texture's own `tacet_voices`, never restated."""
     assert spec.texture is not None, (
         f"S1.4 reporter: the span at bar {spec.start_bar} carries no planned texture -- every span of a spun-path "
         f"Form is stamped by planner.texture_plan (L021)")
-    return tuple(seat.voice for seat in spec.texture.seats if seat.role == SEAT_ROLE_TACET)
+    return tuple(sorted(spec.texture.tacet_voices))
 
 
 def tacet_bars(*, plan: FormalPlan) -> dict[int, int]:
@@ -391,7 +392,7 @@ def final_floor_walk(*, plan: FormalPlan) -> bool | None:
 
 def _sounding(*, spec: FigurationSpec) -> set[int]:
     assert spec.texture is not None, f"S1.4 reporter: the span at bar {spec.start_bar} carries no planned texture"
-    return {seat.voice for seat in spec.texture.seats if seat.role != SEAT_ROLE_TACET}
+    return {seat.voice for seat in spec.texture.seats} - spec.texture.tacet_voices
 
 
 def tacet_to_sounding(*, figurations: Sequence[FigurationSpec]) -> list[dict[str, object]]:

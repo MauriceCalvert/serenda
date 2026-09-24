@@ -1,8 +1,9 @@
 """Where a spun chord window's two lines SIT: the figure root near its planned register target and
 the support root among the octaves that CLEAR it, seated as a PAIR (#0264).
 
-The one seat rule, shared (A007): the renderer seats every chord window through ``pair_seats``
-(``realizer.spun_gesture._seat``), and the census tools read the SAME function rather than a
+The one seat rule, shared (A007): the renderer seats every chord window whose walk SOUNDS through ``pair_seats``
+(``realizer.spun_gesture._seat``; a window whose walk is TACET, a D.solo's since S1.4 B1, seats its figure alone
+through ``figure_seat``, the pair's figure half), and the census tools read the SAME function rather than a
 restatement of it, as the planner's register script is to (S1.0 C12). That is why it moved out of
 ``realizer.spun_seat`` (prelude_voices.md S10, S1.0 C10): a plan-side reader may not import the
 realizer. Its non-throwing twin, the draw-time prediction, is
@@ -114,7 +115,17 @@ def figure_seat(*, slot: HarmonicSlot, spec: FigurationSpec, bar: int, roles: Sp
                 fig_inst: Instrument, up: int, down: int) -> int:
     """The figure root's seat (a diatonic position in *frame_key*) for the window's chord: the octave nearest the
     planner's per-bar target (`fig_register_target`) whose cell fits the figure's seat window -- EXACT where a
-    trajectory is stamped (L025: the planner owns the figure's octave)."""
+    trajectory is stamped (L025: the planner owns the figure's octave). The figure half of `pair_seats`, and on
+    its own the seat of a runner-alone window (a D.solo's walk TACET, S1.4 B1) and of the plan's A1 runner roots
+    (`planner.register_principal_clearance.runner_roots`)."""
+    assert spec.spun_develop is None or (
+        spec.gait_variant is not None and spec.gait_variant.register_targets), (
+        f"span at bar {spec.start_bar} sets spun_develop={spec.spun_develop!r} but carries no "
+        f"register trajectory. The develop opening lift is planned now "
+        f"(planner.figure_register_trajectory._DEVELOP_HOME_LIFT), not added in the seat, so a "
+        f"develop span without a trajectory would open at the plain target and march from the "
+        f"wrong end. Stamp plan_figure_register on every span in the model's build_spans."
+    )
     max_offset, seat_low, seat_high = fig_seat_window(fig_inst=fig_inst, up=up, down=down)
     return voice_base_pos(
         slot=slot, frame_key=frame_key, target_midi=fig_register_target(spec=spec, roles=roles, bar=bar),
@@ -176,8 +187,9 @@ def support_target(*, spec: FigurationSpec, roles: SpanRoles, bar: int, w: int) 
     derived for it (S1.0 C12), on which `support_octave` is idempotent -- so the pick is the one the plan
     derived.
 
-    There is ONE path (prelude_voices.md S10 S1.1a): every spun span is seated off the plan, so a span
-    carrying no gait variant or no lane door, and a door without this window's lane, are refused. The
+    There is ONE path (prelude_voices.md S10 S1.1a): every SOUNDING walk window of a spun span is seated off
+    the plan (a TACET walk, a D.solo's, is not seated at all since S1.4 B1 -- `realizer.spun_gesture._seat`),
+    so a span carrying no gait variant or no lane door, and a door without this window's lane, are refused. The
     plan-less target -- the role target plus the bass-led lift, read where no lanes were stamped -- was
     prelude_arch's until S1.1a and is deleted; a genre reaching here without lanes declares no
     `register_slice:`, and the fix is the genre file, never a default target here."""
@@ -191,7 +203,7 @@ def support_target(*, spec: FigurationSpec, roles: SpanRoles, bar: int, w: int) 
     lane = gv.lanes.get(roles.walk_voice, {}).get((bar, w))
     assert lane is not None, (
         f"bar {bar} window {w}: the register plan gave this spun window's walk voice v{roles.walk_voice} no "
-        f"lane (no walk seat). A rendered spun window must be covered by the walk DP -- fix "
+        f"lane (no walk seat). A sounding spun walk window must be covered by the walk DP -- fix "
         f"attach_register_plan / build_dp_spans / register_lanes, never seat at 0 (Chaz S2 review).")
     return lane.target
 
@@ -204,14 +216,6 @@ def pair_seats_at(
     the one seat arithmetic, for a caller that states the target itself: the planner deriving a split
     bar's later-window seat from the bar's own walk seat before any lane is stamped
     (`planner.register_later_windows`, prelude_voices.md S10 C12)."""
-    assert spec.spun_develop is None or (
-        spec.gait_variant is not None and spec.gait_variant.register_targets), (
-        f"span at bar {spec.start_bar} sets spun_develop={spec.spun_develop!r} but carries no "
-        f"register trajectory. The develop opening lift is planned now "
-        f"(planner.figure_register_trajectory._DEVELOP_HOME_LIFT), not added in the seat, so a "
-        f"develop span without a trajectory would open at the plain target and march from the "
-        f"wrong end. Stamp plan_figure_register on every span in the model's build_spans."
-    )
     fig_base: int = figure_seat(slot=slot, spec=spec, bar=bar, roles=roles, frame_key=frame_key,
                                 fig_inst=fig_inst, up=up, down=down)
     sup_octave: int = support_octave(

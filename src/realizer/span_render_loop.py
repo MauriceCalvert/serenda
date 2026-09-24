@@ -9,15 +9,16 @@ it had been two copies of one loop. That state is:
   empty after a spun span (the spun family renders the whole span itself);
 - the SPUN carry (`spun_carry.SpunCarry`): the previous span's closing notes per voice, so a
   spun span's opening bar is parallel-vetoed against what actually sounded (finding 0177). It is
-  taken AFTER the solo drop, so it carries the surface the checker reads.
+  taken from the notes the span RENDERED, which are the surface the checker reads.
 
 The per-span `prev` reset is not threaded here: it lives inside the spun family.
 
-**The solo drop.** A span keeps only the voices its planned texture does not mark
-`dropped_after_render` (`SpanTexture.dropped_voices`): the texture planner marks a `D.solo` span's
-non-runner, keyed on the span's START bar (a span starting in a `solo` owner turn, a block being its
-spans, so a span that merely OVERLAPS a solo bar is kept whole), and the runner carries the FIGURE
-whichever register leads (#0359). Since S1.0 C7 the loop READS the mark; it decides nothing.
+**Solo presence.** A T seat is never rendered (prelude_voices.md S10 S1.4 B1): the texture planner seats a
+`D.solo` span's non-runner T (`SpanTexture.tacet_voices`), keyed on the span's START bar (a span starting in a
+`solo` owner turn, a block being its spans, so a span that merely OVERLAPS a solo bar sounds whole), and the
+render renders such a span's runner alone (`realizer.realize_spun_delegate`), the runner carrying the FIGURE
+whichever register leads (#0359). The loop ASSERTS that no rendered note lies in a tacet voice; it drops
+nothing. (From S1.0 C7 to S1.4 the family rendered the pair and this loop dropped the marked voice.)
 
 Nothing here draws (A005): the loop is a pure function of the plan it is handed. The model keeps
 what is its own -- the trace tree built from the counts returned here.
@@ -48,8 +49,8 @@ def render_spans(
     metre: tuple[int, int], tracer: Tracer,
 ) -> tuple[list[Note], dict[int, tuple[int, ...]]]:
     """Render every figuration span of *plan* in bar order; return the notes and, per span start
-    bar, the per-voice note counts of what survived the solo drop (the voices each span's planned
-    texture marks `dropped_after_render`).
+    bar, the per-voice note counts of what it rendered -- nothing in the voices its planned texture
+    seats T (`tacet_voices`, asserted: a solo renders its runner alone).
 
     Every span must be VM-eligible: `vm_figure_bars` claims the pedal family and the spun
     families, and a span outside them has no `SpanRecipe` and is REFUSED here -- never a silent
@@ -67,13 +68,16 @@ def render_spans(
             f"a CadenceSpec, not a FigurationSpec, so it never reaches here).")
         assert fg.texture is not None, (
             f"the span at bar {fg.start_bar} carries no planned texture: every span of a spun-path Form "
-            f"is stamped by planner.texture_plan, and the solo drop reads it")
+            f"is stamped by planner.texture_plan, and the render reads its tacet seats")
         span_notes, carry = realize_span(
             spec=fg, resolved=resolved, scoring=scoring, bar_length=bar_length, metre=metre,
             harmonic_grid=plan.harmonic_grid, carry=carry, spun_carry=spun, tracer=tracer,
         )
-        dropped: frozenset[int] = fg.texture.dropped_voices
-        span_notes = [n for n in span_notes if n.voice not in dropped]
+        assert not {n.voice for n in span_notes} & fg.texture.tacet_voices, (
+            f"the span at bar {fg.start_bar} rendered notes in voices "
+            f"{sorted({n.voice for n in span_notes} & fg.texture.tacet_voices)} its texture seats T: a T seat is never "
+            f"rendered -- a solo renders its runner alone (realizer.realize_spun_delegate), never render-and-drop "
+            f"(prelude_voices.md S10 S1.4)")
         spun = next_spun_carry(notes=span_notes, spec=fg)
         notes.extend(span_notes)
         counts[fg.start_bar] = voice_counts(notes=span_notes, voice_count=plan.voice_count)

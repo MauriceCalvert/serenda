@@ -2,8 +2,8 @@
 
 Split out of device_schedule_model (M008), as device_schedule_geometry was. WHICH bars are solo
 is the owner schedule's (its `solo` turns, S1.0 C21); this module owns only WHICH REGISTER carries
-them. The owner schedule seats that register as the span's runner, and the texture planner marks the
-other voice dropped (S1.0 C7).
+them. The owner schedule seats that register as the span's runner, and the texture planner seats the
+other voice T (S1.0 C7), which the render does not render (S1.4 B1: the runner alone).
 
 **Why a draw at all.** The engine could not state a bass solo in any genre at any seed, because
 two independent literals agreed by accident: `device_isa._spin` seated a plain state spin

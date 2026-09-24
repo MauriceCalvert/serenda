@@ -212,6 +212,6 @@ def _render_spun_parallel_span(
     here (a 6th below the root is the third, never a doubled root), so the override is safe for this
     family alone."""
     return render_spun_span(
-        spec, scoring, bar_length, metre, harmonic_grid,
+        spec=spec, scoring=scoring, bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,
         second_voice=_parallel_shadow, label="SpunParallel", tracer=tracer,
         carry=spun_carry, opens_on_root=True)

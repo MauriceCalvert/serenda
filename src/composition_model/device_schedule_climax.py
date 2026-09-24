@@ -23,7 +23,7 @@ from planner.climax_placement import climax_block, liquidation_block, widen_clim
 
 def transform_block_cell(
     *, index: int, climax: "int | None", liquidation: "int | None", probe: GestureCell,
-    peer_carries_lift: bool, block_drops_a_voice: bool = False,
+    peer_carries_lift: bool, block_rests_a_voice: bool = False,
 ) -> GestureCell:
     """The cell a block spins: the DIMINISHED probe at the climax panel (the density wave), the
     AUGMENTED probe at the terminal liquidation (the closing density ritard), and the plain probe
@@ -49,16 +49,16 @@ def transform_block_cell(
     the currency halving is conditional.
 
     **The AUGMENTATION is declined by the same rule, for the ritard** (#0344). `liquidation_block`
-    is always the LAST walked block, and the walk may put `D.solo` there -- a block that drops the
-    bass entirely in render_body. The mined contract the augment serves is a DENSITY collapse of
-    2-5x into the close, and a solo block already delivers one by going from two sounding voices to
-    one. Stacking the augment on top collapses it twice: `prelude Bb/22` fell from six eighths a bar
-    to three bare crotchets with no bass under them, which the operator's ear rejected as
-    "completely out of place". The solo keeps the running figure and states the ritard by its own
-    tacet, so the contract is honoured once rather than twice -- exactly the alternatives-not-a-stack
-    reasoning above, applied to the other end of the arch."""
+    is always the LAST walked block, and the walk may put `D.solo` there -- a block whose non-runner
+    (the bass, on a soprano-led solo) is seated T and never rendered (S1.4 B1). The mined contract the
+    augment serves is a DENSITY collapse of 2-5x into the close, and a solo block already delivers one
+    by going from two sounding voices to one. Stacking the augment on top collapses it twice: `prelude
+    Bb/22` fell from six eighths a bar to three bare crotchets with no bass under them, which the
+    operator's ear rejected as "completely out of place". The solo keeps the running figure and states
+    the ritard by its own tacet, so the contract is honoured once rather than twice -- exactly the
+    alternatives-not-a-stack reasoning above, applied to the other end of the arch."""
     if index == liquidation:
-        return probe if block_drops_a_voice else augment_cell(cell=probe)
+        return probe if block_rests_a_voice else augment_cell(cell=probe)
     if index == climax and not peer_carries_lift:
         return diminish_cell(cell=probe)
     return probe

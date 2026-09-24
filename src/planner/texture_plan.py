@@ -7,10 +7,11 @@ At N=2 the plan RECORDS what the render already does and nothing reads it: the f
 their strike rules against the frozen runner, and S1.1+ move the reads onto the plan. Three reads have
 moved already: a pedal span's holder per bar (`holder_by_bar`, S1.0 C6) is drawn HERE, by the render's own pick
 (`draw_companion`) at the span's own Locus (`span_locus`, at its phrase index among ALL the spans), and the
-render reads it, asserting the index and the start bar are its own; a D.solo span's non-runner is marked
-`dropped_after_render` HERE (C7) -- a span whose start bar the owner schedule gives to a `solo` turn, the one
-statement of which bars are solo (C21; until then a re-walk of the tiling named them a second time) -- and
-the span loop drops it; and the checker reads each span's runner (C18). So the principal's
+render reads it, asserting the index and the start bar are its own; a D.solo span's non-runner is seated
+TACET HERE (C7; `(T, rest)` since S1.4 B1) -- a span whose start bar the owner schedule gives to a `solo` turn,
+the one statement of which bars are solo (C21; until then a re-walk of the tiling named them a second time) --
+and the render renders that span's runner alone (`realizer.realize_spun_delegate`, S1.4 B1; S1.0 C7 to S1.4
+rendered the non-runner and dropped it); and the checker reads each span's runner (C18). So the principal's
 family is COPIED from the span's final `figure_family` -- after the contract's spin family and the V/V
 upgrade (`auto_texture_sequences`) have rewritten it -- never looked up in a preset table: the record is the
 family that renders. Its role, material and strike rule are `constants_texture.PRINCIPAL_BY_FAMILY`'s, and a
@@ -39,7 +40,7 @@ def plan_texture(
     *, figurations: list[FigurationSpec], owners: OwnerSchedule, scoring: Scoring, base_subdivision: int,
 ) -> list[FigurationSpec]:
     """Every span of a spun-path Form with its planned texture stamped. A span whose START bar the owner
-    schedule gives to a `solo` turn has its non-runner marked `dropped_after_render` (S1.0 C7, C21)."""
+    schedule gives to a `solo` turn has its non-runner seated tacet, `(T, rest)` (S1.0 C7, C21; S1.4 B1)."""
     covered: list[int] = sorted(b for f in figurations for b in range(f.start_bar, f.start_bar + f.bars))
     owned: list[int] = list(range(owners.first_bar, owners.end_bar))
     assert covered == owned, (
@@ -63,7 +64,7 @@ def span_texture(
 ) -> SpanTexture:
     """One span's texture: the runner and the principal seated through the span's rank roles; a pedal span
     also its holder per bar, drawn by the render's own pick at the span's phrase index (C6); a span starting
-    in a `solo` owner turn its principal marked `dropped_after_render` (C7, C21)."""
+    in a `solo` owner turn its principal seated tacet, `(T, rest)` (C7, C21; S1.4 B1)."""
     assert spec.figure_family is not None, (
         f"the span at bar {spec.start_bar} carries no figure family: every span of a spun-path Form is stamped "
         f"with one (device_isa, prelude_arch) before its texture is planned")
@@ -80,7 +81,7 @@ def span_texture(
     cause: str = owners.turn_at(bar=spec.start_bar).cause
     return seated_texture(
         runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family=family,
-        cause=cause, principal_dropped=cause == OWNER_CAUSE_SOLO,
+        cause=cause, principal_tacet=cause == OWNER_CAUSE_SOLO,
         holder_by_bar=planned_holders(locus=span_locus(spec=spec, phrase_index=phrase_index,
                                                        base_subdivision=base_subdivision), bars=spec.bars)
         if pedal else (),

@@ -64,7 +64,7 @@ def authored_plan(*, spec: FigurationSpec, scoring: Scoring) -> tuple[Figuration
     locus = span_locus(spec=claimed, phrase_index=recipe.phrase_index, base_subdivision=recipe.base_subdivision)
     return replace(claimed, texture=seated_texture(
         runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family=FIGURE_FAMILY_PEDAL,
-        cause=OWNER_CAUSE_PEDAL, principal_dropped=False, holder_by_bar=planned_holders(locus=locus, bars=claimed.bars),
+        cause=OWNER_CAUSE_PEDAL, principal_tacet=False, holder_by_bar=planned_holders(locus=locus, bars=claimed.bars),
         phrase_index=recipe.phrase_index, drawn_at_bar=claimed.start_bar)), resolved
 
 

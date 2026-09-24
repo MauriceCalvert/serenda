@@ -32,10 +32,10 @@ named in code: the seat regime pools. Since S1.1a the reference row is EMPTY on 
 refused by the seat itself (`support_target`) before a row is written, and this census lets HEAD's asserts surface
 -- so `legacy` labels only the windows of a census staged before S1.1a; the label and the pool are kept so a
 re-staged census keeps the staged artefact's shape and its diff shows S1.1a's move.
-D.solo windows are FLAGGED and COUNTED (`solo`: the span's planned texture drops a voice -- the mark the texture
-planner makes off the owner schedule's `solo` turns since S1.0 C21, and the one
-realizer.span_render_loop.render_spans reads);
-S1.3 would refuse in them.
+D.solo windows are FLAGGED and COUNTED (`solo`: the span's planned texture seats its principal T, the texture's
+one test `SpanTexture.runner_alone` -- the seat the texture planner makes off the owner schedule's `solo` turns
+since S1.0 C21; the render renders such a span's runner alone since S1.4 B1, realizer.realize_spun_delegate, so
+its walk window is seated here but never heard); S1.3 would refuse in them.
 
 SELF-CHECKS ARE MEASURED, NOT ASSERTED: the census measures S1.3's premise, so each check in `CHECKS` is applied
 from the row's own fields and every failure is a `negative_results` entry. HEAD's own asserts (a spun bar with no
@@ -154,15 +154,16 @@ def measure(read: PlanRead) -> list[dict[str, object]]:
     assert read.brief is not None and read.plan is not None, (
         f"measure: {read.genre} seed {read.seed} reached {DONE} without a brief and a plan")
     return [row for spec in sorted(read.plan.figurations, key=lambda f: f.start_bar) if spec.spun_cell is not None
-            for row in span_rows(read=read, spec=spec, solo=dropped(spec))]
+            for row in span_rows(read=read, spec=spec, solo=tacet(spec))]
 
 
-def dropped(spec: FigurationSpec) -> bool:
-    """Whether the span's planned texture drops a voice (a D.solo span, S1.0 C7): what the render drops."""
+def tacet(spec: FigurationSpec) -> bool:
+    """Whether the span's planned texture seats its principal T (a D.solo span, S1.0 C7): the texture's one test
+    (`SpanTexture.runner_alone`), by which the render renders the runner alone and not the T voice (S1.4 B1)."""
     assert spec.texture is not None, (
         f"plan_census_seats: the span at bar {spec.start_bar} carries no planned texture -- every span of a "
-        f"spun-path Form is stamped by planner.texture_plan, and the render's solo drop reads it")
-    return bool(spec.texture.dropped_voices)
+        f"spun-path Form is stamped by planner.texture_plan, and the render reads its tacet seats")
+    return spec.texture.runner_alone
 
 
 def counts(rows: Sequence[Row]) -> dict[str, object]:

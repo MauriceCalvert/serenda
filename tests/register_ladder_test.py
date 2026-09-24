@@ -13,6 +13,7 @@ from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlo
 from common.domain_register import RegisterEvent, RegisterScript
 from common.testing.dto_builders import a_brief, a_plan, a_scoring
 from planner import register_driver_step
+from planner.figure_register_trajectory import stamp_figure_register
 from planner.register_driver_step import run_register_plan
 from planner.register_frame_draw import draw_frame
 from planner.register_events import classify_events
@@ -40,7 +41,8 @@ class _CapturingTracer:
     def trace_register(self, lines: list[str]) -> None:
         self.decisions.extend(lines)
 
-_BL = Fraction(1, 2)
+_METRE = (2, 4)
+_BL = Fraction(1, 2)                                                  # the bar of _METRE
 _Q = Fraction(1, 8)
 _CELL = GestureCell(intervals=(2, 2, 2, -2), durations=(_Q,) * 5)     # a taller cell -> apex risk
 _DEG_PC_C = {1: 0, 4: 5, 5: 7}                                        # C-major degree -> root pc
@@ -63,10 +65,19 @@ def _fig(start_bar, develop=None):
                           progression=(1, 4, 5, 1), spun_cell=_CELL, spun_develop=develop)
 
 
+def _figs(*, grid, scoring, total_bars):
+    """A plain span and a DEVELOP span, each carrying the figure's register trajectory as the model's
+    build_spans stamps it before the register plan (`stamp_figure_register`): the plan seats the runner
+    off it (`register_principal_clearance.runner_roots` -> `figure_seat`), and a develop span without one
+    is refused there (its lift is planned, `_DEVELOP_HOME_LIFT`)."""
+    return stamp_figure_register(figurations=[_fig(1), _fig(5, develop="descend")], harmonic_grid=grid,
+                                 scoring=scoring, metre=_METRE, total_bars=total_bars)
+
+
 def _setup(seed, total_bars):
     scoring = a_scoring()
-    figs = [_fig(1), _fig(5, develop="descend")]
     grid = _grid(total_bars)
+    figs = _figs(grid=grid, scoring=scoring, total_bars=total_bars)
     frame = draw_frame(scoring=scoring, slice_name="preludes", total_bars=total_bars, seed=seed)
     events = classify_events(figurations=figs, entries=[], episodes=[], grid=grid,
                              scoring=scoring, total_bars=total_bars, bar_length=_BL)
@@ -176,10 +187,11 @@ def check_run_register_plan_gates_the_post_ladder_chain_not_the_pre_ladder_event
     reach_bounds is monkeypatched to the tight bound to make the (latent) ladder fire."""
     monkeypatch.setattr(register_driver_step, "reach_bounds",
                         lambda **_kwargs: dict(_TIGHT_CONTINUATION))
-    figs = [_fig(1), _fig(5, develop="descend")]
+    grid = _grid(8)
+    figs = _figs(grid=grid, scoring=a_scoring(), total_bars=8)
     brief = replace(a_brief(seed=3, home_key="C"), register_slice="preludes")
     plan = replace(a_plan(genre="prelude", total_bars=8, bar_length=_BL, figurations=figs, entries=[],
-                          episodes=[], cadences=[], harmonic_grid=_grid(8)),
+                          episodes=[], cadences=[], harmonic_grid=grid),
                    register_frame=draw_frame(scoring=a_scoring(), slice_name="preludes", total_bars=8, seed=3))
     result = run_register_plan(plan=plan, scoring=a_scoring(), brief=brief, tracer=NULL_TRACER)
     assert result is not None                                     # gated clean, no throw
@@ -196,10 +208,11 @@ def check_run_register_plan_gates_red_when_the_figuration_plan_cannot_be_proved(
     monkeypatch.setattr(register_driver_step, "reach_bounds",
                         lambda **_kwargs: {"continuation": 0, "entry": 0, "sequence_walk": 0,
                                           "exchange": 0, "gather": 0})
-    figs = [_fig(1), _fig(5, develop="descend")]
+    grid = _grid(8)
+    figs = _figs(grid=grid, scoring=a_scoring(), total_bars=8)
     brief = replace(a_brief(seed=3, home_key="C"), register_slice="preludes")
     plan = replace(a_plan(genre="prelude", total_bars=8, bar_length=_BL, figurations=figs, entries=[],
-                          episodes=[], cadences=[], harmonic_grid=_grid(8)),
+                          episodes=[], cadences=[], harmonic_grid=grid),
                    register_frame=draw_frame(scoring=a_scoring(), slice_name="preludes", total_bars=8, seed=3))
     with pytest.raises(AssertionError, match="not provable"):
         run_register_plan(plan=plan, scoring=a_scoring(), brief=brief, tracer=NULL_TRACER)

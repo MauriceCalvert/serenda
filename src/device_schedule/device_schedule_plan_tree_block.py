@@ -104,9 +104,10 @@ def block_node(
     rules = TraceNode(label="rules    " + "  ".join(rule_labels))
     op = TraceNode(label="op       " + op_line(recipe=recipe, specs=specs, from_key=from_key, to_key=to_key))
     family: str = specs[0].figure_family if specs else ""
-    # A D.solo has NO second voice -- seam 3b keeps the figure alone -- so naming the family's
-    # accompaniment texture here would describe a line the run then drops (D003: the run's own
-    # explanation must state what it did). Say what is actually absent instead.
+    # A D.solo has NO second voice -- its non-runner is seated T and the render renders the figure
+    # alone (S1.4 B1) -- so naming the family's accompaniment texture here would describe a line the
+    # run never renders (D003: the run's own explanation must state what it did). Say what is
+    # actually absent instead.
     accomp = TraceNode(label="accomp   " + (
         "none -- the accompanying voice is tacet across this block"
         if device == "D.solo" else _ACCOMP_TEXTURE.get(family, family)))

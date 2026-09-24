@@ -29,7 +29,8 @@ direction the layering law enforces.
   `domain_span_texture.py` holds a spun-path Form's planned texture: the `OwnerSchedule` (who owns
   the figure in every body bar, and why -- `FormalPlan.owner_schedule`) and each span's `SpanTexture`
   (its seats' roles and materials -- `FigurationSpec.texture`; a pedal span's holder per bar and a D.solo
-  span's dropped voices, which the render reads), built by `seated_texture`.
+  span's tacet voices, which the render reads -- a T seat rests, `(T, rest)`, and is never rendered, S1.4
+  B1; `runner_alone`, a T principal, is the one test of a solo span), built by `seated_texture`.
   `domain_lane.py` holds the register plan's LANE: `WindowLane`, one voice's planned seat in one chord
   window, and the `LaneDoor` it is keyed in (`GaitVariant.lanes`, S1.0 C14).
   `domain_texture_preset.py` holds the genre's texture PRESET (`texture:`; the tenure law's clock and

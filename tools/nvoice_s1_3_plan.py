@@ -60,7 +60,7 @@ from common.domain import FigurationSpec, FormalPlan, HarmonicSlot, Scoring
 from common.domain_register import BarWindow, RegisterEvent, RegisterScript
 from common.domain_register_ledger import PAIR_CLASS_PRINCIPAL_RUNNER
 from nvoice_plan_read import DONE, PlanRead, raised_at
-from plan_census_seats import dropped
+from plan_census_seats import tacet
 from planner.plan_invariants_register import validate_register_plan
 from planner.register_driver_step import _body_floor
 from planner.register_events import classify_events
@@ -339,7 +339,7 @@ def window_row(got: Solves, *, bar: int, w: int) -> dict[str, object]:
         ("sounding_moved", picks[name] is not None and picks[name] != render),
         ("edge", None if w or lanes[name] is None else lanes[name].target not in head_cands))}
     return {"bar": bar, "window": w, "n_windows": walk.n_windows, "span_start": spec.start_bar,
-            "lead_role": spec.lead_role, "walk_voice": voice, "fig_voice": roles.fig_voice, "solo": dropped(spec),
+            "lead_role": spec.lead_role, "walk_voice": voice, "fig_voice": roles.fig_voice, "solo": tacet(spec),
             "runner_root": walk.runners[(bar, w)], "fig_parity": fig == walk.runners[(bar, w)],
             "head_seat": head.target, "head_lo": head.lo, "head_hi": head.hi, "render_seat": render,
             "s13_seat": None if s13 is None else s13.target, "s13_lo": None if s13 is None else s13.lo,

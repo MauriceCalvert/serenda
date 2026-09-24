@@ -144,7 +144,7 @@ def _render_spun_dialogue_span(
         f"draw and stamp it (peer_rhythm_source.stamp_peer_grammar). An unstamped dialogue span "
         f"means the executor ran without its planner draw -- fix the planner, never default here.")
     return render_spun_span(
-        spec, scoring, bar_length, metre, harmonic_grid,
+        spec=spec, scoring=scoring, bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,
         second_voice=_make_moving_peer(
             patterns=spec.peer_grammar.patterns, rates=spec.peer_grammar.rates,
             handover_bars=spec.peer_grammar.handover_bars,

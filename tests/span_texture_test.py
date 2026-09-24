@@ -1,8 +1,10 @@
 """SeatRole, SpanTexture and OwnerSchedule.turn_at: the planned texture's types (prelude_voices.md S4.3,
-S4.6; S10 S1.0 C5). A seat's role, class, material and cause are closed sets, and a span seats its voices
-in order with exactly one runner (role R, material figure) and one principal whose family names its
-strike rule -- so every refusal
-`__post_init__` states has a fixture here it must REJECT, matched on its message (E007).
+S4.6; S10 S1.0 C5). A seat's role, class, material and cause are closed sets, a seat is T iff it rests
+(S1.4 B1), and a span seats its voices in order with exactly one runner (role R, material figure) and one
+principal whose family names its strike rule, a T principal only a D.solo's, never a pedal span's, beside no
+sounding seat but the runner (S4.4, hard) -- so every refusal `__post_init__` states, each half of the S4.4
+rule on its own text, has a fixture here it must REJECT, matched on its message (E007). `runner_alone`, the
+one test of a solo span, is True on a T principal and False on a T secondary beside a sounding principal.
 
 The expected values are written by hand: the seat vocabularies, the rows and the turns are pinned here,
 never read back through the code under test.
@@ -38,13 +40,13 @@ def _peer(voice: int) -> SeatRole:
 # ---- SeatRole: the closed vocabularies --------------------------------------------------------
 
 def check_the_seat_vocabularies_are_the_closed_sets_the_design_names() -> None:
-    """R/C/H/T; runner/principal/secondary; the ten materials, `quote` gone (Q3) and
-    `dropped_after_render` living S1.0-S1.4 only."""
+    """R/C/H/T; runner/principal/secondary; the nine materials, `quote` gone (Q3) and
+    `dropped_after_render` retired at S1.4 B1 (a T seat rests: it is not rendered)."""
     assert SEAT_ROLES == frozenset({"R", "C", "H", "T"}), sorted(SEAT_ROLES)
     assert SEAT_CLASSES == frozenset({"runner", "principal", "secondary"}), sorted(SEAT_CLASSES)
     assert SEAT_MATERIALS == frozenset({
-        "figure", "peer", "held", "suspension", "shadow", "leap", "pedal_holder", "line",
-        "dropped_after_render", "rest"}), sorted(SEAT_MATERIALS)
+        "figure", "peer", "held", "suspension", "shadow", "leap", "pedal_holder", "line", "rest"}), (
+        sorted(SEAT_MATERIALS))
 
 
 def check_a_seat_in_every_closed_set_is_built() -> None:
@@ -117,14 +119,14 @@ def check_every_principal_row_builds_a_valid_texture() -> None:
 def check_seated_texture_seats_the_runner_and_the_familys_principal_in_voice_order() -> None:
     """A bass runner (v1) under a leaping-bass principal (v0): the seats come out in voice order, the principal
     carrying its family's row, both the turn's cause (S1.0 C6: the one construction)."""
-    assert seated_texture(runner_voice=1, principal_voice=0, family="spun_leapbass", cause=_SWAP, principal_dropped=False) == SpanTexture(
+    assert seated_texture(runner_voice=1, principal_voice=0, family="spun_leapbass", cause=_SWAP, principal_tacet=False) == SpanTexture(
         seats=(SeatRole(voice=0, role="C", klass="principal", material="leap", cause=_SWAP),
                SeatRole(voice=1, role="R", klass="runner", material="figure", cause=_SWAP)),
         principal_family="spun_leapbass", strike_rule="every_beat")
 
 
 def check_seated_texture_carries_a_pedal_spans_holders() -> None:
-    texture = seated_texture(runner_voice=0, principal_voice=1, family="pedal", cause="pedal", principal_dropped=False,
+    texture = seated_texture(runner_voice=0, principal_voice=1, family="pedal", cause="pedal", principal_tacet=False,
                              holder_by_bar=("walk", "drone"), phrase_index=3, drawn_at_bar=9)
     assert (texture.holder_by_bar, texture.phrase_index, texture.drawn_at_bar, texture.strike_rule) == (
         ("walk", "drone"), 3, 9, "holder_class_per_bar")
@@ -132,41 +134,90 @@ def check_seated_texture_carries_a_pedal_spans_holders() -> None:
 
 def check_seated_texture_refuses_a_family_with_no_row() -> None:
     with pytest.raises(AssertionError, match=re.escape("figure family 'spun_arpeggio' has no principal row")):
-        seated_texture(runner_voice=0, principal_voice=1, family="spun_arpeggio", cause=_SWAP, principal_dropped=False)
+        seated_texture(runner_voice=0, principal_voice=1, family="spun_arpeggio", cause=_SWAP, principal_tacet=False)
 
 
 def check_a_pedal_texture_must_carry_its_holders_and_no_other_may() -> None:
     """REJECT both halves of the pedal invariant (S1.0 C6): a pedal texture with no holder per bar, and a
     spun texture carrying one."""
     with pytest.raises(AssertionError, match="a PEDAL span texture carries its holder per bar"):
-        seated_texture(runner_voice=0, principal_voice=1, family="pedal", cause="pedal", principal_dropped=False)
+        seated_texture(runner_voice=0, principal_voice=1, family="pedal", cause="pedal", principal_tacet=False)
     with pytest.raises(AssertionError, match="a PEDAL span texture carries its holder per bar"):
-        seated_texture(runner_voice=0, principal_voice=1, family="spun_gesture", cause=_SWAP, principal_dropped=False,
+        seated_texture(runner_voice=0, principal_voice=1, family="spun_gesture", cause=_SWAP, principal_tacet=False,
                        holder_by_bar=("walk",), phrase_index=0, drawn_at_bar=1)
 
 
-def check_a_dropped_principal_is_tacet_and_named_dropped() -> None:
-    """A D.solo span's principal (S1.0 C7): role T, material `dropped_after_render`, the family's strike rule
-    kept; the texture names it among its dropped voices, the runner never."""
+def _tacet(voice: int, *, klass: str = "principal", cause: str = "solo") -> SeatRole:
+    return SeatRole(voice=voice, role="T", klass=klass, material="rest", cause=cause)
+
+
+def check_a_tacet_principal_rests_and_keeps_its_strike_rule() -> None:
+    """A D.solo span's principal (S1.0 C7; S1.4 B1): role T, material `rest`, the family's strike rule kept
+    (recorded, not run); the texture names it among its tacet voices, the runner never."""
     texture = seated_texture(runner_voice=1, principal_voice=0, family="spun_dialogue", cause="solo",
-                             principal_dropped=True)
-    assert texture.seats[0] == SeatRole(voice=0, role="T", klass="principal", material="dropped_after_render",
-                                        cause="solo")
-    assert (texture.strike_rule, texture.dropped_voices, texture.runner) == (_PEER_STRIKE, frozenset({0}), 1)
+                             principal_tacet=True)
+    assert texture.seats[0] == SeatRole(voice=0, role="T", klass="principal", material="rest", cause="solo")
+    assert (texture.strike_rule, texture.tacet_voices, texture.runner) == (_PEER_STRIKE, frozenset({0}), 1)
+    assert texture.runner_alone
 
 
-def check_a_solo_that_drops_some_non_runners_but_not_all_is_refused() -> None:
-    """A D.solo span keeps its runner ALONE (S1.0 C7): at N=3 a dropped principal beside a sounding secondary is
-    no solo."""
-    dropped = SeatRole(voice=1, role="T", klass="principal", material="dropped_after_render", cause="solo")
+def check_a_sounding_texture_seats_no_voice_tacet() -> None:
+    texture = seated_texture(runner_voice=0, principal_voice=1, family="spun_dialogue", cause=_SWAP,
+                             principal_tacet=False)
+    assert texture.tacet_voices == frozenset()
+    assert not texture.runner_alone
+
+
+def check_an_n3_solo_rests_every_non_runner() -> None:
+    """The S4.4 hard rule holds at every N: a D.solo at N=3 seats its principal AND its secondary T."""
+    texture = SpanTexture(seats=(_runner(0), _tacet(1), _tacet(2, klass="secondary")),
+                          principal_family="spun_dialogue", strike_rule=_PEER_STRIKE)
+    assert (texture.runner, texture.tacet_voices, texture.runner_alone) == (0, frozenset({1, 2}), True)
+
+
+def check_a_tacet_secondary_beside_a_sounding_principal_is_no_solo() -> None:
+    """A structural rest at N=3 -- a T secondary, the principal sounding -- is admitted by the type and is NOT a
+    runner-alone span: `runner_alone` reads the principal, never merely whether some voice is T."""
+    texture = SpanTexture(seats=(_runner(0), _peer(1), _tacet(2, klass="secondary", cause=_SWAP)),
+                          principal_family="spun_dialogue", strike_rule=_PEER_STRIKE)
+    assert (texture.tacet_voices, texture.runner_alone) == (frozenset({2}), False)
+
+
+def check_the_retired_dropped_after_render_material_is_refused() -> None:
+    """Must-reject: `dropped_after_render` left the material set at S1.4 B1 (no seat is rendered and dropped)."""
+    with pytest.raises(AssertionError, match="material outside"):
+        SeatRole(voice=0, role="T", klass="principal", material="dropped_after_render", cause="solo")
+
+
+@pytest.mark.parametrize("role, material", [("T", "peer"), ("C", "rest")])
+def check_a_tacet_seat_rests_and_only_a_tacet_seat_does(role: str, material: str) -> None:
+    """Must-reject both halves of T iff `rest`: a T seat with a sounding material, and `rest` on a C seat."""
+    with pytest.raises(AssertionError, match="a tacet seat rests and only a tacet seat does"):
+        SeatRole(voice=1, role=role, klass="principal", material=material, cause="solo")
+
+
+def check_a_tacet_principal_outside_a_solo_is_refused() -> None:
+    """Must-reject: a T principal is a D.solo's -- under the plain `spin` cause it is no solo (S4.4, hard)."""
+    with pytest.raises(AssertionError, match="rests under cause 'spin', which is no solo"):
+        SpanTexture(seats=(_runner(0), _tacet(1, cause="spin")), principal_family="spun_dialogue",
+                    strike_rule=_PEER_STRIKE)
+
+
+def check_an_n3_tacet_principal_beside_a_sounding_secondary_is_refused() -> None:
+    """Must-reject: a D.solo span keeps its runner ALONE at every N -- a T principal beside a sounding (held)
+    secondary is no solo."""
     secondary = SeatRole(voice=2, role="H", klass="secondary", material="held", cause="solo")
-    with pytest.raises(AssertionError, match="a D.solo span keeps its runner ALONE"):
-        SpanTexture(seats=(_runner(0), dropped, secondary), principal_family="spun_dialogue", strike_rule=_PEER_STRIKE)
+    with pytest.raises(AssertionError, match="a non-runner sounds beside the T principal v1"):
+        SpanTexture(seats=(_runner(0), _tacet(1), secondary), principal_family="spun_dialogue",
+                    strike_rule=_PEER_STRIKE)
 
 
-def check_a_dropped_seat_that_is_not_tacet_is_refused() -> None:
-    with pytest.raises(AssertionError, match="a seat dropped after render sounds nothing"):
-        SeatRole(voice=0, role="C", klass="principal", material="dropped_after_render", cause=_SWAP)
+def check_a_tacet_pedal_principal_is_refused() -> None:
+    """Must-reject: a pedal span's principal holds the pedal bar by bar, so a solo never rests it -- refused at
+    the plan, where the render would have rendered the pedal and then refused the note in its T voice."""
+    with pytest.raises(AssertionError, match="a pedal span's principal holds its pedal bar by bar"):
+        seated_texture(runner_voice=0, principal_voice=1, family="pedal", cause="solo", principal_tacet=True,
+                       holder_by_bar=("walk",), phrase_index=0, drawn_at_bar=1)
 
 
 def check_seats_out_of_voice_order_are_refused() -> None:

@@ -5,14 +5,16 @@ What the loop owns, each pinned so breaking it fails here (E005):
 - both spun-path Forms reach it (a structural read of each `render_model_body`), and the probe
   that reads them REJECTS a Form keeping a private loop;
 - spans render in bar order, the VM seam carry is threaded span to span, and the spun carry is
-  taken AFTER the solo drop, from the notes that survive it;
-- the solo drop READS the plan (S1.0 C7): a span keeps every voice its texture does not mark
-  `dropped_after_render`, so a solo span keeps its FIGURE's voice whichever register leads, and an unmarked
-  span is kept whole (the planner keys the mark on the span's START bar -- texture_plan_test);
-- refusals: a span with no VM SpanRecipe, and a brief without `realizer: vm`.
+  taken from the notes each span RENDERED;
+- solo presence READS the plan (S1.0 C7; S1.4 B1): a span whose texture seats its principal T renders its runner
+  alone -- the recorder stands in for `realize_spun_delegate` and renders a T span's runner only -- so a solo
+  span sounds its FIGURE's voice whichever register leads, and a span seating no voice T sounds whole (the
+  planner keys the T seat on the span's START bar -- texture_plan_test);
+- refusals: a span with no VM SpanRecipe, a span with no planned texture, a span that renders a note in a
+  voice its texture seats T (never render-and-drop), and a brief without `realizer: vm`.
 
 `realize_span` and `next_spun_carry` are replaced by recorders, so the wiring is what is tested,
-not the spun engine (which its own suites cover).
+not the spun engine (which its own suites cover; the runner-alone render is spun_runner_alone_test's).
 """
 import ast
 import inspect
@@ -66,10 +68,13 @@ def check_the_structural_probe_rejects_a_private_loop() -> None:
 
 
 class _Recorder:
-    """Stands in for `realize_span` / `next_spun_carry`: two notes per bar (voice 0 above voice 1),
-    the VM carry named for the span that produced it, the spun carry naming the voices it saw."""
+    """Stands in for `realize_span` / `next_spun_carry`: a note per bar in each voice the span's texture does
+    not seat T (voice 0 above voice 1) -- a T span its runner alone, as `realize_spun_delegate` renders it;
+    *leaky*, every voice whatever the texture, the render-and-drop S1.4 B1 retired -- the VM carry named for
+    the span that produced it, the spun carry naming the voices it saw."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, leaky: bool = False) -> None:
+        self.leaky = leaky
         self.rendered: list[int] = []
         self.vm_carry_in: dict[int, object] = {}
         self.spun_carry_in: dict[int, object] = {}
@@ -78,9 +83,10 @@ class _Recorder:
         self.rendered.append(spec.start_bar)
         self.vm_carry_in[spec.start_bar] = carry
         self.spun_carry_in[spec.start_bar] = spun_carry
+        resting = frozenset() if self.leaky else spec.texture.tacet_voices
         notes = [a_note(pitch=pitch, onset=(bar - 1) * _BAR, voice=voice)
                  for bar in range(spec.start_bar, spec.start_bar + spec.bars)
-                 for voice, pitch in ((0, 72), (1, 48))]
+                 for voice, pitch in ((0, 72), (1, 48)) if voice not in resting]
         return notes, f"vm-carry-after-{spec.start_bar}"
 
     @staticmethod
@@ -90,16 +96,16 @@ class _Recorder:
 
 def _span(*, start: int, bars: int, lead_role: str = "soprano", solo: bool = False) -> FigurationSpec:
     """A dialogue span with its planned texture: the runner and the principal by the span's rank roles, the
-    principal marked dropped on a solo span -- as the texture planner stamps it."""
+    principal seated T on a solo span -- as the texture planner stamps it."""
     spec = replace(a_figuration_spec(start_bar=start, bars=bars, lead_role=lead_role), figure_family="spun_dialogue")
     roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=a_scoring()))
     return replace(spec, texture=seated_texture(
         runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family="spun_dialogue",
-        cause="solo" if solo else "spin", principal_dropped=solo))
+        cause="solo" if solo else "spin", principal_tacet=solo))
 
 
-def _render(monkeypatch, *, figurations):
-    rec = _Recorder()
+def _render(monkeypatch, *, figurations, leaky: bool = False):
+    rec = _Recorder(leaky=leaky)
     monkeypatch.setattr(loop, "realize_span", rec.realize_span)
     monkeypatch.setattr(loop, "next_spun_carry", rec.next_spun_carry)
     plan = a_plan(figurations=figurations, total_bars=10)
@@ -110,24 +116,24 @@ def _render(monkeypatch, *, figurations):
 
 
 @pytest.mark.parametrize("lead_role, figure_voice", [("soprano", 0), ("bass", 1)])
-def check_a_solo_span_keeps_its_figure_voice_and_an_unmarked_span_is_whole(
+def check_a_solo_span_sounds_its_figure_voice_alone_and_a_sounding_span_is_whole(
         monkeypatch, lead_role: str, figure_voice: int) -> None:
     figurations = [
-        _span(start=5, bars=3),                                    # unmarked: kept whole
-        _span(start=3, bars=2, lead_role=lead_role, solo=True),    # a solo span, its principal marked dropped
+        _span(start=5, bars=3),                                    # no T seat: sounds whole
+        _span(start=3, bars=2, lead_role=lead_role, solo=True),    # a solo span, its principal seated T
         _span(start=1, bars=2),
     ]
     rec, notes, counts = _render(monkeypatch, figurations=figurations)
     assert rec.rendered == [1, 3, 5], "spans render in bar order"
     solo_voices = {n.voice for n in notes if 2 * _BAR <= n.onset < 4 * _BAR}
-    assert solo_voices == {figure_voice}, f"a {lead_role}-led solo keeps the figure voice {figure_voice}"
-    kept_whole = [n for n in notes if n.onset >= 4 * _BAR]
-    assert len(kept_whole) == 6, "an unmarked span is kept whole"
+    assert solo_voices == {figure_voice}, f"a {lead_role}-led solo sounds the figure voice {figure_voice} alone"
+    whole = [n for n in notes if n.onset >= 4 * _BAR]
+    assert len(whole) == 6, "a span seating no voice T sounds whole"
     expected_solo = tuple(2 if v == figure_voice else 0 for v in (0, 1))
     assert counts == {1: (2, 2), 3: expected_solo, 5: (3, 3)}
 
 
-def check_the_carries_thread_span_to_span_and_the_spun_carry_is_taken_after_the_drop(monkeypatch) -> None:
+def check_the_carries_thread_span_to_span_and_the_spun_carry_is_the_rendered_notes(monkeypatch) -> None:
     figurations = [_span(start=1, bars=2), _span(start=3, bars=2, lead_role="bass", solo=True), _span(start=5, bars=2)]
     rec, _notes, _counts = _render(monkeypatch, figurations=figurations)
     assert rec.vm_carry_in[1] == empty_carry()
@@ -135,7 +141,22 @@ def check_the_carries_thread_span_to_span_and_the_spun_carry_is_taken_after_the_
     assert rec.vm_carry_in[5] == "vm-carry-after-3"
     assert rec.spun_carry_in[3] == ("spun-carry", 1, (0, 1))
     assert rec.spun_carry_in[5] == ("spun-carry", 3, (1,)), (
-        "the carry into bar 5 must be built from the solo span's SURVIVING notes (voice 1 only)")
+        "the carry into bar 5 must be built from the notes the solo span RENDERED (its runner, voice 1, alone)")
+
+
+@pytest.mark.parametrize("lead_role", ["soprano", "bass"])
+def check_a_span_rendering_a_note_in_a_tacet_voice_is_refused(monkeypatch, lead_role: str) -> None:
+    """Must-reject: a stand-in family that renders the pair on a T span (the render-and-drop S1.4 B1 retired) is
+    refused by name -- the loop never drops a note, it asserts none lies in a T voice."""
+    figurations = [_span(start=1, bars=2), _span(start=3, bars=2, lead_role=lead_role, solo=True)]
+    with pytest.raises(AssertionError, match="span at bar 3 rendered notes in voices .* a T seat is never rendered"):
+        _render(monkeypatch, figurations=figurations, leaky=True)
+
+
+def check_a_leaky_family_on_spans_seating_no_voice_t_is_accepted(monkeypatch) -> None:
+    """The leaky stand-in's counterpart: rendering every voice is right where no voice is T."""
+    _rec, notes, _counts = _render(monkeypatch, figurations=[_span(start=1, bars=2)], leaky=True)
+    assert {n.voice for n in notes} == {0, 1}
 
 
 def check_a_span_with_no_span_recipe_is_refused(monkeypatch) -> None:
