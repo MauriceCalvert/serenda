@@ -50,6 +50,11 @@ predicts is not a code change (#0524). `finals_census/prior_sec_3_4.yaml` is the
 NAME and says why in its header: it is a PRIOR, a previous measurement's answer kept so the census can
 state what it overturned, not a prediction and not a population. Neither belongs in `data/selection/`,
 which holds which movements a measurement READS and by what criteria.
+`s1_1a_arch/` is S1.1a's DARK REPORTER (`tools/nvoice_s1_1a_reporter.py`, prelude_voices.md §10 S1.1a): per prelude_arch
+seed of the census population, its legacy plan and its plan with `register_slice: preludes` overlaid, both composed in
+process and joined per bar (the legacy seat, the DP seat, the lane, the new seat and its move class, the walk / figure /
+pedal notes changed), with the gate, the ladder rungs and the staff homes per seed. Measured over HEAD's plans and
+renders, stamped like `plan_census_2v/` (HEAD, the dirty draw path); the prediction S1.1a's build is confirmed against.
 `plan_census_2v/plan_population.yaml` is the third authored kind (schema `nvoice_plan_population`): the S0 N=2 census reads PLANS, not corpus movements, so its population is a list of (genre, seed range, home key) the tool builds plans for, read by `tools/nvoice_plan_population_load.py` -- a plan list, not a movement list, so it does not belong in `data/selection/` either. That topic's other files are measured over HEAD's plan data, not the corpus, so its `provenance.json` stamps HEAD, the registration and population sha256 and an empty dirty draw path instead of a corpus stamp (`tools/census_nvoice_plans.py`).
 `_corpus/` is not a slice: its corpus-wide tables have their own `_readme.md`. Beside the
 pipeline's own files, other tools write into a slice folder (the full list is
