@@ -4,8 +4,16 @@
 (`Freude` = joy, `Klage` = grief, ...); `<affect>.yaml` sets mode brightness, tempo
 character, rhythmic archetype, the key set the home key is drawn from, and the default
 dramaturgic arc. A genre's `default_affect` (or a `--affect` brief flag) names the stem; the
-loader lower-cases it and opens `<name>.yaml`. Eight files ship: `freude`, `klage`,
-`majestaet`, `sehnsucht`, `seufzer`, `stolz`, `zaertlichkeit`, `zorn`.
+loader lower-cases it and opens `<name>.yaml`. Eight files ship:
+
+- `freude.yaml`: **Freude**, joy
+- `klage.yaml`: **Klage**, lament (also complaint, or a legal action/lawsuit)
+- `majestaet.yaml`: **Majestät**, majesty
+- `sehnsucht.yaml`: **Sehnsucht**, longing, yearning (a deep, often wistful longing with no perfect English equivalent)
+- `seufzer.yaml`: **Seufzer**, sigh
+- `stolz.yaml`: **Stolz**, pride (as an adjective, *stolz* means "proud")
+- `zaertlichkeit.yaml`: **Zärtlichkeit**, tenderness, affection
+- `zorn.yaml`: **Zorn**, wrath, anger (stronger and more elevated than everyday *Wut*)
 
 Every file is one instance of the same schema, documented once below. The load, parse and
 validation live in **`brief/brief_resolver_affect.py`** (`resolve_affect`); the resolved
