@@ -125,6 +125,7 @@ def _body_nodes(i: TreeInputs) -> list[TraceNode]:
                          if start > 1 else to_key)
         out.append(block_node(
             device=dev, start=start, bars=bars, recipe=i.recipes.device(dev), specs=specs,
+            figurations=tuple(i.figurations),
             from_key=from_key, to_key=to_key, rule_labels=labels, harmonic_grid=i.harmonic_grid,
             bar_length=i.bar_length, counts=i.counts, voice_count=i.voice_count, head=head))
     return out

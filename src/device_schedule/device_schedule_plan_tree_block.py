@@ -60,11 +60,15 @@ def _chord_token(*, harmonic_grid: HarmonicGrid, bar: int, bar_length: Fraction)
         f"{pc_name(w.slot.root_pc)} {w.slot.function}" for w in windows)
 
 
-def _spec_at(specs: tuple[FigurationSpec, ...], bar: int) -> FigurationSpec:
-    for s in specs:
-        if s.start_bar <= bar < s.start_bar + s.bars:
-            return s
-    return specs[-1]
+def _spec_at(figurations: tuple[FigurationSpec, ...], bar: int) -> FigurationSpec:
+    """The ONE span that covers *bar*, over every span of the plan. A block is the TILING's, and a widened
+    climax panel runs its spans past its own tiling block into the next one's first bars, so a block's own
+    spans do not cover all its bars; the lookup used to fall back to the block's LAST span there and label
+    the absorbed bars with the wrong figure, lead and family."""
+    covering: list[FigurationSpec] = [s for s in figurations if s.start_bar <= bar < s.start_bar + s.bars]
+    assert len(covering) == 1, (
+        f"bar {bar} is covered by {len(covering)} figuration spans: the body is tiled by the spans exactly once")
+    return covering[0]
 
 
 def _bar_leaf(
@@ -88,14 +92,15 @@ def _realise_leaf(
 
 def block_node(
     *, device: str, start: int, bars: int, recipe: DeviceRecipe,
-    specs: tuple[FigurationSpec, ...], from_key: str, to_key: str,
+    specs: tuple[FigurationSpec, ...], figurations: tuple[FigurationSpec, ...], from_key: str, to_key: str,
     rule_labels: tuple[str, ...], harmonic_grid: HarmonicGrid, bar_length: Fraction,
     counts: dict, voice_count: int, head: "GestureCell | None",
 ) -> TraceNode:
     """The device block subtree: header, rules, op, per-bar leaves, realise leaves. A spun
     bar's figure label is read off its REALISED cell against the piece's *head* (F.subject, its
     diminution/augmentation, or F.companion -- prelude_break_plan.md A1); a bar with no cell (a
-    pedal) keeps the recipe's own figure."""
+    pedal) keeps the recipe's own figure. *specs* are the spans STARTING in the block (its op and realise
+    leaves); each bar's leaf reads the span that COVERS it among all the plan's *figurations*."""
     rules = TraceNode(label="rules    " + "  ".join(rule_labels))
     op = TraceNode(label="op       " + op_line(recipe=recipe, specs=specs, from_key=from_key, to_key=to_key))
     family: str = specs[0].figure_family if specs else ""
@@ -109,7 +114,7 @@ def block_node(
     bar_nodes: list[TraceNode] = []
     prev_lead: "str | None" = None
     for i, bar in enumerate(range(start, start + bars)):
-        spec: FigurationSpec = _spec_at(specs=specs, bar=bar)
+        spec: FigurationSpec = _spec_at(figurations=figurations, bar=bar)
         figure: str = (cell_figure_label(cell=spec.spun_cell, head=head)
                        if head is not None and spec.spun_cell is not None else figures[i])
         bar_nodes.append(_bar_leaf(
