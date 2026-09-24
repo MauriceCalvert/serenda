@@ -29,6 +29,9 @@ The MOVE CLASS of a moved seat is read down the chain from the render to the DP'
 
 PRIVATE CROSS-MODULE READS, of sibling tools: `plan_census_arch._nearest` (census (vi)'s tie rule) and `_slot`
 (its one-window-per-bar read), so this layer and census (vi) cannot disagree on either.
+
+PRE-S1.1a: `legacy_target` reads `support_target`'s plan-less branch, which S1.1a deleted (a lane-less spec is now
+refused there); `preconditions` refuses first on any checkout where S1.1a has landed (nvoice_s1_1a_reporter).
 """
 from __future__ import annotations
 

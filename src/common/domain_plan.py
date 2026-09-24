@@ -258,8 +258,10 @@ class GaitVariant:
     # bass-led case), a different voice and contract than the gait `bass_targets` that
     # `register.melody_skeleton` reads (Chaz S2 review). The spun seat aims the support at its
     # window's lane target; the moving peer prefers the lane's (lo, hi) as a ranked key it can escape
-    # (the owed-ears Bb/15 seam). None OFF the scripted path; a stamped door -- even an empty one -- IS
-    # the scripted path, so the seat refuses a rendered window it holds no lane for (HEAD's "a stamped
-    # walk_targets of zeros" rule). Produced by planner.register_lanes, read-only once stamped.
+    # (the owed-ears Bb/15 seam). None until attach_register_plan stamps it, and on every variant no spun
+    # render reads (the periodic Form's). There is no plan-less spun path since S1.1a (prelude_voices.md
+    # S10): the seat and the peer refuse a spun span whose door is None, and a rendered window its door
+    # holds no lane for (HEAD's "a stamped walk_targets of zeros" rule). Produced by
+    # planner.register_lanes, read-only once stamped.
     lanes: LaneDoor | None = None
 

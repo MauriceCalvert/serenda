@@ -325,9 +325,11 @@ Supersedes the naive `Voice 0 -> P1, Voice 1 -> P2` mapping of the old
 `musicxml_writer.md` and the fixed voice->staff idea rejected in #0064: voice
 identity is stable across crossings BY DESIGN (L004), which is exactly what
 makes it unreadable on a grand staff. Assign by REGISTER + genre, not voice.
-A texture preset's HOME staff is PLANNED (S3.3 step 1): the frame's home register,
-or rank order where its genre draws no frame -- a plan fact, not the voice identity
-the crossings make unreadable; its excursions still follow the sounding register.
+A texture preset's HOME staff is PLANNED (S3.3 step 1): the register frame's home
+register -- a plan fact, not the voice identity the crossings make unreadable; its
+excursions still follow the sounding register. A texture preset whose plan carries no
+frame is refused (every texture genre declares a register slice since prelude_voices.md
+S1.1a).
 
 ### 3.1 Signature and types
 
@@ -418,8 +420,8 @@ Per voice, two-stage register sweep (the hard part of #0064):
 1. Each voice has a HOME staff: its median register decides upper (treble) or
    lower (bass); ties go to the voice's `Scoring` body/register hint. A texture
    preset's voice takes its PLANNED home instead -- the register frame's home
-   centre against middle C, or rank order where the genre draws no frame
-   (`staff_home_planned`, prelude_voices.md S4.10, S1.0 C20); at most two voices
+   centre against middle C, a frameless plan refused
+   (`staff_home_planned`, prelude_voices.md S4.10, S1.0 C20, S1.1a); at most two voices
    are planned native to one staff (R18). A voice that only rests is homed on
    its planned home where the plan states one, else its preference staff, where
    its rests sit, so A1 states EVERY voice's home;

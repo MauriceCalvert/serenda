@@ -9,6 +9,7 @@ tests hold each implementation to it.
 from dataclasses import MISSING, fields
 from fractions import Fraction
 
+from common.domain_lane import WindowLane
 from register.skeleton import key_pos_midi
 from realizer.spun_dialogue import _make_moving_peer
 from realizer.spun_gesture import _strong_beat_support
@@ -23,18 +24,21 @@ _S: Fraction = Fraction(1, 16)
 _RATES_44: tuple[float, ...] = (
     0.87, 0.13, 0.43, 0.19, 0.71, 0.13, 0.47, 0.16,
     0.75, 0.13, 0.42, 0.17, 0.71, 0.14, 0.45, 0.17)
+# A harpsichord actuator's compass (data/instruments/harpsichord.yaml).
+_LOW: int = 29
+_HIGH: int = 89
+# The dialogue peer's walk-voice lane for the one chord window driven below (bar 1, window 0): the peer
+# requires one since S1.1a. Its bounds are the compass, so the ranked `in_window` key is constant.
+_LANES: dict[tuple[int, int], WindowLane] = {(1, 0): WindowLane(target=76, lo=_LOW, hi=_HIGH, derived=False)}
 # Every second voice the span orchestrator drives, keyed by the family that supplies it. The
 # dialogue peer is a grammar-bound closure; the other three are module functions.
 _SECOND_VOICES = {
     "spun_gesture": _strong_beat_support,
     "spun_suspension": _suspension_support,
     "spun_parallel": _parallel_shadow,
-    "spun_dialogue": _make_moving_peer(patterns=(tuple(range(16)),), rates=_RATES_44),
+    "spun_dialogue": _make_moving_peer(patterns=(tuple(range(16)),), rates=_RATES_44, lanes=_LANES),
     "spun_leapbass": _leaping_bass,
 }
-# A harpsichord actuator's compass (data/instruments/harpsichord.yaml).
-_LOW: int = 29
-_HIGH: int = 89
 # One bar of C major, common time: a 16th figure high (its bar extreme E6 = 88), the second
 # voice seated a fourth under it. Each (midi, degree) pair is the diatonic position C major
 # spells at that pitch, which the parallel shadow re-derives and asserts on.

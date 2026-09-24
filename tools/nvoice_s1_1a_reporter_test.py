@@ -1,14 +1,14 @@
 """tools/nvoice_s1_1a_{plan,render,reporter}: S1.1a's dark reporter -- its refusals, its per-bar classification,
-its note arithmetic, its counts, and one real seed end to end.
+its note arithmetic, its counts, and its refusal on the real arch genre now S1.1a has landed.
 
-Hand-built inputs throughout, except the smoke test: ONE seed of the arch genre, planned twice and composed twice in
-process (a few seconds). No genre is named (M010): the arch genre is the census population's genre whose Form is
-`PreludeArchModel`'s, and its slice is the one its occasion's genres declare -- the slice S1.1a overlays. The smoke
-test asserts the reporter's SHAPE (every body bar once, seats on the spun bars only, the plan the render played),
-never a measured number: those are the build plan's hard-stop readings, read off a run, not pinned here (E008).
-Falsifiers (E007): a legacy brief that already declares a slice, an overlay brief without it, a legacy plan that did
-not build, an overlay plan that moved beyond its lanes, a malformed entry violation, a composed plan that is not the
-plan layer's, and a note before bar 1 are each REFUSED.
+Hand-built inputs throughout, except the smoke test: ONE seed of the arch genre, planned twice in process. No genre
+is named (M010): the arch genre is the one whose Form is `PreludeArchModel`'s, and its slice is the one its
+occasion's genres declare -- the slice S1.1a overlaid and that genre now declares itself. The reporter is a
+PRE-S1.1a instrument, so the smoke test asserts its landed refusal; its end-to-end SHAPE was asserted on the
+checkout its provenance names, never a measured number (E008).
+Falsifiers (E007): a legacy brief that already declares a slice (hand-built, and the real arch genre since S1.1a),
+an overlay brief without it, a legacy plan that did not build, an overlay plan that moved beyond its lanes, a
+malformed entry violation, a composed plan that is not the plan layer's, and a note before bar 1 are each REFUSED.
 """
 from __future__ import annotations
 
@@ -25,7 +25,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nvoice_s1_1a_plan as plan_layer  # noqa: E402
 import nvoice_s1_1a_render as render_layer  # noqa: E402
 import nvoice_s1_1a_reporter as reporter  # noqa: E402
-import plan_census_arch as arch  # noqa: E402
 from nvoice_plan_read import DONE, PlanRead  # noqa: E402
 from common.domain import Note  # noqa: E402
 from common.domain_lane import WindowLane  # noqa: E402
@@ -238,16 +237,12 @@ def _arch_genre_and_slice() -> tuple[str, str]:
     return genre, slice_name
 
 
-def check_one_real_seed_reports_every_body_bar_once() -> None:
+def check_the_real_arch_genre_is_refused_once_s1_1a_has_landed() -> None:
+    """S1.1a landed: the arch genre declares the slice itself, so no legacy plan is left to measure and the reporter
+    refuses at its own preconditions on a real seed -- a pre-S1.1a instrument, reproduced at its provenance commit.
+    Falsifiable: a reporter that read the declared slice as the legacy plan would compare the plan with itself."""
     genre, slice_name = _arch_genre_and_slice()
-    seed = reporter.population_seeds(genre)[0]
-    summary, rows = reporter.measure_seed(genre=genre, seed=seed, slice_name=slice_name)
-    assert summary["seed"] == seed and summary["plan"]["regime"] == "script"
-    if summary["plan"]["stage_reached"] != DONE:   # a refused overlay plan is a measured outcome with no rows
-        assert rows == [] and summary["render"] is None
-        return
-    bars = [row["bar"] for row in rows]
-    assert bars == list(range(1, len(bars) + 1)), "every body bar once, in order"
-    assert {row["phase"] for row in rows} <= {"HEAD", arch.SPIN, "GATHER", "PEDAL"}
-    assert all((row["new_seat"] is None) is (not row["rendered"]) for row in rows), "seats on spun bars only"
-    assert summary["counts"]["bars"] == len(rows) and set(summary["render"]) >= {"e010_a", "e010_b"}
+    declared = yaml.safe_load((Path(GENRES_DIR) / f"{genre}.yaml").read_text(encoding="utf-8")).get("register_slice")
+    assert declared == slice_name, "fixture: the arch genre declares its occasion's slice (S1.1a)"
+    with pytest.raises(AssertionError, match="S1.1a has landed"):
+        reporter.measure_seed(genre=genre, seed=reporter.population_seeds(genre)[0], slice_name=slice_name)

@@ -1,11 +1,11 @@
 """Planned staff homes (prelude_voices.md S4.10 "Engraving", S10 C20; R18, RQ3).
 
 A texture preset's voices take their home staff from the plan -- the frame's home centre against the split,
-an exact split to the scoring preference -- or, where the genre draws no frame (no register slice), from
-the layout's rank order; every other genre, and every layout with no grand staff, keeps the realised median.
-Must-rejects (E007): a texture preset engraved with no plan, a texture genre with a register slice whose plan
-carries no frame (no median fallback), a frame homing other voices than the scoring seats, three voices native
-to one staff, and a sounding voice with no planned home.
+an exact split to the scoring preference; every other genre, and every layout with no grand staff, keeps the
+realised median. Must-rejects (E007): a texture preset engraved with no plan, a texture preset whose plan
+carries no frame -- with a register slice (no median fallback) or without one (the rank-order branch RQ3
+gave prelude_arch until S1.1a, deleted) -- a frame homing other voices than the scoring seats, three voices
+native to one staff, and a sounding voice with no planned home.
 """
 from dataclasses import replace
 from fractions import Fraction
@@ -67,13 +67,15 @@ def check_the_tie_follows_the_scoring_preference_not_the_rank() -> None:
     assert _homes({0: 72.0, 1: 60.0}, scoring=a_scoring(preferences={0: "high", 1: "low"})) == {0: 1, 1: 2}
 
 
-def check_a_frameless_texture_genre_takes_rank_order_not_the_preference() -> None:
-    """RQ3: prelude_arch draws no frame before S1.1a (it declares no register slice): top voice upper, the
-    rest lower -- whatever the preferences say."""
+def check_a_frameless_texture_preset_with_no_slice_is_refused_not_ranked() -> None:
+    """Must-reject (S1.1a): a texture preset that declares no register slice, and so reaches the engraver with
+    no frame, is refused naming the fix. Falsifiable: the deleted RQ3 branch returned the rank order
+    {0: 1, 1: 2} here instead."""
     plan = replace(a_plan(genre="prelude_arch"), register_frame=None)
-    scoring = a_scoring(preferences={0: "low", 1: "high"})
-    assert planned_homes(plan=plan, brief=_brief(texture="arch_2v", register_slice=""), scoring=scoring,
-                         config=_CONFIG) == {0: 1, 1: 2}
+    with pytest.raises(AssertionError, match=r"register slice '' but its plan carries no register frame.*"
+                                             r"never the layout's rank order.*declares `register_slice:`"):
+        planned_homes(plan=plan, brief=_brief(texture="arch_2v", register_slice=""), scoring=a_scoring(),
+                      config=_CONFIG)
 
 
 def check_a_texture_preset_engraved_without_its_plan_is_refused() -> None:

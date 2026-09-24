@@ -22,7 +22,7 @@ staff is planned, `staff_home_planned`; its excursions still follow the sounding
 
 - `staff_layout.py`, `staff_assign.py`, `staff_excursion.py`, `staff_geometry.py` — staff
   assignment by register, with excursions and ledger arithmetic; `staff_home_planned.py` — a
-  texture preset's home staves from the plan (frame home centre, or rank order), never the median; `staff_clef.py` — a solo
+  texture preset's home staves from the plan (the register frame's home centre; a frameless one refused), never the median; `staff_clef.py` — a solo
   (`single_staff`) part's ONE clef, read off its register and shared by the layout and both writers.
 - `stem_assign.py` — stem direction by position; `beam_assign.py`, `beam_units.py` — beam roles
   and groups; `chord_group.py` — same-voice chords; `cross_staff.py` — cross-staff flagging.

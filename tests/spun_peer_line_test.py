@@ -14,6 +14,9 @@ uniform "it always continues", which would be the wrong contract.
 from realizer.spun_peer import _PEER_BAND, _ranked_peer_positions
 
 _LOW, _HIGH = 21, 108
+# The peer's lane bounds, now REQUIRED (S1.1a): the whole MIDI range, so `in_window` is the constant 0
+# the deleted window-None path gave -- every candidate lies inside the instrument compass, itself inside it.
+_ANY_WINDOW: tuple[int, int] = (0, 127)
 # The seat sits WELL below the figure on purpose: the #0264 clearance (`clear`) outranks the
 # persistence term, so a seat near the figure's extreme lets clearance decide every candidate and
 # the term under test never gets to speak. These checks isolate it; the clearance contract has its
@@ -35,7 +38,7 @@ def _ranked(*, prev_pos: int, prev_dir: int, is_strong: bool) -> list[int]:
     return _ranked_peer_positions(
         fig_midi=_FIG_MIDI, clear_midi=_FIG_MIDI - 9, base_pos=_SEAT, fig_is_upper=True,
         prev_pos=prev_pos, fig_dir=0, is_strong=is_strong, states_root=False,
-        inst_low=_LOW, inst_high=_HIGH, pos_midi=_pos_midi, prev_dir=prev_dir)
+        inst_low=_LOW, inst_high=_HIGH, pos_midi=_pos_midi, window=_ANY_WINDOW, prev_dir=prev_dir)
 
 
 def check_a_travelling_line_keeps_travelling_on_a_weak_onset():

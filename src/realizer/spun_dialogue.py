@@ -13,13 +13,14 @@ turns running the figure -- the invention's dialogue of peers.
 
 Everything except the second voice is shared with spun_gesture via ``render_spun_span``
 (A007): the seating, the cell tiling, the rotation arch, the carrier-swap register frame,
-the spelling and the range guard. Only the counter-line differs, so the shipped prelude_arch
-(spun_gesture) is byte-unchanged; only the grammar figures route here. Determinism (A005):
-every pitch is a pure function of the drawn cell and the grid; no render-time RNG.
+the spelling and the range guard. Only the counter-line differs. The peer is the span's WALK voice,
+so it reads the walk voice's planned lane for each chord window it renders (S1.0 C14) -- required
+since S1.1a, when prelude_arch, the last lane-less spinner of this family, joined the register plan
+(prelude_voices.md S10). Determinism (A005): every pitch is a pure function of the drawn cell, the
+grid and the plan; no render-time RNG.
 """
 from collections.abc import Mapping
 from fractions import Fraction
-from types import MappingProxyType
 
 from common import voice_layout
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
@@ -32,20 +33,22 @@ from realizer.spun_request import SecondVoice, SecondVoiceRequest
 from register.span_frame import span_roles
 from tracer import NULL_TRACER, Tracer
 
-_NO_LANES: Mapping[tuple[int, int], WindowLane] = MappingProxyType({})
-
 
 def _make_moving_peer(
     *, patterns: tuple[tuple[int, ...], ...], rates: tuple[float, ...],
+    lanes: Mapping[tuple[int, int], WindowLane],
     handover_bars: frozenset[int] = frozenset(), targets: tuple[int, ...] = (),
-    lanes: Mapping[tuple[int, int], WindowLane] = _NO_LANES,
 ) -> SecondVoice:
     """Bind this piece's DRAWN peer grammar into the moving-peer callback: the per-bar stochastic
     slot draw, the metre's slot rates, the hand-over bars, and the piece-wide figure register
     targets -- all resolved in the planner and read off the FigurationSpec (A009). The grammar is
     the same for every bar of the piece, so it is captured once here rather than threaded through
     the per-window `SecondVoiceRequest` (shared with the three held-support families); the bar
-    arrives per-call in the request's `bar_span` and indexes `patterns`."""
+    arrives per-call in the request's `bar_span` and indexes `patterns`.
+
+    *lanes* is REQUIRED: the walk voice's lanes, (bar, window index) -> lane, which the peer (the walk
+    voice) reads per chord window. Every spun span carries them since S1.1a (prelude_voices.md S10), so
+    there is no lane-less peer to build."""
 
     def _moving_peer(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
         """One chord window's moving peer -- the whole bar, or one half of a half-bar-clock bar
@@ -83,17 +86,19 @@ def _make_moving_peer(
         # The SCRIPTED walk window (register_authority_specs.md S13.7): the peer prefers the bounds of
         # its window's LANE (S1.0 C14: the bar's window, at a split bar's later window too) -- a ranked
         # key, not a hard bound, the parallel veto still escapes it -- so the moving line stays in the
-        # planned register. Off the scripted path (no lanes) it is None and the peer is byte-identical;
-        # on it the seat has already refused a window without a lane.
+        # planned register. Every rendered window has one since S1.1a (the seat refuses one without).
         lane: WindowLane | None = lanes.get((bar_index + 1, req.window_index))
-        window: "tuple[int, int] | None" = None if lane is None else (lane.lo, lane.hi)
+        assert lane is not None, (
+            f"bar {bar_index + 1} window {req.window_index}: the moving peer (the walk voice) has no lane for "
+            f"the chord window it renders. Every spun window is laned since S1.1a -- fix the lane stamp "
+            f"(attach_register_plan) and the genre's `register_slice:`, never rank the peer without its window.")
         return spin_bar_peer(
             fig_notes=req.fig_notes, peer_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
             peer_onsets=_window_onsets(req=req, pattern=pattern, rates=rates),
             bar_end=req.bar_end, metre=req.metre, inst_low=req.inst_low, inst_high=req.inst_high,
             prev_pos=req.prev_pos, pos_midi=req.pos_midi, root_pin=req.root_pin,
             raised_pcs=req.raised_pcs, quality_pcs=req.quality_pcs,
-            approach_midi=approach_midi, window=window,
+            approach_midi=approach_midi, window=(lane.lo, lane.hi),
             # A window opening INSIDE the bar: its first onset is a line onset onto the new chord, not a
             # second downbeat (prelude_break_plan.md S5.3 B3 refit (f)).
             change_pcs=req.chord_pcs if req.bar_start != bar_start else frozenset())
@@ -149,8 +154,17 @@ def _render_spun_dialogue_span(
 
 
 def _walk_lanes(*, spec: FigurationSpec, scoring: Scoring) -> Mapping[tuple[int, int], WindowLane]:
-    """The span's walk voice's lanes -- the peer IS the walk voice -- or none off the scripted path."""
-    if spec.gait_variant is None or spec.gait_variant.lanes is None:
-        return _NO_LANES
+    """The span's walk voice's lanes -- the peer IS the walk voice. Every spun span is stamped since S1.1a
+    (prelude_voices.md S10), so a span with no lane door, or none for its walk voice, is refused."""
+    gv = spec.gait_variant
+    assert gv is not None and gv.lanes is not None, (
+        f"the spun_dialogue span at bar {spec.start_bar} carries "
+        f"{'no gait variant' if gv is None else 'no lane door (lanes None)'}: its moving peer has no planned "
+        f"window. The genre declares `register_slice:` so the planner draws its frame, and attach_register_plan "
+        f"stamps the lanes -- never render the peer lane-less.")
     walk = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=scoring)).walk_voice
-    return spec.gait_variant.lanes.get(walk, _NO_LANES)
+    assert walk in gv.lanes, (
+        f"the spun_dialogue span at bar {spec.start_bar}: the lane door holds voices {sorted(gv.lanes)} but not "
+        f"its walk voice v{walk} -- the lane stamp (attach_register_plan) covers every spun bar's walk voice; "
+        f"fix the stamp.")
+    return gv.lanes[walk]

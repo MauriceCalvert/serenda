@@ -40,6 +40,13 @@ texture:             arch_2v
 # It resolves both the figure overlay (figure_recipes.yaml, stamped slice preludes /
 # genre prelude) and the cell vocabulary (preludes_cells.yaml).
 schedule_type:       preludes
+# The register authority draws its mined hull from the all-92 `preludes` slice
+# (data/mined/preludes/register_frame.yaml) -- the same slice `prelude` reads, so the one spun
+# path keeps prelude's register rule: the frame is drawn, the walk voice is seated by the DP and
+# gated, and its lanes are stamped for the seat and the moving peer (prelude_voices.md S10
+# S1.1a; the legacy at-or-below-76 walk seat is gone). Declared here so no genre name lives in
+# the driver (M010, finding #0339).
+register_slice:      preludes
 # The invariant cell is DRAWN per seed from that slice's mined cell vocabulary, not
 # generated: a real Bach prelude's cell, rhythm and contour, spin-capable by
 # provenance. It replaces the deleted `choose_head` head-gesture pool. "Gestures,

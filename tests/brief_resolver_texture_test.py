@@ -13,11 +13,17 @@ that takes none; a texture that is a path (`../x`, `a/b`, `a\\b`, `.`, `..`); a 
 count; a preset naming the other Form's device table; a preset listing measured clock rows (S1.0 C21).
 ROUND TRIP (#0506): a resolved brief's `.brief` mapping re-resolves to the same texture, its
 recorded fields agreeing.
+
+DATA (prelude_voices.md S10 S1.1a): every spun-path genre declares `register_slice:`. There is one spun
+path -- the walk voice seated off the register plan's lanes, the staff homes off its frame -- and the
+slice is what draws that frame; the seat, the peer and the engraver refuse a texture genre without it at
+compose. The data check catches it at the genre file: a spun-path genre copy with the key removed is named.
 """
 from __future__ import annotations
 
 import re
 import shutil
+from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
@@ -133,6 +139,28 @@ def check_a_spun_path_genre_resolves_a_preset_that_agrees(stem: str) -> None:
 @pytest.mark.parametrize("stem", _genres_on(spun=False))
 def check_every_other_genre_resolves_no_texture(stem: str) -> None:
     assert _shipped(stem).texture == ""
+
+
+def _undeclared_slices(genre_files: Mapping[str, dict]) -> list[str]:
+    """The genres, of *genre_files* (stem -> its YAML), that are on a spun-path Form and declare no
+    `register_slice:` -- sorted, so a failure names every one."""
+    return sorted(stem for stem, data in genre_files.items()
+                  if str(data.get("form")) in _spun_forms() and not data.get("register_slice"))
+
+
+def check_every_spun_path_genre_declares_a_register_slice() -> None:
+    """S1.1a: one spun path, on the register plan. A spun-path genre without a slice would draw no frame, and
+    its first spun window would refuse at the seat -- the data states it first."""
+    assert _undeclared_slices({stem: _genre_file(stem) for stem in _genres_on(spun=True)}) == []
+
+
+@pytest.mark.parametrize("stem", _genres_on(spun=True))
+def check_a_spun_path_genre_copy_without_a_register_slice_is_named(stem: str, tmp_path: Path) -> None:
+    """Must-reject (E007): the shipped genre with its `register_slice:` removed, written and read back, is named
+    by the data check -- falsifiable: a check that read the key off another genre, or never looked, passes it."""
+    _genre_copy(genres_dir=tmp_path, stem=stem, drop=("register_slice",))
+    copy: dict = yaml.safe_load((tmp_path / f"{stem}.yaml").read_text(encoding="utf-8"))
+    assert _undeclared_slices({stem: copy}) == [stem]
 
 
 # --- REJECTS (E007) ---------------------------------------------------------------------------------

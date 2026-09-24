@@ -51,9 +51,10 @@ identical seat-in-tenor / voice-lead / `find_pair_parallels`-veto / try-third-fi
 Index == register rank, honouring the scoring seat (idx 0 highest, idx n-1 lowest). It is
 a **SEAT**, not the sounding truth — the OUTPUT (`score_source._register_stable_inner`,
 `staff_assign`, `stem_assign`) stays the register authority by *actual median pitch*. The one
-planned exception (prelude_voices.md §4.10, S1.0 C20, RQ3): a texture preset's HOME staff is a plan
-fact -- the frame's home, or the layout's rank where its genre draws no frame -- read by
-`output.staff_home_planned` and handed to `staff_assign`, whose excursions stay by pitch.
+planned exception (prelude_voices.md §4.10, S1.0 C20): a texture preset's HOME staff is a plan
+fact -- the register frame's home centre -- read by `output.staff_home_planned` and handed to
+`staff_assign`, whose excursions stay by pitch. (The layout's rank seated a frameless texture genre,
+RQ3, until S1.1a put prelude_arch on the register plan; a texture preset without a frame is refused.)
 - ctors: `dense(voice_count)` (present = range(n)); `from_present(indices)` (top=min,
   bass=max, inner=middle — used where the renderer holds no voice_count: cadence keys of
   `spec.octaves`, episode keys of `scoring.assignments`); `from_scoring(scoring)`.

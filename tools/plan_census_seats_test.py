@@ -4,7 +4,8 @@ No compose: every plan is hand-built (dto_builders) and read through HEAD's own 
 harpsichord default of `a_scoring` seats a C chord's support at 36/48/60 (LH 29-65) or 60/72/84 (RH 53-89);
 the (1, 1) cell's figure seat window admits C roots 60/72 in the RH and 36/48 in the LH. One fixture per class,
 the bass-led at-or-below pick, a split bar, and the sentinel's equivalence to a hand-computed pick.
-Falsifiers (E007): a stamped walk seat of 0 on a spun bar surfaces HEAD's assert; a window-0 figure root that
+Falsifiers (E007): a stamped walk seat of 0 on a spun bar, and a spun span with no lane door (the legacy row the
+census wrote before S1.1a deleted the plan-less seat), each surface HEAD's assert; a window-0 figure root that
 disagrees with the plan is a mismatch, never a class; each self-check reports the row that breaks it.
 """
 from __future__ import annotations
@@ -96,11 +97,20 @@ def check_a_narrow_support_compass_is_relaxed() -> None:
     assert pcs.negative_results([row]) == []
 
 
-def check_a_bass_led_legacy_support_is_seated_at_or_below_its_target() -> None:
-    """Bass-led, legacy regime: the support (the RH) targets 64 + the 12 lift = 76; at or below it, 72."""
-    row = _one(_read(_spec(register_targets=(48,), lead_role="bass")))
+def check_a_bass_led_support_is_seated_at_or_below_its_walk_seat() -> None:
+    """Bass-led: the support (the RH) aimed at a walk seat of 76 sits at or below it, on 72 -- the row the legacy
+    regime wrote for prelude_arch before S1.1a (64 + the 12 lift), now read off the lane like every other."""
+    row = _one(_read(_spec(register_targets=(48,), walk_seats=(76,), lead_role="bass")))
     assert _pick(row) == (48, 76, 72, 72, True, pcs.KEPT)
-    assert (row["seat_source"], row["lead_role"]) == (pcs.LEGACY, "bass")
+    assert (row["seat_source"], row["lead_role"]) == (pcs.WALK_DP, "bass")
+
+
+@pytest.mark.parametrize("lead_role", ["soprano", "bass"])
+def check_a_spun_span_with_no_lane_door_surfaces_heads_assert(lead_role: str) -> None:
+    """Must-reject (S1.1a): the legacy row is gone -- a spun span with no lane door is refused by HEAD's own seat,
+    uncaught, never classed as `legacy`. Falsifiable: the deleted plan-less branch returned a legacy row here."""
+    with pytest.raises(AssertionError, match=r"no lane door \(lanes None\)"):
+        pcs.measure(_read(_spec(register_targets=(72,) if lead_role == "soprano" else (48,), lead_role=lead_role)))
 
 
 def check_a_split_bar_gives_one_row_per_window() -> None:
@@ -197,23 +207,26 @@ def check_a_span_with_no_planned_texture_is_refused() -> None:
 
 
 def check_the_summary_pools_by_seat_regime() -> None:
+    """Every spun window is DP-seated since S1.1a, so the arch genre's pools with the rest (no genre is named in
+    the tool) and the legacy reference row is empty -- its shape kept, the staged census's."""
     kept = pcs.measure(_read(_spec(register_targets=(72,), walk_seats=(48,)), seed=1))
     reoct = pcs.measure(_read(_spec(register_targets=(60,), walk_seats=(60,), solo=True), seed=2,
                               model=DeviceScheduleModel()))
     toccata = pcs.measure(_read(_spec(register_targets=(72,), walk_seats=(48,)), genre="toccata_prelude"))
-    legacy = pcs.measure(_read(_spec(register_targets=(48,), lead_role="bass"), genre="prelude_arch", seed=1000))
-    summary = pcs.summarise(kept + reoct + toccata + legacy)
+    arch = pcs.measure(_read(_spec(register_targets=(48,), walk_seats=(72,), lead_role="bass"), genre="prelude_arch",
+                             seed=1000))
+    summary = pcs.summarise(kept + reoct + toccata + arch)
     assert summary["by_genre_seed"]["prelude"] == {
         1: {"windows": 1, "kept": 1, "reoctave": 0, "relaxed": 0, "mismatch": 0, "reoctave_share": 0.0},
         2: {"windows": 1, "kept": 0, "reoctave": 1, "relaxed": 0, "mismatch": 0, "reoctave_share": 1.0}}
     dp = summary["pooled_dp"]
     assert (dp["genres"], dp["windows"], dp["reoctave"], dp["reoctave_share"]) == (
-        ["prelude", "toccata_prelude"], 3, 1, 0.333), "a share is written to SHARE_PLACES (3)"
+        ["prelude", "prelude_arch", "toccata_prelude"], 4, 1, 0.25), "a share is written to SHARE_PLACES (3)"
     assert (dp["solo"]["windows"], dp["solo"]["reoctave"]) == (1, 1), "a solo window is flagged AND counted"
     ref = summary["reference_legacy"]
-    assert (ref["genres"], ref["windows"], ref["kept"]) == (["prelude_arch"], 1, 1)
-    assert summary["self_checks"]["kept_is_head_seat"] == {"applied": 3, "failed": 0}
-    assert summary["self_checks"]["dp_seat_in_render_set"] == {"applied": 3, "failed": 0}
+    assert (ref["genres"], ref["windows"], ref["reoctave_share"]) == ([], 0, None)
+    assert summary["self_checks"]["kept_is_head_seat"] == {"applied": 3, "failed": 0}, "the three kept windows"
+    assert summary["self_checks"]["dp_seat_in_render_set"] == {"applied": 4, "failed": 0}, "every window 0, laned"
     assert summary["definitions"] == pcs.DEFINITIONS and summary["negative_results"] == []
 
 

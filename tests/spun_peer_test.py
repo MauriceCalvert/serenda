@@ -31,6 +31,9 @@ _RATES_44: tuple[float, ...] = (
 # A full 4/4 pattern (every slot), so the pitch tests below drive the peer at the figure's own
 # onsets (capped at the figure). The rhythm tests pass their own drawn pattern.
 _FULL_44: tuple[int, ...] = tuple(range(16))
+# The peer's lane bounds, now REQUIRED (S1.1a): the whole MIDI range, so `in_window` is the constant 0
+# the deleted window-None path gave -- every candidate lies inside the instrument compass, itself inside it.
+_ANY_WINDOW: tuple[int, int] = (0, 127)
 # One bar of C major, for the pin-resolve checks: only `root_pc` is read off it.
 _SLOT: HarmonicSlot = HarmonicSlot(
     start=Fraction(0), end=Fraction(1), local_key="C", function="T", numeral="I",
@@ -52,7 +55,7 @@ def _run_peer(fig_raw, fig_is_upper, base_pos, bar_start, bar_end, pattern=_FULL
     notes, _ = spin_bar_peer(
         fig_notes=fig_raw, peer_base_pos=base_pos, fig_is_upper=fig_is_upper, peer_onsets=onsets,
         bar_end=bar_end, metre=(4, 4), inst_low=0, inst_high=127, prev_pos=None, pos_midi=_pm,
-        root_pin=RootPin(voice=1, onset=bar_start, root_pc=0) if fig_is_upper else None)
+        root_pin=RootPin(voice=1, onset=bar_start, root_pc=0) if fig_is_upper else None, window=_ANY_WINDOW)
     return notes
 
 
@@ -209,7 +212,7 @@ def check_the_downbeat_bass_takes_the_root_NEAREST_ITS_SEAT():
     ranked = _ranked_peer_positions(
         fig_midi=87, clear_midi=87, base_pos=0, fig_is_upper=True,
         prev_pos=4, fig_dir=0, is_strong=True, states_root=True,
-        inst_low=0, inst_high=127, pos_midi=_pm)
+        inst_low=0, inst_high=127, pos_midi=_pm, window=_ANY_WINDOW)
     assert 0 in ranked and 7 in ranked, f"both roots must be candidates; got {ranked}"
     assert ranked[0] == 0, (
         f"the downbeat bass must take the root at its SEAT (0), not the octave nearest its "
@@ -242,7 +245,7 @@ def check_the_downbeat_bass_leaps_to_a_clean_root_over_a_near_non_root():
     ranked = _ranked_peer_positions(
         fig_midi=87, clear_midi=74, base_pos=0, fig_is_upper=True,
         prev_pos=7, fig_dir=0, is_strong=True, states_root=True,
-        inst_low=0, inst_high=127, pos_midi=_pm)
+        inst_low=0, inst_high=127, pos_midi=_pm, window=_ANY_WINDOW)
     assert 0 in ranked and 6 in ranked, f"both the far root and the near non-root must be candidates; got {ranked}"
     assert ranked[0] == 0, (
         f"the downbeat bass must LEAP to the clean root (0) over the near non-root (6); "
@@ -271,7 +274,7 @@ def check_the_root_preference_never_admits_a_strong_beat_clash():
     ranked = _ranked_peer_positions(
         fig_midi=fig_midi, clear_midi=fig_midi, base_pos=-7, fig_is_upper=True,
         prev_pos=None, fig_dir=0, is_strong=True, states_root=True,
-        inst_low=0, inst_high=127, pos_midi=_pm)
+        inst_low=0, inst_high=127, pos_midi=_pm, window=_ANY_WINDOW)
     best = ranked[0]
     assert _consonance_rank(fig_midi - _pm(best)) == 0, (
         f"the downbeat bass must still be consonant against the figure; position {best} is not")
@@ -369,7 +372,7 @@ def check_approach_leans_the_close_toward_the_planned_entry():
         "the fixture must make the two roots equally consonant, or it tests consonance")
     common = dict(fig_midi=87, clear_midi=87, base_pos=0, fig_is_upper=True,
                   prev_pos=4, fig_dir=0, is_strong=True, states_root=True,
-                  inst_low=0, inst_high=127, pos_midi=_pm)
+                  inst_low=0, inst_high=127, pos_midi=_pm, window=_ANY_WINDOW)
     plain = _ranked_peer_positions(**common)
     to_high = _ranked_peer_positions(**common, approach_midi=_pm(7))
     to_low = _ranked_peer_positions(**common, approach_midi=_pm(0))
@@ -395,7 +398,7 @@ def check_approach_never_beats_the_safety_keys():
     ranked = _ranked_peer_positions(
         fig_midi=87, clear_midi=74, base_pos=0, fig_is_upper=True,
         prev_pos=7, fig_dir=0, is_strong=True, states_root=True,
-        inst_low=0, inst_high=127, pos_midi=_pm, approach_midi=_pm(7))
+        inst_low=0, inst_high=127, pos_midi=_pm, window=_ANY_WINDOW, approach_midi=_pm(7))
     assert ranked[0] == 0, (
         f"approach must not buy the figure-blocked octave 7 (nor the non-root 6) to reach the "
         f"entry; the safety+root keys still win with the clean root 0; got {ranked[0]}")
@@ -414,7 +417,7 @@ def check_peer_candidates_span_the_whole_band_not_just_a_sixth_of_prev():
     ranked = _ranked_peer_positions(
         fig_midi=_pm(20), clear_midi=_pm(20), base_pos=0, fig_is_upper=True,
         prev_pos=0, fig_dir=0, is_strong=True, states_root=False,
-        inst_low=0, inst_high=127, pos_midi=_pm)
+        inst_low=0, inst_high=127, pos_midi=_pm, window=_ANY_WINDOW)
     steps = [abs(p - 0) for p in ranked]
     assert max(steps) > _PEER_MAX_STEP, (
         f"the band must reach beyond the old {_PEER_MAX_STEP}-step window; got max step {max(steps)}")

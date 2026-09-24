@@ -5,8 +5,10 @@ It must change no note: the first window's lane is exactly the script's first wi
 bounds, what `walk_targets`/`walk_window` carried), a split bar's later lane is the derived seat inside the
 first window's bounds (the bounds the peer already read), and the seat's pick is IDEMPOTENT on a derived
 seat in every branch of `support_octave` -- so aiming the support at its own later-window seat returns that
-seat. Must-rejects (E007): a rendered window the scripted path left without a lane; a lane whose bounds
-invert. A spec with no lanes seats on the legacy target.
+seat. Must-rejects (E007): a rendered window the plan left without a lane; a lane whose bounds invert; a
+spec with no lane door (`lanes` None) -- the plan-less legacy target is deleted at S1.1a, so it is refused,
+never seated; a moving peer with no lane for the chord window it renders, and a dialogue span whose door
+is None or holds no lane for its walk voice.
 """
 from dataclasses import replace
 from fractions import Fraction
@@ -118,14 +120,17 @@ def check_a_rendered_window_without_a_lane_is_refused() -> None:
             support_target(spec=stamped, roles=roles, bar=bar, w=w)
 
 
-def check_a_spec_with_no_lanes_takes_the_legacy_target() -> None:
-    """Off the scripted path (prelude_arch until S1.1a) the support aims at its role target plus the bass-led
-    lift, whatever the window."""
-    for lead_role, lift in (("soprano", 0), ("bass", 12)):
-        spec = FigurationSpec(start_bar=1, bars=1, from_key="C", lead_voice=0, progression=(1,), spun_cell=_CELL,
-                              gait_variant=a_variant(), lead_role=lead_role)
-        roles = span_roles(spec=spec, layout=from_scoring(scoring=a_scoring()))
-        assert support_target(spec=spec, roles=roles, bar=1, w=1) == roles.walk_target + lift
+@pytest.mark.parametrize("lead_role", ["soprano", "bass"])
+def check_a_spec_with_no_lanes_is_refused_not_seated_on_the_legacy_target(lead_role: str) -> None:
+    """S1.1a deleted the plan-less branch (prelude_arch's until then): an unstamped door names the fix, at
+    every window, where it used to aim at the role target plus the bass-led lift. Falsifiable: the old branch
+    returns `roles.walk_target` (+12 bass-led) here instead of refusing."""
+    spec = FigurationSpec(start_bar=1, bars=1, from_key="C", lead_voice=0, progression=(1,), spun_cell=_CELL,
+                          gait_variant=a_variant(), lead_role=lead_role)
+    roles = span_roles(spec=spec, layout=from_scoring(scoring=a_scoring()))
+    for w in (0, 1):
+        with pytest.raises(AssertionError, match=f"bar 1 window {w}: .* no lane door .*`register_slice:`"):
+            support_target(spec=spec, roles=roles, bar=1, w=w)
 
 
 def check_an_inverted_lane_is_refused() -> None:
@@ -134,8 +139,8 @@ def check_an_inverted_lane_is_refused() -> None:
 
 
 def check_a_stamped_empty_door_is_the_scripted_path_and_refuses() -> None:
-    """A stamped door with no lane for the walk voice is still the SCRIPTED path (HEAD's all-zero walk_targets):
-    the seat refuses the window rather than falling back silently to the legacy target, which only `None` means."""
+    """A stamped door with no lane for the walk voice refuses the window (HEAD's all-zero walk_targets rule): an
+    empty door is the plan declining the seat, never a fallback, as a None door is refused too (S1.1a)."""
     spec = FigurationSpec(start_bar=1, bars=1, from_key="C", lead_voice=0, progression=(1,), spun_cell=_CELL,
                           gait_variant=a_variant())
     roles = span_roles(spec=spec, layout=from_scoring(scoring=a_scoring()))
@@ -165,10 +170,57 @@ def check_the_moving_peer_prefers_the_lane_of_its_window(monkeypatch: pytest.Mon
     lanes = {(2, 0): WindowLane(target=48, lo=43, hi=55, derived=False),
              (2, 1): WindowLane(target=50, lo=40, hi=60, derived=True)}
     peer = dialogue._make_moving_peer(patterns=((0,), (0,)), rates=(0.5,) * 16, lanes=lanes)
-    peer(SecondVoiceRequest(fig_notes=[], base_pos=24, fig_is_upper=True, bar_start=Fraction(1),
-                            bar_end=Fraction(2), bar_span=(Fraction(1), Fraction(2)), window_index=window_index,
-                            metre=(4, 4), inst_low=29, inst_high=89, prev_pos=None, pos_midi=key_pos_midi("C"),
-                            raised_pcs=frozenset(), quality_pcs=frozenset(), chord_pcs=frozenset(), root_pin=None,
-                            prev_fig=(), prev_sup=()))
+    peer(_bar_two_request(window_index=window_index))
     assert seen == [expected]
+
+
+def _bar_two_request(*, window_index: int) -> SecondVoiceRequest:
+    """Bar 2's request (`bar_span` index 1) for chord window *window_index*, with an empty figure."""
+    return SecondVoiceRequest(fig_notes=[], base_pos=24, fig_is_upper=True, bar_start=Fraction(1),
+                              bar_end=Fraction(2), bar_span=(Fraction(1), Fraction(2)), window_index=window_index,
+                              metre=(4, 4), inst_low=29, inst_high=89, prev_pos=None, pos_midi=key_pos_midi("C"),
+                              raised_pcs=frozenset(), quality_pcs=frozenset(), chord_pcs=frozenset(), root_pin=None,
+                              prev_fig=(), prev_sup=())
+
+
+@pytest.mark.parametrize("lanes", [{(2, 0): WindowLane(target=48, lo=43, hi=55, derived=False)},
+                                   {(1, 1): WindowLane(target=48, lo=43, hi=55, derived=False)}, {}],
+                         ids=["another window of the bar", "another bar", "no lane at all"])
+def check_a_moving_peer_with_no_lane_for_its_window_is_refused(lanes: dict[tuple[int, int], WindowLane]) -> None:
+    """Must-reject (S1.1a): the window is required, so a peer asked for bar 2's window 1 with no lane at
+    (2, 1) names the fix. Falsifiable: the deleted window-None path rendered it unranked instead."""
+    peer = dialogue._make_moving_peer(patterns=((0,), (0,)), rates=(0.5,) * 16, lanes=lanes)
+    with pytest.raises(AssertionError, match=r"bar 2 window 1: the moving peer .* has no lane .*the lane stamp"):
+        peer(_bar_two_request(window_index=1))
+
+
+def _dialogue_spec(*, lanes: dict[int, dict[tuple[int, int], WindowLane]] | None) -> FigurationSpec:
+    return FigurationSpec(start_bar=1, bars=1, from_key="C", lead_voice=0, progression=(1,), spun_cell=_CELL,
+                          gait_variant=replace(a_variant(), lanes=lanes))
+
+
+def check_a_dialogue_span_reads_its_walk_voices_lanes() -> None:
+    """The peer IS the walk voice: `_walk_lanes` hands it that voice's lanes, never the figure's."""
+    walk = span_roles(spec=_dialogue_spec(lanes=None), layout=from_scoring(scoring=a_scoring())).walk_voice
+    mine = {(1, 0): WindowLane(target=48, lo=43, hi=55, derived=False)}
+    other = {(1, 0): WindowLane(target=72, lo=67, hi=79, derived=False)}
+    spec = _dialogue_spec(lanes={walk: mine, 1 - walk: other})
+    assert dialogue._walk_lanes(spec=spec, scoring=a_scoring()) == mine
+
+
+@pytest.mark.parametrize("door, message", [
+    (None, r"no lane door \(lanes None\).*declares `register_slice:`"),
+    ({}, r"holds voices \[\] but not its walk voice"),
+], ids=["an unstamped door", "a door without the walk voice"])
+def check_a_dialogue_span_without_its_walk_lanes_is_refused(door: dict | None, message: str) -> None:
+    """Must-reject (S1.1a): `_NO_LANES` is gone, so a dialogue span whose door is None, or holds no lanes for
+    its walk voice, is refused before its peer is built."""
+    with pytest.raises(AssertionError, match=message):
+        dialogue._walk_lanes(spec=_dialogue_spec(lanes=door), scoring=a_scoring())
+
+
+def check_a_dialogue_span_with_no_gait_variant_is_refused() -> None:
+    spec = replace(_dialogue_spec(lanes=None), gait_variant=None)
+    with pytest.raises(AssertionError, match=r"no gait variant.*stamps the lanes"):
+        dialogue._walk_lanes(spec=spec, scoring=a_scoring())
 

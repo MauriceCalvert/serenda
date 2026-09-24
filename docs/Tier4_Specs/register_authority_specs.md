@@ -1365,7 +1365,10 @@ against the pre-S2 baseline (main checkout @bf453a4b):
    *(Since prelude_voices.md S1.0 C14 the pair is ONE voice-keyed lane door, `GaitVariant.lanes`
    (voice -> (bar, chord window) -> `WindowLane`), written by `planner/register_lanes.py` and read by
    `register.support_seat.support_target` and the moving peer per chord window; the dedicated-field
-   rule and the never-seat-at-0 refusal stand.)*
+   rule and the never-seat-at-0 refusal stand. Since prelude_voices.md S1.1a every spun-path genre is
+   on the plan -- prelude_arch declares `register_slice: preludes` -- so the plan-less regime is
+   RETIRED: a spun span with no lane door is refused by the seat and the peer, never seated on
+   `walk_target` + lift.)*
 2. **The DP places ONLY the walk voice** (`register_script_costs._figuration_bars`), per bar, at the
    walk's EAR-TUNED home (`walk_target` + the bass-led lift — operator ruling: the frame's per-voice
    home is the FIGURE home and sits the bass-led walk too low to clear the figure; and placing the
@@ -1383,6 +1386,7 @@ against the pre-S2 baseline (main checkout @bf453a4b):
    and OVER the melodic line, so the peer stays in the planned register (the Bb_15 seam) BUT
    `_first_parallel_free` still walks OUT of it when every in-window candidate parallels (a wider
    leap beats a parallel). `window=None` off the scripted path → the key is a constant → byte-identical.
+   *(Until S1.1a, which retired the unscripted spun path: `window` is required, the lane's bounds.)*
    Since prelude_voices.md S1.0 C30 a `rub` key sits between the safety keys and `in_window`: a note a
    semitone off any figure note sounding while it sounds (`spun_vertical.semitone_rub_pcs` -- struck
    with it or struck under it while it is held) ranks below every note that is not, so the window can
@@ -1393,7 +1397,8 @@ against the pre-S2 baseline (main checkout @bf453a4b):
    (2.14) and stays below the invention-lower 1.6 st widest gap (no spurious split). NOT load-bearing
    for the ear-tuned walk (which no longer reads the frame home) but corrects the traced frame.
 4. `BASS_LED_SUPPORT_LIFT` promoted `spun_seat`-private → `common/constants_figuration` (L002), read
-   by both the DP walk home and the legacy seat fallback (A007).
+   by both the DP walk home and the legacy seat fallback (A007). *(The legacy seat fallback was deleted
+   at prelude_voices.md S1.1a; the DP walk home is its one engine reader.)*
 
 **Verified (full Bb battery, seeds 1-24 vs the pre-S2 baseline):** EVERY seed matches the baseline
 error+warning count EXACTLY — S2 introduces NO new error or warning on any of the 24 preludes. The

@@ -55,6 +55,12 @@ cross-span seam veto). The arch therefore composes with the seam veto off, as th
 ear-approved version did; turning it on is a texture change to an ear-approved Form and wants
 the operator's ear, not a flag flip. The leading-tone half is inert here either way -- this
 model does not pass `applied_dominants` to the grid.
+
+**The walk voice is seated by the register plan** (prelude_voices.md S10 S1.1a), as the device
+walk's is: the genre declares `register_slice:`, so the frame is drawn before these spans, the DP
+seats every spun bar's walk voice and is gated like prelude's, and the lanes it stamps aim the
+seat and the moving peer per chord window. The legacy at-or-below-76 walk seat is gone; the
+FIGURE keeps the trajectory stamped here.
 """
 from __future__ import annotations
 

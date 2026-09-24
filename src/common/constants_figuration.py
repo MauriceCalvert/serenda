@@ -268,9 +268,10 @@ FIGURATION_LOWER_TARGET_MIDI: int = 52   # ~E3
 # Semitones the BASS-LED support (the slow UPPER voice, over a figure migrated to the bass) sits
 # above its register target: an octave, so it sings in a genuine upper register clear of the low
 # figure rather than hugging just above it. Promoted from realizer.spun_seat._BASS_LED_SUPPORT_LIFT
-# (L002 cross-module home): the register-authority DP now anchors the WALK voice's ear-tuned home at
+# (L002 cross-module home): the register-authority DP anchors the WALK voice's ear-tuned home at
 # `walk_target + this` when bass-led (register_authority_specs.md S13.7 -- ear-tuned home + DP
-# continuity), the same value the seat adds, so plan and render agree (A007).
+# continuity). The seat added it too, as the plan-less target, until S1.1a deleted that branch
+# (prelude_voices.md S10); it now reads the DP's lane, so the DP home is this value's one engine reader.
 BASS_LED_SUPPORT_LIFT: int = 12
 
 # Semitones of vertical clearance the spun span's two lines keep from each other -- ONE

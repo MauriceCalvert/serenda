@@ -24,7 +24,7 @@ Determinism (A005): integer arithmetic over the drawn cell, the grid and the sco
 
 import logging
 
-from common.constants import BASS_LED_SUPPORT_LIFT, FIGURATION_SUPPORT_CLEARANCE
+from common.constants import FIGURATION_SUPPORT_CLEARANCE
 from common.domain import FigurationSpec, HarmonicSlot, Instrument
 from register.seat_window import fig_seat_window
 from register.skeleton import key_pos_midi, octave_seats, root_degree_in_frame, voice_base_pos
@@ -32,10 +32,11 @@ from register.span_frame import SpanRoles, fig_register_target
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
-# BASS_LED_SUPPORT_LIFT (an octave the bass-led upper support sits above its register target) is
-# promoted to common.constants_figuration (L002) -- the register-authority DP anchors the walk
-# voice's ear-tuned home at the SAME `walk_target + lift` (register_authority_specs.md S13.7), so
-# the scripted seat below and this legacy target agree.
+# The walk voice's HOME -- its role target, plus BASS_LED_SUPPORT_LIFT when bass-led -- is the register
+# DP's (`planner.register_script_costs`, register_authority_specs.md S13.7). The seat never reads that
+# home: it reads the LANE the DP solved from it (`support_target`). The plan-less target that added the
+# lift here was deleted at S1.1a (prelude_voices.md S10), when prelude_arch, its last reader, joined
+# the register plan.
 
 # The DEVELOP opening lift ("a descend opens an octave HIGH and marches down into the middle",
 # operator ear 2026-07-15) used to be added to the register target in the seat. It lives in
@@ -120,8 +121,8 @@ def pair_seats(
     clearance: the figure's octave is authored and the support's is not.
 
     The support's target is `support_target`'s: the plan's lane for this chord window (*w*, its index
-    in the bar) where lanes are stamped, the legacy target where none are. Returns the (figure, support) root seats as diatonic positions in
-    *frame_key*.
+    in the bar), which every spun span carries since S1.1a. Returns the (figure, support) root seats as
+    diatonic positions in *frame_key*.
     """
     return pair_seats_at(slot=slot, spec=spec, bar=bar, roles=roles, frame_key=frame_key, fig_inst=fig_inst,
                          sup_inst=sup_inst, up=up, down=down,
@@ -129,24 +130,30 @@ def pair_seats(
 
 
 def support_target(*, spec: FigurationSpec, roles: SpanRoles, bar: int, w: int) -> int:
-    """The support/WALK voice's register target in chord window *w* of *bar* (MIDI). On the SCRIPTED
-    (prelude) path it is the register plan's LANE for that window (`GaitVariant.lanes`, S1.0 C14): at w=0
-    the per-bar walk seat of register_authority_specs.md S13.7 (home-anchored and continuous, so the
-    support no longer octave-flips as the chord root moves -- the owed-ears Bb/15 bass seam), at a split
-    bar's later window the seat derived for it (S1.0 C12), on which `support_octave` is idempotent -- so
-    the pick is the one the plan derived; a stamped door without this window's lane refuses. Off it (every
-    non-scripted spun genre, `lanes` None) the legacy
-    target stands: the bass-led upper voice an octave above its target (a true upper register over the
-    bass-migrated figure, not hugging it, register-continuous into GATHER). Not a fallback-as-sin -- it
-    is the legacy REGIME every later stage still owns."""
-    lanes = spec.gait_variant.lanes if spec.gait_variant is not None else None
-    if lanes is None:
-        return roles.walk_target + (0 if roles.fig_is_upper else BASS_LED_SUPPORT_LIFT)
-    lane = lanes.get(roles.walk_voice, {}).get((bar, w))
+    """The support/WALK voice's register target in chord window *w* of *bar* (MIDI): the register plan's
+    LANE for that window (`GaitVariant.lanes`, S1.0 C14) -- at w=0 the per-bar walk seat of
+    register_authority_specs.md S13.7 (home-anchored and continuous, so the support no longer octave-flips
+    as the chord root moves -- the owed-ears Bb/15 bass seam), at a split bar's later window the seat
+    derived for it (S1.0 C12), on which `support_octave` is idempotent -- so the pick is the one the plan
+    derived.
+
+    There is ONE path (prelude_voices.md S10 S1.1a): every spun span is seated off the plan, so a span
+    carrying no gait variant or no lane door, and a door without this window's lane, are refused. The
+    plan-less target -- the role target plus the bass-led lift, read where no lanes were stamped -- was
+    prelude_arch's until S1.1a and is deleted; a genre reaching here without lanes declares no
+    `register_slice:`, and the fix is the genre file, never a default target here."""
+    gv = spec.gait_variant
+    assert gv is not None and gv.lanes is not None, (
+        f"bar {bar} window {w}: the spun span at bar {spec.start_bar} carries "
+        f"{'no gait variant' if gv is None else 'no lane door (lanes None)'}, so its walk voice has no planned "
+        f"seat. Every spun span is seated off the register plan (S1.1a): the genre declares `register_slice:` "
+        f"so the planner draws its frame, and attach_register_plan stamps the lanes (planner.register_lanes) "
+        f"-- never seat on a role target here.")
+    lane = gv.lanes.get(roles.walk_voice, {}).get((bar, w))
     assert lane is not None, (
-        f"bar {bar} window {w}: this spun window is on the SCRIPTED path but the register plan gave its walk "
-        f"voice v{roles.walk_voice} no lane (no walk seat). A rendered spun window must be covered by the walk "
-        f"DP -- fix attach_register_plan / build_dp_spans / register_lanes, never seat at 0 (Chaz S2 review).")
+        f"bar {bar} window {w}: the register plan gave this spun window's walk voice v{roles.walk_voice} no "
+        f"lane (no walk seat). A rendered spun window must be covered by the walk DP -- fix "
+        f"attach_register_plan / build_dp_spans / register_lanes, never seat at 0 (Chaz S2 review).")
     return lane.target
 
 

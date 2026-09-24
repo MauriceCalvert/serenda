@@ -15,8 +15,9 @@ clearance SWITCHED OFF (R3, `later_window_comparator: unfiltered_rule`):
 
 The unfiltered pick is `support_octave` itself, handed a SENTINEL figure root that every seat clears: its filter
 then passes everything and only HEAD's own pick rule is left, which is never restated. The support TARGET is
-HEAD's too, `register.support_seat.support_target` (public since S1.0 C12: the DP walk seat where lanes are
-stamped, else the legacy walk target plus the bass-led lift), read at every window as the bar's FIRST-window aim --
+HEAD's too, `register.support_seat.support_target` (public since S1.0 C12: the DP walk seat, the stamped lane;
+the legacy walk target plus the bass-led lift, read where no lanes were stamped, was deleted at S1.1a), read at
+every window as the bar's FIRST-window aim --
 the S0 comparator this census was registered on (R3), so a later window is classed against the bar's walk seat,
 never against its own derived lane (S1.0 C14), on which the render's pick is idempotent; only the SOURCE label is
 this tool's. The
@@ -24,8 +25,12 @@ this tool's. The
 when nothing had to move.
 
 R2 (`reoctave_population: dp_seated_pooled`): the band is read on the pooled windows the DP walk seats
-(`seat_source` walk_dp, which is prelude and toccata_prelude at HEAD); the legacy-seated windows are the reference
-row (prelude_arch, whose seat S1.1a replaces before S1.3). No genre is named in code: the seat regime pools.
+(`seat_source` walk_dp: prelude and toccata_prelude when the census was staged, and every spun window since S1.1a,
+prelude_arch's included); the legacy-seated windows are the reference row (prelude_arch before S1.1a). No genre is
+named in code: the seat regime pools. Since S1.1a the reference row is EMPTY on HEAD -- a lane-less spun span is
+refused by the seat itself (`support_target`) before a row is written, and this census lets HEAD's asserts surface
+-- so `legacy` labels only the windows of a census staged before S1.1a; the label and the pool are kept so a
+re-staged census keeps the staged artefact's shape and its diff shows S1.1a's move.
 D.solo windows are FLAGGED and COUNTED (`solo`: the span's planned texture drops a voice -- the mark the texture
 planner makes off the owner schedule's `solo` turns since S1.0 C21, and the one
 realizer.span_render_loop.render_spans reads);
@@ -33,7 +38,7 @@ S1.3 would refuse in them.
 
 SELF-CHECKS ARE MEASURED, NOT ASSERTED: the census measures S1.3's premise, so each check in `CHECKS` is applied
 from the row's own fields and every failure is a `negative_results` entry. HEAD's own asserts (a spun bar with no
-walk seat, in `pair_seats`) surface uncaught.
+walk seat, or since S1.1a a spun span with no lane door, in `pair_seats`) surface uncaught.
 
 The seat rules are read, never restated: `register.support_seat.pair_seats` and `.support_octave`,
 `register.skeleton.root_degree_in_frame` (promoted from private at S1.0 C10). Each IS the render's own seat
@@ -97,7 +102,8 @@ def classify(*, seats: Seats, target: int, fig_root: int, fig_is_upper: bool, ba
 
 
 def seat_source(*, spec: FigurationSpec) -> str:
-    """Which regime aims the support (`support_target`'s branch): the DP walk seat, or the legacy target."""
+    """Which regime aimed the support: the DP walk seat, or the legacy target -- `support_target`'s two branches
+    until S1.1a, which deleted the second. `span_rows` seats first, so a row reaches here only laned on HEAD."""
     return WALK_DP if spec.gait_variant is not None and spec.gait_variant.lanes is not None else LEGACY
 
 

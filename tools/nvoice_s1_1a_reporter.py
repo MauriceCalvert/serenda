@@ -23,6 +23,11 @@ again over the audition subset (`totals`). The H-stops of the build plan are REA
 
 The draw path is ASSERTED clean (`nvoice_code_state.plan_draw_state`) before the first plan and again, over the
 whole import closure, before anything is written; the table is written first and the provenance LAST.
+
+A PRE-S1.1a INSTRUMENT. Since S1.1a landed (the arch genre declares the slice, and src deleted the plan-less seat,
+the peer's window-None rank and the frameless staff homes that the legacy columns read) it refuses at its own
+preconditions on every seed ("S1.1a has landed"), by design. Its staged artefact is reproduced at the commit its
+provenance names.
 """
 from __future__ import annotations
 

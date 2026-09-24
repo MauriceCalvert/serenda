@@ -387,12 +387,17 @@ def check_the_peer_attacks_a_window_start_and_reads_nothing_outside_it() -> None
     assert onsets[0] == Fraction(1, 2) and all(Fraction(1, 2) <= o < 1 for o in onsets)
 
 
+# The peer's lane bounds, now REQUIRED (S1.1a): the whole MIDI range, so `in_window` is the constant 0 the
+# deleted window-None path gave -- every candidate lies inside the compass below, itself inside it.
+_ANY_WINDOW: tuple[int, int] = (0, 127)
+
+
 def _ranked(*, prev_pos: int, fig_midi: int, change_pcs: frozenset[int], states_root: bool) -> list[int]:
     # C major; the peer is the bass (the figure above it), seated on G2 (position 18).
     return _ranked_peer_positions(
         fig_midi=fig_midi, clear_midi=fig_midi, base_pos=18, fig_is_upper=True, prev_pos=prev_pos,
         fig_dir=0, is_strong=True, states_root=states_root, inst_low=29, inst_high=89,
-        pos_midi=key_pos_midi("C"), change_pcs=change_pcs)
+        pos_midi=key_pos_midi("C"), window=_ANY_WINDOW, change_pcs=change_pcs)
 
 
 def check_a_change_onset_is_a_line_onset_never_a_tritone() -> None:

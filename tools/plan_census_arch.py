@@ -14,9 +14,10 @@ own specs for the SPIN phases (the stamped register targets, the drawn cell), ne
 PER BASS-LED SPIN BAR (the genre's bar clock: one chord window per bar, asserted). The walk voice's home is
 `walk_target + BASS_LED_SUPPORT_LIFT` (76, the home the register DP anchors a bass-led walk at):
   legacy_seat       the LEGACY render seat: the one seat arithmetic, `pair_seats_at`, aimed at that home -- the
-                    legacy target `support_target` gives a bass-led walk where no lane is stamped. It is aimed
-                    there EXPLICITLY, so a stamped lane (S1.1a's register plan) never moves this column: the item
-                    reads the same regime before and after S1.1a, and S1.1a's reporter reads it beside the lane;
+                    target `support_target` gave a bass-led walk where no lane was stamped, until S1.1a deleted
+                    that branch. It is aimed there EXPLICITLY, so a stamped lane (S1.1a's register plan) never
+                    moves this column: the item reads the same regime before and after S1.1a, and S1.1a's
+                    reporter read it beside the lane;
   nearest76_dp      the seat nearest the home among `voice_candidates` at the DP's figuration reach
                     (`_DEFAULT_REACH`): the set S1.1a's DP chooses from (R8: the move flag reads this set);
   nearest76_render  the same over the render's own seat set (`octave_seats` at offset 0 in the walk's compass);

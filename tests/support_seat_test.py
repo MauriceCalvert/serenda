@@ -4,8 +4,10 @@
 `support_octave` picks the support's octave AGAINST the figure's seat (#0264): the nearest clearing
 seat, a bass-led support at or below its target, and the widest gap -- logged -- where the compass
 admits none. `pair_seats` is the whole pair: the render's seat (`spun_gesture._seat`) returns exactly
-its seats. Falsifiers (E007): a develop span with no trajectory, and a support compass that holds no
-chord root, are refused by name; a zero walk seat is refused in register_carrier_thread_test.
+its seats, the support aimed at its window's lane on either lead (there is no plan-less target since
+S1.1a). Falsifiers (E007): a develop span with no trajectory, a support compass that holds no chord
+root, and a spun span with no gait variant or no lane door (the deleted plan-less path) are refused by
+name; a zero walk seat is refused in register_carrier_thread_test.
 """
 import logging
 from dataclasses import replace
@@ -97,10 +99,11 @@ def _seats(spec: FigurationSpec, *, slot: HarmonicSlot | None = None,
 
 def check_the_render_seat_is_the_shared_function() -> None:
     """`spun_gesture._seat`, the seat every spun chord window takes, returns `pair_seats`' seats -- on a
-    tonic and a dominant window, scripted and legacy."""
+    tonic and a dominant window, soprano-led and bass-led."""
     scoring = a_scoring()
     dominant = a_slot(function="D", numeral="V", root_pc=7, chord_pcs=frozenset({7, 11, 2}))
-    for spec in (_spec(register_targets=(72,), walk_targets=(48,)), _spec(register_targets=(48,), lead_role="bass")):
+    for spec in (_spec(register_targets=(72,), walk_targets=(48,)),
+                 _spec(register_targets=(48,), walk_targets=(76,), lead_role="bass")):
         roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
         up, down = cell_reach(CELL.intervals)
         frame = _SpanFrame(spec=spec, cell=CELL, roles=roles, pos_midi=_MIDI, up=up, down=down,
@@ -110,18 +113,39 @@ def check_the_render_seat_is_the_shared_function() -> None:
             assert _seat(frame=frame, bar=1, slot=slot, w=0) == _seats(spec, slot=slot)
 
 
-def check_the_scripted_support_reads_its_walk_seat_and_the_legacy_one_its_lifted_target() -> None:
-    """Scripted: the walk seat 60 under a figure planned at 72 -- the legacy target (52) would seat 48, so
-    this separates the two. Legacy, bass-led: the RH support targets 64 + the 12 lift = 76 and sits at or
-    below it, on 72, over a figure planned at 48."""
-    assert tuple(_MIDI(p) for p in _seats(_spec(register_targets=(72,)))) == (72, 48), "fixture: legacy seats 48"
+def check_the_support_reads_its_walk_seat_on_either_lead() -> None:
+    """Soprano-led: under a figure planned at 72 the walk seats 60 and 48 each seat the support there -- the
+    lane decides the octave. Bass-led: the RH support aimed at a lane of 76 sits at or below it, on 72, over a
+    figure planned at 48 (the pick rule, not a lift: the lift is the DP home's, never the seat's)."""
     assert tuple(_MIDI(p) for p in _seats(_spec(register_targets=(72,), walk_targets=(60,)))) == (72, 60)
-    assert tuple(_MIDI(p) for p in _seats(_spec(register_targets=(48,), lead_role="bass"))) == (48, 72)
+    assert tuple(_MIDI(p) for p in _seats(_spec(register_targets=(72,), walk_targets=(48,)))) == (72, 48)
+    assert tuple(_MIDI(p) for p in _seats(_spec(register_targets=(48,), walk_targets=(76,),
+                                                lead_role="bass"))) == (48, 72)
+
+
+@pytest.mark.parametrize("lead_role", ["soprano", "bass"])
+def check_a_spun_span_with_no_gait_variant_is_refused(lead_role: str) -> None:
+    """Must-reject (S1.1a): the plan-less target is deleted, so a spun span reaching the seat with no gait
+    variant names the fix -- the genre's register slice and the lane stamp -- whatever its lead."""
+    spec = replace(a_figuration_spec(start_bar=1, bars=1, lead_role=lead_role), spun_cell=CELL,
+                   figure_family="spun_gesture")
+    roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=a_scoring()))
+    with pytest.raises(AssertionError, match=r"no gait variant.*declares `register_slice:`.*stamps the lanes"):
+        support_target(spec=spec, roles=roles, bar=1, w=0)
+
+
+@pytest.mark.parametrize("lead_role", ["soprano", "bass"])
+def check_a_spun_span_with_no_lane_door_is_refused(lead_role: str) -> None:
+    """Must-reject (S1.1a): a gait variant whose door was never stamped (`lanes` None) is the deleted plan-less
+    path -- refused, never aimed at the role target plus the bass-led lift."""
+    spec = _spec(register_targets=(72,), lead_role=lead_role)
+    assert spec.gait_variant is not None and spec.gait_variant.lanes is None, "fixture: an unstamped door"
+    with pytest.raises(AssertionError, match=r"no lane door \(lanes None\).*declares `register_slice:`"):
+        _seats(spec)
 
 
 def check_a_develop_span_without_a_trajectory_is_refused() -> None:
-    spec = replace(a_figuration_spec(start_bar=1, bars=1), spun_cell=CELL, figure_family="spun_gesture",
-                   spun_develop="descend")
+    spec = replace(_spec(register_targets=(), walk_targets=(48,)), spun_develop="descend")
     with pytest.raises(AssertionError, match="carries no register trajectory"):
         _seats(spec)
 
@@ -129,14 +153,15 @@ def check_a_develop_span_without_a_trajectory_is_refused() -> None:
 def check_a_support_compass_holding_no_root_is_refused() -> None:
     """A support compass of [61, 70] holds no C at all."""
     with pytest.raises(AssertionError, match="no octave seats the support's root"):
-        _seats(_spec(register_targets=(72,)), sup_inst=a_instrument(name="lh", sounding_low=61, sounding_high=70))
+        _seats(_spec(register_targets=(72,), walk_targets=(48,)),
+               sup_inst=a_instrument(name="lh", sounding_low=61, sounding_high=70))
 
 
 def check_pair_seats_is_pair_seats_at_aimed_at_the_support_target() -> None:
-    """S1.0 C12's split: `pair_seats` aims the support at `support_target` (the stamped walk seat, else the
-    legacy target); `pair_seats_at` takes the aim from its caller and moves ONLY the support with it."""
+    """S1.0 C12's split: `pair_seats` aims the support at `support_target` (the stamped walk seat);
+    `pair_seats_at` takes the aim from its caller and moves ONLY the support with it."""
     scoring = a_scoring()
-    for spec in (_spec(register_targets=(72,), walk_targets=(60,)), _spec(register_targets=(72,))):
+    for spec in (_spec(register_targets=(72,), walk_targets=(60,)), _spec(register_targets=(72,), walk_targets=(48,))):
         roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
         up, down = cell_reach(CELL.intervals)
         common = dict(slot=a_slot(), spec=spec, bar=1, w=0, roles=roles, frame_key="C", up=up, down=down,

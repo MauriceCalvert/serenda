@@ -142,10 +142,10 @@ def _band_candidates(
 def _ranked_peer_positions(
     *, fig_midi: int, clear_midi: int, base_pos: int, fig_is_upper: bool,
     prev_pos: int | None, fig_dir: int, is_strong: bool, states_root: bool,
-    inst_low: int, inst_high: int, pos_midi: PosMidi, prev_dir: int = 0,
+    inst_low: int, inst_high: int, pos_midi: PosMidi, window: tuple[int, int], prev_dir: int = 0,
     raised_pcs: frozenset[int] = frozenset(), want: frozenset[int] = frozenset(),
-    approach_midi: int | None = None, window: "tuple[int, int] | None" = None,
-    change_pcs: frozenset[int] = frozenset(), rub_pcs: frozenset[int] = frozenset(),
+    approach_midi: int | None = None, change_pcs: frozenset[int] = frozenset(),
+    rub_pcs: frozenset[int] = frozenset(),
 ) -> list[int]:
     """The moving PEER voice's candidate positions, ranked by MUSICAL preference (best first) --
     but WITHOUT parallel avoidance, which spin_bar_peer delegates to the shared D013 authority
@@ -254,8 +254,8 @@ def _ranked_peer_positions(
         # figure) and OVER the melodic line, so the peer stays in the planned register (the owed-ears
         # Bb/15 seam) but the parallel veto (_first_parallel_free, applied after) still walks OUT of
         # it when every in-window candidate parallels (a wider leap beats a parallel perfect, #0278).
-        # 0 (unset -- off the scripted path) is a constant, so the sort is byte-identical there.
-        in_window: int = 0 if (window is None or window[0] <= pos_midi(pos) <= window[1]) else 1
+        # The window is REQUIRED: every spun window is laned since S1.1a (prelude_voices.md S10).
+        in_window: int = 0 if window[0] <= pos_midi(pos) <= window[1] else 1
         rub: int = 1 if pos_midi(pos) % 12 in rub_pcs else 0  # lawcheck: L028 midi -> pitch class
         if states_root:   # the plan pinned this onset's root to THIS voice (the functional bass)
             # `seat` before `step`: state the root NEAREST THE REGISTER SEAT, not the one nearest
@@ -300,9 +300,8 @@ def spin_bar_peer(
     *, fig_notes: list[RawNote], peer_base_pos: int, fig_is_upper: bool,
     peer_onsets: list[Fraction], bar_end: Fraction, metre: tuple[int, int],
     inst_low: int, inst_high: int, prev_pos: int | None, pos_midi: PosMidi,
-    root_pin: "RootPin | None", raised_pcs: frozenset[int] = frozenset(),
-    quality_pcs: frozenset[int] = frozenset(),
-    approach_midi: int | None = None, window: "tuple[int, int] | None" = None,
+    root_pin: "RootPin | None", window: tuple[int, int], raised_pcs: frozenset[int] = frozenset(),
+    quality_pcs: frozenset[int] = frozenset(), approach_midi: int | None = None,
     change_pcs: frozenset[int] = frozenset(),
 ) -> tuple[list[RawNote], int]:
     """One bar's PEER voice for the dialogue texture: a moving melodic line, one note per peer
@@ -334,7 +333,11 @@ def spin_bar_peer(
     ``root_pin`` is the PLAN's root statement for this window's peer, or None where it owes none
     (#0381). The moving peer's rule is stamped as "only a window that STARTS its bar", which is
     exactly what the B3 refit's ``change_pcs`` test used to say inline, so a mid-bar window arrives
-    with no pin and its first onset stays a line onset."""
+    with no pin and its first onset stays a line onset.
+
+    ``window`` is the (lo, hi) of the walk voice's planned LANE for this chord window, which the ranking
+    prefers without binding (``_ranked_peer_positions``' ``in_window``). It is required: every spun window
+    is laned since S1.1a, so there is no unscripted peer to rank (prelude_voices.md S10)."""
     notes: list[RawNote] = []
     prev: int | None = prev_pos
     # The peer's own direction, restarted each bar so no cross-bar state is threaded: the first

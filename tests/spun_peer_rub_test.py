@@ -12,7 +12,7 @@ import pytest
 
 import realizer.spun_peer as spun_peer
 from realizer.spun_vertical import semitone_rub_pcs
-from tests.spun_peer_test import _run_peer
+from tests.spun_peer_test import _ANY_WINDOW, _run_peer
 
 _Q = Fraction(1, 16)
 _BEATS: tuple[int, ...] = (0, 4, 8, 12)   # a peer note a beat long, over four figure 16ths
@@ -64,5 +64,6 @@ def check_the_rub_key_never_outranks_the_safety_keys() -> None:
     clearance is ever traded to avoid one."""
     rank = lambda rub: spun_peer._ranked_peer_positions(
         fig_midi=_ARP_B[0][2], clear_midi=71, base_pos=-8, fig_is_upper=True, prev_pos=-8, fig_dir=0,
-        is_strong=True, states_root=False, inst_low=0, inst_high=127, pos_midi=lambda p: 60 + p, rub_pcs=rub)
+        is_strong=True, states_root=False, inst_low=0, inst_high=127, pos_midi=lambda p: 60 + p,
+        window=_ANY_WINDOW, rub_pcs=rub)
     assert rank(frozenset(range(12))) == rank(frozenset())

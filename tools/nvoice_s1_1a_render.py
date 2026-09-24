@@ -13,7 +13,9 @@ the larger of the notes A has that B lacks and the notes B has that A lacks, so 
 or dropped one counts too. A note's bar is its onset over the plan's bar length, 1-based (no note before 0,
 asserted). E010 counts the checker's error faults (`checker.audition_gate.error_faults`, the one error idiom). The
 planned staff homes are `output.staff_home_planned.planned_homes` over the composed plan: A's are the frameless
-branch's rank order, so `staff_homes_rank_order` says whether B's frame keeps them.
+branch's rank order, so `staff_homes_rank_order` says whether B's frame keeps them. PRE-S1.1a: S1.1a deleted that
+branch (a frameless texture plan is refused) and the lane-less A it composed; the reporter's preconditions refuse
+before this layer runs on any checkout where S1.1a has landed.
 """
 from __future__ import annotations
 

@@ -315,9 +315,11 @@ def compose(
     # door, `GaitVariant.lanes` (S1.0 C14; NOT `bass_targets` -- Chaz S2 review) so the spun seat reads
     # it, and stamp the frame's gather target onto the final retrieved cadence (close handover,
     # S4.5). The FIGURE keeps its trajectory; only the walk/support voice is scripted at S2. The walk
-    # stamp reaches the figuration genres that declare a slice (prelude, toccata_prelude); the close
-    # handover every slice genre, the invention included; canon's degenerate frame (S4.7) and every other
-    # genre (a None return) leave `plan` unchanged.
+    # stamp reaches every spun-path genre (a Form requiring a texture preset), each of which declares a
+    # slice (prelude, toccata_prelude, and prelude_arch since S1.1a, prelude_voices.md S10 -- the spun seat
+    # and peer refuse a lane-less span);
+    # the close handover every slice genre, the invention included; canon's degenerate frame (S4.7) and
+    # every other genre (a None return) leave `plan` unchanged.
     # Attach the register plan. The plan arrives with its final cadence already APPENDED past the
     # body by the close engine (close_append, at plan time -- S5.10 as built, unified_close.md
     # Stage 3), for every genre alike.
