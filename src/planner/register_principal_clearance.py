@@ -1,5 +1,6 @@
-"""A1, plan-hard seat clearance between the figuration walk (the principal) and its runner -- INERT until S1.3's B1
-wires it into `register_script_costs._figuration_bars` (prelude_voices.md S10 S1.3 and S4.5 `admissible`; #0264).
+"""A1, plan-hard seat clearance between the figuration walk (the principal) and its runner -- wired at S1.3's B1
+into `register_script_costs._figuration_bars` on every spun walk bar (prelude_voices.md S10 S1.3 and S4.5
+`admissible`; #0264).
 
 The render seats every spun chord window's support among `register.support_seat.support_seats` and re-octaves it
 wherever the plan's walk seat does not clear the figure's root by FIGURATION_SUPPORT_CLEARANCE (census (i)'s

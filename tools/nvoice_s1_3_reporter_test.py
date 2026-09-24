@@ -60,15 +60,16 @@ def _walk(*, fig_target: int, walk_hand: Instrument | None = None) -> tuple[plan
 
 # -- the landed precondition -----------------------------------------------------------------------------------------
 
-def check_a_pre_s1_3_chain_passes_the_precondition() -> None:
-    """HEAD's walk hooks name no A1 row (the apex's are fine); a bar outside the walks is never read."""
-    plan_layer.assert_not_landed(head=[_span((48, 60), rows=(APEX_ROW,)), _span((60,), rows=(A1_ROW,), bar=2)],
-                                 walks={1: None})
+def check_a_pre_s1_3_span_builder_passes_the_precondition(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The span builder as it stood before B1: no A1 hook bound, so the reporter runs."""
+    monkeypatch.delattr(plan_layer.span_builder, "principal_runner_hook")
+    plan_layer.assert_not_landed()
 
 
-def check_a_chain_already_naming_an_a1_row_is_refused() -> None:
-    with pytest.raises(AssertionError, match="S1.3 has landed.*name A1 rows"):
-        plan_layer.assert_not_landed(head=[_span((48, 60), rows=(A1_ROW,))], walks={1: None})
+def check_a_span_builder_wiring_a1_is_refused() -> None:
+    """Must-reject: since B1 the builder binds the hook -- HEAD is the S13 chain."""
+    with pytest.raises(AssertionError, match="S1.3 has landed.*wires the A1 hook"):
+        plan_layer.assert_not_landed()
 
 
 # -- the S13 span and the render-set diagnostic ----------------------------------------------------------------------
@@ -273,15 +274,11 @@ def check_the_totals_name_s13s_moves_refusals_entries_floors_and_the_diagnostics
 
 # -- one real plan ---------------------------------------------------------------------------------------------------
 
-def check_one_real_plan_measures_whole_with_both_parities_holding() -> None:
-    """The census referent genre's first referent seed: HEAD's re-solve is the plan's and S13 seats from HEAD's set
-    (both asserted by the plan layer), the runner roots are the render's figure seats and S13's render pick is its
-    lane on every window, and the summary carries every solve. S1.3 has not landed, so the precondition passes."""
+def check_one_real_plan_is_refused_now_s1_3_has_landed() -> None:
+    """The census referent genre's first referent seed: since S1.3's B1 production's spun walk spans carry A1, so the
+    precondition refuses -- a pre-S1.3 instrument, reproduced at its provenance commit (the S1.1a precedent). Its
+    measurement of a real plan (both parities holding on every window) was run and staged at `0b3bb9343`."""
     reg = reporter.census.registration(reporter.CENSUS_TOPIC)
     read = plan_read(reg.referent_genre, reg.referent_seeds[0], None)
-    summary, rows = plan_layer.measure_plan(read, approved=True)
-    assert summary["stage_reached"] == DONE and rows and set(summary["refusals"]) == set(plan_layer.SOLVES)
-    assert all(row["fig_parity"] for row in rows)
-    assert all(row["render_pick_is_lane"] in (True, None) for row in rows)
-    assert all(row["class"] in (None, *plan_layer.CLASSES) for row in rows)
-    assert summary["spun_windows"] == len(rows)
+    with pytest.raises(AssertionError, match="S1.3 has landed"):
+        plan_layer.measure_plan(read, approved=True)

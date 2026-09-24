@@ -1,13 +1,15 @@
 """A1, plan-hard seat clearance (`planner.register_principal_clearance`; prelude_voices.md S10 S1.3, S4.5; #0264).
 
-Inert until B1 wires it: nothing in src imports the module, so these fixtures are its whole contract. The walk keeps
+Wired at B1 into `register_script_costs._figuration_bars` on every spun walk bar, composed after C29's apex hook; the
+last section solves through it. The walk keeps
 HEAD's own candidates (the render's compass set was measured and rejected, S1.3); the runner roots are the figure roots
 `pair_seats` seats, and the A1 hook refuses a seat that does not clear its runner by FIGURATION_SUPPORT_CLEARANCE on
 the bar's first window AND on each later window, where the seat judged is the one the render derives from the node's
 (the `register_later_windows` arithmetic, `pair_seats_at` here as the oracle). B1 calls the module from
 `register_script_costs._figuration_bars`, so it may import nothing from there. Must-rejects (E007): a seat inside the
 clearance at w0, a later window with no clearing seat, a crossing, a pedal span's runner, runner roots that miss the
-bar, an empty composition, a hook returning a bool, and an import of the span builder.
+bar, an empty composition, a hook returning a bool, an import of the span builder, and a spun walk with no clearing
+candidate at the solve.
 """
 import ast
 from dataclasses import replace
@@ -18,10 +20,12 @@ import pytest
 import planner.register_principal_clearance as clearance_module
 from common.constants import FIGURATION_SUPPORT_CLEARANCE
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, Instrument, Scoring
+from common.domain_register import ApexSpan, GatherSpec, HomeBand, RegisterFrame
 from common.domain_lane import WindowLane
 from common.testing.dto_builders import a_figuration_spec, a_instrument, a_scoring, a_slot, a_variant
 from common.voice_layout import from_scoring
 from planner.register_principal_clearance import Hook, compose_admissible, principal_runner_hook, runner_roots
+from planner.register_script_solve import solve_register_script
 from register.chord_window import bar_windows
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi
@@ -184,3 +188,46 @@ def check_a_hook_returning_a_bool_is_refused() -> None:
     """Must-reject: a bool from a composed hook would admit every node it means to refuse."""
     with pytest.raises(AssertionError, match="each must return the tuple"):
         compose_admissible(lambda seats: True)({1: 60})
+
+
+# ---- the wiring (B1): the walk's seat is chosen clear of its runner ------------------------------------------------
+
+def _low_figure_scoring(walk_low: int) -> Scoring:
+    """The figure's hand reaching down to 36, so it can root on 48 -- the walk's own nearest seat to its home (52);
+    the walk's hand from *walk_low*, which decides whether its candidates hold 36."""
+    base = a_scoring()
+    return replace(base, assignments={0: a_instrument(name="rh", sounding_low=36, sounding_high=89),
+                                      1: a_instrument(name="lh", sounding_low=walk_low, sounding_high=65)})
+
+
+def _frame() -> RegisterFrame:
+    """A frame whose apex binds nothing, so A1 is the only row that can refuse a walk seat."""
+    return RegisterFrame(home={0: HomeBand(64.0, 3), 1: HomeBand(52.0, 3)}, shape={0: "flat", 1: "flat"},
+                         opening={0: 0, 1: 0}, apex=ApexSpan(1, 1, {0: 127, 1: 127}),
+                         gather=GatherSpec(1, {0: 60, 1: 48}), home_shift=None)
+
+
+def _walk_seat(spec: FigurationSpec, scoring: Scoring) -> int:
+    script = solve_register_script(frame=_frame(), events=(), figurations=[spec], entries=[], episodes=[],
+                                   grid=WHOLE, scoring=scoring, total_bars=1, bar_length=BL)
+    return script.bars[1][0].target
+
+
+def check_the_solve_seats_a_spun_walk_clear_of_its_runner() -> None:
+    """Under a figure rooted on 48, the walk's nearest seat to its home is 48 itself -- where the pedal twin (no
+    runner, the apex row alone) seats it. The spun walk refuses 48 (gap 0) and 60 (a crossing) where it is chosen
+    and takes 36, twelve below: the render no longer has to re-octave it (census (i)'s `reoctave`)."""
+    scoring = _low_figure_scoring(walk_low=24)
+    spec = _spec(fig_target=48)
+    assert runner_roots(spec=spec, roles=_roles(spec, scoring), scoring=scoring, grid=WHOLE,
+                        bar_length=BL) == {(1, 0): 48}, "fixture: the figure roots on 48"
+    assert _walk_seat(replace(spec, spun_cell=None, figure_family=a_figuration_spec().figure_family),
+                      scoring) == 48, "fixture: unhooked, the walk sits in the figure's own octave"
+    assert _walk_seat(spec, scoring) == 36
+
+
+def check_a_spun_walk_with_no_clearing_candidate_is_refused_by_name() -> None:
+    """Must-reject (L030): a walk hand from 40 holds C at 48 and 60 only -- 48 is the figure's own root, 60 crosses
+    it -- so the solve names the row and seats nothing, never a seat the render would have to relax."""
+    with pytest.raises(AssertionError, match=r"L030.*principal_runner v1/v0 bar 1 w0"):
+        _walk_seat(_spec(fig_target=48), _low_figure_scoring(walk_low=40))

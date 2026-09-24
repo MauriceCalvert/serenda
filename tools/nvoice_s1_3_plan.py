@@ -42,8 +42,8 @@ PRIVATE CROSS-MODULE READS (engine code no tool may restate): `register_script_c
 (the walk's reach and C29's hook, rebuilt over the diagnostics' windows), `register_driver_step._body_floor` (the
 close handover's floor).
 
-A PRE-S1.3 INSTRUMENT: `assert_not_landed` refuses a plan whose production walk spans already name an A1 row -- once B1
-lands there is no HEAD solve left to measure the move from.
+A PRE-S1.3 INSTRUMENT: `assert_not_landed` refuses to run once the span builder wires A1 (S1.3's B1) -- then there is
+no HEAD solve left to measure the move from.
 """
 from __future__ import annotations
 
@@ -54,6 +54,7 @@ from types import MappingProxyType
 from typing import Mapping, Sequence
 
 import plan_census_ladder as ladder
+import planner.register_script_costs as span_builder
 from common import voice_layout
 from common.domain import FigurationSpec, FormalPlan, HarmonicSlot, Scoring
 from common.domain_register import BarWindow, RegisterEvent, RegisterScript
@@ -182,16 +183,16 @@ def variant(name: str, spans: Sequence[DPSpan], walks: Mapping[int, WalkBar], *,
                  if span.bars[0] in walks else span for span in spans)
 
 
-def assert_not_landed(*, head: Sequence[DPSpan], walks: Mapping[int, WalkBar]) -> None:
-    """S1.3 has landed when production's spun walk spans already name an A1 row on one of their own candidates: then
-    HEAD is the S13 chain and there is no move left to measure."""
-    rows = [row for span in head if span.bars[0] in walks and span.admissible is not None
-            for seat in span.candidates[span.voices[0]]
-            for row in span.admissible(MappingProxyType({span.voices[0]: seat})) if _A1_ROW.fullmatch(row)]
-    assert not rows, (
-        f"S1.3 reporter: S1.3 has landed -- production's spun walk spans already name A1 rows ({rows[:2]}), so there "
-        f"is no HEAD solve left to measure the move from. A pre-S1.3 instrument: reproduce its artefact at its "
-        f"provenance commit")
+def assert_not_landed() -> None:
+    """S1.3 has landed when the span builder wires A1: `_figuration_bars` reads `principal_runner_hook`, so its module
+    binds the name. Then HEAD is the S13 chain and there is no move left to measure. The check is STRUCTURAL, never a
+    probe of a span's hook: C29's apex hook runs first and reads the seat's window, so a probe seat must be one of the
+    span's own candidates -- and on a plan whose candidates all clear the runner (the referent plan's do) no candidate
+    can show the wiring, so a probe would read "not landed" and measure HEAD against itself."""
+    assert not hasattr(span_builder, "principal_runner_hook"), (
+        "S1.3 reporter: S1.3 has landed -- `register_script_costs` wires the A1 hook, so there is no HEAD solve left "
+        "to measure the move from. A pre-S1.3 instrument: reproduce its artefact at its provenance commit "
+        "(`0b3bb9343`)")
 
 
 # -- the solves ------------------------------------------------------------------------------------------------------
@@ -250,7 +251,7 @@ def solves(read: PlanRead) -> Solves:
     events = classify_events(total_bars=plan.total_bars, **chain)
     head = build_dp_spans(frame=plan.register_frame, pair=read.pair, **chain)
     walks = walk_bars(plan, scoring)
-    assert_not_landed(head=head, walks=walks)
+    assert_not_landed()
     run = functools.partial(solve, read=read, events=events,
                             m4=reach_bounds(artefact=load_register_frame(slice_name=brief.register_slice)))
     got = Solves(read=read, walks=walks, by_name={HEAD: run(head), **{

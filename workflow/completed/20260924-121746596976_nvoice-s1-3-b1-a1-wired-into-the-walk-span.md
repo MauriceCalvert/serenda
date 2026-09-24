@@ -1,0 +1,3 @@
+## 2026-09-24 (12:17) — nvoice S1.3 B1: A1 wired into the walk span
+
+S1.3 B1: A1 (the walk clears its runner by 8 on every chord window) composed after C29's apex hook in _figuration_bars, on spun spans; candidates stay HEAD's. Reporter landed-check made structural (the builder binds the hook). Q1: P/A/I/X/C byte-identical; notes move only on the reporter's plans: prelude 10 (b2 peer; close b21-22 re-walked, 2 contrary beat_octaves warnings, 0 errors), prelude 24 (b16-18), toccata_prelude 8 (b1-2, b32-35); toccata 7 trace only. 352 targeted tests green; M008 register_script_costs 75. Master ff waits for Bob on the moved pieces.

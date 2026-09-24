@@ -26,6 +26,7 @@ from common.voice_layout import from_scoring
 from planner.entry_line_seats import line_home_seat, line_seats, voice_compass
 from planner.entry_material_line import entry_line
 from planner.episode_band_seats import episode_bands
+from planner.register_principal_clearance import compose_admissible, principal_runner_hook, runner_roots
 from register.seat_window import fig_seat_window
 from register.skeleton import root_degree_in_frame, octave_seats
 from register.span_frame import SpanRoles, span_roles
@@ -52,8 +53,8 @@ class DPSpan:
     # a ceiling read off it would price a fiction.
     ceiling: dict[int, int] = field(default_factory=dict)
     # The S1.0 hooks (prelude_voices.md S4.3 DPSpan and S4.5, S10 C11); the figuration walk sets
-    # `admissible` to the frame's apex rule (C29), the rest wait for a later stage. Each sees read-only
-    # seats {voice: seat}. `admissible` returns the names of the rows one node
+    # `admissible` to the frame's apex rule (C29) and, on a spun span, A1's clearance of its runner (S1.3),
+    # the rest wait for a later stage. Each sees read-only seats {voice: seat}. `admissible` returns the names of the rows one node
     # FAILS (() = admissible; None = the whole candidate product), so a refusal can name them.
     # `edge_admissible` judges one transition, the previous span's seats then this span's (None = every
     # transition) -- EVERY consecutive pair, a tacet gap included, so it must allow a pair in which the
@@ -137,19 +138,27 @@ def _figuration_bars(*, fg: FigurationSpec, frame: RegisterFrame, scoring: Scori
     (operator ruling 2026-08-27: the frame's per-voice home is the FIGURE home and sits the bass-led
     walk too low to clear the figure). A seat whose window passes the frame's apex is INADMISSIBLE where it is
     chosen (`_apex_hook`, S1.0 C29): the ladder's rung 1, which trimmed every bar's top seat when one bar
-    broke the apex, never has to."""
+    broke the apex, never has to. On a SPUN span a seat that does not clear its runner by the ruled gap, on every
+    chord window of the bar, is inadmissible too (A1, `planner.register_principal_clearance`, prelude_voices.md
+    S10 S1.3: seat clearance is plan-hard, where the render used to re-octave the seat after the fact); a pedal
+    span seats no runner against its walk and keeps the apex row alone."""
     roles = span_roles(spec=fg, layout=layout)
     walk = roles.walk_voice
     walk_home = walk_home_centre(roles=roles)
+    runners = (runner_roots(spec=fg, roles=roles, scoring=scoring, grid=grid, bar_length=bar_length)
+               if fg.spun_cell is not None else None)
     out: list[DPSpan] = []
     for bar in range(fg.start_bar, fg.start_bar + fg.bars):
         slot = slot_at(grid=grid, onset=(bar - 1) * bar_length)
         root_degree = root_degree_in_frame(slot=slot, frame_key=fg.from_key)
         c, h, w = voice_candidates(voice=walk, home_centre=walk_home, reach=_DEFAULT_REACH,
                                    frame_key=fg.from_key, root_degree=root_degree, scoring=scoring)
+        apex = _apex_hook(frame=frame, voice=walk, bar=bar, window=w)
         out.append(DPSpan(bars=(bar,), voices=(walk,), candidates={walk: c},
                           home_seat={walk: h}, window={walk: w},
-                          admissible=_apex_hook(frame=frame, voice=walk, bar=bar, window=w)))
+                          admissible=apex if runners is None else compose_admissible(apex, principal_runner_hook(
+                              spec=fg, roles=roles, scoring=scoring, bar=bar, grid=grid, bar_length=bar_length,
+                              runners=runners))))
     return out
 
 

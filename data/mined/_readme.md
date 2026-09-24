@@ -59,7 +59,8 @@ A pre-S1.1a measurement: once S1.1a landed (the genre declares the slice) the re
 so the topic is reproduced at the commit its provenance names.
 `s1_3_seat/` is S1.3's DARK REPORTER (`tools/nvoice_s1_3_reporter.py`, prelude_voices.md §10 S1.3): per plan of the census
 population, HEAD's own register chain solved four ways -- HEAD; S13, HEAD's own walk candidates with the A1 clearance
-hook (`src/planner/register_principal_clearance.py`, inert until S1.3's B1); and two DIAGNOSTICS of the rejected
+hook (`src/planner/register_principal_clearance.py`, wired at S1.3's B1, since when the reporter refuses at its
+precondition and is reproduced at `0b3bb9343`); and two DIAGNOSTICS of the rejected
 widening, the walk on the render's compass set with the apex hook alone (SET) and with A1 too (SET13) -- each followed
 by the later windows, the ledger and the report-only validator. `seat_solve.yaml` holds one row per spun chord window
 (the runner root, HEAD's lane and render seat, the S13 lane and its move class, the parity checks, whether HEAD's set
