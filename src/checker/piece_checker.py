@@ -108,6 +108,7 @@ def check_piece(
     free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = (),
     check_span_boundary: bool = True,
     open_strings: dict[int, frozenset[int]] | None = None,
+    runner_by_bar: dict[int, int] | None = None,
 ) -> list[PieceFault]:
     """Check a complete piece. Returns every fault found, each tiered by D012
     (`_assign_severities`: error, warning, or cadence-scoped).
@@ -149,6 +150,10 @@ def check_piece(
     strings. None (the default, and every partial fixture) skips the law and exempts
     nothing from the gate, exactly as a missing harmonic_grid skips the chromatic
     checks.
+    runner_by_bar: bar -> the voice the PLAN seats as runner there (each span texture's
+    runner, S1.0 C18): `bar_shape_repeat` then reads each bar's runner, never crossing a runner
+    change, and leaves unplanned bars (the close) unaudited (RQ5). None (the default: a plan with
+    no span texture, and every partial fixture) keeps the highest-mean lead voice.
     free_tail_spans: [lo, hi) onset ranges owned by an episode's directed FREE TAIL
     (finding 0314). Scopes the masked_resolution rule OUT of these spans in
     _check_masked_resolutions (a directed 2-voice tail sheds its leading tone by leap;
@@ -182,6 +187,7 @@ def check_piece(
     faults.extend(_check_repetition_invariant(
         by_voice=by_voice,
         metre=metre,
+        runner_by_bar=runner_by_bar,
     ))
     # D013's note-to-note walk and W4's beat-sampled one, side by side: one statement, because
     # check_piece sits at the M008 function cap.

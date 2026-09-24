@@ -192,8 +192,9 @@ _RUNS_ON_ONE_VOICE: dict[str, str] = {
     "literal_repeat": "piece_checker_repetition._check_literal_repeats -> repetition.find_loops, per voice; "
                       "a one-voice bowed line is judged with P1 (repetition_pedal), which spares a "
                       "bariolage over an open-string pedal (D019)",
-    "bar_shape_repeat": "piece_checker_repetition._check_repetition_invariant reads the LEAD voice; with "
-                        "one voice that voice IS the lead",
+    "bar_shape_repeat": "piece_checker_repetition._check_repetition_invariant reads the LEAD voice (the "
+                        "planned runner where a span texture states one, S1.0 C18); with one voice that "
+                        "voice IS the lead",
     "monotone_pitch_field": "piece_checker_pitch_field.check_pitch_field folds the whole piece's pitch classes",
     "span_boundary": "piece_checker_spans._check_span_boundaries tests each note against the span list",
     "unwarranted_chromatic": "piece_checker_chromatic._check_chromatic_warrant tests each note against its slot",

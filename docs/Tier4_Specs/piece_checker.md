@@ -146,6 +146,7 @@ def check_piece(
     free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = (),
     check_span_boundary: bool = True,            # False for the woven surface
     open_strings: dict[int, frozenset[int]] | None = None,   # the repeat-run law (#0491) and P1 (D019)
+    runner_by_bar: dict[int, int] | None = None,  # the planned runner per bar (S1.0 C18, RQ5)
 ) -> list[PieceFault]:
 ```
 

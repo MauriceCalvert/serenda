@@ -25,6 +25,7 @@ from common.domain import (
     Note,
     ResolvedBrief,
     Scoring,
+    FigurationSpec,
     FormalPlan,
 )
 from composition_model import get_model
@@ -326,6 +327,10 @@ def _gate_and_score(
         # next entry the chordal THIRD is omissible (root + quality stay essential), a
         # 2-voice directed line implying rather than stating its harmony (corpus-measured).
         free_tail_spans=free_tail_spans,
+        # The PLANNED runner per bar (S1.0 C18, RQ5): the repetition warning reads the voice the
+        # texture seats as runner, not the piece's highest voice. Keyed on span textures, never on
+        # "has figurations" -- the canon Forms carry figurations and no texture.
+        runner_by_bar=_runner_by_bar(plan),
     )
     tracer.trace_faults(faults=_faults_to_trace(
         faults=faults, metre=brief.metre,
@@ -353,3 +358,12 @@ def _gate_and_score(
     )
     tracer.trace_scores(scores=scores.as_dict())
     return faults, scores
+
+
+def _runner_by_bar(plan: FormalPlan) -> dict[int, int] | None:
+    """Bar -> the runner each planned span's texture seats (S1.0 C18); None where the plan seats no texture."""
+    textured: list[FigurationSpec] = [fg for fg in plan.figurations if fg.texture is not None]
+    if not textured:
+        return None
+    return {bar: fg.texture.runner for fg in textured for bar in range(fg.start_bar, fg.start_bar + fg.bars)}
+

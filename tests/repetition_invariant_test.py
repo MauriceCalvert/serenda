@@ -6,7 +6,10 @@ profile, or transposition-invariant contour), and MUST NOT flag a legal two-bar
 transposed repeat or a bar that changes by the third.
 """
 
+from dataclasses import replace
 from fractions import Fraction
+
+import pytest
 
 from checker.piece_checker import check_piece as _check_piece
 from checker.repetition_invariant import (
@@ -16,6 +19,9 @@ from checker.repetition_invariant import (
     repetition_faults,
 )
 from common.domain import Note
+from common.domain_span_texture import seated_texture
+from common.testing.dto_builders import a_figuration_spec, a_plan
+from driver_pipeline import _runner_by_bar
 
 
 def _bar_notes(
@@ -176,3 +182,74 @@ def check_piece_spares_a_varied_lead() -> None:
     )
     faults = _check_piece(notes=notes, metre=(4, 4))
     assert [f for f in faults if f.kind == "bar_shape_repeat"] == []
+
+
+# ---- S1.0 C18: the PLANNED runner seat (RQ5) --------------------------------------------------------------------
+
+def _repeats(notes: list[Note], runner_by_bar: dict[int, int] | None = None) -> list[tuple[int, int]]:
+    """(voice, start bar) of every bar_shape_repeat warning."""
+    return [(f.voices[0], int(f.onset) + 1) for f in _check_piece(notes=notes, metre=(4, 4), runner_by_bar=runner_by_bar)
+            if f.kind == "bar_shape_repeat"]
+
+
+def _varied_upper(bars: range) -> list[Note]:
+    shapes = ((72, 76, 79, 84), (72, 74, 76, 77), (79, 76, 72, 67), (84, 79, 76, 72))
+    return [n for b in bars for n in _bar_notes(bar=b, pitches=shapes[(b - 1) % 4], dur=_16, voice=0)]
+
+
+def _repeating(voice: int, bars: range, base: int) -> list[Note]:
+    """One contour, transposed up a tone each bar."""
+    return [n for b in bars for n in _bar_notes(bar=b, pitches=tuple(base + 2 * b + d for d in (0, 4, 7)), dur=_16,
+                                                 voice=voice)]
+
+
+def check_no_runner_map_is_heads_highest_lead() -> None:
+    """None reproduces HEAD: the repeating LOWER voice is not the highest, so nothing is warned."""
+    notes = _varied_upper(range(1, 5)) + _repeating(1, range(1, 5), 40)
+    assert _repeats(notes) == _repeats(notes, None) == []
+
+
+def check_a_bass_led_run_is_warned_only_with_the_map() -> None:
+    """The plan seats the LOWER voice as runner (a bass-led turn): its repeating contour is the lead's, warned
+    once -- where the highest-mean rule looked at the varied upper voice and saw nothing."""
+    notes = _varied_upper(range(1, 5)) + _repeating(1, range(1, 5), 40)
+    assert _repeats(notes, {b: 1 for b in range(1, 5)}) == [(1, 1)]
+
+
+def check_a_run_never_crosses_a_runner_change() -> None:
+    """RQ5, across a swap: two bars of one contour in v0's turn, two more of the SAME contour in v1's -- four
+    bars of one shape, but no run crosses the hand-over, so nothing is warned. Three inside one turn are."""
+    swap = _repeating(0, range(1, 3), 60) + _repeating(1, range(3, 5), 36) + _varied_upper(range(3, 5)) + [
+        n for b in (1, 2) for n in _bar_notes(bar=b, pitches=(40, 45, 41), dur=_8, voice=1)]
+    assert _repeats(swap, {1: 0, 2: 0, 3: 1, 4: 1}) == []
+    three = _repeating(0, range(1, 4), 60) + _repeating(1, range(1, 4), 36)
+    assert _repeats(three, {1: 0, 2: 0, 3: 0}) == [(0, 1)]
+
+
+def check_an_unplanned_bar_is_not_audited_and_breaks_the_run() -> None:
+    """Bars outside every planned span (the close) are not audited: a run of four with bar 3 unplanned is two
+    runs of one and two, and warns nothing."""
+    notes = _repeating(0, range(1, 5), 60) + _repeating(1, range(1, 5), 36)
+    assert _repeats(notes, {1: 0, 2: 0, 3: 0, 4: 0}) == [(0, 1)]
+    assert _repeats(notes, {1: 0, 2: 0, 4: 0}) == []
+
+
+@pytest.mark.parametrize("runner_by_bar", [{1: 0, 2: 1}, {1: 0, 5: 0}, {0: 0}], ids=["silent runner", "past the piece",
+                                                                                   "bar 0"])
+def check_a_runner_map_the_notes_cannot_bear_is_refused(runner_by_bar: dict[int, int]) -> None:
+    """Must-reject: a runner that sounds nothing in ITS bar (v1 sounds in bar 1, not in bar 2 -- a check of
+    "the voice sounds somewhere" would pass it), and a key outside the piece."""
+    notes = _repeating(0, range(1, 3), 60) + _bar_notes(bar=1, pitches=(40, 43), dur=_8, voice=1)
+    with pytest.raises(AssertionError, match="sounds nothing in it"):
+        _repeats(notes, runner_by_bar)
+
+
+def check_the_driver_keys_the_map_on_span_textures_not_figurations() -> None:
+    """A plan whose figurations carry no texture (the canon Forms) keeps HEAD's rule (None); a textured span
+    maps each of its bars to its texture's runner."""
+    bare = a_figuration_spec(start_bar=1, bars=2)
+    assert _runner_by_bar(a_plan(figurations=[bare])) is None
+    textured = replace(a_figuration_spec(start_bar=3, bars=2), texture=seated_texture(
+        runner_voice=1, principal_voice=0, family="spun_gesture", cause="spin", principal_dropped=False))
+    assert _runner_by_bar(a_plan(figurations=[bare, textured])) == {3: 1, 4: 1}
+

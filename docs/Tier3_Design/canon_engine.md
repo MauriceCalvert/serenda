@@ -1200,7 +1200,8 @@ a lock of f = 1.00 cannot modulate. What is not established: that a canon cannot
 
 **The checker is not defective; it has a blind spot the corpus can close.** No shipped rule was
 violated. `literal_repeat` needs 3 consecutive strict-period copies (missed by one note);
-`bar_shape_repeat` picks the lead by mean pitch — here v0, the **image**, not the dux — then compares
+`bar_shape_repeat` picks the lead by mean pitch — here v0, the **image**, not the dux (a canon's plan
+seats no span texture, so the planned-runner seat of prelude_voices.md S1.0 C18 does not apply) — then compares
 only *adjacent* bars, and the repeating cell is ⅝ of a bar, out of phase with the bar grid by
 construction; `monotone_pitch_field` wants 32 bars and the piece is 18. The measure that does
 separate is **non-periodic quasi-repeat coverage** plus a per-voice distinct-pitch floor: over
