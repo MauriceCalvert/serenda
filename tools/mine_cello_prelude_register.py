@@ -101,6 +101,7 @@ from typing import Callable
 import yaml
 
 from analysis.io.canonical_grid import MovementGrid, movement_grid
+from common.constants import NATURAL_PC, PITCH_CLASS_NAMES
 from analysis.io.canonical_reader import load_movement
 from analysis.io.corpus_provenance import stamp_of, to_json
 from analysis.io.corpus_reader import pitch_name
@@ -159,10 +160,10 @@ _ROUND: int = 3
 _MIN_TEST_NOTES: int = 12
 _TONE: int = 2
 _YAML_WIDTH: int = 4096                 # one table row, one per-bar series, one line each
-_LETTER_PC: dict[str, int] = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+_LETTER_PC: dict[str, int] = NATURAL_PC
 _ACCIDENTAL: dict[str, int] = {"": 0, "#": 1, "\u266f": 1, "b": -1, "\u266d": -1}
 _MODES: tuple[str, ...] = ("major", "minor")
-_PC_NAMES: tuple[str, ...] = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+_PC_NAMES: tuple[str, ...] = PITCH_CLASS_NAMES
 _DEGREES: tuple[str, ...] = ("1", "b2", "2", "b3", "3", "4", "#4", "5", "b6", "6", "b7", "7")
 _COLLECTION: dict[str, frozenset[int]] = {
     "major": frozenset({0, 2, 4, 5, 7, 9, 11}),

@@ -52,6 +52,7 @@ from pathlib import Path
 from analysis.harmony.journey_mine import parse_key as parse_corpus_key, roman
 from analysis.io.mined_slice import slice_movements, work_sort_key
 from analysis.io.tool_args import required_flag
+from common.constants import PITCH_CLASS_NAMES
 from common.domain_harmony import HarmonicSlot
 from common.domain_note import Note
 from driver import compose
@@ -65,8 +66,7 @@ _USAGE: str = (
 
 # A key-area row's own spelling ("A# major") -> the internal convention ("A#", "Am").
 _MINOR_SUFFIX: str = "m"
-_PC_NAMES: tuple[str, ...] = (
-    "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+_PC_NAMES: tuple[str, ...] = PITCH_CLASS_NAMES
 # The leading tone of a key, in semitones above its tonic: the pivot's one chromatic note.
 _LEADING_TONE: int = 11
 # A SETTLED seam: both key areas last at least this many bars. `tKeyArea` segments a passing

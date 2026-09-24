@@ -9,9 +9,10 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+from common.constants import PITCH_CLASS_NAMES
 from solo_strings_audit_midi import BarGrid, locate
 
-_NAMES: tuple[str, ...] = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+_NAMES: tuple[str, ...] = PITCH_CLASS_NAMES
 _OCTAVE: int = 12
 _OCTAVE_OF_MIDI_ZERO: int = -1
 

@@ -38,6 +38,7 @@ from fractions import Fraction
 
 import yaml
 
+from common.constants import NATURAL_PC
 from corpus.tools.canonical.source_roots import COMMITTED_DIR, on_disk
 from solo_strings_audit_compare import comparator_report
 from solo_strings_audit_corpus import CorpusFacts, Triple, corpus_facts, open_corpus, parse_triple
@@ -52,7 +53,7 @@ _HERE: str = os.path.dirname(os.path.abspath(__file__))
 _REPO: str = os.path.normpath(os.path.join(_HERE, "..", ".."))
 _TABLE: str = os.path.join(_HERE, "solo_strings_comparator.yaml")
 _DB: str = os.path.join(_REPO, "corpus", "canonical.db")
-_PITCH_CLASS: dict[str, int] = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+_PITCH_CLASS: dict[str, int] = NATURAL_PC
 _ACCIDENTAL: dict[str, int] = {"\u266d": -1, "b": -1, "\u266f": 1, "#": 1}
 _OCTAVE: int = 12
 

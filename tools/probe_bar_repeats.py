@@ -45,6 +45,8 @@ from statistics import mean, median
 
 import yaml
 
+from common.constants import NATURAL_PC
+
 # One traced bar: `b12  F.subject  bass-led  Em:F# PD  -> spun_dialogue`, or with the half-bar
 # clock's second chord, `b1  F.subject  soprano-led  C:C T | E T  -> spun_dialogue`.
 _BAR_LINE: re.Pattern[str] = re.compile(
@@ -52,7 +54,7 @@ _BAR_LINE: re.Pattern[str] = re.compile(
     r"(?:\s+\|\s+([A-G][#b]?)\s+\S+)?\s+->\s+(\w+)")
 _FAULTS: re.Pattern[str] = re.compile(r"^FAULTS\s+(\d+) error\D+(\d+) warning")
 _LED_VOICE: dict[str, int] = {"soprano": 0, "bass": 1}
-_NATURAL_PC: dict[str, int] = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+_NATURAL_PC: dict[str, int] = NATURAL_PC
 _ACCIDENTAL: dict[str, int] = {"": 0, "#": 1, "b": -1}
 _PCS: int = 12
 _VOICES: tuple[int, ...] = (0, 1)

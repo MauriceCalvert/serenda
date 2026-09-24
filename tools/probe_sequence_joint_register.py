@@ -46,6 +46,8 @@ from pathlib import Path
 
 import yaml
 
+from common.constants import NATURAL_PC
+
 # A hole this wide or wider is a real interlock once an octave is taken off it: Bach's disjoint
 # joints sit at a median hole of 2 semitones, so 2 is where "they touch" becomes "they overlap".
 _INTERLOCK_SEMITONES: int = 2
@@ -56,7 +58,7 @@ _MIN_UNIT_NOTES: int = 3
 # hears a leap rather than a step, which is the class Bob names.
 _LARGE_JOINT_SEMITONES: int = 9
 
-_SEMITONE: dict[str, int] = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+_SEMITONE: dict[str, int] = NATURAL_PC
 _PITCH = re.compile(r"^([A-G])([#b]*)(-?\d+)$")
 _BAR = re.compile(r"^-- bar\s+(\d+)\s")
 _VOICE = re.compile(r"^\s+([SATB]):\s+(.*)$")

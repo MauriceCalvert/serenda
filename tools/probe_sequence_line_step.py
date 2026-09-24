@@ -23,12 +23,14 @@ from pathlib import Path
 
 import yaml
 
+from common.constants import NOTE_LETTERS
+
 _ROOT: Path = Path(__file__).resolve().parent.parent
 _BAR = re.compile(r"^-- bar\s+(\d+)\s")
 _VOICE = re.compile(r"^\s+([SATB]):\s+(.*)$")
 _WORK = re.compile(r"BWV\s*(\d+)")
 _PITCH = re.compile(r"^([A-G])[#b]*(-?\d+)$")
-_LETTERS: str = "CDEFGAB"
+_LETTERS: tuple[str, ...] = NOTE_LETTERS
 # A bar of fewer notes has no line to align.
 _MIN_NOTES: int = 3
 
