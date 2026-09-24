@@ -75,11 +75,11 @@ summary:
         reoctave_share: 0.0
       10:
         windows: 17
-        kept: 16
-        reoctave: 1
+        kept: 17
+        reoctave: 0
         relaxed: 0
         mismatch: 0
-        reoctave_share: 0.059
+        reoctave_share: 0.0
       11:
         windows: 42
         kept: 42
@@ -173,11 +173,11 @@ summary:
         reoctave_share: 0.0
       24:
         windows: 40
-        kept: 36
-        reoctave: 4
+        kept: 38
+        reoctave: 2
         relaxed: 0
         mismatch: 0
-        reoctave_share: 0.1
+        reoctave_share: 0.05
     toccata_prelude:
       1:
         windows: 27
@@ -223,18 +223,18 @@ summary:
         reoctave_share: 0.0
       7:
         windows: 28
-        kept: 27
-        reoctave: 1
+        kept: 28
+        reoctave: 0
         relaxed: 0
         mismatch: 0
-        reoctave_share: 0.036
+        reoctave_share: 0.0
       8:
         windows: 35
-        kept: 31
-        reoctave: 4
+        kept: 35
+        reoctave: 0
         relaxed: 0
         mismatch: 0
-        reoctave_share: 0.114
+        reoctave_share: 0.0
     prelude_arch:
       1000:
         windows: 30
@@ -414,18 +414,18 @@ summary:
   by_genre:
     prelude:
       windows: 720
-      kept: 715
-      reoctave: 5
+      kept: 718
+      reoctave: 2
       relaxed: 0
       mismatch: 0
-      reoctave_share: 0.007
+      reoctave_share: 0.003
     toccata_prelude:
       windows: 189
-      kept: 184
-      reoctave: 5
+      kept: 189
+      reoctave: 0
       relaxed: 0
       mismatch: 0
-      reoctave_share: 0.026
+      reoctave_share: 0.0
     prelude_arch:
       windows: 747
       kept: 747
@@ -440,11 +440,11 @@ summary:
     - prelude_arch
     - toccata_prelude
     windows: 1656
-    kept: 1646
-    reoctave: 10
+    kept: 1654
+    reoctave: 2
     relaxed: 0
     mismatch: 0
-    reoctave_share: 0.006
+    reoctave_share: 0.001
     solo:
       windows: 8
       kept: 8
@@ -476,7 +476,7 @@ summary:
       applied: 1478
       failed: 0
     kept_is_head_seat:
-      applied: 1646
+      applied: 1654
       failed: 0
     relaxed_is_widest_gap:
       applied: 0
@@ -6056,13 +6056,13 @@ rows:
   planned_fig_root: 57
   fig_root: 57
   fig_root_matches_plan: true
-  target: 57
-  unfiltered_seat: 57
+  target: 45
+  unfiltered_seat: 45
   head_seat: 45
   gap_head: 12
   gap_widest: 24
   any_clear: true
-  class: reoctave
+  class: kept
 - genre: prelude
   seed: 10
   bar: 3
@@ -14596,13 +14596,13 @@ rows:
   planned_fig_root: 57
   fig_root: 57
   fig_root_matches_plan: true
-  target: 57
-  unfiltered_seat: 57
+  target: 45
+  unfiltered_seat: 45
   head_seat: 45
   gap_head: 12
   gap_widest: 24
   any_clear: true
-  class: reoctave
+  class: kept
 - genre: prelude
   seed: 24
   bar: 16
@@ -14616,10 +14616,10 @@ rows:
   planned_fig_root: 57
   fig_root: 66
   fig_root_matches_plan: null
-  target: 57
-  unfiltered_seat: 54
-  head_seat: 54
-  gap_head: 12
+  target: 45
+  unfiltered_seat: 42
+  head_seat: 42
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -14636,10 +14636,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 55
-  unfiltered_seat: 55
-  head_seat: 55
-  gap_head: 12
+  target: 43
+  unfiltered_seat: 43
+  head_seat: 43
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -14656,10 +14656,10 @@ rows:
   planned_fig_root: 67
   fig_root: 64
   fig_root_matches_plan: null
-  target: 55
-  unfiltered_seat: 52
-  head_seat: 52
-  gap_head: 12
+  target: 43
+  unfiltered_seat: 40
+  head_seat: 40
+  gap_head: 24
   gap_widest: 24
   any_clear: true
   class: kept
@@ -14836,13 +14836,13 @@ rows:
   planned_fig_root: 57
   fig_root: 57
   fig_root_matches_plan: true
-  target: 57
-  unfiltered_seat: 57
+  target: 45
+  unfiltered_seat: 45
   head_seat: 45
   gap_head: 12
   gap_widest: 24
   any_clear: true
-  class: reoctave
+  class: kept
 - genre: prelude
   seed: 24
   bar: 23
@@ -17596,13 +17596,13 @@ rows:
   planned_fig_root: 57
   fig_root: 57
   fig_root_matches_plan: true
-  target: 57
-  unfiltered_seat: 57
+  target: 45
+  unfiltered_seat: 45
   head_seat: 45
   gap_head: 12
   gap_widest: 24
   any_clear: true
-  class: reoctave
+  class: kept
 - genre: toccata_prelude
   seed: 7
   bar: 11
@@ -17976,10 +17976,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 55
-  unfiltered_seat: 55
-  head_seat: 55
-  gap_head: 12
+  target: 43
+  unfiltered_seat: 43
+  head_seat: 43
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -17996,13 +17996,13 @@ rows:
   planned_fig_root: 57
   fig_root: 57
   fig_root_matches_plan: true
-  target: 57
-  unfiltered_seat: 57
+  target: 45
+  unfiltered_seat: 45
   head_seat: 45
   gap_head: 12
   gap_widest: 24
   any_clear: true
-  class: reoctave
+  class: kept
 - genre: toccata_prelude
   seed: 8
   bar: 3
@@ -18036,13 +18036,13 @@ rows:
   planned_fig_root: 57
   fig_root: 57
   fig_root_matches_plan: true
-  target: 57
-  unfiltered_seat: 57
+  target: 45
+  unfiltered_seat: 45
   head_seat: 45
   gap_head: 12
   gap_widest: 24
   any_clear: true
-  class: reoctave
+  class: kept
 - genre: toccata_prelude
   seed: 8
   bar: 5
@@ -18576,13 +18576,13 @@ rows:
   planned_fig_root: 57
   fig_root: 57
   fig_root_matches_plan: true
-  target: 57
-  unfiltered_seat: 57
+  target: 45
+  unfiltered_seat: 45
   head_seat: 45
   gap_head: 12
   gap_widest: 24
   any_clear: true
-  class: reoctave
+  class: kept
 - genre: toccata_prelude
   seed: 8
   bar: 32
@@ -18596,10 +18596,10 @@ rows:
   planned_fig_root: 66
   fig_root: 66
   fig_root_matches_plan: true
-  target: 54
-  unfiltered_seat: 54
-  head_seat: 54
-  gap_head: 12
+  target: 42
+  unfiltered_seat: 42
+  head_seat: 42
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -18616,13 +18616,13 @@ rows:
   planned_fig_root: 57
   fig_root: 57
   fig_root_matches_plan: true
-  target: 57
-  unfiltered_seat: 57
+  target: 45
+  unfiltered_seat: 45
   head_seat: 45
   gap_head: 12
   gap_widest: 24
   any_clear: true
-  class: reoctave
+  class: kept
 - genre: toccata_prelude
   seed: 8
   bar: 34
@@ -18636,10 +18636,10 @@ rows:
   planned_fig_root: 69
   fig_root: 69
   fig_root_matches_plan: true
-  target: 57
-  unfiltered_seat: 57
-  head_seat: 57
-  gap_head: 12
+  target: 45
+  unfiltered_seat: 45
+  head_seat: 45
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
