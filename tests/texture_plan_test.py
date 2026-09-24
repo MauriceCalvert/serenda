@@ -147,19 +147,25 @@ def check_plan_texture_takes_no_stream() -> None:
     assert {p.kind for p in parameters.values()} == {inspect.Parameter.KEYWORD_ONLY}
 
 
-def _solo_owners(*, solo_from: int) -> OwnerSchedule:
+def _solo_owners(*, solo_from: int, pedal_lead: str) -> OwnerSchedule:
     """The fragment's owners with a bass `solo` turn from *solo_from* to bar 6 (the per-piece solo register
-    drawn bass), the swap turn before it."""
+    drawn bass), the swap turn before it, and the b7-8 pedal turn owned by *pedal_lead*."""
     causes = [_SWAP] * (solo_from - 1) + [_SOLO] * (7 - solo_from) + [_PEDAL, _PEDAL]
-    return of_bars(first_bar=1, owners=[_S, _S, _B, _B, _B, _B, _S, _S], causes=causes)
+    return of_bars(first_bar=1, owners=[_S, _S, _B, _B, _B, _B, pedal_lead, pedal_lead], causes=causes)
+
+
+def _bass_pedal_fragment() -> list[FigurationSpec]:
+    """The fragment with its b7-8 pedal bass-led: after a b3-6 bass solo the runner keeps the figure, and the
+    v0 that rested re-enters as the holder -- a T seat is never the next runner (S4.4, hard)."""
+    return [*_fragment()[:2], _span(start=7, bars=2, lead=_B, family="pedal")]
 
 
 def check_a_span_starting_in_a_solo_turn_rests_its_non_runner() -> None:
     """The b3-6 bass span starts in the schedule's `solo` turn: its principal (v0) is T, `rest`, its family's
     strike rule kept (recorded, not run); the runner is untouched, and so is every other span (S1.0 C7, C21;
     S1.4 B1)."""
-    stamped = plan_texture(figurations=_fragment(), owners=_solo_owners(solo_from=3), scoring=a_scoring(),
-                           base_subdivision=_SUBDIVISION)
+    stamped = plan_texture(figurations=_bass_pedal_fragment(), owners=_solo_owners(solo_from=3, pedal_lead=_B),
+                           scoring=a_scoring(), base_subdivision=_SUBDIVISION)
     assert stamped[1].texture == SpanTexture(
         seats=(_seat(0, "T", "principal", _REST, _SOLO), _seat(1, "R", "runner", "figure", _SOLO)),
         principal_family=_DIALOGUE, strike_rule=_PEER_STRIKE), stamped[1].texture
@@ -170,9 +176,39 @@ def check_a_span_starting_in_a_solo_turn_rests_its_non_runner() -> None:
 def check_a_span_that_only_overlaps_a_solo_turn_is_kept_whole() -> None:
     """The T seat is keyed on the span's START bar (a solo block is its spans): the b3-6 span, starting in the
     swap turn and running into a b5-6 solo turn, seats no voice T."""
-    stamped = plan_texture(figurations=_fragment(), owners=_solo_owners(solo_from=5), scoring=a_scoring(),
-                           base_subdivision=_SUBDIVISION)
+    stamped = plan_texture(figurations=_fragment(), owners=_solo_owners(solo_from=5, pedal_lead=_S),
+                           scoring=a_scoring(), base_subdivision=_SUBDIVISION)
     assert all(s.texture.tacet_voices == frozenset() for s in stamped)
+
+
+def _soprano_solo(*, after: str) -> tuple[list[FigurationSpec], OwnerSchedule]:
+    """Bars 1-6: a soprano spin b1-2, a soprano `solo` turn b3-4 (the census's shape: v1, the bass walk, rests)
+    and an *after*-led spin b5-6 straight after it."""
+    spans = [_span(start=1, bars=2, lead=_S, family=_DIALOGUE), _span(start=3, bars=2, lead=_S, family=_DIALOGUE),
+             _span(start=5, bars=2, lead=after, family=_DIALOGUE)]
+    return spans, of_bars(first_bar=1, owners=[_S] * 4 + [after] * 2, causes=[_SPIN] * 2 + [_SOLO] * 2 + [_SPIN] * 2)
+
+
+def check_a_voice_resting_through_a_solo_re_enters_as_a_companion() -> None:
+    """The soprano solo's T voice (v1) sounds again at b5 as the principal of a soprano-led span: the runner kept
+    the figure through the solo, so the resting voice comes back beside it (S4.4; S1.4 B2)."""
+    spans, owners = _soprano_solo(after=_S)
+    stamped = plan_texture(figurations=spans, owners=owners, scoring=a_scoring(), base_subdivision=_SUBDIVISION)
+    assert stamped[1].texture.tacet_voices == frozenset({1})
+    assert (stamped[2].texture.runner, stamped[2].texture.principal, stamped[2].texture.tacet_voices) == (
+        0, 1, frozenset()), stamped[2].texture
+
+
+def check_a_tacet_seat_that_runs_the_next_span_is_refused_by_name() -> None:
+    """Must-reject (S4.4 hard, S1.4 B2): the same soprano solo followed directly by a bass-owned turn hands the
+    figure to v1, the voice the solo seats T -- a T seat is never the next runner. So does the fragment's bass
+    solo handing on to its soprano pedal (v0 rested, v0 runs)."""
+    spans, owners = _soprano_solo(after=_B)
+    for figurations, schedule, bar in ((spans, owners, 5), (_fragment(), _solo_owners(solo_from=3, pedal_lead=_S), 7)):
+        with pytest.raises(AssertionError, match=re.escape(
+                f"the spans at bars [{bar}] run the figure in a voice the span before seats tacet: a T seat is never "
+                f"the next runner")):
+            plan_texture(figurations=figurations, owners=schedule, scoring=a_scoring(), base_subdivision=_SUBDIVISION)
 
 
 # ---- the stamped spans, stated per owner turn (turn_line) ---------------------------------------

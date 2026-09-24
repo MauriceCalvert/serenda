@@ -21,7 +21,8 @@ Pure (A005): no RNG, no stream -- the holder pick is the VM's deterministic Dist
 function of the spans, the owner schedule, the scoring and the genre grain. The spans must cover exactly
 the owned bars, each span's `lead_role` must be its bars' owner (the same statement, planned once), and every
 span's seats must be the layout's voices -- all asserted, so every owner turn has spans to state (`turn_line`)
-and no seated voice goes unplanned.
+and no seated voice goes unplanned. So is the S4.4 hard rule that a T seat is never the next runner (S1.4 B2),
+stated here once: the re-entry event after a tacet (`planner.register_events`) relies on it.
 """
 from dataclasses import replace
 
@@ -40,7 +41,9 @@ def plan_texture(
     *, figurations: list[FigurationSpec], owners: OwnerSchedule, scoring: Scoring, base_subdivision: int,
 ) -> list[FigurationSpec]:
     """Every span of a spun-path Form with its planned texture stamped. A span whose START bar the owner
-    schedule gives to a `solo` turn has its non-runner seated tacet, `(T, rest)` (S1.0 C7, C21; S1.4 B1)."""
+    schedule gives to a `solo` turn has its non-runner seated tacet, `(T, rest)` (S1.0 C7, C21; S1.4 B1).
+    A T seat is never the NEXT span's runner (S4.4, hard; S1.4 B2): a voice resting through a solo comes
+    back as a companion, so the register plan's re-entry event is a companion's (`register_events`)."""
     covered: list[int] = sorted(b for f in figurations for b in range(f.start_bar, f.start_bar + f.bars))
     owned: list[int] = list(range(owners.first_bar, owners.end_bar))
     assert covered == owned, (
@@ -56,6 +59,13 @@ def plan_texture(
     assert not unseated, (
         f"the spans at bars {unseated} seat voices other than the layout's {layout.present}: a texture seats "
         f"every voice (a runner, a principal and, from S2, the secondaries), so none passes unplanned")
+    ordered: list[FigurationSpec] = sorted(stamped, key=lambda f: f.start_bar)    # adjacent: they tile the bars
+    reentering_runners: list[int] = [b.start_bar for a, b in zip(ordered, ordered[1:])
+                                     if b.texture.runner in a.texture.tacet_voices]
+    assert not reentering_runners, (
+        f"the spans at bars {reentering_runners} run the figure in a voice the span before seats tacet: a T seat is "
+        f"never the next runner (prelude_voices.md S4.4 Presence, hard) -- a voice resting through a solo re-enters "
+        f"as a companion; fix the owner schedule (planner.device_schedule_owner), never the texture")
     return stamped
 
 

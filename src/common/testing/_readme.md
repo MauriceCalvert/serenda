@@ -3,7 +3,9 @@
 **Test doubles and fixture builders**, kept in the source tree so any layer's tests can build
 a valid domain object without hand-assembling one.
 
-- `dto_builders.py` — builders for the `common.domain` value contracts.
+- `dto_builders.py` — builders for the `common.domain` value contracts, among them `a_textured`: a span
+  with a planned texture shaped like the planner's, not drawn by it (cause `spin`, or `solo` with the
+  principal T; a pedal holds a walk every bar).
 - `service_builders.py` — builders for the value contracts owned by higher layers.
 - `fakes.py` — fakes for the shell / edge ports (file, render, MIDI IO).
 - `service_fakes.py` — fakes for the service ports.

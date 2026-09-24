@@ -69,7 +69,9 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 - `texture_plan.py` — each figuration span's planned texture (`FigurationSpec.texture`): the runner, the
   principal companion's role, material and strike-rule id, and the owner cause (S1.0 C5; recorded, not
   yet read), plus two things the render reads: a pedal span's holder per bar, drawn by the render's own
-  pick (C6), and a D.solo span's non-runner seated T, `(T, rest)` (C7; not rendered since S1.4 B1).
+  pick (C6), and a D.solo span's non-runner seated T, `(T, rest)` (C7; not rendered since S1.4 B1). It
+  states the S4.4 hard rule that a T seat is never the next span's runner (S1.4 B2), which the register
+  events' re-entry after a tacet (`register_events`, A7) relies on.
 - `texture_preset_load.py` — a genre's texture preset (`data/grammars/device_schedule/textures/`),
   loaded with every key checked exactly, and `assert_tenure_law`, the Form's side of the law contract.
 - `device_schedule_owner.py` — WHO carries the running figure in every body bar of a spun-path

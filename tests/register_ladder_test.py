@@ -11,7 +11,7 @@ import pytest
 
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlot
 from common.domain_register import RegisterEvent, RegisterScript
-from common.testing.dto_builders import a_brief, a_plan, a_scoring
+from common.testing.dto_builders import a_brief, a_plan, a_scoring, a_textured
 from planner import register_driver_step
 from planner.figure_register_trajectory import stamp_figure_register
 from planner.register_driver_step import run_register_plan
@@ -69,9 +69,11 @@ def _figs(*, grid, scoring, total_bars):
     """A plain span and a DEVELOP span, each carrying the figure's register trajectory as the model's
     build_spans stamps it before the register plan (`stamp_figure_register`): the plan seats the runner
     off it (`register_principal_clearance.runner_roots` -> `figure_seat`), and a develop span without one
-    is refused there (its lift is planned, `_DEVELOP_HOME_LIFT`)."""
-    return stamp_figure_register(figurations=[_fig(1), _fig(5, develop="descend")], harmonic_grid=grid,
-                                 scoring=scoring, metre=_METRE, total_bars=total_bars)
+    is refused there (its lift is planned, `_DEVELOP_HOME_LIFT`). Both carry the planned texture too
+    (`a_textured`): the events read it where the two spans meet (S1.4 B2)."""
+    return stamp_figure_register(figurations=[a_textured(spec=f, scoring=scoring)
+                                              for f in (_fig(1), _fig(5, develop="descend"))],
+                                 harmonic_grid=grid, scoring=scoring, metre=_METRE, total_bars=total_bars)
 
 
 def _setup(seed, total_bars):

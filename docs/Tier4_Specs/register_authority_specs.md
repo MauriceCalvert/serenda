@@ -321,9 +321,11 @@ def classify_events(*, figurations: Sequence[FigurationSpec],
 ```
 
 Fixed derivations (design §4.2): carriage from `lead_voice`/`treatment`/`exchange_at`/
-`SpanRoles`; dominant-prep swap from the GRID's prep stamps (never
-`harmonic_progression`); a `span_frame.handover_bars` carrier swap = `entry`, never
-`exchange`; gather = the close's lead-in (S5). No new spec fields.
+`SpanRoles`, and (A7, prelude_voices.md S1.4 B2) from the adjacent spans' planned-texture seats
+(`FigurationSpec.texture`, stamped by `planner.texture_plan`); dominant-prep swap from the GRID's
+prep stamps (never `harmonic_progression`); a `span_frame.handover_bars` carrier swap = `entry`,
+never `exchange`; a voice back from a tacet = `entry` (A7, `tacet_reentries`); gather = the close's
+lead-in (S5). No new spec fields.
 
 ### 4.4 The DP — `src/planner/register_script_solve.py`
 
@@ -765,7 +767,7 @@ pre-authorized if the DP measures over cap; technique names — M009)
 | `src/planner/register_frame_axes.py` | artefact→PlannerAxes adapter + de-trend (14) — **M008 split of the draw (§12.2 B.2), doc-drift add** | frame tests |
 | `src/planner/register_frame_quantile.py` | band-conditioned quantile + mode split (28) — **M008 split (§12.2 B.3)** | frame tests |
 | `src/planner/register_frame_load.py` | artefact loader (69) | loader reject fixtures |
-| `src/planner/register_events.py` | `classify_events` (44) | `tests/register_events_test.py` |
+| `src/planner/register_events.py` | `classify_events` (44); `tacet_reentries`, row A7 (57 — prelude_voices.md S1.4 B2, doc-drift add) | `tests/register_events_test.py` |
 | `src/planner/register_script_solve.py` | the DP (Viterbi) + `assemble_script` (54) | brute-force/tie/rosalia checks |
 | `src/planner/register_script_costs.py` | candidate generation + windows (48) — **pre-authorized split** | DP tests |
 | `src/planner/register_ladder.py` | `apply_ladder`, rungs 1–4 + L030 (35) | per-rung fixtures + DCP refusal + never-in-place check |
@@ -902,7 +904,8 @@ stationary" (design §4.2) in the object model. So the emitted `kind` is in
 The chain is genre-branched (verified: figuration genres populate `figurations` and leave
 `entries`/`episodes` empty; imitative genres the reverse — never both, `FormalPlan`). `carriage`
 is `Mapping[int, tuple[str, str]]` (voice → (material_before, material_after)); materials are
-opaque stream tags (`"fig:<family>"`, `"walk"`, `"subject"`, `"epi_lead"`, `"epi_follow"`).
+opaque stream tags (`"fig:<family>"`, `"walk"`, `"subject"`, `"epi_lead"`, `"epi_follow"`, and A7's
+seat materials, `"peer"`, `"held"`, ...).
 Non-`exchange` kinds have `before == after` per voice.
 
 | # | source & condition | kind | onset | carriage |
@@ -913,11 +916,13 @@ Non-`exchange` kinds have `before == after` per voice.
 | A4 | `EpisodeSpec` with `exchange_at is None` | `sequence_walk` | `(start_bar-1)·bl` | `{lead_voice:(m,m), follower:(m,m)}`; planned displacement = `repetition_count × transposition_interval` (diatonic steps) |
 | A5 | `EpisodeSpec` with `exchange_at not None` | `exchange` | onset of rep `exchange_at` = `(start_bar-1)·bl + exchange_at × (bars/repetition_count)·bl` | permutation: `{lead_voice:("epi_lead","epi_follow"), follower:("epi_follow","epi_lead")}` — `before ≠ after` (design §4.2: the mapping IS the row, never a swap flag) |
 | A6 | grid slot with `is_dominant_prep` inside the final-cadence lead-in (`slot.start ≥ (total_bars − CLOSE_LEAD_IN_BARS)·bl`) | `gather` | `slot.start` | close lead-in; `before == after` (S5 owns the walk, §6) |
+| A7 | boundary `fg_i→fg_{i+1}` (adjacent) where a voice `fg_i.texture` seats T SOUNDS in `fg_{i+1}.texture` — a voice back from a D.solo's tacet (prelude_voices.md S4.5 Events, S1.4 B2) | `entry` | boundary onset | one event per re-entering voice: `{voice:(m,m)}`, `m` its seat's material in `fg_{i+1}` (`SEAT_MATERIALS`); never the runner (`planner.texture_plan` refuses a T seat that runs the next span, S4.4 hard), so it never doubles A2; the tacet is the breath. Both spans must carry a planned texture (L021) |
 
 Fixed derivations (design §4.2, verified against the domain map):
 - **carriage source**: `FigurationSpec.lead_role`→`SpanRoles.fig_voice`/`walk_voice`
   (`span_roles(spec=…, layout=from_scoring(scoring=…))`); `EntrySpec.lead_voice`/`treatment`;
-  `EpisodeSpec.lead_voice`/`exchange_at`. No `harmonic_progression` read.
+  `EpisodeSpec.lead_voice`/`exchange_at`; A7 reads the adjacent spans' `FigurationSpec.texture` seats
+  (S1.4 B2). No `harmonic_progression` read.
 - **dominant-prep leader swap** reads `slot.is_dominant_prep` via `slot_at(grid, onset)` (NOT
   `EpisodeSpec.harmonic_progression`, which does not encode prep). At a figuration boundary that
   coincides with an `is_dominant_prep` slot, the post-boundary leader is the prep's incoming
@@ -937,7 +942,13 @@ with the right displacement sign; a `handover_bars` carrier swap → `entry` not
 (reject the mislabel); an episode with `exchange_at=k` → one `exchange` whose carriage is the
 permutation (before≠after) and NOT a swap flag; an episode with `exchange_at=None` → `sequence_walk`;
 a prep slot in the lead-in → `gather`; a same-family same-voice figuration boundary → NO event
-(continuation is implicit — assert the boundary produces none).
+(continuation is implicit — assert the boundary produces none). A7 (prelude_voices.md S1.4 B2): a
+solo span (its principal T) meeting a same-runner span where that voice sounds → exactly one `entry`,
+the voice carrying its seat's material; reject a re-entry where the voice sounded through, where it is
+seated T again (a solo turn tiled by two spans) and across a gap; a span with an adjacent predecessor
+and no planned texture is refused, before the boundary and after it (L021); and the falsifier pair —
+one script, v1 TACET through a solo and scripted after it, reports `reentry v1` under the events of the
+plan without the solo and nothing under the solo plan's events.
 
 ### 12.2 · Paper design B — the hull draw (§4.2)
 

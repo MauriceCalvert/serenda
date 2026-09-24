@@ -19,12 +19,11 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plan_census_solo as solo  # noqa: E402
 from nvoice_plan_read import DONE, PlanRead  # noqa: E402
-from common.domain import FigurationSpec, FormalPlan, GestureCell  # noqa: E402
+from common.domain import FormalPlan, GestureCell  # noqa: E402
 from common.domain_lane import WindowLane  # noqa: E402
-from common.domain_span_texture import seated_texture  # noqa: E402
 from common.voice_layout import from_scoring  # noqa: E402
 from common.testing.dto_builders import (  # noqa: E402
-    a_brief, a_cadence_spec, a_figuration_spec, a_plan, a_scoring, a_variant)
+    a_brief, a_cadence_spec, a_figuration_spec, a_plan, a_scoring, a_textured, a_variant)
 from composition_model import get_model  # noqa: E402
 from register.span_frame import span_roles  # noqa: E402
 
@@ -37,22 +36,12 @@ WT = (50, 52, 55, 57, 48, 60, 62, 72, 45, 47, 0, 0)   # the walk's DP seat per b
 RUNS = ((1, 2, S, True), (3, 2, S, True), (5, 1, S, True), (6, 2, S, False), (8, 1, B, True), (9, 2, S, True))
 
 
-def _textured(spec: FigurationSpec, *, tacet: bool) -> FigurationSpec:
-    """*spec* with the texture the planner stamps: a spun span a dialogue, an unspun one a pedal (its holders)."""
-    roles = span_roles(spec=spec, layout=from_scoring(scoring=a_scoring()))
-    pedal = spec.spun_cell is None
-    family = "pedal" if pedal else "spun_dialogue"
-    return replace(spec, figure_family=family, texture=seated_texture(
-        runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family=family,
-        cause="solo" if tacet else "spin", principal_tacet=tacet,
-        holder_by_bar=("walk",) * spec.bars if pedal else (), phrase_index=0 if pedal else None,
-        drawn_at_bar=spec.start_bar if pedal else None))
-
-
 def _plan(runs: tuple[tuple[int, int, str, bool], ...] = RUNS, targets: tuple[int, ...] = WT,
           marked: frozenset[int] = frozenset()) -> FormalPlan:
     """The plan, each span whose START bar is in *marked* seating its principal T; *targets* are the walk's
-    seats per bar, stamped as each spun span's walk-voice first-window lanes (a 0 seat leaves the bar unlaned)."""
+    seats per bar, stamped as each spun span's walk-voice first-window lanes (a 0 seat leaves the bar unlaned).
+    Each span carries a texture shaped as the planner's (`a_textured`): a spun span a dialogue, an unspun one a
+    pedal (a walk holder every bar)."""
     spans = [a_figuration_spec(start_bar=start, bars=bars, lead_role=role, gait_variant=a_variant())
              for start, bars, role, _spun in runs]
     spans = [replace(f, spun_cell=CELL) if run[3] else f for f, run in zip(spans, runs)]
@@ -66,7 +55,7 @@ def _plan(runs: tuple[tuple[int, int, str, bool], ...] = RUNS, targets: tuple[in
                                                                   derived=False)
     spans = [replace(f, gait_variant=replace(f.gait_variant, lanes=lanes)) for f in spans]
     return a_plan(genre="prelude", total_bars=TOTAL, entries=[], cadences=[a_cadence_spec(bar=TOTAL, bars=2)],
-                  figurations=[_textured(f, tacet=f.start_bar in marked) for f in spans])
+                  figurations=[a_textured(spec=f, scoring=a_scoring(), tacet=f.start_bar in marked) for f in spans])
 
 
 def _row(*, named: set[int], device: set[int], seed: int = 1, plan: FormalPlan | None = None) -> dict[str, object]:

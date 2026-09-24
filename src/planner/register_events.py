@@ -1,8 +1,11 @@
 """Classify the span chain's motivated register moves (register_authority_specs.md S4.3 /
 S12.1 paper design A).
 
-Pure, plan-side, RNG-free. Reads only existing spec fields + the grid (no new fields, design
-S4.2). Emits ONE RegisterEvent per motivated move -- entry, sequence_walk, exchange, gather;
+Pure, plan-side, RNG-free. Reads the spec fields + the grid (no new fields, design S4.2), and --
+since prelude_voices.md S1.4 B2 -- each figuration span's planned texture (`planner.texture_plan`),
+where a voice the adjacent span before seats T sounds again: that voice re-enters after its tacet
+and gets an `entry` (A7), as the validator's `_reentry` requires. Emits ONE RegisterEvent per
+motivated move -- entry, sequence_walk, exchange, gather;
 `continuation` is the stationary default (a boundary with no event, typed continuation by the
 ledger), so it is never emitted here. Genre-branched: figuration genres populate `figurations`
 and leave entries/episodes empty; imitative genres the reverse (verified). Carriage is
@@ -13,6 +16,7 @@ statement -- domain_register.RegisterEvent asserts this).
 from fractions import Fraction
 
 from common.constants import CLOSE_LEAD_IN_BARS
+from common.constants_texture import SEAT_ROLE_TACET
 from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, HarmonicGrid, Scoring)
 from common.domain_register import RegisterEvent
 from common.voice_layout import VoiceLayout, from_scoring
@@ -48,6 +52,9 @@ def _figuration_events(*, figurations: list[FigurationSpec], scoring: Scoring,
         mat = f"fig:{incoming.figure_family or 'figure'}"
         out.append(RegisterEvent(kind="entry", onset=(incoming.start_bar - 1) * bar_length,
                                  carriage={roles.fig_voice: (mat, mat)}))
+    for start, voice, material in tacet_reentries(figurations=figurations):
+        out.append(RegisterEvent(kind="entry", onset=(start - 1) * bar_length,   # A7: back from a tacet
+                                 carriage={voice: (material, material)}))
     return out
 
 
@@ -61,6 +68,29 @@ def _carrier_changes(*, figurations: list[FigurationSpec], by_start: dict[int, F
     return [fg for fg in sorted(figurations, key=lambda f: f.start_bar)
             if (prev := _span_ending_at(by_start=by_start, bar=fg.start_bar - 1)) is not None
             and span_roles(spec=prev, layout=layout).fig_voice != span_roles(spec=fg, layout=layout).fig_voice]
+
+
+def tacet_reentries(*, figurations: list[FigurationSpec]) -> list[tuple[int, int, str]]:
+    """(start bar, voice, material) for each voice a span SOUNDS that the ADJACENT span before it seats T
+    (prelude_voices.md S4.5 Events, S1.4 B2): the voice rested through a D.solo and re-enters here, so its
+    script window follows a tacet (`_reentry` reads the entry, keyed by bar). One per re-entering voice; a
+    voice the span seats T again rests on and does not re-enter. Never the runner: `planner.texture_plan`
+    refuses a T seat that runs the next span (S4.4, hard), so a voice back from a tacet is a companion and
+    `_carrier_changes`' entry never doubles this one. Across a gap (a cadence) there is no boundary to
+    re-enter at. Public: the S1.4 dark reporter reads its boundaries here, never restated (A007)."""
+    by_start = {fg.start_bar: fg for fg in figurations}
+    out: list[tuple[int, int, str]] = []
+    for fg in sorted(figurations, key=lambda f: f.start_bar):
+        prev = _span_ending_at(by_start=by_start, bar=fg.start_bar - 1)
+        if prev is None:
+            continue
+        assert prev.texture is not None and fg.texture is not None, (
+            f"the span at bar {prev.start_bar if prev.texture is None else fg.start_bar} carries no planned texture: "
+            f"a voice back from a tacet is read off adjacent spans' seats (prelude_voices.md S4.5, S1.4) -- every "
+            f"span of a spun-path Form is stamped by planner.texture_plan before the register plan (L021)")
+        out.extend((fg.start_bar, s.voice, s.material) for s in fg.texture.seats
+                   if s.role != SEAT_ROLE_TACET and s.voice in prev.texture.tacet_voices)
+    return out
 
 
 def _span_ending_at(*, by_start: dict[int, FigurationSpec], bar: int) -> FigurationSpec | None:

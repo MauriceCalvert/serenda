@@ -74,7 +74,7 @@ from common.domain_register import BarWindow, RegisterEvent, RegisterScript, eve
 from nvoice_plan_read import DONE, PlanRead
 from planner.plan_invariants_register import validate_register_plan
 from planner.register_driver_step import _body_floor
-from planner.register_events import classify_events
+from planner.register_events import classify_events, tacet_reentries
 from planner.register_frame_load import load_register_frame
 from planner.register_later_windows import with_later_windows
 from planner.register_ledger_build import build_seam_ledger, reach_bounds
@@ -390,18 +390,13 @@ def final_floor_walk(*, plan: FormalPlan) -> bool | None:
     return None if final is None or final.retrieved is None else row_source(row=final.retrieved.line_source).floor_walk
 
 
-def _sounding(*, spec: FigurationSpec) -> set[int]:
-    assert spec.texture is not None, f"S1.4 reporter: the span at bar {spec.start_bar} carries no planned texture"
-    return {seat.voice for seat in spec.texture.seats} - spec.texture.tacet_voices
-
-
 def tacet_to_sounding(*, figurations: Sequence[FigurationSpec]) -> list[dict[str, object]]:
     """Every span boundary where a voice the span before seats T sounds in the span directly after it -- where S1.4
-    B2's re-entry event is owed."""
-    ordered = sorted(figurations, key=lambda spec: spec.start_bar)
-    pairs = [(before, after, set(tacet_voices(spec=before)) & _sounding(spec=after))
-             for before, after in zip(ordered, ordered[1:]) if before.start_bar + before.bars == after.start_bar]
-    return [{"bar": after.start_bar, "voices": sorted(back)} for _before, after, back in pairs if back]
+    B2's re-entry event is owed: production's own statement of those voices (`register_events.tacet_reentries`,
+    A007), grouped per boundary bar."""
+    back = tacet_reentries(figurations=list(figurations))
+    return [{"bar": bar, "voices": sorted(voice for at, voice, _material in back if at == bar)}
+            for bar in sorted({at for at, _voice, _material in back})]
 
 
 def _target(*, window: BarWindow | None) -> int | None:

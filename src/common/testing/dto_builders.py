@@ -10,10 +10,17 @@ Mutable defaults are passed as `None` sentinels and materialised in the body so
 no two calls share a list/dict (the frozen-default trap). See
 docs/Tier2_Architecture/component_interfaces.md Part 4.1.
 """
+from dataclasses import replace
 from fractions import Fraction
 
+from common.constants_figuration import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_PEDAL
+from common.constants_texture import OWNER_CAUSE_SOLO, OWNER_CAUSE_SPIN
 from common.constants_two_voice_contract import CONTRACT_SWAP_DIALOGUE
+from common.domain_span_texture import seated_texture
+from common.voice_layout import from_scoring
 from counterpoint.answer import derive_answer_type
+from realizer.realize_companion_draw import HOLDER_WALK
+from register.span_frame import span_roles
 from common.domain import (
     CadenceSpec,
     DramaturgicArc,
@@ -206,6 +213,24 @@ def a_figuration_spec(
         gait_variant=gait_variant,
         lead_role=lead_role,
     )
+
+
+def a_textured(*, spec: FigurationSpec, scoring: Scoring, tacet: bool = False) -> FigurationSpec:
+    """*spec* with a planned texture SHAPED as `planner.texture_plan` stamps one, not drawn by it (no owner
+    schedule): its runner and principal seated through its rank roles over *scoring*'s layout (the same
+    `seated_texture`), the family its own or, where it names none, `spun_dialogue` on a spun span (a cell)
+    and `pedal` on an unspun one; a pedal holds a walk every bar (not the render's drawn holders); the cause
+    is `spin`, or, *tacet*, `solo` with the principal resting `(T, rest)` (S1.0 C7; S1.4 B1). The register
+    plan reads it (S1.4 B2: a voice back from a tacet enters)."""
+    roles = span_roles(spec=spec, layout=from_scoring(scoring=scoring))
+    family: str = spec.figure_family or (
+        FIGURE_FAMILY_DIALOGUE if spec.spun_cell is not None else FIGURE_FAMILY_PEDAL)
+    pedal: bool = family == FIGURE_FAMILY_PEDAL
+    return replace(spec, figure_family=family, texture=seated_texture(
+        runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family=family,
+        cause=OWNER_CAUSE_SOLO if tacet else OWNER_CAUSE_SPIN, principal_tacet=tacet,
+        holder_by_bar=(HOLDER_WALK,) * spec.bars if pedal else (), phrase_index=0 if pedal else None,
+        drawn_at_bar=spec.start_bar if pedal else None))
 
 
 def a_cadence_spec(

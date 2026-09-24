@@ -1,0 +1,3 @@
+## 2026-09-24 (18:33) — nvoice S1.4 B2: next-runner rule and the re-entry event
+
+S1.4 B2: the S4.4 hard rule 'a T seat is never the next runner' stated once in texture_plan.plan_texture (spans sorted by start bar; refused by name, fix in the owner schedule); register_events.tacet_reentries (public, read by the S1.4 reporter instead of its own restatement) emits a per-voice entry event for each sounding seat whose voice rested in the adjacent previous span; a_textured promoted into dto_builders. Q1 vs B1: 204/204 files byte-identical; the next-runner assert fires on no plan (texture_plan_test real-plan check). Gate: 183 re-run + workflow gate; lawcheck, validate clean; texture_plan 43, register_events 57, dto_builders 41.
