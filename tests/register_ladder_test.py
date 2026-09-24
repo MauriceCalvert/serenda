@@ -1,7 +1,8 @@
 """The co-selection ladder (register_authority_specs.md S4.4b): it re-solves from a mutated DP
-input (never edits in place), a rung resolves an apex overshoot the frame draw induced, and a
-committed-subject (imitative) path that exhausts the rungs refuses with a named L030, while a
-figuration path returns a best-effort placement.
+input (never edits in place), the walk-only script never hands it an apex overshoot (the DP
+refuses the seat where it is chosen, prelude_voices.md S1.0 C29), and a committed-subject
+(imitative) path that exhausts the rungs refuses with a named L030, while a figuration path
+returns a best-effort placement.
 """
 from dataclasses import replace
 from fractions import Fraction
@@ -89,9 +90,9 @@ def check_ladder_returns_a_fresh_resolve_not_an_in_place_patch() -> None:
 
 
 def check_walk_only_script_never_tops_the_apex() -> None:
-    # S13.7: the DP scripts ONLY the walk voice (ear-tuned home, below the apex), and the figure
-    # keeps its trajectory -- so the walk-only script never overshoots the frame apex (the
-    # apex_supremacy class is a figure concern the script does not carry).
+    # S13.7: the DP scripts ONLY the walk voice, and the figure keeps its trajectory; the walk's own
+    # seat is refused where its window passes the frame apex (S1.0 C29, `register_apex_seat_test`),
+    # so no rung is left an apex_supremacy residual to clear.
     scoring, figs, frame, events, m4, grid = _setup(seed=3, total_bars=8)
     laddered = apply_ladder(frame=frame, events=events, figurations=figs, entries=[], episodes=[],
                             grid=grid, scoring=scoring, total_bars=8,

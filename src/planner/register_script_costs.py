@@ -51,8 +51,9 @@ class DPSpan:
     # below it everywhere). Empty where the span's window is not the material's real extent, so
     # a ceiling read off it would price a fiction.
     ceiling: dict[int, int] = field(default_factory=dict)
-    # The S1.0 hooks (prelude_voices.md S4.3 DPSpan and S4.5, S10 C11), inert until a later stage sets
-    # one; each sees read-only seats {voice: seat}. `admissible` returns the names of the rows one node
+    # The S1.0 hooks (prelude_voices.md S4.3 DPSpan and S4.5, S10 C11); the figuration walk sets
+    # `admissible` to the frame's apex rule (C29), the rest wait for a later stage. Each sees read-only
+    # seats {voice: seat}. `admissible` returns the names of the rows one node
     # FAILS (() = admissible; None = the whole candidate product), so a refusal can name them.
     # `edge_admissible` judges one transition, the previous span's seats then this span's (None = every
     # transition) -- EVERY consecutive pair, a tacet gap included, so it must allow a pair in which the
@@ -104,7 +105,7 @@ def voice_candidates(*, voice: int, home_centre: float, reach: tuple[int, int],
     return candidates, home_seat, windows
 
 
-def _figuration_bars(*, fg: FigurationSpec, scoring: Scoring, layout,
+def _figuration_bars(*, fg: FigurationSpec, frame: RegisterFrame, scoring: Scoring, layout,
                      grid: HarmonicGrid, bar_length: Fraction) -> list[DPSpan]:
     """One DPSpan PER BAR for the WALK voice ONLY (S2 S13.7): the figure keeps its trajectory, so
     only the walk/support voice is scripted. Placing ONLY the walk is load-bearing -- the DP's
@@ -116,7 +117,9 @@ def _figuration_bars(*, fg: FigurationSpec, scoring: Scoring, layout,
     bar's candidates come from ITS OWN chord root (render seats a zero-distance winner); the walk is
     anchored at its EAR-TUNED home -- `walk_target` + the bass-led lift, the known-clear register
     (operator ruling 2026-08-27: the frame's per-voice home is the FIGURE home and sits the bass-led
-    walk too low to clear the figure)."""
+    walk too low to clear the figure). A seat whose window passes the frame's apex is INADMISSIBLE where it is
+    chosen (`_apex_hook`, S1.0 C29): the ladder's rung 1, which trimmed every bar's top seat when one bar
+    broke the apex, never has to."""
     roles = span_roles(spec=fg, layout=layout)
     walk = roles.walk_voice
     walk_home = float(roles.walk_target + (0 if roles.fig_is_upper else BASS_LED_SUPPORT_LIFT))
@@ -127,8 +130,17 @@ def _figuration_bars(*, fg: FigurationSpec, scoring: Scoring, layout,
         c, h, w = voice_candidates(voice=walk, home_centre=walk_home, reach=_DEFAULT_REACH,
                                    frame_key=fg.from_key, root_degree=root_degree, scoring=scoring)
         out.append(DPSpan(bars=(bar,), voices=(walk,), candidates={walk: c},
-                          home_seat={walk: h}, window={walk: w}))
+                          home_seat={walk: h}, window={walk: w},
+                          admissible=_apex_hook(frame=frame, voice=walk, bar=bar, window=w)))
     return out
+
+
+def _apex_hook(*, frame: RegisterFrame, voice: int, bar: int,
+               window: Mapping[int, tuple[int, int]]) -> Callable[[Mapping[int, int]], tuple[str, ...]]:
+    """The walk span's `admissible`: the apex-supremacy row a seat fails, by the frame's own rule."""
+    return lambda seats: (
+        (f"apex_supremacy v{voice} bar {bar}",)
+        if frame.breaks_apex(voice=voice, bar=bar, hi=window[seats[voice]][1]) else ())
 
 
 def _episode_span(*, episode: EpisodeSpec, frame: RegisterFrame, scoring: Scoring) -> DPSpan:
@@ -226,7 +238,7 @@ def build_dp_spans(*, frame: RegisterFrame, figurations: list[FigurationSpec],
         assert grid is not None, "build_dp_spans: a figuration chain seats off the bar's chord root"
         layout = from_scoring(scoring=scoring)
         spans = [dps for fg in figurations
-                 for dps in _figuration_bars(fg=fg, scoring=scoring, layout=layout,
+                 for dps in _figuration_bars(fg=fg, frame=frame, scoring=scoring, layout=layout,
                                               grid=grid, bar_length=bar_length)]
     else:
         assert pair is not None or not entries, (

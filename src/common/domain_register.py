@@ -83,6 +83,14 @@ class RegisterFrame:
         assert self.apex.bar_lo <= self.apex.bar_hi, (
             f"apex range inverted: {self.apex.bar_lo}..{self.apex.bar_hi}")
 
+    def breaks_apex(self, *, voice: int, bar: int, hi: int) -> bool:
+        """APEX SUPREMACY (register_authority_specs.md S4.1): a window sounding up to *hi* in *bar* passes the
+        voice's summit -- anywhere for a corridor shape, outside the apex span for a late singleton. The one
+        statement of the rule: the register DP refuses such a seat where it is chosen (S1.0 C29) and the
+        validator reports one that reaches the script."""
+        in_span: bool = self.shape[voice] == "late_singleton" and self.apex.bar_lo <= bar <= self.apex.bar_hi
+        return hi > self.apex.midi_by_voice[voice] and not in_span
+
 
 @dataclass(frozen=True)
 class RegisterEvent:

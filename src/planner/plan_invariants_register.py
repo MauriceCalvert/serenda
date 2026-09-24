@@ -89,17 +89,10 @@ def _pair_windows(*, row: SeamRow, script: RegisterScript) -> tuple[BarWindow, B
 
 
 def _apex(*, frame: RegisterFrame, script: RegisterScript) -> list[str]:
-    out: list[str] = []
-    for voice, windows in script.bars.items():
-        apex_midi = frame.apex.midi_by_voice[voice]
-        singleton = frame.shape[voice] == "late_singleton"
-        for bar, window in enumerate(windows, start=1):
-            if window is None or window.hi <= apex_midi:
-                continue
-            if not singleton or bar < frame.apex.bar_lo or bar > frame.apex.bar_hi:
-                out.append(f"apex_supremacy v{voice} bar {bar}: seat {window.target} sounds "
-                           f"[{window.lo},{window.hi}], hi > apex {apex_midi}")
-    return out
+    return [f"apex_supremacy v{voice} bar {bar}: seat {window.target} sounds [{window.lo},{window.hi}], "
+            f"hi > apex {frame.apex.midi_by_voice[voice]}"
+            for voice, windows in script.bars.items() for bar, window in enumerate(windows, start=1)
+            if window is not None and frame.breaks_apex(voice=voice, bar=bar, hi=window.hi)]
 
 
 def _reentry(*, script: RegisterScript, bar_length: Fraction) -> list[str]:

@@ -391,6 +391,17 @@ def solve_register_script(*, frame: RegisterFrame, events: tuple[RegisterEvent, 
   84 and the frame's drawn 85 are three JOBS, not three values of one thing, and must not be
   unified. The residual 1-semitone breaches stand; the ceiling-or-target ruling they need is
   S7's and is recorded there (§8).
+- **The figuration walk's apex is a ROW, not a price** (prelude_voices.md S1.0 C29, 2026-09-24).
+  Each per-bar walk DPSpan (`_figuration_bars`) carries an `admissible` hook refusing a seat whose
+  window passes the apex by `RegisterFrame.breaks_apex` -- the rule's one statement, which the
+  validator's `apex_supremacy` row (§4.5) reads too. The script regime gates that row already
+  (§4.4b: the ladder, then the step's gate), so this moves WHERE the rule is decided, not whether
+  it holds: a breach used to reach the ladder, whose rung 1 drops every bar's top seat (the #0517
+  drift below) and so moved bars that never broke the apex. The walk's `ceiling` stays empty; the
+  price above is the imitative path's, pending S7's ruling. A lower seat's window never sounds
+  higher, so a bar's admissible seats are its lowest: rung 1 never empties them, rung 4 (which
+  drops the lowest seat too) would refuse at that rung, and a walk bar with no seat under the apex
+  refuses at the solve (L030, naming the row).
 - **An entry span covers every voice the entry SOUNDS**, not its lead alone: the pair is one
   register decision (#0466). The voice set is the entry's own `octaves` keys.
 - State = per-span placement VECTOR (one seat per sounding voice); 2-voice disjoint case
@@ -439,7 +450,8 @@ violating candidate*; `_rung_replace` removes the TOP candidate from EVERY span,
 `apply_ladder` does `del violations`, so no rung can see which span failed. That was invisible
 while an imitative span had one candidate (`_trim` skips a singleton) and became a demolition the
 moment they had several. Confined to the figuration path for now; making the rungs act on the
-named span is its own work.
+named span is its own work. Since prelude_voices.md S1.0 C29 a figuration walk's apex breach no
+longer reaches it: the DP refuses the seat where it is chosen (§4.4).
 
 | rung | move |
 |---|---|
@@ -483,7 +495,9 @@ keeps its seat-window CUSHIONED budget (`fig_seat_window`, never raw `cell_reach
 **corridor classes** — the invariant inverts to the ceiling-corridor: any span whose
 cushioned budget exceeds the ceiling must coincide with a scheduled attainment event).
 Report-only at S1; rows promote to throwing per stage as coverage goes live (§2; S7 is then
-a formality). **Reject fixtures shipped at S1** (`tests/register_ledger_test.py`): an
+a formality). As built, the apex row reads `RegisterFrame.breaks_apex` (a window's top above the
+voice's apex, a late singleton exempt inside its apex bars), the same predicate the figuration
+walk's DP hook refuses a seat by (§4.4, S1.0 C29). **Reject fixtures shipped at S1** (`tests/register_ledger_test.py`): an
 unreachable continuation seam; an exchange with no joint; a non-apex span topping a
 late_singleton apex; a corridor-class span exceeding the ceiling outside an attainment
 event; an unattainable apex; a clearance-breaching frame; a forward-filled tacet; a
