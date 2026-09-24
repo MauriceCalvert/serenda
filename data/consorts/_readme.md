@@ -168,7 +168,8 @@ loudness relief, `velocity_trim` is attack-bite only, and the dynamic CC shape i
   audible depth however each voice is seated -- and a voice whose seat already puts it further back
   than the depth is left alone, its ride flat. Omit it for the house depth
   (`data/humanisation/balance.yaml`); every consort but the solo rigs does. `0.0` never ducks at all
-  (`cello_solo`, `violin_solo`, `violin_duo`: one sounding body, nothing to recede behind).
+  (`cello_solo`, `violin_unaccompanied`, `violin_solo`, `violin_duo`: one sounding body, nothing to recede
+  behind).
   The retired `level_db` -- an absolute level the seat was added to, until 2026-09-18 -- is refused
   by name.
 - `velocity_trim` -- int in `[0, MAX_TRIM]`, default `0`: velocity subtracted from a ducked

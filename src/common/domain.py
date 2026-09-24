@@ -87,6 +87,9 @@ from common.domain_model_parts import (
 )
 from common.domain_model_plan import ModelPlan
 from common.domain_walk_plan import WalkPlan
+from common.domain_frame import FrameDraw, FramePlan, FrameWalkView, Passage
+from common.domain_frame_rules import FramePedal, FrameRules, FrameSection, PassageRules
+from common.domain_passage_rules import SurfaceRules
 from common.domain_archetype import Archetype, ArchetypeLayout, ArchetypePhase
 from common.domain_form_rules import FormMode, FormRules
 from common.domain_synth import SynthForm, SynthPedal, SynthPlan

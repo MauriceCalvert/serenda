@@ -7,15 +7,17 @@ nor a two-voice texture with a voice dropped -- section 2.10 measured that the f
 its slot-to-chord-member map across a re-fit, which is exactly what a voice would keep.
 
 The Form is a technique, not a genre (M009): any solo melodic instrument can take it. The genre
-file names its corpus slice (`plan_models:`, its models and its grammar), the slice its harmonic walk
-follows (`walk_grammar:`), its LINE ENGINE (`line_engine:`) and its consort; this module names none
-of them.
+file names the slice its engine plans from (`plan_models:` -- the weave's models and promoted grammar, or
+the passage engine's authored frame and passage rules), the slice its harmonic walk follows
+(`walk_grammar:`, which may be another family's), its LINE ENGINE (`line_engine:`) and its consort; this
+module names none of them, and every genre on the roster that takes the Form names its own.
 
 **The Form DISPATCHES; an engine plans.** How a piece's line is planned and drawn belongs to the
 engine the genre names (`solo_line_engines`, registry dispatch on `line_engine:`,
 `docs/Tier3_Design/violin_prelude.md` S11.7): the metre and key itinerary at resolve time, the length,
 the spine and the spans. The cello's engine is `weave` (`solo_line_weave_engine`), which holds this
-Form's former hooks verbatim. What stays here is what every engine shares: a solo line states no
+Form's former hooks verbatim; `passage` (`solo_line_passage_engine`) plans a frame of held passages and
+gestures from its slice's rule files (S11). What stays here is what every engine shares: a solo line states no
 subject and needs no exordium, and its render only emits the line the plan drew. Nothing here appends
 a stamped close: like the canon Form, this model states its own final music (section 8.5) and returns
 no cadence request.

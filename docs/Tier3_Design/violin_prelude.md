@@ -1,6 +1,10 @@
 # Solo violin prelude (BWV 1001–1006): what the cello taught, and the plan
 
-**Status (2026-09-23): DESIGN, V1 build steps 1–3 in the worktree** — step 1, the line-engine
+**Status (2026-09-24): V1 BUILT (steps 1–6) and RELEASED BY THE OPERATOR'S EAR. Bob read the four pieces
+blind: 3 of 4 FIT, and the §11.13 release rule was NOT met (24 of the 26 predicted credits; the "Bob names a
+Bach source" stop fired in 4 of 4). The operator then listened to the four renders and ruled *"all 4 are
+astounding. commit,merge,ff.prune all"*, which releases V1 over the unmet rule (§11.15). Next: V2, aimed at
+Bob's top fault (§11.15, decision (D-d)).** — step 1, the line-engine
 registry: the `solo_line` Form dispatches on the genre's `line_engine:` (`solo_line_engines.py`), the
 cello's hooks moved verbatim into the `weave` engine, which reads the walk grammar from
 `walk_grammar:`. Step 2, the walk extensions: the chain reads a `WalkPlan` (`domain_walk_plan.py`),
@@ -13,9 +17,27 @@ repeat-run law reads the notes with chords intact; on the built checker F3 `lite
 cello's 10 → 8, `dead_repeat` 0 → 0 and 12 → 10, as §11.8 predicts. The cello checker calibration is
 NOT re-mined in V1: its miner refused on a stale input stamp, and decision (i), taken under the
 operator's delegation, carries it as documented drift for the cello campaign to re-mine after the
-Stage-0 swap (§11.8, §11.13). Cello notes unmoved after each step (C, D, B♭, Dm, seed 1000). The
-§11.14 corrections to the earlier sections are applied. No violin genre exists yet; rulings owed
-(§10).
+Stage-0 swap (§11.8, §11.13). Step 4, the plan: the frame's rule files
+(`data/grammars/violin_prelude/`, every value a record with two witnesses or a door tagged with its
+ruling), the key-free `drawn_frame` and the `placed_frame` search (`solo_line_frame*.py`, the types in
+`domain_frame.py`), and the plan census -- every count §11.11 measured, reproduced exactly (§11.10 step 4).
+Step 5, the surface: the passage figures as explicit per-beat cycles, their re-fits, the opening, the summit and
+the last bar (`solo_line_passage*.py`, the surface's records in `passages.yaml`), and the `passage` line engine
+registered beside `weave` -- the surface census reproduces §11.11's 563,216 realisations exactly, and every
+sampled line through the engine's own hooks, the Form's render and the real checker is error-clean
+(§11.10 step 5). Step 6, up to the compose: the genre `data/genres/violin_prelude.yaml` (§11.7's keys),
+`violin.yaml`'s `gm_program: 40`, the piece-free valve reaching every slice a solo line reads, and the §11.12
+pre-registration from the draw line alone -- B 1004, G 1006, B♭ 1000, B minor 1003, each placed exactly as §11.12
+says -- with the prediction written before any compose (§11.10 step 6). The four pieces were then composed ONCE
+each (2026-09-24): 0 errors and 0 warnings, and every bar the placement fixes, note for note, as predicted.
+Bob read them blind (G NOT FIT; B minor, B♭ and B FIT) and the operator released them by ear the same day; the
+read, the credits, the unmet rule, the release, Chaz's diagnosis as the V2 work list and the decisions taken
+under the delegation are §11.15, and Chaz's release-review fixes (F1–F5) are applied: every frame section
+states `timing` and `applied` (L031), one `PITCH_CLASSES` and one dominant index (A007), the engine asserts the
+genre's grain is the surface's, the docstrings say the engine composes, and this line records the read and the
+release. No violin note moved (the plan and surface censuses exact, the registered bars unchanged).
+Cello notes unmoved after each step (C, D, B♭, Dm, seed 1000). The §11.14 corrections to the earlier
+sections are applied. Rulings owed (§10).
 Evidence: a ten-slice
 post-mortem of the cello prelude campaign (chronology, both halves of `cello_prelude.md`, the rules
 layer, the defect record, the code, the ear record, the violin corpus, shared infrastructure, the
@@ -356,6 +378,68 @@ measuring the same thing at the bars he named.
 (fixed windows, exact intervals as the measure, boosting one shape, widening a band, a per-window
 coin, an apex at a fixed pitch, a form drawn without its frame).
 
+**The credited-sentence ledger, V1 (entered 2026-09-24; §11.15).** Bob's blind reads of the four V1 pieces credit
+24 of the 26 items §11.13 predicted. Every later landing re-reads the same seeds against these sentences: "no
+credited sentence lost" means each one below is still in Bob's text. Chaz matched each item to Bob's words.
+
+- **G major, seed 1006, NOT FIT** (6 of 7):
+  - key stated: *"The key is clear at once."*
+  - the opening returns: *"The opening cascade comes back at bars 27-28."*
+  - each bar like the last, the lowest note on the same beat: *"open G3, struck once on each downbeat, a bell
+    under the changing chords"*
+  - the pattern changes with the harmony: *"neighbouring chords slide into each other by step. That is
+    competent, and it is the best of the figure-work."*
+  - a real cadence: *"Bars 24-25, D down to open G, are the one clean cadence in the piece."*
+  - an open string against a stepping voice: *"In bars 16-20 the bass steps down F#4 E4 D4 C#4 B3 under a held
+    A."*
+  - NOT credited, the summit: *"bar 24 is a flick of the wrist, not a summit"*.
+- **B minor, seed 1003, FIT** (7 of 7):
+  - key stated: *"It announces the key and the instrument together"*
+  - the opening returns: *"Lovely falling opening, and it's nice when it comes back"*
+  - each bar like the last: *"the three upper notes move by step from bar to bar"* and *"The bass speaks as one
+    semiquaver on each downbeat."*
+  - the pattern changes with the harmony: *"In bars 3-7 the inner notes move by step, so the changes glide."*
+  - a summit by a run: *"The climax in bar 19 is correctly made."*
+  - a real cadence: *"a proper V-i at bar 20"*
+  - an open string against a stepping voice: *"In bars 11-15 the bass walks down one step a bar, F#4-E4-D4-C#4-B3,
+    under a ringing open-A drone. That is idiomatic violin bariolage"*
+- **B♭ major, seed 1000, FIT** (5 of 6):
+  - the opening returns: *"The bar-1 cascade comes back note for note at bar 26, and the rising tonic arpeggio of
+    bar 27 answers it."*
+  - each bar like the last: *"the chord tones at least move by step from bar to bar"* and *"a Bb3 pedal in bars
+    2-6, struck once a bar"*
+  - the pattern changes with the harmony: *"the harmony changes under a fixed point, which is the most convincing
+    handling in the piece."*
+  - a summit by a run: *"The approach is the best-directed gesture in the piece."*
+  - a real cadence: *"a genuine, final-sounding perfect cadence"*
+  - NOT credited, the key stated: *"The key takes a while to settle."*
+- **B major, seed 1004, FIT** (6 of 6):
+  - key stated: *"It is calm, conventional and clear."* (against it: *"until bar 3 it could just as well be E
+    major"*)
+  - the opening returns: *"The opening sweep comes back in bar 21, and bar 22 answers it"*
+  - each bar like the last: *"It holds B3 as a pedal in bars 2-6"*
+  - the pattern changes with the harmony: *"Over the pedals (2-6, 15-17) it picks the nearest chord tones, so the
+    inner lines step smoothly; that works well."*
+  - a summit by a run: *"feeds straight into the bar 18 run: the best-prepared moment in the piece"* (the same read
+    also says *"You hear a flick upward, not a summit."*)
+  - a real cadence: *"A true V-I cadence lands at bar 19."*
+
+**Bob's top three faults per seed, V1** (ranked as he wrote them; a later landing's "no new fault ranked above
+it" is read against these):
+- **G major, 1006:** 1 *"NOTHING PULLS"* (bars 3-23); 2 *"LITERAL COPIES"*; 3 *"D MAJOR IS VISITED, NEVER
+  ARRIVED AT"*.
+- **B minor, 1003:** 1 *"The figure is a template filled with chords, not a line"* (bars 3-10, 16-18, 20-21);
+  2 *"Nothing arrives in the middle"* (bars 8-15); 3 *"The summit is small and unprepared"* (bars 16-19).
+- **B♭ major, 1000:** 1 *"The line on top goes nowhere for 22 bars, and the piece runs on two figures, each
+  repeated exactly."*; 2 *"The pivot bars go hollow, and the outer notes move in parallel octaves."*; 3 *"The
+  summit is spent early."*
+- **B major, 1004:** 1 *"Mechanical surface; the music marks time"*; 2 *"Bars 7-9: the bottom drops out and the
+  new key never lands"*; 3 *"Bars 11-14 go hollow"*.
+
+**The operator's verdict on the same four, by ear** (2026-09-24, the renders in
+`d:\downloads\serenda\OURS_violin_v1\`): *"all 4 are astounding. commit,merge,ff.prune all"*. The four V1
+pieces are the TASTE BASELINE: a later stage must keep what he heard in them (decision (D-d)).
+
 **The operator's ear:** after V0r has certified the violin SOUND on Bach's own notes, and then every
 third landed stage — the new version alone, never an A/B.
 
@@ -442,6 +526,10 @@ the first need.
   design is finalised without further critique rounds and built.
 - **Still owed:** Q6 (law M011), Q8 (N-voice), Q9 (budget).
 
+**RULED 2026-09-24** (after hearing the four V1 renders, `d:\downloads\serenda\OURS_violin_v1\`): V1 is
+released — *"all 4 are astounding. commit,merge,ff.prune all"* — over Bob's 3 of 4 and the unmet §11.13 rule
+(§11.15).
+
 1. **Family** (after hearing the V0r excerpts): (a) F1, (b) F2, (c) F3, (d) F4, **(e) layered —
    recommended**, the only option where every layer has two witnesses of its own kind.
 2. **Texture sentence (§4):** **(a) confirm — recommended**, it becomes Bob's acceptance line; (b)
@@ -504,13 +592,16 @@ Changes since revision 3:
 | **Q15** (2026-09-23) | *"yes, provisional"*: pin passage 5 bars, arrival 2 bars, summit run 7 steps, each `door: provisional, ruled: Q15`, retired at V2 by the passage tables | §11.2, §11.4, §11.5 |
 | **E-slot** (2026-09-23) | *"replace E"*: the sharp-key gate slot is a sharp key whose V1 piece touches no 1006/1 landmark | §11.11, §11.12 |
 | **Q16** (2026-09-23) | *"build, predict it"*: the close's leaps are built as designed and named as predicted fault 3; V3 owns the close's register and pre-empts V2 if Bob names them | §11.5, §11.12 |
+| **goal-2026-09-23** (the `/goal` delegation) | *"make sensible decisions yourself"*: the records the build extended past Q15's three quoted values -- `anchors.pin_opening`, `pin.degrees`, `pin.near` (with the departure's free-bass entry), `other`, `refit.other` -- each `door: provisional, ruled: goal-2026-09-23`, retired at V2 by the passage tables (decision (D-c), §11.15) | §11.4, §11.7 |
+| **V1 release** (2026-09-24) | *"all 4 are astounding. commit,merge,ff.prune all"*: the operator's ear releases V1 over the unmet §11.13 rule; it ratifies the sound of the four pieces, not the rule files' records | §11.15 |
 
 Q6–Q9 are owed and are not assumed.
 
 **The loader refuses:**
 - a one-witness value without `door:` and `ruled: <id>`;
 - an id missing from the file's `rulings:` header (id, date, quoted ruling);
-- any `min`, `max` or `band` key.
+- any `min`, `max` or `band` key;
+- a frame section that does not state `timing` and `applied` (L031: a silence there would decide the form).
 
 **Q15 provenance, written into the rule files.** V1's pin passage is a **joint** object: a pin at fixed beat positions, plus a voice walking one scale step per bar with W on slot 1. Bach holds this joint in **one passage only, 1006/1 bars 13–28** (restated at 63–78).
 - **The walker's steps:** once per bar for four bars (D♯5 D5 C♯5 B4, bars 18–21, partly chromatic).
@@ -532,6 +623,10 @@ So each of these carries `door: provisional, ruled: Q15` with this provenance:
 - `pin_length: 5`;
 - `arrival_length: 2` (1006/1 134–135; 1009/1's arrival is 6);
 - `summit_run_steps: 7` (1006/1 bar 8, E5→E6).
+
+The build also cited Q15 for five records its ruling does not quote (the pin passage's opening on I, the pin's
+degrees and nearness, the other rank and its re-fit; Chaz F6). Since the close-out they carry the delegation's
+own id, `ruled: goal-2026-09-23`, still provisional until V2 measures them (decision (D-c), §11.15).
 
 **Why not L = 4:** it walks only 8 of the 14 gate placements, and every late one fails. A 4-note walker stepping every bar cannot close its region V→I and then lead into V of X. That is a consequence of the one-step-per-bar door, not of Bach.
 
@@ -629,6 +724,17 @@ So each of these carries `door: provisional, ruled: Q15` with this provenance:
 
 All 8 final heads meet all six conditions, with no x–step–x (`headcheck_final.py`).
 
+*(Built, step 5.)* The figures are `passages.yaml`'s `head` records by length (`door: sentence, ruled: Q4`,
+*"in a figure of our own"*); the two octaves are `frame.yaml`'s `span` (24, the law 6/6 of the last bar, which
+the loader holds at or under the apex offset, so the head's first note is never the maximum). The six conditions
+are `solo_line_passage_gesture.head_faults`, over (onset, duration, pitch) notes and the next bar's first pitch;
+the line asserts them on every opening once the bar after it is laid (`solo_line_passage.passage_line`), so a
+head figure that breaks the class refuses where it is laid (it needs a key). The fixtures are Bach's own notes
+(`tests/solo_line_passage_test.py`, read once from `canonical.db`): 1009/1 bar 1 and 1006/1 bars 1–2 (its quaver
+rest included) accepted; 1007/1 bar 1 and 1010/1 bar 1 rejected (conditions 1, 4 and 6 -- neither opens on
+T+24, and each strikes T on a rising beat head); a one-octave fall rejected; the condition-6 fixture fails
+condition 6 alone. All 8 gate heads meet the class with no x–step–x.
+
 ### 11.4 Passages
 
 | Figure | 3/4 cycle | Class witnesses |
@@ -710,6 +816,26 @@ There is no try/except (L001) and one copy of the anchors (A007). Over all 24 to
 
 **`plain`** covers every bar except M1's.
 
+*(Built, step 5.)* The cycles are `passages.yaml`'s `figures` records -- one list of rank names per beat, a bar
+long (`fall`, and `pin` by kind, `open` and `stopped`) -- typed as `SurfaceRules` (`common/domain_passage_rules.py`),
+whose own invariants are the loader's: a fall sounds its bass once, on slot 1; a pin cycle's walker is on slot 1
+and its pin at the same positions of every beat; a cycle restating one beat throughout is refused on a stopped pin
+("open cycles only on open strings"); and `solo_line_passage_rules.py` holds every cycle and head to the frame's
+metres at the `grain` (`[1, 16]`, `door: sentence, ruled: Q2`, *"One unbroken running line of semiquavers"*),
+summed, never divided (L028). Each ships its must-reject fixture (`tests/solo_line_passage_rules_test.py`).
+The re-fits are `refit.other: hold` (provisional, `ruled: goal-2026-09-23` since decision (D-c); the build first
+cited Q15) and `refit.fall: least_motion` (Q2, *"A figure is held while the harmony changes under it"*), implemented by `solo_line_passage_ranks.py` over the SOUNDING chord (the
+grid slot's `chord_pcs` in a compose): O and a fall's voicing read the same definitions the walk admits on --
+`solo_line_frame_walk.other_pitches` (now over a chord's pitch classes) and `voicings`, the one definition of a
+complete voicing (`voiced` reads it, A007). The departure's free bass enters against `pin.near` (T+12), the one
+entry reference the design names for both (§11.2's entry-register column, §11.4's pin order); its note says so.
+`solo_line_passage.py` writes each bar by what covers it (`bar_parts`, `bar_surface`: one pure step the compose
+and the census share), lays the line in time by accumulation (`solo_line_passage_figure.timed`), writes every
+pitch as its NATURAL (the Form's `LineNote` contract; the grid raises what the slot declares) and closes with the
+BACKSTOP over the line as it sounds (spelled by `emission.emit.spell_and_emit`, the render's own):
+`piece_checker_repetition._check_literal_repeats` with P1 must find nothing. It refuses the stopped PEDAL and
+accepts G's open-A4 PEDAL and the B-minor PEDAL running into the approach (`tests/solo_line_passage_test.py`).
+
 ### 11.5 Summit, cadence and close
 
 **The summit bar:**
@@ -748,6 +874,17 @@ There is no try/except (L001) and one copy of the anchors (A007). Over all 24 to
 - the apex is the unique maximum;
 - slots 2–9 rise by step, and 9→10 falls by step;
 - the final bar sounds one pitch at a time, its last note held.
+
+*(Built, step 5.)* `solo_line_passage_gesture.py`: the summit is `passages.yaml`'s `summit.run` (7 steps,
+Q15) up the home key's NATURAL scale from D, then the bar filled at the grain by its own chord's members below
+the apex, falling (`summit.resolution: dominant`, Q2); the first of them is asserted to be the scale step under
+the apex (6 → 5). In minor the run is written G5 A5 and the speller raises them (`spell_line`'s pass 1 raises
+the leading tone, pass 2 the 6th stepping into it), so the emitted B-minor summit is the table's, G♯5 A♯5 --
+the one bar where the emitted notes are not the surface's written pitches. The last bar is `final: rise`
+(1006/1, 1012/1): T and each tonic member to T+`span`, the last held to the bar line by `timed`. The test reads
+all fourteen gate placements' emitted notes on the compose's own content stream: every check above holds, the
+summit bar is the table's in all four keys, and §11.12's registered bars (both openings of G, each pin
+passage's first bar) are the design's note for note.
 
 ### 11.6 Plan types, caches and the walk interface
 
@@ -790,6 +927,23 @@ walk chain: it belongs to §11.8's chord fix, and step 3 updated its callers (th
 - `check_piece` is at 30/30, so it gets argument edits only.
 - `_voice_loops` is at 27/30 and gains one statement.
 
+*(Built, step 4.)* The plan types are `common/domain_frame.py`: `FrameDraw` (slice, seed, metre, mode, head,
+timing, and `roles`, the sections in order with their bars), `Passage` (a `fall` over its bass, or a `pin`
+with its kind, side and walker), `FrameWalkView` (the eleven `WalkPlan` fields and `admits`, `guarded`,
+`plain`) and `FramePlan` (the draw, the key, T, D, the apex, the compass, the candidate taken and the
+empty-bar skips before it, the passages, and `walk`, its `FrameWalkView`). The loaded rules are typed in
+`common/domain_frame_rules.py` (`FrameRules`, `FrameSection`, `FramePedal`, `PassageRules`). §11.9's
+modules are split further at M008: `solo_line_frame_records.py` (the record discipline), `solo_line_frame_pins.py`
+(the pin candidates and walkers), `solo_line_frame_view.py` (the arch, regions and pedals of a draw in a key)
+beside `solo_line_frame.py` (`drawn_frame`, `frame_draw`, `placed_frame`), `_keys` (the coordinates and the
+search), `_walk` (`admits`, `guarded_bars`, `plain_bars`, and `ranks_hold`, the free-rank test the census
+reads) and `_trace` (`draw_line`, `placed_lines`). The search reads the walk's own start state, so
+`solo_line_walk.start_state` is new (`walk_roots` reads it too; the module is at 80/80), and the anchors'
+`close` span name is public as `CLOSE_ARCH`, which the loader holds the frame to. Neither moves a cello note.
+`drawn_frame` is memoized and takes no tracer, so its one trace line is `draw_line(draw=...)`, which the engine's
+`plan_spine` writes first when it composes (built at step 5); the census sweeps it for seeds 1000-1039, and step 6's
+pre-registration reads its seeds from those lines alone.
+
 ### 11.7 Genre, engine and data
 
 **`data/genres/violin_prelude.yaml`:** `occasion: prelude`, `form: solo_line`, `idiom: broken_chord`, `voice_count: 1`, `harmonic_rhythm: bar`, `plan_models: violin_prelude`, `line_engine: passage`, `walk_grammar: cello_prelude` (PROVISIONAL), `consort: violin_unaccompanied`, `engrave_solo: true`, `base_subdivision: 16`, `metre: [3, 4]`, `scope: medium`, `default_affect: Freude`, `humanisation_intensity: 0.4`. There is no `figure_hold_windows`: only the weave reads it.
@@ -806,10 +960,29 @@ walk chain: it belongs to §11.8's chord fix, and step 3 updated its callers (th
 - `ResolvedBrief` gains both keys, each asserted non-empty where it is read, as `solo_line_weave_engine._hold` asserts `figure_hold_windows`: `line_engine` at the dispatch (`solo_line_engines.line_engine`), `walk_grammar` in `solo_line_weave_engine._walk_grammar`.
 - `ENGINES` dispatches (A001). An unknown engine asserts with the legal set (L021).
 - The weave reads `brief.walk_grammar` in `WeaveEngine.build_spans`, through `_walk_grammar`, for the walk and its applied dominants. Its value is unchanged, so no cello note moves.
+- *(Built, step 5.)* `ENGINES` holds `passage` (`solo_line_passage_engine.PassageEngine`) beside `weave`. Its
+  hooks are the Form's five: `pinned_metre`, `journey_labels` (the draw's regions as resolver labels,
+  `solo_line_frame_view.region_labels`) and `body_bars` read `drawn_frame` of the genre's `plan_models:` slice;
+  `plan_spine` places the frame on the instrument (`Scoring`'s open strings and compass), writes `draw_line`
+  first and the placement lines after it into the trace, and returns each region at its first bar with no
+  cadence; `build_spans` draws the walk on `admits`/`guarded`, the applied dominants with `plain`, builds the
+  grid and writes the line (`PlanSpans.line`) for the Form's render, which is unchanged. A brief whose metre or
+  key path is not the draw's refuses; `walk_grammar` is asserted non-empty where it is read. The grain is stated
+  twice, the genre's `base_subdivision:` and `passages.yaml`'s `grain`, so the engine asserts they agree (grain ×
+  subdivision = 1, Chaz F3); its must-reject fixture is a brief counting twice the subdivision. The applied
+  dominant's licence is `solo_line_quality.applied_chord`, factored out of `applied_dominants` (the coin is drawn
+  exactly where it was; the cello is byte-identical) so the census reads the same definition. Since step 6
+  `data/genres/violin_prelude.yaml` names the engine.
 
 **Instrument:** `violin.yaml` gains `gm_program: 40`.
 - It has none today, so `driver_scoring.py:113/:124` falls back to the harpsichord.
 - The `.mid` files of `violin_cello`, `violin_duo` and `violin_solo` change; no `.note` does. This is logged.
+- *(Built, step 6.)* `gm_program`'s only readers build `Instrument.gm_program`
+  (`driver_scoring._monophonic_instrument`, `driver_capability`), which reaches the `.mid` program change and
+  the humanise sidecar through `driver_outputs`, and nothing that composes. Read through each consort's scoring,
+  the violin voices move from 6 to 40: `violin_cello` voice 0 (the genres `canon_contrary`, `canon_fifth`
+  and `canon_third`), `violin_duo` voices 0 and 1, `violin_solo` voice 0 (neither bound by any genre), and
+  `violin_unaccompanied` voice 0 (this genre). The cello's 42 is untouched.
 
 **L029:** every musical decision lives in `frame.yaml` or `passages.yaml`, with its witnesses or its door. That includes the pools and their draw rule. No code carries a pitch literal.
 
@@ -818,6 +991,37 @@ walk chain: it belongs to §11.8's chord fix, and step 3 updated its callers (th
 - `population` is a provenance key.
 - No mapping is keyed by slice name (M010).
 - Must reject: `value: {pin_length: "1007/1 32-36"}`.
+
+*(Built, step 4.)* The rule files are written as RECORDS: a `value` with `witnesses` (two or more), or with
+`door: sentence` (its `clause:` quoted verbatim from the ruling) or `door: provisional`, each door tagged
+`ruled:`; a witnessed record may also name the ruling that chose it (`apex` Q4, `sections` Q11); `weak: true`
+marks [WEAK]. The doors: Q2 sentences for the summit in the pedal's last bar, the pin order (open strings
+first), the walker and the fall's complete voicing; Q4 for the head's length; Q13 for minor's III; Q15 for the
+pin passage's length and the arrival's length (and, at step 5, the summit's run); `goal-2026-09-23`, the `/goal`
+delegation, for the pin passage's opening on I, its pin's degrees and nearness, and the other rank (step 4
+first tagged these Q15, which quotes none of them; relabelled by decision (D-c), §11.15). Every section states
+its `timing` and `applied`, and the loader refuses one that omits either (L031, Chaz F1; the values stated are
+the ones the loader once filled in, so no note moved). Step 4 writes what the PLAN reads; the surface's figures, head, summit run and final bar join
+`passages.yaml` and `frame.yaml` at step 5. The valve runs over every slice that declares a
+`_population.yaml` (its `population.catalogue` is the regex), and asserts that every roster `solo_line`
+genre's slice declares one -- so it covers this slice before step 6's genre file exists; `witnesses`,
+`rulings`, `clause` and `population` are provenance keys. The cello's `_population.yaml` is new (BWV 1006-1012,
+the numbers the valve always refused), and `tests/analysis/cello_prelude_grammar_test.py` skips the
+`_`-prefixed declaration, which promotes nothing.
+
+*(Built, step 6.)* The genre is `data/genres/violin_prelude.yaml`, with exactly the keys listed above. A dry
+resolution (no compose) resolves it: 3/4, the `passage` engine, the cello walk grammar, the
+`violin_unaccompanied` scoring (compass [55, 96], open strings G3 D4 A4 E5, program 40) and the frame's key path.
+Now that a genre names the slice, the step-4 stand-ins go:
+- the frame and passage test fixtures read the slice, the walk grammar and the instrument off the roster's
+  passage-engine genre (`engine_field`; the instrument is the one voice its consort binds), and the engine's
+  name off `PassageEngine.name`;
+- the two `_population.yaml` files no longer restate an instrument: the consort is its one definition (A007).
+The valve now requires EVERY slice a `solo_line` genre reads, its `plan_models:` and its `walk_grammar:`, to
+declare a population. Its must-reject fixture is a solo line planning from, walking on, or naming no slice that
+declares none. The rest of the roster sweeps now take the genre too: the engine registry's four, the
+close-coverage guarantee, and the brief-key, block-key, retired-knob, chord-quality, texture and metric-row
+sweeps.
 
 ### 11.8 The checker
 
@@ -923,13 +1127,34 @@ Modules stay ≤ 80 SLOC and functions ≤ 30 statements, with unique names.
 
 **Tests:**
 - **Swap:** on `violin.yaml` shifted −7, built in the test. Each gate key on the violin, set against the key a fifth lower on the shifted instrument, must give equal walk counts and candidates, pins −7, and every pitch −7 on the same walks. It holds in all four keys (`swap_final.py`). A literal apex must be rejected.
+  *(Built, step 4, on all fourteen gate placements.)* "The same walks" is the SAME WALK a fifth lower: each walk
+  `draw_walk` draws on the violin (seeds 1000-1039) walks on the shifted plan degree for degree at the chain's
+  own weight on every bar line. It is not the walk the same SEED draws there: a bar's roots are offered in
+  pitch-class order, which a transposition permutes, so one stream picks differently in two keys (the walk's
+  order, the cello's too, not a register decision).
 - **Reachability:** per function.
+  *(Built, step 5.)* `tests/solo_line_passage_reach_test.py`: every `def` of `solo_line_frame*.py`,
+  `solo_line_passage*.py`, `common/domain_frame*.py` and `common/domain_passage_rules.py` (methods, properties
+  and nested defs; not lambdas, comprehensions or Python 3.14's `__annotate__` thunks) must run under the surface
+  census, a line of each gate placement through the engine, and the PEDAL unit fixture, every memoized function
+  cleared first; observed with `sys.monitoring`. Its must-reject: a run calling one function of a module
+  reports the rest.
+- *(Built, step 5.)* The surface modules as built: `solo_line_passage_ranks.py`, `solo_line_passage_figure.py`,
+  `solo_line_passage_gesture.py`, `solo_line_passage.py` (the sequencer and the backstop) and
+  `solo_line_passage_engine.py`, with two splits at M008: `solo_line_passage_rules.py` (the surface's loader)
+  and `common/domain_passage_rules.py` (`SurfaceRules`). The swap test through the surface runs inside the
+  census: every realisation is written in lock-step on the twin placement (the instrument shifted −7, a fifth
+  lower) and every bar asserted a fifth lower (`tests/solo_line_passage_census_test.py`).
 
 **The commits.** Each needs the operator's approval and is staged by explicit path, never `git add --all`.
 - **V0 is committed** (`0b44d4f20`: this plan, the one-violin consort and its tuning certificate, and `humanise_midi --target` with its test and log entry).
 - **Build steps 1–3 are one commit**, rebased onto master before it is taken: the registry and the moved weave hooks, the walk's engine conditioning, P1 and the chord fix, with their tests, the documents §11.8 names, the R10 drift corrections and the step's log entry. No violin genre exists in it; its screen is the cello identity screen (0 notes moved, exactly the two new `.brief` fields). Its message names the #0492 reds (Q14) and decisions (i)–(iii) of §11.13.
 - **Steps 4–5 (the plan and surface censuses)** commit on their own once every census assertion holds.
 - **Step 6 (genre, `gm_program`, registration, the compose)** goes to the operator only under §11.13's release rule; its message quotes Bob's credits piece by piece, states "k of 4 FIT", and names the #0492 reds (Q14).
+  *(2026-09-24: the rule was NOT met and the operator released V1 by ear, §11.15. The message quotes the credits,
+  states 3 of 4 FIT and 24 of 26 credits, says the rule was not met, and quotes his release. Steps 4–6 land as
+  ONE commit, not two: the steps 4–5 tests read step 6's genre file (`engine_field` on the passage engine), so a
+  separate steps 4–5 commit could only be staged by reversing step 6's hunks in the index.)*
 
 ### 11.10 Build order
 
@@ -955,6 +1180,18 @@ Modules stay ≤ 80 SLOC and functions ≤ 30 statements, with unique names.
      - With (2), all five home bars admit nothing, and the search skips the candidate.
      - Chaz's walker G4→C4 cannot walk even without (2), because its region has no V→I (`fixb_search.py`).
    - **The minor-late `FrameDraw`** must be refused.
+   - *(Built, step 4.)* Every count equals §11.11, exactly, from the built code (`tests/solo_line_frame_census_test.py`,
+     `_swap_test.py`, `_test.py`, `_rules_test.py`): the fourteen gate placements on candidate #1 with §11.4's
+     pins, T, D and apex; walks 31,020 / 38,544 (B), 31,020 / 24,090 (G), 31,020 / 38,544 (B♭), 58,724 (B minor),
+     505,924 in all; the registered four's root paths per section; the anchors on every walk and on every walk
+     `draw_walk` draws for seeds 1000-1039; (a) and (b) on every walk; fixture (a) with bar 8 {III, VII} and bar 9
+     {II, IV, VI} and no walk (built from the frame's own parts -- a minor-late draw with 8-bar pin passages, the
+     passages set by hand -- so its admitted sets are the conditioning's own); fixture (b) 24,090 walks, none rank-clean, every one dead at the home bar 1, and all
+     five home bars empty with (2); Chaz's walker dead without (2); the minor-late draw refused. Over all 24
+     tonics (a scratch census, not a test): 72/72 placed, 64 on #1, C late #181, F #9, A minor #6, 402 skipped,
+     all on an empty bar, 3,012,450 walks -- every placement's candidate, skips and walks equal to the design's
+     run line for line. The six combination draws are the lowest seeds of the sweep that take each combination:
+     major late h1 1000, early h2 1003, early h1 1004, late h2 1006; minor early h1 1000, early h2 1003.
 5. **Surface census.**
    - Build a PEDAL unit fixture through `check_piece`.
    - Run the exact DP over walk state × rank state × M1 colour, with every applied chord voiced as realised.
@@ -964,10 +1201,77 @@ Modules stay ≤ 80 SLOC and functions ≤ 30 statements, with unique names.
    - Every census line reaches the checker with Fraction onsets (the Note contract): a script reusing
      `designer_r1/dline.one_line_segments` reads floats, and the built P1 needs Fractions (§11.8, the
      step-3 note; `scratchpad/build/bach_real.py` is the exact reading).
+   - *(Built, step 5.)* Every count equals §11.11, exactly, from the built code
+     (`tests/solo_line_passage_census_test.py`, `_test.py`, `_rules_test.py`, `_reach_test.py`). The census is an
+     exact dynamic programme over walk state × colour × rank state (× the bar written and the identical-bar run),
+     each bar written by the surface's own `bar_surface` under the chord it sounds -- the realised triad, or the
+     applied dominant on its root where `solo_line_quality.applied_chord` licenses one and its share is above
+     nothing: 34,848 realisations in B, G and B♭ early, 43,362 in B and B♭ late, 24,090 in G late, 66,250 in B
+     minor; 563,216 over the gate on 505,924 walks. On every realisation every re-fit finds its ranks, no three
+     bars are identical, no pitch sounds three times running, D is lowest on the summit's slot 1 and T on the
+     cadence's, the apex is the unique maximum and the range is in the compass -- and the same realisation on the
+     instrument shifted −7 writes every bar a fifth lower. The test samples six lines a placement (the compose's
+     own content stream first) through the Form's five hooks dispatched to the engine, the Form's render and the
+     real `check_piece` (grid, P1): no error; `literal_repeat` without P1 on every G and B-minor line and on no B
+     or B♭ line; the grid's chord the census's at every bar; every emitted bar the surface's written one but the
+     minor summit. The design's own sample sizes ran as a scratch census (`scratchpad/build/step5/census_step5.py`
+     → `gate_step5.txt`, `all24_step5.txt`): 4,200 gate lines, 0 errors, `literal_repeat` 1,800 without P1 → 0
+     with it, 0 grid-chord mismatches, the apex the unique maximum on every line, ranges B3–D♯6, G3–B5, B♭3–D6,
+     B3–D6, and 284 `bar_shape_repeat` warnings, all on early major placements (the design's sample saw 262, the
+     same placements); all 24 tonics, 72 placements, 3,012,450 walks and 3,380,520 realisations, 2,880 lines, 0
+     errors, 0 loops, 0 mismatches, every range inside G3–A♯6. The PEDAL unit fixture is the G late h2 and B-minor
+     early h2 pieces on a fixed walk (each bar the lowest live root, no seed) through the real grid, the surface
+     and the checker, and the G departure's PEDAL a semitone down on a stopped G♯4, refused by the checker and by
+     the backstop. Reachability holds for every `def` of the engine's modules.
 6. **Register and compose.**
    - Add the genre, the consort and `gm_program`.
    - Register the seeds (§11.12) and write the prediction.
    - Compose each piece ONCE.
+   - *(Built up to the compose, step 6.)*
+     - **The genre, `gm_program` and the valve** are as §11.7's step-6 note says.
+     - **Pre-registration.** The `L1 Frame draw` line is `draw_line(draw=drawn_frame(...))`, the line the
+       engine's `plan_spine` writes first. It was written for seeds 1000-1039 in each mode on the genre's
+       slice, and the seeds were read from those lines as text alone, before any walk or note existed:
+       major early h1 → **1004**, major late h2 → **1006**, major late h1 → **1000**, minor early h2 →
+       **1003**. So the gate is (B, 1004), (G, 1006), (B♭, 1000) and (B minor, 1003).
+     - **Placements.** Each placement is read from the trace the engine's own `plan_spine` writes, through the
+       resolved brief and the consort's scoring, stopping before any walk.
+       - Each is candidate #1 with 0 skipped, and the lengths are 22, 29, 27 and 24 bars.
+       - T, D and the apex are §11.12's, and so are the pins and walkers: M2 stopped C♯5 in B; home open D4
+         (walker above) and M2 open A4 in G; home stopped B♭4 and M2 stopped C5 in B♭; M2 open A4 (III) in
+         B minor.
+       - The section root paths over every walk are §11.11's.
+     - **Every bar the placement forces** was written by the built `bar_surface`: the openings, the summit, the
+       return, the last bar, each fixed first bar, and every pin passage on each root path it can take. Each
+       one is §11.12's note for note.
+     - **The prediction.** It went into the prediction file before any compose: the pairs, their placements,
+       the bar-by-bar prediction, the checker, the leaps, the faults and the release rule.
+   - *(Composed, 2026-09-24: each registered pair ONCE, `tools/compose.py --genre violin_prelude --home-key <K>
+     --seed <N>`; no recompose, no redraw.)*
+     - **Checker** (the pipeline's `check_piece`: grid, P1, spans): 0 errors and 0 warnings in all four, at 22,
+       29, 27 and 24 bars (259, 343, 319 and 283 notes). The same notes without P1 fire `literal_repeat` in G
+       (2) and B minor (1) only, as predicted.
+     - **Against the prediction:** each trace's five `L1 Frame` lines are the prediction's verbatim. Every
+       bar the placement fixes is §11.12's note for note: the heads and their returns, each pin passage on the
+       root path the walk took, each section's first bar, the summit, the arrival's first bar and the last
+       bar. Every section's root path is one of §11.11's. The apex sounds once, as the unique maximum. The
+       ranges are §11.12's. D is lowest on the summit's slot 1, and T on the arrival's downbeat.
+     - **Leaps:** −19 summit→arrival in all four, and +20, +20, +20 and +22 arrival→return. Over an octave: 3,
+       3, 3 and 2 per piece, each under the 2,000-line mean.
+     - **§6.6** on the composed notes: no 4 bars share contour and roots with any source. The only 4+ contour
+       run is the predicted 5-bar M2 against 1009/1 45–49, in G and B minor, and its roots never agree over
+       4 bars. The longest exact interval run is 9, under the 13 to report.
+   - *(Read, then released, 2026-09-24; §11.15.)*
+     - **Bob, blind:** 3 of 4 FIT (B minor, B♭, B); G NOT FIT, its top fault *"NOTHING PULLS"* (bars 3-23).
+     - **The §11.13 release rule was NOT met.** Condition 1 fails at 24 of the 26 predicted credits (G's summit
+       and B♭'s key stated are missing). The "Bob names a Bach source" hard stop fired in 4 of 4, through the
+       read's "does it remind you of a specific piece?" question. Condition 2 holds.
+     - **The operator's release,** after hearing the four renders: *"all 4 are astounding. commit,merge,ff.prune
+       all"*. His ear overrules the rule and V1 lands. Bob's faults stay the V2 work list.
+     - **Chaz's release-review fixes F1–F5 are applied, and no note moved.** The plan and surface census tests
+       are exact and unchanged. So are the registered bars of the four placements, which are read through the
+       built code with no compose. The cello identity screen (C, D, B♭, Dm, seed 1000, against
+       `after_rebase`) is byte-identical.
 
 ### 11.11 Feasibility, measured (L = 5, A = 2, run 7)
 
@@ -1090,6 +1394,10 @@ All four are in 3/4 semiquavers on a treble staff, with 5-note walkers.
    - **Every piece** ends on the 6/6 final arpeggio.
    - **Study-side §6.6** (`anticopy.py`, contour against all 12 F3/F4 sources): B and B♭ share at most 1 bar with any source, and G and B minor share 0 with 1006/1.
    - **If Bob names a Bach source, that is a hard stop.**
+   - *(Added after the read, §11.15, D8. The prediction above is left as it was registered.)* This list gives
+     1006/1 landmarks only, and it misses **BWV 1007/1 for the G slot**. The statement record's witnesses are
+     1006/1 3–7 and 1007/1 1–5, and the G piece puts that 5-bar tonic pedal on open G3, which is 1007/1's key
+     and open string. Bob named 1007 for G, and for B too.
 
 **Pre-commitment:** if register or the close's leaps top most reads, V3 goes before V2.
 
@@ -1122,6 +1430,12 @@ Otherwise, re-analyse with no knob turned and no second compose.
 - Bob names a Bach source;
 - a redraw or a second recompose;
 - anything that contradicts §11.12.
+
+*(After the read, §11.15.)* The read fell short of this rule: 24 of 26 credits, and the Bach-source stop fired in
+4 of 4. The operator then released V1 by ear. Decision (D-b) rewrites the Bach-source stop for every read after
+V1. It fires only when Bob names a passage he hears as **copied**, meaning the same notes or the same passage
+plan bar for bar, with the piece and the bars named. If he names only a genre or a method, that is resemblance,
+and resemblance is not a stop.
 
 **Decisions taken under the operator's delegation** (2026-09-23, the `/goal` *"make sensible
 decisions yourself"*), after build step 3 stopped on the calibration:
@@ -1159,3 +1473,177 @@ after build step 3):
 - Study D: `dead_repeat` 12 → 10. Study D's text lives in the design scratchpad, not in this document;
   its one number here is §11.8's cello `dead_repeat`, which already reads 12 → 10, and the built checker
   measured 12 → 10 (step 3).
+
+### 11.15 The V1 read and release (2026-09-24)
+
+**Verdict: V1 is RELEASED by the operator's ear.** Bob rated 3 of 4 pieces FIT, and the §11.13 release rule was
+not met. The operator listened to the renders and released all four. The rule stays recorded as not met, and
+his release is recorded as overruling it; neither is relabelled a pass. The next stage is V2, decision (D-d).
+
+**Bob's four blind reads.** Each piece was read alone: its `.note` and `bob.md`, under a letter.
+
+| Piece | Key, seed, draw | Verdict | His one sentence |
+|---|---|---|---|
+| A | G major, 1006, late h2, 29 bars | NOT FIT | *"Pretty, tidy and definitely in G, but it's the same bar over and over, it wanders off to D and back without anything happening, and it sounds like a student's study, not a prelude."* |
+| B | B minor, 1003, early h2, 24 bars | FIT | *"Lovely falling opening, and it's nice when it comes back, but in between it just changes chords a bar at a time; more a tidy étude than a Bach prelude."* |
+| C | B♭ major, 1000, late h1, 27 bars | FIT | *"Nice enough arpeggio study: it goes round the chords, climbs once, and ends where it started, but I couldn't hum you a tune from it."* |
+| D | B major, 1004, early h1, 22 bars | FIT | *"A neat little B-major broken-chord prelude that sweeps down, circles its chords, climbs once and sweeps back, and says too many bars twice to fill the time."* |
+
+His top faults:
+- **G:** *"NOTHING PULLS"* (bars 3-23). His fault 2 is the literal copies.
+- **B minor:** *"The figure is a template filled with chords, not a line"*.
+- **B♭:** *"The line on top goes nowhere for 22 bars, and the piece runs on two figures, each repeated exactly."*
+- **B:** *"Mechanical surface; the music marks time"*.
+
+Three of the four top faults are the same one: one fixed figure per passage, with bars copied exactly. That is
+§11.12's predicted fault 2. G's is predicted fault 1.
+
+**The credits, per piece.** Each of §11.13 condition 1's items was matched to Bob's words by Chaz, and every
+credited sentence is in §8's ledger, quoted. The count:
+
+| Piece | Credited | Missing |
+|---|---|---|
+| G | 6 of 7 | the summit: *"bar 24 is a flick of the wrist, not a summit"*. He puts the real peak at bars 13-15, where *"bar 13 jumps the whole texture up ... with no approach"* |
+| B minor | 7 of 7 | none |
+| B♭ | 5 of 6 | the key stated: *"The key takes a while to settle."* He also says *"The bar-1 run leaves out A"* |
+| B | 6 of 6 | none. The summit is credited, but the same read also says *"You hear a flick upward, not a summit."* |
+
+Six items apply to every piece, and a seventh (the open string) applies in G and B minor, so 26 were predicted and
+**24 were credited**. Chaz's verdict line and the delivery README say "26 of 28". His own per-piece ledger has 26
+items and 24 credits, and this section records those numbers.
+
+**The release rule, NOT met.**
+- **Condition 1 fails.** Two credits are missing: G's summit (cause D3) and B♭'s key stated (cause D6).
+- **Condition 2 holds.** No piece's top fault is a hard-stop category.
+- **The "Bob names a Bach source" hard stop fired in 4 of 4.**
+  - G: *"Faintly the Prelude of the G-major cello suite, BWV 1007"* ... *"The resemblance is in the plan only;
+    no notes are quoted."*
+  - B minor: BWV 846 (*"the same one-chord-per-bar arpeggio method"*), and BWV 1006 for bars 11-15.
+  - B♭: BWV 846, and BWV 1006 for the pivot bars.
+  - B: BWV 1006, and BWV 1007 for bars 2-6: *"Both are family resemblances in gesture and texture; nothing is
+    quoted"*.
+- **How the question invited it.** The read asks Bob *"does it remind you of a specific piece?"*. That is a
+  resemblance question. A frame built from the family's own witnesses will always resemble the family, so every
+  read answers it with a family member. In two reads he said outright that nothing is quoted. The rule was fixed
+  before the read, with no qualifier, so it is recorded as fired and not reinterpreted.
+- **The measured anti-copy gate passed.** §6.6 on the notes passed on all four (§11.10 step 6): no 4 bars share
+  contour and roots with a source, and the longest exact interval run is 9.
+- **The other stops did not fire.** Bob found a frame in all four. There is no new figure every bar, and no single
+  figure for the whole middle. A lurching bass is named once: B minor's fault 4, *"the bass jumps UP a seventh"*.
+  The same event, the departure's bass entering high, appears in all four reads (D3).
+- **What §11.13 prescribed next:** re-analyse, with no knob turned and no second compose. Nothing was committed.
+
+**THE OPERATOR'S RELEASE** (2026-09-24). He listened to the four renders in
+`d:\downloads\serenda\OURS_violin_v1\` and ruled, verbatim:
+
+> *"all 4 are astounding. commit,merge,ff.prune all"*
+
+- The operator may overrule anything. Bob judges correctness and the operator judges taste (`way_of_working.md`,
+  the loop, item 4). His ear releases V1, and V1 lands on master.
+- The release is his ear on the SOUND of the four pieces. It does not ratify the rule files' provisional records
+  (decision (D-c)).
+- It does not unsay Bob's faults. They stay the V2 work list below.
+
+**Chaz's diagnosis: the V2 work list.** Each item gives Bob's fault, its cause in the built code, and where that
+cause lives.
+- **D1. Bars repeat exactly.**
+  - Where Bob hears it: G 5=3, 7=4, 25-26=3, 27-28=1-2; B minor 6=4, 20=5, 21=6; B♭ 24-25=4; B 4=3, 9=8, 19-20=2.
+  - Cause: `fall_voicing` is a pure, memoized function of (chord, previous voicing). A held root reproduces the
+    bar, and an I-V-I root path comes back to the same voicing. A passage's first bar always takes the close
+    voicing above its bass, so the arrival's I over T copies the statement's. The return is the head verbatim
+    (Q11/Q4). The census bound (no three identical bars in a row) lets every one of these through.
+  - Where: `solo_line_passage_ranks.py:57-64`, `solo_line_passage.py:75`.
+  - Owner: V2's passage tables and V4's devices. **This is the top fault in 3 of 4 reads.**
+- **D2. The pin bars are hollow, in parallel octaves.**
+  - Where Bob hears it: G 8-10 and 18-20; B minor 12-15; B♭ 8-10 and 17-19; B 11-14.
+  - Cause: `other_pitches` excludes only the walker's exact pitch, so O may take the walker's pitch class, and the
+    hold-else-nearest re-fit then follows the stepping walker at the octave. The trace shows O = W±12 in every pin
+    passage, so the bar carries only two pitch classes.
+  - Where: `solo_line_frame_walk.py:59`, `solo_line_passage_ranks.py:37-48`, and the provisional `other: far`
+    record.
+  - Fix direction: exclude W's and P's pitch classes. That changes a (D-c) record.
+- **D3. The floor jumps at the departure, and the peak comes early and high.**
+  - Where Bob hears it: G 12-13, B minor 7-8, B♭ 11-12, B 6-7. The top notes are A5, C6 and C♯6, each struck nine
+    times, one tone under the apex.
+  - Cause: M1's free bass enters at the V-of-X member nearest T+`pin.near` (T+12). The close voicing above it puts
+    the top rank at bass+12, which is the apex minus 2 in G, B♭ and B. This one record causes both the "switched
+    on" fault and the "summit spent early" fault. It is why G has no summit credit.
+  - Where: `solo_line_passage.py:78` into `_free_bass`, `solo_line_passage_ranks.py:67`.
+  - Owner: V3 (register).
+- **D4. The summit is a flourish** (4 of 4).
+  - Cause, as designed: the apex is T+27/28, only 3-4 semitones above the first note. It is reached by a one-bar
+    run of 7 steps and left by a -19 leap. These are predicted faults 3 and 4.
+  - Where: `frame.yaml` `apex` and `passages.yaml` `summit.run`.
+- **D5. The close is a recycled codetta** (4 of 4).
+  - Cause: the 2-bar arrival copies statement bars (D1), the return is the head, and the last bar is a single-line
+    rise. This is predicted fault 5, plus the Q11 return.
+  - Owner: V5.
+- **D6. The key is clouded in B♭** (the missing credit).
+  - Cause: the h1 head only ever steps +1 above tonic-triad members, so it never holds scale degree 7. The
+    statement's first bar admits roots that hold T, so the walk drew IV. Trace bar 2: A♯3-D♯4-G4-A♯4, which is
+    E♭ over B♭.
+  - Where: `passages.yaml` `head.1` (Q4), and the statement pedal's anchor (`frame.yaml` `pedals.statement`;
+    §11.2 says bar 1 admits roots holding T).
+- **D7. "Nothing pulls"** (G's top fault).
+  - Cause: none of the four drew an applied dominant. `plain_bars` keeps every bar but M1's, the cello `walk_free`
+    shares did not fire on M1, and the harmony changes once a bar.
+  - Where: `solo_line_frame_walk.plain_bars`, `frame.yaml` `sections` `applied`.
+  - Owner: V4/V5.
+- **D8. The Bach sources Bob named.**
+  - Cause: each named source is a witness of a class the frame was built from. The statement record is 1006/1
+    bars 3-7 and 1007/1 bars 1-5, and the G piece puts that tonic pedal on open G3, 1007/1's key and open string.
+    The pin passages are 1006/1 13-28 and 46-49. The fall class is BWV 846's method.
+  - Design gap: §11.12 fault 6 listed only 1006/1's landmarks, and it did not name BWV 1007/1 for the G slot.
+    That section now carries a note saying so, and the registered prediction is left as it was. From V2 on, a
+    landmark list covers every witness of every record the gate piece sounds, placed in that piece's own key and
+    on its own open strings.
+
+**Decisions taken under the operator's delegation.** The authority is the `/goal` of 2026-09-23: *"make sensible
+decisions yourself"*.
+- **(D-b) The Bach-source question is repaired for every read after V1.**
+  - Bob is asked whether any passage sounds COPIED from a piece he knows: the same notes, or the same passage plan
+    bar for bar. He names the piece and the bars.
+  - Naming a genre or a method is resemblance, not copying.
+  - The hard stop fires only on a named copy.
+  - §6.6's anti-copy gate on the notes stays the measured check. It passed on all four V1 pieces.
+  - The question lives in the read harness, not in `bob.md`, so no other genre's reads change. §11.13 carries a
+    note.
+- **(D-c) The Q15 extension is relabelled honestly.**
+  - Q15's ruling quotes three values: the pin passage 5 bars, the arrival 2 bars and the summit run 7 steps. The
+    build also cited it for five more records: `anchors.pin_opening`, `pin.degrees`, `pin.near` (which also sets
+    where the departure's free bass enters), `other` and `refit.other` (Chaz F6).
+  - Each rule file's `rulings:` header now quotes the delegation as `goal-2026-09-23`, dated 2026-09-23. Those five
+    records are tagged `door: provisional, ruled: goal-2026-09-23`.
+  - They stay provisional until V2 measures them. The operator's release of the four pieces is his ear on their
+    sound, not a ratification of each record.
+  - Every value is unchanged, and the loader still accepts both files.
+- **(D-d) The next stage is V2: measure the passage tables on the certified DB (§8).**
+  - It is aimed at Bob's top fault in 3 of 4 reads, the mechanical one-figure-per-passage surface (D1).
+  - It carries D2 (the hollow octave pin bars, a (D-c) record) and D6 (B♭'s key).
+  - V2 must keep what the operator heard. The four V1 pieces are the TASTE BASELINE, and each of Bob's 24 credited
+    sentences is in §8's ledger as "no credited sentence lost".
+  - The §11.12 pre-commitment does not move V3 ahead. Register and the close's leaps top none of the four reads,
+    although register is named in all four (D3).
+
+**The render delivery.** The files are in `d:\downloads\serenda\OURS_violin_v1\`: four `.flac` files, their
+`.human.mid` files and a README.
+- Each composed `.mid` was re-humanised with `tools/humanise_midi.py --profile violin/baroque --target vpo_ks
+  --intensity 0.4`.
+- Each was rendered through `tools/reaper_render.py --consort violin_unaccompanied`, at 93 bpm.
+- The README was written before the release and still says V1 is "not released yet".
+
+**The close-out (Chaz F1-F5).** No violin note moved.
+- **F1:** every `frame.yaml` section states `timing` and `applied`, and the loader refuses one that omits either
+  (L031). Its must-reject fixtures are a section missing either key, and one naming no timing.
+- **F2:** the five copies of `_PITCH_CLASSES` now import `common.domain_model_parts.PITCH_CLASSES`. The dominant
+  index is defined once, as `solo_line_frame_walk.DOMINANT_INDEX` (A007).
+- **F3:** the engine asserts grain × `base_subdivision` = 1. Its must-reject fixture is a brief at twice the
+  subdivision.
+- **F4:** the three docstrings now say the engine composes the genre that names it.
+- **F5:** the status line and §11.10's step-6 note record the read and the release.
+- **Verification:**
+  - The values the loader returns equal the old defaults.
+  - The plan census (14 placements on candidate #1, 505,924 walks), the surface census (563,216 realisations) and
+    the four registered placements' fixed bars are exact and unchanged, and none of them needed a compose.
+  - The cello identity screen (C, D, B♭, Dm, seed 1000, against `after_rebase`) is byte-identical, with each
+    `.brief` at 74 fields.

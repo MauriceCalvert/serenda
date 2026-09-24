@@ -35,9 +35,10 @@ Design sections are `cello_prelude.md`'s, except the four `form_*` files, whose 
 | `line_realise.yaml` | its second companion — how a shape becomes pitches (the opening member, the chord-tone share per slot, each profile token's size in diatonic steps, the span) and the seams at that grain | §11.2, §12 |
 | `style.yaml` | the cello idiom AS STYLE (R2) — step sizes, the jump off the bass, the span of a tile, the compass | §2.12 |
 | `style_open_strings.yaml` | its M007 companion — the open-string ROLE law and the pedal tones | §2.12 |
+| `_population.yaml` | the slice's POPULATION (the catalogue numbers the piece-free valve refuses in a `value`, BWV 1006–1012). The instrument is not restated: it is the one the genre's consort binds. Read by the valve only; it moves no note | `violin_prelude.md` §11.7 |
 
 A file splits into a companion in this directory at about 200 lines (M007); the test walks **every**
-`*.yaml` here, so a split never drops a number from the gate.
+`*.yaml` here but the slice's own `_`-prefixed declaration, so a split never drops a number from the gate.
 
 Layer 1 used to be absent from this directory: R4 gave each piece one named model and those files
 live at `data/models/cello_prelude/`. **R10 retires that** (`cello_prelude_rules_layer.md`) — the
@@ -48,7 +49,8 @@ directory can be deleted and a prelude still composes.
 **No file here may name a piece where the composer can read it** — not as a mapping key, not inside
 a `value`. `preludes:`, `source:` and a prose `note:` are provenance and stay legal, because a
 generator draws from `value` and cannot read English.
-`tests/analysis/cello_prelude_rules_piece_free_test.py` enforces it, and carries the eight files
+`tests/analysis/cello_prelude_rules_piece_free_test.py` enforces it over every slice that declares its
+population in a `_population.yaml` (the numbers it refuses are that file's `catalogue`), and carries the eight files
 promoted before R10 that are still keyed by named piece as a list that may only SHRINK: a file that
 comes clean fails the test until it is struck off.
 

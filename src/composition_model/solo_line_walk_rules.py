@@ -14,9 +14,10 @@ grids (`tests/analysis/cello_prelude_walk_rules_test.py` re-reads them off the m
   * a region's last bar: its V->I must already have sounded;
   * a GUARDED bar (a line engine's, `guarded`): a walk that entered the bar before it by a hold into a
     guarded bar may not hold again into it, so no guarded passage sounds one root three bars running. An
-    engine passes the bars where two identical bars can only come from a hold (the violin design would pass
-    every `fall` bar but each passage's first, `docs/Tier3_Design/violin_prelude.md` S11.4; no engine passing
-    any is built yet); the weave passes none.
+    engine passes the bars where two identical bars can only come from a hold (the passage engine's frame
+    guards every `fall` bar but each passage's first, `solo_line_frame_walk.guarded_bars`,
+    `docs/Tier3_Design/violin_prelude.md` S11.4; the engine composes every genre that names it with
+    `line_engine:`); the weave passes none.
 
 `WalkPlan` is exactly the fields the walk chain reads, so any plan type carrying them can walk.
 """

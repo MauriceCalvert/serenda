@@ -54,7 +54,7 @@ def draw_walk(*, plan: WalkPlan, grammar: WalkGrammar, rng: RngSource, admits: M
 def walk_roots(*, rules: tuple[BarRule, ...], grammar: WalkGrammar, beta: list[dict[State, float]],
                rng: RngSource) -> list[int]:
     """One root (pitch class) per bar, drawn forward through the backward weights `beta`."""
-    start: State = (rules[0].roots[0], False, None, 0, False)
+    start = start_state(rules=rules)
     assert start in beta[0], (
         f"no walk honours every anchor and device from bar 1 -- the architecture cannot be realised "
         f"with this grammar. {_dead(rules=rules, beta=beta)}")
@@ -64,6 +64,12 @@ def walk_roots(*, rules: tuple[BarRule, ...], grammar: WalkGrammar, beta: list[d
         state = _choose(rules=rules, grammar=grammar, beta=beta, bar=bar, state=state, rng=rng)
         roots.append(state[0])
     return roots
+
+
+def start_state(*, rules: tuple[BarRule, ...]) -> State:
+    """The state every walk opens in: bar 1's one admitted root, nothing heard, no link yet, no hold. A plan
+    walks exactly when the backward pass leaves this state live (`backward(...)[0]`)."""
+    return (rules[0].roots[0], False, None, 0, False)
 
 
 def _dead(*, rules: tuple[BarRule, ...], beta: list[dict[State, float]]) -> str:

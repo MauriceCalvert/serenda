@@ -153,6 +153,15 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
   them, deliberately, so the five test files that keep the periodic machinery alive keep working;
   they are the only dance composes left in the repository. **If a change can only be exercised
   through a dance, say so and STOP.**
+- **Solo lines** (`form: solo_line`, one line on one staff): `cello_prelude` (the `weave` engine) and
+  `violin_prelude` (the `passage` engine, V1 of `docs/Tier3_Design/violin_prelude.md` §11). Each draws its
+  own metre and key itinerary from the seed, and a brief whose metre or key journey is not the drawn one is
+  refused; the violin prelude's frame also fixes its length (22–29 bars). V1's gate is
+  four pre-registered pieces, each composed ONCE and read blind (§11.12): `--home-key B --seed 1004`,
+  `G --seed 1006`, `Bb --seed 1000`, `Bm --seed 1003` -- released by the operator's ear on 2026-09-24
+  (§11.15). They are the taste baseline V2 is read against. They were rendered by re-humanising each `.mid`
+  with `tools/humanise_midi.py --profile violin/baroque --target vpo_ks --intensity 0.4`, then
+  `tools/reaper_render.py --consort violin_unaccompanied` (§3).
 - **Consort** (`--consort <name>`): override the genre's `consort:` — audition a genre
   on a different instrument body (`organ`, `recorder_duo`, …). It supersedes
   instrumentation and feeds the scoring/compass, so it **changes the engraved piece**. The

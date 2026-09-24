@@ -12,11 +12,15 @@ The result is the planner's own representation, `plan_harmonic_grid(secondaries=
 dominant the bar is, its numeral). The seventh is not planned here -- on I (V7/IV) it is the whole of the
 difference, and it is the line's to sound (S4).
 
+Whether a bar CAN become one is `applied_chord`, the one definition the passage engine's surface census reads
+too (every bar it licenses is a colour the census counts, `docs/Tier3_Design/violin_prelude.md` S11.10 step 5).
+
 A line engine may pass bars to keep PLAIN (`plain`, 1-based): such a bar never becomes an applied dominant
 and is passed over BEFORE its coin is drawn, so it spends nothing of the stream. An engine passes the bars
-its own surface cannot carry an applied chord on (the violin design would pass every bar but its departure's,
-`docs/Tier3_Design/violin_prelude.md` S11.2, S11.4; no engine passing any is built yet). The weave passes
-none, so the cello's draw is the one described above.
+its own surface cannot carry an applied chord on (the passage engine's frame keeps every bar but its
+departure's plain, `solo_line_frame_walk.plain_bars`, `docs/Tier3_Design/violin_prelude.md` S11.2, S11.4; the
+engine composes every genre that names it with `line_engine:`). The weave passes none, so the cello's draw is
+the one described above.
 """
 from __future__ import annotations
 
@@ -63,24 +67,36 @@ def applied_dominants(*, plan: WalkPlan, walk: tuple[int, ...], shares: dict[str
         f"{plan.model}: `plain` names bars {sorted(plain)}, but the piece's bars are 1-{plan.bars}; "
         f"key it by 1-based bar")
     keys, _regions = bar_keys(plan=plan)
-    roots = [natural_scale(key)[step - 1] for key, step in zip(keys, walk)]
     out: dict[int, tuple[str, str]] = {}
     for bar in range(1, plan.bars):
-        here, there, arriving = roots[bar - 1], roots[bar], keys[bar]
-        if (there - here) % _PITCH_CLASSES != _PERFECT_FALLING_FIFTH:  # lawcheck: L028 pitch-class interval fold
+        chord = applied_chord(home_key=plan.home_key, leaving=(keys[bar - 1], walk[bar - 1]),
+                              arriving=(keys[bar], walk[bar]))
+        if chord is None or bar in plain:
             continue
-        leaving = NUMERALS[walk[bar - 1] - 1]
-        # A key's own V is major wherever it resolves (the planner forces it), even in minor.
-        target = _MAJOR if NUMERALS[walk[bar] - 1] == _KEY_DOMINANT else _triad(there, arriving)
-        if leaving == _KEY_DOMINANT or target is None or bar in plain:
+        if rng.random() >= shares[keys[bar - 1][1]].get(NUMERALS[walk[bar - 1] - 1], 0.0):
             continue
-        if rng.random() >= shares[keys[bar - 1][1]].get(leaving, 0.0):
-            continue
-        numeral = NUMERALS[walk[bar] - 1]
-        name = (PITCH_CLASS_NAMES if plan.home_key in SHARP_KEYS else PITCH_CLASS_NAMES_FLAT)[there]
-        minor = target == "minor"
-        out[bar] = (name + ("m" if minor else ""), "V/" + (numeral.lower() if minor else numeral))
+        out[bar] = chord
     return out
+
+
+def applied_chord(*, home_key: str, leaving: tuple[tuple[int, str], int],
+                  arriving: tuple[tuple[int, str], int]) -> tuple[str, str] | None:
+    """(the key whose dominant it would be, its numeral) for a bar that CAN become an applied dominant -- its
+    root falls a perfect fifth onto a major or minor triad, and it is not its key's own V -- else None. Each
+    bar is (its key, its degree 1-7); `leaving` is the bar, `arriving` the next. Whether it DOES is the share's
+    coin (`applied_dominants`)."""
+    (here_key, here_step), (there_key, there_step) = leaving, arriving
+    here, there = natural_scale(here_key)[here_step - 1], natural_scale(there_key)[there_step - 1]
+    if (there - here) % _PITCH_CLASSES != _PERFECT_FALLING_FIFTH:  # lawcheck: L028 pitch-class interval fold
+        return None
+    numeral = NUMERALS[there_step - 1]
+    # A key's own V is major wherever it resolves (the planner forces it), even in minor.
+    target = _MAJOR if numeral == _KEY_DOMINANT else _triad(there, there_key)
+    if NUMERALS[here_step - 1] == _KEY_DOMINANT or target is None:
+        return None
+    name = (PITCH_CLASS_NAMES if home_key in SHARP_KEYS else PITCH_CLASS_NAMES_FLAT)[there]
+    minor = target == "minor"
+    return name + ("m" if minor else ""), "V/" + (numeral.lower() if minor else numeral)
 
 
 def _triad(root: int, key: tuple[int, str]) -> str | None:

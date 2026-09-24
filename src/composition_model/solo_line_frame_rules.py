@@ -1,0 +1,133 @@
+# Degree convention: 1-based (tonic=1, leading tone=7)
+
+"""LOAD a slice's frame rules: its `frame.yaml` and `passages.yaml` as one `FrameRules`
+(`docs/Tier3_Design/violin_prelude.md` S11.2, S11.4, S11.7).
+
+Both files are authored, and every value in them is a RECORD held to its provenance before a value is read
+(`solo_line_frame_records.checked`: two witnesses or a door tagged with its ruling, every ruling quoted, no
+band anywhere). This module then reads the values into types and holds each to what the code implements:
+the sections' named lengths, anchors and pedals resolve to their records, a degree is a numeral, the pin
+criteria are the ones the placement ranks by, the other rank and the fall voicing are the rules the walk's
+conditioning implements, and exactly one section is the walk's `close`. A file that disagrees refuses,
+naming the fix (L021). Every section STATES its `timing` (the timings it sounds in) and `applied` (whether its
+falling fifths may become applied dominants): a silence there would decide the form (L031), so omission
+refuses. The keys a section may leave out (`opens`, `anchor`, `keeps`, `pedal`, `passage`, `bass`, `gesture`)
+are absent where it sounds no such thing, and `FrameSection` holds them consistent. The SURFACE half of
+`passages.yaml` -- the grain, the figures, the re-fits, the head, the summit and the last bar -- is
+`solo_line_passage_rules.surface_rules`, held to the frame's metres.
+"""
+from __future__ import annotations
+
+from functools import lru_cache
+
+from common.domain_frame import MODES
+from common.domain_frame_rules import FramePedal, FrameRules, FrameSection, PassageRules
+from composition_model.solo_line_frame_pins import PIN_CRITERIA
+from composition_model.solo_line_frame_records import at, checked, value_of
+from composition_model.solo_line_frame_walk import COMPLETE, FAR
+from composition_model.solo_line_passage_rules import surface_rules
+from composition_model.solo_line_slice import read_grammar
+from composition_model.solo_line_walk_anchors import CLOSE_ARCH, NUMERALS
+
+_FRAME, _PASSAGES = "frame.yaml", "passages.yaml"
+_HEAD = "head"                     # a section whose bars are the drawn head length
+# What every section states (L031: `timing` and `applied` decide the form, so a silence there refuses), and
+# every key a section may carry; the rest are absent where the section sounds no such thing.
+_SECTION_STATES = frozenset({"role", "arch", "bars", "timing", "applied"})
+_SECTION_KEYS = _SECTION_STATES | {"opens", "anchor", "keeps", "pedal", "passage", "bass", "gesture"}
+_PEDAL_KEYS = frozenset({"degree", "changes_harmony", "block", "holds_apex"})
+
+
+@lru_cache(maxsize=None)
+def load_frame_rules(*, slice_name: str) -> FrameRules:
+    """The slice's frame rules, every record checked and every value typed."""
+    frame = checked(doc=read_grammar(slice_name=slice_name, name=_FRAME), path=f"{slice_name}/{_FRAME}")
+    where = f"{slice_name}/{_FRAME}"
+    timings = {mode: _options(doc=frame, path=("pools", "timing", mode), where=where) for mode in MODES}
+    metres = tuple(tuple(m) for m in _options(doc=frame, path=("pools", "metre", "options"), where=where))
+    rules = FrameRules(
+        slice_name=slice_name, metres=metres,
+        timings=timings, heads=_options(doc=frame, path=("pools", "head", "options"), where=where),
+        home=_labels(value=value_of(doc=frame, path=("keys", "home"), where=where), where=where),
+        departure={mode: value_of(doc=frame, path=("keys", "departure", mode), where=where) for mode in MODES},
+        apex_above=value_of(doc=frame, path=("apex",), where=where),
+        span=value_of(doc=frame, path=("span",), where=where),
+        sections=_sections(frame=frame, where=where),
+        passages=_passage_rules(slice_name=slice_name),
+        surface=surface_rules(slice_name=slice_name, metres=metres))
+    assert type(rules.apex_above) is int and type(rules.span) is int and all(
+        type(h) is int and h >= 1 for h in rules.heads) and all(
+        len(m) == 2 and all(type(n) is int and n >= 1 for n in m) for m in rules.metres), (
+        f"{where}: the apex offset, the span, the head lengths and the metres are whole numbers")
+    assert [s.arch for s in rules.sections].count(CLOSE_ARCH) == 1, (
+        f"{where}: exactly one section's `arch` is `{CLOSE_ARCH}`, the span the final cadence arrives on")
+    return rules
+
+
+def _options(*, doc: dict, path: tuple[str, ...], where: str) -> tuple:
+    """A pool's options' values, in the order the file writes them."""
+    options = at(doc=doc, path=path, where=where)
+    assert isinstance(options, list) and options and all(isinstance(o, dict) and "value" in o for o in options), (
+        f"{where}: `{'.'.join(path)}` lists a pool's options, each a record with its `value`")
+    return tuple(option["value"] for option in options)
+
+
+def _sections(*, frame: dict, where: str) -> tuple[FrameSection, ...]:
+    """The sections in the order they sound, each named record resolved."""
+    raw = value_of(doc=frame, path=("sections",), where=where)
+    assert isinstance(raw, list) and all(isinstance(s, dict) and _SECTION_STATES <= set(s) <= _SECTION_KEYS
+                                         for s in raw), (
+        f"{where}: each section states {sorted(_SECTION_STATES)} -- `timing` the timings it sounds in, `applied` "
+        f"true or false (L031: omitting either would decide the form by silence) -- and only {sorted(_SECTION_KEYS)}")
+    assert all(isinstance(s["timing"], list) and s["timing"] and all(isinstance(t, str) for t in s["timing"])
+               for s in raw), f"{where}: each section's `timing` lists the timings it sounds in, by name"
+
+    def named(block: str, name: object) -> object:
+        return None if name is None else value_of(doc=frame, path=(block, str(name)), where=where)
+
+    out = []
+    for s in raw:
+        anchor, keeps, pedal = named("anchors", s.get("anchor")), named("anchors", s.get("keeps")), s.get("pedal")
+        assert {anchor, keeps} <= set(NUMERALS) | {None}, f"{where}: section {s['role']}'s degrees are numerals"
+        out.append(FrameSection(
+            role=s["role"], arch=s["arch"], bars=None if s["bars"] == _HEAD else named("lengths", s["bars"]),
+            timings=tuple(s["timing"]), opens=s.get("opens"), anchor=anchor, keeps=keeps,
+            pedal=None if pedal is None else _pedal(name=pedal, value=named("pedals", pedal), where=where),
+            passage=s.get("passage"), bass=s.get("bass"), gesture=s.get("gesture"), applied=s["applied"]))
+    return tuple(out)
+
+
+def _labels(*, value: object, where: str) -> dict[str, str]:
+    assert isinstance(value, dict) and all(isinstance(label, str) for label in value.values()), (
+        f"{where}: keys.home maps each mode to its itinerary label, got {value!r}")
+    return dict(value)
+
+
+def _pedal(*, name: str, value: object, where: str) -> FramePedal:
+    assert isinstance(value, dict) and set(value) == _PEDAL_KEYS and value["degree"] in NUMERALS and all(
+        isinstance(value[flag], bool) for flag in _PEDAL_KEYS - {"degree"}), (
+        f"{where}: pedals.{name} is {{degree: <numeral>, " + ", ".join(
+            f"{flag}: <bool>" for flag in sorted(_PEDAL_KEYS - {"degree"})) + f"}}, got {value!r}")
+    return FramePedal(name=name, **value)
+
+
+def _passage_rules(*, slice_name: str) -> PassageRules:
+    where = f"{slice_name}/{_PASSAGES}"
+    doc = checked(doc=read_grammar(slice_name=slice_name, name=_PASSAGES), path=where)
+    walker = value_of(doc=doc, path=("walker",), where=where)
+    assert isinstance(walker, dict) and set(walker) == {"step", "sides"} and type(walker["step"]) is int, (
+        f"{where}: walker is {{step: <scale steps per bar>, sides: [...]}}, got {walker!r}")
+    rules = PassageRules(
+        pin_degrees=tuple(value_of(doc=doc, path=("pin", "degrees"), where=where)),
+        pin_order=tuple(value_of(doc=doc, path=("pin", "order"), where=where)),
+        pin_near=value_of(doc=doc, path=("pin", "near"), where=where), walker_step=walker["step"],
+        walker_sides=tuple(walker["sides"]), other=value_of(doc=doc, path=("other",), where=where),
+        fall=value_of(doc=doc, path=("fall",), where=where))
+    assert sorted(rules.pin_order) == sorted(PIN_CRITERIA) and rules.pin_degrees and all(
+        type(d) is int and 1 <= d <= len(NUMERALS) for d in rules.pin_degrees) and type(rules.pin_near) is int, (
+        f"{where}: pin.order orders exactly {PIN_CRITERIA}, pin.degrees are scale degrees 1-{len(NUMERALS)} and "
+        f"pin.near is whole semitones; got {rules}")
+    assert (rules.other, rules.fall) == (FAR, COMPLETE), (
+        f"{where}: other is `{FAR}` and fall is `{COMPLETE}`, the rules the walk's conditioning implements; got "
+        f"{rules.other!r} and {rules.fall!r}")
+    return rules

@@ -372,7 +372,11 @@ band that was wrong, it was the draw.
   so all four joined it unchanged (65 checks), and `form.yaml` is now one of its `_CORE_FILES`;
   `tests/analysis/cello_prelude_rules_piece_free_test.py` is the valve — no piece named as a mapping
   key or inside a `value`, with `preludes:`/`source:`/`note:` exempt as provenance the generator
-  cannot read. **Eight pre-R10 files are still keyed by named piece** (`line`, `line_habits`,
+  cannot read. (Since violin V1 build step 4 the valve runs over every slice that declares its
+  population in a `_population.yaml` and refuses that file's `catalogue` -- the cello's is BWV
+  1006-1012, the numbers it always refused -- and the R7 promotion test skips that `_`-prefixed
+  declaration, which promotes nothing; since step 6 every slice a `solo_line` genre reads, its
+  `plan_models:` and its `walk_grammar:`, must declare one; `violin_prelude.md` §11.7.) **Eight pre-R10 files are still keyed by named piece** (`line`, `line_habits`,
   `line_seam`, `style`, `style_open_strings`, `walk`, `walk_degrees`, `walk_free`); they are carried
   as a list that may only shrink — a file that comes clean fails until it is struck off — and S4/S5
   are what clear them.

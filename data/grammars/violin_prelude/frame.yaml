@@ -1,0 +1,246 @@
+# The FRAME of a prelude on the solo line's PASSAGE engine (docs/Tier3_Design/violin_prelude.md S11.2).
+#
+# AUTHORED, not mined: V1 carries no violin-mined number (S11.1). Every decision below is a RECORD --
+# a `value` with its provenance -- and `composition_model/solo_line_frame_records.py` refuses the file
+# unless each record either names two or more `witnesses` (a law n/n or a pool option with two
+# witnesses of its own, S6.3) or opens a `door:` tagged with the ruling that admitted it (`ruled:`), and
+# every ruling cited is quoted, with its date, in this file's own `rulings:` header. A `door: sentence`
+# quotes the clause of the listener sentence it serves (`clause:`), verbatim from that ruling. No record
+# carries a band: a `min`, `max` or `band` key anywhere refuses the file.
+#
+# `witnesses`, `clause`, `rulings` and `note` are PROVENANCE: a generator draws from `value` and never
+# reads them, so a piece may be named there and nowhere else (the piece-free valve,
+# tests/analysis/cello_prelude_rules_piece_free_test.py). A witness is a movement of the slice's
+# population (`_population.yaml`), with its bars where the class is a passage.
+schema_version: 1
+
+rulings:
+  Q2:
+    date: '2026-09-23'
+    ruling: >-
+      the texture sentence, confirmed as Bob's acceptance line: "One unbroken running line of
+      semiquavers. A figure is held while the harmony changes under it; the lowest note lands on the same
+      beat bar after bar; in pedal passages an open string rings again and again against a voice walking
+      by step. The key is stated at the start and the opening comes back; the line climbs to a summit by
+      a run, never a jump, and comes home into a real cadence."
+  Q4:
+    date: '2026-09-23'
+    ruling: >-
+      the opening is the class 1006/1 and 1009/1 share (a two-octave fall T+24 -> T through the tonic
+      chord, one or two bars) in a figure of our own
+  Q11:
+    date: '2026-09-23'
+    ruling: the opening returns in the close, after the summit
+  Q13:
+    date: '2026-09-23'
+    ruling: minor departs to III, PROVISIONAL [WEAK], retired at V4
+  Q15:
+    date: '2026-09-23'
+    ruling: >-
+      "yes, provisional": the pin passage 5 bars, the arrival 2 bars and the summit run 7 steps, each a
+      provisional door with honest provenance, retired at V2 by the passage tables
+  goal-2026-09-23:
+    date: '2026-09-23'
+    ruling: >-
+      the operator's unattended /goal delegation, "make sensible decisions yourself" (decision (D-c),
+      violin_prelude.md S11.15): the build extended Q15's three quoted values to the records tagged with
+      this id, each a provisional door, retired at V2 by the passage tables. The operator's release of the
+      four V1 pieces (2026-09-24) is his ear on their sound, not a ratification of these records
+
+# ---------------------------------------------------------------------------------------------------
+# POOLS. Each is drawn whole, by ONE rng.choice over its options in the order written here, with no
+# weights, in the order metre -> timing -> head (`solo_line_frame.drawn_frame`: append, never insert).
+pools:
+  metre:
+    note: the family's other metres (4/4, 12/8) are left out of V1 (S11.1)
+    options:
+      - value: [3, 4]
+        witnesses: [BWV 1006/1, BWV 1008/1, BWV 1009/1]
+  timing:
+    note: >-
+      WHEN home is left. `early`: the departure follows the statement straight away. `late`: a second
+      home passage comes first, ending in a home cadence (study_frame S2)
+    major:
+      - value: early
+        witnesses: [BWV 1007/1, BWV 1009/1, BWV 1012/1]
+      - value: late
+        witnesses: [BWV 1006/1, BWV 1010/1]
+    minor:
+      - value: early
+        witnesses: [BWV 1008/1, BWV 1011/1]
+        weak: true
+        note: minor pieces leave early only; two witnesses, one of them the whole of 1011/1 read as one prelude
+  head:
+    note: the opening's length in bars, the two-octave fall T+24 -> T through the tonic chord (S11.3)
+    options:
+      - value: 1
+        witnesses: [BWV 1009/1 bar 1]
+        door: sentence
+        ruled: Q4
+        clause: one or two bars
+      - value: 2
+        witnesses: [BWV 1006/1 bars 1-2]
+        door: sentence
+        ruled: Q4
+        clause: one or two bars
+
+# ---------------------------------------------------------------------------------------------------
+# KEYS, as the resolver's case-sensitive itinerary labels (planner/key_journey_resolver.py).
+keys:
+  home:
+    value: {major: I, minor: i}
+    witnesses: [BWV 1006/1, BWV 1007/1, BWV 1008/1, BWV 1009/1, BWV 1010/1, BWV 1011/1, BWV 1012/1]
+    note: law 7/7 -- the first onset is the tonic, bar 1 is tonic harmony, the last motion is V -> I
+  departure:
+    major:
+      value: V
+      witnesses: [BWV 1007/1, BWV 1009/1, BWV 1012/1]
+      note: the only departure target with two or more witnesses (3 of the 5 major pieces)
+    minor:
+      value: III
+      witnesses: [BWV 1008/1]
+      door: provisional
+      ruled: Q13
+      weak: true
+
+# ---------------------------------------------------------------------------------------------------
+# THE APEX: the lowest member of the realised tonic triad STRICTLY above the lowest tonic T plus this
+# many semitones -- T+28 in major, T+27 in minor, the 6 of the summit's cadential 6/4.
+apex:
+  value: 24
+  witnesses: [BWV 1006/1, BWV 1007/1, BWV 1008/1, BWV 1009/1, BWV 1010/1, BWV 1011/1, BWV 1012/1]
+  ruled: Q4
+  note: >-
+    law 7/7, the apex at or above T+24 (study_frame S5). STRICTLY above because the Q4 head opens on
+    T+24 and the apex is the piece's unique maximum; its member is the 6 of a cadential 6/4 over the
+    dominant, 1011/1's (bar 220, T+27)
+
+# ---------------------------------------------------------------------------------------------------
+# THE SPAN: the two octaves the opening falls through, T+span -> T, and the last bar rises through,
+# T -> T+span. The apex lies strictly above it (`apex` is at least this), so the head's first note is
+# never the piece's maximum.
+span:
+  value: 24
+  witnesses: [BWV 1006/1, BWV 1007/1, BWV 1008/1, BWV 1009/1, BWV 1010/1, BWV 1011/1, BWV 1012/1]
+  ruled: Q4
+  note: >-
+    law 6/6, the last bar spans T..T+24 (S11.2's laws; 1012 excluded, and it holds too); the Q4 opening is
+    the same two octaves falling, T+24 -> T
+
+# ---------------------------------------------------------------------------------------------------
+# LENGTHS in bars, named by the sections below. `head` is not here: it is the drawn head length, and
+# the return is the head again.
+lengths:
+  statement:
+    value: 5
+    witnesses: [BWV 1006/1 bars 3-7, BWV 1007/1 bars 1-5]
+    note: a tonic pedal under changing harmony; the family's other statements run 1, 1, 3, 4 and 9 bars
+  departure:
+    value: 3
+    witnesses: [BWV 1010/1 bars 27-29, BWV 1010/1 bars 46-48]
+    weak: true
+    note: a held figure over three bars in the departure role; both witnesses are one piece
+  pin:
+    value: 5
+    door: provisional
+    ruled: Q15
+    note: >-
+      the pin passage is a JOINT object -- a pin at fixed beat positions against a voice walking one scale
+      step per bar -- and Bach holds it once, 1006/1 bars 13-28, so no length of the joint is witnessed
+  approach:
+    value: 3
+    witnesses: [BWV 1008/1 bars 43-46, BWV 1011/1 bars 171-174]
+    note: the witnesses' 4-bar dominant pedal, less its last bar, which the summit takes
+  summit:
+    value: 1
+    door: sentence
+    ruled: Q2
+    clause: the line climbs to a summit by a run, never a jump, and comes home into a real cadence
+    note: >-
+      the summit is the dominant pedal's last bar, the cadence the next downbeat. No witness puts it
+      there: 1008/1's summit is its pedal's second bar, 1007/1's its third
+  arrival:
+    value: 2
+    door: provisional
+    ruled: Q15
+    note: 1006/1 bars 134-135; 1009/1's arrival runs 6
+  final:
+    value: 1
+    witnesses: [BWV 1006/1 last bar, BWV 1012/1 last bar]
+    note: the last bar is a two-octave arpeggio, T to T+24
+
+# ---------------------------------------------------------------------------------------------------
+# ANCHORS: a degree numeral in the section's own key. `anchor:` fixes a section's FIRST bar to it;
+# `keeps:` holds EVERY bar of the section to it.
+anchors:
+  tonic:
+    value: I
+    witnesses: [BWV 1006/1, BWV 1007/1, BWV 1008/1, BWV 1009/1, BWV 1010/1, BWV 1011/1, BWV 1012/1]
+    note: laws 7/7 -- bar 1 is tonic harmony, the return is over tonic harmony, the last motion is V -> I
+  departure:
+    value: V
+    witnesses: [BWV 1006/1, BWV 1007/1, BWV 1008/1, BWV 1009/1, BWV 1010/1, BWV 1011/1, BWV 1012/1]
+    note: law 7/7 -- home is left through an applied dominant of the target, so the departure opens on V of X
+  pin_opening:
+    value: I
+    door: provisional
+    ruled: goal-2026-09-23
+    note: >-
+      a pin passage opens on its region's tonic, the chord its pin (degree 1 or 5) and its walker's
+      first note belong to; part of the Q15 joint object, but not a value Q15's ruling quotes, so it is
+      the delegation's, unmeasured until V2's passage tables
+
+# ---------------------------------------------------------------------------------------------------
+# PEDALS: a bass degree re-struck under changing harmony. Sections naming one pedal in a row share ONE
+# run; the `block` run is the dominant block the walk anchors on.
+pedals:
+  statement:
+    value: {degree: I, changes_harmony: true, block: false, holds_apex: false}
+    witnesses: [BWV 1006/1, BWV 1007/1, BWV 1010/1, BWV 1011/1, BWV 1012/1]
+    note: the statement as a tonic-pedal figure, five witnesses
+  dominant:
+    value: {degree: V, changes_harmony: true, block: true, holds_apex: true}
+    witnesses: [BWV 1006/1, BWV 1007/1, BWV 1008/1, BWV 1009/1, BWV 1011/1, BWV 1012/1]
+    note: laws 6/6 -- the approach pedal is the home dominant, in the lowest voice, the harmony moving over it
+  close:
+    value: {degree: I, changes_harmony: true, block: false, holds_apex: false}
+    witnesses: [BWV 1006/1, BWV 1009/1, BWV 1010/1, BWV 1011/1, BWV 1012/1]
+    note: the closing tonic pedal, five witnesses; it must change harmony or the cadence bar could not be I
+
+# ---------------------------------------------------------------------------------------------------
+# THE SECTIONS, in the Q11 order. `arch` is the span's name in the walk's arch: the arrival's is the
+# walk's `close`, where the final cadence lands. `opens` starts a key region (`home` or `departure`,
+# read from `keys`). Each section sounds EITHER a `passage` -- `fall` (a held broken chord, its bass
+# `tonic`, `dominant` or `free`) or `pin` (passages.yaml) -- OR a `gesture`: `head` (the opening, which
+# the return sounds again), `summit` (the run to the apex over the dominant pedal, resolving) or `final`
+# (the last bar's rise). Every section STATES `timing`, the timings it sounds in, and `applied`, whether
+# the walk's falling fifths there may become applied dominants (every bar of a section stating `false` is
+# kept plain). Neither may be left out: a silence there would decide the form (L031), so the loader
+# refuses a section that omits either.
+sections:
+  witnesses: [BWV 1006/1, BWV 1009/1, BWV 1010/1, BWV 1012/1]
+  ruled: Q11
+  note: >-
+    the frame Bob held in the copied form (S2.3), with the return of the opening in the close, after the
+    summit -- four witnesses against one for a return mid-piece (study_frame S3)
+  value:
+    - {role: head, arch: head, bars: head, timing: [early, late], applied: false, opens: home, keeps: tonic,
+       gesture: head}
+    - {role: statement, arch: statement, bars: statement, timing: [early, late], applied: false,
+       pedal: statement, passage: fall, bass: tonic}
+    - {role: home, arch: home, bars: pin, timing: [late], applied: false, opens: home, anchor: pin_opening,
+       passage: pin}
+    - {role: M1, arch: M1, bars: departure, timing: [early, late], applied: true, opens: departure,
+       anchor: departure, passage: fall, bass: free}
+    - {role: M2, arch: M2, bars: pin, timing: [early, late], applied: false, anchor: pin_opening,
+       passage: pin}
+    - {role: approach, arch: approach, bars: approach, timing: [early, late], applied: false, opens: home,
+       pedal: dominant, passage: fall, bass: dominant}
+    - {role: summit, arch: summit, bars: summit, timing: [early, late], applied: false, pedal: dominant,
+       gesture: summit}
+    - {role: arrival, arch: close, bars: arrival, timing: [early, late], applied: false, pedal: close,
+       passage: fall, bass: tonic}
+    - {role: return, arch: return, bars: head, timing: [early, late], applied: false, keeps: tonic,
+       gesture: head}
+    - {role: final, arch: final, bars: final, timing: [early, late], applied: false, keeps: tonic,
+       gesture: final}

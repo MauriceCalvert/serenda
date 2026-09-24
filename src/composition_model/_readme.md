@@ -54,8 +54,9 @@ branch in the pipeline.
   (metre and key itinerary at resolve time, length, spine, spans) are forwarded to the engine the
   genre names with `line_engine:` (`solo_line_engines.py`: the `ENGINES` registry, A001; an unknown or
   missing name refuses with the legal set, L021); the Form keeps only its inert subject hooks and the
-  render, which emits the planned line. One engine is registered, `weave` (`solo_line_weave_engine.py`,
-  the cello's, holding the Form's former hooks verbatim), and what follows describes it. Its data is
+  render, which emits the planned line. Two engines are registered: `passage` (described after the walk
+  chain below) and `weave` (`solo_line_weave_engine.py`, the cello's, holding the Form's former hooks
+  verbatim), which what follows describes. Its data is
   the corpus SLICE the genre names with `plan_models:` (`solo_line_slice.py`: the slice's models under
   `data/models/<slice>/`, its promoted grammar under `data/grammars/<slice>/`, never a slice named in
   code), except the walk's own grammar, which is the slice the genre names with `walk_grammar:`. **Its
@@ -80,6 +81,23 @@ branch in the pipeline.
   stand on; `admitted_roots` hands a placement search an empty bar without refusing, `admitted` refuses
   it), `guarded` (no second consecutive hold into a guarded bar) and `plain` (never an applied
   dominant, no coin drawn). The weave passes none of the three, so its walk is the anchors' alone.
+  The PASSAGE engine (`solo_line_passage_engine.py`, `line_engine: passage`,
+  `docs/Tier3_Design/violin_prelude.md` §11; its frame built at V1 step 4, its surface and its registration
+  at step 5; named since step 6 by `data/genres/violin_prelude.yaml`, which plans from the
+  `violin_prelude` grammar slice and walks, PROVISIONALLY, on the cello slice's walk grammar) is the second
+  planner behind the walk. Its FRAME:
+  `solo_line_frame.py` draws a key-free `FrameDraw` from its slice's AUTHORED rules (`solo_line_frame_rules.py`,
+  every record held to two witnesses or a door tagged with its ruling by `solo_line_frame_records.py`) and
+  places it in a key on an instrument -- `solo_line_frame_view.py` lays out the arch, regions and pedals (and
+  the resolver labels of its key itinerary), `solo_line_frame_keys.py` the coordinates and the pin-passage
+  search over `solo_line_frame_pins.py`'s candidates, and `solo_line_frame_walk.py` the `admits`, `guarded`
+  and `plain` it conditions the walk with. `solo_line_frame_trace.py` states the draw, the placement and the
+  surface's re-fits. Its SURFACE: `solo_line_passage.py` writes every bar by what covers it -- a passage's
+  figure (`solo_line_passage_figure.py`, an explicit per-beat cycle of ranks laid by accumulation) over its
+  ranks re-fitted to the bar's chord (`solo_line_passage_ranks.py`), or a gesture, the opening, the summit or
+  the last bar (`solo_line_passage_gesture.py`) -- writes the line over the grid as natural pitches, and closes
+  it with the Q4 opening class and the literal-repeat BACKSTOP; `solo_line_passage_rules.py` loads the
+  surface's rules. The emission is the Form's own render, unchanged.
   Then `solo_line_bass.py` draws one bass anchor
   per bar on that grid by the same kind of sampling (the architecture's fixed anchors in
   `solo_line_bass_rules.py`, the family's and the model's weights in `solo_line_bass_grammar.py`), and

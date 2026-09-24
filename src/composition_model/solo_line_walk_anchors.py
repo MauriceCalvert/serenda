@@ -12,9 +12,9 @@ re-reads Bach's own downbeat roots through them:
   * a region's first bar: a PIVOT, a root diatonic in the key it leaves as well as the key it enters;
   * the arch's pedal block and close: only the degrees the model's own block and close use;
   * every bar a LINE ENGINE conditions (`admits`, 1-based): only the roots its own surface can stand on
-    there (the violin design would pass its pin and `fall` bars, `docs/Tier3_Design/violin_prelude.md`
-    S11.4; no engine passing any is built yet). The weave conditions none, so the cello's anchors are the
-    ones above.
+    there (the passage engine's frame computes them for its pin and `fall` bars, `solo_line_frame_walk`,
+    `docs/Tier3_Design/violin_prelude.md` S11.4; the engine composes every genre that names it with
+    `line_engine:`). The weave conditions none, so the cello's anchors are the ones above.
 
 Each anchor narrows a bar's roots on its own, so two that disagree leave none and the plan refuses rather than
 one silently overruling the other. The computation is `admitted_roots`, which returns a bar left with NONE as
@@ -34,7 +34,7 @@ _DOMINANT = 5
 _TRIAD = (0, 2, 4)                  # scale steps of a triad above its root
 _SCALE_STEPS = 7
 _PITCH_CLASSES = 12
-_CLOSE = "close"                    # the arch type the final cadence arrives on
+CLOSE_ARCH = "close"                 # the arch type the final cadence arrives on (a frame names it, S11.2)
 
 
 def token(*, root: int, key: tuple[int, str]) -> str | None:
@@ -60,7 +60,7 @@ def admitted_roots(*, plan: WalkPlan, keys: list[tuple[int, str]], regions: list
     assert all(type(bar) is int and 1 <= bar <= plan.bars for bar in admits), (
         f"{plan.model}: `admits` names bars {sorted(admits)}, but the piece's bars are 1-{plan.bars}; "
         f"key it by 1-based bar")
-    close = next(a for a in plan.arch if a.name == _CLOSE)
+    close = next(a for a in plan.arch if a.name == CLOSE_ARCH)
     out = []
     for bar in range(1, plan.bars + 1):
         roots = _admitted(plan=plan, bar=bar, keys=keys, cadence=close.first_bar, admits=admits)
@@ -104,7 +104,7 @@ def pinned_bars(*, arch: tuple, pedals: tuple, block: int, bars: int) -> frozens
     each of them a device crossing the cadence, the bar before it, or the dominant block's own first
     bar. It is not a stylistic rule but a feasibility one: the two constraints are on the same bar
     and one of them was drawn without reading the other."""
-    cadence = next(span.first_bar for span in arch if span.name == _CLOSE)
+    cadence = next(span.first_bar for span in arch if span.name == CLOSE_ARCH)
     found = tonic_bars(bars=bars, cadence=cadence) | dominant_bars(pedals=pedals, block=block,
                                                                    cadence=cadence)
     return frozenset(bar for bar in found if 1 <= bar <= bars)

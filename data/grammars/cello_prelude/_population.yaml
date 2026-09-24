@@ -1,0 +1,11 @@
+# The POPULATION this slice's rules are drawn from (docs/Tier3_Design/violin_prelude.md S11.7;
+# cello_prelude.md S8.9, rules layer S2). The instrument is the one the genre's consort binds, never
+# restated here (A007).
+#
+# Moves no note: nothing on the compose path reads it. `population` is PROVENANCE: the piece-free valve
+# (tests/analysis/cello_prelude_rules_piece_free_test.py) refuses any number of `catalogue` wherever a
+# composer could read one in this slice's rule files -- the six suites and 1006, whose Preludio joins the
+# bowed-prelude family the frame study measured.
+schema_version: 1
+population:
+  catalogue: [BWV 1006, BWV 1007, BWV 1008, BWV 1009, BWV 1010, BWV 1011, BWV 1012]

@@ -18,7 +18,12 @@ direction the layering law enforces.
   recipe), `domain_arioso.py`, `domain_model_plan.py` (a model piece's architecture in the drawn
   key -- `FormalPlan.model_plan`, the solo line's plan layer) with its parts in `domain_model_parts.py`
   (arch, phase, region, pedal, apex, close and harmonic device), `domain_walk_plan.py` (`WalkPlan`, the
-  Protocol of exactly the plan fields the solo line's harmonic walk reads, which `ModelPlan` satisfies), and
+  Protocol of exactly the plan fields the solo line's harmonic walk reads, which `ModelPlan` satisfies),
+  `domain_frame.py` (the passage engine's key-free `FrameDraw`, its placed `FramePlan` with its
+  `Passage`s, and `FrameWalkView`, the frame as a `WalkPlan` with its walk conditioning) with the typed
+  frame rules it is drawn from in `domain_frame_rules.py` and the surface they sound in
+  `domain_passage_rules.py` (`SurfaceRules`: the grain, each passage's figure as a per-beat cycle of ranks,
+  the re-fits, the openings, the summit and the last bar, holding the figure invariants), and
   `domain_bass.py` (the model's own free
   bass, `PlanBass`, and the planned bass anchor of each bar, `BassAnchor` -- `FormalPlan.bass`).
   `domain_span_texture.py` holds a spun-path Form's planned texture: the `OwnerSchedule` (who owns

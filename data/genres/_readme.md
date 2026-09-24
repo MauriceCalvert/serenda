@@ -48,7 +48,8 @@ block, the key and the legal set:
 - `metre` — `[numerator, denominator]`, two ints; denominator in `{2, 4, 8}`. A numerator of 1
   is an anacrusis marker, never a metre. A Form that pins its own metre composes in it instead
   (`CompositionModel.pinned_metre`): the `solo_line` Form's `weave` engine draws it from the metres
-  its promoted form rules attest (`solo_line_synth.synthesized_plan`).
+  its promoted form rules attest (`solo_line_synth.synthesized_plan`), and its `passage` engine takes the
+  metre its FRAME draws (`frame.yaml`'s metre pool, 3/4 alone in V1).
 - `voice_count` — `1`, `2`, `3`, or `4`. The imitative planners self-limit to `{2, 3}`; only the
   bar-emergent Forms reach 4. `1` is the `solo_line` Form's (one sounding line carrying its own
   harmony, 2026-09-18); the Forms that need a partner keep their own floor.
@@ -64,6 +65,11 @@ block, the key and the legal set:
 - `tempo` — explicit playback BPM (crotchet pulse). Optional and **sovereign** when present — a
   dance carries its notated speed. Absent, the BPM descends from the affect's tempo term × metre
   × grain.
+- `base_subdivision` — that GRAIN: the piece's prevailing note value, as notes per whole note (`16` =
+  semiquavers), which the tempo is counted in (`brief_resolver_tempo` -> `planner/tempo.py`) and, under
+  `realizer: vm`, the mined figure currency is conditioned onto. Optional, default `16`. The violin
+  prelude states it (its running semiquavers, violin_prelude.md S11.7); every other preset takes the
+  default.
 - `humanisation_intensity` — expressive intensity in `[0, 1]` (0 = mechanical, ~1 = blatant).
   Optional; the one performance knob.
 - `consort` — a `data/consorts/<name>` stem that binds the voices to instruments (supersedes
@@ -119,6 +125,9 @@ block, the key and the legal set:
 
 ### Solo-line Form (`form: solo_line`)
 
+Two genres stand on it, one per line engine: `cello_prelude` (`weave`) and `violin_prelude` (`passage`, V1 of
+`docs/Tier3_Design/violin_prelude.md` S11, its four gate seeds pre-registered by S11.12).
+
 - `plan_models` — the corpus SLICE the line engine plans from: its promoted grammar under
   `data/grammars/<slice>/` and, for the weave, its model files under `data/models/<slice>/`. **No
   model piece is drawn** (R10 retired ruling R4; `docs/Tier3_Design/cello_prelude_rules_layer.md`
@@ -130,24 +139,32 @@ block, the key and the legal set:
   are assembled by `solo_line_rules_plan`. Only the SURFACE tables (`bass`, `top`, `clock`, `figure`,
   `weave`, the final chord's intervals, `block_tile_end`) are still read from a model file: the ONE in
   the piece's own metre, chosen, not drawn (`solo_line_rules_draw._surface`, rules layer S6.4).
-  Required by the weave engine, which refuses without it. A directory name, never a genre name in code
-  (M010).
+  On the `passage` engine the slice holds AUTHORED rule files, `frame.yaml` and `passages.yaml`, every value
+  a record with two witnesses or a door tagged with its ruling: a key-free FRAME is drawn from them per seed
+  and placed on the instrument (`solo_line_frame.drawn_frame` / `placed_frame`), and no models directory is
+  read (`docs/Tier3_Design/violin_prelude.md` S11). Required by both engines, each refusing without it. A
+  directory name, never a genre name in code (M010).
 - `line_engine` — the LINE ENGINE that plans and draws the line (`composition_model/solo_line_engines.py`:
   registry dispatch, A001). `weave` is the cello's: the rules' drawn form, Bach's walk conditioned on
-  it, a bass and a top anchor per bar and the woven surface between them. Required by the Form, which
+  it, a bass and a top anchor per bar and the woven surface between them. `passage` is the violin
+  prelude's (V1): a frame of held passages and gestures drawn from the slice's rule files, placed on the
+  instrument, the walk conditioned on what its surface can stand on, and each passage's figure re-fitted
+  bar by bar (`solo_line_passage_engine.py`). Required by the Form, which
   refuses a missing or unknown name and lists the registered ones (L021: no default engine).
 - `walk_grammar` — the directory under `data/grammars/` whose walk grammar (`walk_free.yaml`: the free
   moves and holds, and the applied-dominant shares) the harmonic walk follows. Its own key because a
   family may walk on another family's grammar while its plan stays its own
-  (`docs/Tier3_Design/violin_prelude.md` S11.7); the cello names its own slice. Required by the weave
-  engine, which refuses without it. One directory name, refused if it is a path (`brief/brief_slice.py`).
+  (`docs/Tier3_Design/violin_prelude.md` S11.7): the cello names its own slice, and the violin prelude
+  names the cello's, PROVISIONAL in V1 (it carries no violin-mined number). Required by both engines, each
+  refusing without it. One directory name, refused if it is a path (`brief/brief_slice.py`).
 - `figure_hold_windows` — how many consecutive FIGURE WINDOWS the line holds its principal figure
   (finding #0513; **the operator's dial**, ruling 2026-09-21: *"leave the hold length as a dial"*).
   Bach's commonest window shape runs in stretches of mean 5.33 / 5.78 / 6.29 windows and covers one
   window in five; a surface that drew every window afresh covered 0.024 in runs of ONE, which blind
   Bob heard as *"there is no figure"*. The COVERAGE those stretches take is the family's 0.200 and is
   not a knob (`composition_model/solo_line_weave_figure.py`); this is the LENGTH, so the hold can be
-  lengthened after hearing it without a re-mine. Required by the Form, which refuses without it.
+  lengthened after hearing it without a re-mine. Required by the weave engine, which refuses without it;
+  the passage engine holds its figures by its frame's passages, reads no dial, and its genre declares none.
 - `engrave_solo` — `true` engraves every voice on ONE staff whose clef the part's own register
   chooses (`output/staff_clef.py`: bass for a cello line, treble for a violin). Notation only.
 
@@ -192,7 +209,7 @@ genre may omit them.
 ## Also recognised
 
 Legal and read, but set by no shipped preset: `lead_strategy`, `instrumentation`, `bass_drone`,
-`final_family`, `tempo_term`, `base_subdivision`, `title`, `figure_family` (an inert label since T10),
+`final_family`, `tempo_term`, `title`, `figure_family` (an inert label since T10),
 `engrave_metre`, `surface`, the `schedule_r` / `schedule_lambda` / `schedule_mold`
 fine-tuning knobs, and `draw_chord_quality` (an imitative genre's grid draws its chord qualities from the
 mined table, as the prelude's does; set by no preset until each genre's ear A/B is heard, #0384). Shipped presets also set keys this page does not detail -- `intricacy`,

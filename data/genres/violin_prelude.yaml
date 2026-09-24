@@ -1,0 +1,56 @@
+# The solo violin prelude, V1 (docs/Tier3_Design/violin_prelude.md S11).
+#
+# A second genre on the ONE `solo_line` Form: one sounding line carrying its own harmony, in running
+# semiquavers. The cello's genre plans its line with the `weave` engine; this one names the `passage`
+# engine, which draws a key-free FRAME from its slice's authored rule files (a statement, a departure, a
+# pin passage, an approach, a summit reached by a run, a cadence, the opening's return and a rising last
+# bar, in the Q11 order), places it on the instrument, walks the harmony on what that frame can stand on,
+# and re-fits each passage's figure bar by bar (S11.2-S11.5). Every musical decision is a RECORD in
+# data/grammars/violin_prelude/ with two witnesses or a door tagged with its ruling; nothing musical is
+# decided here.
+#
+# Layered (ruling Q1): FORM and HARMONY from the seven bowed preludes, IDIOM from the six violin
+# running-line movements, INSTRUMENT facts from data/instruments/violin.yaml only (S1, S6.1).
+#
+# Composes V1's gate: B early h1, G late h2, B-flat late h1, B minor early h2, each at the lowest seed
+# >= 1000 whose drawn frame takes that combination, pre-registered from the frame's trace line alone
+# (S11.12). Bob read the four blind (3 of 4 FIT; S11.13's release rule not met) and the operator released
+# them by ear on 2026-09-24 (S11.15).
+occasion:            prelude
+# The solo line: one voice, its own harmony. A technique, not a genre (M009).
+form:                solo_line
+idiom:               broken_chord
+
+# One violin, one line (ruling Q3).
+voice_count:         1
+# One chord per bar: the frame's walk states one root per bar line, as the cello's does.
+harmonic_rhythm:     bar
+# The grammar slice the passage engine plans from: frame.yaml (the pools, keys, apex, span, lengths and
+# sections) and passages.yaml (the pins, the walker, the figures, the re-fits, the opening, the summit and
+# the last bar), under data/grammars/violin_prelude/. The passage engine reads no models directory.
+plan_models:         violin_prelude
+# The LINE ENGINE (`composition_model/solo_line_engines.py`, registry dispatch): `passage`, the frame of
+# held passages and gestures (S11.7).
+line_engine:         passage
+# PROVISIONAL (S11.1, S11.7): V1 carries no violin-mined number, so the harmonic walk and its
+# applied-dominant shares follow the CELLO slice's hand-read walk grammar (data/grammars/cello_prelude/
+# walk_free.yaml), conditioned on the frame. The violin's own walk grammar is later work.
+walk_grammar:        cello_prelude
+# Unaccompanied violin: ONE sounding body (data/consorts/violin_unaccompanied.yaml), certified for the
+# listening temperament.
+consort:             violin_unaccompanied
+# One staff; the clef is chosen from the line's own register, so a violin line reads in treble clef.
+engrave_solo:        true
+# The grain the tempo is counted in: running semiquavers, the texture sentence's "one unbroken running line
+# of semiquavers" (ruling Q2; passages.yaml `grain` is the same sixteenth for the surface).
+base_subdivision:    16
+# Declared because every genre must; the passage engine PINS the frame's drawn metre (`pinned_metre` ->
+# frame.yaml's metre pool, 3/4 alone in V1: the family's 4/4 and 12/8 are left out, S11.1), so this value
+# is the frame's own, never composed in on its own.
+metre:               [3, 4]
+# The scope band the rest of the resolver needs; the frame's sections decide the length (20 + 2h bars
+# early, 25 + 2h late), and `scope` does not truncate a frame's key itinerary.
+scope:               medium
+# Freude (joy): the bright running figuration of a violin preludio.
+default_affect:      Freude
+humanisation_intensity: 0.4

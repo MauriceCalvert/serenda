@@ -3,6 +3,14 @@
 
 name: violin
 
+# General MIDI program 40 (Violin). Without it the working `.mid` sounds the keyboard default (program 6)
+# whatever the consort says -- harmless in a render, which plays the sampled patch, but wrong the moment
+# anyone listens to the `.mid` itself. Added 2026-09-23 with the solo violin prelude
+# (docs/Tier3_Design/violin_prelude.md S11.7). It moves the .mid program of every consort's violin voice
+# (violin_cello, violin_duo, violin_solo, violin_unaccompanied) and no .note: nothing on the compose path
+# reads it.
+gm_program: 40
+
 actuators:
   - name: bow
     range: [55, 96]

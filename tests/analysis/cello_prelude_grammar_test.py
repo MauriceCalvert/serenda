@@ -30,7 +30,10 @@ _MINED_DIR: Path = _ROOT / "data" / "mined" / "cello_preludes"
 _CORE_FILES: tuple[str, ...] = ("walk.yaml", "line.yaml", "style.yaml", "form.yaml")
 # Each core file may carry M007 companions in the same directory (walk_degrees, line_seam,
 # style_open_strings); every one of them is checked, so a split never drops a number from the gate.
-_GRAMMAR_FILES: tuple[str, ...] = tuple(sorted(p.name for p in _GRAMMAR_DIR.glob("*.yaml")))
+# A leading `_` marks the slice's own declaration, not a promoted grammar: `_population.yaml` states the
+# population (the piece-free valve reads it, violin_prelude.md S11.7) and promotes nothing.
+_GRAMMAR_FILES: tuple[str, ...] = tuple(sorted(p.name for p in _GRAMMAR_DIR.glob("*.yaml")
+                                               if not p.name.startswith("_")))
 
 # Keys that carry structure or prose, never a promoted measurement.
 _ENTRY_KEYS: frozenset[str] = frozenset({"value", "source", "sources", "combine"})

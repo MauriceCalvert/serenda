@@ -1,0 +1,203 @@
+# The PASSAGES the frame's sections carry and the GESTURES between them
+# (docs/Tier3_Design/violin_prelude.md S11.3, S11.4, S11.5). The PLAN reads where a pin passage's pin and
+# walker go and what a bar must leave its free ranks (`pin`, `walker`, `other`, `fall`); the SURFACE reads
+# the rest -- the grain, each passage's figure as an explicit per-beat cycle of RANKS and how its ranks are
+# re-fitted bar by bar (`figures`, `refit`), and the opening, the summit and the last bar (`head`,
+# `summit`, `final`). A rank is named, never a pitch: `bass`, `inner`, `upper`, `top` for a fall (the
+# chord's members over its bass, rising); `walker`, `pin`, `other` for a pin passage.
+#
+# The same record discipline as frame.yaml (`solo_line_frame_records`): every value names two or more
+# `witnesses` or opens a tagged `door:`, every ruling cited is quoted below, and a `min`, `max` or
+# `band` key anywhere refuses the file.
+schema_version: 1
+
+rulings:
+  Q2:
+    date: '2026-09-23'
+    ruling: >-
+      the texture sentence, confirmed as Bob's acceptance line: "One unbroken running line of
+      semiquavers. A figure is held while the harmony changes under it; the lowest note lands on the same
+      beat bar after bar; in pedal passages an open string rings again and again against a voice walking
+      by step. The key is stated at the start and the opening comes back; the line climbs to a summit by
+      a run, never a jump, and comes home into a real cadence."
+  Q4:
+    date: '2026-09-23'
+    ruling: >-
+      the opening is the class 1006/1 and 1009/1 share (a two-octave fall T+24 -> T through the tonic
+      chord, one or two bars) in a figure of our own
+  Q15:
+    date: '2026-09-23'
+    ruling: >-
+      "yes, provisional": the pin passage 5 bars, the arrival 2 bars and the summit run 7 steps, each a
+      provisional door with honest provenance, retired at V2 by the passage tables
+  goal-2026-09-23:
+    date: '2026-09-23'
+    ruling: >-
+      the operator's unattended /goal delegation, "make sensible decisions yourself" (decision (D-c),
+      violin_prelude.md S11.15): the build extended Q15's three quoted values to the records tagged with
+      this id, each a provisional door, retired at V2 by the passage tables. The operator's release of the
+      four V1 pieces (2026-09-24) is his ear on their sound, not a ratification of these records
+
+# ---------------------------------------------------------------------------------------------------
+# THE PIN of a pin passage: P, the rank sounded at fixed positions of every beat.
+pin:
+  degrees:
+    value: [1, 5]
+    door: provisional
+    ruled: goal-2026-09-23
+    note: >-
+      a pin is its region's degree 1 or 5. The class is witnessed (1006/1 bars 13-28 on E5 and 46-49 on
+      C#5; 1005/4 bars 89-96 on G4 and 97-104 on A4), the degree per witness is not measured until V2
+  order:
+    value: [open, near, tonic]
+    door: sentence
+    ruled: Q2
+    clause: in pedal passages an open string rings again and again
+    note: >-
+      the candidates, in order: an open string before a stopped one, then the nearest to the home tonic
+      raised by `near`, then degree 1 before degree 5. The placement takes the first candidate that walks
+  near:
+    value: 12
+    door: provisional
+    ruled: goal-2026-09-23
+    note: >-
+      semitones above the lowest home tonic T that a passage's entry is measured against -- T+12: a pin's
+      nearness, and where the departure's free bass enters (the member nearest T+12 whose close voicing
+      fits under the apex, S11.2's entry-register column)
+
+# ---------------------------------------------------------------------------------------------------
+# THE WALKER, W: one voice moving one scale step per bar through the passage, one note per bar, its
+# first note a member of the region's tonic triad (the passage opens on I).
+walker:
+  value: {step: -1, sides: [below, above]}
+  door: sentence
+  ruled: Q2
+  clause: against a voice walking by step
+  note: >-
+    down only, one scale step per bar: the rate is 1006/1 bars 18-21 alone (D#5 D5 C#5 B4, partly
+    chromatic; from bar 22 Bach steps every second bar), and "up" is dropped. A walker below the pin is
+    tried before one above it, each entering nearest the pin; below keeps to the compass, above stays
+    under the apex
+
+# ---------------------------------------------------------------------------------------------------
+# WHAT A BAR MUST LEAVE ITS FREE RANKS. The walk admits a root at a passage bar only if these hold.
+other:
+  value: far
+  door: provisional
+  ruled: goal-2026-09-23
+  note: >-
+    O, a pin passage's third rank, is a member of the bar's realised chord on the FAR side of the pin
+    from the walker, never the pin's or the walker's pitch, inside the compass and under the apex. A root
+    that leaves O no pitch is not admitted (condition (2), S11.4)
+fall:
+  value: complete
+  door: sentence
+  ruled: Q2
+  clause: A figure is held while the harmony changes under it
+  note: >-
+    a `fall` bar's three upper ranks sound the realised chord's three members, one each, above the bass
+    and under the apex, never on a pinned bass's pitch. A root with no such complete voicing is not
+    admitted; where the bass is free (the departure) some chord member in the compass must carry one
+
+# ---------------------------------------------------------------------------------------------------
+# THE GRAIN: the length of every note the surface lays -- each note of a figure, of the opening and of
+# the summit, and of the last bar's rise but its held last note. Onsets are laid by accumulation (L028).
+grain:
+  value: [1, 16]
+  door: sentence
+  ruled: Q2
+  clause: One unbroken running line of semiquavers
+  witnesses: [BWV 1006/1, BWV 1007/1, BWV 1009/1]
+
+# ---------------------------------------------------------------------------------------------------
+# THE FIGURES: each passage's cycle, one list of ranks per beat, a bar long in the frame's metre. The
+# loader holds every cycle to the invariants the surface relies on: a fall sounds its bass once, on slot
+# 1; a pin passage's walker is on slot 1 and its pin at the same positions of every beat; a cycle that
+# restates one beat throughout is an OPEN string's only (a stopped pin under it is a literal rut, which
+# the checker's P1 refuses); and every cycle fills the bar at the grain.
+figures:
+  fall:
+    value: [[bass, top, upper, inner], [top, upper, inner, upper], [top, inner, upper, inner]]
+    witnesses: [BWV 1006/1 bars 120-122, BWV 1001/4 bars 160-163]
+    note: >-
+      HELD: one rank pattern held three bars or more, the lowest on slot 1, while the harmony changes under
+      it (the class); the cycle itself is ours
+  pin:
+    stopped:
+      value: [[walker, pin, other, pin], [other, pin, walker, pin], [walker, pin, other, pin]]
+      witnesses: [BWV 1006/1 bars 46-49, BWV 1005/4 bars 89-96]
+      note: HELD, on a stopped pin (C#5 and G4 in the witnesses); the walker and the other rank trade beats
+    open:
+      value: [[walker, pin, other, pin], [walker, pin, other, pin], [walker, pin, other, pin]]
+      witnesses: [BWV 1006/1 bars 13-28, BWV 1005/4 bars 97-104]
+      note: PEDAL, on an open string (E5 and A4 in the witnesses), one beat restated through the bar
+
+# ---------------------------------------------------------------------------------------------------
+# THE RE-FITS: how a passage's free ranks move when the chord changes under a held figure. Nothing is
+# drawn; a bar nothing fits refuses (L030).
+refit:
+  other:
+    value: hold
+    door: provisional
+    ruled: goal-2026-09-23
+    note: >-
+      O holds while it is admissible (`other`); otherwise it takes the admissible pitch nearest it, ties
+      lower. A passage's first bar takes the one nearest the pin (Study B)
+  fall:
+    value: least_motion
+    door: sentence
+    ruled: Q2
+    clause: A figure is held while the harmony changes under it
+    note: >-
+      the bass is pinned (a free bass holds while it is a chord member, else moves to the nearest member,
+      ties lower); the three upper ranks sound the chord's three members, one each, rising, above the bass
+      and under the apex, and the voicing that moves least wins -- ties to the most held notes, then the
+      lower voicing. A passage's first bar takes the close voicing above its bass
+
+# ---------------------------------------------------------------------------------------------------
+# THE OPENING (S11.3), by its length in bars: one (member, steps) pair per note. Member 0 is T+span, and
+# each member after it the next tonic-triad member down, to T; a note is its member raised by that many
+# steps of the home key's natural scale. Every head is the Q4 class -- the first onset T+span with
+# nothing above it, nothing below T and T opening the next bar, every beat head a tonic-triad member,
+# the beat heads never rising, one or two bars, no beat head on T -- held where it is laid
+# (`solo_line_passage_gesture.head_faults`). The return sounds it again.
+head:
+  1:
+    value: [[0, 0], [1, 1], [1, 0], [2, 1], [2, 0], [3, 1], [3, 0], [4, 1], [4, 0], [5, 1], [5, 0], [6, 1]]
+    door: sentence
+    ruled: Q4
+    clause: in a figure of our own
+  2:
+    value: [[0, 0], [1, 1], [1, 0], [0, 0], [1, 0], [2, 1], [2, 0], [1, 0], [2, 0], [3, 1], [3, 0], [2, 0],
+            [3, 0], [4, 1], [4, 0], [3, 0], [4, 0], [5, 1], [5, 0], [4, 0], [5, 0], [4, 0], [5, 1], [6, 1]]
+    door: sentence
+    ruled: Q4
+    clause: in a figure of our own
+
+# ---------------------------------------------------------------------------------------------------
+# THE SUMMIT (S11.5): the dominant pedal's pitch on slot 1, a run up the home key's natural scale to the
+# apex, and the rest of the bar the RESOLUTION. In minor the speller raises the run's 6th and 7th as it
+# climbs into the leading tone (theory.grid_harmony_spelling.spell_line), so no raise is written here.
+summit:
+  run:
+    value: 7
+    door: provisional
+    ruled: Q15
+    note: the run's steps, eight notes ending on the apex; 1006/1 bar 8 (E5 -> E6) alone
+  resolution:
+    value: dominant
+    door: sentence
+    ruled: Q2
+    clause: the line climbs to a summit by a run, never a jump, and comes home into a real cadence
+    note: >-
+      the apex is the 6 of a cadential 6/4 over the dominant (1007/1 bar 39, 1011/1 bar 220), resolved to V
+      INSIDE the bar -- the bar's own chord's members below the apex, falling, the first by step -- because
+      the summit ends the dominant pedal. 1011/1 resolves inside its bar; 1007/1 across bars 40-41
+
+# ---------------------------------------------------------------------------------------------------
+# THE LAST BAR (S11.5): T, then each tonic-triad member above it up to T+span, one pitch at a time, one
+# grain each, the last held to the bar line. A chord is V5's.
+final:
+  value: rise
+  witnesses: [BWV 1006/1 last bar, BWV 1012/1 last bar]
+  note: the last bar spans T..T+span as an arpeggio; 1006/1 ends on its one top note
