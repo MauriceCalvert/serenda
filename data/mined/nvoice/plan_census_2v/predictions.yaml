@@ -14,7 +14,7 @@ rows:
   - prelude
   - prelude_arch
   - toccata_prelude
-  windows: 1656
+  windows: 1648
   reoctave: 2
 - kind: band
   name: relaxations_on_referent
