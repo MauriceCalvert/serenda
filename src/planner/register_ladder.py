@@ -82,7 +82,8 @@ def apply_ladder(*, frame: RegisterFrame, events: tuple[RegisterEvent, ...],
                                    scoring=scoring, total_bars=total_bars),
             figurations=figurations, grid=grid, scoring=scoring, bar_length=bar_length)
         ledger = build_seam_ledger(script=script, events=events_now, frame=frame,
-                                   scoring=scoring, m4_bounds=m4_bounds, bar_length=bar_length)
+                                   scoring=scoring, m4_bounds=m4_bounds, bar_length=bar_length,
+                                   figurations=figurations, grid=grid)
         residual = validate_register_plan(ledger=ledger, script=script, frame=frame,
                                           scoring=scoring, bar_length=bar_length, report_only=True)
         # Through trace_register (the persistent buffer), NOT trace_decision: the live ladder path

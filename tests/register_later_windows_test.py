@@ -119,7 +119,7 @@ def check_the_validators_the_ledger_and_r2_read_the_first_window_only() -> None:
     wild = BarWindow(target=0, lo=0, hi=0)
 
     def read(s: RegisterScript) -> tuple[tuple[SeamRow, ...], tuple[str, ...], list[str]]:
-        ledger = build_seam_ledger(script=s, events=events, frame=frame, scoring=scoring, m4_bounds=m4,
+        ledger = build_seam_ledger(figurations=[], grid=None, script=s, events=events, frame=frame, scoring=scoring, m4_bounds=m4,
                                    bar_length=_BL)
         return (ledger, validate_register_plan(ledger=ledger, script=s, frame=frame, scoring=scoring,
                                                bar_length=_BL, report_only=True),

@@ -98,7 +98,7 @@ def check_walk_only_script_never_tops_the_apex() -> None:
                             grid=grid, scoring=scoring, total_bars=8,
                             bar_length=_BL, m4_bounds=m4, violations=("forced",))
     from planner.register_ledger_build import build_seam_ledger
-    ledger = build_seam_ledger(script=laddered, events=events, frame=frame, scoring=scoring,
+    ledger = build_seam_ledger(figurations=[], grid=None, script=laddered, events=events, frame=frame, scoring=scoring,
                                m4_bounds=m4, bar_length=_BL)
     residual = validate_register_plan(ledger=ledger, script=laddered, frame=frame, scoring=scoring,
                                       bar_length=_BL, report_only=True)
@@ -156,9 +156,9 @@ def check_gate_uses_the_ladders_returned_event_chain_not_the_pre_ladder_events()
                             m4_bounds=_TIGHT_CONTINUATION, violations=("forced",))
     assert laddered.events != events                              # the chain was mutated
 
-    stale = build_seam_ledger(script=laddered, events=events, frame=frame, scoring=scoring,
+    stale = build_seam_ledger(figurations=[], grid=None, script=laddered, events=events, frame=frame, scoring=scoring,
                               m4_bounds=_TIGHT_CONTINUATION, bar_length=_BL)
-    fresh = build_seam_ledger(script=laddered, events=laddered.events, frame=frame, scoring=scoring,
+    fresh = build_seam_ledger(figurations=[], grid=None, script=laddered, events=laddered.events, frame=frame, scoring=scoring,
                               m4_bounds=_TIGHT_CONTINUATION, bar_length=_BL)
     stale_v = validate_register_plan(ledger=stale, script=laddered, frame=frame, scoring=scoring,
                                      bar_length=_BL, report_only=True)

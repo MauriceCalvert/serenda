@@ -3,8 +3,9 @@ S4.5).
 
 Re-walks the solved script and checks every seam obligation: reach (|planned exit - entry| <=
 the row's per-type bound), compass (windows within the voice's playable range), order (a
-shared-body pair's row: the pair never crosses, and keeps the row's bound -- a line_line row's is
-FIGURATION_SUPPORT_CLEARANCE; judged at each bar's first window, S1.0 C13), apex_supremacy (from the
+pair row: the pair never crosses, and keeps the row's bound -- a line_line row's is
+FIGURATION_SUPPORT_CLEARANCE, judged at each bar's first window, S1.0 C13; a principal_runner row's walk
+against its runner's planned root, at every chord window, S1.3), apex_supremacy (from the
 frame: a late_singleton keeps its cushioned window below the apex OUTSIDE the apex range, a
 corridor class below the ceiling everywhere), and re-entry (a window after a tacet must coincide
 with an entry event -- catching a forward-filled tacet). Returns violation strings; report_only
@@ -15,7 +16,7 @@ from fractions import Fraction
 
 from common.domain import Scoring
 from common.domain_register import BarWindow, RegisterFrame, RegisterScript, event_bar
-from common.domain_register_ledger import PAIR_CLASS_LINE_LINE, SeamRow
+from common.domain_register_ledger import PAIR_CLASS_LINE_LINE, PAIR_CLASS_PRINCIPAL_RUNNER, SeamRow
 
 
 def validate_register_plan(*, ledger: tuple[SeamRow, ...], script: RegisterScript,
@@ -62,19 +63,38 @@ def _compass(*, script: RegisterScript, scoring: Scoring) -> list[str]:
 
 
 def _pairs(*, ledger: tuple[SeamRow, ...], script: RegisterScript) -> list[str]:
-    """Each line_line row at its bar's first window, in ledger order (pair, then bar): a crossing, or a
-    gap short of the row's bound. The later windows and the other classes are judged from S1.3."""
+    """Each pair row in ledger order: a crossing, or a gap short of the row's bound. A line_line row is judged at
+    its bar's first window (its later windows are not, S1.0 C13); a principal_runner row at its own window, the
+    walk's seat there against the runner root it carries (S1.3), and named by its class and window."""
     out: list[str] = []
     for row in ledger:
-        if row.kind != "order" or row.pair_class != PAIR_CLASS_LINE_LINE or row.window != 0:
+        if row.kind != "order" or (row.pair_class == PAIR_CLASS_LINE_LINE and row.window != 0):
             continue
         upper, lower = row.pair
-        a, b = _pair_windows(row=row, script=script)
-        if a.target < b.target:
-            out.append(f"order v{upper}/{lower} bar {row.bar}: {a.target} < {b.target} (crossing)")
-        elif a.target - b.target < row.bound:
-            out.append(f"clearance v{upper}/{lower} bar {row.bar}: {a.target - b.target} < {row.bound}")
+        a, b = _pair_targets(row=row, script=script)
+        name = (f"v{upper}/{lower} bar {row.bar}" if row.pair_class == PAIR_CLASS_LINE_LINE
+                else f"{row.pair_class} v{upper}/{lower} bar {row.bar} w{row.window}")
+        if a < b:
+            out.append(f"order {name}: {a} < {b} (crossing)")
+        elif a - b < row.bound:
+            out.append(f"clearance {name}: {a - b} < {row.bound}")
     return out
+
+
+def _pair_targets(*, row: SeamRow, script: RegisterScript) -> tuple[int, int]:
+    """The (upper, lower) targets a pair row judges: two scripted first windows, or -- a principal_runner row --
+    the walk's scripted window and the runner's planned root."""
+    if row.pair_class != PAIR_CLASS_PRINCIPAL_RUNNER:
+        a, b = _pair_windows(row=row, script=script)
+        return a.target, b.target
+    walk = row.pair[1] if row.runner == row.pair[0] else row.pair[0]
+    seated = (walk in script.bars and row.bar <= len(script.bars[walk]) and script.bars[walk][row.bar - 1] is not None
+              and (row.window == 0 or (walk, row.bar, row.window) in script.later))
+    assert seated, (
+        f"{row.pair_class} row v{row.pair} bar {row.bar} w{row.window} names a walk window this script does not "
+        f"seat: the ledger was not built from this script -- build the ledger from the script it proves")
+    seat = (script.bars[walk][row.bar - 1] if row.window == 0 else script.later[(walk, row.bar, row.window)]).target
+    return (row.anchor, seat) if row.runner == row.pair[0] else (seat, row.anchor)
 
 
 def _pair_windows(*, row: SeamRow, script: RegisterScript) -> tuple[BarWindow, BarWindow]:

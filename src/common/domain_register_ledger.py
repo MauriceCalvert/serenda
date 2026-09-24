@@ -4,7 +4,8 @@ register_authority_specs.md S4.1).
 One SeamRow per span boundary (and per frame invariant it discharges): the seam's type, the
 voice or shared-body pair it binds, how the proof is discharged (geometry vs solver), the
 exit-proof mode, and the reach/clearance bound it must not breach -- a pair row per (bar, chord
-window) with its class (prelude_voices.md S1.0 C13). Built by register_ledger_build; checked
+window) with its class (prelude_voices.md S1.0 C13). A principal_runner row (S1.3, RQ13) binds the walk to a
+runner the script does not seat, so it carries the runner's voice and planned root itself. Built by register_ledger_build; checked
 report-only by plan_invariants_register (S4.5). The `kind` set is OPEN data, not a closed enum
 (design S4.2) -- the four below ship.
 """
@@ -21,10 +22,10 @@ SEAM_PROOFS: tuple[str, ...] = ("geometry", "solver")
 SEAM_EXIT_MODES: tuple[str, ...] = ("pinned", "hull")
 # Row kinds that bind a shared-body PAIR (voice is None, pair is set); the rest bind one voice.
 _PAIR_KINDS: frozenset[str] = frozenset({"order"})
-# A pair row's class (prelude_voices.md S4.5): who the two voices are to each other. S1.0 emits
-# line_line only (bound FIGURATION_SUPPORT_CLEARANCE); principal_runner joins at S1.3 (RQ13) -- its name
-# already heads the walk's A1 `admissible` rows (planner.register_principal_clearance) -- the
-# companion classes at N >= 3.
+# A pair row's class (prelude_voices.md S4.5): who the two voices are to each other. line_line between two
+# scripted voices of one body (S1.0 C13, bound FIGURATION_SUPPORT_CLEARANCE); principal_runner between a spun
+# walk and its runner, at every chord window (S1.3, RQ13) -- its name heads the walk's A1 `admissible` rows too
+# (planner.register_principal_clearance); the companion classes join at N >= 3.
 PAIR_CLASS_LINE_LINE: str = "line_line"
 PAIR_CLASS_PRINCIPAL_RUNNER: str = "principal_runner"
 PAIR_CLASSES: tuple[str, ...] = (PAIR_CLASS_PRINCIPAL_RUNNER, "companion_runner", "companion_companion",
@@ -37,7 +38,7 @@ class SeamRow:
     boundary: Fraction             # anchored at the EVENT onset, not the barline
     seam_type: str                 # REGISTER_EVENT_KINDS
     voice: int | None              # reach/compass/apex_supremacy: the voice; order: None
-    pair: tuple[int, int] | None   # order rows only; shared-body pairs only
+    pair: tuple[int, int] | None   # order rows only, (upper, lower); line_line: shared-body pairs only
     proof: str                     # SEAM_PROOFS
     exit_mode: str                 # SEAM_EXIT_MODES
     bound: int                     # reach: per-type bound (entry = continuation reach; continuation
@@ -45,6 +46,8 @@ class SeamRow:
     pair_class: str | None = None  # order rows only: PAIR_CLASSES
     bar: int | None = None         # order rows only: the 1-based bar the row judges
     window: int = 0                # order rows only: the chord window within the bar (0 = first)
+    runner: int | None = None      # principal_runner rows only: which voice of `pair` is the (unscripted) runner
+    anchor: int | None = None      # principal_runner rows only: the runner's planned root (MIDI) in that window
 
     def __post_init__(self) -> None:
         assert self.kind in SEAM_ROW_KINDS, f"row kind {self.kind!r} not in {SEAM_ROW_KINDS}"
@@ -55,9 +58,10 @@ class SeamRow:
             f"exit_mode {self.exit_mode!r} not in {SEAM_EXIT_MODES}")
         if self.kind not in _PAIR_KINDS:
             assert (self.voice is not None and self.pair is None and self.pair_class is None and self.bar is None
-                    and self.window == 0), (
+                    and self.window == 0 and self.runner is None and self.anchor is None), (
                 f"{self.kind} row binds one voice, not a pair: voice={self.voice}, pair={self.pair}, "
-                f"pair_class={self.pair_class}, bar={self.bar}, window={self.window}")
+                f"pair_class={self.pair_class}, bar={self.bar}, window={self.window}, runner={self.runner}, "
+                f"anchor={self.anchor}")
             return
         assert self.pair is not None and self.voice is None, (
             f"{self.kind} row binds a pair, not a voice: pair={self.pair}, voice={self.voice}")
@@ -66,3 +70,9 @@ class SeamRow:
         assert self.bar is not None and self.bar >= 1 and self.window >= 0, (
             f"{self.kind} row for pair {self.pair} names no bar (bar={self.bar}, window={self.window}): a pair "
             f"row judges one chord window of one bar")
+        anchored = self.pair_class == PAIR_CLASS_PRINCIPAL_RUNNER
+        assert anchored == (self.runner is not None) == (self.anchor is not None) and (
+            self.runner is None or self.runner in self.pair), (
+            f"{self.pair_class} row v{self.pair} bar {self.bar} w{self.window}: runner={self.runner}, "
+            f"anchor={self.anchor} -- a principal_runner row names its runner (one voice of the pair, unscripted) "
+            f"and the runner's planned root; every other class judges two scripted windows and names neither")

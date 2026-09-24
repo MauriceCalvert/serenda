@@ -232,8 +232,9 @@ def solve(spans: tuple[DPSpan, ...], *, read: PlanRead, events: tuple[RegisterEv
     script = with_later_windows(
         script=assemble_script(spans=spans, chosen=chosen, events=events, scoring=scoring, total_bars=plan.total_bars),
         figurations=plan.figurations, grid=plan.harmonic_grid, scoring=scoring, bar_length=plan.bar_length)
+    # figurations=[]: the pre-S1.3 ledger this instrument measured carried no principal_runner rows (B1b adds them)
     ledger = build_seam_ledger(script=script, events=events, frame=plan.register_frame, scoring=scoring, m4_bounds=m4,
-                               bar_length=plan.bar_length)
+                               bar_length=plan.bar_length, figurations=[], grid=plan.harmonic_grid)
     violations = validate_register_plan(ledger=ledger, script=script, frame=plan.register_frame, scoring=scoring,
                                         bar_length=plan.bar_length, report_only=True)
     return Solved(spans=spans, script=script, violations=violations, refusal=None)

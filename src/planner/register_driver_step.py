@@ -66,7 +66,8 @@ def run_register_plan(*, plan, scoring: Scoring, brief, tracer,
     artefact = load_register_frame(slice_name=slice_dir)
     m4 = reach_bounds(artefact=artefact)
     ledger = build_seam_ledger(script=script, events=events, frame=frame, scoring=scoring,
-                               m4_bounds=m4, bar_length=plan.bar_length)
+                               m4_bounds=m4, bar_length=plan.bar_length, figurations=plan.figurations,
+                               grid=plan.harmonic_grid)
     violations = validate_register_plan(ledger=ledger, script=script, frame=frame,
                                         scoring=scoring, bar_length=plan.bar_length,
                                         report_only=True)
@@ -98,7 +99,8 @@ def run_register_plan(*, plan, scoring: Scoring, brief, tracer,
         # returned script carries a different chain and the pre-ladder ledger would re-judge a
         # seam the ladder excused -- one event chain, end to end (#0337).
         ledger = build_seam_ledger(script=script, events=script.events, frame=frame, scoring=scoring,
-                                   m4_bounds=m4, bar_length=plan.bar_length)
+                                   m4_bounds=m4, bar_length=plan.bar_length, figurations=plan.figurations,
+                                   grid=plan.harmonic_grid)
     # Q1 (operator ruling 2026-08-27): the figuration/prelude path is the SCRIPT regime and GATES --
     # a walk seam it cannot prove after the ladder refuses at plan time (L030); the imitative path
     # is the legacy DARK regime (no renderer reads it) and stays report-only until its own stage.

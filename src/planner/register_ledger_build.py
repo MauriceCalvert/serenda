@@ -4,7 +4,9 @@ For every window-change seam the ledger emits a `reach` row (typed by the event 
 its bound is the M4-mined per-type reach), for every distinct window a `compass` row, and for
 every shared-body voice pair an `order` row per chord window both voices are scripted in, with
 its class and bound (line_line at FIGURATION_SUPPORT_CLEARANCE; prelude_voices.md S1.0 C13 --
-before it, one bound-0 `order` and one `clearance` row per pair, neither read). Distinct-body
+before it, one bound-0 `order` and one `clearance` row per pair, neither read), and for every spun
+chord window a principal_runner `order` row binding the walk to its runner's planned root (S1.3, RQ13;
+the runner is not scripted, so the row carries it -- whatever the two hands' bodies). Distinct-body
 pairs get NO order row (register inversion is idiomatic there -- the #0103 body topology the
 checker already uses). apex_supremacy is a frame-level invariant checked in the validator, not a
 per-seam row here. Signature note (over S4.5's sketch): `bar_length` anchors seams to event
@@ -15,10 +17,13 @@ report-only at S1.
 from fractions import Fraction
 
 from common.constants import FIGURATION_SUPPORT_CLEARANCE
-from common.domain import Scoring
+from common.domain import FigurationSpec, HarmonicGrid, Scoring
 from common.domain_register import (RegisterEvent, RegisterScript, event_bar)
-from common.domain_register_ledger import PAIR_CLASS_LINE_LINE, SeamRow
+from common.domain_register_ledger import PAIR_CLASS_LINE_LINE, PAIR_CLASS_PRINCIPAL_RUNNER, SeamRow
+from common.voice_layout import from_scoring
 from planner.register_frame_load import RegisterArtefact, SeamBound
+from planner.register_principal_clearance import runner_roots
+from register.span_frame import span_roles
 
 
 def reach_bounds(*, artefact: RegisterArtefact) -> dict[str, int]:
@@ -101,6 +106,31 @@ def _pair_rows(*, script: RegisterScript, scoring: Scoring, bar_length: Fraction
     return out
 
 
+def _principal_runner_rows(*, script: RegisterScript, figurations: list[FigurationSpec],
+                           grid: HarmonicGrid | None, scoring: Scoring, bar_length: Fraction) -> list[SeamRow]:
+    """Per spun span, bar then window: one principal_runner `order` row wherever the walk is scripted, anchored at
+    `runner_roots`' figure root -- the root the A1 hook cleared the walk from (S1.3)."""
+    spun = [fg for fg in figurations if fg.spun_cell is not None]
+    assert grid is not None or not spun, (
+        f"build_seam_ledger: spun spans at bars {[fg.start_bar for fg in spun]} and no harmonic grid -- a runner's "
+        f"root is the chord window's, so the ledger of a figuration plan is built after its grid")
+    layout = from_scoring(scoring=scoring)
+    out: list[SeamRow] = []
+    for fg in spun:
+        roles = span_roles(spec=fg, layout=layout)
+        walk, runner = roles.walk_voice, roles.fig_voice
+        for (bar, w), root in sorted(runner_roots(spec=fg, roles=roles, scoring=scoring, grid=grid,
+                                                  bar_length=bar_length).items()):
+            if script.bars[walk][bar - 1] is None or (w and (walk, bar, w) not in script.later):
+                continue                       # the walk is TACET here: nothing to clear
+            out.append(SeamRow(kind="order", boundary=(bar - 1) * bar_length, seam_type="continuation",
+                               voice=None, pair=(runner, walk) if roles.fig_is_upper else (walk, runner),
+                               proof="solver", exit_mode="hull", bound=FIGURATION_SUPPORT_CLEARANCE,
+                               pair_class=PAIR_CLASS_PRINCIPAL_RUNNER, bar=bar, window=w, runner=runner,
+                               anchor=root))
+    return out
+
+
 def _shared_windows(*, script: RegisterScript, upper: int, lower: int) -> list[tuple[int, int]]:
     """(bar, window) wherever both voices are scripted: the bar's first window, then its later ones."""
     out: list[tuple[int, int]] = []
@@ -116,11 +146,15 @@ def _shared_windows(*, script: RegisterScript, upper: int, lower: int) -> list[t
 
 def build_seam_ledger(*, script: RegisterScript, events: tuple[RegisterEvent, ...],
                       frame, scoring: Scoring, m4_bounds: dict[str, int],
-                      bar_length: Fraction) -> tuple[SeamRow, ...]:
-    """The whole ledger: reach + compass + pair (order) rows (apex_supremacy is validated
-    from the frame directly, S4.5). `frame` is accepted for signature parity with the validator."""
+                      bar_length: Fraction, figurations: list[FigurationSpec],
+                      grid: HarmonicGrid | None) -> tuple[SeamRow, ...]:
+    """The whole ledger: reach + compass + pair (order) rows, line_line then principal_runner (apex_supremacy
+    is validated from the frame directly, S4.5). `frame` is accepted for signature parity with the validator;
+    `figurations` and `grid` place the runners the script does not seat."""
     del frame
     rows = _reach_rows(script=script, events=events, m4_bounds=m4_bounds, bar_length=bar_length)
     rows += _compass_rows(script=script, scoring=scoring)
     rows += _pair_rows(script=script, scoring=scoring, bar_length=bar_length)
+    rows += _principal_runner_rows(script=script, figurations=figurations, grid=grid, scoring=scoring,
+                                   bar_length=bar_length)
     return tuple(rows)
