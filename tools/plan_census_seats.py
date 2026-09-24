@@ -40,9 +40,9 @@ SELF-CHECKS ARE MEASURED, NOT ASSERTED: the census measures S1.3's premise, so e
 from the row's own fields and every failure is a `negative_results` entry. HEAD's own asserts (a spun bar with no
 walk seat, or since S1.1a a spun span with no lane door, in `pair_seats`) surface uncaught.
 
-The seat rules are read, never restated: `register.support_seat.pair_seats` and `.support_octave`,
-`register.skeleton.root_degree_in_frame` (promoted from private at S1.0 C10). Each IS the render's own seat
-rule; restating one here would be the worse defect.
+The seat rules are read, never restated: `register.support_seat.pair_seats`, `.support_octave`, `.support_seats`
+(the complete seat set) and `.clearance_gap` (S1.3 commit P stated the last two once). Each IS the render's own
+seat rule; restating one here would be the worse defect.
 """
 from __future__ import annotations
 
@@ -54,8 +54,8 @@ from common.domain import FigurationSpec
 from nvoice_plan_read import DONE, Item, PlanRead
 from register.chord_window import bar_windows
 from register.seat_window import cell_reach
-from register.skeleton import key_pos_midi, octave_seats, root_degree_in_frame
-from register.support_seat import pair_seats, support_octave, support_target
+from register.skeleton import key_pos_midi
+from register.support_seat import clearance_gap, pair_seats, support_octave, support_seats, support_target
 from register.span_frame import span_roles
 from texture_grammar_stats import share
 
@@ -81,8 +81,9 @@ _DETAIL = ("span_start", "lead_role", "seat_source", "planned_fig_root", "fig_ro
 
 
 def gap(seat: int, *, fig_root: int, fig_is_upper: bool) -> int:
-    """Semitones from the support seat to the figure root, on the support's own side (`support_octave`'s gap)."""
-    return fig_root - seat if fig_is_upper else seat - fig_root
+    """Semitones from the support seat to the figure root, on the support's own side -- `support_octave`'s own
+    `clearance_gap`, read rather than restated."""
+    return clearance_gap(seat_midi=seat, fig_root_midi=fig_root, fig_is_upper=fig_is_upper)
 
 
 def classify(*, seats: Seats, target: int, fig_root: int, fig_is_upper: bool, bar: int) -> tuple[int, bool, str]:
@@ -135,8 +136,7 @@ def span_rows(*, read: PlanRead, spec: FigurationSpec, solo: bool) -> list[dict[
             fig_base, sup_base = pair_seats(slot=win.slot, spec=spec, bar=bar, w=w, roles=roles, frame_key=spec.from_key,
                                             fig_inst=fig_inst, sup_inst=sup_inst, up=up, down=down)
             target, source = support_target(spec=spec, roles=roles, bar=bar, w=0), seat_source(spec=spec)
-            seats = octave_seats(root_degree_in_frame(slot=win.slot, frame_key=spec.from_key), spec.from_key, 0,
-                                 sup_inst.sounding_low, sup_inst.sounding_high)
+            seats = support_seats(slot=win.slot, frame_key=spec.from_key, sup_inst=sup_inst, bar=bar)
             rows.append({"genre": read.genre, "seed": read.seed, "bar": bar, "window": w, "n_windows": len(windows),
                          "span_start": spec.start_bar, "figure_family": spec.figure_family,
                          "lead_role": spec.lead_role, "solo": solo, "seat_source": source,

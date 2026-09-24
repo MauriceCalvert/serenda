@@ -68,7 +68,7 @@ def support_octave(
     (the sanctioned, logged relaxation of R014/D015, not a quality fallback: L021 forbids
     degrading to avoid failure, and there is no non-degraded seat here to choose instead)."""
     def gap(seat: tuple[int, int]) -> int:
-        return fig_root_midi - seat[1] if fig_is_upper else seat[1] - fig_root_midi
+        return clearance_gap(seat_midi=seat[1], fig_root_midi=fig_root_midi, fig_is_upper=fig_is_upper)
     clear: list[tuple[int, int]] = [
         s for s in seats if gap(s) >= FIGURATION_SUPPORT_CLEARANCE]
     if not clear:
@@ -89,6 +89,39 @@ def support_octave(
     pool: list[tuple[int, int]] = clear if fig_is_upper else (
         [s for s in clear if s[1] <= target_midi] or clear)
     return min(pool, key=lambda s: (abs(s[1] - target_midi), s[0]))[0]
+
+
+def clearance_gap(*, seat_midi: int, fig_root_midi: int, fig_is_upper: bool) -> int:
+    """Semitones from a support seat to the figure root, on the support's OWN side: positive where the pair is
+    ordered (the support below a soprano-led figure, above a bass-led one), negative where they cross. The
+    clearance rule compares it with FIGURATION_SUPPORT_CLEARANCE (#0264)."""
+    return fig_root_midi - seat_midi if fig_is_upper else seat_midi - fig_root_midi
+
+
+def support_seats(*, slot: HarmonicSlot, frame_key: str, sup_inst: Instrument, bar: int) -> tuple[tuple[int, int], ...]:
+    """The support's COMPLETE seat set for the window's chord: every (octave, root MIDI) the support's compass
+    holds -- what `support_octave` chooses among, never a nudge away from a chosen pitch (L025)."""
+    root_degree: int = root_degree_in_frame(slot=slot, frame_key=frame_key)
+    seats: tuple[tuple[int, int], ...] = octave_seats(
+        root_degree, frame_key, 0, sup_inst.sounding_low, sup_inst.sounding_high)
+    assert seats, (
+        f"bar {bar}: no octave seats the support's root (degree {root_degree} of "
+        f"{frame_key!r}) inside [{sup_inst.sounding_low}, {sup_inst.sounding_high}]. The "
+        f"support voice's compass cannot hold this chord at all -- fix the instrumentation, "
+        f"not the seat."
+    )
+    return seats
+
+
+def figure_seat(*, slot: HarmonicSlot, spec: FigurationSpec, bar: int, roles: SpanRoles, frame_key: str,
+                fig_inst: Instrument, up: int, down: int) -> int:
+    """The figure root's seat (a diatonic position in *frame_key*) for the window's chord: the octave nearest the
+    planner's per-bar target (`fig_register_target`) whose cell fits the figure's seat window -- EXACT where a
+    trajectory is stamped (L025: the planner owns the figure's octave)."""
+    max_offset, seat_low, seat_high = fig_seat_window(fig_inst=fig_inst, up=up, down=down)
+    return voice_base_pos(
+        slot=slot, frame_key=frame_key, target_midi=fig_register_target(spec=spec, roles=roles, bar=bar),
+        max_offset=max_offset, inst_low=seat_low, inst_high=seat_high)
 
 
 def pair_seats(
@@ -173,25 +206,11 @@ def pair_seats_at(
         f"develop span without a trajectory would open at the plain target and march from the "
         f"wrong end. Stamp plan_figure_register on every span in the model's build_spans."
     )
-    root_degree: int = root_degree_in_frame(slot=slot, frame_key=frame_key)
-    fig_target: int = fig_register_target(spec=spec, roles=roles, bar=bar)
-    max_offset, seat_low, seat_high = fig_seat_window(fig_inst=fig_inst, up=up, down=down)
-    fig_base: int = voice_base_pos(
-        slot=slot, frame_key=frame_key, target_midi=fig_target,
-        max_offset=max_offset, inst_low=seat_low, inst_high=seat_high,
-    )
-    sup_seats: tuple[tuple[int, int], ...] = octave_seats(
-        root_degree, frame_key, 0, sup_inst.sounding_low, sup_inst.sounding_high,
-    )
-    assert sup_seats, (
-        f"bar {bar}: no octave seats the support's root (degree {root_degree} of "
-        f"{frame_key!r}) inside [{sup_inst.sounding_low}, {sup_inst.sounding_high}]. The "
-        f"support voice's compass cannot hold this chord at all -- fix the instrumentation, "
-        f"not the seat."
-    )
+    fig_base: int = figure_seat(slot=slot, spec=spec, bar=bar, roles=roles, frame_key=frame_key,
+                                fig_inst=fig_inst, up=up, down=down)
     sup_octave: int = support_octave(
-        seats=sup_seats, target_midi=sup_target,
+        seats=support_seats(slot=slot, frame_key=frame_key, sup_inst=sup_inst, bar=bar), target_midi=sup_target,
         fig_root_midi=key_pos_midi(frame_key)(fig_base),
         fig_is_upper=roles.fig_is_upper, bar=bar,
     )
-    return fig_base, sup_octave * 7 + (root_degree - 1)
+    return fig_base, sup_octave * 7 + (root_degree_in_frame(slot=slot, frame_key=frame_key) - 1)

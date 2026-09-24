@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from common.constants import (BASS_LED_SUPPORT_LIFT, CHROMATIC_RAISE_SEMITONES,
                               DIATONIC_DEGREE_COUNT, ORNAMENT_HEADROOM_ST)
 from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, GeneratedSubjectPair,
-                           HarmonicGrid, Scoring)
+                           HarmonicGrid, Instrument, Scoring)
 from common.domain_register import RegisterFrame
 from common.voice_layout import from_scoring
 from planner.entry_line_seats import line_home_seat, line_seats, voice_compass
@@ -95,14 +95,18 @@ def voice_candidates(*, voice: int, home_centre: float, reach: tuple[int, int],
     candidates = tuple(root_midi for _octave, root_midi in seats)
     offset = _reach_semitones(up - down) // 2
     home_seat = min(max(round(home_centre) - offset, min(candidates)), max(candidates))
-    up_st, down_st = _reach_semitones(up), _reach_semitones(down)
-    # hi is the MATERIAL sounding top; the reserve is headroom kept BELOW the compass ceiling
-    # (design S4.1: `hi` reserves +1/+2 for a raised/ornamented sounding surface -- so the cap
-    # is lowered by the reserve, not the top raised). S1 reserves conservatively on every window.
+    return candidates, home_seat, seat_windows(candidates=candidates, reach=reach, inst=inst)
+
+
+def seat_windows(*, candidates: tuple[int, ...], reach: tuple[int, int],
+                 inst: Instrument) -> dict[int, tuple[int, int]]:
+    """Each root seat's sounding-surface window (lo, hi) at *reach* (diatonic steps up, down), in compass.
+    hi is the MATERIAL sounding top; the reserve is headroom kept BELOW the compass ceiling (design S4.1:
+    `hi` reserves +1/+2 for a raised/ornamented sounding surface -- so the cap is lowered by the reserve,
+    not the top raised). S1 reserves conservatively on every window."""
+    up_st, down_st = _reach_semitones(reach[0]), _reach_semitones(reach[1])
     ceiling = inst.sounding_high - (ORNAMENT_HEADROOM_ST + CHROMATIC_RAISE_SEMITONES)
-    windows = {seat: (max(seat - down_st, inst.sounding_low), min(seat + up_st, ceiling))
-               for seat in candidates}
-    return candidates, home_seat, windows
+    return {seat: (max(seat - down_st, inst.sounding_low), min(seat + up_st, ceiling)) for seat in candidates}
 
 
 def _figuration_bars(*, fg: FigurationSpec, frame: RegisterFrame, scoring: Scoring, layout,
