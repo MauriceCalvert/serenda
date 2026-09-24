@@ -102,15 +102,12 @@ def check_every_consonance_set_is_closed_under_interval_inversion() -> None:
         LOWER_SUSPENSION_ST,
         UPPER_SUSPENSION_ST,
     )
-    from subject_generator.subject_dcp_stretto import (
-        WEAK_CONSONANCE_ST,
-        _SEMITONE_ST,
-        _TRITONE_ST,
-    )
+    from common.constants import PIECE_RUB_SEMITONE_CLASSES
+    from subject_generator.subject_dcp_stretto import WEAK_CONSONANCE_ST, _TRITONE_ST
     for name, classes in (
         ("INVERTIBLE_CONSONANCE_ST", INVERTIBLE_CONSONANCE_ST),
         ("WEAK_CONSONANCE_ST", WEAK_CONSONANCE_ST),
-        ("_SEMITONE_ST", _SEMITONE_ST),
+        ("PIECE_RUB_SEMITONE_CLASSES", PIECE_RUB_SEMITONE_CLASSES),
         ("tritone", frozenset({_TRITONE_ST})),
         ("the suspension pair", UPPER_SUSPENSION_ST | LOWER_SUSPENSION_ST),
     ):

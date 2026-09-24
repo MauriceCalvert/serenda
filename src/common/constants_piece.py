@@ -34,6 +34,12 @@ PIECE_THIRD_SEMITONE_CLASSES: frozenset[int] = frozenset({3, 4})
 # Perfect interval classes for the parallel-perfects check (D013).
 PIECE_PERFECT_SEMITONE_CLASSES: frozenset[int] = frozenset({0, 7})
 
+# The RUB interval classes (mod 12): a minor 2nd, a major 7th, a minor 9th, any compound -- the
+# harshest two-voice dissonance, a semitone apart in pitch class. The DCP stretto scan costs it
+# (subject_dcp_stretto_points) and the moving peer ranks a note forming it against the figure
+# below every note that does not (spun_vertical.semitone_rub_pcs, prelude_voices.md S1.0 C30).
+PIECE_RUB_SEMITONE_CLASSES: frozenset[int] = frozenset({1, 11})
+
 # Boundary notes each side of a seam that the AT-SOURCE parallel veto tests (D013).
 # A seam veto hands find_pair_parallels the CLOSING notes of one bar/span together with
 # the opening notes of the next; it needs enough of the closing side to yield the last

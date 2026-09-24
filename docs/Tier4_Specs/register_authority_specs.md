@@ -1383,6 +1383,10 @@ against the pre-S2 baseline (main checkout @bf453a4b):
    and OVER the melodic line, so the peer stays in the planned register (the Bb_15 seam) BUT
    `_first_parallel_free` still walks OUT of it when every in-window candidate parallels (a wider
    leap beats a parallel). `window=None` off the scripted path → the key is a constant → byte-identical.
+   Since prelude_voices.md S1.0 C30 a `rub` key sits between the safety keys and `in_window`: a note a
+   semitone off any figure note sounding while it sounds (`spun_vertical.semitone_rub_pcs` -- struck
+   with it or struck under it while it is held) ranks below every note that is not, so the window can
+   no longer hold the peer where the figure's inner strand steps across it.
 3. **Frame mode-split recalibrated** (`register_frame_quantile._MODE_SPLIT_MIN_ST` 3.0→2.0): the
    design's 3.0 floor was the upper voice's 5 st lute/harpsichord valley; the BASS valley is 2.1 st
    (lute BWV 995/997/998/999 basses at 43.8-45.1), so 3.0 silently pooled them. 2.0 splits the bass

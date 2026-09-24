@@ -55,7 +55,6 @@ from subject_generator.subject_checker_voices import (
 from subject_generator.subject_dcp_stretto_points import (  # noqa: F401
     WEAK_CONSONANCE_ST,
     _SEMITONE_COST,
-    _SEMITONE_ST,
     _TRITONE_ST,
     _check_verdict,
     _tally_points,

@@ -38,6 +38,7 @@ from realizer.spun_vertical import (
     clears_the_figure,
     figure_clear_midi,
     on_own_side,
+    semitone_rub_pcs,
 )
 from theory.metre import is_strong_beat_onset
 
@@ -144,7 +145,7 @@ def _ranked_peer_positions(
     inst_low: int, inst_high: int, pos_midi: PosMidi, prev_dir: int = 0,
     raised_pcs: frozenset[int] = frozenset(), want: frozenset[int] = frozenset(),
     approach_midi: int | None = None, window: "tuple[int, int] | None" = None,
-    change_pcs: frozenset[int] = frozenset(),
+    change_pcs: frozenset[int] = frozenset(), rub_pcs: frozenset[int] = frozenset(),
 ) -> list[int]:
     """The moving PEER voice's candidate positions, ranked by MUSICAL preference (best first) --
     but WITHOUT parallel avoidance, which spin_bar_peer delegates to the shared D013 authority
@@ -158,6 +159,16 @@ def _ranked_peer_positions(
     voice-leading dominates and consonance is only a tiebreak -- a stepwise PASSING TONE between two
     consonances is admitted (idiomatic). Among equal moves the peer prefers CONTRARY motion to the
     figure then actually moving. A005: pure function of the grid.
+
+    On either beat a note a SEMITONE off a figure note that sounds while it sounds (``rub_pcs``,
+    `spun_vertical.semitone_rub_pcs`: struck with it, or struck UNDER it while it is held) ranks below
+    every note that is not -- under the safety keys, over the scripted window (S1.0 C30). ``fig_midi``
+    is only the figure note at the attack, so a figure note struck under a held peer note was never
+    read; the window, ranked over the line, then held the peer in a lane the figure's inner strand
+    stepped across, and it rubbed on almost every beat (prelude_arch Bb/1021 on the register plan: 42
+    struck minor 2nds and 9ths, 29 before the lane). The passing tone this admits is a consonance's
+    neighbour, never a semitone against the figure. The pinned root and a change onset keep their
+    own keys.
 
     **On the PINNED onset -- the bar-starting window's first, when the peer is the plan's root
     voice -- it states the chord's ROOT IN ITS OWN REGISTER** -- the functional bass, added
@@ -245,6 +256,7 @@ def _ranked_peer_positions(
         # it when every in-window candidate parallels (a wider leap beats a parallel perfect, #0278).
         # 0 (unset -- off the scripted path) is a constant, so the sort is byte-identical there.
         in_window: int = 0 if (window is None or window[0] <= pos_midi(pos) <= window[1]) else 1
+        rub: int = 1 if pos_midi(pos) % 12 in rub_pcs else 0  # lawcheck: L028 midi -> pitch class
         if states_root:   # the plan pinned this onset's root to THIS voice (the functional bass)
             # `seat` before `step`: state the root NEAREST THE REGISTER SEAT, not the one nearest
             # the previous note. `base_pos` is the bass's own seat for this bar's chord, chosen in
@@ -277,9 +289,9 @@ def _ranked_peer_positions(
                                clear=clear, tier=tier, in_window=in_window, states_want=states_want,
                                approach=approach, persist=persist, contrary=contrary)
         if is_strong:
-            return (tier, cons, clear, in_window, states_want, approach, persist, step, contrary)  # consonant + clear, then in-window, then the quality tone, seam, line
+            return (tier, cons, clear, rub, in_window, states_want, approach, persist, step, contrary)  # consonant + clear, no rub, then in-window, then the quality tone, seam, line
         melodic: int = 0 if 1 <= step <= 2 else 1           # weak 8th: prefer a real 2nd/3rd step
-        return (tier, melodic, clear, in_window, states_want, approach, persist, step, cons, contrary)
+        return (tier, melodic, clear, rub, in_window, states_want, approach, persist, step, cons, contrary)
 
     return [pos for pos, _c in sorted(cands, key=key)]
 
@@ -301,8 +313,9 @@ def spin_bar_peer(
     uses (L017), so a sustained note over the moving figure cannot slide into hidden
     octaves/fifths. The PINNED onset states the chord's ROOT (``root_pin``, the
     plan's own functional bass, 2026-08-05); other strong beats land on chord tones
-    consonant with the figure; weak 8ths admit stepwise passing tones; the line never crosses the
-    figure. Returns the notes + last pos.
+    consonant with the figure; weak 8ths admit stepwise passing tones; no note rubs a semitone against
+    a figure note sounding while it sounds, where another will do (S1.0 C30); the line never crosses
+    the figure. Returns the notes + last pos.
 
     ``raised_pcs`` (the slot's raised natural pcs -- a chromaticised chord's leading tone) are
     EXCLUDED from every peer candidate. The peer used to leave them unread, on the reasoning that a
@@ -347,7 +360,8 @@ def spin_bar_peer(
             inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi, prev_dir=prev_dir,
             raised_pcs=raised_pcs, want=frozenset(want),
             approach_midi=approach_midi if j == len(peer_onsets) - 1 else None, window=window,
-            change_pcs=change_pcs if j == 0 else frozenset())
+            change_pcs=change_pcs if j == 0 else frozenset(),
+            rub_pcs=semitone_rub_pcs(fig_notes=fig_notes, onset=onset, end=end))
         pos: int = _first_parallel_free(
             ranked=ranked, onset=onset, dur=end - onset, prev_notes=notes,
             fig_objs=fig_objs, pos_midi=pos_midi)

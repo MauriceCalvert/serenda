@@ -29,6 +29,7 @@ from common.constants import (
     FIGURATION_SUPPORT_CLEARANCE,
     PIECE_CONSONANT_SEMITONE_CLASSES,
     PIECE_PERFECT_SEMITONE_CLASSES,
+    PIECE_RUB_SEMITONE_CLASSES,
 )
 from common.domain import Note
 from register.skeleton import PosMidi
@@ -56,6 +57,17 @@ def _fig_sounding(*, fig_notes: list[RawNote], onset: Fraction) -> int:
             break
         cur = m
     return cur
+
+
+def semitone_rub_pcs(*, fig_notes: list[RawNote], onset: Fraction, end: Fraction) -> frozenset[int]:
+    """The pitch classes a SEMITONE off every figure note sounding in [onset, end): a note held over
+    that span on one of them rubs a minor 2nd, major 7th or minor 9th against the figure -- struck with
+    it, or struck UNDER it while it is held. `_fig_sounding` reads only the figure note at the attack,
+    so the second kind was never read (prelude_voices.md S1.0 C30)."""
+    assert onset < end, f"semitone_rub_pcs: an empty span [{onset}, {end}) holds no note"
+    return frozenset((m + ic) % 12  # lawcheck: L028 midi -> pitch class
+                     for o, d, m, _g in fig_notes if o < end and o + d > onset
+                     for ic in PIECE_RUB_SEMITONE_CLASSES)
 
 
 def figure_clear_midi(*, fig_notes: list[RawNote], fig_is_upper: bool) -> int:

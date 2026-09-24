@@ -13,6 +13,7 @@ no such point certifies exactly as before.
 """
 from fractions import Fraction
 
+from common.constants import PIECE_RUB_SEMITONE_CLASSES
 from common.domain import IntervalPoint
 from subject_generator.subject_checker_suspension import SuspensionVoice, admits_suspension
 from subject_generator.subject_checker_voices import INVERTIBLE_CONSONANCE_ST, sounding_index
@@ -22,7 +23,6 @@ from theory.metre_beats import beat_onsets_in_range, next_strong_beat_onset
 # Consonant on a WEAK beat (counted toward quality): the full set incl. P4/P5.
 WEAK_CONSONANCE_ST: frozenset[int] = frozenset({0, 3, 4, 5, 7, 8, 9})
 _TRITONE_ST: int = 6
-_SEMITONE_ST: frozenset[int] = frozenset({1, 11})  # m2 / M7
 _SEMITONE_COST: int = 4
 
 def _check_verdict(
@@ -43,7 +43,7 @@ def _check_verdict(
         return True, 0, 0
     if interval_st == _TRITONE_ST:
         return True, 0, 0
-    if interval_st in _SEMITONE_ST:
+    if interval_st in PIECE_RUB_SEMITONE_CLASSES:
         return False, 0, _SEMITONE_COST
     if interval_st in WEAK_CONSONANCE_ST:
         return False, 1, 0
