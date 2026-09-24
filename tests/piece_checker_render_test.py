@@ -7,8 +7,15 @@ music and refuses the arithmetic.
 
 from fractions import Fraction
 
+import pytest
+
+from annotation.vocab import voice_full
 from checker import piece_checker_render as render
+from checker.piece_checker import check_piece as _check_piece
 from checker.piece_checker_faults import PieceFault
+from driver_reprise import _faults_to_trace
+from common.domain import Note
+from common.voice_layout import dense, from_present
 
 _f = Fraction
 _4_4: tuple[int, int] = (4, 4)
@@ -84,14 +91,66 @@ def check_midi_integers_are_named_pitches() -> None:
 
 
 def check_voices_are_named_parts() -> None:
-    assert render.voices((0,)) == "soprano"
-    assert render.voices((0, 1)) == "soprano and bass"
+    assert render.voices((0,), dense(voice_count=2)) == "soprano"
+    assert render.voices((0, 1), dense(voice_count=2)) == "soprano and bass"
 
 
 def check_a_textureless_fault_names_the_texture() -> None:
     """REJECT FIXTURE: the two harmony rules read every voice at once and reported
-    that as `voices=()`, which names nothing."""
-    assert render.voices(()) == "both voices"
+    that as `voices=()`, which names nothing. The phrase follows the layout's count (S1.0 C19)."""
+    assert render.voices((), dense(voice_count=2)) == "both voices"
+    assert render.voices((), dense(voice_count=1)) == "the voice"
+    assert render.voices((), dense(voice_count=3)) == "every voice"
+
+
+# --- the names from the layout (S1.0 C19, RQ6) --------------------------------------------
+
+
+@pytest.mark.parametrize("count, names", [
+    (1, ("soprano",)), (2, ("soprano", "bass")), (3, ("soprano", "alto", "bass")),
+    (4, ("soprano", "alto", "tenor", "bass")),
+], ids=["one", "two (HEAD's)", "three", "four"])
+def check_a_voice_is_named_by_its_rank_in_the_layout(count: int, names: tuple[str, ...]) -> None:
+    layout = dense(voice_count=count)
+    assert tuple(voice_full(v, layout) for v in layout.present) == names
+
+
+def check_a_sparse_layout_names_by_rank_not_index() -> None:
+    assert (voice_full(0, from_present(indices=(0, 2))), voice_full(2, from_present(indices=(0, 2)))) == (
+        "soprano", "bass")
+
+
+def check_a_voice_the_layout_does_not_seat_is_refused() -> None:
+    """Must-reject: HEAD printed `voice N` for any index outside its two-voice table."""
+    with pytest.raises(AssertionError, match="not seated in the layout"):
+        voice_full(2, dense(voice_count=2))
+
+
+def check_past_four_voices_a_voice_reads_by_index() -> None:
+    """No part names past four: the corpus checker's five- to seventeen-actuator movements read `voice N`, as
+    HEAD printed them, rather than refusing."""
+    assert [voice_full(v, dense(voice_count=6)) for v in (0, 5)] == ["voice 0", "voice 5"]
+
+
+def check_the_console_names_three_voices_by_rank() -> None:
+    three = dense(voice_count=3)
+    assert (render.voices((0, 1), three), render.voices((1, 2), three), render.voices((0, 2), three)) == (
+        "soprano and alto", "alto and bass", "soprano and bass")
+
+
+def check_the_trace_names_the_voices_of_the_scoring_layout() -> None:
+    fault = PieceFault(kind="parallel_perfect", onset=_f(0), voices=(1, 2), detail="d", severity="warning")
+    [traced] = _faults_to_trace(faults=[fault], metre=_4_4, layout=dense(voice_count=3))
+    assert traced.message == "alto and bass: d"
+
+
+def check_a_three_voice_crossing_names_the_alto() -> None:
+    """The crossing detail reads the layout of the voices it is given: the middle of three is the ALTO, where
+    HEAD's two-voice table called it the bass."""
+    q = Fraction(1, 4)
+    notes = [Note(pitch=p, onset=Fraction(0), duration=q, voice=v, degree=1) for v, p in ((0, 72), (1, 50), (2, 55))]
+    crossing = [f for f in _check_piece(notes=notes, metre=(4, 4)) if f.kind == "voice_crossing"]
+    assert [f.detail.split(" from ")[0] for f in crossing] == ["the alto sounds below the bass"]
 
 
 # --- the line -------------------------------------------------------------
@@ -106,7 +165,7 @@ def check_the_console_line_carries_place_rule_and_voices() -> None:
         detail="the V of C major plans D G B, but B never sounds in bar 13",
         severity="warning",   # chord_not_stated is a warning kind (ruling 2026-08-26)
     )
-    assert render.line(fault=fault, metre=_4_4) == (
+    assert render.line(fault=fault, metre=_4_4, layout=dense(voice_count=2)) == (
         "bar 13: chord_not_stated (both voices) -- "
         "the V of C major plans D G B, but B never sounds in bar 13"
     )

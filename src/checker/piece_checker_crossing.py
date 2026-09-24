@@ -26,7 +26,9 @@ from collections.abc import Callable
 from fractions import Fraction
 
 from annotation.vocab import voice_full
+from common import voice_layout
 from common.domain import Note
+from common.voice_layout import VoiceLayout
 from theory.metre import bar_length
 
 from checker.piece_checker_applicator import (
@@ -136,7 +138,7 @@ def _check_voice_crossing(
         by_voice=by_voice, metre=metre, spans=spans, voice_bodies=voice_bodies,
         relation=lambda vp: vp.na.pitch < vp.nb.pitch,
         fault_of=lambda va, vb, start, end: _crossing_fault(
-            va=va, vb=vb, start=start, end=end, metre=metre),
+            va=va, vb=vb, start=start, end=end, metre=metre, layout=voice_layout.from_present(indices=by_voice)),
         span_is_exempt=lambda s: s.crossing_exempt,
     )
 
@@ -168,7 +170,7 @@ def _check_voice_unison(
         by_voice=by_voice, metre=metre, spans=spans, voice_bodies=voice_bodies,
         relation=lambda vp: vp.na.pitch == vp.nb.pitch,
         fault_of=lambda va, vb, start, end: _unison_fault(
-            va=va, vb=vb, start=start, end=end, metre=metre),
+            va=va, vb=vb, start=start, end=end, metre=metre, layout=voice_layout.from_present(indices=by_voice)),
         span_is_exempt=lambda s: (
             s.crossing_exempt or s.name.startswith(PIECE_CADENCE_SPAN_PREFIX)),
     )
@@ -206,13 +208,14 @@ def _crossing_fault(
     start: Fraction,
     end: Fraction,
     metre: tuple[int, int],
+    layout: VoiceLayout,
 ) -> PieceFault:
     return PieceFault(
         kind="voice_crossing",
         onset=start,
         voices=(va, vb),
         detail=(
-            f"the {voice_full(va)} sounds below the {voice_full(vb)} from "
+            f"the {voice_full(va, layout)} sounds below the {voice_full(vb, layout)} from "
             f"{at(onset=start, metre=metre)} to {at(onset=end, metre=metre)} "
             f"(unplanned crossing, L004; hand identity lost, #0015)"
         ),
@@ -225,13 +228,14 @@ def _unison_fault(
     start: Fraction,
     end: Fraction,
     metre: tuple[int, int],
+    layout: VoiceLayout,
 ) -> PieceFault:
     return PieceFault(
         kind="voice_unison",
         onset=start,
         voices=(va, vb),
         detail=(
-            f"the {voice_full(va)} and the {voice_full(vb)} sound the same pitch from "
+            f"the {voice_full(va, layout)} and the {voice_full(vb, layout)} sound the same pitch from "
             f"{at(onset=start, metre=metre)} to {at(onset=end, metre=metre)} "
             f"(unison collapse of the two-voice texture, #0325; L004 boundary)"
         ),

@@ -10,6 +10,7 @@ glyphs are produced from their code points, never written literally.
 import re
 
 from common.constants import PITCH_CLASS_NAMES
+from common.voice_layout import VoiceLayout
 from theory.chord_spelling import QUALITIES, identify_quality
 
 # The engraved accidental glyphs (definitions.md S9): produced from code points,
@@ -21,8 +22,17 @@ _NATURAL: str = "\u266e"   # MUSIC NATURAL SIGN
 _ACCIDENTAL_RE: re.Pattern[str] = re.compile(r"([A-G])([#b])")
 _GLYPH_FOR: dict[str, str] = {"#": _SHARP, "b": _FLAT}
 
-# The two engraved voices (definitions.md S10): voice 0 upper, voice 1 lower.
-_VOICE_FULL:  dict[int, str] = {0: "soprano", 1: "bass"}
+# A voice's name is its RANK among the layout's seated voices, by the layout's voice count, top to bottom
+# (prelude_voices.md S4.10, S1.0 C19, RQ6): the two-voice table (definitions.md S10: voice 0 upper, voice 1
+# lower) was HEAD's at every count, so the middle of three voices read "bass" and the bottom "voice 2". Past
+# four voices there are no part names: a voice reads `voice N`, by index, as HEAD printed it -- the corpus
+# checker hands the checker Bach movements of five to seventeen actuators.
+_VOICE_NAMES: dict[int, tuple[str, ...]] = {
+    1: ("soprano",),
+    2: ("soprano", "bass"),
+    3: ("soprano", "alto", "bass"),
+    4: ("soprano", "alto", "tenor", "bass"),
+}
 
 # How each chord quality is SPELT on the page. `theory.chord_spelling` owns what a
 # quality IS (its pitch classes); this is only its surface form, so the two cannot
@@ -113,9 +123,15 @@ def pitch_name(midi: int) -> str:
     return f"{pc_name(midi % 12)}{midi // 12 - 1}"
 
 
-def voice_full(voice: int) -> str:
-    """The full voice name for the smoothness_v* gloss ('soprano' / 'bass')."""
-    return _VOICE_FULL.get(voice, f"voice {voice}")
+def voice_full(voice: int, layout: VoiceLayout) -> str:
+    """The full name of *voice* in *layout* ('soprano' / 'alto' / 'tenor' / 'bass'): its rank among the seated
+    voices, by their count; past four voices `voice N` (no part names). A voice the layout does not seat has no
+    name (HEAD printed `voice N` for it too)."""
+    assert voice in layout.present, (
+        f"voice {voice} is not seated in the layout {layout.present}: name a voice by the layout that holds it")
+    if layout.voice_count not in _VOICE_NAMES:
+        return f"voice {voice}"
+    return _VOICE_NAMES[layout.voice_count][layout.present.index(voice)]
 
 
 # The spelling table must cover the quality vocabulary exactly: a quality added to

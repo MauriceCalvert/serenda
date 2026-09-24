@@ -10,6 +10,7 @@ from fractions import Fraction
 
 from checker.piece_checker import PieceFault
 from checker.piece_checker_render import voices as voices_named
+from common.voice_layout import VoiceLayout
 from common.constants import HUMANISATION_TICKS_PER_WHOLE
 from exordium.exordium_writer import _Event
 from theory.metre import bar_and_beat
@@ -89,6 +90,7 @@ def _expand_reprise_labels(
 def _faults_to_trace(
     faults: list[PieceFault],
     metre: tuple[int, int],
+    layout: VoiceLayout,
 ) -> list[Fault]:
     """Piece faults on the tracer's bar/beat coordinates.
 
@@ -103,7 +105,7 @@ def _faults_to_trace(
         bar, beat = bar_and_beat(onset=f.onset, metre=metre)
         out.append(Fault(
             bar=bar, beat=beat, category=f.kind,      # beat is a Fraction; keep it exact (#0301)
-            message=f"{voices_named(f.voices)}: {f.detail}",
+            message=f"{voices_named(f.voices, layout)}: {f.detail}",
             severity=f.severity,
         ))
     return out

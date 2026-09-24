@@ -186,7 +186,7 @@ rather than formatting its own (A007):
 | slot window `[23, 47/2)` | `bar 24 beats 1-2` — the beats it REACHES, the end being exclusive |
 | pitch classes `[2, 7, 11]` | `D G B` (`annotation.vocab`, sharp default) |
 | MIDI `83/59` | `B5/B3` |
-| `voices=()` / `(0, 1)` | `both voices` / `soprano and bass` |
+| `voices=()` / `(0, 1)` | `both voices` / `soprano and bass` at two voices; by the layout's count and rank otherwise (`the voice`; `every voice`, `soprano and alto` at three -- S1.0 C19) |
 
 Bar/beat is `theory.metre.bar_and_beat`; spelling is `annotation.vocab`. Neither
 is re-implemented here, and the `.trace` adapter (`driver_reprise._faults_to_trace`)

@@ -18,6 +18,7 @@ from checker.piece_checker import (
     check_piece,
     report_faults,
 )
+from common import voice_layout
 from common.constants import CADENCE_TEMPLATES_PATH, KEYBOARD_DEFAULT_INSTRUMENT
 from common.domain import (
     GeneratedSubjectPair,
@@ -332,8 +333,9 @@ def _gate_and_score(
         # "has figurations" -- the canon Forms carry figurations and no texture.
         runner_by_bar=_runner_by_bar(plan),
     )
+    layout: voice_layout.VoiceLayout = voice_layout.from_scoring(scoring=scoring)  # the faults' names (S1.0 C19)
     tracer.trace_faults(faults=_faults_to_trace(
-        faults=faults, metre=brief.metre,
+        faults=faults, metre=brief.metre, layout=layout,
     ))
     # Entry attestation (#0500): does every planned entry SOUND the line the plan owes it? Runs
     # for EVERY genre -- unlike checker.device_attest, which runs at PUBLISH only and only for a
@@ -345,7 +347,7 @@ def _gate_and_score(
         tracer.trace_decision(line)
     # The ONE console report, on the final accepted surface. check_piece no longer
     # logs (it is an internal oracle called many times); this gate owns the display.
-    report_faults(faults=faults, metre=brief.metre)
+    report_faults(faults=faults, metre=brief.metre, layout=layout)
     error_count: int = sum(1 for f in faults if f.severity == "error")
     scores: PieceScores = score_piece(
         notes=all_notes,

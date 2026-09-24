@@ -8,9 +8,11 @@ integer (the source `as_dict()` widens it to float for a uniform trace dict).
 """
 
 from annotation import vocab
+from common import voice_layout
+from common.voice_layout import VoiceLayout
 from annotation.model import PlanHeader, ScoreLine
 from annotation.provenance import Provenance
-from common.domain import FormalPlan, Note, ResolvedBrief, Scoring
+from common.domain import FormalPlan, Note, ResolvedBrief
 from scorer.evaluation_scorer import PieceScores
 
 
@@ -50,7 +52,7 @@ def _tempo(brief: ResolvedBrief, tempo_bpm: int) -> str:
     return f"{brief.tempo_term} ({tempo_bpm})"
 
 
-def _score_lines(scores: PieceScores) -> tuple[ScoreLine, ...]:
+def _score_lines(scores: PieceScores, layout: VoiceLayout) -> tuple[ScoreLine, ...]:
     lines: list[ScoreLine] = []
     for name, value in scores.as_dict().items():
         if name == "hard_fault_count":
@@ -58,7 +60,8 @@ def _score_lines(scores: PieceScores) -> tuple[ScoreLine, ...]:
             continue
         if name.startswith("smoothness_v"):
             voice: int = int(name[len("smoothness_v"):])
-            gloss: str = f"step-fraction, {vocab.voice_full(voice)} (voice {voice})"
+            # `smoothness_v{k}` numbers the k-th SEATED voice (evaluation_scorer), so it names by rank
+            gloss: str = f"step-fraction, {vocab.voice_full(layout.present[voice], layout)} (voice {voice})"
             lines.append(ScoreLine(name, f"{value:.4f}", gloss))
             continue
         lines.append(ScoreLine(name, f"{value:.4f}", vocab.SCORE_GLOSS[name]))
@@ -110,5 +113,5 @@ def build_header(
         tension_arc=tension_arc,
         region_count=region_count,
         provenance=provenance_fields,
-        scores=_score_lines(scores),
+        scores=_score_lines(scores, voice_layout.from_present(indices={n.voice for n in notes})),
     )

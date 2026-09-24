@@ -15,6 +15,7 @@ from pathlib import Path
 
 from common.domain import Note
 from checker.piece_checker import PieceFault, check_piece, report_faults
+from common import voice_layout
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 _logger: logging.Logger = logging.getLogger("check_piece_cli")
@@ -48,7 +49,7 @@ def main(argv: list[str]) -> int:
         notes: list[Note] = load_note_csv(path=path)
         faults: list[PieceFault] = check_piece(notes=notes, metre=(4, 4))
         # check_piece no longer logs; a display site reports the final list itself.
-        report_faults(faults=faults, metre=(4, 4))
+        report_faults(faults=faults, metre=(4, 4), layout=voice_layout.from_present(indices={n.voice for n in notes}))
         _logger.info("%s: %d hard fault(s)", path.name, len(faults))
         total += len(faults)
     return total

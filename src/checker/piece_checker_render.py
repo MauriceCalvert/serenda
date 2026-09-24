@@ -23,13 +23,17 @@ from collections.abc import Iterable
 from fractions import Fraction
 
 from annotation.vocab import pc_name, pitch_name, voice_full
+from common.voice_layout import VoiceLayout
 from theory.metre import bar_and_beat
 
 from checker.piece_checker_faults import PieceFault
 
 # The whole texture, not a voice: the two harmony rules read every voice at once, so
 # their fault names no voice and `voices=()` reported that as an empty tuple.
-_WHOLE_TEXTURE: str = "both voices"
+# How a fault that reads every voice at once (the harmony rules, `voices=()`) names them, by the layout's
+# voice count (S1.0 C19): "both voices" was HEAD's at every count, wrong for one voice or three.
+_WHOLE_TEXTURE: dict[int, str] = {1: "the voice", 2: "both voices"}
+_EVERY_VOICE: str = "every voice"
 
 
 def _beat(beat: Fraction) -> str:
@@ -83,12 +87,14 @@ def midi(*pitches: int) -> str:
     return "/".join(pitch_name(p) for p in pitches)
 
 
-def voices(indices: tuple[int, ...]) -> str:
-    """The voices a fault names, by their parts: 'bass', 'soprano and bass'."""
-    return " and ".join(voice_full(v) for v in indices) if indices else _WHOLE_TEXTURE
+def voices(indices: tuple[int, ...], layout: VoiceLayout) -> str:
+    """The voices a fault names, by their parts in *layout*: 'bass', 'soprano and bass' (S1.0 C19)."""
+    if not indices:
+        return _WHOLE_TEXTURE.get(layout.voice_count, _EVERY_VOICE)
+    return " and ".join(voice_full(v, layout) for v in indices)
 
 
-def line(*, fault: PieceFault, metre: tuple[int, int]) -> str:
+def line(*, fault: PieceFault, metre: tuple[int, int], layout: VoiceLayout) -> str:
     """The one console line for a fault: location, rule, voices, detail.
 
     No `[severity]` tag: report_faults logs errors at ERROR and warnings at WARNING,
@@ -97,5 +103,5 @@ def line(*, fault: PieceFault, metre: tuple[int, int]) -> str:
     its own tagged format (tracer_faults.format_fault)."""
     return (
         f"{at(onset=fault.onset, metre=metre)}: {fault.kind} "
-        f"({voices(fault.voices)}) -- {fault.detail}"
+        f"({voices(fault.voices, layout)}) -- {fault.detail}"
     )

@@ -35,6 +35,7 @@ from fractions import Fraction
 
 from common.constants import PIECE_VALID_METRE_DENOMINATORS
 from common.domain import HarmonicGrid, Note
+from common.voice_layout import VoiceLayout
 
 from checker.piece_checker_applicator import (
     _all_voice_pairs,
@@ -264,7 +265,7 @@ def check_piece(
     return faults
 
 
-def report_faults(*, faults: list[PieceFault], metre: tuple[int, int]) -> None:
+def report_faults(*, faults: list[PieceFault], metre: tuple[int, int], layout: VoiceLayout) -> None:
     """Log a FINAL, accepted fault list to the console for the operator.
 
     check_piece is called many times per compose as an internal oracle (seat
@@ -286,5 +287,5 @@ def report_faults(*, faults: list[PieceFault], metre: tuple[int, int]) -> None:
     for f in faults:
         _logger.log(
             logging.ERROR if f.severity == "error" else logging.WARNING,
-            "%s", line(fault=f, metre=metre),
+            "%s", line(fault=f, metre=metre, layout=layout),
         )
